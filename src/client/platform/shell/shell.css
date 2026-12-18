@@ -50,7 +50,7 @@ html:has(.frame.xl) {
   flex: none;
 }
 .frame button:hover {
-  background: var(--bg-hover);
+  background: var(--bg-shell-hover);
 }
 .frame button:focus-visible,
 .frame input:focus-visible {
@@ -71,6 +71,9 @@ html:has(.frame.xl) {
 }
 .frame .primary:hover {
   background: var(--brand-primary-hover);
+}
+.frame .primary:active {
+  background: var(--brand-primary-pressed);
 }
 .frame .phone,
 .frame .bottom,
@@ -156,8 +159,11 @@ html:has(.frame.xl) {
   width: 19px;
   height: 19px;
 }
-.links button[aria-current="page"],
 .frame button[aria-pressed="true"] {
+  color: var(--brand-primary-text);
+  background: var(--bg-selected);
+}
+.links button[aria-current="page"] {
   color: var(--brand-primary-text);
   background: var(--bg-nav-active);
 }
@@ -235,7 +241,7 @@ html:has(.frame.xl) {
   font: 600 0.65rem/16px "Inter Variable";
   top: -5px;
   right: -4px;
-  color: var(--paper);
+  color: var(--surface);
   background: var(--error);
   min-width: 12px;
   min-height: 12px;

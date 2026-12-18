@@ -1,10 +1,12 @@
+import tokens from "../../../shared/design/design-tokens.json" with { type: "json" };
 export const standard = {
+  background: tokens.light.paper,
   paper: "A4",
   large: "A3",
   margin: 15,
-  line: "#8AB6EE",
-  fill: "#EEF4FC",
-  ink: "#0F2540",
+  line: tokens.light["brand.primary"],
+  fill: tokens.light["brand.primary-tint"],
+  ink: tokens.light["text.on-primary"],
   font: "Noto Sans",
   register: "landscape",
   form: "portrait",

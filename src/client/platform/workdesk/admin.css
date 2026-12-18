@@ -122,6 +122,7 @@
   background: var(--bg-hover);
 }
 .letter > b {
+  color: var(--text-on-primary);
   background: var(--brand-primary);
   padding: 8px;
   border-radius: 8px;
