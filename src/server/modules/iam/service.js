@@ -1,3 +1,4 @@
+import { demoProjects } from "../core/demo.js";
 import { codeOptions } from "../core/numbering/service.js";
 import { validate } from "./validators.js";
 import { repository } from "./repository.js";
@@ -22,13 +23,22 @@ import { writeAudit } from "../../platform/audit/index.js";
 import { isEnabled } from "../core/flags.js";
 const fail = (status, message) => ({ status, message });
 const invalid = fail(403, "Invalid or expired credentials");
-const locked = fail(423, "Temporarily locked");
+const locked = (minutesLeft) => ({
+  ...fail(423, "Temporarily locked"),
+  details: { minutesLeft },
+});
 const ok = { data: { ok: true } };
 const iso = (n) => new Date(n).toISOString();
 
 export function service({ db, config, key, clock = Date.now, deliver }) {
   const sessionActor = (actor) => ({
     ...actor,
+    company: db
+      .prepare("SELECT name FROM core_companies WHERE id=?")
+      .get(actor.companyId)?.name,
+    projects: demoProjects({ db, config }, actor).filter((p) =>
+      can(actor, "iam.session.view", { projectId: p.code }),
+    ),
     codeSeries: codeOptions(db, config, actor),
     revisionDemo: !!config.demo && actor.companyId === "CLS",
     flags: [
@@ -54,7 +64,15 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       (typeof req.query.projectId !== "string" || !req.query.projectId.trim())
     )
       return fail(422, "Invalid project");
-    if (permission && !req.actor) return fail(401, "Sign in required");
+    if (permission && !req.actor) {
+      const details =
+        action === "me"
+          ? {
+              hasPin: !!records.device(digest(cookie(req, "cls_device")), time),
+            }
+          : {};
+      return { ...fail(401, "Sign in required"), details };
+    }
     if (
       permission &&
       !can(
@@ -65,7 +83,13 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
     )
       return fail(403, "Access denied");
     if (!validate(action, body)) return fail(422, "Check the supplied fields");
-    if (action === "me") return { data: sessionActor(req.actor) };
+    if (action === "me")
+      return {
+        data: {
+          ...sessionActor(req.actor),
+          hasPin: !!records.device(digest(cookie(req, "cls_device")), time),
+        },
+      };
     const login = body.user?.trim().toLowerCase();
     const device = digest(cookie(req, "cls_device"));
     const userId = req.actor?.userId;
@@ -180,8 +204,42 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
         },
       };
     }
+    function challengeFailure() {
+      const left = randomInt(2, 10),
+        right = randomInt(1, 10);
+      const proof = crypto.seal(
+        JSON.stringify({
+          login,
+          answer: String(left + right),
+          until: time + 5 * minute,
+        }),
+      );
+      return {
+        ...invalid,
+        details: { captcha: { question: left + " + " + right, proof } },
+      };
+    }
+    function solved() {
+      try {
+        const data = JSON.parse(crypto.open(body.captcha));
+        return (
+          data.login === login &&
+          data.until > time &&
+          data.answer === body.answer
+        );
+      } catch {
+        return false;
+      }
+    }
     if (!user) {
-      if (action === "login") matches(body.password, dummy);
+      if (action === "login") {
+        matches(body.password, dummy);
+        const count = get(
+          "SELECT hits FROM iam_limits WHERE id=?",
+          digest("login:login:" + login),
+        );
+        if (count?.hits >= 3) return challengeFailure();
+      }
       return invalid;
     }
     function update(fields) {
@@ -211,26 +269,32 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
         locked_until: attempts >= 5 ? time + 15 * minute : 0,
       });
       event(attempts >= 5 ? "lock" : "failed", { action, attempts });
-      return attempts >= 5 ? locked : invalid;
+      if (attempts >= 5) return locked(15);
+      return action === "login" && attempts >= 3 ? challengeFailure() : invalid;
     }
     const opts = securityCookies(config);
     if (action === "logout") {
       run("DELETE FROM iam_sessions WHERE id=?", req.sessionId);
       res.clearCookie("cls_session", opts);
+      res.clearCookie("cls_binding", opts);
       event("logout");
       return ok;
     }
-    if (user.locked_until > time && action !== "reset") return locked;
+    if (user.locked_until > time && action !== "reset") {
+      // The login request has already been audited. No password is evaluated during a lock.
+      return locked(Math.ceil((user.locked_until - time) / minute));
+    }
     if (user.locked_until && user.locked_until <= time) unlock();
     function session(trusted = false) {
       unlock();
-      const raw = token(),
+      const raw = trusted ? "r." + token() : token(),
+        binding = trusted ? token() : "",
         ttl = trusted ? 30 * day : day / 2;
       if (req.sessionId)
         run("DELETE FROM iam_sessions WHERE id=?", req.sessionId);
       run(
         "INSERT INTO iam_sessions(id,company_id,user_id,trusted,expires_at,created_at,updated_at,created_by,updated_by) VALUES (?,?,?,?,?,?,?,?,?)",
-        digest(raw),
+        trusted ? digest(raw + ":" + binding) : digest(raw),
         user.company_id,
         user.id,
         +trusted,
@@ -240,14 +304,26 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
         user.id,
         user.id,
       );
+      if (trusted) res.cookie("cls_binding", binding, { ...opts, maxAge: ttl });
+      else if (cookie(req, "cls_binding")) res.clearCookie("cls_binding", opts);
       res.cookie("cls_session", raw, { ...opts, maxAge: ttl });
       event("session", { trusted });
       return { data: sessionActor(identity(db, user)) };
     }
     function second() {
       return user.totp
-        ? { data: { challenge: issue("mfa", "", 5 * minute), factor: "totp" } }
-        : session();
+        ? {
+            data: {
+              challenge: issue(
+                "mfa",
+                body.remember ? "remember" : "",
+                5 * minute,
+              ),
+              factor: "totp",
+              next: "totp",
+            },
+          }
+        : session(body.remember === true);
     }
     function step(secret) {
       const otp = new TOTP({ secret: Secret.fromBase32(secret) });
@@ -264,7 +340,12 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
     }
     switch (action) {
       case "login":
-        return matches(body.password, user.password_hash) ? second() : wrong();
+        if (!matches(body.password, user.password_hash)) return wrong();
+        if (user.attempts >= 3 && !solved()) {
+          event("failed", { action, captcha: true });
+          return challengeFailure();
+        }
+        return second();
       case "verify": {
         if (challenge.purpose === "otp") {
           if (!matches(body.code, challenge.proof)) return wrong();
@@ -282,7 +363,9 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
           event("backup-used");
         } else if (!step(crypto.open(user.totp))) return wrong();
         run("DELETE FROM iam_challenges WHERE id=?", challenge.id);
-        return session();
+        return session(
+          challenge.proof === "remember" || body.remember === true,
+        );
       }
       case "pinSet": {
         const raw = token();
@@ -415,7 +498,10 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       return result;
     });
     if (result.status)
-      throw Object.assign(Error(result.message), { status: result.status });
+      throw Object.assign(Error(result.message), {
+        status: result.status,
+        iamDetails: result.details,
+      });
     if (result.messageToSend)
       setImmediate(() =>
         Promise.resolve()

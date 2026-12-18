@@ -2,14 +2,14 @@
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **51 method and path pairs** across **37 tables** from **10 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
+The seeded app registers **54 method and path pairs** across **37 tables** from **10 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
 | Module | Server folder present | Routes | Tables present | Development flags | Demo rows present |
 | --- | --- | ---: | --- | --- | --- |
 | core | yes | 21 | core_migrations, core_companies, core_feature_flags, core_demo_records, core_audit, core_revisions, core_revision_lines, core_revision_reasons, core_files, core_file_meta, core_record_files, core_file_uploads, core_photo_purposes, core_audit_chain, core_number_series, core_number_counters, core_number_issues | ff.core.p0103, ff.core.revisions, ff.core.files and ff.core.numbering ON | yes |
-| iam | yes | 13 | iam_roles, iam_users, iam_policy, iam_assignments, iam_sessions, iam_devices, iam_challenges, iam_backup_codes, iam_limits | ff.iam.p0203 ON | yes |
+| iam | yes | 16 | iam_roles, iam_users, iam_policy, iam_assignments, iam_sessions, iam_devices, iam_challenges, iam_backup_codes, iam_limits | ff.iam.p0203 ON | yes |
 | ui | yes | 7 | ui_work_items | ff.ui.p0307 and ff.ui.home ON | yes |
 | eng | yes | 10 | wf_definitions, wf_instances, wf_tasks, wf_history, wf_matrix, wf_authority_limits, wf_delegations, wf_requests, wf_outbox, wf_activations | ff.workflow.protocol ON | yes |
 | msg | no | 0 | — | — | no |
@@ -42,8 +42,8 @@ All paths below are relative to `/api/v1`. The counts above include the health e
 | Area | Method | Paths |
 | --- | --- | --- |
 | Health | GET | `/health` |
-| Identity | GET | `/iam/me` |
-| Authentication | POST | `/iam/auth/login`, `/iam/auth/logout`, `/iam/auth/otp/send`, `/iam/auth/otp/verify`, `/iam/auth/pin/verify`, `/iam/auth/forgot`, `/iam/auth/reset` |
+| Identity | GET | `/iam/me`, `/auth/me` |
+| Authentication | POST | `/auth/login`, `/auth/logout`, `/iam/auth/login`, `/iam/auth/logout`, `/iam/auth/otp/send`, `/iam/auth/otp/verify`, `/iam/auth/pin/verify`, `/iam/auth/forgot`, `/iam/auth/reset` |
 | Account security | POST | `/iam/auth/pin/set`, `/iam/auth/totp/setup`, `/iam/auth/totp/confirm`, `/iam/auth/backup-codes`, `/iam/auth/password` |
 | Workflow | GET | `/workflow/protocol`, `/workflow/protocol/mine`, `/workflow/protocol/signoff`, `/workflow/tasks`, `/workflow/instances/:id`, `/workflow/definitions` |
 | Workflow | POST | `/workflow/tasks/:id/act`, `/workflow/instances/:id/resubmit`, `/workflow/instances/:id/withdraw`, `/workflow/definitions/:id/activate` |

@@ -31,7 +31,11 @@ export function actorMiddleware({ db, config, clock = Date.now }) {
   return (req, res, next) => {
     const value = cookie(req, "cls_session");
     if (value) {
-      req.sessionId = digest(value);
+      const binding = cookie(req, "cls_binding");
+      if (!/^(r\.)?[0-9a-f]{64}$/.test(value)) return next();
+      req.sessionId = value.startsWith("r.")
+        ? digest(value + ":" + binding)
+        : digest(value);
       const user = db
         .prepare(
           `SELECT u.* FROM iam_sessions s JOIN iam_users u ON s.user_id=u.id AND s.company_id=u.company_id

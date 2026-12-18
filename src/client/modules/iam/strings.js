@@ -1,5 +1,12 @@
 export const languages = { en: "English", te: "తెలుగు", hi: "हिन्दी" };
+export const LANGUAGE_NAMES = languages;
 export const words = {
+  answer: ["What is", "ఈ లెక్కకు జవాబు", "जोड़ का उत्तर"],
+  loginInvalid: [
+    "Check your sign-in details and try again.",
+    "వివరాలు సరిచూసి మళ్లీ ప్రయత్నించండి.",
+    "जानकारी जाँचकर फिर कोशिश करें।",
+  ],
   enrolled: [
     "Authenticator already set up.",
     "యాప్ ఇప్పటికే అమర్చబడింది.",
@@ -33,9 +40,9 @@ export const words = {
   ],
   via: ["Enter the code sent by", "కోడ్ అందిన మార్గం", "कोड मिला"],
   trust: [
-    "Set a PIN for 30 days on this device",
-    "ఈ పరికరంలో 30 రోజులకు పిన్ పెట్టండి",
-    "इस डिवाइस पर 30 दिन के लिए पिन सेट करें",
+    "Remember this phone for 30 days",
+    "ఈ ఫోన్‌ను 30 రోజులు గుర్తుంచుకోండి",
+    "इस फ़ोन को 30 दिन तक याद रखें",
   ],
   hint: [
     "Use your user ID or mobile number.",

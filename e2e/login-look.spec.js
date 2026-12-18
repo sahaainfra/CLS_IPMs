@@ -28,7 +28,10 @@ test("routes, translations and sizes", async ({ page }, info) => {
       });
       await page.locator("nav button[lang=en]").click();
       await page.evaluate(() => document.fonts.ready);
-      if (process.env.CAPTURE && width !== 768) {
+      if (
+        process.env.CAPTURE ||
+        (process.env.LOGIN_SHOTS && step === "credentials")
+      ) {
         await page.screenshot({
           path:
             "audit-reports/fresh-ui/step-01-login/" +
@@ -90,4 +93,14 @@ test("dark and contrast themes", async ({ page }) => {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(page.viewportSize().width);
   }
+});
+test("credentials, errors and short viewport", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".pinOption")).toHaveCount(0);
+  await expect(page.locator(".control").first()).toHaveCSS("height", "52px");
+  await expect(page.locator(".primary")).toHaveCSS("height", "52px");
+  await page.locator("#pass").focus();
+  await page.setViewportSize({ ...page.viewportSize(), height: 365 });
+  await page.locator(".primary").click();
+  await expect(page.locator("#pass")).toHaveAccessibleDescription(/.+/);
 });

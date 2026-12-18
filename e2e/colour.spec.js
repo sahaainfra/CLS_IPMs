@@ -59,6 +59,6 @@ test("T-01 sign-in and authenticated Home routes", async ({ page }) => {
       await capture("home-" + colorScheme);
     }
     // With no session the identity endpoint must reject the initial check.
-    expect(errors.splice(0)).toEqual([["/api/v1/iam/me", 401]]);
+    expect(errors.splice(0)).toEqual([["/api/v1/auth/me", 401]]);
   }
 });

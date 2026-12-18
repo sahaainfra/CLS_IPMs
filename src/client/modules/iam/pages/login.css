@@ -163,6 +163,7 @@ form > button:not(.link) {
   min-height: 48px;
   font-size: 1rem;
 }
+.credentials .control, .credentials .primary {min-height:52px;}
 .primary:hover {
   background: var(--brand-primary-hover);
 }

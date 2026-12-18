@@ -3,14 +3,29 @@ import { delivery } from "./delivery.js";
 import { service } from "./service.js";
 import { routes } from "./routes.js";
 export { routes };
+export const authAliases = routes
+  .filter(([, , action]) => ["login", "me", "logout"].includes(action))
+  .map(([method, path, action, access]) => [
+    method,
+    action === "me" ? "/auth/me" : path,
+    action,
+    access,
+  ]);
 export function mount(api, deps) {
   const execute = service({
     ...deps,
     key: authKey(deps.config),
     deliver: deps.deliver || delivery(deps.config),
   });
-  for (const [method, path, action, access] of routes) {
-    api[method](this.routePrefix + path, (req, res) => {
+  for (const [method, path, action, access] of [
+    ...routes.map(([method, path, ...other]) => [
+      method,
+      this.routePrefix + path,
+      ...other,
+    ]),
+    ...authAliases,
+  ]) {
+    api[method](path, (req, res) => {
       res.set("Cache-Control", "no-store");
       if (!access || req.get("sec-fetch-site") === "cross-site")
         throw Object.assign(Error("Forbidden"), { status: 403 });

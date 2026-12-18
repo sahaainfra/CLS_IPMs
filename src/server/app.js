@@ -49,7 +49,7 @@ export function createApp(input) {
       error: {
         code: codes[status] || "INTERNAL",
         message,
-        details: { requestId: req.id },
+        details: { requestId: req.id, ...err.iamDetails },
       },
     });
   });

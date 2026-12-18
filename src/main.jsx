@@ -9,6 +9,7 @@ import AppShell from "./client/platform/shell/AppShell";
 
 import { request } from "./client/modules/iam/api/auth";
 function App() {
+  const [hasPin, setHasPin] = useState(false);
   const [actor, setActor] = useState(undefined);
   const [account, showAccount] = useState("");
   const [notice, notify] = useState("");
@@ -19,6 +20,7 @@ function App() {
     setActor(null);
   }
   function enter(data) {
+    setHasPin(data.hasPin);
     document.documentElement.lang = "en";
     history.replaceState(null, "", "#/home");
     showAccount("");
@@ -31,10 +33,14 @@ function App() {
     }
     request("me")
       .then((data) => {
+        setHasPin(data.hasPin);
         if (!location.hash.startsWith("#/")) enter(data);
         else setActor(data);
       })
-      .catch(() => setActor(null));
+      .catch((e) => {
+        setHasPin(!!e.details?.hasPin);
+        setActor(null);
+      });
   }, []);
   useEffect(() => {
     if (!actor) return;
@@ -81,6 +87,7 @@ function App() {
     );
   return (
     <LoginPage
+      hasPin={hasPin}
       account={account}
       onSuccess={async () => enter(await request("me"))}
       onChangePassword={() => leave("changed")}

@@ -57,7 +57,15 @@ function Field({
         {secret ? <Shield /> : <Users />}
         <input
           id={name}
-          autoComplete="off"
+          autoComplete={
+            name === "user"
+              ? "username"
+              : name === "pass" || name === "current"
+                ? "current-password"
+                : secret
+                  ? "new-password"
+                  : "off"
+          }
           type={secret && !visible ? "password" : "text"}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -124,6 +132,7 @@ function Copy({ t, text }) {
   );
 }
 export default function LoginPage({
+  hasPin,
   onSuccess,
   account,
   onChangePassword,
@@ -147,7 +156,9 @@ export default function LoginPage({
   const [setup, setSetup] = useState({ secret: "", qr: "" });
   const [challenge, setChallenge] = useState("");
   const [user, setUser] = useState("");
-  const [setting, setSetting] = useState(account === "pin");
+  const setting = account === "pin";
+  const [captcha, setCaptcha] = useState(null);
+  const [minutes, setMinutes] = useState(15);
   const [resetToken, setResetToken] = useState(() =>
     new URLSearchParams(location.hash.split("?")[1]).get("token"),
   );
@@ -259,6 +270,12 @@ export default function LoginPage({
     try {
       await fn();
     } catch (e) {
+      setMinutes(e.details?.minutesLeft ?? 15);
+      if (login && e.status === 403) {
+        setCaptcha(e.details?.captcha || null);
+        setValues((old) => ({ ...old, answer: "" }));
+        return setErrors({ pass: "loginInvalid" });
+      }
       setErrors({
         general: [423, 429].includes(e.status)
           ? "locked"
@@ -289,6 +306,7 @@ export default function LoginPage({
     if (login || step === "forgot") {
       const missing = /** @type {Record<string,string>} */ ({});
       if (!values.user?.trim()) missing["user"] = "required";
+      if (login && captcha && !values.answer) missing.answer = "required";
       if (login && !values.pass) missing["pass"] = "required";
       if (Object.keys(missing).length) return setErrors(missing);
     }
@@ -325,6 +343,10 @@ export default function LoginPage({
         ? await request("auth/login", {
             user: values.user,
             password: values.pass,
+            remember,
+            ...(captcha
+              ? { captcha: captcha.proof, answer: values.answer.trim() }
+              : {}),
           })
         : pin
           ? await request(setting ? "auth/pin/set" : "auth/pin/verify", {
@@ -341,11 +363,6 @@ export default function LoginPage({
         setChallenge(data.challenge);
         select("app");
         go("mfa");
-        return;
-      }
-      if (!pin && remember) {
-        setSetting(true);
-        go("pin");
         return;
       }
       await onSuccess();
@@ -396,7 +413,7 @@ export default function LoginPage({
         <footer>{t("projects")}</footer>
       </aside>
       <section>
-        <article>
+        <article className={login ? "credentials" : ""}>
           {login ? (
             <header>
               <ProductName />
@@ -438,6 +455,7 @@ export default function LoginPage({
                 <p>{t("hint")}</p>
                 {field("user")}
                 {field("pass", true)}
+                {captcha && field("answer", false, captcha.question + "?")}
                 {action("forgot", () => go("forgot"), "link right")}
 
                 {check}
@@ -592,7 +610,7 @@ export default function LoginPage({
             )}
             {errors.general && (
               <small role="alert" id="error">
-                {t(errors.general)}
+                {t(errors.general).replace("15", String(minutes))}
               </small>
             )}
             {!sent && (
@@ -607,7 +625,7 @@ export default function LoginPage({
                 {t(pin && setting ? "setPin" : primary)}
               </button>
             )}
-            {login && (
+            {login && hasPin && (
               <button
                 type="button"
                 className="pinOption"

@@ -10,7 +10,7 @@ import {
 import { routes as workflowRoutes } from "../src/server/modules/eng/index.js";
 import assert from "node:assert/strict";
 import express from "express";
-import { routes } from "../src/server/modules/iam/index.js";
+import { routes, authAliases } from "../src/server/modules/iam/index.js";
 import { registry } from "../src/server/modules/registry.js";
 import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
 import baseline from "../docs/erp/PERMISSION_BASELINE.json" with { type: "json" };
@@ -64,6 +64,11 @@ for (const [method, path, action, access] of routes) {
   );
   expected.add(method + " /iam" + path);
 }
+for (const [method, path, action, access] of authAliases) {
+  assert.ok(access === "public" || Object.hasOwn(baseline, access), action);
+  expected.add(method + " " + path);
+}
+console.log(authAliases.length, "auth aliases checked");
 for (const [path, permission] of homeRoutes) {
   assert.ok(Object.hasOwn(baseline, permission), path);
   expected.add("get /ui" + path);

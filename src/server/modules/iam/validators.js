@@ -16,6 +16,9 @@ export function validate(action, b) {
   if ((required[action] || []).some((k) => !valid(b[k]))) return false;
   if (b.user !== undefined && (!valid(b.user, 100) || !b.user.trim()))
     return false;
+  if (b.remember !== undefined && typeof b.remember !== "boolean") return false;
+  if (action === "login" && b.captcha !== undefined && !valid(b.captcha, 512))
+    return false;
   if (action === "send" && !["sms", "email"].includes(b.channel)) return false;
   if (["pinSet", "pinVerify"].includes(action) && !/^\d{4,8}$/.test(b.pin))
     return false;
