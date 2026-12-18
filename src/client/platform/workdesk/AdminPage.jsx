@@ -1,3 +1,4 @@
+import { HrPage } from "../../modules/hr/HrPage";
 import { LocalForm } from "./LocalForm";
 import { useState } from "react";
 import { core } from "../../modules/core";
@@ -196,6 +197,7 @@ export function AdminPage({
   signOut,
 }) {
   const { path } = active;
+
   const group = core.includes(active) ? core : iam;
   const pages = group.filter((p) => admin.pages.includes(p));
   const Home = group === core ? CoreHomePage : IamHomePage;
@@ -264,6 +266,33 @@ export function AdminPage({
                 localStorage.setItem(profileKey, JSON.stringify(data))
               }
             />
+          ) : path === "/admin/organisation" ? (
+            <>
+              <div className="chips">
+                {["Organisation", "Designations"].map((label) => (
+                  <button
+                    key={label}
+                    aria-pressed={(route.tab || "Organisation") === label}
+                    onClick={() =>
+                      go(path, "All", "", route.project, { tab: label })
+                    }
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {route.tab === "Designations" ? (
+                <HrPage
+                  organisation
+                  active={active}
+                  route={route}
+                  go={go}
+                  access={admin.access}
+                />
+              ) : (
+                <Register {...{ route, go, person }} />
+              )}
+            </>
           ) : (
             <Register {...{ route, go, person }} />
           )}

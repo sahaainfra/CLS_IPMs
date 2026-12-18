@@ -158,7 +158,8 @@ export const modules = sections
     name,
     Icon: icons[i],
     path:
-      { company: "/core/home", users: "/iam/home" }[paths[i]] ?? "/" + paths[i],
+      { hr: "/hr/home", company: "/core/home", users: "/iam/home" }[paths[i]] ??
+      "/" + paths[i],
     permission: paths[i],
   }));
 export const favorites = [0, 2, 14, 15, 9, 4, 20, 5, 1, 16, 10, 21];

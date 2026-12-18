@@ -1,3 +1,5 @@
+import { hr } from "../../modules/hr";
+import { HrPage } from "../../modules/hr/HrPage";
 import { adminPages, AdminPage } from "../workdesk/AdminPage";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -110,6 +112,8 @@ function Workspace({ accountAction, role, setRole, signOut }) {
   const stars = starred
     .map((i) => modules[i])
     .filter((item) => item && allowed(item, access));
+  const hrPages = access.includes("hr") ? hr : [];
+  const hrActive = hrPages.find((p) => p.path === path);
   const admin = adminPages(access);
   const active = admin.pages.find((p) => p.path === path);
   const page = pages.find((m) => m.path === path);
@@ -238,6 +242,16 @@ function Workspace({ accountAction, role, setRole, signOut }) {
   );
   const home = path === "/home";
   function content() {
+    if (hrActive)
+      return (
+        <HrPage
+          key={path}
+          active={hrActive}
+          route={route}
+          go={go}
+          access={[...access, ...hrPages.map((p) => p.permission)]}
+        />
+      );
     if (active)
       return (
         <AdminPage
@@ -448,7 +462,8 @@ function Workspace({ accountAction, role, setRole, signOut }) {
           {!home && path !== chat && (
             <div className="crumb">
               <button onClick={() => go("/home")}>Home</button> /{" "}
-              {active?.label ||
+              {hrActive?.label ||
+                active?.label ||
                 page?.name ||
                 target?.labelKey ||
                 record?.id ||
@@ -569,6 +584,7 @@ function Workspace({ accountAction, role, setRole, signOut }) {
           {modal === "Search" &&
             [
               ...pages,
+              ...hrPages.slice(1).map((p) => ({ name: p.label, path: p.path })),
               ...admin.pages
                 .slice()
                 .filter((p) => !p.path.endsWith("/home"))

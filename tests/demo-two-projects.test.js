@@ -18,3 +18,10 @@ test("both modules seed both projects", () => {
     assert.equal(demo.get(prefix + 6).project, "NH44-B");
   }
 });
+test("six HR records loaded once under the demo guard", () => {
+  assert.equal(
+    [...demo.keys()].filter((key) => key.startsWith("HR-")).length,
+    6,
+  );
+  assert.equal(seedTwoProjects(demo, { ERP_DEMO_SEED: "true" }), 0);
+});

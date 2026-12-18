@@ -1,0 +1,145 @@
+.hr .panel,
+.hrGrid > *,
+.peopleGrid > * {
+  min-width: 0;
+}
+.hrGrid,
+.peopleGrid,
+.checks {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.peopleGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+}
+.hr .checks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.hr .checks button {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+}
+.hr .checks button:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+.hr .Missing,
+.hr .checks .Missing {
+  color: var(--error);
+}
+.hr .Verified,
+.hr .checks .Verified:disabled {
+  color: var(--good);
+}
+.hr .expiry {
+  margin: 16px 0;
+}
+.hr .peopleGrid .workRow,
+.hr .expiry .workRow {
+  padding: 8px 0;
+}
+.hr .punch {
+  max-width: 580px;
+  width: 100%;
+  margin: auto;
+  display: grid;
+  gap: 12px;
+}
+.hr .punch h2 {
+  font-size: 1.6rem;
+  margin: 0;
+}
+.hr .punch label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.frame .punch input[type="checkbox"] {
+  width: 44px;
+  flex: none;
+}
+.hr .punchAction {
+  width: 100%;
+  font-size: 1.1rem;
+  min-height: 54px;
+}
+.hr .matrix {
+  overflow: auto;
+}
+.hr table {
+  width: 100%;
+  min-width: 510px;
+  text-align: left;
+}
+.hr td,
+.hr th {
+  padding: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+.hr .fields input {
+  max-width: 100%;
+}
+.hr .detail button {
+  margin-top: 12px;
+}
+@media (max-width: 767px) {
+  .hr .worklist > .chips {
+    gap: 3px;
+  }
+  .hr .peopleGrid .workRow {
+    flex-direction: row;
+  }
+  .hr .peopleGrid .workRow > .status {
+    max-width: 40%;
+  }
+}
+@media print {
+  .frame:has(.hr)
+    :is(.rail, .top, .bottom, .chips, .heading select, .hrGrid, .crumb) {
+    display: none;
+  }
+  .frame:has(.hr) .workspace {
+    margin: 0;
+  }
+  .hr article {
+    break-inside: avoid;
+  }
+}
+.hr select,
+.hr input {
+  min-width: 0;
+  max-width: 100%;
+}
+.hr .fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .hr .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.hr .punch input[type="checkbox"] {
+  margin: 0;
+}
+.hr .punch label:has(input[type="checkbox"]) {
+  cursor: pointer;
+}
+@media (max-width: 767px) {
+  .hr .punch .phoneAction:has(button:disabled) {
+    position: static;
+  }
+  .hr .punch {
+    gap: 8px;
+  }
+  .hr .register:has(.punch) .heading select {
+    display: none;
+  }
+  .hr .punch label,
+  .hr .punch button {
+    scroll-margin-block: 80px 180px;
+  }
+}

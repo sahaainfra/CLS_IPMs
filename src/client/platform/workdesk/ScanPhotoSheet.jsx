@@ -3,7 +3,12 @@ import { Camera, ScanLine, FileImage, ChevronDown, MapPin } from "lucide-react";
 import { scanTargets } from "./scanTargets";
 import { allowed } from "./workFilters";
 import { compressImage } from "../messages/media";
-export function PhotoPicker({ label, receive, gallery = false }) {
+export function PhotoPicker({
+  label,
+  receive,
+  gallery = false,
+  facing = "environment",
+}) {
   const input = useRef(null);
   const [status, setStatus] = useState("");
   async function load(e) {
@@ -30,7 +35,9 @@ export function PhotoPicker({ label, receive, gallery = false }) {
         hidden
         type="file"
         accept="image/*"
-        capture={gallery ? undefined : "environment"}
+        capture={
+          gallery ? undefined : facing === "user" ? "user" : "environment"
+        }
         onChange={load}
       />
       {status && <span role="status">{status}</span>}

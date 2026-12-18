@@ -36,7 +36,7 @@ export const people = [
   ["Ramesh P", "Supervisor"],
   ["Venkat S", "Buyer"],
 ];
-export const moduleRows = [seedCoreRows, seedIamRows];
+export const moduleRows = [seedCoreRows, seedIamRows, seedHrRows];
 export function seedTwoProjects(db, env = globalThis.process?.env ?? {}) {
   if (
     env.ERP_DEMO_SEED !== "true" ||
@@ -205,4 +205,81 @@ export function seedCoreRows(db) {
 }
 export function seedIamRows(db) {
   insert(db, iamRows);
+}
+
+export const hrRows = [
+  [
+    "New staff: Naveen K, site engineer",
+    "Staff details · Aadhaar and PAN photos added",
+    "HR check",
+    "In progress",
+    "19 Dec",
+    "Swathi G",
+    2,
+    "/hr/employees/employee",
+  ],
+  [
+    "Leave: Kiran J, 3 days",
+    "24 to 26 Dec",
+    "Needs approval",
+    "Waiting",
+    "19 Dec",
+    "Anitha R",
+    1,
+    "/leave/approvals",
+  ],
+  [
+    "New workers induction",
+    "18 workers · ID cards printed",
+    "Done",
+    "Done",
+    "16 Dec",
+    "Mahesh T",
+    3,
+    "/training/session",
+  ],
+  [
+    "ID proofs missing, 4 workers",
+    "Krishna Labour gang · photo needed",
+    "Photo needed",
+    "Late",
+    "17 Dec",
+    "Venkat S",
+    0,
+    "/labour/workers",
+  ],
+  [
+    "Staff without designation, 2",
+    "Needed for allocation later",
+    "Fix needed",
+    "Late",
+    "20 Dec",
+    "Swathi G",
+    1,
+    "/hr/employees",
+  ],
+  [
+    "Surveyor",
+    "Hiring · urgent",
+    "No candidates yet",
+    "Late",
+    "15 Dec",
+    "Swathi G",
+    0,
+    "/hr/requisitions/requisition",
+  ],
+].map(([title, meta, label, status, date, owner, step, to], i) => ({
+  title,
+  meta,
+  label,
+  status,
+  date,
+  owner,
+  step,
+  to,
+  id: "HR-" + (i + 1),
+  project: projects[i < 3 ? 0 : 1].code,
+}));
+export function seedHrRows(db) {
+  insert(db, hrRows);
 }
