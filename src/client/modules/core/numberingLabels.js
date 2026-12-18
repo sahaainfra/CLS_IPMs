@@ -1,0 +1,26 @@
+export const numberingLabels = {
+  en: {
+    item: "Item code",
+    machine: "Machine code",
+    series: "Number series",
+    next: "Next code:",
+    when: "(given when you send)",
+    note: "This code may change if someone sends first.",
+    refresh: "Refresh preview",
+    loading: "Checking the next code…",
+    error: "Preview unavailable",
+    retry: "Try again",
+  },
+  te: {
+    item: "వస్తువు కోడ్",
+    machine: "యంత్రం కోడ్",
+    series: "సంఖ్యల శ్రేణి",
+    next: "తదుపరి కోడ్:",
+    when: "(పంపినప్పుడు కేటాయిస్తారు)",
+    refresh: "మళ్లీ చూడండి",
+    loading: "తదుపరి కోడ్ తనిఖీ చేస్తున్నాం…",
+    error: "కోడ్ చూడలేరు",
+    retry: "మళ్ళీ ప్రయత్నించండి",
+    note: "మీ కంటే ముందు మరొకరు పంపితే ఈ కోడ్ మారవచ్చు.",
+  },
+};

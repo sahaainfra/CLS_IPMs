@@ -7,6 +7,7 @@ export const flags = [
   "ff.workflow.protocol",
   "ff.core.revisions",
   "ff.core.files",
+  "ff.core.numbering",
 ];
 export function isEnabled(db, key, environment, companyId = null) {
   if (!["development", "test"].includes(environment) || !flags.includes(key))

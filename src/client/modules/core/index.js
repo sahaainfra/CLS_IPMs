@@ -11,3 +11,4 @@ export const core = [
   permission: "core." + key + ".view",
   flag: "ff.core.p0103",
 }));
+export const numberingFeature = { flag: "ff.core.numbering" };

@@ -1,0 +1,55 @@
+.codeCard {
+  margin: 12px auto;
+  max-width: 1100px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.codeToolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.codeToolbar select,
+.codeToolbar button {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+}
+.codeToolbar select {
+  flex: 1 1 130px;
+}
+.codeToolbar button {
+  margin-inline-start: auto;
+}
+.codeCard [role="status"] {
+  line-height: 1.6;
+}
+.codeCard [role="status"] strong {
+  display: inline-block;
+  background: var(--brand-primary-tint);
+  color: var(--brand-primary-text);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.codeCard small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+@media (min-width: 960px) {
+  .codeCard {
+    grid-template-columns: minmax(240px, 32%) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+  }
+}
+
+.codeCard [role="status"] span {
+  display: inline-block;
+  max-width: 100%;
+}

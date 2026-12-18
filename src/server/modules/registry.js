@@ -1,3 +1,4 @@
+import { mountNumbering } from "./core/numbering/index.js";
 import { mountFiles } from "./core/files/index.js";
 import { mountRevisions } from "./core/revisions.js";
 import { eng } from "./eng/index.js";
@@ -17,6 +18,9 @@ export const registry = [
       "core_revisions",
       "core_revision_lines",
       "core_revision_reasons",
+      "core_number_series",
+      "core_number_counters",
+      "core_number_issues",
       "core_files",
       "core_file_meta",
       "core_file_uploads",
@@ -27,6 +31,7 @@ export const registry = [
     mount(api, deps) {
       const { db } = deps;
       mountRevisions(api, deps);
+      mountNumbering(api, deps);
       mountFiles(api, deps);
       api.get(this.routePrefix, (req, res) => {
         try {

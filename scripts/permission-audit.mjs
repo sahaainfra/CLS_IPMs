@@ -1,3 +1,5 @@
+import { previewPath } from "../src/server/modules/core/numbering/index.js";
+import { numberSeries } from "../seeds/demo/numbering.js";
 import { fileRoutes } from "../src/server/modules/core/files/index.js";
 import {
   revisionRoutes,
@@ -27,7 +29,14 @@ for (const [name, list] of Object.entries(baseline)) {
 const router = express.Router();
 for (const mod of registry)
   mod.mount(router, { db, config: { mode: "test", demo: true } });
-const expected = new Set(["get /health"]);
+const expected = new Set(["get /health", "get " + previewPath]);
+for (const { createPermission } of numberSeries)
+  assert.ok(Object.hasOwn(baseline, createPermission), createPermission);
+console.log(
+  "1 numbering preview checked across",
+  numberSeries.length,
+  "series",
+);
 for (const [method, path, action, access] of fileRoutes) {
   assert.ok(Object.hasOwn(baseline, access), action);
   expected.add(method + " " + path);

@@ -1,3 +1,5 @@
+import { numberSeries } from "../seeds/demo/numbering.js";
+import { numberingFeature } from "../src/client/modules/core/index.js";
 import { filePage } from "../src/client/modules/files/index.js";
 import { revisionPage } from "../src/client/modules/revisions/index.js";
 import { workflowPage } from "../src/client/modules/workflow/index.js";
@@ -41,9 +43,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 8);
+  assert.equal(migrateUp(db).length, 9);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 8);
+  assert.equal(migrationCount(db), 9);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -52,7 +54,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 8);
+  assert.equal(migrateUp(db).length, 9);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -76,7 +78,15 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
   const { db } = setup(t);
   migrateUp(db);
   const used = new Set(
-    [...core, ...iam, ...hr, workflowPage, revisionPage, filePage]
+    [
+      ...core,
+      ...iam,
+      ...hr,
+      workflowPage,
+      revisionPage,
+      filePage,
+      numberingFeature,
+    ]
       .map((r) => r.flag)
       .filter(Boolean)
       .concat(roles.flat().filter((k) => k.startsWith("ff."))),
@@ -124,6 +134,7 @@ test("seed refusal, audit and repeatability", (t) => {
       9 +
       10 +
       6 + // workflow, demo versions, reasons, register and line snapshots
+      numberSeries.length +
       flags.length +
       db.prepare("select count(*) n from iam_assignments").get().n,
   );
@@ -136,7 +147,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 8 },
+    data: { status: "ok", db: "ok", migrations: 9 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

@@ -1,3 +1,4 @@
+import { codeOptions } from "../core/numbering/service.js";
 import { validate } from "./validators.js";
 import { repository } from "./repository.js";
 import { randomInt, randomBytes } from "node:crypto";
@@ -28,11 +29,13 @@ const iso = (n) => new Date(n).toISOString();
 export function service({ db, config, key, clock = Date.now, deliver }) {
   const sessionActor = (actor) => ({
     ...actor,
+    codeSeries: codeOptions(db, config, actor),
     revisionDemo: !!config.demo && actor.companyId === "CLS",
     flags: [
       "ff.workflow.protocol",
       "ff.core.revisions",
       "ff.core.files",
+      "ff.core.numbering",
     ].filter((key) => isEnabled(db, key, config.mode, actor.companyId)),
   });
   const crypto = box(key);

@@ -1,3 +1,5 @@
+import { CodeCard } from "../workdesk/CodeCard";
+import { numberingFeature } from "../../modules/core";
 import { FilePage } from "../../modules/files/FilePage";
 import { filePage } from "../../modules/files";
 import { words as fileWords } from "../../modules/files/labels";
@@ -297,14 +299,29 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
     access.includes(revisionPage.flag) &&
     access.includes(revisionPage.permission) &&
     available.length > 0;
+  const showCodes =
+    path === "/work" &&
+    actor?.codeSeries?.length > 0 &&
+    access.includes(numberingFeature.flag);
   const inbox =
-    workflowEnabled && (home || path === "/work") ? (
+    (showCodes || workflowEnabled) && (home || path === "/work") ? (
       <>
-        <Approvals
-          route={{ ...route, id: "" }}
-          language={actor.language}
-          go={go}
-        />
+        {showCodes && (
+          <CodeCard
+            key={actor.userId}
+            series={actor.codeSeries[0]}
+            options={actor.codeSeries}
+            projectId={project}
+            language={actor.language}
+          />
+        )}
+        {workflowEnabled && (
+          <Approvals
+            route={{ ...route, id: "" }}
+            language={actor.language}
+            go={go}
+          />
+        )}
         {showFiles && (
           <button
             onClick={() =>

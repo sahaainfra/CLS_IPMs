@@ -454,5 +454,65 @@
     "BPIC",
     "PLANTMGR",
     "EST"
+  ],
+  "proj.project.create": [
+    "PD",
+    "PM",
+    "PCMGR"
+  ],
+  "pay.payroll.create": [
+    "PAY",
+    "HRMGR"
+  ],
+  "mdm.item.create": [
+    "MDSTEW"
+  ],
+  "mdm.vendor.create": [
+    "MDSTEW"
+  ],
+  "plant.machine.create": [
+    "PMSUP",
+    "PLANTMGR"
+  ],
+  "plant.log.create": [
+    "PMSUP",
+    "PLANTMGR"
+  ],
+  "rmc.batch.create": [
+    "BPIC"
+  ],
+  "est.estimate.create": [
+    "EST",
+    "QS"
+  ],
+  "ctr.contract.create": [
+    "COMMGR",
+    "QS"
+  ],
+  "bud.budget.create": [
+    "PCE",
+    "PCMGR"
+  ],
+  "plan.schedule.create": [
+    "PLAN",
+    "PCE"
+  ],
+  "proc.request.create": [
+    "SE",
+    "PM",
+    "SK",
+    "PROCIC"
+  ],
+  "proc.order.create": [
+    "PROCIC",
+    "PROCMGR"
+  ],
+  "inv.receipt.create": [
+    "SK"
+  ],
+  "fin.invoice.create": [
+    "ACC",
+    "SACC",
+    "ACCMGR"
   ]
 }
