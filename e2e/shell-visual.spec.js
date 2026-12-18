@@ -40,7 +40,7 @@ test("frame visual review and responsive layouts", async ({ page }, info) => {
     await check("home");
     for (const [name, selector] of [
       ["menu", width < 1024 ? ".drawerToggle" : ".panelHead .nonphone.plain"],
-      ["scan", phone ? ".bottom button:nth-child(3)" : ".tools .primary"],
+      ["scan", ".tools .capture"],
       ["search", phone ? ".tools .phone" : width === 768 ? null : ".find"],
     ]) {
       if (!selector) continue;

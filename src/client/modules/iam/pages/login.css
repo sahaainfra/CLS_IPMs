@@ -18,10 +18,9 @@ aside,
 }
 article {
   width: min(100%, 440px);
-  padding: clamp(24px, 6vh, 56px) 24px 28px;
+  padding: 20px 18px 12px;
   margin: auto;
 }
-.logo,
 .feature,
 .control,
 .row,
@@ -33,16 +32,7 @@ nav {
   align-items: center;
   gap: 10px;
 }
-.logo {
-  gap: 14px;
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
-.logo strong {
-  font-size: 1.125rem;
-  color: var(--ink);
-}
-.logo span,
+.productName {font-size:1.25rem}
 .feature span,
 .badge {
   display: grid;
@@ -55,7 +45,7 @@ nav {
   border-radius: 10px;
 }
 header {
-  margin-bottom: 38px;
+  margin-bottom: 12px;
 }
 h1 {
   font-size: 1.625rem;
@@ -67,7 +57,7 @@ h1 {
 p {
   color: var(--muted);
   font-size: 0.9375rem;
-  margin: 0 0 16px;
+  margin: 0 0 10px;
 }
 button,
 a {
@@ -101,7 +91,7 @@ a:focus-visible,
   outline-offset: 2px;
 }
 .field {
-  margin-bottom: 17px;
+  margin-bottom: 10px;
 }
 .field label,
 nav strong {
@@ -113,7 +103,7 @@ nav strong {
 .digits span {
   border: 1px solid var(--line);
   border-radius: 10px;
-  height: 52px;
+  height: 48px;
 }
 .control {
   margin-top: 4px;
@@ -144,10 +134,11 @@ input {
   min-width: 48px;
 }
 .eye {
+  background: transparent;
   color: var(--muted);
 }
 .right {
-  margin: -14px 0 -7px auto;
+  margin: -8px 0 -4px auto;
 }
 .check {
   min-height: 48px;
@@ -161,7 +152,7 @@ input[type="checkbox"] {
   accent-color: var(--brand-primary);
 }
 form > button:not(.link) {
-  margin-top: 12px;
+  margin-top: 8px;
   width: 100%;
 }
 .primary {
@@ -169,7 +160,7 @@ form > button:not(.link) {
   color: var(--text-on-primary);
   font-weight: 700;
   border: 0;
-  min-height: 52px;
+  min-height: 48px;
   font-size: 1rem;
 }
 .primary:hover {
@@ -184,7 +175,7 @@ form > button:not(.link) {
 nav {
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 24px;
+  margin-top: 8px;
 }
 nav strong {
   width: 100%;
@@ -205,8 +196,8 @@ footer {
   font-size: 0.775rem;
   color: var(--muted);
   border-top: 1px solid var(--line);
-  margin-top: 24px;
-  padding-top: 14px;
+  margin-top: 8px;
+  padding-top: 8px;
   text-align: center;
   line-height: 1.7;
 }
@@ -235,7 +226,7 @@ footer {
   gap: 8px;
   grid-template-columns: repeat(6, 1fr);
   position: relative;
-  margin: 20px 0 8px;
+  margin: 12px 0 6px;
 }
 .digits span {
   display: grid;
@@ -263,7 +254,7 @@ footer {
   grid-template-columns: repeat(3, 1fr);
 }
 .pad button {
-  min-height: 64px;
+  min-height: 52px;
   font-size: 1.25rem;
 }
 .codes {
@@ -295,11 +286,11 @@ small {
     background: var(--bg-hover);
     min-height: 100dvh;
     display: flex;
-    padding: 32px 20px;
+    padding: 16px;
   }
   article {
     background: var(--surface);
-    padding: 36px 39px;
+    padding: 22px 26px;
     border: 1px solid var(--line);
     border-radius: 16px;
   }
@@ -316,21 +307,21 @@ small {
     display: flex;
     flex-direction: column;
     background: var(--brand-primary-tint);
-    padding: 5vw 4vw 6vh 5vw;
+    padding: 4vw;
   }
-  aside .logo strong {
+  aside .productName {
     font-size: 1.25rem;
   }
   h2 {
     font-size: clamp(1.75rem, 2.5vw, 2.25rem);
     line-height: 1.38;
     letter-spacing: -0.02em;
-    margin: 10vh 0 7vh;
+    margin: 6vh 0 4vh;
   }
   .feature {
     gap: 16px;
     font-size: 1rem;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
   .feature span {
     width: 40px;
@@ -352,9 +343,7 @@ small {
   .wide {
     display: block;
   }
-  article {
-    min-height: 560px;
-  }
+
 }
 }
 article code {

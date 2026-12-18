@@ -7,7 +7,7 @@
 .peopleGrid,
 .checks {
   display: grid;
-  gap: 12px;
+  gap: var(--section-gap);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
 }
 .peopleGrid {
@@ -16,7 +16,7 @@
 .hr .checks {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  margin-top: 12px;
+  margin-top: var(--section-gap);
 }
 .hr .checks button {
   flex-direction: column;
@@ -36,7 +36,7 @@
   color: var(--good);
 }
 .hr .expiry {
-  margin: 16px 0;
+  margin: var(--section-gap) 0;
 }
 .hr .peopleGrid .workRow,
 .hr .expiry .workRow {
@@ -47,7 +47,7 @@
   width: 100%;
   margin: auto;
   display: grid;
-  gap: 12px;
+  gap: var(--section-gap);
 }
 .hr .punch h2 {
   font-size: 1.6rem;
@@ -77,14 +77,14 @@
 }
 .hr td,
 .hr th {
-  padding: 12px;
+  padding: var(--panel-inset);
   border-bottom: 1px solid var(--edge);
 }
 .hr .fields input {
   max-width: 100%;
 }
 .hr .detail button {
-  margin-top: 12px;
+  margin-top: var(--section-gap);
 }
 @media (max-width: 767px) {
   .hr .worklist > .chips {

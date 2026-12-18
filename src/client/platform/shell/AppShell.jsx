@@ -46,7 +46,7 @@ import {
 } from "../workdesk/ScanPhotoSheet";
 import { scanTargets } from "../workdesk/scanTargets";
 import { Chat } from "../messages/Chat";
-import { first, Navigation, BottomNav, Overlay, camera } from "./ShellParts";
+import { Navigation, BottomNav, Overlay, camera } from "./ShellParts";
 import "./shell.css";
 import "../messages/chat.css";
 
@@ -271,15 +271,6 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
     window.addEventListener("online", flush);
     return () => window.removeEventListener("online", flush);
   }, [entries]);
-  const roleSlots =
-    role === 0
-      ? undefined
-      : [
-          first[0],
-          modules[role === 1 ? 2 : 15],
-          first[2],
-          { name: "Menu", path: "menu", Icon: Menu },
-        ];
   const nav = { rows, go, open, path, person, access, stars, signOut };
   const controls = (
     <ProjectSwitch projects={available} project={project} choose={choose} />
@@ -343,6 +334,18 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
       </>
     ) : null;
   function content() {
+    if (path === "/my-day")
+      return (
+        <HrPage
+          key={key + path}
+          active={{ id: 19, path, label: "My Day" }}
+          personal={person[0]}
+          storage={key + "attendance"}
+          sites={available}
+          {...{ route, go, access }}
+        />
+      );
+
     if (showFiles && path === filePage.path)
       return (
         <FilePage
@@ -369,6 +372,10 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
         <HrPage
           key={path}
           active={hrActive}
+          sites={available}
+          storage={
+            hrActive.path === "/att/punch" ? key + "attendance" : undefined
+          }
           route={route}
           go={go}
           access={[...access, ...hrPages.map((p) => p.permission)]}
@@ -544,8 +551,8 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
           <div className="nonphone">{controls}</div>
           <div className="tools">
             <button
-              aria-label="Search"
               className="phone"
+              aria-label="Search"
               onClick={() => open("Search")}
             >
               <Search />
@@ -558,9 +565,13 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
               <Plus />
             </button>
             {access.includes("scan") && (
-              <button className="primary nonphone" onClick={() => open(camera)}>
+              <button
+                className="primary capture"
+                aria-label={camera}
+                onClick={() => open(camera)}
+              >
                 <Camera />
-                Scan · Photo
+                <span className="nonphone">Scan · Photo</span>
               </button>
             )}
             <button
@@ -588,7 +599,7 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
           </div>
         </div>
         <div className="content">
-          {!home && path !== chat && (
+          {!home && path !== "/my-day" && path !== chat && (
             <div className="crumb">
               <button onClick={() => go("/home")}>Home</button> /{" "}
               {hrActive?.label ||
@@ -602,7 +613,7 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
           {content()}
         </div>
       </div>
-      <BottomNav slots={roleSlots} {...{ go, open, path, unread, access }} />
+      <BottomNav {...{ go, open, path, unread }} />
       {modal && (
         <Overlay key={modal} title={modal} close={close}>
           {modal === "Menu" && <Navigation drawer {...nav} />}

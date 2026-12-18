@@ -1,3 +1,4 @@
+import { ProductName } from "../../../platform/ProductName";
 import { request } from "../api/auth";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -350,30 +351,6 @@ export default function LoginPage({
       await onSuccess();
     });
   }
-  const logo = (
-    <div className="logo">
-      <span>
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 28 28"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M3 25h11M6 25V5h19M9 25V5m0 5 6-5m5 0v7" />
-          <rect x="17" y="12" width="6" height="5" rx="1" />
-        </svg>
-      </span>
-      <div>
-        <strong>{t("brand")}</strong>
-        <div>{t("sub")}</div>
-      </div>
-    </div>
-  );
   const check = (
     <label className="check">
       <input
@@ -406,7 +383,7 @@ export default function LoginPage({
   return (
     <main>
       <aside>
-        {logo}
+        <ProductName />
         <h2>{t("tag")}</h2>
         {features.map(([Icon, name]) => (
           <div className="feature" key={name}>
@@ -421,7 +398,9 @@ export default function LoginPage({
       <section>
         <article>
           {login ? (
-            <header>{logo}</header>
+            <header>
+              <ProductName />
+            </header>
           ) : (
             <button
               className="link back"

@@ -6,7 +6,7 @@
   min-width: 0;
 }
 .padBox {
-  padding: 16px;
+  padding: var(--panel-inset);
 }
 .heading,
 .panelHead,
@@ -38,15 +38,15 @@
 .stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin: 18px 0;
+  gap: var(--section-gap);
+  margin: var(--section-gap) 0;
 }
 .frame .stats button {
   display: grid;
   justify-content: start;
   text-align: left;
   color: var(--muted);
-  padding: 12px 14px;
+  padding: 8px var(--panel-inset);
   gap: 4px;
   font-weight: 500;
   font-size: 0.8125rem;
@@ -58,13 +58,13 @@
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1.44fr) minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--section-gap);
 }
 .frame .workRow {
   display: flex;
   justify-content: space-between;
   text-align: left;
-  padding: 12px 15px;
+  padding: 8px var(--panel-inset);
   width: 100%;
   border-radius: 0;
   border: 0;
@@ -125,7 +125,7 @@
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  margin: 12px 0;
+  margin: var(--section-gap) 0;
 }
 .worklist .chips {
   padding: 0 10px;
@@ -156,7 +156,7 @@
 .sideDetail {
   position: sticky;
   top: 78px;
-  margin-bottom: 14px;
+  margin-bottom: var(--section-gap);
 }
 .inlineDetail,
 .phoneAction {
@@ -214,6 +214,6 @@
   }
   .phoneAction button {
     pointer-events: auto;
-    margin-top: 16px;
+    margin-top: var(--section-gap);
   }
 }

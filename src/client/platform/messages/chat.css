@@ -29,7 +29,7 @@
 }
 .thread {
   flex: 1;
-  padding: 12px 16px;
+  padding: 8px var(--panel-inset);
   overflow: auto;
   min-height: 0;
 }
@@ -82,7 +82,7 @@
 }
 .composer {
   border-top: 1px solid var(--edge);
-  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  padding-bottom: 10px;
   flex-wrap: wrap;
 }
 .composer button {
@@ -113,15 +113,14 @@
   padding: 9px 14px;
 }
 @media (max-width: 767px) {
-  .frame.chatting .top,
-  .frame.chatting .bottom {
+  .frame.chatting .top {
     display: none;
   }
   .frame.chatting .content {
     padding: 0;
   }
   .conversation {
-    height: 100dvh;
+    height: calc(100dvh - var(--bottom));
     border: 0;
     border-radius: 0;
   }

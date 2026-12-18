@@ -3,7 +3,7 @@
   max-width: 1100px;
   margin: 12px auto;
   display: grid;
-  gap: 14px;
+  gap: var(--section-gap);
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -24,16 +24,16 @@
   margin: 0;
 }
 .wfMaker {
-  margin: 10px 0 18px;
+  margin: 8px 0 10px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--edge);
 }
 .wfSteps {
   display: grid;
-  gap: 14px;
+  gap: var(--section-gap);
   padding: 0;
   list-style: none;
-  margin: 0 0 18px;
+  margin: 0 0 10px;
 }
 .wfSteps li,
 .wfWaiting,
@@ -65,14 +65,14 @@
 }
 .wfWaiting,
 .wfLog blockquote {
-  padding: 12px;
+  padding: var(--panel-inset);
   background: var(--brand-primary-tint);
   border-radius: 9px;
 }
 .wfLog h3 {
   font-size: 0.9rem;
   color: var(--brand-primary-text);
-  margin-top: 16px;
+  margin-top: var(--section-gap);
 }
 .wfEntry {
   padding: 10px 0;
@@ -117,7 +117,7 @@
   font: inherit;
   width: 100%;
   height: 110px;
-  margin: 12px 0;
+  margin: var(--section-gap) 0;
   border: 1px solid var(--line);
 }
 .wfInbox nav {
@@ -165,6 +165,6 @@
   }
   .wfSteps {
     gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: var(--section-gap);
   }
 }

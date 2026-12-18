@@ -13,6 +13,19 @@ async function login(page, user) {
 test("project-scoped home for Ramesh P", async ({ page }) => {
   await login(page, "ramesh.p");
   await expect(page.locator("h1")).toContainText("Ramesh P");
+  if (page.viewportSize().width < 768) {
+    const bar = page.locator(".bottom");
+    await expect(bar.locator("button")).toHaveText([
+      "Home",
+      "My Work",
+      /Chat$/,
+      "My Day",
+      "More",
+    ]);
+    await bar.getByText("My Day").click();
+    await expect(page.locator(".punch option")).toHaveCount(1);
+    await expect(page.getByLabel("Punch site")).toHaveValue("LVR-A");
+  }
   await page.goto("/#/home?project=NH44-B");
   await expect(page.locator(".summary")).toContainText("Lakeview");
   await expect(page.locator(".summary")).not.toContainText("NH-44");

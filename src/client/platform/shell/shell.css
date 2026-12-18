@@ -6,7 +6,7 @@ body {
 }
 .frame {
   --edge: color-mix(in srgb, var(--line) 64%, var(--surface));
-  --bottom: calc(76px + env(safe-area-inset-bottom));
+  --bottom: calc(58px + env(safe-area-inset-bottom));
   font:
     0.875rem/1.48 "Inter Variable",
     sans-serif;
@@ -61,9 +61,7 @@ html:has(.frame.xl) {
   opacity: 0.6;
   cursor: default;
 }
-.frame .primary,
-.frame .identity button,
-.bottom button:nth-child(3) > span {
+.frame .primary {
   background: var(--brand-primary);
   color: var(--text-on-primary);
   border: 0;
@@ -96,7 +94,7 @@ html:has(.frame.xl) {
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  padding: 14px 10px 0;
+  padding: 8px 8px 0;
   border-right: 1px solid var(--edge);
 }
 .workspace {
@@ -114,17 +112,16 @@ html:has(.frame.xl) {
   gap: 10px;
 }
 .identity {
-  margin: 0 8px 12px;
-  color: var(--muted);
-  font-size: 0.7rem;
+  margin: 0 6px 8px;
+  min-height: 36px;
+  font-size: 1.125rem;
 }
-.identity b {
-  font-size: 0.94rem;
-  color: var(--ink);
+.frame .identity button {
+  display: none;
 }
-.identity button {
-  width: 40px;
-  min-height: 40px;
+.compact .identity button {
+  display: flex;
+  width: 44px;
   padding: 0;
 }
 .rail .find {
@@ -199,7 +196,7 @@ html:has(.frame.xl) {
 .compact
   .rail
   :is(
-    .identity div,
+    .identity .productName,
     .groupTitle,
     .find span,
     kbd,
@@ -213,7 +210,7 @@ html:has(.frame.xl) {
   justify-content: center;
 }
 .frame .top {
-  padding: 9px 26px;
+  padding: 4px var(--page-inset);
   background: var(--surface);
   border-bottom: 1px solid var(--edge);
   position: sticky;
@@ -268,7 +265,7 @@ html:has(.frame.xl) {
 .content {
   max-width: 1500px;
   margin: auto;
-  padding: 24px 32px;
+  padding: 12px var(--page-inset);
 }
 .frame .homeStats button:nth-child(-n + 2) strong,
 .frame .danger,
@@ -279,14 +276,14 @@ html:has(.frame.xl) {
   border-radius: 0 0 12px 12px;
 }
 .panelHead {
-  padding: 0 14px;
-  min-height: 46px;
+  padding: 0 var(--panel-inset);
+  min-height: 44px;
 }
 .quickGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  padding: 0 14px 16px;
+  padding: 0 var(--panel-inset) var(--panel-inset);
 }
 .frame .quickGrid button {
   display: grid;
@@ -335,7 +332,7 @@ html:has(.frame.xl) {
   padding: 12px;
   color: var(--muted);
   font-size: 0.8rem;
-  margin: 12px 0;
+  margin: var(--section-gap) 0;
   border-radius: 9px;
 }
 .frame dialog {
@@ -385,7 +382,7 @@ body:has(dialog[open]) {
   z-index: 1;
 }
 .menuList .links button {
-  min-height: 52px;
+  min-height: 44px;
   padding: 6px 0;
 }
 .menuList .links button > svg:last-child,
@@ -476,10 +473,10 @@ body:has(dialog[open]) {
 }
 @media (max-width: 1150px) {
   .content {
-    padding: 18px;
+    padding: var(--section-gap) var(--page-inset);
   }
   .frame .top {
-    padding: 8px;
+    padding: 4px 8px;
   }
   .tools {
     gap: 5px;
@@ -520,12 +517,12 @@ body:has(dialog[open]) {
   }
   .frame .top {
     gap: 6px;
-    padding: 6px 10px;
+    padding: 3px 8px;
   }
   .frame .tools button,
   .frame .drawerToggle {
     min-height: 44px;
-    min-width: 38px;
+    min-width: 44px;
     padding: 4px;
     border: none;
   }
@@ -539,7 +536,7 @@ body:has(dialog[open]) {
     width: 170px;
   }
   .content {
-    padding: 16px 16px calc(var(--bottom) + 36px);
+    padding: var(--section-gap) var(--page-inset) calc(var(--bottom) + 12px);
   }
   .frame .summary {
     font-size: 0.8rem;
@@ -580,7 +577,7 @@ body:has(dialog[open]) {
   }
   .frame .bottom {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     position: fixed;
     bottom: 0;
     left: 0;
@@ -603,17 +600,39 @@ body:has(dialog[open]) {
     place-items: center;
     position: relative;
   }
-  .bottom button:nth-child(3) > span {
-    width: 56px;
-    height: 56px;
-    flex: none;
-    border-radius: 50%;
-    margin-top: -20px;
-    box-shadow: 0 0 0 4px var(--surface);
+  .frame .bottom .chatShortcut {
+    gap: 1px;
+    font-weight: 700;
   }
-  .bottom button[aria-current],
-  .bottom button:nth-child(3) {
+  .bottom .chatShortcut > span {
+    width: 46px;
+    height: 34px;
+    border-radius: 16px;
+    background: var(--brand-primary);
+    color: var(--text-on-primary);
+  }
+  .bottom .chatShortcut i {
+    top: -2px;
+    right: -2px;
+  }
+  .frame .bottom button[aria-current] {
     color: var(--text-link);
+    font-weight: 700;
+    background: var(--brand-primary-tint);
+    box-shadow: inset 0 3px var(--brand-primary);
+    border-radius: 0;
+  }
+  .frame .tools {
+    gap: 2px;
+  }
+  .frame .tools i {
+    top: 3px;
+    right: 3px;
+  }
+  .frame .projectPill {
+    min-width: 0;
+    padding-inline: 8px;
+    gap: 3px;
   }
   .frame dialog {
     margin: auto 0 0;
@@ -681,8 +700,8 @@ body:has(dialog[open]) {
 }
 @media (max-width: 767px) {
   .frame .phoneAction:not(:empty) {
-    margin: 0 -16px;
-    padding: 8px 16px 19px;
+    margin: 0 calc(-1 * var(--page-inset));
+    padding: 6px var(--page-inset) 8px;
     background: var(--surface);
     bottom: var(--bottom);
     border-top: 1px solid var(--edge);

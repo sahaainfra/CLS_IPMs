@@ -2,13 +2,17 @@ import { useState } from "react";
 import { projects } from "../ui/home/homeConfig";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { PhotoPicker } from "../../platform/workdesk/ScanPhotoSheet";
-export function PunchPage({ route, store, save, go }) {
-  const site = projects.find((p) => p.code === route.project) || projects[0];
+export function PunchPage({ route, store, save, go, sites = projects }) {
+  const site = sites.find((p) => p.code === route.project) || sites[0];
   const [inside, set] = useState(true);
   const [photo, preview] = useState(null);
   const [consent, agree] = useState(false);
   const selfie = site === projects[0];
-  const previous = store.punch[site.code];
+  const today = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Kolkata",
+  });
+  const entry = store.punch[site.code];
+  const previous = entry?.day === today ? entry : null;
   const label = previous?.in ? "Punch Out" : "Punch In";
   const action = (
     <button
@@ -22,7 +26,12 @@ export function PunchPage({ route, store, save, go }) {
               ...s.punch,
               [site.code]: {
                 in: !previous?.in,
-                time: new Date().toLocaleString("en-IN"),
+                day: today,
+                time: new Date().toLocaleTimeString("en-IN", {
+                  hour: "numeric",
+                  minute: "2-digit",
+                  timeZone: "Asia/Kolkata",
+                }),
               },
             },
           }))
@@ -42,7 +51,7 @@ export function PunchPage({ route, store, save, go }) {
         value={site.code}
         onChange={(e) => go(route.path, "All", "", e.target.value)}
       >
-        {projects.map((p) => (
+        {sites.map((p) => (
           <option key={p.code} value={p.code}>
             {p.site} · {p.place}
           </option>
@@ -114,6 +123,7 @@ export function PunchPage({ route, store, save, go }) {
           )}
         </>
       )}
+      {!previous && <p>No punches today</p>}
       {previous && (
         <p role="status">
           {previous.in ? "Punched in" : "Punched out"} · {previous.time}

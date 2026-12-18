@@ -1,0 +1,18 @@
+:root {
+  --page-inset: clamp(12px, 1.65vw, 20px);
+  --section-gap: 10px;
+  --panel-inset: 12px;
+}
+@media (max-width: 767px) {
+  :root {
+    --section-gap: 8px;
+    --panel-inset: 10px;
+  }
+}
+.productName {
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  white-space: nowrap;
+}

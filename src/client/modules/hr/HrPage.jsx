@@ -251,9 +251,18 @@ function Register({ route, page, store, go }) {
     </>
   );
 }
-const storage = "cls:hr-demo";
+
 const initial = { people: [], docs: {}, punch: {}, drafts: [] };
-export function HrPage({ active, route, go, access, organisation = false }) {
+export function HrPage({
+  active,
+  route,
+  go,
+  access,
+  organisation = false,
+  personal = "",
+  sites = undefined,
+  storage = "cls:hr-demo",
+}) {
   const [store, set] = useState(
     () => JSON.parse(localStorage.getItem(storage) || "null") || initial,
   );
@@ -270,6 +279,29 @@ export function HrPage({ active, route, go, access, organisation = false }) {
       return false;
     }
   }
+  if (personal)
+    return (
+      <div className="adminView hr">
+        <div className="register">
+          <h1>My Day</h1>
+          <p>
+            {personal} ·{" "}
+            {new Date().toLocaleDateString("en-IN", {
+              dateStyle: "medium",
+              timeZone: "Asia/Kolkata",
+            })}
+          </p>
+          <p>Attendance demo · Saved on this device</p>
+          {error && (
+            <p role="alert">Browser storage full. Free space and try again.</p>
+          )}
+          <PunchPage
+            key={route.project}
+            {...{ route, go, store, save, sites }}
+          />
+        </div>
+      </div>
+    );
   const list = [...store.people, ...roster].map((p) => ({
     ...p,
     docs: {
@@ -326,7 +358,7 @@ export function HrPage({ active, route, go, access, organisation = false }) {
             <p role="alert">Browser storage full. Free space and try again.</p>
           )}
           {page === 19 ? (
-            <PunchPage key={route.project} {...props} />
+            <PunchPage key={route.project} sites={sites} {...props} />
           ) : page === 5 || page === 38 ? (
             <NewPerson worker={page === 38} {...props} />
           ) : forms[page] ? (

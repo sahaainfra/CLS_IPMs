@@ -37,7 +37,7 @@ test("menu, search, navigation and roles", async ({ page }) => {
     await expect(page.locator("dialog")).toHaveCount(0);
     await page
       .locator(".bottom button:visible,.tools button.primary:visible")
-      .filter({ hasText: "Scan" })
+      .filter({ hasText: /Scan|Camera/ })
       .click();
     await expect(page.locator(".target")).toHaveCount(total);
     await page.keyboard.press("Escape");

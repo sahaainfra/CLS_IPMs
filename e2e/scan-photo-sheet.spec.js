@@ -5,7 +5,7 @@ test("photo capture, attach and local save", async ({ page, context }) => {
   await page.goto("/src/client/platform/shell/");
   await page
     .locator(".bottom button:visible,.tools button.primary:visible")
-    .filter({ hasText: "Scan" })
+    .filter({ hasText: /Scan|Camera/ })
     .click();
   await page
     .locator("dialog input[type=file]")

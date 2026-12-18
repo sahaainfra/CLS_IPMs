@@ -3,7 +3,7 @@
 }
 .adminView .mainTask button {
   width: 100%;
-  margin-bottom: 12px;
+  margin-bottom: var(--section-gap);
 }
 .adminView .stats strong.error {
   color: var(--error);
@@ -79,7 +79,7 @@
   margin-right: 4px;
 }
 .metric {
-  margin: 12px 0;
+  margin: var(--section-gap) 0;
   display: grid;
   grid-template-columns: 28% 1fr;
 }
@@ -87,7 +87,7 @@
 .fields,
 .chainGrid {
   display: grid;
-  gap: 14px;
+  gap: var(--section-gap);
   grid-template-columns: minmax(0, 1fr);
 }
 .register .heading select {
@@ -116,9 +116,9 @@
 }
 .letter {
   display: flex;
-  gap: 12px;
+  gap: var(--section-gap);
   border-bottom: 3px solid var(--brand-primary);
-  padding: 12px;
+  padding: var(--panel-inset);
   background: var(--bg-hover);
 }
 .letter > b {
@@ -130,8 +130,8 @@
 .chainGrid > div {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  padding: 12px;
+  gap: var(--section-gap);
+  padding: var(--panel-inset);
   border-top: 1px solid var(--edge);
 }
 @media (max-width: 767px) {

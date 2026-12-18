@@ -3,7 +3,7 @@
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--section-gap);
 }
 .revPage .revTitle small,
 .revCaption,
@@ -49,7 +49,7 @@
 }
 .revHistory li {
   position: relative;
-  padding: 0 0 18px 20px;
+  padding: 0 0 10px 20px;
   margin-left: 5px;
   border-left: 2px solid var(--edge);
 }
@@ -85,7 +85,7 @@
   grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
   align-items: end;
   gap: 10px;
-  margin: 14px 0;
+  margin: var(--section-gap) 0;
 }
 .revPick select,
 .revSheet select,
@@ -97,11 +97,11 @@
   min-height: 44px;
 }
 .revSummary {
-  padding: 12px;
+  padding: var(--panel-inset);
   border-radius: 10px;
   display: grid;
   gap: 5px;
-  margin-bottom: 14px;
+  margin-bottom: var(--section-gap);
 }
 .revSummary div {
   display: flex;
@@ -144,7 +144,7 @@
 }
 .revSheet form {
   display: grid;
-  gap: 12px;
+  gap: var(--section-gap);
 }
 .revSheet textarea {
   padding: 10px;

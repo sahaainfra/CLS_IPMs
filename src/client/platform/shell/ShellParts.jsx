@@ -1,10 +1,11 @@
+import { ProductName } from "../ProductName";
 import { useState, useEffect, useRef } from "react";
 import {
   House,
   ListChecks,
   MessageSquare,
-  Camera,
-  Menu,
+  Ellipsis,
+  CalendarCheck,
   Search,
   X,
   ChevronDown,
@@ -102,24 +103,10 @@ export function Navigation({
       {!drawer && (
         <>
           <div className="identity">
-            <button title="Collapse menu" onClick={collapse}>
-              <svg
-                viewBox="0 0 28 28"
-                width="24"
-                height="24"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                fill="none"
-                strokeLinecap="round"
-              >
-                <path d="M3 25h11M6 25V5h19M9 25V5m0 5 6-5m5 0v7" />
-                <rect x="17" y="12" width="6" height="5" rx="1" />
-              </svg>
+            <ProductName />
+            <button title="Expand sidebar" onClick={collapse}>
+              <PanelLeft />
             </button>
-            <div>
-              <b>CLS Infra ERP</b>
-              <div>Construction projects</div>
-            </div>
           </div>
           <button
             className="find"
@@ -241,37 +228,26 @@ export function Navigation({
     </div>
   );
 }
-export function BottomNav({
-  go,
-  open,
-  path,
-  unread,
-  access,
-  slots = undefined,
-}) {
-  const menu = { name: "Menu", path: "menu", Icon: Menu };
-  const scan = { name: "Scan · Photo", path: "scan", Icon: Camera };
-  const items = slots || [...first, menu];
-  const links = access.includes("scan")
-    ? [...items.slice(0, 2), scan, ...items.slice(-2)]
-    : items;
+const more = { name: "More", path: "menu", Icon: Ellipsis };
+const myDay = { name: "My Day", path: "/my-day", Icon: CalendarCheck };
+const links = [...first, myDay, more];
+export function BottomNav({ go, open, path, unread }) {
   return (
-    <div className="bottom">
+    <nav aria-label="Main" className="bottom">
       {links.map(({ Icon, name, path: to }) => (
         <button
           key={to}
+          className={to === "/collab/messages" ? "chatShortcut" : undefined}
           aria-current={path === to ? "page" : undefined}
-          onClick={() =>
-            to === "menu" ? open("Menu") : to === "scan" ? open(camera) : go(to)
-          }
+          onClick={() => (to === "menu" ? open("Menu") : go(to))}
         >
           <span>
-            <Icon size={22} />
+            <Icon size={to === "/collab/messages" ? 26 : 20} />
             {to === "/collab/messages" && unread > 0 && <i>{unread}</i>}
           </span>
-          {name}
+          {to === "/work" ? "My Work" : name}
         </button>
       ))}
-    </div>
+    </nav>
   );
 }
