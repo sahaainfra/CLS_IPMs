@@ -1,0 +1,12 @@
+# Foundation gates
+
+| Gate | Evidence under src/client | Default | Development | Test | CLS demo | Staging | Production |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ff.core.p0103 | modules/core/index.js | OFF | ON | ON | ON | OFF | OFF |
+| ff.iam.p0203 | modules/iam/index.js and IAM service | OFF | ON | ON | ON | OFF | OFF |
+| ff.ui.p0307 | modules/ui/home/homeConfig.js and platform/shell/AppShell.jsx | OFF | ON | ON | ON | OFF | OFF |
+| ff.hr.p0701 | modules/hr/index.js | OFF | ON | ON | ON | OFF | OFF |
+
+The CLS override is created only by the opt-in demo seed. The flag service refuses staging and production even for a copied demonstration database. It resolves company first, environment second and default last in development and test. Unknown flags and all pilot packs remain OFF. Existing rows are preserved by the migration. Scan targets use the existing local access token `scan`, not a separate ERP feature key. No unimplemented flag ranges were imported from the reference repository.
+
+The API checks the IAM flag on sign-in and on authenticated IAM requests. Root app visibility uses the returned identity. The standalone frame retains its local demo roles.

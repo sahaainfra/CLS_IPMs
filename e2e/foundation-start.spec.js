@@ -1,0 +1,49 @@
+import { test, expect } from "@playwright/test";
+import { modules } from "../src/client/modules/ui/home/homeConfig.js";
+test("foundation routes serve health and existing module homes", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get("/api/v1/health");
+  expect(response.status()).toBe(200);
+  expect((await response.json()).data).toMatchObject({
+    status: "ok",
+    db: "ok",
+  });
+  const errors = [];
+  page.on("response", (r) => {
+    if (r.status() >= 500) errors.push(r.url());
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  for (const item of modules.filter((m) =>
+    [
+      "home",
+      "company",
+      "users",
+      "hr",
+      "collab/messages",
+      "payroll",
+      "master",
+      "plant",
+      "batching",
+      "estimates",
+      "projects",
+      "contracts",
+      "budgets",
+      "planning",
+      "finance",
+      "work",
+    ].includes(m.permission),
+  )) {
+    await page.goto("/src/client/platform/shell/#" + item.path);
+    if (item.permission === "collab/messages")
+      await expect(page.locator(".thread")).toBeVisible();
+    else if (item.permission === "home")
+      await expect(page.locator(".homeList")).toBeVisible();
+    else await expect(page.locator("h1")).toHaveText(item.name);
+    await expect(page.locator(".content")).not.toContainText(
+      /not enabled|server error|page unavailable/i,
+    );
+  }
+  expect(errors).toEqual([]);
+});

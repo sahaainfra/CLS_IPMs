@@ -1,0 +1,48 @@
+import { writeAudit } from "../../platform/audit/index.js";
+export const flags = [
+  "ff.core.p0103",
+  "ff.iam.p0203",
+  "ff.ui.p0307",
+  "ff.hr.p0701",
+];
+export function isEnabled(db, key, environment, companyId = null) {
+  if (!["development", "test"].includes(environment) || !flags.includes(key))
+    return false;
+  return (
+    db
+      .prepare(
+        `SELECT enabled FROM core_feature_flags
+ WHERE flag=? AND deleted_at IS NULL AND
+ ((scope='company' AND company_id=?) OR (scope='environment' AND target=?) OR scope='default')
+ ORDER BY CASE scope WHEN 'company' THEN 1 WHEN 'environment' THEN 2 ELSE 3 END LIMIT 1`,
+      )
+      .get(key, companyId, environment)?.enabled === 1
+  );
+}
+export function enableDemoFlags(db, companyId, config) {
+  if (
+    !config.demo ||
+    !["development", "test"].includes(config.mode) ||
+    companyId !== "CLS"
+  )
+    throw Error("Demo flags disabled");
+  for (const key of flags) {
+    const existing = db
+      .prepare(
+        "SELECT * FROM core_feature_flags WHERE flag=? AND scope='company' AND target=?",
+      )
+      .get(key, companyId);
+    if (existing?.enabled === 1 && !existing.deleted_at) continue;
+    const id = existing?.id || key + ":company:" + companyId;
+    const now = new Date().toISOString();
+    db.prepare(
+      `INSERT INTO core_feature_flags(id,company_id,flag,scope,target,enabled,created_at,updated_at,created_by,updated_by)
+ VALUES (?,?,?,'company',?,1,?,?,'seed','seed') ON CONFLICT(flag,scope,target)
+ DO UPDATE SET enabled=1,deleted_at=NULL,updated_at=excluded.updated_at,updated_by='seed',version=version+1`,
+    ).run(id, companyId, key, companyId, now, now);
+    writeAudit(db, companyId, "core_feature_flags", id, existing || null, {
+      key,
+      enabled: true,
+    });
+  }
+}

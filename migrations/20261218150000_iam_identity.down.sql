@@ -1,0 +1,9 @@
+DROP TABLE IF EXISTS iam_limits;
+DROP TABLE IF EXISTS iam_backup_codes;
+DROP TABLE IF EXISTS iam_challenges;
+DROP TABLE IF EXISTS iam_devices;
+DROP TABLE IF EXISTS iam_sessions;
+DROP TABLE IF EXISTS iam_assignments;
+DROP TABLE IF EXISTS iam_users;
+DROP TABLE IF EXISTS iam_policy;
+DROP TABLE IF EXISTS iam_roles;

@@ -1,0 +1,32 @@
+import baseline from "../../../../docs/erp/PERMISSION_BASELINE.json" with { type: "json" };
+export function can(actor, permission, { projectId } = {}) {
+  const allowed = Object.hasOwn(baseline, permission) && baseline[permission];
+  if (!allowed || !actor?.userId || !actor.companyId) return false;
+  return actor.roles.some(
+    (r) =>
+      allowed.includes(r.code) &&
+      (projectId === undefined ||
+        r.projectId === null ||
+        r.projectId === projectId),
+  );
+}
+export function identity(db, user) {
+  const roles = db
+    .prepare(
+      "SELECT role_code AS code,project_id AS projectId FROM iam_assignments WHERE user_id=? AND company_id=? AND deleted_at IS NULL",
+    )
+    .all(user.id, user.company_id);
+  const actor = {
+    userId: user.id,
+    companyId: user.company_id,
+    roles,
+    name: user.name,
+    user: user.login,
+    designation: user.designation,
+    language: user.language,
+  };
+  return {
+    ...actor,
+    permissions: Object.keys(baseline).filter((key) => can(actor, key)),
+  };
+}

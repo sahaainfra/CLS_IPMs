@@ -1,0 +1,1 @@
+DELETE FROM core_feature_flags WHERE origin='20261218144625_core_flags_fullstack_steps_1_14';

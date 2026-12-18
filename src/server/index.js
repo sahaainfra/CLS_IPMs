@@ -1,0 +1,45 @@
+import { loadConfig } from "./platform/config/index.js";
+import { openDatabase, migrateUp } from "./platform/db/index.js";
+import { createApp } from "./app.js";
+import { seedDemo } from "../../seeds/demo/index.js";
+import { once } from "node:events";
+const config = loadConfig();
+const db = openDatabase(config.path);
+try {
+  if (["development", "test"].includes(config.mode)) migrateUp(db);
+  if (config.demo) seedDemo(db, config);
+  const server = createApp({ db, config }).listen(
+    config.port,
+    config.demo ? "127.0.0.1" : undefined,
+  );
+  await once(server, "listening");
+  console.log("CLS API listening on port", config.port);
+  let vite;
+  const close = async () => {
+    await vite?.close();
+    server.close(() => db.close());
+  };
+  process.once("SIGTERM", close);
+  process.once("SIGINT", close);
+  if (process.argv[2] === "--vite") {
+    try {
+      const { createServer } = await import("vite");
+      const arg = (name) => process.argv[process.argv.indexOf(name) + 1];
+      vite = await createServer({
+        server: {
+          host: process.argv.includes("--host") ? arg("--host") : "127.0.0.1",
+          port: process.argv.includes("--port") ? Number(arg("--port")) : 5173,
+          strictPort: true,
+        },
+      });
+      await vite.listen();
+      vite.printUrls();
+    } catch (error) {
+      server.close();
+      throw error;
+    }
+  }
+} catch (error) {
+  db.close();
+  throw error;
+}

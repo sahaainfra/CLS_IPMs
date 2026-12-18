@@ -1,3 +1,4 @@
+import { request } from "../api/auth";
 import { useState, useEffect, useRef } from "react";
 import {
   Camera,
@@ -15,15 +16,6 @@ import { QRCodeSVG } from "qrcode.react";
 import { words, languages } from "../strings";
 import "./login.css";
 
-const codes = [
-  "4827-1923",
-  "7194-2601",
-  "3826-4481",
-  "9043-2651",
-  "1632-0974",
-  "5120-3768",
-];
-const key = "JBSWY3DPEHPK3PXP";
 const screens = [
   "credentials",
   "pin",
@@ -42,7 +34,7 @@ const features = [
   [HardHat, "mobile"],
 ];
 function route() {
-  const name = location.hash.slice(1);
+  const name = location.hash.slice(1).split("?")[0];
   return screens.includes(name) ? name : "credentials";
 }
 function Field({
@@ -130,7 +122,12 @@ function Copy({ t, text }) {
     </button>
   );
 }
-export default function LoginPage({ onSuccess, signedOut }) {
+export default function LoginPage({
+  onSuccess,
+  account,
+  onChangePassword,
+  initialNotice,
+}) {
   const [lang, language] = useState(
     () => sessionStorage.getItem("cls:loginLang") || "en",
   );
@@ -144,14 +141,33 @@ export default function LoginPage({ onSuccess, signedOut }) {
   );
   const [remember, trust] = useState(false);
   const [saved, acknowledge] = useState(false);
-  const [attempts, count] = useState(0);
-  const [notice, notify] = useState(
-    signedOut ? "signedOut" : location.search === "?expired" ? "expired" : "",
+  const [busy, setBusy] = useState(false);
+  const [codes, setCodes] = useState([]);
+  const [setup, setSetup] = useState({ secret: "", qr: "" });
+  const [challenge, setChallenge] = useState("");
+  const [user, setUser] = useState("");
+  const [setting, setSetting] = useState(account === "pin");
+  const [resetToken, setResetToken] = useState(() =>
+    new URLSearchParams(location.hash.split("?")[1]).get("token"),
   );
-  const [factor, select] = useState("WhatsApp");
+  const [notice, notify] = useState(
+    initialNotice || (location.search === "?expired" ? "expired" : ""),
+  );
+  const [factor, select] = useState("app");
+  useEffect(() => {
+    if (resetToken) history.replaceState(null, "", "#reset");
+  }, [resetToken]);
+  useEffect(() => {
+    if (step !== "enrol" || !account) return;
+    request("auth/totp/setup", {})
+      .then(setSetup)
+      .catch((e) =>
+        setErrors({ general: e.status === 409 ? "enrolled" : "invalid" }),
+      );
+  }, [step, account]);
   const [timer, tick] = useState(45);
   const [sent, setSent] = useState(false);
-  const [sample, setSample] = useState("482719");
+
   const heading = useRef(null);
   const pinInput = useRef(null);
   const login = step === "credentials";
@@ -165,7 +181,7 @@ export default function LoginPage({ onSuccess, signedOut }) {
     number: /\d/.test(pass),
     match: !!pass && pass === values.confirm,
   };
-  const sms = factor === "SMS" || factor === "WhatsApp";
+  const sms = factor === "SMS" || factor === "email";
   function go(next, message = "") {
     setStep(next);
     setValues({});
@@ -173,9 +189,9 @@ export default function LoginPage({ onSuccess, signedOut }) {
     notify(message);
     acknowledge(false);
     setSent(false);
-    select("WhatsApp");
+
     tick(45);
-    setSample("482719");
+
     history.replaceState(
       null,
       "",
@@ -187,7 +203,13 @@ export default function LoginPage({ onSuccess, signedOut }) {
     sessionStorage.setItem("cls:loginLang", lang);
   }, [lang]);
   useEffect(() => {
-    const navigate = () => go(route());
+    const navigate = () => {
+      if (location.hash.startsWith("#reset?"))
+        setResetToken(
+          new URLSearchParams(location.hash.split("?")[1]).get("token"),
+        );
+      go(route());
+    };
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
   }, []);
@@ -219,64 +241,114 @@ export default function LoginPage({ onSuccess, signedOut }) {
   }
   function action(label, handler, style = "") {
     return (
-      <button type="button" className={style} onClick={handler}>
+      <button type="button" className={style} disabled={busy} onClick={handler}>
         {t(label)}
       </button>
     );
   }
   function switchFactor(next) {
     select(next);
-    tick(45);
-    update("otp", "");
     setValues({});
     setErrors({});
-    setSample(String(100000 + Math.floor(Math.random() * 900000)));
   }
-  function submit(event) {
+  async function run(fn) {
+    if (busy) return;
+    setBusy(true);
+    setErrors({});
+    try {
+      await fn();
+    } catch (e) {
+      setErrors({
+        general: [423, 429].includes(e.status)
+          ? "locked"
+          : e.status && e.status < 500
+            ? "invalid"
+            : "unavailable",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+  function send(channel) {
+    const id = login ? values.user : user;
+    if (!id?.trim()) return setErrors({ user: "required" });
+    return run(async () => {
+      const result = await request("auth/otp/send", {
+        user: id,
+        channel: channel.toLowerCase(),
+      });
+      setUser(id);
+      setChallenge(result.challenge);
+      select(channel);
+      go("mfa");
+    });
+  }
+  async function submit(event) {
     event.preventDefault();
-    const missing = /** @type {Record<string,string>} */ ({});
     if (login || step === "forgot") {
-      if (!values.user?.trim()) missing.user = "required";
-      if (login && !values.pass) missing.pass = "required";
-      if (login && attempts >= 2 && values.captcha !== "7428")
-        missing.captcha = "invalid";
-      if (Object.keys(missing).length) {
-        setErrors(missing);
-        count(attempts + 1);
-        return;
-      }
-      if (!login) {
+      const missing = /** @type {Record<string,string>} */ ({});
+      if (!values.user?.trim()) missing["user"] = "required";
+      if (login && !values.pass) missing["pass"] = "required";
+      if (Object.keys(missing).length) return setErrors(missing);
+    }
+    if (password && !Object.values(rules).every(Boolean))
+      return setErrors({ confirm: "invalid" });
+    await run(async () => {
+      if (step === "forgot") {
+        await request("auth/forgot", { user: values.user });
         setSent(true);
         return;
       }
-      count(0);
-      go("mfa");
-      return;
-    }
-    if (password) {
-      if (!Object.values(rules).every(Boolean)) {
-        setErrors({ confirm: "invalid" });
+      if (password) {
+        await request(step === "password" ? "auth/password" : "auth/reset", {
+          current: values.current,
+          token: resetToken,
+          password: pass,
+        });
+        onChangePassword();
+        go("credentials", "changed");
         return;
       }
-      go("credentials", "changed");
-      return;
-    }
-    if (step === "backup" && !saved) return;
-    if (
-      (pin && values.pin !== "1234") ||
-      (step === "enrol" && otp !== "482719") ||
-      (mfa &&
-        (factor === "backup"
-          ? !codes.includes(values.useBackup)
-          : otp !== sample))
-    ) {
-      setErrors(
-        factor === "backup" ? { useBackup: "invalid" } : { general: "invalid" },
-      );
-      return;
-    }
-    if (step === "enrol") go("backup");
-    else onSuccess();
+      if (step === "enrol") {
+        await request("auth/totp/confirm", { code: otp });
+        setSetup({ secret: "", qr: "" });
+        setCodes((await request("auth/backup-codes", {})).codes);
+        go("backup");
+        return;
+      }
+      if (step === "backup") {
+        if (saved && codes.length) await onSuccess();
+        return;
+      }
+      const data = login
+        ? await request("auth/login", {
+            user: values.user,
+            password: values.pass,
+          })
+        : pin
+          ? await request(setting ? "auth/pin/set" : "auth/pin/verify", {
+              pin: values.pin,
+            })
+          : await request("auth/otp/verify", {
+              challenge,
+              code:
+                factor === "backup"
+                  ? values.useBackup?.trim().toUpperCase()
+                  : otp,
+            });
+      if (data.challenge) {
+        setChallenge(data.challenge);
+        select("app");
+        go("mfa");
+        return;
+      }
+      if (!pin && remember) {
+        setSetting(true);
+        go("pin");
+        return;
+      }
+      await onSuccess();
+    });
   }
   const logo = (
     <div className="logo">
@@ -309,14 +381,7 @@ export default function LoginPage({ onSuccess, signedOut }) {
         checked={remember}
         onChange={(e) => trust(e.target.checked)}
       />
-      {mfa ? (
-        t("trust")
-      ) : (
-        <>
-          <span className="small">{t("phone")}</span>
-          <span className="wide">{t("computer")}</span>
-        </>
-      )}
+      {t("trust")}
     </label>
   );
   const digits = (
@@ -361,14 +426,9 @@ export default function LoginPage({ onSuccess, signedOut }) {
             <button
               className="link back"
               aria-label={t("back")}
+              disabled={busy}
               onClick={() =>
-                go(
-                  step === "enrol"
-                    ? "mfa"
-                    : step === "backup"
-                      ? "enrol"
-                      : "credentials",
-                )
+                account || setting ? run(onSuccess) : go("credentials")
               }
             >
               <ArrowLeft />
@@ -380,7 +440,13 @@ export default function LoginPage({ onSuccess, signedOut }) {
             </div>
           )}
           <h1 ref={heading} tabIndex={-1}>
-            {t(mfa && factor === "backup" ? "useBackup" : step)}
+            {t(
+              pin && setting
+                ? "setPin"
+                : mfa && factor === "backup"
+                  ? "useBackup"
+                  : step,
+            )}
           </h1>
           {notice && (
             <p role="status" className="notice">
@@ -394,13 +460,13 @@ export default function LoginPage({ onSuccess, signedOut }) {
                 {field("user")}
                 {field("pass", true)}
                 {action("forgot", () => go("forgot"), "link right")}
-                {attempts >= 2 && field("captcha", false, "7428")}
+
                 {check}
               </>
             )}
             {pin && (
               <>
-                <p>Ravi Sahaa · {t("demo")} · 1234</p>
+                <p>{t("pinHint")}</p>
                 <input
                   className="pin"
                   ref={pinInput}
@@ -443,13 +509,10 @@ export default function LoginPage({ onSuccess, signedOut }) {
             {mfa && (
               <>
                 {factor === "backup" ? (
-                  field("useBackup", false, codes[0])
+                  field("useBackup")
                 ) : (
                   <>
-                    <p>
-                      {sms ? t("via") + " " + factor : t("mfa")} ·{" "}
-                      <b>{sample}</b>
-                    </p>
+                    <p>{sms ? t("via") + " " + factor : t("enter")}</p>
                     {digits}
                   </>
                 )}
@@ -459,7 +522,7 @@ export default function LoginPage({ onSuccess, signedOut }) {
                       type="button"
                       disabled={timer > 0}
                       className="link"
-                      onClick={() => switchFactor(factor)}
+                      onClick={() => send(factor)}
                     >
                       {t("resend")}{" "}
                       {timer > 0 ? "0:" + String(timer).padStart(2, "0") : ""}
@@ -467,11 +530,9 @@ export default function LoginPage({ onSuccess, signedOut }) {
                     <button
                       type="button"
                       className="link"
-                      onClick={() =>
-                        switchFactor(factor === "SMS" ? "WhatsApp" : "SMS")
-                      }
+                      onClick={() => send(factor === "SMS" ? "email" : "SMS")}
                     >
-                      {t("send")} {factor === "SMS" ? "WhatsApp" : "SMS"}
+                      {t("send")} {factor === "SMS" ? "email" : "SMS"}
                     </button>
                   </div>
                 )}
@@ -481,17 +542,18 @@ export default function LoginPage({ onSuccess, signedOut }) {
             {step === "enrol" && (
               <>
                 <p>{t("scan")}</p>
-                <div className="qr">
-                  <QRCodeSVG
-                    size={128}
-                    value={"otpauth://totp/CLS-Demo?secret=" + key}
-                  />
-                </div>
-                <div className="row">
-                  <code>{key}</code>
-                  <Copy text={key} t={t} />
-                </div>
-                <p>{t("enter")} 482719</p>
+                {setup.qr && (
+                  <>
+                    <div className="qr">
+                      <QRCodeSVG size={128} value={setup.qr} />
+                    </div>
+                    <div className="row">
+                      <code>{setup.secret}</code>
+                      <Copy text={setup.secret} t={t} />
+                    </div>
+                  </>
+                )}
+                <p>{t("enter")}</p>
                 {digits}
               </>
             )}
@@ -505,7 +567,7 @@ export default function LoginPage({ onSuccess, signedOut }) {
                 <div className="row">
                   <Copy t={t} text={codes.join("\n")} />
                   <a
-                    download="demo-codes.txt"
+                    download="CLS-backup-codes.txt"
                     href={
                       "data:text/plain;charset=utf-8," +
                       encodeURIComponent(codes.join("\n"))
@@ -528,7 +590,6 @@ export default function LoginPage({ onSuccess, signedOut }) {
               (sent ? (
                 <>
                   <p role="status">{t("sent")}</p>
-                  {action("open", () => go("reset"), "primary")}
                 </>
               ) : (
                 <>
@@ -538,6 +599,7 @@ export default function LoginPage({ onSuccess, signedOut }) {
               ))}
             {password && (
               <>
+                {step === "password" && field("current", true)}
                 {field("newPass", true)}
                 {field("confirm", true)}
                 <div aria-live="polite">
@@ -557,9 +619,13 @@ export default function LoginPage({ onSuccess, signedOut }) {
             {!sent && (
               <button
                 className="primary"
-                disabled={step === "backup" && !saved}
+                disabled={
+                  busy ||
+                  (step === "backup" && (!saved || !codes.length)) ||
+                  (step === "enrol" && !setup.secret)
+                }
               >
-                {t(primary)}
+                {t(pin && setting ? "setPin" : primary)}
               </button>
             )}
             {login && (
@@ -572,21 +638,18 @@ export default function LoginPage({ onSuccess, signedOut }) {
                 {t("usePin")}
               </button>
             )}
-            {pin && action("instead", () => go("credentials"))}
-            {mfa && (
-              <>
-                {sms ? (
-                  action("auth", () => switchFactor("app"))
-                ) : (
-                  <button type="button" onClick={() => switchFactor("SMS")}>
-                    {t("send")} SMS
-                  </button>
-                )}
-                {factor !== "backup" &&
-                  action("useBackup", () => switchFactor("backup"))}
-                {factor === "app" && action("setup", () => go("enrol"), "link")}
-              </>
+            {login && (
+              <div className="row">
+                {action("sms", () => send("SMS"), "link")}
+                {action("email", () => send("email"), "link")}
+              </div>
             )}
+            {pin && !setting && action("instead", () => go("credentials"))}
+            {mfa &&
+              !sms &&
+              (factor === "backup"
+                ? action("auth", () => switchFactor("app"))
+                : action("useBackup", () => switchFactor("backup")))}
             {step === "forgot" &&
               action("return", () => go("credentials"), "link")}
           </form>
@@ -604,7 +667,6 @@ export default function LoginPage({ onSuccess, signedOut }) {
             ))}
           </nav>
           <footer>
-            {t("demo")}
             <div>{t("help")}</div>
           </footer>
         </article>

@@ -30,7 +30,7 @@ export function LaunchpadPage({
   return (
     <>
       <h1>
-        {greeting}, {person.split(" ")[0]}
+        {greeting}, {person}
       </h1>
       <p className="summary">
         {now.toLocaleDateString("en-IN", {

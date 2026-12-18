@@ -1,0 +1,184 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { once } from "node:events";
+import { loadConfig } from "../src/server/platform/config/index.js";
+import {
+  openDatabase,
+  migrateUp,
+  migrateDown,
+  migrationCount,
+} from "../src/server/platform/db/index.js";
+import { createApp } from "../src/server/app.js";
+import { flags, isEnabled } from "../src/server/modules/core/flags.js";
+import { seedDemo } from "../seeds/demo/index.js";
+import { core } from "../src/client/modules/core/index.js";
+import { iam } from "../src/client/modules/iam/index.js";
+import { hr } from "../src/client/modules/hr/index.js";
+import { roles } from "../src/client/modules/ui/home/homeConfig.js";
+function setup(t) {
+  const db = openDatabase(":memory:");
+  t.after(() => db.close());
+  const config = loadConfig({
+    NODE_ENV: "test",
+    ERP_DEMO_SEED: "true",
+    DEMO_PASSWORD: randomBytes(16).toString("hex"),
+  });
+  return { db, config };
+}
+async function api(t, deps) {
+  const server = createApp(deps).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  return (path, opts = {}) =>
+    fetch(
+      "http://127.0.0.1:" + server.address().port + "/api/v1/" + path,
+      opts,
+    );
+}
+test("fresh migration, no-op second pass, down and up", (t) => {
+  const { db } = setup(t);
+  assert.equal(migrateUp(db).length, 4);
+  assert.deepEqual(migrateUp(db), []);
+  assert.equal(migrationCount(db), 4);
+  assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
+  migrateDown(db);
+  migrateDown(db);
+  migrateDown(db);
+  assert.equal(
+    db.prepare("SELECT count(*) n FROM core_feature_flags").get().n,
+    0,
+  );
+  migrateDown(db);
+  assert.equal(migrationCount(db), 0);
+  assert.equal(migrateUp(db).length, 4);
+});
+test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
+  const { db } = setup(t);
+  migrateUp(db);
+  migrateDown(db);
+  migrateDown(db);
+  migrateDown(db);
+  db.prepare(
+    "INSERT INTO core_feature_flags(id,flag,scope,target,enabled,created_at,created_by,updated_at,updated_by) VALUES('existing',?,'environment','development',0,'2026-01-01','operator','2026-01-01','operator')",
+  ).run(flags[0]);
+  migrateUp(db);
+  assert.equal(isEnabled(db, flags[0], "development"), false);
+  migrateDown(db);
+  migrateDown(db);
+  migrateDown(db);
+  assert.deepEqual(
+    db
+      .prepare("SELECT id FROM core_feature_flags")
+      .all()
+      .map((r) => r.id),
+    ["existing"],
+  );
+});
+test("all implemented gates match environment policy and pilots stay off", (t) => {
+  const { db } = setup(t);
+  migrateUp(db);
+  const used = new Set(
+    [...core, ...iam, ...hr]
+      .map((r) => r.flag)
+      .filter(Boolean)
+      .concat(roles.flat().filter((k) => k.startsWith("ff."))),
+  );
+  assert.deepEqual(new Set(flags), used);
+  for (const env of ["development", "test", "production", "staging"]) {
+    for (const flag of flags)
+      assert.equal(
+        isEnabled(db, flag, env),
+        ["development", "test"].includes(env),
+      );
+    assert.equal(isEnabled(db, "ff.hr.pack1", env), false);
+  }
+});
+test("seed refusal, audit and repeatability", (t) => {
+  const { db, config } = setup(t);
+  migrateUp(db);
+  for (const mode of ["production", "staging"])
+    assert.throws(() => loadConfig({ NODE_ENV: mode, ERP_DEMO_SEED: "true" }));
+  assert.throws(() => seedDemo(db, loadConfig({ ERP_DEMO_SEED: "false" })));
+  assert.throws(() => seedDemo(db, { ...config, password: undefined }));
+  assert.ok(seedDemo(db, config) > 0);
+  assert.equal(seedDemo(db, config), 0);
+  assert.equal(
+    db.prepare("SELECT count(*) n FROM core_demo_records").get().n,
+    20,
+  );
+  assert.equal(
+    db
+      .prepare(
+        "SELECT count(*) n FROM core_audit WHERE entity='core_feature_flags'",
+      )
+      .get().n,
+    flags.length,
+  );
+  for (const key of flags) {
+    assert.ok(isEnabled(db, key, "development", "CLS"));
+    assert.ok(!isEnabled(db, key, "production", "CLS"));
+  }
+  assert.equal(
+    db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    49 +
+      flags.length +
+      db.prepare("select count(*) n from iam_assignments").get().n,
+  );
+});
+test("health, structured errors, headers and request size", async (t) => {
+  const deps = setup(t);
+  const request = await api(t, deps);
+  assert.equal((await request("health")).status, 503);
+  migrateUp(deps.db);
+  const response = await request("health");
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    data: { status: "ok", db: "ok", migrations: 4 },
+  });
+  assert.ok(response.headers.get("x-request-id"));
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  for (const [body, status] of [
+    ["{", 400],
+    [JSON.stringify({ x: "x".repeat(1048576) }), 413],
+    ["{}", 404],
+  ]) {
+    const r = await request("missing", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+    assert.equal(r.status, status);
+    assert.equal(
+      (await r.json()).error.details.requestId,
+      r.headers.get("x-request-id"),
+    );
+  }
+});
+test("seeded development credential check and disabled production route", async (t) => {
+  const deps = setup(t);
+  migrateUp(deps.db);
+  seedDemo(deps.db, deps.config);
+  const request = await api(t, deps);
+  const check = (fn, body) =>
+    fn("iam/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  const data = { user: "ravi.s", password: deps.config.password };
+  assert.equal((await check(request, {})).status, 422);
+  assert.equal(
+    (await check(request, { ...data, password: "wrong" })).status,
+    403,
+  );
+  assert.equal((await (await check(request, data)).json()).data.name, "Ravi S");
+  const prod = await api(t, {
+    db: deps.db,
+    config: loadConfig({
+      NODE_ENV: "production",
+      AUTH_KEY: randomBytes(32).toString("hex"),
+    }),
+  });
+  assert.equal((await check(prod, data)).status, 404);
+});

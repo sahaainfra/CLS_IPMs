@@ -7,34 +7,85 @@ import "./client/design-tokens.css";
 import LoginPage from "./client/modules/iam/pages/LoginPage";
 import AppShell from "./client/platform/shell/AppShell";
 
-const sessionKey = "cls:demoWorkspace";
+import { request } from "./client/modules/iam/api/auth";
 function App() {
-  const [workspace, show] = useState(
-    () =>
-      location.hash.startsWith("#/") &&
-      sessionStorage.getItem(sessionKey) === "open" &&
-      location.search !== "?expired",
-  );
-  const [signedOut, setSignedOut] = useState(false);
-  function enter() {
-    sessionStorage.setItem(sessionKey, "open");
-    history.replaceState(null, "", "#/home");
-    document.documentElement.lang = "en";
-    show(true);
+  const [actor, setActor] = useState(undefined);
+  const [account, showAccount] = useState("");
+  const [notice, notify] = useState("");
+  function leave(message) {
+    history.replaceState(null, "", location.pathname);
+    showAccount("");
+    notify(message);
+    setActor(null);
   }
-  function leave(screen = "") {
-    sessionStorage.removeItem(sessionKey);
-    setSignedOut(!screen);
-    history.replaceState(null, "", screen ? "#" + screen : location.pathname);
-    show(false);
+  function enter(data) {
+    document.documentElement.lang = "en";
+    history.replaceState(null, "", "#/home");
+    showAccount("");
+    setActor(data);
   }
   useEffect(() => {
-    if (!workspace) sessionStorage.removeItem(sessionKey);
-  }, [workspace]);
-  return workspace ? (
-    <AppShell signOut={() => leave()} accountAction={leave} />
-  ) : (
-    <LoginPage onSuccess={enter} signedOut={signedOut} />
+    if (location.hash.startsWith("#reset?")) {
+      setActor(null);
+      return;
+    }
+    request("me")
+      .then((data) => {
+        if (!location.hash.startsWith("#/")) enter(data);
+        else setActor(data);
+      })
+      .catch(() => setActor(null));
+  }, []);
+  useEffect(() => {
+    if (!actor) return;
+    function refresh() {
+      request("me")
+        .then((data) => {
+          if (data.userId !== actor.userId) leave("expired");
+          else if (JSON.stringify(data) !== JSON.stringify(actor))
+            setActor(data);
+        })
+        .catch((e) => {
+          if (e.status === 401 || e.status === 403) leave("expired");
+        });
+    }
+    window.addEventListener("focus", refresh);
+    const interval = setInterval(refresh, 60000);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [actor]);
+  async function logout() {
+    try {
+      await request("auth/logout", {});
+    } catch (e) {
+      if (e.status !== 401) {
+        window.alert("Sign out failed. Please try again.");
+        return;
+      }
+    }
+    leave("signedOut");
+  }
+  if (actor === undefined) return null;
+  if (actor && !account)
+    return (
+      <AppShell
+        actor={actor}
+        signOut={logout}
+        accountAction={(screen) => {
+          history.replaceState(null, "", "#" + screen);
+          showAccount(screen);
+        }}
+      />
+    );
+  return (
+    <LoginPage
+      account={account}
+      onSuccess={async () => enter(await request("me"))}
+      onChangePassword={() => leave("changed")}
+      initialNotice={notice}
+    />
   );
 }
 createRoot(document.getElementById("root")).render(<App />);

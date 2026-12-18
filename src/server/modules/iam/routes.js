@@ -1,0 +1,15 @@
+export const routes = [
+  ["post", "/auth/login", "login", "public"],
+  ["post", "/auth/otp/send", "send", "public"],
+  ["post", "/auth/otp/verify", "verify", "public"],
+  ["post", "/auth/pin/verify", "pinVerify", "public"],
+  ["post", "/auth/forgot", "forgot", "public"],
+  ["post", "/auth/reset", "reset", "public"],
+  ["post", "/auth/pin/set", "pinSet", "iam.factor.manage"],
+  ["post", "/auth/totp/setup", "setup", "iam.factor.manage"],
+  ["post", "/auth/totp/confirm", "confirm", "iam.factor.manage"],
+  ["post", "/auth/backup-codes", "backup", "iam.factor.manage"],
+  ["post", "/auth/password", "change", "iam.password.change"],
+  ["post", "/auth/logout", "logout", "iam.session.end"],
+  ["get", "/me", "me", "iam.session.view"],
+];

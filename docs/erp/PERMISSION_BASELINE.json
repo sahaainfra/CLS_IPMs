@@ -1,0 +1,199 @@
+{
+  "iam.session.view": [
+    "DIR",
+    "CFO",
+    "ACCMGR",
+    "PROCMGR",
+    "COMMGR",
+    "HRMGR",
+    "QCMGR",
+    "PCMGR",
+    "PD",
+    "PM",
+    "CM",
+    "SE",
+    "PMSUP",
+    "SK",
+    "SACC",
+    "QCE",
+    "HSEE",
+    "ACC",
+    "PCE",
+    "PLAN",
+    "PAY",
+    "QS",
+    "FINEX",
+    "PROCIC",
+    "MDSTEW",
+    "SYSADM",
+    "ITADM",
+    "BPIC",
+    "PLANTMGR",
+    "EST"
+  ],
+  "iam.session.end": [
+    "DIR",
+    "CFO",
+    "ACCMGR",
+    "PROCMGR",
+    "COMMGR",
+    "HRMGR",
+    "QCMGR",
+    "PCMGR",
+    "PD",
+    "PM",
+    "CM",
+    "SE",
+    "PMSUP",
+    "SK",
+    "SACC",
+    "QCE",
+    "HSEE",
+    "ACC",
+    "PCE",
+    "PLAN",
+    "PAY",
+    "QS",
+    "FINEX",
+    "PROCIC",
+    "MDSTEW",
+    "SYSADM",
+    "ITADM",
+    "BPIC",
+    "PLANTMGR",
+    "EST"
+  ],
+  "iam.factor.manage": [
+    "DIR",
+    "CFO",
+    "ACCMGR",
+    "PROCMGR",
+    "COMMGR",
+    "HRMGR",
+    "QCMGR",
+    "PCMGR",
+    "PD",
+    "PM",
+    "CM",
+    "SE",
+    "PMSUP",
+    "SK",
+    "SACC",
+    "QCE",
+    "HSEE",
+    "ACC",
+    "PCE",
+    "PLAN",
+    "PAY",
+    "QS",
+    "FINEX",
+    "PROCIC",
+    "MDSTEW",
+    "SYSADM",
+    "ITADM",
+    "BPIC",
+    "PLANTMGR",
+    "EST"
+  ],
+  "iam.password.change": [
+    "DIR",
+    "CFO",
+    "ACCMGR",
+    "PROCMGR",
+    "COMMGR",
+    "HRMGR",
+    "QCMGR",
+    "PCMGR",
+    "PD",
+    "PM",
+    "CM",
+    "SE",
+    "PMSUP",
+    "SK",
+    "SACC",
+    "QCE",
+    "HSEE",
+    "ACC",
+    "PCE",
+    "PLAN",
+    "PAY",
+    "QS",
+    "FINEX",
+    "PROCIC",
+    "MDSTEW",
+    "SYSADM",
+    "ITADM",
+    "BPIC",
+    "PLANTMGR",
+    "EST"
+  ],
+  "proj.project.view": [
+    "DIR",
+    "PD",
+    "PM",
+    "CM",
+    "SE",
+    "PCMGR",
+    "PCE",
+    "PLAN",
+    "EST",
+    "ACC",
+    "COMMGR",
+    "PMSUP"
+  ],
+  "hr.employee.view": [
+    "HRMGR",
+    "PAY",
+    "DIR"
+  ],
+  "hr.employee.create": [
+    "HRMGR"
+  ],
+  "hr.employee.team.view": [
+    "HRMGR",
+    "PM"
+  ],
+  "hr.worker.view": [
+    "HRMGR",
+    "PAY"
+  ],
+  "att.register.view": [
+    "HRMGR",
+    "PAY"
+  ],
+  "core.settings.view": [
+    "SYSADM",
+    "DIR"
+  ],
+  "core.fy.view": [
+    "SYSADM"
+  ],
+  "core.numbering.view": [
+    "SYSADM"
+  ],
+  "core.param.view": [
+    "SYSADM"
+  ],
+  "iam.user.view": [
+    "ITADM"
+  ],
+  "iam.role.view": [
+    "ITADM"
+  ],
+  "iam.assignment.view": [
+    "ITADM"
+  ],
+  "iam.security.view": [
+    "ITADM"
+  ],
+  "org.view": [
+    "ITADM",
+    "SYSADM"
+  ],
+  "org.hr.manage": [
+    "HRMGR"
+  ],
+  "ui.workdesk.view": [
+    "ITADM"
+  ]
+}

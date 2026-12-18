@@ -12,10 +12,10 @@ import { Status } from "./WorkList";
 import { CompanySettings } from "../../modules/core/CompanySettings";
 import "./admin.css";
 
-export function adminPages(role) {
+export function adminPages(role, authenticated = false) {
   const access = [...role];
   for (const [key, pages] of Object.entries({ company: core, users: iam })) {
-    if (role.includes(key))
+    if (!authenticated && role.includes(key))
       for (const page of pages) {
         access.push(page.permission, page.flag);
       }

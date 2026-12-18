@@ -1,0 +1,53 @@
+import { actorMiddleware } from "./platform/auth/index.js";
+import express from "express";
+import helmet from "helmet";
+import { randomUUID } from "node:crypto";
+import { registry } from "./modules/registry.js";
+export function createApp(deps) {
+  const app = express();
+  app.use(helmet());
+  app.use((req, res, next) => {
+    req.id = randomUUID();
+    res.set("X-Request-Id", req.id);
+    next();
+  });
+  app.use(express.json({ limit: "1mb" }));
+  app.use(actorMiddleware(deps));
+  const api = express.Router();
+  for (const module of registry) module.mount(api, deps);
+  app.use("/api/v1", api);
+  app.use((req, res, next) =>
+    next(Object.assign(Error("Not found"), { status: 404 })),
+  );
+  app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const codes = {
+      400: "INVALID_JSON",
+      401: "UNAUTHORIZED",
+      409: "CONFLICT",
+      423: "LOCKED",
+      429: "RATE_LIMIT",
+      403: "FORBIDDEN",
+      404: "NOT_FOUND",
+      413: "BODY_TOO_LARGE",
+      415: "UNSUPPORTED_MEDIA",
+      422: "VALIDATION",
+      503: "DB_UNAVAILABLE",
+    };
+    const status = codes[err.status] ? err.status : 500;
+    const message =
+      {
+        400: "Invalid JSON",
+        413: "Request exceeds 1 MB",
+        500: "Internal server error",
+      }[status] || err.message;
+    res.status(status).json({
+      error: {
+        code: codes[status] || "INTERNAL",
+        message,
+        details: { requestId: req.id },
+      },
+    });
+  });
+  return app;
+}

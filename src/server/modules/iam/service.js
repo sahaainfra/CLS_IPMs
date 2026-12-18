@@ -1,0 +1,414 @@
+import { validate } from "./validators.js";
+import { repository } from "./repository.js";
+import { randomInt, randomBytes } from "node:crypto";
+import { TOTP, Secret } from "otpauth";
+import {
+  hash,
+  matches,
+  token,
+  digest,
+  box,
+} from "../../platform/auth/crypto.js";
+import {
+  cookie,
+  minute,
+  day,
+  securityCookies,
+} from "../../platform/auth/index.js";
+import { can, identity } from "../../platform/authz/index.js";
+import { transaction } from "../../platform/db/index.js";
+import { writeAudit } from "../../platform/audit/index.js";
+import { isEnabled } from "../core/flags.js";
+const fail = (status, message) => ({ status, message });
+const invalid = fail(403, "Invalid or expired credentials");
+const locked = fail(423, "Temporarily locked");
+const ok = { data: { ok: true } };
+const iso = (n) => new Date(n).toISOString();
+
+export function service({ db, config, key, clock = Date.now, deliver }) {
+  const crypto = box(key);
+  const records = repository(db);
+  const { get, run } = records;
+  const dummy = hash(token());
+  function perform(req, res, action, permission) {
+    const body = req.body ?? {};
+    const time = clock(),
+      now = iso(time);
+    if (!isEnabled(db, "ff.iam.p0203", config.mode, req.actor?.companyId))
+      return fail(404, "Not enabled");
+    if (
+      req.query.projectId !== undefined &&
+      (typeof req.query.projectId !== "string" || !req.query.projectId.trim())
+    )
+      return fail(422, "Invalid project");
+    if (permission && !req.actor) return fail(401, "Sign in required");
+    if (
+      permission &&
+      !can(
+        req.actor,
+        permission,
+        req.query.projectId ? { projectId: req.query.projectId } : {},
+      )
+    )
+      return fail(403, "Access denied");
+    if (!validate(action, body)) return fail(422, "Check the supplied fields");
+    if (action === "me") return { data: req.actor };
+    const login = body.user?.trim().toLowerCase();
+    const device = digest(cookie(req, "cls_device"));
+    const userId = req.actor?.userId;
+    let uid = userId,
+      challenge,
+      phone;
+    if (["send", "login", "forgot"].includes(action)) {
+      uid = records.byLogin(login);
+    } else if (action === "verify" || action === "reset") {
+      challenge = records.challenge(
+        digest(action === "verify" ? body.challenge : body.token),
+        time,
+      );
+      if (
+        !challenge ||
+        !(action === "reset"
+          ? challenge.purpose === "reset"
+          : ["otp", "mfa"].includes(challenge.purpose))
+      )
+        return invalid;
+      uid = challenge.user_id;
+    } else if (action === "pinVerify") {
+      phone = records.device(device, time);
+      if (!phone) return invalid;
+      uid = phone.user_id;
+    }
+    let user = uid && records.user(uid);
+    if (user?.demo && !config.demo) user = null;
+    const event = (name, info = {}) =>
+      writeAudit(
+        db,
+        user.company_id,
+        "iam_security",
+        user.id,
+        null,
+        { event: name, ...info },
+        user.id,
+      );
+    function throttle(subject, limit) {
+      const id = digest(action + ":" + subject);
+      const old = get("SELECT * FROM iam_limits WHERE id=?", id);
+      if (old?.expires_at > time) {
+        if (old.hits >= limit) return true;
+        run(
+          "UPDATE iam_limits SET hits=hits+1,updated_at=?,version=version+1 WHERE id=?",
+          now,
+          id,
+        );
+      } else
+        run(
+          "INSERT INTO iam_limits(id,hits,expires_at,created_at,updated_at,created_by,updated_by) VALUES(?,1,?,?,?,'system','system') ON CONFLICT(id) DO UPDATE SET hits=1,expires_at=excluded.expires_at,updated_at=excluded.updated_at,version=iam_limits.version+1",
+          id,
+          time + 15 * minute,
+          now,
+          now,
+        );
+      return false;
+    }
+    if (["send", "login", "forgot"].includes(action)) {
+      const limited =
+        throttle("ip:" + req.ip, action === "login" ? 100 : 50) ||
+        throttle("login:" + (uid || login), action === "login" ? 20 : 6);
+      if (limited)
+        return action === "forgot" ? ok : fail(429, "Try again later");
+    }
+    if (user && !isEnabled(db, "ff.iam.p0203", config.mode, user.company_id))
+      user = null;
+    if (user && ["login", "send", "forgot"].includes(action))
+      event("request", { action });
+    function issue(purpose, value, duration, session = null) {
+      const raw = token();
+      run(
+        `INSERT INTO iam_challenges(id,company_id,user_id,purpose,proof,expires_at,session_id,created_at,updated_at,created_by,updated_by)
+ VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id,purpose) DO UPDATE SET id=excluded.id,proof=excluded.proof,expires_at=excluded.expires_at,session_id=excluded.session_id,updated_at=excluded.updated_at,version=iam_challenges.version+1`,
+        digest(raw),
+        user.company_id,
+        user.id,
+        purpose,
+        value,
+        time + duration,
+        session,
+        now,
+        now,
+        user.id,
+        user.id,
+      );
+      event("issued", { purpose });
+      return raw;
+    }
+    if (action === "forgot" || action === "send") {
+      const forgot = action === "forgot";
+      const response = forgot ? ok : { data: { challenge: token() } };
+      const channel = forgot ? "email" : body.channel;
+      const to = user?.[channel === "sms" ? "mobile" : "email"];
+      if (!to || (!forgot && user.locked_until > time)) return response;
+      const code = String(randomInt(100000, 1000000));
+      const raw = issue(
+        forgot ? "reset" : "otp",
+        forgot ? "" : hash(code),
+        (forgot ? 30 : 5) * minute,
+      );
+      if (!forgot) response.data.challenge = raw;
+      return {
+        ...response,
+        messageToSend: {
+          to,
+          channel,
+          ...(forgot
+            ? { resetLink: config.origin + "/#reset?token=" + raw }
+            : { code }),
+          expiresAt: iso(time + (forgot ? 30 : 5) * minute),
+        },
+      };
+    }
+    if (!user) {
+      if (action === "login") matches(body.password, dummy);
+      return invalid;
+    }
+    function update(fields) {
+      const assignments = Object.keys(fields)
+        .map((k) => k + "=?")
+        .join(",");
+      run(
+        "UPDATE iam_users SET " +
+          assignments +
+          ",updated_at=?,updated_by=?,version=version+1 WHERE id=?",
+        ...Object.values(fields),
+        now,
+        user.id,
+        user.id,
+      );
+      Object.assign(user, fields);
+    }
+    function unlock() {
+      if (user.locked_until) event("unlock");
+      if (user.attempts || user.locked_until)
+        update({ attempts: 0, locked_until: 0 });
+    }
+    function wrong() {
+      const attempts = user.attempts + 1;
+      update({
+        attempts,
+        locked_until: attempts >= 5 ? time + 15 * minute : 0,
+      });
+      event(attempts >= 5 ? "lock" : "failed", { action, attempts });
+      return attempts >= 5 ? locked : invalid;
+    }
+    const opts = securityCookies(config);
+    if (action === "logout") {
+      run("DELETE FROM iam_sessions WHERE id=?", req.sessionId);
+      res.clearCookie("cls_session", opts);
+      event("logout");
+      return ok;
+    }
+    if (user.locked_until > time && action !== "reset") return locked;
+    if (user.locked_until && user.locked_until <= time) unlock();
+    function session(trusted = false) {
+      unlock();
+      const raw = token(),
+        ttl = trusted ? 30 * day : day / 2;
+      if (req.sessionId)
+        run("DELETE FROM iam_sessions WHERE id=?", req.sessionId);
+      run(
+        "INSERT INTO iam_sessions(id,company_id,user_id,trusted,expires_at,created_at,updated_at,created_by,updated_by) VALUES (?,?,?,?,?,?,?,?,?)",
+        digest(raw),
+        user.company_id,
+        user.id,
+        +trusted,
+        time + ttl,
+        now,
+        now,
+        user.id,
+        user.id,
+      );
+      res.cookie("cls_session", raw, { ...opts, maxAge: ttl });
+      event("session", { trusted });
+      return { data: identity(db, user) };
+    }
+    function second() {
+      return user.totp
+        ? { data: { challenge: issue("mfa", "", 5 * minute), factor: "totp" } }
+        : session();
+    }
+    function step(secret) {
+      const otp = new TOTP({ secret: Secret.fromBase32(secret) });
+      const delta = otp.validate({
+        token: body.code,
+        timestamp: time,
+        window: 1,
+      });
+      if (delta === null) return false;
+      const counter = Math.floor(time / 30000) + delta;
+      if (counter <= user.last_step) return false;
+      update({ last_step: counter });
+      return true;
+    }
+    switch (action) {
+      case "login":
+        return matches(body.password, user.password_hash) ? second() : wrong();
+      case "verify": {
+        if (challenge.purpose === "otp") {
+          if (!matches(body.code, challenge.proof)) return wrong();
+          run("DELETE FROM iam_challenges WHERE id=?", challenge.id);
+          return second();
+        }
+        if (!user.totp) return invalid;
+        if (body.code.length === 12) {
+          const used = run(
+            "DELETE FROM iam_backup_codes WHERE user_id=? AND proof=?",
+            user.id,
+            digest(body.code),
+          );
+          if (!used.changes) return wrong();
+          event("backup-used");
+        } else if (!step(crypto.open(user.totp))) return wrong();
+        run("DELETE FROM iam_challenges WHERE id=?", challenge.id);
+        return session();
+      }
+      case "pinSet": {
+        const raw = token();
+        run("DELETE FROM iam_devices WHERE id=?", device);
+        run(
+          "INSERT INTO iam_devices(id,company_id,user_id,pin_hash,expires_at,created_at,updated_at,created_by,updated_by) VALUES (?,?,?,?,?,?,?,?,?)",
+          digest(raw),
+          user.company_id,
+          user.id,
+          hash(body.pin),
+          time + 30 * day,
+          now,
+          now,
+          user.id,
+          user.id,
+        );
+        res.cookie("cls_device", raw, { ...opts, maxAge: 30 * day });
+        event("pin-set");
+        return session(true);
+      }
+      case "pinVerify":
+        return matches(body.pin, phone.pin_hash) ? session(true) : wrong();
+      case "setup": {
+        if (user.totp) return fail(409, "Authenticator already enrolled");
+        const otp = new TOTP({
+          issuer: "CLS Infra",
+          label: user.login,
+          secret: new Secret({ size: 20 }),
+        });
+        issue(
+          "setup",
+          crypto.seal(otp.secret.base32),
+          10 * minute,
+          req.sessionId,
+        );
+        return { data: { secret: otp.secret.base32, qr: otp.toString() } };
+      }
+      case "confirm": {
+        const setup = get(
+          "SELECT * FROM iam_challenges WHERE user_id=? AND purpose='setup' AND session_id=? AND expires_at>?",
+          user.id,
+          req.sessionId,
+          time,
+        );
+        if (!setup || user.totp) return invalid;
+        if (!step(crypto.open(setup.proof))) return wrong();
+        unlock();
+        update({ totp: setup.proof });
+        run("DELETE FROM iam_challenges WHERE user_id=?", user.id);
+        run(
+          "DELETE FROM iam_sessions WHERE user_id=? AND id<>?",
+          user.id,
+          req.sessionId,
+        );
+        run("DELETE FROM iam_devices WHERE user_id=?", user.id);
+        issue("backup", "", 5 * minute, req.sessionId);
+        event("totp-enabled");
+        return ok;
+      }
+      case "backup": {
+        const grant = run(
+          "DELETE FROM iam_challenges WHERE user_id=? AND purpose='backup' AND session_id=? AND expires_at>?",
+          user.id,
+          req.sessionId,
+          time,
+        );
+        if (!grant.changes) return invalid;
+        const codes = Array.from({ length: 10 }, () =>
+          randomBytes(6).toString("hex").toUpperCase(),
+        );
+        for (const code of codes)
+          run(
+            "INSERT INTO iam_backup_codes(id,user_id,company_id,proof,created_at,updated_at,created_by,updated_by) VALUES(?,?,?,?,?,?,?,?)",
+            token(),
+            user.id,
+            user.company_id,
+            digest(code),
+            now,
+            now,
+            user.id,
+            user.id,
+          );
+        event("backup-issued");
+        return { data: { codes } };
+      }
+      case "change":
+      case "reset": {
+        if (action === "change" && !matches(body.current, user.password_hash))
+          return wrong();
+        const policy = records.policy(user.company_id);
+        if (
+          !policy ||
+          body.password.length < policy.min_length ||
+          (policy.require_digit && !/\d/.test(body.password))
+        )
+          return fail(422, "Password policy not met");
+        update({ password_hash: hash(body.password) });
+        unlock();
+        for (const table of ["iam_devices", "iam_sessions", "iam_challenges"])
+          run("DELETE FROM " + table + " WHERE user_id=?", user.id);
+        event("password-changed");
+        return ok;
+      }
+      default:
+        throw Error("Unknown operation");
+    }
+  }
+  return (req, res, action, permission) => {
+    // Deduplicate writes without retaining or replaying secrets or cookies.
+    const result = transaction(db, () => {
+      const key = req.get("Idempotency-Key");
+      if (action === "me" || !key) return perform(req, res, action, permission);
+      if (!/^[a-zA-Z0-9_-]{1,128}$/.test(key))
+        return fail(422, "Invalid idempotency key");
+      const now = clock();
+      const id = digest("write:" + action + ":" + key);
+      if (get("SELECT 1 FROM iam_limits WHERE id=? AND expires_at>?", id, now))
+        return fail(409, "Already processed");
+      const result = perform(req, res, action, permission);
+      if (!result.status) {
+        run("DELETE FROM iam_limits WHERE expires_at<=?", now);
+        run(
+          "INSERT INTO iam_limits(id,hits,expires_at,created_at,updated_at,created_by,updated_by) VALUES(?,1,?,?,?,'system','system')",
+          id,
+          now + day,
+          iso(now),
+          iso(now),
+        );
+      }
+      return result;
+    });
+    if (result.status)
+      throw Object.assign(Error(result.message), { status: result.status });
+    if (result.messageToSend)
+      setImmediate(() =>
+        Promise.resolve()
+          .then(() => deliver(result.messageToSend))
+          .catch(() => console.error("IAM delivery unavailable")),
+      );
+    return result.data;
+  };
+}

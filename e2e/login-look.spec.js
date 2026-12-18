@@ -69,7 +69,7 @@ test("visibility and keypad", async ({ page }) => {
   await expect(page.locator(".pin")).toHaveValue("");
   await page.locator(".pin").fill("1234");
   await page.locator(".primary").click();
-  await expect(page.locator("h1")).toContainText("Ravi");
+  await expect(page.getByRole("alert")).toBeVisible();
 });
 test("dark and contrast themes", async ({ page }) => {
   for (const media of [

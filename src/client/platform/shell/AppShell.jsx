@@ -74,25 +74,53 @@ function useLocalState(key, fallback) {
   return [state, save];
 }
 export default function AppShell({
+  actor = undefined,
   accountAction = undefined,
   signOut = () => location.assign("/"),
 }) {
   const [role, setRole] = useLocalState("cls:role", 0);
   return (
     <Workspace
+      actor={actor}
       accountAction={accountAction}
       key={role}
-      role={role}
+      role={actor ? 0 : role}
       setRole={setRole}
       signOut={signOut}
     />
   );
 }
-function Workspace({ accountAction, role, setRole, signOut }) {
-  const person = people[role];
-  const access = roles[role];
-  const key = "cls:" + role + ":";
-  const [route, navigate] = useState(current);
+function Workspace({ actor, accountAction, role, setRole, signOut }) {
+  const person = actor ? [actor.name, actor.designation] : people[role];
+  const access = actor
+    ? [
+        "home",
+        "work",
+        "collab/messages",
+        "ff.iam.p0203",
+        "ff.core.p0103",
+        ...actor.permissions,
+        ...Object.entries({
+          "proj.project.view": "projects",
+          "hr.employee.view": "hr",
+          "core.settings.view": "company",
+          "iam.user.view": "users",
+        })
+          .filter(([permission]) => actor.permissions.includes(permission))
+          .map(([, name]) => name),
+      ]
+    : roles[role];
+  const key = "cls:" + (actor?.userId ?? role) + ":";
+  const [raw, navigate] = useState(current);
+  const available = projects.filter(
+    (p) =>
+      !actor ||
+      actor.roles.some((r) => r.projectId === null || r.projectId === p.code),
+  );
+  const route =
+    actor && available.length === 1
+      ? { ...raw, project: available[0].code }
+      : raw;
   const { path, project, id } = route;
   const [modal, setModal] = useState("");
   const [query, search] = useState("");
@@ -112,9 +140,11 @@ function Workspace({ accountAction, role, setRole, signOut }) {
   const stars = starred
     .map((i) => modules[i])
     .filter((item) => item && allowed(item, access));
-  const hrPages = access.includes("hr") ? hr : [];
+  const hrPages = access.includes("hr")
+    ? hr.filter((p) => !actor || access.includes(p.permission))
+    : [];
   const hrActive = hrPages.find((p) => p.path === path);
-  const admin = adminPages(access);
+  const admin = adminPages(access, !!actor);
   const active = admin.pages.find((p) => p.path === path);
   const page = pages.find((m) => m.path === path);
   const record = rows.find((row) => row.id === id);
@@ -238,7 +268,7 @@ function Workspace({ accountAction, role, setRole, signOut }) {
         ];
   const nav = { rows, go, open, path, person, access, stars, signOut };
   const controls = (
-    <ProjectSwitch projects={projects} project={project} choose={choose} />
+    <ProjectSwitch projects={available} project={project} choose={choose} />
   );
   const home = path === "/home";
   function content() {
@@ -266,7 +296,7 @@ function Workspace({ accountAction, role, setRole, signOut }) {
             rows,
             go,
             project,
-            person: person[0],
+            person: actor ? actor.name : person[0].split(" ")[0],
             stars,
             open,
             access,
@@ -490,22 +520,24 @@ function Workspace({ accountAction, role, setRole, signOut }) {
           )}
           {modal === "Account" && (
             <>
-              <label>
-                Demo role
-                <select
-                  value={role}
-                  onChange={(e) => {
-                    go("/home");
-                    setRole(Number(e.target.value));
-                  }}
-                >
-                  {people.slice(0, 3).map(([name, title], i) => (
-                    <option key={name} value={i}>
-                      {name} · {title}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {!actor && (
+                <label>
+                  Demo role
+                  <select
+                    value={role}
+                    onChange={(e) => {
+                      go("/home");
+                      setRole(Number(e.target.value));
+                    }}
+                  >
+                    {people.slice(0, 3).map(([name, title], i) => (
+                      <option key={name} value={i}>
+                        {name} · {title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <button aria-pressed={xl} onClick={() => resize(!xl)}>
                 Text size XL
               </button>

@@ -1,5 +1,8 @@
 export function ProjectSwitch({ projects, project, choose }) {
-  const options = [{ code: "", short: "Both projects" }, ...projects];
+  const options =
+    projects.length === 1
+      ? projects
+      : [{ code: "", short: "Both projects" }, ...projects];
   return (
     <div className="segments">
       {options.slice(0, projects.length > 3 ? 2 : 4).map((p) => (

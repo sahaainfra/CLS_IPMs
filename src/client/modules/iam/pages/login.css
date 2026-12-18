@@ -346,8 +346,7 @@ small {
   }
   header,
   nav strong,
-  .small,
-  form .pinOption {
+  .small {
     display: none;
   }
   .wide {
@@ -357,4 +356,11 @@ small {
     min-height: 560px;
   }
 }
+}
+article code {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+article .codes {
+  grid-template-columns: repeat(auto-fit, minmax(min(13ch, 100%), 1fr));
 }
