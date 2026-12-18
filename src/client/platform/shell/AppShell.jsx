@@ -61,13 +61,22 @@ function useLocalState(key, fallback) {
   }
   return [state, save];
 }
-export default function AppShell({ signOut = () => location.assign("/") }) {
+export default function AppShell({
+  accountAction = undefined,
+  signOut = () => location.assign("/"),
+}) {
   const [role, setRole] = useLocalState("cls:role", 0);
   return (
-    <Workspace key={role} role={role} setRole={setRole} signOut={signOut} />
+    <Workspace
+      accountAction={accountAction}
+      key={role}
+      role={role}
+      setRole={setRole}
+      signOut={signOut}
+    />
   );
 }
-function Workspace({ role, setRole, signOut }) {
+function Workspace({ accountAction, role, setRole, signOut }) {
   const person = people[role];
   const access = roles[role];
   const key = "cls:" + role + ":";
@@ -449,6 +458,16 @@ function Workspace({ role, setRole, signOut }) {
               <button onClick={() => open("Starred")}>
                 Edit starred pages
               </button>
+              {accountAction && (
+                <>
+                  <button onClick={() => accountAction("enrol")}>
+                    Set up a new authenticator
+                  </button>
+                  <button onClick={() => accountAction("password")}>
+                    Choose a new password
+                  </button>
+                </>
+              )}
               <button className="danger" onClick={signOut}>
                 Sign out
               </button>

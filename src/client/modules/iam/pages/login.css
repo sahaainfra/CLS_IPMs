@@ -11,6 +11,7 @@ body {
   background: var(--surface);
   overflow-wrap: anywhere;
 }
+@scope (body:has(#root > main)) {
 aside,
 .wide {
   display: none;
@@ -355,4 +356,5 @@ small {
   article {
     min-height: 560px;
   }
+}
 }

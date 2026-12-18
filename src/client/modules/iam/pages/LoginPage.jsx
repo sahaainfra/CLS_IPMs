@@ -130,8 +130,10 @@ function Copy({ t, text }) {
     </button>
   );
 }
-export default function LoginPage() {
-  const [lang, language] = useState("en");
+export default function LoginPage({ onSuccess, signedOut }) {
+  const [lang, language] = useState(
+    () => sessionStorage.getItem("cls:loginLang") || "en",
+  );
   const t = (name) => words[name][Object.keys(languages).indexOf(lang)];
   const [step, setStep] = useState(route);
   const [values, setValues] = useState(
@@ -144,7 +146,7 @@ export default function LoginPage() {
   const [saved, acknowledge] = useState(false);
   const [attempts, count] = useState(0);
   const [notice, notify] = useState(
-    location.search === "?expired" ? "expired" : "",
+    signedOut ? "signedOut" : location.search === "?expired" ? "expired" : "",
   );
   const [factor, select] = useState("WhatsApp");
   const [timer, tick] = useState(45);
@@ -177,12 +179,12 @@ export default function LoginPage() {
     history.replaceState(
       null,
       "",
-      location.pathname +
-        (next === "credentials" || next === "success" ? "" : "#" + next),
+      location.pathname + (next === "credentials" ? "" : "#" + next),
     );
   }
   useEffect(() => {
     document.documentElement.lang = lang;
+    sessionStorage.setItem("cls:loginLang", lang);
   }, [lang]);
   useEffect(() => {
     const navigate = () => go(route());
@@ -273,7 +275,8 @@ export default function LoginPage() {
       );
       return;
     }
-    go(step === "enrol" ? "backup" : "success");
+    if (step === "enrol") go("backup");
+    else onSuccess();
   }
   const logo = (
     <div className="logo">
@@ -355,23 +358,21 @@ export default function LoginPage() {
           {login ? (
             <header>{logo}</header>
           ) : (
-            step !== "success" && (
-              <button
-                className="link back"
-                aria-label={t("back")}
-                onClick={() =>
-                  go(
-                    step === "enrol"
-                      ? "mfa"
-                      : step === "backup"
-                        ? "enrol"
-                        : "credentials",
-                  )
-                }
-              >
-                <ArrowLeft />
-              </button>
-            )
+            <button
+              className="link back"
+              aria-label={t("back")}
+              onClick={() =>
+                go(
+                  step === "enrol"
+                    ? "mfa"
+                    : step === "backup"
+                      ? "enrol"
+                      : "credentials",
+                )
+              }
+            >
+              <ArrowLeft />
+            </button>
           )}
           {mfa && (
             <div className="badge">
@@ -553,7 +554,7 @@ export default function LoginPage() {
                 {t(errors.general)}
               </small>
             )}
-            {!sent && step !== "success" && (
+            {!sent && (
               <button
                 className="primary"
                 disabled={step === "backup" && !saved}
@@ -588,20 +589,6 @@ export default function LoginPage() {
             )}
             {step === "forgot" &&
               action("return", () => go("credentials"), "link")}
-            {step === "success" && (
-              <>
-                {action("password", () => go("password"))}
-                {action("setup", () => go("enrol"))}
-                {action(
-                  "out",
-                  () => {
-                    trust(false);
-                    go("credentials", "signedOut");
-                  },
-                  "primary",
-                )}
-              </>
-            )}
           </form>
           <nav aria-label={t("language")}>
             <strong>{t("language")}</strong>

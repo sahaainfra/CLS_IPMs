@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { words } from "../src/client/modules/iam/strings.js";
 test.setTimeout(150000);
 const steps = [
   "credentials",
@@ -25,6 +26,7 @@ test("routes, translations and sizes", async ({ page }, info) => {
       await expect(page.locator("aside")).toBeVisible({
         visible: width >= 1024,
       });
+      await page.locator("nav button[lang=en]").click();
       await page.evaluate(() => document.fonts.ready);
       if (process.env.CAPTURE && width !== 768) {
         await page.screenshot({
@@ -37,11 +39,9 @@ test("routes, translations and sizes", async ({ page }, info) => {
           fullPage: true,
         });
       }
-      const title = await page.locator("h1").innerText();
-      for (const language of ["en", "te", "hi"]) {
+      for (const [index, language] of ["en", "te", "hi"].entries()) {
         await page.locator("nav button[lang=" + language + "]").click();
-        if (language !== "en")
-          await expect(page.locator("h1")).not.toHaveText(title);
+        await expect(page.locator("h1")).toHaveText(words[step][index]);
         await page.evaluate(() => {
           document.documentElement.style.fontSize = "125%";
         });
@@ -69,7 +69,7 @@ test("visibility and keypad", async ({ page }) => {
   await expect(page.locator(".pin")).toHaveValue("");
   await page.locator(".pin").fill("1234");
   await page.locator(".primary").click();
-  await expect(page.locator("h1")).toHaveText("Demo sign-in complete");
+  await expect(page.locator("h1")).toContainText("Ravi");
 });
 test("dark and contrast themes", async ({ page }) => {
   for (const media of [
