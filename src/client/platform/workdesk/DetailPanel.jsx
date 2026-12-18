@@ -1,7 +1,14 @@
 import { projects } from "../../modules/ui/home/homeConfig";
 import { Status, due } from "./WorkList";
 import { StepBar } from "./StepBar";
-export function DetailPanel({ row, config, advance, scan, open }) {
+export function DetailPanel({
+  row,
+  config,
+  advance,
+  scan,
+  open,
+  t = (key) => key,
+}) {
   return (
     <div className="panel padBox detail">
       {row.date ? (
@@ -16,38 +23,40 @@ export function DetailPanel({ row, config, advance, scan, open }) {
       {row.date ? (
         <dl className="facts">
           <div>
-            <dt>Status</dt>
+            <dt>{t("Status")}</dt>
             <dd>
               <Status row={row} />
             </dd>
           </div>
           <div>
-            <dt>Owner</dt>
+            <dt>{t("Owner")}</dt>
             <dd>{row.owner}</dd>
           </div>
           <div>
-            <dt>Due</dt>
+            <dt>{t("Due")}</dt>
             <dd>{row.date}</dd>
           </div>
           <div>
-            <dt>Next step</dt>
-            <dd>{config.steps[row.step + 1] || "Complete"}</dd>
+            <dt>{t("Next step")}</dt>
+            <dd>{config.steps[row.step + 1] || t("Complete")}</dd>
           </div>
         </dl>
       ) : (
         <p>
-          {row.owner} · Due {due(row.offset)}
+          {row.owner} · {t("Due")} {due(row.offset)}
+          <br />
+          {t("Next step")} · {config.steps[row.step + 1] || t("Complete")}
         </p>
       )}
       <StepBar steps={config.steps} current={row.step} />
       <div className="chips">
-        {open && <button onClick={open}>Open</button>}
+        {open && <button onClick={open}>{t("Open")}</button>}
         {advance && row.step < config.steps.length - 1 && (
           <button className="primary" onClick={() => advance(row)}>
-            Next step · {config.steps[row.step + 1]}
+            {t("Next step")} · {config.steps[row.step + 1]}
           </button>
         )}
-        {scan && <button onClick={scan}>Photo</button>}
+        {scan && <button onClick={scan}>{t("Photo")}</button>}
       </div>
     </div>
   );

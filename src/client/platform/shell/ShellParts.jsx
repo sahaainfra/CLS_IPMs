@@ -56,6 +56,8 @@ export function Overlay({ title, close, children }) {
   );
 }
 export function Navigation({
+  expanded,
+  change,
   person,
   access,
   path,
@@ -67,10 +69,6 @@ export function Navigation({
   drawer = false,
   collapse = undefined,
 }) {
-  const key = "cls:groups:" + person[0];
-  const [expanded, change] = useState(() =>
-    JSON.parse(localStorage.getItem(key) || "[0,2]"),
-  );
   const [query, search] = useState("");
   const permitted = modules.filter((item) => access.includes(item.permission));
   const [folded, fold] = useState([]);
@@ -80,7 +78,6 @@ export function Navigation({
       ? expanded.filter((i) => i !== index)
       : [...expanded, index];
     change(next);
-    localStorage.setItem(key, JSON.stringify(next));
   }
   function link({ Icon, name, path: to }) {
     return (

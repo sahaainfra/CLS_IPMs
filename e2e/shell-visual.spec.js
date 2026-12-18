@@ -19,7 +19,7 @@ test("frame visual review and responsive layouts", async ({ page }, info) => {
       if (process.env.CAPTURE)
         await page.screenshot({
           path:
-            "audit-reports/fresh-ui/step-02-frame/" +
+            (process.env.FRAME_DIR || "audit-reports/fresh-ui/step-02-frame/") +
             name +
             "-" +
             width +

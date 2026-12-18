@@ -83,7 +83,7 @@ export function WorkList({
           </button>
         ))}
       </div>
-      {!total[chip] && <div className="padBox">No matching tasks</div>}
+      {!total[chip] && <div className="padBox">{t("No matching tasks")}</div>}
       {groups(filterRows(rows, chip)).map(([code, items]) => (
         <div key={code}>
           <div className="groupTitle">
@@ -95,9 +95,9 @@ export function WorkList({
             {dashboard
               ? dashboard.byProject[code].open
               : items.filter((i) => i.status !== "Done").length}{" "}
-            open ·{" "}
+            {t("open")} ·{" "}
             {dashboard ? dashboard.byProject[code].late : counts(items).Late}{" "}
-            late
+            {t("late")}
           </div>
           {items.map((item) => (
             <div key={item.id}>

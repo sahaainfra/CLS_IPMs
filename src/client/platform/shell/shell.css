@@ -80,6 +80,7 @@ html:has(.frame.xl) {
 .frame .drawerToggle {
   display: none;
 }
+.frame .crumb button { min-width: 44px; }
 .frame .plain,
 .frame .crumb button {
   color: var(--text-link);

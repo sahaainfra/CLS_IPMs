@@ -24,3 +24,20 @@ test("project groups, chips, access and route round trip", () => {
     id: "A&1",
   });
 });
+import {
+  visibleTiles,
+  normalizeItem,
+} from "../src/client/platform/workdesk/workFilters.js";
+test("configured tiles and normalized status respect access and language", () => {
+  const config = {
+    tiles: [{ id: "public" }, { id: "secret", permission: "admin" }],
+  };
+  assert.deepEqual(visibleTiles(config, []), [config.tiles[0]]);
+  assert.equal(visibleTiles(config, ["admin"]).length, 2);
+  const item = normalizeItem(
+    { tone: "late", statusKey: "Late", due: "Today" },
+    () => "ఆలస్యం",
+  );
+  assert.equal(item.label, "ఆలస్యం");
+  assert.equal(counts([item]).Late, 1);
+});

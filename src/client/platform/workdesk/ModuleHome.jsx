@@ -1,3 +1,7 @@
+import { useEffect, useState } from "react";
+import { api } from "../api/client";
+import { ApiState } from "./ApiState";
+import { normalizeItem, visibleTiles } from "./workFilters";
 import { Chart } from "./HomeWidgets";
 import { allowed, filterRows } from "./workFilters";
 import { WorkList } from "./WorkList";
@@ -5,7 +9,56 @@ import { DetailPanel } from "./DetailPanel";
 import { PhoneActionBar } from "./PhoneActionBar";
 import { projects } from "../../modules/ui/home/homeConfig";
 import "./workdesk.css";
-export function ModuleHome({
+export function ModuleHome(props) {
+  return props.config.load && props.rows === undefined ? (
+    <LoadedHome key={props.route.path + ":" + props.route.project} {...props} />
+  ) : (
+    <Dashboard {...props} />
+  );
+}
+function LoadedHome(props) {
+  const { config, route, t = (key) => key } = props;
+  const [result, setResult] = useState(null);
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    const request = (path, options = {}) =>
+      api(path, {
+        project: route.project,
+        ...options,
+        signal: controller.signal,
+      });
+    Promise.resolve()
+      .then(() => config.load({ api: request, project: route.project }))
+      .then((rows) => {
+        if (!controller.signal.aborted) setResult({ rows });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setResult({ error });
+      });
+    return () => controller.abort();
+  }, [config.load, route.project, attempt]);
+  if (!result) return <p role="status">{t("Loading")}</p>;
+  if (result.error)
+    return (
+      <>
+        <ApiState error={result.error} t={t} />
+        <button
+          onClick={() => {
+            setResult(null);
+            retry(attempt + 1);
+          }}
+        >
+          {t("Retry")}
+        </button>
+      </>
+    );
+  const rows = result.rows.map((row) =>
+    normalizeItem(config.rowToItem(row), t),
+  );
+  return <Dashboard {...props} rows={rows} />;
+}
+function Dashboard({
   dashboard = null,
   follow = undefined,
   t = (key) => key,
@@ -27,7 +80,7 @@ export function ModuleHome({
     dashboard &&
     Object.fromEntries(dashboard.chips.map((c) => [c.key, c.count]));
   const filter = (key) => go(path, key);
-  const action = allowed(config.mainAction, access) && (
+  const action = config.mainAction && allowed(config.mainAction, access) && (
     <button
       className="primary"
       onClick={
@@ -36,57 +89,71 @@ export function ModuleHome({
           : () => go(config.mainAction.to)
       }
     >
-      {config.mainAction.labelKey}
+      {t(config.mainAction.labelKey)}
     </button>
   );
   const detail = row && (
     <DetailPanel
       row={row}
-      config={dashboard ? { ...config, steps: row.stepBar.steps } : config}
-      advance={dashboard ? undefined : advance}
-      scan={!custom && access.includes("scan") ? scan : null}
-      open={() =>
-        dashboard ? follow(row.link) : go(row.to || "/record", "All", row.id)
+      config={{ ...config, steps: (row.stepBar?.steps ?? config.steps).map(t) }}
+      t={t}
+      advance={
+        dashboard || !allowed(row.nextAction ?? {}, access)
+          ? undefined
+          : advance
+      }
+      scan={
+        !custom &&
+        allowed(row.photoAction ?? {}, access) &&
+        access.includes("scan")
+          ? scan
+          : null
+      }
+      open={
+        allowed(row.openAction ?? { permission: row.openPermission }, access)
+          ? () =>
+              row.link && follow
+                ? follow(row.link)
+                : go(row.to || "/record", "All", row.id)
+          : null
       }
     />
   );
   return (
     <>
       <div className="heading">
-        <h1>{config.titleKey}</h1>
+        <h1>{t(config.titleKey)}</h1>
         <div className="nonphone">{action}</div>
       </div>
       {inbox}
-      <p>{config.subtitleKey}</p>
+      <p>{t(config.subtitleKey)}</p>
       <div className="stats">
-        {config.tiles
-          .filter((tile) => allowed(tile, access))
-          .map((tile) => (
-            <button
-              key={tile.labelKey}
-              onClick={() =>
-                tile.to
-                  ? go(
-                      tile.to,
-                      "All",
-                      "",
-                      route.project,
-                      tile.query ? { q: tile.query } : {},
-                    )
-                  : filter(tile.labelKey)
-              }
-            >
-              {t(tile.labelKey)}
-              <strong className={tile.tone}>
-                {dashboard
-                  ? totals[tile.labelKey.toLowerCase()]
-                  : tile.values
-                    ? tile.values[index]
-                    : tile.value(rows)}
-              </strong>
-              {tile.values && !index && <Legend values={tile.values} />}
-            </button>
-          ))}
+        {visibleTiles(config, access).map((tile) => (
+          <button
+            key={tile.labelKey}
+            onClick={() =>
+              tile.to
+                ? go(
+                    tile.to,
+                    "All",
+                    "",
+                    route.project,
+                    tile.query ? { q: tile.query } : {},
+                  )
+                : filter(tile.labelKey)
+            }
+          >
+            {t(tile.labelKey)}
+            <strong className={tile.tone}>
+              {dashboard
+                ? totals[tile.labelKey.toLowerCase()]
+                : tile.values
+                  ? tile.values[index]
+                  : tile.value(rows)}
+            </strong>
+            {tile.values && !index && <Legend values={tile.values} />}
+          </button>
+        ))}
       </div>
       {custom && <div className="phone mainTask">{action}</div>}
       <div className="columns">
@@ -115,27 +182,29 @@ export function ModuleHome({
               <Chart chart={dashboard.chart} t={t} />
             ) : (
               <>
-                <h2>{config.chart.titleKey}</h2>
+                <h2>{t(config.chart.titleKey)}</h2>
                 {custom ? (
                   <BarChart chart={config.chart} index={index} />
                 ) : (
-                  config.chart.series(rows).map(({ label, values }) => (
-                    <div key={label}>
-                      {label}
-                      {values.map((count, i) => (
-                        <div className="bar" key={i}>
-                          {projects[i].short}
-                          <span
-                            style={{
-                              width:
-                                (count / Math.max(1, rows.length)) * 45 + "%",
-                            }}
-                          />
-                          {count}
-                        </div>
-                      ))}
-                    </div>
-                  ))
+                  config.chart
+                    .series(rows)
+                    .map(({ label, a, b, values = [a, b] }) => (
+                      <div key={label}>
+                        {t(label)}
+                        {values.map((count, i) => (
+                          <div className="bar" key={i}>
+                            {projects[i].short}
+                            <span
+                              style={{
+                                width:
+                                  (count / Math.max(1, rows.length)) * 45 + "%",
+                              }}
+                            />
+                            {count}
+                          </div>
+                        ))}
+                      </div>
+                    ))
                 )}
               </>
             )}

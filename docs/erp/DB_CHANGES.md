@@ -14,5 +14,6 @@
 | 20261218200000_ui_home | ui_work_items for assigned tasks and alerts, person and project indexes, workflow and photo lookup indexes, ff.ui.home defaults. | Removes the new table, indexes and migration-owned defaults. Back up personal work first. |
 | 20261218210000_iam_factors | iam_factor_policy can require a second factor across a company. | Removes that policy. Mandatory roles remain protected. |
 | 20261218220000_iam_history | iam_password_history stores the previous two salted hashes for each user. | Removes history only. Current hashes remain. |
+| 20261218230000_ui_preferences | ui_preferences stores per-person display and menu choices within a company. | Removes stored choices only. |
 
 The migration ledger stores IDs, SHA-256 checksums and UTC application times. The runner uses a single SQLite transaction per invocation. An edited or reordered migration halts the run. Demo payloads are snapshots for the initial workspace. They are separate from the operational tables that later prompts will add.

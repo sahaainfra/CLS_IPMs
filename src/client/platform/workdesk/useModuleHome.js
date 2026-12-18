@@ -1,3 +1,4 @@
+import { api } from "../api/client";
 import { useEffect, useState } from "react";
 export function useModuleHome(module, projectId = "all", view = "") {
   const [result, set] = useState(null),
@@ -6,20 +7,12 @@ export function useModuleHome(module, projectId = "all", view = "") {
   useEffect(() => {
     if (!module) return;
     const controller = new AbortController();
-    fetch(
-      "/api/v1/" +
-        encodeURIComponent(module) +
-        "/home?" +
-        new URLSearchParams({ projectId }),
-      { cache: "no-store", signal: controller.signal },
-    )
-      .then(async (response) => {
-        if (!response.ok) throw Error("Home unavailable");
-        const { data } = await response.json();
+    api(module + "/home", { project: projectId, signal: controller.signal })
+      .then((data) => {
         if (!controller.signal.aborted) set({ key, data });
       })
-      .catch(() => {
-        if (!controller.signal.aborted) set({ key, error: true });
+      .catch((error) => {
+        if (!controller.signal.aborted) set({ key, error });
       });
     const synced = () => reload((n) => n + 1);
     window.addEventListener("cls-files-synced", synced);

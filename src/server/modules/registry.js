@@ -58,6 +58,8 @@ export const registry = [
       "iam_challenges",
       "iam_limits",
       "iam_policy",
+      "iam_factor_policy",
+      "iam_password_history",
       "iam_backup_codes",
     ],
     mount,

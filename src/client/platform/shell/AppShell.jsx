@@ -1,3 +1,6 @@
+import { workdeskPage } from "../../modules/ui";
+import { usePreferences } from "../workdesk/usePreferences";
+import { ApiState, FieldError } from "../workdesk/ApiState";
 import { useModuleHome, workRow } from "../workdesk/useModuleHome";
 import { homeText } from "../../modules/ui/home/labels";
 import { PhotoDetail } from "../workdesk/RecordFiles";
@@ -69,6 +72,9 @@ function current() {
     q: params.get("q") || "",
   };
 }
+async function loadKit({ api, project }) {
+  return (await api("ui/home", { project: project || "all" })).work;
+}
 function useLocalState(key, fallback) {
   const [state, set] = useState(
     () => JSON.parse(localStorage.getItem(key) || "null") ?? fallback,
@@ -123,6 +129,7 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
           "hr.employee.view": "hr",
           "core.settings.view": "company",
           "iam.user.view": "users",
+          "ui.workdesk.view": "admin/dashboards",
         })
           .filter(([permission]) => actor.permissions.includes(permission))
           .map(([, name]) => name),
@@ -143,7 +150,16 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
   const [modal, setModal] = useState("");
   const [query, search] = useState("");
   const [collapsed, collapse] = useLocalState(key + "collapsed", false);
-  const [xl, resize] = useLocalState(key + "xl", false);
+  const syncPreferences =
+    !!actor &&
+    access.includes("ff.ui.p0307") &&
+    access.includes("ui.home.view");
+  const {
+    prefs,
+    update,
+    error: prefError,
+  } = usePreferences(key, syncPreferences, person[0]);
+  const xl = prefs.textSize === "xl";
   const [starred, star] = useLocalState(key + "stars", favorites);
   const [all, saveRows] = useLocalState(key + "tasks", tasks);
   const [entries, save] = useLocalState(key + "messages", []);
@@ -157,7 +173,7 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
     error,
     retry,
   } = useModuleHome(
-    homeEnabled ? "ui" : null,
+    homeEnabled && path !== workdeskPage.path ? "ui" : null,
     project || "all",
     dashboardPage ? path : "shell",
   );
@@ -199,10 +215,7 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
   const target = scanTargets.find(
     (t) => t.route === path && allowed(t, access),
   );
-  const kit =
-    path === "/ui/workdesk-kit" &&
-    access.includes("ff.ui.p0307") &&
-    access.includes("admin/dashboards");
+  const kit = path === workdeskPage.path && allowed(workdeskPage, access);
   const pending = entries.filter(
     (entry) => entry.pending && entry.photo,
   ).length;
@@ -305,7 +318,18 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
     window.addEventListener("online", flush);
     return () => window.removeEventListener("online", flush);
   }, [entries]);
-  const nav = { rows, go, open, path, person, access, stars, signOut };
+  const nav = {
+    expanded: prefs.openGroups,
+    change: (openGroups) => update({ openGroups }),
+    rows,
+    go,
+    open,
+    path,
+    person,
+    access,
+    stars,
+    signOut,
+  };
   const controls = (
     <ProjectSwitch projects={available} project={project} choose={choose} />
   );
@@ -380,11 +404,16 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
       </>
     ) : null;
   function content() {
+    if (path === workdeskPage.path && !kit)
+      return <ApiState error={{ state: "forbidden" }} t={text} />;
     if (actor && dashboardPage && !homeEnabled)
       return <p role="status">{text("unavailable")}</p>;
     if (actor && dashboardPage && !dashboard)
       return error ? (
-        <button onClick={retry}>{translate(actor.language)("retry")}</button>
+        <>
+          <ApiState error={error} t={text} />
+          <button onClick={retry}>{translate(actor.language)("retry")}</button>
+        </>
       ) : (
         <p role="status">{translate(actor.language)("loading")}</p>
       );
@@ -539,6 +568,17 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
       const shared = kit || path === "/work" || path === "/projects";
       const config = {
         ...workConfig,
+        ...(kit && actor
+          ? {
+              load: loadKit,
+              rowToItem: workRow,
+              mainAction: {
+                to: "/work",
+                labelKey: "My work",
+                permission: "ui.home.view",
+              },
+            }
+          : {}),
         titleKey: kit ? "Workdesk kit" : page.name,
         subtitleKey: photosOnly
           ? text("ui.home.photosToCheck")
@@ -572,16 +612,19 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
             follow={follow}
             t={text}
             inbox={inbox}
-            {...{ config, route, access, go, advance }}
+            {...{ config, route, access, go }}
+            advance={actor ? undefined : advance}
             rows={
-              dashboard
-                ? rows.filter(
-                    (r) =>
-                      inTab(r) && (path !== "/work" || r.kind !== "approval"),
-                  )
-                : shared
-                  ? rows
-                  : rows.filter((r) => r.permission === page.permission)
+              kit && actor
+                ? undefined
+                : dashboard
+                  ? rows.filter(
+                      (r) =>
+                        inTab(r) && (path !== "/work" || r.kind !== "approval"),
+                    )
+                  : shared
+                    ? rows
+                    : rows.filter((r) => r.permission === page.permission)
             }
             scan={() => open(camera)}
           />
@@ -602,6 +645,7 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
         "frame " +
         (collapsed ? "compact " : "") +
         (xl ? "xl " : "") +
+        (prefs.density === "comfortable" ? "comfortable " : "") +
         (path === chat ? "chatting" : "")
       }
     >
@@ -722,9 +766,38 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
                   </select>
                 </label>
               )}
-              <button aria-pressed={xl} onClick={() => resize(!xl)}>
+              <button
+                aria-pressed={xl}
+                aria-describedby={
+                  prefError?.fields?.textSize ? "textSize-error" : undefined
+                }
+                onClick={() => update({ textSize: xl ? "normal" : "xl" })}
+              >
                 Text size XL
               </button>
+              <FieldError name="textSize" error={prefError} t={text} />
+              {syncPreferences && (
+                <>
+                  <label>
+                    {text("Spacing")}{" "}
+                    <select
+                      value={prefs.density}
+                      aria-describedby={
+                        prefError?.fields?.density ? "density-error" : undefined
+                      }
+                      onChange={(e) => update({ density: e.target.value })}
+                    >
+                      <option value="compact">{text("Compact")}</option>
+                      <option value="comfortable">{text("Comfortable")}</option>
+                    </select>
+                  </label>
+                  <FieldError name="density" error={prefError} t={text} />
+                  <FieldError name="openGroups" error={prefError} t={text} />
+                  {prefError?.state !== "invalid" && (
+                    <ApiState error={prefError} t={text} />
+                  )}
+                </>
+              )}
               <button onClick={() => open("Starred")}>
                 Edit starred pages
               </button>

@@ -1,4 +1,7 @@
-import { homeRoutes } from "../src/server/modules/ui/index.js";
+import {
+  homeRoutes,
+  preferenceRoutes,
+} from "../src/server/modules/ui/index.js";
 import { previewPath } from "../src/server/modules/core/numbering/index.js";
 import { numberSeries } from "../seeds/demo/numbering.js";
 import { fileRoutes } from "../src/server/modules/core/files/index.js";
@@ -69,6 +72,10 @@ for (const [method, path, action, access] of authAliases) {
   expected.add(method + " " + path);
 }
 console.log(authAliases.length, "auth aliases checked");
+for (const [method, path, permission] of preferenceRoutes) {
+  assert.ok(Object.hasOwn(baseline, permission));
+  expected.add(method + " /ui" + path);
+}
 for (const [path, permission] of homeRoutes) {
   assert.ok(Object.hasOwn(baseline, permission), path);
   expected.add("get /ui" + path);

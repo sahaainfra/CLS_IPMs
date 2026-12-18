@@ -33,3 +33,20 @@ export function readAddress(url) {
     id: searchParams.get("id") || "",
   };
 }
+export function visibleTiles(config, access) {
+  return config.tiles.filter((tile) => allowed(tile, access));
+}
+export function normalizeItem(item, t) {
+  const label = item.statusKey ? t(item.statusKey) : item.label;
+  return {
+    ...item,
+    label,
+    status:
+      item.status ??
+      { late: "Late", waiting: "Waiting", done: "Done", info: "Progress" }[
+        item.tone
+      ] ??
+      item.statusKey,
+    date: item.date ?? item.due,
+  };
+}

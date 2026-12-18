@@ -49,7 +49,11 @@ export function createApp(input) {
       error: {
         code: codes[status] || "INTERNAL",
         message,
-        details: { requestId: req.id, ...err.iamDetails },
+        details: {
+          requestId: req.id,
+          ...err.iamDetails,
+          ...(err.fieldErrors ? { fields: err.fieldErrors } : {}),
+        },
       },
     });
   });
