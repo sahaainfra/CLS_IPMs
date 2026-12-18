@@ -1,0 +1,240 @@
+const bytes = (s) => new TextEncoder().encode(s);
+function word(value, length = 2) {
+  return Array.from({ length }, (_, i) => (value >>> (8 * i)) & 255);
+}
+const long = (n) => word(n, 4);
+function zip(files) {
+  const local = [],
+    central = [];
+  let offset = 0;
+  for (const [path, text] of Object.entries(files)) {
+    const name = bytes(path),
+      body = bytes(text);
+    let crc = -1;
+    for (const byte of body) {
+      crc ^= byte;
+      for (let i = 0; i < 8; i++)
+        crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+    const header = [
+      20,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      33,
+      0,
+      ...long(~crc),
+      ...long(body.length),
+      ...long(body.length),
+      ...word(name.length),
+      0,
+      0,
+    ];
+    const head = new Uint8Array([80, 75, 3, 4, ...header, ...name]);
+    local.push(head, body);
+    central.push(
+      80,
+      75,
+      1,
+      2,
+      20,
+      0,
+      ...header,
+      ...Array(10).fill(0),
+      ...long(offset),
+      ...name,
+    );
+    offset += head.length + body.length;
+  }
+  const count = word(local.length / 2);
+  return new Blob(
+    [
+      ...local,
+      new Uint8Array(central),
+      new Uint8Array([
+        80,
+        75,
+        5,
+        6,
+        0,
+        0,
+        0,
+        0,
+        ...count,
+        ...count,
+        ...long(central.length),
+        ...long(offset),
+        0,
+        0,
+      ]),
+    ],
+    {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    },
+  );
+}
+const escape = (s) =>
+  String(s ?? "")
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+function cell(v, type = "", bold = false) {
+  if (type === "date" && v) v = Date.parse(v) / 86400000 + 25569;
+  if (Number.isFinite(v))
+    return (
+      '<c s="' +
+      ((type === "money" ? 2 : type === "date" ? 4 : 0) + Number(bold)) +
+      '"><v>' +
+      v +
+      "</v></c>"
+    );
+  return (
+    '<c s="' +
+    Number(bold) +
+    '" t="inlineStr"><is><t xml:space="preserve">' +
+    (/^[=+@-]/.test(v) ? "'" : "") +
+    escape(v) +
+    "</t></is></c>"
+  );
+}
+const ns = "http://schemas.openxmlformats.org/";
+const main = ns + "spreadsheetml/2006/main";
+const rel = ns + "officeDocument/2006/relationships";
+const types = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+const styles =
+  '<styleSheet xmlns="' +
+  main +
+  '"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##,##0"/><numFmt numFmtId="165" formatCode="dd-mmm-yyyy"/></numFmts><fonts count="2"><font><name val="Noto Sans"/></font><font><b/><name val="Noto Sans"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6">' +
+  [0, 0, 164, 164, 165, 165]
+    .map(
+      (id, i) =>
+        '<xf fontId="' +
+        (i % 2) +
+        '" numFmtId="' +
+        id +
+        '" applyNumberFormat="1" applyFont="1" xfId="0"/>',
+    )
+    .join("") +
+  '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function sheet(doc, project) {
+  const rows = doc.rows.filter(
+    (r) => project === "All" || r.project === project,
+  );
+  const row = (values) => "<row>" + values.join("") + "</row>";
+  const data = (r, total = false) =>
+    row(
+      doc.columns.map((c) => {
+        const sum =
+          total && project !== doc.project && typeof r[c.key] === "number";
+        return cell(
+          sum ? rows.reduce((n, item) => n + (item[c.key] || 0), 0) : r[c.key],
+          c.type,
+          total,
+        );
+      }),
+    );
+  return (
+    '<worksheet xmlns="' +
+    main +
+    '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="' +
+    Math.max(4, doc.columns.length) +
+    '" width="32" customWidth="1"/></cols><sheetData>' +
+    row([cell(doc.company.name, "", true)]) +
+    row([
+      cell(
+        [
+          doc.title,
+          doc.period,
+          project,
+          doc.approved ? "" : "NOT APPROVED",
+        ].join(" · "),
+      ),
+    ]) +
+    row([]) +
+    row(doc.columns.map((c) => cell(c.label, "", true))) +
+    rows.map((r) => data(r)).join("") +
+    data(doc.totals, true) +
+    row([]) +
+    doc.signOff
+      .map((s) =>
+        row([s.role, s.name, s.designation, s.at].map((v) => cell(v))),
+      )
+      .join("") +
+    row([cell(doc.filters)]) +
+    "</sheetData></worksheet>"
+  );
+}
+export function toXlsx(doc) {
+  const projects = [...new Set(doc.rows.map((r) => r.project).filter(Boolean))];
+  const names =
+    doc.project === "All" && projects.length > 1
+      ? ["All", ...projects]
+      : [doc.project];
+  const relation = (i, type, path) =>
+    '<Relationship Id="rId' +
+    i +
+    '" Type="' +
+    rel +
+    "/" +
+    type +
+    '" Target="' +
+    path +
+    '"/>';
+  const relations = (xml) =>
+    '<Relationships xmlns="' +
+    ns +
+    'package/2006/relationships">' +
+    xml +
+    "</Relationships>";
+  const override = (path, type) =>
+    '<Override PartName="/xl/' +
+    path +
+    '.xml" ContentType="' +
+    types +
+    type +
+    '+xml"/>';
+  const files = {
+    "_rels/.rels": relations(relation(1, "officeDocument", "xl/workbook.xml")),
+    "xl/styles.xml": styles,
+  };
+  let sheets = "",
+    links = relation(0, "styles", "styles.xml"),
+    parts = override("workbook", "sheet.main") + override("styles", "styles");
+  names.forEach((name, i) => {
+    const id = i + 1,
+      path = "worksheets/sheet" + id;
+    sheets +=
+      '<sheet name="' +
+      escape(name) +
+      '" sheetId="' +
+      id +
+      '" r:id="rId' +
+      id +
+      '"/>';
+    links += relation(id, "worksheet", path + ".xml");
+    parts += override(path, "worksheet");
+    files["xl/" + path + ".xml"] = sheet(doc, name);
+  });
+  files["xl/workbook.xml"] =
+    '<workbook xmlns="' +
+    main +
+    '" xmlns:r="' +
+    rel +
+    '"><sheets>' +
+    sheets +
+    "</sheets></workbook>";
+  files["xl/_rels/workbook.xml.rels"] = relations(links);
+  files["[Content_Types].xml"] =
+    '<Types xmlns="' +
+    ns +
+    'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+    parts +
+    "</Types>";
+  return zip(files);
+}

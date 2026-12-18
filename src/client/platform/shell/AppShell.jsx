@@ -1,3 +1,4 @@
+import { adminPages, AdminPage } from "../workdesk/AdminPage";
 import { useState, useEffect, useRef } from "react";
 import {
   Menu,
@@ -37,9 +38,18 @@ import "../messages/chat.css";
 
 const chat = "/collab/messages";
 function current() {
-  return readAddress(
+  const route = readAddress(
     location.hash.startsWith("#/") ? location.hash.slice(1) : "/home",
   );
+  const params = new URLSearchParams(location.hash.split("?")[1]);
+  return {
+    ...route,
+    path:
+      { "/company": "/core/home", "/users": "/iam/home" }[route.path] ||
+      route.path,
+    tab: params.get("tab"),
+    q: params.get("q") || "",
+  };
 }
 function useLocalState(key, fallback) {
   const [state, set] = useState(
@@ -100,6 +110,8 @@ function Workspace({ accountAction, role, setRole, signOut }) {
   const stars = starred
     .map((i) => modules[i])
     .filter((item) => item && allowed(item, access));
+  const admin = adminPages(access);
+  const active = admin.pages.find((p) => p.path === path);
   const page = pages.find((m) => m.path === path);
   const record = rows.find((row) => row.id === id);
   const target = scanTargets.find(
@@ -127,10 +139,20 @@ function Workspace({ accountAction, role, setRole, signOut }) {
     if (history.state?.sheet) history.back();
     else setModal("");
   }
-  function go(to, chip = "All", item = "", code = project) {
+  function go(
+    to,
+    chip = "All",
+    item = "",
+    code = project,
+    options = {},
+    replace = false,
+  ) {
     setImage(null);
-    const url = "#" + address(to, code, chip, item);
-    if (history.state?.sheet) history.replaceState(null, "", url);
+    const base = address(to, code, chip, item);
+    const extra = new URLSearchParams(options);
+    const url =
+      "#" + base + (extra.size ? (base.includes("?") ? "&" : "?") + extra : "");
+    if (replace || history.state?.sheet) history.replaceState(null, "", url);
     else history.pushState(null, "", url);
     setModal("");
     setNotice("");
@@ -138,7 +160,13 @@ function Workspace({ accountAction, role, setRole, signOut }) {
   }
   function choose(code) {
     setImage(null);
-    go(path === "/record" ? "/work" : path, "All", "", code);
+    go(
+      path === "/record" ? "/work" : path,
+      "All",
+      "",
+      code,
+      route.tab ? { tab: route.tab } : route.q ? { q: route.q } : {},
+    );
   }
   function advance(row) {
     const step = row.step + 1;
@@ -210,6 +238,13 @@ function Workspace({ accountAction, role, setRole, signOut }) {
   );
   const home = path === "/home";
   function content() {
+    if (active)
+      return (
+        <AdminPage
+          key={path}
+          {...{ active, admin, go, route, person, accountAction, signOut }}
+        />
+      );
     if (home)
       return (
         <LaunchpadPage
@@ -413,7 +448,11 @@ function Workspace({ accountAction, role, setRole, signOut }) {
           {!home && path !== chat && (
             <div className="crumb">
               <button onClick={() => go("/home")}>Home</button> /{" "}
-              {page?.name || target?.labelKey || record?.id || "Work"}
+              {active?.label ||
+                page?.name ||
+                target?.labelKey ||
+                record?.id ||
+                "Work"}
             </div>
           )}
           {content()}
@@ -458,6 +497,13 @@ function Workspace({ accountAction, role, setRole, signOut }) {
               <button onClick={() => open("Starred")}>
                 Edit starred pages
               </button>
+              {admin.pages
+                .filter((p) => p.permission === "home")
+                .map((p) => (
+                  <button key={p.path} onClick={() => go(p.path)}>
+                    {p.label}
+                  </button>
+                ))}
               {accountAction && (
                 <>
                   <button onClick={() => accountAction("enrol")}>
@@ -521,7 +567,13 @@ function Workspace({ accountAction, role, setRole, signOut }) {
           {modal === "Notifications" &&
             !rows.some((r) => r.status === "Late") && <p>All caught up</p>}
           {modal === "Search" &&
-            pages
+            [
+              ...pages,
+              ...admin.pages
+                .slice()
+                .filter((p) => !p.path.endsWith("/home"))
+                .map((p) => ({ name: p.label, path: p.path })),
+            ]
               .filter((item) =>
                 item.name.toLowerCase().includes(query.toLowerCase()),
               )

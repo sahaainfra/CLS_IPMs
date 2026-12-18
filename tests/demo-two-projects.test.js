@@ -12,3 +12,9 @@ test("two fixed projects, repeatable guarded demo seed", () => {
       seedTwoProjects(demo, { ERP_DEMO_SEED: "true", NODE_ENV }),
     );
 });
+test("both modules seed both projects", () => {
+  for (const prefix of ["CORE-", "IAM-"]) {
+    assert.equal(demo.get(prefix + 1).project, "LVR-A");
+    assert.equal(demo.get(prefix + 6).project, "NH44-B");
+  }
+});

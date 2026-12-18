@@ -4,8 +4,18 @@ import { DetailPanel } from "./DetailPanel";
 import { PhoneActionBar } from "./PhoneActionBar";
 import { projects } from "../../modules/ui/home/homeConfig";
 import "./workdesk.css";
-export function ModuleHome({ config, rows, access, route, go, advance, scan }) {
+export function ModuleHome({
+  config,
+  rows,
+  access,
+  route,
+  go,
+  advance = undefined,
+  scan = undefined,
+}) {
   const { chip, id, path } = route;
+  const index = projects.findIndex((p) => p.code === route.project) + 1;
+  const custom = !!config.chart.data;
   const filtered = filterRows(rows, chip);
   const row = filtered.find((item) => item.id === id) || filtered[0];
   const filter = (key) => go(path, key);
@@ -26,8 +36,8 @@ export function ModuleHome({ config, rows, access, route, go, advance, scan }) {
       row={row}
       config={config}
       advance={advance}
-      scan={access.includes("scan") ? scan : null}
-      open={() => go("/record", "All", row.id)}
+      scan={!custom && access.includes("scan") ? scan : null}
+      open={() => go(row.to || "/record", "All", row.id)}
     />
   );
   return (
@@ -41,12 +51,29 @@ export function ModuleHome({ config, rows, access, route, go, advance, scan }) {
         {config.tiles
           .filter((tile) => allowed(tile, access))
           .map((tile) => (
-            <button key={tile.labelKey} onClick={() => filter(tile.labelKey)}>
+            <button
+              key={tile.labelKey}
+              onClick={() =>
+                tile.to
+                  ? go(
+                      tile.to,
+                      "All",
+                      "",
+                      route.project,
+                      tile.query ? { q: tile.query } : {},
+                    )
+                  : filter(tile.labelKey)
+              }
+            >
               {tile.labelKey}
-              <strong>{tile.value(rows)}</strong>
+              <strong className={tile.tone}>
+                {tile.values ? tile.values[index] : tile.value(rows)}
+              </strong>
+              {tile.values && !index && <Legend values={tile.values} />}
             </button>
           ))}
       </div>
+      {custom && <div className="phone mainTask">{action}</div>}
       <div className="columns">
         <WorkList
           rows={rows}
@@ -60,26 +87,67 @@ export function ModuleHome({ config, rows, access, route, go, advance, scan }) {
           <div className="sideDetail">{detail}</div>
           <div className="panel padBox">
             <h2>{config.chart.titleKey}</h2>
-            {config.chart.series(rows).map(({ label, values }) => (
-              <div key={label}>
-                {label}
-                {values.map((count, i) => (
-                  <div className="bar" key={i}>
-                    {projects[i].short}
-                    <span
-                      style={{
-                        width: (count / Math.max(1, rows.length)) * 45 + "%",
-                      }}
-                    />
-                    {count}
-                  </div>
-                ))}
-              </div>
-            ))}
+            {custom ? (
+              <BarChart chart={config.chart} index={index} />
+            ) : (
+              config.chart.series(rows).map(({ label, values }) => (
+                <div key={label}>
+                  {label}
+                  {values.map((count, i) => (
+                    <div className="bar" key={i}>
+                      {projects[i].short}
+                      <span
+                        style={{
+                          width: (count / Math.max(1, rows.length)) * 45 + "%",
+                        }}
+                      />
+                      {count}
+                    </div>
+                  ))}
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
-      <PhoneActionBar>{action}</PhoneActionBar>
+      {!custom && <PhoneActionBar>{action}</PhoneActionBar>}
+    </>
+  );
+}
+
+function Legend({ values = [], index = 0 }) {
+  return (
+    <span className="chartKey">
+      {["Lakeview", "NH-44"].map((name, i) =>
+        !index || index === i + 1 ? (
+          <span key={name} className={"series" + i}>
+            {name} {values[i + 1]}
+          </span>
+        ) : null,
+      )}
+    </span>
+  );
+}
+function BarChart({ chart, index }) {
+  const max = Math.max(...chart.data.flatMap((row) => row.slice(1)));
+  return (
+    <>
+      <Legend index={index} />
+      {chart.data.map(([label, ...values]) => (
+        <div className="metric" key={label}>
+          {label}
+          <div>
+            {values.map((v, i) =>
+              !index || index === i + 1 ? (
+                <div key={i} className={"series" + i}>
+                  <span style={{ width: (70 * v) / max + "%" }} />
+                  {v}
+                </div>
+              ) : null,
+            )}
+          </div>
+        </div>
+      ))}
     </>
   );
 }

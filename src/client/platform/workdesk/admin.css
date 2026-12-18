@@ -1,0 +1,215 @@
+.adminView .sideDetail {
+  position: static;
+}
+.adminView .mainTask button {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.adminView .stats strong.error {
+  color: var(--error);
+}
+.adminView .stats strong.good {
+  color: var(--good);
+}
+.adminView .stats button {
+  align-content: start;
+}
+.adminView .status.In {
+  color: var(--text-link);
+  background: var(--brand-primary-tint);
+}
+.adminView .workRow {
+  align-items: center;
+}
+.adminView .workRow > .status {
+  display: block;
+  flex-shrink: 0;
+  max-width: 45%;
+}
+.adminView .worklist > .chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 0 6px;
+}
+.adminView .worklist > .chips button {
+  padding: 4px;
+  font-size: 0.775rem;
+}
+.adminView .steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  font-size: 0.72rem;
+  gap: 4px;
+}
+.adminView .steps li {
+  border-top: 4px solid var(--brand-primary);
+  padding: 4px 0;
+}
+.adminView .steps [aria-current] ~ li {
+  border-color: var(--edge);
+}
+.chartKey,
+.metric,
+.metric > div > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+}
+.chartKey {
+  color: var(--muted);
+  font-size: 0.71rem;
+}
+.series0 {
+  --series: var(--brand-primary-text);
+}
+.series1 {
+  --series: var(--brand-primary);
+}
+.chartKey span:before,
+.metric span {
+  content: "";
+  display: inline-block;
+  height: 8px;
+  width: 8px;
+  background: var(--series);
+  border-radius: 3px;
+  margin-right: 4px;
+}
+.metric {
+  margin: 12px 0;
+  display: grid;
+  grid-template-columns: 28% 1fr;
+}
+.register,
+.fields,
+.chainGrid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.register .heading select {
+  max-width: 250px;
+}
+.register .fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  align-items: end;
+}
+.register label,
+.chainGrid small {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+}
+.register dl {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 10px;
+}
+.register dd {
+  margin: 0;
+}
+.register dt {
+  color: var(--muted);
+}
+.letter {
+  display: flex;
+  gap: 12px;
+  border-bottom: 3px solid var(--brand-primary);
+  padding: 12px;
+  background: var(--bg-hover);
+}
+.letter > b {
+  background: var(--brand-primary);
+  padding: 8px;
+  border-radius: 8px;
+  align-self: start;
+}
+.chainGrid > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px;
+  border-top: 1px solid var(--edge);
+}
+@media (max-width: 767px) {
+  .adminView .stats {
+    gap: 8px;
+  }
+  .adminView .stats button {
+    padding: 10px;
+  }
+  .adminView .workRow {
+    align-items: start;
+  }
+  .adminView .workRow > .status {
+    max-width: 100%;
+  }
+  .adminView .worklist > .chips button {
+    font-size: 0.72rem;
+  }
+  .adminView .chartKey {
+    gap: 3px;
+  }
+  .chainGrid > div {
+    grid-template-columns: 100%;
+    gap: 6px;
+  }
+  .chainGrid span {
+    display: grid;
+    grid-template-columns: 45% 1fr;
+  }
+  .register .chips button {
+    flex: 1 0 42%;
+  }
+}
+.phoneReport .downloads {
+  position: sticky;
+  bottom: var(--bottom);
+  background: var(--surface);
+  padding: 6px;
+}
+.phoneReport dd {
+  text-align: right;
+}
+.register summary {
+  min-height: 44px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.facts div {
+  background: var(--bg-hover);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+.facts dt {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.facts dd {
+  margin: 2px 0;
+  font-weight: 600;
+}
+.adminView .sideDetail .detail .chips {
+  margin-bottom: 0;
+}
+.adminView .steps li {
+  text-align: center;
+}
+.adminView .stats .chartKey {
+  display: grid;
+  gap: 2px;
+}
+@media (min-width: 1400px) {
+  .adminView .stats .chartKey {
+    display: flex;
+    gap: 10px;
+  }
+}

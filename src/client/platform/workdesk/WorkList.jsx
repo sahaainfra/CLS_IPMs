@@ -23,13 +23,16 @@ export function WorkRow({
       onKeyDown={onKeyDown}
     >
       <span>
-        <em>{row.permission}</em>
+        {row.permission && <em>{row.permission}</em>}
         <b>{row.title}</b>
         <span className="muted">{row.meta}</span>
       </span>
       <span>
         <Status row={row} />
-        <span className="muted">{due(row.offset)}</span>
+        <span className="muted">
+          {row.date || due(row.offset)}
+          {row.date && " · " + row.owner}
+        </span>
       </span>
     </button>
   );

@@ -157,7 +157,8 @@ export const modules = sections
   .map((name, i) => ({
     name,
     Icon: icons[i],
-    path: "/" + paths[i],
+    path:
+      { company: "/core/home", users: "/iam/home" }[paths[i]] ?? "/" + paths[i],
     permission: paths[i],
   }));
 export const favorites = [0, 2, 14, 15, 9, 4, 20, 5, 1, 16, 10, 21];
