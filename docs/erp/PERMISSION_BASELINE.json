@@ -522,5 +522,37 @@
   "proj.wbs.create": [
     "PLAN",
     "PCMGR"
+  ],
+  "ui.home.view": [
+    "DIR",
+    "CFO",
+    "ACCMGR",
+    "PROCMGR",
+    "COMMGR",
+    "HRMGR",
+    "QCMGR",
+    "PCMGR",
+    "PD",
+    "PM",
+    "CM",
+    "SE",
+    "PMSUP",
+    "SK",
+    "SACC",
+    "QCE",
+    "HSEE",
+    "ACC",
+    "PCE",
+    "PLAN",
+    "PAY",
+    "QS",
+    "FINEX",
+    "PROCIC",
+    "MDSTEW",
+    "SYSADM",
+    "ITADM",
+    "BPIC",
+    "PLANTMGR",
+    "EST"
   ]
 }

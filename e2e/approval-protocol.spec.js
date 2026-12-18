@@ -93,7 +93,7 @@ async function checkResubmission(page) {
   await signIn("kavitha.n");
   await page
     .locator(".wfInbox")
-    .getByRole("button", { name: "Sent back" })
+    .getByRole("button", { name: "Sent back", exact: true })
     .click();
   await row.click();
   await page.getByRole("button", { name: "Send again" }).click();

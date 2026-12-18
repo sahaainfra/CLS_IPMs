@@ -366,3 +366,12 @@ export function SitePhotos({ projectId, language }) {
     </section>
   );
 }
+export function PhotoDetail({ id, language }) {
+  const query = useFiles("files/" + encodeURIComponent(id));
+  return (
+    <Grid
+      language={language}
+      query={{ ...query, data: query.data ? [query.data] : null }}
+    />
+  );
+}

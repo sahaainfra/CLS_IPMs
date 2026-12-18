@@ -1,3 +1,4 @@
+import { ui } from "./ui/index.js";
 import { mountNumbering } from "./core/numbering/index.js";
 import { mountFiles } from "./core/files/index.js";
 import { mountRevisions } from "./core/revisions.js";
@@ -6,6 +7,7 @@ import { migrationCount } from "../platform/db/index.js";
 import { mount } from "./iam/index.js";
 export const registry = [
   eng,
+  ui,
   {
     code: "core",
     routePrefix: "/health",

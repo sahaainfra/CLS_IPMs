@@ -318,3 +318,10 @@ export const workConfig = {
   },
 };
 export const rows = samples.map(workConfig.rowToItem);
+export const homeFeature = { flag: "ff.ui.home", permission: "ui.home.view" };
+export const tileOrder = [
+  "needsYou",
+  "lateItems",
+  "photosToCheck",
+  "spendThisMonth",
+];

@@ -11,5 +11,6 @@
 | 20261218170000_core_revisions | Adds core_revisions, core_revision_lines, core_revision_reasons, scoped unique indexes and the revision flag. | Removes the three tables and migration-owned flag defaults. Back up the register first. |
 | 20261218180000_core_file_meta | File metadata, purposes, upload sessions, record links, file catalogue and a hash chain over core_audit. | Removes these six tables, new audit index and migration flag rows. Keep original files and back up the catalogue before rollback. |
 | 20261218190000_core_numbering | Company number series, scoped counters, unique issue ledger and ff.core.numbering defaults. | Removes the three new tables and migration-owned defaults. Back up issue history first. |
+| 20261218200000_ui_home | ui_work_items for assigned tasks and alerts, person and project indexes, workflow and photo lookup indexes, ff.ui.home defaults. | Removes the new table, indexes and migration-owned defaults. Back up personal work first. |
 
 The migration ledger stores IDs, SHA-256 checksums and UTC application times. The runner uses a single SQLite transaction per invocation. An edited or reordered migration halts the run. Demo payloads are snapshots for the initial workspace. They are separate from the operational tables that later prompts will add.

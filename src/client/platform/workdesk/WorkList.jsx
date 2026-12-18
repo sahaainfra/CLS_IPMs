@@ -37,8 +37,24 @@ export function WorkRow({
     </button>
   );
 }
-export function WorkList({ rows, chip, filter, select, selected, detail }) {
-  const total = counts(rows);
+export function WorkList({
+  dashboard = null,
+  t = (key) => key,
+  rows,
+  chip,
+  filter,
+  select,
+  selected,
+  detail,
+}) {
+  const total = dashboard
+    ? Object.fromEntries(
+        chips.map((key) => [
+          key,
+          dashboard.chips.find((c) => c.key === key.toLowerCase())?.count,
+        ]),
+      )
+    : counts(rows);
   function move(e) {
     if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
     e.preventDefault();
@@ -63,7 +79,7 @@ export function WorkList({ rows, chip, filter, select, selected, detail }) {
             aria-pressed={key === chip}
             onClick={() => filter(key)}
           >
-            {key} {total[key]}
+            {t(key)} {total[key]}
           </button>
         ))}
       </div>
@@ -71,9 +87,17 @@ export function WorkList({ rows, chip, filter, select, selected, detail }) {
       {groups(filterRows(rows, chip)).map(([code, items]) => (
         <div key={code}>
           <div className="groupTitle">
-            {projects.find((p) => p.code === code)?.name} ·{" "}
-            {items.filter((i) => i.status !== "Done").length} open ·{" "}
-            {counts(items).Late} late
+            {
+              (dashboard?.projects ?? projects).find((p) => p.code === code)
+                ?.name
+            }{" "}
+            ·{" "}
+            {dashboard
+              ? dashboard.byProject[code].open
+              : items.filter((i) => i.status !== "Done").length}{" "}
+            open ·{" "}
+            {dashboard ? dashboard.byProject[code].late : counts(items).Late}{" "}
+            late
           </div>
           {items.map((item) => (
             <div key={item.id}>

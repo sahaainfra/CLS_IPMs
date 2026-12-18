@@ -702,6 +702,17 @@ export function files(deps) {
     return target;
   }
   return {
+    unlinkedPhotos(actor, projectId) {
+      authorize(actor, "core.file.view", projectId);
+      return all(
+        `SELECT f.* FROM core_files f JOIN core_file_meta m ON m.file_id=f.id AND m.company_id=f.company_id
+ WHERE f.company_id=? AND f.created_by=? AND f.project_id=? AND f.deleted_at IS NULL AND m.deleted_at IS NULL
+ AND f.mime LIKE 'image/%' AND NOT EXISTS (SELECT 1 FROM core_record_files l WHERE l.file_id=f.id AND l.company_id=f.company_id AND l.deleted_at IS NULL)`,
+        actor.companyId,
+        actor.userId,
+        projectId,
+      ).filter((f) => canRead(actor, f));
+    },
     upload,
     get,
     download,
@@ -720,3 +731,7 @@ export function files(deps) {
     },
   };
 }
+
+// SQL projection for the home aggregate over the authorised visible IDs.
+export const photoHomeRows = `SELECT f.project_id,v.module,v.kind,0,0 FROM visible v JOIN core_files f ON f.id=v.id
+ WHERE v.kind='photo' AND f.company_id=? AND f.deleted_at IS NULL`;

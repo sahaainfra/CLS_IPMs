@@ -1,0 +1,221 @@
+import { demoProjects } from "../core/demo.js";
+import { assignedItems, summarize } from "./repository.js";
+import { buildHome } from "../../platform/widgets/home.js";
+import { can } from "../../platform/authz/index.js";
+import { workflow } from "../../platform/workflow/service.js";
+import { files } from "../core/files/service.js";
+import { isEnabled } from "../core/flags.js";
+import { check } from "../eng/validators.js";
+
+function approval(row) {
+  const {
+    id,
+    project,
+    docId,
+    docType,
+    docNo,
+    status,
+    amount,
+    since,
+    due,
+    stepBar,
+    step,
+  } = row;
+  return {
+    id,
+    project,
+    docId,
+    docType,
+    docNo,
+    status,
+    amount,
+    since,
+    due,
+    stepBar,
+    kind: "approval",
+    module: row.module.toLowerCase(),
+    title: docNo,
+    detail: step,
+    statusWord: status === "RETURNED" ? "Sent back" : "Waiting for approval",
+    link:
+      "/work/approvals?" +
+      new URLSearchParams({ id: docId, project, q: docType }),
+  };
+}
+
+export function uiHome(deps) {
+  const { db, config, clock = Date.now } = deps;
+  const flow = workflow(deps),
+    media = files(deps);
+  return function home(actor, projectId = "all") {
+    const permission = "ui.home.view";
+    check(actor?.userId && actor.companyId, 401, "Sign in required");
+    const enabled = (flag) => isEnabled(db, flag, config.mode, actor.companyId);
+    check(enabled("ff.ui.home"), 404, "Home disabled");
+    check(can(actor, permission), 403, "Home access denied");
+    const projects = deps.listProjects
+      ? deps.listProjects(actor)
+      : demoProjects(deps, actor);
+    return buildHome(actor, {
+      module: "ui",
+      projectId,
+      sections: {
+        permission,
+        clock,
+        projects,
+        load: ({ projects, asOf }) => {
+          const work = [];
+          const today = new Date(Date.parse(asOf) + 19800000)
+            .toISOString()
+            .slice(0, 10);
+          const photosEnabled =
+            enabled("ff.core.files") &&
+            projects.some((p) =>
+              can(actor, "core.file.view", { projectId: p.code }),
+            );
+          const approvalsEnabled =
+            enabled("ff.workflow.protocol") &&
+            can(actor, "workflow.protocol.view");
+          for (const { code } of projects) {
+            if (
+              approvalsEnabled &&
+              can(actor, "workflow.protocol.view", { projectId: code })
+            ) {
+              for (const status of ["waiting", "sent-back", "done"]) {
+                for (const row of flow.homeItems(actor, status, code)) {
+                  work.push({
+                    ...approval(row),
+                    done: status === "done",
+                    ...(status === "done"
+                      ? {
+                          statusWord:
+                            row.status[0] + row.status.slice(1).toLowerCase(),
+                        }
+                      : {}),
+                  });
+                }
+              }
+            }
+            const items = assignedItems(db, actor, code);
+            for (const { permission, completed_at, ...item } of items) {
+              if (!can(actor, permission, { projectId: code })) continue;
+              const status = completed_at
+                ? "DONE"
+                : item.kind === "task"
+                  ? "OPEN"
+                  : "ALERT";
+              work.push({
+                ...item,
+                done: !!completed_at,
+                status,
+                statusWord: completed_at
+                  ? "Done"
+                  : status === "OPEN"
+                    ? "Open"
+                    : "Attention",
+                stepBar: { steps: ["Open", "Done"], at: completed_at ? 1 : 0 },
+              });
+            }
+            if (
+              photosEnabled &&
+              can(actor, "core.file.view", { projectId: code })
+            )
+              for (const f of media.unlinkedPhotos(actor, code)) {
+                work.push({
+                  done: false,
+                  id: f.id,
+                  module: "core",
+                  project: code,
+                  kind: "photo",
+                  title: f.name,
+                  detail: "Unlinked photo",
+                  status: "UNLINKED",
+                  statusWord: "To check",
+                  due: null,
+                  since: f.received_at,
+                  stepBar: { steps: ["Uploaded", "Linked"], at: 0 },
+                  link:
+                    "/work/files?" +
+                    new URLSearchParams({ id: f.id, project: code }),
+                });
+              }
+          }
+          for (const r of work)
+            r.late =
+              !r.done &&
+              !!r.due &&
+              (r.due.length === 10 ? r.due < today : r.due < asOf);
+          work.sort(
+            (a, b) =>
+              (b.due ?? "").localeCompare(a.due ?? "") ||
+              (b.since ?? "").localeCompare(a.since ?? "") ||
+              a.id.localeCompare(b.id),
+          );
+          const { counts, byProject, byModule } = summarize(
+            db,
+            actor.companyId,
+            work,
+            today,
+            asOf,
+          );
+          const totals = {
+            needsYou: counts.all - counts.done,
+            lateItems: counts.late,
+            ...(photosEnabled ? { photosToCheck: counts.photos } : {}),
+            spendThisMonth: null,
+            spendReason: "Procurement is not available yet",
+          };
+          const tile = (key, value, chip, tone = "neutral") => ({
+            key,
+            labelKey: "ui.home." + key,
+            value,
+            unit: "count",
+            tone,
+            link: "/work?chip=" + chip,
+          });
+          return {
+            tiles: [
+              {
+                ...tile("needsYou", totals.needsYou, "All"),
+                link: "/work?tab=open",
+              },
+              tile("lateItems", counts.late, "Late", "attention"),
+              ...(photosEnabled
+                ? [
+                    {
+                      ...tile("photosToCheck", () => counts.photos, "All"),
+                      permission: "core.file.view",
+                      link: "/work?tab=photos",
+                    },
+                  ]
+                : []),
+              {
+                ...tile("spendThisMonth", null, "All"),
+                unit: "paise",
+                reason: totals.spendReason,
+                link: null,
+              },
+            ],
+            chips: ["all", "late", "waiting", "done"].map((key) => ({
+              key,
+              count: counts[key],
+            })),
+            work,
+            chart: {
+              kind: "bar",
+              titleKey: "ui.home.chart",
+              series: projects.map(({ code }) => ({
+                key: code,
+                points: ["open", "late"].map((key) => ({
+                  key,
+                  value: byProject[code]?.[key] ?? 0,
+                })),
+              })),
+            },
+            extra: { totals, byModule, byProject },
+          };
+        },
+      },
+    });
+  };
+}

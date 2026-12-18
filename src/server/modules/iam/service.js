@@ -36,6 +36,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       "ff.core.revisions",
       "ff.core.files",
       "ff.core.numbering",
+      "ff.ui.home",
     ].filter((key) => isEnabled(db, key, config.mode, actor.companyId)),
   });
   const crypto = box(key);

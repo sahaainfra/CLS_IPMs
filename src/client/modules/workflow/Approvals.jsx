@@ -3,7 +3,7 @@ import { ApprovalProtocol } from "../../platform/workdesk";
 import { useWorkflow } from "../../platform/workdesk/ApprovalProtocol";
 import { workflowPage } from "./index";
 import { translate, displayTime } from "./labels";
-export function Approvals({ route, language, go }) {
+export function Approvals({ route, language, go, items = null }) {
   const t = translate(language);
   if (route.id && route.q)
     return (
@@ -19,6 +19,8 @@ export function Approvals({ route, language, go }) {
     );
   return (
     <Inbox
+      done={route.chip === "Done"}
+      items={items}
       key={route.project}
       project={route.project}
       go={go}
@@ -26,14 +28,37 @@ export function Approvals({ route, language, go }) {
     />
   );
 }
-function Inbox({ project, go, language }) {
+function Inbox({ project, go, language, items, done }) {
   const t = translate(language);
-  const [status, choose] = useState("waiting"),
+  const [status, choose] = useState(
+      items && done
+        ? "done"
+        : items?.some((d) => d.status === "RETURNED") &&
+            !items.some((d) => !d.done && d.status !== "RETURNED")
+          ? "sent-back"
+          : "waiting",
+    ),
     [page, setPage] = useState(1);
-  const { data, error, retry } = useWorkflow(
-    "protocol/mine?" +
-      new URLSearchParams({ status, projectId: project, page: String(page) }),
+  const {
+    data: remote,
+    error,
+    retry,
+  } = useWorkflow(
+    items
+      ? null
+      : "protocol/mine?" +
+          new URLSearchParams({
+            status,
+            projectId: project,
+            page: String(page),
+          }),
   );
+  const matching = items?.filter(
+    (d) =>
+      status ===
+      (d.done ? "done" : d.status === "RETURNED" ? "sent-back" : "waiting"),
+  );
+  const data = matching ? matching.slice((page - 1) * 25, page * 25) : remote;
   return (
     <section className="wfInbox panel padBox">
       <h2>{t("title")}</h2>
@@ -85,7 +110,7 @@ function Inbox({ project, go, language }) {
       {page > 1 && (
         <button onClick={() => setPage(page - 1)}>{t("previous")}</button>
       )}
-      {data?.length === 25 && (
+      {(matching ? matching.length > page * 25 : data?.length === 25) && (
         <button onClick={() => setPage(page + 1)}>{t("next")}</button>
       )}
     </section>

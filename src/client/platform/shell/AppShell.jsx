@@ -1,3 +1,6 @@
+import { useModuleHome, workRow } from "../workdesk/useModuleHome";
+import { homeText } from "../../modules/ui/home/labels";
+import { PhotoDetail } from "../workdesk/RecordFiles";
 import { CodeCard } from "../workdesk/CodeCard";
 import { numberingFeature } from "../../modules/core";
 import { FilePage } from "../../modules/files/FilePage";
@@ -31,6 +34,7 @@ import {
   modules,
   roles,
   rows as tasks,
+  homeFeature,
   workConfig,
   favorites,
 } from "../../modules/ui/home/homeConfig";
@@ -95,7 +99,7 @@ export default function AppShell({
     <Workspace
       actor={actor}
       accountAction={accountAction}
-      key={role}
+      key={actor?.userId ?? role}
       role={actor ? 0 : role}
       setRole={setRole}
       signOut={signOut}
@@ -146,10 +150,40 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
   const [image, setImage] = useState(null);
   const [unread, mark] = useState(path === chat ? 0 : 3);
   const [notice, setNotice] = useState("");
-  const rows = all.filter(
-    (row) =>
-      access.includes(row.permission) && (!project || row.project === project),
+  const homeEnabled = actor && allowed(homeFeature, access);
+  const dashboardPage = path === "/home" || path === "/work";
+  const {
+    data: dashboard,
+    error,
+    retry,
+  } = useModuleHome(
+    homeEnabled ? "ui" : null,
+    project || "all",
+    dashboardPage ? path : "shell",
   );
+  const text = homeText(actor?.language);
+  function follow(link) {
+    const url = new URL(link, location.origin);
+    if (url.origin !== location.origin) return;
+    const {
+      project: code,
+      chip,
+      id,
+      ...options
+    } = Object.fromEntries(url.searchParams);
+    go(url.pathname, chip || "All", id || "", code || project, options);
+  }
+  const rows = actor
+    ? (dashboard?.work ?? []).map((item) => ({
+        ...workRow(item),
+        label: text(item.statusWord),
+        meta: text(item.detail),
+      }))
+    : all.filter(
+        (row) =>
+          access.includes(row.permission) &&
+          (!project || row.project === project),
+      );
   const pages = modules.filter((m) => allowed(m, access));
   const stars = starred
     .map((i) => modules[i])
@@ -294,6 +328,9 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
     path === "/work" &&
     actor?.codeSeries?.length > 0 &&
     access.includes(numberingFeature.flag);
+  const photosOnly = path === "/work" && route.tab === "photos";
+  const inTab = (item) =>
+    photosOnly ? item.kind === "photo" : route.tab !== "open" || !item.done;
   const inbox =
     (showCodes || workflowEnabled) && (home || path === "/work") ? (
       <>
@@ -306,8 +343,17 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
             language={actor.language}
           />
         )}
-        {workflowEnabled && (
+        {workflowEnabled && !photosOnly && (
           <Approvals
+            key={route.chip + (route.tab ?? "")}
+            items={dashboard?.work.filter(
+              (item) =>
+                item.kind === "approval" &&
+                inTab(item) &&
+                (home ||
+                  route.chip === "All" ||
+                  workRow(item).status === route.chip),
+            )}
             route={{ ...route, id: "" }}
             language={actor.language}
             go={go}
@@ -334,6 +380,22 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
       </>
     ) : null;
   function content() {
+    if (actor && dashboardPage && !homeEnabled)
+      return <p role="status">{text("unavailable")}</p>;
+    if (actor && dashboardPage && !dashboard)
+      return error ? (
+        <button onClick={retry}>{translate(actor.language)("retry")}</button>
+      ) : (
+        <p role="status">{translate(actor.language)("loading")}</p>
+      );
+    if (
+      path === filePage.path &&
+      id &&
+      actor &&
+      access.includes(filePage.flag) &&
+      access.includes(filePage.permission)
+    )
+      return <PhotoDetail key={id} id={id} language={actor.language} />;
     if (path === "/my-day")
       return (
         <HrPage
@@ -391,6 +453,8 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
     if (home)
       return (
         <LaunchpadPage
+          dashboard={dashboard}
+          follow={follow}
           inbox={inbox}
           language={actor?.language}
           {...{
@@ -476,11 +540,13 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
       const config = {
         ...workConfig,
         titleKey: kit ? "Workdesk kit" : page.name,
-        subtitleKey: inbox
-          ? translate(actor.language)("otherTasks")
-          : shared
-            ? workConfig.subtitleKey
-            : "Demo · " + page.name,
+        subtitleKey: photosOnly
+          ? text("ui.home.photosToCheck")
+          : inbox
+            ? translate(actor.language)("otherTasks")
+            : shared
+              ? workConfig.subtitleKey
+              : "Demo · " + page.name,
       };
       return (
         <>
@@ -502,12 +568,20 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
             </div>
           )}
           <ModuleHome
+            dashboard={dashboard}
+            follow={follow}
+            t={text}
             inbox={inbox}
             {...{ config, route, access, go, advance }}
             rows={
-              shared
-                ? rows
-                : rows.filter((r) => r.permission === page.permission)
+              dashboard
+                ? rows.filter(
+                    (r) =>
+                      inTab(r) && (path !== "/work" || r.kind !== "approval"),
+                  )
+                : shared
+                  ? rows
+                  : rows.filter((r) => r.permission === page.permission)
             }
             scan={() => open(camera)}
           />
@@ -717,11 +791,17 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
                       .includes(query.toLowerCase()),
               )
               .map((r) => (
-                <button key={r.id} onClick={() => go("/record", "All", r.id)}>
+                <button
+                  key={r.id}
+                  onClick={() =>
+                    actor ? follow(r.link) : go("/record", "All", r.id)
+                  }
+                >
                   {r.title}
                 </button>
               ))}
           {modal === "Notifications" &&
+            (!actor || dashboard) &&
             !rows.some((r) => r.status === "Late") && <p>All caught up</p>}
           {modal === "Search" &&
             [

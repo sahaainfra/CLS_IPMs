@@ -1,8 +1,12 @@
 import { translate } from "../workflow/labels";
 import { Camera, LayoutGrid } from "lucide-react";
-import { modules, projects } from "./home/homeConfig";
+import { KpiRow } from "../../platform/workdesk/HomeWidgets";
+import { homeText } from "./home/labels";
+import { modules, projects, tileOrder } from "./home/homeConfig";
 import { WorkRow } from "../../platform/workdesk/WorkList";
 export function LaunchpadPage({
+  dashboard = null,
+  follow = undefined,
   rows,
   go,
   project,
@@ -15,10 +19,14 @@ export function LaunchpadPage({
   language = "en",
 }) {
   const t = translate(language);
-  const tasks = rows
-    .filter((r) => r.status !== "Done")
-    .sort((a, b) => a.offset - b.offset);
-  const late = tasks.filter((item) => item.status === "Late");
+  const tasks = dashboard
+    ? rows.filter((r) => !r.done && r.kind !== "approval")
+    : rows
+        .filter((r) => r.status !== "Done")
+        .sort((a, b) => a.offset - b.offset);
+  const late = dashboard
+    ? null
+    : tasks.filter((item) => item.status === "Late");
   const visible = modules.filter((m) => access.includes(m.permission));
   const now = new Date();
   const greeting =
@@ -27,10 +35,12 @@ export function LaunchpadPage({
       : now.getHours() < 17
         ? "Good afternoon"
         : "Good evening";
-  const names = projects
-    .filter((p) => !project || p.code === project)
-    .map((p) => p.short)
-    .join(" and ");
+  const names = dashboard
+    ? dashboard.projects.map((p) => p.name).join(" and ")
+    : projects
+        .filter((p) => !project || p.code === project)
+        .map((p) => p.short)
+        .join(" and ");
   return (
     <>
       <h1>
@@ -43,8 +53,11 @@ export function LaunchpadPage({
           month: "short",
         })}{" "}
         · <span className="nonphone">{names}</span>
-        <span className="phone">{project ? names : "2 projects"}</span> ·{" "}
-        {tasks.length} {inbox ? t("openTasks") : "things need you"}
+        <span className="phone">
+          {project ? names : (dashboard?.projects.length ?? 2) + " projects"}
+        </span>{" "}
+        · {dashboard?.totals.needsYou ?? tasks.length}{" "}
+        {inbox ? t("openTasks") : "things need you"}
       </p>
       {!!pending && (
         <button className="banner" onClick={() => open("Outbox")}>
@@ -53,25 +66,35 @@ export function LaunchpadPage({
         </button>
       )}
       {inbox}
-      <div className="stats homeStats">
-        {[
-          inbox ? t("tasks") : "Needs you",
-          "Late items",
-          "Photos to check",
-          "Spend this month",
-        ].map((label, i) => (
-          <button
-            key={label}
-            title={i > 1 ? "ERP data unavailable" : label}
-            onClick={() =>
-              i < 2 ? go("/work", i ? "Late" : "All") : open("Demo data")
-            }
-          >
-            {label}
-            <strong>{[tasks.length, late.length, "—", "—"][i]}</strong>
-          </button>
-        ))}
-      </div>
+      {dashboard ? (
+        <KpiRow
+          tiles={tileOrder.flatMap((key) =>
+            dashboard.tiles.filter((tile) => tile.key === key),
+          )}
+          follow={follow}
+          t={homeText(language)}
+        />
+      ) : (
+        <div className="stats homeStats">
+          {[
+            inbox ? t("tasks") : "Needs you",
+            "Late items",
+            "Photos to check",
+            "Spend this month",
+          ].map((label, i) => (
+            <button
+              key={label}
+              title={i > 1 ? "ERP data unavailable" : label}
+              onClick={() =>
+                i < 2 ? go("/work", i ? "Late" : "All") : open("Demo data")
+              }
+            >
+              {label}
+              <strong>{[tasks.length, late.length, "—", "—"][i]}</strong>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="columns">
         <div className="panel homeList">
           <div className="panelHead">
@@ -87,7 +110,9 @@ export function LaunchpadPage({
             <WorkRow
               key={row.id}
               row={row}
-              onClick={() => go("/record", "All", row.id)}
+              onClick={() =>
+                dashboard ? follow(row.link) : go("/record", "All", row.id)
+              }
             />
           ))}
         </div>
@@ -104,9 +129,14 @@ export function LaunchpadPage({
           </div>
           <div className="quickGrid">
             {stars.slice(0, 12).map(({ Icon, name, path, permission }) => {
-              const list = tasks.filter(
-                (task) => task.permission === permission,
-              );
+              const summary = dashboard?.byModule[
+                { projects: "proj", users: "iam", company: "core" }[
+                  permission
+                ] ?? permission
+              ] ?? { open: 0, late: 0 };
+              const list = dashboard
+                ? null
+                : tasks.filter((task) => task.permission === permission);
               return (
                 <button key={name} onClick={() => go(path)} title={name}>
                   <span className="iconTile">
@@ -115,9 +145,12 @@ export function LaunchpadPage({
                   <b className="nonphone">{name}</b>
                   <b className="phone">{name.split(" ")[0]}</b>
                   <span className="nonphone muted">
-                    {list.length} open{" "}
+                    {dashboard ? summary.open : list.length} open{" "}
                     <strong>
-                      {list.filter((r) => r.status === "Late").length} late
+                      {dashboard
+                        ? summary.late
+                        : list.filter((r) => r.status === "Late").length}{" "}
+                      late
                     </strong>
                   </span>
                 </button>

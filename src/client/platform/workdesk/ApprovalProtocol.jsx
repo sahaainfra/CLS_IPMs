@@ -19,6 +19,7 @@ export function useWorkflow(path) {
   const [attempt, reload] = useState(0);
   useEffect(() => {
     let active = true;
+    if (!path) return;
     workflowRequest(path)
       .then((data) => {
         if (active) set({ path, data });

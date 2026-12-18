@@ -161,18 +161,20 @@ export function workflow(deps) {
       authorisedBy: approved.at(-1) ?? null,
     };
   }
-  function mine(actor, query) {
+  function collect(actor, query) {
     authorize(actor);
     const { status, page, size, search, sort, projectId } = parseList(query);
     if (projectId) authorize(actor, "protocol.view", projectId);
     const rows = [];
     for (const d of all(
       `SELECT * FROM wf_instances WHERE company_id=? AND deleted_at IS NULL
+       ${projectId ? "AND project_id=?" : ""}
        AND ((?='waiting' AND status='SUBMITTED') OR (?='sent-back' AND status='RETURNED' AND submitted_by=?)
        OR (?='done' AND status IN ('APPROVED','WITHDRAWN','REJECTED') AND EXISTS
          (SELECT 1 FROM wf_history h WHERE h.instance_id=wf_instances.id AND h.created_by=?)))
        ORDER BY updated_at DESC,id`,
       actor.companyId,
+      ...(projectId ? [projectId] : []),
       status,
       status,
       actor.userId,
@@ -206,9 +208,22 @@ export function workflow(deps) {
         status: d.status,
         step: p.waitingWith?.step ?? d.status,
         since: p.waitingWith?.since ?? d.updated_at,
+        due: p.waitingWith?.dueBy ?? null,
+        stepBar: {
+          steps: ["Generated", ...p.steps.map((s) => s.label)],
+          at:
+            d.status === "RETURNED"
+              ? 0
+              : (p.steps.find((s) => s.state === "WAITING")?.seq ??
+                p.steps.length),
+        },
       });
     }
     if (sort === "asc") rows.reverse();
+    return { rows, page, size };
+  }
+  function mine(actor, query) {
+    const { rows, page, size } = collect(actor, query);
     return {
       data: rows.slice((page - 1) * size, page * size),
       page: { page, size, total: rows.length },
@@ -537,8 +552,18 @@ export function workflow(deps) {
     protocol,
     describe: (actor, id) => describe(actor, read(actor, id)),
     mine,
+    homeItems: (actor, status, projectId) =>
+      collect(actor, { status, projectId }).rows,
     signoff,
     definitions,
     activate,
   };
 }
+
+// SQL projection for the home aggregate over the authorised visible IDs.
+export const approvalHomeRows = `SELECT w.project_id,v.module,v.kind,
+ CASE WHEN w.status IN ('APPROVED','REJECTED','WITHDRAWN') THEN 1 ELSE 0 END,
+ CASE WHEN t.due_by<? THEN 1 ELSE 0 END
+ FROM visible v JOIN wf_instances w ON w.id=v.id
+ LEFT JOIN wf_tasks t ON t.instance_id=w.id AND t.action IS NULL AND t.deleted_at IS NULL
+ WHERE v.kind='approval' AND w.company_id=? AND w.deleted_at IS NULL`;

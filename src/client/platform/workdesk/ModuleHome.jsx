@@ -1,3 +1,4 @@
+import { Chart } from "./HomeWidgets";
 import { allowed, filterRows } from "./workFilters";
 import { WorkList } from "./WorkList";
 import { DetailPanel } from "./DetailPanel";
@@ -5,6 +6,9 @@ import { PhoneActionBar } from "./PhoneActionBar";
 import { projects } from "../../modules/ui/home/homeConfig";
 import "./workdesk.css";
 export function ModuleHome({
+  dashboard = null,
+  follow = undefined,
+  t = (key) => key,
   config,
   inbox = null,
   rows,
@@ -19,6 +23,9 @@ export function ModuleHome({
   const custom = !!config.chart.data;
   const filtered = filterRows(rows, chip);
   const row = filtered.find((item) => item.id === id) || filtered[0];
+  const totals =
+    dashboard &&
+    Object.fromEntries(dashboard.chips.map((c) => [c.key, c.count]));
   const filter = (key) => go(path, key);
   const action = allowed(config.mainAction, access) && (
     <button
@@ -35,10 +42,12 @@ export function ModuleHome({
   const detail = row && (
     <DetailPanel
       row={row}
-      config={config}
-      advance={advance}
+      config={dashboard ? { ...config, steps: row.stepBar.steps } : config}
+      advance={dashboard ? undefined : advance}
       scan={!custom && access.includes("scan") ? scan : null}
-      open={() => go(row.to || "/record", "All", row.id)}
+      open={() =>
+        dashboard ? follow(row.link) : go(row.to || "/record", "All", row.id)
+      }
     />
   );
   return (
@@ -67,9 +76,13 @@ export function ModuleHome({
                   : filter(tile.labelKey)
               }
             >
-              {tile.labelKey}
+              {t(tile.labelKey)}
               <strong className={tile.tone}>
-                {tile.values ? tile.values[index] : tile.value(rows)}
+                {dashboard
+                  ? totals[tile.labelKey.toLowerCase()]
+                  : tile.values
+                    ? tile.values[index]
+                    : tile.value(rows)}
               </strong>
               {tile.values && !index && <Legend values={tile.values} />}
             </button>
@@ -78,36 +91,53 @@ export function ModuleHome({
       {custom && <div className="phone mainTask">{action}</div>}
       <div className="columns">
         <WorkList
+          dashboard={dashboard}
+          t={t}
           rows={rows}
           chip={chip}
           filter={filter}
           selected={row?.id}
-          select={(key) => go(path, chip, key)}
+          select={(key) =>
+            go(
+              path,
+              chip,
+              key,
+              route.project,
+              route.tab ? { tab: route.tab } : {},
+            )
+          }
           detail={detail}
         />
         <div>
           <div className="sideDetail">{detail}</div>
           <div className="panel padBox">
-            <h2>{config.chart.titleKey}</h2>
-            {custom ? (
-              <BarChart chart={config.chart} index={index} />
+            {dashboard ? (
+              <Chart chart={dashboard.chart} t={t} />
             ) : (
-              config.chart.series(rows).map(({ label, values }) => (
-                <div key={label}>
-                  {label}
-                  {values.map((count, i) => (
-                    <div className="bar" key={i}>
-                      {projects[i].short}
-                      <span
-                        style={{
-                          width: (count / Math.max(1, rows.length)) * 45 + "%",
-                        }}
-                      />
-                      {count}
+              <>
+                <h2>{config.chart.titleKey}</h2>
+                {custom ? (
+                  <BarChart chart={config.chart} index={index} />
+                ) : (
+                  config.chart.series(rows).map(({ label, values }) => (
+                    <div key={label}>
+                      {label}
+                      {values.map((count, i) => (
+                        <div className="bar" key={i}>
+                          {projects[i].short}
+                          <span
+                            style={{
+                              width:
+                                (count / Math.max(1, rows.length)) * 45 + "%",
+                            }}
+                          />
+                          {count}
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              ))
+                  ))
+                )}
+              </>
             )}
           </div>
         </div>

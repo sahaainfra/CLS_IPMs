@@ -24,3 +24,18 @@ export function storeDemoRecord(db, company, record) {
   ).run(id, company, kind, JSON.stringify(record), null, null, now, now);
   writeAudit(db, company, "core_demo_records", id, null, record);
 }
+
+export function demoProjects({ db, config }, actor) {
+  return !config.demo
+    ? []
+    : db
+        .prepare(
+          "SELECT id,payload FROM core_demo_records WHERE company_id=? AND kind='project' AND deleted_at IS NULL ORDER BY id",
+        )
+        .all(actor.companyId)
+        .map(({ id, payload }) => ({
+          id,
+          code: id,
+          name: JSON.parse(payload).name,
+        }));
+}

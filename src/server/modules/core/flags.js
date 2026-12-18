@@ -8,6 +8,7 @@ export const flags = [
   "ff.core.revisions",
   "ff.core.files",
   "ff.core.numbering",
+  "ff.ui.home",
 ];
 export function isEnabled(db, key, environment, companyId = null) {
   if (!["development", "test"].includes(environment) || !flags.includes(key))

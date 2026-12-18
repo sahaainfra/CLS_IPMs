@@ -1,3 +1,4 @@
+import { homeRoutes } from "../src/server/modules/ui/index.js";
 import { previewPath } from "../src/server/modules/core/numbering/index.js";
 import { numberSeries } from "../seeds/demo/numbering.js";
 import { fileRoutes } from "../src/server/modules/core/files/index.js";
@@ -63,6 +64,11 @@ for (const [method, path, action, access] of routes) {
   );
   expected.add(method + " /iam" + path);
 }
+for (const [path, permission] of homeRoutes) {
+  assert.ok(Object.hasOwn(baseline, permission), path);
+  expected.add("get /ui" + path);
+}
+console.log(homeRoutes.length, "UI home routes checked");
 for (const layer of router.stack) {
   const route = layer.route;
   for (const method of Object.keys(route.methods))
