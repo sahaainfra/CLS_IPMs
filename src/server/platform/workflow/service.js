@@ -1,0 +1,544 @@
+import { handleRevision, resubmissionContext } from "../revisions/events.js";
+import { repository } from "./repository.js";
+import { documentChains, applies } from "./chains.js";
+import { can } from "../authz/index.js";
+import { transaction } from "../db/index.js";
+import { writeAudit } from "../audit/index.js";
+import { isEnabled } from "../../modules/core/flags.js";
+import {
+  check,
+  valid,
+  parseAction,
+  parseDocument,
+  parseList,
+} from "../../modules/eng/validators.js";
+
+export function workflow(deps) {
+  const {
+    db,
+    config,
+    clock = Date.now,
+    workflowResolvers = {},
+    onWorkflowEvent,
+  } = deps;
+  const repo = repository(db);
+  const { one, all, run, insert, history, current, steps } = repo;
+  const now = () => new Date(clock()).toISOString();
+  function authorize(actor, permission = "protocol.view", projectId) {
+    check(actor, 401, "Sign in required");
+    check(
+      isEnabled(db, "ff.workflow.protocol", config.mode, actor.companyId),
+      404,
+      "Workflow disabled",
+    );
+    check(
+      can(actor, "workflow." + permission, { projectId }),
+      403,
+      "Forbidden",
+    );
+  }
+  function visible(actor, d) {
+    if (
+      d.company_id !== actor.companyId ||
+      !can(actor, "workflow.protocol.view", { projectId: d.project_id })
+    )
+      return false;
+    const revisionOwner = deps.revisionResolvers?.[d.doc_type];
+    if (
+      JSON.parse(d.context).revision &&
+      (!isEnabled(db, "ff.core.revisions", config.mode, actor.companyId) ||
+        !can(actor, "core.revision.view", { projectId: d.project_id }) ||
+        revisionOwner?.canViewType(actor) !== true ||
+        revisionOwner.canView(actor, d.doc_id) !== true)
+    )
+      return false;
+    const resolver = workflowResolvers[d.doc_type] ?? revisionOwner;
+    return resolver
+      ? resolver.canView(actor, d.doc_id) === true
+      : d.doc_type === "TEST_DOC" && config.demo && actor.companyId === "CLS";
+  }
+  function read(actor, id) {
+    authorize(actor);
+    const d = repo.instance(id);
+    check(d && d.company_id === actor.companyId, 404, "Document not found");
+    check(visible(actor, d), 403, "Forbidden");
+    return d;
+  }
+  function protocol(actor, doc) {
+    const [type, id] = parseDocument(doc);
+    authorize(actor);
+    const row = one(
+      "SELECT id FROM wf_instances WHERE company_id=? AND doc_type=? AND doc_id=? AND deleted_at IS NULL",
+      actor.companyId,
+      type,
+      id,
+    );
+    check(row, 404, "Document not found");
+    return describe(actor, read(actor, row.id));
+  }
+  function describe(actor, d) {
+    const log = history(d.id),
+      cycle = d.cycle,
+      events = log.filter((h) => h.cycle === cycle);
+    const task = current(d.id),
+      maker = actor.userId === d.submitted_by;
+    const users = task?.seq ? repo.candidates(d, task, now()) : [];
+    const context = JSON.parse(d.context);
+    const bar = steps(d.definition_id).map((step, i) => {
+      const seq = i + 1,
+        event = events.find((e) => e.seq === seq);
+      const { code, role, label, reason } = step;
+      const base = {
+        seq,
+        code,
+        role,
+        label,
+        decision: step.decision ?? "approve",
+      };
+      if (!applies(step, context)) return { ...base, state: "SKIPPED", reason };
+      if (event)
+        return {
+          ...base,
+          state: {
+            approve: "APPROVED",
+            acknowledge: "ACKNOWLEDGED",
+            return: "RETURNED",
+            reject: "REJECTED",
+          }[event.action],
+          by: event.by,
+          at: event.at,
+          remark: event.remark,
+        };
+      return { ...base, state: task?.seq === seq ? "WAITING" : "PENDING" };
+    });
+    const waitingWith = task
+      ? {
+          step: task.seq ? bar[task.seq - 1].label : "Maker",
+          role: task.role,
+          names: task.seq ? users.map((u) => u.name) : [d.maker_name],
+          since: task.created_at,
+          dueBy: task.due_by,
+        }
+      : null;
+    const allowed = can(actor, "workflow.protocol.act", {
+      projectId: d.project_id,
+    });
+    return {
+      instanceId: d.id,
+      taskId: task?.id ?? null,
+      docNo: d.doc_no,
+      generatedBy: {
+        userId: d.submitted_by,
+        name: d.maker_name,
+        role: d.maker_role_code,
+        designation: d.maker_designation,
+        at: d.created_at,
+      },
+      status: d.status,
+      cycle,
+      waitingWith,
+      steps: bar,
+      history: log,
+      canAct:
+        allowed && users.some((u) => u.id === actor.userId)
+          ? [bar[task.seq - 1].decision, "return", "reject"]
+          : [],
+      canResubmit: allowed && maker && d.status === "RETURNED",
+      canWithdraw:
+        allowed &&
+        maker &&
+        d.status === "SUBMITTED" &&
+        !events.some((e) => e.seq > 0),
+    };
+  }
+  function signoff(actor, doc) {
+    const { generatedBy, steps, status } = protocol(actor, doc);
+    const approved = steps.filter((s) => s.state === "APPROVED");
+    return {
+      generatedBy,
+      status,
+      approvedBy: approved.filter((s) => ["PM", "FIN"].includes(s.code)),
+      authorisedBy: approved.at(-1) ?? null,
+    };
+  }
+  function mine(actor, query) {
+    authorize(actor);
+    const { status, page, size, search, sort, projectId } = parseList(query);
+    if (projectId) authorize(actor, "protocol.view", projectId);
+    const rows = [];
+    for (const d of all(
+      `SELECT * FROM wf_instances WHERE company_id=? AND deleted_at IS NULL
+       AND ((?='waiting' AND status='SUBMITTED') OR (?='sent-back' AND status='RETURNED' AND submitted_by=?)
+       OR (?='done' AND status IN ('APPROVED','WITHDRAWN','REJECTED') AND EXISTS
+         (SELECT 1 FROM wf_history h WHERE h.instance_id=wf_instances.id AND h.created_by=?)))
+       ORDER BY updated_at DESC,id`,
+      actor.companyId,
+      status,
+      status,
+      actor.userId,
+      status,
+      actor.userId,
+    )) {
+      if ((projectId && projectId !== d.project_id) || !visible(actor, d))
+        continue;
+      const p = describe(actor, d);
+      if (
+        (status === "waiting" && !p.canAct.length) ||
+        (status === "sent-back" && !p.canResubmit)
+      )
+        continue;
+      if (
+        ![d.doc_no, d.project_id, d.doc_type]
+          .join(" ")
+          .toLowerCase()
+          .includes(search)
+      )
+        continue;
+      rows.push({
+        id: d.id,
+        taskId: p.taskId,
+        module: d.doc_type.split("_")[0],
+        docType: d.doc_type,
+        docId: d.doc_id,
+        docNo: d.doc_no,
+        project: d.project_id,
+        amount: d.amount,
+        status: d.status,
+        step: p.waitingWith?.step ?? d.status,
+        since: p.waitingWith?.since ?? d.updated_at,
+      });
+    }
+    if (sort === "asc") rows.reverse();
+    return {
+      data: rows.slice((page - 1) * size, page * size),
+      page: { page, size, total: rows.length },
+    };
+  }
+  function record(actor, d, before, action, task, comment, at) {
+    const seq = task?.seq || 0;
+    const event = insert("history", actor, at, {
+      instance_id: d.id,
+      cycle: d.cycle,
+      ordinal: d.version,
+      seq,
+      role: seq ? task.role : d.maker_role_code,
+      actor_name: actor.name,
+      action,
+      comment,
+    });
+    writeAudit(
+      db,
+      d.company_id,
+      "wf_instances",
+      d.id,
+      before,
+      { ...d, event },
+      actor.userId,
+    );
+    const name = "workflow." + d.doc_type + "." + action;
+    const payload = {
+      ...event,
+      docType: d.doc_type,
+      docId: d.doc_id,
+      status: d.status,
+    };
+    const message = insert("outbox", actor, at, {
+      event: name,
+      payload: JSON.stringify(payload),
+    });
+    // Synchronous module handlers participate in this transaction.
+    handleRevision(deps, actor, d, payload);
+    if (onWorkflowEvent) {
+      onWorkflowEvent(name, payload);
+      run("UPDATE wf_outbox SET delivered_at=? WHERE id=?", at, message.id);
+    }
+    return describe(actor, d);
+  }
+  function advance(actor, d, after, at) {
+    const context = JSON.parse(d.context);
+    const chain = steps(d.definition_id);
+    const index = chain.findIndex((s, i) => i >= after && applies(s, context));
+    if (index < 0) return "APPROVED";
+    const step = chain[index];
+    insert("tasks", actor, at, {
+      instance_id: d.id,
+      cycle: d.cycle,
+      seq: index + 1,
+      role: step.role,
+      due_by: step.dueHours
+        ? new Date(Date.parse(at) + step.dueHours * 3600000).toISOString()
+        : null,
+    });
+    return "SUBMITTED";
+  }
+  function activeDefinition(companyId, chain) {
+    return one(
+      `SELECT d.* FROM wf_definitions d
+ LEFT JOIN wf_activations a ON a.chain=d.chain AND a.company_id=? AND a.deleted_at IS NULL
+ WHERE d.chain=? AND d.deleted_at IS NULL AND (d.company_id IS NULL OR d.company_id=?)
+ AND ((a.id IS NULL AND d.active=1) OR d.id=a.definition_id)`,
+      companyId,
+      chain,
+      companyId,
+    );
+  }
+  function submit(actor, input, key) {
+    authorize(actor, "protocol.submit", input.projectId);
+    const [docType, docId] = parseDocument(input);
+    const { projectId, docNo, amount, revisionType, impactDays } = input;
+    check(
+      valid(projectId) &&
+        valid(docNo) &&
+        Number.isSafeInteger(amount) &&
+        amount >= 0,
+    );
+    const template =
+      workflowResolvers[docType]?.chain ??
+      deps.revisionResolvers?.[docType]?.chain ??
+      documentChains[docType];
+    const chain = typeof template === "function" ? template(input) : template;
+    check(valid(chain), 422, "Unknown workflow chain");
+    const roles = actor.roles.filter(
+      (r) => r.projectId === null || r.projectId === projectId,
+    );
+    const financeMaker =
+      chain === "FIN_MASTER" ? roles.find((r) => r.code === "ACCMGR") : null;
+    const role =
+      financeMaker ?? roles.find((r) => r.projectId === projectId) ?? roles[0];
+    const fields = {
+      doc_type: docType,
+      doc_id: docId,
+      doc_no: docNo,
+      project_id: projectId,
+      amount,
+      submitted_by: actor.userId,
+      maker_name: actor.name,
+      maker_role_code: role.code,
+      maker_designation: actor.designation,
+      cycle: 1,
+      status: "SUBMITTED",
+      context: JSON.stringify({
+        amount,
+        revision: input.revision,
+        reasonType: input.reasonType,
+        amountChange: input.amountChange,
+        revisionType,
+        impactDays,
+        makerRole: role.code,
+        money:
+          !["PLAN_LIGHT", "STANDARD_PROJECT_NO_MONEY"].includes(chain) &&
+          amount > 0,
+      }),
+    };
+    check(
+      visible(actor, { ...fields, company_id: actor.companyId }),
+      403,
+      "Forbidden",
+    );
+    return write(actor, key, ["submit", fields], () => {
+      if (input.revision && input.revision.id === null) {
+        const pending = all(
+          "SELECT context FROM wf_instances WHERE company_id=? AND doc_type=? AND status IN ('SUBMITTED','RETURNED') AND deleted_at IS NULL",
+          actor.companyId,
+          docType,
+        );
+        check(
+          !pending.some(
+            (row) =>
+              JSON.parse(row.context).revision?.entityKey ===
+              input.revision.entityKey,
+          ),
+          409,
+          "Rev 0 is already open",
+        );
+      }
+      const definition = activeDefinition(actor.companyId, chain);
+      check(definition, 422, "No active definition");
+      check(
+        !one(
+          "SELECT id FROM wf_instances WHERE company_id=? AND doc_type=? AND doc_id=?",
+          actor.companyId,
+          docType,
+          docId,
+        ),
+        409,
+        "Already submitted",
+      );
+      const at = now();
+      const row = insert("instances", actor, at, {
+        ...fields,
+        definition_id: definition.id,
+      });
+      const d = repo.instance(row.id);
+      check(
+        advance(actor, d, 0, at) === "SUBMITTED",
+        422,
+        "Approval chain is empty",
+      );
+      return record(actor, d, null, "submit", null, null, at);
+    });
+  }
+  function write(actor, key, request, operation) {
+    check(valid(key), 422, "Idempotency-Key required");
+    const execute = () => {
+      const fingerprint = JSON.stringify(request);
+      const old = one(
+        "SELECT * FROM wf_requests WHERE company_id=? AND created_by=? AND request_key=?",
+        actor.companyId,
+        actor.userId,
+        key,
+      );
+      if (old) {
+        check(old.fingerprint === fingerprint, 409, "Key already used");
+        return JSON.parse(old.response);
+      }
+      const result = operation();
+      insert("requests", actor, now(), {
+        request_key: key,
+        fingerprint,
+        response: JSON.stringify(result),
+      });
+      return result;
+    };
+    return db.isTransaction ? execute() : transaction(db, execute);
+  }
+  function transition(actor, id, kind, body, key) {
+    authorize(actor, "protocol.act");
+    const [action, comment] = kind === "act" ? parseAction(body) : [kind, null];
+    const task =
+      kind === "act" ? one("SELECT * FROM wf_tasks WHERE id=?", id) : null;
+    if (kind === "act") check(task, 404, "Task not found");
+    const original = read(actor, task?.instance_id ?? id);
+    authorize(actor, "protocol.act", original.project_id);
+    return write(actor, key, [kind, id, action, comment], () => {
+      const before = read(actor, original.id),
+        d = { ...before },
+        pending = current(d.id);
+      const p = describe(actor, d),
+        at = now();
+      if (kind === "act") {
+        check(pending?.id === id, 409, "Task already closed");
+        check(p.canAct.includes(action), 403, "Not eligible to act");
+      } else
+        check(
+          kind === "resubmit"
+            ? p.canResubmit
+            : kind === "withdraw" &&
+                (p.canWithdraw ||
+                  (p.canResubmit && JSON.parse(d.context).revision?.id)),
+          403,
+          "Action not allowed",
+        );
+      run(
+        "UPDATE wf_tasks SET action=?,comment=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?",
+        action,
+        comment,
+        actor.userId,
+        at,
+        pending.id,
+      );
+      if (action === "return") {
+        d.status = "RETURNED";
+        insert("tasks", actor, at, {
+          instance_id: d.id,
+          cycle: d.cycle,
+          seq: 0,
+          role: d.maker_role_code,
+          assignee: d.submitted_by,
+        });
+      } else if (action === "reject") d.status = "REJECTED";
+      else if (action === "withdraw") d.status = "WITHDRAWN";
+      else {
+        if (action === "resubmit") {
+          resubmissionContext(deps, actor, d);
+          d.cycle++;
+        }
+        d.status = advance(actor, d, task?.seq ?? 0, at);
+      }
+      run(
+        "UPDATE wf_instances SET amount=?,context=?,status=?,cycle=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?",
+        d.amount,
+        d.context,
+        d.status,
+        d.cycle,
+        actor.userId,
+        at,
+        d.id,
+      );
+      return record(
+        actor,
+        repo.instance(d.id),
+        before,
+        action,
+        task,
+        comment,
+        at,
+      );
+    });
+  }
+  function definitions(actor) {
+    authorize(actor, "definition.manage");
+    return all(
+      "SELECT * FROM wf_definitions WHERE deleted_at IS NULL AND (company_id IS NULL OR company_id=?) ORDER BY chain,revision",
+      actor.companyId,
+    ).map((d) => ({
+      ...d,
+      active: Number(activeDefinition(actor.companyId, d.chain)?.id === d.id),
+      steps: JSON.parse(d.steps),
+    }));
+  }
+  function activate(actor, id, key) {
+    authorize(actor, "definition.manage");
+    check(
+      actor.roles.some((r) => r.code === "SYSADM" && r.projectId === null),
+      403,
+      "Company administrator required",
+    );
+    return write(actor, key, ["activate", id], () => {
+      const def = definitions(actor).find((row) => row.id === id);
+      check(def, 404, "Definition not found");
+      const before = activeDefinition(actor.companyId, def.chain);
+      const at = now();
+      const override = one(
+        "SELECT id FROM wf_activations WHERE company_id=? AND chain=?",
+        actor.companyId,
+        def.chain,
+      );
+      if (override)
+        run(
+          "UPDATE wf_activations SET definition_id=?,updated_at=?,updated_by=?,deleted_at=NULL,version=version+1 WHERE id=?",
+          id,
+          at,
+          actor.userId,
+          override.id,
+        );
+      else
+        insert("activations", actor, at, {
+          chain: def.chain,
+          definition_id: id,
+        });
+      const after = { ...def, active: 1 };
+      writeAudit(
+        db,
+        actor.companyId,
+        "wf_activations",
+        def.chain,
+        before ?? null,
+        after,
+        actor.userId,
+      );
+      return after;
+    });
+  }
+  return {
+    idempotent: write,
+    submit,
+    transition,
+    protocol,
+    describe: (actor, id) => describe(actor, read(actor, id)),
+    mine,
+    signoff,
+    definitions,
+    activate,
+  };
+}

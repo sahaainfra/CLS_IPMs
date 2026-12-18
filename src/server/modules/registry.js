@@ -1,6 +1,10 @@
+import { mountFiles } from "./core/files/index.js";
+import { mountRevisions } from "./core/revisions.js";
+import { eng } from "./eng/index.js";
 import { migrationCount } from "../platform/db/index.js";
 import { mount } from "./iam/index.js";
 export const registry = [
+  eng,
   {
     code: "core",
     routePrefix: "/health",
@@ -10,8 +14,20 @@ export const registry = [
       "core_feature_flags",
       "core_audit",
       "core_demo_records",
+      "core_revisions",
+      "core_revision_lines",
+      "core_revision_reasons",
+      "core_files",
+      "core_file_meta",
+      "core_file_uploads",
+      "core_record_files",
+      "core_photo_purposes",
+      "core_audit_chain",
     ],
-    mount(api, { db }) {
+    mount(api, deps) {
+      const { db } = deps;
+      mountRevisions(api, deps);
+      mountFiles(api, deps);
       api.get(this.routePrefix, (req, res) => {
         try {
           res.json({

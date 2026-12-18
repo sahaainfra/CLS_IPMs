@@ -1,0 +1,60 @@
+const pm = { code: "PM", role: "PM", label: "Project Manager" };
+const finance = { code: "FIN", role: "ACCMGR", label: "Finance" };
+const control = {
+  code: "PCMGR",
+  role: "PCMGR",
+  label: "Project Controls Manager",
+};
+const pd = { code: "PD", role: "PD", label: "Project Director" };
+const director = { code: "DIR", role: "DIR", label: "Director" };
+const noMoney = {
+  ...finance,
+  when: { field: "money", equals: true },
+  reason: "No money involved",
+};
+const standard = [
+  pm,
+  finance,
+  pd,
+  {
+    ...director,
+    when: { field: "amount", min: 50000000000 },
+    reason: "Below ₹50 crore",
+  },
+];
+export const chains = {
+  STANDARD_PROJECT: standard,
+  PROJECT_CONTROL: [control, ...standard],
+  PLAN_LIGHT: [control, pm, noMoney],
+  STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
+  FIN_MASTER: [
+    {
+      ...finance,
+      label: "Accounts Manager",
+      when: { field: "makerRole", except: "ACCMGR" },
+      reason: "Accounts Manager generated this document",
+    },
+    { code: "CFO", role: "CFO", label: "Chief Financial Officer" },
+  ],
+  HR_PAY: [{ code: "HRMGR", role: "HRMGR", label: "HR Manager" }, director],
+};
+export const documentChains = {
+  TEST_DOC: "STANDARD_PROJECT",
+  BUD_BUDGET: "PROJECT_CONTROL",
+  BUD_CHANGE: "PROJECT_CONTROL",
+  BUD_CONTINGENCY: "PROJECT_CONTROL",
+  PLAN_BASELINE: ({ revisionType }) =>
+    ["EOT", "Scope"].includes(revisionType) ? "PROJECT_CONTROL" : "PLAN_LIGHT",
+  PLAN_SCHEDULE: "PLAN_LIGHT",
+  PLAN_LOOKAHEAD: "PLAN_LIGHT",
+  PLAN_WEEKLY: "PLAN_LIGHT",
+  FMC_CHANGE: "FIN_MASTER",
+  HR_PAYROLL: "HR_PAY",
+};
+export function applies({ when }, context) {
+  if (!when) return true;
+  const value = context[when.field];
+  if ("min" in when) return value >= when.min;
+  if ("except" in when) return value !== when.except;
+  return value === when.equals;
+}

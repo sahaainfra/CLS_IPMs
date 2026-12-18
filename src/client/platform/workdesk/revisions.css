@@ -1,0 +1,219 @@
+.revPage {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.revPage .revTitle small,
+.revCaption,
+.revCompare small,
+.revPick label {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.revPage .revTitle {
+  display: grid;
+  gap: 4px;
+}
+.revTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.revBadge {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--bg-hover);
+  color: var(--muted);
+  font-weight: 600;
+  border-radius: 16px;
+  font-size: 0.84rem;
+}
+.revBadge[data-state="APPROVED_IN_FORCE"] {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+.revBadge[data-state="SUBMITTED"],
+.revBadge[data-state="DRAFT"],
+.revSummary {
+  background: var(--brand-primary-tint);
+  color: var(--brand-primary-text);
+}
+.revHistory ol {
+  padding: 0;
+  margin: 12px 0 0;
+  list-style: none;
+}
+.revHistory li {
+  position: relative;
+  padding: 0 0 18px 20px;
+  margin-left: 5px;
+  border-left: 2px solid var(--edge);
+}
+.revHistory li:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+.revHistory li:before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 10px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--brand-primary-text);
+  box-shadow: 0 0 0 4px var(--brand-primary-tint);
+}
+.revCaption {
+  margin: 10px 0 5px;
+}
+.revReason {
+  white-space: pre-wrap;
+  margin-bottom: 6px;
+}
+.frame .revLink {
+  padding: 6px 0;
+  border: 0;
+  color: var(--text-link);
+}
+.revPick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+  margin: 14px 0;
+}
+.revPick select,
+.revSheet select,
+.revSheet textarea,
+.revSheet input {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  min-height: 44px;
+}
+.revSummary {
+  padding: 12px;
+  border-radius: 10px;
+  display: grid;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+.revSummary div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--ink);
+}
+.revCompare table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.revCompare th,
+.revCompare td {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--edge);
+  text-align: right;
+}
+.revCompare th:first-child {
+  text-align: left;
+}
+.revCompare thead,
+.revCompare small {
+  color: var(--muted);
+}
+.revCompare small {
+  display: block;
+  font-weight: 400;
+}
+.revCompare th span {
+  font-weight: 500;
+  color: var(--brand-primary-text);
+  font-size: 0.8rem;
+}
+.revCompare tfoot {
+  font-weight: 700;
+  background: var(--bg-hover);
+}
+.revSheet form {
+  display: grid;
+  gap: 12px;
+}
+.revSheet textarea {
+  padding: 10px;
+  min-height: 96px;
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font: inherit;
+}
+.revSheet label {
+  font-weight: 600;
+  min-width: 0;
+}
+.revSheet [role="alert"] {
+  color: var(--error);
+}
+.revSheet .heading button {
+  min-width: 44px;
+}
+@media (max-width: 767px) {
+  .revCompare table,
+  .revCompare tbody,
+  .revCompare tfoot,
+  .revCompare th,
+  .revCompare tr {
+    display: block;
+  }
+  .revCompare thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .revCompare tr {
+    border-radius: 10px;
+    border: 1px solid var(--edge);
+    padding: 10px 12px;
+    margin-top: 10px;
+  }
+  .revCompare td {
+    display: flex;
+    text-align: right;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .revCompare td:before {
+    content: attr(data-label);
+    font-weight: 400;
+    color: var(--muted);
+    text-align: left;
+  }
+  .revCompare td,
+  .revCompare th {
+    padding: 5px 0;
+    border: 0;
+  }
+  .revCompare tfoot {
+    border-radius: 10px;
+  }
+  .revHistory li > .heading:first-child {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .revPage .revTools {
+    width: 100%;
+  }
+  .revPage .revTools button {
+    flex: 1;
+  }
+}

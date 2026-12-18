@@ -6,6 +6,7 @@ import { projects } from "../../modules/ui/home/homeConfig";
 import "./workdesk.css";
 export function ModuleHome({
   config,
+  inbox = null,
   rows,
   access,
   route,
@@ -46,6 +47,7 @@ export function ModuleHome({
         <h1>{config.titleKey}</h1>
         <div className="nonphone">{action}</div>
       </div>
+      {inbox}
       <p>{config.subtitleKey}</p>
       <div className="stats">
         {config.tiles

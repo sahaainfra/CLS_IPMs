@@ -1,9 +1,11 @@
+import { withDemoRevisions } from "./modules/core/revisionDemo.js";
 import { actorMiddleware } from "./platform/auth/index.js";
 import express from "express";
 import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import { registry } from "./modules/registry.js";
-export function createApp(deps) {
+export function createApp(input) {
+  const deps = withDemoRevisions(input);
   const app = express();
   app.use(helmet());
   app.use((req, res, next) => {
@@ -38,7 +40,9 @@ export function createApp(deps) {
     const message =
       {
         400: "Invalid JSON",
-        413: "Request exceeds 1 MB",
+        413: req.path.startsWith("/api/v1/core/files")
+          ? "File or chunk exceeds its size limit"
+          : "Request exceeds 1 MB",
         500: "Internal server error",
       }[status] || err.message;
     res.status(status).json({

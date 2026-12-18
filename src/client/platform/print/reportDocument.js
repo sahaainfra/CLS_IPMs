@@ -4,7 +4,7 @@ export function reportDocument(data) {
   return {
     ...data,
     orientation: data.orientation || standard.register,
-    signOff: signOff(data),
+    signOff: data.docType && data.docId != null ? [] : signOff(data),
   };
 }
 export function sample(company, person, projects, project) {

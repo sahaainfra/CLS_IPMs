@@ -14,6 +14,10 @@ export function everySize(group, pages) {
         width: w,
         height: { 360: 740, 390: 844, 768: 1024, 1280: 800 }[w],
       });
+      if (typeof pages === "function") {
+        await pages(page, w);
+        continue;
+      }
       for (const { path, label } of pages) {
         await page.goto(base + path);
         await expect(page.locator("h1")).toHaveText(label);

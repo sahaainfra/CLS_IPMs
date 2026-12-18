@@ -48,3 +48,21 @@ for i,total in enumerate([2340000000,1480000000,860000000],1):
     { input },
   );
 });
+test("protocol sign-off preserves both reviewers and the original maker", async () => {
+  const { protocolSignOff } = await import("../signOff.js");
+  const at = "2026-12-18T05:00:00Z";
+  const rows = protocolSignOff({
+    generatedBy: { name: "Maker", designation: "Engineer", at },
+    approvedBy: [
+      { by: "Manager", label: "PM", at },
+      { by: "Accountant", label: "Finance", at },
+    ],
+    authorisedBy: { by: "Director", label: "PD", at },
+  });
+  assert.deepEqual(
+    rows.map((r) => r.name),
+    ["Maker", "Manager / Accountant", "Director"],
+  );
+  assert.equal(rows[0].designation, "Engineer");
+  assert.ok(rows.every((r) => r.at.includes("2026")));
+});

@@ -1,0 +1,70 @@
+import { useState } from "react";
+import {
+  RecordFiles,
+  RecordHistory,
+  SitePhotos,
+} from "../../platform/workdesk";
+import { words } from "./labels";
+export function FilePage({
+  actor,
+  project,
+  revision = null,
+  back = undefined,
+}) {
+  const language = actor.language,
+    t = words(language),
+    [tab, select] = useState("files");
+  const props = {
+    actor,
+    language,
+    projectId: project,
+    entityType: revision ? "core_revisions" : "core_projects",
+    entityId: String(revision?.id ?? project),
+  };
+  return (
+    <main className="revPage proofPage">
+      <header className="heading">
+        <div>
+          <small>
+            {project}
+            {revision ? " · Rev " + revision.revNo : ""}
+          </small>
+          <h1>{t("files")}</h1>
+        </div>
+        {back && <button onClick={back}>{t("close")}</button>}
+      </header>
+      <nav className="revTabs">
+        {[
+          "files",
+          ...(revision ? [] : ["photos"]),
+          ...(actor.permissions.includes("core.audit.view") ? ["history"] : []),
+        ].map((k) => (
+          <button key={k} aria-pressed={tab === k} onClick={() => select(k)}>
+            {t(k)}
+          </button>
+        ))}
+      </nav>
+      {tab === "history" ? (
+        <RecordHistory {...props} />
+      ) : tab === "photos" ? (
+        <SitePhotos {...props} />
+      ) : (
+        <RecordFiles
+          {...props}
+          canAttach={
+            !revision ||
+            revision.editable ||
+            (revision.inForce && revision.canRevise)
+          }
+          kind={
+            !revision
+              ? "PROOF"
+              : revision.inForce
+                ? "PROOF_AFTER_APPROVAL"
+                : "REVISION"
+          }
+        />
+      )}
+    </main>
+  );
+}

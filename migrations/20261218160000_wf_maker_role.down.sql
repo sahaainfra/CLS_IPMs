@@ -1,0 +1,10 @@
+DELETE FROM core_feature_flags WHERE origin='20261218160000_wf_maker_role';
+DROP TABLE IF EXISTS wf_requests;
+DROP TABLE IF EXISTS wf_outbox;
+DROP TABLE IF EXISTS wf_delegations;
+DROP TABLE IF EXISTS wf_authority_limits;
+DROP TABLE IF EXISTS wf_matrix;
+DROP TABLE IF EXISTS wf_history;
+DROP TABLE IF EXISTS wf_tasks;
+DROP TABLE IF EXISTS wf_instances;
+DROP TABLE IF EXISTS wf_definitions;

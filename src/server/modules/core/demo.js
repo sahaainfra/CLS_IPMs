@@ -1,3 +1,4 @@
+import { seedReasons } from "../../platform/revisions/repository.js";
 import { writeAudit } from "../../platform/audit/index.js";
 export function createCompany(db, company) {
   const { code, name, address, gstin } = company;
@@ -8,6 +9,7 @@ export function createCompany(db, company) {
  VALUES(?,?,?,?,?,?,?,'seed','seed') ON CONFLICT(id) DO NOTHING`,
     )
     .run(code, code, name, address, gstin, now, now);
+  seedReasons(db, code, now);
   if (result.changes)
     writeAudit(db, code, "core_companies", code, null, company);
 }

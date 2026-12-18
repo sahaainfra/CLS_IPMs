@@ -1,3 +1,4 @@
+import { translate } from "../workflow/labels";
 import { Camera, LayoutGrid } from "lucide-react";
 import { modules, projects } from "./home/homeConfig";
 import { WorkRow } from "../../platform/workdesk/WorkList";
@@ -10,7 +11,10 @@ export function LaunchpadPage({
   open,
   access,
   pending,
+  inbox = null,
+  language = "en",
 }) {
+  const t = translate(language);
   const tasks = rows
     .filter((r) => r.status !== "Done")
     .sort((a, b) => a.offset - b.offset);
@@ -40,7 +44,7 @@ export function LaunchpadPage({
         })}{" "}
         · <span className="nonphone">{names}</span>
         <span className="phone">{project ? names : "2 projects"}</span> ·{" "}
-        {tasks.length} things need you
+        {tasks.length} {inbox ? t("openTasks") : "things need you"}
       </p>
       {!!pending && (
         <button className="banner" onClick={() => open("Outbox")}>
@@ -48,31 +52,37 @@ export function LaunchpadPage({
           {pending} photos waiting to upload · Demo
         </button>
       )}
+      {inbox}
       <div className="stats homeStats">
-        {["Needs you", "Late items", "Photos to check", "Spend this month"].map(
-          (label, i) => (
-            <button
-              key={label}
-              title={i > 1 ? "ERP data unavailable" : label}
-              onClick={() =>
-                i < 2 ? go("/work", i ? "Late" : "All") : open("Demo data")
-              }
-            >
-              {label}
-              <strong>{[tasks.length, late.length, "—", "—"][i]}</strong>
-            </button>
-          ),
-        )}
+        {[
+          inbox ? t("tasks") : "Needs you",
+          "Late items",
+          "Photos to check",
+          "Spend this month",
+        ].map((label, i) => (
+          <button
+            key={label}
+            title={i > 1 ? "ERP data unavailable" : label}
+            onClick={() =>
+              i < 2 ? go("/work", i ? "Late" : "All") : open("Demo data")
+            }
+          >
+            {label}
+            <strong>{[tasks.length, late.length, "—", "—"][i]}</strong>
+          </button>
+        ))}
       </div>
       <div className="columns">
         <div className="panel homeList">
           <div className="panelHead">
-            <h2>Needs you today</h2>
+            <h2>{inbox ? t("otherTasks") : "Needs you today"}</h2>
             <button className="plain phone" onClick={() => go("/work")}>
               See all
             </button>
           </div>
-          {tasks.length === 0 && <p className="padBox">All caught up</p>}
+          {tasks.length === 0 && (
+            <p className="padBox">{inbox ? t("noTasks") : "All caught up"}</p>
+          )}
           {tasks.map((row) => (
             <WorkRow
               key={row.id}

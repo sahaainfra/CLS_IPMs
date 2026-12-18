@@ -1,49 +1,10 @@
-import { useState, useRef } from "react";
-import { Camera, ScanLine, FileImage, ChevronDown, MapPin } from "lucide-react";
+import { useState } from "react";
+import { Camera, ScanLine, ChevronDown, MapPin } from "lucide-react";
 import { scanTargets } from "./scanTargets";
 import { allowed } from "./workFilters";
-import { compressImage } from "../messages/media";
-export function PhotoPicker({
-  label,
-  receive,
-  gallery = false,
-  facing = "environment",
-}) {
-  const input = useRef(null);
-  const [status, setStatus] = useState("");
-  async function load(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    e.target.value = "";
-    setStatus("Preparing photo…");
-    try {
-      const result = await compressImage(file);
-      setStatus("");
-      receive(result);
-    } catch {
-      setStatus("Unable to read photo. Try a smaller image.");
-    }
-  }
-  return (
-    <>
-      <button aria-label={label} onClick={() => input.current.click()}>
-        {gallery ? <FileImage /> : <Camera />}
-        <span>{label}</span>
-      </button>
-      <input
-        ref={input}
-        hidden
-        type="file"
-        accept="image/*"
-        capture={
-          gallery ? undefined : facing === "user" ? "user" : "environment"
-        }
-        onChange={load}
-      />
-      {status && <span role="status">{status}</span>}
-    </>
-  );
-}
+
+import { PhotoField as PhotoPicker } from "../forms/capture";
+export { PhotoPicker };
 export function CodeScanner({ receive }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");

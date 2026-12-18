@@ -1,0 +1,170 @@
+.protocol,
+.wfInbox {
+  max-width: 1100px;
+  margin: 12px auto;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.protocol small,
+.wfMaker,
+.wfSteps,
+.wfInbox small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.protocol strong,
+.wfSteps strong {
+  color: var(--ink);
+}
+.protocol h1,
+.protocol h2,
+.protocol h3 {
+  margin: 0;
+}
+.wfMaker {
+  margin: 10px 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.wfSteps {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+  margin: 0 0 18px;
+}
+.wfSteps li,
+.wfWaiting,
+.wfLog h2,
+.wfButtons,
+.protocol .phoneAction:not(:empty) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.wfSteps li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  height: 30px;
+  width: 30px;
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.wfSteps [data-state="WAITING"] > span {
+  background: var(--brand-primary);
+  color: var(--text-on-primary);
+  border-color: var(--brand-primary);
+}
+.wfSteps [data-state="APPROVED"] > span {
+  color: var(--good);
+  border-color: currentColor;
+}
+.wfWaiting,
+.wfLog blockquote {
+  padding: 12px;
+  background: var(--brand-primary-tint);
+  border-radius: 9px;
+}
+.wfLog h3 {
+  font-size: 0.9rem;
+  color: var(--brand-primary-text);
+  margin-top: 16px;
+}
+.wfEntry {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.wfEntry blockquote {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+.wfButtons {
+  display: none;
+}
+.protocol .phoneAction:not(:empty) {
+  background: var(--surface);
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  bottom: calc(var(--bottom) + 4px);
+  z-index: 2;
+}
+.protocol .phoneAction button {
+  margin: 0;
+  flex: 1;
+  padding: 6px;
+}
+.protocol dialog {
+  width: min(100%, 460px);
+  max-width: 100%;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 16px 16px 0 0;
+  margin: auto auto 0;
+  padding: 20px;
+}
+.protocol textarea {
+  display: block;
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  width: 100%;
+  height: 110px;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+}
+.wfInbox nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wfInbox .wfItem {
+  justify-content: space-between;
+  text-align: left;
+  flex-wrap: wrap;
+}
+@media (min-width: 768px) {
+  .wfButtons {
+    display: flex;
+  }
+  .protocol .phoneAction:not(:empty) {
+    display: none;
+  }
+  .wfSteps {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+  .wfSteps li {
+    align-items: flex-start;
+  }
+  .protocol dialog {
+    margin: auto;
+    border-radius: 16px;
+  }
+  .wfEntry {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .wfEntry blockquote {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 767px) {
+  .content:has(.protocol) > .crumb {
+    display: none;
+  }
+  .wfMaker {
+    margin: 8px 0 12px;
+    padding-bottom: 10px;
+  }
+  .wfSteps {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+}

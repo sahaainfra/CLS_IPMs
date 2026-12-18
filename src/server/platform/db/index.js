@@ -1,3 +1,4 @@
+import { chainExistingAudit } from "../audit/index.js";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -54,6 +55,7 @@ function migrate(db, down) {
     for (const id of pending) {
       sql(id, "down");
       db.exec(sql(id, "up"));
+      if (id === "20261218180000_core_file_meta") chainExistingAudit(db);
       db.prepare("INSERT INTO core_migrations VALUES(?,?,?)").run(
         id,
         hash(id),

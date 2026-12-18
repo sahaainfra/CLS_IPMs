@@ -26,6 +26,15 @@ const ok = { data: { ok: true } };
 const iso = (n) => new Date(n).toISOString();
 
 export function service({ db, config, key, clock = Date.now, deliver }) {
+  const sessionActor = (actor) => ({
+    ...actor,
+    revisionDemo: !!config.demo && actor.companyId === "CLS",
+    flags: [
+      "ff.workflow.protocol",
+      "ff.core.revisions",
+      "ff.core.files",
+    ].filter((key) => isEnabled(db, key, config.mode, actor.companyId)),
+  });
   const crypto = box(key);
   const records = repository(db);
   const { get, run } = records;
@@ -52,7 +61,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
     )
       return fail(403, "Access denied");
     if (!validate(action, body)) return fail(422, "Check the supplied fields");
-    if (action === "me") return { data: req.actor };
+    if (action === "me") return { data: sessionActor(req.actor) };
     const login = body.user?.trim().toLowerCase();
     const device = digest(cookie(req, "cls_device"));
     const userId = req.actor?.userId;
@@ -229,7 +238,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       );
       res.cookie("cls_session", raw, { ...opts, maxAge: ttl });
       event("session", { trusted });
-      return { data: identity(db, user) };
+      return { data: sessionActor(identity(db, user)) };
     }
     function second() {
       return user.totp

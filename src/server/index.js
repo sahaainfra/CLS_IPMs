@@ -1,9 +1,17 @@
+import { mkdtempDisposableSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { loadConfig } from "./platform/config/index.js";
 import { openDatabase, migrateUp } from "./platform/db/index.js";
 import { createApp } from "./app.js";
 import { seedDemo } from "../../seeds/demo/index.js";
 import { once } from "node:events";
 const config = loadConfig();
+if (config.mode === "test" && config.path === ":memory:") {
+  const folder = mkdtempDisposableSync(join(tmpdir(), "cls-test-files-"));
+  config.fileRoot = folder.path;
+  process.once("exit", () => folder.remove());
+}
 const db = openDatabase(config.path);
 try {
   if (["development", "test"].includes(config.mode)) migrateUp(db);

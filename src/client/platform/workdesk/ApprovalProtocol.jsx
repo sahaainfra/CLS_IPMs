@@ -1,0 +1,253 @@
+import { useState, useEffect, useRef } from "react";
+import { Check, Clock3, CornerDownLeft, Minus, History } from "lucide-react";
+import { workflowRequest, documentQuery } from "../../modules/workflow/api";
+import { translate, displayTime } from "../../modules/workflow/labels";
+import { PhoneActionBar } from "./PhoneActionBar";
+import "./approval.css";
+
+const actions = {
+  submit: "SUBMITTED",
+  approve: "APPROVED",
+  return: "RETURNED",
+  resubmit: "RESUBMITTED",
+  reject: "REJECTED",
+  withdraw: "WITHDRAWN",
+  acknowledge: "ACKNOWLEDGED",
+};
+export function useWorkflow(path) {
+  const [result, set] = useState(null);
+  const [attempt, reload] = useState(0);
+  useEffect(() => {
+    let active = true;
+    workflowRequest(path)
+      .then((data) => {
+        if (active) set({ path, data });
+      })
+      .catch(() => {
+        if (active) set({ path, error: true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [path, attempt]);
+  return {
+    data: result?.path === path ? result.data : null,
+    error: result?.path === path && result.error,
+    retry: () => {
+      set(null);
+      reload((n) => n + 1);
+    },
+    update: (data) => set({ data, path }),
+  };
+}
+export function ApprovalProtocol({
+  docType,
+  docId,
+  language = "en",
+  onChange = undefined,
+}) {
+  const t = translate(language),
+    date = (at) => displayTime(at, language);
+  const {
+    data: p,
+    error,
+    retry,
+    update,
+  } = useWorkflow("protocol?" + documentQuery(docType, docId));
+  const [busy, setBusy] = useState(false),
+    [failed, fail] = useState(false),
+    [comment, edit] = useState("");
+  const dialog = useRef(null);
+  if (error) return <button onClick={retry}>{t("retry")}</button>;
+  if (!p)
+    return (
+      <div className="panel padBox" role="status">
+        {t("loading")}
+      </div>
+    );
+  const { generatedBy: maker, waitingWith: waiting } = p;
+  const label = (s) =>
+    language === "te"
+      ? t(s.label === "Accounts Manager" ? s.label : s.code)
+      : s.label;
+  async function act(action) {
+    setBusy(true);
+    fail(false);
+    const path = ["withdraw", "resubmit"].includes(action)
+      ? "instances/" + p.instanceId + "/" + action
+      : "tasks/" + p.taskId + "/act";
+    try {
+      const next = await workflowRequest(path, {
+        action,
+        comment: action === "return" ? comment : "",
+      });
+      update(next);
+      edit("");
+      onChange?.(next);
+    } catch {
+      fail(true);
+    } finally {
+      setBusy(false);
+      dialog.current?.close();
+    }
+  }
+  const buttons = (
+    <>
+      {p.canAct.includes("return") && (
+        <button disabled={busy} onClick={() => dialog.current.showModal()}>
+          <CornerDownLeft size={16} />
+          {t("return")}
+        </button>
+      )}
+      {p.canAct.includes("approve") && (
+        <button
+          disabled={busy}
+          className="primary"
+          onClick={() => act("approve")}
+        >
+          <Check size={16} />
+          {t("approve")}
+        </button>
+      )}
+      {p.canResubmit && (
+        <button
+          disabled={busy}
+          className="primary"
+          onClick={() => act("resubmit")}
+        >
+          {t("resubmit")}
+        </button>
+      )}
+      {p.canWithdraw && (
+        <button disabled={busy} onClick={() => act("withdraw")}>
+          {t("withdraw")}
+        </button>
+      )}
+    </>
+  );
+  return (
+    <section className="protocol" aria-busy={busy}>
+      <div className="panel padBox">
+        <header className="heading">
+          <div>
+            <small>
+              {t(p.status)} · {t("cycle")} {p.cycle}
+            </small>
+            <h1>{p.docNo}</h1>
+          </div>
+          <div className="wfButtons">{buttons}</div>
+        </header>
+        <div className="wfMaker">
+          {t("generated")} <strong>{maker.name}</strong> · {maker.designation}
+          <br />
+          {date(maker.at)}
+        </div>
+        <ol className="wfSteps">
+          {p.steps.map((s) => (
+            <li key={s.seq} data-state={s.state}>
+              <span>
+                {s.state === "APPROVED" ? (
+                  <Check size={16} />
+                ) : s.state === "SKIPPED" ? (
+                  <Minus size={16} />
+                ) : (
+                  s.seq
+                )}
+              </span>
+              <div>
+                <strong>{label(s)}</strong>
+                <div>
+                  {t(s.state)}
+                  {s.reason && " · " + t(s.reason)}
+                </div>
+                {s.by && (
+                  <small>
+                    {s.by} · {date(s.at)}
+                  </small>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+        {waiting && (
+          <div className="wfWaiting">
+            <Clock3 size={18} />
+            <div>
+              {t("with")}{" "}
+              <strong>{waiting.names.join(", ") || t("unassigned")}</strong>{" "}
+              {t("since")} {date(waiting.since)}
+            </div>
+          </div>
+        )}
+        {failed && (
+          <div role="alert">
+            {t("error")}
+            <button
+              onClick={() => {
+                fail(false);
+                retry();
+              }}
+            >
+              {t("retry")}
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="panel padBox wfLog">
+        <h2>
+          <History size={18} />
+          {t("history")}
+        </h2>
+        {Array.from({ length: p.cycle }, (_, i) => p.cycle - i).map((c) => (
+          <div key={c}>
+            <h3>
+              {t("cycle")} {c}
+            </h3>
+            {p.history
+              .filter((h) => h.cycle === c)
+              .map((h, i) => (
+                <div key={i} className="wfEntry">
+                  <div>
+                    <strong>{h.by}</strong> · {h.role} · {t(actions[h.action])}
+                  </div>
+                  <small>{date(h.at)}</small>
+                  {h.remark && <blockquote>{h.remark}</blockquote>}
+                </div>
+              ))}
+          </div>
+        ))}
+      </div>
+      <PhoneActionBar>{buttons}</PhoneActionBar>
+      <dialog ref={dialog} aria-label={t("return")}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (comment.trim().length >= 5) act("return");
+          }}
+        >
+          <label>
+            {t("remark")}
+            <textarea
+              autoFocus
+              required
+              maxLength={2000}
+              value={comment}
+              onChange={(e) => edit(e.target.value)}
+            />
+          </label>
+          <div className="heading">
+            <button type="button" onClick={() => dialog.current.close()}>
+              {t("cancel")}
+            </button>
+            <button
+              disabled={busy || comment.trim().length < 5}
+              className="primary"
+            >
+              {t("return")}
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+  );
+}

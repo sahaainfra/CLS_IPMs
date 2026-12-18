@@ -1,3 +1,6 @@
+import { filePage } from "../src/client/modules/files/index.js";
+import { revisionPage } from "../src/client/modules/revisions/index.js";
+import { workflowPage } from "../src/client/modules/workflow/index.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -38,35 +41,29 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 4);
+  assert.equal(migrateUp(db).length, 8);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 4);
+  assert.equal(migrationCount(db), 8);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
-  migrateDown(db);
-  migrateDown(db);
-  migrateDown(db);
+  while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_feature_flags").get().n,
     0,
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 4);
+  assert.equal(migrateUp(db).length, 8);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
   migrateUp(db);
-  migrateDown(db);
-  migrateDown(db);
-  migrateDown(db);
+  while (migrationCount(db) > 1) migrateDown(db);
   db.prepare(
     "INSERT INTO core_feature_flags(id,flag,scope,target,enabled,created_at,created_by,updated_at,updated_by) VALUES('existing',?,'environment','development',0,'2026-01-01','operator','2026-01-01','operator')",
   ).run(flags[0]);
   migrateUp(db);
   assert.equal(isEnabled(db, flags[0], "development"), false);
-  migrateDown(db);
-  migrateDown(db);
-  migrateDown(db);
+  while (migrationCount(db) > 1) migrateDown(db);
   assert.deepEqual(
     db
       .prepare("SELECT id FROM core_feature_flags")
@@ -79,7 +76,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
   const { db } = setup(t);
   migrateUp(db);
   const used = new Set(
-    [...core, ...iam, ...hr]
+    [...core, ...iam, ...hr, workflowPage, revisionPage, filePage]
       .map((r) => r.flag)
       .filter(Boolean)
       .concat(roles.flat().filter((k) => k.startsWith("ff."))),
@@ -105,7 +102,7 @@ test("seed refusal, audit and repeatability", (t) => {
   assert.equal(seedDemo(db, config), 0);
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_demo_records").get().n,
-    20,
+    24,
   );
   assert.equal(
     db
@@ -122,6 +119,11 @@ test("seed refusal, audit and repeatability", (t) => {
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
     49 +
+      22 +
+      7 +
+      9 +
+      10 +
+      6 + // workflow, demo versions, reasons, register and line snapshots
       flags.length +
       db.prepare("select count(*) n from iam_assignments").get().n,
   );
@@ -134,7 +136,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 4 },
+    data: { status: "ok", db: "ok", migrations: 8 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

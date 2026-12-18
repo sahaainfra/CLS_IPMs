@@ -1,3 +1,13 @@
+import { FilePage } from "../../modules/files/FilePage";
+import { filePage } from "../../modules/files";
+import { words as fileWords } from "../../modules/files/labels";
+import { useFileSync } from "../files/upload";
+import { RevisionPage } from "../../modules/revisions/RevisionPage";
+import { revisionPage } from "../../modules/revisions";
+import { words as revisionWords } from "../../modules/revisions/labels";
+import { translate } from "../../modules/workflow/labels";
+import { Approvals } from "../../modules/workflow/Approvals";
+import { workflowPage } from "../../modules/workflow";
 import { hr } from "../../modules/hr";
 import { HrPage } from "../../modules/hr/HrPage";
 import { adminPages, AdminPage } from "../workdesk/AdminPage";
@@ -91,6 +101,7 @@ export default function AppShell({
   );
 }
 function Workspace({ actor, accountAction, role, setRole, signOut }) {
+  useFileSync(actor);
   const person = actor ? [actor.name, actor.designation] : people[role];
   const access = actor
     ? [
@@ -99,6 +110,7 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
         "collab/messages",
         "ff.iam.p0203",
         "ff.core.p0103",
+        ...(actor.flags ?? []),
         ...actor.permissions,
         ...Object.entries({
           "proj.project.view": "projects",
@@ -271,7 +283,70 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
     <ProjectSwitch projects={available} project={project} choose={choose} />
   );
   const home = path === "/home";
+  const workflowEnabled =
+    actor &&
+    access.includes(workflowPage.flag) &&
+    access.includes(workflowPage.permission);
+  const showFiles =
+    actor?.revisionDemo &&
+    access.includes(filePage.flag) &&
+    access.includes(filePage.permission) &&
+    available.length > 0;
+  const showRevisions =
+    actor?.revisionDemo &&
+    access.includes(revisionPage.flag) &&
+    access.includes(revisionPage.permission) &&
+    available.length > 0;
+  const inbox =
+    workflowEnabled && (home || path === "/work") ? (
+      <>
+        <Approvals
+          route={{ ...route, id: "" }}
+          language={actor.language}
+          go={go}
+        />
+        {showFiles && (
+          <button
+            onClick={() =>
+              go(filePage.path, "All", "", project || available[0].code)
+            }
+          >
+            {fileWords(actor.language)("files")}
+          </button>
+        )}
+        {showRevisions && (
+          <button
+            onClick={() =>
+              go(revisionPage.path, "All", "", project || available[0].code)
+            }
+          >
+            {revisionWords(actor.language)("title")}
+          </button>
+        )}
+      </>
+    ) : null;
   function content() {
+    if (showFiles && path === filePage.path)
+      return (
+        <FilePage
+          key={project}
+          actor={actor}
+          project={project || available[0].code}
+        />
+      );
+    if (showRevisions && path === revisionPage.path)
+      return (
+        <RevisionPage
+          actor={actor}
+          showFiles={showFiles}
+          key={project}
+          project={project || available[0].code}
+          language={actor.language}
+          go={go}
+        />
+      );
+    if (workflowEnabled && path === workflowPage.path)
+      return <Approvals route={route} language={actor.language} go={go} />;
     if (hrActive)
       return (
         <HrPage
@@ -292,6 +367,8 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
     if (home)
       return (
         <LaunchpadPage
+          inbox={inbox}
+          language={actor?.language}
           {...{
             rows,
             go,
@@ -375,7 +452,11 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
       const config = {
         ...workConfig,
         titleKey: kit ? "Workdesk kit" : page.name,
-        subtitleKey: shared ? workConfig.subtitleKey : "Demo · " + page.name,
+        subtitleKey: inbox
+          ? translate(actor.language)("otherTasks")
+          : shared
+            ? workConfig.subtitleKey
+            : "Demo · " + page.name,
       };
       return (
         <>
@@ -397,6 +478,7 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
             </div>
           )}
           <ModuleHome
+            inbox={inbox}
             {...{ config, route, access, go, advance }}
             rows={
               shared

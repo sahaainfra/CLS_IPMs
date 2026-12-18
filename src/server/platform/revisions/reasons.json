@@ -1,0 +1,11 @@
+{
+  "RATE_CHANGE": "Change a rate",
+  "NEW_ITEM": "Add a new item",
+  "QTY_CHANGE": "Change a quantity",
+  "SCOPE_CHANGE": "Scope change",
+  "EOT": "Extension of time",
+  "RESEQUENCE": "Re-sequencing",
+  "COST_CODE_MAPPING": "Cost code mapping (total unchanged)",
+  "CORRECTION": "Correction",
+  "OTHER": "Other"
+}

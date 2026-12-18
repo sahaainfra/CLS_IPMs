@@ -1,3 +1,10 @@
+import { fileRoutes } from "../src/server/modules/core/files/index.js";
+import {
+  revisionRoutes,
+  demoRoute,
+  demoAction,
+} from "../src/server/modules/core/revisions.js";
+import { routes as workflowRoutes } from "../src/server/modules/eng/index.js";
 import assert from "node:assert/strict";
 import express from "express";
 import { routes } from "../src/server/modules/iam/index.js";
@@ -18,8 +25,28 @@ for (const [name, list] of Object.entries(baseline)) {
     assert.ok(roles.has(role), name + " unknown role " + role);
 }
 const router = express.Router();
-for (const mod of registry) mod.mount(router, { db, config: { mode: "test" } });
+for (const mod of registry)
+  mod.mount(router, { db, config: { mode: "test", demo: true } });
 const expected = new Set(["get /health"]);
+for (const [method, path, action, access] of fileRoutes) {
+  assert.ok(Object.hasOwn(baseline, access), action);
+  expected.add(method + " " + path);
+}
+console.log(fileRoutes.length, "files and audit routes checked");
+for (const [method, path, action, access] of [
+  ...revisionRoutes,
+  demoRoute,
+  demoAction,
+]) {
+  assert.ok(Object.hasOwn(baseline, access), action);
+  expected.add(method + " /core" + path);
+}
+console.log("4 revision reads and 2 demo writes checked");
+for (const [method, path, action, access] of workflowRoutes) {
+  assert.ok(Object.hasOwn(baseline, access), action);
+  expected.add(method + " /workflow" + path);
+}
+console.log(workflowRoutes.length, "workflow routes checked");
 for (const [method, path, action, access] of routes) {
   assert.ok(
     access === "public" || Object.hasOwn(baseline, access),

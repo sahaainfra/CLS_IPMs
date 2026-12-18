@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import { toPdf } from "./toPdf";
 import { toXlsx } from "./toXlsx";
-import { signOff } from "./signOff";
+import { signedReport } from "./signOff";
 export function DownloadButtons({ report, both = false }) {
   const [busy, set] = useState(false),
     [retry, fail] = useState("");
@@ -10,7 +10,7 @@ export function DownloadButtons({ report, both = false }) {
     set(true);
     fail("");
     try {
-      const doc = { ...report, signOff: signOff(report) };
+      const doc = await signedReport(report);
       for (const type of format === "both" ? ["pdf", "xlsx"] : [format]) {
         const blob = type === "pdf" ? await toPdf(doc) : toXlsx(doc);
         const a = document.createElement("a");

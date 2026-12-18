@@ -1,0 +1,133 @@
+import { useEffect, useState } from "react";
+import { enqueue, ownerKey, flushFiles, syncItem } from "../device/syncQueue";
+const chunkSize = 1024 * 1024;
+export async function request(
+  path,
+  method = "GET",
+  body = undefined,
+  key = "",
+  owner = "",
+) {
+  /** @type {Record<string,string>} */
+  const headers = {};
+  if (key) headers["Idempotency-Key"] = key;
+  if (owner) headers["X-Upload-Owner"] = owner;
+  if (body !== undefined)
+    headers["Content-Type"] =
+      body instanceof Blob ? "application/octet-stream" : "application/json";
+  const response = await fetch("/api/v1/core/" + path, {
+    method,
+    cache: "no-store",
+    headers,
+    body:
+      body === undefined || body instanceof Blob ? body : JSON.stringify(body),
+  });
+  if (!response.ok)
+    throw Object.assign(Error("Upload request failed"), {
+      status: response.status,
+    });
+  return response.json();
+}
+export async function sendFile({ file, facts, kind, caption, key, owner }) {
+  const { data: session } = await request(
+    "files/uploads",
+    "POST",
+    { ...facts, name: file.name, mime: file.type, size: file.size },
+    key,
+    owner,
+  );
+  const path = "files/uploads/" + session.id;
+  for (let offset = session.offset; offset < file.size;) {
+    const { data } = await request(
+      path + "?offset=" + offset,
+      "PUT",
+      file.slice(offset, offset + chunkSize),
+      key,
+      owner,
+    );
+    if (data.offset <= offset) throw Error("Upload stalled");
+    offset = data.offset;
+  }
+  const { data } = await request(path + "/complete", "POST", {}, key, owner);
+  return (
+    await request(
+      "record-files",
+      "POST",
+      {
+        entityType: facts.entityType,
+        entityId: facts.entityId,
+        fileId: data.id,
+        kind,
+        caption,
+      },
+      key,
+      owner,
+    )
+  ).data;
+}
+export async function uploadFile(
+  actor,
+  attachment,
+  kind = "PROOF",
+  caption = "",
+  key = crypto.randomUUID(),
+) {
+  const deviceKey = "cls:proof-device";
+  const device_id = localStorage.getItem(deviceKey) || crypto.randomUUID();
+  localStorage.setItem(deviceKey, device_id);
+  const item = {
+    key,
+    owner: ownerKey(actor),
+    file: attachment.file,
+    facts: { ...attachment.facts, device_id },
+    kind,
+    caption,
+  };
+  await enqueue(item);
+  return syncItem(item, sendFile);
+}
+export function useFileSync(actor) {
+  useEffect(() => {
+    if (!actor?.flags?.includes("ff.core.files")) return;
+    const flush = () => flushFiles(actor, sendFile).catch(() => {});
+    flush();
+    const timer = window.setInterval(flush, 60000);
+    window.addEventListener("online", flush);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("online", flush);
+    };
+  }, [actor]);
+}
+export function useFiles(path) {
+  const [state, set] = useState(null),
+    [attempt, refresh] = useState(0);
+  const reload = () => refresh((n) => n + 1);
+  useEffect(() => {
+    let active = true;
+    if (path && navigator.onLine)
+      request(path)
+        .then((result) => {
+          if (active) set({ ...result, path });
+        })
+        .catch(() => {
+          if (active) set({ path, error: true });
+        });
+    else if (path) set({ path, error: true });
+    return () => {
+      active = false;
+    };
+  }, [path, attempt]);
+  useEffect(() => {
+    // Signed links expire after 15 minutes. Refresh while the list is visible.
+    const timer = window.setInterval(reload, 12 * 60000);
+    window.addEventListener("online", reload);
+    window.addEventListener("cls-files-synced", reload);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("online", reload);
+      window.removeEventListener("cls-files-synced", reload);
+    };
+  }, []);
+  return { ...(state?.path === path ? state : {}), reload };
+}

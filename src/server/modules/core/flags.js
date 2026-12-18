@@ -4,6 +4,9 @@ export const flags = [
   "ff.iam.p0203",
   "ff.ui.p0307",
   "ff.hr.p0701",
+  "ff.workflow.protocol",
+  "ff.core.revisions",
+  "ff.core.files",
 ];
 export function isEnabled(db, key, environment, companyId = null) {
   if (!["development", "test"].includes(environment) || !flags.includes(key))

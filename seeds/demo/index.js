@@ -1,3 +1,5 @@
+import { seedRevisions } from "./revisions.js";
+import { seedWorkflow } from "./workflow.js";
 import { seedUsers } from "./users.js";
 import { seedTwoProjects } from "./two-projects.js";
 export function loadDemo(env = process.env) {
@@ -31,6 +33,8 @@ export function seedDemo(db, config) {
     for (const [key, record] of records)
       if (key !== "CLS" && !record.role) storeDemoRecord(db, "CLS", record);
     seedUsers(db, config);
+    seedWorkflow(db, config);
+    seedRevisions(db, config);
     return changes() - before;
   });
 }
