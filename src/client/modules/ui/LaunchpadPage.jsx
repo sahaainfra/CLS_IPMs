@@ -1,0 +1,125 @@
+import { Camera, LayoutGrid } from "lucide-react";
+import { modules, projects } from "./home/homeConfig";
+import { WorkRow } from "../../platform/workdesk/WorkList";
+export function LaunchpadPage({
+  rows,
+  go,
+  project,
+  person,
+  stars,
+  open,
+  access,
+  pending,
+}) {
+  const tasks = rows
+    .filter((r) => r.status !== "Done")
+    .sort((a, b) => a.offset - b.offset);
+  const late = tasks.filter((item) => item.status === "Late");
+  const visible = modules.filter((m) => access.includes(m.permission));
+  const now = new Date();
+  const greeting =
+    now.getHours() < 12
+      ? "Good morning"
+      : now.getHours() < 17
+        ? "Good afternoon"
+        : "Good evening";
+  const names = projects
+    .filter((p) => !project || p.code === project)
+    .map((p) => p.short)
+    .join(" and ");
+  return (
+    <>
+      <h1>
+        {greeting}, {person.split(" ")[0]}
+      </h1>
+      <p className="summary">
+        {now.toLocaleDateString("en-IN", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+        })}{" "}
+        · <span className="nonphone">{names}</span>
+        <span className="phone">{project ? names : "2 projects"}</span> ·{" "}
+        {tasks.length} things need you
+      </p>
+      {!!pending && (
+        <button className="banner" onClick={() => open("Outbox")}>
+          <Camera />
+          {pending} photos waiting to upload · Demo
+        </button>
+      )}
+      <div className="stats homeStats">
+        {["Needs you", "Late items", "Photos to check", "Spend this month"].map(
+          (label, i) => (
+            <button
+              key={label}
+              title={i > 1 ? "ERP data unavailable" : label}
+              onClick={() =>
+                i < 2 ? go("/work", i ? "Late" : "All") : open("Demo data")
+              }
+            >
+              {label}
+              <strong>{[tasks.length, late.length, "—", "—"][i]}</strong>
+            </button>
+          ),
+        )}
+      </div>
+      <div className="columns">
+        <div className="panel homeList">
+          <div className="panelHead">
+            <h2>Needs you today</h2>
+            <button className="plain phone" onClick={() => go("/work")}>
+              See all
+            </button>
+          </div>
+          {tasks.length === 0 && <p className="padBox">All caught up</p>}
+          {tasks.map((row) => (
+            <WorkRow
+              key={row.id}
+              row={row}
+              onClick={() => go("/record", "All", row.id)}
+            />
+          ))}
+        </div>
+        <div className="panel quick">
+          <div className="panelHead">
+            <h2 className="nonphone">Modules</h2>
+            <h2 className="phone">Quick open</h2>
+            <button className="plain nonphone" onClick={() => open("Menu")}>
+              All {visible.length}
+            </button>
+            <button className="plain phone" onClick={() => open("Starred")}>
+              Edit
+            </button>
+          </div>
+          <div className="quickGrid">
+            {stars.slice(0, 12).map(({ Icon, name, path, permission }) => {
+              const list = tasks.filter(
+                (task) => task.permission === permission,
+              );
+              return (
+                <button key={name} onClick={() => go(path)} title={name}>
+                  <span className="iconTile">
+                    <Icon />
+                  </span>
+                  <b className="nonphone">{name}</b>
+                  <b className="phone">{name.split(" ")[0]}</b>
+                  <span className="nonphone muted">
+                    {list.length} open{" "}
+                    <strong>
+                      {list.filter((r) => r.status === "Late").length} late
+                    </strong>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <button className="phone all" onClick={() => open("Menu")}>
+            <LayoutGrid />
+            All {visible.length} modules
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}

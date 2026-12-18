@@ -1,0 +1,11 @@
+{
+  "name": "cls-frame-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base=./ --outDir ../../../../dist/frame",
+    "typecheck": "tsc --allowJs --checkJs --jsx react-jsx --noEmit --skipLibCheck --moduleResolution bundler --module esnext --target es2022 demo.jsx",
+    "erp:bundle-budget": "node bundle-budget.js"
+  }
+}

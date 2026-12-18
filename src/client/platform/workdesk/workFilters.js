@@ -1,0 +1,35 @@
+export const chips = ["All", "Late", "Waiting", "Done"];
+export const allowed = (entry, access) =>
+  (!entry.permission || access.includes(entry.permission)) &&
+  (!entry.flag || access.includes(entry.flag));
+export const filterRows = (rows, chip) =>
+  rows.filter((row) => chip === "All" || row.status === chip);
+export const counts = (rows) =>
+  Object.fromEntries(
+    chips.map((chip) => [chip, filterRows(rows, chip).length]),
+  );
+export function groups(rows) {
+  const result = new Map();
+  for (const item of rows) {
+    if (!result.has(item.project)) result.set(item.project, []);
+    result.get(item.project).push(item);
+  }
+  return [...result.entries()];
+}
+export function address(path, project = "", chip = "All", id = "") {
+  const params = new URLSearchParams();
+  if (project) params.set("project", project);
+  if (chip !== "All") params.set("chip", chip);
+  if (id) params.set("id", id);
+  return path + (params.size ? "?" + params : "");
+}
+export function readAddress(url) {
+  const { pathname, searchParams } = new URL(url, "https://demo.invalid");
+  const chip = searchParams.get("chip");
+  return {
+    path: pathname,
+    project: searchParams.get("project") || "",
+    chip: chips.includes(chip) ? chip : "All",
+    id: searchParams.get("id") || "",
+  };
+}

@@ -1,0 +1,540 @@
+import { useState, useEffect, useRef } from "react";
+import {
+  Menu,
+  Search,
+  Bell,
+  Camera,
+  MessageSquare,
+  CircleHelp,
+  ChevronDown,
+  Plus,
+  Star,
+} from "lucide-react";
+import {
+  projects,
+  people,
+  modules,
+  roles,
+  rows as tasks,
+  workConfig,
+  favorites,
+} from "../../modules/ui/home/homeConfig";
+import { LaunchpadPage } from "../../modules/ui/LaunchpadPage";
+import { ProjectSwitch } from "../workdesk/ProjectSwitch";
+import { ModuleHome } from "../workdesk/ModuleHome";
+import { DetailPanel } from "../workdesk/DetailPanel";
+import { allowed, address, readAddress } from "../workdesk/workFilters";
+import {
+  ScanPhotoSheet,
+  PhotoPicker,
+  CodeScanner,
+} from "../workdesk/ScanPhotoSheet";
+import { scanTargets } from "../workdesk/scanTargets";
+import { Chat } from "../messages/Chat";
+import { first, Navigation, BottomNav, Overlay, camera } from "./ShellParts";
+import "./shell.css";
+import "../messages/chat.css";
+
+const chat = "/collab/messages";
+function current() {
+  return readAddress(
+    location.hash.startsWith("#/") ? location.hash.slice(1) : "/home",
+  );
+}
+function useLocalState(key, fallback) {
+  const [state, set] = useState(
+    () => JSON.parse(localStorage.getItem(key) || "null") ?? fallback,
+  );
+  const latest = useRef(state);
+  function save(update) {
+    const value =
+      typeof update === "function" ? update(latest.current) : update;
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      latest.current = value;
+      set(value);
+      return true;
+    } catch {
+      alert("Browser storage is full. Please free space and retry.");
+      return false;
+    }
+  }
+  return [state, save];
+}
+export default function AppShell({ signOut = () => location.assign("/") }) {
+  const [role, setRole] = useLocalState("cls:role", 0);
+  return (
+    <Workspace key={role} role={role} setRole={setRole} signOut={signOut} />
+  );
+}
+function Workspace({ role, setRole, signOut }) {
+  const person = people[role];
+  const access = roles[role];
+  const key = "cls:" + role + ":";
+  const [route, navigate] = useState(current);
+  const { path, project, id } = route;
+  const [modal, setModal] = useState("");
+  const [query, search] = useState("");
+  const [collapsed, collapse] = useLocalState(key + "collapsed", false);
+  const [xl, resize] = useLocalState(key + "xl", false);
+  const [starred, star] = useLocalState(key + "stars", favorites);
+  const [all, saveRows] = useLocalState(key + "tasks", tasks);
+  const [entries, save] = useLocalState(key + "messages", []);
+  const [image, setImage] = useState(null);
+  const [unread, mark] = useState(path === chat ? 0 : 3);
+  const [notice, setNotice] = useState("");
+  const rows = all.filter(
+    (row) =>
+      access.includes(row.permission) && (!project || row.project === project),
+  );
+  const pages = modules.filter((m) => allowed(m, access));
+  const stars = starred
+    .map((i) => modules[i])
+    .filter((item) => item && allowed(item, access));
+  const page = pages.find((m) => m.path === path);
+  const record = rows.find((row) => row.id === id);
+  const target = scanTargets.find(
+    (t) => t.route === path && allowed(t, access),
+  );
+  const kit =
+    path === "/ui/workdesk-kit" &&
+    access.includes("ff.ui.p0307") &&
+    access.includes("admin/dashboards");
+  const pending = entries.filter(
+    (entry) => entry.pending && entry.photo,
+  ).length;
+  const channel = project || projects[0].code;
+  const opener = useRef(null);
+  useEffect(() => {
+    if (!modal) opener.current?.focus({ preventScroll: true });
+  }, [modal]);
+  function open(title) {
+    if (!modal) opener.current = document.activeElement;
+    if (!modal) history.pushState({ sheet: true }, "");
+    search("");
+    setModal(title);
+  }
+  function close() {
+    if (history.state?.sheet) history.back();
+    else setModal("");
+  }
+  function go(to, chip = "All", item = "", code = project) {
+    setImage(null);
+    const url = "#" + address(to, code, chip, item);
+    if (history.state?.sheet) history.replaceState(null, "", url);
+    else history.pushState(null, "", url);
+    setModal("");
+    setNotice("");
+    navigate(current());
+  }
+  function choose(code) {
+    setImage(null);
+    go(path === "/record" ? "/work" : path, "All", "", code);
+  }
+  function advance(row) {
+    const step = row.step + 1;
+    const status = step >= 2 ? "Done" : "Waiting";
+    saveRows(
+      all.map((item) =>
+        item.id === row.id ? { ...item, step, status, label: status } : item,
+      ),
+    );
+    go("/record", "All", row.id);
+  }
+  function send(message) {
+    return save((previous) => [
+      ...previous,
+      { ...message, channel, pending: !navigator.onLine },
+    ]);
+  }
+  function scan(value) {
+    const match = rows.find(
+      (row) => row.id.toLowerCase() === value.toLowerCase(),
+    );
+    go("/record", "All", match?.id || value);
+  }
+  useEffect(() => {
+    const back = () => {
+      navigate(current());
+      setModal("");
+      setNotice("");
+      setImage(null);
+    };
+    const keyboard = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        open("Search");
+      }
+    };
+    window.addEventListener("popstate", back);
+    window.addEventListener("keydown", keyboard);
+    return () => {
+      window.removeEventListener("popstate", back);
+      window.removeEventListener("keydown", keyboard);
+    };
+  }, [modal]);
+  useEffect(() => {
+    if (path === chat) mark(0);
+    window.scrollTo(0, 0);
+  }, [path]);
+  useEffect(() => {
+    const flush = () => {
+      if (entries.some((m) => m.pending))
+        save(entries.map((m) => ({ ...m, pending: false })));
+    };
+    if (navigator.onLine) flush();
+    window.addEventListener("online", flush);
+    return () => window.removeEventListener("online", flush);
+  }, [entries]);
+  const roleSlots =
+    role === 0
+      ? undefined
+      : [
+          first[0],
+          modules[role === 1 ? 2 : 15],
+          first[2],
+          { name: "Menu", path: "menu", Icon: Menu },
+        ];
+  const nav = { rows, go, open, path, person, access, stars, signOut };
+  const controls = (
+    <ProjectSwitch projects={projects} project={project} choose={choose} />
+  );
+  const home = path === "/home";
+  function content() {
+    if (home)
+      return (
+        <LaunchpadPage
+          {...{
+            rows,
+            go,
+            project,
+            person: person[0],
+            stars,
+            open,
+            access,
+            pending,
+          }}
+        />
+      );
+    if (path === chat)
+      return (
+        <Chat
+          {...{ send, rows, go, project }}
+          messages={entries.filter(
+            (item) => item.channel === channel && !item.target,
+          )}
+        />
+      );
+    if (path === "/record" && record)
+      return (
+        <DetailPanel
+          row={record}
+          config={workConfig}
+          advance={advance}
+          scan={() => open(camera)}
+          open={null}
+        />
+      );
+    if (path === "/field/scan" && access.includes("scan"))
+      return (
+        <div className="panel padBox">
+          <h1>Scan code</h1>
+          <CodeScanner receive={scan} />
+        </div>
+      );
+    if (target)
+      return (
+        <div className="panel padBox">
+          <h1>{target.labelKey}</h1>
+          <p>
+            {target.hintKey} · {projects.find((p) => p.code === channel)?.name}
+          </p>
+          {image && (
+            <img src={image.photo} className="thumb" alt="Attached photo" />
+          )}
+          <div className="chips">
+            <PhotoPicker label="Take photo" receive={setImage} />
+            <PhotoPicker gallery label="From gallery" receive={setImage} />
+            <button
+              className="primary"
+              disabled={!image}
+              onClick={() => {
+                if (!send({ ...image, target: target.id })) return;
+                setImage(null);
+                setNotice("Saved locally · Demo");
+              }}
+            >
+              Save photo
+            </button>
+          </div>
+          <p role="status">{notice}</p>
+          {entries
+            .filter(
+              (item) => item.channel === channel && item.target === target.id,
+            )
+            .map((item, i) => (
+              <img
+                className="thumb"
+                key={i}
+                src={item.photo}
+                alt={item.stamp}
+              />
+            ))}
+        </div>
+      );
+    if (page || kit) {
+      const shared = kit || path === "/work" || path === "/projects";
+      const config = {
+        ...workConfig,
+        titleKey: kit ? "Workdesk kit" : page.name,
+        subtitleKey: shared ? workConfig.subtitleKey : "Demo · " + page.name,
+      };
+      return (
+        <>
+          {path === "/projects" && (
+            <div className="projectCards">
+              {projects
+                .filter((p) => !project || project === p.code)
+                .map((p) => (
+                  <button key={p.code} onClick={() => choose(p.code)}>
+                    <b>
+                      {p.name} · {p.code}
+                    </b>
+                    {p.place} · {p.work}
+                    <span>
+                      ₹{p.value} Cr · {p.done}%
+                    </span>
+                  </button>
+                ))}
+            </div>
+          )}
+          <ModuleHome
+            {...{ config, route, access, go, advance }}
+            rows={
+              shared
+                ? rows
+                : rows.filter((r) => r.permission === page.permission)
+            }
+            scan={() => open(camera)}
+          />
+        </>
+      );
+    }
+    return (
+      <>
+        <h1>Record or page unavailable</h1>
+        <p>Check the project and your demo role.</p>
+        <button onClick={() => go("/home")}>Home</button>
+      </>
+    );
+  }
+  return (
+    <div
+      className={
+        "frame " +
+        (collapsed ? "compact " : "") +
+        (xl ? "xl " : "") +
+        (path === chat ? "chatting" : "")
+      }
+    >
+      <Navigation {...nav} collapse={() => collapse(!collapsed)} />
+      <div className="workspace">
+        <div className="top">
+          <button
+            className="drawerToggle"
+            aria-label="Menu"
+            onClick={() => open("Menu")}
+          >
+            <Menu />
+          </button>
+          <button
+            className="phone projectPill"
+            onClick={() => open("Projects")}
+          >
+            {projects.find((p) => p.code === project)?.short || "Both projects"}
+            <ChevronDown />
+          </button>
+          <div className="nonphone">{controls}</div>
+          <div className="tools">
+            <button
+              aria-label="Search"
+              className="phone"
+              onClick={() => open("Search")}
+            >
+              <Search />
+            </button>
+            <button
+              aria-label="Quick create"
+              className="nonphone"
+              onClick={() => open("Quick create")}
+            >
+              <Plus />
+            </button>
+            {access.includes("scan") && (
+              <button className="primary nonphone" onClick={() => open(camera)}>
+                <Camera />
+                Scan · Photo
+              </button>
+            )}
+            <button
+              className="nonphone"
+              aria-label="Chat"
+              onClick={() => go(chat)}
+            >
+              <MessageSquare />
+              {!!unread && <i>{unread}</i>}
+            </button>
+            <button
+              aria-label="Notifications"
+              onClick={() => open("Notifications")}
+            >
+              <Bell />
+              {rows.some((r) => r.status === "Late") && <i />}
+            </button>
+            <button
+              className="nonphone"
+              aria-label="Help"
+              onClick={() => open("Help")}
+            >
+              <CircleHelp />
+            </button>
+          </div>
+        </div>
+        <div className="content">
+          {!home && path !== chat && (
+            <div className="crumb">
+              <button onClick={() => go("/home")}>Home</button> /{" "}
+              {page?.name || target?.labelKey || record?.id || "Work"}
+            </div>
+          )}
+          {content()}
+        </div>
+      </div>
+      <BottomNav slots={roleSlots} {...{ go, open, path, unread, access }} />
+      {modal && (
+        <Overlay key={modal} title={modal} close={close}>
+          {modal === "Menu" && <Navigation drawer {...nav} />}
+          {modal === "Projects" && controls}
+          {modal === camera && (
+            <ScanPhotoSheet
+              access={access}
+              scan={scan}
+              attach={(to, photo) => {
+                go(to);
+                setImage(photo);
+              }}
+            />
+          )}
+          {modal === "Account" && (
+            <>
+              <label>
+                Demo role
+                <select
+                  value={role}
+                  onChange={(e) => {
+                    go("/home");
+                    setRole(Number(e.target.value));
+                  }}
+                >
+                  {people.slice(0, 3).map(([name, title], i) => (
+                    <option key={name} value={i}>
+                      {name} · {title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button aria-pressed={xl} onClick={() => resize(!xl)}>
+                Text size XL
+              </button>
+              <button onClick={() => open("Starred")}>
+                Edit starred pages
+              </button>
+              <button className="danger" onClick={signOut}>
+                Sign out
+              </button>
+            </>
+          )}
+          {modal === "Starred" &&
+            pages.map((item) => {
+              const index = modules.indexOf(item);
+              const active = starred.includes(index);
+              return (
+                <button
+                  key={index}
+                  aria-pressed={active}
+                  onClick={() =>
+                    star(
+                      active
+                        ? starred.filter((i) => i !== index)
+                        : [index, ...starred],
+                    )
+                  }
+                >
+                  <Star />
+                  {item.name}
+                </button>
+              );
+            })}
+          {modal === "Search" && (
+            <input
+              type="search"
+              autoFocus
+              aria-label="Search pages and records"
+              value={query}
+              placeholder="Search pages and records"
+              onChange={(e) => search(e.target.value)}
+            />
+          )}
+          {["Search", "Notifications"].includes(modal) &&
+            rows
+              .filter((r) =>
+                modal === "Notifications"
+                  ? r.status === "Late"
+                  : (r.title + r.id)
+                      .toLowerCase()
+                      .includes(query.toLowerCase()),
+              )
+              .map((r) => (
+                <button key={r.id} onClick={() => go("/record", "All", r.id)}>
+                  {r.title}
+                </button>
+              ))}
+          {modal === "Notifications" &&
+            !rows.some((r) => r.status === "Late") && <p>All caught up</p>}
+          {modal === "Search" &&
+            pages
+              .filter((item) =>
+                item.name.toLowerCase().includes(query.toLowerCase()),
+              )
+              .map((m) => (
+                <button key={m.path} onClick={() => go(m.path)}>
+                  {m.name}
+                </button>
+              ))}
+          {modal === "Quick create" && (
+            <>
+              <button onClick={() => open(camera)}>Add a site photo</button>
+              <button onClick={() => go(chat)}>New message</button>
+            </>
+          )}
+          {modal === "Outbox" && (
+            <p>
+              {pending} photos waiting. Reconnecting moves these to local demo
+              history only.
+            </p>
+          )}
+          {modal === "Demo data" && (
+            <p>Photo review and spend totals need a connected ERP.</p>
+          )}
+          {modal === "Help" && (
+            <p>
+              Sample workspace. Changes and photos stay in this browser. Use
+              sample data only. Press Ctrl K to find a page, or scan PO-1187 to
+              open the steel order.
+            </p>
+          )}
+        </Overlay>
+      )}
+    </div>
+  );
+}

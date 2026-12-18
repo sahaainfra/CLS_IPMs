@@ -1,0 +1,92 @@
+import { chips, counts, groups, filterRows } from "./workFilters";
+import { projects } from "../../modules/ui/home/homeConfig";
+export function due(offset) {
+  if (!offset) return "Today";
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+export function Status({ row }) {
+  return <span className={"status " + row.status}>{row.label}</span>;
+}
+export function WorkRow({
+  row,
+  selected = false,
+  onClick,
+  onKeyDown = undefined,
+}) {
+  return (
+    <button
+      className="workRow"
+      aria-current={selected}
+      onClick={onClick}
+      onKeyDown={onKeyDown}
+    >
+      <span>
+        <em>{row.permission}</em>
+        <b>{row.title}</b>
+        <span className="muted">{row.meta}</span>
+      </span>
+      <span>
+        <Status row={row} />
+        <span className="muted">{due(row.offset)}</span>
+      </span>
+    </button>
+  );
+}
+export function WorkList({ rows, chip, filter, select, selected, detail }) {
+  const total = counts(rows);
+  function move(e) {
+    if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
+    e.preventDefault();
+    const buttons = Array.from(
+      e.currentTarget.closest(".worklist").querySelectorAll(".workRow"),
+    );
+    const next =
+      buttons[
+        buttons.indexOf(e.currentTarget) + (e.key === "ArrowDown" ? 1 : -1)
+      ];
+    if (next) {
+      next.focus();
+      next.click();
+    }
+  }
+  return (
+    <div className="panel worklist">
+      <div className="chips">
+        {chips.map((key) => (
+          <button
+            key={key}
+            aria-pressed={key === chip}
+            onClick={() => filter(key)}
+          >
+            {key} {total[key]}
+          </button>
+        ))}
+      </div>
+      {!total[chip] && <div className="padBox">No matching tasks</div>}
+      {groups(filterRows(rows, chip)).map(([code, items]) => (
+        <div key={code}>
+          <div className="groupTitle">
+            {projects.find((p) => p.code === code)?.name} ·{" "}
+            {items.filter((i) => i.status !== "Done").length} open ·{" "}
+            {counts(items).Late} late
+          </div>
+          {items.map((item) => (
+            <div key={item.id}>
+              <WorkRow
+                row={item}
+                selected={selected === item.id}
+                onClick={() => select(item.id)}
+                onKeyDown={move}
+              />
+              {selected === item.id && (
+                <div className="inlineDetail">{detail}</div>
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
