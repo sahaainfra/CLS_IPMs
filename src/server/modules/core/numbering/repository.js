@@ -82,6 +82,21 @@ export function repository(db, actor, at) {
         "SELECT id FROM core_number_issues WHERE company_id=? AND series_id=? LIMIT 1",
         id,
       ),
+    updateOwner(before, permission) {
+      const after = db
+        .prepare(
+          "UPDATE core_number_series SET create_permission=?,updated_at=?,updated_by=?,version=version+1 WHERE company_id=? AND id=? RETURNING *",
+        )
+        .get(permission, at, user, company, before.id);
+      writeAudit(actor, {
+        entity: "core_number_series",
+        entityId: before.id,
+        action: "configure",
+        before,
+        after,
+      });
+      return after;
+    },
     renameCategory(before, prefix) {
       const after = db
         .prepare(

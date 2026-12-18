@@ -456,9 +456,8 @@
     "EST"
   ],
   "proj.project.create": [
-    "PD",
-    "PM",
-    "PCMGR"
+    "PCMGR",
+    "PD"
   ],
   "pay.payroll.create": [
     "PAY",
@@ -475,27 +474,23 @@
     "PLANTMGR"
   ],
   "plant.log.create": [
-    "PMSUP",
-    "PLANTMGR"
+    "PMSUP"
   ],
   "rmc.batch.create": [
     "BPIC"
   ],
   "est.estimate.create": [
-    "EST",
-    "QS"
+    "EST"
   ],
   "ctr.contract.create": [
-    "COMMGR",
-    "QS"
+    "COMMGR"
   ],
   "bud.budget.create": [
-    "PCE",
-    "PCMGR"
+    "PCMGR",
+    "QS"
   ],
   "plan.schedule.create": [
-    "PLAN",
-    "PCE"
+    "PLAN"
   ],
   "proc.request.create": [
     "SE",
@@ -511,8 +506,21 @@
     "SK"
   ],
   "fin.invoice.create": [
-    "ACC",
-    "SACC",
-    "ACCMGR"
+    "FINEX"
+  ],
+  "bud.change.create": [
+    "PCMGR",
+    "PM"
+  ],
+  "site.dpr.create": [
+    "SE"
+  ],
+  "proj.version.create": [
+    "QS",
+    "EST"
+  ],
+  "proj.wbs.create": [
+    "PLAN",
+    "PCMGR"
   ]
 }

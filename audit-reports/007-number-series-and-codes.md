@@ -40,26 +40,32 @@ The service checks sign-in, the feature flag, company, the owning create permiss
 
 There are 39 guarded series for CLS Infra, shared across Lakeview Residency and NH-44 Bridge Package. The initial examples are BUD-0007, BCR-0004, EST-0012, CEM-00020 and EXC-00004. Other counters start at one. No issues are created by the seed.
 
-The checkout and attachment did not include the complete Steps 3–14 series catalogue, role matrix or Step 13 mask syntax. Coverage beyond the supplied examples is provisional. Confirm the following mappings and starting values with the relevant steps before rollout. The existing HR employee-create permission was reused. The other 15 create permissions are new.
+I checked the [reference role templates](https://github.com/sahaainfra/ERP_SAP-CLS/blob/a5283084a6701cff8f5ef2b9a78a0351b887fb30/src/server/platform/authz/templates.js) and [module index](https://github.com/sahaainfra/ERP_SAP-CLS/blob/a5283084a6701cff8f5ef2b9a78a0351b887fb30/docs/erp/PROGRESS.csv). Matching project, estimate, budget, budget change, schedule, plant log, contract and invoice create permissions use the corresponding reference roles. BOQ uses project version permissions. The local WBS create action uses the two WBS management roles. Daily reports use the site engineer role available in the local catalogue. The guarded demo seed upgrades existing WBS, BOQ, BCR and DPR series in place, audits the changes and preserves sequence positions.
+
+The reference puts HR at Step 7 and equipment at Step 17. Prompt 007 places machines at Step 7. The reference cannot establish the exact later-step catalogue for this project. The remaining demo groupings, role mappings and activity mask convention are provisional. Which project-specific series, starting values and masks should replace the defaults when their owning steps arrive? The HR employee-create permission already existed. The other 19 create keys in the table were added for this step.
 
 | Owning permission | Series | Roles |
 |---|---|---|
-| proj.project.create | PRJ, WBS | PD, PM, PCMGR |
+| proj.project.create | PRJ | PCMGR, PD |
+| proj.wbs.create | WBS | PLAN, PCMGR |
 | hr.employee.create | EMP, ATT, LEV | HRMGR |
 | pay.payroll.create | PAY | PAY, HRMGR |
 | mdm.item.create | item:CEM, item:STL | MDSTEW |
 | mdm.vendor.create | VEN, SUP | MDSTEW |
 | plant.machine.create | machine:EXC, machine:TMX | PMSUP, PLANTMGR |
-| plant.log.create | LOG, FUEL, MNT | PMSUP, PLANTMGR |
+| plant.log.create | LOG, FUEL, MNT | PMSUP |
 | rmc.batch.create | RMC, MIX, BAT, DC | BPIC |
-| est.estimate.create | EST, BOQ, RA | EST, QS |
-| ctr.contract.create | CTR, WO, SUB | COMMGR, QS |
-| bud.budget.create | BUD, BCR | PCE, PCMGR |
-| plan.schedule.create | SCH, ACT, DPR | PLAN, PCE |
+| est.estimate.create | EST, RA | EST |
+| proj.version.create | BOQ | QS, EST |
+| ctr.contract.create | CTR, WO, SUB | COMMGR |
+| bud.budget.create | BUD | PCMGR, QS |
+| bud.change.create | BCR | PCMGR, PM |
+| plan.schedule.create | SCH, ACT | PLAN |
+| site.dpr.create | DPR | SE |
 | proc.request.create | PR, MR, RFQ | SE, PM, SK, PROCIC |
 | proc.order.create | PO | PROCIC, PROCMGR |
 | inv.receipt.create | GRN, GR, MIN | SK |
-| fin.invoice.create | INV, BILL | ACC, SACC, ACCMGR |
+| fin.invoice.create | INV, BILL | FINEX |
 
 ## Screen integration
 
@@ -75,7 +81,7 @@ The checkout and attachment did not include the complete Steps 3–14 series cat
 
 ## Verification
 
-The eight tests in `tests/foundation-numbering.test.js` cover concurrent connections, preview and rollback, retry keys, project and financial-year boundaries, code patterns, prefix locks, HTTP permissions, company isolation, exhaustion and project masks. A separate SQLite stress run used eight worker connections. Of 240 saves, 40 deliberately rolled back. The 200 committed codes ran from CEM-00020 to CEM-00219 without duplicates or gaps. Verification of the audit chain passed.
+The ten tests in `tests/foundation-numbering.test.js` cover concurrent connections, preview and rollback, retry keys, project and financial-year boundaries, code patterns, prefix locks, HTTP permissions, company isolation, exhaustion, project masks, per-document creator roles and repeatable upgrades of existing series. A separate SQLite stress run used eight worker connections. Of 240 saves, 40 deliberately rolled back. The 200 committed codes ran from CEM-00020 to CEM-00219 without duplicates or gaps. Verification of the audit chain passed.
 
 The browser test in `e2e/numbering.spec.js` checks item and machine previews, refresh, series changes, an ineligible account, 44 px controls and overflow at normal and XL text sizes.
 
@@ -84,13 +90,13 @@ A separate built-app check used a Telugu demo session at all four viewport width
 | Check | Result |
 |---|---|
 | npm run migrate | Applied the numbering migration. Repeat run had nothing to apply. |
-| npm run erp:migration-check | 46 passed, including fresh migration, down and reapply, demo repeatability and the numbering tests. |
+| npm run erp:migration-check | 48 passed, including fresh migration, down and reapply, demo repeatability and the numbering tests. |
 | npm run erp:db-lint | 36 tables checked. |
 | npm run lint | Passed. |
 | npm run typecheck | Passed. |
 | npm run build | Passed with dependency directive warnings. |
-| npm test | 61 unit tests and 93 browser tests passed. |
-| npm run erp:permission-audit | 39 series, 30 roles and 45 permissions checked across the application. |
+| npm test | 63 unit tests and 93 browser tests passed. |
+| npm run erp:permission-audit | 39 series, 30 roles and 49 permissions checked across the application. |
 | git diff --check | Passed. |
 | npm run erp:route-check | 39 passed. |
 

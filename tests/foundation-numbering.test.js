@@ -323,3 +323,50 @@ test("activity validation uses the project owner mask and denies out-of-scope pr
     { status: 422 },
   );
 });
+test("document previews use the owning create permission, including project scope", (t) => {
+  const db = setup(t);
+  const service = numbering({ db, config });
+  const preview = (code, series, projectId = "LVR-A") =>
+    service.preview(
+      { ...actor, roles: [{ code, projectId: "LVR-A" }] },
+      { series, projectId },
+    );
+  for (const [series, creator, other] of [
+    ["BCR", "PM", "QS"],
+    ["BUD", "QS", "PM"],
+    ["PRJ", "PD", "PM"],
+    ["WBS", "PLAN", "PD"],
+    ["DPR", "SE", "PLAN"],
+    ["SCH", "PLAN", "SE"],
+    ["EST", "EST", "QS"],
+    ["BOQ", "QS", "PM"],
+  ]) {
+    assert.ok(preview(creator, series).next.startsWith(series + "-"));
+    assert.throws(() => preview(other, series), { status: 403 });
+    assert.throws(() => preview(creator, series, "NH44-B"), { status: 403 });
+  }
+});
+test("upgrading seeded owners preserves issued numbers and repeat seeds are inert", (t) => {
+  const db = setup(t);
+  db.exec(
+    "UPDATE core_number_series SET create_permission='bud.budget.create' WHERE series='BCR'",
+  );
+  const send = () =>
+    transaction(db, () => issueNumber(db, { companyId, series: "BCR" }));
+  assert.equal(send(), "BCR-0004");
+  transaction(db, () => seedNumbering(db, config));
+  assert.equal(
+    db
+      .prepare(
+        "SELECT create_permission FROM core_number_series WHERE series='BCR'",
+      )
+      .get().create_permission,
+    "bud.change.create",
+  );
+  const changes = () => db.prepare("SELECT total_changes() n").get().n;
+  const before = changes();
+  transaction(db, () => seedNumbering(db, config));
+  assert.equal(changes(), before);
+  assert.equal(send(), "BCR-0005");
+  assert.ok(verifyAudit(db, companyId));
+});

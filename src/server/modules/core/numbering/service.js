@@ -20,7 +20,13 @@ function requireSave(tx) {
 // Called by trusted module setup and demo seeds. Re-seeding never rewinds a counter.
 export function ensureSeries(
   tx,
-  { companyId, createPermission, userId = "seed", ...input },
+  {
+    companyId,
+    createPermission,
+    previousSeedPermission,
+    userId = "seed",
+    ...input
+  },
 ) {
   requireSave(tx);
   const values = definition(input);
@@ -41,6 +47,16 @@ export function ensureSeries(
   const repo = repository(tx, { companyId, userId }, new Date().toISOString());
   const existing = repo.series(values.series);
   if (existing) {
+    if (
+      previousSeedPermission &&
+      userId === "seed" &&
+      existing.created_by === "seed" &&
+      existing.prefix === values.prefix &&
+      existing.create_permission === previousSeedPermission &&
+      createPermission !== previousSeedPermission
+    )
+      return repo.updateOwner(existing, createPermission);
+
     check(
       existing.create_permission === createPermission &&
         existing.prefix === values.prefix,

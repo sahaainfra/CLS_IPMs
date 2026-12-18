@@ -1,7 +1,8 @@
 import { ensureSeries } from "../../src/server/modules/core/numbering/index.js";
 // Initial values only. Later module seeds own their document examples.
 const groups = {
-  "proj.project.create": "PRJ WBS",
+  "proj.project.create": "PRJ",
+  "proj.wbs.create": "WBS",
   "hr.employee.create": "EMP ATT LEV",
   "pay.payroll.create": "PAY",
   "mdm.item.create": "item:CEM item:STL",
@@ -9,10 +10,13 @@ const groups = {
   "plant.machine.create": "machine:EXC machine:TMX",
   "plant.log.create": "LOG FUEL MNT",
   "rmc.batch.create": "RMC MIX BAT DC",
-  "est.estimate.create": "EST BOQ RA",
+  "est.estimate.create": "EST RA",
+  "proj.version.create": "BOQ",
   "ctr.contract.create": "CTR WO SUB",
-  "bud.budget.create": "BUD BCR",
-  "plan.schedule.create": "SCH ACT DPR",
+  "bud.budget.create": "BUD",
+  "bud.change.create": "BCR",
+  "plan.schedule.create": "SCH ACT",
+  "site.dpr.create": "DPR",
   "proc.request.create": "PR MR RFQ",
   "proc.order.create": "PO",
   "inv.receipt.create": "GRN GR MIN",
@@ -21,17 +25,25 @@ const groups = {
 const starts = { BUD: 7, BCR: 4, EST: 12, "item:CEM": 20, "machine:EXC": 4 };
 export const numberSeries = Object.entries(groups).flatMap(
   ([createPermission, keys]) =>
-    keys
-      .split(" ")
-      .map((series) => ({
-        series,
-        createPermission,
-        next_no: starts[series] ?? 1,
-      })),
+    keys.split(" ").map((series) => ({
+      series,
+      createPermission,
+      next_no: starts[series] ?? 1,
+    })),
 );
 export function seedNumbering(db, config) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
+  const priorOwners = {
+    WBS: "proj.project.create",
+    BOQ: "est.estimate.create",
+    BCR: "bud.budget.create",
+    DPR: "plan.schedule.create",
+  };
   for (const row of numberSeries)
-    ensureSeries(db, { companyId: "CLS", ...row });
+    ensureSeries(db, {
+      companyId: "CLS",
+      previousSeedPermission: priorOwners[row.series],
+      ...row,
+    });
 }
