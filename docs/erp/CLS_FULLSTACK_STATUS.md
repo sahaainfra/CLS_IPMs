@@ -1,6 +1,8 @@
 # CLS Infra full-stack status
 
-Prompt 008 · Step 00 foundation
+**Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
+
+The seeded app registers **51 method and path pairs** across **37 tables** from **10 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
@@ -33,6 +35,29 @@ The files service adds thirteen core handlers and five UI handlers for documents
 
 The core count includes four revision reads and two demo-only owner writes. See [the revision report](../../audit-reports/005-revision-mode.md) for the integration contract and examples.
 
+## Foundation API inventory
+
+All paths below are relative to `/api/v1`. The counts above include the health endpoint under core and the five file-related UI handlers under ui. The two demo revision writes are mounted only in opt-in development and test environments.
+
+| Area | Method | Paths |
+| --- | --- | --- |
+| Health | GET | `/health` |
+| Identity | GET | `/iam/me` |
+| Authentication | POST | `/iam/auth/login`, `/iam/auth/logout`, `/iam/auth/otp/send`, `/iam/auth/otp/verify`, `/iam/auth/pin/verify`, `/iam/auth/forgot`, `/iam/auth/reset` |
+| Account security | POST | `/iam/auth/pin/set`, `/iam/auth/totp/setup`, `/iam/auth/totp/confirm`, `/iam/auth/backup-codes`, `/iam/auth/password` |
+| Workflow | GET | `/workflow/protocol`, `/workflow/protocol/mine`, `/workflow/protocol/signoff`, `/workflow/tasks`, `/workflow/instances/:id`, `/workflow/definitions` |
+| Workflow | POST | `/workflow/tasks/:id/act`, `/workflow/instances/:id/resubmit`, `/workflow/instances/:id/withdraw`, `/workflow/definitions/:id/activate` |
+| Revisions | GET | `/core/revisions`, `/core/revisions/compare`, `/core/revisions/:id`, `/core/revision-reasons` |
+| Demo revisions | POST | `/core/demo-revisions/:projectId`, `/core/demo-revisions/:projectId/:id/:action` |
+| Evidence and audit | GET | `/core/files`, `/core/files/:id`, `/core/files/:id/download`, `/core/photos`, `/core/photo-purposes`, `/core/record-files`, `/core/audit/record` |
+| Evidence | POST | `/core/files`, `/core/files/uploads`, `/core/files/uploads/:id/complete`, `/core/record-files` |
+| Upload chunks | PUT | `/core/files/uploads/:id` |
+| Evidence links | DELETE | `/core/record-files/:linkId` |
+| Numbering | GET | `/core/numbering/preview` |
+| Home and objects | GET | `/ui/home`, `/ui/home/needs-you`, `/ui/objects/:type/:id/documents`, `/ui/objects/:type/:id/timeline`, `/ui/qr/resolve` |
+| Object documents | POST | `/ui/objects/:type/:id/documents` |
+| Object documents | DELETE | `/ui/objects/:type/:id/documents/:linkId` |
+
 ## Startup
 
 Use Node 24 or later. Install dependencies with `npm ci`. Copy `.env.example` to `.env` for local settings. Set ERP_DEMO_SEED=true only for an isolated local demo with a sample password in DEMO_PASSWORD. The default switch is false. Keep .env and the database private.
@@ -45,5 +70,9 @@ Use Node 24 or later. Install dependencies with `npm ci`. Copy `.env.example` to
 - Use `npm run erp:permission-audit` and `npm run erp:db-lint` to check registered routes, roles, keys and indexes.
 
 ## Checks
+
+Run `npm run erp:db-check` after migration. It opens the configured SQLite database read-only, checks integrity and foreign keys, compares the migration checksums and schema against a fresh in-memory database, and verifies each company audit chain.
+
+Run `node scripts/fullstack_smoke.mjs` to exercise approval, return, resubmission, revision comparison, photo evidence, audit, item numbering and personal work. It starts a temporary loopback test app with an in-memory database, generated password and isolated uploads. A test-only estimate handler calls the existing revision services to submit a baseline and open its successor. The remaining steps use the registered application routes.
 
 Run `npm run erp:migration-check`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run erp:route-check`. The unit tests run before the Playwright suite. The browser checks use system Chromium or the browser installed by Playwright.

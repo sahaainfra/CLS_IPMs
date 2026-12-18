@@ -37,6 +37,10 @@ everySize("revision parts", async (page, width) => {
         path:
           "audit-reports/fresh-ui/006/revision-" + name + "-" + width + ".png",
       });
+    if (process.env.FOUNDATION_SHOTS && ["history", "compare"].includes(name))
+      await page.screenshot({
+        path: "audit-reports/fresh-ui/009/" + name + "-" + width + ".png",
+      });
     if (process.env.REVISION_SHOTS)
       await page.screenshot({
         path: "audit-reports/fresh-ui/005/" + name + "-" + width + ".png",

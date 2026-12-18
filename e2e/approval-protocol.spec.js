@@ -5,6 +5,10 @@ import { parseEnv } from "node:util";
 const password = parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD;
 everySize("approval protocol", async (page, w) => {
   async function capture(name) {
+    if (process.env.FOUNDATION_SHOTS && name === "protocol")
+      await page.screenshot({
+        path: "audit-reports/fresh-ui/009/" + name + "-" + w + ".png",
+      });
     if (process.env.APPROVAL_SHOTS)
       await page.screenshot({
         path: "audit-reports/fresh-ui/004/" + name + "-" + w + ".png",
