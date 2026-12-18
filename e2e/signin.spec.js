@@ -3,6 +3,23 @@ import { readFileSync } from "node:fs";
 import { TOTP, Secret } from "otpauth";
 import { test, expect } from "@playwright/test";
 const password = parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD;
+async function captureStep(page, step) {
+  if (!process.env.CAPTURE) return;
+  const size = page.viewportSize();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of size.width === 390 ? [360, 390] : [size.width]) {
+    await page.setViewportSize({
+      width,
+      height: width === 360 ? 740 : size.height,
+    });
+    await page.screenshot({
+      path:
+        "audit-reports/fresh-ui/step-01-login/" + step + "-" + width + ".png",
+      fullPage: true,
+    });
+  }
+  await page.setViewportSize(size);
+}
 async function login(page, user) {
   await page.goto("/");
   await page.locator("#user").fill(user);
@@ -52,9 +69,11 @@ test("sign in, enrol and save backup codes", async ({ page }, info) => {
   const secret = Secret.fromBase32(
     await page.locator("article code").innerText(),
   );
+  await captureStep(page, "enrol");
   await page.locator(".digits input").fill(new TOTP({ secret }).generate());
   await page.locator(".primary").click();
   await expect(page.locator(".codes code")).toHaveCount(10);
+  await captureStep(page, "backup");
   await expect(page.locator(".primary")).toBeDisabled();
   await page.getByRole("checkbox").check();
   await page.locator(".primary").click();
@@ -66,4 +85,27 @@ test("sign in, enrol and save backup codes", async ({ page }, info) => {
   await page.reload();
   await expect(page.locator(".frame")).toHaveCount(0);
   await expect(page.locator("#user")).toBeVisible();
+});
+
+test("required second step shows masked destination before issuing a session", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  await page
+    .locator("#user")
+    .fill(
+      { mobile: "ravi.s", tablet: "suresh.b", desktop: "lakshmi.v" }[
+        info.project.name
+      ],
+    );
+  await page.locator("#pass").fill(password);
+  await page.locator(".primary").click();
+  await expect(page.locator("form p")).toContainText("••••");
+  await expect(page.locator(".row button").first()).toBeDisabled();
+  await expect(page.locator(".digits input")).toHaveAttribute(
+    "autocomplete",
+    "one-time-code",
+  );
+  await captureStep(page, "mfa");
+  expect((await page.request.get("/api/v1/auth/me")).status()).toBe(401);
 });

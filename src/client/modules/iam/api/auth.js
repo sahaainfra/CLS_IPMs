@@ -2,7 +2,7 @@ export async function request(path, body = undefined) {
   const response = await fetch(
     path === "me"
       ? "/api/v1/auth/me"
-      : ["auth/login", "auth/logout"].includes(path)
+      : !["auth/forgot", "auth/reset", "auth/password"].includes(path)
         ? "/api/v1/" + path
         : "/api/v1/iam/" + path,
     body === undefined

@@ -9,7 +9,7 @@ import AppShell from "./client/platform/shell/AppShell";
 
 import { request } from "./client/modules/iam/api/auth";
 function App() {
-  const [hasPin, setHasPin] = useState(false);
+  const [device, setDevice] = useState({});
   const [actor, setActor] = useState(undefined);
   const [account, showAccount] = useState("");
   const [notice, notify] = useState("");
@@ -20,7 +20,7 @@ function App() {
     setActor(null);
   }
   function enter(data) {
-    setHasPin(data.hasPin);
+    setDevice(data);
     document.documentElement.lang = "en";
     history.replaceState(null, "", "#/home");
     showAccount("");
@@ -33,12 +33,12 @@ function App() {
     }
     request("me")
       .then((data) => {
-        setHasPin(data.hasPin);
+        setDevice(data);
         if (!location.hash.startsWith("#/")) enter(data);
         else setActor(data);
       })
       .catch((e) => {
-        setHasPin(!!e.details?.hasPin);
+        setDevice(e.details || {});
         setActor(null);
       });
   }, []);
@@ -87,7 +87,8 @@ function App() {
     );
   return (
     <LoginPage
-      hasPin={hasPin}
+      device={device}
+      clearPin={() => setDevice((old) => ({ ...old, hasPin: false }))}
       account={account}
       onSuccess={async () => enter(await request("me"))}
       onChangePassword={() => leave("changed")}

@@ -1,6 +1,16 @@
 export const languages = { en: "English", te: "తెలుగు", hi: "हिन्दी" };
 export const LANGUAGE_NAMES = languages;
 export const words = {
+  waitCode: [
+    "Wait 30 seconds before requesting a code.",
+    "మరో కోడ్ కోసం 30 సెకన్లు ఆగండి.",
+    "दूसरे कोड के लिए 30 सेकंड रुकें।",
+  ],
+  needPassword: [
+    "Sign in with your password to continue.",
+    "మీ పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి.",
+    "अपने पासवर्ड से साइन इन करें।",
+  ],
   answer: ["What is", "ఈ లెక్కకు జవాబు", "जोड़ का उत्तर"],
   loginInvalid: [
     "Check your sign-in details and try again.",
@@ -24,7 +34,7 @@ export const words = {
   ],
   current: ["Current password", "ప్రస్తుత పాస్‌వర్డ్", "मौजूदा पासवर्ड"],
   setPin: ["Set PIN", "పిన్ పెట్టండి", "पिन सेट करें"],
-  pinHint: ["Use 4 to 8 digits", "4 నుండి 8 అంకెలు", "4 से 8 अंक"],
+  pinHint: ["Use 4 to 6 digits", "4 నుండి 6 అంకెలు", "4 से 6 अंक"],
   email: ["Code by email", "ఈమెయిల్ కోడ్", "ईमेल कोड"],
   sms: ["Code by SMS", "SMS కోడ్", "SMS कोड"],
   changed: [

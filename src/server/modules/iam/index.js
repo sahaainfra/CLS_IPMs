@@ -4,7 +4,20 @@ import { service } from "./service.js";
 import { routes } from "./routes.js";
 export { routes };
 export const authAliases = routes
-  .filter(([, , action]) => ["login", "me", "logout"].includes(action))
+  .filter(([, , action]) =>
+    [
+      "login",
+      "me",
+      "logout",
+      "send",
+      "verify",
+      "pinSet",
+      "pinVerify",
+      "setup",
+      "confirm",
+      "backup",
+    ].includes(action),
+  )
   .map(([method, path, action, access]) => [
     method,
     action === "me" ? "/auth/me" : path,

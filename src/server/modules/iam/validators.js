@@ -19,8 +19,9 @@ export function validate(action, b) {
   if (b.remember !== undefined && typeof b.remember !== "boolean") return false;
   if (action === "login" && b.captcha !== undefined && !valid(b.captcha, 512))
     return false;
+  if (b.challenge !== undefined && !valid(b.challenge)) return false;
   if (action === "send" && !["sms", "email"].includes(b.channel)) return false;
-  if (["pinSet", "pinVerify"].includes(action) && !/^\d{4,8}$/.test(b.pin))
+  if (["pinSet", "pinVerify"].includes(action) && !/^\d{4,6}$/.test(b.pin))
     return false;
   if (action === "verify" && !/^(\d{6}|[A-F0-9]{12})$/.test(b.code))
     return false;

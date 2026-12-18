@@ -132,7 +132,8 @@ function Copy({ t, text }) {
   );
 }
 export default function LoginPage({
-  hasPin,
+  device,
+  clearPin,
   onSuccess,
   account,
   onChangePassword,
@@ -165,6 +166,7 @@ export default function LoginPage({
   const [notice, notify] = useState(
     initialNotice || (location.search === "?expired" ? "expired" : ""),
   );
+  const [offer, setOffer] = useState(null);
   const [factor, select] = useState("app");
   useEffect(() => {
     if (resetToken) history.replaceState(null, "", "#reset");
@@ -177,7 +179,7 @@ export default function LoginPage({
         setErrors({ general: e.status === 409 ? "enrolled" : "invalid" }),
       );
   }, [step, account]);
-  const [timer, tick] = useState(45);
+  const [timer, tick] = useState(30);
   const [sent, setSent] = useState(false);
 
   const heading = useRef(null);
@@ -202,7 +204,7 @@ export default function LoginPage({
     acknowledge(false);
     setSent(false);
 
-    tick(45);
+    tick(30);
 
     history.replaceState(
       null,
@@ -270,6 +272,11 @@ export default function LoginPage({
     try {
       await fn();
     } catch (e) {
+      if (e.details?.passwordRequired) {
+        if (pin) clearPin();
+        return go("credentials", "needPassword");
+      }
+      if (e.details?.resendAfter) return setErrors({ general: "waitCode" });
       setMinutes(e.details?.minutesLeft ?? 15);
       if (login && e.status === 403) {
         setCaptcha(e.details?.captcha || null);
@@ -294,8 +301,10 @@ export default function LoginPage({
       const result = await request("auth/otp/send", {
         user: id,
         channel: channel.toLowerCase(),
+        ...(mfa ? { challenge } : {}),
       });
       setUser(id);
+      setOffer(result);
       setChallenge(result.challenge);
       select(channel);
       go("mfa");
@@ -354,6 +363,7 @@ export default function LoginPage({
             })
           : await request("auth/otp/verify", {
               challenge,
+              remember,
               code:
                 factor === "backup"
                   ? values.useBackup?.trim().toUpperCase()
@@ -361,7 +371,15 @@ export default function LoginPage({
             });
       if (data.challenge) {
         setChallenge(data.challenge);
-        select("app");
+        setOffer(data);
+        if (login) setUser(values.user);
+        select(
+          data.factor === "sms"
+            ? "SMS"
+            : data.factor === "email"
+              ? "email"
+              : "app",
+        );
         go("mfa");
         return;
       }
@@ -463,9 +481,15 @@ export default function LoginPage({
             )}
             {pin && (
               <>
-                <p>{t("pinHint")}</p>
+                <p>
+                  {!setting && device.pinName && (
+                    <strong>{device.pinName} · </strong>
+                  )}
+                  {t("pinHint")}
+                </p>
                 <input
                   className="pin"
+                  autoComplete="off"
                   ref={pinInput}
                   type="password"
                   inputMode="numeric"
@@ -473,7 +497,7 @@ export default function LoginPage({
                   aria-describedby={errors.general ? "error" : undefined}
                   value={values.pin || ""}
                   onChange={(e) =>
-                    update("pin", e.target.value.replace(/\D/g, "").slice(0, 8))
+                    update("pin", e.target.value.replace(/\D/g, "").slice(0, 6))
                   }
                 />
                 <div className="pad">
@@ -491,7 +515,7 @@ export default function LoginPage({
                             "pin",
                             n === "erase"
                               ? current.slice(0, -1)
-                              : (current + n).slice(0, 8),
+                              : (current + n).slice(0, 6),
                           );
                           pinInput.current.focus();
                         }}
@@ -509,7 +533,11 @@ export default function LoginPage({
                   field("useBackup")
                 ) : (
                   <>
-                    <p>{sms ? t("via") + " " + factor : t("enter")}</p>
+                    <p>
+                      {sms
+                        ? t("via") + " " + factor + " " + offer.masked
+                        : t("enter")}
+                    </p>
                     {digits}
                   </>
                 )}
@@ -524,13 +552,19 @@ export default function LoginPage({
                       {t("resend")}{" "}
                       {timer > 0 ? "0:" + String(timer).padStart(2, "0") : ""}
                     </button>
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={() => send(factor === "SMS" ? "email" : "SMS")}
-                    >
-                      {t("send")} {factor === "SMS" ? "email" : "SMS"}
-                    </button>
+                    {offer.channels
+                      .filter((c) => c !== factor.toLowerCase())
+                      .map((c) => (
+                        <button
+                          type="button"
+                          disabled={timer > 0 || busy}
+                          key={c}
+                          className="link"
+                          onClick={() => send(c === "sms" ? "SMS" : c)}
+                        >
+                          {t(c)}
+                        </button>
+                      ))}
                   </div>
                 )}
                 {check}
@@ -538,7 +572,7 @@ export default function LoginPage({
             )}
             {step === "enrol" && (
               <>
-                <p>{t("scan")}</p>
+                <p>1. {t("scan")}</p>
                 {setup.qr && (
                   <>
                     <div className="qr">
@@ -550,7 +584,7 @@ export default function LoginPage({
                     </div>
                   </>
                 )}
-                <p>{t("enter")}</p>
+                <p>2. {t("enter")}</p>
                 {digits}
               </>
             )}
@@ -625,7 +659,7 @@ export default function LoginPage({
                 {t(pin && setting ? "setPin" : primary)}
               </button>
             )}
-            {login && hasPin && (
+            {login && device.hasPin && (
               <button
                 type="button"
                 className="pinOption"
@@ -637,13 +671,15 @@ export default function LoginPage({
             )}
             {login && (
               <div className="row">
-                {action("sms", () => send("SMS"), "link")}
-                {action("email", () => send("email"), "link")}
+                {device.channels?.includes("sms") &&
+                  action("sms", () => send("SMS"), "link")}
+                {device.channels?.includes("email") &&
+                  action("email", () => send("email"), "link")}
               </div>
             )}
             {pin && !setting && action("instead", () => go("credentials"))}
             {mfa &&
-              !sms &&
+              offer?.factors?.includes("backup") &&
               (factor === "backup"
                 ? action("auth", () => switchFactor("app"))
                 : action("useBackup", () => switchFactor("backup")))}

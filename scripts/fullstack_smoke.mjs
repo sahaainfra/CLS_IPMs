@@ -17,7 +17,9 @@ import { smokeEstimate, photoFacts } from "../seeds/demo/smoke.js";
 
 // Only the ephemeral test server has this owner adapter. All approvals,
 // comparisons, uploads and reads go to the application's registered routes.
+const mailbox = new Map();
 function testApp(deps) {
+  deps.deliver = (m) => mailbox.set(m.to.slice(-4), m.code);
   const app = express();
   app.post(
     "/api/v1/test/estimate/:operation",
@@ -65,7 +67,12 @@ async function signIn(base, user, password) {
         .join("; ");
     return (await response.json()).data;
   }
-  await api("iam/auth/login", { user, password });
+  const grant = await api("iam/auth/login", { user, password });
+  if (grant.next === "otp")
+    await api("iam/auth/otp/verify", {
+      challenge: grant.challenge,
+      code: mailbox.get(grant.masked.slice(-4)),
+    });
   const me = await api("iam/me");
   assert.equal(me.user, user);
   return Object.assign(api, { person: me.name });

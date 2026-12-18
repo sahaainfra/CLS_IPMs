@@ -740,6 +740,7 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
                   <button onClick={() => accountAction("enrol")}>
                     Set up a new authenticator
                   </button>
+                  <button onClick={() => accountAction("pin")}>Set PIN</button>
                   <button onClick={() => accountAction("password")}>
                     Choose a new password
                   </button>

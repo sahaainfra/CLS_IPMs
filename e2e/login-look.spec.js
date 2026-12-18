@@ -29,7 +29,7 @@ test("routes, translations and sizes", async ({ page }, info) => {
       await page.locator("nav button[lang=en]").click();
       await page.evaluate(() => document.fonts.ready);
       if (
-        process.env.CAPTURE ||
+        (process.env.CAPTURE && !["enrol", "backup", "mfa"].includes(step)) ||
         (process.env.LOGIN_SHOTS && step === "credentials")
       ) {
         await page.screenshot({
@@ -103,4 +103,17 @@ test("credentials, errors and short viewport", async ({ page }) => {
   await page.setViewportSize({ ...page.viewportSize(), height: 365 });
   await page.locator(".primary").click();
   await expect(page.locator("#pass")).toHaveAccessibleDescription(/.+/);
+});
+test("one-time code accepts clipboard paste and limits length", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/#mfa");
+  const input = page.locator(".digits input");
+  await input.focus();
+  await page.evaluate(() => navigator.clipboard.writeText("012345"));
+  await page.keyboard.press("Control+v");
+  await expect(input).toHaveValue("012345");
+  await expect(page.locator(".digits span")).toHaveText([..."012345"]);
 });

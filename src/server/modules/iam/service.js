@@ -64,11 +64,24 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       (typeof req.query.projectId !== "string" || !req.query.projectId.trim())
     )
       return fail(422, "Invalid project");
+    function deviceInfo() {
+      const registered = records.device(
+        digest(cookie(req, "cls_device")),
+        time,
+      );
+      return {
+        hasPin: !!registered,
+        pinName: registered
+          ? records.user(registered.user_id)?.name
+          : undefined,
+        channels: ["sms", "email"],
+      };
+    }
     if (permission && !req.actor) {
       const details =
         action === "me"
           ? {
-              hasPin: !!records.device(digest(cookie(req, "cls_device")), time),
+              ...deviceInfo(),
             }
           : {};
       return { ...fail(401, "Sign in required"), details };
@@ -87,7 +100,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       return {
         data: {
           ...sessionActor(req.actor),
-          hasPin: !!records.device(digest(cookie(req, "cls_device")), time),
+          ...deviceInfo(),
         },
       };
     const login = body.user?.trim().toLowerCase();
@@ -128,8 +141,10 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
         { event: name, ...info },
         user.id,
       );
-    function throttle(subject, limit) {
-      const id = digest(action + ":" + subject);
+    function throttle(subject, limit, duration = 15 * minute) {
+      const id = digest(
+        (subject.startsWith("cooldown:") ? "otp" : action) + ":" + subject,
+      );
       const old = get("SELECT * FROM iam_limits WHERE id=?", id);
       if (old?.expires_at > time) {
         if (old.hits >= limit) return true;
@@ -142,7 +157,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
         run(
           "INSERT INTO iam_limits(id,hits,expires_at,created_at,updated_at,created_by,updated_by) VALUES(?,1,?,?,?,'system','system') ON CONFLICT(id) DO UPDATE SET hits=1,expires_at=excluded.expires_at,updated_at=excluded.updated_at,version=iam_limits.version+1",
           id,
-          time + 15 * minute,
+          time + duration,
           now,
           now,
         );
@@ -179,28 +194,73 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       event("issued", { purpose });
       return raw;
     }
-    if (action === "forgot" || action === "send") {
-      const forgot = action === "forgot";
-      const response = forgot ? ok : { data: { challenge: token() } };
-      const channel = forgot ? "email" : body.channel;
-      const to = user?.[channel === "sms" ? "mobile" : "email"];
-      if (!to || (!forgot && user.locked_until > time)) return response;
-      const code = String(randomInt(100000, 1000000));
-      const raw = issue(
-        forgot ? "reset" : "otp",
-        forgot ? "" : hash(code),
-        (forgot ? 30 : 5) * minute,
+    function mandatory() {
+      return (
+        identity(db, user).roles.some((r) =>
+          ["DIR", "CFO", "ACCMGR"].includes(r.code),
+        ) ||
+        !!get(
+          "SELECT require_mfa FROM iam_factor_policy WHERE company_id=? AND deleted_at IS NULL",
+          user.company_id,
+        )?.require_mfa
       );
-      if (!forgot) response.data.challenge = raw;
+    }
+    function sendOtp(channel, verified = false, remember = false) {
+      const to = user?.[channel === "sms" ? "mobile" : "email"];
+      const response = {
+        data: {
+          challenge: token(),
+          next: "otp",
+          factor: channel,
+          channels: ["sms", "email"],
+          masked: channel === "sms" ? "••••" : "•••@•••",
+          resendAfter: 30,
+        },
+      };
+      if (throttle("cooldown:" + (user?.id ?? login), 1, 30000))
+        return {
+          ...fail(429, "Wait before resending"),
+          details: { resendAfter: 30 },
+        };
+      if (!to || user.locked_until > time) return response;
+      const code = String(randomInt(100000, 1000000));
+      response.data.challenge = issue(
+        "otp",
+        JSON.stringify({ hash: hash(code), verified, remember, tries: 0 }),
+        5 * minute,
+      );
+      if (verified)
+        response.data.masked =
+          channel === "sms"
+            ? "••••" + to.slice(-4)
+            : to[0] + "•••@" + to.split("@")[1];
       return {
         ...response,
+        messageToSend: { to, channel, code, expiresAt: iso(time + 5 * minute) },
+      };
+    }
+    if (action === "send") {
+      const previous =
+        body.challenge && records.challenge(digest(body.challenge), time);
+      const grant =
+        previous &&
+        previous.user_id === uid &&
+        previous.purpose === "otp" &&
+        previous.proof.startsWith("{")
+          ? JSON.parse(previous.proof)
+          : null;
+      return sendOtp(body.channel, !!grant?.verified, !!grant?.remember);
+    }
+    if (action === "forgot") {
+      if (!user?.email) return ok;
+      const raw = issue("reset", "", 30 * minute);
+      return {
+        ...ok,
         messageToSend: {
-          to,
-          channel,
-          ...(forgot
-            ? { resetLink: config.origin + "/#reset?token=" + raw }
-            : { code }),
-          expiresAt: iso(time + (forgot ? 30 : 5) * minute),
+          to: user.email,
+          channel: "email",
+          resetLink: config.origin + "/#reset?token=" + raw,
+          expiresAt: iso(time + 30 * minute),
         },
       };
     }
@@ -310,20 +370,17 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       event("session", { trusted });
       return { data: sessionActor(identity(db, user)) };
     }
-    function second() {
+    function second(remember = !!body.remember) {
       return user.totp
         ? {
             data: {
-              challenge: issue(
-                "mfa",
-                body.remember ? "remember" : "",
-                5 * minute,
-              ),
+              challenge: issue("mfa", remember ? "remember" : "", 5 * minute),
               factor: "totp",
+              factors: ["totp", "backup"],
               next: "totp",
             },
           }
-        : session(body.remember === true);
+        : session(remember);
     }
     function step(secret) {
       const otp = new TOTP({ secret: Secret.fromBase32(secret) });
@@ -345,12 +402,31 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
           event("failed", { action, captcha: true });
           return challengeFailure();
         }
+        if (!user.totp && mandatory())
+          return sendOtp(user.mobile ? "sms" : "email", true, !!body.remember);
         return second();
       case "verify": {
         if (challenge.purpose === "otp") {
-          if (!matches(body.code, challenge.proof)) return wrong();
+          if (!challenge.proof.startsWith("{")) return invalid;
+          const proof = JSON.parse(challenge.proof);
+          if (!matches(body.code, proof.hash)) {
+            proof.tries++;
+            if (proof.tries >= 3)
+              run("DELETE FROM iam_challenges WHERE id=?", challenge.id);
+            else
+              run(
+                "UPDATE iam_challenges SET proof=?,version=version+1,updated_at=? WHERE id=?",
+                JSON.stringify(proof),
+                now,
+                challenge.id,
+              );
+            event("failed", { action, tries: proof.tries });
+            return invalid;
+          }
           run("DELETE FROM iam_challenges WHERE id=?", challenge.id);
-          return second();
+          if (!proof.verified && mandatory() && !user.totp)
+            return { ...invalid, details: { passwordRequired: true } };
+          return second(body.remember ?? proof.remember);
         }
         if (!user.totp) return invalid;
         if (body.code.length === 12) {
@@ -363,9 +439,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
           event("backup-used");
         } else if (!step(crypto.open(user.totp))) return wrong();
         run("DELETE FROM iam_challenges WHERE id=?", challenge.id);
-        return session(
-          challenge.proof === "remember" || body.remember === true,
-        );
+        return session(body.remember ?? challenge.proof === "remember");
       }
       case "pinSet": {
         const raw = token();
@@ -387,7 +461,19 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
         return session(true);
       }
       case "pinVerify":
-        return matches(body.pin, phone.pin_hash) ? session(true) : wrong();
+        if (!matches(body.pin, phone.pin_hash)) {
+          const expired = throttle("pin:" + device, 4, 30 * day);
+          if (expired) run("DELETE FROM iam_devices WHERE id=?", device);
+          event("failed", { action, expired });
+          return { ...invalid, details: { passwordRequired: expired } };
+        }
+        run(
+          "DELETE FROM iam_limits WHERE id=?",
+          digest("pinVerify:pin:" + device),
+        );
+        if (mandatory() && !user.totp)
+          return { ...invalid, details: { passwordRequired: true } };
+        return second(true);
       case "setup": {
         if (user.totp) return fail(409, "Authenticator already enrolled");
         const otp = new TOTP({

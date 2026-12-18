@@ -109,7 +109,7 @@ test("session identity, mobile, project boundaries, logout and 12-hour expiry", 
 });
 test("five bad passwords lock the account and expiry records unlock", async () => {
   const req = client(),
-    user = "ravi.s";
+    user = "mahesh.r";
   for (let i = 1; i <= 5; i++)
     await req("login", { user, password: token() }, i === 5 ? 423 : 403);
   now += 14 * minute;
@@ -128,7 +128,7 @@ test("five bad passwords lock the account and expiry records unlock", async () =
     "session",
   ]);
 });
-test("OTP sent by SMS or email expires, cannot replay and locks after five failures", async () => {
+test("OTP sent by SMS or email expires, cannot replay and expires after three failures", async () => {
   const req = client(),
     user = "venkat.s";
   const send = async (channel) =>
@@ -142,11 +142,11 @@ test("OTP sent by SMS or email expires, cannot replay and locks after five failu
   const body = { challenge, code: messages.at(-1).code };
   await req("otp/verify", body);
   await req("otp/verify", body, 403);
+  now += 30000;
   challenge = await send("sms");
-  for (let i = 1; i <= 5; i++)
-    await req("otp/verify", { challenge, code: "000000" }, i === 5 ? 423 : 403);
-  await req("login", { user, password }, 423);
-  now += 15 * minute;
+  for (let i = 0; i < 3; i++)
+    await req("otp/verify", { challenge, code: "000000" }, 403);
+  await req("otp/verify", { challenge, code: messages.at(-1).code }, 403);
   await req("login", { user, password });
 });
 test("forgot is generic, reset is limited by policy, time and single use, invalidates sessions", async () => {
@@ -218,7 +218,7 @@ test("OTP limits reject repeat and distributed identifiers, forgot stays generic
     await req(
       "otp/send",
       { user: i < 7 ? "unknown" : "unknown" + i, channel: "email" },
-      i === 6 ? 429 : 200,
+      i > 0 && i <= 6 ? 429 : 200,
     );
   await req("otp/send", { user: "another", channel: "sms" }, 429);
   const before = messages.length;

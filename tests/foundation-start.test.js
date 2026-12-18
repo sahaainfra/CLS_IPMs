@@ -44,9 +44,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 10);
+  assert.equal(migrateUp(db).length, 11);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 10);
+  assert.equal(migrationCount(db), 11);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +55,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 10);
+  assert.equal(migrateUp(db).length, 11);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -150,7 +150,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 10 },
+    data: { status: "ok", db: "ok", migrations: 11 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
@@ -175,7 +175,7 @@ test("seeded development credential check and disabled production route", async 
   const deps = setup(t);
   migrateUp(deps.db);
   seedDemo(deps.db, deps.config);
-  const request = await api(t, deps);
+  const request = await api(t, { ...deps, deliver: () => {} });
   const check = (fn, body) =>
     fn("iam/auth/login", {
       method: "POST",
@@ -188,7 +188,7 @@ test("seeded development credential check and disabled production route", async 
     (await check(request, { ...data, password: "wrong" })).status,
     403,
   );
-  assert.equal((await (await check(request, data)).json()).data.name, "Ravi S");
+  assert.equal((await (await check(request, data)).json()).data.next, "otp");
   const prod = await api(t, {
     db: deps.db,
     config: loadConfig({
