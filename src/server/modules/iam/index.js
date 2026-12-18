@@ -16,6 +16,9 @@ export const authAliases = routes
       "setup",
       "confirm",
       "backup",
+      "forgot",
+      "reset",
+      "change",
     ].includes(action),
   )
   .map(([method, path, action, access]) => [

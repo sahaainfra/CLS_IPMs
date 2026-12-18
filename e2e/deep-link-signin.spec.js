@@ -10,3 +10,18 @@ test("forgot and reset", async ({ page }) => {
   await page.locator(".primary").click();
   await expect(page.getByRole("alert")).toBeVisible();
 });
+test("reset rules and signed-out notices", async ({ page }) => {
+  await page.goto("/?expired");
+  await expect(page.getByRole("status")).toBeVisible();
+  await page.goto("/#reset?token=invalid");
+  await page.fill("#newPass", "12345678");
+  await page.fill("#confirm", "12345678");
+  await expect(page.locator(".good")).toHaveCount(3);
+  await page.locator(".primary").click();
+  await expect(page.locator("#newPass")).toHaveAccessibleDescription(/.+/);
+  await page.fill("#newPass", "ChooseIt2");
+  await page.fill("#confirm", "ChooseIt2");
+  await expect(page.locator(".good")).toHaveCount(4);
+  await page.locator(".primary").click();
+  await expect(page.getByRole("alert")).toContainText("invalid or expired");
+});

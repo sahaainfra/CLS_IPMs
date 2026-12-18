@@ -1,3 +1,4 @@
+import { passwordPolicy, passwordRules } from "../../../../shared/password.js";
 import { ProductName } from "../../../platform/ProductName";
 import { request } from "../api/auth";
 import { useState, useEffect, useRef } from "react";
@@ -190,9 +191,11 @@ export default function LoginPage({
   const password = step === "reset" || step === "password";
   const otp = values.otp || "";
   const pass = values.newPass || "";
+  const [policy, setPolicy] = useState(
+    () => device.passwordPolicy ?? passwordPolicy(),
+  );
   const rules = {
-    length: pass.length >= 8,
-    number: /\d/.test(pass),
+    ...passwordRules(pass, policy),
     match: !!pass && pass === values.confirm,
   };
   const sms = factor === "SMS" || factor === "email";
@@ -272,6 +275,16 @@ export default function LoginPage({
     try {
       await fn();
     } catch (e) {
+      if (password && e.status === 422) {
+        if (e.details?.passwordPolicy) setPolicy(e.details.passwordPolicy);
+        return setErrors({
+          newPass: e.details?.reused ? "history" : "invalid",
+        });
+      }
+      if (password && e.status === 403)
+        return setErrors(
+          step === "reset" ? { newPass: "badLink" } : { current: "invalid" },
+        );
       if (e.details?.passwordRequired) {
         if (pin) clearPin();
         return go("credentials", "needPassword");
@@ -319,8 +332,14 @@ export default function LoginPage({
       if (login && !values.pass) missing["pass"] = "required";
       if (Object.keys(missing).length) return setErrors(missing);
     }
-    if (password && !Object.values(rules).every(Boolean))
-      return setErrors({ confirm: "invalid" });
+    if (password) {
+      if (step === "password" && !values.current)
+        return setErrors({ current: "required" });
+      if (!pass) return setErrors({ newPass: "required" });
+      if (!rules.length || !rules.letter || !rules.number)
+        return setErrors({ newPass: "invalid" });
+      if (!rules.match) return setErrors({ confirm: "invalid" });
+    }
     await run(async () => {
       if (step === "forgot") {
         await request("auth/forgot", { user: values.user });
@@ -330,9 +349,11 @@ export default function LoginPage({
       if (password) {
         await request(step === "password" ? "auth/password" : "auth/reset", {
           current: values.current,
-          token: resetToken,
+          code: resetToken,
           password: pass,
         });
+        setResetToken(null);
+        clearPin();
         onChangePassword();
         go("credentials", "changed");
         return;
@@ -474,7 +495,7 @@ export default function LoginPage({
                 {field("user")}
                 {field("pass", true)}
                 {captcha && field("answer", false, captcha.question + "?")}
-                {action("forgot", () => go("forgot"), "link right")}
+                {action("forgotLink", () => go("forgot"), "link right")}
 
                 {check}
               </>
@@ -636,9 +657,11 @@ export default function LoginPage({
                 <div aria-live="polite">
                   {Object.entries(rules).map(([rule, ok]) => (
                     <div className={ok ? "good" : ""} key={rule}>
-                      {ok ? "✓" : "○"} {t(rule)}
+                      {ok ? "✓" : "○"}{" "}
+                      {t(rule).replace("8", String(policy.minLength))}
                     </div>
                   ))}
+                  <p>{t("history")}</p>
                 </div>
               </>
             )}

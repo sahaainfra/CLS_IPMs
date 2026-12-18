@@ -1,3 +1,4 @@
+import { passwordPolicy, passwordRules } from "../../../shared/password.js";
 import { demoProjects } from "../core/demo.js";
 import { codeOptions } from "../core/numbering/service.js";
 import { validate } from "./validators.js";
@@ -55,6 +56,13 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
   const dummy = hash(token());
   function perform(req, res, action, permission) {
     const body = req.body ?? {};
+    if (
+      action === "reset" &&
+      body.code !== undefined &&
+      body.token === undefined &&
+      typeof body === "object"
+    )
+      body.token = body.code;
     const time = clock(),
       now = iso(time);
     if (!isEnabled(db, "ff.iam.p0203", config.mode, req.actor?.companyId))
@@ -70,6 +78,11 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
         time,
       );
       return {
+        passwordPolicy: passwordPolicy(
+          req.actor
+            ? records.policy(req.actor.companyId)?.min_length
+            : undefined,
+        ),
         hasPin: !!registered,
         pinName: registered
           ? records.user(registered.user_id)?.name
@@ -252,13 +265,16 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       return sendOtp(body.channel, !!grant?.verified, !!grant?.remember);
     }
     if (action === "forgot") {
-      if (!user?.email) return ok;
+      if (!user) return ok;
+      event("forgot");
+      if (!user.email && !user.mobile) return ok;
       const raw = issue("reset", "", 30 * minute);
       return {
         ...ok,
         messageToSend: {
-          to: user.email,
-          channel: "email",
+          to: user.email || user.mobile,
+          channel: user.email ? "email" : "sms",
+          code: raw,
           resetLink: config.origin + "/#reset?token=" + raw,
           expiresAt: iso(time + 30 * minute),
         },
@@ -541,18 +557,59 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       case "reset": {
         if (action === "change" && !matches(body.current, user.password_hash))
           return wrong();
-        const policy = records.policy(user.company_id);
+        const configRow = records.policy(user.company_id);
+        const policy = passwordPolicy(configRow?.min_length);
         if (
-          !policy ||
-          body.password.length < policy.min_length ||
-          (policy.require_digit && !/\d/.test(body.password))
+          !configRow ||
+          !Object.values(passwordRules(body.password, policy)).every(Boolean)
         )
-          return fail(422, "Password policy not met");
+          return {
+            ...fail(422, "Password policy not met"),
+            details: { passwordPolicy: policy },
+          };
+        const previous = db
+          .prepare(
+            "SELECT password_hash FROM iam_password_history WHERE user_id=? ORDER BY user_version DESC LIMIT 2",
+          )
+          .all(user.id);
+        if (
+          [user, ...previous].some((r) =>
+            matches(body.password, r.password_hash),
+          )
+        )
+          return {
+            ...fail(422, "Choose a different password"),
+            details: { reused: true },
+          };
+        run(
+          "INSERT INTO iam_password_history(id,company_id,user_id,password_hash,user_version,created_at,updated_at,created_by,updated_by) VALUES (?,?,?,?,?,?,?,?,?)",
+          token(),
+          user.company_id,
+          user.id,
+          user.password_hash,
+          user.version,
+          now,
+          now,
+          user.id,
+          user.id,
+        );
+        run(
+          "DELETE FROM iam_password_history WHERE user_id=? AND id NOT IN (SELECT id FROM iam_password_history WHERE user_id=? ORDER BY user_version DESC LIMIT 2)",
+          user.id,
+          user.id,
+        );
         update({ password_hash: hash(body.password) });
         unlock();
-        for (const table of ["iam_devices", "iam_sessions", "iam_challenges"])
+        const ended = run(
+          "DELETE FROM iam_sessions WHERE user_id=?",
+          user.id,
+        ).changes;
+        for (const table of ["iam_devices", "iam_challenges"])
           run("DELETE FROM " + table + " WHERE user_id=?", user.id);
-        event("password-changed");
+        for (const name of ["cls_session", "cls_binding", "cls_device"])
+          res.clearCookie(name, opts);
+        event("sessions-ended", { count: ended });
+        event(action === "reset" ? "reset" : "password-changed");
         return ok;
       }
       default:

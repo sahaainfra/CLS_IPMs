@@ -27,14 +27,11 @@ function App() {
     setActor(data);
   }
   useEffect(() => {
-    if (location.hash.startsWith("#reset?")) {
-      setActor(null);
-      return;
-    }
     request("me")
       .then((data) => {
         setDevice(data);
-        if (!location.hash.startsWith("#/")) enter(data);
+        if (location.hash.startsWith("#reset?")) setActor(null);
+        else if (!location.hash.startsWith("#/")) enter(data);
         else setActor(data);
       })
       .catch((e) => {

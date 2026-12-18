@@ -1,6 +1,18 @@
 export const languages = { en: "English", te: "తెలుగు", hi: "हिन्दी" };
 export const LANGUAGE_NAMES = languages;
 export const words = {
+  letter: ["One letter", "ఒక అక్షరం", "एक अक्षर"],
+  history: [
+    "Choose a password different from your last three.",
+    "చివరి మూడు పాస్‌వర్డ్‌లకు భిన్నంగా కొత్తది ఎంచుకోండి.",
+    "पिछले तीन पासवर्ड से अलग पासवर्ड चुनें।",
+  ],
+  badLink: [
+    "This link is invalid or expired. Request a new link.",
+    "లింక్ పని చేయడం లేదు. కొత్తది అడగండి.",
+    "लिंक अमान्य है या समय खत्म हो गया। नया लिंक माँगें।",
+  ],
+
   waitCode: [
     "Wait 30 seconds before requesting a code.",
     "మరో కోడ్ కోసం 30 సెకన్లు ఆగండి.",
@@ -96,7 +108,8 @@ export const words = {
   pass: ["Password", "పాస్‌వర్డ్", "पासवर्ड"],
   show: ["Show password", "పాస్‌వర్డ్ చూపించండి", "पासवर्ड दिखाएँ"],
   hide: ["Hide password", "పాస్‌వర్డ్ దాచండి", "पासवर्ड छिपाएँ"],
-  forgot: ["Forgot password?", "పాస్‌వర్డ్ మర్చిపోయారా?", "पासवर्ड भूल गए?"],
+  forgotLink: ["Forgot password?", "పాస్‌వర్డ్ మర్చిపోయారా?", "पासवर्ड भूल गए?"],
+  forgot: ["Forgot your password?", "పాస్‌వర్డ్ మర్చిపోయారా?", "पासवर्ड भूल गए?"],
   usePin: [
     "Use my PIN on this device",
     "ఈ పరికరంలో నా పిన్ వాడండి",

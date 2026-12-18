@@ -3,7 +3,7 @@ import { token } from "../../platform/auth/crypto.js";
 export function delivery(config) {
   return async (message) => {
     if (config.mode === "development") {
-      console.info("Development only", message.code || message.resetLink);
+      console.info("Development only", message.resetLink || message.code);
       mkdirSync("data/mail", { recursive: true, mode: 0o700 });
       writeFileSync("data/mail/" + token() + ".json", JSON.stringify(message), {
         mode: 0o600,
