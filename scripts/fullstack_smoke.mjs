@@ -1,3 +1,4 @@
+import { frameSmoke } from "./frame-smoke.mjs";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
@@ -19,7 +20,10 @@ import { smokeEstimate, photoFacts } from "../seeds/demo/smoke.js";
 // comparisons, uploads and reads go to the application's registered routes.
 const mailbox = new Map();
 function testApp(deps) {
-  deps.deliver = (m) => mailbox.set(m.to.slice(-4), m.code);
+  deps.deliver = (m) => {
+    mailbox.set(m.to.slice(-4), m.code);
+    mailbox.set("latest", m.code);
+  };
   const app = express();
   app.post(
     "/api/v1/test/estimate/:operation",
@@ -254,6 +258,11 @@ try {
   assert.equal(seedDemo(db, config), 0);
   server = testApp(withDemoRevisions({ db, config })).listen(0, "127.0.0.1");
   await once(server, "listening");
+  await frameSmoke(
+    "http://127.0.0.1:" + server.address().port + "/api/v1/",
+    config,
+    mailbox,
+  );
   await walk("http://127.0.0.1:" + server.address().port + "/api/v1/", config);
   assert.ok(verifyAudit(db, "CLS"));
   console.log("PASS Foundation API walk and audit chain");

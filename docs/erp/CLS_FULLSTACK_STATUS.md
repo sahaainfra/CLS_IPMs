@@ -1,6 +1,6 @@
 # CLS Infra full-stack status
 
-**Step 01 complete and Step 02 through Prompt 020** · [Login verification](../../audit-reports/013-password-reset.md) · [Workdesk kit](../../audit-reports/014-workdesk-kit.md) · [Desktop](../../audit-reports/015-desktop-navigation.md) · [Phone](../../audit-reports/016-phone-navigation.md)
+**Steps 01 and 02 complete through Prompt 021** · [Frame verification](../../audit-reports/021-step-check.md) · [Login verification](../../audit-reports/013-password-reset.md) · [Workdesk kit](../../audit-reports/014-workdesk-kit.md) · [Desktop](../../audit-reports/015-desktop-navigation.md) · [Phone](../../audit-reports/016-phone-navigation.md)
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
