@@ -72,6 +72,9 @@ export function provisionAccess(
   const add = db.prepare(`INSERT INTO iam_project_accounts
   (id,company_id,project_id,account_code,user_id,as_of,last_sign_in,two_step,created_at,created_by,updated_at,updated_by)
   VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`);
+  const classify = db.prepare(`INSERT INTO iam_account_roles
+    (id,company_id,account_id,role_group,created_at,created_by,updated_at,updated_by)
+    VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(account_id) DO NOTHING`);
   for (const account of accounts) {
     const { code, user, asOf, lastSignIn, twoStep } = account;
     check(
@@ -104,6 +107,15 @@ export function provisionAccess(
       ).changes
     )
       audit("iam_project_accounts", id, account);
+    const { roleGroup } = account;
+    if (roleGroup !== undefined) {
+      check(["Site", "Office", "Partners"].includes(roleGroup));
+      if (
+        classify.run(id, companyId, id, roleGroup, now, userId, now, userId)
+          .changes
+      )
+        audit("iam_account_roles", id, { accountId: id, roleGroup });
+    }
   }
   const approvals = workflow(withAccess(deps));
   for (const row of requests) {
@@ -202,7 +214,7 @@ export function readAccess(deps, actor, projectId) {
   const params = [actor.companyId, projectId];
   const accounts = db
     .prepare(
-      `SELECT max(as_of) AS asOf, count(*) AS users,
+      `SELECT max(as_of) AS asOf, count(*) AS users, coalesce(sum(two_step),0) AS protectedCount,
     count(CASE WHEN julianday(as_of)-julianday(last_sign_in)>=60 THEN 1 END) AS unused,
     coalesce(round(100.0*avg(two_step)),0) AS twoStepPercent
     FROM iam_project_accounts WHERE company_id=? AND project_id=? AND deleted_at IS NULL`,
@@ -211,9 +223,9 @@ export function readAccess(deps, actor, projectId) {
   const rows = db
     .prepare(
       `SELECT r.code,r.number,r.title,r.reference,r.kind,r.due_on AS due,u.name AS owner,
-    u.designation,r.limit_paise AS limitPaise,r.duration_days AS durationDays,w.id AS instanceId,
+    u.designation,r.limit_paise AS limitPaise,r.duration_days AS durationDays,w.id AS instanceId,w.status AS approval,
     CASE WHEN w.status='APPROVED' THEN 'Done' WHEN w.status='RETURNED' THEN 'Returned'
-    WHEN w.status='REJECTED' THEN 'Rejected' WHEN t.role='PM' THEN 'Manager'
+    WHEN w.status='WITHDRAWN' THEN 'Withdrawn' WHEN w.status='REJECTED' THEN 'Rejected' WHEN t.role='PM' THEN 'Manager'
     WHEN t.role='ITADM' THEN 'Admin' ELSE 'Requested' END AS step
     FROM iam_access_requests r JOIN iam_users u ON u.id=r.owner_id AND u.company_id=r.company_id
     LEFT JOIN wf_instances w ON w.company_id=r.company_id AND w.doc_type='IAM_ACCESS' AND w.doc_id=r.id AND w.deleted_at IS NULL

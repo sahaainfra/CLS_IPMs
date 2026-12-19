@@ -1,3 +1,4 @@
+import { iamHome } from "../iam/home.js";
 import { coreHome, homePath } from "../core/home.js";
 import { workspace } from "./navigation.js";
 import { uiHome } from "./home.js";
@@ -14,9 +15,13 @@ export function mountHome(api, deps, prefix) {
       const data = home(req.actor, req.query.projectId);
       if (path === "/launchpad") {
         const { entries } = workspace(deps, req.actor, req.query.projectId);
-        if (entries.some((e) => e.path === homePath)) {
-          const setup = coreHome(deps, req.actor, req.query.projectId);
-          data.byModule.company = Object.values(setup.byProject).reduce(
+        for (const [path, module, load] of [
+          [homePath, "company", coreHome],
+          ["/iam/home", "iam", iamHome],
+        ]) {
+          if (!entries.some((e) => e.path === path)) continue;
+          const setup = load(deps, req.actor, req.query.projectId);
+          data.byModule[module] = Object.values(setup.byProject).reduce(
             (sum, p) => ({ open: sum.open + p.open, late: sum.late + p.late }),
             { open: 0, late: 0 },
           );

@@ -1,3 +1,4 @@
+import { setupText } from "../core/home/labels.js";
 export const languages = { en: "English", te: "తెలుగు", hi: "हिन्दी" };
 export const LANGUAGE_NAMES = languages;
 export const words = {
@@ -189,4 +190,38 @@ export const words = {
     "సెషన్ ముగిసింది. మళ్లీ సైన్ ఇన్ చేయండి.",
     "सत्र समाप्त। फिर साइन इन करें।",
   ],
+};
+
+const dashboardTe = {
+  "Users and access": "వినియోగదారులు మరియు అనుమతులు",
+  "Users and access home": "వినియోగదారులు మరియు అనుమతుల హోమ్",
+  "Who can see and do what": "ఎవరు ఏమి చూడగలరు, ఏ పనులు చేయగలరు",
+  Users: "వినియోగదారులు",
+  "Access requests": "అనుమతి అభ్యర్థనలు",
+  "Unused for 60 days": "60 రోజులుగా వాడని ఖాతాలు",
+  "Two-step sign-in on": "రెండు దశల సైన్ ఇన్ అమల్లో ఉంది",
+  "Users by role": "పాత్రల వారీగా వినియోగదారులు",
+  Site: "సైట్",
+  Office: "కార్యాలయం",
+  Partners: "భాగస్వాములు",
+  Requested: "అభ్యర్థించారు",
+  Manager: "మేనేజర్",
+  Admin: "నిర్వాహకుడు",
+  "Manager check": "మేనేజర్ తనిఖీ",
+  "Admin check": "నిర్వాహకుడి తనిఖీ",
+  Overdue: "గడువు ముగిసింది",
+  Returned: "వెనక్కి పంపారు",
+  Rejected: "తిరస్కరించారు",
+  Withdrawn: "ఉపసంహరించారు",
+  Assignments: "కేటాయింపులు",
+  Roles: "పాత్రలు",
+  "Search this list": "ఈ జాబితాలో వెతకండి",
+  "No matching records": "సరిపోలే రికార్డులు లేవు",
+  Active: "చురుకుగా ఉంది",
+  "Unused · 60 days": "60 రోజులుగా వాడలేదు",
+};
+export const iamText = (language) => {
+  const fallback = setupText(language);
+  return (key) =>
+    language === "te" ? (dashboardTe[key] ?? fallback(key)) : key;
 };

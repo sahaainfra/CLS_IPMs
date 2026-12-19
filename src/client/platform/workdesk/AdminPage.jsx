@@ -4,7 +4,10 @@ import { lazy } from "react";
 import { core } from "../../modules/core";
 import { iam } from "../../modules/iam";
 import { Suspense } from "react";
-import { IamHomePage } from "../../modules/iam/home/IamHomePage";
+import { iamText } from "../../modules/iam/strings";
+import { rowToItem } from "../../modules/iam/home/homeConfig";
+import { useModuleHome } from "./useModuleHome";
+import { ApiState } from "./ApiState";
 import { records } from "../../modules/iam/records";
 import { projects } from "../../modules/ui/home/homeConfig";
 import { allowed } from "./workFilters";
@@ -23,15 +26,65 @@ export function adminPages(role, authenticated = false) {
   }
   return { access, pages: [...core, ...iam].filter((p) => allowed(p, access)) };
 }
-function Register({ route, person, go }) {
+function AccessRegister({ route, go, person, t }) {
+  const users = route.path === "/admin/users";
+  const { data, error, offline, retry } = useModuleHome(
+    "iam",
+    route.project || "all",
+    users ? "users" : "",
+  );
+  if (error || offline)
+    return (
+      <>
+        <ApiState error={error || { state: "offline" }} t={t} />
+        <button onClick={retry}>{t("Try again")}</button>
+      </>
+    );
+  if (!data)
+    return (
+      <div className="setupLoading" role="status">
+        <div className="panel">{t("Loading")}</div>
+      </div>
+    );
+  const liveRows = users
+    ? data.accounts.map((a) => ({
+        ...a,
+        meta: [a.code, a.lastSignIn, a.twoStep ? "MFA on" : "MFA off"].join(
+          " · ",
+        ),
+        label: t(a.unused ? "Unused · 60 days" : "Active"),
+        status: a.unused ? "Late" : "Done",
+      }))
+    : data.work.map((row) => ({
+        ...rowToItem(row, t),
+        meta: row.number + " · " + row.meta,
+      }));
+  return (
+    <Register {...{ route, go, person, t, liveRows }} groups={data.projects} />
+  );
+}
+function Register({
+  route,
+  person,
+  go,
+  liveRows = undefined,
+  groups = projects,
+  t = (s) => s,
+}) {
   const { path, project, id, q } = route;
-  const rows = records(path, person).filter(
+  const rows = (liveRows ?? records(path, person)).filter(
     (r) =>
       (!project || !r.project || r.project === project) &&
-      [r.title, r.meta, r.label]
-        .join(" ")
-        .toLowerCase()
-        .includes(q.toLowerCase()),
+      (liveRows && path === "/admin/assignments" && q === "Requests"
+        ? r.kind !== "removal"
+        : liveRows && path === "/admin/users" && q === "Unused"
+          ? r.unused
+          : liveRows && path === "/admin/users" && q === "MFA on"
+            ? r.twoStep
+            : [r.title, r.meta, r.label]
+                .join(" ")
+                .toLowerCase()
+                .includes(q.toLowerCase())),
   );
   function search(value) {
     go(path, "All", "", project, value ? { q: value } : {}, true);
@@ -42,13 +95,15 @@ function Register({ route, person, go }) {
     <>
       <input
         type="search"
-        aria-label="Search this list"
-        placeholder="Search this list"
+        aria-label={t("Search this list")}
+        placeholder={t("Search this list")}
         value={q}
         onChange={(e) => search(e.target.value)}
       />
-      {!rows.length && <div className="panel padBox">No matching records</div>}
-      {[{ code: "", name: "Company" }, ...projects].map((p) => {
+      {!rows.length && (
+        <div className="panel padBox">{t("No matching records")}</div>
+      )}
+      {[{ code: "", name: "Company" }, ...groups].map((p) => {
         const items = rows.filter((r) => r.project === p.code);
         return (
           !!items.length && (
@@ -71,7 +126,7 @@ function Register({ route, person, go }) {
                     <div className="padBox">
                       {r.owner && (
                         <p>
-                          Owner · {r.owner} · Due {r.date}
+                          {t("Owner")} · {r.owner} · {t("Due")} {r.date}
                         </p>
                       )}
                       {p.name} · {r.id} · {r.label}
@@ -122,8 +177,10 @@ export function AdminPage({
 
   const group = core.includes(active) ? core : iam;
   const pages = group.filter((p) => admin.pages.includes(p));
-  const t = group === core ? setupText(language) : (label) => label;
-  const Home = group === core ? core[0].Page : IamHomePage;
+  const t = group === core ? setupText(language) : iamText(language);
+  const Home = group[0].Page;
+  const liveAccess =
+    authenticated && ["/admin/users", "/admin/assignments"].includes(path);
   const profileKey = "cls:profile:" + person[0];
   const links = (
     <select
@@ -168,7 +225,7 @@ export function AdminPage({
             <h1>{t(active.label)}</h1>
             {links}
           </div>
-          {group !== core && (
+          {group !== core && !liveAccess && (
             <p>Demo · Sample data only · Changes stay in this browser</p>
           )}
           {group === core ? (
@@ -188,6 +245,8 @@ export function AdminPage({
             ) : (
               <a href="/">{t("Sign in")}</a>
             )
+          ) : liveAccess ? (
+            <AccessRegister {...{ route, go, person, t }} />
           ) : path === "/welcome" ? (
             <section className="panel padBox">
               <h2>Welcome, {person[0]}</h2>

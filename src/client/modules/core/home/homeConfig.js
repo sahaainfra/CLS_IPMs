@@ -23,6 +23,7 @@ export const homeConfig = {
   subtitleKey:
     "Company details, financial years, number series, parameters and holidays",
   mainAction: {
+    tile: "series",
     labelKey: "New number series",
     to: core[3].path + "?tab=new",
     permission: "core.numbering.create",

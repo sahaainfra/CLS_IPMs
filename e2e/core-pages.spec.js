@@ -3,48 +3,22 @@ import { everySize } from "./admin-checks";
 import { test, expect } from "@playwright/test";
 import { core } from "../src/client/modules/core/index";
 import { review } from "./frame-review";
-import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
-import { seedFixture } from "./two-projects-fixture";
-import { createApp } from "../src/server/app.js";
-import express from "express";
-import { mkdtempDisposableSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
-import { once } from "node:events";
+import { projectServer } from "./two-projects-fixture";
 
 // Isolate logins and writes from the shared server's rate limits and dashboard counts.
 test.describe("Company pages", () => {
-  let db, server, directory, base, code;
+  let db, base, code, fixture;
   const password = crypto.randomUUID();
   const errors = [];
   test.afterEach(() => expect(errors.splice(0)).toEqual([]));
   test.beforeAll(async () => {
     test.setTimeout(120000);
-    const { build } = await import("vite");
-    directory = mkdtempDisposableSync(join(tmpdir(), "cls-admin-"));
-    await build({ logLevel: "error", build: { outDir: directory.path } });
-    db = openDatabase(":memory:");
-    migrateUp(db);
-    seedFixture(db, password);
-    const app = createApp({
-      db,
-      config: { mode: "test", demo: true, password },
-      deliver: (message) => {
-        code = message.code;
-      },
+    fixture = await projectServer(password, (message) => {
+      code = message.code;
     });
-    server = express()
-      .use(express.static(directory.path))
-      .use(app)
-      .listen(0, "127.0.0.1");
-    await once(server, "listening");
-    base = "http://127.0.0.1:" + server.address().port;
+    ({ db, base } = fixture);
   });
-  test.afterAll(async () => {
-    server?.close();
-    directory?.remove();
-    db?.close();
-  });
+  test.afterAll(() => fixture?.close());
   test.beforeEach(async ({ page }) => {
     page.on("console", (m) => {
       if (m.type() === "error") errors.push(m.text());

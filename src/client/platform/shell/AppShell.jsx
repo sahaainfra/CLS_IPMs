@@ -327,7 +327,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       }));
     const base = address(
       to,
-      !code && to === "/core/home" ? "all" : code,
+      !code && ["/core/home", "/iam/home"].includes(to) ? "all" : code,
       chip,
       item,
     );

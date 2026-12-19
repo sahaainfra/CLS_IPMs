@@ -24,7 +24,10 @@ export function useModuleHome(module, projectId = "all", view = "") {
             work: [...feed.items, ...feed.completedApprovals],
             modules: launchpad.modules,
           }))
-        : api(module + "/home", options);
+        : api(
+            module + "/home",
+            view === "users" ? { ...options, query: { view } } : options,
+          );
     load
       .then((data) => {
         if (!controller.signal.aborted) set({ key, data });

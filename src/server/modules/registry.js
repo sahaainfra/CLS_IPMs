@@ -77,6 +77,7 @@ export const registry = [
     tables: [
       "iam_users",
       "iam_project_accounts",
+      "iam_account_roles",
       "iam_access_requests",
       "iam_assignments",
       "iam_roles",

@@ -43,7 +43,7 @@ after(() => {
 function client() {
   const jar = new Map();
   return async (path, body = {}, status = 200, key = token()) => {
-    const get = path.startsWith("me") || path.startsWith("access");
+    const get = ["me", "access", "home"].some((route) => path.startsWith(route));
     const res = await fetch(
       "http://127.0.0.1:" +
         server.address().port +

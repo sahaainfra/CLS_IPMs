@@ -406,6 +406,7 @@ test("IAM access records, real approvals, security observations and replay", (t)
   assert.equal(new Set(rows.map((r) => r.number)).size, 6);
   for (const [entity, n] of [
     ["iam_project_accounts", 86],
+    ["iam_account_roles", 86],
     ["iam_access_requests", 6],
   ])
     assert.equal(

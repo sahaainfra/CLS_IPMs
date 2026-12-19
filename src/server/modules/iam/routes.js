@@ -1,4 +1,5 @@
 export const routes = [
+  ["get", "/home", "home", "iam.user.view"],
   ["get", "/access", "access", "iam.user.view"],
   ["post", "/auth/login", "login", "public"],
   ["post", "/auth/otp/send", "send", "public"],

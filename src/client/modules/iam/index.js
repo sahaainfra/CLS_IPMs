@@ -1,5 +1,9 @@
+import { lazy as lazyPage } from "react";
+const Page = lazyPage(() =>
+  import("./home/IamHomePage.jsx").then((m) => ({ default: m.IamHomePage })),
+);
 export const iam = [
-  ["/iam/home", "Users and access", "iam.user"],
+  ["/iam/home", "Users and access home", "iam.user"],
   ["/welcome", "Welcome", "home"],
   ["/account/profile", "My Profile", "home"],
   ["/account/security", "Security & MFA", "home"],
@@ -16,6 +20,7 @@ export const iam = [
   ["/admin/security/login-history", "Login History", "iam.security"],
 ].map(([path, label, key]) => ({
   path,
+  ...(path === "/iam/home" ? { Page, icon: "settings" } : {}),
   label,
   permission: key === "home" ? key : key + ".view",
   flag: key === "iam.user" ? "ff.iam.p0203" : "",

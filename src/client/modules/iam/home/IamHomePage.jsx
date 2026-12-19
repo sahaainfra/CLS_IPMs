@@ -1,10 +1,13 @@
-import { ModuleHome } from "../../../platform/workdesk/ModuleHome";
-import { homeConfig as config } from "./homeConfig";
-export function IamHomePage({ route, go, access, pages }) {
-  const rows = config.rows.filter(
-    (row) =>
-      (!route.project || row.project === route.project) &&
-      pages.some((p) => p.path === row.to),
+import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
+import { homeConfig } from "./homeConfig";
+import { iamText } from "../strings";
+export function IamHomePage(props) {
+  return (
+    <ScopedHome
+      {...props}
+      module="iam"
+      homeConfig={homeConfig}
+      t={iamText(props.language)}
+    />
   );
-  return <ModuleHome {...{ route, go, access, config, rows }} />;
 }

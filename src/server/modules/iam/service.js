@@ -1,3 +1,4 @@
+import { iamHome } from "./home.js";
 import { readAccess } from "./access.js";
 import { passwordPolicy, passwordRules } from "../../../shared/password.js";
 import { demoProjects } from "../core/demo.js";
@@ -619,6 +620,8 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
     }
   }
   return (req, res, action, permission) => {
+    if (action === "home")
+      return iamHome({ db, config, clock }, req.actor, req.query.projectId, req.query.view);
     if (action === "access") return readAccess({ db, config }, req.actor, req.query.projectId);
     // Deduplicate writes without retaining or replaying secrets or cookies.
     const result = transaction(db, () => {
