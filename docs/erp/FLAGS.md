@@ -2,6 +2,7 @@
 
 | Gate | Evidence under src/client | Default | Development | Test | CLS demo | Staging | Production |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| ff.core.setup | Company setup service and project records | OFF | ON | ON | ON | OFF | OFF |
 | ff.core.p0103 | modules/core/index.js | OFF | ON | ON | ON | OFF | OFF |
 | ff.iam.p0203 | modules/iam/index.js and IAM service | OFF | ON | ON | ON | OFF | OFF |
 | ff.ui.home | modules/ui/home/homeConfig.js and platform/workdesk/useModuleHome.js | OFF | ON | ON | ON | OFF | OFF |

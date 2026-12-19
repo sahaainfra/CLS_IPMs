@@ -1,5 +1,6 @@
 import { writeAudit } from "../../platform/audit/index.js";
 export const flags = [
+  "ff.core.setup",
   "ff.core.p0103",
   "ff.iam.p0203",
   "ff.ui.p0307",

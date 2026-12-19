@@ -6,7 +6,10 @@ import { verifyAudit } from "../src/server/platform/audit/index.js";
 import { createApp } from "../src/server/app.js";
 import { loadConfig } from "../src/server/platform/config/index.js";
 import { createProject } from "../src/server/modules/proj/index.js";
-import { seedTwoProjects } from "../seeds/demo/two-projects.js";
+import { workflow } from "../src/server/platform/workflow/service.js";
+import { identity } from "../src/server/platform/authz/index.js";
+import { readSetup, withSetup } from "../src/server/modules/core/setup.js";
+import { seedCoreRows, seedTwoProjects } from "../seeds/demo/two-projects.js";
 import { assignments, titles } from "../seeds/demo/catalog.js";
 import { seedFixture } from "../e2e/two-projects-fixture.js";
 import { seedDemo } from "../seeds/demo/index.js";
@@ -66,7 +69,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
   const config = loadConfig(env);
   seedDemo(db, config);
   assert.equal(seedDemo(db, config), 0);
-  for (const prefix of ["HR-", "CORE-", "IAM-"]) {
+  for (const prefix of ["HR-", "IAM-"]) {
     const rows = db
       .prepare("SELECT payload FROM core_demo_records WHERE id LIKE ?")
       .all(prefix + "%");
@@ -131,7 +134,33 @@ test("every development account signs in and project reads respect assignments",
         ...(scope.includes("B") || scope.includes("C") ? ["NH44-B"] : []),
       ],
     );
+    if (user === "sridhar.v") {
+      assert.equal((await read("core/setup?projectId=!")).status, 422);
+      for (const [project, series, days, checks] of [
+        ["LVR-A", 24, 12, 1],
+        ["NH44-B", 18, 10, 2],
+      ]) {
+        const response = await read("core/setup?projectId=" + project);
+        assert.equal(response.status, 200);
+        const data = (await response.json()).data;
+        assert.equal(data.projectId, project);
+        assert.equal(data.records.length, 3);
+        if (project === "LVR-A") {
+          const approval = await read(
+            "workflow/instances/" + data.records[2].instanceId,
+          );
+          assert.equal(approval.status, 200);
+          assert.equal((await approval.json()).data.status, "SUBMITTED");
+        }
+        assert.equal(data.series.length, series);
+        assert.equal(data.holidays.length, days);
+        assert.ok(data.holidays.every((h) => h.date.startsWith("2027-")));
+        assert.equal(data.openChecks, checks);
+        assert.deepEqual(data.years, [{ year: "2026-27", state: "Open" }]);
+      }
+    }
     if (user === "kiran.j") {
+      assert.equal((await read("core/setup?projectId=LVR-A")).status, 403);
       assert.equal((await read("proj/projects?projectId=NH44-B")).status, 403);
       assert.equal((await read("proj/projects?projectId=!")).status, 422);
       const rows = (await (await read("proj/projects")).json()).data;
@@ -148,4 +177,128 @@ test("every development account signs in and project reads respect assignments",
     if (user === "swathi.g")
       assert.equal((await read("proj/projects")).status, 403);
   }
+});
+test("company setup records use project series, calendars, GST items and the approval protocol", (t) => {
+  const db = setup(t),
+    config = loadConfig(env),
+    deps = { db, config };
+  assert.throws(() => seedCoreRows(db, { ...config, demo: false }));
+  seedTwoProjects(db, env);
+  const actor = (login) =>
+    identity(
+      db,
+      db.prepare("SELECT * FROM iam_users WHERE login=?").get(login),
+    );
+  const admin = actor("admin.cls"),
+    sys = actor("sridhar.v");
+  const lake = () => readSetup(deps, sys, "LVR-A");
+  const bridge = readSetup(deps, sys, "NH44-B");
+  const records = [...lake().records, ...bridge.records];
+  assert.deepEqual(
+    records.map((r) => [
+      r.code,
+      r.title,
+      r.reference,
+      r.state,
+      r.dueOn,
+      r.owner,
+      r.step,
+    ]),
+    [
+      [
+        "CORE-1",
+        "Holiday list 2027",
+        "Lakeview calendar",
+        "Draft",
+        "2026-12-24",
+        "Admin CLS",
+        "Draft",
+      ],
+      [
+        "CORE-2",
+        "Bill number series",
+        "RA/LKV/2026-27",
+        "Live",
+        "2026-04-01",
+        "Admin CLS",
+        "Live",
+      ],
+      [
+        "CORE-3",
+        "Material receipt number series",
+        "GRN/LKV/2026-27",
+        "Needs approval",
+        "2026-12-22",
+        "Sridhar V",
+        "Checked",
+      ],
+      [
+        "CORE-4",
+        "Night shift calendar",
+        "NH-44 · 7-day week",
+        "Checked",
+        "2026-12-20",
+        "Admin CLS",
+        "Checked",
+      ],
+      [
+        "CORE-5",
+        "GST place of supply",
+        "Andhra Pradesh",
+        "Missing on 3 items",
+        "2026-12-15",
+        "Padma L",
+        "Checked",
+      ],
+      [
+        "CORE-6",
+        "Bill number series",
+        "RA/NH44/2026-27",
+        "Live",
+        "2026-04-01",
+        "Admin CLS",
+        "Live",
+      ],
+    ],
+  );
+  assert.equal(records[3].workingDays, 7);
+  assert.equal(records[3].shift, "Night");
+  assert.equal(records[4].missing, 3);
+  assert.equal(
+    db
+      .prepare(
+        "SELECT count(*) n FROM core_demo_records WHERE id LIKE 'CORE-%'",
+      )
+      .get().n,
+    0,
+  );
+  assert.equal(seedTwoProjects(db, env), 0);
+  const local = { ...sys, roles: [{ code: "SYSADM", projectId: "LVR-A" }] };
+  assert.throws(() => readSetup(deps, local, "NH44-B"), { status: 403 });
+  assert.equal(seedCoreRows(db, config), 0);
+  const service = workflow(withSetup(deps));
+  const id = records[2].instanceId;
+  const first = service.describe(sys, id);
+  assert.equal(first.status, "SUBMITTED");
+  service.transition(
+    sys,
+    first.taskId,
+    "act",
+    { action: "return", comment: "Please check the year" },
+    "return-series",
+  );
+  const second = service.transition(admin, id, "resubmit", {}, "retry-series");
+  assert.equal(second.cycle, 2);
+  const done = service.transition(
+    sys,
+    second.taskId,
+    "act",
+    { action: "approve" },
+    "approve-series",
+  );
+  assert.equal(done.history[1].remark, "Please check the year");
+  assert.equal(seedTwoProjects(db, env), 0);
+  assert.equal(lake().openChecks, 0);
+  assert.equal(lake().records[2].state, "Live");
+  assert.ok(verifyAudit(db, "CLS"));
 });

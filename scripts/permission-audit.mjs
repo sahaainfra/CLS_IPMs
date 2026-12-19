@@ -1,3 +1,4 @@
+import { setupPath } from "../src/server/modules/core/setup.js";
 import { projectPath } from "../src/server/modules/proj/index.js";
 import { msgRoutes } from "../src/server/modules/msg/index.js";
 import { phoneRoutes } from "../src/server/modules/ui/index.js";
@@ -49,6 +50,8 @@ for (const mod of registry)
 const expected = new Set(["get /health", "get " + previewPath]);
 assert.ok(Object.hasOwn(baseline, "proj.project.view"));
 expected.add("get " + projectPath);
+assert.ok(Object.hasOwn(baseline, "core.setup.view"));
+expected.add("get " + setupPath);
 for (const [method, path, permission] of msgRoutes) {
   assert.ok(Object.hasOwn(baseline, permission));
   expected.add(method + " " + path);

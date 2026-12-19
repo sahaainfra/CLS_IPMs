@@ -44,9 +44,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 19);
+  assert.equal(migrateUp(db).length, 20);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 19);
+  assert.equal(migrationCount(db), 20);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +55,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 19);
+  assert.equal(migrateUp(db).length, 20);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -87,6 +87,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       revisionPage,
       filePage,
       numberingFeature,
+      { flag: "ff.core.setup" },
       homeFeature,
     ]
       .map((r) => r.flag)
@@ -114,7 +115,7 @@ test("seed refusal, audit and repeatability", (t) => {
   assert.equal(seedDemo(db, config), 0);
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_demo_records").get().n,
-    22,
+    16,
   );
   assert.equal(
     db
@@ -136,7 +137,8 @@ test("seed refusal, audit and repeatability", (t) => {
       14 + // project capture records
       4 + // personal tasks and alerts
       51 +
-      22 +
+      16 +
+      80 + // setup records, years, series, holidays, GST items and workflow events
       7 +
       9 +
       10 +
@@ -154,7 +156,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 19 },
+    data: { status: "ok", db: "ok", migrations: 20 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

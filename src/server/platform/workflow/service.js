@@ -54,7 +54,7 @@ export function workflow(deps) {
       return false;
     const resolver = workflowResolvers[d.doc_type] ?? revisionOwner;
     return resolver
-      ? resolver.canView(actor, d.doc_id) === true
+      ? resolver.canView(actor, d.doc_id, d.project_id) === true
       : d.doc_type === "TEST_DOC" && config.demo && actor.companyId === "CLS";
   }
   function read(actor, id) {

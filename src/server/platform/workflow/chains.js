@@ -23,6 +23,9 @@ const standard = [
   },
 ];
 export const chains = {
+  CORE_SERIES: [
+    { code: "SYSADM", role: "SYSADM", label: "System Administrator" },
+  ],
   STANDARD_PROJECT: standard,
   PROJECT_CONTROL: [control, ...standard],
   PLAN_LIGHT: [control, pm, noMoney],

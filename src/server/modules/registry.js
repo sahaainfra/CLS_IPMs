@@ -1,3 +1,4 @@
+import { mountSetup } from "./core/setup.js";
 import {proj} from "./proj/index.js";
 import { msg } from "./msg/index.js";
 import { ui } from "./ui/index.js";
@@ -24,6 +25,11 @@ export const registry = [
       "core_revisions",
       "core_revision_lines",
       "core_revision_reasons",
+      "core_financial_years",
+      "core_setup_records",
+      "core_project_series",
+      "core_holidays",
+      "core_gst_items",
       "core_number_series",
       "core_number_counters",
       "core_number_issues",
@@ -39,6 +45,7 @@ export const registry = [
       const { db } = deps;
       mountRevisions(api, deps);
       mountNumbering(api, deps);
+      mountSetup(api, deps);
       mountFiles(api, deps);
       api.get(this.routePrefix, (req, res) => {
         try {

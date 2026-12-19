@@ -7,7 +7,7 @@ import { seedWorkflow } from "./workflow.js";
 import { seedTwoProjects } from "./two-projects.js";
 import { transaction } from "../../src/server/platform/db/index.js";
 import { storeDemoRecord } from "../../src/server/modules/core/demo.js";
-import { coreRows, iamRows, hrRows } from "./catalog.js";
+import { iamRows, hrRows } from "./catalog.js";
 export function seedDemo(db, config) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
@@ -21,7 +21,7 @@ export function seedDemo(db, config) {
       ERP_DEMO_SEED: String(config.demo),
       DEMO_PASSWORD: config.password,
     });
-    for (const record of [...coreRows, ...iamRows, ...hrRows])
+    for (const record of [...iamRows, ...hrRows])
       storeDemoRecord(db, "CLS", record);
     seedWorkflow(db, config);
     seedRevisions(db, config);

@@ -161,6 +161,15 @@
     "HRMGR",
     "PAY"
   ],
+  "core.setup.view": [
+    "ITADM",
+    "SYSADM",
+    "DIR",
+    "MDSTEW"
+  ],
+  "core.setup.create": [
+    "ITADM"
+  ],
   "core.settings.view": [
     "SYSADM",
     "DIR"

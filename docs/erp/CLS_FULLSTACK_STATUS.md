@@ -1,16 +1,18 @@
 # CLS Infra full-stack status
 
+**Step 03A through Prompt 022** · [Company setup demo records](../../audit-reports/022-demo-rows.md)
+
 **Steps 01 and 02 complete through Prompt 021** · [Frame verification](../../audit-reports/021-step-check.md) · [Login verification](../../audit-reports/013-password-reset.md) · [Workdesk kit](../../audit-reports/014-workdesk-kit.md) · [Desktop](../../audit-reports/015-desktop-navigation.md) · [Phone](../../audit-reports/016-phone-navigation.md)
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **82 method and path pairs** across **50 tables** from **19 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
+The seeded app registers **83 method and path pairs** across **55 tables** from **20 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
 | Module | Server folder present | Routes | Tables present | Development flags | Demo rows present |
 | --- | --- | ---: | --- | --- | --- |
-| core | yes | 21 | core_migrations, core_companies, core_feature_flags, core_demo_records, core_audit, core_revisions, core_revision_lines, core_revision_reasons, core_files, core_file_meta, core_capture_records, core_record_files, core_file_uploads, core_photo_purposes, core_audit_chain, core_number_series, core_number_counters, core_number_issues | ff.core.p0103, ff.core.revisions, ff.core.files and ff.core.numbering ON | yes |
+| core | yes | 22 | core_migrations, core_companies, core_feature_flags, core_demo_records, core_audit, core_revisions, core_revision_lines, core_revision_reasons, core_files, core_file_meta, core_capture_records, core_record_files, core_file_uploads, core_photo_purposes, core_audit_chain, core_number_series, core_number_counters, core_number_issues, core_setup_records, core_financial_years, core_project_series, core_holidays, core_gst_items | ff.core.setup, ff.core.p0103, ff.core.revisions, ff.core.files and ff.core.numbering ON | yes |
 | iam | yes | 26 | iam_roles, iam_users, iam_policy, iam_factor_policy, iam_password_history, iam_assignments, iam_sessions, iam_devices, iam_challenges, iam_backup_codes, iam_limits | ff.iam.p0203 ON | yes |
 | ui | yes | 22 | ui_work_items, ui_preferences, ui_context, ui_navigation_entries, ui_favourites | ff.ui.p0307 and ff.ui.home ON | yes |
 | eng | yes | 10 | wf_definitions, wf_instances, wf_tasks, wf_history, wf_matrix, wf_authority_limits, wf_delegations, wf_requests, wf_outbox, wf_activations | ff.workflow.protocol ON | yes |
@@ -27,7 +29,7 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | plan | no | 0 | — | — | no |
 | fin | no | 0 | — | — | no |
 
-Routes count registered handlers for a seeded development instance. Demo rows mean stored SQLite records after the seed runs. In-memory UI samples alone are excluded. The two projects use the proj tables. The eighteen older module tasks remain in core_demo_records. Upgraded databases may retain unused project snapshots. Prompt 002 user snapshots may remain on upgraded databases. Authentication reads only iam_users. There are 29 demo users with 41 assignments. See [flag values](FLAGS.md) and [database changes](DB_CHANGES.md).
+Routes count registered handlers for a seeded development instance. Demo rows mean stored SQLite records after the seed runs. In-memory UI samples alone are excluded. The two projects use the proj tables. The six setup records use core_setup_records and the twelve IAM and HR examples remain in core_demo_records. Upgraded databases may retain unused setup and project snapshots. Prompt 002 user snapshots may remain on upgraded databases. Authentication reads only iam_users. There are 29 demo users with 41 assignments. See [flag values](FLAGS.md) and [database changes](DB_CHANGES.md).
 
 See [Scan and Photo](../../audit-reports/017-scan-photo.md) and [Home and Needs you today](../../audit-reports/018-home-needs-you.md) for verification and screenshots.
 
@@ -61,6 +63,7 @@ All paths below are relative to `/api/v1`. The counts above include the health e
 | Evidence | POST | `/core/files`, `/core/files/uploads`, `/core/files/uploads/:id/complete`, `/core/record-files` |
 | Upload chunks | PUT | `/core/files/uploads/:id` |
 | Evidence links | DELETE | `/core/record-files/:linkId` |
+| Company setup | GET | `/core/setup?projectId=LVR-A` or `/core/setup?projectId=NH44-B` |
 | Numbering | GET | `/core/numbering/preview` |
 | Home and objects | GET | `/ui/home`, `/ui/home/needs-you`, `/ui/launchpad`, `/ui/objects/:type/:id/documents`, `/ui/objects/:type/:id/timeline`, `/ui/qr/resolve` |
 | Navigation | GET | `/ui/navigation`, `/ui/navigation/registry`, `/ui/context-options`, `/ui/bell`, `/ui/search`, `/ui/search/commands` |
@@ -78,7 +81,7 @@ Use Node 24 or later. Install dependencies with `npm ci`. Copy `.env.example` to
 - `npm run dev` starts Express on port 3000 and Vite on 5173 by default. Vite proxies /api to Express. Development and test apply migrations before listening. The opted-in demo seed runs after migrations.
 - `npm start` starts the API only. Staging and production require an explicit `npm run migrate` before startup and reject demo seeding.
 - `npm run migrate` applies pending migrations. `npm run migrate:down` reverts one migration. Use a scratch database for rollback checks.
-- `npm run seed:demo` seeds CLS Infra, nine audited company flags, both projects, demo logins, then the core, IAM and HR work items, two approval examples, two project estimate histories 39 number series, fourteen capture records and four personal tasks and alerts. The same seed on unchanged data writes zero rows.
+- `npm run seed:demo` seeds CLS Infra, ten audited company flags, both projects, demo logins, then the core, IAM and HR work items, three series approval histories, two project approval examples, two project estimate histories, 39 company number series with 42 project assignments, fourteen capture records and four personal tasks and alerts. The same seed on unchanged data writes zero rows.
 - GET /api/v1/health returns the database state and migration count. See [IAM operations](IAM.md) for sessions, user IDs and recovery. Staging and production require a 32-byte hexadecimal AUTH_KEY and keep IAM disabled under the foundation flag rules.
 - Use `npm run erp:permission-audit` and `npm run erp:db-lint` to check registered routes, roles, keys and indexes.
 
