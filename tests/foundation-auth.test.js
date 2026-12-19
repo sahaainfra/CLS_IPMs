@@ -43,12 +43,12 @@ after(() => {
 function client() {
   const jar = new Map();
   return async (path, body = {}, status = 200, key = token()) => {
-    const get = ["me", "access", "home"].some((route) => path.startsWith(route));
+    const get = routes.some(([method, url]) => method === "get" && url === "/" + path.split("?")[0]);
     const res = await fetch(
       "http://127.0.0.1:" +
         server.address().port +
         "/api/v1/iam/" +
-        (get ? "" : "auth/") +
+        (get || path === "profile" ? "" : "auth/") +
         path,
       {
         method: get ? "GET" : "POST",

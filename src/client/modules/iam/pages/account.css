@@ -1,0 +1,72 @@
+.iamPage {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.iamStack,
+.iamGrid,
+.iamPage dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+  align-content: start;
+  min-width: 0;
+}
+.iamGrid,
+.iamPage dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  margin: 0;
+}
+.iamPage dl div {
+  background: var(--bg-hover);
+  padding: var(--panel-inset);
+  border-radius: 8px;
+}
+.iamPage dd {
+  font-weight: 600;
+}
+.iamPage dt {
+  font-size: 0.825rem;
+}
+.iamPage fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.iamPage input {
+  min-width: 0;
+  width: 100%;
+}
+.iamPage form button {
+  min-height: 48px;
+}
+.iamPage .iamSetting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  flex-wrap: wrap;
+  padding-block: var(--section-gap);
+}
+.iamSetting + .iamSetting {
+  border-top: 1px solid var(--edge);
+}
+.iamPage .iamSetting h2 {
+  margin-bottom: var(--section-gap);
+}
+.iamPage .workRow {
+  align-items: flex-start;
+}
+.iamPage button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.iamLoading .panel {
+  min-height: 6rem;
+  background: var(--bg-hover);
+}
+@media (min-width: 768px) {
+  .iamPage > form,
+  .iamPage > .panel {
+    max-width: 44rem;
+  }
+}

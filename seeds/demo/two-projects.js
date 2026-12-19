@@ -1,3 +1,5 @@
+import {designations} from "./designations.js";
+import {provisionDirectory} from "../../src/server/modules/iam/directory.js";
 import { accessProjects } from "./iam.js";
 import { provisionAccess } from "../../src/server/modules/iam/access.js";
 import { setups } from "./core.js";
@@ -44,6 +46,7 @@ export function seedIamRows(db, config = loadConfig(process.env)) {
     const before = count();
     const maker = actor(db, "sridhar.v"),
       admin = actor(db, "admin.cls");
+    provisionDirectory(db,maker,accessProjects,designations);
     for (const data of accessProjects)
       provisionAccess({ db, config }, maker, {
         ...data,

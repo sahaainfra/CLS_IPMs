@@ -1,6 +1,6 @@
 # CLS Infra full-stack status
 
-**Step 03B through Prompt 029** · [Users and access dashboard](../../audit-reports/029-iam-dashboard.md) · [Users and access demo records](../../audit-reports/028-iam-demo-rows.md)
+**Step 03B through Prompt 032** · [Module verification](../../audit-reports/032-iam-check.md) · [Access administration](../../audit-reports/031-iam-admin.md) · [Account and directory](../../audit-reports/030-iam-pages.md) · [Users and access dashboard](../../audit-reports/029-iam-dashboard.md) · [Users and access demo records](../../audit-reports/028-iam-demo-rows.md)
 
 **Step 03A complete through Prompt 027** · [Company module verification](../../audit-reports/027-company-module.md) · [Company print settings](../../audit-reports/026-print-settings.md) · [Shared report standard](../../audit-reports/025-report-standard.md) · [Company administration](../../audit-reports/024-company-pages.md) · [Company dashboard](../../audit-reports/023-company-dashboard.md) · [Company setup demo records](../../audit-reports/022-demo-rows.md)
 
@@ -8,14 +8,14 @@
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **109 method and path pairs** across **65 tables** from **26 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
+The seeded app registers **120 method and path pairs** across **68 tables** from **28 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
 | Module | Server folder present | Routes | Tables present | Development flags | Demo rows present |
 | --- | --- | ---: | --- | --- | --- |
 | core | yes | 46 | core_migrations, core_companies, core_feature_flags, core_demo_records, core_audit, core_revisions, core_revision_lines, core_revision_reasons, core_files, core_file_meta, core_capture_records, core_record_files, core_file_uploads, core_photo_purposes, core_audit_chain, core_number_series, core_number_counters, core_number_issues, core_setup_records, core_financial_years, core_project_series, core_holidays, core_gst_items, core_parameters, core_company_profile, core_setup_requests, core_signoff_chains, core_report_signoffs, core_print_settings, core_signoff_versions | ff.core.setup, ff.core.p0103, ff.core.revisions, ff.core.files and ff.core.numbering ON | yes |
-| iam | yes | 28 | iam_roles, iam_users, iam_policy, iam_factor_policy, iam_password_history, iam_assignments, iam_sessions, iam_devices, iam_challenges, iam_backup_codes, iam_limits, iam_project_accounts, iam_account_roles, iam_access_requests | ff.iam.p0203 ON | yes |
+| iam | yes | 39 | iam_roles, iam_users, iam_profiles, iam_project_directory, iam_designations, iam_policy, iam_factor_policy, iam_password_history, iam_assignments, iam_sessions, iam_devices, iam_challenges, iam_backup_codes, iam_limits, iam_project_accounts, iam_account_roles, iam_access_requests | ff.iam.p0203 ON | yes |
 | ui | yes | 22 | ui_work_items, ui_preferences, ui_context, ui_navigation_entries, ui_favourites | ff.ui.p0307 and ff.ui.home ON | yes |
 | eng | yes | 10 | wf_definitions, wf_instances, wf_tasks, wf_history, wf_matrix, wf_authority_limits, wf_delegations, wf_requests, wf_outbox, wf_activations | ff.workflow.protocol ON | yes |
 | msg | yes | 2 | msg_receipts, msg_media | ff.ui.p0307 and ff.core.files ON | no |
@@ -53,6 +53,9 @@ All paths below are relative to `/api/v1`. The counts above include the health e
 | Project details | GET | `/proj/projects?projectId=…` |
 | Project Chat | GET, POST | `/msg/media?projectId=…` |
 | Identity | GET | `/iam/me`, `/auth/me` |
+| Account details and roles | GET | `/iam/account?view=…`, `/iam/roles` |
+| Access administration | GET | `/iam/assignments`, `/iam/effective-access`, `/iam/policy`, `/iam/organisation`, `/iam/projects`, `/iam/org-chart`, `/iam/cost-centres`, `/iam/login-history` |
+| Profile preferences | POST | `/iam/profile` |
 | Users and access | GET | `/iam/home?projectId=…` (optional `view=users`), `/iam/access?projectId=…` |
 | Password recovery | POST | `/auth/forgot`, `/auth/reset`, `/auth/password` |
 | Second steps | POST | `/auth/otp/send`, `/auth/otp/verify`, `/auth/pin/set`, `/auth/pin/verify`, `/auth/totp/setup`, `/auth/totp/confirm`, `/auth/backup-codes` |

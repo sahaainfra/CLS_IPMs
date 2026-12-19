@@ -241,6 +241,136 @@ async function walk(base, config) {
     );
   }
   await companyWalk(login, act);
+  await iamWalk(login, act);
+}
+
+async function iamWalk(login, act) {
+  const owner = await login("admin.cls"),
+    maker = await login("sridhar.v"),
+    pm = await login("ramesh.p"),
+    other = await login("kiran.j");
+  const menu = (await owner("ui/navigation")).paths;
+  for (const path of [
+    "/welcome",
+    "/account/profile",
+    "/account/security",
+    "/account/sessions",
+    "/iam/home",
+    "/admin/users",
+    "/admin/roles",
+    "/admin/assignments",
+    "/admin/effective-access",
+    "/admin/security/policy",
+    "/admin/organisation",
+    "/admin/projects",
+    "/admin/org-chart",
+    "/admin/cost-centres",
+    "/admin/security/login-history",
+  ])
+    assert.ok(menu.includes(path), path);
+  const profile = await owner("iam/account?view=profile");
+  const key = randomUUID(),
+    body = { ...profile, name: "IAM review" };
+  const saved = await owner("iam/profile", body, { key });
+  await owner("iam/profile", body, { key, status: 409 });
+  assert.equal((await owner("iam/account?view=welcome")).name, body.name);
+  await owner("iam/profile", { ...profile, version: saved.version });
+  assert.ok(
+    (await owner("iam/account?view=sessions")).sessions.some((s) => s.current),
+  );
+  assert.ok((await owner("iam/account?view=security")).minLength >= 8);
+  await other("iam/account?projectId=NH44-B", undefined, { status: 403 });
+  const pages = [
+    "roles",
+    "assignments",
+    "effective-access",
+    "organisation",
+    "projects",
+    "org-chart",
+    "cost-centres",
+    "login-history",
+  ];
+  for (const path of [...pages, "policy", "home"])
+    await other("iam/" + path, undefined, { status: 403 });
+  assert.ok((await owner("iam/policy")).policy.mandatoryRoles.includes("DIR"));
+  const numbers = new Set();
+  for (const [project, totals] of [
+    ["all", [86, 5, 7, 92]],
+    ["LVR-A", [52, 2, 4, 94]],
+    ["NH44-B", [34, 3, 3, 88]],
+  ]) {
+    const q = "?projectId=" + project;
+    const home = await owner("iam/home" + q);
+    assert.deepEqual(
+      home.tiles.map((t) => t.value),
+      totals,
+    );
+    assert.equal(
+      (await owner("iam/home" + q + "&view=users")).accounts.length,
+      totals[0],
+    );
+    assert.equal(
+      (await owner("ui/launchpad" + q)).modules.find((m) => m.module === "iam")
+        .open,
+      project === "all" ? 4 : 2,
+    );
+    if (project === "all") continue;
+    for (const page of pages) {
+      const { rows } = await owner("iam/" + page + q);
+      assert.ok(rows.length && rows.every((r) => r.project === project), page);
+    }
+    const register = await owner("iam/access" + q);
+    for (const r of register.rows) {
+      assert.ok(r.number.startsWith("IAM-"));
+      numbers.add(r.number);
+      assert.ok(
+        home.work.some(
+          (w) => w.number === r.number && w.approval === r.approval,
+        ),
+      );
+    }
+  }
+  assert.equal(numbers.size, 6);
+  const item = (await owner("iam/home?projectId=LVR-A")).work.find(
+    (r) => r.stepBar.at === 1,
+  );
+  const path = "workflow/instances/" + item.instanceId;
+  let p = await pm(path);
+  await pm(
+    "workflow/tasks/" + p.taskId + "/act",
+    { action: "return" },
+    { status: 422 },
+  );
+  const remark = "Please verify the requested start date";
+  p = await act(pm, p, "return", remark);
+  assert.equal(p.status, "RETURNED");
+  p = await maker(path + "/resubmit", {});
+  assert.equal(p.cycle, 2);
+  p = await act(pm, p);
+  assert.ok(
+    (await owner("ui/home/needs-you")).items.some(
+      (r) => r.id === item.instanceId,
+    ),
+  );
+  p = await act(owner, p);
+  assert.equal(p.status, "APPROVED");
+  assert.equal(p.history.at(-4).remark, remark);
+  assert.deepEqual(
+    p.history.slice(-4).map((h) => h.action),
+    ["return", "resubmit", "approve", "approve"],
+  );
+  assert.equal(
+    (await owner("iam/home")).work.find((w) => w.id === item.id).status,
+    "Done",
+  );
+  assert.ok(
+    !(await owner("ui/home/needs-you")).items.some(
+      (r) => r.id === item.instanceId,
+    ),
+  );
+  console.log(
+    "PASS IAM dashboard, all 14 pages, profile replay, issued numbers and approval cycle 2",
+  );
 }
 
 async function companyWalk(login, act) {
@@ -376,7 +506,9 @@ async function run(scenario) {
     migrateUp(db);
     seedDemo(db, config);
     assert.equal(seedDemo(db, config), 0);
-    for (const flag of flags.filter((f) => f.startsWith("ff.core."))) {
+    for (const flag of flags.filter(
+      (f) => f.startsWith("ff.core.") || f.startsWith("ff.iam."),
+    )) {
       for (const mode of ["development", "test"]) {
         assert.ok(isEnabled(db, flag, mode), flag);
         assert.ok(isEnabled(db, flag, mode, "CLS"), flag);

@@ -35,15 +35,20 @@ function listProjects({ db, config }, actor, projectId = "all") {
     403,
     "Project access denied",
   );
+  return projectRows(
+    db,
+    actor.companyId,
+    (code) => (projectId === "all" || code === projectId) && allowed(code),
+  );
+}
+export function projectRows(db, companyId, allowed) {
   const rows = db
     .prepare(
       "SELECT code,name,number,client,place,work,value_paise AS valuePaise,start_date AS startDate,end_date AS endDate,done FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
     )
-    .all(actor.companyId);
+    .all(companyId);
   return rows
-    .filter(
-      (p) => (projectId === "all" || p.code === projectId) && allowed(p.code),
-    )
+    .filter((p) => allowed(p.code))
     .map((p) => {
       const children = (table, fields = "") =>
         db
@@ -54,7 +59,7 @@ function listProjects({ db, config }, actor, projectId = "all") {
               table +
               " WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY code",
           )
-          .all(actor.companyId, p.code);
+          .all(companyId, p.code);
       return {
         ...p,
         wbs: children("proj_wbs", ",number"),

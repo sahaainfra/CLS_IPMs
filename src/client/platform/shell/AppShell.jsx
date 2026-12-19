@@ -175,7 +175,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         ...((menu?.paths ?? []).includes("/core/home")
           ? ["ff.core.p0103"]
           : []),
-        ...(hasPath("/iam/home") ? ["ff.iam.p0203"] : []),
+        ...(hasPath("/welcome") || hasPath("/iam/home") ? ["ff.iam.p0203"] : []),
       ]
     : roles[role];
   const [modal, setModal] = useState("");

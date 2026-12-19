@@ -22,6 +22,6 @@ export const iam = [
   path,
   ...(path === "/iam/home" ? { Page, icon: "settings" } : {}),
   label,
-  permission: key === "home" ? key : key + ".view",
-  flag: key === "iam.user" ? "ff.iam.p0203" : "",
+  permission: key === "home" ? "iam.session.view" : key + ".view",
+  flag: "ff.iam.p0203",
 }));

@@ -1,3 +1,5 @@
+import {directoryPage,requiresMfa} from "./directory.js";
+import { accountPage, roleRows, saveProfile, scope } from "./account.js";
 import { iamHome } from "./home.js";
 import { readAccess } from "./access.js";
 import { passwordPolicy, passwordRules } from "../../../shared/password.js";
@@ -58,6 +60,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
   const { get, run } = records;
   const dummy = hash(token());
   function perform(req, res, action, permission) {
+    if (action === "profile") return { data: saveProfile(db,req,iso(clock())) };
     const body = req.body ?? {};
     if (
       action === "reset" &&
@@ -211,15 +214,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       return raw;
     }
     function mandatory() {
-      return (
-        identity(db, user).roles.some((r) =>
-          ["DIR", "CFO", "ACCMGR"].includes(r.code),
-        ) ||
-        !!get(
-          "SELECT require_mfa FROM iam_factor_policy WHERE company_id=? AND deleted_at IS NULL",
-          user.company_id,
-        )?.require_mfa
-      );
+      return requiresMfa(db,identity(db,user));
     }
     function sendOtp(channel, verified = false, remember = false) {
       const to = user?.[channel === "sms" ? "mobile" : "email"];
@@ -620,6 +615,15 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
     }
   }
   return (req, res, action, permission) => {
+    if(action.startsWith("directory:")){
+      const projects=scope(db,config,req.actor,permission,req.query.projectId);
+      return directoryPage(db,req.actor,projects,action.slice(10));
+    }
+    if (["account","roles","profile"].includes(action)) {
+      const projects=scope(db,config,req.actor,permission,req.query.projectId);
+      if(action==="roles")return roleRows(db,req.actor,projects);
+      if(action==="account")return accountPage(db,req,projects,clock(),records.device(digest(cookie(req,"cls_device")),clock()));
+    }
     if (action === "home")
       return iamHome({ db, config, clock }, req.actor, req.query.projectId, req.query.view);
     if (action === "access") return readAccess({ db, config }, req.actor, req.query.projectId);
@@ -630,7 +634,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       if (!/^[a-zA-Z0-9_-]{1,128}$/.test(key))
         return fail(422, "Invalid idempotency key");
       const now = clock();
-      const id = digest("write:" + action + ":" + key);
+      const id = digest("write:" + action + ":" + (action === "profile" ? req.actor.userId + ":" : "") + key);
       if (get("SELECT 1 FROM iam_limits WHERE id=? AND expires_at>?", id, now))
         return fail(409, "Already processed");
       const result = perform(req, res, action, permission);

@@ -76,6 +76,9 @@ export const registry = [
     routePrefix: "/iam",
     tables: [
       "iam_users",
+      "iam_profiles",
+      "iam_project_directory",
+      "iam_designations",
       "iam_project_accounts",
       "iam_account_roles",
       "iam_access_requests",

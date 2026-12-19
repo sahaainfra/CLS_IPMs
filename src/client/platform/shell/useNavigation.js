@@ -16,7 +16,7 @@ export function useServerData(
     const run = () =>
       api(path, {
         project,
-        query: q === undefined ? undefined : { q },
+        query: typeof q === "object" ? q : q === undefined ? undefined : { q },
         signal: controller.signal,
       })
         .then((data) => {
@@ -31,7 +31,7 @@ export function useServerData(
           window.addEventListener("online", run, { once: true });
         else run();
       },
-      q === undefined ? 0 : 150,
+      typeof q === "string" ? 150 : 0,
     );
     return () => {
       clearTimeout(timer);

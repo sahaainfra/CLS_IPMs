@@ -36,6 +36,11 @@ export const accessProjects = [
     return {
       projectId,
       manager,
+      directory: {
+        director: userId("Ravi S"),
+        cost: "Material and inventory",
+        profit: "Contract revenue",
+      },
       accounts: Array.from({ length: count }, (_, i) => ({
         code: "ACCOUNT-" + String(i + 1).padStart(3, "0"),
         user: users[i] ? userId(users[i][0]) : null,

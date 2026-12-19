@@ -34,6 +34,15 @@ everySize("Users and access", async (page, w) => {
       name,
       ".adminView button,.adminView input,.adminView select",
     );
+    if (process.env.IAM_PAGES === "27-iam" && name === "home") {
+      const folder = "audit-reports/fresh-ui/27-iam/";
+      await page.screenshot({ path: folder + "home-" + w + ".png" });
+      await page.screenshot({
+        path: folder + "home-full-" + w + ".png",
+        fullPage: true,
+        style: ".frame{position:relative}.frame .bottom{position:absolute}",
+      });
+    }
     if (process.env.IAM_SHOTS) {
       await page.screenshot({
         path: "audit-reports/fresh-ui/029/" + name + "-viewport-" + w + ".png",

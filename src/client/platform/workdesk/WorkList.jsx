@@ -12,6 +12,7 @@ export function Status({ row }) {
 export function WorkRow({
   row,
   selected = false,
+  expanded = undefined,
   onClick,
   onKeyDown = undefined,
 }) {
@@ -19,6 +20,7 @@ export function WorkRow({
     <button
       className="workRow"
       aria-current={selected}
+      aria-expanded={expanded}
       onClick={onClick}
       onKeyDown={onKeyDown}
     >
@@ -29,10 +31,12 @@ export function WorkRow({
       </span>
       <span>
         <Status row={row} />
-        <span className="muted">
-          {row.date || due(row.offset)}
-          {row.date && row.owner && " · " + row.owner}
-        </span>
+        {(row.date || expanded === undefined) && (
+          <span className="muted">
+            {row.date || due(row.offset)}
+            {row.date && row.owner && " · " + row.owner}
+          </span>
+        )}
       </span>
     </button>
   );

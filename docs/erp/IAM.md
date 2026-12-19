@@ -74,3 +74,19 @@ Set ERP_DEMO_SEED=true and DEMO_PASSWORD in the private environment before the f
 Account observations record the date of the security review, the last sign-in date and two-step status. Accounts without a linked identity cannot authenticate. Membership in this register grants no role. The 60-day cutoff is inclusive. The request total includes grants and reviews and excludes removals. All three types appear in the work list.
 
 The seed uses the SYSADM `iam.access.create` permission and the IAM number series. The initial requested stage precedes submission. The IAM_ACCESS workflow then requires the project manager and the IT administrator. The existing protocol stores returns, resubmissions and decisions. A decision on a demonstration record never changes a login or grants a real financial entitlement.
+
+## Dashboard and directory
+
+The following routes use the `/api/v1/iam` prefix, the existing `ff.iam.p0203` gate and the caller’s company. Supply a permitted project code as `projectId` or use `all` for the caller's available scope.
+
+| Route | Permission | Data |
+| --- | --- | --- |
+| GET /home | iam.user.view | Project dashboard. Access requests require iam.assignment.view. Use view=users for account observations. |
+| GET /account | iam.session.view | Choose welcome, profile, security or sessions with the view parameter. Personal data always belongs to the caller. |
+| POST /profile | iam.session.view | Send name, phone, email, version and an Idempotency-Key header. Read the initial version from GET /account?view=profile. Stale versions and duplicate keys return 409. |
+| GET /roles | iam.role.view | Role membership counts by project, including company-level assignments. |
+| GET /assignments and /effective-access | iam.assignment.view | Active assignments and permission keys granted by those roles. Feature availability still depends on flags. |
+| GET /policy and /login-history | iam.security.view | Company policy and events for users in scope. An observation records a last sign-in date only. A security audit event includes a timestamp. |
+| GET /organisation, /projects, /org-chart and /cost-centres | org.view | Project sites, designation catalogue, reporting lead and centre descriptions. |
+
+Display preferences are separate from verified mobile and email channels. A profile save records changed field names and versions in the audit log. Security reads exclude authenticator seeds, backup codes, session IDs and password material.
