@@ -1,3 +1,4 @@
+import { licenceId } from "./repository.js";
 import { can } from "../../platform/authz/index.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { isEnabled } from "../core/flags.js";
@@ -21,7 +22,12 @@ function workItem(r, project, day) {
   const to = destinations[r.kind];
   const params = new URLSearchParams({
     project,
-    id: r.kind === "onboarding" ? r.subject : r.code,
+    id:
+      r.kind === "onboarding"
+        ? r.subject
+        : r.kind === "leave" && r.code === r.number
+          ? r.docId
+          : r.code,
   });
   if (r.kind === "proof") params.set("q", "Missing ID");
   if (r.kind === "designation") params.set("q", "Without designation");
@@ -77,7 +83,7 @@ function projectData(deps, actor, projectId, asOf) {
     .slice(0, 10);
   const alerts = db
     .prepare(
-      `SELECT e.category,e.document_name AS document,e.expires_on AS expires,
+      `SELECT e.id AS expiryId,e.category,e.document_name AS document,e.expires_on AS expires,
  coalesce(p.name,e.contractor) AS name,e.person_code AS person,e.project_id AS project
  FROM hr_expiries e LEFT JOIN hr_people p ON p.company_id=e.company_id AND p.project_id=e.project_id AND p.code=e.person_code AND p.deleted_at IS NULL
  WHERE e.company_id=? AND e.project_id=? AND e.deleted_at IS NULL AND e.expires_on<=?
@@ -87,6 +93,7 @@ function projectData(deps, actor, projectId, asOf) {
     .filter((a) => workers || a.category !== "contractor")
     .map((a) => ({
       ...a,
+      expiryId: licenceId(a.expiryId),
       state:
         a.expires < day
           ? "Expired"

@@ -2,11 +2,11 @@ import { useState, Suspense } from "react";
 import { hr } from "./index";
 import { projects } from "../ui/home/homeConfig";
 import { roster } from "./people";
-import { Directory, NewPerson, Designations } from "./Directory";
+import { Designations } from "./Directory";
 import { StaffPages } from "./StaffPages";
 import { hrText } from "./home/labels";
 import { PunchPage } from "./PunchPage";
-import { forms, links, samples, records, settings, matrix } from "./catalog";
+import { forms, links, samples, records, settings } from "./catalog";
 import { WorkList, Status } from "../../platform/workdesk/WorkList";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { filterRows } from "../../platform/workdesk/workFilters";
@@ -155,7 +155,7 @@ function Register({ route, page, store, go, authenticated, t }) {
         </div>
       </dl>
       {row.meta}
-      {[7, 10, 28, 32, 60, 67, 72, 76].includes(page) && (
+      {[7, 10, 28, 60, 67, 72, 76].includes(page) && (
         <StepBar
           steps={["Request", "Manager", "HR", "Done"]}
           current={
@@ -200,29 +200,6 @@ function Register({ route, page, store, go, authenticated, t }) {
             </p>
           </section>
         ))
-      ) : matrix.includes(page) ? (
-        <div className="panel padBox matrix" data-no-cards>
-          <table>
-            <thead>
-              <tr>
-                <th>Team member</th>
-                <th>Project</th>
-                <th>Details</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>{r.title}</td>
-                  <td>{r.date}</td>
-                  <td>{r.meta}</td>
-                  <td>{r.label}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       ) : records.includes(page) ? (
         <>
           <select
@@ -311,7 +288,7 @@ export function HrPage({
         </div>
       </div>
     );
-  const live = !organisation && active.id >= 1 && active.id <= 18;
+  const live = !organisation && active.id >= 1 && active.id <= 60;
   const list =
     !organisation && (active.id === 0 || live)
       ? []
@@ -404,22 +381,14 @@ export function HrPage({
           {error && (
             <p role="alert">Browser storage full. Free space and try again.</p>
           )}
-          {page === 19 ? (
-            <PunchPage key={route.project} sites={sites} {...props} />
-          ) : page === 38 ? (
-            <NewPerson {...props} />
-          ) : forms[page] ? (
+          {forms[page] ? (
             <Draft {...props} />
-          ) : [23, 24, 25, 37, 39, 43].includes(page) ? (
-            <Directory {...props} />
           ) : (
             <Register {...props} authenticated={authenticated} t={t} />
           )}
           <div className="chips">
             <button onClick={() => go("/hr/home")}>Staff and HR</button>
-            {(!samples[page] ||
-              matrix.includes(page) ||
-              settings.includes(page)) &&
+            {(!samples[page] || settings.includes(page)) &&
               links[page]?.map((i) => (
                 <button key={i} onClick={() => go(hr[i].path)}>
                   {t(hr[i].label)}

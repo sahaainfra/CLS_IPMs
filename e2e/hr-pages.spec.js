@@ -64,42 +64,6 @@ test("HR routes everySize", async ({ page }) => {
   }
   expect(errors).toEqual([]);
 });
-test("punch consent and site boundary", async ({ page }) => {
-  await page.goto(base + "/att/punch");
-  const punch = page.getByRole("button", { name: "Punch In", exact: true });
-  await expect(punch).toBeVisible();
-  await expect(punch).toBeDisabled();
-  await page.getByRole("checkbox").check();
-  await page
-    .locator(".punch input[type=file]")
-    .setInputFiles("audit-reports/fresh-ui/step-01-login/credentials-360.png");
-  await expect(page.getByAltText("Selfie preview")).toBeVisible({
-    timeout: 15000,
-  });
-  await punch.click();
-  await expect(page.getByAltText("Selfie preview")).toHaveCount(0);
-  await page.getByLabel("Punch site").selectOption("NH44-B");
-  await page.getByText("Simulate outside site").click();
-  await expect(punch).toBeDisabled();
-  await page.getByText("Simulate inside site").click();
-  await punch.click();
-  await expect(
-    page.getByRole("button", { name: "Punch Out", exact: true }),
-  ).toBeVisible();
-});
-test("leave dates and local draft", async ({ page }) => {
-  await page.goto(base + "/leave/apply");
-  await page.getByLabel("Leave type", { exact: true }).fill("Annual");
-  await page.getByLabel("From", { exact: true }).fill("2026-12-22");
-  await page.getByLabel("Until", { exact: true }).fill("2026-12-21");
-  await page.getByLabel("Reason", { exact: true }).fill("Travel");
-  await page.getByText("Save draft").click();
-  await expect(page.getByRole("alert")).toContainText("End date");
-  await page.getByLabel("Until", { exact: true }).fill("2026-12-23");
-  await page.getByText("Save draft").click();
-  await expect(page.locator(".detail:visible")).toContainText("Travel");
-});
-
 import { projectSession, projectServer } from "./two-projects-fixture";
 import { review } from "./frame-review";
 import { parseEnv } from "node:util";
@@ -117,6 +81,542 @@ test.describe("Live HR", () => {
         fixture.close();
       }
     },
+  });
+  for (const [start, title] of [
+    [43, "Self service"],
+    [49, "Training"],
+    [55, "Performance"],
+  ]) {
+    everySize(
+      title + " HR pages " + start + " to " + (start + 5),
+      async (page, w) => {
+        await projectSession(page, "suresh.k");
+        const root = page.locator(".staffPages");
+        for (const { id, path, label } of hr.slice(start, start + 6)) {
+          await page.goto("/?width=" + w + "#" + path + "?project=all");
+          await expect(root.locator("h1")).toHaveText(label);
+          const desk = root.locator(".developmentDesk");
+          await expect(desk.locator("article").first()).toBeVisible();
+          await expect(desk).toContainText(
+            [
+              "W1035",
+              "Employment letter",
+              "08:00",
+              "Emergency contact",
+              "Employment letter",
+              "Harish M",
+              "Bridge safety",
+              "Participants",
+              "Rigging",
+              "Advanced",
+              "Completed",
+              "Booked",
+              "Mandatory",
+              "94%",
+              "88%",
+              "Update progress",
+              "Q4 2026",
+              "Q4 2026",
+            ][id - 43],
+          );
+          if (id === 48) {
+            await expect(desk).toContainText("E1001");
+            await expect(desk).not.toContainText("undefined");
+          }
+          if (id !== 43 && id !== 48)
+            await expect(desk).toContainText("NH44-B");
+          await review(
+            page,
+            w,
+            path,
+            ".staffPages button,.staffPages input,.staffPages select,.staffPages summary",
+          );
+          if (process.env.DEVELOPMENT_SHOTS)
+            await page.screenshot({
+              path:
+                "audit-reports/fresh-ui/0" +
+                (42 + Math.floor((id - 43) / 6)) +
+                "/" +
+                id +
+                "-" +
+                w +
+                ".png",
+            });
+        }
+      },
+    );
+  }
+  test("employee services print, save personal requests and maintain training and performance", async ({
+    page,
+  }) => {
+    test.setTimeout(100000);
+    page.setDefaultTimeout(15000);
+    await projectSession(page, "swathi.g");
+    const open = (id) => page.goto("/#" + hr[id].path + "?project=LVR-A");
+    const root = page.locator(".staffPages");
+    const click = (name) =>
+      root.getByRole("button", { name, exact: true }).first().click();
+    const field = (name) =>
+      root.locator(".developmentForm [name=" + name + "]");
+    const fill = async (values) => {
+      for (const [key, value] of Object.entries(values))
+        await field(key).fill(value);
+    };
+    await open(43);
+    await expect(root.locator(".identityCards article")).toHaveCount(8);
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator(".cardPrint article").first()).toBeVisible();
+    await expect(page.locator(".frame")).toBeHidden();
+    await page.emulateMedia({ media: "screen" });
+    await open(46);
+    await click("New request");
+    await fill({ title: "Address", value: "Site 2", details: "Relocation" });
+    await click("Save draft");
+    await expect(root).toContainText("Site 2");
+    await click("Edit");
+    await fill({ value: "Site 3" });
+    await click("Save draft");
+    await expect(root).toContainText("Site 3");
+    await click("Submit for approval");
+    await expect(root.locator(".protocol")).toContainText("Address");
+    await page.reload();
+    await expect(root).toContainText("Submitted");
+    await open(47);
+    await click("New request");
+    await fill({
+      title: "Service letter",
+      details: "Travel",
+      day: "2027-01-20",
+    });
+    await click("Save draft");
+    await expect(root).toContainText("Service letter");
+    await open(50);
+    await click("Schedule session");
+    await field("course").selectOption({ index: 1 });
+    await fill({ details: "Hall B", day: "2026-12-15" });
+    await click("Save changes");
+    await expect(root).toContainText("Hall B");
+    await click("Record attendance");
+    await field("person").selectOption("E1001");
+    await field("outcome").selectOption("Completed");
+    await field("skill").selectOption("Advanced");
+    await click("Save changes");
+    await expect(root.locator("details")).toContainText("Harish M");
+    await open(53);
+    await expect(root.locator("dd").nth(1)).toHaveText("3");
+    await open(58);
+    await click("Update progress");
+    await fill({ achieved: "96.5" });
+    await click("Save changes");
+    await expect(root).toContainText("97%");
+    await open(59);
+    await click("New appraisal");
+    await field("person").selectOption("E1001");
+    await fill({ title: "Q1 2027", details: "Quality review" });
+    await click("Save draft");
+    await expect(root).toContainText("Quality review");
+    await click("Submit for approval");
+    await expect(root.locator(".protocol")).toContainText("Q1 2027");
+    await open(60);
+    await expect(root).toContainText("Q1 2027");
+  });
+  everySize("Labour pages 37 to 42", async (page, w) => {
+    await projectSession(page, "suresh.k");
+    const root = page.locator(".staffPages");
+    for (const { id, path, label } of hr.slice(37, 43)) {
+      await page.goto("/?width=" + w + "#" + path + "?project=all");
+      await expect(root.locator("h1")).toHaveText(label);
+      await expect(root).toContainText(
+        [
+          "W1035",
+          "Save worker",
+          "Document checklist",
+          "Krishna Labour",
+          "Update licence",
+          "Daily minimum",
+        ][id - 37],
+      );
+      if ([38, 40, 42].includes(id))
+        await expect(root).toContainText(
+          id === 38 ? "NH-44 Bridge Package" : "NH44-B",
+        );
+      await review(
+        page,
+        w,
+        path,
+        ".staffPages button,.staffPages input,.staffPages select,.staffPages summary",
+      );
+      if (process.env.LABOUR_SHOTS)
+        await page.screenshot({
+          path:
+            "audit-reports/fresh-ui/041/" +
+            [
+              "workers",
+              "register",
+              "worker",
+              "contractors",
+              "compliance",
+              "wages",
+            ][id - 37] +
+            "-" +
+            w +
+            ".png",
+        });
+    }
+  });
+  test("worker registration, proof filter, contractor renewal and wage submission", async ({
+    page,
+  }) => {
+    test.setTimeout(90000);
+    page.setDefaultTimeout(12000);
+    await projectSession(page, "suresh.k");
+    const root = page.locator(".staffPages");
+    const click = (name) =>
+      root.getByRole("button", { name, exact: true }).click();
+    const fill = (name, v) => root.locator("[name=" + name + "]").fill(v);
+    await page.goto("/#/labour/workers?project=NH44-B");
+    await click("Missing ID");
+    await expect(root).toContainText("4 people");
+    await click("Register Worker");
+    await fill("name", "New worker");
+    await fill("trade", "Fitter");
+    await root.locator("[name=projectId]").selectOption("NH44-B");
+    await root.locator("[name=kind]").selectOption("Subcontract");
+    await root.locator("[name=gang]").selectOption("Krishna Labour");
+    await fill("joined", "2026-12-19");
+    await click("Save worker");
+    await expect(root).toContainText("Document checklist");
+    await click("Edit");
+    await fill("trade", "Welder");
+    await click("Save changes");
+    await expect(root).toContainText("Welder");
+    await page.reload();
+    await expect(root).toContainText("Welder");
+    await page.goto("/#/hr/home?project=NH44-B");
+    await page
+      .locator(".expiry .workRow")
+      .filter({ hasText: "Krishna Labour" })
+      .click();
+    await expect(root).toContainText("Krishna Labour");
+    await page.goto("/#/labour/contractors?project=NH44-B");
+    await root
+      .locator(".workRow")
+      .filter({ hasText: "Krishna Labour" })
+      .click();
+    await click("Update licence");
+    await fill("expires", "2027-12-01");
+    await click("Save licence");
+    await expect(root).toContainText("2027-12-01");
+    await click("View workers");
+    await expect(root).toContainText("99 people");
+    await projectSession(page, "swathi.g");
+    await page.goto("/#/labour/wages?project=NH44-B");
+    await click("New rate");
+    await fill("name", "Welder");
+    await fill("skill", "Skilled");
+    await fill("effective", "2027-01-01");
+    await fill("daily", "860.50");
+    await fill("minimum", "790");
+    await click("Save draft");
+    await click("Edit");
+    await fill("daily", "875.25");
+    await click("Save draft");
+    await expect(root).toContainText("875.25");
+    await click("Submit for approval");
+    await expect(root.locator(".protocol")).toContainText("Welder");
+    await page.reload();
+    await expect(root).toContainText("Submitted");
+  });
+  test("leave dates and saved draft", async ({ page }) => {
+    await projectSession(page, "suresh.k");
+    await page.goto("/#/leave/apply?project=LVR-A");
+    await page.locator(".requestForm [name=person]").selectOption("E1001");
+    await page.getByLabel("Leave type", { exact: true }).fill("Annual");
+    await page.getByLabel("From", { exact: true }).fill("2026-12-22");
+    await page.getByLabel("Until", { exact: true }).fill("2026-12-21");
+    await page.getByLabel("Reason", { exact: true }).fill("Travel");
+    await page.getByText("Save draft").click();
+    await expect(page.getByRole("alert")).toContainText("End date");
+    await page.getByLabel("Until", { exact: true }).fill("2026-12-23");
+    await page.getByText("Save draft").click();
+    await expect(page.locator(".requestRecord")).toContainText("Travel");
+    await page.reload();
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.locator("[name=reason]").fill("Annual travel");
+    await page.getByText("Save draft").click();
+    await expect(page.locator(".requestRecord")).toContainText("Annual travel");
+    await page.getByText("Submit for approval").click();
+    await expect(page.locator(".protocol")).toContainText("LEV-");
+  });
+
+  everySize("Leave pages 31 to 36", async (page, w) => {
+    await projectSession(page, "suresh.k");
+    const root = page.locator(".staffPages");
+    for (const { id, path, label } of hr.slice(31, 37)) {
+      await page.goto("/?width=" + w + "#" + path + "?project=all");
+      await expect(root.locator("h1")).toHaveText(label);
+      const desk = root.locator(".leaveDesk");
+      await expect(desk).toContainText(
+        [
+          "Annual leave",
+          "Kiran J",
+          "Swathi G",
+          "Days left",
+          "Casual leave",
+          "Review balances",
+        ][id - 31],
+      );
+      if (id !== 34) await expect(desk).toContainText("NH44-B");
+      await review(
+        page,
+        w,
+        path,
+        ".staffPages button,.staffPages input,.staffPages select,.staffPages summary",
+      );
+      if (process.env.LEAVE_SHOTS)
+        await page.screenshot({
+          path:
+            "audit-reports/fresh-ui/040/" +
+            ["my", "approvals", "calendar", "balances", "types", "year-end"][
+              id - 31
+            ] +
+            "-" +
+            w +
+            ".png",
+        });
+    }
+  });
+  test("leave drilldown, calendar, rule draft and year-end submission", async ({
+    page,
+  }) => {
+    await projectSession(page, "suresh.k");
+    const desk = page.locator(".leaveDesk");
+    await page.goto("/#/leave/approvals?project=LVR-A&id=HR-2");
+    await expect(desk.locator(".protocol")).toContainText("LEV-");
+    await page.goto("/#/leave/my?project=NH44-B");
+    await desk.locator(".workRow").first().click();
+    await desk.getByText("Open draft").click();
+    await expect(page.locator(".requestRecord")).toContainText("E2003");
+    await page.goto("/#/leave/calendar?project=all");
+    await desk.locator("input[type=month]").fill("2025-01");
+    await expect(desk).toContainText("No matching records");
+    await page.goto("/#/leave/types?project=LVR-A");
+    await desk.getByText("New leave type").click();
+    const form = page.locator(".leaveRule");
+    await form.locator("[name=name]").fill("Study leave");
+    await form.locator("[name=days]").fill("4.5");
+    await form.getByText("Save draft").click();
+    await expect(desk).toContainText("Study leave");
+    await page.reload();
+    await desk.locator(".workRow").filter({ hasText: "Study leave" }).click();
+    await desk.getByText("Edit", { exact: true }).click();
+    await form.locator("[name=cap]").fill("1.5");
+    await form.getByText("Save draft").click();
+    await expect(desk).toContainText("Carry-forward cap 1.5");
+    await projectSession(page, "swathi.g");
+    await page.goto("/#/leave/year-end?project=NH44-B&year=2026");
+    await desk.getByText("Submit for approval").click();
+    await desk.getByText("Confirm", { exact: true }).click();
+    await expect(desk.locator(".protocol")).toContainText("NH44-B");
+    await page.reload();
+    await expect(desk.locator(".protocol")).toContainText("2026");
+  });
+  everySize("Attendance and leave pages 25 to 30", async (page, w) => {
+    await projectSession(page, "suresh.k");
+    const root = page.locator(".staffPages");
+    for (const { id, path, label } of hr.slice(25, 31)) {
+      await page.goto("/?width=" + w + "#" + path + "?project=all");
+      await expect(root.locator("h1")).toHaveText(label);
+      await expect(root).toContainText(
+        [
+          "498 records",
+          "Kiran J",
+          "Padma L",
+          "Regularisation Request",
+          "Pending requests",
+          "Annual leave",
+        ][id - 25],
+      );
+      if ([26, 27, 28, 30].includes(id))
+        await expect(root.locator(".requestRows")).toContainText("NH44-B");
+      if (id === 29)
+        await expect(root.locator(".periodDesk article")).toHaveCount(2);
+      await review(
+        page,
+        w,
+        path,
+        ".staffPages button,.staffPages input,.staffPages select,.staffPages summary",
+      );
+      if (process.env.REQUEST_SHOTS)
+        await page.screenshot({
+          path:
+            "audit-reports/fresh-ui/039/" +
+            [
+              "daily",
+              "regularisation",
+              "overtime",
+              "approvals",
+              "period",
+              "leave",
+            ][id - 25] +
+            "-" +
+            w +
+            ".png",
+        });
+    }
+  });
+  test("attendance requests persist and open approval history", async ({
+    page,
+  }) => {
+    await projectSession(page, "suresh.k");
+    for (const id of [26, 27]) {
+      await page.goto("/#" + hr[id].path + "?project=NH44-B");
+      const form = page.locator(".requestForm");
+      await form.locator("[name=person]").selectOption("E2002");
+      await form.locator("[name=start]").fill("2026-12-16");
+      if (id === 26) {
+        await form.locator("[name=arrival]").fill("20:05");
+        await form.locator("[name=departure]").fill("05:15");
+      } else await form.locator("[name=hours]").fill("1.25");
+      await form.locator("[name=reason]").fill("Night inspection");
+      await form.getByText("Save draft").click();
+      await expect(page.locator(".requestRecord")).toContainText(
+        "Night inspection",
+      );
+      await page.reload();
+      await expect(page.locator(".requestRecord")).toContainText(
+        id === 26 ? "20:05" : "1.25",
+      );
+    }
+    await page.goto("/#/att/approvals?project=LVR-A");
+    await page
+      .locator(".requestRows .workRow")
+      .filter({ hasText: "Kiran J" })
+      .click();
+    await expect(page.locator(".protocol")).toContainText("ATT-");
+    await page.goto("/#/att/daily?project=LVR-A&q=E1003");
+    await page.locator(".staffPages input[type=date]").fill("2026-12-17");
+    await expect(page.locator(".punchResults")).toContainText("08:04");
+  });
+  test("period lock and reopen persist after confirmation", async ({
+    page,
+  }) => {
+    await projectSession(page, "suresh.k");
+    for (const direction of ["in", "out"]) {
+      const result = await page.request.post("/api/v1/hr/kiosk", {
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+        data: {
+          projectId: "LVR-A",
+          person: "E1004",
+          day: "2026-11-06",
+          direction,
+          time: direction === "in" ? "08:00" : "17:00",
+        },
+      });
+      expect(result.status()).toBe(200);
+    }
+    await page.goto("/#/att/lock?project=LVR-A&month=2026-11");
+    const desk = page.locator(".periodDesk");
+    for (const [action, state] of [
+      ["Lock period", "Locked"],
+      ["Reopen period", "Open"],
+    ]) {
+      await desk.getByRole("button", { name: action, exact: true }).click();
+      await desk.getByRole("button", { name: "Confirm" }).click();
+      await expect(desk.locator(".status")).toHaveText(state);
+      await page.reload();
+      await expect(desk.locator(".status")).toHaveText(state);
+    }
+  });
+  test("punch consent and site boundary", async ({ page }) => {
+    await projectSession(page, "suresh.k");
+    await page.goto("/#/att/punch?project=LVR-A");
+    const punch = page.getByRole("button", { name: "Punch In", exact: true });
+    await expect(punch).toBeVisible();
+    await expect(punch).toBeDisabled();
+    await page.getByRole("checkbox").check();
+    await page
+      .locator(".punch input[type=file]")
+      .setInputFiles(
+        "audit-reports/fresh-ui/step-01-login/credentials-360.png",
+      );
+    await expect(page.getByAltText("Selfie preview")).toBeVisible({
+      timeout: 15000,
+    });
+    await punch.click();
+    await expect(page.getByAltText("Selfie preview")).toHaveCount(0);
+    await page.getByLabel("Punch site").selectOption("NH44-B");
+    await expect(page.locator(".punch")).toContainText("NH-44 Bridge Package");
+    await page.getByText("Simulate outside site").click();
+    await expect(punch).toBeDisabled();
+    await page.getByText("Simulate inside site").click();
+    await punch.click();
+    await expect(
+      page.getByRole("button", { name: "Punch Out", exact: true }),
+    ).toBeVisible();
+  });
+
+  everySize("Attendance pages 19 to 24", async (page, w) => {
+    await projectSession(page, "suresh.k");
+    for (const { id, path, label } of hr.slice(19, 25)) {
+      await page.goto("/?width=" + w + "#" + path + "?project=all");
+      const root = page.locator(".staffPages");
+      await expect(root.locator("h1")).toHaveText(label);
+      const list = root.locator(".punchResults");
+      await expect(list).toContainText(
+        [
+          "Suresh K",
+          "Own workers",
+          "Kiran J",
+          "Late arrival",
+          "Present",
+          "recorded days",
+        ][id - 19],
+      );
+      if (id === 22) await expect(list).toContainText("Missing out punch");
+      if (id >= 23) await expect(root).toContainText("498 records");
+      await review(
+        page,
+        w,
+        path,
+        ".staffPages button,.staffPages input:not([hidden]),.staffPages select,.staffPages summary",
+      );
+      if (process.env.PUNCH_SHOTS)
+        await page.screenshot({
+          path:
+            "audit-reports/fresh-ui/038/" +
+            ["punch", "crew", "kiosk", "anomalies", "today", "monthly"][
+              id - 19
+            ] +
+            "-" +
+            w +
+            ".png",
+        });
+    }
+  });
+  test("crew and kiosk events persist and feed the monthly register", async ({
+    page,
+  }) => {
+    await projectSession(page, "suresh.k");
+    for (const group of [true, false]) {
+      await page.goto("/#" + hr[group ? 20 : 21].path + "?project=LVR-A");
+      const form = page.locator(".punchEntry");
+      await form
+        .locator(group ? "[name=headcount]" : "[name=person]")
+        .fill(group ? "16" : "E1001");
+      await form.locator("[name=day]").fill("2026-12-15");
+      await form.locator("[name=time]").fill("08:12");
+      await form.getByText("Save punch").click();
+      await expect(page.locator(".punchResults")).toContainText("2026-12-15");
+      await page.reload();
+      await expect(page.locator(".punchResults")).toContainText(
+        group ? "16 workers" : "Harish M",
+      );
+    }
+    await page.goto("/#/att/register?project=LVR-A&q=E1001&month=2026-12");
+    await expect(page.locator(".punchResults")).toContainText(
+      "2 / 2 recorded days",
+    );
   });
   everySize("Onboarding and attendance pages 13 to 18", async (page, w) => {
     await projectSession(page, "suresh.k");

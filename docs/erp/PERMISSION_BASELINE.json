@@ -148,6 +148,10 @@
   ],
   "hr.recruitment.manage": ["HRMGR", "PAY"],
   "hr.attendance.manage": ["HRMGR", "PAY"],
+  "hr.labour.manage": ["HRMGR", "PAY"],
+  "hr.training.manage": ["HRMGR", "PAY"],
+  "hr.performance.manage": ["HRMGR", "PAY"],
+  "hr.self.request": ["HRMGR", "PAY"],
   "hr.employee.create": [
     "HRMGR"
   ],

@@ -57,8 +57,9 @@ export function paginate(rows, query, extra) {
   };
 }
 export function readStaff(deps, actor, action, query, id) {
+  const worker = ["workers", "worker", "workerOptions"].includes(action);
   const { db } = deps,
-    right = action === "options" ? manage : view;
+    right = worker ? "hr.worker.view" : action === "options" ? manage : view;
   guard(deps, actor, right);
   const params = parseQuery(query);
   const { projectId, q, designation, sort, group, chip } = params;
@@ -68,6 +69,16 @@ export function readStaff(deps, actor, action, query, id) {
     .filter((p) => can(actor, manage, { projectId: p.code }))
     .map((p) => p.code);
   const common = { projects, editable };
+  if (worker) {
+    common.contractors = projects.flatMap((p) =>
+      db
+        .prepare(
+          "SELECT DISTINCT contractor AS name, project_id AS project FROM hr_expiries WHERE company_id=? AND project_id=? AND category='contractor' AND deleted_at IS NULL ORDER BY contractor",
+        )
+        .all(company, p.code),
+    );
+    if (action === "workerOptions") return { data: common };
+  }
   if (action === "overview") {
     const home = hrHome(deps, actor, projectId);
     let rows = projects
@@ -147,17 +158,21 @@ export function readStaff(deps, actor, action, query, id) {
       { ...common, owners, chips, byProject },
     );
   }
-  const designations = db
-    .prepare(
-      "SELECT code,name,grade,level FROM iam_designations WHERE company_id=? AND deleted_at IS NULL ORDER BY name",
-    )
-    .all(company);
+  const designations = worker
+    ? []
+    : db
+        .prepare(
+          "SELECT code,name,grade,level FROM iam_designations WHERE company_id=? AND deleted_at IS NULL ORDER BY name",
+        )
+        .all(company);
   if (action === "options") return { data: { ...common, designations } };
-  if (action === "employee" && id) check(valid(id), 422, "Invalid code");
+  if (["employee", "worker"].includes(action) && id)
+    check(valid(id), 422, "Invalid code");
   let rows = projects.flatMap(({ code }) => {
     const includeWorkers =
-      action === "workforce" &&
-      can(actor, "hr.worker.view", { projectId: code });
+      worker ||
+      (action === "workforce" &&
+        can(actor, "hr.worker.view", { projectId: code }));
     const canAttach =
       editable.includes(code) &&
       can(actor, "core.file.attach", { projectId: code }) &&
@@ -167,20 +182,26 @@ export function readStaff(deps, actor, action, query, id) {
       company,
       code,
       includeWorkers,
-      action === "employee" && id !== "first" ? id || params.id : "",
-    ).map((r) => {
-      if (!can(actor, "att.register.view", { projectId: code }))
-        delete r.present;
-      if (action === "workforce") delete r.docs;
-      return {
-        ...r,
-        canAttach,
-        job: r.trade || r.designation || "Without designation",
-      };
-    });
+      ["employee", "worker"].includes(action) && id !== "first"
+        ? id || params.id
+        : "",
+    )
+      .filter((r) => !worker || r.kind !== "Staff")
+      .map((r) => {
+        if (!can(actor, "att.register.view", { projectId: code }))
+          delete r.present;
+        if (action === "workforce") delete r.docs;
+        return {
+          ...r,
+          canAttach,
+          job: r.trade || r.designation || "Without designation",
+        };
+      });
   });
-  if (action === "employee") {
+  if (["employee", "worker"].includes(action)) {
     const person = rows[0];
+    if (worker && !person && id === "first")
+      return { data: { ...common, person: null } };
     check(person, 404, "Employee not found");
     const alerts = db
       .prepare(
@@ -206,7 +227,7 @@ export function readStaff(deps, actor, action, query, id) {
           ? r.present
           : q === "missing id"
             ? r.docs?.["ID proof"] === "Missing"
-            : [r.name, r.id, r.job, r.kind]
+            : [r.name, r.id, r.job, r.kind, r.gang]
                 .join(" ")
                 .toLowerCase()
                 .includes(q)),
@@ -227,7 +248,12 @@ export function writeStaff(deps, actor, action, body, key, code) {
   const input = parseWrite(action, body, key);
   const { projectId, version } = input;
   scope(db, actor, projectId, manage);
-  const employee = action.endsWith("Employee");
+  const worker = action.endsWith("Worker");
+  if (worker) {
+    guard(deps, actor, "hr.worker.view");
+    scope(db, actor, projectId, "hr.worker.view");
+  }
+  const employee = worker || action.endsWith("Employee");
   const base = employee ? "hr_people" : "hr_work",
     extension = employee ? "hr_employee_profiles" : "hr_requisitions";
   return transaction(db, () => {
@@ -248,7 +274,11 @@ export function writeStaff(deps, actor, action, body, key, code) {
     if (code) {
       check(
         before &&
-          (employee ? before.kind === "Staff" : before.kind === "hiring"),
+          (worker
+            ? before.kind !== "Staff"
+            : employee
+              ? before.kind === "Staff"
+              : before.kind === "hiring"),
         404,
         "Record not found",
       );
@@ -311,7 +341,43 @@ export function writeStaff(deps, actor, action, body, key, code) {
         .prepare("SELECT * FROM " + extension + " WHERE id=? AND company_id=?")
         .get(id, company);
     const updated = [new Date().toISOString(), actor.userId, id, company];
-    if (employee) {
+    if (worker) {
+      const { name, trade, joined, kind, gang } = input;
+      if (gang)
+        check(
+          db
+            .prepare(
+              "SELECT 1 FROM hr_expiries WHERE company_id=? AND project_id=? AND category='contractor' AND contractor=? AND deleted_at IS NULL",
+            )
+            .get(company, projectId, gang),
+          422,
+          "Select a project contractor",
+        );
+      if (!before) {
+        db.prepare(
+          "INSERT INTO hr_people(id,company_id,project_id,code,name,trade,kind,gang,id_proof,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,'Missing',?,?,?,?)",
+        ).run(
+          id,
+          company,
+          projectId,
+          code,
+          name,
+          trade,
+          kind,
+          gang,
+          ...stamp(actor),
+        );
+        insertProfile(db, actor, id, {}, key, input);
+      } else {
+        db.prepare(
+          "UPDATE hr_people SET name=?,trade=?,kind=?,gang=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
+        ).run(name, trade, kind, gang, ...updated);
+        if (!previous) insertProfile(db, actor, id);
+        db.prepare(
+          "UPDATE hr_employee_profiles SET joined_on=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
+        ).run(joined || null, ...updated);
+      }
+    } else if (employee) {
       const { name, designationId, joined } = input;
       check(
         !designationId ||

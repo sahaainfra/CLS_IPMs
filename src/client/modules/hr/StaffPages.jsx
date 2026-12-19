@@ -1,3 +1,10 @@
+import { Development } from "./Development";
+import { developmentPages } from "../../../shared/hrDevelopment";
+import { Labour, WorkerForm } from "./Labour";
+import { LeavePages } from "./LeavePages";
+import { RequestPages } from "./RequestPages";
+import { PunchPages } from "./PunchPages";
+import { links } from "./catalog";
 import { AttendancePages } from "./AttendancePages";
 import { Recruitment } from "./Recruitment";
 import { useState, useEffect, useRef } from "react";
@@ -25,6 +32,13 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
   const params = new URLSearchParams(location.hash.split("?")[1]);
   const query = {
     q: route.q,
+    ...((page >= 31 && page <= 36) || page >= 42
+      ? { id: route.id || "", year: params.get("year") || "" }
+      : {}),
+    ...(page === 25 ? { day: params.get("day") || "" } : {}),
+    ...([24, 29, 33].includes(page)
+      ? { month: params.get("month") || "" }
+      : {}),
     designation: params.get("designation") || "",
     sort: params.get("sort") || "",
     group: params.get("group") || "",
@@ -55,15 +69,43 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
     "attendance/policies",
     "attendance/policies" + detail,
     "attendance/assignments" + detail,
+    "punch",
+    "crew-punch",
+    "kiosk",
+    "anomalies",
+    "today",
+    "monthly",
+    "daily",
+    "regularisation" + detail,
+    "overtime" + detail,
+    "approvals",
+    "periods",
+    "leave" + detail,
+    "leave/my",
+    "leave/approvals",
+    "leave/calendar",
+    "leave/balances",
+    "leave/types",
+    "leave/year-end",
+    "workers",
+    "workers/options",
+    "workers/" + encodeURIComponent(id || "first"),
+    "contractors",
+    "contractors/" + encodeURIComponent(id || "first"),
+    "wages",
+    ...developmentPages.map(([, path]) => path),
   ];
   const path = "hr/" + resources[page];
   const listing =
-    [1, 2, 3, 6, 9, 11, 13, 14, 16].includes(page) || (page === 18 && !id);
+    (page >= 31 && ![38, 39, 41].includes(page)) ||
+    [1, 2, 3, 6, 9, 11, 13, 14, 16, 22, 23, 24, 25, 28].includes(page) ||
+    ([26, 27, 30].includes(page) && !id) ||
+    (page === 18 && !id);
   const { data, error } = useServerData(
     actor.userId,
     path,
     route.project || "all",
-    listing ? query : undefined,
+    listing || page === 29 ? query : undefined,
     String(attempt),
   );
   function change(values, replace = false) {
@@ -112,33 +154,39 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
   const totalPages = data ? Math.ceil(data.total / data.size) : 0;
   return (
     <>
-      {listing && (
-        <div className="hrGrid staffTools">
-          <input
-            type="search"
-            aria-label={t(
-              page === 2 || page === 3 ? "Search people" : "Search records",
-            )}
-            placeholder={t(
-              page === 2 || page === 3
-                ? "Name, code or role"
-                : "Search records",
-            )}
-            maxLength={120}
-            value={route.q}
-            onChange={(e) => change({ q: e.target.value }, true)}
-          />
-          <button
-            aria-pressed={!!query.sort}
-            onClick={() => change({ sort: query.sort ? "" : "name" })}
-          >
-            {t("Sort by name")}
-          </button>
-        </div>
-      )}
+      {listing &&
+        !(((page >= 31 && page <= 36) || page >= 42) && id) &&
+        ![26, 27, 30, 36].includes(page) && (
+          <div className="hrGrid staffTools">
+            <input
+              type="search"
+              aria-label={t(
+                page === 2 || page === 3 ? "Search people" : "Search records",
+              )}
+              placeholder={t(
+                page === 2 || page === 3
+                  ? "Name, code or role"
+                  : "Search records",
+              )}
+              maxLength={120}
+              value={route.q}
+              onChange={(e) => change({ q: e.target.value }, true)}
+            />
+            <button
+              aria-pressed={!!query.sort}
+              onClick={() => change({ sort: query.sort ? "" : "name" })}
+            >
+              {t("Sort by name")}
+            </button>
+          </div>
+        )}
       {failure && (
         <div role="alert">
-          <ApiState error={failure} t={t} />
+          {page >= 19 && ["invalid", "conflict"].includes(failure.state) ? (
+            <p>{t(failure.message)}</p>
+          ) : (
+            <ApiState error={failure} t={t} />
+          )}
           <button
             onClick={() => {
               fail(null);
@@ -167,7 +215,11 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
         <Overview {...props} />
       ) : page === 5 ? (
         <EmployeeForm {...props} />
-      ) : page <= 4 ? (
+      ) : page === 38 ? (
+        <WorkerForm {...props} />
+      ) : page === 39 && !data.person ? (
+        <p>{t("No matching people")}</p>
+      ) : page <= 4 || page === 37 || page === 39 ? (
         <Employees
           {...props}
           groups={
@@ -180,6 +232,16 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
         <Requisitions {...props} />
       ) : page <= 12 ? (
         <Recruitment {...props} />
+      ) : page >= 43 ? (
+        <Development {...props} />
+      ) : page >= 40 ? (
+        <Labour {...props} />
+      ) : page >= 31 ? (
+        <LeavePages {...props} />
+      ) : page >= 26 ? (
+        <RequestPages {...props} />
+      ) : page >= 19 ? (
+        <PunchPages {...props} />
       ) : (
         <AttendancePages {...props} />
       )}
@@ -204,7 +266,14 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
       )}
       <div className="chips">
         <button onClick={() => go(hr[0].path)}>{t("Staff and HR")}</button>
-        {(page === 2 ? [3, 37] : page === 3 ? [2] : [])
+        {(page >= 19
+          ? links[page] || []
+          : page === 2
+            ? [3, 37]
+            : page === 3
+              ? [2]
+              : []
+        )
           .filter((i) => pages.includes(hr[i]))
           .map((i) => (
             <button key={i} onClick={() => go(hr[i].path)}>

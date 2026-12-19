@@ -29,7 +29,7 @@ test("HR totals, filters, chart, launchpad and live pending approvals", async ()
     [
       "all",
       [498, 474, 6, 3],
-      [6, 3, 1, 1],
+      [8, 3, 1, 3],
       [
         [34, 18],
         [120, 60],
@@ -38,8 +38,8 @@ test("HR totals, filters, chart, launchpad and live pending approvals", async ()
       5,
       3,
     ],
-    ["LVR-A", [322, 305, 2, 1], [3, 0, 1, 1], [[34], [120], [168]], 2, 0],
-    ["NH44-B", [176, 169, 4, 2], [3, 3, 0, 0], [[18], [60], [98]], 3, 3],
+    ["LVR-A", [322, 305, 2, 1], [4, 0, 1, 2], [[34], [120], [168]], 2, 0],
+    ["NH44-B", [176, 169, 4, 2], [4, 3, 0, 1], [[18], [60], [98]], 3, 3],
   ]) {
     const query = "?projectId=" + project;
     const data = await read("hr/home" + query);
@@ -80,10 +80,10 @@ test("HR totals, filters, chart, launchpad and live pending approvals", async ()
   const all = await read("hr/home?projectId=");
   assert.deepEqual(
     all.work.map((r) => r.stepBar.at),
-    [2, 1, 3, 0, 1, 0],
+    [2, 1, 3, 3, 0, 1, 0, 3],
   );
   assert.match(all.work[0].link, /id=E1001/);
-  assert.match(all.work[3].link, /q=Missing\+ID/);
+  assert.match(all.work[4].link, /q=Missing\+ID/);
   const pm = await login("ramesh.p");
   assert.ok(
     (await pm("ui/home/needs-you")).items.some(

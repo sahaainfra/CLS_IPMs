@@ -70,6 +70,30 @@ export function parseWrite(action, b, key) {
     base.version = b.version;
   }
   if (action === "submit") return base;
+  if (action.endsWith("Worker")) {
+    const { name, trade, kind, gang = "", joined = "" } = b;
+    check(
+      valid(name) &&
+        name.length <= 80 &&
+        valid(trade) &&
+        trade.length <= 60 &&
+        ["Own workers", "Subcontract"].includes(kind) &&
+        typeof gang === "string" &&
+        gang.length <= 80 &&
+        (kind === "Own workers" || valid(gang)) &&
+        (!joined ? joined === "" : date(joined)),
+      422,
+      "Check worker details",
+    );
+    return {
+      ...base,
+      name: name.trim(),
+      trade: trade.trim(),
+      kind,
+      gang: kind === "Subcontract" ? gang.trim() : null,
+      joined,
+    };
+  }
   if (action.endsWith("Employee")) {
     const { name, designationId = "", joined = "" } = b;
     check(valid(name) && name.length <= 80, 422, "Full name required");

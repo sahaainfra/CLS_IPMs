@@ -68,7 +68,7 @@ export function employeeFiles({ db, config }) {
   return (actor, id) => {
     const row = db
       .prepare(
-        "SELECT project_id AS projectId FROM hr_people WHERE id=? AND company_id=? AND kind='Staff' AND deleted_at IS NULL",
+        "SELECT project_id AS projectId,kind FROM hr_people WHERE id=? AND company_id=? AND deleted_at IS NULL",
       )
       .get(id, actor.companyId);
     if (!row || !isEnabled(db, "ff.hr.p0701", config.mode, actor.companyId))
@@ -76,8 +76,14 @@ export function employeeFiles({ db, config }) {
     const { projectId } = row;
     return {
       projectId,
-      canView: can(actor, "hr.employee.view", { projectId }),
-      canAttach: can(actor, "hr.employee.create", { projectId }),
+      canView: can(
+        actor,
+        row.kind === "Staff" ? "hr.employee.view" : "hr.worker.view",
+        { projectId },
+      ),
+      canAttach:
+        (row.kind === "Staff" || can(actor, "hr.worker.view", { projectId })) &&
+        can(actor, "hr.employee.create", { projectId }),
       canRemove: false,
       purpose: "ID_PROOF",
       onAttach(kind) {
@@ -114,7 +120,7 @@ export function employeeFiles({ db, config }) {
 export function people(db, company, project, includeWorkers, code) {
   const rows = db
     .prepare(
-      `SELECT p.code AS id,p.id AS recordId,p.name,p.kind,p.project_id AS project,p.designation_code AS designationId,p.trade,p.version,
+      `SELECT p.code AS id,p.id AS recordId,p.name,p.kind,p.project_id AS project,p.designation_code AS designationId,p.trade,p.gang,p.version,
  d.name AS designation,d.grade,d.level,h.joined_on AS joined,p.id_proof,h.address_proof,h.photo,h.bank_account,
  a.present FROM hr_people p
  LEFT JOIN iam_designations d ON d.company_id=p.company_id AND d.code=p.designation_code AND d.deleted_at IS NULL
@@ -143,3 +149,4 @@ export function people(db, company, project, includeWorkers, code) {
     },
   }));
 }
+export const licenceId = (id) => Buffer.from(id).toString("base64url");

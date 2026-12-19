@@ -61,9 +61,17 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["proj_sites", 2],
     ["proj_stores", 2],
     ["hr_people", 498],
-    ["hr_attendance", 498],
-    ["hr_work", 7],
-    ["core_number_issues", 20],
+    ["hr_attendance", 499],
+    ["hr_punch_profiles", 4],
+    ["hr_punches", 6],
+    ["hr_work", 9],
+    ["hr_leave_rules", 4],
+    ["hr_wages", 2],
+    ["hr_employee_profiles", 498],
+    ["hr_expiries", 6],
+    ["hr_training_attendance", 8],
+    ["hr_requests", 10],
+    ["core_number_issues", 30],
   ]) {
     assert.equal(db.prepare("SELECT count(*) n FROM " + table).get().n, n);
     assert.equal(
@@ -149,7 +157,7 @@ test("every development account signs in and project reads respect assignments",
         assert.equal(response.status, 200);
         const { data } = await response.json();
         assert.equal(data.totals.staffAndWorkers, total);
-        assert.equal(data.rows.length, project === "LVR-A" ? 4 : 3);
+        assert.equal(data.rows.length, project === "LVR-A" ? 5 : 4);
       }
     }
     assert.equal(me.designation, titles[role], user);
@@ -538,7 +546,12 @@ test("HR register counts people and dated attendance and preserves project appro
       withoutDesignation: 2,
     },
   );
-  const rows = [...a.rows, ...b.rows].filter(r=>r.code!=="HR-7");
+  const work = [...a.rows, ...b.rows];
+  assert.equal(
+    work.filter((r) => r.kind === "leave" && r.approval === "APPROVED").length,
+    2,
+  );
+  const rows = work.filter((r) => /^HR-[1-6]$/.test(r.code));
   assert.equal(new Set(rows.map((r) => r.number)).size, 6);
   assert.deepEqual(
     rows.map((r) => [

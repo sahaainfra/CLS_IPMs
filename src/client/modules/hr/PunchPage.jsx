@@ -2,23 +2,49 @@ import { useState } from "react";
 import { projects } from "../ui/home/homeConfig";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { PhotoPicker } from "../../platform/workdesk/ScanPhotoSheet";
-export function PunchPage({ route, store, save, go, sites = projects }) {
+export function PunchPage({
+  route,
+  store = null,
+  save,
+  go,
+  sites = projects,
+  live = null,
+  t = (k) => k,
+}) {
   const site = sites.find((p) => p.code === route.project) || sites[0];
   const [inside, set] = useState(true);
   const [photo, preview] = useState(null);
   const [consent, agree] = useState(false);
-  const selfie = site === projects[0];
+  const selfie = live ? site.selfie === 1 : site === projects[0];
   const today = new Date().toLocaleDateString("en-CA", {
     timeZone: "Asia/Kolkata",
   });
-  const entry = store.punch[site.code];
-  const previous = entry?.day === today ? entry : null;
-  const label = previous?.in ? "Punch Out" : "Punch In";
+  const entry = store?.punch[site.code];
+  const previous = live ? site.previous : entry?.day === today ? entry : null;
+  const entered = live ? previous?.direction === "in" : previous?.in;
+  const label = entered ? "Punch Out" : "Punch In";
   const action = (
     <button
       className="primary punchAction"
-      disabled={!inside || (selfie && (!consent || !photo))}
+      disabled={
+        (live && (!site.person || !site.editable || live.busy)) ||
+        !inside ||
+        (selfie && (!consent || !photo))
+      }
       onClick={() => {
+        if (live)
+          return save(
+            "punch",
+            "POST",
+            {
+              projectId: site.code,
+              direction: entered ? "out" : "in",
+              inside,
+              consent,
+              previewed: !!photo,
+            },
+            live.refresh,
+          );
         if (
           save((s) => ({
             ...s,
@@ -41,26 +67,34 @@ export function PunchPage({ route, store, save, go, sites = projects }) {
         }
       }}
     >
-      {label}
+      {t(label)}
     </button>
   );
   return (
     <section className="panel padBox punch">
       <select
-        aria-label="Punch site"
+        aria-label={t("Punch site")}
         value={site.code}
         onChange={(e) => go(route.path, "All", "", e.target.value)}
       >
-        {sites.map((p) => (
+        {(live?.data.choices || sites).map((p) => (
           <option key={p.code} value={p.code}>
-            {p.site} · {p.place}
+            {live ? p.code : p.site + " · " + p.place}
           </option>
         ))}
       </select>
+      {live && (
+        <div>
+          <strong>{site.name}</strong>
+          <div className="muted">
+            {site.employee || t("No staff link")} · {live.data.day}
+          </div>
+        </div>
+      )}
       <h2 className={inside ? "Verified" : "Missing"}>
-        {inside ? "Inside site" : "Outside site"}
+        {t(inside ? "Inside site" : "Outside site")}
       </h2>
-      <p>Simulated site boundary · No live location check</p>
+      <p>{t("Simulated site boundary · No live location check")}</p>
       <svg
         viewBox="0 0 320 115"
         role="img"
@@ -95,11 +129,11 @@ export function PunchPage({ route, store, save, go, sites = projects }) {
           fontSize="11"
           fill="var(--ink)"
         >
-          {site.site}
+          {live ? site.code : site.site}
         </text>
       </svg>
       <button onClick={() => set(!inside)}>
-        Simulate {inside ? "outside" : "inside"} site
+        {t(inside ? "Simulate outside site" : "Simulate inside site")}
       </button>
       {selfie && (
         <>
@@ -112,21 +146,26 @@ export function PunchPage({ route, store, save, go, sites = projects }) {
                 preview(null);
               }}
             />
-            I consent to a demo selfie preview and optional location stamp. The
-            image is discarded after punching.
+            {t(
+              "I consent to a demo selfie preview. The image is discarded after punching.",
+            )}
           </label>
           {consent && (
-            <PhotoPicker label="Take selfie" receive={preview} facing="user" />
+            <PhotoPicker
+              label={t("Take selfie")}
+              receive={preview}
+              facing="user"
+            />
           )}
           {photo && consent && (
             <img className="thumb" src={photo.photo} alt="Selfie preview" />
           )}
         </>
       )}
-      {!previous && <p>No punches today</p>}
+      {!previous && <p>{t("No punches today")}</p>}
       {previous && (
         <p role="status">
-          {previous.in ? "Punched in" : "Punched out"} · {previous.time}
+          {t(entered ? "Punched in" : "Punched out")} · {previous.time}
         </p>
       )}
       <div className="nonphone">{action}</div>

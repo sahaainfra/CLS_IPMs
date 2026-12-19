@@ -29,8 +29,8 @@ everySize("Staff and HR", async (page, w) => {
     detail = home.locator(".detail:visible");
   await expect(home.locator("h1")).toHaveText("Staff and HR");
   await expect(tiles).toHaveText(["498", "474", "6", "3"]);
-  await expect(chips).toHaveText(["All 6", "Late 3", "Waiting 1", "Done 1"]);
-  await expect(rows).toHaveCount(6);
+  await expect(chips).toHaveText(["All 8", "Late 3", "Waiting 1", "Done 3"]);
+  await expect(rows).toHaveCount(8);
   await expect(home.locator(".metric>div>div")).toHaveText([
     "34",
     "18",
@@ -69,7 +69,7 @@ everySize("Staff and HR", async (page, w) => {
   ]) {
     await home.locator(".setupSwitch button").nth(i).click();
     await expect(tiles).toHaveText(values);
-    await expect(rows).toHaveCount(3);
+    await expect(rows).toHaveCount(4);
   }
   await chips.nth(2).click();
   await expect(home).toContainText("No matching tasks");

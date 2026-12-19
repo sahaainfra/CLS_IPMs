@@ -38,3 +38,8 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261219170000_hr_recruitment | Project candidates with experience in thousandths and linked offers with annual pay in paise. | Export offers and candidates before removing these tables. |
 | 20261219170100_hr_recruitment_indexes | Project-first indexes on candidates and offers. | Remove both indexes. |
 | 20261219180000_hr_attendance_rules | Employee site induction and safety kit checks, shifts, attendance policies and dated assignments with project references. | Export attendance settings and checklist entries before rollback. |
+| 20261219190000_hr_punches | Project user to staff links and attendance events with crew counts in thousandths. | Export links and punches first. Existing daily attendance marks are retained. |
+| 20261219200000_hr_requests | Attendance corrections, overtime in thousandths of an hour, leave applications and project month lock history. | Export requests and period decisions before rollback. Linked workflow history and attendance marks remain. |
+| 20261219210000_hr_leave | Project leave rules, year-end submissions and employee carry-forward snapshots in thousandths of a day. | Export snapshots, closures and rules before rollback. Existing leave work and protocol history remain. |
+| 20261219220000_hr_wages | Trade and skill rates with daily minimums in paise and effective dates. | Export rates before rollback. Protocol history survives. |
+| 20261219230000_hr_development | Employee requests, training setup and sessions, goals and appraisals, plus training attendance and skill evidence. | Export attendance and documents before rollback. Existing proofs, certificates and protocol history survive. |

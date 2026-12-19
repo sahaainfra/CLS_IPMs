@@ -290,6 +290,7 @@ export function workflow(deps) {
     });
     // Synchronous module handlers participate in this transaction.
     handleRevision(deps, actor, d, payload);
+    workflowResolvers[d.doc_type]?.onDecision?.(actor, d);
     if (onWorkflowEvent) {
       onWorkflowEvent(name, payload);
       run("UPDATE wf_outbox SET delivered_at=? WHERE id=?", at, message.id);

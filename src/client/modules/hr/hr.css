@@ -259,3 +259,168 @@
 .staffPages .timePair input {
   width: 100%;
 }
+.staffPages .punchDesk {
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+}
+.hr .staffPages .punchEntry {
+  grid-template-columns: minmax(0, 1fr);
+}
+.staffPages .punchResults {
+  margin-block: var(--section-gap);
+}
+.staffPages .punchResults article {
+  display: grid;
+  gap: var(--section-gap);
+  overflow-wrap: anywhere;
+}
+.staffPages .punchResults .chips {
+  margin: 0;
+  justify-content: space-between;
+}
+.staffPages .punchResults .status {
+  white-space: normal;
+}
+.staffPages .punch p,
+.staffPages .punchDesk h2 {
+  margin: 0;
+}
+.staffPages .punchDesk section > h2 {
+  margin-block-end: var(--section-gap);
+}
+.staffPages .punchDesk input,
+.staffPages .punchDesk select {
+  min-width: 0;
+  width: 100%;
+}
+@media (min-width: 600px) {
+  .hr .staffPages .punchEntry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .staffPages .punchEntry strong {
+    align-self: center;
+  }
+}
+@media (max-width: 599px) {
+  .hr .staffPages .punchEntry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .staffPages .punchEntry strong {
+    align-self: center;
+  }
+  .staffPages .punchEntry label:not(:first-child, :nth-last-child(2)) {
+    grid-column: 1/-1;
+  }
+}
+.hr .staffPages .requestForm {
+  grid-template-columns: minmax(0, 1fr);
+}
+.staffPages .requestForm input,
+.staffPages .requestForm select {
+  min-width: 0;
+  width: 100%;
+}
+.staffPages .requestRecord,
+.staffPages .periodDesk article,
+.staffPages .requestRows .workRow {
+  overflow-wrap: anywhere;
+}
+.staffPages .requestRows .workRow {
+  text-align: start;
+  height: 100%;
+}
+.staffPages .periodDesk .peopleGrid,
+.staffPages .requestRows .peopleGrid {
+  margin-block: var(--section-gap);
+}
+.staffPages .periodDesk .chips {
+  justify-content: space-between;
+}
+.staffPages .leaveDesk {
+  scroll-margin-top: var(--section-gap);
+}
+.staffPages .leaveDesk article,
+.staffPages .leaveDetail {
+  overflow-wrap: anywhere;
+}
+.staffPages .leaveDesk .facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+}
+.staffPages .leaveDesk .chips {
+  justify-content: space-between;
+}
+.staffPages .leaveDesk .leaveYear {
+  align-items: end;
+  margin: 0;
+}
+.staffPages .leaveYear input {
+  max-width: 9rem;
+}
+.staffPages .leaveDetail {
+  margin-block-end: var(--section-gap);
+}
+.staffPages .leaveRule input {
+  min-width: 0;
+  width: 100%;
+}
+.staffPages .labourDesk .facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+}
+.staffPages .labourDesk article,
+.staffPages .peopleGrid small {
+  overflow-wrap: anywhere;
+}
+.staffPages .labourForm :is(select, input) {
+  width: 100%;
+  min-width: 0;
+}
+.staffPages .labourDesk .chips {
+  justify-content: space-between;
+}
+.staffPages .developmentDesk article,
+.developmentForm {
+  overflow-wrap: anywhere;
+}
+.staffPages .developmentDesk .facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 92px), 1fr));
+}
+.staffPages .developmentDesk .chips {
+  justify-content: space-between;
+}
+.staffPages .developmentDesk h2,
+.staffPages .developmentDesk p {
+  margin-block: var(--section-gap);
+}
+.staffPages .developmentForm :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+.staffPages .developmentDesk summary {
+  min-height: 44px;
+  line-height: 44px;
+  cursor: pointer;
+}
+.cardPrint {
+  display: none;
+}
+@media print {
+  body:has(> .cardPrint) > :not(.cardPrint) {
+    display: none !important;
+  }
+  body > .cardPrint {
+    display: block;
+  }
+  .cardPrint .identityCards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5mm;
+  }
+  .cardPrint article {
+    break-inside: avoid;
+    overflow-wrap: anywhere;
+    border: 1px solid currentColor;
+    padding: 4mm;
+  }
+}

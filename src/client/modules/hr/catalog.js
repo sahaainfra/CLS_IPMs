@@ -1,21 +1,5 @@
 // Form definition: destination register, followed by the fields of a local draft.
 export const forms = {
-  38: [37],
-  20: [25, "Crew", "Headcount:number", "Punch date:date", "Time:time"],
-  21: [25, "Staff code", "Time:time"],
-  26: [
-    28,
-    "Attendance date:date",
-    "Corrected in:time",
-    "Corrected out:time",
-    "Reason",
-  ],
-  27: [28, "Work date:date", "Hours:number", "Reason"],
-  30: [31, "Leave type", "From:date", "Until:date", "Reason"],
-  46: [44, "Profile field", "Requested value", "Reason"],
-  47: [44, "Letter type", "Purpose", "Needed by:date"],
-  58: [56, "Goal", "Target", "Due date:date"],
-  59: [60, "Employee", "Review period", "Review notes"],
   61: [56, "Team member", "Meeting date:date", "Feedback"],
   64: [
     63,
@@ -42,21 +26,36 @@ export const links = {
   23: [19, 20, 21],
   24: [25],
   25: [26, 27],
+  26: [28],
+  27: [28],
   28: [29],
-  31: [30],
+  29: [28],
+  30: [31],
   32: [33],
   33: [34],
+  34: [35],
   35: [36],
-  37: [38, 43],
-  40: [41],
+  36: [34],
+  37: [40, 42, 43],
+  40: [37, 42],
+  41: [40],
+  42: [37, 40],
+  43: [37],
+  46: [44],
+  47: [44],
   44: [45, 46, 47, 31, 54, 56, 63, 70, 74],
   45: [19, 26],
   48: [3, 32],
-  49: [50],
-  50: [51],
+  49: [50, 51, 52, 53, 54, 55],
+  50: [49, 51, 55],
+  51: [49, 52],
+  53: [49, 55],
+  55: [49, 50],
+  58: [56, 57],
+  59: [60],
   52: [53],
   54: [49],
-  56: [58, 61],
+  56: [58, 57, 60, 61],
   57: [60],
   60: [59],
   63: [64, 65, 66],
@@ -66,95 +65,9 @@ export const links = {
   74: [75, 76],
   77: [78],
 };
-export const settings = [29, 35, 36, 42, 55, 62, 69];
-export const records = [7, 10, 13, 41, 50, 72, 76];
-export const matrix = [33, 52, 57];
+export const settings = [62, 69];
+export const records = [7, 10, 13, 72, 76];
 export const samples = {
-  22: [
-    "Kiran J|Missing out punch · 17 Dec|Needs review",
-    "Anil B|Late arrival · 18 Dec|Late",
-  ],
-  28: [
-    "Kiran J|Regularisation · 17 Dec|Manager review",
-    "Padma L|Overtime · 2 hours|Waiting",
-  ],
-  29: [
-    "December 2026|Resolve missing punches before lock|Open",
-    "December 2026|Review overtime before lock|Open",
-  ],
-  31: [
-    "Casual leave|24 – 26 Dec · 3 days|Waiting",
-    "Annual leave|04 Jan · 1 day|Draft",
-  ],
-  32: [
-    "Kiran J|24 – 26 Dec · 3 days|Needs approval",
-    "Padma L|04 Jan · 1 day|Manager check",
-  ],
-  33: ["Kiran J|24 – 26 Dec|Casual leave", "Padma L|04 Jan|Annual leave"],
-  34: [
-    "Kiran J|12 entitled · 4 used|8 days left",
-    "Padma L|12 entitled · 3 used|9 days left",
-  ],
-  35: [
-    "Casual leave|12 days per year · Manager approval|Active",
-    "Annual leave|18 days per year · Carry forward|Active",
-  ],
-  36: [
-    "2026 leave balances|Review unused days|In review",
-    "2026 leave balances|Review carry-forward cap|Open",
-  ],
-  40: [
-    "Lakeview Staffing|CLRA · 31 Mar 2027|Valid",
-    "Krishna Labour|CLRA · 30 Dec 2026|Expiring",
-  ],
-  41: [
-    "Lakeview Staffing|Licence valid to 31 Mar 2027|Valid",
-    "Krishna Labour|Licence ends 30 Dec 2026|Expiring",
-  ],
-  42: [
-    "Mason|₹950 per day · Sample rate|Skilled",
-    "Helper|₹650 per day · Sample rate|Unskilled",
-  ],
-  44: [
-    "My requests|Profile and employment letters|Lakeview",
-    "My requests|Leave and expenses|NH-44",
-  ],
-  45: ["18 Dec|08:04 – 17:00|Present", "17 Dec|08:02 – 17:05|Present"],
-  48: ["Harish M|Site engineer|Onboarding", "Anil B|Site engineer|Active"],
-  49: [
-    "New workers induction|16 Dec · 18 workers|Done",
-    "Working at height|21 Dec · 12 workers|Scheduled",
-  ],
-  50: [
-    "New workers induction|18 workers · ID cards printed|Done",
-    "Working at height|12 workers · Harness checks|Scheduled",
-  ],
-  51: [
-    "Kiran J|First aid · 04 Jan 2027|Due",
-    "Anil B|Rigging · 30 Apr 2027|Valid",
-  ],
-  52: ["Naveen K|Surveying|Intermediate", "Anil B|Rigging|Advanced"],
-  53: [
-    "Site induction|18 of 18 completed|Done",
-    "Working at height|8 of 12 completed|Pending",
-  ],
-  54: [
-    "First aid|04 Jan · Training room|Booked",
-    "Bridge safety|21 Dec · Site office|Scheduled",
-  ],
-  55: [
-    "Site induction|All new workers · Once|Mandatory",
-    "Working at height|Annual refresher|Mandatory",
-  ],
-  56: [
-    "Site quality|December · 94% of target|On track",
-    "Progress reporting|Weekly · 88% of target|Review",
-  ],
-  57: ["Naveen K|Site quality|94%", "Anil B|Reporting|88%"],
-  60: [
-    "Naveen K|Q4 2026 · Self assessment|Draft",
-    "Anil B|Q4 2026 · Manager|Waiting",
-  ],
   62: [
     "Site quality|Defects closed · Quarterly|Active",
     "Daily reporting|Reports on time · Monthly|Active",

@@ -145,7 +145,7 @@ export function readAttendance(deps, actor, kind, query, id) {
 }
 
 const whole = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
-function clock(s) {
+export function clock(s) {
   check(
     typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s),
     422,

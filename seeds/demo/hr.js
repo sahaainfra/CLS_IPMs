@@ -52,7 +52,8 @@ export const roster = projects.flatMap(({ code }, i) => {
           ? ""
           : (assigned?.[1] ?? designations[j % 7].code),
       trade: ["Mason", "Fitter", "Helper", "Carpenter"][j % 4],
-      gang: i && missing ? "Krishna Labour" : null,
+      gang:
+        j >= staff + own ? (i ? "Krishna Labour" : "Lakeview Staffing") : null,
       present: j < (i ? 169 : 305),
       docs: Object.fromEntries(
         proofs.map((t, k) => [
@@ -82,6 +83,13 @@ const details = {
   "HR-6": { kind: "hiring", candidates: 0 },
 };
 const expiryRecords = [
+  {
+    project: "LVR-A",
+    category: "contractor",
+    contractor: "Lakeview Staffing",
+    document: "CLRA licence",
+    expires: "2027-03-31",
+  },
   {
     project: "LVR-A",
     category: "staff",

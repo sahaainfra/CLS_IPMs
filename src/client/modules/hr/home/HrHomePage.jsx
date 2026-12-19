@@ -42,7 +42,11 @@ function Expiries({ data, t, go }) {
                         go(
                           hr[index].path,
                           "All",
-                          index === 4 ? a.person : "",
+                          index === 4
+                            ? a.person
+                            : index === 41 || index === 51
+                              ? a.expiryId
+                              : "",
                           a.project,
                         )
                       }

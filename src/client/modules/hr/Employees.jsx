@@ -1,3 +1,4 @@
+import { WorkerForm } from "./Labour";
 import { useState } from "react";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { PhotoPicker } from "../../platform/workdesk/ScanPhotoSheet";
@@ -173,9 +174,10 @@ export function Employees(props) {
   const person = data.person;
   const project = (p) => data.projects.find((r) => r.code === p.project)?.name;
   const canEdit = data.editable.length > 0;
+  const Editor = page === 39 ? WorkerForm : EmployeeForm;
   if (edit)
     return (
-      <EmployeeForm
+      <Editor
         {...props}
         person={person}
         cancel={(saved) => {
@@ -186,7 +188,7 @@ export function Employees(props) {
     );
   return (
     <>
-      {page === 4 ? (
+      {page === 4 || page === 39 ? (
         <div className="panel padBox">
           <div className="heading">
             <h2>{person.name}</h2>
@@ -200,8 +202,14 @@ export function Employees(props) {
           <dl className="facts">
             {[
               ["Designation / trade", t(person.job)],
-              ["Grade", person.grade],
-              ["Level", person.level],
+              ...(page === 39
+                ? person.gang
+                  ? [["Contractor", person.gang]]
+                  : []
+                : [
+                    ["Grade", person.grade],
+                    ["Level", person.level],
+                  ]),
               ["Category", t(person.kind)],
               ["Joined", person.joined],
             ].map(([label, value]) => (
@@ -226,12 +234,35 @@ export function Employees(props) {
               {a.what} · {t("Expiry date")} · {a.date}
             </p>
           ))}
-          <button onClick={() => go(hr[3].path)}>
+          <button onClick={() => go(hr[page === 39 ? 37 : 3].path)}>
             {t("Back to register")}
           </button>
         </div>
       ) : (
         <>
+          {page === 37 && (
+            <div className="chips">
+              {canEdit && (
+                <button className="primary" onClick={() => go(hr[38].path)}>
+                  {t("Register Worker")}
+                </button>
+              )}
+              <button
+                aria-pressed={query.q === "Missing ID"}
+                onClick={() =>
+                  change({ q: query.q === "Missing ID" ? "" : "Missing ID" })
+                }
+              >
+                {t("Missing ID")}
+              </button>
+              <button
+                aria-pressed={!!query.group}
+                onClick={() => change({ group: query.group ? "" : "job" })}
+              >
+                {t("Group by trade")}
+              </button>
+            </div>
+          )}
           {page === 3 && (
             <div className="hrGrid">
               <select
@@ -291,6 +322,12 @@ export function Employees(props) {
                       </span>
                       <span className="status">{t(p.kind)}</span>
                     </button>
+                    {page === 37 && (
+                      <small>
+                        {t("ID proof")} · {t(p.docs["ID proof"])}
+                        {p.gang ? " · " + p.gang : ""}
+                      </small>
+                    )}
                     {page === 3 && <Checklist person={p} open={open} t={t} />}
                   </article>
                 ))}

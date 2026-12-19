@@ -1,3 +1,11 @@
+import { seedDevelopment } from "./hr-development.js";
+import { writeLabour } from "../../src/server/modules/hr/labour.js";
+import { writeLeave } from "../../src/server/modules/hr/leave.js";
+import { writeRequest } from "../../src/server/modules/hr/requests.js";
+import {
+  linkPunchProfile,
+  writePunch,
+} from "../../src/server/modules/hr/punches.js";
 import { writeAttendance } from "../../src/server/modules/hr/attendance.js";
 import { workflow as hrFlow } from "../../src/server/platform/workflow/service.js";
 import { writeRecruitment } from "../../src/server/modules/hr/recruitment.js";
@@ -132,6 +140,225 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
             "act",
             { action: "approve" },
             key + "-" + reviewer.userId,
+          );
+      }
+      const lake = projectId === "LVR-A";
+      linkPunchProfile(
+        deps,
+        hr,
+        projectId,
+        hr.userId,
+        lake ? "E1011" : "E2003",
+        lake,
+      );
+      linkPunchProfile(
+        deps,
+        hr,
+        projectId,
+        maker.userId,
+        lake ? "E1002" : "E2010",
+        lake,
+      );
+      const punch = {
+        projectId,
+        direction: "in",
+        day: data.asOf,
+        time: lake ? "08:00" : "20:00",
+      };
+      writePunch(
+        deps,
+        hr,
+        "crew-punch",
+        { ...punch, crew: "Own workers", headcount: lake ? 18 : 12 },
+        "seed-crew-" + projectId,
+      );
+      writePunch(
+        deps,
+        hr,
+        "kiosk",
+        { ...punch, person: lake ? "E1011" : "E2003" },
+        "seed-staff-" + projectId,
+      );
+      writePunch(
+        deps,
+        hr,
+        "kiosk",
+        {
+          ...punch,
+          person: lake ? "E1003" : "E2001",
+          day: lake ? "2026-12-17" : data.asOf,
+          time: lake ? "08:04" : "20:25",
+        },
+        "seed-kiosk-" + projectId,
+      );
+      for (const [kind, fields] of [
+        [
+          "regularisation",
+          {
+            person: lake ? "E1003" : "E2003",
+            start: lake ? "2026-12-17" : data.asOf,
+            arrival: lake ? "08:04" : "20:00",
+            departure: lake ? "17:00" : "05:00",
+            reason: "Missing exit punch",
+          },
+        ],
+        [
+          "overtime",
+          {
+            person: lake ? "E1007" : "E2001",
+            start: data.asOf,
+            hoursMilli: lake ? 1500 : 2000,
+            reason: lake ? "Concrete pour" : "Bridge inspection",
+          },
+        ],
+        [
+          "leave",
+          {
+            person: lake ? "E1002" : "E2002",
+            start: "2027-01-04",
+            end: lake ? "2027-01-05" : "2027-01-04",
+            leaveType: "Annual leave",
+            reason: "Family visit",
+          },
+        ],
+      ]) {
+        const key = "demo-" + projectId + "-" + kind;
+        const draft = writeRequest(
+          deps,
+          hr,
+          kind + ":create",
+          { projectId, ...fields },
+          key,
+        );
+        if (
+          kind === "leave" ||
+          db
+            .prepare(
+              "SELECT 1 FROM wf_instances WHERE company_id=? AND doc_type='HR_REQUEST' AND doc_id=?",
+            )
+            .get(hr.companyId, draft.id)
+        )
+          continue;
+        const flow = writeRequest(
+          deps,
+          maker,
+          kind + ":submit",
+          { projectId, version: 1 },
+          key + "-submit",
+          draft.id,
+        );
+        if (kind === "overtime")
+          hrFlow(deps).transition(
+            manager,
+            flow.taskId,
+            "act",
+            { action: "approve" },
+            key + "-review",
+          );
+      }
+      const reviewed = (type, id) =>
+        db
+          .prepare(
+            "SELECT 1 FROM wf_instances WHERE company_id=? AND doc_type=? AND doc_id=?",
+          )
+          .get(hr.companyId, type, id);
+      function approveDocument(flow, key) {
+        for (const reviewer of [manager, hr])
+          flow = hrFlow(deps).transition(
+            reviewer,
+            flow.taskId,
+            "act",
+            { action: "approve" },
+            key + "-" + reviewer.userId,
+          );
+      }
+      seedDevelopment(deps, hr, maker, projectId, reviewed, approveDocument);
+      const wageKey = "demo-wage-" + projectId;
+      const rate = writeLabour(
+        deps,
+        maker,
+        "wage-create",
+        {
+          projectId,
+          name: lake ? "Mason" : "Helper",
+          skill: lake ? "Skilled" : "Unskilled",
+          effective: "2026-12-01",
+          dailyPaise: lake ? 95000 : 65000,
+          minimumPaise: lake ? 85000 : 60000,
+        },
+        wageKey,
+      );
+      if (!reviewed("HR_WAGE", rate.id))
+        approveDocument(
+          writeLabour(
+            deps,
+            maker,
+            "wage-submit",
+            { projectId, version: 1 },
+            wageKey + "-submit",
+            rate.id,
+          ),
+          wageKey,
+        );
+      for (const [name, entitlementMilli, capMilli] of [
+        ["Annual leave", 18000, 6000],
+        ["Casual leave", 12000, 0],
+      ]) {
+        const key = "demo-leave-rule-" + projectId + "-" + name.split(" ")[0];
+        const rule = writeLeave(
+          deps,
+          maker,
+          "rule-create",
+          { projectId, name, year: 2026, entitlementMilli, capMilli },
+          key,
+        );
+        if (!reviewed("HR_LEAVE_RULE", rule.id))
+          approveDocument(
+            writeLeave(
+              deps,
+              maker,
+              "rule-submit",
+              { projectId, version: 1 },
+              key + "-submit",
+              rule.id,
+            ),
+            key,
+          );
+      }
+      for (const personal of [true, false]) {
+        const key =
+          "demo-leave-" + projectId + (personal ? "-draft" : "-approved");
+        const draft = writeRequest(
+          deps,
+          hr,
+          "leave:create",
+          {
+            projectId,
+            person: personal
+              ? lake
+                ? "E1011"
+                : "E2003"
+              : lake
+                ? "E1002"
+                : "E2010",
+            start: personal ? "2026-12-28" : "2026-12-07",
+            end: personal ? "2026-12-29" : lake ? "2026-12-10" : "2026-12-09",
+            leaveType: personal ? "Annual leave" : "Casual leave",
+            reason: personal ? "Family visit" : "Personal work",
+          },
+          key,
+        );
+        if (!personal && !reviewed("HR_WORK", draft.id))
+          approveDocument(
+            writeRequest(
+              deps,
+              maker,
+              "leave:submit",
+              { projectId, version: 1 },
+              key + "-submit",
+              draft.id,
+            ),
+            key,
           );
       }
       for (const [

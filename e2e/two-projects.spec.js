@@ -40,6 +40,8 @@ everySize("Two project", async (page, w) => {
 });
 
 everySize("Demo roster", async (page, w) => {
+  await page.goto("about:blank");
+  await page.context().clearCookies();
   for (const path of [
     "admin/users",
     "admin/roles",
@@ -52,7 +54,10 @@ everySize("Demo roster", async (page, w) => {
   ]) {
     await page.goto("/src/client/platform/shell/#/" + path);
     await expect(page.locator("h1").first()).toBeVisible();
-    if (path === "my-team") await expect(page.locator(".workRow").first()).not.toContainText("undefined");
+    if (path === "my-team") {
+      await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+      await expect(page.locator(".developmentDesk")).toHaveCount(0);
+    }
     await review(
       page,
       w,
