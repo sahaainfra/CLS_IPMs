@@ -66,3 +66,11 @@ Set ERP_DEMO_SEED=true and DEMO_PASSWORD in the private environment before the f
 | Gopal R | gopal.r | 0000000025 | MDSTEW | company |
 | Sridhar V | sridhar.v | 0000000026 | SYSADM | company |
 | Admin CLS | admin.cls | 0000000027 | ITADM | company |
+
+## Project access register
+
+`GET /api/v1/iam/access?projectId=LVR-A` reads a single project under `ff.iam.p0203`. The service requires a session and `iam.user.view` for that project. It returns `data` with projectId, asOf, users, unused, twoStepPercent, accessRequests and rows. Missing or invalid project codes return 422 for permitted readers. Unknown projects return 404. Users outside the permission scope receive 403.
+
+Account observations record the date of the security review, the last sign-in date and two-step status. Accounts without a linked identity cannot authenticate. Membership in this register grants no role. The 60-day cutoff is inclusive. The request total includes grants and reviews and excludes removals. All three types appear in the work list.
+
+The seed uses the SYSADM `iam.access.create` permission and the IAM number series. The initial requested stage precedes submission. The IAM_ACCESS workflow then requires the project manager and the IT administrator. The existing protocol stores returns, resubmissions and decisions. A decision on a demonstration record never changes a login or grants a real financial entitlement.

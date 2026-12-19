@@ -26,5 +26,6 @@
 | 20261219070000_core_admin | Company profile fields, setup retry keys and independent IT review for system administrator series. | Removes the two new tables and unused review definition. |
 | 20261219080000_core_reports | Seven default role chains and an audited sign-off and download ledger. | Back up sign-offs before removing both new tables. |
 | 20261219090000_core_print_settings | Effective company print settings, sign-off versions and two-step CORE_SIGNOFF review. | Back up settings and proposals before removing both tables. Retains referenced workflow definition. |
+| 20261219100000_iam_access | Adds iam_project_accounts, iam_access_requests, scoped keys and the IAM_ACCESS manager and administrator workflow. | Back up access data first. Down removes both new tables and the unreferenced workflow definition. |
 
 The migration ledger stores IDs, SHA-256 checksums and UTC application times. The runner uses a single SQLite transaction per invocation. An edited or reordered migration halts the run. Demo payloads are snapshots for the initial workspace. They are separate from the operational tables that later prompts will add.

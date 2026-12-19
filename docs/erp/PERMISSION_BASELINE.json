@@ -200,6 +200,7 @@
   "core.param.view": [
     "SYSADM"
   ],
+  "iam.access.create": ["SYSADM"],
   "iam.user.view": [
     "ITADM"
   ],

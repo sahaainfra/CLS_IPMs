@@ -125,7 +125,10 @@ test("both routes enforce session, project and query validation", async () => {
     const response = await fetch(url, { headers });
     assert.equal(response.status, 200);
     const { data } = await response.json();
-    assert.equal(data.totals.needsYou, 2);
+    assert.equal(data.totals.needsYou, 3);
+    assert.ok(
+      (data.items ?? data.work).some((r) => r.docType === "IAM_ACCESS"),
+    );
     assert.ok((data.items ?? data.work).every((r) => r.project === "LVR-A"));
   }
 });

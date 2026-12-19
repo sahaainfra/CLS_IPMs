@@ -1,3 +1,4 @@
+import { readAccess, withAccess } from "../src/server/modules/iam/access.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -9,7 +10,11 @@ import { createProject } from "../src/server/modules/proj/index.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { identity } from "../src/server/platform/authz/index.js";
 import { readSetup, withSetup } from "../src/server/modules/core/setup.js";
-import { seedCoreRows, seedTwoProjects } from "../seeds/demo/two-projects.js";
+import {
+  seedCoreRows,
+  seedIamRows,
+  seedTwoProjects,
+} from "../seeds/demo/two-projects.js";
 import { assignments, titles } from "../seeds/demo/catalog.js";
 import { seedFixture } from "../e2e/two-projects-fixture.js";
 import { seedDemo } from "../seeds/demo/index.js";
@@ -53,7 +58,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["proj_wbs", 5],
     ["proj_sites", 2],
     ["proj_stores", 2],
-    ["core_number_issues", 7],
+    ["core_number_issues", 13],
   ]) {
     assert.equal(db.prepare("SELECT count(*) n FROM " + table).get().n, n);
     assert.equal(
@@ -69,10 +74,10 @@ test("two-project fixture refuses unsafe environments and replays without writes
   const config = loadConfig(env);
   seedDemo(db, config);
   assert.equal(seedDemo(db, config), 0);
-  for (const prefix of ["HR-", "IAM-"]) {
+  {
     const rows = db
       .prepare("SELECT payload FROM core_demo_records WHERE id LIKE ?")
-      .all(prefix + "%");
+      .all("HR-%");
     assert.equal(rows.length, 6);
     assert.deepEqual(
       new Set(rows.map((r) => JSON.parse(r.payload).project)),
@@ -134,6 +139,32 @@ test("every development account signs in and project reads respect assignments",
         ...(scope.includes("B") || scope.includes("C") ? ["NH44-B"] : []),
       ],
     );
+    if (user === "kiran.j")
+      assert.equal((await read("iam/access?projectId=LVR-A")).status, 403);
+    if (user === "admin.cls") {
+      for (const [project, status] of [
+        ["!", 422],
+        ["OTHER", 404],
+        ["LVR-A&projectId=NH44-B", 422],
+      ])
+        assert.equal(
+          (await read("iam/access?projectId=" + project)).status,
+          status,
+        );
+      for (const [project, expected] of [
+        ["LVR-A", [52, 2, 4, 94]],
+        ["NH44-B", [34, 3, 3, 88]],
+      ]) {
+        const response = await read("iam/access?projectId=" + project);
+        assert.equal(response.status, 200);
+        const { data } = await response.json();
+        assert.deepEqual(
+          [data.users, data.accessRequests, data.unused, data.twoStepPercent],
+          expected,
+        );
+        assert.equal(data.rows.length, 3);
+      }
+    }
     if (user === "sridhar.v") {
       assert.equal((await read("core/setup?projectId=!")).status, 422);
       for (const [project, series, days, checks] of [
@@ -300,5 +331,150 @@ test("company setup records use project series, calendars, GST items and the app
   assert.equal(seedTwoProjects(db, env), 0);
   assert.equal(lake().openChecks, 0);
   assert.equal(lake().records[2].state, "Live");
+  assert.ok(verifyAudit(db, "CLS"));
+});
+
+test("IAM access records, real approvals, security observations and replay", (t) => {
+  const db = setup(t),
+    config = loadConfig(env);
+  assert.throws(() => seedIamRows(db, { ...config, demo: false }));
+  seedTwoProjects(db, env);
+  assert.equal(seedIamRows(db, config), 0);
+  assert.equal(seedTwoProjects(db, env), 0);
+  const admin = identity(
+    db,
+    db.prepare("SELECT * FROM iam_users WHERE login='admin.cls'").get(),
+  );
+  const read = (project) => readAccess({ db, config }, admin, project);
+  const rows = [...read("LVR-A").rows, ...read("NH44-B").rows];
+  assert.deepEqual(
+    rows.map((r) => [r.title, r.reference, r.state, r.due, r.owner, r.step]),
+    [
+      [
+        "Site engineer access, Tower C",
+        "New joiner",
+        "Manager check",
+        "2026-12-19",
+        "Ramesh P",
+        "Manager",
+      ],
+      [
+        "Remove old store keeper",
+        "Left on 30 Nov",
+        "Done",
+        "2026-12-01",
+        "Admin CLS",
+        "Done",
+      ],
+      [
+        "Client viewer sign-in",
+        "Lakeview client",
+        "Admin check",
+        "2026-12-20",
+        "Admin CLS",
+        "Admin",
+      ],
+      [
+        "Surveyor access",
+        "Temporary · 30 days",
+        "Requested",
+        "2026-12-21",
+        "Venkat S",
+        "Requested",
+      ],
+      [
+        "3 accounts unused for 60 days",
+        "Review needed",
+        "Overdue",
+        "2026-12-10",
+        "Admin CLS",
+        "Admin",
+      ],
+      [
+        "Finance role for Naveen K",
+        "Bills up to ₹10 L",
+        "Done",
+        "2026-12-12",
+        "Admin CLS",
+        "Done",
+      ],
+    ],
+  );
+  assert.equal(rows[3].durationDays, 30);
+  assert.equal(rows[5].limitPaise, 100000000);
+  assert.equal(rows.filter((r) => r.instanceId).length, 5);
+  assert.equal(new Set(rows.map((r) => r.number)).size, 6);
+  for (const [entity, n] of [
+    ["iam_project_accounts", 86],
+    ["iam_access_requests", 6],
+  ])
+    assert.equal(
+      db.prepare("SELECT count(*) n FROM core_audit WHERE entity=?").get(entity)
+        .n,
+      n,
+    );
+  assert.ok(verifyAudit(db, "CLS"));
+  db.prepare(
+    "UPDATE iam_project_accounts SET two_step=0,last_sign_in='2026-10-18' WHERE project_id='LVR-A' AND account_code='ACCOUNT-001'",
+  ).run();
+  assert.equal(read("LVR-A").unused, 5);
+  assert.equal(read("LVR-A").twoStepPercent, 92);
+  assert.equal(seedIamRows(db, config), 0);
+  assert.equal(read("LVR-A").twoStepPercent, 92);
+  db.exec(
+    "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.iam.p0203' AND scope='company'",
+  );
+  assert.throws(() => read("LVR-A"), { status: 404 });
+});
+
+test("project managers can only review assigned access requests and replay preserves decisions", (t) => {
+  const db = setup(t),
+    config = loadConfig(env);
+  seedTwoProjects(db, env);
+  const actor = (login) =>
+    identity(
+      db,
+      db.prepare("SELECT * FROM iam_users WHERE login=?").get(login),
+    );
+  const flow = workflow(withAccess({ db, config }));
+  const doc = { docType: "IAM_ACCESS", docId: "CLS:IAM-1" };
+  const pm = actor("ramesh.p"),
+    maker = actor("sridhar.v"),
+    admin = actor("admin.cls");
+  assert.throws(() => flow.protocol(actor("venkat.s"), doc), { status: 403 });
+  const initial = flow.protocol(pm, doc);
+  const returned = flow.transition(
+    pm,
+    initial.taskId,
+    "act",
+    { action: "return", comment: "Confirm the start date" },
+    "return-access",
+  );
+  assert.equal(returned.status, "RETURNED");
+  const next = flow.transition(
+    maker,
+    returned.instanceId,
+    "resubmit",
+    {},
+    "resubmit-access",
+  );
+  assert.equal(next.cycle, 2);
+  const reviewed = flow.transition(
+    pm,
+    next.taskId,
+    "act",
+    { action: "approve" },
+    "manager-access",
+  );
+  assert.equal(reviewed.waitingWith.role, "ITADM");
+  flow.transition(
+    admin,
+    reviewed.taskId,
+    "act",
+    { action: "approve" },
+    "admin-access",
+  );
+  assert.equal(seedIamRows(db, config), 0);
+  assert.equal(readAccess({ db, config }, admin, "LVR-A").rows[0].step, "Done");
   assert.ok(verifyAudit(db, "CLS"));
 });

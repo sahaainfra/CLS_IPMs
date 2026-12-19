@@ -184,7 +184,7 @@ export const iamRows = tasks("IAM-", [
     "Manager check",
     "In progress",
     "19 Dec",
-    "Anitha R",
+    "Ramesh P",
     1,
     "assignments",
   ],

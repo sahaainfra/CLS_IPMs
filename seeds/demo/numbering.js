@@ -1,6 +1,7 @@
 import { ensureSeries } from "../../src/server/modules/core/numbering/index.js";
 // Initial values only. Later module seeds own their document examples.
 const groups = {
+  "iam.access.create": "IAM",
   "proj.project.create": "PRJ",
   "proj.wbs.create": "WBS",
   "hr.employee.create": "EMP ATT LEV",

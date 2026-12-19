@@ -1,3 +1,4 @@
+import { readAccess } from "./access.js";
 import { passwordPolicy, passwordRules } from "../../../shared/password.js";
 import { demoProjects } from "../core/demo.js";
 import { codeOptions } from "../core/numbering/service.js";
@@ -618,6 +619,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
     }
   }
   return (req, res, action, permission) => {
+    if (action === "access") return readAccess({ db, config }, req.actor, req.query.projectId);
     // Deduplicate writes without retaining or replaying secrets or cookies.
     const result = transaction(db, () => {
       const key = req.get("Idempotency-Key");

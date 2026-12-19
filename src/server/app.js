@@ -1,3 +1,4 @@
+import { withAccess } from "./modules/iam/access.js";
 import { withSetup } from "./modules/core/setup.js";
 import { withDemoRevisions } from "./modules/core/revisionDemo.js";
 import { actorMiddleware } from "./platform/auth/index.js";
@@ -6,7 +7,7 @@ import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import { registry } from "./modules/registry.js";
 export function createApp(input) {
-  const deps = withSetup(withDemoRevisions(input));
+  const deps = withAccess(withSetup(withDemoRevisions(input)));
   const app = express();
   app.use(helmet());
   app.use((req, res, next) => {
