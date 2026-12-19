@@ -325,7 +325,12 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         ...previous,
         [to]: (previous[to] ?? 0) + 1,
       }));
-    const base = address(to, code, chip, item);
+    const base = address(
+      to,
+      !code && to === "/core/home" ? "all" : code,
+      chip,
+      item,
+    );
     const extra = new URLSearchParams(options);
     const url =
       "#" + base + (extra.size ? (base.includes("?") ? "&" : "?") + extra : "");
@@ -607,7 +612,18 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       return (
         <AdminPage
           key={path}
-          {...{ active, admin, go, route, person, accountAction, signOut }}
+          {...{
+            active,
+            admin,
+            go,
+            route,
+            person,
+            accountAction,
+            signOut,
+            choose,
+          }}
+          language={actor?.language}
+          authenticated={!!actor}
         />
       );
     if (home)
@@ -632,8 +648,11 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       );
     if (path === chat)
       return (
-        <Chat key={channel} project={channel} projectName={available.find(p=>p.code===channel)?.name}
-          {...{send,rows,go,actor,follow}}
+        <Chat
+          key={channel}
+          project={channel}
+          projectName={available.find((p) => p.code === channel)?.name}
+          {...{ send, rows, go, actor, follow }}
           messages={entries.filter(
             (item) => item.channel === channel && !item.target,
           )}

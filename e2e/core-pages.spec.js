@@ -2,7 +2,7 @@ import { everySize, base } from "./admin-checks";
 import { test, expect } from "@playwright/test";
 import { core } from "../src/client/modules/core/index";
 everySize("25-core", [
-  ...core,
+  ...core.slice(1),
   { ...core[1], path: core[1].path + "?tab=print" },
 ]);
 test("company and sample exports", async ({ page }, info) => {

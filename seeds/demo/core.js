@@ -50,6 +50,17 @@ export const setups = [
   projectId,
   prefix,
   year: 2026,
+  parameters:
+    projectId === "LVR-A"
+      ? [
+          ["invoice_rounding", "Rupee", "In review"],
+          ["working_week", "Monday–Saturday", "In review"],
+          ["default_store", "Tower B store", "Draft"],
+        ]
+      : [
+          ["working_week", "Monday–Sunday", "Live"],
+          ["invoice_rounding", "Rupee", "Draft"],
+        ],
   series: keys
     .split(" ")
     .map((key) => numberSeries.find((s) => s.series === key)),

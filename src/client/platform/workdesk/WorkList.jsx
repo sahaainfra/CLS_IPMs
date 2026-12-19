@@ -72,6 +72,7 @@ export function WorkList({
   }
   return (
     <div className="panel worklist">
+      {dashboard?.module === "core" && <h2>{t("Work list")}</h2>}
       <div className="chips">
         {chips.map((key) => (
           <button
@@ -79,7 +80,7 @@ export function WorkList({
             aria-pressed={key === chip}
             onClick={() => filter(key)}
           >
-            {t(key)} {total[key]}
+            {t(key)} {total[key]?.toLocaleString("en-IN")}
           </button>
         ))}
       </div>

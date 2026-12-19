@@ -1,7 +1,25 @@
 import { core } from "../index.js";
-import { coreRows } from "../../../../../seeds/demo/catalog.js";
+
+export function value(key, n, t = (s) => s) {
+  const number = typeof n === "number" ? n.toLocaleString("en-IN") : t(n);
+  return key === "holidays" ? number + " " + t("days") : number;
+}
+export function rowToItem({ permission, ...row }, t = (s) => s) {
+  return {
+    ...row,
+    openPermission: permission,
+    step: row.stepBar.at,
+    title: t(row.title),
+    label: t(row.label),
+    date: new Date(row.due).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      timeZone: "Asia/Kolkata",
+    }),
+  };
+}
 export const homeConfig = {
-  titleKey: core[0].label,
+  titleKey: "Company set-up",
   subtitleKey:
     "Company details, financial years, number series, parameters and holidays",
   mainAction: {
@@ -9,26 +27,18 @@ export const homeConfig = {
     to: core[3].path,
     permission: core[3].permission,
   },
-  steps: ["Draft", "Checked", "Approved", "Live"],
-  rows: coreRows,
+  value,
+  rowToItem,
   tiles: [
-    ["Number series", 42, 24, 18, 3, ""],
-    ["Financial year", "2026-27", "Open", "Open", 2, "good"],
-    ["Holidays 2027", "22 days", "12 days", "10 days", 5, ""],
-    ["Set-up checks open", 3, 1, 2, 4, "error"],
-  ].map(([labelKey, total, a, b, i, tone]) => ({
+    ["series", "Number series", 3, ""],
+    ["fy", "Financial year", 2, ""],
+    ["holidays", "Holidays 2027", 5, ""],
+    ["checks", "Set-up checks open", 4, "error"],
+  ].map(([key, labelKey, i, tone]) => ({
+    key,
     labelKey,
-    values: [total, a, b],
-    tone,
     to: core[i].path,
     permission: core[i].permission,
+    tone,
   })),
-  chart: {
-    titleKey: "Set-up items",
-    data: [
-      ["Live", 36, 30],
-      ["In review", 3, 4],
-      ["Draft", 2, 1],
-    ],
-  },
 };

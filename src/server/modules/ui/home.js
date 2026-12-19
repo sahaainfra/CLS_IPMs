@@ -87,6 +87,9 @@ export function uiHome(deps) {
                 for (const row of flow.homeItems(actor, status, code)) {
                   work.push({
                     ...approval(row),
+                    ...(row.docType === "CORE_SERIES"
+                      ? { module: "company" }
+                      : {}),
                     done: status === "done",
                     ...(status === "done"
                       ? {

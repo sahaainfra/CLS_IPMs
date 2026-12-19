@@ -22,5 +22,6 @@
 | 20261219030000_msg_media | Project chat references to existing files or record codes, unique per sender and retry key. | Removes chat references and their indexes. |
 | 20261219040000_proj_projects | Adds projects, top WBS levels, sites and stores with company and project constraints. | Removes stores, sites, WBS and projects in dependency order. |
 | 20261219050000_core_setup | Adds project financial years, setup records, series assignments, holidays, GST items, a series approval chain and setup flag. | Removes setup tables, migration defaults and the unused approval definition. |
+| 20261219060000_core_parameters | Stores project parameter codes, values and lifecycle state for setup reporting. | Removes the project parameter table. |
 
 The migration ledger stores IDs, SHA-256 checksums and UTC application times. The runner uses a single SQLite transaction per invocation. An edited or reordered migration halts the run. Demo payloads are snapshots for the initial workspace. They are separate from the operational tables that later prompts will add.

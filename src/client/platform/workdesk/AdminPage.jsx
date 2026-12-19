@@ -3,7 +3,7 @@ import { LocalForm } from "./LocalForm";
 import { useState } from "react";
 import { core } from "../../modules/core";
 import { iam } from "../../modules/iam";
-import { CoreHomePage } from "../../modules/core/home/CoreHomePage";
+import { Suspense } from "react";
 import { IamHomePage } from "../../modules/iam/home/IamHomePage";
 import { records } from "../../modules/iam/records";
 import { projects } from "../../modules/ui/home/homeConfig";
@@ -193,6 +193,9 @@ export function AdminPage({
   go,
   route,
   person,
+  choose,
+  language,
+  authenticated,
   accountAction,
   signOut,
 }) {
@@ -200,7 +203,7 @@ export function AdminPage({
 
   const group = core.includes(active) ? core : iam;
   const pages = group.filter((p) => admin.pages.includes(p));
-  const Home = group === core ? CoreHomePage : IamHomePage;
+  const Home = group === core ? core[0].Page : IamHomePage;
   const profileKey = "cls:profile:" + person[0];
   const links = (
     <select
@@ -219,7 +222,18 @@ export function AdminPage({
     <div className="adminView">
       {active === group[0] ? (
         <>
-          <Home {...{ route, go, pages }} access={admin.access} />
+          <Suspense
+            fallback={
+              <div className="panel setupLoading" role="status">
+                Loading…
+              </div>
+            }
+          >
+            <Home
+              {...{ route, go, pages, choose, language, authenticated }}
+              access={admin.access}
+            />
+          </Suspense>
           <div className="chips">
             {pages.slice(1).map((p) => (
               <button key={p.path} onClick={() => go(p.path)}>

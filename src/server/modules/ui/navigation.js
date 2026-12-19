@@ -52,7 +52,12 @@ export function workspace(deps, actor, projectId) {
       "SELECT id AS path,label AS name,group_name AS title,group_order AS groupId,permission,flag,icon,menu FROM ui_navigation_entries WHERE deleted_at IS NULL AND (company_id IS NULL OR company_id=?) ORDER BY group_order,position",
     )
     .all(actor.companyId)
-    .filter((p) => allowed(p.permission) && enabled(p.flag));
+    .filter(
+      (p) =>
+        allowed(p.permission) &&
+        enabled(p.flag) &&
+        (p.path !== "/core/home" || enabled("ff.core.setup")),
+    );
   return { entries, projects, scope, enabled, allowed };
 }
 function context(deps, actor, projects, value) {

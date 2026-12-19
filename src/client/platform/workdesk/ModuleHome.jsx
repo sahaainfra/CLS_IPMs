@@ -60,6 +60,7 @@ function LoadedHome(props) {
 }
 function Dashboard({
   dashboard = null,
+  choose = undefined,
   follow = undefined,
   t = (key) => key,
   config,
@@ -73,6 +74,7 @@ function Dashboard({
 }) {
   const { chip, id, path } = route;
   const index = projects.findIndex((p) => p.code === route.project) + 1;
+  const scoped = !!(dashboard && choose);
   const custom = !!config.chart.data;
   const filtered = filterRows(rows, chip);
   const row = filtered.find((item) => item.id === id) || filtered[0];
@@ -114,7 +116,12 @@ function Dashboard({
           ? () =>
               row.link && follow
                 ? follow(row.link)
-                : go(row.to || "/record", "All", row.id)
+                : go(
+                    row.to || "/record",
+                    "All",
+                    row.id,
+                    scoped ? row.project : route.project,
+                  )
           : null
       }
     />
@@ -127,6 +134,24 @@ function Dashboard({
       </div>
       {inbox}
       <p>{t(config.subtitleKey)}</p>
+      {scoped && (
+        <div className="setupSwitch" role="group" aria-label={t("Projects")}>
+          {dashboard.available.length > 1 && (
+            <button aria-pressed={!route.project} onClick={() => choose("")}>
+              {t("Both projects")}
+            </button>
+          )}
+          {dashboard.available.map((p) => (
+            <button
+              key={p.code}
+              aria-pressed={route.project === p.code}
+              onClick={() => choose(p.code)}
+            >
+              {p.name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="stats">
         {visibleTiles(config, access).map((tile) => (
           <button
@@ -145,12 +170,17 @@ function Dashboard({
           >
             {t(tile.labelKey)}
             <strong className={tile.tone}>
-              {dashboard
-                ? totals[tile.labelKey.toLowerCase()]
-                : tile.values
-                  ? tile.values[index]
-                  : tile.value(rows)}
+              {scoped
+                ? tile.display
+                : dashboard
+                  ? totals[tile.labelKey.toLowerCase()]
+                  : tile.values
+                    ? tile.values[index]
+                    : tile.value(rows)}
             </strong>
+            {scoped && dashboard.projects.length > 1 && (
+              <ProjectLegend dashboard={dashboard} values={tile.breakdown} />
+            )}
             {tile.values && !index && <Legend values={tile.values} />}
           </button>
         ))}
@@ -178,7 +208,18 @@ function Dashboard({
         <div>
           <div className="sideDetail">{detail}</div>
           <div className="panel padBox">
-            {dashboard ? (
+            {scoped ? (
+              <div className="setupChart">
+                <h2>{t(config.chart.titleKey)}</h2>
+                <ProjectLegend dashboard={dashboard} />
+                <BarChart
+                  chart={config.chart}
+                  index={0}
+                  dashboard={dashboard}
+                  t={t}
+                />
+              </div>
+            ) : dashboard ? (
               <Chart chart={dashboard.chart} t={t} />
             ) : (
               <>
@@ -229,20 +270,47 @@ function Legend({ values = [], index = 0 }) {
     </span>
   );
 }
-function BarChart({ chart, index }) {
-  const max = Math.max(...chart.data.flatMap((row) => row.slice(1)));
+function ProjectLegend({ dashboard, values = undefined }) {
+  return (
+    <span className="chartKey">
+      {dashboard.projects.map((p, i) => (
+        <span
+          key={p.code}
+          className={
+            "series" +
+            (dashboard.available.findIndex((a) => a.code === p.code) % 2)
+          }
+        >
+          {p.name.split(" ")[0]} {values?.[i]}
+        </span>
+      ))}
+    </span>
+  );
+}
+function BarChart({ chart, index, dashboard = null, t = (s) => s }) {
+  const max = Math.max(1, ...chart.data.flatMap((row) => row.slice(1)));
   return (
     <>
-      <Legend index={index} />
+      {!dashboard && <Legend index={index} />}
       {chart.data.map(([label, ...values]) => (
         <div className="metric" key={label}>
-          {label}
+          {t(label)}
           <div>
             {values.map((v, i) =>
               !index || index === i + 1 ? (
-                <div key={i} className={"series" + i}>
+                <div
+                  key={i}
+                  className={
+                    "series" +
+                    (dashboard
+                      ? dashboard.available.findIndex(
+                          (a) => a.code === dashboard.projects[i].code,
+                        ) % 2
+                      : i)
+                  }
+                >
                   <span style={{ width: (70 * v) / max + "%" }} />
-                  {v}
+                  {v.toLocaleString("en-IN")}
                 </div>
               ) : null,
             )}

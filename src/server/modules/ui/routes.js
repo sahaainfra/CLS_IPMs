@@ -1,3 +1,4 @@
+import { coreHome, homePath } from "../core/home.js";
 import { workspace } from "./navigation.js";
 import { uiHome } from "./home.js";
 export const homeRoutes = [
@@ -13,6 +14,13 @@ export function mountHome(api, deps, prefix) {
       const data = home(req.actor, req.query.projectId);
       if (path === "/launchpad") {
         const { entries } = workspace(deps, req.actor, req.query.projectId);
+        if (entries.some((e) => e.path === homePath)) {
+          const setup = coreHome(deps, req.actor, req.query.projectId);
+          data.byModule.company = Object.values(setup.byProject).reduce(
+            (sum, p) => ({ open: sum.open + p.open, late: sum.late + p.late }),
+            { open: 0, late: 0 },
+          );
+        }
         const modules = launchpad(entries, data);
         return res.json({ data: { modules, asOf: data.asOf } });
       }
