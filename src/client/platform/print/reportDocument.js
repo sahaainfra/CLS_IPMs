@@ -3,11 +3,21 @@ import { standard } from "./printStandard.js";
 export function reportDocument(data) {
   return {
     ...data,
-    orientation: data.orientation || standard.register,
+    orientation:
+      data.orientation ||
+      (["letter", "slip", "form"].includes(data.kind)
+        ? standard.form
+        : standard.register),
+    paper:
+      ["drawing", "chart"].includes(data.kind) && data.paper === standard.large
+        ? standard.large
+        : standard.paper,
+    columns: data.columns.map((c) => ({ type: "text", ...c })),
     signOff: data.docType && data.docId != null ? [] : signOff(data),
   };
 }
-export function sample(company, person, projects, project) {
+export function sample(company, person, projects, project, designations) {
+  if (project === "all") project = "";
   const rows = projects
     .filter((p) => !project || p.code === project)
     .map((p) => ({
@@ -24,6 +34,7 @@ export function sample(company, person, projects, project) {
     }));
   return reportDocument({
     company,
+    designations,
     key: "project-register",
     chain: "projects",
     title: "Project register · Demo",

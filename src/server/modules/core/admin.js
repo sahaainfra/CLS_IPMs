@@ -1,3 +1,4 @@
+import { letterhead } from "./reports.js";
 import { randomUUID, createHash } from "node:crypto";
 import { validProject } from "../../../shared/numbering.js";
 import { can } from "../../platform/authz/index.js";
@@ -77,21 +78,6 @@ export function adminService(deps, actor, page) {
       "Project access denied",
     );
     return result;
-  }
-  function companyData() {
-    const c = one(
-      "SELECT name,address,gstin,version FROM core_companies WHERE company_id=? AND deleted_at IS NULL",
-    );
-    check(c, 404, "Company not found");
-    return {
-      logo: c.name.slice(0, 1),
-      pan: "",
-      cin: "",
-      ...c,
-      ...one(
-        "SELECT logo,pan,cin FROM core_company_profile WHERE company_id=? AND deleted_at IS NULL",
-      ),
-    };
   }
   function list({ projectId = "all", id }) {
     const projects = projectList(projectId || "all", false);
@@ -198,7 +184,7 @@ export function adminService(deps, actor, page) {
       canEdit:
         can(actor, edit) &&
         projects.every((p) => can(actor, edit, { projectId: p.code })),
-      ...(company ? { company: companyData() } : {}),
+      ...(company ? { company: letterhead(db, companyId) } : {}),
     };
   }
 

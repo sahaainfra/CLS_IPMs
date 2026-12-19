@@ -185,6 +185,7 @@
   "core.holidays.edit": [
     "SYSADM"
   ],
+  "core.report.downloads": ["SYSADM"],
   "core.settings.view": [
     "SYSADM",
     "DIR"

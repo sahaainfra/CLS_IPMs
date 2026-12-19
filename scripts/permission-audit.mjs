@@ -1,3 +1,7 @@
+import {
+  reportRoutes,
+  reportPermissions,
+} from "../src/server/modules/core/reports.js";
 import { adminRoutes } from "../src/server/modules/core/routes.js";
 import { homePath, homePermission } from "../src/server/modules/core/home.js";
 import { setupPath } from "../src/server/modules/core/setup.js";
@@ -26,6 +30,14 @@ import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
 import baseline from "../docs/erp/PERMISSION_BASELINE.json" with { type: "json" };
 const db = openDatabase(":memory:");
 migrateUp(db);
+assert.equal(reportRoutes.length, 5);
+for (const key of Object.values(reportPermissions))
+  assert.ok(Object.hasOwn(baseline, key), key);
+assert.deepEqual(baseline["core.report.downloads"], ["SYSADM"]);
+assert.equal(
+  db.prepare("SELECT count(*) n FROM core_signoff_chains").get().n,
+  7,
+);
 const roles = new Set(
   db
     .prepare("select id from iam_roles")
@@ -116,6 +128,8 @@ for (const [path, permission] of homeRoutes) {
   expected.add("get /ui" + path);
 }
 console.log(homeRoutes.length, "UI home routes checked");
+for (const [method, path] of reportRoutes)
+  expected.add(method + " /core/" + path);
 for (const layer of router.stack) {
   const route = layer.route;
   for (const method of Object.keys(route.methods))

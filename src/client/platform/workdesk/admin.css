@@ -214,3 +214,22 @@
     gap: 10px;
   }
 }
+.phoneReport dl, .phoneReport p { margin: 0; }
+.phoneReport .reportTotal {
+  background: var(--brand-primary-tint);
+  font-weight: 700;
+}
+@media (max-width: 767px) {
+  .phoneReport {
+    padding-bottom: calc(var(--bottom) + 60px);
+  }
+  .phoneReport .downloads {
+    position: fixed;
+    inset-inline: 0;
+    z-index: 3;
+    justify-content: center;
+  }
+  .phoneReport .downloads button {
+    min-height: 44px;
+  }
+}

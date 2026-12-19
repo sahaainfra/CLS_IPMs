@@ -1,3 +1,4 @@
+import { standard } from "./printStandard.js";
 const bytes = (s) => new TextEncoder().encode(s);
 function word(value, length = 2) {
   return Array.from({ length }, (_, i) => (value >>> (8 * i)) & 255);
@@ -110,7 +111,17 @@ const types = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
 const styles =
   '<styleSheet xmlns="' +
   main +
-  '"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##,##0"/><numFmt numFmtId="165" formatCode="dd-mmm-yyyy"/></numFmts><fonts count="2"><font><name val="Noto Sans"/></font><font><b/><name val="Noto Sans"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6">' +
+  '"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##,##0"/><numFmt numFmtId="165" formatCode="dd-mmm-yyyy"/></numFmts><fonts count="2"><font><name val="' +
+  standard.font +
+  '"/><color rgb="FF' +
+  standard.ink.slice(1) +
+  '"/></font><font><b/><name val="' +
+  standard.font +
+  '"/><color rgb="FF' +
+  standard.ink.slice(1) +
+  '"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF' +
+  standard.fill.slice(1) +
+  '"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6">' +
   [0, 0, 164, 164, 165, 165]
     .map(
       (id, i) =>
@@ -118,13 +129,15 @@ const styles =
         (i % 2) +
         '" numFmtId="' +
         id +
-        '" applyNumberFormat="1" applyFont="1" xfId="0"/>',
+        '" applyNumberFormat="1" applyFont="1" applyFill="1" fillId="' +
+        (i % 2 ? 2 : 0) +
+        '" xfId="0"/>',
     )
     .join("") +
   '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 function sheet(doc, project) {
   const rows = doc.rows.filter(
-    (r) => project === "All" || r.project === project,
+    (r) => project === doc.project || r.project === project,
   );
   const row = (values) => "<row>" + values.join("") + "</row>";
   const data = (r, total = false) =>
@@ -145,7 +158,12 @@ function sheet(doc, project) {
     '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="' +
     Math.max(4, doc.columns.length) +
     '" width="32" customWidth="1"/></cols><sheetData>' +
-    row([cell(doc.company.name, "", true)]) +
+    row([
+      cell(doc.company.name, "", true),
+      cell(doc.company.address),
+      cell(doc.company.gstin),
+      cell([doc.company.pan, doc.company.cin].filter(Boolean).join(" · ")),
+    ]) +
     row([
       cell(
         [
@@ -167,7 +185,15 @@ function sheet(doc, project) {
       )
       .join("") +
     row([cell(doc.filters)]) +
-    "</sheetData></worksheet>"
+    "</sheetData><pageMargins " +
+    ["left", "right", "top", "bottom"]
+      .map((side) => side + '="' + standard.margin / 25.4 + '"')
+      .join(" ") +
+    ' header="0.2" footer="0.2"/><pageSetup paperSize="' +
+    (doc.paper === "A3" ? 8 : 9) +
+    '" orientation="' +
+    (doc.orientation === "portrait" ? "portrait" : "landscape") +
+    '"/></worksheet>'
   );
 }
 export function toXlsx(doc) {

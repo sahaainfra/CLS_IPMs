@@ -2,32 +2,32 @@ import { useState } from "react";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import { toPdf } from "./toPdf";
 import { toXlsx } from "./toXlsx";
-import { signedReport } from "./signOff";
-export function DownloadButtons({ report, both = false }) {
+import { downloadRequest, signedReport } from "./signOff";
+export function DownloadButtons({ report, both = false, t = (v) => v }) {
   const [busy, set] = useState(false),
-    [retry, fail] = useState("");
+    [retry, fail] = useState(null);
   async function download(format) {
     set(true);
-    fail("");
+    fail(null);
+    const requests = Array.isArray(format)
+      ? format
+      : (format === "both" ? ["pdf", "xlsx"] : [format]).map((type) =>
+          downloadRequest(report, type),
+        );
     try {
-      const doc = await signedReport(report);
-      for (const type of format === "both" ? ["pdf", "xlsx"] : [format]) {
-        const blob = type === "pdf" ? await toPdf(doc) : toXlsx(doc);
+      while (requests.length) {
+        const request = requests[0];
+        const doc = await signedReport(report, request);
+        const blob = request.type === "pdf" ? await toPdf(doc) : toXlsx(doc);
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download =
-          [
-            doc.key,
-            new Date().toISOString().slice(0, 10),
-            doc.project === "All" ? "all" : doc.project,
-          ].join("-") +
-          "." +
-          type;
+        a.download = doc.fileName;
         a.click();
+        requests.shift();
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       }
     } catch {
-      fail(format);
+      fail(requests);
     } finally {
       set(false);
     }
@@ -40,7 +40,7 @@ export function DownloadButtons({ report, both = false }) {
           className="primary"
           onClick={() => download("both")}
         >
-          Download a sample page
+          {t("Download a sample page")}
         </button>
       )}
       <button disabled={busy} onClick={() => download("xlsx")}>
@@ -51,10 +51,10 @@ export function DownloadButtons({ report, both = false }) {
         <FileText size={18} />
         PDF
       </button>
-      {busy && <span role="status">Preparing files…</span>}
+      {busy && <span role="status">{t("Preparing files…")}</span>}
       {retry && (
         <button onClick={() => download(retry)}>
-          Download failed · Try again
+          {t("Download failed · Try again")}
         </button>
       )}
     </div>

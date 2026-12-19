@@ -1,0 +1,307 @@
+import { randomUUID, createHash } from "node:crypto";
+import { can } from "../../platform/authz/index.js";
+import { writeAudit } from "../../platform/audit/index.js";
+import { transaction } from "../../platform/db/index.js";
+import { workflow } from "../../platform/workflow/service.js";
+import { check, valid } from "../eng/validators.js";
+import { isEnabled } from "./flags.js";
+import { reportEntries } from "../../../shared/reportSignOff.js";
+import { validProject } from "../../../shared/numbering.js";
+
+export function letterhead(db, companyId) {
+  const row = db
+    .prepare(
+      `SELECT c.name,c.address,c.gstin,c.version,p.logo,p.pan,p.cin,
+ (SELECT file_id FROM core_record_files WHERE company_id=c.id AND entity_type='company' AND entity_id=c.id AND kind='logo' AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1) AS logoFileId
+ FROM core_companies c LEFT JOIN core_company_profile p ON p.company_id=c.id AND p.deleted_at IS NULL
+ WHERE c.id=? AND c.deleted_at IS NULL`,
+    )
+    .get(companyId);
+  check(row, 404, "Company not found");
+  return {
+    ...row,
+    logo: row.logo ?? row.name.slice(0, 1),
+    pan: row.pan ?? "",
+    cin: row.cin ?? "",
+  };
+}
+function chains(db, companyId) {
+  const rows = db
+    .prepare(
+      "SELECT * FROM core_signoff_chains WHERE (company_id IS NULL OR company_id=?) AND deleted_at IS NULL ORDER BY CASE WHEN company_id IS NULL THEN 0 ELSE 1 END,id",
+    )
+    .all(companyId);
+  const names = new Map(
+    db
+      .prepare("SELECT id,designation FROM iam_roles WHERE deleted_at IS NULL")
+      .all()
+      .map((r) => [r.id, r.designation]),
+  );
+  return Object.fromEntries(
+    rows.map((r) => {
+      const maker = r.alternate_role
+        ? [r.generated_by_role, r.alternate_role]
+        : r.generated_by_role;
+      const roles = [maker, r.approved_by_role, r.authorised_by_role];
+      return [
+        r.report_key,
+        {
+          roles,
+          designations: roles.map((code) =>
+            [code]
+              .flat()
+              .map((c) => names.get(c))
+              .join(" or "),
+          ),
+        },
+      ];
+    }),
+  );
+}
+export const reportPermissions = {
+  "project-register": "core.settings.view",
+  projects: "proj.project.view",
+  hr: "hr.employee.view",
+  payroll: "pay.payroll.create",
+  items: "mdm.item.create",
+  purchase: "proc.order.create",
+  billing: "fin.invoice.create",
+  finance: "fin.invoice.create",
+};
+export function reports(deps, actor) {
+  const { db, config, clock = Date.now } = deps;
+  check(actor?.userId, 401, "Sign in required");
+  const { companyId, userId } = actor;
+  check(
+    isEnabled(db, "ff.core.setup", config.mode, companyId),
+    404,
+    "Reports disabled",
+  );
+  const admin = actor.roles.some(
+    (r) =>
+      r.projectId === null &&
+      can({ ...actor, roles: [r] }, "core.report.downloads"),
+  );
+  function allowed(key, project) {
+    check(
+      valid(key) && Object.hasOwn(reportPermissions, key),
+      422,
+      "Unknown report",
+    );
+    check(
+      can(actor, reportPermissions[key], { projectId: project || undefined }),
+      403,
+      "Report access denied",
+    );
+    if (project) {
+      check(validProject(project), 422, "Invalid project");
+      check(
+        db
+          .prepare(
+            "SELECT 1 FROM proj_projects WHERE code=? AND company_id=? AND deleted_at IS NULL",
+          )
+          .get(project, companyId),
+        403,
+        "Project access denied",
+      );
+    }
+  }
+  function create(body, key) {
+    check(body && valid(key), 422, "Idempotency-Key required");
+    const {
+      reportKey,
+      period,
+      filters = "",
+      fileName,
+      rowCount,
+      docType,
+      docId,
+      fileId = null,
+    } = body;
+    const project = body.projectId === "all" ? null : (body.projectId ?? null);
+    check(project === null || valid(project));
+    allowed(reportKey, project);
+    check(valid(period) && valid(fileName), 422, "Invalid file details");
+    const date = fileName
+      .slice(reportKey.length + 1)
+      .match(/^\d{4}-\d{2}(?:-\d{2})?(?=-)/)?.[0];
+    const extension = fileName.split(".").at(-1);
+    check(
+      date &&
+        ["pdf", "xlsx"].includes(extension) &&
+        fileName ===
+          [reportKey, date, project || "all"].join("-") + "." + extension,
+      422,
+      "Invalid file name",
+    );
+    check(
+      Number.isSafeInteger(rowCount) &&
+        rowCount >= 0 &&
+        (typeof filters === "string" ||
+          (filters && typeof filters === "object")) &&
+        JSON.stringify(filters).length <= 4096,
+      422,
+      "Invalid row count or filters",
+    );
+    if (fileId !== null) {
+      check(valid(fileId));
+      const f = db
+        .prepare(
+          "SELECT project_id FROM core_files WHERE id=? AND company_id=? AND created_by=? AND deleted_at IS NULL",
+        )
+        .get(fileId, companyId, userId);
+      check(f && f.project_id === project, 403, "File access denied");
+    }
+    const fingerprint = createHash("sha256")
+      .update(JSON.stringify(body))
+      .digest("hex");
+    return transaction(db, () => {
+      const prev = db
+        .prepare(
+          "SELECT fingerprint,result_json FROM core_report_signoffs WHERE company_id=? AND created_by=? AND request_key=?",
+        )
+        .get(companyId, userId, key);
+      if (prev) {
+        check(prev.fingerprint === fingerprint, 409, "Request key reused");
+        return JSON.parse(prev.result_json);
+      }
+      let history;
+      if (docType !== undefined || docId !== undefined) {
+        check(
+          project && rowCount === 1,
+          422,
+          "A single document needs one project and row",
+        );
+        check(
+          reportKey !== "project-register",
+          422,
+          "Register reports have no document approval",
+        );
+        history = workflow(deps).signoff(actor, { docType, docId });
+        check(history.projectId === project, 403, "Document outside project");
+      }
+      const chain = chains(db, companyId)[
+        reportKey === "project-register" ? "projects" : reportKey
+      ];
+      check(chain, 422, "Unknown chain");
+      const generatedAt = new Date(clock()).toISOString(),
+        id = randomUUID();
+      const signOff = reportEntries(
+        { ...actor, at: generatedAt },
+        history,
+        chain.designations,
+      );
+      const result = {
+        id,
+        generatedBy: userId,
+        generatedAt,
+        reportKey,
+        projectId: project,
+        period,
+        filters,
+        fileName,
+        rowCount,
+        fileId,
+        docType,
+        docId,
+        approved: history?.status === "APPROVED",
+        signOff,
+        company: letterhead(db, companyId),
+      };
+      const row = db
+        .prepare(
+          `INSERT INTO core_report_signoffs(id,company_id,report_key,period,project_id,filters_json,generated_by,generated_at,approved_by_json,authorised_by_json,file_id,file_name,row_count,request_key,fingerprint,result_json,created_at,created_by,updated_at,updated_by)
+     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *`,
+        )
+        .get(
+          id,
+          companyId,
+          reportKey,
+          period,
+          project,
+          JSON.stringify(filters),
+          userId,
+          generatedAt,
+          JSON.stringify(signOff[1]),
+          JSON.stringify(signOff[2]),
+          fileId,
+          fileName,
+          rowCount,
+          key,
+          fingerprint,
+          JSON.stringify(result),
+          generatedAt,
+          userId,
+          generatedAt,
+          userId,
+        );
+      writeAudit(db, companyId, "core_report_signoffs", id, null, row, userId);
+      return result;
+    });
+  }
+  function list({ reportKey, period, projectId }, downloads = false) {
+    if (downloads) check(admin, 403, "Administrator required");
+    if (reportKey !== undefined) check(valid(reportKey));
+    if (period !== undefined) check(valid(period));
+    if (projectId !== undefined) check(validProject(projectId));
+    if (!downloads && !admin) {
+      check(valid(reportKey), 422, "Report key required");
+      allowed(reportKey, projectId);
+    }
+    const params = [companyId],
+      where = ["company_id=?", "deleted_at IS NULL"];
+    for (const [column, value] of [
+      ["report_key", reportKey],
+      ["period", period],
+      ["project_id", projectId],
+      ["generated_by", admin ? undefined : userId],
+    ]) {
+      if (value !== undefined) {
+        where.push(column + "=?");
+        params.push(value);
+      }
+    }
+    return db
+      .prepare(
+        "SELECT result_json FROM core_report_signoffs WHERE " +
+          where.join(" AND ") +
+          " ORDER BY generated_at DESC,id",
+      )
+      .all(...params)
+      .map((row) => JSON.parse(row.result_json))
+      .filter(
+        (r) =>
+          admin ||
+          can(actor, reportPermissions[r.reportKey], {
+            projectId: r.projectId || undefined,
+          }),
+      );
+  }
+  return {
+    letterhead: () => letterhead(db, companyId),
+    chains: () => chains(db, companyId),
+    create,
+    list,
+    downloads: (q) => list(q, true),
+  };
+}
+export const reportRoutes = [
+  ["get", "letterhead", "letterhead"],
+  ["get", "signoff-chains", "chains"],
+  ["get", "report-signoffs", "list"],
+  ["post", "report-signoffs", "create"],
+  ["get", "report-downloads", "downloads"],
+];
+export function mountReports(api, deps) {
+  for (const [method, path, action] of reportRoutes)
+    api[method]("/core/" + path, (req, res) => {
+      const service = reports(deps, req.actor);
+      res.set("Cache-Control", "private, no-store");
+      res.json({
+        data:
+          method === "post"
+            ? service.create(req.body, req.get("Idempotency-Key"))
+            : service[action](req.query),
+      });
+    });
+}

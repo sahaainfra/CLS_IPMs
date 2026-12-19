@@ -152,12 +152,28 @@ export function workflow(deps) {
     };
   }
   function signoff(actor, doc) {
-    const { generatedBy, steps, status } = protocol(actor, doc);
-    const approved = steps.filter((s) => s.state === "APPROVED");
+    const { generatedBy, steps, status, instanceId, history, cycle } = protocol(
+      actor,
+      doc,
+    );
+    const approved = steps
+      .filter((s) => status === "APPROVED" && s.state === "APPROVED")
+      .map((step) => {
+        const userId = history.find(
+          (h) => h.cycle === cycle && h.seq === step.seq,
+        )?.userId;
+        const staff = one(
+          "SELECT designation FROM iam_users WHERE company_id=? AND id=?",
+          actor.companyId,
+          userId,
+        );
+        return { ...step, designation: staff?.designation || step.label };
+      });
     return {
       generatedBy,
       status,
-      approvedBy: approved.filter((s) => ["PM", "FIN"].includes(s.code)),
+      projectId: repo.instance(instanceId).project_id,
+      approvedBy: approved.slice(0, -1),
       authorisedBy: approved.at(-1) ?? null,
     };
   }

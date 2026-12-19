@@ -16,16 +16,29 @@ export function layout(doc) {
     footer: "Page " + (i + 1) + " of " + pages.length,
   }));
 }
-function draw(doc, { rows, w, h, last, footer }) {
-  const canvas = document.createElement("canvas");
-  const scale = 8;
-  canvas.width = w * scale;
-  canvas.height = h * scale;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = style.background;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.scale(scale, scale);
-  ctx.translate(style.margin, style.margin);
+const mm = 72 / 25.4;
+function draw(doc, { rows, w, h, last, footer }, pdf, fonts, lib) {
+  const page = pdf.addPage([w * mm, h * mm]);
+  const xAt = (x) => (x + style.margin) * mm;
+  const yAt = (y) => (h - style.margin - y) * mm;
+  const color = (hex) =>
+    lib.rgb(
+      ...hex
+        .slice(1)
+        .match(/../g)
+        .map((part) => parseInt(part, 16) / 255),
+    );
+  function rect(x, y, width, height, fill) {
+    page.drawRectangle({
+      x: xAt(x),
+      y: yAt(y + height),
+      width: width * mm,
+      height: height * mm,
+      ...(fill
+        ? { color: color(fill) }
+        : { borderColor: color(style.line), borderWidth: 0.3 * mm }),
+    });
+  }
   const width = w - style.margin * 2,
     height = h - style.margin * 2;
   function text(
@@ -37,23 +50,67 @@ function draw(doc, { rows, w, h, last, footer }) {
     bold = false,
     right = false,
   ) {
-    ctx.font =
-      (bold ? "bold " : "") +
-      size +
-      'px "Noto Sans Telugu","Noto Sans Devanagari",sans-serif';
-    ctx.fillStyle = style.ink;
-    ctx.textAlign = right ? "right" : "left";
-    ctx.fillText(value || "", x, y, max);
+    const runs =
+      String(value ?? "")
+        .replace(/[\r\n\t]/g, " ")
+        .match(
+          /[\u0C00-\u0C7F]+|[\u0900-\u097F₹]+|[^\u0C00-\u0C7F\u0900-\u097F₹]+/gu,
+        ) || [];
+    const pieces = runs.map((run) => {
+      const font =
+        fonts[
+          /^[\u0C00-\u0C7F]/u.test(run)
+            ? 1
+            : /^[\u0900-\u097F₹]/u.test(run)
+              ? 2
+              : 0
+        ];
+      return { run, font, width: font.widthOfTextAtSize(run, 1) };
+    });
+    const length = pieces.reduce((sum, p) => sum + p.width, 0);
+    const actual = Math.min(size, max / (length || 1));
+    if (right) x -= actual * length;
+    if (bold)
+      page.pushOperators(
+        lib.pushGraphicsState(),
+        lib.setStrokingRgbColor(
+          ...style.ink
+            .slice(1)
+            .match(/../g)
+            .map((v) => parseInt(v, 16) / 255),
+        ),
+        lib.setLineWidth(actual * 0.035),
+        lib.setTextRenderingMode(lib.TextRenderingMode.FillAndOutline),
+      );
+    for (const p of pieces) {
+      // ActualText preserves the original Unicode sequence for shaped glyphs.
+      const indic = p.font !== fonts[0];
+      if (indic)
+        page.pushOperators(
+          lib.PDFOperator.of(lib.PDFOperatorNames.BeginMarkedContentSequence, [
+            lib.PDFName.of("Span"),
+            pdf.context.obj({ ActualText: lib.PDFHexString.fromText(p.run) }),
+          ]),
+        );
+      page.drawText(p.run, {
+        font: p.font,
+        x: xAt(x),
+        y: yAt(y),
+        size: actual * mm,
+        color: color(style.ink),
+      });
+      if (indic) page.pushOperators(lib.endMarkedContent());
+      x += p.width * actual;
+    }
+    if (bold) page.pushOperators(lib.popGraphicsState());
   }
   function line(y, x = 0, length = width) {
-    ctx.fillStyle = style.line;
-    ctx.fillRect(x, y, length, 0.4);
+    rect(x, y, length, 0.4, style.line);
   }
   const c = doc.company;
   const logo = c.logo ? 14 : 0;
   if (logo) {
-    ctx.fillStyle = style.line;
-    ctx.fillRect(0, 0, 11, 11);
+    rect(0, 0, 11, 11, style.line);
     text(c.logo, 2, 7, 7, 5, true);
   }
   text(c.name, logo, 5, width * 0.54 - logo, 5, true);
@@ -85,8 +142,7 @@ function draw(doc, { rows, w, h, last, footer }) {
   const sum = doc.columns.reduce((n, c) => n + (c.width || 1), 0);
   function row(data, header = false, total = false) {
     if (header || total) {
-      ctx.fillStyle = style.fill;
-      ctx.fillRect(0, y, width, 8);
+      rect(0, y, width, 8, style.fill);
     }
     let x = 0;
     for (const col of doc.columns) {
@@ -115,9 +171,7 @@ function draw(doc, { rows, w, h, last, footer }) {
     const size = width / 3;
     doc.signOff.forEach((s, i) => {
       const x = i * size;
-      ctx.strokeStyle = style.line;
-      ctx.lineWidth = 0.3;
-      ctx.strokeRect(x, y, size, 36);
+      rect(x, y, size, 36);
       [s.role, s.name, s.designation, s.at].forEach((v, j) =>
         text(v, x + 3, y + 6 + j * 5, size - 6, 3.35, j === 0),
       );
@@ -135,90 +189,48 @@ function draw(doc, { rows, w, h, last, footer }) {
   );
   text(doc.filters, 0, height - 1, width * 0.78, 3);
   text(footer, width, height - 2, width * 0.2, 3, true, true);
-  return {
-    image: Uint8Array.from(
-      atob(canvas.toDataURL("image/jpeg", 0.95).split(",")[1]),
-      (s) => s.charCodeAt(0),
-    ),
-    width: canvas.width,
-    height: canvas.height,
-  };
 }
-// One JPEG XObject per page keeps browser-shaped Indic text intact offline.
-export async function toPdf(doc) {
-  await Promise.all(
-    ["Noto Sans Telugu", "Noto Sans Devanagari"].map((f) =>
-      document.fonts.load('16px "' + f + '"', "₹ తెలుగు हिन्दी ABC"),
-    ),
+// The browser loads only local font assets. Server print handlers can supply the same bytes.
+export async function toPdf(doc, fontData) {
+  const [lib, { default: fontkit }] = await Promise.all([
+    import("pdf-lib"),
+    import("@pdf-lib/fontkit"),
+  ]);
+  const pdf = await lib.PDFDocument.create();
+  pdf.registerFontkit(fontkit);
+  pdf.setTitle(doc.title);
+  const bytes =
+    fontData ?? (await (await import("./reportFonts.js")).reportFonts());
+  const fonts = await Promise.all(
+    // Subsetting composite Indic glyphs can remove vowel signs in PDF viewers.
+    bytes.map((b, i) => pdf.embedFont(b, { subset: i === 0 })),
   );
-  const pages = layout(doc),
-    parts = [],
-    offsets = [0];
-  let length = 0;
-  function push(data) {
-    const bytes =
-      typeof data === "string" ? new TextEncoder().encode(data) : data;
-    parts.push(bytes);
-    length += bytes.length;
+  // Fontkit 1.1 emits one transpiled, synchronous iterator for Indic syllables.
+  // Supply its two iterator operations only while shaping, never across an await.
+  const runtime = globalThis.regeneratorRuntime;
+  if (!runtime)
+    globalThis.regeneratorRuntime = {
+      mark: (fn) => fn,
+      *wrap(step) {
+        const ctx = {
+          next: 0,
+          done: false,
+          stop() {
+            this.done = true;
+          },
+        };
+        while (!ctx.done) {
+          const value = step(ctx);
+          if (!ctx.done) yield value;
+        }
+      },
+    };
+  try {
+    for (const page of layout(doc)) draw(doc, page, pdf, fonts, lib);
+  } finally {
+    if (!runtime) delete globalThis.regeneratorRuntime;
   }
-  function object(...content) {
-    offsets.push(length);
-    push(offsets.length - 1 + " 0 obj\n");
-    content.forEach(push);
-    push("\nendobj\n");
-  }
-  push("%PDF-1.4\n");
-  object("<< /Type /Catalog /Pages 2 0 R >>");
-  object(
-    "<< /Type /Pages /Count " +
-      pages.length +
-      " /Kids [" +
-      pages.map((_, i) => 3 + i * 3 + " 0 R").join(" ") +
-      "] >>",
-  );
-  pages.forEach((page, i) => {
-    const { image, width, height } = draw(doc, page);
-    const id = 3 + i * 3,
-      w = (page.w * 72) / 25.4,
-      h = (page.h * 72) / 25.4;
-    object(
-      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " +
-        w +
-        " " +
-        h +
-        "] /Resources << /XObject << /Im " +
-        (id + 1) +
-        " 0 R >> >> /Contents " +
-        (id + 2) +
-        " 0 R >>",
-    );
-    object(
-      "<< /Type /XObject /Subtype /Image /Width " +
-        width +
-        " /Height " +
-        height +
-        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
-        image.length +
-        " >>\nstream\n",
-      image,
-      "\nendstream",
-    );
-    const stream = "q " + w + " 0 0 " + h + " 0 0 cm /Im Do Q\n";
-    object(
-      "<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream",
-    );
+  return new Blob([Uint8Array.from(await pdf.save())], {
+    type: "application/pdf",
   });
-  const xref = length;
-  push("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
-  offsets
-    .slice(1)
-    .forEach((n) => push(String(n).padStart(10, "0") + " 00000 n \n"));
-  push(
-    "trailer\n<< /Size " +
-      offsets.length +
-      " /Root 1 0 R >>\nstartxref\n" +
-      xref +
-      "\n%%EOF",
-  );
-  return new Blob(parts, { type: "application/pdf" });
 }

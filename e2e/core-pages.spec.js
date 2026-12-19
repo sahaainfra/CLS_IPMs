@@ -13,7 +13,7 @@ import { once } from "node:events";
 
 // Isolate logins and writes from the shared server's rate limits and dashboard counts.
 test.describe("Company pages", () => {
-  let db, server, directory, base;
+  let db, server, directory, base, code;
   const password = crypto.randomUUID();
   const errors = [];
   test.afterEach(() => expect(errors.splice(0)).toEqual([]));
@@ -28,6 +28,9 @@ test.describe("Company pages", () => {
     const app = createApp({
       db,
       config: { mode: "test", demo: true, password },
+      deliver: (message) => {
+        code = message.code;
+      },
     });
     server = express()
       .use(express.static(directory.path))
@@ -82,6 +85,20 @@ test.describe("Company pages", () => {
           ".adminView button,.adminView input,.adminView select,.adminView summary",
         );
       await check();
+      if (path.includes("print")) {
+        await page.getByText("Preview sample report").click();
+        const preview = page.locator(".phoneReport");
+        await expect(preview).toContainText("Lakeview Residency");
+        await expect(preview).toContainText("NH-44 Bridge Package");
+        await preview.scrollIntoViewIfNeeded();
+        await check();
+        if (w < 768) {
+          const actions = await preview.locator(".downloads").boundingBox();
+          const bottom = await page.locator(".frame .bottom").boundingBox();
+          expect(actions.y + actions.height).toBeLessThanOrEqual(bottom.y + 1);
+        }
+        await page.getByText("Preview sample report").click();
+      }
       if (process.env.CAPTURE)
         await page.screenshot({
           path: "audit-reports/fresh-ui/024/" + name + "-" + w + ".png",
@@ -178,6 +195,59 @@ test.describe("Company pages", () => {
       const file = await event;
       expect(file.suggestedFilename()).toMatch(new RegExp("all." + ext + "$"));
       await file.saveAs(info.outputPath("sample." + ext));
+    }
+    const response = await page.request.get(
+      base + "/api/v1/core/report-downloads",
+    );
+    const { data } = await response.json();
+    expect(data).toHaveLength(2);
+    expect(
+      data.every((d) => d.rowCount === 2 && d.signOff[0].name === "Sridhar V"),
+    ).toBeTruthy();
+  });
+  everySize("Director report", async (page, w) => {
+    if (w !== 390) {
+      await page.context().clearCookies();
+      const auth = async (path, data) => {
+        const res = await page.request.post(base + "/api/v1/auth/" + path, {
+          headers: { "Idempotency-Key": crypto.randomUUID() },
+          data,
+        });
+        expect(res.status()).toBe(200);
+        return (await res.json()).data;
+      };
+      const { challenge } = await auth("login", { user: "ravi.s", password });
+      await auth("otp/verify", { challenge, code });
+    }
+    await page.goto(
+      base + "/?w=" + w + "#/admin/company-settings?tab=print&project=all",
+    );
+    await page.getByText("Preview sample report").click();
+    const preview = page.locator(".phoneReport");
+    await expect(preview).toContainText("Ravi S");
+    await expect(preview).toContainText("2,34,00,00,000");
+    await review(page, w, "Report", ".phoneReport button");
+    if (process.env.REPORT_SHOTS) {
+      await preview.evaluate((el) => {
+        el.scrollIntoView({ block: "start" });
+        window.scrollBy(0, -68);
+      });
+      await page.screenshot({
+        path: "audit-reports/fresh-ui/025/preview-" + w + ".png",
+      });
+      await page.screenshot({
+        path: "audit-reports/fresh-ui/025/print-" + w + ".png",
+        fullPage: true,
+        style:
+          ".frame{position:relative}.frame .bottom{position:absolute}.phoneReport .downloads{position:static}",
+      });
+      if (w === 360)
+        for (const name of ["Excel", "PDF"]) {
+          const event = page.waitForEvent("download");
+          await preview.getByRole("button", { name, exact: true }).click();
+          const file = await event;
+          await file.saveAs("../" + file.suggestedFilename());
+        }
     }
   });
   test("server draft survives reload and enters approval", async ({ page }) => {

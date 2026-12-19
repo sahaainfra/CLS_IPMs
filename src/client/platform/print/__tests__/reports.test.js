@@ -66,3 +66,44 @@ test("protocol sign-off preserves both reviewers and the original maker", async 
   assert.equal(rows[0].designation, "Engineer");
   assert.ok(rows.every((r) => r.at.includes("2026")));
 });
+test("rendered PDF repeats headings and keeps signatures on the final page", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { toPdf } = await import("../toPdf.js");
+  const fonts = [
+    readFileSync(
+      "node_modules/@fontsource/noto-sans-telugu/files/noto-sans-telugu-latin-400-normal.woff",
+    ),
+    ...["telugu", "devanagari"].map((script) =>
+      readFileSync(new URL("../fonts/" + script + ".ttf", import.meta.url)),
+    ),
+  ];
+  const input = Buffer.from(
+    await (
+      await toPdf(
+        {
+          ...doc,
+          company: { name: "CLS Infra", address: "హైదరాబాద్ · हैदराबाद" },
+          rows: Array(48).fill(doc.rows[0]),
+        },
+        fonts,
+      )
+    ).arrayBuffer(),
+  );
+  const pages = execFileSync("pdftotext", ["-layout", "-", "-"], {
+    input,
+    encoding: "utf8",
+  })
+    .split("\f")
+    .filter((s) => s.trim());
+  assert.equal(pages.length, 4);
+  pages.forEach((page, i) => {
+    assert.ok(page.includes("Page " + (i + 1) + " of 4"));
+    assert.ok(
+      page.includes("NOT APPROVED") &&
+        page.includes("Contract") &&
+        page.includes("CLS Infra"),
+    );
+    assert.ok(page.includes("హైదరాబాద్") && page.includes("हैदराबाद"));
+    assert.equal(page.includes("Authorised by"), i === 3);
+  });
+});

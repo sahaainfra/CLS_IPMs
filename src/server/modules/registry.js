@@ -1,3 +1,4 @@
+import { mountReports } from "./core/reports.js";
 import { mountAdmin } from "./core/routes.js";
 import { mountCoreHome } from "./core/home.js";
 import { mountSetup } from "./core/setup.js";
@@ -22,6 +23,8 @@ export const registry = [
       "core_migrations",
       "core_companies",
       "core_company_profile",
+      "core_report_signoffs",
+      "core_signoff_chains",
       "core_setup_requests",
       "core_feature_flags",
       "core_audit",
@@ -53,6 +56,7 @@ export const registry = [
       mountSetup(api, deps);
       mountCoreHome(api, deps);
       mountAdmin(api,deps);
+      mountReports(api, deps);
       mountFiles(api, deps);
       api.get(this.routePrefix, (req, res) => {
         try {

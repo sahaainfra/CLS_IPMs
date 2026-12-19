@@ -10,12 +10,26 @@ import { labels } from "../../platform/print/signOff";
 import { sample } from "../../platform/print/reportDocument";
 import { DownloadButtons } from "../../platform/print/DownloadButtons";
 import { ReportPhoneView } from "../../platform/print/ReportPhoneView";
-function PrintSettings({ person, project, company, projects }) {
-  const report = sample(company, person, projects, project);
+import { useLetterhead } from "../../platform/print/useLetterhead";
+import { useServerData } from "../../platform/shell/useNavigation";
+function PrintSettings({ person, project, company: settings, projects, t }) {
+  const header = useLetterhead(true, settings.name);
+  const company = header.version ? header : settings;
+  const { data: chains } = useServerData(true, "core/signoff-chains");
+  const report = {
+    ...sample(
+      company,
+      person,
+      projects,
+      project,
+      chains?.projects?.designations,
+    ),
+    t,
+  };
   return (
     <>
       <section className="panel padBox">
-        <h2>Company details on every report</h2>
+        <h2>{t("Company details on every report")}</h2>
         <div className="letter">
           <b>{company.logo}</b>
           <div>
@@ -27,10 +41,10 @@ function PrintSettings({ person, project, company, projects }) {
             </p>
           </div>
         </div>
-        <p>Taken from the Company tab. Change them there.</p>
+        <p>{t("Taken from the Company tab. Change them there.")}</p>
       </section>
       <section className="panel padBox">
-        <h2>Page set-up</h2>
+        <h2>{t("Page set-up")}</h2>
         {Object.entries(setup).map(([k, v]) => (
           <dl key={k}>
             <dt>{k}</dt>
@@ -39,24 +53,25 @@ function PrintSettings({ person, project, company, projects }) {
         ))}
       </section>
       <section className="panel padBox">
-        <h2>Sign-off chain for each report type</h2>
+        <h2>{t("Sign-off chain for each report type")}</h2>
         <div className="chainGrid">
-          {Object.entries(SIGN_OFF_CHAINS).map(([type, roles]) => (
+          {Object.entries(chains ?? SIGN_OFF_CHAINS).map(([type, chain]) => (
             <div key={type}>
               <b>{titles[type]}</b>
-              {roles.map((code, i) => (
-                <span key={i}>
-                  <small>{labels[i]}</small>
-                  {roleName(code)}
-                </span>
-              ))}
+              {(chain.designations ?? chain.map(roleName)).map(
+                (designation, i) => (
+                  <span key={i}>
+                    <small>{t(labels[i])}</small>
+                    {designation}
+                  </span>
+                ),
+              )}
             </div>
           ))}
         </div>
-        <p>Names, deputies and amount limits come in Step 24.</p>
       </section>
       <section className="panel padBox">
-        <h2>How the names are filled</h2>
+        <h2>{t("How the names are filled")}</h2>
         <ul>
           <li>
             The person downloading the report and the time appear under
@@ -68,9 +83,9 @@ function PrintSettings({ person, project, company, projects }) {
           <li>Missing names leave a signature space with the role.</li>
           <li>Unapproved records show NOT APPROVED on every page.</li>
         </ul>
-        <DownloadButtons report={report} both />
+        <DownloadButtons report={report} t={t} both />
         <details>
-          <summary>Preview sample report</summary>
+          <summary>{t("Preview sample report")}</summary>
           <ReportPhoneView report={report} />
         </details>
       </section>
@@ -104,6 +119,7 @@ export function CompanySettings({ route, person, go, data, t, save, busy }) {
         <PrintSettings
           {...{
             person,
+            t,
             project: route.project,
             company: settings,
             projects: data.projects,

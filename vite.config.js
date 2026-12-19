@@ -1,13 +1,48 @@
 import { defineConfig } from "vite";
 import { loadConfig } from "./src/server/platform/config/index.js";
+// Fontkit 1.1 ships a single prebundled ES module. Split its buffer and
+// stream dependencies from the font engine so each lazy PDF chunk fits 500 kB.
+function fontkitChunks() {
+  const streams = "virtual:fontkit-streams";
+  const bindings =
+    "buffer_1,restructure,commonjsGlobal,utils_2,utils_1,lib,createCommonjsModule,pako,nextTick";
+  let source;
+  return {
+    name: "report-fontkit-chunks",
+    enforce: "pre",
+    resolveId(id) {
+      if (id === streams) return "\0" + streams;
+    },
+    load(id) {
+      if (id === "\0" + streams) return source;
+    },
+    transform(code, id) {
+      if (!id.endsWith("/@pdf-lib/fontkit/dist/fontkit.es.js")) return;
+      const split = code.indexOf("var formats = [];");
+      if (split < 0)
+        this.error("Review the fontkit module boundary after upgrading");
+      source = code.slice(0, split) + "\nexport {" + bindings + "};";
+      return (
+        "import {" +
+        bindings +
+        '} from "' +
+        streams +
+        '";\n' +
+        code.slice(split)
+      );
+    },
+  };
+}
 export default defineConfig(({ command }) => {
   if (command !== "serve")
     return {
+      plugins: [fontkitChunks()],
       build: {
         rolldownOptions: {
           output: {
             codeSplitting: {
               groups: [
+                { name: "font-streams", test: /virtual:fontkit-streams/ },
                 {
                   name: "react",
                   test: /node_modules\/(react|react-dom|scheduler)\//,

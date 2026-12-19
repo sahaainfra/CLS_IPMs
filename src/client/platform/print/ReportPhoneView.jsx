@@ -21,7 +21,7 @@ function WorkflowReport({ report }) {
       report={{
         ...report,
         approved: data.status === "APPROVED",
-        signOff: protocolSignOff(data),
+        signOff: protocolSignOff(data, report),
       }}
     />
   );
@@ -32,23 +32,37 @@ function ReportBody({ report }) {
       <h2>
         {report.company.name} · {report.title}
       </h2>
+      <p>
+        {report.period} · {report.project} · {report.filters}
+      </p>
       {!report.approved && <b>NOT APPROVED</b>}
       {[...report.rows, report.totals].map((row, i) => (
-        <dl className="panel padBox" key={i}>
-          {report.columns.map((c) => (
-            <div style={{ display: "contents" }} key={c.key}>
-              <dt>{c.label}</dt>
-              <dd>{display(row[c.key], c.type)}</dd>
-            </div>
-          ))}
+        <dl
+          className={
+            "panel padBox" + (i === report.rows.length ? " reportTotal" : "")
+          }
+          key={i}
+        >
+          {report.columns
+            .filter(
+              (c) => i !== report.rows.length || Object.hasOwn(row, c.key),
+            )
+            .map((c) => (
+              <div style={{ display: "contents" }} key={c.key}>
+                <dt>{c.label}</dt>
+                <dd>{display(row[c.key], c.type)}</dd>
+              </div>
+            ))}
         </dl>
       ))}
+      {report.notes && <p>{report.notes}</p>}
       {report.signOff.map((s) => (
         <div key={s.role}>
-          <b>{s.role}</b> {s.name} · {s.designation} {s.at}
+          <b>{report.t?.(s.role) ?? s.role}</b> {s.name} · {s.designation}{" "}
+          {s.at}
         </div>
       ))}
-      <DownloadButtons report={report} />
+      <DownloadButtons report={report} t={report.t} />
     </div>
   );
 }
