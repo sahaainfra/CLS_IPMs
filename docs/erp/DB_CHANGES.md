@@ -16,5 +16,6 @@
 | 20261218220000_iam_history | iam_password_history stores the previous two salted hashes for each user. | Removes history only. Current hashes remain. |
 | 20261218230000_ui_preferences | ui_preferences stores per-person display and menu choices within a company. | Removes stored choices only. |
 | 20261219000000_ui_navigation | Ordered ui_navigation_entries, per-user ui_context and scoped msg_receipts. | Removes the navigation registry, saved project choices and unread receipts. |
+| 20261219010000_ui_favourites | ui_favourites stores the ordered page paths for each person and company. | Removes saved favourite lists only. |
 
 The migration ledger stores IDs, SHA-256 checksums and UTC application times. The runner uses a single SQLite transaction per invocation. An edited or reordered migration halts the run. Demo payloads are snapshots for the initial workspace. They are separate from the operational tables that later prompts will add.

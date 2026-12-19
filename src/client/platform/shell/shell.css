@@ -752,3 +752,58 @@ body:has(dialog[open]) {
   padding-inline: 8px;
   flex-shrink: 0;
 }
+@media (max-width: 767px) {
+  .frame .drawer {
+    height: 100dvh;
+    max-height: 100dvh;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  .frame .menuList .links button:not(.groupTitle) {
+    min-height: 52px;
+    overflow-wrap: anywhere;
+  }
+  .frame .menuList .chips button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .frame.scanLayout {
+    --bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .frame.scanLayout .tools button.capture {
+    display: none;
+  }
+  .frame.scanLayout .bottom button {
+    gap: 3px;
+    line-height: 1.2;
+  }
+  .frame.scanLayout .bottom .scanShortcut {
+    justify-content: flex-start;
+    font-weight: 700;
+  }
+  .frame.scanLayout .bottom .scanShortcut > span {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    margin-top: -15px;
+    border-radius: 50%;
+    background: var(--brand-primary);
+    color: var(--text-on-primary);
+    box-shadow: 0 0 0 4px var(--surface);
+  }
+  .frame.scanLayout .bottom button:not(.scanShortcut) {
+    padding-top: 4px;
+  }
+  .frame.scanLayout .content {
+    padding-bottom: calc(var(--bottom) + 24px);
+  }
+  .frame.scanLayout .phoneAction:not(:empty) {
+    bottom: calc(var(--bottom) + 18px);
+  }
+  .frame.scanLayout .composer {
+    padding-bottom: 24px;
+  }
+}
+.frame .menuList button.plain {
+  min-width: 44px;
+  min-height: 44px;
+}

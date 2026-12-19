@@ -2,6 +2,7 @@ import { useSearch } from "./useNavigation";
 import { ProductName } from "../ProductName";
 import { useState, useEffect, useRef } from "react";
 import {
+  Menu,
   Folder,
   Camera,
   Files,
@@ -27,7 +28,7 @@ export const first = [
   { name: "Chat", path: "/collab/messages", Icon: MessageSquare },
 ];
 export const camera = "Scan or take a photo";
-export function Overlay({ title, close, children }) {
+export function Overlay({ title, close, children, t = (key) => key }) {
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -49,7 +50,7 @@ export function Overlay({ title, close, children }) {
         close();
       }}
       className={title === "Menu" ? "drawer" : ""}
-      aria-label={title}
+      aria-label={t(title)}
       onClick={(e) => {
         if (
           e.target === ref.current &&
@@ -59,8 +60,8 @@ export function Overlay({ title, close, children }) {
       }}
     >
       <div className="heading">
-        <h2>{title}</h2>
-        <button aria-label="Close" onClick={close}>
+        <h2>{t(title)}</h2>
+        <button aria-label={t("Close")} onClick={close}>
           <X />
         </button>
       </div>
@@ -69,6 +70,8 @@ export function Overlay({ title, close, children }) {
   );
 }
 export const menuIcons = {
+  menu: Menu,
+  more: Ellipsis,
   home: House,
   work: ListChecks,
   chat: MessageSquare,
@@ -167,15 +170,22 @@ export function Navigation({
         <>
           <input
             type="search"
-            aria-label="Search"
-            placeholder="Search a page or a record"
+            aria-label={t("Search")}
+            placeholder={t("Search a page or a record")}
             value={query}
             onChange={(e) => search(e.target.value)}
           />
           {!query && (
             <>
-              <h3>Starred</h3>
-              <div className="chips">{stars.slice(0, 3).map(link)}</div>
+              <div className="heading">
+                <h3>{t("Starred")}</h3>
+                {serverGroups && (
+                  <button className="plain" onClick={() => open("Starred")}>
+                    {t("Edit")}
+                  </button>
+                )}
+              </div>
+              <div className="chips">{stars.map(link)}</div>
             </>
           )}
         </>
@@ -252,15 +262,15 @@ export function Navigation({
         <div className="links">
           <button onClick={() => open("Account")}>
             <Settings />
-            Settings and text size
+            {t("Settings and text size")}
           </button>
           <button onClick={() => open("Help")}>
             <CircleHelp />
-            Help
+            {t("Help")}
           </button>
           <button className="danger" onClick={signOut}>
             <LogOut />
-            Sign out
+            {t("Sign out")}
           </button>
         </div>
       ) : (
@@ -288,23 +298,41 @@ export function Navigation({
 const more = { name: "More", path: "menu", Icon: Ellipsis };
 const myDay = { name: "My Day", path: "/my-day", Icon: CalendarCheck };
 const links = [...first, myDay, more];
-export function BottomNav({ go, open, path, unread }) {
+export function BottomNav({ go, open, path, unread, slots, t }) {
+  const items = slots?.length === 5 ? slots : links;
+  const raised = items[2].path === "/field/scan";
   return (
     <nav aria-label="Main" className="bottom">
-      {links.map(({ Icon, name, path: to }) => (
-        <button
-          key={to}
-          className={to === "/collab/messages" ? "chatShortcut" : undefined}
-          aria-current={path === to ? "page" : undefined}
-          onClick={() => (to === "menu" ? open("Menu") : go(to))}
-        >
-          <span>
-            <Icon size={to === "/collab/messages" ? 26 : 20} />
-            {to === "/collab/messages" && unread > 0 && <i>{unread}</i>}
-          </span>
-          {to === "/work" ? "My Work" : name}
-        </button>
-      ))}
+      {items.map((item) => {
+        const { name, path: to } = item,
+          Icon = item.Icon ?? menuIcons[item.icon] ?? Folder;
+        const scan = to === "/field/scan",
+          chat = to === "/collab/messages";
+        return (
+          <button
+            key={to}
+            className={
+              scan
+                ? "scanShortcut"
+                : chat && !raised
+                  ? "chatShortcut"
+                  : undefined
+            }
+            aria-current={path === to ? "page" : undefined}
+            onClick={() =>
+              to === "menu" ? open("Menu") : scan ? open(camera) : go(to)
+            }
+          >
+            <span>
+              <Icon
+                size={scan ? 28 : chat && !raised ? 26 : raised ? 22 : 20}
+              />
+              {chat && unread > 0 && <i>{unread}</i>}
+            </span>
+            {t(to === "/work" ? "My Work" : name)}
+          </button>
+        );
+      })}
     </nav>
   );
 }

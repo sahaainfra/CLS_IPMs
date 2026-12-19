@@ -1,3 +1,4 @@
+import { phoneRoutes } from "../src/server/modules/ui/index.js";
 import {
   homeRoutes,
   preferenceRoutes,
@@ -84,6 +85,7 @@ for (const [method, path, action, access] of authAliases) {
 console.log(authAliases.length, "auth aliases checked");
 for (const [method, path, permission] of [
   ...preferenceRoutes,
+  ...phoneRoutes,
   ...navigationRoutes,
 ]) {
   assert.ok(Object.hasOwn(baseline, permission));

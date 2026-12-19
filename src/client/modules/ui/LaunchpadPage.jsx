@@ -143,7 +143,9 @@ export function LaunchpadPage({
                     <Icon />
                   </span>
                   <b className="nonphone">{name}</b>
-                  <b className="phone">{name.split(" ")[0]}</b>
+                  <b className="phone">
+                    {name.startsWith("My ") ? name : name.split(" ")[0]}
+                  </b>
                   <span className="nonphone muted">
                     {dashboard ? summary.open : list.length} open{" "}
                     <strong>

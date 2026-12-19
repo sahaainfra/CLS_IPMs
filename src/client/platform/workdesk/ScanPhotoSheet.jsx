@@ -50,7 +50,7 @@ export function CodeScanner({ receive }) {
     </div>
   );
 }
-export function ScanPhotoSheet({ access, attach, scan }) {
+export function ScanPhotoSheet({ access, attach, scan, openPage, t }) {
   const [image, setImage] = useState(null);
   const [scanner, show] = useState(false);
   if (scanner)
@@ -76,6 +76,7 @@ export function ScanPhotoSheet({ access, attach, scan }) {
           <p>{image.stamp}</p>
         </>
       )}
+      <button onClick={openPage}>{t("Open scanner page")}</button>
       <h3>Use the photo for</h3>
       {scanTargets
         .filter((entry) => allowed(entry, access))

@@ -79,7 +79,7 @@ everySize("Server navigation", async (page, w) => {
         ];
       }, xl);
       expect(problems).toEqual([false]);
-      if (!xl && process.env.NAV_SHOTS)
+      if (!xl && process.env.NAV_SHOTS === "1")
         await page.screenshot({
           path:
             "audit-reports/fresh-ui/step-02-frame/nav-" +
@@ -128,4 +128,128 @@ everySize("Server navigation", async (page, w) => {
     await page.locator(".tools [aria-label=Chat]").click();
     await expect(page).toHaveURL(/collab\/messages/);
   }
+});
+
+everySize("Phone navigation", async (page, w) => {
+  const bar = page.locator(".bottom button"),
+    dialog = page.getByRole("dialog");
+  if (w < 768) {
+    await page.goto("/src/client/platform/shell/");
+    await expect(page.locator(".bottom i")).toHaveText("3");
+  }
+  const auth = await page.request.post("/api/v1/auth/login", {
+    headers: { "Idempotency-Key": crypto.randomUUID() },
+    data: { user: w === 390 ? "naveen.k" : "harish.m", password },
+  });
+  expect(auth.ok()).toBeTruthy();
+  await page.goto("/?phone=" + w + "#/home");
+  await expect(page.locator(".summary")).toBeVisible();
+  async function check(name) {
+    await page.evaluate(() => document.fonts.ready);
+    for (const xl of [true, false]) {
+      expect(
+        await page.evaluate((x) => {
+          document.querySelector(".frame").classList.toggle("xl", x);
+          return [
+            document.documentElement.scrollWidth > innerWidth,
+            ...Array.from(
+              document.querySelectorAll(
+                ".bottom button,dialog button,.top button",
+              ),
+            )
+              .filter(
+                (b) =>
+                  b.offsetWidth &&
+                  (b.offsetHeight < 44 ||
+                    b.offsetWidth < 44 ||
+                    b.scrollWidth > b.clientWidth + 1),
+              )
+              .map((b) => b.innerText || b.title),
+          ];
+        }, xl),
+        name,
+      ).toEqual([false]);
+    }
+    if (process.env.NAV_SHOTS === "016")
+      await page.screenshot({
+        path:
+          "audit-reports/fresh-ui/step-02-frame/phone-" +
+          name +
+          "-" +
+          w +
+          ".png",
+      });
+  }
+  if (w >= 768) {
+    await expect(page.locator(".bottom")).toBeHidden();
+    await page.locator(".capture").click();
+    await expect(dialog).toBeVisible();
+    await check("sheet");
+    return;
+  }
+  await expect(bar).toHaveCount(5);
+  await expect(bar.nth(2)).toContainText("Chat");
+  await bar.last().click();
+  await expect(dialog.getByText("Sign out")).toBeVisible();
+  await expect(dialog.locator(".chips button").first()).toBeVisible();
+  await check("menu");
+  await dialog.locator("input").fill("Chat");
+  await expect(dialog.getByText("Chat", { exact: true }).first()).toBeVisible();
+  await check("search");
+  await page.keyboard.press("Escape");
+  await expect(bar.last()).toBeFocused();
+  const header = page.locator(".drawerToggle");
+  await header.click();
+  await expect(dialog).toBeVisible();
+  await page.goBack();
+  await expect(header).toBeFocused();
+  await header.click();
+  await dialog.getByText("Edit", { exact: true }).click();
+  const work = dialog.getByRole("button", { name: /^My work$/i });
+  await expect(work).toBeEnabled();
+  if ((await work.getAttribute("aria-pressed")) === "false") await work.click();
+  await expect(work).toHaveAttribute("aria-pressed", "true");
+  await check("stars");
+  await page.reload();
+  await expect(page.locator(".summary")).toBeVisible();
+  await bar.last().click();
+  await expect(dialog.locator(".chips")).toContainText(/My work/i);
+  await dialog.getByText("Settings and text size").click();
+  await dialog.getByText("Center Scan on phone").click();
+  await check("settings");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(bar).toHaveText([
+    "Home",
+    "My Work",
+    "Scan · Photo",
+    /Chat/,
+    "Menu",
+  ]);
+  await expect(page.locator(".scanShortcut span")).toHaveCSS("width", "56px");
+  await expect(page.locator(".bottom")).toHaveCSS("height", "76px");
+  await check("home");
+  await bar.last().click();
+  await expect(dialog.getByText("Sign out")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await bar.nth(2).click();
+  await expect(
+    page.getByRole("dialog", { name: "Scan or take a photo" }),
+  ).toBeVisible();
+  await check("sheet");
+  await dialog.getByText("Open scanner page").click();
+  await expect(page).toHaveURL(/field\/scan/);
+  await bar.nth(3).click();
+  await expect(page.locator(".composer textarea")).toBeVisible();
+  await check("chat");
+  expect(
+    await page
+      .locator(".composer textarea")
+      .evaluate(
+        (el) =>
+          el.getBoundingClientRect().bottom <=
+          document.querySelector(".scanShortcut span").getBoundingClientRect()
+            .top,
+      ),
+  ).toBeTruthy();
 });

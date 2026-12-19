@@ -1,4 +1,4 @@
-import { useServerData, useSearch } from "./useNavigation";
+import { useServerData, useSearch, useFavourites } from "./useNavigation";
 import { api } from "../api/client";
 import { workdeskPage } from "../../modules/ui";
 import { usePreferences } from "../workdesk/usePreferences";
@@ -55,7 +55,13 @@ import {
 } from "../workdesk/ScanPhotoSheet";
 import { scanTargets } from "../workdesk/scanTargets";
 import { Chat } from "../messages/Chat";
-import { Navigation, BottomNav, Overlay, camera } from "./ShellParts";
+import {
+  Navigation,
+  BottomNav,
+  Overlay,
+  camera,
+  menuIcons,
+} from "./ShellParts";
 import "./shell.css";
 import "../messages/chat.css";
 
@@ -182,6 +188,16 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   } = usePreferences(key, syncPreferences, person[0]);
   const xl = prefs.textSize === "xl";
   const [starred, star] = useLocalState(key + "stars", favorites);
+  const [scanBar, changeBar] = useLocalState(key + "scanBar", false);
+  const scanLayout = !!(actor && scanBar && menu?.scan);
+  const saved = useFavourites(
+    actor,
+    scope,
+    menu,
+    starred.map((i) => modules[i]?.path).filter(Boolean),
+    (paths) =>
+      star(paths.map((path) => modules.findIndex((m) => m.path === path))),
+  );
   const [all, saveRows] = useLocalState(key + "tasks", tasks);
   const [entries, save] = useLocalState(key + "messages", []);
   const [image, setImage] = useState(null);
@@ -231,9 +247,20 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           (!project || row.project === project),
       );
   const pages = modules.filter((m) => allowed(m, access));
-  const stars = starred
-    .map((i) => modules[i])
-    .filter((item) => item && allowed(item, access));
+  const favouritesPages = actor
+    ? (menu?.groups ?? []).flatMap((group) =>
+        group.pages.map((item) => ({
+          ...item,
+          Icon: menuIcons[item.icon] ?? menuIcons.folder,
+          permission:
+            modules.find((m) => m.path === item.path)?.permission ??
+            item.permission,
+        })),
+      )
+    : pages;
+  const stars = saved.paths
+    .map((path) => favouritesPages.find((p) => p.path === path))
+    .filter(Boolean);
   const hrPages = actor
     ? hr.filter((p) => hasPath(p.path))
     : access.includes("hr")
@@ -701,6 +728,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         "frame " +
         (collapsed ? "compact " : "") +
         (xl ? "xl " : "") +
+        (scanLayout ? "scanLayout " : "") +
         (prefs.density === "comfortable" ? "comfortable " : "") +
         (path === chat ? "chatting" : "")
       }
@@ -793,13 +821,19 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           {content()}
         </div>
       </div>
-      <BottomNav {...{ go, open, path, unread }} />
+      <BottomNav
+        {...{ go, open, path, unread }}
+        slots={scanLayout ? menu.bottomBar : menu?.compactBar}
+        t={text}
+      />
       {modal && (
-        <Overlay key={modal} title={modal} close={close}>
+        <Overlay key={modal} title={modal} close={close} t={text}>
           {modal === "Menu" && <Navigation drawer {...nav} />}
           {modal === "Projects" && controls}
           {modal === camera && (
             <ScanPhotoSheet
+              t={text}
+              openPage={() => go("/field/scan")}
               access={access}
               scan={scan}
               attach={(to, photo) => {
@@ -835,8 +869,17 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
                 }
                 onClick={() => update({ textSize: xl ? "normal" : "xl" })}
               >
-                Text size XL
+                {text("Text size XL")}
               </button>
+              {actor && menu?.scan && (
+                <button
+                  className="phone"
+                  aria-pressed={scanLayout}
+                  onClick={() => changeBar(!scanLayout)}
+                >
+                  {text("Center Scan on phone")}
+                </button>
+              )}
               <FieldError name="textSize" error={prefError} t={text} />
               {syncPreferences && (
                 <>
@@ -886,27 +929,22 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
               </button>
             </>
           )}
-          {modal === "Starred" &&
-            pages.map((item) => {
-              const index = modules.indexOf(item);
-              const active = starred.includes(index);
-              return (
+          {modal === "Starred" && (
+            <>
+              <ApiState error={saved.error} t={text} />
+              {favouritesPages.map((item) => (
                 <button
-                  key={index}
-                  aria-pressed={active}
-                  onClick={() =>
-                    star(
-                      active
-                        ? starred.filter((i) => i !== index)
-                        : [index, ...starred],
-                    )
-                  }
+                  key={item.path}
+                  disabled={saved.pending}
+                  aria-pressed={saved.paths.includes(item.path)}
+                  onClick={() => saved.toggle(item.path)}
                 >
                   <Star />
-                  {item.name}
+                  {text(item.name)}
                 </button>
-              );
-            })}
+              ))}
+            </>
+          )}
           {modal === "Search" && (
             <input
               type="search"

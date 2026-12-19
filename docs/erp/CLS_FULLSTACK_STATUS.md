@@ -1,10 +1,10 @@
 # CLS Infra full-stack status
 
-**Step 01 complete and Step 02 started · Prompt 014** · [Login verification](../../audit-reports/013-password-reset.md) · [Workdesk kit](../../audit-reports/014-workdesk-kit.md)
+**Step 01 complete and Step 02 through Prompt 016** · [Login verification](../../audit-reports/013-password-reset.md) · [Workdesk kit](../../audit-reports/014-workdesk-kit.md) · [Desktop](../../audit-reports/015-desktop-navigation.md) · [Phone](../../audit-reports/016-phone-navigation.md)
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **73 method and path pairs** across **43 tables** from **14 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
+The seeded app registers **78 method and path pairs** across **44 tables** from **15 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
@@ -12,7 +12,7 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | --- | --- | ---: | --- | --- | --- |
 | core | yes | 21 | core_migrations, core_companies, core_feature_flags, core_demo_records, core_audit, core_revisions, core_revision_lines, core_revision_reasons, core_files, core_file_meta, core_record_files, core_file_uploads, core_photo_purposes, core_audit_chain, core_number_series, core_number_counters, core_number_issues | ff.core.p0103, ff.core.revisions, ff.core.files and ff.core.numbering ON | yes |
 | iam | yes | 26 | iam_roles, iam_users, iam_policy, iam_factor_policy, iam_password_history, iam_assignments, iam_sessions, iam_devices, iam_challenges, iam_backup_codes, iam_limits | ff.iam.p0203 ON | yes |
-| ui | yes | 16 | ui_work_items, ui_preferences, ui_context, ui_navigation_entries | ff.ui.p0307 and ff.ui.home ON | yes |
+| ui | yes | 21 | ui_work_items, ui_preferences, ui_context, ui_navigation_entries, ui_favourites | ff.ui.p0307 and ff.ui.home ON | yes |
 | eng | yes | 10 | wf_definitions, wf_instances, wf_tasks, wf_history, wf_matrix, wf_authority_limits, wf_delegations, wf_requests, wf_outbox, wf_activations | ff.workflow.protocol ON | yes |
 | msg | yes | 0 | msg_receipts | ff.ui.p0307 via bell | no |
 | hr | no | 0 | Shared demo records | ff.hr.p0701 ON | yes |
@@ -60,6 +60,8 @@ All paths below are relative to `/api/v1`. The counts above include the health e
 | Numbering | GET | `/core/numbering/preview` |
 | Home and objects | GET | `/ui/home`, `/ui/home/needs-you`, `/ui/objects/:type/:id/documents`, `/ui/objects/:type/:id/timeline`, `/ui/qr/resolve` |
 | Navigation | GET | `/ui/navigation`, `/ui/navigation/registry`, `/ui/context-options`, `/ui/bell`, `/ui/search`, `/ui/search/commands` |
+| Phone | GET | `/ui/device-settings`, `/ui/favourites` |
+| Phone | POST, PUT, DELETE | `/ui/favourites` |
 | Saved project | PUT | `/ui/context` |
 | Personal display settings | GET, PATCH | `/ui/preferences` |
 | Object documents | POST | `/ui/objects/:type/:id/documents` |

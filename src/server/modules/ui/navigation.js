@@ -1,3 +1,4 @@
+import { phoneSlots } from "./phone.js";
 import { randomUUID } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
 import { writeAudit } from "../../platform/audit/index.js";
@@ -130,6 +131,7 @@ export function navigationService(deps) {
       }
       return {
         groups,
+        ...phoneSlots(entries),
         scan: entries.some((p) => p.path === "/field/scan"),
         paths: entries.map((p) => p.path),
       };

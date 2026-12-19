@@ -87,3 +87,44 @@ test("bell counts only unread receipts for this user in an authorized project", 
   }
   assert.equal((await k("bell")).unread, 1);
 });
+test("site engineer and accounts phone slots, favourites, device settings and access", async () => {
+  const engineer = await login("kiran.j"),
+    accounts = await login("naveen.k");
+  for (const who of [engineer, accounts]) {
+    const { bottomBar, compactBar } = await who("navigation");
+    assert.deepEqual(
+      bottomBar.map((s) => s.path),
+      ["/home", "/work", "/field/scan", "/collab/messages", "menu"],
+    );
+    assert.deepEqual(
+      compactBar.map((s) => s.path),
+      ["/home", "/work", "/collab/messages", "/my-day", "menu"],
+    );
+    assert.equal((await who("device-settings")).textSize, "normal");
+  }
+  const initial = await accounts("favourites");
+  await engineer("favourites", 403, { path: "/admin/users" }, "POST");
+  await engineer("favourites", 422, { paths: ["/work", "/work"] });
+  await engineer("favourites", 200, { paths: ["/work"] });
+  for (let i = 0; i < 2; i++)
+    await engineer("favourites", 200, { path: "/home" }, "POST");
+  assert.deepEqual((await engineer("favourites")).paths, ["/home", "/work"]);
+  await engineer("favourites", 200, { path: "/work" }, "DELETE");
+  assert.deepEqual((await engineer("favourites")).paths, ["/home"]);
+  assert.deepEqual(await accounts("favourites"), initial);
+  assert.equal(
+    db
+      .prepare("SELECT COUNT(*) n FROM core_audit WHERE entity='ui_favourites'")
+      .get().n,
+    3,
+  );
+  await engineer("preferences", 200, { textSize: "xl" }, "PATCH");
+  assert.equal((await engineer("device-settings")).textSize, "xl");
+  db.exec(
+    "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.core.files' AND company_id='CLS'",
+  );
+  assert.equal(
+    (await engineer("navigation")).bottomBar[2].path,
+    "/collab/messages",
+  );
+});

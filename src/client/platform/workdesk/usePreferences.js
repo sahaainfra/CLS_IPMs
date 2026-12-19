@@ -36,7 +36,12 @@ export function usePreferences(prefix, enabled, person) {
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    api("ui/preferences", { signal: controller.signal })
+    api(
+      window.matchMedia("(max-width:767px)").matches
+        ? "ui/device-settings"
+        : "ui/preferences",
+      { signal: controller.signal },
+    )
       .then((data) => {
         if (!controller.signal.aborted && !modified.current) store(data);
       })
