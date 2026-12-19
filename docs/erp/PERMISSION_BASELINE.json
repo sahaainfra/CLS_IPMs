@@ -170,6 +170,21 @@
   "core.setup.create": [
     "ITADM"
   ],
+  "core.settings.edit": [
+    "SYSADM"
+  ],
+  "core.fy.edit": [
+    "SYSADM"
+  ],
+  "core.numbering.create": [
+    "SYSADM"
+  ],
+  "core.param.edit": [
+    "SYSADM"
+  ],
+  "core.holidays.edit": [
+    "SYSADM"
+  ],
   "core.settings.view": [
     "SYSADM",
     "DIR"

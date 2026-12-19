@@ -13,9 +13,14 @@ export function sample(company, person, projects, project) {
     .map((p) => ({
       project: p.code,
       name: p.name,
-      place: p.place,
-      value: p.value * 10000000,
-      done: p.done + "%",
+      place: p.place ?? "—",
+      value:
+        p.valuePaise != null
+          ? p.valuePaise / 100
+          : p.value == null
+            ? null
+            : p.value * 10000000,
+      done: p.done == null ? "—" : p.done + "%",
     }));
   return reportDocument({
     company,
@@ -34,7 +39,12 @@ export function sample(company, person, projects, project) {
       { key: "done", label: "Progress", width: 20 },
     ],
     rows,
-    totals: { name: "Total", value: rows.reduce((n, r) => n + r.value, 0) },
+    totals: {
+      name: "Total",
+      value: rows.some((r) => r.value == null)
+        ? null
+        : rows.reduce((n, r) => n + r.value, 0),
+    },
     notes: "Sample figures for layout review only.",
   });
 }

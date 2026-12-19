@@ -1,6 +1,6 @@
 import { HrPage } from "../../modules/hr/HrPage";
 import { LocalForm } from "./LocalForm";
-import { useState } from "react";
+import { lazy } from "react";
 import { core } from "../../modules/core";
 import { iam } from "../../modules/iam";
 import { Suspense } from "react";
@@ -9,7 +9,8 @@ import { records } from "../../modules/iam/records";
 import { projects } from "../../modules/ui/home/homeConfig";
 import { allowed } from "./workFilters";
 import { Status } from "./WorkList";
-import { CompanySettings } from "../../modules/core/CompanySettings";
+import { setupText } from "../../modules/core/home/labels";
+const SetupPage = lazy(() => import("../../modules/core/SetupPage"));
 import "./admin.css";
 
 export function adminPages(role, authenticated = false) {
@@ -24,14 +25,7 @@ export function adminPages(role, authenticated = false) {
 }
 function Register({ route, person, go }) {
   const { path, project, id, q } = route;
-  const key = "cls:series";
-  const [series, set] = useState(() =>
-    path === "/admin/numbering"
-      ? JSON.parse(localStorage.getItem(key) || "[]")
-      : [],
-  );
-  const [create, toggle] = useState(false);
-  const rows = [...series, ...records(path, person)].filter(
+  const rows = records(path, person).filter(
     (r) =>
       (!project || !r.project || r.project === project) &&
       [r.title, r.meta, r.label]
@@ -46,81 +40,6 @@ function Register({ route, person, go }) {
     go(path, "All", id === item ? "" : item, project, q ? { q } : {});
   return (
     <>
-      {path === "/admin/numbering" && (
-        <>
-          <button className="primary" onClick={() => toggle(!create)}>
-            {create ? "Cancel" : "New number series"}
-          </button>
-          {create && (
-            <form
-              className="panel padBox fields"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const form = e.currentTarget;
-                const { title, meta, code } = Object.fromEntries(
-                  new FormData(form),
-                );
-                const prefix = String(meta).trim().toUpperCase();
-                if (
-                  series
-                    .concat(records(path, person))
-                    .some((r) => r.project === code && r.meta === prefix)
-                ) {
-                  /** @type {HTMLInputElement} */ (
-                    form.elements.namedItem("meta")
-                  ).setCustomValidity("This series already exists.");
-                  form.reportValidity();
-                  return;
-                }
-                const row = {
-                  title: String(title).trim(),
-                  meta: prefix,
-                  project: code,
-                  label: "Draft",
-                  status: "In progress",
-                  id: crypto.randomUUID(),
-                };
-                const next = [row, ...series];
-                try {
-                  localStorage.setItem(key, JSON.stringify(next));
-                  set(next);
-                  toggle(false);
-                  go(path, "All", row.id, code);
-                } catch {
-                  alert("Unable to save. Try again.");
-                }
-              }}
-            >
-              <label>
-                Project
-                <select name="code" defaultValue={project || projects[0].code}>
-                  {projects.map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Series name
-                <input name="title" required pattern=".*\S.*" maxLength={80} />
-              </label>
-              <label>
-                Prefix
-                <input
-                  required
-                  name="meta"
-                  pattern=".*\S.*"
-                  maxLength={40}
-                  onChange={(e) => e.target.setCustomValidity("")}
-                  placeholder="RA/LKV/2026-27"
-                />
-              </label>
-              <button className="primary">Save draft</button>
-            </form>
-          )}
-        </>
-      )}
       <input
         type="search"
         aria-label="Search this list"
@@ -203,17 +122,18 @@ export function AdminPage({
 
   const group = core.includes(active) ? core : iam;
   const pages = group.filter((p) => admin.pages.includes(p));
+  const t = group === core ? setupText(language) : (label) => label;
   const Home = group === core ? core[0].Page : IamHomePage;
   const profileKey = "cls:profile:" + person[0];
   const links = (
     <select
-      aria-label="Choose page"
+      aria-label={t("Choose page")}
       value={path}
       onChange={(e) => go(e.target.value)}
     >
       {pages.map((p) => (
         <option value={p.path} key={p.path}>
-          {p.label}
+          {t(p.label)}
         </option>
       ))}
     </select>
@@ -237,7 +157,7 @@ export function AdminPage({
           <div className="chips">
             {pages.slice(1).map((p) => (
               <button key={p.path} onClick={() => go(p.path)}>
-                {p.label}
+                {t(p.label)}
               </button>
             ))}
           </div>
@@ -245,12 +165,29 @@ export function AdminPage({
       ) : (
         <div className="register">
           <div className="heading">
-            <h1>{active.label}</h1>
+            <h1>{t(active.label)}</h1>
             {links}
           </div>
-          <p>Demo · Sample data only · Changes stay in this browser</p>
-          {active === core[1] ? (
-            <CompanySettings {...{ route, go, person }} />
+          {group !== core && (
+            <p>Demo · Sample data only · Changes stay in this browser</p>
+          )}
+          {group === core ? (
+            authenticated ? (
+              <Suspense
+                fallback={
+                  <div className="panel padBox" role="status">
+                    {t("Loading")}
+                  </div>
+                }
+              >
+                <SetupPage
+                  key={path + ":" + route.project}
+                  {...{ route, go, person, language, t }}
+                />
+              </Suspense>
+            ) : (
+              <a href="/">{t("Sign in")}</a>
+            )
           ) : path === "/welcome" ? (
             <section className="panel padBox">
               <h2>Welcome, {person[0]}</h2>
@@ -258,7 +195,7 @@ export function AdminPage({
               <div className="chips">
                 {pages.slice(1).map((p) => (
                   <button key={p.path} onClick={() => go(p.path)}>
-                    {p.label}
+                    {t(p.label)}
                   </button>
                 ))}
                 <button onClick={() => go("/home")}>Home</button>

@@ -39,7 +39,8 @@ export function withSetup(deps) {
     workflowResolvers: {
       ...deps.workflowResolvers,
       CORE_SERIES: {
-        chain: "CORE_SERIES",
+        chain: ({ adminMaker }) =>
+          adminMaker ? "CORE_SERIES_ADMIN" : "CORE_SERIES",
         canView(actor, id, projectId) {
           return (
             isEnabled(db, "ff.core.p0103", config.mode, actor.companyId) &&
@@ -56,7 +57,7 @@ export function withSetup(deps) {
     },
   };
 }
-function validDate(value) {
+export function validDate(value) {
   return (
     /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     Number.isFinite(Date.parse(value)) &&
@@ -232,7 +233,7 @@ export function readSetup(deps, actor, projectId) {
   authorize(deps, actor, projectId, "core.setup.view");
   const all = (sql) => deps.db.prepare(sql).all(actor.companyId, projectId);
   const records =
-    all(`SELECT r.id,r.code,r.title,r.reference,r.due_on AS "dueOn",r.kind,r.calendar_step AS step,
+    all(`SELECT r.id,r.version,r.created_by AS maker,r.code,r.title,r.reference,r.due_on AS "dueOn",r.kind,r.calendar_step AS step,
    r.calendar_year AS "calendarYear",r.working_days AS "workingDays",r.shift_name AS shift,
    u.name AS owner,u.designation,w.status AS approval,w.id AS "instanceId",
    (SELECT COUNT(*) FROM core_gst_items g WHERE g.record_id=r.id AND g.place_of_supply IS NULL AND g.deleted_at IS NULL) AS missing
@@ -253,7 +254,9 @@ export function readSetup(deps, actor, projectId) {
         }[r.approval] ?? "Draft";
     } else if (r.kind === "gst") {
       r.step = r.missing ? "Checked" : "Live";
-      r.state = r.missing ? "Missing on " + r.missing + " items" : "Live";
+      r.state = r.missing
+        ? "Missing on " + r.missing + (r.missing === 1 ? " item" : " items")
+        : "Live";
     } else r.state = r.step;
   }
   return {
@@ -263,7 +266,7 @@ export function readSetup(deps, actor, projectId) {
       "SELECT year_code AS year,state FROM core_financial_years WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY year_code",
     ),
     series: all(
-      `SELECT n.series,s.record_id AS "recordId",s.project_prefix AS prefix,s.year_code AS year FROM core_project_series s JOIN core_number_series n ON n.company_id=s.company_id AND n.id=s.series_id AND n.deleted_at IS NULL WHERE s.company_id=? AND s.project_id=? AND s.deleted_at IS NULL ORDER BY n.series`,
+      `SELECT s.id,s.version,n.format,n.series,s.record_id AS "recordId",s.project_prefix AS prefix,s.year_code AS year FROM core_project_series s JOIN core_number_series n ON n.company_id=s.company_id AND n.id=s.series_id AND n.deleted_at IS NULL WHERE s.company_id=? AND s.project_id=? AND s.deleted_at IS NULL ORDER BY n.series`,
     ),
     holidays: all(
       "SELECT holiday_on AS date,name FROM core_holidays WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY holiday_on",

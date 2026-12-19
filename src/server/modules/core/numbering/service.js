@@ -87,6 +87,12 @@ function readSeries(repo, series) {
 }
 function candidate(repo, row, projectId, at) {
   const fy = financialYear(at);
+  if (row.create_permission === "core.numbering.create")
+    check(
+      projectId && repo.approvedAssignment(row.id, projectId, fy),
+      403,
+      "Approved project series required",
+    );
   const scoped = row.format.includes("{PROJECT}");
   check(!scoped || projectId, 422, "Project is required for this series");
   const scope = {

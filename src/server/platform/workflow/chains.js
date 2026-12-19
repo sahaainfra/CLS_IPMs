@@ -23,6 +23,9 @@ const standard = [
   },
 ];
 export const chains = {
+  CORE_SERIES_ADMIN: [
+    { code: "ITADM", role: "ITADM", label: "IT Administrator" },
+  ],
   CORE_SERIES: [
     { code: "SYSADM", role: "SYSADM", label: "System Administrator" },
   ],

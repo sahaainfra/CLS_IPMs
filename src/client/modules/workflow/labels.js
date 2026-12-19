@@ -1,4 +1,6 @@
 const labels = {
+  SYSADM: ["System Administrator", "సిస్టమ్ నిర్వాహకులు"],
+  ITADM: ["IT Administrator", "ఐటీ నిర్వాహకులు"],
   tasks: ["Tasks", "పనులు"],
   openTasks: ["open tasks", "పెండింగ్ పనులు"],
   otherTasks: ["Other tasks", "ఇతర పనులు"],

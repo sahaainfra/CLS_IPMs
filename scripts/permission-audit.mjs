@@ -1,3 +1,4 @@
+import { adminRoutes } from "../src/server/modules/core/routes.js";
 import { homePath, homePermission } from "../src/server/modules/core/home.js";
 import { setupPath } from "../src/server/modules/core/setup.js";
 import { projectPath } from "../src/server/modules/proj/index.js";
@@ -53,6 +54,11 @@ assert.ok(Object.hasOwn(baseline, "proj.project.view"));
 expected.add("get " + projectPath);
 assert.ok(Object.hasOwn(baseline, "core.setup.view"));
 expected.add("get " + setupPath);
+for (const [method, path, permission] of adminRoutes) {
+  assert.ok(Object.hasOwn(baseline, permission));
+  expected.add(method + " " + path);
+}
+console.log(adminRoutes.length, "company administration routes checked");
 assert.ok(Object.hasOwn(baseline, homePermission));
 expected.add("get " + homePath);
 for (const [method, path, permission] of msgRoutes) {

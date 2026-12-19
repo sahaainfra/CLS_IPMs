@@ -4,7 +4,6 @@ import {
   titles,
   projects,
   iamRows,
-  coreRows,
 } from "../../../../seeds/demo/catalog.js";
 export function records(path, person) {
   const key = path.split("/").pop();
@@ -44,22 +43,6 @@ export function records(path, person) {
       ),
     );
   switch (key) {
-    case "financial-years":
-      add("2026-27", "01 Apr 2026 – 31 Mar 2027", "Open", "", "Done");
-      add("2025-26", "01 Apr 2025 – 31 Mar 2026", "Closed");
-      break;
-    case "parameters":
-      projectRows((row, p) => row("Default store", p.store, "Configured"));
-      break;
-    case "holidays":
-      projectRows((row, p, i) =>
-        row(
-          "Republic Day",
-          "26 Jan 2027",
-          i ? "Site holiday" : "Public holiday",
-        ),
-      );
-      break;
     case "users":
       staff((row, name, role, i) =>
         row(
@@ -149,5 +132,5 @@ export function records(path, person) {
       add("Password", "Changes apply to the local sign-in demo", "Demo only");
       break;
   }
-  return [...coreRows, ...iamRows].filter((r) => r.to === path).concat(list);
+  return iamRows.filter((r) => r.to === path).concat(list);
 }

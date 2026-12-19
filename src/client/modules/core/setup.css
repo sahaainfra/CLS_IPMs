@@ -1,0 +1,75 @@
+.setupRegister,
+.setupSkeleton,
+.setupTools,
+.setupDetail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.setupSkeleton div {
+  height: 4rem;
+  background: var(--bg-hover);
+  border-radius: 12px;
+}
+.setupRegister .setupGroup {
+  overflow: clip;
+}
+.setupRegister .setupGroup h2 {
+  font-size: 0.82rem;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ink);
+}
+.frame .setupRegister .workRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.frame .setupRegister .workRow > .status {
+  max-width: 8rem;
+  overflow-wrap: anywhere;
+}
+.setupRegister :is(input, select, button, label) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.setupRegister .fields :is(select, input) {
+  width: 100%;
+}
+.setupRegister .setupDetail {
+  background: var(--bg-hover);
+}
+.setupRegister .chips {
+  margin: 0;
+}
+.setupRegister .setupDetail .chips button {
+  flex: 1;
+}
+.setupRegister .fields {
+  align-items: end;
+}
+.setupRegister [role="status"] {
+  color: var(--good);
+  font-weight: 600;
+}
+@media (min-width: 640px) {
+  .setupTools {
+    grid-template-columns: 1fr auto;
+  }
+  .setupRegister .setupDetail .chips button {
+    flex: none;
+  }
+}
+@media (max-width: 639px) {
+  .setupRegister > .chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .frame .setupRegister .workRow > .status {
+    max-width: 6.4rem;
+  }
+}

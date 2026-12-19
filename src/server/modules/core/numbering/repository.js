@@ -48,6 +48,18 @@ export function repository(db, actor, at) {
     return after;
   }
   return {
+    approvedAssignment: (id, project, year) =>
+      one(
+        `SELECT 1 FROM core_project_series s
+     JOIN core_financial_years y ON y.company_id=s.company_id AND y.project_id=s.project_id AND y.year_code=s.year_code AND y.state='Open' AND y.deleted_at IS NULL
+     JOIN core_setup_records r ON s.record_id=r.id AND r.deleted_at IS NULL
+     JOIN wf_instances w ON w.company_id=s.company_id AND w.project_id=s.project_id AND w.doc_id=r.id
+      AND w.doc_type='CORE_SERIES' AND w.status='APPROVED' AND w.deleted_at IS NULL
+     WHERE s.company_id=? AND s.series_id=? AND s.project_id=? AND s.year_code=? AND s.deleted_at IS NULL`,
+        id,
+        project,
+        year,
+      ),
     series: (key) =>
       one(
         "SELECT * FROM core_number_series WHERE company_id=? AND series=? AND deleted_at IS NULL",

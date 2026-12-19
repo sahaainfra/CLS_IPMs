@@ -1,8 +1,5 @@
 import "@fontsource/noto-sans-telugu/400.css";
 import "@fontsource/noto-sans-devanagari/400.css";
-import { LocalForm } from "../../platform/workdesk/LocalForm";
-import { useCompanySettings } from "./api";
-import { projects } from "../ui/home/homeConfig";
 import {
   SIGN_OFF_CHAINS,
   setup,
@@ -13,9 +10,7 @@ import { labels } from "../../platform/print/signOff";
 import { sample } from "../../platform/print/reportDocument";
 import { DownloadButtons } from "../../platform/print/DownloadButtons";
 import { ReportPhoneView } from "../../platform/print/ReportPhoneView";
-import { useLetterhead } from "../../platform/print/useLetterhead";
-function PrintSettings({ person, project }) {
-  const company = useLetterhead(true);
+function PrintSettings({ person, project, company, projects }) {
   const report = sample(company, person, projects, project);
   return (
     <>
@@ -82,8 +77,8 @@ function PrintSettings({ person, project }) {
     </>
   );
 }
-export function CompanySettings({ route, person, go }) {
-  const { settings, save } = useCompanySettings(true);
+export function CompanySettings({ route, person, go, data, t, save, busy }) {
+  const settings = data.company;
   const tab = route.tab || "company";
   return (
     <>
@@ -101,24 +96,51 @@ export function CompanySettings({ route, person, go }) {
               go(route.path, "All", "", route.project, { tab: key })
             }
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
       {tab === "print" ? (
-        <PrintSettings {...{ person, project: route.project }} />
+        <PrintSettings
+          {...{
+            person,
+            project: route.project,
+            company: settings,
+            projects: data.projects,
+          }}
+        />
       ) : tab === "year" ? (
         <div className="panel padBox">
-          <h2>2026-27 · Open</h2>
-          <button onClick={() => go("/admin/financial-years")}>
-            Financial Years
-          </button>
+          {data.rows.length ? (
+            <>
+              {data.rows.map((y) => (
+                <p key={y.id}>
+                  {data.projects.find((p) => p.code === y.project)?.name} ·{" "}
+                  {y.title} · {t(y.label)}
+                </p>
+              ))}
+              <button onClick={() => go("/admin/financial-years")}>
+                {t("Financial Years")}
+              </button>
+            </>
+          ) : (
+            <p>{t("No financial years available")}</p>
+          )}
         </div>
       ) : (
-        <LocalForm
-          key={tab}
-          initial={settings}
-          fields={
+        <form
+          key={tab + settings.version}
+          className="panel padBox fields"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save("PATCH", {
+              ...settings,
+              ...Object.fromEntries(new FormData(e.currentTarget)),
+              projectId: route.project || "all",
+            });
+          }}
+        >
+          {Object.entries(
             tab === "tax"
               ? { gstin: "GSTIN", pan: "PAN", cin: "CIN" }
               : {
@@ -128,10 +150,25 @@ export function CompanySettings({ route, person, go }) {
                   gstin: "GSTIN",
                   pan: "PAN",
                   cin: "CIN",
-                }
-          }
-          save={(data) => save({ ...settings, ...data })}
-        />
+                },
+          ).map(([key, label], i) => (
+            <label key={key}>
+              {t(label)}
+              <input
+                name={key}
+                required={!i}
+                readOnly={!data.canEdit}
+                maxLength={key === "logo" ? 2 : 100}
+                defaultValue={settings[key]}
+              />
+            </label>
+          ))}
+          {data.canEdit && (
+            <button disabled={busy} className="primary">
+              {t("Save changes")}
+            </button>
+          )}
+        </form>
       )}
     </>
   );
