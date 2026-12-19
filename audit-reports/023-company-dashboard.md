@@ -77,4 +77,4 @@ Compared with 25-core-web and 25-core-phone. The compact shell retains the appro
 - [home-390](fresh-ui/023/home-390.png)
 - [home-768](fresh-ui/023/home-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

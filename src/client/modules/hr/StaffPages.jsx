@@ -1,3 +1,5 @@
+import { AttendancePages } from "./AttendancePages";
+import { Recruitment } from "./Recruitment";
 import { useState, useEffect, useRef } from "react";
 import "../../platform/workdesk/dashboard.css";
 import { api } from "../../platform/api/client";
@@ -30,6 +32,7 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
     chip: route.chip,
   };
   const id = route.id;
+  const detail = id ? "/" + encodeURIComponent(id) : "";
   const resources = [
     "",
     "overview",
@@ -40,9 +43,22 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
     "requisitions",
     id ? "requisitions/" + id : "requisitions",
     "requisitions",
+    "candidates",
+    id === "new"
+      ? "candidates"
+      : "candidates/" + encodeURIComponent(id || "first"),
+    "offers",
+    id && id !== "new" ? "offers/" + encodeURIComponent(id) : "offers",
+    "onboarding",
+    "attendance/shifts",
+    "attendance/shifts" + detail,
+    "attendance/policies",
+    "attendance/policies" + detail,
+    "attendance/assignments" + detail,
   ];
   const path = "hr/" + resources[page];
-  const listing = [1, 2, 3, 6].includes(page);
+  const listing =
+    [1, 2, 3, 6, 9, 11, 13, 14, 16].includes(page) || (page === 18 && !id);
   const { data, error } = useServerData(
     actor.userId,
     path,
@@ -129,7 +145,7 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
               refresh();
             }}
           >
-            {t("Reload")}
+            {t("Try again")}
           </button>
         </div>
       )}
@@ -160,8 +176,12 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
               : new Map([["", data.rows]])
           }
         />
-      ) : (
+      ) : page <= 8 ? (
         <Requisitions {...props} />
+      ) : page <= 12 ? (
+        <Recruitment {...props} />
+      ) : (
+        <AttendancePages {...props} />
       )}
       {listing && totalPages > 1 && (
         <div className="chips">

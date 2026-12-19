@@ -18,7 +18,7 @@ export function register(deps, actor, projectId) {
   const rows = db
     .prepare(
       `SELECT r.id AS docId,r.version,h.urgent,h.positions_milli AS positionsMilli,h.justification,r.code,r.number,r.kind,r.title,r.reference,r.due_on AS due,r.owner_code AS ownerCode,p.name AS owner,d.name AS designation,
- r.subject_code AS subject,r.start_on AS start,r.end_on AS end,r.quantity_milli AS quantityMilli,r.candidate_count AS candidates,
+ r.subject_code AS subject,r.start_on AS start,r.end_on AS end,r.quantity_milli AS quantityMilli,CASE WHEN r.kind='hiring' THEN (SELECT count(*) FROM hr_candidates c WHERE c.requisition_id=r.id AND c.deleted_at IS NULL) ELSE r.candidate_count END AS candidates,
  w.id AS instanceId,w.status AS approval,
  CASE WHEN w.status='APPROVED' THEN 'Done' WHEN w.status='RETURNED' THEN 'Returned'
  WHEN w.status='WITHDRAWN' THEN 'Withdrawn' WHEN w.status='REJECTED' THEN 'Rejected'

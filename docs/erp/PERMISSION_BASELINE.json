@@ -146,6 +146,8 @@
     "PAY",
     "DIR"
   ],
+  "hr.recruitment.manage": ["HRMGR", "PAY"],
+  "hr.attendance.manage": ["HRMGR", "PAY"],
   "hr.employee.create": [
     "HRMGR"
   ],

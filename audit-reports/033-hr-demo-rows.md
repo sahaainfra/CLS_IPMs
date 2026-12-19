@@ -50,4 +50,4 @@ The register uses the latest recorded attendance day, 18 December 2026 in the de
 
 Existing dashboard previews passed width and combined tile checks at [360](fresh-ui/033/hr-360.png), [390](fresh-ui/033/hr-390.png), [768](fresh-ui/033/hr-768.png) and [1280](fresh-ui/033/hr-1280.png) pixels.
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

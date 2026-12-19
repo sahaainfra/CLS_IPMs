@@ -196,3 +196,66 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
   }
 }
+.hr .staffPages .fields.vacancy {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.staffPages .vacancy label:not(:nth-child(3), :nth-child(4)),
+.staffPages .vacancy .chips {
+  grid-column: 1 / -1;
+}
+@media (min-width: 900px) {
+  .staffPages .vacancy label:nth-child(n) {
+    grid-column: auto;
+  }
+}
+.staffPages .recruitList .workRow {
+  width: 100%;
+  min-width: 0;
+  padding: var(--panel-inset);
+  border-radius: inherit;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+.staffPages .recruitList .workRow > span + span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+}
+.staffPages .recruitList .status,
+.staffPages .recruitList .workRow > span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.staffPages .timePair,
+.staffPages .siteChecks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
+  min-width: 0;
+}
+.staffPages .siteChecks label {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.hr .staffPages .siteChecks input[type="checkbox"] {
+  accent-color: var(--brand-primary);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  margin: 0;
+}
+.staffPages .induction .primary {
+  margin-block-start: var(--section-gap);
+  width: 100%;
+}
+.staffPages .timePair input {
+  width: 100%;
+}

@@ -1,6 +1,6 @@
 import { check, valid } from "../eng/validators.js";
 import { validProject } from "../../../shared/numbering.js";
-const date = (s) =>
+export const date = (s) =>
   typeof s === "string" &&
   /^\d{4}-\d\d-\d\d$/.test(s) &&
   Number.isFinite(Date.parse(s)) &&

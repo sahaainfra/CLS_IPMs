@@ -64,4 +64,4 @@ The route check passed 66 tests. The final shell comparison against 018 matched 
 - [chatmedia-waiting-390](fresh-ui/step-02-frame/chatmedia-waiting-390.png)
 - [chatmedia-waiting-768](fresh-ui/step-02-frame/chatmedia-waiting-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

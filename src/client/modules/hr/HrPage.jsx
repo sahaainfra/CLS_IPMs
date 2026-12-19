@@ -311,7 +311,7 @@ export function HrPage({
         </div>
       </div>
     );
-  const live = !organisation && active.id >= 1 && active.id <= 8;
+  const live = !organisation && active.id >= 1 && active.id <= 18;
   const list =
     !organisation && (active.id === 0 || live)
       ? []
@@ -386,7 +386,7 @@ export function HrPage({
           </div>
           {authenticated ? (
             <StaffPages
-              key={route.project + ":" + route.id}
+              key={page + ":" + route.project + ":" + route.id}
               {...{ page, route, go, actor, t, language, pages }}
             />
           ) : (

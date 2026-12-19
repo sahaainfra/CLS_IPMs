@@ -1,6 +1,6 @@
 # CLS Infra full-stack status
 
-**Step 04 through Prompt 035** · [Staff pages 1–6](../../audit-reports/035-hr-staff.md) · [Staff and HR dashboard](../../audit-reports/034-hr-dashboard.md) · [Staff and HR demo records](../../audit-reports/033-hr-demo-rows.md)
+**Step 04 through Prompt 037** · [Onboarding and attendance pages 13–18](../../audit-reports/037-hr-attendance.md) · [Recruitment pages 7–12](../../audit-reports/036-hr-recruitment.md) · [Staff pages 1–6](../../audit-reports/035-hr-staff.md) · [Staff and HR dashboard](../../audit-reports/034-hr-dashboard.md) · [Staff and HR demo records](../../audit-reports/033-hr-demo-rows.md)
 
 **Step 03B through Prompt 032** · [Module verification](../../audit-reports/032-iam-check.md) · [Access administration](../../audit-reports/031-iam-admin.md) · [Account and directory](../../audit-reports/030-iam-pages.md) · [Users and access dashboard](../../audit-reports/029-iam-dashboard.md) · [Users and access demo records](../../audit-reports/028-iam-demo-rows.md)
 
@@ -10,7 +10,7 @@
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **134 method and path pairs** across **74 tables** from **31 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
+The seeded app registers **160 method and path pairs** across **78 tables** from **34 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
@@ -21,7 +21,7 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | ui | yes | 22 | ui_work_items, ui_preferences, ui_context, ui_navigation_entries, ui_favourites | ff.ui.p0307 and ff.ui.home ON | yes |
 | eng | yes | 10 | wf_definitions, wf_instances, wf_tasks, wf_history, wf_matrix, wf_authority_limits, wf_delegations, wf_requests, wf_outbox, wf_activations | ff.workflow.protocol ON | yes |
 | msg | yes | 2 | msg_receipts, msg_media | ff.ui.p0307 and ff.core.files ON | no |
-| hr | yes | 14 | hr_people, hr_attendance, hr_work, hr_expiries, hr_employee_profiles, hr_requisitions | ff.hr.p0701 ON | yes |
+| hr | yes | 40 | hr_people, hr_attendance, hr_work, hr_expiries, hr_employee_profiles, hr_requisitions, hr_candidates, hr_offers, hr_onboarding, hr_attendance_rules | ff.hr.p0701 ON | yes |
 | pay | no | 0 | — | — | no |
 | mdm | no | 0 | — | — | no |
 | plant | no | 0 | — | — | no |

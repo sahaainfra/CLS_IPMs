@@ -132,6 +132,50 @@ export const hrProjects = projects.map(({ code: projectId }, i) => {
     projectId,
     manager: i ? "venkat.s" : "ramesh.p",
     asOf: snapshot,
+    attendance: {
+      shifts: i
+        ? {
+            name: "Night shift",
+            start: "20:00",
+            end: "05:00",
+            breakMinutes: 60,
+          }
+        : { name: "Day shift", start: "08:00", end: "17:00", breakMinutes: 60 },
+      policies: {
+        name: i ? "Bridge roster" : "Office hours",
+        minimumHoursMilli: 8000,
+        graceMinutes: i ? 15 : 10,
+      },
+      employee: i ? "E2001" : "E1001",
+      effectiveFrom: "2026-12-01",
+      induction: !i,
+    },
+    applicants: i
+      ? [
+          [
+            "Uma A",
+            "Planning engineer",
+            5000,
+            "Interview",
+            "",
+            84000000,
+            "2027-01-05",
+            true,
+          ],
+          ["Kavya R", "Safety officer", 4000, "Screening", ""],
+        ]
+      : [
+          [
+            "Rohit N",
+            "Site engineer",
+            3000,
+            "Screening",
+            "HR-7",
+            62500000,
+            "2027-01-02",
+          ],
+          ["Aruna S", "Site engineer", 6000, "Interview", "HR-7"],
+        ],
     people,
     expiries: expiryRecords
       .filter((a) => a.project === projectId)

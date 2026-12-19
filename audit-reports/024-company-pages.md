@@ -125,4 +125,4 @@ Existing browser-only drafts were not imported. The demo holiday calendars cover
 - [parameters-390](fresh-ui/024/parameters-390.png)
 - [parameters-768](fresh-ui/024/parameters-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

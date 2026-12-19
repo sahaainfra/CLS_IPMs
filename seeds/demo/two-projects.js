@@ -1,5 +1,8 @@
+import { writeAttendance } from "../../src/server/modules/hr/attendance.js";
+import { workflow as hrFlow } from "../../src/server/platform/workflow/service.js";
+import { writeRecruitment } from "../../src/server/modules/hr/recruitment.js";
 import { hrProjects } from "./hr.js";
-import { provisionHr } from "../../src/server/modules/hr/index.js";
+import { provisionHr, withHr } from "../../src/server/modules/hr/index.js";
 import { designations } from "./designations.js";
 import { provisionDirectory } from "../../src/server/modules/iam/directory.js";
 import { accessProjects } from "./iam.js";
@@ -67,11 +70,108 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
     const before = count();
     const hr = actor(db, "suresh.k"),
       maker = actor(db, "swathi.g");
-    for (const data of hrProjects)
+    for (const data of hrProjects) {
       provisionHr({ db, config }, hr, maker, {
         ...data,
         manager: actor(db, data.manager),
       });
+      const { projectId, attendance } = data;
+      const deps = withHr({ db, config });
+      const manager = actor(db, data.manager);
+      const { employee, effectiveFrom, induction } = attendance;
+      if (
+        !db
+          .prepare(
+            "SELECT 1 FROM hr_onboarding h JOIN hr_people p ON p.id=h.id WHERE p.company_id=? AND p.project_id=? AND p.code=?",
+          )
+          .get(hr.companyId, projectId, employee)
+      )
+        writeAttendance(
+          deps,
+          hr,
+          "onboarding:update",
+          { projectId, induction, safetyKit: false, version: 0 },
+          "demo-check-" + projectId,
+          employee,
+        );
+      let policyId;
+      for (const kind of ["shifts", "policies", "assignments"]) {
+        const key = "demo-" + projectId + "-" + kind;
+        const input =
+          kind === "assignments"
+            ? { employee, policyId, effectiveFrom }
+            : attendance[kind];
+        const rule = writeAttendance(
+          deps,
+          maker,
+          kind + ":create",
+          { projectId, ...input },
+          key,
+        );
+        if (kind === "policies") policyId = rule.id;
+        if (
+          db
+            .prepare(
+              "SELECT 1 FROM wf_instances WHERE company_id=? AND doc_type='HR_ATTENDANCE' AND doc_id=?",
+            )
+            .get(hr.companyId, rule.id)
+        )
+          continue;
+        let decision = writeAttendance(
+          deps,
+          maker,
+          kind + ":submit",
+          { projectId, version: 1 },
+          key + "-submit",
+          rule.id,
+        );
+        for (const reviewer of [manager, hr])
+          decision = hrFlow(deps).transition(
+            reviewer,
+            decision.taskId,
+            "act",
+            { action: "approve" },
+            key + "-" + reviewer.userId,
+          );
+      }
+      for (const [
+        name,
+        designation,
+        experienceMilli,
+        stage,
+        requisition,
+        payPaise,
+        joining,
+        submit,
+      ] of data.applicants) {
+        const key = "demo-" + projectId + "-" + name.replaceAll(" ", "-");
+        const candidate = writeRecruitment(
+          { db, config },
+          hr,
+          "createCandidate",
+          { projectId, name, designation, experienceMilli, stage, requisition },
+          key,
+        );
+        if (payPaise) {
+          const offer = writeRecruitment(
+            { db, config },
+            maker,
+            "createOffer",
+            { projectId, candidateId: candidate.id, payPaise, joining },
+            key + "-offer",
+          );
+          if (submit)
+            writeRecruitment(
+              withHr({ db, config }),
+              maker,
+              "submitOffer",
+              { projectId, version: offer.version },
+              key + "-submit",
+              offer.id,
+            );
+        }
+      }
+    }
     return count() - before;
   }
   return db.isTransaction ? populate() : transaction(db, populate);

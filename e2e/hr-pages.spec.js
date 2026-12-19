@@ -118,6 +118,201 @@ test.describe("Live HR", () => {
       }
     },
   });
+  everySize("Onboarding and attendance pages 13 to 18", async (page, w) => {
+    await projectSession(page, "suresh.k");
+    const names = [
+      "onboarding",
+      "shifts",
+      "shift-editor",
+      "policies",
+      "policy-editor",
+      "assignment",
+    ];
+    for (const entry of hr.slice(13, 19)) {
+      const i = entry.id - 13;
+      await page.goto("/?width=" + w + "#" + entry.path + "?project=all");
+      const root = page.locator(".staffPages");
+      await expect(root.locator(":scope > .heading h1")).toHaveText(
+        entry.label,
+      );
+      if (i === 0) {
+        await expect(root.locator(".induction")).toContainText("ID proof");
+        await expect(root.locator("[name=induction]")).toBeChecked();
+        await expect(root.locator(".protocol")).toContainText("EMP-0001");
+      }
+      if (i === 1 || i === 3 || i === 5) {
+        await expect(root.locator(".ruleList .workRow")).toHaveCount(2);
+        await expect(root.locator(".ruleList")).toContainText(
+          i === 1 ? "Night shift" : "Bridge roster",
+        );
+      }
+      if (i === 2 || i === 4)
+        await expect(
+          root.locator(".ruleEditor input[name=name]"),
+        ).toBeVisible();
+      if (i === 5)
+        await expect(root.locator("select[name=policyId]")).toContainText(
+          "Office hours",
+        );
+      await review(
+        page,
+        w,
+        entry.path,
+        ".staffPages button,.staffPages input,.staffPages select,.staffPages summary",
+      );
+      if (process.env.ATTENDANCE_SHOTS)
+        await page.screenshot({
+          path: "audit-reports/fresh-ui/037/" + names[i] + "-" + w + ".png",
+        });
+    }
+    const root = page.locator(".staffPages");
+    await root.locator(".ruleEditor select").first().selectOption("NH44-B");
+    await expect(root.locator("[name=policyId]")).toContainText(
+      "Bridge roster",
+    );
+    await expect(root.locator("[name=policyId]")).not.toContainText(
+      "Office hours",
+    );
+    await expect(root.locator("[name=employee] option")).toHaveCount(19);
+  });
+  test("persist onboarding, overnight shift, policy and assignment", async ({
+    page,
+  }) => {
+    test.setTimeout(90000);
+    const root = page.locator(".staffPages");
+    const click = (name) =>
+      root.getByRole("button", { name, exact: true }).click();
+    const field = (name) => root.locator("[name=" + name + "]");
+    await projectSession(page, "suresh.k");
+    await page.goto("/#/hr/onboarding?project=LVR-A");
+    await field("safetyKit").check();
+    const saved = page.waitForResponse(
+      (r) =>
+        r.url().includes("/onboarding/E1001") &&
+        r.request().method() === "PUT" &&
+        r.ok(),
+    );
+    await click("Save checklist");
+    await saved;
+    await page.reload();
+    await expect(field("safetyKit")).toBeChecked();
+    await projectSession(page, "swathi.g");
+    await page.goto("/#/hr/attendance/shifts?project=LVR-A");
+    await click("New shift");
+    await field("name").fill("Evening crew");
+    await field("start").fill("20:00");
+    await field("end").fill("04:00");
+    await field("breakMinutes").fill("30");
+    await click("Save draft");
+    await expect(root.locator(".detail")).toContainText("Next day");
+    await click("Edit");
+    await field("breakMinutes").fill("45");
+    await click("Save changes");
+    await expect(root.locator(".detail")).toContainText("45 minutes break");
+    await click("Submit for approval");
+    await expect(root.locator(".protocol")).toContainText("Ramesh P");
+    await page.goto("/#/hr/attendance/policies/policy?project=LVR-A");
+    await field("name").fill("Flexible hours");
+    await field("graceMinutes").fill("12");
+    await field("hours").fill("7.5");
+    await click("Save draft");
+    await expect(root.locator(".detail")).toContainText("7.5 hours minimum");
+    await page.goto("/#/hr/attendance/assignment?project=LVR-A");
+    await field("employee").selectOption("E1002");
+    await field("policyId").selectOption({ label: "Office hours" });
+    await field("effectiveFrom").fill("2027-01-10");
+    await click("Save draft");
+    await expect(root.locator(".detail")).toContainText("Swathi G");
+    await page.reload();
+    await expect(root.locator(".detail")).toContainText("2027-01-10");
+  });
+  everySize("Recruitment pages 7 to 12", async (page, w) => {
+    await projectSession(page, "suresh.k");
+    const names = [
+      "requisition",
+      "new-requisition",
+      "pipeline",
+      "candidate",
+      "offers",
+      "offer-builder",
+    ];
+    for (const entry of hr.slice(7, 13)) {
+      const i = entry.id - 7;
+      await page.goto("/?width=" + w + "#" + entry.path + "?project=all");
+      const root = page.locator(".staffPages");
+      await expect(root.locator(":scope > .heading h1")).toHaveText(
+        entry.label,
+      );
+      if (i === 0)
+        await expect(root.locator(".detail")).toContainText("Site engineer");
+      if (i === 1)
+        await expect(root.locator("select[name=owner] option")).toHaveCount(35);
+      if (i === 2 || i === 4) {
+        await expect(root.locator(".workRow")).toHaveCount(i === 2 ? 4 : 2);
+        await expect(root).toContainText("Uma A");
+        await expect(root).toContainText("Rohit N");
+      }
+      if (i === 3)
+        await expect(root.locator(".detail")).toContainText("Site engineer");
+      if (i === 5)
+        await expect(root.locator("select[name=candidate]")).toContainText(
+          "Aruna S",
+        );
+      await review(
+        page,
+        w,
+        entry.path,
+        ".staffPages button,.staffPages input,.staffPages select,.staffPages summary",
+      );
+      if (process.env.HIRING_SHOTS)
+        await page.screenshot({
+          path: "audit-reports/fresh-ui/036/" + names[i] + "-" + w + ".png",
+        });
+    }
+    await page.goto("/#/hr/recruitment?project=NH44-B");
+    await expect(page.locator(".recruitList .workRow")).toHaveCount(2);
+    await page
+      .locator(".staffPages input[type=search]")
+      .fill("absent candidate");
+    await expect(page.locator(".staffPages")).toContainText(
+      "No matching records",
+    );
+  });
+  test("save candidate, edit offer and submit for independent approval", async ({
+    page,
+  }) => {
+    await projectSession(page, "swathi.g");
+    const root = page.locator(".staffPages");
+    const click = (name) =>
+      root.getByRole("button", { name, exact: true }).click();
+    await page.goto("/#/hr/recruitment?project=LVR-A");
+    await click("Add candidate");
+    await root.locator("[name=name]").fill("Test Applicant");
+    await root.locator("[name=designation]").fill("Engineer");
+    await root.locator("[name=experience]").fill("3.5");
+    await click("Save candidate");
+    await expect(root.locator(".detail")).toContainText("Test Applicant");
+    await click("Edit");
+    await root.locator("[name=stage]").selectOption("Selected");
+    await click("Save changes");
+    await expect(root.locator(".detail")).toContainText("Selected");
+    await click("New offer");
+    await root.locator("[name=pay]").fill("625200.75");
+    await root.locator("[name=joining]").fill("2027-05-20");
+    await click("Save draft");
+    await expect(root.locator(".detail")).toContainText("6,25,200.75");
+    await click("Edit");
+    await root.locator("[name=pay]").fill("650000");
+    await click("Save changes");
+    await expect(root.locator(".detail")).toContainText("6,50,000");
+    await click("Submit for approval");
+    await expect(root.locator(".detail")).toContainText("Ramesh P");
+    await page.reload();
+    await expect(root.locator(".detail")).toContainText("Submitted");
+    await expect(
+      root.getByRole("button", { name: "Edit", exact: true }),
+    ).toHaveCount(0);
+  });
   everySize("Staff pages 1 to 6", async (page, w) => {
     await projectSession(page, "suresh.k");
     const names = [
@@ -147,7 +342,9 @@ test.describe("Live HR", () => {
           (entry.id === 4 ? "&id=E1001" : ""),
       );
       const root = page.locator(".staffPages");
-      await expect(root.locator("h1")).toHaveText(entry.label);
+      await expect(root.locator(":scope > .heading h1")).toHaveText(
+        entry.label,
+      );
       await expect(root.locator(checks[i]).first()).toBeVisible();
       if (i === 0)
         await expect(root.locator(".stats strong")).toHaveText([

@@ -184,4 +184,4 @@ No screen code changed. All 31 shell images matched the previous run pixel for p
 - [check-SK-scan-390](fresh-ui/step-02-frame/check-SK-scan-390.png)
 - [check-SK-scan-768](fresh-ui/step-02-frame/check-SK-scan-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

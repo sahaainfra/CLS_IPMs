@@ -66,4 +66,4 @@ The attendance snapshot and expiry window use the latest recorded attendance day
 
 The two reference PNGs were unavailable. The layout follows the written brief, existing compact shell and shared work-desk kit. No exact image comparison was possible. The existing employee, worker and attendance destinations still use their prior demo lists. This prompt connects the home dashboard. Open routes to the selected person, filtered register or named work item. No linked record offers a direct next-step or reminder action. The missing-proof item covers four workers, so there is no single photo target. The existing document picker is available after choosing an individual missing document. The seeded new hire has no missing photo.
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

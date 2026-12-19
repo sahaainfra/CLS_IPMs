@@ -65,4 +65,4 @@ The service checks the existing `ff.iam.p0203` gate and `iam.user.view` for read
 
 This prompt covers demo provisioning. The existing dashboard still uses preview figures. Prompt 029 owns the dashboard API and screen integration. No screen layout changed.
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

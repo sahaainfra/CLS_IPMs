@@ -111,4 +111,4 @@ The project rename test was added after the full suite started. The focused reru
 - [parameters-390](fresh-ui/25-core/parameters-390.png)
 - [parameters-768](fresh-ui/25-core/parameters-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

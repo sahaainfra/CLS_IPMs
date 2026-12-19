@@ -58,4 +58,4 @@ The brief supplies day and month. Due dates use 2026, consistent with the April 
 
 Prompt 022 changes data and server behavior only. The approved screens remain unchanged. Prompt 023 covers the company dashboard and its home endpoint.
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

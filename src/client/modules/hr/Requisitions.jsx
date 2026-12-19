@@ -38,7 +38,7 @@ function HiringForm({
     );
   }
   return (
-    <form className="fields panel padBox" onSubmit={submit}>
+    <form className="fields panel padBox vacancy" onSubmit={submit}>
       <label>
         {t("Project")}
         <select
@@ -75,6 +75,13 @@ function HiringForm({
         />
       </label>
       <label>
+        {t("Priority")}
+        <select name="urgent" defaultValue={item?.urgent || 0}>
+          <option value="0">{t("Normal")}</option>
+          <option value="1">{t("Urgent")}</option>
+        </select>
+      </label>
+      <label>
         {t("Required by")}
         <input name="due" type="date" required defaultValue={item?.due} />
       </label>
@@ -105,13 +112,6 @@ function HiringForm({
           pattern=".*\S.*"
           defaultValue={item?.justification}
         />
-      </label>
-      <label>
-        {t("Priority")}
-        <select name="urgent" defaultValue={item?.urgent || 0}>
-          <option value="0">{t("Normal")}</option>
-          <option value="1">{t("Urgent")}</option>
-        </select>
       </label>
       <div className="chips">
         <button className="primary" disabled={busy}>
@@ -219,7 +219,11 @@ export function Requisitions(props) {
               </>
             )}
             {pages.includes(hr[9]) && (
-              <button onClick={() => go(hr[9].path, "All", "", row.project)}>
+              <button
+                onClick={() =>
+                  go(hr[9].path, "All", "", row.project, { q: row.id })
+                }
+              >
                 {t(hr[9].label)}
               </button>
             )}
@@ -242,7 +246,7 @@ export function Requisitions(props) {
   if (page === 7)
     return (
       <>
-        {!data.item && rows.length > 0 && (
+        {!data.item && rows.length > 1 && (
           <select
             aria-label={t("Choose record")}
             value={row.id}

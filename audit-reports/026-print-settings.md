@@ -91,4 +91,4 @@ Page set-up is read-only on screen as specified. The management API supports A4 
 - [print-390](fresh-ui/026/print-390.png)
 - [print-768](fresh-ui/026/print-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

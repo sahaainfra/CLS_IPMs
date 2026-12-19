@@ -28,6 +28,36 @@ export function withHr(deps) {
     fileResolvers: { ...deps.fileResolvers, hr_employee: employeeFiles(deps) },
     workflowResolvers: {
       ...deps.workflowResolvers,
+      HR_OFFER: {
+        chain: "HR_WORK",
+        canView(actor, id, projectId) {
+          return (
+            enabled(deps, actor.companyId) &&
+            (can(actor, "hr.employee.view", { projectId }) ||
+              can(actor, "hr.employee.team.view", { projectId })) &&
+            !!deps.db
+              .prepare(
+                "SELECT 1 FROM hr_offers WHERE company_id=? AND project_id=? AND id=? AND deleted_at IS NULL",
+              )
+              .get(actor.companyId, projectId, id)
+          );
+        },
+      },
+      HR_ATTENDANCE: {
+        chain: "HR_WORK",
+        canView(actor, id, projectId) {
+          return (
+            enabled(deps, actor.companyId) &&
+            (can(actor, "hr.employee.view", { projectId }) ||
+              can(actor, "hr.employee.team.view", { projectId })) &&
+            !!deps.db
+              .prepare(
+                "SELECT 1 FROM hr_attendance_rules WHERE company_id=? AND project_id=? AND id=? AND deleted_at IS NULL",
+              )
+              .get(actor.companyId, projectId, id)
+          );
+        },
+      },
       HR_WORK: {
         chain: "HR_WORK",
         canView(actor, id, projectId) {
@@ -284,6 +314,10 @@ export const hr = {
     "hr_expiries",
     "hr_employee_profiles",
     "hr_requisitions",
+    "hr_candidates",
+    "hr_offers",
+    "hr_attendance_rules",
+    "hr_onboarding",
   ],
   mount(api, deps) {
     mountHrRoutes(api, deps);

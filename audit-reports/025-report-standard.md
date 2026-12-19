@@ -86,4 +86,4 @@ These files came from the seeded Director session after the multilingual address
 - [print-390](fresh-ui/025/print-390.png)
 - [print-768](fresh-ui/025/print-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

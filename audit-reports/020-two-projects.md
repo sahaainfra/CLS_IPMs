@@ -114,4 +114,4 @@ I compared all 31 shell images with Prompt 019. The 24 matching images include a
 - [twoprojects-users-390](fresh-ui/step-02-frame/twoprojects-users-390.png)
 - [twoprojects-users-768](fresh-ui/step-02-frame/twoprojects-users-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

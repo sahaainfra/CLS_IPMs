@@ -35,3 +35,6 @@
 | 20261219160000_hr_staff | Employee joining dates and proof states, hiring positions and priority, scoped creation retries. | Export profile and requisition details before removing both extensions. |
 
 The migration ledger stores IDs, SHA-256 checksums and UTC application times. The runner uses a single SQLite transaction per invocation. An edited or reordered migration halts the run. Demo payloads are snapshots for the initial workspace. They are separate from the operational tables that later prompts will add.
+| 20261219170000_hr_recruitment | Project candidates with experience in thousandths and linked offers with annual pay in paise. | Export offers and candidates before removing these tables. |
+| 20261219170100_hr_recruitment_indexes | Project-first indexes on candidates and offers. | Remove both indexes. |
+| 20261219180000_hr_attendance_rules | Employee site induction and safety kit checks, shifts, attendance policies and dated assignments with project references. | Export attendance settings and checklist entries before rollback. |

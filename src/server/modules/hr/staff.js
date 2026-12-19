@@ -18,7 +18,7 @@ import { hrHome } from "./home.js";
 
 export const view = "hr.employee.view",
   manage = "hr.employee.create";
-function guard({ db, config }, actor, right) {
+export function guard({ db, config }, actor, right) {
   check(actor?.userId, 401, "Sign in required");
   check(
     isEnabled(db, "ff.hr.p0701", config.mode, actor.companyId),
@@ -27,7 +27,7 @@ function guard({ db, config }, actor, right) {
   );
   check(can(actor, right), 403, "Access denied");
 }
-function scope(db, actor, projectId, right) {
+export function scope(db, actor, projectId, right) {
   const projects = db
     .prepare(
       "SELECT code,name FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
@@ -41,7 +41,7 @@ function scope(db, actor, projectId, right) {
   check(projects.length, 403, "Project access denied");
   return projects;
 }
-function paginate(rows, query, extra) {
+export function paginate(rows, query, extra) {
   const total = rows.length,
     size = query.size,
     page = Math.min(query.page, Math.max(1, Math.ceil(total / size)));

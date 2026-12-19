@@ -1,16 +1,6 @@
 // Form definition: destination register, followed by the fields of a local draft.
 export const forms = {
   38: [37],
-  12: [
-    11,
-    "Candidate name",
-    "Designation",
-    "Annual pay (₹):number",
-    "Joining date:date",
-  ],
-  15: [14, "Shift name", "Start:time", "End:time", "Break minutes:number"],
-  17: [16, "Policy name", "Grace minutes:number", "Minimum hours:number"],
-  18: [16, "Employee", "Policy", "Effective from:date"],
   20: [25, "Crew", "Headcount:number", "Punch date:date", "Time:time"],
   21: [25, "Staff code", "Time:time"],
   26: [
@@ -48,9 +38,6 @@ export const links = {
   9: [10],
   10: [12],
   11: [12],
-  13: [5],
-  14: [15],
-  16: [17, 18],
   22: [26],
   23: [19, 20, 21],
   24: [25],
@@ -83,30 +70,6 @@ export const settings = [29, 35, 36, 42, 55, 62, 69];
 export const records = [7, 10, 13, 41, 50, 72, 76];
 export const matrix = [33, 52, 57];
 export const samples = {
-  9: [
-    "Rohit N|Site engineer · CV received|Screening",
-    "Uma A|Planning engineer · 22 Dec|Interview",
-  ],
-  10: [
-    "Rohit N|Site engineer · 3 years|Screening",
-    "Uma A|Planning engineer · 5 years|Interview",
-  ],
-  11: [
-    "Rohit N|Site engineer · 02 Jan|Draft",
-    "Uma A|Planning engineer · 05 Jan|Review",
-  ],
-  13: [
-    "Naveen K|Identity and bank details|HR check",
-    "Anil B|Site induction and safety kit|Pending",
-  ],
-  14: [
-    "Day shift|08:00 – 17:00 · 60 min break|Active",
-    "Night shift|20:00 – 05:00 · 60 min break|Active",
-  ],
-  16: [
-    "Office hours|8 hours · 10 min grace|Active",
-    "Bridge roster|8 hours · 15 min grace|Active",
-  ],
   22: [
     "Kiran J|Missing out punch · 17 Dec|Needs review",
     "Anil B|Late arrival · 18 Dec|Late",
