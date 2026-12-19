@@ -3,7 +3,7 @@ import { photoHomeRows } from "../core/files/service.js";
 export function assignedItems(db, actor, code) {
   return db
     .prepare(
-      `SELECT id,project_id AS project,module,kind,title,detail,due,link,permission,completed_at FROM ui_work_items
+      `SELECT id,project_id AS project,module,kind,title,detail,due,link,permission,updated_at AS updatedAt,completed_at FROM ui_work_items
  WHERE company_id=? AND user_id=? AND project_id=? AND deleted_at IS NULL`,
     )
     .all(actor.companyId, actor.userId, code);

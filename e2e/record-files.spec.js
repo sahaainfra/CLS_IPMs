@@ -79,7 +79,7 @@ everySize("record files", async (page, width) => {
   await expect(sheet.locator("img")).toBeVisible();
   await check("preview");
   await click("Close");
-  await click("Site photos");
+  await view.getByRole("button", { name: "Site photos", exact: true }).click();
   await view.locator("select").selectOption("GRN");
   await expect(card).toHaveCount(1);
   await check("gallery");

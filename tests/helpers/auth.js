@@ -57,7 +57,7 @@ function client(jar = new Map()) {
     return json.error ?? json.data;
   };
 }
-export { db, client, password, messages };
+export { db, client, password, messages, server };
 export function advance(ms) {
   now += ms;
 }

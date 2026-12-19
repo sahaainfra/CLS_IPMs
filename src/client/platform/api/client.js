@@ -12,6 +12,7 @@ export async function api(
     body = undefined,
     signal = undefined,
     key = "",
+    query = undefined,
   } = {},
 ) {
   if (!/^\w[\w/-]*$/.test(path)) throw Error("Expected a relative API path");
@@ -19,10 +20,10 @@ export async function api(
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["Idempotency-Key"] = key || crypto.randomUUID();
-  const query = project
-    ? "?" + new URLSearchParams({ projectId: project })
-    : "";
-  const response = await fetch("/api/v1/" + path + query, {
+  const params = new URLSearchParams(query);
+  if (project) params.set("projectId", project);
+  const suffix = params.size ? "?" + params : "";
+  const response = await fetch("/api/v1/" + path + suffix, {
     method,
     headers,
     credentials: "same-origin",

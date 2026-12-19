@@ -1,6 +1,7 @@
 import {
   homeRoutes,
   preferenceRoutes,
+  navigationRoutes,
 } from "../src/server/modules/ui/index.js";
 import { previewPath } from "../src/server/modules/core/numbering/index.js";
 import { numberSeries } from "../seeds/demo/numbering.js";
@@ -29,6 +30,15 @@ for (const [name, list] of Object.entries(baseline)) {
   assert.ok(list.length, name);
   for (const role of list)
     assert.ok(roles.has(role), name + " unknown role " + role);
+}
+for (const row of db
+  .prepare("SELECT id,permission,flag FROM ui_navigation_entries")
+  .all()) {
+  assert.ok(Object.hasOwn(baseline, row.permission), row.id);
+  assert.ok(
+    db.prepare("SELECT 1 FROM core_feature_flags WHERE flag=?").get(row.flag),
+    row.id,
+  );
 }
 const router = express.Router();
 for (const mod of registry)
@@ -72,7 +82,10 @@ for (const [method, path, action, access] of authAliases) {
   expected.add(method + " " + path);
 }
 console.log(authAliases.length, "auth aliases checked");
-for (const [method, path, permission] of preferenceRoutes) {
+for (const [method, path, permission] of [
+  ...preferenceRoutes,
+  ...navigationRoutes,
+]) {
   assert.ok(Object.hasOwn(baseline, permission));
   expected.add(method + " /ui" + path);
 }

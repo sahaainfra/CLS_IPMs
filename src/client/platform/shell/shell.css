@@ -80,7 +80,9 @@ html:has(.frame.xl) {
 .frame .drawerToggle {
   display: none;
 }
-.frame .crumb button { min-width: 44px; }
+.frame .crumb button {
+  min-width: 44px;
+}
 .frame .plain,
 .frame .crumb button {
   color: var(--text-link);
@@ -696,7 +698,7 @@ body:has(dialog[open]) {
   width: calc(100% + 40px);
   padding: 8px 20px;
   background: var(--bg-hover);
-  min-height: 42px;
+  min-height: 44px;
   border-radius: 0;
 }
 .frame .rail .links button.groupTitle {
@@ -720,4 +722,33 @@ body:has(dialog[open]) {
   .frame .worklist button {
     scroll-margin-block: 80px 180px;
   }
+}
+.frame .rail .links button,
+.frame .tools button,
+.frame .segments button,
+.frame .profile button + button,
+.frame .drawerToggle {
+  min-height: 44px;
+  min-width: 44px;
+}
+.frame .rail .links button {
+  overflow-wrap: anywhere;
+}
+.frame .top > .nonphone {
+  min-width: 0;
+}
+.frame .top .tools {
+  flex-shrink: 0;
+}
+@media (min-width: 768px) and (max-width: 1150px) {
+  .frame .tools .capture span {
+    display: none;
+  }
+  .frame .top .segments button {
+    padding-inline: 5px;
+  }
+}
+.frame .rail .profile button + button {
+  padding-inline: 8px;
+  flex-shrink: 0;
 }

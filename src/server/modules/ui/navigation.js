@@ -1,0 +1,168 @@
+import { randomUUID } from "node:crypto";
+import { can } from "../../platform/authz/index.js";
+import { writeAudit } from "../../platform/audit/index.js";
+import { transaction } from "../../platform/db/index.js";
+import { check } from "../eng/validators.js";
+import { demoProjects } from "../core/demo.js";
+import { isEnabled } from "../core/flags.js";
+import { unreadCount } from "../msg/index.js";
+import { uiHome } from "./home.js";
+
+const permission = "ui.home.view";
+export const navigationRoutes = [
+  "/navigation",
+  "/navigation/registry",
+  "/context-options",
+  "/context",
+  "/bell",
+  "/search",
+  "/search/commands",
+].map((path) => [path === "/context" ? "put" : "get", path, permission]);
+export function workspace(deps, actor, projectId) {
+  const { db, config } = deps;
+  check(actor?.userId, 401, "Sign in required");
+  const enabled = (flag) => isEnabled(db, flag, config.mode, actor.companyId);
+  check(enabled("ff.ui.p0307"), 404, "Navigation disabled");
+  check(can(actor, permission), 403, "No permission");
+  const projects = (
+    deps.listProjects ? deps.listProjects(actor) : demoProjects(deps, actor)
+  ).filter((p) => can(actor, permission, { projectId: p.code }));
+  const selected = projects.length === 1 ? projects[0].code : projectId;
+  if (projectId !== undefined && projectId !== "all") {
+    check(
+      typeof projectId === "string" && /^[\w-]{1,100}$/.test(projectId),
+      422,
+      "Invalid project",
+    );
+    check(
+      projects.some((p) => p.code === projectId),
+      403,
+      "Project access denied",
+    );
+  }
+  const scope = projects.filter(
+    (p) => !selected || selected === "all" || selected === p.code,
+  );
+  const allowed = (key) =>
+    can(actor, key, { projectId: selected === "all" ? undefined : selected });
+  const entries = db
+    .prepare(
+      "SELECT id AS path,label AS name,group_name AS title,group_order AS groupId,permission,flag,icon,menu FROM ui_navigation_entries WHERE deleted_at IS NULL AND (company_id IS NULL OR company_id=?) ORDER BY group_order,position",
+    )
+    .all(actor.companyId)
+    .filter((p) => allowed(p.permission) && enabled(p.flag));
+  return { entries, projects, scope, enabled, allowed };
+}
+function context(deps, actor, projects, value) {
+  const { db, clock = Date.now } = deps;
+  const { companyId, userId } = actor;
+  return transaction(db, () => {
+    const row = db
+      .prepare(
+        "SELECT id,project_id FROM ui_context WHERE company_id=? AND user_id=?",
+      )
+      .get(companyId, userId);
+    if (value !== undefined && value !== row?.project_id) {
+      const id = row?.id ?? randomUUID(),
+        now = new Date(clock()).toISOString();
+      db.prepare(
+        `INSERT INTO ui_context(id,company_id,user_id,project_id,created_at,updated_at,created_by,updated_by)
+ VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(company_id,user_id) DO UPDATE SET project_id=excluded.project_id,updated_at=excluded.updated_at,updated_by=excluded.updated_by,version=ui_context.version+1`,
+      ).run(id, companyId, userId, value, now, now, userId, userId);
+      writeAudit(
+        db,
+        companyId,
+        "ui_context",
+        id,
+        row ? { projectId: row.project_id } : null,
+        { projectId: value },
+        userId,
+      );
+    }
+    const saved = value ?? row?.project_id;
+    return {
+      projects,
+      projectId:
+        projects.length === 1
+          ? projects[0].code
+          : projects.some((p) => p.code === saved)
+            ? saved
+            : "all",
+    };
+  });
+}
+export function navigationService(deps) {
+  const home = uiHome(deps);
+  return (path, actor, query = {}, body = {}) => {
+    const projectId = path === "/context" ? body?.projectId : query.projectId;
+    const { entries, projects, scope, enabled } = workspace(
+      deps,
+      actor,
+      projectId,
+    );
+    if (path === "/context")
+      check(typeof projectId === "string", 422, "Choose a project");
+    if (path === "/context-options" || path === "/context")
+      return context(
+        deps,
+        actor,
+        projects,
+        path === "/context" ? projectId : undefined,
+      );
+    if (path === "/navigation/registry") return { entries };
+    const pages = entries.filter((p) => p.menu);
+    if (path === "/navigation") {
+      const groups = [];
+      for (const page of pages) {
+        let group = groups.at(-1);
+        if (group?.id !== page.groupId) {
+          group = {
+            id: page.groupId,
+            title: page.title,
+            icon: page.icon,
+            pages: [],
+            count: 0,
+          };
+          groups.push(group);
+        }
+        group.pages.push(page);
+        group.count++;
+      }
+      return {
+        groups,
+        scan: entries.some((p) => p.path === "/field/scan"),
+        paths: entries.map((p) => p.path),
+      };
+    }
+    const { q = "" } = query;
+    check(typeof q === "string" && q.length <= 120, 422, "Invalid search");
+    const contains = (text) =>
+      text.toLowerCase().includes(q.trim().toLowerCase());
+    if (path === "/search/commands")
+      return {
+        items: entries.filter(
+          (p) => (p.menu || p.path === "/field/scan") && contains(p.name),
+        ),
+      };
+    const work = enabled("ff.ui.home") ? home(actor, projectId).work : [];
+    if (path === "/bell") {
+      const alerts = work
+        .filter((r) => !r.done)
+        .sort((a, b) =>
+          String(b.updatedAt ?? b.since ?? b.due).localeCompare(
+            String(a.updatedAt ?? a.since ?? a.due),
+          ),
+        );
+      return {
+        count: alerts.length,
+        items: alerts.slice(0, 10),
+        unread: unreadCount(deps.db, actor, scope),
+      };
+    }
+    return {
+      items: work
+        .filter((r) => contains([r.title, r.id, r.detail].join(" ")))
+        .slice(0, 40),
+    };
+  };
+}

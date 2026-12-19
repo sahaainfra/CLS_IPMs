@@ -1,6 +1,12 @@
+import { useSearch } from "./useNavigation";
 import { ProductName } from "../ProductName";
 import { useState, useEffect, useRef } from "react";
 import {
+  Folder,
+  Camera,
+  Files,
+  User,
+  HardHat,
   House,
   ListChecks,
   MessageSquare,
@@ -31,6 +37,13 @@ export function Overlay({ title, close, children }) {
   return (
     <dialog
       ref={ref}
+      onKeyDownCapture={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+        }
+      }}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -55,7 +68,24 @@ export function Overlay({ title, close, children }) {
     </dialog>
   );
 }
+export const menuIcons = {
+  home: House,
+  work: ListChecks,
+  chat: MessageSquare,
+  folder: Folder,
+  camera: Camera,
+  calendar: CalendarCheck,
+  files: Files,
+  settings: Settings,
+  person: User,
+  site: HardHat,
+};
 export function Navigation({
+  serverGroups,
+  scope,
+  follow,
+  compact,
+  t,
   expanded,
   change,
   person,
@@ -70,7 +100,21 @@ export function Navigation({
   collapse = undefined,
 }) {
   const [query, search] = useState("");
+  const remote = useSearch(!!serverGroups && drawer && !!query, scope, query);
+  const pinned = serverGroups
+    ? serverGroups.filter((g) => g.id < 3).map((g) => g.pages[0])
+    : first;
   const permitted = modules.filter((item) => access.includes(item.permission));
+  const groups = serverGroups
+    ? serverGroups.map((g) => ({
+        ...g,
+        pages: g.id < 3 ? g.pages.slice(1) : g.pages,
+      }))
+    : sections.map(([title, names], id) => ({
+        title,
+        id,
+        pages: permitted.filter((m) => names.includes(m.name)),
+      }));
   const [folded, fold] = useState([]);
   const match = (item) => item.name.toLowerCase().includes(query.toLowerCase());
   function toggle(index) {
@@ -79,10 +123,13 @@ export function Navigation({
       : [...expanded, index];
     change(next);
   }
-  function link({ Icon, name, path: to }) {
+  function link(item) {
+    const { name, path: to } = item,
+      Icon = item.Icon ?? menuIcons[item.icon] ?? Folder;
     return (
       <button
-        title={name}
+        title={t(name)}
+        aria-label={t(name)}
         key={to}
         aria-current={path === to ? "page" : undefined}
         onClick={() => go(to)}
@@ -90,7 +137,7 @@ export function Navigation({
         <span className="iconTile">
           <Icon />
         </span>
-        <span>{name}</span>
+        <span>{t(name)}</span>
         {drawer && <ChevronDown />}
       </button>
     );
@@ -134,7 +181,18 @@ export function Navigation({
         </>
       )}
       <div className="links">
-        {drawer &&
+        {drawer && query && serverGroups && (
+          <>
+            {remote.commands.map(link)}
+            {remote.records.map((row) => (
+              <button key={row.id} onClick={() => follow(row.link)}>
+                {row.title}
+              </button>
+            ))}
+          </>
+        )}
+        {!serverGroups &&
+          drawer &&
           query &&
           rows
             .filter((row) =>
@@ -147,46 +205,48 @@ export function Navigation({
                 {row.title} · {row.id}
               </button>
             ))}
-        {(!drawer || query) && first.filter(match).map(link)}
-        {sections.map(([title, names], i) => {
-          const items = permitted.filter(
-            (m) => names.includes(m.name) && match(m),
-          );
-          if (!items.length) return null;
-          const shown = drawer
-            ? query.length > 0 || !folded.includes(i)
-            : expanded.includes(i) || items.some((m) => m.path === path);
-          return (
-            <div key={title}>
-              {drawer ? (
-                <button
-                  className="groupTitle"
-                  aria-expanded={shown}
-                  onClick={() =>
-                    fold(
-                      folded.includes(i)
-                        ? folded.filter((n) => n !== i)
-                        : [...folded, i],
-                    )
-                  }
-                >
-                  {title}
-                  <span>{items.length}</span>
-                </button>
-              ) : (
-                <button
-                  className="groupTitle"
-                  aria-expanded={shown}
-                  onClick={() => toggle(i)}
-                >
-                  {title}
-                  <span>{items.length}</span>
-                </button>
-              )}
-              {shown && items.map(link)}
-            </div>
-          );
-        })}
+        {(!drawer || (query && !serverGroups)) &&
+          pinned.filter(match).map(link)}
+        {!(drawer && query && serverGroups) &&
+          groups.map(({ title, id: i, pages }) => {
+            const items = pages.filter(match);
+            if (!items.length) return null;
+            const shown = drawer
+              ? query.length > 0 || !folded.includes(i)
+              : compact ||
+                expanded.includes(i) ||
+                items.some((m) => m.path === path);
+            return (
+              <div key={title}>
+                {drawer ? (
+                  <button
+                    className="groupTitle"
+                    aria-expanded={shown}
+                    onClick={() =>
+                      fold(
+                        folded.includes(i)
+                          ? folded.filter((n) => n !== i)
+                          : [...folded, i],
+                      )
+                    }
+                  >
+                    {t(title)}
+                    <span>{items.length}</span>
+                  </button>
+                ) : (
+                  <button
+                    className="groupTitle"
+                    aria-expanded={shown}
+                    onClick={() => toggle(i)}
+                  >
+                    {t(title)}
+                    <span>{items.length}</span>
+                  </button>
+                )}
+                {shown && items.map(link)}
+              </div>
+            );
+          })}
       </div>
       {drawer ? (
         <div className="links">

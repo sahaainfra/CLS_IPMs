@@ -523,6 +523,9 @@
     "PLAN",
     "PCMGR"
   ],
+  "ui.quality.view": ["DIR", "QCMGR", "QCE", "PM", "SE"],
+  "ui.safety.view": ["DIR", "HSEE", "PM", "SE"],
+  "ui.tenders.view": ["DIR", "COMMGR"],
   "ui.home.view": [
     "DIR",
     "CFO",

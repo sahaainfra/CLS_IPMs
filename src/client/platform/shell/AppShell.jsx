@@ -1,3 +1,5 @@
+import { useServerData, useSearch } from "./useNavigation";
+import { api } from "../api/client";
 import { workdeskPage } from "../../modules/ui";
 import { usePreferences } from "../workdesk/usePreferences";
 import { ApiState, FieldError } from "../workdesk/ApiState";
@@ -101,8 +103,16 @@ export default function AppShell({
   signOut = () => location.assign("/"),
 }) {
   const [role, setRole] = useLocalState("cls:role", 0);
+  const context = useServerData(actor?.userId, "ui/context-options");
+  if (actor && !context.data)
+    return context.error ? (
+      <ApiState error={context.error} />
+    ) : (
+      <p role="status">Loading…</p>
+    );
   return (
     <Workspace
+      context={context.data}
       actor={actor}
       accountAction={accountAction}
       key={actor?.userId ?? role}
@@ -112,41 +122,52 @@ export default function AppShell({
     />
   );
 }
-function Workspace({ actor, accountAction, role, setRole, signOut }) {
+function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   useFileSync(actor);
   const person = actor ? [actor.name, actor.designation] : people[role];
-  const access = actor
-    ? [
-        "home",
-        "work",
-        "collab/messages",
-        "ff.iam.p0203",
-        "ff.core.p0103",
-        ...(actor.flags ?? []),
-        ...actor.permissions,
-        ...Object.entries({
-          "proj.project.view": "projects",
-          "hr.employee.view": "hr",
-          "core.settings.view": "company",
-          "iam.user.view": "users",
-          "ui.workdesk.view": "admin/dashboards",
-        })
-          .filter(([permission]) => actor.permissions.includes(permission))
-          .map(([, name]) => name),
-      ]
-    : roles[role];
   const key = "cls:" + (actor?.userId ?? role) + ":";
-  const [raw, navigate] = useState(current);
-  const available = projects.filter(
-    (p) =>
-      !actor ||
-      actor.roles.some((r) => r.projectId === null || r.projectId === p.code),
-  );
+  const [raw, navigate] = useState(() => {
+    const route = current();
+    return actor && !route.project && context.projectId !== "all"
+      ? { ...route, project: context.projectId }
+      : route;
+  });
+  const available = actor
+    ? context.projects.map((p) => ({
+        ...p,
+        short: projects.find((item) => item.code === p.code)?.short ?? p.name,
+      }))
+    : projects;
   const route =
     actor && available.length === 1
       ? { ...raw, project: available[0].code }
       : raw;
   const { path, project, id } = route;
+  const scope = available.some((p) => p.code === project) ? project : "all";
+  const navResult = useServerData(
+    actor?.userId,
+    "ui/navigation",
+    scope,
+    undefined,
+    JSON.stringify([actor?.permissions, actor?.flags]),
+  );
+  const menu = navResult.data;
+  const hasPath = (to) => !actor || menu?.paths.includes(to);
+  const access = actor
+    ? [
+        "home",
+        "work",
+        "collab/messages",
+        ...actor.flags,
+        ...actor.permissions,
+        ...modules.filter((m) => hasPath(m.path)).map((m) => m.permission),
+        ...(menu?.scan ? ["scan"] : []),
+        ...((menu?.paths ?? []).includes("/core/home")
+          ? ["ff.core.p0103"]
+          : []),
+        ...(hasPath("/iam/home") ? ["ff.iam.p0203"] : []),
+      ]
+    : roles[role];
   const [modal, setModal] = useState("");
   const [query, search] = useState("");
   const [collapsed, collapse] = useLocalState(key + "collapsed", false);
@@ -164,7 +185,16 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
   const [all, saveRows] = useLocalState(key + "tasks", tasks);
   const [entries, save] = useLocalState(key + "messages", []);
   const [image, setImage] = useState(null);
-  const [unread, mark] = useState(path === chat ? 0 : 3);
+  const [localUnread, mark] = useState(path === chat ? 0 : 3);
+  const bell = useServerData(
+    actor?.userId,
+    "ui/bell",
+    scope,
+    undefined,
+    path + String(modal === "Notifications"),
+  );
+  const unread = actor ? (bell.data?.unread ?? 0) : localUnread;
+  const searchResult = useSearch(actor && modal === "Search", scope, query);
   const [notice, setNotice] = useState("");
   const homeEnabled = actor && allowed(homeFeature, access);
   const dashboardPage = path === "/home" || path === "/work";
@@ -204,11 +234,14 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
   const stars = starred
     .map((i) => modules[i])
     .filter((item) => item && allowed(item, access));
-  const hrPages = access.includes("hr")
-    ? hr.filter((p) => !actor || access.includes(p.permission))
-    : [];
+  const hrPages = actor
+    ? hr.filter((p) => hasPath(p.path))
+    : access.includes("hr")
+      ? hr.filter((p) => !actor || access.includes(p.permission))
+      : [];
   const hrActive = hrPages.find((p) => p.path === path);
   const admin = adminPages(access, !!actor);
+  admin.pages = admin.pages.filter((p) => hasPath(p.path));
   const active = admin.pages.find((p) => p.path === path);
   const page = pages.find((m) => m.path === path);
   const record = rows.find((row) => row.id === id);
@@ -253,7 +286,18 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
     setNotice("");
     navigate(current());
   }
-  function choose(code) {
+  async function choose(code) {
+    if (actor) {
+      try {
+        await api("ui/context", {
+          method: "PUT",
+          body: { projectId: code || "all" },
+        });
+      } catch {
+        setNotice("Unable to change project");
+        return;
+      }
+    }
     setImage(null);
     go(
       path === "/record" ? "/work" : path,
@@ -319,6 +363,11 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
     return () => window.removeEventListener("online", flush);
   }, [entries]);
   const nav = {
+    serverGroups: actor ? (menu?.groups ?? []) : null,
+    scope,
+    follow,
+    compact: collapsed,
+    t: text,
     expanded: prefs.openGroups,
     change: (openGroups) => update({ openGroups }),
     rows,
@@ -404,6 +453,13 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
       </>
     ) : null;
   function content() {
+    if (actor && !menu)
+      return navResult.error ? (
+        <ApiState error={navResult.error} t={text} />
+      ) : (
+        <p role="status">{text("Loading")}</p>
+      );
+
     if (path === workdeskPage.path && !kit)
       return <ApiState error={{ state: "forbidden" }} t={text} />;
     if (actor && dashboardPage && !homeEnabled)
@@ -663,7 +719,8 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
             className="phone projectPill"
             onClick={() => open("Projects")}
           >
-            {projects.find((p) => p.code === project)?.short || "Both projects"}
+            {available.find((p) => p.code === project)?.short ||
+              "Both projects"}
             <ChevronDown />
           </button>
           <div className="nonphone">{controls}</div>
@@ -705,7 +762,9 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
               onClick={() => open("Notifications")}
             >
               <Bell />
-              {rows.some((r) => r.status === "Late") && <i />}
+              {actor
+                ? bell.data?.count > 0 && <i>{bell.data.count}</i>
+                : rows.some((r) => r.status === "Late") && <i />}
             </button>
             <button
               className="nonphone"
@@ -727,6 +786,9 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
                 record?.id ||
                 "Work"}
             </div>
+          )}
+          {notice === "Unable to change project" && (
+            <p role="alert">{notice}</p>
           )}
           {content()}
         </div>
@@ -855,7 +917,34 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
               onChange={(e) => search(e.target.value)}
             />
           )}
-          {["Search", "Notifications"].includes(modal) &&
+          {actor && modal === "Search" && (
+            <>
+              <ApiState error={searchResult.error} t={text} />
+              {searchResult.commands.map((m) => (
+                <button key={m.path} onClick={() => go(m.path)}>
+                  {text(m.name)}
+                </button>
+              ))}
+              {searchResult.records.map((r) => (
+                <button key={r.id} onClick={() => follow(r.link)}>
+                  {r.title}
+                </button>
+              ))}
+            </>
+          )}
+          {actor && modal === "Notifications" && (
+            <>
+              <ApiState error={bell.error} t={text} />
+              {bell.data?.items.map((r) => (
+                <button key={r.id} onClick={() => follow(r.link)}>
+                  {r.title}
+                </button>
+              ))}
+              {bell.data?.count === 0 && <p>{text("All caught up")}</p>}
+            </>
+          )}
+          {!actor &&
+            ["Search", "Notifications"].includes(modal) &&
             rows
               .filter((r) =>
                 modal === "Notifications"
@@ -874,10 +963,12 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
                   {r.title}
                 </button>
               ))}
-          {modal === "Notifications" &&
+          {!actor &&
+            modal === "Notifications" &&
             (!actor || dashboard) &&
             !rows.some((r) => r.status === "Late") && <p>All caught up</p>}
-          {modal === "Search" &&
+          {!actor &&
+            modal === "Search" &&
             [
               ...pages,
               ...hrPages.slice(1).map((p) => ({ name: p.label, path: p.path })),
@@ -896,7 +987,9 @@ function Workspace({ actor, accountAction, role, setRole, signOut }) {
               ))}
           {modal === "Quick create" && (
             <>
-              <button onClick={() => open(camera)}>Add a site photo</button>
+              {access.includes("scan") && (
+                <button onClick={() => open(camera)}>Add a site photo</button>
+              )}
               <button onClick={() => go(chat)}>New message</button>
             </>
           )}
