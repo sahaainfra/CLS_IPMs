@@ -121,12 +121,17 @@ test.describe("Company pages", () => {
         }
         await page.getByText("Preview sample report").click();
       }
-      if (process.env.CAPTURE)
+      if (process.env.CAPTURE || process.env.CORE_CHECK) {
+        const folder = process.env.CORE_CHECK
+          ? "audit-reports/fresh-ui/25-core/"
+          : "audit-reports/fresh-ui/024/";
+        await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({
-          path: "audit-reports/fresh-ui/024/" + name + "-" + w + ".png",
+          path: folder + name + "-" + w + ".png",
           fullPage: true,
           style: ".frame{position:relative}.frame .bottom{position:absolute}",
         });
+      }
       if (path.includes("numbering")) {
         await page
           .locator(".workRow")
@@ -367,5 +372,24 @@ test.describe("Company pages", () => {
     );
     await page.getByRole("button", { name: "Submit for approval" }).click();
     await expect(page.locator(".wfWaiting")).toContainText("Admin CLS");
+  });
+  test("company detail uses the current project name", async ({ page }) => {
+    const rename = db.prepare(
+      "UPDATE proj_projects SET name = ? WHERE code = 'LVR-A'",
+    );
+    const { name } = db
+      .prepare("SELECT name FROM proj_projects WHERE code = 'LVR-A'")
+      .get();
+    try {
+      rename.run("Lakeview Phase Two");
+      await page.goto(base + "/#/core/home?project=LVR-A");
+      const detail = page.locator(".setupHome .detail:visible");
+      await expect(
+        detail.getByText("Lakeview Phase Two", { exact: true }),
+      ).toBeVisible();
+      await expect(detail.getByText(name, { exact: true })).not.toBeVisible();
+    } finally {
+      rename.run(name);
+    }
   });
 });

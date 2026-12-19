@@ -65,11 +65,39 @@ export function CoreHomePage({
       ? homeConfig.mainAction
       : null,
   };
-  const rows = data.work.map((row) => homeConfig.rowToItem(row, t));
+  function navigate(to, ...args) {
+    if (to === homeConfig.mainAction.to) {
+      const [path, query] = to.split("?");
+      return go(path, "All", "", route.project, new URLSearchParams(query));
+    }
+    return go(to, ...args);
+  }
+  const names = new Map(data.projects.map((p) => [p.code, p.name]));
+  const rows = data.work.map((row) => {
+    const item = homeConfig.rowToItem(row, t);
+    return {
+      ...item,
+      title: (
+        <>
+          <span className="setupProject muted">{names.get(row.project)}</span>
+          {item.title}
+        </>
+      ),
+    };
+  });
   return (
     <div className="setupHome">
       <ModuleHome
-        {...{ route, go, access, t, config, rows, dashboard: data, choose }}
+        {...{
+          route,
+          go: navigate,
+          access,
+          t,
+          config,
+          rows,
+          dashboard: data,
+          choose,
+        }}
       />
       <small className="muted">
         {t("As of")}{" "}

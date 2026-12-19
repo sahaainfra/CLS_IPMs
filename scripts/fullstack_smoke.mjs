@@ -1,3 +1,4 @@
+import { flags, isEnabled } from "../src/server/modules/core/flags.js";
 import { frameSmoke } from "./frame-smoke.mjs";
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -46,12 +47,12 @@ function testApp(deps) {
 }
 async function signIn(base, user, password) {
   let cookie = "";
-  async function api(path, body) {
+  async function api(path, body, { method = "POST", status = 200, key } = {}) {
     const headers = { cookie };
     const options = { headers };
     if (body !== undefined) {
-      options.method = "POST";
-      headers["Idempotency-Key"] = randomUUID();
+      options.method = method;
+      headers["Idempotency-Key"] = key ?? randomUUID();
       if (body instanceof FormData) options.body = body;
       else {
         headers["Content-Type"] = "application/json";
@@ -61,7 +62,7 @@ async function signIn(base, user, password) {
     const response = await fetch(base + path, options);
     assert.equal(
       response.status,
-      200,
+      status,
       user + " " + path + " HTTP " + response.status,
     );
     if (!cookie)
@@ -239,35 +240,166 @@ async function walk(base, config) {
       totals.lateItems,
     );
   }
+  await companyWalk(login, act);
+}
+
+async function companyWalk(login, act) {
+  const admin = await login("sridhar.v");
+  const owner = await login("admin.cls");
+  const director = await login("ravi.s");
+  const denied = await login("kiran.j");
+  for (const [project, expected] of [
+    ["all", [42, "2026-27", 22, 3]],
+    ["LVR-A", [24, "Open", 12, 1]],
+    ["NH44-B", [18, "Open", 10, 2]],
+  ]) {
+    const home = await admin("core/home?projectId=" + project);
+    assert.deepEqual(
+      home.tiles.map((t) => t.value),
+      expected,
+    );
+  }
+  await denied("core/home", undefined, { status: 403 });
+  for (const name of [
+    "company-settings",
+    "financial-years",
+    "numbering",
+    "parameters",
+    "holidays",
+  ]) {
+    const path = "core/" + name;
+    await denied(path, undefined, { status: 403 });
+    const { projects, rows } = await admin(path);
+    assert.deepEqual(
+      projects.map((p) => p.code),
+      ["LVR-A", "NH44-B"],
+    );
+    for (const { code } of projects)
+      assert.ok(rows.some((r) => r.project === code && r.title && r.label));
+  }
+  const head = await admin("core/letterhead");
+  assert.equal(head.name, "CLS Infra");
+  assert.deepEqual(Object.keys(head).sort(), [
+    "address",
+    "cin",
+    "gstin",
+    "logo",
+    "logoFileId",
+    "name",
+    "pan",
+    "version",
+  ]);
+  const path = "core/print-settings";
+  await denied(path, undefined, { status: 403 });
+  const { today, people } = await admin(path);
+  const print = {
+    effectiveFrom: today,
+    footerText: "Office copy",
+    margins: 17,
+  };
+  await admin(path, { ...print, margins: 100 }, { method: "PUT", status: 422 });
+  await admin(path, print, { method: "PUT" });
+  assert.equal((await admin(path)).footerText, print.footerText);
+  const chains = "core/signoff-chains";
+  assert.equal(Object.keys(await admin(chains)).length, 7);
+  const boxes = [
+    {
+      role: "PM",
+      personId: people.find((p) => p.role === "PM").id,
+      deputyId: people.find((p) => p.role === "PLAN").id,
+    },
+    { role: "PM" },
+    { role: "DIR" },
+  ];
+  const proposal = { boxes, limitPaise: 250000, effectiveFrom: today };
+  const change = chains + "/projects";
+  await director(change, proposal, { method: "PUT", status: 403 });
+  const put = { method: "PUT", key: randomUUID() };
+  const result = await admin(change, proposal, put);
+  assert.deepEqual(await admin(change, proposal, put), result);
+  const query = "workflow/protocol?docType=CORE_SIGNOFF&docId=" + result.id;
+  const remark = "Review the deputy";
+  let p = await act(owner, await owner(query), "return", remark);
+  p = await admin("workflow/instances/" + p.instanceId + "/resubmit", {});
+  assert.equal(p.cycle, 2);
+  p = await act(owner, p);
+  p = await act(director, p);
+  assert.deepEqual(
+    p.history.slice(-4).map((h) => h.action),
+    ["return", "resubmit", "approve", "approve"],
+  );
+  assert.equal(p.history.at(-4).remark, remark);
+  const current = (await admin(chains)).projects;
+  assert.deepEqual(
+    current.roles,
+    boxes.map((b) => b.role),
+  );
+  assert.equal(current.limitPaise, proposal.limitPaise);
+  assert.equal(current.boxes[0].deputyId, boxes[0].deputyId);
+  const records = "core/report-signoffs";
+  for (const ext of ["pdf", "xlsx"]) {
+    const request = {
+      reportKey: "sample",
+      period: "2026-27",
+      filters: "All stages",
+      fileName: "sample-2026-12-all." + ext,
+      rowCount: 2,
+    };
+    const row = await director(records, request);
+    assert.equal(row.printSettings.footerText, print.footerText);
+    assert.equal(row.signOff[2].designation, "Director");
+    assert.equal(row.signOff[2].name, "");
+  }
+  const saved = await admin(records + "?reportKey=sample&period=2026-27");
+  assert.equal(saved.length, 2);
+  assert.deepEqual(
+    await admin("core/report-downloads?reportKey=sample"),
+    saved,
+  );
+  await denied("core/report-downloads", undefined, { status: 403 });
+  console.log("PASS Company setup, approval cycle 2 and both report downloads");
 }
 const folder = mkdtempDisposableSync(join(tmpdir(), "cls-smoke-"));
-const db = openDatabase(":memory:");
-let server;
+async function run(scenario) {
+  const db = openDatabase(":memory:");
+  let server;
+  try {
+    const config = {
+      ...loadConfig({
+        NODE_ENV: "test",
+        ERP_DEMO_SEED: "true",
+        DEMO_PASSWORD: randomUUID(),
+        DATABASE_PATH: ":memory:",
+      }),
+      fileRoot: folder.path,
+    };
+    migrateUp(db);
+    seedDemo(db, config);
+    assert.equal(seedDemo(db, config), 0);
+    for (const flag of flags.filter((f) => f.startsWith("ff.core."))) {
+      for (const mode of ["development", "test"]) {
+        assert.ok(isEnabled(db, flag, mode), flag);
+        assert.ok(isEnabled(db, flag, mode, "CLS"), flag);
+      }
+    }
+    server = testApp(withDemoRevisions({ db, config })).listen(0, "127.0.0.1");
+    await once(server, "listening");
+    await scenario(
+      "http://127.0.0.1:" + server.address().port + "/api/v1/",
+      config,
+      mailbox,
+    );
+    assert.ok(verifyAudit(db, "CLS"));
+    console.log("PASS", scenario.name, "and audit chain");
+  } finally {
+    server?.close();
+    db.close();
+  }
+}
+// Frame recovery changes the passwords used in the other scenarios.
 try {
-  const config = {
-    ...loadConfig({
-      NODE_ENV: "test",
-      ERP_DEMO_SEED: "true",
-      DEMO_PASSWORD: randomUUID(),
-      DATABASE_PATH: ":memory:",
-    }),
-    fileRoot: folder.path,
-  };
-  migrateUp(db);
-  seedDemo(db, config);
-  assert.equal(seedDemo(db, config), 0);
-  server = testApp(withDemoRevisions({ db, config })).listen(0, "127.0.0.1");
-  await once(server, "listening");
-  await frameSmoke(
-    "http://127.0.0.1:" + server.address().port + "/api/v1/",
-    config,
-    mailbox,
-  );
-  await walk("http://127.0.0.1:" + server.address().port + "/api/v1/", config);
-  assert.ok(verifyAudit(db, "CLS"));
-  console.log("PASS Foundation API walk and audit chain");
+  await run(frameSmoke);
+  await run(walk);
 } finally {
-  server?.close();
-  db.close();
   folder.remove();
 }

@@ -272,10 +272,16 @@ export default function SetupPage({ route, go, person, t, language }) {
       .toLowerCase()
       .includes(q.toLowerCase()),
   );
+  const newSeries = page === "numbering" && route.tab === "new";
+  const creating =
+    data.canEdit &&
+    data.projects.length > 0 &&
+    (newSeries || editing === "new");
   const editor = (row) => (
     <Editor
       {...{ page, row, data, save, busy, t }}
       cancel={() => {
+        if (newSeries) return select("", "", true);
         edit("");
         fail(null);
       }}
@@ -315,7 +321,7 @@ export default function SetupPage({ route, go, person, t, language }) {
               value={q}
               onChange={(e) => select("", e.target.value, true)}
             />
-            {data.canEdit && data.projects.length > 0 && editing !== "new" && (
+            {data.canEdit && data.projects.length > 0 && !creating && (
               <button
                 className="primary"
                 onClick={() => {
@@ -327,7 +333,7 @@ export default function SetupPage({ route, go, person, t, language }) {
               </button>
             )}
           </div>
-          {editing === "new" && editor(null)}
+          {creating && editor(null)}
           {!shown.length && (
             <p className="panel padBox">{t("No matching records")}</p>
           )}

@@ -64,3 +64,13 @@
     clear: both;
   }
 }
+/* Use the API project label in details. The list already groups rows by project. */
+.setupHome .detail > b.muted,
+.setupHome .workRow .setupProject {
+  display: none;
+}
+.setupHome .detail .setupProject {
+  display: block;
+  margin-bottom: var(--section-gap);
+  font-size: 0.875rem;
+}

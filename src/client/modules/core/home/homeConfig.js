@@ -24,8 +24,8 @@ export const homeConfig = {
     "Company details, financial years, number series, parameters and holidays",
   mainAction: {
     labelKey: "New number series",
-    to: core[3].path,
-    permission: core[3].permission,
+    to: core[3].path + "?tab=new",
+    permission: "core.numbering.create",
   },
   value,
   rowToItem,

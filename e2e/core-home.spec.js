@@ -23,14 +23,17 @@ everySize("Company setup", async (page, w) => {
     "1",
   ]);
   await review(page, w, "company-setup", ".adminView button");
-  if (process.env.CAPTURE) {
+  const folder = process.env.CORE_CHECK
+    ? "audit-reports/fresh-ui/25-core/"
+    : "audit-reports/fresh-ui/023/";
+  if (process.env.CAPTURE || process.env.CORE_CHECK) {
     await page.screenshot({
-      path: "audit-reports/fresh-ui/023/home-" + w + ".png",
+      path: folder + "home-" + w + ".png",
     });
     await page.screenshot({
       fullPage: true,
       style: ".frame{position:relative}.frame .bottom{position:absolute}",
-      path: "audit-reports/fresh-ui/023/full-" + w + ".png",
+      path: folder + "full-" + w + ".png",
     });
   }
   await rows.first().press("ArrowDown");
@@ -60,6 +63,20 @@ everySize("Company setup", async (page, w) => {
   await expect(home).toContainText("No matching tasks");
   await home.locator(".stats button").first().click();
   await expect(page).toHaveURL(/admin\/numbering.*project=NH44-B/);
+  await page.goBack();
+  await home.getByRole("button", { name: "New number series" }).click();
+  const form = page.locator(".setupRegister form");
+  await expect(form.locator("select").first()).toHaveValue("NH44-B");
+  await review(
+    page,
+    w,
+    "numbering draft",
+    ".setupRegister button,.setupRegister input,.setupRegister select",
+  );
+  if (process.env.CORE_CHECK)
+    await page.screenshot({ path: folder + "draft-" + w + ".png" });
+  await form.getByRole("button", { name: "Cancel" }).click();
+  await expect(form).toHaveCount(0);
   await projectSession(page, "kiran.j");
   const menu = await page.request.get("/api/v1/ui/navigation");
   expect((await menu.json()).data.paths).not.toContain("/core/home");

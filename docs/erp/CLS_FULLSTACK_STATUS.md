@@ -1,6 +1,6 @@
 # CLS Infra full-stack status
 
-**Step 03A through Prompt 026** · [Company print settings](../../audit-reports/026-print-settings.md) · [Shared report standard](../../audit-reports/025-report-standard.md) · [Company administration](../../audit-reports/024-company-pages.md) · [Company dashboard](../../audit-reports/023-company-dashboard.md) · [Company setup demo records](../../audit-reports/022-demo-rows.md)
+**Step 03A complete through Prompt 027** · [Company module verification](../../audit-reports/027-company-module.md) · [Company print settings](../../audit-reports/026-print-settings.md) · [Shared report standard](../../audit-reports/025-report-standard.md) · [Company administration](../../audit-reports/024-company-pages.md) · [Company dashboard](../../audit-reports/023-company-dashboard.md) · [Company setup demo records](../../audit-reports/022-demo-rows.md)
 
 **Steps 01 and 02 complete through Prompt 021** · [Frame verification](../../audit-reports/021-step-check.md) · [Login verification](../../audit-reports/013-password-reset.md) · [Workdesk kit](../../audit-reports/014-workdesk-kit.md) · [Desktop](../../audit-reports/015-desktop-navigation.md) · [Phone](../../audit-reports/016-phone-navigation.md)
 
