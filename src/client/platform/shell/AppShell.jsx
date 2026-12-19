@@ -44,7 +44,7 @@ import {
   workConfig,
   favorites,
 } from "../../modules/ui/home/homeConfig";
-import { LaunchpadPage } from "../../modules/ui/LaunchpadPage";
+import { LaunchpadPage, UploadBanner } from "../../modules/ui/LaunchpadPage";
 import { ProjectSwitch } from "../workdesk/ProjectSwitch";
 import { ModuleHome } from "../workdesk/ModuleHome";
 import { DetailPanel } from "../workdesk/DetailPanel";
@@ -221,6 +221,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   const dashboardPage = path === "/home" || path === "/work";
   const {
     data: dashboard,
+    offline,
     error,
     retry,
   } = useModuleHome(
@@ -514,6 +515,16 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       return <ApiState error={{ state: "forbidden" }} t={text} />;
     if (actor && dashboardPage && !homeEnabled)
       return <p role="status">{text("unavailable")}</p>;
+    if (actor && dashboardPage && offline)
+      return (
+        <section className="panel padBox">
+          <h1>{text(home ? "Home" : "My Work")}</h1>
+          <p role="status">
+            {text("Offline. Work will refresh when connected.")}
+          </p>
+          <UploadBanner pending={pending} open={open} t={text} />
+        </section>
+      );
     if (actor && dashboardPage && !dashboard)
       return error ? (
         <>

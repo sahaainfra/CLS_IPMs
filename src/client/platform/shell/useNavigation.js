@@ -25,9 +25,17 @@ export function useServerData(
         .catch((error) => {
           if (!controller.signal.aborted) set({ key, error });
         });
-    const timer = setTimeout(run, q === undefined ? 0 : 150);
+    const timer = setTimeout(
+      () => {
+        if (path === "ui/bell" && !navigator.onLine)
+          window.addEventListener("online", run, { once: true });
+        else run();
+      },
+      q === undefined ? 0 : 150,
+    );
     return () => {
       clearTimeout(timer);
+      window.removeEventListener("online", run);
       controller.abort();
     };
   }, [key]);

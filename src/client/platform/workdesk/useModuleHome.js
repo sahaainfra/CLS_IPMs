@@ -6,6 +6,12 @@ export function useModuleHome(module, projectId = "all", view = "") {
   const key = JSON.stringify([module, projectId, view, attempt]);
   useEffect(() => {
     if (!module) return;
+    const synced = () => reload((n) => n + 1);
+    if (!navigator.onLine) {
+      set({ key, offline: true });
+      window.addEventListener("online", synced);
+      return () => window.removeEventListener("online", synced);
+    }
     const controller = new AbortController();
     const options = { project: projectId, signal: controller.signal };
     const load =
@@ -24,12 +30,16 @@ export function useModuleHome(module, projectId = "all", view = "") {
         if (!controller.signal.aborted) set({ key, data });
       })
       .catch((error) => {
-        if (!controller.signal.aborted) set({ key, error });
+        if (!controller.signal.aborted) {
+          if (!navigator.onLine) set({ key, offline: true });
+          else set({ key, error });
+        }
       });
-    const synced = () => reload((n) => n + 1);
+    window.addEventListener("online", synced);
     window.addEventListener("cls-files-synced", synced);
     return () => {
       controller.abort();
+      window.removeEventListener("online", synced);
       window.removeEventListener("cls-files-synced", synced);
     };
   }, [key, module, projectId]);

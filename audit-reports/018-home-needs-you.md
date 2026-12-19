@@ -35,6 +35,12 @@ The independent route check passed 60 tests.
 - The combined 017 and 018 test run passed 91 unit and integration tests and 135 browser tests. The focused run passed 27 browser tests.
 - Phone checks use resized Chromium windows. Physical touch and native screen reader speech still need device testing.
 
+## Offline return verification
+
+When a user returns from a receipt to Home or My Work without a connection, the app displays an offline notice and keeps the current project’s photo queue available. Work and notifications refresh automatically after reconnecting. This applies to an open signed-in session. Starting the app from scratch still requires a connection.
+
+The follow-up browser test saves a delivery photo offline, opens its outbox from Home and checks the saved metadata on the server after reconnecting. The photo must belong to GRN-101 in LVR-A and have purpose GRN. All 39 affected browser checks passed across 360, 390, 768 and 1280 px. Database checks, permission audit, lint, type checking, production build and the full-stack smoke test passed.
+
 ## Screenshots
 
 - [today-approval-1280](fresh-ui/step-02-frame/today-approval-1280.png)
@@ -49,6 +55,10 @@ The independent route check passed 60 tests.
 - [today-offline-360](fresh-ui/step-02-frame/today-offline-360.png)
 - [today-offline-390](fresh-ui/step-02-frame/today-offline-390.png)
 - [today-offline-768](fresh-ui/step-02-frame/today-offline-768.png)
+- [today-offline-return-1280](fresh-ui/step-02-frame/today-offline-return-1280.png)
+- [today-offline-return-360](fresh-ui/step-02-frame/today-offline-return-360.png)
+- [today-offline-return-390](fresh-ui/step-02-frame/today-offline-return-390.png)
+- [today-offline-return-768](fresh-ui/step-02-frame/today-offline-return-768.png)
 - [today-outbox-1280](fresh-ui/step-02-frame/today-outbox-1280.png)
 - [today-outbox-360](fresh-ui/step-02-frame/today-outbox-360.png)
 - [today-outbox-390](fresh-ui/step-02-frame/today-outbox-390.png)
@@ -58,4 +68,4 @@ The independent route check passed 60 tests.
 - [today-project-390](fresh-ui/step-02-frame/today-project-390.png)
 - [today-project-768](fresh-ui/step-02-frame/today-project-768.png)
 
-Visual approval: pending with the owner
+Visual approval: covered by the owner’s standing approval for queued tasks

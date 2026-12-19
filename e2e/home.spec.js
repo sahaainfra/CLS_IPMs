@@ -52,13 +52,11 @@ everySize("Needs you", async (page, w) => {
   await expect(page.locator(".summary")).toBeVisible();
   await page.locator(".capture").click();
   const sheet = page.getByRole("dialog");
-  await sheet
-    .locator("input[capture]")
-    .setInputFiles({
-      name: "site.jpg",
-      mimeType: "image/jpeg",
-      buffer: await sitePhoto(),
-    });
+  await sheet.locator("input[capture]").setInputFiles({
+    name: "site.jpg",
+    mimeType: "image/jpeg",
+    buffer: await sitePhoto(),
+  });
   const later = sheet.getByText("Save to link later");
   await expect(later).toBeEnabled();
   await page.context().setOffline(true);
@@ -79,4 +77,55 @@ everySize("Needs you", async (page, w) => {
   await expect(page.locator(".homeList")).toContainText("Unlinked photo", {
     timeout: 15000,
   });
+});
+
+everySize("Offline return from a photo record", async (page, w) => {
+  await page.goto("about:blank");
+  await signIn(page, "raju.k");
+  await page.goto("/?record=" + w + "#/inventory/grn?project=LVR-A&id=GRN-101");
+  await expect(page.locator(".proofs select")).toHaveValue("GRN-101");
+  const records = page.locator(".content");
+  await records.locator("input[capture]").setInputFiles({
+    name: "delivery.jpg",
+    mimeType: "image/jpeg",
+    buffer: await sitePhoto(),
+  });
+  const save = records.getByText("Save photo", { exact: true });
+  await expect(save).toBeEnabled();
+  const banner = page.locator("button.banner");
+  await page.context().setOffline(true);
+  let attachment;
+  try {
+    await save.click();
+    await expect(
+      records.getByText("Waiting to upload", { exact: true }).first(),
+    ).toBeVisible();
+    await page.locator(".crumb button").first().click();
+    await expect(records).toContainText("Offline. Work will refresh");
+    await expect(banner).toContainText("photo waiting to upload");
+    await review(page, w, "today-offline-return", ".content button");
+    await banner.click();
+    await expect(page.locator("dialog .proofQueue")).toContainText("GRN-");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog")).toHaveCount(0);
+    attachment = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/core/record-files") &&
+        response.request().method() === "POST",
+    );
+  } finally {
+    await page.context().setOffline(false);
+  }
+  const response = await attachment;
+  expect(response.ok()).toBeTruthy();
+  const { data } = await response.json();
+  const saved = await page.request.get("/api/v1/core/files/" + data.fileId);
+  expect((await saved.json()).data.meta).toMatchObject({
+    entity_id: "GRN-101",
+    entity_type: "inventory_grn",
+    purpose: "GRN",
+    project_id: "LVR-A",
+  });
+  await expect(page.locator(".summary")).toBeVisible({ timeout: 15000 });
+  await expect(banner).toHaveCount(0, { timeout: 20000 });
 });

@@ -1,4 +1,5 @@
 const labels = {
+  "Offline. Work will refresh when connected.": ["Offline. Work will refresh when connected.", "ఆఫ్‌లైన్‌లో ఉన్నారు. కనెక్షన్ రాగానే పనులు నవీకరించబడతాయి."],
   "photo waiting to upload": ["photo waiting to upload","ఫోటో అప్‌లోడ్ కోసం వేచి ఉంది"],
   "thing needs you": ["thing needs you","మీరు చూడాల్సినది"],
   "Use Search to find a page. Choose Scan · Photo to upload a photo or enter a record code.": ["Use Search to find a page. Choose Scan · Photo to upload a photo or enter a record code.", "పేజీ కోసం వెతకండి. ఫోటో పంపడానికి లేదా కోడ్ ఇవ్వడానికి స్కాన్ · ఫోటో ఎంచుకోండి."],

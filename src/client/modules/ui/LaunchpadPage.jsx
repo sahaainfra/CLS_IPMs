@@ -10,6 +10,19 @@ import { KpiRow } from "../../platform/workdesk/HomeWidgets";
 import { homeText } from "./home/labels";
 import { modules, projects, tileOrder } from "./home/homeConfig";
 import { WorkRow } from "../../platform/workdesk/WorkList";
+export function UploadBanner({ pending, open, t, demo = false }) {
+  if (!pending) return null;
+  return (
+    <button className="banner" onClick={() => open("Outbox")}>
+      <Camera />
+      {pending}{" "}
+      {t(
+        pending === 1 ? "photo waiting to upload" : "photos waiting to upload",
+      )}
+      {demo && " · Demo"}
+    </button>
+  );
+}
 export function LaunchpadPage({
   dashboard = null,
   follow = undefined,
@@ -98,18 +111,7 @@ export function LaunchpadPage({
             : "things need you",
         )}
       </p>
-      {!!pending && (
-        <button className="banner" onClick={() => open("Outbox")}>
-          <Camera />
-          {pending}{" "}
-          {t(
-            pending === 1
-              ? "photo waiting to upload"
-              : "photos waiting to upload",
-          )}
-          {!dashboard && " · Demo"}
-        </button>
-      )}
+      <UploadBanner pending={pending} open={open} t={t} demo={!dashboard} />
       {dashboard ? (
         <KpiRow
           tiles={tileOrder.flatMap((key) =>
