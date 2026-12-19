@@ -20,5 +20,6 @@
 | 20261219020000_core_capture_records | Scoped photo destinations with project, purpose and record name. | Removes the new table and index. Back up record references before rollback. |
 | 20261219020100_core_capture_purpose | Adds a lookup index for the purpose foreign key. | Removes this index. |
 | 20261219030000_msg_media | Project chat references to existing files or record codes, unique per sender and retry key. | Removes chat references and their indexes. |
+| 20261219040000_proj_projects | Adds projects, top WBS levels, sites and stores with company and project constraints. | Removes stores, sites, WBS and projects in dependency order. |
 
 The migration ledger stores IDs, SHA-256 checksums and UTC application times. The runner uses a single SQLite transaction per invocation. An edited or reordered migration halts the run. Demo payloads are snapshots for the initial workspace. They are separate from the operational tables that later prompts will add.

@@ -1,4 +1,5 @@
-import {msgRoutes} from "../src/server/modules/msg/index.js";
+import { projectPath } from "../src/server/modules/proj/index.js";
+import { msgRoutes } from "../src/server/modules/msg/index.js";
 import { phoneRoutes } from "../src/server/modules/ui/index.js";
 import {
   homeRoutes,
@@ -46,7 +47,12 @@ const router = express.Router();
 for (const mod of registry)
   mod.mount(router, { db, config: { mode: "test", demo: true } });
 const expected = new Set(["get /health", "get " + previewPath]);
-for(const [method,path,permission] of msgRoutes){assert.ok(Object.hasOwn(baseline,permission));expected.add(method+" "+path);}
+assert.ok(Object.hasOwn(baseline, "proj.project.view"));
+expected.add("get " + projectPath);
+for (const [method, path, permission] of msgRoutes) {
+  assert.ok(Object.hasOwn(baseline, permission));
+  expected.add(method + " " + path);
+}
 for (const { createPermission } of numberSeries)
   assert.ok(Object.hasOwn(baseline, createPermission), createPermission);
 console.log(

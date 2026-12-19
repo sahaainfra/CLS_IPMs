@@ -1,4 +1,4 @@
-import { hrRows, projects } from "../../../../../seeds/demo/two-projects.js";
+import { hrRows, projects } from "../../../../../seeds/demo/catalog.js";
 import { metrics } from "../people.js";
 import { hr } from "../index.js";
 export function homeConfig(list) {

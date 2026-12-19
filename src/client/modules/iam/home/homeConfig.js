@@ -1,5 +1,5 @@
 import { iam } from "../index.js";
-import { iamRows } from "../../../../../seeds/demo/two-projects.js";
+import { iamRows } from "../../../../../seeds/demo/catalog.js";
 export const homeConfig = {
   titleKey: iam[0].label,
   subtitleKey: "Who can see and do what",

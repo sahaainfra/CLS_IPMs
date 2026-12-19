@@ -1,9 +1,11 @@
 import {
   people,
+  assignments,
+  titles,
   projects,
   iamRows,
   coreRows,
-} from "../../../../seeds/demo/two-projects.js";
+} from "../../../../seeds/demo/catalog.js";
 export function records(path, person) {
   const key = path.split("/").pop();
   const list = [];
@@ -21,6 +23,7 @@ export function records(path, person) {
     projects.forEach((p, i) =>
       callback((...args) => add(args[0], args[1], args[2], p.code), p, i),
     );
+  const scopeOf = (name) => assignments.find((a) => a[0] === name)[2];
   const staff = (callback) =>
     people.forEach(([name, role], i) =>
       callback(
@@ -29,7 +32,11 @@ export function records(path, person) {
             args[0],
             args[1],
             args[2],
-            i === 0 ? "" : projects[(i - 1) % 2].code,
+            scopeOf(name) === "A"
+              ? projects[0].code
+              : scopeOf(name) === "B"
+                ? projects[1].code
+                : "",
           ),
         name,
         role,
@@ -63,38 +70,20 @@ export function records(path, person) {
       );
       break;
     case "roles":
-      people.forEach(([, role], i) =>
-        add(
-          role,
-          [
-            "Manage company and access",
-            "Update work and site diary",
-            "Receive and issue material",
-            "Maintain schedules",
-            "Check site safety",
-            "Review accounts",
-            "Coordinate site teams",
-            "Prepare purchase orders",
-          ][i],
-          "Project role",
-        ),
-      );
+      for (const code of new Set(assignments.map((a) => a[1])))
+        add(titles[code], code, "Demo role");
       break;
     case "effective-access":
-      staff((row, name, role, i) =>
+      staff((row, name, role) =>
         row(
           name + " · " + role,
-          [
-            "All demo modules",
-            "Planning, diary, quality and safety",
-            "Procurement and inventory",
-            "Project planning",
-            "Site safety",
-            "Finance",
-            "Site diary",
-            "Procurement",
-          ][i],
-          i < 3 ? "Demo role" : "Illustrative",
+          scopeOf(name).includes("C")
+            ? "Company"
+            : projects
+                .filter((_, i) => scopeOf(name).includes(i ? "B" : "A"))
+                .map((p) => p.name)
+                .join(", "),
+          "Demo role",
         ),
       );
       break;
@@ -122,10 +111,10 @@ export function records(path, person) {
       break;
     case "org-chart":
       projectRows((row, p, i) => {
-        row("Ravi S · Owner", p.site, "Project lead");
+        row("Ravi S · Director", p.site, "Project lead");
         people
           .slice(1)
-          .filter((_, j) => j % 2 === i)
+          .filter(([name]) => scopeOf(name).includes(i ? "B" : "A"))
           .forEach(([name, role]) =>
             row("↳ " + name, role, "Reports to Ravi S"),
           );
@@ -141,7 +130,7 @@ export function records(path, person) {
       staff((row, name, role, i) =>
         row(
           name,
-          role + " · " + (18 - i) + " Dec · 09:30 IST",
+          role + " · " + (28 - (i % 28)) + " Dec · 09:30 IST",
           i === 3 ? "Failed" : "Signed in",
         ),
       );

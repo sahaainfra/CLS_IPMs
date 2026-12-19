@@ -31,7 +31,7 @@ export function WorkRow({
         <Status row={row} />
         <span className="muted">
           {row.date || due(row.offset)}
-          {row.date && " · " + row.owner}
+          {row.date && row.owner && " · " + row.owner}
         </span>
       </span>
     </button>

@@ -33,7 +33,7 @@ export function permissions(deps) {
     if (type === "core_projects" && config.demo && actor.companyId === "CLS") {
       const project = db
         .prepare(
-          "SELECT id FROM core_demo_records WHERE id=? AND company_id=? AND kind='project' AND deleted_at IS NULL",
+          "SELECT code AS id FROM proj_projects WHERE code=? AND company_id=? AND deleted_at IS NULL",
         )
         .get(id, actor.companyId);
       if (project)

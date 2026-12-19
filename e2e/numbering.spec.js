@@ -5,15 +5,16 @@ import { everySize } from "./admin-checks";
 const password = parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD;
 everySize("number series", async (page, width) => {
   async function open(user) {
+    // Stop requests from the previous session before changing its cookies.
+    await page.goto("about:blank");
     const response = await page.request.post("/api/v1/iam/auth/login", {
       headers: { "Idempotency-Key": crypto.randomUUID() },
       data: { user, password },
     });
     expect(response.ok()).toBeTruthy();
     await page.goto("/#/work?project=LVR-A");
-    await page.reload();
   }
-  await open("padma.l");
+  await open("gopal.r");
   const card = page.locator(".codeCard");
   await expect(card).toContainText(
     "Next code: CEM-00020 (given when you send)",

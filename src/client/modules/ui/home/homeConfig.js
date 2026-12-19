@@ -31,7 +31,7 @@ import {
   ChartColumn,
   FlaskConical,
 } from "lucide-react";
-export { projects, people } from "../../../../../seeds/demo/two-projects.js";
+export { projects, people } from "../../../../../seeds/demo/catalog.js";
 /** @type {Array<[string,string[]]>} */
 export const sections = [
   [

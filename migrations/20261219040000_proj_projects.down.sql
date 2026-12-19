@@ -1,0 +1,4 @@
+DROP TABLE IF EXISTS proj_stores;
+DROP TABLE IF EXISTS proj_sites;
+DROP TABLE IF EXISTS proj_wbs;
+DROP TABLE IF EXISTS proj_projects;

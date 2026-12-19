@@ -1,10 +1,10 @@
 # CLS Infra full-stack status
 
-**Step 01 complete and Step 02 through Prompt 019** · [Login verification](../../audit-reports/013-password-reset.md) · [Workdesk kit](../../audit-reports/014-workdesk-kit.md) · [Desktop](../../audit-reports/015-desktop-navigation.md) · [Phone](../../audit-reports/016-phone-navigation.md)
+**Step 01 complete and Step 02 through Prompt 020** · [Login verification](../../audit-reports/013-password-reset.md) · [Workdesk kit](../../audit-reports/014-workdesk-kit.md) · [Desktop](../../audit-reports/015-desktop-navigation.md) · [Phone](../../audit-reports/016-phone-navigation.md)
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **81 method and path pairs** across **46 tables** from **18 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
+The seeded app registers **82 method and path pairs** across **50 tables** from **19 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
@@ -21,13 +21,13 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | plant | no | 0 | — | — | no |
 | rmc | no | 0 | — | — | no |
 | est | no | 0 | — | — | no |
-| proj | no | 0 | Shared demo records | — | yes |
+| proj | yes | 1 | proj_projects, proj_wbs, proj_sites, proj_stores | ff.ui.p0307 ON | yes |
 | ctr | no | 0 | — | — | no |
 | bud | no | 0 | — | — | no |
 | plan | no | 0 | — | — | no |
 | fin | no | 0 | — | — | no |
 
-Routes count registered handlers for a seeded development instance. Demo rows mean stored SQLite records after the seed runs. In-memory UI samples alone are excluded. The two projects and eighteen module tasks are held in core_demo_records. Prompt 002 user snapshots may remain on upgraded databases. Authentication reads only iam_users. There are 29 demo users with 41 assignments. See [flag values](FLAGS.md) and [database changes](DB_CHANGES.md).
+Routes count registered handlers for a seeded development instance. Demo rows mean stored SQLite records after the seed runs. In-memory UI samples alone are excluded. The two projects use the proj tables. The eighteen older module tasks remain in core_demo_records. Upgraded databases may retain unused project snapshots. Prompt 002 user snapshots may remain on upgraded databases. Authentication reads only iam_users. There are 29 demo users with 41 assignments. See [flag values](FLAGS.md) and [database changes](DB_CHANGES.md).
 
 See [Scan and Photo](../../audit-reports/017-scan-photo.md) and [Home and Needs you today](../../audit-reports/018-home-needs-you.md) for verification and screenshots.
 
@@ -46,6 +46,7 @@ All paths below are relative to `/api/v1`. The counts above include the health e
 | Area | Method | Paths |
 | --- | --- | --- |
 | Health | GET | `/health` |
+| Project details | GET | `/proj/projects?projectId=…` |
 | Project Chat | GET, POST | `/msg/media?projectId=…` |
 | Identity | GET | `/iam/me`, `/auth/me` |
 | Password recovery | POST | `/auth/forgot`, `/auth/reset`, `/auth/password` |

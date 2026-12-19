@@ -5,7 +5,7 @@ import { signOff } from "../signOff.js";
 import { layout } from "../toPdf.js";
 import { sample } from "../reportDocument.js";
 import { toXlsx } from "../toXlsx.js";
-import { projects, people } from "../../../../../seeds/demo/two-projects.js";
+import { projects, people } from "../../../../../seeds/demo/catalog.js";
 const doc = sample({ name: "=unsafe" }, people[0], projects, "");
 test("only approved history supplies names", () => {
   const record = { ...doc, approval: { name: "Reviewer" } };

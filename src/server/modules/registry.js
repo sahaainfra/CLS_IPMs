@@ -1,3 +1,4 @@
+import {proj} from "./proj/index.js";
 import { msg } from "./msg/index.js";
 import { ui } from "./ui/index.js";
 import { mountNumbering } from "./core/numbering/index.js";
@@ -7,6 +8,7 @@ import { eng } from "./eng/index.js";
 import { migrationCount } from "../platform/db/index.js";
 import { mount } from "./iam/index.js";
 export const registry = [
+  proj,
   msg,
   eng,
   ui,

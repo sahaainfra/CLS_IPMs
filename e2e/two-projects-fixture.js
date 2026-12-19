@@ -1,2 +1,8 @@
-import { loadDemo } from "../seeds/demo/index.js";
-export const demo = loadDemo({ ERP_DEMO_SEED: "true", NODE_ENV: "test" });
+import { seedTwoProjects } from "../seeds/demo/two-projects.js";
+export function seedFixture(db, password) {
+  return seedTwoProjects(db, {
+    NODE_ENV: "test",
+    ERP_DEMO_SEED: "true",
+    DEMO_PASSWORD: password,
+  });
+}

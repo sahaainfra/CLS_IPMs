@@ -177,7 +177,7 @@ export const samples = {
     "My requests|Leave and expenses|NH-44",
   ],
   45: ["18 Dec|08:04 – 17:00|Present", "17 Dec|08:02 – 17:05|Present"],
-  48: ["Naveen K|Site engineer|Onboarding", "Anil B|Site engineer|Active"],
+  48: ["Harish M|Site engineer|Onboarding", "Anil B|Site engineer|Active"],
   49: [
     "New workers induction|16 Dec · 18 workers|Done",
     "Working at height|21 Dec · 12 workers|Scheduled",

@@ -1,5 +1,5 @@
 import { core } from "../index.js";
-import { coreRows } from "../../../../../seeds/demo/two-projects.js";
+import { coreRows } from "../../../../../seeds/demo/catalog.js";
 export const homeConfig = {
   titleKey: core[0].label,
   subtitleKey:

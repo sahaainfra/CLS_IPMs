@@ -30,12 +30,7 @@ export function demoProjects({ db, config }, actor) {
     ? []
     : db
         .prepare(
-          "SELECT id,payload FROM core_demo_records WHERE company_id=? AND kind='project' AND deleted_at IS NULL ORDER BY id",
+          "SELECT code AS id,code,name FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
         )
-        .all(actor.companyId)
-        .map(({ id, payload }) => ({
-          id,
-          code: id,
-          name: JSON.parse(payload).name,
-        }));
+        .all(actor.companyId);
 }

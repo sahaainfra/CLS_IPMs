@@ -277,6 +277,11 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   admin.pages = admin.pages.filter((p) => hasPath(p.path));
   const active = admin.pages.find((p) => p.path === path);
   const page = pages.find((m) => m.path === path);
+  const projectResult = useServerData(
+    actor && page && path === "/projects",
+    "proj/projects",
+    scope,
+  );
   const record = rows.find((row) => row.id === id);
   const captureRecords = menu?.captureRecords ?? [];
   const target = scanTargets.find(
@@ -728,7 +733,19 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         <>
           {path === "/projects" && (
             <div className="projectCards">
-              {projects
+              {actor && projectResult.error && (
+                <ApiState error={projectResult.error} t={text} />
+              )}
+              {actor && !projectResult.data && !projectResult.error && (
+                <p role="status">{text("Loading")}</p>
+              )}
+              {(actor
+                ? (projectResult.data ?? []).map((p) => ({
+                    ...p,
+                    value: p.valuePaise / 1_000_000_000,
+                  }))
+                : projects
+              )
                 .filter((p) => !project || project === p.code)
                 .map((p) => (
                   <button key={p.code} onClick={() => choose(p.code)}>

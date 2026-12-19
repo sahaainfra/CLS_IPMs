@@ -1,4 +1,8 @@
-import { projects } from "../../../../seeds/demo/two-projects.js";
+import {
+  projects,
+  assignments,
+  titles,
+} from "../../../../seeds/demo/catalog.js";
 export const designations = [
   ["SE", "Site engineer", "G4", 6],
   ["PM", "Project manager", "G8", 12],
@@ -7,6 +11,12 @@ export const designations = [
   ["AC", "Accountant", "G3", 5],
   ["SS", "Site supervisor", "G3", 5],
   ["PL", "Planner", "G5", 7],
+  ...["ACC", "PLAN", "PAY", "MDSTEW", "SYSADM", "HRMGR", "DIR"].map((code) => [
+    code,
+    titles[code],
+    "",
+    0,
+  ]),
 ].map(([code, name, grade, level]) => ({
   code,
   name,
@@ -35,7 +45,7 @@ export function marks(person) {
   }));
 }
 const names = [
-  "Naveen K",
+  "Harish M",
   "Swathi G",
   "Kiran J",
   "Anitha R",
@@ -47,7 +57,7 @@ const names = [
   "Gita M",
   "Suresh K",
   "Ravi S",
-  "Venkat S",
+  "Venkat D",
   "Lakshmi D",
   "Arjun P",
   "Asha N",
@@ -59,12 +69,20 @@ export const roster = projects.flatMap(({ code }, i) => {
     const worker = j >= staff;
     const id = (worker ? "W" : "E") + ((i ? 2001 : 1001) + j);
     const missing = worker && j >= staff + own && j < staff + own + (i ? 4 : 2);
+    const baseName =
+      i && j === 8
+        ? "Gopal K"
+        : i && j === 10
+          ? "Naveen K"
+          : i && j === 11
+            ? "Venkat S"
+            : names[(j + i * 8) % names.length];
+    const name = baseName + (j >= names.length ? " · " + id : "");
+    const assigned = assignments.find(([person]) => person === name);
     return {
       id,
       project: code,
-      name:
-        names[(j + i * 8) % names.length] +
-        (j >= names.length ? " · " + id : ""),
+      name,
       kind: worker
         ? j < staff + own
           ? "Own workers"
@@ -73,7 +91,7 @@ export const roster = projects.flatMap(({ code }, i) => {
       designationId:
         worker || j >= staff - (i + 1)
           ? ""
-          : designations[j % designations.length].code,
+          : (assigned?.[1] ?? designations[j % 7].code),
       trade: ["Mason", "Fitter", "Helper", "Carpenter"][j % 4],
       present: j < (i ? 169 : 305),
       docs: Object.fromEntries(
@@ -100,7 +118,7 @@ export function metrics(list) {
 export const alerts = [
   [
     "Staff documents",
-    "Naveen K",
+    "Harish M",
     "Driving licence",
     "28 Dec 2026",
     "Due",
