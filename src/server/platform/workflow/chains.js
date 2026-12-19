@@ -23,6 +23,10 @@ const standard = [
   },
 ];
 export const chains = {
+  HR_WORK: [
+    { ...pm, label: "Manager" },
+    { code: "HRMGR", role: "HRMGR", label: "HR" },
+  ],
   IAM_ACCESS: [
     { ...pm, label: "Manager" },
     { code: "ITADM", role: "ITADM", label: "Admin" },

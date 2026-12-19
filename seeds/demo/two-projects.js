@@ -1,5 +1,7 @@
-import {designations} from "./designations.js";
-import {provisionDirectory} from "../../src/server/modules/iam/directory.js";
+import { hrProjects } from "./hr.js";
+import { provisionHr } from "../../src/server/modules/hr/index.js";
+import { designations } from "./designations.js";
+import { provisionDirectory } from "../../src/server/modules/iam/directory.js";
 import { accessProjects } from "./iam.js";
 import { provisionAccess } from "../../src/server/modules/iam/access.js";
 import { setups } from "./core.js";
@@ -46,7 +48,7 @@ export function seedIamRows(db, config = loadConfig(process.env)) {
     const before = count();
     const maker = actor(db, "sridhar.v"),
       admin = actor(db, "admin.cls");
-    provisionDirectory(db,maker,accessProjects,designations);
+    provisionDirectory(db, maker, accessProjects, designations);
     for (const data of accessProjects)
       provisionAccess({ db, config }, maker, {
         ...data,
@@ -57,7 +59,24 @@ export function seedIamRows(db, config = loadConfig(process.env)) {
   }
   return db.isTransaction ? populate() : transaction(db, populate);
 }
-export const moduleRows = [seedCoreRows, seedIamRows];
+export function seedHrRows(db, config = loadConfig(process.env)) {
+  if (!config.demo || !["development", "test"].includes(config.mode))
+    throw Error("Demo seeding disabled");
+  function populate() {
+    const count = () => db.prepare("SELECT total_changes() AS n").get().n;
+    const before = count();
+    const hr = actor(db, "suresh.k"),
+      maker = actor(db, "swathi.g");
+    for (const data of hrProjects)
+      provisionHr({ db, config }, hr, maker, {
+        ...data,
+        manager: actor(db, data.manager),
+      });
+    return count() - before;
+  }
+  return db.isTransaction ? populate() : transaction(db, populate);
+}
+export const moduleRows = [seedCoreRows, seedIamRows, seedHrRows];
 export function seedTwoProjects(db, env = process.env) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");

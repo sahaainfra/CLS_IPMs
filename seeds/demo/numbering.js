@@ -4,7 +4,7 @@ const groups = {
   "iam.access.create": "IAM",
   "proj.project.create": "PRJ",
   "proj.wbs.create": "WBS",
-  "hr.employee.create": "EMP ATT LEV",
+  "hr.employee.create": "EMP ATT LEV HR",
   "pay.payroll.create": "PAY",
   "mdm.item.create": "item:CEM item:STL",
   "mdm.vendor.create": "VEN SUP",

@@ -30,5 +30,8 @@
 | 20261219110000_iam_account_roles | Adds one reporting group per project account without changing authorization roles. | Back up the group assignments before removing this table. |
 | 20261219120000_iam_profiles | Account display names and contact preferences isolated from verified login channels. | Export preferences before dropping this table. |
 | 20261219130000_iam_directory | Project reporting leads, centre descriptions and company designation grades. | Export directory and designations before removing both tables. |
+| 20261219140000_hr_workforce | Project staff and workers, daily attendance, numbered HR work and Manager → HR approval definition. | Export HR data before rollback. Retain the definition while referenced. |
+| 20261219150000_hr_expiries | Project staff documents, contractor licences and certificates with expiration dates. | Export expiry records before removing the table. |
+| 20261219160000_hr_staff | Employee joining dates and proof states, hiring positions and priority, scoped creation retries. | Export profile and requisition details before removing both extensions. |
 
 The migration ledger stores IDs, SHA-256 checksums and UTC application times. The runner uses a single SQLite transaction per invocation. An edited or reordered migration halts the run. Demo payloads are snapshots for the initial workspace. They are separate from the operational tables that later prompts will add.

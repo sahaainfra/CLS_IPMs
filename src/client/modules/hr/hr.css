@@ -143,3 +143,56 @@
     scroll-margin-block: 80px 180px;
   }
 }
+.staffPages .heading,
+.staffPages .hrGrid,
+.staffPages .fields,
+.staffPages .chips,
+.staffPages .columns {
+  margin-block-end: var(--section-gap);
+}
+.staffPages .heading select {
+  width: auto;
+  max-width: 100%;
+}
+.staffPages .stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.staffPages .peopleGrid .workRow {
+  border: 0;
+}
+.staffPages .checks button,
+.staffPages .workRow,
+.staffPages .worklist .chips button,
+.staffPages .facts dd,
+.staffPages .fields label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.staffPages .chips {
+  align-items: center;
+}
+.staffPages .worklist > .chips {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.staffPages .fields > .chips {
+  align-self: end;
+  margin: 0;
+}
+.staffJump {
+  display: none;
+}
+.staffPages .staffTools {
+  grid-template-columns: minmax(0, 1fr) minmax(44px, auto);
+}
+@media (max-width: 767px) {
+  .staffJump {
+    display: block;
+  }
+  .staffPages > .heading select {
+    display: none;
+  }
+  .staffPages .staffTools {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+  }
+}

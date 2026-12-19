@@ -1,3 +1,4 @@
+import { readHr, withHr } from "../src/server/modules/hr/index.js";
 import { readAccess, withAccess } from "../src/server/modules/iam/access.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -13,6 +14,7 @@ import { readSetup, withSetup } from "../src/server/modules/core/setup.js";
 import {
   seedCoreRows,
   seedIamRows,
+  seedHrRows,
   seedTwoProjects,
 } from "../seeds/demo/two-projects.js";
 import { assignments, titles } from "../seeds/demo/catalog.js";
@@ -58,7 +60,10 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["proj_wbs", 5],
     ["proj_sites", 2],
     ["proj_stores", 2],
-    ["core_number_issues", 13],
+    ["hr_people", 498],
+    ["hr_attendance", 498],
+    ["hr_work", 7],
+    ["core_number_issues", 20],
   ]) {
     assert.equal(db.prepare("SELECT count(*) n FROM " + table).get().n, n);
     assert.equal(
@@ -78,11 +83,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     const rows = db
       .prepare("SELECT payload FROM core_demo_records WHERE id LIKE ?")
       .all("HR-%");
-    assert.equal(rows.length, 6);
-    assert.deepEqual(
-      new Set(rows.map((r) => JSON.parse(r.payload).project)),
-      new Set(["LVR-A", "NH44-B"]),
-    );
+    assert.equal(rows.length, 0);
   }
 });
 test("every development account signs in and project reads respect assignments", async (t) => {
@@ -130,6 +131,27 @@ test("every development account signs in and project reads respect assignments",
       .join("; ");
     const read = (path) => fetch(base + path, { headers: { cookie } });
     const me = (await (await read("auth/me")).json()).data;
+    if (user === "kiran.j")
+      assert.equal((await read("hr/register?projectId=LVR-A")).status, 403);
+    if (user === "suresh.k") {
+      for (const [query, status] of [
+        ["", 422],
+        ["?projectId=!", 422],
+        ["?projectId=OTHER", 404],
+        ["?projectId=LVR-A&projectId=NH44-B", 422],
+      ])
+        assert.equal((await read("hr/register" + query)).status, status);
+      for (const [project, total] of [
+        ["LVR-A", 322],
+        ["NH44-B", 176],
+      ]) {
+        const response = await read("hr/register?projectId=" + project);
+        assert.equal(response.status, 200);
+        const { data } = await response.json();
+        assert.equal(data.totals.staffAndWorkers, total);
+        assert.equal(data.rows.length, project === "LVR-A" ? 4 : 3);
+      }
+    }
     assert.equal(me.designation, titles[role], user);
     assert.equal(me.name, name);
     assert.deepEqual(
@@ -478,4 +500,143 @@ test("project managers can only review assigned access requests and replay prese
   assert.equal(seedIamRows(db, config), 0);
   assert.equal(readAccess({ db, config }, admin, "LVR-A").rows[0].step, "Done");
   assert.ok(verifyAudit(db, "CLS"));
+});
+
+test("HR register counts people and dated attendance and preserves project approval decisions", (t) => {
+  const db = setup(t),
+    config = loadConfig(env),
+    deps = { db, config };
+  assert.throws(() => seedHrRows(db, { ...config, demo: false }));
+  assert.throws(() => seedHrRows(db, { ...config, mode: "production" }));
+  seedTwoProjects(db, env);
+  assert.equal(seedHrRows(db, config), 0);
+  const actor = (login) =>
+    identity(
+      db,
+      db.prepare("SELECT * FROM iam_users WHERE login=?").get(login),
+    );
+  const hr = actor("suresh.k"),
+    read = (project) => readHr(deps, hr, project);
+  const a = read("LVR-A"),
+    b = read("NH44-B");
+  assert.equal(a.asOf, "2026-12-18");
+  assert.deepEqual(
+    { ...a.totals },
+    {
+      staffAndWorkers: 322,
+      presentToday: 305,
+      missingProofs: 2,
+      withoutDesignation: 1,
+    },
+  );
+  assert.deepEqual(
+    { ...b.totals },
+    {
+      staffAndWorkers: 176,
+      presentToday: 169,
+      missingProofs: 4,
+      withoutDesignation: 2,
+    },
+  );
+  const rows = [...a.rows, ...b.rows].filter(r=>r.code!=="HR-7");
+  assert.equal(new Set(rows.map((r) => r.number)).size, 6);
+  assert.deepEqual(
+    rows.map((r) => [
+      r.code,
+      r.title,
+      r.reference,
+      r.state,
+      r.due,
+      r.owner,
+      r.step,
+    ]),
+    [
+      [
+        "HR-1",
+        "New staff: Harish M, site engineer",
+        "Staff details · Aadhaar and PAN photos added",
+        "HR check",
+        "2026-12-19",
+        "Swathi G",
+        "HR",
+      ],
+      [
+        "HR-2",
+        "Leave: Kiran J, 3 days",
+        "24 to 26 Dec",
+        "Needs approval",
+        "2026-12-19",
+        "Ramesh P",
+        "Manager",
+      ],
+      [
+        "HR-3",
+        "New workers induction",
+        "18 workers · ID cards printed",
+        "Done",
+        "2026-12-16",
+        "Mahesh T",
+        "Done",
+      ],
+      [
+        "HR-4",
+        "ID proofs missing, 4 workers",
+        "Krishna Labour gang · photo needed",
+        "Photo needed",
+        "2026-12-17",
+        "Venkat S",
+        "Request",
+      ],
+      [
+        "HR-5",
+        "Staff without designation, 2",
+        "Needed for allocation later",
+        "Fix needed",
+        "2026-12-20",
+        "Swathi G",
+        "Manager",
+      ],
+      [
+        "HR-6",
+        "Surveyor",
+        "Hiring · urgent",
+        "No candidates yet",
+        "2026-12-15",
+        "Swathi G",
+        "Request",
+      ],
+    ],
+  );
+  assert.equal(rows[1].quantityMilli, 3000);
+  assert.equal(rows[2].quantityMilli, 18000);
+  assert.equal(rows[5].candidates, 0);
+  assert.equal(
+    db
+      .prepare(
+        "SELECT count(*) n FROM hr_people WHERE gang='Krishna Labour' AND id_proof='Missing' AND project_id='NH44-B'",
+      )
+      .get().n,
+    4,
+  );
+  const local = { ...hr, roles: [{ code: "HRMGR", projectId: "LVR-A" }] };
+  assert.throws(() => readHr(deps, local, "NH44-B"), { status: 403 });
+  const flow = workflow(withHr(deps)),
+    pm = actor("ramesh.p"),
+    doc = { docType: "HR_WORK", docId: "CLS:HR-2" };
+  assert.throws(() => flow.protocol(actor("venkat.s"), doc), { status: 403 });
+  flow.transition(
+    pm,
+    flow.protocol(pm, doc).taskId,
+    "act",
+    { action: "return", comment: "Check leave dates" },
+    "return-leave",
+  );
+  db.exec("UPDATE hr_attendance SET present=0 WHERE person_code='E1001'");
+  assert.equal(seedTwoProjects(db, env), 0);
+  assert.equal(read("LVR-A").rows[1].state, "Returned");
+  assert.equal(read("LVR-A").totals.presentToday, 304);
+  db.exec(
+    "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.hr.p0701' AND scope='company'",
+  );
+  assert.throws(() => read("LVR-A"), { status: 404 });
 });

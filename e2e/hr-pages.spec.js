@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { hr } from "../src/client/modules/hr/index";
-import { base } from "./admin-checks";
+import { base, everySize } from "./admin-checks";
 const routes = [
   ...hr,
   { path: "/admin/organisation?tab=Designations", label: "Organisation" },
@@ -64,35 +64,6 @@ test("HR routes everySize", async ({ page }) => {
   }
   expect(errors).toEqual([]);
 });
-test("designation picker, directory, proof sheet and saved staff", async ({
-  page,
-}) => {
-  await page.goto(base + "/hr/employees");
-  await page.getByLabel("Designation", { exact: true }).selectOption("SE");
-  await expect(page.locator(".peopleGrid article").first()).toContainText(
-    "Site engineer",
-  );
-  await page.getByText("Group by designation").click();
-  await expect(page.locator("section h2").first()).toHaveText("Site engineer");
-  await page.getByText("Add staff", { exact: true }).click();
-  await expect(page.getByText(/No designation:/)).toBeVisible();
-  await page.getByLabel("Full name").fill("Sample person");
-  await page.locator("input[list]").fill("SE");
-  await expect(page.getByLabel("Grade")).toHaveValue("G4");
-  await page.getByText("Save locally").click();
-  await expect(page.locator(".checks button")).toHaveCount(4);
-  await page.locator(".checks button").first().click();
-  await expect(page.locator("dialog")).toContainText(
-    "Sample person · ID proof",
-  );
-  await page
-    .locator("dialog input[type=file]")
-    .first()
-    .setInputFiles("audit-reports/fresh-ui/step-01-login/credentials-360.png");
-  await page.getByText("Add document").click();
-  await page.reload();
-  await expect(page.locator(".checks button").first()).toContainText("Pending");
-});
 test("punch consent and site boundary", async ({ page }) => {
   await page.goto(base + "/att/punch");
   const punch = page.getByRole("button", { name: "Punch In", exact: true });
@@ -127,4 +98,135 @@ test("leave dates and local draft", async ({ page }) => {
   await page.getByLabel("Until", { exact: true }).fill("2026-12-23");
   await page.getByText("Save draft").click();
   await expect(page.locator(".detail:visible")).toContainText("Travel");
+});
+
+import { projectSession, projectServer } from "./two-projects-fixture";
+import { review } from "./frame-review";
+import { parseEnv } from "node:util";
+import { readFileSync } from "node:fs";
+
+test.describe("Live HR", () => {
+  test.use({
+    baseURL: async ({}, use) => {
+      const fixture = await projectServer(
+        parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD,
+      );
+      try {
+        await use(fixture.base);
+      } finally {
+        fixture.close();
+      }
+    },
+  });
+  everySize("Staff pages 1 to 6", async (page, w) => {
+    await projectSession(page, "suresh.k");
+    const names = [
+      "overview",
+      "workforce",
+      "directory",
+      "employee",
+      "new",
+      "requisitions",
+    ];
+    const checks = [
+      ".stats strong",
+      ".peopleGrid article",
+      ".peopleGrid article",
+      ".facts",
+      "input[name=name]",
+      ".worklist .workRow",
+    ];
+    for (const entry of hr.slice(1, 7)) {
+      const i = entry.id - 1;
+      await page.goto(
+        "/?width=" +
+          w +
+          "#" +
+          entry.path +
+          "?project=all" +
+          (entry.id === 4 ? "&id=E1001" : ""),
+      );
+      const root = page.locator(".staffPages");
+      await expect(root.locator("h1")).toHaveText(entry.label);
+      await expect(root.locator(checks[i]).first()).toBeVisible();
+      if (i === 0)
+        await expect(root.locator(".stats strong")).toHaveText([
+          "322",
+          "305",
+          "2",
+          "1",
+          "176",
+          "169",
+          "4",
+          "2",
+        ]);
+      if (i === 1) await expect(root).toContainText("498 people");
+      if (i === 2) await expect(root).toContainText("52 people");
+      if (i === 3) await expect(root).toContainText("Harish M");
+      if (i === 5)
+        await expect(root.locator(".worklist .workRow")).toHaveCount(2);
+      await review(
+        page,
+        w,
+        entry.path,
+        ".adminView button,.adminView input:not([hidden]),.adminView select,.adminView summary",
+      );
+      if (process.env.STAFF_SHOTS)
+        await page.screenshot({
+          path: "audit-reports/fresh-ui/035/" + names[i] + "-" + w + ".png",
+        });
+    }
+    await page.locator(".worklist .workRow").last().click();
+    await expect(page.locator(".detail:visible")).toContainText("Surveyor");
+    await page
+      .locator(".detail:visible")
+      .getByRole("button", { name: "Open", exact: true })
+      .click();
+    await expect(page.locator(".detail:visible")).toContainText("Road works");
+    await page.goto("/#/hr/employees?project=NH44-B");
+    await expect(page.locator(".staffPages")).toContainText("18 people");
+    await page.getByLabel("Search people").fill("nobody in the list");
+    await expect(page.locator(".staffPages")).toContainText(
+      "No matching people",
+    );
+  });
+  test("designation picker, directory, proof sheet and saved staff", async ({
+    page,
+  }) => {
+    await projectSession(page, "suresh.k");
+    await page.goto("/#/hr/employees?project=LVR-A");
+    await page.getByLabel("Designation", { exact: true }).selectOption("SE");
+    await expect(page.locator(".peopleGrid article").first()).toContainText(
+      "Site engineer",
+    );
+    await page.getByText("Group by designation").click();
+    await expect(page.locator("section h2").first()).toHaveText(
+      "Site engineer",
+    );
+    await page.getByText("Add staff", { exact: true }).click();
+    await expect(page.getByText(/No designation:/)).toBeVisible();
+    await page.getByLabel("Full name").fill("Sample person");
+    await page.locator("input[list]").fill("SE");
+    await expect(page.getByLabel("Grade")).toHaveValue("G4");
+    await page.getByText("Save employee").click();
+    await expect(page.locator(".checks button")).toHaveCount(4);
+    await page.locator(".checks button").first().click();
+    await expect(page.locator("dialog")).toContainText(
+      "Sample person · ID proof",
+    );
+    await page
+      .locator("dialog input[type=file]")
+      .first()
+      .setInputFiles(
+        "audit-reports/fresh-ui/step-01-login/credentials-360.png",
+      );
+    await page.getByText("Add document").click();
+    await expect(page.locator(".checks button").first()).toContainText(
+      "Pending",
+    );
+    await page.reload();
+    await expect(page.locator(".checks button").first()).toContainText(
+      "Pending",
+    );
+  });
 });

@@ -241,7 +241,7 @@ export const iamRows = tasks("IAM-", [
 ]);
 export const hrRows = [
   [
-    "New staff: Harish M, Site Engineer",
+    "New staff: Harish M, site engineer",
     "Staff details · Aadhaar and PAN photos added",
     "HR check",
     "In progress",
@@ -256,7 +256,7 @@ export const hrRows = [
     "Needs approval",
     "Waiting",
     "19 Dec",
-    "Anitha R",
+    "Ramesh P",
     1,
     "/leave/approvals",
   ],

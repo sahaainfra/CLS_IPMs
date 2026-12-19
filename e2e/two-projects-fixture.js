@@ -30,12 +30,14 @@ export async function projectSession(page, user) {
 // Restore it so later tests load matching React and renderer builds.
 export async function projectServer(password, deliver = () => {}) {
   const directory = mkdtempDisposableSync(join(tmpdir(), "cls-admin-"));
+  const files = mkdtempDisposableSync(join(tmpdir(), "cls-file-test-"));
   const db = openDatabase(":memory:");
   let server;
   function close() {
     server?.close();
     db.close();
     directory.remove();
+    files.remove();
   }
   try {
     const previous = process.env.NODE_ENV;
@@ -50,7 +52,7 @@ export async function projectServer(password, deliver = () => {}) {
     seedFixture(db, password);
     const app = createApp({
       db,
-      config: { mode: "test", demo: true, password },
+      config: { mode: "test", demo: true, password, fileRoot: files.path },
       deliver,
     });
     server = express()

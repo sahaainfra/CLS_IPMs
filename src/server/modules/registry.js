@@ -1,3 +1,4 @@
+import { hr } from "./hr/index.js";
 import { mountReports } from "./core/reports.js";
 import { mountAdmin } from "./core/routes.js";
 import { mountCoreHome } from "./core/home.js";
@@ -13,6 +14,7 @@ import { migrationCount } from "../platform/db/index.js";
 import { mount } from "./iam/index.js";
 export const registry = [
   proj,
+  hr,
   msg,
   eng,
   ui,

@@ -76,7 +76,9 @@ export function WorkList({
   }
   return (
     <div className="panel worklist">
-      {["core", "iam"].includes(dashboard?.module) && <h2>{t("Work list")}</h2>}
+      {["core", "iam", "hr"].includes(dashboard?.module) && (
+        <h2>{t("Work list")}</h2>
+      )}
       <div className="chips">
         {chips.map((key) => (
           <button

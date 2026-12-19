@@ -1,14 +1,6 @@
 // Form definition: destination register, followed by the fields of a local draft.
 export const forms = {
-  5: [3],
   38: [37],
-  8: [
-    6,
-    "Designation",
-    "Positions:number",
-    "Required by:date",
-    "Justification",
-  ],
   12: [
     11,
     "Candidate name",
@@ -91,18 +83,6 @@ export const settings = [29, 35, 36, 42, 55, 62, 69];
 export const records = [7, 10, 13, 41, 50, 72, 76];
 export const matrix = [33, 52, 57];
 export const samples = {
-  1: [
-    "Lakeview site|34 staff · 288 workers|305 present",
-    "Bridge site|18 staff · 158 workers|169 present",
-  ],
-  6: [
-    "Site engineer|Tower C · 2 openings|Manager review",
-    "Surveyor|Road works · 1 opening|Urgent",
-  ],
-  7: [
-    "Site engineer|Tower C · Required 02 Jan|Manager review",
-    "Surveyor|Urgent · Swathi G|No candidates yet",
-  ],
   9: [
     "Rohit N|Site engineer · CV received|Screening",
     "Uma A|Planning engineer · 22 Dec|Interview",

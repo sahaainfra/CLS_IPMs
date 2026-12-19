@@ -1,3 +1,4 @@
+import { hrHome, hrHomePath } from "../hr/home.js";
 import { iamHome } from "../iam/home.js";
 import { coreHome, homePath } from "../core/home.js";
 import { workspace } from "./navigation.js";
@@ -18,6 +19,7 @@ export function mountHome(api, deps, prefix) {
         for (const [path, module, load] of [
           [homePath, "company", coreHome],
           ["/iam/home", "iam", iamHome],
+          [hrHomePath, "hr", hrHome],
         ]) {
           if (!entries.some((e) => e.path === path)) continue;
           const setup = load(deps, req.actor, req.query.projectId);

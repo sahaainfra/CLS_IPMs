@@ -569,6 +569,7 @@ export function files(deps) {
           after: metadata(fileId),
         });
       }
+      rule.onAttach?.(kind);
       const link = insert("core_record_files", actor, {
         entity_type: entityType,
         entity_id: entityId,

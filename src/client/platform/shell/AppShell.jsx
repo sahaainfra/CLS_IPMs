@@ -327,7 +327,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       }));
     const base = address(
       to,
-      !code && ["/core/home", "/iam/home"].includes(to) ? "all" : code,
+      !code && ["/core/home", "/iam/home", "/hr/home"].includes(to) ? "all" : code,
       chip,
       item,
     );
@@ -599,6 +599,12 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         <HrPage
           key={path}
           active={hrActive}
+          actor={actor}
+          authenticated={!!actor}
+          language={actor?.language}
+          choose={choose}
+          follow={follow}
+          pages={hrPages}
           sites={available}
           storage={
             hrActive.path === "/att/punch" ? key + "attendance" : undefined

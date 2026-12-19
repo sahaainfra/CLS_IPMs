@@ -1,3 +1,6 @@
+import { hrRoutes } from "../src/server/modules/hr/routes.js";
+import { hrHomePath } from "../src/server/modules/hr/home.js";
+import { hrPath, hrPermissions } from "../src/server/modules/hr/index.js";
 import {
   reportRoutes,
   reportPermissions,
@@ -65,6 +68,10 @@ for (const mod of registry)
 const expected = new Set(["get /health", "get " + previewPath]);
 assert.ok(Object.hasOwn(baseline, "proj.project.view"));
 expected.add("get " + projectPath);
+expected.add("get " + hrPath);
+expected.add("get " + hrHomePath);
+for(const [method,path,,key] of hrRoutes){ assert.ok(Object.hasOwn(baseline,key));expected.add(method+" "+path); }
+for (const key of hrPermissions) assert.ok(Object.hasOwn(baseline, key));
 assert.ok(Object.hasOwn(baseline, "core.setup.view"));
 expected.add("get " + setupPath);
 for (const [method, path, permission] of adminRoutes) {

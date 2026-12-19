@@ -1,3 +1,7 @@
+import { lazy as lazyPage } from "react";
+const Page = lazyPage(() =>
+  import("./home/HrHomePage.jsx").then((m) => ({ default: m.HrHomePage })),
+);
 export const hr = [
   ["/hr/home", "Staff and HR"],
   ["/hr", "HR Overview"],
@@ -82,6 +86,7 @@ export const hr = [
   path,
   label,
   id,
+  ...(id === 0 ? { Page, icon: "settings" } : {}),
   flag: "ff.hr.p0701",
   permission:
     id === 5

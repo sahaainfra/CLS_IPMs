@@ -1,5 +1,7 @@
 # CLS Infra full-stack status
 
+**Step 04 through Prompt 035** · [Staff pages 1–6](../../audit-reports/035-hr-staff.md) · [Staff and HR dashboard](../../audit-reports/034-hr-dashboard.md) · [Staff and HR demo records](../../audit-reports/033-hr-demo-rows.md)
+
 **Step 03B through Prompt 032** · [Module verification](../../audit-reports/032-iam-check.md) · [Access administration](../../audit-reports/031-iam-admin.md) · [Account and directory](../../audit-reports/030-iam-pages.md) · [Users and access dashboard](../../audit-reports/029-iam-dashboard.md) · [Users and access demo records](../../audit-reports/028-iam-demo-rows.md)
 
 **Step 03A complete through Prompt 027** · [Company module verification](../../audit-reports/027-company-module.md) · [Company print settings](../../audit-reports/026-print-settings.md) · [Shared report standard](../../audit-reports/025-report-standard.md) · [Company administration](../../audit-reports/024-company-pages.md) · [Company dashboard](../../audit-reports/023-company-dashboard.md) · [Company setup demo records](../../audit-reports/022-demo-rows.md)
@@ -8,7 +10,7 @@
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **120 method and path pairs** across **68 tables** from **28 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
+The seeded app registers **134 method and path pairs** across **74 tables** from **31 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
@@ -19,7 +21,7 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | ui | yes | 22 | ui_work_items, ui_preferences, ui_context, ui_navigation_entries, ui_favourites | ff.ui.p0307 and ff.ui.home ON | yes |
 | eng | yes | 10 | wf_definitions, wf_instances, wf_tasks, wf_history, wf_matrix, wf_authority_limits, wf_delegations, wf_requests, wf_outbox, wf_activations | ff.workflow.protocol ON | yes |
 | msg | yes | 2 | msg_receipts, msg_media | ff.ui.p0307 and ff.core.files ON | no |
-| hr | no | 0 | Shared demo records | ff.hr.p0701 ON | yes |
+| hr | yes | 14 | hr_people, hr_attendance, hr_work, hr_expiries, hr_employee_profiles, hr_requisitions | ff.hr.p0701 ON | yes |
 | pay | no | 0 | — | — | no |
 | mdm | no | 0 | — | — | no |
 | plant | no | 0 | — | — | no |
@@ -31,7 +33,7 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | plan | no | 0 | — | — | no |
 | fin | no | 0 | — | — | no |
 
-Routes count registered handlers for a seeded development instance. Demo rows mean stored SQLite records after the seed runs. In-memory UI samples alone are excluded. The two projects use the proj tables. The six setup records use core_setup_records, the six access records use iam_access_requests and the six HR examples remain in core_demo_records. Upgraded databases may retain unused setup, IAM and project snapshots. Prompt 002 user snapshots may remain on upgraded databases. Authentication reads only iam_users. There are 29 demo users with 41 assignments. See [flag values](FLAGS.md) and [database changes](DB_CHANGES.md).
+Routes count registered handlers for a seeded development instance. Demo rows mean stored SQLite records after the seed runs. In-memory UI samples alone are excluded. The two projects use the proj tables. The six setup records use core_setup_records, the six access records use iam_access_requests and the six HR dashboard records and one routine hiring request use hr_work with the roster in hr_people and daily marks in hr_attendance. Upgraded databases may retain unused setup, IAM, HR and project snapshots. Prompt 002 user snapshots may remain on upgraded databases. Authentication reads only iam_users. There are 29 demo users with 41 assignments. See [flag values](FLAGS.md) and [database changes](DB_CHANGES.md).
 
 See [Scan and Photo](../../audit-reports/017-scan-photo.md) and [Home and Needs you today](../../audit-reports/018-home-needs-you.md) for verification and screenshots.
 
@@ -98,7 +100,7 @@ Use Node 24 or later. Install dependencies with `npm ci`. Copy `.env.example` to
 - `npm run dev` starts Express on port 3000 and Vite on 5173 by default. Vite proxies /api to Express. Development and test apply migrations before listening. The opted-in demo seed runs after migrations.
 - `npm start` starts the API only. Staging and production require an explicit `npm run migrate` before startup and reject demo seeding.
 - `npm run migrate` applies pending migrations. `npm run migrate:down` reverts one migration. Use a scratch database for rollback checks.
-- `npm run seed:demo` seeds CLS Infra, ten audited company flags, both projects, demo logins, then the core, IAM and HR work items, three series approval histories, two project approval examples, two project estimate histories, 40 company number series with 42 project assignments, five project parameters, fourteen capture records and four personal tasks and alerts. The same seed on unchanged data writes zero rows.
+- `npm run seed:demo` seeds CLS Infra, ten audited company flags, both projects, demo logins, then the core, IAM and HR work items, three series approval histories, two project approval examples, two project estimate histories, 41 company number series with 42 project assignments, five project parameters, fourteen capture records and four personal tasks and alerts. The same seed on unchanged data writes zero rows.
 - GET /api/v1/health returns the database state and migration count. See [IAM operations](IAM.md) for sessions, user IDs and recovery. Staging and production require a 32-byte hexadecimal AUTH_KEY and keep IAM disabled under the foundation flag rules.
 - Use `npm run erp:permission-audit` and `npm run erp:db-lint` to check registered routes, roles, keys and indexes.
 

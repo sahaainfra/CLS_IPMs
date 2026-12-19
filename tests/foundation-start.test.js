@@ -44,9 +44,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 28);
+  assert.equal(migrateUp(db).length, 31);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 28);
+  assert.equal(migrationCount(db), 31);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +55,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 28);
+  assert.equal(migrateUp(db).length, 31);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -115,7 +115,7 @@ test("seed refusal, audit and repeatability", (t) => {
   assert.equal(seedDemo(db, config), 0);
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_demo_records").get().n,
-    10,
+    4,
   );
   assert.equal(
     db
@@ -131,8 +131,16 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
-    16 + // designation catalogue and project directory
-    86 + // account reporting groups
+    52 + 2 + 1 + 3 + 1 + // staff profiles, requisitions, additional work, numbering and submission
+    4 + // HR expiry records
+    498 +
+      498 +
+      6 -
+      6 +
+      18 +
+      7 + // HR roster, attendance, work replacing snapshots, numbers and approvals
+      16 + // designation catalogue and project directory
+      86 + // account reporting groups
       86 +
       6 -
       6 + // project accounts and requests replace six generic IAM snapshots
@@ -164,7 +172,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 28 },
+    data: { status: "ok", db: "ok", migrations: 31 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

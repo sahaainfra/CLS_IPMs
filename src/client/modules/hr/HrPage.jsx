@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { hr } from "./index";
 import { projects } from "../ui/home/homeConfig";
 import { roster } from "./people";
 import { Directory, NewPerson, Designations } from "./Directory";
-import { HrHomePage } from "./home/HrHomePage";
+import { StaffPages } from "./StaffPages";
+import { hrText } from "./home/labels";
 import { PunchPage } from "./PunchPage";
 import { forms, links, samples, records, settings, matrix } from "./catalog";
 import { WorkList, Status } from "../../platform/workdesk/WorkList";
@@ -89,7 +90,7 @@ function Draft({ page, route, go, save }) {
     </form>
   );
 }
-function Register({ route, page, store, go }) {
+function Register({ route, page, store, go, authenticated, t }) {
   const { chip, path, q, id, project } = route;
   const rows = [
     ...store.drafts.filter((r) => r.page === page),
@@ -122,6 +123,7 @@ function Register({ route, page, store, go }) {
   if (route.tab === "az") rows.sort((a, b) => a.title.localeCompare(b.title));
   const filtered = filterRows(rows, chip);
   const row = filtered.find((r) => r.id === id) || filtered[0];
+
   function change(
     query = q,
     tab = route.tab,
@@ -149,7 +151,7 @@ function Register({ route, page, store, go }) {
         </div>
         <div>
           <dt>Reference</dt>
-          <dd>{row.id.slice(0, 8)}</dd>
+          <dd>{row.number ?? row.id.slice(0, 8)}</dd>
         </div>
       </dl>
       {row.meta}
@@ -157,7 +159,8 @@ function Register({ route, page, store, go }) {
         <StepBar
           steps={["Request", "Manager", "HR", "Done"]}
           current={
-            row.status === "Done" ? 3 : row.label === "Local draft" ? 0 : 1
+            row.step ??
+            (row.status === "Done" ? 3 : row.label === "Local draft" ? 0 : 1)
           }
         />
       )}
@@ -258,6 +261,12 @@ export function HrPage({
   route,
   go,
   access,
+  actor = undefined,
+  authenticated = false,
+  language = "en",
+  choose = undefined,
+  follow = undefined,
+  pages = hr,
   organisation = false,
   personal = "",
   sites = undefined,
@@ -302,30 +311,38 @@ export function HrPage({
         </div>
       </div>
     );
-  const list = [...store.people, ...roster].map((p) => ({
-    ...p,
-    docs: {
-      ...p.docs,
-      ...Object.fromEntries(
-        Object.keys(store.docs[p.id] || {}).map((type) => [type, "Pending"]),
-      ),
-    },
-  }));
+  const live = !organisation && active.id >= 1 && active.id <= 8;
+  const list =
+    !organisation && (active.id === 0 || live)
+      ? []
+      : [...store.people, ...roster].map((p) => ({
+          ...p,
+          docs: {
+            ...p.docs,
+            ...Object.fromEntries(
+              Object.keys(store.docs[p.id] || {}).map((type) => [
+                type,
+                "Pending",
+              ]),
+            ),
+          },
+        }));
   const people = list.filter(
     (p) => !route.project || p.project === route.project,
   );
   if (organisation) return <Designations list={people} />;
   const page = active.id;
   const props = { route, go, page, store, save, people };
+  const t = hrText(language);
   const picker = (
     <select
-      aria-label="Staff and HR pages"
+      aria-label={t("Staff and HR pages")}
       value={active.path}
       onChange={(e) => go(e.target.value)}
     >
-      {hr.map((r) => (
+      {pages.map((r) => (
         <option key={r.path} value={r.path}>
-          {r.label}
+          {t(r.label)}
         </option>
       ))}
     </select>
@@ -334,19 +351,49 @@ export function HrPage({
     <div className="adminView hr">
       {!page ? (
         <>
-          <HrHomePage {...{ route, go, list, access }} />
+          <Suspense fallback={<p role="status">{t("Loading")}</p>}>
+            <active.Page
+              {...{
+                route,
+                go,
+                access,
+                authenticated,
+                language,
+                choose,
+                follow,
+              }}
+            />
+          </Suspense>
           <section className="panel padBox">
-            <h2>All HR pages</h2>
+            <h2>{t("All HR pages")}</h2>
             {picker}
             <div className="chips">
-              {[1, 3, 19, 30, 37, 44, 49, 56, 63, 71, 74, 77].map((i) => (
-                <button key={i} onClick={() => go(hr[i].path)}>
-                  {hr[i].label}
-                </button>
-              ))}
+              {[1, 2, 3, 19, 30, 37, 44, 49, 56, 63, 71, 74, 77]
+                .filter((i) => pages.includes(hr[i]))
+                .map((i) => (
+                  <button key={i} onClick={() => go(hr[i].path)}>
+                    {t(hr[i].label)}
+                  </button>
+                ))}
             </div>
           </section>
         </>
+      ) : live ? (
+        <div className="register staffPages">
+          <div className="heading">
+            <h1>{t(active.label)}</h1>
+            {authenticated && picker}
+          </div>
+          {authenticated ? (
+            <StaffPages
+              key={route.project + ":" + route.id}
+              {...{ page, route, go, actor, t, language, pages }}
+            />
+          ) : (
+            <a href="/">Sign in</a>
+          )}
+          {authenticated && <div className="staffJump">{picker}</div>}
+        </div>
       ) : (
         <div className="register">
           <div className="heading">
@@ -359,14 +406,14 @@ export function HrPage({
           )}
           {page === 19 ? (
             <PunchPage key={route.project} sites={sites} {...props} />
-          ) : page === 5 || page === 38 ? (
-            <NewPerson worker={page === 38} {...props} />
+          ) : page === 38 ? (
+            <NewPerson {...props} />
           ) : forms[page] ? (
             <Draft {...props} />
-          ) : [2, 3, 4, 23, 24, 25, 37, 39, 43].includes(page) ? (
+          ) : [23, 24, 25, 37, 39, 43].includes(page) ? (
             <Directory {...props} />
           ) : (
-            <Register {...props} />
+            <Register {...props} authenticated={authenticated} t={t} />
           )}
           <div className="chips">
             <button onClick={() => go("/hr/home")}>Staff and HR</button>
@@ -375,7 +422,7 @@ export function HrPage({
               settings.includes(page)) &&
               links[page]?.map((i) => (
                 <button key={i} onClick={() => go(hr[i].path)}>
-                  {hr[i].label}
+                  {t(hr[i].label)}
                 </button>
               ))}
           </div>

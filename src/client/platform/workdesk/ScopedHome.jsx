@@ -11,6 +11,8 @@ export function ScopedHome({
   access,
   choose,
   authenticated,
+  after = undefined,
+  follow = undefined,
 }) {
   const { data, error, offline, retry } = useModuleHome(
     authenticated ? module : null,
@@ -60,9 +62,11 @@ export function ScopedHome({
     ...homeConfig,
     tiles,
     chart: data.chart,
-    mainAction: tiles.some((tile) => tile.key === homeConfig.mainAction?.tile)
-      ? homeConfig.mainAction
-      : null,
+    mainAction:
+      data.canCreate !== false &&
+      tiles.some((tile) => tile.key === homeConfig.mainAction?.tile)
+        ? homeConfig.mainAction
+        : null,
   };
   function navigate(to, ...args) {
     if (to === homeConfig.mainAction?.to) {
@@ -96,6 +100,7 @@ export function ScopedHome({
           rows,
           dashboard: data,
           choose,
+          follow,
         }}
       />
       <small className="muted">
@@ -109,6 +114,7 @@ export function ScopedHome({
           IST
         </time>
       </small>
+      {after?.(data)}
     </div>
   );
 }

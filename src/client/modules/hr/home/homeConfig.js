@@ -1,43 +1,46 @@
-import { hrRows, projects } from "../../../../../seeds/demo/catalog.js";
-import { metrics } from "../people.js";
 import { hr } from "../index.js";
-export function homeConfig(list) {
-  const byProject = projects.map((p) =>
-    list.filter((r) => r.project === p.code),
-  );
-  const values = [list, ...byProject].map(metrics);
+export const value = (_key, n) => n.toLocaleString("en-IN");
+export function rowToItem({ permission, ...row }, t = (s) => s) {
   return {
-    titleKey: hr[0].label,
-    subtitleKey: "Staff details, workers, ID proofs, attendance and leave",
-    steps: ["Request", "Manager", "HR", "Done"],
-    mainAction: {
-      labelKey: "Add staff",
-      permission: hr[5].permission,
-      to: hr[5].path,
-    },
-    tiles: [
-      "Staff and workers",
-      "Present today",
-      "ID proofs missing",
-      "Without designation",
-    ].map((labelKey, i) => {
-      const page = hr[[2, 23, 37, 3][i]];
-      return {
-        labelKey,
-        permission: page.permission,
-        to: page.path,
-        values: values.map((count) => count[i]),
-        tone: i > 1 ? "error" : i ? "good" : "",
-        query: ["", "Present", "Missing ID", "Without designation"][i],
-      };
+    ...row,
+    openPermission: permission,
+    step: row.stepBar.at,
+    label: t(row.label),
+    date: new Date(row.due).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      timeZone: "Asia/Kolkata",
     }),
-    chart: {
-      titleKey: "Staff and workers",
-      data: ["Staff", "Own workers", "Subcontract"].map((kind) => [
-        kind,
-        ...byProject.map((rows) => rows.filter((r) => r.kind === kind).length),
-      ]),
-    },
-    rows: hrRows,
   };
 }
+export const homeConfig = {
+  titleKey: "Staff and HR",
+  subtitleKey: "Staff details, workers, ID proofs, attendance and leave",
+  value,
+  rowToItem,
+  mainAction: {
+    tile: "staffAndWorkers",
+    labelKey: "Add staff",
+    to: hr[5].path,
+    permission: hr[5].permission,
+  },
+  tiles: [
+    ["staffAndWorkers", "Staff and workers", 2, "", ""],
+    ["presentToday", "Present today", 23, "", "Present"],
+    ["missingProofs", "ID proofs missing", 37, "error", "Missing ID"],
+    [
+      "withoutDesignation",
+      "Without designation",
+      3,
+      "error",
+      "Without designation",
+    ],
+  ].map(([key, labelKey, i, tone, query]) => ({
+    key,
+    labelKey,
+    tone,
+    query,
+    to: hr[i].path,
+    permission: hr[i].permission,
+  })),
+};

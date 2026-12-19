@@ -1,36 +1,149 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { homeConfig } from "../src/client/modules/hr/home/homeConfig.js";
-import { roster } from "../src/client/modules/hr/people.js";
-import { hr } from "../src/client/modules/hr/index.js";
-import { counts } from "../src/client/platform/workdesk/workFilters.js";
-test("staff totals and project breakdowns", () => {
-  const home = homeConfig(roster);
-  assert.deepEqual(
-    home.tiles.map((t) => t.values),
+import { db, client, password, server, messages } from "./helpers/auth.js";
+import { hrHome } from "../src/server/modules/hr/home.js";
+import { identity } from "../src/server/platform/authz/index.js";
+import { homeConfig as config } from "../src/client/modules/hr/home/homeConfig.js";
+
+async function login(user) {
+  const jar = new Map(),
+    auth = client(jar);
+  const grant = await auth("login", { user, password });
+  if (grant.challenge)
+    await auth("otp/verify", {
+      challenge: grant.challenge,
+      code: messages.at(-1).code,
+    });
+  return async (path, status = 200) => {
+    const res = await fetch(
+      "http://127.0.0.1:" + server.address().port + "/api/v1/" + path,
+      { headers: { cookie: [...jar.values()].join("; ") } },
+    );
+    assert.equal(res.status, status, path);
+    return (await res.json()).data;
+  };
+}
+test("HR totals, filters, chart, launchpad and live pending approvals", async () => {
+  const read = await login("suresh.k");
+  for (const [project, tiles, counts, chart, open, late] of [
     [
-      [498, 322, 176],
-      [474, 305, 169],
-      [6, 2, 4],
-      [3, 1, 2],
+      "all",
+      [498, 474, 6, 3],
+      [6, 3, 1, 1],
+      [
+        [34, 18],
+        [120, 60],
+        [168, 98],
+      ],
+      5,
+      3,
     ],
-  );
+    ["LVR-A", [322, 305, 2, 1], [3, 0, 1, 1], [[34], [120], [168]], 2, 0],
+    ["NH44-B", [176, 169, 4, 2], [3, 3, 0, 0], [[18], [60], [98]], 3, 3],
+  ]) {
+    const query = "?projectId=" + project;
+    const data = await read("hr/home" + query);
+    assert.deepEqual(
+      data.tiles.map((t) => t.value),
+      tiles,
+    );
+    assert.deepEqual(
+      data.chips.map((t) => t.count),
+      counts,
+    );
+    assert.deepEqual(
+      data.chart.data.map((row) => row.slice(1)),
+      chart,
+    );
+    assert.equal(data.alerts.length, project === "all" ? 4 : 2);
+    assert.ok(Date.parse(data.asOf));
+    for (const row of data.work) {
+      const item = config.rowToItem(row);
+      assert.equal(item.openPermission, row.permission);
+      assert.ok(item.link.startsWith(item.to + "?project=" + row.project));
+      assert.ok(item.stepBar.steps[item.step]);
+    }
+    const module = (await read("ui/launchpad" + query)).modules.find(
+      (m) => m.path === "/hr/home",
+    );
+    assert.equal(module.open, open);
+    assert.equal(module.late, late);
+    const items = (await read("ui/home/needs-you" + query)).items.filter(
+      (i) => i.docType === "HR_WORK",
+    );
+    assert.deepEqual(
+      items.map((i) => i.id),
+      data.work.filter((w) => w.stepBar.at === 2).map((w) => w.instanceId),
+    );
+  }
+  assert.equal(config.value("staffAndWorkers", 123456), "1,23,456");
+  const all = await read("hr/home?projectId=");
   assert.deepEqual(
-    home.chart.data.map((row) => row.slice(1)),
-    [
-      [34, 18],
-      [120, 60],
-      [168, 98],
-    ],
+    all.work.map((r) => r.stepBar.at),
+    [2, 1, 3, 0, 1, 0],
   );
-  assert.deepEqual(counts(home.rows), { All: 6, Late: 3, Waiting: 1, Done: 1 });
-  assert.equal(new Set(hr.map((p) => p.path)).size, 79);
+  assert.match(all.work[0].link, /id=E1001/);
+  assert.match(all.work[3].link, /q=Missing\+ID/);
+  const pm = await login("ramesh.p");
+  assert.ok(
+    (await pm("ui/home/needs-you")).items.some(
+      (i) => i.module === "hr" && i.id === all.work[1].instanceId,
+    ),
+  );
 });
-import { alerts } from "../src/client/modules/hr/people.js";
-test("expiry links open the correct person in the selected project", () => {
-  for (const alert of alerts.filter((a) => a.id)) {
-    const person = roster.find((p) => p.id === alert.id);
-    assert.equal(person.name, alert.name);
-    assert.equal(person.project, alert.project);
+test("HR enforces login, project boundaries, private sections, feature gate and live totals", async () => {
+  assert.equal(
+    (
+      await fetch(
+        "http://127.0.0.1:" + server.address().port + "/api/v1/hr/home",
+      )
+    ).status,
+    401,
+  );
+  const denied = await login("kiran.j");
+  await denied("hr/home", 403);
+  const read = await login("suresh.k");
+  await read("hr/home?projectId=!", 422);
+  await read("hr/home?projectId=LVR-A&projectId=NH44-B", 422);
+  await read("hr/home?projectId=OTHER", 403);
+  const actor = identity(
+    db,
+    db.prepare("SELECT * FROM iam_users WHERE login='suresh.k'").get(),
+  );
+  const deps = { db, config: { mode: "test" } };
+  const scoped = { ...actor, roles: [{ code: "HRMGR", projectId: "LVR-A" }] };
+  assert.throws(() => hrHome(deps, scoped, "NH44-B"), { status: 403 });
+  assert.deepEqual(
+    hrHome(deps, scoped).available.map((p) => p.code),
+    ["LVR-A"],
+  );
+  const restricted = hrHome(deps, {
+    ...actor,
+    roles: [{ code: "DIR", projectId: null }],
+  });
+  assert.deepEqual(
+    restricted.tiles.map((t) => t.key),
+    ["withoutDesignation"],
+  );
+  assert.equal(restricted.chart.data.length, 1);
+  assert.ok(
+    restricted.work.every((r) => !["proof", "induction"].includes(r.kind)),
+  );
+  assert.equal(restricted.canCreate, false);
+  assert.ok(restricted.alerts.every((a) => a.category !== "contractor"));
+  db.exec("BEGIN");
+  try {
+    db.exec(
+      "UPDATE hr_attendance SET present=0 WHERE person_code='E1001'; UPDATE hr_work SET deleted_at='2026-12-18' WHERE code='HR-2'",
+    );
+    const changed = hrHome(deps, actor);
+    assert.equal(changed.tiles[1].value, 473);
+    assert.equal(changed.chips[2].count, 0);
+    db.exec(
+      "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.hr.p0701' AND scope='company'",
+    );
+    assert.throws(() => hrHome(deps, actor), { status: 404 });
+  } finally {
+    db.exec("ROLLBACK");
   }
 });
