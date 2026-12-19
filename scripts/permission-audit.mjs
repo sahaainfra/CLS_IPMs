@@ -30,7 +30,8 @@ import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
 import baseline from "../docs/erp/PERMISSION_BASELINE.json" with { type: "json" };
 const db = openDatabase(":memory:");
 migrateUp(db);
-assert.equal(reportRoutes.length, 5);
+assert.equal(reportRoutes.length, 8);
+assert.deepEqual(baseline["core.company.manage"], ["SYSADM"]);
 for (const key of Object.values(reportPermissions))
   assert.ok(Object.hasOwn(baseline, key), key);
 assert.deepEqual(baseline["core.report.downloads"], ["SYSADM"]);

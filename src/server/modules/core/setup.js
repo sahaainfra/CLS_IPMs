@@ -1,3 +1,4 @@
+import { signoffResolver } from "./printSettings.js";
 import { validProject } from "../../../shared/numbering.js";
 import { can } from "../../platform/authz/index.js";
 import { writeAudit } from "../../platform/audit/index.js";
@@ -38,6 +39,7 @@ export function withSetup(deps) {
     ...deps,
     workflowResolvers: {
       ...deps.workflowResolvers,
+      CORE_SIGNOFF: signoffResolver(deps),
       CORE_SERIES: {
         chain: ({ adminMaker }) =>
           adminMaker ? "CORE_SERIES_ADMIN" : "CORE_SERIES",

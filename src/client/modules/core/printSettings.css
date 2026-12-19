@@ -1,0 +1,115 @@
+.printColumns,
+.printColumns > div,
+.chainEditor form,
+.chainEditor fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+.printColumns h2 {
+  margin: 0 0 var(--section-gap);
+}
+.printColumns p,
+.printColumns dl {
+  margin: var(--section-gap) 0;
+}
+.printColumns dl {
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: var(--section-gap);
+}
+.printColumns dt,
+.printColumns dd {
+  min-width: 0;
+}
+.printColumns .letter aside {
+  margin-left: auto;
+  text-align: right;
+}
+.printColumns .letter img {
+  object-fit: contain;
+}
+.printColumns .chainGrid {
+  gap: 0;
+}
+.printColumns .chainGrid > div {
+  padding: var(--section-gap) 0;
+}
+.printColumns .chainGrid > div > p,
+.chainEditor {
+  grid-column: 1/-1;
+}
+.chainEditor summary {
+  color: var(--text-link);
+  font-weight: 600;
+}
+.chainEditor fieldset {
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  margin: 0;
+  padding: var(--panel-inset);
+}
+.chainEditor :is(input, select, button) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.printColumns .chainGrid em {
+  display: block;
+  color: var(--muted);
+  font-style: normal;
+}
+.printColumns .chainGrid strong {
+  font-weight: 500;
+}
+.chainHead {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--section-gap);
+  background: var(--brand-primary-tint);
+  padding: var(--section-gap) 0;
+}
+.printColumns ul {
+  padding-left: 1rem;
+}
+.printColumns li {
+  margin-bottom: var(--section-gap);
+}
+@media (min-width: 1151px) {
+  .printColumns {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+@media (min-width: 768px) {
+  .printColumns .chainGrid small {
+    display: none;
+  }
+  .chainEditor fieldset {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .chainHead,
+  .printColumns .letter aside {
+    display: none;
+  }
+  .printColumns .chainGrid {
+    gap: var(--section-gap);
+  }
+  .printColumns .chainGrid > div {
+    padding: var(--panel-inset);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+  }
+  .printColumns .chainGrid em {
+    grid-column: 2;
+  }
+  .printColumns .chainGrid span {
+    grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+  }
+  .printColumns dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+}

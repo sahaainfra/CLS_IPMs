@@ -1,7 +1,9 @@
-import { standard as style } from "./printStandard.js";
+import { resolveStandard } from "./printStandard.js";
 import { display } from "./reportDocument.js";
 export function layout(doc) {
-  const size = doc.paper === "A3" ? [297, 420] : [210, 297];
+  const style = resolveStandard(doc.printSettings);
+  const size =
+    style.paper === "A3" || doc.paper === "A3" ? [297, 420] : [210, 297];
   const [w, h] = doc.orientation === "portrait" ? size : size.reverse();
   const capacity = Math.floor((h - 2 * style.margin - 46) / 8);
   const pages = [];
@@ -18,6 +20,7 @@ export function layout(doc) {
 }
 const mm = 72 / 25.4;
 function draw(doc, { rows, w, h, last, footer }, pdf, fonts, lib) {
+  const style = resolveStandard(doc.printSettings);
   const page = pdf.addPage([w * mm, h * mm]);
   const xAt = (x) => (x + style.margin) * mm;
   const yAt = (y) => (h - style.margin - y) * mm;
@@ -82,16 +85,18 @@ function draw(doc, { rows, w, h, last, footer }, pdf, fonts, lib) {
         lib.setLineWidth(actual * 0.035),
         lib.setTextRenderingMode(lib.TextRenderingMode.FillAndOutline),
       );
+    // ActualText preserves the original Unicode sequence for shaped glyphs.
+    const indic = pieces.some((piece) => piece.font !== fonts[0]);
+    if (indic)
+      page.pushOperators(
+        lib.PDFOperator.of(lib.PDFOperatorNames.BeginMarkedContentSequence, [
+          lib.PDFName.of("Span"),
+          pdf.context.obj({
+            ActualText: lib.PDFHexString.fromText(runs.join("")),
+          }),
+        ]),
+      );
     for (const p of pieces) {
-      // ActualText preserves the original Unicode sequence for shaped glyphs.
-      const indic = p.font !== fonts[0];
-      if (indic)
-        page.pushOperators(
-          lib.PDFOperator.of(lib.PDFOperatorNames.BeginMarkedContentSequence, [
-            lib.PDFName.of("Span"),
-            pdf.context.obj({ ActualText: lib.PDFHexString.fromText(p.run) }),
-          ]),
-        );
       page.drawText(p.run, {
         font: p.font,
         x: xAt(x),
@@ -99,17 +104,20 @@ function draw(doc, { rows, w, h, last, footer }, pdf, fonts, lib) {
         size: actual * mm,
         color: color(style.ink),
       });
-      if (indic) page.pushOperators(lib.endMarkedContent());
       x += p.width * actual;
     }
+    if (indic) page.pushOperators(lib.endMarkedContent());
     if (bold) page.pushOperators(lib.popGraphicsState());
   }
   function line(y, x = 0, length = width) {
     rect(x, y, length, 0.4, style.line);
   }
   const c = doc.company;
-  const logo = c.logo ? 14 : 0;
-  if (logo) {
+  const logo = doc.logoImage || c.logo ? 14 : 0;
+  if (doc.logoImage) {
+    const scaled = doc.logoImage.scaleToFit(11 * mm, 11 * mm);
+    page.drawImage(doc.logoImage, { x: xAt(0), y: yAt(11), ...scaled });
+  } else if (logo) {
     rect(0, 0, 11, 11, style.line);
     text(c.logo, 2, 7, 7, 5, true);
   }
@@ -187,7 +195,13 @@ function draw(doc, { rows, w, h, last, footer }, pdf, fonts, lib) {
     width * 0.78,
     3,
   );
-  text(doc.filters, 0, height - 1, width * 0.78, 3);
+  text(
+    [doc.filters, style.footer].filter(Boolean).join(" · "),
+    0,
+    height - 1,
+    width * 0.78,
+    3,
+  );
   text(footer, width, height - 2, width * 0.2, 3, true, true);
 }
 // The browser loads only local font assets. Server print handlers can supply the same bytes.
@@ -199,6 +213,14 @@ export async function toPdf(doc, fontData) {
   const pdf = await lib.PDFDocument.create();
   pdf.registerFontkit(fontkit);
   pdf.setTitle(doc.title);
+  if (doc.logoBytes)
+    doc = {
+      ...doc,
+      logoImage:
+        doc.logoBytes[0] === 137
+          ? await pdf.embedPng(doc.logoBytes)
+          : await pdf.embedJpg(doc.logoBytes),
+    };
   const bytes =
     fontData ?? (await (await import("./reportFonts.js")).reportFonts());
   const fonts = await Promise.all(

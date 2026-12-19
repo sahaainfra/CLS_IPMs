@@ -37,10 +37,13 @@ export function workflow(deps) {
       "Forbidden",
     );
   }
+  // Company policies use their resolver for company-wide eligibility.
+  const scope = (d) =>
+    workflowResolvers[d.doc_type]?.companyWide ? undefined : d.project_id;
   function visible(actor, d) {
     if (
       d.company_id !== actor.companyId ||
-      !can(actor, "workflow.protocol.view", { projectId: d.project_id })
+      !can(actor, "workflow.protocol.view", { projectId: scope(d) })
     )
       return false;
     const revisionOwner = deps.revisionResolvers?.[d.doc_type];
@@ -82,7 +85,14 @@ export function workflow(deps) {
       events = log.filter((h) => h.cycle === cycle);
     const task = current(d.id),
       maker = actor.userId === d.submitted_by;
-    const users = task?.seq ? repo.candidates(d, task, now()) : [];
+    const users = task?.seq
+      ? repo.candidates(
+          d,
+          task,
+          now(),
+          workflowResolvers[d.doc_type]?.companyWide,
+        )
+      : [];
     const context = JSON.parse(d.context);
     const bar = steps(d.definition_id).map((step, i) => {
       const seq = i + 1,
@@ -121,10 +131,11 @@ export function workflow(deps) {
         }
       : null;
     const allowed = can(actor, "workflow.protocol.act", {
-      projectId: d.project_id,
+      projectId: scope(d),
     });
     return {
       instanceId: d.id,
+      details: workflowResolvers[d.doc_type]?.details?.(d),
       taskId: task?.id ?? null,
       docNo: d.doc_no,
       generatedBy: {
@@ -440,7 +451,7 @@ export function workflow(deps) {
       kind === "act" ? one("SELECT * FROM wf_tasks WHERE id=?", id) : null;
     if (kind === "act") check(task, 404, "Task not found");
     const original = read(actor, task?.instance_id ?? id);
-    authorize(actor, "protocol.act", original.project_id);
+    authorize(actor, "protocol.act", scope(original));
     return write(actor, key, [kind, id, action, comment], () => {
       const before = read(actor, original.id),
         d = { ...before },

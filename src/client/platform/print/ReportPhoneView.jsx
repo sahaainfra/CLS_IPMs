@@ -62,6 +62,9 @@ function ReportBody({ report }) {
           {s.at}
         </div>
       ))}
+      {report.printSettings?.footerText && (
+        <p>{report.printSettings.footerText}</p>
+      )}
       <DownloadButtons report={report} t={report.t} />
     </div>
   );

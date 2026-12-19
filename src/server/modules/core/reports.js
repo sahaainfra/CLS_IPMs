@@ -1,3 +1,9 @@
+import {
+  printService,
+  applyVersions,
+  activeSettings,
+  printedHeader,
+} from "./printSettings.js";
 import { randomUUID, createHash } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
 import { writeAudit } from "../../platform/audit/index.js";
@@ -59,6 +65,7 @@ function chains(db, companyId) {
   );
 }
 export const reportPermissions = {
+  sample: "core.settings.view",
   "project-register": "core.settings.view",
   projects: "proj.project.view",
   hr: "hr.employee.view",
@@ -173,15 +180,17 @@ export function reports(deps, actor) {
           "A single document needs one project and row",
         );
         check(
-          reportKey !== "project-register",
+          !["project-register", "sample"].includes(reportKey),
           422,
           "Register reports have no document approval",
         );
         history = workflow(deps).signoff(actor, { docType, docId });
         check(history.projectId === project, 403, "Document outside project");
       }
-      const chain = chains(db, companyId)[
-        reportKey === "project-register" ? "projects" : reportKey
+      const chain = applyVersions(deps, actor, chains(db, companyId))[
+        ["project-register", "sample"].includes(reportKey)
+          ? "projects"
+          : reportKey
       ];
       check(chain, 422, "Unknown chain");
       const generatedAt = new Date(clock()).toISOString(),
@@ -191,7 +200,9 @@ export function reports(deps, actor) {
         history,
         chain.designations,
       );
+      const printSettings = activeSettings(deps, companyId);
       const result = {
+        printSettings,
         id,
         generatedBy: userId,
         generatedAt,
@@ -206,7 +217,7 @@ export function reports(deps, actor) {
         docId,
         approved: history?.status === "APPROVED",
         signOff,
-        company: letterhead(db, companyId),
+        company: printedHeader(letterhead(db, companyId), printSettings),
       };
       const row = db
         .prepare(
@@ -279,13 +290,17 @@ export function reports(deps, actor) {
   }
   return {
     letterhead: () => letterhead(db, companyId),
-    chains: () => chains(db, companyId),
+    chains: () => applyVersions(deps, actor, chains(db, companyId)),
+    ...printService(deps, actor),
     create,
     list,
     downloads: (q) => list(q, true),
   };
 }
 export const reportRoutes = [
+  ["get", "print-settings", "read"],
+  ["put", "print-settings", "save"],
+  ["put", "signoff-chains/:reportKey", "save"],
   ["get", "letterhead", "letterhead"],
   ["get", "signoff-chains", "chains"],
   ["get", "report-signoffs", "list"],
@@ -299,8 +314,12 @@ export function mountReports(api, deps) {
       res.set("Cache-Control", "private, no-store");
       res.json({
         data:
-          method === "post"
-            ? service.create(req.body, req.get("Idempotency-Key"))
+          method !== "get"
+            ? service[action](
+                req.body,
+                req.get("Idempotency-Key"),
+                req.params.reportKey,
+              )
             : service[action](req.query),
       });
     });

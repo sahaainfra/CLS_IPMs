@@ -302,7 +302,9 @@ export default function SetupPage({ route, go, person, t, language }) {
         </div>
       )}
       {data.company ? (
-        <CompanySettings {...{ route, person, go, t, data, save, busy }} />
+        <CompanySettings
+          {...{ route, person, go, t, data, save, busy, language }}
+        />
       ) : (
         <>
           <div className="setupTools">

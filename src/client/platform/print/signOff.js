@@ -1,3 +1,4 @@
+import { setupText } from "../../modules/core/home/labels.js";
 import { labels, reportEntries } from "../../../shared/reportSignOff.js";
 import { api } from "../api/client.js";
 import { SIGN_OFF_CHAINS, roleName } from "./printStandard.js";
@@ -63,9 +64,16 @@ export async function signedReport(report, { key, body }) {
   });
   return {
     ...report,
+    printSettings: result.printSettings,
+    paper: result.printSettings.paper === "A3" ? "A3" : report.paper,
     approved: result.approved,
     company: result.company,
-    signOff: result.signOff,
+    signOff: result.signOff.map((s) => ({
+      ...s,
+      role: result.printSettings.teluguLabels
+        ? setupText("te")(s.role)
+        : s.role,
+    })),
     fileName: result.fileName,
   };
 }

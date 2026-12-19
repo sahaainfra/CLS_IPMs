@@ -1,4 +1,4 @@
-import { standard } from "./printStandard.js";
+import { standard, resolveStandard } from "./printStandard.js";
 const bytes = (s) => new TextEncoder().encode(s);
 function word(value, length = 2) {
   return Array.from({ length }, (_, i) => (value >>> (8 * i)) & 255);
@@ -136,6 +136,7 @@ const styles =
     .join("") +
   '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 function sheet(doc, project) {
+  const standard = resolveStandard(doc.printSettings);
   const rows = doc.rows.filter(
     (r) => project === doc.project || r.project === project,
   );
@@ -184,13 +185,13 @@ function sheet(doc, project) {
         row([s.role, s.name, s.designation, s.at].map((v) => cell(v))),
       )
       .join("") +
-    row([cell(doc.filters)]) +
+    row([cell(doc.filters), cell(standard.footer)]) +
     "</sheetData><pageMargins " +
     ["left", "right", "top", "bottom"]
       .map((side) => side + '="' + standard.margin / 25.4 + '"')
       .join(" ") +
     ' header="0.2" footer="0.2"/><pageSetup paperSize="' +
-    (doc.paper === "A3" ? 8 : 9) +
+    (standard.paper === "A3" || doc.paper === "A3" ? 8 : 9) +
     '" orientation="' +
     (doc.orientation === "portrait" ? "portrait" : "landscape") +
     '"/></worksheet>'

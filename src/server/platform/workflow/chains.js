@@ -23,6 +23,10 @@ const standard = [
   },
 ];
 export const chains = {
+  CORE_SIGNOFF: [
+    { code: "SETTINGS_OWNER", role: "ITADM", label: "Company Settings owner" },
+    director,
+  ],
   CORE_SERIES_ADMIN: [
     { code: "ITADM", role: "ITADM", label: "IT Administrator" },
   ],

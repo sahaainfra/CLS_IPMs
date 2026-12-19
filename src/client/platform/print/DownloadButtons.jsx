@@ -1,3 +1,4 @@
+import { logoUrl } from "./useLetterhead";
 import { useState } from "react";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import { toPdf } from "./toPdf";
@@ -18,6 +19,13 @@ export function DownloadButtons({ report, both = false, t = (v) => v }) {
       while (requests.length) {
         const request = requests[0];
         const doc = await signedReport(report, request);
+        if (doc.company.logoFileId && request.type === "pdf") {
+          const url = await logoUrl(doc.company.logoFileId);
+          if (url) {
+            const res = await fetch(url);
+            if (res.ok) doc.logoBytes = new Uint8Array(await res.arrayBuffer());
+          }
+        }
         const blob = request.type === "pdf" ? await toPdf(doc) : toXlsx(doc);
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);

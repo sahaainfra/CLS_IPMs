@@ -1,18 +1,18 @@
 # CLS Infra full-stack status
 
-**Step 03A through Prompt 025** · [Shared report standard](../../audit-reports/025-report-standard.md) · [Company administration](../../audit-reports/024-company-pages.md) · [Company dashboard](../../audit-reports/023-company-dashboard.md) · [Company setup demo records](../../audit-reports/022-demo-rows.md)
+**Step 03A through Prompt 026** · [Company print settings](../../audit-reports/026-print-settings.md) · [Shared report standard](../../audit-reports/025-report-standard.md) · [Company administration](../../audit-reports/024-company-pages.md) · [Company dashboard](../../audit-reports/023-company-dashboard.md) · [Company setup demo records](../../audit-reports/022-demo-rows.md)
 
 **Steps 01 and 02 complete through Prompt 021** · [Frame verification](../../audit-reports/021-step-check.md) · [Login verification](../../audit-reports/013-password-reset.md) · [Workdesk kit](../../audit-reports/014-workdesk-kit.md) · [Desktop](../../audit-reports/015-desktop-navigation.md) · [Phone](../../audit-reports/016-phone-navigation.md)
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **104 method and path pairs** across **60 tables** from **23 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
+The seeded app registers **107 method and path pairs** across **62 tables** from **24 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
 | Module | Server folder present | Routes | Tables present | Development flags | Demo rows present |
 | --- | --- | ---: | --- | --- | --- |
-| core | yes | 43 | core_migrations, core_companies, core_feature_flags, core_demo_records, core_audit, core_revisions, core_revision_lines, core_revision_reasons, core_files, core_file_meta, core_capture_records, core_record_files, core_file_uploads, core_photo_purposes, core_audit_chain, core_number_series, core_number_counters, core_number_issues, core_setup_records, core_financial_years, core_project_series, core_holidays, core_gst_items, core_parameters, core_company_profile, core_setup_requests, core_signoff_chains, core_report_signoffs | ff.core.setup, ff.core.p0103, ff.core.revisions, ff.core.files and ff.core.numbering ON | yes |
+| core | yes | 46 | core_migrations, core_companies, core_feature_flags, core_demo_records, core_audit, core_revisions, core_revision_lines, core_revision_reasons, core_files, core_file_meta, core_capture_records, core_record_files, core_file_uploads, core_photo_purposes, core_audit_chain, core_number_series, core_number_counters, core_number_issues, core_setup_records, core_financial_years, core_project_series, core_holidays, core_gst_items, core_parameters, core_company_profile, core_setup_requests, core_signoff_chains, core_report_signoffs, core_print_settings, core_signoff_versions | ff.core.setup, ff.core.p0103, ff.core.revisions, ff.core.files and ff.core.numbering ON | yes |
 | iam | yes | 26 | iam_roles, iam_users, iam_policy, iam_factor_policy, iam_password_history, iam_assignments, iam_sessions, iam_devices, iam_challenges, iam_backup_codes, iam_limits | ff.iam.p0203 ON | yes |
 | ui | yes | 22 | ui_work_items, ui_preferences, ui_context, ui_navigation_entries, ui_favourites | ff.ui.p0307 and ff.ui.home ON | yes |
 | eng | yes | 10 | wf_definitions, wf_instances, wf_tasks, wf_history, wf_matrix, wf_authority_limits, wf_delegations, wf_requests, wf_outbox, wf_activations | ff.workflow.protocol ON | yes |
@@ -63,6 +63,8 @@ All paths below are relative to `/api/v1`. The counts above include the health e
 | Evidence | POST | `/core/files`, `/core/files/uploads`, `/core/files/uploads/:id/complete`, `/core/record-files` |
 | Upload chunks | PUT | `/core/files/uploads/:id` |
 | Evidence links | DELETE | `/core/record-files/:linkId` |
+| Company print settings | GET, PUT | `/core/print-settings` |
+| Submit a chain for approval | PUT | `/core/signoff-chains/:reportKey` |
 | Print identity and chains | GET | `/core/letterhead`, `/core/signoff-chains` |
 | Report history | GET, POST | `/core/report-signoffs` |
 | Admin download log | GET | `/core/report-downloads` |

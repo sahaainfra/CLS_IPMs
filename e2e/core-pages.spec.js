@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { everySize } from "./admin-checks";
 import { test, expect } from "@playwright/test";
 import { core } from "../src/client/modules/core/index";
@@ -86,6 +87,27 @@ test.describe("Company pages", () => {
         );
       await check();
       if (path.includes("print")) {
+        const editor = page.locator(".chainEditor").first();
+        await expect(page.locator(".chainGrid>div>b")).toHaveText([
+          "Payroll reports",
+          "Staff and HR",
+          "Item Master",
+          "Purchase and stores",
+          "Projects",
+          "Billing",
+          "Finance",
+        ]);
+        await editor.locator("summary").click();
+        await check();
+        if (process.env.PRINT_SHOTS)
+          await page.evaluate(() => window.scrollTo(0, 0));
+        if (process.env.PRINT_SHOTS)
+          await page.screenshot({
+            path: "audit-reports/fresh-ui/026/editor-" + w + ".png",
+            fullPage: true,
+            style: ".frame{position:relative}.frame .bottom{position:absolute}",
+          });
+        await editor.locator("summary").click();
         await page.getByText("Preview sample report").click();
         const preview = page.locator(".phoneReport");
         await expect(preview).toContainText("Lakeview Residency");
@@ -222,6 +244,26 @@ test.describe("Company pages", () => {
     await page.goto(
       base + "/?w=" + w + "#/admin/company-settings?tab=print&project=all",
     );
+    await expect(page.locator(".chainGrid>div")).toHaveCount(7);
+    await expect(page.locator(".chainEditor")).toHaveCount(0);
+    if (process.env.PRINT_SHOTS)
+      await page.evaluate(() => window.scrollTo(0, 0));
+    if (process.env.PRINT_SHOTS)
+      await page.screenshot({
+        path: "audit-reports/fresh-ui/026/print-" + w + ".png",
+        fullPage: true,
+        style: ".frame{position:relative}.frame .bottom{position:absolute}",
+      });
+    if (process.env.PRINT_SHOTS && w === 360) {
+      const files = [];
+      page.on("download", (d) => files.push(d));
+      await page.getByText("Download a sample page").click();
+      await expect.poll(() => files.length, { timeout: 20000 }).toBe(2);
+      for (const file of files)
+        await file.saveAs(
+          "audit-reports/samples/026/" + file.suggestedFilename(),
+        );
+    }
     await page.getByText("Preview sample report").click();
     const preview = page.locator(".phoneReport");
     await expect(preview).toContainText("Ravi S");
@@ -249,6 +291,65 @@ test.describe("Company pages", () => {
           await file.saveAs("../" + file.suggestedFilename());
         }
     }
+  });
+  test("effective settings reach the next paired sample and pending chain", async ({
+    page,
+  }, info) => {
+    const print = base + "/api/v1/core/print-settings";
+    const { data } = await (await page.request.get(print)).json();
+    const changed = await page.request.put(print, {
+      headers: { "Idempotency-Key": crypto.randomUUID() },
+      data: {
+        effectiveFrom: data.today,
+        margins: 18,
+        footerText: "Controlled copy",
+        showGstin: false,
+        teluguLabels: true,
+      },
+    });
+    expect(changed.status()).toBe(200);
+    await page.goto(base + "/#/admin/company-settings?tab=print&project=all");
+    await expect(page.locator(".printColumns")).toContainText(
+      "Controlled copy",
+    );
+    await expect(page.locator(".letter")).not.toContainText("GSTIN");
+    const downloads = [];
+    page.on("download", (d) => downloads.push(d));
+    await page.getByText("Download a sample page").click();
+    await expect.poll(() => downloads.length, { timeout: 20000 }).toBe(2);
+    for (const file of downloads) {
+      const name = file.suggestedFilename();
+      expect(name).toMatch(/^sample-.*-all\.(xlsx|pdf)$/);
+      const path = info.outputPath(name);
+      await file.saveAs(path);
+      if (name.endsWith(".pdf")) {
+        const contents = execFileSync("pdftotext", [path, "-"], {
+          encoding: "utf8",
+        });
+        expect(contents).toContain("Controlled copy");
+        expect(contents).toContain("తయారు చేసినవారు");
+        expect(contents).not.toContain("GSTIN");
+        expect(contents).toContain("Page 1 of 1");
+      }
+    }
+    const log = await (
+      await page.request.get(
+        base + "/api/v1/core/report-downloads?reportKey=sample",
+      )
+    ).json();
+    expect(
+      log.data.filter((d) => d.printSettings.footerText === "Controlled copy"),
+    ).toHaveLength(2);
+    const editor = page.locator(".chainEditor").first();
+    await editor.locator("summary").click();
+    await editor.locator("[name=limit]").fill("1025.50");
+    await editor.getByRole("button", { name: "Submit for approval" }).click();
+    await page.getByText("Needs approval", { exact: true }).first().click();
+    await expect(page.locator(".wfMaker")).toBeVisible();
+    await expect(page.locator(".wfSteps")).toContainText(
+      "Company Settings owner",
+    );
+    await expect(page.locator(".wfSteps")).toContainText("Director");
   });
   test("server draft survives reload and enters approval", async ({ page }) => {
     await page.goto(base + "/#/admin/numbering?project=all");

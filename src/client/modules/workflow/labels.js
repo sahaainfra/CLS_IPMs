@@ -1,4 +1,8 @@
 const labels = {
+  SETTINGS_OWNER: ["Company Settings owner", "సంస్థ సెట్టింగుల బాధ్యుడు"],
+  deputy: ["Deputy", "ప్రత్యామ్నాయ వ్యక్తి"],
+  limit: ["Amount limit", "మొత్తం పరిమితి"],
+  effective: ["Effective from", "అమలు తేదీ"],
   SYSADM: ["System Administrator", "సిస్టమ్ నిర్వాహకులు"],
   ITADM: ["IT Administrator", "ఐటీ నిర్వాహకులు"],
   tasks: ["Tasks", "పనులు"],

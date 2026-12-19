@@ -42,7 +42,7 @@ export function repository(db) {
     );
   const steps = (id) =>
     JSON.parse(one("SELECT steps FROM wf_definitions WHERE id=?", id).steps);
-  function candidates(doc, task, at) {
+  function candidates(doc, task, at, companyWide = false) {
     const {
       company_id: c,
       project_id: p,
@@ -51,16 +51,23 @@ export function repository(db) {
       cycle,
       submitted_by,
     } = doc;
+    // A project-scoped holder can review company policy only with the role in every project.
+    const coverage = companyWide
+      ? ` OR (EXISTS(SELECT 1 FROM proj_projects p WHERE p.company_id=a.company_id AND p.deleted_at IS NULL)
+      AND NOT EXISTS(SELECT 1 FROM proj_projects p WHERE p.company_id=a.company_id AND p.deleted_at IS NULL
+      AND NOT EXISTS(SELECT 1 FROM iam_assignments b WHERE b.company_id=a.company_id AND b.user_id=a.user_id
+      AND b.role_code=a.role_code AND b.project_id=p.code AND b.deleted_at IS NULL)))`
+      : "";
     return all(
       `WITH holders AS (
- SELECT user_id FROM iam_assignments WHERE company_id=? AND role_code=? AND (project_id IS NULL OR project_id=?) AND deleted_at IS NULL
+ SELECT user_id FROM iam_assignments a WHERE company_id=? AND role_code=? AND (project_id IS NULL OR project_id=?${coverage}) AND deleted_at IS NULL
  ), eligible AS (
  SELECT user_id FROM holders UNION SELECT delegate_id FROM wf_delegations WHERE company_id=? AND role=? AND user_id IN (SELECT user_id FROM holders) AND starts_at<=? AND ends_at>? AND deleted_at IS NULL
  ), matrix AS (SELECT user_id FROM wf_matrix WHERE company_id=? AND role=? AND project_id=? AND deleted_at IS NULL)
  SELECT u.id,u.name FROM iam_users u JOIN eligible e ON e.user_id=u.id
  WHERE u.company_id=? AND u.deleted_at IS NULL AND u.id<>?
  AND (NOT EXISTS(SELECT 1 FROM matrix) OR u.id IN (SELECT user_id FROM matrix))
- AND EXISTS(SELECT 1 FROM iam_assignments a WHERE a.user_id=u.id AND a.company_id=u.company_id AND (a.project_id IS NULL OR a.project_id=?) AND a.deleted_at IS NULL)
+ AND EXISTS(SELECT 1 FROM iam_assignments a WHERE a.user_id=u.id AND a.company_id=u.company_id AND (a.project_id IS NULL OR a.project_id=?${coverage}) AND a.deleted_at IS NULL)
  AND NOT EXISTS(SELECT 1 FROM wf_history h WHERE h.instance_id=? AND h.cycle=? AND h.created_by=u.id AND h.action IN ('approve','acknowledge'))
  AND NOT EXISTS(SELECT 1 FROM wf_authority_limits l WHERE l.company_id=u.company_id AND l.role=? AND l.user_id=u.id AND l.deleted_at IS NULL AND l.max_paise<?)
  ORDER BY u.name`,

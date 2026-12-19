@@ -24,6 +24,8 @@ export const registry = [
       "core_companies",
       "core_company_profile",
       "core_report_signoffs",
+      "core_print_settings",
+      "core_signoff_versions",
       "core_signoff_chains",
       "core_setup_requests",
       "core_feature_flags",
