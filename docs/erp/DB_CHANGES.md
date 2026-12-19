@@ -19,5 +19,6 @@
 | 20261219010000_ui_favourites | ui_favourites stores the ordered page paths for each person and company. | Removes saved favourite lists only. |
 | 20261219020000_core_capture_records | Scoped photo destinations with project, purpose and record name. | Removes the new table and index. Back up record references before rollback. |
 | 20261219020100_core_capture_purpose | Adds a lookup index for the purpose foreign key. | Removes this index. |
+| 20261219030000_msg_media | Project chat references to existing files or record codes, unique per sender and retry key. | Removes chat references and their indexes. |
 
 The migration ledger stores IDs, SHA-256 checksums and UTC application times. The runner uses a single SQLite transaction per invocation. An edited or reordered migration halts the run. Demo payloads are snapshots for the initial workspace. They are separate from the operational tables that later prompts will add.

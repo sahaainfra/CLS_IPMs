@@ -1,3 +1,7 @@
+import { usePhotoQueue } from "../workdesk/RecordFiles";
+import { sendPhoto, sendScan } from "./media";
+import { Thread, useThread } from "./Thread";
+import { chatText } from "./labels";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -10,7 +14,7 @@ import {
   Square,
 } from "lucide-react";
 import { PhotoPicker, CodeScanner } from "../workdesk/ScanPhotoSheet";
-function Voice({ send }) {
+function Voice({ send, t }) {
   const recorder = useRef(null);
   const [active, setActive] = useState(false);
   const [error, setError] = useState("");
@@ -50,22 +54,57 @@ function Voice({ send }) {
   return (
     <>
       <button
-        aria-label={active ? "Send recording" : "Voice message"}
+        aria-label={t(active ? "Send recording" : "Voice message")}
         onClick={toggle}
       >
         {active ? <Square /> : <Mic />}
       </button>
-      {error && <span role="alert">{error}</span>}
+      {error && <span role="alert">{t(error)}</span>}
     </>
   );
 }
-export function Chat({ messages, send, rows, go, project }) {
+export function Chat({
+  messages,
+  send,
+  rows,
+  go,
+  project,
+  projectName,
+  actor,
+  follow,
+}) {
+  const t = chatText(actor?.language);
+  const readable =
+    actor?.flags.includes("ff.core.files") &&
+    actor.permissions.includes("core.file.view") &&
+    project;
+  const writable =
+    !actor || (readable && actor.permissions.includes("core.file.attach"));
+  const data = useThread(readable);
+  const queue = usePhotoQueue(readable ? actor : null, project).filter(
+    (item) => item.kind === "CHAT",
+  );
+  const [error, setError] = useState("");
+  const latest = data?.messages?.at(-1)?.id;
+  function capture(image) {
+    if (!actor) return send(image);
+    setError("");
+    sendPhoto(actor, project, image).catch(() => setError("Unable to send"));
+  }
+  async function resolve(code) {
+    if (actor) {
+      await sendScan(actor, project, code);
+      window.dispatchEvent(new Event("cls-files-synced"));
+    } else send({ code });
+    setScan(false);
+  }
+
   const [text, setText] = useState("");
   const [scan, setScan] = useState(false);
   const end = useRef(null);
   useEffect(() => {
     end.current.scrollIntoView({ block: "nearest" });
-  }, [messages, scan]);
+  }, [messages.length, scan, latest, queue.length]);
   function post() {
     if (text.trim()) {
       send({ text });
@@ -75,44 +114,69 @@ export function Chat({ messages, send, rows, go, project }) {
   return (
     <div className="conversation">
       <div className="chatTitle">
-        <button aria-label="Back" onClick={() => go("/home")}>
+        <button aria-label={t("Back")} onClick={() => go("/home")}>
           <ArrowLeft />
         </button>
         <span className="iconTile">
           <MessageSquare />
         </span>
         <div>
-          <h2>{project === "NH44-B" ? "NH-44" : "Lakeview"} · Stores team</h2>
-          <span className="muted">
-            8 people · Suresh K, Anitha R and 6 more
-          </span>
+          {actor ? (
+            <>
+              <h2>
+                {projectName} · {t("Project team")}
+              </h2>
+              {data?.members && (
+                <span className="muted">
+                  {data.members.length} {t("people")} ·{" "}
+                  {data.members.slice(0, 2).join(", ")}
+                  {data.members.length > 2
+                    ? " +" + (data.members.length - 2)
+                    : ""}
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              <h2>
+                {project === "NH44-B" ? "NH-44" : "Lakeview"} · Stores team
+              </h2>
+              <span className="muted">
+                8 people · Suresh K, Anitha R and 6 more
+              </span>
+            </>
+          )}
         </div>
       </div>
       <div className="thread">
-        <div className="muted">Today</div>
-        <div className="bubble">
-          <b>Suresh K</b>Cement truck from Ultra RMC is at the gate.
-        </div>
-        <div className="bubble">
-          <b>Suresh K</b>
-          <div className="truck">
-            <Truck size={52} />
-          </div>
-          <div className="stamp">10:42 · 17.43 N, 78.39 E</div>
-          <button
-            className="status Done"
-            onClick={() => go("/record", "All", "GRN-0233")}
-          >
-            <Check size={16} /> Added to GRN-0233
-          </button>
-          Challan and truck photo
-        </div>
-        <div className="bubble mine">
-          Checked. Please add the invoice photo too, then I will approve.
-        </div>
-        <div className="bubble">
-          <b>Suresh K</b>Uploading the invoice now.
-        </div>
+        {!actor && (
+          <>
+            <div className="muted">Today</div>
+            <div className="bubble">
+              <b>Suresh K</b>Cement truck from Ultra RMC is at the gate.
+            </div>
+            <div className="bubble">
+              <b>Suresh K</b>
+              <div className="truck">
+                <Truck size={52} />
+              </div>
+              <div className="stamp">10:42 · 17.43 N, 78.39 E</div>
+              <button
+                className="status Done"
+                onClick={() => go("/record", "All", "GRN-0233")}
+              >
+                <Check size={16} /> Added to GRN-0233
+              </button>
+              Challan and truck photo
+            </div>
+            <div className="bubble mine">
+              Checked. Please add the invoice photo too, then I will approve.
+            </div>
+            <div className="bubble">
+              <b>Suresh K</b>Uploading the invoice now.
+            </div>
+          </>
+        )}
         {messages.map((message, i) => (
           <div className="bubble mine" key={i}>
             {message.photo && (
@@ -131,28 +195,37 @@ export function Chat({ messages, send, rows, go, project }) {
               </button>
             )}
             <div className="muted">
-              {message.pending ? "Waiting to send" : "Demo · Local only"}
+              {message.pending
+                ? "Waiting to send"
+                : actor
+                  ? t("Local only")
+                  : "Demo · Local only"}
             </div>
           </div>
         ))}
-        {scan && (
-          <CodeScanner
-            receive={(code) => {
-              send({ code });
-              setScan(false);
-            }}
-          />
+        {actor && (
+          <Thread {...{ data, queue, follow, t }} language={actor.language} />
         )}
+        {error && <p role="alert">{t(error)}</p>}
+        {scan && <CodeScanner t={t} receive={resolve} />}
         <div ref={end} />
       </div>
       <div className="composer">
-        <PhotoPicker label="Take photo" receive={send} />
-        <button aria-label="Scan code" onClick={() => setScan(!scan)}>
-          <ScanLine />
-        </button>
+        {writable && (
+          <>
+            <PhotoPicker
+              label={t("Take photo")}
+              language={actor?.language}
+              receive={capture}
+            />
+            <button aria-label={t("Scan code")} onClick={() => setScan(!scan)}>
+              <ScanLine />
+            </button>
+          </>
+        )}
         <textarea
-          aria-label="Message"
-          placeholder="Message"
+          aria-label={t("Message")}
+          placeholder={t("Message")}
           rows={1}
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -164,11 +237,11 @@ export function Chat({ messages, send, rows, go, project }) {
           }}
         />
         {text.trim() ? (
-          <button aria-label="Send" onClick={post}>
+          <button aria-label={t("Send")} onClick={post}>
             <Send />
           </button>
         ) : (
-          <Voice send={send} />
+          <Voice t={t} send={send} />
         )}
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { sendMedia } from "../messages/outbox";
 import { useEffect, useState } from "react";
 import { enqueue, ownerKey, flushFiles, syncItem } from "../device/syncQueue";
 const chunkSize = 1024 * 1024;
@@ -49,6 +50,7 @@ export async function sendFile({ file, facts, kind, caption, key, owner }) {
     offset = data.offset;
   }
   const { data } = await request(path + "/complete", "POST", {}, key, owner);
+  if (kind === "CHAT") return sendMedia(facts.projectId, { fileId: data.id }, key, owner);
   if (!facts.entityType) return data;
   return (
     await request(

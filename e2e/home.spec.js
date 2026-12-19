@@ -92,6 +92,18 @@ everySize("Offline return from a photo record", async (page, w) => {
   });
   const save = records.getByText("Save photo", { exact: true });
   await expect(save).toBeEnabled();
+  // The shared GRN may have thumbnails from earlier camera and Chat tests.
+  await expect(
+    records
+      .locator(".proofGrid")
+      .or(records.getByText("No files on this record yet."))
+      .first(),
+  ).toBeVisible();
+  await records
+    .locator(".proofGrid img")
+    .evaluateAll((images) =>
+      Promise.all(images.map((image) => image.decode())),
+    );
   const banner = page.locator("button.banner");
   await page.context().setOffline(true);
   let attachment;

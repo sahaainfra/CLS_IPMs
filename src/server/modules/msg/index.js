@@ -1,8 +1,34 @@
+import { mediaService } from "./media.js";
+import { check } from "../eng/validators.js";
+export const msgRoutes = [
+  ["get", "/msg/media", "core.file.view"],
+  ["post", "/msg/media", "core.file.attach"],
+];
 export const msg = {
   code: "msg",
   routePrefix: "/msg",
-  tables: ["msg_receipts"],
-  mount() {},
+  tables: ["msg_receipts", "msg_media"],
+  mount(api, deps) {
+    const service = mediaService(deps);
+    for (const [method, path] of msgRoutes)
+      api[method](path, (req, res) => {
+        res.set("Cache-Control", "private, no-store");
+        check(req.get("sec-fetch-site") !== "cross-site", 403, "Forbidden");
+        if (method === "post")
+          check(req.is("application/json"), 415, "JSON required");
+        const data =
+          method === "get"
+            ? service.list(req.actor, req.query.projectId)
+            : service.send(
+                req.actor,
+                req.query.projectId,
+                req.body,
+                req.get("Idempotency-Key"),
+                req.get("X-Upload-Owner"),
+              );
+        res.json({ data });
+      });
+  },
 };
 export function unreadCount(db, actor, projects) {
   const count = db.prepare(

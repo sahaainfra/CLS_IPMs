@@ -1,0 +1,154 @@
+import { useState, useEffect } from "react";
+import { Check, ScanLine } from "lucide-react";
+import { api } from "../api/client";
+import { chatText } from "./labels";
+import { sendMedia } from "./outbox";
+import { ownerKey } from "../device/syncQueue";
+export function useThread(project) {
+  const [data, set] = useState(null);
+  useEffect(() => {
+    if (!project) return;
+    let current = 0;
+    function refresh() {
+      if (!navigator.onLine) return;
+      const id = ++current;
+      api("msg/media", { project })
+        .then((result) => {
+          if (current === id) set(result);
+        })
+        .catch(() => {
+          if (current === id) set({ error: true });
+        });
+    }
+    refresh();
+    const timer = setInterval(refresh, 30000);
+    window.addEventListener("online", refresh);
+    window.addEventListener("cls-files-synced", refresh);
+    return () => {
+      current++;
+      clearInterval(timer);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("cls-files-synced", refresh);
+    };
+  }, [project]);
+  return data;
+}
+export function SharePhoto({ actor, file }) {
+  const [state, set] = useState("Share in Chat"),
+    [key] = useState(() => crypto.randomUUID());
+  const t = chatText(actor.language);
+  async function share() {
+    set("Waiting to send");
+    try {
+      await sendMedia(
+        file.meta.project_id,
+        { fileId: file.id },
+        key,
+        ownerKey(actor),
+      );
+      set("Shared");
+    } catch {
+      set("Try again");
+    }
+  }
+  return (
+    <button
+      disabled={["Waiting to send", "Shared"].includes(state)}
+      onClick={share}
+    >
+      {t(state)}
+    </button>
+  );
+}
+function Pending({ item, t }) {
+  const [src, set] = useState("");
+  useEffect(() => {
+    const url = URL.createObjectURL(item.file);
+    set(url);
+    return () => URL.revokeObjectURL(url);
+  }, [item.file]);
+  return (
+    <div className="bubble mine mediaBubble pendingMedia">
+      <div>{src && <img src={src} alt={t("Site photo")} />}</div>
+      <span role="status">
+        {t(item.blocked ? "Unable to send" : "Waiting to send")}
+      </span>
+    </div>
+  );
+}
+export function Thread({ data, queue, follow, t, language }) {
+  return (
+    <>
+      {data?.error && <p role="alert">{t("Chat unavailable")}</p>}
+      {data?.messages?.map(
+        ({
+          id,
+          mine,
+          sender,
+          noAccess,
+          photo,
+          facts,
+          code,
+          linkedRecord: r,
+        }) => (
+          <div
+            key={id}
+            data-message-id={id}
+            className={"bubble mediaBubble" + (mine ? " mine" : "")}
+          >
+            {noAccess ? (
+              t("No access")
+            ) : (
+              <>
+                {!mine && <b>{sender}</b>}
+                {photo && (
+                  <>
+                    <img src={photo} alt={t("Site photo")} />
+                    <div className="stamp">
+                      {new Date(facts.taken_at).toLocaleString(
+                        language === "te" ? "te-IN" : "en-IN",
+                        {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                          timeZone: "Asia/Kolkata",
+                        },
+                      )}{" "}
+                      ·{" "}
+                      {facts.lat == null
+                        ? t("GPS unavailable")
+                        : [facts.lat, facts.lng]
+                            .map((n) => (n / 1e6).toFixed(5))
+                            .join(", ")}{" "}
+                      · <span>{facts.projectId}</span>
+                    </div>
+                  </>
+                )}
+                {r && (
+                  <button
+                    className={code ? "scanCard" : "status Done"}
+                    onClick={() => follow(r.path)}
+                  >
+                    {code ? (
+                      <>
+                        <ScanLine size={18} />
+                        {code} · {r.name}
+                      </>
+                    ) : (
+                      <>
+                        <Check size={16} />
+                        {t("Added to")} {r.id} · {r.name}
+                      </>
+                    )}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        ),
+      )}
+      {queue.map((item) => (
+        <Pending key={item.key} item={item} t={t} />
+      ))}
+    </>
+  );
+}

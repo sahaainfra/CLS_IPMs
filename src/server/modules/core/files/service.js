@@ -1,3 +1,4 @@
+import {chatAccess} from "../../msg/access.js";
 import { captureRecord } from "./captures.js";
 import {
   randomUUID,
@@ -14,10 +15,11 @@ import { check, valid } from "../../eng/validators.js";
 import { permissions } from "./access.js";
 import { descriptor, filters, linkInput, facts } from "./validators.js";
 
+const fallbackKey = randomBytes(32);
 export function files(deps) {
   const { db, config, clock = Date.now, scanFile } = deps;
   const disk = storage(config.fileRoot),
-    secret = config.key || randomBytes(32);
+    secret = config.key || fallbackKey;
   const { access, authorize } = permissions(deps);
   const now = () => new Date(clock()).toISOString();
   const one = (sql, ...args) => db.prepare(sql).get(...args);
@@ -124,7 +126,7 @@ export function files(deps) {
     check(f, 404, "File not found");
     return f;
   }
-  function canRead(actor, f) {
+  function canRead(actor, f, chatPreview=false) {
     try {
       authorize(actor, "core.file.view", f.project_id);
       const links = all(
@@ -133,8 +135,12 @@ export function files(deps) {
         f.id,
       );
       if (!links.length) {
-        if (f.created_by !== actor.userId) return false;
         const meta = metadata(f.id);
+        if (f.created_by !== actor.userId) {
+          if(!chatPreview || meta.entity_type) return false;
+          chatAccess(deps,actor,f.project_id);
+          return !!one("SELECT id FROM msg_media WHERE file_id=? AND company_id=? AND project_id=? AND deleted_at IS NULL",f.id,actor.companyId,f.project_id);
+        }
         if (meta.entity_type)
           access(actor, {
             entityType: meta.entity_type,
@@ -182,10 +188,10 @@ export function files(deps) {
       previewUrl: photo ? url(actor, f.id, "preview") : null,
     };
   }
-  function get(actor, id) {
+  function get(actor, id, chatPreview=false) {
     authorize(actor);
     const f = file(actor, id);
-    check(canRead(actor, f), 403, "File access denied");
+    check(canRead(actor, f, chatPreview), 403, "File access denied");
     return describe(actor, f);
   }
   function download(actor, id, { variant, sig, expires }) {
@@ -204,7 +210,7 @@ export function files(deps) {
       "Invalid or expired download",
     );
     const f = file(actor, id);
-    check(canRead(actor, f), 403, "File access denied");
+    check(canRead(actor, f, variant==="preview"), 403, "File access denied");
     check(variant === "original" || f.mime !== "application/pdf", 404);
     return {
       bytes: disk.read(id, variant),

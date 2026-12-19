@@ -1,3 +1,4 @@
+import {SharePhoto} from "../messages/Thread";
 import { useEffect, useRef, useState } from "react";
 import { Plus, FileText, MapPin } from "lucide-react";
 import { PhotoField } from "../forms/capture";
@@ -192,7 +193,7 @@ export function QueueItems({ items, t }) {
     </div>
   ));
 }
-export function Grid({ query, language, record = false }) {
+export function Grid({ query, language, record = false, actor=null }) {
   const t = words(language);
   const [preview, view] = useState(null),
     [target, remove] = useState(null),
@@ -261,7 +262,8 @@ export function Grid({ query, language, record = false }) {
                 <a href={file.downloadUrl} download={file.name}>
                   {file.name}
                 </a>
-                {record && file.canRemove && (
+                {record && actor?.permissions.includes("core.file.attach") && actor.flags.includes("ff.ui.p0307") && m.created_by===actor.userId && m.project_id && m.taken_at && file.previewUrl && <SharePhoto actor={actor} file={file}/>}
+ {record && file.canRemove && (
                   <button
                     onClick={() => {
                       fail(false);
@@ -344,7 +346,7 @@ export function RecordFiles({
           close={() => open(false)}
         />
       )}
-      <Grid {...{ query, language }} record />
+      <Grid {...{ query, language,actor }} record />
     </section>
   );
 }

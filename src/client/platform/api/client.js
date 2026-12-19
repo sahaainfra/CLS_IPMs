@@ -12,6 +12,7 @@ export async function api(
     body = undefined,
     signal = undefined,
     key = "",
+    owner = "",
     query = undefined,
   } = {},
 ) {
@@ -20,6 +21,7 @@ export async function api(
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["Idempotency-Key"] = key || crypto.randomUUID();
+  if (owner) headers["X-Upload-Owner"] = owner;
   const params = new URLSearchParams(query);
   if (project) params.set("projectId", project);
   const suffix = params.size ? "?" + params : "";

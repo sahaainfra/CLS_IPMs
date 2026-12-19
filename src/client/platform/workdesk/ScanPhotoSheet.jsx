@@ -6,7 +6,7 @@ import { allowed } from "./workFilters";
 
 import { PhotoField as PhotoPicker } from "../forms/capture";
 export { PhotoPicker };
-export function CodeScanner({ receive }) {
+export function CodeScanner({ receive,t=(label)=>label }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   async function submit(value) {
@@ -51,7 +51,7 @@ export function CodeScanner({ receive }) {
   return (
     <div className="scanBox">
       <label>
-        Scan QR or barcode
+        {t("Scan QR or barcode")}
         <input
           type="file"
           accept="image/*"
@@ -59,7 +59,7 @@ export function CodeScanner({ receive }) {
           onChange={decode}
         />
       </label>
-      <p>{error}</p>
+      <p>{t(error)}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -67,12 +67,12 @@ export function CodeScanner({ receive }) {
         }}
       >
         <input
-          aria-label="Record code"
+          aria-label={t("Record code")}
           placeholder="PO-1187"
           value={code}
           onChange={(e) => setCode(e.target.value)}
         />
-        <button className="primary">Use code</button>
+        <button className="primary">{t("Use code")}</button>
       </form>
     </div>
   );

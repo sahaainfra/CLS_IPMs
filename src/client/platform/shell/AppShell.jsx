@@ -291,7 +291,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   const pending = actor
     ? queued.length
     : entries.filter((entry) => entry.pending && entry.photo).length;
-  const channel = project || projects[0].code;
+  const channel = scope === "all" ? available[0]?.code : scope;
   const opener = useRef(null);
   useEffect(() => {
     if (!modal) opener.current?.focus({ preventScroll: true });
@@ -627,8 +627,8 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       );
     if (path === chat)
       return (
-        <Chat
-          {...{ send, rows, go, project }}
+        <Chat key={channel} project={channel} projectName={available.find(p=>p.code===channel)?.name}
+          {...{send,rows,go,actor,follow}}
           messages={entries.filter(
             (item) => item.channel === channel && !item.target,
           )}
