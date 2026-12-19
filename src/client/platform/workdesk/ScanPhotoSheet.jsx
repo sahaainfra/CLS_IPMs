@@ -1,3 +1,4 @@
+import { SaveCapture } from "./CaptureRecord";
 import { useState } from "react";
 import { Camera, ScanLine, ChevronDown, MapPin } from "lucide-react";
 import { scanTargets } from "./scanTargets";
@@ -8,13 +9,39 @@ export { PhotoPicker };
 export function CodeScanner({ receive }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  async function submit(value) {
+    try {
+      await receive(value);
+    } catch {
+      setError("Record unavailable. Check the code and your access.");
+    }
+  }
   async function decode(e) {
     const file = e.target.files[0];
     if (!file) return;
     try {
-      const detector = new window["BarcodeDetector"]();
-      const [item] = await detector.detect(await createImageBitmap(file));
-      receive(item.rawValue);
+      let value;
+      if (window["BarcodeDetector"]) {
+        const bitmap = await createImageBitmap(file);
+        try {
+          value = (await new window["BarcodeDetector"]().detect(bitmap))[0]
+            ?.rawValue;
+        } finally {
+          bitmap.close();
+        }
+      }
+      if (!value) {
+        const { BrowserMultiFormatReader } = await import("@zxing/library");
+        const url = URL.createObjectURL(file);
+        try {
+          value = (
+            await new BrowserMultiFormatReader().decodeFromImageUrl(url)
+          ).getText();
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+      await submit(value);
     } catch {
       setError(
         "Scan unavailable. Enter the code below or allow camera access in browser settings.",
@@ -36,7 +63,7 @@ export function CodeScanner({ receive }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (code.trim()) receive(code.trim());
+          if (code.trim()) submit(code.trim());
         }}
       >
         <input
@@ -50,9 +77,23 @@ export function CodeScanner({ receive }) {
     </div>
   );
 }
-export function ScanPhotoSheet({ access, attach, scan, openPage, t }) {
+export function ScanPhotoSheet({
+  access,
+  attach,
+  scan,
+  openPage,
+  t,
+  actor,
+  records,
+  projects,
+  project,
+  home,
+}) {
   const [image, setImage] = useState(null);
   const [scanner, show] = useState(false);
+  const [site, choose] = useState(
+    project || (projects.length === 1 ? projects[0].code : ""),
+  );
   if (scanner)
     return (
       <>
@@ -63,43 +104,85 @@ export function ScanPhotoSheet({ access, attach, scan, openPage, t }) {
   return (
     <>
       <div className="pickers">
-        <PhotoPicker label="Take photo" receive={setImage} />
+        <PhotoPicker
+          label={t("Take photo")}
+          language={actor?.language}
+          receive={setImage}
+        />
         <button onClick={() => show(true)}>
           <ScanLine />
-          Scan code
+          {t("Scan code")}
         </button>
-        <PhotoPicker gallery label="From gallery" receive={setImage} />
+        <PhotoPicker
+          gallery
+          label={t("From gallery")}
+          language={actor?.language}
+          receive={setImage}
+        />
       </div>
       {image && (
         <>
           <img className="thumb" src={image.photo} alt="Attachment" />
           <p>{image.stamp}</p>
+          {actor && (
+            <>
+              {!project && (
+                <select
+                  aria-label={t("Project")}
+                  value={site}
+                  onChange={(e) => choose(e.target.value)}
+                >
+                  <option value="">{t("Choose project")}</option>
+                  {projects.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <SaveCapture
+                {...{ actor, image, t }}
+                record={null}
+                projectId={site}
+                done={home}
+              />
+            </>
+          )}
         </>
       )}
       <button onClick={openPage}>{t("Open scanner page")}</button>
-      <h3>Use the photo for</h3>
+      <h3>{t("Use the photo for")}</h3>
       {scanTargets
-        .filter((entry) => allowed(entry, access))
+        .filter((entry) =>
+          actor
+            ? records.some(
+                (r) =>
+                  r.route === entry.route && (!site || r.projectId === site),
+              )
+            : allowed(entry, access),
+        )
         .map(({ id, icon: Icon, labelKey, hintKey, route }) => (
           <button
             className="target"
             key={id}
-            onClick={() => attach(route, image)}
+            onClick={() => attach(route, image, site)}
           >
             <span className="iconTile">
               <Icon />
             </span>
             <span>
-              <b>{labelKey}</b>
-              <span className="muted">{hintKey}</span>
+              <b>{t(labelKey)}</b>
+              <span className="muted">{t(hintKey)}</span>
             </span>
             <ChevronDown />
           </button>
         ))}
       <p className="banner">
         <MapPin />
-        Time and GPS when allowed. Demo saves locally. Allow camera and location
-        in browser settings or use gallery.
+        {actor
+          ? t("Time and GPS when allowed. Saves offline, sends later.")
+          : "Demo saves locally."}{" "}
+        {t("Allow camera and location in browser settings or use gallery.")}
       </p>
     </>
   );

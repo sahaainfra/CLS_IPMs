@@ -1,3 +1,4 @@
+import { captureOptions } from "../core/files/captures.js";
 import { phoneSlots } from "./phone.js";
 import { randomUUID } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
@@ -132,6 +133,9 @@ export function navigationService(deps) {
       return {
         groups,
         ...phoneSlots(entries),
+        captureRecords: entries.some((p) => p.path === "/field/scan")
+          ? captureOptions(deps, actor, scope)
+          : [],
         scan: entries.some((p) => p.path === "/field/scan"),
         paths: entries.map((p) => p.path),
       };

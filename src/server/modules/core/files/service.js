@@ -1,3 +1,4 @@
+import { captureRecord } from "./captures.js";
 import {
   randomUUID,
   randomBytes,
@@ -73,6 +74,8 @@ export function files(deps) {
         { entityType: meta.entity_type, entityId: meta.entity_id },
         "attach",
       );
+      if (rule.purpose)
+        check(meta.purpose === rule.purpose, 422, "Photo purpose mismatch");
       if (meta.project_id != null)
         check(
           meta.project_id === rule.projectId,
@@ -465,6 +468,13 @@ export function files(deps) {
         return { id: existing.id, fileId };
       }
       const meta = metadata(fileId);
+      if (rule.purpose)
+        check(
+          f.mime.startsWith("image/") &&
+            (input.purpose || meta.purpose) === rule.purpose,
+          422,
+          "Photo purpose mismatch",
+        );
       check(
         !meta.entity_type ||
           (meta.entity_type === entityType && meta.entity_id === entityId),
@@ -640,7 +650,21 @@ export function files(deps) {
     if (purpose) validatePurpose(purpose);
     const where = ["f.company_id=?", "f.deleted_at IS NULL"],
       args = [actor.companyId];
-    if (photos)
+    if (photos && query.linked !== undefined)
+      check(
+        ["true", "false"].includes(query.linked),
+        422,
+        "Invalid linked filter",
+      );
+    if (photos && query.linked === "false") {
+      where.push(
+        "f.mime LIKE 'image/%'",
+        "f.created_by=?",
+        "m.entity_id IS NULL",
+        "NOT EXISTS (SELECT 1 FROM core_record_files l WHERE l.file_id=f.id AND l.deleted_at IS NULL)",
+      );
+      args.push(actor.userId);
+    } else if (photos)
       where.push(
         "f.mime<>'application/pdf'",
         "EXISTS (SELECT 1 FROM core_record_files l WHERE l.file_id=f.id AND l.deleted_at IS NULL)",
@@ -692,14 +716,31 @@ export function files(deps) {
     }));
   }
   function resolve(actor, code) {
-    check(valid(code) && code.includes(":"), 422, "Expected type:id");
+    check(valid(code), 422, "Record code required");
+    if (!code.includes(":")) {
+      const record = captureRecord(deps, actor, null, code);
+      check(record, 403, "Record access denied");
+      code = record.entityType + ":" + record.entityId;
+    }
     const split = code.indexOf(":"),
       target = {
         entityType: code.slice(0, split),
         entityId: code.slice(split + 1),
       };
-    access(actor, target);
-    return target;
+    const rule = access(actor, target);
+    const link =
+      rule.link ??
+      (target.entityType === "core_revisions"
+        ? "/work/revisions"
+        : "/work/files") +
+        "?" +
+        new URLSearchParams({
+          project: rule.projectId ?? "",
+          ...(target.entityType === "core_revisions"
+            ? { id: target.entityId }
+            : {}),
+        });
+    return { ...target, name: rule.name ?? target.entityId, link };
   }
   return {
     unlinkedPhotos(actor, projectId) {

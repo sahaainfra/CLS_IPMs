@@ -49,6 +49,7 @@ export async function sendFile({ file, facts, kind, caption, key, owner }) {
     offset = data.offset;
   }
   const { data } = await request(path + "/complete", "POST", {}, key, owner);
+  if (!facts.entityType) return data;
   return (
     await request(
       "record-files",

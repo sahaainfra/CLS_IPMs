@@ -71,7 +71,7 @@ function client() {
   };
 }
 test("all IAM routes explicitly public or protected by registered permissions", async () => {
-  assert.equal(db.prepare("select count(*) n from iam_users").get().n, 27);
+  assert.equal(db.prepare("select count(*) n from iam_users").get().n, 29);
   assert.equal(db.prepare("select count(*) n from iam_roles").get().n, 30);
   const request = client();
   for (const [, url, action, access] of routes) {

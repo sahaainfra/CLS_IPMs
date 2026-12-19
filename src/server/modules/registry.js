@@ -27,6 +27,7 @@ export const registry = [
       "core_number_issues",
       "core_files",
       "core_file_meta",
+      "core_capture_records",
       "core_file_uploads",
       "core_record_files",
       "core_photo_purposes",

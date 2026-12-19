@@ -162,7 +162,7 @@ function Queue({ actor, entityType, entityId, t }) {
     </div>
   ));
 }
-function Grid({ query, language, record = false }) {
+export function Grid({ query, language, record = false }) {
   const t = words(language);
   const [preview, view] = useState(null),
     [target, remove] = useState(null),
@@ -364,14 +364,5 @@ export function SitePhotos({ projectId, language }) {
         )}
       </div>
     </section>
-  );
-}
-export function PhotoDetail({ id, language }) {
-  const query = useFiles("files/" + encodeURIComponent(id));
-  return (
-    <Grid
-      language={language}
-      query={{ ...query, data: query.data ? [query.data] : null }}
-    />
   );
 }

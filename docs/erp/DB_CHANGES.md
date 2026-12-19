@@ -17,5 +17,7 @@
 | 20261218230000_ui_preferences | ui_preferences stores per-person display and menu choices within a company. | Removes stored choices only. |
 | 20261219000000_ui_navigation | Ordered ui_navigation_entries, per-user ui_context and scoped msg_receipts. | Removes the navigation registry, saved project choices and unread receipts. |
 | 20261219010000_ui_favourites | ui_favourites stores the ordered page paths for each person and company. | Removes saved favourite lists only. |
+| 20261219020000_core_capture_records | Scoped photo destinations with project, purpose and record name. | Removes the new table and index. Back up record references before rollback. |
+| 20261219020100_core_capture_purpose | Adds a lookup index for the purpose foreign key. | Removes this index. |
 
 The migration ledger stores IDs, SHA-256 checksums and UTC application times. The runner uses a single SQLite transaction per invocation. An edited or reordered migration halts the run. Demo payloads are snapshots for the initial workspace. They are separate from the operational tables that later prompts will add.

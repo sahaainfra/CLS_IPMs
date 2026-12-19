@@ -1,3 +1,4 @@
+import { CaptureRecord, PhotoDetail } from "../workdesk/CaptureRecord";
 import { useServerData, useSearch, useFavourites } from "./useNavigation";
 import { api } from "../api/client";
 import { workdeskPage } from "../../modules/ui";
@@ -5,7 +6,6 @@ import { usePreferences } from "../workdesk/usePreferences";
 import { ApiState, FieldError } from "../workdesk/ApiState";
 import { useModuleHome, workRow } from "../workdesk/useModuleHome";
 import { homeText } from "../../modules/ui/home/labels";
-import { PhotoDetail } from "../workdesk/RecordFiles";
 import { CodeCard } from "../workdesk/CodeCard";
 import { numberingFeature } from "../../modules/core";
 import { FilePage } from "../../modules/files/FilePage";
@@ -272,8 +272,13 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   const active = admin.pages.find((p) => p.path === path);
   const page = pages.find((m) => m.path === path);
   const record = rows.find((row) => row.id === id);
+  const captureRecords = menu?.captureRecords ?? [];
   const target = scanTargets.find(
-    (t) => t.route === path && allowed(t, access),
+    (t) =>
+      t.route === path &&
+      (actor
+        ? captureRecords.some((r) => r.route === path)
+        : allowed(t, access)),
   );
   const kit = path === workdeskPage.path && allowed(workdeskPage, access);
   const pending = entries.filter(
@@ -350,7 +355,14 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       { ...message, channel, pending: !navigator.onLine },
     ]);
   }
-  function scan(value) {
+  async function scan(value) {
+    if (actor) {
+      const result = await api("ui/qr/resolve", {
+        query: { code: value.trim() },
+      });
+      follow(result.link);
+      return;
+    }
     const match = rows.find(
       (row) => row.id.toLowerCase() === value.toLowerCase(),
     );
@@ -507,7 +519,16 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       access.includes(filePage.flag) &&
       access.includes(filePage.permission)
     )
-      return <PhotoDetail key={id} id={id} language={actor.language} />;
+      return (
+        <PhotoDetail
+          key={id}
+          id={id}
+          language={actor.language}
+          actor={actor}
+          records={captureRecords}
+          t={text}
+        />
+      );
     if (path === "/my-day")
       return (
         <HrPage
@@ -606,6 +627,15 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           <h1>Scan code</h1>
           <CodeScanner receive={scan} />
         </div>
+      );
+    if (actor && target)
+      return (
+        <CaptureRecord
+          key={path + scope + id}
+          {...{ actor, target, id, image, setImage }}
+          records={captureRecords.filter((r) => r.route === path)}
+          t={text}
+        />
       );
     if (target)
       return (
@@ -836,8 +866,13 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
               openPage={() => go("/field/scan")}
               access={access}
               scan={scan}
-              attach={(to, photo) => {
-                go(to);
+              actor={actor}
+              records={captureRecords}
+              projects={available}
+              project={project}
+              home={() => go("/home")}
+              attach={(to, photo, site) => {
+                go(to, "All", "", site || project);
                 setImage(photo);
               }}
             />

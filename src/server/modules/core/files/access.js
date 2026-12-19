@@ -1,3 +1,4 @@
+import {captureRecord} from "./captures.js";
 import { can } from "../../../platform/authz/index.js";
 import { isEnabled } from "../flags.js";
 import { revisions } from "../../../platform/revisions/index.js";
@@ -40,6 +41,7 @@ export function permissions(deps) {
     }
     if (Object.hasOwn(fileResolvers, type))
       return fileResolvers[type](actor, id);
+    return captureRecord(deps,actor,type,id);
   }
   function access(actor, input, action = "view", kind) {
     const permission =

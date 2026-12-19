@@ -376,6 +376,8 @@ test("record timeline masks private fields, enforces scope and detects tampering
   assert.deepEqual(await manager("ui/qr/resolve?code=TEST_RECEIPT:9"), {
     entityType: "TEST_RECEIPT",
     entityId: "9",
+    name: "9",
+    link: "/work/files?project=LVR-A",
   });
   await other("ui/qr/resolve?code=TEST_RECEIPT:9", 403);
   assert.equal(verifyAudit(db, "CLS"), true);

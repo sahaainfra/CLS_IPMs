@@ -1,3 +1,4 @@
+import { seedCaptures } from "./captures.js";
 import { seedHome } from "./home.js";
 import { seedNumbering } from "./numbering.js";
 import { seedRevisions } from "./revisions.js";
@@ -39,6 +40,7 @@ export function seedDemo(db, config) {
     seedWorkflow(db, config);
     seedRevisions(db, config);
     seedHome(db, config);
+    seedCaptures(db, config);
     return changes() - before;
   });
 }

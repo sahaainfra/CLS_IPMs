@@ -28,6 +28,8 @@ const assignments = [
   ["Gopal R", "MDSTEW", "C"],
   ["Sridhar V", "SYSADM", "C"],
   ["Admin CLS", "ITADM", "C"],
+  ["Raju K", "SK", "AB"],
+  ["Meena V", "FINEX", "AB"],
 ];
 export function seedUsers(db, config) {
   if (!config.demo || !["development", "test"].includes(config.mode))
