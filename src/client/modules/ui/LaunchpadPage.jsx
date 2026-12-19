@@ -1,5 +1,11 @@
-import { translate } from "../workflow/labels";
-import { Camera, LayoutGrid } from "lucide-react";
+import {
+  Camera,
+  LayoutGrid,
+  CalendarCheck,
+  ClipboardCheck,
+  Files,
+  Image,
+} from "lucide-react";
 import { KpiRow } from "../../platform/workdesk/HomeWidgets";
 import { homeText } from "./home/labels";
 import { modules, projects, tileOrder } from "./home/homeConfig";
@@ -12,22 +18,51 @@ export function LaunchpadPage({
   project,
   person,
   stars,
+  visits,
   open,
   access,
   pending,
   inbox = null,
   language = "en",
 }) {
-  const t = translate(language);
+  const t = homeText(language);
+  const destinations =
+    dashboard?.modules.map((item) => ({
+      ...item,
+      Icon:
+        modules.find((m) => m.path === item.path)?.Icon ??
+        {
+          "/my-day": CalendarCheck,
+          "/work/approvals": ClipboardCheck,
+          "/work/revisions": Files,
+          "/work/files": Image,
+        }[item.path] ??
+        LayoutGrid,
+    })) ?? [];
+  const quick = dashboard
+    ? [
+        ...stars,
+        ...destinations
+          .filter(
+            (item) =>
+              item.path !== "/home" &&
+              !stars.some((star) => star.path === item.path),
+          )
+          .sort((a, b) => (visits[b.path] ?? 0) - (visits[a.path] ?? 0)),
+      ].slice(0, 8)
+    : stars.slice(0, 12);
+  const total = dashboard
+    ? destinations.length
+    : modules.filter((m) => access.includes(m.permission)).length;
   const tasks = dashboard
-    ? rows.filter((r) => !r.done && r.kind !== "approval")
+    ? rows.filter((r) => !r.done)
     : rows
         .filter((r) => r.status !== "Done")
         .sort((a, b) => a.offset - b.offset);
   const late = dashboard
     ? null
     : tasks.filter((item) => item.status === "Late");
-  const visible = modules.filter((m) => access.includes(m.permission));
+
   const now = new Date();
   const greeting =
     now.getHours() < 12
@@ -44,7 +79,7 @@ export function LaunchpadPage({
   return (
     <>
       <h1>
-        {greeting}, {person}
+        {t(greeting)}, {person}
       </h1>
       <p className="summary">
         {now.toLocaleDateString("en-IN", {
@@ -57,15 +92,24 @@ export function LaunchpadPage({
           {project ? names : (dashboard?.projects.length ?? 2) + " projects"}
         </span>{" "}
         · {dashboard?.totals.needsYou ?? tasks.length}{" "}
-        {inbox ? t("openTasks") : "things need you"}
+        {t(
+          (dashboard?.totals.needsYou ?? tasks.length) === 1
+            ? "thing needs you"
+            : "things need you",
+        )}
       </p>
       {!!pending && (
         <button className="banner" onClick={() => open("Outbox")}>
           <Camera />
-          {pending} photos waiting to upload · Demo
+          {pending}{" "}
+          {t(
+            pending === 1
+              ? "photo waiting to upload"
+              : "photos waiting to upload",
+          )}
+          {!dashboard && " · Demo"}
         </button>
       )}
-      {inbox}
       {dashboard ? (
         <KpiRow
           tiles={tileOrder.flatMap((key) =>
@@ -77,7 +121,7 @@ export function LaunchpadPage({
       ) : (
         <div className="stats homeStats">
           {[
-            inbox ? t("tasks") : "Needs you",
+            "Needs you",
             "Late items",
             "Photos to check",
             "Spend this month",
@@ -98,14 +142,12 @@ export function LaunchpadPage({
       <div className="columns">
         <div className="panel homeList">
           <div className="panelHead">
-            <h2>{inbox ? t("otherTasks") : "Needs you today"}</h2>
+            <h2>{t("Needs you today")}</h2>
             <button className="plain phone" onClick={() => go("/work")}>
-              See all
+              {t("See all")}
             </button>
           </div>
-          {tasks.length === 0 && (
-            <p className="padBox">{inbox ? t("noTasks") : "All caught up"}</p>
-          )}
+          {tasks.length === 0 && <p className="padBox">{t("All caught up")}</p>}
           {tasks.map((row) => (
             <WorkRow
               key={row.id}
@@ -118,53 +160,78 @@ export function LaunchpadPage({
         </div>
         <div className="panel quick">
           <div className="panelHead">
-            <h2 className="nonphone">Modules</h2>
-            <h2 className="phone">Quick open</h2>
+            <h2 className="nonphone">{t("Modules")}</h2>
+            <h2 className="phone">{t("Quick open")}</h2>
             <button className="plain nonphone" onClick={() => open("Menu")}>
-              All {visible.length}
+              {t("All")} {total}
             </button>
             <button className="plain phone" onClick={() => open("Starred")}>
-              Edit
+              {t("Edit")}
             </button>
           </div>
-          <div className="quickGrid">
-            {stars.slice(0, 12).map(({ Icon, name, path, permission }) => {
-              const summary = dashboard?.byModule[
-                { projects: "proj", users: "iam", company: "core" }[
-                  permission
-                ] ?? permission
-              ] ?? { open: 0, late: 0 };
-              const list = dashboard
-                ? null
-                : tasks.filter((task) => task.permission === permission);
-              return (
-                <button key={name} onClick={() => go(path)} title={name}>
+          {dashboard && (
+            <div className="quickGrid desktopModules">
+              {destinations.map(({ path, Icon, name, open, late }) => (
+                <button key={path} onClick={() => go(path)}>
                   <span className="iconTile">
                     <Icon />
                   </span>
-                  <b className="nonphone">{name}</b>
-                  <b className="phone">
-                    {name.startsWith("My ") ? name : name.split(" ")[0]}
-                  </b>
-                  <span className="nonphone muted">
-                    {dashboard ? summary.open : list.length} open{" "}
-                    <strong>
-                      {dashboard
-                        ? summary.late
-                        : list.filter((r) => r.status === "Late").length}{" "}
-                      late
-                    </strong>
+                  <b>{t(name)}</b>
+                  <span className="muted">
+                    {open} {t("open").toLowerCase()}{" "}
+                    {late > 0 && (
+                      <strong>
+                        {late} {t("late").toLowerCase()}
+                      </strong>
+                    )}
                   </span>
+                </button>
+              ))}
+            </div>
+          )}
+          <div className={dashboard ? "quickGrid phoneModules" : "quickGrid"}>
+            {quick.map(({ Icon, name, path, permission }) => {
+              const list = dashboard
+                ? []
+                : tasks.filter((task) => task.permission === permission);
+              const label = t(name);
+              return (
+                <button key={path} onClick={() => go(path)} title={label}>
+                  <span className="iconTile">
+                    <Icon />
+                  </span>
+                  <b className="nonphone">{label}</b>
+                  <b className="phone">
+                    {dashboard
+                      ? label
+                      : name.startsWith("My ")
+                        ? name
+                        : name.split(" ")[0]}
+                  </b>
+                  {!dashboard && (
+                    <span className="nonphone muted">
+                      {list.length} open{" "}
+                      <strong>
+                        {list.filter((r) => r.status === "Late").length} late
+                      </strong>
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
           <button className="phone all" onClick={() => open("Menu")}>
             <LayoutGrid />
-            All {visible.length} modules
+            {t("All modules")} ({total})
           </button>
         </div>
       </div>
+      {inbox && (
+        <section className="homeExtras">
+          <h2>{t("More on home")}</h2>
+          {inbox}
+        </section>
+      )}
     </>
   );
 }

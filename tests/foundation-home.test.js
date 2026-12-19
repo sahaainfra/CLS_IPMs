@@ -129,6 +129,33 @@ test("both routes enforce session, project and query validation", async () => {
     assert.ok((data.items ?? data.work).every((r) => r.project === "LVR-A"));
   }
 });
+test("launchpad totals follow the same projects and visibility as personal work", async () => {
+  const headers = await signIn(pd.user);
+  for (const [projectId, open, late] of [
+    ["all", 2, 1],
+    ["LVR-A", 1, 0],
+    ["NH44-B", 1, 1],
+  ]) {
+    const response = await fetch(base + "ui/launchpad?projectId=" + projectId, {
+      headers,
+    });
+    assert.equal(response.status, 200);
+    const { data } = await response.json();
+    const projects = data.modules.find((m) => m.path === "/projects");
+    assert.equal(projects.open, open);
+    assert.equal(projects.late, late);
+    assert.ok(!data.modules.some((m) => m.path === "/inventory"));
+  }
+  assert.equal(
+    (
+      await fetch(base + "ui/launchpad?projectId=NH44-B", {
+        headers: await signIn(pm.user),
+      })
+    ).status,
+    403,
+  );
+  assert.equal(home(pd).totals.spendReason, "Comes with Procurement");
+});
 test("waiting approval moves to maker once after return", async () => {
   const mine = async (user) =>
     (
@@ -174,6 +201,14 @@ test("only the uploader sees unlinked photos until attached", async () => {
   assert.equal(home(pd).totals.photosToCheck, 0);
   media.attach(pm, { ...target, fileId: file.id, kind: "AFTER" }, randomUUID());
   assert.equal(home(pm).totals.photosToCheck, 0);
+  db.prepare("UPDATE core_file_meta SET gps_mismatch=1 WHERE file_id=?").run(
+    file.id,
+  );
+  assert.equal(home(pm).totals.photosToCheck, 1);
+  assert.equal(home(pd).totals.photosToCheck, 0);
+  db.prepare("UPDATE core_file_meta SET gps_mismatch=0 WHERE file_id=?").run(
+    file.id,
+  );
 });
 test("counts cover every page and repeated events are idempotent", () => {
   const initial = home(pd).totals.needsYou;

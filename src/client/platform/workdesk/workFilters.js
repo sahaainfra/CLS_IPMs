@@ -28,7 +28,10 @@ export function readAddress(url) {
   const chip = searchParams.get("chip");
   return {
     path: pathname,
-    project: searchParams.get("project") || "",
+    project:
+      searchParams.get("project") === "all"
+        ? ""
+        : searchParams.get("project") || "",
     chip: chips.includes(chip) ? chip : "All",
     id: searchParams.get("id") || "",
   };

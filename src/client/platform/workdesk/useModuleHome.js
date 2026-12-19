@@ -7,7 +7,19 @@ export function useModuleHome(module, projectId = "all", view = "") {
   useEffect(() => {
     if (!module) return;
     const controller = new AbortController();
-    api(module + "/home", { project: projectId, signal: controller.signal })
+    const options = { project: projectId, signal: controller.signal };
+    const load =
+      view === "/home"
+        ? Promise.all([
+            api(module + "/home/needs-you", options),
+            api(module + "/launchpad", options),
+          ]).then(([feed, launchpad]) => ({
+            ...feed,
+            work: [...feed.items, ...feed.completedApprovals],
+            modules: launchpad.modules,
+          }))
+        : api(module + "/home", options);
+    load
       .then((data) => {
         if (!controller.signal.aborted) set({ key, data });
       })

@@ -11,7 +11,7 @@ everySize("Personal home", async (page, w) => {
   expect(login.ok()).toBeTruthy();
   const requests = [];
   const watch = (req) => {
-    if (/ui\/home\?|workflow\/protocol\/mine/.test(req.url()))
+    if (/ui\/home\/needs-you\?|workflow\/protocol\/mine/.test(req.url()))
       requests.push(req.url());
   };
   page.on("request", watch);

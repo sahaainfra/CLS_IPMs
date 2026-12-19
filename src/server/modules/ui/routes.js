@@ -1,6 +1,8 @@
+import { workspace } from "./navigation.js";
 import { uiHome } from "./home.js";
 export const homeRoutes = [
   ["/home", "ui.home.view"],
+  ["/launchpad", "ui.home.view"],
   ["/home/needs-you", "ui.home.view"],
 ];
 export function mountHome(api, deps, prefix) {
@@ -9,15 +11,71 @@ export function mountHome(api, deps, prefix) {
     api.get(prefix + path, (req, res) => {
       res.set("Cache-Control", "no-store");
       const data = home(req.actor, req.query.projectId);
+      if (path === "/launchpad") {
+        const { entries } = workspace(deps, req.actor, req.query.projectId);
+        const modules = launchpad(entries, data);
+        return res.json({ data: { modules, asOf: data.asOf } });
+      }
       res.json({
         data:
           path === "/home"
             ? data
             : {
                 items: data.work.filter((r) => !r.done),
+                completedApprovals: data.work.filter(
+                  (r) => r.done && r.kind === "approval",
+                ),
+                projects: data.projects,
+                tiles: data.tiles,
+                byModule: data.byModule,
                 totals: data.totals,
                 asOf: data.asOf,
               },
       });
+    });
+}
+// Known destinations that differ from the module prefix in their permission.
+const modulesByPath = {
+  "/home": "ui",
+  "/work": "ui",
+  "/work/files": "core",
+  "/work/approvals": "workflow",
+  "/work/revisions": "revisions",
+  "/my-day": "hr",
+  "/collab/messages": "msg",
+  "/safety": "hse",
+  "/quality": "quality",
+  "/reports": "reports",
+  "/tenders": "tenders",
+  "/core/home": "company",
+  "/drawings": "drawings",
+  "/admin/dashboards": "admin",
+};
+function launchpad(entries, data) {
+  return entries
+    .filter(
+      ({ menu, path }) =>
+        menu &&
+        (modulesByPath[path] ||
+          path.endsWith("/home") ||
+          (/^\/[^/]+$/.test(path) && path !== "/welcome")),
+    )
+    .map(({ path, name, icon, permission }) => {
+      const module = modulesByPath[path] ?? permission.split(".")[0];
+      // Personal work and approvals span module boundaries. All other counts
+      // come from the same scoped aggregation used by the Home service.
+      let { open, late } = data.byModule[module] ?? { open: 0, late: 0 };
+      if (module === "ui") {
+        open = data.totals.needsYou;
+        late = data.totals.lateItems;
+      }
+      if (module === "workflow") {
+        const approvals = data.work.filter(
+          (r) => !r.done && r.kind === "approval",
+        );
+        open = approvals.length;
+        late = approvals.filter((r) => r.late).length;
+      }
+      return { path, name, icon, module, open, late };
     });
 }

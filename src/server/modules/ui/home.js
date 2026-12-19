@@ -122,7 +122,7 @@ export function uiHome(deps) {
               photosEnabled &&
               can(actor, "core.file.view", { projectId: code })
             )
-              for (const f of media.unlinkedPhotos(actor, code)) {
+              for (const f of media.photosToCheck(actor, code)) {
                 work.push({
                   done: false,
                   id: f.id,
@@ -130,8 +130,10 @@ export function uiHome(deps) {
                   project: code,
                   kind: "photo",
                   title: f.name,
-                  detail: "Unlinked photo",
-                  status: "UNLINKED",
+                  detail: f.linked
+                    ? "Check photo time or GPS"
+                    : "Unlinked photo",
+                  status: f.linked ? "CHECK" : "UNLINKED",
                   statusWord: "To check",
                   due: null,
                   since: f.received_at,
@@ -165,7 +167,7 @@ export function uiHome(deps) {
             lateItems: counts.late,
             ...(photosEnabled ? { photosToCheck: counts.photos } : {}),
             spendThisMonth: null,
-            spendReason: "Procurement is not available yet",
+            spendReason: "Comes with Procurement",
           };
           const tile = (key, value, chip, tone = "neutral") => ({
             key,

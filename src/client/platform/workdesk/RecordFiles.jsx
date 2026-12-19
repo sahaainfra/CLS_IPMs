@@ -123,6 +123,33 @@ function AddProof({ actor, context, language, kind, close }) {
     </Sheet>
   );
 }
+export function usePhotoQueue(actor, project) {
+  const [items, set] = useState([]);
+  useEffect(() => {
+    if (!actor) return;
+    let current = true;
+    const update = () =>
+      pendingFiles(actor)
+        .then((rows) => {
+          if (current)
+            set(
+              rows.filter(
+                (i) =>
+                  i.file.type.startsWith("image/") &&
+                  (!project || i.facts.projectId === project),
+              ),
+            );
+        })
+        .catch(() => {});
+    update();
+    window.addEventListener("cls-file-queue", update);
+    return () => {
+      current = false;
+      window.removeEventListener("cls-file-queue", update);
+    };
+  }, [actor, project]);
+  return items;
+}
 function Queue({ actor, entityType, entityId, t }) {
   const [items, set] = useState([]);
   useEffect(() => {
@@ -147,6 +174,9 @@ function Queue({ actor, entityType, entityId, t }) {
       window.removeEventListener("cls-file-queue", update);
     };
   }, [actor, entityType, entityId]);
+  return <QueueItems items={items} t={t} />;
+}
+export function QueueItems({ items, t }) {
   return items.map((item) => (
     <div key={item.key} className="proofQueue panel padBox" role="status">
       <strong>{item.file.name}</strong> ·{" "}

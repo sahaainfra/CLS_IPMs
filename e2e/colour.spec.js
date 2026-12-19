@@ -45,7 +45,7 @@ test("T-01 sign-in and authenticated Home routes", async ({ page }) => {
     await page.locator("#user").fill("ramesh.p");
     await page.locator("#pass").fill(password);
     const response = page.waitForResponse((r) =>
-      r.url().includes("/api/v1/ui/home?"),
+      r.url().includes("/api/v1/ui/home/needs-you?"),
     );
     await button.click();
     expect((await response).ok()).toBeTruthy();

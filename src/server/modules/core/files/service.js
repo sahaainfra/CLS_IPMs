@@ -743,12 +743,12 @@ export function files(deps) {
     return { ...target, name: rule.name ?? target.entityId, link };
   }
   return {
-    unlinkedPhotos(actor, projectId) {
+    photosToCheck(actor, projectId) {
       authorize(actor, "core.file.view", projectId);
       return all(
-        `SELECT f.* FROM core_files f JOIN core_file_meta m ON m.file_id=f.id AND m.company_id=f.company_id
+        `SELECT f.*,l.file_id AS linked FROM core_files f JOIN core_file_meta m ON m.file_id=f.id AND m.company_id=f.company_id LEFT JOIN core_record_files l ON l.file_id=f.id AND l.company_id=f.company_id AND l.deleted_at IS NULL
  WHERE f.company_id=? AND f.created_by=? AND f.project_id=? AND f.deleted_at IS NULL AND m.deleted_at IS NULL
- AND f.mime LIKE 'image/%' AND NOT EXISTS (SELECT 1 FROM core_record_files l WHERE l.file_id=f.id AND l.company_id=f.company_id AND l.deleted_at IS NULL)`,
+ AND f.mime LIKE 'image/%' AND (l.file_id IS NULL OR m.time_mismatch=1 OR m.gps_mismatch=1)`,
         actor.companyId,
         actor.userId,
         projectId,

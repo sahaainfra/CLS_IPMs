@@ -1,3 +1,4 @@
+import { usePhotoQueue, QueueItems } from "../workdesk/RecordFiles";
 import { CaptureRecord, PhotoDetail } from "../workdesk/CaptureRecord";
 import { useServerData, useSearch, useFavourites } from "./useNavigation";
 import { api } from "../api/client";
@@ -134,7 +135,10 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   const key = "cls:" + (actor?.userId ?? role) + ":";
   const [raw, navigate] = useState(() => {
     const route = current();
-    return actor && !route.project && context.projectId !== "all"
+    return actor &&
+      !route.project &&
+      !new URLSearchParams(location.hash.split("?")[1]).has("project") &&
+      context.projectId !== "all"
       ? { ...route, project: context.projectId }
       : route;
   });
@@ -187,6 +191,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     error: prefError,
   } = usePreferences(key, syncPreferences, person[0]);
   const xl = prefs.textSize === "xl";
+  const [visits, saveVisits] = useLocalState(key + "visits", {});
   const [starred, star] = useLocalState(key + "stars", favorites);
   const [scanBar, changeBar] = useLocalState(key + "scanBar", false);
   const scanLayout = !!(actor && scanBar && menu?.scan);
@@ -281,9 +286,10 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         : allowed(t, access)),
   );
   const kit = path === workdeskPage.path && allowed(workdeskPage, access);
-  const pending = entries.filter(
-    (entry) => entry.pending && entry.photo,
-  ).length;
+  const queued = usePhotoQueue(actor, project);
+  const pending = actor
+    ? queued.length
+    : entries.filter((entry) => entry.pending && entry.photo).length;
   const channel = project || projects[0].code;
   const opener = useRef(null);
   useEffect(() => {
@@ -308,6 +314,11 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     replace = false,
   ) {
     setImage(null);
+    if (actor && to !== path && to !== "/home" && menu?.paths.includes(to))
+      saveVisits((previous) => ({
+        ...previous,
+        [to]: (previous[to] ?? 0) + 1,
+      }));
     const base = address(to, code, chip, item);
     const extra = new URLSearchParams(options);
     const url =
@@ -587,6 +598,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       return (
         <LaunchpadPage
           dashboard={dashboard}
+          visits={visits}
           follow={follow}
           inbox={inbox}
           language={actor?.language}
@@ -1066,7 +1078,13 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
               <button onClick={() => go(chat)}>New message</button>
             </>
           )}
-          {modal === "Outbox" && (
+          {modal === "Outbox" && actor && (
+            <>
+              <p>{text("Uploads resume when connected.")}</p>
+              <QueueItems items={queued} t={fileWords(actor.language)} />
+            </>
+          )}
+          {modal === "Outbox" && !actor && (
             <p>
               {pending} photos waiting. Reconnecting moves these to local demo
               history only.
@@ -1075,7 +1093,14 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           {modal === "Demo data" && (
             <p>Photo review and spend totals need a connected ERP.</p>
           )}
-          {modal === "Help" && (
+          {modal === "Help" && actor && (
+            <p>
+              {text(
+                "Use Search to find a page. Choose Scan · Photo to upload a photo or enter a record code.",
+              )}
+            </p>
+          )}
+          {modal === "Help" && !actor && (
             <p>
               Sample workspace. Changes and photos stay in this browser. Use
               sample data only. Press Ctrl K to find a page, or scan PO-1187 to

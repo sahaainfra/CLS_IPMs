@@ -1,3 +1,7 @@
+import { QRCodeSVG } from "qrcode.react";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import sharp from "sharp";
 import { sitePhoto } from "../seeds/demo/site-photo.js";
 import { test, expect } from "@playwright/test";
 test("photo capture, attach and local save", async ({ page, context }) => {
@@ -47,8 +51,19 @@ everySize("Server scan", async (page, w) => {
   await sheet.getByText("Scan code", { exact: true }).click();
   await sheet.getByLabel("Record code").fill("GRN-101");
   await review(page, w, "capture-code", "dialog button");
-  await sheet.getByText("Use code").click();
-  await expect(page).toHaveURL(/inventory\/grn.*GRN-101/);
+  if (w === 390 || w === 1280) {
+    const svg = renderToStaticMarkup(
+      createElement(QRCodeSVG, { value: "GRN-101", size: 256, marginSize: 4 }),
+    );
+    await sheet
+      .locator("input[type=file]")
+      .setInputFiles({
+        name: "delivery-qr.png",
+        mimeType: "image/png",
+        buffer: await sharp(Buffer.from(svg)).png().toBuffer(),
+      });
+  } else await sheet.getByText("Use code").click();
+  await expect(page).toHaveURL(/inventory\/grn.*GRN-101/, { timeout: 15000 });
   const image = {
     name: "delivery.jpg",
     mimeType: "image/jpeg",

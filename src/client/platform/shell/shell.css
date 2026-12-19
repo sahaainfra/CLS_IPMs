@@ -276,7 +276,7 @@ html:has(.frame.xl) {
   margin: auto;
   padding: 12px var(--page-inset);
 }
-.frame .homeStats button:nth-child(-n + 2) strong,
+.frame .homeStats button:nth-child(2) strong,
 .frame .danger,
 .quickGrid strong {
   color: var(--error);
@@ -806,4 +806,36 @@ body:has(dialog[open]) {
 .frame .menuList button.plain {
   min-width: 44px;
   min-height: 44px;
+}
+.homeExtras {
+  margin-top: var(--section-gap);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+}
+.homeExtras > :is(h2, .wfInbox) {
+  width: 100%;
+}
+.homeStats .muted {
+  font-size: 0.75rem;
+}
+.frame .quickGrid :is(b, .muted) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.frame .quickGrid button {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .frame .phoneModules {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .frame .desktopModules {
+    display: none;
+  }
+}
+.frame .panelHead .plain {
+  min-width: 44px;
 }

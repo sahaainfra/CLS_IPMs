@@ -11,6 +11,7 @@ export function KpiRow({ tiles, follow, t }) {
         >
           {t(tile.labelKey)}
           <strong>{tile.value ?? "—"}</strong>
+          {tile.reason && <span className="muted">{t(tile.reason)}</span>}
         </button>
       ))}
     </div>
