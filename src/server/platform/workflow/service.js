@@ -1,5 +1,6 @@
+import { review } from "./upgrades.js";
 import { dispatch } from "../events/index.js";
-import {signoffTitle} from "../../modules/hr/designations.js";
+import { signoffTitle } from "../../modules/hr/designations.js";
 import { handleRevision, resubmissionContext } from "../revisions/events.js";
 import { repository } from "./repository.js";
 import { documentChains, applies } from "./chains.js";
@@ -81,7 +82,7 @@ export function workflow(deps) {
     check(row, 404, "Document not found");
     return describe(actor, read(actor, row.id));
   }
-  function describe(actor, d) {
+  function describe(actor, d, light = false) {
     const log = history(d.id),
       cycle = d.cycle,
       events = log.filter((h) => h.cycle === cycle);
@@ -135,7 +136,7 @@ export function workflow(deps) {
     const allowed = can(actor, "workflow.protocol.act", {
       projectId: scope(d),
     });
-    return {
+    const result = {
       instanceId: d.id,
       details: workflowResolvers[d.doc_type]?.details?.(d),
       taskId: task?.id ?? null,
@@ -163,6 +164,17 @@ export function workflow(deps) {
         d.status === "SUBMITTED" &&
         !events.some((e) => e.seq > 0),
     };
+    if (light) {
+      if (
+        one(
+          "SELECT 1 FROM wf_queries WHERE task_id=? AND answer IS NULL",
+          task?.id ?? null,
+        )
+      )
+        result.canAct = [];
+      return result;
+    }
+    return review(deps, actor, d).describe(result);
   }
   function signoff(actor, doc) {
     const { generatedBy, steps, status, instanceId, history, cycle } = protocol(
@@ -180,7 +192,16 @@ export function workflow(deps) {
           actor.companyId,
           userId,
         );
-        return { ...step, designation: signoffTitle(db,actor.companyId,userId,repo.instance(instanceId).project_id,staff?.designation || step.label) };
+        return {
+          ...step,
+          designation: signoffTitle(
+            db,
+            actor.companyId,
+            userId,
+            repo.instance(instanceId).project_id,
+            staff?.designation || step.label,
+          ),
+        };
       });
     return {
       generatedBy,
@@ -212,7 +233,7 @@ export function workflow(deps) {
     )) {
       if ((projectId && projectId !== d.project_id) || !visible(actor, d))
         continue;
-      const p = describe(actor, d);
+      const p = describe(actor, d, true);
       if (
         (status === "waiting" && !p.canAct.length) ||
         (status === "sent-back" && !p.canResubmit)
@@ -293,7 +314,7 @@ export function workflow(deps) {
     // Synchronous module handlers participate in this transaction.
     handleRevision(deps, actor, d, payload);
     workflowResolvers[d.doc_type]?.onDecision?.(actor, d);
-    dispatch(deps,actor,message,payload,d);
+    dispatch(deps, actor, message, payload, d);
     if (onWorkflowEvent) {
       onWorkflowEvent(name, payload);
       run("UPDATE wf_outbox SET delivered_at=? WHERE id=?", at, message.id);
@@ -360,7 +381,13 @@ export function workflow(deps) {
       submitted_by: actor.userId,
       maker_name: actor.name,
       maker_role_code: role.code,
-      maker_designation: signoffTitle(db,actor.companyId,actor.userId,projectId,actor.designation),
+      maker_designation: signoffTitle(
+        db,
+        actor.companyId,
+        actor.userId,
+        projectId,
+        actor.designation,
+      ),
       cycle: 1,
       status: "SUBMITTED",
       context: JSON.stringify({
@@ -421,7 +448,41 @@ export function workflow(deps) {
         422,
         "Approval chain is empty",
       );
-      return record(actor, d, null, "submit", null, null, at);
+      const upgrade = review(deps, actor, d);
+      upgrade.capture();
+      const result = record(actor, d, null, "submit", null, null, at);
+      const version = upgrade.lane();
+      if (!version) return result;
+      const task = current(d.id);
+      const auto = {
+        ...actor,
+        name: "Approved by rule",
+        userId: "rule:" + version,
+      };
+      const status = advance(auto, d, task.seq, at);
+      check(status === "SUBMITTED", 422, "Human final approval required");
+      run(
+        "UPDATE wf_tasks SET action='approve',comment=?,updated_at=?,updated_by=?,version=version+1 WHERE id=?",
+        "Rule " + version,
+        at,
+        auto.userId,
+        task.id,
+      );
+      run(
+        "UPDATE wf_instances SET version=version+1,updated_by=? WHERE id=?",
+        auto.userId,
+        d.id,
+      );
+      record(
+        auto,
+        repo.instance(d.id),
+        d,
+        "approve",
+        task,
+        "Rule " + version,
+        at,
+      );
+      return describe(actor, repo.instance(d.id));
     });
   }
   function write(actor, key, request, operation) {
@@ -448,7 +509,7 @@ export function workflow(deps) {
     };
     return db.isTransaction ? execute() : transaction(db, execute);
   }
-  function transition(actor, id, kind, body, key) {
+  function transition(actor, id, kind, body, key, session) {
     authorize(actor, "protocol.act");
     const [action, comment] = kind === "act" ? parseAction(body) : [kind, null];
     const task =
@@ -456,70 +517,121 @@ export function workflow(deps) {
     if (kind === "act") check(task, 404, "Task not found");
     const original = read(actor, task?.instance_id ?? id);
     authorize(actor, "protocol.act", scope(original));
-    return write(actor, key, [kind, id, action, comment], () => {
-      const before = read(actor, original.id),
-        d = { ...before },
-        pending = current(d.id);
-      const p = describe(actor, d),
-        at = now();
-      if (kind === "act") {
-        check(pending?.id === id, 409, "Task already closed");
-        check(p.canAct.includes(action), 403, "Not eligible to act");
-      } else
-        check(
-          kind === "resubmit"
-            ? p.canResubmit
-            : kind === "withdraw" &&
-                (p.canWithdraw ||
-                  (p.canResubmit && JSON.parse(d.context).revision?.id)),
-          403,
-          "Action not allowed",
+    const extra = review(deps, actor, original);
+    const factor =
+      action === "approve" &&
+      current(original.id)?.id === id &&
+      !one(
+        "SELECT id FROM wf_requests WHERE company_id=? AND created_by=? AND request_key=?",
+        actor.companyId,
+        actor.userId,
+        key ?? null,
+      )
+        ? extra.verify(session)
+        : null;
+    return write(
+      actor,
+      key,
+      [kind, id, action, comment, body?.lines, body?.conditions],
+      () => {
+        const before = read(actor, original.id),
+          d = { ...before },
+          pending = current(d.id);
+        const p = describe(actor, d),
+          at = now();
+        if (kind === "act") {
+          check(pending?.id === id, 409, "Task already closed");
+          check(p.canAct.includes(action), 403, "Not eligible to act");
+          if (factor) extra.save("wf_factor_checks", { used: 1 }, factor);
+          if (action === "approve") extra.decide(body);
+          extra.remarks();
+        } else
+          check(
+            kind === "resubmit"
+              ? p.canResubmit
+              : kind === "withdraw" &&
+                  (p.canWithdraw ||
+                    (p.canResubmit && JSON.parse(d.context).revision?.id)),
+            403,
+            "Action not allowed",
+          );
+        run(
+          "UPDATE wf_tasks SET action=?,comment=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?",
+          action,
+          comment,
+          actor.userId,
+          at,
+          pending.id,
         );
-      run(
-        "UPDATE wf_tasks SET action=?,comment=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?",
-        action,
-        comment,
-        actor.userId,
-        at,
-        pending.id,
-      );
-      if (action === "return") {
-        d.status = "RETURNED";
-        insert("tasks", actor, at, {
-          instance_id: d.id,
-          cycle: d.cycle,
-          seq: 0,
-          role: d.maker_role_code,
-          assignee: d.submitted_by,
-        });
-      } else if (action === "reject") d.status = "REJECTED";
-      else if (action === "withdraw") d.status = "WITHDRAWN";
-      else {
-        if (action === "resubmit") {
-          resubmissionContext(deps, actor, d);
-          d.cycle++;
+        if (action === "return") {
+          d.status = "RETURNED";
+          insert("tasks", actor, at, {
+            instance_id: d.id,
+            cycle: d.cycle,
+            seq: 0,
+            role: d.maker_role_code,
+            assignee: d.submitted_by,
+          });
+        } else if (action === "reject") d.status = "REJECTED";
+        else if (action === "withdraw") d.status = "WITHDRAWN";
+        else {
+          if (action === "resubmit") {
+            resubmissionContext(deps, actor, d);
+            d.cycle++;
+            review(deps, actor, d).capture();
+          }
+          d.status = advance(actor, d, task?.seq ?? 0, at);
         }
-        d.status = advance(actor, d, task?.seq ?? 0, at);
-      }
-      run(
-        "UPDATE wf_instances SET amount=?,context=?,status=?,cycle=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?",
-        d.amount,
-        d.context,
-        d.status,
-        d.cycle,
-        actor.userId,
-        at,
-        d.id,
+        run(
+          "UPDATE wf_instances SET amount=?,context=?,status=?,cycle=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?",
+          d.amount,
+          d.context,
+          d.status,
+          d.cycle,
+          actor.userId,
+          at,
+          d.id,
+        );
+        return record(
+          actor,
+          repo.instance(d.id),
+          before,
+          action,
+          task,
+          comment,
+          at,
+        );
+      },
+    );
+  }
+  function interact(actor, id, action, body, key, session) {
+    const instance =
+      action === "seen"
+        ? id
+        : one(
+            "SELECT instance_id FROM " +
+              (action === "answer" ? "wf_queries" : "wf_tasks") +
+              " WHERE id=? AND company_id=?",
+            id,
+            actor.companyId,
+          )?.instance_id;
+    check(instance, 404, "Record not found");
+    const d = read(actor, instance),
+      p = describe(actor, d),
+      r = review(deps, actor, d);
+    if (action !== "answer")
+      check(
+        p.canAct.length && (action === "seen" || p.taskId === id),
+        403,
+        "Not eligible",
       );
-      return record(
-        actor,
-        repo.instance(d.id),
-        before,
-        action,
-        task,
-        comment,
-        at,
-      );
+    if (action === "factor") return r.factor(body.code, session);
+    return write(actor, key, [action, id, body], () => {
+      if (action === "seen") r.seen();
+      else if (action === "query") r.ask(body, visible);
+      else if (action === "answer") r.answer(id, body);
+      else check(false);
+      return describe(actor, d);
     });
   }
   function definitions(actor) {
@@ -577,6 +689,7 @@ export function workflow(deps) {
     });
   }
   return {
+    interact,
     idempotent: write,
     submit,
     transition,

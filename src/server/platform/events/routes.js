@@ -57,7 +57,9 @@ export function readEvents(deps, actor, path, q = {}) {
     return list("ntf_approval_alerts").filter((r) => {
       if (!visible(r.project_id)) return false;
       try {
-        flow.describe(actor, r.instance_id);
+        const doc=flow.describe(actor, r.instance_id);
+        if(doc.status==="APPROVED"&&doc.review?.conditions.some(x=>x.cycle===doc.cycle))
+          r.label="Approved with conditions";
         return true;
       } catch (e) {
         if ([403, 404].includes(e.status)) return false;

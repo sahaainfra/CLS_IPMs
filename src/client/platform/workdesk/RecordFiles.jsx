@@ -1,4 +1,5 @@
-import {SharePhoto} from "../messages/Thread";
+import { Voice } from "../../modules/updates/Voice";
+import { SharePhoto } from "../messages/Thread";
 import { useEffect, useRef, useState } from "react";
 import { Plus, FileText, MapPin } from "lucide-react";
 import { PhotoField } from "../forms/capture";
@@ -93,6 +94,9 @@ function AddProof({ actor, context, language, kind, close }) {
             />
           ))}
         </div>
+        {["wf_instance", "hr_cover"].includes(context.entityType) && (
+          <Voice {...{ receive, context, language }} />
+        )}
         {attachment?.photo && (
           <img src={attachment.photo} alt={attachment.file.name} />
         )}
@@ -136,7 +140,9 @@ export function usePhotoQueue(actor, project) {
             set(
               rows.filter(
                 (i) =>
-                  !i.punch && !i.dayClose && i.file.type.startsWith("image/") &&
+                  !i.punch &&
+                  !i.dayClose &&
+                  i.file.type.startsWith("image/") &&
                   (!project || i.facts.projectId === project),
               ),
             );
@@ -193,7 +199,7 @@ export function QueueItems({ items, t }) {
     </div>
   ));
 }
-export function Grid({ query, language, record = false, actor=null }) {
+export function Grid({ query, language, record = false, actor = null }) {
   const t = words(language);
   const [preview, view] = useState(null),
     [target, remove] = useState(null),
@@ -262,8 +268,14 @@ export function Grid({ query, language, record = false, actor=null }) {
                 <a href={file.downloadUrl} download={file.name}>
                   {file.name}
                 </a>
-                {record && actor?.permissions.includes("core.file.attach") && actor.flags.includes("ff.ui.p0307") && m.created_by===actor.userId && m.project_id && m.taken_at && file.previewUrl && <SharePhoto actor={actor} file={file}/>}
- {record && file.canRemove && (
+                {record &&
+                  actor?.permissions.includes("core.file.attach") &&
+                  actor.flags.includes("ff.ui.p0307") &&
+                  m.created_by === actor.userId &&
+                  m.project_id &&
+                  m.taken_at &&
+                  file.previewUrl && <SharePhoto actor={actor} file={file} />}
+                {record && file.canRemove && (
                   <button
                     onClick={() => {
                       fail(false);
@@ -346,7 +358,7 @@ export function RecordFiles({
           close={() => open(false)}
         />
       )}
-      <Grid {...{ query, language,actor }} record />
+      <Grid {...{ query, language, actor }} record />
     </section>
   );
 }

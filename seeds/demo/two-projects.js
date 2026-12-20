@@ -342,7 +342,7 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
         const key =
           "demo-leave-" + projectId + (personal ? "-draft" : "-approved");
         const draft = writeRequest(
-          deps,
+          { ...deps, historicalSeed:true },
           hr,
           "leave:create",
           {
@@ -364,7 +364,7 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
         if (!personal && !reviewed("HR_WORK", draft.id))
           approveDocument(
             writeRequest(
-              deps,
+              {...deps,historicalSeed:true},
               maker,
               "leave:submit",
               { projectId, version: 1 },

@@ -1,3 +1,4 @@
+import { standard } from "../../modules/updates/dashboard.js";
 import { can } from "../authz/index.js";
 
 function requireHome(condition, status, message) {
@@ -16,7 +17,10 @@ export function parseProjectId(projectId = "all") {
 
 // Section providers receive the authorised scope before any query is run.
 // Each tile gets its own (possibly narrower) scope and is lazy.
-export function buildHome(actor, { module, projectId = "all", sections }) {
+export function buildHome(
+  actor,
+  { module, projectId = "all", sections, deps = undefined, view = "" },
+) {
   requireHome(actor?.userId && actor.companyId, 401, "Sign in required");
   const permission = sections.permission ?? module + ".home.view";
   requireHome(can(actor, permission), 403, "Home access denied");
@@ -54,7 +58,7 @@ export function buildHome(actor, { module, projectId = "all", sections }) {
       value: resolve(tile.value, { ...scope, projects }),
     });
   }
-  return {
+  const result = {
     ...data.extra,
     module,
     projects: selected,
@@ -64,4 +68,6 @@ export function buildHome(actor, { module, projectId = "all", sections }) {
     chart: resolve(data.chart) ?? null,
     asOf: scope.asOf,
   };
+  if (deps) result.standard = standard(deps, actor, result, view);
+  return result;
 }

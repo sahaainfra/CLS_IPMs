@@ -1,3 +1,4 @@
+import {leaveDecision,duties} from "../updates/cover.js";
 import { attendanceFile } from "./evidence.js";
 import { assign } from "./designations.js";
 import { requireLeaveOpen } from "./periods.js";
@@ -196,7 +197,12 @@ export function withHr(deps) {
         },
       },
       HR_WORK: {
-        onDecision: (actor, d) => applyRequest(deps, actor, d),
+        details:d=>{
+          const cover=deps.db.prepare("SELECT u.name,h.person,h.notes,h.state FROM hr_covers h JOIN iam_users u ON u.id=h.substitute AND u.company_id=h.company_id WHERE h.company_id=? AND h.request_id=? AND h.state<>'Cancelled'").get(d.company_id,d.doc_id);
+          if(cover)cover.moves=duties(deps,{companyId:d.company_id},d.project_id,cover.person).map(r=>r.title);
+          return {...deps.db.prepare("SELECT title,reference,start_on,end_on,quantity_milli FROM hr_work WHERE company_id=? AND id=?").get(d.company_id,d.doc_id),cover}
+        },
+        onDecision: (actor,d)=>{applyRequest(deps,actor,d);leaveDecision(deps,actor,d)},
         chain: "HR_WORK",
         canView(actor, id, projectId) {
           return (
@@ -488,6 +494,7 @@ export const hr = {
   code: "hr",
   routePrefix: "/hr",
   tables: [
+    "hr_covers", "hr_cover_items",
     "hr_people",
     "hr_attendance",
     "hr_work",

@@ -30,3 +30,29 @@ export async function bigEnough(page) {
   );
   expect(small).toEqual([]);
 }
+
+export async function tileMatchesList(
+  page,
+  tile,
+  rows = page.locator(".peopleGrid article"),
+) {
+  const count = Number(
+    (await tile.locator("strong").innerText()).replaceAll(",", ""),
+  );
+  expect(Number.isInteger(count)).toBe(true);
+  await tile.click();
+  await expect(rows).toHaveCount(count);
+}
+export async function updateView(page, w, n, name) {
+  for (const xl of [true, false]) {
+    await page
+      .locator(".frame")
+      .evaluate((el, value) => el.classList.toggle("xl", value), xl);
+    await noOverflow(page);
+    await bigEnough(page);
+  }
+  if (process.env.UPDATE_SHOTS)
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/051" + n + "/" + name + "-" + w + ".png",
+    });
+}

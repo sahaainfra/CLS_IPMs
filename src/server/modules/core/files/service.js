@@ -166,7 +166,7 @@ export function files(deps) {
     }
   }
   function describe(actor, f) {
-    const photo = f.mime !== "application/pdf";
+    const photo = f.mime.startsWith("image/");
     const meta = metadata(f.id);
     const name =
       one(
@@ -211,7 +211,7 @@ export function files(deps) {
     );
     const f = file(actor, id);
     check(canRead(actor, f, variant==="preview"), 403, "File access denied");
-    check(variant === "original" || f.mime !== "application/pdf", 404);
+    check(variant === "original" || f.mime.startsWith("image/"), 404);
     return {
       bytes: disk.read(id, variant),
       name: metadata(id).purpose === "ID_PROOF" ? "Document" : f.name,

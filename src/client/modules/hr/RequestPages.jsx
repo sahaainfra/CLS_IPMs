@@ -43,6 +43,10 @@ function Editor({ data, page, save, busy, go, t, refresh, cancel }) {
     r ? p.code === r.project : p.create,
   );
   const [projectId, select] = useState(sites[0].code);
+  const [code, pick] = useState(r?.person || "");
+  const employee = data.employees.find(
+    (e) => e.project === projectId && e.code === code,
+  );
   const [error, setError] = useState("");
   const kind = kinds[page];
   function submit(e) {
@@ -71,7 +75,10 @@ function Editor({ data, page, save, busy, go, t, refresh, cancel }) {
         <select
           value={projectId}
           disabled={!!r}
-          onChange={(e) => select(e.target.value)}
+          onChange={(e) => {
+            select(e.target.value);
+            pick("");
+          }}
         >
           {sites.map((p) => (
             <option key={p.code}>{p.code}</option>
@@ -83,6 +90,7 @@ function Editor({ data, page, save, busy, go, t, refresh, cancel }) {
         <select
           key={projectId}
           name="person"
+          onChange={(e) => pick(e.target.value)}
           defaultValue={r?.person || ""}
           required
         >
@@ -96,6 +104,39 @@ function Editor({ data, page, save, busy, go, t, refresh, cancel }) {
             ))}
         </select>
       </label>
+      {page === 30 && employee?.choices?.length > 0 && (
+        <fieldset key={projectId + code}>
+          <legend>
+            {t("What will move")} · {employee.moves.length}
+          </legend>
+          <label>
+            {t("Leave cover")}
+            <select
+              name="cover"
+              required={!!employee.moves.length}
+              defaultValue={r?.cover?.substitute || ""}
+            >
+              <option value="">—</option>
+              {employee.choices.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} · {c.designation}
+                </option>
+              ))}
+            </select>
+          </label>
+          {employee.moves.map((m) => (
+            <label key={m.id}>
+              {m.title} · {t("Handover note")}
+              {employee.handover && (
+                <textarea
+                  name={"note-" + m.id}
+                  defaultValue={JSON.parse(r?.cover?.notes || "{}")[m.id] || ""}
+                />
+              )}
+            </label>
+          ))}
+        </fieldset>
+      )}
       {page === 30 && (
         <label>
           {t("Leave type")}
@@ -274,6 +315,16 @@ export function RequestPages(props) {
         </h2>
         <p>{row.meta}</p>
         <p>{r.reason}</p>
+        {r.editable && data.checklist?.length > 0 && (
+          <p>
+            {t("Checklist")} · {data.checklist.map((c) => c.item).join(", ")}
+          </p>
+        )}
+        {r.cover && (
+          <p>
+            {t("Leave cover")} · {r.cover.state}
+          </p>
+        )}
         <div className="chips">
           {r.editable && (
             <>

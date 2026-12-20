@@ -462,6 +462,9 @@
     "PLANTMGR",
     "EST"
   ],
+  "ui.profile.team.view": ["PM","PD","DIR","HRMGR"],
+  "core.misclose.view": ["HRMGR","PM","PD","ACCMGR","ACC","CFO","DIR","COMMGR","PCMGR","PROCMGR","PAY"],
+  "core.misclose.admin": ["DIR"],
   "core.posting.view": ["ACCMGR","CFO","DIR"],
   "ui.agentic.team": ["PM","PD","DIR","HRMGR"],
   "ui.agentic.project": ["PM","PD","DIR"],

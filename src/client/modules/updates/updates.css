@@ -1,0 +1,211 @@
+.updates,
+.updates .stack,
+.updates form,
+.updates label {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+.updates :is(div, section, details, article, aside, span) {
+  min-width: 0;
+  max-width: 100%;
+}
+.updates .split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  align-items: start;
+  gap: var(--section-gap);
+}
+.updates .band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.updates .band > * {
+  flex: 1 1 auto;
+}
+.frame .updates :is(select, textarea, input, summary, button, a) {
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  align-content: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.updates summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.updates :is(select, input, textarea) {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  width: 100%;
+}
+.updates .entry {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 5px;
+}
+.updates .warn {
+  color: var(--error);
+  font-weight: 600;
+}
+.updates .tag,
+.updates button[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  color: var(--text-link);
+  border-radius: 8px;
+  padding: 5px;
+}
+.updates .updateCount {
+  display: grid;
+  flex: 1 1 58px;
+  background: var(--bg-hover);
+  padding: 7px;
+  border-radius: 8px;
+}
+.updates .updateCount b {
+  display: block;
+  font-size: 1.1rem;
+}
+.updates .badgeName {
+  background: var(--brand-primary-tint);
+  color: var(--text-link);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  font-weight: 700;
+  flex: none;
+}
+.updates .tiles {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+}
+.updates .numberRow {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.updates .tiles button {
+  text-align: left;
+  display: grid;
+  gap: 5px;
+  padding: 9px;
+}
+.updates .tiles button[aria-pressed="true"] {
+  border: 2px solid var(--text-link);
+}
+.updates .phoneAction button {
+  min-height: 48px;
+}
+.updates progress {
+  accent-color: var(--text-link);
+  max-width: 100%;
+  height: 7px;
+}
+.updates .panel {
+  padding: 10px;
+}
+.updates dialog {
+  width: min(94%, 420px);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.updates .profileGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  align-items: start;
+  gap: var(--section-gap);
+}
+.updates .profileGrid > section {
+  scroll-margin-top: 100px;
+}
+.updates .profileGrid > section[data-left="true"] {
+  grid-column: 1;
+}
+.updates .profileGrid > section[data-left="false"] {
+  grid-column: 2;
+}
+.updates .profileGrid {
+  grid-auto-flow: dense;
+}
+.updates .alertStrip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.frame .updates .alertStrip button {
+  font-size: 0.84rem;
+  text-align: left;
+  flex: 1 1 135px;
+}
+.updates .dayLine {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.updates .dayLine small {
+  margin-right: auto;
+}
+.updates .records {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--edge);
+}
+@media (max-width: 900px) {
+  .updates .split,
+  .updates .profileGrid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .updates .band button {
+    font-size: 0.82rem;
+    padding: 6px;
+  }
+  .updates .profileGrid > section[data-section="agentic"] {
+    order: -1;
+  }
+  .updates .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .frame .updates h1 {
+    font-size: 1.15rem;
+  }
+  .frame .updates h2 {
+    font-size: 1rem;
+  }
+  .updates dialog {
+    margin: auto auto 0;
+  }
+}
+.updates .resultNote {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.updates .webAct button {
+  width: 100%;
+}
+@media (max-width: 767px) {
+  .updates .webAct {
+    display: none;
+  }
+}

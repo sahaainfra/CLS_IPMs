@@ -1,3 +1,4 @@
+import { assignment } from "./repository.js";
 import { randomUUID } from "node:crypto";
 import { can, identity } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -208,8 +209,8 @@ export function readAgentic(deps, a, q = {}) {
       .all(c, project);
     for (const item of own) {
       const s = JSON.parse(state.get(c, item.id)?.details ?? "{}");
-      const delegated = s.until >= today ? s.delegate : null;
-      const ownerId = delegated || item.user_id,
+      const info = assignment(db, item, today);
+      const ownerId = info.ownerId,
         reviewerId =
           s.reviewerId ||
           (pm?.id !== ownerId
@@ -218,7 +219,10 @@ export function readAgentic(deps, a, q = {}) {
       const review = reviewerId === me && (s.stage === "Waiting" || s.helpAt);
       if (
         !can(a, item.permission, target) ||
-        ((!team || !q.scope || q.scope === "me") && ownerId !== me && !review)
+        ((!team || !q.scope || q.scope === "me") &&
+          ownerId !== me &&
+          !review &&
+          !(info.covering && item.user_id === me))
       )
         continue;
       const owner = roster.find((p) => p.id === ownerId);
@@ -229,8 +233,10 @@ export function readAgentic(deps, a, q = {}) {
         .all(c, item.id);
       rows.push({
         ...s,
+        ...info,
         id: item.id,
         native: true,
+        permission: item.permission,
         project,
         title: item.title,
         detail: item.detail,
@@ -246,7 +252,11 @@ export function readAgentic(deps, a, q = {}) {
         history,
         completedAt: item.completed_at,
         waitingOnMe: !!review,
-        editable: ownerId === me || team,
+        editable:
+          (ownerId === me || (team && !info.covering)) &&
+          !item.id.startsWith("accept:") &&
+          !item.id.startsWith("close:") &&
+          !item.id.startsWith("query:"),
         canReview: reviewerId === me && ownerId !== me,
         canAssign: team,
       });

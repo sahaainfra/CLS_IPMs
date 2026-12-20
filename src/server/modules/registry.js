@@ -1,3 +1,4 @@
+import {mountUpdates} from "./updates/index.js";
 import {mountEvents} from "../platform/events/routes.js";
 import { pay } from "./pay/index.js";
 import { hr } from "./hr/index.js";
@@ -25,6 +26,7 @@ export const registry = [
     code: "core",
     routePrefix: "/health",
     tables: [
+    "mis_periods", "mis_close_items", "mis_submissions", "mis_escalations", "mis_snapshots", "mis_adjustments", "mis_defaults",
       "core_migrations",
       "ntf_approval_alerts","core_posting_queue","core_idempotency_keys",
       "core_companies",
@@ -61,6 +63,7 @@ export const registry = [
       const { db } = deps;
       mountRevisions(api, deps);
       mountEvents(api,deps);
+      mountUpdates(api,deps);
       mountNumbering(api, deps);
       mountSetup(api, deps);
       mountCoreHome(api, deps);

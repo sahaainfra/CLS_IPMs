@@ -1,0 +1,11 @@
+DELETE FROM ui_navigation_entries WHERE id='/mis-close' AND flag='ff.core.p0104';
+DELETE FROM core_feature_flags WHERE origin='20261220050700_monthly_close';
+DELETE FROM wf_definitions WHERE id='MIS_COMPANY:1';
+DELETE FROM wf_definitions WHERE id='MIS_PROJECT:1';
+DROP TABLE IF EXISTS mis_defaults;
+DROP TABLE IF EXISTS mis_adjustments;
+DROP TABLE IF EXISTS mis_snapshots;
+DROP TABLE IF EXISTS mis_escalations;
+DROP TABLE IF EXISTS mis_submissions;
+DROP TABLE IF EXISTS mis_close_items;
+DROP TABLE IF EXISTS mis_periods;

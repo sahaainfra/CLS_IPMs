@@ -1,4 +1,5 @@
 import {lazy,Suspense} from "react";
+const UpdatePages=lazy(()=>import("../../modules/updates/Pages"));
 const PersonalWork=lazy(()=>import("../../modules/ui/PersonalWork"));
 import { usePhotoQueue, QueueItems } from "../workdesk/RecordFiles";
 import { CaptureRecord, PhotoDetail } from "../workdesk/CaptureRecord";
@@ -563,6 +564,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           t={text}
         />
       );
+    if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><UpdatePages key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && ["/my-day","/agentic"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><PersonalWork key={key+path+scope} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(path==="/my-day" && new URLSearchParams(location.search).get("attendanceDemo")!=="on") return <h1>My Day</h1>;
     if (path === "/my-day")
@@ -906,7 +908,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           {!home && path !== "/my-day" && path !== chat && (
             <div className="crumb">
               <button onClick={() => go("/home")}>Home</button> /{" "}
-              {hrActive?.label ||
+              {({"/me":actor?.language==="te"?"నా వివరాలు":"My profile","/hr/cover":actor?.language==="te"?"సెలవు బాధ్యతలు":"Leave cover","/mis-close":actor?.language==="te"?"ఎంఐఎస్ ముగింపు":"MIS close"})[path] || hrActive?.label ||
                 active?.label ||
                 page?.name ||
                 target?.labelKey ||
@@ -948,6 +950,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           )}
           {modal === "Account" && (
             <>
+              {actor&&hasPath("/me")&&<button onClick={()=>go("/me")}>{actor.language==="te"?"నా వివరాలు":"My profile"}</button>}
               {!actor && (
                 <label>
                   Demo role

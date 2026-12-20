@@ -20,6 +20,8 @@ export const ui = {
   code: "ui",
   routePrefix: "/ui",
   tables: [
+    "ui_profile_records","ui_profile_layouts", "ui_reporting_lines",
+    "ui_home_samples", "ui_dashboard_downloads",
     "ui_work_items",
     "ui_agentic_state",
     "ui_agentic_changes",

@@ -10,6 +10,9 @@
 | ff.hr.p0701 | modules/hr/index.js | OFF | ON | ON | ON | OFF | OFF |
 | ff.pay.p0801 | Payroll register | OFF | ON | ON | ON | OFF | OFF |
 | ff.ui.p0311 | My Day | OFF | ON | ON | ON | OFF | OFF |
+| ff.ui.p0313 | My profile | OFF | ON | ON | ON | OFF | OFF |
+| ff.hr.p0702 | Leave cover | OFF | ON | ON | ON | OFF | OFF |
+| ff.core.p0104 | MIS close | OFF | ON | ON | ON | OFF | OFF |
 | ff.ui.p0312 | Agentic work management | OFF | ON | ON | ON | OFF | OFF |
 | ff.workflow.protocol | modules/workflow/index.js and workflow service | OFF | ON | ON | ON | OFF | OFF |
 | ff.core.revisions | modules/revisions and revision service | OFF | ON | ON | ON | OFF | OFF |

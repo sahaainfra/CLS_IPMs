@@ -639,6 +639,17 @@ export function WorkBoard({ data, actor, mode, choose, route, refresh, t }) {
         ...shape(r, t),
         meta: (
           <>
+            {r.native && r.newItem && !r.done && (
+              <span>
+                {t("New")} · {r.assignedBy} · {r.why}
+              </span>
+            )}
+            {r.covering && (
+              <span>
+                {t("Covering for")} {r.covering} · {t("Covered by")}{" "}
+                {r.coveredBy} · {r.note}
+              </span>
+            )}
             <span>
               {r.project} · {r.module} · {number(r.actual)}/{number(r.planned)}{" "}
               {r.unit}

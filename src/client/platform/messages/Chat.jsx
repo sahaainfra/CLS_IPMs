@@ -126,6 +126,13 @@ export function Chat({
               <h2>
                 {projectName} · {t("Project team")}
               </h2>
+              {data?.covering?.map((r, i) => (
+                <small key={i}>
+                  {r.name} ·{" "}
+                  {actor.language === "te" ? "బాధ్యత తీసుకున్నవారు" : "Covered by"}{" "}
+                  {r.substitute} · {r.end_on}
+                </small>
+              ))}
               {data?.members && (
                 <span className="muted">
                   {data.members.length} {t("people")} ·{" "}

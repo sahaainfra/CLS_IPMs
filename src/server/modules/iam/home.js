@@ -89,6 +89,7 @@ export function iamHome(deps, actor, projectId = "all", view = "home") {
     .all(actor.companyId)
     .filter((p) => can(actor, permission, { projectId: p.code }));
   return buildHome(actor, {
+    deps,view,
     module: "iam",
     projectId: projectId === "" ? "all" : projectId,
     sections: {

@@ -66,6 +66,7 @@ function chains(db, companyId) {
   );
 }
 export const reportPermissions = {
+  "hr-dashboard":"hr.employee.view","core-dashboard":"core.settings.view","iam-dashboard":"iam.user.view","turnaround":"workflow.protocol.view",
   sample: "core.settings.view",
   "project-register": "core.settings.view",
   projects: "proj.project.view",
@@ -191,7 +192,7 @@ export function reports(deps, actor) {
       const chain = applyVersions(deps, actor, chains(db, companyId))[
         ["project-register", "sample"].includes(reportKey)
           ? "projects"
-          : reportKey
+          : reportKey==="hr-dashboard"?"hr":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
       check(chain, 422, "Unknown chain");
       const generatedAt = new Date(clock()).toISOString(),
@@ -247,6 +248,8 @@ export function reports(deps, actor) {
           generatedAt,
           userId,
         );
+      if(reportKey.endsWith("-dashboard"))
+        db.prepare("INSERT INTO ui_dashboard_downloads(id,company_id,module,scope,as_of,filters,format,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)").run(id,companyId,reportKey.split("-")[0],project||"all",period,JSON.stringify(filters),extension,generatedAt,userId,generatedAt,userId);
       writeAudit(db, companyId, "core_report_signoffs", id, null, row, userId);
       return result;
     });

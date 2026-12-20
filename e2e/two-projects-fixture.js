@@ -28,7 +28,12 @@ export async function projectSession(page, user) {
 
 // A Vite build can change NODE_ENV inside a reused Playwright worker.
 // Restore it so later tests load matching React and renderer builds.
-export async function projectServer(password, deliver = () => {}, seed = seedFixture) {
+export async function projectServer(
+  password,
+  deliver = () => {},
+  seed = seedFixture,
+  clock = Date.now,
+) {
   const directory = mkdtempDisposableSync(join(tmpdir(), "cls-admin-"));
   const files = mkdtempDisposableSync(join(tmpdir(), "cls-file-test-"));
   const db = openDatabase(":memory:");
@@ -51,6 +56,7 @@ export async function projectServer(password, deliver = () => {}, seed = seedFix
     migrateUp(db);
     seed(db, password);
     const app = createApp({
+      clock,
       db,
       config: { mode: "test", demo: true, password, fileRoot: files.path },
       deliver,

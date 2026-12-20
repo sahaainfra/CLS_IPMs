@@ -1,3 +1,9 @@
+import { lazy, Suspense } from "react";
+const Overview = lazy(() =>
+  import("../../modules/updates/Dashboard").then((m) => ({
+    default: m.Overview,
+  })),
+);
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { ApiState } from "./ApiState";
@@ -152,6 +158,11 @@ function Dashboard({
           ))}
         </div>
       )}
+      {scoped && dashboard.standard && (
+        <Suspense fallback={null}>
+          <Overview data={dashboard} {...{ config, route }} top />
+        </Suspense>
+      )}
       <div className="stats">
         {visibleTiles(config, access).map((tile) => (
           <button
@@ -178,6 +189,12 @@ function Dashboard({
                     ? tile.values[index]
                     : tile.value(rows)}
             </strong>
+            {tile.compare && (
+              <small>
+                {t(tile.compare.word)} · {tile.compare.change} (
+                {tile.compare.previous})
+              </small>
+            )}
             {scoped && dashboard.projects.length > 1 && (
               <ProjectLegend dashboard={dashboard} values={tile.breakdown} />
             )}
@@ -185,6 +202,11 @@ function Dashboard({
           </button>
         ))}
       </div>
+      {scoped && dashboard.standard && (
+        <Suspense fallback={null}>
+          <Overview data={dashboard} {...{ config, route }} />
+        </Suspense>
+      )}
       {custom && <div className="phone mainTask">{action}</div>}
       <div className="columns">
         <WorkList

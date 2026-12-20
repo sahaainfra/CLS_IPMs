@@ -111,6 +111,22 @@ export function LaunchpadPage({
             : "things need you",
         )}
       </p>
+      {dashboard?.close && (
+        <button
+          className="panel"
+          style={{
+            minHeight: 44,
+            color: dashboard.close.late ? "var(--error)" : undefined,
+          }}
+          onClick={() => go("/mis-close")}
+        >
+          {language === "te" ? "నెల ముగింపు" : "Month close"} ·{" "}
+          {dashboard.close.period} · {dashboard.close.final}/
+          {dashboard.close.count} · {dashboard.close.dept_due} /{" "}
+          {dashboard.close.final_due}{" "}
+          {dashboard.close.late && " · " + dashboard.close.lines.join(" · ")}
+        </button>
+      )}
       <UploadBanner pending={pending} open={open} t={t} demo={!dashboard} />
       {dashboard ? (
         <KpiRow

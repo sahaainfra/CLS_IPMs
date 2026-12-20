@@ -1,5 +1,6 @@
 import { setupText } from "../../core/home/labels.js";
 const te = {
+ "Checklist":"తనిఖీ జాబితా","What will move":"మారే బాధ్యతలు","Leave cover":"సెలవు బాధ్యతలు","Handover note":"అప్పగింత గమనిక","Covering for":"బదులు బాధ్యత","Covered by":"బాధ్యత తీసుకున్నవారు","New":"కొత్తవి",
   "Worker documents":"కార్మికుల పత్రాలు",
   "I consent to saving my selfie with this attendance punch.":"ఈ హాజరుతో నా సెల్ఫీని భద్రపరచడానికి అంగీకరిస్తున్నాను.",
   "Waiting to sync":"సమకాలీకరణ కోసం వేచి ఉంది",

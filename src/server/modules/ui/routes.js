@@ -1,3 +1,4 @@
+import { closeSummary } from "../updates/dashboard.js";
 import { hrHome, hrHomePath } from "../hr/home.js";
 import { iamHome } from "../iam/home.js";
 import { coreHome, homePath } from "../core/home.js";
@@ -39,6 +40,12 @@ export function mountHome(api, deps, prefix) {
                 items: data.work.filter((r) => !r.done),
                 completedApprovals: data.work.filter(
                   (r) => r.done && r.kind === "approval",
+                ),
+                close: closeSummary(
+                  deps,
+                  req.actor,
+                  data.projects.map((p) => p.code),
+                  "ui",
                 ),
                 projects: data.projects,
                 tiles: data.tiles,

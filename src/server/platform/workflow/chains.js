@@ -23,6 +23,8 @@ const standard = [
   },
 ];
 export const chains = {
+  MIS_COMPANY: [{"code": "HRMGR", "role": "HRMGR", "label": "Department head"}, {"code": "DIR", "role": "DIR", "label": "Director"}],
+  MIS_PROJECT: [{"code": "PAY", "role": "PAY", "label": "Department in-charge"}, {"code": "HRMGR", "role": "HRMGR", "label": "Department head"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   HR_WORK: [
     { ...pm, label: "Manager" },
     { code: "HRMGR", role: "HRMGR", label: "HR" },

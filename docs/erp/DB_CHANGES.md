@@ -51,3 +51,8 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261220050000_ui_my_day | Add ff.ui.p0311 My Day navigation. | Export records before rolling back this addition. |
 | 20261220050100_ui_agentic | Add ff.ui.p0312 ui_agentic_links, ui_agentic_templates, ui_agentic_dismissals, ui_options, ui_agentic_state, ui_agentic_history, ui_agentic_closes, ui_agentic_views, ui_agentic_changes. | Export records before rolling back this addition. |
 | 20261220050200_shared_events | Add  core_posting_queue, core_idempotency_keys, ntf_approval_alerts. | Export records before rolling back this addition. |
+| 20261220050300_workflow_review | Add wf_line_decisions, wf_conditions, wf_queries, wf_cycle_snapshots, wf_submit_checklists, wf_seen, wf_remark_files, wf_factor_checks, wf_held_drafts, wf_policy_changes and two authority thresholds on wf_authority_limits. | Export new records before reversing the migration. |
+| 20261220050400_dashboard_standard | Add ui_home_samples, ui_dashboard_downloads. | Export new records before reversing the migration. |
+| 20261220050500_my_profile | Add ui_profile_layouts, ui_reporting_lines, ui_profile_records. | Export new records before reversing the migration. |
+| 20261220050600_leave_cover | Add hr_covers, hr_cover_items and instance_id and cover_id on wf_delegations. | Export new records before reversing the migration. |
+| 20261220050700_monthly_close | Add mis_periods, mis_close_items, mis_submissions, mis_escalations, mis_snapshots, mis_adjustments, mis_defaults. | Export new records before reversing the migration. |

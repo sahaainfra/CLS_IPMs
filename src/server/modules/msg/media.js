@@ -92,7 +92,20 @@ export function mediaService(deps) {
           throw e;
         }
       });
-    return { members, messages };
+    // Each project has one shared chat. Keep the existing access check for
+    // every member and derive temporary cover from the same dated HR record.
+    const day = new Date(clock()).toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    });
+    const covering = db
+      .prepare(
+        "SELECT u.name AS name, s.name AS substitute,h.end_on FROM hr_covers h JOIN iam_users u ON u.company_id=h.company_id AND u.id=h.person JOIN iam_users s ON s.company_id=h.company_id AND s.id=h.substitute WHERE h.company_id=? AND h.project_id=? AND h.state='Approved' AND ? BETWEEN h.start_on AND h.end_on AND h.deleted_at IS NULL",
+      )
+      .all(actor.companyId, projectId, day)
+      .filter(
+        (r) => members.includes(r.name) && members.includes(r.substitute),
+      );
+    return { members, messages, ...(covering.length ? { covering } : {}) };
   }
   function send(actor, projectId, body, key, owner) {
     guard(actor, projectId);

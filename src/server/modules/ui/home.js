@@ -101,7 +101,14 @@ export function uiHome(deps) {
                 }
               }
             }
-            const items = assignedItems(db, actor, code);
+            const items = assignedItems(
+              db,
+              actor,
+              code,
+              new Date(asOf).toLocaleDateString("en-CA", {
+                timeZone: "Asia/Kolkata",
+              }),
+            );
             for (const { permission, completed_at, ...item } of items) {
               if (!can(actor, permission, { projectId: code })) continue;
               const status = completed_at

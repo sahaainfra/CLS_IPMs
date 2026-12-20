@@ -16,7 +16,11 @@ export async function api(
     query = undefined,
   } = {},
 ) {
-  if (!/^\w[\w/-]*$/.test(path)) throw Error("Expected a relative API path");
+  if (
+    !/^\w[\w/-]*$/.test(path) &&
+    !/^ui\/agentic\/(?:suggestions\/)?[\w:-]+\/[\w-]+$/.test(path)
+  )
+    throw Error("Expected a relative API path");
   /** @type {Record<string,string>} */
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";

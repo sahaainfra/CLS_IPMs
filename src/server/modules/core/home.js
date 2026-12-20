@@ -108,6 +108,7 @@ export function coreHome(deps, actor, projectId = "all") {
     .all(actor.companyId)
     .filter((p) => can(actor, homePermission, { projectId: p.code }));
   return buildHome(actor, {
+    deps,
     module: "core",
     projectId: projectId === "" ? "all" : projectId,
     sections: {

@@ -58,6 +58,11 @@ export function workspace(deps, actor, projectId) {
         enabled(p.flag) &&
         (p.path !== "/core/home" || enabled("ff.core.setup")),
     );
+  // The employee dashboard and the IAM account editor are separate pages.
+  if (entries.some((page) => page.path === "/me")) {
+    const account = entries.find((page) => page.path === "/account/profile");
+    if (account) account.name = actor.language === "te" ? "ఖాతా వివరాలు" : "Account details";
+  }
   return { entries, projects, scope, enabled, allowed };
 }
 function context(deps, actor, projects, value) {

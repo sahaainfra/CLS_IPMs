@@ -105,6 +105,7 @@ export function hrHome(deps, actor, projectId = "all") {
     .all(actor.companyId)
     .filter((p) => can(actor, employee, { projectId: p.code }));
   return buildHome(actor, {
+    deps,
     module: "hr",
     projectId: projectId === "" ? "all" : projectId,
     sections: {

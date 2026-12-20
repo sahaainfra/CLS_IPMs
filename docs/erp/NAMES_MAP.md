@@ -1,6 +1,6 @@
 # CLS_IPMs names map
 
-Use the names below when applying subsequent prompts. This snapshot covers 051A through 051D. Read the registry and the migrations first when extending it.
+Use the names below when applying subsequent prompts. This snapshot covers 051A through 051I. Read the registry and the migrations first when extending it.
 
 ## Modules
 
@@ -8,8 +8,8 @@ Server modules live under `src/server/modules`. Import each module's index in `r
 
 | Location | Names |
 | --- | --- |
-| server | core, eng, hr, iam, msg, pay, proj, ui |
-| client | core, files, hr, iam, revisions, ui, workflow |
+| server | core, eng, hr, iam, msg, pay, proj, ui, updates |
+| client | core, files, hr, iam, revisions, ui, updates, workflow |
 | Future work | mdm, plant, rmc, est, ctr, bud, plan, fin, proc, inv, sub, site, qc, hse, bill, close, portal, bi, ai, admin, tst, bd |
 | Workflow | eng mounts at /api/v1/workflow. The future drawings module uses engg. |
 
@@ -28,6 +28,9 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.pay.p0801 | pay |
 | ff.ui.p0311 | ui |
 | ff.ui.p0312 | ui |
+| ff.ui.p0313 | ui |
+| ff.hr.p0702 | hr |
+| ff.core.p0104 | core |
 | ff.workflow.protocol | workflow |
 | ff.core.revisions | core |
 | ff.core.files | core |
@@ -36,7 +39,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 
 ## Permissions
 
-Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. The baseline has 76 original keys plus three work board keys and one posting key. For overlapping uses of `pay.run.view`, `pay.wage_run.view` and `pay.component.view`, use `pay.payroll.view` for reading and `pay.payroll.create` for creating. Add distinct permissions for new operations. Reserved keys below identify later modules.
+Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. The baseline has 76 original keys plus three work board keys plus one posting key, team profile access and two MIS keys. For overlapping uses of `pay.run.view`, `pay.wage_run.view` and `pay.component.view`, use `pay.payroll.view` for reading and `pay.payroll.create` for creating. Add distinct permissions for new operations. Reserved keys below identify later modules.
 
 | Key | Granted roles | Use |
 | --- | --- | --- |
@@ -110,6 +113,9 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | site.dpr.create | SE | Reserved |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
+| ui.profile.team.view | PM, PD, DIR, HRMGR | Current |
+| core.misclose.view | HRMGR, PM, PD, ACCMGR, ACC, CFO, DIR, COMMGR, PCMGR, PROCMGR, PAY | Current |
+| core.misclose.admin | DIR | Current |
 | ui.agentic.team | PM, PD, DIR, HRMGR | Current |
 | ui.home.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
 | ui.quality.view | DIR, QCMGR, QCE, PM, SE | Current |
@@ -182,6 +188,20 @@ Paths below use /api/v1. Service files are relative to src/server/platform. The 
 | registerFinalAct and workflow approvals | events/index.js | ntf_approval_alerts | /ui/approval-alerts |
 
 Use `idempotentRequired(deps, handler)` with a synchronous handler returning JSON. For a money event supply a source document, project, integer amount in paise, named tax split and posting date. Read module-specific queues with the module filter. Accounts picks up the rows in 291 and chat posts recorded alerts in 330.
+
+## Service extensions for 051E through 051I
+
+Use the existing module registries. The files in `src/server/modules/updates` extend the registered services. The application mounts these routes through the shared registry.
+
+| Feature | Integration |
+| --- | --- |
+| Approval review | The workflow resolver supplies details, lineRules and onLines. A fastLane resolver must supply a version and a check. It stays off until approved. See `src/server/platform/workflow/upgrades.js`. |
+| Dashboard | Pass deps to buildHome and retain server scope. ModuleHome uses the shared Overview component. Add the formula, destination filter and download permission for each new report. |
+| Employee profile | `registerProfileSection(code, fn)` in profile.js. Return permission and data scoped to the selected project. The employee page is /me. |
+| Leave cover | `registerCoverSource(code, fn)` in cover.js. Return duties with stable identifiers. Supply transfer and restore hooks for module-owned work. View /hr/cover. |
+| Monthly close | `registerCloseItem(spec)` in close.js. The check returns lines plus the figures that need freezing. Register a unique code for each item. View /mis-close. |
+| Settings | Managers request changes at /api/v1/workflow/options. WF_POLICY requires HR Manager and Director review. Calendar values use mis.close keys in core_parameters. |
+| Close alerts | mis.close.intimation records the intended recipient and delivery channels. Chat and email transports are future integrations. |
 
 ## Database and checks
 
