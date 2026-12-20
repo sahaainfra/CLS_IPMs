@@ -121,6 +121,7 @@ test("Rev 0 on approval, one open, return, resubmit and atomic supersession", ()
     2800,
   );
   approve(id);
+  assert.ok(db.prepare("SELECT 1 FROM wf_outbox WHERE event='core.revision.approved'").get());
   const [current, old] = service.history(maker, input("family", "family1"));
   assert.equal(current.inForce, true);
   assert.equal(current.approvers.length, 3);

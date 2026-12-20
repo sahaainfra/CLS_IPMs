@@ -24,7 +24,7 @@ test("compact layout keeps text branding and stable phone actions", async ({
       page.locator("header svg, aside .productName svg, .logo"),
     ).toHaveCount(0);
     await shot("login");
-    await page.goto("/src/client/platform/shell/");
+    await page.goto("/src/client/platform/shell/?attendanceDemo=on");
     await expect(page.locator(".homeList")).toBeVisible();
     await shot("home");
     const inset = await page

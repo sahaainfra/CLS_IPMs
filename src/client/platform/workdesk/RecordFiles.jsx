@@ -136,7 +136,7 @@ export function usePhotoQueue(actor, project) {
             set(
               rows.filter(
                 (i) =>
-                  !i.punch && i.file.type.startsWith("image/") &&
+                  !i.punch && !i.dayClose && i.file.type.startsWith("image/") &&
                   (!project || i.facts.projectId === project),
               ),
             );
@@ -162,7 +162,7 @@ function Queue({ actor, entityType, entityId, t }) {
             set(
               rows.filter(
                 (i) =>
-                  i.facts.entityType === entityType &&
+                  i.facts?.entityType === entityType &&
                   String(i.facts.entityId) === String(entityId),
               ),
             );

@@ -30,6 +30,11 @@ export async function request(
   return response.json();
 }
 export async function sendFile(item) {
+  if(item.dayClose){
+    const response=await fetch("/api/v1/ui/agentic/day-close",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":item.key,"X-Upload-Owner":item.owner},body:JSON.stringify(item.dayClose)});
+    if(!response.ok)throw Object.assign(Error("Day close failed"),{status:response.status});
+    return (await response.json()).data;
+  }
   const { file, facts, kind, caption, key, owner, punch, validTo } = item;
   if (punch) {
     const selfie = file ? await sendFile({ file, facts, key, owner }) : null;

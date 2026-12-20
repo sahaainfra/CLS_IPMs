@@ -1,3 +1,5 @@
+import {agenticRoutes} from "../src/server/modules/ui/agentic.js";
+import {eventRoutes} from "../src/server/platform/events/routes.js";
 import { payPath, payView } from "../src/server/modules/pay/index.js";
 import { hrRoutes } from "../src/server/modules/hr/routes.js";
 import { hrHomePath } from "../src/server/modules/hr/home.js";
@@ -69,6 +71,9 @@ for (const mod of registry)
 const expected = new Set(["get /health", "get " + previewPath]);
 assert.ok(Object.hasOwn(baseline, "proj.project.view"));
 expected.add("get " + projectPath);
+expected.add("get /ui/my-day");
+for(const [method,path] of agenticRoutes)expected.add(method+" "+path);
+for(const [path,key] of eventRoutes){ assert.ok(baseline[key]); expected.add("get "+path); }
 assert.ok(Object.hasOwn(baseline, payView));
 expected.add("get " + payPath);
 expected.add("get " + hrPath);

@@ -4,6 +4,8 @@ export const flags = [
   "ff.core.p0103",
   "ff.iam.p0203",
   "ff.ui.p0307",
+  "ff.ui.p0311",
+  "ff.ui.p0312",
   "ff.hr.p0701",
   "ff.pay.p0801",
   "ff.workflow.protocol",

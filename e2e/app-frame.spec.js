@@ -46,7 +46,6 @@ test("menu, search, navigation and roles", async ({ page }) => {
 });
 import { parseEnv } from "node:util";
 import { readFileSync } from "node:fs";
-import { everySize } from "./admin-checks";
 const password = parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD;
 everySize("Server navigation", async (page, w) => {
   const auth = await page.request.post("/api/v1/auth/login", {
@@ -252,4 +251,44 @@ everySize("Phone navigation", async (page, w) => {
             .top,
       ),
   ).toBeTruthy();
+});
+
+import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
+import { projectSession } from "./two-projects-fixture";
+import { usePersonalServer } from "./personal-fixture";
+test.describe("Personal workspace", () => {
+  usePersonalServer();
+  everySize("My day", async (page, w) => {
+    await projectSession(page, "mahesh.r");
+    await page.goto("/#/home?project=LVR-A");
+    if (w < 768) await page.locator(".bottom").getByText("My Day").click();
+    else await page.goto("/#/my-day?project=LVR-A");
+    await expect(page).toHaveURL(/#\/my-day/);
+    await expect(page.locator(".personal")).toContainText(
+      "Review site progress",
+    );
+    await expect(page.locator(".punch")).toHaveCount(0);
+    for (const xl of [true, false]) {
+      await page
+        .locator(".frame")
+        .evaluate((e, x) => e.classList.toggle("xl", x), xl);
+      await noOverflow(page);
+      await bigEnough(page);
+    }
+    if (process.env.CATCH_SHOTS)
+      await page.screenshot({
+        path: "audit-reports/fresh-ui/051B/my-day-" + w + ".png",
+      });
+    await projectSession(page, "suresh.k");
+    await page.context().grantPermissions(["geolocation"]);
+    await page
+      .context()
+      .setGeolocation({ latitude: 17.4, longitude: 78.48, accuracy: 10 });
+    await page.goto("/#/my-day?project=LVR-A");
+    await expect(page.locator(".punch")).toContainText("Inside site");
+    if (process.env.CATCH_SHOTS)
+      await page.screenshot({
+        path: "audit-reports/fresh-ui/051B/attendance-" + w + ".png",
+      });
+  });
 });

@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { identity } from "../../src/server/platform/authz/index.js";
+import { db, client, password, server, messages } from "./auth.js";
+export { db };
+export const deps = { db, config: { mode: "test", demo: true } };
+export const actor = (login) =>
+  identity(db, db.prepare("SELECT * FROM iam_users WHERE login=?").get(login));
+export async function login(user) {
+  const jar = new Map();
+  const auth = client(jar);
+  const grant = await auth("login", { user, password });
+  if (grant.challenge)
+    await auth("otp/verify", {
+      challenge: grant.challenge,
+      code: messages.at(-1).code,
+    });
+  return async (
+    path,
+    method = "GET",
+    body,
+    status = 200,
+    key = crypto.randomUUID(),
+  ) => {
+    const res = await fetch(
+      "http://127.0.0.1:" + server.address().port + "/api/v1/" + path,
+      {
+        method,
+        headers: {
+          cookie: [...jar.values()].join("; "),
+          "Content-Type": "application/json",
+          "Idempotency-Key": key,
+        },
+        body: JSON.stringify(body),
+      },
+    );
+    const json = await res.json();
+    assert.equal(
+      res.status,
+      status,
+      method + " " + path + " " + JSON.stringify(json.error),
+    );
+    return json.data;
+  };
+}

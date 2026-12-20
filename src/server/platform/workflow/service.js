@@ -1,3 +1,4 @@
+import { dispatch } from "../events/index.js";
 import {signoffTitle} from "../../modules/hr/designations.js";
 import { handleRevision, resubmissionContext } from "../revisions/events.js";
 import { repository } from "./repository.js";
@@ -292,6 +293,7 @@ export function workflow(deps) {
     // Synchronous module handlers participate in this transaction.
     handleRevision(deps, actor, d, payload);
     workflowResolvers[d.doc_type]?.onDecision?.(actor, d);
+    dispatch(deps,actor,message,payload,d);
     if (onWorkflowEvent) {
       onWorkflowEvent(name, payload);
       run("UPDATE wf_outbox SET delivered_at=? WHERE id=?", at, message.id);

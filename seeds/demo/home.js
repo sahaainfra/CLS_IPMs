@@ -10,7 +10,7 @@ export function seedHome(db, config) {
       "task",
       "Review site progress",
       "Check the Lakeview project summary",
-      1,
+      0,
     ],
     [
       "mahesh.r",

@@ -462,6 +462,10 @@
     "PLANTMGR",
     "EST"
   ],
+  "core.posting.view": ["ACCMGR","CFO","DIR"],
+  "ui.agentic.team": ["PM","PD","DIR","HRMGR"],
+  "ui.agentic.project": ["PM","PD","DIR"],
+  "ui.agentic.configure": ["DIR"],
   "core.audit.view": [
     "DIR",
     "CFO",

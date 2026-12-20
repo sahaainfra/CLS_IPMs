@@ -1,3 +1,5 @@
+import {lazy,Suspense} from "react";
+const PersonalWork=lazy(()=>import("../../modules/ui/PersonalWork"));
 import { usePhotoQueue, QueueItems } from "../workdesk/RecordFiles";
 import { CaptureRecord, PhotoDetail } from "../workdesk/CaptureRecord";
 import { useServerData, useSearch, useFavourites } from "./useNavigation";
@@ -561,6 +563,8 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           t={text}
         />
       );
+    if(actor && ["/my-day","/agentic"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><PersonalWork key={key+path+scope} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(path==="/my-day" && new URLSearchParams(location.search).get("attendanceDemo")!=="on") return <h1>My Day</h1>;
     if (path === "/my-day")
       return (
         <HrPage

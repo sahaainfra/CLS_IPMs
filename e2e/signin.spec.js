@@ -40,8 +40,9 @@ test("project-scoped home for Ramesh P", async ({ page }) => {
       "More",
     ]);
     await bar.getByText("My Day").click();
-    await expect(page.locator(".punch option")).toHaveCount(1);
-    await expect(page.getByLabel("Punch site")).toHaveValue("LVR-A");
+    await expect(page.locator("h1")).toHaveText("My Day");
+    await expect(page.getByRole("heading",{name:"Due today"})).toBeVisible();
+    await expect(page.getByLabel("Punch site")).toHaveCount(0);
   }
   await page.goto("/#/home?project=NH44-B");
   await expect(page.locator(".summary")).toContainText("Lakeview");
