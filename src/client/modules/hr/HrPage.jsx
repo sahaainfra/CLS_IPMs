@@ -1,237 +1,12 @@
 import { useState, Suspense } from "react";
 import { hr } from "./index";
-import { projects } from "../ui/home/homeConfig";
+
 import { roster } from "./people";
 import { Designations } from "./Directory";
 import { StaffPages } from "./StaffPages";
 import { hrText } from "./home/labels";
 import { PunchPage } from "./PunchPage";
-import { forms, links, samples, records, settings } from "./catalog";
-import { WorkList, Status } from "../../platform/workdesk/WorkList";
-import { StepBar } from "../../platform/workdesk/StepBar";
-import { filterRows } from "../../platform/workdesk/workFilters";
 import "./hr.css";
-function Draft({ page, route, go, save }) {
-  const [destination, ...fields] = forms[page];
-  const [error, set] = useState("");
-  return (
-    <form
-      className="panel padBox"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const data = Object.fromEntries(new FormData(e.currentTarget));
-        const { project, ...values } = data;
-        if (Object.values(values).some((v) => !String(v).trim()))
-          return set("Enter a value in each field.");
-        if (values.From > values.Until)
-          return set("End date must be on or after the start date.");
-        const record = {
-          id: crypto.randomUUID(),
-          page: destination,
-          title: hr[page].label,
-          project,
-          meta: Object.entries(values)
-            .map(
-              ([k, v]) =>
-                k +
-                " · " +
-                (k.includes("₹") ? Number(v).toLocaleString("en-IN") : v),
-            )
-            .join(" / "),
-          label: "Local draft",
-          status: "In progress",
-          date: "Draft",
-        };
-        if (save((s) => ({ ...s, drafts: [record, ...s.drafts] })))
-          go(hr[destination].path, "All", record.id, record.project);
-      }}
-    >
-      <h2>Details</h2>
-      <div className="fields">
-        <label>
-          Project
-          <select
-            name="project"
-            defaultValue={route.project || projects[0].code}
-          >
-            {projects.map((p) => (
-              <option key={p.code} value={p.code}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {fields.map((field) => {
-          const [key, type = "text"] = field.split(":");
-          return (
-            <label key={key}>
-              {key}
-              <input
-                name={key}
-                type={type}
-                min={type === "number" ? 0 : undefined}
-                required
-                maxLength={150}
-              />
-            </label>
-          );
-        })}
-      </div>
-      <p role="alert">{error}</p>
-      <div className="chips">
-        <button type="submit" className="primary">
-          Save draft
-        </button>
-        <button type="button" onClick={() => go(hr[destination].path)}>
-          Cancel
-        </button>
-      </div>
-      <p>For sample data only. This draft stays on this device.</p>
-    </form>
-  );
-}
-function Register({ route, page, store, go, authenticated, t }) {
-  const { chip, path, q, id, project } = route;
-  const rows = [
-    ...store.drafts.filter((r) => r.page === page),
-    ...samples[page].map((sample, i) => {
-      const [title, meta, label] = sample.split("|");
-      return {
-        title,
-        meta,
-        label,
-        project: projects[i].code,
-        id: page + "-" + i,
-        status: ["Done", "Active", "Valid", "Present"].includes(label)
-          ? "Done"
-          : ["Late", "Expired", "Urgent"].includes(label)
-            ? "Late"
-            : label === "Draft"
-              ? "In progress"
-              : "Waiting",
-        date: projects[i].short,
-      };
-    }),
-  ].filter(
-    (r) =>
-      (!project || project === r.project) &&
-      [r.title, r.meta, r.label]
-        .join(" ")
-        .toLowerCase()
-        .includes(q.toLowerCase()),
-  );
-  if (route.tab === "az") rows.sort((a, b) => a.title.localeCompare(b.title));
-  const filtered = filterRows(rows, chip);
-  const row = filtered.find((r) => r.id === id) || filtered[0];
-
-  function change(
-    query = q,
-    tab = route.tab,
-    selected = "",
-    status = chip,
-    replace = false,
-  ) {
-    go(
-      path,
-      status,
-      selected,
-      project,
-      { ...(query ? { q: query } : {}), ...(tab ? { tab } : {}) },
-      replace,
-    );
-  }
-  const detail = row && (
-    <div className="panel padBox detail">
-      <Status row={row} />
-      <h2>{row.title}</h2>
-      <dl className="facts">
-        <div>
-          <dt>Project</dt>
-          <dd>{projects.find((p) => p.code === row.project)?.name}</dd>
-        </div>
-        <div>
-          <dt>Reference</dt>
-          <dd>{row.number ?? row.id.slice(0, 8)}</dd>
-        </div>
-      </dl>
-      {row.meta}
-      {[7, 10, 28, 60, 67, 72, 76].includes(page) && (
-        <StepBar
-          steps={["Request", "Manager", "HR", "Done"]}
-          current={
-            row.step ??
-            (row.status === "Done" ? 3 : row.label === "Local draft" ? 0 : 1)
-          }
-        />
-      )}
-      {links[page]?.map((i) => (
-        <button key={i} onClick={() => go(hr[i].path, "All", "", row.project)}>
-          {hr[i].label}
-        </button>
-      ))}
-    </div>
-  );
-  return (
-    <>
-      <div className="hrGrid">
-        <input
-          type="search"
-          aria-label="Search records"
-          placeholder="Search records"
-          value={q}
-          onChange={(e) => change(e.target.value, route.tab, "", chip, true)}
-        />
-        <button
-          aria-pressed={route.tab === "az"}
-          onClick={() => change(q, route.tab === "az" ? "" : "az")}
-        >
-          Sort A–Z
-        </button>
-      </div>
-      {!rows.length ? (
-        <p>No matching records</p>
-      ) : settings.includes(page) ? (
-        rows.map((r) => (
-          <section className="panel padBox" key={r.id}>
-            <Status row={r} />
-            <h2>{r.title}</h2>
-            <p>
-              {r.meta} · {r.date}
-            </p>
-          </section>
-        ))
-      ) : records.includes(page) ? (
-        <>
-          <select
-            aria-label="Choose record"
-            value={row?.id || ""}
-            onChange={(e) => change(q, route.tab, e.target.value)}
-          >
-            {rows.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.title}
-              </option>
-            ))}
-          </select>
-          {detail}
-        </>
-      ) : (
-        <div className="columns">
-          <WorkList
-            rows={rows}
-            selected={row?.id}
-            select={(key) => change(q, route.tab, key)}
-            chip={chip}
-            filter={(key) => change(q, route.tab, "", key)}
-            detail={detail}
-          />
-          <div className="sideDetail">{detail}</div>
-        </div>
-      )}
-    </>
-  );
-}
-
 const initial = { people: [], docs: {}, punch: {}, drafts: [] };
 export function HrPage({
   active,
@@ -288,28 +63,26 @@ export function HrPage({
         </div>
       </div>
     );
-  const live = !organisation && active.id >= 1 && active.id <= 66;
-  const list =
-    !organisation && (active.id === 0 || live)
-      ? []
-      : [...store.people, ...roster].map((p) => ({
-          ...p,
-          docs: {
-            ...p.docs,
-            ...Object.fromEntries(
-              Object.keys(store.docs[p.id] || {}).map((type) => [
-                type,
-                "Pending",
-              ]),
-            ),
-          },
-        }));
+  const list = !organisation
+    ? []
+    : [...store.people, ...roster].map((p) => ({
+        ...p,
+        docs: {
+          ...p.docs,
+          ...Object.fromEntries(
+            Object.keys(store.docs[p.id] || {}).map((type) => [
+              type,
+              "Pending",
+            ]),
+          ),
+        },
+      }));
   const people = list.filter(
     (p) => !route.project || p.project === route.project,
   );
   if (organisation) return <Designations list={people} />;
   const page = active.id;
-  const props = { route, go, page, store, save, people };
+
   const t = hrText(language);
   const picker = (
     <select
@@ -355,7 +128,7 @@ export function HrPage({
             </div>
           </section>
         </>
-      ) : live ? (
+      ) : (
         <div className="register staffPages">
           <div className="heading">
             <h1>{t(active.label)}</h1>
@@ -370,31 +143,6 @@ export function HrPage({
             <a href="/">Sign in</a>
           )}
           {authenticated && <div className="staffJump">{picker}</div>}
-        </div>
-      ) : (
-        <div className="register">
-          <div className="heading">
-            <h1>{active.label}</h1>
-            {picker}
-          </div>
-          <p>Demo · Sample data only · Changes stay on this device</p>
-          {error && (
-            <p role="alert">Browser storage full. Free space and try again.</p>
-          )}
-          {forms[page] ? (
-            <Draft {...props} />
-          ) : (
-            <Register {...props} authenticated={authenticated} t={t} />
-          )}
-          <div className="chips">
-            <button onClick={() => go("/hr/home")}>Staff and HR</button>
-            {(!samples[page] || settings.includes(page)) &&
-              links[page]?.map((i) => (
-                <button key={i} onClick={() => go(hr[i].path)}>
-                  {t(hr[i].label)}
-                </button>
-              ))}
-          </div>
         </div>
       )}
     </div>

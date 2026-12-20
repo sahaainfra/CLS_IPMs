@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS hr_cases;
+UPDATE ui_navigation_entries SET permission='hr.employee.view' WHERE id='/expenses/approvals' AND permission='hr.expense.review' AND company_id IS NULL;
+UPDATE ui_navigation_entries SET permission='hr.employee.view' WHERE id='/expenses/analysis' AND permission='hr.expense.analyse' AND company_id IS NULL;
+UPDATE ui_navigation_entries SET permission='hr.employee.view' WHERE id='/exit/resign' AND permission='hr.self.request' AND company_id IS NULL;
+UPDATE ui_navigation_entries SET permission='hr.employee.view' WHERE id='/exit/separations' AND permission='hr.cases.manage' AND company_id IS NULL;
+UPDATE ui_navigation_entries SET permission='hr.employee.view' WHERE id='/exit/separation' AND permission='hr.cases.manage' AND company_id IS NULL;
+UPDATE ui_navigation_entries SET permission='hr.employee.view' WHERE id='/exit/clearances' AND permission='hr.self.request' AND company_id IS NULL;
+UPDATE ui_navigation_entries SET permission='hr.employee.view' WHERE id='/grievances' AND permission='hr.self.request' AND company_id IS NULL;
+UPDATE ui_navigation_entries SET permission='hr.employee.view' WHERE id='/grievances/new' AND permission='hr.self.request' AND company_id IS NULL;
+UPDATE ui_navigation_entries SET permission='hr.employee.view' WHERE id='/grievances/grievance' AND permission='hr.self.request' AND company_id IS NULL;
+UPDATE ui_navigation_entries SET permission='hr.employee.view' WHERE id='/disciplinary' AND permission='hr.cases.manage' AND company_id IS NULL;
+UPDATE ui_navigation_entries SET permission='hr.employee.view' WHERE id='/disciplinary/mine' AND permission='hr.self.request' AND company_id IS NULL;

@@ -1,3 +1,4 @@
+import { casePages } from "../../../shared/hrCases.js";
 import { lazy as lazyPage } from "react";
 const Page = lazyPage(() =>
   import("./home/HrHomePage.jsx").then((m) => ({ default: m.HrHomePage })),
@@ -89,13 +90,15 @@ export const hr = [
   ...(id === 0 ? { Page, icon: "settings" } : {}),
   flag: "ff.hr.p0701",
   permission:
-    id === 5
-      ? "hr.employee.create"
-      : path.startsWith("/labour")
-        ? "hr.worker.view"
-        : path.startsWith("/att")
-          ? "att.register.view"
-          : id === 48
-            ? "hr.employee.team.view"
-            : "hr.employee.view",
+    id >= 67
+      ? casePages[id - 67][2]
+      : id === 5
+        ? "hr.employee.create"
+        : path.startsWith("/labour")
+          ? "hr.worker.view"
+          : path.startsWith("/att")
+            ? "att.register.view"
+            : id === 48
+              ? "hr.employee.team.view"
+              : "hr.employee.view",
 }));

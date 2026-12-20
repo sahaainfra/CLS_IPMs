@@ -20,45 +20,75 @@ const names = {
   advance: "Advance request",
 };
 const titles = {
+  policy: "Policy name",
+  discipline: "Subject",
+  grievance: "Subject",
   claim: "Expense type",
   travel: "Destination",
   advance: "Purpose",
   kpi: "KPI name",
 };
 const days = {
+  policy: "Effective from",
+  exit: "Last working day",
+  discipline: "Incident date",
+  grievance: "Incident date",
   feedback: "Meeting date",
   claim: "Expense date",
   travel: "From",
   advance: "Required by",
 };
 const notes = {
+  policy: "Rule",
+  exit: "Reason",
+  discipline: "Details",
+  grievance: "Details",
   feedback: "Feedback",
   kpi: "Measure",
   claim: "Description",
   travel: "Purpose",
 };
-const money = (n) =>
+export const money = (n) =>
   (n / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
-const displayDate = (day) =>
+export const displayDate = (day) =>
   new Date(day).toLocaleDateString("en-IN", {
     dateStyle: "medium",
     timeZone: "Asia/Kolkata",
   });
-function state(row, t) {
-  const status = ["Active", "Recorded", "APPROVED"].includes(row.state)
+export function state(row, t) {
+  const status = [
+    "Active",
+    "Recorded",
+    "APPROVED",
+    "Resolved",
+    "Cleared",
+    "Responded",
+  ].includes(row.state)
     ? "Done"
     : ["RETURNED", "REJECTED"].includes(row.state)
       ? "Late"
-      : row.state === "SUBMITTED"
+      : ["SUBMITTED", "Issued", "Open", "Pending"].includes(row.state)
         ? "Waiting"
         : "Progress";
   return { label: t(labels[row.state] || row.state), status };
 }
-function EntryForm({ kind, path, sites, row, t, save, busy, done, cancel }) {
+export function EntryForm({
+  kind,
+  path,
+  sites,
+  row,
+  t,
+  save,
+  busy,
+  done,
+  cancel,
+}) {
   const [project, choose] = useState(row?.project || sites[0].code);
   const site = sites.find((s) => s.code === project);
   const locked = row?.state === "RETURNED";
-  const isExpense = expenseKinds.includes(kind);
+  const draft =
+    expenseKinds.includes(kind) ||
+    ["exit", "discipline", "grievance"].includes(kind);
   function submit(e) {
     e.preventDefault();
     const { amount, ...fields } = Object.fromEntries(
@@ -97,7 +127,7 @@ function EntryForm({ kind, path, sites, row, t, save, busy, done, cancel }) {
           ))}
         </select>
       </label>
-      {kind === "feedback" ? (
+      {["feedback", "discipline"].includes(kind) && (
         <label>
           {t("Team member")}
           <select
@@ -114,7 +144,8 @@ function EntryForm({ kind, path, sites, row, t, save, busy, done, cancel }) {
             ))}
           </select>
         </label>
-      ) : (
+      )}
+      {titles[kind] && (
         <label>
           {t(titles[kind])}
           <input
@@ -168,7 +199,11 @@ function EntryForm({ kind, path, sites, row, t, save, busy, done, cancel }) {
           {t(notes[kind])}
           <textarea
             name="details"
-            maxLength={200}
+            maxLength={
+              ["policy", "exit", "discipline", "grievance"].includes(kind)
+                ? 1500
+                : 200
+            }
             required
             rows={2}
             defaultValue={row?.details}
@@ -177,7 +212,7 @@ function EntryForm({ kind, path, sites, row, t, save, busy, done, cancel }) {
       )}
       <div className="chips">
         <button className="primary" disabled={busy}>
-          {t(row ? "Save changes" : isExpense ? "Save draft" : "Save")}
+          {t(row ? "Save changes" : draft ? "Save draft" : "Save")}
         </button>
         <button type="button" disabled={busy} onClick={cancel}>
           {t("Cancel")}

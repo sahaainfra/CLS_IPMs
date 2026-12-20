@@ -51,6 +51,31 @@ export function withHr(deps) {
     fileResolvers: { ...deps.fileResolvers, hr_employee: employeeFiles(deps) },
     workflowResolvers: {
       ...deps.workflowResolvers,
+      HR_EXIT: {
+        chain: "STANDARD_PROJECT",
+        canView(actor, id, projectId) {
+          const row = deps.db
+            .prepare(
+              "SELECT created_by FROM hr_cases WHERE company_id=? AND project_id=? AND id=? AND kind='exit' AND deleted_at IS NULL",
+            )
+            .get(actor.companyId, projectId, id);
+          return (
+            !!row &&
+            enabled(deps, actor.companyId) &&
+            ((row.created_by === actor.userId &&
+              can(actor, "hr.self.request", { projectId })) ||
+              can(actor, "hr.cases.manage", { projectId }) ||
+              can(actor, "hr.exit.review", { projectId }))
+          );
+        },
+        details(d) {
+          return deps.db
+            .prepare(
+              "SELECT title,details,event_on AS day FROM hr_cases WHERE company_id=? AND project_id=? AND id=?",
+            )
+            .get(d.company_id, d.project_id, d.doc_id);
+        },
+      },
       HR_EXPENSE: {
         chain: "STANDARD_PROJECT",
         canView(actor, id, projectId) {
@@ -449,6 +474,7 @@ export const hr = {
     "hr_wages",
     "hr_staff_documents",
     "hr_personnel_entries",
+    "hr_cases",
     "hr_training_attendance",
   ],
   mount(api, deps) {

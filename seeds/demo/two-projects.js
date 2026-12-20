@@ -1,3 +1,4 @@
+import { seedCases } from "./hr-cases.js";
 import { seedEntries } from "./hr-entries.js";
 import { seedDevelopment } from "./hr-development.js";
 import { writeLabour } from "../../src/server/modules/hr/labour.js";
@@ -275,6 +276,11 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
       }
       seedDevelopment(deps, hr, maker, projectId, reviewed, approveDocument);
       seedEntries(deps, hr, maker, projectId);
+      seedCases(deps, hr, maker, projectId, [
+        manager,
+        actor(db, "lakshmi.v"),
+        actor(db, "mahesh.r"),
+      ]);
       const wageKey = "demo-wage-" + projectId;
       const rate = writeLabour(
         deps,

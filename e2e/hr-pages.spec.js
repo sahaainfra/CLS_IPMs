@@ -82,6 +82,93 @@ test.describe("Live HR", () => {
       }
     },
   });
+  for (const start of [67, 73])
+    everySize("HR pages " + start + " to " + (start + 5), async (page, w) => {
+      for (const { id, path, label } of hr.slice(start, start + 6)) {
+        if (id === 67 || id === 68 || id === 73)
+          await projectSession(page, id === 67 ? "mahesh.r" : "suresh.k");
+        await page.goto("/?width=" + w + "#" + path + "?project=all");
+        const root = page.locator(".staffPages"),
+          desk = root.locator(".entryDesk");
+        await expect(root.locator("h1")).toHaveText(label);
+        const recordPage = [72, 76].includes(id);
+        await expect(
+          desk.locator(recordPage ? ".casePicker option" : "article"),
+        ).toHaveCount([74, 76].includes(id) ? 4 : 2);
+        for (const code of ["LVR-A", "NH44-B"])
+          await expect(desk).toContainText(code);
+        await expect(desk).toContainText(
+          [
+            "₹1,200.00",
+            "₹1,200.00",
+            "Local travel",
+            "Suresh K",
+            "Suresh K",
+            "Suresh K",
+            "Suresh K",
+            "Roster query",
+            "Gate access",
+            "Roster query",
+            "Attendance review",
+            "Safety review",
+          ][id - 67],
+        );
+        const check = () =>
+          review(
+            page,
+            w,
+            path,
+            ".staffPages button,.staffPages input,.staffPages select,.staffPages textarea,.staffPages summary",
+          );
+        if (id === 72) await expect(desk.locator(".protocol")).toBeVisible();
+        await check();
+        if (process.env.CASE_SHOTS)
+          await page.screenshot({
+            path:
+              "audit-reports/fresh-ui/" +
+              (start === 67 ? "046" : "047") +
+              "/" +
+              id +
+              "-" +
+              w +
+              ".png",
+            fullPage: true,
+            style: ".frame{position:relative}.frame .bottom{position:absolute}",
+          });
+        if (id === 68) continue;
+        if (recordPage)
+          await desk.locator(".casePicker select").selectOption({ index: 1 });
+        else await desk.locator(".workRow").first().click();
+        await expect(desk.locator(".entryRecord")).toBeVisible();
+        if ([67, 70, 71, 72, 73].includes(id))
+          await expect(desk.locator(".protocol")).toBeVisible();
+        await check();
+        if (id === 69) {
+          await desk.getByRole("button", { name: "Edit", exact: true }).click();
+          await expect(desk.locator("form")).toBeVisible();
+          await check();
+        }
+      }
+    });
+  test("staff submit a grievance and HR resolves it", async ({ page }) => {
+    await projectSession(page, "swathi.g");
+    await page.goto("/#/grievances/new?project=LVR-A");
+    const desk = page.locator(".entryDesk");
+    await desk.locator("[name=title]").fill("Roster change");
+    await desk.locator("[name=day]").fill("2026-12-19");
+    await desk.locator("[name=details]").fill("Check my shift");
+    await desk.getByRole("button", { name: "Save draft" }).click();
+    await desk.getByRole("button", { name: "Submit", exact: true }).click();
+    await expect(desk.locator(".status")).toHaveText("Open");
+    await projectSession(page, "suresh.k");
+    await page.goto("/#/grievances?project=LVR-A");
+    await desk.locator(".workRow").filter({ hasText: "Roster change" }).click();
+    await desk.locator("textarea").fill("Updated roster");
+    await desk.getByRole("button", { name: "Resolve grievance" }).click();
+    await expect(desk.locator(".status")).toHaveText("Resolved");
+    await page.reload();
+    await expect(desk).toContainText("Updated roster");
+  });
   everySize("HR pages 61 to 66", async (page, w) => {
     await projectSession(page, "suresh.k");
     const root = page.locator(".staffPages"),

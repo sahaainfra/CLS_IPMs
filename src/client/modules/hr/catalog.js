@@ -1,8 +1,3 @@
-// Form definition: destination register, followed by the fields of a local draft.
-export const forms = {
-  70: [71, "Last working day:date", "Reason"],
-  75: [74, "Subject", "Incident date:date", "Details"],
-};
 export const links = {
   1: [2, 3, 37, 19, 23, 32, 49, 68],
   2: [3, 37],
@@ -54,49 +49,15 @@ export const links = {
   65: [63],
   66: [63],
   67: [68],
+  68: [67, 69],
+  69: [68],
+  70: [71, 73],
   71: [72],
   72: [73],
+  73: [70],
   74: [75, 76],
+  75: [74],
+  76: [74],
+  78: [77],
   77: [78],
-};
-export const settings = [69];
-export const records = [7, 10, 13, 72, 76];
-export const samples = {
-  67: [
-    "Kiran J|Taxi · ₹1,200|Manager check",
-    "Padma L|Travel advance · ₹5,000|Waiting",
-  ],
-  68: [
-    "Local travel|December · 12 claims|₹14,400",
-    "Site visits|December · 8 claims|₹24,000",
-  ],
-  69: [
-    "Local travel|Receipt above ₹500|Active",
-    "Site allowance|Daily cap ₹1,500|Active",
-  ],
-  71: ["Raju P|Last day 31 Dec|Clearance", "Gita M|Last day 10 Jan|Notice"],
-  72: [
-    "Raju P|31 Dec · Return laptop|Clearance",
-    "Gita M|10 Jan · Handover|Notice",
-  ],
-  73: [
-    "Asset return|Laptop and badge · 31 Dec|Pending",
-    "Site handover|Keys and tools · 10 Jan|Waiting",
-  ],
-  74: [
-    "GR-101|Roster query · 17 Dec|Open",
-    "GR-102|Transport concern · 18 Dec|Review",
-  ],
-  76: [
-    "GR-101|Roster query · HR owner|Open",
-    "GR-102|Transport concern · Site manager|Review",
-  ],
-  77: [
-    "DC-101|Attendance review · 16 Dec|Open",
-    "DC-102|Safety review · 17 Dec|Waiting",
-  ],
-  78: [
-    "DC-101|Attendance clarification|Response due",
-    "DC-102|Safety briefing|Scheduled",
-  ],
 };

@@ -144,7 +144,7 @@ export function ApprovalProtocol({
           <br />
           {date(maker.at)}
         </div>
-        {docType === "HR_EXPENSE" && p.details && (
+        {["HR_EXPENSE", "HR_EXIT"].includes(docType) && p.details && (
           <div className="panel padBox">
             <strong>{p.details.title}</strong>
             {p.details.details !== p.details.title && (

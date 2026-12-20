@@ -6,7 +6,12 @@ import { verifyAudit } from "../src/server/platform/audit/index.js";
 import { identity } from "../src/server/platform/authz/index.js";
 import { readStaff, writeStaff } from "../src/server/modules/hr/staff.js";
 
-async function login(user) {
+const sessions = new Map();
+function login(user) {
+  if (!sessions.has(user)) sessions.set(user, signIn(user));
+  return sessions.get(user);
+}
+async function signIn(user) {
   const jar = new Map();
   const auth = client(jar);
   const grant = await auth("login", { user, password });
@@ -1379,5 +1384,160 @@ test("HR 61–66 real records, permission checks, ownership, retries and standar
   const withdraw = "workflow/instances/" + pending.instanceId + "/withdraw";
   await denied(withdraw, "POST", {}, 403);
   assert.equal((await pay(withdraw, "POST", {})).status, "WITHDRAWN");
+  assert.ok(verifyAudit(db, "CLS"));
+});
+
+test("HR 67–78 scoped registers, case lifecycle, privacy and clearance", async () => {
+  const hr = await login("suresh.k"),
+    pay = await login("swathi.g"),
+    pd = await login("mahesh.r"),
+    pm = await login("ramesh.p"),
+    finance = await login("lakshmi.v"),
+    denied = await login("kiran.j");
+  const { casePages } = await import("../src/shared/hrCases.js");
+  for (const [key, path] of casePages) {
+    const read = key === "review" ? pd : hr,
+      url = "hr/" + path;
+    await denied(url, "GET", undefined, 403);
+    await read(url + "?size=0", "GET", undefined, 422);
+    await read(url + "?projectId=OUTSIDE", "GET", undefined, 403);
+    const { rows } = await read(url);
+    for (const project of ["LVR-A", "NH44-B"]) {
+      const r = rows.find(
+        (x) =>
+          x.project === project &&
+          (!["review", "analysis"].includes(key) || x.state === "SUBMITTED"),
+      );
+      assert.ok(r?.title && r.state, path);
+      if (key === "analysis") {
+        assert.equal(r.count, 1);
+        assert.equal(r.amountPaise, project === projectId ? 120000 : 85000);
+      } else {
+        assert.ok(r.id && r.details && r.day);
+        assert.equal((await read(url + "?id=" + r.id)).rows[0].id, r.id);
+      }
+      if (key === "review") assert.ok(r.number && r.name && r.amountPaise);
+    }
+  }
+  await pm("hr/expenses/approvals?projectId=NH44-B", "GET", undefined, 403);
+  const claim = (await pm("hr/expenses/approvals")).rows.find(
+    (r) => r.state === "SUBMITTED",
+  );
+  const protocol = "workflow/protocol?docType=HR_EXPENSE&docId=" + claim.id;
+  assert.equal((await pm(protocol)).details.title, claim.title);
+  await hr(protocol, "GET", undefined, 403);
+  await pay("hr/exit/separations", "GET", undefined, 403);
+  await pay("hr/disciplinary", "GET", undefined, 403);
+  const ownComplaint = (await hr("hr/grievances/new")).rows[0];
+  await hr(
+    "hr/grievances/grievance/" + ownComplaint.id + "/resolve",
+    "POST",
+    {
+      projectId: ownComplaint.project,
+      version: ownComplaint.version,
+      response: "Closed",
+    },
+    403,
+  );
+  const staff = (await pay("hr/expenses")).rows[0];
+  const person = (await pay("hr/expenses?projectId=" + projectId)).rows[0]
+    .person;
+  assert.ok(staff.name && person);
+  for (const path of [
+    "expenses/policies",
+    "exit/resign",
+    "grievances/new",
+    "disciplinary",
+  ]) {
+    const url = "hr/" + path,
+      user = ["grievances/new", "exit/resign"].includes(path) ? pay : hr;
+    const body = {
+      projectId,
+      title: "Travel rules",
+      day: "2026-12-28",
+      details: "Check the attendance log",
+      ...(path === "disciplinary" ? { person } : {}),
+    };
+    const key = crypto.randomUUID();
+    await user(url, "POST", { ...body, day: "2026-02-31" }, 422);
+    await user(url, "POST", { ...body, projectId: "OUTSIDE" }, 403);
+    if (user === hr) await pay(url, "POST", body, 403);
+    const row = await user(url, "POST", body, 200, key);
+    assert.deepEqual(await user(url, "POST", body, 200, key), row);
+    await user(url, "POST", { ...body, details: "Changed" }, 409, key);
+    const item = url + "/" + row.id;
+    const edit = { ...body, version: 1, details: "Updated details" };
+    await user(item, "PUT", { ...edit, version: 0 }, 422);
+    await user(item, "PUT", { ...edit, projectId: "NH44-B" }, 404);
+    assert.equal((await user(item, "PUT", edit)).version, 2);
+    await user(item, "PUT", edit, 409);
+    if (path === "expenses/policies") continue;
+    const data = { projectId, version: 2 };
+    const action = item + (path === "disciplinary" ? "/issue" : "/submit");
+    await user(action, "POST", { ...data, version: 0 }, 422);
+    await user(action, "POST", { ...data, projectId: "NH44-B" }, 404);
+    if (path === "disciplinary")
+      await pay("hr/disciplinary/mine?id=" + row.id, "GET", undefined, 404);
+    if (path === "grievances/new")
+      await hr("hr/grievances?id=" + row.id, "GET", undefined, 404);
+    let result = await user(action, "POST", data);
+    if (path === "exit/resign") {
+      const protocol = "workflow/protocol?docType=HR_EXIT&docId=" + row.id;
+      await denied(protocol, "GET", undefined, 403);
+      assert.equal((await pm(protocol)).details.details, edit.details);
+      await pay(
+        "hr/exit/clearances/" + row.id + "/complete",
+        "POST",
+        { ...data, response: "Early" },
+        409,
+      );
+      await pay(item, "PUT", { ...edit, version: 2 }, 409);
+      result = await pm("workflow/tasks/" + result.taskId + "/act", "POST", {
+        action: "return",
+        comment: "Clarify last day",
+      });
+      await pay(item, "PUT", { ...edit, day: "2026-12-30", version: 2 });
+      result = await pay(
+        "workflow/instances/" + result.instanceId + "/resubmit",
+        "POST",
+        {},
+      );
+      assert.equal(result.cycle, 2);
+      assert.equal((await pm(protocol)).details.day, "2026-12-30");
+
+      for (const who of [pm, finance, pd])
+        result = await who("workflow/tasks/" + result.taskId + "/act", "POST", {
+          action: "approve",
+        });
+      assert.equal(result.status, "APPROVED");
+    }
+    const [target, who, version] =
+      path === "exit/resign"
+        ? ["exit/clearances", pay, 3]
+        : path === "disciplinary"
+          ? ["disciplinary/mine", pay, 3]
+          : ["grievances/grievance", hr, 3];
+    const suffix = {
+      "exit/clearances": "complete",
+      "disciplinary/mine": "respond",
+      "grievances/grievance": "resolve",
+    }[target];
+    const route = "hr/" + target + "/" + row.id + "/" + suffix;
+    const answer = { projectId, version, response: "Reviewed and confirmed" };
+    await who(route, "POST", { projectId, version }, 422);
+    await who(route, "POST", { ...answer, projectId: "NH44-B" }, 404);
+    await (who === hr ? pay : hr)(
+      route,
+      "POST",
+      answer,
+      who === hr ? 403 : 404,
+    );
+    await who(route, "POST", answer);
+    await who(route, "POST", answer, 409);
+    assert.equal(
+      (await who("hr/" + target + "?id=" + row.id)).rows[0].response,
+      answer.response,
+    );
+  }
   assert.ok(verifyAudit(db, "CLS"));
 });
