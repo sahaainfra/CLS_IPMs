@@ -43,3 +43,6 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261219210000_hr_leave | Project leave rules, year-end submissions and employee carry-forward snapshots in thousandths of a day. | Export snapshots, closures and rules before rollback. Existing leave work and protocol history remain. |
 | 20261219220000_hr_wages | Trade and skill rates with daily minimums in paise and effective dates. | Export rates before rollback. Protocol history survives. |
 | 20261219230000_hr_development | Employee requests, training setup and sessions, goals and appraisals, plus training attendance and skill evidence. | Export attendance and documents before rollback. Existing proofs, certificates and protocol history survive. |
+| 20261220010000_pay_reports | Payroll runs, integer paise lines, effective staff designations, payroll navigation and report gate | Export payroll and designation history before rollback. |
+| 20261220020000_pay_statements | Payroll statement inputs, masked bank details, revision-backed components and navigation. | Export statements and components before rollback. |
+| 20261220030000_mdm_register | Item Master records and review queue. | Export item and review history before rollback. |

@@ -71,7 +71,11 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["hr_expiries", 6],
     ["hr_training_attendance", 8],
     ["hr_requests", 10],
-    ["core_number_issues", 30],
+    ["core_number_issues", 40],
+    ["mdm_items", 6420],
+    ["mdm_work", 25],
+    ["pay_statement_details", 100],
+    ["pay_components", 2],
   ]) {
     assert.equal(db.prepare("SELECT count(*) n FROM " + table).get().n, n);
     assert.equal(
@@ -652,4 +656,98 @@ test("HR register counts people and dated attendance and preserves project appro
     "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.hr.p0701' AND scope='company'",
   );
   assert.throws(() => read("LVR-A"), { status: 404 });
+});
+test("Item Master work, approval states, missing tax codes and counts survive replay", async (t) => {
+  const db = setup(t);
+  seedTwoProjects(db, env);
+  assert.equal(seedTwoProjects(db, env), 0);
+  const { register } = await import("../src/server/modules/mdm/index.js");
+  const actor = (login) =>
+    identity(
+      db,
+      db.prepare("SELECT * FROM iam_users WHERE login=?").get(login),
+    );
+  const deps = { db, config: loadConfig(env) };
+  assert.throws(() => register(deps, actor("kiran.j")), { status: 403 });
+  assert.throws(() => register(deps, actor("gopal.r"), "OTHER"), {
+    status: 403,
+  });
+  assert.throws(() => register(deps, actor("gopal.r"), "bad value"), {
+    status: 422,
+  });
+  const [a, b] = register(deps, actor("gopal.r"));
+  assert.deepEqual(a.counts, {
+    inUse: 3980,
+    requests: 5,
+    duplicates: 9,
+    missingTax: 15,
+  });
+  assert.deepEqual(b.counts, {
+    inUse: 2440,
+    requests: 3,
+    duplicates: 5,
+    missingTax: 8,
+  });
+  for (const [group, title, reference, state, day, owner, step] of [
+    [
+      a,
+      "New item: AAC block 600 × 200 × 150",
+      "Code BLK-00128 · asked by stores",
+      "checking",
+      19,
+      "Gopal R",
+      "Checked",
+    ],
+    [
+      a,
+      "Duplicate: Cement OPC 53 grade",
+      "CEM-00004 and CEM-00019",
+      "merge needed",
+      15,
+      "Admin CLS",
+      "Checked",
+    ],
+    [
+      a,
+      "Supplier: Sri Balaji Tiles",
+      "GST and bank checked",
+      "approved",
+      17,
+      "Padma L",
+      "Approved",
+    ],
+    [
+      b,
+      "New item: elastomeric bearing 500 × 400",
+      "Code BRG-00012 · for MR-0207",
+      "checking",
+      20,
+      "Gopal R",
+      "Checked",
+    ],
+    [
+      b,
+      "Supplier bank change: Krishna Piling",
+      "Needs 2 people to check",
+      "on hold",
+      21,
+      "Padma L",
+      "Checked",
+    ],
+    [
+      b,
+      "Rate update: Fe 550D steel",
+      "₹62,400 per t from 1 Jan · quotation",
+      "approved",
+      16,
+      "Ravi S",
+      "Live",
+    ],
+  ]) {
+    const row = group.rows.find((r) => r.title === title);
+    assert.deepEqual(
+      [row.reference, row.state, row.due, row.owner, row.step],
+      [reference, state, "2026-12-" + day, owner, step],
+    );
+  }
 });

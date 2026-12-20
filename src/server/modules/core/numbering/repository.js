@@ -140,7 +140,7 @@ export function repository(db, actor, at) {
 export function codeRows(db, company) {
   return db
     .prepare(
-      "SELECT series,create_permission FROM core_number_series WHERE company_id=? AND deleted_at IS NULL AND (series LIKE 'item:%' OR series LIKE 'machine:%') ORDER BY series",
+      "SELECT series,create_permission FROM core_number_series WHERE company_id=? AND deleted_at IS NULL AND (series LIKE 'item:%' OR series LIKE 'machine:%') ORDER BY created_at,series",
     )
     .all(company);
 }

@@ -178,10 +178,28 @@ export function workflow(deps) {
           actor.companyId,
           userId,
         );
-        return { ...step, designation: staff?.designation || step.label };
+        const dated = workflowResolvers[doc.docType]?.designationAt?.(
+          db,
+          actor.companyId,
+          userId,
+          now(),
+        );
+        return {
+          ...step,
+          designation: dated || staff?.designation || step.label,
+        };
       });
     return {
-      generatedBy,
+      generatedBy: {
+        ...generatedBy,
+        designation:
+          workflowResolvers[doc.docType]?.designationAt?.(
+            db,
+            actor.companyId,
+            generatedBy.userId,
+            now(),
+          ) || generatedBy.designation,
+      },
       status,
       projectId: repo.instance(instanceId).project_id,
       approvedBy: approved.slice(0, -1),

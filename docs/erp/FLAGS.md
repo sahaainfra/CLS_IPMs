@@ -8,6 +8,8 @@
 | ff.ui.home | modules/ui/home/homeConfig.js and platform/workdesk/useModuleHome.js | OFF | ON | ON | ON | OFF | OFF |
 | ff.ui.p0307 | modules/ui/home/homeConfig.js and platform/shell/AppShell.jsx | OFF | ON | ON | ON | OFF | OFF |
 | ff.hr.p0701 | modules/hr/index.js | OFF | ON | ON | ON | OFF | OFF |
+| ff.pay.p2402 | modules/pay/index.js and payroll reporting | OFF | ON | ON | ON | OFF | OFF |
+| ff.mdm.register | modules/mdm/index.js and Item Master register | OFF | ON | ON | ON | OFF | OFF |
 | ff.workflow.protocol | modules/workflow/index.js and workflow service | OFF | ON | ON | ON | OFF | OFF |
 | ff.core.revisions | modules/revisions and revision service | OFF | ON | ON | ON | OFF | OFF |
 | ff.core.files | modules/files and record history | OFF | ON | ON | ON | OFF | OFF |

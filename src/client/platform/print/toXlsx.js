@@ -179,13 +179,13 @@ function sheet(doc, project) {
     row(doc.columns.map((c) => cell(c.label, "", true))) +
     rows.map((r) => data(r)).join("") +
     data(doc.totals, true) +
-    row([]) +
+    row([cell(doc.notes)]) +
     doc.signOff
       .map((s) =>
         row([s.role, s.name, s.designation, s.at].map((v) => cell(v))),
       )
       .join("") +
-    row([cell(doc.filters), cell(standard.footer)]) +
+    row([cell(doc.filters), cell(standard.footer), cell(doc.generatedAt)]) +
     "</sheetData><pageMargins " +
     ["left", "right", "top", "bottom"]
       .map((side) => side + '="' + standard.margin / 25.4 + '"')
@@ -194,7 +194,9 @@ function sheet(doc, project) {
     (standard.paper === "A3" || doc.paper === "A3" ? 8 : 9) +
     '" orientation="' +
     (doc.orientation === "portrait" ? "portrait" : "landscape") +
-    '"/></worksheet>'
+    '"/><headerFooter><oddFooter>&amp;L' +
+    escape(doc.generatedAt) +
+    "&amp;RPage &amp;P of &amp;N</oddFooter></headerFooter></worksheet>"
   );
 }
 export function toXlsx(doc) {

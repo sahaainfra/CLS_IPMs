@@ -43,6 +43,10 @@ everySize("number series", async (page, width) => {
       });
   }
   await capture("item");
+  await card.locator("select").selectOption("item:BLK");
+  await expect(card).toContainText("BLK-00133");
+  await card.locator("select").selectOption("item:BRG");
+  await expect(card).toContainText("BRG-00015");
   await card.locator("select").selectOption("item:STL");
   await expect(card).toContainText("STL-00001");
   await open("ganesh.p");

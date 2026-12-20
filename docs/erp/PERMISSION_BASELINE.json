@@ -492,10 +492,21 @@
     "PCMGR",
     "PD"
   ],
+  "pay.component.view": ["PAY","HRMGR","DIR","ACCMGR"],
+  "pay.component.create": ["PAY","HRMGR"],
+  "pay.payslip.own": ["DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST"],
+  "pay.run.view": ["PAY", "HRMGR", "ACCMGR", "DIR"],
+  "pay.salary.view": ["PAY", "HRMGR", "ACCMGR", "DIR"],
+  "pay.run.export": ["PAY", "HRMGR", "ACCMGR", "DIR"],
+  "pay.run.print": ["PAY", "HRMGR", "ACCMGR", "DIR"],
+  "pay.report.cost": ["PAY", "HRMGR", "ACCMGR", "DIR"],
+  "pay.report.statutory": ["PAY", "HRMGR", "ACCMGR", "DIR"],
+  "pay.report.bank": ["PAY", "HRMGR", "ACCMGR", "DIR"],
   "pay.payroll.create": [
     "PAY",
     "HRMGR"
   ],
+  "mdm.register.view": ["MDSTEW","ITADM","ACCMGR","CFO","DIR"],
   "mdm.item.create": [
     "MDSTEW"
   ],

@@ -1,3 +1,4 @@
+import { payRoutes } from "../src/server/modules/pay/routes.js";
 import { hrRoutes } from "../src/server/modules/hr/routes.js";
 import { hrHomePath } from "../src/server/modules/hr/home.js";
 import { hrPath, hrPermissions } from "../src/server/modules/hr/index.js";
@@ -66,11 +67,22 @@ const router = express.Router();
 for (const mod of registry)
   mod.mount(router, { db, config: { mode: "test", demo: true } });
 const expected = new Set(["get /health", "get " + previewPath]);
+for (const route of [
+  "get /mdm/register",
+  "get /pay/components",
+  "post /pay/components",
+  "get /pay/my-payslips",
+])
+  expected.add(route);
+for (const [path] of payRoutes) expected.add("get " + path);
 assert.ok(Object.hasOwn(baseline, "proj.project.view"));
 expected.add("get " + projectPath);
 expected.add("get " + hrPath);
 expected.add("get " + hrHomePath);
-for(const [method,path,,key] of hrRoutes){ assert.ok(Object.hasOwn(baseline,key));expected.add(method+" "+path); }
+for (const [method, path, , key] of hrRoutes) {
+  assert.ok(Object.hasOwn(baseline, key));
+  expected.add(method + " " + path);
+}
 for (const key of hrPermissions) assert.ok(Object.hasOwn(baseline, key));
 assert.ok(Object.hasOwn(baseline, "core.setup.view"));
 expected.add("get " + setupPath);

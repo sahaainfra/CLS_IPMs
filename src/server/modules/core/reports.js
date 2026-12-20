@@ -1,3 +1,6 @@
+import { designationAt } from "../hr/designationHistory.js";
+import { payPermissions } from "../pay/catalog.js";
+import { verifyDownload } from "../pay/service.js";
 import {
   printService,
   applyVersions,
@@ -56,7 +59,12 @@ function chains(db, companyId) {
           designations: roles.map((code) =>
             [code]
               .flat()
-              .map((c) => names.get(c))
+              .map((c) =>
+                r.report_key === "payroll"
+                  ? ({ PAY: "Payroll Officer", HRMGR: "HR Manager" }[c] ??
+                    names.get(c))
+                  : names.get(c),
+              )
               .join(" or "),
           ),
         },
@@ -65,6 +73,7 @@ function chains(db, companyId) {
   );
 }
 export const reportPermissions = {
+  ...payPermissions,
   sample: "core.settings.view",
   "project-register": "core.settings.view",
   projects: "proj.project.view",
@@ -150,6 +159,11 @@ export function reports(deps, actor) {
       422,
       "Invalid row count or filters",
     );
+    const pay = Object.hasOwn(payPermissions, reportKey)
+      ? verifyDownload(deps, actor, body, extension)
+      : null;
+    if (["PAY_RUN", "WAGE_RUN", "PAY_BANK_RELEASE"].includes(docType))
+      check(pay, 422, "Use a payroll report");
     if (fileId !== null) {
       check(valid(fileId));
       const f = db
@@ -175,7 +189,7 @@ export function reports(deps, actor) {
       let history;
       if (docType !== undefined || docId !== undefined) {
         check(
-          project && rowCount === 1,
+          project && (pay || rowCount === 1),
           422,
           "A single document needs one project and row",
         );
@@ -190,17 +204,52 @@ export function reports(deps, actor) {
       const chain = applyVersions(deps, actor, chains(db, companyId))[
         ["project-register", "sample"].includes(reportKey)
           ? "projects"
-          : reportKey
+          : pay
+            ? "payroll"
+            : reportKey
       ];
       check(chain, 422, "Unknown chain");
       const generatedAt = new Date(clock()).toISOString(),
         id = randomUUID();
+      // A salary approval is not authority to release a bank file.
+      if (pay?.key === "bank-transfer" && history) {
+        const release = db
+          .prepare(
+            "SELECT id FROM wf_instances WHERE company_id=? AND doc_type='PAY_BANK_RELEASE' AND doc_id=? AND project_id=? AND status='APPROVED' AND deleted_at IS NULL",
+          )
+          .get(companyId, docId, project);
+        history.authorisedBy = release
+          ? workflow(deps).signoff(actor, {
+              docType: "PAY_BANK_RELEASE",
+              docId,
+            }).authorisedBy
+          : null;
+      }
       const signOff = reportEntries(
         { ...actor, at: generatedAt },
         history,
         chain.designations,
       );
+      if (pay && !pay.runId)
+        for (const [i, entry] of signOff.entries()) {
+          Object.assign(entry, {
+            name: "",
+            at: "",
+            source: "role",
+            designation: chain.designations[i],
+          });
+        }
+      if (pay?.runId) {
+        signOff[0].designation =
+          designationAt(db, companyId, userId, generatedAt) ||
+          actor.designation ||
+          chain.designations[0];
+      }
       const printSettings = activeSettings(deps, companyId);
+      const header = letterhead(db, companyId);
+      if (pay)
+        for (const field of ["pan", "gstin"])
+          if (header[field]) header[field] = "••••" + header[field].slice(-4);
       const result = {
         printSettings,
         id,
@@ -215,9 +264,9 @@ export function reports(deps, actor) {
         fileId,
         docType,
         docId,
-        approved: history?.status === "APPROVED",
+        approved: pay?.approved ?? history?.status === "APPROVED",
         signOff,
-        company: printedHeader(letterhead(db, companyId), printSettings),
+        company: printedHeader(header, printSettings),
       };
       const row = db
         .prepare(

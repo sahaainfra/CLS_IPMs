@@ -1,3 +1,4 @@
+import { pay } from "../../modules/pay";
 import { usePhotoQueue, QueueItems } from "../workdesk/RecordFiles";
 import { CaptureRecord, PhotoDetail } from "../workdesk/CaptureRecord";
 import { useServerData, useSearch, useFavourites } from "./useNavigation";
@@ -22,7 +23,7 @@ import { workflowPage } from "../../modules/workflow";
 import { hr } from "../../modules/hr";
 import { HrPage } from "../../modules/hr/HrPage";
 import { adminPages, AdminPage } from "../workdesk/AdminPage";
-import { useState, useEffect, useRef } from "react";
+import { Suspense, useState, useEffect, useRef } from "react";
 import {
   Menu,
   Search,
@@ -272,6 +273,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     : access.includes("hr")
       ? hr.filter((p) => !actor || access.includes(p.permission))
       : [];
+  const payroll = pay.find((item) => item.path === path);
   const hrActive = hrPages.find((p) => p.path === path);
   const admin = adminPages(access, !!actor);
   admin.pages = admin.pages.filter((p) => hasPath(p.path));
@@ -594,6 +596,20 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       );
     if (workflowEnabled && path === workflowPage.path)
       return <Approvals route={route} language={actor.language} go={go} />;
+    if (actor && payroll)
+      return hasPath(path) ? (
+        <Suspense fallback={<p role="status">{text("Loading")}</p>}>
+          <payroll.Page
+            part={payroll}
+            key={path}
+            actor={actor}
+            project={scope}
+            reports={path === "/payroll/reports"}
+          />
+        </Suspense>
+      ) : (
+        <ApiState error={{ state: "forbidden" }} t={text} />
+      );
     if (hrActive)
       return (
         <HrPage
@@ -902,7 +918,8 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           {!home && path !== "/my-day" && path !== chat && (
             <div className="crumb">
               <button onClick={() => go("/home")}>Home</button> /{" "}
-              {hrActive?.label ||
+              {payroll?.label ||
+                hrActive?.label ||
                 active?.label ||
                 page?.name ||
                 target?.labelKey ||

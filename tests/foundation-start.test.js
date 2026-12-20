@@ -1,3 +1,4 @@
+import { pay } from "../src/client/modules/pay/index.js";
 import { numberSeries } from "../seeds/demo/numbering.js";
 import { numberingFeature } from "../src/client/modules/core/index.js";
 import { filePage } from "../src/client/modules/files/index.js";
@@ -44,9 +45,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 39);
+  assert.equal(migrateUp(db).length, 42);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 39);
+  assert.equal(migrationCount(db), 42);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +56,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 39);
+  assert.equal(migrateUp(db).length, 42);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -83,6 +84,8 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       ...core,
       ...iam,
       ...hr,
+      ...pay,
+      { flag: "ff.mdm.register" },
       workflowPage,
       revisionPage,
       filePage,
@@ -132,15 +135,19 @@ test("seed refusal, audit and repeatability", (t) => {
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
     47 + // 18 documents, 8 bookings, 8 session updates, one certificate and 12 workflow events
-    455 + // 446 worker profiles, one licence, two wages and six protocol events
-    40 + // four leave rules, four applications, number issues, work and approval records
-    30 + // six requests, their number issues and six workflow actions
-    11 + // four staff links, six punch events and one earlier mark
-    26 + // two checklist entries and six rules with three decisions each
-    7 + // four candidates, two offers and one review submission
-    52 + 2 + 1 + 3 + 1 + // staff profiles, requisitions, additional work, numbering and submission
-    4 + // HR expiry records
-    498 +
+      455 + // 446 worker profiles, one licence, two wages and six protocol events
+      40 + // four leave rules, four applications, number issues, work and approval records
+      30 + // six requests, their number issues and six workflow actions
+      11 + // four staff links, six punch events and one earlier mark
+      26 + // two checklist entries and six rules with three decisions each
+      7 + // four candidates, two offers and one review submission
+      52 +
+      2 +
+      1 +
+      3 +
+      1 + // staff profiles, requisitions, additional work, numbering and submission
+      4 + // HR expiry records
+      498 +
       498 +
       6 -
       6 +
@@ -166,6 +173,8 @@ test("seed refusal, audit and repeatability", (t) => {
       9 +
       10 +
       6 + // workflow, demo versions, reasons, register and line snapshots
+      6643 + // statement details, components, items, review work, numbering and approval events
+      348 + // payroll runs, lines and three workflow events per approved run
       numberSeries.length +
       flags.length +
       db.prepare("select count(*) n from iam_assignments").get().n,
@@ -179,7 +188,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 39 },
+    data: { status: "ok", db: "ok", migrations: 42 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

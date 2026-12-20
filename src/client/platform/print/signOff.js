@@ -48,7 +48,7 @@ export function downloadRequest(report, type) {
       reportKey: report.key,
       projectId,
       period: report.period,
-      filters: report.filters,
+      filters: report.query ?? report.filters,
       fileName,
       rowCount: report.rows.length,
       docType: report.docType,
@@ -64,6 +64,9 @@ export async function signedReport(report, { key, body }) {
   });
   return {
     ...report,
+    generatedAt: new Date(result.generatedAt).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+    }),
     printSettings: result.printSettings,
     paper: result.printSettings.paper === "A3" ? "A3" : report.paper,
     approved: result.approved,

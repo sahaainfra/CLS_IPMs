@@ -1,3 +1,5 @@
+import { withMdm } from "./modules/mdm/index.js";
+import { withPay } from "./modules/pay/provision.js";
 import { withHr } from "./modules/hr/index.js";
 import { withAccess } from "./modules/iam/access.js";
 import { withSetup } from "./modules/core/setup.js";
@@ -8,7 +10,7 @@ import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import { registry } from "./modules/registry.js";
 export function createApp(input) {
-  const deps = withHr(withAccess(withSetup(withDemoRevisions(input))));
+  const deps = withMdm(withPay(withHr(withAccess(withSetup(withDemoRevisions(input))))));
   const app = express();
   app.use(helmet());
   app.use((req, res, next) => {

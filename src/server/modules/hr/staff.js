@@ -1,3 +1,4 @@
+import { recordDesignation } from "./designationHistory.js";
 import { can } from "../../platform/authz/index.js";
 import { transaction } from "../../platform/db/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -411,6 +412,7 @@ export function writeStaff(deps, actor, action, body, key, code) {
           "UPDATE hr_employee_profiles SET joined_on=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
         ).run(joined || null, ...updated);
       }
+      recordDesignation(deps, actor, id, before, designationId || null);
     } else {
       const { title, owner, positions, due, justification, urgent } = input;
       check(

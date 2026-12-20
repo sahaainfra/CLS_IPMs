@@ -1,3 +1,6 @@
+import { seedMdmRows } from "./mdm.js";
+export { seedMdmRows };
+import { seedPayRows } from "./pay.js";
 import { seedDevelopment } from "./hr-development.js";
 import { writeLabour } from "../../src/server/modules/hr/labour.js";
 import { writeLeave } from "../../src/server/modules/hr/leave.js";
@@ -403,7 +406,13 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
   }
   return db.isTransaction ? populate() : transaction(db, populate);
 }
-export const moduleRows = [seedCoreRows, seedIamRows, seedHrRows];
+export const moduleRows = [
+  seedCoreRows,
+  seedIamRows,
+  seedHrRows,
+  seedPayRows,
+  seedMdmRows,
+];
 export function seedTwoProjects(db, env = process.env) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");

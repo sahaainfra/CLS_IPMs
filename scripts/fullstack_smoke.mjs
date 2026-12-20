@@ -82,6 +82,126 @@ async function signIn(base, user, password) {
   assert.equal(me.user, user);
   return Object.assign(api, { person: me.name });
 }
+async function payWalk(base, config) {
+  const login = (user) => signIn(base, user, config.password);
+  const maker = await login("swathi.g"),
+    hr = await login("suresh.k"),
+    director = await login("ravi.s");
+  const signedIds = new Set();
+  const projectId = "LVR-A",
+    q = "?projectId=" + projectId + "&month=2026-12";
+  for (const key of [
+    "pf",
+    "esi",
+    "pt",
+    "tds",
+    "cash-pay",
+    "no-bank",
+    "bank-transfer",
+    "attendance-vs-pay",
+    "lop",
+    "overtime",
+    "cost-by-designation",
+  ]) {
+    const data = await maker("pay/reports/" + key + q);
+    assert.ok(data.rows.length && data.totals, key);
+    if (key === "cost-by-designation") continue;
+    for (const format of ["xlsx", "pdf"]) {
+      const reportKey = "pay-" + key;
+      const signed = await maker("core/report-signoffs", {
+        reportKey,
+        projectId,
+        period: data.from + " – " + data.to,
+        filters: { projectId, month: data.from },
+        fileName: [reportKey, data.from, projectId].join("-") + "." + format,
+        rowCount: data.rows.length,
+        docType: data.docType,
+        docId: data.docId,
+      });
+      assert.equal(signed.company.name, "CLS Infra");
+      for (const field of ["pan", "gstin"])
+        if (signed.company[field])
+          assert.match(signed.company[field], /^••••.{4}$/);
+      assert.equal(signed.signOff.length, 3);
+      signedIds.add(signed.id);
+    }
+  }
+  assert.equal(signedIds.size, 20);
+  const auditor = await login("sridhar.v");
+  const journal = await auditor("core/report-downloads?projectId=" + projectId);
+  assert.equal(journal.filter((entry) => signedIds.has(entry.id)).length, 20);
+  await maker("core/report-downloads", undefined, { status: 403 });
+  console.log(
+    "PASS 10 payroll statements in both formats and 20 download records",
+  );
+  assert.ok(
+    (await maker("pay/home?projectId=LVR-A&from=2026-04&to=2026-12")).summary
+      .year,
+  );
+  assert.ok((await maker("pay/reports/yearly-cost?fy=2026-27")).rows.length);
+  assert.equal((await maker("pay/my-payslips" + q)).length, 1);
+  assert.equal((await maker("pay/warnings" + q)).length, 2);
+  const path = "pay/components",
+    scope = "?projectId=" + projectId;
+  const [component] = await maker(path + scope);
+  const target = {
+    entityType: "core_revisions",
+    entityId: component.revisionId,
+  };
+  const form = new FormData();
+  form.append(
+    "facts",
+    JSON.stringify({
+      ...photoFacts,
+      ...target,
+      taken_at: new Date().toISOString(),
+    }),
+  );
+  form.append(
+    "file",
+    new Blob([await sitePhoto()], { type: "image/jpeg" }),
+    "proof.jpg",
+  );
+  const photo = await maker("core/files", form);
+  const link = await maker("core/record-files", {
+    ...target,
+    fileId: photo.id,
+    kind: "PROOF_AFTER_APPROVAL",
+  });
+  assert.ok(
+    (await maker("core/record-files?" + new URLSearchParams(target))).some(
+      (r) => r.linkId === link.id,
+    ),
+  );
+  const input = {
+    projectId,
+    code: component.code,
+    name: component.name,
+    amount: 130000,
+    effectiveOn: "2027-01-01",
+    reason: "Revised site allowance",
+  };
+  const key = randomUUID();
+  let p = await maker(path, input, { key });
+  assert.deepEqual(await maker(path, input, { key }), p);
+  p = await maker("workflow/instances/" + p.workflowInstanceId);
+  const act = (reviewer, p, action = "approve", comment) =>
+    reviewer("workflow/tasks/" + p.taskId + "/act", { action, comment });
+  const remark = "Check the effective date";
+  p = await act(hr, p, "return", remark);
+  p = await maker("workflow/instances/" + p.instanceId + "/resubmit", {});
+  assert.equal(p.cycle, 2);
+  p = await act(hr, p);
+  p = await act(director, p);
+  assert.equal(p.status, "APPROVED");
+  assert.equal(p.history.find((r) => r.action === "return").remark, remark);
+  assert.deepEqual(
+    (await maker(path + scope)).map((r) => r.status),
+    ["APPROVED_IN_FORCE", "SUPERSEDED"],
+  );
+  const steward = await login("gopal.r");
+  assert.equal((await steward("mdm/register" + scope))[0].counts.inUse, 3980);
+}
 async function walk(base, config) {
   const login = (user) => signIn(base, user, config.password);
   const maker = await login("kavitha.n");
@@ -507,7 +627,11 @@ async function run(scenario) {
     seedDemo(db, config);
     assert.equal(seedDemo(db, config), 0);
     for (const flag of flags.filter(
-      (f) => f.startsWith("ff.core.") || f.startsWith("ff.iam."),
+      (f) =>
+        f.startsWith("ff.core.") ||
+        f.startsWith("ff.iam.") ||
+        f.startsWith("ff.pay.") ||
+        f.startsWith("ff.mdm."),
     )) {
       for (const mode of ["development", "test"]) {
         assert.ok(isEnabled(db, flag, mode), flag);
@@ -530,6 +654,7 @@ async function run(scenario) {
 }
 // Frame recovery changes the passwords used in the other scenarios.
 try {
+  await run(payWalk);
   await run(frameSmoke);
   await run(walk);
 } finally {
