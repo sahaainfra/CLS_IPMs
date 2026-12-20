@@ -84,7 +84,7 @@ function current() {
   return {
     ...route,
     path:
-      { "/payroll": "/pay/home", "/company": "/core/home", "/users": "/iam/home" }[route.path] ||
+      { "/company": "/core/home", "/users": "/iam/home" }[route.path] ||
       route.path,
     tab: params.get("tab"),
     q: params.get("q") || "",
@@ -157,10 +157,12 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         short: projects.find((item) => item.code === p.code)?.short ?? p.name,
       }))
     : projects;
+  // The standalone shell still uses the original /payroll module.
+  const resolved = actor && raw.path === "/payroll" ? { ...raw, path: "/pay/home" } : raw;
   const route =
     actor && available.length === 1
-      ? { ...raw, project: available[0].code }
-      : raw;
+      ? { ...resolved, project: available[0].code }
+      : resolved;
   const { path, project, id } = route;
   const scope = available.some((p) => p.code === project) ? project : "all";
   const navResult = useServerData(

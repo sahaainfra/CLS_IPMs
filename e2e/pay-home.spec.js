@@ -5,7 +5,7 @@ import { projectSession } from "./two-projects-fixture";
 usePersonalServer();
 everySize("Payroll home", async (page, w) => {
   await projectSession(page, "swathi.g");
-  await page.goto("/#/pay/home?project=all");
+  await page.goto("/#/payroll?project=all");
   const h = page.locator(".payHome"),
     tiles = h.locator(".stats strong"),
     chips = h.locator(".worklist>.chips button"),
