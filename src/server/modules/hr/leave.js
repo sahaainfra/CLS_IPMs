@@ -38,7 +38,7 @@ function requests(db, args) {
     .prepare(requestSql + " AND r.kind='leave' ORDER BY r.start_on,r.id")
     .all(...args);
 }
-function balances(db, args, year) {
+export function balances(db, args, year) {
   const frozen = db
     .prepare(
       `SELECT b.person_code AS person,p.name,r.id AS ruleId,r.name AS leaveType,r.entitlement_milli AS entitlementMilli,b.opening_milli AS openingMilli,b.used_milli AS usedMilli,b.carry_milli AS carryMilli,

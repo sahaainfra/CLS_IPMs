@@ -1,3 +1,4 @@
+import { dispatch } from "../events/index.js";
 import { register, snapshot, fingerprint } from "./repository.js";
 import { repository } from "../workflow/repository.js";
 import { check } from "../../modules/eng/validators.js";
@@ -111,6 +112,7 @@ export function handleRevision(deps, actor, instance, event) {
     event: name,
     payload: JSON.stringify(payload),
   });
+  dispatch(deps,actor,message,payload);
   if (owner.onApproved) {
     const result = owner.onApproved(payload, actor);
     check(

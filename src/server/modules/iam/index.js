@@ -30,7 +30,7 @@ export const authAliases = routes
 export function mount(api, deps) {
   const execute = service({
     ...deps,
-    key: authKey(deps.config),
+    key: deps.authKey??authKey(deps.config),
     deliver: deps.deliver || delivery(deps.config),
   });
   for (const [method, path, action, access] of [

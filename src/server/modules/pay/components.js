@@ -1,219 +1,320 @@
-import { randomUUID } from "node:crypto";
+import {
+  componentTypes,
+  calculations,
+  switches,
+} from "../../../shared/payComponents.js";
+import { validProject } from "../../../shared/numbering.js";
 import { can } from "../../platform/authz/index.js";
-import { transaction } from "../../platform/db/index.js";
 import { revisions } from "../../platform/revisions/index.js";
-import { issueNumber } from "../core/numbering/service.js";
-import { recordChange, stamp } from "../hr/repository.js";
+import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
-import { enabled } from "./provision.js";
+import { date } from "../hr/validators.js";
+import { store, atomic } from "../updates/store.js";
 
-const entityType = "PAY_COMPONENT";
+export const entityType = "pay.component";
+const table = "pay_components",
+  view = "mdm.record.view",
+  create = "pay.payroll.create";
+const enabled = (deps, a) =>
+  isEnabled(deps.db, "ff.mdm.p16608", deps.config.mode, a.companyId);
+function verify(deps, a, projectId, write = false) {
+  check(a?.userId, 401, "Sign in required");
+  check(enabled(deps, a), 404, "Pay components disabled");
+  check(
+    can(a, view, { projectId }) && (!write || can(a, create, { projectId })),
+    403,
+    "Component access denied",
+  );
+}
+function definition(r) {
+  return {
+    code: r.code,
+    name: r.name,
+    type: r.type,
+    taxable: !!r.taxable,
+    pfWage: !!r.pf_wage,
+    esiWage: !!r.esi_wage,
+    pt: !!r.pt,
+    calculation: r.calculation,
+    order: r.sort_order,
+    effectiveFrom: r.effective_from,
+    active: !!r.active,
+  };
+}
+function fields(d) {
+  check(
+    valid(d.name) &&
+      componentTypes.includes(d.type) &&
+      calculations.includes(d.calculation) &&
+      switches.every((k) => typeof d[k] === "boolean") &&
+      Number.isSafeInteger(d.order) &&
+      d.order >= 0 &&
+      d.order <= 2147483647 &&
+      date(d.effectiveFrom),
+    422,
+    "Check component fields and effective date",
+  );
+  return {
+    code: d.code,
+    name: d.name.trim(),
+    type: d.type,
+    taxable: +d.taxable,
+    pf_wage: +d.pfWage,
+    esi_wage: +d.esiWage,
+    pt: +d.pt,
+    calculation: d.calculation,
+    sort_order: d.order,
+    effective_from: d.effectiveFrom,
+    active: +d.active,
+  };
+}
 export function componentOwner(deps) {
-  const row = (actor, id) =>
-    deps.db
-      .prepare(
-        "SELECT project_id AS projectId,code,name,amount,effective_on AS effectiveFrom FROM pay_components WHERE company_id=? AND id=? AND deleted_at IS NULL",
-      )
-      .get(actor.companyId, id);
-  function permitted(actor, id, key) {
-    const r = row(actor, id);
+  const read = (a, id) => store(deps, a).find(table, id);
+  const canViewType = (a) => enabled(deps, a) && can(a, view);
+  function canView(a, id, p) {
+    const r = read(a, id);
     return (
       !!r &&
-      enabled(deps, actor) &&
-      can(actor, "pay.component." + key, { projectId: r.projectId })
+      (!p || p === r.project_id) &&
+      canViewType(a) &&
+      can(a, view, { projectId: r.project_id })
     );
   }
   return {
     chain: "HR_PAY",
-    reasons: ["RATE_CHANGE", "CORRECTION"],
-    canViewType: (actor) =>
-      enabled(deps, actor) && can(actor, "pay.component.view"),
-    canView: (a, id) => permitted(a, id, "view"),
-    canRevise: (a, id) => permitted(a, id, "create"),
-    snapshot(actor, id) {
-      const { projectId, code, name, amount, effectiveFrom } = row(actor, id);
+    reasons: ["RATE_CHANGE", "CORRECTION", "SCOPE_CHANGE", "OTHER"],
+    canViewType,
+    canView,
+    canRevise: (a, id) =>
+      canView(a, id) && can(a, create, { projectId: read(a, id).project_id }),
+    snapshot(a, id) {
+      const r = read(a, id);
       return {
-        projectId,
-        amount,
-        effectiveFrom,
-        lines: [{ lineKey: code, name, amount }],
+        amount: 0,
+        projectId: r.project_id,
+        effectiveFrom: r.effective_from,
+        summary: {
+          ...definition(r),
+          docNo: r.code + " · " + r.name.slice(0, 100),
+        },
+      };
+    },
+    details(doc) {
+      const s = store(deps, { companyId: doc.company_id });
+      const d = definition(s.find(table, doc.doc_id));
+      const rev = s.one(
+        "SELECT reason_type,reason FROM core_revisions WHERE company_id=? AND entity_type=? AND record_id=?",
+        s.c,
+        entityType,
+        doc.doc_id,
+      );
+      return {
+        pay: [
+          d.name,
+          d.type,
+          d.calculation,
+          "Effective from · " + d.effectiveFrom,
+          "Order · " + d.order,
+          ...switches.map(
+            (k, i) =>
+              ["Taxable", "PF wage", "ESI wage", "PT", "Active"][i] +
+              " · " +
+              (d[k] ? "Yes" : "No"),
+          ),
+          ...(rev ? [rev.reason_type + " · " + rev.reason] : []),
+        ],
       };
     },
   };
 }
-
-function authorizeRead(deps, actor, projectId, permission) {
-  check(actor, 401);
-  check(enabled(deps, actor), 404);
-  const project = projectId === "all" ? undefined : projectId;
-  check(
-    project === undefined || (valid(project) && /^[\w-]+$/.test(project)),
-    422,
-    "Invalid project",
-  );
-  check(
-    can(actor, permission, { projectId: project }) &&
-      (!project ||
-        deps.db
-          .prepare(
-            "SELECT 1 FROM proj_projects WHERE company_id=? AND code=? AND deleted_at IS NULL",
-          )
-          .get(actor.companyId, project)),
-    403,
-  );
+const join = `SELECT c.*,r.entity_key,r.rev_no,r.id AS revision_id FROM pay_components c
+ JOIN core_revisions r ON r.company_id=c.company_id AND r.record_id=c.id AND r.project_id=c.project_id AND r.entity_type='pay.component'
+ WHERE c.company_id=? AND r.approved_at IS NOT NULL AND c.deleted_at IS NULL AND r.deleted_at IS NULL`;
+function present(r) {
+  return {
+    id: r.entity_key,
+    projectId: r.project_id,
+    revisionId: r.revision_id,
+    revNo: r.rev_no,
+    recordId: r.id,
+    ...definition(r),
+  };
 }
-
-export function components(deps, actor, projectId) {
-  authorizeRead(deps, actor, projectId, "pay.component.view");
-  // Revision zero is captured only at final approval. Show the workflow while the baseline is pending.
-  return deps.db
-    .prepare(
-      `SELECT c.id,r.id AS revisionId,c.project_id AS projectId,c.code,c.name,c.amount,c.effective_on AS effectiveOn,COALESCE(r.status,w.status) AS status,COALESCE(r.rev_no,0) AS revision,r.reason,w.id AS instanceId
- FROM pay_components c JOIN wf_instances w ON w.company_id=c.company_id AND w.doc_id=c.id AND w.doc_type='PAY_COMPONENT' AND w.deleted_at IS NULL
- LEFT JOIN core_revisions r ON r.company_id=c.company_id AND r.record_id=c.id AND r.entity_type='PAY_COMPONENT' AND r.deleted_at IS NULL
- WHERE c.company_id=? AND c.deleted_at IS NULL ORDER BY c.code,r.rev_no DESC`,
-    )
-    .all(actor.companyId)
-    .filter(
-      (r) =>
-        (!projectId || projectId === "all" || projectId === r.projectId) &&
-        can(actor, "pay.component.view", { projectId: r.projectId }),
-    );
-}
-export function saveComponent(deps, actor, input, key) {
-  check(actor, 401);
-  const { db } = deps,
-    { companyId, userId } = actor;
-  const {
-    projectId,
-    name,
-    amount,
-    effectiveOn,
-    code = null,
-    reason = null,
-  } = input ?? {};
-  check(enabled(deps, actor) && can(actor, "pay.component.create"), 403);
-  check(
-    valid(projectId) &&
-      valid(key) &&
-      valid(name) &&
-      Number.isSafeInteger(amount) &&
-      amount >= 0 &&
-      valid(effectiveOn) &&
-      /^\d{4}-\d{2}-\d{2}$/.test(effectiveOn) &&
-      Number.isFinite(Date.parse(effectiveOn)) &&
-      new Date(effectiveOn).toISOString().startsWith(effectiveOn) &&
-      (code === null || valid(code)),
-  );
-  check(
-    enabled(deps, actor) &&
-      can(actor, "pay.component.create", { projectId }) &&
-      db
-        .prepare(
-          "SELECT 1 FROM proj_projects WHERE company_id=? AND code=? AND deleted_at IS NULL",
+// Select the newest approved definition effective on the pay date, then
+// apply active. Filtering inactive rows first would resurrect old rates.
+export function runComponents(s, run) {
+  if (!["runs", "wage-runs"].includes(run.kind)) return [];
+  const rows =
+    run.state === "DRAFT"
+      ? s.all(
+          join +
+            ` AND c.project_id=? AND c.effective_from<=?
+ ORDER BY r.rev_no DESC`,
+          s.c,
+          run.project_id,
+          run.effective_on,
         )
-        .get(companyId, projectId),
-    403,
-  );
-  const payload = JSON.stringify([
-    projectId,
-    name,
-    amount,
-    effectiveOn,
-    code,
-    reason,
-  ]);
-  function save() {
-    const old = db
-      .prepare(
-        "SELECT id,code,input_json FROM pay_components WHERE company_id=? AND created_by=? AND request_key=?",
-      )
-      .get(companyId, userId, key);
-    if (old) check(old.input_json === payload, 409, "Key already used");
-    if (code)
-      check(
-        db
-          .prepare(
-            "SELECT 1 FROM pay_components WHERE company_id=? AND project_id=? AND code=? AND deleted_at IS NULL",
-          )
-          .get(companyId, projectId, code),
-        422,
-        "Unknown component",
-      );
-    const number =
-      old?.code ??
-      code ??
-      issueNumber(db, {
-        actor,
-        companyId,
-        projectId,
-        series: "PAY",
-        requestKey: "component:" + userId + ":" + key,
-      });
-    const id = old?.id ?? randomUUID();
-    if (!old) {
-      db.prepare(
-        "INSERT INTO pay_components(id,company_id,project_id,code,name,amount,effective_on,request_key,input_json,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-      ).run(
-        id,
-        companyId,
-        projectId,
-        number,
-        name,
-        amount,
-        effectiveOn,
-        key,
-        payload,
-        ...stamp(actor),
-      );
-      recordChange(db, actor, "pay_components", id);
-    }
-    const service = revisions(deps),
-      args = {
-        entityType,
-        entityKey: projectId + ":" + number,
-        projectId,
-        recordId: id,
-      },
-      request = "component:" + key;
-    let result;
-    if (!code) result = service.submitBaseline(actor, args, request);
-    else {
-      const revision = service.openRevision(
-        actor,
-        { ...args, reasonType: "RATE_CHANGE", reason },
-        request,
-      );
-      result = service.submit(actor, revision.id, request + ":submit");
-    }
-    return { ...result, recordId: id, code: number };
-  }
-  return db.isTransaction ? save() : transaction(db, save);
+      : s.all(
+          join +
+            ` AND c.project_id=? AND EXISTS (SELECT 1 FROM pay_run_components u WHERE u.company_id=c.company_id AND u.run_id=? AND u.component_record_id=c.id AND u.deleted_at IS NULL)`,
+          s.c,
+          run.project_id,
+          run.id,
+        );
+  const chosen = new Map();
+  for (const r of rows)
+    if (!chosen.has(r.entity_key)) chosen.set(r.entity_key, present(r));
+  return [...chosen.values()]
+    .filter((r) => r.active)
+    .sort((a, b) => a.order - b.order || a.code.localeCompare(b.code));
 }
-export function payslips(deps, actor, { projectId, month }) {
-  authorizeRead(deps, actor, projectId, "pay.payslip.own");
+export function listComponents(deps, a, { projectId = "all", q = "", type }) {
+  verify(deps, a);
   check(
-    month === undefined ||
-      (valid(month) && /^\d{4}-(0[1-9]|1[012])$/.test(month)),
+    (projectId === "all" || validProject(projectId)) &&
+      typeof q === "string" &&
+      q.length <= 120 &&
+      (!type || componentTypes.includes(type)),
+    422,
+    "Check search filters",
   );
-  return deps.db
-    .prepare(
-      `SELECT r.period,r.project_id AS projectId,p.code,p.name,l.gross,l.deductions,l.gross-l.deductions AS net,l.components
- FROM hr_punch_profiles h JOIN hr_people p ON p.company_id=h.company_id AND p.project_id=h.project_id AND h.person_code=p.code
- JOIN pay_lines l ON l.company_id=p.company_id AND l.person_id=p.id
- JOIN pay_runs r ON r.id=l.run_id AND r.company_id=h.company_id AND r.project_id=h.project_id
- JOIN wf_instances w ON w.company_id=r.company_id AND w.doc_type=r.kind AND w.doc_id=r.id AND w.status='APPROVED'
- WHERE h.company_id=? AND h.user_id=? AND r.kind='PAY_RUN' AND h.deleted_at IS NULL AND l.deleted_at IS NULL AND r.deleted_at IS NULL AND w.deleted_at IS NULL ORDER BY r.period DESC`,
+  const s = store(deps, a);
+  if (projectId !== "all") {
+    verify(deps, a, projectId);
+    check(
+      s.one(
+        "SELECT 1 FROM proj_projects WHERE company_id=? AND code=? AND deleted_at IS NULL",
+        s.c,
+        projectId,
+      ),
+      404,
+      "Unknown project",
+    );
+  }
+  const rows = s
+    .all(
+      join +
+        ` AND r.status='APPROVED_IN_FORCE' AND (?='all' OR c.project_id=?)
+ AND EXISTS(SELECT 1 FROM proj_projects p WHERE p.company_id=c.company_id AND p.code=c.project_id AND p.deleted_at IS NULL)
+ ORDER BY c.sort_order,c.code,c.project_id`,
+      s.c,
+      projectId,
+      projectId,
     )
-    .all(actor.companyId, actor.userId)
     .filter(
       (r) =>
-        (!projectId || projectId === "all" || projectId === r.projectId) &&
-        (!month || month === r.period) &&
-        can(actor, "pay.payslip.own", { projectId: r.projectId }),
+        can(a, view, { projectId: r.project_id }) &&
+        (!type || r.type === type) &&
+        [r.name, r.code].some((v) =>
+          v.toLowerCase().includes(q.trim().toLowerCase()),
+        ),
     )
-    .map(({ components, ...r }) => {
-      const { pf, esi, professionalTax, tds } = JSON.parse(components);
-      return { ...r, pf, esi, professionalTax, tds };
-    });
+    .map(present);
+  return { rows };
+}
+export function componentAccess(deps, a, id, projectId, write = false) {
+  verify(deps, a, undefined, write);
+  check(
+    typeof id === "string" &&
+      /^[a-f0-9-]{36}$/.test(id) &&
+      (projectId === undefined ||
+        projectId === "all" ||
+        validProject(projectId)),
+    422,
+    "Check component ID and project",
+  );
+  const row = store(deps, a).find(table, id);
+  check(row, 404, "Component not found");
+  verify(deps, a, row.project_id, write);
+  check(
+    !projectId || projectId === "all" || projectId === row.project_id,
+    403,
+    "Project mismatch",
+  );
+  return row.project_id;
+}
+export function history(deps, a, id, projectId) {
+  componentAccess(deps, a, id, projectId);
+  const service = revisions(deps);
+  const rows = service.history(a, { entityType, entityKey: id });
+  check(rows.length, 404, "Component not found");
+  return { rows, reasons: service.reasons(a, entityType) };
+}
+export function submitComponent(deps, a, projectId, d) {
+  verify(deps, a, projectId, true);
+  const s = store(deps, a);
+  check(
+    validProject(projectId) &&
+      valid(d.code) &&
+      /^[A-Z][A-Z0-9_-]{0,29}$/.test(d.code),
+  );
+  return atomic(deps.db, () => {
+    check(
+      !s.one(
+        "SELECT 1 FROM pay_components WHERE company_id=? AND project_id=? AND code=?",
+        s.c,
+        projectId,
+        d.code,
+      ),
+      409,
+      "Code already exists",
+    );
+    const recordId = s.save(table, { project_id: projectId, ...fields(d) });
+    return revisions(deps).submitBaseline(
+      a,
+      { entityType, entityKey: recordId, recordId, projectId },
+      "component-" + recordId,
+    );
+  });
+}
+export function revise(deps, a, id, b) {
+  const projectId = componentAccess(deps, a, id, b.projectId, true);
+  return atomic(deps.db, () => {
+    const s = store(deps, a);
+    const parent = s.one(
+      join + " AND r.entity_key=? AND r.status='APPROVED_IN_FORCE'",
+      s.c,
+      id,
+    );
+    check(parent, 404, "Approved component not found");
+    check(
+      b.revisionId === parent.revision_id,
+      409,
+      "Reload the latest revision",
+    );
+    const before = definition(parent),
+      patch = b.changes;
+    check(
+      patch &&
+        typeof patch === "object" &&
+        !Array.isArray(patch) &&
+        Object.keys(patch).every(
+          (k) => k !== "code" && Object.hasOwn(before, k),
+        ),
+      422,
+      "Check revision fields",
+    );
+    const data = fields({ ...before, ...patch });
+    check(
+      data.effective_from >= parent.effective_from &&
+        Object.keys(data).some((k) => data[k] !== parent[k]),
+      422,
+      "Change a field and check the effective date",
+    );
+    const recordId = s.save(table, { project_id: projectId, ...data });
+    const service = revisions(deps);
+    const draft = service.openRevision(
+      a,
+      {
+        entityType,
+        entityKey: id,
+        projectId,
+        recordId,
+        reasonType: b.reasonType,
+        reason: b.reason,
+      },
+      "open-" + recordId,
+    );
+    return service.submit(a, draft.id, "send-" + recordId);
+  });
 }

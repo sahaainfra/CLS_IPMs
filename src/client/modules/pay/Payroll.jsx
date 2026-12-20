@@ -9,8 +9,8 @@ import {
 import { downloadRequest } from "../../platform/print/signOff";
 import { loadReports, overview, readReport } from "./api";
 import { payReport } from "./reports/payReport";
-import { payText } from "./labels";
-import "./pay.css";
+import { payText } from "./reportLabels";
+import "./report.css";
 
 function financialYear(month) {
   const start = Number(month.slice(0, 4)) - (month.slice(-2) < "04" ? 1 : 0);

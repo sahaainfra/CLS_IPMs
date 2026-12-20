@@ -1,6 +1,10 @@
 import { workflow } from "../../platform/workflow/service.js";
 import { check } from "./validators.js";
 export const routes = [
+ ["post","/tasks/:id/query","query","workflow.protocol.act"],
+ ["post","/queries/:id/answer","answer","workflow.protocol.view"],
+ ["post","/tasks/:id/factor","factor","workflow.protocol.act"],
+ ["post","/instances/:id/seen","seen","workflow.protocol.act"],
   ["get", "/protocol", "protocol", "workflow.protocol.view"],
   ["get", "/protocol/mine", "mine", "workflow.protocol.view"],
   ["get", "/protocol/signoff", "signoff", "workflow.protocol.view"],
@@ -21,6 +25,7 @@ export const eng = {
   code: "wf",
   routePrefix: "/workflow",
   tables: [
+    "line_decisions", "conditions", "queries", "cycle_snapshots", "submit_checklists", "seen", "remark_files", "factor_checks", "held_drafts", "policy_changes",
     "definitions",
     "activations",
     "instances",
@@ -56,9 +61,9 @@ export const eng = {
           check(req.is("application/json"), 415, "JSON required");
           return res.json({
             data:
-              action === "activate"
+              ["query","answer","seen","factor"].includes(action)?service.interact(actor,id,action,req.body,key,req.sessionId):action === "activate"
                 ? service.activate(actor, id, key)
-                : service.transition(actor, id, action, req.body, key),
+                : service.transition(actor, id, action, req.body, key,req.sessionId),
           });
         }
         res.json({ data: service[action](actor, id ?? query) });

@@ -281,8 +281,8 @@ export const hrRows = [
     "/labour/workers",
   ],
   [
-    "Staff without designation, 2",
-    "Needed for allocation later",
+    "Review staff designations",
+    "Confirm assignments for allocation",
     "Fix needed",
     "Late",
     "20 Dec",

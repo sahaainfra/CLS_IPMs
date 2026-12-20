@@ -1,179 +1,12 @@
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
-import { RevisionBadge } from "../../platform/workdesk/RevisionBadge";
 import { WorkRow } from "../../platform/workdesk/WorkList";
-import { useEffect, useState, useRef } from "react";
-import { RecordFiles } from "../../platform/workdesk/RecordFiles";
+import { useEffect, useState } from "react";
 import { DownloadButtons } from "../../platform/print/DownloadButtons";
 import { payReport } from "./reports/payReport.js";
-import { readPart, submitComponent } from "./api.js";
+import { readPart } from "./api.js";
 import { Grid, Failure, format, Loading } from "./Payroll.jsx";
-import { payText } from "./labels.js";
+import { payText } from "./reportLabels.js";
 
-function Components({ data, actor, project, t, reload }) {
-  const [selected, select] = useState(null),
-    [files, show] = useState(null),
-    [history, inspect] = useState(null),
-    [error, fail] = useState(null),
-    [busy, wait] = useState(false);
-  const attempt = useRef(null);
-  const write = actor.permissions.includes("pay.component.create");
-  async function submit(e) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const fields = Object.fromEntries(new FormData(form));
-    const body = {
-      ...fields,
-      projectId: project,
-      code: selected?.code,
-      amount: Math.round(Number(fields.amount) * 100),
-    };
-    const payload = JSON.stringify(body);
-    if (attempt.current?.payload !== payload)
-      attempt.current = { payload, key: crypto.randomUUID() };
-    wait(true);
-    fail(null);
-    try {
-      const result = await submitComponent(body, attempt.current.key);
-      attempt.current = null;
-      reload(result.code);
-      select(null);
-      form.reset();
-    } catch (err) {
-      fail(err);
-    } finally {
-      wait(false);
-    }
-  }
-  return (
-    <>
-      {write &&
-        (project === "all" ? (
-          <p>{t("Select a project to edit components")}</p>
-        ) : (
-          <form
-            className="panel payFields"
-            onSubmit={submit}
-            key={selected?.id || "new"}
-          >
-            <h2>
-              {selected
-                ? t("Revise") + " · " + selected.code
-                : t("New component")}
-            </h2>
-            <label>
-              {t("Name")}
-              <input
-                name="name"
-                maxLength={120}
-                required
-                defaultValue={selected?.name}
-              />
-            </label>
-            <label>
-              {t("Amount")} (₹)
-              <input
-                type="number"
-                name="amount"
-                min="0"
-                step="0.01"
-                required
-                defaultValue={selected ? selected.amount / 100 : ""}
-              />
-            </label>
-            <label>
-              {t("Effective from")}
-              <input type="date" name="effectiveOn" required />
-            </label>
-            {selected && (
-              <label>
-                {t("Reason")}
-                <input name="reason" minLength={10} required />
-              </label>
-            )}
-            <button className="primary" disabled={busy}>
-              {t(error ? "Try again" : "Submit for approval")}
-            </button>
-            {selected && (
-              <button type="button" onClick={() => select(null)}>
-                {t("Cancel")}
-              </button>
-            )}
-            {error && <span role="alert">{error.message}</span>}
-          </form>
-        ))}
-      {!data.length && <p>{t("No records for these filters")}</p>}
-      {data.map((r) => (
-        <article className="panel" key={r.id}>
-          <div className="payLine">
-            <h2>
-              {r.name} · {r.code}
-            </h2>
-            <strong>{format(r.amount)}</strong>
-          </div>
-          <p>
-            {r.projectId} · {r.effectiveOn}{" "}
-            <RevisionBadge
-              language={actor.language}
-              revision={{
-                revNo: r.revision,
-                status: r.status,
-                inForce: r.status === "APPROVED_IN_FORCE",
-              }}
-            />
-          </p>
-          {r.reason && <p>{r.reason}</p>}
-          <div className="payLine">
-            {write &&
-              project === r.projectId &&
-              r.status === "APPROVED_IN_FORCE" && (
-                <button
-                  onClick={() => {
-                    select(r);
-                    window.scrollTo(0, 0);
-                  }}
-                >
-                  {t("Revise")}
-                </button>
-              )}
-            <button onClick={() => inspect(history === r.id ? null : r.id)}>
-              {t("Approval history")}
-            </button>
-            {r.revisionId != null && (
-              <button onClick={() => show(files === r.id ? null : r.id)}>
-                {t("Files and photos")}
-              </button>
-            )}
-          </div>
-          {history === r.id && (
-            <ApprovalProtocol
-              docType="PAY_COMPONENT"
-              docId={r.id}
-              language={actor.language}
-              onChange={() => reload()}
-            />
-          )}
-          {files === r.id && (
-            <RecordFiles
-              actor={actor}
-              projectId={r.projectId}
-              entityType="core_revisions"
-              entityId={r.revisionId}
-              kind={
-                r.status === "APPROVED_IN_FORCE"
-                  ? "PROOF_AFTER_APPROVAL"
-                  : "PROOF"
-              }
-              language={actor.language}
-              canAttach={
-                write && ["APPROVED_IN_FORCE", "RETURNED"].includes(r.status)
-              }
-            />
-          )}
-        </article>
-      ))}
-    </>
-  );
-}
 function RunList({ data, t, actor, reload }) {
   const [selected, select] = useState(null);
   const r = data.find((row) => row.id === selected);
@@ -231,8 +64,6 @@ function Results({ part, actor, t, data, query, project, reload }) {
       />
     );
   const empty = <p>{t("No records for these filters")}</p>;
-  if (part.slug === "components")
-    return <Components {...{ data, actor, t, project, reload }} />;
   if (!data.length) return empty;
   if (part.slug === "warnings")
     return data.map((group) => (
@@ -316,7 +147,11 @@ export default function Part({ actor, project, part }) {
     ...(key && filter && { [key]: filter }),
   };
   const id = JSON.stringify([part.slug, query, version]);
-  const path = part.statement ? "reports/" + part.slug : part.slug;
+  const path = part.statement
+    ? "reports/" + part.slug
+    : part.slug === "my-payslips"
+      ? "my-statement"
+      : part.slug;
   useEffect(() => {
     const ctl = new AbortController();
     readPart(path, JSON.parse(id)[1], ctl.signal)
@@ -338,13 +173,13 @@ export default function Part({ actor, project, part }) {
       <div className="payLine payTitle">
         <h1>{t(part.label)}</h1>
         {actor.permissions.includes("pay.run.view") && (
-          <a className="primary" href={"#/payroll?project=" + project}>
+          <a className="primary" href={"#/payroll/costs?project=" + project}>
             {t("Payroll")}
           </a>
         )}
       </div>
       {part.slug !== "components" && (
-        <section className="panel payFields">
+        <section className="panel payReportFields">
           <label>
             {t("Month")}
             <input

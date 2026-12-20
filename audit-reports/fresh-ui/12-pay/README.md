@@ -1,25 +1,29 @@
 # Payroll and Item Master review · 061–063
 
+## Integration with main
+
+The review below records the approved standalone build. The merged version keeps the original Payroll pages, My Payslips and component master from prompts 052–057. For reports, open Payroll costs at `/payroll/costs` or Reports at `/payroll/reports`. The new cost overview API is `GET /api/v1/pay/cost-overview`. The report views for runs, personal statements and wages are at `/payroll/statement-runs`, `/payroll/my-statement` and `/payroll/wage-statement`. The component master uses the original `/pay/components/:id/revisions` API. Payroll reports reuse the existing employee designation history. The migrations follow 057 in sequence and do not recreate the component or designation tables. The screenshots below are from the approved review before integration.
+
 ## Server changes
 
 Each migration includes up and down scripts. API paths below start at `/api/v1`. The changes extend the existing report, file, numbering, workflow and revision services.
 
 | Change and table | Migration | API | Verification | Result |
 |---|---|---|---|---|
-| Payroll lines and approved runs in `pay_runs` and `pay_lines` | 20261220010000_pay_reports | GET /pay/home, /pay/runs, /pay/runs/:id, /pay/wage-register | Payroll route reconciliation | Pass |
-| Historical designation in `hr_designation_history` | 20261220010000_pay_reports | GET /pay/reports/cost-by-designation | Month boundary and restricted project test | Pass |
-| Yearly and project costs from allocated run lines | 20261220010000_pay_reports | GET /pay/reports/yearly-cost, /cost-by-month, /cost-by-project, /cost-by-department, /trend under /pay/reports | Integer allocation and annual reconciliation | Pass |
+| Payroll lines and approved runs in `pay_runs` and `pay_lines` | 20261220051600_pay_reports | GET /pay/home, /pay/runs, /pay/runs/:id, /pay/wage-register | Payroll route reconciliation | Pass |
+| Historical designation in `hr_designation_history` | 20261220051600_pay_reports | GET /pay/reports/cost-by-designation | Month boundary and restricted project test | Pass |
+| Yearly and project costs from allocated run lines | 20261220051600_pay_reports | GET /pay/reports/yearly-cost, /cost-by-month, /cost-by-project, /cost-by-department, /trend under /pay/reports | Integer allocation and annual reconciliation | Pass |
 | Payroll letterhead and approval history | 20261219080000_core_reports and 20261219090000_core_print_settings | GET /core/letterhead and /workflow/protocol/signoff | Single run, masked header and release authority tests | Pass |
 | Sign-off and download log in `core_report_signoffs` | 20261219080000_core_reports | POST /core/report-signoffs and GET /core/report-downloads | Smoke walk found 20 distinct records for 20 exports. Another role received 403 | Pass |
 | Cross-month sign-off in the same journal | 20261219080000_core_reports | POST /core/report-signoffs | Blank names, role labels and idempotent retry | Pass |
-| Statutory inputs in `pay_statement_details` | 20261220020000_pay_statements | GET /pay/reports/pf, /esi, /pt, /tds under /pay/reports | Approved line sums, ESI coverage, state filter and fiscal YTD | Pass |
-| Payment details in `pay_statement_details` | 20261220020000_pay_statements | GET /pay/reports/bank-transfer, /cash-pay, /no-bank under /pay/reports | Last four digits, IFSC, bank subtotals and cash amounts | Pass |
-| Attendance and amounts from `hr_attendance`, `pay_lines` and `pay_statement_details` | 20261220020000_pay_statements | GET /pay/reports/attendance-vs-pay, /lop, /overtime under /pay/reports | Mismatch, hours and days tests | Pass |
-| Warning groups from statements and personal pay through `hr_punch_profiles` | 20261220020000_pay_statements and 20261219190000_hr_punches | GET /pay/warnings, /pay/my-payslips | Only the signed-in staff link can retrieve an approved personal slip | Pass |
-| Components in `pay_components` and `core_revisions` | 20261220020000_pay_statements and 20261218170000_core_revisions | GET and POST /pay/components, POST /workflow/tasks/:id/act and /workflow/instances/:id/resubmit | PAY series, replay, send-back remark, cycle 2 and supersession | Pass |
+| Statutory inputs in `pay_statement_details` | 20261220051700_pay_statements | GET /pay/reports/pf, /esi, /pt, /tds under /pay/reports | Approved line sums, ESI coverage, state filter and fiscal YTD | Pass |
+| Payment details in `pay_statement_details` | 20261220051700_pay_statements | GET /pay/reports/bank-transfer, /cash-pay, /no-bank under /pay/reports | Last four digits, IFSC, bank subtotals and cash amounts | Pass |
+| Attendance and amounts from `hr_attendance`, `pay_lines` and `pay_statement_details` | 20261220051700_pay_statements | GET /pay/reports/attendance-vs-pay, /lop, /overtime under /pay/reports | Mismatch, hours and days tests | Pass |
+| Warning groups from statements and personal pay through `hr_punch_profiles` | 20261220051700_pay_statements and 20261219190000_hr_punches | GET /pay/warnings, /pay/my-payslips | Only the signed-in staff link can retrieve an approved personal slip | Pass |
+| Components in `pay_components` and `core_revisions` | 20261220051700_pay_statements and 20261218170000_core_revisions | GET and POST /pay/components, POST /workflow/tasks/:id/act and /workflow/instances/:id/resubmit | PAY series, replay, send-back remark, cycle 2 and supersession | Pass |
 | Evidence linked to the approved revision | 20261218180000_core_file_meta | POST /core/files, POST and GET /core/record-files | Uploaded and read back a photo through the shared service | Pass |
-| Payroll page access in `ui_navigation_entries` | 20261220020000_pay_statements | GET /ui/navigation | Permission audit and signed-in navigation | Pass |
-| Items in `mdm_items` and review work in `mdm_work` | 20261220030000_mdm_register | GET /mdm/register with optional projectId | All six examples, project counts, denied role, approval history and seed replay | Pass |
+| Payroll page access in `ui_navigation_entries` | 20261220051700_pay_statements | GET /ui/navigation | Permission audit and signed-in navigation | Pass |
+| Items in `mdm_items` and review work in `mdm_work` | 20261220051800_mdm_register | GET /mdm/register with optional projectId | All six examples, project counts, denied role, approval history and seed replay | Pass |
 
 The server accepts one month or a from/to range. Project scope applies before totals. Professional tax accepts a state and bank transfers accept a bank. The report permissions are `pay.report.bank` and `pay.report.statutory`. The company sign-off record also serves as the download journal entry. An approved salary run alone leaves the bank authorisation blank until a separate payment release is approved.
 

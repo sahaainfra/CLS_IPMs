@@ -9,3 +9,15 @@ test("proofs distinguish missing, pending and verified", () => {
     ["Pending", "Missing", "Verified", "Missing"],
   );
 });
+test("server document states display in checklist order", () => {
+  assert.deepEqual(
+    marks({
+      docs: {
+        "ID proof": "PRESENT",
+        Photo: "VERIFIED",
+        "Address proof": "REJECTED",
+      },
+    }).map((m) => m.state),
+    ["Pending", "Missing", "Verified", "Missing"],
+  );
+});

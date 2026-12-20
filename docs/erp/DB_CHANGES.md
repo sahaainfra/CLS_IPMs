@@ -43,6 +43,26 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261219210000_hr_leave | Project leave rules, year-end submissions and employee carry-forward snapshots in thousandths of a day. | Export snapshots, closures and rules before rollback. Existing leave work and protocol history remain. |
 | 20261219220000_hr_wages | Trade and skill rates with daily minimums in paise and effective dates. | Export rates before rollback. Protocol history survives. |
 | 20261219230000_hr_development | Employee requests, training setup and sessions, goals and appraisals, plus training attendance and skill evidence. | Export attendance and documents before rollback. Existing proofs, certificates and protocol history survive. |
-| 20261220010000_pay_reports | Payroll runs, integer paise lines, effective staff designations, payroll navigation and report gate | Export payroll and designation history before rollback. |
-| 20261220020000_pay_statements | Payroll statement inputs, masked bank details, revision-backed components and navigation. | Export statements and components before rollback. |
-| 20261220030000_mdm_register | Item Master records and review queue. | Export item and review history before rollback. |
+| 20261220000000_hr_feedback_expenses | Add hr_personnel_entries for project feedback, KPI cycles and personal requests, using the shared standard approval chain. | Export entries before rollback. Down removes the new table and leaves workflow history intact. |
+| 20261220010000_hr_cases | Add hr_cases for policies, exits with handover, grievances and disciplinary notices. Apply scoped permissions to 11 existing navigation paths. | Export cases first. Down removes the case table and restores the prior navigation permissions. Workflow and audit history remain. |
+| 20261220020000_hr_designations | Add nullable iam_profiles.designation_id and effective-dated hr_designation_history. Demo provisioning initializes current assignments. | Export profile titles and history before down removes the column and history. Existing staff assignments remain. |
+| 20261220030000_hr_documents_punch | Link proofs to hr_employee_documents with decisions and valid_to. Add hr_site_fences, hr_punch_evidence and ATTENDANCE. | Export review and location records before rollback. Core files and punches remain. Retain the purpose when in use. |
+| 20261220040000_pay_register | Add pay_periods for monthly project totals and pay_items for six numbered work records, with ff.pay.p0801 defaults. | Export both tables before down. It removes item and period storage and the migration-owned defaults. Shared numbering, workflow, audit and company settings remain. |
+| 20261220050000_ui_my_day | Add ff.ui.p0311 My Day navigation. | Export records before rolling back this addition. |
+| 20261220050100_ui_agentic | Add ff.ui.p0312 ui_agentic_links, ui_agentic_templates, ui_agentic_dismissals, ui_options, ui_agentic_state, ui_agentic_history, ui_agentic_closes, ui_agentic_views, ui_agentic_changes. | Export records before rolling back this addition. |
+| 20261220050200_shared_events | Add  core_posting_queue, core_idempotency_keys, ntf_approval_alerts. | Export records before rolling back this addition. |
+| 20261220050300_workflow_review | Add wf_line_decisions, wf_conditions, wf_queries, wf_cycle_snapshots, wf_submit_checklists, wf_seen, wf_remark_files, wf_factor_checks, wf_held_drafts, wf_policy_changes and two authority thresholds on wf_authority_limits. | Export new records before reversing the migration. |
+| 20261220050400_dashboard_standard | Add ui_home_samples, ui_dashboard_downloads. | Export new records before reversing the migration. |
+| 20261220050500_my_profile | Add ui_profile_layouts, ui_reporting_lines, ui_profile_records. | Export new records before reversing the migration. |
+| 20261220050600_leave_cover | Add hr_covers, hr_cover_items and instance_id and cover_id on wf_delegations. | Export new records before reversing the migration. |
+| 20261220050700_monthly_close | Add mis_periods, mis_close_items, mis_submissions, mis_escalations, mis_snapshots, mis_adjustments, mis_defaults. | Export new records before reversing the migration. |
+| 20261220050800_ops_super_admin | Adds IT request details, staff and assignment links, transfer events, four backup tables, role definitions, workflows and navigation. | Export operational records, retire assignments to new roles, then reverse the new columns, tables and definitions. Encrypted files remain external. |
+| 20261220051000_pay_home | Adds wage, staff and employee contribution amounts in paise to pay_periods and moves the menu to /pay/home. | Reverts navigation, then removes the three cost columns. |
+| 20261220051100_pay_pages_53 | Adds pay_documents, scope and source indexes, PAY_REVIEW and six menu entries. | Export documents and retire active reviews before reversing. |
+| 20261220051200_pay_pages_54 | Adds six Payroll menu entries for worker pay, compliance and payment records. | Removes only the new menu entries. |
+| 20261220051300_pay_pages_55 | Adds final settlement, My Payslips and declaration navigation. | Removes only these menu rows. |
+| 20261220051400_pay_bank | Adds the Telugu payslip flag and optional final four digits on HR bank evidence. | Archive suffixes first, then reverse the new column and flag defaults. |
+| 20261220051500_pay_components | Adds immutable pay_components definitions, pay_run_components links, master navigation and flag. | Archive the two new tables and related approval history before rollback. |
+| 20261220051600_pay_reports | Approved run lines and report navigation using the existing HR history. | Export records before rollback. |
+| 20261220051700_pay_statements | Statutory, attendance and masked payment workings and report routes. | Export records before rollback. |
+| 20261220051800_mdm_register | Item Master items and review records. | Export records before rollback. |

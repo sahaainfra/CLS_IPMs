@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS wf_policy_changes;
+DROP TABLE IF EXISTS wf_held_drafts;
+DROP TABLE IF EXISTS wf_factor_checks;
+DROP TABLE IF EXISTS wf_remark_files;
+DROP TABLE IF EXISTS wf_seen;
+DROP TABLE IF EXISTS wf_submit_checklists;
+DROP TABLE IF EXISTS wf_cycle_snapshots;
+DROP TABLE IF EXISTS wf_queries;
+DROP TABLE IF EXISTS wf_conditions;
+DROP TABLE IF EXISTS wf_line_decisions;
+ALTER TABLE wf_authority_limits DROP COLUMN step_up_paise;
+ALTER TABLE wf_authority_limits DROP COLUMN fast_lane_paise;

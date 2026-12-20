@@ -1,118 +1,97 @@
 import { expect } from "@playwright/test";
-import { everySize } from "./admin-checks";
+import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
+import { usePersonalServer } from "./personal-fixture";
 import { projectSession } from "./two-projects-fixture";
-const reports = [
-  "pf",
-  "esi",
-  "pt",
-  "tds",
-  "bank-transfer",
-  "cash-pay",
-  "no-bank",
-  "attendance-vs-pay",
-  "lop",
-  "overtime",
-];
-const pages = [
-  "home",
-  "reports",
-  "runs",
-  "components",
-  "warnings",
-  "my-payslips",
-  "wage-register",
-  ...reports,
-];
-everySize("Payroll home and statement", async (page, width) => {
+usePersonalServer();
+everySize("Payroll home", async (page, w) => {
   await projectSession(page, "swathi.g");
-  const dir = process.env.PAY_REVIEW;
-  for (const slug of pages) {
-    const home = slug === "home",
-      hub = slug === "reports";
-    await page.goto(
-      "/#/payroll" +
-        (home ? "" : "/" + slug) +
-        "?project=LVR-A&month=2026-12&to=2026-12",
-    );
-    await expect(
-      page.locator(
-        home ? ".payLinks" : hub ? ".payGrid" : '[data-ready="' + slug + '"]',
-      ),
-    ).toBeVisible();
-    if (home) await expect(page.locator(".payLinks a")).toHaveCount(15);
-    if (slug === "my-payslips")
-      await expect(page.locator(".payPage").first()).toContainText("E1002");
-    if (reports.includes(slug))
-      await expect(page.locator(".payGrid")).toContainText("Total");
-    await page.evaluate(() => document.fonts.ready);
-    for (const xl of [true, false]) {
-      const issues = await page.evaluate((x) => {
-        document.querySelector(".frame").classList.toggle("xl", x);
-        const problems = [];
-        if (document.documentElement.scrollWidth > innerWidth)
-          problems.push("sideways scroll");
-        for (const e of document.querySelectorAll(
-          ".payPage :is(a,input,select,button,summary,td,th,span,h1,h2,small,strong)",
-        )) {
-          const { width, height } = e.getBoundingClientRect();
-          if (!width) continue;
-          if (
-            e.matches("a,input,select,button,summary") &&
-            (width < 44 || height < 44)
-          )
-            problems.push([e.textContent, width, height]);
-          if (e.clientWidth && e.scrollWidth > e.clientWidth + 1)
-            problems.push(["clipped", e.tagName, e.textContent]);
-        }
-        return problems;
-      }, xl);
-      expect.soft(issues, slug + " " + width + " xl=" + xl).toEqual([]);
-    }
-    if (dir && ([1280, 360].includes(width) || home))
-      await page.screenshot({
-        path: dir + "/" + slug + "-" + width + ".png",
-        fullPage: true,
-        style: ".frame{position:relative}.frame .bottom{position:absolute}",
-      });
-    if (width === 1280 && reports.includes(slug)) {
-      for (const label of ["Excel", "PDF"]) {
-        const [file] = await Promise.all([
-          page.waitForEvent("download", { timeout: 12000 }),
-          page
-            .locator(".payGrid")
-            .getByRole("button", { name: label, exact: true })
-            .click(),
-        ]);
-        expect(file.suggestedFilename()).toContain("pay-" + slug + "-");
-        if (dir) await file.saveAs(dir + "/" + file.suggestedFilename());
-      }
-    }
-    if (slug === "components") {
-      await page
-        .getByRole("button", { name: "Files and photos" })
-        .first()
-        .click();
-      await expect(page.locator(".proofs")).toBeVisible();
-      await page
-        .getByRole("button", { name: "Approval history", exact: true })
-        .first()
-        .click();
-      await expect(page.locator(".payPage .protocol")).toContainText(
-        "Suresh K",
-      );
-    }
-    if (slug === "runs") {
-      await page.locator(".payRuns .workRow").first().click();
-      await expect(page.locator(".payRuns .protocol")).toContainText(
-        "Suresh K",
-      );
-    }
-    if (slug === "bank-transfer") {
-      await page.locator(".payFields select").selectOption("Demo Bank Central");
-      await expect(page.locator(".payGrid")).not.toContainText(
-        "Demo Bank South",
-      );
-      await expect(page).toHaveURL(/bank=Demo/);
-    }
+  await page.goto("/#/payroll?project=all");
+  const h = page.locator(".payHome"),
+    tiles = h.locator(".stats strong"),
+    chips = h.locator(".worklist>.chips button"),
+    rows = h.locator(".workRow");
+  await expect(tiles).toHaveText(["₹1.62 Cr", "17", "9", "₹18.2 L"]);
+  await expect(chips).toHaveText(["All 6", "Late 1", "Waiting 1", "Done 1"]);
+  await expect(h.locator(".metric>div>div")).toHaveText([
+    "77",
+    "40",
+    "24",
+    "15",
+    "4",
+    "2",
+  ]);
+  for (const xl of [true, false]) {
+    await page
+      .locator(".frame")
+      .evaluate((el, b) => el.classList.toggle("xl", b), xl);
+    await noOverflow(page);
+    await bigEnough(page);
   }
+  if (process.env.UPDATE_SHOTS)
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/052/payroll-" + w + ".png",
+    });
+  if (process.env.UPDATE_SHOTS)
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/056/dashboard-" + w + ".png",
+    });
+  await tiles.nth(2).click();
+  const cards = page.locator(".bankList article");
+  await expect(cards).toHaveCount(9);
+  await expect(cards.first()).toContainText("No account");
+  for (const xl of [true, false]) {
+    await page
+      .locator(".frame")
+      .evaluate((el, b) => el.classList.toggle("xl", b), xl);
+    await noOverflow(page);
+    await bigEnough(page);
+  }
+  if (process.env.UPDATE_SHOTS)
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/056/bank-list-" + w + ".png",
+    });
+  await cards.first().getByRole("button", { name: "Pay in cash" }).click();
+  await expect(page.locator(".payBook [name=mode]")).toHaveValue(
+    "Cash against receipt",
+  );
+  await page.goto("/#/pay/home?project=all&q=missingAccounts");
+  await cards
+    .first()
+    .getByRole("button", { name: "Photo of passbook" })
+    .click();
+  await expect(page.getByLabel("Last four digits")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await cards.first().getByRole("button", { name: "Add bank details" }).click();
+  await expect(page.locator(".bankSection")).toContainText("Bank account");
+  await page.goto("/#/pay/home?project=all");
+  await h.getByRole("button", { name: "Run payroll", exact: true }).click();
+  await expect(page.locator(".payBook form")).toContainText("Save draft");
+  await page.goto("/#/pay/home?project=all");
+  await chips.nth(2).click();
+  await expect(rows).toHaveCount(1);
+  await rows.first().click();
+  await expect(h.locator(".detail:visible")).toContainText("Ramesh P");
+  await h
+    .locator(".detail:visible")
+    .getByRole("button", { name: "Open", exact: true })
+    .click();
+  await expect(page.locator("h1")).toContainText("Overtime");
+  await page.goto("/#/pay/home?project=all");
+  for (const [n, values] of [
+    [1, ["₹1.05 Cr", "9", "3", "₹11.8 L"]],
+    [2, ["₹0.57 Cr", "8", "6", "₹6.4 L"]],
+  ]) {
+    await h.locator(".setupSwitch button").nth(n).click();
+    await expect(tiles).toHaveText(values);
+  }
+  await tiles.nth(1).click();
+  await expect(page.locator("h1")).toHaveText("Attendance gaps");
+  await expect(page.locator(".updates article strong")).toHaveText("8");
+  await projectSession(page, "kiran.j");
+  await page.goto("/#/pay/home?project=LVR-A");
+  await expect(page.locator(".payHome")).toHaveCount(0);
+  expect(
+    (await (await page.request.get("/api/v1/ui/navigation")).json()).data.paths,
+  ).not.toContain("/pay/home");
+  await expect(page.locator("[role=alert]").first()).toBeVisible();
 });

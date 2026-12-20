@@ -1,12 +1,21 @@
 import { writeAudit } from "../../platform/audit/index.js";
 export const flags = [
+  "ff.ops.super",
+  "ff.core.p0104",
+  "ff.hr.p0702",
+  "ff.ui.p0313",
   "ff.core.setup",
   "ff.core.p0103",
   "ff.iam.p0203",
   "ff.ui.p0307",
+  "ff.ui.p0311",
+  "ff.ui.p0312",
   "ff.hr.p0701",
   "ff.pay.p2402",
   "ff.mdm.register",
+  "ff.pay.p0801",
+  "ff.pay.pack59",
+  "ff.mdm.p16608",
   "ff.workflow.protocol",
   "ff.core.revisions",
   "ff.core.files",
@@ -14,7 +23,10 @@ export const flags = [
   "ff.ui.home",
 ];
 export function isEnabled(db, key, environment, companyId = null) {
-  if (!["development", "test"].includes(environment) || !flags.includes(key))
+  if (
+    !["development", "test"].includes(environment) ||
+    (!flags.includes(key) && key !== "hr.designation.required")
+  )
     return false;
   return (
     db
@@ -34,12 +46,13 @@ export function enableDemoFlags(db, companyId, config) {
     companyId !== "CLS"
   )
     throw Error("Demo flags disabled");
-  for (const key of flags) {
+  for (const key of [...flags, "hr.designation.required"]) {
     const existing = db
       .prepare(
         "SELECT * FROM core_feature_flags WHERE flag=? AND scope='company' AND target=?",
       )
       .get(key, companyId);
+    if (key === "hr.designation.required" && existing) continue;
     if (existing?.enabled === 1 && !existing.deleted_at) continue;
     const id = existing?.id || key + ":company:" + companyId;
     const now = new Date().toISOString();

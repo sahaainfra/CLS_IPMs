@@ -1,92 +1,102 @@
 import { expect } from "@playwright/test";
-import { everySize } from "./admin-checks";
+import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
+import { usePersonalServer } from "./personal-fixture";
 import { projectSession } from "./two-projects-fixture";
-everySize("Payroll", async (page, width) => {
+import { pages } from "../src/shared/payPages";
+usePersonalServer();
+everySize("Payroll registers", async (page, w) => {
   await projectSession(page, "swathi.g");
-  const dir = process.env.PAY_SAMPLES;
-  await page.goto("/#/payroll?project=all");
-  await expect(page.locator(".payTiles")).toBeVisible();
-  if (dir) await page.screenshot({ path: dir + "/home-" + width + ".png" });
-  await page
-    .locator(".payPage")
-    .getByRole("link", { name: "Reports", exact: true })
-    .click();
-  await page.goto(
-    "/#/payroll/reports?project=all&period=Range&from=2026-04&to=2026-12",
-  );
-  await expect(page.locator(".payGrid h2")).toHaveText(
-    "Staff cost by designation",
-  );
-  await expect(page.locator("[data-report]")).toHaveCount(21);
-  for (const xl of [true, false]) {
-    const issues = await page.evaluate((x) => {
-      document.querySelector(".frame").classList.toggle("xl", x);
-      const errors = [];
-      if (document.documentElement.scrollWidth > innerWidth)
-        errors.push([
-          innerWidth,
-          document.documentElement.scrollWidth,
-          ...Array.from(document.querySelectorAll("*"))
-            .filter((e) => e.getBoundingClientRect().right > innerWidth + 1)
-            .slice(0, 6)
-            .map((e) => [
-              e.tagName,
-              e.className,
-              e.getBoundingClientRect().right,
-            ]),
-        ]);
-      for (const el of document.querySelectorAll(
-        ".payPage button,.payPage input,.payPage select,.payPage a",
-      )) {
-        const { width, height } = el.getBoundingClientRect();
-        if (
-          width &&
-          (width < 44 || height < 44 || el.scrollWidth > el.clientWidth + 1)
-        )
-          errors.push([el.textContent, width, height, el.scrollWidth]);
+  for (const [k, def] of Object.entries(pages)) {
+    await page.goto("/#/payroll/" + k + "?project=all");
+    const view = page.locator(".payBook");
+    await expect(view.locator("h1")).toHaveText(def.label);
+    const rows = view.locator(".payRow");
+    await expect(rows.first()).toContainText("LVR-A");
+    await expect(rows.last()).toContainText("NH44-B");
+    if (k === "runs") {
+      await rows.filter({ hasText: "E1002" }).first().click();
+      const warnings = view.locator(".payWarnings:visible");
+      await expect(warnings).toContainText("No bank account · 1");
+      await warnings.getByRole("button", { name: /No bank account/ }).click();
+      await expect(warnings.locator("small")).toHaveCount(1);
+      await noOverflow(page);
+      await bigEnough(page);
+    }
+    await rows.last().click();
+    await expect(view.locator(".payDetail:visible")).toContainText("NH44-B");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    for (const xl of [true, false]) {
+      await page
+        .locator(".frame")
+        .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+      await noOverflow(page);
+      await bigEnough(page);
+    }
+    if (process.env.UPDATE_SHOTS)
+      await page.screenshot({
+        path:
+          "audit-reports/fresh-ui/" +
+          (Object.keys(pages).indexOf(k) < 6
+            ? "053"
+            : Object.keys(pages).indexOf(k) < 12
+              ? "054"
+              : "055") +
+          "/" +
+          k +
+          "-" +
+          w +
+          ".png",
+      });
+    if (!def.view) {
+      await view
+        .getByRole("button", { name: /New record/ })
+        .first()
+        .click();
+      await expect(view.locator("form")).toContainText("Save draft");
+      if (k === "contractor-wages") {
+        await view.getByLabel("Title").fill("Verified crew");
+        await view.getByLabel("Effective date").fill("2026-12-20");
+        await view.getByLabel("Contractor", { exact: true }).fill("Tile crew");
+        await view.getByLabel("Workers").fill("4");
+        await view.locator("[name=claimedPaise]").fill("1400");
+        await view.locator("[name=amountPaise]").fill("1300.45");
+        await view.getByLabel("Verification evidence").fill("December muster");
+        await view.getByRole("button", { name: "Save draft" }).click();
+        await expect(view.locator(".payDetail:visible")).toContainText(
+          "₹1,300.45",
+        );
       }
-      return errors;
-    }, xl);
-    expect.soft(issues).toEqual([]);
-  }
-  if (dir) await page.screenshot({ path: dir + "/payroll-" + width + ".png" });
-  if (width === 1280) {
-    await page.getByRole("button", { name: "Download pack" }).click();
-    await page.getByRole("checkbox", { name: "Staff cost by month" }).check();
-    await page.getByRole("checkbox", { name: "Month on month trend" }).check();
-    const files = [];
-    const capture = (file) => files.push(file.suggestedFilename());
-    page.on("download", capture);
-    await page.getByRole("button", { name: "Excel (2)" }).click();
-    await expect.poll(() => files.length).toBe(2);
-    page.off("download", capture);
-    expect(files[0]).toContain("pay-cost-by-month");
-    expect(files[1]).toContain("pay-trend");
-
-    for (const key of dir
-      ? [
-          "cost-by-month",
-          "yearly-cost",
-          "cost-by-project",
-          "cost-by-designation",
-          "cost-by-department",
-          "trend",
-        ]
-      : ["trend"]) {
-      const row = page.locator('[data-report="' + key + '"]');
-      for (const label of ["Excel", "PDF"]) {
-        const [file] = await Promise.all([
-          page.waitForEvent("download", { timeout: 15000 }),
-          row.getByRole("button", { name: label, exact: true }).click(),
-        ]);
-        expect(file.suggestedFilename()).toContain("pay-" + key);
-        if (dir) await file.saveAs(dir + "/" + file.suggestedFilename());
-      }
+      await noOverflow(page);
+      await bigEnough(page);
     }
   }
-  await page.locator(".payFilters select").nth(1).selectOption("LVR-A");
-  await expect(page.locator(".payMeter")).toHaveCount(1);
-  await page.locator(".payFilters select").nth(2).selectOption("Department");
-  await page.reload();
-  await expect(page.locator(".payGrid h2")).toHaveText("Cost by department");
+
+  await page.goto("/#/payroll/my-payslips?project=all");
+  const slips = page.locator(".paySlips details");
+  await expect(slips).toHaveCount(1);
+  await expect(slips.locator("summary")).toContainText("₹85,000.00");
+  await expect(slips.locator("article")).toHaveCount(2);
+  await slips.first().locator("summary").click();
+  await expect(slips.first()).toContainText("Gross pay");
+  await page.getByLabel("PDF language").selectOption("te");
+  const download = page.waitForEvent("download");
+  await slips.first().getByRole("button", { name: "Download" }).first().click();
+  expect((await download).suggestedFilename()).toMatch(
+    /^payslip-2026-11-(LVR-A|NH44-B)-te\.pdf$/,
+  );
+  if (process.env.UPDATE_SHOTS)
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/056/my-payslips-" + w + ".png",
+    });
+  for (const xl of [true, false]) {
+    await page
+      .locator(".frame")
+      .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+    await noOverflow(page);
+    await bigEnough(page);
+  }
+  if (process.env.UPDATE_SHOTS)
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/055/my-payslips-" + w + ".png",
+    });
 });

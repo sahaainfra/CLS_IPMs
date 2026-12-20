@@ -7,9 +7,11 @@ export function useServerData(
   project = "",
   q = undefined,
   refresh = "",
+  keepDuringRefresh = false,
 ) {
   const [result, set] = useState(null);
-  const key = JSON.stringify([enabled, path, project, q, refresh]);
+  const scope = JSON.stringify([enabled, path, project, q]);
+  const key = JSON.stringify([scope, refresh]);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
@@ -20,7 +22,7 @@ export function useServerData(
         signal: controller.signal,
       })
         .then((data) => {
-          if (!controller.signal.aborted) set({ key, data });
+          if (!controller.signal.aborted) set({ key, scope, data });
         })
         .catch((error) => {
           if (!controller.signal.aborted) set({ key, error });
@@ -39,7 +41,7 @@ export function useServerData(
       controller.abort();
     };
   }, [key]);
-  return result?.key === key ? result : {};
+  return result?.key === key || (keepDuringRefresh && result?.scope === scope) ? result : {};
 }
 export function useSearch(enabled, project, q) {
   const commands = useServerData(enabled, "ui/search/commands", project, q);

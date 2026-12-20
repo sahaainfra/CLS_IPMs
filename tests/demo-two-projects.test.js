@@ -1,3 +1,4 @@
+import { withPay, readPayroll } from "../src/server/modules/pay/index.js";
 import { readHr, withHr } from "../src/server/modules/hr/index.js";
 import { readAccess, withAccess } from "../src/server/modules/iam/access.js";
 import test from "node:test";
@@ -15,6 +16,7 @@ import {
   seedCoreRows,
   seedIamRows,
   seedHrRows,
+  seedPayRows,
   seedTwoProjects,
 } from "../seeds/demo/two-projects.js";
 import { assignments, titles } from "../seeds/demo/catalog.js";
@@ -71,11 +73,8 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["hr_expiries", 6],
     ["hr_training_attendance", 8],
     ["hr_requests", 10],
-    ["core_number_issues", 40],
-    ["mdm_items", 6420],
-    ["mdm_work", 25],
-    ["pay_statement_details", 100],
-    ["pay_components", 2],
+    ["pay_periods", 2],
+    ["core_number_issues", 56],["mdm_items",6420],["mdm_work",25],["pay_statement_details",100],
   ]) {
     assert.equal(db.prepare("SELECT count(*) n FROM " + table).get().n, n);
     assert.equal(
@@ -143,6 +142,122 @@ test("every development account signs in and project reads respect assignments",
       .join("; ");
     const read = (path) => fetch(base + path, { headers: { cookie } });
     const me = (await (await read("auth/me")).json()).data;
+    if (user === "kiran.j")
+      assert.equal((await read("pay/register")).status, 403);
+    if (user === "ramesh.p") {
+      const response = await read("pay/register");
+      assert.equal(response.status, 200);
+      const { data } = await response.json();
+      assert.equal(data.periods.length, 1);
+      assert.equal(data.rows.length, 3);
+      assert.ok(data.rows.every((row) => row.projectId === "LVR-A"));
+      assert.equal((await read("pay/register?projectId=NH44-B")).status, 403);
+      assert.equal((await read("pay/register?month=2026-13")).status, 422);
+      assert.equal(
+        (await read("pay/register?projectId=all&projectId=LVR-A")).status,
+        422,
+      );
+    }
+    if (user === "swathi.g") {
+      const { data } = await (await read("pay/register?month=2026-12")).json();
+      assert.deepEqual(
+        data.periods.map((p) => [
+          p.projectId,
+          p.payrollPaise,
+          p.attendanceGaps,
+          p.missingAccounts,
+          p.statutoryPaise,
+          p.statutoryDue,
+        ]),
+        [
+          ["LVR-A", 1050000000, 9, 3, 118000000, "2027-01-15"],
+          ["NH44-B", 570000000, 8, 6, 64000000, "2027-01-15"],
+        ],
+      );
+      assert.equal(data.rows.length, 6);
+      assert.equal(new Set(data.rows.map((r) => r.number)).size, 6);
+      for (const row of data.rows) {
+        assert.match(row.number, /^PAY-\d{4}$/);
+        assert.equal(
+          row.designation,
+          titles[assignments.find(([name]) => name === row.owner)[1]],
+        );
+      }
+      assert.deepEqual(
+        data.rows.map((r) => [
+          r.kind,
+          r.state,
+          r.owner,
+          r.due,
+          r.step,
+          r.headcount,
+          r.amountPaise,
+          r.hoursMilli,
+        ]),
+        [
+          [
+            "overtime",
+            "needs approval",
+            "Ramesh P",
+            "2026-12-19",
+            "Approve",
+            46,
+            null,
+            212000,
+          ],
+          [
+            "salary",
+            "attendance",
+            "Swathi G",
+            "2026-12-31",
+            "Attendance",
+            34,
+            null,
+            null,
+          ],
+          [
+            "wages",
+            "checking",
+            "Swathi G",
+            "2026-12-20",
+            "Check",
+            322,
+            386000000,
+            null,
+          ],
+          [
+            "cash",
+            "fix needed",
+            "Venkat S",
+            "2026-12-18",
+            "Check",
+            6,
+            null,
+            null,
+          ],
+          [
+            "statutory",
+            "calculate",
+            "Swathi G",
+            "2027-01-15",
+            "Calculate",
+            null,
+            64000000,
+            null,
+          ],
+          [
+            "wages",
+            "paid",
+            "Swathi G",
+            "2026-12-16",
+            "Paid",
+            176,
+            199000000,
+            null,
+          ],
+        ],
+      );
+    }
     if (user === "kiran.j")
       assert.equal((await read("hr/register?projectId=LVR-A")).status, 403);
     if (user === "suresh.k") {
@@ -538,7 +653,7 @@ test("HR register counts people and dated attendance and preserves project appro
       staffAndWorkers: 322,
       presentToday: 305,
       missingProofs: 2,
-      withoutDesignation: 1,
+      withoutDesignation: 0,
     },
   );
   assert.deepEqual(
@@ -547,7 +662,7 @@ test("HR register counts people and dated attendance and preserves project appro
       staffAndWorkers: 176,
       presentToday: 169,
       missingProofs: 4,
-      withoutDesignation: 2,
+      withoutDesignation: 0,
     },
   );
   const work = [...a.rows, ...b.rows];
@@ -606,8 +721,8 @@ test("HR register counts people and dated attendance and preserves project appro
       ],
       [
         "HR-5",
-        "Staff without designation, 2",
-        "Needed for allocation later",
+        "Review staff designations",
+        "Confirm assignments for allocation",
         "Fix needed",
         "2026-12-20",
         "Swathi G",
@@ -657,6 +772,65 @@ test("HR register counts people and dated attendance and preserves project appro
   );
   assert.throws(() => read("LVR-A"), { status: 404 });
 });
+
+test("payroll replay, approval history, permission checks and flag", (t) => {
+  const db = setup(t);
+  const config = loadConfig(env);
+  assert.throws(() => seedPayRows(db, { ...config, demo: false }));
+  assert.throws(() => seedPayRows(db, { ...config, mode: "production" }));
+  seedTwoProjects(db, env);
+  const before = db.prepare("SELECT total_changes() AS n").get().n;
+  assert.equal(seedPayRows(db, config), 0);
+  assert.equal(db.prepare("SELECT total_changes() AS n").get().n, before);
+  assert.deepEqual(
+    db
+      .prepare(
+        "SELECT w.doc_type,w.status FROM wf_instances w JOIN pay_items p ON p.id=w.doc_id ORDER BY w.doc_type",
+      )
+      .all()
+      .map((r) => [r.doc_type, r.status]),
+    [
+      ["HR_PAYROLL", "APPROVED"],
+      ["PAY_OVERTIME", "SUBMITTED"],
+    ],
+  );
+  assert.equal(
+    db
+      .prepare("SELECT COUNT(*) n FROM core_audit WHERE entity='pay_items'")
+      .get().n,
+    7,
+  );
+  const deps = withPay({ db, config });
+  const user = (login) =>
+    identity(
+      db,
+      db.prepare("SELECT * FROM iam_users WHERE login=?").get(login),
+    );
+  const manager = user("ramesh.p");
+  const overtime = () =>
+    readPayroll(deps, manager, {}).rows.find((r) => r.kind === "overtime");
+  const flow = workflow(deps);
+  const doc = { docType: "PAY_OVERTIME", docId: overtime().id };
+  assert.throws(() => flow.protocol(user("venkat.s"), doc), { status: 403 });
+  const pending = flow.protocol(manager, doc);
+  assert.equal(pending.waitingWith.role, "PM");
+  flow.transition(
+    manager,
+    pending.taskId,
+    "act",
+    { action: "return", comment: "Verify hours" },
+    "return-ot",
+  );
+  assert.equal(overtime().state, "returned");
+  assert.equal(seedPayRows(db, config), 0);
+  assert.equal(overtime().step, "Correct");
+  assert.ok(verifyAudit(db, "CLS"));
+  db.prepare(
+    "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.pay.p0801' AND scope='company'",
+  ).run();
+  assert.throws(() => seedPayRows(db, config), { status: 404 });
+});
+
 test("Item Master work, approval states, missing tax codes and counts survive replay", async (t) => {
   const db = setup(t);
   seedTwoProjects(db, env);

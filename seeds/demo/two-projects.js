@@ -1,6 +1,9 @@
-import { seedMdmRows } from "./mdm.js";
-export { seedMdmRows };
-import { seedPayRows } from "./pay.js";
+import { payrollPeriods } from "./pay.js";
+import { withPay } from "../../src/server/modules/pay/index.js";
+import { provisionPeriod } from "../../src/server/modules/pay/provision.js";
+import {provisionFence} from "../../src/server/modules/hr/evidence.js";
+import { seedCases } from "./hr-cases.js";
+import { seedEntries } from "./hr-entries.js";
 import { seedDevelopment } from "./hr-development.js";
 import { writeLabour } from "../../src/server/modules/hr/labour.js";
 import { writeLeave } from "../../src/server/modules/hr/leave.js";
@@ -146,6 +149,7 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
           );
       }
       const lake = projectId === "LVR-A";
+      provisionFence(deps,hr,projectId,lake?17400000:15830000,lake?78480000:78050000,250)
       linkPunchProfile(
         deps,
         hr,
@@ -276,6 +280,12 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
           );
       }
       seedDevelopment(deps, hr, maker, projectId, reviewed, approveDocument);
+      seedEntries(deps, hr, maker, projectId);
+      seedCases(deps, hr, maker, projectId, [
+        manager,
+        actor(db, "lakshmi.v"),
+        actor(db, "mahesh.r"),
+      ]);
       const wageKey = "demo-wage-" + projectId;
       const rate = writeLabour(
         deps,
@@ -332,7 +342,7 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
         const key =
           "demo-leave-" + projectId + (personal ? "-draft" : "-approved");
         const draft = writeRequest(
-          deps,
+          { ...deps, historicalSeed:true },
           hr,
           "leave:create",
           {
@@ -354,7 +364,7 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
         if (!personal && !reviewed("HR_WORK", draft.id))
           approveDocument(
             writeRequest(
-              deps,
+              {...deps,historicalSeed:true},
               maker,
               "leave:submit",
               { projectId, version: 1 },
@@ -406,13 +416,26 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
   }
   return db.isTransaction ? populate() : transaction(db, populate);
 }
-export const moduleRows = [
-  seedCoreRows,
-  seedIamRows,
-  seedHrRows,
-  seedPayRows,
-  seedMdmRows,
-];
+export function seedPayRows(db, config = loadConfig(process.env)) {
+  if (!config.demo || !["development", "test"].includes(config.mode))
+    throw Error("Demo seeding disabled");
+  function populate() {
+    const count = () => db.prepare("SELECT total_changes() AS n").get().n;
+    const before = count();
+    const maker = actor(db, "swathi.g");
+    const reviewers = [actor(db, "suresh.k"), actor(db, "ravi.s")];
+    const periods = payrollPeriods(maker, actor(db, "ramesh.p"), actor(db, "venkat.s"));
+    const deps = withPay({ db, config });
+    for (const period of periods)
+      provisionPeriod(deps, maker, period, reviewers);
+    return count() - before;
+  }
+  return db.isTransaction ? populate() : transaction(db, populate);
+}
+import {seedReportRows} from "./pay-reports.js";
+import {seedMdmRows} from "./mdm.js";
+export {seedMdmRows};
+export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows];
 export function seedTwoProjects(db, env = process.env) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");

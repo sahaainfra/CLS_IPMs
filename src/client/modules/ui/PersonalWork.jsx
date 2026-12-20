@@ -1,0 +1,139 @@
+import { useState, useEffect } from "react";
+import { useServerData } from "../../platform/shell/useNavigation";
+import { ApiState } from "../../platform/workdesk/ApiState";
+import { usePhotoQueue } from "../../platform/workdesk/RecordFiles";
+import { PunchPage } from "../hr/PunchPage";
+import { WorkBoard } from "./WorkBoard";
+import { personalText } from "./personalLabels";
+import "../hr/hr.css";
+import "./personal.css";
+
+function MyDay({ data, t, go, route, actor, scope }) {
+  const queued = usePhotoQueue(actor, scope === "all" ? "" : scope);
+  const [code, pick] = useState(scope);
+  const sites = data.attendance;
+  const groups = [
+    ["Due today", data.dueToday],
+    ["Visits", data.visits],
+    ["Photos", data.photos],
+    ...data.sections.map((s) => [s.title, s.rows]),
+  ];
+  return (
+    <div className="hr personal adminView">
+      <div className="heading">
+        <h1>{t("My Day")}</h1>
+        <button onClick={() => go("/agentic")}>{t("Work board")}</button>
+      </div>
+      <p>
+        {t("Hello")}, {data.name} ·{" "}
+        {new Date(data.day).toLocaleDateString(
+          actor.language === "te" ? "te-IN" : "en-IN",
+          {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "Asia/Kolkata",
+          },
+        )}
+      </p>
+      <div className="dayGrid">
+        {sites?.length > 0 && (
+          <PunchPage
+            key={code}
+            sites={sites}
+            route={{ ...route, project: code }}
+            live={{
+              actor,
+              busy: false,
+              data: { day: data.day, choices: sites },
+            }}
+            go={(_p, _c, _id, next) => pick(next)}
+            t={(key) => t(key === "Waiting to sync" ? "Waiting to send" : key)}
+            save={undefined}
+          />
+        )}
+        <div className="dailyGroups">
+          {groups.map(
+            ([title, rows]) =>
+              rows && (
+                <section className="panel" key={title}>
+                  <div className="heading">
+                    <h2>{t(title)}</h2>
+                    <b>
+                      {rows.length + (title === "Photos" ? queued.length : 0)}
+                    </b>
+                  </div>
+                  {title === "Photos" && queued.length > 0 && (
+                    <p>
+                      {t("Waiting to send")} · {queued.length}
+                    </p>
+                  )}
+                  {rows.length
+                    ? rows.map((r) => (
+                        <button
+                          key={r.id}
+                          className="workRow"
+                          onClick={() => {
+                            if (r.link?.startsWith("/")) location.hash = r.link;
+                          }}
+                        >
+                          <span>
+                            <b>{r.title}</b>
+                            <span className="muted">
+                              {r.project} · {r.detail}
+                            </span>
+                          </span>
+                          <span>›</span>
+                        </button>
+                      ))
+                    : !(title === "Photos" && queued.length) && (
+                        <p>{t("Nothing scheduled")}</p>
+                      )}
+                </section>
+              ),
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+export default function PersonalWork(props) {
+  const { actor, scope, route } = props;
+  const day = route.path === "/my-day";
+  const [mode, choose] = useState("me"),
+    [attempt, set] = useState(0);
+  const refresh = () => set((n) => n + 1);
+  useEffect(() => {
+    window.addEventListener("cls-files-synced", refresh);
+    window.addEventListener("online", refresh);
+    return () => {
+      window.removeEventListener("cls-files-synced", refresh);
+      window.removeEventListener("online", refresh);
+    };
+  }, []);
+  const result = useServerData(
+    actor.userId,
+    day ? "ui/my-day" : "ui/agentic",
+    scope,
+    day ? undefined : { scope: mode },
+    String(attempt),
+    true,
+  );
+  const t = personalText(actor.language);
+  if (result.error)
+    return (
+      <div className="panel padBox">
+        <ApiState error={result.error} t={t} />
+        <button onClick={refresh}>{t("Try again")}</button>
+      </div>
+    );
+  if (!result.data)
+    return (
+      <div className="panel padBox skeleton" role="status">
+        {t("Loading")}
+      </div>
+    );
+  const shared = { ...props, data: result.data, t, mode, choose, refresh };
+  return day ? <MyDay {...shared} /> : <WorkBoard {...shared} />;
+}

@@ -1,0 +1,245 @@
+# CLS_IPMs names map
+
+Use the names below when applying subsequent prompts. This snapshot covers 051A through 051J. Read the registry and the migrations first when extending it.
+
+## Modules
+
+Server modules live under `src/server/modules`. Import each module's index in `registry.js` and mount its routes. Client modules live under `src/client/modules`.
+
+| Location | Names |
+| --- | --- |
+| server | core, eng, hr, iam, msg, pay, proj, ui, updates, ops, mdm |
+| client | core, files, hr, iam, revisions, ui, updates, workflow, ops, pay, mdm |
+| Future work | plant, rmc, est, ctr, bud, plan, fin, proc, inv, sub, site, qc, hse, bill, close, portal, bi, ai, admin, tst, bd |
+| Workflow | eng mounts at /api/v1/workflow. The future drawings module uses engg. |
+
+## Flags
+
+Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/flags.js` against `core_feature_flags`. Use the next free `ff.<module>.p<nnnn>` per distinct part and update [FLAGS.md](FLAGS.md). Reuse `ff.pay.p0801` for the payroll register where 052 calls it `ff.pay.p2401`. Prompt 056 adds ff.pay.pack59 for Telugu payslip PDFs.
+
+| Flag | Module |
+| --- | --- |
+| ff.core.setup | core |
+| ff.core.p0103 | core |
+| ff.iam.p0203 | iam |
+| ff.ui.home | ui |
+| ff.ui.p0307 | ui |
+| ff.hr.p0701 | hr |
+| ff.pay.p0801 | pay |
+| ff.pay.pack59 | pay |
+| ff.mdm.p16608 | mdm |
+| ff.ui.p0311 | ui |
+| ff.ui.p0312 | ui |
+| ff.ui.p0313 | ui |
+| ff.hr.p0702 | hr |
+| ff.core.p0104 | core |
+| ff.ops.super | ops |
+| ff.workflow.protocol | workflow |
+| ff.core.revisions | core |
+| ff.core.files | core |
+| ff.core.numbering | core |
+| hr.designation.required | HR company setting |
+
+## Permissions
+
+Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. The baseline has 76 original keys plus three work board keys plus one posting key, team profile access, two MIS keys seven IT operations keys and one master data read key. For overlapping uses of `pay.run.view`, `pay.wage_run.view` and `pay.component.view`, use `pay.payroll.view` for reading and `pay.payroll.create` for creating. Add distinct permissions for new operations. Reserved keys below identify later modules.
+
+| Key | Granted roles | Use |
+| --- | --- | --- |
+| admin.super.view | ITADMIN, SUPERADMIN, DIR | Current |
+| att.register.view | HRMGR, PAY | Current |
+| bud.budget.create | PCMGR, QS | Reserved |
+| bud.change.create | PCMGR, PM | Current |
+| core.audit.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| core.company.manage | SYSADM | Current |
+| core.file.attach | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| core.file.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| core.fy.edit | SYSADM | Current |
+| core.fy.view | SYSADM | Current |
+| core.holidays.edit | SYSADM | Current |
+| core.misclose.admin | DIR | Current |
+| core.misclose.view | HRMGR, PM, PD, ACCMGR, ACC, CFO, DIR, COMMGR, PCMGR, PROCMGR, PAY | Current |
+| core.numbering.create | SYSADM | Current |
+| core.numbering.view | SYSADM | Current |
+| core.param.edit | SYSADM | Current |
+| core.param.view | SYSADM | Current |
+| core.posting.view | ACCMGR, CFO, DIR | Current |
+| core.report.downloads | SYSADM | Current |
+| core.revision.create | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| core.revision.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| core.settings.edit | SYSADM | Current |
+| core.settings.view | SYSADM, DIR | Current |
+| core.setup.create | ITADM | Current |
+| core.setup.view | ITADM, SYSADM, DIR, MDSTEW | Current |
+| ctr.contract.create | COMMGR | Reserved |
+| est.estimate.create | EST | Reserved |
+| fin.invoice.create | FINEX | Reserved |
+| hr.attendance.manage | HRMGR, PAY | Current |
+| hr.cases.manage | HRMGR | Current |
+| hr.document.verify | HRMGR, PAY | Current |
+| hr.employee.create | HRMGR | Current |
+| hr.employee.team.view | HRMGR, PM | Current |
+| hr.employee.view | HRMGR, PAY, DIR | Current |
+| hr.exit.review | PM, ACCMGR, PD | Current |
+| hr.expense.analyse | HRMGR, PAY, DIR | Current |
+| hr.expense.create | HRMGR, PAY | Current |
+| hr.expense.review | PM, ACCMGR, PD, DIR | Current |
+| hr.labour.manage | HRMGR, PAY | Current |
+| hr.performance.manage | HRMGR, PAY | Current |
+| hr.recruitment.manage | HRMGR, PAY | Current |
+| hr.self.request | HRMGR, PAY | Current |
+| hr.training.manage | HRMGR, PAY | Current |
+| hr.worker.view | HRMGR, PAY | Current |
+| iam.access.create | SYSADM | Current |
+| iam.assignment.view | ITADM | Current |
+| iam.factor.manage | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| iam.password.change | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| iam.requisition.fulfil | ITADMIN | Current |
+| iam.requisition.raise | PM, HRMGR, ACCMGR, COMMGR, PROCMGR, QCMGR, PCMGR, PLANTMGR, CFO | Current |
+| iam.requisition.view | PM, HRMGR, ACCMGR, COMMGR, PROCMGR, QCMGR, PCMGR, PLANTMGR, CFO, ITADMIN, SUPERADMIN, DIR, PD | Current |
+| iam.role.view | ITADM | Current |
+| iam.security.view | ITADM | Current |
+| iam.session.end | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| iam.session.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| iam.user.view | ITADM | Current |
+| inv.receipt.create | SK | Reserved |
+| mdm.item.create | MDSTEW | Reserved |
+| mdm.record.view | PAY, HRMGR, PM, PD, DIR | Current |
+| mdm.vendor.create | MDSTEW | Reserved |
+| ops.backup.download | ITADMIN | Current |
+| ops.backup.run | ITADMIN | Current |
+| ops.restore.request | ITADMIN | Current |
+| org.hr.manage | HRMGR | Current |
+| org.view | ITADM, SYSADM | Current |
+| pay.payroll.create | PAY, HRMGR | Current |
+| pay.payroll.view | PAY, HRMGR, PM, PD, DIR | Current |
+| plan.schedule.create | PLAN | Reserved |
+| plant.log.create | PMSUP | Current |
+| plant.machine.create | PMSUP, PLANTMGR | Reserved |
+| proc.order.create | PROCIC, PROCMGR | Reserved |
+| proc.request.create | SE, PM, SK, PROCIC | Current |
+| proj.project.create | PCMGR, PD | Current |
+| proj.project.view | DIR, PD, PM, CM, SE, PCMGR, PCE, PLAN, EST, ACC, COMMGR, PMSUP | Current |
+| proj.version.create | QS, EST | Current |
+| proj.wbs.create | PLAN, PCMGR | Current |
+| rmc.batch.create | BPIC | Reserved |
+| site.dpr.create | SE | Reserved |
+| ui.agentic.configure | DIR | Current |
+| ui.agentic.project | PM, PD, DIR | Current |
+| ui.agentic.team | PM, PD, DIR, HRMGR | Current |
+| ui.home.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| ui.profile.team.view | PM, PD, DIR, HRMGR | Current |
+| ui.quality.view | DIR, QCMGR, QCE, PM, SE | Current |
+| ui.safety.view | DIR, HSEE, PM, SE | Current |
+| ui.tenders.view | DIR, COMMGR | Current |
+| ui.workdesk.view | ITADM | Current |
+| workflow.definition.manage | SYSADM | Current |
+| workflow.protocol.act | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| workflow.protocol.submit | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| workflow.protocol.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+
+## Routes and menu placeholders
+
+Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigation_entries` to that path and use the module permission and flag. Item Master adds a row in 064. Keep ui.tenders.view, ui.quality.view, ui.safety.view and ui.workdesk.view on old rows only.
+
+| Path | Module | Prompt | Current permission | Current flag |
+| --- | --- | --- | --- | --- |
+| /pay/home | pay | 052 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/components | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/assignments | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/statutory | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/calendar | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/runs | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/register | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/wage-runs | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/wage-register | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/contractor-wages | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/compliance | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/registers | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/posting | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/fnf | pay | 055 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/my-payslips | pay | 055 | ui.home.view and own employee link | ff.pay.p0801 |
+| /payroll/declarations | pay | 055 | pay.payroll.view | ff.pay.p0801 |
+| /plant | plant | 074 | plant.machine.create | ff.ui.p0307 |
+| /batching | rmc | 090 | rmc.batch.create | ff.ui.p0307 |
+| /estimates | est | 100 | est.estimate.create | ff.ui.p0307 |
+| /projects | proj | 111 | proj.project.view | ff.ui.p0307 |
+| /budgets | bud | 128 | bud.budget.create | ff.ui.p0307 |
+| /planning | plan | 143 | plan.schedule.create | ff.ui.p0307 |
+| /finance | fin | 157, then 290 | fin.invoice.create | ff.ui.p0307 |
+| /procurement | proc | 170 | proc.request.create | ff.ui.p0307 |
+| /inventory | inv | 183 | inv.receipt.create | ff.ui.p0307 |
+| /contracts | ctr | 195 | ctr.contract.create | ff.ui.p0307 |
+| /drawings | engg | 214 | proj.project.view | ff.ui.p0307 |
+| /site | site | 223 | site.dpr.create | ff.ui.p0307 |
+| /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
+| /safety | hse | 248 | ui.safety.view | ff.ui.p0307 |
+| /billing | bill | 263 | fin.invoice.create | ff.ui.p0307 |
+| /reports | bi | 437 | core.audit.view | ff.ui.p0307 |
+| /tenders | bd | 487 | ui.tenders.view | ff.ui.p0307 |
+
+## Shared pieces and everyday operations
+
+| Operation | Implementation |
+| --- | --- |
+| Module home | buildHome in src/server/platform/widgets/home.js with ui_work_items |
+| Validation | check(condition, status, message) in src/server/modules/eng/validators.js |
+| Audit | writeAudit(db, companyId, table, id, before, after, userId) in src/server/platform/audit/index.js with core_audit and core_audit_chain. Replace core_audit_log. |
+| Approvals | src/server/platform/workflow/ service.js and chains.js under /api/v1/workflow replace qa/flow.js. Register workflowResolvers[DOC_TYPE] with canView, details and onDecision as in pay for HR_PAYROLL and PAY_OVERTIME. HR_PAY and STANDARD_PROJECT_NO_MONEY are chain data. |
+| Revisions | src/server/platform/revisions/ and core_revisions. Create core_change_requests when first required. |
+| Attachments | core_record_files replaces ui_record_documents. Use RecordFiles and RecordHistory. |
+| Numbering | core_number_series and CodeCard |
+| Financial years | core_financial_years in src/server/modules/core/setup.js with core.fy.view and core.fy.edit |
+| Report sign-off | core_signoff_chains and core_report_signoffs. Use src/client/platform/print/ until 439 adds server export. |
+| Demo data | seeds/demo/two-projects.js, users.js and pay.js |
+| Client navigation | Register [path, label] pairs under src/client/modules/<m>/index.js and lazyPage imports. Write permission, flag, icon and group by migration. Use module label files for translations. |
+| PageHeader, Kpi and Chart.jsx | src/client/platform/workdesk/ ModuleHome and HomeWidgets including KpiRow and Chart |
+| StatusBadge, ListReport, ObjectPage, EmptyState | WorkList, DetailPanel, StepBar, PhoneActionBar and ApiState for loading, empty and error states |
+| QrScanField | CodeScanner in ScanPhotoSheet |
+| WorkDesk.jsx | /agentic with registerAgenticSource in src/server/modules/ui/agentic.js |
+| Daily sections | registerMyDaySection in src/server/modules/ui/myDay.js |
+| Punch | GET and POST /api/v1/hr/punch, att.* permissions, /att/punch |
+| Payroll | GET /api/v1/pay/register reads pay_periods and pay_items. /pay/pages and /pay/my-payslips use pay_documents. /pay/no-bank and /pay/runs/:id/warnings check HR profiles |
+| Pay components | /admin/master-data/common/pay-components uses mdm.record.view. /api/v1/pay/components uses pay_components and pay_run_components. Changes require pay.payroll.create via pay.component and HR_PAY. |
+| Chat | msg_media and msg_receipts, one thread per project. Groups and members are future work. |
+
+## Shared pieces added by 051D
+
+Paths below use /api/v1. Service files are relative to src/server/platform. The read endpoints are in events/routes.js.
+
+| Service | File | Storage | GET |
+| --- | --- | --- | --- |
+| eventTypes.define, defineEvent, emit, on | events/index.js | wf_outbox | /core/events |
+| queuePosting via money events | events/index.js | core_posting_queue | /core/posting-queue |
+| idempotent and idempotentRequired | http/idempotency.js | core_idempotency_keys | Used on synchronous JSON writes |
+| registerFinalAct and workflow approvals | events/index.js | ntf_approval_alerts | /ui/approval-alerts |
+
+Use `idempotentRequired(deps, handler)` with a synchronous handler returning JSON. For a money event supply a source document, project, integer amount in paise, named tax split and posting date. Read module-specific queues with the module filter. Accounts picks up the rows in 291 and chat posts recorded alerts in 330.
+
+## Service extensions for 051E through 051J
+
+Use the existing module registries. The files in `src/server/modules/updates` extend the registered services. The application mounts these routes through the shared registry.
+
+| Feature | Integration |
+| --- | --- |
+| Approval review | The workflow resolver supplies details, lineRules and onLines. A fastLane resolver must supply a version and a check. It stays off until approved. See `src/server/platform/workflow/upgrades.js`. |
+| Dashboard | Pass deps to buildHome and retain server scope. ModuleHome uses the shared Overview component. Add the formula, destination filter and download permission for each new report. |
+| Employee profile | `registerProfileSection(code, fn)` in profile.js. Return permission and data scoped to the selected project. The employee page is /me. |
+| Leave cover | `registerCoverSource(code, fn)` in cover.js. Return duties with stable identifiers. Supply transfer and restore hooks for module-owned work. View /hr/cover. |
+| Monthly close | `registerCloseItem(spec)` in close.js. The check returns lines plus the figures that need freezing. Register a unique code for each item. View /mis-close. |
+| Settings | Managers request changes at /api/v1/workflow/options. WF_POLICY requires HR Manager and Director review. Calendar values use mis.close keys in core_parameters. |
+| Close alerts | mis.close.intimation records the intended recipient and delivery channels. Chat and email transports are future integrations. |
+
+## Database and checks
+
+Index each foreign key and avoid REAL columns. Except for core_migrations and core_audit, every table including queues, logs and links needs id, company_id, created_at, updated_at, created_by, updated_by, deleted_at and version. Verify with `npm run erp:db-lint`.
+
+`npm test` runs unit tests then Playwright. `npm run erp:route-check` selects Playwright tests matching routes. Skip erp:db-baseline, migration:new and erp:schema-diff because package.json has no such scripts. Add erp:module-check at 433, erp:report-standard at 439 and erp:final-check at 480.
+
+## IT operations · 051J
+
+Use `/admin/super`, `/admin/it-requisitions` and `/admin/backups`. ITADMIN fulfils approved IT_REQUISITION records and manages backups. SUPERADMIN reviews full downloads and restores. The Director approves OPS_POLICY and completes OPS_RESTORE. ITADM and SYSADM retain their previous duties.
+
+### Payroll reporting and Item Master register · 058–063
+
+Payroll Home stays at `/pay/home`. Cost analysis and the 21-report directory use `/payroll/costs` and `/payroll/reports`. The separate `pay.run.view` and salary permissions limit confidential reporting. Operational pages, the approved component master and personal PDF downloads retain their existing permission checks. Reports read the dated HR history and the approved reporting lines through `/pay/reports/:key`. The reporting register has a separate opt-in demo history. Item Master starts with `/mdm/register`.

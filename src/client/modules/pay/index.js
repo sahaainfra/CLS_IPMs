@@ -1,6 +1,20 @@
+import { pages } from "../../../shared/payPages.js";
+export const pay = [
+  ["/pay/home", "Payroll"],
+  ["/payroll/my-payslips", "My Payslips"],
+  ...Object.entries(pages).map(([k, v]) => ["/payroll/" + k, v.label]),
+];
+export const payPages = pay.map(([path, label]) => ({
+  path,
+  label,
+  flag: "ff.pay.p0801",
+  permission:
+    path === "/payroll/my-payslips" ? "ui.home.view" : "pay.payroll.view",
+}));
+
 import { lazy } from "react";
 const Page = lazy(() => import("./Payroll.jsx"));
-const roots = ["/payroll", "/payroll/reports"].map((path, i) => ({
+const roots = ["/payroll/costs", "/payroll/reports"].map((path, i) => ({
   path,
   label: i ? "Payroll reports" : "Payroll",
   flag: "ff.pay.p2402",
@@ -10,9 +24,8 @@ const roots = ["/payroll", "/payroll/reports"].map((path, i) => ({
 const Part = lazy(() => import("./Part.jsx"));
 export const parts = [
   ["runs", "Payroll runs", "pay.run.view"],
-  ["components", "Pay components", "pay.component.view"],
   ["warnings", "Payroll warnings", "pay.report.cost"],
-  ["my-payslips", "My payslips", "pay.payslip.own"],
+  ["my-payslips", "My pay statement", "ui.home.view"],
   ["wage-register", "Wage register and muster roll", "pay.report.cost"],
   ["pf", "PF statement", "pay.report.statutory"],
   ["esi", "ESI statement", "pay.report.statutory"],
@@ -29,8 +42,14 @@ export const parts = [
   label,
   permission,
   statement: !["runs", "components", "warnings", "my-payslips"].includes(slug),
-  path: "/payroll/" + slug,
+  path:
+    "/payroll/" +
+    ({
+      runs: "statement-runs",
+      "my-payslips": "my-statement",
+      "wage-register": "wage-statement",
+    }[slug] || slug),
   flag: "ff.pay.p2402",
   Page: Part,
 }));
-export const pay = [...roots, ...parts];
+export const reportPages = [...roots, ...parts];

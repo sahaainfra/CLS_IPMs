@@ -1,0 +1,205 @@
+.personal {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.personal :is(section, aside, div, details, form, label) {
+  min-width: 0;
+}
+.frame .personal :is(input, select, button, summary) {
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.personal :is(input:not([type="checkbox"]), select) {
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px;
+  border-radius: 8px;
+  min-width: 0;
+}
+.personal summary {
+  cursor: pointer;
+  align-content: center;
+  font-weight: 600;
+}
+.personal .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.personal .chips button {
+  padding: 4px 8px;
+}
+.personal button[aria-pressed="true"],
+.personal .filterTag {
+  background: var(--brand-primary-tint);
+  color: var(--text-link);
+}
+.workLayout,
+.dayGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: var(--section-gap);
+}
+.dayGrid {
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+}
+.dayGrid > .dailyGroups:only-child,
+.wideBoard > .dailyGroups {
+  grid-column: 1/-1;
+}
+.dailyGroups,
+.workAside,
+.workForm,
+.workForm label,
+.nextSteps,
+.nextSteps > div {
+  display: grid;
+  align-content: start;
+  gap: var(--section-gap);
+}
+.dailyGroups .heading,
+.dailyGroups section > p,
+.personal .panelHead {
+  padding: 6px 10px;
+}
+.personal progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 5px 0;
+  accent-color: var(--text-link);
+}
+.personal .overload {
+  color: var(--error);
+}
+.personal .workTools {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+}
+.workTools > input {
+  flex: 1;
+  width: 50%;
+}
+.workTools details[open] {
+  flex: 2;
+}
+.personal .workRow {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+}
+.personal .workRow > span {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+}
+.personal .workRow > span + span {
+  flex: 0 1 auto;
+  max-width: 43%;
+  justify-items: end;
+  text-align: right;
+}
+.workColumns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: var(--section-gap);
+  align-items: start;
+}
+.personal .stats {
+  margin: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.personal .stats button {
+  padding: 6px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  align-content: space-between;
+}
+.personal .stats strong {
+  font-size: 1.1rem;
+}
+.personal .workForm {
+  padding: 8px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+.personal.workSheet {
+  background: var(--surface);
+  color: var(--ink);
+  max-height: 86dvh;
+  border: 0;
+  padding: 10px;
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 12px 12px 0 0;
+}
+.personal.workSheet:not([open]) {
+  display: none;
+}
+.personal.workSheet .phoneAction {
+  bottom: 0;
+}
+.personal .workForm button.primary {
+  min-height: 48px;
+}
+@media (max-width: 900px) {
+  .workLayout,
+  .dayGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .frame .personal h1 {
+    font-size: 1.125rem;
+  }
+  .frame .personal h2 {
+    font-size: 0.875rem;
+  }
+  .personal .chips button {
+    flex: 1;
+    padding: 4px;
+    font-size: 0.8rem;
+  }
+  .personal .stats button {
+    font-size: 0.72rem;
+  }
+  .workColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 374px) {
+  .personal .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The shell hides dashboard totals on phones. Keep the work filters visible. */
+.frame .personal .homeStats {
+  display: grid;
+}
+.frame .personal .workRow {
+  flex-direction: row;
+  align-items: center;
+}
+.frame .personal .worklist .workRow {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.frame .personal .worklist .workRow + .workRow {
+  border-top: 1px solid var(--edge);
+}

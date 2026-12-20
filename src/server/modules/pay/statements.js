@@ -2,7 +2,7 @@ import { column, count, text, table, sum, groups, person } from "./costs.js";
 import { check } from "../eng/validators.js";
 import { stamp, recordChange } from "../hr/repository.js";
 import { can } from "../../platform/authz/index.js";
-import { enabled } from "./provision.js";
+import { enabled } from "./reportRuns.js";
 export function addWorking(deps, actor, id, input) {
   const { db } = deps;
   const line = db

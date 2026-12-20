@@ -276,7 +276,19 @@ export function Navigation({
       ) : (
         <div className="profile">
           <button title="Account" onClick={() => open("Account")}>
-            <span className="iconTile">
+            <span
+              className="iconTile"
+              onClick={(e) => {
+                if (
+                  serverGroups?.some((g) =>
+                    g.pages.some((r) => r.path === "/me"),
+                  )
+                ) {
+                  e.stopPropagation();
+                  go("/me");
+                }
+              }}
+            >
               {person[0]
                 .split(" ")
                 .map((s) => s[0])

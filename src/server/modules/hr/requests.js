@@ -1,3 +1,5 @@
+import { staffLink, choices, duties, propose } from "../updates/cover.js";
+import { store } from "../updates/store.js";
 import { requireLeaveOpen } from "./periods.js";
 import { randomUUID } from "node:crypto";
 import { transaction } from "../../platform/db/index.js";
@@ -118,7 +120,31 @@ export function readRequests(deps, actor, kind, query, id) {
         editable: p.editable && r.id === r.docId && !r.instanceId,
       });
   }
+  if (kind === "leave" && store(deps, actor).option("hr.opt.leave_cover")) {
+    for (const e of employees) {
+      const id = staffLink(deps, actor, e.project, e.code);
+      if (!id) continue;
+      e.handover = store(deps, actor).option("hr.opt.handover_note");
+      e.choices = choices(deps, actor, e.project, id);
+      e.moves = duties(deps, actor, e.project, id).map(({ id, title }) => ({
+        id,
+        title,
+      }));
+    }
+    for (const r of rows)
+      r.cover = db
+        .prepare(
+          "SELECT substitute,state,notes FROM hr_covers WHERE company_id=? AND request_id=? AND state<>'Cancelled'",
+        )
+        .get(actor.companyId, r.id);
+  }
   const extra = { projects, employees, month };
+  if (kind === "leave" && store(deps, actor).option("wf.opt.submit_checklist"))
+    extra.checklist = db
+      .prepare(
+        "SELECT item FROM wf_submit_checklists WHERE (company_id IS NULL OR company_id=?) AND doc_type='HR_WORK' AND from_paise=0 AND mandatory=1 AND deleted_at IS NULL",
+      )
+      .all(actor.companyId);
   if (id) {
     const item = rows.find((r) => r.id === id);
     check(item, 404, "Request not found");
@@ -319,12 +345,45 @@ export function writeRequest(deps, actor, action, b, key, id) {
         .get(...args, kind, id);
       check(r, 404, "Request not found");
       check(r.version === b.version, 409, "Record changed");
-      if (op === "submit") return submit(deps, actor, args, r, key);
+      if (op === "submit") {
+        if (
+          r.kind === "leave" &&
+          !deps.historicalSeed &&
+          store(deps, actor).option("hr.opt.leave_cover") &&
+          duties(
+            deps,
+            actor,
+            b.projectId,
+            staffLink(deps, actor, b.projectId, r.person),
+          ).length
+        )
+          check(
+            db
+              .prepare(
+                "SELECT 1 FROM hr_covers WHERE company_id=? AND request_id=? AND state IN ('Requested','Accepted')",
+              )
+              .get(actor.companyId, id),
+            422,
+            "Name a cover for open work",
+          );
+        return submit(deps, actor, args, r, key);
+      }
       check(!r.instanceId, 409, "Submitted record locked");
       requireOpen(db, args, r.start, r.end);
     }
     const values = fields(db, args, kind, b),
-      raw = JSON.stringify([kind, b.projectId, values]);
+      raw = JSON.stringify([
+        kind,
+        b.projectId,
+        values,
+        ...(b.cover
+          ? [
+              b.cover,
+              b.notes,
+              Object.entries(b).filter(([k]) => k.startsWith("note-")),
+            ]
+          : []),
+      ]);
     if (create) {
       const prior = db
         .prepare(
@@ -374,6 +433,17 @@ export function writeRequest(deps, actor, action, b, key, id) {
       );
       recordChange(db, actor, "hr_requests", id, before);
     }
+    if (kind === "leave" && !deps.historicalSeed)
+      propose(
+        deps,
+        actor,
+        b.projectId,
+        staffLink(deps, actor, b.projectId, values.person),
+        id,
+        values.start,
+        values.end,
+        b,
+      );
     return { id, version: create ? 1 : b.version + 1 };
   }
   return db.isTransaction ? persist() : transaction(db, persist);

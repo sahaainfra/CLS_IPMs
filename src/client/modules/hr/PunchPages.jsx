@@ -127,6 +127,9 @@ function Results({ rows, t, page }) {
           >
             <div className="chips">
               <b>{t(r.name)}</b>
+              {r.inside === 0 && (
+                <span className="status Late">{t("Outside site")}</span>
+              )}
               <Status row={{ status, label: t(label) }} />
             </div>
             <div className="muted">

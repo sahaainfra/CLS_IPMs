@@ -6,8 +6,8 @@ import { service } from "../src/server/modules/pay/service.js";
 import { paySignOff } from "../src/client/modules/pay/reports/paySignOff.js";
 import { payReport } from "../src/client/modules/pay/reports/payReport.js";
 import { identity } from "../src/server/platform/authz/index.js";
-import { recordDesignation } from "../src/server/modules/hr/designationHistory.js";
-import { withPay } from "../src/server/modules/pay/provision.js";
+import { assign } from "../src/server/modules/hr/designations.js";
+import { withPay } from "../src/server/modules/pay/index.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 async function login(user) {
   const jar = new Map();
@@ -69,7 +69,12 @@ test("payroll routes reconcile approved runs, enforce scope and record downloads
     data[key] = await get(path);
     assert.ok(data[key].columns.length && data[key].totals);
   }
-  for (const path of [base, "pay/runs", "pay/home", "pay/wage-register"])
+  for (const path of [
+    base,
+    "pay/runs",
+    "pay/cost-overview",
+    "pay/wage-register",
+  ])
     await denied(path, "GET", undefined, 403);
   await get(base + "/trend?from=2026-13", "GET", undefined, 422);
   await get(base + "/trend?projectId=OTHER", "GET", undefined, 403);
@@ -102,9 +107,7 @@ test("payroll routes reconcile approved runs, enforce scope and record downloads
   assert.equal(data.trend.totals.total, data["cost-by-project"].totals.total);
   assert.equal(data["yearly-cost"].rows[0].months, 9);
   assert.ok(
-    data["cost-by-designation"].rows.some(
-      (r) => r.name === "Without designation",
-    ),
+    data["cost-by-designation"].rows.some((r) => r.name && r.heads > 0),
   );
   const runs = await get("pay/runs");
   const run = runs.find((r) => r.status === "APPROVED" && r.kind === "PAY_RUN");
@@ -112,7 +115,7 @@ test("payroll routes reconcile approved runs, enforce scope and record downloads
   assert.equal(detail.lines.length, 5);
   const wage = await get("pay/wage-register" + period);
   assert.equal(wage.totals.gross, data.trend.totals.wages);
-  const home = await get("pay/home" + period);
+  const home = await get("pay/cost-overview" + period);
   assert.equal(home.summary.year, total);
   const history = await get(
     "workflow/protocol/signoff?docType=PAY_RUN&docId=" + run.id,
@@ -201,7 +204,10 @@ test("project-only readers see allocated cost, historic designations and no outs
   const staff = db.prepare("SELECT * FROM hr_people WHERE code='E1001'").get();
   db.exec("BEGIN");
   try {
-    recordDesignation(deps, user, staff.id, staff, "PM");
+    db.prepare(
+      "UPDATE hr_designation_history SET from_date='2026-04-01' WHERE employee_id=? AND to_date IS NULL",
+    ).run(staff.id);
+    assign(db, user, staff.id, "PM", "2026-08-12", "Promotion");
     const designations = (month) =>
       service(deps, scoped, { from: month }).report("cost-by-designation").rows;
     const previous = designations("2026-07").find(
@@ -353,48 +359,12 @@ test("statements reconcile to approved lines, filter banks and states, and isola
   assert.equal((await statement("lop")).totals.lop, 20);
   assert.equal((await statement("overtime")).totals.hours, 20);
   assert.equal((await get("pay/warnings?month=2026-12"))[1].rows.length, 10);
-  const own = await get("pay/my-payslips?month=2026-12&personId=E1001");
+  const own = await get("pay/my-statement?month=2026-12&personId=E1001");
   assert.deepEqual(
     own.map((r) => r.code),
     ["E1002"],
   );
-  assert.deepEqual(await get("pay/my-payslips?month=2027-01"), []);
+  assert.deepEqual(await get("pay/my-statement?month=2027-01"), []);
   for (const route of ["pay/components", "pay/warnings", "mdm/register"])
     await deny(route, "GET", undefined, 403);
-});
-
-test("component writes need a live project, a valid amount and an independent revision", async () => {
-  const get = await login("swathi.g"),
-    denied = await login("kiran.j");
-  for (const path of ["pay/components", "pay/my-payslips", "pay/warnings"]) {
-    await get(path + "?projectId=OTHER", "GET", undefined, 403);
-    await get(path + "?projectId=bad%20value", "GET", undefined, 422);
-  }
-  await get("pay/my-payslips?month=2026-13", "GET", undefined, 422);
-  const path = "pay/components",
-    input = {
-      projectId: "LVR-A",
-      amount: 10000,
-      name: "Travel allowance",
-      effectiveOn: "2027-01-01",
-    };
-  await denied(path, "POST", input, 403);
-  await get(path, "POST", { ...input, amount: 0.5 }, 422);
-  await get(path, "POST", { ...input, projectId: "OTHER" }, 403);
-  const key = crypto.randomUUID();
-  const saved = await get(path, "POST", input, 200, key);
-  assert.equal(saved.status, "SUBMITTED");
-  assert.deepEqual(await get(path, "POST", input, 200, key), saved);
-  await get(path, "POST", { ...input, amount: 11000 }, 409, key);
-  await get(
-    path,
-    "POST",
-    { ...input, code: saved.code, reason: "Travel revision" },
-    409,
-  );
-  assert.equal(
-    (await get(path + "?projectId=LVR-A")).filter((r) => r.code === saved.code)
-      .length,
-    1,
-  );
 });

@@ -1,4 +1,10 @@
-import { payRoutes } from "../src/server/modules/pay/routes.js";
+import {pageRoutes} from "../src/server/modules/pay/routes.js";
+import {payHomePath} from "../src/server/modules/pay/home.js";
+import {opsRoutes} from "../src/server/modules/ops/index.js";
+import {updateRoutes} from "../src/server/modules/updates/index.js";
+import {agenticRoutes} from "../src/server/modules/ui/agentic.js";
+import {eventRoutes} from "../src/server/platform/events/routes.js";
+import { payPath, payView } from "../src/server/modules/pay/index.js";
 import { hrRoutes } from "../src/server/modules/hr/routes.js";
 import { hrHomePath } from "../src/server/modules/hr/home.js";
 import { hrPath, hrPermissions } from "../src/server/modules/hr/index.js";
@@ -66,23 +72,23 @@ for (const row of db
 const router = express.Router();
 for (const mod of registry)
   mod.mount(router, { db, config: { mode: "test", demo: true } });
+import {payRoutes} from "../src/server/modules/pay/reportRoutes.js";
 const expected = new Set(["get /health", "get " + previewPath]);
-for (const route of [
-  "get /mdm/register",
-  "get /pay/components",
-  "post /pay/components",
-  "get /pay/my-payslips",
-])
-  expected.add(route);
-for (const [path] of payRoutes) expected.add("get " + path);
 assert.ok(Object.hasOwn(baseline, "proj.project.view"));
 expected.add("get " + projectPath);
+expected.add("get /ui/my-day");
+for(const [method,path,key] of [...updateRoutes,...opsRoutes,...pageRoutes]){assert.ok(baseline[key]);expected.add(method+" "+path);}
+for(const [method,path] of agenticRoutes)expected.add(method+" "+path);
+for(const [path,key] of eventRoutes){ assert.ok(baseline[key]); expected.add("get "+path); }
+assert.ok(Object.hasOwn(baseline, payView));
+for (const [path] of payRoutes) expected.add("get "+path);
+expected.add("get /pay/my-statement");
+expected.add("get /mdm/register");
+expected.add("get " + payPath);
+expected.add("get "+payHomePath);
 expected.add("get " + hrPath);
 expected.add("get " + hrHomePath);
-for (const [method, path, , key] of hrRoutes) {
-  assert.ok(Object.hasOwn(baseline, key));
-  expected.add(method + " " + path);
-}
+for(const [method,path,,key] of hrRoutes){ assert.ok(Object.hasOwn(baseline,key));expected.add(method+" "+path); }
 for (const key of hrPermissions) assert.ok(Object.hasOwn(baseline, key));
 assert.ok(Object.hasOwn(baseline, "core.setup.view"));
 expected.add("get " + setupPath);
@@ -150,8 +156,9 @@ for (const [path, permission] of homeRoutes) {
 console.log(homeRoutes.length, "UI home routes checked");
 for (const [method, path] of reportRoutes)
   expected.add(method + " /core/" + path);
+console.log(expected.size,"registered method and path pairs");
 for (const layer of router.stack) {
-  const route = layer.route;
+  const route = layer.route; if(!route)continue;
   for (const method of Object.keys(route.methods))
     assert.ok(expected.delete(method + " " + route.path), route.path);
 }

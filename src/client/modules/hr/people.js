@@ -19,6 +19,11 @@ export function groupByDesignation(list) {
 export function marks(person) {
   return proofs.map((type) => ({
     type,
-    state: person.docs?.[type] || "Missing",
+    state:
+      { PRESENT: "Pending", VERIFIED: "Verified", REJECTED: "Missing" }[
+        person.docs?.[type]
+      ] ||
+      person.docs?.[type] ||
+      "Missing",
   }));
 }

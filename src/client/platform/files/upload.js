@@ -29,7 +29,28 @@ export async function request(
     });
   return response.json();
 }
-export async function sendFile({ file, facts, kind, caption, key, owner }) {
+export async function sendFile(item) {
+  if(item.dayClose){
+    const response=await fetch("/api/v1/ui/agentic/day-close",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":item.key,"X-Upload-Owner":item.owner},body:JSON.stringify(item.dayClose)});
+    if(!response.ok)throw Object.assign(Error("Day close failed"),{status:response.status});
+    return (await response.json()).data;
+  }
+  const { file, facts, kind, caption, key, owner, punch, validTo } = item;
+  if (punch) {
+    const selfie = file ? await sendFile({ file, facts, key, owner }) : null;
+    const response = await fetch("/api/v1/hr/punch", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": key,
+        "X-Upload-Owner": owner,
+      },
+      body: JSON.stringify({ ...punch, selfieId: selfie?.id }),
+    });
+    if (!response.ok)
+      throw Object.assign(Error("Punch failed"), { status: response.status });
+    return (await response.json()).data;
+  }
   const { data: session } = await request(
     "files/uploads",
     "POST",
@@ -50,7 +71,8 @@ export async function sendFile({ file, facts, kind, caption, key, owner }) {
     offset = data.offset;
   }
   const { data } = await request(path + "/complete", "POST", {}, key, owner);
-  if (kind === "CHAT") return sendMedia(facts.projectId, { fileId: data.id }, key, owner);
+  if (kind === "CHAT")
+    return sendMedia(facts.projectId, { fileId: data.id }, key, owner);
   if (!facts.entityType) return data;
   return (
     await request(
@@ -62,6 +84,8 @@ export async function sendFile({ file, facts, kind, caption, key, owner }) {
         fileId: data.id,
         kind,
         caption,
+        validTo,
+        bankLast4:item.bankLast4,
       },
       key,
       owner,
@@ -82,6 +106,8 @@ export async function uploadFile(
     key,
     owner: ownerKey(actor),
     file: attachment.file,
+    validTo: attachment.validTo,
+    bankLast4:attachment.bankLast4,
     facts: { ...attachment.facts, device_id },
     kind,
     caption,

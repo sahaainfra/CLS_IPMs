@@ -1,3 +1,5 @@
+import { mountAgentic } from "./agentic.js";
+import { myDay } from "./myDay.js";
 import { favourites } from "./phone.js";
 import { workspace } from "./navigation.js";
 export const phoneRoutes = [
@@ -18,7 +20,18 @@ export const ui = {
   code: "ui",
   routePrefix: "/ui",
   tables: [
+    "ui_profile_records","ui_profile_layouts", "ui_reporting_lines",
+    "ui_home_samples", "ui_dashboard_downloads",
     "ui_work_items",
+    "ui_agentic_state",
+    "ui_agentic_changes",
+    "ui_agentic_templates",
+    "ui_agentic_links",
+    "ui_agentic_dismissals",
+    "ui_agentic_history",
+    "ui_agentic_closes",
+    "ui_agentic_views",
+    "ui_options",
     "ui_preferences",
     "ui_navigation_entries",
     "ui_context",
@@ -26,6 +39,12 @@ export const ui = {
   ],
   mount(api, deps) {
     mountHome(api, deps, this.routePrefix);
+    mountAgentic(api, deps);
+    api.get("/ui/my-day", (req, res) =>
+      res
+        .set("Cache-Control", "no-store")
+        .json({ data: myDay(deps, req.actor, req.query.projectId) }),
+    );
     for (const [method, path] of phoneRoutes)
       api[method](this.routePrefix + path, (req, res) => {
         res.set("Cache-Control", "no-store");

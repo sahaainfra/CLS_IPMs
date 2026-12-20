@@ -2,7 +2,7 @@
 
 ## Server
 
-The checkout ended at HR and had no payroll run tables. The migration `20261220010000_pay_reports.up.sql` and its matching down script extend the existing company, staff and approval records.
+The checkout ended at HR and had no payroll run tables. The migration `20261220051600_pay_reports.up.sql` and its matching down script extend the existing company, staff and approval records.
 
 | Table | Change |
 | --- | --- |

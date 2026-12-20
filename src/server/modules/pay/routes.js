@@ -1,49 +1,113 @@
-import { components, saveComponent, payslips } from "./components.js";
-import { service } from "./service.js";
-export const payRoutes = [
-  ["/pay/reports", (s) => s.list()],
-  ["/pay/reports/:key", (s, p) => s.report(p.key)],
+import {
+  componentAccess,
+  history,
+  listComponents,
+  revise,
+} from "./components.js";
+import { payslipPdf } from "./payslipPdf.js";
+import { noBank, runWarnings } from "./bank.js";
+import { myPayslips } from "./slips.js";
+import { pages } from "../../../shared/payPages.js";
+import { check } from "../eng/validators.js";
+import { replay } from "../../platform/http/idempotency.js";
+import { authorize } from "./index.js";
+import { readPage, saveDocument, submitDocument } from "./documents.js";
+export const pageRoutes = Object.entries(pages).flatMap(([k, def]) => {
+  const path = "/pay/pages/" + k,
+    read = "pay.payroll.view",
+    write = "pay.payroll.create";
+  return [
+    ["get", path, read, k],
+    ["get", path + "/:id", read, k],
+    ...(def.view
+      ? []
+      : [
+          ["post", path, write, k],
+          ["put", path + "/:id", write, k],
+          ["post", path + "/:id/submit", write, k],
+        ]),
+  ];
+});
+for (const path of ["/pay/my-payslips", "/pay/my-payslips/:id"])
+  pageRoutes.push(["get", path, "ui.home.view", "my-payslips"]);
+pageRoutes.push(
+  ["get", "/pay/runs/:id/warnings", "pay.payroll.view", "warnings"],
+  ["get", "/pay/no-bank", "pay.payroll.view", "no-bank"],
+);
+pageRoutes.push(["get", "/pay/my-payslips/:id/pdf", "ui.home.view", "pdf"]);
+pageRoutes.push(
+  ["get", "/pay/components", "mdm.record.view", "master"],
   [
-    "/pay/warnings",
-    (s) => [
-      { title: "No bank account", rows: s.report("no-bank").rows },
-      {
-        title: "Check days",
-        rows: s
-          .report("attendance-vs-pay")
-          .rows.filter((r) => r.match === "Check days"),
-      },
-    ],
+    "get",
+    "/pay/components/:id/history",
+    "mdm.record.view",
+    "component-history",
   ],
-  ["/pay/home", (s) => s.overview()],
-  ["/pay/runs", (s) => s.runs()],
-  ["/pay/runs/:id", (s, p) => s.runs(p.id)],
-  ["/pay/wage-register", (s) => s.report("wage-register")],
-];
-export function mount(api, deps) {
-  api.get("/pay/components", (req, res) =>
-    res
-      .set("Cache-Control", "private, no-store")
-      .json({ data: components(deps, req.actor, req.query.projectId) }),
-  );
-  api.post("/pay/components", (req, res) =>
-    res.json({
-      data: saveComponent(
-        deps,
-        req.actor,
-        req.body,
-        req.get("Idempotency-Key"),
-      ),
-    }),
-  );
-  api.get("/pay/my-payslips", (req, res) =>
-    res
-      .set("Cache-Control", "private, no-store")
-      .json({ data: payslips(deps, req.actor, req.query) }),
-  );
-  for (const [path, load] of payRoutes)
-    api.get(path, (req, res) => {
-      res.set("Cache-Control", "private, no-store");
-      res.json({ data: load(service(deps, req.actor, req.query), req.params) });
+  ["post", "/pay/components/:id/revisions", "pay.payroll.create", "revise"],
+);
+export function mountPages(api, deps) {
+  for (const [method, path, permission, k] of pageRoutes)
+    api[method](path, async (req, res) => {
+      const a = req.actor,
+        b = req.body,
+        id = req.params.id;
+      if (k === "revise") componentAccess(deps, a, id, b?.projectId, true);
+      else if (k !== "master" && k !== "component-history")
+        authorize(deps, a, permission);
+      res.set("Cache-Control", "no-store");
+      if (k === "pdf") {
+        const { fileName, bytes } = await payslipPdf(
+          deps,
+          a,
+          id,
+          req.query.lang ?? req.query.language,
+        );
+        return res.attachment(fileName).type("application/pdf").send(bytes);
+      }
+      if (method === "get") {
+        const data =
+          k === "master"
+            ? listComponents(deps, a, req.query)
+            : k === "component-history"
+              ? history(deps, a, id, req.query.projectId)
+              : k === "no-bank"
+                ? noBank(deps, a, req.query.projectId)
+                : k === "warnings"
+                  ? runWarnings(deps, a, id, req.query.group)
+                  : k === "my-payslips"
+                    ? myPayslips(deps, a, req.query.projectId, id)
+                    : readPage(deps, a, k, req.query, id);
+        return res.json({
+          data,
+          ...(id
+            ? {}
+            : {
+                page: {
+                  page: 1,
+                  size: data.rows.length,
+                  total: data.rows.length,
+                },
+              }),
+        });
+      }
+      check(
+        b &&
+          req.is("application/json") &&
+          req.get("sec-fetch-site") !== "cross-site",
+        403,
+        "Invalid request",
+      );
+      const result = replay(deps, req, () => ({
+        status: 200,
+        body: {
+          data:
+            k === "revise"
+              ? revise(deps, a, id, b)
+              : path.endsWith("/submit")
+                ? submitDocument(deps, a, k, b, id, req.get("Idempotency-Key"))
+                : saveDocument(deps, a, k, b, id),
+        },
+      }));
+      res.status(result.status).json(result.body);
     });
 }

@@ -1,3 +1,7 @@
+import { lazy, Suspense } from "react";
+const Turnaround = lazy(() =>
+  import("../updates/Dashboard").then((m) => ({ default: m.Turnaround })),
+);
 import { useState } from "react";
 import { ApprovalProtocol } from "../../platform/workdesk";
 import { useWorkflow } from "../../platform/workdesk/ApprovalProtocol";
@@ -62,6 +66,9 @@ function Inbox({ project, go, language, items, done }) {
   return (
     <section className="wfInbox panel padBox">
       <h2>{t("title")}</h2>
+      <Suspense fallback={null}>
+        <Turnaround lang={language} project={project} />
+      </Suspense>
       <nav>
         {["waiting", "sent-back", "done"].map((key) => (
           <button

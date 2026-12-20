@@ -1,3 +1,4 @@
+import { Review, Factor } from "../../modules/updates/Review";
 import { setupText } from "../../modules/core/home/labels";
 import { useState, useEffect, useRef } from "react";
 import { Check, Clock3, CornerDownLeft, Minus, History } from "lucide-react";
@@ -60,6 +61,8 @@ export function ApprovalProtocol({
     [failed, fail] = useState(false),
     [comment, edit] = useState("");
   const dialog = useRef(null);
+  const [extra, setExtra] = useState({ comment: "" }),
+    [verify, show] = useState(false);
   if (error) return <button onClick={retry}>{t("retry")}</button>;
   if (!p)
     return (
@@ -72,7 +75,11 @@ export function ApprovalProtocol({
     language === "te"
       ? t(s.label === "Accounts Manager" ? s.label : s.code)
       : s.label;
-  async function act(action) {
+  async function act(action, verified = false) {
+    if (action === "approve" && p.review?.stepUp && !verified) {
+      show(true);
+      return;
+    }
     setBusy(true);
     fail(false);
     const path = ["withdraw", "resubmit"].includes(action)
@@ -81,13 +88,15 @@ export function ApprovalProtocol({
     try {
       const next = await workflowRequest(path, {
         action,
-        comment: action === "return" ? comment : "",
+        ...(action === "approve"
+          ? extra
+          : { comment: action === "return" ? comment : extra.comment }),
       });
       update(next);
       edit("");
       onChange?.(next);
-    } catch {
-      fail(true);
+    } catch (error) {
+      fail(error.message);
     } finally {
       setBusy(false);
       dialog.current?.close();
@@ -144,6 +153,26 @@ export function ApprovalProtocol({
           <br />
           {date(maker.at)}
         </div>
+        {["HR_EXPENSE", "HR_EXIT"].includes(docType) && p.details && (
+          <div className="panel padBox">
+            <strong>{p.details.title}</strong>
+            {p.details.details !== p.details.title && (
+              <p>{p.details.details}</p>
+            )}
+            <p>
+              {p.details.day}
+              {p.details.until && " – " + p.details.until}
+            </p>
+            {p.details.amountPaise != null && (
+              <strong>
+                {(p.details.amountPaise / 100).toLocaleString("en-IN", {
+                  style: "currency",
+                  currency: "INR",
+                })}
+              </strong>
+            )}
+          </div>
+        )}
         {p.details?.boxes && (
           <div className="panel padBox">
             <strong>
@@ -207,7 +236,7 @@ export function ApprovalProtocol({
         )}
         {failed && (
           <div role="alert">
-            {t("error")}
+            {failed || t("error")}
             <button
               onClick={() => {
                 fail(false);
@@ -219,6 +248,23 @@ export function ApprovalProtocol({
           </div>
         )}
       </div>
+      {p.review && (
+        <Review
+          key={p.instanceId + p.taskId}
+          p={p}
+          update={update}
+          edit={setExtra}
+          lang={language}
+        />
+      )}
+      {verify && (
+        <Factor
+          task={p.taskId}
+          lang={language}
+          close={() => show(false)}
+          approve={() => act("approve", true)}
+        />
+      )}
       <div className="panel padBox wfLog">
         <h2>
           <History size={18} />

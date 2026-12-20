@@ -65,7 +65,7 @@ test("HR routes everySize", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 import { projectSession, projectServer } from "./two-projects-fixture";
-import { review } from "./frame-review";
+import { review } from "./hr-review";
 import { parseEnv } from "node:util";
 import { readFileSync } from "node:fs";
 
@@ -81,6 +81,161 @@ test.describe("Live HR", () => {
         fixture.close();
       }
     },
+  });
+  for (const start of [67, 73])
+    everySize("HR pages " + start + " to " + (start + 5), async (page, w) => {
+      for (const { id, path, label } of hr.slice(start, start + 6)) {
+        if (id === 67 || id === 68 || id === 73)
+          await projectSession(page, id === 67 ? "mahesh.r" : "suresh.k");
+        await page.goto("/?width=" + w + "#" + path + "?project=all");
+        const root = page.locator(".staffPages"),
+          desk = root.locator(".entryDesk");
+        await expect(root.locator("h1")).toHaveText(label);
+        const recordPage = [72, 76].includes(id);
+        await expect(
+          desk.locator(recordPage ? ".casePicker option" : "article"),
+        ).toHaveCount([74, 76].includes(id) ? 4 : 2);
+        for (const code of ["LVR-A", "NH44-B"])
+          await expect(desk).toContainText(code);
+        await expect(desk).toContainText(
+          [
+            "₹1,200.00",
+            "₹1,200.00",
+            "Local travel",
+            "Suresh K",
+            "Suresh K",
+            "Suresh K",
+            "Suresh K",
+            "Roster query",
+            "Gate access",
+            "Roster query",
+            "Attendance review",
+            "Safety review",
+          ][id - 67],
+        );
+        const check = () =>
+          review(
+            page,
+            w,
+            path,
+            ".staffPages button,.staffPages input,.staffPages select,.staffPages textarea,.staffPages summary",
+          );
+        if (id === 72) await expect(desk.locator(".protocol")).toBeVisible();
+        await check();
+        if (process.env.CASE_SHOTS)
+          await page.screenshot({
+            path:
+              "audit-reports/fresh-ui/" +
+              (start === 67 ? "046" : "047") +
+              "/" +
+              id +
+              "-" +
+              w +
+              ".png",
+            fullPage: true,
+            style: ".frame{position:relative}.frame .bottom{position:absolute}",
+          });
+        if (id === 68) continue;
+        if (recordPage)
+          await desk.locator(".casePicker select").selectOption({ index: 1 });
+        else await desk.locator(".workRow").first().click();
+        await expect(desk.locator(".entryRecord")).toBeVisible();
+        if ([67, 70, 71, 72, 73].includes(id))
+          await expect(desk.locator(".protocol")).toBeVisible();
+        await check();
+        if (id === 69) {
+          await desk.getByRole("button", { name: "Edit", exact: true }).click();
+          await expect(desk.locator("form")).toBeVisible();
+          await check();
+        }
+      }
+    });
+  test("staff submit a grievance and HR resolves it", async ({ page }) => {
+    await projectSession(page, "swathi.g");
+    await page.goto("/#/grievances/new?project=LVR-A");
+    const desk = page.locator(".entryDesk");
+    await desk.locator("[name=title]").fill("Roster change");
+    await desk.locator("[name=day]").fill("2026-12-19");
+    await desk.locator("[name=details]").fill("Check my shift");
+    await desk.getByRole("button", { name: "Save draft" }).click();
+    await desk.getByRole("button", { name: "Submit", exact: true }).click();
+    await expect(desk.locator(".status")).toHaveText("Open");
+    await projectSession(page, "suresh.k");
+    await page.goto("/#/grievances?project=LVR-A");
+    await desk.locator(".workRow").filter({ hasText: "Roster change" }).click();
+    await desk.locator("textarea").fill("Updated roster");
+    await desk.getByRole("button", { name: "Resolve grievance" }).click();
+    await expect(desk.locator(".status")).toHaveText("Resolved");
+    await page.reload();
+    await expect(desk).toContainText("Updated roster");
+  });
+  everySize("HR pages 61 to 66", async (page, w) => {
+    await projectSession(page, "suresh.k");
+    const root = page.locator(".staffPages"),
+      desk = root.locator(".entryDesk");
+    for (const { id, path, label } of hr.slice(61, 67)) {
+      await page.goto("/?width=" + w + "#" + path + "?project=all");
+      await expect(root.locator("h1")).toHaveText(label);
+      await expect(desk.locator("article")).toHaveCount(id === 63 ? 6 : 2);
+      for (const code of ["LVR-A", "NH44-B"])
+        await expect(desk).toContainText(code);
+      await expect(desk).toContainText(
+        [
+          "Tower C",
+          "Site quality",
+          "₹1,200.00",
+          "Site travel",
+          "Kurnool",
+          "₹5,000.00",
+        ][id - 61],
+      );
+      const check = () =>
+        review(
+          page,
+          w,
+          path,
+          ".staffPages button,.staffPages input,.staffPages select,.staffPages textarea,.staffPages summary",
+        );
+      await check();
+      if (process.env.ENTRY_SHOTS)
+        await page.screenshot({
+          path: "audit-reports/fresh-ui/045/" + id + "-" + w + ".png",
+          fullPage: true,
+          style: ".frame{position:relative}.frame .bottom{position:absolute}",
+        });
+      await desk.locator(".workRow").first().click();
+      await expect(desk.locator(".entryRecord")).toBeVisible();
+      await check();
+      await desk.getByRole("button", { name: "Edit", exact: true }).click();
+      await expect(desk.locator("form")).toBeVisible();
+      await check();
+      await desk.getByRole("button", { name: "Cancel" }).click();
+      await expect(desk.locator(".entryRecord")).toBeVisible();
+    }
+  });
+  test("personal expense persists, opens from My Claims and goes to approval", async ({
+    page,
+  }) => {
+    await projectSession(page, "swathi.g");
+    await page.goto("/#/expenses/claim?project=LVR-A");
+    const form = page.locator(".entryForm");
+    await form.locator("[name=title]").fill("Train to site");
+    await form.locator("[name=amount]").fill("123456.78");
+    await form.locator("[name=day]").fill("2026-12-17");
+    await form.locator("[name=details]").fill("Return journey");
+    await form.getByRole("button", { name: "Save draft" }).click();
+    await expect(page.locator(".entryRecord")).toContainText("₹1,23,456.78");
+    await page.reload();
+    await expect(page.locator(".entryRecord")).toContainText("Train to site");
+    await page.goto("/#/expenses?project=LVR-A");
+    await page
+      .locator(".entryDesk .workRow")
+      .filter({ hasText: "Train to site" })
+      .click();
+    await page.getByRole("button", { name: "Submit for approval" }).click();
+    await page.getByRole("button", { name: "Approval history" }).click();
+    await expect(page.locator(".wfWaiting")).toContainText("Ramesh P");
+    await expect(page.locator(".protocol")).toContainText("₹1,23,456.78");
   });
   for (const [start, title] of [
     [43, "Self service"],
@@ -528,9 +683,77 @@ test.describe("Live HR", () => {
       await expect(desk.locator(".status")).toHaveText(state);
     }
   });
+  async function gps(page) {
+    await page.context().grantPermissions(["geolocation"]);
+    await page
+      .context()
+      .setGeolocation({ latitude: 17.4, longitude: 78.48, accuracy: 10 });
+  }
+  everySize("HR designations and proof", async (page, w) => {
+    await gps(page);
+    await projectSession(page, "suresh.k");
+    for (const [name, path, target] of [
+      ["048-directory", "/hr/employees?project=LVR-A", ".peopleGrid article"],
+      ["048-new", "/hr/employees/new?project=LVR-A", "input[list]"],
+      [
+        "048-employee",
+        "/hr/employees/employee?project=LVR-A&id=E1001",
+        ".facts",
+      ],
+      ["049-workers", "/labour/workers?project=LVR-A", ".checks button"],
+      ["049-expiry", "/hr/home?project=all", "text=Driving licence"],
+      ["049-punch", "/att/punch?project=LVR-A", "text=Inside site"],
+      [
+        "048-organisation",
+        "/admin/organisation?project=all&tab=Designations",
+        ".iamGrid section",
+      ],
+    ]) {
+      if (name === "048-organisation") await projectSession(page, "admin.cls");
+      await page.goto("/?width=" + w + "#" + path);
+      await expect(page.locator(target).first()).toBeVisible();
+      if (name === "048-employee")
+        await expect(page.locator(".checks button")).toHaveCount(4);
+      if (name === "048-organisation")
+        await expect(page.locator(target).first()).toContainText(
+          /Staff · [0-9]/,
+        );
+      if (name === "049-punch")
+        await expect(page.locator(".punchAction:visible")).toHaveText(
+          "Punch In",
+        );
+      await review(
+        page,
+        w,
+        path,
+        ".adminView button,.adminView input:not([hidden]),.adminView select,.adminView summary",
+      );
+      if (process.env.DETAIL_SHOTS) {
+        const capture = (label) =>
+          page.screenshot({
+            path: "audit-reports/fresh-ui/21-hr/" + label + "-" + w + ".png",
+          });
+        if (name === "049-expiry") {
+          await capture("049-home");
+          if (w < 768) await page.setViewportSize({ width: w, height: 1000 });
+          await page.locator(".expiry").evaluate((el) => el.scrollIntoView({ block: "center" }));
+          await capture(name);
+          if (w < 768) await page.setViewportSize({ width: w, height: w === 360 ? 740 : 844 });
+          continue;
+        }
+        if (name === "048-employee") {
+          await page.locator(".checks").scrollIntoViewIfNeeded();
+          await capture("049-checklist");
+        }
+        await capture(name);
+      }
+    }
+  });
   test("punch consent and site boundary", async ({ page }) => {
     await projectSession(page, "suresh.k");
+    await gps(page);
     await page.goto("/#/att/punch?project=LVR-A");
+    await expect(page.locator(".punch")).toContainText("Inside site");
     const punch = page.getByRole("button", { name: "Punch In", exact: true });
     await expect(punch).toBeVisible();
     await expect(punch).toBeDisabled();
@@ -547,16 +770,18 @@ test.describe("Live HR", () => {
     await expect(page.getByAltText("Selfie preview")).toHaveCount(0);
     await page.getByLabel("Punch site").selectOption("NH44-B");
     await expect(page.locator(".punch")).toContainText("NH-44 Bridge Package");
-    await page.getByText("Simulate outside site").click();
-    await expect(punch).toBeDisabled();
-    await page.getByText("Simulate inside site").click();
+    await expect(page.locator(".punch")).toContainText("Outside site");
+    await page.context().setOffline(true);
     await punch.click();
+    await expect(page.locator(".punch")).toContainText("Waiting to sync");
+    await page.context().setOffline(false);
     await expect(
       page.getByRole("button", { name: "Punch Out", exact: true }),
     ).toBeVisible();
   });
 
   everySize("Attendance pages 19 to 24", async (page, w) => {
+    await gps(page);
     await projectSession(page, "suresh.k");
     for (const { id, path, label } of hr.slice(19, 25)) {
       await page.goto("/?width=" + w + "#" + path + "?project=all");
@@ -851,11 +1076,11 @@ test.describe("Live HR", () => {
           "322",
           "305",
           "2",
-          "1",
+          "0",
           "176",
           "169",
           "4",
-          "2",
+          "0",
         ]);
       if (i === 1) await expect(root).toContainText("498 people");
       if (i === 2) await expect(root).toContainText("52 people");
@@ -924,6 +1149,17 @@ test.describe("Live HR", () => {
     await page.reload();
     await expect(page.locator(".checks button").first()).toContainText(
       "Pending",
+    );
+    const url = page.url();
+    await projectSession(page, "swathi.g");
+    await page.goto(url);
+    await page
+      .locator("summary")
+      .filter({ hasText: "Pending verification" })
+      .click();
+    await page.getByRole("button", { name: "Verify", exact: true }).click();
+    await expect(page.locator(".checks button").first()).toContainText(
+      "Verified",
     );
   });
 });

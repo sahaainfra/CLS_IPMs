@@ -1,0 +1,11 @@
+DROP TABLE IF EXISTS ui_agentic_changes;
+DROP TABLE IF EXISTS ui_agentic_views;
+DROP TABLE IF EXISTS ui_agentic_closes;
+DROP TABLE IF EXISTS ui_agentic_history;
+DROP TABLE IF EXISTS ui_agentic_state;
+DROP TABLE IF EXISTS ui_options;
+DROP TABLE IF EXISTS ui_agentic_dismissals;
+DROP TABLE IF EXISTS ui_agentic_templates;
+DROP TABLE IF EXISTS ui_agentic_links;
+DELETE FROM ui_navigation_entries WHERE id='/agentic' AND flag='ff.ui.p0312';
+DELETE FROM core_feature_flags WHERE origin='20261220050100_ui_agentic';

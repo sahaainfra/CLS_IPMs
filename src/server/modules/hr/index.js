@@ -1,3 +1,6 @@
+import {leaveDecision,duties} from "../updates/cover.js";
+import { attendanceFile } from "./evidence.js";
+import { assign } from "./designations.js";
 import { requireLeaveOpen } from "./periods.js";
 import { applyRequest } from "./requests.js";
 import { mountHrRoutes } from "./routes.js";
@@ -48,9 +51,62 @@ export function withHr(deps) {
 
   return {
     ...deps,
-    fileResolvers: { ...deps.fileResolvers, hr_employee: employeeFiles(deps) },
+    fileResolvers: {
+      ...deps.fileResolvers,
+      hr_employee: employeeFiles(deps),
+      hr_punch: attendanceFile(deps),
+    },
     workflowResolvers: {
       ...deps.workflowResolvers,
+      HR_EXIT: {
+        chain: "STANDARD_PROJECT",
+        canView(actor, id, projectId) {
+          const row = deps.db
+            .prepare(
+              "SELECT created_by FROM hr_cases WHERE company_id=? AND project_id=? AND id=? AND kind='exit' AND deleted_at IS NULL",
+            )
+            .get(actor.companyId, projectId, id);
+          return (
+            !!row &&
+            enabled(deps, actor.companyId) &&
+            ((row.created_by === actor.userId &&
+              can(actor, "hr.self.request", { projectId })) ||
+              can(actor, "hr.cases.manage", { projectId }) ||
+              can(actor, "hr.exit.review", { projectId }))
+          );
+        },
+        details(d) {
+          return deps.db
+            .prepare(
+              "SELECT title,details,event_on AS day FROM hr_cases WHERE company_id=? AND project_id=? AND id=?",
+            )
+            .get(d.company_id, d.project_id, d.doc_id);
+        },
+      },
+      HR_EXPENSE: {
+        chain: "STANDARD_PROJECT",
+        canView(actor, id, projectId) {
+          const row = deps.db
+            .prepare(
+              "SELECT created_by FROM hr_personnel_entries WHERE company_id=? AND project_id=? AND id=? AND kind IN ('claim','travel','advance') AND deleted_at IS NULL",
+            )
+            .get(actor.companyId, projectId, id);
+          return (
+            !!row &&
+            enabled(deps, actor.companyId) &&
+            ((row.created_by === actor.userId &&
+              can(actor, "hr.employee.view", { projectId })) ||
+              can(actor, "hr.expense.review", { projectId }))
+          );
+        },
+        details(d) {
+          return deps.db
+            .prepare(
+              "SELECT kind,title,details,event_on AS day,until_on AS until,amount_paise AS amountPaise FROM hr_personnel_entries WHERE company_id=? AND project_id=? AND id=?",
+            )
+            .get(d.company_id, d.project_id, d.doc_id);
+        },
+      },
       HR_STAFF_DOC: {
         chain: "HR_WORK",
         canView(actor, id, projectId) {
@@ -141,7 +197,12 @@ export function withHr(deps) {
         },
       },
       HR_WORK: {
-        onDecision: (actor, d) => applyRequest(deps, actor, d),
+        details:d=>{
+          const cover=deps.db.prepare("SELECT u.name,h.person,h.notes,h.state FROM hr_covers h JOIN iam_users u ON u.id=h.substitute AND u.company_id=h.company_id WHERE h.company_id=? AND h.request_id=? AND h.state<>'Cancelled'").get(d.company_id,d.doc_id);
+          if(cover)cover.moves=duties(deps,{companyId:d.company_id},d.project_id,cover.person).map(r=>r.title);
+          return {...deps.db.prepare("SELECT title,reference,start_on,end_on,quantity_milli FROM hr_work WHERE company_id=? AND id=?").get(d.company_id,d.doc_id),cover}
+        },
+        onDecision: (actor,d)=>{applyRequest(deps,actor,d);leaveDecision(deps,actor,d)},
         chain: "HR_WORK",
         canView(actor, id, projectId) {
           return (
@@ -255,6 +316,34 @@ export function provisionHr(
       }
     }
     insertProfile(db, actor, id, p.docs);
+    if (
+      kind === "Staff" &&
+      designationId &&
+      !db
+        .prepare("SELECT 1 FROM hr_designation_history WHERE employee_id=?")
+        .get(id)
+    ) {
+      const existing = db
+        .prepare(
+          "SELECT * FROM hr_people WHERE id=? AND company_id=? AND deleted_at IS NULL",
+        )
+        .get(id, companyId);
+      if (existing && !existing.designation_code && existing.version === 1) {
+        db.prepare(
+          "UPDATE hr_people SET designation_code=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?",
+        ).run(designationId, userId, now, id);
+        recordChange(db, actor, "hr_people", id, existing);
+      }
+      if (existing && (existing.designation_code || existing.version === 1))
+        assign(
+          db,
+          actor,
+          id,
+          existing.designation_code || designationId,
+          asOf,
+          "Roster assignment",
+        );
+    }
     const mark = id + ":" + asOf;
     if (
       attendance.run(mark, ...scope, code, asOf, Number(present), ...stamp)
@@ -405,11 +494,16 @@ export const hr = {
   code: "hr",
   routePrefix: "/hr",
   tables: [
+    "hr_covers", "hr_cover_items",
     "hr_people",
     "hr_attendance",
     "hr_work",
     "hr_expiries",
     "hr_employee_profiles",
+    "hr_designation_history",
+    "hr_employee_documents",
+    "hr_site_fences",
+    "hr_punch_evidence",
     "hr_requisitions",
     "hr_candidates",
     "hr_offers",
@@ -424,6 +518,8 @@ export const hr = {
     "hr_leave_carry",
     "hr_wages",
     "hr_staff_documents",
+    "hr_personnel_entries",
+    "hr_cases",
     "hr_training_attendance",
   ],
   mount(api, deps) {

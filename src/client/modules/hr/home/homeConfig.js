@@ -26,7 +26,7 @@ export const homeConfig = {
   },
   tiles: [
     ["staffAndWorkers", "Staff and workers", 2, "", ""],
-    ["presentToday", "Present today", 23, "", "Present"],
+    ["presentToday", "Present today", 23, "good", "Present"],
     ["missingProofs", "ID proofs missing", 37, "error", "Missing ID"],
     [
       "withoutDesignation",

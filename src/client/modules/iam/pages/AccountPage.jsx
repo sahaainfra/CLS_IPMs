@@ -419,6 +419,9 @@ export default function AccountPage(props) {
             <section className="panel padBox" key={d.code}>
               <h2>{d.name}</h2>
               <p>
+                {t("Staff")} · {d.staffCount.toLocaleString("en-IN")}
+              </p>
+              <p>
                 {d.code} · {d.grade || "—"} · {t("Level")} {d.level}
               </p>
             </section>

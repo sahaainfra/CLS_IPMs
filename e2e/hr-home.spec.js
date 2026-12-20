@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { everySize } from "./admin-checks";
-import { review } from "./frame-review";
+import { review } from "./hr-review";
 import { projectSession, projectServer } from "./two-projects-fixture";
 
 import { readFileSync } from "node:fs";
@@ -28,7 +28,8 @@ everySize("Staff and HR", async (page, w) => {
     rows = home.locator(".worklist .workRow"),
     detail = home.locator(".detail:visible");
   await expect(home.locator("h1")).toHaveText("Staff and HR");
-  await expect(tiles).toHaveText(["498", "474", "6", "3"]);
+  await expect(tiles).toHaveText(["498", "474", "6", "0"]);
+  await expect(tiles.nth(1)).toHaveClass("good");
   await expect(chips).toHaveText(["All 8", "Late 3", "Waiting 1", "Done 3"]);
   await expect(rows).toHaveCount(8);
   await expect(home.locator(".metric>div>div")).toHaveText([
@@ -40,7 +41,7 @@ everySize("Staff and HR", async (page, w) => {
     "98",
   ]);
   await expect(home.locator(".expiry")).toContainText("Driving licence");
-  await review(page, w, "hr-home", ".adminView button,.adminView select");
+  await review(page, w, "/hr/home", ".adminView button,.adminView select");
   if (process.env.HR_HOME_SHOTS) {
     const path = "audit-reports/fresh-ui/034/hr-" + w;
     await page.screenshot({ path: path + ".png" });
@@ -64,17 +65,18 @@ everySize("Staff and HR", async (page, w) => {
   await expect(page.locator(".detail:visible")).toContainText("Surveyor");
   await page.goBack();
   for (const [i, values] of [
-    [1, ["322", "305", "2", "1"]],
-    [2, ["176", "169", "4", "2"]],
+    [1, ["322", "305", "2", "0"]],
+    [2, ["176", "169", "4", "0"]],
   ]) {
     await home.locator(".setupSwitch button").nth(i).click();
     await expect(tiles).toHaveText(values);
+    await expect(tiles.nth(1)).toHaveClass("good");
     await expect(rows).toHaveCount(4);
   }
   await chips.nth(2).click();
   await expect(home).toContainText("No matching tasks");
   await home.locator(".stats button").last().click();
-  await expect(page.locator(".peopleGrid article")).toHaveCount(2);
+  await expect(page.getByText("No matching people")).toBeVisible();
   await page.goBack();
   await home.locator(".stats button").nth(2).click();
   await expect(page.locator(".peopleGrid article")).toHaveCount(4);

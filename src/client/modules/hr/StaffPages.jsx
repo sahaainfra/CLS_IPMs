@@ -1,3 +1,7 @@
+import { Cases } from "./Cases";
+import { casePages } from "../../../shared/hrCases";
+import { Entries } from "./Entries";
+import { entryPages } from "../../../shared/hrEntries";
 import { Development } from "./Development";
 import { developmentPages } from "../../../shared/hrDevelopment";
 import { Labour, WorkerForm } from "./Labour";
@@ -39,7 +43,7 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
     ...([24, 29, 33].includes(page)
       ? { month: params.get("month") || "" }
       : {}),
-    designation: params.get("designation") || "",
+    designation: params.get("designationId")||params.get("designation") || (route.q==="Without designation"?"none":""),
     sort: params.get("sort") || "",
     group: params.get("group") || "",
     page: params.get("page") || "1",
@@ -94,6 +98,8 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
     "contractors/" + encodeURIComponent(id || "first"),
     "wages",
     ...developmentPages.map(([, path]) => path),
+    ...entryPages.map(([, path]) => path),
+    ...casePages.map(([, path]) => path),
   ];
   const path = "hr/" + resources[page];
   const listing =
@@ -232,6 +238,10 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
         <Requisitions {...props} />
       ) : page <= 12 ? (
         <Recruitment {...props} />
+      ) : page >= 67 ? (
+        <Cases {...props} />
+      ) : page >= 61 ? (
+        <Entries {...props} />
       ) : page >= 43 ? (
         <Development {...props} />
       ) : page >= 40 ? (
@@ -265,7 +275,9 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
         </div>
       )}
       <div className="chips">
-        <button onClick={() => go(hr[0].path)}>{t("Staff and HR")}</button>
+        {pages.includes(hr[0]) && (
+          <button onClick={() => go(hr[0].path)}>{t("Staff and HR")}</button>
+        )}
         {(page >= 19
           ? links[page] || []
           : page === 2

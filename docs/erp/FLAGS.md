@@ -8,8 +8,15 @@
 | ff.ui.home | modules/ui/home/homeConfig.js and platform/workdesk/useModuleHome.js | OFF | ON | ON | ON | OFF | OFF |
 | ff.ui.p0307 | modules/ui/home/homeConfig.js and platform/shell/AppShell.jsx | OFF | ON | ON | ON | OFF | OFF |
 | ff.hr.p0701 | modules/hr/index.js | OFF | ON | ON | ON | OFF | OFF |
-| ff.pay.p2402 | modules/pay/index.js and payroll reporting | OFF | ON | ON | ON | OFF | OFF |
-| ff.mdm.register | modules/mdm/index.js and Item Master register | OFF | ON | ON | ON | OFF | OFF |
+| ff.pay.p0801 | Payroll register | OFF | ON | ON | ON | OFF | OFF |
+| ff.pay.pack59 | Telugu payslip PDF | OFF | ON | ON | ON | OFF | OFF |
+| ff.mdm.p16608 | Pay components master | OFF | ON | ON | ON | OFF | OFF |
+| ff.ui.p0311 | My Day | OFF | ON | ON | ON | OFF | OFF |
+| ff.ui.p0313 | My profile | OFF | ON | ON | ON | OFF | OFF |
+| ff.hr.p0702 | Leave cover | OFF | ON | ON | ON | OFF | OFF |
+| ff.core.p0104 | MIS close | OFF | ON | ON | ON | OFF | OFF |
+| ff.ops.super | Super Admin, IT requisitions and backup controls | OFF | ON | ON | ON | OFF | OFF |
+| ff.ui.p0312 | Agentic work management | OFF | ON | ON | ON | OFF | OFF |
 | ff.workflow.protocol | modules/workflow/index.js and workflow service | OFF | ON | ON | ON | OFF | OFF |
 | ff.core.revisions | modules/revisions and revision service | OFF | ON | ON | ON | OFF | OFF |
 | ff.core.files | modules/files and record history | OFF | ON | ON | ON | OFF | OFF |
@@ -18,3 +25,5 @@
 The CLS override is created only by the opt-in demo seed. The flag service refuses staging and production even for a copied demonstration database. It resolves company first, environment second and default last in development and test. Unknown flags and all pilot packs remain OFF. Existing rows are preserved by the migration. Scan targets use the existing local access token `scan`, not a separate ERP feature key. No unimplemented flag ranges were imported from the reference repository.
 
 The API checks the IAM flag on sign-in and on authenticated IAM requests. Root app visibility uses the returned identity. The standalone frame retains its local demo roles.
+| ff.pay.p2402 | modules/pay/index.js and payroll reporting | OFF | ON | ON | ON | OFF | OFF |
+| ff.mdm.register | modules/mdm/index.js and Item Master register | OFF | ON | ON | ON | OFF | OFF |

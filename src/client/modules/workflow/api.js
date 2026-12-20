@@ -12,7 +12,7 @@ export async function workflowRequest(path, body = undefined) {
           body: JSON.stringify(body),
         },
   );
-  if (!response.ok) throw Error("Workflow request failed");
+  if (!response.ok) throw Error((await response.json()).error?.message || "Workflow request failed");
   return (await response.json()).data;
 }
 export const documentQuery = (docType, docId) =>

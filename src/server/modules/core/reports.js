@@ -1,6 +1,6 @@
-import { designationAt } from "../hr/designationHistory.js";
-import { payPermissions } from "../pay/catalog.js";
-import { verifyDownload } from "../pay/service.js";
+import {payPermissions} from "../pay/catalog.js";
+import {verifyDownload} from "../pay/service.js";
+import {signoffTitle} from "../hr/designations.js";
 import {
   printService,
   applyVersions,
@@ -59,12 +59,7 @@ function chains(db, companyId) {
           designations: roles.map((code) =>
             [code]
               .flat()
-              .map((c) =>
-                r.report_key === "payroll"
-                  ? ({ PAY: "Payroll Officer", HRMGR: "HR Manager" }[c] ??
-                    names.get(c))
-                  : names.get(c),
-              )
+              .map((c) => names.get(c))
               .join(" or "),
           ),
         },
@@ -73,12 +68,17 @@ function chains(db, companyId) {
   );
 }
 export const reportPermissions = {
-  ...payPermissions,
+ ...payPermissions,
+  "pay-dashboard":"pay.payroll.view",
+  "admin-dashboard":"admin.super.view",
+  "hr-dashboard":"hr.employee.view","core-dashboard":"core.settings.view","iam-dashboard":"iam.user.view","turnaround":"workflow.protocol.view",
   sample: "core.settings.view",
   "project-register": "core.settings.view",
   projects: "proj.project.view",
   hr: "hr.employee.view",
   payroll: "pay.payroll.create",
+  "pay-register":"pay.payroll.view",
+  "pay-payslip":"ui.home.view",
   items: "mdm.item.create",
   purchase: "proc.order.create",
   billing: "fin.invoice.create",
@@ -122,7 +122,7 @@ export function reports(deps, actor) {
       );
     }
   }
-  function create(body, key) {
+  function create(body, key, payslipHistory = undefined) {
     check(body && valid(key), 422, "Idempotency-Key required");
     const {
       reportKey,
@@ -137,6 +137,8 @@ export function reports(deps, actor) {
     const project = body.projectId === "all" ? null : (body.projectId ?? null);
     check(project === null || valid(project));
     allowed(reportKey, project);
+    if (reportKey === "pay-payslip")
+      check(payslipHistory?.projectId === project && payslipHistory?.status === "APPROVED",403,"Use My Payslips");
     check(valid(period) && valid(fileName), 422, "Invalid file details");
     const date = fileName
       .slice(reportKey.length + 1)
@@ -186,7 +188,7 @@ export function reports(deps, actor) {
         check(prev.fingerprint === fingerprint, 409, "Request key reused");
         return JSON.parse(prev.result_json);
       }
-      let history;
+      let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
           project && (pay || rowCount === 1),
@@ -204,9 +206,7 @@ export function reports(deps, actor) {
       const chain = applyVersions(deps, actor, chains(db, companyId))[
         ["project-register", "sample"].includes(reportKey)
           ? "projects"
-          : pay
-            ? "payroll"
-            : reportKey
+          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
       check(chain, 422, "Unknown chain");
       const generatedAt = new Date(clock()).toISOString(),
@@ -226,7 +226,7 @@ export function reports(deps, actor) {
           : null;
       }
       const signOff = reportEntries(
-        { ...actor, at: generatedAt },
+        { ...actor, designation:signoffTitle(db,companyId,userId,project,actor.designation),at: generatedAt },
         history,
         chain.designations,
       );
@@ -239,17 +239,12 @@ export function reports(deps, actor) {
             designation: chain.designations[i],
           });
         }
-      if (pay?.runId) {
-        signOff[0].designation =
-          designationAt(db, companyId, userId, generatedAt) ||
-          actor.designation ||
-          chain.designations[0];
-      }
       const printSettings = activeSettings(deps, companyId);
       const header = letterhead(db, companyId);
       if (pay)
         for (const field of ["pan", "gstin"])
           if (header[field]) header[field] = "••••" + header[field].slice(-4);
+
       const result = {
         printSettings,
         id,
@@ -295,6 +290,8 @@ export function reports(deps, actor) {
           generatedAt,
           userId,
         );
+      if(reportKey.endsWith("-dashboard"))
+        db.prepare("INSERT INTO ui_dashboard_downloads(id,company_id,module,scope,as_of,filters,format,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)").run(id,companyId,reportKey.split("-")[0],project||"all",period,JSON.stringify(filters),extension,generatedAt,userId,generatedAt,userId);
       writeAudit(db, companyId, "core_report_signoffs", id, null, row, userId);
       return result;
     });

@@ -1,4 +1,14 @@
-import { pay } from "../../modules/pay";
+import {masterPath} from "../../../shared/payComponents";
+const CommonMasterPage=lazy(()=>import("../../modules/mdm/CommonMasterPage"));
+import {lazy,Suspense} from "react";
+import {payPages,reportPages} from "../../modules/pay";
+const Slips=lazy(()=>import("../../modules/pay/Slips"));
+const PayPages=lazy(()=>import("../../modules/pay/Pages"));
+const PayHomePage=lazy(()=>import("../../modules/pay/home/PayHomePage"));
+import {operationsPages} from "../../modules/ops";
+const OpsPages=lazy(()=>import("../../modules/ops/Pages"));
+const UpdatePages=lazy(()=>import("../../modules/updates/Pages"));
+const PersonalWork=lazy(()=>import("../../modules/ui/PersonalWork"));
 import { usePhotoQueue, QueueItems } from "../workdesk/RecordFiles";
 import { CaptureRecord, PhotoDetail } from "../workdesk/CaptureRecord";
 import { useServerData, useSearch, useFavourites } from "./useNavigation";
@@ -23,7 +33,7 @@ import { workflowPage } from "../../modules/workflow";
 import { hr } from "../../modules/hr";
 import { HrPage } from "../../modules/hr/HrPage";
 import { adminPages, AdminPage } from "../workdesk/AdminPage";
-import { Suspense, useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Menu,
   Search,
@@ -149,10 +159,12 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         short: projects.find((item) => item.code === p.code)?.short ?? p.name,
       }))
     : projects;
+  // The standalone shell still uses the original /payroll module.
+  const resolved = actor && raw.path === "/payroll" ? { ...raw, path: "/pay/home" } : raw;
   const route =
     actor && available.length === 1
-      ? { ...raw, project: available[0].code }
-      : raw;
+      ? { ...resolved, project: available[0].code }
+      : resolved;
   const { path, project, id } = route;
   const scope = available.some((p) => p.code === project) ? project : "all";
   const navResult = useServerData(
@@ -273,7 +285,6 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     : access.includes("hr")
       ? hr.filter((p) => !actor || access.includes(p.permission))
       : [];
-  const payroll = pay.find((item) => item.path === path);
   const hrActive = hrPages.find((p) => p.path === path);
   const admin = adminPages(access, !!actor);
   admin.pages = admin.pages.filter((p) => hasPath(p.path));
@@ -329,7 +340,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       }));
     const base = address(
       to,
-      !code && ["/core/home", "/iam/home", "/hr/home"].includes(to) ? "all" : code,
+      !code && ["/core/home", "/iam/home", "/hr/home","/pay/home"].includes(to) ? "all" : code,
       chip,
       item,
     );
@@ -563,6 +574,16 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           t={text}
         />
       );
+    if(actor && path===masterPath)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><CommonMasterPage key={key+scope} {...{actor,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    const reportPage=reportPages.find(p=>p.path===path);
+    if(actor && reportPage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><reportPage.Page key={path} part={reportPage} actor={actor} project={scope} reports={path==="/payroll/reports"}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && path===payPages[0].path)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayHomePage {...{actor,route,go,access,choose,follow,hasPath}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && path==="/payroll/my-payslips")return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><Slips {...{actor,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && payPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayPages key={path+scope} {...{actor,route,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && operationsPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><OpsPages key={key+path+scope+route.id} {...{actor,route,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><UpdatePages key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && ["/my-day","/agentic"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><PersonalWork key={key+path+scope} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(path==="/my-day" && new URLSearchParams(location.search).get("attendanceDemo")!=="on") return <h1>My Day</h1>;
     if (path === "/my-day")
       return (
         <HrPage
@@ -596,20 +617,6 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       );
     if (workflowEnabled && path === workflowPage.path)
       return <Approvals route={route} language={actor.language} go={go} />;
-    if (actor && payroll)
-      return hasPath(path) ? (
-        <Suspense fallback={<p role="status">{text("Loading")}</p>}>
-          <payroll.Page
-            part={payroll}
-            key={path}
-            actor={actor}
-            project={scope}
-            reports={path === "/payroll/reports"}
-          />
-        </Suspense>
-      ) : (
-        <ApiState error={{ state: "forbidden" }} t={text} />
-      );
     if (hrActive)
       return (
         <HrPage
@@ -918,8 +925,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           {!home && path !== "/my-day" && path !== chat && (
             <div className="crumb">
               <button onClick={() => go("/home")}>Home</button> /{" "}
-              {payroll?.label ||
-                hrActive?.label ||
+              {({[masterPath]:actor?.language==="te"?"జీత అంశాలు":"Pay components","/pay/home":actor?.language==="te"?"జీతాలు":"Payroll","/admin/super":actor?.language==="te"?"సూపర్ అడ్మిన్":"Super Admin","/admin/it-requisitions":actor?.language==="te"?"ఐటీ అభ్యర్థనలు":"IT requisitions","/admin/backups":actor?.language==="te"?"బ్యాకప్‌లు":"Backups","/me":actor?.language==="te"?"నా వివరాలు":"My profile","/hr/cover":actor?.language==="te"?"సెలవు బాధ్యతలు":"Leave cover","/mis-close":actor?.language==="te"?"ఎంఐఎస్ ముగింపు":"MIS close"})[path] || (path.startsWith("/payroll/")?"Payroll":null) || hrActive?.label ||
                 active?.label ||
                 page?.name ||
                 target?.labelKey ||
@@ -961,6 +967,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           )}
           {modal === "Account" && (
             <>
+              {actor&&hasPath("/me")&&<button onClick={()=>go("/me")}>{actor.language==="te"?"నా వివరాలు":"My profile"}</button>}
               {!actor && (
                 <label>
                   Demo role

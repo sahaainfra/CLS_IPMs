@@ -3,10 +3,11 @@ export function check(ok, status = 422, message = "Invalid workflow request") {
 }
 export const valid = (value) =>
   typeof value === "string" && value.trim().length > 0 && value.length <= 200;
+export const validDocumentType = (type) =>
+  valid(type) && (type === "pay.component" || /^[A-Z][A-Z0-9_]+$/.test(type));
 export function parseDocument({ docType, docId }) {
   check(
-    valid(docType) &&
-      /^[A-Z][A-Z0-9_]+$/.test(docType) &&
+    validDocumentType(docType) &&
       (valid(docId) || Number.isSafeInteger(docId)),
   );
   return [docType, String(docId)];

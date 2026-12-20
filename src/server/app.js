@@ -1,16 +1,20 @@
-import { withMdm } from "./modules/mdm/index.js";
-import { withPay } from "./modules/pay/provision.js";
+import {withMdm} from "./modules/mdm/index.js";
+import {withOps} from "./modules/ops/index.js";
+import {withUpdates} from "./modules/updates/index.js";
+import {withAgentic} from "./modules/ui/agentic.js";
+import { withPay } from "./modules/pay/index.js";
 import { withHr } from "./modules/hr/index.js";
 import { withAccess } from "./modules/iam/access.js";
 import { withSetup } from "./modules/core/setup.js";
 import { withDemoRevisions } from "./modules/core/revisionDemo.js";
-import { actorMiddleware } from "./platform/auth/index.js";
+import { authKey,actorMiddleware } from "./platform/auth/index.js";
 import express from "express";
 import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import { registry } from "./modules/registry.js";
 export function createApp(input) {
-  const deps = withMdm(withPay(withHr(withAccess(withSetup(withDemoRevisions(input))))));
+  const deps = withUpdates(withOps(withAgentic(withPay(withHr(withAccess(withSetup(withDemoRevisions(withMdm(input)))))))));
+  deps.authKey=authKey(input.config);
   const app = express();
   app.use(helmet());
   app.use((req, res, next) => {

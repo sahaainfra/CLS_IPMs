@@ -317,7 +317,7 @@ test("content, purpose, GPS, scan hook, file type and byte limits", async () => 
     randomUUID(),
   );
   assert.equal(pdf.thumbnailUrl, null);
-  assert.equal((await manager("core/photo-purposes")).length, 12);
+  assert.equal((await manager("core/photo-purposes")).length, 13);
   await manager("core/photos?from=2026-02-30", 422);
   await manager("core/files", 422, "POST", multipart(), "");
   await manager(

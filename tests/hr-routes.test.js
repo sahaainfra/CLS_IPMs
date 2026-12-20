@@ -1,14 +1,60 @@
+import { mkdtempDisposableSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import sharp from "sharp";
+import { withHr } from "../src/server/modules/hr/index.js";
+import { files } from "../src/server/modules/core/files/service.js";
+async function uploadProof(t, purpose, entityId) {
+  const dir = mkdtempDisposableSync(join(tmpdir(), "cls-proof-"));
+  t.after(() => dir.remove());
+  const actor = identity(
+    db,
+    db.prepare("SELECT * FROM iam_users WHERE login='suresh.k'").get(),
+  );
+  const service = files(
+    withHr({ db, config: { mode: "test", demo: true, fileRoot: dir.path } }),
+  );
+  const bytes = await sharp({
+    create: { width: 80, height: 80, channels: 3, background: "#abcede" },
+  })
+    .png()
+    .toBuffer();
+  const file = await service.upload(
+    actor,
+    {
+      projectId,
+      purpose,
+      name: "proof.png",
+      mime: "image/png",
+      ...(entityId ? { entityType: "hr_employee", entityId } : {}),
+    },
+    bytes,
+    crypto.randomUUID(),
+  );
+  return { file, actor, service };
+}
 import test from "node:test";
 import assert from "node:assert/strict";
-import { db, client, password, server } from "./helpers/auth.js";
+import { db, client, password, server, messages } from "./helpers/auth.js";
 import { hrRoutes } from "../src/server/modules/hr/routes.js";
 import { verifyAudit } from "../src/server/platform/audit/index.js";
 import { identity } from "../src/server/platform/authz/index.js";
 import { readStaff, writeStaff } from "../src/server/modules/hr/staff.js";
 
-async function login(user) {
+const sessions = new Map();
+function login(user) {
+  if (!sessions.has(user)) sessions.set(user, signIn(user));
+  return sessions.get(user);
+}
+async function signIn(user) {
   const jar = new Map();
-  await client(jar)("login", { user, password });
+  const auth = client(jar);
+  const grant = await auth("login", { user, password });
+  if (grant.challenge)
+    await auth("otp/verify", {
+      challenge: grant.challenge,
+      code: messages.at(-1).code,
+    });
   return async (
     path,
     method = "GET",
@@ -80,7 +126,7 @@ test("staff reads both projects, search, grouping, validation and restricted sco
   );
   assert.equal(
     (await read("hr/employees?group=job&designation=none")).total,
-    3,
+    0,
   );
   assert.equal(
     (await read("hr/employees?designation=SE&sort=name")).rows[0].designation,
@@ -465,7 +511,7 @@ test("attendance rules validate scope and times, preserve versions and require i
   }
   assert.ok(verifyAudit(db, "CLS"));
 });
-test("attendance events, scoped histories, anomalies and registers", async () => {
+test("attendance events, scoped histories, anomalies and registers", async (t) => {
   const call = await login("suresh.k");
   const self = await call("hr/punch");
   assert.deepEqual(
@@ -517,11 +563,15 @@ test("attendance events, scoped histories, anomalies and registers", async () =>
     projectId,
     direction: "in",
     inside: true,
+    lat: 17500000,
+    lng: 78480000,
+    accuracy: 10,
+    phoneTime: new Date().toISOString(),
     consent: true,
-    previewed: true,
+    selfieId: (await uploadProof(t, "ATTENDANCE")).file.id,
   };
   const team = { ...base, crew: "Own workers", headcount: 20 };
-  await call("hr/punch", "POST", { ...own, inside: false }, 422);
+  await call("hr/punch", "POST", { ...own, lat: undefined }, 422);
   await call("hr/punch", "POST", { ...own, consent: false }, 422);
   await call("hr/crew-punch", "POST", { ...team, headcount: 121 }, 422);
   await call("hr/kiosk", "POST", { ...base, person: "E2001" }, 422);
@@ -537,6 +587,22 @@ test("attendance events, scoped histories, anomalies and registers", async () =>
     assert.deepEqual(await call(path, "POST", body, 200, key), saved);
     await call(path, "POST", body, 409);
     await call(path, "POST", { ...body, direction: "out" }, 409, key);
+    if (path === "hr/punch") {
+      assert.equal(saved.inside, false);
+      const row = db
+        .prepare("SELECT * FROM hr_punch_evidence WHERE id=?")
+        .get(saved.id);
+      assert.equal(row.phone_time, own.phoneTime);
+      assert.equal(row.selfie_id, own.selfieId);
+      assert.equal(
+        db
+          .prepare("SELECT count(*) n FROM hr_punches WHERE request_key=?")
+          .get(key).n,
+        1,
+      );
+      body.selfieId = (await uploadProof(t, "ATTENDANCE")).file.id;
+      body.lat = 17400000;
+    }
     await call(path, "POST", { ...body, direction: "out" });
   }
   assert.equal((await call("hr/punch")).projects[0].previous.direction, "out");
@@ -1205,4 +1271,403 @@ test("development writes replay, validate and lock, including training and an in
     }
   }
   assert.ok(verifyAudit(db, "CLS"));
+});
+
+test("HR 61–66 real records, permission checks, ownership, retries and standard approval protocol", async () => {
+  const pay = await login("swathi.g"),
+    admin = await login("suresh.k"),
+    pm = await login("ramesh.p"),
+    finance = await login("lakshmi.v"),
+    pd = await login("mahesh.r"),
+    director = await login("ravi.s"),
+    denied = await login("kiran.j");
+  const samples = {
+    "performance/feedback": {
+      person: "E1011",
+      day: "2026-12-19",
+      details: "Follow up next week",
+    },
+    "performance/kpis": {
+      title: "Testing",
+      details: "Tests completed",
+      cycle: "Monthly",
+    },
+    "expenses/claim": {
+      title: "Rail ticket",
+      details: "Return fare",
+      day: "2026-12-19",
+      amountPaise: 12345678,
+    },
+    "expenses/travel": {
+      title: "Hyderabad",
+      details: "Review",
+      day: "2026-12-19",
+      until: "2026-12-20",
+    },
+    "expenses/advance": {
+      title: "December visit",
+      day: "2026-12-19",
+      amountPaise: 50000000000,
+    },
+  };
+  for (const path of ["expenses", ...Object.keys(samples)]) {
+    const url = "hr/" + path,
+      expense = path.startsWith("expenses");
+    await denied(url, "GET", undefined, 403);
+    await admin(url + "?size=0", "GET", undefined, 422);
+    await admin(url + "?projectId=OUTSIDE", "GET", undefined, 403);
+    const list = await admin(url);
+    assert.deepEqual(
+      list.projects.map((p) => p.code),
+      ["LVR-A", "NH44-B"],
+    );
+    for (const p of list.projects) {
+      const r = list.rows.find((r) => r.project === p.code);
+      assert.ok(r?.id && r.title && r.state && r.version && r.details);
+      if (expense) assert.ok(p.employee && r.number && r.day);
+      if (r.kind === "claim" || r.kind === "advance")
+        assert.ok(Number.isInteger(r.amountPaise));
+      if (r.kind === "travel") assert.ok(r.until >= r.day);
+      if (r.kind === "feedback") assert.ok(p.people.length && r.name);
+      if (r.kind === "kpi") assert.ok(r.cycle);
+    }
+    if (path === "expenses") continue;
+    const user = expense ? pay : admin;
+    const body = { projectId, ...samples[path] },
+      key = crypto.randomUUID();
+    await user(url, "POST", { projectId }, 422);
+    await user(url, "POST", { ...body, projectId: "OUTSIDE" }, 403);
+    await user(
+      url,
+      "POST",
+      {
+        ...body,
+        amountPaise: -1,
+        until: "2025-10-01",
+        person: expense ? undefined : "E2003",
+        cycle: "Bad",
+      },
+      422,
+    );
+    const row = await user(url, "POST", body, 200, key);
+    assert.deepEqual(await user(url, "POST", body, 200, key), row);
+    await user(
+      url,
+      "POST",
+      { ...body, details: "Other", title: "Other" },
+      409,
+      key,
+    );
+    const item = url + "/" + row.id;
+    const edit = { ...body, version: row.version };
+    await denied(item, "PUT", edit, 403);
+    await user(item, "PUT", { ...edit, projectId: "NH44-B" }, 404);
+    const changed = await user(item, "PUT", edit);
+    assert.equal(changed.version, 2);
+    await user(item, "PUT", edit, 409);
+    const record = (await user(url + "?id=" + row.id)).rows[0];
+    assert.equal(record.version, 2);
+    if (!expense) continue;
+    await admin(url + "?id=" + row.id, "GET", undefined, 404);
+    await admin(item, "PUT", edit, 404);
+    const submit = { projectId, version: 2 };
+    await denied(item + "/submit", "POST", submit, 403);
+    let flow = await pay(item + "/submit", "POST", submit);
+    assert.equal(flow.waitingWith.role, "PM");
+    const protocol = "workflow/protocol?docType=HR_EXPENSE&docId=" + row.id;
+    await denied(protocol, "GET", undefined, 403);
+    assert.equal((await pm(protocol)).details.kind, record.kind);
+    await denied(
+      "workflow/tasks/" + flow.taskId + "/act",
+      "POST",
+      { action: "approve" },
+      403,
+    );
+    await pay(
+      "workflow/tasks/" + flow.taskId + "/act",
+      "POST",
+      { action: "approve" },
+      403,
+    );
+    await pay(item, "PUT", { ...edit, version: 2 }, 409);
+    const act = (who, action = "approve") =>
+      who("workflow/tasks/" + flow.taskId + "/act", "POST", {
+        action,
+        comment: "Confirm the visit",
+      });
+    if (path === "expenses/claim") {
+      flow = await act(pm, "return");
+      await denied(
+        "workflow/instances/" + flow.instanceId + "/resubmit",
+        "POST",
+        {},
+        403,
+      );
+      await pay(item, "PUT", { ...edit, version: 2, amountPaise: 10 }, 422);
+      await pay(item, "PUT", { ...edit, version: 2, details: "Updated fare" });
+      flow = await pay(
+        "workflow/instances/" + flow.instanceId + "/resubmit",
+        "POST",
+        {},
+      );
+      assert.equal(flow.cycle, 2);
+    }
+    flow = await act(pm);
+    assert.equal(flow.waitingWith.role, "ACCMGR");
+    flow = await act(finance);
+    assert.equal(flow.waitingWith.role, "PD");
+    flow = await act(pd);
+    if (path === "expenses/advance") {
+      assert.equal(flow.waitingWith.role, "DIR");
+      flow = await act(director);
+    }
+    assert.equal(flow.status, "APPROVED");
+    assert.equal(
+      (await pay("hr/expenses?id=" + row.id)).rows[0].state,
+      "APPROVED",
+    );
+  }
+  const draft = await pay("hr/expenses/advance", "POST", {
+    ...samples["expenses/advance"],
+    projectId,
+  });
+  const pending = await pay(
+    "hr/expenses/advance/" + draft.id + "/submit",
+    "POST",
+    { projectId, version: draft.version },
+  );
+  const withdraw = "workflow/instances/" + pending.instanceId + "/withdraw";
+  await denied(withdraw, "POST", {}, 403);
+  assert.equal((await pay(withdraw, "POST", {})).status, "WITHDRAWN");
+  assert.ok(verifyAudit(db, "CLS"));
+});
+
+test("HR 67–78 scoped registers, case lifecycle, privacy and clearance", async () => {
+  const hr = await login("suresh.k"),
+    pay = await login("swathi.g"),
+    pd = await login("mahesh.r"),
+    pm = await login("ramesh.p"),
+    finance = await login("lakshmi.v"),
+    denied = await login("kiran.j");
+  const { casePages } = await import("../src/shared/hrCases.js");
+  for (const [key, path] of casePages) {
+    const read = key === "review" ? pd : hr,
+      url = "hr/" + path;
+    await denied(url, "GET", undefined, 403);
+    await read(url + "?size=0", "GET", undefined, 422);
+    await read(url + "?projectId=OUTSIDE", "GET", undefined, 403);
+    const { rows } = await read(url);
+    for (const project of ["LVR-A", "NH44-B"]) {
+      const r = rows.find(
+        (x) =>
+          x.project === project &&
+          (!["review", "analysis"].includes(key) || x.state === "SUBMITTED"),
+      );
+      assert.ok(r?.title && r.state, path);
+      if (key === "analysis") {
+        assert.equal(r.count, 1);
+        assert.equal(r.amountPaise, project === projectId ? 120000 : 85000);
+      } else {
+        assert.ok(r.id && r.details && r.day);
+        assert.equal((await read(url + "?id=" + r.id)).rows[0].id, r.id);
+      }
+      if (key === "review") assert.ok(r.number && r.name && r.amountPaise);
+    }
+  }
+  await pm("hr/expenses/approvals?projectId=NH44-B", "GET", undefined, 403);
+  const claim = (await pm("hr/expenses/approvals")).rows.find(
+    (r) => r.state === "SUBMITTED",
+  );
+  const protocol = "workflow/protocol?docType=HR_EXPENSE&docId=" + claim.id;
+  assert.equal((await pm(protocol)).details.title, claim.title);
+  await hr(protocol, "GET", undefined, 403);
+  await pay("hr/exit/separations", "GET", undefined, 403);
+  await pay("hr/disciplinary", "GET", undefined, 403);
+  const ownComplaint = (await hr("hr/grievances/new")).rows[0];
+  await hr(
+    "hr/grievances/grievance/" + ownComplaint.id + "/resolve",
+    "POST",
+    {
+      projectId: ownComplaint.project,
+      version: ownComplaint.version,
+      response: "Closed",
+    },
+    403,
+  );
+  const staff = (await pay("hr/expenses")).rows[0];
+  const person = (await pay("hr/expenses?projectId=" + projectId)).rows[0]
+    .person;
+  assert.ok(staff.name && person);
+  for (const path of [
+    "expenses/policies",
+    "exit/resign",
+    "grievances/new",
+    "disciplinary",
+  ]) {
+    const url = "hr/" + path,
+      user = ["grievances/new", "exit/resign"].includes(path) ? pay : hr;
+    const body = {
+      projectId,
+      title: "Travel rules",
+      day: "2026-12-28",
+      details: "Check the attendance log",
+      ...(path === "disciplinary" ? { person } : {}),
+    };
+    const key = crypto.randomUUID();
+    await user(url, "POST", { ...body, day: "2026-02-31" }, 422);
+    await user(url, "POST", { ...body, projectId: "OUTSIDE" }, 403);
+    if (user === hr) await pay(url, "POST", body, 403);
+    const row = await user(url, "POST", body, 200, key);
+    assert.deepEqual(await user(url, "POST", body, 200, key), row);
+    await user(url, "POST", { ...body, details: "Changed" }, 409, key);
+    const item = url + "/" + row.id;
+    const edit = { ...body, version: 1, details: "Updated details" };
+    await user(item, "PUT", { ...edit, version: 0 }, 422);
+    await user(item, "PUT", { ...edit, projectId: "NH44-B" }, 404);
+    assert.equal((await user(item, "PUT", edit)).version, 2);
+    await user(item, "PUT", edit, 409);
+    if (path === "expenses/policies") continue;
+    const data = { projectId, version: 2 };
+    const action = item + (path === "disciplinary" ? "/issue" : "/submit");
+    await user(action, "POST", { ...data, version: 0 }, 422);
+    await user(action, "POST", { ...data, projectId: "NH44-B" }, 404);
+    if (path === "disciplinary")
+      await pay("hr/disciplinary/mine?id=" + row.id, "GET", undefined, 404);
+    if (path === "grievances/new")
+      await hr("hr/grievances?id=" + row.id, "GET", undefined, 404);
+    let result = await user(action, "POST", data);
+    if (path === "exit/resign") {
+      const protocol = "workflow/protocol?docType=HR_EXIT&docId=" + row.id;
+      await denied(protocol, "GET", undefined, 403);
+      assert.equal((await pm(protocol)).details.details, edit.details);
+      await pay(
+        "hr/exit/clearances/" + row.id + "/complete",
+        "POST",
+        { ...data, response: "Early" },
+        409,
+      );
+      await pay(item, "PUT", { ...edit, version: 2 }, 409);
+      result = await pm("workflow/tasks/" + result.taskId + "/act", "POST", {
+        action: "return",
+        comment: "Clarify last day",
+      });
+      await pay(item, "PUT", { ...edit, day: "2026-12-30", version: 2 });
+      result = await pay(
+        "workflow/instances/" + result.instanceId + "/resubmit",
+        "POST",
+        {},
+      );
+      assert.equal(result.cycle, 2);
+      assert.equal((await pm(protocol)).details.day, "2026-12-30");
+
+      for (const who of [pm, finance, pd])
+        result = await who("workflow/tasks/" + result.taskId + "/act", "POST", {
+          action: "approve",
+        });
+      assert.equal(result.status, "APPROVED");
+    }
+    const [target, who, version] =
+      path === "exit/resign"
+        ? ["exit/clearances", pay, 3]
+        : path === "disciplinary"
+          ? ["disciplinary/mine", pay, 3]
+          : ["grievances/grievance", hr, 3];
+    const suffix = {
+      "exit/clearances": "complete",
+      "disciplinary/mine": "respond",
+      "grievances/grievance": "resolve",
+    }[target];
+    const route = "hr/" + target + "/" + row.id + "/" + suffix;
+    const answer = { projectId, version, response: "Reviewed and confirmed" };
+    await who(route, "POST", { projectId, version }, 422);
+    await who(route, "POST", { ...answer, projectId: "NH44-B" }, 404);
+    await (who === hr ? pay : hr)(
+      route,
+      "POST",
+      answer,
+      who === hr ? 403 : 404,
+    );
+    await who(route, "POST", answer);
+    await who(route, "POST", answer, 409);
+    assert.equal(
+      (await who("hr/" + target + "?id=" + row.id)).rows[0].response,
+      answer.response,
+    );
+  }
+  assert.ok(verifyAudit(db, "CLS"));
+});
+test("designation HTTP reads, second-person proof review and scoped 30-day alerts", async (t) => {
+  const hr = await login("suresh.k"),
+    pay = await login("swathi.g");
+  assert.ok(
+    (await hr("hr/employees/counts?by=designation")).rows.some(
+      (r) => r.code === "none",
+    ),
+  );
+  await hr("hr/employees/counts?by=bad", "GET", undefined, 422);
+  assert.equal(
+    (await hr("hr/employees/E1001/designation-history")).rows[0].designationId,
+    "SE",
+  );
+  const { id } = await hr("hr/employees", "POST", {
+    ...employee,
+    name: "Second review",
+  });
+  const item = "hr/employees/" + id;
+  const { recordId } = (await hr(item)).person;
+  const end = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  for (const [kind, state] of [
+    ["ID proof", "VERIFIED"],
+    ["Bank account", "REJECTED"],
+  ]) {
+    const { service, actor, file } = await uploadProof(t, "ID_PROOF", recordId);
+    const link = service.attach(
+      actor,
+      {
+        entityType: "hr_employee",
+        entityId: recordId,
+        fileId: file.id,
+        kind,
+        validTo: end,
+      },
+      crypto.randomUUID(),
+    );
+    const url = item + "/documents/" + link.id + "/verify";
+    const b = { projectId, state };
+    assert.equal(
+      (await pay(item)).attachments.find((a) => a.docId === link.id).state,
+      "PRESENT",
+    );
+    await hr(url, "POST", b, 403);
+    await pay(url, "POST", { ...b, projectId: "NH44-B" }, 404);
+    await pay(url, "POST", { ...b, state: "FAKE" }, 422);
+    assert.equal((await pay(url, "POST", b)).state, state);
+    await pay(url, "POST", b, 409);
+  }
+  const p = (await hr(item)).person;
+  assert.equal(p.docs["ID proof"], "Verified");
+  assert.equal(p.docs["Bank account"], "Missing");
+  const alerts = await hr("hr/expiry?days=30&projectId=LVR-A");
+  assert.deepEqual(
+    alerts.rows.filter((r) => r.person === id).map((r) => r.state),
+    ["Due"],
+  );
+  assert.ok(alerts.rows.every((r) => r.project === projectId));
+  await hr("hr/expiry?days=-1", "GET", undefined, 422);
+  await hr("hr/expiry?projectId=OUTSIDE", "GET", undefined, 403);
+  assert.ok(verifyAudit(db, "CLS"));
+});
+
+test("HR route declarations have registered permissions and unique paths", async () => {
+  const { default: permissions } = await import(
+    "../docs/erp/PERMISSION_BASELINE.json",
+    { with: { type: "json" } }
+  );
+  const seen = new Set();
+  for (const [method, path, , right] of hrRoutes) {
+    const key = method + " " + path;
+    assert.ok(permissions[right]?.length, key);
+    assert.ok(!seen.has(key), key);
+    seen.add(key);
+  }
 });

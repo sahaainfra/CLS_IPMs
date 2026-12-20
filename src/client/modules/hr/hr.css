@@ -424,3 +424,87 @@
     padding: 4mm;
   }
 }
+.staffPages .entryDesk,
+.entryDesk article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.entryDesk .entryForm :is(select, input, textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+}
+.entryDesk .entryNotes,
+.entryDesk .entryForm .chips {
+  grid-column: 1/-1;
+}
+.entryDesk .entryNotes textarea {
+  resize: vertical;
+  font: inherit;
+}
+.entryDesk .entryForm .chips button {
+  min-height: 48px;
+}
+.entryDesk .entryRecord .facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr));
+}
+.entryDesk .entryRecord :is(p, h2),
+.entryDesk > h2 {
+  margin-block: var(--section-gap);
+}
+.entryDesk > .chips:empty {
+  display: none;
+}
+.entryDesk .workRow > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.staffPages .entryDesk .entryForm {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .staffPages .entryDesk .entryForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.staffPages .entryNotes textarea {
+  padding: var(--section-gap);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.staffPages .entryDesk .peopleGrid {
+  margin-bottom: var(--section-gap);
+}
+.staffPages .entryDesk .workRow {
+  padding: var(--panel-inset);
+}
+.staffPages .entryDesk .workRow > span:last-child {
+  flex-shrink: 0;
+  max-width: 48%;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+.entryDesk .caseText {
+  white-space: pre-wrap;
+}
+.entryDesk .entryRecord > .entryForm {
+  margin-top: var(--section-gap);
+}
+.entryDesk .casePicker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin-bottom: var(--section-gap);
+}
+.casePicker select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.staffPages .facts.staffFacts {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}

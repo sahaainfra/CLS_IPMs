@@ -4,10 +4,10 @@ import {
   filterStatement,
   statement,
 } from "./statements.js";
-import { payHome } from "./home.js";
+import { payHome } from "./costHome.js";
 import { can } from "../../platform/authz/index.js";
 import { check, valid } from "../eng/validators.js";
-import { enabled } from "./provision.js";
+import { enabled } from "./reportRuns.js";
 import { catalog, register } from "./catalog.js";
 import { range, costReport, shares, dashboard, sum } from "./costs.js";
 import baseline from "../../../../docs/erp/PERMISSION_BASELINE.json" with { type: "json" };
@@ -25,8 +25,8 @@ const source = `SELECT ${runFields},p.name,p.id AS personId,p.code,p.gang AS con
  LEFT JOIN pay_statement_details x ON x.id=l.id AND x.company_id=l.company_id AND x.deleted_at IS NULL
  JOIN hr_people p ON p.id=l.person_id AND p.company_id=r.company_id
  LEFT JOIN hr_employee_profiles f ON f.id=p.id AND f.company_id=p.company_id AND f.deleted_at IS NULL
- LEFT JOIN hr_designation_history h ON h.id=(SELECT x.id FROM hr_designation_history x WHERE x.company_id=p.company_id AND x.person_id=p.id AND x.effective_on<=r.period||'-31' AND x.deleted_at IS NULL ORDER BY x.effective_on DESC LIMIT 1)
- LEFT JOIN iam_designations d ON d.company_id=p.company_id AND d.code=CASE WHEN h.id IS NULL THEN p.designation_code ELSE h.designation_code END
+ LEFT JOIN hr_designation_history h ON h.id=(SELECT x.id FROM hr_designation_history x WHERE x.company_id=p.company_id AND x.employee_id=p.id AND substr(x.from_date,1,7)<=r.period AND (x.to_date IS NULL OR substr(x.to_date,1,7)>r.period) AND x.deleted_at IS NULL ORDER BY x.from_date DESC LIMIT 1)
+ LEFT JOIN iam_designations d ON d.company_id=p.company_id AND ((h.id IS NULL AND d.code=p.designation_code) OR d.id=h.designation_id)
  WHERE r.company_id=? AND r.deleted_at IS NULL AND r.period BETWEEN ? AND ? ORDER BY r.period,r.project_id,p.code`;
 export function service(deps, actor, query = {}) {
   const { db, clock = Date.now } = deps;

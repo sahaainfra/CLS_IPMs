@@ -23,6 +23,13 @@ const standard = [
   },
 ];
 export const chains = {
+  PAY_REVIEW:[{code:"HRMGR",role:"HRMGR",label:"HR Manager",when:{field:"makerRole",except:"HRMGR"}},{code:"DIR",role:"DIR",label:"Director"}],
+  IT_REQUISITION: [{"code": "HRMGR", "role": "HRMGR", "label": "Department head", "when": {"field": "makerRole", "except": "HRMGR"}}, {"code": "COMMGR", "role": "COMMGR", "label": "Department head", "when": {"field": "makerRole", "equals": "HRMGR"}}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "reasonType", "except": "director"}}, {"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "reasonType", "equals": "director"}}],
+  OPS_RESTORE: [{"code": "SUPERADMIN", "role": "SUPERADMIN", "label": "Super Admin"}, {"code": "DIR", "role": "DIR", "label": "Director"}],
+  OPS_DOWNLOAD: [{"code": "SUPERADMIN", "role": "SUPERADMIN", "label": "Super Admin"}],
+  OPS_POLICY: [{"code": "DIR", "role": "DIR", "label": "Director"}],
+  MIS_COMPANY: [{"code": "HRMGR", "role": "HRMGR", "label": "Department head"}, {"code": "DIR", "role": "DIR", "label": "Director"}],
+  MIS_PROJECT: [{"code": "PAY", "role": "PAY", "label": "Department in-charge"}, {"code": "HRMGR", "role": "HRMGR", "label": "Department head"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   HR_WORK: [
     { ...pm, label: "Manager" },
     { code: "HRMGR", role: "HRMGR", label: "HR" },

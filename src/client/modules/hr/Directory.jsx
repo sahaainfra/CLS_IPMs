@@ -19,9 +19,19 @@ export function Checklist({ person, open, t = (s) => s }) {
       {marks(person).map(({ type, state }) => (
         <button
           key={type}
-          disabled={state !== "Missing" || person.canAttach === false}
+          disabled={
+            state !== "Missing" ||
+            (type === "Bank account"
+              ? !person.canAddBank
+              : person.canAttach === false)
+          }
           className={state}
-          onClick={() => open({ person, type })}
+          onClick={() =>
+            open({
+              person,
+              type: type === "Bank account" ? "BANK_PROOF" : type,
+            })
+          }
         >
           <span>{t(type)}</span>
           <small>

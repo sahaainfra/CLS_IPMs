@@ -13,7 +13,7 @@ export function can(actor, permission, { projectId } = {}) {
 export function identity(db, user) {
   const roles = db
     .prepare(
-      "SELECT role_code AS code,project_id AS projectId FROM iam_assignments WHERE user_id=? AND company_id=? AND deleted_at IS NULL",
+      "SELECT role_code AS code,project_id AS projectId FROM iam_assignments WHERE user_id=? AND company_id=? AND deleted_at IS NULL AND (expires_on IS NULL OR expires_on>=date('now','+330 minutes'))",
     )
     .all(user.id, user.company_id);
   const actor = {

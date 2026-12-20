@@ -62,7 +62,7 @@ export function repository(db) {
       `WITH holders AS (
  SELECT user_id FROM iam_assignments a WHERE company_id=? AND role_code=? AND (project_id IS NULL OR project_id=?${coverage}) AND deleted_at IS NULL
  ), eligible AS (
- SELECT user_id FROM holders UNION SELECT delegate_id FROM wf_delegations WHERE company_id=? AND role=? AND user_id IN (SELECT user_id FROM holders) AND starts_at<=? AND ends_at>? AND deleted_at IS NULL
+ SELECT user_id FROM holders UNION SELECT delegate_id FROM wf_delegations WHERE company_id=? AND role=? AND (instance_id IS NULL OR instance_id=?) AND user_id IN (SELECT user_id FROM holders) AND starts_at<=? AND ends_at>? AND deleted_at IS NULL
  ), matrix AS (SELECT user_id FROM wf_matrix WHERE company_id=? AND role=? AND project_id=? AND deleted_at IS NULL)
  SELECT u.id,u.name FROM iam_users u JOIN eligible e ON e.user_id=u.id
  WHERE u.company_id=? AND u.deleted_at IS NULL AND u.id<>?
@@ -70,12 +70,14 @@ export function repository(db) {
  AND EXISTS(SELECT 1 FROM iam_assignments a WHERE a.user_id=u.id AND a.company_id=u.company_id AND (a.project_id IS NULL OR a.project_id=?${coverage}) AND a.deleted_at IS NULL)
  AND NOT EXISTS(SELECT 1 FROM wf_history h WHERE h.instance_id=? AND h.cycle=? AND h.created_by=u.id AND h.action IN ('approve','acknowledge'))
  AND NOT EXISTS(SELECT 1 FROM wf_authority_limits l WHERE l.company_id=u.company_id AND l.role=? AND l.user_id=u.id AND l.deleted_at IS NULL AND l.max_paise<?)
+ AND NOT EXISTS(SELECT 1 FROM hr_covers hc WHERE hc.company_id=u.company_id AND hc.person=u.id AND hc.project_id=? AND hc.state='Approved' AND date(?,'+330 minutes') BETWEEN hc.start_on AND hc.end_on)
  ORDER BY u.name`,
       c,
       task.role,
       p,
       c,
       task.role,
+      id,
       at,
       at,
       c,
@@ -88,6 +90,8 @@ export function repository(db) {
       cycle,
       task.role,
       amount,
+      p,
+      at,
     );
   }
   return {
