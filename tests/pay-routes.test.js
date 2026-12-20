@@ -186,10 +186,18 @@ test("own letterhead downloads are logged, respect language settings and reject 
   advance(16 * 60 * 1000);
   const me = await login("swathi.g"),
     other = await login("suresh.k");
-  const { rows, languages } = await me("pay/my-payslips");
+  const { rows, languages, months } = await me("pay/my-payslips");
+  assert.equal(months.length, 1);
+  assert.equal(months[0].netPaise, 8500000);
   assert.deepEqual(languages, ["en", "hi", "te"]);
   const url = "pay/my-payslips/" + rows[0].id + "/pdf?lang=";
   await other(url + "en", "GET", undefined, 403);
+  await me(
+    "core/report-signoffs",
+    "POST",
+    { reportKey: "pay-payslip", projectId: rows[0].project },
+    403,
+  );
   for (const lang of languages) {
     const bytes = await me(url + lang);
     assert.equal(bytes.toString("ascii", 0, 4), "%PDF");
@@ -201,6 +209,17 @@ test("own letterhead downloads are logged, respect language settings and reject 
       )
       .get().n,
     3,
+  );
+  const log = JSON.parse(
+    db
+      .prepare(
+        "SELECT result_json FROM core_report_signoffs WHERE report_key='pay-payslip'",
+      )
+      .get().result_json,
+  );
+  assert.deepEqual(
+    log.signOff.slice(1).map((x) => x.name),
+    ["Suresh K", "Ravi S"],
   );
   db.exec(
     "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.pay.pack59' AND scope='company'",

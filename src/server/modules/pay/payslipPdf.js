@@ -72,6 +72,17 @@ export async function payslipPdf(deps, a, id, lang = "en") {
     ].map((path) => readFile(new URL(path))),
   );
   const fileName = "pay-payslip-" + r.month + "-" + r.project + ".pdf";
+  // Only the signed-in employee's approved run can reach this lookup.
+  // Include the signatories, without exposing private workflow comments.
+  const approvals = deps.db
+    .prepare(
+      `SELECT h.actor_name AS name,h.created_at AS at
+    FROM wf_instances w JOIN wf_history h ON h.instance_id=w.id AND h.company_id=w.company_id AND h.cycle=w.cycle
+    WHERE w.company_id=? AND w.project_id=? AND w.doc_id=? AND w.doc_type IN ('PAY_RUNS','PAY_WAGE_RUNS')
+    AND w.status='APPROVED' AND w.deleted_at IS NULL AND h.deleted_at IS NULL AND h.action='approve' ORDER BY h.seq`,
+    )
+    .all(a.companyId, r.project, id);
+  check(approvals.length, 409, "Approval history unavailable");
   const log = reports(deps, a).create(
     {
       reportKey: "pay-payslip",
@@ -82,12 +93,18 @@ export async function payslipPdf(deps, a, id, lang = "en") {
       rowCount: 1,
     },
     randomUUID(),
+    {
+      projectId: r.project,
+      status: "APPROVED",
+      approvedBy: approvals.slice(0, -1),
+      authorisedBy: approvals.at(-1),
+    },
   );
   const money = (v) => formatField("money", v);
   const pdf = await toPdf(
     {
       ...log,
-      approved: true,
+
       orientation: "portrait",
       project: r.project,
       title: labels[0],

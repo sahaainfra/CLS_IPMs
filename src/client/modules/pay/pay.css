@@ -107,3 +107,14 @@
 .bankList article {
   min-width: 0;
 }
+
+.paySlips article {
+  border-top: 1px solid var(--line);
+  padding-block: 8px;
+}
+.paySlips article p {
+  margin: 4px 0;
+}
+.paySlips article button {
+  margin-top: 6px;
+}

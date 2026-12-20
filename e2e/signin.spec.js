@@ -1,3 +1,4 @@
+import { usePersonalServer } from "./personal-fixture";
 import { parseEnv } from "node:util";
 import { readFileSync } from "node:fs";
 import { TOTP, Secret } from "otpauth";
@@ -41,7 +42,9 @@ test("project-scoped home for Ramesh P", async ({ page }) => {
     ]);
     await bar.getByText("My Day").click();
     await expect(page.locator("h1")).toHaveText("My Day");
-    await expect(page.getByRole("heading",{name:"Due today"})).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Due today" }),
+    ).toBeVisible();
     await expect(page.getByLabel("Punch site")).toHaveCount(0);
   }
   await page.goto("/#/home?project=NH44-B");
@@ -88,25 +91,29 @@ test("sign in, enrol and save backup codes", async ({ page }, info) => {
   await expect(page.locator("#user")).toBeVisible();
 });
 
-test("required second step shows masked destination before issuing a session", async ({
-  page,
-}, info) => {
-  await page.goto("/");
-  await page
-    .locator("#user")
-    .fill(
-      { mobile: "ravi.s", tablet: "suresh.b", desktop: "lakshmi.v" }[
-        info.project.name
-      ],
+// Keep the real 30-second OTP cooldown independent of other sign-in tests.
+test.describe("OTP challenge", () => {
+  usePersonalServer();
+  test("required second step shows masked destination before issuing a session", async ({
+    page,
+  }, info) => {
+    await page.goto("/");
+    await page
+      .locator("#user")
+      .fill(
+        { mobile: "ravi.s", tablet: "suresh.b", desktop: "lakshmi.v" }[
+          info.project.name
+        ],
+      );
+    await page.locator("#pass").fill(password);
+    await page.locator(".primary").click();
+    await expect(page.locator("form p")).toContainText("••••");
+    await expect(page.locator(".row button").first()).toBeDisabled();
+    await expect(page.locator(".digits input")).toHaveAttribute(
+      "autocomplete",
+      "one-time-code",
     );
-  await page.locator("#pass").fill(password);
-  await page.locator(".primary").click();
-  await expect(page.locator("form p")).toContainText("••••");
-  await expect(page.locator(".row button").first()).toBeDisabled();
-  await expect(page.locator(".digits input")).toHaveAttribute(
-    "autocomplete",
-    "one-time-code",
-  );
-  await captureStep(page, "mfa");
-  expect((await page.request.get("/api/v1/auth/me")).status()).toBe(401);
+    await captureStep(page, "mfa");
+    expect((await page.request.get("/api/v1/auth/me")).status()).toBe(401);
+  });
 });

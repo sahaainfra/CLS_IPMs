@@ -73,13 +73,17 @@ everySize("Payroll registers", async (page, w) => {
 
   await page.goto("/#/payroll/my-payslips?project=all");
   const slips = page.locator(".paySlips details");
-  await expect(slips).toHaveCount(2);
+  await expect(slips).toHaveCount(1);
+  await expect(slips.locator("summary")).toContainText("₹85,000.00");
+  await expect(slips.locator("article")).toHaveCount(2);
   await slips.first().locator("summary").click();
   await expect(slips.first()).toContainText("Gross pay");
   await page.getByLabel("PDF language").selectOption("te");
   const download = page.waitForEvent("download");
-  await slips.first().getByRole("button", { name: "Download" }).click();
-  expect((await download).suggestedFilename()).toBe("payslip-te.pdf");
+  await slips.first().getByRole("button", { name: "Download" }).first().click();
+  expect((await download).suggestedFilename()).toMatch(
+    /^payslip-2026-11-(LVR-A|NH44-B)-te\.pdf$/,
+  );
   if (process.env.UPDATE_SHOTS)
     await page.screenshot({
       path: "audit-reports/fresh-ui/056/my-payslips-" + w + ".png",

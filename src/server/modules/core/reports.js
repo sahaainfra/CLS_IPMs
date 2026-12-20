@@ -119,7 +119,7 @@ export function reports(deps, actor) {
       );
     }
   }
-  function create(body, key) {
+  function create(body, key, payslipHistory = undefined) {
     check(body && valid(key), 422, "Idempotency-Key required");
     const {
       reportKey,
@@ -134,6 +134,8 @@ export function reports(deps, actor) {
     const project = body.projectId === "all" ? null : (body.projectId ?? null);
     check(project === null || valid(project));
     allowed(reportKey, project);
+    if (reportKey === "pay-payslip")
+      check(payslipHistory?.projectId === project && payslipHistory?.status === "APPROVED",403,"Use My Payslips");
     check(valid(period) && valid(fileName), 422, "Invalid file details");
     const date = fileName
       .slice(reportKey.length + 1)
@@ -178,7 +180,7 @@ export function reports(deps, actor) {
         check(prev.fingerprint === fingerprint, 409, "Request key reused");
         return JSON.parse(prev.result_json);
       }
-      let history;
+      let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
           project && rowCount === 1,

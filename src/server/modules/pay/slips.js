@@ -60,7 +60,21 @@ export function myPayslips(deps, a, project, id) {
     check(rows.length === 1, 403, "Payslip unavailable");
     return rows[0];
   }
+  const months = new Map();
+  for (const row of rows) {
+    const group = months.get(row.month) || {
+      month: row.month,
+      netPaise: 0,
+      paid: true,
+      ids: [],
+    };
+    group.netPaise += row.netPaise;
+    group.paid = group.paid && row.paid;
+    group.ids.push(row.id);
+    months.set(row.month, group);
+  }
   return {
+    months: [...months.values()],
     rows,
     languages: isEnabled(
       deps.db,

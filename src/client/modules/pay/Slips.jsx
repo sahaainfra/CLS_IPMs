@@ -9,7 +9,7 @@ export default function Slips({ actor, scope }) {
   const [lang, choose] = useState("en"),
     [busy, setBusy] = useState(false),
     [failure, fail] = useState("");
-  async function download(id) {
+  async function download({ id, month, project }) {
     setBusy(true);
     fail("");
     try {
@@ -27,7 +27,7 @@ export default function Slips({ actor, scope }) {
         throw Error();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(await res.blob());
-      a.download = "payslip-" + lang + ".pdf";
+      a.download = ["payslip", month, project, lang].join("-") + ".pdf";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     } catch {
@@ -72,37 +72,45 @@ export default function Slips({ actor, scope }) {
       ) : !data.rows.length ? (
         <p>{t("No records")}</p>
       ) : (
-        data.rows.map((r) => (
-          <details className="panel" key={r.id}>
+        data.months.map((group) => (
+          <details className="panel" key={group.month}>
             <summary>
-              <strong>
-                {r.month} · {r.project}
-              </strong>
+              <strong>{group.month}</strong>
               <div className="band">
-                <b>{money(r.netPaise)}</b>
-                {t(r.paid ? "Paid" : "Not yet")}
+                <b>{money(group.netPaise)}</b>
+                {t(group.paid ? "Paid" : "Not yet")}
               </div>
             </summary>
-            <p>
-              {r.name} · {r.code} · {r.number}
-            </p>
-            {[
-              ["Gross pay", r.grossPaise],
-              ["Deductions", r.deductionsPaise],
-              ["Net pay", r.netPaise],
-            ].map(([label, value]) => (
-              <div key={label} className="band">
-                <span>{t(label)}</span>
-                <b>{money(value)}</b>
-              </div>
-            ))}
-            <button
-              disabled={busy}
-              className="primary"
-              onClick={() => download(r.id)}
-            >
-              {t(failure === r.id ? "Try again" : "Download")}
-            </button>
+            {data.rows
+              .filter((r) => r.month === group.month)
+              .map((r) => (
+                <article key={r.id}>
+                  <div className="band">
+                    <b>{r.project}</b>
+                    {t(r.paid ? "Paid" : "Not yet")}
+                  </div>
+                  <p>
+                    {r.name} · {r.code} · {r.number}
+                  </p>
+                  {[
+                    ["Gross pay", r.grossPaise],
+                    ["Deductions", r.deductionsPaise],
+                    ["Net pay", r.netPaise],
+                  ].map(([label, value]) => (
+                    <div key={label} className="band">
+                      <span>{t(label)}</span>
+                      <b>{money(value)}</b>
+                    </div>
+                  ))}
+                  <button
+                    disabled={busy}
+                    className="primary"
+                    onClick={() => download(r)}
+                  >
+                    {t(failure === r.id ? "Try again" : "Download")}
+                  </button>
+                </article>
+              ))}
           </details>
         ))
       )}
