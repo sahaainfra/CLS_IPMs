@@ -1,0 +1,36 @@
+import { words } from "../updates/labels";
+const labels = {
+  Payroll: "జీతాలు",
+  "Salaries, worker wages, PF and ESI, payslips":
+    "జీతాలు, వేతనాలు, పీఎఫ్, ఈఎస్ఐ, జీతపు స్లిప్పులు",
+  "December payroll": "డిసెంబర్ జీతాలు",
+  "Attendance gaps": "హాజరు లోపాలు",
+  "No bank account": "బ్యాంకు ఖాతా లేదు",
+  "PF and ESI due 15 Jan": "పీఎఫ్, ఈఎస్ఐ జనవరి 15",
+  "Run payroll": "జీతాలు లెక్కించండి",
+  Attendance: "హాజరు",
+  Calculate: "లెక్కించు",
+  Check: "తనిఖీ",
+  Paid: "చెల్లించారు",
+  "In progress": "జరుగుతోంది",
+  "Payroll cost (₹ L)": "జీతాల ఖర్చు (₹ లక్షలు)",
+  Wages: "వేతనాలు",
+  Staff: "సిబ్బంది",
+  "PF and ESI": "పీఎఫ్, ఈఎస్ఐ",
+  "Work list": "పని జాబితా",
+  "Next step": "తదుపరి దశ",
+  Owner: "బాధ్యుడు",
+  "Both projects": "రెండు ప్రాజెక్టులు",
+  Projects: "ప్రాజెక్టులు",
+  "No matching tasks": "పనులు లేవు",
+  Open: "తెరవండి",
+  Back: "వెనక్కి",
+  "Review approvals": "ఆమోదాలు చూడండి",
+  "Wages, 1 to 15 Dec": "డిసెంబర్ 1–15 వేతనాలు",
+  "Staff salary, December": "డిసెంబర్ సిబ్బంది జీతాలు",
+  "Overtime, slab 11 crew": "స్లాబ్ 11 అదనపు పని",
+  "No bank account, 6 workers": "బ్యాంకు ఖాతా లేని ఆరుగురు కార్మికులు",
+  "PF and ESI, December": "డిసెంబర్ పీఎఫ్, ఈఎస్ఐ",
+};
+export const payText = (lang) => (k) =>
+  lang === "te" ? labels[k] || words(lang)(k) : k;

@@ -1,0 +1,61 @@
+import { expect } from "@playwright/test";
+import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
+import { usePersonalServer } from "./personal-fixture";
+import { projectSession } from "./two-projects-fixture";
+usePersonalServer();
+everySize("Payroll home", async (page, w) => {
+  await projectSession(page, "swathi.g");
+  await page.goto("/#/pay/home?project=all");
+  const h = page.locator(".payHome"),
+    tiles = h.locator(".stats strong"),
+    chips = h.locator(".worklist>.chips button"),
+    rows = h.locator(".workRow");
+  await expect(tiles).toHaveText(["₹1.62 Cr", "17", "9", "₹18.2 L"]);
+  await expect(chips).toHaveText(["All 6", "Late 1", "Waiting 1", "Done 1"]);
+  await expect(h.locator(".metric>div>div")).toHaveText([
+    "77",
+    "40",
+    "24",
+    "15",
+    "4",
+    "2",
+  ]);
+  for (const xl of [true, false]) {
+    await page
+      .locator(".frame")
+      .evaluate((el, b) => el.classList.toggle("xl", b), xl);
+    await noOverflow(page);
+    await bigEnough(page);
+  }
+  if (process.env.UPDATE_SHOTS)
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/052/payroll-" + w + ".png",
+    });
+  await chips.nth(2).click();
+  await expect(rows).toHaveCount(1);
+  await rows.first().click();
+  await expect(h.locator(".detail:visible")).toContainText("Ramesh P");
+  await h
+    .locator(".detail:visible")
+    .getByRole("button", { name: "Open", exact: true })
+    .click();
+  await expect(page.locator("h1")).toContainText("Overtime");
+  await page.goto("/#/pay/home?project=all");
+  for (const [n, values] of [
+    [1, ["₹1.05 Cr", "9", "3", "₹11.8 L"]],
+    [2, ["₹0.57 Cr", "8", "6", "₹6.4 L"]],
+  ]) {
+    await h.locator(".setupSwitch button").nth(n).click();
+    await expect(tiles).toHaveText(values);
+  }
+  await tiles.nth(1).click();
+  await expect(page.locator("h1")).toHaveText("Attendance gaps");
+  await expect(page.locator(".updates article strong")).toHaveText("8");
+  await projectSession(page, "kiran.j");
+  await page.goto("/#/pay/home?project=LVR-A");
+  await expect(page.locator(".payHome")).toHaveCount(0);
+  expect(
+    (await (await page.request.get("/api/v1/ui/navigation")).json()).data.paths,
+  ).not.toContain("/pay/home");
+  await expect(page.locator("[role=alert]").first()).toBeVisible();
+});

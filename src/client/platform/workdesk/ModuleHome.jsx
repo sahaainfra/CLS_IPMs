@@ -202,12 +202,13 @@ function Dashboard({
           </button>
         ))}
       </div>
+      {custom && dashboard?.module === "pay" && <div className="phone mainTask">{action}</div>}
       {scoped && dashboard.standard && (
         <Suspense fallback={null}>
           <Overview data={dashboard} {...{ config, route }} />
         </Suspense>
       )}
-      {custom && <div className="phone mainTask">{action}</div>}
+      {custom && dashboard?.module !== "pay" && <div className="phone mainTask">{action}</div>}
       <div className="columns">
         <WorkList
           dashboard={dashboard}

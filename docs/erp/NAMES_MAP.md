@@ -9,7 +9,7 @@ Server modules live under `src/server/modules`. Import each module's index in `r
 | Location | Names |
 | --- | --- |
 | server | core, eng, hr, iam, msg, pay, proj, ui, updates, ops |
-| client | core, files, hr, iam, revisions, ui, updates, workflow, ops |
+| client | core, files, hr, iam, revisions, ui, updates, workflow, ops, pay |
 | Future work | mdm, plant, rmc, est, ctr, bud, plan, fin, proc, inv, sub, site, qc, hse, bill, close, portal, bi, ai, admin, tst, bd |
 | Workflow | eng mounts at /api/v1/workflow. The future drawings module uses engg. |
 
@@ -141,7 +141,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 
 | Path | Module | Prompt | Current permission | Current flag |
 | --- | --- | --- | --- | --- |
-| /payroll | pay | 052 | pay.payroll.create | ff.ui.p0307 |
+| /pay/home | pay | 052 | pay.payroll.view | ff.pay.p0801 |
 | /plant | plant | 074 | plant.machine.create | ff.ui.p0307 |
 | /batching | rmc | 090 | rmc.batch.create | ff.ui.p0307 |
 | /estimates | est | 100 | est.estimate.create | ff.ui.p0307 |

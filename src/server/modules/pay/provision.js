@@ -1,3 +1,4 @@
+import { putItem } from "../ui/items.js";
 import { authorize, payView } from "./index.js";
 import { can } from "../../platform/authz/index.js";
 import { check, valid } from "../eng/validators.js";
@@ -31,6 +32,7 @@ export function provisionPeriod(deps, actor, period, reviewers) {
     missingAccounts,
     statutoryPaise,
     statutoryDue,
+    costs,
     items,
   } = period;
   authorize(deps, actor, "pay.payroll.create", projectId);
@@ -59,7 +61,7 @@ export function provisionPeriod(deps, actor, period, reviewers) {
     if (
       db
         .prepare(
-          "INSERT INTO pay_periods(id,company_id,project_id,period_month,payroll_paise,attendance_gaps,missing_accounts,statutory_paise,statutory_due,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING",
+          "INSERT INTO pay_periods(id,company_id,project_id,period_month,payroll_paise,attendance_gaps,missing_accounts,statutory_paise,statutory_due,wages_paise,staff_paise,contributions_paise,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING",
         )
         .run(
           id,
@@ -71,10 +73,28 @@ export function provisionPeriod(deps, actor, period, reviewers) {
           missingAccounts,
           statutoryPaise,
           statutoryDue,
+          ...(costs ?? [null, null, null]),
           ...stamp(actor),
         ).changes
     )
       recordChange(db, actor, "pay_periods", id);
+    if (costs) {
+      check(
+        costs.length === 3 &&
+          costs.every(count) &&
+          costs.reduce((sum, n) => sum + n, 0) === payrollPaise,
+      );
+      const old = db
+        .prepare("SELECT * FROM pay_periods WHERE company_id=? AND id=?")
+        .get(company, id);
+      if (old.wages_paise == null) {
+        db.prepare(
+          "UPDATE pay_periods SET wages_paise=?,staff_paise=?,contributions_paise=?,version=version+1 WHERE company_id=? AND id=?",
+        ).run(...costs, company, id);
+        recordChange(db, actor, "pay_periods", id, old);
+      }
+    }
+    // Each source task is unique to its pay item.
     for (const {
       kind,
       title,
@@ -88,6 +108,24 @@ export function provisionPeriod(deps, actor, period, reviewers) {
     } of items) {
       const code = [projectId, month, kind].join("-");
       const itemId = company + ":" + code;
+      if (state !== "paid" && state !== "needs approval")
+        putItem(db, owner, {
+          id: "pay:" + itemId,
+          project: projectId,
+          module: "pay",
+          kind: "task",
+          title,
+          detail: reference,
+          due,
+          permission: payView,
+          link:
+            "/pay/home?" +
+            new URLSearchParams({
+              project: projectId,
+              id: itemId,
+              tab: "record",
+            }),
+        });
       if (
         db
           .prepare("SELECT 1 FROM pay_items WHERE company_id=? AND code=?")

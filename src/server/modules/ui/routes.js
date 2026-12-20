@@ -1,3 +1,4 @@
+import {payHomePath,payrollHome} from "../pay/home.js";
 import { closeSummary } from "../updates/dashboard.js";
 import { hrHome, hrHomePath } from "../hr/home.js";
 import { iamHome } from "../iam/home.js";
@@ -21,6 +22,7 @@ export function mountHome(api, deps, prefix) {
           [homePath, "company", coreHome],
           ["/iam/home", "iam", iamHome],
           [hrHomePath, "hr", hrHome],
+          [payHomePath,"pay",(d,a,p)=>payrollHome(d,a,p,true)],
         ]) {
           if (!entries.some((e) => e.path === path)) continue;
           const setup = load(deps, req.actor, req.query.projectId);

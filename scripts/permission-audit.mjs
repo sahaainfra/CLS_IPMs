@@ -1,3 +1,4 @@
+import {payHomePath} from "../src/server/modules/pay/home.js";
 import {opsRoutes} from "../src/server/modules/ops/index.js";
 import {updateRoutes} from "../src/server/modules/updates/index.js";
 import {agenticRoutes} from "../src/server/modules/ui/agentic.js";
@@ -79,6 +80,7 @@ for(const [method,path] of agenticRoutes)expected.add(method+" "+path);
 for(const [path,key] of eventRoutes){ assert.ok(baseline[key]); expected.add("get "+path); }
 assert.ok(Object.hasOwn(baseline, payView));
 expected.add("get " + payPath);
+expected.add("get "+payHomePath);
 expected.add("get " + hrPath);
 expected.add("get " + hrHomePath);
 for(const [method,path,,key] of hrRoutes){ assert.ok(Object.hasOwn(baseline,key));expected.add(method+" "+path); }

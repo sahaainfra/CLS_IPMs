@@ -1,4 +1,6 @@
 import {lazy,Suspense} from "react";
+import {payPages} from "../../modules/pay";
+const PayHomePage=lazy(()=>import("../../modules/pay/home/PayHomePage"));
 import {operationsPages} from "../../modules/ops";
 const OpsPages=lazy(()=>import("../../modules/ops/Pages"));
 const UpdatePages=lazy(()=>import("../../modules/updates/Pages"));
@@ -80,7 +82,7 @@ function current() {
   return {
     ...route,
     path:
-      { "/company": "/core/home", "/users": "/iam/home" }[route.path] ||
+      { "/payroll": "/pay/home", "/company": "/core/home", "/users": "/iam/home" }[route.path] ||
       route.path,
     tab: params.get("tab"),
     q: params.get("q") || "",
@@ -332,7 +334,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       }));
     const base = address(
       to,
-      !code && ["/core/home", "/iam/home", "/hr/home"].includes(to) ? "all" : code,
+      !code && ["/core/home", "/iam/home", "/hr/home","/pay/home"].includes(to) ? "all" : code,
       chip,
       item,
     );
@@ -566,6 +568,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           t={text}
         />
       );
+    if(actor && path===payPages[0].path)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayHomePage {...{actor,route,go,access,choose,follow,hasPath}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && operationsPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><OpsPages key={key+path+scope+route.id} {...{actor,route,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><UpdatePages key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && ["/my-day","/agentic"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><PersonalWork key={key+path+scope} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
@@ -911,7 +914,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           {!home && path !== "/my-day" && path !== chat && (
             <div className="crumb">
               <button onClick={() => go("/home")}>Home</button> /{" "}
-              {({"/admin/super":actor?.language==="te"?"సూపర్ అడ్మిన్":"Super Admin","/admin/it-requisitions":actor?.language==="te"?"ఐటీ అభ్యర్థనలు":"IT requisitions","/admin/backups":actor?.language==="te"?"బ్యాకప్‌లు":"Backups","/me":actor?.language==="te"?"నా వివరాలు":"My profile","/hr/cover":actor?.language==="te"?"సెలవు బాధ్యతలు":"Leave cover","/mis-close":actor?.language==="te"?"ఎంఐఎస్ ముగింపు":"MIS close"})[path] || hrActive?.label ||
+              {({"/pay/home":actor?.language==="te"?"జీతాలు":"Payroll","/admin/super":actor?.language==="te"?"సూపర్ అడ్మిన్":"Super Admin","/admin/it-requisitions":actor?.language==="te"?"ఐటీ అభ్యర్థనలు":"IT requisitions","/admin/backups":actor?.language==="te"?"బ్యాకప్‌లు":"Backups","/me":actor?.language==="te"?"నా వివరాలు":"My profile","/hr/cover":actor?.language==="te"?"సెలవు బాధ్యతలు":"Leave cover","/mis-close":actor?.language==="te"?"ఎంఐఎస్ ముగింపు":"MIS close"})[path] || hrActive?.label ||
                 active?.label ||
                 page?.name ||
                 target?.labelKey ||

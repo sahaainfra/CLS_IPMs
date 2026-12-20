@@ -51,7 +51,7 @@ export function favourites(deps, actor, entries, method, body, key) {
           "/safety",
           "/planning",
           "/plant",
-          "/payroll",
+          "/pay/home",
           "/collab/messages",
         ].filter((p) => permitted.has(p));
     const visible = (paths) => paths.filter((p) => permitted.has(p));

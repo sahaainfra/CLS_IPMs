@@ -4,6 +4,7 @@ export function payrollPeriods(swathi, ramesh, venkat) {
   return [
     {
       projectId: "LVR-A",
+      costs:[770000000,240000000,40000000],
       month,
       payrollPaise: 1_050_000_000,
       attendanceGaps: 9,
@@ -44,6 +45,7 @@ export function payrollPeriods(swathi, ramesh, venkat) {
     },
     {
       projectId: "NH44-B",
+      costs:[400000000,150000000,20000000],
       month,
       payrollPaise: 570_000_000,
       attendanceGaps: 8,

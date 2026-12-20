@@ -1,0 +1,87 @@
+import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
+import { useModuleHome } from "../../../platform/workdesk/useModuleHome";
+import { homeConfig, value } from "./homeConfig";
+import { payText } from "../labels";
+import "../pay.css";
+function Source({ route, t, go }) {
+  const { data, error, offline, retry } = useModuleHome(
+      "pay",
+      route.project || "all",
+    ),
+    tile = homeConfig.tiles.find((x) => x.key === route.q);
+  if (error || offline)
+    return <button onClick={retry}>{t("Try again")}</button>;
+  if (!data)
+    return (
+      <div role="status" className="panel setupLoading">
+        {t("Loading")}
+      </div>
+    );
+  const r = data.work.find((x) => x.id === route.id);
+  return (
+    <section className="updates">
+      <button onClick={() => go("/pay/home", "All", route.id || "")}>
+        ← {t("Payroll")}
+      </button>
+      {tile ? (
+        <>
+          <h1>{t(tile.labelKey)}</h1>
+          {data.periods.map((p) => (
+            <article className="panel stack" key={p.id}>
+              <b>
+                {p.projectId} · {p.month}
+              </b>
+              <strong>{value(tile.key, p[tile.key])}</strong>
+              {tile.key === "statutoryPaise" && p.statutoryDue}
+            </article>
+          ))}
+          {!data.periods.length && t("No records")}
+        </>
+      ) : r ? (
+        <article className="panel stack">
+          <h1>{t(r.title)}</h1>
+          <b>
+            {r.number} · {r.project}
+          </b>
+          {r.reference}
+          <div>
+            {t(r.label)} · {r.owner} · {r.due}
+          </div>
+          {r.approval && (
+            <button
+              onClick={() =>
+                go("/work/approvals", "All", r.id, r.project, {
+                  q: r.kind === "overtime" ? "PAY_OVERTIME" : "HR_PAYROLL",
+                })
+              }
+            >
+              {t("Review approvals")} · {r.approval}
+            </button>
+          )}
+        </article>
+      ) : (
+        t("No records")
+      )}
+    </section>
+  );
+}
+export default function PayHomePage(props) {
+  const { actor, route, go, hasPath } = props,
+    t = payText(actor.language);
+  if (route.tab === "record" || route.q)
+    return <Source {...{ route, go, t }} />;
+  const config = hasPath("/payroll/runs")
+    ? homeConfig
+    : { ...homeConfig, mainAction: null };
+  return (
+    <div className="payHome">
+      <ScopedHome
+        {...props}
+        module="pay"
+        homeConfig={config}
+        t={t}
+        authenticated
+      />
+    </div>
+  );
+}

@@ -66,6 +66,7 @@ function chains(db, companyId) {
   );
 }
 export const reportPermissions = {
+  "pay-dashboard":"pay.payroll.view",
   "admin-dashboard":"admin.super.view",
   "hr-dashboard":"hr.employee.view","core-dashboard":"core.settings.view","iam-dashboard":"iam.user.view","turnaround":"workflow.protocol.view",
   sample: "core.settings.view",
@@ -193,7 +194,7 @@ export function reports(deps, actor) {
       const chain = applyVersions(deps, actor, chains(db, companyId))[
         ["project-register", "sample"].includes(reportKey)
           ? "projects"
-          : reportKey==="hr-dashboard"?"hr":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
+          : reportKey==="pay-dashboard"?"payroll":reportKey==="hr-dashboard"?"hr":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
       check(chain, 422, "Unknown chain");
       const generatedAt = new Date(clock()).toISOString(),

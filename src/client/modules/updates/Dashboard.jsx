@@ -23,7 +23,7 @@ export function Report({ title, reportKey, project, at, rows, filters, lang }) {
     user: { name: "" },
     period: at,
     project: project || "All",
-    chain: reportKey === "hr-dashboard" ? "hr" : "projects",
+    chain: reportKey === "pay-dashboard" ? "payroll" : reportKey === "hr-dashboard" ? "hr" : "projects",
     key: reportKey,
     approved: false,
     filters,

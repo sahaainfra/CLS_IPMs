@@ -1,3 +1,4 @@
+import { payHomePath, payrollHome } from "./home.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
@@ -17,7 +18,7 @@ export function authorize({ db, config }, actor, permission, projectId) {
   check(can(actor, permission, { projectId }), 403, "Payroll access denied");
 }
 
-const items = `SELECT i.id,i.number,i.code,i.kind,i.title,i.reference,i.headcount,i.hours_milli AS hoursMilli,
+const items = `SELECT i.id,i.period_id AS periodId,i.number,i.code,i.kind,i.owner_id AS ownerId,i.title,i.reference,i.headcount,i.hours_milli AS hoursMilli,
  i.amount_paise AS amountPaise,i.due_on AS due,u.name AS owner,u.designation,p.project_id AS projectId,
  w.status AS approval,
  CASE WHEN i.kind='overtime' AND w.status<>'SUBMITTED' THEN lower(w.status) ELSE i.state END AS state,
@@ -40,7 +41,7 @@ export function readPayroll(deps, actor, { projectId = "all", month }) {
   if (projectId !== "all") authorize(deps, actor, payView, projectId);
   const periods = deps.db
     .prepare(
-      `SELECT p.id,p.project_id AS projectId,p.period_month AS month,p.payroll_paise AS payrollPaise,
+      `SELECT p.id,p.project_id AS projectId,p.wages_paise AS wages,p.staff_paise AS staff,p.contributions_paise AS contributions,p.period_month AS month,p.payroll_paise AS payrollPaise,
   p.attendance_gaps AS attendanceGaps,p.missing_accounts AS missingAccounts,p.statutory_paise AS statutoryPaise,p.statutory_due AS statutoryDue
   FROM pay_periods p JOIN proj_projects j ON j.company_id=p.company_id AND j.code=p.project_id
   WHERE j.deleted_at IS NULL AND p.company_id=? AND p.deleted_at IS NULL AND (?='all' OR p.project_id=?) AND (? IS NULL OR p.period_month=?)
@@ -86,6 +87,11 @@ export const pay = {
   routePrefix: "/pay",
   tables: ["pay_periods", "pay_items"],
   mount(api, deps) {
+    api.get(payHomePath, (req, res) =>
+      res
+        .set("Cache-Control", "no-store")
+        .json({ data: payrollHome(deps, req.actor, req.query.projectId) }),
+    );
     api.get(payPath, (req, res) =>
       res
         .set("Cache-Control", "private, no-store")
