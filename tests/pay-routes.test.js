@@ -1,3 +1,4 @@
+import { advance } from "./helpers/auth.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { db, login } from "./helpers/catchup.js";
@@ -49,6 +50,36 @@ test("each payroll list, record, create, edit and submit checks scope, rights an
       title: "Revised",
     });
     await send(edit, "PUT", { ...b, version: draft.version }, 409);
+    if (k === "posting") {
+      await send(edit + "/submit", "POST", { version: changed.version }, 422);
+      continue;
+    }
+    if (k === "wage-runs") {
+      assert.equal(changed.amount_paise, 1092500);
+      await send(
+        path,
+        "POST",
+        { ...b, details: { ...r.details, paidDaysMilli: 16000 } },
+        422,
+      );
+    }
+    if (k === "contractor-wages")
+      await send(
+        path,
+        "POST",
+        {
+          ...b,
+          details: { ...r.details, amountPaise: r.details.claimedPaise + 1 },
+        },
+        422,
+      );
+    if (k === "compliance")
+      await send(
+        path,
+        "POST",
+        { ...b, details: { ...r.details, receipt: null } },
+        422,
+      );
     const sub = await send(edit + "/submit", "POST", {
       version: changed.version,
     });
@@ -57,32 +88,82 @@ test("each payroll list, record, create, edit and submit checks scope, rights an
     await send(edit, "PUT", { ...b, version: changed.version }, 409);
   }
 });
-test("independent HR then Director approval queues the net salary once and updates register", async () => {
-  const send = await login("swathi.g"),
-    hr = await login("suresh.k"),
-    dir = await login("ravi.s");
-  const r = (await send(root + "runs")).rows.find((r) => r.state === "DRAFT");
-  const p = await send(root + "runs/" + r.id + "/submit", "POST", {
-    version: r.version,
-  });
-  const approve = (who, x, key) =>
-    who(
-      "workflow/tasks/" + x.taskId + "/act",
-      "POST",
-      { action: "approve" },
-      200,
-      key,
-    );
-  const q = await approve(hr, p),
-    key = crypto.randomUUID();
-  assert.equal((await approve(dir, q, key)).status, "APPROVED");
-  await approve(dir, q, key);
-  assert.equal((await send(root + "register/" + r.id)).state, "APPROVED");
-  assert.deepEqual(
-    db
-      .prepare("SELECT amount_paise FROM core_posting_queue WHERE doc_id=?")
-      .all(r.id)
-      .map((x) => x.amount_paise),
-    [r.amount_paise],
+for (const [kind, register] of [
+  ["runs", "register"],
+  ["wage-runs", "wage-register"],
+])
+  test(
+    kind + " approval and payment each queue once and update the register",
+    async () => {
+      advance(16 * 60 * 1000);
+      const send = await login("swathi.g"),
+        hr = await login("suresh.k"),
+        dir = await login("ravi.s");
+      const r = (await send(root + kind)).rows.find((r) => r.state === "DRAFT");
+      const p = await send(root + kind + "/" + r.id + "/submit", "POST", {
+        version: r.version,
+      });
+      const approve = (who, x, key) =>
+        who(
+          "workflow/tasks/" + x.taskId + "/act",
+          "POST",
+          { action: "approve" },
+          200,
+          key,
+        );
+      const q = await approve(hr, p),
+        key = crypto.randomUUID();
+      assert.equal((await approve(dir, q, key)).status, "APPROVED");
+      await approve(dir, q, key);
+      assert.equal(
+        (await send(root + register + "/" + r.id)).state,
+        "APPROVED",
+      );
+      assert.deepEqual(
+        db
+          .prepare("SELECT amount_paise FROM core_posting_queue WHERE doc_id=?")
+          .all(r.id)
+          .map((x) => x.amount_paise),
+        [r.amount_paise],
+      );
+
+      const url = root + "posting";
+      const body = {
+        projectId: r.project_id,
+        title: "Pay approved run",
+        effectiveOn: r.effective_on,
+        details: {
+          source: r.doc_no,
+          method: "Bank transfer",
+          paymentReference: r.doc_no + "-PAY",
+          amountPaise: 1,
+        },
+      };
+      await send(url, "POST", { ...body, projectId: "NH44-B" }, 422);
+      const source = (await send(url)).sources.find(
+        (x) => x.doc_no === r.doc_no,
+      );
+      assert.equal(source.amount_paise, r.amount_paise);
+      const request = await send(url, "POST", body);
+      assert.equal(request.amount_paise, r.amount_paise);
+      assert.equal(request.source_id, r.id);
+      await send(url, "POST", body, 409);
+      const sub = await send(url + "/" + request.id + "/submit", "POST", {
+        version: request.version,
+      });
+      const final = await approve(hr, sub);
+      const replayKey = crypto.randomUUID();
+      await approve(dir, final, replayKey);
+      await approve(dir, final, replayKey);
+      await send(url, "POST", body, 409);
+      assert.deepEqual(
+        db
+          .prepare(
+            "SELECT amount_paise FROM core_posting_queue WHERE doc_id=? AND event_name='pay.payment.approved'",
+          )
+          .all(request.id)
+          .map((x) => x.amount_paise),
+        [r.amount_paise],
+      );
+    },
   );
-});

@@ -11,18 +11,27 @@ import { defineEvent, emit } from "../../platform/events/index.js";
 import { isEnabled } from "../core/flags.js";
 const table = "pay_documents",
   create = "pay.payroll.create";
-defineEvent("pay.run.approved", {
-  module: "pay",
-  fields: [
-    "docType",
-    "docId",
-    "docNo",
-    "projectId",
-    "postingDate",
-    "amountPaise",
-  ],
-  money: true,
-});
+const events = {
+  runs: "pay.run.approved",
+  "wage-runs": "pay.wages.approved",
+  "contractor-wages": "pay.contractor.approved",
+  compliance: "pay.filing.approved",
+  registers: "pay.benefit.approved",
+  posting: "pay.payment.approved",
+};
+for (const name of Object.values(events))
+  defineEvent(name, {
+    module: "pay",
+    fields: [
+      "docType",
+      "docId",
+      "docNo",
+      "projectId",
+      "postingDate",
+      "amountPaise",
+    ],
+    money: true,
+  });
 const docType = (k) => "PAY_" + k.replaceAll("-", "_").toUpperCase();
 const positive = (v) => Number.isSafeInteger(v) && v >= 0;
 function ensureOpen(s, p, day) {
@@ -43,7 +52,7 @@ function ensureOpen(s, p, day) {
     "Payroll month closed",
   );
 }
-function validate(s, k, p, day, input, submit) {
+function validate(s, k, p, day, input, submit, id) {
   check(
     input && typeof input === "object" && date(day),
     422,
@@ -52,14 +61,19 @@ function validate(s, k, p, day, input, submit) {
   const details = {};
   for (const [name, type] of Object.entries(pages[k].fields)) {
     const v = input[name];
-    if ((String(type).startsWith("optional") || type === "rate") && v == null) {
+    if (
+      (String(type).startsWith("optional") ||
+        type === "rate" ||
+        type === "source") &&
+      v == null
+    ) {
       details[name] = null;
       continue;
     }
     check(
       Array.isArray(type)
         ? type.includes(v)
-        : type === "text"
+        : ["text", "optionalText", "source"].includes(type)
           ? valid(v)
           : type === "date" || type === "optionalDate"
             ? date(v)
@@ -109,8 +123,66 @@ function validate(s, k, p, day, input, submit) {
       d.extrasPaise -
       d.deductionsPaise;
   }
+  let source_id = null;
+  if (k === "wage-runs") {
+    const days = (Date.parse(day) - Date.parse(d.startOn)) / 86400000 + 1;
+    check(
+      d.paidDaysMilli > 0 &&
+        d.paidDaysMilli <= days * 1000 &&
+        d.dailyPaise > 0 &&
+        (!d.overtimeMilli || d.overtimeRatePaise > 0),
+      422,
+      "Check wage dates, hours and rates",
+    );
+    const gross =
+      d.dailyPaise * d.paidDaysMilli + d.overtimeRatePaise * d.overtimeMilli;
+    check(positive(gross), 422, "Invalid gross wages");
+    amount = Math.round(gross / 1000) - d.deductionsPaise;
+  }
+  if (k === "contractor-wages")
+    check(
+      d.workers > 0 && amount <= d.claimedPaise,
+      422,
+      "Check worker count and verified amount",
+    );
+  if (k === "compliance") {
+    check(
+      d.dueOn >= day && Boolean(d.receipt) === Boolean(d.filedOn),
+      422,
+      "Check deadline, filing date and receipt",
+    );
+    check(!submit || d.filedOn, 422, "Add filing evidence before submitting");
+  }
+  if (k === "posting") {
+    check(!submit || d.source, 422, "Select an approved run");
+    if (d.source) {
+      const source = s.one(
+        "SELECT id,amount_paise,effective_on FROM pay_documents WHERE company_id=? AND project_id=? AND kind IN ('runs','wage-runs') AND state='APPROVED' AND deleted_at IS NULL AND doc_no=?",
+        s.c,
+        p,
+        d.source,
+      );
+      check(
+        source && source.effective_on <= day && source.amount_paise > 0,
+        422,
+        "Check approved run and payment date",
+      );
+      check(
+        !s.one(
+          "SELECT 1 FROM pay_documents WHERE company_id=? AND kind='posting' AND source_id=? AND id<>? AND deleted_at IS NULL AND state NOT IN ('REJECTED','WITHDRAWN')",
+          s.c,
+          source.id,
+          id || "",
+        ),
+        409,
+        "Payment already requested",
+      );
+      source_id = source.id;
+      amount = source.amount_paise;
+    }
+  }
   check(amount === null || positive(amount), 422, "Check net amount");
-  return { details: JSON.stringify(d), amount_paise: amount };
+  return { source_id, details: JSON.stringify(d), amount_paise: amount };
 }
 function projectList(s, a, projectId) {
   const available = s
@@ -190,7 +262,24 @@ export function readPage(deps, a, k, q, id) {
         ),
       )
     : [];
-  return { projects, editable, rows, people };
+  const sources =
+    k === "posting"
+      ? editable.flatMap((p) =>
+          s
+            .all(
+              `SELECT r.project_id,r.doc_no,r.amount_paise,r.details,t.id AS reserved
+    FROM pay_documents r LEFT JOIN pay_documents t ON t.company_id=r.company_id AND t.source_id=r.id AND t.kind='posting' AND t.state NOT IN ('REJECTED','WITHDRAWN') AND t.deleted_at IS NULL
+    WHERE r.company_id=? AND r.project_id=? AND r.kind IN ('runs','wage-runs') AND r.state='APPROVED' AND r.amount_paise>0 AND r.deleted_at IS NULL ORDER BY r.effective_on DESC`,
+              s.c,
+              p,
+            )
+            .map(({ details, ...r }) => {
+              const d = JSON.parse(details);
+              return { ...r, person: d.employee || d.worker };
+            }),
+        )
+      : [];
+  return { projects, editable, rows, people, sources };
 }
 export function saveDocument(deps, a, k, b, id, importId) {
   const s = store(deps, a),
@@ -218,7 +307,7 @@ export function saveDocument(deps, a, k, b, id, importId) {
     "Enter title and effective date",
   );
   ensureOpen(s, p, b.effectiveOn);
-  const data = validate(s, k, p, b.effectiveOn, b.details, false);
+  const data = validate(s, k, p, b.effectiveOn, b.details, false, id);
   const docId = id || importId || randomUUID(),
     number =
       old?.doc_no ||
@@ -256,7 +345,7 @@ export function submitDocument(deps, a, k, b, id, key) {
     "Draft changed or already submitted",
   );
   ensureOpen(s, r.project_id, r.effective_on);
-  validate(s, k, r.project_id, r.effective_on, JSON.parse(r.details), true);
+  validate(s, k, r.project_id, r.effective_on, JSON.parse(r.details), true, id);
   return workflow(deps).submit(
     a,
     {
@@ -311,8 +400,15 @@ export function documentResolvers(deps) {
             if (["SUBMITTED", "APPROVED"].includes(d.status))
               ensureOpen(s, r.project_id, r.effective_on);
             s.save(table, { state: d.status }, r);
-            if (d.status === "APPROVED" && k === "runs")
-              emit(deps, a, "pay.run.approved", {
+            if (
+              d.status === "APPROVED" &&
+              events[k] &&
+              (k !== "registers" ||
+                ["Bonus", "Gratuity"].includes(
+                  JSON.parse(r.details).registerType,
+                ))
+            )
+              emit(deps, a, events[k], {
                 docType: d.doc_type,
                 docId: r.id,
                 docNo: r.doc_no,

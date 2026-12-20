@@ -28,6 +28,53 @@ export function seedPayPages(db, config) {
           id,
         );
     };
+    add(
+      "wage-runs",
+      "First fortnight wages",
+      {
+        worker: projectId === "LVR-A" ? "W1035" : "W2019",
+        startOn: "2026-12-01",
+        muster: "MR-" + projectId + "-12",
+        paidDaysMilli: 12500,
+        dailyPaise: 85000,
+        overtimeMilli: 2000,
+        overtimeRatePaise: 15000,
+        deductionsPaise: 0,
+      },
+      "2026-12-15",
+    );
+    add(
+      "contractor-wages",
+      "Masonry crew",
+      {
+        contractor: "Demo masonry crew",
+        workers: 8,
+        claimedPaise: 7500000,
+        amountPaise: 7400000,
+        evidence: "Signed muster " + projectId,
+      },
+      "2026-12-16",
+    );
+    add("compliance", "November PF filing", {
+      scheme: "PF",
+      dueOn: "2026-12-15",
+      filedOn: "2026-12-12",
+      receipt: "DEMO-PF-" + projectId,
+      amountPaise: 1250000,
+    });
+    add("registers", "Staff bonus register", {
+      registerType: "Bonus",
+      person: employee,
+      period: "December 2026",
+      amountPaise: 150000,
+      reference: "DEMO-BONUS-" + projectId,
+    });
+    add(
+      "posting",
+      "Awaiting an approved run",
+      { method: "Bank transfer", paymentReference: "DEMO-BANK-" + projectId },
+      "2026-12-31",
+    );
     const structure = "Site staff";
     add("components", "Basic salary", {
       structure,

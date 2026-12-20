@@ -31,6 +31,9 @@ everySize("Payroll home", async (page, w) => {
     await page.screenshot({
       path: "audit-reports/fresh-ui/052/payroll-" + w + ".png",
     });
+  await h.getByRole("button", { name: "Run payroll", exact: true }).click();
+  await expect(page.locator(".payBook form")).toContainText("Save draft");
+  await page.goto("/#/pay/home?project=all");
   await chips.nth(2).click();
   await expect(rows).toHaveCount(1);
   await rows.first().click();

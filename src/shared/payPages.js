@@ -51,6 +51,59 @@ export const pages = {
     },
   },
   register: { label: "Payroll Register & Variance", view: "runs" },
+
+  "wage-runs": {
+    label: "Wage Run",
+    fields: {
+      worker: "worker",
+      startOn: "date",
+      muster: "text",
+      paidDaysMilli: "quantity",
+      dailyPaise: "money",
+      overtimeMilli: "quantity",
+      overtimeRatePaise: "money",
+      deductionsPaise: "money",
+    },
+  },
+  "wage-register": { label: "Wage Register & Muster Roll", view: "wage-runs" },
+  "contractor-wages": {
+    label: "Contractor Wage Verification",
+    fields: {
+      contractor: "text",
+      workers: "integer",
+      claimedPaise: "money",
+      amountPaise: "money",
+      evidence: "text",
+    },
+  },
+  compliance: {
+    label: "Statutory Calendar & Filings",
+    fields: {
+      scheme: laws,
+      dueOn: "date",
+      filedOn: "optionalDate",
+      receipt: "optionalText",
+      amountPaise: "money",
+    },
+  },
+  registers: {
+    label: "Labour Registers, Form 16 & Bonus / Gratuity",
+    fields: {
+      registerType: ["Labour register", "Form 16", "Bonus", "Gratuity"],
+      person: "text",
+      period: "text",
+      reference: "text",
+      amountPaise: "money",
+    },
+  },
+  posting: {
+    label: "Post Payroll & Create Payment",
+    fields: {
+      source: "source",
+      method: ["Bank transfer", "Cash against receipt"],
+      paymentReference: "text",
+    },
+  },
 };
 export function formatField(kind, value) {
   if (value == null) return "—";
@@ -70,6 +123,26 @@ export function formatField(kind, value) {
   return String(value);
 }
 export const fields = {
+  worker: "Worker",
+  startOn: "Period start",
+  muster: "Muster roll reference",
+  dailyPaise: "Daily wage",
+  overtimeMilli: "Overtime hours",
+  overtimeRatePaise: "Overtime per hour",
+  contractor: "Contractor",
+  workers: "Workers",
+  claimedPaise: "Claimed amount",
+  evidence: "Verification evidence",
+  dueOn: "Due date",
+  filedOn: "Filed on",
+  receipt: "Filing receipt",
+  registerType: "Register type",
+  person: "Beneficiary",
+  period: "Period",
+  reference: "Document reference",
+  source: "Approved run",
+  method: "Payment method",
+  paymentReference: "Payment reference",
   structure: "Salary structure",
   component: "Component type",
   amountPaise: "Amount",

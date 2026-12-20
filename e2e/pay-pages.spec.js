@@ -39,7 +39,20 @@ everySize("Payroll registers", async (page, w) => {
         .getByRole("button", { name: /New record/ })
         .first()
         .click();
-      await expect(view.locator("form")).toBeVisible();
+      await expect(view.locator("form")).toContainText("Save draft");
+      if (k === "contractor-wages") {
+        await view.getByLabel("Title").fill("Verified crew");
+        await view.getByLabel("Effective date").fill("2026-12-20");
+        await view.getByLabel("Contractor", { exact: true }).fill("Tile crew");
+        await view.getByLabel("Workers").fill("4");
+        await view.locator("[name=claimedPaise]").fill("1400");
+        await view.locator("[name=amountPaise]").fill("1300.45");
+        await view.getByLabel("Verification evidence").fill("December muster");
+        await view.getByRole("button", { name: "Save draft" }).click();
+        await expect(view.locator(".payDetail:visible")).toContainText(
+          "₹1,300.45",
+        );
+      }
       await noOverflow(page);
       await bigEnough(page);
     }

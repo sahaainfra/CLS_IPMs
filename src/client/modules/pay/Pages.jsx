@@ -128,7 +128,10 @@ function Editor({ data, k, t, row, cancel, save, busy }) {
         {inputs.map(([key, type]) => {
           const prev = row?.details[key],
             unit = scale(type),
-            optional = String(type).startsWith("optional") || type === "rate";
+            optional =
+              String(type).startsWith("optional") ||
+              type === "rate" ||
+              type === "source";
           const attrs = {
             name: key,
             required: !optional,
@@ -145,6 +148,21 @@ function Editor({ data, k, t, row, cancel, save, busy }) {
                       {t(v)}
                     </option>
                   ))}
+                </select>
+              ) : type === "source" ? (
+                <select key={p} {...attrs}>
+                  <option value="">{t("Select an approved run")}</option>
+                  {data.sources
+                    .filter(
+                      (x) =>
+                        x.project_id === p &&
+                        (!x.reserved || x.reserved === row?.id),
+                    )
+                    .map((x) => (
+                      <option key={x.doc_no} value={x.doc_no}>
+                        {x.doc_no} · {x.person} · {money(x.amount_paise)}
+                      </option>
+                    ))}
                 </select>
               ) : ["staff", "worker"].includes(type) ? (
                 <select key={p} {...attrs}>
@@ -223,7 +241,9 @@ function Detail({ r, t, allow, edit, submit, go, busy }) {
       </dl>
       {r.amount_paise != null && (
         <div className="band tag">
-          <b>{t(r.kind === "runs" ? "Net pay" : "Amount")}</b>
+          <b>
+            {t(["runs", "wage-runs"].includes(r.kind) ? "Net pay" : "Amount")}
+          </b>
           <strong>{money(r.amount_paise)}</strong>
         </div>
       )}
@@ -262,12 +282,13 @@ export default function Pages({ route, actor, go, scope }) {
     [id, select] = useState(route.id),
     [busy, lock] = useState(false),
     [msg, show] = useState(""),
-    [query, search] = useState("");
+    [query, search] = useState(""),
+    [filter, apply] = useState("");
   const { data, error } = useServerData(
     actor.userId,
     url,
     scope,
-    { q: query },
+    { q: filter },
     String(count),
     true,
   );
@@ -298,6 +319,7 @@ export default function Pages({ route, actor, go, scope }) {
       select(next.docId || next.id || id);
       edit("");
       search("");
+      apply("");
       show(t(next.instanceId ? "Submitted" : "Saved"));
       retry();
     } catch (e) {
@@ -345,13 +367,25 @@ export default function Pages({ route, actor, go, scope }) {
       ) : (
         <>
           <div className="band">
-            <input
-              aria-label={t("Search")}
-              type="search"
-              value={query}
-              placeholder={t("Search")}
-              onChange={(e) => search(e.target.value)}
-            />
+            <form
+              className="band"
+              onSubmit={(e) => {
+                e.preventDefault();
+                apply(query);
+              }}
+            >
+              <input
+                aria-label={t("Search")}
+                type="search"
+                value={query}
+                placeholder={t("Search")}
+                onChange={(e) => {
+                  search(e.target.value);
+                  if (!e.target.value) apply("");
+                }}
+              />
+              <button>{t("Search")}</button>
+            </form>
             {!!rows.length && (
               <Download {...{ t, label: def.label, rows, scope }} />
             )}
