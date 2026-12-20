@@ -5,6 +5,7 @@ import { hr } from "../index";
 
 const categories = [
   ["staff", "Staff documents", 4],
+  ["worker","Worker documents",39],
   ["contractor", "Contractor licences", 41],
   ["certificate", "Certifications", 51],
 ];
@@ -36,13 +37,13 @@ function Expiries({ data, t, go }) {
                   <h3>{t(title)}</h3>
                   {entries.map((a) => (
                     <button
-                      key={[a.project, a.name, a.document].join(":")}
+                      key={a.expiryId}
                       className="workRow"
                       onClick={() =>
                         go(
                           hr[index].path,
                           "All",
-                          index === 4
+                          index === 4 || index === 39
                             ? a.person
                             : index === 41 || index === 51
                               ? a.expiryId

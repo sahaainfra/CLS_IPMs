@@ -48,7 +48,7 @@ export const roster = projects.flatMap(({ code }, i) => {
           : "Subcontract"
         : "Staff",
       designationId:
-        worker || j >= staff - (i + 1)
+        worker
           ? ""
           : (assigned?.[1] ?? designations[j % 7].code),
       trade: ["Mason", "Fitter", "Helper", "Carpenter"][j % 4],

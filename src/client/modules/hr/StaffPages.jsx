@@ -43,7 +43,7 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
     ...([24, 29, 33].includes(page)
       ? { month: params.get("month") || "" }
       : {}),
-    designation: params.get("designation") || "",
+    designation: params.get("designationId")||params.get("designation") || (route.q==="Without designation"?"none":""),
     sort: params.get("sort") || "",
     group: params.get("group") || "",
     page: params.get("page") || "1",

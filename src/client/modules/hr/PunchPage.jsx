@@ -1,4 +1,14 @@
-import { useState } from "react";
+import { boundary } from "../../../shared/fence";
+import { position } from "../../platform/device/camera";
+import {
+  enqueue,
+  ownerKey,
+  pendingFiles,
+  syncItem,
+  discard,
+} from "../../platform/device/syncQueue";
+import { sendFile } from "../../platform/files/upload";
+import { useState, useEffect } from "react";
 import { projects } from "../ui/home/homeConfig";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { PhotoPicker } from "../../platform/workdesk/ScanPhotoSheet";
@@ -12,7 +22,75 @@ export function PunchPage({
   t = (k) => k,
 }) {
   const site = sites.find((p) => p.code === route.project) || sites[0];
-  const [inside, set] = useState(true);
+  const [sample, set] = useState(true);
+  const [gps, locate] = useState(null);
+  const [pending, queue] = useState(null);
+  const [sending, send] = useState(false);
+  const [failed, fail] = useState(false);
+  const actor = live?.actor;
+  useEffect(() => {
+    if (!actor) return;
+    let current = true;
+    position().then((p) => {
+      if (current) locate(p);
+    });
+    const check = () =>
+      pendingFiles(actor)
+        .then((list) => {
+          if (current)
+            queue(list.find((i) => i.punch?.projectId === site.code));
+        })
+        .catch(() => {
+          if (current) fail(true);
+        });
+    check();
+    window.addEventListener("cls-file-queue", check);
+    return () => {
+      current = false;
+      window.removeEventListener("cls-file-queue", check);
+    };
+  }, [actor, site.code]);
+  const result =
+    live && site.fence && gps?.lat != null ? boundary(site.fence, gps) : null;
+  const inside = live ? result?.inside : sample;
+  const distance = result
+    ? Math.min(54, (result.metres / site.fence.radius) * 51)
+    : 0;
+  async function submit() {
+    send(true);
+    fail(false);
+    try {
+      const phoneTime = new Date().toISOString();
+      const item = {
+        owner: ownerKey(actor),
+        key: crypto.randomUUID(),
+        file: photo?.file,
+        facts: {
+          ...gps,
+          taken_at: phoneTime,
+          projectId: site.code,
+          purpose: "ATTENDANCE",
+        },
+        punch: {
+          projectId: site.code,
+          lat: gps.lat,
+          lng: gps.lng,
+          accuracy: gps.accuracy_m,
+          direction: entered ? "out" : "in",
+          consent,
+          phoneTime,
+        },
+      };
+      await enqueue(item);
+      await syncItem(item, sendFile);
+      agree(false);
+      preview(null);
+    } catch {
+      fail(true);
+    } finally {
+      send(false);
+    }
+  }
   const [photo, preview] = useState(null);
   const [consent, agree] = useState(false);
   const selfie = live ? site.selfie === 1 : site === projects[0];
@@ -28,23 +106,11 @@ export function PunchPage({
       className="primary punchAction"
       disabled={
         (live && (!site.person || !site.editable || live.busy)) ||
-        !inside ||
+        (live ? !result || !!pending || sending : !inside) ||
         (selfie && (!consent || !photo))
       }
       onClick={() => {
-        if (live)
-          return save(
-            "punch",
-            "POST",
-            {
-              projectId: site.code,
-              direction: entered ? "out" : "in",
-              inside,
-              consent,
-              previewed: !!photo,
-            },
-            live.refresh,
-          );
+        if (live) return submit();
         if (
           save((s) => ({
             ...s,
@@ -91,14 +157,27 @@ export function PunchPage({
           </div>
         </div>
       )}
-      <h2 className={inside ? "Verified" : "Missing"}>
-        {t(inside ? "Inside site" : "Outside site")}
-      </h2>
-      <p>{t("Simulated site boundary · No live location check")}</p>
+      {live && !result ? (
+        <p role="status">
+          {t(gps ? "Location unavailable" : "Checking location")}
+        </p>
+      ) : (
+        <h2 className={inside ? "Verified" : "Missing"}>
+          {t(inside ? "Inside site" : "Outside site")}
+        </h2>
+      )}
+      {live ? (
+        <button onClick={async () => locate(await position())}>
+          {t("Refresh location")}
+          {result ? " · " + result.metres.toLocaleString("en-IN") + " m" : ""}
+        </button>
+      ) : (
+        <p>{t("Simulated site boundary · No live location check")}</p>
+      )}
       <svg
         viewBox="0 0 320 115"
         role="img"
-        aria-label="Sample site boundary"
+        aria-label={t("Site boundary")}
         width="100%"
       >
         <rect width="320" height="115" fill="var(--bg-hover)" />
@@ -116,12 +195,20 @@ export function PunchPage({
           strokeDasharray="5 3"
           fill="var(--brand-primary-tint)"
         />
-        <circle
-          cx={inside ? 157 : 270}
-          cy="47"
-          r="8"
-          fill={inside ? "var(--good)" : "var(--error)"}
-        />
+        {(!live || result) && (
+          <circle
+            cx={
+              result
+                ? 160 + distance * Math.cos(result.angle)
+                : inside
+                  ? 157
+                  : 270
+            }
+            cy={result ? 58 + distance * Math.sin(result.angle) : 47}
+            r="8"
+            fill={inside ? "var(--good)" : "var(--error)"}
+          />
+        )}
         <text
           x="160"
           y="80"
@@ -132,9 +219,11 @@ export function PunchPage({
           {live ? site.code : site.site}
         </text>
       </svg>
-      <button onClick={() => set(!inside)}>
-        {t(inside ? "Simulate outside site" : "Simulate inside site")}
-      </button>
+      {!live && (
+        <button onClick={() => set(!inside)}>
+          {t(inside ? "Simulate outside site" : "Simulate inside site")}
+        </button>
+      )}
       {selfie && (
         <>
           <label>
@@ -147,7 +236,9 @@ export function PunchPage({
               }}
             />
             {t(
-              "I consent to a demo selfie preview. The image is discarded after punching.",
+              live
+                ? "I consent to saving my selfie with this attendance punch."
+                : "I consent to a demo selfie preview. The image is discarded after punching.",
             )}
           </label>
           {consent && (
@@ -155,6 +246,11 @@ export function PunchPage({
               label={t("Take selfie")}
               receive={preview}
               facing="user"
+              context={
+                live
+                  ? { projectId: site.code, purpose: "ATTENDANCE" }
+                  : undefined
+              }
             />
           )}
           {photo && consent && (
@@ -168,6 +264,22 @@ export function PunchPage({
           {t(entered ? "Punched in" : "Punched out")} · {previous.time}
         </p>
       )}
+      {pending && (
+        <p role="status">
+          {t(pending.blocked ? "Punch failed" : "Waiting to sync")}
+          {pending.blocked && (
+            <button
+              onClick={async () => {
+                await discard(pending);
+                fail(false);
+              }}
+            >
+              {t("Discard and retry")}
+            </button>
+          )}
+        </p>
+      )}
+      {failed && !pending && <p role="alert">{t("Punch failed")}</p>}
       <div className="nonphone">{action}</div>
       <PhoneActionBar>{action}</PhoneActionBar>
     </section>

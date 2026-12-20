@@ -1,3 +1,4 @@
+import { designationCounts } from "../hr/designations.js";
 import { can } from "../../platform/authz/index.js";
 import { writeAudit } from "../../platform/audit/index.js";
 import { check, valid } from "../eng/validators.js";
@@ -152,6 +153,10 @@ export function directoryPage(db, actor, projects, view) {
           )
           .all(company)
       : undefined;
+  if (designations) {
+    const counts = designationCounts(db, company, projects);
+    for (const job of designations) job.staffCount = counts.get(job.code) || 0;
+  }
   const rows = projects.flatMap(({ code: project }) => {
     const site = hierarchy.find((p) => p.code === project);
     function load() {

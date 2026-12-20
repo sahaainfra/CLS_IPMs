@@ -683,9 +683,77 @@ test.describe("Live HR", () => {
       await expect(desk.locator(".status")).toHaveText(state);
     }
   });
+  async function gps(page) {
+    await page.context().grantPermissions(["geolocation"]);
+    await page
+      .context()
+      .setGeolocation({ latitude: 17.4, longitude: 78.48, accuracy: 10 });
+  }
+  everySize("HR designations and proof", async (page, w) => {
+    await gps(page);
+    await projectSession(page, "suresh.k");
+    for (const [name, path, target] of [
+      ["048-directory", "/hr/employees?project=LVR-A", ".peopleGrid article"],
+      ["048-new", "/hr/employees/new?project=LVR-A", "input[list]"],
+      [
+        "048-employee",
+        "/hr/employees/employee?project=LVR-A&id=E1001",
+        ".facts",
+      ],
+      ["049-workers", "/labour/workers?project=LVR-A", ".checks button"],
+      ["049-expiry", "/hr/home?project=all", "text=Driving licence"],
+      ["049-punch", "/att/punch?project=LVR-A", "text=Inside site"],
+      [
+        "048-organisation",
+        "/admin/organisation?project=all&tab=Designations",
+        ".iamGrid section",
+      ],
+    ]) {
+      if (name === "048-organisation") await projectSession(page, "admin.cls");
+      await page.goto("/?width=" + w + "#" + path);
+      await expect(page.locator(target).first()).toBeVisible();
+      if (name === "048-employee")
+        await expect(page.locator(".checks button")).toHaveCount(4);
+      if (name === "048-organisation")
+        await expect(page.locator(target).first()).toContainText(
+          /Staff · [0-9]/,
+        );
+      if (name === "049-punch")
+        await expect(page.locator(".punchAction:visible")).toHaveText(
+          "Punch In",
+        );
+      await review(
+        page,
+        w,
+        path,
+        ".adminView button,.adminView input:not([hidden]),.adminView select,.adminView summary",
+      );
+      if (process.env.DETAIL_SHOTS) {
+        const capture = (label) =>
+          page.screenshot({
+            path: "audit-reports/fresh-ui/21-hr/" + label + "-" + w + ".png",
+          });
+        if (name === "049-expiry") {
+          await capture("049-home");
+          if (w < 768) await page.setViewportSize({ width: w, height: 1000 });
+          await page.locator(".expiry").evaluate((el) => el.scrollIntoView({ block: "center" }));
+          await capture(name);
+          if (w < 768) await page.setViewportSize({ width: w, height: w === 360 ? 740 : 844 });
+          continue;
+        }
+        if (name === "048-employee") {
+          await page.locator(".checks").scrollIntoViewIfNeeded();
+          await capture("049-checklist");
+        }
+        await capture(name);
+      }
+    }
+  });
   test("punch consent and site boundary", async ({ page }) => {
     await projectSession(page, "suresh.k");
+    await gps(page);
     await page.goto("/#/att/punch?project=LVR-A");
+    await expect(page.locator(".punch")).toContainText("Inside site");
     const punch = page.getByRole("button", { name: "Punch In", exact: true });
     await expect(punch).toBeVisible();
     await expect(punch).toBeDisabled();
@@ -702,10 +770,11 @@ test.describe("Live HR", () => {
     await expect(page.getByAltText("Selfie preview")).toHaveCount(0);
     await page.getByLabel("Punch site").selectOption("NH44-B");
     await expect(page.locator(".punch")).toContainText("NH-44 Bridge Package");
-    await page.getByText("Simulate outside site").click();
-    await expect(punch).toBeDisabled();
-    await page.getByText("Simulate inside site").click();
+    await expect(page.locator(".punch")).toContainText("Outside site");
+    await page.context().setOffline(true);
     await punch.click();
+    await expect(page.locator(".punch")).toContainText("Waiting to sync");
+    await page.context().setOffline(false);
     await expect(
       page.getByRole("button", { name: "Punch Out", exact: true }),
     ).toBeVisible();
@@ -1006,11 +1075,11 @@ test.describe("Live HR", () => {
           "322",
           "305",
           "2",
-          "1",
+          "0",
           "176",
           "169",
           "4",
-          "2",
+          "0",
         ]);
       if (i === 1) await expect(root).toContainText("498 people");
       if (i === 2) await expect(root).toContainText("52 people");
@@ -1079,6 +1148,17 @@ test.describe("Live HR", () => {
     await page.reload();
     await expect(page.locator(".checks button").first()).toContainText(
       "Pending",
+    );
+    const url = page.url();
+    await projectSession(page, "swathi.g");
+    await page.goto(url);
+    await page
+      .locator("summary")
+      .filter({ hasText: "Pending verification" })
+      .click();
+    await page.getByRole("button", { name: "Verify", exact: true }).click();
+    await expect(page.locator(".checks button").first()).toContainText(
+      "Verified",
     );
   });
 });

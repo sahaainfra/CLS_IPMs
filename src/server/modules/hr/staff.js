@@ -1,3 +1,4 @@
+import { assign, history, designationCounts } from "./designations.js";
 import { can } from "../../platform/authz/index.js";
 import { transaction } from "../../platform/db/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -61,7 +62,10 @@ export function readStaff(deps, actor, action, query, id) {
   const { db } = deps,
     right = worker ? "hr.worker.view" : action === "options" ? manage : view;
   guard(deps, actor, right);
-  const params = parseQuery(query);
+  const params = parseQuery({
+    ...query,
+    designation: query.designationId ?? query.designation,
+  });
   const { projectId, q, designation, sort, group, chip } = params;
   const projects = scope(db, actor, projectId, right);
   const company = actor.companyId;
@@ -165,6 +169,42 @@ export function readStaff(deps, actor, action, query, id) {
           "SELECT code,name,grade,level FROM iam_designations WHERE company_id=? AND deleted_at IS NULL ORDER BY name",
         )
         .all(company);
+  common.designationRequired = isEnabled(
+    db,
+    "hr.designation.required",
+    deps.config.mode,
+    company,
+  );
+  if (action === "designationCounts") {
+    check(query.by === "designation", 422, "Choose designation");
+    const counts = designationCounts(db, company, projects);
+    return {
+      data: {
+        rows: [
+          ...designations,
+          { code: "none", name: "Without designation" },
+        ].map((d) => ({
+          ...d,
+          designationId: d.code,
+          count: counts.get(d.code) || 0,
+        })),
+      },
+    };
+  }
+  if (action === "history") {
+    check(valid(id), 422, "Invalid employee");
+    const person = projects
+      .map((p) =>
+        db
+          .prepare(
+            "SELECT id FROM hr_people WHERE company_id=? AND project_id=? AND code=? AND kind='Staff' AND deleted_at IS NULL",
+          )
+          .get(company, p.code, id),
+      )
+      .find(Boolean);
+    check(person, 404, "Employee not found");
+    return { data: { rows: history(db, company, person.id) } };
+  }
   if (action === "options") return { data: { ...common, designations } };
   if (["employee", "worker"].includes(action) && id)
     check(valid(id), 422, "Invalid code");
@@ -203,6 +243,7 @@ export function readStaff(deps, actor, action, query, id) {
     if (worker && !person && id === "first")
       return { data: { ...common, person: null } };
     check(person, 404, "Employee not found");
+    if (!worker) person.history = history(db, company, person.recordId);
     const alerts = db
       .prepare(
         "SELECT document_name AS what,expires_on AS date FROM hr_expiries WHERE company_id=? AND project_id=? AND person_code=? AND deleted_at IS NULL ORDER BY expires_on",
@@ -213,6 +254,23 @@ export function readStaff(deps, actor, action, query, id) {
       isEnabled(db, "ff.core.files", deps.config.mode, company)
         ? files(deps).listFiles(actor, "hr_employee", person.recordId)
         : [];
+    for (const file of attachments) {
+      const doc = db
+        .prepare(
+          "SELECT id AS docId,check_state AS state,valid_to AS validTo,created_by AS uploader FROM hr_employee_documents WHERE company_id=? AND employee_id=? AND file_id=? AND deleted_at IS NULL",
+        )
+        .get(company, person.recordId, file.id);
+      if (doc)
+        Object.assign(file, {
+          docId: doc.docId,
+          state: doc.state,
+          validTo: doc.validTo,
+          canVerify:
+            doc.state === "PRESENT" &&
+            doc.uploader !== actor.userId &&
+            can(actor, "hr.document.verify", { projectId: person.project }),
+        });
+    }
     return { data: { ...common, designations, person, alerts, attachments } };
   }
   rows = rows.filter(
@@ -380,6 +438,13 @@ export function writeStaff(deps, actor, action, body, key, code) {
     } else if (employee) {
       const { name, designationId, joined } = input;
       check(
+        designationId ||
+          (before && !before.designation_code) ||
+          !isEnabled(db, "hr.designation.required", deps.config.mode, company),
+        422,
+        "Pick a designation",
+      );
+      check(
         !designationId ||
           db
             .prepare(
@@ -410,6 +475,28 @@ export function writeStaff(deps, actor, action, body, key, code) {
         db.prepare(
           "UPDATE hr_employee_profiles SET joined_on=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
         ).run(joined || null, ...updated);
+      }
+      if ((before?.designation_code || "") !== designationId) {
+        const today = new Date().toLocaleDateString("en-CA", {
+          timeZone: "Asia/Kolkata",
+        });
+        if (before?.designation_code && !history(db, company, id).length)
+          assign(
+            db,
+            actor,
+            id,
+            before.designation_code,
+            previous?.joined_on || before.created_at.slice(0, 10),
+            "Existing assignment",
+          );
+        assign(
+          db,
+          actor,
+          id,
+          designationId,
+          before ? today : joined || today,
+          body.reason || (before ? "Designation changed" : "Appointment"),
+        );
       }
     } else {
       const { title, owner, positions, due, justification, urgent } = input;

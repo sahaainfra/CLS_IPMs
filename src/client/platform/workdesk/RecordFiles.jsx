@@ -136,7 +136,7 @@ export function usePhotoQueue(actor, project) {
             set(
               rows.filter(
                 (i) =>
-                  i.file.type.startsWith("image/") &&
+                  !i.punch && i.file.type.startsWith("image/") &&
                   (!project || i.facts.projectId === project),
               ),
             );

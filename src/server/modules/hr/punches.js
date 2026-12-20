@@ -1,3 +1,4 @@
+import { evidence, saveEvidence, fence } from "./evidence.js";
 import { requireOpen, approvedEntries } from "./periods.js";
 import { randomUUID } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
@@ -20,9 +21,8 @@ export const punchRoutes = [
   ]),
   ...channels.map((k) => ["post", "/" + k, k, configure]),
 ];
-export function now() {
-  const instant = new Date(),
-    timeZone = "Asia/Kolkata";
+export function now(instant = new Date()) {
+  const timeZone = "Asia/Kolkata";
   return {
     day: instant.toLocaleDateString("en-CA", { timeZone }),
     time: instant.toLocaleTimeString("en-GB", {
@@ -101,7 +101,7 @@ function registerRows(db, args, monthly, month, day) {
             : "Absent",
     }));
 }
-const events = `SELECT e.id,e.work_day AS workDay,substr(e.punched_at,1,10) AS day,substr(e.punched_at,12,5) AS time,e.person_code AS person,coalesce(p.name,e.crew) AS name,e.headcount_milli AS headcountMilli,e.direction,e.late
+const events = `SELECT e.id,(SELECT inside FROM hr_punch_evidence ev WHERE ev.id=e.id AND ev.deleted_at IS NULL) AS inside,e.work_day AS workDay,substr(e.punched_at,1,10) AS day,substr(e.punched_at,12,5) AS time,e.person_code AS person,coalesce(p.name,e.crew) AS name,e.headcount_milli AS headcountMilli,e.direction,e.late
  FROM hr_punches e LEFT JOIN hr_people p ON p.company_id=e.company_id AND p.project_id=e.project_id AND p.code=e.person_code
  WHERE e.company_id=? AND e.project_id=? AND e.deleted_at IS NULL`;
 const recent =
@@ -165,7 +165,9 @@ export function readPunches(deps, actor, kind, query) {
     if (channels.includes(kind)) {
       if (kind === "crew-punch") site.crews = crews(db, args);
       if (kind === "punch")
-        Object.assign(site, profile(db, args, actor.userId));
+        Object.assign(site, profile(db, args, actor.userId), {
+          fence: fence(db, args),
+        });
       items =
         kind === "punch"
           ? db
@@ -310,9 +312,13 @@ export function writePunch(deps, actor, kind, b, key) {
   check(["in", "out"].includes(direction), 422, "Invalid direction");
   const self = kind === "punch",
     group = kind === "crew-punch";
+  const link = self ? profile(db, args, actor.userId) : null;
+  if (self) check(link, 403, "Staff link required");
+  const proof = self ? evidence(db, args, link, b) : null;
   const instant = now(),
-    day = self ? instant.day : b.day,
-    time = self ? instant.time : b.time;
+    phone = proof ? now(new Date(proof.phoneTime)) : null,
+    day = self ? phone.day : b.day,
+    time = self ? phone.time : b.time;
   check(date(day) && day <= instant.day, 422, "Invalid punch date");
   clock(time);
   check(day < instant.day || time <= instant.time, 422, "Future punch");
@@ -320,14 +326,6 @@ export function writePunch(deps, actor, kind, b, key) {
     crew = null,
     count = null;
   if (self) {
-    const link = profile(db, args, actor.userId);
-    check(link, 403, "Staff link required");
-    check(
-      b.inside === true &&
-        (!link.selfie || (b.consent === true && b.previewed === true)),
-      422,
-      "Check boundary and selfie consent",
-    );
     person = link.person;
   } else if (group) {
     crew = b.crew;
@@ -361,9 +359,7 @@ export function writePunch(deps, actor, kind, b, key) {
     person,
     crew,
     count,
-    ...(self
-      ? { consent: b.consent === true, previewed: b.previewed === true }
-      : { day, time }),
+    ...(self ? { ...proof, inside: undefined } : { day, time }),
   });
   function persist() {
     const replay = db
@@ -373,7 +369,14 @@ export function writePunch(deps, actor, kind, b, key) {
       .get(actor.companyId, actor.userId, key);
     if (replay) {
       check(input === replay.creation_input, 409, "Key already used");
-      return { id: replay.id };
+      return proof
+        ? {
+            id: replay.id,
+            inside: !!db
+              .prepare("SELECT inside FROM hr_punch_evidence WHERE id=?")
+              .get(replay.id).inside,
+          }
+        : { id: replay.id };
     }
     const attendanceDay = workDay(db, args, day, time),
       timestamp = day + "T" + time;
@@ -416,9 +419,10 @@ export function writePunch(deps, actor, kind, b, key) {
       ...stamp(actor),
     );
     recordChange(db, actor, "hr_punches", id);
+    if (proof) saveEvidence(deps, actor, id, proof);
     if (person && direction === "in")
       markPresent(db, actor, args, person, attendanceDay);
-    return { id };
+    return proof ? { id, inside: proof.inside } : { id };
   }
   return db.isTransaction ? persist() : transaction(db, persist);
 }

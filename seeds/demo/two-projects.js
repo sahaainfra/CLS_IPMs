@@ -1,3 +1,4 @@
+import {provisionFence} from "../../src/server/modules/hr/evidence.js";
 import { seedCases } from "./hr-cases.js";
 import { seedEntries } from "./hr-entries.js";
 import { seedDevelopment } from "./hr-development.js";
@@ -145,6 +146,7 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
           );
       }
       const lake = projectId === "LVR-A";
+      provisionFence(deps,hr,projectId,lake?17400000:15830000,lake?78480000:78050000,250)
       linkPunchProfile(
         deps,
         hr,

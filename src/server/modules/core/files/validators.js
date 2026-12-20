@@ -82,7 +82,8 @@ export function descriptor(input) {
   const { name, mime, size } = input;
   check(valid(name) && !/[\\/\x00-\x1f]/.test(name), 422, "Invalid file name");
   validateSize(mime, size);
-  return { name, mime, size, meta: facts(input) };
+  const meta = facts(input);
+  return { name: meta.purpose === "ID_PROOF" ? "Document" : name, mime, size, meta };
 }
 export function linkInput(input) {
   const { entityType, entityId } = record(input);

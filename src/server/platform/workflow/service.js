@@ -1,3 +1,4 @@
+import {signoffTitle} from "../../modules/hr/designations.js";
 import { handleRevision, resubmissionContext } from "../revisions/events.js";
 import { repository } from "./repository.js";
 import { documentChains, applies } from "./chains.js";
@@ -178,7 +179,7 @@ export function workflow(deps) {
           actor.companyId,
           userId,
         );
-        return { ...step, designation: staff?.designation || step.label };
+        return { ...step, designation: signoffTitle(db,actor.companyId,userId,repo.instance(instanceId).project_id,staff?.designation || step.label) };
       });
     return {
       generatedBy,
@@ -357,7 +358,7 @@ export function workflow(deps) {
       submitted_by: actor.userId,
       maker_name: actor.name,
       maker_role_code: role.code,
-      maker_designation: actor.designation,
+      maker_designation: signoffTitle(db,actor.companyId,actor.userId,projectId,actor.designation),
       cycle: 1,
       status: "SUBMITTED",
       context: JSON.stringify({

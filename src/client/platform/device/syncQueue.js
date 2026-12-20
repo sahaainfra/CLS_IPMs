@@ -58,7 +58,10 @@ export function syncItem(item, send) {
 }
 export async function flushFiles(actor, send) {
   if (!navigator.onLine) return;
-  for (const item of await pendingFiles(actor)) {
+  const items = await pendingFiles(actor);
+  for (const item of items.sort((a, b) =>
+    (a.punch?.phoneTime || "").localeCompare(b.punch?.phoneTime || ""),
+  )) {
     if (!item.blocked) await syncItem(item, send).catch(() => {});
   }
 }

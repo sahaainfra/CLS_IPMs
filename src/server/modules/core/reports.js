@@ -1,3 +1,4 @@
+import {signoffTitle} from "../hr/designations.js";
 import {
   printService,
   applyVersions,
@@ -196,7 +197,7 @@ export function reports(deps, actor) {
       const generatedAt = new Date(clock()).toISOString(),
         id = randomUUID();
       const signOff = reportEntries(
-        { ...actor, at: generatedAt },
+        { ...actor, designation:signoffTitle(db,companyId,userId,project,actor.designation),at: generatedAt },
         history,
         chain.designations,
       );

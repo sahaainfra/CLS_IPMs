@@ -1,5 +1,17 @@
 import { setupText } from "../../core/home/labels.js";
 const te = {
+  "Worker documents":"కార్మికుల పత్రాలు",
+  "I consent to saving my selfie with this attendance punch.":"ఈ హాజరుతో నా సెల్ఫీని భద్రపరచడానికి అంగీకరిస్తున్నాను.",
+  "Waiting to sync":"సమకాలీకరణ కోసం వేచి ఉంది",
+  "Punch failed":"హాజరు నమోదు కాలేదు",
+  "Refresh location":"స్థానాన్ని నవీకరించండి",
+  "Site boundary":"పని స్థల సరిహద్దు",
+  "Checking location":"స్థానాన్ని తనిఖీ చేస్తున్నాం",
+  "Location unavailable":"స్థానం అందుబాటులో లేదు",
+  "Discard and retry":"తీసివేసి మళ్లీ ప్రయత్నించండి",
+  Verify:"ధృవీకరించండి",Reject:"తిరస్కరించండి",
+  "Designation history":"హోదాల చరిత్ర",
+  "Pick a designation":"హోదాను ఎంచుకోండి",
   "Expense Analysis": "ఖర్చుల విశ్లేషణ",
   "Expense Policies": "ఖర్చుల విధానాలు",
   Resignation: "రాజీనామా",

@@ -1,5 +1,5 @@
 import { words } from "../../modules/files/labels";
-function position() {
+export function position() {
   return new Promise((resolve) => {
     if (!navigator.geolocation) return resolve({});
     navigator.geolocation.getCurrentPosition(

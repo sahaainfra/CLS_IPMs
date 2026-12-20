@@ -12,7 +12,10 @@ export const flags = [
   "ff.ui.home",
 ];
 export function isEnabled(db, key, environment, companyId = null) {
-  if (!["development", "test"].includes(environment) || !flags.includes(key))
+  if (
+    !["development", "test"].includes(environment) ||
+    (!flags.includes(key) && key !== "hr.designation.required")
+  )
     return false;
   return (
     db
@@ -32,12 +35,13 @@ export function enableDemoFlags(db, companyId, config) {
     companyId !== "CLS"
   )
     throw Error("Demo flags disabled");
-  for (const key of flags) {
+  for (const key of [...flags, "hr.designation.required"]) {
     const existing = db
       .prepare(
         "SELECT * FROM core_feature_flags WHERE flag=? AND scope='company' AND target=?",
       )
       .get(key, companyId);
+    if (key === "hr.designation.required" && existing) continue;
     if (existing?.enabled === 1 && !existing.deleted_at) continue;
     const id = existing?.id || key + ":company:" + companyId;
     const now = new Date().toISOString();

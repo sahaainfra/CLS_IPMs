@@ -1,4 +1,4 @@
-import { licenceId } from "./repository.js";
+import { expiryRows } from "./documents.js";
 import { can } from "../../platform/authz/index.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { isEnabled } from "../core/flags.js";
@@ -30,7 +30,7 @@ function workItem(r, project, day) {
           : r.code,
   });
   if (r.kind === "proof") params.set("q", "Missing ID");
-  if (r.kind === "designation") params.set("q", "Without designation");
+
   // An allocation blocker is flagged even before its correction deadline.
   const closed = ["Done", "Rejected", "Withdrawn"].includes(r.step);
   const status = closed
@@ -78,29 +78,7 @@ function projectData(deps, actor, projectId, asOf) {
       "SELECT kind,count(*) AS n FROM hr_people WHERE company_id=? AND project_id=? AND deleted_at IS NULL GROUP BY kind",
     )
     .all(actor.companyId, projectId);
-  const until = new Date(Date.parse(day) + 30 * 86400000)
-    .toISOString()
-    .slice(0, 10);
-  const alerts = db
-    .prepare(
-      `SELECT e.id AS expiryId,e.category,e.document_name AS document,e.expires_on AS expires,
- coalesce(p.name,e.contractor) AS name,e.person_code AS person,e.project_id AS project
- FROM hr_expiries e LEFT JOIN hr_people p ON p.company_id=e.company_id AND p.project_id=e.project_id AND p.code=e.person_code AND p.deleted_at IS NULL
- WHERE e.company_id=? AND e.project_id=? AND e.deleted_at IS NULL AND e.expires_on<=?
- AND (p.id IS NOT NULL OR e.category='contractor') ORDER BY e.expires_on,e.id`,
-    )
-    .all(actor.companyId, projectId, until)
-    .filter((a) => workers || a.category !== "contractor")
-    .map((a) => ({
-      ...a,
-      expiryId: licenceId(a.expiryId),
-      state:
-        a.expires < day
-          ? "Expired"
-          : a.category === "contractor"
-            ? "Expiring"
-            : "Due",
-    }));
+  const alerts = expiryRows(db,actor.companyId,projectId,new Date(asOf).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"}),30,workers);
   return {
     projectId,
     day,

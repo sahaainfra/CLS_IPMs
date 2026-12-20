@@ -176,7 +176,7 @@ export function files(deps) {
       )?.name ?? f.created_by;
     return {
       id: f.id,
-      name: f.name,
+      name: meta.purpose==="ID_PROOF"?"Document":f.name,
       mime: f.mime,
       size: f.size_bytes,
       sha256: f.sha256,
@@ -214,7 +214,7 @@ export function files(deps) {
     check(variant === "original" || f.mime !== "application/pdf", 404);
     return {
       bytes: disk.read(id, variant),
-      name: f.name,
+      name: metadata(id).purpose === "ID_PROOF" ? "Document" : f.name,
       mime: variant === "original" ? f.mime : "image/jpeg",
     };
   }
@@ -256,7 +256,7 @@ export function files(deps) {
         });
         const row = insert("core_files", actor, {
           id,
-          name: info.name,
+          name: info.meta.purpose === "ID_PROOF" ? "Document" : info.name,
           mime: info.mime,
           size_bytes: buffer.length,
           sha256,
@@ -435,7 +435,7 @@ export function files(deps) {
         ...describe(actor, f),
         linkId: l.id,
         kind: l.kind,
-        caption: l.caption,
+        caption: entityType==="hr_employee"?"":l.caption,
         canRemove:
           rule.canAttach === true &&
           rule.canRemove !== false &&
@@ -445,10 +445,11 @@ export function files(deps) {
   }
   function attach(actor, input, key) {
     keyRequired(key);
-    const { entityType, entityId, fileId, kind, caption } = linkInput(input);
+    const { entityType, entityId, fileId, kind, caption: suppliedCaption } = linkInput(input);
+    const caption = entityType === "hr_employee" ? "" : suppliedCaption;
     const supplied = facts(input);
     const fingerprint = digest(
-      JSON.stringify([entityType, entityId, fileId, kind, caption, supplied]),
+      JSON.stringify([entityType, entityId, fileId, kind, caption, supplied,...(input.validTo?[input.validTo]:[])]),
     );
     return write(() => {
       const rule = access(actor, { entityType, entityId }, "attach", kind);
@@ -569,7 +570,7 @@ export function files(deps) {
           after: metadata(fileId),
         });
       }
-      rule.onAttach?.(kind);
+
       const link = insert("core_record_files", actor, {
         entity_type: entityType,
         entity_id: entityId,
@@ -579,6 +580,7 @@ export function files(deps) {
         request_key: key,
         fingerprint,
       });
+      rule.onAttach?.(kind,link,input);
       writeAudit(actor, {
         entity: entityType,
         entityId,
@@ -586,7 +588,7 @@ export function files(deps) {
         after: {
           linkId: link.id,
           fileId,
-          name: f.name,
+          name: entityType === "hr_employee" ? "Document" : f.name,
           kind,
           caption,
           purpose: metadata(fileId).purpose,

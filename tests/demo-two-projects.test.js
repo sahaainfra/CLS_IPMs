@@ -534,7 +534,7 @@ test("HR register counts people and dated attendance and preserves project appro
       staffAndWorkers: 322,
       presentToday: 305,
       missingProofs: 2,
-      withoutDesignation: 1,
+      withoutDesignation: 0,
     },
   );
   assert.deepEqual(
@@ -543,7 +543,7 @@ test("HR register counts people and dated attendance and preserves project appro
       staffAndWorkers: 176,
       presentToday: 169,
       missingProofs: 4,
-      withoutDesignation: 2,
+      withoutDesignation: 0,
     },
   );
   const work = [...a.rows, ...b.rows];
@@ -602,8 +602,8 @@ test("HR register counts people and dated attendance and preserves project appro
       ],
       [
         "HR-5",
-        "Staff without designation, 2",
-        "Needed for allocation later",
+        "Review staff designations",
+        "Confirm assignments for allocation",
         "Fix needed",
         "2026-12-20",
         "Swathi G",

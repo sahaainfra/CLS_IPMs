@@ -1,3 +1,4 @@
+import { date } from "./validators.js";
 import { can } from "../../platform/authz/index.js";
 import { writeAudit } from "../../platform/audit/index.js";
 import { isEnabled } from "../core/flags.js";
@@ -86,36 +87,52 @@ export function employeeFiles({ db, config }) {
         can(actor, "hr.employee.create", { projectId }),
       canRemove: false,
       purpose: "ID_PROOF",
-      onAttach(kind) {
-        const fields = new Map([
-          ["ID proof", "id_proof"],
-          ["Address proof", "address_proof"],
-          ["Photo", "photo"],
-          ["Bank account", "bank_account"],
-        ]);
-        const column = fields.get(kind);
-        check(column, 422, "Unknown proof");
-        const table =
-          column === "id_proof" ? "hr_people" : "hr_employee_profiles";
-        const before = db
-          .prepare(
-            "SELECT * FROM " +
-              table +
-              " WHERE company_id=? AND id=? AND deleted_at IS NULL",
-          )
-          .get(actor.companyId, id);
-        check(before?.[column] === "Missing", 409, "Proof already supplied");
+      onAttach(kind, link, input) {
+        const end = input.validTo || null;
+        check(end === null || date(end), 422, "Invalid expiry date");
+        proofStatus(db, actor, id, kind, "Missing", "Pending");
         db.prepare(
-          "UPDATE " +
-            table +
-            " SET " +
-            column +
-            "='Pending',updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
-        ).run(new Date().toISOString(), actor.userId, id, actor.companyId);
-        recordChange(db, actor, table, id, before);
+          "INSERT INTO hr_employee_documents(id,company_id,employee_id,kind,file_id,valid_to,check_state,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,'PRESENT',?,?,?,?)",
+        ).run(
+          link.id,
+          actor.companyId,
+          id,
+          kind,
+          link.file_id,
+          end,
+          ...stamp(actor),
+        );
+        recordChange(db, actor, "hr_employee_documents", link.id);
       },
     };
   };
+}
+export function proofStatus(db, actor, id, kind, expected, next) {
+  const fields = new Map([
+    ["ID proof", "id_proof"],
+    ["Address proof", "address_proof"],
+    ["Photo", "photo"],
+    ["Bank account", "bank_account"],
+  ]);
+  const column = fields.get(kind);
+  check(column, 422, "Unknown proof");
+  const table = column === "id_proof" ? "hr_people" : "hr_employee_profiles";
+  const before = db
+    .prepare(
+      "SELECT * FROM " +
+        table +
+        " WHERE company_id=? AND id=? AND deleted_at IS NULL",
+    )
+    .get(actor.companyId, id);
+  check(before?.[column] === expected, 409, "Proof already supplied");
+  db.prepare(
+    "UPDATE " +
+      table +
+      " SET " +
+      column +
+      "=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
+  ).run(next, new Date().toISOString(), actor.userId, id, actor.companyId);
+  recordChange(db, actor, table, id, before);
 }
 export function people(db, company, project, includeWorkers, code) {
   const rows = db

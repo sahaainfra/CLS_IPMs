@@ -1,3 +1,5 @@
+import { attendanceFile } from "./evidence.js";
+import { assign } from "./designations.js";
 import { requireLeaveOpen } from "./periods.js";
 import { applyRequest } from "./requests.js";
 import { mountHrRoutes } from "./routes.js";
@@ -48,7 +50,11 @@ export function withHr(deps) {
 
   return {
     ...deps,
-    fileResolvers: { ...deps.fileResolvers, hr_employee: employeeFiles(deps) },
+    fileResolvers: {
+      ...deps.fileResolvers,
+      hr_employee: employeeFiles(deps),
+      hr_punch: attendanceFile(deps),
+    },
     workflowResolvers: {
       ...deps.workflowResolvers,
       HR_EXIT: {
@@ -304,6 +310,34 @@ export function provisionHr(
       }
     }
     insertProfile(db, actor, id, p.docs);
+    if (
+      kind === "Staff" &&
+      designationId &&
+      !db
+        .prepare("SELECT 1 FROM hr_designation_history WHERE employee_id=?")
+        .get(id)
+    ) {
+      const existing = db
+        .prepare(
+          "SELECT * FROM hr_people WHERE id=? AND company_id=? AND deleted_at IS NULL",
+        )
+        .get(id, companyId);
+      if (existing && !existing.designation_code && existing.version === 1) {
+        db.prepare(
+          "UPDATE hr_people SET designation_code=?,updated_by=?,updated_at=?,version=version+1 WHERE id=?",
+        ).run(designationId, userId, now, id);
+        recordChange(db, actor, "hr_people", id, existing);
+      }
+      if (existing && (existing.designation_code || existing.version === 1))
+        assign(
+          db,
+          actor,
+          id,
+          existing.designation_code || designationId,
+          asOf,
+          "Roster assignment",
+        );
+    }
     const mark = id + ":" + asOf;
     if (
       attendance.run(mark, ...scope, code, asOf, Number(present), ...stamp)
@@ -459,6 +493,10 @@ export const hr = {
     "hr_work",
     "hr_expiries",
     "hr_employee_profiles",
+    "hr_designation_history",
+    "hr_employee_documents",
+    "hr_site_fences",
+    "hr_punch_evidence",
     "hr_requisitions",
     "hr_candidates",
     "hr_offers",

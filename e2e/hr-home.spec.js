@@ -28,7 +28,7 @@ everySize("Staff and HR", async (page, w) => {
     rows = home.locator(".worklist .workRow"),
     detail = home.locator(".detail:visible");
   await expect(home.locator("h1")).toHaveText("Staff and HR");
-  await expect(tiles).toHaveText(["498", "474", "6", "3"]);
+  await expect(tiles).toHaveText(["498", "474", "6", "0"]);
   await expect(chips).toHaveText(["All 8", "Late 3", "Waiting 1", "Done 3"]);
   await expect(rows).toHaveCount(8);
   await expect(home.locator(".metric>div>div")).toHaveText([
@@ -64,8 +64,8 @@ everySize("Staff and HR", async (page, w) => {
   await expect(page.locator(".detail:visible")).toContainText("Surveyor");
   await page.goBack();
   for (const [i, values] of [
-    [1, ["322", "305", "2", "1"]],
-    [2, ["176", "169", "4", "2"]],
+    [1, ["322", "305", "2", "0"]],
+    [2, ["176", "169", "4", "0"]],
   ]) {
     await home.locator(".setupSwitch button").nth(i).click();
     await expect(tiles).toHaveText(values);
@@ -74,7 +74,7 @@ everySize("Staff and HR", async (page, w) => {
   await chips.nth(2).click();
   await expect(home).toContainText("No matching tasks");
   await home.locator(".stats button").last().click();
-  await expect(page.locator(".peopleGrid article")).toHaveCount(2);
+  await expect(page.getByText("No matching people")).toBeVisible();
   await page.goBack();
   await home.locator(".stats button").nth(2).click();
   await expect(page.locator(".peopleGrid article")).toHaveCount(4);

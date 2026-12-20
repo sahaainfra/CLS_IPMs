@@ -1,3 +1,4 @@
+import { verifyRight, verifyDocument, readExpiry } from "./documents.js";
 import { caseRoutes, readCases, writeCase } from "./cases.js";
 import { entryRoutes, readEntries, writeEntry } from "./entries.js";
 import {
@@ -18,6 +19,8 @@ import { readRecruitment, writeRecruitment, recruit } from "./recruitment.js";
 import { check } from "../eng/validators.js";
 import { readStaff, writeStaff, view, manage } from "./staff.js";
 export const hrRoutes = [
+  ["get", "/expiry", "expiry", view],
+  ["post", "/employees/:id/documents/:docId/verify", "verify", verifyRight],
   ["get", "/workers", "workers", "hr.worker.view"],
   ["get", "/workers/options", "workerOptions", "hr.worker.view"],
   ["get", "/workers/:id", "worker", "hr.worker.view"],
@@ -35,6 +38,8 @@ export const hrRoutes = [
   ["get", "/workforce", "workforce", view],
   ["get", "/employees", "employees", view],
   ["get", "/employees/options", "options", manage],
+  ["get", "/employees/counts", "designationCounts", view],
+  ["get", "/employees/:id/designation-history", "history", view],
   ["get", "/employees/:id", "employee", view],
   ["post", "/employees", "createEmployee", manage],
   ["put", "/employees/:id", "editEmployee", manage],
@@ -56,33 +61,55 @@ export const hrRoutes = [
 export function mountHrRoutes(api, deps) {
   for (const [method, path, action] of hrRoutes)
     api[method](path, (req, res) => {
-      const [read, write] = action.startsWith("case:")
-        ? [readCases, writeCase]
-        : entryRoutes.some((r) => r[2] === action)
-          ? [readEntries, writeEntry]
-          : developmentRoutes.some((r) => r[2] === action)
-            ? [readDevelopment, writeDevelopment]
-            : labourRoutes.some((r) => r[2] === action)
-              ? [readLabour, writeLabour]
-              : leaveRoutes.some((r) => r[2] === action)
-                ? [readLeave, writeLeave]
-                : requestRoutes.some((r) => r[2] === action)
-                  ? [readRequests, writeRequest]
-                  : punchRoutes.some((r) => r[2] === action)
-                    ? [readPunches, writePunch]
-                    : attendanceRoutes.some((r) => r[2] === action)
-                      ? [readAttendance, writeAttendance]
-                      : path.startsWith("/hr/candidates") ||
-                          path.startsWith("/hr/offers")
-                        ? [readRecruitment, writeRecruitment]
-                        : [readStaff, writeStaff];
+      const [read, write] =
+        action === "expiry"
+          ? [readExpiry, null]
+          : action.startsWith("case:")
+            ? [readCases, writeCase]
+            : entryRoutes.some((r) => r[2] === action)
+              ? [readEntries, writeEntry]
+              : developmentRoutes.some((r) => r[2] === action)
+                ? [readDevelopment, writeDevelopment]
+                : labourRoutes.some((r) => r[2] === action)
+                  ? [readLabour, writeLabour]
+                  : leaveRoutes.some((r) => r[2] === action)
+                    ? [readLeave, writeLeave]
+                    : requestRoutes.some((r) => r[2] === action)
+                      ? [readRequests, writeRequest]
+                      : punchRoutes.some((r) => r[2] === action)
+                        ? [readPunches, writePunch]
+                        : attendanceRoutes.some((r) => r[2] === action)
+                          ? [readAttendance, writeAttendance]
+                          : path.startsWith("/hr/candidates") ||
+                              path.startsWith("/hr/offers")
+                            ? [readRecruitment, writeRecruitment]
+                            : [readStaff, writeStaff];
       res.set("Cache-Control", "private, no-store");
       if (method === "get")
         return res.json(
           read(deps, req.actor, action, req.query, req.params.id),
         );
+      if (action === "punch" && req.get("X-Upload-Owner"))
+        check(
+          req.get("X-Upload-Owner") ===
+            encodeURIComponent(
+              JSON.stringify([req.actor.companyId, req.actor.userId]),
+            ),
+          403,
+          "Wrong session",
+        );
       check(req.get("sec-fetch-site") !== "cross-site", 403, "Forbidden");
       check(req.is("application/json"), 415, "JSON required");
+      if (action === "verify")
+        return res.json({
+          data: verifyDocument(
+            deps,
+            req.actor,
+            req.params.id,
+            req.params.docId,
+            req.body,
+          ),
+        });
       res.json({
         data: write(
           deps,

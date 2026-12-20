@@ -154,6 +154,7 @@
   "hr.self.request": ["HRMGR", "PAY"],
   "hr.expense.create": ["HRMGR", "PAY"],
   "hr.expense.review": ["PM", "ACCMGR", "PD", "DIR"],
+  "hr.document.verify": ["HRMGR", "PAY"],
   "hr.expense.analyse": ["HRMGR", "PAY", "DIR"],
   "hr.cases.manage": ["HRMGR"],
   "hr.exit.review": ["PM", "ACCMGR", "PD"],

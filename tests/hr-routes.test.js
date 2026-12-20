@@ -1,3 +1,38 @@
+import { mkdtempDisposableSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import sharp from "sharp";
+import { withHr } from "../src/server/modules/hr/index.js";
+import { files } from "../src/server/modules/core/files/service.js";
+async function uploadProof(t, purpose, entityId) {
+  const dir = mkdtempDisposableSync(join(tmpdir(), "cls-proof-"));
+  t.after(() => dir.remove());
+  const actor = identity(
+    db,
+    db.prepare("SELECT * FROM iam_users WHERE login='suresh.k'").get(),
+  );
+  const service = files(
+    withHr({ db, config: { mode: "test", demo: true, fileRoot: dir.path } }),
+  );
+  const bytes = await sharp({
+    create: { width: 80, height: 80, channels: 3, background: "#abcede" },
+  })
+    .png()
+    .toBuffer();
+  const file = await service.upload(
+    actor,
+    {
+      projectId,
+      purpose,
+      name: "proof.png",
+      mime: "image/png",
+      ...(entityId ? { entityType: "hr_employee", entityId } : {}),
+    },
+    bytes,
+    crypto.randomUUID(),
+  );
+  return { file, actor, service };
+}
 import test from "node:test";
 import assert from "node:assert/strict";
 import { db, client, password, server, messages } from "./helpers/auth.js";
@@ -91,7 +126,7 @@ test("staff reads both projects, search, grouping, validation and restricted sco
   );
   assert.equal(
     (await read("hr/employees?group=job&designation=none")).total,
-    3,
+    0,
   );
   assert.equal(
     (await read("hr/employees?designation=SE&sort=name")).rows[0].designation,
@@ -476,7 +511,7 @@ test("attendance rules validate scope and times, preserve versions and require i
   }
   assert.ok(verifyAudit(db, "CLS"));
 });
-test("attendance events, scoped histories, anomalies and registers", async () => {
+test("attendance events, scoped histories, anomalies and registers", async (t) => {
   const call = await login("suresh.k");
   const self = await call("hr/punch");
   assert.deepEqual(
@@ -528,11 +563,15 @@ test("attendance events, scoped histories, anomalies and registers", async () =>
     projectId,
     direction: "in",
     inside: true,
+    lat: 17500000,
+    lng: 78480000,
+    accuracy: 10,
+    phoneTime: new Date().toISOString(),
     consent: true,
-    previewed: true,
+    selfieId: (await uploadProof(t, "ATTENDANCE")).file.id,
   };
   const team = { ...base, crew: "Own workers", headcount: 20 };
-  await call("hr/punch", "POST", { ...own, inside: false }, 422);
+  await call("hr/punch", "POST", { ...own, lat: undefined }, 422);
   await call("hr/punch", "POST", { ...own, consent: false }, 422);
   await call("hr/crew-punch", "POST", { ...team, headcount: 121 }, 422);
   await call("hr/kiosk", "POST", { ...base, person: "E2001" }, 422);
@@ -548,6 +587,22 @@ test("attendance events, scoped histories, anomalies and registers", async () =>
     assert.deepEqual(await call(path, "POST", body, 200, key), saved);
     await call(path, "POST", body, 409);
     await call(path, "POST", { ...body, direction: "out" }, 409, key);
+    if (path === "hr/punch") {
+      assert.equal(saved.inside, false);
+      const row = db
+        .prepare("SELECT * FROM hr_punch_evidence WHERE id=?")
+        .get(saved.id);
+      assert.equal(row.phone_time, own.phoneTime);
+      assert.equal(row.selfie_id, own.selfieId);
+      assert.equal(
+        db
+          .prepare("SELECT count(*) n FROM hr_punches WHERE request_key=?")
+          .get(key).n,
+        1,
+      );
+      body.selfieId = (await uploadProof(t, "ATTENDANCE")).file.id;
+      body.lat = 17400000;
+    }
     await call(path, "POST", { ...body, direction: "out" });
   }
   assert.equal((await call("hr/punch")).projects[0].previous.direction, "out");
@@ -1539,5 +1594,66 @@ test("HR 67–78 scoped registers, case lifecycle, privacy and clearance", async
       answer.response,
     );
   }
+  assert.ok(verifyAudit(db, "CLS"));
+});
+test("designation HTTP reads, second-person proof review and scoped 30-day alerts", async (t) => {
+  const hr = await login("suresh.k"),
+    pay = await login("swathi.g");
+  assert.ok(
+    (await hr("hr/employees/counts?by=designation")).rows.some(
+      (r) => r.code === "none",
+    ),
+  );
+  await hr("hr/employees/counts?by=bad", "GET", undefined, 422);
+  assert.equal(
+    (await hr("hr/employees/E1001/designation-history")).rows[0].designationId,
+    "SE",
+  );
+  const { id } = await hr("hr/employees", "POST", {
+    ...employee,
+    name: "Second review",
+  });
+  const item = "hr/employees/" + id;
+  const { recordId } = (await hr(item)).person;
+  const end = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  for (const [kind, state] of [
+    ["ID proof", "VERIFIED"],
+    ["Bank account", "REJECTED"],
+  ]) {
+    const { service, actor, file } = await uploadProof(t, "ID_PROOF", recordId);
+    const link = service.attach(
+      actor,
+      {
+        entityType: "hr_employee",
+        entityId: recordId,
+        fileId: file.id,
+        kind,
+        validTo: end,
+      },
+      crypto.randomUUID(),
+    );
+    const url = item + "/documents/" + link.id + "/verify";
+    const b = { projectId, state };
+    assert.equal(
+      (await pay(item)).attachments.find((a) => a.docId === link.id).state,
+      "PRESENT",
+    );
+    await hr(url, "POST", b, 403);
+    await pay(url, "POST", { ...b, projectId: "NH44-B" }, 404);
+    await pay(url, "POST", { ...b, state: "FAKE" }, 422);
+    assert.equal((await pay(url, "POST", b)).state, state);
+    await pay(url, "POST", b, 409);
+  }
+  const p = (await hr(item)).person;
+  assert.equal(p.docs["ID proof"], "Verified");
+  assert.equal(p.docs["Bank account"], "Missing");
+  const alerts = await hr("hr/expiry?days=30&projectId=LVR-A");
+  assert.deepEqual(
+    alerts.rows.filter((r) => r.person === id).map((r) => r.state),
+    ["Due"],
+  );
+  assert.ok(alerts.rows.every((r) => r.project === projectId));
+  await hr("hr/expiry?days=-1", "GET", undefined, 422);
+  await hr("hr/expiry?projectId=OUTSIDE", "GET", undefined, 403);
   assert.ok(verifyAudit(db, "CLS"));
 });

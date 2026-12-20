@@ -28,7 +28,7 @@ test("HR totals, filters, chart, launchpad and live pending approvals", async ()
   for (const [project, tiles, counts, chart, open, late] of [
     [
       "all",
-      [498, 474, 6, 3],
+      [498, 474, 6, 0],
       [8, 3, 1, 3],
       [
         [34, 18],
@@ -38,8 +38,8 @@ test("HR totals, filters, chart, launchpad and live pending approvals", async ()
       5,
       3,
     ],
-    ["LVR-A", [322, 305, 2, 1], [4, 0, 1, 2], [[34], [120], [168]], 2, 0],
-    ["NH44-B", [176, 169, 4, 2], [4, 3, 0, 1], [[18], [60], [98]], 3, 3],
+    ["LVR-A", [322, 305, 2, 0], [4, 0, 1, 2], [[34], [120], [168]], 2, 0],
+    ["NH44-B", [176, 169, 4, 0], [4, 3, 0, 1], [[18], [60], [98]], 3, 3],
   ]) {
     const query = "?projectId=" + project;
     const data = await read("hr/home" + query);
