@@ -79,4 +79,4 @@ Migration and repeat demo seed passed. The second seed wrote zero rows. Integrit
 ![backups at 768 px](fresh-ui/051J/backups-768.png)
 ![backups at 1280 px](fresh-ui/051J/backups-1280.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

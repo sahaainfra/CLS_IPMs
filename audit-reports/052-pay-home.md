@@ -50,4 +50,4 @@ December totals matched ₹1.62 Cr payroll, 17 gaps, 9 missing accounts and ₹1
 ![Payroll at 768 px](fresh-ui/052/payroll-768.png)
 ![Payroll at 1280 px](fresh-ui/052/payroll-1280.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

@@ -76,4 +76,4 @@ Checks covered 360, 390, 768 and 1280 px with XL text. The reference PNGs were u
 ![My Payslips](fresh-ui/056/my-payslips-360.png)
 ![My Payslips](fresh-ui/056/my-payslips-1280.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

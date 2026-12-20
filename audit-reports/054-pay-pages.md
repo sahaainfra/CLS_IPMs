@@ -96,4 +96,4 @@ The shared pay-pages browser test covers both projects, 360, 390, 768 and 1280 p
 
 ![Post Payroll & Create Payment at 1280 px](fresh-ui/054/posting-1280.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
