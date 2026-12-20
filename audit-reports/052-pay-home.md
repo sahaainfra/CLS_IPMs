@@ -3,7 +3,7 @@
 ## Back end
 
 - Migration `20261220051000_pay_home` adds reversible wages, staff and employer contribution cost columns in integer paise to pay_periods. These costs are distinct from the total statutory dues. The menu moves from /payroll to /pay/home with the existing pay.payroll.view and ff.pay.p0801.
-- `GET /api/v1/pay/home?projectId=all` uses the shared buildHome service, current scoped period, project totals, chips, work rows, step bar, chart and time. The same endpoint supplies source lists and drill-down records.
+- `GET /api/v1/pay/home?projectId=all` uses the shared buildHome service, current scoped period, project totals, chips, work rows, step bar, chart and time. The same endpoint supplies source lists and drill-down records, with bank details from /pay/no-bank.
 - `GET /api/v1/pay/register` retains its original fields and adds the source period, owner and cost breakdown.
 - `GET /api/v1/ui/launchpad` uses project counts from payroll. `GET /api/v1/ui/home/needs-you` includes assigned work and the pending overtime approval.
 - The existing registered Payroll close item checks approved payroll and statutory calculation. The dashboard shows the shared close block and overdue lines. Tests cover missing approval and escalation. Previous-period comparisons appear when prior samples exist.
@@ -33,7 +33,15 @@
 
 ## Verification
 
-December totals matched ₹1.62 Cr payroll, 17 gaps, 9 missing accounts and ₹18.2 L due. The six records and chart came from the demo database. See the combined delivery checks for migration, seed replay, audit, lint, types and regression results. The design PNGs were absent. The layout follows the written brief. The optional photo, direct next-step and reminder actions have no existing payroll handlers. Run payroll appears when the runs route from 053 is available.
+December totals matched ₹1.62 Cr payroll, 17 gaps, 9 missing accounts and ₹18.2 L due. The six records and chart came from the demo database. The design PNGs were absent. The layout follows the written brief. The optional photo, direct next-step and reminder actions have no existing payroll handlers. Run payroll now opens the draft form from 053. The bank tile uses the open runs from 056.
+
+## Combined checks
+
+- All 58 migrations applied. The second demo seed wrote zero rows. Database integrity, foreign keys, migration checksums and audit chains passed.
+- Schema lint checked 138 tables. Permission audit matched 415 method and path pairs across 32 roles and 90 permissions.
+- The 59 migration checks and 166 unit and integration tests passed. The migration tests are part of the full unit suite.
+- ESLint, TypeScript, the production build and the JavaScript bundle budget passed.
+- All 261 browser checks passed including reruns. The first pass had 258 successes. The mobile OTP check was isolated from shared cooldown state, the standalone Payroll link was fixed, and the HR navigation check was rerun after a page reload interrupted it.
 
 ## Screenshots
 

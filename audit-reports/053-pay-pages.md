@@ -36,7 +36,7 @@
 - `GET /api/v1/pay/pages/register/:id` reads one scoped record.
 - `POST /api/v1/workflow/tasks/:id/act` handles the review and final approval.
 
-The server tests cover authorized reads and writes, denied calls, invalid input, project access, retries and stale versions. Salary approval queues net pay once. HR must supply dated statutory figures for review. No tax rates are seeded.
+The server tests cover authorized reads and writes, denied calls, invalid input, project access, retries and stale versions. Salary approval emits `pay.run.approved` and queues net pay once. HR must supply dated statutory figures for review. No tax rates are seeded.
 
 ## Files and layout
 
@@ -71,7 +71,15 @@ All six routes were absent before implementation. At 360 px the list pattern put
 
 ## Checks
 
-The shared pay-pages browser test covers both projects, 360, 390, 768 and 1280 px, XL text, overflow, console errors and touch targets. Reference PNGs were unavailable. See the combined delivery summary for test counts.
+The shared pay-pages browser test covers both projects, 360, 390, 768 and 1280 px, XL text, overflow, console errors and touch targets. Reference PNGs were unavailable.
+
+## Combined checks
+
+- All 58 migrations applied. The second demo seed wrote zero rows. Database integrity, foreign keys, migration checksums and audit chains passed.
+- Schema lint checked 138 tables. Permission audit matched 415 method and path pairs across 32 roles and 90 permissions.
+- The 59 migration checks and 166 unit and integration tests passed. The migration tests are part of the full unit suite.
+- ESLint, TypeScript, the production build and the JavaScript bundle budget passed.
+- All 261 browser checks passed including reruns. The first pass had 258 successes. The mobile OTP check was isolated from shared cooldown state, the standalone Payroll link was fixed, and the HR navigation check was rerun after a page reload interrupted it.
 
 ## Screenshots
 

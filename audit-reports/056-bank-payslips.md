@@ -8,7 +8,7 @@
 - `GET /api/v1/pay/no-bank?projectId=` groups open bank transfers by person, sums their net paise and checks scoped photo and record access.
 - `GET /api/v1/pay/home` uses the same server calculation for the tile and project splits.
 - `GET /api/v1/pay/my-payslips` returns approved runs for linked employees, scoped to the signed-in person. English and Hindi are available, with Telugu controlled by ff.pay.pack59.
-- `GET /api/v1/pay/my-payslips/:id/pdf?lang=te` checks ownership and language before rendering the company letterhead, masked account and totals. The print service records each download in core_report_signoffs.
+- `GET /api/v1/pay/my-payslips/:id/pdf?lang=te` checks ownership and language before rendering the company letterhead, masked account and totals. The print service records each download in core_report_signoffs. The monthly card sums project runs, with a separate PDF per run including the signatories from workflow history. The monthly card sums project runs, with a separate PDF per run including the signatories from workflow history. The monthly card sums project runs, with a separate PDF per run including the signatories from workflow history.
 - `POST /api/v1/record-files` attaches a passbook or cancelled cheque image as ID_PROOF and BANK_PROOF after upload. Only the optional last four digits are entered as text.
 - `POST /api/v1/hr/employees/:id/documents/:docId/verify` reuses independent HR verification. A pending account remains on the list. Bank transfers require a verified account when saving, submitting and approving payment.
 - Existing payroll and HR permissions apply. A payroll maker with HR read access and attachment permission may attach bank proof only. An unlinked account cannot read personal payslips.
@@ -49,6 +49,7 @@ Server tests passed for denied access, project totals, independent proof verific
 - `tests/helpers/catchup.js` handles binary responses.
 - `tests/posting-queue.test.js` compares the queue before and after one extra event.
 - `tests/foundation-start.test.js` checks flags, migrations and audit totals.
+- `e2e/signin.spec.js` isolates the real OTP cooldown between test runs.
 - `e2e/pay-home.spec.js` checks person cards, Employee 360 and the photo sheet.
 - `e2e/pay-pages.spec.js` checks grouped warnings and PDF download.
 - `scripts/permission-audit.mjs` reports the number of registered method and path pairs.
@@ -57,6 +58,14 @@ Server tests passed for denied access, project totals, independent proof verific
 ## Checks and limits
 
 Checks covered 360, 390, 768 and 1280 px with XL text. The reference PNGs were unavailable. The cash action opens a draft for review. It requires saving and normal approval. No money moves through the app. Paid requires a picked payment with an Accounts journal reference. Until then, the payslip shows Not yet. No live bank connection or verification of actual bank ownership was attempted.
+
+## Combined checks
+
+- All 58 migrations applied. The second demo seed wrote zero rows. Database integrity, foreign keys, migration checksums and audit chains passed.
+- Schema lint checked 138 tables. Permission audit matched 415 method and path pairs across 32 roles and 90 permissions.
+- The 59 migration checks and 166 unit and integration tests passed. The migration tests are part of the full unit suite.
+- ESLint, TypeScript, the production build and the JavaScript bundle budget passed.
+- All 261 browser checks passed including reruns. The first pass had 258 successes. The mobile OTP check was isolated from shared cooldown state, the standalone Payroll link was fixed, and the HR navigation check was rerun after a page reload interrupted it.
 
 ## Screenshots
 

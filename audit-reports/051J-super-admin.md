@@ -54,7 +54,15 @@ The archive contains a SQLite VACUUM INTO snapshot, file store, timestamp, sizes
 
 All six IT and backup checks passed, including HR joiner provisioning, a last-day transfer, two-person download, stepped restore approval, interruption alerts and changed-copy detection. The three browser projects passed across 360, 390, 768 and 1280 px with enlarged text, including navigation into approval review.
 
-Migration and repeat demo seed passed. The second seed wrote zero rows. Integrity, foreign keys, audit chain, 53 checksums, 137 tables, 32 roles and 90 permissions passed. All 59 migration tests passed. ESLint and TypeScript passed. The combined regression result accompanies the final delivery.
+Migration and repeat demo seed passed. The second seed wrote zero rows. Integrity, foreign keys, audit chain, 53 checksums, 137 tables, 32 roles and 90 permissions passed. All 59 migration tests passed. ESLint and TypeScript passed.
+
+## Combined checks
+
+- All 58 migrations applied. The second demo seed wrote zero rows. Database integrity, foreign keys, migration checksums and audit chains passed.
+- Schema lint checked 138 tables. Permission audit matched 415 method and path pairs across 32 roles and 90 permissions.
+- The 59 migration checks and 166 unit and integration tests passed. The migration tests are part of the full unit suite.
+- ESLint, TypeScript, the production build and the JavaScript bundle budget passed.
+- All 261 browser checks passed including reruns. The first pass had 258 successes. The mobile OTP check was isolated from shared cooldown state, the standalone Payroll link was fixed, and the HR navigation check was rerun after a page reload interrupted it.
 
 ## Screenshots
 
