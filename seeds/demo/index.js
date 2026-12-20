@@ -1,3 +1,4 @@
+import {seedPayPages} from "./pay-pages.js";
 import {provision} from "../../src/server/modules/iam/provision.js";
 import { seedCaptures } from "./captures.js";
 import { seedHome } from "./home.js";
@@ -24,6 +25,7 @@ export function seedDemo(db, config) {
     seedRevisions(db, config);
     seedHome(db, config);
     seedCaptures(db, config);
+    seedPayPages(db,config);
     for (const [login,name,role] of [["it.admin","IT Admin","ITADMIN"],["super.admin","Super Admin","SUPERADMIN"]]) provision(db,{company:"CLS",login,name,role,mobile:null,projects:[null],password:config.password});
     return changes() - before;
   });

@@ -74,6 +74,7 @@ export const reportPermissions = {
   projects: "proj.project.view",
   hr: "hr.employee.view",
   payroll: "pay.payroll.create",
+  "pay-register":"pay.payroll.view",
   items: "mdm.item.create",
   purchase: "proc.order.create",
   billing: "fin.invoice.create",
@@ -194,7 +195,7 @@ export function reports(deps, actor) {
       const chain = applyVersions(deps, actor, chains(db, companyId))[
         ["project-register", "sample"].includes(reportKey)
           ? "projects"
-          : reportKey==="pay-dashboard"?"payroll":reportKey==="hr-dashboard"?"hr":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
+          : ["pay-dashboard","pay-register"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
       check(chain, 422, "Unknown chain");
       const generatedAt = new Date(clock()).toISOString(),

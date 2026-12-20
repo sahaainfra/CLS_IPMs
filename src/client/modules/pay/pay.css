@@ -26,3 +26,57 @@
 .payHome .setupHome .chips button {
   min-height: 44px;
 }
+.payBook h1,
+.payBook h2,
+.payFields,
+.payFields dd {
+  margin: 0;
+}
+.payBook h1 {
+  font-size: 1.25rem;
+}
+.payBook h2 {
+  font-size: 1.05rem;
+}
+.payBook .payRow {
+  display: grid;
+  text-align: left;
+  gap: 4px;
+  padding: 8px;
+}
+.payBook .payFields > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.payBook .payFields dd {
+  font-weight: 600;
+}
+.payBook .band input[type="search"] {
+  flex: 1 1 12rem;
+  width: auto;
+}
+.payInline {
+  display: none;
+}
+.payBook .payDetail .steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 767px) {
+  .payBook .paySide {
+    display: none;
+  }
+  .payBook .payInline {
+    display: block;
+  }
+  .payBook .payDetail {
+    padding: 6px;
+  }
+  .payBook .payRow {
+    scroll-margin-block: 75px 175px;
+  }
+}

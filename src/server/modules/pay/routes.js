@@ -1,0 +1,62 @@
+import { pages } from "../../../shared/payPages.js";
+import { check } from "../eng/validators.js";
+import { replay } from "../../platform/http/idempotency.js";
+import { authorize } from "./index.js";
+import { readPage, saveDocument, submitDocument } from "./documents.js";
+export const pageRoutes = Object.entries(pages).flatMap(([k, def]) => {
+  const path = "/pay/pages/" + k,
+    read = "pay.payroll.view",
+    write = "pay.payroll.create";
+  return [
+    ["get", path, read, k],
+    ["get", path + "/:id", read, k],
+    ...(def.view
+      ? []
+      : [
+          ["post", path, write, k],
+          ["put", path + "/:id", write, k],
+          ["post", path + "/:id/submit", write, k],
+        ]),
+  ];
+});
+export function mountPages(api, deps) {
+  for (const [method, path, permission, k] of pageRoutes)
+    api[method](path, (req, res) => {
+      const a = req.actor,
+        b = req.body,
+        id = req.params.id;
+      authorize(deps, a, permission);
+      res.set("Cache-Control", "no-store");
+      if (method === "get") {
+        const data = readPage(deps, a, k, req.query, id);
+        return res.json({
+          data,
+          ...(id
+            ? {}
+            : {
+                page: {
+                  page: 1,
+                  size: data.rows.length,
+                  total: data.rows.length,
+                },
+              }),
+        });
+      }
+      check(
+        b &&
+          req.is("application/json") &&
+          req.get("sec-fetch-site") !== "cross-site",
+        403,
+        "Invalid request",
+      );
+      const result = replay(deps, req, () => ({
+        status: 200,
+        body: {
+          data: path.endsWith("/submit")
+            ? submitDocument(deps, a, k, b, id, req.get("Idempotency-Key"))
+            : saveDocument(deps, a, k, b, id),
+        },
+      }));
+      res.status(result.status).json(result.body);
+    });
+}

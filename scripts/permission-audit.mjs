@@ -1,3 +1,4 @@
+import {pageRoutes} from "../src/server/modules/pay/routes.js";
 import {payHomePath} from "../src/server/modules/pay/home.js";
 import {opsRoutes} from "../src/server/modules/ops/index.js";
 import {updateRoutes} from "../src/server/modules/updates/index.js";
@@ -75,7 +76,7 @@ const expected = new Set(["get /health", "get " + previewPath]);
 assert.ok(Object.hasOwn(baseline, "proj.project.view"));
 expected.add("get " + projectPath);
 expected.add("get /ui/my-day");
-for(const [method,path,key] of [...updateRoutes,...opsRoutes]){assert.ok(baseline[key]);expected.add(method+" "+path);}
+for(const [method,path,key] of [...updateRoutes,...opsRoutes,...pageRoutes]){assert.ok(baseline[key]);expected.add(method+" "+path);}
 for(const [method,path] of agenticRoutes)expected.add(method+" "+path);
 for(const [path,key] of eventRoutes){ assert.ok(baseline[key]); expected.add("get "+path); }
 assert.ok(Object.hasOwn(baseline, payView));

@@ -1,3 +1,5 @@
+import { mountPages } from "./routes.js";
+import { documentResolvers } from "./documents.js";
 import { payHomePath, payrollHome } from "./home.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
@@ -77,6 +79,7 @@ export function withPay(deps) {
     ...deps,
     workflowResolvers: {
       ...deps.workflowResolvers,
+      ...documentResolvers(deps),
       HR_PAYROLL: resolver("HR_PAY", "wages"),
       PAY_OVERTIME: resolver("STANDARD_PROJECT_NO_MONEY", "overtime"),
     },
@@ -85,8 +88,9 @@ export function withPay(deps) {
 export const pay = {
   code: "pay",
   routePrefix: "/pay",
-  tables: ["pay_periods", "pay_items"],
+  tables: ["pay_periods", "pay_items", "pay_documents"],
   mount(api, deps) {
+    mountPages(api, deps);
     api.get(payHomePath, (req, res) =>
       res
         .set("Cache-Control", "no-store")
