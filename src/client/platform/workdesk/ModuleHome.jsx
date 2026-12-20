@@ -136,6 +136,7 @@ function Dashboard({
     <>
       <div className="heading">
         <h1>{t(config.titleKey)}</h1>
+        {config.headerMenu}
         <div className="nonphone">{action}</div>
       </div>
       {inbox}

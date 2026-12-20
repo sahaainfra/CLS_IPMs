@@ -1,3 +1,9 @@
+import {
+  componentAccess,
+  history,
+  listComponents,
+  revise,
+} from "./components.js";
 import { payslipPdf } from "./payslipPdf.js";
 import { noBank, runWarnings } from "./bank.js";
 import { myPayslips } from "./slips.js";
@@ -29,13 +35,25 @@ pageRoutes.push(
   ["get", "/pay/no-bank", "pay.payroll.view", "no-bank"],
 );
 pageRoutes.push(["get", "/pay/my-payslips/:id/pdf", "ui.home.view", "pdf"]);
+pageRoutes.push(
+  ["get", "/pay/components", "mdm.record.view", "master"],
+  [
+    "get",
+    "/pay/components/:id/history",
+    "mdm.record.view",
+    "component-history",
+  ],
+  ["post", "/pay/components/:id/revisions", "pay.payroll.create", "revise"],
+);
 export function mountPages(api, deps) {
   for (const [method, path, permission, k] of pageRoutes)
     api[method](path, async (req, res) => {
       const a = req.actor,
         b = req.body,
         id = req.params.id;
-      authorize(deps, a, permission);
+      if (k === "revise") componentAccess(deps, a, id, b?.projectId, true);
+      else if (k !== "master" && k !== "component-history")
+        authorize(deps, a, permission);
       res.set("Cache-Control", "no-store");
       if (k === "pdf") {
         const { fileName, bytes } = await payslipPdf(
@@ -48,13 +66,17 @@ export function mountPages(api, deps) {
       }
       if (method === "get") {
         const data =
-          k === "no-bank"
-            ? noBank(deps, a, req.query.projectId)
-            : k === "warnings"
-              ? runWarnings(deps, a, id, req.query.group)
-              : k === "my-payslips"
-                ? myPayslips(deps, a, req.query.projectId, id)
-                : readPage(deps, a, k, req.query, id);
+          k === "master"
+            ? listComponents(deps, a, req.query)
+            : k === "component-history"
+              ? history(deps, a, id, req.query.projectId)
+              : k === "no-bank"
+                ? noBank(deps, a, req.query.projectId)
+                : k === "warnings"
+                  ? runWarnings(deps, a, id, req.query.group)
+                  : k === "my-payslips"
+                    ? myPayslips(deps, a, req.query.projectId, id)
+                    : readPage(deps, a, k, req.query, id);
         return res.json({
           data,
           ...(id
@@ -78,9 +100,12 @@ export function mountPages(api, deps) {
       const result = replay(deps, req, () => ({
         status: 200,
         body: {
-          data: path.endsWith("/submit")
-            ? submitDocument(deps, a, k, b, id, req.get("Idempotency-Key"))
-            : saveDocument(deps, a, k, b, id),
+          data:
+            k === "revise"
+              ? revise(deps, a, id, b)
+              : path.endsWith("/submit")
+                ? submitDocument(deps, a, k, b, id, req.get("Idempotency-Key"))
+                : saveDocument(deps, a, k, b, id),
         },
       }));
       res.status(result.status).json(result.body);

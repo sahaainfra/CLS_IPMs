@@ -1,3 +1,4 @@
+import { submitComponent } from "../../src/server/modules/pay/components.js";
 import { withPay } from "../../src/server/modules/pay/index.js";
 import { submitDocument } from "../../src/server/modules/pay/documents.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
@@ -19,6 +20,94 @@ export function seedPayPages(db, config) {
     ["LVR-A", "E1001", 4800000],
     ["NH44-B", "E2001", 4200000],
   ]) {
+    const deps = withPay({ db, config }),
+      flow = workflow(deps);
+    const user = (login) =>
+      identity(
+        db,
+        db
+          .prepare("SELECT * FROM iam_users WHERE company_id='CLS' AND login=?")
+          .get(login),
+      );
+    const definitions = [
+      ["BASIC", "Basic", "earning", "fixed", true, true, true, true],
+      ["DA", "Dearness allowance", "earning", "% of", true, true, true, true],
+      [
+        "HRA",
+        "House rent allowance",
+        "earning",
+        "% of",
+        true,
+        false,
+        true,
+        true,
+      ],
+      [
+        "OT",
+        "Overtime",
+        "earning",
+        "attendance-based",
+        true,
+        false,
+        true,
+        true,
+      ],
+      ["PF", "Provident fund", "deduction", "% of"],
+      ["ESI", "Employee state insurance", "deduction", "% of"],
+      ["PT", "Professional tax", "deduction", "formula"],
+      ["EPF", "Employer PF", "employer contribution", "% of"],
+      ["EESI", "Employer ESI", "employer contribution", "% of"],
+    ];
+    for (const [
+      i,
+      [
+        code,
+        name,
+        type,
+        calculation,
+        taxable = false,
+        pfWage = false,
+        esiWage = false,
+        pt = false,
+      ],
+    ] of definitions.entries()) {
+      if (
+        db
+          .prepare(
+            "SELECT 1 FROM pay_components WHERE company_id=? AND project_id=? AND code=?",
+          )
+          .get(maker.companyId, projectId, code)
+      )
+        continue;
+      const pending = submitComponent(deps, maker, projectId, {
+        code,
+        name,
+        type,
+        calculation,
+        taxable,
+        pfWage,
+        esiWage,
+        pt,
+        order: i + 1,
+        active: true,
+        effectiveFrom: "2026-01-01",
+      });
+      const key = "demo-component-" + projectId + "-" + code;
+      const hr = flow.transition(
+        user("suresh.k"),
+        pending.taskId,
+        "act",
+        { action: "approve" },
+        key + "-hr",
+      );
+      flow.transition(
+        user("ravi.s"),
+        hr.taskId,
+        "act",
+        { action: "approve" },
+        key + "-dir",
+      );
+    }
     const add = (k, title, details, effectiveOn = "2026-12-01", key = k) => {
       const id = "DEMO-" + projectId + "-" + key;
       if (!db.prepare("SELECT 1 FROM pay_documents WHERE id=?").get(id))
@@ -99,15 +188,6 @@ export function seedPayPages(db, config) {
       amountPaise: 1200000,
       reference: "Evidence " + projectId,
     });
-    const deps = withPay({ db, config }),
-      flow = workflow(deps);
-    const user = (login) =>
-      identity(
-        db,
-        db
-          .prepare("SELECT * FROM iam_users WHERE company_id='CLS' AND login=?")
-          .get(login),
-      );
     const key = "november-staff",
       id = "DEMO-" + projectId + "-" + key;
     if (!db.prepare("SELECT 1 FROM pay_documents WHERE id=?").get(id)) {

@@ -10,6 +10,7 @@
 | ff.hr.p0701 | modules/hr/index.js | OFF | ON | ON | ON | OFF | OFF |
 | ff.pay.p0801 | Payroll register | OFF | ON | ON | ON | OFF | OFF |
 | ff.pay.pack59 | Telugu payslip PDF | OFF | ON | ON | ON | OFF | OFF |
+| ff.mdm.p16608 | Pay components master | OFF | ON | ON | ON | OFF | OFF |
 | ff.ui.p0311 | My Day | OFF | ON | ON | ON | OFF | OFF |
 | ff.ui.p0313 | My profile | OFF | ON | ON | ON | OFF | OFF |
 | ff.hr.p0702 | Leave cover | OFF | ON | ON | ON | OFF | OFF |

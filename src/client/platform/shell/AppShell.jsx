@@ -1,3 +1,5 @@
+import {masterPath} from "../../../shared/payComponents";
+const CommonMasterPage=lazy(()=>import("../../modules/mdm/CommonMasterPage"));
 import {lazy,Suspense} from "react";
 import {payPages} from "../../modules/pay";
 const Slips=lazy(()=>import("../../modules/pay/Slips"));
@@ -572,6 +574,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           t={text}
         />
       );
+    if(actor && path===masterPath)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><CommonMasterPage key={key+scope} {...{actor,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && path===payPages[0].path)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayHomePage {...{actor,route,go,access,choose,follow,hasPath}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && path==="/payroll/my-payslips")return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><Slips {...{actor,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && payPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayPages key={path+scope} {...{actor,route,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
@@ -920,7 +923,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           {!home && path !== "/my-day" && path !== chat && (
             <div className="crumb">
               <button onClick={() => go("/home")}>Home</button> /{" "}
-              {({"/pay/home":actor?.language==="te"?"జీతాలు":"Payroll","/admin/super":actor?.language==="te"?"సూపర్ అడ్మిన్":"Super Admin","/admin/it-requisitions":actor?.language==="te"?"ఐటీ అభ్యర్థనలు":"IT requisitions","/admin/backups":actor?.language==="te"?"బ్యాకప్‌లు":"Backups","/me":actor?.language==="te"?"నా వివరాలు":"My profile","/hr/cover":actor?.language==="te"?"సెలవు బాధ్యతలు":"Leave cover","/mis-close":actor?.language==="te"?"ఎంఐఎస్ ముగింపు":"MIS close"})[path] || (path.startsWith("/payroll/")?"Payroll":null) || hrActive?.label ||
+              {({[masterPath]:actor?.language==="te"?"జీత అంశాలు":"Pay components","/pay/home":actor?.language==="te"?"జీతాలు":"Payroll","/admin/super":actor?.language==="te"?"సూపర్ అడ్మిన్":"Super Admin","/admin/it-requisitions":actor?.language==="te"?"ఐటీ అభ్యర్థనలు":"IT requisitions","/admin/backups":actor?.language==="te"?"బ్యాకప్‌లు":"Backups","/me":actor?.language==="te"?"నా వివరాలు":"My profile","/hr/cover":actor?.language==="te"?"సెలవు బాధ్యతలు":"Leave cover","/mis-close":actor?.language==="te"?"ఎంఐఎస్ ముగింపు":"MIS close"})[path] || (path.startsWith("/payroll/")?"Payroll":null) || hrActive?.label ||
                 active?.label ||
                 page?.name ||
                 target?.labelKey ||

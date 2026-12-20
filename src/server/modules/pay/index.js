@@ -1,3 +1,4 @@
+import { componentOwner, entityType } from "./components.js";
 import { mountPages } from "./routes.js";
 import { documentResolvers } from "./documents.js";
 import { payHomePath, payrollHome } from "./home.js";
@@ -75,11 +76,14 @@ export function withPay(deps) {
       },
     };
   }
+  const owner = componentOwner(deps);
   return {
     ...deps,
+    revisionResolvers: { ...deps.revisionResolvers, [entityType]: owner },
     workflowResolvers: {
       ...deps.workflowResolvers,
       ...documentResolvers(deps),
+      [entityType]: owner,
       HR_PAYROLL: resolver("HR_PAY", "wages"),
       PAY_OVERTIME: resolver("STANDARD_PROJECT_NO_MONEY", "overtime"),
     },
@@ -88,7 +92,13 @@ export function withPay(deps) {
 export const pay = {
   code: "pay",
   routePrefix: "/pay",
-  tables: ["pay_periods", "pay_items", "pay_documents"],
+  tables: [
+    "pay_periods",
+    "pay_items",
+    "pay_documents",
+    "pay_components",
+    "pay_run_components",
+  ],
   mount(api, deps) {
     mountPages(api, deps);
     api.get(payHomePath, (req, res) =>

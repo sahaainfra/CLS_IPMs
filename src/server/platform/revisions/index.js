@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { can } from "../authz/index.js";
 import { workflow } from "../workflow/service.js";
 import { isEnabled } from "../../modules/core/flags.js";
-import { valid, check } from "../../modules/eng/validators.js";
+import { valid, check, validDocumentType } from "../../modules/eng/validators.js";
 import { register, changes, snapshot, fingerprint } from "./repository.js";
 
 const openStatuses = ["DRAFT", "SUBMITTED", "RETURNED"];
@@ -19,7 +19,7 @@ export function revisions(deps) {
       404,
       "Revisions disabled",
     );
-    check(valid(type) && /^[A-Z][A-Z0-9_]+$/.test(type));
+    check(validDocumentType(type));
     const owner = revisionResolvers[type];
     check(
       owner &&
@@ -265,7 +265,7 @@ export function revisions(deps) {
       {
         docType: r.entity_type,
         docId: r.record_id,
-        docNo: r.record_id,
+        docNo: summary.docNo ?? r.record_id,
         projectId: r.project_id ?? "@company",
         amount: summary.amount,
         amountChange,

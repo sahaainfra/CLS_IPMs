@@ -1,3 +1,4 @@
+import { runComponents } from "./components.js";
 import { payable, paymentCheck } from "./bank.js";
 import { randomUUID } from "node:crypto";
 import { pages, fields, formatField } from "../../../shared/payPages.js";
@@ -229,7 +230,15 @@ function record(s, r) {
       .find((x) => JSON.parse(x.details).employee === details.employee);
     if (previous) variance = r.amount_paise - previous.amount_paise;
   }
-  return { ...r, details, variance, docType: docType(r.kind) };
+  return {
+    ...r,
+    ...(["runs", "wage-runs"].includes(r.kind)
+      ? { componentVersions: runComponents(s, r) }
+      : {}),
+    details,
+    variance,
+    docType: docType(r.kind),
+  };
 }
 export function readPage(deps, a, k, q, id) {
   authorize(deps, a, payView);
@@ -415,6 +424,10 @@ export function documentResolvers(deps) {
                     " · " +
                     formatField(pages[k].fields[key], value),
                 ),
+                ...runComponents(
+                  store(deps, { companyId: d.company_id }),
+                  r,
+                ).map((x) => x.code + " · " + x.name + " · Rev " + x.revNo),
                 ...(k === "statutory" ? ["Confirm with tax adviser"] : []),
               ],
             };
@@ -431,6 +444,12 @@ export function documentResolvers(deps) {
                 s.find(table, r.source_id),
                 JSON.parse(r.details).method,
               );
+            if (r.state === "DRAFT" && d.status === "SUBMITTED")
+              for (const component of runComponents(s, r))
+                s.save("pay_run_components", {
+                  run_id: r.id,
+                  component_record_id: component.recordId,
+                });
             s.save(table, { state: d.status }, r);
             if (
               d.status === "APPROVED" &&

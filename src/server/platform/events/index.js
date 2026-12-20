@@ -32,7 +32,7 @@ export const eventTypes = { define: defineEvent };
 defineEvent("core.revision.approved", { module: "core" });
 const known = (name) =>
   definitions.has(name) ||
-  /^workflow\.[A-Z][A-Z0-9_]*\.(submit|resubmit|approve|approved|acknowledge|return|reject|withdraw)$/.test(
+  /^workflow\.(?:[A-Z][A-Z0-9_]*|pay\.component)\.(submit|resubmit|approve|approved|acknowledge|return|reject|withdraw)$/.test(
     name,
   );
 export function on(name, fn) {
@@ -198,7 +198,7 @@ export function dispatch(deps, actor, message, payload, instance) {
             approver,
             row,
             "APPROVED",
-            { HR_PAYROLL: "pay", PAY_OVERTIME: "pay" }[type] ??
+            { "pay.component": "pay", HR_PAYROLL: "pay", PAY_OVERTIME: "pay" }[type] ??
               type.split("_")[0].toLowerCase(),
           );
       });

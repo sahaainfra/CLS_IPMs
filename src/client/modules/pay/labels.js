@@ -1,5 +1,7 @@
 import { words } from "../updates/labels";
 const labels = {
+  "Payroll menu": "జీతాల మెనూ",
+  "Pay components list": "జీత అంశాల జాబితా",
   "Not verified": "ధృవీకరించలేదు",
   "No account": "ఖాతా లేదు",
   "Pay in cash": "నగదు చెల్లించండి",

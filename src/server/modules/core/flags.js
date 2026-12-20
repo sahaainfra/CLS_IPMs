@@ -13,6 +13,7 @@ export const flags = [
   "ff.hr.p0701",
   "ff.pay.p0801",
   "ff.pay.pack59",
+  "ff.mdm.p16608",
   "ff.workflow.protocol",
   "ff.core.revisions",
   "ff.core.files",

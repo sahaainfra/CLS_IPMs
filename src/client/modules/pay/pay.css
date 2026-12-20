@@ -118,3 +118,28 @@
 .paySlips article button {
   margin-top: 6px;
 }
+.payHome .payMenu {
+  position: relative;
+  margin-inline-start: auto;
+}
+.payMenu summary {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+.payMenu summary::-webkit-details-marker {
+  display: none;
+}
+.payMenu a.panel {
+  position: absolute;
+  right: 0;
+  z-index: 3;
+  width: max-content;
+  min-height: 44px;
+  max-width: 60vw;
+  padding: var(--panel-inset);
+  color: var(--text-link);
+  box-shadow: 0 var(--section-gap) var(--panel-inset) var(--edge);
+}

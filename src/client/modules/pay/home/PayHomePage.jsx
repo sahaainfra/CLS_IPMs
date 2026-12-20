@@ -1,3 +1,5 @@
+import { Ellipsis } from "lucide-react";
+import { masterPath } from "../../../../shared/payComponents";
 import { MissingAccounts } from "../Bank";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
 import { useModuleHome } from "../../../platform/workdesk/useModuleHome";
@@ -73,9 +75,32 @@ export default function PayHomePage(props) {
     return <MissingAccounts {...{ actor, route, t, go }} />;
   if (route.tab === "record" || route.q)
     return <Source {...{ route, go, t }} />;
-  const config = hasPath("/payroll/runs")
-    ? homeConfig
-    : { ...homeConfig, mainAction: null };
+  const config = {
+    ...homeConfig,
+    mainAction: hasPath("/payroll/runs") ? homeConfig.mainAction : null,
+    headerMenu: hasPath(masterPath) && (
+      <details
+        className="payMenu"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") e.currentTarget.open = false;
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget))
+            e.currentTarget.open = false;
+        }}
+      >
+        <summary aria-label={t("Payroll menu")}>
+          <Ellipsis />
+        </summary>
+        <a
+          className="panel"
+          href={"#" + masterPath + "?project=" + (route.project || "all")}
+        >
+          {t("Pay components list")}
+        </a>
+      </details>
+    ),
+  };
   return (
     <div className="payHome">
       <ScopedHome

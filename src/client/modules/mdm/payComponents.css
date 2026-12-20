@@ -1,0 +1,107 @@
+.payMaster .masterTools,
+.payMaster .componentFields {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.payMaster .masterTools {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+.payMaster .componentSearch {
+  position: relative;
+}
+.payMaster .componentSearch svg {
+  position: absolute;
+  inset-inline-start: var(--panel-inset);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.frame .payMaster .componentSearch input {
+  padding-inline-start: calc(18px + 2 * var(--panel-inset));
+}
+.payMaster .masterList article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding-inline: var(--panel-inset);
+}
+.payMaster .masterList article + article {
+  border-top: 1px solid var(--edge);
+}
+.frame .payMaster .masterName {
+  grid-column: 1 / -1;
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--section-gap);
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+  text-align: start;
+}
+.payMaster .masterName:hover strong {
+  text-decoration: underline;
+}
+.payMaster .tag {
+  text-align: center;
+  font-size: 0.875em;
+  font-weight: 700;
+}
+.payMaster .masterMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  align-items: center;
+  font-size: 0.875rem;
+}
+.payMaster .masterMeta .muted {
+  font-size: inherit;
+}
+.payMaster .isActive {
+  color: var(--good);
+  font-weight: 600;
+}
+.frame .payMaster .masterList a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--section-gap);
+  color: var(--text-link);
+  font-size: 0.875rem;
+  padding-inline-start: var(--section-gap);
+}
+.payMaster .componentSwitches,
+.payMaster .componentSwitches label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.payMaster .componentSwitches label {
+  min-height: 44px;
+}
+.frame .payMaster .componentSwitches input {
+  width: auto;
+  min-width: auto;
+  min-height: auto;
+}
+@media (min-width: 768px) {
+  .payMaster .masterList article {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
+    gap: var(--panel-inset);
+    padding-block: calc(var(--section-gap) / 2);
+  }
+  .frame .payMaster .masterName {
+    grid-column: auto;
+  }
+}
+@media (max-width: 767px) {
+  .payMaster .masterMeta {
+    display: grid;
+    gap: 0;
+  }
+  .frame .payMaster .masterList a {
+    max-width: 61vw;
+  }
+}
