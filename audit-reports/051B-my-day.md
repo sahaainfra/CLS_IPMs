@@ -64,4 +64,4 @@ The migration pair is `migrations/20261220050000_ui_my_day.up.sql` and `migratio
 
 [my-day-768](fresh-ui/051B/my-day-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
