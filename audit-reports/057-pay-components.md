@@ -78,4 +78,4 @@ The master records calculation methods and tax applicability. Payroll keeps its 
 
 ![Desktop master at 1280 px](fresh-ui/057/pay-components-1280.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
