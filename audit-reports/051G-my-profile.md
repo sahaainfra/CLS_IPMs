@@ -73,4 +73,4 @@ Each table includes id, company_id, created_at, created_by, updated_at, updated_
 
 [my-profile-768](fresh-ui/051G/my-profile-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

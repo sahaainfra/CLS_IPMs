@@ -93,4 +93,4 @@ Each table includes id, company_id, created_at, created_by, updated_at, updated_
 
 [approval-upgrades-768](fresh-ui/051E/approval-upgrades-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

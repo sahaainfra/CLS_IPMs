@@ -83,4 +83,4 @@ Each table includes id, company_id, created_at, created_by, updated_at, updated_
 
 [mis-close-768](fresh-ui/051I/mis-close-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

@@ -16,7 +16,7 @@
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **331 method and path pairs** across **132 tables** from **52 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The latest visual review covers 051E through 051I and awaits the owner.
+The seeded app registers **331 method and path pairs** across **132 tables** from **52 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review for 051E through 051I.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
