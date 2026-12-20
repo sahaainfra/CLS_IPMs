@@ -121,6 +121,7 @@ export function seedPayPages(db, config) {
         "November salary",
         {
           employee: linked.person_code,
+          mode: "Cash against receipt",
           monthlyPaise,
           paidDaysMilli: 30000,
           periodDays: 30,
@@ -151,6 +152,40 @@ export function seedPayPages(db, config) {
         "act",
         { action: "approve" },
         id + "-dir",
+      );
+    }
+    const codes =
+      projectId === "LVR-A"
+        ? ["E1002", "E1007", "E1012"]
+        : ["E2002", "E2007", "E2012", "E2017", "W2022", "W2027"];
+    for (const code of codes) {
+      const worker = code.startsWith("W");
+      add(
+        worker ? "wage-runs" : "runs",
+        "Check bank account · " + code,
+        worker
+          ? {
+              worker: code,
+              startOn: "2026-12-01",
+              muster: "MR-" + code,
+              paidDaysMilli: 10000,
+              dailyPaise: 90000,
+              overtimeMilli: 0,
+              overtimeRatePaise: 0,
+              deductionsPaise: 0,
+            }
+          : {
+              employee: code,
+              monthlyPaise,
+              periodDays: 31,
+              paidDaysMilli: 30000,
+              extrasPaise: 0,
+              deductionsPaise: 0,
+              varianceLimitPaise: 50000,
+              holdReason: code === "E1002" ? "Review attendance" : null,
+            },
+        "2026-12-14",
+        "bank-" + code,
       );
     }
     const structure = "Site staff";

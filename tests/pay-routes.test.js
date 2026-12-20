@@ -182,3 +182,29 @@ test("My Payslips requires an employee link and never reveals another employee's
   await unlinked(url, "GET", undefined, 403);
   assert.equal((await other(url)).rows.length, 0);
 });
+test("own letterhead downloads are logged, respect language settings and reject another employee", async () => {
+  advance(16 * 60 * 1000);
+  const me = await login("swathi.g"),
+    other = await login("suresh.k");
+  const { rows, languages } = await me("pay/my-payslips");
+  assert.deepEqual(languages, ["en", "hi", "te"]);
+  const url = "pay/my-payslips/" + rows[0].id + "/pdf?lang=";
+  await other(url + "en", "GET", undefined, 403);
+  for (const lang of languages) {
+    const bytes = await me(url + lang);
+    assert.equal(bytes.toString("ascii", 0, 4), "%PDF");
+  }
+  assert.equal(
+    db
+      .prepare(
+        "SELECT count(*) n FROM core_report_signoffs WHERE report_key='pay-payslip' AND generated_by='CLS:swathi.g'",
+      )
+      .get().n,
+    3,
+  );
+  db.exec(
+    "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.pay.pack59' AND scope='company'",
+  );
+  assert.deepEqual((await me("pay/my-payslips")).languages, ["en", "hi"]);
+  await me(url + "te", "GET", undefined, 422);
+});

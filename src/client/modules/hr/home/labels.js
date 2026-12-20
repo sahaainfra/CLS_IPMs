@@ -406,6 +406,7 @@ const te = {
   "ID proof": "గుర్తింపు పత్రం",
   "Address proof": "చిరునామా రుజువు",
   Photo: "ఫోటో",
+  "Last four digits":"చివరి నాలుగు అంకెలు","Photo of passbook":"పాస్‌బుక్ ఫోటో",
   "Bank account": "బ్యాంకు ఖాతా",
   Verified: "ధృవీకరించారు",
   Missing: "లేదు",

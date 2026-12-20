@@ -1,3 +1,4 @@
+import { isEnabled } from "../core/flags.js";
 import { can } from "../../platform/authz/index.js";
 import { store } from "../updates/store.js";
 import { check } from "../eng/validators.js";
@@ -59,5 +60,15 @@ export function myPayslips(deps, a, project, id) {
     check(rows.length === 1, 403, "Payslip unavailable");
     return rows[0];
   }
-  return { rows };
+  return {
+    rows,
+    languages: isEnabled(
+      deps.db,
+      "ff.pay.pack59",
+      deps.config.mode,
+      a.companyId,
+    )
+      ? ["en", "hi", "te"]
+      : ["en", "hi"],
+  };
 }

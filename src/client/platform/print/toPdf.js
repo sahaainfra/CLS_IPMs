@@ -19,7 +19,8 @@ export function layout(doc) {
   }));
 }
 const mm = 72 / 25.4;
-function draw(doc, { rows, w, h, last, footer }, pdf, fonts, lib) {
+function draw(doc, { rows, w, h, last, footer }, pdf, fonts, lib, faces) {
+  const faceKeys=new Map();
   const style = resolveStandard(doc.printSettings);
   const page = pdf.addPage([w * mm, h * mm]);
   const xAt = (x) => (x + style.margin) * mm;
@@ -68,7 +69,11 @@ function draw(doc, { rows, w, h, last, footer }, pdf, fonts, lib) {
               ? 2
               : 0
         ];
-      return { run, font, width: font.widthOfTextAtSize(run, 1) };
+      // Indic ligatures need the shaped advance and mark offsets. PDF viewers
+      // otherwise substitute the default width for glyphs outside the cmap.
+      const face=faces[fonts.indexOf(font)];
+      const shaped=face?.layout(run);
+      return { run, font, shaped, em:face?.unitsPerEm, width:shaped?shaped.advanceWidth/face.unitsPerEm:font.widthOfTextAtSize(run, 1) };
     });
     const length = pieces.reduce((sum, p) => sum + p.width, 0);
     const actual = Math.min(size, max / (length || 1));
@@ -97,7 +102,18 @@ function draw(doc, { rows, w, h, last, footer }, pdf, fonts, lib) {
         ]),
       );
     for (const p of pieces) {
-      page.drawText(p.run, {
+      if(p.shaped){
+        if(!faceKeys.has(p.font)) faceKeys.set(p.font,page.node.newFontDictionary(p.font.name,p.font.ref));
+        const scale=actual*mm/p.em;
+        let left=xAt(x);
+        const ops=[lib.pushGraphicsState(),lib.beginText(),lib.setFillingColor(color(style.ink)),lib.setFontAndSize(faceKeys.get(p.font),actual*mm)];
+        for(const [i,glyph] of p.shaped.glyphs.entries()){
+          const pos=p.shaped.positions[i];
+          ops.push(lib.setTextMatrix(1,0,0,1,left+scale*pos.xOffset,yAt(y)+scale*pos.yOffset),lib.showText(lib.PDFHexString.of(glyph.id.toString(16).padStart(4,"0"))));
+          left+=pos.xAdvance*scale;
+        }
+        page.pushOperators(...ops,lib.endText(),lib.popGraphicsState());
+      }else page.drawText(p.run, {
         font: p.font,
         x: xAt(x),
         y: yAt(y),
@@ -248,7 +264,9 @@ export async function toPdf(doc, fontData) {
       },
     };
   try {
-    for (const page of layout(doc)) draw(doc, page, pdf, fonts, lib);
+    // The Latin subset uses PDF-lib's own mapping. Indic faces are embedded in full.
+    const faces=bytes.map((b,i)=>i?fontkit.create(b):null);
+    for (const page of layout(doc)) draw(doc, page, pdf, fonts, lib,faces);
   } finally {
     if (!runtime) delete globalThis.regeneratorRuntime;
   }

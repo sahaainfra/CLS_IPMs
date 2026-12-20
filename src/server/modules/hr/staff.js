@@ -234,6 +234,7 @@ export function readStaff(deps, actor, action, query, id) {
         return {
           ...r,
           canAttach,
+          canAddBank:canAttach||(can(actor,"pay.payroll.create",{projectId:code}) && can(actor,"core.file.attach",{projectId:code}) && isEnabled(db,"ff.pay.p0801",deps.config.mode,company)&&isEnabled(db,"ff.core.files",deps.config.mode,company)),
           job: r.trade || r.designation || "Without designation",
         };
       });

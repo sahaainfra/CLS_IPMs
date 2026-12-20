@@ -57,6 +57,7 @@ export function permissions(deps) {
     authorize(actor, permission, rule.projectId ?? null);
     if (action === "attach" || action === "remove") {
       check(rule.canAttach === true, 403, "Cannot modify record files");
+      if(kind && rule.attachmentKinds) check(rule.attachmentKinds.includes(kind),403,"Document type denied");
       if (action === "remove")
         check(rule.canRemove !== false, 403, "Cannot remove record files");
       if (rule.approved) {

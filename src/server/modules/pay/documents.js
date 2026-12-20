@@ -1,3 +1,4 @@
+import { payable, paymentCheck } from "./bank.js";
 import { randomUUID } from "node:crypto";
 import { pages, fields, formatField } from "../../../shared/payPages.js";
 import { check, valid } from "../eng/validators.js";
@@ -61,7 +62,7 @@ function validate(s, k, p, day, input, submit, id) {
   );
   const details = {};
   for (const [name, type] of Object.entries(pages[k].fields)) {
-    const v = input[name];
+    const v = input[name] ?? (name === "mode" ? "Bank transfer" : null);
     if (
       (String(type).startsWith("optional") ||
         type === "rate" ||
@@ -172,7 +173,7 @@ function validate(s, k, p, day, input, submit, id) {
     check(!submit || d.source, 422, "Select an approved run");
     if (d.source) {
       const source = s.one(
-        "SELECT id,amount_paise,effective_on FROM pay_documents WHERE company_id=? AND project_id=? AND kind IN ('runs','wage-runs') AND state='APPROVED' AND deleted_at IS NULL AND doc_no=?",
+        "SELECT id,amount_paise,effective_on,details,state,project_id FROM pay_documents WHERE company_id=? AND project_id=? AND kind IN ('runs','wage-runs') AND state='APPROVED' AND deleted_at IS NULL AND doc_no=?",
         s.c,
         p,
         d.source,
@@ -192,6 +193,7 @@ function validate(s, k, p, day, input, submit, id) {
         409,
         "Payment already requested",
       );
+      paymentCheck(s, p, source, d.method);
       source_id = source.id;
       amount = source.amount_paise;
     }
@@ -288,9 +290,17 @@ export function readPage(deps, a, k, q, id) {
               s.c,
               p,
             )
-            .map(({ details, ...r }) => {
+            .flatMap(({ details, ...r }) => {
               const d = JSON.parse(details);
-              return { ...r, person: d.employee || d.worker };
+              return payable(s, p, d)
+                ? [
+                    {
+                      ...r,
+                      person: d.employee || d.worker,
+                      method: d.mode || "Bank transfer",
+                    },
+                  ]
+                : [];
             }),
         )
       : [];
@@ -414,6 +424,13 @@ export function documentResolvers(deps) {
               r = s.find(table, d.doc_id);
             if (["SUBMITTED", "APPROVED"].includes(d.status))
               ensureOpen(s, r.project_id, r.effective_on);
+            if (k === "posting" && ["SUBMITTED", "APPROVED"].includes(d.status))
+              paymentCheck(
+                s,
+                r.project_id,
+                s.find(table, r.source_id),
+                JSON.parse(r.details).method,
+              );
             s.save(table, { state: d.status }, r);
             if (
               d.status === "APPROVED" &&

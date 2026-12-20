@@ -152,6 +152,7 @@ for (const [path, permission] of homeRoutes) {
 console.log(homeRoutes.length, "UI home routes checked");
 for (const [method, path] of reportRoutes)
   expected.add(method + " /core/" + path);
+console.log(expected.size,"registered method and path pairs");
 for (const layer of router.stack) {
   const route = layer.route; if(!route)continue;
   for (const method of Object.keys(route.methods))

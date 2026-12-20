@@ -6,6 +6,36 @@ import "../updates/updates.css";
 import "./pay.css";
 const money = (v) => formatField("money", v);
 export default function Slips({ actor, scope }) {
+  const [lang, choose] = useState("en"),
+    [busy, setBusy] = useState(false),
+    [failure, fail] = useState("");
+  async function download(id) {
+    setBusy(true);
+    fail("");
+    try {
+      const res = await fetch(
+        "/api/v1/pay/my-payslips/" +
+          encodeURIComponent(id) +
+          "/pdf?lang=" +
+          lang,
+        { cache: "no-store" },
+      );
+      if (
+        !res.ok ||
+        !res.headers.get("content-type")?.includes("application/pdf")
+      )
+        throw Error();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(await res.blob());
+      a.download = "payslip-" + lang + ".pdf";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    } catch {
+      fail(id);
+    } finally {
+      setBusy(false);
+    }
+  }
   const t = payText(actor.language),
     [count, refresh] = useState(0);
   const { data, error } = useServerData(
@@ -18,6 +48,18 @@ export default function Slips({ actor, scope }) {
   return (
     <section className="updates payBook paySlips">
       <h1>{t("My Payslips")}</h1>
+      {data && (
+        <label>
+          {t("PDF language")}
+          <select value={lang} onChange={(e) => choose(e.target.value)}>
+            {data.languages.map((k) => (
+              <option key={k} value={k}>
+                {{ en: "English", hi: "हिन्दी", te: "తెలుగు" }[k]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {error ? (
         <div role="alert">
           {error.message}
@@ -54,6 +96,13 @@ export default function Slips({ actor, scope }) {
                 <b>{money(value)}</b>
               </div>
             ))}
+            <button
+              disabled={busy}
+              className="primary"
+              onClick={() => download(r.id)}
+            >
+              {t(failure === r.id ? "Try again" : "Download")}
+            </button>
           </details>
         ))
       )}

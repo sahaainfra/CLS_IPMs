@@ -33,6 +33,10 @@ export async function login(user) {
         body: JSON.stringify(body),
       },
     );
+    if (res.headers.get("content-type")?.includes("application/pdf")) {
+      assert.equal(res.status, status);
+      return Buffer.from(await res.arrayBuffer());
+    }
     const json = await res.json();
     assert.equal(
       res.status,

@@ -13,6 +13,15 @@ everySize("Payroll registers", async (page, w) => {
     const rows = view.locator(".payRow");
     await expect(rows.first()).toContainText("LVR-A");
     await expect(rows.last()).toContainText("NH44-B");
+    if (k === "runs") {
+      await rows.filter({ hasText: "E1002" }).first().click();
+      const warnings = view.locator(".payWarnings:visible");
+      await expect(warnings).toContainText("No bank account · 1");
+      await warnings.getByRole("button", { name: /No bank account/ }).click();
+      await expect(warnings.locator("small")).toHaveCount(1);
+      await noOverflow(page);
+      await bigEnough(page);
+    }
     await rows.last().click();
     await expect(view.locator(".payDetail:visible")).toContainText("NH44-B");
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -67,6 +76,14 @@ everySize("Payroll registers", async (page, w) => {
   await expect(slips).toHaveCount(2);
   await slips.first().locator("summary").click();
   await expect(slips.first()).toContainText("Gross pay");
+  await page.getByLabel("PDF language").selectOption("te");
+  const download = page.waitForEvent("download");
+  await slips.first().getByRole("button", { name: "Download" }).click();
+  expect((await download).suggestedFilename()).toBe("payslip-te.pdf");
+  if (process.env.UPDATE_SHOTS)
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/056/my-payslips-" + w + ".png",
+    });
   for (const xl of [true, false]) {
     await page
       .locator(".frame")

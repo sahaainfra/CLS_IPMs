@@ -1,3 +1,5 @@
+import { payslipPdf } from "./payslipPdf.js";
+import { noBank, runWarnings } from "./bank.js";
 import { myPayslips } from "./slips.js";
 import { pages } from "../../../shared/payPages.js";
 import { check } from "../eng/validators.js";
@@ -22,19 +24,37 @@ export const pageRoutes = Object.entries(pages).flatMap(([k, def]) => {
 });
 for (const path of ["/pay/my-payslips", "/pay/my-payslips/:id"])
   pageRoutes.push(["get", path, "ui.home.view", "my-payslips"]);
+pageRoutes.push(
+  ["get", "/pay/runs/:id/warnings", "pay.payroll.view", "warnings"],
+  ["get", "/pay/no-bank", "pay.payroll.view", "no-bank"],
+);
+pageRoutes.push(["get", "/pay/my-payslips/:id/pdf", "ui.home.view", "pdf"]);
 export function mountPages(api, deps) {
   for (const [method, path, permission, k] of pageRoutes)
-    api[method](path, (req, res) => {
+    api[method](path, async (req, res) => {
       const a = req.actor,
         b = req.body,
         id = req.params.id;
       authorize(deps, a, permission);
       res.set("Cache-Control", "no-store");
+      if (k === "pdf") {
+        const { fileName, bytes } = await payslipPdf(
+          deps,
+          a,
+          id,
+          req.query.lang ?? req.query.language,
+        );
+        return res.attachment(fileName).type("application/pdf").send(bytes);
+      }
       if (method === "get") {
         const data =
-          k === "my-payslips"
-            ? myPayslips(deps, a, req.query.projectId, id)
-            : readPage(deps, a, k, req.query, id);
+          k === "no-bank"
+            ? noBank(deps, a, req.query.projectId)
+            : k === "warnings"
+              ? runWarnings(deps, a, id, req.query.group)
+              : k === "my-payslips"
+                ? myPayslips(deps, a, req.query.projectId, id)
+                : readPage(deps, a, k, req.query, id);
         return res.json({
           data,
           ...(id

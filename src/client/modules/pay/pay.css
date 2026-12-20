@@ -87,3 +87,23 @@
 .paySlips details {
   max-width: 42rem;
 }
+.payWarnings .chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+.payWarnings .chips button {
+  white-space: normal;
+  min-height: 44px;
+}
+.paySlips label {
+  display: grid;
+  gap: 4px;
+  max-width: 20rem;
+}
+.paySlips button,
+.paySlips select {
+  min-height: 44px;
+}
+.bankList article {
+  min-width: 0;
+}

@@ -44,9 +44,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 57);
+  assert.equal(migrateUp(db).length, 58);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 57);
+  assert.equal(migrationCount(db), 58);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +55,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 57);
+  assert.equal(migrateUp(db).length, 58);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -88,6 +88,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.ui.p0313"},
       ...hr,
       { flag: "ff.pay.p0801" },
+      { flag: "ff.pay.pack59" },
       {flag:"ff.ui.p0311"},{flag:"ff.ui.p0312"},
       workflowPage,
       revisionPage,
@@ -138,6 +139,7 @@ test("seed refusal, audit and repeatability", (t) => {
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
     29 + // final approval alerts
+    36 + // nine additional open run lines and numbering audits
     40 + // settlements, declarations and approved November payroll
     40 + // 10 wage and compliance drafts with issue, series and counter audits
     72 + // 18 draft payroll documents with issue, series and counter audits
@@ -194,7 +196,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 57 },
+    data: { status: "ok", db: "ok", migrations: 58 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

@@ -1,3 +1,4 @@
+import { MissingAccounts } from "../Bank";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
 import { useModuleHome } from "../../../platform/workdesk/useModuleHome";
 import { homeConfig, value } from "./homeConfig";
@@ -68,6 +69,8 @@ function Source({ route, t, go }) {
 export default function PayHomePage(props) {
   const { actor, route, go, hasPath } = props,
     t = payText(actor.language);
+  if (route.q === "missingAccounts")
+    return <MissingAccounts {...{ actor, route, t, go }} />;
   if (route.tab === "record" || route.q)
     return <Source {...{ route, go, t }} />;
   const config = hasPath("/payroll/runs")

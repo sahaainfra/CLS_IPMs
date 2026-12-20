@@ -449,7 +449,7 @@ export function files(deps) {
     const caption = entityType === "hr_employee" ? "" : suppliedCaption;
     const supplied = facts(input);
     const fingerprint = digest(
-      JSON.stringify([entityType, entityId, fileId, kind, caption, supplied,...(input.validTo?[input.validTo]:[])]),
+      JSON.stringify([entityType, entityId, fileId, kind, caption, supplied,...(input.validTo?[input.validTo]:[]),...(input.bankLast4?[input.bankLast4]:[])]),
     );
     return write(() => {
       const rule = access(actor, { entityType, entityId }, "attach", kind);

@@ -1,3 +1,4 @@
+import { noBank } from "./bank.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { can } from "../../platform/authz/index.js";
 import { payView, authorize, readPayroll } from "./index.js";
@@ -9,7 +10,8 @@ const steps = ["Attendance", "Calculate", "Check", "Approve", "Paid"];
 const metrics = {
   payrollPaise: "Payroll total in the current pay period",
   attendanceGaps: "Unresolved attendance gaps in the current pay period",
-  missingAccounts: "People without bank accounts in the current pay period",
+  missingAccounts:
+    "People in open bank transfer runs without a verified account",
   statutoryPaise: "PF and ESI due for the current pay period",
 };
 const status = {
@@ -32,6 +34,9 @@ export function payrollHome(deps, a, projectId = "all", launch = false) {
     c,
   ).filter((p) => can(a, payView, { projectId: p.code }));
   const data = readPayroll(deps, a, { projectId });
+  const bank = noBank(deps, a, projectId);
+  for (const row of data.periods)
+    row.missingAccounts = bank.byProject[row.projectId] || 0;
   const period =
     data.periods.find((p) => p.month <= today(deps).slice(0, 7))?.month ||
     data.periods[0]?.month;

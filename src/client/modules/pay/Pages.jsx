@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Warnings } from "./Bank";
+import { useState, useRef } from "react";
 import { pages, fields, formatField } from "../../../shared/payPages";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -160,7 +161,8 @@ function Editor({ data, k, t, row, cancel, save, busy }) {
                     )
                     .map((x) => (
                       <option key={x.doc_no} value={x.doc_no}>
-                        {x.doc_no} · {x.person} · {money(x.amount_paise)}
+                        {x.doc_no} · {x.person} · {money(x.amount_paise)} ·{" "}
+                        {t(x.method)}
                       </option>
                     ))}
                 </select>
@@ -231,11 +233,18 @@ function Detail({ r, t, allow, edit, submit, go, busy }) {
         steps={[t("Draft"), t("Review"), t("Approved")]}
         current={r.state === "APPROVED" ? 2 : r.state === "DRAFT" ? 0 : 1}
       />
+      {["runs", "wage-runs"].includes(r.kind) && (
+        <Warnings key={r.id + r.version} {...{ r, t }} />
+      )}
       <dl className="payFields">
         {Object.entries(r.details).map(([key, v]) => (
           <div key={key}>
             <dt>{t(fields[key])}</dt>
-            <dd>{t(formatField(pages[r.kind].fields[key], v))}</dd>
+            <dd>
+              {v === "Cash against receipt"
+                ? t("Pay in cash")
+                : t(formatField(pages[r.kind].fields[key], v))}
+            </dd>
           </div>
         ))}
       </dl>
@@ -277,8 +286,11 @@ export default function Pages({ route, actor, go, scope }) {
     def = pages[k],
     t = payText(actor.language),
     url = "pay/pages/" + k;
+  const request = useRef(null);
   const [count, refresh] = useState(0),
-    [editing, edit] = useState(route.tab === "new" ? "new" : ""),
+    [editing, edit] = useState(
+      route.tab === "new" ? "new" : route.tab === "cash" ? route.id : "",
+    ),
     [id, select] = useState(route.id),
     [busy, lock] = useState(false),
     [msg, show] = useState(""),
@@ -315,7 +327,11 @@ export default function Pages({ route, actor, go, scope }) {
     lock(true);
     show("");
     try {
-      const next = await api(path, { method, body });
+      const signature = JSON.stringify([path, method, body]);
+      if (request.current?.signature !== signature)
+        request.current = { key: crypto.randomUUID(), signature };
+      const next = await api(path, { method, body, key: request.current.key });
+      request.current = null;
       select(next.docId || next.id || id);
       edit("");
       search("");
@@ -328,7 +344,14 @@ export default function Pages({ route, actor, go, scope }) {
       lock(false);
     }
   }
-  const form = editing && data.editable.length > 0;
+  const form =
+    editing &&
+    data.editable.length > 0 &&
+    (newRow ||
+      (editing === r?.id &&
+        r.state === "DRAFT" &&
+        data.editable.includes(r.project_id) &&
+        r.created_by === actor.userId));
   return (
     <div className="updates payBook" aria-busy={busy}>
       <div className="band">
@@ -358,7 +381,16 @@ export default function Pages({ route, actor, go, scope }) {
         <Editor
           key={editing}
           {...{ data, k, t, busy }}
-          row={newRow ? null : r}
+          row={
+            newRow
+              ? null
+              : route.tab === "cash" && ["runs", "wage-runs"].includes(k)
+                ? {
+                    ...r,
+                    details: { ...r.details, mode: "Cash against receipt" },
+                  }
+                : r
+          }
           cancel={() => edit("")}
           save={(b) =>
             send(newRow ? url : url + "/" + r.id, newRow ? "POST" : "PUT", b)
@@ -410,6 +442,9 @@ export default function Pages({ route, actor, go, scope }) {
                       {item.project_id} · {item.doc_no}
                     </span>
                     <b>{item.title}</b>
+                    {k === "statutory" && (
+                      <small>{t("Confirm with tax adviser")}</small>
+                    )}
                     <small>
                       {item.effective_on} · {t(state(item))}
                       {item.amount_paise != null &&

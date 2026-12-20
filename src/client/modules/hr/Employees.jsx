@@ -53,7 +53,9 @@ export function EmployeeForm({
         {t("Designation")}
         <input
           list="jobs"
-          required={data.designationRequired && (!person || !!person.designationId)}
+          required={
+            data.designationRequired && (!person || !!person.designationId)
+          }
           value={code}
           onChange={(e) => set(e.target.value)}
           placeholder={t("Search name or code")}
@@ -127,11 +129,12 @@ export function EmployeeForm({
     </form>
   );
 }
-function ProofSheet({ target, close, actor, t, language, refresh }) {
+export function ProofSheet({ target, close, actor, t, language, refresh }) {
   const { person, type } = target;
   const [image, set] = useState(null),
     [busy, setBusy] = useState(false),
     [failed, fail] = useState(false);
+  const [bankLast4, last] = useState("");
   const [validTo, expiry] = useState("");
   const context = {
     projectId: person.project,
@@ -146,7 +149,7 @@ function ProofSheet({ target, close, actor, t, language, refresh }) {
     try {
       const result = await uploadFile(
         actor,
-        { ...image, validTo },
+        { ...image, validTo, bankLast4 },
         type,
         "",
         image.key,
@@ -161,17 +164,30 @@ function ProofSheet({ target, close, actor, t, language, refresh }) {
   return (
     <Overlay title="Scan · Photo" close={() => close(false)} t={t}>
       <h2>
-        {person.name} · {t(type)}
+        {person.name} · {t(type === "BANK_PROOF" ? "Bank account" : type)}
       </h2>
       <p>{t("Use a sample image only.")}</p>
-      <label>
-        {t("Expiry date")}
-        <input
-          type="date"
-          value={validTo}
-          onChange={(e) => expiry(e.target.value)}
-        />
-      </label>
+      {type === "BANK_PROOF" ? (
+        <label>
+          {t("Last four digits")}
+          <input
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={4}
+            value={bankLast4}
+            onChange={(e) => last(e.target.value.replace(/\D/g, ""))}
+          />
+        </label>
+      ) : (
+        <label>
+          {t("Expiry date")}
+          <input
+            type="date"
+            value={validTo}
+            onChange={(e) => expiry(e.target.value)}
+          />
+        </label>
+      )}
       <PhotoPicker
         label={t("Take photo")}
         {...{ receive, context, language }}
@@ -186,7 +202,12 @@ function ProofSheet({ target, close, actor, t, language, refresh }) {
       )}
       {failed && <p role="alert">{t("Upload failed")}</p>}
       <button
-        disabled={busy || !image || !image.file.type.startsWith("image/")}
+        disabled={
+          busy ||
+          (bankLast4.length > 0 && bankLast4.length !== 4) ||
+          !image ||
+          !image.file.type.startsWith("image/")
+        }
         onClick={add}
         className="primary"
       >
@@ -228,6 +249,18 @@ export function Employees(props) {
           <p>
             {person.id} · {project(person)}
           </p>
+          {props.route?.tab === "bank" && (
+            <section className="stack bankSection">
+              <h2>{t("Bank account")}</h2>
+              <div>{t(person.docs["Bank account"])}</div>
+              {person.canAddBank &&
+                person.docs["Bank account"] === "Missing" && (
+                  <button onClick={() => open({ person, type: "BANK_PROOF" })}>
+                    {t("Photo of passbook")}
+                  </button>
+                )}
+            </section>
+          )}
           <dl className="facts staffFacts">
             {[
               ["Designation / trade", t(person.job)],
@@ -265,7 +298,7 @@ export function Employees(props) {
           {data.attachments.map((a) => (
             <details key={a.id}>
               <summary>
-                {t(a.kind)} ·{" "}
+                {t(a.kind === "BANK_PROOF" ? "Bank account" : a.kind)} ·{" "}
                 {t(
                   a.state === "VERIFIED"
                     ? "Verified"
@@ -303,7 +336,11 @@ export function Employees(props) {
                   ))}
                 </div>
               )}
-              <img className="thumb" src={a.previewUrl} alt={t(a.kind)} />
+              <img
+                className="thumb"
+                src={a.previewUrl}
+                alt={t(a.kind === "BANK_PROOF" ? "Bank account" : a.kind)}
+              />
             </details>
           ))}
           {data.alerts.map((a) => (

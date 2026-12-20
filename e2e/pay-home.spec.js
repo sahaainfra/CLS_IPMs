@@ -31,6 +31,39 @@ everySize("Payroll home", async (page, w) => {
     await page.screenshot({
       path: "audit-reports/fresh-ui/052/payroll-" + w + ".png",
     });
+  if (process.env.UPDATE_SHOTS)
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/056/dashboard-" + w + ".png",
+    });
+  await tiles.nth(2).click();
+  const cards = page.locator(".bankList article");
+  await expect(cards).toHaveCount(9);
+  await expect(cards.first()).toContainText("No account");
+  for (const xl of [true, false]) {
+    await page
+      .locator(".frame")
+      .evaluate((el, b) => el.classList.toggle("xl", b), xl);
+    await noOverflow(page);
+    await bigEnough(page);
+  }
+  if (process.env.UPDATE_SHOTS)
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/056/bank-list-" + w + ".png",
+    });
+  await cards.first().getByRole("button", { name: "Pay in cash" }).click();
+  await expect(page.locator(".payBook [name=mode]")).toHaveValue(
+    "Cash against receipt",
+  );
+  await page.goto("/#/pay/home?project=all&q=missingAccounts");
+  await cards
+    .first()
+    .getByRole("button", { name: "Photo of passbook" })
+    .click();
+  await expect(page.getByLabel("Last four digits")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await cards.first().getByRole("button", { name: "Add bank details" }).click();
+  await expect(page.locator(".bankSection")).toContainText("Bank account");
+  await page.goto("/#/pay/home?project=all");
   await h.getByRole("button", { name: "Run payroll", exact: true }).click();
   await expect(page.locator(".payBook form")).toContainText("Save draft");
   await page.goto("/#/pay/home?project=all");

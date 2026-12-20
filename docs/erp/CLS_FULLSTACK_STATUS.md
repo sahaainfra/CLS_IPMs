@@ -1,5 +1,7 @@
 # CLS Infra full-stack status
 
+**Payroll through 056** · [Home](../../audit-reports/052-pay-home.md) · [Pages 1–6](../../audit-reports/053-pay-pages.md) · [Pages 7–12](../../audit-reports/054-pay-pages.md) · [Pages 13–15](../../audit-reports/055-pay-pages.md) · [Bank proof and payslips](../../audit-reports/056-bank-payslips.md)
+
 **051J** · [IT requisitions and backups](../../audit-reports/051J-super-admin.md)
 
 **Catch-up through 051I** · [Approval review](../../audit-reports/051E-approval-review.md) · [Dashboard standard](../../audit-reports/051F-dashboard-standard.md) · [My profile](../../audit-reports/051G-my-profile.md) · [Leave cover](../../audit-reports/051H-leave-cover.md) · [Monthly close](../../audit-reports/051I-monthly-close.md)
@@ -18,7 +20,7 @@
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **345 method and path pairs** across **137 tables** from **53 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review for 051E through 051I.
+The seeded app registers **415 method and path pairs** across **138 tables** from **58 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review for 051E through 051I.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
@@ -31,7 +33,7 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | eng | yes | 17 | wf_line_decisions, wf_conditions, wf_queries, wf_cycle_snapshots, wf_submit_checklists, wf_seen, wf_remark_files, wf_factor_checks, wf_held_drafts, wf_policy_changes, wf_definitions, wf_instances, wf_tasks, wf_history, wf_matrix, wf_authority_limits, wf_delegations, wf_requests, wf_outbox, wf_activations | ff.workflow.protocol ON | yes |
 | msg | yes | 2 | msg_receipts, msg_media | ff.ui.p0307 and ff.core.files ON | no |
 | hr | yes | 181 | hr_covers, hr_cover_items, hr_designation_history, hr_employee_documents, hr_site_fences, hr_punch_evidence, hr_people, hr_attendance, hr_work, hr_expiries, hr_employee_profiles, hr_requisitions, hr_candidates, hr_offers, hr_onboarding, hr_attendance_rules, hr_punch_profiles, hr_punches, hr_requests, hr_period_events, hr_leave_rules, hr_leave_closures, hr_leave_carry, hr_wages, hr_staff_documents, hr_training_attendance, hr_personnel_entries, hr_cases | ff.hr.p0702, ff.hr.p0701 ON, hr.designation.required ON for CLS | yes |
-| pay | yes | 1 | pay_periods, pay_items | ff.pay.p0801 ON | yes |
+| pay | yes | 71 | pay_periods, pay_items, pay_documents | ff.pay.p0801 and ff.pay.pack59 ON | yes |
 | mdm | no | 0 | — | — | no |
 | plant | no | 0 | — | — | no |
 | rmc | no | 0 | — | — | no |

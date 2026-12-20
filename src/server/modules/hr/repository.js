@@ -75,6 +75,8 @@ export function employeeFiles({ db, config }) {
     if (!row || !isEnabled(db, "ff.hr.p0701", config.mode, actor.companyId))
       return null;
     const { projectId } = row;
+    const hr=can(actor,"hr.employee.create",{projectId});
+    const payroll=can(actor,"pay.payroll.create",{projectId}) && isEnabled(db,"ff.pay.p0801",config.mode,actor.companyId);
     return {
       projectId,
       canView: can(
@@ -84,22 +86,25 @@ export function employeeFiles({ db, config }) {
       ),
       canAttach:
         (row.kind === "Staff" || can(actor, "hr.worker.view", { projectId })) &&
-        can(actor, "hr.employee.create", { projectId }),
+        (hr||payroll),
+      attachmentKinds:hr?null:["BANK_PROOF"],
       canRemove: false,
       purpose: "ID_PROOF",
       onAttach(kind, link, input) {
         const end = input.validTo || null;
+        const suffix=input.bankLast4||null;
+        check(!suffix||(kind==="BANK_PROOF" && typeof suffix==="string" && /^\d{4}$/.test(suffix)),422,"Check last four digits");
         check(end === null || date(end), 422, "Invalid expiry date");
         proofStatus(db, actor, id, kind, "Missing", "Pending");
         db.prepare(
-          "INSERT INTO hr_employee_documents(id,company_id,employee_id,kind,file_id,valid_to,check_state,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,'PRESENT',?,?,?,?)",
+          "INSERT INTO hr_employee_documents(id,company_id,employee_id,kind,file_id,valid_to,bank_last4,check_state,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,'PRESENT',?,?,?,?)",
         ).run(
           link.id,
           actor.companyId,
           id,
           kind,
           link.file_id,
-          end,
+          end,suffix,
           ...stamp(actor),
         );
         recordChange(db, actor, "hr_employee_documents", link.id);
@@ -113,6 +118,7 @@ export function proofStatus(db, actor, id, kind, expected, next) {
     ["Address proof", "address_proof"],
     ["Photo", "photo"],
     ["Bank account", "bank_account"],
+    ["BANK_PROOF","bank_account"],
   ]);
   const column = fields.get(kind);
   check(column, 422, "Unknown proof");

@@ -61,3 +61,4 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261220051100_pay_pages_53 | Adds pay_documents, scope and source indexes, PAY_REVIEW and six menu entries. | Export documents and retire active reviews before reversing. |
 | 20261220051200_pay_pages_54 | Adds six Payroll menu entries for worker pay, compliance and payment records. | Removes only the new menu entries. |
 | 20261220051300_pay_pages_55 | Adds final settlement, My Payslips and declaration navigation. | Removes only these menu rows. |
+| 20261220051400_pay_bank | Adds the Telugu payslip flag and optional final four digits on HR bank evidence. | Archive suffixes first, then reverse the new column and flag defaults. |

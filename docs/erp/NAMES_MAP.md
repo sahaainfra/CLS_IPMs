@@ -15,7 +15,7 @@ Server modules live under `src/server/modules`. Import each module's index in `r
 
 ## Flags
 
-Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/flags.js` against `core_feature_flags`. Use the next free `ff.<module>.p<nnnn>` per distinct part and update [FLAGS.md](FLAGS.md). Reuse `ff.pay.p0801` for the payroll register where 052 calls it `ff.pay.p2401`. Future site, QA, HSE and pack ranges and events have no existing definitions here.
+Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/flags.js` against `core_feature_flags`. Use the next free `ff.<module>.p<nnnn>` per distinct part and update [FLAGS.md](FLAGS.md). Reuse `ff.pay.p0801` for the payroll register where 052 calls it `ff.pay.p2401`. Prompt 056 adds ff.pay.pack59 for Telugu payslip PDFs.
 
 | Flag | Module |
 | --- | --- |
@@ -26,6 +26,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.ui.p0307 | ui |
 | ff.hr.p0701 | hr |
 | ff.pay.p0801 | pay |
+| ff.pay.pack59 | pay |
 | ff.ui.p0311 | ui |
 | ff.ui.p0312 | ui |
 | ff.ui.p0313 | ui |
@@ -142,6 +143,21 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | Path | Module | Prompt | Current permission | Current flag |
 | --- | --- | --- | --- | --- |
 | /pay/home | pay | 052 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/components | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/assignments | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/statutory | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/calendar | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/runs | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/register | pay | 053 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/wage-runs | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/wage-register | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/contractor-wages | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/compliance | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/registers | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/posting | pay | 054 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/fnf | pay | 055 | pay.payroll.view | ff.pay.p0801 |
+| /payroll/my-payslips | pay | 055 | ui.home.view and own employee link | ff.pay.p0801 |
+| /payroll/declarations | pay | 055 | pay.payroll.view | ff.pay.p0801 |
 | /plant | plant | 074 | plant.machine.create | ff.ui.p0307 |
 | /batching | rmc | 090 | rmc.batch.create | ff.ui.p0307 |
 | /estimates | est | 100 | est.estimate.create | ff.ui.p0307 |
@@ -181,7 +197,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | WorkDesk.jsx | /agentic with registerAgenticSource in src/server/modules/ui/agentic.js |
 | Daily sections | registerMyDaySection in src/server/modules/ui/myDay.js |
 | Punch | GET and POST /api/v1/hr/punch, att.* permissions, /att/punch |
-| Payroll | GET /api/v1/pay/register reads pay_periods and pay_items |
+| Payroll | GET /api/v1/pay/register reads pay_periods and pay_items. /pay/pages and /pay/my-payslips use pay_documents. /pay/no-bank and /pay/runs/:id/warnings check HR profiles |
 | Chat | msg_media and msg_receipts, one thread per project. Groups and members are future work. |
 
 ## Shared pieces added by 051D
