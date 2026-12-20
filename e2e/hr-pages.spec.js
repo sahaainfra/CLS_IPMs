@@ -82,6 +82,74 @@ test.describe("Live HR", () => {
       }
     },
   });
+  everySize("HR pages 61 to 66", async (page, w) => {
+    await projectSession(page, "suresh.k");
+    const root = page.locator(".staffPages"),
+      desk = root.locator(".entryDesk");
+    for (const { id, path, label } of hr.slice(61, 67)) {
+      await page.goto("/?width=" + w + "#" + path + "?project=all");
+      await expect(root.locator("h1")).toHaveText(label);
+      await expect(desk.locator("article")).toHaveCount(id === 63 ? 6 : 2);
+      for (const code of ["LVR-A", "NH44-B"])
+        await expect(desk).toContainText(code);
+      await expect(desk).toContainText(
+        [
+          "Tower C",
+          "Site quality",
+          "₹1,200.00",
+          "Site travel",
+          "Kurnool",
+          "₹5,000.00",
+        ][id - 61],
+      );
+      const check = () =>
+        review(
+          page,
+          w,
+          path,
+          ".staffPages button,.staffPages input,.staffPages select,.staffPages textarea,.staffPages summary",
+        );
+      await check();
+      if (process.env.ENTRY_SHOTS)
+        await page.screenshot({
+          path: "audit-reports/fresh-ui/045/" + id + "-" + w + ".png",
+          fullPage: true,
+          style: ".frame{position:relative}.frame .bottom{position:absolute}",
+        });
+      await desk.locator(".workRow").first().click();
+      await expect(desk.locator(".entryRecord")).toBeVisible();
+      await check();
+      await desk.getByRole("button", { name: "Edit", exact: true }).click();
+      await expect(desk.locator("form")).toBeVisible();
+      await check();
+      await desk.getByRole("button", { name: "Cancel" }).click();
+      await expect(desk.locator(".entryRecord")).toBeVisible();
+    }
+  });
+  test("personal expense persists, opens from My Claims and goes to approval", async ({
+    page,
+  }) => {
+    await projectSession(page, "swathi.g");
+    await page.goto("/#/expenses/claim?project=LVR-A");
+    const form = page.locator(".entryForm");
+    await form.locator("[name=title]").fill("Train to site");
+    await form.locator("[name=amount]").fill("123456.78");
+    await form.locator("[name=day]").fill("2026-12-17");
+    await form.locator("[name=details]").fill("Return journey");
+    await form.getByRole("button", { name: "Save draft" }).click();
+    await expect(page.locator(".entryRecord")).toContainText("₹1,23,456.78");
+    await page.reload();
+    await expect(page.locator(".entryRecord")).toContainText("Train to site");
+    await page.goto("/#/expenses?project=LVR-A");
+    await page
+      .locator(".entryDesk .workRow")
+      .filter({ hasText: "Train to site" })
+      .click();
+    await page.getByRole("button", { name: "Submit for approval" }).click();
+    await page.getByRole("button", { name: "Approval history" }).click();
+    await expect(page.locator(".wfWaiting")).toContainText("Ramesh P");
+    await expect(page.locator(".protocol")).toContainText("₹1,23,456.78");
+  });
   for (const [start, title] of [
     [43, "Self service"],
     [49, "Training"],

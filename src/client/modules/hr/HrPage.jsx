@@ -288,7 +288,7 @@ export function HrPage({
         </div>
       </div>
     );
-  const live = !organisation && active.id >= 1 && active.id <= 60;
+  const live = !organisation && active.id >= 1 && active.id <= 66;
   const list =
     !organisation && (active.id === 0 || live)
       ? []

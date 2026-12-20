@@ -1,15 +1,5 @@
 // Form definition: destination register, followed by the fields of a local draft.
 export const forms = {
-  61: [56, "Team member", "Meeting date:date", "Feedback"],
-  64: [
-    63,
-    "Expense type",
-    "Amount (₹):number",
-    "Expense date:date",
-    "Description",
-  ],
-  65: [63, "Destination", "From:date", "Until:date", "Purpose"],
-  66: [63, "Purpose", "Amount (₹):number", "Required by:date"],
   70: [71, "Last working day:date", "Reason"],
   75: [74, "Subject", "Incident date:date", "Details"],
 };
@@ -55,27 +45,23 @@ export const links = {
   59: [60],
   52: [53],
   54: [49],
-  56: [58, 57, 60, 61],
+  56: [58, 57, 60, 61, 62],
   57: [60],
   60: [59],
-  63: [64, 65, 66],
+  61: [56],
+  62: [58],
+  64: [63],
+  65: [63],
+  66: [63],
   67: [68],
   71: [72],
   72: [73],
   74: [75, 76],
   77: [78],
 };
-export const settings = [62, 69];
+export const settings = [69];
 export const records = [7, 10, 13, 72, 76];
 export const samples = {
-  62: [
-    "Site quality|Defects closed · Quarterly|Active",
-    "Daily reporting|Reports on time · Monthly|Active",
-  ],
-  63: [
-    "Site travel|17 Dec · ₹1,200|Waiting",
-    "Travel advance|20 Dec · ₹5,000|In review",
-  ],
   67: [
     "Kiran J|Taxi · ₹1,200|Manager check",
     "Padma L|Travel advance · ₹5,000|Waiting",

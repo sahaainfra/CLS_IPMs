@@ -152,6 +152,8 @@
   "hr.training.manage": ["HRMGR", "PAY"],
   "hr.performance.manage": ["HRMGR", "PAY"],
   "hr.self.request": ["HRMGR", "PAY"],
+  "hr.expense.create": ["HRMGR", "PAY"],
+  "hr.expense.review": ["PM", "ACCMGR", "PD", "DIR"],
   "hr.employee.create": [
     "HRMGR"
   ],

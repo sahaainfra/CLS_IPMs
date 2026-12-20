@@ -1,3 +1,5 @@
+import { Entries } from "./Entries";
+import { entryPages } from "../../../shared/hrEntries";
 import { Development } from "./Development";
 import { developmentPages } from "../../../shared/hrDevelopment";
 import { Labour, WorkerForm } from "./Labour";
@@ -94,6 +96,7 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
     "contractors/" + encodeURIComponent(id || "first"),
     "wages",
     ...developmentPages.map(([, path]) => path),
+    ...entryPages.map(([,path])=>path),
   ];
   const path = "hr/" + resources[page];
   const listing =
@@ -232,6 +235,8 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
         <Requisitions {...props} />
       ) : page <= 12 ? (
         <Recruitment {...props} />
+      ) : page >= 61 ? (
+        <Entries {...props}/>
       ) : page >= 43 ? (
         <Development {...props} />
       ) : page >= 40 ? (

@@ -1,6 +1,6 @@
 # CLS Infra full-stack status
 
-**Step 04 through Prompt 044** · [Training setup and performance · 55–60](../../audit-reports/044-hr-performance.md) · [Training and certifications · 49–54](../../audit-reports/043-hr-training.md) · [Self-service and labour cards · 43–48](../../audit-reports/042-hr-self-service.md) · [Workers, contractors and wages, pages 37–42](../../audit-reports/041-hr-labour.md) · [Leave pages 31–36](../../audit-reports/040-hr-leave.md) · [Daily attendance and leave pages 25–30](../../audit-reports/039-hr-requests.md) · [Attendance pages 19–24](../../audit-reports/038-hr-punches.md) · [Onboarding and attendance pages 13–18](../../audit-reports/037-hr-attendance.md) · [Recruitment pages 7–12](../../audit-reports/036-hr-recruitment.md) · [Staff pages 1–6](../../audit-reports/035-hr-staff.md) · [Staff and HR dashboard](../../audit-reports/034-hr-dashboard.md) · [Staff and HR demo records](../../audit-reports/033-hr-demo-rows.md)
+**Step 04 through Prompt 045** · [Feedback, KPIs and expenses · 61–66](../../audit-reports/045-hr-feedback-expenses.md) · [Training setup and performance · 55–60](../../audit-reports/044-hr-performance.md) · [Training and certifications · 49–54](../../audit-reports/043-hr-training.md) · [Self-service and labour cards · 43–48](../../audit-reports/042-hr-self-service.md) · [Workers, contractors and wages, pages 37–42](../../audit-reports/041-hr-labour.md) · [Leave pages 31–36](../../audit-reports/040-hr-leave.md) · [Daily attendance and leave pages 25–30](../../audit-reports/039-hr-requests.md) · [Attendance pages 19–24](../../audit-reports/038-hr-punches.md) · [Onboarding and attendance pages 13–18](../../audit-reports/037-hr-attendance.md) · [Recruitment pages 7–12](../../audit-reports/036-hr-recruitment.md) · [Staff pages 1–6](../../audit-reports/035-hr-staff.md) · [Staff and HR dashboard](../../audit-reports/034-hr-dashboard.md) · [Staff and HR demo records](../../audit-reports/033-hr-demo-rows.md)
 
 **Step 03B through Prompt 032** · [Module verification](../../audit-reports/032-iam-check.md) · [Access administration](../../audit-reports/031-iam-admin.md) · [Account and directory](../../audit-reports/030-iam-pages.md) · [Users and access dashboard](../../audit-reports/029-iam-dashboard.md) · [Users and access demo records](../../audit-reports/028-iam-demo-rows.md)
 
@@ -10,7 +10,7 @@
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **250 method and path pairs** across **88 tables** from **39 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
+The seeded app registers **269 method and path pairs** across **89 tables** from **40 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
@@ -21,7 +21,7 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | ui | yes | 22 | ui_work_items, ui_preferences, ui_context, ui_navigation_entries, ui_favourites | ff.ui.p0307 and ff.ui.home ON | yes |
 | eng | yes | 10 | wf_definitions, wf_instances, wf_tasks, wf_history, wf_matrix, wf_authority_limits, wf_delegations, wf_requests, wf_outbox, wf_activations | ff.workflow.protocol ON | yes |
 | msg | yes | 2 | msg_receipts, msg_media | ff.ui.p0307 and ff.core.files ON | no |
-| hr | yes | 130 | hr_people, hr_attendance, hr_work, hr_expiries, hr_employee_profiles, hr_requisitions, hr_candidates, hr_offers, hr_onboarding, hr_attendance_rules, hr_punch_profiles, hr_punches, hr_requests, hr_period_events, hr_leave_rules, hr_leave_closures, hr_leave_carry, hr_wages, hr_staff_documents, hr_training_attendance | ff.hr.p0701 ON | yes |
+| hr | yes | 149 | hr_people, hr_attendance, hr_work, hr_expiries, hr_employee_profiles, hr_requisitions, hr_candidates, hr_offers, hr_onboarding, hr_attendance_rules, hr_punch_profiles, hr_punches, hr_requests, hr_period_events, hr_leave_rules, hr_leave_closures, hr_leave_carry, hr_wages, hr_staff_documents, hr_training_attendance, hr_personnel_entries | ff.hr.p0701 ON | yes |
 | pay | no | 0 | — | — | no |
 | mdm | no | 0 | — | — | no |
 | plant | no | 0 | — | — | no |
@@ -100,7 +100,7 @@ Use Node 24 or later. Install dependencies with `npm ci`. Copy `.env.example` to
 - `npm run dev` starts Express on port 3000 and Vite on 5173 by default. Vite proxies /api to Express. Development and test apply migrations before listening. The opted-in demo seed runs after migrations.
 - `npm start` starts the API only. Staging and production require an explicit `npm run migrate` before startup and reject demo seeding.
 - `npm run migrate` applies pending migrations. `npm run migrate:down` reverts one migration. Use a scratch database for rollback checks.
-- `npm run seed:demo` seeds CLS Infra, ten audited company flags, both projects, demo logins, then the core, IAM and HR work items, three series approval histories, two project approval examples, two project estimate histories, 41 company number series with 42 project assignments, five project parameters, fourteen capture records and four personal tasks and alerts. The same seed on unchanged data writes zero rows.
+- `npm run seed:demo` seeds CLS Infra, ten audited company flags, both projects, demo logins, then the core, IAM and HR work items, three series approval histories, two project approval examples, two project estimate histories, 16 HR feedback, KPI and expense records, 42 company number series with 42 project assignments, five project parameters, fourteen capture records and four personal tasks and alerts. The same seed on unchanged data writes zero rows.
 - GET /api/v1/health returns the database state and migration count. See [IAM operations](IAM.md) for sessions, user IDs and recovery. Staging and production require a 32-byte hexadecimal AUTH_KEY and keep IAM disabled under the foundation flag rules.
 - Use `npm run erp:permission-audit` and `npm run erp:db-lint` to check registered routes, roles, keys and indexes.
 

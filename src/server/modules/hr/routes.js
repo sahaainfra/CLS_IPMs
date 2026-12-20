@@ -1,3 +1,4 @@
+import { entryRoutes, readEntries, writeEntry } from "./entries.js";
 import {
   developmentRoutes,
   readDevelopment,
@@ -21,6 +22,7 @@ export const hrRoutes = [
   ["get", "/workers/:id", "worker", "hr.worker.view"],
   ["post", "/workers", "createWorker", manage],
   ["put", "/workers/:id", "editWorker", manage],
+  ...entryRoutes,
   ...developmentRoutes,
   ...labourRoutes,
   ...attendanceRoutes,
@@ -52,22 +54,24 @@ export const hrRoutes = [
 export function mountHrRoutes(api, deps) {
   for (const [method, path, action] of hrRoutes)
     api[method](path, (req, res) => {
-      const [read, write] = developmentRoutes.some((r) => r[2] === action)
-        ? [readDevelopment, writeDevelopment]
-        : labourRoutes.some((r) => r[2] === action)
-          ? [readLabour, writeLabour]
-          : leaveRoutes.some((r) => r[2] === action)
-            ? [readLeave, writeLeave]
-            : requestRoutes.some((r) => r[2] === action)
-              ? [readRequests, writeRequest]
-              : punchRoutes.some((r) => r[2] === action)
-                ? [readPunches, writePunch]
-                : attendanceRoutes.some((r) => r[2] === action)
-                  ? [readAttendance, writeAttendance]
-                  : path.startsWith("/hr/candidates") ||
-                      path.startsWith("/hr/offers")
-                    ? [readRecruitment, writeRecruitment]
-                    : [readStaff, writeStaff];
+      const [read, write] = entryRoutes.some((r) => r[2] === action)
+        ? [readEntries, writeEntry]
+        : developmentRoutes.some((r) => r[2] === action)
+          ? [readDevelopment, writeDevelopment]
+          : labourRoutes.some((r) => r[2] === action)
+            ? [readLabour, writeLabour]
+            : leaveRoutes.some((r) => r[2] === action)
+              ? [readLeave, writeLeave]
+              : requestRoutes.some((r) => r[2] === action)
+                ? [readRequests, writeRequest]
+                : punchRoutes.some((r) => r[2] === action)
+                  ? [readPunches, writePunch]
+                  : attendanceRoutes.some((r) => r[2] === action)
+                    ? [readAttendance, writeAttendance]
+                    : path.startsWith("/hr/candidates") ||
+                        path.startsWith("/hr/offers")
+                      ? [readRecruitment, writeRecruitment]
+                      : [readStaff, writeStaff];
       res.set("Cache-Control", "private, no-store");
       if (method === "get")
         return res.json(

@@ -144,6 +144,26 @@ export function ApprovalProtocol({
           <br />
           {date(maker.at)}
         </div>
+        {docType === "HR_EXPENSE" && p.details && (
+          <div className="panel padBox">
+            <strong>{p.details.title}</strong>
+            {p.details.details !== p.details.title && (
+              <p>{p.details.details}</p>
+            )}
+            <p>
+              {p.details.day}
+              {p.details.until && " – " + p.details.until}
+            </p>
+            {p.details.amountPaise != null && (
+              <strong>
+                {(p.details.amountPaise / 100).toLocaleString("en-IN", {
+                  style: "currency",
+                  currency: "INR",
+                })}
+              </strong>
+            )}
+          </div>
+        )}
         {p.details?.boxes && (
           <div className="panel padBox">
             <strong>

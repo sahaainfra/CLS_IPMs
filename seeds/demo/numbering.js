@@ -5,6 +5,7 @@ const groups = {
   "proj.project.create": "PRJ",
   "proj.wbs.create": "WBS",
   "hr.employee.create": "EMP ATT LEV HR",
+  "hr.expense.create": "EXP",
   "pay.payroll.create": "PAY",
   "mdm.item.create": "item:CEM item:STL",
   "mdm.vendor.create": "VEN SUP",

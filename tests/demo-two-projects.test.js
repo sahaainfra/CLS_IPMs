@@ -71,7 +71,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["hr_expiries", 6],
     ["hr_training_attendance", 8],
     ["hr_requests", 10],
-    ["core_number_issues", 30],
+    ["core_number_issues", 42],
   ]) {
     assert.equal(db.prepare("SELECT count(*) n FROM " + table).get().n, n);
     assert.equal(
