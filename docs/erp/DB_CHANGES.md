@@ -60,3 +60,4 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261220051000_pay_home | Adds wage, staff and employee contribution amounts in paise to pay_periods and moves the menu to /pay/home. | Reverts navigation, then removes the three cost columns. |
 | 20261220051100_pay_pages_53 | Adds pay_documents, scope and source indexes, PAY_REVIEW and six menu entries. | Export documents and retire active reviews before reversing. |
 | 20261220051200_pay_pages_54 | Adds six Payroll menu entries for worker pay, compliance and payment records. | Removes only the new menu entries. |
+| 20261220051300_pay_pages_55 | Adds final settlement, My Payslips and declaration navigation. | Removes only these menu rows. |

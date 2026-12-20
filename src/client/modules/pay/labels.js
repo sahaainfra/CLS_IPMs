@@ -1,5 +1,17 @@
 import { words } from "../updates/labels";
 const labels = {
+  "Full & Final Settlement": "తుది చెల్లింపు",
+  "My Payslips": "నా జీతపు స్లిప్పులు",
+  "Tax Declarations": "పన్ను ప్రకటనలు",
+  "Last working day": "చివరి పని రోజు",
+  "Outstanding wages": "బకాయి వేతనాలు",
+  "Leave encashment": "సెలవుల నగదీకరణ",
+  "Other dues": "ఇతర బకాయిలు",
+  Recoveries: "వసూళ్లు",
+  "Financial year": "ఆర్థిక సంవత్సరం",
+  "Tax section": "పన్ను సెక్షన్",
+  "Not yet": "ఇంకా చెల్లించలేదు",
+  "Gross pay": "స్థూల వేతనం",
   "Wage Run": "వేతన లెక్కింపు",
   "Wage Register & Muster Roll": "వేతనాలు, హాజరు పట్టిక",
   "Contractor Wage Verification": "గుత్తేదారు వేతన ధృవీకరణ",

@@ -12,6 +12,7 @@ import { isEnabled } from "../core/flags.js";
 const table = "pay_documents",
   create = "pay.payroll.create";
 const events = {
+  fnf: "pay.settlement.approved",
   runs: "pay.run.approved",
   "wage-runs": "pay.wages.approved",
   "contractor-wages": "pay.contractor.approved",
@@ -122,6 +123,20 @@ function validate(s, k, p, day, input, submit, id) {
       Math.round((d.monthlyPaise * d.paidDaysMilli) / (d.periodDays * 1000)) +
       d.extrasPaise -
       d.deductionsPaise;
+  }
+  if (k === "fnf") {
+    const total = d.unpaidPaise + d.leavePaise + d.otherPaise;
+    check(d.lastDay <= day && positive(total), 422, "Check last day and dues");
+    amount = total - d.recoveriesPaise;
+  }
+  if (k === "declarations") {
+    const start =
+      Number(day.slice(0, 4)) - (Number(day.slice(5, 7)) < 4 ? 1 : 0);
+    check(
+      d.financialYear === start + "-" + String(start + 1).slice(-2),
+      422,
+      "Enter the financial year as YYYY-YY for this date",
+    );
   }
   let source_id = null;
   if (k === "wage-runs") {

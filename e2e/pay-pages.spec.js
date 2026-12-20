@@ -27,7 +27,11 @@ everySize("Payroll registers", async (page, w) => {
       await page.screenshot({
         path:
           "audit-reports/fresh-ui/" +
-          (Object.keys(pages).indexOf(k) < 6 ? "053" : "054") +
+          (Object.keys(pages).indexOf(k) < 6
+            ? "053"
+            : Object.keys(pages).indexOf(k) < 12
+              ? "054"
+              : "055") +
           "/" +
           k +
           "-" +
@@ -57,4 +61,21 @@ everySize("Payroll registers", async (page, w) => {
       await bigEnough(page);
     }
   }
+
+  await page.goto("/#/payroll/my-payslips?project=all");
+  const slips = page.locator(".paySlips details");
+  await expect(slips).toHaveCount(2);
+  await slips.first().locator("summary").click();
+  await expect(slips.first()).toContainText("Gross pay");
+  for (const xl of [true, false]) {
+    await page
+      .locator(".frame")
+      .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+    await noOverflow(page);
+    await bigEnough(page);
+  }
+  if (process.env.UPDATE_SHOTS)
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/055/my-payslips-" + w + ".png",
+    });
 });

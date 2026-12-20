@@ -1,3 +1,4 @@
+import { myPayslips } from "./slips.js";
 import { pages } from "../../../shared/payPages.js";
 import { check } from "../eng/validators.js";
 import { replay } from "../../platform/http/idempotency.js";
@@ -19,6 +20,8 @@ export const pageRoutes = Object.entries(pages).flatMap(([k, def]) => {
         ]),
   ];
 });
+for (const path of ["/pay/my-payslips", "/pay/my-payslips/:id"])
+  pageRoutes.push(["get", path, "ui.home.view", "my-payslips"]);
 export function mountPages(api, deps) {
   for (const [method, path, permission, k] of pageRoutes)
     api[method](path, (req, res) => {
@@ -28,7 +31,10 @@ export function mountPages(api, deps) {
       authorize(deps, a, permission);
       res.set("Cache-Control", "no-store");
       if (method === "get") {
-        const data = readPage(deps, a, k, req.query, id);
+        const data =
+          k === "my-payslips"
+            ? myPayslips(deps, a, req.query.projectId, id)
+            : readPage(deps, a, k, req.query, id);
         return res.json({
           data,
           ...(id

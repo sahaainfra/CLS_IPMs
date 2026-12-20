@@ -1,5 +1,6 @@
 import {lazy,Suspense} from "react";
 import {payPages} from "../../modules/pay";
+const Slips=lazy(()=>import("../../modules/pay/Slips"));
 const PayPages=lazy(()=>import("../../modules/pay/Pages"));
 const PayHomePage=lazy(()=>import("../../modules/pay/home/PayHomePage"));
 import {operationsPages} from "../../modules/ops";
@@ -570,6 +571,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         />
       );
     if(actor && path===payPages[0].path)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayHomePage {...{actor,route,go,access,choose,follow,hasPath}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && path==="/payroll/my-payslips")return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><Slips {...{actor,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && payPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayPages key={path+scope} {...{actor,route,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && operationsPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><OpsPages key={key+path+scope+route.id} {...{actor,route,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><UpdatePages key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;

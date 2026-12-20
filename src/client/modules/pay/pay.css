@@ -80,3 +80,10 @@
     scroll-margin-block: 75px 175px;
   }
 }
+.paySlips summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.paySlips details {
+  max-width: 42rem;
+}

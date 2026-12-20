@@ -1,3 +1,4 @@
+import {linkedPeople} from "../pay/slips.js";
 import { captureOptions } from "../core/files/captures.js";
 import { phoneSlots } from "./phone.js";
 import { randomUUID } from "node:crypto";
@@ -55,6 +56,7 @@ export function workspace(deps, actor, projectId) {
     .filter(
       (p) =>
         allowed(p.permission) &&
+        (p.path!=="/payroll/my-payslips" || linkedPeople(deps,actor).some(x=>!selected||selected==="all"||x.project_id===selected)) &&
         enabled(p.flag) &&
         (p.path !== "/core/home" || enabled("ff.core.setup")),
     );

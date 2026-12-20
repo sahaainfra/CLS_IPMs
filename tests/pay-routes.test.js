@@ -167,3 +167,18 @@ for (const [kind, register] of [
       );
     },
   );
+test("My Payslips requires an employee link and never reveals another employee's record", async () => {
+  advance(16 * 60 * 1000);
+  const mine = await login("swathi.g"),
+    other = await login("suresh.k"),
+    unlinked = await login("kiran.j"),
+    url = "pay/my-payslips";
+  const { rows } = await mine(url);
+  assert.deepEqual(rows.map((x) => x.project).sort(), ["LVR-A", "NH44-B"]);
+  const r = rows[0];
+  assert.equal(r.grossPaise - r.deductionsPaise, r.netPaise);
+  assert.deepEqual(await mine(url + "/" + r.id), r);
+  await other(url + "/" + r.id, "GET", undefined, 403);
+  await unlinked(url, "GET", undefined, 403);
+  assert.equal((await other(url)).rows.length, 0);
+});

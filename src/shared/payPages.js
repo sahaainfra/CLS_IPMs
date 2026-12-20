@@ -104,6 +104,28 @@ export const pages = {
       paymentReference: "text",
     },
   },
+  fnf: {
+    label: "Full & Final Settlement",
+    fields: {
+      employee: "staff",
+      lastDay: "date",
+      unpaidPaise: "money",
+      leavePaise: "money",
+      otherPaise: "money",
+      recoveriesPaise: "money",
+      reference: "text",
+    },
+  },
+  declarations: {
+    label: "Tax Declarations",
+    fields: {
+      employee: "staff",
+      financialYear: "text",
+      section: "text",
+      amountPaise: "money",
+      reference: "text",
+    },
+  },
 };
 export function formatField(kind, value) {
   if (value == null) return "—";
@@ -123,6 +145,13 @@ export function formatField(kind, value) {
   return String(value);
 }
 export const fields = {
+  lastDay: "Last working day",
+  unpaidPaise: "Outstanding wages",
+  leavePaise: "Leave encashment",
+  otherPaise: "Other dues",
+  recoveriesPaise: "Recoveries",
+  financialYear: "Financial year",
+  section: "Tax section",
   worker: "Worker",
   startOn: "Period start",
   muster: "Muster roll reference",

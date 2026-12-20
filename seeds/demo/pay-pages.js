@@ -1,3 +1,6 @@
+import { withPay } from "../../src/server/modules/pay/index.js";
+import { submitDocument } from "../../src/server/modules/pay/documents.js";
+import { workflow } from "../../src/server/platform/workflow/service.js";
 import { identity } from "../../src/server/platform/authz/index.js";
 import { saveDocument } from "../../src/server/modules/pay/documents.js";
 import { laws } from "../../src/shared/payPages.js";
@@ -75,6 +78,81 @@ export function seedPayPages(db, config) {
       { method: "Bank transfer", paymentReference: "DEMO-BANK-" + projectId },
       "2026-12-31",
     );
+    add(
+      "fnf",
+      "Exit settlement",
+      {
+        employee,
+        lastDay: "2026-12-15",
+        unpaidPaise: 1000000,
+        leavePaise: 120000,
+        otherPaise: 0,
+        recoveriesPaise: 50000,
+        reference: "Exit clearance " + projectId,
+      },
+      "2026-12-16",
+    );
+    add("declarations", "Investment declaration", {
+      employee,
+      financialYear: "2026-27",
+      section: "80C",
+      amountPaise: 1200000,
+      reference: "Evidence " + projectId,
+    });
+    const deps = withPay({ db, config }),
+      flow = workflow(deps);
+    const user = (login) =>
+      identity(
+        db,
+        db
+          .prepare("SELECT * FROM iam_users WHERE company_id='CLS' AND login=?")
+          .get(login),
+      );
+    const key = "november-staff",
+      id = "DEMO-" + projectId + "-" + key;
+    if (!db.prepare("SELECT 1 FROM pay_documents WHERE id=?").get(id)) {
+      const linked = db
+        .prepare(
+          "SELECT person_code FROM hr_punch_profiles WHERE project_id=? AND user_id=?",
+        )
+        .get(projectId, maker.userId);
+      add(
+        "runs",
+        "November salary",
+        {
+          employee: linked.person_code,
+          monthlyPaise,
+          paidDaysMilli: 30000,
+          periodDays: 30,
+          extrasPaise: 0,
+          deductionsPaise: 250000,
+        },
+        "2026-11-30",
+        key,
+      );
+      const sub = submitDocument(
+        deps,
+        maker,
+        "runs",
+        { version: 1 },
+        id,
+        id + "-submit",
+      );
+      const second = flow.transition(
+        user("suresh.k"),
+        sub.taskId,
+        "act",
+        { action: "approve" },
+        id + "-hr",
+      );
+      flow.transition(
+        user("ravi.s"),
+        second.taskId,
+        "act",
+        { action: "approve" },
+        id + "-dir",
+      );
+    }
     const structure = "Site staff";
     add("components", "Basic salary", {
       structure,
