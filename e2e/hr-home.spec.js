@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { everySize } from "./admin-checks";
-import { review } from "./frame-review";
+import { review } from "./hr-review";
 import { projectSession, projectServer } from "./two-projects-fixture";
 
 import { readFileSync } from "node:fs";
@@ -29,6 +29,7 @@ everySize("Staff and HR", async (page, w) => {
     detail = home.locator(".detail:visible");
   await expect(home.locator("h1")).toHaveText("Staff and HR");
   await expect(tiles).toHaveText(["498", "474", "6", "0"]);
+  await expect(tiles.nth(1)).toHaveClass("good");
   await expect(chips).toHaveText(["All 8", "Late 3", "Waiting 1", "Done 3"]);
   await expect(rows).toHaveCount(8);
   await expect(home.locator(".metric>div>div")).toHaveText([
@@ -40,7 +41,7 @@ everySize("Staff and HR", async (page, w) => {
     "98",
   ]);
   await expect(home.locator(".expiry")).toContainText("Driving licence");
-  await review(page, w, "hr-home", ".adminView button,.adminView select");
+  await review(page, w, "/hr/home", ".adminView button,.adminView select");
   if (process.env.HR_HOME_SHOTS) {
     const path = "audit-reports/fresh-ui/034/hr-" + w;
     await page.screenshot({ path: path + ".png" });
@@ -69,6 +70,7 @@ everySize("Staff and HR", async (page, w) => {
   ]) {
     await home.locator(".setupSwitch button").nth(i).click();
     await expect(tiles).toHaveText(values);
+    await expect(tiles.nth(1)).toHaveClass("good");
     await expect(rows).toHaveCount(4);
   }
   await chips.nth(2).click();

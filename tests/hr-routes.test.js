@@ -1657,3 +1657,17 @@ test("designation HTTP reads, second-person proof review and scoped 30-day alert
   await hr("hr/expiry?projectId=OUTSIDE", "GET", undefined, 403);
   assert.ok(verifyAudit(db, "CLS"));
 });
+
+test("HR route declarations have registered permissions and unique paths", async () => {
+  const { default: permissions } = await import(
+    "../docs/erp/PERMISSION_BASELINE.json",
+    { with: { type: "json" } }
+  );
+  const seen = new Set();
+  for (const [method, path, , right] of hrRoutes) {
+    const key = method + " " + path;
+    assert.ok(permissions[right]?.length, key);
+    assert.ok(!seen.has(key), key);
+    seen.add(key);
+  }
+});

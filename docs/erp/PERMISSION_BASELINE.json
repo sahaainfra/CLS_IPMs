@@ -498,6 +498,7 @@
     "PCMGR",
     "PD"
   ],
+  "pay.payroll.view": ["PAY", "HRMGR", "PM", "PD", "DIR"],
   "pay.payroll.create": [
     "PAY",
     "HRMGR"

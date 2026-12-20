@@ -83,7 +83,12 @@ async function signIn(base, user, password) {
   return Object.assign(api, { person: me.name });
 }
 async function walk(base, config) {
-  const login = (user) => signIn(base, user, config.password);
+  const sessions = new Map();
+  const login = (user) => {
+    if (!sessions.has(user))
+      sessions.set(user, signIn(base, user, config.password));
+    return sessions.get(user);
+  };
   const maker = await login("kavitha.n");
   console.log("Signed in as", maker.person);
   const protocol = (id) => maker("workflow/instances/" + id);
@@ -242,8 +247,63 @@ async function walk(base, config) {
   }
   await companyWalk(login, act);
   await iamWalk(login, act);
+  await hrWalk(login, act);
 }
 
+async function hrWalk(login, act) {
+  const hr = await login("suresh.k");
+  const pay = await login("swathi.g");
+  const denied = await login("kiran.j");
+  const projectId = "LVR-A";
+  const counts = "hr/employees/counts?by=designation";
+  await denied(counts, undefined, { status: 403 });
+  const { rows } = await hr(counts);
+  assert.equal(
+    rows.reduce((sum, job) => sum + job.count, 0),
+    52,
+  );
+  assert.equal(rows.find((job) => job.designationId === "none").count, 0);
+  assert.equal(
+    (await hr("hr/employees/E1001/designation-history")).rows[0].designationId,
+    "SE",
+  );
+  const alerts = await hr("hr/expiry?days=30&projectId=" + projectId);
+  assert.ok(alerts.rows.some((row) => row.document === "Driving licence"));
+  assert.ok((await hr("hr/home?projectId=" + projectId)).work.length);
+  const path = "hr/expenses/claim";
+  const body = {
+    projectId,
+    title: "Rail ticket",
+    details: "Return fare",
+    day: "2026-12-19",
+    amountPaise: 12345678,
+  };
+  const key = randomUUID();
+  const row = await pay(path, body, { key });
+  assert.deepEqual(await pay(path, body, { key }), row);
+  const item = path + "/" + row.id;
+  let flow = await pay(item + "/submit", { projectId, version: row.version });
+  const pm = await login("ramesh.p");
+  flow = await act(pm, flow, "return", "Attach fare details");
+  await pay(
+    item,
+    { ...body, version: row.version, details: "Rail fare and reservation" },
+    { method: "PUT" },
+  );
+  flow = await pay("workflow/instances/" + flow.instanceId + "/resubmit", {});
+  assert.equal(flow.cycle, 2);
+  for (const user of [pm, await login("lakshmi.v"), await login("mahesh.r")])
+    flow = await act(user, flow);
+  assert.equal(flow.status, "APPROVED");
+  assert.ok(flow.history.some((event) => event.action === "return"));
+  assert.equal(
+    (await pay("hr/expenses?id=" + row.id)).rows[0].state,
+    "APPROVED",
+  );
+  console.log(
+    "PASS HR dashboard, designation, expiry, permission denial, claim retry and cycle 2",
+  );
+}
 async function iamWalk(login, act) {
   const owner = await login("admin.cls"),
     maker = await login("sridhar.v"),
@@ -507,7 +567,10 @@ async function run(scenario) {
     seedDemo(db, config);
     assert.equal(seedDemo(db, config), 0);
     for (const flag of flags.filter(
-      (f) => f.startsWith("ff.core.") || f.startsWith("ff.iam."),
+      (f) =>
+        f.startsWith("ff.core.") ||
+        f.startsWith("ff.iam.") ||
+        f.startsWith("ff.hr."),
     )) {
       for (const mode of ["development", "test"]) {
         assert.ok(isEnabled(db, flag, mode), flag);

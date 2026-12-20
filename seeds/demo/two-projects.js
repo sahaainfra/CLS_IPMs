@@ -1,3 +1,6 @@
+import { payrollPeriods } from "./pay.js";
+import { withPay } from "../../src/server/modules/pay/index.js";
+import { provisionPeriod } from "../../src/server/modules/pay/provision.js";
 import {provisionFence} from "../../src/server/modules/hr/evidence.js";
 import { seedCases } from "./hr-cases.js";
 import { seedEntries } from "./hr-entries.js";
@@ -413,7 +416,23 @@ export function seedHrRows(db, config = loadConfig(process.env)) {
   }
   return db.isTransaction ? populate() : transaction(db, populate);
 }
-export const moduleRows = [seedCoreRows, seedIamRows, seedHrRows];
+export function seedPayRows(db, config = loadConfig(process.env)) {
+  if (!config.demo || !["development", "test"].includes(config.mode))
+    throw Error("Demo seeding disabled");
+  function populate() {
+    const count = () => db.prepare("SELECT total_changes() AS n").get().n;
+    const before = count();
+    const maker = actor(db, "swathi.g");
+    const reviewers = [actor(db, "suresh.k"), actor(db, "ravi.s")];
+    const periods = payrollPeriods(maker, actor(db, "ramesh.p"), actor(db, "venkat.s"));
+    const deps = withPay({ db, config });
+    for (const period of periods)
+      provisionPeriod(deps, maker, period, reviewers);
+    return count() - before;
+  }
+  return db.isTransaction ? populate() : transaction(db, populate);
+}
+export const moduleRows = [seedCoreRows, seedIamRows, seedHrRows, seedPayRows];
 export function seedTwoProjects(db, env = process.env) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");

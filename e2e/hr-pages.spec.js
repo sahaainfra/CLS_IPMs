@@ -65,7 +65,7 @@ test("HR routes everySize", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 import { projectSession, projectServer } from "./two-projects-fixture";
-import { review } from "./frame-review";
+import { review } from "./hr-review";
 import { parseEnv } from "node:util";
 import { readFileSync } from "node:fs";
 
@@ -781,6 +781,7 @@ test.describe("Live HR", () => {
   });
 
   everySize("Attendance pages 19 to 24", async (page, w) => {
+    await gps(page);
     await projectSession(page, "suresh.k");
     for (const { id, path, label } of hr.slice(19, 25)) {
       await page.goto("/?width=" + w + "#" + path + "?project=all");

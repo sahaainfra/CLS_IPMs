@@ -1,3 +1,4 @@
+import { payPath, payView } from "../src/server/modules/pay/index.js";
 import { hrRoutes } from "../src/server/modules/hr/routes.js";
 import { hrHomePath } from "../src/server/modules/hr/home.js";
 import { hrPath, hrPermissions } from "../src/server/modules/hr/index.js";
@@ -68,6 +69,8 @@ for (const mod of registry)
 const expected = new Set(["get /health", "get " + previewPath]);
 assert.ok(Object.hasOwn(baseline, "proj.project.view"));
 expected.add("get " + projectPath);
+assert.ok(Object.hasOwn(baseline, payView));
+expected.add("get " + payPath);
 expected.add("get " + hrPath);
 expected.add("get " + hrHomePath);
 for(const [method,path,,key] of hrRoutes){ assert.ok(Object.hasOwn(baseline,key));expected.add(method+" "+path); }
