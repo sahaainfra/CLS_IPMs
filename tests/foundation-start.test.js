@@ -44,9 +44,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 52);
+  assert.equal(migrateUp(db).length, 53);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 52);
+  assert.equal(migrationCount(db), 53);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +55,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 52);
+  assert.equal(migrateUp(db).length, 53);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -83,6 +83,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       ...core,
       ...iam,
       {flag:"ff.core.p0104"},
+      {flag:"ff.ops.super"},
       {flag:"ff.hr.p0702"},
       {flag:"ff.ui.p0313"},
       ...hr,
@@ -178,7 +179,7 @@ test("seed refusal, audit and repeatability", (t) => {
       10 +
       6 + // workflow, demo versions, reasons, register and line snapshots
       numberSeries.length +
-      flags.length + 1 +
+      flags.length + 1 + 2 + // IT and Super Admin users
       db.prepare("select count(*) n from iam_assignments").get().n,
   );
 });
@@ -190,7 +191,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 52 },
+    data: { status: "ok", db: "ok", migrations: 53 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

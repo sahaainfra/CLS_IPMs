@@ -101,13 +101,13 @@ export function store(deps, a) {
     ].find(([k]) => codes.includes(k));
     return parent && !parent[1] ? null : role(parent?.[1] || "PM", p, id)?.id;
   }
-  const option = (code) =>
+  const option = (code) => code==="iam.opt.requisition_only" ||
     Boolean(
       one(
         "SELECT enabled FROM ui_options WHERE company_id=? AND code=? AND deleted_at IS NULL",
         c,
         code,
-      )?.enabled ?? !code.startsWith("wf.opt.fast_lane"),
+      )?.enabled ?? (code!=="ops.opt.daily" && !code.startsWith("wf.opt.fast_lane")),
     );
   function assign(
     id,

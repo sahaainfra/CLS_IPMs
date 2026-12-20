@@ -63,6 +63,7 @@ export function workspace(deps, actor, projectId) {
     const account = entries.find((page) => page.path === "/account/profile");
     if (account) account.name = actor.language === "te" ? "ఖాతా వివరాలు" : "Account details";
   }
+  if(actor.language==="te")for(const e of entries)e.name=({"/admin/super":"సూపర్ అడ్మిన్","/admin/it-requisitions":"ఐటీ అభ్యర్థనలు","/admin/backups":"బ్యాకప్‌లు"})[e.path]||e.name;
   return { entries, projects, scope, enabled, allowed };
 }
 function context(deps, actor, projects, value) {

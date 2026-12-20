@@ -29,7 +29,9 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
   "iam.session.end": [
     "DIR",
@@ -61,7 +63,9 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
   "iam.factor.manage": [
     "DIR",
@@ -93,7 +97,9 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
   "iam.password.change": [
     "DIR",
@@ -125,7 +131,9 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
   "proj.project.view": [
     "DIR",
@@ -146,18 +154,57 @@
     "PAY",
     "DIR"
   ],
-  "hr.recruitment.manage": ["HRMGR", "PAY"],
-  "hr.attendance.manage": ["HRMGR", "PAY"],
-  "hr.labour.manage": ["HRMGR", "PAY"],
-  "hr.training.manage": ["HRMGR", "PAY"],
-  "hr.performance.manage": ["HRMGR", "PAY"],
-  "hr.self.request": ["HRMGR", "PAY"],
-  "hr.expense.create": ["HRMGR", "PAY"],
-  "hr.expense.review": ["PM", "ACCMGR", "PD", "DIR"],
-  "hr.document.verify": ["HRMGR", "PAY"],
-  "hr.expense.analyse": ["HRMGR", "PAY", "DIR"],
-  "hr.cases.manage": ["HRMGR"],
-  "hr.exit.review": ["PM", "ACCMGR", "PD"],
+  "hr.recruitment.manage": [
+    "HRMGR",
+    "PAY"
+  ],
+  "hr.attendance.manage": [
+    "HRMGR",
+    "PAY"
+  ],
+  "hr.labour.manage": [
+    "HRMGR",
+    "PAY"
+  ],
+  "hr.training.manage": [
+    "HRMGR",
+    "PAY"
+  ],
+  "hr.performance.manage": [
+    "HRMGR",
+    "PAY"
+  ],
+  "hr.self.request": [
+    "HRMGR",
+    "PAY"
+  ],
+  "hr.expense.create": [
+    "HRMGR",
+    "PAY"
+  ],
+  "hr.expense.review": [
+    "PM",
+    "ACCMGR",
+    "PD",
+    "DIR"
+  ],
+  "hr.document.verify": [
+    "HRMGR",
+    "PAY"
+  ],
+  "hr.expense.analyse": [
+    "HRMGR",
+    "PAY",
+    "DIR"
+  ],
+  "hr.cases.manage": [
+    "HRMGR"
+  ],
+  "hr.exit.review": [
+    "PM",
+    "ACCMGR",
+    "PD"
+  ],
   "hr.employee.create": [
     "HRMGR"
   ],
@@ -197,8 +244,12 @@
   "core.holidays.edit": [
     "SYSADM"
   ],
-  "core.company.manage": ["SYSADM"],
-  "core.report.downloads": ["SYSADM"],
+  "core.company.manage": [
+    "SYSADM"
+  ],
+  "core.report.downloads": [
+    "SYSADM"
+  ],
   "core.settings.view": [
     "SYSADM",
     "DIR"
@@ -212,7 +263,9 @@
   "core.param.view": [
     "SYSADM"
   ],
-  "iam.access.create": ["SYSADM"],
+  "iam.access.create": [
+    "SYSADM"
+  ],
   "iam.user.view": [
     "ITADM"
   ],
@@ -265,7 +318,9 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
   "workflow.protocol.submit": [
     "DIR",
@@ -297,7 +352,9 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
   "workflow.protocol.act": [
     "DIR",
@@ -329,7 +386,9 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
   "workflow.definition.manage": [
     "SYSADM"
@@ -364,7 +423,9 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
   "core.revision.create": [
     "DIR",
@@ -396,7 +457,9 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
   "core.file.view": [
     "DIR",
@@ -428,7 +491,9 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
   "core.file.attach": [
     "DIR",
@@ -460,15 +525,51 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
-  "ui.profile.team.view": ["PM","PD","DIR","HRMGR"],
-  "core.misclose.view": ["HRMGR","PM","PD","ACCMGR","ACC","CFO","DIR","COMMGR","PCMGR","PROCMGR","PAY"],
-  "core.misclose.admin": ["DIR"],
-  "core.posting.view": ["ACCMGR","CFO","DIR"],
-  "ui.agentic.team": ["PM","PD","DIR","HRMGR"],
-  "ui.agentic.project": ["PM","PD","DIR"],
-  "ui.agentic.configure": ["DIR"],
+  "ui.profile.team.view": [
+    "PM",
+    "PD",
+    "DIR",
+    "HRMGR"
+  ],
+  "core.misclose.view": [
+    "HRMGR",
+    "PM",
+    "PD",
+    "ACCMGR",
+    "ACC",
+    "CFO",
+    "DIR",
+    "COMMGR",
+    "PCMGR",
+    "PROCMGR",
+    "PAY"
+  ],
+  "core.misclose.admin": [
+    "DIR"
+  ],
+  "core.posting.view": [
+    "ACCMGR",
+    "CFO",
+    "DIR"
+  ],
+  "ui.agentic.team": [
+    "PM",
+    "PD",
+    "DIR",
+    "HRMGR"
+  ],
+  "ui.agentic.project": [
+    "PM",
+    "PD",
+    "DIR"
+  ],
+  "ui.agentic.configure": [
+    "DIR"
+  ],
   "core.audit.view": [
     "DIR",
     "CFO",
@@ -499,13 +600,21 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
   ],
   "proj.project.create": [
     "PCMGR",
     "PD"
   ],
-  "pay.payroll.view": ["PAY", "HRMGR", "PM", "PD", "DIR"],
+  "pay.payroll.view": [
+    "PAY",
+    "HRMGR",
+    "PM",
+    "PD",
+    "DIR"
+  ],
   "pay.payroll.create": [
     "PAY",
     "HRMGR"
@@ -570,9 +679,23 @@
     "PLAN",
     "PCMGR"
   ],
-  "ui.quality.view": ["DIR", "QCMGR", "QCE", "PM", "SE"],
-  "ui.safety.view": ["DIR", "HSEE", "PM", "SE"],
-  "ui.tenders.view": ["DIR", "COMMGR"],
+  "ui.quality.view": [
+    "DIR",
+    "QCMGR",
+    "QCE",
+    "PM",
+    "SE"
+  ],
+  "ui.safety.view": [
+    "DIR",
+    "HSEE",
+    "PM",
+    "SE"
+  ],
+  "ui.tenders.view": [
+    "DIR",
+    "COMMGR"
+  ],
   "ui.home.view": [
     "DIR",
     "CFO",
@@ -603,6 +726,51 @@
     "ITADM",
     "BPIC",
     "PLANTMGR",
-    "EST"
+    "EST",
+    "ITADMIN",
+    "SUPERADMIN"
+  ],
+  "iam.requisition.raise": [
+    "PM",
+    "HRMGR",
+    "ACCMGR",
+    "COMMGR",
+    "PROCMGR",
+    "QCMGR",
+    "PCMGR",
+    "PLANTMGR",
+    "CFO"
+  ],
+  "iam.requisition.view": [
+    "PM",
+    "HRMGR",
+    "ACCMGR",
+    "COMMGR",
+    "PROCMGR",
+    "QCMGR",
+    "PCMGR",
+    "PLANTMGR",
+    "CFO",
+    "ITADMIN",
+    "SUPERADMIN",
+    "DIR",
+    "PD"
+  ],
+  "iam.requisition.fulfil": [
+    "ITADMIN"
+  ],
+  "ops.backup.run": [
+    "ITADMIN"
+  ],
+  "ops.backup.download": [
+    "ITADMIN"
+  ],
+  "ops.restore.request": [
+    "ITADMIN"
+  ],
+  "admin.super.view": [
+    "ITADMIN",
+    "SUPERADMIN",
+    "DIR"
   ]
 }

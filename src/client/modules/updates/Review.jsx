@@ -68,6 +68,7 @@ export function Review({ p, update, edit, lang }) {
   ));
   return (
     <div className="updates panel">
+      {p.details?.ops && <section className="panel">{p.details.ops.map((v,i)=><div key={i}>{t(v)}</div>)}</section>}
       {p.details?.cover && (
         <div>
           <b>

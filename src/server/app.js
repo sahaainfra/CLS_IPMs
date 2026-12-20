@@ -1,3 +1,4 @@
+import {withOps} from "./modules/ops/index.js";
 import {withUpdates} from "./modules/updates/index.js";
 import {withAgentic} from "./modules/ui/agentic.js";
 import { withPay } from "./modules/pay/index.js";
@@ -11,7 +12,7 @@ import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import { registry } from "./modules/registry.js";
 export function createApp(input) {
-  const deps = withUpdates(withAgentic(withPay(withHr(withAccess(withSetup(withDemoRevisions(input)))))));
+  const deps = withUpdates(withOps(withAgentic(withPay(withHr(withAccess(withSetup(withDemoRevisions(input))))))));
   deps.authKey=authKey(input.config);
   const app = express();
   app.use(helmet());

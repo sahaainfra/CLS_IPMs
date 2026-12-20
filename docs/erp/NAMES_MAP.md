@@ -1,6 +1,6 @@
 # CLS_IPMs names map
 
-Use the names below when applying subsequent prompts. This snapshot covers 051A through 051I. Read the registry and the migrations first when extending it.
+Use the names below when applying subsequent prompts. This snapshot covers 051A through 051J. Read the registry and the migrations first when extending it.
 
 ## Modules
 
@@ -8,8 +8,8 @@ Server modules live under `src/server/modules`. Import each module's index in `r
 
 | Location | Names |
 | --- | --- |
-| server | core, eng, hr, iam, msg, pay, proj, ui, updates |
-| client | core, files, hr, iam, revisions, ui, updates, workflow |
+| server | core, eng, hr, iam, msg, pay, proj, ui, updates, ops |
+| client | core, files, hr, iam, revisions, ui, updates, workflow, ops |
 | Future work | mdm, plant, rmc, est, ctr, bud, plan, fin, proc, inv, sub, site, qc, hse, bill, close, portal, bi, ai, admin, tst, bd |
 | Workflow | eng mounts at /api/v1/workflow. The future drawings module uses engg. |
 
@@ -31,6 +31,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.ui.p0313 | ui |
 | ff.hr.p0702 | hr |
 | ff.core.p0104 | core |
+| ff.ops.super | ops |
 | ff.workflow.protocol | workflow |
 | ff.core.revisions | core |
 | ff.core.files | core |
@@ -39,28 +40,31 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 
 ## Permissions
 
-Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. The baseline has 76 original keys plus three work board keys plus one posting key, team profile access and two MIS keys. For overlapping uses of `pay.run.view`, `pay.wage_run.view` and `pay.component.view`, use `pay.payroll.view` for reading and `pay.payroll.create` for creating. Add distinct permissions for new operations. Reserved keys below identify later modules.
+Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. The baseline has 76 original keys plus three work board keys plus one posting key, team profile access, two MIS keys and seven IT operations keys. For overlapping uses of `pay.run.view`, `pay.wage_run.view` and `pay.component.view`, use `pay.payroll.view` for reading and `pay.payroll.create` for creating. Add distinct permissions for new operations. Reserved keys below identify later modules.
 
 | Key | Granted roles | Use |
 | --- | --- | --- |
+| admin.super.view | ITADMIN, SUPERADMIN, DIR | Current |
 | att.register.view | HRMGR, PAY | Current |
 | bud.budget.create | PCMGR, QS | Reserved |
 | bud.change.create | PCMGR, PM | Current |
-| core.audit.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
+| core.audit.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | core.company.manage | SYSADM | Current |
-| core.file.attach | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
-| core.file.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
+| core.file.attach | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| core.file.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | core.fy.edit | SYSADM | Current |
 | core.fy.view | SYSADM | Current |
 | core.holidays.edit | SYSADM | Current |
+| core.misclose.admin | DIR | Current |
+| core.misclose.view | HRMGR, PM, PD, ACCMGR, ACC, CFO, DIR, COMMGR, PCMGR, PROCMGR, PAY | Current |
 | core.numbering.create | SYSADM | Current |
 | core.numbering.view | SYSADM | Current |
 | core.param.edit | SYSADM | Current |
 | core.param.view | SYSADM | Current |
 | core.posting.view | ACCMGR, CFO, DIR | Current |
 | core.report.downloads | SYSADM | Current |
-| core.revision.create | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
-| core.revision.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
+| core.revision.create | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| core.revision.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | core.settings.edit | SYSADM | Current |
 | core.settings.view | SYSADM, DIR | Current |
 | core.setup.create | ITADM | Current |
@@ -86,16 +90,22 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | hr.worker.view | HRMGR, PAY | Current |
 | iam.access.create | SYSADM | Current |
 | iam.assignment.view | ITADM | Current |
-| iam.factor.manage | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
-| iam.password.change | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
+| iam.factor.manage | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| iam.password.change | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| iam.requisition.fulfil | ITADMIN | Current |
+| iam.requisition.raise | PM, HRMGR, ACCMGR, COMMGR, PROCMGR, QCMGR, PCMGR, PLANTMGR, CFO | Current |
+| iam.requisition.view | PM, HRMGR, ACCMGR, COMMGR, PROCMGR, QCMGR, PCMGR, PLANTMGR, CFO, ITADMIN, SUPERADMIN, DIR, PD | Current |
 | iam.role.view | ITADM | Current |
 | iam.security.view | ITADM | Current |
-| iam.session.end | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
-| iam.session.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
+| iam.session.end | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| iam.session.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | iam.user.view | ITADM | Current |
 | inv.receipt.create | SK | Reserved |
 | mdm.item.create | MDSTEW | Reserved |
 | mdm.vendor.create | MDSTEW | Reserved |
+| ops.backup.download | ITADMIN | Current |
+| ops.backup.run | ITADMIN | Current |
+| ops.restore.request | ITADMIN | Current |
 | org.hr.manage | HRMGR | Current |
 | org.view | ITADM, SYSADM | Current |
 | pay.payroll.create | PAY, HRMGR | Current |
@@ -113,19 +123,17 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | site.dpr.create | SE | Reserved |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
-| ui.profile.team.view | PM, PD, DIR, HRMGR | Current |
-| core.misclose.view | HRMGR, PM, PD, ACCMGR, ACC, CFO, DIR, COMMGR, PCMGR, PROCMGR, PAY | Current |
-| core.misclose.admin | DIR | Current |
 | ui.agentic.team | PM, PD, DIR, HRMGR | Current |
-| ui.home.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
+| ui.home.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| ui.profile.team.view | PM, PD, DIR, HRMGR | Current |
 | ui.quality.view | DIR, QCMGR, QCE, PM, SE | Current |
 | ui.safety.view | DIR, HSEE, PM, SE | Current |
 | ui.tenders.view | DIR, COMMGR | Current |
 | ui.workdesk.view | ITADM | Current |
 | workflow.definition.manage | SYSADM | Current |
-| workflow.protocol.act | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
-| workflow.protocol.submit | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
-| workflow.protocol.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST | Current |
+| workflow.protocol.act | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| workflow.protocol.submit | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
+| workflow.protocol.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 
 ## Routes and menu placeholders
 
@@ -189,7 +197,7 @@ Paths below use /api/v1. Service files are relative to src/server/platform. The 
 
 Use `idempotentRequired(deps, handler)` with a synchronous handler returning JSON. For a money event supply a source document, project, integer amount in paise, named tax split and posting date. Read module-specific queues with the module filter. Accounts picks up the rows in 291 and chat posts recorded alerts in 330.
 
-## Service extensions for 051E through 051I
+## Service extensions for 051E through 051J
 
 Use the existing module registries. The files in `src/server/modules/updates` extend the registered services. The application mounts these routes through the shared registry.
 
@@ -208,3 +216,7 @@ Use the existing module registries. The files in `src/server/modules/updates` ex
 Index each foreign key and avoid REAL columns. Except for core_migrations and core_audit, every table including queues, logs and links needs id, company_id, created_at, updated_at, created_by, updated_by, deleted_at and version. Verify with `npm run erp:db-lint`.
 
 `npm test` runs unit tests then Playwright. `npm run erp:route-check` selects Playwright tests matching routes. Skip erp:db-baseline, migration:new and erp:schema-diff because package.json has no such scripts. Add erp:module-check at 433, erp:report-standard at 439 and erp:final-check at 480.
+
+## IT operations · 051J
+
+Use `/admin/super`, `/admin/it-requisitions` and `/admin/backups`. ITADMIN fulfils approved IT_REQUISITION records and manages backups. SUPERADMIN reviews full downloads and restores. The Director approves OPS_POLICY and completes OPS_RESTORE. ITADM and SYSADM retain their previous duties.

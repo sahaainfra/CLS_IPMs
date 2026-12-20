@@ -1,3 +1,4 @@
+import {ops} from "./ops/index.js";
 import {mountUpdates} from "./updates/index.js";
 import {mountEvents} from "../platform/events/routes.js";
 import { pay } from "./pay/index.js";
@@ -16,6 +17,7 @@ import { eng } from "./eng/index.js";
 import { migrationCount } from "../platform/db/index.js";
 import { mount } from "./iam/index.js";
 export const registry = [
+  ops,
   proj,
   pay,
   hr,

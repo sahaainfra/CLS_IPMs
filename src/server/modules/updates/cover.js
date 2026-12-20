@@ -18,6 +18,7 @@ export function staffLink(deps, a, project, code) {
       project,
       code,
     )?.user_id ??
+    one("SELECT u.id FROM iam_users u JOIN hr_people h ON u.staff_id=h.id WHERE u.company_id=? AND h.project_id=? AND h.code=? AND u.deleted_at IS NULL",c,project,code)?.id ??
     (deps.config.demo && c === "CLS"
       ? {
           "LVR-A:E1015": "CLS:ramesh.p",

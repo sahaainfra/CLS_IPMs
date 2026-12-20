@@ -66,6 +66,7 @@ function chains(db, companyId) {
   );
 }
 export const reportPermissions = {
+  "admin-dashboard":"admin.super.view",
   "hr-dashboard":"hr.employee.view","core-dashboard":"core.settings.view","iam-dashboard":"iam.user.view","turnaround":"workflow.protocol.view",
   sample: "core.settings.view",
   "project-register": "core.settings.view",

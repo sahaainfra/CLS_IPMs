@@ -26,7 +26,7 @@ export function withAccess(deps) {
               )) &&
             !!deps.db
               .prepare(
-                "SELECT 1 FROM iam_access_requests WHERE company_id=? AND project_id=? AND id=? AND deleted_at IS NULL",
+                "SELECT 1 FROM iam_access_requests WHERE company_id=? AND project_id=? AND id=? AND kind_detail IS NULL AND deleted_at IS NULL",
               )
               .get(actor.companyId, projectId, id)
           );
@@ -230,7 +230,7 @@ export function readAccess(deps, actor, projectId) {
     FROM iam_access_requests r JOIN iam_users u ON u.id=r.owner_id AND u.company_id=r.company_id
     LEFT JOIN wf_instances w ON w.company_id=r.company_id AND w.doc_type='IAM_ACCESS' AND w.doc_id=r.id AND w.deleted_at IS NULL
     LEFT JOIN wf_tasks t ON t.instance_id=w.id AND t.action IS NULL AND t.deleted_at IS NULL
-    WHERE r.company_id=? AND r.project_id=? AND r.deleted_at IS NULL ORDER BY r.code`,
+    WHERE r.company_id=? AND r.project_id=? AND r.kind_detail IS NULL AND r.deleted_at IS NULL ORDER BY r.code`,
     )
     .all(...params);
   const today =

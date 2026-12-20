@@ -251,6 +251,7 @@ function Profile(props) {
               {t("Who I am")} · {who.posts.map((p) => p.project).join(", ")}
             </summary>
             {who.contact}
+            {who.access?.map(v=><div key={v}>{v}</div>)}
             {who.posts.map((p) => (
               <div className="entry" key={p.project}>
                 {p.project} · {p.staff?.code} · {p.staff?.joined_on} ·{" "}

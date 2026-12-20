@@ -158,6 +158,7 @@ export function profile(deps, a, q = {}) {
   if (allowed("identity"))
     data.who = {
       name: target.name,
+      access:self?target.roles.filter(r=>!r.projectId||codes.includes(r.projectId)).map(r=>[target.user,r.code,r.projectId].filter(Boolean).join(" · ")):[],
       designation: target.designation,
       department: all(
         "SELECT DISTINCT r.role_group,x.project_id FROM iam_account_roles r JOIN iam_project_accounts x ON r.account_id=x.id WHERE x.company_id=? AND x.user_id=? AND r.deleted_at IS NULL AND x.deleted_at IS NULL",

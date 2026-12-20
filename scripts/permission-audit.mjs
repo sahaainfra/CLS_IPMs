@@ -1,3 +1,4 @@
+import {opsRoutes} from "../src/server/modules/ops/index.js";
 import {updateRoutes} from "../src/server/modules/updates/index.js";
 import {agenticRoutes} from "../src/server/modules/ui/agentic.js";
 import {eventRoutes} from "../src/server/platform/events/routes.js";
@@ -73,7 +74,7 @@ const expected = new Set(["get /health", "get " + previewPath]);
 assert.ok(Object.hasOwn(baseline, "proj.project.view"));
 expected.add("get " + projectPath);
 expected.add("get /ui/my-day");
-for(const [method,path,key] of updateRoutes){assert.ok(baseline[key]);expected.add(method+" "+path);}
+for(const [method,path,key] of [...updateRoutes,...opsRoutes]){assert.ok(baseline[key]);expected.add(method+" "+path);}
 for(const [method,path] of agenticRoutes)expected.add(method+" "+path);
 for(const [path,key] of eventRoutes){ assert.ok(baseline[key]); expected.add("get "+path); }
 assert.ok(Object.hasOwn(baseline, payView));
@@ -149,7 +150,7 @@ console.log(homeRoutes.length, "UI home routes checked");
 for (const [method, path] of reportRoutes)
   expected.add(method + " /core/" + path);
 for (const layer of router.stack) {
-  const route = layer.route;
+  const route = layer.route; if(!route)continue;
   for (const method of Object.keys(route.methods))
     assert.ok(expected.delete(method + " " + route.path), route.path);
 }

@@ -56,3 +56,4 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261220050500_my_profile | Add ui_profile_layouts, ui_reporting_lines, ui_profile_records. | Export new records before reversing the migration. |
 | 20261220050600_leave_cover | Add hr_covers, hr_cover_items and instance_id and cover_id on wf_delegations. | Export new records before reversing the migration. |
 | 20261220050700_monthly_close | Add mis_periods, mis_close_items, mis_submissions, mis_escalations, mis_snapshots, mis_adjustments, mis_defaults. | Export new records before reversing the migration. |
+| 20261220050800_ops_super_admin | Adds IT request details, staff and assignment links, transfer events, four backup tables, role definitions, workflows and navigation. | Export operational records, retire assignments to new roles, then reverse the new columns, tables and definitions. Encrypted files remain external. |

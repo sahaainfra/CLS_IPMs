@@ -1,3 +1,4 @@
+import {monthlyWarning} from "../ops/backups.js";
 import { isEnabled } from "../core/flags.js";
 import { store, today, offset, instant } from "./store.js";
 import { can } from "../../platform/authz/index.js";
@@ -201,11 +202,11 @@ export function standard(deps, a, home, view = "") {
   for (const d of all(
     "SELECT * FROM wf_instances WHERE company_id=? AND doc_type LIKE ? AND deleted_at IS NULL",
     c,
-    mod.toUpperCase() + "_%",
+    mod==="admin"?"%":mod.toUpperCase() + "_%",
   ).filter(
     (r) =>
       codes.includes(r.project_id) &&
-      r.doc_type.startsWith(mod.toUpperCase() + "_"),
+      (mod==="admin"?r.doc_type==="IT_REQUISITION"||r.doc_type.startsWith("OPS_"):r.doc_type.startsWith(mod.toUpperCase() + "_")),
   )) {
     let detail;
     try {
@@ -284,6 +285,7 @@ export function standard(deps, a, home, view = "") {
           });
     out.alerts = alerts.sort((x, y) => Number(y.red) - Number(x.red));
   }
+  if(["core","admin"].includes(mod)&&isEnabled(deps.db,"ff.ops.super",deps.config.mode,c)&&monthlyWarning(deps,a))out.alerts=[{title:a.language==="te"?"నెలవారీ బ్యాకప్ అవసరం":"Monthly backup needs verification",red:true,link:can(a,"admin.super.view")?"/admin/backups":"/admin"},...out.alerts||[]];
   if (on("compare")) {
     const old = one(
       "SELECT tiles FROM ui_home_samples WHERE company_id=? AND reader=? AND module=? AND scope=? AND day LIKE ? ORDER BY day DESC LIMIT 1",

@@ -1,5 +1,7 @@
 # CLS Infra full-stack status
 
+**051J** · [IT requisitions and backups](../../audit-reports/051J-super-admin.md)
+
 **Catch-up through 051I** · [Approval review](../../audit-reports/051E-approval-review.md) · [Dashboard standard](../../audit-reports/051F-dashboard-standard.md) · [My profile](../../audit-reports/051G-my-profile.md) · [Leave cover](../../audit-reports/051H-leave-cover.md) · [Monthly close](../../audit-reports/051I-monthly-close.md)
 
 **Catch-up through 051D** · [Names map](NAMES_MAP.md) · [My Day](../../audit-reports/051B-my-day.md) · [Work board](../../audit-reports/051C-agentic.md) · [Shared services](../../audit-reports/051D-events.md)
@@ -16,12 +18,13 @@
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **331 method and path pairs** across **132 tables** from **52 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review for 051E through 051I.
+The seeded app registers **345 method and path pairs** across **137 tables** from **53 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review for 051E through 051I.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
 | Module | Server folder present | Routes | Tables present | Development flags | Demo rows present |
 | --- | --- | ---: | --- | --- | --- |
+| ops | yes | 14 | ops_backups, ops_backup_schedules, ops_backup_checks, ops_restore_requests, iam_transfer_events | ff.ops.super ON | roles only |
 | core | yes | 53 | mis_periods, mis_close_items, mis_submissions, mis_escalations, mis_snapshots, mis_adjustments, mis_defaults, core_posting_queue, core_idempotency_keys, ntf_approval_alerts,  core_migrations, core_companies, core_feature_flags, core_demo_records, core_audit, core_revisions, core_revision_lines, core_revision_reasons, core_files, core_file_meta, core_capture_records, core_record_files, core_file_uploads, core_photo_purposes, core_audit_chain, core_number_series, core_number_counters, core_number_issues, core_setup_records, core_financial_years, core_project_series, core_holidays, core_gst_items, core_parameters, core_company_profile, core_setup_requests, core_signoff_chains, core_report_signoffs, core_print_settings, core_signoff_versions | ff.core.p0104, ff.core.setup, ff.core.p0103, ff.core.revisions, ff.core.files and ff.core.numbering ON | yes |
 | iam | yes | 39 | iam_roles, iam_users, iam_profiles, iam_project_directory, iam_designations, iam_policy, iam_factor_policy, iam_password_history, iam_assignments, iam_sessions, iam_devices, iam_challenges, iam_backup_codes, iam_limits, iam_project_accounts, iam_account_roles, iam_access_requests | ff.iam.p0203 ON | yes |
 | ui | yes | 37 | ui_profile_layouts, ui_reporting_lines, ui_profile_records, ui_home_samples, ui_dashboard_downloads, ui_agentic_links, ui_agentic_templates, ui_agentic_dismissals, ui_options, ui_agentic_state, ui_agentic_history, ui_agentic_closes, ui_agentic_views, ui_agentic_changes,  ui_work_items, ui_preferences, ui_context, ui_navigation_entries, ui_favourites | ff.ui.p0313, ff.ui.p0311, ff.ui.p0312, ff.ui.p0307 and ff.ui.home ON | yes |
