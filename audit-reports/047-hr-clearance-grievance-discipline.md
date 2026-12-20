@@ -107,4 +107,4 @@ The tests used a local SQLite database and Chromium viewports. Physical devices 
 - Disciplinary Cases · [360 px](fresh-ui/047/77-360.png) · [390 px](fresh-ui/047/77-390.png) · [768 px](fresh-ui/047/77-768.png) · [1280 px](fresh-ui/047/77-1280.png)
 - My Disciplinary Cases · [360 px](fresh-ui/047/78-360.png) · [390 px](fresh-ui/047/78-390.png) · [768 px](fresh-ui/047/78-768.png) · [1280 px](fresh-ui/047/78-1280.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

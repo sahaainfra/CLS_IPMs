@@ -128,4 +128,4 @@ Earlier drafts saved only in the browser were left on the device. The new screen
 - [Page 66 at 768 px](fresh-ui/045/66-768.png)
 - [Page 66 at 1280 px](fresh-ui/045/66-1280.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

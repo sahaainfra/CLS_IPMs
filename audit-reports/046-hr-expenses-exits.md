@@ -103,4 +103,4 @@ The tests used a local SQLite database and Chromium viewports. Physical devices 
 - Separations · [360 px](fresh-ui/046/71-360.png) · [390 px](fresh-ui/046/71-390.png) · [768 px](fresh-ui/046/71-768.png) · [1280 px](fresh-ui/046/71-1280.png)
 - Separation · [360 px](fresh-ui/046/72-360.png) · [390 px](fresh-ui/046/72-390.png) · [768 px](fresh-ui/046/72-768.png) · [1280 px](fresh-ui/046/72-1280.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
