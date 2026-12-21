@@ -161,4 +161,4 @@ The review package includes all four widths. The links below show the smallest p
 | Item Master | [Phone](fresh-ui/065/items-360.png) | [Desktop](fresh-ui/065/items-1280.png) |
 | New item | [Phone](fresh-ui/065/new-item-360.png) | [Desktop](fresh-ui/065/new-item-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

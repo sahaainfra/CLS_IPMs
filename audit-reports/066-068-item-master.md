@@ -150,4 +150,4 @@ The gallery includes 360, 390, 768 and 1280 px widths. On wider screens the fina
 | New item · Photo and send | [360 px](fresh-ui/068/part-4-360.png) | [390 px](fresh-ui/068/part-4-390.png) | [768 px](fresh-ui/068/part-4-768.png) | [1280 px](fresh-ui/068/part-4-1280.png) |
 | Submitted request | [360 px](fresh-ui/068/submitted-360.png) | [390 px](fresh-ui/068/submitted-390.png) | [768 px](fresh-ui/068/submitted-768.png) | [1280 px](fresh-ui/068/submitted-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
