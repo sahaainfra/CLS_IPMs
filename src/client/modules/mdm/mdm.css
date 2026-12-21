@@ -1,0 +1,160 @@
+.mdmHome .stats button,
+.mdmBook button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+  line-height: 1.3;
+}
+.mdmHome .stats strong {
+  display: block;
+}
+.mdmHome .setupHome .chips button {
+  min-height: 44px;
+}
+.mdmHome .setupHome > .mainTask button {
+  width: 100%;
+}
+.mdmBook,
+.mdmBook .stack,
+.mdmFields,
+.mdmBook label,
+.mdmLayout {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+.mdmBook label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  gap: 4px;
+}
+.mdmBook .mdmDetail,
+.mdmBook .mdmList {
+  min-width: 0;
+}
+.mdmBook .mdmActions,
+.mdmSearch,
+.mdmBook .heading > button,
+.mdmBook .mdmActions button {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+  flex-wrap: wrap;
+}
+.mdmBook .mdmSearch {
+  flex-wrap: nowrap;
+}
+.frame .mdmBook :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.mdmBook .mdmSearch button {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.mdmBook dl {
+  margin: 0;
+}
+.mdmBook dl div {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  padding-block: var(--section-gap);
+  border-bottom: 1px solid var(--edge);
+}
+.mdmBook dt {
+  color: var(--muted);
+}
+.mdmBook dd {
+  margin: 0;
+  font-weight: 600;
+}
+.mdmBook .workRow {
+  width: 100%;
+}
+.mdmBook .mdmFields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+@media (min-width: 375px) and (max-width: 767px) {
+  .frame .mdmHome .setupHome .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .frame .mdmHome .stats button {
+    font-size: 0.77rem;
+    padding: 6px 3px;
+  }
+  .mdmHome .stats strong {
+    font-size: 1.1em;
+  }
+  .mdmHome .stats .chartKey {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .mdmHome.folded .inlineDetail {
+    display: none;
+  }
+}
+.mdmHome .stats strong.error {
+  color: var(--error);
+}
+.mdmHome .setupHome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+.mdmHome .setupHome > .mainTask + .updates {
+  order: 1;
+}
+.mdmHome .setupHome > small {
+  order: 2;
+}
+.mdmHome .setupHome .stats {
+  margin: 0;
+}
+@media (max-width: 1023px) {
+  .mdmLayout.showing .mdmList {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .mdmLayout.showing:has(.mdmList) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .mdmLayout.showing:has(.mdmList) .mdmDetail {
+    grid-area: 1/2;
+  }
+  .mdmLayout:not(.showing) .mdmList {
+    max-width: 60rem;
+  }
+}
+.frame .mdmBook .mdmSearch select {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 6.5rem;
+}
+.mdmBook .mdmHistory summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.mdmBook .mdmHistory summary::before {
+  content: "▸";
+  margin-right: var(--section-gap);
+}
+.mdmBook .mdmHistory[open] summary::before {
+  content: "▾";
+}
+.mdmBook textarea {
+  width: 100%;
+  min-height: 5rem;
+  resize: vertical;
+}

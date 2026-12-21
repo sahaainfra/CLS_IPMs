@@ -1,3 +1,7 @@
+import { revisionOwner } from "./revisions.js";
+import { active, changeResolver, closed, workPage } from "./pages.js";
+import { pageFor } from "../../../shared/mdmPages.js";
+import { store } from "../updates/store.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { isEnabled } from "../core/flags.js";
@@ -13,20 +17,49 @@ const view = (actor, projectId) =>
 export function withMdm(deps) {
   return {
     ...deps,
+    revisionResolvers: {
+      ...deps.revisionResolvers,
+      MDM_CHANGE: revisionOwner(deps),
+    },
     workflowResolvers: {
       ...deps.workflowResolvers,
+      MDM_CHANGE: changeResolver(deps),
       MDM_WORK: {
         chain: "FIN_MASTER",
-        canView(actor, id, projectId) {
+        canView(a, id, projectId) {
+          const row = store(deps, a).find("mdm_work", id);
           return (
-            enabled(deps, actor) &&
-            view(actor, projectId) &&
-            !!deps.db
-              .prepare(
-                "SELECT 1 FROM mdm_work WHERE id=? AND company_id=? AND project_id=? AND deleted_at IS NULL",
-              )
-              .get(id, actor.companyId, projectId)
+            row?.project_id === projectId &&
+            active(deps, a) &&
+            can(a, pageFor(workPage(row.kind)).permission, { projectId })
           );
+        },
+        details(d) {
+          const r = store(deps, { companyId: d.company_id }).find(
+            "mdm_work",
+            d.doc_id,
+          );
+          return { mdm: [r.title, r.reference, r.due_on] };
+        },
+        onDecision(a, d) {
+          const s = store(deps, a),
+            r = s.find("mdm_work", d.doc_id);
+          if (closed(d.status)) s.finish(r.id);
+          if (d.status === "APPROVED" && r.kind === "duplicate") {
+            const pair = s.all(
+              "SELECT * FROM mdm_items WHERE company_id=? AND project_id=? AND code IN (?,?) AND in_use=1 AND deleted_at IS NULL",
+              s.c,
+              r.project_id,
+              r.code,
+              r.duplicate_code,
+            );
+            check(pair.length === 2, 409, "Candidate changed");
+            s.save(
+              "mdm_items",
+              { in_use: 0 },
+              pair.find((x) => x.code === r.duplicate_code),
+            );
+          }
         },
       },
     },
@@ -61,7 +94,7 @@ export function register(deps, actor, projectId) {
     const rows = db
       .prepare(
         `SELECT m.kind,m.title,m.reference,m.due_on AS due,u.name AS owner,m.code,m.duplicate_code AS duplicateCode,m.rate_paise AS ratePaise,m.effective_on AS effectiveOn,m.gst_checked AS gstChecked,m.bank_checked AS bankChecked,m.checks_required AS checksRequired,
- CASE WHEN w.status='APPROVED' THEN 'approved' WHEN w.status='RETURNED' THEN 'on hold' WHEN m.kind='duplicate' THEN 'merge needed' ELSE 'checking' END AS state,
+ CASE WHEN w.status='APPROVED' THEN 'approved' WHEN w.status IN ('WITHDRAWN','REJECTED') THEN 'closed' WHEN w.status='RETURNED' THEN 'on hold' WHEN m.kind='duplicate' THEN 'merge needed' ELSE 'checking' END AS state,
  CASE WHEN w.status!='APPROVED' THEN 'Checked' WHEN m.kind='rate' THEN 'Live' ELSE 'Approved' END AS step
  FROM mdm_work m JOIN iam_users u ON u.id=m.owner_id AND u.company_id=m.company_id
  JOIN wf_instances w ON w.doc_id=m.id AND w.company_id=m.company_id AND w.doc_type='MDM_WORK' AND w.deleted_at IS NULL
@@ -69,7 +102,10 @@ export function register(deps, actor, projectId) {
       )
       .all(actor.companyId, code);
     const pending = (kind) =>
-      rows.filter((r) => r.kind === kind && r.state !== "approved").length;
+      rows.filter(
+        (r) =>
+          r.kind === kind && r.state !== "approved" && r.state !== "closed",
+      ).length;
     return {
       projectId: code,
       counts: {
@@ -94,7 +130,7 @@ export function master(deps, actor, projectId) {
     "INSERT INTO mdm_items(id,company_id,project_id,code,name,hsn,gst_code,in_use,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,1,?,?,?,?) ON CONFLICT(company_id,code) DO NOTHING",
   );
   return {
-    importItem({ code, name, hsn, gst }) {
+    importItem({ code, name, hsn, gst, category, unit }) {
       validateCode("item", code);
       check(
         valid(name) && (!hsn || /^\d{4,8}$/.test(hsn)) && (!gst || valid(gst)),
@@ -105,6 +141,9 @@ export function master(deps, actor, projectId) {
           .changes
       )
         recordChange(db, actor, "mdm_items", id);
+      const s = store(deps, actor);
+      if (category && unit && !s.find("mdm_item_profiles", id))
+        s.save("mdm_item_profiles", { category, unit }, null, id);
     },
     submit({
       key,

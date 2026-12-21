@@ -1,0 +1,510 @@
+import {
+  versioned,
+  revise as editRevision,
+  revisionInfo,
+  submitVersion,
+} from "./revisions.js";
+import { randomUUID } from "node:crypto";
+import { can } from "../../platform/authz/index.js";
+import { parseProjectId } from "../../platform/widgets/home.js";
+import { workflow } from "../../platform/workflow/service.js";
+import {
+  categories,
+  filters,
+  pageFor,
+  recordLink,
+} from "../../../shared/mdmPages.js";
+import { check, valid } from "../eng/validators.js";
+import { date } from "../hr/validators.js";
+import { isEnabled } from "../core/flags.js";
+import { ensureSeries, issueNumber } from "../core/numbering/service.js";
+import { store, today, offset } from "../updates/store.js";
+
+const table = "mdm_changes";
+export const active = (deps, a) =>
+  isEnabled(deps.db, "ff.mdm.p0603", deps.config.mode, a.companyId);
+export function scope(deps, a, key, p = "all", write = false) {
+  check(a?.userId, 401);
+  const page = pageFor(key);
+  check(page && active(deps, a), 404, "Page unavailable");
+  const allowed = (projectId) =>
+    can(a, page.permission, { projectId }) &&
+    (!write || can(a, "mdm.item.create", { projectId }));
+  check(allowed(undefined), 403, "Access denied");
+  parseProjectId(p);
+  check(!write || p !== "all", 422, "Select a project");
+  const available = store(deps, a)
+    .all(
+      "SELECT code AS id,code,name FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
+      a.companyId,
+    )
+    .filter((x) => allowed(x.code));
+  const projects = available.filter((x) => p === "all" || x.code === p);
+  check(projects.length, 403, "Project access denied");
+  return { projects, available };
+}
+export const workPage = (kind) =>
+  kind === "duplicate" ? "duplicates" : "change-requests";
+export function assignWork(deps, a, id) {
+  const s = store(deps, a),
+    row = s.find("mdm_work", id),
+    key = workPage(row.kind);
+  s.assign(
+    id,
+    row.owner_id,
+    row.project_id,
+    "mdm",
+    row.title,
+    row.reference,
+    row.due_on,
+    recordLink(key, row.project_id, id),
+    pageFor(key).permission,
+  );
+  const status = s.one(
+    "SELECT status FROM wf_instances WHERE company_id=? AND doc_type='MDM_WORK' AND doc_id=?",
+    s.c,
+    id,
+  )?.status;
+  if (closed(status)) s.finish(id);
+}
+export const closed = (status) =>
+  ["APPROVED", "WITHDRAWN", "REJECTED"].includes(status);
+const masters = ["gst-rates", "hsn-sac", "uom"];
+const open = "('SUBMITTED','RETURNED')";
+function source(key, filter, record) {
+  const changes = `SELECT id,project_id,code,name,state,version,created_by,details,'MDM_CHANGE' AS type,updated_at FROM mdm_changes WHERE company_id=? AND deleted_at IS NULL AND page='${filter === "requests" ? "items" : key}' ${record ? "" : "AND state!='SUPERSEDED'"} `;
+  const parts = [];
+  if (key === "items") {
+    parts.push(
+      `SELECT i.id,i.project_id,i.code,i.name,'Live' AS state,i.version,i.created_by,NULL AS details,'ITEM' AS type,i.updated_at FROM mdm_items i WHERE i.company_id=? AND i.in_use=1 AND i.deleted_at IS NULL` +
+        (filter === "missingTax"
+          ? " AND (i.hsn IS NULL OR i.gst_code IS NULL)"
+          : ""),
+    );
+  } else if (!masters.includes(key)) {
+    parts.push(
+      `SELECT m.id,m.project_id,m.code,m.title AS name,w.status AS state,m.version,m.created_by,NULL AS details,'MDM_WORK' AS type,m.updated_at
+ FROM mdm_work m JOIN wf_instances w ON w.company_id=m.company_id AND w.doc_id=m.id AND w.doc_type='MDM_WORK' AND w.deleted_at IS NULL
+ WHERE m.company_id=? AND m.deleted_at IS NULL AND m.kind ${key === "duplicates" ? "='duplicate'" : filter ? "='request'" : "!='duplicate'"}` +
+        (filter ? " AND w.status IN " + open : ""),
+    );
+  }
+  if (!filter || filter === "duplicates" || filter === "requests")
+    parts.push(
+      changes +
+        (key === "items" && !record
+          ? " AND state!='APPROVED'"
+          : filter
+            ? " AND state IN " +
+              open +
+              (filter === "requests" ? " AND source_id IS NULL" : "")
+            : ""),
+    );
+  return parts;
+}
+export function readPage(
+  deps,
+  a,
+  key,
+  { projectId, filter = "", page = "1", search = "", sort = "recent", id },
+  record = false,
+  countOnly = false,
+) {
+  const { projects, available } = scope(deps, a, key, projectId);
+  check(
+    ["recent", "name", "code"].includes(sort) &&
+      (!filter || filters[filter]?.[0] === key) &&
+      typeof filter === "string" &&
+      typeof search === "string" &&
+      search.length <= 100 &&
+      typeof page === "string" &&
+      /^[1-9]\d{0,5}$/.test(page) &&
+      (!record || (valid(id) && !filter && !search && page === "1")),
+    422,
+    "Invalid list query",
+  );
+  const s = store(deps, a),
+    parts = source(key, filter, record);
+  let query =
+    " FROM (" +
+    parts.join(" UNION ALL ") +
+    ") AS records WHERE project_id IN (" +
+    projects.map(() => "?").join() +
+    ")";
+  const args = [...parts.map(() => s.c), ...projects.map((x) => x.code)];
+  if (record) {
+    query += " AND id=?";
+    args.push(id);
+  }
+  if (search) {
+    query += " AND (lower(name) LIKE ? OR lower(code) LIKE ?)";
+    const q = "%" + search.trim().toLowerCase() + "%";
+    args.push(q, q);
+  }
+  const total = record
+    ? null
+    : s.one("SELECT count(*) AS n" + query, ...args).n;
+  if (countOnly) return { total };
+  const order = {
+    recent: "CASE WHEN state='DRAFT' THEN 0 ELSE 1 END, updated_at DESC,code",
+    code: "code",
+    name: "lower(name)",
+  }[sort];
+  const rows = s.all(
+    "SELECT *" + query + " ORDER BY " + order + ",id LIMIT 20 OFFSET ?",
+    ...args,
+    (+page - 1) * 20,
+  );
+  function describe(r) {
+    const { id, project_id: projectId, code, name, state, version, type } = r;
+    const editable =
+      can(a, "mdm.item.create", { projectId }) &&
+      (type === "ITEM" ||
+        (type === "MDM_CHANGE" &&
+          ((masters.includes(key) && state === "APPROVED") ||
+            (r.created_by === a.userId &&
+              ["DRAFT", "RETURNED"].includes(state)))));
+    const data = { id, projectId, code, name, state, version, type, editable };
+    if (!record)
+      return {
+        ...data,
+        page: filter === "requests" && type === "MDM_CHANGE" ? "items" : key,
+      };
+    if (type === "ITEM") {
+      const item = s.find("mdm_items", id),
+        profile = s.find("mdm_item_profiles", id);
+      return {
+        ...data,
+        ...revisionInfo(deps, a, item),
+        fields: {
+          name,
+          category: profile?.category,
+          unit: profile?.unit,
+          hsn: item.hsn,
+          gst: item.gst_code,
+        },
+      };
+    }
+    if (type === "MDM_WORK") {
+      const m = s.find("mdm_work", id);
+      return {
+        ...data,
+        fields: {
+          code,
+          duplicate: m.duplicate_code,
+          reason: m.reference,
+          due: m.due_on,
+          owner: s.person(m.owner_id)?.name,
+        },
+      };
+    }
+    return {
+      ...data,
+      ...(versioned(key) ? revisionInfo(deps, a, s.find(table, id)) : {}),
+      fields: JSON.parse(r.details),
+    };
+  }
+  if (record) {
+    check(rows.length === 1, 404, "Record not found");
+    return describe(rows[0]);
+  }
+  const options = projects.flatMap(({ code }) =>
+    s.all(
+      "SELECT page,project_id AS projectId,code,name FROM mdm_changes WHERE company_id=? AND project_id=? AND page IN ('uom','gst-rates','hsn-sac') AND state='APPROVED' AND deleted_at IS NULL ORDER BY code,effective_on DESC",
+      s.c,
+      code,
+    ),
+  );
+  return {
+    available,
+    projects,
+    options,
+    canCreate: projects.some((x) =>
+      can(a, "mdm.item.create", { projectId: x.code }),
+    ),
+    rows: rows.map(describe),
+    total,
+    page: +page,
+  };
+}
+
+function validate(s, key, p, fields) {
+  check(fields && typeof fields === "object", 422, "Enter the record details");
+  const f = {};
+  for (const k of pageFor(key).fields) {
+    const v = fields[k] ?? "";
+    check(
+      valid(v) || (key === "items" && ["hsn", "gst"].includes(k) && v === ""),
+      422,
+      "Check " + k,
+    );
+    f[k] = v.trim();
+  }
+  const master = (page, code) =>
+    s.one(
+      "SELECT id FROM mdm_changes WHERE company_id=? AND project_id=? AND page=? AND code=? AND state='APPROVED' AND deleted_at IS NULL",
+      s.c,
+      p,
+      page,
+      code,
+    );
+  if (f.code)
+    check(
+      /^[A-Z0-9][A-Z0-9_-]{0,30}$/.test(f.code),
+      422,
+      "Use an uppercase code",
+    );
+  if (f.due) check(date(f.due), 422, "Invalid due date");
+  if (key === "duplicates") {
+    check(
+      f.code !== f.duplicate &&
+        s.one(
+          "SELECT count(*) AS n FROM mdm_items WHERE company_id=? AND project_id=? AND in_use=1 AND deleted_at IS NULL AND code IN (?,?)",
+          s.c,
+          p,
+          f.code,
+          f.duplicate,
+        ).n === 2,
+      422,
+      "Choose two different active item codes",
+    );
+  }
+  if (key === "gst-rates")
+    check(
+      date(f.effective) &&
+        /^\d{1,3}(\.\d{1,3})?$/.test(f.rate) &&
+        Number(f.rate) <= 100,
+      422,
+      "Check the GST rate and effective date",
+    );
+  if (key === "hsn-sac")
+    check(/^\d{4}(\d{2}){0,2}$/.test(f.code), 422, "Enter 4, 6 or 8 digits");
+  if (f.gst)
+    check(master("gst-rates", f.gst), 422, "Choose an approved GST code");
+  if (key === "items") {
+    check(
+      categories.includes(f.category) && master("uom", f.unit),
+      422,
+      "Choose a category and an approved unit",
+    );
+    if (f.hsn)
+      check(master("hsn-sac", f.hsn), 422, "Choose an approved HSN/SAC code");
+  }
+  return f;
+}
+function ensureUnique(s, r) {
+  if (masters.includes(r.page))
+    check(
+      !s.one(
+        "SELECT id FROM mdm_changes WHERE company_id=? AND project_id=? AND page=? AND code=? AND effective_on=? AND state='APPROVED' AND deleted_at IS NULL AND id<>?",
+        s.c,
+        r.project_id,
+        r.page,
+        r.code,
+        r.effective_on,
+        r.source_id || "",
+      ),
+      409,
+      "Code already in use",
+    );
+}
+export function writePage(deps, a, key, body, action, id = randomUUID()) {
+  const { projectId: p, version } = body;
+  scope(deps, a, key, p, true);
+  const s = store(deps, a);
+  let old = null;
+  if (action !== "create") {
+    check(
+      valid(body.id) && Number.isInteger(version),
+      422,
+      "Record and version required",
+    );
+    old = s.find(table, body.id);
+    if (key === "items" && !old) old = s.find("mdm_items", body.id);
+    check(
+      old && old.project_id === p && (!old.page || old.page === key),
+      404,
+      "Record not found",
+    );
+    check(old.version === version, 409, "Record changed");
+  }
+  if (action === "submit") {
+    check(
+      old.created_by === s.me && old.state === "DRAFT",
+      403,
+      "Cannot submit",
+    );
+    validate(s, key, p, JSON.parse(old.details));
+    ensureUnique(s, old);
+    if (versioned(key)) return submitVersion(deps, a, old);
+    return workflow(deps).submit(
+      a,
+      {
+        docType: "MDM_CHANGE",
+        projectId: p,
+        docId: old.id,
+        docNo: old.code,
+        amount: 0,
+      },
+      old.id,
+    );
+  }
+  const f = validate(s, key, p, body.fields);
+  const revise =
+    old &&
+    ((!old.page && old.in_use) ||
+      (masters.includes(key) && old.state === "APPROVED"));
+  if (revise)
+    check(
+      !s.one(
+        "SELECT 1 FROM mdm_changes WHERE company_id=? AND project_id=? AND source_id=? AND state IN ('DRAFT','SUBMITTED','RETURNED') AND deleted_at IS NULL",
+        s.c,
+        p,
+        old.id,
+      ),
+      409,
+      "A revision is already open",
+    );
+  if (old && !revise) {
+    check(
+      old.created_by === s.me && ["DRAFT", "RETURNED"].includes(old.state),
+      403,
+      "Cannot edit",
+    );
+    id = old.id;
+  }
+  let code = f.code || old?.code;
+  if (!code) {
+    const series = key === "items" ? "item:ITM" : "MCR";
+    ensureSeries(deps.db, {
+      companyId: s.c,
+      series,
+      createPermission: "mdm.item.create",
+      userId: a.userId,
+    });
+    code = issueNumber(deps.db, {
+      companyId: s.c,
+      actor: a,
+      series,
+      projectId: p,
+      requestKey: id,
+    });
+  }
+  if (old && masters.includes(key))
+    check(
+      old.code === code && old.effective_on === (f.effective || ""),
+      422,
+      "Create a new code or effective date separately",
+    );
+  const row = {
+    project_id: p,
+    page: key,
+    code,
+    name:
+      f.name ||
+      (key === "duplicates"
+        ? f.code + " and " + f.duplicate
+        : f.rate + "% · " + f.effective),
+    details: JSON.stringify(f),
+    effective_on: f.effective || "",
+    rate_milli: f.rate ? Math.round(Number(f.rate) * 1000) : null,
+    source_id: revise ? old.id : (old?.source_id ?? null),
+    source_version: revise ? old.version : (old?.source_version ?? null),
+  };
+  ensureUnique(s, row);
+  s.save(table, row, revise ? null : old, id);
+  if (row.source_id) editRevision(deps, a, s.find(table, id), old, body);
+  return readPage(deps, a, key, { projectId: p, id }, true);
+}
+function publish(s, r, f) {
+  const p = r.project_id;
+  if (r.page === "duplicates") {
+    const duplicate = s.one(
+      "SELECT * FROM mdm_items WHERE company_id=? AND project_id=? AND code=? AND in_use=1 AND deleted_at IS NULL",
+      s.c,
+      p,
+      f.duplicate,
+    );
+    s.save("mdm_items", { in_use: 0 }, duplicate);
+    return;
+  }
+  const items = r.page === "items";
+  const old = r.source_id
+    ? s.find(items ? "mdm_items" : table, r.source_id)
+    : null;
+  check(
+    !r.source_id || old?.version === r.source_version,
+    409,
+    "Source changed since submission",
+  );
+  if (items) {
+    const item = s.save(
+      "mdm_items",
+      {
+        project_id: p,
+        name: f.name,
+        code: r.code,
+        hsn: f.hsn || null,
+        gst_code: f.gst || null,
+        in_use: 1,
+      },
+      old,
+    );
+    s.save(
+      "mdm_item_profiles",
+      { category: f.category, unit: f.unit },
+      s.find("mdm_item_profiles", item),
+      item,
+    );
+  } else if (old) s.save(table, { state: "SUPERSEDED" }, old);
+}
+export function changeResolver(deps) {
+  return {
+    chain: "FIN_MASTER",
+    canView(a, id, projectId) {
+      const r = store(deps, a).find(table, id);
+      return (
+        active(deps, a) &&
+        r?.project_id === projectId &&
+        can(a, pageFor(r.page).permission, { projectId })
+      );
+    },
+    details(d) {
+      const r = store(deps, { companyId: d.company_id }).find(table, d.doc_id);
+      return {
+        mdm: [
+          pageFor(r.page).label,
+          r.code,
+          ...Object.entries(JSON.parse(r.details)).map(
+            ([k, v]) => k + " · " + v,
+          ),
+        ],
+      };
+    },
+    onDecision(a, d) {
+      const s = store(deps, a),
+        r = s.find(table, d.doc_id),
+        p = r.project_id,
+        f = JSON.parse(r.details);
+      if (["APPROVED", "SUBMITTED"].includes(d.status)) {
+        validate(s, r.page, p, f);
+        ensureUnique(s, r);
+      }
+      if (d.status === "APPROVED") publish(s, r, f);
+      s.save(table, { state: d.status }, r);
+      if (closed(d.status)) s.finish(r.id);
+      else
+        s.assign(
+          r.id,
+          r.created_by,
+          p,
+          "mdm",
+          r.name,
+          r.code,
+          f.due || offset(today(deps), 3),
+          recordLink(r.page, p, r.id),
+          pageFor(r.page).permission,
+        );
+    },
+  };
+}

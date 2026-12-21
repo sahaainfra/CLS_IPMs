@@ -144,6 +144,13 @@ async function payWalk(base, config) {
   const scope="?projectId="+projectId;
   const steward = await login("gopal.r");
   assert.equal((await steward("mdm/register" + scope))[0].counts.inUse, 3980);
+  const dashboard = await steward("mdm/home" + scope);
+  for (const tile of dashboard.tiles) {
+    const key = tile.link.startsWith("/admin/items") ? "items" : tile.key === "requests" ? "change-requests" : "duplicates";
+    const list = await steward("mdm/pages/" + key + scope + "&filter=" + tile.key);
+    assert.equal(list.total, tile.value);
+  }
+  console.log("PASS Item Master tile links match all four filtered lists");
 }
 async function walk(base, config) {
   const sessions = new Map();

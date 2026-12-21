@@ -1,3 +1,5 @@
+import { assignWork, writePage } from "../../src/server/modules/mdm/pages.js";
+import { categories } from "../../src/shared/mdmPages.js";
 import { master, withMdm } from "../../src/server/modules/mdm/index.js";
 import { ensureSeries } from "../../src/server/modules/core/numbering/service.js";
 import { identity } from "../../src/server/platform/authz/index.js";
@@ -37,6 +39,42 @@ export function seedMdmRows(db, config) {
     const projectId = a ? "LVR-A" : "NH44-B",
       items = master(deps, gopal, projectId),
       suppliers = master(deps, padma, projectId);
+    for (const [key, fields] of [
+      ["uom", { code: "NOS", name: "Numbers" }],
+      ["uom", { code: "KG", name: "Kilogram" }],
+      ["gst-rates", { code: "GST18", rate: "18", effective: "2026-04-01" }],
+      [
+        "hsn-sac",
+        { code: "6810", name: "Articles of cement or concrete", gst: "GST18" },
+      ],
+      ["hsn-sac", { code: "2523", name: "Cement", gst: "GST18" }],
+    ]) {
+      const id = ["CLS", projectId, key, fields.code].join(":");
+      if (db.prepare("SELECT 1 FROM mdm_changes WHERE id=?").get(id)) continue;
+      const draft = writePage(
+        deps,
+        gopal,
+        key,
+        { projectId, fields },
+        "create",
+        id,
+      );
+      const first = writePage(deps, gopal, key, draft, "submit");
+      const last = protocol.transition(
+        manager,
+        first.taskId,
+        "act",
+        { action: "approve" },
+        id + "-check",
+      );
+      protocol.transition(
+        cfo,
+        last.taskId,
+        "act",
+        { action: "approve" },
+        id + "-final",
+      );
+    }
     const itemCode = (i) =>
       a && i <= 2
         ? i === 1
@@ -47,6 +85,17 @@ export function seedMdmRows(db, config) {
       const missing = i <= (a ? 15 : 8);
       items.importItem({
         code: itemCode(i),
+        category:
+          categories[
+            i <= (a ? 1840 : 1210)
+              ? 0
+              : i <= (a ? 2760 : 1450)
+                ? 1
+                : i <= (a ? 3370 : 1630)
+                  ? 2
+                  : 3
+          ],
+        unit: "NOS",
         name:
           a && i <= 2
             ? "Cement OPC 53 grade"
@@ -57,6 +106,12 @@ export function seedMdmRows(db, config) {
     }
     function add(service, entry) {
       const step = service.submit(entry);
+      if (
+        !/^(new|pair)\d+$/.test(entry.key) ||
+        entry.key === "new0" ||
+        (a && entry.key === "pair0")
+      )
+        assignWork(deps, gopal, ["CLS", projectId, entry.key].join(":"));
       if (!step) return;
       const key = "mdm-" + projectId + entry.key;
       const checked = protocol.transition(

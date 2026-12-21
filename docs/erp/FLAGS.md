@@ -27,3 +27,4 @@ The CLS override is created only by the opt-in demo seed. The flag service refus
 The API checks the IAM flag on sign-in and on authenticated IAM requests. Root app visibility uses the returned identity. The standalone frame retains its local demo roles.
 | ff.pay.p2402 | modules/pay/index.js and payroll reporting | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.register | modules/mdm/index.js and Item Master register | OFF | ON | ON | ON | OFF | OFF |
+| ff.mdm.p0603 | Item Master home, records, proposed changes and approvals | OFF | ON | ON | ON | OFF | OFF |

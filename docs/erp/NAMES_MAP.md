@@ -27,6 +27,8 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.hr.p0701 | hr |
 | ff.pay.p0801 | pay |
 | ff.pay.pack59 | pay |
+| ff.mdm.p0603 | mdm |
+| ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
 | ff.ui.p0311 | ui |
 | ff.ui.p0312 | ui |
@@ -42,7 +44,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 
 ## Permissions
 
-Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. The baseline has 76 original keys plus three work board keys plus one posting key, team profile access, two MIS keys seven IT operations keys and one master data read key. For overlapping uses of `pay.run.view`, `pay.wage_run.view` and `pay.component.view`, use `pay.payroll.view` for reading and `pay.payroll.create` for creating. Add distinct permissions for new operations. Reserved keys below identify later modules.
+Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. The baseline has 76 original keys plus three work board keys plus one posting key, team profile access, two MIS keys seven IT operations keys and the Item Master permissions below. For overlapping uses of `pay.run.view`, `pay.wage_run.view` and `pay.component.view`, use `pay.payroll.view` for reading and `pay.payroll.create` for creating. Add distinct permissions for new operations. Reserved keys below identify later modules.
 
 | Key | Granted roles | Use |
 | --- | --- | --- |
@@ -103,8 +105,10 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | iam.session.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | iam.user.view | ITADM | Current |
 | inv.receipt.create | SK | Reserved |
-| mdm.item.create | MDSTEW | Reserved |
-| mdm.record.view | PAY, HRMGR, PM, PD, DIR | Current |
+| mdm.item.create | MDSTEW | Current |
+| mdm.record.view | MDSTEW, ITADM, ACCMGR, CFO, PAY, HRMGR, PM, PD, DIR | Current |
+| mdm.governance.view | MDSTEW, ITADM, ACCMGR, CFO, DIR | Current |
+| mdm.register.view | MDSTEW, ITADM, ACCMGR, CFO, DIR | Current |
 | mdm.vendor.create | MDSTEW | Reserved |
 | ops.backup.download | ITADMIN | Current |
 | ops.backup.run | ITADMIN | Current |
@@ -144,6 +148,14 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 
 | Path | Module | Prompt | Current permission | Current flag |
 | --- | --- | --- | --- | --- |
+| /mdm/home | mdm | 064 | mdm.record.view | ff.mdm.p0603 |
+| /admin/master-data/change-requests | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
+| /admin/master-data/duplicates | mdm | 065 | mdm.governance.view | ff.mdm.p0603 |
+| /admin/master-data/common/uom | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
+| /admin/master-data/common/gst-rates | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
+| /admin/master-data/common/hsn-sac | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
+| /admin/items | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
+| /admin/items/new | mdm | 065 | mdm.item.create | ff.mdm.p0603 |
 | /pay/home | pay | 052 | pay.payroll.view | ff.pay.p0801 |
 | /payroll/components | pay | 053 | pay.payroll.view | ff.pay.p0801 |
 | /payroll/assignments | pay | 053 | pay.payroll.view | ff.pay.p0801 |
@@ -200,7 +212,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | Daily sections | registerMyDaySection in src/server/modules/ui/myDay.js |
 | Punch | GET and POST /api/v1/hr/punch, att.* permissions, /att/punch |
 | Payroll | GET /api/v1/pay/register reads pay_periods and pay_items. /pay/pages and /pay/my-payslips use pay_documents. /pay/no-bank and /pay/runs/:id/warnings check HR profiles |
-| Pay components | /admin/master-data/common/pay-components uses mdm.record.view. /api/v1/pay/components uses pay_components and pay_run_components. Changes require pay.payroll.create via pay.component and HR_PAY. |
+| Pay components | /admin/master-data/common/pay-components uses pay.payroll.view. /api/v1/pay/components uses pay_components and pay_run_components. Changes require pay.payroll.create via pay.component and HR_PAY. |
 | Chat | msg_media and msg_receipts, one thread per project. Groups and members are future work. |
 
 ## Shared pieces added by 051D

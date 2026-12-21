@@ -1,3 +1,4 @@
+import {mdmPages} from "../../modules/mdm";
 import {masterPath} from "../../../shared/payComponents";
 const CommonMasterPage=lazy(()=>import("../../modules/mdm/CommonMasterPage"));
 import {lazy,Suspense} from "react";
@@ -89,6 +90,7 @@ function current() {
       { "/company": "/core/home", "/users": "/iam/home" }[route.path] ||
       route.path,
     tab: params.get("tab"),
+    listParams: Object.fromEntries(["search","page","sort"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
     q: params.get("q") || "",
   };
 }
@@ -340,7 +342,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       }));
     const base = address(
       to,
-      !code && ["/core/home", "/iam/home", "/hr/home","/pay/home"].includes(to) ? "all" : code,
+      !code && ["/core/home", "/iam/home", "/hr/home","/pay/home","/mdm/home"].includes(to) ? "all" : code,
       chip,
       item,
     );
@@ -575,6 +577,8 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         />
       );
     if(actor && path===masterPath)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><CommonMasterPage key={key+scope} {...{actor,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    const mdmPage=mdmPages.find(p=>p.path===path);
+    if(actor && mdmPage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><mdmPage.Page key={path+scope+route.q} {...{actor,route,go,access,choose,follow,hasPath,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     const reportPage=reportPages.find(p=>p.path===path);
     if(actor && reportPage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><reportPage.Page key={path} part={reportPage} actor={actor} project={scope} reports={path==="/payroll/reports"}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && path===payPages[0].path)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayHomePage {...{actor,route,go,access,choose,follow,hasPath}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
@@ -926,6 +930,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
             <div className="crumb">
               <button onClick={() => go("/home")}>Home</button> /{" "}
               {({[masterPath]:actor?.language==="te"?"జీత అంశాలు":"Pay components","/pay/home":actor?.language==="te"?"జీతాలు":"Payroll","/admin/super":actor?.language==="te"?"సూపర్ అడ్మిన్":"Super Admin","/admin/it-requisitions":actor?.language==="te"?"ఐటీ అభ్యర్థనలు":"IT requisitions","/admin/backups":actor?.language==="te"?"బ్యాకప్‌లు":"Backups","/me":actor?.language==="te"?"నా వివరాలు":"My profile","/hr/cover":actor?.language==="te"?"సెలవు బాధ్యతలు":"Leave cover","/mis-close":actor?.language==="te"?"ఎంఐఎస్ ముగింపు":"MIS close"})[path] || (path.startsWith("/payroll/")?"Payroll":null) || hrActive?.label ||
+                (mdmPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || mdmPages.find(p=>p.path===path)?.label)) ||
                 active?.label ||
                 page?.name ||
                 target?.labelKey ||

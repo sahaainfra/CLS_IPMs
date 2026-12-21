@@ -57,6 +57,7 @@ function Preview({ series, language, options, projectId, select }) {
           <strong>{label(series)}</strong>
         )}
         <button
+          type="button"
           disabled={!result}
           title={t.refresh}
           aria-label={result?.error ? t.retry : t.refresh}

@@ -65,7 +65,16 @@ export function workspace(deps, actor, projectId) {
     const account = entries.find((page) => page.path === "/account/profile");
     if (account) account.name = actor.language === "te" ? "ఖాతా వివరాలు" : "Account details";
   }
-  if(actor.language==="te")for(const e of entries)e.name=({"/admin/master-data/common/pay-components":"జీత అంశాలు","/pay/home":"జీతాలు","/admin/super":"సూపర్ అడ్మిన్","/admin/it-requisitions":"ఐటీ అభ్యర్థనలు","/admin/backups":"బ్యాకప్‌లు"})[e.path]||e.name;
+  if(actor.language==="te")for(const e of entries)e.name=({
+    "/mdm/home":"వస్తువుల పట్టిక హోమ్",
+    "/admin/master-data/change-requests":"మార్పు అభ్యర్థనలు",
+    "/admin/master-data/duplicates":"నకలు వస్తువులు",
+    "/admin/master-data/common/uom":"కొలత ప్రమాణాలు",
+    "/admin/master-data/common/gst-rates":"జీఎస్టీ రేట్లు",
+    "/admin/master-data/common/hsn-sac":"HSN/SAC కోడ్‌లు",
+    "/admin/items":"వస్తువుల పట్టిక",
+    "/admin/items/new":"కొత్త వస్తువు",
+    "/admin/master-data/common/pay-components":"జీత అంశాలు","/pay/home":"జీతాలు","/admin/super":"సూపర్ అడ్మిన్","/admin/it-requisitions":"ఐటీ అభ్యర్థనలు","/admin/backups":"బ్యాకప్‌లు"})[e.path]||e.name;
   return { entries, projects, scope, enabled, allowed };
 }
 function context(deps, actor, projects, value) {

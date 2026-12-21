@@ -23,7 +23,7 @@ export function Report({ title, reportKey, project, at, rows, filters, lang }) {
     user: { name: "" },
     period: at,
     project: project || "All",
-    chain: reportKey === "pay-dashboard" ? "payroll" : reportKey === "hr-dashboard" ? "hr" : "projects",
+    chain: reportKey === "mdm-dashboard" ? "items" : reportKey === "pay-dashboard" ? "payroll" : reportKey === "hr-dashboard" ? "hr" : "projects",
     key: reportKey,
     approved: false,
     filters,
@@ -206,7 +206,7 @@ export function Overview({ data, config, route, top = false }) {
           {data.tiles.map((x, i) => (
             <div className="entry" key={x.key}>
               <b>
-                {labels[i]} · {x.value}
+                {labels[i]} · {x.value.toLocaleString("en-IN")}
               </b>
               {x.formula} · {x.filter?.projects.join(", ")}
             </div>
@@ -231,7 +231,7 @@ export function Overview({ data, config, route, top = false }) {
       )}
       {b && (
         <div className="panel">
-          <b>{t("Changed since yesterday")}</b> · {t("New")} {b.new} ·{" "}
+          <b>{t("Changed since yesterday")}</b> · {t("New")} {b.new.toLocaleString("en-IN")} ·{" "}
           {t("Approved")} {b.approved} · {t("Returned")} {b.returned} ·{" "}
           {t("Overdue")} {b.overdue}
         </div>

@@ -36,11 +36,11 @@ pageRoutes.push(
 );
 pageRoutes.push(["get", "/pay/my-payslips/:id/pdf", "ui.home.view", "pdf"]);
 pageRoutes.push(
-  ["get", "/pay/components", "mdm.record.view", "master"],
+  ["get", "/pay/components", "pay.payroll.view", "master"],
   [
     "get",
     "/pay/components/:id/history",
-    "mdm.record.view",
+    "pay.payroll.view",
     "component-history",
   ],
   ["post", "/pay/components/:id/revisions", "pay.payroll.create", "revise"],

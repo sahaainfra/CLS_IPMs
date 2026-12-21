@@ -66,3 +66,4 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261220051600_pay_reports | Approved run lines and report navigation using the existing HR history. | Export records before rollback. |
 | 20261220051700_pay_statements | Statutory, attendance and masked payment workings and report routes. | Export records before rollback. |
 | 20261220051800_mdm_register | Item Master items and review records. | Export records before rollback. |
+| 20261220051900_mdm_pages | Item categories and units, dated common masters, proposed revisions, Item Master flag and navigation. Keep pay components restricted to payroll viewers. | Export changes and profiles before rollback. |

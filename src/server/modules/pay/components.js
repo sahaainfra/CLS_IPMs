@@ -13,7 +13,7 @@ import { store, atomic } from "../updates/store.js";
 
 export const entityType = "pay.component";
 const table = "pay_components",
-  view = "mdm.record.view",
+  view = "pay.payroll.view",
   create = "pay.payroll.create";
 const enabled = (deps, a) =>
   isEnabled(deps.db, "ff.mdm.p16608", deps.config.mode, a.companyId);

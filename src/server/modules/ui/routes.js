@@ -1,3 +1,4 @@
+import {mdmHome} from "../mdm/home.js";
 import {payHomePath,payrollHome} from "../pay/home.js";
 import { closeSummary } from "../updates/dashboard.js";
 import { hrHome, hrHomePath } from "../hr/home.js";
@@ -22,6 +23,7 @@ export function mountHome(api, deps, prefix) {
           [homePath, "company", coreHome],
           ["/iam/home", "iam", iamHome],
           [hrHomePath, "hr", hrHome],
+          ["/mdm/home","mdm",(d,a,p)=>mdmHome(d,a,p,true)],
           [payHomePath,"pay",(d,a,p)=>payrollHome(d,a,p,true)],
         ]) {
           if (!entries.some((e) => e.path === path)) continue;

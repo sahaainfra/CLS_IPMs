@@ -70,6 +70,7 @@ function chains(db, companyId) {
 export const reportPermissions = {
  ...payPermissions,
   "pay-dashboard":"pay.payroll.view",
+  "mdm-dashboard":"mdm.record.view",
   "admin-dashboard":"admin.super.view",
   "hr-dashboard":"hr.employee.view","core-dashboard":"core.settings.view","iam-dashboard":"iam.user.view","turnaround":"workflow.protocol.view",
   sample: "core.settings.view",
@@ -99,6 +100,7 @@ export function reports(deps, actor) {
       can({ ...actor, roles: [r] }, "core.report.downloads"),
   );
   function allowed(key, project) {
+    if (key === "mdm-dashboard") check(isEnabled(db, "ff.mdm.p0603", config.mode, companyId),404,"Dashboard disabled");
     check(
       valid(key) && Object.hasOwn(reportPermissions, key),
       422,
@@ -206,7 +208,7 @@ export function reports(deps, actor) {
       const chain = applyVersions(deps, actor, chains(db, companyId))[
         ["project-register", "sample"].includes(reportKey)
           ? "projects"
-          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
+          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
       check(chain, 422, "Unknown chain");
       const generatedAt = new Date(clock()).toISOString(),

@@ -27,7 +27,10 @@ everySize("Super Admin", async (page, w) => {
     .selectOption("SK");
   await page.getByLabel("Reason").fill("Cover the site store");
   await updateView(page, w, "J", "it-requisitions");
+  const requests = page.locator(".ops article");
+  const previousCount = await requests.count();
   await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(requests).toHaveCount(previousCount + 1);
   await expect(page.locator(".ops article").first()).toContainText(
     "Management",
   );
