@@ -50,4 +50,4 @@ The phone opens Equipment 360 and the desktop shows the right-hand panel. The pa
 - The wider Playwright run covered 309 cases in two groups. Of 111 non-route tests, 109 passed initially. Two mobile shell tests started before the separate demo shell page had been built. Both passed after building it and on the final npm test rerun. Of 198 route tests, 197 passed initially. The tablet photo remained queued beyond the 15-second assertion. That test passed twice unchanged, with the same server and a fresh database. The cause of the delay remains unconfirmed.
 - All seven phone groups passed again with screenshot capture enabled. The review includes 78 views at each of 360, 390 and 1280 px and one tablet Home capture.
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

@@ -393,4 +393,4 @@ All 28 operational and fleet routes plus the two dashboard registers are include
 | [utilisation-360.png](fresh-ui/17-plant/utilisation-360.png) | Utilisation at 360 px |
 | [utilisation-390.png](fresh-ui/17-plant/utilisation-390.png) | Utilisation at 390 px |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
