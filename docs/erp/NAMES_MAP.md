@@ -1,6 +1,6 @@
 # CLS_IPMs names map
 
-Use the names below when applying subsequent prompts. This snapshot includes Item Master through 072 and the Machinery register in 073. Read the registry and the migrations first when extending it.
+Use the names below when applying subsequent prompts. This snapshot includes Item Master through 072 and Machinery through 074. Read the registry and the migrations first when extending it.
 
 ## Modules
 
@@ -9,7 +9,7 @@ Server modules live under `src/server/modules`. Import each module's index in `r
 | Location | Names |
 | --- | --- |
 | server | core, eng, hr, iam, msg, pay, proj, ui, updates, ops, mdm, plant |
-| client | core, files, hr, iam, revisions, ui, updates, workflow, ops, pay, mdm |
+| client | core, files, hr, iam, revisions, ui, updates, workflow, ops, pay, mdm, plant |
 | Future work | rmc, est, ctr, bud, plan, fin, proc, inv, sub, site, qc, hse, bill, close, portal, bi, ai, admin, tst, bd |
 | Workflow | eng mounts at /api/v1/workflow. The future drawings module uses engg. |
 
@@ -32,6 +32,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
 | ff.plant.register | plant |
+| ff.plant.p1701 | plant |
 | ff.ui.p0311 | ui |
 | ff.ui.p0312 | ui |
 | ff.ui.p0313 | ui |
@@ -62,7 +63,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | core.fy.view | SYSADM | Current |
 | core.holidays.edit | SYSADM | Current |
 | core.misclose.admin | DIR | Current |
-| core.misclose.view | HRMGR, PM, PD, ACCMGR, ACC, CFO, DIR, COMMGR, PCMGR, PROCMGR, PAY | Current |
+| core.misclose.view | PLANTMGR, HRMGR, PM, PD, ACCMGR, ACC, CFO, DIR, COMMGR, PCMGR, PROCMGR, PAY | Current |
 | core.numbering.create | SYSADM | Current |
 | core.numbering.view | SYSADM | Current |
 | core.param.edit | SYSADM | Current |
@@ -193,7 +194,10 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /payroll/fnf | pay | 055 | pay.payroll.view | ff.pay.p0801 |
 | /payroll/my-payslips | pay | 055 | ui.home.view and own employee link | ff.pay.p0801 |
 | /payroll/declarations | pay | 055 | pay.payroll.view | ff.pay.p0801 |
-| /plant | plant | 074 | plant.machine.create | ff.ui.p0307 |
+| /plant/home | plant | 074 | plant.register.view | ff.plant.p1701 |
+| /plant/dashboard | plant | 074 | plant.register.view | ff.plant.p1701 |
+| /plant/maintenance | plant | 074 | plant.register.view | ff.plant.p1701 |
+| /plant/record | plant | 074 | plant.register.view | ff.plant.p1701 |
 | /batching | rmc | 090 | rmc.batch.create | ff.ui.p0307 |
 | /estimates | est | 100 | est.estimate.create | ff.ui.p0307 |
 | /projects | proj | 111 | proj.project.view | ff.ui.p0307 |
@@ -291,4 +295,8 @@ Read approved dated rates through `/api/v1/mdm/tax/gst` by code or HSN. Use `/ap
 
 ### Machinery register 073
 
-`GET /api/v1/plant/register?projectId=all` returns visible projects with counts and owned rows. A single project code restricts results further. The register uses `plant_machines` for asset codes, site tags and current status, and `plant_records` for observations and work. The six assigned records use the `PLANT_RECORD` approval resolver. The Machinery home endpoint and client page belong to 074.
+`GET /api/v1/plant/register?projectId=all` returns visible projects with counts and owned rows. A single project code restricts results further. The register uses `plant_machines` for asset codes, site tags and current status, and `plant_records` for observations and work. The six assigned records use the `PLANT_RECORD` approval resolver.
+
+### Machinery dashboard 074
+
+The old /plant address opens /plant/home. Only the home is a menu entry. The dashboard and maintenance routes open scoped, read-only lists. The record route opens an asset or its observation. Reuse GET /api/v1/plant/home, /api/v1/plant/list and /api/v1/plant/record and the plant.register.view permission. The weekly totals live in plant_weekly_use. Additional documents and running or idle readings use plant_checks. Month close reads plant_reconciliations and approved log and hire records. The three close codes are plant.logs, plant.diesel and plant.hire.

@@ -58,6 +58,7 @@ export function workspace(deps, actor, projectId) {
         allowed(p.permission) &&
         (p.path!=="/payroll/my-payslips" || linkedPeople(deps,actor).some(x=>!selected||selected==="all"||x.project_id===selected)) &&
         enabled(p.flag) &&
+        (p.flag !== "ff.plant.p1701" || enabled("ff.plant.register")) &&
         (p.flag !== "ff.mdm.p0602" || enabled("ff.mdm.p0603")) &&
         (p.path !== "/core/home" || enabled("ff.core.setup")),
     );
@@ -67,6 +68,7 @@ export function workspace(deps, actor, projectId) {
     if (account) account.name = actor.language === "te" ? "ఖాతా వివరాలు" : "Account details";
   }
   if(actor.language==="te")for(const e of entries)e.name=({
+    "/plant/home":"యంత్రాలు", "/plant/dashboard":"యంత్రాల వివరాలు", "/plant/maintenance":"నిర్వహణ", "/plant/record":"యంత్రం రికార్డు",
     "/mdm/home":"వస్తువుల పట్టిక హోమ్",
     "/admin/master-data/change-requests":"మార్పు అభ్యర్థనలు",
     "/admin/master-data/duplicates":"నకలు వస్తువులు",

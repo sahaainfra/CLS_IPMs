@@ -4,7 +4,7 @@ import { ensureSeries, issueNumber } from "../core/numbering/service.js";
 import { store } from "../updates/store.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
-import { plantEnabled, plantView } from "./service.js";
+import { plantEnabled, plantView, projectRegister } from "./service.js";
 const kinds = {
   repair: ["MNT", "Checked"],
   shift: ["LOG", "Checked"],
@@ -153,4 +153,57 @@ export function provisionFleet(deps, actor, projectId) {
       );
   }
   return { machine, record };
+}
+
+// Replaying a fleet import also upgrades existing 073 installations.
+export function publishFleet(deps, actor, projectId, throughOn, totals) {
+  const s = store(deps, actor);
+  check(
+    deps.db.isTransaction && can(actor, "plant.log.create", { projectId }),
+    403,
+    "Log import denied",
+  );
+  check(date(throughOn), 422, "Invalid week");
+  for (const [category, running, available] of totals) {
+    check(
+      valid(category) &&
+        Number.isSafeInteger(running) &&
+        Number.isSafeInteger(available) &&
+        running >= 0 &&
+        running <= available &&
+        available > 0,
+      422,
+      "Invalid machine use",
+    );
+    const id = [s.c, projectId, throughOn, category].join(":");
+    if (!s.find("plant_weekly_use", id))
+      s.save(
+        "plant_weekly_use",
+        {
+          project_id: projectId,
+          through_on: throughOn,
+          category,
+          running_minutes: running,
+          available_minutes: available,
+        },
+        null,
+        id,
+      );
+  }
+  const { rows } = projectRegister(deps, s, { code: projectId });
+  for (const job of rows) {
+    if (["APPROVED", "REJECTED", "WITHDRAWN"].includes(job.approval)) continue;
+    const { owner_id } = s.find("plant_records", job.id);
+    s.assign(
+      job.id,
+      owner_id,
+      projectId,
+      "plant",
+      job.title,
+      job.reference,
+      job.due,
+      job.link,
+      plantView,
+    );
+  }
 }

@@ -1,6 +1,9 @@
 import { identity } from "../../src/server/platform/authz/index.js";
 import { withPlant } from "../../src/server/modules/plant/index.js";
-import { provisionFleet } from "../../src/server/modules/plant/provision.js";
+import {
+  provisionFleet,
+  publishFleet,
+} from "../../src/server/modules/plant/provision.js";
 import { atomic } from "../../src/server/modules/updates/store.js";
 import { loadConfig } from "../../src/server/platform/config/index.js";
 
@@ -11,6 +14,11 @@ const fleets = [
     projectId: "LVR-A",
     supervisor: "ganesh.p",
     size: 21,
+    usage: [
+      ["Cranes", 2460, 3000],
+      ["Pumps", 1920, 3000],
+      ["Earth movers", 1740, 3000],
+    ],
     idle: [1, 21],
     named: [
       [
@@ -42,6 +50,11 @@ const fleets = [
     projectId: "NH44-B",
     supervisor: "srinu.m",
     size: 17,
+    usage: [
+      ["Cranes", 2220, 3000],
+      ["Pumps", 2130, 3000],
+      ["Earth movers", 1980, 3000],
+    ],
     idle: [15, 16, 17],
     named: [
       [
@@ -129,6 +142,13 @@ export function seedPlantRows(db, config = loadConfig(process.env)) {
           });
       }
       for (const [i, data] of fleet.extra) record(ids[i - 1], data);
+      publishFleet(
+        deps,
+        supervisor,
+        fleet.projectId,
+        "2026-12-21",
+        fleet.usage,
+      );
     }
     return changes() - before;
   });

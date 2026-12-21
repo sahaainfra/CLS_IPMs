@@ -1,0 +1,105 @@
+.plantHome .setupHome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+.plantHome .stats strong {
+  display: block;
+}
+.plantHome .stats strong.error {
+  color: var(--error);
+}
+.plantHome .stats strong.good {
+  color: var(--good);
+}
+.plantHome .setupHome .stats {
+  margin: 0;
+}
+.plantHome .setupHome > .stats ~ .updates {
+  order: 1;
+}
+.plantHome .setupHome > small {
+  order: 2;
+}
+.plantLinks {
+  display: flex;
+  gap: var(--section-gap);
+  flex-wrap: wrap;
+}
+.plantLinks button {
+  flex: 1 1 8rem;
+}
+.plantRegister,
+.plantHome {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.plantRegister button,
+.plantHome button {
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.plantRegister .heading {
+  flex-wrap: wrap;
+}
+@media (max-width: 767px) {
+  .plantHome.folded .inlineDetail {
+    display: none;
+  }
+  .plantHome .worklist > .chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .plantHome .worklist > .chips button {
+    padding: 4px;
+    font-size: 0.8rem;
+  }
+}
+@media (min-width: 375px) and (max-width: 767px) {
+  .frame .plantHome .setupHome .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .frame .plantHome .stats button {
+    padding: 6px 3px;
+    font-size: 0.77rem;
+  }
+  .plantHome .stats .chartKey {
+    display: none;
+  }
+}
+
+.plantHome .closeDetails summary {
+  padding-inline: var(--panel-inset);
+}
+.frame .plantHome .updates .alertStrip button {
+  flex: 1 1 0;
+  padding: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.plantHome .updates .closeDetails {
+  padding: 0;
+}
+.plantHome .steps,
+.plantRegister .steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.plantHome .steps li,
+.plantRegister .steps li {
+  padding: 6px 1px;
+}
+@media (max-width: 767px) {
+  .xl .plantHome .steps,
+  .xl .plantRegister .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

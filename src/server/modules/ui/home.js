@@ -113,6 +113,7 @@ export function uiHome(deps) {
               if (!can(actor, permission, { projectId: code })) continue;
               if (item.module==="pay"&&!enabled("ff.pay.p0801"))continue;
               if (item.module==="mdm"&&!enabled("ff.mdm.p0603"))continue;
+              if (item.module==="plant" && (!enabled("ff.plant.p1701") || !enabled("ff.plant.register"))) continue;
               const status = completed_at
                 ? "DONE"
                 : item.kind === "task"

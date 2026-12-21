@@ -1,5 +1,6 @@
 import { personalText } from "../ui/personalLabels";
 const labels = {
+  "Fleet date": "యంత్రాల స్థితి తేదీ",
   On: "ఆన్",
   Off: "ఆఫ్",
   "Who I am": "నా పరిచయం",

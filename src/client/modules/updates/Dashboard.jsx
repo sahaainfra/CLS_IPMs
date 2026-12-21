@@ -94,7 +94,7 @@ export function Overview({ data, config, route, top = false }) {
   const [now, set] = useState(Date.now),
     s = data?.standard,
     lang = s?.language,
-    t = words(lang);
+    t = config.text ?? words(lang);
   useEffect(() => {
     const timer = setInterval(() => set(Date.now()), 60000);
     return () => clearInterval(timer);
@@ -105,7 +105,23 @@ export function Overview({ data, config, route, top = false }) {
   if (top)
     return (
       <div className="updates">
-        {c && (
+        {data.reportingDays && <small>{t("Fleet date")} · {data.reportingDays.join(" · ")}</small>}
+        {c?.outstanding ? (
+          <details className="panel closeDetails">
+            <summary className={c.late ? "warn" : ""}>
+              {t("Month close")} · {c.period} · {c.final}/{c.count} ·{" "}
+              {c.late ? t("Late") : Math.max(0,left(c.dept_due))+" "+t("Days left")}
+            </summary>
+            <div className="stack padBox">
+              <small>{t("Due")} · {c.dept_due} ({Math.max(0,left(c.dept_due))} {t("Days left")}) · MIS {c.final_due}</small>
+              {c.outstanding.map(group=><div key={group.projectId}>
+                <b>{group.projectId}</b>
+                {group.lines.map(line=><div key={line}>{t(line)}</div>)}
+              </div>)}
+              {c.canOpen && <button onClick={()=>location.hash="/mis-close?project="+(route.project||"all")}>{t("Open full board")}</button>}
+            </div>
+          </details>
+        ) : c && (
           <button
             className={c.late ? "warn" : ""}
             onClick={() =>
@@ -134,7 +150,10 @@ export function Overview({ data, config, route, top = false }) {
       </div>
     );
   const labels = data.tiles.map(
-    (x) => config.tiles.find((k) => k.key === x.key)?.labelKey || x.key,
+    (x) => {
+      const label = config.tiles.find((k) => k.key === x.key)?.labelKey || x.key;
+      return config.text ? t(label) : label;
+    },
   );
   const stamp = new Date(data.asOf).toLocaleString(
     lang === "te" ? "te-IN" : "en-IN",
@@ -164,6 +183,7 @@ export function Overview({ data, config, route, top = false }) {
       .map((w) => [w.project + " · " + w.title, w.label + " · " + w.due]),
     ...(data.chart?.data || []).map(([k, ...v]) => [k, v.join(" · ")]),
   ];
+  if(data.reportingDays) summary.push([t("Fleet date"),data.reportingDays.join(" · ")]);
   if (s.budget) summary.push([t("My budget"), t(s.budget)]);
   if (c)
     summary.push([
@@ -208,7 +228,7 @@ export function Overview({ data, config, route, top = false }) {
               <b>
                 {labels[i]} · {x.value.toLocaleString("en-IN")}
               </b>
-              {x.formula} · {x.filter?.projects.join(", ")}
+              {config.text ? t(x.formula) : x.formula} · {x.filter?.projects.join(", ")}
             </div>
           ))}
         </details>

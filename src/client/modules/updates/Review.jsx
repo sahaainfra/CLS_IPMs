@@ -69,6 +69,7 @@ export function Review({ p, update, edit, lang }) {
   return (
     <div className="updates panel">
       {p.details?.pay && <section className="panel">{p.details.pay.map((v,i)=><div key={i}>{t(v)}</div>)}</section>}
+      {p.details?.plant && <section className="panel">{p.details.plant.map((v,i)=><div key={i}>{t(v)}</div>)}</section>}
       {p.details?.mdm && <section className="panel">{p.details.mdm.map((v,i)=><div key={i}>{t(v)}</div>)}</section>}
       {p.details?.ops && <section className="panel">{p.details.ops.map((v,i)=><div key={i}>{t(v)}</div>)}</section>}
       {p.details?.cover && (

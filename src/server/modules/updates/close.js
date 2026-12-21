@@ -188,7 +188,8 @@ export function runClose(deps, a, period = previous(today(deps))) {
       "SELECT code FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
       c,
     );
-    for (const spec of items.values())
+    for (const spec of items.values()) {
+      if (spec.enabled && !spec.enabled(deps, c)) continue;
       for (const { code: p } of spec.perProject
         ? projects
         : projects.slice(0, 1)) {
@@ -210,7 +211,8 @@ export function runClose(deps, a, period = previous(today(deps))) {
             c,
             spec.ownerDesignation,
             p,
-          )?.id;
+          )?.id ??
+          (deps.config.demo && spec.demoOwner ? role(spec.demoOwner, p)?.id : undefined);
         const superior = owner && manager(owner, p);
         const data = figures(deps, c, {
             period,
@@ -337,6 +339,7 @@ export function runClose(deps, a, period = previous(today(deps))) {
         }
         if (closed) freeze(s, { id }, "closed", checks);
       }
+    }
     return month;
   });
 }
@@ -486,6 +489,11 @@ export function closeAct(deps, a, b, id, op, key) {
         ),
       409,
       "Already submitted",
+    );
+    check(
+      !group.some(r => items.get(r.code)?.requiresComplete && r.checks.lines.length),
+      422,
+      "Complete the missing reconciliation before finalising",
     );
     const missing = group.flatMap((r) =>
       r.checks.lines.filter((line, i) => !valid(b.reasons?.[r.id + ":" + i])),

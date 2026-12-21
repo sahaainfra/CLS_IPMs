@@ -236,6 +236,7 @@ function Dashboard({
               <div className="setupChart">
                 <h2>{t(config.chart.titleKey)}</h2>
                 <ProjectLegend dashboard={dashboard} />
+                {!config.chart.data.length && <p>{t("No matching records")}</p>}
                 <BarChart
                   chart={config.chart}
                   index={0}
@@ -312,7 +313,7 @@ function ProjectLegend({ dashboard, values = undefined }) {
   );
 }
 function BarChart({ chart, index, dashboard = null, t = (s) => s }) {
-  const max = Math.max(1, ...chart.data.flatMap((row) => row.slice(1)));
+  const max = chart.maximum ?? Math.max(1, ...chart.data.flatMap((row) => row.slice(1)));
   return (
     <>
       {!dashboard && <Legend index={index} />}
@@ -334,7 +335,7 @@ function BarChart({ chart, index, dashboard = null, t = (s) => s }) {
                   }
                 >
                   <span style={{ width: (70 * v) / max + "%" }} />
-                  {v.toLocaleString("en-IN")}
+                  {v == null ? "—" : v.toLocaleString("en-IN")}
                 </div>
               ) : null,
             )}

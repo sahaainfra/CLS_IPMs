@@ -348,10 +348,12 @@ export function closeSummary(deps, a, codes, mod) {
   const { one, all, c, me, option } = store(deps, a);
   const day = today(deps);
   const out = {};
+  // Machinery readers can see the status of their own projects, without board access.
+  const permission = mod === "plant" ? "plant.register.view" : "core.misclose.view";
   if (
     option("ui.opt.dash_close") &&
     isEnabled(deps.db, "ff.core.p0104", deps.config.mode, c) &&
-    can(a, "core.misclose.view")
+    can(a, permission)
   ) {
     const month = one(
       "SELECT * FROM mis_periods WHERE company_id=? ORDER BY period DESC LIMIT 1",
@@ -365,7 +367,8 @@ export function closeSummary(deps, a, codes, mod) {
       ).filter(
         (r) =>
           codes.includes(r.project_id) &&
-          can(a, "core.misclose.view", { projectId: r.project_id }) &&
+          (mod !== "plant" || r.module === mod) &&
+          can(a, permission, { projectId: r.project_id }) &&
           (r.module === mod ||
             (mod === "hr" && r.module === "pay") ||
             r.owner === me ||
@@ -379,9 +382,17 @@ export function closeSummary(deps, a, codes, mod) {
         out.close = {
           ...month,
           day,
+          ...(mod === "plant" ? {
+            canOpen: codes.every(projectId => can(a, "core.misclose.view", {projectId})),
+            outstanding: codes.map(projectId => ({
+              projectId,
+              lines: rows.filter(r=>r.project_id===projectId && r.state!=="Final")
+                .flatMap(r=>JSON.parse(r.checks).lines),
+            })).filter(group=>group.lines.length),
+          } : {}),
           final: rows.filter((r) => r.state === "Final").length,
           count: rows.length,
-          late: rows.some((r) => r.state === "Late"),
+          late: rows.some((r) => r.state === "Late" || (mod === "plant" && r.state === "Closed not final")),
           lines: rows
             .filter((r) => r.state !== "Final")
             .flatMap((r) => JSON.parse(r.checks).lines),

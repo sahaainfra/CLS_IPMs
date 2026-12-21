@@ -72,6 +72,7 @@ export const reportPermissions = {
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
+  "plant-dashboard":"plant.register.view",
   "admin-dashboard":"admin.super.view",
   "hr-dashboard":"hr.employee.view","core-dashboard":"core.settings.view","iam-dashboard":"iam.user.view","turnaround":"workflow.protocol.view",
   sample: "core.settings.view",
@@ -101,6 +102,7 @@ export function reports(deps, actor) {
       can({ ...actor, roles: [r] }, "core.report.downloads"),
   );
   function allowed(key, project) {
+    if (key === "plant-dashboard") check(["ff.plant.register","ff.plant.p1701"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
     if (Object.hasOwn(itemPermissions,key)||key === "mdm-dashboard") check(isEnabled(db, "ff.mdm.p0603", config.mode, companyId),404,"Dashboard disabled");
     check(
       valid(key) && Object.hasOwn(reportPermissions, key),

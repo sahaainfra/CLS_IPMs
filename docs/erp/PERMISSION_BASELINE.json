@@ -536,6 +536,7 @@
     "HRMGR"
   ],
   "core.misclose.view": [
+    "PLANTMGR",
     "HRMGR",
     "PM",
     "PD",

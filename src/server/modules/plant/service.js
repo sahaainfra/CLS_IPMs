@@ -1,10 +1,14 @@
 import { can } from "../../platform/authz/index.js";
 import { validProject } from "../../../shared/numbering.js";
-import { store } from "../updates/store.js";
+import { store, offset, today } from "../updates/store.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 
-export const plantView = "plant.register.view";
+import { plantView, plantFlag, recordLink } from "../../../shared/plant.js";
+export { plantView };
+export const homeEnabled = (d, actor) =>
+  plantEnabled(d, actor) &&
+  isEnabled(d.db, plantFlag, d.config.mode, actor.companyId);
 export const plantEnabled = (d, actor) =>
   isEnabled(d.db, "ff.plant.register", d.config.mode, actor.companyId);
 export function withPlant(deps) {
@@ -23,6 +27,10 @@ export function withPlant(deps) {
             return false;
           const record = store(deps, actor).find("plant_records", id);
           return record?.project_id === projectId && !!record.owner_id;
+        },
+        onDecision(a, d) {
+          if (["APPROVED", "REJECTED", "WITHDRAWN"].includes(d.status))
+            store(deps, a).finish(d.doc_id);
         },
         details(d) {
           const s = store(deps, { companyId: d.company_id });
@@ -48,9 +56,9 @@ function reference(row) {
   if (row.kind === "repair") return row.fault;
   if (row.kind === "shift")
     return "Shift log, meter " + decimal(row.meter_milli) + " h";
-  if (row.kind === "fuel")
+  if (["fuel", "idle", "running"].includes(row.kind))
     return (
-      "Diesel " +
+      (row.kind === "idle" ? "Idle diesel " : "Diesel ") +
       decimal(row.litres_per_hour_milli) +
       " L/h, limit " +
       decimal(row.limit_milli)
@@ -64,7 +72,7 @@ function reference(row) {
       " days"
     );
   return (
-    (row.kind === "insurance" ? "Insurance" : "Fitness") +
+    ({ insurance: "Insurance", fitness: "Fitness" }[row.kind] || row.kind) +
     " ends " +
     due.toLocaleDateString("en-IN", {
       day: "numeric",
@@ -81,48 +89,71 @@ const states = {
   fuel: "over limit",
   rent: "rent draft ready",
 };
-function projectRegister(s, p) {
+export function plantScope(deps, actor, projectId = "all", home = true) {
+  check(actor?.userId, 401, "Sign in required");
+  check(
+    (home ? homeEnabled : plantEnabled)(deps, actor),
+    404,
+    "Machinery unavailable",
+  );
+  check(projectId === "all" || validProject(projectId), 422, "Invalid project");
+  const s = store(deps, actor);
+  const available = s
+    .all(
+      "SELECT code AS id,code,name FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
+      s.c,
+    )
+    .filter((p) => can(actor, plantView, { projectId: p.code }));
+  const projects = available.filter(
+    (p) => projectId === "all" || p.code === projectId,
+  );
+  check(projects.length, 403, "Machinery access denied");
+  return { s, available, projects };
+}
+export function projectRegister(deps, s, p) {
   const { code: projectId } = p;
-  const fleet = s.one(
-    `SELECT count(*) AS machinesOnSite, count(*) FILTER(WHERE working=1) AS workingToday
- FROM plant_machines WHERE company_id=? AND project_id=? AND on_site=1 AND deleted_at IS NULL`,
-    s.c,
-    projectId,
+  const args = [s.c, projectId];
+  const latest = s.one(
+    "SELECT MAX(through_on) AS day FROM plant_weekly_use WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+    ...args,
+  )?.day;
+  // The demo is a dated fleet snapshot. Live installations use the current IST day.
+  const day = deps.config.demo && latest ? latest : today(deps);
+  const equipment = s.all(
+    "SELECT id,code,name,site_tag,hired,working FROM plant_machines WHERE company_id=? AND project_id=? AND deleted_at IS NULL AND on_site=1 ORDER BY code",
+    ...args,
   );
+  const fleet = equipment.map((m) => ({
+    id: m.id,
+    code: m.code,
+    tag: m.site_tag,
+    title: m.name + " " + m.site_tag + (m.hired ? " (hired)" : ""),
+    state: m.working ? "Working" : "Idle",
+    projectId,
+    link: recordLink(projectId, m.id),
+  }));
+  const machines = new Map(fleet.map((m) => [m.id, m]));
   const records = s.all(
-    `SELECT r.*,m.code,m.name,m.site_tag,m.hired,u.name AS owner,u.designation,w.status AS approval,w.id AS instance
- FROM plant_records r JOIN plant_machines m ON m.id=r.machine_id AND m.company_id=r.company_id AND m.project_id=r.project_id
- LEFT JOIN iam_users u ON u.company_id=r.company_id AND u.id=r.owner_id
+    `SELECT r.*,u.name AS owner,u.designation,w.status AS approval,w.id AS instance
+ FROM plant_records r LEFT JOIN iam_users u ON u.company_id=r.company_id AND u.id=r.owner_id
  LEFT JOIN wf_instances w ON w.company_id=r.company_id AND w.project_id=r.project_id AND w.doc_id=r.id AND w.doc_type='PLANT_RECORD' AND w.deleted_at IS NULL
- WHERE r.company_id=? AND r.project_id=? AND r.deleted_at IS NULL AND m.deleted_at IS NULL AND m.on_site=1 ORDER BY r.due_on,r.number`,
-    s.c,
-    projectId,
+ WHERE r.company_id=? AND r.project_id=? AND r.deleted_at IS NULL ORDER BY r.due_on,r.number`,
+    ...args,
   );
-  const counts = {
-    ...fleet,
-    documentsDue: records.filter((r) =>
-      ["insurance", "fitness"].includes(r.kind),
-    ).length,
-    dieselOverLimit: new Set(
-      records
-        .filter(
-          (r) => r.kind === "fuel" && r.litres_per_hour_milli > r.limit_milli,
-        )
-        .map((r) => r.machine_id),
-    ).size,
-  };
-  const rows = records
-    .filter((r) => r.owner_id)
+  const extra = s.all(
+    "SELECT * FROM plant_checks WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY due_on,id",
+    ...args,
+  );
+  const observations = [...records, ...extra]
+    .filter((r) => machines.has(r.machine_id))
     .map((r) => ({
+      ...machines.get(r.machine_id),
       id: r.id,
-      projectId,
+      machineId: r.machine_id,
       number: r.number,
       kind: r.kind,
-      code: r.code,
-      tag: r.site_tag,
-      title: r.name + " " + r.site_tag + (r.hired ? " (hired)" : ""),
       reference: reference(r),
-      state: states[r.kind],
+      state: states[r.kind] || r.kind,
       due: r.due_on,
       owner: r.owner,
       designation: r.designation,
@@ -133,24 +164,47 @@ function projectRegister(s, p) {
       litresPerHourMilli: r.litres_per_hour_milli,
       limitMilli: r.limit_milli,
       rentalDays: r.rental_days,
+      link: recordLink(projectId, r.id),
     }));
-  return { projectId, name: p.name, counts, rows };
+  const until = offset(day, 30),
+    start = offset(day, -6);
+  const lists = {
+    machinesOnSite: fleet,
+    workingToday: fleet.filter((m) => m.state === "Working"),
+    documentsDue: observations.filter(
+      (r) =>
+        ["insurance", "fitness", "RC", "PUC", "permit", "load test"].includes(
+          r.kind,
+        ) && r.due <= until,
+    ),
+    dieselOverLimit: [
+      ...new Map(
+        observations
+          .filter(
+            (r) =>
+              ["fuel", "idle", "running"].includes(r.kind) &&
+              r.due >= start &&
+              r.due <= day &&
+              r.litresPerHourMilli > r.limitMilli,
+          )
+          .sort((a, b) => a.due.localeCompare(b.due))
+          .map((r) => [r.machineId, r]),
+      ).values(),
+    ],
+    repairs: observations.filter((r) => r.kind === "repair"),
+  };
+  const counts = Object.fromEntries(
+    Object.entries(lists)
+      .filter(([k]) => k !== "repairs")
+      .map(([k, v]) => [k, v.length]),
+  );
+  const rows = observations.filter((r) => r.step);
+  return { projectId, name: p.name, day, counts, rows, lists, observations };
 }
 export function readPlant(deps, actor, { projectId = "all" } = {}) {
-  check(actor?.userId, 401, "Sign in required");
-  check(plantEnabled(deps, actor), 404, "Machinery unavailable");
-  check(projectId === "all" || validProject(projectId), 422, "Invalid project");
-  const s = store(deps, actor);
-  const projects = s
-    .all(
-      "SELECT code,name FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
-      s.c,
-    )
-    .filter(
-      (p) =>
-        (projectId === "all" || projectId === p.code) &&
-        can(actor, plantView, { projectId: p.code }),
-    );
-  check(projects.length, 403, "Machinery access denied");
-  return projects.map((p) => projectRegister(s, p));
+  const { s, projects } = plantScope(deps, actor, projectId, false);
+  return projects.map((p) => {
+    const { name, counts, rows } = projectRegister(deps, s, p);
+    return { projectId: p.code, name, counts, rows };
+  });
 }
