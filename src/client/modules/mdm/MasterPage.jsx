@@ -1,3 +1,6 @@
+import { Tree, CategoryFacts } from "./Categories";
+import { TaxTabs, TaxView } from "./Tax";
+import { ItemPrint } from "./Reports";
 import { RevisionHistory } from "../../platform/workdesk/RevisionHistory";
 import { RevisionCompare } from "../../platform/workdesk/RevisionCompare";
 import { words as revisionText } from "../revisions/labels";
@@ -12,6 +15,8 @@ import {
 } from "lucide-react";
 import {
   categories,
+  taxPages,
+  itemTypes,
   filters,
   registers,
   pageFor,
@@ -30,6 +35,13 @@ import { componentText } from "./labels";
 import "./mdm.css";
 
 const names = {
+  allowedTypes: "Allowed item types",
+  gl: "GL mapping",
+  site: "Place of supply",
+  gstState: "GST state number",
+  until: "Effective to",
+  cess: "Cess (%)",
+  hsnDefault: "Changed from the HSN rate",
   code: "Code",
   name: "Name",
   duplicate: "Duplicate code",
@@ -117,7 +129,10 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
       className="panel padBox stack"
       onSubmit={(e) => {
         e.preventDefault();
-        const raw = Object.fromEntries(new FormData(e.currentTarget));
+        const formData = new FormData(e.currentTarget);
+        const raw = Object.fromEntries(formData);
+        if (page.key === "categories")
+          raw.allowedTypes = formData.getAll("allowedTypes").join(",");
         const { reasonType, reason, ...values } = raw;
         save({
           projectId,
@@ -156,7 +171,10 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
           const props = {
             name: k,
             required: !optional,
-            defaultValue: row?.fields[k] ?? "",
+            defaultValue:
+              k === "allowedTypes"
+                ? row?.fields[k]?.split(",") || []
+                : (row?.fields[k] ?? ""),
           };
           const source = {
             steward: "steward",
@@ -166,13 +184,17 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
             gst: "gst-rates",
           }[k];
           const choices =
-            k === "kind"
-              ? partnerKinds.map((code) => ({ code, name: "" }))
-              : k === "category"
-                ? categories.map((code) => ({ code, name: "" }))
-                : source
-                  ? options.filter((x) => x.page === source)
-                  : null;
+            k === "allowedTypes"
+              ? itemTypes.map((code) => ({ code, name: "" }))
+              : k === "site"
+                ? ["Yes", "No"].map((code) => ({ code, name: "" }))
+                : k === "kind"
+                  ? partnerKinds.map((code) => ({ code, name: "" }))
+                  : k === "category"
+                    ? categories.map((code) => ({ code, name: "" }))
+                    : source
+                      ? options.filter((x) => x.page === source)
+                      : null;
           return (
             <label key={k}>
               {t(
@@ -196,8 +218,10 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
                   <small>Grade||33,43,53|required</small>
                 </>
               ) : choices ? (
-                <select {...props}>
-                  <option value="">{t("Select")}</option>
+                <select {...props} multiple={k === "allowedTypes"}>
+                  {k !== "allowedTypes" && (
+                    <option value="">{t("Select")}</option>
+                  )}
                   {choices.map((x) => (
                     <option key={x.code + x.name} value={x.code}>
                       {k === "steward" ? x.name : t(x.code)}
@@ -211,12 +235,13 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
                   readOnly={
                     !!row &&
                     ["code", "effective"].includes(k) &&
-                    page.key !== "duplicates"
+                    page.key !== "duplicates" &&
+                    !(page.key === "categories" && !row.count)
                   }
                   type={
-                    ["due", "effective"].includes(k)
+                    ["due", "effective", "until"].includes(k)
                       ? "date"
-                      : ["rate", "price"].includes(k)
+                      : ["rate", "price", "cess"].includes(k)
                         ? "number"
                         : "text"
                   }
@@ -230,6 +255,16 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
           );
         })}
       </div>
+      {page.key === "categories" && (
+        <p>
+          {t(
+            row?.count
+              ? "Prefix locked because item codes have been issued."
+              : "Use a unique prefix of 2 to 6 capital letters.",
+          )}{" "}
+          {t("Leave item types empty to allow all.")}
+        </p>
+      )}
       {revising && (
         <>
           <label>
@@ -349,6 +384,8 @@ function Record({
           </button>
         )}
       </div>
+      {row.type === "ITEM" && <ItemPrint {...{ actor, row, t }} />}
+      {row.fields?.steward && <CategoryFacts {...{ actor, row, t }} />}
       {row.step != null && (
         <StepBar
           steps={["Requested", "Code given", "Checked", "Approved", "Live"].map(
@@ -366,7 +403,9 @@ function Record({
         {Object.entries({ ...row.specification, ...row.fields })
           .filter(
             ([k, v]) =>
-              !["name", "code", "categoryId"].includes(k) &&
+              !["name", "code", "categoryId", "allowedTypes", "gl"].includes(
+                k,
+              ) &&
               v !== undefined &&
               v !== "" &&
               !(Array.isArray(v) && v.length === 0),
@@ -581,11 +620,19 @@ export default function MasterPage({ route, go, actor, scope }) {
           </button>
         )}
       </div>
+      {taxPages.includes(page.key) && (
+        <TaxTabs {...{ active: page.key, t, go }} />
+      )}
       <div className="mdmActions">
         <button onClick={() => go("/mdm/home")}>
           <ArrowLeft size={16} />
           {t("Item Master home")}
         </button>
+        {page.key === "items" && !standalone && (
+          <button onClick={() => go("/admin/items/reports")}>
+            {t("Item Master reports")}
+          </button>
+        )}
         {filter && (
           <button onClick={() => open("", "", "")}>
             {t(filters[filter][1])} ×
@@ -601,6 +648,9 @@ export default function MasterPage({ route, go, actor, scope }) {
         "migration",
       ].includes(page.key) && <p>{t("Confirm with tax adviser")}</p>}
       {failure && <p role="alert">{t(failure.message)}</p>}
+      {page.key === "gst-rates" && !detail && (
+        <TaxView {...{ actor, scope, t, open, go, revision }} />
+      )}
       <div className={"mdmLayout" + (detail ? " showing" : "")}>
         {standalone && !detail && <p>{t("No matching records")}</p>}
         {detail && <div className="mdmDetail">{panel}</div>}
@@ -639,45 +689,61 @@ export default function MasterPage({ route, go, actor, scope }) {
                 <Search size={18} />
               </button>
             </form>
-            <div className="panel">
-              <div className="groupTitle">
-                {t("Records")} · {total}
+            {page.key === "categories" && !search && (
+              <Tree
+                {...{ actor, scope, open, t, revision, selected: selectedId }}
+              />
+            )}
+            {(page.key !== "categories" ||
+              search ||
+              data.rows.some((r) => r.state !== "APPROVED")) && (
+              <div className="panel">
+                <div className="groupTitle">
+                  {t("Records")} · {total}
+                </div>
+                {!data.total && (
+                  <p className="padBox">{t("No matching records")}</p>
+                )}
+                {data.rows
+                  .filter(
+                    (r) =>
+                      page.key !== "categories" ||
+                      search ||
+                      r.state !== "APPROVED",
+                  )
+                  .map((r) => (
+                    <WorkRow
+                      key={r.id}
+                      row={{
+                        title: r.name,
+                        meta: [r.code, r.projectId].filter(Boolean).join(" · "),
+                        label: t(labels[r.state]),
+                        status: ["Live", "APPROVED"].includes(r.state)
+                          ? "Done"
+                          : r.state === "RETURNED"
+                            ? "Late"
+                            : "Progress",
+                      }}
+                      expanded={route.id === r.id}
+                      selected={route.id === r.id}
+                      onClick={() =>
+                        r.page === page.key
+                          ? ["partners", "items"].includes(page.key)
+                            ? go(
+                                page.path +
+                                  (page.key === "items" ? "/item" : "/partner"),
+                                "All",
+                                r.id,
+                                route.project,
+                                { ...route.listParams, q: filter },
+                              )
+                            : open(r.id)
+                          : go(pageFor(r.page).path, "All", r.id, r.projectId)
+                      }
+                    />
+                  ))}
               </div>
-              {!data.total && (
-                <p className="padBox">{t("No matching records")}</p>
-              )}
-              {data.rows.map((r) => (
-                <WorkRow
-                  key={r.id}
-                  row={{
-                    title: r.name,
-                    meta: [r.code, r.projectId].filter(Boolean).join(" · "),
-                    label: t(labels[r.state]),
-                    status: ["Live", "APPROVED"].includes(r.state)
-                      ? "Done"
-                      : r.state === "RETURNED"
-                        ? "Late"
-                        : "Progress",
-                  }}
-                  expanded={route.id === r.id}
-                  selected={route.id === r.id}
-                  onClick={() =>
-                    r.page === page.key
-                      ? ["partners", "items"].includes(page.key)
-                        ? go(
-                            page.path +
-                              (page.key === "items" ? "/item" : "/partner"),
-                            "All",
-                            r.id,
-                            route.project,
-                            { ...route.listParams, q: filter },
-                          )
-                        : open(r.id)
-                      : go(pageFor(r.page).path, "All", r.id, r.projectId)
-                  }
-                />
-              ))}
-            </div>
+            )}
             {data.total > 20 && (
               <div className="heading">
                 <button

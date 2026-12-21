@@ -16,6 +16,7 @@ export const versioned = (key) =>
     "uom",
     "gst-rates",
     "hsn-sac",
+    "states",
     "categories",
     "partners",
     "rates",
@@ -84,7 +85,7 @@ export function revisionInfo(deps, a, row) {
   )
     return {};
   const service = revisions(deps),
-    entityKey = identity(row);
+    entityKey = current(s, row.id)?.entity_key || identity(row);
   const history = service.history(a, { entityType, entityKey });
   const reasons = can(a, writer(row.page), { projectId: row.project_id })
     ? service.reasons(a, entityType)
@@ -105,7 +106,7 @@ export function revise(deps, a, row, old, body) {
     check(rev, 409, "Revision unavailable");
     return service.edit(a, rev.id, reason, row.id + "-edit-" + row.version);
   }
-  const entityKey = identity(row),
+  const entityKey = current(s, old.id)?.entity_key || identity(old),
     projectId = row.project_id;
   const repo = register(deps.db, a, instant(deps));
   // Imported live items predate the protocol. Preserve their original values

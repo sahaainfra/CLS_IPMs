@@ -90,7 +90,7 @@ function current() {
       { "/company": "/core/home", "/users": "/iam/home" }[route.path] ||
       route.path,
     tab: params.get("tab"),
-    listParams: Object.fromEntries(["search","page","sort"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
+    listParams: Object.fromEntries(["search","page","sort","from","to","category","itemType","status"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
     q: params.get("q") || "",
   };
 }

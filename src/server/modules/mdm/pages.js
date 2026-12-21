@@ -1,3 +1,5 @@
+import { protectPrefix, issued } from "./categories.js";
+import { taxFields, fillGst, saveTerms, taxBook } from "./tax.js";
 import {
   versioned,
   revise as editRevision,
@@ -63,6 +65,7 @@ export const closed = (status) =>
   ["APPROVED", "WITHDRAWN", "REJECTED"].includes(status);
 const masters = [
   "gst-rates",
+  "states",
   "hsn-sac",
   "uom",
   "partners",
@@ -215,7 +218,10 @@ export function readPage(
       ...data,
       ...(key === "items" ? describeItem(s, id, false) : {}),
       ...(key === "categories"
-        ? { stewardName: s.person(JSON.parse(r.details).steward)?.name }
+        ? {
+            ...issued(s, projectId, code),
+            stewardName: s.person(JSON.parse(r.details).steward)?.name,
+          }
         : {}),
       ...(key === "partners" && can(a, "mdm.partner.queue", { projectId })
         ? {
@@ -243,13 +249,31 @@ export function readPage(
     check(rows.length === 1, 404, "Record not found");
     return describe(rows[0]);
   }
-  const options = projects.flatMap(({ code }) =>
-    s.all(
-      "SELECT page,project_id AS projectId,code,name FROM mdm_changes WHERE company_id=? AND project_id=? AND page IN ('uom','gst-rates','hsn-sac') AND state='APPROVED' AND deleted_at IS NULL ORDER BY code,effective_on DESC",
-      s.c,
-      code,
-    ),
-  );
+  const options = projects.flatMap(({ code }) => {
+    const { current, hsn } = taxBook(s, code, today(deps));
+    return s
+      .all(
+        "SELECT page,project_id AS projectId,code,name FROM mdm_changes WHERE company_id=? AND project_id=? AND page='uom' AND state='APPROVED' AND deleted_at IS NULL ORDER BY code,effective_on DESC",
+        s.c,
+        code,
+      )
+      .concat(
+        [...current.values()]
+          .filter((r) => !r.closed)
+          .map((r) => ({
+            page: "gst-rates",
+            projectId: code,
+            code: r.code,
+            name: r.rate + "%",
+          })),
+        [...hsn.values()].map((r) => ({
+          page: "hsn-sac",
+          projectId: code,
+          code: r.code,
+          name: r.name,
+        })),
+      );
+  });
   return {
     available,
     projects,
@@ -269,7 +293,7 @@ export function readPage(
   };
 }
 
-function validate(s, key, p, fields) {
+function validate(s, key, p, fields, day) {
   check(fields && typeof fields === "object", 422, "Enter the record details");
   const f = {};
   for (const k of pageFor(key).fields) {
@@ -316,6 +340,8 @@ function validate(s, key, p, fields) {
     );
   if (key === "hsn-sac")
     check(/^\d{4}(\d{2}){0,2}$/.test(f.code), 422, "Enter 4, 6 or 8 digits");
+  taxFields(key, f);
+  if (["items", "migration"].includes(key)) fillGst(s, p, f, day);
   if (f.gst)
     check(master("gst-rates", f.gst), 422, "Choose an approved GST code");
   if (key === "items") {
@@ -331,6 +357,26 @@ function validate(s, key, p, fields) {
   return f;
 }
 function ensureUnique(s, r) {
+  protectPrefix(s, r);
+  if (r.page === "states") {
+    const f = JSON.parse(r.details);
+    const others = s.all(
+      "SELECT details FROM mdm_states WHERE company_id=? AND project_id=? AND deleted_at IS NULL AND state='APPROVED' AND id<>?",
+      s.c,
+      r.project_id,
+      r.source_id || "",
+    );
+    check(
+      !others.some((x) => {
+        const o = JSON.parse(x.details);
+        return (
+          o.gstState === f.gstState || (f.site === "Yes" && o.site === "Yes")
+        );
+      }),
+      409,
+      "GST state number or project place already assigned",
+    );
+  }
   if (masters.includes(r.page))
     check(
       !s.one(
@@ -376,7 +422,7 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
       403,
       "Cannot submit",
     );
-    validate(s, key, p, JSON.parse(old.details));
+    validate(s, key, p, JSON.parse(old.details), today(deps));
     ensureUnique(s, old);
     if (versioned(key)) return submitVersion(deps, a, old);
     return workflow(deps).submit(
@@ -391,7 +437,7 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
       old.id,
     );
   }
-  const f = validate(s, key, p, body.fields);
+  const f = validate(s, key, p, body.fields, today(deps));
   const revise =
     old &&
     ((!old.page && old.in_use) ||
@@ -434,7 +480,13 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
       requestKey: id,
     });
   }
-  if (old && masters.includes(key))
+  if (old && key === "categories" && old.code !== code)
+    check(
+      !issued(s, p, old.code).count,
+      409,
+      "Codes already given with " + old.code + "; make a new category",
+    );
+  if (old && masters.includes(key) && key !== "categories")
     check(
       old.code === code && old.effective_on === (f.effective || ""),
       422,
@@ -453,12 +505,15 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
     effective_on: f.effective || "",
     ...(table === "mdm_catalog"
       ? { rate_paise: f.price ? Math.round(Number(f.price) * 100) : null }
-      : { rate_milli: f.rate ? Math.round(Number(f.rate) * 1000) : null }),
+      : key === "states"
+        ? {}
+        : { rate_milli: f.rate ? Math.round(Number(f.rate) * 1000) : null }),
     source_id: revise ? old.id : (old?.source_id ?? null),
     source_version: revise ? old.version : (old?.source_version ?? null),
   };
   ensureUnique(s, row);
   s.save(table, row, revise ? null : old, id);
+  saveTerms(s, key, f, id);
   if (row.source_id) editRevision(deps, a, s.find(table, id), old, body);
   return readPage(deps, a, key, { projectId: p, id }, true);
 }
@@ -528,6 +583,9 @@ export function changeResolver(deps) {
         mdm: [
           pageFor(r.page).label,
           r.code,
+          ...(JSON.parse(r.details).hsnDefault
+            ? ["Changed from the HSN rate"]
+            : []),
           ...Object.entries(JSON.parse(r.details)).map(
             ([k, v]) =>
               k + " · " + (typeof v === "object" ? JSON.stringify(v) : v),
@@ -543,8 +601,10 @@ export function changeResolver(deps) {
         p = r.project_id,
         f = JSON.parse(r.details);
       if (["APPROVED", "SUBMITTED"].includes(d.status)) {
-        if (spec) validateRequest(s, p, f);
-        else validate(s, r.page, p, f);
+        if (spec) {
+          fillGst(s, p, f, today(deps));
+          validateRequest(s, p, f);
+        } else validate(s, r.page, p, f, today(deps));
         ensureUnique(s, r);
       }
       if (d.status === "APPROVED") {

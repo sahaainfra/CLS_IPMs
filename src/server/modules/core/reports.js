@@ -1,3 +1,4 @@
+import {reportPermissions as itemPermissions,registerReport} from "../mdm/reports.js";
 import {payPermissions} from "../pay/catalog.js";
 import {verifyDownload} from "../pay/service.js";
 import {signoffTitle} from "../hr/designations.js";
@@ -68,7 +69,7 @@ function chains(db, companyId) {
   );
 }
 export const reportPermissions = {
- ...payPermissions,
+ ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
   "admin-dashboard":"admin.super.view",
@@ -100,7 +101,7 @@ export function reports(deps, actor) {
       can({ ...actor, roles: [r] }, "core.report.downloads"),
   );
   function allowed(key, project) {
-    if (key === "mdm-dashboard") check(isEnabled(db, "ff.mdm.p0603", config.mode, companyId),404,"Dashboard disabled");
+    if (Object.hasOwn(itemPermissions,key)||key === "mdm-dashboard") check(isEnabled(db, "ff.mdm.p0603", config.mode, companyId),404,"Dashboard disabled");
     check(
       valid(key) && Object.hasOwn(reportPermissions, key),
       422,
@@ -190,6 +191,17 @@ export function reports(deps, actor) {
         check(prev.fingerprint === fingerprint, 409, "Request key reused");
         return JSON.parse(prev.result_json);
       }
+      const itemReport=Object.hasOwn(itemPermissions,reportKey);
+      if(itemReport&&reportKey!=="item-card"){
+       check(docType===undefined&&docId===undefined,422,"Register reports have no document approval");
+       const result=registerReport(deps,actor,reportKey,{...(typeof filters==="object"?filters:{}),projectId:project||"all"});
+       check(result.total===rowCount,409,"Register changed, refresh before printing");
+      }
+      if(reportKey==="item-card"){
+        check(project && rowCount===1 && valid(filters?.itemId),422,"Select one item");
+        const record=db.prepare("SELECT i.id,s.id AS request FROM mdm_items i LEFT JOIN mdm_item_specs s ON i.id=s.item_id AND s.company_id=i.company_id WHERE i.company_id=? AND i.project_id=? AND i.id=? AND i.deleted_at IS NULL").get(companyId,project,filters.itemId);
+        check(record && (record.request?docType==="MDM_CHANGE"&&docId===record.request:!docType&&!docId),403,"Item approval mismatch");
+      }
       let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
@@ -208,7 +220,7 @@ export function reports(deps, actor) {
       const chain = applyVersions(deps, actor, chains(db, companyId))[
         ["project-register", "sample"].includes(reportKey)
           ? "projects"
-          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
+          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
       check(chain, 422, "Unknown chain");
       const generatedAt = new Date(clock()).toISOString(),
@@ -227,11 +239,14 @@ export function reports(deps, actor) {
             }).authorisedBy
           : null;
       }
+      if(reportKey==="item-card"&&history?.authorisedBy&&!history.approvedBy.length)
+        history={...history,approvedBy:[history.authorisedBy],authorisedBy:null};
       const signOff = reportEntries(
         { ...actor, designation:signoffTitle(db,companyId,userId,project,actor.designation),at: generatedAt },
         history,
         chain.designations,
       );
+      if(itemReport)signOff[0].designation=chain.designations[0];
       if (pay && !pay.runId)
         for (const [i, entry] of signOff.entries()) {
           Object.assign(entry, {

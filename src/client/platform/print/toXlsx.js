@@ -147,7 +147,11 @@ function sheet(doc, project) {
         const sum =
           total && project !== doc.project && typeof r[c.key] === "number";
         return cell(
-          sum ? rows.reduce((n, item) => n + (item[c.key] || 0), 0) : r[c.key],
+          sum
+            ? c.aggregate === "count"
+              ? rows.length
+              : rows.reduce((n, item) => n + (item[c.key] || 0), 0)
+            : r[c.key],
           c.type,
           total,
         );

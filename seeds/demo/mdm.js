@@ -42,12 +42,79 @@ export function seedMdmRows(db, config) {
     for (const [key, fields] of [
       ["uom", { code: "NOS", name: "Numbers" }],
       ["uom", { code: "KG", name: "Kilogram" }],
-      ["gst-rates", { code: "GST18", rate: "18", effective: "2026-04-01" }],
+      ["uom", { code: "BAG", name: "Bag" }],
+      ...[
+        ["TS", "Telangana", "36"],
+        ["AP", "Andhra Pradesh", "37"],
+        ["KA", "Karnataka", "29"],
+      ].map(([code, name, gstState]) => [
+        "states",
+        {
+          code,
+          name,
+          gstState,
+          site: code === (a ? "TS" : "AP") ? "Yes" : "No",
+        },
+      ]),
+      ...["0", "5", "18", "40", "12", "28"].map((rate) => {
+        const closed = ["12", "28"].includes(rate);
+        return [
+          "gst-rates",
+          {
+            code: "GST" + rate,
+            rate,
+            effective: closed ? "2017-07-01" : "2025-09-22",
+            until: closed ? "2025-09-21" : "",
+          },
+        ];
+      }),
+      [
+        "hsn-sac",
+        {
+          code: "2523",
+          name: "Cement",
+          gst: "GST28",
+          effective: "2017-07-01",
+          until: "2025-09-21",
+        },
+      ],
+      [
+        "hsn-sac",
+        {
+          code: "7214",
+          name: "TMT bars",
+          gst: "GST18",
+          effective: "2025-09-22",
+        },
+      ],
+      [
+        "hsn-sac",
+        {
+          code: "9954",
+          name: "Construction services",
+          gst: "GST18",
+          effective: "2025-09-22",
+        },
+      ],
+      [
+        "rates",
+        {
+          code: a ? "CEM-00019" : "ITM-06000",
+          name: a ? "Cement OPC 53 grade" : "Precast unit 2020",
+          unit: a ? "BAG" : "NOS",
+          price: a ? "420" : "180",
+          effective: "2025-01-01",
+          source: "Market survey",
+        },
+      ],
       [
         "hsn-sac",
         { code: "6810", name: "Articles of cement or concrete", gst: "GST18" },
       ],
-      ["hsn-sac", { code: "2523", name: "Cement", gst: "GST18" }],
+      [
+        "hsn-sac",
+        { code: "2523", name: "Cement", gst: "GST18", effective: "2025-09-22" },
+      ],
       ...[
         [
           "CEM",
@@ -114,15 +181,21 @@ export function seedMdmRows(db, config) {
         },
       ],
     ]) {
-      const id = ["CLS", projectId, key, fields.code || fields.partner].join(
-        ":",
-      );
+      const id = [
+        "CLS",
+        projectId,
+        key,
+        fields.code || fields.partner,
+        ...(fields.effective && ["gst-rates", "hsn-sac"].includes(key)
+          ? [fields.effective]
+          : []),
+      ].join(":");
       if (
         db
           .prepare(
-            "SELECT 1 FROM mdm_changes WHERE id=? UNION ALL SELECT 1 FROM mdm_catalog WHERE id=?",
+            "SELECT 1 FROM mdm_changes WHERE id=? UNION ALL SELECT 1 FROM mdm_catalog WHERE id=? UNION ALL SELECT 1 FROM mdm_states WHERE id=?",
           )
-          .get(id, id)
+          .get(id, id, id)
       )
         continue;
       const draft = writePage(

@@ -640,6 +640,10 @@
     "PAY",
     "HRMGR"
   ],
+  "mdm.item.category.edit": ["MDSTEW"],
+  "mdm.item.rate.view": ["MDSTEW","ACCMGR","CFO","PD","DIR"],
+  "mdm.tax.edit": ["MDSTEW","ACCMGR"],
+  "mdm.finance.edit": ["MDSTEW","ACCMGR"],
   "mdm.item.create": [
     "MDSTEW"
   ],

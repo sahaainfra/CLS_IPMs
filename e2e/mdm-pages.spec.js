@@ -1,9 +1,10 @@
-import { expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
 import { projectSession } from "./two-projects-fixture";
 import { sitePhoto } from "../seeds/demo/site-photo";
 import { pages } from "../src/shared/mdmPages";
+test.describe.configure({ timeout: 150000 });
 usePersonalServer();
 everySize("Item Master registers", async (page, w) => {
   await projectSession(page, "gopal.r");
@@ -167,4 +168,90 @@ everySize("Item and partner records", async (page, w) => {
   if (w === 1280) await expect(book.locator(".proofThumb")).toBeVisible();
   await noOverflow(page);
   await bigEnough(page);
+});
+
+everySize("Category and GST masters", async (page, w) => {
+  await projectSession(page, "gopal.r");
+  const book = page.locator(".mdmBook");
+  const shot = async (n, name) => {
+    for (const xl of [true, false]) {
+      await page
+        .locator(".frame")
+        .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+      await noOverflow(page);
+      await bigEnough(page);
+    }
+    if (!process.env.ITEM_SHOTS) return;
+    const capture = (key) =>
+      page.screenshot({
+        path: "audit-reports/fresh-ui/" + n + "/" + key + "-" + w + ".png",
+      });
+    const focus = async (locator) =>
+      locator.evaluate((el) =>
+        el.scrollIntoView({ block: "center", behavior: "instant" }),
+      );
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    if (name === "new-item") await focus(page.locator("[name=gst]"));
+    if (name === "item-label") await focus(book.locator(".mdmLink"));
+    if (name === "cement")
+      await focus(book.getByText("Category history", { exact: true }));
+    await capture(name);
+    if (name === "gst" && w < 768) {
+      await focus(book.locator(".taxSum"));
+      await capture("tax-example");
+    }
+  };
+  await page.goto("/#/admin/items/categories?project=LVR-A");
+  const cement = book
+    .locator(".categoryTree .workRow")
+    .filter({ hasText: "Cement" });
+  await expect(cement).toContainText("CEM");
+  await shot("069", "categories");
+  await cement.click();
+  const record = book.locator(".mdmDetail");
+  await expect(record).toContainText("CEM-00019");
+  await expect(record).toContainText("CEM-00004");
+  await record.getByText("Category history", { exact: true }).click();
+  await expect(record).toContainText("Gopal R");
+  await shot("069", "cement");
+  await page.goto("/#/admin/items/item?project=LVR-A&id=CLS%3ACEM-00019");
+  await expect(book.getByRole("link", { name: "QR label" })).toBeVisible();
+  await shot("069", "item-label");
+  await page.goto("/#/admin/master-data/common/gst-rates?project=LVR-A");
+  await expect(book.locator(".taxSum")).toContainText("495.60");
+  await expect(book.locator(".taxGrid")).toContainText("IGST ₹75.60");
+  await expect(book.locator(".oldRate")).toHaveCount(2);
+  await shot("071", "gst");
+  for (const [tab, key] of [
+    ["HSN and SAC", "hsn-sac"],
+    ["States", "states"],
+  ]) {
+    await book.getByRole("button", { name: tab, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp("/" + key));
+    await expect(book.locator(".workRow").first()).toBeVisible();
+    await shot("071", key);
+  }
+  await page.goto("/#/admin/items/new?project=LVR-A");
+  const form = page.locator(".mdmWizard");
+  await form.locator("[name=categoryId]").selectOption({ label: "Cement" });
+  if (w < 768)
+    await form
+      .getByRole("button", { name: "Next", exact: true })
+      .first()
+      .click();
+  await form.locator("[name=name]").fill("Special test material");
+  await form.locator("[name=Grade]").selectOption("53");
+  await form.locator('[name="Pack size"]').fill("50");
+  if (w < 768)
+    await form
+      .getByRole("button", { name: "Next", exact: true })
+      .first()
+      .click();
+  await form.locator("[name=hsn]").fill("");
+  await form.locator("[name=hsn]").fill("2523");
+  await expect(form).toContainText("GST 18% from HSN 2523");
+  await expect(form.locator("[name=gst]")).toHaveValue("GST18");
+  await form.locator("[name=gst]").selectOption("GST5");
+  await expect(form).toContainText("Changed from the HSN rate");
+  await shot("071", "new-item");
 });

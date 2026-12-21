@@ -29,14 +29,14 @@ const definitions = [
   [
     "gst-rates",
     "/admin/master-data/common/gst-rates",
-    "GST Rates",
-    ["code", "rate", "effective"],
+    "GST tax codes",
+    ["code", "rate", "effective", "until", "cess"],
   ],
   [
     "hsn-sac",
     "/admin/master-data/common/hsn-sac",
     "HSN/SAC Codes",
-    ["code", "name", "gst"],
+    ["code", "name", "gst", "effective", "until"],
   ],
   [
     "items",
@@ -77,6 +77,8 @@ export const catalog = [
       "hsn",
       "gst",
       "template",
+      "allowedTypes",
+      "gl",
     ],
   },
   {
@@ -108,7 +110,18 @@ export const catalog = [
     fields: ["partner", "bank", "lastFour", "reason"],
   },
 ];
-export const registers = [...pages, ...catalog];
+export const taxPages = ["gst-rates", "hsn-sac", "states"];
+export const registers = [
+  ...pages,
+  ...catalog,
+  {
+    key: "states",
+    label: "States and places of supply",
+    path: "/admin/master-data/common/states",
+    permission: mdmView,
+    fields: ["code", "name", "gstState", "site"],
+  },
+];
 export const itemTypes = [
   "Material",
   "Consumable",
@@ -129,7 +142,10 @@ export const partnerKinds = [
   "Customer",
 ];
 export const optionalField = (key, k) =>
-  ["gstin", "template"].includes(k) ||
+  ["gstin", "template", "until", "cess", "gl", "allowedTypes", "site"].includes(
+    k,
+  ) ||
+  (key === "hsn-sac" && k === "effective") ||
   (["items", "categories", "migration"].includes(key) &&
     ["hsn", "gst"].includes(k));
 export const aliases = [

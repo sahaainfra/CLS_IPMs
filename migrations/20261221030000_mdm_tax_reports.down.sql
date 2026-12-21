@@ -1,0 +1,10 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/admin/items/reports','/admin/master-data/common/states') AND created_by='migration';
+UPDATE ui_navigation_entries SET flag='ff.mdm.p0603' WHERE id IN ('/admin/master-data/common/gst-rates','/admin/master-data/common/hsn-sac') AND flag='ff.mdm.p0602';
+DELETE FROM core_feature_flags WHERE origin='20261221030000_mdm_tax_reports';
+DROP VIEW IF EXISTS mdm_gst_codes;
+DROP TABLE IF EXISTS mdm_tax_terms;
+DROP TABLE IF EXISTS mdm_states;
+DROP TABLE IF EXISTS mdm_label_settings;
+DROP INDEX IF EXISTS mdm_category_codes;
+DROP INDEX IF EXISTS mdm_change_dates;
+DROP INDEX IF EXISTS mdm_catalog_audit;

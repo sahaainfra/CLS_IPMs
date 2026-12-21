@@ -1,0 +1,61 @@
+// Keys double as the signed download prefixes.
+export const mdmReports = [
+  ["item-register", "Items", "Item register", "items/register", "items"],
+  [
+    "items-by-category",
+    "Items",
+    "Items by category",
+    "item-categories",
+    "items",
+  ],
+  [
+    "item-requests",
+    "Items",
+    "New item requests and codes by month",
+    "items",
+    "items",
+  ],
+  ["item-missing-tax", "Items", "Items with no HSN or GST", "items", "items"],
+  [
+    "items-inactive",
+    "Items",
+    "Inactive and superseded items",
+    "items",
+    "items",
+  ],
+  [
+    "item-tax-list",
+    "Items",
+    "HSN and tax code list",
+    "tax/register",
+    "hsn-sac",
+  ],
+  [
+    "item-duplicates",
+    "Checks",
+    "Duplicates to merge",
+    "duplicates",
+    "duplicates",
+  ],
+  [
+    "item-changes",
+    "Checks",
+    "Change requests",
+    "change-requests",
+    "change-requests",
+  ],
+  [
+    "item-rates",
+    "Rates",
+    "Rate library with source and dates",
+    "resource-rates",
+    "rates",
+  ],
+  [
+    "item-suppliers",
+    "Suppliers",
+    "Supplier register",
+    "partners/register",
+    "partners",
+  ],
+].map(([key, group, title, path, page]) => ({ key, group, title, path, page }));

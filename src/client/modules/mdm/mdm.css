@@ -296,3 +296,139 @@
     scroll-margin-block: 5rem calc(var(--bottom) + 6rem);
   }
 }
+.mdmBook .prefix,
+.mdmBook .taxSum,
+.mdmBook button[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  color: var(--brand-primary-text);
+  border-radius: var(--radius, 8px);
+  font-weight: 600;
+}
+.mdmBook .prefix {
+  display: inline-block;
+  padding: calc(var(--section-gap) / 2) var(--section-gap);
+}
+.mdmBook .taxSum,
+.reportTiles .panel {
+  padding: var(--panel-inset);
+}
+.mdmBook .mdmLink {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-link);
+  min-height: 44px;
+}
+.mdmBook .reportColumns,
+.mdmBook .taxGrid,
+.mdmBook .reportTiles,
+.mdmBook .registerFilter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+  align-items: start;
+}
+.mdmBook .reportTiles,
+.mdmBook .registerFilter {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.reportTiles strong {
+  display: block;
+  font-size: 1.15rem;
+}
+.mdmReports progress {
+  width: 100%;
+  accent-color: var(--brand-primary-text);
+}
+.mdmBook .registerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  padding: var(--section-gap) var(--panel-inset);
+  border-top: 1px solid var(--line);
+}
+.mdmBook .registerRow > span {
+  font-weight: 600;
+  flex: 1 1 12rem;
+}
+.mdmBook .downloads {
+  display: flex;
+  gap: var(--section-gap);
+  flex-wrap: wrap;
+  margin: 0;
+}
+.mdmBook .downloads button {
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.mdmBook .taxRow span {
+  display: grid;
+  text-align: left;
+  gap: calc(var(--section-gap) / 2);
+  min-width: 0;
+}
+.mdmBook .oldRate {
+  background: var(--bg-hover);
+  color: var(--muted);
+}
+.mdmBook .taxRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+.mdmBook .taxGrid :is(section, article, aside),
+.mdmReports :is(aside, section, div, label) {
+  min-width: 0;
+}
+.mdmBook .taxGrid .groupTitle,
+.mdmReports .groupTitle {
+  white-space: normal;
+  height: auto;
+  padding: var(--panel-inset);
+}
+.mdmBook .categoryTree summary {
+  justify-content: start;
+  gap: var(--section-gap);
+}
+@media (min-width: 768px) {
+  .mdmBook .taxGrid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+  .mdmBook .reportColumns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .mdmBook .reportTiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .mdmBook .registerFilter {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+}
+@media (max-width: 767px) {
+  .mdmBook .taxRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mdmBook .taxRow span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--section-gap);
+  }
+  .mdmBook .registerRow > span {
+    flex-basis: 100%;
+  }
+  .mdmBook .registerRow > div,
+  .mdmBook .downloads {
+    width: 100%;
+  }
+  .mdmBook .downloads button {
+    flex: 1;
+    justify-content: center;
+  }
+}

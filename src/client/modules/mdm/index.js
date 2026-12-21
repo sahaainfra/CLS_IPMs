@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import {
   registers,
+  taxPages,
   aliases,
   mdmView,
   pageFor,
@@ -13,6 +14,12 @@ export const mdmPages = [
     permission: mdmView,
     Page: lazy(() => import("./home/MdmHomePage")),
   },
+  {
+    path: "/admin/items/reports",
+    label: "Item Master reports",
+    permission: mdmView,
+    Page: lazy(() => import("./Reports")),
+  },
   ...registers.map((page) => ({ ...page, Page })),
   ...aliases.map(([key, path, label]) => ({
     ...pageFor(key),
@@ -20,5 +27,11 @@ export const mdmPages = [
     label,
     Page,
   })),
-].map((page) => ({ ...page, icon: "folder", flag: "ff.mdm.p0603" }));
+].map((page) => ({
+  ...page,
+  icon: "folder",
+  flag: taxPages.some((k) => pageFor(k).path === page.path)
+    ? "ff.mdm.p0602"
+    : "ff.mdm.p0603",
+}));
 export const entries = mdmPages.map(({ path, label }) => [path, label]);

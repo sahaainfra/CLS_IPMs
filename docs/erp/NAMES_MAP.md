@@ -1,6 +1,6 @@
 # CLS_IPMs names map
 
-Use the names below when applying subsequent prompts. This snapshot covers 051A through 051J. Read the registry and the migrations first when extending it.
+Use the names below when applying subsequent prompts. This snapshot includes the Item Master updates through 071. Read the registry and the migrations first when extending it.
 
 ## Modules
 
@@ -27,6 +27,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.hr.p0701 | hr |
 | ff.pay.p0801 | pay |
 | ff.pay.pack59 | pay |
+| ff.mdm.p0602 | mdm tax and places of supply, within p0603 |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -105,6 +106,10 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | iam.session.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | iam.user.view | ITADM | Current |
 | inv.receipt.create | SK | Reserved |
+| mdm.item.category.edit | MDSTEW | Current |
+| mdm.item.rate.view | MDSTEW, ACCMGR, CFO, PD, DIR | Current |
+| mdm.tax.edit | MDSTEW, ACCMGR | Current |
+| mdm.finance.edit | MDSTEW, ACCMGR | Current |
 | mdm.item.create | MDSTEW | Current |
 | mdm.record.view | MDSTEW, ITADM, ACCMGR, CFO, PAY, HRMGR, PM, PD, DIR | Current |
 | mdm.governance.view | MDSTEW, ITADM, ACCMGR, CFO, DIR | Current |
@@ -156,8 +161,10 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /admin/master-data/change-requests | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
 | /admin/master-data/duplicates | mdm | 065 | mdm.governance.view | ff.mdm.p0603 |
 | /admin/master-data/common/uom | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
-| /admin/master-data/common/gst-rates | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
-| /admin/master-data/common/hsn-sac | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
+| /admin/master-data/common/gst-rates | mdm | 071 | mdm.record.view | ff.mdm.p0602 |
+| /admin/master-data/common/hsn-sac | mdm | 071 | mdm.record.view | ff.mdm.p0602 |
+| /admin/master-data/common/states | mdm | 071 | mdm.record.view | ff.mdm.p0602 |
+| /admin/items/reports | mdm | 070 | mdm.record.view | ff.mdm.p0603 |
 | /admin/items | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
 | /admin/items/item | mdm | 066 | mdm.record.view | ff.mdm.p0603 |
 | /admin/items/new | mdm | 068 | mdm.record.view | ff.mdm.p0603 |
@@ -270,6 +277,12 @@ Payroll Home stays at `/pay/home`. Cost analysis and the 21-report directory use
 
 ### Item requests and partner registers · 066–068
 
-The existing MDM_CHANGE protocol resolves catalogue rows as well as master changes. Partner and bank drafts require mdm.vendor.create. Rate, migration and category drafts require mdm.item.create in addition to the page gate. New item requesters need mdm.record.view for their project. The assigned category steward approves a request before the item code enters the number series. The earlier draft endpoint remains available for existing ITM records.
+The existing MDM_CHANGE protocol resolves catalogue rows as well as master changes. Partner and bank drafts require mdm.vendor.create. Category and label settings use mdm.item.category.edit. Rate and migration drafts require mdm.item.create in addition to the page gate. New item requesters need mdm.record.view for their project. The assigned category steward approves a request before the item code enters the number series. The earlier draft endpoint remains available for existing ITM records.
 
 A category uses its two-to-six-letter prefix as its code. Enter one attribute per line in the template field. Each line contains a name, an optional approved unit, comma-separated choices and the word required or optional, separated by vertical bars. For example, `Grade||33,43,53|required` and `Pack size|KG||required` describe the Cement template.
+
+### Item Master 069–071
+
+Keep prefixes unique within the project and lock them after first issue. Use `mdm_catalog.details` for allowed types, GL mapping, template, default HSN and steward. Use `mdm.label.size` for the company label dimensions in millimetres. The item register groups legacy items by profile category, while prefix history follows the codes actually issued.
+
+Read approved dated rates through `/api/v1/mdm/tax/gst` by code or HSN. Use `/api/v1/mdm/items/:id/gst` for a priced unit with supplier state. The shared split helper accepts integer paise. GST and HSN/SAC revisions use mdm.tax.edit and States uses mdm.finance.edit. The Item Master report catalogue is in `src/shared/mdmReports.js`. Its named and keyed endpoints use the same scoped register service and the shared items sign-off chain.

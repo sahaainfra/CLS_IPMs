@@ -58,6 +58,7 @@ export function workspace(deps, actor, projectId) {
         allowed(p.permission) &&
         (p.path!=="/payroll/my-payslips" || linkedPeople(deps,actor).some(x=>!selected||selected==="all"||x.project_id===selected)) &&
         enabled(p.flag) &&
+        (p.flag !== "ff.mdm.p0602" || enabled("ff.mdm.p0603")) &&
         (p.path !== "/core/home" || enabled("ff.core.setup")),
     );
   // The employee dashboard and the IAM account editor are separate pages.
@@ -74,6 +75,7 @@ export function workspace(deps, actor, projectId) {
     "/admin/master-data/common/hsn-sac":"HSN/SAC కోడ్‌లు",
     "/admin/items/item":"వస్తువు",
     "/admin/items/categories":"వస్తు వర్గాలు మరియు లక్షణాలు",
+    "/admin/items/reports":"వస్తువుల నివేదికలు","/admin/master-data/common/states":"రాష్ట్రాలు, సరఫరా స్థలాలు",
     "/admin/items/migration":"వస్తువుల బదిలీ",
     "/admin/rate-library":"వనరుల ధరల పట్టిక",
     "/admin/partners":"వ్యాపార భాగస్వాములు",

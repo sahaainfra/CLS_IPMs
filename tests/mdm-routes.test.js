@@ -372,6 +372,22 @@ test("item check, non-reserving preview, category steward, template, photo and a
   const item = await get("mdm/pages/items/record?id=" + result.id);
   assert.equal(item.code, before.next);
   assert.equal(item.step, 4);
+  const itemId = db
+    .prepare("SELECT item_id FROM mdm_item_specs WHERE id=?")
+    .get(result.id).item_id;
+  const card = {
+    reportKey: "item-card",
+    projectId: "LVR-A",
+    period: "2026-12",
+    fileName: "item-card-2026-12-20-LVR-A.pdf",
+    filters: { itemId },
+    rowCount: 1,
+    docType: "MDM_CHANGE",
+    docId: result.id,
+  };
+  const print = await get("core/report-signoffs", "POST", card);
+  assert.equal(print.signOff[1].name, "Padma L");
+  await get("core/report-signoffs", "POST", { ...card, docId: "unknown" }, 403);
   assert.equal((await get(path)).next, "CEM-00021");
   assert.equal(
     db

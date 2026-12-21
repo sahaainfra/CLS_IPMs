@@ -1,4 +1,9 @@
-import { catalog, categories, partnerKinds } from "../../../shared/mdmPages.js";
+import {
+  catalog,
+  categories,
+  partnerKinds,
+  itemTypes,
+} from "../../../shared/mdmPages.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { validateCode } from "../core/numbering/validators.js";
@@ -6,13 +11,25 @@ import { ensureSeries, includeLegacyItem } from "../core/numbering/service.js";
 import { can } from "../../platform/authz/index.js";
 
 export const tableFor = (key) =>
-  catalog.some((x) => x.key === key) ? "mdm_catalog" : "mdm_changes";
+  key === "states"
+    ? "mdm_states"
+    : catalog.some((x) => x.key === key)
+      ? "mdm_catalog"
+      : "mdm_changes";
 export const change = (s, id) =>
-  s.find("mdm_changes", id) || s.find("mdm_catalog", id);
+  s.find("mdm_changes", id) ||
+  s.find("mdm_catalog", id) ||
+  s.find("mdm_states", id);
 export const writer = (key) =>
-  ["partners", "approvals"].includes(key)
-    ? "mdm.vendor.create"
-    : "mdm.item.create";
+  key === "categories"
+    ? "mdm.item.category.edit"
+    : key === "states"
+      ? "mdm.finance.edit"
+      : ["gst-rates", "hsn-sac"].includes(key)
+        ? "mdm.tax.edit"
+        : ["partners", "approvals"].includes(key)
+          ? "mdm.vendor.create"
+          : "mdm.item.create";
 
 export function template(value = "") {
   const seen = new Set();
@@ -66,6 +83,15 @@ export function validateCatalog(s, key, p, f, master) {
       422,
       "Choose a category steward",
     );
+    if (f.allowedTypes) {
+      const allowed = f.allowedTypes.split(",");
+      check(
+        allowed.every((x) => itemTypes.includes(x)) &&
+          new Set(allowed).size === allowed.length,
+        422,
+        "Choose valid item types",
+      );
+    }
     for (const attr of template(f.template))
       if (attr.unit)
         check(master("uom", attr.unit), 422, "Unknown attribute unit");

@@ -77,6 +77,20 @@ export default function ItemForm({ data, actor, t, go, row }) {
   const category = categories.find((x) => x.id === categoryId);
   const options = (page) =>
     data.options.filter((x) => x.projectId === projectId && x.page === page);
+  const gstLookup = useLookup(
+    /^\d{4}(\d{2}){0,2}$/.test(values.hsn)
+      ? JSON.stringify([
+          "mdm/tax/gst",
+          { project: projectId, query: { hsn: values.hsn } },
+        ])
+      : "",
+    150,
+    attempt,
+  );
+  useEffect(() => {
+    if (gstLookup.data)
+      set((prev) => (prev.gst ? prev : { ...prev, gst: gstLookup.data.code }));
+  }, [gstLookup.data]);
   const preview = useLookup(
     categoryId
       ? JSON.stringify([
@@ -151,7 +165,11 @@ export default function ItemForm({ data, actor, t, go, row }) {
       attributes: {},
       unit: c?.unit || "",
       hsn: c?.hsn || "",
-      gst: c?.gst || "",
+      gst: c?.hsn ? "" : c?.gst || "",
+      itemType:
+        c?.allowedTypes && !c.allowedTypes.split(",").includes(values.itemType)
+          ? c.allowedTypes.split(",")[0]
+          : values.itemType,
       conversions: [],
     });
   }
@@ -160,7 +178,11 @@ export default function ItemForm({ data, actor, t, go, row }) {
       name,
       value: values[name],
       required,
-      onChange: (e) => patch({ [name]: e.target.value }),
+      onChange: (e) =>
+        patch({
+          [name]: e.target.value,
+          ...(name === "hsn" ? { gst: "" } : {}),
+        }),
     };
     return (
       <label>
@@ -392,16 +414,22 @@ export default function ItemForm({ data, actor, t, go, row }) {
             </label>
             <b>{t("Item type")}</b>
             <div className="mdmActions">
-              {itemTypes.map((itemType) => (
-                <button
-                  type="button"
-                  key={itemType}
-                  aria-pressed={values.itemType === itemType}
-                  onClick={() => patch({ itemType })}
-                >
-                  {t(itemType)}
-                </button>
-              ))}
+              {itemTypes
+                .filter(
+                  (x) =>
+                    !category?.allowedTypes ||
+                    category.allowedTypes.split(",").includes(x),
+                )
+                .map((itemType) => (
+                  <button
+                    type="button"
+                    key={itemType}
+                    aria-pressed={values.itemType === itemType}
+                    onClick={() => patch({ itemType })}
+                  >
+                    {t(itemType)}
+                  </button>
+                ))}
             </div>
           </div>
           <div className="mdmFields">
@@ -624,7 +652,38 @@ export default function ItemForm({ data, actor, t, go, row }) {
         <>
           <p>{t("Confirm with tax adviser")}</p>
           <div className="mdmFields">
-            {field("hsn", "HSN/SAC code", options("hsn-sac"))}
+            <label>
+              {t("HSN/SAC code")}
+              <input
+                name="hsn"
+                list="hsnOptions"
+                inputMode="numeric"
+                pattern="[0-9]{4}([0-9]{2}){0,2}"
+                value={values.hsn}
+                onChange={(e) => patch({ hsn: e.target.value, gst: "" })}
+              />
+              <datalist id="hsnOptions">
+                {options("hsn-sac").map((x) => (
+                  <option value={x.code} key={x.code}>
+                    {x.name}
+                  </option>
+                ))}
+              </datalist>
+              <FieldError error={error} name="hsn" t={t} />
+            </label>
+            {gstLookup.data && (
+              <div>
+                <b>
+                  GST {gstLookup.data.rate}% {t("from HSN")} {values.hsn}
+                </b>
+                {values.gst && gstLookup.data.code !== values.gst && (
+                  <p role="status">{t("Changed from the HSN rate")}</p>
+                )}
+              </div>
+            )}
+            {gstLookup.error && (
+              <p role="alert">{t("Check the HSN and effective date")}</p>
+            )}
             {field("gst", "GST code", options("gst-rates"))}
             <label>
               {t("Stock")}

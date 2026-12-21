@@ -18,6 +18,7 @@ export async function api(
 ) {
   if (
     !/^\w[\w/-]*$/.test(path) &&
+    !/^mdm\/(?:item-categories\/(?:[\w-]|%3A)+\/history|items\/(?:[\w-]|%3A)+\/gst)$/.test(path) &&
     !/^ui\/agentic\/(?:suggestions\/)?[\w:-]+\/[\w-]+$/.test(path)
   )
     throw Error("Expected a relative API path");

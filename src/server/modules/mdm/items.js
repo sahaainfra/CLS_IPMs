@@ -10,7 +10,8 @@ import {
   itemPreview,
 } from "../core/numbering/service.js";
 import { check, valid } from "../eng/validators.js";
-import { store } from "../updates/store.js";
+import { fillGst } from "./tax.js";
+import { store, today } from "../updates/store.js";
 import { template } from "./catalog.js";
 
 export function itemOptions(s, p) {
@@ -77,7 +78,12 @@ export function validateRequest(s, p, f) {
       page,
       code,
     );
-  field(itemTypes.includes(f.itemType), "itemType", "Choose an item type");
+  field(
+    itemTypes.includes(f.itemType) &&
+      (!cat.allowedTypes || cat.allowedTypes.split(",").includes(f.itemType)),
+    "itemType",
+    "Choose an item type",
+  );
   field(valid(f.name), "name", "Enter an item name");
   field(valid(f.reason), "reason", "Enter a reason");
   field(master("uom", f.unit), "unit", "Choose an approved unit");
@@ -301,6 +307,7 @@ export function requestItem(deps, a, b) {
   const s = store(deps, a),
     f = parseRequest(b),
     cat = category(s, p, f.categoryId);
+  fillGst(s, p, f, today(deps));
   validateRequest(s, p, f);
   check(
     cat.steward !== s.me,
