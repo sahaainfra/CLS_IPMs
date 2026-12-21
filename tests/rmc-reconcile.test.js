@@ -133,9 +133,19 @@ test("Scoped plant reads validate access, calendar dates, grouping, IDs and filt
 });
 test("Project tolerance affects dashboard and reconciliation, without affecting another project", async () => {
   const get = await login("mahesh.r");
-  db.prepare(
-    "INSERT INTO core_parameters(id,company_id,project_id,code,setting_value,state,created_at,created_by,updated_at,updated_by) VALUES('rmctest','CLS',?,'rmc.consumption.tolerance_pct','4','Live',?,'test',?,'test')",
-  ).run(project, day, day);
+  const admin = await login("sridhar.v"),
+    path = "core/parameters";
+  const params = {
+    projectId: project,
+    code: "rmc.consumption.tolerance_pct",
+    value: "4",
+  };
+  await get(path, "POST", params, 403);
+  await admin(path, "POST", { ...params, value: "-2" }, 422);
+  await admin(path, "POST", { ...params, value: "4.0005" }, 422);
+  const key = crypto.randomUUID();
+  const { id } = await admin(path, "POST", params, 200, key);
+  assert.equal((await admin(path, "POST", params, 200, key)).id, id);
   try {
     const result = await get(report + "&by=material");
     assert.equal(result.rows[0].limit, 4);
@@ -153,7 +163,13 @@ test("Project tolerance affects dashboard and reconciliation, without affecting 
       2,
     );
   } finally {
-    db.prepare("DELETE FROM core_parameters WHERE id='rmctest'").run();
+    await admin(path, "PATCH", {
+      projectId: project,
+      id,
+      version: 1,
+      value: "2",
+    });
+    assert.equal((await get(report + "&by=material")).rows[0].limit, 2);
   }
 });
 
