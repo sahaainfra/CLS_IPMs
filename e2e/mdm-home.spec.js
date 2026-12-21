@@ -71,7 +71,7 @@ everySize("Item Master home", async (page, w) => {
   await expect(page.locator(".mdmList .workRow")).toHaveCount(8);
   await page.goto("/#/mdm/home?project=all");
   await h.getByRole("button", { name: "New item", exact: true }).click();
-  await expect(page.locator(".mdmDetail")).toContainText("Save draft");
+  await expect(page.locator(".mdmWizard")).toContainText("What is it");
   await noOverflow(page);
   await bigEnough(page);
   await projectSession(page, "kiran.j");

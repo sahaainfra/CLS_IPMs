@@ -109,7 +109,11 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | mdm.record.view | MDSTEW, ITADM, ACCMGR, CFO, PAY, HRMGR, PM, PD, DIR | Current |
 | mdm.governance.view | MDSTEW, ITADM, ACCMGR, CFO, DIR | Current |
 | mdm.register.view | MDSTEW, ITADM, ACCMGR, CFO, DIR | Current |
-| mdm.vendor.create | MDSTEW | Reserved |
+| mdm.vendor.create | MDSTEW | Current |
+| mdm.item.migrate | MDSTEW, ACCMGR, CFO | Current |
+| mdm.analyse.view | MDSTEW, ACCMGR, CFO, PM, PD, DIR | Current |
+| mdm.partner.edit | MDSTEW, ACCMGR, CFO | Current |
+| mdm.partner.queue | MDSTEW, ACCMGR, CFO | Current |
 | ops.backup.download | ITADMIN | Current |
 | ops.backup.run | ITADMIN | Current |
 | ops.restore.request | ITADMIN | Current |
@@ -155,7 +159,15 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /admin/master-data/common/gst-rates | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
 | /admin/master-data/common/hsn-sac | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
 | /admin/items | mdm | 065 | mdm.record.view | ff.mdm.p0603 |
-| /admin/items/new | mdm | 065 | mdm.item.create | ff.mdm.p0603 |
+| /admin/items/item | mdm | 066 | mdm.record.view | ff.mdm.p0603 |
+| /admin/items/new | mdm | 068 | mdm.record.view | ff.mdm.p0603 |
+| /admin/items/categories | mdm | 066 | mdm.record.view | ff.mdm.p0603 |
+| /admin/items/migration | mdm | 066 | mdm.item.migrate | ff.mdm.p0603 |
+| /admin/rate-library | mdm | 066 | mdm.analyse.view | ff.mdm.p0603 |
+| /admin/partners | mdm | 066 | mdm.partner.edit | ff.mdm.p0603 |
+| /admin/partners/partner | mdm | 067 | mdm.partner.edit | ff.mdm.p0603 |
+| /admin/partners/new | mdm | 067 | mdm.partner.edit | ff.mdm.p0603 |
+| /admin/partners/approvals | mdm | 067 | mdm.partner.queue | ff.mdm.p0603 |
 | /pay/home | pay | 052 | pay.payroll.view | ff.pay.p0801 |
 | /payroll/components | pay | 053 | pay.payroll.view | ff.pay.p0801 |
 | /payroll/assignments | pay | 053 | pay.payroll.view | ff.pay.p0801 |
@@ -255,3 +267,9 @@ Use `/admin/super`, `/admin/it-requisitions` and `/admin/backups`. ITADMIN fulfi
 ### Payroll reporting and Item Master register · 058–063
 
 Payroll Home stays at `/pay/home`. Cost analysis and the 21-report directory use `/payroll/costs` and `/payroll/reports`. The separate `pay.run.view` and salary permissions limit confidential reporting. Operational pages, the approved component master and personal PDF downloads retain their existing permission checks. Reports read the dated HR history and the approved reporting lines through `/pay/reports/:key`. The reporting register has a separate opt-in demo history. Item Master starts with `/mdm/register`.
+
+### Item requests and partner registers · 066–068
+
+The existing MDM_CHANGE protocol resolves catalogue rows as well as master changes. Partner and bank drafts require mdm.vendor.create. Rate, migration and category drafts require mdm.item.create in addition to the page gate. New item requesters need mdm.record.view for their project. The assigned category steward approves a request before the item code enters the number series. The earlier draft endpoint remains available for existing ITM records.
+
+A category uses its two-to-six-letter prefix as its code. Enter one attribute per line in the template field. Each line contains a name, an optional approved unit, comma-separated choices and the word required or optional, separated by vertical bars. For example, `Grade||33,43,53|required` and `Pack size|KG||required` describe the Cement template.

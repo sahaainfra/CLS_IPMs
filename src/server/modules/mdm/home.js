@@ -1,3 +1,4 @@
+import { scope } from "./access.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { can } from "../../platform/authz/index.js";
 import {
@@ -7,16 +8,17 @@ import {
   pageFor,
 } from "../../../shared/mdmPages.js";
 import { store, today } from "../updates/store.js";
-import { scope, readPage, closed } from "./pages.js";
+import { readPage, closed } from "./pages.js";
 
 const steps = ["Requested", "Code given", "Checked", "Approved", "Live"];
 function queue(deps, a, project) {
   const s = store(deps, a);
   return s
     .all(
-      `SELECT t.id,t.title,t.detail AS meta,t.due,t.link,t.permission,u.name AS owner,m.kind,w.status AS approval,
+      `SELECT t.id,t.title,t.detail AS meta,t.due,t.link,t.permission,u.name AS owner,m.kind,s.id AS requestId,w.status AS approval,
  (SELECT count(*) FROM wf_tasks x WHERE x.instance_id=w.id AND x.cycle=w.cycle AND x.action='approve') AS checks
  FROM ui_work_items t JOIN iam_users u ON u.id=t.user_id AND u.company_id=t.company_id
+ LEFT JOIN mdm_item_specs s ON s.id=t.id AND s.company_id=t.company_id
  LEFT JOIN mdm_work m ON m.company_id=t.company_id AND m.id=t.id
  JOIN wf_instances w ON w.doc_id=t.id AND w.company_id=t.company_id AND w.doc_type IN ('MDM_WORK','MDM_CHANGE') AND w.deleted_at IS NULL
  WHERE t.company_id=? AND t.project_id=? AND t.module='mdm' AND t.deleted_at IS NULL AND (m.id IS NOT NULL OR t.completed_at IS NULL)
@@ -38,9 +40,11 @@ function queue(deps, a, project) {
           ? r.kind === "rate"
             ? 4
             : 3
-          : r.checks
-            ? 2
-            : 1;
+          : r.requestId
+            ? 0
+            : r.checks
+              ? 2
+              : 1;
       return {
         ...r,
         project,
@@ -79,7 +83,7 @@ export function mdmHome(deps, a, projectId = "all", launch = false) {
           available,
           byProject,
           canCreate: projects.some((p) =>
-            can(a, "mdm.item.create", { projectId: p.code }),
+            can(a, mdmView, { projectId: p.code }),
           ),
         };
         if (launch) return { extra };

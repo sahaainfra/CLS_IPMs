@@ -48,9 +48,83 @@ export function seedMdmRows(db, config) {
         { code: "6810", name: "Articles of cement or concrete", gst: "GST18" },
       ],
       ["hsn-sac", { code: "2523", name: "Cement", gst: "GST18" }],
+      ...[
+        [
+          "CEM",
+          "Cement",
+          "Civil materials",
+          "KG",
+          "2523",
+          "Grade||33,43,53|required\nPack size|KG||required",
+        ],
+        ["BLK", "Blocks", "Civil materials", "NOS", "6810", "Size|||required"],
+        ["BRG", "Bearings", "Plant spares", "NOS", "", "Make|||optional"],
+        ["CBL", "Cables", "Electrical", "NOS", "", "Make|||optional"],
+        ["PIP", "Pipes", "Plumbing", "NOS", "", "Size|||optional"],
+      ].map(([code, name, category, unit, hsn, template]) => [
+        "categories",
+        {
+          code,
+          name,
+          category,
+          unit,
+          hsn,
+          gst: hsn ? "GST18" : "",
+          template,
+          steward: padma.userId,
+        },
+      ]),
+      [
+        "rates",
+        {
+          code: a ? "CEM" : "FE550",
+          name: a ? "Cement OPC 53" : "Fe 550D steel",
+          unit: "KG",
+          price: a ? "7.50" : "62.40",
+          effective: "2027-01-01",
+          source: "Supplier quotation",
+        },
+      ],
+      [
+        "partners",
+        {
+          code: a ? "TILES" : "PILING",
+          name: a ? "Sri Balaji Tiles" : "Krishna Piling",
+          kind: a ? "Supplier" : "Subcontractor",
+          city: a ? "Hyderabad" : "Kurnool",
+        },
+      ],
+      [
+        "approvals",
+        {
+          partner: a ? "TILES" : "PILING",
+          lastFour: a ? "0012" : "0045",
+          bank: "Demo Bank",
+          reason: "Confirm supplier bank change",
+        },
+      ],
+      [
+        "migration",
+        {
+          code: a ? "LEG-00001" : "LEG-00002",
+          name: a ? "Concrete cover block" : "Bridge bearing pad",
+          unit: "NOS",
+          category: "Civil materials",
+          source: "Legacy materials register",
+        },
+      ],
     ]) {
-      const id = ["CLS", projectId, key, fields.code].join(":");
-      if (db.prepare("SELECT 1 FROM mdm_changes WHERE id=?").get(id)) continue;
+      const id = ["CLS", projectId, key, fields.code || fields.partner].join(
+        ":",
+      );
+      if (
+        db
+          .prepare(
+            "SELECT 1 FROM mdm_changes WHERE id=? UNION ALL SELECT 1 FROM mdm_catalog WHERE id=?",
+          )
+          .get(id, id)
+      )
+        continue;
       const draft = writePage(
         deps,
         gopal,
@@ -59,6 +133,7 @@ export function seedMdmRows(db, config) {
         "create",
         id,
       );
+      if (key === "migration") continue;
       const first = writePage(deps, gopal, key, draft, "submit");
       const last = protocol.transition(
         manager,
@@ -85,6 +160,7 @@ export function seedMdmRows(db, config) {
       const missing = i <= (a ? 15 : 8);
       items.importItem({
         code: itemCode(i),
+        previousDemoName: a && i === 1 ? "Cement OPC 53 grade" : undefined,
         category:
           categories[
             i <= (a ? 1840 : 1210)
@@ -98,7 +174,9 @@ export function seedMdmRows(db, config) {
         unit: "NOS",
         name:
           a && i <= 2
-            ? "Cement OPC 53 grade"
+            ? i === 1
+              ? "OPC 53 Grade Cement 50 kg"
+              : "Cement OPC 53 grade"
             : "Precast unit " + (i <= (a ? 18 : 10) ? Math.ceil(i / 2) : i),
         hsn: missing && i % 2 ? null : a && i <= 2 ? "2523" : "6810",
         gst: missing && !(i % 2) ? null : "GST18",

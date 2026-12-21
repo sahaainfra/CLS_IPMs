@@ -52,7 +52,7 @@ export const pages = definitions.map(([key, path, label, fields]) => ({
   fields,
   permission: key === "duplicates" ? governance : mdmView,
 }));
-export const pageFor = (key) => pages.find((page) => page.key === key);
+export const pageFor = (key) => registers.find((page) => page.key === key);
 export const filters = {
   inUse: ["items", "Items in use"],
   requests: ["change-requests", "New item requests"],
@@ -61,3 +61,80 @@ export const filters = {
 };
 export const recordLink = (key, project, id) =>
   pageFor(key).path + "?" + new URLSearchParams({ project, id });
+
+export const catalog = [
+  {
+    key: "categories",
+    path: "/admin/items/categories",
+    label: "Item Categories & Attribute Templates",
+    permission: mdmView,
+    fields: [
+      "code",
+      "name",
+      "category",
+      "steward",
+      "unit",
+      "hsn",
+      "gst",
+      "template",
+    ],
+  },
+  {
+    key: "migration",
+    path: "/admin/items/migration",
+    label: "Item Migration",
+    permission: "mdm.item.migrate",
+    fields: ["code", "name", "category", "unit", "hsn", "gst", "source"],
+  },
+  {
+    key: "rates",
+    path: "/admin/rate-library",
+    label: "Resource Rate Library",
+    permission: "mdm.analyse.view",
+    fields: ["code", "name", "unit", "price", "effective", "source"],
+  },
+  {
+    key: "partners",
+    path: "/admin/partners",
+    label: "Business Partners",
+    permission: "mdm.partner.edit",
+    fields: ["code", "name", "kind", "city", "gstin"],
+  },
+  {
+    key: "approvals",
+    path: "/admin/partners/approvals",
+    label: "Partner Approvals & Bank Changes",
+    permission: "mdm.partner.queue",
+    fields: ["partner", "bank", "lastFour", "reason"],
+  },
+];
+export const registers = [...pages, ...catalog];
+export const itemTypes = [
+  "Material",
+  "Consumable",
+  "Spare",
+  "Tool",
+  "Returnable",
+  "Labour",
+  "Equipment",
+  "Service",
+  "Subcontract",
+  "Work item",
+  "Composite",
+];
+export const partnerKinds = [
+  "Supplier",
+  "Subcontractor",
+  "Consultant",
+  "Customer",
+];
+export const optionalField = (key, k) =>
+  ["gstin", "template"].includes(k) ||
+  (["items", "categories", "migration"].includes(key) &&
+    ["hsn", "gst"].includes(k));
+export const aliases = [
+  ["items", "/admin/items/item", "Item"],
+  ["partners", "/admin/partners/partner", "Partner 360"],
+  ["partners", "/admin/partners/new", "Partner Registration"],
+  ["items", "/admin/items/new", "New item"],
+];

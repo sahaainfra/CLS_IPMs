@@ -23,6 +23,7 @@ const standard = [
   },
 ];
 export const chains = {
+  MDM_STEWARD: [{ code: "STEWARD", role: "MDSTEW", label: "Category steward" }],
   PAY_REVIEW:[{code:"HRMGR",role:"HRMGR",label:"HR Manager",when:{field:"makerRole",except:"HRMGR"}},{code:"DIR",role:"DIR",label:"Director"}],
   IT_REQUISITION: [{"code": "HRMGR", "role": "HRMGR", "label": "Department head", "when": {"field": "makerRole", "except": "HRMGR"}}, {"code": "COMMGR", "role": "COMMGR", "label": "Department head", "when": {"field": "makerRole", "equals": "HRMGR"}}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "reasonType", "except": "director"}}, {"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "reasonType", "equals": "director"}}],
   OPS_RESTORE: [{"code": "SUPERADMIN", "role": "SUPERADMIN", "label": "Super Admin"}, {"code": "DIR", "role": "DIR", "label": "Director"}],

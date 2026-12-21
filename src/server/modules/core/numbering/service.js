@@ -237,3 +237,43 @@ export function codeOptions(db, config, actor) {
     .filter((r) => can(actor, r.create_permission))
     .map((r) => r.series);
 }
+
+// Internal, read-only preview for a scoped request. Issuance still needs the steward.
+export function itemPreview(
+  { db, config, clock = Date.now },
+  actor,
+  projectId,
+  prefix,
+) {
+  check(
+    can(actor, "mdm.record.view", { projectId }),
+    403,
+    "Project access denied",
+  );
+  check(
+    isEnabled(db, "ff.core.numbering", config.mode, actor.companyId),
+    404,
+    "Numbering disabled",
+  );
+  const at = new Date(clock()),
+    repo = repository(db, actor, at.toISOString());
+  const row = readSeries(repo, "item:" + prefix);
+  return candidate(repo, row, projectId, at).number;
+}
+
+// Approved legacy codes stay intact. A later issue must never reuse their suffix.
+export function includeLegacyItem(tx, actor, code) {
+  requireSave(tx);
+  validateCode("item", code);
+  const [prefix, suffix] = code.split("-");
+  const repo = repository(tx, actor, new Date().toISOString());
+  const row = repo.series("item:" + prefix);
+  // For prefixes without a category, the first category approval reads the import maximum.
+  if (!row) return;
+  const counter = repo.counter(row.id, "", "");
+  const next = Number(suffix) + 1;
+  if (next > (counter?.next_no ?? row.next_no)) {
+    if (counter) repo.advanceCounter(counter, {}, next);
+    repo.advanceSeries(row, next);
+  }
+}

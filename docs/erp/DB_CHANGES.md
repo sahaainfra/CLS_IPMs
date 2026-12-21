@@ -67,3 +67,4 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261220051700_pay_statements | Statutory, attendance and masked payment workings and report routes. | Export records before rollback. |
 | 20261220051800_mdm_register | Item Master items and review records. | Export records before rollback. |
 | 20261220051900_mdm_pages | Item categories and units, dated common masters, proposed revisions, Item Master flag and navigation. Keep pay components restricted to payroll viewers. | Export changes and profiles before rollback. |
+| 20261221020000_mdm_catalog | Adds mdm_catalog, mdm_item_specs, a scoped name index, steward workflow and routes for Item Master and partners. New item uses mdm.record.view. | Export catalogues and requests first. Roll back only before issuing live requests, as workflow history references the definition. |

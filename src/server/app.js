@@ -56,7 +56,7 @@ export function createApp(input) {
       }[status] || err.message;
     res.status(status).json({
       error: {
-        code: codes[status] || "INTERNAL",
+        code: err.duplicateWarning ? "DUPLICATE_WARNING" : codes[status] || "INTERNAL",
         message,
         details: {
           requestId: req.id,

@@ -615,6 +615,10 @@
   "pay.report.cost": ["PAY", "HRMGR", "ACCMGR", "DIR"],
   "pay.report.bank": ["PAY", "HRMGR", "ACCMGR", "DIR"],
   "pay.report.statutory": ["PAY", "HRMGR", "ACCMGR", "DIR"],
+  "mdm.item.migrate": ["MDSTEW", "ACCMGR", "CFO"],
+  "mdm.analyse.view": ["MDSTEW", "ACCMGR", "CFO", "PM", "PD", "DIR"],
+  "mdm.partner.edit": ["MDSTEW", "ACCMGR", "CFO"],
+  "mdm.partner.queue": ["MDSTEW", "ACCMGR", "CFO"],
   "mdm.register.view": ["MDSTEW", "ITADM", "ACCMGR", "CFO", "DIR"],
   "mdm.governance.view": ["MDSTEW", "ITADM", "ACCMGR", "CFO", "DIR"],
   "pay.payroll.view": [

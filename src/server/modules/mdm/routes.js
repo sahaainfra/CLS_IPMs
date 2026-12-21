@@ -1,8 +1,13 @@
+import { scope } from "./access.js";
+import { nextCode, checkItem, requestItem } from "./items.js";
 import { register } from "./service.js";
-import { readPage, scope, writePage } from "./pages.js";
+import { readPage, writePage } from "./pages.js";
 import { mdmHome } from "./home.js";
 import { replay } from "../../platform/http/idempotency.js";
 export const mdmRoutes = [
+  ["get", "/mdm/items/next-code", "preview"],
+  ["post", "/mdm/items/check", "check"],
+  ["post", "/mdm/items", "request"],
   ["get", "/mdm/home", "home"],
   ["get", "/mdm/pages/:key", "list"],
   ["get", "/mdm/pages/:key/record", "record"],
@@ -16,6 +21,18 @@ function mountPages(api, deps) {
       res.set("Cache-Control", "private, no-store");
       const key = req.params.key,
         a = req.actor;
+      if (action === "preview")
+        return res.json({ data: nextCode(deps, a, req.query) });
+      if (action === "check")
+        return res.json({ data: checkItem(deps, a, req.body) });
+      if (action === "request") {
+        scope(deps, a, "items", req.body?.projectId);
+        const result = replay(deps, req, () => ({
+          status: 200,
+          body: { data: requestItem(deps, a, req.body) },
+        }));
+        return res.status(result.status).json(result.body);
+      }
       if (method === "get")
         return res.json({
           data:

@@ -1,3 +1,5 @@
+import { change, writer } from "./catalog.js";
+import { pageFor } from "../../../shared/mdmPages.js";
 import { can } from "../../platform/authz/index.js";
 import { revisions } from "../../platform/revisions/index.js";
 import { register, snapshot } from "../../platform/revisions/repository.js";
@@ -9,7 +11,15 @@ import { check } from "../eng/validators.js";
 
 const entityType = "MDM_CHANGE";
 export const versioned = (key) =>
-  ["items", "uom", "gst-rates", "hsn-sac"].includes(key);
+  [
+    "items",
+    "uom",
+    "gst-rates",
+    "hsn-sac",
+    "categories",
+    "partners",
+    "rates",
+  ].includes(key);
 const identity = (r) =>
   [r.project_id, r.page || "items", r.code, r.effective_on || ""].join(":");
 const enabled = (d, a) =>
@@ -18,7 +28,7 @@ const enabled = (d, a) =>
 export function revisionOwner(deps) {
   const read = (a, id) => {
     const s = store(deps, a);
-    return s.find("mdm_changes", id) || s.find("mdm_items", id);
+    return change(s, id) || s.find("mdm_items", id);
   };
   function canView(a, id) {
     const r = read(a, id);
@@ -26,7 +36,7 @@ export function revisionOwner(deps) {
       !!r &&
       versioned(r.page || "items") &&
       enabled(deps, a) &&
-      can(a, mdmView, { projectId: r.project_id })
+      can(a, pageFor(r.page || "items").permission, { projectId: r.project_id })
     );
   }
   return {
@@ -36,7 +46,7 @@ export function revisionOwner(deps) {
     canView,
     canRevise: (a, id) =>
       canView(a, id) &&
-      can(a, "mdm.item.create", { projectId: read(a, id).project_id }),
+      can(a, writer(read(a, id).page), { projectId: read(a, id).project_id }),
     snapshot(a, id) {
       const r = read(a, id),
         profile = !r.page && store(deps, a).find("mdm_item_profiles", id);
@@ -76,7 +86,7 @@ export function revisionInfo(deps, a, row) {
   const service = revisions(deps),
     entityKey = identity(row);
   const history = service.history(a, { entityType, entityKey });
-  const reasons = can(a, "mdm.item.create", { projectId: row.project_id })
+  const reasons = can(a, writer(row.page), { projectId: row.project_id })
     ? service.reasons(a, entityType)
     : [];
   return {
@@ -157,5 +167,30 @@ export function submitVersion(deps, a, row) {
       recordId: row.id,
     },
     row.id + "-baseline",
+  );
+}
+
+// The category code is first known inside the final approval transaction.
+export function itemBaseline(deps, a, item, decision) {
+  const s = store(deps, a);
+  const live = s.find("mdm_items", item);
+  const at = instant(deps);
+  const data = snapshot(revisionOwner(deps), a, item, live.project_id);
+  register(deps.db, a, at).capture(
+    null,
+    {
+      entity_type: entityType,
+      entity_key: identity(live),
+      record_id: item,
+      project_id: live.project_id,
+      rev_no: 0,
+      reason_type: "OTHER",
+      reason: "Baseline",
+      workflow_instance_id: decision.id,
+      status: "APPROVED_IN_FORCE",
+      approved_at: at,
+      created_by: decision.submitted_by,
+    },
+    data,
   );
 }

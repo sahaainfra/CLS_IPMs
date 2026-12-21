@@ -158,3 +158,141 @@
   min-height: 5rem;
   resize: vertical;
 }
+.mdmWizard {
+  scroll-margin-top: calc(var(--top, 64px) + var(--section-gap));
+}
+.mdmWizard h2,
+.mdmWizard button,
+.mdmReceipt button,
+.mdmProgress {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.mdmWizard h2 span,
+.mdmMatches,
+.mdmWizard button[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  color: var(--brand-primary-text);
+  border-radius: var(--radius, 8px);
+}
+.mdmWizard h2 span {
+  padding: var(--section-gap) var(--panel-inset);
+}
+.mdmWizard button[aria-pressed="true"] {
+  border-color: var(--brand-primary);
+  font-weight: 700;
+}
+.mdmWizard button {
+  justify-content: center;
+}
+.mdmWizard .codeCard {
+  width: 100%;
+  margin: 0;
+}
+.mdmWizard .mdmActions button {
+  padding-inline: var(--panel-inset);
+}
+.mdmWizard button[type="submit"],
+.mdmDetail button[type="submit"] {
+  min-height: 48px;
+}
+.mdmWizard .phoneAction {
+  gap: var(--section-gap);
+}
+.mdmProgress span {
+  flex: 1;
+  height: var(--section-gap);
+  background: var(--edge);
+  border-radius: var(--section-gap);
+}
+.mdmProgress span[data-done="true"] {
+  background: var(--brand-primary);
+}
+.mdmReceipt > strong {
+  font-size: 1.5rem;
+  color: var(--brand-primary-text);
+}
+.mdmBook dd {
+  white-space: pre-line;
+}
+.mdmBook .steps {
+  flex-wrap: wrap;
+}
+.mdmBook .steps li {
+  white-space: normal;
+}
+.mdmBook [role="alert"] {
+  color: var(--error);
+}
+@media (max-width: 767px) {
+  .mdmWizard .mdmDesktop,
+  .mdmWizard [data-current="false"] {
+    display: none;
+  }
+  .frame .mdmWizard .phoneAction button {
+    flex: 1;
+    padding-inline: var(--section-gap);
+  }
+  .mdmWizard .phoneAction svg {
+    display: none;
+  }
+  .mdmWizard .mdmActions button {
+    font-size: 0.875rem;
+  }
+  .mdmBook .heading {
+    flex-wrap: wrap;
+  }
+}
+@media (min-width: 768px) {
+  .mdmProgress,
+  .frame .mdmWizard .phoneAction:not(:empty) {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .mdmWizard .mdmFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mdmWizard textarea {
+  font: inherit;
+  line-height: 1.5;
+  border-radius: var(--radius, 8px);
+  border: 1px solid var(--edge);
+  padding: var(--panel-inset);
+  background: var(--surface);
+  color: var(--ink);
+}
+.mdmWizard .mdmMatches {
+  align-self: start;
+}
+.mdmWizard .thumb {
+  max-width: 100%;
+  height: auto;
+}
+.frame .mdmWizard .mdmSummary {
+  display: none;
+}
+@media (max-width: 767px) {
+  .frame .mdmWizard .mdmPicked {
+    display: none;
+  }
+  .frame .mdmWizard .mdmSummary {
+    display: flex;
+  }
+  .frame .mdmWizard {
+    min-height: calc(100dvh - var(--bottom) - 8rem);
+    display: flex;
+    flex-direction: column;
+  }
+  .frame .mdmWizard .phoneAction:not(:empty) {
+    margin-top: auto;
+  }
+  .frame .mdmWizard .phoneAction button {
+    min-height: 48px;
+  }
+  .mdmWizard label {
+    scroll-margin-block: 5rem calc(var(--bottom) + 6rem);
+  }
+}

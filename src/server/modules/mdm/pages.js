@@ -6,43 +6,35 @@ import {
 } from "./revisions.js";
 import { randomUUID } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
-import { parseProjectId } from "../../platform/widgets/home.js";
+import { active, scope } from "./access.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
   categories,
+  optionalField,
   filters,
   pageFor,
   recordLink,
 } from "../../../shared/mdmPages.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
-import { isEnabled } from "../core/flags.js";
+
 import { ensureSeries, issueNumber } from "../core/numbering/service.js";
 import { store, today, offset } from "../updates/store.js";
 
-const table = "mdm_changes";
-export const active = (deps, a) =>
-  isEnabled(deps.db, "ff.mdm.p0603", deps.config.mode, a.companyId);
-export function scope(deps, a, key, p = "all", write = false) {
-  check(a?.userId, 401);
-  const page = pageFor(key);
-  check(page && active(deps, a), 404, "Page unavailable");
-  const allowed = (projectId) =>
-    can(a, page.permission, { projectId }) &&
-    (!write || can(a, "mdm.item.create", { projectId }));
-  check(allowed(undefined), 403, "Access denied");
-  parseProjectId(p);
-  check(!write || p !== "all", 422, "Select a project");
-  const available = store(deps, a)
-    .all(
-      "SELECT code AS id,code,name FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
-      a.companyId,
-    )
-    .filter((x) => allowed(x.code));
-  const projects = available.filter((x) => p === "all" || x.code === p);
-  check(projects.length, 403, "Project access denied");
-  return { projects, available };
-}
+import {
+  tableFor,
+  change,
+  writer,
+  catalogOptions,
+  validateCatalog,
+  approveCatalog,
+} from "./catalog.js";
+import {
+  approveRequest,
+  describeItem,
+  validateRequest,
+  itemOptions,
+} from "./items.js";
 export const workPage = (kind) =>
   kind === "duplicate" ? "duplicates" : "change-requests";
 export function assignWork(deps, a, id) {
@@ -69,10 +61,17 @@ export function assignWork(deps, a, id) {
 }
 export const closed = (status) =>
   ["APPROVED", "WITHDRAWN", "REJECTED"].includes(status);
-const masters = ["gst-rates", "hsn-sac", "uom"];
+const masters = [
+  "gst-rates",
+  "hsn-sac",
+  "uom",
+  "partners",
+  "categories",
+  "rates",
+];
 const open = "('SUBMITTED','RETURNED')";
 function source(key, filter, record) {
-  const changes = `SELECT id,project_id,code,name,state,version,created_by,details,'MDM_CHANGE' AS type,updated_at FROM mdm_changes WHERE company_id=? AND deleted_at IS NULL AND page='${filter === "requests" ? "items" : key}' ${record ? "" : "AND state!='SUPERSEDED'"} `;
+  const changes = `SELECT id,project_id,code,name,state,version,created_by,details,'MDM_CHANGE' AS type,updated_at FROM ${tableFor(key)} WHERE company_id=? AND deleted_at IS NULL AND page='${filter === "requests" ? "items" : key}' ${record ? "" : "AND state!='SUPERSEDED'"} `;
   const parts = [];
   if (key === "items") {
     parts.push(
@@ -81,7 +80,11 @@ function source(key, filter, record) {
           ? " AND (i.hsn IS NULL OR i.gst_code IS NULL)"
           : ""),
     );
-  } else if (!masters.includes(key)) {
+  } else if (key === "approvals" && !record) {
+    parts.push(
+      "SELECT id,project_id,code,name,state,version,created_by,details,'MDM_CHANGE' AS type,updated_at FROM mdm_catalog WHERE company_id=? AND page='partners' AND state IN ('SUBMITTED','RETURNED') AND deleted_at IS NULL",
+    );
+  } else if (!masters.includes(key) && tableFor(key) === "mdm_changes") {
     parts.push(
       `SELECT m.id,m.project_id,m.code,m.title AS name,w.status AS state,m.version,m.created_by,NULL AS details,'MDM_WORK' AS type,m.updated_at
  FROM mdm_work m JOIN wf_instances w ON w.company_id=m.company_id AND w.doc_id=m.id AND w.doc_type='MDM_WORK' AND w.deleted_at IS NULL
@@ -157,18 +160,27 @@ export function readPage(
   );
   function describe(r) {
     const { id, project_id: projectId, code, name, state, version, type } = r;
-    const editable =
-      can(a, "mdm.item.create", { projectId }) &&
-      (type === "ITEM" ||
-        (type === "MDM_CHANGE" &&
-          ((masters.includes(key) && state === "APPROVED") ||
-            (r.created_by === a.userId &&
-              ["DRAFT", "RETURNED"].includes(state)))));
+    const table = tableFor(key);
+    const spec =
+      key === "items" && type === "MDM_CHANGE" && s.find("mdm_item_specs", id);
+    const editable = spec
+      ? r.created_by === a.userId && ["DRAFT", "RETURNED"].includes(state)
+      : can(a, writer(key), { projectId }) &&
+        (type === "ITEM" ||
+          (type === "MDM_CHANGE" &&
+            ((masters.includes(key) && state === "APPROVED") ||
+              (r.created_by === a.userId &&
+                ["DRAFT", "RETURNED"].includes(state)))));
     const data = { id, projectId, code, name, state, version, type, editable };
     if (!record)
       return {
         ...data,
-        page: filter === "requests" && type === "MDM_CHANGE" ? "items" : key,
+        page:
+          key === "approvals" && !JSON.parse(r.details).partner
+            ? "partners"
+            : filter === "requests" && type === "MDM_CHANGE"
+              ? "items"
+              : key,
       };
     if (type === "ITEM") {
       const item = s.find("mdm_items", id),
@@ -176,6 +188,7 @@ export function readPage(
       return {
         ...data,
         ...revisionInfo(deps, a, item),
+        ...describeItem(s, id, true),
         fields: {
           name,
           category: profile?.category,
@@ -200,7 +213,29 @@ export function readPage(
     }
     return {
       ...data,
-      ...(versioned(key) ? revisionInfo(deps, a, s.find(table, id)) : {}),
+      ...(key === "items" ? describeItem(s, id, false) : {}),
+      ...(key === "categories"
+        ? { stewardName: s.person(JSON.parse(r.details).steward)?.name }
+        : {}),
+      ...(key === "partners" && can(a, "mdm.partner.queue", { projectId })
+        ? {
+            bankChanges: s
+              .all(
+                "SELECT id,state,details,updated_at FROM mdm_catalog WHERE company_id=? AND project_id=? AND page='approvals' AND deleted_at IS NULL ORDER BY updated_at DESC",
+                s.c,
+                projectId,
+              )
+              .filter((x) => JSON.parse(x.details).partner === code)
+              .map((x) => ({
+                ...JSON.parse(x.details),
+                state: x.state,
+                id: x.id,
+              })),
+          }
+        : {}),
+      ...(versioned(key) && (!spec || spec.item_id)
+        ? revisionInfo(deps, a, s.find(table, id))
+        : {}),
       fields: JSON.parse(r.details),
     };
   }
@@ -218,10 +253,16 @@ export function readPage(
   return {
     available,
     projects,
-    options,
-    canCreate: projects.some((x) =>
-      can(a, "mdm.item.create", { projectId: x.code }),
-    ),
+    options: [
+      ...options,
+      ...projects.flatMap((x) => catalogOptions(s, x.code, key)),
+    ],
+    ...(key === "items"
+      ? { categories: projects.flatMap((x) => itemOptions(s, x.code)) }
+      : {}),
+    canCreate:
+      key === "items" ||
+      projects.some((x) => can(a, writer(key), { projectId: x.code })),
     rows: rows.map(describe),
     total,
     page: +page,
@@ -233,11 +274,7 @@ function validate(s, key, p, fields) {
   const f = {};
   for (const k of pageFor(key).fields) {
     const v = fields[k] ?? "";
-    check(
-      valid(v) || (key === "items" && ["hsn", "gst"].includes(k) && v === ""),
-      422,
-      "Check " + k,
-    );
+    check(valid(v) || (optionalField(key, k) && v === ""), 422, "Check " + k);
     f[k] = v.trim();
   }
   const master = (page, code) =>
@@ -290,13 +327,16 @@ function validate(s, key, p, fields) {
     if (f.hsn)
       check(master("hsn-sac", f.hsn), 422, "Choose an approved HSN/SAC code");
   }
+  validateCatalog(s, key, p, f, master);
   return f;
 }
 function ensureUnique(s, r) {
   if (masters.includes(r.page))
     check(
       !s.one(
-        "SELECT id FROM mdm_changes WHERE company_id=? AND project_id=? AND page=? AND code=? AND effective_on=? AND state='APPROVED' AND deleted_at IS NULL AND id<>?",
+        "SELECT id FROM " +
+          tableFor(r.page) +
+          " WHERE company_id=? AND project_id=? AND page=? AND code=? AND effective_on=? AND state='APPROVED' AND deleted_at IS NULL AND id<>?",
         s.c,
         r.project_id,
         r.page,
@@ -309,6 +349,7 @@ function ensureUnique(s, r) {
     );
 }
 export function writePage(deps, a, key, body, action, id = randomUUID()) {
+  const table = tableFor(key);
   const { projectId: p, version } = body;
   scope(deps, a, key, p, true);
   const s = store(deps, a);
@@ -326,6 +367,7 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
       404,
       "Record not found",
     );
+    check(!s.find("mdm_item_specs", body.id), 403, "Use the item request");
     check(old.version === version, 409, "Record changed");
   }
   if (action === "submit") {
@@ -357,7 +399,9 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
   if (revise)
     check(
       !s.one(
-        "SELECT 1 FROM mdm_changes WHERE company_id=? AND project_id=? AND source_id=? AND state IN ('DRAFT','SUBMITTED','RETURNED') AND deleted_at IS NULL",
+        "SELECT 1 FROM " +
+          table +
+          " WHERE company_id=? AND project_id=? AND source_id=? AND state IN ('DRAFT','SUBMITTED','RETURNED') AND deleted_at IS NULL",
         s.c,
         p,
         old.id,
@@ -407,7 +451,9 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
         : f.rate + "% · " + f.effective),
     details: JSON.stringify(f),
     effective_on: f.effective || "",
-    rate_milli: f.rate ? Math.round(Number(f.rate) * 1000) : null,
+    ...(table === "mdm_catalog"
+      ? { rate_paise: f.price ? Math.round(Number(f.price) * 100) : null }
+      : { rate_milli: f.rate ? Math.round(Number(f.rate) * 1000) : null }),
     source_id: revise ? old.id : (old?.source_id ?? null),
     source_version: revise ? old.version : (old?.source_version ?? null),
   };
@@ -417,6 +463,7 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
   return readPage(deps, a, key, { projectId: p, id }, true);
 }
 function publish(s, r, f) {
+  const table = tableFor(r.page);
   const p = r.project_id;
   if (r.page === "duplicates") {
     const duplicate = s.one(
@@ -460,9 +507,15 @@ function publish(s, r, f) {
 }
 export function changeResolver(deps) {
   return {
-    chain: "FIN_MASTER",
+    chain: ({ docId }) =>
+      deps.db.prepare("SELECT 1 FROM mdm_item_specs WHERE id=?").get(docId)
+        ? "MDM_STEWARD"
+        : "FIN_MASTER",
+    assignee: (d) =>
+      store(deps, { companyId: d.company_id }).find("mdm_item_specs", d.doc_id)
+        ?.steward_id,
     canView(a, id, projectId) {
-      const r = store(deps, a).find(table, id);
+      const r = change(store(deps, a), id);
       return (
         active(deps, a) &&
         r?.project_id === projectId &&
@@ -470,33 +523,47 @@ export function changeResolver(deps) {
       );
     },
     details(d) {
-      const r = store(deps, { companyId: d.company_id }).find(table, d.doc_id);
+      const r = change(store(deps, { companyId: d.company_id }), d.doc_id);
       return {
         mdm: [
           pageFor(r.page).label,
           r.code,
           ...Object.entries(JSON.parse(r.details)).map(
-            ([k, v]) => k + " · " + v,
+            ([k, v]) =>
+              k + " · " + (typeof v === "object" ? JSON.stringify(v) : v),
           ),
         ],
       };
     },
     onDecision(a, d) {
       const s = store(deps, a),
-        r = s.find(table, d.doc_id),
+        r = change(s, d.doc_id),
+        table = tableFor(r.page),
+        spec = s.find("mdm_item_specs", r.id),
         p = r.project_id,
         f = JSON.parse(r.details);
       if (["APPROVED", "SUBMITTED"].includes(d.status)) {
-        validate(s, r.page, p, f);
+        if (spec) validateRequest(s, p, f);
+        else validate(s, r.page, p, f);
         ensureUnique(s, r);
       }
-      if (d.status === "APPROVED") publish(s, r, f);
-      s.save(table, { state: d.status }, r);
+      if (d.status === "APPROVED") {
+        if (spec) r.code = approveRequest(deps, a, s, r, spec, f, d);
+        else {
+          approveCatalog(deps, a, s, r, f);
+          publish(s, r, f);
+        }
+      }
+      s.save(
+        table,
+        { state: d.status, ...(spec ? { code: r.code } : {}) },
+        s.find(table, r.id),
+      );
       if (closed(d.status)) s.finish(r.id);
       else
         s.assign(
           r.id,
-          r.created_by,
+          spec && d.status === "SUBMITTED" ? spec.steward_id : r.created_by,
           p,
           "mdm",
           r.name,

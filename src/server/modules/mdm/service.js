@@ -1,5 +1,6 @@
+import { active } from "./access.js";
 import { revisionOwner } from "./revisions.js";
-import { active, changeResolver, closed, workPage } from "./pages.js";
+import { changeResolver, closed, workPage } from "./pages.js";
 import { pageFor } from "../../../shared/mdmPages.js";
 import { store } from "../updates/store.js";
 import { can } from "../../platform/authz/index.js";
@@ -17,6 +18,25 @@ const view = (actor, projectId) =>
 export function withMdm(deps) {
   return {
     ...deps,
+    fileResolvers: {
+      ...deps.fileResolvers,
+      mdm_change: (a, id) => {
+        const s = store(deps, a),
+          r = s.find("mdm_changes", id);
+        if (!r || !s.find("mdm_item_specs", id)) return null;
+        return {
+          projectId: r.project_id,
+          canView:
+            active(deps, a) &&
+            can(a, "mdm.record.view", { projectId: r.project_id }),
+          canAttach:
+            r.created_by === a.userId &&
+            ["DRAFT", "RETURNED"].includes(r.state),
+          attachmentKinds: ["ITEM_PHOTO"],
+          purpose: "OTHER",
+        };
+      },
+    },
     revisionResolvers: {
       ...deps.revisionResolvers,
       MDM_CHANGE: revisionOwner(deps),
@@ -130,7 +150,12 @@ export function master(deps, actor, projectId) {
     "INSERT INTO mdm_items(id,company_id,project_id,code,name,hsn,gst_code,in_use,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,1,?,?,?,?) ON CONFLICT(company_id,code) DO NOTHING",
   );
   return {
-    importItem({ code, name, hsn, gst, category, unit }) {
+    importItem({ code, name, hsn, gst, category, unit, previousDemoName }) {
+      check(
+        can(actor, "mdm.item.migrate", { projectId }),
+        403,
+        "Migration permission required",
+      );
       validateCode("item", code);
       check(
         valid(name) && (!hsn || /^\d{4,8}$/.test(hsn)) && (!gst || valid(gst)),
@@ -142,6 +167,17 @@ export function master(deps, actor, projectId) {
       )
         recordChange(db, actor, "mdm_items", id);
       const s = store(deps, actor);
+      // Update only the untouched demo fixture. Never replace a user revision.
+      if (previousDemoName && deps.config.demo && companyId === "CLS") {
+        const existing = s.find("mdm_items", id);
+        if (
+          existing?.project_id === projectId &&
+          existing.created_by === actor.userId &&
+          existing.version === 1 &&
+          existing.name === previousDemoName
+        )
+          s.save("mdm_items", { name }, existing);
+      }
       if (category && unit && !s.find("mdm_item_profiles", id))
         s.save("mdm_item_profiles", { category, unit }, null, id);
     },

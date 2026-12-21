@@ -10,12 +10,22 @@ import {
   Plus,
   Search,
 } from "lucide-react";
-import { categories, filters, pages, pageFor } from "../../../shared/mdmPages";
+import {
+  categories,
+  filters,
+  registers,
+  pageFor,
+  aliases,
+  optionalField,
+  partnerKinds,
+} from "../../../shared/mdmPages";
 import { api } from "../../platform/api/client";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { WorkRow } from "../../platform/workdesk/WorkList";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
-import { CodeCard } from "../../platform/workdesk/CodeCard";
+import { StepBar } from "../../platform/workdesk/StepBar";
+import { RecordFiles } from "../../platform/workdesk/RecordFiles";
+import ItemForm from "./ItemForm";
 import { componentText } from "./labels";
 import "./mdm.css";
 
@@ -32,6 +42,27 @@ const names = {
   unit: "Unit",
   category: "Category",
   owner: "Owner",
+  steward: "Category steward",
+  template: "Attribute template",
+  source: "Source",
+  price: "Rate (₹)",
+  kind: "Partner type",
+  city: "City",
+  gstin: "GSTIN",
+  partner: "Partner",
+  bank: "Bank",
+  lastFour: "Account ending",
+  itemType: "Item type",
+  categoryName: "Category",
+  brands: "Preferred brands",
+  stock: "Stock",
+  tracking: "Tracking",
+  shelfLife: "Shelf life (days)",
+  reorderLevel: "Reorder level",
+  reorderQuantity: "Reorder quantity",
+  conversions: "Other units",
+  attributes: "Attributes",
+  acknowledgeDuplicates: "Duplicate reviewed",
 };
 const labels = {
   DRAFT: "Draft",
@@ -114,39 +145,63 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
           ))}
         </select>
       </label>
-      {page.key === "items" && !row && (
-        <CodeCard series="item:ITM" projectId={projectId} language={language} />
+      {page.key === "approvals" && (
+        <p>
+          {t("Enter only the last four digits. Two reviewers must approve.")}
+        </p>
       )}
       <div className="mdmFields" key={projectId}>
         {page.fields.map((k) => {
-          const optional = page.key === "items" && ["gst", "hsn"].includes(k);
+          const optional = optionalField(page.key, k);
           const props = {
             name: k,
             required: !optional,
             defaultValue: row?.fields[k] ?? "",
           };
-          const source = { unit: "uom", hsn: "hsn-sac", gst: "gst-rates" }[k];
+          const source = {
+            steward: "steward",
+            partner: "partner",
+            unit: "uom",
+            hsn: "hsn-sac",
+            gst: "gst-rates",
+          }[k];
           const choices =
-            k === "category"
-              ? categories.map((code) => ({ code, name: "" }))
-              : source
-                ? options.filter((x) => x.page === source)
-                : null;
+            k === "kind"
+              ? partnerKinds.map((code) => ({ code, name: "" }))
+              : k === "category"
+                ? categories.map((code) => ({ code, name: "" }))
+                : source
+                  ? options.filter((x) => x.page === source)
+                  : null;
           return (
             <label key={k}>
               {t(
-                k === "code" && page.key === "duplicates"
-                  ? "Code to keep"
-                  : names[k],
+                k === "code" && page.key === "categories"
+                  ? "Code prefix"
+                  : k === "code" && page.key === "migration"
+                    ? "Legacy code"
+                    : k === "code" && page.key === "duplicates"
+                      ? "Code to keep"
+                      : names[k],
               )}
               {optional ? " · " + t("Optional") : ""}
-              {choices ? (
+              {k === "template" ? (
+                <>
+                  <textarea {...props} maxLength={200} />
+                  <small>
+                    {t(
+                      "One per line · Name | unit | comma-separated choices | required or optional",
+                    )}
+                  </small>
+                  <small>Grade||33,43,53|required</small>
+                </>
+              ) : choices ? (
                 <select {...props}>
                   <option value="">{t("Select")}</option>
                   {choices.map((x) => (
                     <option key={x.code + x.name} value={x.code}>
-                      {t(x.code)}
-                      {x.name ? " · " + x.name : ""}
+                      {k === "steward" ? x.name : t(x.code)}
+                      {x.name && k !== "steward" ? " · " + x.name : ""}
                     </option>
                   ))}
                 </select>
@@ -161,13 +216,13 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
                   type={
                     ["due", "effective"].includes(k)
                       ? "date"
-                      : k === "rate"
+                      : ["rate", "price"].includes(k)
                         ? "number"
                         : "text"
                   }
                   min={k === "rate" ? 0 : undefined}
                   max={k === "rate" ? 100 : undefined}
-                  step={k === "rate" ? 0.001 : undefined}
+                  step={k === "rate" ? 0.001 : k === "price" ? 0.01 : undefined}
                   maxLength={200}
                 />
               )}
@@ -220,7 +275,22 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
     </form>
   );
 }
+function display(k, v, t) {
+  if (k === "attributes")
+    return Object.entries(v)
+      .map(([name, x]) => [name, x.value, x.unit].join(" "))
+      .join(" · ");
+  if (k === "conversions")
+    return v.map((x) => x.unit + " × " + x.factor).join(" · ");
+  if (k === "price")
+    return (
+      "₹" + Number(v).toLocaleString("en-IN", { minimumFractionDigits: 2 })
+    );
+  if (typeof v === "boolean") return t(v ? "Yes" : "No");
+  return v ? t(v) : t("Missing");
+}
 function Record({
+  go,
   actor,
   row,
   language,
@@ -232,6 +302,7 @@ function Record({
   busy,
 }) {
   const [fileRow, setFiles] = useState(null);
+  const [copyState, setCopyState] = useState("");
   const historyProps = {
     entityType: "MDM_CHANGE",
     entityKey: row.history?.[0]?.entityKey,
@@ -251,21 +322,92 @@ function Record({
     <article className="panel padBox stack">
       <div className="heading">
         <b>
-          {row.projectId} · {t(labels[row.state])}
+          {row.projectId} ·{" "}
+          {t(
+            row.requestId && row.state === "SUBMITTED"
+              ? "Submitted"
+              : labels[row.state],
+          )}
         </b>
         <button onClick={close}>{t("Close")}</button>
       </div>
       <h2>{row.name}</h2>
+      <div className="mdmActions">
+        <strong>{row.code}</strong>
+        {row.step === 4 && (
+          <button
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(row.code);
+                setCopyState("Copied");
+              } catch {
+                setCopyState("Select the code to copy");
+              }
+            }}
+          >
+            {t(copyState || "Copy code")}
+          </button>
+        )}
+      </div>
+      {row.step != null && (
+        <StepBar
+          steps={["Requested", "Code given", "Checked", "Approved", "Live"].map(
+            t,
+          )}
+          current={row.step}
+        />
+      )}
+      {row.steward && (
+        <p>
+          {t("Category steward")} · {row.steward}
+        </p>
+      )}
       <dl>
-        {Object.entries(row.fields)
-          .filter(([k, v]) => k !== "name" && v !== undefined)
+        {Object.entries({ ...row.specification, ...row.fields })
+          .filter(
+            ([k, v]) =>
+              !["name", "code", "categoryId"].includes(k) &&
+              v !== undefined &&
+              v !== "" &&
+              !(Array.isArray(v) && v.length === 0),
+          )
           .map(([k, v]) => (
             <div key={k}>
               <dt>{t(names[k])}</dt>
-              <dd>{v ? t(v) : t("Missing")}</dd>
+              <dd>
+                {display(k, k === "steward" ? row.stewardName || v : v, t)}
+              </dd>
             </div>
           ))}
       </dl>
+      {row.requestId &&
+        actor.flags.includes("ff.core.files") &&
+        actor.permissions.includes("core.file.view") && (
+          <RecordFiles
+            actor={actor}
+            projectId={row.projectId}
+            language={language}
+            entityType="mdm_change"
+            entityId={row.requestId}
+            canAttach={false}
+          />
+        )}
+      {row.bankChanges && (
+        <section className="stack">
+          <h3>{t("Bank changes")}</h3>
+          {row.bankChanges.length === 0 && <p>{t("No matching records")}</p>}
+          {row.bankChanges.map((x) => (
+            <button
+              key={x.id}
+              onClick={() =>
+                go("/admin/partners/approvals", "All", x.id, row.projectId)
+              }
+            >
+              {x.bank} · •••• {x.lastFour} · {t(labels[x.state])}
+            </button>
+          ))}
+        </section>
+      )}
       {row.editable && (
         <div className="mdmActions">
           <button onClick={edit}>
@@ -275,7 +417,7 @@ function Record({
                 : "Edit",
             )}
           </button>
-          {row.state === "DRAFT" && (
+          {row.state === "DRAFT" && !row.requestId && (
             <button disabled={busy} className="primary" onClick={submit}>
               {t("Submit for approval")}
             </button>
@@ -299,10 +441,10 @@ function Record({
           <RevisionCompare {...historyProps} />
         </details>
       )}
-      {row.type !== "ITEM" && row.state !== "DRAFT" && (
+      {(row.type !== "ITEM" || row.requestId) && row.state !== "DRAFT" && (
         <ApprovalProtocol
-          docType={row.type}
-          docId={row.id}
+          docType={row.requestId ? "MDM_CHANGE" : row.type}
+          docId={row.requestId || row.id}
           language={language}
           onChange={refresh}
         />
@@ -312,8 +454,12 @@ function Record({
 }
 export default function MasterPage({ route, go, actor, scope }) {
   const t = componentText(actor.language),
-    isNew = route.path === "/admin/items/new",
-    page = isNew ? pageFor("items") : pages.find((p) => p.path === route.path);
+    alias = aliases.find(([, path]) => path === route.path),
+    isNew = route.path.endsWith("/new"),
+    standalone = !!alias && !isNew,
+    page = alias
+      ? pageFor(alias[0])
+      : registers.find((p) => p.path === route.path);
   const base = "mdm/pages/" + page.key,
     filter = route.q || "";
   const { search = "", sort = "recent", page: number = "1" } = route.listParams;
@@ -329,10 +475,11 @@ export default function MasterPage({ route, go, actor, scope }) {
       revision,
     ),
     { data } = list;
+  const selectedId = route.id || (standalone ? data?.rows[0]?.id : "");
   const record = useRead(
-      route.id ? base + "/record" : "",
+      selectedId ? base + "/record" : "",
       scope,
-      { id: route.id },
+      { id: selectedId },
       revision,
     ),
     row = record.data;
@@ -363,6 +510,20 @@ export default function MasterPage({ route, go, actor, scope }) {
     }
   }
   if (!data) return <Pending t={t} error={list.error} retry={refresh} />;
+  if (isNew && !data.canCreate)
+    return <ApiState error={{ state: "forbidden" }} t={t} />;
+  if (
+    page.key === "items" &&
+    (creating ||
+      (editing && row?.requestId && row.type !== "ITEM" && row.editable))
+  )
+    return (
+      <ItemForm
+        key={selectedId || "new"}
+        {...{ data, actor, t, go }}
+        row={editing ? row : null}
+      />
+    );
   const editProps = {
     page,
     data,
@@ -382,7 +543,7 @@ export default function MasterPage({ route, go, actor, scope }) {
     ) : (
       <Record
         key={row.id}
-        {...{ actor, row, t, busy, refresh }}
+        {...{ actor, row, t, busy, refresh, go }}
         language={actor.language}
         close={() => open()}
         edit={() => open(row.id, "edit")}
@@ -394,16 +555,29 @@ export default function MasterPage({ route, go, actor, scope }) {
         }
       />
     );
-  const detail = creating || route.id;
+  const detail = creating || selectedId;
   const total = data.total.toLocaleString("en-IN");
   return (
     <section className="mdmBook stack">
       <div className="heading">
-        <h1>{t(isNew ? "New item" : page.label)}</h1>
-        {data.canCreate && !creating && (
-          <button className="primary" onClick={() => open("", "new")}>
+        <h1>{t(alias ? alias[2] : page.label)}</h1>
+        {data.canCreate && !creating && !standalone && (
+          <button
+            className="primary"
+            onClick={() =>
+              ["items", "partners"].includes(page.key)
+                ? go(page.path + "/new", "All", "", route.project)
+                : open("", "new")
+            }
+          >
             <Plus size={17} />
-            {t(page.key === "items" ? "New item" : "New")}
+            {t(
+              page.key === "items"
+                ? "New item"
+                : page.key === "partners"
+                  ? "Partner Registration"
+                  : "New",
+            )}
           </button>
         )}
       </div>
@@ -418,13 +592,19 @@ export default function MasterPage({ route, go, actor, scope }) {
           </button>
         )}
       </div>
-      {["hsn-sac", "gst-rates", "items"].includes(page.key) && (
-        <p>{t("Confirm with tax adviser")}</p>
-      )}
+      {[
+        "hsn-sac",
+        "gst-rates",
+        "items",
+        "partners",
+        "categories",
+        "migration",
+      ].includes(page.key) && <p>{t("Confirm with tax adviser")}</p>}
       {failure && <p role="alert">{t(failure.message)}</p>}
       <div className={"mdmLayout" + (detail ? " showing" : "")}>
+        {standalone && !detail && <p>{t("No matching records")}</p>}
         {detail && <div className="mdmDetail">{panel}</div>}
-        {!creating && (
+        {!creating && !standalone && (
           <div className="mdmList stack">
             <form
               className="mdmSearch"
@@ -483,7 +663,16 @@ export default function MasterPage({ route, go, actor, scope }) {
                   selected={route.id === r.id}
                   onClick={() =>
                     r.page === page.key
-                      ? open(r.id)
+                      ? ["partners", "items"].includes(page.key)
+                        ? go(
+                            page.path +
+                              (page.key === "items" ? "/item" : "/partner"),
+                            "All",
+                            r.id,
+                            route.project,
+                            { ...route.listParams, q: filter },
+                          )
+                        : open(r.id)
                       : go(pageFor(r.page).path, "All", r.id, r.projectId)
                   }
                 />

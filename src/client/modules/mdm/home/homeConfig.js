@@ -22,7 +22,7 @@ export const homeConfig = {
     tile: "inUse",
     to: "/admin/items/new",
     labelKey: "New item",
-    permission: "mdm.item.create",
+    permission: "mdm.record.view",
   },
   tiles: Object.entries(filters).map(([key, [page, labelKey]]) => ({
     key,

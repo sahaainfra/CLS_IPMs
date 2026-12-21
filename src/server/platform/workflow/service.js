@@ -332,6 +332,7 @@ export function workflow(deps) {
       cycle: d.cycle,
       seq: index + 1,
       role: step.role,
+      assignee: workflowResolvers[d.doc_type]?.assignee?.(d,step) ?? null,
       due_by: step.dueHours
         ? new Date(Date.parse(at) + step.dueHours * 3600000).toISOString()
         : null,

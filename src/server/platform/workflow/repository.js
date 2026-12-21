@@ -60,7 +60,7 @@ export function repository(db) {
       : "";
     return all(
       `WITH holders AS (
- SELECT user_id FROM iam_assignments a WHERE company_id=? AND role_code=? AND (project_id IS NULL OR project_id=?${coverage}) AND deleted_at IS NULL
+ SELECT user_id FROM iam_assignments a WHERE company_id=? AND role_code=? AND (? IS NULL OR user_id=?) AND (project_id IS NULL OR project_id=?${coverage}) AND deleted_at IS NULL
  ), eligible AS (
  SELECT user_id FROM holders UNION SELECT delegate_id FROM wf_delegations WHERE company_id=? AND role=? AND (instance_id IS NULL OR instance_id=?) AND user_id IN (SELECT user_id FROM holders) AND starts_at<=? AND ends_at>? AND deleted_at IS NULL
  ), matrix AS (SELECT user_id FROM wf_matrix WHERE company_id=? AND role=? AND project_id=? AND deleted_at IS NULL)
@@ -74,6 +74,7 @@ export function repository(db) {
  ORDER BY u.name`,
       c,
       task.role,
+      task.assignee ?? null, task.assignee ?? null,
       p,
       c,
       task.role,
