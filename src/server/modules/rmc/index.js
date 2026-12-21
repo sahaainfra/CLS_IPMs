@@ -6,6 +6,8 @@ export const rmc = {
   routePrefix: "/rmc",
   tables: [
     "rmc_plants",
+    "rmc_silos",
+    "rmc_scales",
     "rmc_mix_designs",
     "rmc_rates",
     "rmc_pour_machines",

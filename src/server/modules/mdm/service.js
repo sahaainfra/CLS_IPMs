@@ -184,8 +184,12 @@ export function master(deps, actor, projectId) {
           existing.created_by === actor.userId &&
           existing.version === 1 &&
           existing.name === previousDemoName
-        )
+        ) {
           s.save("mdm_items", { name }, existing);
+          const profile = s.find("mdm_item_profiles", id);
+          if (profile?.version === 1 && profile.unit === "NOS" && unit === "KG")
+            s.save("mdm_item_profiles", { unit }, profile);
+        }
       }
       if (machineType) {
         const item = s.find("mdm_items", id);

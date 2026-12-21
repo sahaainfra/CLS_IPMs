@@ -1,3 +1,4 @@
+import { toleranceCode, validLimit } from "../rmc/weights.js";
 import { letterhead } from "./reports.js";
 import { randomUUID, createHash } from "node:crypto";
 import { validProject } from "../../../shared/numbering.js";
@@ -313,7 +314,8 @@ export function adminService(deps, actor, page) {
       }
       const old = existing("core_parameters");
       const code = old?.code ?? field(b.code, 50);
-      check(/^[a-z][a-z0-9_]*$/.test(code));
+      check(/^[a-z][a-z0-9_]*$/.test(code) || code===toleranceCode);
+      if(code===toleranceCode)check(validLimit(b.value),422,"Enter a percentage from 0 to 100");
       return persist(
         "core_parameters",
         {

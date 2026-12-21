@@ -1,3 +1,5 @@
+import { reconcile, plantAssets } from "./reconcile.js";
+import { tolerance, overLimit } from "./weights.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { materials } from "../../../shared/rmcPages.js";
@@ -51,6 +53,10 @@ const permission = (g, key) =>
 function choices(g, plants) {
   const { s, key } = g;
   const result = { plants: plants.map((r) => option(r, r.name)) };
+  if (key === "batches")
+    result.limits = Object.fromEntries(
+      g.projects.map((p) => [p.code, tolerance(s, p.code)]),
+    );
   if (key === "requisitions") {
     result.sites = rows(g, "proj_sites").map((r) => option(r, r.name));
     result.mixes = approvedRows(g, "mix-designs").map((r) => ({
@@ -126,7 +132,9 @@ function base(g, key, r) {
 }
 const recipeFacts = (m) =>
   Object.fromEntries(
-    Object.entries(materials).map(([k, label]) => [label, units(m[k]) + " kg"]),
+    Object.entries(materials)
+      .filter(([k]) => m[k] != null)
+      .map(([k, label]) => [label, units(m[k]) + " kg"]),
   );
 function master(g, key, r) {
   const card = base(g, key, r);
@@ -149,13 +157,16 @@ function master(g, key, r) {
       meta:
         r.number +
         " · " +
-        units(Object.keys(materials).reduce((n, k) => n + r[k], 0)) +
+        units(Object.keys(materials).reduce((n, k) => n + (r[k] ?? 0), 0)) +
         " kg/m³",
       facts: recipeFacts(r),
       fields: {
         grade: r.grade,
         ...Object.fromEntries(
-          Object.keys(materials).map((k) => [k, String(r[k] / 1000)]),
+          Object.keys(materials).map((k) => [
+            k,
+            r[k] == null ? "" : String(r[k] / 1000),
+          ]),
         ),
       },
     };
@@ -225,17 +236,26 @@ function batch(g, r) {
       enabled(g.deps, g.s.c, "costing");
   const actual = JSON.parse(r.actual_json || "{}"),
     mix = g.s.find("rmc_mix_designs", r.mix_id);
+  const limit =
+    g.key === "consumption"
+      ? tolerance(g.s, r.project_id)
+      : r.limit_milli / 1000;
   const variance = units(r.cement_variance_milli) + "%";
   const facts = {
     "Cement variance": variance,
-    Limit: units(r.limit_milli) + "%",
+    Limit: fmt(limit) + "%",
   };
   if (mix && r.actual_json) {
     const target = needs(mix, r.quantity_milli);
     for (const [k, label] of Object.entries(materials))
       facts[label] =
-        [target[k], actual[k], actual[k] - target[k]].map(units).join(" / ") +
-        " kg";
+        [
+          target[k],
+          actual[k],
+          actual[k] != null && target[k] != null ? actual[k] - target[k] : null,
+        ]
+          .map((n) => (n == null ? "—" : units(n)))
+          .join(" / ") + " kg";
   }
   if (cost && g.key !== "consumption")
     Object.assign(facts, {
@@ -268,9 +288,9 @@ function batch(g, r) {
       r.day + " · " + (g.key === "costing" ? facts.Cost : "Cement " + variance),
     state:
       g.key === "consumption"
-        ? Math.abs(r.cement_variance_milli) > r.limit_milli
+        ? overLimit(r, mix, limit)
           ? "Over limit"
-          : "Within limit"
+          : "In limit"
         : g.key === "costing"
           ? r.cost_paise == null
             ? "Incomplete"
@@ -398,7 +418,11 @@ export function readPage(g, q = {}, id, action = "page") {
   const { s, key, deps } = g;
   const type = byPage[key] || key,
     table = documents[type][0];
+  if (action === "silos" || action === "scales")
+    return plantAssets(g, id, action);
   const plants = approvedRows(g, "plants");
+  if (key === "consumption" && !id && (!q.id || q.by))
+    return { ...reconcile(g, plants, q), choices: choices(g, plants) };
   if (q.plantId)
     check(
       plants.some((r) => r.id === q.plantId),

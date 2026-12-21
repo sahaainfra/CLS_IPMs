@@ -372,3 +372,11 @@ GET /api/v1/rmc/register?projectId=LVR-A reads the project register with rmc.reg
 - `rmc_batches` is the source of consumption and unit cost. Approved batch charges emit `rmc.batch.approved` for Accounts. `rmc_rates` stores approved effective dates and paise per m³. Report keys use the rmc- prefix with the shared plant print chain.
 - `rmc_tickets` and `rmc_ticket_events` drive the five normal lanes and conditional rejection lane. `rmc_ticket:<id>` resolves a receipt QR. Proof kinds TICKET and POUR both require DELIVERY. Earlier dashboard proof remains under `rmc_record`.
 - Project access uses `rmc.requisition.view`, `rmc.ticket.view`, `rmc.register.view` and `rmc.cost.view`. Site users get a delivery summary on the launchpad and Plant home. The general register remains restricted.
+
+### 095 · Plant materials
+
+- `/rmc/consumption` uses `rmc.consumption.view` with the same project roles as the original register. Keep `ff.rmc.register` and `ff.rmc.p2002` enabled. `/rmc/batches` keeps `rmc.register.view`.
+- `GET /api/v1/rmc/consumption` accepts projectId, plantId, from, to, by (material, batch or day), status and period (today, week or month to date). The dashboard sends q=overLimit for the filtered batch view. The report key is `rmc-consumption` with the Plant sign-off chain.
+- Use the live project parameter `rmc.consumption.tolerance_pct` (default 2). Compare the absolute difference to the target before rounding. The signed percentage is relative to the mix weight. Zero targets have no percentage. Metered water uses the batch reading when there is no store item.
+- `GET /api/v1/rmc/plants/:id/silos` returns dated stock and the material to Item Master mapping. `GET /api/v1/rmc/plants/:id/scales` returns the last calibration and next due date.
+- Stores owns `inv_issues`. The scoped `GET /api/v1/inv/issues` read requires plantId, from and to. Match posted kilogram quantities by company, project, plant and item. A null plant never matches. Only a direct batch link assigns an issue to an individual load. Step 16 can populate these links through the Stores workflow.

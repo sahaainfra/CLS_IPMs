@@ -216,7 +216,10 @@ export function reports(deps, actor) {
       if(batching){
         check(typeof filters==="object",422,"Choose batching filters");
         const result=rmcPage(rmcScope(deps,actor,reportKey.slice(4),project||"all"),filters);
-        check(result.total===rowCount,409,"Report changed, refresh before printing");
+        const expected = result.digest
+          ? result.rows.reduce((n,r)=>n+r.lines.length,0)
+          : result.total;
+        check(expected===rowCount && (!result.digest||filters.digest===result.digest),409,"Report changed, refresh before printing");
         if(docType||docId)check(result.total===1&&result.rows[0].docType===docType&&result.rows[0].id===docId,403,"Approval mismatch");
       }
       const machinery = Object.hasOwn(fleetReports,reportKey)||["plant-fuel-reports","plant-utilisation"].includes(reportKey);

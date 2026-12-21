@@ -1,3 +1,4 @@
+import Reconcile from "./Reconcile";
 import { useEffect, useState } from "react";
 import { pageFor } from "../../../shared/rmcPages";
 import { metrics, pathFor } from "../../../shared/rmc";
@@ -41,6 +42,7 @@ function Detail({ ctx, row }) {
         {row.projectId} · {t(row.state)}
       </b>
       <span className="rmcMeta">{row.meta}</span>
+      {key === "batches" && <b>{t("Theoretical / actual / variance (kg)")}</b>}
       <Facts facts={row.facts} t={t} />
       {row.editable && (
         <div className="chips">
@@ -369,6 +371,8 @@ function Page(props) {
 }
 export default function Operations(props) {
   const { route } = props;
+  if (route.path === "/rmc/consumption" && !route.id)
+    return <Reconcile {...props} />;
   if (Object.hasOwn(metrics, route.q) && pathFor(route.q) === route.path)
     return <Register {...props} />;
   return <Page {...props} />;

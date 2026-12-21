@@ -250,7 +250,9 @@ export function Entry({ ctx, row, cancel }) {
             {Object.entries(materials).map(([k, v]) => input(k, v))}
             {key === "batches" ? (
               <>
-                {input("limit", "Cement limit (%)")}
+                <p>
+                  {t("Material tolerance")} ±{fmt(c.limits[p])}%
+                </p>
                 {input("cost", "Batch cost (₹)")}
               </>
             ) : (

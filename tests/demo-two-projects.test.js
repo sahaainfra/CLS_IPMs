@@ -59,7 +59,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
       ["NH44-B", 86000000000, 38],
     ],
   );
-  for (const [table, n] of [
+  for (const [table, n, auditCount = n] of [
     ["proj_projects", 2],
     ["proj_wbs", 5],
     ["proj_sites", 2],
@@ -76,7 +76,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["hr_training_attendance", 8],
     ["hr_requests", 10],
     ["pay_periods", 2],
-    ["plant_machines", 38],
+    ["plant_machines", 38, 48],
     ["plant_records", 12],
     ["plant_entries", 20],
     ["plant_meter_photos", 10],
@@ -87,13 +87,16 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["plant_hire_rates", 5],
     ["plant_rent_drafts", 2],
     ["plant_actions", 23],
-    ["plant_documents", 10],
-    ["plant_profiles", 38],
-    ["rmc_plants",2],["rmc_mix_designs",4],["rmc_rates",4],["rmc_pour_machines",22],["rmc_ticket_events",17],["rmc_pours", 10],
-    ["rmc_batches", 60],
-    ["rmc_tickets", 7],
+    ["plant_documents", 10, 20],
+    ["plant_profiles", 38, 49],
+    ["rmc_plants",2],["rmc_mix_designs", 4, 6],["rmc_rates",4],["rmc_pour_machines",22],["rmc_ticket_events",17],["rmc_pours", 10, 20],
+    ["rmc_silos", 10],
+    ["rmc_scales", 10],
+    ["inv_issues", 14],
+    ["rmc_batches", 60, 180],
+    ["rmc_tickets", 7, 14],
     ["core_number_issues", 232],
-    ["mdm_items", 6420],
+    ["mdm_items", 6420, 6431],
     ["mdm_work", 25],
     ["pay_statement_details", 100],
   ]) {
@@ -101,7 +104,8 @@ test("two-project fixture refuses unsafe environments and replays without writes
     assert.equal(
       db.prepare("SELECT count(*) n FROM core_audit WHERE entity=?").get(table)
         .n,
-      ["plant_documents","rmc_pours","rmc_tickets","rmc_batches"].includes(table) ? 2*n : table==="plant_profiles" ? n+11 : table==="plant_machines" ? n+10 : table === "mdm_items" ? n + 11 : n,
+      auditCount,
+      table + " audit entries",
     );
   }
   assert.ok(verifyAudit(db, "CLS"));

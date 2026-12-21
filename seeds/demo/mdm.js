@@ -1,3 +1,4 @@
+import {bulkItems} from "./rmc-materials.js";
 import { assignWork, writePage } from "../../src/server/modules/mdm/pages.js";
 import { categories } from "../../src/shared/mdmPages.js";
 import { master, withMdm } from "../../src/server/modules/mdm/index.js";
@@ -230,6 +231,7 @@ export function seedMdmRows(db, config) {
           : "CEM-00019"
         : "ITM-" + String((a ? 0 : 3980) + i).padStart(5, "0");
     for (let i = 1; i <= (a ? 3980 : 2440); i++) {
+      const bulk = bulkItems[i-120];
       const equipment = (
         a
           ? {
@@ -251,7 +253,7 @@ export function seedMdmRows(db, config) {
         machineType: (a
           ? { 3501: "CRN", 3502: "MCH", 3503: "CPM", 3504: "CRN",3505:"TMX" }
           : { 2001: "EXC", 2002: "TIP", 2003: "MCH", 2004: "MCH",2005:"TMX",2006:"CPM" })[i],
-        previousDemoName: equipment
+        previousDemoName: bulk || equipment
           ? "Precast unit " + i
           : a && i === 1
             ? "Cement OPC 53 grade"
@@ -266,9 +268,9 @@ export function seedMdmRows(db, config) {
                   ? 2
                   : 3
           ],
-        unit: "NOS",
-        name: equipment
-          ? equipment
+        unit: bulk ? "KG" : "NOS",
+        name: bulk || equipment
+          ? bulk || equipment
           : a && i <= 2
             ? i === 1
               ? "OPC 53 Grade Cement 50 kg"

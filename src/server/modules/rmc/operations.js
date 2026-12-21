@@ -1,3 +1,5 @@
+import { needs, tolerance } from "./weights.js";
+export { needs };
 import { randomUUID } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -249,15 +251,12 @@ export function amount(b, k, zero = false, scale = 1000) {
 }
 export const recipe = (b) =>
   Object.fromEntries(
-    Object.keys(materials).map((k) => [k, amount(b, k, k === "admixture")]),
+    Object.keys(materials)
+      .filter((k) => k !== "water" || (b.water != null && b.water !== ""))
+      .map((k) => [k, amount(b, k, k === "admixture" || k === "water")]),
   );
 export const validTime = (v) =>
   typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
-export function needs(mix, qty) {
-  return Object.fromEntries(
-    Object.keys(materials).map((k) => [k, Math.round((mix[k] * qty) / 1000)]),
-  );
-}
 function duplicate(g, table, test, params, id) {
   check(
     !g.s.one(
@@ -291,7 +290,8 @@ function parse(g, b, id) {
       "grade",
       "Enter grade, e.g. M30",
     );
-  if (key === "mix-designs") return { grade: b.grade, ...recipe(b) };
+  if (key === "mix-designs")
+    return { grade: b.grade, water: null, ...recipe(b) };
   field(date(b.day), "day", "Choose a date");
   if (key === "transfer-rates") {
     duplicate(g, "rmc_rates", "grade=? AND day=?", [b.grade, b.day], id);
@@ -351,7 +351,7 @@ function parse(g, b, id) {
     cement_variance_milli: Math.round(
       ((actual.cement - target) * 100000) / target,
     ),
-    limit_milli: amount(b, "limit"),
+    limit_milli: Math.round(tolerance(s, g.p) * 1000),
     approval: "DRAFT",
   };
 }

@@ -1,3 +1,4 @@
+import {seedMaterials} from "./rmc-materials.js";
 import { provision } from "../../src/server/modules/iam/provision.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 import { loadConfig } from "../../src/server/platform/config/index.js";
@@ -116,6 +117,7 @@ export function seedRmcRows(db, config = loadConfig(process.env)) {
           ];
       for (const [kind, code] of tracked) api.track(kind, code);
       operations(deps, maker, projectId, grade, pm);
+      seedMaterials(deps,maker,projectId,day);
     }
   });
 }

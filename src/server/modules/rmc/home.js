@@ -24,8 +24,7 @@ const formulas = {
   waiting: "Pour requests awaiting approval",
   mixers:
     "Distinct dispatched or arrived mixers without a return on the reporting day",
-  overLimit:
-    "Batches with absolute cement variance above the allowed percentage",
+  overLimit: "Batches with any material outside the project tolerance",
 };
 function filterRows(g, key) {
   switch (key) {
@@ -293,7 +292,10 @@ export function rmcHome(deps, actor, projectId = "all", launch = false) {
               "?q=" +
               key +
               "&project=" +
-              projectId,
+              projectId +
+              (key === "overLimit"
+                ? "&by=batch&status=Over%20limit&period=today"
+                : ""),
           };
         });
         const chips = ["all", "late", "waiting", "done"].map((key) => ({

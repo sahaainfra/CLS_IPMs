@@ -1,3 +1,4 @@
+import { overLimit as exceeds, tolerance } from "./weights.js";
 import { rmcView, recordLink } from "../../../shared/rmc.js";
 import { can } from "../../platform/authz/index.js";
 import { store, today } from "../updates/store.js";
@@ -113,6 +114,16 @@ export function readRegister(deps, actor, { projectId, day: selected }) {
           AND t.deleted_at IS NULL ORDER BY t.seq LIMIT 1) AS reviewer`,
     `JOIN wf_instances w ON w.company_id=r.company_id AND w.project_id=r.project_id AND w.doc_type IN ('RMC_POUR','RMC_REQUISITION') AND w.doc_id=r.id AND w.deleted_at IS NULL`,
   ).map((r) => ({ ...r, ...pourProgress(r) }));
+  const limit = tolerance(s, projectId);
+  const mixes = new Map(
+    s
+      .all(
+        "SELECT * FROM rmc_mix_designs WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+        s.c,
+        projectId,
+      )
+      .map((m) => [m.id, m]),
+  );
   const batches = rows(
     "rmc_batches",
     "",
@@ -122,7 +133,8 @@ export function readRegister(deps, actor, { projectId, day: selected }) {
   ).map((r) => {
     delete r.cost_paise;
     delete r.approval;
-    const overLimit = Math.abs(r.cement_variance_milli) > r.limit_milli;
+    const overLimit = exceeds(r, mixes.get(r.mix_id), limit);
+    r.limit_milli = Math.round(limit * 1000);
     return {
       ...r,
       overLimit,

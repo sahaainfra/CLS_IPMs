@@ -154,7 +154,7 @@ function Editor({ page, row, data, save, busy, cancel, t }) {
                 <input
                   name="code"
                   required
-                  pattern="[a-z][a-z0-9_]*"
+                  pattern="[a-z][a-z0-9_]*|rmc[.]consumption[.]tolerance_pct"
                   placeholder="working_week"
                   maxLength={50}
                 />

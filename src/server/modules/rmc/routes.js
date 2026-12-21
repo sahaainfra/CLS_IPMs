@@ -35,6 +35,12 @@ import { plan, production } from "./plan.js";
 import { event, makeTicket } from "./delivery.js";
 
 export const rmcRoutes = [
+  ...["silos", "scales"].map((k) => [
+    "get",
+    "/rmc/plants/:id/" + k,
+    "consumption",
+    k,
+  ]),
   ["get", "/rmc/production/board", "production"],
   ["get", "/rmc/mix-designs/check", "mix-designs", "check"],
   ["get", "/rmc/board", "receipt", "board"],

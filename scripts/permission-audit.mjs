@@ -85,6 +85,7 @@ for (const [path] of payRoutes) expected.add("get "+path);
 expected.add("get /pay/my-statement");
 for(const action of ["register","home","list","record"]) expected.add("get /rmc/"+action);
 expected.add("post /rmc/remind");
+expected.add("get /inv/issues");
 expected.add("get /plant/register");
 import {rmcRoutes} from "../src/server/modules/rmc/routes.js";
 for(const [method,path] of rmcRoutes)expected.add(method+" "+path);

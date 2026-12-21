@@ -19,10 +19,9 @@ function Plan({ ctx, row, plan }) {
   const selected = plan.machines.filter((m) => ids.includes(m.id));
   const dirty = plan.machines.some((m) => m.picked !== ids.includes(m.id));
   const facts = Object.fromEntries(
-    Object.entries(materials).map(([k, label]) => [
-      label,
-      fmt(plan.materials[k] / 1000) + " kg",
-    ]),
+    Object.entries(materials)
+      .filter(([k]) => plan.materials[k] != null)
+      .map(([k, label]) => [label, fmt(plan.materials[k] / 1000) + " kg"]),
   );
   const details = [
     plan.plant,

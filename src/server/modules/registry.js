@@ -1,3 +1,4 @@
+import { inv } from "./inv/index.js";
 import { rmc } from "./rmc/index.js";
 import { plant } from "./plant/index.js";
 import {mdm} from "./mdm/index.js";
@@ -21,6 +22,7 @@ import { migrationCount } from "../platform/db/index.js";
 import { mount } from "./iam/index.js";
 export const registry = [
   rmc,
+  inv,
   plant,
   mdm,
   ops,

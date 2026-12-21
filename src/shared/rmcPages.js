@@ -59,7 +59,7 @@ export const pages = [
     "consumption",
     "Theoretical vs Actual Consumption",
     "అంచనా, వాస్తవ వినియోగం",
-    "rmc.register.view",
+    "rmc.consumption.view",
     "ff.rmc.p2002",
   ],
   [
@@ -98,6 +98,7 @@ export const materials = {
   stone10: "10 mm",
   sand: "M-sand",
   admixture: "Admixture",
+  water: "Water",
 };
 export const rmcReports = Object.fromEntries(
   pages.map((p) => ["rmc-" + p.key, p.permission]),

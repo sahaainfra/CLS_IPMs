@@ -671,6 +671,7 @@
     "PMSUP"
   ],
   "rmc.register.view": ["BPIC","PLANTMGR","PM","PD","DIR","PLAN","PMSUP"],
+  "rmc.consumption.view": ["BPIC", "PLANTMGR", "PM", "PD", "DIR", "PLAN", "PMSUP"],
   "rmc.requisition.view": ["BPIC", "PLANTMGR", "PM", "PD", "DIR", "PLAN", "PMSUP", "SE", "QCE"],
   "rmc.ticket.view": ["BPIC", "PLANTMGR", "PM", "PD", "DIR", "PLAN", "PMSUP", "SE", "QCE"],
   "rmc.requisition.create": ["SE", "BPIC", "PMSUP"],

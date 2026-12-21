@@ -30,7 +30,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.rmc.p2003 | Plant, mix and production setup | OFF | ON | ON | ON | OFF | OFF |
 | ff.rmc.p2004 | Batch cost and transfer rates | OFF | ON | ON | ON | OFF | OFF |
 | ff.rmc.p2005 | Dispatch board, receipt and trips | OFF | ON | ON | ON | OFF | OFF |
-| ff.rmc.p2002 | Batching Plant home, record lists, reminders and close checks. Requires ff.rmc.register | OFF | ON | ON | ON | OFF | OFF |
+| ff.rmc.p2002 | Batching Plant home, records, material reconciliation, plant issues, readings, reminders and close checks. Requires ff.rmc.register | OFF | ON | ON | ON | OFF | OFF |
 | ff.rmc.register | Batching plant project register and pour approvals | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.register | Machinery fleet and operational register | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.register | modules/mdm/index.js and Item Master register | OFF | ON | ON | ON | OFF | OFF |
