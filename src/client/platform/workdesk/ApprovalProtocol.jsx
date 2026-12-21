@@ -173,6 +173,9 @@ export function ApprovalProtocol({
             )}
           </div>
         )}
+        {p.details?.plant && (
+          <p className="panel padBox">{p.details.plant.join(" · ")}</p>
+        )}
         {p.details?.boxes && (
           <div className="panel padBox">
             <strong>

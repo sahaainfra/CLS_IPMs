@@ -149,7 +149,100 @@ export function seedPlantRows(db, config = loadConfig(process.env)) {
         "2026-12-21",
         fleet.usage,
       );
+      seedOperations(deps, supervisor, fleet.projectId, ids, person);
     }
     return changes() - before;
+  });
+}
+
+import { writeEntry } from "../../src/server/modules/plant/entries.js";
+import { workflow } from "../../src/server/platform/workflow/service.js";
+function seedOperations(deps, a, p, ids, person) {
+  const { db } = deps;
+  const lake = p === "LVR-A";
+  const storeId = db
+    .prepare(
+      "SELECT id FROM proj_stores WHERE company_id=? AND project_id=? ORDER BY id",
+    )
+    .get(a.companyId, p).id;
+  const machineId = ids[lake ? 1 : 0],
+    flow = workflow(deps);
+  function add(kind, fields, pending = false) {
+    const key = "demo-plant-" + p + "-" + kind + "-" + fields.day;
+    const existing = db
+      .prepare(
+        "SELECT response FROM wf_requests WHERE company_id=? AND created_by=? AND request_key=?",
+      )
+      .get(a.companyId, a.userId, key);
+    if (existing) return JSON.parse(existing.response).docId;
+    const row = writeEntry(
+      deps,
+      a,
+      kind,
+      { projectId: p, ...fields },
+      "create",
+    );
+    writeEntry(deps, a, kind, { projectId: p, ...row }, "submit", key);
+    if (!pending) {
+      for (const login of [lake ? "ramesh.p" : "venkat.s", "mahesh.r"]) {
+        const who = person(login);
+        const task = flow.protocol(who, {
+          docType: "PLANT_ENTRY",
+          docId: row.id,
+        });
+        flow.transition(
+          who,
+          task.taskId,
+          "act",
+          { action: "approve" },
+          key + "-" + login,
+        );
+      }
+    }
+    return row.id;
+  }
+  const requestId = add("requisitions", {
+    day: "2026-12-19",
+    through: "2026-12-28",
+    note: lake ? "Tower crane for slab casting" : "Excavator for approach road",
+  });
+  add("allocations", {
+    requestId,
+    machineId,
+    day: "2026-12-20",
+    through: "2026-12-24",
+    note: lake ? "Block A · level 6" : "East abutment",
+  });
+  add(
+    "logs",
+    {
+      machineId,
+      day: "2026-12-20",
+      shift: "Day",
+      opening: lake ? "4612" : "2280",
+      closing: lake ? "4619.5" : "2286",
+      available: "8",
+      note: lake ? "Slab casting" : "Approach excavation",
+    },
+    !lake,
+  );
+  add("fuel-dip", {
+    storeId,
+    day: "2026-12-18",
+    litres: lake ? "1500" : "2100",
+    note: "Opening dip",
+  });
+  add("fuel-issue", {
+    machineId,
+    storeId,
+    day: "2026-12-20",
+    litres: lake ? "78.5" : "85.2",
+    note: lake ? "Crane generator" : "Earthworks",
+  });
+  add("fuel-dip", {
+    storeId,
+    day: "2026-12-21",
+    litres: lake ? "1421.5" : "2012.8",
+    note: "Evening dip",
   });
 }

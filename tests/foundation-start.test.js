@@ -44,9 +44,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 67);
+  assert.equal(migrateUp(db).length, 68);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 67);
+  assert.equal(migrationCount(db), 68);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +55,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 67);
+  assert.equal(migrateUp(db).length, 68);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -88,7 +88,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.ui.p0313"},
       ...hr,
       {flag:"ff.pay.p2402"}, {flag:"ff.mdm.register"}, {flag:"ff.plant.register"},
-      {flag:"ff.plant.p1701"},
+      {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"},
       {flag:"ff.mdm.p0603"},
       {flag:"ff.mdm.p0602"},
       { flag: "ff.pay.p0801" },
@@ -143,6 +143,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    96 + // Twelve plant documents with numbering, approvals and final alerts
     12 + // Six weekly machine use totals and six assigned jobs
     207 + // Fleet, observations, work, EQ series, fifty issues and six workflow submissions
     318 + // Dated GST, HSN history, state approvals, bag unit and item prices
@@ -208,7 +209,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 67 },
+    data: { status: "ok", db: "ok", migrations: 68 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

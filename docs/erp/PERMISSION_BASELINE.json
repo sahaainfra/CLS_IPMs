@@ -652,6 +652,8 @@
     "MDSTEW"
   ],
   "plant.register.view": ["PMSUP", "PLANTMGR", "PLAN", "PM", "PD", "DIR"],
+  "plant.allocation.view": ["PMSUP", "PLANTMGR", "PLAN", "PM", "PD", "DIR"],
+  "plant.fuel.report": ["PMSUP", "PLANTMGR", "PM", "PD", "DIR"],
   "plant.machine.create": [
     "PMSUP",
     "PLANTMGR"

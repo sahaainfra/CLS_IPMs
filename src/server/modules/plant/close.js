@@ -1,4 +1,6 @@
 import { registerCloseItem } from "../updates/close.js";
+import { entries, ledger } from "./entries.js";
+import { store, offset } from "../updates/store.js";
 import { homeEnabled } from "./service.js";
 
 const common = {
@@ -32,6 +34,19 @@ registerCloseItem({
   title: "Log sheets and meters",
   check(period, p, ctx) {
     const rows = records(ctx, period, p, "shift");
+    const recent = entries(store(ctx, { companyId: ctx.c }), p).filter(
+      (e) =>
+        e.kind === "logs" &&
+        e.day.startsWith(period + "-") &&
+        !["WITHDRAWN", "REJECTED"].includes(e.state),
+    );
+    rows.push(
+      ...recent.map((e) => ({
+        number: e.number,
+        meter_milli: e.closing_milli,
+        status: e.state,
+      })),
+    );
     const lines = rows.length ? [] : ["Log sheets missing"];
     for (const r of rows)
       if (r.status !== "APPROVED" || r.meter_milli == null)
@@ -44,7 +59,53 @@ registerCloseItem({
   code: "plant.diesel",
   title: "Diesel against dip",
   check(period, p, ctx) {
-    const r = reconciliation(ctx, period, p);
+    const first = period + "-01",
+      last = new Date(Date.UTC(+period.slice(0, 4), +period.slice(5), 0))
+        .toISOString()
+        .slice(0, 10);
+    const history = entries(store(ctx, { companyId: ctx.c }), p).filter(
+      (e) =>
+        e.store_id &&
+        e.day <= last &&
+        !["WITHDRAWN", "REJECTED"].includes(e.state),
+    );
+    const fuel = history.filter((e) => e.day >= first);
+    const pending = fuel
+      .filter((e) => e.state !== "APPROVED")
+      .map((e) => e.number + " · Confirm diesel entry");
+    const balances = [];
+    for (const id of new Set(fuel.map((e) => e.store_id))) {
+      const group = history.filter(
+        (e) => e.store_id === id && e.state === "APPROVED",
+      );
+      const { movements } = ledger(group);
+      const opening = movements.find((d) => d.day === offset(first, -1));
+      const closing = movements.find((d) => d.day === last);
+      const issued = group
+        .filter((e) => e.kind === "fuel-issue" && e.day >= first)
+        .reduce((n, e) => n + e.litres_milli, 0);
+      balances.push({
+        store: id,
+        issued,
+        consumed:
+          opening && closing
+            ? opening.litres_milli - closing.litres_milli
+            : null,
+      });
+      if (movements.some((d) => d.day >= first && d.variance))
+        pending.push("Diesel issued and dip consumption differ");
+    }
+    // Retain imported reconciliations. A complete set of month boundary dips also supplies the check.
+    const complete =
+      balances.length && balances.every((b) => b.consumed != null);
+    const r =
+      reconciliation(ctx, period, p) ??
+      (complete
+        ? {
+            issued_milli: balances.reduce((n, b) => n + b.issued, 0),
+            dip_consumed_milli: balances.reduce((n, b) => n + b.consumed, 0),
+          }
+        : null);
     const lines =
       r?.issued_milli == null || r.dip_consumed_milli == null
         ? ["Diesel dip reconciliation missing"]
@@ -52,7 +113,8 @@ registerCloseItem({
           ? ["Diesel issued and dip consumption differ"]
           : [];
     return {
-      lines,
+      lines: [...new Set([...lines, ...pending])],
+      balances,
       issuedMilli: r?.issued_milli,
       dipMilli: r?.dip_consumed_milli,
     };

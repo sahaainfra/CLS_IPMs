@@ -1,3 +1,4 @@
+import {readPage as plantPage} from "../plant/pages.js";
 import {reportPermissions as itemPermissions,registerReport} from "../mdm/reports.js";
 import {payPermissions} from "../pay/catalog.js";
 import {verifyDownload} from "../pay/service.js";
@@ -72,6 +73,8 @@ export const reportPermissions = {
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
+  "plant-fuel-reports":"plant.fuel.report",
+  "plant-utilisation":"plant.register.view",
   "plant-dashboard":"plant.register.view",
   "admin-dashboard":"admin.super.view",
   "hr-dashboard":"hr.employee.view","core-dashboard":"core.settings.view","iam-dashboard":"iam.user.view","turnaround":"workflow.protocol.view",
@@ -193,6 +196,12 @@ export function reports(deps, actor) {
         check(prev.fingerprint === fingerprint, 409, "Request key reused");
         return JSON.parse(prev.result_json);
       }
+      const machinery = ["plant-fuel-reports","plant-utilisation"].includes(reportKey);
+      if(machinery){
+        check(docType===undefined&&docId===undefined&&typeof filters==="object",422,"Select register filters");
+        const result=plantPage(deps,actor,reportKey.slice(6),{...filters,projectId:project||"all"});
+        check(result.total===rowCount,409,"Report changed, refresh before printing");
+      }
       const itemReport=Object.hasOwn(itemPermissions,reportKey);
       if(itemReport&&reportKey!=="item-card"){
        check(docType===undefined&&docId===undefined,422,"Register reports have no document approval");
@@ -220,7 +229,7 @@ export function reports(deps, actor) {
         check(history.projectId === project, 403, "Document outside project");
       }
       const chain = applyVersions(deps, actor, chains(db, companyId))[
-        ["project-register", "sample"].includes(reportKey)
+        machinery || ["project-register", "sample"].includes(reportKey)
           ? "projects"
           : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];

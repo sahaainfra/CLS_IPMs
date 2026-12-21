@@ -141,7 +141,7 @@ export function usePhotoQueue(actor, project) {
               rows.filter(
                 (i) =>
                   !i.punch &&
-                  !i.dayClose &&
+                  !i.dayClose && !i.plant &&
                   i.file.type.startsWith("image/") &&
                   (!project || i.facts.projectId === project),
               ),

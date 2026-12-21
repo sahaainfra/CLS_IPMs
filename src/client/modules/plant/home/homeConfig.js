@@ -17,6 +17,12 @@ export const homeConfig = {
   titleKey: "Machinery",
   subtitleKey:
     "Own and hired machines, shift logs, diesel, documents and machine rates",
+  mainAction: {
+    labelKey: "Log a shift",
+    to: "/plant/log-entry",
+    tile: "workingToday",
+    permission: "plant.log.create",
+  },
   value,
   rowToItem,
   tiles: Object.entries(metrics).map(([key, labelKey]) => ({

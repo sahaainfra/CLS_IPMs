@@ -84,6 +84,8 @@ assert.ok(Object.hasOwn(baseline, payView));
 for (const [path] of payRoutes) expected.add("get "+path);
 expected.add("get /pay/my-statement");
 expected.add("get /plant/register");
+import {plantRoutes} from "../src/server/modules/plant/routes.js";
+for(const [method,path] of plantRoutes)expected.add(method+" "+path);
 expected.add("get /plant/home");
 expected.add("get /plant/list");
 expected.add("get /plant/record");

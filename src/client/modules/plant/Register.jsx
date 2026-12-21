@@ -8,7 +8,7 @@ import { plantText } from "./labels";
 import "./plant.css";
 import "../../platform/workdesk/dashboard.css";
 
-export default function Register({ actor, scope, route, go, follow }) {
+export default function Register({ actor, scope, route, go, follow, hasPath }) {
   const [attempt, retry] = useState(0);
   const t = plantText(actor.language),
     single = route.path === "/plant/record",
@@ -58,7 +58,14 @@ export default function Register({ actor, scope, route, go, follow }) {
                 : "Plant Dashboard",
           )}
         </h1>
-        <button onClick={() => go("/plant/home")}>{t("Machinery")}</button>
+        {!single && !maintenance && hasPath("/plant/equipment") && (
+          <button className="primary" onClick={() => go("/plant/equipment")}>
+            {t("Equipment Register")}
+          </button>
+        )}
+        {hasPath("/plant/home") && (
+          <button onClick={() => go("/plant/home")}>{t("Machinery")}</button>
+        )}
       </div>
       {!single && (
         <nav className="plantLinks">
@@ -118,7 +125,7 @@ export default function Register({ actor, scope, route, go, follow }) {
           {data.related.map(row)}
         </article>
       ) : (
-        <div className="panel worklist">
+        <div className="panel worklist plantRows">
           <h2 className="groupTitle">
             {label(filter)} · {data.total.toLocaleString("en-IN")}
           </h2>

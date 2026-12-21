@@ -300,3 +300,9 @@ Read approved dated rates through `/api/v1/mdm/tax/gst` by code or HSN. Use `/ap
 ### Machinery dashboard 074
 
 The old /plant address opens /plant/home. Only the home is a menu entry. The dashboard and maintenance routes open scoped, read-only lists. The record route opens an asset or its observation. Reuse GET /api/v1/plant/home, /api/v1/plant/list and /api/v1/plant/record and the plant.register.view permission. The weekly totals live in plant_weekly_use. Additional documents and running or idle readings use plant_checks. Month close reads plant_reconciliations and approved log and hire records. The three close codes are plant.logs, plant.diesel and plant.hire.
+
+### Machinery operations 075–077
+
+The 17 new menu entries extend 074. The dashboard and machine detail links still use plant.register.view. The equipment register and log books reuse that permission. Allocation and availability use plant.allocation.view. Fuel registers and reports use plant.fuel.report. The existing plant.machine.create and plant.log.create permissions control forms in the selected project.
+
+The server reads /api/v1/plant/pages/:key and /record, with equipment-new, requisitions-new and allocations-new for nested form paths. Drafts and returned edits use plant_entries and /api/v1/plant/entries/:kind. The submit endpoint uses PLANT_ENTRY and the standard project review chain. Approved assets join plant_machines. Earlier PLANT_RECORD shifts remain available for verification. The operations ledger uses project stores as diesel stores, with a closing dip after that day's issues. These are quantity records without a monetary release.

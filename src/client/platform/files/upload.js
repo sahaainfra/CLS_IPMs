@@ -1,3 +1,4 @@
+import {api} from "../api/client";
 import { sendMedia } from "../messages/outbox";
 import { useEffect, useState } from "react";
 import { enqueue, ownerKey, flushFiles, syncItem } from "../device/syncQueue";
@@ -30,6 +31,10 @@ export async function request(
   return response.json();
 }
 export async function sendFile(item) {
+  if(item.plant){
+    const {kind,body}=item.plant;
+    return api("plant/entries/"+kind,{body,method:body.id?"PUT":"POST",key:item.key,owner:item.owner});
+  }
   if(item.dayClose){
     const response=await fetch("/api/v1/ui/agentic/day-close",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":item.key,"X-Upload-Owner":item.owner},body:JSON.stringify(item.dayClose)});
     if(!response.ok)throw Object.assign(Error("Day close failed"),{status:response.status});

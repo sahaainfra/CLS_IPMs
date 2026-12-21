@@ -1,3 +1,4 @@
+import { can } from "../../platform/authz/index.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { metrics, steps, listPath, plantView } from "../../../shared/plant.js";
 import { check } from "../eng/validators.js";
@@ -94,7 +95,11 @@ export function plantHome(deps, actor, projectId = "all", launch = false) {
         const extra = {
           available,
           byProject,
-          canCreate: false,
+          canCreate:
+            isEnabled(deps.db, "ff.plant.p1703", deps.config.mode, s.c) &&
+            projects.some((p) =>
+              can(actor, "plant.log.create", { projectId: p.code }),
+            ),
           reportingDays: [...new Set(groups.map((g) => g.day))],
         };
         if (launch) return { extra };

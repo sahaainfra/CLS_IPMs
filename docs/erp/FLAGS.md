@@ -31,3 +31,6 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.mdm.register | modules/mdm/index.js and Item Master register | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0602 | Dated GST, HSN/SAC and states | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0603 | Item Master home, requests, catalogues, migration, rates, partners and approvals | OFF | ON | ON | ON | OFF | OFF |
+| ff.plant.p1702 | Equipment, requisitions, allocations and availability | OFF | ON | ON | ON | OFF | OFF |
+| ff.plant.p1703 | Daily logs, verification and utilisation | OFF | ON | ON | ON | OFF | OFF |
+| ff.plant.p1704 | Fuel issues, dips, stores, reports and anomalies | OFF | ON | ON | ON | OFF | OFF |

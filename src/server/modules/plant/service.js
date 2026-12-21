@@ -1,3 +1,4 @@
+import { entryResolver } from "./entries.js";
 import { can } from "../../platform/authz/index.js";
 import { validProject } from "../../../shared/numbering.js";
 import { store, offset, today } from "../updates/store.js";
@@ -16,6 +17,7 @@ export function withPlant(deps) {
     ...deps,
     workflowResolvers: {
       ...deps.workflowResolvers,
+      PLANT_ENTRY: entryResolver(deps),
       PLANT_RECORD: {
         // Operational review, including certification of hired days. No financial release.
         chain: "STANDARD_PROJECT_NO_MONEY",

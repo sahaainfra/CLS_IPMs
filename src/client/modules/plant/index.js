@@ -1,5 +1,7 @@
 import { lazy } from "react";
 import { plantView, plantFlag } from "../../../shared/plant.js";
+import { operations } from "../../../shared/plantPages.js";
+const page = lazy(() => import("./Operations"));
 const register = lazy(() => import("./Register"));
 export const plantPages = [
   {
@@ -14,10 +16,12 @@ export const plantPages = [
     Page: register,
   },
   { path: "/plant/record", label: "Machinery record", Page: register },
-].map((p) => ({
-  ...p,
-  permission: plantView,
-  flag: plantFlag,
-  icon: "folder",
-}));
+]
+  .map((p) => ({
+    ...p,
+    permission: plantView,
+    flag: plantFlag,
+    icon: "folder",
+  }))
+  .concat(operations.map((o) => ({ ...o, Page: page, icon: "folder" })));
 export const entries = plantPages.map(({ path, label }) => [path, label]);
