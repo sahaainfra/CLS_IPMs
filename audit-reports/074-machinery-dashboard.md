@@ -116,4 +116,4 @@ The Step 07 design ZIP and its two 17-plant reference images were absent from th
 | Documents due | [360 px](fresh-ui/074/maintenance-360.png) | [390 px](fresh-ui/074/maintenance-390.png) | [768 px](fresh-ui/074/maintenance-768.png) | [1280 px](fresh-ui/074/maintenance-1280.png) |
 | Record | [360 px](fresh-ui/074/record-360.png) | [390 px](fresh-ui/074/record-390.png) | [768 px](fresh-ui/074/record-768.png) | [1280 px](fresh-ui/074/record-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
