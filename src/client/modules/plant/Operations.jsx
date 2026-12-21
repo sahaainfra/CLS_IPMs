@@ -1,3 +1,4 @@
+import RentDraft, { RentFacts } from "./RentDraft";
 import { ShiftHistory, FuelPanels } from "./MeterPanels";
 import { fleetPage, fleetReports } from "../../../shared/fleet";
 import Equipment360 from "./Equipment360";
@@ -168,6 +169,7 @@ function Detail({
       </div>
       <h2>{t(r.title)}</h2>
       <p>{r.meta}</p>
+      {r.rent && <RentFacts q={r.rent} t={t} />}
       {r.kind === "logs" && !preview && (
         <ShiftHistory row={r} t={t} actor={actor} refresh={refresh} />
       )}
@@ -337,10 +339,16 @@ export default function Operations(props) {
           <div className="panel" />
         </div>
       ) : kind && data.choices.length && (!row || row.editable) ? (
-        <EntryForm
-          key={row?.id || key}
-          {...{ actor, kind, data, selected: row, t, go, open, refresh }}
-        />
+        kind === "hire-bill" ? (
+          <RentDraft
+            {...{ choices: data.choices, t, actor, open, refresh, edit: row }}
+          />
+        ) : (
+          <EntryForm
+            key={row?.id || key}
+            {...{ actor, kind, data, selected: row, t, go, open, refresh }}
+          />
+        )
       ) : (
         <>
           <nav className="plantLinks">
@@ -351,14 +359,16 @@ export default function Operations(props) {
                 {t("Machine rates")}
               </button>
             )}
-            {fleetPage(key)?.series && data.choices.length > 0 && (
-              <button
-                className="primary"
-                onClick={() => open("", { tab: "edit" })}
-              >
-                {t("New")}
-              </button>
-            )}
+            {key !== "hire-bill" &&
+              fleetPage(key)?.series &&
+              data.choices.length > 0 && (
+                <button
+                  className="primary"
+                  onClick={() => open("", { tab: "edit" })}
+                >
+                  {t("New")}
+                </button>
+              )}
             {nav.map((p) => (
               <button
                 key={p.key}
@@ -369,6 +379,13 @@ export default function Operations(props) {
               </button>
             ))}
           </nav>
+          {key === "hire-bill" && !row && data.choices.length > 0 && (
+            <RentDraft
+              key={scope}
+              {...{ choices: data.choices, t, actor, open, refresh }}
+            />
+          )}
+          {key === "hire-bill" && row && details}
           <form
             className="plantFilters"
             onSubmit={(e) => {
@@ -444,7 +461,11 @@ export default function Operations(props) {
               }
             />
           ) : (
-            <div className={"plantSplit" + (row ? " chosen" : "")}>
+            <div
+              className={
+                "plantSplit" + (row && key !== "hire-bill" ? " chosen" : "")
+              }
+            >
               <div className="panel worklist plantRows">
                 <h2 className="groupTitle">
                   {t(page.label)} · {fmt(data.total)}
@@ -469,16 +490,18 @@ export default function Operations(props) {
                   />
                 ))}
               </div>
-              {details ||
-                (data.rows.length > 0 && (
-                  <div className="plantHint">
-                    <Detail
-                      row={data.rows[0]}
-                      {...{ ...props, t, refresh, open }}
-                      preview
-                    />
-                  </div>
-                ))}
+              {key === "hire-bill"
+                ? null
+                : details ||
+                  (data.rows.length > 0 && (
+                    <div className="plantHint">
+                      <Detail
+                        row={data.rows[0]}
+                        {...{ ...props, t, refresh, open }}
+                        preview
+                      />
+                    </div>
+                  ))}
             </div>
           )}
           {data.total > data.size && (

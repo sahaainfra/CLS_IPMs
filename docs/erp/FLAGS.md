@@ -26,7 +26,7 @@ The CLS override is created only by the opt-in demo seed. The flag service refus
 
 The API checks the IAM flag on sign-in and on authenticated IAM requests. Root app visibility uses the returned identity. The standalone frame retains its local demo roles.
 | ff.pay.p2402 | modules/pay/index.js and payroll reporting | OFF | ON | ON | ON | OFF | OFF |
-| ff.plant.p1701 | Machinery dashboard, filtered lists, record pages and close checks | OFF | ON | ON | ON | OFF | OFF |
+| ff.plant.p1701 | Machinery dashboard, reports, filtered lists, record pages and close checks | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.register | Machinery fleet and operational register | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.register | modules/mdm/index.js and Item Master register | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0602 | Dated GST, HSN/SAC and states | OFF | ON | ON | ON | OFF | OFF |
@@ -35,5 +35,5 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.plant.p1703 | Daily logs, verification and utilisation. Shift evidence and sign-off | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1704 | Fuel issues, dips, stores, reports and anomalies. Diesel limits, reconciliation and matching | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1705 | Preventive maintenance and job cards | OFF | ON | ON | ON | OFF | OFF |
-| ff.plant.p1706 | Hire agreements, billing and comparison | OFF | ON | ON | ON | OFF | OFF |
+| ff.plant.p1706 | Hire agreements, dated rates, certified rent drafts, billing and comparison | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1707 | Fleet, monthly costs, replacement and capacity planning. Machine rates and monthly library publication | OFF | ON | ON | ON | OFF | OFF |

@@ -1,6 +1,7 @@
 import { standard } from "../../../shared/printDefaults.js";
 export { standard };
 export const SIGN_OFF_CHAINS = {
+  plant: ["PMSUP", "PLANTMGR", "DIR"],
   payroll: ["PAY", "HRMGR", "DIR"],
   hr: [["HRMGR", "PAY"], "HRMGR", "DIR"],
   items: ["SK", "PROCMGR", "DIR"],
@@ -10,6 +11,7 @@ export const SIGN_OFF_CHAINS = {
   finance: ["FINEX", "ACCMGR", "CFO"],
 };
 export const titles = {
+  plant: "Machinery reports",
   payroll: "Payroll reports",
   hr: "Staff and HR",
   items: "Item Master",
@@ -19,6 +21,8 @@ export const titles = {
   finance: "Finance",
 };
 const roles = {
+  PMSUP: "Plant & Machinery Supervisor",
+  PLANTMGR: "Plant & Equipment Manager",
   PAY: "Payroll Officer",
   HRMGR: "HR Manager",
   DIR: "Director",

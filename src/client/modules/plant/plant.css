@@ -489,3 +489,96 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.rentCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: var(--section-gap);
+  align-items: start;
+}
+.plantRegister .rentDraft .detail {
+  min-width: 0;
+  position: static;
+  max-height: none;
+}
+.rentDraft summary,
+.plantRegister .detail summary {
+  min-height: 44px;
+  cursor: pointer;
+  line-height: 1.5;
+  padding-block: var(--section-gap);
+}
+.rentDraft .plantRateFilters input {
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .rentDraft .plantRateFilters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.reportStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--section-gap);
+}
+.reportStats strong {
+  display: block;
+  font-size: 1.35rem;
+}
+.reportGroup button {
+  width: 100%;
+  text-align: start;
+  justify-content: space-between;
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--edge);
+  background: transparent;
+}
+.reportGroup button:hover {
+  background: var(--brand-primary-tint);
+}
+.reportGroup h2,
+.reportChart h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.reportChart > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 2fr minmax(4rem, auto);
+  gap: var(--section-gap);
+  margin-top: var(--section-gap);
+}
+.reportChart strong {
+  text-align: end;
+}
+.reportBar,
+.reportBar span {
+  display: block;
+  background: var(--brand-primary-tint);
+  height: 0.65rem;
+  border-radius: var(--radius);
+}
+.reportBar span {
+  background: var(--brand-primary);
+}
+.machineryReports .detail {
+  min-width: 0;
+}
+.machineryReports .heading {
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .reportStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reportChart > div {
+    grid-template-columns: minmax(0, 1.2fr) 1fr minmax(3rem, auto);
+  }
+}
+.rentDraft h3 {
+  margin: 0;
+}

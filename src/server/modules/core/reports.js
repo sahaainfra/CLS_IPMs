@@ -1,3 +1,5 @@
+import { plantPermissions } from "../plant/reportCatalog.js";
+import { plantReport } from "../plant/reports.js";
 import {fleetReports} from "../../../shared/fleet.js";
 import {readPage as plantPage} from "../plant/pages.js";
 import {reportPermissions as itemPermissions,registerReport} from "../mdm/reports.js";
@@ -62,7 +64,7 @@ function chains(db, companyId) {
           designations: roles.map((code) =>
             [code]
               .flat()
-              .map((c) => names.get(c))
+              .map((c) => (r.report_key==="plant"&&({PMSUP:"Plant & Machinery Supervisor",PLANTMGR:"Plant & Equipment Manager"})[c])||names.get(c))
               .join(" or "),
           ),
         },
@@ -70,7 +72,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...fleetReports,
+export const reportPermissions = {...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -197,6 +199,13 @@ export function reports(deps, actor) {
         check(prev.fingerprint === fingerprint, 409, "Request key reused");
         return JSON.parse(prev.result_json);
       }
+      const plant = Object.hasOwn(plantPermissions,reportKey);
+      if (plant) {
+        check(filters && typeof filters==="object",422,"Select machinery report filters");
+        const data=plantReport(deps,actor,reportKey.slice(6),{...filters,projectId:project||"all"});
+        check(data.rows.length===rowCount && data.digest===filters.digest,409,"Report changed, refresh before printing");
+        check(docType===data.single?.docType && docId===data.single?.docId,403,"Report approval mismatch");
+      }
       const machinery = Object.hasOwn(fleetReports,reportKey)||["plant-fuel-reports","plant-utilisation"].includes(reportKey);
       if(machinery){
         check(docType===undefined&&docId===undefined&&typeof filters==="object",422,"Select register filters");
@@ -230,7 +239,7 @@ export function reports(deps, actor) {
         check(history.projectId === project, 403, "Document outside project");
       }
       const chain = applyVersions(deps, actor, chains(db, companyId))[
-        machinery || ["project-register", "sample"].includes(reportKey)
+        plant||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample"].includes(reportKey)
           ? "projects"
           : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
@@ -258,6 +267,13 @@ export function reports(deps, actor) {
         history,
         chain.designations,
       );
+      if(plant) {
+        for(const [i,box] of signOff.entries()){
+          if(!history) Object.assign(box,{name:"",at:"",source:"role"});
+          box.designation=chain.designations[i];
+        }
+        if(history) Object.assign(signOff[0],{name:history.generatedBy.name,at:new Date(history.generatedBy.at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}),source:"history"});
+      }
       if(itemReport)signOff[0].designation=chain.designations[0];
       if (pay && !pay.runId)
         for (const [i, entry] of signOff.entries()) {

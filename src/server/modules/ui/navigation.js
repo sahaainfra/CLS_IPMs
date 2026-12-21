@@ -71,6 +71,7 @@ export function workspace(deps, actor, projectId) {
   }
   if(actor.language==="te")for(const e of entries)e.name=({
     ...Object.fromEntries([...operations,...fleetPages].map(p=>[p.path,p.te])),
+    "/plant/reports":"యంత్రాల నివేదికలు",
     "/plant/machine-rates":"యంత్రాల ధరలు", "/admin/approval-matrix":"ఆమోద క్రమం",
     "/plant/home":"యంత్రాలు", "/plant/dashboard":"యంత్రాల వివరాలు", "/plant/maintenance":"నిర్వహణ", "/plant/record":"యంత్రం రికార్డు",
     "/mdm/home":"వస్తువుల పట్టిక హోమ్",

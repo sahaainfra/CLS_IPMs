@@ -69,7 +69,7 @@ export async function download(actor, scope, page, filters, t) {
         ];
   return reportDocument({
     key: "plant-" + page.key,
-    chain: "projects",
+    chain: "plant",
     title: t(page.label),
     project: scope === "all" ? "All" : scope,
     period: new Date().toLocaleDateString("en-CA", {

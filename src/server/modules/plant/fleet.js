@@ -1,3 +1,4 @@
+import { datedRates } from "./rent.js";
 import { fleetPage } from "../../../shared/fleet.js";
 import { can } from "../../platform/authz/index.js";
 import { offset } from "../updates/store.js";
@@ -16,6 +17,26 @@ export function actionRow(r, s) {
   const item =
     mapping?.class_item_id && s.find("mdm_items", mapping.class_item_id);
   const facts = {};
+  const rules =
+    r.kind === "hire-agreements" && s.find("plant_rent_rules", r.id);
+  const history = r.kind === "hire-agreements" ? datedRates(s, r) : [];
+  const rent =
+    r.kind === "hire-bill"
+      ? JSON.parse(s.find("plant_rent_drafts", r.id)?.calculation ?? "null")
+      : null;
+  if (history.length) {
+    facts["Hire basis"] = terms?.basis ?? "DAY";
+    facts["Rate history"] = history
+      .map((h) => h.effective_from + " · " + money(h.rate_paise))
+      .join(" / ");
+    if (rules) {
+      facts["Minimum guarantee"] = rules.minimum_milli / 1000;
+      facts.Mobilisation = money(rules.mobilisation_paise);
+      facts.Deductions = money(rules.deductions_paise);
+      facts["Idle paid"] = rules.paid_idle ? "Yes" : "No";
+      facts["Breakdown paid"] = rules.paid_breakdown ? "Yes" : "No";
+    }
+  }
   if (item) facts["Machine class item"] = item.code;
   if (terms) {
     facts["Fuel included"] = terms.fuel_included ? "Yes" : "No";
@@ -23,11 +44,13 @@ export function actionRow(r, s) {
     if (terms.gst_code) facts["GST code"] = terms.gst_code;
   }
   if (r.rate_paise)
-    facts[terms && terms.basis !== "DAY" ? terms.basis : "Daily rate"] = money(
-      r.rate_paise,
-    );
+    facts[
+      (rent?.basis || terms?.basis || "DAY") === "DAY"
+        ? "Daily rate"
+        : rent?.basis || terms.basis
+    ] = money(r.rate_paise);
   if (r.kind === "hire-bill")
-    facts["Hire days"] = countDays(r.day, r.through_on);
+    facts["Hire days"] = rent?.days ?? countDays(r.day, r.through_on);
   if (r.kind === "owning-cost") {
     facts.Owning = money(r.owning_paise);
     facts.Operating = money(r.operating_paise);
@@ -58,7 +81,10 @@ export function actionRow(r, s) {
     number: r.number,
     note: r.note,
     facts,
+    rent,
     meta: [
+      facts["Hire basis"],
+      facts["Rate history"],
       period,
       r.note,
       facts.Total || facts["Daily rate"],
@@ -82,6 +108,15 @@ export function actionRow(r, s) {
           ...(terms
             ? {
                 basis: terms.basis,
+                changes: history
+                  .slice(1)
+                  .map((h) => h.effective_from + " " + h.rate_paise / 100)
+                  .join(", "),
+                minimum: rules ? rules.minimum_milli / 1000 : 0,
+                mobilisation: rules ? rules.mobilisation_paise / 100 : 0,
+                deductions: rules ? rules.deductions_paise / 100 : 0,
+                paidIdle: rules?.paid_idle ? "Yes" : "No",
+                paidBreakdown: rules?.paid_breakdown ? "Yes" : "No",
                 fuelIncluded: terms.fuel_included ? "Yes" : "No",
                 operatorIncluded: terms.operator_included ? "Yes" : "No",
                 gstCode: terms.gst_code,
@@ -201,7 +236,10 @@ export function fleetData(deps, a, s, p, key, q) {
   const fleet = g.lists.machinesOnSite,
     rows = [];
   if (fleetPage(key).series) {
-    const canCreate = can(a, "plant.machine.create", { projectId });
+    const canCreate =
+      (key !== "hire-bill" ||
+        can(a, "plant.hire_bill.create", { projectId })) &&
+      can(a, "plant.machine.create", { projectId });
     const choices = canCreate
       ? {
           projectId,
@@ -218,28 +256,27 @@ export function fleetData(deps, a, s, p, key, q) {
           agreements:
             key === "hire-bill"
               ? approved
-                  .filter(
-                    (r) =>
-                      r.kind === "hire-agreements" &&
-                      (s.find("plant_hire_terms", r.id)?.basis ?? "DAY") ===
-                        "DAY",
-                  )
+                  .filter((r) => r.kind === "hire-agreements")
                   .map((r) => ({
                     machineId: r.machine_id,
+                    from: r.day,
+                    to: r.through_on,
+                    tag: r.tag,
                     id: r.id,
-                    name: [
-                      r.number,
-                      r.note,
-                      r.day,
-                      r.through_on,
-                      money(r.rate_paise) + "/day",
-                    ].join(" · "),
+                    name: [r.number, r.note, r.day, r.through_on, r.tag].join(
+                      " · ",
+                    ),
                   }))
               : [],
         }
       : null;
     for (const r of all)
-      if (r.kind === key && (r.state !== "DRAFT" || r.created_by === s.me))
+      if (
+        r.kind === key &&
+        (r.state !== "DRAFT" ||
+          r.created_by === s.me ||
+          (key === "hire-bill" && canCreate))
+      )
         rows.push(actionRow(r, s));
     if (key === "job-cards")
       for (const r of g.lists.repairs)

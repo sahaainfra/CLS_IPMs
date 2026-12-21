@@ -1,3 +1,4 @@
+import { datedRates, rateOn } from "./rent.js";
 import { machineRate } from "../../../shared/machineRate.js";
 import { fleetPage } from "../../../shared/fleet.js";
 import { actions } from "./actions.js";
@@ -46,6 +47,7 @@ function configs(deps, s, q) {
   else check(!q.average, 422, "Choose a month or three months");
   return {
     month,
+    asOf: today(deps),
     current,
     months,
     basis,
@@ -53,7 +55,7 @@ function configs(deps, s, q) {
     ...rateSettings(s),
   };
 }
-function projectRates(s, p, options) {
+export function projectRates(s, p, options) {
   const { month, current, months, hoursPerDay, workingDays } = options;
   const approved = actions(s, p).filter((r) => r.state === "APPROVED");
   const pending = entries(s, p).filter(
@@ -109,7 +111,10 @@ function projectRates(s, p, options) {
             hired: true,
             supplier: hire.note,
             hireBasis: terms?.basis ?? "DAY",
-            agreedPaise: hire.rate_paise,
+            agreedPaise: rateOn(
+              datedRates(s, hire),
+              options.asOf < hire.day ? hire.day : options.asOf,
+            ),
             ends: hire.through_on,
             ending: hire.through_on.startsWith(current),
             operatorIncluded: !!terms?.operator_included,

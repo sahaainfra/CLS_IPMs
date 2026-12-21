@@ -60,7 +60,9 @@ export function writeScope(deps, a, kind, body) {
   );
   if (fleet)
     check(
-      can(a, "plant.machine.create", { projectId: body.projectId }),
+      (kind !== "hire-bill" ||
+        can(a, "plant.hire_bill.create", { projectId: body.projectId })) &&
+        can(a, "plant.machine.create", { projectId: body.projectId }),
       403,
       "Entry access denied",
     );

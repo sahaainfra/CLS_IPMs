@@ -350,7 +350,7 @@ test("Fleet pages read both projects and require their own permissions", async (
           first.cells.map((c) => c.gap),
           [-2, -2, -2, -2, -1, 1, 1],
         );
-      if (o.key === "hire-bill") assert.equal(first.facts["Hire days"], 19);
+      if (o.key === "hire-bill") assert.equal(first.facts["Hire days"], 1);
       for (const path of [url, url + "/record?id=x"]) {
         await denied(path, "GET", undefined, 403);
         if (o.permission === "plant.fleet.costs")
@@ -477,7 +477,7 @@ test("Renewal keeps the old alert until final approval and retains the signed fi
     db.exec("ROLLBACK TO renewal; RELEASE renewal");
   }
 });
-test("Hire bill derives inclusive paise, rejects overlaps and posts once after Finance and PD", async () => {
+test("Hire bill derives certified paise, rejects overlaps and posts once after Finance and PD", async () => {
   const user = await login("ganesh.p"),
     pm = await login("ramesh.p"),
     fin = await login("lakshmi.v"),
@@ -501,16 +501,16 @@ test("Hire bill derives inclusive paise, rejects overlaps and posts once after F
     const start = postings(),
       key = crypto.randomUUID();
     const row = await user(path, "POST", body, 200, key);
-    assert.equal(row.amountPaise, 1625000);
+    assert.equal(row.amountPaise, 855500);
     assert.deepEqual(await user(path, "POST", body, 200, key), row);
     const edit = await user(path, "PUT", {
       ...body,
       ...row,
       through: "2026-12-25",
     });
-    assert.equal(edit.amountPaise, 1950000);
+    assert.equal(edit.amountPaise, 855500);
     await user(path + "/submit", "POST", { ...edit, projectId });
-    await user(path, "POST", body, 422);
+    await user(path, "POST", body, 409);
     const protocol = "workflow/protocol?docType=PLANT_ACTION&docId=" + row.id;
     for (const who of [pm, fin, pd]) {
       assert.equal(postings(), start);
@@ -971,5 +971,133 @@ test("Machinery date filters, project boundaries, switch and split checks preced
     await user("plant/logs/hidden/history", "GET", undefined, 404);
   } finally {
     db.exec("ROLLBACK TO options83; RELEASE options83");
+  }
+});
+test("Monthly rent excludes uncertified shifts, uses dated rates and reopens a unique draft", async () => {
+  const user = await login("srinu.m"),
+    other = await login("ganesh.p"),
+    pm = await login("venkat.s");
+  const b = { projectId: "NH44-B", month: "2026-12" },
+    preview = "plant/hire-bills/preview",
+    save = "plant/entries/hire-bill";
+  for (const who of [other, pm]) await who(preview, "POST", b, 403);
+  await user(preview, "POST", { ...b, month: "2026-00" }, 422);
+  const [nov] = (await user(preview, "POST", { ...b, month: "2026-11" })).rows;
+  assert.ok(nov.existingId);
+  assert.equal(nov.certified[0].certifier, "Prasad N");
+  const [q] = (await user(preview, "POST", b)).rows;
+  assert.deepEqual(
+    q.certified.map((c) => c.ratePaise),
+    [980000, 1020000],
+  );
+  assert.deepEqual(
+    [
+      q.days,
+      q.hoursMilli,
+      q.idleMilli,
+      q.breakdownMilli,
+      q.excluded.length,
+      q.rentPaise,
+      q.gstPaise,
+      q.totalPaise,
+    ],
+    [2, 12000, 2000, 2000, 1, 2000000, 373500, 2448500],
+  );
+  const certifier = await login("prasad.n");
+  db.exec("SAVEPOINT monthly");
+  try {
+    const body = {
+      ...b,
+      agreementId: q.agreementId,
+      totalPaise: 1,
+      rate: "0.01",
+    };
+    const r = await user(save, "POST", body);
+    assert.equal(r.amountPaise, q.totalPaise);
+    await user(save, "POST", body, 409);
+    assert.equal((await user(preview, "POST", b)).rows[0].existingId, r.id);
+    assert.equal(
+      db
+        .prepare(
+          "SELECT count(*) n FROM plant_rent_drafts WHERE agreement_id=? AND period=?",
+        )
+        .get(q.agreementId, b.month).n,
+      1,
+    );
+    await user(save + "/submit", "POST", { ...b, ...r });
+    const flow = await pm(
+      "workflow/protocol?docType=PLANT_ACTION&docId=" + r.id,
+    );
+    assert.deepEqual(
+      flow.steps.filter((s) => s.state !== "SKIPPED").map((s) => s.role),
+      ["PM", "ACCMGR", "PD"],
+    );
+    const work = await pm("ui/home/needs-you?projectId=NH44-B");
+    assert.ok(
+      (work.items ?? work.work).some(
+        (item) => item.docId === r.id && item.amount === 2448500,
+      ),
+    );
+    await pm("workflow/tasks/" + flow.taskId + "/act", "POST", {
+      action: "return",
+      comment: "Certify the remaining shift",
+    });
+    const log = "workflow/protocol?docType=PLANT_LOG&docId=" + q.excluded[0].id;
+    await approveRecord(user, log);
+    await approveRecord(certifier, log);
+    await user(save + "/submit", "POST", { ...b, ...r }, 409);
+    const revised = await user(save, "PUT", { ...body, ...r });
+    assert.equal(revised.amountPaise, 3652100);
+    await user(save + "/submit", "POST", { ...b, ...revised });
+    const current = await pm("ui/home/needs-you?projectId=NH44-B");
+    assert.ok(
+      (current.items ?? current.work).some(
+        (item) => item.docId === r.id && item.amount === 3652100,
+      ),
+    );
+  } finally {
+    db.exec("ROLLBACK TO monthly;RELEASE monthly");
+  }
+});
+
+test("Hire terms apply hourly idle and breakdown rules, minimum top-up and monthly proration", async () => {
+  const who = await login("srinu.m");
+  const read = async () =>
+    (
+      await who("plant/hire-bills/preview", "POST", {
+        projectId: "NH44-B",
+        month: "2026-12",
+      })
+    ).rows[0];
+  const q = await read();
+  db.exec("SAVEPOINT basis");
+  try {
+    // Isolate alternate approved policy inputs. No fixture change survives this transaction.
+    db.prepare("UPDATE plant_hire_terms SET basis='HOUR' WHERE id=?").run(
+      q.agreementId,
+    );
+    const hourly = await read();
+    assert.equal(hourly.unitsMilli, 14000);
+    assert.equal(hourly.rentPaise, 14000000);
+    db.prepare(
+      "UPDATE plant_rent_rules SET paid_breakdown=1,minimum_milli=18000 WHERE id=?",
+    ).run(q.agreementId);
+    const minimum = await read();
+    assert.equal(minimum.unitsMilli, 16000);
+    assert.equal(minimum.extraMilli, 2000);
+    assert.equal(minimum.rentPaise, 17960000);
+    db.prepare("UPDATE plant_hire_terms SET basis='MONTH' WHERE id=?").run(
+      q.agreementId,
+    );
+    db.prepare("UPDATE plant_rent_rules SET minimum_milli=0 WHERE id=?").run(
+      q.agreementId,
+    );
+    assert.equal((await read()).rentPaise, 76923);
+    db.prepare(
+      "UPDATE plant_entries SET deleted_at=created_at WHERE machine_id=? AND kind='logs' AND day LIKE '2026-12-%' AND day<>'2026-12-17'",
+    ).run(q.machineId);
+    assert.equal((await read()).totalPaise, 0);
+  } finally {
+    db.exec("ROLLBACK TO basis;RELEASE basis");
   }
 });

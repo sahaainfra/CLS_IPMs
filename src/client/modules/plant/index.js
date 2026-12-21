@@ -10,6 +10,11 @@ export const plantPages = [
     label: "Machinery",
     Page: lazy(() => import("./home/PlantHomePage")),
   },
+  {
+    path: "/plant/reports",
+    label: "Machinery reports",
+    Page: lazy(() => import("./Reports")),
+  },
   { path: "/plant/dashboard", label: "Plant Dashboard", Page: register },
   {
     path: "/plant/maintenance",

@@ -25,8 +25,8 @@ export const fleetPages = [
   ],
   [
     "hire-bill",
-    "Compute Hire Bill",
-    "అద్దె బిల్లు లెక్కింపు",
+    "Rent draft",
+    "అద్దె ముసాయిదా",
     "plant.fleet.costs",
     "ff.plant.p1706",
     "MHB",

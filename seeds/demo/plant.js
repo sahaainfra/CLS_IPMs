@@ -174,6 +174,12 @@ function seedOperations(deps, a, p, ids, person) {
   for (const [login, role_code] of [
     [operatorLogin, "PLANTOP"],
     [foreman, "FOREMAN"],
+    ...(lake
+      ? []
+      : [
+          ["prasad.n", "PMSUP"],
+          ["srinu.m", "FOREMAN"],
+        ]),
     ["gopal.r", "PLANTMGR"],
   ]) {
     const user_id = person(login).userId;
@@ -248,7 +254,9 @@ function seedOperations(deps, a, p, ids, person) {
           a.userId,
           key,
         ));
-    if (existing) return JSON.parse(existing.response).docId;
+    if (existing)
+      return s.find("wf_instances", JSON.parse(existing.response).instanceId)
+        .doc_id;
     const row = writeEntry(
       deps,
       maker,
@@ -290,7 +298,9 @@ function seedOperations(deps, a, p, ids, person) {
   }
   function approve(docType, docId, key, bill = false) {
     for (const login of docType === "PLANT_LOG"
-      ? [foreman, a.user]
+      ? !lake && s.find("plant_entries", docId).machine_id === ids[2]
+        ? ["srinu.m", "prasad.n"]
+        : [foreman, a.user]
       : [
           lake ? "ramesh.p" : "venkat.s",
           ...(bill ? ["lakshmi.v"] : []),
@@ -382,7 +392,40 @@ function seedOperations(deps, a, p, ids, person) {
     day: "2026-12-15",
     note: lake ? "Replaced brake pads" : "Replaced filters",
   });
-  const agreementId = add("hire-agreements", {
+  const november = add("hire-agreements", {
+    machineId: hire,
+    day: "2026-11-01",
+    through: "2026-11-30",
+    note: lake ? "City Plant Hire" : "Highway Rentals",
+    rate: lake ? "3100" : "9500",
+    operatorIncluded: "Yes",
+    paidIdle: "No",
+    paidBreakdown: "No",
+  });
+  const shifts = [
+    ["2026-11-27", "2280"],
+    ["2026-12-02", "2286"],
+    ["2026-12-16", "2292"],
+  ];
+  if (!lake) shifts.push(["2026-12-17", "2298"]);
+  for (const [day, opening] of shifts)
+    add(
+      "logs",
+      {
+        machineId: hire,
+        day,
+        opening,
+        closing: String(+opening + 6),
+        available: "8",
+        idle: "1",
+        breakdown: "1",
+        idleReason: "Awaiting crew",
+        shift: "Day",
+        note: lake ? "Hired equipment" : "Pile foundations",
+      },
+      day === "2026-12-17",
+    );
+  add("hire-agreements", {
     machineId: hire,
     day: "2026-12-01",
     through: "2026-12-31",
@@ -390,14 +433,34 @@ function seedOperations(deps, a, p, ids, person) {
     gstCode: "GST18",
     operatorIncluded: "Yes",
     rate: lake ? "3250" : "9800",
+    changes: lake ? "" : "2026-12-15 10200",
+    paidIdle: "Yes",
+    paidBreakdown: "No",
+    mobilisation: "1000",
+    deductions: "250",
+    minimum: "2",
   });
-  add("hire-bill", {
-    machineId: hire,
-    agreementId,
-    day: "2026-12-01",
-    through: "2026-12-19",
-    note: "December hire",
-  });
+  if (lake)
+    add("hire-bill", {
+      machineId: hire,
+      agreementId: november,
+      day: "2026-11-01",
+      note: "November hire",
+    });
+  else if (
+    !s.one(
+      "SELECT id FROM plant_rent_drafts WHERE agreement_id=? AND period=?",
+      november,
+      "2026-11",
+    )
+  )
+    writeEntry(
+      deps,
+      a,
+      "hire-bill",
+      { projectId: p, agreementId: november, month: "2026-11" },
+      "create",
+    );
   add("owning-cost", {
     machineId,
     day: "2026-12-01",

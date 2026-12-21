@@ -1,3 +1,4 @@
+import { saveRules, calculateBill, checkBill, datedRates } from "./rent.js";
 import { taxBook } from "../mdm/tax.js";
 import { randomUUID } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
@@ -48,7 +49,7 @@ export function actions(s, p) {
     p,
   );
 }
-function paise(b, k) {
+export function paise(b, k) {
   field(
     typeof b[k] === "string" && /^\d{1,9}(?:\.\d{1,2})?$/.test(b[k]),
     k,
@@ -98,14 +99,6 @@ function validate(s, r) {
         "through",
         "Use one calendar month per bill",
       );
-      const terms = s.find("plant_hire_terms", agreement.id);
-      field(
-        !terms || terms.basis === "DAY",
-        "agreementId",
-        "Choose a daily agreement for a daily bill",
-      );
-      r.rate_paise = agreement.rate_paise;
-      r.amount_paise = r.rate_paise * countDays(r.day, r.through_on);
     }
   }
   if (r.kind === "owning-cost") {
@@ -219,6 +212,7 @@ export function writeAction(deps, a, s, kind, b, action, key) {
   }
   if (action === "submit") {
     validate(s, old);
+    if (kind === "hire-bill") checkBill(s, old);
     const flow = workflow(deps);
     if (old.instance) flow.transition(a, old.instance, "resubmit", {}, key);
     else
@@ -235,14 +229,22 @@ export function writeAction(deps, a, s, kind, b, action, key) {
       );
     return { id: old.id, number: old.number, state: "SUBMITTED" };
   }
+  const calculation = kind === "hire-bill" ? calculateBill(s, b, old) : null;
+  if (calculation)
+    b = {
+      ...b,
+      machineId: calculation.machineId,
+      day: calculation.day,
+      through: calculation.through,
+      note: b.note || calculation.supplier,
+    };
   const id = old?.id || randomUUID(),
     r = parse(s, kind, b, id);
-  if (old?.instance && kind === "hire-bill")
-    field(
-      old.amount_paise === r.amount_paise,
-      "through",
-      "Keep the submitted amount or withdraw and create a new bill",
-    );
+  if (calculation)
+    Object.assign(r, {
+      amount_paise: calculation.totalPaise,
+      rate_paise: calculation.ratePaise,
+    });
   if (!old) {
     const series = fleetPage(kind).series;
     ensureSeries(deps.db, {
@@ -260,6 +262,17 @@ export function writeAction(deps, a, s, kind, b, action, key) {
     });
   }
   s.save("plant_actions", r, old ? s.find("plant_actions", id) : null, id);
+  if (calculation)
+    s.save(
+      "plant_rent_drafts",
+      {
+        agreement_id: r.agreement_id,
+        period: calculation.month,
+        calculation: JSON.stringify(calculation),
+      },
+      s.find("plant_rent_drafts", id),
+      id,
+    );
   if (kind === "owning-cost") {
     const hasSplit = [
       "machineClass",
@@ -287,6 +300,7 @@ export function writeAction(deps, a, s, kind, b, action, key) {
     }
   }
   if (kind === "hire-agreements") {
+    saveRules(s, r, id, b);
     const basis = b.basis || "DAY";
     field(
       ["HOUR", "DAY", "MONTH"].includes(basis),
@@ -345,8 +359,49 @@ export function actionResolver(deps) {
       );
       const item =
         extra?.class_item_id && s.find("mdm_items", extra.class_item_id);
+      const quote =
+        r.kind === "hire-bill"
+          ? JSON.parse(s.find("plant_rent_drafts", r.id)?.calculation ?? "null")
+          : null;
+      const policy =
+        r.kind === "hire-agreements" && s.find("plant_rent_rules", r.id);
       return {
         plant: [
+          ...(policy
+            ? [
+                ...datedRates(s, r).map(
+                  (v) => v.effective_from + " · " + money(v.rate_paise),
+                ),
+                "Minimum " +
+                  policy.minimum_milli / 1000 +
+                  " · Mobilisation " +
+                  money(policy.mobilisation_paise) +
+                  " · Deductions " +
+                  money(policy.deductions_paise),
+                "Idle " +
+                  (policy.paid_idle ? "paid" : "unpaid") +
+                  " · Breakdown " +
+                  (policy.paid_breakdown ? "paid" : "unpaid"),
+              ]
+            : []),
+          ...(quote
+            ? [
+                quote.days +
+                  " certified days · " +
+                  quote.hoursMilli / 1000 +
+                  " h · " +
+                  quote.excluded.length +
+                  " excluded",
+                "Rent " +
+                  money(quote.rentPaise) +
+                  " · Mobilisation " +
+                  money(quote.mobilisationPaise) +
+                  " · Deductions " +
+                  money(quote.deductionsPaise) +
+                  " · GST " +
+                  money(quote.gstPaise),
+              ]
+            : []),
           fleetPage(r.kind).label,
           m.name,
           m.site_tag,
@@ -372,16 +427,48 @@ export function actionResolver(deps) {
           r.rate_paise &&
             money(r.rate_paise) +
               "/" +
-              (s.find("plant_hire_terms", r.id)?.basis ?? "DAY").toLowerCase(),
+              (
+                quote?.basis ??
+                s.find("plant_hire_terms", r.id)?.basis ??
+                "DAY"
+              ).toLowerCase(),
           r.amount_paise != null && money(r.amount_paise),
         ].filter(Boolean),
       };
+    },
+    resubmitAmount(a, d) {
+      const s = store(deps, a),
+        r = s.find("plant_actions", d.doc_id);
+      if (r?.kind !== "hire-bill") return;
+      check(
+        r.created_by === s.me && r.project_id === d.project_id,
+        403,
+        "Only the rent maker can resubmit",
+      );
+      checkBill(s, r);
+      return r.amount_paise;
     },
     onDecision(a, d) {
       if (!["SUBMITTED", "APPROVED"].includes(d.status)) return;
       const s = store(deps, a),
         r = s.find("plant_actions", d.doc_id);
       validate(s, r);
+      if (r.kind === "hire-bill") {
+        check(
+          d.submitted_by === r.created_by &&
+            d.doc_no === r.number &&
+            d.project_id === r.project_id,
+          403,
+          "Only the maker can submit this rent draft",
+        );
+        if (d.status === "SUBMITTED" && a.userId === r.created_by)
+          check(
+            can(a, "plant.hire_bill.create", { projectId: r.project_id }),
+            403,
+            "Rent submission denied",
+          );
+        checkBill(s, r);
+      }
       if (
         d.status === "APPROVED" &&
         ["owning-cost", "hire-agreements"].includes(r.kind)
@@ -412,7 +499,7 @@ export function actionResolver(deps) {
         check(
           r.amount_paise === d.amount,
           409,
-          "The bill amount changed. Withdraw and submit a new bill.",
+          "The bill amount changed. Return it for review.",
         );
         if (d.status === "APPROVED")
           emit(deps, a, "plant.hire.approved", {

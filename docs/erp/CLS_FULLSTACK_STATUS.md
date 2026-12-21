@@ -1,6 +1,6 @@
 # CLS Infra full-stack status
 
-**Machinery through 083** · [Shift sign-off](../../audit-reports/081-shift-log.md) · [Diesel](../../audit-reports/082-diesel.md) · [Rates](../../audit-reports/083-machine-rates.md) · [Fleet](../../audit-reports/078-080-machinery.md) · [Operations](../../audit-reports/074-077-machinery.md) · [Dashboard](../../audit-reports/074-machinery-dashboard.md) · [Demo register and counts](../../audit-reports/073-machinery.md)
+**Machinery through 085** · [Reports](../../audit-reports/085-plant-reports.md) · [Rent drafts](../../audit-reports/084-hire-rent.md) · [Shift sign-off](../../audit-reports/081-shift-log.md) · [Diesel](../../audit-reports/082-diesel.md) · [Rates](../../audit-reports/083-machine-rates.md) · [Fleet](../../audit-reports/078-080-machinery.md) · [Operations](../../audit-reports/074-077-machinery.md) · [Dashboard](../../audit-reports/074-machinery-dashboard.md) · [Demo register and counts](../../audit-reports/073-machinery.md)
 
 **Item Master through 072** · [Whole-module check](../../audit-reports/072-item-master.md) · [Categories and labels](../../audit-reports/069-categories.md) · [Item reports](../../audit-reports/070-item-reports.md) · [GST](../../audit-reports/071-gst.md)
 
@@ -39,7 +39,7 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | hr | yes | 181 | hr_covers, hr_cover_items, hr_designation_history, hr_employee_documents, hr_site_fences, hr_punch_evidence, hr_people, hr_attendance, hr_work, hr_expiries, hr_employee_profiles, hr_requisitions, hr_candidates, hr_offers, hr_onboarding, hr_attendance_rules, hr_punch_profiles, hr_punches, hr_requests, hr_period_events, hr_leave_rules, hr_leave_closures, hr_leave_carry, hr_wages, hr_staff_documents, hr_training_attendance, hr_personnel_entries, hr_cases | ff.hr.p0702, ff.hr.p0701 ON, hr.designation.required ON for CLS | yes |
 | pay | yes | 82 | pay_runs, pay_lines, pay_statement_details, pay_periods, pay_items, pay_documents, pay_components, pay_run_components | ff.pay.p0801, ff.pay.pack59 and ff.mdm.p16608 ON | yes |
 | mdm | yes | 27 | mdm_items, mdm_work, mdm_item_profiles, mdm_changes, mdm_catalog, mdm_item_specs, mdm_label_settings, mdm_tax_terms, mdm_states | ff.mdm.register, ff.mdm.p0603 and ff.mdm.p0602 ON | yes |
-| plant | yes | 34 | [21 registered tables](../../src/server/modules/plant/index.js), including machinery sources for the MDM library | ff.plant.register, ff.plant.p1701 through p1707 ON | yes |
+| plant | yes | 37 | [24 registered tables](../../src/server/modules/plant/index.js), including machinery sources for the MDM library | ff.plant.register, ff.plant.p1701 through p1707 ON | yes |
 | rmc | no | 0 | — | — | no |
 | est | no | 0 | — | — | no |
 | proj | yes | 1 | proj_projects, proj_wbs, proj_sites, proj_stores | ff.ui.p0307 ON | yes |
@@ -122,6 +122,10 @@ Use Node 24 or later. Install dependencies with `npm ci`. Copy `.env.example` to
 ## Machinery 081–083
 
 Shift evidence and independent sign-off, diesel reports, daily tank readings, PMV slip matching and approved-source equipment rates use the real project services. Stores will supply certified issue lines in Step 16. The service leaves the store quantity and variance empty until then. Monthly rate publication runs on the second day in India, once per enabled company, for the previous calendar month. The demo has approved fleet costs for September to November 2026 and active December hire agreements.
+
+## Machinery 084–085
+
+Rent drafts price certified time against dated hire agreements. The maker can refresh a returned draft after late certification. Only final approval releases a posting. The December demo shows two certified PR-2 days and one pending shift. The older 26-day planning record is separate from paid attendance. Machinery reports cover 17 registers with server-calculated totals and the shared sign-off and download ledger.
 
 ## Checks
 

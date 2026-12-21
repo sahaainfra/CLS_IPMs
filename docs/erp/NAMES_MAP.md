@@ -311,7 +311,7 @@ The server reads /api/v1/plant/pages/:key and /record, with equipment-new, requi
 
 Equipment 360 uses the existing plant.register.view permission for equipment viewing and ff.plant.p1701 on the existing equipment register. Its tabs respect the allocation, log, diesel, maintenance and fleet gates. Monthly costs and hire records require plant.fleet.costs. The project maker needs plant.machine.create and the relevant view permission. Machinery papers also need core.file.attach. The QR record type is plant_machine. The signed file owner is plant_document.
 
-The Machinery page and entry routes also support plant_actions with PLANT_ACTION review. A hire bill covers whole days within an approved agreement and a single month. Only final approval releases plant.hire.approved to Accounts. Monthly snapshots are analytical. Resource scenarios group equipment by name and compare required units with on-site units free of open repairs and approved allocations. The seven-day board shows available divided by required as two counts. Operating cost above owning cost marks a machine for review. PLANT_PAPER approval makes an uploaded paper current, retaining the preceding version.
+The Machinery page and entry routes also support plant_actions with PLANT_ACTION review. A hire bill covers certified shifts in one approved agreement and calendar month. Only final approval releases plant.hire.approved to Accounts. Monthly snapshots are analytical. Resource scenarios group equipment by name and compare required units with on-site units free of open repairs and approved allocations. The seven-day board shows available divided by required as two counts. Operating cost above owning cost marks a machine for review. PLANT_PAPER approval makes an uploaded paper current, retaining the preceding version.
 
 ### Machinery 081–083
 
@@ -328,3 +328,15 @@ The Machinery page and entry routes also support plant_actions with PLANT_ACTION
 PLANT_LOG is Equipment log verification. The operator submits. FOREMAN verifies, PMSUP certifies, and the PM receives one personal notification. Existing PLANT_ENTRY history stays on its original definition. Meter photos use the plant_meter file resolver and purpose METER. The dip tank ID is the project store ID. Fuel quantities and rates use thousandths, money uses paise.
 
 The rate library uses mdm_catalog page rates. A manual send needs the same mdm.analyse.view and mdm.item.create rights as other library writes, plus the machinery cost permission. A class item is an active project item code. A MACHINERY source links the approved cost or hire and the machine to the library record. Configurable company values are plant.log.available_hours_per_day, plant.rates.working_days and plant.rates.auto_send. The existing workflow options approval controls changes.
+
+### Machinery 084–085
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /plant/hire-agreements | ff.plant.p1706 | plant.fleet.costs to read, plant.machine.create to write |
+| /plant/hire-bill | ff.plant.p1706 | plant.fleet.costs to read. Preview and draft actions require plant.hire_bill.create and plant.machine.create |
+| /plant/reports | ff.plant.p1701 | plant.register.view is the existing equipment view permission. Each report also enforces its data gate and project rights |
+
+POST /api/v1/plant/hire-bills/preview reads an approved agreement or all agreements for a project and month. POST, PUT and submit under /api/v1/plant/entries/hire-bill use the same calculation. The draft is a PLANT_ACTION on STANDARD_PROJECT. The dedicated creation right is assigned to PMSUP and PLANTMGR. Reviewers retain their existing read access.
+
+GET /api/v1/plant/reports lists permitted reports and dashboard metrics. GET /api/v1/plant/reports/:key returns columns, rows, totals and the source digest used by core/report-signoffs. Equipment, logs, diesel, maintenance, hire and cost groups follow the existing p1702 through p1707 gates. Diesel requires plant.fuel.report and cost or hire reports require plant.fleet.costs. Each download uses the plant chain in core_signoff_chains. The administrator download ledger reads core_report_signoffs.

@@ -1,3 +1,5 @@
+import { plantReport, reportMenu } from "./reports.js";
+import { previewRent } from "./rent.js";
 import { attachMeter, logHistory } from "./shifts.js";
 import { fuelRead, reviewFuel } from "./diesel.js";
 import { rateRead, sendRates, rateAccess } from "./rates.js";
@@ -28,6 +30,9 @@ import { writeEntry, writeScope } from "./entries.js";
 import { check } from "../eng/validators.js";
 import { replay } from "../../platform/http/idempotency.js";
 export const plantRoutes = [
+  ["get", "/plant/reports", "catalog"],
+  ["get", "/plant/reports/:key", "report"],
+  ["post", "/plant/hire-bills/preview", "rent"],
   ["get", "/plant/logs/:id/history", "chain"],
   ["post", "/plant/logs/:id/files", "logs"],
   ["post", "/plant/fuel/dips/:id/file", "fuel-dip"],
@@ -64,6 +69,13 @@ function mountOperations(api, deps) {
     api[method](path, (req, res) => {
       res.set("Cache-Control", "private, no-store");
       if (method === "get") {
+        if (action === "report" || action === "catalog")
+          return res.json({
+            data:
+              action === "catalog"
+                ? reportMenu(deps, req.actor, req.query)
+                : plantReport(deps, req.actor, req.params.key, req.query),
+          });
         if (action === "chain")
           return res.json({
             data: logHistory(deps, req.actor, req.params.id, req.query),
@@ -117,6 +129,8 @@ function mountOperations(api, deps) {
         "Wrong session",
       );
       check(req.get("sec-fetch-site") !== "cross-site", 403, "Forbidden");
+      if (action === "rent")
+        return res.json({ data: previewRent(deps, a, req.body) });
       if (["logs", "fuel-dip", "publish", "review"].includes(action)) {
         const { body, params } = req;
         if (action === "publish") rateAccess(deps, a, body);

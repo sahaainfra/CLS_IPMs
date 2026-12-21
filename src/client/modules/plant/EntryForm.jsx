@@ -100,6 +100,8 @@ export default function EntryForm({
           basis: "DAY",
           fuelIncluded: "No",
           operatorIncluded: "No",
+          paidIdle: "No",
+          paidBreakdown: "No",
         }[key] ??
         "",
       "aria-invalid": !!error?.fields?.[key],
@@ -319,7 +321,6 @@ export default function EntryForm({
                 "allocations",
                 "requisitions",
                 "hire-agreements",
-                "hire-bill",
                 "resource-plans",
               ].includes(kind)
                 ? "Start date"
@@ -332,7 +333,6 @@ export default function EntryForm({
               "allocations",
               "requisitions",
               "hire-agreements",
-              "hire-bill",
               "resource-plans",
             ].includes(kind) && input("through", "End date", "date")}
           </div>
@@ -367,6 +367,33 @@ export default function EntryForm({
               <>
                 {input("basis", "Hire basis", "text", ["HOUR", "DAY", "MONTH"])}
                 {input("rate", "Agreed rate", "number")}
+                {input(
+                  "changes",
+                  "New rates (YYYY-MM-DD amount, …)",
+                  "text",
+                  undefined,
+                  true,
+                )}
+                {input("paidIdle", "Idle paid", "text", ["Yes", "No"])}
+                {input("paidBreakdown", "Breakdown paid", "text", [
+                  "Yes",
+                  "No",
+                ])}
+                {input(
+                  "minimum",
+                  "Minimum days or hours",
+                  "number",
+                  undefined,
+                  true,
+                )}
+                {input(
+                  "mobilisation",
+                  "Mobilisation",
+                  "number",
+                  undefined,
+                  true,
+                )}
+                {input("deductions", "Deductions", "number", undefined, true)}
                 {input("fuelIncluded", "Fuel included", "text", ["Yes", "No"])}
                 {input("operatorIncluded", "Operator included", "text", [
                   "Yes",
@@ -375,13 +402,6 @@ export default function EntryForm({
                 {input("gstCode", "GST code", "text", undefined, true)}
               </>
             )}
-            {kind === "hire-bill" &&
-              input(
-                "agreementId",
-                "Hire agreement",
-                "text",
-                opts.agreements.filter((r) => r.machineId === machineId),
-              )}
             {kind === "owning-cost" && (
               <>
                 {input("owning", "Owning", "number")}

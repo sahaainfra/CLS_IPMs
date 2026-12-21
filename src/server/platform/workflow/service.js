@@ -579,6 +579,13 @@ export function workflow(deps) {
         else {
           if (action === "resubmit") {
             resubmissionContext(deps, actor, d);
+            // A returned document may have a revised, server-calculated value.
+            const revised = workflowResolvers[d.doc_type]?.resubmitAmount?.(actor, d);
+            if (revised !== undefined) {
+              check(Number.isSafeInteger(revised) && revised > 0, 422, "Invalid amount");
+              d.amount = revised;
+              d.context = JSON.stringify({ ...JSON.parse(d.context), amount: revised });
+            }
             d.cycle++;
             review(deps, actor, d).capture();
           }

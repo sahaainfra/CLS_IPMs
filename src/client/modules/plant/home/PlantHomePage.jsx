@@ -14,6 +14,11 @@ export default function PlantHomePage(props) {
         homeConfig={{ ...homeConfig, text: t }}
         after={() => (
           <nav className="plantLinks">
+            {props.hasPath("/plant/reports") && (
+              <button onClick={() => props.go("/plant/reports")}>
+                {t("Machinery reports")}
+              </button>
+            )}
             <button onClick={() => props.go("/plant/dashboard")}>
               {t("Plant Dashboard")}
             </button>
