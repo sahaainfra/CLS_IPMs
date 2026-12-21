@@ -180,6 +180,7 @@ function Dashboard({
                 : filter(tile.labelKey)
             }
           >
+            {config.tileIcon?.(tile)}
             {t(tile.labelKey)}
             <strong className={tile.tone}>
               {scoped

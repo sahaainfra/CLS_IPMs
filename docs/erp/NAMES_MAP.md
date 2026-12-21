@@ -1,6 +1,6 @@
 # CLS_IPMs names map
 
-Use the names below when applying subsequent prompts. This snapshot includes Item Master through 072, Machinery through 088 and Batching Plant through 089. Read the registry and the migrations first when extending it.
+Use the names below when applying subsequent prompts. This snapshot includes Item Master through 072, Machinery through 088 and Batching Plant through 090. Read the registry and the migrations first when extending it.
 
 ## Modules
 
@@ -9,7 +9,7 @@ Server modules live under `src/server/modules`. Import each module's index in `r
 | Location | Names |
 | --- | --- |
 | server | core, eng, hr, iam, msg, pay, proj, ui, updates, ops, mdm, plant, rmc |
-| client | core, files, hr, iam, revisions, ui, updates, workflow, ops, pay, mdm, plant |
+| client | core, files, hr, iam, revisions, ui, updates, workflow, ops, pay, mdm, plant, rmc |
 | Future work | est, ctr, bud, plan, fin, proc, inv, sub, site, qc, hse, bill, close, portal, bi, ai, admin, tst, bd |
 | Workflow | eng mounts at /api/v1/workflow. The future drawings module uses engg. |
 
@@ -32,6 +32,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
 | ff.rmc.register | rmc |
+| ff.rmc.p2002 | rmc |
 | ff.plant.register | plant |
 | ff.plant.p1701 | plant |
 | ff.ui.p0311 | ui |
@@ -140,7 +141,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | proj.version.create | QS, EST | Current |
 | proj.wbs.create | PLAN, PCMGR | Current |
 | rmc.batch.create | BPIC | Current |
-| rmc.register.view | BPIC, PM, PD, DIR, PLAN, PMSUP | Current |
+| rmc.register.view | BPIC, PLANTMGR, PM, PD, DIR, PLAN, PMSUP | Current |
 | site.dpr.create | SE | Reserved |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
@@ -200,7 +201,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /plant/dashboard | plant | 074 | plant.register.view | ff.plant.p1701 |
 | /plant/maintenance | plant | 074 | plant.register.view | ff.plant.p1701 |
 | /plant/record | plant | 074 | plant.register.view | ff.plant.p1701 |
-| /batching | rmc | 090 | rmc.batch.create | ff.ui.p0307 |
+| /rmc/home | rmc | 090 | rmc.register.view | ff.rmc.p2002 |
 | /estimates | est | 100 | est.estimate.create | ff.ui.p0307 |
 | /projects | proj | 111 | proj.project.view | ff.ui.p0307 |
 | /budgets | bud | 128 | bud.budget.create | ff.ui.p0307 |
@@ -354,6 +355,10 @@ Use the Item Master field mdm_items.machine_type and the class link plant_machin
 | /plant/pm-schedule | ff.plant.p1705 | plant.register.view for plans and due, plant.machine.create for a plan |
 | /plant/job-cards | ff.plant.p1705 | The job bill uses core.file.attach and the job write scope |
 | /plant/reports | ff.plant.p1701 | Machine papers uses the machine-papers handle and the Machinery print chain |
+
+### Batching Plant 090
+
+The single Plant menu entry now opens `/rmc/home`. The shell redirects old `/batching` links. Keep Machinery at `/plant/home`. Use `rmc.register.view` in project scope and both RMC flags. The dashboard reads `GET /api/v1/rmc/home`. Its four lists use `GET /api/v1/rmc/list` with a filter from `src/shared/rmc.js`. Each record opens through `GET /api/v1/rmc/record`. Use `POST /api/v1/rmc/remind` for reminders, `rmc_record` for linked proof and the existing `RMC_POUR` protocol for approval. Monthly close item `rmc.material-cost` checks material and cost on each batch.
 
 ### Batching Plant 089
 

@@ -60,6 +60,7 @@ export function workspace(deps, actor, projectId) {
         allowed(p.permission) &&
         (p.path!=="/payroll/my-payslips" || linkedPeople(deps,actor).some(x=>!selected||selected==="all"||x.project_id===selected)) &&
         enabled(p.flag) &&
+        (p.flag!=="ff.rmc.p2002" || enabled("ff.rmc.register")) &&
         (!p.flag?.startsWith("ff.plant.") || enabled("ff.plant.register")) &&
         (p.flag !== "ff.mdm.p0602" || enabled("ff.mdm.p0603")) &&
         (p.path !== "/core/home" || enabled("ff.core.setup")),
@@ -73,6 +74,7 @@ export function workspace(deps, actor, projectId) {
     ...Object.fromEntries([...operations,...fleetPages].map(p=>[p.path,p.te])),
     "/plant/reports":"యంత్రాల నివేదికలు",
     "/plant/machine-rates":"యంత్రాల ధరలు", "/admin/approval-matrix":"ఆమోద క్రమం",
+    "/rmc/home":"కాంక్రీట్ ప్లాంట్", "/rmc/batches":"బ్యాచ్‌లు", "/rmc/requisitions":"కాంక్రీట్ అభ్యర్థనలు", "/rmc/delivery-tickets":"డెలివరీ టికెట్లు", "/rmc/consumption":"పదార్థాల వినియోగం",
     "/plant/home":"యంత్రాలు", "/plant/dashboard":"యంత్రాల వివరాలు", "/plant/maintenance":"నిర్వహణ", "/plant/record":"యంత్రం రికార్డు",
     "/mdm/home":"వస్తువుల పట్టిక హోమ్",
     "/admin/master-data/change-requests":"మార్పు అభ్యర్థనలు",

@@ -1,0 +1,117 @@
+.rmcHome,
+.rmcRegister {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.rmcHome .setupHome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+.rmcHome .setupHome > .stats ~ .updates {
+  order: 1;
+}
+.rmcHome .setupHome > small {
+  order: 2;
+}
+.rmcHome .setupHome .stats {
+  margin: 0;
+}
+.rmcHome button,
+.rmcRegister button {
+  min-height: 44px;
+  min-width: 0;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.frame .rmcHome .setupHome > .stats button {
+  position: relative;
+  padding-inline-end: 44px;
+}
+.rmcHome .stats strong {
+  display: block;
+}
+.rmcHome .stats strong.error {
+  color: var(--error);
+}
+.rmcHome .stats .machineBadge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+.rmcHome .closeDetails summary {
+  padding-inline: var(--panel-inset);
+}
+.rmcHome .updates .closeDetails {
+  padding: 0;
+}
+.frame .rmcHome .updates .alertStrip button {
+  flex: 1 1 0;
+  padding: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.rmcHome .steps,
+.rmcRegister .steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  font-size: 0.8rem;
+}
+.rmcHome .steps li,
+.rmcRegister .steps li {
+  padding: 6px 2px;
+}
+.rmcRegister .heading {
+  flex-wrap: wrap;
+}
+.rmcRegister .workRow {
+  width: 100%;
+}
+.rmcHome .proofSheet .pickers,
+.rmcRegister .proofSheet .pickers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 950px) {
+  .frame .rmcHome .setupHome > .stats button {
+    padding: 36px 5px 5px;
+  }
+}
+@media (max-width: 767px) {
+  .rmcHome.folded .inlineDetail {
+    display: none;
+  }
+  .rmcHome .worklist > .chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .rmcHome .worklist > .chips button {
+    padding: 4px;
+    font-size: 0.8rem;
+  }
+  .xl .rmcHome .steps,
+  .xl .rmcRegister .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 375px) and (max-width: 767px) {
+  .frame .rmcHome .setupHome > .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .frame .rmcHome .setupHome > .stats button {
+    padding: 36px 3px 6px;
+    font-size: 0.77rem;
+  }
+  .rmcHome .stats .chartKey {
+    display: none;
+  }
+}
+@media (min-width: 375px) and (max-width: 450px) {
+  .frame .rmcHome .setupHome > .stats strong {
+    font-size: 1.16rem;
+  }
+}

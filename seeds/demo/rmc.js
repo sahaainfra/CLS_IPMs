@@ -103,6 +103,9 @@ export function seedRmcRows(db, config = loadConfig(process.env)) {
           ownerId: waiting ? "CLS:srinu.m" : maker.userId,
         });
       }
+      const tracked=lake?[["waiting","SL-11B"],["mixers","DT-0412"],["waiting","PR-12"]]:
+        [["waiting","PC-P7"],["concrete","B-2291"],["mixers","DT-0398"]];
+      for(const [kind,code] of tracked) api.track(kind,code);
     }
   });
 }

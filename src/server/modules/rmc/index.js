@@ -1,3 +1,4 @@
+import "./close.js";
 import { mount } from "./routes.js";
 export { withRmc } from "./service.js";
 export const rmc = {

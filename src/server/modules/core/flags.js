@@ -13,6 +13,7 @@ export const flags = [
   "ff.hr.p0701",
   "ff.pay.p2402",
   "ff.rmc.register",
+  "ff.rmc.p2002",
   "ff.plant.register",
   "ff.plant.p1701",
   "ff.plant.p1702",

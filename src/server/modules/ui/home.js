@@ -113,6 +113,8 @@ export function uiHome(deps) {
               if (!can(actor, permission, { projectId: code })) continue;
               if (item.module==="pay"&&!enabled("ff.pay.p0801"))continue;
               if (item.module==="mdm"&&!enabled("ff.mdm.p0603"))continue;
+              if (item.module==="rmc" && (!enabled("ff.rmc.p2002") || !enabled("ff.rmc.register") ||
+                work.some(r=>r.docType==="RMC_POUR" && !r.done && r.docId===item.id))) continue;
               if (item.module==="plant" && (!enabled("ff.plant.p1701") || !enabled("ff.plant.register"))) continue;
               const status = completed_at
                 ? "DONE"

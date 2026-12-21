@@ -105,7 +105,7 @@ export function Overview({ data, config, route, top = false }) {
   if (top)
     return (
       <div className="updates">
-        {data.reportingDays && <small>{t("Fleet date")} · {data.reportingDays.join(" · ")}</small>}
+        {data.reportingDays && <small>{t(config.dateLabel ?? "Fleet date")} · {data.reportingDays.join(" · ")}</small>}
         {c?.outstanding ? (
           <details className="panel closeDetails">
             <summary className={c.late ? "warn" : ""}>
@@ -183,7 +183,7 @@ export function Overview({ data, config, route, top = false }) {
       .map((w) => [w.project + " · " + w.title, w.label + " · " + w.due]),
     ...(data.chart?.data || []).map(([k, ...v]) => [k, v.join(" · ")]),
   ];
-  if(data.reportingDays) summary.push([t("Fleet date"),data.reportingDays.join(" · ")]);
+  if(data.reportingDays) summary.push([t(config.dateLabel ?? "Fleet date"),data.reportingDays.join(" · ")]);
   if (s.budget) summary.push([t("My budget"), t(s.budget)]);
   if (c)
     summary.push([

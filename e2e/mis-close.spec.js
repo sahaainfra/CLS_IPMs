@@ -30,7 +30,7 @@ usePersonalServer(
         d,
         a,
         { reasons },
-        data.rows[0].id,
+        data.rows.find((row) => row.module === "hr").id,
         "finalise",
         crypto.randomUUID(),
       ),

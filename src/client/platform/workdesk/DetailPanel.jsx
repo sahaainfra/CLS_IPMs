@@ -56,6 +56,7 @@ export function DetailPanel({
             {t("Next step")} · {config.steps[row.step + 1]}
           </button>
         )}
+        {config.actions?.(row)}
         {scan && <button onClick={scan}>{t("Photo")}</button>}
       </div>
     </div>

@@ -670,7 +670,7 @@
     "PLANTOP",
     "PMSUP"
   ],
-  "rmc.register.view": ["BPIC","PM","PD","DIR","PLAN","PMSUP"],
+  "rmc.register.view": ["BPIC","PLANTMGR","PM","PD","DIR","PLAN","PMSUP"],
   "rmc.batch.create": [
     "BPIC"
   ],

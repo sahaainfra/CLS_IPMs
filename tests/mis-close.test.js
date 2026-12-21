@@ -25,7 +25,7 @@ test("working days, independent finalisation, late escalation, provisional freez
     period = "2026-11";
   assert.equal(calendar(d, a, "2026-06").dept_due, "2026-07-04");
   const data = board(d, a, { period, projectId }),
-    id = data.rows[0].id;
+    id = data.rows.find((row) => row.module === "hr").id;
   const submit = (reasons) =>
     atomic(db, () => closeAct(d, a, { reasons }, id, "finalise", key()));
   assert.throws(() => submit({}), /Reasons/);
@@ -48,7 +48,9 @@ test("working days, independent finalisation, late escalation, provisional freez
     day = "2026-12-" + date;
     runClose(d, a, period);
   }
-  const row = board(d, a, { period, projectId: "NH44-B" }).rows[0];
+  const row = board(d, a, { period, projectId: "NH44-B" }).rows.find(
+    (item) => item.module === "hr",
+  );
   assert.equal(row.state, "Closed not final");
   assert.ok(
     row.alerts.some((x) => x.stage === "Director") &&
@@ -56,7 +58,9 @@ test("working days, independent finalisation, late escalation, provisional freez
       row.alerts.some((x) => x.stage === "Next level"),
   );
   assert.equal(
-    board(d, a, { period, projectId: "NH44-B" }).rows[0].hash,
+    board(d, a, { period, projectId: "NH44-B" }).rows.find(
+      (item) => item.module === "hr",
+    ).hash,
     row.hash,
   );
   atomic(db, () =>

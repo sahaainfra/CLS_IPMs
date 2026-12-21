@@ -6,7 +6,7 @@ import { allowed } from "./workFilters";
 
 import { PhotoField as PhotoPicker } from "../forms/capture";
 export { PhotoPicker };
-export function CodeScanner({ receive,t=(label)=>label }) {
+export function CodeScanner({ receive, t = (label) => label }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   async function submit(value) {
@@ -78,16 +78,17 @@ export function CodeScanner({ receive,t=(label)=>label }) {
   );
 }
 export function ScanPhotoSheet({
-  access,
-  attach,
-  scan,
-  openPage,
+  access = [],
+  attach = undefined,
+  scan = undefined,
+  openPage = undefined,
   t,
   actor,
-  records,
-  projects,
+  records = [],
+  projects = [],
   project,
   home,
+  record = null,
 }) {
   const [image, setImage] = useState(null);
   const [scanner, show] = useState(false);
@@ -109,10 +110,12 @@ export function ScanPhotoSheet({
           language={actor?.language}
           receive={setImage}
         />
-        <button onClick={() => show(true)}>
-          <ScanLine />
-          {t("Scan code")}
-        </button>
+        {!record && (
+          <button onClick={() => show(true)}>
+            <ScanLine />
+            {t("Scan code")}
+          </button>
+        )}
         <PhotoPicker
           gallery
           label={t("From gallery")}
@@ -142,7 +145,7 @@ export function ScanPhotoSheet({
               )}
               <SaveCapture
                 {...{ actor, image, t }}
-                record={null}
+                record={record}
                 projectId={site}
                 done={home}
               />
@@ -150,33 +153,38 @@ export function ScanPhotoSheet({
           )}
         </>
       )}
-      <button onClick={openPage}>{t("Open scanner page")}</button>
-      <h3>{t("Use the photo for")}</h3>
-      {scanTargets
-        .filter((entry) =>
-          actor
-            ? records.some(
-                (r) =>
-                  r.route === entry.route && (!site || r.projectId === site),
-              )
-            : allowed(entry, access),
-        )
-        .map(({ id, icon: Icon, labelKey, hintKey, route }) => (
-          <button
-            className="target"
-            key={id}
-            onClick={() => attach(route, image, site)}
-          >
-            <span className="iconTile">
-              <Icon />
-            </span>
-            <span>
-              <b>{t(labelKey)}</b>
-              <span className="muted">{t(hintKey)}</span>
-            </span>
-            <ChevronDown />
-          </button>
-        ))}
+      {!record && (
+        <>
+          <button onClick={openPage}>{t("Open scanner page")}</button>
+          <h3>{t("Use the photo for")}</h3>
+          {scanTargets
+            .filter((entry) =>
+              actor
+                ? records.some(
+                    (r) =>
+                      r.route === entry.route &&
+                      (!site || r.projectId === site),
+                  )
+                : allowed(entry, access),
+            )
+            .map(({ id, icon: Icon, labelKey, hintKey, route }) => (
+              <button
+                className="target"
+                key={id}
+                onClick={() => attach(route, image, site)}
+              >
+                <span className="iconTile">
+                  <Icon />
+                </span>
+                <span>
+                  <b>{t(labelKey)}</b>
+                  <span className="muted">{t(hintKey)}</span>
+                </span>
+                <ChevronDown />
+              </button>
+            ))}
+        </>
+      )}
       <p className="banner">
         <MapPin />
         {actor

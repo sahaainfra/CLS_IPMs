@@ -125,7 +125,7 @@ test("both routes enforce session, project and query validation", async () => {
     const response = await fetch(url, { headers });
     assert.equal(response.status, 200);
     const { data } = await response.json();
-    assert.equal(data.totals.needsYou, 17); // Two additional LVR-A pour requests
+    assert.equal(data.totals.needsYou, 18); // Two pour approvals and one separate batch plan
     if (data.items) assert.equal(data.items.filter((r) => r.docType === "RMC_POUR").length, 2);
     assert.equal(
       (data.items ?? data.work).filter((r) => r.docType === "PLANT_RECORD")

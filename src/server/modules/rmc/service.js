@@ -1,8 +1,9 @@
+import { rmcFlag, rmcView, recordLink } from "../../../shared/rmc.js";
 import { can } from "../../platform/authz/index.js";
 import { validProject } from "../../../shared/numbering.js";
 import { store, today } from "../updates/store.js";
 import { isEnabled } from "../core/flags.js";
-import { check } from "../eng/validators.js";
+import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 
 const enabled = (deps, actor) =>
@@ -32,9 +33,42 @@ export function scope(
   );
   return s;
 }
+export const homeEnabled = (d, c) =>
+  enabled(d, { companyId: c }) && isEnabled(d.db, rmcFlag, d.config.mode, c);
+export const sources = {
+  waiting: "rmc_pours",
+  concrete: "rmc_batches",
+  mixers: "rmc_tickets",
+};
+export function source(s, id) {
+  if (!valid(id)) return;
+  for (const [key, table] of Object.entries(sources)) {
+    const row = s.find(table, id);
+    if (row) return { key, row };
+  }
+}
+function fileRule(d, a, id) {
+  const row = source(store(d, a), id);
+  if (!row || !homeEnabled(d, a.companyId)) return null;
+  const projectId = row.row.project_id;
+  const canView = can(a, rmcView, { projectId });
+  return {
+    projectId,
+    name: row.row.source_code,
+    link: recordLink(row.key, projectId, id),
+    canView,
+    canAttach: canView && can(a, "core.file.attach", { projectId }),
+    canRemove: false,
+    attachmentKinds: ["PROOF"],
+  };
+}
 export function withRmc(deps) {
   return {
     ...deps,
+    fileResolvers: {
+      ...deps.fileResolvers,
+      rmc_record: (a, id) => fileRule(deps, a, id),
+    },
     workflowResolvers: {
       ...deps.workflowResolvers,
       RMC_POUR: {
@@ -102,6 +136,7 @@ export function readRegister(deps, actor, { projectId, day: selected }) {
     `JOIN wf_instances w ON w.company_id=r.company_id AND w.project_id=r.project_id AND w.doc_type='RMC_POUR' AND w.doc_id=r.id AND w.deleted_at IS NULL`,
   ).map((r) => ({ ...r, ...pourProgress(r) }));
   const batches = rows("rmc_batches", "", "", "AND r.day=?", day).map((r) => {
+    delete r.cost_paise;
     const overLimit = Math.abs(r.cement_variance_milli) > r.limit_milli;
     return {
       ...r,

@@ -44,9 +44,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 75);
+  assert.equal(migrateUp(db).length, 76);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 75);
+  assert.equal(migrationCount(db), 76);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +55,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 75);
+  assert.equal(migrateUp(db).length, 76);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -87,7 +87,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.hr.p0702"},
       {flag:"ff.ui.p0313"},
       ...hr,
-      {flag:"ff.pay.p2402"}, {flag:"ff.mdm.register"}, {flag:"ff.rmc.register"}, {flag:"ff.plant.register"},
+      {flag:"ff.pay.p2402"}, {flag:"ff.mdm.register"}, {flag:"ff.rmc.p2002"}, {flag:"ff.rmc.register"}, {flag:"ff.plant.register"},
       {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},
       {flag:"ff.mdm.p0603"},
       {flag:"ff.mdm.p0602"},
@@ -143,6 +143,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    6 + // Six assigned batching records
     311 + // Two batching users, numbered pours, approval actions, batches and tickets
     11 + // Approved warranty and two plans
     41 + // Eight typed equipment classes, 33 additional machine links
@@ -215,7 +216,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 75 },
+    data: { status: "ok", db: "ok", migrations: 76 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

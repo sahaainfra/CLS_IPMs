@@ -12,6 +12,7 @@ const projectId = "LVR-A",
   key = () => crypto.randomUUID();
 import {
   propose,
+  staffLink,
   activate,
   returnCovers,
   coverBoard,
@@ -23,11 +24,22 @@ test("cover acceptance, scoped duty transfer, approval delegation, return and ab
   const d = { ...deps, clock: () => now },
     day = today(d),
     a = actor("ramesh.p"),
-    sub = actor("kiran.j"),
+    sub = actor("mahesh.r"),
     s = store(d, a);
   const request = (b) =>
     atomic(db, () => propose(d, a, projectId, a.userId, "req", day, day, b));
   assert.throws(() => request({}), /cover/);
+  const denied = actor("kiran.j");
+  const pending = request({ cover: denied.userId });
+  assert.throws(
+    () =>
+      atomic(db, () => {
+        coverAct(d, denied, { id: pending, projectId, action: "accept" });
+        activate(d, a, s.find("hr_covers", pending));
+      }),
+    /Cover lacks access to Slab 11, Tower B/,
+  );
+  assert.equal(s.find("hr_covers", pending).state, "Requested");
   const id = request({ cover: sub.userId });
   atomic(db, () => {
     coverAct(d, sub, { id, projectId, action: "accept" });
@@ -60,6 +72,20 @@ test("a leave draft shows the handover in the live protocol and waits for accept
   const hr = await login("suresh.k"),
     pm = await login("ramesh.p"),
     pay = await login("swathi.g");
+  // Give this employee work independently of the previous test's return summary.
+  const manager = actor("ramesh.p");
+  atomic(db, () =>
+    store(deps, manager).assign(
+      "leave-handover",
+      staffLink(deps, manager, projectId, "E1003"),
+      projectId,
+      "hr",
+      "Check attendance",
+      "Review site register",
+      "2027-02-10",
+      "/hr/cover",
+    ),
+  );
   const employee = (await hr("hr/leave?projectId=LVR-A")).employees.find(
     (r) => r.code === "E1003",
   );

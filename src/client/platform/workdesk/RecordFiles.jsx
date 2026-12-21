@@ -24,7 +24,7 @@ function Purpose({ t, value, change, all = false }) {
     </label>
   );
 }
-function Sheet({ children, close, label, busy = false }) {
+export function Sheet({ children, close, label, busy = false }) {
   const dialog = useRef(null);
   useEffect(() => {
     dialog.current.showModal();

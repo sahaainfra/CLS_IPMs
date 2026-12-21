@@ -1,4 +1,4 @@
-import { FileText, Fuel } from "lucide-react";
+import { FileText, Fuel, TriangleAlert } from "lucide-react";
 import { machineIcon } from "./machineIcon";
 import { CONSTRUCTION_GLYPHS } from "./construction-icons";
 import { iconMap } from "./icon-map";
@@ -8,7 +8,7 @@ export function MachineBadge({
   size = 40,
   icon = machineIcon(machine),
 }) {
-  const Symbol = { FileText, Fuel }[icon];
+  const Symbol = { FileText, Fuel, TriangleAlert }[icon];
   return (
     <span
       className={"machineBadge badge" + size}
