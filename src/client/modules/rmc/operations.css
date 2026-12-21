@@ -1,0 +1,340 @@
+.rmcOps
+  :is(
+    section,
+    article,
+    form,
+    div,
+    label,
+    span,
+    button,
+    small,
+    h1,
+    h2,
+    h3,
+    dd,
+    dt
+  ) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rmcOps :is(button, input, select, summary) {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  height: auto;
+}
+.rmcOps :is(input, select) {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 8px;
+}
+.rmcOps label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+.rmcOps summary {
+  cursor: pointer;
+  padding: var(--panel-inset) 0;
+  color: var(--brand-primary-text);
+  font-weight: 600;
+}
+.rmcOps :is(.chips, .heading),
+.rmcFilters,
+.rmcSteps,
+.rmcSummary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rmcOps .heading,
+.rmcSummary {
+  justify-content: space-between;
+}
+.rmcOps :is(h1, h2, h3, p, dl, dd) {
+  margin: 0;
+}
+.rmcOps h1 {
+  font-size: 1.36rem;
+}
+.rmcOps h2 {
+  font-size: 1.1rem;
+}
+.rmcOps h3 {
+  font-size: 1rem;
+}
+.rmcOps .chips button {
+  padding: 8px 12px;
+}
+.rmcOps button[aria-pressed="true"],
+.rmcOps .workRow[aria-current="true"],
+.rmcPath {
+  background: var(--brand-primary-tint);
+  color: var(--ink);
+  border-color: var(--brand-primary);
+}
+.rmcFilters > input,
+.rmcFilters > label {
+  flex: 1 1 170px;
+  max-width: 340px;
+}
+.rmcPath,
+.rmcWarning {
+  border-radius: 10px;
+  padding: var(--panel-inset);
+}
+.rmcWarning {
+  background: color-mix(
+    in oklch,
+    oklch(from var(--brand-primary) l c 92) 40%,
+    var(--surface)
+  );
+  border-inline-start: 4px solid oklch(from var(--brand-primary) l c 92);
+}
+.rmcSteps {
+  font-size: 0.8rem;
+  padding: 6px 12px 10px;
+  color: var(--muted);
+}
+.rmcGrid,
+.rmcPanels,
+.rmcLanes,
+.rmcMachines,
+.rmcFacts {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.rmcGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-items: end;
+}
+.rmcFacts,
+.rmcMachines {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 8px;
+}
+.rmcFacts div,
+.rmcProof {
+  background: var(--bg-hover);
+  padding: 10px;
+  border-radius: 8px;
+}
+.rmcFacts dt,
+.rmcGrid small,
+.rmcMachines small,
+.rmcLanes small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+.rmcFacts dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rmcGrid .full {
+  grid-column: 1/-1;
+}
+.rmcOps .workRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 33%);
+  gap: 8px;
+  padding: var(--panel-inset);
+  text-align: left;
+}
+.rmcOps .workRow > span {
+  display: grid;
+  gap: 5px;
+  align-content: center;
+}
+.rmcOps .workRow > span + span {
+  justify-items: end;
+  text-align: right;
+}
+.rmcOps .status {
+  height: auto;
+  display: inline-block;
+}
+.rmcOps .workRow b:before {
+  content: "";
+  display: inline-block;
+  background: var(--brand-primary);
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+}
+.rmcPanels {
+  align-items: start;
+}
+.rmcQueue h2,
+.rmcQueue p {
+  padding: var(--panel-inset);
+}
+.rmcRequest {
+  border-top: 1px solid var(--line);
+}
+.rmcPlan {
+  scroll-margin-top: 80px;
+}
+.rmcMachines button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  padding: 8px;
+}
+.rmcMachines button:disabled {
+  opacity: 1;
+}
+.rmcBoard {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.rmcLanes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 8px;
+}
+.rmcLanes .panel {
+  padding: 8px;
+  background: var(--bg-hover);
+}
+.rmcLanes h3 {
+  font-size: 0.9rem;
+  margin: 4px 0 8px;
+}
+.rmcOps .rmcTruck {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 8px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+.rmcOps .rmcTruck.overdue {
+  border: 2px solid var(--error);
+}
+.rmcTruck.overdue strong,
+.rmcOps [role="alert"] {
+  color: var(--error);
+}
+#batchPlan {
+  scroll-margin-top: 84px;
+}
+@media (min-width: 950px) {
+  .rmcPanels {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  }
+}
+@media (max-width: 540px) {
+  .rmcOps .rmcGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rmcOps .rmcLanes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rmcOps .chips button {
+    flex: 1 1 auto;
+  }
+  .rmcOps .heading h1 {
+    width: 100%;
+  }
+  .rmcOps .rmcFilters input {
+    flex: 1 1 140px;
+  }
+  .rmcOps .chips {
+    gap: 6px;
+  }
+}
+.rmcOps .rmcFilters > select {
+  width: auto;
+  flex: 1 1 130px;
+  max-width: 210px;
+}
+.rmcEntry .phoneAction {
+  display: flex;
+  justify-content: flex-end;
+}
+.rmcEntry .phoneAction button {
+  min-height: 48px;
+}
+.rmcEntry .phoneAction .chips {
+  pointer-events: auto;
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 6px;
+}
+.rmcEntry .rmcGrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .rmcEntry .rmcGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.rmcSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--page-inset);
+  align-items: start;
+}
+.rmcSplit .rmcDetail {
+  position: sticky;
+  top: 76px;
+}
+.rmcOps.stack,
+.rmcOps .stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--section-gap);
+}
+.rmcOps .rmcSteps {
+  border-bottom: 1px solid var(--edge);
+}
+.rmcOps .rmcSummary b {
+  font-size: 1.08rem;
+}
+.rmcOps .rmcProof small {
+  margin-top: 6px;
+}
+.rmcOps .rmcDetail .rmcMeta {
+  color: var(--muted);
+}
+.rmcOps .rmcTruck strong {
+  font-weight: 600;
+}
+.rmcOps .rmcSplit .rmcDetail {
+  max-height: calc(100dvh - 110px);
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.rmcOps .rmcPath ol {
+  margin: 6px 0;
+  padding-inline-start: 24px;
+}
+.rmcOps .rmcPath li {
+  padding-block: 2px;
+}
+.rmcOps .rmcRequest .workRow {
+  border-bottom: none;
+}
+.rmcOps .rmcLanes .panel {
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .rmcOps .rmcFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rmcOps .rmcEntry .phoneAction .chips {
+    width: 100%;
+  }
+}

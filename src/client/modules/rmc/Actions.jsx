@@ -24,6 +24,18 @@ export function Actions({ row, actor, follow, t, saved, confirm }) {
   }
   return (
     <>
+      {row.receive && (
+        <button
+          onClick={() =>
+            follow(
+              "/rmc/receipt?" +
+                new URLSearchParams({ project: row.project, id: row.id }),
+            )
+          }
+        >
+          {t("Receive truck")}
+        </button>
+      )}
       {row.next && (
         <button className="primary" onClick={() => follow(row.next)}>
           {t("Next step")}

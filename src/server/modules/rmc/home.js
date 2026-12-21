@@ -14,29 +14,9 @@ import { runClose } from "../updates/close.js";
 import { assignment } from "../ui/repository.js";
 import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
-import { homeEnabled, readRegister, source } from "./service.js";
+import { readRegister, source } from "./service.js";
 
-function context(deps, actor, projectId) {
-  check(actor?.userId, 401, "Sign in required");
-  check(homeEnabled(deps, actor.companyId), 404, "Plant unavailable");
-  check(
-    projectId === "all" || validProject(projectId),
-    422,
-    "Choose a project",
-  );
-  const s = store(deps, actor);
-  const available = s
-    .all(
-      "SELECT code AS id, code, name FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
-      s.c,
-    )
-    .filter((p) => can(actor, rmcView, { projectId: p.code }));
-  const projects = available.filter(
-    (p) => projectId === "all" || p.code === projectId,
-  );
-  check(projects.length, 403, "Plant access denied");
-  return { deps, actor, s, available, projects };
-}
+import { context } from "./scope.js";
 const format = (n) => n.toLocaleString("en-IN", { maximumFractionDigits: 3 });
 const volume = (r) => format(r.quantity_milli / 1000) + " m³";
 const formulas = {
@@ -56,7 +36,9 @@ function filterRows(g, key) {
     case "mixers":
       return [
         ...new Map(
-          g.tickets.filter((r) => !r.returned_at).map((r) => [r.mixer, r]),
+          g.tickets
+            .filter((r) => !r.returned_at && r.state !== "cancelled")
+            .map((r) => [r.mixer, r]),
         ).values(),
       ];
     case "overLimit":
@@ -142,6 +124,10 @@ function item(ctx, r, key, allowedActions, task) {
     state: r.state,
     number: r.number,
     code: r.source_code,
+    receive:
+      !!r.mixer &&
+      isEnabled(deps.db, "ff.rmc.p2005", deps.config.mode, s.c) &&
+      can(actor, "rmc.ticket.receive", { projectId: project }),
     grade: r.grade,
     quantityMilli: r.quantity_milli,
     permission: rmcView,
@@ -153,7 +139,8 @@ function item(ctx, r, key, allowedActions, task) {
     canPhoto: files && can(actor, "core.file.attach", { projectId: project }),
     canRemind: !done && ownerId !== s.me,
     next: allowedActions.has(id)
-      ? "/work/approvals?" + new URLSearchParams({ project, id, q: "RMC_POUR" })
+      ? "/work/approvals?" +
+        new URLSearchParams({ project, id, q: r.doc_type ?? "RMC_POUR" })
       : null,
   };
 }
@@ -166,7 +153,7 @@ function actions({ deps, actor, s }, code) {
   return new Set(
     workflow(deps)
       .homeItems(actor, "waiting", code)
-      .filter((r) => r.docType === "RMC_POUR")
+      .filter((r) => ["RMC_POUR", "RMC_REQUISITION"].includes(r.docType))
       .map((r) => r.docId),
   );
 }
@@ -181,7 +168,7 @@ function weekly(s, groups) {
       new Map(
         s
           .all(
-            "SELECT day,SUM(quantity_milli) AS n FROM rmc_batches WHERE company_id=? AND project_id=? AND day BETWEEN ? AND ? AND deleted_at IS NULL GROUP BY day",
+            "SELECT day,SUM(quantity_milli) AS n FROM rmc_batches WHERE COALESCE(approval,'APPROVED')='APPROVED' AND company_id=? AND project_id=? AND day BETWEEN ? AND ? AND deleted_at IS NULL GROUP BY day",
             s.c,
             g.projectId,
             first,
@@ -301,7 +288,12 @@ export function rmcHome(deps, actor, projectId = "all", launch = false) {
             value: amounts.reduce((a, b) => a + b, 0) / scale,
             formula: formulas[key],
             permission: rmcView,
-            link: pathFor(key) + "?q=" + key + "&project=" + projectId,
+            link:
+              (key === "waiting" ? "/rmc/control" : pathFor(key)) +
+              "?q=" +
+              key +
+              "&project=" +
+              projectId,
           };
         });
         const chips = ["all", "late", "waiting", "done"].map((key) => ({

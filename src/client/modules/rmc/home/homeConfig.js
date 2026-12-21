@@ -25,7 +25,7 @@ export const homeConfig = {
     ...m,
     key,
     labelKey: m.label,
-    to: pathFor(key),
+    to: key==='waiting'?'/rmc/control':pathFor(key),
     query: key,
     permission: rmcView,
   })),

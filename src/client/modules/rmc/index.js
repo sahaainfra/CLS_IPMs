@@ -1,18 +1,22 @@
 import { lazy } from "react";
-import { rmcFlag, rmcView, metrics, pathFor } from "../../../shared/rmc";
-const register = lazy(() => import("./Register"));
-const gate = { permission: rmcView, flag: rmcFlag, icon: "folder" };
+import { rmcFlag } from "../../../shared/rmc";
+import { pages } from "../../../shared/rmcPages";
+const Page = lazy(() => import("./Operations"));
 export const rmcPages = [
   {
-    ...gate,
+    permission: "rmc.requisition.view",
+    flag: rmcFlag,
+    icon: "folder",
     path: "/rmc/home",
     label: "Plant home",
     Page: lazy(() => import("./home/RmcHomePage")),
   },
-  ...Object.keys(metrics).map((key) => ({
-    ...gate,
-    path: pathFor(key),
-    label: metrics[key].label,
-    Page: register,
+  ...pages.map(({ path, label, permission, flag }) => ({
+    path,
+    label,
+    permission,
+    flag,
+    icon: "folder",
+    Page,
   })),
 ];

@@ -103,9 +103,261 @@ export function seedRmcRows(db, config = loadConfig(process.env)) {
           ownerId: waiting ? "CLS:srinu.m" : maker.userId,
         });
       }
-      const tracked=lake?[["waiting","SL-11B"],["mixers","DT-0412"],["waiting","PR-12"]]:
-        [["waiting","PC-P7"],["concrete","B-2291"],["mixers","DT-0398"]];
-      for(const [kind,code] of tracked) api.track(kind,code);
+      const tracked = lake
+        ? [
+            ["waiting", "SL-11B"],
+            ["mixers", "DT-0412"],
+            ["waiting", "PR-12"],
+          ]
+        : [
+            ["waiting", "PC-P7"],
+            ["concrete", "B-2291"],
+            ["mixers", "DT-0398"],
+          ];
+      for (const [kind, code] of tracked) api.track(kind, code);
+      operations(deps, maker, projectId, grade, pm);
     }
   });
+}
+
+import {
+  access,
+  documents,
+  save,
+  needs,
+} from "../../src/server/modules/rmc/operations.js";
+import { assignMachines, fleet } from "../../src/server/modules/rmc/plan.js";
+import { logEvent } from "../../src/server/modules/rmc/delivery.js";
+
+function operations(deps, maker, p, grade, pm) {
+  const lake = p === "LVR-A",
+    s = store(deps, maker),
+    flow = workflow(deps),
+    prefix = s.c + ":" + p + ":rmc:";
+  if (s.find("rmc_plants", prefix + "plants")) return;
+  provision(deps.db, {
+    company: s.c,
+    name: "Deepa S",
+    login: "deepa.s",
+    mobile: null,
+    role: "QCE",
+    projects: [p],
+    password: deps.config.password,
+  });
+  function approved(key, fields, suffix = "") {
+    const request = key === "requisitions",
+      id = prefix + key + suffix;
+    const actor = request
+      ? s.person(lake ? "CLS:kiran.j" : "CLS:gopal.k")
+      : maker;
+    save(
+      access(deps, actor, key, p, documents[key][2]),
+      { ...fields, submit: true },
+      id,
+    );
+    for (const signer of request
+      ? ["deepa.s", pm, "gopal.r"]
+      : [pm, "mahesh.r"]) {
+      const user = s.person("CLS:" + signer),
+        task = flow.protocol(user, { docType: documents[key][1], docId: id });
+      flow.transition(
+        user,
+        task.taskId,
+        "act",
+        { action: "approve" },
+        id + "-" + signer,
+      );
+    }
+    return id;
+  }
+  const plantId = approved("plants", {
+    name: lake ? "Lakeview · Yard 1" : "NH-44 · East yard",
+    mixer: "7",
+    output: lake ? "60" : "90",
+  });
+  const mix = {};
+  for (const m of lake ? ["M30", "M40"] : ["M35", "M30"]) {
+    mix[m] = approved(
+      "mix-designs",
+      {
+        grade: m,
+        cement: m === "M30" ? "350" : m === "M35" ? "380" : "420",
+        stone20: "680",
+        stone10: "420",
+        sand: "760",
+        admixture: "3.5",
+      },
+      m,
+    );
+    approved(
+      "transfer-rates",
+      { day: "2026-12-01", grade: m, rate: m === "M30" ? "4800" : "5250" },
+      m,
+    );
+  }
+  if (lake) {
+    const pump = s.find("plant_profiles", s.c + ":" + p + ":machine:CP-1");
+    s.save("plant_profiles", { capacity: "60 m³/h" }, pump);
+  }
+  const mixerTags = lake
+    ? ["04", "10", "11", "12"]
+    : ["05", "10", "11", "12", "13"];
+  for (const [i, tag] of [...mixerTags, ...(lake ? [] : ["14"])].entries()) {
+    const m = s.one(
+      "SELECT * FROM plant_machines WHERE company_id=? AND project_id=? AND site_tag=?",
+      s.c,
+      p,
+      "EQ-" + tag,
+    );
+    const pump = i === mixerTags.length,
+      name = pump ? "Concrete pump" : "Transit mixer";
+    s.save(
+      "plant_machines",
+      {
+        name,
+        fleet_no: pump
+          ? "CP-2"
+          : "TM-" +
+            (i === mixerTags.length - 1
+              ? lake
+                ? 10
+                : 11
+              : (lake ? 3 : 6) + i),
+      },
+      m,
+    );
+    s.save(
+      "plant_machine_units",
+      { class_item_id: s.c + ":ITM-0" + (lake ? 3505 : pump ? 5986 : 5985) },
+      s.find("plant_machine_units", m.id),
+    );
+    s.save(
+      "plant_profiles",
+      { category: name, capacity: pump ? "60 m³/h" : "7 m³" },
+      s.find("plant_profiles", m.id),
+    );
+  }
+  const g = access(deps, maker, "requisitions", p);
+  const siteId = s.one(
+    "SELECT id FROM proj_sites WHERE company_id=? AND project_id=?",
+    s.c,
+    p,
+  ).id;
+  const rows = (table) =>
+    s.all(
+      "SELECT * FROM " +
+        table +
+        " WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY source_code",
+      s.c,
+      p,
+    );
+  const connect = {
+    plant_id: plantId,
+    site_id: siteId,
+    placement: "Pump",
+    slump_milli: 110000,
+  };
+  const ids = fleet(g, { project_id: p, day, id: "new" }).map((m) => m.id);
+  const pick = (r) => assignMachines(g, r, ids);
+  for (const r of rows("rmc_pours")) {
+    const active = r.source_code === "PC-P7";
+    s.save(
+      "rmc_pours",
+      {
+        ...connect,
+        mix_id: mix[r.grade],
+        pour_time: r.pour_time || "09:30",
+        production_state: active ? "IN_PROGRESS" : "PENDING",
+        equipment_id: active ? pick(r) : null,
+        slot: active ? "08:30" : null,
+      },
+      r,
+    );
+  }
+  const request = {
+    plantId,
+    siteId,
+    placement: "Pump",
+    slump: "110",
+    time: "08:00",
+    quantity: "36",
+    day: "2026-12-30",
+    location: lake ? "Podium · East ramp" : "Approach slab · East",
+    mixId: mix.M30,
+  };
+  const planned = approved("requisitions", request);
+  const next = s.find("rmc_pours", planned);
+  s.save("rmc_pours", { equipment_id: pick(next) }, next);
+  const pourId = lake
+    ? approved(
+        "requisitions",
+        { ...request, day, quantity: "186", location: "Raft · Block A" },
+        "raft",
+      )
+    : rows("rmc_pours").find((r) => r.source_code === "PC-P7").id;
+  if (lake) {
+    const r = s.find("rmc_pours", pourId);
+    s.save(
+      "rmc_pours",
+      { equipment_id: pick(r), production_state: "IN_PROGRESS", slot: "08:00" },
+      r,
+    );
+  }
+  const batches = rows("rmc_batches");
+  for (const [i, r] of batches.entries()) {
+    const actual = needs(
+      s.find("rmc_mix_designs", mix[r.grade]),
+      r.quantity_milli,
+    );
+    actual.cement += Math.round(
+      (actual.cement * r.cement_variance_milli) / 100000,
+    );
+    s.save(
+      "rmc_batches",
+      {
+        plant_id: plantId,
+        pour_id: pourId,
+        mix_id: mix[r.grade],
+        actual_json: JSON.stringify(actual),
+        material_milli: Object.values(actual).reduce((n, v) => n + v, 0),
+        cost_paise:
+          i === batches.length - 1
+            ? null
+            : Math.round(((lake ? 412000 : 445000) * r.quantity_milli) / 1000),
+      },
+      r,
+    );
+  }
+  const machines = fleet(g, s.find("rmc_pours", pourId));
+  for (const [i, r] of rows("rmc_tickets").entries()) {
+    const m = machines.find((m) => m.truckNo === r.mixer);
+    const onSite = !lake && i === 0,
+      pouring = i === 1,
+      left = i !== 2;
+    const at = (time) => day + "T" + time + ":00.000Z";
+    const times = {
+      DISPATCHED: at("04:50"),
+      DEPARTED: left ? at("05:00") : null,
+      ARRIVED: onSite ? at("05:38") : pouring ? at("06:05") : null,
+      UNLOAD_START: pouring ? at("06:20") : null,
+    };
+    for (const [k, t] of Object.entries(times)) if (t) logEvent(s, r, k, t);
+    s.save(
+      "rmc_tickets",
+      {
+        plant_id: plantId,
+        pour_id: pourId,
+        batch_id: batches[i].id,
+        equipment_id: m.id,
+        truck_no: m.truckNo,
+        driver: m.driver,
+        state: times.ARRIVED ? "ARRIVED" : "DISPATCHED",
+        departed_at: times.DEPARTED,
+        arrived_at: times.ARRIVED,
+        unload_start: times.UNLOAD_START,
+        at_site_minutes: pouring ? 25 : r.at_site_minutes,
+      },
+      r,
+    );
+  }
 }

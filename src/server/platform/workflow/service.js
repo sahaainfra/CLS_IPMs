@@ -71,6 +71,17 @@ export function workflow(deps) {
     return d;
   }
   function protocol(actor, doc) {
+    if(doc?.preview==="1"){
+      const projectId=doc.projectId;
+      authorize(actor,"protocol.view",projectId);
+      const resolver=Object.hasOwn(workflowResolvers,doc.docType)&&workflowResolvers[doc.docType];
+      check(resolver?.canPreview?.(actor,projectId),403,"Preview unavailable");
+      const def=activeDefinition(actor.companyId,resolver.chain);
+      const draft={company_id:actor.companyId,project_id:projectId,amount:0,id:"preview",cycle:1,submitted_by:actor.userId};
+      return {generatedBy:{name:actor.name},steps:steps(def.id).filter(st=>applies(st,{amount:0,money:false})).map(st=>({
+        label:st.label,names:repo.candidates(draft,st,now()).map(u=>u.name)
+      }))};
+    }
     const [type, id] = parseDocument(doc);
     authorize(actor);
     const row = one(

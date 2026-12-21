@@ -14,7 +14,7 @@ registerCloseItem({
   check(period, project, { db, c }) {
     const batches = db
       .prepare(
-        "SELECT source_code,quantity_milli,material_milli,cost_paise,cement_variance_milli,limit_milli FROM rmc_batches WHERE company_id=? AND project_id=? AND day LIKE ? AND deleted_at IS NULL ORDER BY source_code",
+        "SELECT source_code,quantity_milli,material_milli,cost_paise,cement_variance_milli,limit_milli FROM rmc_batches WHERE COALESCE(approval,'APPROVED')='APPROVED' AND company_id=? AND project_id=? AND day LIKE ? AND deleted_at IS NULL ORDER BY source_code",
       )
       .all(c, project, period + "-%");
     const lines = [];

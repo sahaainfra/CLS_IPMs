@@ -363,3 +363,12 @@ The single Plant menu entry now opens `/rmc/home`. The shell redirects old `/bat
 ### Batching Plant 089
 
 GET /api/v1/rmc/register?projectId=LVR-A reads the project register with rmc.register.view under ff.rmc.register. The optional day selects the batch and dispatch date. The demo defaults to the latest batch date, live installations to today in India. RMC_POUR uses STANDARD_PROJECT_NO_MONEY. BPIC is the Batching Plant In-charge. The RMC, BAT and DC series issue numbers under rmc.batch.create. External references such as B-2291 and DT-0398 are kept separately as source_code.
+
+### 091–094 · Batching plant operations
+
+- The control room and eleven registers are listed in `src/shared/rmcPages.js`. The service root is `/api/v1/rmc`. Use `/rmc/home` for the dashboard and `/rmc/control` for planning. Legacy KPI drill-downs retain their query filters. The waiting KPI selects the approval chip in Control.
+- Concrete requisitions use `rmc_pours` and the CRQ series. `RMC_REQUISITION` records site submission and resolves QC, PM and Plant via the workflow matrix. Pre-existing `RMC_POUR` records retain their original approval history. Only approved requests can receive machine allocations or be released.
+- `rmc_pour_machines` stores the selection. The first selected mixer populates the request's `equipment_id`. Tickets preserve their actual mixer, driver and `truck_no`. TMX and CPM come from the Machinery class link. The plan uses integer thousandths per m³ and plant output per hour.
+- `rmc_batches` is the source of consumption and unit cost. Approved batch charges emit `rmc.batch.approved` for Accounts. `rmc_rates` stores approved effective dates and paise per m³. Report keys use the rmc- prefix with the shared plant print chain.
+- `rmc_tickets` and `rmc_ticket_events` drive the five normal lanes and conditional rejection lane. `rmc_ticket:<id>` resolves a receipt QR. Proof kinds TICKET and POUR both require DELIVERY. Earlier dashboard proof remains under `rmc_record`.
+- Project access uses `rmc.requisition.view`, `rmc.ticket.view`, `rmc.register.view` and `rmc.cost.view`. Site users get a delivery summary on the launchpad and Plant home. The general register remains restricted.

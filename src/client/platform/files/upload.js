@@ -31,6 +31,15 @@ export async function request(
   return response.json();
 }
 export async function sendFile(item) {
+  if (item.rmc) {
+    const {key,owner,rmc:{path,method,body,photos}}=item;
+    const values={...body};
+    for(const [name,attachment] of Object.entries(photos)){
+      const file=await sendFile({...attachment,key:key+"-"+name,owner});
+      values[name]=file.id;
+    }
+    return api(path,{method,key,owner,body:values});
+  }
   if (item.master) {
     const {
       key,

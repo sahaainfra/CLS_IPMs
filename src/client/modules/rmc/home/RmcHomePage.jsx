@@ -1,3 +1,4 @@
+import Operations from "../Operations";
 import { useState } from "react";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
 import { MachineBadge } from "../../../platform/design/MachineBadge";
@@ -8,6 +9,8 @@ import "../rmc.css";
 export default function RmcHomePage(props) {
   const [saved, confirm] = useState(null);
   const t = rmcText(props.actor.language);
+  if (!props.actor.permissions.includes("rmc.register.view"))
+    return <Operations {...props} siteHome />;
   return (
     <div className={"rmcHome" + (props.route.id ? "" : " folded")}>
       <ScopedHome
@@ -31,6 +34,23 @@ export default function RmcHomePage(props) {
           ),
         }}
       />
+      <nav className="chips">
+        {[
+          ["control", "Plant control room"],
+          ["requisitions", "Concrete Requisitions"],
+          ["receipt", "Receive truck"],
+        ].map(
+          ([key, label]) =>
+            props.hasPath("/rmc/" + key) && (
+              <button
+                key={key}
+                onClick={() => props.go("/rmc/" + key, "All", "", props.scope)}
+              >
+                {t(label)}
+              </button>
+            ),
+        )}
+      </nav>
     </div>
   );
 }

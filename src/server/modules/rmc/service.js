@@ -1,40 +1,11 @@
-import { rmcFlag, rmcView, recordLink } from "../../../shared/rmc.js";
+import { rmcView, recordLink } from "../../../shared/rmc.js";
 import { can } from "../../platform/authz/index.js";
-import { validProject } from "../../../shared/numbering.js";
 import { store, today } from "../updates/store.js";
-import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 
-const enabled = (deps, actor) =>
-  isEnabled(deps.db, "ff.rmc.register", deps.config.mode, actor.companyId);
-export function scope(
-  deps,
-  actor,
-  projectId,
-  permission = "rmc.register.view",
-) {
-  check(enabled(deps, actor), 404, "Batching plant unavailable");
-  check(validProject(projectId), 422, "Choose a project");
-  check(
-    can(actor, permission, { projectId }),
-    403,
-    "Batching plant access denied",
-  );
-  const s = store(deps, actor);
-  check(
-    s.one(
-      "SELECT 1 FROM proj_projects WHERE company_id=? AND code=? AND deleted_at IS NULL",
-      actor.companyId,
-      projectId,
-    ),
-    403,
-    "Project access denied",
-  );
-  return s;
-}
-export const homeEnabled = (d, c) =>
-  enabled(d, { companyId: c }) && isEnabled(d.db, rmcFlag, d.config.mode, c);
+import { homeEnabled, scope } from "./scope.js";
+export { scope, homeEnabled };
 export const sources = {
   waiting: "rmc_pours",
   concrete: "rmc_batches",
@@ -62,21 +33,24 @@ function fileRule(d, a, id) {
     attachmentKinds: ["PROOF"],
   };
 }
+import { resolvers, ticketFile } from "./operations.js";
 export function withRmc(deps) {
   return {
     ...deps,
     fileResolvers: {
       ...deps.fileResolvers,
+      rmc_ticket: (a, id) => ticketFile(deps, a, id),
       rmc_record: (a, id) => fileRule(deps, a, id),
     },
     workflowResolvers: {
       ...deps.workflowResolvers,
+      ...resolvers(deps),
       RMC_POUR: {
         chain: "STANDARD_PROJECT_NO_MONEY",
         canView(a, id, projectId) {
           return (
-            enabled(deps, a) &&
-            can(a, "rmc.register.view", { projectId }) &&
+            homeEnabled(deps, a.companyId) &&
+            can(a, "rmc.requisition.view", { projectId }) &&
             store(deps, a).find("rmc_pours", id)?.project_id === projectId
           );
         },
@@ -99,6 +73,10 @@ function pourProgress(r) {
   };
 }
 function ticketProgress(r) {
+  if (r.state === "CANCELLED")
+    return { step: "Dispatched", state: "cancelled" };
+  if (r.state === "RECEIVED" || r.state === "REJECTED")
+    return { step: "Received", state: r.state.toLowerCase() };
   if (r.returned_at) return { step: "Returned", state: "returned" };
   if (r.at_site_minutes === null)
     return { step: "Dispatched", state: "on the way" };
@@ -112,7 +90,7 @@ export function readRegister(deps, actor, { projectId, day: selected }) {
   const snapshot =
     deps.config.demo &&
     s.one(
-      "SELECT MAX(day) AS day FROM rmc_batches WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+      "SELECT MAX(day) AS day FROM rmc_batches WHERE COALESCE(approval,'APPROVED')='APPROVED' AND company_id=? AND project_id=? AND deleted_at IS NULL",
       actor.companyId,
       projectId,
     )?.day;
@@ -129,14 +107,21 @@ export function readRegister(deps, actor, { projectId, day: selected }) {
     );
   const pours = rows(
     "rmc_pours",
-    `,w.status as approval,
+    `,w.doc_type,w.status as approval,
        (SELECT t.role FROM wf_tasks t WHERE t.company_id=w.company_id
           AND t.instance_id=w.id AND t.cycle=w.cycle AND t.action IS NULL
           AND t.deleted_at IS NULL ORDER BY t.seq LIMIT 1) AS reviewer`,
-    `JOIN wf_instances w ON w.company_id=r.company_id AND w.project_id=r.project_id AND w.doc_type='RMC_POUR' AND w.doc_id=r.id AND w.deleted_at IS NULL`,
+    `JOIN wf_instances w ON w.company_id=r.company_id AND w.project_id=r.project_id AND w.doc_type IN ('RMC_POUR','RMC_REQUISITION') AND w.doc_id=r.id AND w.deleted_at IS NULL`,
   ).map((r) => ({ ...r, ...pourProgress(r) }));
-  const batches = rows("rmc_batches", "", "", "AND r.day=?", day).map((r) => {
+  const batches = rows(
+    "rmc_batches",
+    "",
+    "",
+    "AND COALESCE(r.approval,'APPROVED')='APPROVED' AND r.day=?",
+    day,
+  ).map((r) => {
     delete r.cost_paise;
+    delete r.approval;
     const overLimit = Math.abs(r.cement_variance_milli) > r.limit_milli;
     return {
       ...r,
@@ -159,7 +144,9 @@ export function readRegister(deps, actor, { projectId, day: selected }) {
       concreteMilli: batches.reduce((v, r) => v + r.quantity_milli, 0),
       requestsWaiting: pours.filter((r) => r.approval === "SUBMITTED").length,
       mixersOut: new Set(
-        tickets.filter((r) => !r.returned_at).map((r) => r.mixer),
+        tickets
+          .filter((r) => !r.returned_at && r.state !== "cancelled")
+          .map((r) => r.mixer),
       ).size,
       batchesOverLimit: batches.filter((r) => r.overLimit).length,
     },

@@ -27,6 +27,9 @@ The CLS override is created only by the opt-in demo seed. The flag service refus
 The API checks the IAM flag on sign-in and on authenticated IAM requests. Root app visibility uses the returned identity. The standalone frame retains its local demo roles.
 | ff.pay.p2402 | modules/pay/index.js and payroll reporting | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1701 | Machinery dashboard, reports, filtered lists, record pages and close checks | OFF | ON | ON | ON | OFF | OFF |
+| ff.rmc.p2003 | Plant, mix and production setup | OFF | ON | ON | ON | OFF | OFF |
+| ff.rmc.p2004 | Batch cost and transfer rates | OFF | ON | ON | ON | OFF | OFF |
+| ff.rmc.p2005 | Dispatch board, receipt and trips | OFF | ON | ON | ON | OFF | OFF |
 | ff.rmc.p2002 | Batching Plant home, record lists, reminders and close checks. Requires ff.rmc.register | OFF | ON | ON | ON | OFF | OFF |
 | ff.rmc.register | Batching plant project register and pour approvals | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.register | Machinery fleet and operational register | OFF | ON | ON | ON | OFF | OFF |

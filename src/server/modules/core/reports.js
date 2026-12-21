@@ -1,3 +1,6 @@
+import {rmcReports} from "../../../shared/rmcPages.js";
+import {access as rmcScope} from "../rmc/operations.js";
+import {readPage as rmcPage} from "../rmc/reads.js";
 import { plantPermissions } from "../plant/reportCatalog.js";
 import { plantReport } from "../plant/reports.js";
 import {fleetReports} from "../../../shared/fleet.js";
@@ -72,7 +75,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...plantPermissions,...fleetReports,
+export const reportPermissions = {...rmcReports,...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -109,6 +112,7 @@ export function reports(deps, actor) {
       can({ ...actor, roles: [r] }, "core.report.downloads"),
   );
   function allowed(key, project) {
+    if(Object.hasOwn(rmcReports,key))rmcScope(deps,actor,key.slice(4),project||"all");
     if (key === "rmc-dashboard") check(["ff.rmc.register","ff.rmc.p2002"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
     if (key === "plant-dashboard") check(["ff.plant.register","ff.plant.p1701"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
     if (Object.hasOwn(itemPermissions,key)||key === "mdm-dashboard") check(isEnabled(db, "ff.mdm.p0603", config.mode, companyId),404,"Dashboard disabled");
@@ -208,6 +212,13 @@ export function reports(deps, actor) {
         check(data.rows.length===rowCount && data.digest===filters.digest,409,"Report changed, refresh before printing");
         check(docType===data.single?.docType && docId===data.single?.docId,403,"Report approval mismatch");
       }
+      const batching=Object.hasOwn(rmcReports,reportKey);
+      if(batching){
+        check(typeof filters==="object",422,"Choose batching filters");
+        const result=rmcPage(rmcScope(deps,actor,reportKey.slice(4),project||"all"),filters);
+        check(result.total===rowCount,409,"Report changed, refresh before printing");
+        if(docType||docId)check(result.total===1&&result.rows[0].docType===docType&&result.rows[0].id===docId,403,"Approval mismatch");
+      }
       const machinery = Object.hasOwn(fleetReports,reportKey)||["plant-fuel-reports","plant-utilisation"].includes(reportKey);
       if(machinery){
         check(docType===undefined&&docId===undefined&&typeof filters==="object",422,"Select register filters");
@@ -241,7 +252,7 @@ export function reports(deps, actor) {
         check(history.projectId === project, 403, "Document outside project");
       }
       const chain = applyVersions(deps, actor, chains(db, companyId))[
-        plant||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample"].includes(reportKey)
+        plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample"].includes(reportKey)
           ? "projects"
           : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];

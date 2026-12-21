@@ -133,7 +133,7 @@ everySize("Batching Plant dashboard", async (page, w) => {
   await review(page, w, "consumption");
   for (const [i, key, count] of [
     [0, "batches", 60],
-    [1, "requisitions", 5],
+    [1, "control", 5],
     [2, "delivery-tickets", 7],
   ]) {
     await page.goto(home);
@@ -143,7 +143,7 @@ everySize("Batching Plant dashboard", async (page, w) => {
     expect(page.url()).toContain("/rmc/" + key);
     await review(page, w, key);
   }
-  await projectSession(page, "kiran.j");
+  await projectSession(page, "raju.k");
   await page.goto("/#/rmc/home?project=LVR-A");
   expect(
     (await (await page.request.get("/api/v1/ui/navigation")).json()).data.paths,
