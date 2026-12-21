@@ -143,7 +143,7 @@ test("EXIF discrepancies, original, stamped preview, duplicate retry, signed gal
   const row = await manager("core/files", 200, "POST", multipart(), "same");
   const retry = await manager("core/files", 200, "POST", multipart(), "same");
   assert.equal(row.id, retry.id);
-  assert.equal(db.prepare("SELECT count(*) n FROM core_files").get().n, 1);
+  assert.equal(db.prepare("SELECT count(*) n FROM core_files WHERE request_key='same'").get().n, 1);
   assert.equal(row.meta.purpose, "GRN");
   assert.equal(row.meta.lat, 18000000);
   assert.equal(row.meta.lng, 79000000);

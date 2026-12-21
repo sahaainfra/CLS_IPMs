@@ -7,12 +7,12 @@ import { tmpdir } from "node:os";
 import { once } from "node:events";
 
 import { seedTwoProjects } from "../seeds/demo/two-projects.js";
-export function seedFixture(db, password) {
+export function seedFixture(db, password,fileRoot=undefined) {
   return seedTwoProjects(db, {
     NODE_ENV: "test",
     ERP_DEMO_SEED: "true",
     DEMO_PASSWORD: password,
-  });
+  },fileRoot);
 }
 
 // Browser tests share the real seeded Express server started by test-dev.
@@ -54,7 +54,7 @@ export async function projectServer(
       else process.env.NODE_ENV = previous;
     }
     migrateUp(db);
-    seed(db, password);
+    seed(db, password,files.path);
     const app = createApp({
       clock,
       db,

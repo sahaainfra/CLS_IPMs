@@ -34,3 +34,6 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.plant.p1702 | Equipment, requisitions, allocations and availability | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1703 | Daily logs, verification and utilisation | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1704 | Fuel issues, dips, stores, reports and anomalies | OFF | ON | ON | ON | OFF | OFF |
+| ff.plant.p1705 | Preventive maintenance and job cards | OFF | ON | ON | ON | OFF | OFF |
+| ff.plant.p1706 | Hire agreements, billing and comparison | OFF | ON | ON | ON | OFF | OFF |
+| ff.plant.p1707 | Fleet, monthly costs, replacement and capacity planning | OFF | ON | ON | ON | OFF | OFF |

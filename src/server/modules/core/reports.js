@@ -1,3 +1,4 @@
+import {fleetReports} from "../../../shared/fleet.js";
 import {readPage as plantPage} from "../plant/pages.js";
 import {reportPermissions as itemPermissions,registerReport} from "../mdm/reports.js";
 import {payPermissions} from "../pay/catalog.js";
@@ -69,7 +70,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {
+export const reportPermissions = {...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -196,7 +197,7 @@ export function reports(deps, actor) {
         check(prev.fingerprint === fingerprint, 409, "Request key reused");
         return JSON.parse(prev.result_json);
       }
-      const machinery = ["plant-fuel-reports","plant-utilisation"].includes(reportKey);
+      const machinery = Object.hasOwn(fleetReports,reportKey)||["plant-fuel-reports","plant-utilisation"].includes(reportKey);
       if(machinery){
         check(docType===undefined&&docId===undefined&&typeof filters==="object",422,"Select register filters");
         const result=plantPage(deps,actor,reportKey.slice(6),{...filters,projectId:project||"all"});

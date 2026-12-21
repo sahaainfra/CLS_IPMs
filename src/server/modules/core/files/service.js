@@ -241,6 +241,16 @@ export function files(deps) {
     const existing = previous(actor, key, fingerprint);
     if (existing) return existing;
     const parts = await prepare(buffer, info.mime, info.meta, scanFile);
+    return persist(actor,info,buffer,key,sessionId,sha256,fingerprint,parts);
+  }
+  function generatedPdf(actor,input,buffer,key){
+    check(config.demo && ["test","development"].includes(config.mode)&&!scanFile&&buffer.toString("ascii",0,5)==="%PDF-"&&buffer.toString("ascii").trimEnd().endsWith("%%EOF"),422,"Expected a generated demo PDF");
+    keyRequired(key);
+    const info=descriptor({...input,mime:"application/pdf",size:buffer.length});
+    const sha256=digest(buffer);
+    return persist(actor,info,buffer,key,null,sha256,digest(JSON.stringify([info,sha256])),{facts:reconcile(info.meta,null)});
+  }
+  function persist(actor,info,buffer,key,sessionId,sha256,fingerprint,parts){
     // No database lock is held while decoding or scanning.
     let cleanup;
     try {
@@ -763,7 +773,7 @@ export function files(deps) {
         projectId,
       ).filter((f) => canRead(actor, f));
     },
-    upload,
+    generatedPdf,upload,
     get,
     download,
     begin,

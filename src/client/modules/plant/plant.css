@@ -273,3 +273,61 @@
     width: 100%;
   }
 }
+.equipmentTabs {
+  display: flex;
+  overflow-x: auto;
+  gap: var(--section-gap);
+}
+.frame .equipmentTabs button {
+  flex: none;
+  max-width: none;
+  border-radius: 2rem;
+  padding-inline: var(--panel-inset);
+}
+.frame .equipmentTabs button[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  color: var(--brand-primary-text);
+  border-color: var(--brand-primary);
+}
+.plantWarning,
+.plantBoard .short {
+  color: var(--error);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--error) 8%, var(--surface));
+}
+.plantWarning {
+  border-inline-start: 4px solid var(--error);
+  padding: var(--section-gap);
+}
+.plantBoard .extra {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+.equipmentFacts {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
+}
+.plantOps .plantLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+.equipmentFacts dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
+}
+.equipmentFacts h2 {
+  margin-bottom: var(--section-gap);
+}
+.frame .plantOps .plantRows .workRow > span + span {
+  flex: 0 0 38%;
+  min-width: 0;
+  justify-items: end;
+}
+.frame .plantOps .steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

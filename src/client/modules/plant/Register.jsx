@@ -69,6 +69,21 @@ export default function Register({ actor, scope, route, go, follow, hasPath }) {
       </div>
       {!single && (
         <nav className="plantLinks">
+          {maintenance &&
+            [
+              ["pm-schedule", "PM Schedule"],
+              ["job-cards", "Job Cards"],
+            ].map(
+              ([key, name]) =>
+                hasPath("/plant/" + key) && (
+                  <button
+                    key={key}
+                    onClick={() => go("/plant/" + key, "All", "", scope)}
+                  >
+                    {t(name)}
+                  </button>
+                ),
+            )}
           {choices.map((k) => (
             <button
               key={k}
@@ -121,6 +136,21 @@ export default function Register({ actor, scope, route, go, follow, hasPath }) {
                   : steps.indexOf(data.step)
               }
             />
+          )}
+          {hasPath("/plant/equipment") && (
+            <button
+              onClick={() =>
+                go(
+                  "/plant/equipment",
+                  "All",
+                  data.machineId || data.id,
+                  data.projectId,
+                  { tab: "details" },
+                )
+              }
+            >
+              {t("Equipment 360")}
+            </button>
           )}
           {data.related.map(row)}
         </article>

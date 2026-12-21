@@ -31,6 +31,11 @@ export async function request(
   return response.json();
 }
 export async function sendFile(item) {
+  if(item.paper){
+    const {file,facts,owner,key,paper}=item;
+    const upload=await sendFile({file,facts,owner,key});
+    return api("plant/equipment/"+encodeURIComponent(paper.id)+"/documents",{method:"POST",body:{...paper.body,fileId:upload.id},key,owner});
+  }
   if(item.plant){
     const {kind,body}=item.plant;
     return api("plant/entries/"+kind,{body,method:body.id?"PUT":"POST",key:item.key,owner:item.owner});

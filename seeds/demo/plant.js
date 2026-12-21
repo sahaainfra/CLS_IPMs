@@ -131,7 +131,8 @@ export function seedPlantRows(db, config = loadConfig(process.env)) {
         const id = machine({
           tag,
           name,
-          hired: data?.kind === "rent",
+          hired:
+            data?.kind === "rent" || (fleet.projectId === "LVR-A" && i === 20),
           working: !fleet.idle.includes(i),
         });
         ids.push(id);
@@ -155,6 +156,11 @@ export function seedPlantRows(db, config = loadConfig(process.env)) {
   });
 }
 
+import { fleetPage } from "../../src/shared/fleet.js";
+import { files } from "../../src/server/modules/core/files/service.js";
+import { store } from "../../src/server/modules/updates/store.js";
+import { savePaper } from "../../src/server/modules/plant/documents.js";
+import { projectRegister } from "../../src/server/modules/plant/service.js";
 import { writeEntry } from "../../src/server/modules/plant/entries.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
 function seedOperations(deps, a, p, ids, person) {
@@ -183,23 +189,31 @@ function seedOperations(deps, a, p, ids, person) {
       "create",
     );
     writeEntry(deps, a, kind, { projectId: p, ...row }, "submit", key);
-    if (!pending) {
-      for (const login of [lake ? "ramesh.p" : "venkat.s", "mahesh.r"]) {
-        const who = person(login);
-        const task = flow.protocol(who, {
-          docType: "PLANT_ENTRY",
-          docId: row.id,
-        });
-        flow.transition(
-          who,
-          task.taskId,
-          "act",
-          { action: "approve" },
-          key + "-" + login,
-        );
-      }
-    }
+    if (!pending)
+      approve(
+        fleetPage(kind) ? "PLANT_ACTION" : "PLANT_ENTRY",
+        row.id,
+        key,
+        kind === "hire-bill",
+      );
     return row.id;
+  }
+  function approve(docType, docId, key, bill = false) {
+    for (const login of [
+      lake ? "ramesh.p" : "venkat.s",
+      ...(bill ? ["lakshmi.v"] : []),
+      "mahesh.r",
+    ]) {
+      const who = person(login);
+      const task = flow.protocol(who, { docType, docId });
+      flow.transition(
+        who,
+        task.taskId,
+        "act",
+        { action: "approve" },
+        key + "-" + login,
+      );
+    }
   }
   const requestId = add("requisitions", {
     day: "2026-12-19",
@@ -245,4 +259,153 @@ function seedOperations(deps, a, p, ids, person) {
     litres: lake ? "1421.5" : "2012.8",
     note: "Evening dip",
   });
+  const s = store(deps, a),
+    hire = ids[lake ? 19 : 2];
+  const rental = s.find("plant_machines", hire);
+  if (!rental.hired) s.save("plant_machines", { hired: 1 }, rental);
+  add("pm-schedule", {
+    machineId,
+    day: "2026-12-27",
+    note: lake ? "Inspect hoist ropes" : "Inspect hydraulic lines",
+  });
+  add("job-cards", {
+    machineId,
+    day: "2026-12-15",
+    note: lake ? "Replaced brake pads" : "Replaced filters",
+  });
+  const agreementId = add("hire-agreements", {
+    machineId: hire,
+    day: "2026-12-01",
+    through: "2026-12-31",
+    note: lake ? "City Plant Hire" : "Highway Rentals",
+    rate: lake ? "3250" : "9800",
+  });
+  add("hire-bill", {
+    machineId: hire,
+    agreementId,
+    day: "2026-12-01",
+    through: "2026-12-19",
+    note: "December hire",
+  });
+  add("owning-cost", {
+    machineId,
+    day: "2026-12-01",
+    note: "December cost review",
+    owning: lake ? "43000" : "60000",
+    operating: lake ? "65500" : "101000",
+    hours: lake ? "155" : "175",
+  });
+  add("resource-plans", {
+    machineId,
+    day: "2026-12-21",
+    through: "2026-12-25",
+    note: lake ? "Slab pour" : "Approach works",
+    units: "2",
+  });
+  for (const [i, id] of ids.entries()) {
+    const m = s.find("plant_machines", id);
+    if (!s.find("plant_profiles", id))
+      s.save(
+        "plant_profiles",
+        {
+          machine_id: id,
+          project_id: p,
+          make: lake ? "Deccan" : "Eastern",
+          model: "M-" + (i + 10),
+          serial: p + "-" + m.site_tag,
+          built_year: 2023,
+          category: m.name,
+          owner_name: m.hired ? "Rental partner" : "CLS Infra",
+          acquired_on: "2025-05-01",
+          supplier: lake ? "City Plant Hire" : "Highway Rentals",
+          home_base: lake ? "Hyderabad" : "Kurnool",
+          opening_milli: id === machineId ? (lake ? 4612000 : 2280000) : 0,
+          limit_milli: 12000,
+          operator_name: lake ? "Suresh K" : "Ravi M",
+          employee_code: p + "-OP-" + (i + 1),
+          licence: "DL-" + p + "-" + (i + 1),
+          licence_end: "2028-03-31",
+          site: lake ? "Lakeview" : "NH-44",
+          zone: lake ? "Block A" : "East",
+        },
+        null,
+        id,
+      );
+  }
+  const g = projectRegister(deps, s, { code: p });
+  const papers = g.observations
+    .filter((o) => ["insurance", "fitness"].includes(o.kind))
+    .map((o) => ({
+      id: o.machineId,
+      type: o.kind.toUpperCase(),
+      end: o.due,
+      source: o.id,
+    }));
+  papers.push(
+    { id: machineId, type: "RC", end: "2027-12-01" },
+    { id: hire, type: "HIRE_AGREEMENT", end: "2027-03-31" },
+  );
+  for (const { id, type, end, source } of papers) {
+    const m = s.find("plant_machines", id);
+    const number = p + "-" + m.site_tag + "-" + type,
+      key = "demo-" + number;
+    if (
+      s.one(
+        "SELECT id FROM plant_documents WHERE company_id=? AND number=?",
+        s.c,
+        number,
+      )
+    )
+      continue;
+    const f = files(deps).generatedPdf(
+      a,
+      { projectId: p, name: number + ".pdf" },
+      certificate(number, end),
+      key,
+    );
+    const r = savePaper(
+      deps,
+      a,
+      m,
+      {
+        type,
+        number,
+        issued: "2026-01-01",
+        validTo: end,
+        issuer: "Demo issuing office",
+        fileId: f.id,
+      },
+      key,
+      source,
+    );
+    approve("PLANT_PAPER", r.id, key);
+  }
+}
+function certificate(number, end) {
+  const content =
+    "BT /F1 15 Tf 44 700 Td (CLS Infra - Demonstration copy) Tj 0 -36 Td (" +
+    number +
+    ") Tj 0 -24 Td (Valid through " +
+    end +
+    ") Tj ET\n";
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Length " + content.length + " >>\nstream\n" + content + "endstream",
+  ];
+  let pdf = "%PDF-1.4\n",
+    xref = "xref\n0 6\n0000000000 65535 f \n";
+  for (const [i, body] of objects.entries()) {
+    xref += String(pdf.length).padStart(10, "0") + " 00000 n \n";
+    pdf += i + 1 + " 0 obj\n" + body + "\nendobj\n";
+  }
+  return Buffer.from(
+    pdf +
+      xref +
+      "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" +
+      pdf.length +
+      "\n%%EOF\n",
+  );
 }

@@ -12,8 +12,8 @@ export function usePersonalServer(setup = () => {}, clock = Date.now) {
       const fixture = await projectServer(
         DEMO_PASSWORD,
         undefined,
-        (db, password) => {
-          seedDemo(db, { mode: "test", demo: true, password });
+        (db, password,fileRoot) => {
+          seedDemo(db, { mode: "test", demo: true, password,fileRoot });
           setup({ db, config: { mode: "test", demo: true }, clock });
         },
         clock,

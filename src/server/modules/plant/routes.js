@@ -1,3 +1,5 @@
+import { equipmentData, machineScope } from "./equipment.js";
+import { savePaper } from "./documents.js";
 import { readPlant } from "./service.js";
 import { plantHome, plantList, plantRecord } from "./home.js";
 export function mount(api, deps) {
@@ -21,6 +23,18 @@ import { writeEntry, writeScope } from "./entries.js";
 import { check } from "../eng/validators.js";
 import { replay } from "../../platform/http/idempotency.js";
 export const plantRoutes = [
+  ["get", "/plant/equipment/:id", "details"],
+  ["get", "/plant/equipment/:id/documents", "documents"],
+  ["post", "/plant/equipment/:id/documents", "paper"],
+  ["get", "/plant/equipment/:id/tag", "tag"],
+  ["get", "/plant/equipment/:id/history", "history"],
+  ["get", "/plant/allocations", "deployment"],
+  ["get", "/plant/logs", "logs"],
+  ["get", "/plant/issues", "issues"],
+  ["get", "/plant/fuel/consumption", "consumption"],
+  ["get", "/plant/maintenance/history", "maintenance"],
+  ["get", "/plant/fleet/snapshots", "cost"],
+  ["get", "/plant/documents/due", "due"],
   ["get", "/plant/pages/:key", "list"],
   ["get", "/plant/pages/:key/record", "record"],
   ["post", "/plant/entries/:kind", "create"],
@@ -32,6 +46,16 @@ function mountOperations(api, deps) {
     api[method](path, (req, res) => {
       res.set("Cache-Control", "private, no-store");
       if (method === "get") {
+        if (!req.params.key)
+          return res.json({
+            data: equipmentData(
+              deps,
+              req.actor,
+              action,
+              req.params.id,
+              req.query,
+            ),
+          });
         const key = req.params.key.replace(/-new$/, "/new");
         const data = readPage(
           deps,
@@ -57,6 +81,22 @@ function mountOperations(api, deps) {
         "Wrong session",
       );
       check(req.get("sec-fetch-site") !== "cross-site", 403, "Forbidden");
+      if (action === "paper") {
+        const { m } = machineScope(
+          deps,
+          a,
+          req.params.id,
+          req.body?.projectId,
+          true,
+        );
+        const result = replay(deps, req, () => ({
+          status: 200,
+          body: {
+            data: savePaper(deps, a, m, req.body, req.get("Idempotency-Key")),
+          },
+        }));
+        return res.status(result.status).json(result.body);
+      }
       writeScope(deps, a, kind, req.body);
       const result = replay(deps, req, () => ({
         status: 200,

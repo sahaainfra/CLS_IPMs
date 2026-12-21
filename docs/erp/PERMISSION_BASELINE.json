@@ -654,6 +654,7 @@
   "plant.register.view": ["PMSUP", "PLANTMGR", "PLAN", "PM", "PD", "DIR"],
   "plant.allocation.view": ["PMSUP", "PLANTMGR", "PLAN", "PM", "PD", "DIR"],
   "plant.fuel.report": ["PMSUP", "PLANTMGR", "PM", "PD", "DIR"],
+  "plant.fleet.costs": ["PMSUP", "PLANTMGR", "PM", "PD", "DIR", "ACCMGR"],
   "plant.machine.create": [
     "PMSUP",
     "PLANTMGR"

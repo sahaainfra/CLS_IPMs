@@ -1,3 +1,4 @@
+import { fleetPage } from "../../../shared/fleet";
 import { useEffect, useState } from "react";
 import { FieldError } from "../../platform/workdesk/ApiState";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
@@ -18,7 +19,7 @@ export default function EntryForm({
 }) {
   const [queued, setQueued] = useState([]);
   const [projectId, setProject] = useState(
-    selected?.projectId || data.projects[0].code,
+    selected?.projectId || data.choices[0].projectId,
   );
   const [saved, remember] = useState(null);
   const [busy, wait] = useState(false),
@@ -26,7 +27,11 @@ export default function EntryForm({
   const [local, restore] = useState(null);
   const fields = local?.plant.body || selected?.fields || {};
   const opts = data.choices.find((p) => p.projectId === projectId);
-  const list = operation(listOf(kind));
+  const fleet = fleetPage(kind);
+  const list = fleet || operation(listOf(kind));
+  const [machine, choose] = useState(null);
+  const machineId = machine ?? fields.machineId;
+  const warning = opts.machines.find((m) => m.id === machineId)?.warning;
   useEffect(() => {
     const update = () =>
       pendingFiles(actor)
@@ -68,7 +73,12 @@ export default function EntryForm({
       <label>
         {t(label)}
         {options ? (
-          <select {...props}>
+          <select
+            {...props}
+            onChange={
+              key === "machineId" ? (e) => choose(e.target.value) : undefined
+            }
+          >
             <option value="">
               {t(optional ? "No linked request" : "Choose")}
             </option>
@@ -148,7 +158,11 @@ export default function EntryForm({
     <>
       <nav className="plantLinks">
         <button onClick={() => go(list.path)}>{t(list.label)}</button>
-        {selected && <button onClick={() => open("")}>{t("New")}</button>}
+        {selected && (
+          <button onClick={() => open("", fleet ? { tab: "edit" } : undefined)}>
+            {t("New")}
+          </button>
+        )}
       </nav>
       {queued.map((item) => (
         <div className="panel padBox" key={item.key} role="status">
@@ -184,24 +198,42 @@ export default function EntryForm({
               <select
                 value={projectId}
                 disabled={!!selected || !!local || !!saved}
-                onChange={(e) => setProject(e.target.value)}
+                onChange={(e) => {
+                  choose("");
+                  setProject(e.target.value);
+                }}
               >
-                {data.projects.map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.name}
-                  </option>
-                ))}
+                {data.projects
+                  .filter((p) =>
+                    data.choices.some((c) => c.projectId === p.code),
+                  )
+                  .map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.name}
+                    </option>
+                  ))}
               </select>
             </label>
             {input(
               "day",
-              ["allocations", "requisitions"].includes(kind)
+              [
+                "allocations",
+                "requisitions",
+                "hire-agreements",
+                "hire-bill",
+                "resource-plans",
+              ].includes(kind)
                 ? "Start date"
                 : "Date",
               "date",
             )}
-            {["allocations", "requisitions"].includes(kind) &&
-              input("through", "End date", "date")}
+            {[
+              "allocations",
+              "requisitions",
+              "hire-agreements",
+              "hire-bill",
+              "resource-plans",
+            ].includes(kind) && input("through", "End date", "date")}
           </div>
         </section>
         <section key={projectId + local?.key} className="panel padBox stack">
@@ -215,8 +247,28 @@ export default function EntryForm({
             )}
           </h2>
           <div className="plantFields">
-            {["allocations", "logs", "fuel-issue"].includes(kind) &&
+            {(fleet || ["allocations", "logs", "fuel-issue"].includes(kind)) &&
               input("machineId", "Machine", "text", opts.machines)}
+            {kind === "allocations" && warning && (
+              <strong className="plantWarning">{t(warning)}</strong>
+            )}
+            {kind === "hire-agreements" &&
+              input("rate", "Daily rate", "number")}
+            {kind === "hire-bill" &&
+              input(
+                "agreementId",
+                "Hire agreement",
+                "text",
+                opts.agreements.filter((r) => r.machineId === machineId),
+              )}
+            {kind === "owning-cost" && (
+              <>
+                {input("owning", "Owning", "number")}
+                {input("operating", "Operating", "number")}
+                {input("hours", "Running hours", "number")}
+              </>
+            )}
+            {kind === "resource-plans" && input("units", "Required", "number")}
             {kind === "equipment" && (
               <>
                 {input("tag", "Site tag")}
@@ -253,6 +305,8 @@ export default function EntryForm({
               "note",
               {
                 equipment: "Equipment name",
+                "hire-agreements": "Provider",
+                "resource-plans": "Scenario",
                 allocations: "Work location",
                 requisitions: "Equipment needed",
               }[kind] || "Details",
@@ -268,14 +322,19 @@ export default function EntryForm({
         <div className="nonphone plantSave">{actions}</div>
         <PhoneActionBar>{actions}</PhoneActionBar>
       </form>
-      {!!data.rows.length && (
+      {data.rows.some((d) => d.editable) && (
         <section className="panel padBox stack">
           <h2>{t("My drafts and returns")}</h2>
-          {data.rows.map((d) => (
-            <button key={d.id} onClick={() => open(d.id)}>
-              {d.number} · {d.note} · {t(d.state)}
-            </button>
-          ))}
+          {data.rows
+            .filter((d) => d.editable)
+            .map((d) => (
+              <button
+                key={d.id}
+                onClick={() => open(d.id, fleet ? { tab: "edit" } : undefined)}
+              >
+                {d.number} · {d.note} · {t(d.state)}
+              </button>
+            ))}
         </section>
       )}
     </>

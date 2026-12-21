@@ -1,3 +1,5 @@
+import { fileRules, paperResolver, registerPapers } from "./documents.js";
+import { actionResolver } from "./actions.js";
 import { entryResolver } from "./entries.js";
 import { can } from "../../platform/authz/index.js";
 import { validProject } from "../../../shared/numbering.js";
@@ -15,9 +17,12 @@ export const plantEnabled = (d, actor) =>
 export function withPlant(deps) {
   return {
     ...deps,
+    fileResolvers: { ...deps.fileResolvers, ...fileRules(deps) },
     workflowResolvers: {
       ...deps.workflowResolvers,
       PLANT_ENTRY: entryResolver(deps),
+      PLANT_PAPER: paperResolver(deps),
+      PLANT_ACTION: actionResolver(deps),
       PLANT_RECORD: {
         // Operational review, including certification of hired days. No financial release.
         chain: "STANDARD_PROJECT_NO_MONEY",
@@ -91,7 +96,13 @@ const states = {
   fuel: "over limit",
   rent: "rent draft ready",
 };
-export function plantScope(deps, actor, projectId = "all", home = true) {
+export function plantScope(
+  deps,
+  actor,
+  projectId = "all",
+  home = true,
+  permission = plantView,
+) {
   check(actor?.userId, 401, "Sign in required");
   check(
     (home ? homeEnabled : plantEnabled)(deps, actor),
@@ -105,7 +116,7 @@ export function plantScope(deps, actor, projectId = "all", home = true) {
       "SELECT code AS id,code,name FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
       s.c,
     )
-    .filter((p) => can(actor, plantView, { projectId: p.code }));
+    .filter((p) => can(actor, permission, { projectId: p.code }));
   const projects = available.filter(
     (p) => projectId === "all" || p.code === projectId,
   );
@@ -128,6 +139,8 @@ export function projectRegister(deps, s, p) {
   const fleet = equipment.map((m) => ({
     id: m.id,
     code: m.code,
+    name: m.name,
+    hired: !!m.hired,
     tag: m.site_tag,
     title: m.name + " " + m.site_tag + (m.hired ? " (hired)" : ""),
     state: m.working ? "Working" : "Idle",
@@ -170,15 +183,11 @@ export function projectRegister(deps, s, p) {
     }));
   const until = offset(day, 30),
     start = offset(day, -6);
+  const papers = registerPapers(s, projectId, day, machines, observations);
   const lists = {
     machinesOnSite: fleet,
     workingToday: fleet.filter((m) => m.state === "Working"),
-    documentsDue: observations.filter(
-      (r) =>
-        ["insurance", "fitness", "RC", "PUC", "permit", "load test"].includes(
-          r.kind,
-        ) && r.due <= until,
-    ),
+    documentsDue: papers.filter((r) => r.due <= until),
     dieselOverLimit: [
       ...new Map(
         observations
@@ -200,8 +209,19 @@ export function projectRegister(deps, s, p) {
       .filter(([k]) => k !== "repairs")
       .map(([k, v]) => [k, v.length]),
   );
-  const rows = observations.filter((r) => r.step);
-  return { projectId, name: p.name, day, counts, rows, lists, observations };
+  const rows = observations.filter(
+    (r) => r.step && !papers.some((d) => d.sourceId === r.id && d.renewal),
+  );
+  return {
+    projectId,
+    name: p.name,
+    day,
+    counts,
+    rows,
+    lists,
+    papers,
+    observations,
+  };
 }
 export function readPlant(deps, actor, { projectId = "all" } = {}) {
   const { s, projects } = plantScope(deps, actor, projectId, false);

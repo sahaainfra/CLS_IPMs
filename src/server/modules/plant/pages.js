@@ -1,3 +1,6 @@
+import { fleetPage } from "../../../shared/fleet.js";
+import { fleetData } from "./fleet.js";
+import { warning } from "./documents.js";
 import { forms, operation, formKind } from "../../../shared/plantPages.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
@@ -78,7 +81,11 @@ function projectPage(deps, s, p, key, q) {
   const kind = formKind(key);
   if (kind) {
     const machines = ["allocations", "logs", "fuel-issue"].includes(kind)
-      ? fleet.map((m) => ({ id: m.id, name: m.title }))
+      ? fleet.map((m) => ({
+          id: m.id,
+          name: m.title,
+          warning: warning(g, m.id),
+        }))
       : [];
     const requests =
       kind === "allocations"
@@ -159,7 +166,10 @@ function projectPage(deps, s, p, key, q) {
         !["SUBMITTED", "RETURNED"].includes(e.state)
       )
         continue;
-      push(document(e, s));
+      const row = document(e, s);
+      if (key === "allocations" && warning(g, e.machine_id))
+        row.meta += " · " + warning(g, e.machine_id);
+      push(row);
     }
     if (type === "logs")
       for (const r of g.observations.filter((r) => r.kind === "shift")) {
@@ -284,7 +294,12 @@ function projectPage(deps, s, p, key, q) {
   return { rows };
 }
 export function readPage(deps, a, key, q, record = false) {
-  const { projects, s } = pageScope(deps, a, operation(key), q.projectId);
+  const { projects, s } = pageScope(
+    deps,
+    a,
+    fleetPage(key) || operation(key),
+    q.projectId,
+  );
   const {
     page = "1",
     size = "50",
@@ -307,7 +322,11 @@ export function readPage(deps, a, key, q, record = false) {
     422,
     "Invalid list filters",
   );
-  const parts = projects.map((p) => projectPage(deps, s, p, key, q));
+  const parts = projects.map((p) =>
+    fleetPage(key)
+      ? fleetData(deps, a, s, p, key, q)
+      : projectPage(deps, s, p, key, q),
+  );
   let rows = parts.flatMap((x) => x.rows);
   if (record) {
     check(valid(q.id), 422, "Choose a record");

@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { expect } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -121,4 +122,138 @@ everySize("Machinery operations", async (page, w) => {
       ).toBeVisible();
     }
   }
+});
+
+import { fleetPages } from "../src/shared/fleet";
+everySize("Machinery fleet and Equipment 360", async (page, w) => {
+  await projectSession(page, "ganesh.p");
+  const root = page.locator(".plantRegister");
+  for (const [i, p] of [
+    { key: "maintenance", label: "Maintenance Dashboard" },
+    ...fleetPages,
+  ].entries()) {
+    await page.goto("/#/plant/" + p.key + "?project=LVR-A");
+    await expect(root.locator("h1")).toHaveText(p.label);
+    await expect(
+      root.locator(p.key === "capacity" ? "tbody tr" : ".workRow").first(),
+    ).toBeVisible();
+    await checkPage(page, w, p.key, i < 6 ? "078" : "079");
+    if (p.series) {
+      await root.getByRole("button", { name: "New", exact: true }).click();
+      await expect(root.locator("[name=machineId]")).toBeVisible();
+      await checkPage(page, w, p.key + "-entry", i < 6 ? "078" : "079");
+      if (p.key === "pm-schedule" && w === 1280) {
+        await root.locator("[name=machineId]").selectOption({ index: 1 });
+        await root.locator("[name=note]").fill("Check belts");
+        await root.getByRole("button", { name: "Save draft" }).click();
+        await expect(root.locator(".detail")).toContainText("Check belts");
+        await root
+          .locator(".detail")
+          .getByRole("button", { name: "Submit" })
+          .click();
+        await expect(root.locator(".detail")).toContainText(
+          /SUBMITTED|Submitted/,
+        );
+      }
+    } else if (w === 1280 && p.key === "capacity") {
+      for (const name of ["Excel", "PDF"]) {
+        const [file] = await Promise.all([
+          page.waitForEvent("download", { timeout: 15000 }),
+          root.getByRole("button", { name, exact: true }).click(),
+        ]);
+        expect(await file.failure()).toBeNull();
+      }
+    }
+  }
+  await page.goto("/#/plant/equipment?project=LVR-A");
+  await root.locator(".workRow").filter({ hasText: "TC-2" }).click();
+  await expect(root.locator("h1")).toHaveText("Equipment 360");
+  await expect(root.locator(".equipmentTabs button")).toHaveCount(8);
+  for (const [key, name] of Object.entries({
+    details: "Details",
+    documents: "Documents",
+    deployment: "Deployment",
+    logs: "Shift logs",
+    diesel: "Diesel",
+    maintenance: "Maintenance",
+    cost: "Cost and rate",
+    history: "History",
+  })) {
+    const button = root
+      .locator(".equipmentTabs")
+      .getByRole("button", { name, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(root.locator(".detail").first()).toBeVisible();
+    if (key === "details") await expect(root.locator("dd")).toHaveCount(25);
+    if (key === "documents") {
+      const response = await page.request.get(
+        await root.locator("a[download]").first().getAttribute("href"),
+      );
+      expect(response.status()).toBe(200);
+      expect((await response.body()).toString("ascii", 0, 5)).toBe("%PDF-");
+    }
+    await checkPage(page, w, "tc2-" + key, "080");
+  }
+  if (w === 390 || w === 1280) {
+    const tag = await root
+      .locator("header svg")
+      .evaluate((el) => new XMLSerializer().serializeToString(el));
+    const png = await sharp(Buffer.from(tag), { density: 360 })
+      .png()
+      .toBuffer();
+    await page
+      .locator(".capture:visible,.scanShortcut:visible")
+      .click({ timeout: 8000 });
+    const sheet = page.getByRole("dialog");
+    await sheet.getByText("Scan code", { exact: true }).click();
+    await sheet.locator("input[type=file]").setInputFiles({
+      name: "equipment.png",
+      mimeType: "image/png",
+      buffer: png,
+    });
+    await expect(sheet).toHaveCount(0);
+    await expect(root.locator(".equipmentTabs [aria-pressed=true]")).toHaveText(
+      "Details",
+    );
+    await expect(root.locator("header")).toContainText("TC-2");
+  }
+  await projectSession(page, "srinu.m");
+  await page.goto("/#/plant/equipment?project=NH44-B");
+  await root.locator(".workRow").filter({ hasText: "TP-08" }).click();
+  await expect(root.getByRole("alert")).toContainText("Fitness ends 20 Dec");
+  await checkPage(page, w, "tp08-expiry", "080");
+  await root.getByRole("button", { name: "Add or renew" }).click();
+  await root.getByRole("button", { name: "Renew", exact: true }).click();
+  await expect(root.locator("[name=validTo]")).toBeVisible();
+  await checkPage(page, w, "tp08-renew", "080");
+  if (w === 360) {
+    await root.locator("[name=validTo]").fill("2027-12-20");
+    await root.locator("[name=issued]").fill("2026-12-21");
+    await root
+      .locator("input[type=file]")
+      .last()
+      .setInputFiles({
+        name: "fitness.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("%PDF-1.4\n%%EOF"),
+      });
+    await expect(root.getByText("fitness.pdf")).toBeVisible();
+    await page.context().setOffline(true);
+    await root.getByRole("button", { name: "Submit", exact: true }).click();
+    await expect(root.getByText(/Queued for sync/)).toBeVisible();
+    await page.context().setOffline(false);
+    await expect(root.locator("article")).toHaveCount(2, { timeout: 12000 });
+    await expect(root.getByRole("alert").first()).toContainText(
+      "Fitness ends 20 Dec",
+    );
+  }
+  await page.goto("/#/plant/allocations/new?project=NH44-B");
+  await root
+    .locator("[name=machineId]")
+    .selectOption({ value: "CLS:NH44-B:machine:TP-08" });
+  await expect(root.locator(".plantWarning")).toHaveText(
+    "Check before sending to site",
+  );
+  await checkPage(page, w, "tp08-allocation", "080");
 });

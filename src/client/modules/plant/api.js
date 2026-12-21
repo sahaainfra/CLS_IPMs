@@ -1,5 +1,11 @@
+import { fleetPage } from "../../../shared/fleet";
 import { api } from "../../platform/api/client";
-import { enqueue, ownerKey } from "../../platform/device/syncQueue";
+import {
+  enqueue,
+  ownerKey,
+  discard,
+  syncItem,
+} from "../../platform/device/syncQueue";
 import { sendFile } from "../../platform/files/upload";
 import { reportDocument } from "../../platform/print/reportDocument";
 export const pageApi = (key) => "plant/pages/" + key.replace("/", "-");
@@ -32,22 +38,33 @@ export async function download(actor, scope, page, filters, t) {
     if (rows.length >= data.total || !data.rows.length) break;
   }
   const fuel = page.key === "fuel-reports";
-  const fields = fuel
+  const fleet = fleetPage(page.key);
+  const fields = fleet
     ? [
-        ["title", "Store"],
-        ["day", "Latest dip"],
-        ["issued", "Issued"],
-        ["actual", "Balance"],
-        ["expected", "Before dip"],
-        ["variance", "Variance"],
-      ]
-    : [
         ["title", "Equipment"],
-        ["day", "Date"],
-        ["meta", "Running / available"],
-        ["state", "Utilisation"],
-        ["note", "Details"],
-      ];
+        ["meta", "Details"],
+        ["state", "Status"],
+        ...Array.from(
+          new Set(rows.flatMap((r) => Object.keys(r.facts || {}))),
+          (k) => [k, k],
+        ),
+      ]
+    : fuel
+      ? [
+          ["title", "Store"],
+          ["day", "Latest dip"],
+          ["issued", "Issued"],
+          ["actual", "Balance"],
+          ["expected", "Before dip"],
+          ["variance", "Variance"],
+        ]
+      : [
+          ["title", "Equipment"],
+          ["day", "Date"],
+          ["meta", "Running / available"],
+          ["state", "Utilisation"],
+          ["note", "Details"],
+        ];
   return reportDocument({
     key: "plant-" + page.key,
     chain: "projects",
@@ -64,15 +81,53 @@ export async function download(actor, scope, page, filters, t) {
     columns: [["projectId", "Project"], ...fields].map(([key, label]) => ({
       key,
       label: t(label),
-      width: key === "title" ? 24 : 16,
+      width: key === "meta" ? 36 : key === "title" ? 24 : 16,
     })),
-    rows: rows.map((r) => ({ ...r, project: r.projectId })),
+    rows: rows.map((r) => ({ ...r, ...r.facts, project: r.projectId })),
     totals: {
       projectId: t("Total"),
       title: rows.length.toLocaleString("en-IN"),
     },
     notes: t(
-      fuel ? "Approved fuel movements" : "Weekly totals and approved shifts",
+      fleet
+        ? page.label
+        : fuel
+          ? "Approved fuel movements"
+          : "Weekly totals and approved shifts",
     ),
   });
+}
+
+const endpoints = {
+  deployment: "allocations",
+  logs: "logs",
+  diesel: "fuel/consumption",
+  issues: "issues",
+  maintenance: "maintenance/history",
+  cost: "fleet/snapshots",
+};
+export function equipmentApi(id, tab = "details") {
+  const base = "plant/equipment/" + encodeURIComponent(id);
+  return endpoints[tab]
+    ? "plant/" + endpoints[tab]
+    : tab === "details"
+      ? base
+      : base + "/" + tab;
+}
+export async function savePaper(actor, id, body, attachment) {
+  const item = {
+    key: crypto.randomUUID(),
+    owner: ownerKey(actor),
+    file: attachment.file,
+    facts: attachment.facts,
+    paper: { id, body },
+  };
+  await enqueue(item);
+  try {
+    return await syncItem(item, sendFile);
+  } catch (e) {
+    // A rejected form is still open with the original attachment for correction.
+    await discard(item);
+    throw e;
+  }
 }

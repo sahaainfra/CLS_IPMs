@@ -7,6 +7,7 @@ import { writeAudit } from "../../platform/audit/index.js";
 import { transaction } from "../../platform/db/index.js";
 import { check } from "../eng/validators.js";
 import { demoProjects } from "../core/demo.js";
+import { fleetPages } from "../../../shared/fleet.js";
 import { operations } from "../../../shared/plantPages.js";
 import { isEnabled } from "../core/flags.js";
 import { unreadCount } from "../msg/index.js";
@@ -69,7 +70,7 @@ export function workspace(deps, actor, projectId) {
     if (account) account.name = actor.language === "te" ? "ఖాతా వివరాలు" : "Account details";
   }
   if(actor.language==="te")for(const e of entries)e.name=({
-    ...Object.fromEntries(operations.map(p=>[p.path,p.te])),
+    ...Object.fromEntries([...operations,...fleetPages].map(p=>[p.path,p.te])),
     "/plant/home":"యంత్రాలు", "/plant/dashboard":"యంత్రాల వివరాలు", "/plant/maintenance":"నిర్వహణ", "/plant/record":"యంత్రం రికార్డు",
     "/mdm/home":"వస్తువుల పట్టిక హోమ్",
     "/admin/master-data/change-requests":"మార్పు అభ్యర్థనలు",

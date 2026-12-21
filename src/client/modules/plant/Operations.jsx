@@ -1,3 +1,6 @@
+import { fleetPage, fleetReports } from "../../../shared/fleet";
+import Equipment360 from "./Equipment360";
+const lookup = (k) => operation(k) || fleetPage(k);
 import { useState } from "react";
 import { WorkRow, Status } from "../../platform/workdesk/WorkList";
 import { ApiState } from "../../platform/workdesk/ApiState";
@@ -13,6 +16,17 @@ import "./plant.css";
 import "../../platform/workdesk/dashboard.css";
 
 const links = {
+  "pm-schedule": ["job-cards"],
+  "job-cards": ["pm-schedule"],
+  "hire-agreements": ["hire-bill", "hire-comparison"],
+  "hire-bill": ["hire-agreements", "hire-comparison"],
+  "hire-comparison": ["hire-bill", "owning-cost"],
+  "fleet-tower": ["equipment", "capacity", "replacement"],
+  "owning-cost": ["replacement", "hire-comparison"],
+  replacement: ["owning-cost", "fleet-tower"],
+  capacity: ["resource-plans", "shortage-surplus"],
+  "shortage-surplus": ["resource-plans", "capacity"],
+  "resource-plans": ["capacity", "shortage-surplus"],
   equipment: ["equipment/new", "allocations"],
   requisitions: ["requisitions/new", "allocations"],
   allocations: ["allocations/new", "gantt"],
@@ -29,7 +43,15 @@ const fmt = (n) => n.toLocaleString("en-IN");
 const status = (state) =>
   ["Working", "APPROVED", "Free"].includes(state)
     ? "Done"
-    : ["over limit", "Dip variance", "REJECTED", "RETURNED"].includes(state)
+    : [
+          "Shortage",
+          "Expired",
+          "Review",
+          "over limit",
+          "Dip variance",
+          "REJECTED",
+          "RETURNED",
+        ].includes(state)
       ? "Late"
       : state === "SUBMITTED"
         ? "Waiting"
@@ -41,13 +63,17 @@ function Board({ rows, t, follow }) {
       className="panel plantBoard"
       tabIndex={0}
       role="region"
-      aria-label={t("Equipment Availability Gantt")}
+      aria-label={t(
+        rows[0].days
+          ? "Equipment Availability Gantt"
+          : "Resource Capacity Heat-map",
+      )}
     >
       <table data-no-cards="">
         <thead>
           <tr>
             <th>{t("Machine")}</th>
-            {rows[0].days.map((day) => (
+            {(rows[0].days || rows[0].cells.map((c) => c.day)).map((day) => (
               <th key={day}>{day}</th>
             ))}
           </tr>
@@ -56,14 +82,45 @@ function Board({ rows, t, follow }) {
           {rows.map((r) => (
             <tr key={r.id}>
               <th>
-                <button onClick={() => follow(r.link)}>
-                  {r.title}
-                  <small>{r.projectId}</small>
-                </button>
+                {r.link ? (
+                  <button onClick={() => follow(r.link)}>
+                    {r.title}
+                    <small>{r.projectId}</small>
+                  </button>
+                ) : (
+                  <>
+                    {r.title}
+                    <small>{r.projectId}</small>
+                  </>
+                )}
               </th>
               {r.cells.map((v, i) => (
-                <td key={i} className={v ? "booked" : ""}>
-                  {v ? t(v) : t("Free")}
+                <td
+                  key={i}
+                  className={
+                    v?.state
+                      ? v.gap < 0
+                        ? "short"
+                        : v.gap > 0
+                          ? "extra"
+                          : ""
+                      : v
+                        ? "booked"
+                        : ""
+                  }
+                >
+                  {v?.state ? (
+                    <>
+                      {t(v.state)}
+                      <small>
+                        {fmt(v.available)} / {fmt(v.required)}
+                      </small>
+                    </>
+                  ) : v ? (
+                    t(v)
+                  ) : (
+                    t("Free")
+                  )}
                 </td>
               ))}
             </tr>
@@ -86,7 +143,7 @@ function Detail({
 }) {
   const [busy, wait] = useState(false),
     [message, set] = useState("");
-  const form = operation(forms[r.kind]);
+  const form = fleetPage(r.kind) || operation(forms[r.kind]);
   async function send() {
     wait(true);
     try {
@@ -135,8 +192,9 @@ function Detail({
           ["Before dip", r.expected],
           ["Balance", r.actual],
           ["Variance", r.variance],
+          ...Object.entries(r.facts || {}),
         ]
-          .filter(([, v]) => v)
+          .filter(([, v]) => v != null && v !== "")
           .map(([label, value]) => (
             <div key={label}>
               <dt>{t(label)}</dt>
@@ -149,7 +207,17 @@ function Detail({
       )}
       {r.editable && hasPath(form.path) && (
         <div className="plantLinks">
-          <button onClick={() => go(form.path, "All", r.id, r.projectId)}>
+          <button
+            onClick={() =>
+              go(
+                form.path,
+                "All",
+                r.id,
+                r.projectId,
+                fleetPage(r.kind)?.series ? { tab: "edit" } : {},
+              )
+            }
+          >
             {t("Edit")}
           </button>
           <button disabled={busy} className="primary" onClick={send}>
@@ -179,9 +247,9 @@ function Detail({
 export default function Operations(props) {
   const { actor, route, scope, hasPath, go, follow } = props;
   const t = plantText(actor.language),
-    page = operation(route.path.slice(7)),
+    page = lookup(route.path.slice(7)),
     key = page.key,
-    kind = formKind(key),
+    kind = fleetPage(key)?.series && route.tab === "edit" ? key : formKind(key),
     path = pageApi(key);
   const [attempt, reload] = useState(0);
   const refresh = () => reload((n) => n + 1);
@@ -199,15 +267,19 @@ export default function Operations(props) {
     route.id && actor.userId,
     path + "/record",
     scope,
-    { id: route.id },
+    { id: route.id, ...(filters.from ? { from: filters.from } : {}) },
     String(attempt),
   );
   const fail = error || selected.error;
   const change = (next) => open("", { ...filters, page: "1", ...next });
-  const report = ["fuel-reports", "utilisation"].includes(key);
-  const board = key === "gantt";
-  const nav = links[key]?.map(operation).filter((p) => hasPath(p.path));
+  const report =
+    Object.hasOwn(fleetReports, "plant-" + key) ||
+    ["fuel-reports", "utilisation"].includes(key);
+  const board = key === "gantt" || key === "capacity";
+  const nav = links[key]?.map(lookup).filter((p) => hasPath(p.path));
   const row = selected.data;
+  if (key === "equipment" && route.id && row?.code && hasPath("/plant/home"))
+    return <Equipment360 {...props} t={t} machine={row} />;
   const details = row && (
     <Detail key={row.id} {...{ ...props, row, t, refresh, open }} />
   );
@@ -230,7 +302,7 @@ export default function Operations(props) {
         <div role="status" aria-label={t("Loading")} className="setupLoading">
           <div className="panel" />
         </div>
-      ) : kind ? (
+      ) : kind && data.choices.length && (!row || row.editable) ? (
         <EntryForm
           key={row?.id || key}
           {...{ actor, kind, data, selected: row, t, go, open, refresh }}
@@ -238,11 +310,19 @@ export default function Operations(props) {
       ) : (
         <>
           <nav className="plantLinks">
+            {fleetPage(key)?.series && data.choices.length > 0 && (
+              <button
+                className="primary"
+                onClick={() => open("", { tab: "edit" })}
+              >
+                {t("New")}
+              </button>
+            )}
             {nav.map((p) => (
               <button
                 key={p.key}
                 className={formKind(p.key) ? "primary" : ""}
-                onClick={() => go(p.path)}
+                onClick={() => go(p.path, "All", "", scope)}
               >
                 {t(p.label)}
               </button>
@@ -286,7 +366,7 @@ export default function Operations(props) {
               <option value="name">{t("Name")}</option>
               <option value="oldest">{t("Oldest")}</option>
             </select>
-            {board && (
+            {(board || key === "shortage-surplus") && (
               <label>
                 {t("Week from")}
                 <input
@@ -297,6 +377,7 @@ export default function Operations(props) {
               </label>
             )}
           </form>
+          {key === "capacity" && <small>{t("Available / required")}</small>}
           {report && (
             <DownloadButtons
               report={() => download(actor, scope, page, filters, t)}

@@ -79,7 +79,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["plant_machines", 38],
     ["plant_records", 12],
     ["plant_entries", 12],
-    ["core_number_issues", 120],
+    ["plant_actions",12],["plant_documents",9],["plant_profiles",38],["core_number_issues", 132],
     ["mdm_items", 6420],
     ["mdm_work", 25],
     ["pay_statement_details", 100],
@@ -88,7 +88,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     assert.equal(
       db.prepare("SELECT count(*) n FROM core_audit WHERE entity=?").get(table)
         .n,
-      n,
+      table==="plant_documents"?2*n:n,
     );
   }
   assert.ok(verifyAudit(db, "CLS"));

@@ -1,3 +1,4 @@
+import { fleetPages } from "../../../shared/fleet";
 import { lazy } from "react";
 import { plantView, plantFlag } from "../../../shared/plant.js";
 import { operations } from "../../../shared/plantPages.js";
@@ -23,5 +24,11 @@ export const plantPages = [
     flag: plantFlag,
     icon: "folder",
   }))
-  .concat(operations.map((o) => ({ ...o, Page: page, icon: "folder" })));
+  .concat(
+    [...operations, ...fleetPages].map((o) => ({
+      ...o,
+      Page: page,
+      icon: "folder",
+    })),
+  );
 export const entries = plantPages.map(({ path, label }) => [path, label]);

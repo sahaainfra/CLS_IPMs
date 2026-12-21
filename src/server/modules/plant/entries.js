@@ -1,3 +1,5 @@
+import { fleetPage } from "../../../shared/fleet.js";
+import { writeAction } from "./actions.js";
 import { randomUUID } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -24,7 +26,13 @@ export const partEnabled = (deps, a, page) =>
   isEnabled(deps.db, page.flag, deps.config.mode, a.companyId);
 export function pageScope(deps, a, page, projectId) {
   check(page, 422, "Invalid machinery page");
-  const scope = plantScope(deps, a, projectId, false);
+  const scope = plantScope(
+    deps,
+    a,
+    projectId,
+    false,
+    page.permission === "plant.fleet.costs" ? page.permission : plantView,
+  );
   check(partEnabled(deps, a, page), 404, "Page unavailable");
   const projects = scope.projects.filter((p) =>
     can(a, page.permission, { projectId: p.code }),
@@ -33,14 +41,21 @@ export function pageScope(deps, a, page, projectId) {
   return { s: scope.s, projects };
 }
 export function writeScope(deps, a, kind, body) {
-  check(Object.hasOwn(forms, kind), 422, "Unknown entry type");
-  const page = operation(forms[kind]);
+  const fleet = fleetPage(kind);
+  check(fleet?.series || Object.hasOwn(forms, kind), 422, "Unknown entry type");
+  const page = fleet || operation(forms[kind]);
   const { s } = pageScope(deps, a, page, body?.projectId);
   check(
     valid(body?.projectId) && body.projectId !== "all",
     422,
     "Select one project",
   );
+  if (fleet)
+    check(
+      can(a, "plant.machine.create", { projectId: body.projectId }),
+      403,
+      "Entry access denied",
+    );
   return s;
 }
 export function entries(s, p) {
@@ -57,14 +72,14 @@ export function entries(s, p) {
     p,
   );
 }
-function field(ok, key, message) {
+export function field(ok, key, message) {
   if (!ok)
     throw Object.assign(Error(message), {
       status: 422,
       fieldErrors: { [key]: message },
     });
 }
-function milli(b, key, zero = false) {
+export function milli(b, key, zero = false) {
   const v = b[key];
   field(
     typeof v === "string" &&
@@ -272,6 +287,7 @@ function validate(s, r) {
 export function writeEntry(deps, a, kind, b, action, key) {
   const s = writeScope(deps, a, kind, b),
     p = b.projectId;
+  if (fleetPage(kind)) return writeAction(deps, a, s, kind, b, action, key);
   const old =
     action === "create"
       ? null

@@ -1,3 +1,6 @@
+import { fleetPage } from "../../../shared/fleet.js";
+import { actions } from "./actions.js";
+import { partEnabled } from "./entries.js";
 import { can } from "../../platform/authz/index.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { metrics, steps, listPath, plantView } from "../../../shared/plant.js";
@@ -136,6 +139,28 @@ export function plantList(deps, actor, { projectId = "all", filter }) {
   const rows = projects.flatMap(
     (p) => projectRegister(deps, s, p).lists[filter],
   );
+  // The repair register includes completed job cards, alongside open faults.
+  const jobs = fleetPage("job-cards");
+  if (filter === "repairs" && partEnabled(deps, actor, jobs)) {
+    for (const p of projects) {
+      for (const job of actions(s, p.code)) {
+        if (job.kind !== jobs.key || job.state !== "APPROVED") continue;
+        rows.push({
+          id: job.id,
+          projectId: p.code,
+          machineId: job.machine_id,
+          title: job.machine + " " + job.tag,
+          reference: job.note,
+          due: job.day,
+          state: job.state,
+          link:
+            jobs.path +
+            "?" +
+            new URLSearchParams({ project: p.code, id: job.id }),
+        });
+      }
+    }
+  }
   return { filter, rows, total: rows.length };
 }
 export function plantRecord(deps, actor, { projectId = "all", id }) {
