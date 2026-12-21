@@ -58,4 +58,4 @@ The referenced Step 07 design pictures were absent from the supplied attachments
 - [Tank 390](fresh-ui/082/tank-390.png)
 - [Tank 768](fresh-ui/082/tank-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

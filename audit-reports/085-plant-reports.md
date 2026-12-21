@@ -53,4 +53,4 @@ The Step 07 reference pictures were unavailable. The screens follow the written 
 - [Reports 390](fresh-ui/085/reports-390.png)
 - [Reports 768](fresh-ui/085/reports-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

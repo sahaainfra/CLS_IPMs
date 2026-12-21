@@ -68,4 +68,4 @@ The Step 07 reference pictures were unavailable. The screens follow the written 
 - [Terms 390](fresh-ui/084/terms-390.png)
 - [Terms 768](fresh-ui/084/terms-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

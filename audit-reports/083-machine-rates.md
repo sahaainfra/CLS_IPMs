@@ -50,4 +50,4 @@ The referenced Step 07 design pictures were absent from the supplied attachments
 - [Rates 390](fresh-ui/083/rates-390.png)
 - [Rates 768](fresh-ui/083/rates-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

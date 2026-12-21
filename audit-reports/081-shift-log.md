@@ -42,4 +42,4 @@ The referenced Step 07 design pictures were absent from the supplied attachments
 - [Sign Off 390](fresh-ui/081/sign-off-390.png)
 - [Sign Off 768](fresh-ui/081/sign-off-768.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
