@@ -1,3 +1,5 @@
+import { consumption } from "./diesel.js";
+import { meterRule } from "./shifts.js";
 import { fileRules, paperResolver, registerPapers } from "./documents.js";
 import { actionResolver } from "./actions.js";
 import { entryResolver } from "./entries.js";
@@ -17,10 +19,15 @@ export const plantEnabled = (d, actor) =>
 export function withPlant(deps) {
   return {
     ...deps,
-    fileResolvers: { ...deps.fileResolvers, ...fileRules(deps) },
+    fileResolvers: {
+      ...deps.fileResolvers,
+      ...fileRules(deps),
+      plant_meter: (a, id) => meterRule(deps, a, id),
+    },
     workflowResolvers: {
       ...deps.workflowResolvers,
       PLANT_ENTRY: entryResolver(deps),
+      PLANT_LOG: entryResolver(deps, true),
       PLANT_PAPER: paperResolver(deps),
       PLANT_ACTION: actionResolver(deps),
       PLANT_RECORD: {
@@ -188,20 +195,30 @@ export function projectRegister(deps, s, p) {
     machinesOnSite: fleet,
     workingToday: fleet.filter((m) => m.state === "Working"),
     documentsDue: papers.filter((r) => r.due <= until),
-    dieselOverLimit: [
-      ...new Map(
-        observations
-          .filter(
-            (r) =>
-              ["fuel", "idle", "running"].includes(r.kind) &&
-              r.due >= start &&
-              r.due <= day &&
-              r.litresPerHourMilli > r.limitMilli,
-          )
-          .sort((a, b) => a.due.localeCompare(b.due))
-          .map((r) => [r.machineId, r]),
-      ).values(),
-    ],
+    dieselOverLimit: consumption(s, projectId, fleet, observations, start, day)
+      .filter((r) => r.overLimit)
+      .map((r) => {
+        const prior = observations.find((o) => o.id === r.observation);
+        const idle = r.idleRate > r.idleLimit;
+        const rate = idle ? r.idleRate : r.runningRate,
+          limit = idle ? r.idleLimit : r.limit;
+        return {
+          ...(prior ?? machines.get(r.machineId)),
+          ...r,
+          id: r.observation ?? r.machineId,
+          reference: reference({
+            kind: idle ? "idle" : "running",
+            litres_per_hour_milli: rate,
+            limit_milli: limit,
+          }),
+          litresPerHourMilli: rate,
+          limitMilli: limit,
+          state: "over limit",
+          link:
+            prior?.link ??
+            "/plant/fuel-anomalies?project=" + projectId + "&id=" + r.machineId,
+        };
+      }),
     repairs: observations.filter((r) => r.kind === "repair"),
   };
   const counts = Object.fromEntries(

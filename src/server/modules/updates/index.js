@@ -17,6 +17,7 @@ import {
 } from "./close.js";
 import { turnaround } from "./dashboard.js";
 const keys = [
+  'plant.rates.auto_send',
   ...[
     "line_approval",
     "clarify",
@@ -59,12 +60,18 @@ const keys = [
   "mis.opt.escalation",
   "mis.opt.auto_close",
 ];
+const rateParameters = {"plant.log.available_hours_per_day":"available_hours_per_day","plant.rates.working_days":"working_days"}
 function options(deps, a) {
   const { option } = store(deps, a);
   const fast = Object.keys(deps.workflowResolvers || {})
     .filter((k) => deps.workflowResolvers[k].fastLane)
     .map((k) => "wf.opt.fast_lane." + k);
-  return Object.fromEntries([...keys, ...fast].map((k) => [k, option(k)]));
+  const s=store(deps,a)
+  const current=s.one("SELECT * FROM plant_rate_settings WHERE company_id=? AND deleted_at IS NULL",s.c)
+  const result=Object.fromEntries([...keys, ...fast].map((k) => [k, option(k)]))
+  result["plant.rates.auto_send"]=!!s.one("SELECT enabled FROM ui_options WHERE company_id=? AND code='plant.rates.auto_send' AND deleted_at IS NULL",s.c)?.enabled
+  for(const [key,field] of Object.entries(rateParameters))result[key]=String(current?.[field]??"")
+  return result
 }
 function calendarOrder(deps, a, code, value) {
   const settings = {
@@ -87,7 +94,9 @@ function changePolicy(deps, a, b, key) {
     "Manager required",
   );
   const setting = one("SELECT 1 FROM mis_defaults WHERE code=?", b.code);
-  if (setting) {
+  if(Object.hasOwn(rateParameters,b.code)){
+    check(typeof b.value==="string"&&/^[1-9]\d?$/.test(b.value)&&+b.value<=(b.code==="plant.rates.working_days"?31:24),422,"Check working days and hours")
+  }else if (setting) {
     check(valid(b.value));
     calendarOrder(deps, a, b.code, b.value);
     check(
@@ -147,7 +156,9 @@ export function withUpdates(deps) {
         row = find("wf_policy_changes", d.doc_id),
         code = row.code,
         value = JSON.parse(row.setting);
-      if (code.startsWith("mis.close.")) {
+      if(Object.hasOwn(rateParameters,code)){
+        save("plant_rate_settings",{[rateParameters[code]]:Number(value)},one("SELECT * FROM plant_rate_settings WHERE company_id=?",c),c)
+      }else if (code.startsWith("mis.close.")) {
         calendarOrder(deps, a, code, value);
         for (const p of all(
           "SELECT code FROM proj_projects WHERE company_id=? AND deleted_at IS NULL",

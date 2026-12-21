@@ -312,3 +312,19 @@ The server reads /api/v1/plant/pages/:key and /record, with equipment-new, requi
 Equipment 360 uses the existing plant.register.view permission for equipment viewing and ff.plant.p1701 on the existing equipment register. Its tabs respect the allocation, log, diesel, maintenance and fleet gates. Monthly costs and hire records require plant.fleet.costs. The project maker needs plant.machine.create and the relevant view permission. Machinery papers also need core.file.attach. The QR record type is plant_machine. The signed file owner is plant_document.
 
 The Machinery page and entry routes also support plant_actions with PLANT_ACTION review. A hire bill covers whole days within an approved agreement and a single month. Only final approval releases plant.hire.approved to Accounts. Monthly snapshots are analytical. Resource scenarios group equipment by name and compare required units with on-site units free of open repairs and approved allocations. The seven-day board shows available divided by required as two counts. Operating cost above owning cost marks a machine for review. PLANT_PAPER approval makes an uploaded paper current, retaining the preceding version.
+
+### Machinery 081–083
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /plant/log-entry | ff.plant.p1703 | plant.log.create |
+| /plant/logs | ff.plant.p1703 | plant.register.view |
+| /plant/log-verification | ff.plant.p1703 | plant.log.approve |
+| /admin/approval-matrix | ff.workflow.protocol | workflow.definition.manage |
+| /plant/fuel-reports, /plant/fuel-tanks, /plant/fuel-anomalies | ff.plant.p1704 | plant.fuel.report |
+| /plant/fuel-dip, /plant/fuel-issue | ff.plant.p1704 | plant.log.create |
+| /plant/machine-rates | ff.plant.p1707 | plant.fleet.costs |
+
+PLANT_LOG is Equipment log verification. The operator submits. FOREMAN verifies, PMSUP certifies, and the PM receives one personal notification. Existing PLANT_ENTRY history stays on its original definition. Meter photos use the plant_meter file resolver and purpose METER. The dip tank ID is the project store ID. Fuel quantities and rates use thousandths, money uses paise.
+
+The rate library uses mdm_catalog page rates. A manual send needs the same mdm.analyse.view and mdm.item.create rights as other library writes, plus the machinery cost permission. A class item is an active project item code. A MACHINERY source links the approved cost or hire and the machine to the library record. Configurable company values are plant.log.available_hours_per_day, plant.rates.working_days and plant.rates.auto_send. The existing workflow options approval controls changes.

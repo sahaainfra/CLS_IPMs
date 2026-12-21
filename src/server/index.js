@@ -1,3 +1,4 @@
+import {scheduledRates} from "./modules/plant/rates.js";
 import {scheduledOps} from "./modules/ops/index.js";
 import {scheduledUpdates} from "./modules/updates/index.js";
 import { mkdtempDisposableSync } from "node:fs";
@@ -18,7 +19,7 @@ const db = openDatabase(config.path);
 try {
   if (["development", "test"].includes(config.mode)) migrateUp(db);
   if (config.demo) seedDemo(db, config);
-  if(config.mode!=="test"){const tick=()=>{try{scheduledOps({db,config})}catch(error){console.error("IT operations failed",error.message)}try{scheduledUpdates({db,config})}catch(error){console.error("Monthly and leave updates failed",error.message)}}; tick();setInterval(tick,60000).unref()}
+  if(config.mode!=="test"){const tick=()=>{try{scheduledRates({db,config})}catch(error){console.error("Monthly machine rates failed",error.message)}try{scheduledOps({db,config})}catch(error){console.error("IT operations failed",error.message)}try{scheduledUpdates({db,config})}catch(error){console.error("Monthly and leave updates failed",error.message)}}; tick();setInterval(tick,60000).unref()}
   const server = createApp({ db, config }).listen(
     config.port,
     config.demo ? "127.0.0.1" : undefined,

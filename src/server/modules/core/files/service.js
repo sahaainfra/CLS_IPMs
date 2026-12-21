@@ -243,6 +243,11 @@ export function files(deps) {
     const parts = await prepare(buffer, info.mime, info.meta, scanFile);
     return persist(actor,info,buffer,key,sessionId,sha256,fingerprint,parts);
   }
+  function generatedMeter(actor,input,buffer,key){
+    check(config.demo && ["test","development"].includes(config.mode)&&!scanFile&&buffer.toString("ascii",1,4)==="PNG",422,"Expected demo meter fixture")
+    const info=descriptor({...input,purpose:"METER",mime:"image/png",size:buffer.length}),sha256=digest(buffer)
+    return persist(actor,info,buffer,key,null,sha256,digest(JSON.stringify([info,sha256])),{facts:reconcile(info.meta,null),preview:buffer,thumb:buffer})
+  }
   function generatedPdf(actor,input,buffer,key){
     check(config.demo && ["test","development"].includes(config.mode)&&!scanFile&&buffer.toString("ascii",0,5)==="%PDF-"&&buffer.toString("ascii").trimEnd().endsWith("%%EOF"),422,"Expected a generated demo PDF");
     keyRequired(key);
@@ -773,7 +778,7 @@ export function files(deps) {
         projectId,
       ).filter((f) => canRead(actor, f));
     },
-    generatedPdf,upload,
+    generatedMeter,generatedPdf,upload,
     get,
     download,
     begin,

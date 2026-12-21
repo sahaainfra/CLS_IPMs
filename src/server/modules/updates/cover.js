@@ -34,7 +34,7 @@ export function duties(deps, a, p, id) {
     repo = repository(deps.db);
   if (!id || !person(id)) return [];
   const items = all(
-    "SELECT id,title,permission FROM ui_work_items WHERE company_id=? AND project_id=? AND user_id=? AND completed_at IS NULL AND deleted_at IS NULL AND id NOT LIKE 'accept:%'",
+    "SELECT id,title,permission FROM ui_work_items WHERE company_id=? AND project_id=? AND user_id=? AND completed_at IS NULL AND deleted_at IS NULL AND id NOT LIKE 'accept:%' AND id NOT LIKE 'plant-log:%'",
     c,
     p,
     id,

@@ -1,3 +1,5 @@
+import { fuelRead, deliveries } from "./diesel.js";
+import { machineUnits, meterPhotos, detailFields } from "./shifts.js";
 import { fleetPage } from "../../../shared/fleet.js";
 import { fleetData } from "./fleet.js";
 import { warning } from "./documents.js";
@@ -12,6 +14,8 @@ const qty = (n) =>
 const use = (running, available) =>
   Math.round((running * 100) / available) + "%";
 function document(e, s) {
+  const receipt =
+    e.kind === "fuel-issue" && s.find("plant_fuel_receipts", e.id);
   const editable =
     e.created_by === s.me && ["DRAFT", "RETURNED"].includes(e.state);
   return {
@@ -25,7 +29,7 @@ function document(e, s) {
       e.number,
       e.shift,
       e.through_on && e.day + " – " + e.through_on,
-      e.shift && qty(e.closing_milli) + " h",
+      e.shift && qty(e.closing_milli) + (e.meter === "KM" ? " km" : " h"),
       e.store_id && qty(e.litres_milli) + " L",
     ]
       .filter(Boolean)
@@ -40,12 +44,22 @@ function document(e, s) {
     ownership: e.hired == null ? null : e.hired ? "Hired" : "Owned",
     available: e.shift ? qty(e.available_milli) + " h" : null,
     meter: e.shift
-      ? qty(e.opening_milli) + " – " + qty(e.closing_milli) + " h"
+      ? qty(e.opening_milli) +
+        " – " +
+        qty(e.closing_milli) +
+        (e.meter === "KM" ? " km" : " h")
       : null,
     utilisation: e.shift
-      ? use(e.closing_milli - e.opening_milli, e.available_milli)
+      ? use(
+          e.working_milli ?? e.closing_milli - e.opening_milli,
+          e.available_milli,
+        )
       : null,
-    docType: e.instance ? "PLANT_ENTRY" : undefined,
+    docType: e.instance ? e.doc_type : undefined,
+    photoSlots:
+      e.shift || e.kind === "fuel-dip"
+        ? meterPhotos(s, e.id).map((f) => f.position)
+        : undefined,
     editable,
     version: e.version,
     fields: editable
@@ -56,6 +70,8 @@ function document(e, s) {
           requestId: e.request_id,
           tag: e.site_tag,
           ownership: e.hired ? "Hired" : "Owned",
+          ...(receipt ? { slip: receipt.slip, line: receipt.line } : {}),
+          ...(e.shift ? detailFields(s, e) : {}),
           shift: e.shift,
           machineId: e.machine_id,
           storeId: e.store_id,
@@ -84,6 +100,7 @@ function projectPage(deps, s, p, key, q) {
       ? fleet.map((m) => ({
           id: m.id,
           name: m.title,
+          ...(kind === "logs" ? machineUnits(s, m.id) : {}),
           warning: warning(g, m.id),
         }))
       : [];
@@ -118,6 +135,13 @@ function projectPage(deps, s, p, key, q) {
         machines,
         stores: kind.startsWith("fuel-") ? stores : [],
         requests,
+        hoursPerDay:
+          kind === "logs"
+            ? s.one(
+                "SELECT available_hours_per_day FROM plant_rate_settings WHERE company_id=? AND deleted_at IS NULL",
+                s.c,
+              )?.available_hours_per_day
+            : undefined,
         day: today(deps),
       },
     };
@@ -247,7 +271,7 @@ function projectPage(deps, s, p, key, q) {
         ...d,
         state: d.utilisation,
         meta:
-          qty(e.closing_milli - e.opening_milli) +
+          qty(e.working_milli ?? e.closing_milli - e.opening_milli) +
           " / " +
           qty(e.available_milli) +
           " h · " +
@@ -257,7 +281,9 @@ function projectPage(deps, s, p, key, q) {
   }
   if (["fuel-tanks", "fuel-anomalies", "fuel-reports"].includes(key)) {
     for (const tank of stores) {
-      const fuel = approved.filter((e) => e.store_id === tank.id);
+      const fuel = [...approved, ...deliveries(s, projectId)].filter(
+        (e) => e.store_id === tank.id,
+      );
       const { stock, issued, movements } = ledger(fuel);
       const current = movements.at(-1);
       if (key === "fuel-anomalies") {
@@ -287,7 +313,7 @@ function projectPage(deps, s, p, key, q) {
           summary: true,
         });
     }
-    if (key === "fuel-anomalies")
+    if (key === "fuel-anomalies" && !q.from && !q.to)
       for (const r of g.lists.dieselOverLimit)
         push({ ...r, meta: r.reference, day: r.due });
   }
@@ -328,11 +354,83 @@ export function readPage(deps, a, key, q, record = false) {
       : projectPage(deps, s, p, key, q),
   );
   let rows = parts.flatMap((x) => x.rows);
+  if (key === "fuel-anomalies" && (q.from || q.to)) {
+    for (const r of fuelRead(deps, a, "over-limit", q).rows)
+      rows.push({
+        ...r,
+        id: r.observation ?? r.machineId,
+        state: "Over limit",
+        day: r.due,
+        meta: r.from + " – " + r.to,
+      });
+  }
   if (record) {
     check(valid(q.id), 422, "Choose a record");
     const row = rows.find((r) => r.id === q.id);
     check(row, 404, "Record unavailable");
     return row;
+  }
+  if (key === "fuel-reports" && q.include === "comparison") {
+    const show = (v) => (v == null ? "—" : qty(v));
+    const read = (kind) => fuelRead(deps, a, kind, q).rows;
+    for (const r of read("consumption").filter(
+      (r) => r.due || r.issuedMilli || r.idleRate != null,
+    )) {
+      rows.push({
+        projectId: r.projectId,
+        title: r.title,
+        day: r.to,
+        meta:
+          "Running " +
+          show(r.runningRate) +
+          " / " +
+          show(r.limit) +
+          " L/h · Idle " +
+          show(r.idleRate) +
+          " / " +
+          show(r.idleLimit) +
+          " L/h",
+        state: r.overLimit ? "Over limit" : "Recorded",
+        issued: show(r.issuedMilli),
+        actual: show(r.litresMilli),
+      });
+    }
+    for (const r of read("reconciliation")) {
+      rows.push({
+        projectId: r.projectId,
+        title: r.name,
+        day: r.to,
+        meta:
+          "Opening " +
+          show(r.openingMilli) +
+          " · Received " +
+          show(r.receivedMilli),
+        state: "Tank book",
+        issued: show(r.issuedMilli),
+        actual: show(r.dipMilli),
+        expected: show(r.bookMilli),
+        variance: show(r.differenceMilli),
+      });
+    }
+    for (const r of read("matching")) {
+      rows.push({
+        projectId: r.projectId,
+        title: r.tag,
+        day: r.day,
+        meta:
+          r.slip +
+          " / " +
+          r.line +
+          " · " +
+          (r.storeCertifiedBy ?? r.reason) +
+          " · " +
+          (r.machineCertifiedBy ?? "Pending"),
+        state: "Slip",
+        issued: show(r.storeMilli),
+        actual: show(r.machineMilli),
+        variance: show(r.differenceMilli),
+      });
+    }
   }
   const states = [...new Set(rows.map((r) => r.state))];
   rows = rows.filter(

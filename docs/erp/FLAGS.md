@@ -32,8 +32,8 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.mdm.p0602 | Dated GST, HSN/SAC and states | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0603 | Item Master home, requests, catalogues, migration, rates, partners and approvals | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1702 | Equipment, requisitions, allocations and availability | OFF | ON | ON | ON | OFF | OFF |
-| ff.plant.p1703 | Daily logs, verification and utilisation | OFF | ON | ON | ON | OFF | OFF |
-| ff.plant.p1704 | Fuel issues, dips, stores, reports and anomalies | OFF | ON | ON | ON | OFF | OFF |
+| ff.plant.p1703 | Daily logs, verification and utilisation. Shift evidence and sign-off | OFF | ON | ON | ON | OFF | OFF |
+| ff.plant.p1704 | Fuel issues, dips, stores, reports and anomalies. Diesel limits, reconciliation and matching | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1705 | Preventive maintenance and job cards | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1706 | Hire agreements, billing and comparison | OFF | ON | ON | ON | OFF | OFF |
-| ff.plant.p1707 | Fleet, monthly costs, replacement and capacity planning | OFF | ON | ON | ON | OFF | OFF |
+| ff.plant.p1707 | Fleet, monthly costs, replacement and capacity planning. Machine rates and monthly library publication | OFF | ON | ON | ON | OFF | OFF |

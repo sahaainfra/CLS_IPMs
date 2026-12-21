@@ -1,3 +1,4 @@
+import { taxBook } from "../mdm/tax.js";
 import { randomUUID } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
 import { defineEvent, emit } from "../../platform/events/index.js";
@@ -97,6 +98,12 @@ function validate(s, r) {
         "through",
         "Use one calendar month per bill",
       );
+      const terms = s.find("plant_hire_terms", agreement.id);
+      field(
+        !terms || terms.basis === "DAY",
+        "agreementId",
+        "Choose a daily agreement for a daily bill",
+      );
       r.rate_paise = agreement.rate_paise;
       r.amount_paise = r.rate_paise * countDays(r.day, r.through_on);
     }
@@ -111,6 +118,40 @@ function validate(s, r) {
       "Monthly cost already recorded",
     );
   }
+}
+function mapping(s, b) {
+  const current = s.find("plant_machine_units", b.machineId);
+  field(
+    !b.machineClass || valid(b.machineClass),
+    "machineClass",
+    "Check the class item code",
+  );
+  const item = b.machineClass
+    ? s.one(
+        "SELECT id FROM mdm_items WHERE company_id=? AND project_id=? AND code=? AND in_use=1 AND deleted_at IS NULL",
+        s.c,
+        b.projectId,
+        b.machineClass,
+      )
+    : null;
+  field(
+    !b.machineClass || item,
+    "machineClass",
+    "Choose an active class item code in this project",
+  );
+  const meter = b.meter || current?.meter || "HOUR";
+  field(
+    ["HOUR", "KM"].includes(meter) &&
+      (!current?.meter || meter === current.meter),
+    "meter",
+    "Keep the established meter unit",
+  );
+  field(
+    !current?.class_item_id || !item || current.class_item_id === item.id,
+    "machineClass",
+    "Keep the established machine class",
+  );
+  return { meter, class_item_id: item?.id ?? current?.class_item_id ?? null };
 }
 function parse(s, kind, b, id) {
   field(valid(b.machineId), "machineId", "Choose a machine on this project");
@@ -143,7 +184,8 @@ function parse(s, kind, b, id) {
     r.hours_milli = milli(b, "hours");
     const month = new Date(Date.UTC(+b.day.slice(0, 4), +b.day.slice(5, 7), 0));
     field(
-      r.hours_milli <= month.getUTCDate() * 24000,
+      mapping(s, b).meter === "KM" ||
+        r.hours_milli <= month.getUTCDate() * 24000,
       "hours",
       "Check monthly hours",
     );
@@ -218,6 +260,60 @@ export function writeAction(deps, a, s, kind, b, action, key) {
     });
   }
   s.save("plant_actions", r, old ? s.find("plant_actions", id) : null, id);
+  if (kind === "owning-cost") {
+    const hasSplit = [
+      "machineClass",
+      "meter",
+      "operator",
+      "repairs",
+      "dieselCost",
+    ].some((k) => b[k] != null && b[k] !== "");
+    const prior = s.find("plant_cost_splits", id);
+    if (hasSplit || prior) {
+      const split = {
+        ...mapping(s, b),
+        operator_paise: paise(b, "operator"),
+        repairs_paise: paise(b, "repairs"),
+        diesel_paise: paise(b, "dieselCost"),
+        idle_milli: b.idleHours ? milli(b, "idleHours", true) : 0,
+      };
+      field(
+        split.operator_paise + split.repairs_paise + split.diesel_paise ===
+          r.operating_paise,
+        "operating",
+        "Operating must equal operator, repairs and diesel",
+      );
+      s.save("plant_cost_splits", split, prior, id);
+    }
+  }
+  if (kind === "hire-agreements") {
+    const basis = b.basis || "DAY";
+    field(
+      ["HOUR", "DAY", "MONTH"].includes(basis),
+      "basis",
+      "Choose a hire basis",
+    );
+    for (const key of ["operatorIncluded", "fuelIncluded"])
+      field(!b[key] || ["Yes", "No"].includes(b[key]), key, "Choose Yes or No");
+    const gst = b.gstCode && taxBook(s, p, r.day).current.get(b.gstCode);
+    field(
+      !b.gstCode || (valid(b.gstCode) && gst && !gst.closed),
+      "gstCode",
+      "Choose a live GST code",
+    );
+    s.save(
+      "plant_hire_terms",
+      {
+        ...mapping(s, b),
+        basis,
+        operator_included: +(b.operatorIncluded === "Yes"),
+        fuel_included: +(b.fuelIncluded === "Yes"),
+        gst_code: b.gstCode || null,
+      },
+      s.find("plant_hire_terms", id),
+      id,
+    );
+  }
   return {
     id,
     state: old?.state || "DRAFT",
@@ -243,6 +339,12 @@ export function actionResolver(deps) {
       const s = store(deps, { companyId: d.company_id }),
         r = s.find("plant_actions", d.doc_id);
       const m = s.find("plant_machines", r.machine_id);
+      const extra = s.find(
+        r.kind === "hire-agreements" ? "plant_hire_terms" : "plant_cost_splits",
+        r.id,
+      );
+      const item =
+        extra?.class_item_id && s.find("mdm_items", extra.class_item_id);
       return {
         plant: [
           fleetPage(r.kind).label,
@@ -252,7 +354,25 @@ export function actionResolver(deps) {
           r.through_on,
           r.note,
           r.required_units,
-          r.rate_paise && money(r.rate_paise) + "/day",
+          item?.code,
+          extra?.meter,
+          extra?.basis &&
+            "Fuel " +
+              (extra.fuel_included ? "included" : "excluded") +
+              " · Operator " +
+              (extra.operator_included ? "included" : "excluded"),
+          extra?.gst_code,
+          extra?.operator_paise != null &&
+            "Operator " +
+              money(extra.operator_paise) +
+              " · Repairs " +
+              money(extra.repairs_paise) +
+              " · Diesel " +
+              money(extra.diesel_paise),
+          r.rate_paise &&
+            money(r.rate_paise) +
+              "/" +
+              (s.find("plant_hire_terms", r.id)?.basis ?? "DAY").toLowerCase(),
           r.amount_paise != null && money(r.amount_paise),
         ].filter(Boolean),
       };
@@ -262,6 +382,32 @@ export function actionResolver(deps) {
       const s = store(deps, a),
         r = s.find("plant_actions", d.doc_id);
       validate(s, r);
+      if (
+        d.status === "APPROVED" &&
+        ["owning-cost", "hire-agreements"].includes(r.kind)
+      ) {
+        const proposed = s.find(
+          r.kind === "owning-cost" ? "plant_cost_splits" : "plant_hire_terms",
+          r.id,
+        );
+        if (proposed?.class_item_id) {
+          const item = s.find("mdm_items", proposed.class_item_id);
+          check(
+            item?.project_id === r.project_id && item.in_use,
+            422,
+            "Class item unavailable",
+          );
+          const old = s.find("plant_machine_units", r.machine_id);
+          const next = mapping(s, {
+            machineId: r.machine_id,
+            projectId: r.project_id,
+            machineClass: item.code,
+            meter: proposed.meter,
+          });
+          if (!old?.class_item_id)
+            s.save("plant_machine_units", next, old, r.machine_id);
+        }
+      }
       if (r.kind === "hire-bill") {
         check(
           r.amount_paise === d.amount,

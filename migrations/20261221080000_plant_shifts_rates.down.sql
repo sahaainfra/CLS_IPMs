@@ -1,0 +1,15 @@
+DROP TABLE IF EXISTS plant_rate_runs;
+DROP TABLE IF EXISTS plant_library_rates;
+DROP TABLE IF EXISTS plant_hire_terms;
+DROP TABLE IF EXISTS plant_cost_splits;
+DROP TABLE IF EXISTS plant_rate_settings;
+DROP TABLE IF EXISTS plant_fuel_reviews;
+DROP TABLE IF EXISTS plant_fuel_receipts;
+DROP TABLE IF EXISTS plant_meter_photos;
+DROP TABLE IF EXISTS plant_shift_details;
+DROP TABLE IF EXISTS plant_machine_units;
+DELETE FROM ui_navigation_entries WHERE id IN ('/plant/machine-rates','/admin/approval-matrix') AND created_by='migration';
+UPDATE ui_navigation_entries SET permission='plant.register.view' WHERE id='/plant/log-verification';
+DELETE FROM wf_definitions WHERE id='PLANT_LOG:1' AND NOT EXISTS (SELECT 1 FROM wf_instances WHERE definition_id='PLANT_LOG:1') AND NOT EXISTS (SELECT 1 FROM wf_activations WHERE definition_id='PLANT_LOG:1');
+DELETE FROM iam_roles WHERE id IN ('PLANTOP','FOREMAN') AND NOT EXISTS (SELECT 1 FROM iam_assignments WHERE role_code=iam_roles.id);
+DROP TABLE IF EXISTS plant_tank_receipts;

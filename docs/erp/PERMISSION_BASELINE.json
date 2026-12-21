@@ -289,6 +289,7 @@
     "ITADM"
   ],
   "workflow.protocol.view": [
+    "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -323,6 +324,7 @@
     "SUPERADMIN"
   ],
   "workflow.protocol.submit": [
+    "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -357,6 +359,7 @@
     "SUPERADMIN"
   ],
   "workflow.protocol.act": [
+    "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -462,6 +465,7 @@
     "SUPERADMIN"
   ],
   "core.file.view": [
+    "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -496,6 +500,7 @@
     "SUPERADMIN"
   ],
   "core.file.attach": [
+    "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -651,7 +656,8 @@
   "mdm.vendor.create": [
     "MDSTEW"
   ],
-  "plant.register.view": ["PMSUP", "PLANTMGR", "PLAN", "PM", "PD", "DIR"],
+  "plant.log.approve": ["FOREMAN", "PMSUP", "PLANTMGR", "PM", "PD", "DIR"],
+  "plant.register.view": ["PLANTOP", "FOREMAN", "PMSUP", "PLANTMGR", "PLAN", "PM", "PD", "DIR"],
   "plant.allocation.view": ["PMSUP", "PLANTMGR", "PLAN", "PM", "PD", "DIR"],
   "plant.fuel.report": ["PMSUP", "PLANTMGR", "PM", "PD", "DIR"],
   "plant.fleet.costs": ["PMSUP", "PLANTMGR", "PM", "PD", "DIR", "ACCMGR"],
@@ -660,6 +666,7 @@
     "PLANTMGR"
   ],
   "plant.log.create": [
+    "PLANTOP",
     "PMSUP"
   ],
   "rmc.batch.create": [
@@ -727,6 +734,7 @@
     "COMMGR"
   ],
   "ui.home.view": [
+    "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
     "ACCMGR",

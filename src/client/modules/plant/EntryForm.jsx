@@ -1,3 +1,4 @@
+import { PhotoPicker } from "../../platform/workdesk/ScanPhotoSheet";
 import { fleetPage } from "../../../shared/fleet";
 import { useEffect, useState } from "react";
 import { FieldError } from "../../platform/workdesk/ApiState";
@@ -29,8 +30,31 @@ export default function EntryForm({
   const opts = data.choices.find((p) => p.projectId === projectId);
   const fleet = fleetPage(kind);
   const list = fleet || operation(listOf(kind));
+  const [photos, attach] = useState({});
+  const [live, read] = useState({});
+  const slots = selected?.photoSlots ?? [];
+  const meters =
+    kind === "logs"
+      ? ["opening", "closing"]
+      : kind === "fuel-dip"
+        ? ["dip"]
+        : [];
   const [machine, choose] = useState(null);
   const machineId = machine ?? fields.machineId;
+  const profile = opts.machines.find((m) => m.id === machineId);
+  const km = profile?.meter === "KM";
+  const val = (k) => Number(live[k] ?? fields[k] ?? 0);
+  const work = km ? val("working") : val("closing") - val("opening");
+  function consumption(litres, hours, limit) {
+    if (!hours || hours < 0 || litres < 0) return t("Check hours");
+    const rate = litres / hours;
+    return (
+      <strong className={limit && rate * 1000 > limit ? "plantWarning" : ""}>
+        {rate.toLocaleString("en-IN")} L/h · {t("Limit")}{" "}
+        {limit ? limit / 1000 : t("No limit")}
+      </strong>
+    );
+  }
   const warning = opts.machines.find((m) => m.id === machineId)?.warning;
   useEffect(() => {
     const update = () =>
@@ -66,7 +90,18 @@ export default function EntryForm({
     const props = {
       name: key,
       required: !optional,
-      defaultValue: fields[key] ?? (key === "day" ? opts.day : ""),
+      defaultValue:
+        fields[key] ??
+        {
+          day: opts.day,
+          operator: actor.name,
+          available: opts.hoursPerDay,
+          shift: "Day",
+          basis: "DAY",
+          fuelIncluded: "No",
+          operatorIncluded: "No",
+        }[key] ??
+        "",
       "aria-invalid": !!error?.fields?.[key],
     };
     return (
@@ -80,7 +115,13 @@ export default function EntryForm({
             }
           >
             <option value="">
-              {t(optional ? "No linked request" : "Choose")}
+              {t(
+                optional
+                  ? key === "meter"
+                    ? "Use machine setting"
+                    : "No linked request"
+                  : "Choose",
+              )}
             </option>
             {options.map((o) => (
               <option key={o.id || o} value={o.id || o}>
@@ -113,7 +154,15 @@ export default function EntryForm({
     wait(true);
     fail(null);
     try {
-      const outcome = await saveDraft(actor, kind, body);
+      const evidence = { ...local?.plant.photos, ...photos };
+      if (
+        kind === "logs" &&
+        event.nativeEvent.submitter?.value === "submit" &&
+        !slots.includes("opening") &&
+        !evidence.opening
+      )
+        throw Error("Attach the opening meter photo");
+      const outcome = await saveDraft(actor, kind, body, evidence);
       if (local) {
         await discard(local);
         restore(null);
@@ -150,13 +199,13 @@ export default function EntryForm({
         {t("Save draft")}
       </button>
       <button className="primary" disabled={busy} value="submit">
-        {t("Submit")}
+        {t(kind === "logs" ? "Submit shift to foreman" : "Submit")}
       </button>
     </>
   );
   return (
     <>
-      <nav className="plantLinks">
+      <nav className={"plantLinks" + (kind === "logs" ? " logLinks" : "")}>
         <button onClick={() => go(list.path)}>{t(list.label)}</button>
         {selected && (
           <button onClick={() => open("", fleet ? { tab: "edit" } : undefined)}>
@@ -185,35 +234,85 @@ export default function EntryForm({
           </button>
         </div>
       ))}
-      <form key={local?.key || "entry"} className="stack" onSubmit={save}>
+      <form
+        key={local?.key || "entry"}
+        className={"stack" + (kind === "logs" ? " plantShift" : "")}
+        onSubmit={save}
+        onInput={(e) => {
+          if (kind === "logs")
+            read(Object.fromEntries(new FormData(e.currentTarget)));
+        }}
+      >
+        {meters.length > 0 && (
+          <section className="panel padBox plantPhotos">
+            {meters.map((position) => (
+              <div key={projectId + position}>
+                {slots.includes(position) ? (
+                  <strong>
+                    {t(position)} · {t("Photo saved")}
+                  </strong>
+                ) : (
+                  <>
+                    <PhotoPicker
+                      label={t(
+                        {
+                          opening: "Opening meter photo",
+                          closing: "Closing meter photo",
+                          dip: "Dip photo",
+                        }[position],
+                      )}
+                      language={actor.language}
+                      context={{ projectId, purpose: "METER" }}
+                      receive={(v) =>
+                        attach((current) => ({
+                          ...current,
+                          [position]: { file: v.file, facts: v.facts },
+                        }))
+                      }
+                    />
+                    {(photos[position] || local?.plant.photos?.[position]) && (
+                      <small role="status">{t("Photo ready")}</small>
+                    )}
+                  </>
+                )}
+              </div>
+            ))}
+          </section>
+        )}
         <section className="panel padBox stack">
-          <h2>
-            {selected
-              ? selected.number + " · " + t(selected.state)
-              : t("Site details")}
-          </h2>
+          {(selected || kind !== "logs") && (
+            <h2>
+              {selected
+                ? selected.number + " · " + t(selected.state)
+                : t("Site details")}
+            </h2>
+          )}
           <div className="plantFields">
-            <label>
-              {t("Project")}
-              <select
-                value={projectId}
-                disabled={!!selected || !!local || !!saved}
-                onChange={(e) => {
-                  choose("");
-                  setProject(e.target.value);
-                }}
-              >
-                {data.projects
-                  .filter((p) =>
-                    data.choices.some((c) => c.projectId === p.code),
-                  )
-                  .map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            {(kind !== "logs" || data.choices.length > 1) && (
+              <label>
+                {t("Project")}
+                <select
+                  value={projectId}
+                  disabled={!!selected || !!local || !!saved}
+                  onChange={(e) => {
+                    choose("");
+                    attach({});
+                    read({});
+                    setProject(e.target.value);
+                  }}
+                >
+                  {data.projects
+                    .filter((p) =>
+                      data.choices.some((c) => c.projectId === p.code),
+                    )
+                    .map((p) => (
+                      <option key={p.code} value={p.code}>
+                        {p.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
             {input(
               "day",
               [
@@ -227,6 +326,8 @@ export default function EntryForm({
                 : "Date",
               "date",
             )}
+            {kind === "logs" &&
+              input("shift", "Shift", "text", ["Day", "Night"])}
             {[
               "allocations",
               "requisitions",
@@ -237,23 +338,43 @@ export default function EntryForm({
           </div>
         </section>
         <section key={projectId + local?.key} className="panel padBox stack">
-          <h2>
-            {t(
-              kind.startsWith("fuel")
-                ? "Diesel"
-                : kind === "logs"
-                  ? "Shift and meter"
-                  : "Equipment",
-            )}
-          </h2>
+          {kind !== "logs" && (
+            <h2>
+              {t(
+                kind.startsWith("fuel")
+                  ? "Diesel"
+                  : kind === "logs"
+                    ? "Shift and meter"
+                    : "Equipment",
+              )}
+            </h2>
+          )}
           <div className="plantFields">
             {(fleet || ["allocations", "logs", "fuel-issue"].includes(kind)) &&
               input("machineId", "Machine", "text", opts.machines)}
             {kind === "allocations" && warning && (
               <strong className="plantWarning">{t(warning)}</strong>
             )}
-            {kind === "hire-agreements" &&
-              input("rate", "Daily rate", "number")}
+            {["hire-agreements", "owning-cost"].includes(kind) &&
+              input(
+                "machineClass",
+                "Machine class item",
+                "text",
+                undefined,
+                true,
+              )}
+            {kind === "hire-agreements" && (
+              <>
+                {input("basis", "Hire basis", "text", ["HOUR", "DAY", "MONTH"])}
+                {input("rate", "Agreed rate", "number")}
+                {input("fuelIncluded", "Fuel included", "text", ["Yes", "No"])}
+                {input("operatorIncluded", "Operator included", "text", [
+                  "Yes",
+                  "No",
+                ])}
+                {input("gstCode", "GST code", "text", undefined, true)}
+              </>
+            )}
             {kind === "hire-bill" &&
               input(
                 "agreementId",
@@ -265,7 +386,12 @@ export default function EntryForm({
               <>
                 {input("owning", "Owning", "number")}
                 {input("operating", "Operating", "number")}
-                {input("hours", "Running hours", "number")}
+                {input("meter", "Meter unit", "text", ["HOUR", "KM"], true)}
+                {input("hours", "Hours or km", "number")}
+                {input("operator", "Operator cost", "number", undefined, true)}
+                {input("repairs", "Repairs", "number", undefined, true)}
+                {input("dieselCost", "Diesel cost", "number", undefined, true)}
+                {input("idleHours", "Idle hours", "number", undefined, true)}
               </>
             )}
             {kind === "resource-plans" && input("units", "Required", "number")}
@@ -285,14 +411,56 @@ export default function EntryForm({
               )}
             {kind === "logs" && (
               <>
-                {input("shift", "Shift", "text", ["Day", "Night"])}
-                {input("opening", "Opening meter (h)", "number")}
-                {input("closing", "Closing meter (h)", "number")}
+                {input("operator", "Operator")}
                 {input("available", "Available hours", "number")}
+                {input(
+                  "opening",
+                  km ? "Opening (km)" : "Opening meter (h)",
+                  "number",
+                )}
+                {input(
+                  "closing",
+                  km ? "Closing (km)" : "Closing meter (h)",
+                  "number",
+                )}
+                {km ? (
+                  input("working", "Working hours", "number")
+                ) : (
+                  <label>
+                    {t("Working hours")}
+                    <output>
+                      {Math.max(0, work).toLocaleString("en-IN")} h
+                    </output>
+                  </label>
+                )}
+                {input("idle", "Idle hours", "number", undefined, true)}
+                {input("idleReason", "Idle reason", "text", undefined, true)}
+                {input(
+                  "breakdown",
+                  "Breakdown hours",
+                  "number",
+                  undefined,
+                  true,
+                )}
+                {input("diesel", "Diesel (L)", "number", undefined, true)}
+                {input(
+                  "idleDiesel",
+                  "Of which idle (L)",
+                  "number",
+                  undefined,
+                  true,
+                )}
+                {input("slip", "Diesel slip", "text", undefined, true)}
               </>
             )}
             {kind.startsWith("fuel") && (
               <>
+                {kind === "fuel-issue" && (
+                  <>
+                    {input("slip", "Diesel slip", "text", undefined, true)}
+                    {input("line", "Slip line", "number", undefined, true)}
+                  </>
+                )}
                 {input("storeId", "Store", "text", opts.stores)}
                 {input(
                   "litres",
@@ -313,6 +481,30 @@ export default function EntryForm({
             )}
           </div>
         </section>
+        {kind === "logs" && (
+          <section className="panel padBox stack">
+            <h2>{t("Diesel check")}</h2>
+            <div>
+              {t("Running")} ·{" "}
+              {consumption(
+                val("diesel") - val("idleDiesel"),
+                work,
+                profile?.limit_milli,
+              )}
+            </div>
+            <div>
+              {t("Idle")} ·{" "}
+              {consumption(
+                val("idleDiesel"),
+                val("idle"),
+                profile?.idle_limit_milli ?? profile?.limit_milli,
+              )}
+            </div>
+            <small>
+              {t("By submitting, I attest attendance and the opening meter.")}
+            </small>
+          </section>
+        )}
         {saved && (
           <p role="status">
             {t("DRAFT")} · {saved.number}

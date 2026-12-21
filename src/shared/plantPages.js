@@ -66,7 +66,7 @@ export const operations = [
     "log-verification",
     "Log Verification",
     "లాగ్ తనిఖీ",
-    "plant.register.view",
+    "plant.log.approve",
     "ff.plant.p1703",
   ],
   [

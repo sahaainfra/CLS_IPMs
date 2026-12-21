@@ -48,6 +48,7 @@ export function ApprovalProtocol({
   docId,
   language = "en",
   onChange = undefined,
+  approveLabel=undefined,returnLabel=undefined,
 }) {
   const t = translate(language),
     date = (at) => displayTime(at, language);
@@ -107,7 +108,7 @@ export function ApprovalProtocol({
       {p.canAct.includes("return") && (
         <button disabled={busy} onClick={() => dialog.current.showModal()}>
           <CornerDownLeft size={16} />
-          {t("return")}
+          {returnLabel||t("return")}
         </button>
       )}
       {p.canAct.includes("approve") && (
@@ -117,7 +118,7 @@ export function ApprovalProtocol({
           onClick={() => act("approve")}
         >
           <Check size={16} />
-          {t("approve")}
+          {approveLabel||t("approve")}
         </button>
       )}
       {p.canResubmit && (
@@ -293,7 +294,7 @@ export function ApprovalProtocol({
         ))}
       </div>
       <PhoneActionBar>{buttons}</PhoneActionBar>
-      <dialog ref={dialog} aria-label={t("return")}>
+      <dialog ref={dialog} aria-label={returnLabel||t("return")}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -318,7 +319,7 @@ export function ApprovalProtocol({
               disabled={busy || comment.trim().length < 5}
               className="primary"
             >
-              {t("return")}
+              {returnLabel||t("return")}
             </button>
           </div>
         </form>

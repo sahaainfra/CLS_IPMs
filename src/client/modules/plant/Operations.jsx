@@ -1,3 +1,4 @@
+import { ShiftHistory, FuelPanels } from "./MeterPanels";
 import { fleetPage, fleetReports } from "../../../shared/fleet";
 import Equipment360 from "./Equipment360";
 const lookup = (k) => operation(k) || fleetPage(k);
@@ -167,7 +168,11 @@ function Detail({
       </div>
       <h2>{t(r.title)}</h2>
       <p>{r.meta}</p>
-      {r.kind &&
+      {r.kind === "logs" && !preview && (
+        <ShiftHistory row={r} t={t} actor={actor} refresh={refresh} />
+      )}
+      {r.kind !== "logs" &&
+        r.kind &&
         form &&
         ["DRAFT", "SUBMITTED", "APPROVED"].includes(r.state) && (
           <StepBar
@@ -229,6 +234,7 @@ function Detail({
       {preview ? (
         <button onClick={() => open(r.id)}>{t("Open")}</button>
       ) : (
+        r.kind !== "logs" &&
         r.docType && (
           <ApprovalProtocol
             docType={r.docType}
@@ -251,6 +257,11 @@ export default function Operations(props) {
     key = page.key,
     kind = fleetPage(key)?.series && route.tab === "edit" ? key : formKind(key),
     path = pageApi(key);
+  const [range, changeRange] = useState(
+    route.listParams.from && route.listParams.to
+      ? { from: route.listParams.from, to: route.listParams.to }
+      : {},
+  );
   const [attempt, reload] = useState(0);
   const refresh = () => reload((n) => n + 1);
   const filters = route.listParams;
@@ -267,7 +278,11 @@ export default function Operations(props) {
     route.id && actor.userId,
     path + "/record",
     scope,
-    { id: route.id, ...(filters.from ? { from: filters.from } : {}) },
+    {
+      id: route.id,
+      ...(filters.from ? { from: filters.from } : {}),
+      ...(filters.to ? { to: filters.to } : {}),
+    },
     String(attempt),
   );
   const fail = error || selected.error;
@@ -284,7 +299,12 @@ export default function Operations(props) {
     <Detail key={row.id} {...{ ...props, row, t, refresh, open }} />
   );
   return (
-    <section className="plantRegister plantOps stack">
+    <section
+      className={
+        "plantRegister plantOps stack" +
+        (row?.kind === "logs" && !kind ? " logReview" : "")
+      }
+    >
       <div className="heading">
         <h1>{t(page.label)}</h1>
         {hasPath("/plant/home") && (
@@ -293,6 +313,20 @@ export default function Operations(props) {
           </button>
         )}
       </div>
+      {!fail &&
+        ["fuel-reports", "fuel-tanks", "fuel-dip", "fuel-anomalies"].includes(
+          key,
+        ) &&
+        actor.permissions.includes("plant.fuel.report") && (
+          <FuelPanels
+            {...props}
+            name={key}
+            t={t}
+            attempt={attempt}
+            range={range}
+            change={changeRange}
+          />
+        )}
       {fail ? (
         <>
           <ApiState error={fail} t={t} />
@@ -310,6 +344,13 @@ export default function Operations(props) {
       ) : (
         <>
           <nav className="plantLinks">
+            {key === "owning-cost" && hasPath("/plant/machine-rates") && (
+              <button
+                onClick={() => go("/plant/machine-rates", "All", "", scope)}
+              >
+                {t("Machine rates")}
+              </button>
+            )}
             {fleetPage(key)?.series && data.choices.length > 0 && (
               <button
                 className="primary"
@@ -380,7 +421,17 @@ export default function Operations(props) {
           {key === "capacity" && <small>{t("Available / required")}</small>}
           {report && (
             <DownloadButtons
-              report={() => download(actor, scope, page, filters, t)}
+              report={() =>
+                download(
+                  actor,
+                  scope,
+                  page,
+                  key === "fuel-reports"
+                    ? { ...filters, ...range, include: "comparison" }
+                    : filters,
+                  t,
+                )
+              }
               t={t}
             />
           )}

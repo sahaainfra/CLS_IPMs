@@ -240,7 +240,9 @@ test("EXIF fills absent facts, approved kinds are explicit and locked on removal
   await manager("core/record-files/" + result.id, 403, "DELETE", {
     reason: "Not needed",
   });
-  assert.equal((await other("core/photos")).length, 0);
+  const visible=await other("core/photos")
+  assert.equal(visible.length,2)
+  assert.ok(visible.every(p=>p.meta.project_id==="NH44-B"&&p.meta.purpose==="METER"))
 });
 test("chunk resume and replay preserve bytes, completion and identity", async () => {
   const body = { ...input, size: photo.length, entityId: "9" };

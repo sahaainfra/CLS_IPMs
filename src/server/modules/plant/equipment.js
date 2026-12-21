@@ -23,6 +23,8 @@ export function machineScope(deps, a, id, projectId, write = false) {
   return { s, m, p };
 }
 function details(m, profile, g, active, observations) {
+  const measure = (n) =>
+    profile.meter === "KM" && n != null ? qty(n) + " km" : hours(n);
   const last = active.filter((r) => r.kind === "logs").at(-1);
   const shift = observations.filter((r) => r.kind === "shift").at(-1);
   const meter =
@@ -46,8 +48,8 @@ function details(m, profile, g, active, observations) {
     },
     Meter: {
       "Serial number": profile.serial,
-      "Opening meter": hours(profile.opening_milli),
-      "Latest meter": hours(meter ?? profile.opening_milli),
+      "Opening meter": measure(profile.opening_milli),
+      "Latest meter": measure(meter ?? profile.opening_milli),
       "Last reading": [last?.day, shift?.due].filter(Boolean).sort().at(-1),
       "Diesel limit": profile.limit_milli
         ? qty(profile.limit_milli) + " L/h"
@@ -183,6 +185,7 @@ export function equipmentData(deps, a, action, id, q) {
       s.c,
       m.id,
     ) || {};
+  profile.meter = s.find("plant_machine_units", m.id)?.meter;
   const records = g.observations.filter((r) => r.machineId === m.id);
   const list = entries(s, p.code).filter(
     (r) =>
@@ -222,7 +225,7 @@ export function equipmentData(deps, a, action, id, q) {
     }
   } else if (action === "logs") {
     for (const r of list.filter((r) => r.kind === "logs")) {
-      const run = r.closing_milli - r.opening_milli;
+      const run = r.working_milli ?? r.closing_milli - r.opening_milli;
       rows.push({
         day: r.day,
         title: r.day + " · " + r.shift,
@@ -230,9 +233,11 @@ export function equipmentData(deps, a, action, id, q) {
         meta:
           hours(run) +
           " running · " +
-          hours(r.available_milli - run) +
+          hours(r.idle_milli ?? r.available_milli - run) +
           " idle · Meter " +
-          hours(r.closing_milli),
+          (r.meter === "KM"
+            ? qty(r.closing_milli) + " km"
+            : hours(r.closing_milli)),
       });
     }
     for (const r of records.filter((r) => r.kind === "shift"))
@@ -268,9 +273,26 @@ export function equipmentData(deps, a, action, id, q) {
     for (const r of records.filter((r) => r.litresPerHourMilli != null))
       reading(r.due, r.litresPerHourMilli, r.limitMilli, r.kind);
     for (const [day, group] of Map.groupBy(active, (r) => r.day)) {
-      const fuel = group.reduce((sum, r) => sum + (r.litres_milli || 0), 0),
+      const logged = group.reduce((sum, r) => sum + (r.diesel_milli || 0), 0),
+        idle = group.reduce((sum, r) => sum + (r.idle_milli || 0), 0),
+        idleFuel = group.reduce(
+          (sum, r) => sum + (r.idle_diesel_milli || 0),
+          0,
+        );
+      if (idle)
+        reading(
+          day,
+          Math.round((idleFuel * 1000) / idle),
+          s.find("plant_machine_units", m.id)?.idle_limit_milli ??
+            profile.limit_milli,
+          "Idle",
+        );
+      const fuel = logged
+          ? logged - idleFuel
+          : group.reduce((sum, r) => sum + (r.litres_milli || 0), 0),
         run = group.reduce(
-          (sum, r) => sum + (r.closing_milli - r.opening_milli || 0),
+          (sum, r) =>
+            sum + (r.working_milli ?? (r.closing_milli - r.opening_milli || 0)),
           0,
         );
       if (fuel && run)

@@ -9,15 +9,39 @@ import { warning } from "./documents.js";
 export function actionRow(r, s) {
   const editable =
     r.created_by === s.me && ["DRAFT", "RETURNED"].includes(r.state);
+  const split = r.kind === "owning-cost" && s.find("plant_cost_splits", r.id);
+  const terms =
+    r.kind === "hire-agreements" && s.find("plant_hire_terms", r.id);
+  const mapping = split || terms;
+  const item =
+    mapping?.class_item_id && s.find("mdm_items", mapping.class_item_id);
   const facts = {};
-  if (r.rate_paise) facts["Daily rate"] = money(r.rate_paise);
+  if (item) facts["Machine class item"] = item.code;
+  if (terms) {
+    facts["Fuel included"] = terms.fuel_included ? "Yes" : "No";
+    facts["Operator included"] = terms.operator_included ? "Yes" : "No";
+    if (terms.gst_code) facts["GST code"] = terms.gst_code;
+  }
+  if (r.rate_paise)
+    facts[terms && terms.basis !== "DAY" ? terms.basis : "Daily rate"] = money(
+      r.rate_paise,
+    );
   if (r.kind === "hire-bill")
     facts["Hire days"] = countDays(r.day, r.through_on);
   if (r.kind === "owning-cost") {
     facts.Owning = money(r.owning_paise);
     facts.Operating = money(r.operating_paise);
-    facts.Hours = (r.hours_milli / 1000).toLocaleString("en-IN");
-    facts["Cost per hour"] = money(hourly(r));
+    if (split) {
+      facts["Operator cost"] = money(split.operator_paise);
+      facts.Repairs = money(split.repairs_paise);
+      facts["Diesel cost"] = money(split.diesel_paise);
+    }
+    facts[split?.meter === "KM" ? "Distance" : "Hours"] = (
+      r.hours_milli / 1000
+    ).toLocaleString("en-IN");
+    facts[split?.meter === "KM" ? "Per km" : "Cost per hour"] = money(
+      hourly(r),
+    );
   }
   if (r.required_units)
     facts.Required = r.required_units.toLocaleString("en-IN");
@@ -52,7 +76,25 @@ export function actionRow(r, s) {
           through: r.through_on,
           note: r.note,
           agreementId: r.agreement_id,
+          machineClass: item?.code,
+          meter: mapping?.meter,
           rate: r.rate_paise / 100,
+          ...(terms
+            ? {
+                basis: terms.basis,
+                fuelIncluded: terms.fuel_included ? "Yes" : "No",
+                operatorIncluded: terms.operator_included ? "Yes" : "No",
+                gstCode: terms.gst_code,
+              }
+            : {}),
+          ...(split
+            ? {
+                operator: split.operator_paise / 100,
+                repairs: split.repairs_paise / 100,
+                dieselCost: split.diesel_paise / 100,
+                idleHours: split.idle_milli / 1000,
+              }
+            : {}),
           owning: r.owning_paise / 100,
           operating: r.operating_paise / 100,
           hours: r.hours_milli / 1000,
@@ -176,7 +218,12 @@ export function fleetData(deps, a, s, p, key, q) {
           agreements:
             key === "hire-bill"
               ? approved
-                  .filter((r) => r.kind === "hire-agreements")
+                  .filter(
+                    (r) =>
+                      r.kind === "hire-agreements" &&
+                      (s.find("plant_hire_terms", r.id)?.basis ?? "DAY") ===
+                        "DAY",
+                  )
                   .map((r) => ({
                     machineId: r.machine_id,
                     id: r.id,

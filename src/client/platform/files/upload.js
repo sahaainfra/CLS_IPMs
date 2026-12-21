@@ -37,8 +37,16 @@ export async function sendFile(item) {
     return api("plant/equipment/"+encodeURIComponent(paper.id)+"/documents",{method:"POST",body:{...paper.body,fileId:upload.id},key,owner});
   }
   if(item.plant){
-    const {kind,body}=item.plant;
-    return api("plant/entries/"+kind,{body,method:body.id?"PUT":"POST",key:item.key,owner:item.owner});
+    const {kind,body,photos={}}=item.plant;
+    const {key,owner}=item
+    const draft=await api("plant/entries/"+kind,{body,method:body.id?"PUT":"POST",key,owner})
+    for(const [position,{file,facts}] of Object.entries(photos)){
+      const photoKey=key+"-"+position
+      const f=await sendFile({file,facts,owner,key:photoKey})
+      const path=kind==="logs"?"plant/logs/"+draft.id+"/files":"plant/fuel/dips/"+draft.id+"/file"
+      await api(path,{body:{projectId:body.projectId,position,fileId:f.id},method:"POST",key:photoKey,owner})
+    }
+    return draft
   }
   if(item.dayClose){
     const response=await fetch("/api/v1/ui/agentic/day-close",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":item.key,"X-Upload-Owner":item.owner},body:JSON.stringify(item.dayClose)});

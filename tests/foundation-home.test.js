@@ -125,7 +125,7 @@ test("both routes enforce session, project and query validation", async () => {
     const response = await fetch(url, { headers });
     assert.equal(response.status, 200);
     const { data } = await response.json();
-    assert.equal(data.totals.needsYou, 11);
+    assert.equal(data.totals.needsYou, 12); // includes the certified shift notice
     assert.equal(
       (data.items ?? data.work).filter((r) => r.docType === "PLANT_RECORD")
         .length,

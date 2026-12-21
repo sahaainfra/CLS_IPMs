@@ -331,3 +331,161 @@
 .frame .plantOps .steps {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.plantPhotos,
+.plantCards,
+.plantShift .plantFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
+  align-items: end;
+}
+.plantPhotos button,
+.plantShift output,
+.plantChain small {
+  display: block;
+  width: 100%;
+}
+.plantShift output {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+}
+.plantShift label:has([name="note"]),
+.plantShift label:has([name="machineId"]),
+.plantShift label:has(select:not([name])) {
+  grid-column: 1/-1;
+}
+.plantMetric,
+.plantChain li {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--panel-inset);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius, 8px);
+}
+.plantMetric .facts {
+  margin: 0;
+}
+.plantMetric dd {
+  margin: 0;
+  font-weight: 600;
+}
+.plantMetric dt,
+.plantMetric small,
+.plantChain small {
+  color: var(--muted);
+}
+.plantChain {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.plantChain li {
+  display: block;
+  border-left: 4px solid var(--brand-primary);
+}
+.plantChain li.done {
+  border-left-color: var(--good);
+}
+.plantOps .plantWarning {
+  color: var(--error);
+  font-weight: 700;
+}
+.plantOps .plantLinks a,
+.plantOps summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.plantCards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  align-items: stretch;
+}
+.plantMetric.chosen {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary-tint);
+}
+.plantMetric button {
+  text-align: start;
+}
+.plantMetric label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.plantMetric input[type="checkbox"] {
+  width: 44px;
+}
+@media (min-width: 900px) {
+  .plantShift .plantFields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .plantShift label:has([name="machineId"]),
+  .plantShift label:has(select:not([name])) {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 400px) {
+  .xl .plantShift .plantFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.plantRateFilters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--section-gap);
+}
+.plantSplit > .detail {
+  align-self: start;
+}
+.plantPhotos {
+  align-items: start;
+}
+.plantPhotos button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.plantPhotos button svg {
+  flex-shrink: 0;
+}
+.plantPhotos:has(> div:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.plantOps.logReview .detail :is(p, h2, h3),
+.plantShift h2 {
+  margin-block: 0;
+}
+@media (max-width: 767px) {
+  .plantOps .logLinks {
+    order: 2;
+  }
+  .plantOps.logReview > .plantLinks,
+  .plantOps.logReview > .plantFilters {
+    display: none;
+  }
+  .plantShift .plantFields label {
+    font-size: 0.875rem;
+  }
+  .plantShift .plantFields :is(input, select) {
+    padding-inline: 6px;
+  }
+  .plantChain li {
+    padding: var(--section-gap);
+  }
+  .plantRateFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plantRateFilters label:first-child {
+    grid-column: 1/-1;
+  }
+  .xl .plantRateFilters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

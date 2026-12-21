@@ -83,6 +83,8 @@ test("Create, replay, edit, submit and approve all forms with the shared project
   const { machines, stores } = (await maker(page("fuel-issue"))).choices[0];
   const machineId = machines[2].id,
     storeId = stores[0].id;
+  await login("harish.m");
+  await login("anitha.r");
   db.exec("SAVEPOINT entryTest");
   try {
     for (const [kind, extra] of Object.entries({
@@ -99,6 +101,7 @@ test("Create, replay, edit, submit and approve all forms with the shared project
       "fuel-issue": { machineId, storeId, litres: "11.005" },
       "fuel-dip": { storeId, litres: "1410.495" },
     })) {
+      const maker = await login(kind === "logs" ? "harish.m" : "ganesh.p");
       const b = { projectId, note: "Site A", day: "2026-12-26", ...extra },
         path = "plant/entries/" + kind,
         key = crypto.randomUUID();
@@ -119,6 +122,13 @@ test("Create, replay, edit, submit and approve all forms with the shared project
       await maker(path, "PUT", edit, 409);
       const detail = await maker(page(forms[kind]) + "/record?id=" + draft.id);
       assert.equal(detail.fields.note, "Site B");
+      if (kind === "logs") {
+        const f = await meter(actor("harish.m"), projectId);
+        await maker("plant/logs/" + draft.id + "/files", "POST", {
+          projectId,
+          fileId: f.id,
+        });
+      }
       const sent = await maker(path + "/submit", "POST", {
         ...next,
         projectId,
@@ -126,9 +136,14 @@ test("Create, replay, edit, submit and approve all forms with the shared project
       assert.equal(sent.state, "SUBMITTED");
       await maker(path, "PUT", { ...edit, ...next }, 409);
       const protocol =
-        "workflow/protocol?docType=PLANT_ENTRY&docId=" + draft.id;
+        "workflow/protocol?docType=" +
+        (kind === "logs" ? "PLANT_LOG" : "PLANT_ENTRY") +
+        "&docId=" +
+        draft.id;
       await denied(protocol, "GET", undefined, 403);
-      for (const reviewer of [pm, pd]) {
+      for (const reviewer of kind === "logs"
+        ? [await login("anitha.r"), await login("ganesh.p")]
+        : [pm, pd]) {
         const task = await reviewer(protocol);
         const act = "workflow/tasks/" + task.taskId + "/act";
         await denied(act, "POST", { action: "approve" }, 403);
@@ -620,5 +635,341 @@ test("Page switches, validation and role restrictions apply to direct machine an
   ]) {
     await maker(path + "?projectId=bad%20project", "GET", undefined, 422);
     await maker(path + "?projectId=NH44-B", "GET", undefined, 403);
+  }
+});
+
+import { readFileSync } from "node:fs";
+import { scheduledRates } from "../src/server/modules/plant/rates.js";
+import { linkStoreIssue } from "../src/server/modules/plant/diesel.js";
+import { store } from "../src/server/modules/updates/store.js";
+const meter = (a, p) =>
+  files(deps).upload(
+    a,
+    { projectId: p, purpose: "METER", mime: "image/png", name: "photo.png" },
+    readFileSync(new URL("../seeds/demo/meter-4612.png", import.meta.url)),
+    crypto.randomUUID(),
+  );
+test("Meter evidence, attendance and independent certification lock the log and notify the PM once", async () => {
+  const maker = await login("harish.m"),
+    foreman = await login("anitha.r"),
+    certifier = await login("ganesh.p"),
+    denied = await login("kiran.j");
+  const machineId = (await maker(page("log-entry"))).choices[0].machines.find(
+    (m) => m.name.includes("TC-2"),
+  ).id;
+  const b = {
+    projectId,
+    machineId,
+    day: "2026-12-28",
+    note: "Testing",
+    shift: "Day",
+    opening: "4620",
+    closing: "4626",
+    working: "6",
+    idle: "1",
+    idleReason: "Rain",
+    breakdown: "1",
+    available: "8",
+    diesel: "64",
+    idleDiesel: "1",
+    slip: "D-017",
+  };
+  db.exec("SAVEPOINT shift");
+  try {
+    const path = "plant/entries/logs";
+    for (const changes of [
+      { closing: "4619" },
+      { idle: "8", breakdown: "1" },
+      { working: "5" },
+      { idleDiesel: "90" },
+    ])
+      await maker(path, "POST", { ...b, ...changes }, 422);
+    const d = await maker(path, "POST", b),
+      base = "plant/logs/" + d.id,
+      submit = { ...d, projectId };
+    await maker(path + "/submit", "POST", submit, 422);
+    await denied(base + "/files", "POST", submit, 403);
+    await denied(base + "/history", "GET", undefined, 403);
+    for (const position of ["opening", "closing"]) {
+      const file = await meter(actor("harish.m"), projectId),
+        key = crypto.randomUUID();
+      for (let i = 0; i < 2; i++)
+        await maker(
+          base + "/files",
+          "POST",
+          { projectId, position, fileId: file.id },
+          200,
+          key,
+        );
+    }
+    await maker(path + "/submit", "POST", submit);
+    const read = () => foreman(base + "/history"),
+      act = (h) => "workflow/tasks/" + h.taskId + "/act",
+      approve = { action: "approve" };
+    const start = await read();
+    assert.equal(start.photos.length, 2);
+    assert.deepEqual(
+      start.steps.map((x) => x.code),
+      ["OPERATOR", "FOREMAN", "PMSUP", "PM"],
+    );
+    await certifier(act(start), "POST", approve, 403);
+    await foreman(act(start), "POST", approve);
+    const next = await read();
+    db.prepare(
+      "INSERT INTO iam_assignments(id,company_id,user_id,role_code,project_id,created_at,updated_at,created_by,updated_by) VALUES('dual','CLS',?,'PMSUP',?,'now','now','test','test')",
+    ).run(actor("anitha.r").userId, projectId);
+    await foreman(act(next), "POST", approve, 403);
+    const k = crypto.randomUUID();
+    for (let i = 0; i < 2; i++)
+      await certifier(act(next), "POST", approve, 200, k);
+    const result = await read();
+    assert.ok(
+      result.steps.every((s) => s.by && s.at),
+      JSON.stringify(result.steps),
+    );
+    assert.equal(result.steps.at(-1).by, "Ramesh P");
+    assert.equal(
+      db
+        .prepare("SELECT count(*) n FROM ui_work_items WHERE id=?")
+        .get("plant-log:" + d.id).n,
+      1,
+    );
+    await maker(path, "PUT", { ...b, ...d }, 409);
+    await maker(base + "/files", "POST", submit, 409);
+  } finally {
+    db.exec("ROLLBACK TO shift; RELEASE shift");
+  }
+});
+test("Certified running and idle, tank discrepancy, captured dip and Stores line matching", async () => {
+  const supervisor = await login("srinu.m"),
+    denied = await login("kiran.j"),
+    manager = await login("venkat.s"),
+    p = "NH44-B";
+  const path = "plant/fuel/",
+    query = "?from=2026-12-15&to=2026-12-21&projectId=" + p;
+  for (const key of ["matching", "over-limit", "reconciliation", "consumption"])
+    await denied(path + key, "GET", undefined, 403);
+  const ex = (await supervisor(path + "consumption" + query)).rows.find(
+    (r) => r.tag === "EX-4",
+  );
+  assert.deepEqual(
+    [ex.runningMilli, ex.litresMilli, ex.runningRate, ex.limit, ex.overLimit],
+    [6000, 85200, 14200, 12000, true],
+  );
+  assert.equal(
+    (await supervisor(path + "over-limit?days=7")).total,
+    (await supervisor("plant/home")).tiles.find(
+      (t) => t.key === "dieselOverLimit",
+    ).value,
+  );
+  const tank = (await supervisor(path + "reconciliation" + query)).rows[0];
+  assert.deepEqual(
+    [
+      tank.openingMilli,
+      tank.issuedMilli,
+      tank.bookMilli,
+      tank.dipMilli,
+      tank.differenceMilli,
+      tank.differencePercent,
+    ],
+    [2100000, 85200, 2014800, 2012800, -2000, -0.1],
+  );
+  const match = async () =>
+      (await supervisor(path + "matching" + query)).rows[0],
+    receipt = await match();
+  assert.equal(receipt.reason, "Stores comes in Step 16");
+  db.exec("SAVEPOINT diesel");
+  try {
+    const body = {
+      projectId: p,
+      machineId: ex.machineId,
+      from: ex.from,
+      to: ex.to,
+    };
+    await supervisor(path + "anomalies", "POST", {
+      ...body,
+      action: "explain",
+      explanation: "Heavy rock",
+    });
+    await supervisor(
+      path + "anomalies",
+      "POST",
+      { ...body, action: "confirm" },
+      403,
+    );
+    await manager(path + "anomalies", "POST", { ...body, action: "confirm" });
+    linkStoreIssue(store(deps, actor("srinu.m")), p, receipt.id, {
+      id: "S1",
+      slip: receipt.slip,
+      line: 1,
+      litresMilli: 86000,
+      certifiedBy: "Storekeeper",
+      certifiedAt: "2026-12-20",
+    });
+    const linked = await match();
+    assert.ok(linked.machineCertifiedBy && linked.storeCertifiedBy);
+    assert.equal(linked.differenceMilli, -800);
+    const d = await supervisor("plant/entries/fuel-dip", "POST", {
+      projectId: p,
+      storeId: tank.tankId,
+      litres: "2000",
+      day: "2026-12-22",
+      note: "Closing",
+    });
+    const f = await meter(actor("srinu.m"), p);
+    const url = path + "dips/" + d.id + "/file";
+    await denied(url, "POST", { projectId: p, fileId: f.id }, 403);
+    await supervisor(url, "POST", { projectId: p, fileId: f.id });
+  } finally {
+    db.exec("ROLLBACK TO diesel; RELEASE diesel");
+  }
+});
+test("Library derives closed costs, keeps a single source per machine per month and schedules own rates only", async () => {
+  const admin = await login("gopal.r"),
+    supervisor = await login("srinu.m"),
+    denied = await login("kiran.j");
+  const projectId = "NH44-B",
+    month = "2026-11",
+    q = "?month=" + month + "&projectId=" + projectId + "&withDiesel=false";
+  for (const path of [
+    "plant/fleet/snapshots",
+    "plant/fleet/costs",
+    "plant/machine-rates",
+    "plant/hire-agreements",
+  ]) {
+    await denied(path + q, "GET", undefined, 403);
+    assert.ok((await admin(path + q)).rows.length);
+  }
+  const { rows } = await admin("plant/machine-rates" + q);
+  const ex = rows.find((r) => r.tag === "EX-4"),
+    km = rows.find((r) => r.tag === "TP-08");
+  assert.deepEqual(
+    [ex.ratePaise, ex.dayPaise, ex.allInPaise, ex.maySend, km.unit],
+    [196000, 1568000, 250000, true, "KM"],
+  );
+  assert.equal(rows.find((r) => r.hired).gst, 18);
+  const b = {
+    projectId,
+    month,
+    machineId: ex.machineId,
+    basis: "HOUR",
+    withDiesel: false,
+  };
+  const send = "plant/machine-rates/send-to-library",
+    direct = "mdm/resource-rates";
+  db.exec("SAVEPOINT rate");
+  try {
+    for (const path of [send, direct]) await supervisor(path, "POST", b, 403);
+    const id = (await admin(send, "POST", b)).rows[0].id;
+    assert.equal((await admin(direct, "POST", b)).rows[0].id, id);
+    const update = "plant/resource-rates/" + id;
+    await supervisor(update, "PUT", b, 403);
+    await admin(update, "PUT", { ...b, basis: "DAY" });
+    assert.equal(
+      db.prepare("SELECT rate_paise FROM mdm_catalog WHERE id=?").get(id)
+        .rate_paise,
+      1568000,
+    );
+    assert.equal(
+      db.prepare("SELECT count(*) n FROM plant_library_rates").get().n,
+      1,
+    );
+    const tick = (day) =>
+      scheduledRates({
+        ...deps,
+        clock: () => Date.parse("2026-12-0" + day + "T06:00Z"),
+      });
+    tick(1);
+    assert.equal(
+      db.prepare("SELECT count(*) n FROM plant_rate_runs").get().n,
+      0,
+    );
+    tick(2);
+    tick(2);
+    assert.deepEqual(
+      db
+        .prepare("SELECT period,sent FROM plant_rate_runs")
+        .all()
+        .map((r) => [r.period, r.sent]),
+      [[month, 3]],
+    );
+    assert.equal(
+      db
+        .prepare("SELECT count(*) n FROM plant_library_rates WHERE period=?")
+        .get(month).n,
+      3,
+    );
+  } finally {
+    db.exec("ROLLBACK TO rate; RELEASE rate");
+  }
+});
+
+test("Machinery date filters, project boundaries, switch and split checks precede writes", async () => {
+  const user = await login("ganesh.p"),
+    steward = await login("gopal.r");
+  for (const path of [
+    "consumption",
+    "matching",
+    "over-limit",
+    "reconciliation",
+  ]) {
+    const url = "plant/fuel/" + path;
+    await user(url + "?projectId=NH44-B", "GET", undefined, 403);
+    await user(url + "?from=2026-12-31&to=2026-12-01", "GET", undefined, 422);
+  }
+  for (const path of [
+    "machine-rates",
+    "fleet/costs",
+    "fleet/snapshots",
+    "hire-agreements",
+  ]) {
+    await user("plant/" + path + "?projectId=NH44-B", "GET", undefined, 403);
+    await user("plant/" + path + "?month=2026-13", "GET", undefined, 422);
+  }
+  for (const [path, method] of [
+    ["plant/machine-rates/send-to-library", "POST"],
+    ["mdm/resource-rates", "POST"],
+    ["plant/resource-rates/unknown", "PUT"],
+  ]) {
+    await steward(
+      path,
+      method,
+      { projectId, month: "2026-11", machineIds: [] },
+      422,
+    );
+    await user(path, method, { projectId: "NH44-B" }, 403);
+  }
+  await user("plant/fuel/over-limit?days=0", "GET", undefined, 422);
+  await user("plant/machine-rates?basis=YEAR", "GET", undefined, 422);
+  await user("plant/machine-rates?month=2099-01", "GET", undefined, 422);
+  const q = "plant/machine-rates?month=2026-11&projectId=NH44-B";
+  const read = async () =>
+    (await steward(q + "&basis=DAY&withDiesel=true")).rows.find(
+      (r) => r.tag === "EX-4",
+    );
+  assert.equal((await read()).ratePaise, 2000000);
+  db.exec("SAVEPOINT options83");
+  try {
+    db.exec("UPDATE plant_rate_settings SET available_hours_per_day=9");
+    assert.equal((await read()).ratePaise, 2250000);
+    db.exec(
+      "UPDATE ui_options SET enabled=0 WHERE code='plant.rates.auto_send'",
+    );
+    scheduledRates({
+      ...deps,
+      clock: () => Date.parse("2026-12-02T00:15:00Z"),
+    });
+    assert.equal(
+      db.prepare("SELECT count(*) n FROM plant_rate_runs").get().n,
+      0,
+    );
+    db.exec(
+      "UPDATE core_feature_flags SET enabled=0 WHERE flag IN ('ff.plant.p1707','ff.plant.p1704','ff.plant.p1703') AND scope='company'",
+    );
+    await steward(q, "GET", undefined, 404);
+    await user("plant/fuel/over-limit", "GET", undefined, 404);
+    await user("plant/logs/hidden/history", "GET", undefined, 404);
+  } finally {
+    db.exec("ROLLBACK TO options83; RELEASE options83");
   }
 });

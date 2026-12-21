@@ -1,3 +1,8 @@
+import { attachMeter, logHistory } from "./shifts.js";
+import { fuelRead, reviewFuel } from "./diesel.js";
+import { rateRead, sendRates, rateAccess } from "./rates.js";
+import { operation } from "../../../shared/plantPages.js";
+import { pageScope } from "./entries.js";
 import { equipmentData, machineScope } from "./equipment.js";
 import { savePaper } from "./documents.js";
 import { readPlant } from "./service.js";
@@ -23,6 +28,19 @@ import { writeEntry, writeScope } from "./entries.js";
 import { check } from "../eng/validators.js";
 import { replay } from "../../platform/http/idempotency.js";
 export const plantRoutes = [
+  ["get", "/plant/logs/:id/history", "chain"],
+  ["post", "/plant/logs/:id/files", "logs"],
+  ["post", "/plant/fuel/dips/:id/file", "fuel-dip"],
+  ["get", "/plant/fuel/reconciliation", "reconciliation"],
+  ["get", "/plant/fuel/matching", "matching"],
+  ["get", "/plant/fuel/over-limit", "over-limit"],
+  ["post", "/plant/fuel/anomalies", "review"],
+  ["get", "/plant/machine-rates", "rates"],
+  ["get", "/plant/hire-agreements", "hire"],
+  ["get", "/plant/fleet/costs", "costs"],
+  ["post", "/plant/machine-rates/send-to-library", "publish"],
+  ["post", "/mdm/resource-rates", "publish"],
+  ["put", "/plant/resource-rates/:id", "publish"],
   ["get", "/plant/equipment/:id", "details"],
   ["get", "/plant/equipment/:id/documents", "documents"],
   ["post", "/plant/equipment/:id/documents", "paper"],
@@ -46,6 +64,24 @@ function mountOperations(api, deps) {
     api[method](path, (req, res) => {
       res.set("Cache-Control", "private, no-store");
       if (method === "get") {
+        if (action === "chain")
+          return res.json({
+            data: logHistory(deps, req.actor, req.params.id, req.query),
+          });
+        if (
+          ["over-limit", "matching", "reconciliation"].includes(action) ||
+          (action === "consumption" && !req.query.equipmentId)
+        )
+          return res.json({
+            data: fuelRead(deps, req.actor, action, req.query),
+          });
+        if (
+          ["rates", "costs", "hire"].includes(action) ||
+          (action === "cost" && !req.query.equipmentId)
+        )
+          return res.json({
+            data: rateRead(deps, req.actor, req.query, action),
+          });
         if (!req.params.key)
           return res.json({
             data: equipmentData(
@@ -81,6 +117,32 @@ function mountOperations(api, deps) {
         "Wrong session",
       );
       check(req.get("sec-fetch-site") !== "cross-site", 403, "Forbidden");
+      if (["logs", "fuel-dip", "publish", "review"].includes(action)) {
+        const { body, params } = req;
+        if (action === "publish") rateAccess(deps, a, body);
+        else if (action === "review")
+          pageScope(deps, a, operation("fuel-anomalies"), body?.projectId);
+        else writeScope(deps, a, action, body);
+        const result = replay(deps, req, () => ({
+          status: 200,
+          body: {
+            data:
+              action === "publish"
+                ? sendRates(deps, a, body, params.id)
+                : action === "review"
+                  ? reviewFuel(deps, a, body)
+                  : attachMeter(
+                      deps,
+                      a,
+                      action,
+                      params.id,
+                      body,
+                      req.get("Idempotency-Key"),
+                    ),
+          },
+        }));
+        return res.status(result.status).json(result.body);
+      }
       if (action === "paper") {
         const { m } = machineScope(
           deps,

@@ -34,7 +34,11 @@ async function checkPage(page, w, key, group) {
       );
     expect(clipped, key + " " + w + " XL=" + xl).toEqual([]);
   }
-  if (process.env.PLANT_SHOTS && group)
+  if (
+    (process.env.PLANT_SHOTS ||
+      (process.env.METER_SHOTS && ["081", "082", "083"].includes(group))) &&
+    group
+  )
     await page.screenshot({
       path: "audit-reports/fresh-ui/" + group + "/" + key + "-" + w + ".png",
     });
@@ -70,6 +74,8 @@ everySize("Machinery operations", async (page, w) => {
       o.key.replace("/", "-"),
       "07" + (5 + Math.floor(i / 6)),
     );
+    if (["fuel-dip", "fuel-issue"].includes(o.key))
+      await checkPage(page, w, o.key, "082");
     if (["fuel-reports", "utilisation"].includes(o.key) && w === 1280) {
       for (const [name, ext] of [
         ["Excel", ".xlsx"],
@@ -101,9 +107,16 @@ everySize("Machinery operations", async (page, w) => {
       note: "Night test",
     }))
       await root.locator("[name=" + name + "]").fill(value);
+    await root
+      .locator(".plantPhotos input")
+      .first()
+      .setInputFiles("seeds/demo/meter-4612.png");
+    await expect(root.getByText("Photo ready")).toBeVisible();
     await root.getByRole("button", { name: "Save draft", exact: true }).click();
     await expect(root.getByText(/LOG-.*DRAFT/).first()).toBeVisible();
-    await root.getByRole("button", { name: "Submit", exact: true }).click();
+    await root
+      .getByRole("button", { name: "Submit shift to foreman", exact: true })
+      .click();
     await expect(root.locator(".detail")).toContainText("Night test");
     await expect(root.locator(".detail")).toContainText("SUBMITTED");
     if (w === 360) {
@@ -142,6 +155,8 @@ everySize("Machinery fleet and Equipment 360", async (page, w) => {
       await root.getByRole("button", { name: "New", exact: true }).click();
       await expect(root.locator("[name=machineId]")).toBeVisible();
       await checkPage(page, w, p.key + "-entry", i < 6 ? "078" : "079");
+      if (["owning-cost", "hire-agreements"].includes(p.key))
+        await checkPage(page, w, p.key + "-entry", "083");
       if (p.key === "pm-schedule" && w === 1280) {
         await root.locator("[name=machineId]").selectOption({ index: 1 });
         await root.locator("[name=note]").fill("Check belts");
@@ -257,3 +272,90 @@ everySize("Machinery fleet and Equipment 360", async (page, w) => {
   );
   await checkPage(page, w, "tp08-allocation", "080");
 });
+
+everySize(
+  "Shift evidence, diesel limits and machine rates",
+  async (page, w) => {
+    const root = page.locator(".plantRegister");
+    await projectSession(page, "harish.m");
+    await page.goto("/#/plant/log-entry?project=LVR-A");
+    const machine = root.locator("[name=machineId]");
+    const id = await machine
+      .locator("option")
+      .filter({ hasText: "TC-2" })
+      .getAttribute("value");
+    await machine.selectOption(id);
+    for (const [name, v] of Object.entries({
+      day: w === 390 ? "2026-12-26" : "2026-12-25",
+      opening: w === 390 ? "4626" : "4620",
+      closing: w === 390 ? "4632" : "4626",
+      idle: "1",
+      idleReason: "Rain",
+      diesel: "64",
+      idleDiesel: "1",
+      slip: "TC-" + w,
+      note: "Pour " + w,
+    }))
+      await root.locator("[name=" + name + "]").fill(v);
+    await root
+      .locator(".plantPhotos input")
+      .first()
+      .setInputFiles("seeds/demo/meter-4612.png");
+    await expect(root.getByText("Photo ready")).toBeVisible();
+    await checkPage(page, w, "shift", "081");
+    if (w === 360) {
+      await page.context().setOffline(true);
+      await root.getByRole("button", { name: "Save draft" }).click();
+      await expect(root.getByText(/Queued as draft/)).toBeVisible();
+      await page.context().setOffline(false);
+      await root.getByRole("button", { name: /Pour 360/ }).click();
+      await expect(root.getByText(/Photo saved/)).toBeVisible();
+    }
+    await root.getByRole("button", { name: "Submit shift to foreman" }).click();
+    await expect(root.locator(".detail")).toContainText("Operator attested");
+    await projectSession(page, "anitha.r");
+    await page.goto("/#/plant/log-verification?project=LVR-A");
+    await root.locator(".workRow").filter({ hasText: "TC-2" }).first().click();
+    await expect(root.locator(".detail")).toContainText("Foreman verifies");
+    await expect(
+      root.getByRole("button", { name: "Verify", exact: true }),
+    ).toBeVisible();
+    await checkPage(page, w, "sign-off", "081");
+    await projectSession(page, "srinu.m");
+    await page.goto("/#/plant/fuel-reports?project=NH44-B");
+    const ex = root.locator(".plantMetric").filter({ hasText: "EX-4" }).first();
+    await expect(ex).toContainText("14.2 L/h · Limit 12");
+    await expect(ex).toContainText("Over limit");
+    await expect(root.getByText(/Stores comes in Step 16/)).toBeVisible();
+    await checkPage(page, w, "diesel", "082");
+    await ex.getByRole("button").click();
+    await expect(
+      root.getByRole("button", { name: "Explain", exact: true }),
+    ).toBeVisible();
+    await checkPage(page, w, "anomaly", "082");
+    await page.goto("/#/plant/fuel-tanks?project=NH44-B");
+    await expect(root.getByText(/-2 L/).first()).toBeVisible();
+    await checkPage(page, w, "tank", "082");
+    await page.goto("/#/plant/machine-rates?project=NH44-B");
+    await expect(ex).toContainText("₹1,960");
+    await expect(
+      root.getByText("Ask the estimator to send these rates"),
+    ).toBeVisible();
+    await checkPage(page, w, "rates", "083");
+    await root
+      .locator(".plantRateFilters select")
+      .first()
+      .selectOption("average");
+    await expect(ex).toContainText("₹1,920");
+    await projectSession(page, "gopal.r");
+    await page.goto("/#/plant/machine-rates?project=NH44-B");
+    await root.getByRole("checkbox", { name: /EX-4/ }).check();
+    await root.getByRole("button", { name: /Send to rate library/ }).click();
+    await expect(root.getByText(/Sent to rate library/)).toBeVisible();
+    await checkPage(page, w, "library", "083");
+    await projectSession(page, "sridhar.v");
+    await page.goto("/#/admin/approval-matrix?project=LVR-A");
+    await expect(root.getByText(/Equipment log verification/)).toBeVisible();
+    await checkPage(page, w, "matrix", "081");
+  },
+);

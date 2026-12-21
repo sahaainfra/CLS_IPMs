@@ -542,6 +542,7 @@ export function workflow(deps) {
           at = now();
         if (kind === "act") {
           check(pending?.id === id, 409, "Task already closed");
+          workflowResolvers[d.doc_type]?.beforeAction?.(actor, d, pending, action);
           check(p.canAct.includes(action), 403, "Not eligible to act");
           if (factor) extra.save("wf_factor_checks", { used: 1 }, factor);
           if (action === "approve") extra.decide(body);

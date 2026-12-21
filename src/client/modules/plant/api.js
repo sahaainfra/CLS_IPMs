@@ -9,11 +9,11 @@ import {
 import { sendFile } from "../../platform/files/upload";
 import { reportDocument } from "../../platform/print/reportDocument";
 export const pageApi = (key) => "plant/pages/" + key.replace("/", "-");
-export async function saveDraft(actor, kind, body) {
+export async function saveDraft(actor, kind, body, photos = {}) {
   const item = {
     key: crypto.randomUUID(),
     owner: ownerKey(actor),
-    plant: { kind, body },
+    plant: { kind, body, photos },
   };
   if (navigator.onLine) {
     try {
@@ -51,8 +51,10 @@ export async function download(actor, scope, page, filters, t) {
       ]
     : fuel
       ? [
-          ["title", "Store"],
-          ["day", "Latest dip"],
+          ["title", "Equipment / store"],
+          ["day", "Date"],
+          ["meta", "Details"],
+          ["state", "Status"],
           ["issued", "Issued"],
           ["actual", "Balance"],
           ["expected", "Before dip"],

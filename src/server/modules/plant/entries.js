@@ -1,3 +1,11 @@
+import { saveReceipt, deliveries } from "./diesel.js";
+import {
+  meterPhotos,
+  machineUnits,
+  shiftFields,
+  checkShift,
+  checkReviewer,
+} from "./shifts.js";
 import { fleetPage } from "../../../shared/fleet.js";
 import { writeAction } from "./actions.js";
 import { randomUUID } from "node:crypto";
@@ -60,9 +68,10 @@ export function writeScope(deps, a, kind, body) {
 }
 export function entries(s, p) {
   return s.all(
-    `SELECT e.*,COALESCE(w.status,'DRAFT') AS state, w.id AS instance,
+    `SELECT e.*,COALESCE(w.status,'DRAFT') AS state, w.id AS instance,w.doc_type,sd.working_milli,sd.idle_milli,sd.diesel_milli,sd.idle_diesel_milli,mu.meter,
  m.site_tag AS tag,m.name AS machine, t.name AS depot, u.name AS maker, r.number AS requisition
- FROM plant_entries e LEFT JOIN wf_instances w ON w.company_id=e.company_id AND w.project_id=e.project_id AND w.doc_type='PLANT_ENTRY' AND w.doc_id=e.id AND w.deleted_at IS NULL
+ FROM plant_entries e LEFT JOIN wf_instances w ON w.company_id=e.company_id AND w.project_id=e.project_id AND w.doc_type IN ('PLANT_ENTRY','PLANT_LOG') AND w.doc_id=e.id AND w.deleted_at IS NULL
+ LEFT JOIN plant_shift_details sd ON sd.id=e.id LEFT JOIN plant_machine_units mu ON mu.id=e.machine_id
  LEFT JOIN plant_machines m ON m.id=e.machine_id AND m.company_id=e.company_id
  LEFT JOIN proj_stores t ON t.id=e.store_id AND t.company_id=e.company_id
  LEFT JOIN iam_users u ON u.id=e.created_by AND u.company_id=e.company_id
@@ -151,7 +160,8 @@ function parse(s, kind, b) {
     field(r.available_milli <= 24000, "available", "Enter at most 24 hours");
     field(
       r.closing_milli >= r.opening_milli &&
-        r.closing_milli - r.opening_milli <= r.available_milli,
+        (machineUnits(s, r.machine_id).meter === "KM" ||
+          r.closing_milli - r.opening_milli <= r.available_milli),
       "closing",
       "Check meter readings against available hours",
     );
@@ -174,9 +184,13 @@ export function ledger(rows) {
     issued = 0;
   const movements = [];
   for (const r of [...rows].sort(
-    (a, b) => a.day.localeCompare(b.day) || a.kind.localeCompare(b.kind) * -1,
+    (a, b) =>
+      a.day.localeCompare(b.day) ||
+      ["receipt", "fuel-issue", "fuel-dip"].indexOf(a.kind) -
+        ["receipt", "fuel-issue", "fuel-dip"].indexOf(b.kind),
   )) {
-    if (r.kind === "fuel-issue") {
+    if (r.kind === "receipt") stock = (stock ?? 0) + r.litres_milli;
+    else if (r.kind === "fuel-issue") {
       field(
         stock !== null && stock >= r.litres_milli,
         "litres",
@@ -277,6 +291,7 @@ function validate(s, r) {
         "Closing dip already recorded",
       );
     ledger([
+      ...deliveries(s, r.project_id).filter((e) => e.store_id === r.store_id),
       ...movements.filter(
         (e) => e.state === "APPROVED" || e.kind === "fuel-issue",
       ),
@@ -302,6 +317,12 @@ export function writeEntry(deps, a, kind, b, action, key) {
     );
   }
   if (action === "submit") {
+    if (kind === "logs")
+      field(
+        meterPhotos(s, old.id).some((f) => f.position === "opening"),
+        "opening",
+        "Attach the opening meter photo",
+      );
     validate(s, old);
     const flow = workflow(deps);
     if (old.instance) flow.transition(a, old.instance, "resubmit", {}, key);
@@ -309,7 +330,7 @@ export function writeEntry(deps, a, kind, b, action, key) {
       flow.submit(
         a,
         {
-          docType: "PLANT_ENTRY",
+          docType: kind === "logs" ? "PLANT_LOG" : "PLANT_ENTRY",
           docNo: old.number,
           docId: old.id,
           projectId: p,
@@ -321,6 +342,7 @@ export function writeEntry(deps, a, kind, b, action, key) {
   }
   const r = parse(s, kind, b),
     id = old?.id ?? randomUUID();
+  const detail = kind === "logs" ? shiftFields(s, r, b) : null;
   validate(s, { ...r, id });
   if (!old) {
     const code = series[kind];
@@ -339,6 +361,14 @@ export function writeEntry(deps, a, kind, b, action, key) {
     });
   }
   s.save("plant_entries", r, old ? s.find("plant_entries", id) : null, id);
+  if (kind === "fuel-issue") saveReceipt(s, id, b, r.number ?? old.number);
+  if (detail)
+    s.save(
+      "plant_shift_details",
+      detail,
+      s.find("plant_shift_details", id),
+      id,
+    );
   return {
     id,
     number: r.number ?? old.number,
@@ -346,12 +376,14 @@ export function writeEntry(deps, a, kind, b, action, key) {
     state: old?.state ?? "DRAFT",
   };
 }
-export function entryResolver(deps) {
+export function entryResolver(deps, log = false) {
   return {
-    chain: "STANDARD_PROJECT_NO_MONEY",
+    chain: log ? "PLANT_LOG" : "STANDARD_PROJECT_NO_MONEY",
+    beforeAction: log ? (...args) => checkReviewer(deps, ...args) : undefined,
     canView(a, id, projectId) {
       const row = store(deps, a).find("plant_entries", id);
-      if (row?.project_id !== projectId) return false;
+      if (row?.project_id !== projectId || (log && row.kind !== "logs"))
+        return false;
       const page = view(row.kind);
       return (
         isEnabled(
@@ -362,7 +394,10 @@ export function entryResolver(deps) {
         ) &&
         partEnabled(deps, a, page) &&
         can(a, plantView, { projectId }) &&
-        can(a, page.permission, { projectId })
+        (can(a, page.permission, { projectId }) ||
+          (row.kind.startsWith("fuel-") &&
+            row.created_by === a.userId &&
+            can(a, "plant.log.create", { projectId })))
       );
     },
     details(d) {
@@ -386,7 +421,7 @@ export function entryResolver(deps) {
             ? (r.opening_milli / 1000).toLocaleString("en-IN") +
               " – " +
               (r.closing_milli / 1000).toLocaleString("en-IN") +
-              " h"
+              (r.meter === "KM" ? " km" : " h")
             : null,
         ].filter(Boolean),
       };
@@ -395,6 +430,13 @@ export function entryResolver(deps) {
       if (!["SUBMITTED", "APPROVED"].includes(d.status)) return;
       const s = store(deps, a),
         r = s.find("plant_entries", d.doc_id);
+      if (log) checkShift(deps, a, d, r);
+      else if (r.kind === "logs")
+        check(
+          !s.find("plant_shift_details", r.id),
+          403,
+          "Use equipment log verification",
+        );
       validate(s, r);
       if (d.status === "APPROVED" && r.kind === "equipment")
         s.save(

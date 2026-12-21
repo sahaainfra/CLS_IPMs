@@ -31,4 +31,24 @@ export const plantPages = [
       icon: "folder",
     })),
   );
+plantPages.splice(
+  plantPages.findIndex((p) => p.path === "/plant/owning-cost") + 1,
+  0,
+  {
+    path: "/plant/machine-rates",
+    label: "Machine rates",
+    permission: "plant.fleet.costs",
+    flag: "ff.plant.p1707",
+    icon: "folder",
+    Page: lazy(() => import("./MachineRates")),
+  },
+);
+plantPages.push({
+  path: "/admin/approval-matrix",
+  label: "Approval Matrix",
+  permission: "workflow.definition.manage",
+  flag: "ff.workflow.protocol",
+  icon: "folder",
+  Page: lazy(() => import("./ApprovalMatrix")),
+});
 export const entries = plantPages.map(({ path, label }) => [path, label]);

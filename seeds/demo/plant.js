@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { attachMeter } from "../../src/server/modules/plant/shifts.js";
 import { identity } from "../../src/server/platform/authz/index.js";
 import { withPlant } from "../../src/server/modules/plant/index.js";
 import {
@@ -166,6 +168,63 @@ import { workflow } from "../../src/server/platform/workflow/service.js";
 function seedOperations(deps, a, p, ids, person) {
   const { db } = deps;
   const lake = p === "LVR-A";
+  const s = store(deps, a);
+  const operatorLogin = lake ? "harish.m" : "gopal.k",
+    foreman = lake ? "anitha.r" : "prasad.n";
+  for (const [login, role_code] of [
+    [operatorLogin, "PLANTOP"],
+    [foreman, "FOREMAN"],
+    ["gopal.r", "PLANTMGR"],
+  ]) {
+    const user_id = person(login).userId;
+    if (
+      !s.one(
+        "SELECT id FROM iam_assignments WHERE company_id=? AND project_id=? AND user_id=? AND role_code=?",
+        s.c,
+        p,
+        user_id,
+        role_code,
+      )
+    )
+      s.save("iam_assignments", { user_id, role_code, project_id: p });
+  }
+  if (!s.find("plant_rate_settings", s.c))
+    s.save(
+      "plant_rate_settings",
+      { available_hours_per_day: 8, working_days: 26 },
+      null,
+      s.c,
+    );
+  if (
+    !s.one(
+      "SELECT id FROM ui_options WHERE company_id=? AND code='plant.rates.auto_send'",
+      s.c,
+    )
+  )
+    s.save("ui_options", { code: "plant.rates.auto_send", enabled: 1 });
+  for (const [i, n] of lake
+    ? [
+        [1, 3501],
+        [19, 3502],
+      ]
+    : [
+        [0, 5981],
+        [1, 5982],
+        [2, 5983],
+      ]) {
+    const id = ids[i];
+    if (!s.find("plant_machine_units", id))
+      s.save(
+        "plant_machine_units",
+        {
+          meter: !lake && i === 1 ? "KM" : "HOUR",
+          idle_limit_milli: 3000,
+          class_item_id: s.c + ":ITM-0" + n,
+        },
+        null,
+        id,
+      );
+  }
   const storeId = db
     .prepare(
       "SELECT id FROM proj_stores WHERE company_id=? AND project_id=? ORDER BY id",
@@ -175,23 +234,54 @@ function seedOperations(deps, a, p, ids, person) {
     flow = workflow(deps);
   function add(kind, fields, pending = false) {
     const key = "demo-plant-" + p + "-" + kind + "-" + fields.day;
-    const existing = db
-      .prepare(
-        "SELECT response FROM wf_requests WHERE company_id=? AND created_by=? AND request_key=?",
-      )
-      .get(a.companyId, a.userId, key);
+    const maker = kind === "logs" ? person(operatorLogin) : a;
+    const existing =
+      db
+        .prepare(
+          "SELECT response FROM wf_requests WHERE company_id=? AND created_by=? AND request_key=?",
+        )
+        .get(a.companyId, maker.userId, key) ??
+      (kind === "logs" &&
+        s.one(
+          "SELECT response FROM wf_requests WHERE company_id=? AND created_by=? AND request_key=?",
+          s.c,
+          a.userId,
+          key,
+        ));
     if (existing) return JSON.parse(existing.response).docId;
     const row = writeEntry(
       deps,
-      a,
+      maker,
       kind,
       { projectId: p, ...fields },
       "create",
     );
-    writeEntry(deps, a, kind, { projectId: p, ...row }, "submit", key);
+    if (kind === "logs") {
+      const file = files(deps).generatedMeter(
+        maker,
+        { projectId: p, name: "demo-meter.png" },
+        readFileSync(
+          new URL("./meter-" + fields.opening + ".png", import.meta.url),
+        ),
+        key,
+      );
+      attachMeter(
+        deps,
+        maker,
+        kind,
+        row.id,
+        { projectId: p, fileId: file.id },
+        key,
+      );
+    }
+    writeEntry(deps, maker, kind, { projectId: p, ...row }, "submit", key);
     if (!pending)
       approve(
-        fleetPage(kind) ? "PLANT_ACTION" : "PLANT_ENTRY",
+        kind === "logs"
+          ? "PLANT_LOG"
+          : fleetPage(kind)
+            ? "PLANT_ACTION"
+            : "PLANT_ENTRY",
         row.id,
         key,
         kind === "hire-bill",
@@ -199,11 +289,13 @@ function seedOperations(deps, a, p, ids, person) {
     return row.id;
   }
   function approve(docType, docId, key, bill = false) {
-    for (const login of [
-      lake ? "ramesh.p" : "venkat.s",
-      ...(bill ? ["lakshmi.v"] : []),
-      "mahesh.r",
-    ]) {
+    for (const login of docType === "PLANT_LOG"
+      ? [foreman, a.user]
+      : [
+          lake ? "ramesh.p" : "venkat.s",
+          ...(bill ? ["lakshmi.v"] : []),
+          "mahesh.r",
+        ]) {
       const who = person(login);
       const task = flow.protocol(who, { docType, docId });
       flow.transition(
@@ -236,10 +328,27 @@ function seedOperations(deps, a, p, ids, person) {
       opening: lake ? "4612" : "2280",
       closing: lake ? "4619.5" : "2286",
       available: "8",
+      diesel: lake ? "78.5" : "85.2",
+      slip: lake ? "LV-20" : "NH-20",
       note: lake ? "Slab casting" : "Approach excavation",
     },
-    !lake,
+    false,
   );
+  if (!lake)
+    add(
+      "logs",
+      {
+        machineId,
+        day: "2026-12-21",
+        shift: "Day",
+        opening: "2286",
+        closing: "2290",
+        available: "8",
+        note: "Approach works",
+      },
+      true,
+    );
+
   add("fuel-dip", {
     storeId,
     day: "2026-12-18",
@@ -250,6 +359,7 @@ function seedOperations(deps, a, p, ids, person) {
     machineId,
     storeId,
     day: "2026-12-20",
+    slip: lake ? "LV-20" : "NH-20",
     litres: lake ? "78.5" : "85.2",
     note: lake ? "Crane generator" : "Earthworks",
   });
@@ -259,8 +369,7 @@ function seedOperations(deps, a, p, ids, person) {
     litres: lake ? "1421.5" : "2012.8",
     note: "Evening dip",
   });
-  const s = store(deps, a),
-    hire = ids[lake ? 19 : 2];
+  const hire = ids[lake ? 19 : 2];
   const rental = s.find("plant_machines", hire);
   if (!rental.hired) s.save("plant_machines", { hired: 1 }, rental);
   add("pm-schedule", {
@@ -278,6 +387,8 @@ function seedOperations(deps, a, p, ids, person) {
     day: "2026-12-01",
     through: "2026-12-31",
     note: lake ? "City Plant Hire" : "Highway Rentals",
+    gstCode: "GST18",
+    operatorIncluded: "Yes",
     rate: lake ? "3250" : "9800",
   });
   add("hire-bill", {
@@ -295,6 +406,33 @@ function seedOperations(deps, a, p, ids, person) {
     operating: lake ? "65500" : "101000",
     hours: lake ? "155" : "175",
   });
+  for (const month of ["09", "10", "11"]) {
+    const repairs = month === "11" ? 36000 : month === "10" ? 32000 : 28000;
+    add("owning-cost", {
+      machineId,
+      day: "2026-" + month + "-01",
+      note: "Closed fleet costs",
+      owning: lake ? "87000" : "120000",
+      operator: "40000",
+      repairs: String(repairs),
+      dieselCost: "54000",
+      operating: String(94000 + repairs),
+      hours: "100",
+      idleHours: lake ? "12" : "30",
+    });
+    if (!lake)
+      add("owning-cost", {
+        machineId: ids[1],
+        day: "2026-" + month + "-02",
+        note: "Tipper distance cost",
+        owning: "32000",
+        operator: "26000",
+        repairs: "6000",
+        dieselCost: "38000",
+        operating: "70000",
+        hours: "600",
+      });
+  }
   add("resource-plans", {
     machineId,
     day: "2026-12-21",

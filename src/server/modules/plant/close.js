@@ -1,4 +1,5 @@
 import { registerCloseItem } from "../updates/close.js";
+import { deliveries } from "./diesel.js";
 import { entries, ledger } from "./entries.js";
 import { store, offset } from "../updates/store.js";
 import { homeEnabled } from "./service.js";
@@ -75,9 +76,12 @@ registerCloseItem({
       .map((e) => e.number + " · Confirm diesel entry");
     const balances = [];
     for (const id of new Set(fuel.map((e) => e.store_id))) {
-      const group = history.filter(
-        (e) => e.store_id === id && e.state === "APPROVED",
-      );
+      const group = [
+        ...deliveries(store(ctx, { companyId: ctx.c }), p)
+          .filter((r) => r.day <= last)
+          .map((r) => ({ ...r, state: "APPROVED" })),
+        ...history,
+      ].filter((e) => e.store_id === id && e.state === "APPROVED");
       const { movements } = ledger(group);
       const opening = movements.find((d) => d.day === offset(first, -1));
       const closing = movements.find((d) => d.day === last);
@@ -89,7 +93,11 @@ registerCloseItem({
         issued,
         consumed:
           opening && closing
-            ? opening.litres_milli - closing.litres_milli
+            ? opening.litres_milli +
+              group
+                .filter((e) => e.kind === "receipt" && e.day >= first)
+                .reduce((n, e) => n + e.litres_milli, 0) -
+              closing.litres_milli
             : null,
       });
       if (movements.some((d) => d.day >= first && d.variance))
