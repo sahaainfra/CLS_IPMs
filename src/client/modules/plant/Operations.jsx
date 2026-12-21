@@ -1,7 +1,10 @@
+import { Master } from "./Master";
+import { PlanForm, Bill } from "./Plans";
+import { MachineBadge } from "../../platform/design/MachineBadge";
 import RentDraft, { RentFacts } from "./RentDraft";
 import { ShiftHistory, FuelPanels } from "./MeterPanels";
 import { fleetPage, fleetReports } from "../../../shared/fleet";
-import Equipment360 from "./Equipment360";
+
 const lookup = (k) => operation(k) || fleetPage(k);
 import { useState } from "react";
 import { WorkRow, Status } from "../../platform/workdesk/WorkList";
@@ -167,8 +170,17 @@ function Detail({
         <Status row={{ status: status(r.state), label: t(r.state) }} />
         {!preview && <button onClick={() => open("")}>{t("Close")}</button>}
       </div>
-      <h2>{t(r.title)}</h2>
+      <h2>
+        {r.machineType && <MachineBadge machine={r} />}
+        {t(r.title)}
+      </h2>
       <p>{r.meta}</p>
+      {r.kind === "job-cards" &&
+        !preview &&
+        actor.permissions.includes("plant.machine.create") &&
+        actor.permissions.includes("core.file.attach") && (
+          <Bill {...{ actor, t, r }} />
+        )}
       {r.rent && <RentFacts q={r.rent} t={t} />}
       {r.kind === "logs" && !preview && (
         <ShiftHistory row={r} t={t} actor={actor} refresh={refresh} />
@@ -277,7 +289,7 @@ export default function Operations(props) {
     String(attempt),
   );
   const selected = useServerData(
-    route.id && actor.userId,
+    route.id && route.tab !== "plan" && actor.userId,
     path + "/record",
     scope,
     {
@@ -295,8 +307,29 @@ export default function Operations(props) {
   const board = key === "gantt" || key === "capacity";
   const nav = links[key]?.map(lookup).filter((p) => hasPath(p.path));
   const row = selected.data;
-  if (key === "equipment" && route.id && row?.code && hasPath("/plant/home"))
-    return <Equipment360 {...props} t={t} machine={row} />;
+  if (
+    (key === "equipment" || key === "equipment/new") &&
+    (!route.id || row?.code) &&
+    hasPath("/plant/home")
+  )
+    return (
+      <Master
+        {...{
+          props,
+          t,
+          asset: row,
+          create: key === "equipment/new",
+          pending: data?.rows.filter((r) => !r.code) ?? [],
+        }}
+      />
+    );
+  if (key === "pm-schedule" && route.tab === "plan" && data?.choices.length)
+    return (
+      <section className="plantRegister plantOps stack">
+        <h1>{t(page.label)}</h1>
+        <PlanForm choices={data.choices} {...{ route, t, open }} />
+      </section>
+    );
   const details = row && (
     <Detail key={row.id} {...{ ...props, row, t, refresh, open }} />
   );
@@ -352,6 +385,11 @@ export default function Operations(props) {
       ) : (
         <>
           <nav className="plantLinks">
+            {key === "pm-schedule" && data.choices.length > 0 && (
+              <button onClick={() => open("", { tab: "plan" })}>
+                {t("Service set-up")}
+              </button>
+            )}
             {key === "owning-cost" && hasPath("/plant/machine-rates") && (
               <button
                 onClick={() => go("/plant/machine-rates", "All", "", scope)}
@@ -477,7 +515,14 @@ export default function Operations(props) {
                   <WorkRow
                     key={r.id}
                     row={{
-                      title: t(r.title),
+                      title: r.machineType ? (
+                        <>
+                          <MachineBadge machine={r} />
+                          {r.assetCode} {t(r.title)}
+                        </>
+                      ) : (
+                        t(r.title)
+                      ),
                       meta: r.meta,
                       label: t(r.state),
                       status: status(r.state),

@@ -1,3 +1,4 @@
+import { savePlan } from "./maintenance.js";
 import { saveRules, calculateBill, checkBill, datedRates } from "./rent.js";
 import { taxBook } from "../mdm/tax.js";
 import { randomUUID } from "node:crypto";
@@ -262,6 +263,8 @@ export function writeAction(deps, a, s, kind, b, action, key) {
     });
   }
   s.save("plant_actions", r, old ? s.find("plant_actions", id) : null, id);
+  if (kind === "pm-schedule" && (b.unit || s.find("plant_pm_plans", id)))
+    savePlan(s, id, b);
   if (calculation)
     s.save(
       "plant_rent_drafts",
@@ -403,6 +406,20 @@ export function actionResolver(deps) {
               ]
             : []),
           fleetPage(r.kind).label,
+          ...(r.kind === "pm-schedule"
+            ? [s.find("plant_pm_plans", r.id)]
+                .filter(Boolean)
+                .map((plan) =>
+                  [
+                    plan.class_id ? "Class" : "Machine",
+                    plan.interval_count,
+                    plan.unit,
+                    plan.last_day ?? plan.last_milli / 1000,
+                    plan.critical ? "Critical" : "",
+                    plan.checklist,
+                  ].join(" "),
+                )
+            : []),
           m.name,
           m.site_tag,
           r.day,

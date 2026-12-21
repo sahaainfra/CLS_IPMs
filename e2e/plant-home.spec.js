@@ -40,6 +40,10 @@ async function review(page, w, key) {
     await page
       .locator(key === "detail" ? ".detail:visible" : ".setupChart")
       .evaluate((el) => el.scrollIntoView({ block: "center" }));
+  if (process.env.MODULE_SHOTS && ([360, 390, 1280].includes(w) || key === "home"))
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/17-plant/" + key + "-" + w + ".png",
+    });
   if (process.env.PLANT_SHOTS)
     await page.screenshot({
       path: "audit-reports/fresh-ui/074/" + key + "-" + w + ".png",
@@ -54,7 +58,7 @@ everySize("Machinery home", async (page, w) => {
     tiles = h.locator(".stats strong"),
     chips = h.locator(".worklist>.chips button"),
     rows = h.locator(".workRow");
-  await expect(tiles).toHaveText(["38", "33", "5", "4"]);
+  await expect(tiles).toHaveText(["38", "33", "6", "4"]);
   await expect(chips).toHaveText(["All 6", "Late 3", "Waiting 2", "Done 0"]);
   await expect(h.locator(".metric>div>div")).toHaveText([
     "82",
@@ -72,6 +76,8 @@ everySize("Machinery home", async (page, w) => {
       (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
   expect(columns).toBe(w < 375 ? 2 : 4);
+  await expect(h.locator(".stats strong .machineBadge svg")).toHaveCount(4);
+  await expect(rows.locator(".machineBadge svg")).toHaveCount(6);
   await review(page, w, "home");
   const close = h.locator(".closeDetails");
   await close.locator("summary").click();
@@ -116,13 +122,13 @@ everySize("Machinery home", async (page, w) => {
   await page.goto(home);
   for (const [i, values] of [
     [1, ["21", "19", "2", "1"]],
-    [2, ["17", "14", "3", "3"]],
+    [2, ["17", "14", "4", "3"]],
   ]) {
     await h.locator(".setupSwitch button").nth(i).click();
     await expect(tiles).toHaveText(values);
   }
   await tiles.nth(2).click();
-  await expect(r.locator(".workRow")).toHaveCount(3);
+  await expect(r.locator(".workRow")).toHaveCount(4);
   await review(page, w, "maintenance");
   await page.goto(home);
   await expect(tiles.first()).toHaveText("38");

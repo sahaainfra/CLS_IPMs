@@ -1,3 +1,4 @@
+import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { WorkRow } from "../../platform/workdesk/WorkList";
 import { StepBar } from "../../platform/workdesk/StepBar";
@@ -30,7 +31,12 @@ export default function Register({ actor, scope, route, go, follow, hasPath }) {
       <WorkRow
         key={r.id}
         row={{
-          title: r.title,
+          title: (
+            <>
+              <MachineBadge machine={r} />
+              {r.title}
+            </>
+          ),
           meta: r.reference || r.code,
           label: t(r.state),
           status:
@@ -109,7 +115,10 @@ export default function Register({ actor, scope, route, go, follow, hasPath }) {
           <small>
             {data.projectName} · {data.code}
           </small>
-          <h2>{data.title}</h2>
+          <h2>
+            <MachineBadge machine={data} />
+            {data.title}
+          </h2>
           {data.reference && <p>{data.reference}</p>}
           <b>{t(data.state)}</b>
           {data.owner && (

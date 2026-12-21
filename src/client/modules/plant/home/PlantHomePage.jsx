@@ -1,3 +1,4 @@
+import { MachineBadge } from "../../../platform/design/MachineBadge";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
 import { plantText } from "../labels";
 import { homeConfig } from "./homeConfig";
@@ -11,7 +12,27 @@ export default function PlantHomePage(props) {
         module="plant"
         authenticated
         t={t}
-        homeConfig={{ ...homeConfig, text: t }}
+        homeConfig={{
+          ...homeConfig,
+          text: t,
+          rowToItem: (row, t) => ({
+            ...homeConfig.rowToItem(row, t),
+            title: (
+              <>
+                <MachineBadge machine={row} />
+                {row.title}
+              </>
+            ),
+          }),
+          value: (key, n) => (
+            <>
+              <MachineBadge
+                icon={homeConfig.tiles.find((v) => v.key === key)?.icon}
+              />
+              {homeConfig.value(key, n)}
+            </>
+          ),
+        }}
         after={() => (
           <nav className="plantLinks">
             {props.hasPath("/plant/reports") && (

@@ -1,3 +1,4 @@
+import { savePlan } from "../../src/server/modules/plant/maintenance.js";
 import { readFileSync } from "node:fs";
 import { attachMeter } from "../../src/server/modules/plant/shifts.js";
 import { identity } from "../../src/server/platform/authz/index.js";
@@ -131,6 +132,7 @@ export function seedPlantRows(db, config = loadConfig(process.env)) {
           "Site equipment",
         ];
         const id = machine({
+          prefix: tag === "EX-4" ? "EXC" : "EQ",
           tag,
           name,
           hired:
@@ -208,17 +210,10 @@ function seedOperations(deps, a, p, ids, person) {
     )
   )
     s.save("ui_options", { code: "plant.rates.auto_send", enabled: 1 });
-  for (const [i, n] of lake
-    ? [
-        [1, 3501],
-        [19, 3502],
-      ]
-    : [
-        [0, 5981],
-        [1, 5982],
-        [2, 5983],
-      ]) {
-    const id = ids[i];
+  for (const [i, id] of ids.entries()) {
+    const n = lake
+      ? ([3503, 3501, 3504][i] ?? 3502)
+      : ([5981, 5982, 5983][i] ?? 5984);
     if (!s.find("plant_machine_units", id))
       s.save(
         "plant_machine_units",
@@ -382,11 +377,22 @@ function seedOperations(deps, a, p, ids, person) {
   const hire = ids[lake ? 19 : 2];
   const rental = s.find("plant_machines", hire);
   if (!rental.hired) s.save("plant_machines", { hired: 1 }, rental);
-  add("pm-schedule", {
+  const schedule = add("pm-schedule", {
     machineId,
     day: "2026-12-27",
     note: lake ? "Inspect hoist ropes" : "Inspect hydraulic lines",
   });
+  if (!s.find("plant_pm_plans", schedule))
+    savePlan(s, schedule, {
+      projectId: p,
+      machineId,
+      unit: "HOUR",
+      interval: 250,
+      last: lake ? "4500" : "2098",
+      warning: 75,
+      checklist: lake ? "Hoist ropes" : "Filters and hydraulic lines",
+      critical: true,
+    });
   add("job-cards", {
     machineId,
     day: "2026-12-15",
@@ -546,6 +552,8 @@ function seedOperations(deps, a, p, ids, person) {
     { id: machineId, type: "RC", end: "2027-12-01" },
     { id: hire, type: "HIRE_AGREEMENT", end: "2027-03-31" },
   );
+  if (!lake)
+    papers.push({ id: machineId, type: "WARRANTY", end: "2026-12-15" });
   for (const { id, type, end, source } of papers) {
     const m = s.find("plant_machines", id);
     const number = p + "-" + m.site_tag + "-" + type,

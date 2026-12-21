@@ -28,6 +28,12 @@ export const homeConfig = {
   tiles: Object.entries(metrics).map(([key, labelKey]) => ({
     key,
     labelKey,
+    icon: {
+      machinesOnSite: "erp.cx.excavator",
+      workingToday: "erp.cx.backhoe",
+      documentsDue: "FileText",
+      dieselOverLimit: "Fuel",
+    }[key],
     to: listPath(key),
     query: key,
     permission: plantView,

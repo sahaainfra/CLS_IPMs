@@ -1,4 +1,4 @@
-import {api} from "../api/client";
+import { api } from "../api/client";
 import { sendMedia } from "../messages/outbox";
 import { useEffect, useState } from "react";
 import { enqueue, ownerKey, flushFiles, syncItem } from "../device/syncQueue";
@@ -31,26 +31,99 @@ export async function request(
   return response.json();
 }
 export async function sendFile(item) {
-  if(item.paper){
-    const {file,facts,owner,key,paper}=item;
-    const upload=await sendFile({file,facts,owner,key});
-    return api("plant/equipment/"+encodeURIComponent(paper.id)+"/documents",{method:"POST",body:{...paper.body,fileId:upload.id},key,owner});
-  }
-  if(item.plant){
-    const {kind,body,photos={}}=item.plant;
-    const {key,owner}=item
-    const draft=await api("plant/entries/"+kind,{body,method:body.id?"PUT":"POST",key,owner})
-    for(const [position,{file,facts}] of Object.entries(photos)){
-      const photoKey=key+"-"+position
-      const f=await sendFile({file,facts,owner,key:photoKey})
-      const path=kind==="logs"?"plant/logs/"+draft.id+"/files":"plant/fuel/dips/"+draft.id+"/file"
-      await api(path,{body:{projectId:body.projectId,position,fileId:f.id},method:"POST",key:photoKey,owner})
+  if (item.master) {
+    const {
+      key,
+      owner,
+      master: { body, series, docs, photo },
+    } = item;
+    const papers = [];
+    for (const { attachment, ...paper } of docs) {
+      const file = await sendFile({
+        ...attachment,
+        owner,
+        key: key + "-" + paper.type,
+      });
+      papers.push({ ...paper, fileId: file.id });
     }
-    return draft
+    const photoId = photo
+      ? (await sendFile({ ...photo, owner, key: key + "-photo" })).id
+      : undefined;
+    const save = (assetCode) =>
+      api("plant/equipment", {
+        method: "POST",
+        key,
+        owner,
+        body: { ...body, assetCode, photoId, papers },
+      });
+    try {
+      return await save(body.assetCode);
+    } catch (e) {
+      if (e.status !== 409 || !e.message.includes("asset code")) throw e;
+      const next = await api("core/numbering/preview", {
+        project: body.projectId,
+        query: { series },
+      });
+      return save(next.next);
+    }
   }
-  if(item.dayClose){
-    const response=await fetch("/api/v1/ui/agentic/day-close",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":item.key,"X-Upload-Owner":item.owner},body:JSON.stringify(item.dayClose)});
-    if(!response.ok)throw Object.assign(Error("Day close failed"),{status:response.status});
+  if (item.paper) {
+    const { file, facts, owner, key, paper } = item;
+    const upload = await sendFile({ file, facts, owner, key });
+    const extraFileIds = [];
+    for (const [i, page] of (item.extraPages || []).entries())
+      extraFileIds.push(
+        (await sendFile({ ...page, key: key + "-" + i, owner })).id,
+      );
+    return api(
+      "plant/equipment/" + encodeURIComponent(paper.id) + "/documents",
+      {
+        method: "POST",
+        body: { ...paper.body, extraFileIds, fileId: upload.id },
+        key,
+        owner,
+      },
+    );
+  }
+  if (item.plant) {
+    const { kind, body, photos = {} } = item.plant;
+    const { key, owner } = item;
+    const draft = await api("plant/entries/" + kind, {
+      body,
+      method: body.id ? "PUT" : "POST",
+      key,
+      owner,
+    });
+    for (const [position, { file, facts }] of Object.entries(photos)) {
+      const photoKey = key + "-" + position;
+      const f = await sendFile({ file, facts, owner, key: photoKey });
+      const path =
+        kind === "logs"
+          ? "plant/logs/" + draft.id + "/files"
+          : "plant/fuel/dips/" + draft.id + "/file";
+      await api(path, {
+        body: { projectId: body.projectId, position, fileId: f.id },
+        method: "POST",
+        key: photoKey,
+        owner,
+      });
+    }
+    return draft;
+  }
+  if (item.dayClose) {
+    const response = await fetch("/api/v1/ui/agentic/day-close", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": item.key,
+        "X-Upload-Owner": item.owner,
+      },
+      body: JSON.stringify(item.dayClose),
+    });
+    if (!response.ok)
+      throw Object.assign(Error("Day close failed"), {
+        status: response.status,
+      });
     return (await response.json()).data;
   }
   const { file, facts, kind, caption, key, owner, punch, validTo } = item;
@@ -103,7 +176,7 @@ export async function sendFile(item) {
         kind,
         caption,
         validTo,
-        bankLast4:item.bankLast4,
+        bankLast4: item.bankLast4,
       },
       key,
       owner,
@@ -125,7 +198,7 @@ export async function uploadFile(
     owner: ownerKey(actor),
     file: attachment.file,
     validTo: attachment.validTo,
-    bankLast4:attachment.bankLast4,
+    bankLast4: attachment.bankLast4,
     facts: { ...attachment.facts, device_id },
     kind,
     caption,

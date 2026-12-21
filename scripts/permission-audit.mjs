@@ -83,6 +83,7 @@ for(const [path,key] of eventRoutes){ assert.ok(baseline[key]); expected.add("ge
 assert.ok(Object.hasOwn(baseline, payView));
 for (const [path] of payRoutes) expected.add("get "+path);
 expected.add("get /pay/my-statement");
+expected.add("get /rmc/register");
 expected.add("get /plant/register");
 import {plantRoutes} from "../src/server/modules/plant/routes.js";
 for(const [method,path] of plantRoutes)expected.add(method+" "+path);

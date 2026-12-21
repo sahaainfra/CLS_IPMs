@@ -38,6 +38,17 @@ function details(m, profile, g, active, observations) {
       Machine: m.name,
       Make: profile.make,
       Model: profile.model,
+      ...(profile.chassis ||
+      profile.registration ||
+      profile.capacity ||
+      profile.engine
+        ? {
+            Chassis: profile.chassis,
+            Registration: profile.registration,
+            Capacity: profile.capacity,
+            Engine: profile.engine,
+          }
+        : {}),
     },
     Ownership: {
       Ownership: m.hired ? "Hired" : "Owned",
@@ -197,6 +208,9 @@ export function equipmentData(deps, a, action, id, q) {
       id: m.id,
       projectId,
       title: m.name + " " + m.site_tag,
+      code: m.code,
+      machineType: g.lists.machinesOnSite.find((x) => x.id === m.id)
+        ?.machineType,
       day: g.day,
       state: m.working ? "Working" : "Idle",
       alerts: g.lists.documentsDue.filter((r) => r.machineId === m.id),

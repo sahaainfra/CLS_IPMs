@@ -15,7 +15,8 @@ async function checkPage(page, w, key, group) {
     await noOverflow(page);
     await bigEnough(page);
     const clipped = await page
-      .locator(".plantRegister,.plantHome")
+      .locator(".plantRegister:visible,.plantHome:visible")
+      .last()
       .evaluate((root) =>
         [
           ...root.querySelectorAll(
@@ -35,6 +36,10 @@ async function checkPage(page, w, key, group) {
       );
     expect(clipped, key + " " + w + " XL=" + xl).toEqual([]);
   }
+  if (process.env.MODULE_SHOTS && [360, 390, 1280].includes(w))
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/17-plant/" + key + "-" + w + ".png",
+    });
   if (
     (process.env.PLANT_SHOTS ||
       (process.env.RENT_SHOTS && ["084", "085"].includes(group)) ||
@@ -55,7 +60,7 @@ everySize("Machinery operations", async (page, w) => {
     .getByRole("button", { name: "Log a shift" })
     .click({ timeout: 10000 });
   await expect(page.locator("h1")).toHaveText("Daily Equipment Log");
-  const root = page.locator(".plantRegister");
+  const root = page.locator(".plantRegister:visible").last();
   for (const [i, o] of [
     { key: "dashboard", label: "Plant Dashboard", path: "/plant/dashboard" },
     ...operations,
@@ -142,7 +147,7 @@ everySize("Machinery operations", async (page, w) => {
 import { fleetPages } from "../src/shared/fleet";
 everySize("Machinery fleet and Equipment 360", async (page, w) => {
   await projectSession(page, "ganesh.p");
-  const root = page.locator(".plantRegister");
+  const root = page.locator(".plantRegister:visible").last();
   for (const [i, p] of [
     { key: "maintenance", label: "Maintenance Dashboard" },
     ...fleetPages,
@@ -188,11 +193,11 @@ everySize("Machinery fleet and Equipment 360", async (page, w) => {
   await expect(root.locator(".equipmentTabs button")).toHaveCount(8);
   for (const [key, name] of Object.entries({
     details: "Details",
-    documents: "Documents",
+    documents: "Papers",
     deployment: "Deployment",
     logs: "Shift logs",
     diesel: "Diesel",
-    maintenance: "Maintenance",
+    maintenance: "Service",
     cost: "Cost and rate",
     history: "History",
   })) {
@@ -214,7 +219,7 @@ everySize("Machinery fleet and Equipment 360", async (page, w) => {
   }
   if (w === 390 || w === 1280) {
     const tag = await root
-      .locator("header svg")
+      .locator("header svg:not(.machineBadge svg)")
       .evaluate((el) => new XMLSerializer().serializeToString(el));
     const png = await sharp(Buffer.from(tag), { density: 360 })
       .png()
@@ -222,6 +227,10 @@ everySize("Machinery fleet and Equipment 360", async (page, w) => {
     await page
       .locator(".capture:visible,.scanShortcut:visible")
       .click({ timeout: 8000 });
+    if (w === 390) {
+      await expect(root.locator("[name=validTo]")).toBeVisible();
+      await page.locator(".capture:visible,.scanShortcut:visible").click();
+    }
     const sheet = page.getByRole("dialog");
     await sheet.getByText("Scan code", { exact: true }).click();
     await sheet.locator("input[type=file]").setInputFiles({
@@ -278,7 +287,7 @@ everySize("Machinery fleet and Equipment 360", async (page, w) => {
 everySize(
   "Shift evidence, diesel limits and machine rates",
   async (page, w) => {
-    const root = page.locator(".plantRegister");
+    const root = page.locator(".plantRegister:visible").last();
     await projectSession(page, "harish.m");
     await page.goto("/#/plant/log-entry?project=LVR-A");
     const machine = root.locator("[name=machineId]");
@@ -364,7 +373,7 @@ everySize(
 
 everySize("Certified monthly rent", async (page, w) => {
   await projectSession(page, "srinu.m");
-  const root = page.locator(".plantRegister");
+  const root = page.locator(".plantRegister:visible").last();
   await page.goto("/#/plant/hire-agreements?project=NH44-B");
   await root.locator(".workRow").first().click();
   await expect(root.locator(".detail")).toContainText("10,200");
@@ -451,4 +460,62 @@ everySize("Machinery report library", async (page, w) => {
     .selectOption("Last month");
   await expect(root.locator(".reportResult")).toContainText("2026-11");
   await checkPage(page, w, "filtered", "085");
+});
+everySize("Machine Master and paper exports", async (page, w) => {
+  await projectSession(page, "srinu.m");
+  await page.goto("/#/plant/equipment?project=NH44-B");
+  await page.getByRole("button", { name: /EXC · 1/ }).click();
+  const machine = page.locator(".workRow").filter({ hasText: "EXC-00004" });
+  await expect(machine).toContainText("62 h left");
+  await checkPage(page, w, "master-excavator", "087");
+  await machine.click();
+  const panel = page.locator(".plantRegister").last();
+  await expect(panel).toContainText("62 h left");
+  await panel
+    .locator(".equipmentTabs")
+    .getByText("Papers", { exact: true })
+    .click();
+  await expect(
+    panel
+      .locator(".heading")
+      .filter({ hasText: "Warranty" })
+      .filter({ hasText: "Ended" }),
+  ).toBeVisible();
+  await checkPage(page, w, "excavator-papers", "087");
+  await panel
+    .locator(".equipmentTabs")
+    .getByText("Service", { exact: true })
+    .click();
+  await expect(panel).toContainText("62 h left");
+  await checkPage(page, w, "service", "087");
+  await panel.getByRole("button", { name: "Change the plan" }).click();
+  await expect(page.locator(".plantRegister select").first()).toHaveValue(
+    "CLS:NH44-B:machine:EX-4",
+  );
+  await checkPage(page, w, "service-plan", "087");
+  await page.goto("/#/plant/equipment/new?project=NH44-B");
+  await page.locator("[name=classId]").selectOption("CLS:ITM-05981");
+  await expect(page.locator(".codeCard")).toContainText(/EXC-\d{5}/);
+  await checkPage(page, w, "class-preview", "087");
+  await page.goto("/#/plant/reports?project=NH44-B");
+  await page.getByRole("button", { name: /Machine papers/ }).click();
+  await expect(page.locator(".paperTable")).toContainText("Ended");
+  await page.getByRole("button", { name: "Needs action", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Needs action", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await checkPage(page, w, "machine-papers-report", "087");
+  for (const name of ["Excel", "PDF"]) {
+    const [file] = await Promise.all([
+      page.waitForEvent("download", { timeout: 30000 }),
+      page.getByRole("button", { name, exact: true }).click(),
+    ]);
+    expect(await file.failure()).toBeNull();
+    if (w === 1280 && process.env.PLANT_EXPORT_DIR)
+      await file.saveAs(
+        process.env.PLANT_EXPORT_DIR +
+          "/087-papers." +
+          (name === "PDF" ? "pdf" : "xlsx"),
+      );
+  }
 });

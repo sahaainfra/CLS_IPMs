@@ -1,3 +1,4 @@
+import { MachineBadge } from "../../platform/design/MachineBadge";
 import { PhotoPicker } from "../../platform/workdesk/ScanPhotoSheet";
 import { fleetPage } from "../../../shared/fleet";
 import { useEffect, useState } from "react";
@@ -352,6 +353,12 @@ export default function EntryForm({
           <div className="plantFields">
             {(fleet || ["allocations", "logs", "fuel-issue"].includes(kind)) &&
               input("machineId", "Machine", "text", opts.machines)}
+            {profile?.code && (
+              <strong>
+                <MachineBadge machine={profile} />
+                {profile.code}
+              </strong>
+            )}
             {kind === "allocations" && warning && (
               <strong className="plantWarning">{t(warning)}</strong>
             )}

@@ -116,13 +116,14 @@ export function equipmentApi(id, tab = "details") {
       ? base
       : base + "/" + tab;
 }
-export async function savePaper(actor, id, body, attachment) {
+export async function savePaper(actor, id, body, attachment, extraPages = []) {
   const item = {
     key: crypto.randomUUID(),
     owner: ownerKey(actor),
     file: attachment.file,
     facts: attachment.facts,
     paper: { id, body },
+    extraPages,
   };
   await enqueue(item);
   try {

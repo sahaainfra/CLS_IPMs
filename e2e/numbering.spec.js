@@ -50,7 +50,7 @@ everySize("number series", async (page, width) => {
   await card.locator("select").selectOption("item:STL");
   await expect(card).toContainText("STL-00001");
   await open("ganesh.p");
-  await expect(card).toContainText("EXC-00004");
+  await expect(card).toContainText("EXC-00005");
   await capture("machine");
   await open("ramesh.p");
   await expect(

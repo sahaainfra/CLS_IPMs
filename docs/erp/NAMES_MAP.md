@@ -1,6 +1,6 @@
 # CLS_IPMs names map
 
-Use the names below when applying subsequent prompts. This snapshot includes Item Master through 072 and Machinery through 074. Read the registry and the migrations first when extending it.
+Use the names below when applying subsequent prompts. This snapshot includes Item Master through 072, Machinery through 088 and Batching Plant through 089. Read the registry and the migrations first when extending it.
 
 ## Modules
 
@@ -8,9 +8,9 @@ Server modules live under `src/server/modules`. Import each module's index in `r
 
 | Location | Names |
 | --- | --- |
-| server | core, eng, hr, iam, msg, pay, proj, ui, updates, ops, mdm, plant |
+| server | core, eng, hr, iam, msg, pay, proj, ui, updates, ops, mdm, plant, rmc |
 | client | core, files, hr, iam, revisions, ui, updates, workflow, ops, pay, mdm, plant |
-| Future work | rmc, est, ctr, bud, plan, fin, proc, inv, sub, site, qc, hse, bill, close, portal, bi, ai, admin, tst, bd |
+| Future work | est, ctr, bud, plan, fin, proc, inv, sub, site, qc, hse, bill, close, portal, bi, ai, admin, tst, bd |
 | Workflow | eng mounts at /api/v1/workflow. The future drawings module uses engg. |
 
 ## Flags
@@ -31,6 +31,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
+| ff.rmc.register | rmc |
 | ff.plant.register | plant |
 | ff.plant.p1701 | plant |
 | ff.ui.p0311 | ui |
@@ -138,7 +139,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | proj.project.view | DIR, PD, PM, CM, SE, PCMGR, PCE, PLAN, EST, ACC, COMMGR, PMSUP | Current |
 | proj.version.create | QS, EST | Current |
 | proj.wbs.create | PLAN, PCMGR | Current |
-| rmc.batch.create | BPIC | Reserved |
+| rmc.batch.create | BPIC | Current |
+| rmc.register.view | BPIC, PM, PD, DIR, PLAN, PMSUP | Current |
 | site.dpr.create | SE | Reserved |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
@@ -340,3 +342,19 @@ The rate library uses mdm_catalog page rates. A manual send needs the same mdm.a
 POST /api/v1/plant/hire-bills/preview reads an approved agreement or all agreements for a project and month. POST, PUT and submit under /api/v1/plant/entries/hire-bill use the same calculation. The draft is a PLANT_ACTION on STANDARD_PROJECT. The dedicated creation right is assigned to PMSUP and PLANTMGR. Reviewers retain their existing read access.
 
 GET /api/v1/plant/reports lists permitted reports and dashboard metrics. GET /api/v1/plant/reports/:key returns columns, rows, totals and the source digest used by core/report-signoffs. Equipment, logs, diesel, maintenance, hire and cost groups follow the existing p1702 through p1707 gates. Diesel requires plant.fuel.report and cost or hire reports require plant.fleet.costs. Each download uses the plant chain in core_signoff_chains. The administrator download ledger reads core_report_signoffs.
+
+### Machinery 086–088
+
+Use the Item Master field mdm_items.machine_type and the class link plant_machine_units.class_item_id. The short site identifier is plant_machines.fleet_no. The immutable asset code is plant_machines.code. For preview, equipment:EXC and machine:EXC address the same counter. MachineBadge uses the shared construction glyphs. Use npm run erp:tokens to regenerate the map.
+
+| Page | Existing gate | Access |
+| --- | --- | --- |
+| /plant/equipment | ff.plant.p1702 | plant.register.view for the list and details |
+| /plant/equipment/new | ff.plant.p1702 | plant.machine.create for one machine or CSV import |
+| /plant/pm-schedule | ff.plant.p1705 | plant.register.view for plans and due, plant.machine.create for a plan |
+| /plant/job-cards | ff.plant.p1705 | The job bill uses core.file.attach and the job write scope |
+| /plant/reports | ff.plant.p1701 | Machine papers uses the machine-papers handle and the Machinery print chain |
+
+### Batching Plant 089
+
+GET /api/v1/rmc/register?projectId=LVR-A reads the project register with rmc.register.view under ff.rmc.register. The optional day selects the batch and dispatch date. The demo defaults to the latest batch date, live installations to today in India. RMC_POUR uses STANDARD_PROJECT_NO_MONEY. BPIC is the Batching Plant In-charge. The RMC, BAT and DC series issue numbers under rmc.batch.create. External references such as B-2291 and DT-0398 are kept separately as source_code.

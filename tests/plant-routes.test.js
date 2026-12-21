@@ -471,8 +471,8 @@ test("Renewal keeps the old alert until final approval and retains the signed fi
       (await user(url)).rows.map((d) => d.state),
       ["Valid", "Replaced"],
     );
-    assert.equal((await user("plant/documents/due?days=30")).total, 2);
-    assert.equal((await user("plant/home")).tiles[2].value, 2);
+    assert.equal((await user("plant/documents/due?days=30")).total, 3);
+    assert.equal((await user("plant/home")).tiles[2].value, 3);
   } finally {
     db.exec("ROLLBACK TO renewal; RELEASE renewal");
   }

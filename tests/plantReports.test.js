@@ -13,7 +13,7 @@ const checks = {
   "equipment-register": (r) => assert.equal(r.totals.count, 17),
   "machine-papers": (r) =>
     assert.ok(
-      r.rows.some((x) => x.tag === "TP-08" && x.status === "Expired") &&
+      r.rows.some((x) => x.tag === "TP-08" && x.status === "Ended") &&
         r.rows.some((x) => x.status === "Missing"),
     ),
   "by-project-status": (r) => assert.equal(r.totals.machines, 17),

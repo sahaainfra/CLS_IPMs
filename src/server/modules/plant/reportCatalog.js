@@ -17,7 +17,7 @@ export const catalog = [
     "Machine papers",
     "Machines",
     2,
-    "tag paper expiry status",
+    "tag code paper number expiry fileName status",
   ],
   [
     "by-project-status",

@@ -230,11 +230,32 @@ export function seedMdmRows(db, config) {
           : "CEM-00019"
         : "ITM-" + String((a ? 0 : 3980) + i).padStart(5, "0");
     for (let i = 1; i <= (a ? 3980 : 2440); i++) {
-      const equipment=(a?{3501:"Tower crane",3502:"Site equipment"}:{2001:"Excavator",2002:"Tipper",2003:"Piling rig"})[i];
+      const equipment = (
+        a
+          ? {
+              3501: "Tower crane",
+              3502: "Site equipment",
+              3503: "Concrete pump",
+              3504: "Hoist",
+            }
+          : {
+              2001: "Excavator",
+              2002: "Tipper",
+              2003: "Piling rig",
+              2004: "Site equipment",
+            }
+      )[i];
       const missing = i <= (a ? 15 : 8);
       items.importItem({
         code: itemCode(i),
-        previousDemoName: equipment?"Precast unit "+i:a && i === 1 ? "Cement OPC 53 grade" : undefined,
+        machineType: (a
+          ? { 3501: "CRN", 3502: "MCH", 3503: "CPM", 3504: "CRN" }
+          : { 2001: "EXC", 2002: "TIP", 2003: "MCH", 2004: "MCH" })[i],
+        previousDemoName: equipment
+          ? "Precast unit " + i
+          : a && i === 1
+            ? "Cement OPC 53 grade"
+            : undefined,
         category:
           categories[
             i <= (a ? 1840 : 1210)
@@ -246,8 +267,9 @@ export function seedMdmRows(db, config) {
                   : 3
           ],
         unit: "NOS",
-        name:equipment?equipment:
-          a && i <= 2
+        name: equipment
+          ? equipment
+          : a && i <= 2
             ? i === 1
               ? "OPC 53 Grade Cement 50 kg"
               : "Cement OPC 53 grade"

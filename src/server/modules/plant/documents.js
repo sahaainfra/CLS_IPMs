@@ -1,3 +1,7 @@
+import { checklist } from "./master.js";
+import { projectRegister } from "./service.js";
+import { actions } from "./actions.js";
+import { isEnabled } from "../core/flags.js";
 import { field } from "./entries.js";
 import { randomUUID } from "node:crypto";
 import { equipmentLink } from "../../../shared/fleet.js";
@@ -21,7 +25,7 @@ const expiry = (day, end) =>
   end < day ? "Expired" : end <= offset(day, 30) ? "Due" : "Valid";
 export function registerPapers(s, p, day, machines, observations) {
   const current = s.all(
-    `SELECT d.*,t.label FROM plant_documents d JOIN plant_paper_types t ON t.id=d.type
+    `SELECT d.*,t.label,f.name AS file_name FROM plant_documents d JOIN core_files f ON f.id=d.file_id AND f.company_id=d.company_id JOIN plant_paper_types t ON t.id=d.type
  WHERE d.company_id=? AND d.project_id=? AND d.deleted_at IS NULL AND d.current_paper=1`,
     s.c,
     p,
@@ -46,6 +50,7 @@ export function registerPapers(s, p, day, machines, observations) {
       id: r.id,
       machineId: m.id,
       number: r.number,
+      fileName: r.file_name,
       kind: r.label.toLowerCase(),
       type: r.type,
       sourceId: r.source_id,
@@ -98,13 +103,46 @@ export function fileRules(deps) {
         d.created_by === s.me &&
         !d.current_paper &&
         !s.one(
-          "SELECT id FROM core_record_files WHERE entity_type='plant_document' AND entity_id=? AND company_id=?",
-          id,
+          "SELECT id FROM wf_instances WHERE company_id=? AND doc_id=?",
           s.c,
+          id,
         ),
     };
   }
+  function proof(a, id, job) {
+    const s = store(deps, a),
+      record = s.find(job ? "plant_actions" : "plant_entries", id);
+    if (record?.kind !== (job ? "job-cards" : "equipment")) return null;
+    const projectId = record.project_id;
+    const allowed =
+      accessible(deps, a, projectId) &&
+      isEnabled(
+        deps.db,
+        job ? "ff.plant.p1705" : "ff.plant.p1702",
+        deps.config.mode,
+        s.c,
+      );
+    const status = s.one(
+      "SELECT status FROM wf_instances WHERE company_id=? AND doc_id=? AND deleted_at IS NULL",
+      s.c,
+      id,
+    )?.status;
+    const own = s.me === record.created_by;
+    return {
+      projectId,
+      name: record.note,
+      canView: allowed && (own || !!status),
+      canAttach:
+        allowed &&
+        canAdd(a, projectId) &&
+        (job ? own || status === "APPROVED" : own && !status),
+      canRemove: false,
+      attachmentKinds: job ? ["BILL"] : ["PHOTO", "PAPER"],
+    };
+  }
   return {
+    plant_asset: (a, id) => proof(a, id, false),
+    plant_job: (a, id) => proof(a, id, true),
     plant_machine: (a, id) => rule(a, id, false),
     plant_document: (a, id) => rule(a, id, true),
   };
@@ -220,6 +258,33 @@ export function savePaper(deps, a, m, b, key, source = null) {
     },
     id,
   );
+  const extra = b.extraFileIds ?? [];
+  check(
+    Array.isArray(extra) && extra.length <= 11,
+    422,
+    "Up to 12 pages per paper",
+  );
+  for (const [index, fileId] of extra.entries()) {
+    check(valid(fileId), 422, "Check attachment");
+    const page = file.get(a, fileId);
+    check(
+      page.meta.purpose === "OTHER" &&
+        (page.mime === "application/pdf" || page.mime.startsWith("image/")),
+      422,
+      "Choose a photo or PDF",
+    );
+    file.attach(
+      a,
+      {
+        entityType: "plant_document",
+        entityId: id,
+        fileId,
+        kind: "PAPER",
+        purpose: "OTHER",
+      },
+      id + "-" + index,
+    );
+  }
   workflow(deps).submit(
     a,
     {
@@ -236,12 +301,28 @@ export function savePaper(deps, a, m, b, key, source = null) {
 export function documents(deps, a, s, m, day) {
   const list = s.all(
     `SELECT d.*,t.label,w.status FROM plant_documents d JOIN plant_paper_types t ON t.id=d.type
- JOIN wf_instances w ON w.company_id=d.company_id AND w.doc_type='PLANT_PAPER' AND w.doc_id=d.id
+ LEFT JOIN wf_instances w ON w.company_id=d.company_id AND w.doc_type='PLANT_PAPER' AND w.doc_id=d.id
  WHERE d.company_id=? AND d.machine_id=? AND d.deleted_at IS NULL ORDER BY d.current_paper DESC,d.valid_to`,
     s.c,
     m.id,
   );
+  const g = projectRegister(deps, s, { code: m.project_id }),
+    machine = g.lists.machinesOnSite.find((x) => x.id === m.id);
+  const file = files(deps);
+  const jobs = isEnabled(deps.db, "ff.plant.p1705", deps.config.mode, s.c)
+    ? actions(s, m.project_id).filter(
+        (x) =>
+          x.kind === "job-cards" &&
+          x.machine_id === m.id &&
+          (x.state === "APPROVED" || x.created_by === s.me),
+      )
+    : [];
   return {
+    checklist: machine ? checklist(s, g, machine) : [],
+    photos: s.find("plant_master_details", m.id)
+      ? file.listFiles(a, "plant_asset", m.id).filter((x) => x.kind === "PHOTO")
+      : [],
+    bills: jobs.flatMap((j) => file.listFiles(a, "plant_job", j.id)),
     types: s.all(
       "SELECT id,label FROM plant_paper_types WHERE deleted_at IS NULL ORDER BY label",
     ),
@@ -260,7 +341,12 @@ export function documents(deps, a, s, m, day) {
         : r.status === "APPROVED"
           ? "Replaced"
           : r.status,
-      download: files(deps).get(a, r.file_id).downloadUrl,
+      download: file.get(a, r.file_id).downloadUrl,
+      pages: r.status
+        ? file
+            .listFiles(a, "plant_document", r.id)
+            .filter((x) => x.id !== r.file_id)
+        : [],
     })),
   };
 }

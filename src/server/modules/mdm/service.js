@@ -150,7 +150,16 @@ export function master(deps, actor, projectId) {
     "INSERT INTO mdm_items(id,company_id,project_id,code,name,hsn,gst_code,in_use,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,1,?,?,?,?) ON CONFLICT(company_id,code) DO NOTHING",
   );
   return {
-    importItem({ code, name, hsn, gst, category, unit, previousDemoName }) {
+    importItem({
+      code,
+      name,
+      hsn,
+      gst,
+      category,
+      unit,
+      machineType,
+      previousDemoName,
+    }) {
       check(
         can(actor, "mdm.item.migrate", { projectId }),
         403,
@@ -177,6 +186,15 @@ export function master(deps, actor, projectId) {
           existing.name === previousDemoName
         )
           s.save("mdm_items", { name }, existing);
+      }
+      if (machineType) {
+        const item = s.find("mdm_items", id);
+        if (
+          item?.project_id === projectId &&
+          item.name === name &&
+          !item.machine_type
+        )
+          s.save("mdm_items", { machine_type: machineType }, item);
       }
       if (category && unit && !s.find("mdm_item_profiles", id))
         s.save("mdm_item_profiles", { category, unit }, null, id);

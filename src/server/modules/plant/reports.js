@@ -1,3 +1,5 @@
+import { checklist, rulesFor } from "./master.js";
+import { plansFor } from "./maintenance.js";
 import { catalog } from "./reportCatalog.js";
 import { machineRate } from "../../../shared/machineRate.js";
 import { datedRates } from "./rent.js";
@@ -180,22 +182,23 @@ function build(deps, a, key, c) {
         status: list[0].state,
         machines: list.length,
       }));
-    case "machine-papers":
-      return machines.flatMap((m) => {
-        const papers = g.papers.filter((r) => r.machineId === m.id);
-        if (!papers.length)
-          return [
-            { tag: m.tag, paper: "No papers on file", status: "Missing" },
-          ];
-        return papers
-          .filter((r) => r.due <= to)
-          .map((r) => ({
-            tag: m.tag,
-            paper: r.type,
-            expiry: r.due,
-            status: r.state === "Valid" ? "Ending" : r.state,
-          }));
-      });
+    case "machine-papers": {
+      const rules = rulesFor(s);
+      return machines.flatMap((m) =>
+        checklist(s, g, m, rules).map((r) => ({
+          tag: m.tag,
+          code: m.code,
+          paper: r.label,
+          number: r.number,
+          expiry: r.expiry,
+          fileName: r.fileName,
+          status: r.status,
+          action: r.action,
+          hired: m.hired,
+          machineType: m.machineType,
+        })),
+      );
+    }
     case "daily-shift-log":
       return logs.map((r) => ({
         ...source(r),
@@ -478,17 +481,32 @@ function build(deps, a, key, c) {
             })
           : []),
       ];
-    case "service-due":
-      return approved()
-        .filter((r) => r.kind === "pm-schedule")
-        .map((r) => ({
-          ...source(r),
-          tag: r.tag,
-          number: r.number,
-          day: r.day,
-          details: r.note,
-          status: r.day < g.day ? "Past scheduled date" : "Scheduled",
-        }));
+    case "service-due": {
+      const plans = plansFor(s, g).filter((r) => ids.has(r.machineId));
+      return [
+        ...approved()
+          .filter(
+            (r) => r.kind === "pm-schedule" && !s.find("plant_pm_plans", r.id),
+          )
+          .map((r) => ({
+            ...source(r),
+            tag: r.tag,
+            number: r.number,
+            day: r.day,
+            details: r.note,
+            status: r.day < g.day ? "Past scheduled date" : "Scheduled",
+          })),
+        ...plans
+          .filter((r) => period(r) || r.due)
+          .map((r) => ({
+            tag: r.tag,
+            number: r.number,
+            day: r.day,
+            details: r.checklist,
+            status: r.label,
+          })),
+      ];
+    }
   }
 }
 export function plantReport(deps, a, key, q) {
@@ -496,12 +514,37 @@ export function plantReport(deps, a, key, q) {
   const report = allowed.find((r) => r.key === key);
   check(report, 403, "Report access denied");
   const cols = columns(report);
-  const raw = data.flatMap((g) =>
+  let raw = data.flatMap((g) =>
     build(deps, a, key, context(s, g, from, to, owner)).map((r) => ({
       ...r,
       project: g.projectId,
     })),
   );
+  const matrix = new Map();
+  if (key === "machine-papers") {
+    for (const r of raw) {
+      if (!matrix.has(r.code))
+        matrix.set(r.code, {
+          code: r.code,
+          tag: r.tag,
+          project: r.project,
+          machineType: r.machineType,
+          hired: r.hired,
+          papers: [],
+          ending: false,
+          missing: false,
+        });
+      const m = matrix.get(r.code);
+      m.papers.push({ paper: r.paper, status: r.status });
+      m.ending ||= r.status.startsWith("Ends ");
+      m.missing ||= ["Missing", "Ended"].includes(r.status);
+    }
+    check(!q.action || q.action === "due", 422, "Invalid paper filter");
+    if (q.action === "due")
+      raw = raw.filter(
+        (r) => matrix.get(r.code).ending || matrix.get(r.code).missing,
+      );
+  }
   const rows = raw.map((r) =>
     Object.fromEntries(cols.map((c) => [c.key, value(r[c.key], c.scale)])),
   );
@@ -534,5 +577,8 @@ export function plantReport(deps, a, key, q) {
     totals,
     single,
     digest,
+    ...(key === "machine-papers"
+      ? { matrix: [...matrix.values()], action: q.action }
+      : {}),
   };
 }

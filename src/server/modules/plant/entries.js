@@ -1,3 +1,4 @@
+import { classFor, activateMaster } from "./master.js";
 import { saveReceipt, deliveries } from "./diesel.js";
 import {
   meterPhotos,
@@ -318,6 +319,8 @@ export function writeEntry(deps, a, kind, b, action, key) {
       "Entry changed or locked",
     );
   }
+  if (kind === "equipment" && old && s.find("plant_master_details", old.id))
+    check(action === "submit", 409, "Master details are locked");
   if (action === "submit") {
     if (kind === "logs")
       field(
@@ -347,7 +350,10 @@ export function writeEntry(deps, a, kind, b, action, key) {
   const detail = kind === "logs" ? shiftFields(s, r, b) : null;
   validate(s, { ...r, id });
   if (!old) {
-    const code = series[kind];
+    const code =
+      kind === "equipment" && b.classId
+        ? "machine:" + classFor(s, b).machine_type
+        : series[kind];
     ensureSeries(deps.db, {
       companyId: s.c,
       userId: s.me,
@@ -448,6 +454,7 @@ export function entryResolver(deps, log = false) {
             code: r.number,
             name: r.note,
             site_tag: r.site_tag,
+            fleet_no: r.site_tag,
             hired: r.hired,
             on_site: 1,
             working: 0,
@@ -455,6 +462,8 @@ export function entryResolver(deps, log = false) {
           null,
           r.id,
         );
+      if (d.status === "APPROVED" && r.kind === "equipment")
+        activateMaster(s, r);
     },
   };
 }

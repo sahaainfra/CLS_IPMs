@@ -18,7 +18,7 @@ test("Machinery totals, chip counts, weekly utilisation and approval-backed reco
   for (const [projectId, counts, chart] of [
     [
       "all",
-      [38, 33, 5, 4],
+      [38, 33, 6, 4],
       [
         [82, 74],
         [64, 71],
@@ -26,7 +26,7 @@ test("Machinery totals, chip counts, weekly utilisation and approval-backed reco
       ],
     ],
     ["LVR-A", [21, 19, 2, 1], [[82], [64], [58]]],
-    ["NH44-B", [17, 14, 3, 3], [[74], [71], [66]]],
+    ["NH44-B", [17, 14, 4, 3], [[74], [71], [66]]],
   ]) {
     const d = await get("plant/home?projectId=" + projectId);
     assert.deepEqual(

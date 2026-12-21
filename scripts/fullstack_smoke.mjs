@@ -154,6 +154,37 @@ async function payWalk(base, config) {
   }
   console.log("PASS Item Master tile links match all four filtered lists");
   await mdmWalk(login, steward, auditor);
+  await machineryWalk(login);
+}
+async function machineryWalk(login) {
+ const maker=await login("srinu.m"),other=await login("ganesh.p"),scope="?projectId=NH44-B", period=scope+"&from=2026-12-01&to=2026-12-31";
+ const home=await maker("plant/home"+scope);
+ for(const t of home.tiles)assert.equal((await maker("plant/list"+scope+"&filter="+t.key)).total,t.value);
+ const list=await maker("plant/equipment"+scope),ex=list.rows.find(r=>r.tag==="EX-4");
+ assert.equal(ex.machineType,"EXC");
+ assert.equal(ex.service,"62 h left");
+ assert.ok((await maker("plant/equipment/"+encodeURIComponent(ex.id)+"/documents")).checklist.some(d=>d.type==="WARRANTY"&&d.status==="Ended"));
+ assert.ok((await maker("plant/fuel/matching"+period)).rows.length);
+ assert.ok((await maker("plant/machine-rates"+scope+"&month=2026-11")).rows.length);
+ assert.equal((await maker("plant/hire-bills/preview",{projectId:"NH44-B",month:"2026-12"})).rows[0].totalPaise,2448500);
+ const menu=await maker("plant/reports"+period);
+ assert.equal(menu.reports.length,17);
+ for(const {key} of menu.reports){
+ const r=await maker("plant/reports/"+key+period);
+ assert.equal(r.rows.length,r.totals.count);
+ }
+ await other("plant/equipment"+scope,undefined,{status:403});
+ const body={classId:ex.classId,projectId:"NH44-B",fleetNo:"SMOKE-1"},key=randomUUID();
+ const record=await maker("plant/equipment",body,{key});
+ assert.deepEqual(await maker("plant/equipment",body,{key}),record);
+ const protocol="workflow/protocol?docType=PLANT_ENTRY&docId="+record.id;
+ const pm=await login("venkat.s"),pd=await login("mahesh.r");
+ for(const reviewer of [pm,pd]){
+ const task=await reviewer(protocol);
+ await reviewer("workflow/tasks/"+task.taskId+"/act",{action:"approve"});
+ }
+ assert.equal((await maker("plant/equipment/"+record.id)).code,record.assetCode);
+ console.log("PASS Machinery tiles, scoped fleet, service, fuel, rates, rent, 17 reports and approved machine");
 }
 async function mdmWalk(login, steward, auditor) {
   const projectId = "LVR-A",
@@ -717,7 +748,7 @@ async function companyWalk(login, act) {
   await admin(path, print, { method: "PUT" });
   assert.equal((await admin(path)).footerText, print.footerText);
   const chains = "core/signoff-chains";
-  assert.equal(Object.keys(await admin(chains)).length, 7);
+  assert.equal(Object.keys(await admin(chains)).length, 8);
   const boxes = [
     {
       role: "PM",

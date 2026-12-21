@@ -1,3 +1,5 @@
+import { ServicePlans } from "./Plans";
+import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -9,11 +11,11 @@ import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { discard, pendingFiles } from "../../platform/device/syncQueue";
 const labels = {
   details: "Details",
-  documents: "Documents",
+  documents: "Papers",
   deployment: "Deployment",
   logs: "Shift logs",
   diesel: "Diesel",
-  maintenance: "Maintenance",
+  maintenance: "Service",
   cost: "Cost and rate",
   history: "History",
 };
@@ -30,22 +32,31 @@ function Facts({ fields, t }) {
   );
 }
 function PaperForm({ actor, machine, types, prior, t, close, refresh }) {
-  const [attachment, pick] = useState(null),
+  const [attachments, pick] = useState([]),
+    [type, selectType] = useState(prior?.type || types[0].id),
     [error, fail] = useState(null),
     [busy, wait] = useState(false);
   const { projectId, id } = machine;
   async function submit(e) {
     e.preventDefault();
-    if (!attachment) return fail(Error("Choose a photo or PDF"));
+    if (!attachments.length) return fail(Error("Choose a photo or PDF"));
     const body = {
       ...Object.fromEntries(new FormData(e.currentTarget)),
       projectId,
       priorId: prior?.id,
+      type,
+      ...(type === "PURCHASE_INVOICE" ? { validTo: "9999-12-31" } : {}),
       ...(prior?.id ? { type: prior.type } : {}),
     };
     wait(true);
     try {
-      const outcome = await savePaper(actor, id, body, attachment);
+      const outcome = await savePaper(
+        actor,
+        id,
+        body,
+        attachments[0],
+        attachments.slice(1),
+      );
       close();
       if (!outcome.queued) refresh();
     } catch (e) {
@@ -68,21 +79,20 @@ function PaperForm({ actor, machine, types, prior, t, close, refresh }) {
     <form className="panel padBox stack" onSubmit={submit}>
       <h2>{t("Add or renew")}</h2>
       <div className="plantFields">
-        <label>
-          {t("Paper type")}
-          <select
-            required
-            name="type"
-            defaultValue={prior?.type}
-            disabled={!!prior?.id}
-          >
-            {types.map((o) => (
-              <option key={o.id} value={o.id}>
+        <div className="chips">
+          {types
+            .filter((o) => !prior?.id || o.id === type)
+            .map((o) => (
+              <button
+                type="button"
+                key={o.id}
+                aria-pressed={o.id === type}
+                onClick={() => selectType(o.id)}
+              >
                 {t(o.label)}
-              </option>
+              </button>
             ))}
-          </select>
-        </label>
+        </div>
         <label>
           {t("Document number")}
           <input
@@ -105,11 +115,13 @@ function PaperForm({ actor, machine, types, prior, t, close, refresh }) {
           {t("Issued")}
           <input required type="date" name="issued" />
         </label>
-        <label>
-          {t("Valid to")}
-          <input required type="date" name="validTo" />
-          <FieldError error={error} name="validTo" t={t} />
-        </label>
+        {type !== "PURCHASE_INVOICE" && (
+          <label>
+            {t("Valid to")}
+            <input required type="date" name="validTo" />
+            <FieldError error={error} name="validTo" t={t} />
+          </label>
+        )}
       </div>
       <div className="plantLinks">
         {[false, true].map((gallery) => (
@@ -119,11 +131,19 @@ function PaperForm({ actor, machine, types, prior, t, close, refresh }) {
             language={actor.language}
             context={{ projectId, purpose: "OTHER" }}
             label={t(gallery ? "From gallery" : "Take photo")}
-            receive={pick}
+            receive={(f) => pick([...attachments, f])}
           />
         ))}
       </div>
-      {attachment && <small>{attachment.file.name}</small>}
+      {attachments.map((f, i) => (
+        <button
+          type="button"
+          key={i}
+          onClick={() => pick(attachments.filter((_, j) => i !== j))}
+        >
+          {t("Remove")} · {f.file.name}
+        </button>
+      ))}
       {error && !error.fields?.validTo && (
         <p role="alert">{t(error.message)}</p>
       )}
@@ -132,8 +152,8 @@ function PaperForm({ actor, machine, types, prior, t, close, refresh }) {
     </form>
   );
 }
-function Papers({ actor, machine, t, data, refresh }) {
-  const [prior, edit] = useState(null),
+function Papers({ actor, machine, t, data, refresh, adding }) {
+  const [prior, edit] = useState(adding && data.canAdd ? {} : null),
     [pending, set] = useState([]);
   useEffect(() => {
     const load = () =>
@@ -165,6 +185,21 @@ function Papers({ actor, machine, t, data, refresh }) {
           </button>
         </nav>
       )}
+      <div className="panel padBox stack detail">
+        {data.checklist.map((r) => (
+          <div key={r.type} className="heading">
+            <b>{t(r.label)}</b>
+            <span className={r.action ? "error" : ""}>{t(r.status)}</span>
+          </div>
+        ))}
+        <b>{t("Service and repair bills")}</b>
+        {!data.bills.length && <small>{t("No matching records")}</small>}
+        {[...data.bills, ...data.photos].map((f) => (
+          <a key={f.id} href={f.downloadUrl} download>
+            {f.name}
+          </a>
+        ))}
+      </div>
       {pending.map((item) => (
         <div className="panel padBox" role="status" key={item.key}>
           {item.paper.body.number} ·{" "}
@@ -192,6 +227,11 @@ function Papers({ actor, machine, t, data, refresh }) {
             <a href={r.download} download>
               {t("Download file")}
             </a>
+            {r.pages.map((f) => (
+              <a key={f.id} href={f.downloadUrl} download>
+                {f.name}
+              </a>
+            ))}
             {r.current && data.canAdd && (
               <button onClick={() => edit(r)}>{t("Renew")}</button>
             )}
@@ -209,7 +249,17 @@ function Papers({ actor, machine, t, data, refresh }) {
     </>
   );
 }
-function Panel({ actor, scope, machine, tab, t, refresh, attempt }) {
+function Panel({
+  actor,
+  scope,
+  machine,
+  tab,
+  t,
+  refresh,
+  attempt,
+  go,
+  adding,
+}) {
   const query = { equipmentId: machine.id };
   const path = equipmentApi(machine.id, tab);
   const { data, error } = useServerData(
@@ -229,6 +279,9 @@ function Panel({ actor, scope, machine, tab, t, refresh, attempt }) {
   if (tab === "details")
     return (
       <div className="equipmentFacts">
+        {machine.tabs.includes("maintenance") && (
+          <ServicePlans {...{ actor, machine, t, go }} />
+        )}
         {Object.entries(machine.groups).map(([name, fields]) => (
           <article className="panel padBox detail" key={name}>
             <h2>{t(name)}</h2>
@@ -246,7 +299,23 @@ function Panel({ actor, scope, machine, tab, t, refresh, attempt }) {
     );
   if (!data || (tab === "diesel" && !issues.data)) return <Loading t={t} />;
   if (tab === "documents")
-    return <Papers {...{ actor, machine, t, data, refresh }} />;
+    return (
+      <Papers
+        key={String(adding)}
+        {...{ actor, machine, t, data, refresh, adding }}
+      />
+    );
+  if (tab === "maintenance")
+    return (
+      <>
+        <ServicePlans {...{ actor, machine, t, go }} />
+        {data.rows.map((r, i) => (
+          <article key={i} className="panel padBox">
+            {r.title} · {t(r.state)}
+          </article>
+        ))}
+      </>
+    );
   const rows = [...data.rows, ...(issues.data?.rows || [])];
   if (!rows.length) return <p>{t("No matching records")}</p>;
   return (
@@ -290,7 +359,13 @@ export default function Equipment360({ actor, route, go, t, machine: asset }) {
     undefined,
     String(attempt),
   );
-  const tab = machine?.tabs.includes(route.tab) ? route.tab : "details";
+  const adding = route.tab === "paper";
+  const tab =
+    adding && machine?.tabs.includes("documents")
+      ? "documents"
+      : machine?.tabs.includes(route.tab)
+        ? route.tab
+        : "details";
   const select = (k) => go(route.path, "All", asset.id, scope, { tab: k });
   useEffect(() => {
     document
@@ -302,7 +377,7 @@ export default function Equipment360({ actor, route, go, t, machine: asset }) {
       <div className="heading">
         <h1>{t("Equipment 360")}</h1>
         <button onClick={() => go(route.path, "All", "", scope)}>
-          {t("Equipment Register")}
+          {t("Machine Master")}
         </button>
       </div>
       {error || tag.error ? (
@@ -316,7 +391,10 @@ export default function Equipment360({ actor, route, go, t, machine: asset }) {
         <>
           <header className="heading panel padBox">
             <div>
-              <h2>{machine.title}</h2>
+              <h2>
+                <MachineBadge machine={machine} size={52} />
+                {machine.code} · {machine.title}
+              </h2>
               <small>
                 {scope} · {t(machine.state)}
               </small>
@@ -350,7 +428,7 @@ export default function Equipment360({ actor, route, go, t, machine: asset }) {
             </div>
           ))}
           <Panel
-            {...{ actor, scope, machine, tab, t, refresh }}
+            {...{ actor, scope, machine, tab, t, refresh, go, adding }}
             attempt={String(attempt)}
           />
         </>

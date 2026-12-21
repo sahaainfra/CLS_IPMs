@@ -195,10 +195,39 @@ export function numbering({
       404,
       "Numbering disabled",
     );
-    const { series, projectId } = parsePreview(query);
+    const { series, projectId } = parsePreview({
+      ...query,
+      series:
+        typeof query.series === "string"
+          ? query.series.replace(/^equipment:/, "machine:")
+          : query.series,
+    });
     const at = new Date(clock());
     const repo = repository(db, actor, at.toISOString());
-    const row = readSeries(repo, series);
+    const row = repo.series(series);
+    if (!row && /^machine:[A-Z]{3}$/.test(series)) {
+      check(
+        can(actor, "plant.machine.create", { projectId }),
+        403,
+        "Create permission required",
+      );
+      check(
+        db
+          .prepare(
+            "SELECT id FROM mdm_items WHERE company_id=? AND machine_type=? AND deleted_at IS NULL AND in_use=1 AND (? IS NULL OR project_id=?)",
+          )
+          .get(
+            actor.companyId,
+            series.slice(8),
+            projectId ?? null,
+            projectId ?? null,
+          ),
+        404,
+        "Number series not found",
+      );
+      return { next: series.slice(8) + "-00001", note: "Checked when saving" };
+    }
+    check(row, 404, "Number series not found");
     check(
       can(actor, row.create_permission, { projectId }),
       403,

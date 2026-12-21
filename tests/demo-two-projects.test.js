@@ -78,8 +78,21 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["pay_periods", 2],
     ["plant_machines", 38],
     ["plant_records", 12],
-    ["plant_entries", 20],["plant_meter_photos",10],["plant_cost_splits",9],["plant_shift_details",10],["plant_fuel_receipts",2],
-    ["plant_rent_rules",4],["plant_hire_rates",5],["plant_rent_drafts",2],["plant_actions",23],["plant_documents",9],["plant_profiles",38],["core_number_issues", 151],
+    ["plant_entries", 20],
+    ["plant_meter_photos", 10],
+    ["plant_cost_splits", 9],
+    ["plant_shift_details", 10],
+    ["plant_fuel_receipts", 2],
+    ["plant_rent_rules", 4],
+    ["plant_hire_rates", 5],
+    ["plant_rent_drafts", 2],
+    ["plant_actions", 23],
+    ["plant_documents", 10],
+    ["plant_profiles", 38],
+    ["rmc_pours", 7],
+    ["rmc_batches", 60],
+    ["rmc_tickets", 7],
+    ["core_number_issues", 225],
     ["mdm_items", 6420],
     ["mdm_work", 25],
     ["pay_statement_details", 100],
@@ -88,7 +101,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     assert.equal(
       db.prepare("SELECT count(*) n FROM core_audit WHERE entity=?").get(table)
         .n,
-      table==="plant_documents"?2*n:n,
+      table === "plant_documents" ? 2 * n : table === "mdm_items" ? n + 8 : n,
     );
   }
   assert.ok(verifyAudit(db, "CLS"));
@@ -120,7 +133,11 @@ test("every development account signs in and project reads respect assignments",
   t.after(() => server.close());
   const base = "http://127.0.0.1:" + server.address().port + "/api/v1/";
   assert.equal(assignments.length, 29);
-  for (const [name, role, scope] of assignments) {
+  for (const [name, role, scope] of [
+    ...assignments,
+    ["Ravi T", "BPIC", ["LVR-A"]],
+    ["Kiran B", "BPIC", ["NH44-B"]],
+  ]) {
     const user = name.toLowerCase().replace(" ", ".");
     let result = await fetch(base + "auth/login", {
       method: "POST",
@@ -149,6 +166,99 @@ test("every development account signs in and project reads respect assignments",
       .map((s) => s.split(";")[0])
       .join("; ");
     const read = (path) => fetch(base + path, { headers: { cookie } });
+    const register = (project) =>
+      read("rmc/register?day=2026-12-18&projectId=" + project);
+    if (role === "BPIC") {
+      const lake = user === "ravi.t";
+      assert.equal((await register(lake ? "NH44-B" : "LVR-A")).status, 403);
+      const project = lake ? "LVR-A" : "NH44-B";
+      const reply = await read("rmc/register?projectId=" + project);
+      assert.equal(reply.status, 200);
+      const { totals, pours, tickets, batches } = (await reply.json()).data;
+      assert.deepEqual(totals, {
+        concreteMilli: lake ? 186000 : 226000,
+        requestsWaiting: lake ? 2 : 3,
+        mixersOut: lake ? 3 : 4,
+        batchesOverLimit: lake ? 1 : 2,
+      });
+      assert.ok(
+        [...pours, ...tickets, ...batches].every(
+          (r) => r.project_id === project,
+        ),
+      );
+      if (lake) {
+        assert.ok(
+          pours.some(
+            (r) =>
+              r.title === "Slab 11, Tower B" &&
+              r.pour_time === "06:00" &&
+              r.quantity_milli === 186000 &&
+              r.owner === "Ramesh P" &&
+              r.state === "batch plan ready" &&
+              r.approval === "APPROVED",
+          ),
+        );
+        assert.ok(
+          tickets.some(
+            (r) =>
+              r.mixer === "TM-3" &&
+              r.source_code === "DT-0412" &&
+              r.quantity_milli === 7000 &&
+              r.owner === "Ravi T" &&
+              r.step === "Dispatched" &&
+              r.at_site_minutes === null,
+          ),
+        );
+        assert.ok(
+          pours.some(
+            (r) =>
+              r.title === "Columns, level 12" &&
+              r.grade === "M40" &&
+              r.quantity_milli === 24000 &&
+              r.state === "waiting for pm" &&
+              r.approval === "SUBMITTED",
+          ),
+        );
+        assert.equal(
+          (await read("rmc/register?projectId=LVR-A&day=invalid")).status,
+          422,
+        );
+      } else {
+        assert.ok(
+          pours.some(
+            (r) =>
+              r.title === "Pile cap P7" &&
+              r.trucks === 26 &&
+              r.delivered === 18 &&
+              r.owner === "Prasad N" &&
+              r.state === "pouring" &&
+              r.approval === "APPROVED",
+          ),
+        );
+        assert.ok(
+          batches.some(
+            (r) =>
+              r.source_code === "B-2291" &&
+              r.cement_variance_milli === 3400 &&
+              r.limit_milli === 2000 &&
+              r.overLimit &&
+              r.owner === "Kiran B",
+          ),
+        );
+        assert.ok(
+          tickets.some(
+            (r) =>
+              r.source_code === "DT-0398" &&
+              r.at_site_minutes === 52 &&
+              r.site_file_id === null &&
+              r.state === "waiting for site" &&
+              r.owner === "Srinu M",
+          ),
+        );
+      }
+      continue;
+    }
+    if (role === "CFO") assert.equal((await register("LVR-A")).status, 403);
     const me = (await (await read("auth/me")).json()).data;
     if (user === "kiran.j")
       assert.equal((await read("plant/register")).status, 403);
@@ -1001,7 +1111,7 @@ test("Machinery snapshot preserves the six owned jobs, measured values, approval
         {
           machinesOnSite: 17,
           workingToday: 14,
-          documentsDue: 3,
+          documentsDue: 4,
           dieselOverLimit: 3,
         },
       ],
@@ -1075,7 +1185,7 @@ test("Machinery snapshot preserves the six owned jobs, measured values, approval
   for (const job of jobs) {
     assert.equal(job.approval, "SUBMITTED");
     assert.ok(job.instanceId);
-    assert.match(job.code, /^EQ-\d{5}$/);
+    assert.match(job.code, /^(EQ|EXC)-\d{5}$/);
     assert.equal(
       db
         .prepare(

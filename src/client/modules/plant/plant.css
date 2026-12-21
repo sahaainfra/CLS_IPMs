@@ -582,3 +582,152 @@
 .rentDraft h3 {
   margin: 0;
 }
+.frame .plantHome .setupHome > .stats button {
+  position: relative;
+  padding-inline-end: 50px;
+}
+.frame .plantHome .setupHome > .stats button .machineBadge {
+  position: absolute;
+  top: 5px;
+  right: 0;
+}
+.plantHome .stats .chartKey .machineBadge,
+.plantHome .stats small .machineBadge {
+  display: none;
+}
+@media (max-width: 950px) {
+  .frame .plantHome .setupHome > .stats button {
+    padding: 36px 5px 5px;
+  }
+  .frame .plantHome .setupHome > .stats button .machineBadge {
+    width: 30px;
+    height: 30px;
+  }
+  .frame .plantHome .workRow .machineBadge {
+    width: 38px;
+    height: 38px;
+  }
+}
+.typeStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(142px, 100%), 1fr));
+  gap: 5px;
+}
+.frame .typeStrip button {
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  text-align: left;
+  padding: 6px;
+  line-height: 1.18;
+}
+.typeStrip small {
+  display: block;
+  color: var(--muted);
+}
+.frame .typeStrip button[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  border-color: var(--border-focus);
+}
+.machineSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: var(--section-gap);
+  align-items: start;
+}
+.frame .plantOps .masterCheck {
+  display: flex;
+  align-items: center;
+}
+.frame .masterCheck input {
+  width: 22px;
+}
+.masterForm .codeCard {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--brand-primary-tint);
+  padding: var(--panel-inset);
+  gap: 6px;
+}
+.masterList summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.masterList .chips,
+.masterForm .chips,
+.plantOps .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.machineSplit .plantFields,
+.machineSplit .equipmentFacts {
+  grid-template-columns: minmax(0, 1fr);
+}
+.machineSplit .masterList .workRow {
+  flex-wrap: wrap;
+}
+@media (max-width: 1023px) {
+  .machineSplit {
+    display: block;
+  }
+  .machineSplit .masterList {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .frame .typeStrip {
+    display: flex;
+    max-width: 100%;
+    overflow: auto;
+    scroll-snap-type: x proximity;
+  }
+  .frame .typeStrip button {
+    min-width: 135px;
+    scroll-snap-align: start;
+  }
+}
+.paperTable {
+  min-width: 0;
+  overflow: auto;
+}
+.paperTable table {
+  width: 100%;
+  font-size: 0.81rem;
+  border-collapse: collapse;
+}
+.paperTable :is(td, th) {
+  padding: 6px;
+  min-width: 66px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.paperTable th:first-child {
+  min-width: 106px;
+}
+.plantOps .error,
+.paperTable .error {
+  color: var(--error);
+}
+@media (max-width: 1060px) {
+  .paperTable :is(table, tbody, tr, th, td) {
+    display: block;
+  }
+  .paperTable thead {
+    display: none;
+  }
+  .paperTable th {
+    background: var(--brand-primary-tint);
+  }
+  .paperTable td {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .paperTable td::before {
+    content: attr(data-label);
+    color: var(--muted);
+  }
+}

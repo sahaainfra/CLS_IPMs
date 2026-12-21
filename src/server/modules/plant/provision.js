@@ -35,7 +35,7 @@ export function provisionFleet(deps, actor, projectId) {
   });
   const issue = (series, requestKey) =>
     issueNumber(db, { companyId, projectId, actor, series, requestKey });
-  function machine({ tag, name, hired = false, working }) {
+  function machine({ tag, name, prefix = "EQ", hired = false, working }) {
     check(
       valid(tag) &&
         valid(name) &&
@@ -51,11 +51,12 @@ export function provisionFleet(deps, actor, projectId) {
         {
           project_id: projectId,
           site_tag: tag,
+          fleet_no: tag,
           name,
           hired: +hired,
           working: +working,
           on_site: 1,
-          code: issue("machine:EQ", id),
+          code: issue("machine:" + prefix, id),
         },
         null,
         id,

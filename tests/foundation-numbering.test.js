@@ -244,7 +244,7 @@ test("preview HTTP requires sign-in, owner create rights, flag, valid series and
   assert.equal(
     (await (await get(plant, "series=machine:EXC&projectId=LVR-A")).json()).data
       .next,
-    "EXC-00004",
+    "EXC-00005",
   );
   assert.equal((await get(await login("sridhar.v"))).status, 403);
   db.exec(

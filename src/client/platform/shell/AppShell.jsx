@@ -320,6 +320,9 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     if (!modal) opener.current?.focus({ preventScroll: true });
   }, [modal]);
   function open(title) {
+    if(title===camera && path==="/plant/equipment"&&id&&actor?.permissions.includes("plant.machine.create")&&actor.permissions.includes("core.file.attach")&&window.matchMedia("(max-width: 767px)").matches && route.tab!=="paper"){
+      go(path,"All",id,project,{tab:"paper"});return;
+    }
     if (!modal) opener.current = document.activeElement;
     if (!modal) history.pushState({ sheet: true }, "");
     search("");

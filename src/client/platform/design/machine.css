@@ -1,0 +1,24 @@
+.frame .machineBadge {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background: var(--brand-primary-tint);
+  color: var(--brand-primary-text);
+  border-radius: 10px;
+  margin-inline-end: 6px;
+}
+.machineBadge svg {
+  width: 68%;
+  height: 68%;
+}
+.frame .machineBadge.badge32 {
+  width: 32px;
+  height: 32px;
+}
+.frame .machineBadge.badge52 {
+  width: 52px;
+  height: 52px;
+}

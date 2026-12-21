@@ -1,14 +1,14 @@
 export const operations = [
   [
     "equipment",
-    "Equipment Register",
+    "Machine Master",
     "యంత్రాల పట్టిక",
     "plant.register.view",
     "ff.plant.p1702",
   ],
   [
     "equipment/new",
-    "New Equipment",
+    "New machine",
     "కొత్త యంత్రం",
     "plant.machine.create",
     "ff.plant.p1702",

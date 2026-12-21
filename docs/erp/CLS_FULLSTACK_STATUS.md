@@ -1,6 +1,8 @@
 # CLS Infra full-stack status
 
-**Machinery through 085** · [Reports](../../audit-reports/085-plant-reports.md) · [Rent drafts](../../audit-reports/084-hire-rent.md) · [Shift sign-off](../../audit-reports/081-shift-log.md) · [Diesel](../../audit-reports/082-diesel.md) · [Rates](../../audit-reports/083-machine-rates.md) · [Fleet](../../audit-reports/078-080-machinery.md) · [Operations](../../audit-reports/074-077-machinery.md) · [Dashboard](../../audit-reports/074-machinery-dashboard.md) · [Demo register and counts](../../audit-reports/073-machinery.md)
+**Batching Plant 089** · [Two-project demo and server register](../../audit-reports/089-rmc-demo.md)
+
+**Machinery through 088** · [Module check](../../audit-reports/088-machinery-check.md) · [Machine Master](../../audit-reports/087-machine-master.md) · [Machine icons](../../audit-reports/086-machine-icons.md) · [Reports](../../audit-reports/085-plant-reports.md) · [Rent drafts](../../audit-reports/084-hire-rent.md) · [Shift sign-off](../../audit-reports/081-shift-log.md) · [Diesel](../../audit-reports/082-diesel.md) · [Rates](../../audit-reports/083-machine-rates.md) · [Fleet](../../audit-reports/078-080-machinery.md) · [Operations](../../audit-reports/074-077-machinery.md) · [Dashboard](../../audit-reports/074-machinery-dashboard.md) · [Demo register and counts](../../audit-reports/073-machinery.md)
 
 **Item Master through 072** · [Whole-module check](../../audit-reports/072-item-master.md) · [Categories and labels](../../audit-reports/069-categories.md) · [Item reports](../../audit-reports/070-item-reports.md) · [GST](../../audit-reports/071-gst.md)
 
@@ -24,7 +26,7 @@
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **457 method and path pairs** across **157 tables** from **67 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review for 051E through 051J and 052 through 057.
+The seeded app registers **497 method and path pairs** across **182 tables** from **75 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review for 051E through 051J and 052 through 057.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
@@ -39,8 +41,8 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | hr | yes | 181 | hr_covers, hr_cover_items, hr_designation_history, hr_employee_documents, hr_site_fences, hr_punch_evidence, hr_people, hr_attendance, hr_work, hr_expiries, hr_employee_profiles, hr_requisitions, hr_candidates, hr_offers, hr_onboarding, hr_attendance_rules, hr_punch_profiles, hr_punches, hr_requests, hr_period_events, hr_leave_rules, hr_leave_closures, hr_leave_carry, hr_wages, hr_staff_documents, hr_training_attendance, hr_personnel_entries, hr_cases | ff.hr.p0702, ff.hr.p0701 ON, hr.designation.required ON for CLS | yes |
 | pay | yes | 82 | pay_runs, pay_lines, pay_statement_details, pay_periods, pay_items, pay_documents, pay_components, pay_run_components | ff.pay.p0801, ff.pay.pack59 and ff.mdm.p16608 ON | yes |
 | mdm | yes | 27 | mdm_items, mdm_work, mdm_item_profiles, mdm_changes, mdm_catalog, mdm_item_specs, mdm_label_settings, mdm_tax_terms, mdm_states | ff.mdm.register, ff.mdm.p0603 and ff.mdm.p0602 ON | yes |
-| plant | yes | 37 | [24 registered tables](../../src/server/modules/plant/index.js), including machinery sources for the MDM library | ff.plant.register, ff.plant.p1701 through p1707 ON | yes |
-| rmc | no | 0 | — | — | no |
+| plant | yes | 42 | [27 registered tables](../../src/server/modules/plant/index.js), including machinery sources for the MDM library | ff.plant.register, ff.plant.p1701 through p1707 ON | yes |
+| rmc | yes | 1 | rmc_pours, rmc_batches, rmc_tickets | ff.rmc.register ON | no |
 | est | no | 0 | — | — | no |
 | proj | yes | 1 | proj_projects, proj_wbs, proj_sites, proj_stores | ff.ui.p0307 ON | yes |
 | ctr | no | 0 | — | — | no |

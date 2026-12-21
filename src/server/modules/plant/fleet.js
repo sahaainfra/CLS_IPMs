@@ -76,6 +76,7 @@ export function actionRow(r, s) {
     kind: r.kind,
     day: r.day,
     title: r.machine + " " + r.tag,
+    machineId: r.machine_id,
     state: r.state,
     owner: r.maker,
     number: r.number,
@@ -252,7 +253,12 @@ export function fleetData(deps, a, s, p, key, q) {
                   ? !m.hired
                   : true,
             )
-            .map((m) => ({ id: m.id, name: m.title })),
+            .map((m) => ({
+              id: m.id,
+              name: m.title,
+              code: m.code,
+              machineType: m.machineType,
+            })),
           agreements:
             key === "hire-bill"
               ? approved

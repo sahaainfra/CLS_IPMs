@@ -100,6 +100,8 @@ function projectPage(deps, s, p, key, q) {
       ? fleet.map((m) => ({
           id: m.id,
           name: m.title,
+          code: m.code,
+          machineType: m.machineType,
           ...(kind === "logs" ? machineUnits(s, m.id) : {}),
           warning: warning(g, m.id),
         }))
@@ -191,6 +193,7 @@ function projectPage(deps, s, p, key, q) {
       )
         continue;
       const row = document(e, s);
+      row.machineId = e.machine_id;
       if (key === "allocations" && warning(g, e.machine_id))
         row.meta += " · " + warning(g, e.machine_id);
       push(row);
@@ -205,6 +208,7 @@ function projectPage(deps, s, p, key, q) {
         push({
           id: r.id,
           title: r.title,
+          machineId: r.machineId,
           day: r.due,
           meta: r.number + " · " + r.reference,
           number: r.number,
@@ -354,6 +358,20 @@ export function readPage(deps, a, key, q, record = false) {
       : projectPage(deps, s, p, key, q),
   );
   let rows = parts.flatMap((x) => x.rows);
+  if (rows.some((r) => r.machineId)) {
+    const machines = new Map(
+      projects.flatMap((p) =>
+        projectRegister(deps, s, p).lists.machinesOnSite.map((m) => [m.id, m]),
+      ),
+    );
+    for (const r of rows) {
+      const m = machines.get(r.machineId);
+      if (m) {
+        r.machineType = m.machineType;
+        r.assetCode = m.code;
+      }
+    }
+  }
   if (key === "fuel-anomalies" && (q.from || q.to)) {
     for (const r of fuelRead(deps, a, "over-limit", q).rows)
       rows.push({

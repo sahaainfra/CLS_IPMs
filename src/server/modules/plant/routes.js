@@ -1,3 +1,5 @@
+import { createMachine, readMaster } from "./master.js";
+import { jobFile, submitPlan } from "./maintenance.js";
 import { plantReport, reportMenu } from "./reports.js";
 import { previewRent } from "./rent.js";
 import { attachMeter, logHistory } from "./shifts.js";
@@ -30,6 +32,12 @@ import { writeEntry, writeScope } from "./entries.js";
 import { check } from "../eng/validators.js";
 import { replay } from "../../platform/http/idempotency.js";
 export const plantRoutes = [
+  ["get", "/plant/equipment", "master"],
+  ["post", "/plant/equipment", "addMachine"],
+  ["get", "/plant/pm/plans", "plans"],
+  ["get", "/plant/pm/due", "serviceDue"],
+  ["post", "/plant/pm/plans", "addPlan"],
+  ["post", "/plant/job-cards/:id/files", "billFile"],
   ["get", "/plant/reports", "catalog"],
   ["get", "/plant/reports/:key", "report"],
   ["post", "/plant/hire-bills/preview", "rent"],
@@ -69,6 +77,10 @@ function mountOperations(api, deps) {
     api[method](path, (req, res) => {
       res.set("Cache-Control", "private, no-store");
       if (method === "get") {
+        if (["master", "plans", "serviceDue"].includes(action))
+          return res.json({
+            data: readMaster(deps, req.actor, req.query, action),
+          });
         if (action === "report" || action === "catalog")
           return res.json({
             data:
@@ -129,6 +141,31 @@ function mountOperations(api, deps) {
         "Wrong session",
       );
       check(req.get("sec-fetch-site") !== "cross-site", 403, "Forbidden");
+      if (["addMachine", "addPlan", "billFile"].includes(action)) {
+        const s = writeScope(
+          deps,
+          a,
+          {
+            addMachine: "equipment",
+            addPlan: "pm-schedule",
+            billFile: "job-cards",
+          }[action],
+          req.body,
+        );
+        const key = req.get("Idempotency-Key");
+        const result = replay(deps, req, () => ({
+          status: 200,
+          body: {
+            data:
+              action === "addMachine"
+                ? createMachine(deps, a, s, req.body, key)
+                : action === "addPlan"
+                  ? submitPlan(deps, a, req.body, key)
+                  : jobFile(deps, a, s, req.params.id, req.body, key),
+          },
+        }));
+        return res.status(result.status).json(result.body);
+      }
       if (action === "rent")
         return res.json({ data: previewRent(deps, a, req.body) });
       if (["logs", "fuel-dip", "publish", "review"].includes(action)) {

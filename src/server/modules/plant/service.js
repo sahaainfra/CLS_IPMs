@@ -1,3 +1,4 @@
+import { planOwner } from "./planRevisions.js";
 import { consumption } from "./diesel.js";
 import { meterRule } from "./shifts.js";
 import { fileRules, paperResolver, registerPapers } from "./documents.js";
@@ -19,6 +20,10 @@ export const plantEnabled = (d, actor) =>
 export function withPlant(deps) {
   return {
     ...deps,
+    revisionResolvers: {
+      ...deps.revisionResolvers,
+      PLANT_ACTION: planOwner(deps),
+    },
     fileResolvers: {
       ...deps.fileResolvers,
       ...fileRules(deps),
@@ -140,12 +145,18 @@ export function projectRegister(deps, s, p) {
   // The demo is a dated fleet snapshot. Live installations use the current IST day.
   const day = deps.config.demo && latest ? latest : today(deps);
   const equipment = s.all(
-    "SELECT id,code,name,site_tag,hired,working FROM plant_machines WHERE company_id=? AND project_id=? AND deleted_at IS NULL AND on_site=1 ORDER BY code",
+    "SELECT m.*,COALESCE(i.machine_type,'MCH') AS machineType,i.name AS className,u.class_item_id AS classId FROM plant_machines m LEFT JOIN plant_machine_units u ON u.id=m.id AND u.company_id=m.company_id AND u.deleted_at IS NULL LEFT JOIN mdm_items i ON i.id=u.class_item_id AND i.company_id=m.company_id AND i.project_id=m.project_id WHERE m.company_id=? AND m.project_id=? AND m.deleted_at IS NULL AND m.on_site=1 ORDER BY m.code",
     ...args,
   );
   const fleet = equipment.map((m) => ({
     id: m.id,
     code: m.code,
+    machineType: m.machineType,
+    className: m.className,
+    classId: m.classId,
+    road: m.road_vehicle,
+    lifting: m.lifting,
+    fleetNo: m.fleet_no ?? m.site_tag,
     name: m.name,
     hired: !!m.hired,
     tag: m.site_tag,

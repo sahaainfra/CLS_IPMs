@@ -1,3 +1,4 @@
+import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { ApiState } from "../../platform/workdesk/ApiState";
@@ -22,7 +23,87 @@ function periodRange(period, day) {
   if (period === "Year") return { from: year + "-01-01", to: year + "-12-31" };
   return { from: month + "-01", to: end };
 }
-function View({ scope, actor, result: r, t, back }) {
+function PaperMatrix({ r, t, change }) {
+  const all = r.matrix;
+  const visible = all.filter((m) => !r.action || m.missing || m.ending);
+  return (
+    <div className="stack">
+      <div className="reportStats">
+        {[
+          ["Machines", all.length],
+          [
+            "All papers in order",
+            all.filter((m) => !m.missing && !m.ending).length,
+          ],
+          ["Ending in 30 days", all.filter((m) => m.ending).length],
+          ["Missing or ended", all.filter((m) => m.missing).length],
+        ].map(([label, value]) => (
+          <div className="panel padBox" key={label}>
+            <small>{t(label)}</small>
+            <strong>{num(value)}</strong>
+          </div>
+        ))}
+      </div>
+      <div className="chips">
+        {["All papers", "Needs action", "Own", "Hired"].map((k) => (
+          <button
+            key={k}
+            aria-pressed={
+              k ===
+              (r.action
+                ? "Needs action"
+                : r.owner === "all"
+                  ? "All papers"
+                  : r.owner === "own"
+                    ? "Own"
+                    : "Hired")
+            }
+            onClick={() => change(k)}
+          >
+            {t(k)}
+          </button>
+        ))}
+      </div>
+      {!!visible.length && (
+        <div className="paperTable panel">
+          <table>
+            <thead>
+              <tr>
+                <th>{t("Machine")}</th>
+                {visible[0].papers.map((p) => (
+                  <th key={p.paper}>{t(p.paper)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((m) => (
+                <tr key={m.code}>
+                  <th>
+                    <MachineBadge machine={m} size={32} />
+                    {m.code} · {m.tag}
+                  </th>
+                  {m.papers.map((p) => (
+                    <td
+                      key={p.paper}
+                      data-label={t(p.paper)}
+                      className={
+                        ["Ended", "Missing"].includes(p.status) ? "error" : ""
+                      }
+                    >
+                      {["Valid", "Kept"].includes(p.status) ? "✓ " : ""}
+                      {t(p.status)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+function View({ scope, actor, result: r, t, back, change }) {
   const note =
     r.key === "tank-book"
       ? "Whole tank balances for the selected machines"
@@ -46,7 +127,13 @@ function View({ scope, actor, result: r, t, back }) {
       project: projectId || (scope === "all" ? "All" : scope),
       filters:
         t("Owner") + " · " + t(r.owner[0].toUpperCase() + r.owner.slice(1)),
-      query: { from: r.from, to: r.to, owner: r.owner, digest: r.digest },
+      query: {
+        from: r.from,
+        to: r.to,
+        owner: r.owner,
+        digest: r.digest,
+        action: r.action,
+      },
       docType,
       docId,
       user: actor,
@@ -90,18 +177,23 @@ function View({ scope, actor, result: r, t, back }) {
         {facts(r.totals)}
       </div>
       {!r.rows.length && <p>{t("No matching records")}</p>}
-      <div className="rentCards">
-        {r.rows.map((row, i) => (
-          <article className="panel padBox detail" key={i}>
-            {facts(row)}
-          </article>
-        ))}
-      </div>
+      {r.matrix ? (
+        <PaperMatrix {...{ r, t, change }} />
+      ) : (
+        <div className="rentCards">
+          {r.rows.map((row, i) => (
+            <article className="panel padBox detail" key={i}>
+              {facts(row)}
+            </article>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 export default function Reports({ scope, actor, go }) {
   const t = plantText(actor.language);
+  const [due, filter] = useState(false);
   const [owner, own] = useState("all"),
     [period, choose] = useState("This month"),
     [key, pick] = useState("");
@@ -128,7 +220,7 @@ export default function Reports({ scope, actor, go }) {
     selected && actor.userId,
     "plant/reports/" + key,
     scope,
-    q,
+    key === "machine-papers" && due ? { ...q, action: "due" } : q,
     String(version),
   );
   const error = initial.error || menu.error || result.error;
@@ -169,7 +261,13 @@ export default function Reports({ scope, actor, go }) {
           </label>
           <label>
             {t("Owner")}
-            <select value={owner} onChange={(e) => own(e.target.value)}>
+            <select
+              value={owner}
+              onChange={(e) => {
+                own(e.target.value);
+                filter(false);
+              }}
+            >
               {["All", "Own", "Hired"].map((v) => (
                 <option key={v} value={v.toLowerCase()}>
                   {t(v)}
@@ -189,7 +287,14 @@ export default function Reports({ scope, actor, go }) {
       ) : selected ? (
         <View
           {...{ scope, actor, result: result.data, t }}
-          back={() => pick("")}
+          change={(k) => {
+            own(["Own", "Hired"].includes(k) ? k.toLowerCase() : "all");
+            filter(k === "Needs action");
+          }}
+          back={() => {
+            pick("");
+            filter(false);
+          }}
         />
       ) : (
         <>
