@@ -164,7 +164,7 @@ The approved 360 px Maintenance view had repair and document filters with no dir
 - The brief gives no replacement threshold. The review list uses monthly operating cost above owning cost and shows the excess. It makes no disposal decision. The comparison uses aggregate monthly totals. Capacity groups scenario demand by exact machine name and subtracts active allocations and open repairs. Previous deployment locations come from the allocation sequence.
 - The example snapshot is dated 21 December 2026. Profiles and PDFs are illustrative. A missing registration value is shown as “Not recorded”. This is a viewing and document workflow. It does not introduce a separate profile editor.
 - The local demo uses a separate database to preserve the previous workspace data. Browser tests used isolated databases, synthetic files and QR images. Physical device camera capture was not tested.
-- This batch is on the local work branch for review. The prior approved GitHub main remains unchanged.
+- The owner approved Machinery pages 19–30, Equipment 360 and document alerts for merge into GitHub main.
 
 ## Screenshots
 
@@ -200,4 +200,4 @@ The approved 360 px Maintenance view had repair and document filters with no dir
 | TP-08 · Renew fitness | [360 px](fresh-ui/080/tp08-renew-360.png) | [390 px](fresh-ui/080/tp08-renew-390.png) | [768 px](fresh-ui/080/tp08-renew-768.png) | [1280 px](fresh-ui/080/tp08-renew-1280.png) |
 | TP-08 · Allocation warning | [360 px](fresh-ui/080/tp08-allocation-360.png) | [390 px](fresh-ui/080/tp08-allocation-390.png) | [768 px](fresh-ui/080/tp08-allocation-768.png) | [1280 px](fresh-ui/080/tp08-allocation-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
