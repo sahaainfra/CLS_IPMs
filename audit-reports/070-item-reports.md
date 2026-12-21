@@ -96,4 +96,4 @@ The LVR-A Plumbing filter produces 610 items. The Excel totals row and all three
 
 ![reports 768 px](fresh-ui/070/reports-768.png)
 
-Visual approval: pending with the owner
+Visual approval: covered by the owner’s standing approval for queued tasks

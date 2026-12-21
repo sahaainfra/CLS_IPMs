@@ -99,4 +99,4 @@ The server rule and existing numbering convention specify two to six uppercase l
 
 ![item label 768 px](fresh-ui/069/item-label-768.png)
 
-Visual approval: pending with the owner
+Visual approval: covered by the owner’s standing approval for queued tasks

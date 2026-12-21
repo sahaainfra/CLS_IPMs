@@ -61,4 +61,4 @@ Legacy demo marks have no original scans unless a file was already linked. No nu
 - Punch · [360 px](fresh-ui/21-hr/049-punch-360.png) · [390 px](fresh-ui/21-hr/049-punch-390.png) · [768 px](fresh-ui/21-hr/049-punch-768.png) · [1280 px](fresh-ui/21-hr/049-punch-1280.png)
 - Workers · [360 px](fresh-ui/21-hr/049-workers-360.png) · [390 px](fresh-ui/21-hr/049-workers-390.png) · [768 px](fresh-ui/21-hr/049-workers-768.png) · [1280 px](fresh-ui/21-hr/049-workers-1280.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

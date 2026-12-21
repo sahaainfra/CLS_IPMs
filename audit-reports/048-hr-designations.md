@@ -55,4 +55,4 @@ Lint, typecheck, production build, bundle limits and the full-stack smoke walk p
 - New · [360 px](fresh-ui/21-hr/048-new-360.png) · [390 px](fresh-ui/21-hr/048-new-390.png) · [768 px](fresh-ui/21-hr/048-new-768.png) · [1280 px](fresh-ui/21-hr/048-new-1280.png)
 - Organisation · [360 px](fresh-ui/21-hr/048-organisation-360.png) · [390 px](fresh-ui/21-hr/048-organisation-390.png) · [768 px](fresh-ui/21-hr/048-organisation-768.png) · [1280 px](fresh-ui/21-hr/048-organisation-1280.png)
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

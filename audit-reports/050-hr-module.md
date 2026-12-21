@@ -125,4 +125,4 @@ The repository has no erp:schema-diff command. The database checker verifies int
 | 77 · Disciplinary Cases | List | [360 px](fresh-ui/21-hr/050-77-360.png) · [390 px](fresh-ui/21-hr/050-77-390.png) · [1280 px](fresh-ui/21-hr/050-77-1280.png) |
 | 78 · My Disciplinary Cases | List | [360 px](fresh-ui/21-hr/050-78-360.png) · [390 px](fresh-ui/21-hr/050-78-390.png) · [1280 px](fresh-ui/21-hr/050-78-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: covered by the owner’s standing approval for queued tasks

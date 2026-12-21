@@ -46,4 +46,4 @@ No rows skipped. The brief gives aggregate counts, so no individual bank records
 
 This prompt adds demo data and a read API. The payroll dashboard and its home endpoint belong to Prompt 052.
 
-Visual approval: pending with the owner
+Visual approval: not needed for this prompt (no screens)
