@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { api } from "../../platform/api/client";
-import { useServerData } from "../../platform/shell/useNavigation";
+import { Pending, useMasterData } from "./Pending";
 import { WorkRow } from "../../platform/workdesk/WorkList";
 import { itemTypes } from "../../../shared/mdmPages";
 function Settings({ actor, t }) {
   const [revision, refresh] = useState(0),
     [message, show] = useState("");
-  const { data } = useServerData(
+  const { data, error, retry } = useMasterData(
     actor.userId,
     "mdm/label-settings",
     "",
     undefined,
     String(revision),
   );
-  if (!data) return null;
+  if (!data) return <Pending {...{ error, retry, t }} />;
   return (
     <details className="mdmHistory">
       <summary>
@@ -71,19 +71,19 @@ function Settings({ actor, t }) {
   );
 }
 export function Tree({ actor, scope, open, t, revision, selected }) {
-  const { data, error } = useServerData(
+  const { data, error, retry } = useMasterData(
     actor.userId,
     "mdm/item-categories",
     scope,
     { withCounts: "true" },
     String(revision),
   );
-  if (error) return <p role="alert">{error.message}</p>;
-  if (!data) return <p role="status">{t("Loading")}</p>;
+  if (!data) return <Pending {...{ error, retry, t }} />;
   const groups = [...new Set(data.rows.map((r) => r.group))].sort();
   return (
     <div className="stack">
       <div className="panel categoryTree">
+        {!groups.length && <p className="padBox">{t("No matching records")}</p>}
         {groups.map((group, i) => (
           <details
             key={group}
@@ -111,7 +111,7 @@ export function Tree({ actor, scope, open, t, revision, selected }) {
                       r.projectId + " · " + r.designation + " · " + r.steward,
                     status: "Done",
                     label: t("Approved"),
-                    date: r.count + " " + t("Items"),
+                    date: r.count.toLocaleString("en-IN") + " " + t("Items"),
                   }}
                 />
               ))}
@@ -131,20 +131,20 @@ export function Tree({ actor, scope, open, t, revision, selected }) {
   );
 }
 export function CategoryFacts({ actor, row, t }) {
-  const { data, error } = useServerData(
+  const { data, error, retry } = useMasterData(
     actor.userId,
     "mdm/item-categories/" + encodeURIComponent(row.id) + "/history",
     row.projectId,
     undefined,
     String(row.version),
   );
-  if (error) return <p role="alert">{error.message}</p>;
-  if (!data) return null;
+  if (!data) return <Pending {...{ error, retry, t }} />;
   return (
     <>
       <div className="stack">
         <h2>
-          {t("Last five codes")} · {data.count} {t("Items")}
+          {t("Last five codes")} · {data.count.toLocaleString("en-IN")}{" "}
+          {t("Items")}
         </h2>
         <div className="mdmActions">
           {data.lastCodes.map((c) => (

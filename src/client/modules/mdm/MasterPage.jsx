@@ -1,3 +1,4 @@
+import { Pending } from "./Pending";
 import { Tree, CategoryFacts } from "./Categories";
 import { TaxTabs, TaxView } from "./Tax";
 import { ItemPrint } from "./Reports";
@@ -103,18 +104,6 @@ function useRead(path, project, query, revision) {
     return () => c.abort();
   }, [key, path]);
   return result?.key === key ? result : {};
-}
-function Pending({ error, retry, t }) {
-  return error ? (
-    <div className="panel padBox">
-      <ApiState error={error} t={t} />
-      <button onClick={retry}>{t("Try again")}</button>
-    </div>
-  ) : (
-    <div className="setupLoading" role="status" aria-label={t("Loading")}>
-      <div className="panel" />
-    </div>
-  );
 }
 function Editor({ page, data, row, save, cancel, t, language, busy }) {
   const [projectId, set] = useState(row?.projectId || data.projects[0].code);

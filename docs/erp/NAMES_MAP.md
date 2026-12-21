@@ -1,6 +1,6 @@
 # CLS_IPMs names map
 
-Use the names below when applying subsequent prompts. This snapshot includes the Item Master updates through 071. Read the registry and the migrations first when extending it.
+Use the names below when applying subsequent prompts. This snapshot includes Item Master through 072 and the Machinery register in 073. Read the registry and the migrations first when extending it.
 
 ## Modules
 
@@ -8,9 +8,9 @@ Server modules live under `src/server/modules`. Import each module's index in `r
 
 | Location | Names |
 | --- | --- |
-| server | core, eng, hr, iam, msg, pay, proj, ui, updates, ops, mdm |
+| server | core, eng, hr, iam, msg, pay, proj, ui, updates, ops, mdm, plant |
 | client | core, files, hr, iam, revisions, ui, updates, workflow, ops, pay, mdm |
-| Future work | plant, rmc, est, ctr, bud, plan, fin, proc, inv, sub, site, qc, hse, bill, close, portal, bi, ai, admin, tst, bd |
+| Future work | rmc, est, ctr, bud, plan, fin, proc, inv, sub, site, qc, hse, bill, close, portal, bi, ai, admin, tst, bd |
 | Workflow | eng mounts at /api/v1/workflow. The future drawings module uses engg. |
 
 ## Flags
@@ -31,6 +31,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
+| ff.plant.register | plant |
 | ff.ui.p0311 | ui |
 | ff.ui.p0312 | ui |
 | ff.ui.p0313 | ui |
@@ -128,7 +129,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | pay.payroll.view | PAY, HRMGR, PM, PD, DIR | Current |
 | plan.schedule.create | PLAN | Reserved |
 | plant.log.create | PMSUP | Current |
-| plant.machine.create | PMSUP, PLANTMGR | Reserved |
+| plant.machine.create | PMSUP, PLANTMGR | Current |
+| plant.register.view | PMSUP, PLANTMGR, PLAN, PM, PD, DIR | Current |
 | proc.order.create | PROCIC, PROCMGR | Reserved |
 | proc.request.create | SE, PM, SK, PROCIC | Current |
 | proj.project.create | PCMGR, PD | Current |
@@ -286,3 +288,7 @@ A category uses its two-to-six-letter prefix as its code. Enter one attribute pe
 Keep prefixes unique within the project and lock them after first issue. Use `mdm_catalog.details` for allowed types, GL mapping, template, default HSN and steward. Use `mdm.label.size` for the company label dimensions in millimetres. The item register groups legacy items by profile category, while prefix history follows the codes actually issued.
 
 Read approved dated rates through `/api/v1/mdm/tax/gst` by code or HSN. Use `/api/v1/mdm/items/:id/gst` for a priced unit with supplier state. The shared split helper accepts integer paise. GST and HSN/SAC revisions use mdm.tax.edit and States uses mdm.finance.edit. The Item Master report catalogue is in `src/shared/mdmReports.js`. Its named and keyed endpoints use the same scoped register service and the shared items sign-off chain.
+
+### Machinery register 073
+
+`GET /api/v1/plant/register?projectId=all` returns visible projects with counts and owned rows. A single project code restricts results further. The register uses `plant_machines` for asset codes, site tags and current status, and `plant_records` for observations and work. The six assigned records use the `PLANT_RECORD` approval resolver. The Machinery home endpoint and client page belong to 074.

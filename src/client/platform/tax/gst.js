@@ -6,11 +6,13 @@ export function useItemGst(
   supplierState,
   projectId = "",
   userId = "session",
+  revision = "",
 ) {
   return useServerData(
     itemId && date ? userId : null,
     "mdm/items/" + encodeURIComponent(itemId) + "/gst",
     projectId,
     { date, ...(supplierState ? { supplierState } : {}) },
+    revision,
   );
 }

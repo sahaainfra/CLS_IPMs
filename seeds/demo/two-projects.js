@@ -434,8 +434,9 @@ export function seedPayRows(db, config = loadConfig(process.env)) {
 }
 import {seedReportRows} from "./pay-reports.js";
 import {seedMdmRows} from "./mdm.js";
-export {seedMdmRows};
-export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows];
+import {seedPlantRows} from "./plant.js";
+export {seedMdmRows,seedPlantRows};
+export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows];
 export function seedTwoProjects(db, env = process.env) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");

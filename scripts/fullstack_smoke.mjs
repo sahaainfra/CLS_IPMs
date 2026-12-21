@@ -70,6 +70,8 @@ async function signIn(base, user, password) {
         .getSetCookie()
         .map((s) => s.split(";")[0])
         .join("; ");
+    if (response.headers.get("content-type")?.includes("application/pdf"))
+      return Buffer.from(await response.arrayBuffer());
     return (await response.json()).data;
   }
   const grant = await api("iam/auth/login", { user, password });
@@ -151,7 +153,161 @@ async function payWalk(base, config) {
     assert.equal(list.total, tile.value);
   }
   console.log("PASS Item Master tile links match all four filtered lists");
+  await mdmWalk(login, steward, auditor);
 }
+async function mdmWalk(login, steward, auditor) {
+  const projectId = "LVR-A",
+    scope = "?projectId=" + projectId;
+  const reviewer = await login("padma.l");
+  const denied = await login("kiran.j");
+  await denied("mdm/items/register" + scope, undefined, { status: 403 });
+  const categories = await steward(
+    "mdm/item-categories" + scope + "&withCounts=true",
+  );
+  const cement = categories.rows.find((c) => c.code === "CEM");
+  const history =
+    "mdm/item-categories/" + encodeURIComponent(cement.id) + "/history" + scope;
+  assert.deepEqual((await steward(history)).lastCodes, cement.lastCodes);
+  const original = await steward("mdm/pages/categories/record?id=" + cement.id);
+  await steward(
+    "mdm/pages/categories",
+    {
+      ...original,
+      fields: { ...original.fields, code: "CC" },
+      reasonType: "CORRECTION",
+      reason: "Check prefix lock",
+    },
+    { method: "PUT", status: 409 },
+  );
+  const size = await steward("mdm/label-settings");
+  assert.deepEqual([size.width, size.height], [50, 25]);
+  const pdf = await steward("mdm/items/CLS%3ACEM-00019/label.pdf" + scope);
+  assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+  for (const [date, code] of [
+    ["2025-09-21", "GST28"],
+    ["2025-09-22", "GST18"],
+  ])
+    assert.equal(
+      (await steward("mdm/tax/gst?hsn=2523&date=" + date)).code,
+      code,
+    );
+  for (const [state, cgst, igst] of [
+    ["TS", 3780, 0],
+    ["AP", 0, 7560],
+  ]) {
+    const tax = await steward(
+      "mdm/items/CLS%3ACEM-00019/gst?date=2025-09-22&supplierState=" + state,
+    );
+    assert.deepEqual(
+      [tax.cgst, tax.sgst, tax.igst, tax.total],
+      [cgst, cgst, igst, 49560],
+    );
+  }
+  const request = {
+    projectId,
+    categoryId: cement.id,
+    name: "Rapid cement",
+    itemType: "Material",
+    unit: "KG",
+    hsn: "2523",
+    attributes: {
+      Grade: { value: "43", unit: "" },
+      "Pack size": { value: "25", unit: "KG" },
+    },
+    reason: "Earlier delivery",
+    acknowledgeDuplicates: true,
+  };
+  const form = new FormData();
+  form.append("facts", JSON.stringify({ projectId, purpose: "OTHER" }));
+  form.append(
+    "file",
+    new Blob([await sitePhoto()], { type: "image/jpeg" }),
+    "cement.jpg",
+  );
+  const photo = await steward("core/files", form);
+  const next =
+    "mdm/items/next-code?categoryId=" + encodeURIComponent(cement.id);
+  const code = (await steward(next)).next;
+  const first = await steward("mdm/items", { ...request, photoId: photo.id });
+  const record = "mdm/pages/items/record?id=" + first.id;
+  const act = (user, task, action = "approve", comment) =>
+    user("workflow/tasks/" + task + "/act", { action, comment });
+  const remark = "Explain the delivery date";
+  await act(reviewer, first.taskId, "return", remark);
+  const row = await steward(record);
+  assert.equal(row.state, "RETURNED");
+  assert.equal((await steward(next)).next, code);
+  const again = await steward("mdm/items", {
+    ...request,
+    id: row.id,
+    version: row.version,
+    reason: "Faster curing for the planned casting date",
+  });
+  assert.equal(again.requestNo, first.requestNo);
+  const done = await act(reviewer, again.taskId);
+  assert.equal(done.cycle, 2);
+  assert.equal(done.status, "APPROVED");
+  assert.ok(
+    done.history.some((h) => h.action === "return" && h.remark === remark),
+  );
+  assert.equal((await steward(record)).code, code);
+  assert.equal((await steward(history)).count, cement.count + 1);
+  assert.equal(
+    (
+      await reviewer(
+        "core/record-files?entityType=mdm_change&entityId=" + first.id,
+      )
+    )[0].kind,
+    "ITEM_PHOTO",
+  );
+  const units = "mdm/pages/uom";
+  const unit = (await steward(units + scope + "&search=NOS")).rows[0];
+  const from = await steward(units + "/record?id=" + unit.id);
+  const draft = await steward(
+    units,
+    {
+      ...from,
+      fields: { ...from.fields, name: "Revised numbers" },
+      reason: "Clarify the unit name",
+      reasonType: "CORRECTION",
+    },
+    { method: "PUT" },
+  );
+  const submitted = await steward(units + "/submit", draft);
+  const checked = await act(await login("lakshmi.v"), submitted.taskId);
+  await act(await login("suresh.b"), checked.taskId);
+  const revisions = (await steward(units + "/record?id=" + draft.id)).history;
+  assert.ok(revisions[0].inForce && revisions[1].supersededBy === 1);
+  const diff = await steward(
+    "core/revisions/compare?a=" + revisions[1].id + "&b=" + revisions[0].id,
+  );
+  assert.ok(JSON.stringify(diff.summary).includes("Revised numbers"));
+  const register = await steward("mdm/items/register" + scope + "&size=1");
+  assert.equal(register.total, 3981);
+  const key = randomUUID(),
+    body = {
+      projectId,
+      reportKey: "item-register",
+      filters: {},
+      period: "2026-12",
+      fileName: "item-register-2026-12-20-LVR-A.xlsx",
+      rowCount: register.total,
+    };
+  const sign = () => steward("core/report-signoffs", body, { key });
+  assert.equal((await sign()).id, (await sign()).id);
+  assert.equal(
+    (
+      await auditor(
+        "core/report-downloads" + scope + "&reportKey=item-register",
+      )
+    ).length,
+    1,
+  );
+  console.log(
+    "PASS Item Master photo, cycle 2, approval-only numbering, prefix history, QR, GST, revision, sign-off and download log",
+  );
+}
+
 async function walk(base, config) {
   const sessions = new Map();
   const login = (user) => {
@@ -640,7 +796,7 @@ async function run(scenario) {
       (f) =>
         f.startsWith("ff.core.") ||
         f.startsWith("ff.iam.") ||
-        f.startsWith("ff.hr."),
+        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant."),
     )) {
       for (const mode of ["development", "test"]) {
         assert.ok(isEnabled(db, flag, mode), flag);

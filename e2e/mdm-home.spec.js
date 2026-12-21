@@ -1,3 +1,4 @@
+import { reviewMaster } from "./mdm-review";
 import { expect } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
@@ -30,6 +31,7 @@ everySize("Item Master home", async (page, w) => {
     await noOverflow(page);
     await bigEnough(page);
   }
+  await reviewMaster(page, "home", w);
   if (process.env.MDM_SHOTS)
     await page.screenshot({
       path: "audit-reports/fresh-ui/064/home-" + w + ".png",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../../platform/api/client";
-import { useServerData } from "../../platform/shell/useNavigation";
+import { Pending, useMasterData } from "./Pending";
 import { DownloadButtons } from "../../platform/print/DownloadButtons";
 import { reportDocument } from "../../platform/print/reportDocument";
 import { categories, itemTypes } from "../../../shared/mdmPages";
@@ -113,7 +113,7 @@ function Report({ actor, scope, filters, r, t, access }) {
 export default function Reports({ actor, scope, go, route }) {
   const t = componentText(actor.language);
   const filters = route.listParams;
-  const { data, error } = useServerData(
+  const { data, error, retry } = useMasterData(
     actor.userId,
     "mdm/reports",
     scope,
@@ -182,10 +182,8 @@ export default function Reports({ actor, scope, go, route }) {
           </button>
         </div>
       </form>
-      {error ? (
-        <p role="alert">{error.message}</p>
-      ) : !data ? (
-        <p role="status">{t("Loading")}</p>
+      {!data ? (
+        <Pending {...{ error, retry, t }} />
       ) : (
         <>
           <div className="reportTiles">

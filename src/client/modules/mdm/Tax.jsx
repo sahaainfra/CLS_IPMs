@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useItemGst } from "../../platform/tax/gst";
-import { useServerData } from "../../platform/shell/useNavigation";
+import { Pending, useMasterData } from "./Pending";
 import { pageFor, taxPages } from "../../../shared/mdmPages";
 const rupees = (n) =>
   (n / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
@@ -21,16 +21,25 @@ export function TaxTabs({ active, go, t }) {
 }
 function Example({ book, actor, t }) {
   const [id, pick] = useState(book.items[0]?.id);
+  const [revision, reload] = useState(0);
   const [on, choose] = useState(book.day);
   const site = book.states.find((x) => x.site === "Yes"),
     other = book.states.find((x) => x.code !== site?.code);
-  const local = useItemGst(id, on, site?.code, book.projectId, actor.userId);
+  const local = useItemGst(
+    id,
+    on,
+    site?.code,
+    book.projectId,
+    actor.userId,
+    String(revision),
+  );
   const away = useItemGst(
     other ? id : null,
     on,
     other?.code,
     book.projectId,
     actor.userId,
+    String(revision),
   );
   return (
     <article className="panel padBox stack">
@@ -57,8 +66,14 @@ function Example({ book, actor, t }) {
               onChange={(e) => choose(e.target.value)}
             />
           </label>
-          {local.error ? (
-            <p role="alert">{local.error.message}</p>
+          {!on ? (
+            <p role="alert">{t("Check the HSN and effective date")}</p>
+          ) : !local.data || (other && !away.data) ? (
+            <Pending
+              error={local.error || away.error}
+              retry={() => reload((n) => n + 1)}
+              t={t}
+            />
           ) : (
             local.data && (
               <>
@@ -95,7 +110,7 @@ function Example({ book, actor, t }) {
   );
 }
 export function TaxView({ actor, scope, t, open, go, revision }) {
-  const { data, error } = useServerData(
+  const { data, error, retry } = useMasterData(
     actor.userId,
     "mdm/tax/overview",
     scope,
@@ -103,8 +118,7 @@ export function TaxView({ actor, scope, t, open, go, revision }) {
     String(revision),
   );
   const [project, set] = useState("");
-  if (error) return <p role="alert">{error.message}</p>;
-  if (!data) return <p role="status">{t("Loading")}</p>;
+  if (!data) return <Pending {...{ error, retry, t }} />;
   const book = data.find((x) => x.projectId === project) || data[0];
   return (
     <>
@@ -125,6 +139,9 @@ export function TaxView({ actor, scope, t, open, go, revision }) {
         <div className="stack">
           <section className="panel">
             <h2 className="groupTitle">{t("Tax codes in force")}</h2>
+            {!book.rows.length && (
+              <p className="padBox">{t("No matching records")}</p>
+            )}
             {book.rows
               .toSorted(
                 (a, b) =>
@@ -147,7 +164,9 @@ export function TaxView({ actor, scope, t, open, go, revision }) {
                   </span>
                   <span>
                     <b>
-                      {r.closed ? t("Old bills only") : r.count + " HSN/SAC"}
+                      {r.closed
+                        ? t("Old bills only")
+                        : r.count.toLocaleString("en-IN") + " HSN/SAC"}
                     </b>
                     <small>
                       {r.closed
@@ -162,6 +181,9 @@ export function TaxView({ actor, scope, t, open, go, revision }) {
             <h2 className="groupTitle">
               {t("HSN and SAC codes with their tax code")}
             </h2>
+            {!book.mappings.length && (
+              <p className="padBox">{t("No matching records")}</p>
+            )}
             {book.mappings.map((x) => (
               <button
                 className="workRow"
@@ -183,7 +205,7 @@ export function TaxView({ actor, scope, t, open, go, revision }) {
           <section className="panel padBox stack">
             <h2>{t("Checks")}</h2>
             <p>
-              {t("Missing HSN or GST")} · {book.missing}
+              {t("Missing HSN or GST")} · {book.missing.toLocaleString("en-IN")}
             </p>
             <p>
               {t("Place of supply")} ·{" "}

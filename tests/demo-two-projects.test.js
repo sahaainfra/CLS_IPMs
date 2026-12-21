@@ -1,3 +1,4 @@
+import { withPlant, readPlant } from "../src/server/modules/plant/index.js";
 import { withPay, readPayroll } from "../src/server/modules/pay/index.js";
 import { readHr, withHr } from "../src/server/modules/hr/index.js";
 import { readAccess, withAccess } from "../src/server/modules/iam/access.js";
@@ -17,6 +18,7 @@ import {
   seedIamRows,
   seedHrRows,
   seedPayRows,
+  seedPlantRows,
   seedTwoProjects,
 } from "../seeds/demo/two-projects.js";
 import { assignments, titles } from "../seeds/demo/catalog.js";
@@ -74,7 +76,12 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["hr_training_attendance", 8],
     ["hr_requests", 10],
     ["pay_periods", 2],
-    ["core_number_issues", 58],["mdm_items",6420],["mdm_work",25],["pay_statement_details",100],
+    ["plant_machines", 38],
+    ["plant_records", 12],
+    ["core_number_issues", 108],
+    ["mdm_items", 6420],
+    ["mdm_work", 25],
+    ["pay_statement_details", 100],
   ]) {
     assert.equal(db.prepare("SELECT count(*) n FROM " + table).get().n, n);
     assert.equal(
@@ -142,6 +149,34 @@ test("every development account signs in and project reads respect assignments",
       .join("; ");
     const read = (path) => fetch(base + path, { headers: { cookie } });
     const me = (await (await read("auth/me")).json()).data;
+    if (user === "kiran.j")
+      assert.equal((await read("plant/register")).status, 403);
+    if (["ganesh.p", "srinu.m", "prasad.n"].includes(user)) {
+      const project = user === "ganesh.p" ? "LVR-A" : "NH44-B";
+      const outside = project === "LVR-A" ? "NH44-B" : "LVR-A";
+      const response = await read("plant/register");
+      assert.equal(response.status, 200);
+      const { data } = await response.json();
+      assert.deepEqual(
+        data.map((p) => p.projectId),
+        [project],
+      );
+      assert.equal(data[0].rows.length, 3);
+      assert.ok(
+        data[0].rows.some(
+          (r) => r.owner === name && r.designation === me.designation,
+        ),
+      );
+      assert.equal(
+        (await read("plant/register?projectId=" + outside)).status,
+        403,
+      );
+      for (const id of ["!", "LVR-A&projectId=NH44-B"])
+        assert.equal(
+          (await read("plant/register?projectId=" + id)).status,
+          422,
+        );
+    }
     if (user === "kiran.j")
       assert.equal((await read("pay/register")).status, 403);
     if (user === "ramesh.p") {
@@ -924,4 +959,154 @@ test("Item Master work, approval states, missing tax codes and counts survive re
       [reference, state, "2026-12-" + day, owner, step],
     );
   }
+});
+
+test("Machinery snapshot preserves the six owned jobs, measured values, approval trails and scoped counts", (t) => {
+  const db = setup(t);
+  seedTwoProjects(db, env);
+  const config = loadConfig(env);
+  const deps = withPlant({ db, config });
+  const actor = (login) =>
+    identity(
+      db,
+      db.prepare("SELECT * FROM iam_users WHERE login=?").get(login),
+    );
+  assert.equal(seedPlantRows(db, config), 0);
+  assert.equal(seedTwoProjects(db, env), 0);
+  assert.throws(
+    () => seedPlantRows(db, { ...config, demo: false }),
+    /disabled/,
+  );
+  assert.throws(
+    () => seedPlantRows(db, { ...config, mode: "production" }),
+    /disabled/,
+  );
+  const director = actor("ravi.s");
+  const projects = readPlant(deps, director);
+  assert.deepEqual(
+    projects.map((p) => [p.projectId, p.counts]),
+    [
+      [
+        "LVR-A",
+        {
+          machinesOnSite: 21,
+          workingToday: 19,
+          documentsDue: 2,
+          dieselOverLimit: 1,
+        },
+      ],
+      [
+        "NH44-B",
+        {
+          machinesOnSite: 17,
+          workingToday: 14,
+          documentsDue: 3,
+          dieselOverLimit: 3,
+        },
+      ],
+    ],
+  );
+  const jobs = projects.flatMap((p) => p.rows);
+  assert.deepEqual(
+    jobs.map((r) => [r.title, r.reference, r.state, r.due, r.owner, r.step]),
+    [
+      [
+        "Concrete pump CP-1",
+        "Hydraulic leak",
+        "under repair",
+        "2026-12-17",
+        "Ganesh P",
+        "Checked",
+      ],
+      [
+        "Tower crane TC-2",
+        "Shift log, meter 4,612 h",
+        "waiting for foreman",
+        "2026-12-18",
+        "Ganesh P",
+        "Checked",
+      ],
+      [
+        "Hoist H-3",
+        "Insurance ends 24 Dec",
+        "renew insurance",
+        "2026-12-24",
+        "Ganesh P",
+        "Reported",
+      ],
+      [
+        "Excavator EX-4",
+        "Diesel 14.2 L/h, limit 12",
+        "over limit",
+        "2026-12-17",
+        "Srinu M",
+        "Checked",
+      ],
+      [
+        "Tipper TP-08",
+        "Fitness ends 20 Dec",
+        "renew fitness",
+        "2026-12-20",
+        "Srinu M",
+        "Reported",
+      ],
+      [
+        "Piling rig PR-2 (hired)",
+        "December rent from 26 days",
+        "rent draft ready",
+        "2026-12-31",
+        "Prasad N",
+        "Certified",
+      ],
+    ],
+  );
+  assert.deepEqual(
+    [
+      jobs[1].meterMilli,
+      jobs[3].litresPerHourMilli,
+      jobs[3].limitMilli,
+      jobs[5].rentalDays,
+    ],
+    [4612000, 14200, 12000, 26],
+  );
+  assert.equal(jobs[5].designation, titles.PLAN);
+  assert.equal(new Set(jobs.map((r) => r.number)).size, 6);
+  for (const job of jobs) {
+    assert.equal(job.approval, "SUBMITTED");
+    assert.ok(job.instanceId);
+    assert.match(job.code, /^EQ-\d{5}$/);
+    assert.equal(
+      db
+        .prepare(
+          "SELECT count(*) n FROM core_number_issues WHERE number=? AND project_id=?",
+        )
+        .get(job.number, job.projectId).n,
+      1,
+    );
+  }
+  const protocol = workflow(deps);
+  const request = protocol.protocol(actor("ganesh.p"), {
+    docType: "PLANT_RECORD",
+    docId: jobs[0].id,
+  });
+  const result = protocol.transition(
+    actor("ramesh.p"),
+    request.taskId,
+    "act",
+    { action: "return", comment: "Confirm the maintenance date" },
+    "plant-return",
+  );
+  assert.equal(result.status, "RETURNED");
+  assert.equal(seedPlantRows(db, config), 0);
+  assert.equal(
+    readPlant(deps, actor("ganesh.p"))[0].rows[0].approval,
+    "RETURNED",
+  );
+  assert.throws(() => readPlant(deps, actor("kiran.j")), { status: 403 });
+  db.prepare(
+    "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.plant.register' AND scope='company'",
+  ).run();
+  assert.throws(() => readPlant(deps, director), { status: 404 });
+  assert.throws(() => seedPlantRows(db, config), { status: 404 });
+  assert.ok(verifyAudit(db, "CLS"));
 });

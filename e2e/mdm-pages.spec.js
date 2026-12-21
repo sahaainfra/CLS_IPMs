@@ -1,3 +1,4 @@
+import { reviewMaster } from "./mdm-review";
 import { test, expect } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
@@ -24,6 +25,7 @@ everySize("Item Master registers", async (page, w) => {
     const rows = book.locator(".workRow");
     await expect(rows.first()).toBeVisible();
     await check();
+    await reviewMaster(page, key, w);
     if (process.env.MDM_SHOTS)
       await page.screenshot({
         path: "audit-reports/fresh-ui/065/" + key + "-" + w + ".png",
@@ -77,6 +79,8 @@ everySize("Item and partner records", async (page, w) => {
       await noOverflow(page);
       await bigEnough(page);
     }
+    if (key === "part-1" || n !== "068")
+      await reviewMaster(page, key === "part-1" ? "new-item" : key, w);
     if (process.env.MDM_SHOTS || process.env.MDM_CATALOG_SHOTS) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({
@@ -181,6 +185,8 @@ everySize("Category and GST masters", async (page, w) => {
       await noOverflow(page);
       await bigEnough(page);
     }
+    if (name === "states" || name === "gst")
+      await reviewMaster(page, name === "gst" ? "gst-rates" : name, w);
     if (!process.env.ITEM_SHOTS) return;
     const capture = (key) =>
       page.screenshot({

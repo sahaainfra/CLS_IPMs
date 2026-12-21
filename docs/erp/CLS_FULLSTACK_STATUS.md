@@ -1,6 +1,8 @@
 # CLS Infra full-stack status
 
-**Item Master through 071** · [Categories and labels](../../audit-reports/069-categories.md) · [Item reports](../../audit-reports/070-item-reports.md) · [GST](../../audit-reports/071-gst.md)
+**Machinery 073** · [Demo register and counts](../../audit-reports/073-machinery.md)
+
+**Item Master through 072** · [Whole-module check](../../audit-reports/072-item-master.md) · [Categories and labels](../../audit-reports/069-categories.md) · [Item reports](../../audit-reports/070-item-reports.md) · [GST](../../audit-reports/071-gst.md)
 
 **Payroll through 057** · [Home](../../audit-reports/052-pay-home.md) · [Pages 1–6](../../audit-reports/053-pay-pages.md) · [Pages 7–12](../../audit-reports/054-pay-pages.md) · [Pages 13–15](../../audit-reports/055-pay-pages.md) · [Bank proof and payslips](../../audit-reports/056-bank-payslips.md) · [Pay components master](../../audit-reports/057-pay-components.md)
 
@@ -22,7 +24,7 @@
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **453 method and path pairs** across **152 tables** from **65 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review for 051E through 051J and 052 through 057.
+The seeded app registers **454 method and path pairs** across **154 tables** from **66 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review for 051E through 051J and 052 through 057.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
@@ -37,7 +39,7 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | hr | yes | 181 | hr_covers, hr_cover_items, hr_designation_history, hr_employee_documents, hr_site_fences, hr_punch_evidence, hr_people, hr_attendance, hr_work, hr_expiries, hr_employee_profiles, hr_requisitions, hr_candidates, hr_offers, hr_onboarding, hr_attendance_rules, hr_punch_profiles, hr_punches, hr_requests, hr_period_events, hr_leave_rules, hr_leave_closures, hr_leave_carry, hr_wages, hr_staff_documents, hr_training_attendance, hr_personnel_entries, hr_cases | ff.hr.p0702, ff.hr.p0701 ON, hr.designation.required ON for CLS | yes |
 | pay | yes | 82 | pay_runs, pay_lines, pay_statement_details, pay_periods, pay_items, pay_documents, pay_components, pay_run_components | ff.pay.p0801, ff.pay.pack59 and ff.mdm.p16608 ON | yes |
 | mdm | yes | 27 | mdm_items, mdm_work, mdm_item_profiles, mdm_changes, mdm_catalog, mdm_item_specs, mdm_label_settings, mdm_tax_terms, mdm_states | ff.mdm.register, ff.mdm.p0603 and ff.mdm.p0602 ON | yes |
-| plant | no | 0 | — | — | no |
+| plant | yes | 1 | plant_machines, plant_records | ff.plant.register ON | yes |
 | rmc | no | 0 | — | — | no |
 | est | no | 0 | — | — | no |
 | proj | yes | 1 | proj_projects, proj_wbs, proj_sites, proj_stores | ff.ui.p0307 ON | yes |

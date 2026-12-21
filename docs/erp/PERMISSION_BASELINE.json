@@ -650,6 +650,7 @@
   "mdm.vendor.create": [
     "MDSTEW"
   ],
+  "plant.register.view": ["PMSUP", "PLANTMGR", "PLAN", "PM", "PD", "DIR"],
   "plant.machine.create": [
     "PMSUP",
     "PLANTMGR"

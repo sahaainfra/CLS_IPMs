@@ -682,7 +682,10 @@ export default function ItemForm({ data, actor, t, go, row }) {
               </div>
             )}
             {gstLookup.error && (
-              <p role="alert">{t("Check the HSN and effective date")}</p>
+              <div>
+                <p role="alert">{t("Check the HSN and effective date")}</p>
+                {again}
+              </div>
             )}
             {field("gst", "GST code", options("gst-rates"))}
             <label>
