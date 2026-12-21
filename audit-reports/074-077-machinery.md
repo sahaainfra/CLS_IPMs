@@ -138,7 +138,7 @@ The migration files are listed above. Screenshot sets are indexed below.
 | Dedicated page checks | Mobile, tablet and desktop passed, with both 360 and 390 px tested on mobile. Checks include XL text, clipping, touch sizes, console errors, queued drafts, submission and both export formats. |
 | Dedicated dashboard checks | All three Playwright projects passed. The mobile project checked both 360 and 390 px. Coverage includes project switching, counts, detail panels, restricted access, Excel and PDF. |
 | Upgrade from c5f0842 | The disposable 074 database had 67 migrations. The upgrade applied only 20261221060000_plant_operations. It preserved the 38 assets and 12 earlier observations. The first seed added 456 writes including audit, the second added zero and rerunning the up SQL preserved the expected counts. |
-| Source patch | Local commit 92fd7b1 on work. Verified the patch against the committed source. |
+| Source patch | Implementation commit 92fd7b1. Verified the patch against the committed source. |
 | Review package | 76 current screenshots and 12 approved 074 references. I checked the gallery images, links, viewport controls and page width at 360 and 1280 px. |
 | npm test | All 196 unit cases at the start of the run and all 291 browser cases passed, including compact layout and shell visual review. |
 | Final unit rerun | All 199 tests passed with zero skipped, including the three additional Machinery tests. |
@@ -149,7 +149,7 @@ The migration files are listed above. Screenshot sets are indexed below.
 - The named design images 17-plant-web.png and 17-plant-phone.png were unavailable. The visual baseline is the previously approved 074 home and the written layout rules. Browser checks use Chromium emulation, without physical-device testing.
 - The existing project stores serve as fuel stores. A dip records closing stock after that day's issues. An approved earlier dip provides opening stock. A later reading resets measured stock and retains any variance for review. These pages record quantities only.
 - Offline entries on a loaded form sync as drafts, including an offline attempt to submit. The maker can review and submit the synced draft. The browser checks cover this queue on a simulated connection loss.
-- The 074 home had prior owner approval on main. The updated shift action, dashboard list and 17 new pages await visual review. This local change has not been published to GitHub.
+- The 074 home had prior owner approval on main. The owner approved the updated shift action, dashboard list and 17 new pages.
 
 ## Screenshots
 
@@ -178,4 +178,4 @@ The migration files are listed above. Screenshot sets are indexed below.
 | Fuel Reports | [360 px](fresh-ui/077/fuel-reports-360.png) | [390 px](fresh-ui/077/fuel-reports-390.png) | [768 px](fresh-ui/077/fuel-reports-768.png) | [1280 px](fresh-ui/077/fuel-reports-1280.png) |
 | Fuel Anomalies | [360 px](fresh-ui/077/fuel-anomalies-360.png) | [390 px](fresh-ui/077/fuel-anomalies-390.png) | [768 px](fresh-ui/077/fuel-anomalies-768.png) | [1280 px](fresh-ui/077/fuel-anomalies-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
