@@ -79,4 +79,4 @@ The supplied files and repository did not include `26-mdm-phone.png` or `26-mdm-
 | States | [360 px](fresh-ui/26-mdm/states-360.png) | [390 px](fresh-ui/26-mdm/states-390.png) | [768 px](fresh-ui/26-mdm/states-768.png) | [1280 px](fresh-ui/26-mdm/states-1280.png) |
 | Reports | [360 px](fresh-ui/26-mdm/reports-360.png) | [390 px](fresh-ui/26-mdm/reports-390.png) | [768 px](fresh-ui/26-mdm/reports-768.png) | [1280 px](fresh-ui/26-mdm/reports-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

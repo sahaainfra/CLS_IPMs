@@ -52,4 +52,4 @@ The snapshot contains 38 machine rows and 12 operational records. To reproduce t
 
 Prompt 073 adds no screen. The Machinery home endpoint and dashboard are specified for prompt 074.
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
