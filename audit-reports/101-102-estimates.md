@@ -183,4 +183,4 @@ The two broad browser runs divide the suite by the existing routes test title fi
 | Review | [360](fresh-ui/09-est-pages/review-360.png) | [390](fresh-ui/09-est-pages/review-390.png) | [768](fresh-ui/09-est-pages/review-768.png) | [1280](fresh-ui/09-est-pages/review-1280.png) |
 | Bid Price | [360](fresh-ui/09-est-pages/bid-price-360.png) | [390](fresh-ui/09-est-pages/bid-price-390.png) | [768](fresh-ui/09-est-pages/bid-price-768.png) | [1280](fresh-ui/09-est-pages/bid-price-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
