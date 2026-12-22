@@ -145,4 +145,4 @@ The **By batch** and **By day** lists expand to show all material weights. Day r
 | Batch weights | [360 px](fresh-ui/095/weights-360.png) | [390 px](fresh-ui/095/weights-390.png) | [768 px](fresh-ui/095/weights-768.png) | [1280 px](fresh-ui/095/weights-1280.png) |
 | Dashboard exceptions | [360 px](fresh-ui/095/over-360.png) | [390 px](fresh-ui/095/over-390.png) | [768 px](fresh-ui/095/over-768.png) | [1280 px](fresh-ui/095/over-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

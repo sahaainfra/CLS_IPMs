@@ -87,7 +87,7 @@ All 15 Batching Plant screens use the shared shell and module patterns. The link
 | Export inspection | ZIP integrity and both reconciliation formats verified. The PDF's final page contains the three signature boxes. Both receipt formats include two photos. |
 | Development startup | Interface and API started with a separate demo database. Both health checks returned ok with 81 migrations. |
 
-The local implementation commit is `2ea613e` on `work`. The patch starts at `5003b9e` and contains the 096–099 source, tests and documentation. The earlier 095 work is a prerequisite. No remote branch was changed.
+The implementation commit is `2ea613e`. The patch starts at `5003b9e` and contains the 096–099 source, tests and documentation. The earlier 095 work is a prerequisite.
 
 ## Changed files
 
@@ -186,4 +186,4 @@ The local implementation commit is `2ea613e` on `work`. The patch starts at `500
 | Reconciliation report | [360 px](fresh-ui/18-rmc/098-reconciliation-360.png) | [390 px](fresh-ui/18-rmc/098-reconciliation-390.png) | [768 px](fresh-ui/18-rmc/098-reconciliation-768.png) | [1280 px](fresh-ui/18-rmc/098-reconciliation-1280.png) |
 | Confirmed receipt | [360 px](fresh-ui/18-rmc/098-received-360.png) | [390 px](fresh-ui/18-rmc/098-received-390.png) | [768 px](fresh-ui/18-rmc/098-received-768.png) | [1280 px](fresh-ui/18-rmc/098-received-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
