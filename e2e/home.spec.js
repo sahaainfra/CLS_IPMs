@@ -13,7 +13,13 @@ test("project switch and record", async ({ page }) => {
 import { everySize } from "./admin-checks";
 import { review, signIn } from "./frame-review";
 import { sitePhoto } from "../seeds/demo/site-photo.js";
-everySize("Needs you", async (page, w) => {
+import { usePersonalServer } from "./personal-fixture";
+test.describe(() => {
+  // The personal inbox must start before other dashboards run their month-close scheduler.
+  usePersonalServer();
+  everySize("Needs you", reviewNeedsYou);
+});
+async function reviewNeedsYou(page, w) {
   await page.goto("about:blank");
   await signIn(page, "mahesh.r");
   await page.goto("/?width=" + w + "#/home?project=all");
@@ -77,7 +83,7 @@ everySize("Needs you", async (page, w) => {
   await expect(page.locator(".homeList")).toContainText("Unlinked photo", {
     timeout: 15000,
   });
-});
+}
 
 everySize("Offline return from a photo record", async (page, w) => {
   await page.goto("about:blank");

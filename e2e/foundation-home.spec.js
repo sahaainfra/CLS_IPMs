@@ -1,7 +1,10 @@
+import { usePersonalServer } from "./personal-fixture";
 import { everySize } from "./admin-checks";
 import { expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
+// Keep month-close notifications created by other dashboards out of these seeded counts.
+usePersonalServer();
 const password = parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD;
 everySize("Personal home", async (page, w) => {
   const login = await page.request.post("/api/v1/iam/auth/login", {
