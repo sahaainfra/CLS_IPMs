@@ -1,35 +1,32 @@
+import { emit, eventTypes } from "../../platform/events/index.js";
+import { today } from "../updates/store.js";
+eventTypes.define("bud.overhead.allocated", { module: "bud", money: true });
+import { phaseBudget, billingRows, saveBilling } from "./phasing.js";
+import { reason, effect } from "./changes.js";
 import { date } from "../hr/validators.js";
 import { randomUUID } from "node:crypto";
-import { store, today } from "../updates/store.js";
+import { store } from "../updates/store.js";
 import { isEnabled } from "../core/flags.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
 import { issueNumber } from "../core/numbering/index.js";
 import { parseProjectId } from "../../platform/widgets/home.js";
-import { activePack, list } from "../proj/commercial.js";
-import { projectData } from "../proj/setup.js";
-import { withTax } from "../../../client/modules/proj/contractTerms.js";
+import { list } from "../proj/commercial.js";
+import { preview, codes, target } from "./baseline.js";
+
 export const view = "bud.budget.view",
   flag = "ff.bud.p1201";
-const codes = {
-  MATERIAL: "MAT-OTH",
-  LABOUR: "LAB-SKL",
-  EQUIPMENT: "PLT-HIRE",
-  TRANSPORT: "PLT-HIRE",
-  SUBCONTRACT: "SUB-CIV",
-  OTHER: "SOH-EST",
-  OVERHEAD: "SOH-EST",
-  CONTINGENCY: "SOH-EST",
-  RESERVE: "SOH-EST",
-};
 export const kinds = {
   BUDGET: "BUD_BUDGET",
   TRANSFER: "BUD_CHANGE",
+  REVISION: "BUD_CHANGE",
+  VARIATION: "BUD_CHANGE",
   DRAWDOWN: "BUD_CONTINGENCY",
   CONFIG: "BUD_POLICY",
   DEPARTMENT: "BUD_POLICY",
   ALLOCATION: "BUD_POLICY",
+  RUN: "BUD_POLICY",
 };
 export const sum = (rows, key = "amount_paise") =>
   rows.reduce((n, r) => n + r[key], 0);
@@ -100,7 +97,32 @@ export function effective(g, d) {
   }
   return lines;
 }
+export function canReadBudgetDocument(deps, actor, d) {
+  const [part, permission] = {
+    BUDGET: [1, "budget.view"],
+    CONFIG: [3, "check.view"],
+    DEPARTMENT: [4, "dept_budget.view"],
+    ALLOCATION: [4, "alloc.view"],
+    RUN: [4, "alloc.view"],
+  }[d.kind] || [2, "change.view"];
+  const scope = { projectId: d.project_id };
+  return (
+    can(actor, view, scope) &&
+    can(actor, "bud." + permission, scope) &&
+    isEnabled(deps.db, flag, deps.config.mode, actor.companyId) &&
+    isEnabled(deps.db, "ff.bud.p120" + part, deps.config.mode, actor.companyId)
+  );
+}
 export function describe(g, d) {
+  const details = JSON.parse(d.payload);
+  if (d.kind === "RUN")
+    details.shares = details.shares.filter(
+      (x) =>
+        can(g.actor, view, { projectId: x.projectId }) &&
+        can(g.actor, "bud.alloc.view", { projectId: x.projectId }),
+    );
+  if (d.kind === "ALLOCATION") delete details.weights;
+
   const protocol =
     d.state === "DRAFT"
       ? null
@@ -118,19 +140,36 @@ export function describe(g, d) {
     revision: d.revision,
     version: d.version,
     state: d.state,
+    label:
+      (d.kind === "BUDGET" ? BUDGET_STATUS : CHANGE_STATUS)[d.state] || d.state,
+    rights: Object.fromEntries(
+      [
+        "budget.amend",
+        "budget.create",
+        "change.create",
+        "budget.edit",
+        "budget.print",
+        "budget.export",
+        "check.configure",
+        "alloc.run",
+      ].map((k) => [k, can(g.actor, "bud." + k, { projectId: g.projectId })]),
+    ),
     reason: d.reason,
+    reasonType: d.reason_type,
+    updated: d.updated_at,
     due: d.due_on,
     amountPaise: d.amount_paise,
     parentId: d.parent_id,
     owner: g.s.person(d.created_by)?.name,
-    details: JSON.parse(d.payload),
+    details,
     protocol,
   };
 }
 export function budgetMargin(g, d) {
   check(d.kind === "BUDGET", 422, "Choose a budget");
   const lines = effective(g, d),
-    { salePaise, targetPct } = JSON.parse(d.payload);
+    { salePaise } = JSON.parse(d.payload),
+    targetPct = target(g);
   const amount = (category) =>
     sum(lines.filter((l) => l.category === category));
   const reserve = amount("RESERVE"),
@@ -175,7 +214,7 @@ export function budgetMargin(g, d) {
     warning: margin * 100 < salePaise * targetPct,
   };
 }
-function newDoc(
+export function newDoc(
   g,
   kind,
   payload,
@@ -193,7 +232,7 @@ function newDoc(
     series =
       kind === "BUDGET"
         ? "BUD"
-        : ["DRAWDOWN", "TRANSFER"].includes(kind)
+        : ["DRAWDOWN", "TRANSFER", "REVISION", "VARIATION"].includes(kind)
           ? "BCR"
           : null;
   const reference = series
@@ -218,6 +257,7 @@ function newDoc(
       amount_paise: amount,
       reason,
       due_on: due,
+      reason_type: payload.reasonType ?? null,
       payload: JSON.stringify(payload),
     },
     null,
@@ -225,7 +265,7 @@ function newDoc(
   );
   return own(g, id);
 }
-function saveLines(g, doc, lines) {
+function saveLines(g, doc, lines, copyMap = null) {
   for (const l of lines) {
     const {
       wbs_code = null,
@@ -250,11 +290,16 @@ function saveLines(g, doc, lines) {
       422,
       "Check resource, unit, quantity and price",
     );
-    g.s.save("bud_lines", {
+    const saved = g.s.save("bud_lines", {
       budget_id: doc.id,
       project_id: g.projectId,
       category,
-      cost_code: codes[category],
+      cost_code: l.cost_code || codes[category],
+      generated_quantity_milli: l.generated_quantity_milli ?? quantity_milli,
+      generated_rate_paise: l.generated_rate_paise ?? rate_paise,
+      item_id: l.item_id ?? null,
+      gst_code: l.gst_code ?? null,
+      billing_part: l.billing_part ?? null,
       wbs_code,
       resource,
       quantity_milli,
@@ -265,6 +310,7 @@ function saveLines(g, doc, lines) {
       sale_paise,
       reason,
     });
+    if (copyMap) copyMap.set(l.id, saved);
   }
   return doc;
 }
@@ -272,113 +318,36 @@ export function createBudgetService(g) {
   const right = () => required(g, "bud.budget.create");
   function generate(b) {
     right();
+    const result = preview(g, b);
+    const exists = result.issues.find((x) => x.code === "EXISTS");
+    check(!exists, 409, exists?.message);
     check(
-      !documents(g, "BUDGET").some(
-        (d) => !["REJECTED", "WITHDRAWN"].includes(d.state),
-      ),
-      409,
-      "Amend the current budget",
-    );
-    const p = projectData(g),
-      pack = activePack(g),
-      records = list(g, "proj_records");
-    const versions = list(g, "proj_contract_versions").filter(
-      (v) => v.vtype === "CONTRACT",
-    );
-    const approved = versions.filter((v) =>
-      records.some((r) => r.id === v.record_id && r.state === "APPROVED"),
-    );
-    const version =
-      approved.find((v) => v.record_id === pack?.source_id) || approved.at(-1);
-    check(
-      p?.approval === "APPROVED" && pack?.state === "APPROVED" && version,
+      !result.issues.length && !result.unrated.length && result.lines.length,
       422,
-      "Approved baseline and contract BOQ required",
+      result.issues[0]?.message || "Check missing rates",
     );
-    const wbs = list(g, "proj_wbs"),
-      items = list(g, "est_items"),
-      analyses = list(g, "est_documents");
-    // Older BOQs retain WBS references but have no explicit estimate ID.
-    const sections = new Map(
-      list(g, "est_sections").map((s) => [s.id, s.estimate_id]),
-    );
-    const source = list(g, "proj_boq_lines").filter(
-      (r) => r.record_id === version.record_id,
-    );
-    const imported = list(g, "proj_boq_items").filter(
-      (r) => r.record_id === version.record_id,
-    );
-    const norms = list(g, "proj_boq_line_norms");
-    const codes = new Set(
-      source
-        .map((l) => wbs.find((w) => w.id === l.wbs_id)?.code)
-        .filter(Boolean),
-    );
-    const matchingIds = new Set(
-      items
-        .filter((l) => codes.has(l.wbs_code))
-        .map((l) => sections.get(l.section_id)),
-    );
-    const estimateId =
-      version.estimate_id ||
-      (matchingIds.size === 1 ? [...matchingIds][0] : null);
-    const estimate = analyses.find(
-      (r) => r.id === estimateId && r.kind === "ESTIMATE",
-    );
-    const lines = (imported.length ? imported : source).map((l) => {
-      const w = wbs.find((r) => r.id === l.wbs_id || r.code === l.wbs_code);
-      check(w, 422, "Map the BOQ before generating");
-      const item = items.find(
-        (r) =>
-          r.id === l.source_item_id ||
-          (sections.get(r.section_id) === estimateId && r.wbs_code === w.code),
-      );
-      const ra = analyses.find((r) => r.id === item?.analysis_id);
-      const unitCost =
-        sum(norms.filter((n) => n.item_id === l.id)) ||
-        ra?.direct_paise ||
-        l.rate_paise;
-      const amount = Math.round((unitCost * l.quantity_milli) / 1000);
-      return {
-        wbs_code: w.code,
-        resource: l.title || item?.title || w.name,
-        category: "MATERIAL",
-        quantity_milli: l.quantity_milli,
-        unit: l.unit,
-        rate_paise: unitCost,
-        generated_paise: amount,
-        amount_paise: amount,
-        sale_paise: Math.round((l.rate_paise * l.quantity_milli) / 1000),
-      };
-    });
-    check(lines.length, 422, "No contract BOQ lines");
-    const cfg = documents(g, "CONFIG").find((d) => d.state === "APPROVED");
-    const payload = {
-      pack: pack.reference,
-      packId: pack.id,
-      boq: version.record_id,
-      estimate: estimate?.doc_no,
-      estimateRevision: version.estimate_revision || estimate?.revision,
-      start: p.contract.start,
-      end: p.contract.completion,
-      salePaise: p.contract.valuePaise,
-      withGst: withTax(p.contract),
-      targetPct: cfg ? JSON.parse(cfg.payload).targetPct : 5,
-    };
     return saveLines(
       g,
       newDoc(
         g,
         "BUDGET",
-        payload,
-        sum(lines),
+        result.payload,
+        result.total,
         b.reason || "Generated from baseline",
       ),
-      lines,
+      result.lines,
     );
   }
   function amend(d, b) {
-    right();
+    required(g, "bud.budget.amend");
+    const reasonType = reason(g, b);
+    check(
+      !documents(g).some(
+        (r) => r.parent_id === d.id && r.state === "SUBMITTED",
+      ),
+      409,
+      "Finish pending budget changes first",
+    );
     check(
       current(g)?.id === d.id &&
         !documents(g, "BUDGET").some((r) =>
@@ -388,25 +357,82 @@ export function createBudgetService(g) {
       "Choose the current approved budget",
     );
     const lines = effective(g, d);
-    return saveLines(
+    const copyMap = new Map();
+    const revision = saveLines(
       g,
-      newDoc(g, "BUDGET", JSON.parse(d.payload), sum(lines), b.reason, {
-        parent: d.id,
-        revision: d.revision + 1,
-        due: b.due,
-      }),
+      newDoc(
+        g,
+        "BUDGET",
+        { ...JSON.parse(d.payload), correction: false, reasonType },
+        sum(lines),
+        b.reason,
+        {
+          parent: d.id,
+          revision: d.revision + 1,
+          due: b.due,
+        },
+      ),
       lines,
+      copyMap,
     );
+
+    for (const p of phases(g, d))
+      g.s.save("bud_phases", {
+        budget_id: revision.id,
+        project_id: g.projectId,
+        month: p.month,
+        profile: p.profile,
+        line_amounts: JSON.stringify(
+          Object.fromEntries(
+            Object.entries(JSON.parse(p.line_amounts || "{}")).map(
+              ([id, value]) => [copyMap.get(id), value],
+            ),
+          ),
+        ),
+        cost_paise: p.cost_paise,
+        sale_paise: p.sale_paise,
+      });
+    return revision;
+  }
+  function reopen(d) {
+    required(g, "bud.budget.edit");
+    editable(g, d);
+    check(
+      d.state === "RETURNED" &&
+        workflow(g.deps).protocol(g.actor, {
+          docType: kinds.BUDGET,
+          docId: d.id,
+        }).instanceId,
+      409,
+      "Return required",
+    );
+    g.s.save(
+      "bud_documents",
+      {
+        state: "DRAFT",
+        payload: JSON.stringify({ ...JSON.parse(d.payload), correction: true }),
+      },
+      d,
+    );
+    return own(g, d.id);
   }
   function adjust(d, b) {
+    check(d.state === "DRAFT", 409, "Start a revision");
     editable(g, d);
-    right();
+    required(g, "bud.budget.edit");
     check(
       valid(b.reason) && Array.isArray(b.lines) && b.lines.length,
       422,
       "Give the reason and adjusted lines",
     );
     for (const l of b.lines) {
+      check(
+        l &&
+          typeof l === "object" &&
+          (!l.wbsCode || list(g, "proj_wbs").some((w) => w.code === l.wbsCode)),
+        422,
+        "Check WBS",
+      );
       const old = l.id && g.s.find("bud_lines", l.id);
       check(!l.id || old?.budget_id === d.id, 422, "Choose a budget line");
       const {
@@ -436,6 +462,7 @@ export function createBudgetService(g) {
           resource,
           unit,
           category,
+          wbs_code: l.wbsCode || old?.wbs_code || null,
           cost_code: codes[category],
           quantity_milli: quantityMilli,
           rate_paise: ratePaise,
@@ -449,46 +476,13 @@ export function createBudgetService(g) {
     }
     g.s.save("bud_documents", { amount_paise: sum(readLines(g, d.id)) }, d);
     for (const r of phases(g, d))
-      g.s.save("bud_phases", { deleted_at: today(g.deps) }, r);
+      g.s.save("bud_phases", { deleted_at: new Date().toISOString() }, r);
     return own(g, d.id);
   }
   function phase(d, b) {
-    editable(g, d);
-    right();
-    check(
-      b.profile === "SCURVE" && !phases(g, d).length,
-      422,
-      "Choose SCURVE on an unphased budget",
-    );
-    const { start, end, salePaise } = JSON.parse(d.payload);
-    const months = [];
-    for (
-      let day = start.slice(0, 7) + "-01";
-      day <= end && months.length < 1200;
-      day =
-        new Date(Date.parse(day) + 32 * 86400000).toISOString().slice(0, 7) +
-        "-01"
-    )
-      months.push(day.slice(0, 7));
-    const cumulative = (amount, i) => {
-      const t = i / months.length;
-      return Math.round(amount * t * t * (3 - 2 * t));
-    };
-    months.forEach((month, i) => {
-      const delta = (amount) =>
-        cumulative(amount, i + 1) - cumulative(amount, i);
-      g.s.save("bud_phases", {
-        project_id: g.projectId,
-        budget_id: d.id,
-        profile: b.profile,
-        month,
-        cost_paise: delta(d.amount_paise),
-        sale_paise: delta(salePaise),
-      });
-    });
-    return d;
+    return phaseBudget(g, d, b);
   }
-  return { generate, amend, phase, adjust };
+  return { generate, amend, phase, adjust, reopen };
 }
 export const phases = (g, d) =>
   list(g, "bud_phases").filter((r) => r.budget_id === d.id);
@@ -498,50 +492,38 @@ function editable(g, d) {
 }
 export function changeBudget(g, b) {
   required(g, "bud.change.create");
-  const d = current(g);
+  const data = effect(g, b);
   check(
-    d && ["DRAWDOWN", "TRANSFER"].includes(b.kind) && integer(b.amountPaise),
-    422,
-    "Check budget and amount",
-  );
-  const lines = effective(g, d),
-    from = lines.find((l) => l.id === b.from),
-    to = lines.find((l) => l.id === b.to);
-  check(
-    from &&
-      to &&
-      from !== to &&
-      from.amount_paise >= b.amountPaise &&
-      to.wbs_code &&
-      (b.kind === "DRAWDOWN"
-        ? from.category === "CONTINGENCY"
-        : !!from.wbs_code),
-    422,
-    "Check source, balance and destination",
+    !documents(g, "BUDGET").some(
+      (x) =>
+        x.parent_id === data.parentId &&
+        ["DRAFT", "SUBMITTED", "RETURNED"].includes(x.state),
+    ),
+    409,
+    "Resolve the open revision first",
   );
   return newDoc(
     g,
     b.kind,
-    {
-      percent: Math.round((b.amountPaise * 10000) / d.amount_paise) / 100,
-      from: from.id,
-      to: to.id,
-      source: from.wbs_code || from.resource,
-      target: to.wbs_code,
-    },
+    { ...data, reasonType: reason(g, b) },
     b.amountPaise,
     b.reason,
-    { parent: d.id, due: b.due },
+    { parent: data.parentId, due: b.due },
   );
 }
 export function ledgerConfig(g, kind, b) {
-  required(g, "bud.budget.create");
+  required(g, kind === "CONFIG" ? "bud.check.configure" : "bud.budget.create");
   let payload,
     amount = 0;
   if (kind === "CONFIG") {
     check(
+      !documents(g, "CONFIG").some((x) => x.state === "SUBMITTED"),
+      409,
+      "A proposal is already awaiting approval",
+    );
+    check(
       ["pr", "po", "wo", "other"].every((k) =>
-        ["Block", "Warn"].includes(b[k]),
+        ["Off", "Block", "Warn"].includes(b[k]),
       ) &&
         Number.isFinite(b.tolerance) &&
         b.tolerance >= 0 &&
@@ -573,35 +555,99 @@ export function ledgerConfig(g, kind, b) {
     payload = { year: b.year, departments: b.departments };
   } else {
     check(
-      kind === "ALLOCATION" && b.method === "REVENUE",
+      kind === "ALLOCATION" &&
+        ["REVENUE", "FIXED", "DIRECT"].includes(b.method),
       422,
       "Check allocation rule",
     );
-    payload = { method: b.method };
+    if (b.method === "FIXED") {
+      const codes = g.s.all(
+        "SELECT code FROM proj_projects WHERE company_id=? AND deleted_at IS NULL",
+        g.s.c,
+      );
+      check(
+        b.weights &&
+          codes.every(
+            (p) =>
+              Number.isSafeInteger(b.weights[p.code]) && b.weights[p.code] >= 0,
+          ) &&
+          codes.reduce((n, p) => n + b.weights[p.code], 0) === 10000,
+        422,
+        "Shares must total 100 percent",
+      );
+    }
+    payload = {
+      method: b.method,
+      weights: b.method === "FIXED" ? b.weights : undefined,
+    };
   }
   return newDoc(g, kind, payload, amount, b.reason);
+}
+export function readiness(g, d) {
+  const lines = effective(g, d),
+    nodes = new Set(list(g, "proj_wbs").map((w) => w.code));
+  const missing = lines.filter(
+    (l) =>
+      !l.cost_code ||
+      !l.unit ||
+      !integer(l.rate_paise) ||
+      !integer(l.quantity_milli) ||
+      (!["RESERVE", "OVERHEAD", "CONTINGENCY"].includes(l.category) &&
+        !nodes.has(l.wbs_code)),
+  );
+  const problems = missing.map(
+    (l) => "Check WBS, code, quantity, unit and rate for " + l.resource,
+  );
+  if (
+    !phases(g, d).length ||
+    sum(phases(g, d), "cost_paise") !== d.amount_paise
+  )
+    problems.push("Generate phasing first");
+  return problems;
 }
 function validateSubmission(g, d) {
   check(d.created_by === g.s.me, 403, "Maker only");
   check(["DRAFT", "RETURNED"].includes(d.state), 409, "Already submitted");
   required(
     g,
-    ["DRAWDOWN", "TRANSFER"].includes(d.kind)
+    ["DRAWDOWN", "TRANSFER", "REVISION", "VARIATION"].includes(d.kind)
       ? "bud.change.create"
       : "bud.budget.create",
   );
-  if (d.kind === "BUDGET")
+  if (d.kind === "BUDGET") {
+    const problems = readiness(g, d);
+    check(!problems.length, 422, problems[0]);
     check(
-      phases(g, d).length && sum(phases(g, d), "cost_paise") === d.amount_paise,
-      422,
-      "Generate phasing first",
+      !documents(g).some(
+        (x) =>
+          x.parent_id === d.parent_id &&
+          d.parent_id &&
+          x.kind !== "BUDGET" &&
+          x.state === "SUBMITTED",
+      ),
+      409,
+      "Resolve pending changes first",
     );
+  }
 }
 export function submit(g, d, key) {
   validateSubmission(g, d);
+  if (d.kind === "BUDGET" && d.parent_id) {
+    const rows = billingRows(g, d);
+    if (rows.length && !rows[0].id)
+      saveBilling(
+        g,
+        d,
+        rows.map((r) => ({
+          month: r.month,
+          billed: r.billing_paise,
+          received: r.receipt_paise,
+        })),
+      );
+  }
   const f = workflow(g.deps),
     docType = kinds[d.kind];
-  if (d.state === "RETURNED")
+  if (d.state === "RETURNED" || JSON.parse(d.payload).correction)
     return f.transition(
       g.actor,
       f.protocol(g.actor, { docType, docId: d.id }).instanceId,
@@ -617,6 +663,8 @@ export function submit(g, d, key) {
       docId: d.id,
       docNo: d.reference,
       amount: d.amount_paise,
+      amountChange: JSON.parse(d.payload).bp,
+      reasonType: d.reason_type,
     },
     key,
   );
@@ -632,14 +680,26 @@ export function withBudget(deps) {
           !!d &&
           d.project_id === projectId &&
           kinds[d.kind] === chain &&
-          can(actor, view, { projectId }) &&
-          isEnabled(deps.db, flag, deps.config.mode, actor.companyId)
+          canReadBudgetDocument(deps, actor, d)
         );
       },
       resubmitAmount(actor, instance) {
         const g = budgetScope(deps, actor, instance.project_id),
           d = own(g, instance.doc_id);
         validateSubmission(g, d);
+        if (d.kind === "BUDGET" && d.parent_id) {
+          const rows = billingRows(g, d);
+          if (rows.length && !rows[0].id)
+            saveBilling(
+              g,
+              d,
+              rows.map((r) => ({
+                month: r.month,
+                billed: r.billing_paise,
+                received: r.receipt_paise,
+              })),
+            );
+        }
         if (d.kind === "BUDGET") return d.amount_paise;
       },
       details(d) {
@@ -667,12 +727,136 @@ export function withBudget(deps) {
             "Budget balance changed",
           );
         }
+        if (
+          instance.status === "APPROVED" &&
+          r.kind === "BUDGET" &&
+          r.parent_id
+        ) {
+          const old = current(g);
+          check(old?.id === r.parent_id, 409, "Budget changed");
+          g.s.save("bud_documents", { state: "SUPERSEDED" }, old);
+        }
+        if (
+          instance.status === "APPROVED" &&
+          ["REVISION", "VARIATION"].includes(r.kind)
+        ) {
+          const old = current(g),
+            data = JSON.parse(r.payload);
+          check(
+            old?.id === r.parent_id &&
+              !documents(g, "BUDGET").some((v) =>
+                ["SUBMITTED", "DRAFT", "RETURNED"].includes(v.state),
+              ),
+            409,
+            "Finish open revisions first",
+          );
+          const maker = {
+            ...g,
+            actor: g.s.person(r.created_by),
+            s: store(deps, g.s.person(r.created_by)),
+          };
+          required(maker, "bud.budget.amend");
+          const lines = effective(g, old).map((l) =>
+            l.id === data.to
+              ? {
+                  ...l,
+                  amount_paise: l.amount_paise + data.delta,
+                  rate_paise: Math.round(
+                    ((l.amount_paise + data.delta) * 1000) / l.quantity_milli,
+                  ),
+                  reason: r.reason,
+                }
+              : l,
+          );
+          saveLines(
+            maker,
+            newDoc(
+              maker,
+              "BUDGET",
+              {
+                ...JSON.parse(old.payload),
+                reasonType: r.reason_type,
+                change: r.reference,
+                correction: false,
+              },
+              sum(lines),
+              r.reason,
+              { parent: old.id, revision: old.revision + 1 },
+            ),
+            lines,
+          );
+        }
+        if (instance.status === "APPROVED" && r.kind === "RUN") {
+          for (const share of JSON.parse(r.payload).shares)
+            if (share.amount)
+              emit(deps, actor, "bud.overhead.allocated", {
+                projectId: share.projectId,
+                amountPaise: share.amount,
+                docType: "BUD_POLICY",
+                docId: r.id,
+                docNo: r.reference,
+                postingDate: today(deps),
+                costCode: "HOH-ADMIN",
+                taxSplit: {},
+              });
+        }
         g.s.save("bud_documents", { state: instance.status }, r);
       },
     };
   }
   return {
     ...deps,
+    fileResolvers: {
+      ...deps.fileResolvers,
+      bud_documents(actor, id) {
+        const d = store(deps, actor).find("bud_documents", id);
+        if (
+          !d ||
+          !["BUDGET", "TRANSFER", "DRAWDOWN", "REVISION", "VARIATION"].includes(
+            d.kind,
+          )
+        )
+          return null;
+        const projectId = d.project_id,
+          allowed = (key) => can(actor, key, { projectId });
+        return {
+          projectId,
+          purpose: "OTHER",
+          canView:
+            allowed(view) &&
+            isEnabled(deps.db, flag, deps.config.mode, actor.companyId) &&
+            (d.kind === "BUDGET" ||
+              (allowed("bud.change.view") &&
+                isEnabled(
+                  deps.db,
+                  "ff.bud.p1202",
+                  deps.config.mode,
+                  actor.companyId,
+                ))),
+          canAttach: allowed(
+            d.kind === "BUDGET" ? "bud.budget.edit" : "bud.change.create",
+          ),
+          approved: ["APPROVED", "SUPERSEDED"].includes(d.state),
+          approvedKinds: ["PROOF"],
+          attachmentKinds: ["PROOF"],
+        };
+      },
+    },
     workflowResolvers: { ...deps.workflowResolvers, ...resolvers },
   };
 }
+
+export const CHANGE_STATUS = {
+  DRAFT: "Draft",
+  SUBMITTED: "Waiting for approval",
+  APPROVED: "Approved",
+  RETURNED: "Returned for correction",
+  REJECTED: "Rejected",
+  CANCELLED: "Cancelled",
+  WITHDRAWN: "Cancelled",
+  SUPERSEDED: "Superseded by a revision",
+};
+export const BUDGET_STATUS = {
+  ...CHANGE_STATUS,
+  APPROVED: "Approved (locked)",
+};

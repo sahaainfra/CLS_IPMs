@@ -566,6 +566,10 @@ export function seedProjSetupRows(db, config = loadConfig(process.env)) {
           return [ref + "." + item, unit, qty, price, site.code];
         },
       );
+      if(!i){
+        const parent=rows(s,"proj_wbs",code).find(x=>x.code===code+".04")
+        for(const n of ["001","003","004"])node(code+".04."+n,"04."+n.slice(1)+" Reinforcement",parent.id)
+      }
       make(
         "boq-import",
         { cells, commit: true, vtype: "CONTRACT" },

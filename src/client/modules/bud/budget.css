@@ -151,3 +151,182 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.budDesk
+  :is(
+    fieldset,
+    article,
+    section,
+    details,
+    form,
+    aside,
+    div,
+    progress,
+    textarea
+  ) {
+  min-width: 0;
+  max-width: 100%;
+}
+.budDesk :is(input, select, textarea) {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.budDesk .mode {
+  display: flex;
+  align-items: center;
+  width: auto;
+}
+.budDesk .mode input {
+  width: 44px;
+}
+.budDesk [aria-pressed="true"] {
+  background: var(--brand-primary);
+  color: var(--ink);
+}
+.budDesk .missing {
+  color: var(--caution);
+}
+.budScroll {
+  overflow: auto;
+  max-height: 65vh;
+}
+.budScroll table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.budScroll :is(th, td) {
+  text-align: left;
+  white-space: nowrap;
+  padding: var(--panel-inset);
+  border-bottom: 1px solid var(--bg-hover);
+}
+.budScroll tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: var(--bg-panel, var(--bg-hover));
+  white-space: normal;
+  min-width: 8rem;
+  max-width: 10rem;
+}
+.budPair,
+.budNode {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: var(--panel-inset);
+  justify-content: space-between;
+  padding: var(--panel-inset);
+  text-align: left;
+}
+.budPair progress,
+.budNode progress,
+.budDesk progress {
+  width: 100%;
+}
+.budFacts,
+.budCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--panel-inset);
+}
+.budFacts dd {
+  margin: 0;
+  font-weight: 700;
+}
+.budFacts dt {
+  font-size: 0.88em;
+}
+.budBar {
+  display: flex;
+  height: 14px;
+  margin-block: var(--panel-inset);
+}
+.budBar span {
+  background: var(--text-link);
+  border-right: 1px solid var(--bg-hover);
+}
+.budBar span:nth-child(2n) {
+  background: var(--brand-primary);
+}
+.budBar span:nth-child(3n) {
+  background: var(--good);
+}
+.budRegister {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+.budSide {
+  display: none;
+}
+.budDesk .workRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  width: 100%;
+  height: auto;
+  text-align: left;
+}
+.budDesk .workRow span {
+  white-space: normal;
+  overflow: visible;
+  display: block;
+}
+.budDesk .steps {
+  display: flex;
+  flex-wrap: wrap;
+}
+.budDesk .inlineDetail {
+  display: block;
+}
+@media (min-width: 900px) {
+  .budRegister {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .budSide {
+    display: block;
+  }
+  .budDesk .inlineDetail {
+    display: none;
+  }
+}
+.budDesk .downloads.chips {
+  display: flex;
+  width: auto;
+}
+.budDesk .downloads.chips button {
+  min-width: 5rem;
+}
+.budDesk .worklist .chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+.budPage.budDesk :is(button, input, summary, select) {
+  min-width: 44px;
+  min-height: 44px;
+}
+.budMonths {
+  display: flex;
+  gap: var(--section-gap);
+  overflow-x: auto;
+}
+.budMonths > div {
+  flex: 0 0 10rem;
+}
+.budChart {
+  margin: 0;
+}
+.budChart svg {
+  display: block;
+  width: 100%;
+}
+.budDesk .phoneAction {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--panel-inset);
+}
+@media (max-width: 767px) {
+  .budWide {
+    display: none;
+  }
+}

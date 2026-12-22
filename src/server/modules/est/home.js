@@ -82,6 +82,7 @@ export function resources(g, id) {
   );
   const result = resourceMix(g, r);
   const doc = records(g, true).rows.find((x) => x.id === id);
+  result.rates=g.s.all("SELECT DISTINCT r.label,r.rate_paise FROM est_resources r JOIN est_items i ON i.analysis_id=r.analysis_id AND i.company_id=r.company_id JOIN est_sections s ON s.id=i.section_id AND s.company_id=i.company_id WHERE s.estimate_id=? AND r.company_id=? AND r.project_id=? AND r.deleted_at IS NULL AND i.deleted_at IS NULL AND s.deleted_at IS NULL",id,g.s.c,r.project_id)
   const summary = costData(g, doc);
   const types = [
     "MATERIAL",

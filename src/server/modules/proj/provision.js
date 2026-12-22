@@ -1,3 +1,4 @@
+import {snapshot as budgetSnapshot} from "../bud/baseline.js"
 import { applyWbs } from "./boqFromEstimate.js";
 import { approveTerms } from "./commercial.js";
 import { contractResolvers } from "./amendments.js";
@@ -240,7 +241,8 @@ export function withProjects(deps) {
           JSON.parse(r.setup),
         );
       if (d.status === "APPROVED" && kind === "SETUP") applySetup(s, r);
-      s.save("proj_records", { state: d.status }, r);
+      const data=kind==="PACK"&&d.status==="APPROVED"?{budget_snapshot:JSON.stringify(budgetSnapshot({s,projectId:r.project_id},r))}:{}
+      s.save("proj_records", { state: d.status,...data }, r);
       track(s, { ...r, state: d.status });
     },
   });

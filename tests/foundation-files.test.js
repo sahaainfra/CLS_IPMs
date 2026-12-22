@@ -418,3 +418,16 @@ test("Milestone proof can be added after achievement with scoped MILESTONE captu
  await other(path,403);
  await controls("core/record-files/"+link.id,403,"DELETE",{reason:"Remove attachment"});
 });
+test("Approved budget proof is scoped and cannot be removed",async()=>{
+ const controls=await client("sravani.t")
+ const d=await controls("bud/budgets/BUD-0007")
+ const record={entityType:"bud_documents",entityId:d.id}
+ const file=await controls("core/files",200,"POST",multipart({...input,...record,purpose:"OTHER"}),"budget-proof")
+ const body={...record,fileId:file.id,kind:"PROOF",caption:"Signed budget evidence"}
+ await controls("core/record-files",403,"POST",{...body,kind:"RECEIPT"})
+ const link=await controls("core/record-files",200,"POST",body)
+ const path="core/record-files?"+new URLSearchParams(record)
+ assert.ok((await manager(path)).some(r=>r.kind==="PROOF"))
+ await other(path,403)
+ await controls("core/record-files/"+link.id,403,"DELETE",{reason:"Keep evidence"})
+})

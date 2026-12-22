@@ -64,7 +64,7 @@ export function seedMdmRows(db, config) {
           {
             code: "GST" + rate,
             rate,
-            effective: closed ? "2017-07-01" : "2025-09-22",
+            effective: closed || rate === "18" ? "2017-07-01" : "2025-09-22",
             until: closed ? "2025-09-21" : "",
           },
         ];

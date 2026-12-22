@@ -46,7 +46,7 @@ export function Sheet({ children, close, label, busy = false }) {
 }
 function AddProof({ actor, context, language, kind, close,captionTitle }) {
   const t = words(language);
-  const [purpose, change] = useState(kind==="MILESTONE"?"MILESTONE":["AGREEMENT","CLAUSE_PHOTO"].includes(kind)?"OTHER":"PROGRESS"),
+  const [purpose, change] = useState(context.entityType==="bud_documents"?"OTHER":kind==="MILESTONE"?"MILESTONE":["AGREEMENT","CLAUSE_PHOTO"].includes(kind)?"OTHER":"PROGRESS"),
     [attachment, receive] = useState(null),
     [busy, setBusy] = useState(false),
     [error, fail] = useState(false);
@@ -83,7 +83,7 @@ function AddProof({ actor, context, language, kind, close,captionTitle }) {
   return (
     <Sheet label={t("add")} close={close} busy={busy}>
       <form onSubmit={save}>
-        {kind!=="MILESTONE"&&kind!=="AGREEMENT"&&kind!=="CLAUSE_PHOTO"&&<Purpose {...{ t, value: purpose, change }} />}
+        {context.entityType!=="bud_documents"&&kind!=="MILESTONE"&&kind!=="AGREEMENT"&&kind!=="CLAUSE_PHOTO"&&<Purpose {...{ t, value: purpose, change }} />}
         <div className="proofTools">
           {[false, true].map((gallery) => (
             <PhotoField

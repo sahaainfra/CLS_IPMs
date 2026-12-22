@@ -1,3 +1,4 @@
+import { financials } from "./views.js";
 import { runClose } from "../updates/close.js";
 import { isEnabled } from "../core/flags.js";
 import { buildHome } from "../../platform/widgets/home.js";
@@ -5,6 +6,7 @@ import { can } from "../../platform/authz/index.js";
 import { today } from "../updates/store.js";
 import { list } from "../proj/commercial.js";
 import {
+  canReadBudgetDocument,
   budgetScope,
   view,
   documents,
@@ -27,21 +29,18 @@ const labels = [
 export function budgetSplit(lines) {
   const values = labels.map(() => 0);
   for (const l of lines) {
-    const slot =
-      l.category === "MATERIAL"
-        ? /own plant/i.test(l.resource)
-          ? 1
-          : 0
-        : {
-            LABOUR: 2,
-            EQUIPMENT: 3,
-            TRANSPORT: 3,
-            SUBCONTRACT: 4,
-            OTHER: 5,
-            OVERHEAD: 6,
-            CONTINGENCY: 7,
-            RESERVE: 7,
-          }[l.category];
+    const slot = {
+      MATERIAL: 0,
+      PLANT_CONCRETE: 1,
+      LABOUR: 2,
+      EQUIPMENT: 3,
+      TRANSPORT: 3,
+      SUBCONTRACT: 4,
+      OTHER: 5,
+      OVERHEAD: 6,
+      CONTINGENCY: 7,
+      RESERVE: 7,
+    }[l.category];
     values[slot] += l.amount_paise;
   }
   return values;
@@ -73,10 +72,12 @@ export function alerts(g) {
 }
 function group(g) {
   const project = g.projectId,
-    docs = documents(g),
+    docs = documents(g).filter((d) =>
+      canReadBudgetDocument(g.deps, g.actor, d),
+    ),
     d = current(g),
     work = [];
-  const margin = d && budgetMargin(g, d),
+  const margin = d && financials(g, d, budgetMargin(g, d)),
     info = d && JSON.parse(d.payload);
   const proposal = docs.find(
     (r) => r.kind === "BUDGET" && r.state === "SUBMITTED",
@@ -238,7 +239,7 @@ export function budgetHome(deps, actor, projectId = "all", launch = false) {
           project: g.project,
           cost: g.margin?.costPaise,
           sale: g.margin?.salePaise,
-          gst: g.info?.withGst,
+          gst: g.margin?.withGst,
           margin: g.margin?.marginPaise,
           warning: g.margin?.warning,
           target: g.margin?.targetPct,
@@ -261,9 +262,16 @@ export function budgetHome(deps, actor, projectId = "all", launch = false) {
             canCreate: projects.some((p) =>
               can(actor, "bud.budget.create", { projectId: p.code }),
             ),
-            canChange: projects.some((p) =>
-              can(actor, "bud.change.create", { projectId: p.code }),
-            ),
+            canChange:
+              isEnabled(
+                deps.db,
+                "ff.bud.p1202",
+                deps.config.mode,
+                actor.companyId,
+              ) &&
+              projects.some((p) =>
+                can(actor, "bud.change.create", { projectId: p.code }),
+              ),
             sale: total("sale"),
             warning: stats.some((r) => r.warning),
             pct: total("sale")

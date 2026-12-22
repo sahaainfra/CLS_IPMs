@@ -62,7 +62,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
    assert.equal(describe(g,d).protocol.waitingWith?.role,d.revision?"PD":undefined)
    assert.equal(d.state,d.revision?"SUBMITTED":"APPROVED")
    assert.ok(m.lines.every(r=>r.unit&&r.quantity_milli&&r.cost_code))
-   assert.deepEqual(Object.fromEntries(m.nodes.map(r=>[r.code,r.costPaise])),g===l?{"LVR-A.03.004":10875880800,"LVR-A.03.001":3524524400,"LVR-A.04.002":d.revision?14926500000:14327300000}:{"NH44-B.03.002":2326946400,"NH44-B.04.001":1436160000,"NH44-B.05.003":11491200000})
+   assert.deepEqual(Object.fromEntries(m.nodes.filter(r=>r.salePaise>0).map(r=>[r.code,r.costPaise])),g===l?{"LVR-A.03.004":10875880800,"LVR-A.03.001":3524524400,"LVR-A.04.002":d.revision?14926500000:14327300000}:{"NH44-B.03.002":2326946400,"NH44-B.04.001":1436160000,"NH44-B.05.003":11491200000})
   }
   assert.equal(documents(n,"TRANSFER").find(d=>d.reference==="BCR-0006").state,"SUBMITTED")
   assert.equal(documents(n,"DRAWDOWN").find(d=>d.reference==="BCR-0004").state,"APPROVED")
@@ -77,10 +77,10 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ],
   );
   for (const [table, n, auditCount = n] of [
-    ["proj_projects", 2,4],
-    ["proj_wbs", 15,18],
-    ["proj_wbs_details", 13],
-    ["proj_records",161,227],
+    ["proj_projects", 2,6],
+    ["proj_wbs", 18,21],
+    ["proj_wbs_details", 16],
+    ["proj_records",161,229],
     ["proj_boq_locations",16],
     ["proj_boq_lines",16],
     ["proj_progress", 2],
@@ -117,7 +117,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues",267], // Includes budget and change series
+    ["core_number_issues",270], // Includes budget and change series
     ["mdm_items", 6420, 6433],
     ["mdm_work", 25],
     ["pay_statement_details", 100],
@@ -522,7 +522,7 @@ test("every development account signs in and project reads respect assignments",
       );
       assert.deepEqual(
         rows[0].wbs.map((r) => r.code),
-        ["LVR-A.01","LVR-A.02","LVR-A.03","LVR-A.03.001","LVR-A.03.004","LVR-A.04","LVR-A.04.002"],
+        ["LVR-A.01","LVR-A.02","LVR-A.03","LVR-A.03.001","LVR-A.03.004","LVR-A.04","LVR-A.04.001","LVR-A.04.002","LVR-A.04.003","LVR-A.04.004"],
       );
       assert.equal(rows[0].stores[0].name, "Tower B store");
     }

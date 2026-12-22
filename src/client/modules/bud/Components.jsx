@@ -1,0 +1,76 @@
+import { currency as money } from "./home/homeConfig";
+import { resourceGroup, wbsRef } from "./budgetSplit";
+export const pct = (n) => (n == null ? "—" : n.toFixed(2) + " %");
+export function Table({ heads, rows }) {
+  return (
+    <div className="budScroll">
+      <table data-no-cards="">
+        <thead>
+          <tr>
+            {heads.map((h) => (
+              <th key={h}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((cells, i) => (
+            <tr key={i}>
+              {cells.map((c, j) => (
+                <td key={j}>{c}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+export function Facts({ values }) {
+  return (
+    <dl className="budFacts">
+      {Object.entries(values).map(([k, v]) => (
+        <div key={k}>
+          <dt>{k}</dt>
+          <dd>{typeof v === "number" ? money(v) : v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+export function Lines({ lines, edit = undefined }) {
+  return (
+    <Table
+      heads={[
+        "WBS",
+        "Group",
+        "Resource",
+        "Quantity",
+        "Rate",
+        "Amount",
+        "Cost code",
+        "Adjustment",
+      ]}
+      rows={lines.map((l) => [
+        wbsRef(l),
+        resourceGroup(l),
+        l.resource,
+        (l.quantity_milli / 1000).toLocaleString("en-IN") + " " + l.unit,
+        money(l.rate_paise),
+        l.rate_paise ? (
+          money(l.amount_paise)
+        ) : (
+          <b className="missing">Rate required</b>
+        ),
+        <>{l.cost_code} · default code</>,
+        <>
+          {l.reason && (
+            <>
+              <s>{money(l.generated_paise)}</s> {l.reason} · {l.updated_by}
+            </>
+          )}
+          {edit && <button onClick={() => edit(l)}>Edit line</button>}
+        </>,
+      ])}
+    />
+  );
+}

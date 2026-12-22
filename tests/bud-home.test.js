@@ -91,12 +91,30 @@ test("Budget dashboard uses approved costs and keeps pending revisions separate"
     { projectId, kind: "TRANSFER", amountPaise: -2000 },
     422,
   );
+  const pending = (await get("bud/changes")).rows.find(
+    (x) => x.reference === "BCR-0006",
+  );
+  await maker(
+    path + "/amend",
+    "POST",
+    { projectId, reasonType: "RE_ESTIMATE", reason: "Pending change" },
+    409,
+  );
+  await get("workflow/tasks/" + pending.protocol.taskId + "/act", "POST", {
+    action: "reject",
+    comment: "Revise the budget instead",
+  });
   const d = await maker(path + "/amend", "POST", {
+    reasonType: "RE_ESTIMATE",
     projectId,
     version: current.version,
     reason: "Reprice costs",
   });
   const id = "bud/budgets/" + d.id;
+  assert.deepEqual(
+    (await maker(id + "/billing-plan")).rows.map((r) => r.billing_paise),
+    (await maker(path + "/billing-plan")).rows.map((r) => r.billing_paise),
+  );
   const m = await maker(id + "/margin");
   await maker(id + "/adjust", "POST", {
     projectId,
@@ -125,6 +143,17 @@ test("Budget dashboard uses approved costs and keeps pending revisions separate"
     comment: "Check the updated rate",
   });
   assert.equal((await maker(id)).state, "RETURNED");
+  await maker(
+    id + "/adjust",
+    "POST",
+    {
+      projectId,
+      reason: "Locked",
+      lines: [{ id: m.lines[0].id, ratePaise: 24321 }],
+    },
+    409,
+  );
+  await maker(id + "/reopen", "POST", { projectId });
   await maker(id + "/adjust", "POST", {
     projectId,
     reason: "Rechecked supplier rate",

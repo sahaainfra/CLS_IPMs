@@ -12,6 +12,10 @@ import {
   own,
 } from "../../src/server/modules/bud/service.js";
 import { issueNumber } from "../../src/server/modules/core/numbering/index.js";
+import { snapshot, sources } from "../../src/server/modules/bud/baseline.js";
+import { activePack } from "../../src/server/modules/proj/commercial.js";
+import { distribute } from "../../src/client/modules/bud/saleByWbs.js";
+import { bySplit } from "../../src/client/modules/bud/budgetSplit.js";
 const lakh = 10000000;
 // Totals in lakhs. Named BOQ lines are deducted before allocating the balance.
 const splits = [
@@ -20,7 +24,7 @@ const splits = [
 ];
 const resources = [
   ["Other contract materials", "MATERIAL"],
-  ["Concrete M30 from own plant BP-1", "MATERIAL"],
+  ["Concrete M30 from own plant BP-1", "PLANT_CONCRETE"],
   ["Site labour", "LABOUR"],
   ["Equipment hire", "EQUIPMENT"],
   ["Subcontract work", "SUBCONTRACT"],
@@ -54,9 +58,32 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       start = count();
     if (s.one("SELECT 1 FROM bud_documents WHERE company_id=? LIMIT 1", s.c))
       return 0;
+    for (const name of [
+      "Variation",
+      "Scope change",
+      "Rate escalation",
+      "Re-estimate",
+      "Transfer between lines",
+      "Risk realised",
+      "Cost code mapping",
+    ]) {
+      const code = name.toUpperCase().replace(/[ -]/g, "_");
+      if (
+        !s.one(
+          "SELECT id FROM bud_reason_codes WHERE company_id=? AND code=?",
+          s.c,
+          code,
+        )
+      )
+        store(deps, maker).save("bud_reason_codes", { name, code, active: 1 });
+    }
     const f = workflow(deps);
     for (const chain of ["BUD_BUDGET", "BUD_CHANGE", "BUD_CONTINGENCY"])
-      f.activate(person("sridhar.v"), chain + ":2", "demo-" + chain);
+      f.activate(
+        person("sridhar.v"),
+        chain + (chain === "BUD_CHANGE" ? ":3" : ":2"),
+        "demo-" + chain,
+      );
     const pm = ["ramesh.p", "venkat.s"],
       finance = "lakshmi.v",
       pd = "mahesh.r",
@@ -108,7 +135,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       const policy = (d) => review(g, d, [pm[i], finance, pd]);
       policy(
         ledgerConfig(g, "CONFIG", {
-          pr: "Block",
+          pr: "Warn",
           po: "Block",
           wo: "Block",
           other: "Warn",
@@ -119,56 +146,112 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       );
       if (i) prior(g, "BUD", "BUD-0008");
       const svc = service[i];
-      let d = svc.generate({}),
-        remaining = splits[i].map((v) => v * lakh);
-      const lines = effective(g, d).map((l) => {
-        const [ratePaise, k] = rates[l.wbs_code];
-        remaining[k] -= Math.round((ratePaise * l.quantity_milli) / 1000);
-        return {
-          id: l.id,
-          ratePaise,
-          category: resources[k][1],
-          resource:
-            k === 1
-              ? l.resource + " · Concrete from own plant BP-1"
-              : l.resource,
-        };
-      });
-      if (!i) {
-        const amount = 2145 * 6695000;
-        remaining[0] -= amount;
-        lines.push({
-          resource: "TMT Fe550D in other reinforcement",
-          category: "MATERIAL",
-          unit: "MT",
-          quantityMilli: 2145000,
-          ratePaise: 6695000,
-        });
-      }
-      remaining.forEach((amount, k) => {
-        const [resource, category] = resources[k];
-        if (k === 3) {
-          lines.push({
-            resource: "Site transport",
-            category: "TRANSPORT",
-            unit: "lot",
-            quantityMilli: 1000,
-            ratePaise: lakh,
-          });
-          amount -= lakh;
+      const pack = activePack(g),
+        snap = snapshot(g, pack),
+        remaining = splits[i].slice(0, 6).map((v) => v * lakh);
+      const partNames = [
+        "Civil and structure",
+        "Lifts and E&M",
+        "External development",
+      ];
+      const parts = i
+        ? [remaining.reduce((a, b) => a + b)]
+        : distribute(11820 * lakh, [10462, 1932, 602]);
+      const direct = [];
+      for (const l of sources(g, pack).lines) {
+        const entry = snap.itemsByLine[l.id];
+        const [rate, k] = rates[l.wbs_code];
+        entry.rate = rate;
+        if (l.wbs_code === "LVR-A.03.004") {
+          for (const row of entry.rows)
+            if (row.resource === "Needle vibrator") row.category = "EQUIPMENT";
+        } else
+          entry.rows = [
+            {
+              resource:
+                l.wbs_code === "LVR-A.04.002"
+                  ? "TMT Fe550D · Reinforcement"
+                  : entry.title ||
+                    sources(g, pack).wbs.find((w) => w.code === l.wbs_code)
+                      .name,
+              category: resources[k][1],
+              quantity_milli: 1000,
+              unit: l.unit,
+              rate_paise: rate,
+            },
+          ];
+        for (const r of entry.rows) {
+          const value = Math.round(
+            (Math.round(
+              ((l.quantity_milli * r.quantity_milli) / 1000) *
+                (1 + (r.waste || 0) / 100000),
+            ) *
+              r.rate_paise) /
+              1000,
+          );
+          remaining[resources.findIndex((a) => a[1] === r.category)] -= value;
+          parts[0] -= value;
+          r.billing_part = i ? "Bridge works" : partNames[0];
+          direct.push({ ...r, amount_paise: value });
         }
-        lines.push({
+      }
+      snap.additional = [];
+      function extra(
+        resource,
+        category,
+        unit,
+        quantity_milli,
+        rate_paise,
+        index = 0,
+        wbs_code = g.projectId + (index === 1 ? ".02" : ".01"),
+      ) {
+        const amount_paise = Math.round((quantity_milli * rate_paise) / 1000);
+        const line = {
           resource,
           category,
-          ratePaise: amount,
-          unit: "lot",
-          quantityMilli: 1000,
+          unit,
+          quantity_milli,
+          rate_paise,
+          wbs_code,
+          billing_part: i ? "Bridge works" : partNames[index],
+        };
+        remaining[resources.findIndex((a) => a[1] === category)] -=
+          amount_paise;
+        parts[index] -= amount_paise;
+        snap.additional.push(line);
+        direct.push({ ...line, amount_paise });
+      }
+      if (!i)
+        for (const n of ["001", "003", "004"])
+          extra(
+            "TMT Fe550D in other reinforcement",
+            "MATERIAL",
+            "MT",
+            715000,
+            6695000,
+            0,
+            "LVR-A.04." + n,
+          );
+      extra("Cement", "MATERIAL", "bag", 100000000, 35000);
+      for (const [k, [name, category]] of resources.slice(0, 6).entries()) {
+        for (let j = 0; j < parts.length && remaining[k] > 0; j++) {
+          const value = Math.min(remaining[k], parts[j]);
+          if (value > 0) extra(name, category, "lot", 1000, value, j);
+        }
+      }
+      Object.assign(snap.build, bySplit(direct), {
+        "Site overheads": splits[i][6] * lakh,
+        Contingency: splits[i][7] * lakh,
+      });
+      if (!i)
+        Object.assign(snap.build, {
+          "Head office overhead": 394 * lakh,
+          Profit: 1251 * lakh,
         });
-      });
-      d = svc.adjust(d, {
-        reason: "Reconcile estimate indirects and remaining scope to contract",
-        lines,
-      });
+      snap.taxDay = "2025-07-30";
+      g.s.save("proj_records", { budget_snapshot: JSON.stringify(snap) }, pack);
+      g.s.save("proj_projects", { margin_target_bp: 500 }, g.projects[0]);
+      const d = svc.generate({});
       svc.phase(d, { profile: "SCURVE" });
       return review(g, d, [control, pm[i], finance, pd, dir], !i);
     });
@@ -194,6 +277,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
     day = "2026-12-16";
     prior(a, "BUD", "BUD-0010");
     let rev = service[0].amend(originals[0], {
+      reasonType: "RATE_ESCALATION",
       reason: "Rate escalation: TMT Fe550D up by ₹2,800 a tonne from Nov 2026",
       due: "2026-12-19",
     });
@@ -214,6 +298,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
         to,
         amountPaise: 35 * lakh,
         kind: "DRAWDOWN",
+        reasonType: "RISK_REALISED",
         reason:
           "Risk realised: Pile liner extra length at P3 to P5, rock at 14 m",
       }),
@@ -227,6 +312,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
         to,
         amountPaise: 60 * lakh,
         kind: "TRANSFER",
+        reasonType: "TRANSFER_BETWEEN_LINES",
         reason: "Transfer superstructure to foundations",
         due: "2026-12-20",
       }),

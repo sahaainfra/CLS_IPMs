@@ -1,5 +1,18 @@
 import { budgetLabels as en } from "../en/bud.js";
 export const budgetLabels = {
+  "Budget Versions":"బడ్జెట్ సంచికలు",
+  "Budget Workbench":"బడ్జెట్ కార్యస్థలం",
+  "Generate Budget from Baseline":"ప్రణాళిక నుంచి బడ్జెట్ తయారీ",
+  "Budget Change Requests":"బడ్జెట్ మార్పు అభ్యర్థనలు",
+  "Budget Change Request":"బడ్జెట్ మార్పు అభ్యర్థన",
+  "Budget Version Comparison":"బడ్జెట్ పోలిక",
+  "Budget vs Committed vs Actual":"బడ్జెట్, హామీ, వాస్తవం",
+  "Budget Check Settings":"బడ్జెట్ తనిఖీ సెట్టింగులు",
+  "Department Budget Workbench":"శాఖల బడ్జెట్లు",
+  "Department Budget":"శాఖ బడ్జెట్",
+  "Department Budget vs Actual":"శాఖ బడ్జెట్ మరియు వ్యయం",
+  "Overhead Allocation Rules":"పరోక్ష వ్యయం కేటాయింపు",
+
   [en.title]: "బడ్జెట్",
   [en.subtitle]: "ప్రతి ప్రాజెక్టు ఖర్చు, అమ్మకం విలువ, లాభం",
   [en.make]: "ఆమోదిత ప్రణాళిక నుంచి బడ్జెట్ తయారీ",

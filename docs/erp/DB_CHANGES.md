@@ -98,3 +98,7 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261222153300_proj_commercial | Extends contract terms, defects, payment stages and WBS metadata. Adds contract snapshots, client bills and lines, receipts, payments, BOQ staging and resource norms. | Hides navigation and retains history. |
 | 20261222155400_proj_allocations | Adds BOQ allocations by WBS and site and recognised project cost and revenue entries. | Retains posted amounts and mapping history. |
 | 20261222162500_project_reports_budget | Adds proj_milestone_payments, bud_documents, bud_lines, bud_phases and bud_cost_entries with company and project keys. Registers project and projmoney signatures, Budget workflows, navigation and the Budget gate. | Removes the new menu, default signatures and feature flag. Retains documents, approval definitions, signatures on completed reports and cost history. |
+
+| 20261223120000_budget_workbench | Budget line source quantities, rates, tax and part references, project margin target, pack snapshot, navigation and flags. Rollback retains financial columns. |
+
+| 20261223130000_budget_approval_cash | Budget reason codes, BUDREV definition, monthly line and billing plans, resource payment terms. Retain all history on rollback. |

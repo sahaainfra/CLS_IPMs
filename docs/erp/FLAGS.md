@@ -63,3 +63,9 @@ Milestone tracking (120) uses the existing ff.proj.p1001 contract flag under `ff
 | ff.ctr.p2102 | Bank guarantees and exposure | OFF | ON | ON | ON | OFF | OFF |
 
 Payment terms, stage schedules and money use `ff.proj.p1001`. The BOQ and WBS editors retain `ff.proj.boq` and `ff.proj.p1004`.
+
+| ff.bud.p1202 | Budget changes and comparison | development, test and demo |
+
+| ff.bud.p1203 | Budget controls and ledger | development, test and demo |
+
+| ff.bud.p1204 | Budget departments and allocation | development, test and demo |
