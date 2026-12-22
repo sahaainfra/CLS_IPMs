@@ -407,8 +407,11 @@ test("Field boards and settings use approved site layers and role-scoped issue r
     const data = await get("proj/" + path + q);
     const [row] = data.rows;
     assert.equal(row.issues[0].title, "Tower B lift opening");
-    assert.equal(row.sites[0].pin.radius_m, 250);
     assert.equal(row.layers.length, 2);
+    for (const layer of row.layers) {
+      const site = row.sites.find((s) => s.id === layer.siteId);
+      assert.equal(site.pin.radius_m, 250);
+    }
     assert.equal(row.report.done, 62);
   }
   for (const path of ["issue", "gis-config"]) {

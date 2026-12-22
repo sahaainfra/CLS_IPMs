@@ -13,6 +13,11 @@ test("Only approved changes affect the value or end date, and EOT has a separate
     deny = await login("swathi.g");
   const base = "proj/projects/LVR-A",
     p = await get(base);
+  assert.equal(p.advanceToRecoverPaise, 2250000000);
+  assert.equal(
+    (await get("proj/projects/NH44-B")).advanceToRecoverPaise,
+    5680000000,
+  );
   const time = timeline(p, "2026-12-18");
   assert.deepEqual([time.gone, time.left, time.status], [70, 286, "Behind"]);
   assert.equal(timeline(p, "2027-10-12").left, -12);

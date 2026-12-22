@@ -1,3 +1,4 @@
+import { approveAdvances } from "./advances.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { isEnabled } from "../core/flags.js";
@@ -313,7 +314,18 @@ export function contractResolvers(deps) {
               a.after_data,
               a.checklist,
               ...(kind === "ACTIVATE"
-                ? [JSON.stringify(rows(s, "proj_contracts", d.project_id)[0])]
+                ? [
+                    JSON.stringify(rows(s, "proj_contracts", d.project_id)[0]),
+                    ...rows(s, "bill_advances", d.project_id).map((r) =>
+                      JSON.stringify([
+                        r.reference,
+                        r.received_on,
+                        r.amount_paise,
+                        r.balance_on,
+                        r.recovered_paise,
+                      ]),
+                    ),
+                  ]
                 : []),
             ],
           };
@@ -351,6 +363,7 @@ export function contractResolvers(deps) {
             );
           }
           if (kind === "ACTIVATE") {
+            if (ok) approveAdvances(deps, actor, s, old, a);
             s.save(
               "proj_contracts",
               {

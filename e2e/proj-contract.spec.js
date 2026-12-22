@@ -31,6 +31,12 @@ everySize(
       ]);
       expect(await file.failure()).toBeNull();
     }
+    await button("Money").click();
+    await expect(root).toContainText(
+      code === "LVR-A" ? "₹2,25,00,000.00" : "₹5,68,00,000.00",
+    );
+    await reviewProjects(page, w, "119-money");
+    await button("Contract").click();
     await button("Change contract").click();
     await root
       .getByLabel("Contract value", { exact: true })

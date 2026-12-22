@@ -41,6 +41,7 @@ export async function reviewProjects(page, w, name = "", folder = "11-proj") {
       "location-report": ".projPage article",
       "assign-action": ".projEditor [name=sourceId]",
       "risk-form": ".projEditor [name=likelihood]",
+      "119-money": ".projSummary article:last-of-type",
     }[name];
     if (target)
       await page

@@ -1295,5 +1295,13 @@ test("Project setup provisions approved contracts, mapped quantities, defects an
  assert.equal(db.prepare("SELECT withheld_paise FROM proj_milestones m JOIN proj_records r ON r.id=m.record_id WHERE reference='M-04'").get().withheld_paise,860000000);
  assert.deepEqual(db.prepare("SELECT w.code FROM proj_boq_lines l JOIN proj_contract_versions v ON l.record_id=v.record_id JOIN proj_wbs w ON l.wbs_id=w.id ORDER BY w.code").all().map(r=>r.code),["LVR-A.03.001","LVR-A.03.004","LVR-A.04.002","NH44-B.03.002","NH44-B.04.001","NH44-B.05.003"]);
  assert.equal(seedProjSetupRows(db,config),0);
+ assert.deepEqual(db.prepare("SELECT project_id,received_on,amount_paise,recovered_paise FROM bill_advances WHERE activation_id IS NOT NULL ORDER BY received_on").all().map(Object.values),[
+   ["LVR-A","2025-03-20",7400000000,5150000000],
+   ["NH44-B","2025-07-10",4300000000,2920000000],
+   ["NH44-B","2025-10-14",4300000000,0],
+ ]);
+ assert.deepEqual(db.prepare("SELECT event_name,count(*),sum(amount_paise) FROM core_posting_queue WHERE module='proj' AND state='WAITING' GROUP BY event_name ORDER BY event_name").all().map(Object.values),[
+   ["proj.advance.received",3,16000000000],["proj.advance.recovered",2,8070000000]
+ ]);
  assert.equal(seedTwoProjects(db,env),0);
 });

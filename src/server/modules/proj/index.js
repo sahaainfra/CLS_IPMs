@@ -11,6 +11,7 @@ import { issueNumber, validateCode } from "../core/numbering/index.js";
 
 const tables = [
   "proj_contracts",
+  "bill_advances",
   "proj_milestones",
   "proj_defects",
   "proj_guarantees",

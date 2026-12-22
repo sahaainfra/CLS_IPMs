@@ -11,6 +11,7 @@ import {
 } from "../../src/server/modules/proj/provision.js";
 import { saveRecord } from "../../src/server/modules/proj/service.js";
 import { contractVersion } from "../../src/server/modules/proj/contracts.js";
+import { openingAdvances } from "../../src/server/modules/proj/advances.js";
 import { requestChange } from "../../src/server/modules/proj/amendments.js";
 import {
   saveSetup,
@@ -469,6 +470,17 @@ export function seedProjSetupRows(db, config = loadConfig(process.env)) {
       const p = demoContract(i, rate.rate_milli / 1000);
       saveSetup(ctx(), p);
       baseline(ctx(), toClauses(p.terms));
+      openingAdvances(
+        ctx(),
+        i
+          ? [
+              { on: "2025-07-10", amount: 4300000000 },
+              { on: "2025-10-14", amount: 4300000000 },
+            ]
+          : [{ on: "2025-03-20", amount: 7400000000 }],
+        i ? 2920000000 : 5150000000,
+        "2026-12-18",
+      );
       const pm = i ? "venkat.s" : "ramesh.p";
       const advance = (kind, body, approvers) => {
         let result = requestChange(
@@ -558,7 +570,6 @@ export function seedProjSetupRows(db, config = loadConfig(process.env)) {
         "lakshmi.k",
       );
       for (const label of [
-        "advances and recoveries",
         "certified bills",
         "collections",
         "retention",

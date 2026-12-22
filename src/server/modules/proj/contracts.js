@@ -1,3 +1,4 @@
+import { outstandingAdvance } from "./advances.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
@@ -189,6 +190,7 @@ export function report(g, p) {
     manager: s.person(p.team.manager)?.name,
     director: s.person(p.team.director)?.name,
     check: setupCheck(p),
+    advanceToRecoverPaise: outstandingAdvance(g),
     today: today(g.deps),
     history: historyRows,
     extensions: rows(s, "proj_eot", id),

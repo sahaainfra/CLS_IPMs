@@ -92,9 +92,9 @@ export async function frameSmoke(base, config, mailbox) {
     await get("core/numbering/preview?series=item%3ACEM", 403);
     await call("ui/context", { projectId: "LVR-A" }, "PUT");
     await call("ui/preferences", { textSize: "xl" }, "PATCH");
-    await call("ui/favourites", { paths: ["/projects"] }, "PUT");
+    await call("ui/favourites", { paths: ["/proj/projects"] }, "PUT");
     for (const method of ["POST", "DELETE"])
-      await call("ui/favourites", { path: "/projects" }, method);
+      await call("ui/favourites", { path: "/proj/projects" }, method);
     const target = { entityType: "core_projects", entityId: "LVR-A" };
     const bytes = await sitePhoto(),
       facts = {

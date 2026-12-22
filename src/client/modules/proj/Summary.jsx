@@ -596,7 +596,12 @@ export default function Summary({ actor, scope, go, route }) {
               <Facts
                 t={t}
                 items={[
-                  ["Advance to recover", "—"],
+                  [
+                    "Advance to recover",
+                    p.advanceToRecoverPaise == null
+                      ? "—"
+                      : cash(p.advanceToRecoverPaise),
+                  ],
                   ["Certified bills", "—"],
                   ["Received", "—"],
                   ["Retention held", "—"],
