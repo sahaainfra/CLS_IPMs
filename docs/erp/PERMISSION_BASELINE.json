@@ -139,6 +139,9 @@
   "proj.version.view": ["DIR","PD","PM","PCMGR","COMMGR","PLAN","EST","QS"],
   "proj.baseline_pack.create": ["PCMGR","COMMGR"],
   "proj.coordination.create": ["PCMGR","PLAN"],
+  "proj.milestone.manage": ["PLAN","PCMGR"],
+  "ctr.contract.view": ["PCMGR","PD","PM","DIR","COMMGR","QS","ACC"],
+  "bill.control_tower.view": ["PCMGR","PD","PM","DIR","COMMGR","ACC","ACCMGR","QS"],
   "proj.milestone.create": ["PLAN","PCMGR"],
   "proj.wbs.view": ["DIR", "PD", "PM", "CM", "SE", "PCMGR", "PCE", "PLAN", "EST", "ACC", "COMMGR", "PMSUP", "QS"],
   "proj.project.view": [

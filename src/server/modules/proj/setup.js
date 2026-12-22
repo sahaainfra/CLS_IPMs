@@ -301,7 +301,9 @@ export function validate(g, p) {
   );
   check(
     !c.ldSummary ||
-      Object.values(ldFrom(c.ldSummary)).every((v) => !v || percent(v)),
+      [ldFrom(c.ldSummary).rate, ldFrom(c.ldSummary).cap].every(
+        (v) => !v || percent(v),
+      ),
     422,
     "Check LD percentages",
   );
@@ -374,44 +376,7 @@ export function validate(g, p) {
     422,
     "Check site pin and radius",
   );
-  check(
-    milestones.length <= 200 &&
-      new Set(milestones.map((m) => m.code)).size === milestones.length,
-    422,
-    "Duplicate milestone code",
-  );
-  for (const m of milestones) {
-    check(
-      [m.contractual, m.paymentLinked].every(
-        (v) => v == null || typeof v === "boolean",
-      ) && [m.target, m.release].every((v) => !v || valid(v)),
-      422,
-      "Check milestone terms",
-    );
-    check(
-      valid(m.name) &&
-        valid(m.code) &&
-        date(m.planned) &&
-        m.planned >= c.start &&
-        m.planned <= (c.revisedCompletion || c.completion) &&
-        (!m.actual || (date(m.actual) && m.actual >= c.start)),
-      422,
-      "Check milestone and dates",
-    );
-    check(
-      ["Time from start", "Share of contract value", "Deliverable"].includes(
-        m.basis,
-      ) &&
-        [m.plannedPct, m.withheldPct].every(
-          (v) => empty(v) || v === absent || percent(v),
-        ) &&
-        (empty(m.plannedPaise) || integer(m.plannedPaise, c.valuePaise)) &&
-        (empty(m.months) || (+m.months >= 0 && +m.months <= 2400)) &&
-        (empty(m.days) || integer(m.days, 73000)),
-      422,
-      "Check milestone basis and amounts",
-    );
-  }
+  validateMilestones(c, milestones);
   for (const [title, entry] of Object.entries(terms)) {
     if (title === "refs") {
       check(
@@ -665,25 +630,7 @@ export function saveSetup(
   };
   if (Object.keys(facts).some((k) => facts[k] !== project[k]))
     s.save("proj_projects", facts, project);
-  function sync(table, values, keys) {
-    const prior = s.all(
-      "SELECT * FROM proj_" + table + " WHERE company_id=? AND project_id=?",
-      s.c,
-      id,
-    );
-    for (const v of values) {
-      const x = prior.find((x) => keys.every((k) => x[k] === v[k]));
-      const data = { ...v, project_id: id, deleted_at: null };
-      if (!x || Object.entries(data).some(([k, val]) => x[k] !== val))
-        s.save("proj_" + table, data, x);
-    }
-    for (const x of prior)
-      if (
-        !x.deleted_at &&
-        !values.some((v) => keys.every((k) => v[k] === x[k]))
-      )
-        s.save("proj_" + table, { deleted_at: new Date().toISOString() }, x);
-  }
+  const sync = synchronizer(s, id);
   const items = (k) => (Array.isArray(terms[k]) ? terms[k] : []);
   sync(
     "defects",
@@ -753,71 +700,7 @@ export function saveSetup(
     };
   });
   sync("geofences", pins, ["site_id"]);
-  const docs = list("records"),
-    details = list("milestones");
-  const milestones = p.milestones.map((m) => {
-    const current = docs.find((r) => r.reference === m.code);
-    check(!current || current.kind === "MILESTONE", 409, "Reference in use");
-    const info = { title: m.name, due_on: m.planned };
-    let record_id = current?.id;
-    if (!current)
-      record_id = s.save("proj_records", {
-        ...info,
-        project_id: id,
-        kind: "MILESTONE",
-        reference: m.code,
-        description: m.target || m.name,
-        owner_id: team.manager || s.me,
-        state: approval === "APPROVED" ? "ACTIVE" : "SETUP",
-        stage: 0,
-        category: m.code.startsWith("F-") ? "Fortnightly" : "Programme",
-        progress_state: m.actual ? "DONE" : "OPEN",
-        featured: 0,
-      });
-    else if (
-      current.title !== m.name ||
-      current.due_on !== m.planned ||
-      (m.actual && current.progress_state !== "DONE") ||
-      (current.state === "SETUP" && approval === "APPROVED")
-    )
-      s.save(
-        "proj_records",
-        {
-          ...info,
-          progress_state: m.actual ? "DONE" : current.progress_state,
-          state:
-            current.state === "SETUP" && approval === "APPROVED"
-              ? "ACTIVE"
-              : current.state,
-        },
-        current,
-      );
-    const held = !empty(m.withheldPct) && m.withheldPct !== absent;
-    return {
-      record_id,
-      actual: m.actual || null,
-      contractual: +!!m.contractual,
-      payment_linked: +!!m.paymentLinked,
-      basis: m.basis,
-      target: m.target || null,
-      months_milli: empty(m.months) ? null : Math.round(+m.months * 1000),
-      days: empty(m.days) ? null : +m.days,
-      planned_bp: empty(m.plannedPct) ? null : bp(m.plannedPct),
-      planned_paise: empty(m.plannedPct)
-        ? m.plannedPaise || null
-        : share(c.valuePaise, m.plannedPct),
-      withheld_bp: held ? bp(m.withheldPct) : null,
-      withheld_paise: held ? share(c.valuePaise, m.withheldPct) : null,
-      release_rule: m.release || null,
-    };
-  });
-  for (const d of details)
-    if (!milestones.some((m) => m.record_id === d.record_id)) {
-      const doc = docs.find((x) => x.id === d.record_id);
-      check(doc.state === "SETUP", 409, "Cannot remove an active milestone");
-      s.save("proj_records", { deleted_at: new Date().toISOString() }, doc);
-    }
-  sync("milestones", milestones, ["record_id"]);
+  saveMilestones(g, p, approval);
   return { id, approval };
 }
 export function baseline(g, clauses) {
@@ -911,4 +794,138 @@ export function baseline(g, clauses) {
     );
   }
   return { id: pack.id };
+}
+
+export function validateMilestones(c, milestones) {
+  check(
+    milestones.length <= 200 &&
+      new Set(milestones.map((m) => m.code)).size === milestones.length,
+    422,
+    "Duplicate milestone code",
+  );
+  for (const m of milestones) {
+    check(
+      [m.contractual, m.paymentLinked].every(
+        (v) => v == null || typeof v === "boolean",
+      ) && [m.target, m.release].every((v) => !v || valid(v)),
+      422,
+      "Check milestone terms",
+    );
+    check(
+      valid(m.name) &&
+        valid(m.code) &&
+        date(m.planned) &&
+        m.planned >= c.start &&
+        m.planned <= (c.revisedCompletion || c.completion) &&
+        (!m.actual || (date(m.actual) && m.actual >= c.start)),
+      422,
+      "Check milestone and dates",
+    );
+    check(
+      ["Time from start", "Share of contract value", "Deliverable"].includes(
+        m.basis,
+      ) &&
+        [m.plannedPct, m.withheldPct].every(
+          (v) => empty(v) || v === absent || percent(v),
+        ) &&
+        (empty(m.plannedPaise) || integer(m.plannedPaise, c.valuePaise)) &&
+        (empty(m.months) || (+m.months >= 0 && +m.months <= 2400)) &&
+        (empty(m.days) || integer(m.days, 73000)),
+      422,
+      "Check milestone basis and amounts",
+    );
+  }
+}
+function synchronizer(s, id) {
+  return sync;
+  function sync(table, values, keys) {
+    const prior = s.all(
+      "SELECT * FROM proj_" + table + " WHERE company_id=? AND project_id=?",
+      s.c,
+      id,
+    );
+    for (const v of values) {
+      const x = prior.find((x) => keys.every((k) => x[k] === v[k]));
+      const data = { ...v, project_id: id, deleted_at: null };
+      if (!x || Object.entries(data).some(([k, val]) => x[k] !== val))
+        s.save("proj_" + table, data, x);
+    }
+    for (const x of prior)
+      if (
+        !x.deleted_at &&
+        !values.some((v) => keys.every((k) => v[k] === x[k]))
+      )
+        s.save("proj_" + table, { deleted_at: new Date().toISOString() }, x);
+  }
+}
+export function saveMilestones(g, p, approval) {
+  const { s, projectId: id } = g,
+    { contract: c, team } = p;
+  const sync = synchronizer(s, id),
+    list = (t) => rows(s, "proj_" + t, id);
+  const docs = list("records"),
+    details = list("milestones");
+  const milestones = p.milestones.map((m) => {
+    const current = docs.find((r) => r.reference === m.code);
+    check(!current || current.kind === "MILESTONE", 409, "Reference in use");
+    const info = { title: m.name, due_on: m.planned };
+    let record_id = current?.id;
+    if (!current)
+      record_id = s.save("proj_records", {
+        ...info,
+        project_id: id,
+        kind: "MILESTONE",
+        reference: m.code,
+        description: m.target || m.name,
+        owner_id: team.manager || s.me,
+        state: approval === "APPROVED" ? "ACTIVE" : "SETUP",
+        stage: 0,
+        category: m.code.startsWith("F-") ? "Fortnightly" : "Programme",
+        progress_state: m.actual ? "DONE" : "OPEN",
+        featured: 0,
+      });
+    else if (
+      current.title !== m.name ||
+      current.due_on !== m.planned ||
+      (m.actual && current.progress_state !== "DONE") ||
+      (current.state === "SETUP" && approval === "APPROVED")
+    )
+      s.save(
+        "proj_records",
+        {
+          ...info,
+          progress_state: m.actual ? "DONE" : current.progress_state,
+          state:
+            current.state === "SETUP" && approval === "APPROVED"
+              ? "ACTIVE"
+              : current.state,
+        },
+        current,
+      );
+    const held = !empty(m.withheldPct) && m.withheldPct !== absent;
+    return {
+      record_id,
+      actual: m.actual || null,
+      contractual: +!!m.contractual,
+      payment_linked: +!!m.paymentLinked,
+      basis: m.basis,
+      target: m.target || null,
+      months_milli: empty(m.months) ? null : Math.round(+m.months * 1000),
+      days: empty(m.days) ? null : +m.days,
+      planned_bp: empty(m.plannedPct) ? null : bp(m.plannedPct),
+      planned_paise: empty(m.plannedPct)
+        ? m.plannedPaise || null
+        : share(c.valuePaise, m.plannedPct),
+      withheld_bp: held ? bp(m.withheldPct) : null,
+      withheld_paise: held ? share(c.valuePaise, m.withheldPct) : null,
+      release_rule: m.release || null,
+    };
+  });
+  for (const d of details)
+    if (!milestones.some((m) => m.record_id === d.record_id)) {
+      const doc = docs.find((x) => x.id === d.record_id);
+      check(doc.state === "SETUP", 409, "Cannot remove an active milestone");
+      s.save("proj_records", { deleted_at: new Date().toISOString() }, doc);
+    }
+  sync("milestones", milestones, ["record_id"]);
 }

@@ -46,7 +46,7 @@ export function Sheet({ children, close, label, busy = false }) {
 }
 function AddProof({ actor, context, language, kind, close }) {
   const t = words(language);
-  const [purpose, change] = useState(kind==="AGREEMENT"?"OTHER":"PROGRESS"),
+  const [purpose, change] = useState(kind==="MILESTONE"?"MILESTONE":kind==="AGREEMENT"?"OTHER":"PROGRESS"),
     [attachment, receive] = useState(null),
     [busy, setBusy] = useState(false),
     [error, fail] = useState(false);
@@ -83,7 +83,7 @@ function AddProof({ actor, context, language, kind, close }) {
   return (
     <Sheet label={t("add")} close={close} busy={busy}>
       <form onSubmit={save}>
-        {kind!=="AGREEMENT"&&<Purpose {...{ t, value: purpose, change }} />}
+        {kind!=="MILESTONE"&&kind!=="AGREEMENT"&&<Purpose {...{ t, value: purpose, change }} />}
         <div className="proofTools">
           {[false, true].map((gallery) => (
             <PhotoField
@@ -140,7 +140,7 @@ export function usePhotoQueue(actor, project) {
             set(
               rows.filter(
                 (i) =>
-                  !i.punch &&
+                  !i.milestone && !i.punch &&
                   !i.rmc && !i.dayClose && !i.plant && !i.paper &&
                   i.file.type.startsWith("image/") &&
                   (!project || i.facts.projectId === project),

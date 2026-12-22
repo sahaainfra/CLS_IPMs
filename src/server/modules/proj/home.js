@@ -1,3 +1,4 @@
+import { register } from "./milestones.js";
 import { projectData, setupCheck } from "./setup.js";
 import { runClose } from "../updates/close.js";
 import { isEnabled } from "../core/flags.js";
@@ -17,6 +18,8 @@ const tiles = [
   ["month", "Milestones due in each project's reporting month", "milestones"],
   ["late", "Open milestones overdue on the reporting date", "milestones"],
   ["setup", "Projects in setup or with missing contract checks", "project"],
+  ["attention", "Milestones overdue or at risk today", "project"],
+  ["held", "Bill deductions less releases in paise", "project"],
 ];
 export function progress(g, p) {
   const r = rows(g.s, "proj_progress", p.code)[0];
@@ -134,6 +137,33 @@ export function projectHome(deps, actor, projectId = "all", launch = false) {
               projectId,
               projects: g.projects.filter((r) => r.code === projectId),
             });
+          const board =
+            p &&
+            register(
+              {
+                ...g,
+                projectId,
+                projects: g.projects.filter((r) => r.code === projectId),
+              },
+              p,
+            );
+          item.report.attention = board
+            ? board.rows.filter((m) => ["Late", "At risk"].includes(m.status))
+                .length
+            : 0;
+          item.report.held = board ? board.totals.heldPaise : 0;
+          const next =
+            board &&
+            board.rows.find(
+              (m) => m.left >= 0 && !m.actual && m.status !== "Waived",
+            );
+          if (next)
+            item.report.next = {
+              projectId,
+              name: next.name,
+              code: next.code,
+              left: next.left,
+            };
           item.report.setup = Number(
             !p || p.lifecycle === "Setup" || setupCheck(p).missing.length > 0,
           );
@@ -161,6 +191,9 @@ export function projectHome(deps, actor, projectId = "all", launch = false) {
           }),
         );
         const extra = {
+          nextMilestones: groups.flatMap((g) =>
+            g.report.next ? [g.report.next] : [],
+          ),
           byProject,
           available: g.projects.map(({ code, name }) => ({ code, name })),
           reportingDays: [...new Set(groups.map((g) => g.report.asOf))],
@@ -176,7 +209,7 @@ export function projectHome(deps, actor, projectId = "all", launch = false) {
           tiles: tiles
             .filter(
               ([key]) =>
-                key !== "setup" ||
+                !["attention", "held", "setup"].includes(key) ||
                 isEnabled(deps.db, "ff.proj.p1001", deps.config.mode, g.s.c),
             )
             .map(([key, formula, page]) => {

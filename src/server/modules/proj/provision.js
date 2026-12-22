@@ -190,6 +190,30 @@ export function withProjects(deps) {
     ...deps,
     fileResolvers: {
       ...deps.fileResolvers,
+      proj_milestones: (actor, id) => {
+        const s = store(deps, actor);
+        const r = s.one(
+          "SELECT d.project_id,m.actual,c.approval FROM proj_records d JOIN proj_milestones m ON m.record_id=d.id AND m.company_id=d.company_id JOIN proj_contracts c ON c.company_id=d.company_id AND c.project_id=d.project_id WHERE d.company_id=? AND d.id=? AND d.deleted_at IS NULL AND m.deleted_at IS NULL AND c.deleted_at IS NULL",
+          s.c,
+          id,
+        );
+        const projectId = r?.project_id;
+        return {
+          projectId,
+          purpose: "MILESTONE",
+          canView:
+            !!r &&
+            enabled(deps, s.c) &&
+            isEnabled(deps.db, "ff.proj.p1001", deps.config.mode, s.c) &&
+            can(actor, "proj.project.view", { projectId }),
+          canAttach:
+            r?.approval === "APPROVED" &&
+            can(actor, "proj.milestone.manage", { projectId }),
+          approved: !!r?.actual,
+          attachmentKinds: ["MILESTONE"],
+          approvedKinds: ["MILESTONE"],
+        };
+      },
       proj_projects: (actor, id) => {
         const s = store(deps, actor);
         const r = s.one(

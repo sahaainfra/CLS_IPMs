@@ -159,8 +159,11 @@ export const share = (n, pct) =>
     : 0;
 export const withTax = (c) => c.valuePaise + share(c.valuePaise, c.gstPct || 0);
 export function ldFrom(text) {
-  const matches = [...String(text).matchAll(/(\d+(?:\.\d+)?)\s*%/g)];
-  return { rate: matches[0]?.[1], cap: matches[1]?.[1] };
+  const match = String(text).match(
+    /(\d+(?:\.\d+)?)\s*%[^%]*?\b(?:a|per|each|every)\s+(day|week)\b.*?\bcap(?:ped)?(?:\s+at)?\s*(\d+(?:\.\d+)?)\s*%/i,
+  );
+  if (!match) return {};
+  return { rate: match[1], unit: match[2].toLowerCase(), cap: match[3] };
 }
 export function guaranteeWarning(c) {
   const end = c.revisedCompletion || c.completion;
@@ -340,3 +343,43 @@ export const termMap = {
     Fee: "feePct",
   },
 };
+
+export function usualMilestones(p) {
+  const c = p.contract;
+  const bridge = ["BRIDGE", "ROAD"].includes(p.basics.type);
+  const list = bridge
+    ? [
+        "Appointed date",
+        "Piling",
+        "Substructure",
+        "Superstructure",
+        "Completion",
+      ]
+    : ["Start of work", "Foundations", "Structure", "Finishes", "Completion"];
+  const epc = c.contractType === "EPC";
+  if (epc) list.push("All drawings submitted");
+  return list.map((name, i) => {
+    const value = epc && i >= 1 && i <= 4;
+    const days = Math.round(
+      difference(c.start, c.completion) * [0, 0.25, 0.5, 0.75, 1, 0.05][i],
+    );
+    return {
+      name,
+      code: ["M-01", "M-04", "M-13", "M-16", "M-20", "M-02"][i],
+      basis: value
+        ? "Share of contract value"
+        : i === 5
+          ? "Deliverable"
+          : "Time from start",
+      target: value
+        ? ["", "1/8", "1/2", "3/4", "Full"][i] + " of contract value"
+        : name,
+      plannedPct: value ? [0, 12.5, 50, 75, 100][i] : null,
+      days,
+      planned: plus(c.start, 0, days),
+      contractual: true,
+      paymentLinked: value || i === 4,
+      withheldPct: absent,
+    };
+  });
+}

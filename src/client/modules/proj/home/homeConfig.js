@@ -1,9 +1,15 @@
 export const value = (key, n) =>
-  key === "contract"
+  key === "held"
     ? "₹" +
-      (n / 1e9).toLocaleString("en-IN", { maximumFractionDigits: 2 }) +
-      " Cr"
-    : n.toLocaleString("en-IN") + (key === "done" ? "%" : "");
+      (n / 100).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+    : key === "contract"
+      ? "₹" +
+        (n / 1e9).toLocaleString("en-IN", { maximumFractionDigits: 2 }) +
+        " Cr"
+      : n.toLocaleString("en-IN") + (key === "done" ? "%" : "");
 export function rowToItem({ permission, ...row }, t = (k) => k) {
   return {
     ...row,
@@ -37,16 +43,17 @@ export const homeConfig = {
     ["month", "Milestones this month"],
     ["late", "Milestones late"],
     ["setup", "Setup to finish"],
+    ["attention", "Milestones late or at risk"],
+    ["held", "Money withheld"],
   ].map(([key, labelKey]) => ({
     key,
     labelKey,
     query: key,
-    to:
-      key === "setup"
-        ? "/proj/project"
-        : ["month", "late"].includes(key)
-          ? "/proj/milestones"
-          : "/proj/projects",
+    to: ["setup", "attention", "held"].includes(key)
+      ? "/proj/project"
+      : ["month", "late"].includes(key)
+        ? "/proj/milestones"
+        : "/proj/projects",
     tone: key === "late" ? "error" : "",
     permission: "proj.project.view",
   })),

@@ -2,6 +2,7 @@ import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
 import { projectText } from "../labels";
 import { homeConfig } from "./homeConfig";
 import "../projects.css";
+import "../milestones.css";
 export default function ProjHomePage(props) {
   const { actor, route, go, scope } = props,
     t = projectText(actor.language);
@@ -10,6 +11,32 @@ export default function ProjHomePage(props) {
       <ScopedHome
         {...props}
         authenticated
+        after={(data) =>
+          data.nextMilestones?.length > 0 && (
+            <div className="msHomeNext">
+              {data.nextMilestones.map((m) => (
+                <button
+                  key={m.projectId}
+                  onClick={() =>
+                    go("/proj/project", "All", "", m.projectId, {
+                      q: "milestones",
+                    })
+                  }
+                >
+                  <small>
+                    {m.projectId} · {t("Next milestone")}
+                  </small>
+                  <strong>
+                    {m.code} · {m.name}
+                  </strong>
+                  <span>
+                    {m.left} {t("days left")}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )
+        }
         t={t}
         module="proj"
         homeConfig={{

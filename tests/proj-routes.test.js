@@ -456,15 +456,15 @@ test("Setup API validates milestone, contract imports and baseline ownership", a
   const m = await get(path, "POST", {
     code: "M-68",
     name: "Site visit",
-    planned: "2027-01-15",
+    planned: "2026-01-15",
     contractual: true,
     paymentLinked: false,
   });
   assert.equal(m.code, "M-68");
-  await deny(path + "/M-68", "PATCH", { actual: "2027-01-16" }, 403);
+  await deny(path + "/M-68", "PATCH", { actual: "2026-01-16" }, 403);
   assert.equal(
-    (await get(path + "/M-68", "PATCH", { actual: "2027-01-16" })).actual,
-    "2027-01-16",
+    (await get(path + "/M-68", "PATCH", { actual: "2026-01-16" })).actual,
+    "2026-01-16",
   );
   const b = {
     projectId,

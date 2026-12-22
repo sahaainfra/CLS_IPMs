@@ -1,7 +1,9 @@
 import { outstandingAdvance } from "./advances.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
-import { check, valid } from "../eng/validators.js";
+import { store } from "../updates/store.js";
+import { register, writeMilestones, controlTower } from "./milestones.js";
+import { check } from "../eng/validators.js";
 import { today, instant } from "../updates/store.js";
 import { access, rows } from "./provision.js";
 import { requestChange, history } from "./amendments.js";
@@ -13,7 +15,6 @@ import {
   saveSetup,
   setupCheck,
   validate,
-  normalise,
 } from "./setup.js";
 import { importBoq } from "./boq.js";
 import { letterhead } from "../core/reports.js";
@@ -39,9 +40,15 @@ export const contractRoutes = [
   ["post", "/projects/:id/eot", "EOT"],
   ["get", "/projects/:id/eot", "extensions"],
   ["get", "/projects/:id/print", "print"],
+  ["get", "/projects/:id/milestones", "milestoneList"],
+  ["post", "/projects/:id/milestones/micro", "micro"],
+  ["post", "/projects/:id/milestones/usual", "usual"],
+  ["patch", "/milestones/:id", "editMilestone"],
+  ["delete", "/milestones/:id", "removeMilestone"],
   ["post", "/projects/:id/milestones", "milestone"],
   ["patch", "/projects/:id/milestones/:code", "achieve"],
 ].map(([method, path, key]) => [method, "/proj" + path, key]);
+contractRoutes.push(["get", "/bill/control-tower", "controlTower"]);
 function awards(g) {
   return g.projects.flatMap((p) =>
     rows(g.s, "proj_records", p.code)
@@ -222,15 +229,27 @@ export function contractScope(deps, req, key) {
   const { actor, query, params } = req,
     b = req.body || {};
   check(actor?.userId, 401, "Sign in required");
+  let project = params.id;
+  if (["editMilestone", "removeMilestone"].includes(key)) {
+    const s = store(deps, actor);
+    project = s.one(
+      "SELECT project_id FROM proj_records WHERE company_id=? AND kind='MILESTONE' AND id=?",
+      s.c,
+      params.id,
+    )?.project_id;
+    check(project, 404, "Milestone not found");
+  }
   check(
-    !params.id || !b.projectId || b.projectId === params.id,
+    !project ||
+      ((!b.projectId || b.projectId === project) &&
+        (!query.projectId || query.projectId === project)),
     422,
     "Project references disagree",
   );
   const wizard = ["create", "options", "awards", "prefill", "preview"].includes(
     key,
   );
-  const id = params.id || b.projectId || query.projectId || "all";
+  const id = project || b.projectId || query.projectId || "all";
   check(!params.id || params.id !== "all", 422, "Choose one project");
   check(wizard || id !== "all", 422, "Choose a project");
   const g = access(
@@ -241,8 +260,12 @@ export function contractScope(deps, req, key) {
   );
   const permission = {
     edit: "project.create",
-    milestone: "milestone.create",
-    achieve: "milestone.create",
+    milestone: "milestone.manage",
+    micro: "milestone.manage",
+    usual: "milestone.manage",
+    achieve: "milestone.manage",
+    editMilestone: "milestone.manage",
+    removeMilestone: "milestone.manage",
     CONTRACT: "project.amend",
     EOT: "project.amend",
     MOVE: b.to === "Mobilisation" ? "project.create" : "project.transition",
@@ -257,6 +280,7 @@ export function contractAction(g, req, key, create) {
   const { query, params } = req,
     b = req.body || {},
     requestKey = req.get("Idempotency-Key");
+  if (key === "controlTower") return controlTower(g);
   if (key === "options") return options(g);
   if (key === "awards") return awards(g);
   if (key === "prefill") {
@@ -348,33 +372,18 @@ export function contractAction(g, req, key, create) {
       withGST: withTax(p.contract),
     };
   }
-  if (["milestone", "achieve"].includes(key)) {
-    requireRight(g, "milestone.create");
-    check(p.approval === "APPROVED", 409, "Project must be active");
-    if (key === "achieve") {
-      const m = p.milestones.find(
-        (m) => m.code === params.code || m.id === params.code,
-      );
-      check(
-        m && valid(b.actual) && !m.actual,
-        422,
-        "Check milestone and actual date",
-      );
-      m.actual = b.actual;
-    } else {
-      check(
-        !p.milestones.some((m) => m.code === b.code),
-        409,
-        "Duplicate milestone",
-      );
-      p.milestones.push(b);
-    }
-    normalise(p);
-    saveSetup(g, p, old, old.lifecycle, old.approval);
-    return projectData(fresh()).milestones.find(
-      (m) => m.code === (params.code || b.code) || m.id === params.code,
-    );
-  }
+  if (key === "milestoneList") return register(g, p);
+  if (
+    [
+      "micro",
+      "usual",
+      "milestone",
+      "achieve",
+      "editMilestone",
+      "removeMilestone",
+    ].includes(key)
+  )
+    return writeMilestones(g, p, key, b, params);
   return requestChange(
     g,
     key === "MOVE" && b.to === "Mobilisation" ? "ACTIVATE" : key,

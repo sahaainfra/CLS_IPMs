@@ -402,3 +402,16 @@ test("Project agreements use OTHER capture, scoped listing and immutable approve
  await other(path,403);
  await controls("core/record-files/"+link.id,403,"DELETE",{reason:"Remove attachment"});
 });
+test("Milestone proof can be added after achievement with scoped MILESTONE capture",async()=>{
+ const controls=await client("sravani.t");
+ const m=(await controls("proj/projects/LVR-A/milestones")).rows.find(r=>r.code==="M-14");
+ const record={entityType:"proj_milestones",entityId:m.id};
+ await controls("proj/milestones/"+m.id,200,"PATCH",{status:"ACHIEVED",actual:"2026-12-18",version:m.version,note:"Checked on site"});
+ await controls("core/files",422,"POST",multipart({...input,...record,purpose:"OTHER"}));
+ const result=await controls("core/files",200,"POST",multipart({...input,...record,purpose:"MILESTONE"}),"milestone");
+ const link=await controls("core/record-files",200,"POST",{...record,fileId:result.id,kind:"MILESTONE"});
+ const path="core/record-files?"+new URLSearchParams(record);
+ assert.ok((await manager(path)).some(r=>r.kind==="MILESTONE"));
+ await other(path,403);
+ await controls("core/record-files/"+link.id,403,"DELETE",{reason:"Remove attachment"});
+});

@@ -1,0 +1,257 @@
+.msRegister,
+.msRegister > *,
+.msDialog,
+.msDialog > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.msLine,
+.msRow,
+.msFacts > span,
+.msHomeNext button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.msRow,
+.msFacts > span,
+.msHomeNext button {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.msFacts,
+.msNext > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--section-gap);
+}
+.msFacts > span {
+  background: var(--bg-hover);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: var(--panel-inset);
+  font-variant-numeric: tabular-nums;
+}
+.msFacts small,
+.msPoint small,
+.msNext small,
+.msDialog small,
+.msRegister > .msLine > span {
+  color: var(--muted);
+}
+.msLine h2 {
+  margin-right: auto;
+}
+.msActions button {
+  flex: 1 1 auto;
+}
+.msTag {
+  color: var(--text-link);
+  background: var(--brand-primary-tint);
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.msAlert {
+  color: var(--error);
+  font-weight: 600;
+}
+.msRisk {
+  color: var(--caution);
+  font-weight: 600;
+}
+.msStrip {
+  overflow-x: auto;
+}
+.msTrack {
+  position: relative;
+  min-width: 38rem;
+  margin: 1rem 3rem 0;
+  border-top: 2px solid var(--line);
+}
+.frame .msTrack .msPoint {
+  position: absolute;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 0.79rem;
+  line-height: 1.22;
+  width: 5.2rem;
+  text-align: center;
+}
+.msPoint small {
+  font-size: 0.73rem;
+}
+.msLeader {
+  position: absolute;
+  border-inline-start: 1px solid var(--line);
+}
+.msPoint::before {
+  content: "";
+  display: block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2px solid var(--brand-primary-text);
+  background: var(--surface);
+  border-radius: 50%;
+  margin-top: -0.45rem;
+  margin-bottom: 4px;
+}
+.msPoint[data-state="Achieved"]::before {
+  background: var(--good);
+  border-color: var(--good);
+}
+.msPoint[data-state="Late"]::before {
+  background: var(--error);
+  border-color: var(--error);
+}
+.msPoint[data-state="At risk"]::before {
+  background: var(--caution);
+  border-color: var(--caution);
+}
+.msToday {
+  position: absolute;
+  inset-block: 0;
+  border-left: 2px dashed var(--brand-primary-text);
+}
+.msTrack .msPoint > * {
+  background: var(--surface);
+}
+.msNext,
+.msHomeNext {
+  display: none;
+}
+.frame .msRegister .worklist > .chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-block: 3px;
+}
+.msRegister .chips button {
+  flex: none;
+  white-space: nowrap;
+}
+.msRegister .workRow > span {
+  align-content: start;
+}
+.msRegister .workRow > span:first-child {
+  flex: 1;
+}
+.msRegister .workRow > span + span {
+  max-width: 31%;
+}
+.msRegister .workRow .muted {
+  line-height: 1.42;
+}
+.msRegister .workRow b {
+  font-size: 1rem;
+}
+.msRow b {
+  color: var(--ink);
+}
+.msRegister .worklist .chips [aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  border-color: var(--brand-primary-text);
+  color: var(--brand-primary-text);
+}
+.msDialog .msButtons {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  padding-block: var(--section-gap);
+}
+.msButtons button {
+  flex: 1;
+}
+.msDialog h3 {
+  margin: 0;
+}
+.msDialog .proofs > button {
+  min-height: 48px;
+  width: 100%;
+}
+.msExposure {
+  padding: var(--panel-inset);
+  background: var(--bg-hover);
+  border-left: 3px solid var(--brand-primary-pressed);
+  border-radius: 6px;
+}
+.frame .msRegister .proofSheet:has(.msDialog) {
+  width: min(100%, 36rem);
+}
+@media (min-width: 768px) {
+  .frame .msRegister .proofSheet:has(.msDialog) {
+    margin-right: 0;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+@media (max-width: 767px) {
+  .msStrip {
+    display: none;
+  }
+  .msNext,
+  .msHomeNext {
+    display: grid;
+    gap: var(--section-gap);
+  }
+  .msNext button {
+    display: grid;
+    gap: 4px;
+    text-align: left;
+    padding: 6px;
+  }
+  .msNext button span,
+  .msRegister .msFacts b {
+    font-size: 0.8rem;
+  }
+  .msNext > div,
+  .msFacts {
+    gap: 4px;
+  }
+  .msFacts > span {
+    padding: 7px 5px;
+    font-size: 0.82rem;
+  }
+  .msDialog .msFacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .msDialog .msFacts > span {
+    flex-direction: row;
+    align-items: center;
+    padding-inline: var(--panel-inset);
+  }
+  .msDialog .msFacts small {
+    min-width: 5em;
+  }
+  .msDialog .msFacts b {
+    margin-right: auto;
+  }
+  .msActions button {
+    font-size: 0.82rem;
+  }
+  .frame .msRegister .proofSheet:has(.msDialog) {
+    margin-bottom: 0;
+  }
+  .msRegister .workRow > span + span {
+    max-width: 100%;
+    text-align: left;
+    justify-items: start;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .frame .msRegister .workRow {
+    flex-direction: column-reverse;
+  }
+  .msHomeNext button {
+    text-align: left;
+  }
+}

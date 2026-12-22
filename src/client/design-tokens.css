@@ -17,6 +17,7 @@
   --line: #C8D4E4;
   --error: #AE2635;
   --good: #107243;
+  --caution: #895509;
   --paper: #FFFFFF;
 }
 @media (prefers-color-scheme: dark) { :root {
@@ -37,6 +38,7 @@
   --line: #758AA2;
   --error: #FFACAF;
   --good: #76DCAC;
+  --caution: #FFC36A;
   --bg-shell-hover: #111923;
 } }
 @media (prefers-contrast: more) { :root {
@@ -49,6 +51,7 @@
   --text-link: #FFFF66;
   --border-focus: #FFFF66;
   --good: #90FFAC;
+  --caution: #FFFF66;
   --error: #FFABAB;
   --brand-primary-text: #FFFF66;
   --bg-selected: #000000;

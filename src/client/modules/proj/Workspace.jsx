@@ -698,7 +698,53 @@ export default function Workspace(props) {
     props.route.q !== "progress"
   )
     return <Wizard {...props} />;
+  if (
+    props.route.path === "/proj/project" &&
+    props.scope === "all" &&
+    ["held", "attention"].includes(props.route.q)
+  )
+    return <MilestoneProjects {...props} />;
   if (props.route.path === "/proj/project" && props.scope !== "all")
-    return <Summary {...props} />;
+    return <Summary key={props.scope + props.route.q} {...props} />;
   return <Screen key={props.route.id + props.route.tab} {...props} />;
+}
+
+function MilestoneProjects({ actor, route, go }) {
+  const t = projectText(actor.language),
+    [attempt, retry] = useState(0);
+  const { data, error } = useServerData(
+    true,
+    "proj/home",
+    "all",
+    undefined,
+    String(attempt),
+  );
+  const tile = data?.tiles.find((k) => k.key === route.q);
+  return (
+    <section className="projPage stack">
+      <h1>
+        {t(
+          route.q === "held" ? "Money withheld" : "Milestones late or at risk",
+        )}
+      </h1>
+      {error ? (
+        <button onClick={() => retry(attempt + 1)}>{t("Try again")}</button>
+      ) : !data ? (
+        <div role="status">{t("Loading")}</div>
+      ) : tile ? (
+        data.projects.map((p, i) => (
+          <button
+            key={p.code}
+            onClick={() =>
+              go("/proj/project", "All", "", p.code, { q: route.q })
+            }
+          >
+            {p.name} · {value(route.q, tile.values[i])}
+          </button>
+        ))
+      ) : (
+        t("No access")
+      )}
+    </section>
+  );
 }

@@ -19,8 +19,27 @@ test("Project percentages, contract paise, milestone drill-downs and launchpad m
     const q = "?projectId=" + code,
       h = await get("proj/home" + q);
     assert.deepEqual(
-      h.tiles.map((t) => (t.key === "contract" ? t.value / 1e9 : t.value)),
+      h.tiles
+        .slice(0, 5)
+        .map((t) => (t.key === "contract" ? t.value / 1e9 : t.value)),
       totals,
+    );
+    const registers = await Promise.all(
+      (code === "all" ? ["LVR-A", "NH44-B"] : [code]).map((id) =>
+        get("proj/projects/" + id + "/milestones"),
+      ),
+    );
+    assert.deepEqual(
+      h.tiles.slice(5).map((t) => [t.key, t.value]),
+      [
+        [
+          "attention",
+          registers
+            .flatMap((r) => r.rows)
+            .filter((m) => ["Late", "At risk"].includes(m.status)).length,
+        ],
+        ["held", registers.reduce((sum, r) => sum + r.totals.heldPaise, 0)],
+      ],
     );
     assert.equal(h.work.length, code === "all" ? 6 : 3);
     assert.ok(h.standard.budget && h.standard.snapshot && h.standard.approvals);

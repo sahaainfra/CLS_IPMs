@@ -3,7 +3,7 @@ import { everySize } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
 import { projectSession } from "./two-projects-fixture";
 import { reviewProjects } from "./proj-review";
-usePersonalServer();
+usePersonalServer(undefined, () => Date.parse("2026-12-18T06:00:00Z"));
 everySize("Projects dashboard", async (page, w) => {
   test.setTimeout(340000);
   await projectSession(page, "sravani.t");
@@ -14,7 +14,15 @@ everySize("Projects dashboard", async (page, w) => {
     chips = h.locator(".worklist>.chips button"),
     rows = h.locator(".workRow"),
     scope = h.locator(".setupSwitch button");
-  await expect(tiles).toHaveText(["54%", "₹234 Cr", "7", "3", "1"]);
+  await expect(tiles).toHaveText([
+    "54%",
+    "₹234 Cr",
+    "7",
+    "3",
+    "1",
+    "2",
+    "₹0.00",
+  ]);
   await expect(rows).toHaveCount(6);
   await expect(h.locator(".setupChart .metric")).toHaveCount(3);
   await expect(h.getByText("Dashboard snapshot")).toBeVisible();
@@ -27,6 +35,24 @@ everySize("Projects dashboard", async (page, w) => {
       ),
   ).toBe(w < 375 ? 2 : 4);
   await reviewProjects(page, w, "home");
+  const upcoming = h.locator(".msHomeNext");
+  if (w < 768) {
+    await expect(upcoming).toContainText("4 days left");
+    await expect(upcoming).toContainText("M-14");
+    await expect(upcoming).toContainText("F-39");
+    await expect(upcoming).toBeVisible();
+  }
+  if (process.env.MILESTONE_SHOTS) {
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/11-proj/120-dashboard-" + w + ".png",
+    });
+    if (w < 768) {
+      await upcoming.scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: "audit-reports/fresh-ui/11-proj/120-upcoming-" + w + ".png",
+      });
+    }
+  }
   await reviewProjects(page, w, "chart");
   if (w === 1280) {
     await h.getByText("Dashboard snapshot").click();
@@ -63,9 +89,25 @@ everySize("Projects dashboard", async (page, w) => {
   await expect(page.locator(".projPage article")).toContainText("M-09");
   await page.goto(home);
   await scope.nth(1).click();
-  await expect(tiles).toHaveText(["62%", "₹148 Cr", "4", "1", "0"]);
+  await expect(tiles).toHaveText([
+    "62%",
+    "₹148 Cr",
+    "4",
+    "1",
+    "0",
+    "0",
+    "₹0.00",
+  ]);
   await scope.nth(2).click();
-  await expect(tiles).toHaveText(["38%", "₹86 Cr", "3", "2", "1"]);
+  await expect(tiles).toHaveText([
+    "38%",
+    "₹86 Cr",
+    "3",
+    "2",
+    "1",
+    "2",
+    "₹0.00",
+  ]);
   await scope.first().click();
   await expect(rows).toHaveCount(6);
   for (const [i, n] of [
@@ -81,6 +123,17 @@ everySize("Projects dashboard", async (page, w) => {
     await reviewProjects(page, w);
     await page.goto(home);
   }
+  await tiles.nth(5).click();
+  await page.locator(".projPage button").filter({ hasText: "NH-44" }).click();
+  await expect(page.locator(".msRegister .workRow")).toHaveCount(2);
+  await page.goto(home);
+  await scope.nth(2).click();
+  await expect(tiles.first()).toHaveText("38%");
+  await tiles.nth(6).click();
+  await expect(page.locator(".msRegister .chips")).toContainText(
+    "Still held 0",
+  );
+  await page.goto(home);
   await h.getByRole("button", { name: "Risks" }).click();
   await expect(
     page.locator(".projPage .workRow").filter({ hasText: "R-04" }),

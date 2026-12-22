@@ -1,3 +1,4 @@
+import Milestones from "./Milestones";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -328,7 +329,9 @@ export default function Summary({ actor, scope, go, route }) {
   const t = projectText(actor.language),
     path = "proj/projects/" + scope;
   const [rev, load] = useState(0),
-    [tab, select] = useState(0),
+    [tab, select] = useState(
+      ["attention", "held", "milestones"].includes(route.q) ? 2 : 0,
+    ),
     [mode, open] = useState(""),
     [failed, fail] = useState(false);
   const { data: p, error } = useServerData(
@@ -567,28 +570,7 @@ export default function Summary({ actor, scope, go, route }) {
             ))}
           </article>
         ) : tab === 2 ? (
-          <>
-            <b>
-              {t("Payment-linked milestones due in 90 days")} · {p.due90}
-            </b>
-            {p.milestones.map((m) => (
-              <article className="panel padBox stack" key={m.id}>
-                <b>
-                  {m.code} · {m.name}
-                </b>
-                <p>
-                  {fmtDate(m.planned)} ·{" "}
-                  {m.actual ? fmtDate(m.actual) : t("Open")}
-                </p>
-                {m.withheldPaise > 0 && (
-                  <p>
-                    {t("Withheld if missed")} · {m.withheldPct}% ={" "}
-                    {cash(m.withheldPaise)}
-                  </p>
-                )}
-              </article>
-            ))}
-          </>
+          <Milestones {...{ actor, p, t, refresh }} query={route.q} />
         ) : tab === 3 ? (
           <>
             {values}
@@ -645,7 +627,7 @@ export default function Summary({ actor, scope, go, route }) {
         ) : (
           <History {...{ p, t, refresh }} />
         )}
-        {editable && (
+        {editable && tab !== 2 && (
           <PhoneActionBar>
             <button className="primary" onClick={change}>
               {t("Change contract")}

@@ -7,6 +7,7 @@ import { ApiState } from "../../platform/workdesk/ApiState";
 import { projectText } from "./labels";
 import { Translate, Input, Tick, cash, Terms, Payment } from "./Inputs";
 import {
+  usualMilestones,
   absent,
   types,
   scheduleEnd,
@@ -225,43 +226,12 @@ function Milestones({ p, change }) {
     c = p.contract,
     ms = p.milestones;
   const usual = () => {
-    const bridge = ["BRIDGE", "ROAD"].includes(p.basics.type);
-    const list = bridge
-      ? [
-          "Appointed date",
-          "Piling",
-          "Substructure",
-          "Superstructure",
-          "Completion",
-        ]
-      : ["Start of work", "Foundations", "Structure", "Finishes", "Completion"];
-    const epc = c.contractType === "EPC";
-    if (epc) list.push("All drawings submitted");
+    const existing = new Set(ms.map((m) => m.code));
     change({
-      milestones: list.map((name, i) => {
-        const value = epc && i >= 1 && i <= 4;
-        const days = Math.round(
-          difference(c.start, c.completion) * [0, 0.25, 0.5, 0.75, 1, 0.05][i],
-        );
-        return {
-          name,
-          code: ["M-01", "M-04", "M-13", "M-16", "M-20", "M-02"][i],
-          basis: value
-            ? "Share of contract value"
-            : i === 5
-              ? "Deliverable"
-              : "Time from start",
-          target: value
-            ? ["", "1/8", "1/2", "3/4", "Full"][i] + " of contract value"
-            : name,
-          plannedPct: value ? [0, 12.5, 50, 75, 100][i] : null,
-          days,
-          planned: plus(c.start, 0, days),
-          contractual: true,
-          paymentLinked: value || i === 4,
-          withheldPct: absent,
-        };
-      }),
+      milestones: [
+        ...ms,
+        ...usualMilestones(p).filter((m) => !existing.has(m.code)),
+      ],
     });
   };
   const micro = p.terms["Micro milestones"];
