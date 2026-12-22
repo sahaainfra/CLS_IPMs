@@ -44,9 +44,9 @@ everySize("Estimates rate pages", async (page, w) => {
       expect(clipped, name).toEqual([]);
     }
     await page.evaluate(() => scrollTo(0, 0));
-    if (process.env.RATE_SHOTS)
+    if ((process.env.EST_MODULE_SHOTS || process.env.RATE_SHOTS))
       await page.screenshot({
-        path: "audit-reports/fresh-ui/09-rates/" + name + "-" + w + ".png",
+        path: (process.env.EST_MODULE_SHOTS ? "audit-reports/fresh-ui/09-est/109-admin-" : "audit-reports/fresh-ui/09-rates/") + name + "-" + w + ".png",
       });
   };
   await page.goto("/#/admin/rate-analyses?project=LVR-A");
@@ -79,12 +79,12 @@ everySize("Estimates rate pages", async (page, w) => {
   await expect(view.locator(".raResult")).toContainText("EST-0012");
   await expect(view.locator(".raResult")).toContainText("Up");
   await review("impact");
-  if (process.env.RATE_SHOTS) {
+  if ((process.env.EST_MODULE_SHOTS || process.env.RATE_SHOTS)) {
     await view
       .locator(".raResult")
       .evaluate((el) => el.scrollIntoView({ block: "start" }));
     await page.screenshot({
-      path: "audit-reports/fresh-ui/09-rates/changes-" + w + ".png",
+      path: (process.env.EST_MODULE_SHOTS ? "audit-reports/fresh-ui/09-est/109-admin-" : "audit-reports/fresh-ui/09-rates/") + "changes-" + w + ".png",
     });
   }
   await view.locator("[name=price]").fill("900");

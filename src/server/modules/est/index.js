@@ -1,3 +1,4 @@
+import { publishWbs } from "./handover.js";
 import { chainFor } from "./analysis.js";
 import { check } from "../eng/validators.js";
 import { target } from "./documents.js";
@@ -74,6 +75,7 @@ export function withEst(deps) {
         r = s.find("est_documents", d.doc_id);
       const state = d.status === "APPROVED" ? "RELEASED" : d.status;
       if (state !== r.state) {
+        if(kind === "ESTIMATE" && state === "RELEASED") publishWbs(deps,s,r);
         s.save("est_documents", { state }, r);
         const review = s.one(
           "SELECT * FROM est_reviews WHERE company_id=? AND estimate_id=? AND deleted_at IS NULL",

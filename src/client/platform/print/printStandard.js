@@ -1,6 +1,8 @@
 import { standard } from "../../../shared/printDefaults.js";
 export { standard };
 export const SIGN_OFF_CHAINS = {
+  estimate: ["EST","COMMGR","DIR"], // provisional until Step 24
+  rates: ["EST","COMMGR","DIR"], // provisional until Step 24
   plant: ["PMSUP", "PLANTMGR", "DIR"],
   bplant: ["BPIC","PLANTMGR","DIR"],
   payroll: ["PAY", "HRMGR", "DIR"],
@@ -12,6 +14,8 @@ export const SIGN_OFF_CHAINS = {
   finance: ["FINEX", "ACCMGR", "CFO"],
 };
 export const titles = {
+  estimate: "Estimate reports",
+  rates: "Rate analysis reports",
   plant: "Machinery reports",
   bplant: "Batching plant reports",
   payroll: "Payroll reports",
@@ -23,6 +27,8 @@ export const titles = {
   finance: "Finance",
 };
 const roles = {
+  EST: "Estimation Engineer",
+  COMMGR: "Commercial Manager",
   BPIC: "Batching Plant In-charge",
   PMSUP: "Plant & Machinery Supervisor",
   PLANTMGR: "Plant & Equipment Manager",

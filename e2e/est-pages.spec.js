@@ -57,9 +57,9 @@ async function review(page, w, key) {
     expect(clipped, key).toEqual([]);
   }
   await page.evaluate(() => window.scrollTo(0, 0));
-  if (process.env.EST_PAGE_SHOTS)
+  if ((process.env.EST_MODULE_SHOTS || process.env.EST_PAGE_SHOTS))
     await page.screenshot({
-      path: "audit-reports/fresh-ui/09-est-pages/" + key + "-" + w + ".png",
+      path: (process.env.EST_MODULE_SHOTS ? "audit-reports/fresh-ui/09-est/109-page-" : "audit-reports/fresh-ui/09-est-pages/") + key + "-" + w + ".png",
     });
 }
 everySize("Estimates pages 1 to 15", async (page, w) => {

@@ -75,6 +75,34 @@ export function Defaults({ project, t }) {
           );
         },
       )}
+      <form
+        className="stack priceLine"
+        onSubmit={(e) => {
+          e.preventDefault();
+          write.save(
+            "settings",
+            {
+              projectId: project,
+              code: "est.gst.treatment",
+              value: new FormData(e.currentTarget).get("treatment"),
+            },
+            () => set(revision + 1),
+            "PUT",
+          );
+        }}
+      >
+        <label>
+          {t("GST treatment")}
+          <select
+            name="treatment"
+            defaultValue={data["est.gst.treatment"] || "CREDIT"}
+          >
+            <option value="CREDIT">{t("Input credit")}</option>
+            <option value="LOAD">{t("Include in cost")}</option>
+          </select>
+        </label>
+        <button disabled={write.busy}>{t("Save")}</button>
+      </form>
       {write.error}
     </details>
   );

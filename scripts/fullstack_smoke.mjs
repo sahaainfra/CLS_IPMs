@@ -1,3 +1,4 @@
+import {estimateWalk} from "./estimate-walk.mjs";
 import { flags, isEnabled } from "../src/server/modules/core/flags.js";
 import { frameSmoke } from "./frame-smoke.mjs";
 import assert from "node:assert/strict";
@@ -154,6 +155,7 @@ async function rmcWalk(base,config){
  const estimates=await login("lakshmi.k");
  assert.equal((await estimates("est/register?projectId=all")).rows.length,6);
  await site("est/register"+scope,undefined,{status:403});
+ await estimateWalk(login);
 }
 async function payWalk(base, config) {
   const login = (user) => signIn(base, user, config.password);
@@ -819,7 +821,7 @@ async function companyWalk(login, act) {
   await admin(path, print, { method: "PUT" });
   assert.equal((await admin(path)).footerText, print.footerText);
   const chains = "core/signoff-chains";
-  assert.equal(Object.keys(await admin(chains)).length, 9);
+  assert.equal(Object.keys(await admin(chains)).length, 11);
   const boxes = [
     {
       role: "PM",

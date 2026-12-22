@@ -134,7 +134,12 @@ test("Draft v4, 1200 row atomic check and import, WBS survives renumbering, dire
   );
   await get(url + "boq", "POST", { ...body, commit: true }, 200, "bulk");
   await get(url + "boq", "POST", { ...body, commit: true }, 200, "bulk");
-  const item = (await get(url + "items" + q)).sections[0].items[0];
+  const imported = (await get(url + "items" + q)).sections[0].items;
+  assert.equal(new Set(imported.map((i) => i.wbs)).size, 1200);
+  assert.ok(
+    imported.every((i) => /^LVR-A[.]03[.][0-9]{3}([.][0-9]{2})?$/.test(i.wbs)),
+  );
+  const item = imported[0];
   const choices = await get(
     url + "items/suggest-analysis" + q + "&itemId=" + item.id,
   );
@@ -296,4 +301,63 @@ test("Connected registers, permission checks, template preview, profile and draf
     },
     422,
   );
+});
+test("Only an approved, in-scope Item Master work item can be linked to an imported BOQ row", async () => {
+  const maker = await login("gopal.r");
+  const reviewer = await login("padma.l");
+  const engineer = await login("lakshmi.k");
+  const categories = (await maker("mdm/pages/items" + q)).categories;
+  const request = await maker("mdm/items", "POST", {
+    projectId: p,
+    categoryId: categories.find((x) => x.code === "BLK").id,
+    name: "Lay partition blocks",
+    unit: "NOS",
+    itemType: "Work item",
+    attributes: { Size: { value: "600 x 200 x 150", unit: "" } },
+    reason: "Rate analysis for blockwork",
+    acknowledgeDuplicates: true,
+  });
+  const masters = async (project) =>
+    (await engineer("mdm/rate-analyses/new/builder?projectId=" + project))
+      .masters;
+  assert.ok(!(await masters(p)).some((m) => m.name === "Lay partition blocks"));
+  await reviewer("workflow/tasks/" + request.taskId + "/act", "POST", {
+    action: "approve",
+  });
+  const master = (await masters(p)).find(
+    (m) => m.name === "Lay partition blocks",
+  );
+  assert.ok(master);
+  assert.ok(!(await masters("NH44-B")).some((m) => m.id === master.id));
+  const draft = await engineer("est/estimates", "POST", {
+    projectId: p,
+    title: "Blockwork",
+    region: "TS",
+    due: "2031-01-01",
+  });
+  const url = "est/estimates/" + draft.id + "/boq";
+  const row = {
+    title: master.name,
+    code: "05.01",
+    unit: "NOS",
+    quantity: 3000,
+  };
+  const body = { version: 1, projectId: p };
+  const invalid = await engineer(url, "POST", {
+    ...body,
+    commit: false,
+    rows: [{ ...row, workItemId: "not-issued" }],
+  });
+  assert.equal(invalid.count, 0);
+  await engineer(url, "POST", {
+    ...body,
+    commit: true,
+    rows: [{ ...row, workItemId: master.id }],
+  });
+  const saved = db
+    .prepare(
+      "SELECT i.work_item_id FROM est_items i JOIN est_sections s ON i.section_id=s.id WHERE s.estimate_id=?",
+    )
+    .get(draft.id);
+  assert.equal(saved.work_item_id, master.id);
 });

@@ -1,3 +1,4 @@
+import { estimateReport } from "./reports.js";
 import { mountPricing } from "./pricingRoutes.js";
 import { mountPages } from "./pages.js";
 import { terms } from "./documents.js";
@@ -9,6 +10,8 @@ import { dashboardScope, estHome, list, resources } from "./home.js";
 import { estimates, reprice } from "./service.js";
 export const homeRoutes = [
   ["get", "/est/home"],
+  ["get", "/est/reports"],
+  ["get", "/est/reports/:key"],
   ["get", "/est/estimates"],
   ["get", "/est/estimates/:id/resources"],
   ["post", "/est/estimates"],
@@ -21,6 +24,10 @@ export function mountHome(api, deps) {
     api[method](path, (req, res) => {
       const { actor, query, body, params } = req;
       res.set("Cache-Control", "private, no-store");
+      if (path.startsWith("/est/reports"))
+        return res.json({
+          data: estimateReport(deps, actor, params.key, query),
+        });
       if (path === "/est/home")
         return res.json({ data: estHome(deps, actor, query.projectId) });
       if (method === "get") {

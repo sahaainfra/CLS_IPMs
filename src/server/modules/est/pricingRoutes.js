@@ -61,7 +61,8 @@ export function mountPricing(api, deps, collect) {
         (path.endsWith("/boq") && b.commit === false)
       ) {
         const data = run();
-        if (options.file) return download(res, g, data, b.format);
+        if (options.file)
+          return download(res, g, data, b, req.get("Idempotency-Key"));
         return res.json({ data });
       }
       const out = replay(deps, req, () => ({
@@ -103,9 +104,12 @@ export function mountPricing(api, deps, collect) {
     "est.settings.edit",
     (g) =>
       Object.fromEntries(
-        ["est.addons.default", "est.margin.target", "est.unbalanced.band"].map(
-          (k) => [k, setting(g.s, k)?.value],
-        ),
+        [
+          "est.addons.default",
+          "est.margin.target",
+          "est.unbalanced.band",
+          "est.gst.treatment",
+        ].map((k) => [k, setting(g.s, k)?.value]),
       ),
     { single: true },
   );

@@ -37,3 +37,11 @@ estPages.push(
     Page: Pages,
   })),
 );
+estPages.push({
+  path: "/est/reports",
+  label: "Estimate reports",
+  permission: "est.estimate.view",
+  flag: "ff.est.p0901",
+  icon: "erp.group.commercial",
+  Page: lazy(() => import("./EstimateReports")),
+});

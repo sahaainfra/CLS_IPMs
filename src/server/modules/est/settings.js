@@ -18,9 +18,12 @@ export function setting(s, code) {
 }
 export function setDefaults(s, code, value) {
   check(
-    ["est.margin.target", "est.unbalanced.band", "est.addons.default"].includes(
-      code,
-    ),
+    [
+      "est.margin.target",
+      "est.unbalanced.band",
+      "est.gst.treatment",
+      "est.addons.default",
+    ].includes(code),
   );
   if (code === "est.addons.default")
     check(
@@ -28,6 +31,8 @@ export function setDefaults(s, code, value) {
         addons.every((k) => integer(value[k], 0, 100000)) &&
         Object.keys(value).every((k) => addons.includes(k)),
     );
+  else if (code === "est.gst.treatment")
+    check(["CREDIT", "LOAD"].includes(value), 422, "Choose a GST treatment");
   else check(integer(value, 0, 100000));
   return s.save(
     "est_settings",

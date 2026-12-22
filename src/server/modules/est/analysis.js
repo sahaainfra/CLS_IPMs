@@ -322,7 +322,7 @@ export function builder(g, id, b, action, key) {
     }
   }
   const library = catalogue(g, p, day).filter((x) => x.projectId === p);
-  const gstTreatment = saved ? r.gst_treatment : b.gstTreatment || "CREDIT";
+  const gstTreatment = saved ? r.gst_treatment : b.gstTreatment || setting(s,"est.gst.treatment")?.value || "CREDIT";
   const lines =
     start && !b.template
       ? []

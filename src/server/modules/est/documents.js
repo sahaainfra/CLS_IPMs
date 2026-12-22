@@ -1,3 +1,4 @@
+import { wbsRefFor } from "../../../client/modules/est/wbsRef.js";
 import { setting } from "./settings.js";
 import { reviewData } from "./review.js";
 import { check, valid } from "../eng/validators.js";
@@ -43,6 +44,7 @@ export function terms(g, b, existing) {
     ...(!existing
       ? {
           profileVersion: profile?.version || 0,
+          gstTreatment: setting(g.s, "est.gst.treatment")?.value || "CREDIT",
           profit: profile?.value.profit || 0,
         }
       : {}),
@@ -295,7 +297,25 @@ export function revise(g, b, action, key) {
     check(["check", "add"].includes(b.action), 422, "Select an import step");
     if (b.action === "check")
       return { count: rows.length, subtotal: subtotal(rows) };
-    const code = "BOQ-" + changes.revision;
+    const code = Array.from({ length: 99 }, (_, i) =>
+      String(i + 1).padStart(2, "0"),
+    ).find((code) => !r.sections.some((section) => section.code === code));
+    check(code, 422, "No free BOQ section");
+    const used = new Set(lines.map((i) => i.wbs_code));
+    for (const [index, item] of rows.entries()) {
+      let position = index + 1;
+      const ref = () =>
+        wbsRefFor(p, { section: code, code: item.code, position });
+      let wbs = ref();
+      while (wbs.word === "Check" && used.has(wbs.code)) {
+        position++;
+        wbs = ref();
+      }
+      check(!used.has(wbs.code), 422, "Duplicate WBS code");
+      used.add(wbs.code);
+      item.wbs_code = wbs.code;
+      item.position = lines.length + index + 1;
+    }
     const section_id = s.save("est_sections", {
       project_id: p,
       estimate_id: r.id,

@@ -49,7 +49,7 @@ for (const key of Object.values(reportPermissions))
 assert.deepEqual(baseline["core.report.downloads"], ["SYSADM"]);
 assert.equal(
   db.prepare("SELECT count(*) n FROM core_signoff_chains").get().n,
-  9,
+  11,
 );
 const roles = new Set(
   db
@@ -93,6 +93,8 @@ expected.add("get /plant/register");
 import {energyRoutes} from "../src/server/modules/rmc/powerRoutes.js";
 for(const [method,path] of energyRoutes)expected.add(method+" "+path);
 for(const path of reportPaths)expected.add("get "+path);
+import {catalog as estimateReports} from "../src/server/modules/est/reportCatalog.js";
+for(const entry of estimateReports) for(const key of entry.permissions) assert.ok(Object.hasOwn(baseline,key),key);
 import {pricingRoutes} from "../src/server/modules/est/pricingRoutes.js";
 for(const [method,path,...keys] of pricingRoutes()){
  for(const key of keys)assert.ok(Object.hasOwn(baseline,key),key);

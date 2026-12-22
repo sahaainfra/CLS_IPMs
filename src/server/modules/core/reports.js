@@ -1,3 +1,6 @@
+import {estimatePermissions,catalog as estimateCatalog,permitted as mayReport} from "../est/reportCatalog.js";
+import {estimateReport} from "../est/reports.js";
+import {dashboardScope as estimateScope} from "../est/home.js";
 import {bplantPermissions} from "../rmc/reportCatalog.js";
 import {batchReport} from "../rmc/reports.js";
 import {rmcReports} from "../../../shared/rmcPages.js";
@@ -24,7 +27,7 @@ import { transaction } from "../../platform/db/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
 import { isEnabled } from "./flags.js";
-import { reportEntries } from "../../../shared/reportSignOff.js";
+import { reportEntries, estimateEntries } from "../../../shared/reportSignOff.js";
 import { validProject } from "../../../shared/numbering.js";
 
 export function letterhead(db, companyId) {
@@ -69,7 +72,7 @@ function chains(db, companyId) {
           designations: roles.map((code) =>
             [code]
               .flat()
-              .map((c) => (r.report_key==="bplant"&&({BPIC:"Batching Plant In-charge",PLANTMGR:"Plant Manager",DIR:"Director"})[c])||(r.report_key==="plant"&&({PMSUP:"Plant & Machinery Supervisor",PLANTMGR:"Plant & Equipment Manager"})[c])||names.get(c))
+              .map((c) => (["estimate","rates"].includes(r.report_key)&&c==="EST"&&"Estimation Engineer")||(r.report_key==="bplant"&&({BPIC:"Batching Plant In-charge",PLANTMGR:"Plant Manager",DIR:"Director"})[c])||(r.report_key==="plant"&&({PMSUP:"Plant & Machinery Supervisor",PLANTMGR:"Plant & Equipment Manager"})[c])||names.get(c))
               .join(" or "),
           ),
         },
@@ -77,7 +80,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
+export const reportPermissions = {...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -117,6 +120,10 @@ export function reports(deps, actor) {
       can({ ...actor, roles: [r] }, "core.report.downloads"),
   );
   function allowed(key, project) {
+    if(Object.hasOwn(estimatePermissions,key)){
+      const scope=estimateScope(deps,actor,project||"all");
+      check(mayReport(scope,estimateCatalog.find(r=>r.key===key)),403,"Report access denied");
+    }
     if(Object.hasOwn(rmcReports,key))rmcScope(deps,actor,key.slice(4),project||"all");
     if (key === "rmc-dashboard") check(["ff.rmc.register","ff.rmc.p2002"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
     if (key === "est-dashboard") check(["ff.est.register","ff.mdm.register","ff.est.p0901"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
@@ -213,6 +220,14 @@ export function reports(deps, actor) {
         check(prev.fingerprint === fingerprint, 409, "Request key reused");
         return JSON.parse(prev.result_json);
       }
+      let estimate;
+      if(Object.hasOwn(estimatePermissions,reportKey)){
+        check(filters && typeof filters==="object",422,"Choose report filters");
+        estimate=estimateReport(deps,actor,reportKey,{...filters,projectId:project||"all"});
+        check(estimate.digest===filters.digest&&rowCount===estimate.rows.length,409,"Report changed, refresh before printing");
+        check(docId===estimate.single?.docId&&docType===estimate.single?.docType,403,"Approval mismatch");
+        check(date===estimate.to.slice(0,7)&&period===estimate.from+" – "+estimate.to,422,"Check the report period");
+      }
       const bplant=Object.hasOwn(bplantPermissions,reportKey);
       if(bplant){
         check(filters&&typeof filters==="object",422,"Choose report filters");
@@ -257,7 +272,7 @@ export function reports(deps, actor) {
       let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
-          project && (pay || rowCount === 1),
+          (project || estimate?.single) && (estimate?.single || pay || rowCount === 1),
           422,
           "A single document needs one project and row",
         );
@@ -267,10 +282,10 @@ export function reports(deps, actor) {
           "Register reports have no document approval",
         );
         history = workflow(deps).signoff(actor, { docType, docId });
-        check(history.projectId === project, 403, "Document outside project");
+        check(history.projectId === (estimate?.single?.projectId||project), 403, "Document outside project");
       }
       const chain = applyVersions(deps, actor, chains(db, companyId))[
-        bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample", "proj-boq"].includes(reportKey)
+        estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample", "proj-boq"].includes(reportKey)
           ? "projects"
           : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
@@ -293,10 +308,12 @@ export function reports(deps, actor) {
       }
       if(reportKey==="item-card"&&history?.authorisedBy&&!history.approvedBy.length)
         history={...history,approvedBy:[history.authorisedBy],authorisedBy:null};
-      const signOff = reportEntries(
+      const designations=[...chain.designations];
+      if(estimate?.projectAnalysis&&chain.roles[1]==="COMMGR")designations[1]="Project Manager";
+      const signOff=estimate?estimateEntries(history,designations,estimate.projectAnalysis):reportEntries(
         { ...actor, designation:signoffTitle(db,companyId,userId,project,actor.designation),at: generatedAt },
         history,
-        chain.designations,
+        designations,
       );
       if(plant||bplant) {
         for(const [i,box] of signOff.entries()){

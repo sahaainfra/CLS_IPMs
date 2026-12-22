@@ -22,3 +22,26 @@ export function reportEntries(generator, history, designations) {
     source: i === 0 ? "session" : entries.length ? "history" : "role",
   }));
 }
+
+// Estimates only identify the maker from the submitted document. A sole
+// project reviewer belongs in the second box even on a one-step workflow.
+export function estimateEntries(history, designations, projectAnalysis) {
+  if (!history || history.status !== "APPROVED")
+    return labels.map((role, i) => ({
+      role,
+      name: "",
+      at: "",
+      designation: designations[i],
+      source: "role",
+    }));
+  if (projectAnalysis && history.authorisedBy && !history.approvedBy.length)
+    history = {
+      ...history,
+      approvedBy: [history.authorisedBy],
+      authorisedBy: null,
+    };
+  const entries = reportEntries(history.generatedBy, history, designations);
+  entries[0].designation = designations[0];
+  entries[0].source = "history";
+  return entries;
+}

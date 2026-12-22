@@ -21,7 +21,7 @@ function WorkflowReport({ report }) {
       report={{
         ...report,
         approved: data.status === "APPROVED",
-        signOff: protocolSignOff(data, report),
+        signOff: report.previewSignOff?.(data) ?? protocolSignOff(data, report),
       }}
     />
   );
@@ -65,7 +65,7 @@ function ReportBody({ report }) {
       {report.printSettings?.footerText && (
         <p>{report.printSettings.footerText}</p>
       )}
-      <DownloadButtons report={report} t={report.t} />
+      {!report.previewOnly && <DownloadButtons report={report} t={report.t} />}
     </div>
   );
 }

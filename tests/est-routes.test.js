@@ -220,6 +220,11 @@ test("Create, edit, check and add BOQ, approve estimate, review, submit discount
   await sign("EST_ESTIMATE", id);
   const item = await record();
   assert.equal(item.state, "RELEASED");
+  assert.ok(
+    (await get("proj/projects" + q))[0].wbs.some(
+      (w) => w.code === "LVR-A.01.001",
+    ),
+  );
   const query = q + "&id=" + id;
   const v = await get("est/review" + query);
   const review = {

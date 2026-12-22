@@ -1,0 +1,148 @@
+.frame .estimateReports .reportSwitch {
+  flex-direction: row;
+  align-self: flex-start;
+  max-width: 100%;
+}
+.frame .estimateReports .reportSwitch button {
+  min-height: 44px;
+  padding-inline: var(--panel-inset);
+}
+.estimateReports .reportActions,
+.estimateReports .reportCheck {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.estimateReports .reportFilters,
+.estimateReports .reportTiles,
+.estimateReports .reportWorkspace,
+.estimateReports .reportIndex {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+  align-items: start;
+}
+.estimateReports .reportTiles,
+.estimateReports .reportFilters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+}
+.estimateReports .reportFilters label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 4px;
+}
+.estimateReports .reportFilters select {
+  width: 100%;
+  min-width: 0;
+}
+.estimateReports :is(select, button, summary, .reportCheck) {
+  min-height: 44px;
+}
+.estimateReports .reportCheck {
+  cursor: pointer;
+  min-width: 44px;
+  flex-direction: row;
+}
+.estimateReports .reportCheck input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  accent-color: var(--primary);
+}
+.estimateReports .reportTiles button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--panel-inset);
+  gap: 6px;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.35;
+  height: auto;
+}
+.estimateReports .reportTiles strong {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.estimateReports .reportWorkspace {
+  grid-template-columns: minmax(300px, 32%) minmax(0, 1fr);
+}
+.estimateReports summary {
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.5;
+  padding-block: 10px;
+}
+.estimateReports .reportCard {
+  border-top: 1px solid var(--line);
+  padding-block: 8px;
+}
+.estimateReports .pickReport {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  height: auto;
+}
+.estimateReports [aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px currentColor;
+  font-weight: 700;
+}
+.estimateReports .reportActions {
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.estimateReports .reportActions button {
+  padding-inline: 8px;
+  gap: 4px;
+}
+.estimateReports #estimatePreview {
+  scroll-margin-top: 100px;
+  min-width: 0;
+}
+.estimateReports .reportDesktop {
+  min-width: 0;
+}
+.estimateReports .reportScroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.estimateReports .reportScroll table {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  width: 100%;
+  font-size: 0.9rem;
+}
+.estimateReports .reportScroll :is(th, td) {
+  padding: var(--section-gap) 5px;
+}
+.estimateReports .reportScroll tfoot {
+  font-weight: 700;
+}
+.estimateReports .reportMobile {
+  display: none;
+}
+@media (max-width: 900px) {
+  .estimateReports .reportWorkspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .estimateReports .reportTiles,
+  .estimateReports .reportFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+@media (max-width: 767px) {
+  .estimateReports .reportDesktop {
+    display: none;
+  }
+  .estimateReports .reportMobile {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

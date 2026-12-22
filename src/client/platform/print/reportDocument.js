@@ -71,6 +71,11 @@ export function display(value, type) {
       })
       .replaceAll(" ", "-");
   return typeof value === "number"
-    ? value.toLocaleString("en-IN")
+    ? value.toLocaleString(
+        "en-IN",
+        type === "money"
+          ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+          : undefined,
+      )
     : String(value);
 }

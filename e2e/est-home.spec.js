@@ -37,14 +37,14 @@ async function review(page, w, name = "") {
       );
     expect(clipped).toEqual([]);
   }
-  if (process.env.EST_SHOTS && name) {
+  if ((process.env.EST_MODULE_SHOTS || process.env.EST_SHOTS) && name) {
     if (name === "home") await page.evaluate(() => window.scrollTo(0, 0));
     else
       await page
         .locator(name === "chart" ? ".setupChart" : ".detail:visible")
         .evaluate((el) => el.scrollIntoView({ block: "center" }));
     await page.screenshot({
-      path: "audit-reports/fresh-ui/09-est/" + name + "-" + w + ".png",
+      path: (process.env.EST_MODULE_SHOTS ? "audit-reports/fresh-ui/09-est/109-dashboard-" : "audit-reports/fresh-ui/09-est/") + name + "-" + w + ".png",
     });
   }
 }
@@ -165,6 +165,10 @@ everySize("Estimates dashboard", async (page, w) => {
       for (const code of ["CURING", "CEM-00019", "FE550D", "ITM-06000"])
         await expect(rates.filter({ hasText: code })).toHaveCount(1);
     }
+    const source=await page.request.get("/api/v1/est/rate-sources?projectId=all");
+    const records=(await source.json()).data.rows.filter(r=>r.tab===tab);
+    expect(records.length).toBeGreaterThan(0);
+    await expect(page.locator(".rmcRegister article")).toHaveCount(records.length);
     expect(page.url()).toContain("tab=" + tab);
     await page.goto(home);
   }
