@@ -85,6 +85,7 @@ export const reportPermissions = {...bplantPermissions,...rmcReports,...plantPer
   "plant-utilisation":"plant.register.view",
   "rmc-dashboard":"rmc.register.view",
   "est-dashboard":"est.estimate.view",
+  "proj-dashboard":"proj.project.view",
   "plant-dashboard":"plant.register.view",
   "admin-dashboard":"admin.super.view",
   "hr-dashboard":"hr.employee.view","core-dashboard":"core.settings.view","iam-dashboard":"iam.user.view","turnaround":"workflow.protocol.view",
@@ -118,6 +119,7 @@ export function reports(deps, actor) {
     if(Object.hasOwn(rmcReports,key))rmcScope(deps,actor,key.slice(4),project||"all");
     if (key === "rmc-dashboard") check(["ff.rmc.register","ff.rmc.p2002"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
     if (key === "est-dashboard") check(["ff.est.register","ff.mdm.register","ff.est.p0901"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
+    if (key === "proj-dashboard") check(isEnabled(db,"ff.proj.p1004",config.mode,companyId),404,"Dashboard disabled");
     if (key === "plant-dashboard") check(["ff.plant.register","ff.plant.p1701"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
     if (Object.hasOwn(itemPermissions,key)||key === "mdm-dashboard") check(isEnabled(db, "ff.mdm.p0603", config.mode, companyId),404,"Dashboard disabled");
     check(

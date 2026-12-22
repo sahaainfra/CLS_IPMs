@@ -48,3 +48,4 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.est.p0901 | Estimates home, rates for analysis, commercial settings, BOQ import and pricing, cost build-up, filtered lists, resource mix, draft creation, re-pricing, file targets and snapshot. Requires ff.est.register and ff.mdm.register | OFF | ON | ON | ON | OFF | OFF |
 | ff.est.p0902 | Estimate quantity take-offs, bar bending schedules, revision and material reports | OFF | ON | ON | ON | OFF | OFF |
 | ff.est.p0903 | Estimate review evidence, director bid and price finalisation | OFF | ON | ON | ON | OFF | OFF |
+| ff.proj.p1004 | Projects home, portfolio, setup, awards, commercial baseline, WBS, locations, work packages, BOQ versions and milestone tracking | OFF | ON | ON | ON | OFF | OFF |

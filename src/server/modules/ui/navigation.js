@@ -1,3 +1,4 @@
+import {projectPages} from "../../../shared/projectPages.js";
 import {linkedPeople} from "../pay/slips.js";
 import { captureOptions } from "../core/files/captures.js";
 import { phoneSlots } from "./phone.js";
@@ -81,6 +82,7 @@ export function workspace(deps, actor, projectId) {
     if (account) account.name = actor.language === "te" ? "ఖాతా వివరాలు" : "Account details";
   }
   if(actor.language==="te")for(const e of entries)e.name=({
+    ...Object.fromEntries(projectPages.map(p=>[p.path,p.te])),
     ...Object.fromEntries([...operations,...fleetPages].map(p=>[p.path,p.te])),
     "/plant/reports":"యంత్రాల నివేదికలు",
     "/est/import":"క్లయింట్ బీఓక్యూ దిగుమతి",

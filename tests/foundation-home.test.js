@@ -148,19 +148,19 @@ test("both routes enforce session, project and query validation", async () => {
     assert.ok((data.items ?? data.work).every((r) => r.project === "LVR-A"));
   }
 });
-test("launchpad totals follow the same projects and visibility as personal work", async () => {
+test("launchpad project counts use scoped dashboard work", async () => {
   const headers = await signIn(pd.user);
   for (const [projectId, open, late] of [
-    ["all", 2, 1],
-    ["LVR-A", 1, 0],
-    ["NH44-B", 1, 1],
+    ["all", 4, 1],
+    ["LVR-A", 2, 0],
+    ["NH44-B", 2, 1],
   ]) {
     const response = await fetch(base + "ui/launchpad?projectId=" + projectId, {
       headers,
     });
     assert.equal(response.status, 200);
     const { data } = await response.json();
-    const projects = data.modules.find((m) => m.path === "/projects");
+    const projects = data.modules.find((m) => m.path === "/proj/home");
     assert.equal(projects.open, open);
     assert.equal(projects.late, late);
     assert.ok(!data.modules.some((m) => m.path === "/inventory"));

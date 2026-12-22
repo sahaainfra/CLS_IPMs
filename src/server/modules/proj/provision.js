@@ -1,0 +1,214 @@
+import { can } from "../../platform/authz/index.js";
+import { workflow } from "../../platform/workflow/service.js";
+import { store } from "../updates/store.js";
+import { isEnabled } from "../core/flags.js";
+import { check, valid } from "../eng/validators.js";
+import {
+  documentPage,
+  projectFlag,
+  projectLink,
+  projectPage,
+} from "../../../shared/projectPages.js";
+import { parseProjectId } from "../../platform/widgets/home.js";
+
+export const writers = {
+  SETUP: "proj.project.create",
+  AWARD: "proj.project.create",
+  PACK: "proj.baseline_pack.create",
+  VERSION: "proj.version.create",
+  WBS: "proj.wbs.create",
+  SITE: "proj.wbs.create",
+  PACKAGE: "proj.wbs.create",
+  MILESTONE: "proj.milestone.create",
+  CHANGE: "proj.milestone.create",
+  RISK: "proj.milestone.create",
+};
+export const enabled = (deps, company) =>
+  isEnabled(deps.db, projectFlag, deps.config.mode, company);
+export function access(deps, actor, key, projectId = "all", write = false) {
+  check(actor?.userId, 401, "Sign in required");
+  check(enabled(deps, actor.companyId), 404, "Projects disabled");
+  const s = store(deps, actor),
+    page = projectPage(key);
+  parseProjectId(projectId);
+  check(!write || projectId !== "all", 422, "Choose one project");
+  const projects = s
+    .all(
+      "SELECT * FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
+      s.c,
+    )
+    .filter(
+      ({ code }) =>
+        (projectId === "all" || code === projectId) &&
+        can(actor, page.permission, { projectId: code }) &&
+        (!write || can(actor, writers[page.kind], { projectId: code })),
+    );
+  check(projects.length, 403, "Project access denied");
+  return { deps, actor, s, page, projects, projectId };
+}
+export function rows(s, table, code) {
+  return s.all(
+    "SELECT * FROM " +
+      table +
+      " WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY created_at,id",
+    s.c,
+    code,
+  );
+}
+export function own(g, table, id) {
+  check(valid(id), 422, "Choose a record");
+  const row = g.s.find(table, id);
+  check(
+    row && row.project_id === g.projectId,
+    422,
+    "Check the project reference",
+  );
+  return row;
+}
+export function track(s, r) {
+  if (!r.featured) return;
+  s.assign(
+    r.id,
+    r.owner_id,
+    r.project_id,
+    "proj",
+    r.title,
+    r.reference,
+    r.due_on,
+    projectLink(r),
+    documentPage(r.kind).permission,
+  );
+  if (
+    ["DONE", "CLOSED"].includes(r.progress_state) ||
+    ["REJECTED", "WITHDRAWN"].includes(r.state) ||
+    (r.kind === "CHANGE" && r.state === "APPROVED")
+  )
+    s.finish(r.id);
+}
+export function setProgress(s, project, values) {
+  const { asOf, planned, billed, weightMilli, done } = values;
+  const previous = rows(s, "proj_progress", project.code)[0];
+  s.save(
+    "proj_progress",
+    {
+      project_id: project.code,
+      as_of: asOf,
+      planned,
+      billed,
+      weight_milli: weightMilli,
+    },
+    previous,
+  );
+  if (project.done !== done) s.save("proj_projects", { done }, project);
+}
+function applySetup(s, r) {
+  const project = s.one(
+    "SELECT * FROM proj_projects WHERE company_id=? AND code=? AND deleted_at IS NULL",
+    s.c,
+    r.project_id,
+  );
+  const inputs = JSON.parse(r.setup);
+  const prev = rows(s, "proj_progress", r.project_id)[0];
+  check(
+    inputs.progressVersion === (prev?.version ?? 0) &&
+      inputs.projectVersion === project.version,
+    409,
+    "Project has changed",
+  );
+  setProgress(s, project, inputs);
+}
+export function withProjects(deps) {
+  const resolver = (kind) => ({
+    chain: kind === "CHANGE" ? "PLAN_LIGHT" : "STANDARD_PROJECT_NO_MONEY",
+    canView(a, id, projectId) {
+      const r = store(deps, a).find("proj_records", id);
+      return (
+        r?.kind === kind &&
+        r.project_id === projectId &&
+        enabled(deps, a.companyId) &&
+        can(a, documentPage(kind).permission, { projectId })
+      );
+    },
+    details(d) {
+      const r = store(deps, { companyId: d.company_id }).find(
+        "proj_records",
+        d.doc_id,
+      );
+      return {
+        project: [
+          r.reference,
+          r.title,
+          r.description,
+          r.due_on,
+          r.amount_paise == null ? "" : (r.amount_paise / 100).toFixed(2),
+        ],
+      };
+    },
+    onDecision(a, d) {
+      const s = store(deps, a),
+        r = s.find("proj_records", d.doc_id);
+      if (d.status === r.state) return;
+      if (d.status === "APPROVED" && kind === "SETUP") applySetup(s, r);
+      s.save("proj_records", { state: d.status }, r);
+      track(s, { ...r, state: d.status });
+    },
+  });
+  const kinds = Object.keys(writers).filter(
+    (k) => !["SITE", "WBS"].includes(k),
+  );
+  return {
+    ...deps,
+    workflowResolvers: {
+      ...deps.workflowResolvers,
+      ...Object.fromEntries(kinds.map((k) => ["PROJ_" + k, resolver(k)])),
+    },
+  };
+}
+export function decision(g, b, key, session) {
+  const r = own(g, "proj_records", b.id);
+  check(g.page.kind === r.kind, 422, "Incorrect document");
+  check(Number.isInteger(b.version), 422, "Supply the record version");
+  check(b.version === r.version, 409, "Record changed");
+  const f = workflow(g.deps),
+    docType = "PROJ_" + r.kind,
+    docId = r.id;
+  if (b.action === "submit") {
+    check(
+      can(g.actor, writers[r.kind], { projectId: g.projectId }) &&
+        r.created_by === g.s.me,
+      403,
+      "Only the maker can submit",
+    );
+    check(["DRAFT", "RETURNED"].includes(r.state), 409, "Already submitted");
+    if (r.state === "DRAFT")
+      return f.submit(
+        g.actor,
+        {
+          projectId: r.project_id,
+          docType,
+          docId,
+          docNo: r.reference,
+          amount: r.amount_paise ?? 0,
+        },
+        key,
+      );
+    const p = f.protocol(g.actor, { docType, docId });
+    return f.transition(g.actor, p.instanceId, "resubmit", {}, key, session);
+  }
+  check(
+    ["approve", "return", "reject"].includes(b.action),
+    422,
+    "Choose an action",
+  );
+  check(r.state === "SUBMITTED", 409, "Document is not pending");
+  const p = f.protocol(g.actor, { docType, docId });
+  check(p.canAct.includes(b.action), 403, "Approval denied");
+  return f.transition(
+    g.actor,
+    p.taskId,
+    "act",
+    { action: b.action, comment: b.comment ?? "" },
+    key,
+    session,
+  );
+}

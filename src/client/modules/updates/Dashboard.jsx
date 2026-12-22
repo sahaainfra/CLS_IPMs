@@ -161,11 +161,12 @@ export function Overview({ data, config, route, top = false }) {
   );
   const a = s.approvals,
     b = s.changes;
+  const metric = (key, n) => config.formatMetric?.(key, n) ?? n;
   const summary = [
     ...data.tiles.map((x, i) => [
       labels[i],
-      x.value +
-        (x.compare ? " · " + x.compare.word + " " + x.compare.change : ""),
+      metric(x.key, x.value) +
+        (x.compare ? " · " + x.compare.word + " " + metric(x.key, x.compare.change) : ""),
     ]),
     ...(s.alerts || []).map((r) => [t("Alerts"), r.title]),
     ...Object.entries(a || {}).map(([k, n]) => [
@@ -226,7 +227,7 @@ export function Overview({ data, config, route, top = false }) {
           {data.tiles.map((x, i) => (
             <div className="entry" key={x.key}>
               <b>
-                {labels[i]} · {x.value.toLocaleString("en-IN")}
+                {labels[i]} · {metric(x.key, x.value).toLocaleString("en-IN")}
               </b>
               {config.text ? t(x.formula) : x.formula} · {x.filter?.projects.join(", ")}
             </div>

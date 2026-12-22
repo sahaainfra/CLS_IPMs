@@ -348,9 +348,9 @@ export function closeSummary(deps, a, codes, mod) {
   const { one, all, c, me, option } = store(deps, a);
   const day = today(deps);
   const out = {};
-  // Machinery readers can see the status of their own projects, without board access.
-  const dedicated = mod === "plant" || mod === "rmc";
-  const permission = dedicated ? mod + ".register.view" : "core.misclose.view";
+  // Module readers can see the status of their own projects, without board access.
+  const dedicated = ["plant", "rmc", "proj"].includes(mod);
+  const permission = mod === "proj" ? "proj.project.view" : dedicated ? mod + ".register.view" : "core.misclose.view";
   if (
     option("ui.opt.dash_close") &&
     isEnabled(deps.db, "ff.core.p0104", deps.config.mode, c) &&

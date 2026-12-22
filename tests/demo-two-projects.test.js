@@ -63,7 +63,11 @@ test("two-project fixture refuses unsafe environments and replays without writes
   );
   for (const [table, n, auditCount = n] of [
     ["proj_projects", 2],
-    ["proj_wbs", 5],
+    ["proj_wbs", 5, 7],
+    ["proj_wbs_details", 2],
+    ["proj_records", 22, 39],
+    ["proj_boq_lines", 10],
+    ["proj_progress", 2],
     ["proj_sites", 2],
     ["proj_stores", 2],
     ["hr_people", 498],
@@ -97,7 +101,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues", 243],
+    ["core_number_issues", 247], // Includes four BOQ versions
     ["mdm_items", 6420, 6433],
     ["mdm_work", 25],
     ["pay_statement_details", 100],
@@ -1245,4 +1249,19 @@ assert.equal(ra.state,"RELEASED");
 assert.equal(a.rows.find(r=>r.source_code==="EST-0012").selling_paise,147850000000);
 assert.equal(b.rows.find(r=>r.source_code==="EX-4").analyses,3);
 assert.equal(seedTwoProjects(db,env),0);
+});
+
+test("Projects seed imports all six assignments once and refuses non-demo environments",async(t)=>{
+ const {seedProjRows}=await import("../seeds/demo/proj.js");
+ const db=setup(t), config=loadConfig(env);
+ assert.throws(()=>seedProjRows(db,{...config,demo:false}));
+ assert.throws(()=>seedProjRows(db,{...config,mode:"production"}));
+ seedTwoProjects(db,env);
+ const data=db.prepare("SELECT r.reference, r.owner_id, i.user_id FROM proj_records r JOIN ui_work_items i ON r.id=i.id AND r.project_id=i.project_id AND r.company_id=i.company_id WHERE r.featured=1 ORDER BY r.reference").all();
+ assert.deepEqual(data.map(r=>r.reference),["CR-07","M-09","M-11","M-14","M-15","R-04"]);
+ assert.ok(data.every(r=>r.owner_id===r.user_id));
+ assert.equal(seedProjRows(db,config),0);
+ db.prepare("UPDATE proj_projects SET done=63 WHERE code='LVR-A'").run();
+ assert.equal(seedTwoProjects(db,env),0);
+ assert.equal(db.prepare("SELECT done FROM proj_projects WHERE code='LVR-A'").get().done,63);
 });

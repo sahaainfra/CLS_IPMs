@@ -1,0 +1,202 @@
+import { runClose } from "../updates/close.js";
+import { isEnabled } from "../core/flags.js";
+import { buildHome } from "../../platform/widgets/home.js";
+import { can } from "../../platform/authz/index.js";
+import {
+  projectLink,
+  steps,
+  documentPage,
+} from "../../../shared/projectPages.js";
+import { today } from "../updates/store.js";
+import { access, rows } from "./provision.js";
+
+const tiles = [
+  ["done", "Work done weighted by each project’s work units", "projects"],
+  ["contract", "Sum of contract values in scope", "projects"],
+  ["month", "Milestones due in each project's reporting month", "milestones"],
+  ["late", "Open milestones overdue on the reporting date", "milestones"],
+];
+export function progress(g, p) {
+  const r = rows(g.s, "proj_progress", p.code)[0];
+  return {
+    projectId: p.code,
+    name: p.name,
+    asOf: r?.as_of ?? today(g.deps),
+    done: p.done,
+    planned: r?.planned ?? null,
+    billed: r?.billed ?? null,
+    weightMilli: r?.weight_milli ?? 1000,
+    contract: p.value_paise,
+  };
+}
+export function operational(g, p) {
+  const report = progress(g, p);
+  const items = rows(g.s, "proj_records", p.code).filter((r) =>
+    ["MILESTONE", "RISK", "CHANGE"].includes(r.kind),
+  );
+  const instances = new Map(
+    g.s
+      .all(
+        "SELECT doc_id,status FROM wf_instances WHERE company_id=? AND project_id=? AND doc_type LIKE 'PROJ_%' AND deleted_at IS NULL",
+        g.s.c,
+        p.code,
+      )
+      .map((i) => [i.doc_id, i.status]),
+  );
+  const work = items.map((r) => {
+    const approval = instances.get(r.id);
+    const done =
+      ["DONE", "CLOSED"].includes(r.progress_state) ||
+      (approval === "APPROVED" && r.kind === "CHANGE") ||
+      ["REJECTED", "WITHDRAWN"].includes(approval);
+    const daysLate = Math.max(
+      0,
+      (Date.parse(report.asOf) - Date.parse(r.due_on)) / 86400000,
+    );
+    const status = done
+      ? "Done"
+      : approval === "SUBMITTED" || r.state === "DRAFT"
+        ? "Progress"
+        : daysLate > 0
+          ? "Late"
+          : r.progress_state === "WAITING"
+            ? "Waiting"
+            : "Progress";
+    return {
+      id: r.id,
+      project: p.code,
+      projectId: p.code,
+      owner: g.s.person(r.owner_id)?.name,
+      title: r.title,
+      kind: r.kind,
+      reference: r.reference,
+      category: r.category,
+      due: r.due_on,
+      status,
+      daysLate: status === "Late" ? daysLate : 0,
+      label: status === "Progress" ? "In progress" : status,
+      stepBar: { steps, at: r.stage },
+      approval: approval ?? null,
+      link: projectLink(r),
+      permission: documentPage(r.kind).permission,
+      featured: !!r.featured,
+      state:
+        status === "Late"
+          ? daysLate + (daysLate === 1 ? " day late" : " days late")
+          : r.description,
+    };
+  });
+  const milestones = work.filter(
+    (r) =>
+      r.kind === "MILESTONE" &&
+      (r.approval === "APPROVED" ||
+        (!r.approval && items.find((i) => i.id === r.id).state === "ACTIVE")),
+  );
+  const month = milestones.filter(
+    (r) => r.due.slice(0, 7) === report.asOf.slice(0, 7),
+  );
+  const late = milestones.filter((r) => r.status === "Late");
+  return { report, work, month, late };
+}
+export function projectHome(deps, actor, projectId = "all", launch = false) {
+  const g = access(deps, actor, "home");
+  if (
+    !launch &&
+    g.s.option("ui.opt.dash_close") &&
+    isEnabled(deps.db, "ff.core.p0104", deps.config.mode, g.s.c)
+  )
+    runClose(deps, { companyId: g.s.c, userId: "scheduler" });
+  return buildHome(actor, {
+    module: "proj",
+    projectId,
+    deps: launch ? undefined : deps,
+    sections: {
+      permission: "proj.project.view",
+      projects: g.projects.map(({ code, name }) => ({ code, name })),
+      clock: deps.clock,
+      load({ projects }) {
+        const groups = projects.map((p) =>
+          operational(
+            g,
+            g.projects.find((r) => r.code === p.code),
+          ),
+        );
+        const work = groups.flatMap((group) =>
+          group.work
+            .filter((r) => r.featured)
+            .sort(
+              (a, b) =>
+                Number(b.kind === "MILESTONE") -
+                  Number(a.kind === "MILESTONE") ||
+                a.reference.localeCompare(b.reference, "en", { numeric: true }),
+            ),
+        );
+        const byProject = Object.fromEntries(
+          projects.map((p) => {
+            const local = work.filter((r) => r.project === p.code);
+            return [
+              p.code,
+              {
+                open: local.filter((r) => r.status !== "Done").length,
+                late: local.filter((r) => r.status === "Late").length,
+              },
+            ];
+          }),
+        );
+        const extra = {
+          byProject,
+          available: g.projects.map(({ code, name }) => ({ code, name })),
+          reportingDays: [...new Set(groups.map((g) => g.report.asOf))],
+          canCreate: projects.some((p) =>
+            can(actor, "proj.milestone.create", { projectId: p.code }),
+          ),
+        };
+        if (launch) return { extra };
+        const weight = groups.reduce((n, g) => n + g.report.weightMilli, 0);
+        return {
+          extra,
+          work,
+          tiles: tiles.map(([key, formula, page]) => {
+            const values = groups.map((g) => g.report[key] ?? g[key].length);
+            const value =
+              key === "done"
+                ? Math.round(
+                    groups.reduce(
+                      (n, g) => n + g.report.done * g.report.weightMilli,
+                      0,
+                    ) / weight,
+                  )
+                : values.reduce((a, b) => a + b, 0);
+            return {
+              key,
+              value,
+              values,
+              formula,
+              permission: "proj.project.view",
+              link:
+                "/proj/" +
+                page +
+                "?" +
+                new URLSearchParams({ project: projectId, q: key }),
+            };
+          }),
+          chips: ["all", "late", "waiting", "done"].map((key) => ({
+            key,
+            count: work.filter(
+              (r) => key === "all" || r.status.toLowerCase() === key,
+            ).length,
+          })),
+          chart: {
+            titleKey: "Work done against plan (%)",
+            maximum: 100,
+            data: [
+              ["Planned", "planned"],
+              ["Actual", "done"],
+              ["Billed", "billed"],
+            ].map(([name, key]) => [name, ...groups.map((g) => g.report[key])]),
+          },
+        };
+      },
+    },
+  });
+}

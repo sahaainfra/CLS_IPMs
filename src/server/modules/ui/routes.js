@@ -1,3 +1,4 @@
+import {projectHome} from "../proj/home.js";
 import {estHome} from "../est/home.js";
 import {siteSummary} from "../rmc/reads.js";
 import {can} from "../../platform/authz/index.js";
@@ -28,6 +29,7 @@ export function mountHome(api, deps, prefix) {
           [homePath, "company", coreHome],
           ["/iam/home", "iam", iamHome],
           [hrHomePath, "hr", hrHome],
+          ["/proj/home","proj",(d,a,p)=>projectHome(d,a,p,true)],
           ["/est/home","est",(d,a,p)=>estHome(d,a,p,true)],
           ["/rmc/home","rmc",(d,a,p)=>can(a,"rmc.register.view",{projectId:p==="all"?undefined:p})?rmcHome(d,a,p,true):siteSummary(d,a,p)],
           ["/plant/home","plant",(d,a,p)=>plantHome(d,a,p,true)],

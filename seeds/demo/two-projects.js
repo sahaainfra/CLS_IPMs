@@ -1,3 +1,5 @@
+import {seedProjRows} from "./proj.js";
+export {seedProjRows};
 import {seedEstRows} from "./est.js";
 import {seedRmcRows} from "./rmc.js";
 import { payrollPeriods } from "./pay.js";
@@ -438,7 +440,7 @@ import {seedReportRows} from "./pay-reports.js";
 import {seedMdmRows} from "./mdm.js";
 import {seedPlantRows} from "./plant.js";
 export {seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows};
-export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows];
+export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows];
 export function seedTwoProjects(db, env = process.env,fileRoot=undefined) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");
@@ -465,6 +467,10 @@ export function seedTwoProjects(db, env = process.env,fileRoot=undefined) {
         .get("CLS:sravani.t"),
     );
     for (const p of projects) {
+      // Approved progress and WBS edits belong to the live project after initial provision.
+      if (db.prepare(
+        "SELECT p.id FROM proj_projects p JOIN proj_records r ON r.company_id=p.company_id AND r.project_id=p.code WHERE p.company_id=? AND p.code=? AND p.deleted_at IS NULL AND r.reference='LOA-01'",
+      ).get(manager.companyId, p.code)) continue;
       const [start, end] = p.dates;
       const [year, month] = end.split("-").map(Number);
       createProject(db, manager, {

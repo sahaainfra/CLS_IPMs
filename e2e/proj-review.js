@@ -1,0 +1,43 @@
+import { expect } from "@playwright/test";
+import { noOverflow, bigEnough } from "./cls-page-helpers";
+export async function reviewProjects(page, w, name = "") {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  for (const xl of [true, false]) {
+    await page
+      .locator(".frame")
+      .evaluate((n, v) => n.classList.toggle("xl", v), xl);
+    await noOverflow(page);
+    await bigEnough(page);
+    const cut = await page.locator(".projHome,.projPage").evaluateAll((roots) =>
+      roots.flatMap((root) =>
+        [
+          ...root.querySelectorAll(
+            "button,label,summary,h1,h2,dd,dt,.status,.steps li",
+          ),
+        ]
+          .filter((el) => {
+            const css = getComputedStyle(el);
+            return (
+              el.checkVisibility() &&
+              el.clientWidth &&
+              ((css.overflowX !== "visible" &&
+                el.scrollWidth > el.clientWidth + 2) ||
+                (css.overflowY !== "visible" &&
+                  el.scrollHeight > el.clientHeight + 2))
+            );
+          })
+          .map((el) => el.textContent.slice(0, 64)),
+      ),
+    );
+    expect(cut).toEqual([]);
+  }
+  if (name && process.env.PROJ_SHOTS) {
+    if (name === "detail" || name === "chart")
+      await page
+        .locator(name === "detail" ? ".detail:visible" : ".setupChart")
+        .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/11-proj/" + name + "-" + w + ".png",
+    });
+  }
+}

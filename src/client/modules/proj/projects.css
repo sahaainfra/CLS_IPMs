@@ -1,0 +1,169 @@
+.projHome,
+.projPage {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.projHome .setupHome,
+.projPage label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+.projHome .setupHome > .stats ~ .updates {
+  order: 1;
+}
+.projHome .setupHome > small {
+  order: 2;
+}
+.projHome .setupHome > .stats,
+.projHome .setupHome > p,
+.projPage :is(h2, p) {
+  margin: 0;
+}
+.projHome button,
+.projPage :is(button, input, select) {
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.projPage :is(input, select) {
+  width: 100%;
+}
+.projHome .heading,
+.projPage .heading {
+  flex-wrap: wrap;
+}
+.projHome .heading h1,
+.projPage .heading h1 {
+  margin-right: auto;
+}
+.projHome .stats strong {
+  display: block;
+}
+.projHome .stats strong.error {
+  color: var(--error);
+}
+.projHome .stats button:has(.error) {
+  border-bottom: 3px solid var(--error);
+}
+.projHome .steps,
+.projPage .steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr));
+  gap: 4px;
+  text-align: center;
+  font-size: 0.8rem;
+}
+.projHome .steps li,
+.projPage .steps li {
+  padding: 6px 2px;
+  border-top: 4px solid var(--line);
+}
+.projHome .steps li[aria-current],
+.projPage .steps li[aria-current] {
+  border-color: var(--brand-primary);
+}
+.projHome .projectNote {
+  background: var(--brand-primary-tint);
+  padding: var(--panel-inset);
+  border-radius: 8px;
+}
+.projHome .mainTask button,
+.projPage .workRow {
+  width: 100%;
+}
+.frame .projHome .updates .alertStrip button {
+  flex: 1 1 0;
+  padding: 4px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.projHome .setupChart {
+  min-width: 0;
+}
+.projHome .setupChart .metric {
+  font-variant-numeric: tabular-nums;
+}
+.projPage :is(.projGrid, .projFields) {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+.projPage .projGrid .projCard {
+  padding: var(--panel-inset);
+  text-align: left;
+  align-items: stretch;
+}
+.projCard b {
+  font-size: 1.12rem;
+}
+.projPage progress {
+  width: 100%;
+  height: 14px;
+  accent-color: var(--border-focus);
+}
+.projPage .compareLine {
+  border-top: 1px solid var(--line);
+  padding-top: var(--section-gap);
+}
+.projPage .projFields {
+  margin-block: var(--section-gap);
+}
+.projPage .workRow > span,
+.projPage .projFields > *,
+.projPage .facts > div {
+  min-width: 0;
+}
+.projPage .facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--section-gap);
+}
+.projPage .status {
+  white-space: normal;
+}
+@media (max-width: 767px) {
+  .projHome.folded .inlineDetail {
+    display: none;
+  }
+  .projHome .worklist > .chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .projHome .worklist > .chips button,
+  .frame .projHome .setupHome > .stats button {
+    padding: 5px 3px;
+    font-size: 0.79rem;
+  }
+  .projHome .stats .chartKey {
+    display: none;
+  }
+  .projHome .setupHome > .stats {
+    gap: 4px;
+  }
+  .projHome .setupHome > p,
+  .projHome .heading button {
+    font-size: 0.85rem;
+  }
+  .frame .projHome .setupHome > .stats strong {
+    font-size: 1.03rem;
+  }
+  .projHome .workRow .muted {
+    font-size: 0.8rem;
+  }
+  .projHome .steps,
+  .projPage .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .projPage .heading h1 {
+    max-width: 100%;
+  }
+}
+@media (min-width: 375px) {
+  .frame .projHome .setupHome > .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

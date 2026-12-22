@@ -193,8 +193,8 @@ function Dashboard({
             </strong>
             {tile.compare && (
               <small>
-                {t(tile.compare.word)} · {tile.compare.change} (
-                {tile.compare.previous})
+                {t(tile.compare.word)} · {config.formatMetric?.(tile.key, tile.compare.change) ?? tile.compare.change} (
+                {config.formatMetric?.(tile.key, tile.compare.previous) ?? tile.compare.previous})
               </small>
             )}
             {scoped && dashboard.projects.length > 1 && (
@@ -204,13 +204,13 @@ function Dashboard({
           </button>
         ))}
       </div>
-      {custom && ["pay","mdm","est"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
+      {custom && ["pay","mdm","est","proj"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
       {scoped && dashboard.standard && (
         <Suspense fallback={null}>
           <Overview data={dashboard} {...{ config, route }} />
         </Suspense>
       )}
-      {custom && !["pay","mdm","est"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
+      {custom && !["pay","mdm","est","proj"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
       <div className="columns">
         <WorkList
           dashboard={dashboard}

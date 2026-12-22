@@ -1,3 +1,6 @@
+import "./close.js";
+import { mountProjects } from "./routes.js";
+import { enabled } from "./provision.js";
 import { can } from "../../platform/authz/index.js";
 import { writeAudit } from "../../platform/audit/index.js";
 import { transaction } from "../../platform/db/index.js";
@@ -6,7 +9,16 @@ import { check, valid } from "../eng/validators.js";
 import { isEnabled } from "../core/flags.js";
 import { issueNumber, validateCode } from "../core/numbering/index.js";
 
-const tables = ["proj_projects", "proj_wbs", "proj_sites", "proj_stores"];
+const tables = [
+  "proj_progress",
+  "proj_records",
+  "proj_wbs_details",
+  "proj_boq_lines",
+  "proj_projects",
+  "proj_wbs",
+  "proj_sites",
+  "proj_stores",
+];
 const permission = "proj.project.view";
 export const projectPath = "/proj/projects";
 export const proj = {
@@ -14,15 +26,29 @@ export const proj = {
   routePrefix: "/proj",
   tables,
   mount(api, deps) {
+    mountProjects(api, deps, createProject, checkCreate);
     api.get(projectPath, (req, res) => {
       res.set("Cache-Control", "private, no-store");
-      res.json({ data: listProjects(deps, req.actor, req.query.projectId) });
+      res.json({
+        data: listProjects(
+          deps,
+          req.actor,
+          req.query.projectId,
+          req.query.filter,
+        ),
+      });
     });
   },
 };
 
-function listProjects({ db, config }, actor, projectId = "all") {
+function listProjects({ db, config }, actor, projectId = "all", filter = "") {
+  check(
+    ["", "contract", "done"].includes(filter),
+    422,
+    "Invalid project filter",
+  );
   check(actor?.userId, 401, "Sign in required");
+  check(enabled({ db, config }, actor.companyId), 404, "Projects disabled");
   check(
     isEnabled(db, "ff.ui.p0307", config.mode, actor.companyId),
     404,
@@ -77,6 +103,15 @@ function date(value) {
   );
 }
 // The project code is the stable retry key. Serial numbers are separate from business codes.
+function checkCreate(actor, code) {
+  check(validProject(code) && code.length <= 64, 422, "Invalid project code");
+  check(
+    can(actor, "proj.project.create", { projectId: code }) &&
+      can(actor, "proj.wbs.create", { projectId: code }),
+    403,
+    "Project setup denied",
+  );
+}
 export function createProject(db, actor, input) {
   const {
     code,
@@ -92,13 +127,7 @@ export function createProject(db, actor, input) {
     site,
     store,
   } = input ?? {};
-  check(validProject(code) && code.length <= 64, 422, "Invalid project code");
-  check(
-    can(actor, "proj.project.create", { projectId: code }) &&
-      can(actor, "proj.wbs.create", { projectId: code }),
-    403,
-    "Project setup denied",
-  );
+  checkCreate(actor, code);
   check(
     [name, place, client, work, site, store].every(valid) &&
       Array.isArray(wbs) &&
