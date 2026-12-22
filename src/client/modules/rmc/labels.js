@@ -3,6 +3,8 @@ import { words } from "../updates/labels";
 const te = {
   "Materials, power and staff": "పదార్థాలు, విద్యుత్, సిబ్బంది",
   "Plant reports": "ప్లాంట్ నివేదికలు",
+  Concrete: "కాంక్రీట్",
+  "from own plant": "సొంత ప్లాంట్ నుండి",
   "Rate library": "ధరల పట్టిక",
   "Grid meter": "గ్రిడ్ మీటర్",
   "DG set": "డీజీ సెట్",

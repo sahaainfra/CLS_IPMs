@@ -251,6 +251,10 @@ html:has(.frame.xl) {
   border-radius: 50%;
   padding: 0 4px;
 }
+.frame .tools i {
+  top: 3px;
+  right: 3px;
+}
 .segments {
   padding: 3px;
   background: var(--bg-nav-active);
@@ -633,10 +637,6 @@ body:has(dialog[open]) {
   }
   .frame .tools {
     gap: 2px;
-  }
-  .frame .tools i {
-    top: 3px;
-    right: 3px;
   }
   .frame .projectPill {
     min-width: 0;

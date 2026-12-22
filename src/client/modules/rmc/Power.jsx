@@ -148,7 +148,8 @@ function Reading({ ctx, data, done }) {
     </form>
   );
 }
-function Costs({ data, t, go }) {
+function Costs({ data, t, go, hasPath }) {
+  const [sent, receipt] = useState([]);
   const [error, fail] = useState(""),
     [busy, lock] = useState(false);
   const { plant: p, month, closedMonths, rows, state } = data;
@@ -156,13 +157,17 @@ function Costs({ data, t, go }) {
   async function send() {
     lock(true);
     try {
-      await api("rmc/cost-report/send-to-library", {
+      fail("");
+      const result = await api("rmc/cost-report/send-to-library", {
         method: "POST",
         body: { projectId: p.projectId, plantId: p.id, month: last },
       });
-      go("/est/rates", "All", "", p.projectId, { period: last, plantId: p.id });
+      if (hasPath("/est/rates"))
+        go("/est/rates", "All", "", p.projectId, { period: last, plantId: p.id });
+      else receipt(result.rows);
     } catch (e) {
       fail(e.message);
+    } finally {
       lock(false);
     }
   }
@@ -200,7 +205,17 @@ function Costs({ data, t, go }) {
           </dl>
         </article>
       ))}
-      {data.canSend && (
+      {sent.length > 0 && (
+        <div role="status" className="stack">
+          <strong>{t("Rate library")} · {last}</strong>
+          {sent.map((row) => (
+            <div key={row.id}>
+              {t("Concrete")} {row.grade} {t("from own plant")} {p.code} · {money(row.ratePaise)}/m³
+            </div>
+          ))}
+        </div>
+      )}
+      {data.canSend && !sent.length && (
         <div className="chips">
           <button disabled={busy || !last} className="primary" onClick={send}>
             {t("Send rates to rate analysis")}
@@ -216,7 +231,7 @@ function Costs({ data, t, go }) {
     </section>
   );
 }
-export default function Power({ actor, scope, go, route }) {
+export default function Power({ actor, scope, go, route, hasPath }) {
   const t = rmcText(actor.language),
     [query, filter] = useState(
       route.listParams.plantId ? { plantId: route.listParams.plantId } : {},
@@ -373,7 +388,7 @@ export default function Power({ actor, scope, go, route }) {
               ))}
             </section>
           </div>
-          <Costs {...{ data, t, go }} />
+          <Costs key={data.plant.id + data.month} {...{ data, t, go, hasPath }} />
         </>
       )}
     </section>

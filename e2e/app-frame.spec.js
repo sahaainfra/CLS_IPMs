@@ -98,10 +98,10 @@ everySize("Server navigation", async (page, w) => {
     const projects = rail
       .locator(".groupTitle")
       .filter({ hasText: "Projects" });
-    await expect(projects).toContainText("1");
+    await expect(projects).toContainText("9");
     await projects.click();
-    await rail.getByTitle("Projects", { exact: true }).click();
-    await expect(rail.locator('[aria-current="page"]')).toHaveText("Projects");
+    await rail.getByTitle("Projects home", { exact: true }).click();
+    await expect(rail.locator('[aria-current="page"]')).toHaveText("Projects home");
     await check("group");
     await page.locator(".find").click();
   } else {
