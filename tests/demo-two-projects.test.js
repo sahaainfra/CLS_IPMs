@@ -1258,9 +1258,18 @@ test("Projects seed imports all six assignments once and refuses non-demo enviro
  assert.throws(()=>seedProjRows(db,{...config,demo:false}));
  assert.throws(()=>seedProjRows(db,{...config,mode:"production"}));
  seedTwoProjects(db,env);
- const data=db.prepare("SELECT r.reference, r.owner_id, i.user_id FROM proj_records r JOIN ui_work_items i ON r.id=i.id AND r.project_id=i.project_id AND r.company_id=i.company_id WHERE r.featured=1 ORDER BY r.reference").all();
- assert.deepEqual(data.map(r=>r.reference),["CR-07","M-09","M-11","M-14","M-15","R-04"]);
- assert.ok(data.every(r=>r.owner_id===r.user_id));
+ const data=db.prepare(`SELECT r.project_id,r.reference,r.title,r.category,r.description,r.due_on,u.name,r.stage
+   FROM proj_records r JOIN ui_work_items i ON r.id=i.id AND r.project_id=i.project_id AND r.company_id=i.company_id AND r.owner_id=i.user_id
+   JOIN iam_users u ON u.company_id=r.company_id AND u.id=r.owner_id
+   WHERE r.featured=1 AND r.deleted_at IS NULL ORDER BY r.reference`).all();
+ assert.deepEqual(data.map(Object.values),[
+   ["LVR-A","CR-07","Clubhouse design change","Design","Needs approval","2026-12-19","Anitha R",1],
+   ["NH44-B","M-09","Pier P7 pile cap","Substructure","3 days late","2026-12-15","Venkat S",2],
+   ["NH44-B","M-11","Girder launching plan","Superstructure","On track","2027-01-10","Prasad N",1],
+   ["LVR-A","M-14","Tower B slab 11 casting","Structure","On track","2026-12-22","Ramesh P",2],
+   ["LVR-A","M-15","Lift shaft handover to vendor","Services","Waiting on vendor","2026-12-28","Kiran J",2],
+   ["NH44-B","R-04","Land strip at Ch 2+300","Land","Waiting on NHAI","2026-12-31","Venkat S",1],
+ ]);
  assert.equal(seedProjRows(db,config),0);
  db.prepare("UPDATE proj_projects SET done=63 WHERE code='LVR-A'").run();
  assert.equal(seedTwoProjects(db,env),0);
