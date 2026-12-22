@@ -43,6 +43,8 @@ try {
           host: process.argv.includes("--host") ? arg("--host") : "127.0.0.1",
           port: process.argv.includes("--port") ? Number(arg("--port")) : 5173,
           strictPort: true,
+          // Uploaded evidence and local databases are never Vite source files.
+          watch: { ignored: ["**/data/files/**", "**/data/*.sqlite*"] },
         },
       });
       await vite.listen();
