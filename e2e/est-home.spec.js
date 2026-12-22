@@ -159,7 +159,12 @@ everySize("Estimates dashboard", async (page, w) => {
     "labour",
   ].entries()) {
     await h.locator(".estRates button").nth(i).click();
-    await expect(page.locator(".rmcRegister article")).toHaveCount(3);
+    const rates = page.locator(".rmcRegister article");
+    await expect(rates).toHaveCount(tab === "materials" ? 4 : 3);
+    if (tab === "materials") {
+      for (const code of ["CURING", "CEM-00019", "FE550D", "ITM-06000"])
+        await expect(rates.filter({ hasText: code })).toHaveCount(1);
+    }
     expect(page.url()).toContain("tab=" + tab);
     await page.goto(home);
   }
