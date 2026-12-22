@@ -112,6 +112,9 @@ before(async () => {
     db.prepare("SELECT * FROM iam_users WHERE login='ramesh.p'").get(),
   );
   server = createApp(deps).listen(0, "127.0.0.1");
+  // Synchronous audit verification can outlast Node's five-second idle timeout.
+  // Keep the fixture socket open through that work before the next upload.
+  server.keepAliveTimeout = 60000;
   await once(server, "listening");
   base = "http://127.0.0.1:" + server.address().port;
   manager = await client("ramesh.p");
