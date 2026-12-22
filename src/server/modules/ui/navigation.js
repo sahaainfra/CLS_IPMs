@@ -61,6 +61,8 @@ export function workspace(deps, actor, projectId) {
         allowed(p.permission) &&
         (p.path!=="/payroll/my-payslips" || linkedPeople(deps,actor).some(x=>!selected||selected==="all"||x.project_id===selected)) &&
         enabled(p.flag) &&
+        (p.path!=="/rmc/power-staff" || (enabled("ff.hse.p1905") && enabled("ff.rmc.p2004"))) &&
+        (p.path!=="/est/rates" || enabled("ff.mdm.register")) &&
         (!p.flag?.startsWith("ff.rmc.") || (enabled("ff.rmc.register") && enabled("ff.rmc.p2002"))) &&
         (!p.flag?.startsWith("ff.plant.") || enabled("ff.plant.register")) &&
         (p.flag !== "ff.mdm.p0602" || enabled("ff.mdm.p0603")) &&
@@ -75,6 +77,7 @@ export function workspace(deps, actor, projectId) {
     ...Object.fromEntries([...operations,...fleetPages].map(p=>[p.path,p.te])),
     "/plant/reports":"యంత్రాల నివేదికలు",
     "/plant/machine-rates":"యంత్రాల ధరలు", "/admin/approval-matrix":"ఆమోద క్రమం",
+    "/rmc/power-staff":"పదార్థాలు, విద్యుత్, సిబ్బంది", "/rmc/reports":"ప్లాంట్ నివేదికలు", "/est/rates":"ధరల పట్టిక",
     "/rmc/home":"కాంక్రీట్ ప్లాంట్", "/rmc/batches":"బ్యాచ్‌లు", "/rmc/requisitions":"కాంక్రీట్ అభ్యర్థనలు", "/rmc/delivery-tickets":"డెలివరీ టికెట్లు", "/rmc/consumption":"పదార్థాల వినియోగం", ...Object.fromEntries(rmcPages.map(p=>[p.path,p.te])),
     "/plant/home":"యంత్రాలు", "/plant/dashboard":"యంత్రాల వివరాలు", "/plant/maintenance":"నిర్వహణ", "/plant/record":"యంత్రం రికార్డు",
     "/mdm/home":"వస్తువుల పట్టిక హోమ్",

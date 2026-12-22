@@ -1,3 +1,4 @@
+import {monthlyPlantRates} from "../rmc/energy.js";
 import { datedRates, rateOn } from "./rent.js";
 import { machineRate } from "../../../shared/machineRate.js";
 import { fleetPage } from "../../../shared/fleet.js";
@@ -344,6 +345,7 @@ export function scheduledRates(deps) {
           sent++;
         }
       }
+      monthlyPlantRates(deps,s,month);
       s.save("plant_rate_runs", { period: month, sent });
     });
   }

@@ -129,7 +129,7 @@ export function seedPlantRows(db, config = loadConfig(process.env)) {
       for (let i = 1; i <= fleet.size; i++) {
         const [tag, name, data, owner] = fleet.named[i - 1] ?? [
           "EQ-" + String(i).padStart(2, "0"),
-          "Site equipment",
+          i === (fleet.projectId === "LVR-A" ? 18 : 15) ? "Diesel generator" : "Site equipment",
         ];
         const id = machine({
           prefix: tag === "EX-4" ? "EXC" : "EQ",
@@ -212,8 +212,8 @@ function seedOperations(deps, a, p, ids, person) {
     s.save("ui_options", { code: "plant.rates.auto_send", enabled: 1 });
   for (const [i, id] of ids.entries()) {
     const n = lake
-      ? ([3503, 3501, 3504][i] ?? 3502)
-      : ([5981, 5982, 5983][i] ?? 5984);
+      ? i === 17 ? 3506 : ([3503, 3501, 3504][i] ?? 3502)
+      : i === 14 ? 5987 : ([5981, 5982, 5983][i] ?? 5984);
     if (!s.find("plant_machine_units", id))
       s.save(
         "plant_machine_units",

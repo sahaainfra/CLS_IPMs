@@ -1,0 +1,117 @@
+.energyPair,
+.energyLegend {
+  display: grid;
+  gap: var(--panel-inset);
+  align-items: start;
+}
+.energyLegend {
+  grid-template-columns: repeat(auto-fit, minmax(min(122px, 100%), 1fr));
+}
+.energyBar {
+  display: flex;
+  border-radius: 8px;
+  overflow: hidden;
+  height: 12px;
+}
+.energyBar span,
+.energyLegend dt:before {
+  background: var(--ink);
+}
+.energyLegend dt:before {
+  content: "";
+  display: inline-block;
+  margin-right: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.energyBar span:nth-child(2),
+.energyLegend div:nth-child(2) dt:before {
+  background: var(--brand-primary);
+}
+.energyBar span:nth-child(3),
+.energyLegend div:nth-child(3) dt:before {
+  background: var(--muted);
+}
+.energyBar span:nth-child(4),
+.energyLegend div:nth-child(4) dt:before {
+  background: var(--brand-primary-text);
+}
+.energyBar span:nth-child(5),
+.energyLegend div:nth-child(5) dt:before {
+  background: var(--line);
+}
+.energyLegend dd {
+  font-weight: 700;
+}
+.rmcOps label.energyCheck,
+.energyOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rmcOps input[type="checkbox"] {
+  width: 44px;
+  accent-color: var(--brand-primary-text);
+}
+.energyOption button {
+  text-align: left;
+  flex: 1;
+  padding: 10px;
+}
+.energyOption button:after {
+  content: " ›";
+  color: var(--brand-primary-text);
+}
+.energyPreview {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.energyPreview :is(th, td) {
+  padding: 8px 4px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.energyPreview img {
+  max-width: 100%;
+  height: auto;
+}
+@media (min-width: 1000px) {
+  .energyPair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 999px) {
+  .energyPreview :is(tbody, tr, td) {
+    display: block;
+  }
+  .energyPreview thead {
+    display: none;
+  }
+  .energyPreview td {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .energyPreview td:before {
+    content: attr(data-label);
+    font-weight: 600;
+  }
+  .energyPreview tr {
+    margin-bottom: var(--panel-inset);
+  }
+}
+.energyPreview a {
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+.energyPreview a img {
+  display: block;
+  max-height: 100px;
+  object-fit: contain;
+}

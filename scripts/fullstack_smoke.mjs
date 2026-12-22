@@ -84,6 +84,77 @@ async function signIn(base, user, password) {
   assert.equal(me.user, user);
   return Object.assign(api, { person: me.name });
 }
+async function rmcWalk(base,config){
+ const login=user=>signIn(base,user,config.password);
+ const site=await login("kiran.j"),plant=await login("ravi.t"),pm=await login("ramesh.p"),pd=await login("mahesh.r");
+ const projectId="LVR-A",scope="?projectId="+projectId,day="2026-12-18",quantity="7";
+ const verify=async(docType,docId,users)=>{
+ const path="workflow/protocol?docType="+docType+"&docId="+docId;
+ for(const reviewer of users){
+ const task=await reviewer(path);
+ assert.ok(task.taskId,docType+" step for "+reviewer.person);
+ await reviewer("workflow/tasks/"+task.taskId+"/act",{action:"approve"});
+ }
+ };
+ const req="rmc/requisitions", {choices}=await site(req+scope);
+ const plantId=choices.plants[0].id;
+ const {id:pourId}=await site(req,{projectId,plantId,siteId:choices.sites[0].id,mixId:choices.mixes[0].id,day,time:"09:45",quantity,location:"Slab 16, Tower A",placement:"Pump",slump:"90",submit:true});
+ const path=req+"/"+pourId;
+ async function both(){
+ const request=await site(path+scope);
+ const control=await plant(path+scope);
+ assert.equal(request.approval,control.approval);
+ assert.equal(request.state,control.state);
+ return request;
+ }
+ assert.equal((await both()).approval,"SUBMITTED");
+ await verify("RMC_REQUISITION",pourId,[await login("deepa.s"),pm,await login("gopal.r")]);
+ const approved=await both();
+ assert.equal(approved.approval,"APPROVED");
+ const plan=await plant(path+"/plan"+scope);
+ const mixer=plan.machines.find(m=>m.truckNo==="TM-10");
+ await plant(path+"/schedule",{projectId,plantId,version:approved.version,slot:"09:45",equipmentIds:[mixer.id]});
+ assert.equal((await both()).state,"Planned");
+ const {id:batchId}=await plant("rmc/batches",{projectId,pourId,day,quantity,cost:"30000",cement:"2450",stone20:"4760",stone10:"2940",sand:"5320",admixture:"24.5",water:"1225",submit:true});
+ await verify("RMC_BATCH",batchId,[pm,await login("lakshmi.v"),pd]);
+ const {id}=await plant("rmc/delivery-tickets",{projectId,day,quantity,batchId,pourId,equipmentId:mixer.id,truckNo:mixer.truckNo});
+ const code="rmc/tickets/by-code?code=rmc_ticket:"+id;
+ async function sharedTicket(){
+ const a=await site(code),b=await plant(code);
+ assert.equal(a.id,id);assert.equal(a.version,b.version);assert.equal(a.state,b.state);
+ return a;
+ }
+ let {version}=await sharedTicket();
+ await verify("RMC_TICKET",id,[pm,pd]);
+ const ticket="rmc/tickets/"+id;
+ for(const kind of ["DEPARTED","ARRIVED","UNLOAD_START","UNLOAD_END"]){
+ const act=kind==="DEPARTED"?plant:site;
+ const event=await act(ticket+"/events",{projectId,version,kind});
+ version=(await sharedTicket()).version;
+ assert.equal(version,event.version);
+ }
+ async function proof(name){
+ const form=new FormData();
+ form.append("facts",JSON.stringify({projectId,purpose:"DELIVERY",taken_at:new Date().toISOString(),lat:17430000,lng:78390000}));
+ form.append("file",new Blob([await sitePhoto()],{type:"image/jpeg"}),name+".jpg");
+ return (await site("core/files",form)).id;
+ }
+ const receipt={projectId,version,accepted:quantity,returned:"0",wasted:"0",slump:"90",cubes:"3",ticketPhoto:await proof("ticket"),pourPhoto:await proof("pour")};
+ assert.equal((await site(ticket+"/receive",receipt)).state,"RECEIVED");
+ await sharedTicket();
+ await both();
+ for(const view of [plant,site])assert.equal((await view("core/record-files?entityType=rmc_ticket&entityId="+id)).length,2);
+ const received=await plant("rmc/reports/received"+scope);
+ assert.equal(received.totals.accepted,7);
+ assert.equal(received.rows[0].ticket,receipt.ticketPhoto);
+ assert.equal(received.rows[0].pour,receipt.pourPhoto);
+ assert.equal(received.single.docId,id);
+ await plant("core/report-signoffs",{reportKey:"bplant-received",projectId,period:day,filters:{from:received.from,to:received.to,digest:received.digest},rowCount:1,fileName:"bplant-received-2026-12-18-LVR-A.pdf",docType:"RMC_TICKET",docId:id});
+ await site("rmc/reports/cost"+scope,undefined,{status:403});
+ const estimates=await login("lakshmi.k");
+ assert.equal((await estimates("est/register?projectId=all")).rows.length,6);
+ await site("est/register"+scope,undefined,{status:403});
+}
 async function payWalk(base, config) {
   const login = (user) => signIn(base, user, config.password);
   const maker = await login("swathi.g"),
@@ -748,7 +819,7 @@ async function companyWalk(login, act) {
   await admin(path, print, { method: "PUT" });
   assert.equal((await admin(path)).footerText, print.footerText);
   const chains = "core/signoff-chains";
-  assert.equal(Object.keys(await admin(chains)).length, 8);
+  assert.equal(Object.keys(await admin(chains)).length, 9);
   const boxes = [
     {
       role: "PM",
@@ -827,7 +898,7 @@ async function run(scenario) {
       (f) =>
         f.startsWith("ff.core.") ||
         f.startsWith("ff.iam.") ||
-        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant."),
+        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est."),
     )) {
       for (const mode of ["development", "test"]) {
         assert.ok(isEnabled(db, flag, mode), flag);
@@ -850,6 +921,7 @@ async function run(scenario) {
 }
 // Frame recovery changes the passwords used in the other scenarios.
 try {
+  await run(rmcWalk);
   await run(payWalk);
   await run(frameSmoke);
   await run(walk);

@@ -283,6 +283,9 @@ test("One truck, QR, recorded steps, both receipt photos, replay, rejection and 
     ticketPhoto: await photo(),
     pourPhoto: await photo(),
   });
+  const rejected = await get("rmc/reports/rejected"+q);
+  assert.equal(rejected.rows[0].reason,"Slump outside limit");
+  assert.equal(rejected.rows[0].rejected,7);
   const board = await site(
     "rmc/board" + q + "&date=" + day + "&plantId=" + r.plantId,
   );

@@ -1,3 +1,5 @@
+import {bplantPermissions} from "../rmc/reportCatalog.js";
+import {batchReport} from "../rmc/reports.js";
 import {rmcReports} from "../../../shared/rmcPages.js";
 import {access as rmcScope} from "../rmc/operations.js";
 import {readPage as rmcPage} from "../rmc/reads.js";
@@ -67,7 +69,7 @@ function chains(db, companyId) {
           designations: roles.map((code) =>
             [code]
               .flat()
-              .map((c) => (r.report_key==="plant"&&({PMSUP:"Plant & Machinery Supervisor",PLANTMGR:"Plant & Equipment Manager"})[c])||names.get(c))
+              .map((c) => (r.report_key==="bplant"&&({BPIC:"Batching Plant In-charge",PLANTMGR:"Plant Manager",DIR:"Director"})[c])||(r.report_key==="plant"&&({PMSUP:"Plant & Machinery Supervisor",PLANTMGR:"Plant & Equipment Manager"})[c])||names.get(c))
               .join(" or "),
           ),
         },
@@ -75,7 +77,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...rmcReports,...plantPermissions,...fleetReports,
+export const reportPermissions = {...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -205,6 +207,13 @@ export function reports(deps, actor) {
         check(prev.fingerprint === fingerprint, 409, "Request key reused");
         return JSON.parse(prev.result_json);
       }
+      const bplant=Object.hasOwn(bplantPermissions,reportKey);
+      if(bplant){
+        check(filters&&typeof filters==="object",422,"Choose report filters");
+        const data=batchReport(deps,actor,reportKey.slice(7),{...filters,projectId:project||"all"});
+        check(data.digest===filters.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
+        check(docId===data.single?.docId&&docType===data.single?.docType,403,"Approval mismatch");
+      }
       const plant = Object.hasOwn(plantPermissions,reportKey);
       if (plant) {
         check(filters && typeof filters==="object",422,"Select machinery report filters");
@@ -255,7 +264,7 @@ export function reports(deps, actor) {
         check(history.projectId === project, 403, "Document outside project");
       }
       const chain = applyVersions(deps, actor, chains(db, companyId))[
-        plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample"].includes(reportKey)
+        bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample"].includes(reportKey)
           ? "projects"
           : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
@@ -283,7 +292,7 @@ export function reports(deps, actor) {
         history,
         chain.designations,
       );
-      if(plant) {
+      if(plant||bplant) {
         for(const [i,box] of signOff.entries()){
           if(!history) Object.assign(box,{name:"",at:"",source:"role"});
           box.designation=chain.designations[i];

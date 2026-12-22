@@ -41,9 +41,9 @@ async function review(page, w, key) {
     await page
       .locator(key === "detail" ? ".detail:visible" : ".setupChart")
       .evaluate((el) => el.scrollIntoView({ block: "center" }));
-  if (process.env.RMC_SHOTS)
+  if (process.env.RMC_SHOTS || process.env.RMC98_SHOTS)
     await page.screenshot({
-      path: "audit-reports/fresh-ui/18-rmc/" + key + "-" + w + ".png",
+      path: "audit-reports/fresh-ui/18-rmc/" + (process.env.RMC98_SHOTS?"098-dashboard-":"") + key + "-" + w + ".png",
     });
 }
 everySize("Batching Plant dashboard", async (page, w) => {

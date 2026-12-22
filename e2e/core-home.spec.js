@@ -15,8 +15,8 @@ everySize("Company setup", async (page, w) => {
   await expect(rows).toHaveCount(6);
   await expect(chips).toHaveText(["All 6", "Late 1", "Waiting 1", "Done 2"]);
   await expect(home.locator(".metric>div>div")).toHaveText([
-    "36",
-    "30",
+    "38",
+    "32",
     "3",
     "4",
     "2",

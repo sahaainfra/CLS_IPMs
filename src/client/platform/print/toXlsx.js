@@ -4,13 +4,16 @@ function word(value, length = 2) {
   return Array.from({ length }, (_, i) => (value >>> (8 * i)) & 255);
 }
 const long = (n) => word(n, 4);
-function zip(files) {
+export function zip(
+  files,
+  mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+) {
   const local = [],
     central = [];
   let offset = 0;
   for (const [path, text] of Object.entries(files)) {
     const name = bytes(path),
-      body = bytes(text);
+      body = text instanceof Uint8Array ? Uint8Array.from(text) : bytes(text);
     let crc = -1;
     for (const byte of body) {
       crc ^= byte;
@@ -74,7 +77,7 @@ function zip(files) {
       ]),
     ],
     {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      type: mime,
     },
   );
 }
@@ -181,7 +184,13 @@ function sheet(doc, project) {
     ]) +
     row([]) +
     row(doc.columns.map((c) => cell(c.label, "", true))) +
-    rows.map((r) => data(r)).join("") +
+    rows
+      .map((r) =>
+        doc.photos
+          ? data(r).replace("<row>", '<row ht="80" customHeight="1">')
+          : data(r),
+      )
+      .join("") +
     data(doc.totals, true) +
     row([cell(doc.notes)]) +
     doc.signOff
@@ -254,6 +263,38 @@ export function toXlsx(doc) {
     parts += override(path, "worksheet");
     files["xl/" + path + ".xml"] = sheet(doc, name);
   });
+  if (doc.photos) {
+    const drawing = ns + "drawingml/2006/";
+    let anchors = "",
+      images = "",
+      index = 0;
+    doc.rows.forEach((row, i) =>
+      doc.columns.forEach(({ key }, col) => {
+        const bytes = doc.photos[row[key]];
+        if (!bytes) return;
+        const id = ++index,
+          ext = bytes[0] === 137 ? "png" : "jpeg",
+          path = "media/photo" + id + "." + ext;
+        files["xl/" + path] = bytes;
+        images += relation(id, "image", "../" + path);
+        anchors += `<xdr:oneCellAnchor><xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${i + 4}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="1300000" cy="950000"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="Proof ${id}"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+      }),
+    );
+    files["xl/drawings/proof.xml"] =
+      `<xdr:wsDr xmlns:xdr="${drawing}spreadsheetDrawing" xmlns:a="${drawing}main" xmlns:r="${rel}">${anchors}</xdr:wsDr>`;
+    files["xl/drawings/_rels/proof.xml.rels"] = relations(images);
+    files["xl/worksheets/_rels/sheet1.xml.rels"] = relations(
+      relation(1, "drawing", "../drawings/proof.xml"),
+    );
+    files["xl/worksheets/sheet1.xml"] = files[
+      "xl/worksheets/sheet1.xml"
+    ].replace(
+      "</worksheet>",
+      `<drawing xmlns:r="${rel}" r:id="rId1"/></worksheet>`,
+    );
+    parts +=
+      '<Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/drawings/proof.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>';
+  }
   files["xl/workbook.xml"] =
     '<workbook xmlns="' +
     main +

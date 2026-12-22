@@ -1,3 +1,4 @@
+import {meterRule} from "./energy.js";
 import { overLimit as exceeds, tolerance } from "./weights.js";
 import { rmcView, recordLink } from "../../../shared/rmc.js";
 import { can } from "../../platform/authz/index.js";
@@ -40,6 +41,7 @@ export function withRmc(deps) {
     ...deps,
     fileResolvers: {
       ...deps.fileResolvers,
+      rmc_meter:(a,id)=>meterRule(deps,a,id),
       rmc_ticket: (a, id) => ticketFile(deps, a, id),
       rmc_record: (a, id) => fileRule(deps, a, id),
     },

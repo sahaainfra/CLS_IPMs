@@ -23,6 +23,7 @@ const standard = [
   },
 ];
 export const chains = {
+  EST_COMMERCIAL: [{code:"COMMGR",role:"COMMGR",label:"Commercial Manager"},pd],
   RMC_REQUISITION: [{"code": "QC", "role": "QCE", "label": "QC"}, {"code": "PM", "role": "PM", "label": "PM"}, {"code": "PLANT", "role": "PLANTMGR", "label": "PLANT"}],
   PLANT_LOG: [{"code": "FOREMAN", "role": "FOREMAN", "label": "Foreman verifies"}, {"code": "PMSUP", "role": "PMSUP", "label": "PMV in-charge certifies"}],
   MDM_STEWARD: [{ code: "STEWARD", role: "MDSTEW", label: "Category steward" }],

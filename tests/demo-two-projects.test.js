@@ -1,3 +1,5 @@
+import {register} from "../src/server/modules/est/service.js";
+import {estScope} from "../src/server/modules/est/library.js";
 import { withPlant, readPlant } from "../src/server/modules/plant/index.js";
 import { withPay, readPayroll } from "../src/server/modules/pay/index.js";
 import { readHr, withHr } from "../src/server/modules/hr/index.js";
@@ -95,8 +97,8 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues", 232],
-    ["mdm_items", 6420, 6431],
+    ["core_number_issues", 243],
+    ["mdm_items", 6420, 6433],
     ["mdm_work", 25],
     ["pay_statement_details", 100],
   ]) {
@@ -1224,4 +1226,23 @@ test("Machinery snapshot preserves the six owned jobs, measured values, approval
   assert.throws(() => readPlant(deps, director), { status: 404 });
   assert.throws(() => seedPlantRows(db, config), { status: 404 });
   assert.ok(verifyAudit(db, "CLS"));
+});
+
+test("Estimates, released resource prices, open items and stale references are derived by project",t=>{
+const db=setup(t);
+seedTwoProjects(db,env);
+const deps={db,config:loadConfig(env)};
+const read=(p)=>register(estScope(deps,identity(db,db.prepare("SELECT * FROM iam_users WHERE login='lakshmi.k'").get()),p));
+const a=read("LVR-A"),b=read("NH44-B");
+assert.equal(read("all").rows.length,6);
+assert.deepEqual(a.totals,{inProgress:2,unpriced:14,stale:3,waiting:2});
+assert.deepEqual(b.totals,{inProgress:2,unpriced:15,stale:6,waiting:1});
+const ra=a.rows.find(r=>r.source_code==="RA-0231");
+assert.equal(ra.resources.length,6);
+assert.equal(ra.direct_paise,583470);
+assert.equal(ra.unit_paise,676825);
+assert.equal(ra.state,"RELEASED");
+assert.equal(a.rows.find(r=>r.source_code==="EST-0012").selling_paise,147850000000);
+assert.equal(b.rows.find(r=>r.source_code==="EX-4").analyses,3);
+assert.equal(seedTwoProjects(db,env),0);
 });

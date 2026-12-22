@@ -62,6 +62,27 @@ everySize("Online and offline concrete receipt", async (page, w) => {
   await detail.locator("summary").filter({ hasText: "Ticket QR" }).click();
   await expect(detail.locator("details svg").first()).toBeVisible();
   await review(page, w, "094/ticket-qr", ".rmcDetail details");
+  if (w === 1280) {
+    await projectSession(page, "kiran.b");
+    await page.goto("/#/rmc/reports?project=NH44-B");
+    await root
+      .getByRole("button", { name: "Received at site, with photos" })
+      .click();
+    await expect(root.locator("table img")).toHaveCount(2);
+    await review(page, w, "097/received-proofs");
+    for (const [format, ext] of [
+      ["Excel", "xlsx"],
+      ["PDF", "pdf"],
+    ]) {
+      const [file] = await Promise.all([
+        page.waitForEvent("download", { timeout: 20000 }),
+        root.getByRole("button", { name: format, exact: true }).click(),
+      ]);
+      expect(await file.failure()).toBeNull();
+      if (process.env.RMC98_SHOTS)
+        await file.saveAs(process.env.RMC98_SHOTS + "/received." + ext);
+    }
+  }
 });
 
 test("Compare a queued receipt after a second device records arrival", async ({

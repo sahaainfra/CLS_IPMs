@@ -48,7 +48,7 @@ test.describe("Company pages", () => {
       await expect(page.locator(".adminView h1").first()).toHaveText(label);
       await expect(page.locator(".setupRegister")).toBeVisible();
       if (path.includes("print"))
-        await expect(page.locator(".chainGrid>div")).toHaveCount(8);
+        await expect(page.locator(".chainGrid>div")).toHaveCount(9);
       else if (path.includes("company-settings"))
         await expect(page.locator("[name=name]")).toHaveValue("CLS Infra");
       else await expect(page.locator(".setupGroup")).toHaveCount(2);
@@ -64,6 +64,7 @@ test.describe("Company pages", () => {
         const editor = page.locator(".chainEditor").first();
         await expect(page.locator(".chainGrid>div>b")).toHaveText([
           "Machinery reports",
+          "Batching plant reports",
           "Payroll reports",
           "Staff and HR",
           "Item Master",
@@ -224,7 +225,7 @@ test.describe("Company pages", () => {
     await page.goto(
       base + "/?w=" + w + "#/admin/company-settings?tab=print&project=all",
     );
-    await expect(page.locator(".chainGrid>div")).toHaveCount(8);
+    await expect(page.locator(".chainGrid>div")).toHaveCount(9);
     await expect(page.locator(".chainEditor")).toHaveCount(0);
     if (process.env.PRINT_SHOTS)
       await page.evaluate(() => window.scrollTo(0, 0));

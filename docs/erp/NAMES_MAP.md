@@ -380,3 +380,20 @@ GET /api/v1/rmc/register?projectId=LVR-A reads the project register with rmc.reg
 - Use the live project parameter `rmc.consumption.tolerance_pct` (default 2). Compare the absolute difference to the target before rounding. The signed percentage is relative to the mix weight. Zero targets have no percentage. Metered water uses the batch reading when there is no store item.
 - `GET /api/v1/rmc/plants/:id/silos` returns dated stock and the material to Item Master mapping. `GET /api/v1/rmc/plants/:id/scales` returns the last calibration and next due date.
 - Stores owns `inv_issues`. The scoped `GET /api/v1/inv/issues` read requires plantId, from and to. Match posted kilogram quantities by company, project, plant and item. A null plant never matches. Only a direct batch link assigns an issue to an individual load. Step 16 can populate these links through the Stores workflow.
+
+### Batching costs, reporting and estimate inputs
+
+| Page or service | Module | Prompt | Permission | Flag |
+| --- | --- | --- | --- | --- |
+| /rmc/power-staff | rmc | 096 | rmc.cost.view | ff.rmc.p2003 |
+| /hse/esg/readings | hse | 096 | rmc.cost.view for reads, rmc.cost.create for meter entry | ff.hse.p1905 |
+| /rmc/cost-report | rmc | 096 | rmc.cost.view | ff.rmc.p2004 |
+| /rmc/reports | rmc | 097 | rmc.batch.view plus each data permission | ff.rmc.p2002 |
+| /est/rates | est | 096, 099 | est.rate.view | ff.est.register |
+| /est/register | est | 099 | est.estimate.view | ff.est.register |
+
+Power requires the cost, plant, and electricity features. The report catalogue is filtered by source permissions and features. Dates are inclusive. Staff, grade and close reports use the full cost months intersecting the requested dates. All other reports use transaction dates or calibration history as of the end date.
+
+Meter photo links use `rmc_meter` and purpose `METER`. The first reading establishes a baseline. A replacement requires a reason and starts a new baseline. The power amount uses `rmc.cost.power_rate_paise` and `rmc.cost.power_share_pct`. Approved generator logs take precedence over imported hours on the same day. A measured generator reading supersedes the hours estimate for that period.
+
+The plant cost report with plantId and month uses actual batch prices and apportions shared costs by volume. Closed snapshots are immutable until explicitly reopened. The monthly rate job respects `plant.rates.auto_send`. The Item Master holds each dated price and `est_rate_sources` records plant, grade and period or the other commercial source. Submitted estimates and analyses follow `EST_COMMERCIAL` through the Commercial Manager and Project Director. Imported analysis references are kept in source_code alongside the generated document number.

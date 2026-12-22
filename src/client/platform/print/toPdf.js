@@ -5,13 +5,15 @@ export function layout(doc) {
   const size =
     style.paper === "A3" || doc.paper === "A3" ? [297, 420] : [210, 297];
   const [w, h] = doc.orientation === "portrait" ? size : size.reverse();
-  const capacity = Math.floor((h - 2 * style.margin - 46) / 8);
+  const capacity = doc.photos
+    ? Math.max(1, Math.floor((h - 2 * style.margin - 108) / 24))
+    : Math.floor((h - 2 * style.margin - 46) / 8);
   const pages = [];
   for (let i = 0; i < doc.rows.length; i += capacity)
     pages.push(doc.rows.slice(i, i + capacity));
   if (!pages.length) pages.push([]);
   // Keep the total and signature block with the final rows of payroll registers.
-  if (pages.at(-1).length > capacity - 8) {
+  if (!doc.photos && pages.at(-1).length > capacity - 8) {
     const carry = doc.chain === "payroll" ? Math.max(0, capacity - 8) : 0;
     pages.push(carry ? pages.at(-1).splice(-carry) : []);
   }
@@ -207,18 +209,23 @@ function draw(doc, { rows, w, h, last, footer }, pdf, fonts, lib, faces) {
     for (const col of doc.columns) {
       const space = (width * (col.width || 1)) / sum;
       const right = ["money", "number", "days"].includes(col.type);
-      text(
-        header ? col.label : display(data[col.key], col.type),
-        x + (right ? space - 2 : 2),
-        y + 5.5,
-        space - 4,
-        3.45,
-        header || total,
-        right,
-      );
+      const photo = doc.images?.get(data[col.key]);
+      if (photo) {
+        const size = photo.scaleToFit((space - 4) * mm, 20 * mm);
+        page.drawImage(photo, { x: xAt(x + 2), y: yAt(y + 22), ...size });
+      } else
+        text(
+          header ? col.label : display(data[col.key], col.type),
+          x + (right ? space - 2 : 2),
+          y + 5.5,
+          space - 4,
+          3.45,
+          header || total,
+          right,
+        );
       x += space;
     }
-    y += 8;
+    y += doc.photos && !header && !total ? 24 : 8;
     line(y);
   }
   row({}, true);
@@ -266,6 +273,17 @@ export async function toPdf(doc, fontData) {
   const pdf = await lib.PDFDocument.create();
   pdf.registerFontkit(fontkit);
   pdf.setTitle(doc.title);
+  if (doc.photos) {
+    const images = new Map();
+    for (const [key, bytes] of Object.entries(doc.photos))
+      images.set(
+        key,
+        bytes[0] === 137
+          ? await pdf.embedPng(bytes)
+          : await pdf.embedJpg(bytes),
+      );
+    doc = { ...doc, images };
+  }
   if (doc.logoBytes)
     doc = {
       ...doc,

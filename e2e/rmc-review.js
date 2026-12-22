@@ -25,13 +25,24 @@ export async function review(page, w, name, selector = ".rmcOps") {
     );
     expect(clipped, name + " at " + w).toEqual([]);
   }
-  if (process.env.RMC94_SHOTS && [360, 390, 768, 1280].includes(w)) {
+  if (
+    (process.env.RMC94_SHOTS || process.env.RMC98_SHOTS) &&
+    [360, 390, 768, 1280].includes(w)
+  ) {
     await root.evaluate((n) => {
       n.scrollIntoView({ block: "start" });
-      window.scrollBy(0, -78);
+      if (n.matches(".rmcOps")) window.scrollTo(0, 0);
+      else window.scrollBy(0, -108);
     });
     await page.screenshot({
-      path: "audit-reports/fresh-ui/" + name + "-" + w + ".png",
+      path:
+        "audit-reports/fresh-ui/" +
+        (process.env.RMC98_SHOTS
+          ? "18-rmc/098-" + name.split("/").pop()
+          : name) +
+        "-" +
+        w +
+        ".png",
     });
   }
 }

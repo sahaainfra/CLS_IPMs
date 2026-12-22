@@ -31,7 +31,7 @@ test("setup totals, chip counts, record links, launchpad and pending approvals",
       "all",
       [42, "2026-27", 22, 3],
       [
-        [36, 30],
+        [38, 32],
         [3, 4],
         [2, 1],
       ],
@@ -39,8 +39,8 @@ test("setup totals, chip counts, record links, launchpad and pending approvals",
       4,
       1,
     ],
-    ["LVR-A", [24, "Open", 12, 1], [[36], [3], [2]], [3, 0, 1, 1], 2, 0],
-    ["NH44-B", [18, "Open", 10, 2], [[30], [4], [1]], [3, 1, 0, 1], 2, 1],
+    ["LVR-A", [24, "Open", 12, 1], [[38], [3], [2]], [3, 0, 1, 1], 2, 0],
+    ["NH44-B", [18, "Open", 10, 2], [[32], [4], [1]], [3, 1, 0, 1], 2, 1],
   ]) {
     const query = "?projectId=" + scope;
     const data = await read("core/home" + query);
@@ -123,7 +123,7 @@ test("server omits denied tiles, work and chart contributions and enforces proje
     );
     const changed = coreHome(deps, sys);
     assert.equal(changed.tiles[2].value, 10);
-    assert.equal(changed.chart.data[0][1], 24);
+    assert.equal(changed.chart.data[0][1], 26);
     db.exec(
       "UPDATE core_feature_flags SET enabled=0 WHERE scope='company' AND flag='ff.core.p0103'",
     );

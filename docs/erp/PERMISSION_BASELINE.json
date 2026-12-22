@@ -671,6 +671,9 @@
     "PMSUP"
   ],
   "rmc.register.view": ["BPIC","PLANTMGR","PM","PD","DIR","PLAN","PMSUP"],
+  "rmc.batch.view": ["BPIC","PLANTMGR","PM","PD","DIR","PLAN","PMSUP"],
+  "est.rate.view": ["EST","COMMGR","BPIC","PLANTMGR","PM","PD","DIR","ACCMGR"],
+  "est.estimate.view": ["EST","COMMGR","PM","PD","DIR"],
   "rmc.consumption.view": ["BPIC", "PLANTMGR", "PM", "PD", "DIR", "PLAN", "PMSUP"],
   "rmc.requisition.view": ["BPIC", "PLANTMGR", "PM", "PD", "DIR", "PLAN", "PMSUP", "SE", "QCE"],
   "rmc.ticket.view": ["BPIC", "PLANTMGR", "PM", "PD", "DIR", "PLAN", "PMSUP", "SE", "QCE"],

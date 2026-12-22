@@ -494,6 +494,7 @@ export const hr = {
   code: "hr",
   routePrefix: "/hr",
   tables: [
+    "hr_employee_plants",
     "hr_covers", "hr_cover_items",
     "hr_people",
     "hr_attendance",

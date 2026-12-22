@@ -1,3 +1,4 @@
+import {withEst} from "./modules/est/index.js";
 import { withRmc } from "./modules/rmc/index.js";
 import { withPlant } from "./modules/plant/index.js";
 import {withMdm} from "./modules/mdm/index.js";
@@ -15,7 +16,7 @@ import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import { registry } from "./modules/registry.js";
 export function createApp(input) {
-  const deps = withUpdates(withOps(withAgentic(withPay(withHr(withAccess(withSetup(withDemoRevisions(withMdm(withPlant(withRmc(input)))))))))));
+  const deps = withUpdates(withOps(withAgentic(withPay(withHr(withAccess(withSetup(withDemoRevisions(withMdm(withPlant(withRmc(withEst(input))))))))))));
   deps.authKey=authKey(input.config);
   const app = express();
   app.use(helmet());

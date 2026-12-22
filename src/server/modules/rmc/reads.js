@@ -1,3 +1,9 @@
+import {
+  costView,
+  powerFlag,
+  plants as energyPlants,
+  costing,
+} from "./energy.js";
 import { reconcile, plantAssets } from "./reconcile.js";
 import { tolerance, overLimit } from "./weights.js";
 import { can } from "../../platform/authz/index.js";
@@ -313,6 +319,54 @@ function batch(g, r) {
   };
 }
 function costs(g, list) {
+  // Keep the old list contract while sharing the calculation with the period view.
+  if (powerFlag(g.deps, g.s.c)) {
+    return energyPlants(g).flatMap((plant) => {
+      const months = new Set(
+        list
+          .filter((r) => r.plant_id === plant.id)
+          .map((r) => r.day.slice(0, 7)),
+      );
+      for (const row of g.s.all(
+        "SELECT month FROM rmc_cost_periods WHERE company_id=? AND plant_id=? AND project_id=? AND deleted_at IS NULL",
+        g.s.c,
+        plant.id,
+        plant.projectId,
+      ))
+        months.add(row.month);
+      return [...months]
+        .sort()
+        .reverse()
+        .flatMap((month) => {
+          const data = costing(g, plant, month);
+          return data.rows.map((r) => ({
+            id: [plant.id, r.grade, month].join("-"),
+            projectId: plant.projectId,
+            title: [r.grade, plant.code, month].join(" · "),
+            day: month + "-01",
+            volume: r.volumeMilli,
+            total: r.amountPaise,
+            missing: r.missing,
+            meta: money(r.ratePaise) + "/m³ · " + units(r.volumeMilli) + " m³",
+            state: r.provisional
+              ? "Provisional"
+              : data.state === "CLOSED"
+                ? "Closed"
+                : "Complete",
+            facts: {
+              "Total cost": money(r.amountPaise),
+              "Uncosted batches": fmt(r.missing),
+              ...Object.fromEntries(
+                Object.entries(r.perM3).map(([key, v]) => [
+                  key[0].toUpperCase() + key.slice(1),
+                  money(v) + "/m³",
+                ]),
+              ),
+            },
+          }));
+        });
+    });
+  }
   const groups = new Map();
   for (const r of list) {
     const id = [r.project_id, r.grade, r.day.slice(0, 7)].join("-");
@@ -418,6 +472,13 @@ export function readPage(g, q = {}, id, action = "page") {
   const { s, key, deps } = g;
   const type = byPage[key] || key,
     table = documents[type][0];
+  if (
+    key === "cost-report" &&
+    (q.month !== undefined || q.plantId !== undefined)
+  ) {
+    check(powerFlag(g.deps, g.s.c), 404, "Power and staff unavailable");
+    return costView(g, q);
+  }
   if (action === "silos" || action === "scales")
     return plantAssets(g, id, action);
   const plants = approvedRows(g, "plants");

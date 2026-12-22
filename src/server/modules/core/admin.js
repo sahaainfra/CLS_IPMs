@@ -314,8 +314,10 @@ export function adminService(deps, actor, page) {
       }
       const old = existing("core_parameters");
       const code = old?.code ?? field(b.code, 50);
-      check(/^[a-z][a-z0-9_]*$/.test(code) || code===toleranceCode);
+      check(/^[a-z][a-z0-9_]*$/.test(code) || [toleranceCode,"rmc.cost.power_rate_paise","rmc.cost.power_share_pct"].includes(code));
       if(code===toleranceCode)check(validLimit(b.value),422,"Enter a percentage from 0 to 100");
+      if(code==="rmc.cost.power_rate_paise")check(/^\d{1,8}$/.test(b.value),422,"Enter whole paise");
+      if(code==="rmc.cost.power_share_pct")check(validLimit(b.value),422,"Enter a percentage");
       return persist(
         "core_parameters",
         {

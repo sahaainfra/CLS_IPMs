@@ -1,3 +1,5 @@
+import {mountEnergy} from "./rmc/powerRoutes.js";
+import {est} from "./est/index.js";
 import { inv } from "./inv/index.js";
 import { rmc } from "./rmc/index.js";
 import { plant } from "./plant/index.js";
@@ -22,6 +24,8 @@ import { migrationCount } from "../platform/db/index.js";
 import { mount } from "./iam/index.js";
 export const registry = [
   rmc,
+  est,
+  {code:"hse",routePrefix:"/hse",tables:["hse_esg_readings"],mount(api,deps){mountEnergy(api,deps,true)}},
   inv,
   plant,
   mdm,

@@ -351,6 +351,12 @@ function Page(props) {
         )}
       </div>
       <Pending ctx={ctx} />
+      {["costing", "cost-report"].includes(key) &&
+        props.hasPath("/rmc/power-staff") && (
+          <button onClick={() => go("/rmc/power-staff", "All", "", scope)}>
+            {t("Materials, power and staff")}
+          </button>
+        )}
       {key === "consumption" && (
         <b>{t("Theoretical / actual / variance (kg)")}</b>
       )}

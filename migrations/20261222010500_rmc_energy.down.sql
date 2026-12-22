@@ -1,0 +1,11 @@
+DELETE FROM ui_navigation_entries WHERE id='/est/rates';
+DELETE FROM ui_navigation_entries WHERE id='/rmc/power-staff';
+DELETE FROM core_feature_flags WHERE flag='ff.est.register' AND origin='20261222010500_rmc_energy';
+DELETE FROM core_feature_flags WHERE flag='ff.hse.p1905' AND origin='20261222010500_rmc_energy';
+DROP TABLE IF EXISTS est_rate_sources;
+DROP TABLE IF EXISTS rmc_machine_hours;
+DROP TABLE IF EXISTS rmc_cost_lines;
+DROP TABLE IF EXISTS rmc_cost_periods;
+DROP TABLE IF EXISTS hr_employee_plants;
+DROP TABLE IF EXISTS hse_esg_readings;
+DROP TABLE IF EXISTS rmc_plant_settings;

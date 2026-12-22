@@ -1,9 +1,13 @@
+import {mountBatchReports} from "./reports.js";
+import {mountEnergy} from "./powerRoutes.js";
 import { readRegister } from "./service.js";
 import { rmcHome, list, record, remind } from "./home.js";
 import { replay } from "../../platform/http/idempotency.js";
 import { check } from "../eng/validators.js";
 export function mount(api, deps) {
   mountPages(api, deps);
+  mountEnergy(api,deps);
+  mountBatchReports(api,deps);
   const reads = {
     register: readRegister,
     home: (d, a, q) => rmcHome(d, a, q.projectId),

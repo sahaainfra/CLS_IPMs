@@ -1,3 +1,4 @@
+import {reportPaths} from "../src/server/modules/rmc/reports.js";
 import {pageRoutes} from "../src/server/modules/pay/routes.js";
 import {payHomePath} from "../src/server/modules/pay/home.js";
 import {opsRoutes} from "../src/server/modules/ops/index.js";
@@ -47,7 +48,7 @@ for (const key of Object.values(reportPermissions))
 assert.deepEqual(baseline["core.report.downloads"], ["SYSADM"]);
 assert.equal(
   db.prepare("SELECT count(*) n FROM core_signoff_chains").get().n,
-  8,
+  9,
 );
 const roles = new Set(
   db
@@ -87,6 +88,10 @@ for(const action of ["register","home","list","record"]) expected.add("get /rmc/
 expected.add("post /rmc/remind");
 expected.add("get /inv/issues");
 expected.add("get /plant/register");
+import {energyRoutes} from "../src/server/modules/rmc/powerRoutes.js";
+for(const [method,path] of energyRoutes)expected.add(method+" "+path);
+for(const path of reportPaths)expected.add("get "+path);
+for(const path of ["/est/register","/est/rates"])expected.add("get "+path);
 import {rmcRoutes} from "../src/server/modules/rmc/routes.js";
 for(const [method,path] of rmcRoutes)expected.add(method+" "+path);
 import {plantRoutes} from "../src/server/modules/plant/routes.js";

@@ -238,21 +238,21 @@ export function seedMdmRows(db, config) {
               3501: "Tower crane",
               3502: "Site equipment",
               3503: "Concrete pump",
-              3504: "Hoist",3505:"Transit mixer",
+              3504: "Hoist",3505:"Transit mixer",3506:"Diesel generator",
             }
           : {
               2001: "Excavator",
               2002: "Tipper",
               2003: "Piling rig",
-              2004: "Site equipment",2005:"Transit mixer",2006:"Concrete pump",
+              2004: "Site equipment",2005:"Transit mixer",2006:"Concrete pump",2007:"Diesel generator",
             }
       )[i];
       const missing = i <= (a ? 15 : 8);
       items.importItem({
         code: itemCode(i),
         machineType: (a
-          ? { 3501: "CRN", 3502: "MCH", 3503: "CPM", 3504: "CRN",3505:"TMX" }
-          : { 2001: "EXC", 2002: "TIP", 2003: "MCH", 2004: "MCH",2005:"TMX",2006:"CPM" })[i],
+          ? { 3501: "CRN", 3502: "MCH", 3503: "CPM", 3504: "CRN",3505:"TMX",3506:"DGS" }
+          : { 2001: "EXC", 2002: "TIP", 2003: "MCH", 2004: "MCH",2005:"TMX",2006:"CPM",2007:"DGS" })[i],
         previousDemoName: bulk || equipment
           ? "Precast unit " + i
           : a && i === 1

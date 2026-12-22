@@ -92,7 +92,7 @@ everySize("Item and partner records", async (page, w) => {
   for (const { key, path, label } of catalog) {
     await page.goto("/#" + path + "?project=LVR-A");
     await expect(book.locator("h1")).toHaveText(label);
-    const row = book.locator(".workRow").first();
+    const row = key === "rates" ? book.locator(".workRow").filter({hasText:"Cement OPC 53 grade"}).first() : book.locator(".workRow").first();
     await expect(row).toBeVisible();
     await shot(["partners", "approvals"].includes(key) ? "067" : "066", key);
     await row.click();

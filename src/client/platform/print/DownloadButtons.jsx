@@ -4,7 +4,7 @@ import { FileSpreadsheet, FileText } from "lucide-react";
 import { toPdf } from "./toPdf";
 import { toXlsx } from "./toXlsx";
 import { downloadRequest, signedReport } from "./signOff";
-export async function saveDownload(report, request) {
+export async function prepareDownload(report, request) {
   const doc = await signedReport(report, request);
   if (doc.company.logoFileId && request.type === "pdf") {
     const url = await logoUrl(doc.company.logoFileId);
@@ -14,9 +14,13 @@ export async function saveDownload(report, request) {
     }
   }
   const blob = request.type === "pdf" ? await toPdf(doc) : toXlsx(doc);
+  return { blob, fileName: doc.fileName };
+}
+export async function saveDownload(report, request) {
+  const { blob, fileName } = await prepareDownload(report, request);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = doc.fileName;
+  a.download = fileName;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
