@@ -145,4 +145,4 @@ Early browser runs identified an empty initial BOQ selection and a missing Proje
 | Risk | [360 px](fresh-ui/115/risk-360.png) | [390 px](fresh-ui/115/risk-390.png) | [768 px](fresh-ui/115/risk-768.png) | [1280 px](fresh-ui/115/risk-1280.png) |
 | New risk assessment | [360 px](fresh-ui/115/risk-form-360.png) | [390 px](fresh-ui/115/risk-form-390.png) | [768 px](fresh-ui/115/risk-form-768.png) | [1280 px](fresh-ui/115/risk-form-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
