@@ -391,7 +391,11 @@ everySize("Certified monthly rent", async (page, w) => {
   await card
     .getByRole("button", { name: w === 390 ? /Open draft/ : /Save draft/ })
     .click();
-  const detail = root.locator("article.detail");
+  // The preview card also contains the rent total. Wait for the saved record.
+  await expect(page).toHaveURL(/#\/plant\/hire-bill\?project=NH44-B&id=[^&]+$/);
+  const detail = root.locator("article.detail").filter({
+    has: page.getByRole("button", { name: "Close", exact: true }),
+  });
   await expect(detail).toContainText("24,485");
   const address = page.url();
   await checkPage(page, w, "saved", "084");

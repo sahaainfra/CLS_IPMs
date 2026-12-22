@@ -98,7 +98,9 @@ A missed date emits `proj.milestones.late` once per target. A successful achieve
 | Migration suite | 61 of 61 passed. A test-only keep-alive adjustment prevented an idle socket reset after synchronous audit verification. |
 | Node suite | 300 of 300 passed, zero skipped. |
 | Projects route check | All 21 cases passed across seven Projects specs on three device profiles. |
-| Repository-wide browser suite | The 381-case run was still in progress when the owner requested the merge. |
+| Repository-wide browser suite | 379 of 381 passed on the first run. Both failing scenarios passed on mobile, tablet and desktop after the test corrections below. All six rerun cases passed. |
+
+The desktop navigation check now verifies the displayed Projects count and expanded links against the signed-in navigation response. The demo user had 19 links. The old check expected 14. The mobile rent check now waits for a saved draft ID and the record panel before verifying that reopening returns to the same URL. The preview card also contained the rent total and could satisfy the earlier check too soon. Both changes are confined to browser tests.
 
 The mobile project exercises 360 and 390 px. Tablet and desktop exercise 768 and 1280 px. The milestone tests use real SQLite fixtures, check overflow and touch targets, toggle XL text and test reconnection on the tablet.
 

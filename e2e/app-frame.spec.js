@@ -98,8 +98,18 @@ everySize("Server navigation", async (page, w) => {
     const projects = rail
       .locator(".groupTitle")
       .filter({ hasText: "Projects" });
-    await expect(projects).toContainText("14");
+    const response = await page.request.get("/api/v1/ui/navigation");
+    expect(response.ok()).toBeTruthy();
+    const { groups } = (await response.json()).data;
+    const group = groups.find((g) => g.title === "Projects");
+    expect(group.pages.map((p) => p.path)).toEqual(
+      expect.arrayContaining(["/proj/home", "/proj/milestones", "/proj/portfolio"]),
+    );
+    await expect(projects.locator("span")).toHaveText(String(group.pages.length));
     await projects.click();
+    await expect(projects.locator("..").locator("button[title]")).toHaveCount(
+      group.pages.length,
+    );
     await rail.getByTitle("Projects home", { exact: true }).click();
     await expect(rail.locator('[aria-current="page"]')).toHaveText("Projects home");
     await check("group");
