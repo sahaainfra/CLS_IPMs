@@ -226,4 +226,4 @@ The route checks use Playwright against Express with isolated copies of a seeded
 | NH-44 stage payments | [360](fresh-ui/11-proj/124-bridge-360.png) | [390](fresh-ui/11-proj/124-bridge-390.png) | [768](fresh-ui/11-proj/124-bridge-768.png) | [1280](fresh-ui/11-proj/124-bridge-1280.png) |
 | Contract handoff | [360](fresh-ui/11-proj/124-handoff-360.png) | [390](fresh-ui/11-proj/124-handoff-390.png) | [768](fresh-ui/11-proj/124-handoff-768.png) | [1280](fresh-ui/11-proj/124-handoff-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
