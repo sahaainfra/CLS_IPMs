@@ -1,3 +1,4 @@
+import { today } from "../updates/store.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
@@ -31,12 +32,16 @@ function masters(s, code) {
 function lineItems(s, code, recordId, wbs) {
   return s
     .all(
-      "SELECT * FROM proj_boq_lines WHERE company_id=? AND project_id=? AND record_id=? AND deleted_at IS NULL ORDER BY wbs_id",
+      "SELECT l.*, m.site_id, x.name AS site FROM proj_boq_lines l LEFT JOIN proj_boq_locations m ON m.line_id=l.id AND m.project_id=l.project_id AND m.company_id=l.company_id AND m.deleted_at IS NULL LEFT JOIN proj_sites x ON x.id=m.site_id AND x.company_id=l.company_id AND x.project_id=l.project_id AND x.deleted_at IS NULL WHERE l.company_id=? AND l.project_id=? AND l.record_id=? AND l.deleted_at IS NULL ORDER BY l.wbs_id",
       s.c,
       code,
       recordId,
     )
     .map((i) => ({
+      id: i.id,
+      siteId: i.site_id,
+      site: i.site,
+      drawing: wbs.find((w) => w.id === i.wbs_id)?.drawing,
       wbsId: i.wbs_id,
       title: wbs.find((w) => w.id === i.wbs_id)?.title,
       unit: i.unit,
@@ -101,7 +106,8 @@ export function readPage(g, q) {
       end: p.end_date,
       number: p.number,
     };
-    const write = can(actor, writers[kind], { projectId });
+    const write =
+      key !== "boq-reports" && can(actor, writers[kind], { projectId });
     const docs = rows(s, "proj_records", projectId).sort(
       (a, b) =>
         b.created_at.localeCompare(a.created_at) ||
@@ -111,7 +117,8 @@ export function readPage(g, q) {
       .filter(
         (r) =>
           r.state === "APPROVED" &&
-          ((kind === "PACK" && r.kind === "VERSION") ||
+          ((kind === "ACTION" && r.kind === "MEETING") ||
+            (kind === "PACK" && r.kind === "VERSION") ||
             (kind === "SETUP" && r.kind === "AWARD")),
       )
       .map((r) => ({
@@ -120,7 +127,16 @@ export function readPage(g, q) {
         amountPaise: r.amount_paise,
       }));
     const owners =
-      write && ["MILESTONE", "RISK", "CHANGE"].includes(kind)
+      write &&
+      [
+        "MILESTONE",
+        "RISK",
+        "CHANGE",
+        "TEAM",
+        "STAKEHOLDER",
+        "MEETING",
+        "ACTION",
+      ].includes(kind)
         ? s
             .all(
               "SELECT id,name FROM iam_users WHERE company_id=? AND deleted_at IS NULL ORDER BY name",
@@ -170,6 +186,16 @@ export function readPage(g, q) {
             docId: d.id,
           });
       const w = wbs.find((w) => w.id === d.wbs_id);
+      const fields = d.setup ? JSON.parse(d.setup) : {};
+      const closed = ["DONE", "CLOSED"].includes(d.progress_state);
+      const status =
+        kind === "ACTION" && d.state === "APPROVED"
+          ? closed
+            ? "Done"
+            : d.due_on < today(g.deps)
+              ? "Late"
+              : "Open"
+          : row?.label;
       result.push({
         projectId,
         id: d.id,
@@ -184,7 +210,33 @@ export function readPage(g, q) {
         due: d.due_on,
         ownerId: d.owner_id,
         owner: s.person(d.owner_id)?.name,
-        status: row?.label,
+        status,
+        ...(kind === "MEETING"
+          ? {
+              items: docs
+                .filter((x) => x.kind === "ACTION" && x.source_id === d.id)
+                .map((x) => ({
+                  id: x.id,
+                  title: x.title,
+                  reference: x.reference,
+                  due: x.due_on,
+                })),
+            }
+          : {}),
+        ...(kind === "RISK"
+          ? {
+              type: fields.type || "Risk",
+              score: fields.likelihood
+                ? fields.likelihood * fields.impact
+                : null,
+            }
+          : {}),
+        canComplete:
+          ["RISK", "ACTION"].includes(kind) &&
+          ["ACTIVE", "APPROVED"].includes(d.state) &&
+          !closed &&
+          d.owner_id === s.me,
+        canAssign: kind === "MEETING" && write,
         canSetup: can(actor, "proj.project.create", { projectId }),
         editable:
           write &&
@@ -206,7 +258,7 @@ export function readPage(g, q) {
         lines: ["PACK", "VERSION"].includes(kind)
           ? lineItems(s, projectId, d.source_id || d.id, wbs)
           : undefined,
-        ...(d.setup ? JSON.parse(d.setup) : {}),
+        ...fields,
       });
     }
   }
@@ -215,6 +267,45 @@ export function readPage(g, q) {
   return {
     projects: options,
     rows: selected,
+    ...(key === "risk-dashboard"
+      ? {
+          metrics: [
+            ["Risks", selected.filter((r) => r.type === "Risk").length],
+            [
+              "Opportunities",
+              selected.filter((r) => r.type === "Opportunity").length,
+            ],
+            [
+              "High risk",
+              selected.filter(
+                (r) =>
+                  r.type === "Risk" && r.score >= 15 && r.status !== "Done",
+              ).length,
+            ],
+            ["Closed", selected.filter((r) => r.status === "Done").length],
+          ],
+        }
+      : {}),
+    ...(key === "boq-reports"
+      ? {
+          asOf: today(g.deps),
+          summaries: selected.map((r) => ({
+            id: r.id,
+            projectId: r.projectId,
+            reference: r.reference,
+            title: r.title,
+            state: r.state,
+            amountPaise: r.amountPaise,
+            mapped: r.lines.filter((l) => l.site).length,
+            groups: [...new Set(r.lines.map((l) => l.site))].map((site) => ({
+              site,
+              amountPaise: r.lines
+                .filter((l) => l.site === site)
+                .reduce((n, l) => n + l.amountPaise, 0),
+            })),
+          })),
+        }
+      : {}),
     canCreateProject: actor.roles.some(
       (r) => r.projectId === null && r.code === "PCMGR",
     ),

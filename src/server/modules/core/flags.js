@@ -17,6 +17,8 @@ export const flags = [
   "ff.est.register",
   "ff.est.p0901",
   "ff.proj.p1004",
+  "ff.proj.boq",
+  "ff.proj.coordination",
   "ff.est.p0902",
   "ff.est.p0903",
   "ff.rmc.p2002",

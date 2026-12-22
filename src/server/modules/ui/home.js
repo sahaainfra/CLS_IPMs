@@ -113,7 +113,8 @@ export function uiHome(deps) {
             );
             for (const { permission, completed_at, ...item } of items) {
               if (!can(actor, permission, { projectId: code })) continue;
-              if(item.module==="proj" && item.link.startsWith("/proj/") && !enabled("ff.proj.p1004"))continue;
+              if(item.module==="proj" && item.link.startsWith("/proj/") &&
+                (!enabled("ff.proj.p1004") || (item.link.startsWith("/proj/action-tracker") && !enabled("ff.proj.coordination")))) continue;
               if (item.module==="est" && !estimatesEnabled) continue;
               if (item.module==="pay"&&!enabled("ff.pay.p0801"))continue;
               if (item.module==="mdm"&&!enabled("ff.mdm.p0603"))continue;

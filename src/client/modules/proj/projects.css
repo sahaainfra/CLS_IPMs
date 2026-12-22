@@ -167,3 +167,83 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+.projPage
+  :is(
+    input,
+    select,
+    textarea,
+    .projSplit > *,
+    .projSplit .stack,
+    .compareLine,
+    .projFields label
+  ) {
+  min-width: 0;
+  max-width: 100%;
+}
+.projPage textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: var(--panel-inset);
+  color: inherit;
+  background: var(--surface);
+  font: inherit;
+  border-radius: 8px;
+}
+.projPage .projEditor button.primary,
+.projPage .projCard {
+  min-height: 48px;
+}
+.projPage .projCard {
+  text-align: left;
+}
+.projPage .projPreview {
+  display: none;
+}
+.projSearch,
+.riskMetrics,
+.projSplit {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.projPage .projSearch {
+  margin-top: var(--section-gap);
+}
+.projPage .projEditor > .compareLine {
+  padding-block: var(--section-gap);
+}
+.projSearch input:only-of-type:nth-last-child(2) {
+  grid-column: span 2;
+}
+.riskMetrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.riskMetrics button {
+  display: grid;
+  text-align: left;
+  gap: 4px;
+  font-weight: 500;
+}
+.riskMetrics strong {
+  font-size: 1.2rem;
+}
+.projSplit {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .riskMetrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .projSplit {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .projPage .projPreview {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: var(--section-gap);
+  }
+}

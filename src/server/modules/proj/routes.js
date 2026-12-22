@@ -1,3 +1,5 @@
+import { importBoq, mapBoq } from "./boq.js";
+import { complete } from "./coordination.js";
 import { projectPages } from "../../../shared/projectPages.js";
 import { replay } from "../../platform/http/idempotency.js";
 import { check, valid } from "../eng/validators.js";
@@ -7,7 +9,14 @@ import { readPage } from "./reads.js";
 import { projectHome } from "./home.js";
 const operations = projectPages.flatMap((p) => [
   ...(p.key === "projects" ? [] : [["get", p.path, p.key]]),
-  ...(p.kind && !["baseline-packs", "work-packages"].includes(p.key)
+  ...(p.kind &&
+  ![
+    "baseline-packs",
+    "work-packages",
+    "boq-reports",
+    "meetings",
+    "risks",
+  ].includes(p.key)
     ? [["post", p.path, p.key]]
     : []),
 ]);
@@ -39,11 +48,16 @@ export function mountProjects(api, deps, createProject, checkCreate) {
             actor,
             key,
             body.projectId,
-            !body.action || body.action === "submit",
+            ["boq-import", "boq-mapping"].includes(key) ||
+              !body.action ||
+              body.action === "submit",
           );
       const result = replay(deps, req, () => {
         let data;
         if (create) data = { id: createProject(deps.db, actor, body) };
+        else if (key === "boq-import") data = importBoq(g, body);
+        else if (key === "boq-mapping") data = mapBoq(g, body);
+        else if (body.action === "complete") data = complete(g, body);
         else if (body.action) {
           check(
             !["WBS", "SITE"].includes(g.page.kind),

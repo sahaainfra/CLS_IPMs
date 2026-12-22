@@ -14,6 +14,7 @@ const tables = [
   "proj_records",
   "proj_wbs_details",
   "proj_boq_lines",
+  "proj_boq_locations",
   "proj_projects",
   "proj_wbs",
   "proj_sites",

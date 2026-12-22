@@ -19,7 +19,7 @@ test("Scoped project pages require permission, validate references and show real
     const data = await get(url),
       rows = key === "projects" ? data : data.rows;
     assert.ok(rows.length > 0 && rows.every((r) => r.id || r.code), url);
-    if (!["changes", "risk-dashboard"].includes(key))
+    if (key !== "changes")
       assert.equal(
         new Set(rows.map((r) => r.projectId || r.code)).size,
         2,
@@ -177,4 +177,226 @@ test("Package submission, independent approval, return, resubmission and lock", 
   await decide(pm, "approve");
   assert.equal((await decide(pd, "approve")).state, "APPROVED");
   await decide(get, "submit", 409);
+});
+test("BOQ import validates decimal text, maps only the maker's draft and reports approved and current values separately", async () => {
+  const maker = await login("lakshmi.k"),
+    reader = await login("sravani.t"),
+    deny = await login("swathi.g");
+  const path = "proj/boq-import",
+    mappings = "proj/boq-mapping";
+  const { wbs, sites } = (await maker(path + q)).projects[0];
+  const p = {
+    projectId,
+    title: "Floor release",
+    due: "2027-01-01",
+    description: "Contract drawing",
+    cells: [
+      [wbs.find((w) => w.title === "Tower A").reference, "m", "7.125", "21.50"],
+    ],
+  };
+  for (const k of ["version", "boq-import", "boq-mapping"]) {
+    await deny("proj/" + k, "POST", p, 403);
+    await reader("proj/" + k, "POST", p, 403);
+    await maker("proj/" + k, "POST", { projectId }, 422);
+  }
+  const invalid = {
+    ...p,
+    cells: [
+      ...p.cells,
+      ...p.cells,
+      ["outside", "m", "1", "1"],
+      [wbs.find((w) => w.title === "Tower B").title, "lot", "2", "1.003"],
+    ],
+  };
+  const preview = await maker(path, "POST", { ...invalid, preview: true });
+  assert.deepEqual(
+    preview.preview.map((r) => r.problem),
+    ["", "Duplicate WBS", "Unknown WBS", "Check unit, quantity and rate"],
+  );
+  await maker(path, "POST", invalid, 422);
+  const saved = await maker(path, "POST", p, 200, "import-115");
+  assert.deepEqual(await maker(path, "POST", p, 200, "import-115"), saved);
+  const query = q + "&id=" + saved.id;
+  const initial = (await maker(mappings + query)).rows[0];
+  assert.equal(initial.amountPaise, 15319);
+  const b = {
+    projectId,
+    id: initial.id,
+    version: initial.version,
+    mapping: [
+      {
+        lineId: initial.lines[0].id,
+        wbsId: wbs.find((w) => w.title === "Tower B").id,
+        siteId: sites[0].id,
+      },
+    ],
+  };
+  const other = (await maker(path + "?projectId=NH44-B")).projects[0].sites[0];
+  await maker(
+    mappings,
+    "POST",
+    { ...b, mapping: [{ ...b.mapping[0], siteId: other.id }] },
+    422,
+  );
+  await maker(mappings, "POST", b);
+  await maker(mappings, "POST", b, 409);
+  const [line] = (await reader("proj/version" + query)).rows[0].lines;
+  assert.deepEqual(
+    [line.siteId, line.drawing, line.quantityMilli, line.ratePaise],
+    [sites[0].id, "LVR-TB-11", 7125, 2150],
+  );
+  const [summary] = (await reader("proj/boq-reports" + query)).summaries;
+  assert.equal(summary.mapped, 1);
+  for (const format of ["pdf", "xlsx"]) {
+    const request = {
+      reportKey: "proj-boq",
+      projectId,
+      period: "2026-12-22",
+      fileName: "proj-boq-2026-12-22-LVR-A." + format,
+      filters: "Draft · Location",
+      rowCount: 2,
+    };
+    const url = "core/report-signoffs";
+    await deny(url, "POST", request, 403);
+    const result = await maker(url, "POST", request);
+    assert.equal(result.signOff.length, 3);
+    assert.equal(result.fileName, request.fileName);
+  }
+  assert.equal(summary.groups[0].amountPaise, initial.amountPaise);
+  const approved = (await maker(mappings + q)).rows.find(
+    (r) => r.state === "APPROVED",
+  );
+  await maker(
+    mappings,
+    "POST",
+    {
+      ...b,
+      id: approved.id,
+      version: approved.version,
+      mapping: approved.lines.map((l) => ({
+        lineId: l.id,
+        wbsId: l.wbsId,
+        siteId: sites[0].id,
+      })),
+    },
+    409,
+  );
+});
+test("Meeting minutes, contacts and assigned actions enforce approval, owner scope, completion and replay", async () => {
+  const get = await login("sravani.t"),
+    pm = await login("ramesh.p"),
+    pd = await login("mahesh.r"),
+    deny = await login("swathi.g");
+  const meeting = (await get("proj/meetings" + q)).rows[0];
+  const risk = await get("proj/risk-dashboard" + q);
+  assert.ok(risk.metrics.some(([k, n]) => k === "Opportunities" && n === 1));
+  assert.ok(risk.rows.some((r) => r.score === 12));
+  const bridge = await get("proj/risks?projectId=NH44-B");
+  assert.equal(bridge.rows.find((r) => r.reference === "R-04").score, null);
+  const opportunity = risk.rows.find((r) => r.type === "Opportunity");
+  const closeRisk = {
+    projectId,
+    id: opportunity.id,
+    version: opportunity.version,
+    action: "complete",
+    comment: "Reuse agreed",
+  };
+  await get("proj/risk", "POST", closeRisk, 403);
+  await pm("proj/risk", "POST", closeRisk);
+  await pm("proj/risk", "POST", closeRisk, 409);
+  const closed = (await get("proj/risk" + q + "&id=" + opportunity.id)).rows[0];
+  assert.equal(closed.status, "Done");
+  assert.equal(closed.score, 12);
+  assert.equal(closed.outcome, closeRisk.comment);
+  assert.equal(meeting.items.length, 1);
+  const b = {
+    projectId,
+    title: "Follow up review",
+    description: "Minutes of site meeting",
+    due: "2027-01-04",
+    ownerId: "CLS:kiran.j",
+    category: "Planning",
+  };
+  for (const [page, extra] of Object.entries({
+    team: {},
+    stakeholders: { organisation: "CLS", contact: "site@example.org" },
+    meeting: { minutes: "Inspect slab", attendees: "Kiran", venue: "Office" },
+    "action-tracker": { sourceId: meeting.id },
+    risk: {
+      type: "Risk",
+      likelihood: 3,
+      impact: 4,
+      response: "Check shop drawings",
+    },
+  })) {
+    const path = "proj/" + page,
+      body = { ...b, ...extra };
+    await deny(path, "POST", body, 403);
+    await pm(path, "POST", body, 403);
+    await get(path, "POST", { projectId }, 422);
+    const { id } = await get(path, "POST", body, 200, "coord-" + page);
+    assert.equal((await get(path, "POST", body, 200, "coord-" + page)).id, id);
+    const row = (await get(path + q + "&id=" + id)).rows[0];
+    assert.equal(row.ownerId, b.ownerId);
+    await get(path, "POST", {
+      ...body,
+      id,
+      version: row.version,
+      description: "Changed",
+    });
+    if (page === "meeting") {
+      await get("proj/action-tracker", "POST", { ...b, sourceId: id }, 422);
+      for (const [person, action] of [
+        [get, "submit"],
+        [pm, "return"],
+        [get, "submit"],
+        [pm, "approve"],
+        [pd, "approve"],
+      ]) {
+        const fresh = (await get(path + q + "&id=" + id)).rows[0];
+        await person(path, "POST", {
+          id,
+          projectId,
+          version: fresh.version,
+          action,
+          comment: "Checked the minutes",
+        });
+      }
+      assert.equal(
+        (await get(path + q + "&id=" + id)).rows[0].state,
+        "APPROVED",
+      );
+    }
+  }
+  await get("proj/risk", "POST", { ...b, likelihood: 6 }, 422);
+  await get("proj/team", "POST", { ...b, ownerId: "CLS:venkat.s" }, 422);
+  const path = "proj/action-tracker",
+    id = meeting.items[0].id;
+  const item = (await get(path + q + "&id=" + id)).rows[0];
+  const done = {
+    projectId,
+    id,
+    version: item.version,
+    action: "complete",
+    comment: "Issued to vendor",
+  };
+  await pm(path, "POST", done, 403);
+  await get(path, "POST", done);
+  await get(path, "POST", done, 409);
+  assert.equal((await get(path + q + "&id=" + id)).rows[0].status, "Done");
+  assert.ok(
+    db.prepare("SELECT completed_at FROM ui_work_items WHERE id=?").get(id)
+      .completed_at,
+  );
+  db.exec("SAVEPOINT features");
+  try {
+    db.exec(
+      "UPDATE core_feature_flags SET enabled=0 WHERE flag IN ('ff.proj.coordination','ff.proj.boq') AND scope='company'",
+    );
+    await get("proj/team", "GET", undefined, 404);
+    await get("proj/boq-reports", "GET", undefined, 404);
+    assert.ok(!(await get("ui/navigation")).paths.includes("/proj/meetings"));
+  } finally {
+    db.exec("ROLLBACK TO features; RELEASE features");
+  }
 });

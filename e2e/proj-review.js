@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { noOverflow, bigEnough } from "./cls-page-helpers";
-export async function reviewProjects(page, w, name = "") {
+export async function reviewProjects(page, w, name = "", folder = "11-proj") {
   await page.evaluate(() => window.scrollTo(0, 0));
   for (const xl of [true, false]) {
     await page
@@ -36,8 +36,19 @@ export async function reviewProjects(page, w, name = "") {
       await page
         .locator(name === "detail" ? ".detail:visible" : ".setupChart")
         .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const target = {
+      "import-preview": ".projEditor .compareLine",
+      "location-report": ".projPage article",
+      "assign-action": ".projEditor [name=sourceId]",
+      "risk-form": ".projEditor [name=likelihood]",
+    }[name];
+    if (target)
+      await page
+        .locator(target)
+        .first()
+        .evaluate((el) => el.scrollIntoView({ block: "center" }));
     await page.screenshot({
-      path: "audit-reports/fresh-ui/11-proj/" + name + "-" + w + ".png",
+      path: `audit-reports/fresh-ui/${folder}/${name}-${w}.png`,
     });
   }
 }

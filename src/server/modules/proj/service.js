@@ -1,3 +1,4 @@
+import { particulars } from "./coordination.js";
 import { randomUUID } from "node:crypto";
 import { issueNumber, validateCode } from "../core/numbering/index.js";
 import { check, valid } from "../eng/validators.js";
@@ -81,13 +82,17 @@ function pricedLines(g, items) {
   return items.map((i) => {
     const w = own(g, "proj_wbs", i?.wbsId);
     check(
-      positive(i.quantityMilli) && positive(i.ratePaise) && valid(i.unit),
+      positive(i.quantityMilli) &&
+        positive(i.ratePaise) &&
+        Number.isSafeInteger(i.quantityMilli * i.ratePaise) &&
+        valid(i.unit),
       422,
       "Check quantities and rates",
     );
     const amount = Math.round((i.quantityMilli * i.ratePaise) / 1000);
     check(positive(amount), 422, "Price out of range");
     return {
+      siteId: i.siteId ? own(g, "proj_sites", i.siteId).id : null,
       wbs_id: w.id,
       unit: i.unit,
       quantity_milli: i.quantityMilli,
@@ -106,6 +111,10 @@ function approved(g, id, kind) {
   return source;
 }
 const prefixes = {
+  TEAM: "TM",
+  STAKEHOLDER: "SH",
+  MEETING: "MOM",
+  ACTION: "ACT",
   SETUP: "SET",
   AWARD: "LOA",
   PACK: "BL",
@@ -135,7 +144,10 @@ export function saveRecord(g, b, imported = false, externalReference = null) {
   );
   const id = old?.id ?? randomUUID();
   const featured = ["MILESTONE", "CHANGE", "RISK"].includes(kind);
-  const owner = featured ? b.ownerId || actor.userId : actor.userId;
+  const owner =
+    featured || ["TEAM", "STAKEHOLDER", "MEETING", "ACTION"].includes(kind)
+      ? b.ownerId || actor.userId
+      : actor.userId;
   check(
     valid(owner) && can(s.person(owner), "proj.project.view", { projectId }),
     422,
@@ -161,6 +173,7 @@ export function saveRecord(g, b, imported = false, externalReference = null) {
     422,
     "Check stage",
   );
+  particulars(g, b, record);
   if (imported) {
     record.state = "ACTIVE";
     record.featured = +b.featured;
@@ -256,16 +269,35 @@ export function saveRecord(g, b, imported = false, externalReference = null) {
       projectId,
       id,
     );
-    for (const { amount, ...fields } of lines)
-      s.save(
+    for (const { amount, siteId, ...fields } of lines) {
+      const lineId = s.save(
         "proj_boq_lines",
         { project_id: projectId, record_id: id, ...fields, deleted_at: null },
         prior.find((p) => p.wbs_id === fields.wbs_id),
       );
+      locate(s, projectId, lineId, siteId);
+    }
     for (const p of prior)
       if (!p.deleted_at && !lines.some((l) => l.wbs_id === p.wbs_id))
         s.save("proj_boq_lines", { deleted_at: new Date().toISOString() }, p);
   }
   if (imported) track(s, { ...record, id });
   return { id, reference };
+}
+
+export function locate(s, code, lineId, siteId) {
+  const old = s.one(
+    "SELECT * FROM proj_boq_locations WHERE company_id=? AND project_id=? AND line_id=?",
+    s.c,
+    code,
+    lineId,
+  );
+  if (siteId && (!old || old.deleted_at || old.site_id !== siteId))
+    s.save(
+      "proj_boq_locations",
+      { project_id: code, line_id: lineId, site_id: siteId, deleted_at: null },
+      old,
+    );
+  if (!siteId && old && !old.deleted_at)
+    s.save("proj_boq_locations", { deleted_at: new Date().toISOString() }, old);
 }

@@ -82,7 +82,9 @@ everySize("Projects dashboard", async (page, w) => {
     await page.goto(home);
   }
   await h.getByRole("button", { name: "Risks" }).click();
-  await expect(page.locator(".projPage .workRow")).toContainText("R-04");
+  await expect(
+    page.locator(".projPage .workRow").filter({ hasText: "R-04" }),
+  ).toHaveCount(1);
   await page.goto(home);
   await h.getByRole("button", { name: "New milestone" }).click();
   const form = page.locator(".projEditor");

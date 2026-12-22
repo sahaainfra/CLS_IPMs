@@ -1,3 +1,5 @@
+import { Boq } from "./Boq";
+import { Coordination } from "./Coordination";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -18,6 +20,9 @@ const pairs = {
   "baseline-pack": "baseline-packs",
   "work-package": "work-packages",
   project: "projects",
+  version: "versions",
+  meeting: "meetings",
+  risk: "risks",
 };
 function Facts({ entries, t }) {
   return (
@@ -105,6 +110,14 @@ function Overview({ row, t, go, hasPath }) {
           "locations",
           "work-packages",
           "versions",
+          "boq-import",
+          "boq-mapping",
+          "boq-reports",
+          "team",
+          "stakeholders",
+          "meetings",
+          "action-tracker",
+          "risks",
           "milestones",
           "changes",
           "risk-dashboard",
@@ -212,7 +225,30 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
         entries={[
           ["Status", r.status && t(r.status)],
           ["Owner", r.owner],
-          ["Due", r.due],
+          [
+            r.kind === "MEETING"
+              ? "Meeting date"
+              : r.kind === "TEAM"
+                ? "Assigned until"
+                : "Due",
+            r.due,
+          ],
+          [
+            "Role",
+            ["TEAM", "STAKEHOLDER"].includes(r.kind) ? t(r.category) : null,
+          ],
+          ["Organisation", r.organisation],
+          ["Contact", r.contact],
+          ["Venue", r.venue],
+          ["Attendees", r.attendees],
+          ["Minutes", r.minutes],
+          ["Type", r.type && t(r.type)],
+          ["Category", r.kind === "RISK" ? r.category : null],
+          ["Likelihood (1–5)", r.likelihood],
+          ["Impact (1–5)", r.impact],
+          ["Score", r.score],
+          ["Response", r.response],
+          ["Outcome", r.outcome],
           ["Source", r.source],
           ["WBS item", r.wbs],
           ["Drawing", r.drawing],
@@ -234,12 +270,76 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
       {r.lines?.map((l) => (
         <div className="compareLine" key={l.wbsId}>
           <b>{l.title}</b>
+          <p className="muted">
+            {l.site || t("Unmapped")}
+            {l.drawing && " · " + l.drawing}
+          </p>
           <p>
             {(l.quantityMilli / 1000).toLocaleString("en-IN")} {l.unit} ×{" "}
             {money(l.ratePaise)} · <strong>{money(l.amountPaise)}</strong>
           </p>
         </div>
       ))}
+      {r.kind === "VERSION" && (
+        <div className="chips">
+          {["boq-mapping", "boq-reports"]
+            .map(projectPage)
+            .filter((p) => hasPath(p.path))
+            .map((p) => (
+              <button
+                key={p.key}
+                onClick={() => go(p.path, "All", r.id, r.projectId)}
+              >
+                {t(p.label)}
+              </button>
+            ))}
+        </div>
+      )}
+      {r.kind === "MEETING" && (
+        <section className="stack">
+          <h3>{t("Action Item Tracker")}</h3>
+          {r.items.map((item) => (
+            <button
+              key={item.id}
+              onClick={() =>
+                go("/proj/action-tracker", "All", item.id, r.projectId)
+              }
+            >
+              {item.reference} · {item.title} · {item.due}
+            </button>
+          ))}
+          {!r.items.length && <p>{t("No matching records")}</p>}
+          {r.state === "APPROVED" && r.canAssign && (
+            <button
+              onClick={() =>
+                go("/proj/action-tracker", "All", "", r.projectId, {
+                  q: "new",
+                  tab: r.id,
+                })
+              }
+            >
+              {t("Assign action")}
+            </button>
+          )}
+        </section>
+      )}
+      {r.kind === "ACTION" && (
+        <button
+          onClick={() => go("/proj/meeting", "All", r.sourceId, r.projectId)}
+        >
+          {t("Meeting")} · {r.source}
+        </button>
+      )}
+      {r.canComplete && (
+        <label>
+          {t("Outcome")}
+          <input
+            value={note}
+            maxLength={200}
+            onChange={(e) => comment(e.target.value)}
+          />
+        </label>
+      )}
       {r.actions?.length > 0 && (
         <label>
           {t("Review note")}
@@ -251,6 +351,15 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
         </label>
       )}
       <div className="chips">
+        {r.canComplete && (
+          <button
+            className="primary"
+            disabled={busy || !note.trim()}
+            onClick={() => decide("complete")}
+          >
+            {t("Mark complete")}
+          </button>
+        )}
         {r.editable && <button onClick={() => edit(r)}>{t("Edit")}</button>}
         {r.editable && !master && (
           <button
@@ -350,14 +459,31 @@ function Screen(props) {
     if (editing?.createProject) go("/proj/project", "All", "", code);
     else go(documentPage(p.kind).path, "All", id, code);
   }
+  const boq = p.key.startsWith("boq-");
+  const coordination = [
+    "team",
+    "stakeholders",
+    "meetings",
+    "action-tracker",
+    "risk-dashboard",
+    "risks",
+  ].includes(p.key);
   const single = pairs[p.key] || route.id;
+  const related =
+    p.kind === "VERSION"
+      ? ["versions", "boq-import", "boq-mapping", "boq-reports"]
+      : p.kind === "RISK"
+        ? ["risk-dashboard", "risks"]
+        : p.kind === "ACTION" || p.kind === "MEETING"
+          ? ["meetings", "action-tracker"]
+          : [];
   return (
     <section className="projPage stack">
       <nav className="chips">
         <button onClick={() => go("/proj/home", "All", "", scope)}>
           ← {t("Projects")}
         </button>
-        {single && <button onClick={back}>{t("Register")}</button>}
+        {single && !boq && <button onClick={back}>{t("Register")}</button>}
         {p.key !== "projects" && (
           <button onClick={() => go("/proj/projects", "All", "", scope)}>
             {t("Portfolio")}
@@ -366,7 +492,7 @@ function Screen(props) {
       </nav>
       <div className="heading">
         <h1>{t(p.label)}</h1>
-        {!editing && writable.length > 0 && !route.id && (
+        {!boq && !editing && writable.length > 0 && !route.id && (
           <button className="primary" onClick={() => edit({})}>
             {t(p.kind === "MILESTONE" ? "New milestone" : "New")}
           </button>
@@ -377,6 +503,19 @@ function Screen(props) {
           </button>
         )}
       </div>
+      {!editing && related.length > 0 && (
+        <div className="chips">
+          {related
+            .filter((k) => k !== p.key)
+            .map(projectPage)
+            .filter((l) => hasPath(l.path))
+            .map((l) => (
+              <button key={l.key} onClick={() => go(l.path, "All", "", scope)}>
+                {t(l.label)}
+              </button>
+            ))}
+        </div>
+      )}
       {error ? (
         <>
           <ApiState error={error} t={t} />
@@ -386,6 +525,8 @@ function Screen(props) {
         <div className="setupLoading" role="status" aria-label={t("Loading")}>
           <div className="panel" />
         </div>
+      ) : boq ? (
+        <Boq page={p.key} {...{ data, t, go, route }} lang={actor.language} />
       ) : editing ? (
         writable.length ? (
           <Editor
@@ -402,6 +543,8 @@ function Screen(props) {
         )
       ) : p.key === "projects" ? (
         <Portfolio rows={data} t={t} go={go} filter={route.q} />
+      ) : coordination && !single ? (
+        <Coordination {...{ p, data, t, go, route, scope }} />
       ) : !rows.length ? (
         <p>{t("No matching records")}</p>
       ) : p.key === "project" ? (

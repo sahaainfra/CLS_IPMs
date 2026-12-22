@@ -44,9 +44,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 86);
+  assert.equal(migrateUp(db).length, 87);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 86);
+  assert.equal(migrationCount(db), 87);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +55,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 86);
+  assert.equal(migrateUp(db).length, 87);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -89,7 +89,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       ...hr,
       {flag:"ff.pay.p2402"}, {flag:"ff.mdm.register"}, {flag:"ff.rmc.p2002"},{flag:"ff.rmc.p2003"},{flag:"ff.rmc.p2004"},{flag:"ff.rmc.p2005"}, {flag:"ff.rmc.register"}, {flag:"ff.plant.register"},
       {flag:"ff.hse.p1905"},{flag:"ff.est.register"},{flag:"ff.est.p0901"},{flag:"ff.est.p0902"},{flag:"ff.est.p0903"},
-      {flag:"ff.proj.p1004"},
+      {flag:"ff.proj.p1004"},{flag:"ff.proj.boq"},{flag:"ff.proj.coordination"},
       {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},
       {flag:"ff.mdm.p0603"}, {flag:"ff.mdm.p0606"},
       {flag:"ff.mdm.p0602"},
@@ -145,6 +145,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    84 + // Project contacts, meetings, actions, risk reviews, workflow and BOQ locations
     108 + // Project setup, assignments, BOQ lines and approval history
     3 + // Commercial add-ons, margin target and unbalanced rate threshold
     18 + // Six published schedules and twelve items
@@ -226,7 +227,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 86 },
+    data: { status: "ok", db: "ok", migrations: 87 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

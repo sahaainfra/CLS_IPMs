@@ -67,9 +67,17 @@ export function Editor({
       b = /** @type {Record<string,unknown>} */ (Object.fromEntries(f));
     b.projectId = project;
     if (initial) Object.assign(b, { id: initial.id, version: initial.version });
-    if (b.stage) Object.assign(b,{stage:Number(b.stage)});
-    if (b.amount) Object.assign(b,{amountPaise:scaled(b.amount, 100)});
-    if (b.quantity) Object.assign(b,{quantityMilli:scaled(b.quantity, 1000)});
+    if (kind === "TEAM")
+      b.title = p.owners.find((o) => o.id === b.ownerId)?.name;
+    if (kind === "RISK")
+      Object.assign(b, {
+        impact: Number(b.impact),
+        likelihood: Number(b.likelihood),
+      });
+    if (b.stage) Object.assign(b, { stage: Number(b.stage) });
+    if (b.amount) Object.assign(b, { amountPaise: scaled(b.amount, 100) });
+    if (b.quantity)
+      Object.assign(b, { quantityMilli: scaled(b.quantity, 1000) });
     if (wizard)
       Object.assign(b, {
         planned: Number(b.planned),
@@ -80,6 +88,7 @@ export function Editor({
     if (kind === "VERSION")
       b.lines = lines.map((_, i) => ({
         wbsId: b["wbs" + i],
+        siteId: b["location" + i],
         unit: b["unit" + i],
         quantityMilli: scaled(b["quantity" + i], 1000),
         ratePaise: scaled(b["rate" + i], 100),
@@ -105,7 +114,9 @@ export function Editor({
           ? "Check latest version"
           : err.status === 403
             ? "No access"
-            : "Check the fields and try again",
+            : err.status === 422
+              ? err.message
+              : "Check the fields and try again",
       );
       wait(false);
     }
@@ -156,7 +167,68 @@ export function Editor({
             </label>
           )}
           {creating && input("Project code", "code")}
-          {input("Title", "title", initial?.title ?? (wizard ? p.name : ""))}
+          {kind !== "TEAM" &&
+            input("Title", "title", initial?.title ?? (wizard ? p.name : ""))}
+          {kind === "TEAM" &&
+            input("Responsibility", "category", initial?.category)}
+          {kind === "STAKEHOLDER" && (
+            <>
+              {input("Organisation", "organisation", initial?.organisation)}
+              {input("Role", "category", initial?.category)}
+              {input("Contact", "contact", initial?.contact)}
+            </>
+          )}
+          {kind === "MEETING" && (
+            <>
+              {input("Venue", "venue", initial?.venue)}
+              {input("Attendees", "attendees", initial?.attendees)}
+              <label>
+                {t("Minutes")}
+                <textarea
+                  rows={3}
+                  required
+                  name="minutes"
+                  maxLength={200}
+                  defaultValue={initial?.minutes}
+                />
+              </label>
+            </>
+          )}
+          {kind === "ACTION" &&
+            select("Approved meeting", "sourceId", p.sources, source)}
+          {["TEAM", "MEETING", "STAKEHOLDER", "ACTION"].includes(kind) &&
+            select(
+              kind === "TEAM"
+                ? "Member"
+                : kind === "MEETING"
+                  ? "Chair"
+                  : "Owner",
+              "ownerId",
+              p.owners,
+              initial?.ownerId,
+            )}
+          {kind === "RISK" && (
+            <>
+              {select(
+                "Type",
+                "type",
+                ["Risk", "Opportunity"].map((id) => ({ id, title: t(id) })),
+                initial?.type ?? "Risk",
+              )}
+              {["likelihood", "impact"].map((name, i) => (
+                <div key={name}>
+                  {input(
+                    i ? "Impact (1–5)" : "Likelihood (1–5)",
+                    name,
+                    initial?.[name] ?? 1,
+                    "number",
+                    { min: 1, max: 5 },
+                  )}
+                </div>
+              ))}
+              {input("Response", "response", initial?.response)}
+            </>
+          )}
           {!master &&
             input(
               "Description",
@@ -165,7 +237,16 @@ export function Editor({
             )}
           {!master &&
             !creating &&
-            input("Due", "due", initial?.due ?? p.end, "date")}
+            input(
+              kind === "MEETING"
+                ? "Meeting date"
+                : kind === "TEAM"
+                  ? "Assigned until"
+                  : "Due",
+              "due",
+              initial?.due ?? p.end,
+              "date",
+            )}
           {creating && (
             <>
               {input("Client", "client")}
@@ -242,6 +323,13 @@ export function Editor({
               key={l.key ?? l.wbsId ?? "first"}
             >
               {select("WBS item", "wbs" + i, p.wbs, l.wbsId)}
+              {select(
+                "Location",
+                "location" + i,
+                p.sites,
+                l.siteId,
+                "Unmapped",
+              )}
               {input(
                 "Quantity",
                 "quantity" + i,

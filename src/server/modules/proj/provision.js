@@ -12,6 +12,10 @@ import {
 import { parseProjectId } from "../../platform/widgets/home.js";
 
 export const writers = {
+  TEAM: "proj.coordination.create",
+  STAKEHOLDER: "proj.coordination.create",
+  MEETING: "proj.coordination.create",
+  ACTION: "proj.coordination.create",
   SETUP: "proj.project.create",
   AWARD: "proj.project.create",
   PACK: "proj.baseline_pack.create",
@@ -30,6 +34,11 @@ export function access(deps, actor, key, projectId = "all", write = false) {
   check(enabled(deps, actor.companyId), 404, "Projects disabled");
   const s = store(deps, actor),
     page = projectPage(key);
+  check(
+    isEnabled(deps.db, page.flag, deps.config.mode, s.c),
+    404,
+    "Project page disabled",
+  );
   parseProjectId(projectId);
   check(!write || projectId !== "all", 422, "Choose one project");
   const projects = s
@@ -66,7 +75,10 @@ export function own(g, table, id) {
   return row;
 }
 export function track(s, r) {
-  if (!r.featured) return;
+  if (r.kind === "ACTION") {
+    if (r.state !== "APPROVED" || r.progress_state === "CLOSED")
+      return s.finish(r.id);
+  } else if (!r.featured) return;
   s.assign(
     r.id,
     r.owner_id,
@@ -126,6 +138,12 @@ export function withProjects(deps) {
         r?.kind === kind &&
         r.project_id === projectId &&
         enabled(deps, a.companyId) &&
+        isEnabled(
+          deps.db,
+          documentPage(kind).flag,
+          deps.config.mode,
+          a.companyId,
+        ) &&
         can(a, documentPage(kind).permission, { projectId })
       );
     },
@@ -140,6 +158,9 @@ export function withProjects(deps) {
           r.title,
           r.description,
           r.due_on,
+          r.owner_id,
+          r.category,
+          r.setup ?? "",
           r.amount_paise == null ? "" : (r.amount_paise / 100).toFixed(2),
         ],
       };
