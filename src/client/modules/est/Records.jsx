@@ -6,58 +6,12 @@ import { est } from "./api";
 import { estText, money } from "./labels";
 import "./est.css";
 
-function Draft({ projects, t, go }) {
-  const [busy, set] = useState(false),
-    [error, show] = useState(""),
-    [key, renew] = useState(() => crypto.randomUUID());
-  async function save(e) {
-    e.preventDefault();
-    const body = Object.fromEntries(new FormData(e.currentTarget));
-    set(true);
-    try {
-      const { id } = await est.create(body, key);
-      go("/est/estimate", "All", id, body.projectId);
-    } catch (e) {
-      show(e.status === 422 ? "Check title, region and due date" : "Try again");
-      set(false);
-    }
-  }
-  return (
-    <form
-      className="panel padBox stack"
-      onSubmit={save}
-      onChange={() => renew(crypto.randomUUID())}
-    >
-      <h1>{t("New estimate")}</h1>
-      <label>
-        {t("Project")}
-        <select name="projectId" required>
-          {projects.map((p) => (
-            <option key={p.code} value={p.code}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {t("Title")}
-        <input required maxLength={200} name="title" />
-      </label>
-      <label>
-        {t("Region")}
-        <input required name="region" maxLength={60} />
-      </label>
-      <label>
-        {t("Due")}
-        <input required type="date" name="due" />
-      </label>
-      {error && <p role="alert">{t(error)}</p>}
-      <button className="primary" disabled={busy}>
-        {t("Save draft")}
-      </button>
-    </form>
-  );
-}
+import { EstimateForm } from "./EstimateForm";
+import { EstimateList } from "./EstimateList";
+import { Actions, Facts, fmtDate, useWrite } from "./common";
+import { StepBar } from "../../platform/workdesk/StepBar";
+import { Status } from "../../platform/workdesk/WorkList";
+import "./pages.css";
 const filters = {
   inProgress: "Estimates in progress",
   waiting: "Waiting for approval",
@@ -96,31 +50,98 @@ function ResourceBreakdown({ row, t }) {
     </details>
   );
 }
-function Detail({ data, t, route, actor, go, scope }) {
+function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
   const r = data.record,
     row = data.rows.find((x) => x.id === r.id);
   const filter = ["unpriced", "stale"].includes(route.q) ? route.q : "";
   const items = r.sections
     .flatMap((s) => s.items)
     .filter((i) => !filter || i[filter]);
+  const { busy, error, save } = useWrite(t);
+  const tabs = [
+    "Items",
+    "Sections",
+    "Indirects",
+    "Risks",
+    "Versions",
+    "Approvals",
+  ];
+  const tab =
+    tabs.find((label) => label.toLowerCase() === route.tab) || tabs[0];
+  const estimate = r.kind === "ESTIMATE";
+  const move = (path, options = {}) =>
+    go("/est/" + path, "All", r.id, row.project, options);
+  if (estimate && row.canEdit && route.tab === "edit")
+    return <EstimateForm t={t} projects={data.projects} record={r} go={go} />;
   return (
     <>
-      <h1>
-        {row.code} · {t(row.title)}
-      </h1>
-      <p>
-        {row.project} · {t(row.label)} · {row.owner} · {t("Due")} {row.due}
-      </p>
+      <div className="heading">
+        <h1>
+          {row.code} · {r.revision && "v" + r.revision + " · "}
+          {t(row.title)}
+        </h1>
+        <Status row={{ ...row, label: t(row.label) }} />
+      </div>
+      {estimate && (
+        <>
+          <StepBar steps={row.stepBar.steps.map(t)} current={row.stepBar.at} />
+          <Facts
+            pairs={[
+              [t("Project"), row.project],
+              [t("Basis date"), fmtDate(r.basis_day)],
+              [t("Region"), r.region],
+              [t("Items"), row.itemCount],
+              [t("Priced"), row.itemCount - row.unpriced],
+              [t("Out of date"), row.stale],
+            ]}
+          />
+          <div className="chips">
+            {[
+              "compare",
+              "resources",
+              "review",
+              "bid-price",
+              ...(row.canEdit ? ["import"] : []),
+            ].map(
+              (path, i) =>
+                hasPath("/est/" + path) && (
+                  <button key={path} onClick={() => move(path)}>
+                    {t(
+                      [
+                        "Compare",
+                        "Resources",
+                        "Review",
+                        "Bid price",
+                        "Import Client BOQ",
+                      ][i],
+                    )}
+                  </button>
+                ),
+            )}
+          </div>
+          <div className="chips estTabs">
+            {tabs.map((label) => (
+              <button
+                key={label}
+                aria-pressed={tab === label}
+                onClick={() => move("estimate", { tab: label.toLowerCase() })}
+              >
+                {t(label)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {row.sellingPaise != null && (
         <b>
           {t("Selling value")} {money(row.sellingPaise)} · {t("Margin")}{" "}
           {row.margin}%
         </b>
       )}
-      {r.kind === "ESTIMATE" && row.sellingPaise != null && (
+      {estimate && tab === "Sections" && row.sellingPaise != null && (
         <ResourceBreakdown row={row} t={t} />
       )}
-      {row.files && (
+      {(!estimate || tab === "Items") && row.files && (
         <RecordFiles
           actor={actor}
           projectId={row.project}
@@ -130,7 +151,76 @@ function Detail({ data, t, route, actor, go, scope }) {
           canAttach={row.canPhoto}
         />
       )}
-      {r.kind === "REVIEW" ? (
+      {estimate && tab !== "Items" ? (
+        <section className="panel padBox stack">
+          <h2>{t(tab)}</h2>
+          {tab === "Sections" &&
+            (r.sections.length
+              ? r.sections.map((s) => (
+                  <p key={s.id}>
+                    {s.code} · {s.title} · {s.items.length} {t("Items")}
+                  </p>
+                ))
+              : t("No matching records"))}
+          {tab === "Indirects" &&
+            (r.settings ? (
+              <Facts
+                pairs={[
+                  [t("HO overhead"), (r.settings.overhead || 0) / 1000 + "%"],
+                  [t("Escalation"), (r.settings.escalation || 0) / 1000 + "%"],
+                  ["GST", r.settings.gstCode || t("Not applicable")],
+                ]}
+              />
+            ) : (
+              t("No permission")
+            ))}
+          {tab === "Risks" &&
+            (r.settings ? (
+              <>
+                <b>
+                  {t("Contingency")} · {(r.settings.contingency || 0) / 1000}%
+                </b>
+                <p>
+                  {t("Not priced")} · {row.unpriced} · {t("Out of date")} ·{" "}
+                  {row.stale}
+                </p>
+              </>
+            ) : (
+              t("No permission")
+            ))}
+          {tab === "Versions" &&
+            data.versions.map((v) => (
+              <p key={v.revision}>
+                v{v.revision} · {v.count} {t("Items")}{" "}
+                {v.selling != null && money(v.selling)}
+              </p>
+            ))}
+          {tab === "Approvals" && (
+            <>
+              {data.history.length ? (
+                data.history.map((v, i) => (
+                  <p key={i}>
+                    {fmtDate(v.created_at)} · {v.name} · {t(v.action)}
+                  </p>
+                ))
+              ) : (
+                <p>{t("Draft")}</p>
+              )}
+              {row.approval && (
+                <button
+                  onClick={() =>
+                    go("/work/approvals", "All", r.id, row.project, {
+                      q: "EST_ESTIMATE",
+                    })
+                  }
+                >
+                  {t("Open approval")}
+                </button>
+              )}
+            </>
+          )}
+        </section>
+      ) : r.kind === "REVIEW" ? (
         <p>
           {r.month} · {t("Rate analyses")} {r.analyses}{" "}
           {r.current_paise != null &&
@@ -192,6 +282,43 @@ function Detail({ data, t, route, actor, go, scope }) {
           ))}
         </>
       )}
+      {error}
+      {estimate && row.canEdit && (
+        <Actions>
+          <button onClick={() => move("estimate", { tab: "edit" })}>
+            {t("Edit")}
+          </button>
+          {row.canReprice && (
+            <button
+              disabled={busy}
+              onClick={() =>
+                save(
+                  "estimates/" + r.id + "/reprice",
+                  { projectId: row.project, version: r.version },
+                  reload,
+                )
+              }
+            >
+              {t("Re-price")}
+            </button>
+          )}
+          {r.state === "DRAFT" && (
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() =>
+                save(
+                  "submit",
+                  { id: r.id, projectId: row.project, version: r.version },
+                  reload,
+                )
+              }
+            >
+              {t("Submit")}
+            </button>
+          )}
+        </Actions>
+      )}
     </>
   );
 }
@@ -208,10 +335,26 @@ export default function Records(props) {
     String(rev),
   );
   return (
-    <section className="estRecords stack">
+    <section className="estRecords estPages stack">
       <div>
-        <button onClick={() => go("/est/home", "All", "", scope)}>
-          ← {t("Estimates")}
+        <button
+          onClick={() =>
+            go(
+              route.id || route.path === "/est/estimate/new"
+                ? "/est/estimates"
+                : "/est/home",
+              "All",
+              "",
+              scope,
+            )
+          }
+        >
+          ←{" "}
+          {t(
+            route.id || route.path === "/est/estimate/new"
+              ? "Estimates"
+              : "Estimates home",
+          )}
         </button>
       </div>
       {error ? (
@@ -224,31 +367,21 @@ export default function Records(props) {
           <div className="panel" />
         </div>
       ) : route.path === "/est/estimate/new" ? (
-        <Draft projects={data.projects} {...{ go, t }} />
+        <EstimateForm projects={data.projects} {...{ go, t }} />
       ) : data.record ? (
-        <Detail {...props} {...{ data, t }} />
+        <Detail
+          key={data.record.id}
+          {...props}
+          {...{ data, t }}
+          reload={() => retry(rev + 1)}
+        />
       ) : (
-        <>
-          <h1>{t(filters[filter] || "Estimates")}</h1>
-          {!data.rows.length && <p>{t("No matching records")}</p>}
-          {data.rows.map((row) => (
-            <button
-              key={row.id}
-              className="workRow"
-              onClick={() => follow(row.link)}
-            >
-              <span>
-                <b>
-                  {row.code} · {t(row.title)}
-                </b>
-                <span>
-                  {row.project} · {row.owner}
-                </span>
-              </span>
-              <span>{t(row.label)}</span>
-            </button>
-          ))}
-        </>
+        <EstimateList
+          {...props}
+          data={data}
+          title={t(filters[filter] || "Estimates")}
+          t={t}
+        />
       )}
     </section>
   );

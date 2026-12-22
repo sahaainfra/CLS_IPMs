@@ -1,3 +1,4 @@
+import { versions } from "./documents.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { can } from "../../platform/authz/index.js";
 import { check } from "../eng/validators.js";
@@ -141,6 +142,14 @@ export function details(g, r) {
     title: r.title,
     owner: r.owner,
     due: r.due_on,
+    basisDay: r.basis_day,
+    region: r.region,
+    tender: r.settings.tender,
+    itemCount: items.length,
+    canEdit:
+      allowed("est.estimate.edit") &&
+      allowed(cost) &&
+      ["DRAFT", "RETURNED"].includes(r.state),
     version: r.version,
     revision: r.revision,
     state: r.state,
@@ -218,8 +227,39 @@ export function list(g, { filter = "", id }) {
   check(!id || record, 404, "Record unavailable");
   return {
     projects: g.projects,
-    rows: selected.map((r) => details(g, r)),
+    rows: selected
+      .filter((r) => filter || id || ["ESTIMATE", "BOQ"].includes(r.kind))
+      .map((r) => ({
+        ...details(g, r),
+        availableVersions:
+          r.kind === "ESTIMATE"
+            ? g.s
+                .all(
+                  "SELECT revision FROM est_versions WHERE company_id=? AND estimate_id=? AND deleted_at IS NULL ORDER BY revision DESC",
+                  g.s.c,
+                  r.id,
+                )
+                .map((x) => x.revision)
+            : [],
+        ...(r.kind === "ESTIMATE" ? { sellingValue: r.selling_paise } : {}),
+      })),
     record: record ? safeRecord(g.actor, record) : null,
+    versions:
+      record?.kind === "ESTIMATE"
+        ? versions(g, record).map(({ revision, count, selling }) => ({
+            revision,
+            count,
+            selling,
+          }))
+        : [],
+    history: record?.approval
+      ? g.s.all(
+          "SELECT h.action,h.created_at,u.name FROM wf_history h JOIN wf_instances w ON w.id=h.instance_id LEFT JOIN iam_users u ON u.id=h.created_by AND u.company_id=w.company_id WHERE w.company_id=? AND w.doc_id=? AND w.project_id=? AND w.deleted_at IS NULL ORDER BY h.created_at",
+          g.s.c,
+          record.id,
+          record.project_id,
+        )
+      : [],
   };
 }
 const tabs = {

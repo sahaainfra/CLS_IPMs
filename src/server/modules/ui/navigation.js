@@ -63,7 +63,7 @@ export function workspace(deps, actor, projectId) {
         enabled(p.flag) &&
         (p.path!=="/rmc/power-staff" || (enabled("ff.hse.p1905") && enabled("ff.rmc.p2004"))) &&
         (p.path!=="/est/rates" || enabled("ff.mdm.register")) &&
-        (p.flag!=="ff.est.p0901" || (enabled("ff.est.register") && enabled("ff.mdm.register") && allowed("est.estimate.view"))) &&
+        (!p.flag?.startsWith("ff.est.p090") || (enabled("ff.est.register") && enabled("ff.mdm.register") && allowed("est.estimate.view"))) &&
         (!p.flag?.startsWith("ff.rmc.") || (enabled("ff.rmc.register") && enabled("ff.rmc.p2002"))) &&
         (!p.flag?.startsWith("ff.plant.") || enabled("ff.plant.register")) &&
         (p.flag !== "ff.mdm.p0602" || enabled("ff.mdm.p0603")) &&
@@ -77,6 +77,18 @@ export function workspace(deps, actor, projectId) {
   if(actor.language==="te")for(const e of entries)e.name=({
     ...Object.fromEntries([...operations,...fleetPages].map(p=>[p.path,p.te])),
     "/plant/reports":"యంత్రాల నివేదికలు",
+    "/est/import":"క్లయింట్ బీఓక్యూ దిగుమతి",
+    "/est/compare":"సంచికల పోలిక",
+    "/est/resources":"వనరుల సారాంశం",
+    "/est/takeoffs":"కొలత పత్రాలు",
+    "/est/takeoff":"కొలత పత్రం",
+    "/est/bbs":"కడ్డీల వంపు పట్టికలు",
+    "/est/bbs/sheet":"బీబీఎస్ సవరణ",
+    "/est/bbs-summary":"వ్యాసం వారీగా బీబీఎస్",
+    "/est/mto-delta":"సవరణ వ్యత్యాసాలు",
+    "/est/mto-explosion":"పదార్థాల అవసరాలు",
+    "/est/review":"అంచనా సమీక్ష",
+    "/est/bid-price":"బిడ్ ధర ఖరారు",
     "/est/home":"అంచనాలు", "/est/estimate":"అంచనా", "/est/estimates":"అంచనాలు", "/est/estimate/new":"కొత్త అంచనా", "/admin/rate-analyses":"ధర విశ్లేషణ",
     "/plant/machine-rates":"యంత్రాల ధరలు", "/admin/approval-matrix":"ఆమోద క్రమం",
     "/rmc/power-staff":"పదార్థాలు, విద్యుత్, సిబ్బంది", "/rmc/reports":"ప్లాంట్ నివేదికలు", "/est/rates":"ధరల పట్టిక",

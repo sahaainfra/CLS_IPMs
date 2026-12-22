@@ -1,0 +1,274 @@
+.estPages,
+.estPages * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.estPages.stack,
+.estPages .stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+.estPages .heading,
+.estPages .chips,
+.estPages .phoneAction {
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+}
+.estPages .heading {
+  align-items: center;
+}
+.estPages form,
+.estPages .estSheet {
+  max-width: none;
+}
+.estPages .estForm,
+.estSplit,
+.estDrawingGrid,
+.estPages .estFacts,
+.estPages .estSearch,
+.estPages .estLine {
+  display: grid;
+  gap: var(--section-gap);
+}
+.estPages .estSearch {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.estPages .estFacts,
+.estPages .estLine {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.estPages .estLine :last-child,
+.estPages td,
+.estSummary th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.estPages .estFacts > div {
+  padding: var(--panel-inset);
+  background: var(--brand-primary-tint);
+  border-radius: 9px;
+}
+.estPages .estFacts dd {
+  margin: 0;
+  font-weight: 650;
+}
+.estPages .estForm .primary {
+  min-height: 48px;
+}
+.estPages :is(button, input, textarea, select, summary) {
+  min-height: 44px;
+  max-width: 100%;
+  line-height: 1.35;
+  white-space: normal;
+}
+.estPages .estCheck {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+}
+.estPages .estCheck input {
+  width: 22px;
+  min-height: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.estCheck b {
+  flex: 1;
+}
+.estPages select {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.estPages .estBid .estLine {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.estPages .estBid .estTotal {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.estPages .estTotal {
+  font-size: 1.15rem;
+  padding: var(--panel-inset);
+  border-radius: 9px;
+  background: var(--brand-primary-tint);
+  align-items: center;
+}
+.estPages :is(input, textarea, select) {
+  width: 100%;
+}
+.estPages textarea {
+  white-space: pre-wrap;
+  resize: vertical;
+}
+.estPages .steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  gap: 4px;
+}
+.estPages .steps li {
+  white-space: normal;
+  line-height: 1.25;
+  padding: 6px 2px;
+}
+.estPages .estTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.estPages .estTabs button {
+  padding: 4px;
+}
+.estPages table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.estPages th,
+.estPages td {
+  padding: var(--panel-inset);
+  border-bottom: 1px solid var(--line);
+}
+.estPages th {
+  text-align: left;
+}
+.estPages .estTable {
+  overflow: auto;
+}
+.estPages .estTable table {
+  min-width: 900px;
+}
+.estPages .estTable :is(th, td) {
+  white-space: nowrap;
+  text-align: right;
+}
+.estPages .estTable td:first-child {
+  text-align: left;
+}
+.estPages .estSummary {
+  table-layout: fixed;
+}
+.estPages .estSummary tr > :last-child {
+  width: 61%;
+}
+.estMeter {
+  display: inline-block;
+  width: 48%;
+  margin-right: var(--panel-inset);
+  background: var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.estMeter span {
+  display: block;
+  height: 10px;
+  background: var(--brand-primary);
+}
+.estPages .estAside,
+.estPages .estWide,
+.estPages .estTable,
+.estPages .estDrawingGrid:not(.showDrawing) .estDrawing,
+.estPages .showDrawing .estSheet {
+  display: none;
+}
+.estPages .phoneAction:not(:empty) {
+  display: flex;
+  justify-content: end;
+  position: sticky;
+  bottom: calc(var(--bottom) + 8px);
+  z-index: 2;
+}
+.estPages .phoneAction button {
+  pointer-events: auto;
+}
+.estPages .workRow {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: var(--section-gap);
+  white-space: normal;
+}
+.estPages .workRow span {
+  white-space: normal;
+  text-overflow: clip;
+  overflow: visible;
+}
+.estPages .workRow > span:last-child {
+  text-align: right;
+  align-items: flex-end;
+}
+.estPages .workRow > span:last-child .muted {
+  color: var(--ink);
+  font-weight: 650;
+}
+.estPages .proofThumb {
+  max-width: 100%;
+}
+.estPages .estDrawing .proofThumb {
+  width: 100%;
+  height: auto;
+  max-height: 55vh;
+  object-fit: contain;
+}
+.estPages .proofSheet {
+  max-width: min(94vw, 32rem);
+  max-height: 85dvh;
+  overflow: auto;
+}
+.estPages .proofSheet .pickers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .estPages .estTable,
+  .estPages .estDrawingGrid:not(.showDrawing) .estDrawing {
+    display: block;
+  }
+  .estPages .showDrawing .estSheet,
+  .estPages .estWide {
+    display: flex;
+  }
+  .estPages .phoneAction:not(:empty),
+  .estPages .estPhoneTabs,
+  .estPages .estBarCards {
+    display: none;
+  }
+  .estPages .estDrawingGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .estPages .estTabs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .estPages .estFacts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .estPages .estBid,
+  .estPages .estSummary {
+    max-width: 48rem;
+  }
+}
+@media (min-width: 900px) {
+  .estPages .estForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .estPages .estForm :is(h1, button, p, small) {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 1024px) {
+  .estSplit {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
+  }
+  .estPages .estAside {
+    display: block;
+    position: sticky;
+    top: 76px;
+  }
+}
+.estPages .estDrawing .proofGrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.estPages .estDrawing .proofThumb img {
+  object-fit: contain;
+}

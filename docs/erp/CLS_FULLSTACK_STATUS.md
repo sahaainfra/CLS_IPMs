@@ -1,5 +1,7 @@
 # CLS Infra full-stack status
 
+**Estimates 101–102** · [Estimate records, take-offs, bar bending, review and bids](../../audit-reports/101-102-estimates.md)
+
 **Batching Plant 090** · [Dashboard and monthly close](../../audit-reports/090-rmc-dashboard.md) · [Two-project demo and server register](../../audit-reports/089-rmc-demo.md)
 
 **Machinery through 088** · [Module check](../../audit-reports/088-machinery-check.md) · [Machine Master](../../audit-reports/087-machine-master.md) · [Machine icons](../../audit-reports/086-machine-icons.md) · [Reports](../../audit-reports/085-plant-reports.md) · [Rent drafts](../../audit-reports/084-hire-rent.md) · [Shift sign-off](../../audit-reports/081-shift-log.md) · [Diesel](../../audit-reports/082-diesel.md) · [Rates](../../audit-reports/083-machine-rates.md) · [Fleet](../../audit-reports/078-080-machinery.md) · [Operations](../../audit-reports/074-077-machinery.md) · [Dashboard](../../audit-reports/074-machinery-dashboard.md) · [Demo register and counts](../../audit-reports/073-machinery.md)
@@ -26,7 +28,7 @@
 
 **Step 00 complete · Prompt 009** · [Foundation check and screenshots](../../audit-reports/009-foundation-check.md)
 
-The seeded app registers **501 method and path pairs** across **182 tables** from **76 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review for 051E through 051J and 052 through 057.
+The seeded app registers **601 method and path pairs** across **207 tables** from **83 migrations**. The foundation check adds a read-only database checker and a repeatable API walk. It adds no deployment routes, tables, flags or permissions. The owner approved the visual review for 051E through 051J and 052 through 057.
 
 Before prompt 002 none of the sixteen server module folders, the database platform, migrations, server entry points or server registry existed. The existing seeds/demo/index.js returned an in-memory Map. The new seed runner reuses it and its three registered task loaders.
 
@@ -43,7 +45,7 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | mdm | yes | 27 | mdm_items, mdm_work, mdm_item_profiles, mdm_changes, mdm_catalog, mdm_item_specs, mdm_label_settings, mdm_tax_terms, mdm_states | ff.mdm.register, ff.mdm.p0603 and ff.mdm.p0602 ON | yes |
 | plant | yes | 42 | [27 registered tables](../../src/server/modules/plant/index.js), including machinery sources for the MDM library | ff.plant.register, ff.plant.p1701 through p1707 ON | yes |
 | rmc | yes | 5 | rmc_pours, rmc_batches, rmc_tickets | ff.rmc.register, ff.rmc.p2002 ON | yes |
-| est | no | 0 | — | — | no |
+| est | yes | 27 | est_rate_sources, est_documents, est_sections, est_items, est_resources, est_rate_reviews, est_cost_allocations, est_versions, est_sheets, est_sheet_history, est_reviews | ff.est.register, ff.est.p0901, ff.est.p0902, ff.est.p0903 ON | yes |
 | proj | yes | 1 | proj_projects, proj_wbs, proj_sites, proj_stores | ff.ui.p0307 ON | yes |
 | ctr | no | 0 | — | — | no |
 | bud | no | 0 | — | — | no |

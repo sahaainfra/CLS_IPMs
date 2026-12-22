@@ -1,3 +1,5 @@
+import { mountPages } from "./pages.js";
+import { terms } from "./documents.js";
 import { can } from "../../platform/authz/index.js";
 import { replay } from "../../platform/http/idempotency.js";
 import { check, valid } from "../eng/validators.js";
@@ -12,6 +14,7 @@ export const homeRoutes = [
   ["post", "/est/estimates/:id/reprice"],
 ];
 export function mountHome(api, deps) {
+  mountPages(api, deps);
   for (const [method, path] of homeRoutes)
     api[method](path, (req, res) => {
       const { actor, query, body, params } = req;
@@ -45,10 +48,7 @@ export function mountHome(api, deps) {
           );
           const doc = estimates(deps, actor, projectId).document({
             kind: "ESTIMATE",
-            title: body.title.trim(),
-            region: body.region.trim(),
-            basisDay: today(deps),
-            due: body.due,
+            ...terms(g, body),
           });
           data = { id: doc.id, code: doc.doc_no };
         }

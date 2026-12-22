@@ -19,3 +19,15 @@ export const estPages = [
   icon: "erp.group.commercial",
   flag: "ff.est.p0901",
 }));
+import { pages } from "../../../shared/estPages";
+const Pages = lazy(() => import("./Pages"));
+estPages.push(
+  ...pages.map(([path, label, permission, flag]) => ({
+    path,
+    label,
+    permission,
+    flag,
+    icon: "erp.group.commercial",
+    Page: Pages,
+  })),
+);

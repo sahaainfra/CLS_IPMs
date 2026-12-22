@@ -79,7 +79,12 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | core.setup.create | ITADM | Current |
 | core.setup.view | ITADM, SYSADM, DIR, MDSTEW | Current |
 | ctr.contract.create | COMMGR | Reserved |
-| est.estimate.create | EST | Reserved |
+| est.estimate.create | EST | Current |
+| est.estimate.import | EST | Current |
+| est.takeoff.view | EST, COMMGR, PM, PD, DIR | Current |
+| est.bb.view | EST, COMMGR, PM, PD, DIR | Current |
+| est.review.view | EST, COMMGR, PM, PD, DIR | Current |
+| est.review.perform | EST, COMMGR | Current |
 | fin.invoice.create | FINEX | Reserved |
 | hr.attendance.manage | HRMGR, PAY | Current |
 | hr.cases.manage | HRMGR | Current |
@@ -202,7 +207,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /plant/maintenance | plant | 074 | plant.register.view | ff.plant.p1701 |
 | /plant/record | plant | 074 | plant.register.view | ff.plant.p1701 |
 | /rmc/home | rmc | 090 | rmc.register.view | ff.rmc.p2002 |
-| /estimates | est | 100 | est.estimate.create | ff.ui.p0307 |
+| /est/home | est | 100 | est.estimate.view | ff.est.p0901 |
 | /projects | proj | 111 | proj.project.view | ff.ui.p0307 |
 | /budgets | bud | 128 | bud.budget.create | ff.ui.p0307 |
 | /planning | plan | 143 | plan.schedule.create | ff.ui.p0307 |
@@ -401,3 +406,19 @@ The plant cost report with plantId and month uses actual batch prices and apport
 ### Estimates dashboard (100)
 
 The existing /estimates menu entry becomes /est/home and old links resolve to it. ScopedHome connects the workdesk to buildHome. est.estimate.cost permits EST, COMMGR, PD and DIR to see estimate prices and allocations. est.estimate.edit allows EST to re-price unlocked estimates. mdm.analyse.view now includes EST and COMMGR for the rate analysis links. /est/rates already serves the plant handoff and now supports four category tabs. The waiting list includes submissions of supporting analyses, and shared BOQ lines count only once. Each resource mix uses the newest open estimate's recorded allocation. Re-pricing applies released revisions, preserving allocation proportions. A change to a published input remains flagged until the analysis is revised and released.
+
+
+### Estimates 101–102
+
+All paths below use the `/est/` prefix. The shared registry in `src/shared/estPages.js` connects the new destinations to their API permission and page flag.
+
+| Page | Permission | Flag |
+|---|---|---|
+| estimates, estimate, compare, resources | est.estimate.view | ff.est.p0901 |
+| estimate/new | est.estimate.create | ff.est.p0901 |
+| import | est.estimate.import | ff.est.p0901 |
+| takeoffs, takeoff, mto-delta, mto-explosion | est.takeoff.view | ff.est.p0902 |
+| bbs, bbs/sheet, bbs-summary | est.bb.view | ff.est.p0902 |
+| review, bid-price | est.review.view | ff.est.p0903 |
+
+The existing `est.estimate.edit` permission controls sheet changes, estimate edits, submission and bid preparation. Only `est.review.perform` may save the five review checks. `est.estimate.cost` controls sensitive rate fields and bid figures. `EST_ESTIMATE` and `EST_BID` use the existing `EST_COMMERCIAL` chain. The file service reads shared drawings by `est_wbs` and site photos by `est_sheet`.

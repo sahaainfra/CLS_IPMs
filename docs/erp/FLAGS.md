@@ -45,3 +45,5 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.plant.p1706 | Hire agreements, dated rates, certified rent drafts, billing and comparison | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1707 | Fleet, monthly costs, replacement and capacity planning. Machine rates and monthly library publication | OFF | ON | ON | ON | OFF | OFF |
 | ff.est.p0901 | Estimates home, filtered lists, resource mix, draft creation, re-pricing, file targets and snapshot. Requires ff.est.register and ff.mdm.register | OFF | ON | ON | ON | OFF | OFF |
+| ff.est.p0902 | Estimate quantity take-offs, bar bending schedules, revision and material reports | OFF | ON | ON | ON | OFF | OFF |
+| ff.est.p0903 | Estimate review and bid price finalisation | OFF | ON | ON | ON | OFF | OFF |

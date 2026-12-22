@@ -1,3 +1,8 @@
+import { check } from "../eng/validators.js";
+import { target } from "./documents.js";
+import { linesOf } from "./provision.js";
+import { sheetFile } from "./sheets.js";
+import { bidResolver } from "./review.js";
 import { estimateFile, rates } from "./home.js";
 import { mountHome } from "./routes.js";
 import { store } from "../updates/store.js";
@@ -16,6 +21,22 @@ export function withEst(deps) {
         libraryEnabled(deps, a.companyId) &&
         can(a, "est.estimate.view", { projectId })
       );
+    },
+    resubmitAmount(a, d) {
+      const r =
+        kind === "ESTIMATE"
+          ? target(
+              estScope(deps, a, d.project_id, "est.estimate.edit"),
+              d.doc_id,
+            )
+          : store(deps, a).find("est_documents", d.doc_id);
+      if (kind === "ESTIMATE")
+        check(
+          linesOf(r).length && linesOf(r).every((i) => !i.unpriced && !i.stale),
+          422,
+          "Price all items and update stale rates first",
+        );
+      return r.selling_paise ?? r.unit_paise;
     },
     details(d) {
       const r = store(deps, { companyId: d.company_id }).find(
@@ -36,10 +57,13 @@ export function withEst(deps) {
     ...deps,
     fileResolvers: {
       ...deps.fileResolvers,
+      est_sheet: (a, id) => sheetFile(deps, a, id),
+      est_wbs: (a, id) => sheetFile(deps, a, id, true),
       est_document: (a, id) => estimateFile(deps, a, id),
     },
     workflowResolvers: {
       ...deps.workflowResolvers,
+      EST_BID: bidResolver(deps),
       EST_ANALYSIS: resolver("ANALYSIS"),
       EST_ESTIMATE: resolver("ESTIMATE"),
     },
@@ -51,6 +75,10 @@ export const est = {
   tables: [
     "est_rate_sources",
     "est_documents",
+    "est_versions",
+    "est_sheets",
+    "est_sheet_history",
+    "est_reviews",
     "est_cost_allocations",
     "est_resources",
     "est_sections",
