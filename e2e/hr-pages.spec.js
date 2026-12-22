@@ -71,16 +71,20 @@ import { readFileSync } from "node:fs";
 
 test.describe("Live HR", () => {
   test.use({
-    baseURL: async ({}, use) => {
-      const fixture = await projectServer(
-        parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD,
-      );
-      try {
-        await use(fixture.base);
-      } finally {
-        fixture.close();
-      }
-    },
+    // Build and seed the isolated server outside the browser action timeout.
+    baseURL: [
+      async ({}, use) => {
+        const fixture = await projectServer(
+          parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD,
+        );
+        try {
+          await use(fixture.base);
+        } finally {
+          fixture.close();
+        }
+      },
+      { timeout: 120000 },
+    ],
   });
   for (const start of [67, 73])
     everySize("HR pages " + start + " to " + (start + 5), async (page, w) => {
