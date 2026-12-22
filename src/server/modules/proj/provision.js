@@ -1,3 +1,5 @@
+import { applyWbs } from "./boqFromEstimate.js";
+import { approveTerms } from "./commercial.js";
 import { contractResolvers } from "./amendments.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -67,6 +69,28 @@ export function rows(s, table, code) {
     code,
   );
 }
+export function hasWbsBaseline(s, projectId) {
+  return !!s.one(
+    "SELECT b.id FROM proj_wbs_baselines b JOIN proj_records r ON r.company_id=b.company_id AND r.project_id=b.project_id AND r.id=b.record_id WHERE b.company_id=? AND b.project_id=? AND b.deleted_at IS NULL AND r.deleted_at IS NULL AND r.state='APPROVED' LIMIT 1",
+    s.c,
+    projectId,
+  );
+}
+export function ownerPermission(s, projectId, r) {
+  if (r.kind === "CHANGE" && r.category === "WBS" && r.setup)
+    return "proj.wbs.manage";
+  if (
+    r.kind === "VERSION" &&
+    s.one(
+      "SELECT id FROM proj_boq_items WHERE company_id=? AND project_id=? AND record_id=? AND deleted_at IS NULL LIMIT 1",
+      s.c,
+      projectId,
+      r.id,
+    )
+  )
+    return "proj.boq.import";
+  return writers[r.kind];
+}
 export function own(g, table, id) {
   check(valid(id), 422, "Choose a record");
   const row = g.s.find(table, id);
@@ -134,7 +158,12 @@ function applySetup(s, r) {
 }
 export function withProjects(deps) {
   const resolver = (kind) => ({
-    chain: kind === "CHANGE" ? "PLAN_LIGHT" : "STANDARD_PROJECT_NO_MONEY",
+    chain:
+      kind === "PACK"
+        ? "STANDARD_PROJECT"
+        : kind === "CHANGE"
+          ? "PLAN_LIGHT"
+          : "STANDARD_PROJECT_NO_MONEY",
     canView(a, id, projectId) {
       const r = store(deps, a).find("proj_records", id);
       return (
@@ -147,13 +176,19 @@ export function withProjects(deps) {
           deps.config.mode,
           a.companyId,
         ) &&
-        can(
-          a,
-          kind === "SETUP"
-            ? "proj.project.view"
-            : documentPage(kind).permission,
-          { projectId },
-        )
+        ((kind === "PACK" &&
+          a.roles.some(
+            (r) =>
+              r.code === "ACCMGR" &&
+              (!r.projectId || r.projectId === projectId),
+          )) ||
+          can(
+            a,
+            kind === "SETUP"
+              ? "proj.project.view"
+              : documentPage(kind).permission,
+            { projectId },
+          ))
       );
     },
     details(d) {
@@ -170,6 +205,15 @@ export function withProjects(deps) {
           r.owner_id,
           r.category,
           r.setup ?? "",
+          ...(kind === "PACK"
+            ? rows(
+                store(deps, { companyId: d.company_id }),
+                "proj_clauses",
+                r.project_id,
+              )
+                .filter((c) => c.pack_id === r.id)
+                .map((c) => c.title + " " + c.summary)
+            : []),
           r.amount_paise == null ? "" : (r.amount_paise / 100).toFixed(2),
         ],
       };
@@ -178,6 +222,23 @@ export function withProjects(deps) {
       const s = store(deps, a),
         r = s.find("proj_records", d.doc_id);
       if (d.status === r.state) return;
+      if (
+        d.status === "APPROVED" &&
+        kind === "PACK" &&
+        r.setup &&
+        r.category === "Terms amendment"
+      )
+        approveTerms({ ...access(deps, a, "project", r.project_id), s }, r);
+      if (
+        d.status === "APPROVED" &&
+        kind === "CHANGE" &&
+        r.setup &&
+        r.category === "WBS"
+      )
+        applyWbs(
+          { ...access(deps, a, "project", r.project_id), s },
+          JSON.parse(r.setup),
+        );
       if (d.status === "APPROVED" && kind === "SETUP") applySetup(s, r);
       s.save("proj_records", { state: d.status }, r);
       track(s, { ...r, state: d.status });
@@ -190,6 +251,24 @@ export function withProjects(deps) {
     ...deps,
     fileResolvers: {
       ...deps.fileResolvers,
+      proj_baseline_packs: (actor, id) => {
+        const s = store(deps, actor),
+          r = s.find("proj_records", id),
+          projectId = r?.project_id;
+        return {
+          projectId,
+          purpose: "OTHER",
+          approved: r?.state === "APPROVED",
+          canView:
+            r?.kind === "PACK" &&
+            enabled(deps, s.c) &&
+            isEnabled(deps.db, "ff.proj.p1001", deps.config.mode, s.c) &&
+            can(actor, "proj.baseline_pack.view", { projectId }),
+          canAttach: can(actor, "proj.baseline_pack.edit", { projectId }),
+          attachmentKinds: ["CLAUSE_PHOTO"],
+          approvedKinds: ["CLAUSE_PHOTO"],
+        };
+      },
       proj_milestones: (actor, id) => {
         const s = store(deps, actor);
         const r = s.one(
@@ -255,12 +334,21 @@ export function decision(g, b, key, session) {
     docId = r.id;
   if (b.action === "submit") {
     check(
-      can(g.actor, writers[r.kind], { projectId: g.projectId }) &&
-        r.created_by === g.s.me,
+      can(g.actor, ownerPermission(g.s, g.projectId, r), {
+        projectId: g.projectId,
+      }) && r.created_by === g.s.me,
       403,
       "Only the maker can submit",
     );
     check(["DRAFT", "RETURNED"].includes(r.state), 409, "Already submitted");
+    if (r.kind === "VERSION")
+      check(
+        !rows(g.s, "proj_boq_items", g.projectId).some(
+          (i) => i.record_id === r.id && !i.line_id,
+        ),
+        422,
+        "Map BOQ items first",
+      );
     if (r.state === "DRAFT")
       return f.submit(
         g.actor,

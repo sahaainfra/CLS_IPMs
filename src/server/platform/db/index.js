@@ -56,8 +56,8 @@ function migrate(db, down) {
       sql(id, "down");
       let script = sql(id,"up")
       // SQLite has no ADD COLUMN IF NOT EXISTS. Pricing rollback preserves financial history.
-      if(id==="20261222060000_est_pricing"){
-        script=script.replace(/^ALTER TABLE (est_\w+) ADD COLUMN (\w+) .*;$/gm,(statement,table,column)=>
+      if(["20261222060000_est_pricing","20261222153300_proj_commercial"].includes(id)){
+        script=script.replace(/^ALTER TABLE (\w+) ADD COLUMN (\w+) .*;$/gm,(statement,table,column)=>
           db.prepare("SELECT 1 FROM pragma_table_info(?) WHERE name=?").get(table,column)?"":statement)
       }
       db.exec(script);

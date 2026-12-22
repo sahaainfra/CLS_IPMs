@@ -1,0 +1,180 @@
+.commercial,
+.commercialGrid,
+.commercialGrid > *,
+.commercialTiles > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.commercialGrid,
+.commercialTiles,
+.cashLinks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+  align-items: start;
+}
+.commercialLine,
+.cashLegend,
+.stageLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+}
+.commercialBlock {
+  padding-block: var(--section-gap);
+  border-bottom: 1px solid var(--line);
+}
+.commercialLine b,
+.commercialLine strong,
+.commercialAmount {
+  margin-left: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.commercial small,
+.commercialLine span {
+  color: var(--muted);
+}
+.commercialTiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 4px;
+}
+.commercialTiles > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--section-gap);
+  background: var(--brand-primary-tint);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.commercialTiles strong {
+  font-size: 1.05em;
+  margin-top: auto;
+}
+.commercialTiles small {
+  color: inherit;
+}
+.commercialBar,
+.commercialBar span {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--edge);
+  overflow: hidden;
+}
+.commercialBar span,
+.cashChart span,
+.cashLegend span:before {
+  background: var(--brand-primary);
+}
+.commercialBar span:nth-child(2n),
+.commercialBar span span,
+.cashChart span + span,
+.cashLegend span + span:before {
+  background: var(--text-link);
+}
+.commercialBar > span:nth-child(3) {
+  background: var(--muted);
+}
+.commercialBar > span:nth-child(4) {
+  background: var(--border-focus);
+}
+.commercialBar > span:nth-child(5) {
+  background: var(--brand-primary);
+}
+.cashChart {
+  display: flex;
+  height: 120px;
+  gap: 3px;
+  border-bottom: 1px solid var(--edge);
+}
+.cashChart > div {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  gap: 1px;
+  background: var(--bg-hover);
+}
+.cashChart span {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+}
+.cashChart .chosen {
+  outline: 1px solid var(--border-focus);
+}
+.cashLegend span:before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  border-radius: 3px;
+}
+.cashLinks button,
+.projPage .stageLine button,
+.stageProof button {
+  min-height: 48px;
+}
+.stageLine {
+  padding-block: var(--section-gap);
+  border-bottom: 1px solid var(--line);
+}
+.stageLine > div {
+  display: grid;
+  gap: 4px;
+}
+.projPage .stageLine > button {
+  flex: 1 1 auto;
+}
+.stageLine .stageTitle {
+  flex: 1 1 42%;
+}
+.stageLine .stageValue {
+  text-align: right;
+  margin-left: auto;
+}
+@media (min-width: 375px) {
+  .commercialTiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 850px) {
+  .commercialGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cashLinks {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
+  .commercialTiles > div {
+    padding: var(--panel-inset);
+  }
+  .commercialTiles strong {
+    font-size: 1.3em;
+  }
+}
+@media (max-width: 600px) {
+  .commercialLine {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .commercialTiles > div {
+    padding: 6px;
+  }
+  .commercialTiles strong {
+    font-size: 0.9em;
+  }
+  .commercialTiles small {
+    font-size: 0.78em;
+  }
+}
+
+.projPage .commercial .projWarn {
+  border-inline-start: 4px solid var(--caution);
+  background: color-mix(in srgb, var(--caution) 10%, var(--surface));
+}

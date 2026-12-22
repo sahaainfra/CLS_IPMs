@@ -10,6 +10,18 @@ import { isEnabled } from "../core/flags.js";
 import { issueNumber, validateCode } from "../core/numbering/index.js";
 
 const tables = [
+  "ctr_contracts",
+  "bill_client_bills",
+  "bill_deductions",
+  "bill_client_lines",
+  "fin_receipts",
+  "fin_project_ledger",
+  "proj_boq_allocations",
+  "fin_payments",
+  "proj_boq_imports",
+  "proj_boq_items",
+  "proj_boq_line_norms",
+  "proj_wbs_baselines",
   "proj_contracts",
   "bill_advances",
   "proj_milestones",

@@ -1,9 +1,10 @@
+import { weighted } from "./boqFromEstimate.js";
 import { projectData, setupCheck } from "./setup.js";
 import { today } from "../updates/store.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
-import { rows, writers } from "./provision.js";
+import { rows, writers, ownerPermission, hasWbsBaseline } from "./provision.js";
 import { operational, progress } from "./home.js";
 
 function masters(s, code) {
@@ -17,6 +18,9 @@ function masters(s, code) {
       version: r.version,
       number: r.number,
       drawing: d?.drawing,
+      weight: d?.weight_bp == null ? null : d.weight_bp / 100,
+      discipline: d?.discipline,
+      controlAccount: !!d?.control_account,
       parentId: d?.parent_id,
       projectId: code,
     };
@@ -28,28 +32,62 @@ function masters(s, code) {
     version: r.version,
     projectId: code,
   }));
+  const latest = rows(s, "proj_boq_items", code).at(-1);
+  if (latest)
+    weighted(
+      wbs,
+      rows(s, "proj_boq_lines", code).filter(
+        (l) => l.record_id === latest.record_id,
+      ),
+      rows(s, "proj_boq_allocations", code),
+    );
   return { wbs, sites };
 }
 function lineItems(s, code, recordId, wbs) {
-  return s
-    .all(
-      "SELECT l.*, m.site_id, x.name AS site FROM proj_boq_lines l LEFT JOIN proj_boq_locations m ON m.line_id=l.id AND m.project_id=l.project_id AND m.company_id=l.company_id AND m.deleted_at IS NULL LEFT JOIN proj_sites x ON x.id=m.site_id AND x.company_id=l.company_id AND x.project_id=l.project_id AND x.deleted_at IS NULL WHERE l.company_id=? AND l.project_id=? AND l.record_id=? AND l.deleted_at IS NULL ORDER BY l.wbs_id",
-      s.c,
-      code,
-      recordId,
-    )
+  const splits = rows(s, "proj_boq_allocations", code);
+  const pending = rows(s, "proj_boq_items", code)
+    .filter((i) => i.record_id === recordId && !i.line_id)
     .map((i) => ({
       id: i.id,
-      siteId: i.site_id,
-      site: i.site,
-      drawing: wbs.find((w) => w.id === i.wbs_id)?.drawing,
-      wbsId: i.wbs_id,
-      title: wbs.find((w) => w.id === i.wbs_id)?.title,
-      unit: i.unit,
-      ratePaise: i.rate_paise,
+      itemCode: i.item_code,
+      wbsCode: i.wbs_code,
+      title: i.title,
       quantityMilli: i.quantity_milli,
+      ratePaise: i.rate_paise,
+      unit: i.unit,
       amountPaise: Math.round((i.quantity_milli * i.rate_paise) / 1000),
     }));
+  return pending.concat(
+    s
+      .all(
+        "SELECT l.*, m.site_id, x.name AS site FROM proj_boq_lines l LEFT JOIN proj_boq_locations m ON m.line_id=l.id AND m.project_id=l.project_id AND m.company_id=l.company_id AND m.deleted_at IS NULL LEFT JOIN proj_sites x ON x.id=m.site_id AND x.company_id=l.company_id AND x.project_id=l.project_id AND x.deleted_at IS NULL WHERE l.company_id=? AND l.project_id=? AND l.record_id=? AND l.deleted_at IS NULL ORDER BY l.wbs_id",
+        s.c,
+        code,
+        recordId,
+      )
+      .map((i) => ({
+        id: i.id,
+        splits: splits
+          .filter((r) => r.line_id === i.id)
+          .map((r) => ({
+            siteId: r.site_id,
+            wbsId: r.wbs_id,
+            percent: r.share_bp / 100,
+            amountPaise: r.amount_paise,
+          })),
+        siteId: i.site_id,
+        site: i.site,
+        drawing: wbs.find((w) => w.id === i.wbs_id)?.drawing,
+        wbsId: i.wbs_id,
+        itemCode: i.item_code,
+        wbsCode: i.wbs_code || wbs.find((w) => w.id === i.wbs_id)?.reference,
+        title: i.item_title || wbs.find((w) => w.id === i.wbs_id)?.title,
+        unit: i.unit,
+        ratePaise: i.rate_paise,
+        quantityMilli: i.quantity_milli,
+        amountPaise: Math.round((i.quantity_milli * i.rate_paise) / 1000),
+      })),
+  );
 }
 function comparison(g, code, docs, wbs) {
   const pack = docs.find((d) => d.kind === "PACK" && d.state === "APPROVED");
@@ -154,7 +192,37 @@ export function readPage(g, q) {
               can(s.person(u.id), "proj.project.view", { projectId }),
             )
         : [];
-    options.push({ ...project, write, wbs, sites, sources, owners });
+    const allowed = (key) => can(actor, key, { projectId });
+    options.push({
+      ...project,
+      write,
+      baselined: hasWbsBaseline(s, projectId),
+      canImport: allowed("proj.boq.import"),
+      canEstimate: allowed("est.estimate.view") && allowed("est.estimate.cost"),
+      canManageWbs: allowed("proj.wbs.manage"),
+      canMap: allowed("proj.boq.map"),
+      hasAward: docs.some(
+        (r) =>
+          r.kind === "AWARD" &&
+          r.state === "APPROVED" &&
+          r.category === "Tender",
+      ),
+      versions: allowed("proj.version.view")
+        ? docs
+            .filter(
+              (r) =>
+                r.kind === "VERSION" &&
+                rows(s, "proj_boq_items", projectId).some(
+                  (i) => i.record_id === r.id,
+                ),
+            )
+            .map((r) => ({ id: r.id, state: r.state, title: r.title }))
+        : [],
+      wbs,
+      sites,
+      sources,
+      owners,
+    });
     if (["map", "strip-chart", "project-360", "portfolio"].includes(key)) {
       const pins = rows(s, "proj_geofences", projectId);
       const layers = docs
@@ -292,7 +360,8 @@ export function readPage(g, q) {
         canAssign: kind === "MEETING" && write,
         canSetup: can(actor, "proj.project.create", { projectId }),
         editable:
-          write &&
+          key !== "boq-reports" &&
+          allowed(ownerPermission(s, projectId, d)) &&
           s.me === d.created_by &&
           ["DRAFT", "RETURNED"].includes(d.state),
         actions: protocol?.canAct ?? [],

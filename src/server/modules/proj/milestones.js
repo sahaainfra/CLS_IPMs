@@ -12,7 +12,6 @@ import {
   difference,
   share,
   ldFrom,
-  toClauses,
   synchronise,
   usualMilestones,
 } from "../../../client/modules/proj/contractTerms.js";
@@ -240,7 +239,7 @@ export function register(g, p, asOf = today(g.deps)) {
   const stages =
     ["EPC", "LUMP_SUM"].includes(c.contractType) &&
     Array.isArray(p.terms["Payment stages"])
-      ? p.terms["Payment stages"]
+      ? p.terms["Payment stages"].filter((s) => !s.Parent)
       : [];
   const linked = right(g, "ctr.contract.view") ? list("ctr_milestones") : [];
   const canManage =
@@ -344,22 +343,8 @@ function refreshTerms(g, p) {
     title = "Milestone terms";
   const terms = { ...p.terms, [title]: synchronise(p)[title] };
   if (JSON.stringify(p.terms[title]) === JSON.stringify(terms[title])) return;
-  const clause = toClauses(terms).find((r) => r.title === title);
-  const pack = rows(s, "proj_records", projectId).find(
-    (d) => d.kind === "PACK" && d.state === "APPROVED",
-  );
-  const clauses = rows(s, "proj_clauses", projectId);
-  const old = clauses.find(
-    (r) => r.title === title && (!pack || r.pack_id === pack.id),
-  );
+  // The live schedule may move after signature. Preserve the signed clauses.
   s.save("proj_contracts", { terms: JSON.stringify(terms) }, contract);
-  if (old) s.save("proj_clauses", { summary: clause.summary }, old);
-  else if (pack)
-    s.save("proj_clauses", {
-      project_id: projectId,
-      pack_id: pack.id,
-      ...clause,
-    });
 }
 function notifyLate(deps, actor, s, doc, info) {
   if (info?.late_notified_on === doc.due_on) return;

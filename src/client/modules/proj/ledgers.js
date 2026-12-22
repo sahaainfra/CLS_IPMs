@@ -1,0 +1,31 @@
+export const ledgers = [
+  [
+    "/finance/receivables",
+    "Receipts",
+    "fin/receipts",
+    "fin.receipt.view",
+    "receipts",
+  ],
+  [
+    "/finance/payments",
+    "Payments",
+    "fin/payments",
+    "fin.payment.view",
+    "payments",
+  ],
+  [
+    "/bill/advances",
+    "Advances",
+    "bill/advances",
+    "bill.advance.view",
+    "advances",
+  ],
+  [
+    "/bill/retention",
+    "Retention",
+    "bill/retention",
+    "bill.retention.view",
+    "retention",
+  ],
+  ["/finance/project-pl", "Project P&L", "fin/project-pl", "fin.pl.view", "pl"],
+];

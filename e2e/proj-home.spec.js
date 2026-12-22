@@ -22,6 +22,9 @@ everySize("Projects dashboard", async (page, w) => {
     "1",
     "2",
     "₹0.00",
+    "1",
+    "₹72,39,00,000.00",
+    "106",
   ]);
   await expect(rows).toHaveCount(6);
   await expect(h.locator(".setupChart .metric")).toHaveCount(3);
@@ -97,6 +100,9 @@ everySize("Projects dashboard", async (page, w) => {
     "0",
     "0",
     "₹0.00",
+    "0",
+    "₹67,48,80,000.00",
+    "76",
   ]);
   await scope.nth(2).click();
   await expect(tiles).toHaveText([
@@ -107,6 +113,9 @@ everySize("Projects dashboard", async (page, w) => {
     "1",
     "2",
     "₹0.00",
+    "1",
+    "₹4,90,20,000.00",
+    "30",
   ]);
   await scope.first().click();
   await expect(rows).toHaveCount(6);

@@ -5,20 +5,40 @@ import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { can } from "../../platform/authz/index.js";
 import { steps } from "../../../shared/projectPages.js";
-import { rows, own, track, writers } from "./provision.js";
+import { rows, own, track, writers, hasWbsBaseline } from "./provision.js";
 
 const positive = (n) => Number.isSafeInteger(n) && n > 0;
-export function structure(g, b, reference = null) {
+export function structure(g, b, reference = null, approved = false) {
   const { s, actor, projectId, page } = g,
     wbs = page.kind === "WBS";
+  if (wbs) {
+    check(
+      approved || !hasWbsBaseline(s, projectId),
+      409,
+      "Request a WBS change",
+    );
+    b = { ...b, title: b.title || b.name };
+    check(
+      !b.code || /^[A-Za-z0-9._/-]{1,40}$/.test(b.code),
+      422,
+      "Check WBS code",
+    );
+    check(
+      b.weight == null ||
+        (Number.isFinite(b.weight) && b.weight >= 0 && b.weight <= 100),
+      422,
+      "Check weight",
+    );
+  }
   const table = wbs ? "proj_wbs" : "proj_sites";
   const old = b.id ? own(g, table, b.id) : null;
   check(valid(b.title), 422, "Enter a name");
   check(!old || b.version === old.version, 409, "Record changed");
   const id = old?.id ?? randomUUID();
-  const all = rows(s, table, projectId);
+  const all = g.creationBatch?.nodes ?? rows(s, table, projectId);
   const code =
     old?.code ??
+    (wbs ? b.code || null : null) ??
     (wbs
       ? validateCode(
           "wbs",
@@ -32,7 +52,7 @@ export function structure(g, b, reference = null) {
       (r) =>
         r.id !== id &&
         (r.code === code ||
-          r.name.toLowerCase() === b.title.trim().toLowerCase()),
+          (!approved && r.name.toLowerCase() === b.title.trim().toLowerCase())),
     ),
     409,
     "Name or code exists",
@@ -49,7 +69,8 @@ export function structure(g, b, reference = null) {
   s.save(table, fields, old, id);
   if (wbs) {
     check(!b.drawing || valid(b.drawing), 422, "Invalid drawing reference");
-    const details = rows(s, "proj_wbs_details", projectId);
+    const details =
+      g.creationBatch?.details ?? rows(s, "proj_wbs_details", projectId);
     let parent = b.parentId;
     if (parent) own(g, table, parent);
     const seen = new Set([id]);
@@ -65,10 +86,16 @@ export function structure(g, b, reference = null) {
         wbs_id: id,
         parent_id: b.parentId || null,
         drawing: b.drawing || "",
+        ...(b.weight != null ? { weight_bp: Math.round(100 * b.weight) } : {}),
+        ...(b.discipline ? { discipline: b.discipline } : {}),
+        ...(b.isControlAccount != null
+          ? { control_account: +!!b.isControlAccount }
+          : {}),
       },
       details.find((d) => d.wbs_id === id),
     );
   }
+  if (g.creationBatch) g.creationBatch.nodes.push({ id, ...fields });
   return { id, code };
 }
 function pricedLines(g, items) {
@@ -132,6 +159,18 @@ export function saveRecord(g, b, imported = false, externalReference = null) {
   check(can(actor, writers[kind], { projectId }), 403, "Write denied");
   if (["SITE", "WBS"].includes(kind)) return structure(g, b, externalReference);
   const old = b.id ? own(g, "proj_records", b.id) : null;
+  check(
+    !old ||
+      !(
+        ((kind === "PACK" || kind === "CHANGE") && old.setup) ||
+        (kind === "VERSION" &&
+          rows(s, "proj_boq_items", projectId).some(
+            (i) => i.record_id === old.id,
+          ))
+      ),
+    409,
+    "Use the dedicated revision action",
+  );
   check(!old || old.kind === kind, 422, "Wrong record");
   check(!old || old.created_by === s.me, 403, "Maker only");
   check(

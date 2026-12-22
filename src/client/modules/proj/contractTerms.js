@@ -56,7 +56,7 @@ const unescapeValue = (v) =>
     .replaceAll("%25", "%");
 export function toClauses(terms) {
   const fields = (o) => Object.entries(o).map(([k, v]) => k + ": " + escape(v));
-  return titles
+  const clauses = titles
     .filter((t) => terms[t] != null)
     .map((title) => {
       const value = terms[title];
@@ -75,6 +75,20 @@ export function toClauses(terms) {
               : fields(value).join("\n"),
       };
     });
+  return clauses.flatMap((c) => {
+    if (c.title !== "Payment stages" || c.summary.length <= 2000) return [c];
+    const chunks = [];
+    for (const line of c.summary.split("\n")) {
+      if (!chunks.length || chunks.at(-1).length + line.length + 1 > 2000)
+        chunks.push(line);
+      else chunks[chunks.length - 1] += "\n" + line;
+    }
+    return chunks.map((summary, i) => ({
+      ...c,
+      title: c.title + " " + (i + 1),
+      summary,
+    }));
+  });
 }
 export function fromClauses(clauses) {
   const out = {},
@@ -83,6 +97,21 @@ export function fromClauses(clauses) {
     const at = line.indexOf(": ");
     return [line.slice(0, at), unescapeValue(line.slice(at + 2))];
   }
+  const split = clauses
+    .filter((r) => /^Payment stages \d+$/.test(r.title))
+    .sort(
+      (a, b) =>
+        Number(a.title.split(" ").pop()) - Number(b.title.split(" ").pop()),
+    );
+  if (split.length)
+    clauses = [
+      ...clauses,
+      {
+        title: "Payment stages",
+        ref: split[0].ref,
+        summary: split.map((r) => r.summary).join("\n"),
+      },
+    ];
   for (const { title, ref, summary } of clauses) {
     if (!titles.includes(title)) continue;
     if (ref) refs[title] = ref;
@@ -201,8 +230,10 @@ export function checkTerms(terms, p) {
   ) {
     const totals = new Map();
     if (Array.isArray(stages))
-      for (const row of stages)
-        totals.set(row.Part, (totals.get(row.Part) || 0) + bp(row.Weight));
+      for (const row of stages) {
+        const key = row.Parent || row.Part;
+        totals.set(key, (totals.get(key) || 0) + bp(row.Weight));
+      }
     if (!totals.size) totals.set("", 0);
     for (const [part, n] of totals)
       if (n !== 10000)
@@ -382,4 +413,173 @@ export function usualMilestones(p) {
       withheldPct: absent,
     };
   });
+}
+
+// Resolve commercial values once so checks, the register and money reports agree.
+export function termsOf(project, pack = null, asOf = project.today) {
+  const c = {
+    ...(project.contract || project),
+    ...project.clientContract?.fields,
+  };
+  const t = {
+    ...project.terms,
+    ...(pack?.clauses ? fromClauses(pack.clauses) : pack?.terms || {}),
+  };
+  const end = c.revisedCompletion || c.completion;
+  const items = Object.entries(t)
+    .filter(([k]) => titles.includes(k))
+    .map(([title, raw]) => {
+      let value = raw,
+        source = "Commercial baseline clause";
+      if (termMap[title] && raw !== absent && !Array.isArray(raw)) {
+        value = { ...raw };
+        for (const [field, key] of Object.entries(termMap[title])) {
+          if (c[key] != null && c[key] !== "") {
+            value[field] = String(c[key]);
+            source =
+              project.clientContract?.fields?.[key] != null
+                ? "Client contract"
+                : "Contract field";
+          }
+        }
+      }
+      const required = [
+        "Performance guarantee",
+        "Retention",
+        "Billing and payment",
+        "Minimum interim bill",
+        "Defect liability",
+      ].includes(title);
+      const empty =
+        raw == null ||
+        raw === "" ||
+        (typeof raw === "object" && !Object.keys(raw).length);
+      if (empty && required) value = "Not set";
+      let amountPaise = null;
+      if (value !== absent && value !== "Not set") {
+        if (title === "Minimum interim bill") amountPaise = bp(value.Amount);
+        else if (value.Percent != null && title !== "Secured advance")
+          amountPaise = share(c.valuePaise, value.Percent);
+        if (title === "Performance guarantee") {
+          const days = value["Days after LOA"];
+          if (days && c.loaDate) value.Due = plus(c.loaDate, 0, +days);
+        }
+        if (title === "Deductions from bills" && Array.isArray(value))
+          value = value.map((r) => ({
+            ...r,
+            amountPaise: t["Minimum interim bill"]?.Amount
+              ? share(bp(t["Minimum interim bill"].Amount), r.Percent)
+              : null,
+          }));
+        if (title === "Defect liability" && Array.isArray(value))
+          value = value.map((r) => {
+            const start = r.From === "Completion" ? end : r.Handover;
+            const endsOn = start ? plus(start, +r.Months) : null;
+            return {
+              ...r,
+              endsOn,
+              status: !endsOn
+                ? "Awaiting handover"
+                : endsOn < asOf
+                  ? "Ended"
+                  : "Active",
+            };
+          });
+      }
+      return { title, value, source, ref: t.refs?.[title] || "", amountPaise };
+    });
+  for (const title of [
+    "Performance guarantee",
+    "Retention",
+    "Billing and payment",
+    "Minimum interim bill",
+    "Defect liability",
+  ])
+    if (!(title in t))
+      items.push({
+        title,
+        value: "Not set",
+        source: "Contract field",
+        ref: "",
+        amountPaise: null,
+      });
+  const ld = ldFrom(c.ldSummary);
+  const warnings = [];
+  const validTo = c.guaranteeValidTo;
+  const cover = plus(end, +(t["Performance guarantee"]?.["Cover months"] || 0));
+  if (validTo && cover && validTo < cover)
+    warnings.push(
+      "Ends " +
+        difference(validTo, cover) +
+        " days before " +
+        (cover === end ? "completion" : "required cover ends"),
+    );
+  if (
+    asOf &&
+    validTo &&
+    difference(asOf, validTo) >= 0 &&
+    difference(asOf, validTo) <= 90
+  )
+    warnings.push("Ends in " + difference(asOf, validTo) + " days");
+  return {
+    items,
+    warnings,
+    contractType: c.contractType,
+    valuePaise: c.valuePaise,
+    ldSummary: c.ldSummary,
+    ld: ld.unit
+      ? {
+          ...ld,
+          ratePaise: share(c.valuePaise, ld.rate),
+          capPaise: share(c.valuePaise, ld.cap),
+        }
+      : null,
+    gstPaise: share(c.valuePaise, c.gstPct),
+    withGST: withTax(c),
+  };
+}
+export function commercialChecks(terms) {
+  const checks = [];
+  const add = (title, message) => checks.push({ title, message });
+  const value = (k) => terms.items.find((i) => i.title === k)?.value;
+  const pg = "Performance guarantee",
+    ret = value("Retention");
+  for (const m of terms.warnings) add(pg, m);
+  if (value(pg) !== absent && !value(pg)?.Validity)
+    add(pg, "Guarantee validity missing");
+  if (ret && ret !== absent) {
+    if (!ret.Release) add("Retention", "Retention release rule missing");
+    if (+ret.Percent > +ret.Limit) add("Retention", "Retention above limit");
+  }
+  for (const item of terms.items)
+    if (item.value === "Not set") add(item.title, item.title + " · Not set");
+  const dlp = value("Defect liability");
+  if (Array.isArray(dlp))
+    for (const r of dlp)
+      if (!r.From) add("Defect liability", r.item + " · Start rule missing");
+  const stages = value("Payment stages");
+  const groups = new Map();
+  if (Array.isArray(stages))
+    for (const r of stages) {
+      const key = r.Parent || r.Part;
+      groups.set(key, (groups.get(key) || 0) + bp(r.Weight));
+    }
+  if (!groups.size && ["EPC", "LUMP_SUM"].includes(terms.contractType))
+    add("Payment stages", terms.contractType + " with no payment stages");
+  for (const [k, n] of groups)
+    if (n !== 10000)
+      add(
+        "Payment stages",
+        k +
+          " · " +
+          n / 100 +
+          " %: " +
+          Math.abs(10000 - n) / 100 +
+          (n < 10000 ? " % missing" : " % over"),
+      );
+  if (terms.contractType === "HAM" && !value("By contract type")?.Support)
+    add("By contract type", "Construction support missing");
+  if (terms.contractType === "COST_PLUS" && !value("By contract type")?.Fee)
+    add("By contract type", "Fee missing");
+  return checks;
 }

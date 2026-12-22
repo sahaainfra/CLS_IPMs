@@ -1,3 +1,8 @@
+import {
+  pricedStages,
+  stageTree,
+  checkSchedule,
+} from "../../../client/modules/proj/billingBasis.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { can } from "../../platform/authz/index.js";
@@ -97,6 +102,13 @@ export function options(g) {
 }
 export function setupCheck(p) {
   const missing = checkTerms(p.terms, p);
+  if (Array.isArray(p.terms["Billing basis"])) {
+    for (const problem of checkSchedule(
+      stageTree(p.terms),
+      p.contract.valuePaise,
+    ).errors)
+      if (!missing.includes(problem)) missing.push(problem);
+  }
   const blocking = missing.filter(
     (m) =>
       !m.startsWith("Performance guarantee") && !m.startsWith("Consultant"),
@@ -494,6 +506,10 @@ export function validate(g, p) {
       "Add payment stages for each stage-wise part",
     );
   }
+  if (Array.isArray(parts) && parts.length) {
+    const validation = checkSchedule(stageTree(terms), c.valuePaise);
+    check(!validation.errors.length, 422, validation.errors[0]);
+  }
   const errors = checkTerms(terms, p).filter(
     (x) => x.startsWith("Payment stages") || x.startsWith("Parts must"),
   );
@@ -521,6 +537,9 @@ export function projectData(g) {
   const records = list("records"),
     fences = list("geofences");
   const milestones = list("milestones")
+    .filter((m) =>
+      records.some((r) => r.id === m.record_id && r.kind === "MILESTONE"),
+    )
     .map((m) => {
       const d = records.find((x) => x.id === m.record_id);
       return {
@@ -613,6 +632,12 @@ export function saveSetup(
     lifecycle,
     ld_bp: ld.rate ? bp(ld.rate) : null,
     ld_cap_bp: ld.cap ? bp(ld.cap) : null,
+    security_bp: terms["Security deposit"]?.Percent
+      ? bp(terms["Security deposit"].Percent)
+      : null,
+    security_limit_bp: terms["Security deposit"]?.Limit
+      ? bp(terms["Security deposit"].Limit)
+      : null,
     quantity_variation: JSON.stringify(terms["Quantity variation"] || null),
   };
   for (const [k, col] of Object.entries(columns))
@@ -640,12 +665,25 @@ export function saveSetup(
       starts_from: d.From,
       handover: d.Handover || null,
       release_text: d.Release || null,
+      release_bp: d["Release percent"] ? bp(d["Release percent"]) : null,
+      ends_on:
+        plus(
+          d.From === "Completion"
+            ? c.revisedCompletion || c.completion
+            : d.Handover,
+          +d.Months,
+        ) || null,
+      status:
+        d.From === "Handover" && !d.Handover ? "Awaiting handover" : "Active",
     })),
     ["part"],
   );
   sync(
     "payment_parts",
-    items("Billing basis").map((r) => ({
+    items("Billing basis").map((r, ordinal) => ({
+      ordinal,
+      area_milli: +r.Area || null,
+      rate_paise: +r.Rate || null,
       name: r.item,
       amount_paise: bp(r.Value),
       basis: r.Basis,
@@ -653,9 +691,19 @@ export function saveSetup(
     })),
     ["name"],
   );
+  const amounts = new Map(
+    stageTree(terms).flatMap((p) =>
+      pricedStages(p).map((r) => [p.name + "." + r.code, r.amountPaise]),
+    ),
+  );
   sync(
     "payment_stages",
-    items("Payment stages").map((r) => ({
+    items("Payment stages").map((r, ordinal) => ({
+      ordinal,
+      parent_code: r.Parent || null,
+      weight_units: +r.Units || null,
+      target_on: r.Target || null,
+      amount_paise: amounts.get(r.Part + "." + r.item) ?? null,
       part: r.Part,
       code: r.item,
       name: r.Name,
@@ -710,7 +758,8 @@ export function baseline(g, clauses) {
     Array.isArray(clauses) &&
       clauses.every(
         (r) =>
-          titles.includes(r?.title) &&
+          (titles.includes(r?.title) ||
+            /^Payment stages \d+$/.test(r?.title)) &&
           typeof r.summary === "string" &&
           r.summary.length < 50000,
       ),
@@ -773,7 +822,7 @@ export function baseline(g, clauses) {
     if (
       !r.deleted_at &&
       contract.approval === "DRAFT" &&
-      !Object.hasOwn(terms, r.title)
+      !toClauses(terms).some((c) => c.title === r.title)
     )
       s.save("proj_clauses", { deleted_at: new Date().toISOString() }, r);
   for (const { title, ref, summary } of toClauses(terms)) {
@@ -853,6 +902,10 @@ function synchronizer(s, id) {
     for (const x of prior)
       if (
         !x.deleted_at &&
+        !(
+          table === "milestones" &&
+          s.find("proj_records", x.record_id)?.kind === "PAYMENT_STAGE"
+        ) &&
         !values.some((v) => keys.every((k) => v[k] === x[k]))
       )
         s.save("proj_" + table, { deleted_at: new Date().toISOString() }, x);
@@ -922,7 +975,10 @@ export function saveMilestones(g, p, approval) {
     };
   });
   for (const d of details)
-    if (!milestones.some((m) => m.record_id === d.record_id)) {
+    if (
+      !milestones.some((m) => m.record_id === d.record_id) &&
+      docs.some((x) => x.id === d.record_id && x.kind === "MILESTONE")
+    ) {
       const doc = docs.find((x) => x.id === d.record_id);
       check(doc.state === "SETUP", 409, "Cannot remove an active milestone");
       s.save("proj_records", { deleted_at: new Date().toISOString() }, doc);

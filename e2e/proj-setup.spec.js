@@ -73,6 +73,7 @@ everySize(
       .check();
     await expect(root).toContainText("Ends 92 days before completion");
     await expect(root).toContainText("₹2,58,00,000.00");
+    await expect(button("Choose a stage template")).toBeVisible();
     await shot(3);
     await root.getByRole("button", { name: "Add · Part" }).first().click();
     await fill({

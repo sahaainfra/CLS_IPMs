@@ -1,3 +1,4 @@
+import { WbsTree } from "./Wbs";
 import Wizard from "./Wizard";
 import Summary from "./Summary";
 import { Field } from "./Field";
@@ -290,7 +291,11 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
         ]}
       />
       {r.lines?.map((l) => (
-        <div className="compareLine" key={l.wbsId}>
+        <div className="compareLine" key={l.id}>
+          {l.itemCode && <small>{l.itemCode}</small>}
+          <div>
+            <b>{l.wbsCode}</b>
+          </div>
           <b>{l.title}</b>
           <p className="muted">
             {l.site || t("Unmapped")}
@@ -382,7 +387,9 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
             {t("Mark complete")}
           </button>
         )}
-        {r.editable && <button onClick={() => edit(r)}>{t("Edit")}</button>}
+        {r.editable && !r.lines?.some((l) => l.itemCode) && (
+          <button onClick={() => edit(r)}>{t("Edit")}</button>
+        )}
         {r.editable && !master && (
           <button
             className="primary"
@@ -577,6 +584,14 @@ function Screen(props) {
         <Portfolio rows={data} t={t} go={go} filter={route.q} />
       ) : coordination && !single ? (
         <Coordination {...{ p, data, t, go, route, scope }} />
+      ) : p.key === "wbs" && !route.id ? (
+        data.projects.map((project) => (
+          <WbsTree
+            key={project.projectId}
+            {...{ project, t, route, go }}
+            refresh={() => load(rev + 1)}
+          />
+        ))
       ) : !rows.length ? (
         <p>{t("No matching records")}</p>
       ) : p.key === "project" ? (
@@ -701,7 +716,9 @@ export default function Workspace(props) {
   if (
     props.route.path === "/proj/project" &&
     props.scope === "all" &&
-    ["held", "attention"].includes(props.route.q)
+    ["held", "attention", "termChecks", "claimable", "stageMonth"].includes(
+      props.route.q,
+    )
   )
     return <MilestoneProjects {...props} />;
   if (props.route.path === "/proj/project" && props.scope !== "all")
@@ -724,7 +741,12 @@ function MilestoneProjects({ actor, route, go }) {
     <section className="projPage stack">
       <h1>
         {t(
-          route.q === "held" ? "Money withheld" : "Milestones late or at risk",
+          {
+            held: "Money withheld",
+            termChecks: "Terms to check",
+            claimable: "Claimable now",
+            stageMonth: "Stages achieved this month",
+          }[route.q] || "Milestones late or at risk",
         )}
       </h1>
       {error ? (

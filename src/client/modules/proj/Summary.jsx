@@ -1,3 +1,7 @@
+import PaymentTerms from "./PaymentTerms";
+import Billing from "./Billing";
+import { Money } from "./Money";
+import { WbsActions } from "./Wbs";
 import Milestones from "./Milestones";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
@@ -14,7 +18,6 @@ import {
   withTax,
   lifecycle,
   ruleText,
-  toClauses,
   bp,
   difference,
 } from "./contractTerms";
@@ -39,6 +42,13 @@ const facts = [
   ["ldSummary", "LD in words"],
   ["billCycle", "Bill cycle"],
   ["paymentDays", "Days to pay", "number"],
+  ["guaranteeForm", "Form"],
+  ["advanceInterest", "Interest"],
+  ["recoveryBand", "Recovery"],
+  ["retentionLimitPct", "Retention limit", "number"],
+  ["retentionRelease", "Retention release"],
+  ["priceBasis", "Price adjustment basis"],
+  ["deviationPct", "Deviation limit", "number"],
 ];
 const tabs = [
   "Contract",
@@ -48,6 +58,7 @@ const tabs = [
   "WBS and BOQ",
   "Sites and team",
   "History",
+  "Billing basis",
 ];
 function Facts({ items, t }) {
   return (
@@ -330,7 +341,13 @@ export default function Summary({ actor, scope, go, route }) {
     path = "proj/projects/" + scope;
   const [rev, load] = useState(0),
     [tab, select] = useState(
-      ["attention", "held", "milestones"].includes(route.q) ? 2 : 0,
+      ["attention", "held", "milestones"].includes(route.q)
+        ? 2
+        : route.q === "termChecks"
+          ? 1
+          : ["stageMonth", "claimable"].includes(route.q)
+            ? 7
+            : 0,
     ),
     [mode, open] = useState(""),
     [failed, fail] = useState(false);
@@ -426,11 +443,17 @@ export default function Summary({ actor, scope, go, route }) {
           </button>
         )}
         <nav className="projTabs">
-          {tabs.map((k, i) => (
-            <button key={k} aria-pressed={tab === i} onClick={() => select(i)}>
-              {t(k)}
-            </button>
-          ))}
+          {tabs.map((k, i) =>
+            !p.canTerms && [1, 7].includes(i) ? null : (
+              <button
+                key={k}
+                aria-pressed={tab === i}
+                onClick={() => select(i)}
+              >
+                {t(k)}
+              </button>
+            ),
+          )}
         </nav>
         {tab === 0 ? (
           <>
@@ -558,41 +581,25 @@ export default function Summary({ actor, scope, go, route }) {
             )}
           </>
         ) : tab === 1 ? (
-          <article className="panel padBox stack">
-            <p>{c.ldSummary}</p>
-            {toClauses(p.terms).map((r) => (
-              <details key={r.title}>
-                <summary>
-                  {t(r.title)} {r.ref}
-                </summary>
-                <p className="termText">{r.summary || "—"}</p>
-              </details>
-            ))}
-          </article>
+          <PaymentTerms {...{ p, t, actor, select, change }} />
         ) : tab === 2 ? (
           <Milestones {...{ actor, p, t, refresh }} query={route.q} />
         ) : tab === 3 ? (
-          <>
-            {values}
-            <article className="panel padBox stack">
-              <Facts
-                t={t}
-                items={[
-                  [
-                    "Advance to recover",
-                    p.advanceToRecoverPaise == null
-                      ? "—"
-                      : cash(p.advanceToRecoverPaise),
-                  ],
-                  ["Certified bills", "—"],
-                  ["Received", "—"],
-                  ["Retention held", "—"],
-                ]}
-              />
-            </article>
-          </>
+          <Money {...{ scope, t, go }} />
         ) : tab === 4 ? (
           <article className="panel padBox stack">
+            <WbsActions
+              project={{
+                ...p,
+                projectId: scope,
+                wbs: p.wbs.map((w) => ({
+                  ...w,
+                  reference: w.code,
+                  title: w.name,
+                })),
+              }}
+              {...{ t, refresh }}
+            />
             {!p.lines.length && <p>{t("No matching records")}</p>}
             {p.lines.map((l) => (
               <div key={l.id}>
@@ -624,10 +631,12 @@ export default function Summary({ actor, scope, go, route }) {
               {t("Project Map")}
             </button>
           </article>
+        ) : tab === 7 ? (
+          <Billing {...{ p, actor, t }} />
         ) : (
           <History {...{ p, t, refresh }} />
         )}
-        {editable && tab !== 2 && (
+        {editable && ![1, 2, 3, 7].includes(tab) && (
           <PhoneActionBar>
             <button className="primary" onClick={change}>
               {t("Change contract")}

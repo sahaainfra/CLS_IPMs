@@ -1,5 +1,5 @@
 export const value = (key, n) =>
-  key === "held"
+  ["claimable", "held"].includes(key)
     ? "₹" +
       (n / 100).toLocaleString("en-IN", {
         minimumFractionDigits: 2,
@@ -45,11 +45,21 @@ export const homeConfig = {
     ["setup", "Setup to finish"],
     ["attention", "Milestones late or at risk"],
     ["held", "Money withheld"],
+    ["termChecks", "Terms to check"],
+    ["claimable", "Claimable now"],
+    ["stageMonth", "Stages achieved this month"],
   ].map(([key, labelKey]) => ({
     key,
     labelKey,
     query: key,
-    to: ["setup", "attention", "held"].includes(key)
+    to: [
+      "setup",
+      "attention",
+      "held",
+      "termChecks",
+      "claimable",
+      "stageMonth",
+    ].includes(key)
       ? "/proj/project"
       : ["month", "late"].includes(key)
         ? "/proj/milestones"

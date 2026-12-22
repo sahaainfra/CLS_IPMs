@@ -1,3 +1,5 @@
+import { demoParts } from "./proj-billing.js";
+import { scheduleTerms } from "../../src/client/modules/proj/billingBasis.js";
 import { loadConfig } from "../../src/server/platform/config/index.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
@@ -334,7 +336,7 @@ export function demoContract(i, gstPct) {
       }),
     ),
   };
-  p.terms = synchronise(p);
+  p.terms = { ...synchronise(p), ...scheduleTerms(demoParts(i)) };
   return p;
 }
 const boq = [
@@ -509,7 +511,7 @@ export function seedProjSetupRows(db, config = loadConfig(process.env)) {
             : saveRecord(g, { due: "2026-12-31", ...body });
         for (const login of [maker, pm, "mahesh.r"])
           decision(
-            ctx(key, login),
+            ctx(key === "boq-import" ? "version" : key, login),
             {
               id: r.id,
               version: s.find("proj_records", r.id).version,
@@ -569,16 +571,6 @@ export function seedProjSetupRows(db, config = loadConfig(process.env)) {
         { cells, commit: true, vtype: "CONTRACT" },
         "lakshmi.k",
       );
-      for (const label of [
-        "certified bills",
-        "collections",
-        "retention",
-        "payments",
-        ...(i ? ["M-04 billing deduction"] : []),
-      ])
-        console.info(
-          "skipped: proj-setup, " + code + " " + label + ", needs Step 22/23",
-        );
     }
     return count() - start;
   });

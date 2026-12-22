@@ -65,7 +65,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["proj_projects", 2,4],
     ["proj_wbs", 15,18],
     ["proj_wbs_details", 13],
-    ["proj_records",55,121],
+    ["proj_records",161,227],
     ["proj_boq_locations",16],
     ["proj_boq_lines",16],
     ["proj_progress", 2],
@@ -1288,10 +1288,12 @@ test("Project setup provisions approved contracts, mapped quantities, defects an
  assert.deepEqual([contract.contract_type,contract.value_paise,contract.start_date,contract.end_date,contract.retention_bp,contract.advance_bp,contract.dlp_months,contract.tender_id,contract.approval,contract.lifecycle],i?["EPC",86000000000,"2025-06-15","2027-12-31",500,1000,48,null,"APPROVED","Execution"]:["ITEM_RATE",148000000000,"2025-03-01","2027-09-30",500,500,12,null,"APPROVED","Execution"]);
  const clauses=fromClauses(db.prepare("SELECT * FROM proj_clauses WHERE project_id=?").all(id));
  assert.deepEqual(clauses,data.terms);
- assert.equal(db.prepare("SELECT sum(weight_bp) total FROM proj_payment_stages WHERE project_id=?").get(id).total,10000);
+ assert.deepEqual(db.prepare("SELECT part FROM proj_payment_stages WHERE project_id=? GROUP BY part,parent_code HAVING sum(weight_bp)<>10000").all(id),[]);
+ assert.equal(db.prepare("SELECT sum(amount_paise) n FROM proj_payment_stages WHERE project_id=? AND achieved_bp=10000").get(id).n,i?34142000000:67488000000);
+ assert.equal(db.prepare("SELECT sum(amount_paise) n FROM proj_payment_parts WHERE project_id=?").get(id).n,contract.value_paise);
  assert.equal(db.prepare("SELECT count(*) n FROM proj_defects WHERE project_id=?").get(id).n,i?2:3);
  }
- assert.equal(db.prepare("SELECT count(*) n FROM proj_milestones").get().n,17);
+ assert.equal(db.prepare("SELECT count(*) n FROM proj_milestones").get().n,123);
  assert.equal(db.prepare("SELECT withheld_paise FROM proj_milestones m JOIN proj_records r ON r.id=m.record_id WHERE reference='M-04'").get().withheld_paise,860000000);
  assert.deepEqual(db.prepare("SELECT w.code FROM proj_boq_lines l JOIN proj_contract_versions v ON l.record_id=v.record_id JOIN proj_wbs w ON l.wbs_id=w.id ORDER BY w.code").all().map(r=>r.code),["LVR-A.03.001","LVR-A.03.004","LVR-A.04.002","NH44-B.03.002","NH44-B.04.001","NH44-B.05.003"]);
  assert.equal(seedProjSetupRows(db,config),0);

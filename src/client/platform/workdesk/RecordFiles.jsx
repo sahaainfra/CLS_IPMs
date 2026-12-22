@@ -44,9 +44,9 @@ export function Sheet({ children, close, label, busy = false }) {
     </dialog>
   );
 }
-function AddProof({ actor, context, language, kind, close }) {
+function AddProof({ actor, context, language, kind, close,captionTitle }) {
   const t = words(language);
-  const [purpose, change] = useState(kind==="MILESTONE"?"MILESTONE":kind==="AGREEMENT"?"OTHER":"PROGRESS"),
+  const [purpose, change] = useState(kind==="MILESTONE"?"MILESTONE":["AGREEMENT","CLAUSE_PHOTO"].includes(kind)?"OTHER":"PROGRESS"),
     [attachment, receive] = useState(null),
     [busy, setBusy] = useState(false),
     [error, fail] = useState(false);
@@ -83,7 +83,7 @@ function AddProof({ actor, context, language, kind, close }) {
   return (
     <Sheet label={t("add")} close={close} busy={busy}>
       <form onSubmit={save}>
-        {kind!=="MILESTONE"&&kind!=="AGREEMENT"&&<Purpose {...{ t, value: purpose, change }} />}
+        {kind!=="MILESTONE"&&kind!=="AGREEMENT"&&kind!=="CLAUSE_PHOTO"&&<Purpose {...{ t, value: purpose, change }} />}
         <div className="proofTools">
           {[false, true].map((gallery) => (
             <PhotoField
@@ -113,7 +113,7 @@ function AddProof({ actor, context, language, kind, close }) {
         </label>
         <label>
           {t("caption")}
-          <input name="caption" maxLength={500} />
+          <input name="caption" defaultValue={captionTitle} maxLength={500} />
         </label>
         {error && <p role="alert">{t("failed")}</p>}
         <div className="proofTools">
@@ -336,10 +336,10 @@ export function RecordFiles({
   language = "en",
   canAttach = true,
   kind = "PROOF",
-  addLabel = "",
+  addLabel = "",captionTitle="",startOpen=false,
 }) {
   const t = words(language),
-    [add, open] = useState(false);
+    [add, open] = useState(startOpen);
   const query = useFiles(
     "record-files?" + new URLSearchParams({ entityType, entityId }),
   );
@@ -354,7 +354,7 @@ export function RecordFiles({
       <Queue {...{ actor, entityType, entityId, t }} />
       {add && (
         <AddProof
-          {...{ actor, language, kind }}
+          {...{ actor, language, kind,captionTitle }}
           context={{ projectId, entityType, entityId }}
           close={() => open(false)}
         />

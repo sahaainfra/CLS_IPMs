@@ -1,3 +1,7 @@
+import { flag } from "./commercial.js";
+import { achieveStage } from "./billing.js";
+import { importRows, makePack } from "./boqFromEstimate.js";
+import { money } from "./money.js";
 import { outstandingAdvance } from "./advances.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -179,6 +183,34 @@ export function report(g, p) {
   const end = plus(today(g.deps), 0, 90);
   return {
     ...p,
+    terms: rights("baseline_pack.view") ? p.terms : {},
+    defects: rights("baseline_pack.view") ? p.defects : [],
+    guarantees:
+      flag(g, "ff.ctr.p2102") &&
+      can(actor, "ctr.bank_guarantee.view", { projectId: id })
+        ? p.guarantees
+        : [],
+    canTerms: rights("baseline_pack.view"),
+    canManageWbs: rights("wbs.manage"),
+    canMap: rights("boq.map"),
+    versions: rights("version.view")
+      ? rows(s, "proj_records", id)
+          .filter(
+            (r) =>
+              r.kind === "VERSION" &&
+              versions.some(
+                (v) => v.record_id === r.id && v.vtype === "CONTRACT",
+              ),
+          )
+          .map((r) => ({
+            id: r.id,
+            title: r.title,
+            state: r.state,
+            pack: rows(s, "proj_records", id).find(
+              (d) => d.kind === "PACK" && d.source_id === r.id,
+            )?.state,
+          }))
+      : [],
     tender: p.tenderId
       ? s
           .all(
@@ -215,7 +247,9 @@ export function report(g, p) {
         m.planned >= today(g.deps) &&
         m.planned <= end,
     ).length,
-    unmapped: lines.filter((l) => !l.wbs).length,
+    unmapped:
+      lines.filter((l) => !l.wbs).length +
+      rows(s, "proj_boq_items", id).filter((i) => !i.line_id).length,
     files: can(actor, "core.file.view", { projectId: id })
       ? s.all(
           "SELECT file_id,kind FROM core_record_files WHERE company_id=? AND entity_type='proj_projects' AND entity_id=? AND deleted_at IS NULL",
@@ -233,7 +267,7 @@ export function contractScope(deps, req, key) {
   if (["editMilestone", "removeMilestone"].includes(key)) {
     const s = store(deps, actor);
     project = s.one(
-      "SELECT project_id FROM proj_records WHERE company_id=? AND kind='MILESTONE' AND id=?",
+      "SELECT project_id FROM proj_records WHERE company_id=? AND kind IN ('MILESTONE','PAYMENT_STAGE') AND id=?",
       s.c,
       params.id,
     )?.project_id;
@@ -270,7 +304,8 @@ export function contractScope(deps, req, key) {
     EOT: "project.amend",
     MOVE: b.to === "Mobilisation" ? "project.create" : "project.transition",
     clauses: "baseline_pack.create",
-    import: "version.create",
+    import:
+      b.rows || b.stageId || b.estimateId ? "boq.import" : "version.create",
   }[key];
   if (permission) requireRight(g, permission);
   return g;
@@ -280,7 +315,30 @@ export function contractAction(g, req, key, create) {
   const { query, params } = req,
     b = req.body || {},
     requestKey = req.get("Idempotency-Key");
-  if (key === "controlTower") return controlTower(g);
+  if (key === "controlTower") {
+    const tower = controlTower(g),
+      summary = money(g, query);
+    return {
+      ...tower,
+      months: summary.months,
+      receivedPaise: summary.receivedPaise,
+      duePaise: summary.duePaise,
+      collectedPaise: summary.collectedPaise,
+      ...(!summary.hint
+        ? { billedPaise: summary.billedPaise, billedPct: summary.billedPct }
+        : {}),
+    };
+  }
+  if (
+    ["editMilestone", "removeMilestone"].includes(key) &&
+    g.s.find("proj_records", params.id)?.kind === "PAYMENT_STAGE"
+  ) {
+    check(key === "editMilestone", 422, "Stages belong to the schedule");
+    return achieveStage(g, params.id, b);
+  }
+  if (key === "import" && (b.rows || b.stageId || b.estimateId))
+    return importRows(g, b);
+  if (key === "clauses" && b.versionId) return makePack(g, b);
   if (key === "options") return options(g);
   if (key === "awards") return awards(g);
   if (key === "prefill") {

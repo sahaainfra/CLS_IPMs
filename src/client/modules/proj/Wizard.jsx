@@ -1,3 +1,6 @@
+import { Sheet } from "../../platform/workdesk/RecordFiles";
+import { ScheduleEditor } from "./Billing";
+import { stageTree, scheduleTerms } from "./billingBasis";
 import { useEffect, useState, useContext } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -446,6 +449,7 @@ function Form({ o, initial, go, actor, candidates, hasPath }) {
     actor.userId +
     "." +
     (initial?.id || initial?.tenderId || "new");
+  const [editing, configure] = useState(false);
   const [draft, write] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(key));
@@ -610,7 +614,36 @@ function Form({ o, initial, go, actor, candidates, hasPath }) {
       ) : step === 1 ? (
         <Contract {...fields} />
       ) : step === 2 ? (
-        <Payment {...fields} />
+        <>
+          <article className="panel padBox stack">
+            <h2>{t("Billing basis")}</h2>
+            {stageTree(p.terms).map((r) => (
+              <p key={r.name}>
+                {r.name} · {t(r.basis)} · {cash(r.valuePaise)}
+              </p>
+            ))}
+            <button onClick={() => configure(true)}>
+              {t("Choose a stage template")}
+            </button>
+          </article>
+          {editing && (
+            <Sheet label={t("Billing basis")} close={() => configure(false)}>
+              <ScheduleEditor
+                t={t}
+                value={c.valuePaise}
+                signed={false}
+                contractType={c.contractType}
+                initial={stageTree(p.terms)}
+                close={() => configure(false)}
+                save={(parts) => {
+                  change({ terms: { ...p.terms, ...scheduleTerms(parts) } });
+                  configure(false);
+                }}
+              />
+            </Sheet>
+          )}
+          <Payment {...fields} />
+        </>
       ) : step === 3 ? (
         <Milestones {...fields} />
       ) : step === 4 ? (

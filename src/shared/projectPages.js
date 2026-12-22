@@ -50,7 +50,7 @@ export const projectPages = [
     "boq-import",
     "Import BOQ",
     "బీఓక్యూ దిగుమతి",
-    "version.view",
+    "boq.import",
     "VERSION",
     "ff.proj.boq",
   ],
@@ -171,6 +171,7 @@ export const projectPages = [
   ],
   ["milestones", "Milestones", "మైలురాళ్లు", "project.view", "MILESTONE"],
   ["changes", "Change requests", "మార్పు అభ్యర్థనలు", "project.view", "CHANGE"],
+  ["money","Money in and out","డబ్బు రాకపోకలు","project.view","","ff.proj.p1001"],
 ].map(([key, label, te, right, kind, flag = projectFlag]) => ({
   flag,
   key,

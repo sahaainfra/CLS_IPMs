@@ -122,7 +122,7 @@ const single = {
   ],
   "Secured advance": ["Percent", "Recovery"],
   "Minimum interim bill": ["Amount"],
-  "Billing and payment": ["Cycle", "Days"],
+  "Billing and payment": ["Cycle", "Days", "Certification days", "Basis"],
   "GST on the sale value": ["Percent"],
   "Price escalation": ["Clause", "Applies", "Basis", "Base month"],
   "Deviation limit": ["Percent", "Rule"],
@@ -169,7 +169,7 @@ const stageTemplates = {
     ["Commissioning", 15],
   ],
 };
-export function Terms({ p, change, o, title }) {
+export function Terms({ p, change, o, title, clauseOnly = false }) {
   const t = useContext(Translate),
     terms = p.terms,
     c = p.contract,
@@ -282,6 +282,7 @@ export function Terms({ p, change, o, title }) {
               return (
                 <Input
                   key={k}
+                  disabled={clauseOnly && Boolean(details[k])}
                   label={label}
                   choices={choices}
                   name={title + "-" + i + "-" + k}
@@ -392,9 +393,15 @@ export function Payment({ p, change, o }) {
       {groups.map(([name, ...sections]) => (
         <article className="panel padBox stack" key={name}>
           <h2>{t(name)}</h2>
-          {sections.map((title) => (
-            <Terms key={title} {...{ title, p, change, o }} />
-          ))}
+          {sections
+            .filter(
+              (title) =>
+                !["Payment stages", "Billing basis"].includes(title) ||
+                !p.terms["Payment stages"]?.some?.((s) => s.Parent),
+            )
+            .map((title) => (
+              <Terms key={title} {...{ title, p, change, o }} />
+            ))}
           {name === "Defect liability and LD" && (
             <>
               <Input

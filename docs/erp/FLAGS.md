@@ -55,3 +55,10 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.proj.p1001 | Project setup, contract, EOT, activation, stage transitions and signed agreements | OFF | ON | ON | ON | OFF | OFF |
 
 Milestone tracking (120) uses the existing ff.proj.p1001 contract flag under `ff.proj.p1004`. Project readers can view the register. Changes require proj.milestone.manage, proof uses ff.core.files, and linked amounts and billing require ctr.contract.view and bill.control_tower.view respectively.
+
+| Flag | Scope | Default | Development | Test | Demo | Staging | Production |
+|---|---|---|---|---|---|---|---|
+| ff.ctr.p2101 | Client contracts and milestone handoff | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p2102 | Bank guarantees and exposure | OFF | ON | ON | ON | OFF | OFF |
+
+Payment terms, stage schedules and money use `ff.proj.p1001`. The BOQ and WBS editors retain `ff.proj.boq` and `ff.proj.p1004`.

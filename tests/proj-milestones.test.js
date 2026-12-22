@@ -188,8 +188,10 @@ test("Versioned changes, date history, extension control, achievement, waiver, d
   const clauses = fromClauses(
     db.prepare("SELECT * FROM proj_clauses WHERE project_id='LVR-A'").all(),
   );
+  assert.ok(!clauses["Milestone terms"].some((r) => r.item === "M-99"));
+  const live = await read("proj/projects/LVR-A/terms");
   assert.equal(
-    clauses["Milestone terms"].find((r) => r.item === "M-99").Days,
+    live.terms["Milestone terms"].find((r) => r.item === "M-99").Days,
     "15",
   );
   const del = { version: r.version };

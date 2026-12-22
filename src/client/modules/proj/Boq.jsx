@@ -1,3 +1,4 @@
+import { ImportSource, MappingFix } from "./Wbs";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { StepBar } from "../../platform/workdesk/StepBar";
@@ -250,7 +251,7 @@ function Reports({ r, data, t, lang }) {
           money(g.amountPaise),
         ])
       : r.lines.map((l) => [
-          l.title,
+          [l.itemCode, l.wbsCode, l.title].filter(Boolean).join(" · "),
           [
             amount(l.quantityMilli) + " " + l.unit,
             money(l.ratePaise),
@@ -347,8 +348,14 @@ export function Boq({ page, data, t, go, lang, route }) {
       </div>
       {importing ? (
         <>
-          {p.write ? (
-            <ImportForm key={project} project={p} t={t} open={open} />
+          {p.canImport ? (
+            <ImportSource key={project} project={p} {...{ t, go, open }}>
+              {p.write ? (
+                <ImportForm key={project} project={p} t={t} open={open} />
+              ) : (
+                <p>{t("Read only")}</p>
+              )}
+            </ImportSource>
           ) : (
             <p>{t("Read only")}</p>
           )}
@@ -369,7 +376,11 @@ export function Boq({ page, data, t, go, lang, route }) {
       ) : (
         <>
           {mapping ? (
-            <Mapping key={r.id} {...{ r, p, t, open }} />
+            r.lines.some((l) => l.itemCode) ? (
+              <MappingFix key={r.id} {...{ r, p, t, open }} />
+            ) : (
+              <Mapping key={r.id} {...{ r, p, t, open }} />
+            )
           ) : (
             <Reports key={r.id} {...{ r, data, t, lang }} />
           )}

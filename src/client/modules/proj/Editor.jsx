@@ -67,6 +67,11 @@ export function Editor({
       b = /** @type {Record<string,unknown>} */ (Object.fromEntries(f));
     b.projectId = project;
     if (initial) Object.assign(b, { id: initial.id, version: initial.version });
+    if (kind === "WBS") {
+      b.weight = b.weight !== "" ? Number(b.weight) : undefined;
+      b.isControlAccount = !!b.isControlAccount;
+      if (!b.code) delete b.code;
+    }
     if (kind === "TEAM")
       b.title = p.owners.find((o) => o.id === b.ownerId)?.name;
     if (kind === "LAYER")
@@ -283,6 +288,28 @@ export function Editor({
             )}
           {kind === "WBS" && (
             <>
+              {!initial &&
+                input("WBS code", "code", "", "text", {
+                  required: false,
+                  maxLength: 40,
+                })}
+              {input("Weight", "weight", initial?.weight, "number", {
+                required: false,
+                min: 0,
+                max: 100,
+                step: 0.01,
+              })}
+              {input("Discipline", "discipline", initial?.discipline, "text", {
+                required: false,
+              })}
+              <label className="projCheck">
+                <input
+                  type="checkbox"
+                  name="isControlAccount"
+                  defaultChecked={initial?.controlAccount}
+                />
+                {t("Control account")}
+              </label>
               {select(
                 "Parent",
                 "parentId",

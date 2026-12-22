@@ -30,7 +30,7 @@ test("Project percentages, contract paise, milestone drill-downs and launchpad m
       ),
     );
     assert.deepEqual(
-      h.tiles.slice(5).map((t) => [t.key, t.value]),
+      h.tiles.filter(t=>["attention","held"].includes(t.key)).map((t) => [t.key, t.value]),
       [
         [
           "attention",

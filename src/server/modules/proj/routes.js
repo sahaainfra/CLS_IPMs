@@ -1,3 +1,4 @@
+import { commercialRoutes, commercialScope } from "./commercialRoutes.js";
 import { contractRoutes, contractAction, contractScope } from "./contracts.js";
 import { importBoq, mapBoq } from "./boq.js";
 import { complete } from "./coordination.js";
@@ -9,7 +10,7 @@ import { saveRecord } from "./service.js";
 import { readPage } from "./reads.js";
 import { projectHome } from "./home.js";
 const operations = projectPages.flatMap((p) => [
-  ...(p.key === "projects" ? [] : [["get", p.path, p.key]]),
+  ...(["projects", "money"].includes(p.key) ? [] : [["get", p.path, p.key]]),
   ...(p.kind &&
   ![
     "baseline-packs",
@@ -23,6 +24,7 @@ const operations = projectPages.flatMap((p) => [
     : []),
 ]);
 export const projectRoutes = [
+  ...commercialRoutes,
   ...operations,
   ...contractRoutes,
   ["post", "/proj/projects", "projects"],
@@ -32,13 +34,21 @@ export function mountProjects(api, deps, createProject, checkCreate) {
     api[method](path, (req, res) => {
       const { actor, query, body } = req;
       res.set("Cache-Control", "private, no-store");
+      const route = commercialRoutes.find(
+        (r) => r[0] === method && r[1] === path,
+      );
       if (
+        route ||
         contractRoutes.some((r) => r[2] === key) ||
         (key === "projects" && body?.basics)
       ) {
         const operation = key === "projects" ? "create" : key;
-        const scope = contractScope(deps, req, operation);
-        const run = () => contractAction(scope, req, operation, createProject);
+        const scope = route
+          ? commercialScope(deps, req, route)
+          : contractScope(deps, req, operation);
+        const run = route
+          ? scope
+          : () => contractAction(scope, req, operation, createProject);
         if (method === "get") return res.json({ data: run() });
         const result = replay(deps, req, () => ({
           status: 200,
@@ -65,9 +75,7 @@ export function mountProjects(api, deps, createProject, checkCreate) {
             actor,
             key,
             body.projectId,
-            ["boq-import", "boq-mapping"].includes(key) ||
-              !body.action ||
-              body.action === "submit",
+            ["boq-import", "boq-mapping"].includes(key) || !body.action,
           );
       const result = replay(deps, req, () => {
         let data;

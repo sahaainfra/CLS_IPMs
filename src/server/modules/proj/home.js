@@ -1,3 +1,5 @@
+import { schedule } from "./billing.js";
+import { paymentTerms } from "./commercial.js";
 import { register } from "./milestones.js";
 import { projectData, setupCheck } from "./setup.js";
 import { runClose } from "../updates/close.js";
@@ -20,6 +22,9 @@ const tiles = [
   ["setup", "Projects in setup or with missing contract checks", "project"],
   ["attention", "Milestones overdue or at risk today", "project"],
   ["held", "Bill deductions less releases in paise", "project"],
+  ["termChecks", "Contract terms requiring review", "project"],
+  ["claimable", "Achieved stage values less certified claims", "project"],
+  ["stageMonth", "Stages completed this month", "project"],
 ];
 export function progress(g, p) {
   const r = rows(g.s, "proj_progress", p.code)[0];
@@ -152,6 +157,17 @@ export function projectHome(deps, actor, projectId = "all", launch = false) {
                 .length
             : 0;
           item.report.held = board ? board.totals.heldPaise : 0;
+          if (p && can(actor, "proj.baseline_pack.view", { projectId })) {
+            const ctx = {
+              ...g,
+              projectId,
+              projects: g.projects.filter((r) => r.code === projectId),
+            };
+            const billing = schedule(ctx, p);
+            item.report.termChecks = paymentTerms(ctx, p).checks.length;
+            item.report.claimable = billing.claimablePaise;
+            item.report.stageMonth = billing.monthCount;
+          }
           const next =
             board &&
             board.rows.find(
@@ -207,6 +223,11 @@ export function projectHome(deps, actor, projectId = "all", launch = false) {
           extra,
           work,
           tiles: tiles
+            .filter(
+              ([key]) =>
+                !["termChecks", "claimable", "stageMonth"].includes(key) ||
+                groups.every((r) => r.report[key] != null),
+            )
             .filter(
               ([key]) =>
                 !["attention", "held", "setup"].includes(key) ||
