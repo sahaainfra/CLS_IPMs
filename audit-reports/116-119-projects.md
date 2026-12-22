@@ -161,4 +161,4 @@ The browser runs used the repository's real server fixtures with isolated output
 | Extension history | [360](fresh-ui/11-proj/119-history-360.png) | [390](fresh-ui/11-proj/119-history-390.png) | [768](fresh-ui/11-proj/119-history-768.png) | [1280](fresh-ui/11-proj/119-history-1280.png) |
 | Advance to recover | [360](fresh-ui/11-proj/119-money-360.png) | [390](fresh-ui/11-proj/119-money-390.png) | [768](fresh-ui/11-proj/119-money-768.png) | [1280](fresh-ui/11-proj/119-money-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner

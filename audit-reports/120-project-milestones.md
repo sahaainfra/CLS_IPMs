@@ -116,4 +116,4 @@ The mobile project exercises 360 and 390 px. Tablet and desktop exercise 768 and
 | Fortnightly milestones | [360](fresh-ui/11-proj/120-micro-360.png) | [390](fresh-ui/11-proj/120-micro-390.png) | [768](fresh-ui/11-proj/120-micro-768.png) | [1280](fresh-ui/11-proj/120-micro-1280.png) |
 | Achievement and proof | [360](fresh-ui/11-proj/120-achievement-360.png) | [390](fresh-ui/11-proj/120-achievement-390.png) | [768](fresh-ui/11-proj/120-achievement-768.png) | [1280](fresh-ui/11-proj/120-achievement-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
