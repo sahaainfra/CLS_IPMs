@@ -92,7 +92,7 @@ function current() {
   return {
     ...route,
     path:
-      { "/budgets": "/bud/home", "/company": "/core/home", "/users": "/iam/home" }[route.path] ||
+      { "/company": "/core/home", "/users": "/iam/home" }[route.path] ||
       route.path,
     tab: params.get("tab"),
     listParams: Object.fromEntries(["search","page","sort","from","to","category","itemType","status","by","plantId","period"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
@@ -167,7 +167,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       }))
     : projects;
   // Keep the standalone shell's original module pages for unsigned visitors.
-  const resolved = actor && raw.path === "/estimates" ? {...raw,path:"/est/home"} : actor && raw.path === "/batching" ? {...raw,path:"/rmc/home"} : actor && raw.path === "/plant"
+  const resolved = actor && raw.path === "/budgets" ? {...raw,path:"/bud/home"} : actor && raw.path === "/estimates" ? {...raw,path:"/est/home"} : actor && raw.path === "/batching" ? {...raw,path:"/rmc/home"} : actor && raw.path === "/plant"
     ? { ...raw, path: "/plant/home" }
     : actor && raw.path === "/payroll" ? { ...raw, path: "/pay/home" } : raw;
   const route =

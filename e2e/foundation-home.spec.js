@@ -20,7 +20,7 @@ everySize("Personal home", async (page, w) => {
   page.on("request", watch);
   await page.goto("/#/home");
   const tiles = page.locator(".homeStats");
-  await expect(tiles.locator("strong")).toHaveText(["2", "1", "0", "—"]);
+  await expect(tiles.locator("strong")).toHaveText(["3", "1", "0", "—"]);
   await expect(tiles.locator("button").last()).toHaveAttribute(
     "title",
     /Procurement/,
@@ -65,7 +65,14 @@ everySize("Personal home", async (page, w) => {
     .click();
   await expect(page.locator(".workRow")).toHaveCount(2);
   await page.goto("/#/home?project=LVR-A");
-  await expect(tiles.locator("strong")).toHaveText(["1", "0", "0", "—"]);
-  await page.locator(".workRow").click();
+  await expect(tiles.locator("strong")).toHaveText(["2", "0", "0", "—"]);
+  await expect(page.locator(".workRow")).toHaveCount(2);
+  await expect(
+    page.locator(".workRow").filter({ hasText: "BUD-0011" }),
+  ).toContainText("Project Director");
+  await page
+    .locator(".workRow")
+    .filter({ hasText: "Review site progress" })
+    .click();
   await expect(page).toHaveURL(/projects.*LVR-A/);
 });

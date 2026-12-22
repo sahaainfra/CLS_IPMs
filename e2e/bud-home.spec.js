@@ -9,6 +9,8 @@ everySize(
   async (page, w) => {
     await projectSession(page, "sravani.t");
     const url = "/#/bud/home?project=all";
+    await page.goto("/#/budgets?project=all");
+    await expect(page.locator(".budHome h1")).toHaveText("Budget");
     await page.goto(url);
     const h = page.locator(".budHome"),
       tiles = h.locator(".stats strong"),

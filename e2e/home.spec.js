@@ -27,9 +27,10 @@ async function reviewNeedsYou(page, w) {
   await expect(page.locator("h1")).toContainText(
     /Good (morning|afternoon|evening), Mahesh/,
   );
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText("Review site progress");
-  await expect(rows.last()).toContainText("Cost alert");
+  await expect(rows.nth(1)).toContainText("Cost alert");
+  await expect(rows.last()).toContainText("BUD-0011");
   await expect(page.locator(".homeStats")).toContainText(
     "Comes with Procurement",
   );
@@ -41,8 +42,9 @@ async function reviewNeedsYou(page, w) {
     .locator(".segments:visible")
     .getByText("Lakeview", { exact: true })
     .click();
-  await expect(rows).toHaveCount(1);
-  await expect(rows).toContainText("Lakeview");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("Lakeview");
+  await expect(rows.last()).toContainText("BUD-0011");
   await review(page, w, "today-project", controls);
   await rows.first().click();
   await expect(page).toHaveURL(/projects.*LVR-A/);
