@@ -12,9 +12,9 @@ import {
 test("Project percentages, contract paise, milestone drill-downs and launchpad match all three scopes", async () => {
   const get = await login("sravani.t");
   for (const [code, totals, open, late] of [
-    ["all", [54, 234, 7, 3], 4, 1],
-    ["LVR-A", [62, 148, 4, 1], 2, 0],
-    ["NH44-B", [38, 86, 3, 2], 2, 1],
+    ["all", [54, 234, 7, 3, 1], 4, 1],
+    ["LVR-A", [62, 148, 4, 1, 0], 2, 0],
+    ["NH44-B", [38, 86, 3, 2, 1], 2, 1],
   ]) {
     const q = "?projectId=" + code,
       h = await get("proj/home" + q);

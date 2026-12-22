@@ -1,3 +1,4 @@
+import { workflow } from "../../src/server/platform/workflow/service.js";
 import { loadConfig } from "../../src/server/platform/config/index.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 import {
@@ -138,6 +139,10 @@ export function seedProjRows(db, config = loadConfig(process.env)) {
           reference,
         );
         const act = (login, action) => {
+          if(kind==="SETUP"&&action==="approve"){
+            const f=workflow(deps),a=user(login),p=f.protocol(a,{docType:"PROJ_SETUP",docId:id});
+            return f.transition(a,p.taskId,"act",{action},id+"-"+login);
+          }
           const version = s.find("proj_records", id).version;
           return decision(
             scope(kind, login),

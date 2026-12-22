@@ -79,7 +79,7 @@ export function particulars(g, b, r) {
 export function complete(g, b) {
   const r = own(g, "proj_records", b.id);
   check(
-    ["ACTION", "RISK"].includes(r.kind) && g.page.kind === r.kind,
+    ["ACTION", "RISK", "ISSUE"].includes(r.kind) && g.page.kind === r.kind,
     422,
     "Choose an action or risk",
   );

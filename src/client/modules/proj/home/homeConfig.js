@@ -36,11 +36,17 @@ export const homeConfig = {
     ["contract", "Contract value"],
     ["month", "Milestones this month"],
     ["late", "Milestones late"],
+    ["setup", "Setup to finish"],
   ].map(([key, labelKey]) => ({
     key,
     labelKey,
     query: key,
-    to: ["month", "late"].includes(key) ? "/proj/milestones" : "/proj/projects",
+    to:
+      key === "setup"
+        ? "/proj/project"
+        : ["month", "late"].includes(key)
+          ? "/proj/milestones"
+          : "/proj/projects",
     tone: key === "late" ? "error" : "",
     permission: "proj.project.view",
   })),

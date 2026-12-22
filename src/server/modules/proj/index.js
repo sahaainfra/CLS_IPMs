@@ -10,6 +10,18 @@ import { isEnabled } from "../core/flags.js";
 import { issueNumber, validateCode } from "../core/numbering/index.js";
 
 const tables = [
+  "proj_contracts",
+  "proj_milestones",
+  "proj_defects",
+  "proj_guarantees",
+  "proj_payment_parts",
+  "proj_payment_stages",
+  "proj_geofences",
+  "proj_contract_versions",
+  "proj_clauses",
+  "proj_amendments",
+  "proj_eot",
+
   "proj_progress",
   "proj_records",
   "proj_wbs_details",

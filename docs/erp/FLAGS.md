@@ -51,3 +51,5 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.proj.p1004 | Projects home, portfolio, setup, awards, commercial baseline, WBS, locations, work packages, BOQ versions and milestone tracking | OFF | ON | ON | ON | OFF | OFF |
 | ff.proj.boq | BOQ import, location mapping and reports within Projects | OFF | ON | ON | ON | OFF | OFF |
 | ff.proj.coordination | Project team, stakeholder contacts, meetings and action tracking | OFF | ON | ON | ON | OFF | OFF |
+| ff.proj.field | Issues, geofence map, chainage strip, layers, Project 360 and portfolio overview | OFF | ON | ON | ON | OFF | OFF |
+| ff.proj.p1001 | Project setup, contract, EOT, activation, stage transitions and signed agreements | OFF | ON | ON | ON | OFF | OFF |

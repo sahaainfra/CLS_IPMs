@@ -1,3 +1,4 @@
+import { projectData, setupCheck } from "./setup.js";
 import { today } from "../updates/store.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -52,9 +53,13 @@ function lineItems(s, code, recordId, wbs) {
 }
 function comparison(g, code, docs, wbs) {
   const pack = docs.find((d) => d.kind === "PACK" && d.state === "APPROVED");
-  const current = docs.find(
-    (d) => d.kind === "VERSION" && !["REJECTED", "WITHDRAWN"].includes(d.state),
-  );
+  const imports = rows(g.s, "proj_contract_versions", code);
+  const current = docs
+    .filter((r) => !imports.some((v) => v.record_id === r.id))
+    .find(
+      (d) =>
+        d.kind === "VERSION" && !["REJECTED", "WITHDRAWN"].includes(d.state),
+    );
   if (!pack || !current) return [];
   const base = lineItems(g.s, code, pack.source_id, wbs),
     live = lineItems(g.s, code, current.id, wbs);
@@ -85,7 +90,9 @@ export function readPage(g, q) {
     { key, kind } = page;
   const filter = q.filter || "";
   check(
-    !filter || (key === "milestones" && ["month", "late"].includes(filter)),
+    !filter ||
+      (key === "project" && filter === "setup") ||
+      (key === "milestones" && ["month", "late"].includes(filter)),
     422,
     "Unknown filter",
   );
@@ -129,6 +136,7 @@ export function readPage(g, q) {
     const owners =
       write &&
       [
+        "ISSUE",
         "MILESTONE",
         "RISK",
         "CHANGE",
@@ -147,8 +155,52 @@ export function readPage(g, q) {
             )
         : [];
     options.push({ ...project, write, wbs, sites, sources, owners });
-    if (key === "project") {
+    if (["map", "strip-chart", "project-360", "portfolio"].includes(key)) {
+      const pins = rows(s, "proj_geofences", projectId);
+      const layers = docs
+        .filter((r) => r.kind === "LAYER" && r.state === "APPROVED")
+        .map((r) => ({
+          id: r.id,
+          title: r.title,
+          siteId: r.site_id,
+          ...JSON.parse(r.setup),
+        }))
+        .filter((r) => r.visible);
+      const issues = docs.filter(
+        (r) =>
+          r.kind === "ISSUE" &&
+          ["ACTIVE", "APPROVED"].includes(r.state) &&
+          r.progress_state !== "CLOSED",
+      );
       result.push({
+        ...project,
+        id: p.id,
+        title: p.name,
+        sites: sites.map((r) => ({
+          ...r,
+          pin: pins.find((x) => x.site_id === r.id),
+        })),
+        layers,
+        issues: issues.map((r) => ({
+          id: r.id,
+          title: r.title,
+          due: r.due_on,
+        })),
+        late: operational(g, p).late.length,
+        team: docs
+          .filter((r) => r.kind === "TEAM" && r.state === "APPROVED")
+          .map((r) => r.title),
+      });
+      continue;
+    }
+    if (key === "project") {
+      const data = projectData({ ...g, projectId, projects: [p] });
+      const gaps = data ? setupCheck(data).missing : ["Set up the contract"];
+      if (filter === "setup" && data?.lifecycle !== "Setup" && !gaps.length)
+        continue;
+      result.push({
+        gaps,
+        hasContract: !!data,
         ...project,
         id: p.id,
         title: p.name,
@@ -179,7 +231,7 @@ export function readPage(g, q) {
     for (const d of docs.filter((d) => d.kind === kind)) {
       if (filter && !operations[filter].some((v) => v.id === d.id)) continue;
       const row = operations?.work.find((r) => r.id === d.id);
-      const protocol = ["DRAFT", "ACTIVE"].includes(d.state)
+      const protocol = ["DRAFT", "ACTIVE", "SETUP"].includes(d.state)
         ? null
         : workflow(g.deps).protocol(actor, {
             docType: "PROJ_" + kind,
@@ -189,7 +241,8 @@ export function readPage(g, q) {
       const fields = d.setup ? JSON.parse(d.setup) : {};
       const closed = ["DONE", "CLOSED"].includes(d.progress_state);
       const status =
-        kind === "ACTION" && d.state === "APPROVED"
+        ["ISSUE", "ACTION"].includes(kind) &&
+        ["ACTIVE", "APPROVED"].includes(d.state)
           ? closed
             ? "Done"
             : d.due_on < today(g.deps)
@@ -232,7 +285,7 @@ export function readPage(g, q) {
             }
           : {}),
         canComplete:
-          ["RISK", "ACTION"].includes(kind) &&
+          ["RISK", "ACTION", "ISSUE"].includes(kind) &&
           ["ACTIVE", "APPROVED"].includes(d.state) &&
           !closed &&
           d.owner_id === s.me,
@@ -258,6 +311,13 @@ export function readPage(g, q) {
         lines: ["PACK", "VERSION"].includes(kind)
           ? lineItems(s, projectId, d.source_id || d.id, wbs)
           : undefined,
+        ...(kind === "PACK"
+          ? {
+              clauses: rows(s, "proj_clauses", projectId).filter(
+                (x) => x.pack_id === d.id,
+              ),
+            }
+          : {}),
         ...fields,
       });
     }

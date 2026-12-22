@@ -14,7 +14,7 @@ everySize("Projects dashboard", async (page, w) => {
     chips = h.locator(".worklist>.chips button"),
     rows = h.locator(".workRow"),
     scope = h.locator(".setupSwitch button");
-  await expect(tiles).toHaveText(["54%", "₹234 Cr", "7", "3"]);
+  await expect(tiles).toHaveText(["54%", "₹234 Cr", "7", "3", "1"]);
   await expect(rows).toHaveCount(6);
   await expect(h.locator(".setupChart .metric")).toHaveCount(3);
   await expect(h.getByText("Dashboard snapshot")).toBeVisible();
@@ -63,9 +63,9 @@ everySize("Projects dashboard", async (page, w) => {
   await expect(page.locator(".projPage article")).toContainText("M-09");
   await page.goto(home);
   await scope.nth(1).click();
-  await expect(tiles).toHaveText(["62%", "₹148 Cr", "4", "1"]);
+  await expect(tiles).toHaveText(["62%", "₹148 Cr", "4", "1", "0"]);
   await scope.nth(2).click();
-  await expect(tiles).toHaveText(["38%", "₹86 Cr", "3", "2"]);
+  await expect(tiles).toHaveText(["38%", "₹86 Cr", "3", "2", "1"]);
   await scope.first().click();
   await expect(rows).toHaveCount(6);
   for (const [i, n] of [

@@ -400,3 +400,81 @@ test("Meeting minutes, contacts and assigned actions enforce approval, owner sco
     db.exec("ROLLBACK TO features; RELEASE features");
   }
 });
+test("Field boards and settings use approved site layers and role-scoped issue records", async () => {
+  const get = await login("sravani.t"),
+    deny = await login("kiran.j");
+  for (const path of ["map", "strip-chart", "project-360", "portfolio"]) {
+    const data = await get("proj/" + path + q);
+    const [row] = data.rows;
+    assert.equal(row.issues[0].title, "Tower B lift opening");
+    assert.equal(row.sites[0].pin.radius_m, 250);
+    assert.equal(row.layers.length, 2);
+    assert.equal(row.report.done, 62);
+  }
+  for (const path of ["issue", "gis-config"]) {
+    const b = {
+      projectId,
+      title: "Inspection",
+      description: "Walk down",
+      due: "2026-12-23",
+      ownerId: "CLS:ramesh.p",
+      siteId: (await get("proj/locations" + q)).rows[0].id,
+      fromM: 20,
+      toM: 55,
+      percent: 20,
+      visible: true,
+    };
+    await deny("proj/" + path, "POST", b, 403);
+    const r = await get("proj/" + path, "POST", b, 200, path);
+    assert.deepEqual(await get("proj/" + path, "POST", b, 200, path), r);
+    assert.equal(
+      (await get("proj/" + path + q + "&id=" + r.id)).rows[0].state,
+      "DRAFT",
+    );
+  }
+  await get(
+    "proj/gis-config",
+    "POST",
+    {
+      title: "Test",
+      description: "Check",
+      due: "2027-01-01",
+      projectId,
+      percent: 120,
+    },
+    422,
+  );
+});
+test("Setup API validates milestone, contract imports and baseline ownership", async () => {
+  const get = await login("sravani.t"),
+    est = await login("lakshmi.k"),
+    deny = await login("kiran.j");
+  const path = "proj/projects/LVR-A/milestones";
+  const m = await get(path, "POST", {
+    code: "M-68",
+    name: "Site visit",
+    planned: "2027-01-15",
+    contractual: true,
+    paymentLinked: false,
+  });
+  assert.equal(m.code, "M-68");
+  await deny(path + "/M-68", "PATCH", { actual: "2027-01-16" }, 403);
+  assert.equal(
+    (await get(path + "/M-68", "PATCH", { actual: "2027-01-16" })).actual,
+    "2027-01-16",
+  );
+  const b = {
+    projectId,
+    vtype: "CONTRACT",
+    commit: true,
+    cells: [["LVR-A.03.004", "m³", "1.25", "20"]],
+  };
+  await deny("proj/versions/import", "POST", b, 403);
+  const version = await est("proj/versions/import", "POST", b);
+  assert.equal(
+    (await est("proj/version" + q + "&id=" + version.id)).rows[0].amountPaise,
+    2500,
+  );
+  await deny("proj/baseline-packs", "POST", { projectId, clauses: [] }, 403);
+  await get("proj/baseline-packs", "POST", { projectId, clauses: [] }, 422);
+});

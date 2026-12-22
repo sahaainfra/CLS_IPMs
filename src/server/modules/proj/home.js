@@ -1,3 +1,4 @@
+import { projectData, setupCheck } from "./setup.js";
 import { runClose } from "../updates/close.js";
 import { isEnabled } from "../core/flags.js";
 import { buildHome } from "../../platform/widgets/home.js";
@@ -15,6 +16,7 @@ const tiles = [
   ["contract", "Sum of contract values in scope", "projects"],
   ["month", "Milestones due in each project's reporting month", "milestones"],
   ["late", "Open milestones overdue on the reporting date", "milestones"],
+  ["setup", "Projects in setup or with missing contract checks", "project"],
 ];
 export function progress(g, p) {
   const r = rows(g.s, "proj_progress", p.code)[0];
@@ -89,6 +91,7 @@ export function operational(g, p) {
   const milestones = work.filter(
     (r) =>
       r.kind === "MILESTONE" &&
+      !r.reference.startsWith("F-") &&
       (r.approval === "APPROVED" ||
         (!r.approval && items.find((i) => i.id === r.id).state === "ACTIVE")),
   );
@@ -121,6 +124,20 @@ export function projectHome(deps, actor, projectId = "all", launch = false) {
             g.projects.find((r) => r.code === p.code),
           ),
         );
+        for (const item of groups) {
+          const projectId = item.report.projectId;
+          const p =
+            !launch &&
+            isEnabled(deps.db, "ff.proj.p1001", deps.config.mode, g.s.c) &&
+            projectData({
+              ...g,
+              projectId,
+              projects: g.projects.filter((r) => r.code === projectId),
+            });
+          item.report.setup = Number(
+            !p || p.lifecycle === "Setup" || setupCheck(p).missing.length > 0,
+          );
+        }
         const work = groups.flatMap((group) =>
           group.work
             .filter((r) => r.featured)
@@ -156,30 +173,36 @@ export function projectHome(deps, actor, projectId = "all", launch = false) {
         return {
           extra,
           work,
-          tiles: tiles.map(([key, formula, page]) => {
-            const values = groups.map((g) => g.report[key] ?? g[key].length);
-            const value =
-              key === "done"
-                ? Math.round(
-                    groups.reduce(
-                      (n, g) => n + g.report.done * g.report.weightMilli,
-                      0,
-                    ) / weight,
-                  )
-                : values.reduce((a, b) => a + b, 0);
-            return {
-              key,
-              value,
-              values,
-              formula,
-              permission: "proj.project.view",
-              link:
-                "/proj/" +
-                page +
-                "?" +
-                new URLSearchParams({ project: projectId, q: key }),
-            };
-          }),
+          tiles: tiles
+            .filter(
+              ([key]) =>
+                key !== "setup" ||
+                isEnabled(deps.db, "ff.proj.p1001", deps.config.mode, g.s.c),
+            )
+            .map(([key, formula, page]) => {
+              const values = groups.map((g) => g.report[key] ?? g[key].length);
+              const value =
+                key === "done"
+                  ? Math.round(
+                      groups.reduce(
+                        (n, g) => n + g.report.done * g.report.weightMilli,
+                        0,
+                      ) / weight,
+                    )
+                  : values.reduce((a, b) => a + b, 0);
+              return {
+                key,
+                value,
+                values,
+                formula,
+                permission: "proj.project.view",
+                link:
+                  "/proj/" +
+                  page +
+                  "?" +
+                  new URLSearchParams({ project: projectId, q: key }),
+              };
+            }),
           chips: ["all", "late", "waiting", "done"].map((key) => ({
             key,
             count: work.filter(

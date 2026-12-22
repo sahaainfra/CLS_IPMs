@@ -8,7 +8,7 @@ import { steps } from "../../../shared/projectPages.js";
 import { rows, own, track, writers } from "./provision.js";
 
 const positive = (n) => Number.isSafeInteger(n) && n > 0;
-export function structure(g, b) {
+export function structure(g, b, reference = null) {
   const { s, actor, projectId, page } = g,
     wbs = page.kind === "WBS";
   const table = wbs ? "proj_wbs" : "proj_sites";
@@ -22,7 +22,8 @@ export function structure(g, b) {
     (wbs
       ? validateCode(
           "wbs",
-          projectId + "." + String(all.length + 1).padStart(2, "0"),
+          reference ||
+            projectId + "." + String(all.length + 1).padStart(2, "0"),
           { projectId },
         )
       : projectId + "-SITE-" + (all.length + 1));
@@ -111,6 +112,8 @@ function approved(g, id, kind) {
   return source;
 }
 const prefixes = {
+  ISSUE: "IS",
+  LAYER: "GIS",
   TEAM: "TM",
   STAKEHOLDER: "SH",
   MEETING: "MOM",
@@ -127,7 +130,7 @@ export function saveRecord(g, b, imported = false, externalReference = null) {
   const { s, page, actor, projectId, projects } = g,
     kind = page.kind;
   check(can(actor, writers[kind], { projectId }), 403, "Write denied");
-  if (["SITE", "WBS"].includes(kind)) return structure(g, b);
+  if (["SITE", "WBS"].includes(kind)) return structure(g, b, externalReference);
   const old = b.id ? own(g, "proj_records", b.id) : null;
   check(!old || old.kind === kind, 422, "Wrong record");
   check(!old || old.created_by === s.me, 403, "Maker only");
@@ -145,7 +148,8 @@ export function saveRecord(g, b, imported = false, externalReference = null) {
   const id = old?.id ?? randomUUID();
   const featured = ["MILESTONE", "CHANGE", "RISK"].includes(kind);
   const owner =
-    featured || ["TEAM", "STAKEHOLDER", "MEETING", "ACTION"].includes(kind)
+    featured ||
+    ["TEAM", "STAKEHOLDER", "MEETING", "ACTION", "ISSUE"].includes(kind)
       ? b.ownerId || actor.userId
       : actor.userId;
   check(
@@ -174,6 +178,21 @@ export function saveRecord(g, b, imported = false, externalReference = null) {
     "Check stage",
   );
   particulars(g, b, record);
+  if (kind === "LAYER") {
+    const { fromM, toM, percent, visible } = b;
+    check(
+      [fromM, toM, percent].every(Number.isSafeInteger) &&
+        fromM >= 0 &&
+        toM > fromM &&
+        percent >= 0 &&
+        percent <= 100 &&
+        typeof visible === "boolean",
+      422,
+      "Check chainage and progress",
+    );
+    record.site_id = own(g, "proj_sites", b.siteId).id;
+    record.setup = JSON.stringify({ fromM, toM, percent, visible });
+  }
   if (imported) {
     record.state = "ACTIVE";
     record.featured = +b.featured;

@@ -69,6 +69,13 @@ export function Editor({
     if (initial) Object.assign(b, { id: initial.id, version: initial.version });
     if (kind === "TEAM")
       b.title = p.owners.find((o) => o.id === b.ownerId)?.name;
+    if (kind === "LAYER")
+      Object.assign(b, {
+        fromM: +b.fromM,
+        toM: +b.toM,
+        percent: +b.percent,
+        visible: b.visible === "on",
+      });
     if (kind === "RISK")
       Object.assign(b, {
         impact: Number(b.impact),
@@ -302,7 +309,28 @@ export function Editor({
               {input("Unit", "unit", initial?.unit ?? "m³")}
             </>
           )}
-          {["MILESTONE", "CHANGE", "RISK"].includes(kind) && (
+          {kind === "LAYER" && (
+            <>
+              {select("Location", "siteId", p.sites, initial?.siteId)}
+              {input("From (m)", "fromM", initial?.fromM ?? 0, "number", {
+                min: 0,
+              })}
+              {input("To (m)", "toM", initial?.toM, "number", { min: 1 })}
+              {input("Work done (%)", "percent", initial?.percent, "number", {
+                min: 0,
+                max: 100,
+              })}
+              <label className="projCheck">
+                <input
+                  type="checkbox"
+                  name="visible"
+                  defaultChecked={initial?.visible ?? true}
+                />
+                {t("Visible")}
+              </label>
+            </>
+          )}
+          {["MILESTONE", "CHANGE", "RISK", "ISSUE"].includes(kind) && (
             <>
               {input("Category", "category", initial?.category)}
               {select("Owner", "ownerId", p.owners, initial?.ownerId)}

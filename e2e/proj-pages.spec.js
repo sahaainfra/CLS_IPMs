@@ -221,3 +221,34 @@ everySize("Projects pages 13 to 24", async (page, w) => {
   await button("Submit").click();
   await expect(root.locator("article")).toContainText("Submitted");
 });
+
+everySize(
+  "Projects pages 25 to 31",
+  async (page, w) => {
+    await projectSession(page, "sravani.t");
+    const root = page.locator(".projPage");
+    for (const { key, label, path } of projectPages.slice(25, 32)) {
+      await page.goto("/#" + path + "?project=all");
+      await expect(root.locator("h1")).toHaveText(label);
+      await expect(root.locator(".workRow,article").first()).toBeVisible();
+      await expect(root).not.toContainText("Service unavailable");
+      await reviewProjects(page, w, "116-" + key);
+      if (key === "map") await expect(root.getByRole("img")).toHaveCount(2);
+      if (key === "strip-chart")
+        await expect(root.locator("progress")).toHaveCount(4);
+    }
+    await page.goto("/#/proj/issues?project=LVR-A");
+    await root.getByRole("button", { name: "New", exact: true }).click();
+    for (const [key, value] of Object.entries({
+      title: "Lift inspection " + w,
+      category: "Quality",
+      description: "Verify shaft opening",
+    }))
+      await root.locator("[name=" + key + "]").fill(value);
+    await root.locator("[name=ownerId]").selectOption("CLS:ramesh.p");
+    await root.getByText("Save draft", { exact: true }).click();
+    await expect(root.locator("article")).toContainText("Lift inspection " + w);
+    await reviewProjects(page, w);
+  },
+  420000,
+);

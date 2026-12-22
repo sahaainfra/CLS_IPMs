@@ -1,3 +1,4 @@
+import { contractRoutes, contractAction, contractScope } from "./contracts.js";
 import { importBoq, mapBoq } from "./boq.js";
 import { complete } from "./coordination.js";
 import { projectPages } from "../../../shared/projectPages.js";
@@ -16,12 +17,14 @@ const operations = projectPages.flatMap((p) => [
     "boq-reports",
     "meetings",
     "risks",
+    "issues",
   ].includes(p.key)
     ? [["post", p.path, p.key]]
     : []),
 ]);
 export const projectRoutes = [
   ...operations,
+  ...contractRoutes,
   ["post", "/proj/projects", "projects"],
 ];
 export function mountProjects(api, deps, createProject, checkCreate) {
@@ -29,6 +32,20 @@ export function mountProjects(api, deps, createProject, checkCreate) {
     api[method](path, (req, res) => {
       const { actor, query, body } = req;
       res.set("Cache-Control", "private, no-store");
+      if (
+        contractRoutes.some((r) => r[2] === key) ||
+        (key === "projects" && body?.basics)
+      ) {
+        const operation = key === "projects" ? "create" : key;
+        const scope = contractScope(deps, req, operation);
+        const run = () => contractAction(scope, req, operation, createProject);
+        if (method === "get") return res.json({ data: run() });
+        const result = replay(deps, req, () => ({
+          status: 200,
+          body: { data: run() },
+        }));
+        return res.status(result.status).json(result.body);
+      }
       if (method === "get") {
         const data =
           key === "home"

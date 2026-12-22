@@ -1,0 +1,342 @@
+import { inWords } from "../../../shared/rupees.js";
+export const absent = "Not in contract";
+export const types = {
+  ITEM_RATE: ["Item rate", "Measured quantities at BOQ rates."],
+  LUMP_SUM: ["Lump sum", "One price for the whole work, paid by stages."],
+  EPC: ["EPC", "Design and build for a fixed price, paid by stages."],
+  HAM: [
+    "HAM (hybrid annuity)",
+    "40 % during construction, the balance as annuities.",
+  ],
+  COST_PLUS: ["Cost plus", "Actual cost plus an agreed fee."],
+};
+export const lifecycle = [
+  "Setup",
+  "Mobilisation",
+  "Execution",
+  "Substantially complete",
+  "Defect liability period",
+  "Closed",
+];
+export const titles = [
+  "Key dates",
+  "Milestone terms",
+  "Micro milestones",
+  "Performance guarantee",
+  "Security deposit",
+  "Retention",
+  "Mobilisation advance",
+  "Secured advance",
+  "Minimum interim bill",
+  "Deductions from bills",
+  "Price escalation",
+  "Deviation limit",
+  "Quantity variation",
+  "Item variation rates",
+  "Payment stages",
+  "Defect liability",
+  "Points to raise",
+  "Billing and payment",
+  "GST on the sale value",
+  "By contract type",
+  "Billing basis",
+];
+// Keys and values are escaped independently so a pasted clause can contain separators.
+const escape = (v) =>
+  String(v)
+    .replaceAll("%", "%25")
+    .replaceAll("|", "%7C")
+    .replaceAll("\n", "%0A")
+    .replaceAll("\r", "%0D");
+const unescapeValue = (v) =>
+  v
+    .replaceAll("%0D", "\r")
+    .replaceAll("%0A", "\n")
+    .replaceAll("%7C", "|")
+    .replaceAll("%25", "%");
+export function toClauses(terms) {
+  const fields = (o) => Object.entries(o).map(([k, v]) => k + ": " + escape(v));
+  return titles
+    .filter((t) => terms[t] != null)
+    .map((title) => {
+      const value = terms[title];
+      return {
+        title,
+        ref: terms.refs?.[title] || "",
+        summary:
+          value === absent
+            ? absent
+            : Array.isArray(value)
+              ? value
+                  .map(({ item, ...r }) =>
+                    [escape(item ?? ""), ...fields(r)].join(" | "),
+                  )
+                  .join("\n")
+              : fields(value).join("\n"),
+      };
+    });
+}
+export function fromClauses(clauses) {
+  const out = {},
+    refs = {};
+  function read(line) {
+    const at = line.indexOf(": ");
+    return [line.slice(0, at), unescapeValue(line.slice(at + 2))];
+  }
+  for (const { title, ref, summary } of clauses) {
+    if (!titles.includes(title)) continue;
+    if (ref) refs[title] = ref;
+    const lines = summary.split("\n");
+    out[title] =
+      summary === absent
+        ? absent
+        : !summary
+          ? []
+          : lines[0].includes(" | ")
+            ? lines.map((line) => {
+                const [item, ...rest] = line.split(" | ");
+                return {
+                  item: unescapeValue(item),
+                  ...Object.fromEntries(rest.map(read)),
+                };
+              })
+            : Object.fromEntries(lines.map(read));
+  }
+  if (Object.keys(refs).length) out.refs = refs;
+  return out;
+}
+export function plus(day, months = 0, days = 0) {
+  if (
+    !day ||
+    !Number.isFinite(Date.parse(day)) ||
+    Math.abs(months) > 2400 ||
+    Math.abs(days) > 73000
+  )
+    return "";
+  const d = new Date(day),
+    n = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + Math.trunc(months) + 1);
+  d.setUTCDate(0);
+  d.setUTCDate(
+    Math.min(n, d.getUTCDate()) + Number(days) + Math.round((months % 1) * 30),
+  );
+  return Number.isFinite(+d) ? d.toISOString().slice(0, 10) : "";
+}
+export const difference = (a, b) =>
+  Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+export function scheduleEnd(start, months, days) {
+  return plus(
+    start,
+    months,
+    start?.endsWith("-01") && months > 0 && !days ? -1 : days,
+  );
+}
+export function period(start, end) {
+  if (!start || !end || end < start) return { months: 0, days: 0 };
+  let months =
+    (+end.slice(0, 4) - start.slice(0, 4)) * 12 +
+    (+end.slice(5, 7) - start.slice(5, 7));
+  if (start.endsWith("-01") && plus(end, 0, 1).endsWith("-01"))
+    return { months: months + 1, days: 0 };
+  if (plus(start, months) > end) months--;
+  return { months, days: difference(plus(start, months), end) };
+}
+export const appointed = (c) =>
+  c.startRule === "LOA" && c.loaDate
+    ? plus(c.loaDate, 0, +c.startDays)
+    : c.start;
+export const ruleText = (c) =>
+  c.startRule === "LOA"
+    ? (+c.startDays === 10 ? "10th day" : c.startDays + " days") + " after LOA"
+    : c.startRule;
+export const amountWords = (n) =>
+  "Rupees " + inWords(n).toLowerCase().replace(" rupees", "") + " only";
+export const bp = (n) => Math.round(Number(n) * 100);
+export const share = (n, pct) =>
+  Number.isSafeInteger(n) && Number.isSafeInteger(bp(pct))
+    ? Number((BigInt(n) * BigInt(bp(pct)) + 5000n) / 10000n)
+    : 0;
+export const withTax = (c) => c.valuePaise + share(c.valuePaise, c.gstPct || 0);
+export function ldFrom(text) {
+  const matches = [...String(text).matchAll(/(\d+(?:\.\d+)?)\s*%/g)];
+  return { rate: matches[0]?.[1], cap: matches[1]?.[1] };
+}
+export function guaranteeWarning(c) {
+  const end = c.revisedCompletion || c.completion;
+  for (const [limit, word] of [
+    [end, "completion"],
+    [plus(end, +c.dlpMonths || 0), "DLP ends"],
+  ]) {
+    if (c.guaranteeValidTo && c.guaranteeValidTo < limit)
+      return (
+        "Ends " + difference(c.guaranteeValidTo, limit) + " days before " + word
+      );
+  }
+  return "";
+}
+export function checkTerms(terms, p) {
+  const { contract: c, team, sites, milestones } = p;
+  const issues = [];
+  if (!c.client) issues.push("Client not chosen");
+  if (!c.consultant) issues.push("Consultant not chosen");
+  if (!c.contractNo) issues.push("Contract number missing");
+  if (!c.start || !c.completion || c.completion < c.start)
+    issues.push("Check the contract dates");
+  if (!milestones?.some((m) => m.paymentLinked))
+    issues.push("No payment-linked milestone");
+  if (!team?.manager || !team.director)
+    issues.push("Name a manager and director");
+  if (!sites?.length || sites.some((s) => !s.radius))
+    issues.push("Check sites and geofences");
+  if (p.consultantFence === false)
+    issues.push("Consultant site geofence missing");
+  const stages = terms["Payment stages"];
+  if (
+    ["EPC", "LUMP_SUM"].includes(c.contractType) ||
+    (Array.isArray(stages) && stages.length)
+  ) {
+    const totals = new Map();
+    if (Array.isArray(stages))
+      for (const row of stages)
+        totals.set(row.Part, (totals.get(row.Part) || 0) + bp(row.Weight));
+    if (!totals.size) totals.set("", 0);
+    for (const [part, n] of totals)
+      if (n !== 10000)
+        issues.push(
+          "Payment stages add up to " +
+            n / 100 +
+            " %" +
+            (part ? " · " + part : ""),
+        );
+  }
+  const parts = terms["Billing basis"];
+  if (
+    Array.isArray(parts) &&
+    parts.reduce((sum, r) => sum + bp(r.Value), 0) !== c.valuePaise
+  )
+    issues.push("Parts must add up to the contract value");
+  const warning = guaranteeWarning(c);
+  if (warning)
+    issues.push(
+      "Performance guarantee " + warning.toLowerCase().replace(/\d+ days /, ""),
+    );
+  return issues;
+}
+export function timeline(p, today) {
+  const c = p.contract,
+    end = c.revisedCompletion || c.completion;
+  const left = difference(today, end),
+    gone = Math.min(
+      100,
+      Math.max(
+        0,
+        Math.round(
+          (100 * difference(c.start, today)) /
+            Math.max(1, difference(c.start, end)),
+        ),
+      ),
+    );
+  const dates = [
+    ["LOA", c.loaDate],
+    ["Start", c.start],
+    ["Today", today],
+    ...p.milestones
+      .filter((m) => m.contractual)
+      .map((m) => [m.name, m.planned]),
+    ["Scheduled completion", c.completion],
+    ["Revised completion", c.revisedCompletion],
+    ...p.defects.map((d) => [
+      "DLP · " + d.part,
+      d.starts_from === "Handover" && !d.handover
+        ? d.months + " months after handover"
+        : plus(d.starts_from === "Handover" ? d.handover : end, d.months),
+    ]),
+  ]
+    .filter((r) => r[1])
+    .sort((a, b) =>
+      (a[1].includes("handover") ? "z" : a[1]).localeCompare(
+        b[1].includes("handover") ? "z" : b[1],
+      ),
+    );
+  return {
+    dates,
+    gone,
+    left,
+    status: left < 0 ? "Late" : p.done < gone ? "Behind" : "On track",
+  };
+}
+export function synchronise(p) {
+  const c = p.contract,
+    t = { ...p.terms };
+  t["Key dates"] = {
+    LOA: c.loaNo || "",
+    Date: c.loaDate || "",
+    Rule: ruleText(c) || "",
+    Start: c.start,
+    Agreement: c.agreementDate || "",
+  };
+  t["Milestone terms"] = p.milestones.map((m) => ({
+    item: m.code,
+    Basis: m.basis,
+    Target: m.target || m.name,
+    Months: String(m.months ?? ""),
+    Days: String(m.days ?? ""),
+    Withheld: String(m.withheldPct ?? absent),
+    Release: m.release || "",
+  }));
+  for (const [title, fields] of Object.entries(termMap)) {
+    if (t[title] === absent) continue;
+    const values = { ...t[title] };
+    for (const [label, key] of Object.entries(fields))
+      if (c[key] != null && c[key] !== "") values[label] = String(c[key]);
+    if (Object.keys(values).length) t[title] = values;
+  }
+  for (const key of ["Performance guarantee", "Security deposit"]) {
+    const a = t[key];
+    if (a && a !== absent && a.Percent)
+      t[key] = {
+        ...a,
+        Amount: String(share(c.valuePaise, a.Percent) / 100),
+        ...(key === "Performance guarantee" && a["Days after LOA"] && c.loaDate
+          ? { Due: plus(c.loaDate, 0, +a["Days after LOA"]) }
+          : {}),
+      };
+  }
+  if (
+    Array.isArray(t["Defect liability"]) &&
+    t["Defect liability"].length &&
+    c.dlpMonths != null
+  )
+    t["Defect liability"] = t["Defect liability"].map((r, i) =>
+      i ? r : { ...r, Months: String(c.dlpMonths) },
+    );
+  return t;
+}
+export const termMap = {
+  "Performance guarantee": {
+    Percent: "guaranteePct",
+    Form: "guaranteeForm",
+    Validity: "guaranteeValidTo",
+  },
+  Retention: {
+    Percent: "retentionPct",
+    Limit: "retentionLimitPct",
+    Release: "retentionRelease",
+  },
+  "Mobilisation advance": {
+    Percent: "mobAdvancePct",
+    Interest: "advanceInterest",
+    Recovery: "recoveryBand",
+  },
+  "Billing and payment": { Cycle: "billCycle", Days: "paymentDays" },
+  "GST on the sale value": { Percent: "gstPct" },
+  "Price escalation": { Basis: "priceBasis" },
+  "Deviation limit": { Percent: "deviationPct" },
+  "By contract type": {
+    Support: "supportPct",
+    Years: "annuityYears",
+    Maintenance: "maintenance",
+    Fee: "feePct",
+  },
+};

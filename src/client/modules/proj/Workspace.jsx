@@ -1,3 +1,6 @@
+import Wizard from "./Wizard";
+import Summary from "./Summary";
+import { Field } from "./Field";
 import { Boq } from "./Boq";
 import { Coordination } from "./Coordination";
 import { useState } from "react";
@@ -23,6 +26,7 @@ const pairs = {
   version: "versions",
   meeting: "meetings",
   risk: "risks",
+  issue: "issues",
 };
 function Facts({ entries, t }) {
   return (
@@ -85,7 +89,16 @@ function Overview({ row, t, go, hasPath }) {
       <p>
         {row.client} · {row.work}
       </p>
-      <strong>{money(r.contract)}</strong>
+      {row.hasContract ? (
+        <button onClick={() => go("/proj/project", "All", "", row.projectId)}>
+          {t("Contract")} · {money(r.contract)}
+        </button>
+      ) : (
+        <strong>{money(r.contract)}</strong>
+      )}
+      {row.gaps?.map((m) => (
+        <p key={m}>{t(m)}</p>
+      ))}
       <progress aria-label={t("Work done")} max={100} value={r.done} />
       <Facts
         t={t}
@@ -243,7 +256,16 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
           ["Attendees", r.attendees],
           ["Minutes", r.minutes],
           ["Type", r.type && t(r.type)],
-          ["Category", r.kind === "RISK" ? r.category : null],
+          ["Category", ["RISK", "ISSUE"].includes(r.kind) ? r.category : null],
+          [
+            "Chainage",
+            r.kind === "LAYER" ? r.fromM + " – " + r.toM + " m" : null,
+          ],
+          ["Work done", r.kind === "LAYER" ? r.percent + "%" : null],
+          [
+            "Map",
+            r.kind === "LAYER" ? t(r.visible ? "Visible" : "Hidden") : null,
+          ],
           ["Likelihood (1–5)", r.likelihood],
           ["Impact (1–5)", r.impact],
           ["Score", r.score],
@@ -385,7 +407,7 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
             className="primary"
             onClick={() =>
               go("/proj/wizard", "All", "", r.projectId, {
-                q: "new",
+                q: r.category === "Tender" ? "award" : "new",
                 tab: r.id,
               })
             }
@@ -393,6 +415,12 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
             {t("Set up project")}
           </button>
         )}
+        {r.clauses?.map((c) => (
+          <details key={c.id}>
+            <summary>{t(c.title)}</summary>
+            <p className="termText">{c.summary}</p>
+          </details>
+        ))}
         {r.kind === "PACK" && (
           <button
             onClick={() => go("/proj/baseline-compare", "All", "", r.projectId)}
@@ -432,7 +460,9 @@ function Screen(props) {
     );
   const filter = (p.key === "projects"
     ? ["done", "contract"]
-    : ["month", "late"]
+    : p.key === "project"
+      ? ["setup"]
+      : ["month", "late"]
   ).includes(route.q)
     ? route.q
     : "";
@@ -541,6 +571,8 @@ function Screen(props) {
         ) : (
           <p role="alert">{t("No access")}</p>
         )
+      ) : ["map", "portfolio", "project-360", "strip-chart"].includes(p.key) ? (
+        <Field {...{ rows, t, go, hasPath }} page={p.key} />
       ) : p.key === "projects" ? (
         <Portfolio rows={data} t={t} go={go} filter={route.q} />
       ) : coordination && !single ? (
@@ -659,5 +691,14 @@ function Screen(props) {
   );
 }
 export default function Workspace(props) {
+  if (
+    props.route.path === "/proj/wizard" &&
+    (!props.route.tab || props.route.q === "award") &&
+    !props.route.id &&
+    props.route.q !== "progress"
+  )
+    return <Wizard {...props} />;
+  if (props.route.path === "/proj/project" && props.scope !== "all")
+    return <Summary {...props} />;
   return <Screen key={props.route.id + props.route.tab} {...props} />;
 }

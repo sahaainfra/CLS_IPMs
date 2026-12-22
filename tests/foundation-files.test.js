@@ -390,3 +390,15 @@ test("record timeline masks private fields, enforces scope and detects tampering
   assert.equal(verifyAudit(db, "CLS"), false);
   db.exec("ROLLBACK TO changed; RELEASE changed");
 });
+test("Project agreements use OTHER capture, scoped listing and immutable approved links",async()=>{
+ const controls=await client("sravani.t");
+ const record={entityType:"proj_projects",entityId:projectId};
+ const result=await controls("core/files",200,"POST",multipart({...input,...record,purpose:"OTHER"}),"agreement");
+ const body={...record,fileId:result.id,kind:"AGREEMENT",caption:"Signed agreement"};
+ await controls("core/record-files",403,"POST",{...body,kind:"PROOF"});
+ const link=await controls("core/record-files",200,"POST",body);
+ const path="core/record-files?"+new URLSearchParams(record);
+ assert.ok((await manager(path)).some(r=>r.kind==="AGREEMENT"));
+ await other(path,403);
+ await controls("core/record-files/"+link.id,403,"DELETE",{reason:"Remove attachment"});
+});

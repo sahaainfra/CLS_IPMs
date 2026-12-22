@@ -1,3 +1,4 @@
+import { contractResolvers } from "./amendments.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { store } from "../updates/store.js";
@@ -12,6 +13,8 @@ import {
 import { parseProjectId } from "../../platform/widgets/home.js";
 
 export const writers = {
+  ISSUE: "proj.coordination.create",
+  LAYER: "proj.coordination.create",
   TEAM: "proj.coordination.create",
   STAKEHOLDER: "proj.coordination.create",
   MEETING: "proj.coordination.create",
@@ -144,7 +147,13 @@ export function withProjects(deps) {
           deps.config.mode,
           a.companyId,
         ) &&
-        can(a, documentPage(kind).permission, { projectId })
+        can(
+          a,
+          kind === "SETUP"
+            ? "proj.project.view"
+            : documentPage(kind).permission,
+          { projectId },
+        )
       );
     },
     details(d) {
@@ -179,7 +188,34 @@ export function withProjects(deps) {
   );
   return {
     ...deps,
+    fileResolvers: {
+      ...deps.fileResolvers,
+      proj_projects: (actor, id) => {
+        const s = store(deps, actor);
+        const r = s.one(
+          "SELECT code FROM proj_projects WHERE company_id=? AND code=? AND deleted_at IS NULL",
+          s.c,
+          id,
+        );
+        const approved =
+          rows(s, "proj_contracts", id)[0]?.approval === "APPROVED";
+        return {
+          projectId: id,
+          purpose: "OTHER",
+          canView:
+            !!r &&
+            enabled(deps, s.c) &&
+            isEnabled(deps.db, "ff.proj.p1001", deps.config.mode, s.c) &&
+            can(actor, "proj.project.view", { projectId: id }),
+          canAttach: can(actor, "proj.project.amend", { projectId: id }),
+          approved,
+          attachmentKinds: ["AGREEMENT"],
+          approvedKinds: ["AGREEMENT"],
+        };
+      },
+    },
     workflowResolvers: {
+      ...contractResolvers(deps),
       ...deps.workflowResolvers,
       ...Object.fromEntries(kinds.map((k) => ["PROJ_" + k, resolver(k)])),
     },

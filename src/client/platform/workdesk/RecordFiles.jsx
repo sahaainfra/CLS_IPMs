@@ -46,7 +46,7 @@ export function Sheet({ children, close, label, busy = false }) {
 }
 function AddProof({ actor, context, language, kind, close }) {
   const t = words(language);
-  const [purpose, change] = useState("PROGRESS"),
+  const [purpose, change] = useState(kind==="AGREEMENT"?"OTHER":"PROGRESS"),
     [attachment, receive] = useState(null),
     [busy, setBusy] = useState(false),
     [error, fail] = useState(false);
@@ -83,7 +83,7 @@ function AddProof({ actor, context, language, kind, close }) {
   return (
     <Sheet label={t("add")} close={close} busy={busy}>
       <form onSubmit={save}>
-        <Purpose {...{ t, value: purpose, change }} />
+        {kind!=="AGREEMENT"&&<Purpose {...{ t, value: purpose, change }} />}
         <div className="proofTools">
           {[false, true].map((gallery) => (
             <PhotoField
@@ -336,6 +336,7 @@ export function RecordFiles({
   language = "en",
   canAttach = true,
   kind = "PROOF",
+  addLabel = "",
 }) {
   const t = words(language),
     [add, open] = useState(false);
@@ -347,7 +348,7 @@ export function RecordFiles({
       {canAttach && actor.permissions.includes("core.file.attach") && (
         <button className="primary" onClick={() => open(true)}>
           <Plus size={18} />
-          {t("add")}
+          {addLabel||t("add")}
         </button>
       )}
       <Queue {...{ actor, entityType, entityId, t }} />
