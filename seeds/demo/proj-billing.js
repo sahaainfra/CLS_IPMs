@@ -201,3 +201,12 @@ export function seedProjBillingRows(db, config = loadConfig(process.env)) {
     return count() - start;
   });
 }
+
+import {requestChange} from "../../src/server/modules/proj/amendments.js"
+export function seedProjectReports(db,config=loadConfig(process.env)){
+ if(!config.demo)return
+ const deps=withProjects({db,config,clock:()=>Date.parse("2026-12-18T06:00:00Z")})
+ const s=store(deps,{companyId:"CLS"}),g=access(deps,s.person("CLS:sravani.t"),"project","LVR-A")
+ if(list(g,"proj_eot").length||list(g,"proj_amendments").some(r=>["SUBMITTED","RETURNED"].includes(r.status)))return
+ if(projectData(g)?.contract.completion==="2027-09-30")requestChange(g,"EOT",{newCompletion:"2027-12-31",cause:"Design",reason:"Client design change"},"demo-project-eot")
+}

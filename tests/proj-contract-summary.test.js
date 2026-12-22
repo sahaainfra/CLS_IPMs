@@ -36,6 +36,12 @@ test("Only approved changes affect the value or end date, and EOT has a separate
   for (const tail of ["/amend", "/transitions", "/eot", "/milestones"])
     await site(base + tail, "POST", {}, 403);
   await get(base, "PATCH", p, 409);
+  const pending = p.history.at(-1);
+  assert.equal(pending.status, "SUBMITTED");
+  await get("workflow/instances/" + pending.workflowId + "/withdraw", "POST", {
+    action: "withdraw",
+    comment: "Replace draft for review",
+  });
   await get(base + "/amend", "POST", { reason: "bad" }, 422);
   const body = {
     newCompletion: "2027-12-31",
@@ -71,7 +77,7 @@ test("Only approved changes affect the value or end date, and EOT has a separate
   await act(pd, next.taskId);
   const updated = await get(base);
   assert.equal(updated.contract.revisedCompletion, body.newCompletion);
-  assert.equal(updated.extensions[0].granted_days, 92);
+  assert.equal(updated.extensions.at(-1).granted_days, 92);
   assert.equal(updated.history.at(-1).approvedBy, "Mahesh R");
   assert.equal(
     difference(event.before.revisedCompletion, event.after.revisedCompletion),
@@ -89,10 +95,10 @@ test("Only approved changes affect the value or end date, and EOT has a separate
   assert.equal(result.originalPaise, 148000000000);
   assert.equal(result.contract.valuePaise, 150400000000);
   assert.equal(result.contract.retentionPct, 4);
-  assert.equal(result.extensions.length, 1);
+  assert.equal(result.extensions.length, 2);
   assert.equal(result.history.at(-1).before.retentionPct, 5);
   assert.equal(result.history.at(-1).after.retentionPct, 4);
-  assert.equal(db.prepare("SELECT count(*) n FROM proj_eot").get().n, 1);
+  assert.equal(db.prepare("SELECT count(*) n FROM proj_eot").get().n, 2);
   assert.deepEqual(
     (await get("core/record-files?entityType=proj_projects&entityId=LVR-A"))
       .rows ?? [],

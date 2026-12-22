@@ -1,3 +1,4 @@
+import {budgetScope,withBudget,documents,budgetMargin,describe} from "../src/server/modules/bud/service.js"
 import {register} from "../src/server/modules/est/service.js";
 import {estScope} from "../src/server/modules/est/library.js";
 import { withPlant, readPlant } from "../src/server/modules/plant/index.js";
@@ -51,6 +52,20 @@ test("two-project fixture refuses unsafe environments and replays without writes
   assert.ok(seedTwoProjects(db, env) > 0);
   assert.equal(seedTwoProjects(db, env), 0);
   assert.equal(seedFixture(db, env.DEMO_PASSWORD), 0);
+  const scope=code=>budgetScope(withBudget({db,config:{mode:"development",demo:true}}),identity(db,db.prepare("SELECT * FROM iam_users WHERE login='sravani.t'").get()),code)
+  const l=scope("LVR-A"),n=scope("NH44-B")
+  const budgets=[...documents(l,"BUDGET"),...documents(n,"BUDGET")]
+  for(const [g,ref,cost,margin,after,pct,afterPct] of [[l,"BUD-0007",131400000000,18040000000,16600000000,12.19,11.22],[l,"BUD-0011",132599800000,16840200000,15400200000,11.38,10.41],[n,"BUD-0009",76900000000,9910000000,9100000000,11.52,10.58]]){
+   const d=budgets.find(r=>r.reference===ref),m=budgetMargin(g,d)
+   assert.deepEqual([m.costPaise,m.marginPaise,m.afterReservePaise,m.marginPct,m.afterReservePct],[cost,margin,after,pct,afterPct])
+   assert.equal(m.direct+m.overheads+m.contingency+m.reserve,cost)
+   assert.equal(describe(g,d).protocol.waitingWith?.role,d.revision?"PD":undefined)
+   assert.equal(d.state,d.revision?"SUBMITTED":"APPROVED")
+   assert.ok(m.lines.every(r=>r.unit&&r.quantity_milli&&r.cost_code))
+   assert.deepEqual(Object.fromEntries(m.nodes.map(r=>[r.code,r.costPaise])),g===l?{"LVR-A.03.004":10875880800,"LVR-A.03.001":3524524400,"LVR-A.04.002":d.revision?14926500000:14327300000}:{"NH44-B.03.002":2326946400,"NH44-B.04.001":1436160000,"NH44-B.05.003":11491200000})
+  }
+  assert.equal(documents(n,"TRANSFER").find(d=>d.reference==="BCR-0006").state,"SUBMITTED")
+  assert.equal(documents(n,"DRAWDOWN").find(d=>d.reference==="BCR-0004").state,"APPROVED")
   assert.deepEqual(
     db
       .prepare("SELECT code,value_paise,done FROM proj_projects ORDER BY code")
@@ -102,7 +117,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues",259], // Six BOQ versions and ten additional WBS codes
+    ["core_number_issues",267], // Includes budget and change series
     ["mdm_items", 6420, 6433],
     ["mdm_work", 25],
     ["pay_statement_details", 100],

@@ -10,6 +10,6 @@ export async function capture(page, w, name, focus) {
     window.scrollBy(0, -72);
   });
   await page.screenshot({
-    path: "audit-reports/fresh-ui/11-proj/" + name + "-" + w + ".png",
+    path: "audit-reports/fresh-ui/11-proj/126/" + name + "-" + w + ".png",
   });
 }

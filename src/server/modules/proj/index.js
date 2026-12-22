@@ -26,7 +26,7 @@ const tables = [
   "bill_advances",
   "proj_milestones",
   "ctr_milestones",
-  "proj_milestone_tracking",
+  "proj_milestone_tracking","proj_milestone_payments",
   "proj_milestone_dates",
   "proj_milestone_money",
   "proj_defects",

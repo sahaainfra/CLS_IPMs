@@ -1,0 +1,154 @@
+.prBrowser,
+.prGrid > *,
+.prBrowser .panel,
+.prBrowser label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.prBrowser :is(button, summary, select, input) {
+  min-height: 44px;
+  white-space: normal;
+  max-width: 100%;
+}
+.prBrowser summary {
+  cursor: pointer;
+  padding: var(--panel-inset);
+}
+.prBrowser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+.prBrowser .prCheck {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.prBrowser .prCheck input {
+  margin: 0;
+  min-width: 18px;
+  min-height: 18px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--text-link);
+}
+.prBrowser .prChoice .prName {
+  min-width: 0;
+}
+.prBrowser .prChoice {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+}
+.prBrowser .prChoice:not(:has(.prCheck)) {
+  grid-template-columns: 1fr;
+}
+.prChoice > .prPhone {
+  grid-column: 1/-1;
+}
+.prBrowser .prGrid h2 {
+  margin-block: var(--section-gap);
+}
+.prBrowser .prGrid summary {
+  min-height: 46px;
+}
+.prBrowser h2 {
+  margin: var(--section-gap) 0;
+}
+.prFilters,
+.prChoice,
+.prFilters .chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.prBrowser [aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  color: var(--text-link);
+}
+.prFigures,
+.prGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--section-gap);
+}
+.prFigures strong {
+  display: block;
+  font-size: 1.12em;
+  color: var(--ink);
+}
+.prGrid {
+  grid-template-columns: minmax(345px, 2fr) minmax(0, 3fr);
+  align-items: start;
+}
+.prChoice {
+  margin-bottom: 5px;
+  gap: 2px;
+  padding: 4px;
+}
+.prName {
+  flex: 1 1 110px;
+  text-align: left;
+}
+.prChoice button {
+  padding: 5px 7px;
+  border: 0;
+}
+.prGrid aside {
+  position: sticky;
+  top: 76px;
+}
+.prScroll {
+  overflow: auto;
+  max-height: 60vh;
+}
+.prScroll table {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+.prScroll :is(td, th) {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--edge);
+  min-width: 106px;
+  white-space: normal;
+}
+.prScroll :is(th, tr:last-child) {
+  background: var(--bg-hover);
+  font-weight: 650;
+}
+.prPhone {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .prGrid {
+    display: block;
+  }
+  .prDesktop {
+    display: none;
+  }
+  .prPhone {
+    display: block;
+    width: 100%;
+  }
+  .prFigures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prChoice svg {
+    display: none;
+  }
+  .prChoice button {
+    font-size: 0.9em;
+  }
+  .prPhone .phoneReport {
+    display: block;
+  }
+  .prPhone dl {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+  .prPhone dd {
+    margin: 0;
+  }
+}

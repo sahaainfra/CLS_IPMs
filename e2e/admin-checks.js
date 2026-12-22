@@ -22,7 +22,7 @@ export function everySize(group, pages, timeout = 150000) {
         await page.goto(base + path);
         await expect(page.locator("h1")).toHaveText(label);
         if (path.includes("tab=print"))
-          await expect(page.locator(".chainGrid>div")).toHaveCount(11);
+          await expect(page.locator(".chainGrid>div")).toHaveCount(13);
         await page.evaluate(() => document.fonts.ready);
         for (const xl of [false, true]) {
           const issues = await page.evaluate((x) => {

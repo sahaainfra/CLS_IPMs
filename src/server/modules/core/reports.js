@@ -1,3 +1,5 @@
+import {projectPermissions} from "../proj/reportCatalog.js";
+import {projectReport} from "../proj/reports.js";
 import {estimatePermissions,catalog as estimateCatalog,permitted as mayReport} from "../est/reportCatalog.js";
 import {estimateReport} from "../est/reports.js";
 import {dashboardScope as estimateScope} from "../est/home.js";
@@ -72,7 +74,7 @@ function chains(db, companyId) {
           designations: roles.map((code) =>
             [code]
               .flat()
-              .map((c) => (["estimate","rates"].includes(r.report_key)&&c==="EST"&&"Estimation Engineer")||(r.report_key==="bplant"&&({BPIC:"Batching Plant In-charge",PLANTMGR:"Plant Manager",DIR:"Director"})[c])||(r.report_key==="plant"&&({PMSUP:"Plant & Machinery Supervisor",PLANTMGR:"Plant & Equipment Manager"})[c])||names.get(c))
+              .map((c) => (["estimate","rates"].includes(r.report_key)&&c==="EST"&&"Estimation Engineer")||(r.report_key==="bplant"&&({BPIC:"Batching Plant In-charge",PLANTMGR:"Plant Manager",DIR:"Director"})[c])||(r.report_key==="plant"&&({PMSUP:"Plant & Machinery Supervisor",PLANTMGR:"Plant & Equipment Manager"})[c])||(r.report_key==="project"&&c==="PCE"&&"Project Engineer or Contracts Engineer")||(r.report_key==="projmoney"&&c==="ACC"&&"Accounts Officer")||names.get(c))
               .join(" or "),
           ),
         },
@@ -80,7 +82,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
+export const reportPermissions = {...projectPermissions,"bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -127,6 +129,7 @@ export function reports(deps, actor) {
     if(Object.hasOwn(rmcReports,key))rmcScope(deps,actor,key.slice(4),project||"all");
     if (key === "rmc-dashboard") check(["ff.rmc.register","ff.rmc.p2002"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
     if (key === "est-dashboard") check(["ff.est.register","ff.mdm.register","ff.est.p0901"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
+    if(key==="bud-dashboard")check(isEnabled(db,"ff.bud.p1201",config.mode,companyId),404,"Dashboard disabled");
     if (key === "proj-boq") check(["ff.proj.p1004","ff.proj.boq"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"BOQ reports disabled");
     if (key === "proj-dashboard") check(isEnabled(db,"ff.proj.p1004",config.mode,companyId),404,"Dashboard disabled");
     if (key === "plant-dashboard") check(["ff.plant.register","ff.plant.p1701"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
@@ -193,6 +196,12 @@ export function reports(deps, actor) {
       422,
       "Invalid row count or filters",
     );
+    const proj = Object.hasOwn(projectPermissions,reportKey)?projectReport(deps,actor,reportKey,{...filters,projectId:project||"all"},extension):null;
+    if(proj){
+      check(filters.digest===proj.digest && rowCount===proj.rows.length+proj.micro.length,409,"Report changed, refresh before printing");
+      check(docId===proj.single?.docId&&docType===proj.single?.docType,403,"Report approval mismatch");
+      check(date===proj.asOf.slice(0,7),422,"Check the report month");
+    }
     const pay = Object.hasOwn(payPermissions, reportKey)
       ? verifyDownload(deps, actor, body, extension)
       : null;
@@ -272,7 +281,7 @@ export function reports(deps, actor) {
       let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
-          (project || estimate?.single) && (estimate?.single || pay || rowCount === 1),
+          (project || estimate?.single) && (estimate?.single || proj?.single || pay || rowCount === 1),
           422,
           "A single document needs one project and row",
         );
@@ -285,7 +294,7 @@ export function reports(deps, actor) {
         check(history.projectId === (estimate?.single?.projectId||project), 403, "Document outside project");
       }
       const chain = applyVersions(deps, actor, chains(db, companyId))[
-        estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample", "proj-boq"].includes(reportKey)
+        proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample", "proj-boq"].includes(reportKey)
           ? "projects"
           : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
@@ -315,7 +324,7 @@ export function reports(deps, actor) {
         history,
         designations,
       );
-      if(plant||bplant) {
+      if(plant||bplant||proj) {
         for(const [i,box] of signOff.entries()){
           if(!history) Object.assign(box,{name:"",at:"",source:"role"});
           box.designation=chain.designations[i];
@@ -352,7 +361,7 @@ export function reports(deps, actor) {
         fileId,
         docType,
         docId,
-        approved: pay?.approved ?? history?.status === "APPROVED",
+        approved: proj?.approved ?? pay?.approved ?? history?.status === "APPROVED",
         signOff,
         company: printedHeader(header, printSettings),
       };
@@ -383,8 +392,8 @@ export function reports(deps, actor) {
           generatedAt,
           userId,
         );
-      if(reportKey.endsWith("-dashboard"))
-        db.prepare("INSERT INTO ui_dashboard_downloads(id,company_id,module,scope,as_of,filters,format,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)").run(id,companyId,reportKey.split("-")[0],project||"all",period,JSON.stringify(filters),extension,generatedAt,userId,generatedAt,userId);
+      if(proj||reportKey.endsWith("-dashboard"))
+        db.prepare("INSERT INTO ui_dashboard_downloads(id,company_id,module,scope,as_of,filters,format,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)").run(id,companyId,proj?"proj":reportKey.split("-")[0],project||"all",period,JSON.stringify(filters),extension,generatedAt,userId,generatedAt,userId);
       writeAudit(db, companyId, "core_report_signoffs", id, null, row, userId);
       return result;
     });

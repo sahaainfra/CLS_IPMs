@@ -31,3 +31,20 @@ export function inWords(paise) {
     (paise % 100 ? " and " + words(paise % 100) + " paise" : "");
   return text[0].toUpperCase() + text.slice(1);
 }
+
+// Keep the crore part together, as in the contract schedule.
+export function cash(n) {
+  const digits = (Math.abs(n) / 100)
+    .toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+    .split(",");
+  return (
+    "₹" +
+    (n < 0 ? "−" : "") +
+    (digits.length <= 4
+      ? digits.join(",")
+      : [digits.slice(0, -3).join(""), ...digits.slice(-3)].join(","))
+  );
+}

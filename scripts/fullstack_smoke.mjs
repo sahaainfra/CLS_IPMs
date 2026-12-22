@@ -1,3 +1,4 @@
+import {projectWalk} from "./project-walk.mjs";
 import {estimateWalk} from "./estimate-walk.mjs";
 import { flags, isEnabled } from "../src/server/modules/core/flags.js";
 import { frameSmoke } from "./frame-smoke.mjs";
@@ -821,7 +822,7 @@ async function companyWalk(login, act) {
   await admin(path, print, { method: "PUT" });
   assert.equal((await admin(path)).footerText, print.footerText);
   const chains = "core/signoff-chains";
-  assert.equal(Object.keys(await admin(chains)).length, 11);
+  assert.equal(Object.keys(await admin(chains)).length, 13);
   const boxes = [
     {
       role: "PM",
@@ -900,14 +901,14 @@ async function run(scenario) {
       (f) =>
         f.startsWith("ff.core.") ||
         f.startsWith("ff.iam.") ||
-        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est."),
+        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est.") || f.startsWith("ff.proj.") || f.startsWith("ff.bud."),
     )) {
       for (const mode of ["development", "test"]) {
         assert.ok(isEnabled(db, flag, mode), flag);
         assert.ok(isEnabled(db, flag, mode, "CLS"), flag);
       }
     }
-    server = testApp(withDemoRevisions({ db, config })).listen(0, "127.0.0.1");
+    server = testApp(withDemoRevisions({ db, config,...(scenario===projects?{clock:()=>Date.parse("2026-12-18T06:00:00Z")}:{} ) })).listen(0, "127.0.0.1");
     await once(server, "listening");
     await scenario(
       "http://127.0.0.1:" + server.address().port + "/api/v1/",
@@ -921,8 +922,10 @@ async function run(scenario) {
     db.close();
   }
 }
+async function projects(base,config){await projectWalk(user=>signIn(base,user,config.password))}
 // Frame recovery changes the passwords used in the other scenarios.
 try {
+  await run(projects);
   await run(rmcWalk);
   await run(payWalk);
   await run(frameSmoke);

@@ -1,4 +1,6 @@
-import {seedProjBillingRows} from "./proj-billing.js";
+import {seedBudRows} from "./bud.js";
+export {seedBudRows};
+import {seedProjectReports,seedProjBillingRows} from "./proj-billing.js";
 export {seedProjBillingRows};
 import {seedProjSetupRows} from "./proj-setup.js";
 export {seedProjSetupRows};
@@ -445,7 +447,7 @@ import {seedReportRows} from "./pay-reports.js";
 import {seedMdmRows} from "./mdm.js";
 import {seedPlantRows} from "./plant.js";
 export {seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows};
-export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows,seedCoordination,seedProjSetupRows,seedProjBillingRows];
+export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows,seedCoordination,seedProjSetupRows,seedProjBillingRows,seedProjectReports,seedBudRows];
 export function seedTwoProjects(db, env = process.env,fileRoot=undefined) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");

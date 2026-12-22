@@ -1,3 +1,4 @@
+import {reportRoutes,readReport} from "./reports.js";
 import { commercialRoutes, commercialScope } from "./commercialRoutes.js";
 import { contractRoutes, contractAction, contractScope } from "./contracts.js";
 import { importBoq, mapBoq } from "./boq.js";
@@ -24,6 +25,7 @@ const operations = projectPages.flatMap((p) => [
     : []),
 ]);
 export const projectRoutes = [
+  ...reportRoutes,
   ...commercialRoutes,
   ...operations,
   ...contractRoutes,
@@ -34,6 +36,7 @@ export function mountProjects(api, deps, createProject, checkCreate) {
     api[method](path, (req, res) => {
       const { actor, query, body } = req;
       res.set("Cache-Control", "private, no-store");
+      if(reportRoutes.some(r=>r[2]===key))return res.json({data:readReport(deps,req,key)});
       const route = commercialRoutes.find(
         (r) => r[0] === method && r[1] === path,
       );

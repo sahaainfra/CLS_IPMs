@@ -454,6 +454,7 @@ export default function Summary({ actor, scope, go, route }) {
               </button>
             ),
           )}
+          <button onClick={()=>go("/proj/reports","All","",scope)}>{t("Reports")}</button>
         </nav>
         {tab === 0 ? (
           <>

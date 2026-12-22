@@ -37,6 +37,22 @@ everySize(
     );
     await reviewProjects(page, w, "119-money");
     await button("Contract").click();
+    if (code === "LVR-A") {
+      const pending = (
+        await (
+          await page.request.get("/api/v1/proj/projects/LVR-A/history")
+        ).json()
+      ).data.at(-1);
+      const res = await page.request.post(
+        "/api/v1/workflow/instances/" + pending.workflowId + "/withdraw",
+        {
+          headers: { "Idempotency-Key": crypto.randomUUID() },
+          data: { action: "withdraw", comment: "Review extension" },
+        },
+      );
+      expect(res.ok()).toBeTruthy();
+      await page.reload();
+    }
     await button("Change contract").click();
     await root
       .getByLabel("Contract value", { exact: true })

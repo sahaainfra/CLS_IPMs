@@ -23,7 +23,7 @@ everySize(
             window.scrollBy(0, -68);
           });
         await page.screenshot({
-          path: "audit-reports/fresh-ui/11-proj/120-" + name + "-" + w + ".png",
+          path: "audit-reports/fresh-ui/11-proj/126/120-" + name + "-" + w + ".png",
         });
       }
     }

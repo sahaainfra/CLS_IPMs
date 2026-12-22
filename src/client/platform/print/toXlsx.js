@@ -243,11 +243,12 @@ export function toXlsx(doc) {
     '+xml"/>';
   const files = {
     "_rels/.rels": relations(relation(1, "officeDocument", "xl/workbook.xml")),
-    "xl/styles.xml": styles,
+    "xl/styles.xml": doc.paise ? styles.replace("#,##,##0", "#,##,##0.00") : styles,
   };
   let sheets = "",
     links = relation(0, "styles", "styles.xml"),
     parts = override("workbook", "sheet.main") + override("styles", "styles");
+  if(doc.micro?.length)names.push("Micro milestones");
   names.forEach((name, i) => {
     const id = i + 1,
       path = "worksheets/sheet" + id;
@@ -261,7 +262,7 @@ export function toXlsx(doc) {
       '"/>';
     links += relation(id, "worksheet", path + ".xml");
     parts += override(path, "worksheet");
-    files["xl/" + path + ".xml"] = sheet(doc, name);
+    files["xl/" + path + ".xml"] = name==="Micro milestones"?sheet({...doc,project:name,rows:doc.micro,totals:{},title:name},name):sheet(doc, name);
   });
   if (doc.photos) {
     const drawing = ns + "drawingml/2006/";

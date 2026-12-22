@@ -1,3 +1,4 @@
+import {bud} from "./bud/index.js";
 import {mountEnergy} from "./rmc/powerRoutes.js";
 import {est} from "./est/index.js";
 import { inv } from "./inv/index.js";
@@ -31,6 +32,7 @@ export const registry = [
   mdm,
   ops,
   proj,
+  bud,
   pay,
   hr,
   msg,

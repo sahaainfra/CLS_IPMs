@@ -12,6 +12,8 @@ export const SIGN_OFF_CHAINS = {
   projects: ["PLAN", "PM", "PD"],
   billing: ["QS", "PM", "DIR"],
   finance: ["FINEX", "ACCMGR", "CFO"],
+  project: ["PCE","PM","DIR"], // provisional until Step 24
+  projmoney: ["ACC","COMMGR","DIR"], // provisional until Step 24
 };
 export const titles = {
   estimate: "Estimate reports",
@@ -25,8 +27,12 @@ export const titles = {
   projects: "Projects",
   billing: "Billing",
   finance: "Finance",
+  project: "Project reports",
+  projmoney: "Project money reports",
 };
 const roles = {
+  PCE: "Project Engineer or Contracts Engineer",
+  ACC: "Accounts Officer",
   EST: "Estimation Engineer",
   COMMGR: "Commercial Manager",
   BPIC: "Batching Plant In-charge",

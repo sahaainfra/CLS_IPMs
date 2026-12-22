@@ -228,6 +228,7 @@ export function register(g, p, asOf = today(g.deps)) {
     c = p.contract;
   const list = (t) => rows(s, t, projectId);
   const docs = list("proj_records"),
+    payments = list("proj_milestone_payments"),
     tracking = list("proj_milestone_tracking"),
     changes = list("proj_milestone_dates"),
     money = list("proj_milestone_money");
@@ -271,6 +272,7 @@ export function register(g, p, asOf = today(g.deps)) {
     const entries = money.filter((r) => r.record_id === m.id);
     const balances = moneyTotals(entries);
     const stage = stageOf(m, stages, info?.stage_code);
+    const payment = canBill && payments.find((r) => r.record_id === m.id);
     const client = linked.find((r) => r.id === info?.ctr_milestone_id);
     return {
       ...m,
@@ -310,7 +312,13 @@ export function register(g, p, asOf = today(g.deps)) {
       stage: stage
         ? { code: stage.item, name: stage.Name, weight: stage.Weight }
         : null,
-      paysPaise: client?.amount_paise ?? null,
+      paysPct: !client && payment?.share_bp ? payment.share_bp / 100 : null,
+      paysPaise:
+        client?.amount_paise ??
+        payment?.amount_paise ??
+        (payment?.share_bp
+          ? share(c.valuePaise, payment.share_bp / 100)
+          : null),
       ctrMilestoneId: client?.id,
       ld: facts.lateDays && m.contractual ? ld : null,
     };
@@ -457,6 +465,35 @@ function updateInfo(g, p, m, b, waive = false) {
     prior = rows(s, "proj_milestone_tracking", projectId).find(
       (r) => r.record_id === m.id,
     );
+  if (b.paysPaise != null || b.paysPct != null) {
+    check(right(g, "bill.control_tower.view"), 403, "Billing access required");
+    const bp = b.paysPct == null ? null : Math.round(100 * b.paysPct);
+    check(
+      m.paymentLinked &&
+        (bp == null
+          ? Number.isSafeInteger(b.paysPaise) &&
+            b.paysPaise > 0 &&
+            b.paysPaise <= p.contract.valuePaise
+          : b.paysPaise == null &&
+            bp > 0 &&
+            bp <= 10000 &&
+            bp / 100 === b.paysPct),
+      422,
+      "Choose one payment amount or percentage",
+    );
+    s.save(
+      "proj_milestone_payments",
+      {
+        project_id: projectId,
+        record_id: m.id,
+        amount_paise: b.paysPaise ?? null,
+        share_bp: bp,
+      },
+      rows(s, "proj_milestone_payments", projectId).find(
+        (r) => r.record_id === m.id,
+      ),
+    );
+  }
   const source = b.valueSource ?? prior?.value_source ?? "WORK";
   check(["WORK", "BILLED"].includes(source), 422, "Check value basis");
   if (b.valueSource === "BILLED")

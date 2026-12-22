@@ -1,0 +1,153 @@
+.budPage,
+.budPage :is(header, button, span, .columns > *, .panel, select, label) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.budPage {
+  display: grid;
+  grid-template-columns: 100%;
+  gap: var(--section-gap);
+}
+.budPage :is(button, input, select, summary) {
+  min-width: 44px;
+  min-height: 44px;
+}
+.budPage summary {
+  cursor: pointer;
+  padding-block: var(--panel-inset);
+}
+.budPage :is(label, input, select) {
+  display: block;
+  width: 100%;
+}
+.budActions,
+.budPage .chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.budPage .stats {
+  margin: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.budPage .stats button {
+  align-content: start;
+}
+.budPage .above,
+.budLegend span:nth-child(2) {
+  color: var(--good);
+}
+.budPage .below,
+.budPage .status.Over,
+.budPage .status.Below {
+  color: var(--error);
+  background: var(--bg-hover);
+}
+.budPage .budRev,
+.budLegend span:first-child {
+  color: var(--text-link);
+}
+.budPage .status.Waiting {
+  color: var(--text-link);
+  background: var(--brand-primary-tint);
+}
+.budPage .budSwitch [aria-pressed="true"],
+.budHome .chips button[aria-pressed="true"] {
+  background: var(--brand-primary);
+  color: var(--ink);
+}
+.budPage .worklist .chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 0 var(--panel-inset);
+}
+.budPage .workRow .status {
+  max-width: 100%;
+  display: inline-block;
+}
+.budChain {
+  list-style: none;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.budCharts svg {
+  display: block;
+  width: 100%;
+  max-height: 230px;
+}
+.budLegend span:last-child {
+  color: var(--caution);
+}
+.budResource {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.7fr);
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  font-size: 0.83rem;
+}
+.budResource div {
+  height: 10px;
+  background: var(--bg-hover);
+  border-right: 2px solid var(--good);
+}
+.budResource div > span {
+  background: var(--text-link);
+  display: block;
+  height: 100%;
+}
+.budResource b {
+  text-align: right;
+}
+@media (min-width: 1024px) {
+  .budHome {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .budHome > * {
+    grid-column: 1/-1;
+  }
+  .budHome header {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .budActions {
+    grid-column: 2;
+    grid-row: 1;
+    align-items: center;
+  }
+}
+@media (max-width: 767px) {
+  .budPage .budActions button:first-child {
+    width: 100%;
+  }
+  .budPage .stats button,
+  .budPage .chips button {
+    padding: 5px;
+    font-size: 0.75rem;
+  }
+  .budPage .stats strong {
+    font-size: 0.82rem;
+    letter-spacing: -0.02em;
+  }
+  .budPage .stats,
+  .budPage .chips {
+    gap: 4px;
+  }
+  .budPage .budSwitch button {
+    flex: 1;
+  }
+  .budPage .worklist .chips {
+    padding: 0 4px;
+  }
+  .budPage .worklist .chips button {
+    padding: 2px;
+  }
+}
+@media (max-width: 374px) {
+  .budPage .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

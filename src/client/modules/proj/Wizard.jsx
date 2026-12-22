@@ -51,7 +51,8 @@ function Project({ p, change, o }) {
   function field(key, label, choices = null) {
     return (
       <Input
-        {...{ key, label, choices }}
+        key={key}
+        {...{ label, choices }}
         name={key}
         value={b[key]}
         disabled={!!p.id && key === "code"}
@@ -131,7 +132,8 @@ function Contract({ p, change, o }) {
   function field(key, label, type = "text", choices = null) {
     return (
       <Input
-        {...{ key, label, choices, type }}
+        key={key}
+        {...{ label, choices, type }}
         name={key}
         value={c[key]}
         set={(v) => update(key, v)}

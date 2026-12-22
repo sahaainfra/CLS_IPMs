@@ -1,3 +1,4 @@
+import {budPages} from "../../modules/bud";
 import {projPages} from "../../modules/proj";
 import {estPages} from "../../modules/est";
 import {rmcPages} from "../../modules/rmc";
@@ -91,7 +92,7 @@ function current() {
   return {
     ...route,
     path:
-      { "/company": "/core/home", "/users": "/iam/home" }[route.path] ||
+      { "/budgets": "/bud/home", "/company": "/core/home", "/users": "/iam/home" }[route.path] ||
       route.path,
     tab: params.get("tab"),
     listParams: Object.fromEntries(["search","page","sort","from","to","category","itemType","status","by","plantId","period"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
@@ -352,7 +353,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       }));
     const base = address(
       to,
-      !code && ["/core/home", "/iam/home", "/hr/home","/pay/home","/mdm/home","/plant/home","/rmc/home","/est/home","/proj/home"].includes(to) ? "all" : code,
+      !code && ["/core/home", "/iam/home", "/hr/home","/pay/home","/mdm/home","/plant/home","/rmc/home","/est/home","/proj/home","/bud/home"].includes(to) ? "all" : code,
       chip,
       item,
     );
@@ -588,7 +589,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       );
     if(actor && path===masterPath)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><CommonMasterPage key={key+scope} {...{actor,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     // Item Master owns rate analysis, including the original Estimates shortcut.
-    const modulePage=projPages.find(p=>p.path===path) ?? mdmPages.find(p=>p.path===path) ?? estPages.find(p=>p.path===path) ?? rmcPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path);
+    const modulePage=budPages.find(p=>p.path===path) ?? projPages.find(p=>p.path===path) ?? mdmPages.find(p=>p.path===path) ?? estPages.find(p=>p.path===path) ?? rmcPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path);
     if(actor && modulePage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><modulePage.Page key={path+scope+route.q} {...{actor,route,go,access,choose,follow,hasPath,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     const reportPage=reportPages.find(p=>p.path===path);
     if(actor && reportPage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><reportPage.Page key={path} part={reportPage} actor={actor} project={scope} reports={path==="/payroll/reports"}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
@@ -941,7 +942,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
             <div className="crumb">
               <button onClick={() => go("/home")}>Home</button> /{" "}
               {({[masterPath]:actor?.language==="te"?"జీత అంశాలు":"Pay components","/pay/home":actor?.language==="te"?"జీతాలు":"Payroll","/admin/super":actor?.language==="te"?"సూపర్ అడ్మిన్":"Super Admin","/admin/it-requisitions":actor?.language==="te"?"ఐటీ అభ్యర్థనలు":"IT requisitions","/admin/backups":actor?.language==="te"?"బ్యాకప్‌లు":"Backups","/me":actor?.language==="te"?"నా వివరాలు":"My profile","/hr/cover":actor?.language==="te"?"సెలవు బాధ్యతలు":"Leave cover","/mis-close":actor?.language==="te"?"ఎంఐఎస్ ముగింపు":"MIS close"})[path] || (path.startsWith("/payroll/")?"Payroll":null) || hrActive?.label ||
-                (projPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || projPages.find(p=>p.path===path)?.label)) ||
+                budPages.find(p=>p.path===path)?.label || (projPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || projPages.find(p=>p.path===path)?.label)) ||
                 (estPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || estPages.find(p=>p.path===path)?.label)) ||
                 (rmcPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || rmcPages.find(p=>p.path===path)?.label)) ||
                 (plantPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || plantPages.find(p=>p.path===path)?.label)) ||

@@ -53,6 +53,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.proj.coordination | Project team, stakeholder contacts, meetings and action tracking | OFF | ON | ON | ON | OFF | OFF |
 | ff.proj.field | Issues, geofence map, chainage strip, layers, Project 360 and portfolio overview | OFF | ON | ON | ON | OFF | OFF |
 | ff.proj.p1001 | Project setup, contract, EOT, activation, stage transitions and signed agreements | OFF | ON | ON | ON | OFF | OFF |
+| ff.bud.p1201 | Budget dashboard, versions, checks, transfers and allocation rules | OFF | ON | ON | ON | OFF | OFF |
 
 Milestone tracking (120) uses the existing ff.proj.p1001 contract flag under `ff.proj.p1004`. Project readers can view the register. Changes require proj.milestone.manage, proof uses ff.core.files, and linked amounts and billing require ctr.contract.view and bill.control_tower.view respectively.
 

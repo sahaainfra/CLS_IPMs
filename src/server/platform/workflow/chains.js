@@ -23,6 +23,7 @@ const standard = [
   },
 ];
 export const chains = {
+  BUD_BUDGET:[control,...standard],BUD_CHANGE:[control,pm,finance],BUD_CONTINGENCY:[pm,finance,pd],BUD_POLICY:[pm,finance,pd],
   RA_PM: [pm], RA_DIR: [director], RA_COMMGR: [{code:"COMMGR",role:"COMMGR",label:"Commercial Manager"}],
   EST_COMMERCIAL: [{code:"COMMGR",role:"COMMGR",label:"Commercial Manager"},pd],
   RMC_REQUISITION: [{"code": "QC", "role": "QCE", "label": "QC"}, {"code": "PM", "role": "PM", "label": "PM"}, {"code": "PLANT", "role": "PLANTMGR", "label": "PLANT"}],

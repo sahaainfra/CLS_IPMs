@@ -55,8 +55,9 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | --- | --- | --- |
 | admin.super.view | ITADMIN, SUPERADMIN, DIR | Current |
 | att.register.view | HRMGR, PAY | Current |
-| bud.budget.create | PCMGR, QS | Reserved |
-| bud.change.create | PCMGR, PM | Current |
+| bud.budget.view | PCE, PCMGR, PM, ACCMGR, PD, DIR, QS, COMMGR | Current |
+| bud.budget.create | PCE, PCMGR, QS | Current |
+| bud.change.create | PCE, PCMGR, PM | Current |
 | core.audit.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | core.company.manage | SYSADM | Current |
 | core.file.attach | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
@@ -144,6 +145,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | proc.request.create | SE, PM, SK, PROCIC | Current |
 | proj.project.create | PCMGR, PD | Current |
 | proj.project.view | DIR, PD, PM, CM, SE, PCMGR, PCE, PLAN, EST, ACC, COMMGR, PMSUP | Current |
+| proj.project.export | PCMGR, PLAN, PM, PD, DIR, EST, COMMGR, ACC, QS, PCE | Current |
+| proj.project.print | PCMGR, PLAN, PM, PD, DIR, EST, COMMGR, ACC, QS, PCE | Current |
 | proj.version.create | QS, EST | Current |
 | proj.wbs.create | PLAN, PCMGR | Current |
 | rmc.batch.create | BPIC | Current |
@@ -214,7 +217,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /rmc/home | rmc | 090 | rmc.register.view | ff.rmc.p2002 |
 | /est/home | est | 100 | est.estimate.view | ff.est.p0901 |
 | /projects | proj | 111 | proj.project.view | ff.ui.p0307 |
-| /budgets | bud | 128 | bud.budget.create | ff.ui.p0307 |
+| /bud/home | bud | 128 | bud.budget.view | ff.bud.p1201 |
 | /planning | plan | 143 | plan.schedule.create | ff.ui.p0307 |
 | /finance | fin | 157, then 290 | fin.invoice.create | ff.ui.p0307 |
 | /procurement | proc | 170 | proc.request.create | ff.ui.p0307 |
@@ -447,3 +450,11 @@ The BOQ record, import and mapping pages reuse VERSION documents and the BOQ num
 The Issues and Layers registers use the existing proj_records approval and assignment service. Project setup uses proj_contracts as a one-to-one extension of proj_projects, keyed by company and project code. The original project row remains authoritative for the sale value in paise and the appointed and scheduled dates. The revised date is separate. Each setup milestone extends one proj_records entry through proj_milestones. The contract BOQ uses proj_boq_lines with typed references on proj_wbs and a proj_contract_versions link. Commercial baseline clauses are attached to a PACK record. The agreement resolver uses proj_projects with the project code as entityId, OTHER as purpose and AGREEMENT as kind.
 
 The existing PROJ_CHANGE document is a separate change request. PROJ_CONTRACT_CHANGE and PROJ_ACTIVATION use STANDARD_PROJECT. PROJ_EOT and PROJ_STAGE use STANDARD_PROJECT_NO_MONEY. The wizard and contract entry require ff.proj.p1001 in addition to the parent ff.proj.p1004. Only an awarded record categorised as Tender is eligible for prefill. Older award records keep their progress editor.
+
+### Project reports and Budget (125–128)
+
+The Project reports menu at `/proj/reports` uses `ff.proj.p1001` within Projects. Each of the 27 named reports checks `proj.project.view` plus the data permissions in `src/server/modules/proj/reportCatalog.js`. The core sign-off service checks `proj.project.print` for PDF and `proj.project.export` for spreadsheets. The provisional project chain uses the existing PCE role for the project or contracts engineer. The provisional projmoney chain uses ACC, COMMGR and DIR. Step 24 will confirm both chains.
+
+The Budget menu at `/bud/home` uses `ff.bud.p1201` and `bud.budget.view`. The register accepts a project code and a document ID. The generate and change screens also require `bud.budget.create` and `bud.change.create`, respectively. `BUD_BUDGET`, `BUD_CHANGE`, `BUD_CONTINGENCY` and `BUD_POLICY` run through the workflow protocol. FIN resolves to the existing ACCMGR designation. The revision label counts from zero, independently of the optimistic write version. The current budget is the highest approved revision. An approved drawdown or transfer changes the effective line amounts while preserving the original lines and total.
+
+Amounts use integer paise. Quantities use thousandths. The resource chart separates concrete from the company's own plant within MATERIAL. Direct costs, site overheads and contingency reduce margin. Management reserve also reduces the after-reserve margin. Committed and actual costs stay empty until source transactions exist. The Project controls close includes a budget review for each permitted project.

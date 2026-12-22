@@ -24,3 +24,14 @@ for (const [path, label, , permission, key] of ledgers)
     te: projectText("te")(label),
     Page: Money,
   });
+projPages.push({
+  key: "reports",
+  kind: "report",
+  path: "/proj/reports",
+  label: "Project reports",
+  te: "ప్రాజెక్టు నివేదికలు",
+  icon: "erp.group.projects",
+  permission: "proj.project.view",
+  flag: "ff.proj.p1001",
+  Page: lazy(() => import("./Reports")),
+});

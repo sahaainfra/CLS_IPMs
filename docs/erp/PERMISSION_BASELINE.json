@@ -730,7 +730,11 @@
   "ctr.contract.create": [
     "COMMGR"
   ],
+  "proj.project.export": ["PCMGR","PLAN","PM","PD","DIR","EST","COMMGR","ACC","QS","PCE"],
+  "proj.project.print": ["PCMGR","PLAN","PM","PD","DIR","EST","COMMGR","ACC","QS","PCE"],
+  "bud.budget.view": ["PCE","PCMGR","PM","ACCMGR","PD","DIR","QS","COMMGR"],
   "bud.budget.create": [
+    "PCE",
     "PCMGR",
     "QS"
   ],
@@ -754,6 +758,7 @@
     "FINEX"
   ],
   "bud.change.create": [
+    "PCE",
     "PCMGR",
     "PM"
   ],

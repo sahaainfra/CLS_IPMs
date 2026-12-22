@@ -287,6 +287,8 @@ function Editor({ mode, m, data, c, t, actor, scope, close, done, proposals }) {
       days: "",
       amount: "",
       plannedPct: "",
+      paysPct: "",
+      pays: "",
       stageCode: "",
       valueSource: "WORK",
       release: "",
@@ -357,6 +359,14 @@ function Editor({ mode, m, data, c, t, actor, scope, close, done, proposals }) {
         body = {
           ...fields,
           planned: draft.planned || plus(c.start, 0, Number(draft.days)),
+          paysPct:
+            draft.paymentLinked && draft.paysPct
+              ? Number(draft.paysPct)
+              : undefined,
+          paysPaise:
+            draft.paymentLinked && draft.pays
+              ? Math.round(Number(draft.pays) * 100)
+              : undefined,
           stageCode: draft.paymentLinked ? draft.stageCode : undefined,
           target: draft.basis === "DELIVERABLE" ? draft.target : undefined,
           valueSource:
@@ -496,6 +506,12 @@ function Editor({ mode, m, data, c, t, actor, scope, close, done, proposals }) {
             {field("planned", "Target date", "date")}
             {toggle("contractual", "Contractual")}
             {toggle("paymentLinked", "Payment-linked")}
+            {draft.paymentLinked && data.canBill && (
+              <>
+                {!draft.pays && field("paysPct", "Pays (%)", "number")}
+                {!draft.paysPct && field("pays", "Pays (₹)", "number")}
+              </>
+            )}
             {draft.paymentLinked &&
               data.stages.length > 0 &&
               field(

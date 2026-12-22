@@ -83,6 +83,7 @@ export function workspace(deps, actor, projectId) {
     if (account) account.name = actor.language === "te" ? "ఖాతా వివరాలు" : "Account details";
   }
   if(actor.language==="te")for(const e of entries)e.name=({
+    "/bud/home":"బడ్జెట్", "/bud/change":"బడ్జెట్ మార్పు", "/bud/generate":"బడ్జెట్ తయారీ", "/bud/budgets":"బడ్జెట్లు", "/proj/reports":"ప్రాజెక్టు నివేదికలు",
     ...Object.fromEntries(projectPages.map(p=>[p.path,p.te])),
     ...Object.fromEntries([...operations,...fleetPages].map(p=>[p.path,p.te])),
     "/plant/reports":"యంత్రాల నివేదికలు",

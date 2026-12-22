@@ -1,3 +1,4 @@
+import {budgetRoutes} from "../src/server/modules/bud/index.js";
 import {projectRoutes} from "../src/server/modules/proj/routes.js";
 import {reportPaths} from "../src/server/modules/rmc/reports.js";
 import {pageRoutes} from "../src/server/modules/pay/routes.js";
@@ -49,7 +50,7 @@ for (const key of Object.values(reportPermissions))
 assert.deepEqual(baseline["core.report.downloads"], ["SYSADM"]);
 assert.equal(
   db.prepare("SELECT count(*) n FROM core_signoff_chains").get().n,
-  11,
+  13,
 );
 const roles = new Set(
   db
@@ -79,6 +80,7 @@ const expected = new Set(["get /health", "get " + previewPath]);
 assert.ok(Object.hasOwn(baseline, "proj.project.view"));
 expected.add("get " + projectPath);
 for(const [method,path] of projectRoutes)expected.add(method+" "+path);
+for(const [method,path,right] of budgetRoutes){assert.ok(Object.hasOwn(baseline,right));expected.add(method+" "+path)}
 expected.add("get /ui/my-day");
 for(const [method,path,key] of [...updateRoutes,...opsRoutes,...pageRoutes]){assert.ok(baseline[key]);expected.add(method+" "+path);}
 for(const [method,path] of agenticRoutes)expected.add(method+" "+path);

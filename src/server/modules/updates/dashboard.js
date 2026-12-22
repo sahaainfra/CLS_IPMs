@@ -194,7 +194,7 @@ export function standard(deps, a, home, view = "") {
     cut = new Date(now - 86400000).toISOString();
   if (on("stale")) out.refreshMinutes = deps.refreshMinutes?.[mod] ?? 15;
   if (on("snapshot")) out.snapshot = true;
-  if (on("budget")) out.budget = "Budget comes with Step 12";
+  if (on("budget")) out.budget = mod==="bud"?home.stats.map(r=>r.project+" · "+(r.cost==null?"—":"₹"+(r.cost/1e9).toFixed(2)+" Cr")).join(" / "): "Budget comes with Step 12";
   const age = { one: 0, three: 0, older: 0, late: 0, mine: 0 },
     changes = { new: 0, approved: 0, returned: 0, overdue: 0 };
   const flow = workflow(deps),
@@ -349,8 +349,8 @@ export function closeSummary(deps, a, codes, mod) {
   const day = today(deps);
   const out = {};
   // Module readers can see the status of their own projects, without board access.
-  const dedicated = ["plant", "rmc", "proj"].includes(mod);
-  const permission = mod === "proj" ? "proj.project.view" : dedicated ? mod + ".register.view" : "core.misclose.view";
+  const dedicated = ["plant", "rmc", "proj","bud"].includes(mod);
+  const permission = mod==="bud"?"bud.budget.view":mod === "proj" ? "proj.project.view" : dedicated ? mod + ".register.view" : "core.misclose.view";
   if (
     option("ui.opt.dash_close") &&
     isEnabled(deps.db, "ff.core.p0104", deps.config.mode, c) &&
