@@ -125,7 +125,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | mdm.register.view | MDSTEW, ITADM, ACCMGR, CFO, DIR | Current |
 | mdm.vendor.create | MDSTEW | Current |
 | mdm.item.migrate | MDSTEW, ACCMGR, CFO | Current |
-| mdm.analyse.view | MDSTEW, ACCMGR, CFO, PM, PD, DIR | Current |
+| mdm.analyse.view | EST, COMMGR, MDSTEW, ACCMGR, CFO, PM, PD, DIR | Current |
+| mdm.analyse.edit | EST, MDSTEW | Submit a new schedule edition |
 | mdm.partner.edit | MDSTEW, ACCMGR, CFO | Current |
 | mdm.partner.queue | MDSTEW, ACCMGR, CFO | Current |
 | ops.backup.download | ITADMIN | Current |
@@ -181,7 +182,11 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /admin/items/new | mdm | 068 | mdm.record.view | ff.mdm.p0603 |
 | /admin/items/categories | mdm | 066 | mdm.record.view | ff.mdm.p0603 |
 | /admin/items/migration | mdm | 066 | mdm.item.migrate | ff.mdm.p0603 |
-| /admin/rate-library | mdm | 066 | mdm.analyse.view | ff.mdm.p0603 |
+| /admin/rate-library | mdm | 066, 103 | mdm.analyse.view | ff.mdm.p0603 |
+| /admin/rate-analyses | mdm | 103 | mdm.analyse.view | ff.mdm.p0606 |
+| /admin/rate-analyses/analysis | mdm | 103 | mdm.analyse.view | ff.mdm.p0606 |
+| /admin/rate-analyses/impact | mdm | 103 | mdm.analyse.view | ff.mdm.p0606 |
+| /admin/schedule-of-rates | mdm | 103 | mdm.analyse.view | ff.mdm.p0606 |
 | /admin/partners | mdm | 066 | mdm.partner.edit | ff.mdm.p0603 |
 | /admin/partners/partner | mdm | 067 | mdm.partner.edit | ff.mdm.p0603 |
 | /admin/partners/new | mdm | 067 | mdm.partner.edit | ff.mdm.p0603 |
@@ -422,3 +427,9 @@ All paths below use the `/est/` prefix. The shared registry in `src/shared/estPa
 | review, bid-price | est.review.view | ff.est.p0903 |
 
 The existing `est.estimate.edit` permission controls sheet changes, estimate edits, submission and bid preparation. Only `est.review.perform` may save the five review checks. `est.estimate.cost` controls sensitive rate fields and bid figures. `EST_ESTIMATE` and `EST_BID` use the existing `EST_COMMERCIAL` chain. The file service reads shared drawings by `est_wbs` and site photos by `est_sheet`.
+
+### Rate analysis 103
+
+Item Master owns the four analysis destinations and links to the existing Resource Rate Library. The app shell resolves the original Estimates shortcut to the Item Master component. The Estimation menu keeps the separate `/est/rates` feed labelled Rate sources when both destinations are available.
+
+Analyses and consumption come from `est_documents` and `est_resources`. Released prices come from the dated `mdm_catalog` records. The independent newer-release and out-of-date indicators distinguish revision changes from changed inputs. Unit rates require `mdm.analyse.view`. Cost details and open estimate impacts additionally require `est.estimate.cost`, and estimate links require `est.estimate.view`. Published schedule references use `ra_sor_books` and `ra_sor_items`. The `MDM_SOR` workflow uses `EST_COMMERCIAL`.

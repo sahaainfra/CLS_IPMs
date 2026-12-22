@@ -1,0 +1,104 @@
+.raTabs,
+.raBooks,
+.raImpact {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+.raTabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: var(--section-gap);
+}
+.raTabs button {
+  font: inherit;
+  font-size: 0.92em;
+  line-height: 1.25;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 5px 2px;
+}
+.raTabs [aria-current] {
+  background: var(--brand-primary);
+  color: var(--ink);
+  font-weight: 650;
+}
+.raPages .raScope {
+  width: auto;
+  max-width: 100%;
+}
+.raPages .heading {
+  justify-content: space-between;
+}
+.raPages .estSplit {
+  align-items: start;
+}
+.raPages .raBooks button {
+  align-items: stretch;
+  text-align: left;
+  height: auto;
+  justify-content: flex-start;
+  line-height: 1.4;
+  padding: var(--panel-inset);
+}
+.raImpact {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  align-items: start;
+}
+.raPages .estLine {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+}
+.raPages .workRow .status,
+.raPages .status {
+  height: auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.raPages .detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+.raPages .detail .facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.raPages .detail :is(h2, h3, dl, dd) {
+  margin: 0;
+}
+.raPages .estAside {
+  position: static;
+}
+.raPages .estMeter {
+  max-width: 38%;
+}
+.raPages .raResult {
+  max-width: 48rem;
+}
+@media (min-width: 768px) {
+  .raBooks,
+  .raImpact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .raImpact .primary {
+    align-self: end;
+  }
+}
+@media (min-width: 1200px) {
+  .raBooks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.raPages .workRow > span:last-child {
+  justify-self: end;
+}
+.raPages .workRow .muted {
+  font-variant-numeric: tabular-nums;
+}
+.raPages .raTabs {
+  margin-bottom: 0;
+}

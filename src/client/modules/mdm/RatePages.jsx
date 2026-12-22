@@ -1,0 +1,268 @@
+import { useState, lazy } from "react";
+import {
+  rateTabs,
+  recordPath,
+  analysisPath,
+  impactPath,
+  libraryPath,
+  schedulePath,
+} from "./ratePaths";
+import { rateText } from "./rateText";
+import { Pending, fmtDate, rupees, Facts, num } from "../est/common";
+import { useServerData } from "../../platform/shell/useNavigation";
+import { WorkList, Status } from "../../platform/workdesk/WorkList";
+import { StepBar } from "../../platform/workdesk/StepBar";
+import { DetailPanel } from "../../platform/workdesk/DetailPanel";
+import { Schedules } from "./Schedules";
+import { Impact } from "./Impact";
+import "../est/est.css";
+import "../est/pages.css";
+import "./rates.css";
+const Library = lazy(() => import("./MasterPage"));
+const steps = ["Draft", "In approval", "Released"];
+function display(r, t) {
+  return {
+    ...r,
+    title: r.code + " · v" + r.version + " · " + r.title,
+    label: t(r.status),
+    status:
+      { Released: "Done", "In approval": "Waiting", Superseded: "Late" }[
+        r.status
+      ] || "Progress",
+    date: rupees(r.unitRatePaise),
+    ownerName: r.owner,
+    owner: "",
+    step: r.status === "Superseded" ? 2 : Math.max(0, steps.indexOf(r.status)),
+    meta: [
+      r.workItem === r.title ? "" : r.workItem,
+      t("Per") + " " + r.basis,
+      t(r.scope),
+      r.project,
+      fmtDate(r.effectiveDate),
+      r.outOfDate ? t("Out of date") : "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  };
+}
+function Breakdown({ row: r, t }) {
+  return (
+    <div className="stack">
+      {[
+        [t("Direct cost"), r.directPaise],
+        [t("Add-ons"), r.addOnsPaise],
+        [t("Unit rate"), r.unitRatePaise],
+      ].map(
+        ([label, value]) =>
+          value != null && (
+            <div className="estLine" key={label}>
+              <span>{label}</span>
+              <b>{rupees(value)}</b>
+            </div>
+          ),
+      )}
+      {r.shares && (
+        <>
+          <h3>{t("Cost shares")}</h3>
+          {r.shares.map(({ label, percent }) => (
+            <div key={label} className="estLine">
+              <span>{t(label)}</span>
+              <b>
+                <span className="estMeter">
+                  <span style={{ width: percent + "%" }} />
+                </span>
+                {num(percent)}%
+              </b>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+function List({ data, scope, t, go, route }) {
+  const [key, select] = useState("");
+  const rows = data.rows.map((r) => display(r, t)),
+    row = rows.find((r) => r.id === key) || rows[0];
+  const { status = "All", category = "All" } = route.listParams;
+  const filter = (options) =>
+    go(analysisPath, "All", "", scope, { category, status, ...options });
+  const open = (r) => go(recordPath, "All", r.id, r.project);
+  const dashboard = {
+    projects: data.projects,
+    chips: Object.entries(data.counts).map(([key, count]) => ({
+      key: key.toLowerCase(),
+      count,
+    })),
+  };
+  return (
+    <>
+      <div className="heading">
+        <h1>{t("Rate analyses")}</h1>
+        <select
+          className="raScope"
+          value={category}
+          aria-label={t("Scope")}
+          onChange={(e) => filter({ category: e.target.value })}
+        >
+          {["All", ...data.scopes].map((o) => (
+            <option key={o} value={o}>
+              {t(o === "All" ? "All scopes" : o)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="estSplit">
+        <WorkList
+          rows={rows}
+          dashboard={dashboard}
+          filtered
+          chipOptions={Object.keys(data.counts)}
+          groupSummary={(items) => num(items.length)}
+          chip={status}
+          selected={row?.id}
+          t={t}
+          filter={(status) => filter({ status })}
+          select={(id) =>
+            window.matchMedia("(min-width:1024px)").matches
+              ? select(id)
+              : open(rows.find((r) => r.id === id))
+          }
+          detail={null}
+        />
+        {row && (
+          <div className="estAside">
+            <DetailPanel
+              row={{ ...row, date: fmtDate(row.due), owner: row.ownerName }}
+              config={{
+                steps: steps.map(t),
+                extraFacts: () => <Breakdown row={row} t={t} />,
+              }}
+              t={t}
+              open={() => open(row)}
+              advance={null}
+              scan={null}
+            />
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+function Record({ data, t, go }) {
+  const r = data.record;
+  if (!r) return <p>{t("No matching records")}</p>;
+  const row = display(r, t);
+  return (
+    <>
+      <div className="heading">
+        <h1>{row.title}</h1>
+        <Status row={row} />
+      </div>
+      {r.newerVersionReleased && <b>{t("Newer version released")}</b>}
+      {r.outOfDate && !r.newerVersionReleased && <b>{t("Out of date")}</b>}
+      <StepBar steps={steps.map(t)} current={row.step} />
+      <Facts
+        pairs={[
+          [t("Work item"), r.workItem],
+          [t("Basis"), t("Per") + " " + r.basis],
+          [t("Scope"), t(r.scope)],
+          [t("Project"), r.project],
+          [t("Region"), r.region],
+          [t("Effective date"), fmtDate(r.effectiveDate)],
+        ]}
+      />
+      <section className="panel padBox">
+        <Breakdown row={r} t={t} />
+      </section>
+      {r.approval && (
+        <button
+          onClick={() =>
+            go("/work/approvals", "All", r.id, r.project, { q: "EST_ANALYSIS" })
+          }
+        >
+          {t("Open approval")}
+        </button>
+      )}
+      <h2>{t("Resources")}</h2>
+      {r.resources.map((l, i) => (
+        <article className="panel padBox estLine" key={i}>
+          <span>
+            {l.label}
+            <br />
+            <small>{t(l.group)}</small>
+          </span>
+          <div>
+            {num(l.quantityMilli / 1000)} {l.unit}
+            {l.amountPaise != null && <p>{rupees(l.amountPaise)}</p>}
+          </div>
+        </article>
+      ))}
+    </>
+  );
+}
+function Content(props) {
+  const { actor, route, scope, t } = props;
+  const { path, id, listParams } = route;
+  const [attempt, retry] = useState(0);
+  const schedule = path === schedulePath;
+  const record = path === recordPath || (path === analysisPath && id);
+  const query =
+    record && !id
+      ? { first: "1" }
+      : path === analysisPath && !record
+        ? {
+            scope: listParams.category || "All",
+            status: listParams.status || "All",
+          }
+        : undefined;
+  const target = schedule
+    ? "mdm/sor/books" + (id ? "/" + id + "/items" : "")
+    : "mdm/rate-analyses" + (record && id ? "/" + id : "");
+  const { data, error } = useServerData(
+    actor.userId,
+    target,
+    scope,
+    query,
+    String(attempt),
+  );
+  if (!data || error)
+    return <Pending error={error} reload={() => retry(attempt + 1)} t={t} />;
+  if (schedule) return <Schedules {...props} data={data} />;
+  if (path === impactPath) return <Impact {...props} data={data} />;
+  return record ? (
+    <Record {...props} data={data} />
+  ) : (
+    <List {...props} data={data} />
+  );
+}
+export default function RatePages(props) {
+  const { actor, route, scope, go, hasPath } = props,
+    t = rateText(actor.language);
+  const active = route.path === recordPath ? analysisPath : route.path;
+  const tabs = rateTabs.filter(([path]) => hasPath(path));
+  const bar = tabs.length > 1 && (
+    <nav className="raTabs" aria-label={t("Rate tools")}>
+      {tabs.map(([path, label]) => (
+        <button
+          key={path}
+          aria-current={path === active ? "page" : undefined}
+          onClick={() => go(path, "All", "", scope)}
+        >
+          {t(label)}
+        </button>
+      ))}
+    </nav>
+  );
+  return route.path === libraryPath ? (
+    <>
+      {bar}
+      <Library {...props} />
+    </>
+  ) : (
+    <section className="estPages estRecords stack raPages">
+      {bar}
+      <Content {...props} t={t} />
+    </section>
+  );
+}

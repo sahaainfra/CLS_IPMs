@@ -1,3 +1,5 @@
+import { rateAnalyses, impact } from "./rates.js";
+import { editionScope, schedules, submitEdition } from "./schedules.js";
 import { categoryList, history, label, labelSize } from "./categories.js";
 import { gstLookup, taxOverview, itemGst } from "./tax.js";
 import { summary, registerReport } from "./reports.js";
@@ -9,6 +11,10 @@ import { readPage, writePage } from "./pages.js";
 import { mdmHome } from "./home.js";
 import { replay } from "../../platform/http/idempotency.js";
 const reads = {
+  "rate-analyses": rateAnalyses,
+  "rate-analyses/:id": rateAnalyses,
+  "sor/books": schedules,
+  "sor/books/:id/items": schedules,
   "item-categories": (d, a, q) =>
     q.report === "items-by-category"
       ? registerReport(d, a, q.report, q)
@@ -50,6 +56,8 @@ const reads = {
   ),
 };
 export const mdmRoutes = [
+  ["post", "/mdm/rate-analyses/impact", "impact"],
+  ["post", "/mdm/sor/books", "edition"],
   ...Object.keys(reads).map((path) => ["get", "/mdm/" + path, path]),
   ["get", "/mdm/items/:id/label.pdf", "label"],
   ["put", "/mdm/label-settings", "size"],
@@ -83,6 +91,18 @@ function mountPages(api, deps) {
               }
             : {}),
         });
+      }
+      if (action === "impact")
+        return res.json({ data: impact(deps, a, req.body) });
+      if (action === "edition") {
+        const gate = editionScope(deps, a, req.body);
+        const result = replay(deps, req, () => ({
+          status: 200,
+          body: {
+            data: submitEdition(gate, req.body, req.get("Idempotency-Key")),
+          },
+        }));
+        return res.status(result.status).json(result.body);
       }
       if (action === "label") {
         const pdf = await label(deps, a, req.params.id, req.query.projectId);

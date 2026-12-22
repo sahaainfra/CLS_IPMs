@@ -148,6 +148,8 @@ everySize("Estimates dashboard", async (page, w) => {
   }
   await h.getByRole("button", { name: "Rate analysis" }).click();
   await records.locator(".workRow").filter({ hasText: "RA-0231" }).click();
+  if (w >= 1024)
+    await records.locator(".detail").getByText("Open", { exact: true }).click();
   await expect(records.locator(":scope > article")).toHaveCount(6);
   await page.goto(home);
   for (const [i, tab] of [

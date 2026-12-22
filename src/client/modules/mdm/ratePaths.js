@@ -1,0 +1,11 @@
+export const analysisPath = "/admin/rate-analyses";
+export const recordPath = analysisPath + "/analysis";
+export const impactPath = analysisPath + "/impact";
+export const libraryPath = "/admin/rate-library";
+export const schedulePath = "/admin/schedule-of-rates";
+export const rateTabs = [
+  [libraryPath, "Rate library"],
+  [schedulePath, "Schedule of rates"],
+  [analysisPath, "Rate analyses"],
+  [impactPath, "Impact"],
+];

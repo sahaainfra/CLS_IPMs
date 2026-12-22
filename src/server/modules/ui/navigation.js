@@ -66,9 +66,15 @@ export function workspace(deps, actor, projectId) {
         (!p.flag?.startsWith("ff.est.p090") || (enabled("ff.est.register") && enabled("ff.mdm.register") && allowed("est.estimate.view"))) &&
         (!p.flag?.startsWith("ff.rmc.") || (enabled("ff.rmc.register") && enabled("ff.rmc.p2002"))) &&
         (!p.flag?.startsWith("ff.plant.") || enabled("ff.plant.register")) &&
+        (p.flag !== "ff.mdm.p0606" || (enabled("ff.mdm.register") && enabled("ff.mdm.p0603") && enabled("ff.est.register"))) &&
         (p.flag !== "ff.mdm.p0602" || enabled("ff.mdm.p0603")) &&
         (p.path !== "/core/home" || enabled("ff.core.setup")),
     );
+  // Distinguish the existing Estimates source feed from the Item Master rate library.
+  if (entries.some(e=>e.path==="/admin/rate-library")) {
+    const sources=entries.find(e=>e.path==="/est/rates");
+    if(sources)sources.name="Rate sources";
+  }
   // The employee dashboard and the IAM account editor are separate pages.
   if (entries.some((page) => page.path === "/me")) {
     const account = entries.find((page) => page.path === "/account/profile");
@@ -89,9 +95,12 @@ export function workspace(deps, actor, projectId) {
     "/est/mto-explosion":"పదార్థాల అవసరాలు",
     "/est/review":"అంచనా సమీక్ష",
     "/est/bid-price":"బిడ్ ధర ఖరారు",
-    "/est/home":"అంచనాలు", "/est/estimate":"అంచనా", "/est/estimates":"అంచనాలు", "/est/estimate/new":"కొత్త అంచనా", "/admin/rate-analyses":"ధర విశ్లేషణ",
+    "/est/home":"అంచనాలు", "/est/estimate":"అంచనా", "/est/estimates":"అంచనాలు", "/est/estimate/new":"కొత్త అంచనా", "/admin/rate-analyses":"ధర విశ్లేషణలు",
+    "/admin/rate-analyses/analysis":"ధర విశ్లేషణ",
+    "/admin/rate-analyses/impact":"ధర మార్పు ప్రభావం",
+    "/admin/schedule-of-rates":"ధరల షెడ్యూల్",
     "/plant/machine-rates":"యంత్రాల ధరలు", "/admin/approval-matrix":"ఆమోద క్రమం",
-    "/rmc/power-staff":"పదార్థాలు, విద్యుత్, సిబ్బంది", "/rmc/reports":"ప్లాంట్ నివేదికలు", "/est/rates":"ధరల పట్టిక",
+    "/rmc/power-staff":"పదార్థాలు, విద్యుత్, సిబ్బంది", "/rmc/reports":"ప్లాంట్ నివేదికలు", "/est/rates":"ధరల మూలాలు",
     "/rmc/home":"కాంక్రీట్ ప్లాంట్", "/rmc/batches":"బ్యాచ్‌లు", "/rmc/requisitions":"కాంక్రీట్ అభ్యర్థనలు", "/rmc/delivery-tickets":"డెలివరీ టికెట్లు", "/rmc/consumption":"పదార్థాల వినియోగం", ...Object.fromEntries(rmcPages.map(p=>[p.path,p.te])),
     "/plant/home":"యంత్రాలు", "/plant/dashboard":"యంత్రాల వివరాలు", "/plant/maintenance":"నిర్వహణ", "/plant/record":"యంత్రం రికార్డు",
     "/mdm/home":"వస్తువుల పట్టిక హోమ్",

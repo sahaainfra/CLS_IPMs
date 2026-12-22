@@ -1,9 +1,10 @@
+import { seedEditions } from "./rate-editions.js";
 import {
   allocate,
   allocations,
   track,
 } from "../../src/server/modules/est/provision.js";
-import {seedEstimatePages} from "./estimate-pages.js";
+import { seedEstimatePages } from "./estimate-pages.js";
 import { estScope } from "../../src/server/modules/est/library.js";
 import { records } from "../../src/server/modules/est/service.js";
 import {
@@ -179,6 +180,7 @@ function seedRegister(db, config = loadConfig(process.env)) {
             settings: {
               scope: "Project",
               basis: "1 m³",
+              workItem: "RCC slab and beam",
               gstAdded: false,
               utilities: 1000,
               overhead: 7500,
@@ -190,12 +192,19 @@ function seedRegister(db, config = loadConfig(process.env)) {
         linked = analysis(
           "Masonry labour",
           [resource(mason, 1000), resource(labour, 1000)],
-          { revision: 2, settings: { supporting: true } },
+          {
+            revision: 2,
+            settings: {
+              supporting: true,
+              scope: "Standard library",
+              basis: "1 day",
+            },
+          },
           true,
         );
         analysis("Tower masonry review", [resource(mason, 500)], {
           submit: true,
-          settings: { supporting: true },
+          settings: { supporting: true, scope: "Variation", basis: "1 day" },
         });
       } else {
         rate(
@@ -248,6 +257,7 @@ function seedRegister(db, config = loadConfig(process.env)) {
             settings: {
               scope: "Project",
               basis: "1 m³",
+              workItem: "Bored pile",
               suggestedRateId: concrete,
             },
           },
@@ -260,7 +270,14 @@ function seedRegister(db, config = loadConfig(process.env)) {
           linked = analysis(
             title,
             [resource(excavator, 1000)],
-            { revision: 2, settings: { supporting: true } },
+            {
+              revision: 2,
+              settings: {
+                supporting: true,
+                scope: "Standard library",
+                basis: "1 hour",
+              },
+            },
             true,
           );
         api.document({
@@ -384,10 +401,11 @@ export function seedEstRows(db, config = loadConfig(process.env)) {
       ["NH44-B", "vamsi.d", "EST-0015", [52, 12, 16, 11, 9]],
     ]) {
       const g = estScope(deps, s.person("CLS:" + login), project);
+      seedEditions(g, project);
       for (const r of records(g).rows) {
         if (r.source_code === code && !allocations(s, r).length)
           allocate(g, r, weights);
-        if(r.source_code===code)seedEstimatePages(g,r);
+        if (r.source_code === code) seedEstimatePages(g, r);
         if (
           ["EST-0012", "EST-0013", "EST-0015", "RA-0244", "EX-4"].includes(
             r.source_code,

@@ -43,6 +43,9 @@ export function WorkRow({
 }
 export function WorkList({
   dashboard = null,
+  chipOptions = chips,
+  groupSummary = undefined,
+  filtered = false,
   t = (key) => key,
   rows,
   chip,
@@ -53,7 +56,7 @@ export function WorkList({
 }) {
   const total = dashboard
     ? Object.fromEntries(
-        chips.map((key) => [
+        chipOptions.map((key) => [
           key,
           dashboard.chips.find((c) => c.key === key.toLowerCase())?.count,
         ]),
@@ -76,11 +79,11 @@ export function WorkList({
   }
   return (
     <div className="panel worklist">
-      {["core", "iam", "hr","pay","mdm","plant","rmc","est"].includes(dashboard?.module) && (
-        <h2>{t("Work list")}</h2>
-      )}
+      {["core", "iam", "hr", "pay", "mdm", "plant", "rmc", "est"].includes(
+        dashboard?.module,
+      ) && <h2>{t("Work list")}</h2>}
       <div className="chips">
-        {chips.map((key) => (
+        {chipOptions.map((key) => (
           <button
             key={key}
             aria-pressed={key === chip}
@@ -91,7 +94,7 @@ export function WorkList({
         ))}
       </div>
       {!total[chip] && <div className="padBox">{t("No matching tasks")}</div>}
-      {groups(filterRows(rows, chip)).map(([code, items]) => (
+      {groups(filtered ? rows : filterRows(rows, chip)).map(([code, items]) => (
         <div key={code}>
           <div className="groupTitle">
             {
@@ -99,12 +102,20 @@ export function WorkList({
                 ?.name
             }{" "}
             ·{" "}
-            {dashboard
-              ? dashboard.byProject[code].open
-              : items.filter((i) => i.status !== "Done").length}{" "}
-            {t("open")} ·{" "}
-            {dashboard ? dashboard.byProject[code].late : counts(items).Late}{" "}
-            {t("late")}
+            {groupSummary ? (
+              groupSummary(items)
+            ) : (
+              <>
+                {dashboard
+                  ? dashboard.byProject[code].open
+                  : items.filter((i) => i.status !== "Done").length}{" "}
+                {t("open")} ·{" "}
+                {dashboard
+                  ? dashboard.byProject[code].late
+                  : counts(items).Late}{" "}
+                {t("late")}
+              </>
+            )}
           </div>
           {items.map((item) => (
             <div key={item.id}>

@@ -1,3 +1,4 @@
+import {scheduleResolver} from "./schedules.js";
 import { active } from "./access.js";
 import { revisionOwner } from "./revisions.js";
 import { changeResolver, closed, workPage } from "./pages.js";
@@ -43,6 +44,7 @@ export function withMdm(deps) {
     },
     workflowResolvers: {
       ...deps.workflowResolvers,
+      MDM_SOR: scheduleResolver(deps),
       MDM_CHANGE: changeResolver(deps),
       MDM_WORK: {
         chain: "FIN_MASTER",

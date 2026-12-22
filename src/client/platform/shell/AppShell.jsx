@@ -585,7 +585,8 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         />
       );
     if(actor && path===masterPath)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><CommonMasterPage key={key+scope} {...{actor,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    const modulePage=estPages.find(p=>p.path===path) ?? rmcPages.find(p=>p.path===path) ?? mdmPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path);
+    // Item Master owns rate analysis, including the original Estimates shortcut.
+    const modulePage=mdmPages.find(p=>p.path===path) ?? estPages.find(p=>p.path===path) ?? rmcPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path);
     if(actor && modulePage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><modulePage.Page key={path+scope+route.q} {...{actor,route,go,access,choose,follow,hasPath,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     const reportPage=reportPages.find(p=>p.path===path);
     if(actor && reportPage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><reportPage.Page key={path} part={reportPage} actor={actor} project={scope} reports={path==="/payroll/reports"}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
