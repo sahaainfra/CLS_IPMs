@@ -57,13 +57,13 @@ export async function excelRows(file) {
   }
   const strings = (await xml("xl/sharedStrings.xml")).map((s) => s.textContent);
   const rows = await xml("xl/worksheets/sheet1.xml");
-  if (!rows.length || rows.length > 501)
-    throw Error("Use the first sheet with up to 500 items");
+  if (!rows.length || rows.length > 2001)
+    throw Error("Use the first sheet with up to 2000 items");
   return rows.map((row) => {
-    const fields = ["", "", "", "", ""];
+    const fields = ["", "", "", ""];
     for (const cell of row.querySelectorAll("c")) {
       const name = cell.getAttribute("r") || "";
-      if (!/^[A-E]\d+$/.test(name)) continue;
+      if (!/^[A-Z]\d+$/.test(name)) continue;
       const val = cell.querySelector("v")?.textContent ?? "";
       const type = cell.getAttribute("t");
       fields[name.charCodeAt(0) - 65] =

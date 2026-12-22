@@ -54,7 +54,13 @@ function migrate(db, down) {
     const pending = names.slice(applied.length);
     for (const id of pending) {
       sql(id, "down");
-      db.exec(sql(id, "up"));
+      let script = sql(id,"up")
+      // SQLite has no ADD COLUMN IF NOT EXISTS. Pricing rollback preserves financial history.
+      if(id==="20261222060000_est_pricing"){
+        script=script.replace(/^ALTER TABLE (est_\w+) ADD COLUMN (\w+) .*;$/gm,(statement,table,column)=>
+          db.prepare("SELECT 1 FROM pragma_table_info(?) WHERE name=?").get(table,column)?"":statement)
+      }
+      db.exec(script);
       if (id === "20261218180000_core_file_meta") chainExistingAudit(db);
       db.prepare("INSERT INTO core_migrations VALUES(?,?,?)").run(
         id,

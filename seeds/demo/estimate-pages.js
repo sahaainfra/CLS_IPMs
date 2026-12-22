@@ -1,6 +1,10 @@
 import { subtotal } from "../../src/server/modules/est/provision.js";
 import { snapshot } from "../../src/server/modules/est/documents.js";
-import { saveReview } from "../../src/server/modules/est/review.js";
+import {
+  reviewEvidence,
+  REVIEW_ITEMS,
+  saveReview,
+} from "../../src/server/modules/est/review.js";
 import { saveSheet } from "../../src/server/modules/est/sheets.js";
 import { linesOf } from "../../src/server/modules/est/provision.js";
 export function seedEstimatePages(g, r) {
@@ -33,22 +37,31 @@ export function seedEstimatePages(g, r) {
     r.revision - 1,
     prior,
   );
-  saveReview(
-    g,
-    r,
-    {
-      version: r.version,
-      reviewVersion: 0,
-      checks: ["Quantities", "Indirects"],
-      sensitivity: 5000,
-      assumptions: [
-        lake
-          ? "Slab work uses a single tower crane"
-          : "Bored piles assume dry access",
-      ],
-    },
-    false,
-  );
+  const review = {
+    version: r.version,
+    reviewVersion: 0,
+    checks: lake ? REVIEW_ITEMS : ["Quantities", "Indirects"],
+    sensitivity: 5000,
+    assumptions: [
+      lake
+        ? "Slab work uses a single tower crane"
+        : "Bored piles assume dry access",
+    ],
+  };
+  if (r.state === "SUBMITTED") {
+    // Lakeview is an existing submission. Load the evidence that accompanied it.
+    s.save("est_reviews", {
+      estimate_id: r.id,
+      project_id: p,
+      estimate_version: r.version,
+      evidence: JSON.stringify(reviewEvidence(g, review)),
+      checks: JSON.stringify(review.checks),
+      assumptions: JSON.stringify(review.assumptions),
+      sensitivity_milli: review.sensitivity,
+      discount_milli: 0,
+      state: "DRAFT",
+    });
+  } else saveReview(g, r, review, false);
   const common = {
     projectId: p,
     wbsId: s.one(

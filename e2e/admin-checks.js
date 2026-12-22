@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 export const base = "/src/client/platform/shell/#";
-export function everySize(group, pages) {
+export function everySize(group, pages, timeout = 150000) {
   test(group + " routes, touch sizes and XL", async ({ page }) => {
-    test.setTimeout(150000);
+    test.setTimeout(timeout);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {

@@ -1,8 +1,9 @@
+import { chainFor } from "./analysis.js";
 import { check } from "../eng/validators.js";
 import { target } from "./documents.js";
 import { linesOf } from "./provision.js";
 import { sheetFile } from "./sheets.js";
-import { bidResolver } from "./review.js";
+import { bidResolver, reviewData } from "./review.js";
 import { estimateFile, rates } from "./home.js";
 import { mountHome } from "./routes.js";
 import { store } from "../updates/store.js";
@@ -32,11 +33,34 @@ export function withEst(deps) {
           : store(deps, a).find("est_documents", d.doc_id);
       if (kind === "ESTIMATE")
         check(
+          reviewData(estScope(deps, a, d.project_id), r).complete,
+          409,
+          "Complete all five review checks first",
+        );
+      if (kind === "ESTIMATE")
+        check(
           linesOf(r).length && linesOf(r).every((i) => !i.unpriced && !i.stale),
           422,
           "Price all items and update stale rates first",
         );
       return r.selling_paise ?? r.unit_paise;
+    },
+    beforeAction(a, d, task, action) {
+      if (action !== "approve" || kind !== "ESTIMATE") return;
+      const s = store(deps, a);
+      const doc = s.find("est_documents", d.doc_id);
+      if (JSON.parse(doc.settings).supporting) return;
+      const evidence = s.one(
+        "SELECT * FROM est_reviews WHERE company_id=? AND estimate_id=? AND deleted_at IS NULL",
+        s.c,
+        d.doc_id,
+      );
+      check(
+        evidence?.estimate_version === doc.version &&
+          JSON.parse(evidence.checks).length === 5,
+        409,
+        "Complete the review first",
+      );
     },
     details(d) {
       const r = store(deps, { companyId: d.company_id }).find(
@@ -49,7 +73,16 @@ export function withEst(deps) {
       const s = store(deps, a),
         r = s.find("est_documents", d.doc_id);
       const state = d.status === "APPROVED" ? "RELEASED" : d.status;
-      if (state !== r.state) s.save("est_documents", { state }, r);
+      if (state !== r.state) {
+        s.save("est_documents", { state }, r);
+        const review = s.one(
+          "SELECT * FROM est_reviews WHERE company_id=? AND estimate_id=? AND deleted_at IS NULL",
+          s.c,
+          r.id,
+        );
+        if (review?.estimate_version === r.version)
+          s.save("est_reviews", { estimate_version: r.version + 1 }, review);
+      }
       if (["RELEASED", "REJECTED", "WITHDRAWN"].includes(state)) s.finish(r.id);
     },
   });
@@ -64,6 +97,19 @@ export function withEst(deps) {
     workflowResolvers: {
       ...deps.workflowResolvers,
       EST_BID: bidResolver(deps),
+      MDM_RATE_ANALYSIS: {
+        ...resolver("ANALYSIS"),
+        chain: (input) => chainFor(input.scope),
+        canView(a, id, projectId) {
+          const r = store(deps, a).find("est_documents", id);
+          return (
+            r?.kind === "ANALYSIS" &&
+            r.project_id === projectId &&
+            can(a, "mdm.analyse.view", { projectId }) &&
+            libraryEnabled(deps, a.companyId)
+          );
+        },
+      },
       EST_ANALYSIS: resolver("ANALYSIS"),
       EST_ESTIMATE: resolver("ESTIMATE"),
     },
@@ -74,6 +120,7 @@ export const est = {
   routePrefix: "/est",
   tables: [
     "est_rate_sources",
+    "est_settings",
     "est_documents",
     "est_versions",
     "est_sheets",

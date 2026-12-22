@@ -1,10 +1,12 @@
+import { costData } from "./cost.js";
+import { instant } from "../updates/store.js";
 import { bidPreview } from "../../../shared/estPages.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { store } from "../updates/store.js";
 import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
-import { linesOf, subtotal } from "./provision.js";
+import { linesOf } from "./provision.js";
 import { allowed, integer } from "./sheets.js";
 import { target, taxes } from "./documents.js";
 import { estScope, libraryEnabled } from "./library.js";
@@ -48,7 +50,7 @@ export function bidResolver(deps) {
       if (r.state !== d.status) s.save("est_reviews", { state: d.status }, r);
     },
     resubmitAmount(actor, d) {
-      const g = estScope(deps, actor, d.project_id, "est.estimate.edit");
+      const g = estScope(deps, actor, d.project_id, "est.bid.edit");
       const row = g.s.find("est_reviews", d.doc_id);
       const v = reviewData(g, target(g, row.estimate_id));
       check(
@@ -78,22 +80,28 @@ export function reviewData(g, r) {
   const show = allowed(g, p, "estimate.cost");
   const data = {
     items: REVIEW_ITEMS,
+    complete: checks.length === REVIEW_ITEMS.length,
+    evidence: current ? JSON.parse(old.evidence) : {},
     checks,
     assumptions: old ? JSON.parse(old.assumptions) : [],
     sensitivity: old?.sensitivity_milli ?? 0,
     state,
     reviewId: old?.id,
     reviewVersion: old?.version ?? 0,
-    canReview: unlocked && allowed(g, p, "review.perform"),
+    canReview:
+      unlocked && r.state !== "SUBMITTED" && allowed(g, p, "review.perform"),
     ready: r.state === "RELEASED" && checks.length === REVIEW_ITEMS.length,
   };
-  if (!show) return data;
+  if (!show) {
+    const { selling, bid } = costData(g, r);
+    return { ...data, publicBid: { net: selling, bid } };
+  }
   const code = r.settings.gstCode;
   const tax =
     code &&
     taxes(g, r.basis_day).find((t) => t.code === code && t.project === p);
   const gstMilli = tax ? Math.round(tax.rate * 1000) : 0;
-  const cost = subtotal(lines),
+  const cost = costData(g, r).cost,
     selling = r.selling_paise ?? 0,
     discount = old?.discount_milli ?? 0;
   const unbalanced = lines
@@ -144,13 +152,33 @@ export function reviewData(g, r) {
     code,
     steps,
     at,
+    instanceId: flow?.id,
+    canWithdraw:
+      flow?.submitted_by === g.actor.userId &&
+      flow.status === "SUBMITTED" &&
+      !at &&
+      allowed(g, p, "bid.edit"),
+    canPreview: unlocked,
     canBid:
-      unlocked &&
-      allowed(g, p, "estimate.edit") &&
-      (!code || !!tax) &&
-      selling > 0,
+      unlocked && allowed(g, p, "bid.edit") && (!code || !!tax) && selling > 0,
     figures: bidPreview(cost, selling, discount, gstMilli),
   };
+}
+export function reviewEvidence(g, b, prior = {}) {
+  const evidence = { ...prior };
+  for (const head of REVIEW_ITEMS) {
+    const comment = b.comments?.[head] ?? "";
+    check(typeof comment === "string" && comment.length <= 500);
+    const done = b.checks.includes(head);
+    if (evidence[head]?.done !== done || evidence[head]?.comment !== comment)
+      evidence[head] = {
+        done,
+        comment,
+        by: g.actor.name,
+        at: instant(g.deps),
+      };
+  }
+  return evidence;
 }
 export function saveReview(g, r, b, bid, key) {
   const { s } = g,
@@ -158,7 +186,7 @@ export function saveReview(g, r, b, bid, key) {
     v = reviewData(g, r),
     p = r.project_id;
   check(
-    allowed(g, p, bid ? "estimate.edit" : "review.perform") &&
+    allowed(g, p, bid ? "bid.edit" : "review.perform") &&
       (!bid || allowed(g, p, "estimate.cost")),
     403,
     "Review access denied",
@@ -166,7 +194,8 @@ export function saveReview(g, r, b, bid, key) {
   check(
     b.version === r.version &&
       b.reviewVersion === v.reviewVersion &&
-      ["DRAFT", "RETURNED"].includes(v.state),
+      ["DRAFT", "RETURNED"].includes(v.state) &&
+      (bid || r.state !== "SUBMITTED"),
     409,
     "Review locked or changed",
   );
@@ -201,7 +230,9 @@ export function saveReview(g, r, b, bid, key) {
       422,
       "Check review entries and sensitivity",
     );
+    const evidence = reviewEvidence(g, b, v.evidence);
     fields = {
+      evidence: JSON.stringify(evidence),
       estimate_id: r.id,
       project_id: p,
       estimate_version: r.version,

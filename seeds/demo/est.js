@@ -1,3 +1,4 @@
+import { setDefaults, setting } from "../../src/server/modules/est/settings.js";
 import { seedEditions } from "./rate-editions.js";
 import {
   allocate,
@@ -40,6 +41,20 @@ function seedRegister(db, config = loadConfig(process.env)) {
     const changes = () => s.one("SELECT total_changes() AS n").n,
       start = changes();
     const person = (who) => s.person("CLS:" + who);
+    const manager = store(deps, person("anil.m"));
+    for (const [key, value] of Object.entries({
+      "est.addons.default": {
+        utilities: 1000,
+        overhead: 7500,
+        profit: 7500,
+        contingency: 0,
+        insurance: 0,
+        escalation: 0,
+      },
+      "est.margin.target": 12000,
+      "est.unbalanced.band": 10000,
+    }))
+      if (!setting(manager, key)) setDefaults(manager, key, value);
     for (const project of ["LVR-A", "NH44-B"]) {
       const lake = project === "LVR-A",
         region = lake ? "TS" : "AP",
@@ -68,7 +83,7 @@ function seedRegister(db, config = loadConfig(process.env)) {
           unit,
           ratePaise,
           region,
-          sourceKind,
+          sourceKind: sourceKind === "MACHINE" ? "MACHINERY" : sourceKind,
           source,
           hsn,
           gstCode,
@@ -167,6 +182,7 @@ function seedRegister(db, config = loadConfig(process.env)) {
             resource(labour, 800),
             resource(pump, 40),
             {
+              type: "EQUIPMENT",
               label: "Needle vibrator",
               unit: "day",
               quantityMilli: 70,
@@ -178,6 +194,7 @@ function seedRegister(db, config = loadConfig(process.env)) {
             reference: "RA-0231",
             due: day(16),
             settings: {
+              profileVersion: 1,
               scope: "Project",
               basis: "1 m³",
               workItem: "RCC slab and beam",
@@ -313,10 +330,10 @@ function seedRegister(db, config = loadConfig(process.env)) {
         stale = lake ? 3 : 6;
       // Distribute the unspecified balance of the selling price over the remaining priced BOQ lines.
       const balance =
-        Math.round(147850000000 / 1.062) -
-        Math.round((main?.unit_paise * 114000) / 100000) * 18640 -
-        stale * 155000;
-      const remaining = count - missing - stale - 1;
+        Math.round((lake ? 147850000000 : 85950000000) / 1.062) -
+        (lake ? Math.round((main.direct_paise * 114000) / 100000) * 18640 : 0) -
+        stale * (lake ? 155000 : 176000);
+      const remaining = count - missing - stale - (lake ? 1 : 0);
       for (let i = 0; i < count; i++) {
         const section = sections[i % sections.length],
           code =
@@ -354,10 +371,9 @@ function seedRegister(db, config = loadConfig(process.env)) {
             ratePaise: lake ? 155000 : 176000,
           });
         } else if (i < count - missing + (lake ? 0 : 1)) {
-          item.ratePaise = lake
-            ? Math.floor(balance / remaining) +
-              (i === stale ? balance % remaining : 0)
-            : 210000;
+          item.ratePaise =
+            Math.floor(balance / remaining) +
+            (i === stale + (lake ? 0 : 1) ? balance % remaining : 0);
         }
         section.items.push(item);
       }
@@ -367,14 +383,31 @@ function seedRegister(db, config = loadConfig(process.env)) {
         title: lake ? "Lakeview Residency" : "NH-44 Bridge",
         revision: lake ? 3 : 2,
         due: day(lake ? 20 : 19),
-        settings: lake
-          ? {
-              overhead: 3000,
-              contingency: 2000,
-              escalation: 1200,
-              gstCode: "GST18",
-            }
-          : {},
+        settings: {
+          profileVersion: 1,
+          reason: "Tender cost plan",
+          overhead: 3000,
+          contingency: 2000,
+          escalation: 1200,
+          gstCode: "GST18",
+          baseline: { direct: lake ? 118200000000 : 69600000000 },
+          indirects: [
+            {
+              title: "Site establishment",
+              months: 10,
+              monthly: lake ? 940000000 : 510000000,
+            },
+          ],
+          risks: [
+            {
+              title: "Programme delay",
+              probability: 50000,
+              impact: lake ? 4720000000 : 2780000000,
+              owner: maker.name,
+            },
+          ],
+          escalationPaise: lake ? 1440000000 : 810000000,
+        },
         sections,
         submit: lake,
       });

@@ -1,3 +1,4 @@
+import { costData } from "./cost.js";
 import { versions } from "./documents.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { can } from "../../platform/authz/index.js";
@@ -79,7 +80,29 @@ export function resources(g, id) {
     403,
     "Project access denied",
   );
-  return resourceMix(g, r);
+  const result = resourceMix(g, r);
+  const doc = records(g, true).rows.find((x) => x.id === id);
+  const summary = costData(g, doc);
+  const types = [
+    "MATERIAL",
+    "LABOUR",
+    "EQUIPMENT",
+    "PLANT_CONCRETE",
+    "OTHER",
+    "SUBCONTRACT",
+  ];
+  result.resources = summary.waterfall
+    .slice(0, types.length)
+    .map((x, i) => ({ type: types[i], amountPaise: x.amount }));
+  if (!result.rows.length && summary.direct)
+    result.rows = summary.waterfall
+      .slice(0, types.length)
+      .map((x) => ({
+        category: x.label,
+        amountPaise: x.amount,
+        percent: Math.round((x.amount / summary.direct) * 1000) / 10,
+      }));
+  return result;
 }
 const newest = (rows) =>
   rows
@@ -123,7 +146,12 @@ export function details(g, r) {
           sellingPaise: selling,
           margin:
             Math.round(
-              ((selling - (r.direct_paise ?? subtotal(items))) / selling) *
+              ((selling -
+                (r.direct_paise ??
+                  (r.kind === "ESTIMATE"
+                    ? costData(g, r).cost
+                    : subtotal(items)))) /
+                selling) *
                 1000,
             ) / 10,
         }
@@ -264,7 +292,7 @@ export function list(g, { filter = "", id }) {
 }
 const tabs = {
   materials: (r) => !!r.gstCode,
-  machines: (r) => r.sourceKind === "MACHINE",
+  machines: (r) => ["MACHINE", "MACHINERY"].includes(r.sourceKind),
   plant: (r) => r.sourceKind === "PLANT",
   labour: (r) => r.sourceKind === "WAGE",
 };

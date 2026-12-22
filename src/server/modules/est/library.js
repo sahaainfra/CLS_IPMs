@@ -48,6 +48,14 @@ export function publishRate(s, projectId, input) {
     gstCode = null,
   } = input;
   check(
+    ["CENTRAL", "STATE", "CITY", "PROJECT"].includes(
+      input.level || "PROJECT",
+    ) &&
+      (input.level !== "CITY" || valid(input.cityCode)),
+    422,
+    "Check place level",
+  );
+  check(
     date(month + "-01") &&
       Number.isSafeInteger(ratePaise) &&
       ratePaise > 0 &&
@@ -65,7 +73,7 @@ export function publishRate(s, projectId, input) {
         grade,
       )
     : null;
-  const effective = month + "-01";
+  const effective = input.wageDate || month + "-01";
   const old = link
     ? s.find("mdm_catalog", link.rate_id)
     : s.one(
@@ -91,9 +99,15 @@ export function publishRate(s, projectId, input) {
     grade,
     hsn,
     gstCode,
+    sourceIds: input.sourceIds,
+    withDiesel: input.withDiesel,
   });
   if (old && old.details === details) return old.id;
-  check(!old || link, 409, "An unrelated rate already uses this code");
+  check(
+    !old || link || old.id === input.replaceId,
+    409,
+    "An unrelated rate already uses this code",
+  );
   const id = s.save(
     "mdm_catalog",
     {
@@ -108,8 +122,17 @@ export function publishRate(s, projectId, input) {
     },
     old,
   );
-  if (!link)
-    s.save("est_rate_sources", {
+  const existing = s.one(
+    "SELECT * FROM est_rate_sources WHERE company_id=? AND rate_id=?",
+    s.c,
+    id,
+  );
+  s.save(
+    "est_rate_sources",
+    {
+      level: input.level || "PROJECT",
+      state_code: input.stateCode || region,
+      city_code: input.cityCode || null,
       project_id: projectId,
       rate_id: id,
       source_kind: sourceKind,
@@ -121,7 +144,9 @@ export function publishRate(s, projectId, input) {
       hsn,
       gst_code: gstCode,
       unit,
-    });
+    },
+    existing,
+  );
   return id;
 }
 export function library(g, q) {

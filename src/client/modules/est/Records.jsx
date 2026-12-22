@@ -1,3 +1,5 @@
+import { Cost } from "./Cost";
+import { Grid } from "./Grid";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
@@ -60,6 +62,7 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
   const { busy, error, save } = useWrite(t);
   const tabs = [
     "Items",
+    "Summary",
     "Sections",
     "Indirects",
     "Risks",
@@ -85,40 +88,46 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
       {estimate && (
         <>
           <StepBar steps={row.stepBar.steps.map(t)} current={row.stepBar.at} />
-          <Facts
-            pairs={[
-              [t("Project"), row.project],
-              [t("Basis date"), fmtDate(r.basis_day)],
-              [t("Region"), r.region],
-              [t("Items"), row.itemCount],
-              [t("Priced"), row.itemCount - row.unpriced],
-              [t("Out of date"), row.stale],
-            ]}
-          />
-          <div className="chips">
-            {[
-              "compare",
-              "resources",
-              "review",
-              "bid-price",
-              ...(row.canEdit ? ["import"] : []),
-            ].map(
-              (path, i) =>
-                hasPath("/est/" + path) && (
-                  <button key={path} onClick={() => move(path)}>
-                    {t(
-                      [
-                        "Compare",
-                        "Resources",
-                        "Review",
-                        "Bid price",
-                        "Import Client BOQ",
-                      ][i],
-                    )}
-                  </button>
-                ),
-            )}
-          </div>
+          <details className="estimateMeta">
+            <summary>
+              {t("Items")} · {row.itemCount} · {t("Not priced")} ·{" "}
+              {row.unpriced}
+            </summary>
+            <Facts
+              pairs={[
+                [t("Project"), row.project],
+                [t("Basis date"), fmtDate(r.basis_day)],
+                [t("Region"), r.region],
+                [t("Items"), row.itemCount],
+                [t("Priced"), row.itemCount - row.unpriced],
+                [t("Out of date"), row.stale],
+              ]}
+            />
+            <div className="chips">
+              {[
+                "compare",
+                "resources",
+                "review",
+                "bid-price",
+                ...(row.canEdit ? ["import"] : []),
+              ].map(
+                (path, i) =>
+                  hasPath("/est/" + path) && (
+                    <button key={path} onClick={() => move(path)}>
+                      {t(
+                        [
+                          "Compare",
+                          "Resources",
+                          "Review",
+                          "Bid price",
+                          "Import Client BOQ",
+                        ][i],
+                      )}
+                    </button>
+                  ),
+              )}
+            </div>
+          </details>
           <div className="chips estTabs">
             {tabs.map((label) => (
               <button
@@ -142,14 +151,17 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
         <ResourceBreakdown row={row} t={t} />
       )}
       {(!estimate || tab === "Items") && row.files && (
-        <RecordFiles
-          actor={actor}
-          projectId={row.project}
-          entityType="est_document"
-          entityId={row.id}
-          language={actor.language}
-          canAttach={row.canPhoto}
-        />
+        <details open={!estimate}>
+          <summary>{t("Site photos")}</summary>
+          <RecordFiles
+            actor={actor}
+            projectId={row.project}
+            entityType="est_document"
+            entityId={row.id}
+            language={actor.language}
+            canAttach={row.canPhoto}
+          />
+        </details>
       )}
       {estimate && tab !== "Items" ? (
         <section className="panel padBox stack">
@@ -162,32 +174,9 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
                   </p>
                 ))
               : t("No matching records"))}
-          {tab === "Indirects" &&
-            (r.settings ? (
-              <Facts
-                pairs={[
-                  [t("HO overhead"), (r.settings.overhead || 0) / 1000 + "%"],
-                  [t("Escalation"), (r.settings.escalation || 0) / 1000 + "%"],
-                  ["GST", r.settings.gstCode || t("Not applicable")],
-                ]}
-              />
-            ) : (
-              t("No permission")
-            ))}
-          {tab === "Risks" &&
-            (r.settings ? (
-              <>
-                <b>
-                  {t("Contingency")} · {(r.settings.contingency || 0) / 1000}%
-                </b>
-                <p>
-                  {t("Not priced")} · {row.unpriced} · {t("Out of date")} ·{" "}
-                  {row.stale}
-                </p>
-              </>
-            ) : (
-              t("No permission")
-            ))}
+          {["Summary", "Indirects", "Risks", "Approvals"].includes(tab) && (
+            <Cost key={tab} {...{ r, row, go, t, tab, reload }} />
+          )}
           {tab === "Versions" &&
             data.versions.map((v) => (
               <p key={v.revision}>
@@ -220,6 +209,8 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
             </>
           )}
         </section>
+      ) : estimate && (route.id || !filter) ? (
+        <Grid key={r.id + route.q} {...{ row, t, go, route, reload }} />
       ) : r.kind === "REVIEW" ? (
         <p>
           {r.month} · {t("Rate analyses")} {r.analyses}{" "}
@@ -283,42 +274,52 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
         </>
       )}
       {error}
-      {estimate && row.canEdit && (
-        <Actions>
-          <button onClick={() => move("estimate", { tab: "edit" })}>
-            {t("Edit")}
+      {estimate &&
+        actor.permissions.includes("est.estimate.create") &&
+        actor.permissions.includes("est.estimate.edit") &&
+        !row.canEdit && (
+          <button
+            disabled={busy}
+            onClick={() =>
+              save(
+                "estimates/" + r.id + "/version",
+                { projectId: row.project },
+                (x) => go("/est/estimate", "All", x.id, row.project),
+              )
+            }
+          >
+            {t("New version")}
           </button>
-          {row.canReprice && (
-            <button
-              disabled={busy}
-              onClick={() =>
-                save(
-                  "estimates/" + r.id + "/reprice",
-                  { projectId: row.project, version: r.version },
-                  reload,
-                )
-              }
-            >
-              {t("Re-price")}
+        )}
+      {estimate &&
+        row.canEdit &&
+        !["Indirects", "Risks", "Approvals"].includes(tab) && (
+          <Actions>
+            <button onClick={() => move("estimate", { tab: "edit" })}>
+              {t("Edit")}
             </button>
-          )}
-          {r.state === "DRAFT" && (
+            {row.canReprice && (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  save(
+                    "estimates/" + r.id + "/reprice",
+                    { projectId: row.project, version: r.version },
+                    reload,
+                  )
+                }
+              >
+                {t("Re-price")}
+              </button>
+            )}
             <button
               className="primary"
-              disabled={busy}
-              onClick={() =>
-                save(
-                  "submit",
-                  { id: r.id, projectId: row.project, version: r.version },
-                  reload,
-                )
-              }
+              onClick={() => move("estimate", { tab: "approvals" })}
             >
-              {t("Submit")}
+              {t("Approvals")}
             </button>
-          )}
-        </Actions>
-      )}
+          </Actions>
+        )}
     </>
   );
 }
@@ -326,7 +327,12 @@ export default function Records(props) {
   const { actor, route, scope, go, follow } = props,
     t = estText(actor.language);
   const [rev, retry] = useState(0);
-  const filter = route.path === "/admin/rate-analyses" ? "analyses" : route.q;
+  const filter =
+    route.path === "/admin/rate-analyses"
+      ? "analyses"
+      : Object.hasOwn(filters, route.q)
+        ? route.q
+        : "";
   const { data, error } = useServerData(
     actor.userId,
     "est/estimates",

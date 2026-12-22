@@ -7,6 +7,12 @@ export const estPages = [
     "est.estimate.view",
     lazy(() => import("./home/EstHomePage")),
   ],
+  [
+    "/est/rates",
+    "Rates for analysis",
+    "mdm.analyse.view",
+    lazy(() => import("./Rates")),
+  ],
   ["/est/estimates", "Estimates", "est.estimate.view", Records],
   ["/est/estimate", "Estimate", "est.estimate.view", Records],
   ["/est/estimate/new", "New estimate", "est.estimate.create", Records],

@@ -20,14 +20,6 @@ export const rmcPages = [
     Page: lazy(() => import("./Reports")),
   },
   {
-    path: "/est/rates",
-    label: "Rate library",
-    flag: "ff.est.register",
-    permission: "est.rate.view",
-    icon: "folder",
-    Page: lazy(() => import("./Library")),
-  },
-  {
     permission: "rmc.requisition.view",
     flag: rmcFlag,
     icon: "folder",

@@ -22,6 +22,10 @@ test("Each Estimates read uses the project and page gate and supplies both proje
     await get(url + "?projectId=unknown", "GET", undefined, 403);
     for (const code of [p, "NH44-B"]) {
       const data = await get(url + "?projectId=" + code);
+      if (url === "est/import" && code === p) {
+        assert.deepEqual(data.options, []);
+        continue;
+      }
       assert.ok(
         data.rows?.length || data.weights?.length || data.selected?.id,
         path,
@@ -127,7 +131,9 @@ test("Create, edit, check and add BOQ, approve estimate, review, submit discount
     basisDay: "2026-12-01",
     gstCode: "GST18",
     overhead: 5000,
+    reason: "Reduced site supervision",
   };
+  await get("est/estimates", "POST", { ...draft, reason: "" }, 422);
   await get("est/estimates", "POST", { ...draft, gstCode: "fake" }, 422);
   const { id } = await get("est/estimates", "POST", draft);
   const record = async () =>
@@ -162,6 +168,23 @@ test("Create, edit, check and add BOQ, approve estimate, review, submit discount
   const result = await get("est/import", "POST", add, 200, "add");
   assert.deepEqual(await get("est/import", "POST", add, 200, "add"), result);
   assert.equal((await record()).selling_paise, 21000);
+  const draftRecord = await record();
+  await get(
+    "est/submit",
+    "POST",
+    { id, projectId: p, version: draftRecord.version },
+    409,
+  );
+  const pre = await get("est/review" + q + "&id=" + id);
+  await get("est/review", "POST", {
+    id,
+    projectId: p,
+    version: draftRecord.version,
+    checks: pre.items,
+    reviewVersion: 0,
+    sensitivity: 0,
+    assumptions: [],
+  });
   await get("est/submit", "POST", {
     id,
     projectId: p,
@@ -187,7 +210,7 @@ test("Create, edit, check and add BOQ, approve estimate, review, submit discount
       action: "return",
       comment: "Verify amounts",
     });
-    await get(
+    await (type === "EST_BID" ? director : get)(
       "workflow/instances/" + task.instanceId + "/resubmit",
       "POST",
       {},
@@ -203,20 +226,27 @@ test("Create, edit, check and add BOQ, approve estimate, review, submit discount
     id,
     projectId: p,
     version: item.version,
-    reviewVersion: 0,
+    reviewVersion: v.reviewVersion,
     checks: v.items,
     sensitivity: 5000,
     assumptions: ["Local supply"],
   };
-  await get("est/bid-price", "POST", { ...review, discount: 1000 }, 422);
+  await get("est/bid-price", "POST", { ...review, discount: 1000 }, 403);
   await get("est/review", "POST", { ...review, checks: ["fake"] }, 422);
   await get("est/review", "POST", review);
   await get("est/review", "POST", review, 409);
-  const bid = { ...review, reviewVersion: 1, discount: 1000 };
+  const director = await login("ravi.s");
+  const bid = { ...review, reviewVersion: v.reviewVersion + 1, discount: 1000 };
   await pm("est/bid-price", "POST", bid, 403);
-  const submitted = await get("est/bid-price", "POST", bid, 200, "discount");
+  const submitted = await director(
+    "est/bid-price",
+    "POST",
+    bid,
+    200,
+    "discount",
+  );
   assert.deepEqual(
-    await get("est/bid-price", "POST", bid, 200, "discount"),
+    await director("est/bid-price", "POST", bid, 200, "discount"),
     submitted,
   );
   await returnAndResubmit("EST_BID", submitted.id);

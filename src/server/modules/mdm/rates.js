@@ -1,3 +1,4 @@
+import { breakdown } from "../est/analysis.js";
 import { scope } from "./access.js";
 import { libraryEnabled } from "../est/library.js";
 import { records } from "../est/service.js";
@@ -30,9 +31,15 @@ const words = {
 };
 const groups = ["Materials", "Labour", "Machinery", "Plant concrete"];
 function groupOf(line, rate) {
+  if (line.resource_type)
+    return (
+      { MATERIAL: 0, LABOUR: 1, EQUIPMENT: 2, PLANT_CONCRETE: 3 }[
+        line.resource_type
+      ] ?? 4
+    );
   const kind = rate && JSON.parse(rate.details).sourceKind;
   return (
-    { WAGE: 1, LABOUR: 1, MACHINE: 2, PLANT: 3 }[kind] ??
+    { WAGE: 1, LABOUR: 1, MACHINERY: 2, MACHINE: 2, PLANT: 3 }[kind] ??
     (rate ? 0 : line.unit === "day" ? 2 : 0)
   );
 }
@@ -101,12 +108,13 @@ export function rateAnalyses(deps, a, q, id) {
             outOfDate = true;
         }
         const group = groupOf(l, rate);
+        amounts[group] ??= 0;
         amounts[group] += l.amount_paise;
         return {
           label: l.label,
           unit: l.unit,
           quantityMilli: l.quantity_milli,
-          group: groups[group],
+          group: groups[group] || "Other",
           ...(detail ? { amountPaise: l.amount_paise } : {}),
         };
       });
@@ -128,6 +136,7 @@ export function rateAnalyses(deps, a, q, id) {
         outOfDate,
         owner: r.owner,
         approval: !!r.approval,
+        protocol: r.protocol,
         due: r.due_on,
         ...(detail
           ? {
@@ -164,6 +173,11 @@ export function rateAnalyses(deps, a, q, id) {
   return {
     day,
     projects: g.projects,
+    createProjects: g.projects.filter(({ code: projectId }) =>
+      ["est.estimate.cost", "mdm.analyse.edit"].every((key) =>
+        can(a, key, { projectId }),
+      ),
+    ),
     scopes: choices,
     counts: Object.fromEntries(
       ["All", "Draft", "In approval", "Released", "Out of date"].map((f) => [
@@ -247,11 +261,16 @@ export function impact(deps, a, b) {
             BigInt(100000 + l.waste_pct_milli),
           100000000n,
         ) - l.amount_paise;
-    const { utilities = 0, overhead = 0, profit = 0 } = doc.settings;
-    const newUnitPaise = withPercent(direct, utilities + overhead + profit),
+    const calculate = (amount) => breakdown([{ amount }], doc.settings);
+    const nextPrice = calculate(direct);
+    const newUnitPaise = nextPrice.unit,
       oldUnitPaise = doc.unit_paise,
       differencePaise = newUnitPaise - oldUnitPaise;
-    changes.set(doc.id, { oldUnitPaise, newUnitPaise });
+    // A BOQ applies its own markup to direct cost per unit.
+    changes.set(doc.id, {
+      before: calculate(doc.direct_paise).cost,
+      after: nextPrice.cost,
+    });
     rows.push({
       id: doc.id,
       code: doc.source_code,
@@ -284,19 +303,15 @@ export function impact(deps, a, b) {
             BigInt(withPercent(unit, line.markup_milli || 0)),
           1000n,
         );
-      delta += extended(change.newUnitPaise) - extended(change.oldUnitPaise);
+      delta += extended(change.after) - extended(change.before);
     }
-    const { overhead = 0, contingency = 0, escalation = 0 } = e.settings;
     if (count)
       affected.push({
         id: e.id,
         code: e.source_code,
         title: e.title,
         count,
-        differencePaise: withPercent(
-          delta,
-          overhead + contingency + escalation,
-        ),
+        differencePaise: delta,
       });
   }
   return {

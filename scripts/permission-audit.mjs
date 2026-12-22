@@ -91,6 +91,11 @@ expected.add("get /plant/register");
 import {energyRoutes} from "../src/server/modules/rmc/powerRoutes.js";
 for(const [method,path] of energyRoutes)expected.add(method+" "+path);
 for(const path of reportPaths)expected.add("get "+path);
+import {pricingRoutes} from "../src/server/modules/est/pricingRoutes.js";
+for(const [method,path,...keys] of pricingRoutes()){
+ for(const key of keys)assert.ok(Object.hasOwn(baseline,key),key);
+ expected.add(method+" "+path);
+}
 import {homeRoutes as estimateRoutes} from "../src/server/modules/est/routes.js";
 import {pageRoutes as estPageRoutes} from "../src/server/modules/est/pages.js";
 for(const [method,path] of [...estimateRoutes,...estPageRoutes])expected.add(method+" "+path);

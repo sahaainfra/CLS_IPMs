@@ -1,0 +1,108 @@
+.priceTiles,
+.priceFields,
+.priceColumns {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.priceTiles button {
+  display: grid;
+  gap: var(--section-gap);
+  text-align: start;
+  padding: var(--panel-inset);
+}
+.priceTiles button[aria-pressed="true"],
+.priceNote {
+  background: var(--brand-primary-tint);
+  color: var(--ink);
+}
+.estPages progress {
+  max-width: 100%;
+  accent-color: var(--brand-primary);
+}
+.estPages summary,
+.estPages .priceLink {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+  cursor: pointer;
+  justify-content: space-between;
+  min-height: 44px;
+  min-width: 44px;
+}
+.estPages summary:before {
+  content: "＋";
+}
+.estPages details[open] > summary:before {
+  content: "−";
+}
+.estPages .priceLink {
+  padding: var(--section-gap);
+  color: var(--ink);
+}
+.priceLine {
+  border-top: 1px solid var(--line);
+  padding-block: var(--section-gap);
+  font-variant-numeric: tabular-nums;
+}
+.priceNote {
+  padding: var(--panel-inset);
+}
+.priceColumns {
+  grid-template-columns: 1fr;
+}
+.priceGrid {
+  display: grid;
+  gap: var(--section-gap);
+}
+.estPages .priceGrid button {
+  min-width: 44px;
+}
+.estPages .priceGrid input[type="checkbox"] {
+  width: 44px;
+}
+@media (min-width: 1024px) {
+  .priceColumns {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .priceGrid {
+    grid-template-columns: 1fr 2fr 1fr 1fr 1fr;
+    align-items: center;
+  }
+}
+@media print {
+  .estPages button,
+  .estPages nav,
+  .phoneAction {
+    display: none;
+  }
+}
+.riskMatrix {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--section-gap);
+  text-align: center;
+}
+.estPages .chips.estTabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 4px;
+}
+.estPages .chips.estTabs button {
+  flex: none;
+  padding-inline: var(--panel-inset);
+  min-width: 44px;
+}
+.estPages .chips.estTabs button[aria-pressed="true"] {
+  background: var(--brand-primary);
+  color: var(--ink);
+}
+.estPages .estimateMeta summary {
+  justify-content: start;
+}
+.estPages summary {
+  line-height: 1.4;
+}

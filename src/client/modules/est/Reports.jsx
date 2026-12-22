@@ -13,7 +13,12 @@ export function Comparison({ data, t }) {
       if (a && b && JSON.stringify(a) === JSON.stringify(b)) return [];
       return [
         {
-          name: code + " · " + (b || a).title,
+          name:
+            [a?.wbs_code, b?.wbs_code].filter(Boolean).join(" → ") +
+            " · " +
+            code +
+            " · " +
+            (b || a).title,
           previous: a?.quantity ?? 0,
           current: b?.quantity ?? 0,
           unit: (b || a).unit,

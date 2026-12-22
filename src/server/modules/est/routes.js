@@ -1,3 +1,4 @@
+import { mountPricing } from "./pricingRoutes.js";
 import { mountPages } from "./pages.js";
 import { terms } from "./documents.js";
 import { can } from "../../platform/authz/index.js";
@@ -15,6 +16,7 @@ export const homeRoutes = [
 ];
 export function mountHome(api, deps) {
   mountPages(api, deps);
+  mountPricing(api, deps);
   for (const [method, path] of homeRoutes)
     api[method](path, (req, res) => {
       const { actor, query, body, params } = req;

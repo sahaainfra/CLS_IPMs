@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { bidPreview } from "../../../shared/estPages";
+import { useEffect, useState } from "react";
+import { api } from "../../platform/api/client";
+import { inWords } from "../../../shared/rupees";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { rupees, useWrite, Actions } from "./common";
 export function Review({ data: d, t, go, bid, reload }) {
@@ -8,6 +9,37 @@ export function Review({ data: d, t, go, bid, reload }) {
   const [checks, tick] = useState(d.checks),
     [sensitivity, change] = useState(String(d.sensitivity / 1000)),
     [discount, set] = useState(String((d.discount || 0) / 1000));
+  const [preview, show] = useState(null),
+    [failure, fail] = useState("");
+  useEffect(() => {
+    if (!bid || !d.figures) return;
+    const ac = new AbortController();
+    const timer = setTimeout(
+      () =>
+        api("est/estimates/" + r.id + "/bid-preview", {
+          method: "POST",
+          signal: ac.signal,
+          body: {
+            projectId: r.project,
+            discount: Math.round(Number(discount) * 1000),
+          },
+        })
+          .then((x) => {
+            if (!ac.signal.aborted) {
+              show(x);
+              fail("");
+            }
+          })
+          .catch((e) => {
+            if (!ac.signal.aborted) fail(e.message);
+          }),
+      250,
+    );
+    return () => {
+      clearTimeout(timer);
+      ac.abort();
+    };
+  }, [bid, r.id, r.project, d.figures, discount]);
   const base = {
     id: r.id,
     projectId: r.project,
@@ -21,6 +53,9 @@ export function Review({ data: d, t, go, bid, reload }) {
       ? { discount: Math.round(Number(discount) * 1000) }
       : {
           checks,
+          comments: Object.fromEntries(
+            d.items.map((k) => [k, form.get(k) || ""]),
+          ),
           assumptions: String(form.get("notes"))
             .split("\n")
             .map((s) => s.trim())
@@ -49,15 +84,14 @@ export function Review({ data: d, t, go, bid, reload }) {
       {t(bid ? "Estimate review" : "Bid price")}
     </button>
   );
-  if (bid && !d.figures) return <p>{t("No permission")}</p>;
-  const figures = bid
-    ? bidPreview(
-        d.figures.cost,
-        d.figures.selling,
-        Math.round(Number(discount) * 1000),
-        d.gstMilli,
-      )
-    : null;
+  if (bid && !d.figures)
+    return (
+      <div className="priceNote">
+        {t("Selling price")} · {rupees(d.publicBid.net)} · {t("Bid value")} ·{" "}
+        {rupees(d.publicBid.bid)}
+      </div>
+    );
+  const figures = preview || d.figures;
   const adjustable = d.canBid && d.ready;
   const amount = Math.round(
     ((d.figures?.cost || 0) * Number(sensitivity)) / 100,
@@ -76,9 +110,12 @@ export function Review({ data: d, t, go, bid, reload }) {
                 min="0"
                 step="0.001"
                 max="99.999"
-                disabled={!d.canBid}
+                disabled={!d.canPreview}
                 value={discount}
-                onChange={(e) => set(e.target.value)}
+                onChange={(e) => {
+                  set(e.target.value);
+                  show(null);
+                }}
               />
             </label>
             {Object.entries({
@@ -101,6 +138,30 @@ export function Review({ data: d, t, go, bid, reload }) {
             ))}
             <small>{t("Confirm with tax adviser")}</small>
           </div>
+          {failure && <p role="alert">{failure}</p>}
+          <b>{inWords(figures.bid)}</b>
+          {preview && (
+            <section className="panel padBox stack">
+              <b>
+                {t("Margin")} ·{" "}
+                {preview.margin == null ? "—" : preview.margin / 1000 + "%"} ·{" "}
+                {t(preview.comparison)}
+              </b>
+              <h2>{t("Sensitivity")}</h2>
+              {preview.sensitivity.map((x) => (
+                <div className="estLine" key={x.material + x.change}>
+                  <span>
+                    {t(x.material)} {x.change}%
+                  </span>
+                  <b>{rupees(x.cost)}</b>
+                </div>
+              ))}
+              <h2>{t("Assumptions register")}</h2>
+              {d.assumptions.map((a, i) => (
+                <p key={i}>{a}</p>
+              ))}
+            </section>
+          )}
           <section className="panel padBox stack">
             <h2>
               {t("Discount approval")} · {t(d.state)}
@@ -140,23 +201,40 @@ export function Review({ data: d, t, go, bid, reload }) {
             <h2>
               {t("Checklist")} · {checks.length}/{d.items.length}
             </h2>
+            <progress max={d.items.length} value={checks.length} />
             {d.items.map((k) => (
-              <label className="estCheck" key={k}>
+              <div className="stack" key={k}>
+                <label className="estCheck" key={k}>
+                  <input
+                    type="checkbox"
+                    disabled={!d.canReview}
+                    checked={checks.includes(k)}
+                    onChange={(e) =>
+                      tick(
+                        e.target.checked
+                          ? [...checks, k]
+                          : checks.filter((item) => item !== k),
+                      )
+                    }
+                  />
+                  <b>{t(k)}</b>
+                  <span>{t(checks.includes(k) ? "Done" : "Needs work")}</span>
+                </label>
                 <input
-                  type="checkbox"
-                  disabled={!d.canReview}
-                  checked={checks.includes(k)}
-                  onChange={(e) =>
-                    tick(
-                      e.target.checked
-                        ? [...checks, k]
-                        : checks.filter((item) => item !== k),
-                    )
-                  }
+                  aria-label={t("Comment") + " · " + t(k)}
+                  name={k}
+                  maxLength={500}
+                  placeholder={t("Comment")}
+                  readOnly={!d.canReview}
+                  defaultValue={d.evidence[k]?.comment || ""}
                 />
-                <b>{t(k)}</b>
-                <span>{t(checks.includes(k) ? "Checked" : "Pending")}</span>
-              </label>
+                {d.evidence[k] && (
+                  <small>
+                    {d.evidence[k].by} ·{" "}
+                    {new Date(d.evidence[k].at).toLocaleString("en-IN")}
+                  </small>
+                )}
+              </div>
             ))}
           </section>
           <section className="panel padBox stack">
@@ -208,6 +286,28 @@ export function Review({ data: d, t, go, bid, reload }) {
       {error}
       <Actions>
         {other}
+        <button
+          type="button"
+          onClick={() =>
+            go("/est/estimate", "All", r.id, r.project, { tab: "approvals" })
+          }
+        >
+          {t("Approvals")}
+        </button>
+        {bid && d.canWithdraw && (
+          <button
+            type="button"
+            onClick={() =>
+              save(
+                "/workflow/instances/" + d.instanceId + "/withdraw",
+                {},
+                () => reload(),
+              )
+            }
+          >
+            {t("Withdraw discount")}
+          </button>
+        )}
         {(bid ? adjustable : d.canReview) && (
           <button className="primary" disabled={busy}>
             {t(

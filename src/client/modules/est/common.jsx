@@ -36,7 +36,7 @@ export function useWrite(t) {
   const [error, report] = useState(""),
     [busy, set] = useState(false);
   const receipt = useRef({ signature: "", key: "" });
-  async function save(path, body, done) {
+  async function save(path, body, done, method = "POST") {
     if (busy) return;
     const signature = JSON.stringify([path, body]);
     if (receipt.current.signature !== signature)
@@ -44,11 +44,14 @@ export function useWrite(t) {
     set(true);
     report("");
     try {
-      const result = await api("est/" + path, {
-        method: "POST",
-        body,
-        key: receipt.current.key,
-      });
+      const result = await api(
+        path.startsWith("/") ? path.slice(1) : "est/" + path,
+        {
+          method,
+          body,
+          key: receipt.current.key,
+        },
+      );
       receipt.current.signature = "";
       done(result);
     } catch (e) {

@@ -45,9 +45,13 @@ export default function Pages(props) {
         ) : path === "resources" ? (
           <Resources data={data} t={t} />
         ) : path === "import" ? (
-          <Import r={row} t={t} go={go} />
+          <Import key={row.id} actor={actor} r={row} t={t} go={go} />
         ) : (
-          <Review {...{ data, t, go, reload }} bid={path === "bid-price"} />
+          <Review
+            key={row.id + path}
+            {...{ data, t, go, reload }}
+            bid={path === "bid-price"}
+          />
         )}
       </>
     );

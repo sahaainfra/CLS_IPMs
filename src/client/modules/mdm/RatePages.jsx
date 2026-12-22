@@ -1,3 +1,4 @@
+import Builder from "../est/Builder";
 import { useState, lazy } from "react";
 import {
   rateTabs,
@@ -82,6 +83,10 @@ function Breakdown({ row: r, t }) {
 }
 function List({ data, scope, t, go, route }) {
   const [key, select] = useState("");
+  const [selectedProject, selectProject] = useState("");
+  const choices = data.createProjects;
+  const project =
+    choices.find((x) => x.code === selectedProject)?.code || choices[0]?.code;
   const rows = data.rows.map((r) => display(r, t)),
     row = rows.find((r) => r.id === key) || rows[0];
   const { status = "All", category = "All" } = route.listParams;
@@ -112,6 +117,30 @@ function List({ data, scope, t, go, route }) {
           ))}
         </select>
       </div>
+      {project && (
+        <div className="heading">
+          {choices.length > 1 && (
+            <select
+              className="raScope"
+              aria-label={t("Project for new analysis")}
+              value={project}
+              onChange={(e) => selectProject(e.target.value)}
+            >
+              {choices.map((x) => (
+                <option value={x.code} key={x.code}>
+                  {x.name || x.code}
+                </option>
+              ))}
+            </select>
+          )}
+          <button
+            className="primary"
+            onClick={() => go(recordPath, "All", "new", project)}
+          >
+            {t("New analysis")}
+          </button>
+        </div>
+      )}
       <div className="estSplit">
         <WorkList
           rows={rows}
@@ -149,7 +178,7 @@ function List({ data, scope, t, go, route }) {
     </>
   );
 }
-function Record({ data, t, go }) {
+function Record({ data, t, go, actor }) {
   const r = data.record;
   if (!r) return <p>{t("No matching records")}</p>;
   const row = display(r, t);
@@ -162,27 +191,37 @@ function Record({ data, t, go }) {
       {r.newerVersionReleased && <b>{t("Newer version released")}</b>}
       {r.outOfDate && !r.newerVersionReleased && <b>{t("Out of date")}</b>}
       <StepBar steps={steps.map(t)} current={row.step} />
-      <Facts
-        pairs={[
-          [t("Work item"), r.workItem],
-          [t("Basis"), t("Per") + " " + r.basis],
-          [t("Scope"), t(r.scope)],
-          [t("Project"), r.project],
-          [t("Region"), r.region],
-          [t("Effective date"), fmtDate(r.effectiveDate)],
-        ]}
-      />
-      <section className="panel padBox">
-        <Breakdown row={r} t={t} />
-      </section>
+      <details>
+        <summary>
+          {r.workItem} · {r.basis} · {r.project}
+        </summary>
+        <Facts
+          pairs={[
+            [t("Work item"), r.workItem],
+            [t("Basis"), t("Per") + " " + r.basis],
+            [t("Scope"), t(r.scope)],
+            [t("Project"), r.project],
+            [t("Region"), r.region],
+            [t("Effective date"), fmtDate(r.effectiveDate)],
+          ]}
+        />
+        <section className="panel padBox">
+          <Breakdown row={r} t={t} />
+        </section>
+      </details>
       {r.approval && (
         <button
           onClick={() =>
-            go("/work/approvals", "All", r.id, r.project, { q: "EST_ANALYSIS" })
+            go("/work/approvals", "All", r.id, r.project, {
+              q: r.protocol || "EST_ANALYSIS",
+            })
           }
         >
           {t("Open approval")}
         </button>
+      )}
+      {r.directPaise != null && (
+        <Builder key={r.id} actor={actor} record={r} go={go} />
       )}
       <h2>{t("Resources")}</h2>
       {r.resources.map((l, i) => (
@@ -220,12 +259,24 @@ function Content(props) {
     ? "mdm/sor/books" + (id ? "/" + id + "/items" : "")
     : "mdm/rate-analyses" + (record && id ? "/" + id : "");
   const { data, error } = useServerData(
-    actor.userId,
+    record && id === "new" ? "" : actor.userId,
     target,
     scope,
     query,
     String(attempt),
   );
+  if (record && id === "new")
+    return (
+      <>
+        <h1>{t("New analysis")}</h1>
+        <Builder
+          key={scope}
+          record={{ id, project: scope }}
+          actor={actor}
+          go={props.go}
+        />
+      </>
+    );
   if (!data || error)
     return <Pending error={error} reload={() => retry(attempt + 1)} t={t} />;
   if (schedule) return <Schedules {...props} data={data} />;

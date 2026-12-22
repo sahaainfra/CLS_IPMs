@@ -16,6 +16,7 @@ export const labourRoutes = [
   ["post", "/contractors", "contractor-create", configure],
   ["put", "/contractors/:id", "contractor-renew", configure],
   ["get", "/wages", "wages", view],
+  ["get", "/labour/wage-rates", "wages", view],
   ["post", "/wages", "wage-create", configure],
   ["put", "/wages/:id", "wage-edit", configure],
   ["post", "/wages/:id/submit", "wage-submit", configure],

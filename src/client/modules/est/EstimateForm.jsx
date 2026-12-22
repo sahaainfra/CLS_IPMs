@@ -93,10 +93,15 @@ export function EstimateForm({ projects, t, go, record = null }) {
             max={100}
             step="0.001"
             name={k}
-            defaultValue={(s[k] || 0) / 1000}
+            key={k + !!tax.data}
+            defaultValue={(s[k] ?? tax.data?.defaults?.[k] ?? 0) / 1000}
           />
         </label>
       ))}
+      <label>
+        {t("Reason for changing the cost profile")}
+        <input name="reason" maxLength={200} />
+      </label>
       <label>
         GST %
         <select

@@ -1,3 +1,5 @@
+import { setting } from "./settings.js";
+import { reviewData } from "./review.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { today } from "../updates/store.js";
@@ -13,7 +15,7 @@ import { records } from "./service.js";
 import { allowed, integer } from "./sheets.js";
 import { workflow } from "../../platform/workflow/service.js";
 
-export function terms(g, b) {
+export function terms(g, b, existing) {
   const {
     projectId: p,
     title,
@@ -34,9 +36,28 @@ export function terms(g, b) {
     422,
     "Check title, region and dates",
   );
-  const settings = { tender, gstCode };
+  const profile = setting(g.s, "est.addons.default");
+  const settings = {
+    tender,
+    gstCode,
+    ...(!existing
+      ? {
+          profileVersion: profile?.version || 0,
+          profit: profile?.value.profit || 0,
+        }
+      : {}),
+  };
   for (const k of ["overhead", "contingency", "escalation"]) {
-    const v = b[k] ?? 0;
+    const initial = existing?.[k] ?? profile?.value[k] ?? 0;
+    const v = b[k] ?? initial;
+    if (v !== initial) {
+      check(
+        valid(b.reason),
+        422,
+        "Give a reason for changing the cost profile",
+      );
+      settings.reason = b.reason.trim();
+    }
     check(integer(v, 0, 100000), 422, "Percentages must be between 0 and 100");
     check(!v || allowed(g, p, "estimate.cost"), 403, "Cost access denied");
     settings[k] = v;
@@ -67,8 +88,9 @@ export function taxes(g, day = today(g.deps)) {
 }
 export function snapshot(s, r, revision = r.revision, lines = linesOf(r)) {
   const items = lines.map(
-    ({ code, title, unit, quantity_milli, rate_paise }) => ({
+    ({ code, wbs_code, title, unit, quantity_milli, rate_paise }) => ({
       code,
+      wbs_code,
       title,
       unit,
       quantity_milli,
@@ -98,13 +120,16 @@ export function versions(g, r) {
     revision: v.revision,
     count: v.items.length,
     ...(show ? { selling: v.selling } : {}),
-    items: v.items.map(({ code, title, unit, quantity_milli, rate_paise }) => ({
-      code,
-      title,
-      unit,
-      quantity: quantity_milli,
-      ...(show ? { rate: rate_paise } : {}),
-    })),
+    items: v.items.map(
+      ({ code, wbs_code, title, unit, quantity_milli, rate_paise }) => ({
+        code,
+        wbs_code,
+        title,
+        unit,
+        quantity: quantity_milli,
+        ...(show ? { rate: rate_paise } : {}),
+      }),
+    ),
   }));
 }
 export function summaries(g) {
@@ -217,14 +242,39 @@ export function revise(g, b, action, key) {
     "Estimate locked or changed",
   );
   if (action === "submit") {
+    const review = reviewData(g, r);
+    check(review.complete, 409, "Complete all five review checks first");
     check(
-      r.state === "DRAFT" &&
-        linesOf(r).length &&
-        linesOf(r).every((i) => !i.unpriced && !i.stale),
+      linesOf(r).length && linesOf(r).every((i) => !i.unpriced && !i.stale),
       422,
       "Price all items and update stale rates first",
     );
-    s.save("est_documents", { state: "SUBMITTED" }, old);
+    if (r.state === "RETURNED") {
+      const flow = workflow(g.deps),
+        task = flow.protocol(g.actor, { docType: "EST_ESTIMATE", docId: r.id });
+      flow.transition(
+        g.actor,
+        task.instanceId,
+        "resubmit",
+        { comment: b.note || "" },
+        key,
+      );
+      return { id: r.id };
+    }
+    check(!b.note || valid(b.note));
+    s.save(
+      "est_documents",
+      {
+        state: "SUBMITTED",
+        settings: JSON.stringify({
+          ...r.settings,
+          submissionNote: b.note || "",
+        }),
+      },
+      old,
+    );
+    const evidence = s.find("est_reviews", review.reviewId);
+    s.save("est_reviews", { estimate_version: r.version + 1 }, evidence);
     workflow(g.deps).submit(
       g.actor,
       {
@@ -256,7 +306,7 @@ export function revise(g, b, action, key) {
       s.save("est_items", { project_id: p, section_id, ...item });
     lines.push(...rows);
   } else {
-    const t = terms(g, b);
+    const t = terms(g, b, r.settings);
     Object.assign(r.settings, t.settings);
     Object.assign(changes, {
       title: t.title,
@@ -270,7 +320,9 @@ export function revise(g, b, action, key) {
   const net = subtotal(lines),
     { overhead = 0, contingency = 0, escalation = 0 } = r.settings;
   changes.selling_paise = Math.round(
-    (net * (100000 + overhead + contingency + escalation)) / 100000,
+    lines.some((l) => l.pricing)
+      ? net
+      : (net * (100000 + overhead + contingency + escalation)) / 100000,
   );
   check(
     Number.isSafeInteger(changes.selling_paise),

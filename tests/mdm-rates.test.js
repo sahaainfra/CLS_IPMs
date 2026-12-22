@@ -96,8 +96,9 @@ test("Impact isolates an input price, includes wastage, markups and open estimat
   assert.equal(r.direction, "Up");
   assert.equal(data.estimates.length, 1);
   assert.equal(data.estimates[0].code, "EST-0012");
-  const delta = (785069 - 771581) * 18640; // 14% markup rounded to paise, including the half-paise tie
-  assert.equal(data.totalChangePaise, Math.round(delta * 1.062));
+  // 14% BOQ markup on direct cost. The analysis add-ons are excluded.
+  const delta = (676784 - 665156) * 18640;
+  assert.equal(data.totalChangePaise, delta);
   assert.equal((await pm(path, "POST", b)).estimates, undefined);
   const lower = await get(path, "POST", {
     ...b,

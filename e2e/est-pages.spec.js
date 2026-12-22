@@ -169,7 +169,7 @@ everySize("Estimates pages 1 to 15", async (page, w) => {
     await root.getByRole("button", { name: /Changed/ }).click();
     await expect(root.locator("article")).toHaveCount(1);
   }
-  await open("review", ".estCheck");
+  await open("review", ".estCheck","NH44-B",draft.id);
   await expect(root.locator(".estCheck")).toHaveCount(5);
   await root.locator(".estCheck").nth(1).click();
   await root.getByRole("button", { name: "Save review" }).click();

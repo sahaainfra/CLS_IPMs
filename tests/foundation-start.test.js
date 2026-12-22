@@ -44,9 +44,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 84);
+  assert.equal(migrateUp(db).length, 85);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 84);
+  assert.equal(migrationCount(db), 85);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +55,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 84);
+  assert.equal(migrateUp(db).length, 85);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -144,6 +144,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    3 + // Commercial add-ons, margin target and unbalanced rate threshold
     18 + // Six published schedules and twelve items
     12 + // Two estimate versions, two reviews and eight measurement writes
     17 + // Ten estimate allocations, six assignments and one completion
@@ -223,7 +224,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 84 },
+    data: { status: "ok", db: "ok", migrations: 85 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

@@ -1,3 +1,4 @@
+import { setting } from "./settings.js";
 import { pages } from "../../../shared/estPages.js";
 import { estScope } from "./library.js";
 import { allowed, saveSheet, sheets } from "./sheets.js";
@@ -29,7 +30,7 @@ export const pageRoutes = [
     ["takeoff", "takeoff.view", 2],
     ["bbs/sheet", "bb.view", 2],
     ["review", "review.perform", 3],
-    ["bid-price", "estimate.edit", 3],
+    ["bid-price", "bid.edit", 3],
   ].map(([path, permission, flag]) => [
     "post",
     "/est/" + path,
@@ -58,9 +59,15 @@ function scope(deps, a, body, permission, flag, write, path) {
   return g;
 }
 function read(g, path, q, flag) {
-  if (path === "taxes") return { rows: taxes(g, q.day) };
+  if (path === "taxes")
+    return {
+      rows: taxes(g, q.day),
+      defaults: setting(g.s, "est.addons.default")?.value,
+    };
   if (flag.endsWith("2")) return sheets(g, path, q);
-  const options = summaries(g);
+  const options = summaries(g).filter(
+    (x) => path !== "import" || ["DRAFT", "RETURNED"].includes(x.state),
+  );
   const selected = q.id
     ? options.find((r) => r.id === q.id)
     : options
