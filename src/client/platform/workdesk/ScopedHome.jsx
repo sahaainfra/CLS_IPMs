@@ -84,7 +84,7 @@ export function ScopedHome({
       title: (
         <>
           <span className="setupProject muted">{names.get(row.project)}</span>
-          {item.title}
+          {homeConfig.renderTitle?.(item) ?? item.title}
         </>
       ),
     };

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   Menu,
   Folder,
+  Calculator,
   Camera,
   Files,
   User,
@@ -76,6 +77,7 @@ export const menuIcons = {
   work: ListChecks,
   chat: MessageSquare,
   folder: Folder,
+  "erp.group.commercial": Calculator,
   camera: Camera,
   calendar: CalendarCheck,
   files: Files,

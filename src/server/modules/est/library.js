@@ -143,5 +143,17 @@ export function library(g, q) {
         (!q.plantId || r.plantId === q.plantId) &&
         (!q.sourceKind || r.sourceKind === q.sourceKind),
     );
+  for (const r of rows)
+    if (
+      !can(g.actor, "est.estimate.cost", { projectId: r.projectId }) &&
+      !(
+        r.sourceKind === "PLANT" &&
+        !can(g.actor, "est.estimate.view", { projectId: r.projectId }) &&
+        can(g.actor, "rmc.cost.view", { projectId: r.projectId })
+      )
+    ) {
+      delete r.price;
+      delete r.ratePaise;
+    }
   return { rows, projects: g.projects };
 }

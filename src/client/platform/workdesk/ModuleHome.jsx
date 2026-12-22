@@ -81,7 +81,7 @@ function Dashboard({
   const { chip, id, path } = route;
   const index = projects.findIndex((p) => p.code === route.project) + 1;
   const scoped = !!(dashboard && choose);
-  const custom = !!config.chart.data;
+  const custom = scoped || !!config.chart?.data;
   const filtered = filterRows(rows, chip);
   const row = filtered.find((item) => item.id === id) || filtered[0];
   const totals =
@@ -204,13 +204,13 @@ function Dashboard({
           </button>
         ))}
       </div>
-      {custom && ["pay","mdm"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
+      {custom && ["pay","mdm","est"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
       {scoped && dashboard.standard && (
         <Suspense fallback={null}>
           <Overview data={dashboard} {...{ config, route }} />
         </Suspense>
       )}
-      {custom && !["pay","mdm"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
+      {custom && !["pay","mdm","est"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
       <div className="columns">
         <WorkList
           dashboard={dashboard}
@@ -232,6 +232,7 @@ function Dashboard({
         />
         <div>
           <div className="sideDetail">{detail}</div>
+          {config.sidebar ? config.sidebar(dashboard) : (
           <div className="panel padBox">
             {scoped ? (
               <div className="setupChart">
@@ -275,7 +276,7 @@ function Dashboard({
                 )}
               </>
             )}
-          </div>
+          </div>)}
         </div>
       </div>
       {!custom && <PhoneActionBar>{action}</PhoneActionBar>}

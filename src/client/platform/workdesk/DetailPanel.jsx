@@ -38,7 +38,7 @@ export function DetailPanel({
           </div>
           <div>
             <dt>{t("Next step")}</dt>
-            <dd>{config.steps[row.step + 1] || t("Complete")}</dd>
+            <dd>{config.nextStep?.(row) || config.steps[row.step + 1] || t("Complete")}</dd>
           </div>
         </dl>
       ) : (
@@ -48,6 +48,7 @@ export function DetailPanel({
           {t("Next step")} · {config.steps[row.step + 1] || t("Complete")}
         </p>
       )}
+      {config.extraFacts?.(row)}
       <StepBar steps={config.steps} current={row.step} />
       <div className="chips">
         {open && <button onClick={open}>{t("Open")}</button>}

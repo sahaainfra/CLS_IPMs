@@ -1,4 +1,11 @@
 import {
+  allocate,
+  allocations,
+  track,
+} from "../../src/server/modules/est/provision.js";
+import { estScope } from "../../src/server/modules/est/library.js";
+import { records } from "../../src/server/modules/est/service.js";
+import {
   projectRates,
   rateSettings,
 } from "../../src/server/modules/plant/rates.js";
@@ -14,7 +21,7 @@ const resource = (rateId, quantityMilli, waste = 0) => ({
   quantityMilli,
   waste,
 });
-export function seedEstRows(db, config = loadConfig(process.env)) {
+function seedRegister(db, config = loadConfig(process.env)) {
   if (!config.demo || !["test", "development"].includes(config.mode))
     throw Error("Demo seeding disabled");
   const deps = withEst({ db, config }),
@@ -362,5 +369,31 @@ export function seedEstRows(db, config = loadConfig(process.env)) {
         });
     }
     return changes() - start;
+  });
+}
+export function seedEstRows(db, config = loadConfig(process.env)) {
+  return atomic(db, () => {
+    const count = seedRegister(db, config);
+    const deps = withEst({ db, config });
+    const s = store(deps, { companyId: "CLS" });
+    const changes = () => s.one("SELECT total_changes() AS n").n,
+      start = changes();
+    for (const [project, login, code, weights] of [
+      ["LVR-A", "lakshmi.k", "EST-0012", [58, 17, 7, 9, 9]],
+      ["NH44-B", "vamsi.d", "EST-0015", [52, 12, 16, 11, 9]],
+    ]) {
+      const g = estScope(deps, s.person("CLS:" + login), project);
+      for (const r of records(g).rows) {
+        if (r.source_code === code && !allocations(s, r).length)
+          allocate(g, r, weights);
+        if (
+          ["EST-0012", "EST-0013", "EST-0015", "RA-0244", "EX-4"].includes(
+            r.source_code,
+          )
+        )
+          track(g.s, r);
+      }
+    }
+    return count + changes() - start;
   });
 }

@@ -1,3 +1,4 @@
+import {estPages} from "../../modules/est";
 import {rmcPages} from "../../modules/rmc";
 import {plantPages} from "../../modules/plant";
 import {mdmPages} from "../../modules/mdm";
@@ -164,7 +165,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       }))
     : projects;
   // Keep the standalone shell's original module pages for unsigned visitors.
-  const resolved = actor && raw.path === "/batching" ? {...raw,path:"/rmc/home"} : actor && raw.path === "/plant"
+  const resolved = actor && raw.path === "/estimates" ? {...raw,path:"/est/home"} : actor && raw.path === "/batching" ? {...raw,path:"/rmc/home"} : actor && raw.path === "/plant"
     ? { ...raw, path: "/plant/home" }
     : actor && raw.path === "/payroll" ? { ...raw, path: "/pay/home" } : raw;
   const route =
@@ -349,7 +350,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       }));
     const base = address(
       to,
-      !code && ["/core/home", "/iam/home", "/hr/home","/pay/home","/mdm/home","/plant/home","/rmc/home"].includes(to) ? "all" : code,
+      !code && ["/core/home", "/iam/home", "/hr/home","/pay/home","/mdm/home","/plant/home","/rmc/home","/est/home"].includes(to) ? "all" : code,
       chip,
       item,
     );
@@ -584,7 +585,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         />
       );
     if(actor && path===masterPath)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><CommonMasterPage key={key+scope} {...{actor,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    const modulePage=rmcPages.find(p=>p.path===path) ?? mdmPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path);
+    const modulePage=estPages.find(p=>p.path===path) ?? rmcPages.find(p=>p.path===path) ?? mdmPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path);
     if(actor && modulePage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><modulePage.Page key={path+scope+route.q} {...{actor,route,go,access,choose,follow,hasPath,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     const reportPage=reportPages.find(p=>p.path===path);
     if(actor && reportPage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><reportPage.Page key={path} part={reportPage} actor={actor} project={scope} reports={path==="/payroll/reports"}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
@@ -937,6 +938,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
             <div className="crumb">
               <button onClick={() => go("/home")}>Home</button> /{" "}
               {({[masterPath]:actor?.language==="te"?"జీత అంశాలు":"Pay components","/pay/home":actor?.language==="te"?"జీతాలు":"Payroll","/admin/super":actor?.language==="te"?"సూపర్ అడ్మిన్":"Super Admin","/admin/it-requisitions":actor?.language==="te"?"ఐటీ అభ్యర్థనలు":"IT requisitions","/admin/backups":actor?.language==="te"?"బ్యాకప్‌లు":"Backups","/me":actor?.language==="te"?"నా వివరాలు":"My profile","/hr/cover":actor?.language==="te"?"సెలవు బాధ్యతలు":"Leave cover","/mis-close":actor?.language==="te"?"ఎంఐఎస్ ముగింపు":"MIS close"})[path] || (path.startsWith("/payroll/")?"Payroll":null) || hrActive?.label ||
+                (estPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || estPages.find(p=>p.path===path)?.label)) ||
                 (rmcPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || rmcPages.find(p=>p.path===path)?.label)) ||
                 (plantPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || plantPages.find(p=>p.path===path)?.label)) ||
                 (mdmPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || mdmPages.find(p=>p.path===path)?.label)) ||

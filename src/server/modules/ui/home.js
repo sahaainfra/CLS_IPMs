@@ -75,6 +75,7 @@ export function uiHome(deps) {
             projects.some((p) =>
               can(actor, "core.file.view", { projectId: p.code }),
             );
+          const estimatesEnabled = ["ff.est.register","ff.mdm.register","ff.est.p0901"].every(enabled);
           const approvalsEnabled =
             enabled("ff.workflow.protocol") &&
             can(actor, "workflow.protocol.view");
@@ -85,6 +86,7 @@ export function uiHome(deps) {
             ) {
               for (const status of ["waiting", "sent-back", "done"]) {
                 for (const row of flow.homeItems(actor, status, code)) {
+                  if (row.docType.startsWith("EST_") && !estimatesEnabled) continue;
                   work.push({
                     ...approval(row),
                     ...(row.docType === "CORE_SERIES"
@@ -111,6 +113,7 @@ export function uiHome(deps) {
             );
             for (const { permission, completed_at, ...item } of items) {
               if (!can(actor, permission, { projectId: code })) continue;
+              if (item.module==="est" && !estimatesEnabled) continue;
               if (item.module==="pay"&&!enabled("ff.pay.p0801"))continue;
               if (item.module==="mdm"&&!enabled("ff.mdm.p0603"))continue;
               if (item.module==="rmc" && (!enabled("ff.rmc.p2002") || !enabled("ff.rmc.register") ||

@@ -1,0 +1,209 @@
+.estHome,
+.estRecords {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.estHome .setupHome,
+.estRecords label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+.estHome .setupHome > .stats ~ .updates {
+  order: 1;
+}
+.estHome .setupHome > small {
+  order: 2;
+}
+.estHome .setupHome > .stats,
+.estHome .setupHome > p {
+  margin: 0;
+}
+.estHome button,
+.estRecords :is(input, button, select) {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.estRecords form {
+  max-width: 36rem;
+}
+.estRecords .workRow,
+.estHome .mainTask button {
+  width: 100%;
+}
+.estHome .heading {
+  flex-wrap: wrap;
+}
+.estHome .heading h1 {
+  margin-right: auto;
+}
+.estHome .stats strong {
+  display: block;
+}
+.estHome .stats strong.error {
+  color: var(--error);
+}
+.estHome .stats strong.muted {
+  color: var(--muted);
+}
+.estHome .stats button:has(.error) {
+  border-bottom: 3px solid var(--error);
+}
+.estHome .steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.estHome .steps li {
+  padding: 6px 2px;
+}
+.estHome .estTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.estTitle > svg {
+  flex-shrink: 0;
+  color: var(--text-link);
+}
+.estTitle > span > span {
+  display: block;
+  font-size: 0.9em;
+  font-weight: 500;
+}
+.estAmount {
+  background: var(--brand-primary-tint);
+  padding: var(--panel-inset);
+  border-radius: 8px;
+}
+.estRates button {
+  width: 100%;
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-link);
+  padding: 6px 0;
+  border-radius: 0;
+}
+.estRates small {
+  text-align: right;
+  color: var(--muted);
+}
+.estMix {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+  align-items: center;
+  margin-block: 6px;
+}
+.mixBar {
+  height: 22px;
+  display: flex;
+  gap: 2px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.mix0 {
+  background: var(--brand-primary);
+}
+.mix1 {
+  background: var(--text-link);
+}
+.mix2 {
+  background: var(--good);
+}
+.mix3 {
+  background: var(--ink);
+}
+.mix4 {
+  background: var(--line);
+}
+.estHome .mixKey {
+  width: 100%;
+  font-size: 0.85rem;
+  margin-top: 8px;
+  table-layout: fixed;
+  white-space: normal;
+}
+.mixKey :is(th, td) {
+  text-align: right;
+  padding: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mixKey :is(th, td):first-child {
+  text-align: left;
+  width: 45%;
+}
+.mixKey span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+@media (max-width: 767px) {
+  .estHome.folded .inlineDetail {
+    display: none;
+  }
+  .estHome .worklist > .chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .estHome .worklist > .chips button,
+  .frame .estHome .setupHome > .stats button {
+    padding: 5px 3px;
+    font-size: 0.8rem;
+  }
+  .estHome .stats .chartKey {
+    display: none;
+  }
+  .estHome .setupHome > .stats {
+    gap: 4px;
+  }
+  .estHome .setupHome > p {
+    font-size: 0.85rem;
+  }
+  .estHome .setupHome > .stats strong {
+    font-size: 1.25rem;
+  }
+  .estHome .setupHome > .heading button {
+    font-size: 0.85rem;
+  }
+  .estHome .workRow .muted {
+    font-size: 0.8rem;
+  }
+}
+@media (min-width: 375px) {
+  .frame .estHome .setupHome > .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.estRecords .chips button {
+  min-width: 44px;
+}
+.estHome .estRates,
+.estHome .setupChart {
+  margin-top: var(--section-gap);
+}
+.frame .estHome .updates .alertStrip button {
+  flex: 1 1 0;
+  padding: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.estRecords summary {
+  min-height: 44px;
+  line-height: 44px;
+  cursor: pointer;
+}

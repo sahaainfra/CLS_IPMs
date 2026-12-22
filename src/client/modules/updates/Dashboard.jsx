@@ -181,7 +181,7 @@ export function Overview({ data, config, route, top = false }) {
         (w) => !route.chip || route.chip === "All" || w.status === route.chip,
       )
       .map((w) => [w.project + " · " + w.title, w.label + " · " + w.due]),
-    ...(data.chart?.data || []).map(([k, ...v]) => [k, v.join(" · ")]),
+    ...(data.chart?.data || []).map(([k, ...v]) => [k, v.map((n,i)=>data.chart.categories ? t(data.chart.categories[i])+" "+n+"%" : n).join(" · ")]),
   ];
   if(data.reportingDays) summary.push([t(config.dateLabel ?? "Fleet date"),data.reportingDays.join(" · ")]);
   if (s.budget) summary.push([t("My budget"), t(s.budget)]);

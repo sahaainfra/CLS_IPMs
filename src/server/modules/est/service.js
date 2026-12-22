@@ -1,3 +1,15 @@
+import { can } from "../../platform/authz/index.js";
+import { today } from "../updates/store.js";
+import {
+  analysisView,
+  cost,
+  track,
+  allocate,
+  allocations,
+  categories,
+  linesOf,
+  subtotal,
+} from "./provision.js";
 import { randomUUID } from "node:crypto";
 import { workflow } from "../../platform/workflow/service.js";
 import { issueNumber } from "../core/numbering/service.js";
@@ -219,7 +231,9 @@ export function estimates(deps, actor, projectId) {
         id,
       );
     }
-    return own("est_documents", id);
+    const result = own("est_documents", id);
+    track(s, { ...result, settings });
+    return result;
   }
   function review(rateId, month, currentPaise, due) {
     const r = own("mdm_catalog", rateId);
@@ -246,7 +260,7 @@ export function estimates(deps, actor, projectId) {
   }
   return { document, review, rate };
 }
-export function register({ s, projects }) {
+export function records({ s, projects, deps, actor }, supporting = false) {
   const rows = [],
     totals = { inProgress: 0, unpriced: 0, stale: 0, waiting: 0 };
   for (const { code } of projects) {
@@ -262,22 +276,65 @@ export function register({ s, projects }) {
       resources = list("est_resources"),
       sections = list("est_sections"),
       items = list("est_items");
-    const stale = (item) =>
-      docs.some(
-        (d) =>
-          d.id === item.analysis_id &&
-          d.state === "RELEASED" &&
-          d.revision > item.analysis_revision,
-      );
-    totals.inProgress += docs.filter(
-      (d) => d.kind !== "ANALYSIS" && d.state !== "RELEASED",
-    ).length;
-    totals.unpriced += items.filter((i) => i.rate_paise == null).length;
-    totals.stale += items.filter(stale).length;
-    totals.waiting += docs.filter((d) => d.state === "SUBMITTED").length;
+    const approvals = new Map(
+      s
+        .all(
+          "SELECT doc_id,status FROM wf_instances WHERE company_id=? AND project_id=? AND doc_type IN ('EST_ESTIMATE','EST_ANALYSIS') AND deleted_at IS NULL ORDER BY created_at",
+          s.c,
+          code,
+        )
+        .map((o) => [o.doc_id, o.status]),
+    );
     for (const d of docs) {
+      d.approval = approvals.get(d.id) ?? null;
+      if (d.approval)
+        d.state = d.approval === "APPROVED" ? "RELEASED" : d.approval;
+    }
+    const visible = docs.filter(
+      (d) =>
+        d.kind !== "ANALYSIS" || can(actor, analysisView, { projectId: code }),
+    );
+    const analyses = new Map(
+      docs
+        .filter((d) => d.kind === "ANALYSIS" && d.state === "RELEASED")
+        .map((d) => [d.id, d]),
+    );
+    // Compare with published prices only. A checked machine review is not a release.
+    const rates = s.all(
+      "SELECT id,code,rate_paise,effective_on FROM mdm_catalog WHERE company_id=? AND project_id=? AND page='rates' AND state='APPROVED' AND deleted_at IS NULL AND effective_on<=? ORDER BY effective_on",
+      s.c,
+      code,
+      today(deps),
+    );
+    const latest = new Map(rates.map((r) => [r.code, r.rate_paise]));
+    const codes = new Map(rates.map((r) => [r.id, r.code]));
+    const changed = new Set(
+      resources
+        .filter(
+          (r) =>
+            codes.has(r.rate_id) &&
+            latest.get(codes.get(r.rate_id)) !== r.rate_paise,
+        )
+        .map((r) => r.analysis_id),
+    );
+    const newer = (i) =>
+      analyses.get(i.analysis_id)?.revision > i.analysis_revision;
+    const stale = (i) => newer(i) || changed.has(i.analysis_id);
+    const open = visible.filter((d) =>
+      ["SUBMITTED", "DRAFT", "RETURNED"].includes(d.state),
+    );
+    const openIds = new Set(open.map((d) => d.id));
+    const sectionIds = new Set(
+      sections.filter((x) => openIds.has(x.estimate_id)).map((x) => x.id),
+    );
+    const active = items.filter((i) => sectionIds.has(i.section_id));
+    totals.inProgress += open.filter((d) => d.kind !== "ANALYSIS").length;
+    totals.unpriced += active.filter((i) => i.rate_paise == null).length;
+    totals.stale += active.filter(stale).length;
+    totals.waiting += open.filter((d) => d.state === "SUBMITTED").length;
+    for (const d of visible) {
       const settings = JSON.parse(d.settings);
-      if (settings.supporting) continue;
+      if (!supporting && settings.supporting) continue;
       const shared = settings.parent;
       const groups = sections
         .filter((r) => r.estimate_id === (shared || d.id))
@@ -288,7 +345,12 @@ export function register({ s, projects }) {
               (i) => i.section_id === r.id && (!shared || i.rate_paise == null),
             )
             .sort((a, b) => a.code.localeCompare(b.code))
-            .map((i) => ({ ...i, stale: stale(i) })),
+            .map((i) => ({
+              ...i,
+              stale: stale(i),
+              unpriced: i.rate_paise == null,
+              newer: newer(i),
+            })),
         }));
       rows.push({
         ...d,
@@ -302,6 +364,9 @@ export function register({ s, projects }) {
       rows.push({
         ...r,
         kind: "REVIEW",
+        title: "Machine rate review",
+        sections: [],
+        settings: {},
         owner: s.person(r.owner_id).name,
         source_code: s.find("plant_machines", r.machine_id).site_tag,
         analyses: new Set(
@@ -312,4 +377,65 @@ export function register({ s, projects }) {
       });
   }
   return { projects, rows, totals };
+}
+
+export function safeRecord(actor, row) {
+  if (can(actor, cost, { projectId: row.project_id })) return row;
+  return JSON.parse(
+    JSON.stringify(row, (k, v) =>
+      k.endsWith("_paise") || k === "markup_milli" || k === "settings"
+        ? undefined
+        : v,
+    ),
+  );
+}
+export function register(g) {
+  const data = records(g);
+  return { ...data, rows: data.rows.map((r) => safeRecord(g.actor, r)) };
+}
+
+export function reprice(g, id, version) {
+  const { actor, s } = g;
+  const r = records(g, true).rows.find(
+    (d) => d.id === id && d.kind === "ESTIMATE",
+  );
+  check(r, 404, "Estimate unavailable");
+  check(
+    can(actor, "est.estimate.edit", { projectId: r.project_id }),
+    403,
+    "Cannot re-price",
+  );
+  check(
+    ["DRAFT", "RETURNED"].includes(r.state) && r.version === version,
+    409,
+    "Estimate locked or changed",
+  );
+  const lines = linesOf(r);
+  const updates = lines.filter((i) => i.newer);
+  check(updates.length, 422, "Release the revised analysis before re-pricing");
+  for (const i of updates) {
+    const a = s.find("est_documents", i.analysis_id);
+    const values = {
+      analysis_revision: a.revision,
+      rate_paise: price(a.unit_paise, i.markup_milli),
+    };
+    s.save("est_items", values, s.find("est_items", i.id));
+    Object.assign(i, values);
+  }
+  const { overhead = 0, contingency = 0, escalation = 0 } = r.settings;
+  const sum = subtotal(lines);
+  s.save(
+    "est_documents",
+    { selling_paise: price(sum, overhead + contingency + escalation) },
+    s.find("est_documents", id),
+  );
+  const old = allocations(s, r);
+  if (old.length)
+    allocate(
+      g,
+      r,
+      categories.map((c) => old.find((o) => o.category === c).amount_paise),
+      sum,
+    );
+  return { id, updated: updates.length };
 }

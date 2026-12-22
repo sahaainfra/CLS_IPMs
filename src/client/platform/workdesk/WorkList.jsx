@@ -76,7 +76,7 @@ export function WorkList({
   }
   return (
     <div className="panel worklist">
-      {["core", "iam", "hr","pay","mdm","plant","rmc"].includes(dashboard?.module) && (
+      {["core", "iam", "hr","pay","mdm","plant","rmc","est"].includes(dashboard?.module) && (
         <h2>{t("Work list")}</h2>
       )}
       <div className="chips">

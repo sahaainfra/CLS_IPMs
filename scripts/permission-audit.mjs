@@ -91,6 +91,8 @@ expected.add("get /plant/register");
 import {energyRoutes} from "../src/server/modules/rmc/powerRoutes.js";
 for(const [method,path] of energyRoutes)expected.add(method+" "+path);
 for(const path of reportPaths)expected.add("get "+path);
+import {homeRoutes as estimateRoutes} from "../src/server/modules/est/routes.js";
+for(const [method,path] of estimateRoutes)expected.add(method+" "+path);
 for(const path of ["/est/register","/est/rates"])expected.add("get "+path);
 import {rmcRoutes} from "../src/server/modules/rmc/routes.js";
 for(const [method,path] of rmcRoutes)expected.add(method+" "+path);

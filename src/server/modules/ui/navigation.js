@@ -63,6 +63,7 @@ export function workspace(deps, actor, projectId) {
         enabled(p.flag) &&
         (p.path!=="/rmc/power-staff" || (enabled("ff.hse.p1905") && enabled("ff.rmc.p2004"))) &&
         (p.path!=="/est/rates" || enabled("ff.mdm.register")) &&
+        (p.flag!=="ff.est.p0901" || (enabled("ff.est.register") && enabled("ff.mdm.register") && allowed("est.estimate.view"))) &&
         (!p.flag?.startsWith("ff.rmc.") || (enabled("ff.rmc.register") && enabled("ff.rmc.p2002"))) &&
         (!p.flag?.startsWith("ff.plant.") || enabled("ff.plant.register")) &&
         (p.flag !== "ff.mdm.p0602" || enabled("ff.mdm.p0603")) &&
@@ -76,6 +77,7 @@ export function workspace(deps, actor, projectId) {
   if(actor.language==="te")for(const e of entries)e.name=({
     ...Object.fromEntries([...operations,...fleetPages].map(p=>[p.path,p.te])),
     "/plant/reports":"యంత్రాల నివేదికలు",
+    "/est/home":"అంచనాలు", "/est/estimate":"అంచనా", "/est/estimates":"అంచనాలు", "/est/estimate/new":"కొత్త అంచనా", "/admin/rate-analyses":"ధర విశ్లేషణ",
     "/plant/machine-rates":"యంత్రాల ధరలు", "/admin/approval-matrix":"ఆమోద క్రమం",
     "/rmc/power-staff":"పదార్థాలు, విద్యుత్, సిబ్బంది", "/rmc/reports":"ప్లాంట్ నివేదికలు", "/est/rates":"ధరల పట్టిక",
     "/rmc/home":"కాంక్రీట్ ప్లాంట్", "/rmc/batches":"బ్యాచ్‌లు", "/rmc/requisitions":"కాంక్రీట్ అభ్యర్థనలు", "/rmc/delivery-tickets":"డెలివరీ టికెట్లు", "/rmc/consumption":"పదార్థాల వినియోగం", ...Object.fromEntries(rmcPages.map(p=>[p.path,p.te])),
