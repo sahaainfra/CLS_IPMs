@@ -85,7 +85,10 @@ everySize("Estimates pages 1 to 15", async (page, w) => {
   await root.locator(".workRow").filter({ hasText: "EST-0012" }).click();
   if (w >= 1024)
     await root.locator(".detail").getByText("Open", { exact: true }).click();
-  await expect(root.locator(".estTabs")).toBeVisible();
+  const estimateTabs = root.locator(".estTabs").filter({
+    has: page.getByRole("button", { name: "Approvals", exact: true }),
+  });
+  await expect(estimateTabs).toBeVisible();
   await open("estimate", ".estTabs", "LVR-A", estimate.id);
   for (const tab of [
     "Sections",
@@ -95,7 +98,7 @@ everySize("Estimates pages 1 to 15", async (page, w) => {
     "Approvals",
     "Items",
   ]) {
-    await root.locator(".estTabs").getByText(tab, { exact: true }).click();
+    await estimateTabs.getByRole("button", { name: tab, exact: true }).click();
     expect(page.url()).toContain("tab=" + tab.toLowerCase());
   }
   await open("estimate/new", "[name=title]");
