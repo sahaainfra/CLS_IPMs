@@ -738,6 +738,7 @@ export function workflow(deps) {
     });
   }
   return {
+    canRead: (actor, record) => isEnabled(db,"ff.workflow.protocol",config.mode,actor.companyId) && visible(actor,record),
     interact,
     idempotent: write,
     submit,
