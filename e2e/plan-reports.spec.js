@@ -9,12 +9,15 @@ planning(
     for (const [key, format] of [
       ["programme", "PDF"],
       ["milestones", "Excel"],
+      ["milestones", "PDF"],
       ["compare", "Excel"],
       ["material-plan", "PDF"],
+      ["revisions", "Excel"],
     ]) {
+      if (key === "revisions") await open("sravani.t", "reports", "LVR-A");
       await desk.locator("select").first().selectOption(key);
       await expect(desk.locator("table")).toBeVisible();
-      if (key === "milestones") {
+      if (key === "milestones" && format === "Excel") {
         await expect(desk).toContainText("WAITING");
         await capture("reports");
       }
