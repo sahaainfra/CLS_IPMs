@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { test, expect } from "@playwright/test";
 import { hr } from "../src/client/modules/hr/index";
 import { base, everySize } from "./admin-checks";
@@ -22,33 +23,13 @@ test("HR routes everySize", async ({ page }) => {
       await page.goto(base + path);
       await expect(page.locator("h1")).toHaveText(label);
       await page.evaluate(() => document.fonts.ready);
-      const issues = await page.evaluate(() => {
-        const root = document.querySelector(".frame");
-        const failures = [];
-        for (const xl of [true, false]) {
-          root.classList.toggle("xl", xl);
-          if (document.documentElement.scrollWidth > innerWidth)
-            failures.push("overflow " + xl);
-          for (const el of document.querySelectorAll(
-            ".adminView button,.adminView input:not([hidden]),.adminView select,.adminView summary",
-          )) {
-            const { width, height } = el.getBoundingClientRect();
-            if (
-              width &&
-              (height < 44 || width < 44 || el.scrollWidth > el.clientWidth + 1)
-            )
-              failures.push([
-                el.tagName,
-                el.textContent.slice(0, 18),
-                width,
-                height,
-                xl,
-              ]);
-          }
-        }
-        return failures;
-      });
-      expect.soft(issues, path + " " + w).toEqual([]);
+      for (const comfortable of [true,false]) {
+        await page.locator(".frame").evaluate((el,on)=>el.classList.toggle("comfortable",on),comfortable);
+        const controls=page.locator(".adminView :is(button,input:not([hidden]),select,summary)");
+        await checkTargets(controls,path);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+        expect.soft(await controls.evaluateAll(nodes=>nodes.filter(el=>el.offsetWidth && el.scrollWidth>el.clientWidth).map(el=>el.outerHTML.slice(0,100))),path).toEqual([]);
+      }
       if (process.env.HR_SHOTS && w !== 768)
         await page.screenshot({
           path:

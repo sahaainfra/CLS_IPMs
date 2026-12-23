@@ -6,9 +6,9 @@ body {
 }
 .frame {
   --edge: color-mix(in srgb, var(--line) 64%, var(--surface));
-  --bottom: calc(58px + env(safe-area-inset-bottom));
+  --bottom: calc(60px + env(safe-area-inset-bottom));
   font:
-    0.875rem/1.48 "Inter Variable",
+    var(--body-size)/1.35 "Inter Variable",
     sans-serif;
   color: var(--ink);
   background: var(--bg-hover);
@@ -22,15 +22,15 @@ body {
   color: inherit;
   min-width: 0;
   border: 1px solid var(--edge);
-  border-radius: 9px;
+  border-radius: var(--corner);
   background: var(--surface);
-  min-height: 44px;
-  padding: 7px 12px;
+  min-height: var(--control);
+  padding: 2px var(--panel-inset);
 }
 .frame input:not([hidden]),
 .frame select {
   width: 100%;
-  font-size: 1rem;
+  font-size: var(--input-size);
 }
 .frame button {
   display: flex;
@@ -60,9 +60,6 @@ body {
   color: var(--text-on-primary);
   border: 0;
 }
-.frame .primary {
-  min-height: 48px;
-}
 .frame .primary:hover {
   background: var(--brand-primary-hover);
 }
@@ -88,7 +85,7 @@ body {
   display: block;
 }
 .rail {
-  width: 264px;
+  width: var(--rail-width);
   position: fixed;
   inset: 0 auto 0 0;
   background: var(--surface);
@@ -98,7 +95,7 @@ body {
   border-right: 1px solid var(--edge);
 }
 .workspace {
-  margin-left: 264px;
+  margin-left: var(--rail-width);
 }
 .identity,
 .profile,
@@ -165,8 +162,9 @@ body {
   background: var(--bg-nav-active);
 }
 .rail .links button {
-  min-height: 36px;
-  font-size: 0.84rem;
+  min-height: var(--nav-height);
+  padding-block: 2px;
+  font-size: var(--body-size);
 }
 .frame .links .groupTitle {
   justify-content: space-between;
@@ -213,7 +211,8 @@ body {
   justify-content: center;
 }
 .frame .top {
-  padding: 4px var(--page-inset);
+  height: var(--top-height);
+  padding: 0 var(--page-inset);
   background: var(--surface);
   border-bottom: 1px solid var(--edge);
   position: sticky;
@@ -227,7 +226,7 @@ body {
   position: relative;
   padding: 0 10px;
   min-width: 42px;
-  min-height: 40px;
+  min-height: var(--control);
 }
 .tools .primary {
   padding: 0 18px;
@@ -250,19 +249,20 @@ body {
   right: 3px;
 }
 .segments {
-  padding: 3px;
+  padding: 0 3px;
+  align-items: center;
   background: var(--bg-nav-active);
   border-radius: 10px;
   gap: 2px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 .frame .segments button {
   background: transparent;
   border: 0;
   font-size: 0.78rem;
   color: var(--muted);
-  min-height: 32px;
-  padding: 5px 14px;
+  min-height: var(--small-control);
+  padding: 2px var(--panel-inset);
 }
 .frame .segments button[aria-pressed="true"] {
   background: var(--surface);
@@ -272,7 +272,7 @@ body {
 .content {
   max-width: 1500px;
   margin: auto;
-  padding: 12px var(--page-inset);
+  padding: var(--section-gap) var(--page-inset);
 }
 .frame .homeStats button:nth-child(2) strong,
 .frame .danger,
@@ -284,7 +284,7 @@ body {
 }
 .panelHead {
   padding: 0 var(--panel-inset);
-  min-height: 44px;
+  min-height: var(--header-height);
 }
 .quickGrid {
   display: grid;
@@ -340,7 +340,7 @@ body {
   color: var(--muted);
   font-size: 0.8rem;
   margin: var(--section-gap) 0;
-  border-radius: 9px;
+  border-radius: var(--corner);
 }
 .frame dialog {
   color: inherit;
@@ -389,7 +389,7 @@ body:has(dialog[open]) {
   z-index: 1;
 }
 .menuList .links button {
-  min-height: 44px;
+  min-height: var(--nav-height);
   padding: 6px 0;
 }
 .menuList .links button > svg:last-child,
@@ -528,7 +528,6 @@ body:has(dialog[open]) {
   }
   .frame .tools button,
   .frame .drawerToggle {
-    min-height: 44px;
     min-width: 44px;
     padding: 4px;
     border: none;
@@ -658,13 +657,6 @@ body:has(dialog[open]) {
     height: 5px;
     border-radius: 6px;
   }
-  .frame .segments {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .frame .segments button {
-    min-height: 48px;
-  }
 }
 .frame .summary .nonphone {
   display: inline;
@@ -692,7 +684,7 @@ body:has(dialog[open]) {
   width: calc(100% + 40px);
   padding: 8px 20px;
   background: var(--bg-hover);
-  min-height: 44px;
+  min-height: var(--nav-height);
   border-radius: 0;
 }
 .frame .rail .links button.groupTitle {
@@ -722,7 +714,6 @@ body:has(dialog[open]) {
 .frame .segments button,
 .frame .profile button + button,
 .frame .drawerToggle {
-  min-height: 44px;
   min-width: 44px;
 }
 .frame .rail .links button {
@@ -753,7 +744,7 @@ body:has(dialog[open]) {
     padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
   .frame .menuList .links button:not(.groupTitle) {
-    min-height: 52px;
+    min-height: var(--nav-height);
     overflow-wrap: anywhere;
   }
   .frame .menuList .chips button {
@@ -799,7 +790,7 @@ body:has(dialog[open]) {
 }
 .frame .menuList button.plain {
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .homeExtras {
   margin-top: var(--section-gap);
@@ -832,4 +823,139 @@ body:has(dialog[open]) {
 }
 .frame .panelHead .plain {
   min-width: 44px;
+}
+
+/* Reserve separate touch space on each side. The pseudo-element belongs to
+   the button, so tapping outside the painted border still fires its handler. */
+.frame :where(button, summary, a[href]) {
+  position: relative;
+}
+.frame button,
+.frame summary,
+.frame a[href] {
+  min-width: var(--touch);
+}
+.frame summary {
+  cursor: pointer;
+  min-height: var(--control);
+  align-content: center;
+}
+.frame .phoneAction button {
+  min-height: var(--main-action);
+}
+.frame :is(.chips, .segments, [role="tablist"]) button {
+  min-height: var(--small-control);
+  padding-block: 2px;
+}
+.frame .chips,
+.frame .segments,
+.frame [role="tablist"] {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: thin;
+  min-width: 0;
+  min-height: var(--touch);
+}
+.frame :is(.chips, .segments, [role="tablist"]) > * {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.frame .segments select {
+  max-width: 145px;
+}
+.frame .top .segments {
+  scrollbar-width: none;
+}
+.frame .top .tools,
+.frame .top {
+  gap: var(--section-gap);
+}
+.frame .top .tools button,
+.frame .drawerToggle {
+  padding-block: 0;
+}
+.frame .top .tools button:has(svg:only-child) {
+  padding-inline: 4px;
+}
+.frame .rail .links button {
+  padding-inline: 6px;
+}
+.frame .rail .groupTitle {
+  font-size: var(--detail-size);
+}
+.frame .profile button {
+  padding-inline: 4px;
+}
+.frame .rail .profile .iconTile {
+  width: var(--control);
+  height: var(--control);
+}
+.frame .rail .profile .muted {
+  font-size: var(--detail-size);
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .frame :is(button, summary, a[href])::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: var(--touch);
+  }
+  .frame :is(button, summary) {
+    margin-block: max(0px, calc((var(--touch) - var(--control)) / 2));
+  }
+  .frame
+    :is(
+      .top,
+      .rail,
+      .drawer .links,
+      .chips,
+      .segments,
+      .bottom,
+      .phoneAction,
+      [role="tablist"]
+    )
+    button {
+    margin-block: 0;
+  }
+  /* Replaced controls cannot extend a hit region with generated content. */
+  .frame.frame
+    :is(
+      select,
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="file"],
+        [type="hidden"]
+      )
+    ) {
+    border-block: calc((var(--touch) - var(--control)) / 2) solid transparent;
+    border-inline: 0;
+    min-height: var(--touch);
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 1px var(--edge);
+    font-size: var(--input-size);
+    padding-block: 1px;
+  }
+}
+@media (max-width: 767px) {
+  .frame .top .tools {
+    gap: 2px;
+  }
+  .frame .top .projectPill {
+    font-size: var(--body-size);
+    padding-inline: 6px;
+  }
+}
+.frame .drawer .links button {
+  margin-bottom: 1px;
+}
+/* Consecutive block buttons collapse their margins in dialogs. */
+.frame dialog > button {
+  margin-block: max(6px, calc(var(--touch) - var(--control) + 1px));
 }

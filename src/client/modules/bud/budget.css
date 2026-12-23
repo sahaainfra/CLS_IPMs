@@ -12,7 +12,7 @@
 }
 .budPage :is(button, input, select, summary) {
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .budPage summary {
   cursor: pointer;
@@ -303,7 +303,7 @@
 }
 .budPage.budDesk :is(button, input, summary, select) {
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .budMonths {
   display: flex;
@@ -343,7 +343,7 @@
 .budLedger summary {
   display: block;
   cursor: pointer;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .budLedger progress {
   display: block;
@@ -378,7 +378,7 @@
     min-width: 0;
   }
   .budLedgerTable summary {
-    min-height: 44px;
+    min-height: var(--control);
     cursor: pointer;
   }
   .budLedgerCards {

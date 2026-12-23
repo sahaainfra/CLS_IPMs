@@ -25,7 +25,7 @@
   object-fit: cover;
 }
 .delivery :is(button, summary, select, input, a) {
-  min-height: 44px;
+  min-height: var(--control);
 }
 .delivery :is(article, div, label, section, select, input, details, form) {
   min-width: 0;

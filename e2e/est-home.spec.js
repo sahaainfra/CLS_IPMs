@@ -6,10 +6,10 @@ import { sitePhoto } from "../seeds/demo/site-photo.js";
 
 usePersonalServer(undefined, () => Date.parse("2026-12-22T06:00:00Z"));
 async function review(page, w, name = "") {
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+      .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
     await noOverflow(page);
     await bigEnough(page);
     const clipped = await page

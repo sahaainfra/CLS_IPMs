@@ -20,7 +20,7 @@
   overflow-wrap: anywhere;
 }
 .rmcOps :is(button, input, select, summary) {
-  min-height: 44px;
+  min-height: var(--control);
   min-width: 44px;
   max-width: 100%;
   height: auto;
@@ -264,7 +264,7 @@
   justify-content: flex-end;
 }
 .rmcEntry .phoneAction button {
-  min-height: 48px;
+  min-height: var(--main-action);
 }
 .rmcEntry .phoneAction .chips {
   pointer-events: auto;

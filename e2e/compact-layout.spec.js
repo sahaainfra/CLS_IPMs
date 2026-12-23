@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { test, expect } from "@playwright/test";
 test("compact layout keeps text branding and stable phone actions", async ({
   page,
@@ -88,7 +89,9 @@ test("compact layout keeps text branding and stable phone actions", async ({
       await bar.getByText("Home").click();
       await expect(page.locator(".homeList")).toBeVisible();
     }
-    await page.locator(".frame").evaluate((el) => el.classList.add("xl"));
+    await checkTargets(page.locator(".top button,.rail button,.bottom button"));
+    await page.locator(".frame").evaluate((el) => el.classList.add("comfortable"));
+    await checkTargets(page.locator(".top button,.rail button,.bottom button"));
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);

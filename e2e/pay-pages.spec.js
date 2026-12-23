@@ -25,10 +25,10 @@ everySize("Payroll registers", async (page, w) => {
     await rows.last().click();
     await expect(view.locator(".payDetail:visible")).toContainText("NH44-B");
     await page.evaluate(() => window.scrollTo(0, 0));
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+        .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
       await noOverflow(page);
       await bigEnough(page);
     }
@@ -88,10 +88,10 @@ everySize("Payroll registers", async (page, w) => {
     await page.screenshot({
       path: "audit-reports/fresh-ui/056/my-payslips-" + w + ".png",
     });
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+      .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
     await noOverflow(page);
     await bigEnough(page);
   }

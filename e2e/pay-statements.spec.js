@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { expect } from "@playwright/test";
 import { everySize } from "./admin-checks";
 import { projectSession } from "./two-projects-fixture";
@@ -51,9 +52,9 @@ everySize("Payroll home and statement", async (page, width) => {
     if (reports.includes(slug))
       await expect(page.locator(".payGrid")).toContainText("Total");
     await page.evaluate(() => document.fonts.ready);
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       const issues = await page.evaluate((x) => {
-        document.querySelector(".frame").classList.toggle("xl", x);
+        document.querySelector(".frame").classList.toggle("comfortable", x);
         const problems = [];
         if (document.documentElement.scrollWidth > innerWidth)
           problems.push("sideways scroll");
@@ -62,17 +63,13 @@ everySize("Payroll home and statement", async (page, width) => {
         )) {
           const { width, height } = e.getBoundingClientRect();
           if (!width) continue;
-          if (
-            e.matches("a,input,select,button,summary") &&
-            (width < 44 || height < 44)
-          )
-            problems.push([e.textContent, width, height]);
           if (e.clientWidth && e.scrollWidth > e.clientWidth + 1)
             problems.push(["clipped", e.tagName, e.textContent]);
         }
         return problems;
-      }, xl);
-      expect.soft(issues, slug + " " + width + " xl=" + xl).toEqual([]);
+      }, comfortable);
+      await checkTargets(page.locator(".payPage :is(a,input,select,button,summary)"));
+      expect.soft(issues, slug + " " + width + " comfortable=" + comfortable).toEqual([]);
     }
     if (dir && ([1280, 360].includes(width) || home))
       await page.screenshot({

@@ -35,10 +35,10 @@ async function review(page, w, key) {
   await expect(root.locator("h1").first()).toBeVisible();
   await expect(root.locator(".setupLoading")).toHaveCount(0);
   await expect(root.locator("[role=alert]")).toHaveCount(0);
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, on) => el.classList.toggle("xl", on), xl);
+      .evaluate((el, on) => el.classList.toggle("comfortable", on), comfortable);
     await noOverflow(page);
     await bigEnough(page);
     const clipped = await root

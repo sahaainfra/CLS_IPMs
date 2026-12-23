@@ -9,7 +9,7 @@
 }
 .frame .personal :is(input, select, button, summary) {
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control);
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -153,7 +153,7 @@
   bottom: 0;
 }
 .personal .workForm button.primary {
-  min-height: 48px;
+  min-height: var(--control);
 }
 @media (max-width: 900px) {
   .workLayout,

@@ -118,7 +118,7 @@
 .cashLinks button,
 .projPage .stageLine button,
 .stageProof button {
-  min-height: 48px;
+  min-height: var(--control);
 }
 .stageLine {
   padding-block: var(--section-gap);

@@ -12,10 +12,10 @@ everySize("Estimates rate pages", async (page, w) => {
     tabs.getByRole("button", { name: label, exact: true }).click();
   const review = async (name) => {
     await expect(tabs.locator("button")).toHaveCount(4);
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((el, on) => el.classList.toggle("xl", on), xl);
+        .evaluate((el, on) => el.classList.toggle("comfortable", on), comfortable);
       await noOverflow(page);
       await bigEnough(page);
       const clipped = await page

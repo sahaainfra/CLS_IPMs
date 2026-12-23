@@ -24,10 +24,10 @@ everySize("Item Master home", async (page, w) => {
     "810",
   ]);
   await expect(h.getByText("Dashboard snapshot")).toBeVisible();
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, b) => el.classList.toggle("xl", b), xl);
+      .evaluate((el, b) => el.classList.toggle("comfortable", b), comfortable);
     await noOverflow(page);
     await bigEnough(page);
   }

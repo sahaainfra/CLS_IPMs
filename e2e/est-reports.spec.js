@@ -22,10 +22,10 @@ everySize(
     await expect(view.locator("[data-report]")).toHaveCount(19);
     await expect(preview).toContainText("EST-0012");
     const check = async () => {
-      for (const xl of [true, false]) {
+      for (const comfortable of [true, false]) {
         await page
           .locator(".frame")
-          .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+          .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
         await noOverflow(page);
         await bigEnough(page);
       }

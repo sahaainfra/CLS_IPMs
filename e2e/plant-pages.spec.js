@@ -8,10 +8,10 @@ import { operations, formKind } from "../src/shared/plantPages";
 usePersonalServer();
 async function checkPage(page, w, key, group) {
   await page.evaluate(() => window.scrollTo(0, 0));
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+      .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
     await noOverflow(page);
     await bigEnough(page);
     const clipped = await page
@@ -34,7 +34,7 @@ async function checkPage(page, w, key, group) {
           )
           .map((el) => el.textContent.slice(0, 40)),
       );
-    expect(clipped, key + " " + w + " XL=" + xl).toEqual([]);
+    expect(clipped, key + " " + w + " XL=" + comfortable).toEqual([]);
   }
   if (process.env.MODULE_SHOTS && [360, 390, 1280].includes(w))
     await page.screenshot({

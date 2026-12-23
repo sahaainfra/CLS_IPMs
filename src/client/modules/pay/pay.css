@@ -1,5 +1,5 @@
 .payHome .stats button {
-  min-height: 64px;
+  min-height: var(--figure-height);
   white-space: normal;
   line-height: 1.3;
 }
@@ -24,7 +24,7 @@
   }
 }
 .payHome .setupHome .chips button {
-  min-height: 44px;
+  min-height: var(--small-control);
 }
 .payBook h1,
 .payBook h2,
@@ -82,7 +82,7 @@
 }
 .paySlips summary {
   cursor: pointer;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .paySlips details {
   max-width: 42rem;
@@ -93,7 +93,7 @@
 }
 .payWarnings .chips button {
   white-space: normal;
-  min-height: 44px;
+  min-height: var(--small-control);
 }
 .paySlips label {
   display: grid;
@@ -102,7 +102,7 @@
 }
 .paySlips button,
 .paySlips select {
-  min-height: 44px;
+  min-height: var(--control);
 }
 .bankList article {
   min-width: 0;
@@ -125,7 +125,7 @@
 .payMenu summary {
   display: grid;
   place-items: center;
-  min-height: 44px;
+  min-height: var(--control);
   min-width: 44px;
   cursor: pointer;
 }
@@ -137,11 +137,11 @@
   right: 0;
   z-index: 3;
   width: max-content;
-  min-height: 44px;
+  min-height: var(--control);
   max-width: 60vw;
   padding: var(--panel-inset);
   color: var(--text-link);
   box-shadow: 0 var(--section-gap) var(--panel-inset) var(--edge);
 }
 
-.payHome > nav.chips a{display:inline-flex;align-items:center;min-height:44px;padding-inline:var(--panel-inset);color:var(--ink)}
+.payHome > nav.chips a{display:inline-flex;align-items:center;min-height: var(--small-control);padding-inline:var(--panel-inset);color:var(--ink)}

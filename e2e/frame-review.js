@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { expect } from "@playwright/test";
 import { parseEnv } from "node:util";
 import { readFileSync } from "node:fs";
@@ -21,26 +22,25 @@ export async function signIn(page, user, otp = null) {
 }
 export async function review(page, w, name, selector) {
   await page.evaluate(() => document.fonts.ready);
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     const issues = await page.evaluate(
-      ({ xl, selector }) => {
-        document.querySelector(".frame").classList.toggle("xl", xl);
+      ({ comfortable, selector }) => {
+        document.querySelector(".frame").classList.toggle("comfortable", comfortable);
         return [
           document.documentElement.scrollWidth > innerWidth,
           ...Array.from(document.querySelectorAll(selector))
             .filter(
               (el) =>
                 el.offsetWidth &&
-                (el.offsetWidth < 44 ||
-                  el.offsetHeight < 44 ||
-                  el.scrollWidth > el.clientWidth + 2),
+                (el.scrollWidth > el.clientWidth + 2),
             )
             .map((el) => el.innerText || el.title || el.tagName),
         ];
       },
-      { xl, selector },
+      { comfortable, selector },
     );
-    expect(issues, name + " " + w + " xl=" + xl).toEqual([false]);
+    await checkTargets(page.locator(selector),name);
+    expect(issues, name + " " + w + " comfortable=" + comfortable).toEqual([false]);
   }
   if (process.env.FRAME_REVIEW)
     await page.screenshot({

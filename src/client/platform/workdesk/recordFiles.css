@@ -18,7 +18,7 @@
 }
 .proofs :is(button, select, input, a, summary),
 .proofPage button {
-  min-height: 44px;
+  min-height: var(--control);
   min-width: 44px;
   max-width: 100%;
   white-space: normal;

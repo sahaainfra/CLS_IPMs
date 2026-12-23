@@ -20,10 +20,10 @@ everySize("Payroll home", async (page, w) => {
     "4",
     "2",
   ]);
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, b) => el.classList.toggle("xl", b), xl);
+      .evaluate((el, b) => el.classList.toggle("comfortable", b), comfortable);
     await noOverflow(page);
     await bigEnough(page);
   }
@@ -39,10 +39,10 @@ everySize("Payroll home", async (page, w) => {
   const cards = page.locator(".bankList article");
   await expect(cards).toHaveCount(9);
   await expect(cards.first()).toContainText("No account");
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, b) => el.classList.toggle("xl", b), xl);
+      .evaluate((el, b) => el.classList.toggle("comfortable", b), comfortable);
     await noOverflow(page);
     await bigEnough(page);
   }

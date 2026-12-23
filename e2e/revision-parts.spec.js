@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
@@ -16,20 +17,15 @@ everySize("revision parts", async (page, width) => {
   const history = view.locator(".revHistory");
   async function capture(name) {
     await page.evaluate(() => document.fonts.ready);
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       const issues = await page.evaluate((x) => {
-        document.querySelector(".frame").classList.toggle("xl", x);
+        document.querySelector(".frame").classList.toggle("comfortable", x);
         const failures = [];
         if (document.documentElement.scrollWidth > innerWidth)
           failures.push("overflow");
-        for (const el of document.querySelectorAll(
-          ".revPage button,.revPage input,.revPage select,.revPage textarea",
-        )) {
-          const { width, height } = el.getBoundingClientRect();
-          if (width && (height < 44 || width < 44)) failures.push(el.outerHTML);
-        }
         return failures;
-      }, xl);
+      }, comfortable);
+      await checkTargets(page.locator(".revPage :is(button,input,select,textarea)"));
       expect(issues).toEqual([]);
     }
     if (process.env.FILE_SHOTS && ["history", "start"].includes(name))

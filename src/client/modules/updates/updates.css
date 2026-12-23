@@ -30,7 +30,7 @@
 }
 .frame .updates :is(select, textarea, input, summary, button, a) {
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control);
   max-width: 100%;
   align-content: center;
   white-space: normal;
@@ -108,7 +108,7 @@
   border: 2px solid var(--text-link);
 }
 .updates .phoneAction button {
-  min-height: 48px;
+  min-height: var(--main-action);
 }
 .updates progress {
   accent-color: var(--text-link);

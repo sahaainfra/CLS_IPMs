@@ -145,7 +145,7 @@
   border-radius: 0 0 10px 10px;
 }
 .mediaBubble button {
-  min-height: 44px;
+  min-height: var(--control);
   max-width: 100%;
   white-space: normal;
   display: flex;

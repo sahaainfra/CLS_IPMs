@@ -176,7 +176,7 @@
   text-align: right;
 }
 .register summary {
-  min-height: 44px;
+  min-height: var(--control);
   padding: 12px 0;
   cursor: pointer;
 }
@@ -230,6 +230,6 @@
     justify-content: center;
   }
   .phoneReport .downloads button {
-    min-height: 44px;
+    min-height: var(--control);
   }
 }

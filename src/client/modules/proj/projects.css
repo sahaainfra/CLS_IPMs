@@ -23,7 +23,7 @@
 .projHome button,
 .projPage :is(button, input, select) {
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control);
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -191,7 +191,7 @@
 }
 .projPage .projEditor button.primary,
 .projPage .projCard {
-  min-height: 48px;
+  min-height: var(--control);
 }
 .projPage .projCard {
   text-align: left;
@@ -253,7 +253,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--control);
   cursor: pointer;
 }
 .projPage .projCheck input {

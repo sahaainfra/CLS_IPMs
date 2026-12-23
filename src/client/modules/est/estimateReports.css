@@ -4,7 +4,7 @@
   max-width: 100%;
 }
 .frame .estimateReports .reportSwitch button {
-  min-height: 44px;
+  min-height: var(--control);
   padding-inline: var(--panel-inset);
 }
 .estimateReports .reportActions,
@@ -40,7 +40,7 @@
   min-width: 0;
 }
 .estimateReports :is(select, button, summary, .reportCheck) {
-  min-height: 44px;
+  min-height: var(--control);
 }
 .estimateReports .reportCheck {
   cursor: pointer;

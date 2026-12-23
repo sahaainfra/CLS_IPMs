@@ -11,10 +11,10 @@ everySize("Item Master registers", async (page, w) => {
   await projectSession(page, "gopal.r");
   const book = page.locator(".mdmBook");
   async function check() {
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((el, b) => el.classList.toggle("xl", b), xl);
+        .evaluate((el, b) => el.classList.toggle("comfortable", b), comfortable);
       await noOverflow(page);
       await bigEnough(page);
     }
@@ -72,10 +72,10 @@ everySize("Item and partner records", async (page, w) => {
     book.getByRole("button", { name, exact: true }).first();
   async function shot(n, key, fullPage = false) {
     await page.evaluate(() => document.fonts.ready);
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+        .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
       await noOverflow(page);
       await bigEnough(page);
     }
@@ -178,10 +178,10 @@ everySize("Category and GST masters", async (page, w) => {
   await projectSession(page, "gopal.r");
   const book = page.locator(".mdmBook");
   const shot = async (n, name) => {
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+        .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
       await noOverflow(page);
       await bigEnough(page);
     }

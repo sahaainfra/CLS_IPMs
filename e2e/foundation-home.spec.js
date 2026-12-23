@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { usePersonalServer } from "./personal-fixture";
 import { everySize } from "./admin-checks";
 import { expect } from "@playwright/test";
@@ -29,19 +30,14 @@ everySize("Personal home", async (page, w) => {
   page.off("request", watch);
   async function check(name) {
     await page.evaluate(() => document.fonts.ready);
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       const errors = await page.evaluate((x) => {
-        document.querySelector(".frame").classList.toggle("xl", x);
+        document.querySelector(".frame").classList.toggle("comfortable", x);
         const problems =
           document.documentElement.scrollWidth > innerWidth ? ["overflow"] : [];
-        for (const el of document.querySelectorAll(
-          ".stats button,.workRow,.worklist .chips button",
-        )) {
-          const { width, height } = el.getBoundingClientRect();
-          if (width && (width < 44 || height < 44)) problems.push(el.innerText);
-        }
         return problems;
-      }, xl);
+      }, comfortable);
+      await checkTargets(page.locator(".stats button,.workRow,.worklist .chips button"));
       expect(errors).toEqual([]);
     }
     if (process.env.HOME_SHOTS)

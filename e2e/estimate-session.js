@@ -16,10 +16,10 @@ export async function estimateSession(page, w) {
   async function open(name, path, label) {
     await page.goto("/#/" + path);
     await expect(root).toContainText(label);
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+        .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
       await noOverflow(page);
       await bigEnough(page);
     }

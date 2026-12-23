@@ -173,7 +173,7 @@
   margin: 0;
 }
 .msDialog .proofs > button {
-  min-height: 48px;
+  min-height: var(--control);
   width: 100%;
 }
 .msExposure {

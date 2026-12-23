@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { everySize } from "./admin-checks";
 import { expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -38,13 +39,13 @@ everySize("approval protocol", async (page, w) => {
   await expect(protocol.locator(".wfSteps li")).toHaveCount(4);
   await expect(protocol.locator(".wfWaiting")).toContainText("Ramesh P");
   await page.evaluate(() => document.fonts.ready);
-  await page.locator(".frame").evaluate((el) => el.classList.add("xl"));
+  await page.locator(".frame").evaluate((el) => el.classList.add("comfortable"));
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBeTruthy();
-  await page.locator(".frame").evaluate((el) => el.classList.remove("xl"));
+  await page.locator(".frame").evaluate((el) => el.classList.remove("comfortable"));
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -62,7 +63,7 @@ everySize("approval protocol", async (page, w) => {
     await page.evaluate(() => window.scrollTo(0, 0));
   }
   const send = protocol.getByRole("button", { name: "Send back" });
-  expect((await send.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await checkTargets(send);
   await send.click();
   const sheet = page.getByRole("dialog");
   await sheet.locator("textarea").fill("no");

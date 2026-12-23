@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { expect } from "@playwright/test";
 import { sitePhoto } from "../seeds/demo/site-photo.js";
 import { readFileSync } from "node:fs";
@@ -22,9 +23,9 @@ everySize("record files", async (page, width) => {
   const sheet = page.getByRole("dialog");
   async function check(name) {
     await page.evaluate(() => document.fonts.ready);
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       const errors = await view.evaluate((el, x) => {
-        document.querySelector(".frame").classList.toggle("xl", x);
+        document.querySelector(".frame").classList.toggle("comfortable", x);
         const issues =
           document.documentElement.scrollWidth > innerWidth ? ["overflow"] : [];
         for (const target of el.querySelectorAll(
@@ -33,14 +34,13 @@ everySize("record files", async (page, width) => {
           const { width, height } = target.getBoundingClientRect();
           if (
             width &&
-            (width < 44 ||
-              height < 44 ||
-              target.scrollWidth > target.clientWidth + 2)
+            (target.scrollWidth > target.clientWidth + 2)
           )
             issues.push([target.outerHTML.slice(0, 100), width, height]);
         }
         return issues;
-      }, xl);
+      }, comfortable);
+      await checkTargets(view.locator("button,input,select,summary,a"),name);
       expect.soft(errors, name).toEqual([]);
     }
     if (process.env.FOUNDATION_SHOTS && ["files", "preview"].includes(name))

@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { test, expect } from "@playwright/test";
 test("workdesk routes, arrow keys and status chips", async ({ page }) => {
   await page.goto("/src/client/platform/shell/#/ui/workdesk-kit");
@@ -22,22 +23,21 @@ everySize("Workdesk kit", async (page, width) => {
   const rows = page.locator(".workRow");
   await expect(rows.first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  for (const xl of [false, true]) {
+  for (const comfortable of [false, true]) {
     const issues = await page.evaluate((x) => {
-      document.querySelector(".frame").classList.toggle("xl", x);
+      document.querySelector(".frame").classList.toggle("comfortable", x);
       return [
         document.documentElement.scrollWidth > innerWidth,
         ...Array.from(document.querySelectorAll(".content button"))
           .filter(
             (b) =>
               b.offsetWidth &&
-              (b.offsetWidth < 44 ||
-                b.offsetHeight < 44 ||
-                b.scrollWidth > b.clientWidth + 1),
+              (b.scrollWidth > b.clientWidth + 1),
           )
           .map((b) => b.textContent),
       ];
-    }, xl);
+    }, comfortable);
+    await checkTargets(page.locator(".content button"));
     expect(issues).toEqual([false]);
     await rows.first().focus();
     await page.keyboard.press("ArrowDown");
@@ -71,7 +71,7 @@ everySize("Workdesk kit", async (page, width) => {
     }
   }
   await page.evaluate(() =>
-    document.querySelector(".frame").classList.remove("xl"),
+    document.querySelector(".frame").classList.remove("comfortable"),
   );
 });
 async function authenticate(page, user) {

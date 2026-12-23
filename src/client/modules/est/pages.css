@@ -57,7 +57,7 @@
   min-height: 48px;
 }
 .estPages :is(button, input, textarea, select, summary) {
-  min-height: 44px;
+  min-height: var(--control);
   max-width: 100%;
   line-height: 1.35;
   white-space: normal;

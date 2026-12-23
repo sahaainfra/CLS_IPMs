@@ -12,10 +12,10 @@ everySize("Item Master reports", async (page, w) => {
   const rows = book.locator(".registerRow");
   await expect(rows).toHaveCount(10);
   await expect(book.locator(".reportTiles strong").first()).toHaveText("3,980");
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+      .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
     await noOverflow(page);
     await bigEnough(page);
   }

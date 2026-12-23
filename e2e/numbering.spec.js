@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { expect } from "@playwright/test";
 import { parseEnv } from "node:util";
 import { readFileSync } from "node:fs";
@@ -23,19 +24,17 @@ everySize("number series", async (page, width) => {
   await expect(card).toContainText("CEM-00020");
   async function capture(name) {
     await page.evaluate(() => document.fonts.ready);
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       expect(
         await card.evaluate((node, x) => {
-          document.querySelector(".frame").classList.toggle("xl", x);
+          document.querySelector(".frame").classList.toggle("comfortable", x);
           return (
             document.documentElement.scrollWidth <= innerWidth &&
-            node.scrollWidth <= node.clientWidth &&
-            [...node.querySelectorAll("select,button")].every(
-              (el) => el.offsetHeight >= 44 && el.offsetWidth >= 44,
-            )
+            node.scrollWidth <= node.clientWidth
           );
-        }, xl),
+        }, comfortable),
       ).toBe(true);
+      await checkTargets(card.locator("select,button"));
     }
     if (process.env.NUMBER_SHOTS)
       await page.screenshot({

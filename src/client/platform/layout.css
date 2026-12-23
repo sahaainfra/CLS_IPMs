@@ -1,12 +1,73 @@
+/* Narrow and coarse-pointer screens use a 44px target around the painted control. */
 :root {
-  --page-inset: clamp(12px, 1.65vw, 20px);
-  --section-gap: 10px;
-  --panel-inset: 12px;
+  --control: 36px;
+  --small-control: 32px;
+  --main-action: 40px;
+  --touch: 44px;
+  --top-height: 48px;
+  --header-height: 40px;
+  --title-size: 17px;
+  --section-size: 14px;
+  --body-size: 13px;
+  --detail-size: 11.5px;
+  --input-size: 16px;
+  --figure-height: 46px;
+  --figure-count: 3;
+  --list-height: 56px;
+  --section-gap: 6px;
+  --panel-inset: 8px;
+  --page-inset: 8px;
+  --corner: 8px;
+  --rail-width: 224px;
+  --nav-height: 44px;
 }
-@media (max-width: 767px) {
+.frame.comfortable {
+  --control: 44px;
+  --small-control: 40px;
+  --main-action: 48px;
+  --top-height: 52px;
+  --header-height: 48px;
+  --title-size: 19px;
+  --section-size: 16px;
+  --body-size: 15px;
+  --detail-size: 13px;
+  --figure-height: 58px;
+  --figure-count: 2;
+  --list-height: 72px;
+  --section-gap: 8px;
+  --panel-inset: 10px;
+  --page-inset: 10px;
+  --corner: 10px;
+  --rail-width: 248px;
+  --nav-height: 52px;
+}
+@media (min-width: 1024px) and (not (pointer: coarse)) {
   :root {
+    --control: 32px;
+    --small-control: 28px;
+    --touch: 0px;
+    --top-height: 44px;
+    --title-size: 18px;
+    --input-size: var(--body-size);
+    --detail-size: 12px;
+    --figure-height: 54px;
+    --list-height: 36px;
     --section-gap: 8px;
     --panel-inset: 10px;
+    --page-inset: 14px;
+    --nav-height: 32px;
+  }
+  .frame.comfortable {
+    --control: 40px;
+    --small-control: 36px;
+    --input-size: var(--body-size);
+    --title-size: 20px;
+    --figure-height: 64px;
+    --list-height: 44px;
+    --section-gap: 10px;
+    --panel-inset: 14px;
+    --page-inset: 16px;
+    --nav-height: 38px;
   }
 }
 .productName {

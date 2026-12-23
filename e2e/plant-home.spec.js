@@ -5,10 +5,10 @@ import { usePersonalServer } from "./personal-fixture";
 usePersonalServer();
 async function review(page, w, key) {
   await page.evaluate(() => window.scrollTo(0, 0));
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((node, large) => node.classList.toggle("xl", large), xl);
+      .evaluate((node, large) => node.classList.toggle("comfortable", large), comfortable);
     await noOverflow(page);
     await bigEnough(page);
     const clipped = await page

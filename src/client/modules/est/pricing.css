@@ -27,7 +27,7 @@
   gap: var(--section-gap);
   cursor: pointer;
   justify-content: space-between;
-  min-height: 44px;
+  min-height: var(--control);
   min-width: 44px;
 }
 .estPages summary:before {
