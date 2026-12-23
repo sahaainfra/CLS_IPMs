@@ -15,6 +15,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: PDF text tool used by a unit test
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Unit and browser tests
