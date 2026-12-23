@@ -1,3 +1,4 @@
+import { passwordCheck } from "./loginLimits.js";
 import {directoryPage,requiresMfa} from "./directory.js";
 import { accountPage, roleRows, saveProfile, scope } from "./account.js";
 import { iamHome } from "./home.js";
@@ -185,7 +186,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
     if (["send", "login", "forgot"].includes(action)) {
       const limited =
         throttle("ip:" + req.ip, action === "login" ? 100 : 50) ||
-        throttle("login:" + (uid || login), action === "login" ? 20 : 6);
+        (action !== "login" && throttle("login:" + (uid || login), 6));
       if (limited)
         return action === "forgot" ? ok : fail(429, "Try again later");
     }
@@ -278,44 +279,20 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
         },
       };
     }
-    function challengeFailure() {
-      const left = randomInt(2, 10),
-        right = randomInt(1, 10);
-      const proof = crypto.seal(
-        JSON.stringify({
-          login,
-          answer: String(left + right),
-          until: time + 5 * minute,
-        }),
-      );
-      return {
-        ...invalid,
-        details: { captcha: { question: left + " + " + right, proof } },
-      };
+    function checkPassword() {
+      return passwordCheck({
+        db, run, crypto, login, time, invalid, locked,
+        address: req.ip,
+        account: user ? "id:" + user.id : "unknown:" + login,
+        verify: {
+          captcha: body.captcha,
+          answer: body.answer,
+          password: () => matches(body.password, user?.password_hash ?? dummy) && !!user,
+        },
+        audit: user ? event : () => {},
+      });
     }
-    function solved() {
-      try {
-        const data = JSON.parse(crypto.open(body.captcha));
-        return (
-          data.login === login &&
-          data.until > time &&
-          data.answer === body.answer
-        );
-      } catch {
-        return false;
-      }
-    }
-    if (!user) {
-      if (action === "login") {
-        matches(body.password, dummy);
-        const count = get(
-          "SELECT hits FROM iam_limits WHERE id=?",
-          digest("login:login:" + login),
-        );
-        if (count?.hits >= 3) return challengeFailure();
-      }
-      return invalid;
-    }
+    if (!user) return action === "login" ? checkPassword() : invalid;
     function update(fields) {
       const assignments = Object.keys(fields)
         .map((k) => k + "=?")
@@ -344,7 +321,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       });
       event(attempts >= 5 ? "lock" : "failed", { action, attempts });
       if (attempts >= 5) return locked(15);
-      return action === "login" && attempts >= 3 ? challengeFailure() : invalid;
+      return invalid;
     }
     const opts = securityCookies(config);
     if (action === "logout") {
@@ -410,15 +387,13 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       return true;
     }
     switch (action) {
-      case "login":
-        if (!matches(body.password, user.password_hash)) return wrong();
-        if (user.attempts >= 3 && !solved()) {
-          event("failed", { action, captcha: true });
-          return challengeFailure();
-        }
+      case "login": {
+        const failure = checkPassword();
+        if (failure) return failure;
         if (!user.totp && mandatory())
           return sendOtp(user.mobile ? "sms" : "email", true, !!body.remember);
         return second();
+      }
       case "verify": {
         if (challenge.purpose === "otp") {
           if (!challenge.proof.startsWith("{")) return invalid;

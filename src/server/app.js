@@ -1,3 +1,5 @@
+import { mountBuiltApp } from "./platform/http/builtApp.js";
+import { trackFailures } from "./platform/http/errors.js";
 import {withPlan} from "./modules/plan/service.js";
 import {withBudget} from "./modules/bud/service.js";
 import {withProjects} from "./modules/proj/provision.js";
@@ -22,17 +24,20 @@ export function createApp(input) {
   const deps = withUpdates(withOps(withAgentic(withPay(withHr(withAccess(withSetup(withDemoRevisions(withMdm(withPlant(withRmc(withEst(withProjects(withBudget(withPlan(input)))))))))))))));
   deps.authKey=authKey(input.config);
   const app = express();
+  app.set("trust proxy", input.config.trustProxy ?? false);
   app.use(helmet());
   app.use((req, res, next) => {
     req.id = randomUUID();
     res.set("X-Request-Id", req.id);
     next();
   });
+  app.use(trackFailures);
   app.use(express.json({ limit: "1mb" }));
   app.use(actorMiddleware(deps));
   const api = express.Router();
   for (const module of registry) module.mount(api, deps);
   app.use("/api/v1", api);
+  mountBuiltApp(app,input.config);
   app.use((req, res, next) =>
     next(Object.assign(Error("Not found"), { status: 404 })),
   );
@@ -52,6 +57,7 @@ export function createApp(input) {
       503: "DB_UNAVAILABLE",
     };
     const status = codes[err.status] ? err.status : 500;
+    if (status === 500) res.locals.failure = err;
     const message =
       {
         400: "Invalid JSON",
@@ -66,8 +72,8 @@ export function createApp(input) {
         message,
         details: {
           requestId: req.id,
-          ...err.iamDetails,
-          ...(err.fieldErrors ? { fields: err.fieldErrors } : {}),
+          ...(status === 500 ? {} : err.iamDetails),
+          ...(status !== 500 && err.fieldErrors ? { fields: err.fieldErrors } : {}),
         },
       },
     });
