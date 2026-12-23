@@ -21,6 +21,7 @@ import { CaptureRecord, PhotoDetail } from "../workdesk/CaptureRecord";
 import { useServerData, useSearch, useFavourites } from "./useNavigation";
 import { api } from "../api/client";
 import { workdeskPage } from "../../modules/ui";
+import { LayoutPicker } from "../workdesk/LayoutPicker";
 import { usePreferences } from "../workdesk/usePreferences";
 import { ApiState, FieldError } from "../workdesk/ApiState";
 import { useModuleHome, workRow } from "../workdesk/useModuleHome";
@@ -214,7 +215,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     update,
     error: prefError,
   } = usePreferences(key, syncPreferences, person[0]);
-  const xl = prefs.textSize === "xl";
+  const comfortable = prefs.textSize === "xl" || prefs.density === "comfortable";
   const [visits, saveVisits] = useLocalState(key + "visits", {});
   const [starred, star] = useLocalState(key + "stars", favorites);
   const [scanBar, changeBar] = useLocalState(key + "scanBar", false);
@@ -254,6 +255,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     dashboardPage ? path : "shell",
   );
   const text = homeText(actor?.language);
+  const layoutPicker = <LayoutPicker {...{ comfortable, update }} error={prefError} t={text} />;
   function follow(link) {
     const url = new URL(link, location.origin);
     if (url.origin !== location.origin) return;
@@ -598,7 +600,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     if(actor && path==="/payroll/my-payslips")return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><Slips {...{actor,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && payPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayPages key={path+scope} {...{actor,route,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && operationsPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><OpsPages key={key+path+scope+route.id} {...{actor,route,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><UpdatePages key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><UpdatePages layoutPicker={layoutPicker} key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && ["/my-day","/agentic"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><PersonalWork key={key+path+scope} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(path==="/my-day" && new URLSearchParams(location.search).get("attendanceDemo")!=="on") return <h1>My Day</h1>;
     if (path === "/my-day")
@@ -862,9 +864,8 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       className={
         "frame " +
         (collapsed ? "compact " : "") +
-        (xl ? "xl " : "") +
         (scanLayout ? "scanLayout " : "") +
-        (prefs.density === "comfortable" ? "comfortable " : "") +
+        (comfortable ? "comfortable " : "") +
         (path === chat ? "chatting" : "")
       }
     >
@@ -1009,15 +1010,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
                   </select>
                 </label>
               )}
-              <button
-                aria-pressed={xl}
-                aria-describedby={
-                  prefError?.fields?.textSize ? "textSize-error" : undefined
-                }
-                onClick={() => update({ textSize: xl ? "normal" : "xl" })}
-              >
-                {text("Text size XL")}
-              </button>
+              {layoutPicker}
               {actor && menu?.scan && (
                 <button
                   className="phone"
@@ -1027,23 +1020,8 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
                   {text("Center Scan on phone")}
                 </button>
               )}
-              <FieldError name="textSize" error={prefError} t={text} />
               {syncPreferences && (
                 <>
-                  <label>
-                    {text("Spacing")}{" "}
-                    <select
-                      value={prefs.density}
-                      aria-describedby={
-                        prefError?.fields?.density ? "density-error" : undefined
-                      }
-                      onChange={(e) => update({ density: e.target.value })}
-                    >
-                      <option value="compact">{text("Compact")}</option>
-                      <option value="comfortable">{text("Comfortable")}</option>
-                    </select>
-                  </label>
-                  <FieldError name="density" error={prefError} t={text} />
                   <FieldError name="openGroups" error={prefError} t={text} />
                   {prefError?.state !== "invalid" && (
                     <ApiState error={prefError} t={text} />

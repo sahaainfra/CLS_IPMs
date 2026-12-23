@@ -217,13 +217,6 @@
     margin-top: var(--section-gap);
   }
 }
-.frame.comfortable {
-  --panel-inset: 16px;
-  --section-gap: 14px;
-}
-.frame.comfortable .workRow {
-  padding-block: var(--panel-inset);
-}
 .status.Waiting {
   background: var(--bg-nav-active);
   color: var(--muted);
@@ -251,4 +244,57 @@
     padding-bottom: var(--section-gap);
     bottom: var(--bottom);
   }
+}
+
+.frame .layoutPicker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  gap: var(--section-gap);
+  border: 0;
+  padding: 0;
+  margin: var(--section-gap) 0;
+}
+.layoutPicker legend {
+  font-weight: 700;
+  padding: 0 0 var(--section-gap);
+}
+.frame .layoutPicker label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: var(--panel-inset);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--corner, 8px);
+  cursor: pointer;
+}
+.layoutPicker label:has(:checked) {
+  background: var(--bg-selected);
+  border-color: var(--text-link);
+}
+.frame .layoutPicker input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--text-link);
+}
+.layoutPicker small,
+.rowSample {
+  grid-column: 1/-1;
+}
+.rowSample {
+  --line-gap: 7px;
+  height: 36px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--brand-primary) 0 3px,
+    transparent 3px var(--line-gap)
+  );
+}
+.layoutPicker label:last-of-type .rowSample {
+  --line-gap: 12px;
 }

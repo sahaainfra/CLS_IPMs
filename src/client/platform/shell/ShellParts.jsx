@@ -264,7 +264,7 @@ export function Navigation({
         <div className="links">
           <button onClick={() => open("Account")}>
             <Settings />
-            {t("Settings and text size")}
+            {t("Settings and layout")}
           </button>
           <button onClick={() => open("Help")}>
             <CircleHelp />

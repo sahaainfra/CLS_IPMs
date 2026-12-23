@@ -92,25 +92,35 @@ test("kit reads signed-in data, stores choices and displays field errors", async
     await page.locator("[title=Account]").click();
   else {
     await page.locator(".drawerToggle").click();
-    await page.getByText("Settings and text size").click();
+    await page.getByText("Settings and layout").click();
   }
-  const select = page.getByLabel("Spacing");
-  await select.evaluate((el) => el.add(new Option("Invalid", "bad")));
+  const group = page.getByRole("group", { name: "Layout" });
+  await expect(group.getByRole("radio")).toHaveCount(2);
+  const choice = group.getByRole("radio", { name: "Comfortable" });
+  await choice.evaluate((el) => (el.value = "bad"));
   const answer = page.waitForResponse(
     (r) =>
       r.request().method() === "PATCH" && r.url().endsWith("/ui/preferences"),
   );
-  await select.selectOption("bad");
+  await choice.click();
   expect((await answer).status()).toBe(422);
-  await expect(select).toHaveAccessibleDescription(
+  await expect(choice).not.toBeChecked();
+  await expect(group).toHaveAccessibleDescription(
     "Choose compact or comfortable spacing.",
   );
   const saved = page.waitForResponse(
     (r) =>
       r.request().method() === "PATCH" && r.url().endsWith("/ui/preferences"),
   );
-  await select.selectOption("comfortable");
-  expect((await saved).ok()).toBeTruthy();
+  await choice.evaluate((el) => (el.value = "comfortable"));
+  await choice.check();
+  await expect(page.locator(".frame")).toHaveClass(/comfortable/);
+  const response = await saved;
+  expect(response.ok()).toBeTruthy();
+  expect(response.request().postDataJSON()).toMatchObject({
+    density: "comfortable",
+    textSize: "normal",
+  });
   await page.reload();
   await expect(page.locator(".frame")).toHaveClass(/comfortable/);
 });
@@ -120,4 +130,38 @@ test("kit displays a scoped server denial", async ({ page }) => {
   await page.goto("/#/ui/workdesk-kit?project=OUTSIDE");
   expect((await result).status()).toBe(403);
   await expect(page.getByRole("alert")).toHaveText("No permission");
+});
+
+test("legacy XL and device-only choices stay with their owner", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("cls:0:xl", "true"));
+  await page.goto(base + "/ui/workdesk-kit");
+  const frame = page.locator(".frame");
+  await expect(frame).toHaveClass(/comfortable/);
+  const open = async () => {
+    if (page.viewportSize().width >= 1024)
+      await page.locator("[title=Account]").click();
+    else {
+      await page.locator(".drawerToggle").click();
+      await page.getByText("Settings and layout").click();
+    }
+  };
+  await open();
+  await page.getByRole("radio", { name: "Compact" }).check();
+  await expect(frame).not.toHaveClass(/comfortable/);
+  expect(
+    await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("cls:0:preferences")),
+    ),
+  ).toMatchObject({
+    density: "compact",
+    textSize: "normal",
+  });
+  await page.reload();
+  await expect(frame).not.toHaveClass(/comfortable/);
+  await open();
+  await page.getByRole("radio", { name: "Comfortable" }).check();
+  await page.getByLabel("Demo role").selectOption("1");
+  await expect(frame).not.toHaveClass(/comfortable/);
 });

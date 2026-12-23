@@ -15,12 +15,6 @@ body {
   min-height: 100dvh;
   overflow-wrap: anywhere;
 }
-.frame.xl {
-  font-size: 1.12rem;
-}
-html:has(.frame.xl) {
-  font-size: 125%;
-}
 .frame button,
 .frame input,
 .frame select {

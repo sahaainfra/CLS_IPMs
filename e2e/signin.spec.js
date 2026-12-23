@@ -65,7 +65,7 @@ test("sign in, enrol and save backup codes", async ({ page }, info) => {
       await page.locator("[title=Account]").click();
     else {
       await page.locator(".drawerToggle").click();
-      await page.getByText("Settings and text size").click();
+      await page.getByText("Settings and layout").click();
     }
   }
   await account();

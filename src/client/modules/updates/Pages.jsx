@@ -240,6 +240,7 @@ function Profile(props) {
             {who?.designation} · {who?.department.join(" · ")}
           </div>
         </div>
+        {self && props.layoutPicker}
         {!self && (
           <button onClick={() => jump("/me", scope)}>
             {t("Viewing as manager")} · {t("My profile")}

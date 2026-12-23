@@ -30,7 +30,7 @@ test("menu, search, navigation and roles", async ({ page }) => {
     if (desktop) await page.locator("[title=Account]").click();
     else {
       await page.locator(".drawerToggle").click();
-      await page.getByText("Settings and text size").click();
+      await page.getByText("Settings and layout").click();
     }
     await page.locator("dialog select").selectOption(String(role));
     await page.keyboard.press("Escape");
@@ -223,7 +223,7 @@ everySize("Phone navigation", async (page, w) => {
   await expect(page.locator(".summary")).toBeVisible();
   await bar.last().click();
   await expect(dialog.locator(".chips")).toContainText(/My work/i);
-  await dialog.getByText("Settings and text size").click();
+  await dialog.getByText("Settings and layout").click();
   await dialog.getByText("Center Scan on phone").click();
   await check("settings");
   await page.keyboard.press("Escape");
