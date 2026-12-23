@@ -22,6 +22,7 @@ export function createApp(input) {
   const deps = withUpdates(withOps(withAgentic(withPay(withHr(withAccess(withSetup(withDemoRevisions(withMdm(withPlant(withRmc(withEst(withProjects(withBudget(withPlan(input)))))))))))))));
   deps.authKey=authKey(input.config);
   const app = express();
+  app.set("trust proxy", input.config.trustProxy ?? false);
   app.use(helmet());
   app.use((req, res, next) => {
     req.id = randomUUID();

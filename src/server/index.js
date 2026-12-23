@@ -5,12 +5,12 @@ import {scheduledUpdates} from "./modules/updates/index.js";
 import { mkdtempDisposableSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadConfig } from "./platform/config/index.js";
+import { serverConfig } from "./platform/config/index.js";
 import { openDatabase, migrateUp } from "./platform/db/index.js";
 import { createApp } from "./app.js";
 import { seedDemo } from "../../seeds/demo/index.js";
 import { once } from "node:events";
-const config = loadConfig();
+const config = serverConfig();
 if (config.mode === "test" && config.path === ":memory:") {
   const folder = mkdtempDisposableSync(join(tmpdir(), "cls-test-files-"));
   config.fileRoot = folder.path;
@@ -23,7 +23,7 @@ try {
   if(config.mode!=="test"){const tick=()=>{try{scheduledMilestones({db,config})}catch(error){console.error("Milestone review failed",error.message)}try{scheduledRates({db,config})}catch(error){console.error("Monthly machine rates failed",error.message)}try{scheduledOps({db,config})}catch(error){console.error("IT operations failed",error.message)}try{scheduledUpdates({db,config})}catch(error){console.error("Monthly and leave updates failed",error.message)}}; tick();setInterval(tick,60000).unref()}
   const server = createApp({ db, config }).listen(
     config.port,
-    config.demo ? "127.0.0.1" : undefined,
+    config.host,
   );
   await once(server, "listening");
   console.log("CLS API listening on port", config.port);
