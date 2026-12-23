@@ -1,3 +1,5 @@
+import Reports, { budgetFile } from "./Reports";
+import { revLabel } from "./revisions";
 import { Comparison, Approval, Effect, Reasons } from "./Approval";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
@@ -5,7 +7,7 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { WorkList } from "../../platform/workdesk/WorkList";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { DownloadButtons } from "../../platform/print/DownloadButtons";
-import { reportDocument } from "../../platform/print/reportDocument";
+
 import { currency as money } from "./home/homeConfig";
 import { Pending, translate, Chain, Switch } from "./common";
 import { Facts, pct } from "./Components";
@@ -20,47 +22,21 @@ const types = {
   VARIATION: "Revision from a variation",
 };
 function Print({ d, ctx }) {
-  const report = async (format) => {
-    const data = await api(
-      "bud/budgets/" + (format === "print" ? d.id + "/print" : format),
-      { project: d.projectId, query: { id: d.id } },
-    );
-    return reportDocument({
-      key: "bud-dashboard",
-      chain: "projects",
-      company: { name: ctx.actor.companyName },
-      title: "Budget · " + d.reference,
-      period: d.details.start + " – " + d.details.end,
+  const report = async () => {
+    const query = { version: d.id };
+    const data = await api("bud/reports/summary", {
       project: d.projectId,
-      filters: d.reference,
-      user: ctx.actor,
-      approved: d.state === "APPROVED",
-      docType: d.protocol ? "BUD_BUDGET" : undefined,
-      docId: d.protocol ? d.id : undefined,
-      columns: [
-        { key: "name", label: "Version", width: 30 },
-        { key: "sale", label: "Contract", type: "money", width: 25 },
-        { key: "cost", label: "Cost", type: "money", width: 25 },
-        { key: "margin", label: "Margin", type: "money", width: 20 },
-      ],
-      rows: [
-        {
-          name: data.reference,
-          sale: data.margin.salePaise / 100,
-          cost: data.amountPaise / 100,
-          margin: data.margin.marginPaise / 100,
-        },
-      ],
-      notes: d.reason,
+      query,
     });
+    return budgetFile(data, ctx.actor, d.projectId, query);
   };
   return (
     <>
       {d.rights["budget.print"] && (
-        <DownloadButtons report={() => report("print")} formats={["pdf"]} />
+        <DownloadButtons report={() => report()} formats={["pdf"]} />
       )}
       {d.rights["budget.export"] && (
-        <DownloadButtons report={() => report("export")} formats={["xlsx"]} />
+        <DownloadButtons report={() => report()} formats={["xlsx"]} />
       )}
     </>
   );
@@ -85,7 +61,7 @@ function Register({ rows, ctx }) {
         d.reference +
         " · " +
         (d.margin
-          ? "Rev " + d.revision + (d.revision ? " Revised" : " Original")
+          ? revLabel(d) + (d.revision ? " Revised" : " Original")
           : types[d.kind]),
       date: d.projectId,
       meta: (
@@ -370,6 +346,7 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
     });
   }
   const ctx = {
+    checks: list.data.checks,
     hasPath,
     print: (r) => <Print d={r} ctx={{ actor }} />,
     scope,
@@ -408,7 +385,9 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
         />
       )}
       {err && <p role="alert">{err}</p>}
-      {page === "generate" ? (
+      {page === "reports" ? (
+        <Reports key={scope} ctx={ctx} />
+      ) : page === "generate" ? (
         <Generate ctx={ctx} />
       ) : compareMode ? (
         <Comparison ctx={ctx} docs={single} />
@@ -421,7 +400,8 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
       ) : d ? (
         <>
           <h2>
-            {d.reference} · {t(d.label)}
+            {d.reference} · {d.margin && revLabel(d) + " · "}
+            {t(d.label)}
           </h2>
           <StepBar
             steps={["Prepare", "Check", "Approve", "Locked"]}
@@ -442,11 +422,10 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
             </>
           )}
           <Approval d={d} ctx={ctx} />
-          <Chain protocol={d.protocol} t={t} />
           {d.canSubmit &&
             (d.state === "RETURNED" && d.margin ? (
               <button onClick={() => write("budgets/" + d.id + "/reopen", {})}>
-                Reopen for correction
+                Fix and resend · Reopen for correction
               </button>
             ) : (
               <button onClick={() => submit(d).catch((e) => fail(e.message))}>
@@ -463,6 +442,7 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
                 "generate",
                 "changes",
                 "change",
+                "reports",
                 "ledger",
                 "check-settings",
                 "dept-budgets",

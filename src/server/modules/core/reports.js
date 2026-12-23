@@ -1,3 +1,5 @@
+import {budgetReport,budgetSignoff} from "../bud/reports.js";
+import {budgetPermissions} from "../bud/catalog.js";
 import {projectPermissions} from "../proj/reportCatalog.js";
 import {projectReport} from "../proj/reports.js";
 import {estimatePermissions,catalog as estimateCatalog,permitted as mayReport} from "../est/reportCatalog.js";
@@ -82,7 +84,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...projectPermissions,"bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
+export const reportPermissions = {...budgetPermissions,...projectPermissions,"bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -196,6 +198,11 @@ export function reports(deps, actor) {
       422,
       "Invalid row count or filters",
     );
+    const bud=Object.hasOwn(budgetPermissions,reportKey)?budgetReport(deps,actor,reportKey.slice(4),{...filters,projectId:project||"all"},extension):null;
+    if(bud){
+      check(filters.digest===bud.digest&&rowCount===bud.rows.length,409,"Report changed, refresh before printing");
+      check(docId===bud.single?.docId&&docType===bud.single?.docType,403,"Report approval mismatch");
+    }
     const proj = Object.hasOwn(projectPermissions,reportKey)?projectReport(deps,actor,reportKey,{...filters,projectId:project||"all"},extension):null;
     if(proj){
       check(filters.digest===proj.digest && rowCount===proj.rows.length+proj.micro.length,409,"Report changed, refresh before printing");
@@ -281,7 +288,7 @@ export function reports(deps, actor) {
       let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
-          (project || estimate?.single) && (estimate?.single || proj?.single || pay || rowCount === 1),
+          (project || estimate?.single) && (bud?.single || estimate?.single || proj?.single || pay || rowCount === 1),
           422,
           "A single document needs one project and row",
         );
@@ -294,7 +301,7 @@ export function reports(deps, actor) {
         check(history.projectId === (estimate?.single?.projectId||project), 403, "Document outside project");
       }
       const chain = applyVersions(deps, actor, chains(db, companyId))[
-        proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample", "proj-boq"].includes(reportKey)
+        bud?bud.chain:proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample", "proj-boq"].includes(reportKey)
           ? "projects"
           : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
@@ -319,12 +326,15 @@ export function reports(deps, actor) {
         history={...history,approvedBy:[history.authorisedBy],authorisedBy:null};
       const designations=[...chain.designations];
       if(estimate?.projectAnalysis&&chain.roles[1]==="COMMGR")designations[1]="Project Manager";
+      if(bud&&history)history=budgetSignoff(history);
+      if(bud?.chain==="budget")designations.splice(0,3,"Project Control Engineer","Project Manager / Finance",history?.authorisedBy?.label||"Project Director / Director");
+      if(bud?.chain==="hobudget")designations.splice(0,3,"Accounts Officer","Finance Manager","Director");
       const signOff=estimate?estimateEntries(history,designations,estimate.projectAnalysis):reportEntries(
         { ...actor, designation:signoffTitle(db,companyId,userId,project,actor.designation),at: generatedAt },
         history,
         designations,
       );
-      if(plant||bplant||proj) {
+      if(plant||bplant||proj||bud) {
         for(const [i,box] of signOff.entries()){
           if(!history) Object.assign(box,{name:"",at:"",source:"role"});
           box.designation=chain.designations[i];

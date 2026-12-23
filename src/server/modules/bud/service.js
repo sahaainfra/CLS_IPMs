@@ -1,3 +1,4 @@
+import { syncRevision } from "./revisions.js";
 import { emit, eventTypes } from "../../platform/events/index.js";
 import { today } from "../updates/store.js";
 eventTypes.define("bud.overhead.allocated", { module: "bud", money: true });
@@ -151,6 +152,9 @@ export function describe(g, d) {
         "budget.print",
         "budget.export",
         "check.configure",
+        "check.view",
+        "check.use",
+        "ledger.view",
         "alloc.run",
       ].map((k) => [k, can(g.actor, "bud." + k, { projectId: g.projectId })]),
     ),
@@ -312,6 +316,7 @@ function saveLines(g, doc, lines, copyMap = null) {
     });
     if (copyMap) copyMap.set(l.id, saved);
   }
+  syncRevision(g, doc);
   return doc;
 }
 export function createBudgetService(g) {
@@ -357,18 +362,25 @@ export function createBudgetService(g) {
       "Choose the current approved budget",
     );
     const lines = effective(g, d);
+    const expected = b.expected ? Math.round(Number(b.expected) * 100) : null;
+    check(
+      expected == null || Number.isSafeInteger(expected),
+      422,
+      "Check expected change",
+    );
     const copyMap = new Map();
     const revision = saveLines(
       g,
       newDoc(
         g,
         "BUDGET",
-        { ...JSON.parse(d.payload), correction: false, reasonType },
+        { ...JSON.parse(d.payload), correction: false, reasonType, expected },
         sum(lines),
         b.reason,
         {
           parent: d.id,
-          revision: d.revision + 1,
+          revision:
+            Math.max(...documents(g, "BUDGET").map((x) => x.revision)) + 1,
           due: b.due,
         },
       ),
@@ -414,6 +426,7 @@ export function createBudgetService(g) {
       },
       d,
     );
+    syncRevision(g, own(g, d.id));
     return own(g, d.id);
   }
   function adjust(d, b) {
@@ -477,6 +490,7 @@ export function createBudgetService(g) {
     g.s.save("bud_documents", { amount_paise: sum(readLines(g, d.id)) }, d);
     for (const r of phases(g, d))
       g.s.save("bud_phases", { deleted_at: new Date().toISOString() }, r);
+    syncRevision(g, own(g, d.id));
     return own(g, d.id);
   }
   function phase(d, b) {
@@ -522,9 +536,15 @@ export function ledgerConfig(g, kind, b) {
       "A proposal is already awaiting approval",
     );
     check(
-      ["pr", "po", "wo", "other"].every((k) =>
-        ["Off", "Block", "Warn"].includes(b[k]),
-      ) &&
+      (!b.start || date(b.start)) &&
+        (!b.head || Object.hasOwn(codes, b.head)) &&
+        [
+          "pr",
+          "po",
+          "wo",
+          "other",
+          ...["plan", "alloc", "issue"].filter((k) => b[k] != null),
+        ].every((k) => ["Off", "Block", "Warn"].includes(b[k])) &&
         Number.isFinite(b.tolerance) &&
         b.tolerance >= 0 &&
         b.tolerance <= 100 &&
@@ -535,6 +555,11 @@ export function ledgerConfig(g, kind, b) {
       "Check budget limits",
     );
     payload = {
+      head: b.head || null,
+      start: b.start || null,
+      plan: b.plan || "Block",
+      alloc: b.alloc || "Block",
+      issue: b.issue || "Block",
       pr: b.pr,
       po: b.po,
       wo: b.wo,
@@ -735,6 +760,7 @@ export function withBudget(deps) {
           const old = current(g);
           check(old?.id === r.parent_id, 409, "Budget changed");
           g.s.save("bud_documents", { state: "SUPERSEDED" }, old);
+          syncRevision(g, own(g, old.id));
         }
         if (
           instance.status === "APPROVED" &&
@@ -781,7 +807,12 @@ export function withBudget(deps) {
               },
               sum(lines),
               r.reason,
-              { parent: old.id, revision: old.revision + 1 },
+              {
+                parent: old.id,
+                revision:
+                  Math.max(...documents(g, "BUDGET").map((x) => x.revision)) +
+                  1,
+              },
             ),
             lines,
           );
@@ -801,6 +832,7 @@ export function withBudget(deps) {
               });
         }
         g.s.save("bud_documents", { state: instance.status }, r);
+        if (r.kind === "BUDGET") syncRevision(g, own(g, r.id), instance);
       },
     };
   }
@@ -833,9 +865,19 @@ export function withBudget(deps) {
                   deps.config.mode,
                   actor.companyId,
                 ))),
-          canAttach: allowed(
-            d.kind === "BUDGET" ? "bud.budget.edit" : "bud.change.create",
-          ),
+          canAttach:
+            (d.state === "SUBMITTED" &&
+              canReadBudgetDocument(deps, actor, d) &&
+              can(actor, "workflow.protocol.view", { projectId }) &&
+              workflow({
+                ...deps,
+                workflowResolvers: { ...deps.workflowResolvers, ...resolvers },
+              })
+                .protocol(actor, { docType: kinds[d.kind], docId: d.id })
+                .canAct.includes("return")) ||
+            allowed(
+              d.kind === "BUDGET" ? "bud.budget.edit" : "bud.change.create",
+            ),
           approved: ["APPROVED", "SUPERSEDED"].includes(d.state),
           approvedKinds: ["PROOF"],
           attachmentKinds: ["PROOF"],

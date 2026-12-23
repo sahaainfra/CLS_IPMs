@@ -1,0 +1,32 @@
+import { review } from "./budget-review";
+import { expect } from "@playwright/test";
+review(
+  "gate",
+  "check-settings?project=LVR-A",
+  "sravani.t",
+  async (d, capture) => {
+    async function check(wbs, stage, value, word, item = "") {
+      await d.getByLabel("WBS node").fill(wbs);
+      await d.getByLabel("Stage").selectOption(stage);
+      await d.getByLabel("Item or resource").fill(item);
+      await d.getByLabel("Amount (₹)").fill(value);
+      await d
+        .getByRole("button", { name: "Check budget", exact: true })
+        .click();
+      await expect(d.locator("[aria-live=polite]").first()).toContainText(word);
+    }
+    await check("LVR-A.03.004", "PO", "120000000", "Blocked");
+    await check("LVR-A.03.004", "OTHER", "120000000", "Warning");
+    await check("LVR-A.04.002", "PO", "148000000", "Mahesh R");
+    await capture();
+    await check(
+      "LVR-A.05.007",
+      "PR",
+      "384800",
+      "Not in the approved budget",
+      "APP waterproofing membrane 4 mm",
+    );
+    await d.getByRole("button", { name: "NH-44", exact: true }).click();
+    await check("NH44-B.03.002", "WO", "2000000", "Within budget");
+  },
+);

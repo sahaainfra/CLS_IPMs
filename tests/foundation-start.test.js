@@ -44,9 +44,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 96);
+  assert.equal(migrateUp(db).length, 97);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 96);
+  assert.equal(migrationCount(db), 97);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +55,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 96);
+  assert.equal(migrateUp(db).length, 97);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -160,7 +160,7 @@ test("seed refusal, audit and repeatability", (t) => {
     6 + // Six assigned batching records
     311 + // Two batching users, numbered pours, approval actions, batches and tickets
     11 + // Approved warranty and two plans
-    450 + // Reinforcement nodes and lines, billing plans, reason codes, pack snapshots, Budget documents, controls, phasing, approvals and project EOT
+    487 + // Revision register, reason codes, reinforcement nodes and lines, billing plans, reason codes, pack snapshots, Budget documents, controls, phasing, approvals and project EOT
     41 + // Eight typed equipment classes, 33 additional machine links
     117 + // Certified hire shifts, rent rules, dated rates, November bills and role assignments
     117 + // Meter evidence, operator approvals, receipts, rate settings and closed cost splits
@@ -231,7 +231,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 96 },
+    data: { status: "ok", db: "ok", migrations: 97 },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

@@ -50,7 +50,7 @@ for (const key of Object.values(reportPermissions))
 assert.deepEqual(baseline["core.report.downloads"], ["SYSADM"]);
 assert.equal(
   db.prepare("SELECT count(*) n FROM core_signoff_chains").get().n,
-  13,
+  15,
 );
 const roles = new Set(
   db

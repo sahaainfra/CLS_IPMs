@@ -1,3 +1,4 @@
+import {BudgetCompare} from "../../../platform/workdesk/BudgetCompare";
 import { useState } from "react";
 import { Calculator, FileText, Table2 } from "lucide-react";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
@@ -179,7 +180,7 @@ function Sidebar({ data, t, go, scope, actor }) {
     </>
   );
 }
-export default function EstHomePage(props) {
+function HomeBody(props) {
   const { actor, scope, go, route, hasPath } = props,
     t = estText(actor.language);
   const [notice, set] = useState(null),
@@ -237,3 +238,5 @@ export default function EstHomePage(props) {
     </div>
   );
 }
+
+export default function EstHomePage(props){return <><HomeBody {...props}/>{!props.route.id&&<BudgetCompare module="est" scope={props.scope} actor={props.actor}/>}</>}

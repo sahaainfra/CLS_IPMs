@@ -321,7 +321,11 @@ export async function toPdf(doc, fontData) {
   try {
     // The Latin subset uses PDF-lib's own mapping. Indic faces are embedded in full.
     const faces = bytes.map((b, i) => (i ? fontkit.create(b) : null));
-    for (const page of layout(doc)) draw(doc, page, pdf, fonts, lib, faces);
+    const sections=[doc];
+    if(doc.gstRows?.length)sections.push({...doc,title:doc.title+" · With GST",rows:doc.gstRows,totals:{}});
+    if(doc.approvals?.length)sections.push({...doc,title:doc.title+" · Approvals",totals:{},columns:["Cycle","Date","By","Role","Action","Remark"].map(key=>({key,label:key,type:"text",width:key==="Remark"?48:20})),rows:doc.approvals.map(h=>({Cycle:h.cycle,Date:h.at?.slice(0,10),By:h.by,Role:h.role,Action:h.action,Remark:h.remark||""}))});
+    const pages=sections.flatMap(section=>layout(section).map(page=>({section,page})));
+    pages.forEach(({section,page},i)=>draw(section,{...page,footer:"Page "+(i+1)+" of "+pages.length},pdf,fonts,lib,faces));
   } finally {
     if (!runtime) delete globalThis.regeneratorRuntime;
   }

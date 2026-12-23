@@ -1,7 +1,9 @@
+import { ApprovalProtocol } from "../../platform/workflow/ApprovalProtocol";
+import { openRevision, revisionAction } from "./revisions";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
+
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { Facts, Table, pct } from "./Components";
 import { currency as money } from "./home/homeConfig";
@@ -11,7 +13,12 @@ export function Reasons({ project, value = "" }) {
   return (
     <label>
       Reason code
-      <select name="reasonType" defaultValue={value} required>
+      <select
+        key={r.data ? value : "loading"}
+        name="reasonType"
+        defaultValue={value}
+        required
+      >
         <option value="">Choose reason</option>
         {r.data?.rows.map((x) => (
           <option key={x.code} value={x.code}>
@@ -23,26 +30,48 @@ export function Reasons({ project, value = "" }) {
   );
 }
 export function Revision({ d, ctx }) {
+  const open = openRevision(d.versions);
+  if (d.state !== "APPROVED" || !d.rights["budget.amend"]) return null;
+  if (open)
+    return <button onClick={() => ctx.open(open)}>{revisionAction(d)}</button>;
+  if (!d.actions?.amend) return <button disabled>{revisionAction(d)}</button>;
+  const [type, wbs, item] = (ctx.route.q || "").split("~");
+
   return (
     d.state === "APPROVED" &&
     d.rights["budget.amend"] && (
-      <details className="panel padBox">
-        <summary>Revise</summary>
+      <details open={!!wbs} className="panel padBox">
+        <summary>Revise budget</summary>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             ctx.write(
               "budgets/" + d.id + "/amend",
-              Object.fromEntries(new FormData(e.currentTarget)),
+              {
+                ...Object.fromEntries(new FormData(e.currentTarget)),
+                reason:
+                  e.currentTarget.reasonType.selectedOptions[0].textContent +
+                  ": " +
+                  e.currentTarget.reason.value,
+              },
               ctx.open,
             );
           }}
         >
-          <Reasons project={d.projectId} />
+          <Reasons project={d.projectId} value={type} />
           <label>
             Reason
-            <input name="reason" required />
+            <input
+              name="reason"
+              defaultValue={[item, wbs].filter(Boolean).join(" · ")}
+              required
+            />
           </label>
+          <label>
+            Expected change (₹, optional)
+            <input type="number" step=".01" name="expected" />
+          </label>
+          <p>Attach supporting evidence to the new draft before submitting.</p>
           <button>Create revision</button>
         </form>
       </details>
@@ -79,10 +108,10 @@ export function Effect({ data }) {
   );
 }
 export function Comparison({ ctx, docs }) {
+  const latest =
+    docs.find((v) => v.id === ctx.route.id) || docs.find((v) => v.parentId);
   const [a, setA] = useState(
-      docs.find((v) => v.id === ctx.route.id)?.parentId ||
-        docs.find((v) => v.state === "APPROVED")?.id ||
-        "",
+      latest?.parentId || docs.find((v) => v.state === "APPROVED")?.id || "",
     ),
     [b, setB] = useState(
       ctx.route.id || docs.find((v) => v.parentId)?.id || "",
@@ -159,6 +188,11 @@ export function Comparison({ ctx, docs }) {
         {picker("After", b, setB)}
       </div>
       <div className="chips">
+        {b && docs.some((v) => v.revision === 0 && v.id !== b) && (
+          <button onClick={() => setA(docs.find((v) => v.revision === 0).id)}>
+            Against Rev 0
+          </button>
+        )}
         {["wbs", "line", "resource"].map((k) => (
           <button key={k} aria-pressed={by === k} onClick={() => set(k)}>
             {k.toUpperCase()}
@@ -198,9 +232,7 @@ export function Comparison({ ctx, docs }) {
   );
 }
 export function Approval({ d, ctx }) {
-  const p = d.protocol,
-    [comment, set] = useState(""),
-    [err, fail] = useState("");
+  const p = d.protocol;
   const before = d.versions?.find((x) => x.id === d.parentId);
   const compare = useServerData(
     !!before && ctx.hasPath("/bud/compare"),
@@ -208,20 +240,6 @@ export function Approval({ d, ctx }) {
     d.projectId,
     { from: d.parentId, to: d.id, by: "line" },
   );
-  async function act(action) {
-    try {
-      await api(
-        "workflow/" +
-          (action === "withdraw"
-            ? "instances/" + p.instanceId + "/withdraw"
-            : "tasks/" + p.taskId + "/act"),
-        { method: "POST", body: { action, comment } },
-      );
-      ctx.retry();
-    } catch (e) {
-      fail(e.message);
-    }
-  }
   const waiting = p?.waitingWith;
   return (
     <section className="panel padBox stack">
@@ -264,26 +282,7 @@ export function Approval({ d, ctx }) {
           canAttach={d.rights[d.margin ? "budget.edit" : "change.create"]}
         />
       )}
-      {err && <p role="alert">{err}</p>}
-      {p?.canWithdraw && (
-        <button onClick={() => act("withdraw")}>Withdraw</button>
-      )}
-      {p?.canAct?.length > 0 && (
-        <>
-          <label>
-            Review reason
-            <input value={comment} onChange={(e) => set(e.target.value)} />
-          </label>
-          <PhoneActionBar>
-            <button className="primary" onClick={() => act("approve")}>
-              Approve
-            </button>
-            <button disabled={!comment.trim()} onClick={() => act("return")}>
-              Send back
-            </button>
-          </PhoneActionBar>
-        </>
-      )}
+      {p && !d.margin && <Protocol d={d} ctx={ctx} />}
       {d.parentId && !d.margin && (
         <button
           onClick={() => ctx.go("/bud/budget", "All", d.parentId, d.projectId)}
@@ -293,4 +292,40 @@ export function Approval({ d, ctx }) {
       )}
     </section>
   );
+}
+
+export function Protocol({ d, ctx }) {
+  const docType = d.margin
+    ? "BUD_BUDGET"
+    : d.kind === "DRAWDOWN"
+      ? "BUD_CONTINGENCY"
+      : ["DEPARTMENT", "CONFIG", "ALLOCATION", "RUN"].includes(d.kind)
+        ? "BUD_POLICY"
+        : "BUD_CHANGE";
+  return d.protocol ? (
+    <ApprovalProtocol
+      docType={docType}
+      docId={d.id}
+      language={ctx.actor.language}
+      returnLabel="Send back"
+      returnEvidence={pAttachment(d, ctx)}
+      onChange={ctx.retry}
+    />
+  ) : (
+    <p>Approval begins after submission.</p>
+  );
+}
+
+function pAttachment(d, ctx) {
+  return d.protocol?.canAct?.length &&
+    ctx.actor.permissions.includes("core.file.view") ? (
+    <RecordFiles
+      actor={ctx.actor}
+      entityType="bud_documents"
+      entityId={d.id}
+      projectId={d.projectId}
+      language={ctx.actor.language}
+      canAttach={true}
+    />
+  ) : null;
 }

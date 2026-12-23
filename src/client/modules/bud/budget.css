@@ -330,3 +330,58 @@
     display: none;
   }
 }
+.budLedger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--panel-inset);
+  align-items: start;
+}
+.budLedger > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.budLedger summary {
+  display: block;
+  cursor: pointer;
+  min-height: 44px;
+}
+.budLedger progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+}
+.budDesk :is(select, input, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+.budDesk .budLedger label {
+  display: grid;
+  gap: var(--panel-inset);
+}
+.budLedgerTable {
+  display: none;
+}
+.budDesk progress[data-level] {
+  accent-color: var(--brand-primary);
+  width: 100%;
+  height: 8px;
+}
+.budDesk progress:is([data-level="Watch"], [data-level="Warn"]) {
+  accent-color: var(--caution);
+}
+.budDesk progress[data-level="Over"] {
+  accent-color: var(--error);
+}
+@media (min-width: 1100px) {
+  .budLedgerTable {
+    display: block;
+    min-width: 0;
+  }
+  .budLedgerTable summary {
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .budLedgerCards {
+    display: none;
+  }
+}

@@ -1,5 +1,9 @@
+import { BudgetLeft } from "./parts/BudgetLeft";
+import { CostControl } from "./Ledger";
+import { TryCheck } from "./gate/BudgetGate";
+import { RevisionTools } from "./RevisionTools";
 import { Cash } from "./Cash";
-import { Revision } from "./Approval";
+import { Protocol } from "./Approval";
 import { grouped } from "./budgetSplit";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -310,14 +314,46 @@ function Editor({ line, d, ctx }) {
     </form>
   );
 }
+function LineGate({ l, d, ctx }) {
+  const [expanded, setExpanded] = useState(false);
+  const { data, error } = useServerData(
+    expanded,
+    "bud/availability",
+    d.projectId,
+    { wbsCode: l.wbs_code, costCode: l.cost_code || "", item: l.resource },
+  );
+  return (
+    <details onToggle={(e) => setExpanded(e.currentTarget.open)}>
+      <summary>Budget left</summary>
+      {data && <BudgetLeft data={data} />}
+      {error && <p role="alert">{error}</p>}
+      {expanded && <TryCheck project={d.projectId} ctx={ctx} initial={l} />}
+    </details>
+  );
+}
 export default function Workbench({ d, ctx }) {
-  const [tab, show] = useState("By WBS"),
+  const [reason, wbs, item] = (ctx.route.q || "").split("~");
+  const request =
+    wbs && ["NEW_ITEM", "QUANTITY_CHANGE", "RATE_CHANGE"].includes(reason);
+  const canEdit = d.state === "DRAFT" && d.canSubmit && d.rights["budget.edit"];
+
+  const [tab, show] = useState(
+      ctx.route.q === "control"
+        ? "Cost control"
+        : ctx.route.q === "approvals"
+          ? "Approvals"
+          : "By WBS",
+    ),
     [by, group] = useState("cost_code"),
     [filter, set] = useState("All"),
     [node, select] = useState(""),
-    [line, edit] = useState(null);
-  const m = d.margin,
-    canEdit = d.state === "DRAFT" && d.canSubmit && d.rights["budget.edit"];
+    [line, edit] = useState(
+      /** @returns {{id?:string,sheet?:boolean,resource?:string,wbs_code?:string} | null} */ () =>
+        request && canEdit && reason === "NEW_ITEM"
+          ? { resource: item, wbs_code: wbs }
+          : null,
+    );
+  const m = d.margin;
   const result = useServerData(
     true,
     "bud/budgets/" + d.id + "/views",
@@ -335,6 +371,27 @@ export default function Workbench({ d, ctx }) {
   const chosen = m.lines.filter((l) => wbsRef(l) === node);
   return (
     <>
+      <RevisionTools {...{ d, ctx, canEdit }} />
+      {request && d.state !== "APPROVED" && (
+        <section className="panel padBox">
+          <strong>
+            {
+              {
+                NEW_ITEM: "New item",
+                QUANTITY_CHANGE: "Quantity change",
+                RATE_CHANGE: "Rate change",
+              }[reason]
+            }{" "}
+            · {wbs} · {item}
+          </strong>
+          {!canEdit && (
+            <p>
+              This revision is {d.label}. Only the maker can edit a draft. No
+              line has been added.
+            </p>
+          )}
+        </section>
+      )}
       <Strip m={m} />
       {d.state === "DRAFT" &&
         d.readiness.map((message, i) => (
@@ -352,6 +409,8 @@ export default function Workbench({ d, ctx }) {
           "Versions",
           "Phasing",
           "Cash flow",
+          "Approvals",
+          ...(d.rights["check.view"] ? ["Cost control"] : []),
         ].map((k) => (
           <button
             key={k}
@@ -368,6 +427,10 @@ export default function Workbench({ d, ctx }) {
       </div>
       {["Phasing", "Cash flow"].includes(tab) ? (
         <Cash key={tab} {...{ d, ctx, tab }} />
+      ) : tab === "Approvals" ? (
+        <Protocol d={d} ctx={ctx} />
+      ) : tab === "Cost control" && d.rights["check.view"] ? (
+        <CostControl {...{ d, ctx }} />
       ) : tab === "Resources" ? (
         <Resources m={m} />
       ) : tab === "Margin" ? (
@@ -380,28 +443,35 @@ export default function Workbench({ d, ctx }) {
               <button onClick={() => edit({ sheet: true })}>Import</button>
             </div>
           )}
-          <Lines lines={m.lines} edit={canEdit ? edit : undefined} />
+          <Lines
+            lines={m.lines}
+            revision={d.revision}
+            edit={canEdit ? edit : undefined}
+          />
         </>
       ) : tab === "Versions" ? (
         <>
-          <Revision {...{ ctx, d }} />
           {ctx.print(d)}
           {[...d.versions, ...d.changes]
-            .sort((a, b) => a.updated.localeCompare(b.updated))
+            .sort((a, b) => b.updated.localeCompare(a.updated))
             .map((v) => (
               <article className="panel padBox" key={v.id}>
                 <button onClick={() => ctx.open(v)}>
-                  {v.reference} · {v.label}
+                  {v.reference} ·{" "}
+                  {v.kind === "BUDGET" && "Rev " + v.revision + " · "}
+                  {v.label}
                 </button>
                 <p>
                   {v.updated.slice(0, 10)} · {v.reason} · {money(v.amountPaise)}{" "}
                   · {pct(v.pct)}
                 </p>
                 <p>
+                  Generated by {v.owner} · Approved by{" "}
                   {v.protocol?.steps
-                    .filter((s) => s.by)
+                    .filter((s) => s.state === "APPROVED")
                     .map((s) => s.by)
-                    .join(" → ")}
+                    .join(" → ")}{" "}
+                  · {v.protocol?.waitingWith?.names.join(", ")}
                 </p>
                 {v.kind === "BUDGET" && (
                   <progress
@@ -519,6 +589,12 @@ export default function Workbench({ d, ctx }) {
                     {l.quantity_milli / 1000} {l.unit} × {money(l.rate_paise)} ·{" "}
                     {money(l.amount_paise)}
                   </p>
+                  {d.revision > 0 && !l.generated_paise && (
+                    <b>New in Rev {d.revision}</b>
+                  )}
+                  {d.rights["check.use"] && l.wbs_code && (
+                    <LineGate {...{ l, d, ctx }} />
+                  )}
                   {l.reason && (
                     <p>
                       <s>{money(l.generated_paise)}</s> · {l.reason} ·{" "}

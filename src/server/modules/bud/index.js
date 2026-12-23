@@ -1,3 +1,6 @@
+import { budgetReport } from "./reports.js";
+import { ledger, availability, gate, controls, acknowledge } from "./ledger.js";
+import { history, changeRates } from "./revisions.js";
 import { permitted } from "../proj/commercial.js";
 import {
   phasing,
@@ -14,7 +17,7 @@ import { list, flag } from "../proj/commercial.js";
 import "./close.js";
 import { replay } from "../../platform/http/idempotency.js";
 import { check, valid } from "../eng/validators.js";
-import { budgetHome, alerts } from "./home.js";
+import { budgetHome } from "./home.js";
 import {
   budgetScope,
   newDoc,
@@ -41,6 +44,20 @@ const permissions = {
   allocations: "alloc.view",
 };
 export const budgetRoutes = [
+  ["get", "/bud/reports/:key", view],
+  ["get", "/bud/availability", "bud.check.use"],
+  ["post", "/bud/check", "bud.check.use"],
+  ["get", "/bud/cost-control", "bud.check.view"],
+  ["get", "/bud/cost-alerts", "bud.check.view"],
+  ["post", "/bud/cost-alerts/:alertId/acknowledge", "bud.check.view"],
+  ["get", "/bud/ledger/documents", "bud.ledger.view"],
+  ["get", "/bud/ledger/export", "bud.ledger.view"],
+  ["get", "/bud/budgets/:id/history", view],
+  ["get", "/bud/budgets/:id/revisions", view],
+  ["post", "/bud/revisions/:id/rate-change", "bud.budget.edit"],
+  ["get", "/bud/changes/:id/print", "bud.budget.print"],
+  ["get", "/bud/dept-budgets/:id/print", "bud.budget.print"],
+
   ...["phasing", "cashflow", "billing-plan"].map((p) => [
     "get",
     "/bud/budgets/:id/" + p,
@@ -74,7 +91,7 @@ export const budgetRoutes = [
     "home",
     "budgets",
     "changes",
-    "cost-alerts",
+
     "budgets/:id/margin",
     "budgets/:id",
     "check-config",
@@ -110,6 +127,34 @@ export const budgetRoutes = [
 function read(g, path, id, query) {
   if (path === "/bud/reasons") return { rows: reasons(g) };
   if (path === "/bud/changes/preview") return effect(g, query);
+  if (path === "/bud/availability") {
+    check(g.projectId !== "all", 422, "Choose project");
+    return availability(g, query);
+  }
+  if (path === "/bud/compare" && query.module)
+    return {
+      rows: g.projects.flatMap((p) =>
+        ledger(
+          { ...g, projectId: p.code },
+          {
+            module: query.module,
+            by: query.module === "mdm" ? "item" : "cost_head",
+          },
+        ),
+      ),
+    };
+  if (path === "/bud/cost-control") {
+    check(g.projectId !== "all", 422, "Choose project");
+    return controls(g);
+  }
+  if (path.endsWith("/revisions") || path.endsWith("/history")) {
+    check(own(g, id).kind === "BUDGET", 422, "Choose budget");
+    return {
+      rows: history(g).filter(
+        (r) => r.kind === "BUDGET" || permitted(g, "bud.change.view"),
+      ),
+    };
+  }
   if (path.startsWith("/bud/compare")) return compare(g, query);
   if (path.endsWith("project-options"))
     return { projects: g.projects.map(({ name, code }) => ({ name, code })) };
@@ -138,10 +183,18 @@ function read(g, path, id, query) {
         }[d.kind] || "bud.change.view",
       );
     check(
-      d.kind === "BUDGET" || path === "/bud/budgets/:id",
+      d.kind === "BUDGET" ||
+        path === "/bud/budgets/:id" ||
+        path.endsWith("/print"),
       422,
       "Select budget",
     );
+    if (path === "/bud/changes/:id/print")
+      check(d.reference.startsWith("BCR-"), 422, "Choose a change");
+    if (path === "/bud/dept-budgets/:id/print")
+      check(d.kind === "DEPARTMENT", 422, "Choose a department budget");
+    if (path === "/bud/budgets/:id/print")
+      check(d.kind === "BUDGET", 422, "Choose a budget");
     const m = d.kind === "BUDGET" ? financials(g, d, budgetMargin(g, d)) : null;
     if (path.endsWith("/phasing")) return phasing(g, d);
     if (path.endsWith("/billing-plan"))
@@ -169,54 +222,46 @@ function read(g, path, id, query) {
                 ? documents(g)
                     .filter(
                       (r) =>
-                        r.parent_id === id &&
-                        r.state === "APPROVED" &&
-                        r.kind !== "BUDGET",
+                        r.reference.startsWith("BCR-") &&
+                        ["APPROVED", "SUBMITTED"].includes(r.state),
                     )
                     .map((x) => describe(g, x))
                 : [],
             readiness: readiness(g, d),
+            actions: {
+              amend:
+                permitted(g, "bud.budget.amend") &&
+                d.state === "APPROVED" &&
+                !documents(g).some(
+                  (r) =>
+                    r.parent_id === d.id &&
+                    ["DRAFT", "RETURNED", "SUBMITTED"].includes(r.state) &&
+                    (r.kind === "BUDGET" || r.state === "SUBMITTED"),
+                ),
+            },
+            waitingChange:
+              permitted(g, "bud.change.view") &&
+              documents(g).find(
+                (r) =>
+                  r.parent_id === d.id &&
+                  r.kind !== "BUDGET" &&
+                  r.state === "SUBMITTED",
+              )?.reference,
+            inForce: current(g)?.reference,
           }
         : {}),
     };
   }
   const rows = g.projects.flatMap((p) => {
     const ctx = { ...g, projectId: p.code };
-    if (path === "/bud/ledger") {
-      const d = current(ctx),
-        costs = list(ctx, "bud_cost_entries");
-      if (!d) return [];
-      const m = budgetMargin(ctx, d);
-      const groups = Object.groupBy(
-        m.lines,
-        (l) => l.wbs_code || "Not allocated to WBS",
-      );
-      return [
-        ...new Set([...Object.keys(groups), ...costs.map((c) => c.wbs_code)]),
-      ].map((code) => {
-        const amount = (kind) =>
-          costs
-            .filter((c) => c.kind === kind && c.wbs_code === code)
-            .reduce((a, c) => a + c.amount_paise, 0);
-        const budget = (groups[code] || []).reduce(
-            (a, l) => a + l.amount_paise,
-            0,
-          ),
-          committed = amount("COMMITTED"),
-          actual = amount("ACTUAL");
-        return {
-          projectId: p.code,
-          code,
-          budget,
-          committed,
-          actual,
-          balance: budget - committed - actual,
-          variance: budget - actual,
-        };
-      });
+    if (path.startsWith("/bud/ledger")) {
+      if (path.endsWith("/export")) required(ctx, "bud.budget.export");
+      return ledger(ctx, {
+        by: query.by,
+        documents: path.endsWith("/documents"),
+      }).filter((r) => !query.code || r.code === query.code);
     }
-    if (path === "/bud/cost-alerts")
-      return alerts(ctx).map((r) => ({ ...r, projectId: p.code }));
+    if (path === "/bud/cost-alerts") return controls(ctx).alerts;
     return documents(ctx)
       .filter((r) =>
         path === "/bud/changes"
@@ -251,13 +296,25 @@ function read(g, path, id, query) {
   });
   return {
     rows,
-    projects: g.projects.map(({ code, name }) => ({ code, name })),
+    ...(path === "/bud/ledger"
+      ? {
+          checks: g.projects
+            .flatMap((p) => list({ ...g, projectId: p.code }, "bud_checks"))
+            .sort((a, b) => b.created_at.localeCompare(a.created_at))
+            .slice(0, 10),
+        }
+      : {}),
+    projects: budgetScope(g.deps, g.actor, "all", g.right).projects.map(
+      ({ code, name }) => ({ code, name }),
+    ),
   };
 }
 export const bud = {
   code: "bud",
   routePrefix: "/bud",
   tables: [
+    "bud_checks",
+    "bud_alerts",
     "bud_reason_codes",
     "bud_billing_plan",
     "bud_payment_lags",
@@ -275,15 +332,22 @@ export const bud = {
         if (path === "/bud/home")
           return res.json({ data: budgetHome(deps, actor, query.projectId) });
         const scope = method === "get" ? query.projectId : b.projectId;
-        let g = budgetScope(deps, actor, scope, right);
+        let g = { ...budgetScope(deps, actor, scope, right), right };
+        if (params.key)
+          return res.json({
+            data: budgetReport(deps, actor, params.key, query),
+          });
         let id = params.id;
-        const page = /change|compare/.test(path)
-          ? 2
-          : /ledger|check-config/.test(path)
+        const page =
+          path === "/bud/compare" && query.module
             ? 3
-            : /departments|dept-report|alloc/.test(path)
-              ? 4
-              : 1;
+            : /change|compare/.test(path)
+              ? 2
+              : /ledger|check|availability|cost-/.test(path)
+                ? 3
+                : /departments|dept-report|alloc/.test(path)
+                  ? 4
+                  : 1;
         check(flag(g, "ff.bud.p120" + page), 404, "Budget feature disabled");
         if (params.lineId) {
           const line = g.s.find("bud_lines", params.lineId);
@@ -338,6 +402,11 @@ export const bud = {
             doc = id && own(g, id);
           if (doc && b.version !== undefined)
             check(doc.version === b.version, 409, "Record changed");
+          const ok = (data) => ({ status: 200, body: { data } });
+          if (path === "/bud/check") return ok(gate(g, b));
+          if (params.alertId) return ok(acknowledge(g, params.alertId));
+          if (path.endsWith("/rate-change"))
+            return ok(changeRates(g, svc, doc, b));
           let saved;
           if (path.startsWith("/bud/budgets/") && doc)
             check(doc.kind === "BUDGET", 422, "Select a budget");

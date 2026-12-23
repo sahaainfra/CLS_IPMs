@@ -53,7 +53,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.proj.coordination | Project team, stakeholder contacts, meetings and action tracking | OFF | ON | ON | ON | OFF | OFF |
 | ff.proj.field | Issues, geofence map, chainage strip, layers, Project 360 and portfolio overview | OFF | ON | ON | ON | OFF | OFF |
 | ff.proj.p1001 | Project setup, contract, EOT, activation, stage transitions and signed agreements | OFF | ON | ON | ON | OFF | OFF |
-| ff.bud.p1201 | Budget dashboard, versions, checks, transfers and allocation rules | OFF | ON | ON | ON | OFF | OFF |
+| ff.bud.p1201 | Budget dashboard, versions, reports, checks, transfers and allocation rules | OFF | ON | ON | ON | OFF | OFF |
 
 Milestone tracking (120) uses the existing ff.proj.p1001 contract flag under `ff.proj.p1004`. Project readers can view the register. Changes require proj.milestone.manage, proof uses ff.core.files, and linked amounts and billing require ctr.contract.view and bill.control_tower.view respectively.
 
@@ -64,8 +64,9 @@ Milestone tracking (120) uses the existing ff.proj.p1001 contract flag under `ff
 
 Payment terms, stage schedules and money use `ff.proj.p1001`. The BOQ and WBS editors retain `ff.proj.boq` and `ff.proj.p1004`.
 
-| ff.bud.p1202 | Budget changes and comparison | development, test and demo |
+| ff.bud.p1202 | Budget changes, revisions and comparison | development, test and demo |
 
-| ff.bud.p1203 | Budget controls and ledger | development, test and demo |
+| ff.bud.p1203 | Budget controls, gate, ledger and dashboard comparisons | development, test and demo |
 
 | ff.bud.p1204 | Budget departments and allocation | development, test and demo |
+| ff.bud.pack69 | Budget alert pilot | disabled by default |

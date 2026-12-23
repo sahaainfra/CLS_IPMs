@@ -1,101 +1,166 @@
+import { Protocol } from "./Approval";
+import { Ledger } from "./Ledger";
+import { TryCheck } from "./gate/BudgetGate";
 import { grouped } from "./budgetSplit";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { Table, Facts, pct } from "./Components";
+import { Table, pct } from "./Components";
 import { currency as money } from "./home/homeConfig";
 import { distribute } from "./saleByWbs";
 import { Chain } from "./common";
 export function Controls({ page, rows, ctx }) {
   const [runs, tab] = useState(false);
   const history = useServerData(page === "alloc", "bud/alloc/runs", ctx.scope);
-  if (page === "ledger") {
-    const keys = ["budget", "committed", "actual", "balance", "variance"];
-    const sums = keys.map((k) => rows.reduce((a, r) => a + r[k], 0));
-    return (
-      <>
-        <section className="panel padBox">
-          <h2>Cost control</h2>
-          <Facts
-            values={{ Budget: sums[0], Committed: sums[1], Actual: sums[2] }}
-          />
-        </section>
-        <section className="panel padBox">
-          <h2>Availability</h2>
-          <Facts values={{ Balance: sums[3], Variance: sums[4] }} />
-        </section>
-        <Table
-          heads={["WBS", ...keys]}
-          rows={[
-            ...rows.map((r) => [r.code, ...keys.map((k) => money(r[k]))]),
-            ["Total", ...sums.map(money)],
-          ]}
-        />
-      </>
-    );
-  }
+  if (page === "ledger") return <Ledger ctx={ctx} checks={ctx.checks || []} />;
   if (page === "check-settings")
     return Object.entries(grouped(rows, (r) => r.projectId)).map(
       ([project, docs]) => {
-        const current = docs.filter((r) => r.state === "APPROVED").at(-1),
+        const current = docs
+            .filter((r) => r.state === "APPROVED" && !r.details.head)
+            .sort((a, b) => b.updated.localeCompare(a.updated))[0],
           pending = docs.find((r) => r.state === "SUBMITTED");
         return (
           current && (
-            <form
-              key={project}
-              className="panel padBox stack"
-              onSubmit={(e) => {
-                e.preventDefault();
-                ctx.write(
-                  "check-config",
-                  {
-                    ...current.details,
-                    ...Object.fromEntries(new FormData(e.currentTarget)),
-                    projectId: project,
-                  },
-                  ctx.submit,
-                );
-              }}
-            >
+            <section key={project} className="stack">
               <h2>{project}</h2>
-              {Object.entries({
-                pr: "Purchase request",
-                po: "Purchase order",
-                wo: "Work order",
-                other: "Other commitment",
-              }).map(([k, label]) => (
-                <fieldset key={k}>
-                  <legend>{label}</legend>Current ·{" "}
-                  <strong>{current.details[k]}</strong>
-                  {pending && (
-                    <p>Waiting for approval · {pending.details[k]}</p>
-                  )}
-                  {current.rights["check.configure"] && !pending && (
-                    <div className="chips">
-                      {["Off", "Warn", "Block"].map((v) => (
-                        <label key={v} className="mode">
-                          <input
-                            type="radio"
-                            name={k}
-                            value={v}
-                            defaultChecked={current.details[k] === v}
-                          />
-                          {v}
-                        </label>
-                      ))}
-                    </div>
-                  )}
-                </fieldset>
-              ))}
-              {current.rights["check.configure"] && !pending && (
-                <>
-                  <label>
-                    Reason
-                    <input name="reason" required />
-                  </label>
-                  <button>Propose for approval</button>
-                </>
+              <p>
+                Gate · PR, PO and WO are blocked above the approved budget when
+                set to Block.
+              </p>
+              {current.rights["check.use"] && (
+                <TryCheck ctx={ctx} project={project} />
               )}
-            </form>
+              {pending && <Protocol d={pending} ctx={ctx} />}
+              <Table
+                heads={[
+                  "Cost head",
+                  "Start",
+                  "PR",
+                  "PO",
+                  "WO",
+                  "Other",
+                  "Tolerance",
+                ]}
+                rows={docs
+                  .filter((r) => r.state === "APPROVED")
+                  .map((r) => [
+                    r.details.head || "All heads",
+                    r.details.start || r.updated.slice(0, 10),
+                    r.details.pr,
+                    r.details.po,
+                    r.details.wo,
+                    r.details.other,
+                    pct(r.details.tolerance || 0),
+                  ])}
+              />
+              <details>
+                <summary>History</summary>
+                {docs.map((x) => (
+                  <p key={x.id}>
+                    {x.updated.slice(0, 10)} · {x.reason} · {x.label} ·{" "}
+                    {x.details.head || "All heads"} · PR {x.details.pr} · PO{" "}
+                    {x.details.po} · WO {x.details.wo}
+                  </p>
+                ))}
+              </details>
+              <form
+                className="panel padBox stack"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  ctx.write(
+                    "check-config",
+                    {
+                      ...current.details,
+                      ...Object.fromEntries(new FormData(e.currentTarget)),
+                      tolerance: Number(
+                        new FormData(e.currentTarget).get("tolerance"),
+                      ),
+                      projectId: project,
+                    },
+                    ctx.submit,
+                  );
+                }}
+              >
+                {current.rights["check.configure"] && !pending && (
+                  <>
+                    <label>
+                      Cost head
+                      <select name="head">
+                        <option value="">All heads</option>
+                        {[
+                          "MATERIAL",
+                          "PLANT_CONCRETE",
+                          "LABOUR",
+                          "EQUIPMENT",
+                          "SUBCONTRACT",
+                          "OTHER",
+                          "OVERHEAD",
+                          "TRANSPORT",
+                        ].map((x) => (
+                          <option key={x}>{x}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Start date
+                      <input type="date" required name="start" />
+                    </label>
+                    <label>
+                      Tolerance %
+                      <input
+                        type="number"
+                        name="tolerance"
+                        min="0"
+                        max="100"
+                        step=".01"
+                        defaultValue={current.details.tolerance}
+                      />
+                    </label>
+                  </>
+                )}
+                {Object.entries({
+                  plan: "Planning",
+                  alloc: "Material allocation",
+                  issue: "Material issue",
+                  pr: "Purchase request",
+                  po: "Purchase order",
+                  wo: "Work order",
+                  other: "Other commitment",
+                }).map(([k, label]) => (
+                  <fieldset key={k}>
+                    <legend>{label}</legend>Current ·{" "}
+                    <strong>{current.details[k]}</strong>
+                    {pending && (
+                      <p>Waiting for approval · {pending.details[k]}</p>
+                    )}
+                    {current.rights["check.configure"] && !pending && (
+                      <div className="chips">
+                        {["Off", "Warn", "Block"].map((v) => (
+                          <label key={v} className="mode">
+                            <input
+                              type="radio"
+                              name={k}
+                              value={v}
+                              defaultChecked={current.details[k] === v}
+                            />
+                            {v}
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </fieldset>
+                ))}
+                {current.rights["check.configure"] && !pending && (
+                  <>
+                    <label>
+                      Reason
+                      <input name="reason" required />
+                    </label>
+                    <button>Propose for approval</button>
+                  </>
+                )}
+              </form>
+            </section>
           )
         );
       },

@@ -13,9 +13,9 @@ test("BUDREV preview and compare", async () => {
     to: m.lines.find((l) => l.wbs_code?.includes(".03.")).id,
   };
   for (const [amountPaise, count] of [
-    [600000000, 1],
-    [2307000000, 2],
-    [4000000000, 3],
+    [600000000, 3],
+    [2307000000, 4],
+    [4000000000, 5],
   ]) {
     const b = { ...base, amountPaise };
     const p = await get("bud/changes/preview", "POST", b);
@@ -45,5 +45,5 @@ test("BUDREV preview and compare", async () => {
     action: "approve",
     comment: "Checked",
   });
-  assert.equal((await get("bud/budgets/" + d.id)).state, "APPROVED");
+  assert.equal((await get("bud/budgets/" + d.id)).state, "SUBMITTED");
 });

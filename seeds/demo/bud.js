@@ -45,11 +45,12 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
   return atomic(db, () => {
+    let time = "05:30:00";
     let day = "2025-04-15";
     const deps = withBudget({
         db,
         config,
-        clock: () => Date.parse(day + "T05:30:00Z"),
+        clock: () => Date.parse(day + "T" + time + "Z"),
       }),
       s = store(deps, { companyId: "CLS" }),
       person = (k) => s.person("CLS:" + k),
@@ -66,6 +67,11 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       "Transfer between lines",
       "Risk realised",
       "Cost code mapping",
+      "New item",
+      "Rate change",
+      "Quantity change",
+      "Drawing change",
+      "Other",
     ]) {
       const code = name.toUpperCase().replace(/[ -]/g, "_");
       if (
@@ -81,7 +87,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
     for (const chain of ["BUD_BUDGET", "BUD_CHANGE", "BUD_CONTINGENCY"])
       f.activate(
         person("sridhar.v"),
-        chain + (chain === "BUD_CHANGE" ? ":3" : ":2"),
+        chain + (chain === "BUD_CHANGE" ? ":4" : ":3"),
         "demo-" + chain,
       );
     const pm = ["ramesh.p", "venkat.s"],
@@ -94,6 +100,12 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
     );
     const service = scopes.map(createBudgetService);
     function review(g, d, users, sendBack = false) {
+      const revised = d.reference === "BUD-0011";
+      if (revised) {
+        day = "2026-12-18";
+        time = "04:35:00";
+      }
+      if (sendBack) day = "2025-04-18";
       let r = submit(g, d, d.id + "-send");
       const decide = (login, action = "approve") => {
         r = f.transition(
@@ -104,21 +116,30 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
             action,
             comment:
               action === "return"
-                ? "Confirm escalation and reserve"
-                : "Costs checked",
+                ? "Attach the rate basis for the plant concrete lines"
+                : revised && login === finance
+                  ? "TMT rate checked against the supplier letter"
+                  : "Costs checked",
           },
           r.taskId + "-" + login,
         );
       };
       if (sendBack) {
+        day = "2025-04-19";
         decide(control);
+        day = "2025-04-20";
         decide(pm[0]);
         day = "2025-04-21";
         decide(finance, "return");
-        day = "2025-04-28";
+        day = "2025-04-21";
         r = submit(g, own(g, d.id), d.id + "-resubmit");
       }
-      for (const user of users) decide(user);
+      for (const [i, user] of users.entries()) {
+        if (sendBack) day = "2025-04-" + [22, 24, 25, 26, 28][i];
+        if (revised) time = ["05:10:00", "06:12:00", "07:00:00"][i];
+        decide(user);
+      }
+      time = "05:30:00";
       return own(g, d.id);
     }
     // Preserve gaps in the legacy demo series through the number service.
@@ -135,7 +156,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       const policy = (d) => review(g, d, [pm[i], finance, pd]);
       policy(
         ledgerConfig(g, "CONFIG", {
-          pr: "Warn",
+          pr: "Block",
           po: "Block",
           wo: "Block",
           other: "Warn",
@@ -224,7 +245,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       if (!i)
         for (const n of ["001", "003", "004"])
           extra(
-            "TMT Fe550D in other reinforcement",
+            "TMT Fe550D · Reinforcement",
             "MATERIAL",
             "MT",
             715000,

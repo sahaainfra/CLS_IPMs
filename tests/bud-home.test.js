@@ -143,6 +143,8 @@ test("Budget dashboard uses approved costs and keeps pending revisions separate"
     comment: "Check the updated rate",
   });
   assert.equal((await maker(id)).state, "RETURNED");
+  assert.ok((await home(projectId,maker)).notices.some(n=>n.text.includes("Check the updated rate")));
+  assert.ok(!(await home(projectId)).notices.some(n=>n.text.includes("Check the updated rate")));
   await maker(
     id + "/adjust",
     "POST",

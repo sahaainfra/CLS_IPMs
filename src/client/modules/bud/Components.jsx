@@ -37,7 +37,7 @@ export function Facts({ values }) {
     </dl>
   );
 }
-export function Lines({ lines, edit = undefined }) {
+export function Lines({ lines, edit = undefined, revision = 0 }) {
   return (
     <Table
       heads={[
@@ -63,6 +63,9 @@ export function Lines({ lines, edit = undefined }) {
         ),
         <>{l.cost_code} · default code</>,
         <>
+          {revision > 0 && !l.generated_paise && (
+            <strong>New in Rev {revision}</strong>
+          )}
           {l.reason && (
             <>
               <s>{money(l.generated_paise)}</s> {l.reason} · {l.updated_by}

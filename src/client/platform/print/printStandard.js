@@ -1,6 +1,8 @@
 import { standard } from "../../../shared/printDefaults.js";
 export { standard };
 export const SIGN_OFF_CHAINS = {
+  budget:["PCE","PM","DIR"], // provisional until Step 24
+  hobudget:["ACC","ACCMGR","DIR"], // provisional until Step 24
   estimate: ["EST","COMMGR","DIR"], // provisional until Step 24
   rates: ["EST","COMMGR","DIR"], // provisional until Step 24
   plant: ["PMSUP", "PLANTMGR", "DIR"],
@@ -16,6 +18,7 @@ export const SIGN_OFF_CHAINS = {
   projmoney: ["ACC","COMMGR","DIR"], // provisional until Step 24
 };
 export const titles = {
+  budget:"Budget reports",hobudget:"Head-office budget reports",
   estimate: "Estimate reports",
   rates: "Rate analysis reports",
   plant: "Machinery reports",

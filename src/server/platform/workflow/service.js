@@ -99,7 +99,7 @@ export function workflow(deps) {
       events = log.filter((h) => h.cycle === cycle);
     const task = current(d.id),
       maker = actor.userId === d.submitted_by;
-    const users = task?.seq
+    const candidates = task?.seq
       ? repo.candidates(
           d,
           task,
@@ -108,9 +108,14 @@ export function workflow(deps) {
         )
       : [];
     const context = JSON.parse(d.context);
+    const redirected = d.doc_type.startsWith("BUD_") && Array.isArray(context.budgetCarry);
+    const inherited = redirected ? context.budgetCarry : [];
+    // A targeted return opens the cycle. It is history, not a decision on the new task.
+    const decisions = redirected && events[0]?.action === "return" ? events.slice(1) : events;
+    const users = candidates.filter(user=>!inherited.some(h=>h.userId===user.id));
     const bar = steps(d.definition_id).map((step, i) => {
       const seq = i + 1,
-        event = events.find((e) => e.seq === seq);
+        event = decisions.find((e) => e.seq === seq) || inherited.find(e=>e.seq===seq);
       const { code, role, label, reason } = step;
       const base = {
         seq,
@@ -120,6 +125,10 @@ export function workflow(deps) {
         decision: step.decision ?? "approve",
       };
       if (!applies(step, context)) return { ...base, state: "SKIPPED", reason };
+      if(d.doc_type.startsWith("BUD_")&&!event){
+        base.names=repo.candidates(d,{role,seq},now()).filter(u=>!inherited.some(h=>h.userId===u.id)).map(u=>u.name);
+        if(step.when?.field==="amount")base.reason="₹50 crore or more";
+      }
       if (event)
         return {
           ...base,
@@ -196,7 +205,7 @@ export function workflow(deps) {
       .filter((s) => status === "APPROVED" && s.state === "APPROVED")
       .map((step) => {
         const userId = history.find(
-          (h) => h.cycle === cycle && h.seq === step.seq,
+          (h) => h.at===step.at && h.seq === step.seq && h.by===step.by,
         )?.userId;
         const staff = one(
           "SELECT designation FROM iam_users WHERE company_id=? AND id=?",
@@ -544,7 +553,7 @@ export function workflow(deps) {
     return write(
       actor,
       key,
-      [kind, id, action, comment, body?.lines, body?.conditions],
+      [kind, id, action, comment, body?.lines, body?.conditions,...(body?.returnTo?[body.returnTo]:[])],
       () => {
         const before = read(actor, original.id),
           d = { ...before },
@@ -552,6 +561,7 @@ export function workflow(deps) {
         const p = describe(actor, d),
           at = now();
         if (kind === "act") {
+          if(d.doc_type.startsWith("BUD_")&&action==="reject")check(comment,422,"Explain the rejection");
           check(pending?.id === id, 409, "Task already closed");
           workflowResolvers[d.doc_type]?.beforeAction?.(actor, d, pending, action);
           check(p.canAct.includes(action), 403, "Not eligible to act");
@@ -576,7 +586,17 @@ export function workflow(deps) {
           at,
           pending.id,
         );
-        if (action === "return") {
+        if(action==="return"&&body.returnTo){
+          const target=body.returnTo;
+          check(d.doc_type.startsWith("BUD_")&&Number.isInteger(target)&&target>0&&target<pending.seq&&p.steps[target-1].state==="APPROVED",422,"Choose an earlier approved step");
+          // Preserve the original evidence for steps before the chosen reviewer.
+          const prior=p.steps.filter(x=>x.seq<target&&x.state==="APPROVED").map(x=>p.history.find(h=>h.seq===x.seq&&h.at===x.at&&h.by===x.by&&h.action==="approve"));
+          check(prior.every(Boolean),409,"Review history unavailable");
+          d.context=JSON.stringify({...JSON.parse(d.context),budgetCarry:prior});
+          d.cycle++;
+          d.status=advance(actor,d,target-1,at);
+          review(deps,actor,d).capture();
+        }else if (action === "return") {
           d.status = "RETURNED";
           insert("tasks", actor, at, {
             instance_id: d.id,
@@ -590,6 +610,11 @@ export function workflow(deps) {
         else {
           if (action === "resubmit") {
             resubmissionContext(deps, actor, d);
+            if(d.doc_type.startsWith("BUD_")){
+              const context=JSON.parse(d.context);
+              delete context.budgetCarry;
+              d.context=JSON.stringify(context);
+            }
             // A returned document may have a revised, server-calculated value.
             const revised = workflowResolvers[d.doc_type]?.resubmitAmount?.(actor, d);
             if (revised !== undefined) {

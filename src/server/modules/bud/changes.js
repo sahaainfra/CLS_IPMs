@@ -63,7 +63,13 @@ export function effect(g, b) {
   const chain =
     b.kind === "DRAWDOWN"
       ? ["PM", "ACCMGR", "PD"]
-      : ["PCMGR", ...(bp > 200 ? ["PD"] : []), ...(bp > 500 ? ["DIR"] : [])];
+      : [
+          "PCMGR",
+          "PM",
+          "ACCMGR",
+          ...(bp > 200 ? ["PD"] : []),
+          ...(bp > 500 ? ["DIR"] : []),
+        ];
   return {
     parentId: d.id,
     percent: percent(b.amountPaise, d.amount_paise),
@@ -94,18 +100,24 @@ export function compare(g, q) {
     b = find(q.to);
   check(a && b && a.id !== b, 422, "Choose two different versions");
   const by = q.by || "wbs";
-  check(["line", "resource", "wbs"].includes(by), 422, "Choose comparison");
+  check(
+    ["line", "resource", "wbs", "cost_head"].includes(by),
+    422,
+    "Choose comparison",
+  );
   const collect = (d) => {
     const rows = new Map();
     for (const l of effective(g, own(g, d.id))) {
       const key =
         by === "wbs"
           ? wbsRef(l)
-          : by === "resource"
-            ? l.resource
-            : [wbsRef(l), l.resource, l.unit, l.billing_part]
-                .filter(Boolean)
-                .join(" · ");
+          : by === "cost_head"
+            ? l.category
+            : by === "resource"
+              ? l.resource
+              : [wbsRef(l), l.resource, l.unit, l.billing_part]
+                  .filter(Boolean)
+                  .join(" · ");
       const old = rows.get(key);
       rows.set(key, {
         amount: (old?.amount || 0) + l.amount_paise,

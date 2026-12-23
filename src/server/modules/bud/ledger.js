@@ -1,0 +1,491 @@
+import { eventTypes, on } from "../../platform/events/index.js";
+import { can } from "../../platform/authz/index.js";
+import { check, valid } from "../eng/validators.js";
+import { date } from "../hr/validators.js";
+import { store, today, instant } from "../updates/store.js";
+import { list, flag } from "../proj/commercial.js";
+import {
+  current,
+  documents,
+  effective,
+  describe,
+  required,
+} from "./service.js";
+import { level } from "../../../client/modules/bud/ledgerValues.js";
+import { stages } from "../../../client/modules/bud/gate/stages.js";
+const number = (v) => Number.isSafeInteger(v) && v >= 0;
+const active = (d) => ["DRAFT", "SUBMITTED", "RETURNED"].includes(d.state);
+const ref = (d) => (d ? d.reference + " · Rev " + d.revision : null);
+const matches = (l, q) =>
+  (!q.wbsCode || l.wbs_code === q.wbsCode) &&
+  (!q.costCode || l.cost_code === q.costCode) &&
+  (!q.item ||
+    [l.resource, l.item_id, l.item].some(
+      (x) => x && x.toLowerCase() === q.item.toLowerCase(),
+    ));
+const sum = (rows, k) => rows.reduce((a, l) => a + (l[k] || 0), 0);
+export function entries(g) {
+  const rows = list(g, "bud_cost_entries");
+  const consumed = new Map();
+  for (const r of rows)
+    if (r.consumes) {
+      const prev = consumed.get(r.consumes) || [0, 0];
+      consumed.set(r.consumes, [
+        prev[0] + r.amount_paise,
+        prev[1] + r.quantity_milli,
+      ]);
+    }
+  return rows.map((r) => {
+    const [used, qty] = consumed.get(r.event_id) || [0, 0];
+    return {
+      ...r,
+      consumed: used,
+      open: r.amount_paise - used,
+      openQty: r.quantity_milli - qty,
+    };
+  });
+}
+function figures(lines, rows) {
+  const budget = sum(lines, "amount_paise"),
+    committed = sum(
+      rows.filter((r) => r.kind === "COMMITTED"),
+      "open",
+    ),
+    actual = sum(
+      rows.filter((r) => r.kind === "ACTUAL"),
+      "open",
+    ),
+    used = committed + actual,
+    balance = budget - used;
+  return {
+    budget,
+    committed,
+    actual,
+    used,
+    balance,
+    available: balance,
+    variance: budget - actual,
+    usedPct: budget
+      ? Math.round((10000 * used) / budget) / 100
+      : used
+        ? 100
+        : 0,
+    level: level(used, budget),
+    quantityMilli: sum(lines, "quantity_milli"),
+    quantityLeft: sum(lines, "quantity_milli") - sum(rows, "openQty"),
+  };
+}
+export function ledger(g, q = {}) {
+  const d = current(g),
+    by = q.by || "wbs",
+    fields = {
+      wbs: "wbs_code",
+      cost_head: "cost_head",
+      cost_code: "cost_code",
+      vendor: "vendor",
+      item: "item",
+    };
+  check(Object.hasOwn(fields, by), 422, "Choose a grouping");
+  const categories = {
+    pay: ["LABOUR", "OVERHEAD"],
+    mdm: ["MATERIAL"],
+    plant: ["EQUIPMENT"],
+    rmc: ["PLANT_CONCRETE"],
+    est: null,
+    proj: null,
+  };
+  if (q.module)
+    check(Object.hasOwn(categories, q.module), 422, "Choose a module");
+  const heads = categories[q.module],
+    include = (l) => !heads || heads.includes(l.cost_head);
+  const lines =
+    !d || by === "vendor"
+      ? []
+      : effective(g, d)
+          .map((l) => ({ ...l, cost_head: l.category, item: l.resource }))
+          .filter(include);
+  const costs = entries(g).filter(include);
+  // Recognize payroll awaiting settlement only in its own authorized dashboard.
+  if (
+    q.module === "pay" &&
+    can(g.actor, "pay.payroll.view", { projectId: g.projectId })
+  ) {
+    const runs = g.s.all(
+      `SELECT r.kind,w.amount,w.doc_no FROM pay_runs r JOIN wf_instances w
+ ON r.id=w.doc_id AND w.company_id=r.company_id AND w.doc_type=r.kind AND w.status='APPROVED'
+ WHERE r.company_id=? AND r.project_id=? AND r.deleted_at IS NULL AND w.deleted_at IS NULL
+ AND NOT EXISTS (SELECT 1 FROM pay_items i JOIN pay_periods p ON i.period_id=p.id
+ WHERE i.company_id=r.company_id AND p.project_id=r.project_id AND p.period_month=r.period
+ AND i.kind=CASE r.kind WHEN 'WAGE_RUN' THEN 'wages' ELSE 'salary' END AND i.state='paid' AND i.deleted_at IS NULL)`,
+      g.s.c,
+      g.projectId,
+    );
+    for (const r of runs)
+      if (!costs.some((x) => x.doc_no === r.doc_no))
+        costs.push({
+          cost_head: r.kind === "WAGE_RUN" ? "LABOUR" : "OVERHEAD",
+          kind: "COMMITTED",
+          open: r.amount,
+          openQty: 0,
+        });
+  }
+  let estimate;
+  if (
+    q.module === "est" &&
+    d &&
+    can(g.actor, "est.estimate.view", { projectId: g.projectId })
+  ) {
+    const pack = list(g, "proj_records").find(
+      (x) => x.id === JSON.parse(d.payload).packId,
+    );
+    estimate = JSON.parse(pack?.budget_snapshot || "{}").build;
+  }
+
+  const categoriesByItem = new Map();
+  if (q.module === "mdm") {
+    const profiles = g.s.all(
+      `SELECT i.id,i.name,i.code,p.category FROM mdm_items i
+       JOIN mdm_item_profiles p ON i.id=p.id AND i.company_id=p.company_id
+       WHERE i.company_id=? AND (i.project_id IS NULL OR i.project_id=?)
+       AND i.deleted_at IS NULL AND p.deleted_at IS NULL`,
+      g.s.c,
+      g.projectId,
+    );
+    for (const row of profiles) {
+      for (const alias of [row.id, row.code, row.name]) {
+        const previous = categoriesByItem.get(alias);
+        categoriesByItem.set(
+          alias,
+          previous && previous !== row.category ? "Unclassified" : row.category,
+        );
+      }
+    }
+  }
+  const key = (l) =>
+    q.module === "mdm"
+      ? categoriesByItem.get(l.item_id) ||
+        categoriesByItem.get(l.item) ||
+        "Unclassified · " + (l.item || "No item")
+      : l[fields[by]] || "Unallocated";
+  return [...new Set([...lines, ...costs].map(key))].map((code) => {
+    const docs = costs.filter((r) => key(r) === code);
+    const f = figures(
+      lines.filter((l) => key(l) === code),
+      docs,
+    );
+    if (estimate) {
+      const group = {
+        MATERIAL: "Materials",
+        PLANT_CONCRETE: "Plant concrete",
+        LABOUR: "Labour",
+        EQUIPMENT: "Machinery",
+        SUBCONTRACT: "Subcontract",
+        OTHER: "Other",
+        OVERHEAD: "Site overheads",
+        CONTINGENCY: "Contingency",
+        RESERVE: "Escalation",
+      }[code];
+      if (group) f.estimate = estimate[group] ?? null;
+    }
+    return {
+      code,
+      projectId: g.projectId,
+      reference: ref(d),
+      ...f,
+      status:
+        !f.budget && f.used
+          ? "Not in the approved budget"
+          : f.balance < 0
+            ? "Over budget"
+            : f.level === "OK"
+              ? "Within budget"
+              : "Close to budget",
+      ...(q.documents ? { documents: docs } : {}),
+    };
+  });
+}
+export function availability(g, q) {
+  const wbsCode = q.wbsCode || q.wbsId,
+    costCode = q.costCode || q.costCodeId || null,
+    item = q.item || null;
+  check(
+    valid(wbsCode) && [costCode, item].every((x) => !x || valid(x)),
+    422,
+    "Choose WBS and resource",
+  );
+  const d = current(g),
+    scope = { wbsCode, costCode, item },
+    lines = d ? effective(g, d).filter((l) => matches(l, scope)) : [];
+  const rows = entries(g).filter((l) => matches(l, scope));
+  return {
+    ...scope,
+    reference: ref(d),
+    budgetId: d?.id,
+    found: !!lines.length,
+    head: lines[0]?.category,
+    ...figures(lines, rows),
+  };
+}
+export function gate(g, b, transfer = false) {
+  const stage = b.stage,
+    amount = b.amountPaise ?? 0,
+    qty = b.quantityMilli ?? 0;
+  check(
+    stages.includes(stage) &&
+      number(amount) &&
+      number(qty) &&
+      (amount || qty || transfer) &&
+      (!qty || valid(b.item)),
+    422,
+    "Check stage, item, amount and quantity",
+  );
+  const a = availability(g, b),
+    day = today(g.deps);
+  const settings = documents(g, "CONFIG")
+    .filter((d) => d.state === "APPROVED")
+    .map((d) => ({ ...JSON.parse(d.payload), created: d.updated_at }))
+    .filter(
+      (r) => (!r.head || r.head === a.head) && (!r.start || r.start <= day),
+    )
+    .sort(
+      (x, y) =>
+        Number(!!y.head) - Number(!!x.head) ||
+        (y.start || y.created).localeCompare(x.start || x.created),
+    );
+  const config = settings[0],
+    mode =
+      config?.[stage.toLowerCase()] || (stage === "OTHER" ? "Warn" : "Block");
+  const limit = (v) => v * (1 + (config?.tolerance || 0) / 100);
+  const shortQty =
+    qty > 0 &&
+    qty > limit(a.quantityMilli) - (a.quantityMilli - a.quantityLeft);
+  const over = !a.found || amount > limit(a.budget) - a.used || shortQty;
+  const open = documents(g, "BUDGET").find(active);
+  let waiting = null;
+  if (over && open?.state === "SUBMITTED") {
+    const lines = effective(g, open).filter((l) => matches(l, a));
+    if (
+      lines.length &&
+      sum(lines, "amount_paise") >= amount + a.used &&
+      (!qty ||
+        sum(lines, "quantity_milli") >= qty + a.quantityMilli - a.quantityLeft)
+    )
+      waiting = {
+        reference: ref(open),
+        name: describe(g, open).protocol?.waitingWith?.names.join(", "),
+      };
+  }
+  const blocked = over && mode === "Block",
+    decision = blocked
+      ? "Blocked"
+      : over && mode === "Warn"
+        ? "Warning"
+        : "Allowed";
+  const result = !a.reference
+    ? "No approved budget for this project"
+    : !a.found
+      ? "Not in the approved budget"
+      : over
+        ? "Over budget: " + decision.toLowerCase()
+        : "Within budget";
+  const answer = {
+    ...a,
+    stage,
+    amountPaise: amount,
+    requestedQty: qty,
+    leftAfter: a.balance - amount,
+    mode,
+    blocked,
+    decision,
+    result,
+    waiting,
+    reasonType: !a.found
+      ? "NEW_ITEM"
+      : shortQty
+        ? "QUANTITY_CHANGE"
+        : "RATE_CHANGE",
+    open: open && { id: open.id, revision: open.revision, state: open.state },
+    canAmend: can(g.actor, "bud.budget.amend", { projectId: g.projectId }),
+  };
+  g.s.save("bud_checks", {
+    project_id: g.projectId,
+    stage,
+    wbs_code: a.wbsCode,
+    cost_code: a.costCode,
+    item: a.item,
+    quantity_milli: qty,
+    amount_paise: amount,
+    result,
+    blocked: +blocked,
+    reference: a.reference,
+    detail: decision,
+  });
+  return answer;
+}
+export function controls(g) {
+  const enabled = flag(g, "ff.bud.pack69");
+  return {
+    enabled,
+    rows: ledger(g, { by: "cost_code" }),
+    alerts: enabled
+      ? list(g, "bud_alerts").filter((r) => r.reference === ref(current(g)))
+      : [],
+  };
+}
+export function acknowledge(g, id) {
+  required(g, "bud.check.view");
+  const row = controls(g).alerts.find((r) => r.id === id);
+  check(row, 404, "Alert unavailable");
+  check(!row.ack_at, 409, "Already acknowledged");
+  g.s.save("bud_alerts", { ack_by: g.s.me, ack_at: instant(g.deps) }, row);
+  g.s.finish("bud-alert-" + id);
+  return { id };
+}
+function raise(g) {
+  if (!flag(g, "ff.bud.pack69")) return;
+  const c = controls(g);
+  for (const r of c.rows) {
+    if (
+      !r.reference ||
+      r.level === "OK" ||
+      c.alerts.some((a) => a.cost_code === r.code && a.level === r.level)
+    )
+      continue;
+    const pm = g.s.role("PM", g.projectId);
+    const id = g.s.save("bud_alerts", {
+      project_id: g.projectId,
+      reference: r.reference,
+      cost_code: r.code,
+      level: r.level,
+      told_to: pm?.name || null,
+    });
+    if (pm)
+      g.s.assign(
+        "bud-alert-" + id,
+        pm.id,
+        g.projectId,
+        "bud",
+        "Cost alert: " + r.code + " at " + r.usedPct + " % on " + g.projectId,
+        r.level,
+        today(g.deps),
+        "/bud/budget?q=control",
+        "bud.check.view",
+      );
+  }
+}
+const events = {
+  "proc.pr.approved": "PR",
+  "proc.po.approved": "PO",
+  "site.wo.approved": "WO",
+  "inv.issue.posted": "ISSUE",
+  "bill.vendor.posted": "OTHER",
+  "fin.payment.posted": "OTHER",
+  "inv.grn.posted": "OTHER",
+  "hr.payroll.posted": "OTHER",
+  "plant.cost.posted": "OTHER",
+  "bill.sub.approved": "OTHER",
+  "proc.hire_order.approved": "WO",
+  "proc.service_order.approved": "WO",
+  "ctr.workorder.approved": "WO",
+  "ap.bill.posted": "OTHER",
+};
+for (const [name, stage] of Object.entries(events)) {
+  eventTypes.define(name, {
+    module: name.split(".")[0],
+    money: name === "fin.payment.posted",
+  });
+  on(name, (p, actor, deps) => {
+    if (name === "fin.payment.posted" && p.costCode === "OPENING" && !p.wbsCode)
+      return;
+    const { projectId, wbsCode, costCode, amountPaise, quantityMilli = 0 } = p;
+    const s = store(deps, actor),
+      g = { s, actor, deps, projectId };
+    check(
+      valid(projectId) &&
+        projectId !== "all" &&
+        can(actor, "ui.home.view", { projectId }),
+      403,
+      "Project denied",
+    );
+    check(
+      [wbsCode, costCode, p.docNo, p.eventId].every(valid) &&
+        number(amountPaise) &&
+        number(quantityMilli) &&
+        (!quantityMilli || valid(p.item)),
+      422,
+      "Check cost event",
+    );
+    const prior = s.one(
+      "SELECT * FROM bud_cost_entries WHERE company_id=? AND event_id=?",
+      s.c,
+      p.eventId,
+    );
+    if (prior) {
+      check(
+        prior.project_id === projectId &&
+          prior.amount_paise === amountPaise &&
+          prior.doc_no === p.docNo &&
+          prior.wbs_code === wbsCode &&
+          prior.cost_code === costCode &&
+          prior.quantity_milli === quantityMilli &&
+          prior.item === (p.item || null) &&
+          prior.consumes === (p.consumes || null) &&
+          prior.vendor === (p.vendor || null),
+        409,
+        "Event changed",
+      );
+      return;
+    }
+    const commitment = ["PR", "PO", "WO"].includes(stage);
+    if (p.consumes) {
+      const parent = entries(g).find((r) => r.event_id === p.consumes);
+      check(
+        parent &&
+          parent.wbs_code === wbsCode &&
+          parent.cost_code === costCode &&
+          parent.open >= amountPaise &&
+          parent.openQty >= quantityMilli &&
+          (parent.item || null) === (p.item || null) &&
+          (!commitment || parent.kind === "COMMITTED"),
+        409,
+        "Invalid consumption",
+      );
+    }
+    const query = {
+      stage,
+      wbsCode,
+      costCode,
+      amountPaise,
+      quantityMilli,
+      item: p.item,
+    };
+    const a = commitment
+      ? gate(
+          g,
+          {
+            ...query,
+            amountPaise: p.consumes ? 0 : amountPaise,
+            quantityMilli: p.consumes ? 0 : quantityMilli,
+          },
+          !!p.consumes,
+        )
+      : availability(g, query);
+    check(!a.blocked, 409, "Budget gate blocked this commitment");
+    s.save("bud_cost_entries", {
+      project_id: projectId,
+      wbs_code: wbsCode,
+      cost_code: costCode,
+      cost_head: a.head || p.costHead || null,
+      item: p.item || null,
+      vendor: p.vendor || null,
+      doc_no: p.docNo,
+      line_ref: p.budgetLine || null,
+      quantity_milli: quantityMilli,
+      amount_paise: amountPaise,
+      kind: commitment ? "COMMITTED" : "ACTUAL",
+      event_id: p.eventId,
+      consumes: p.consumes || null,
+    });
+    raise(g);
+  });
+}

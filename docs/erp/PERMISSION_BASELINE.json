@@ -739,6 +739,7 @@
   "bud.change.view": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR"],
   "bud.ledger.view": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR"],
   "bud.check.view": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR"],
+  "bud.check.use": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR"],
   "bud.check.configure": ["PCE", "PCMGR", "QS"],
   "bud.dept_budget.view": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR"],
   "bud.dept_report.view": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR"],

@@ -20,6 +20,7 @@ export const budPages = [
     "bud.budget.view",
     "ff.bud.p1202",
   ],
+  ["/bud/reports", "Budget reports", "bud.budget.view", "ff.bud.p1201"],
   [
     "/bud/ledger",
     "Budget vs Committed vs Actual",

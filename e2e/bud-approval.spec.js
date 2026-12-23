@@ -27,7 +27,9 @@ everySize(
     await projectSession(page, "sravani.t");
     await page.goto(url);
     await expect(
-      desk.getByRole("button", { name: "Approve", exact: true }),
+      desk
+        .getByRole("button", { name: "Approve", exact: true })
+        .and(desk.locator("button:visible")),
     ).toBeVisible();
     await updateView(page, w, "-budget", "approval");
     if (w === 360 || w === 1280)
@@ -35,8 +37,13 @@ everySize(
         path: "audit-reports/fresh-ui/129-135/approval-" + w + ".png",
         fullPage: true,
       });
-    await desk.getByRole("button", { name: "Approve", exact: true }).click();
-    await expect(desk.locator("h2").first()).toContainText("Approved");
+    await desk
+      .getByRole("button", { name: "Approve", exact: true })
+      .and(desk.locator("button:visible"))
+      .click();
+    await expect(desk.locator("h2").first()).toContainText(
+      "Waiting for approval",
+    );
   },
   300000,
 );

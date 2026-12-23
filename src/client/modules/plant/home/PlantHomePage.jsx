@@ -1,9 +1,10 @@
+import {BudgetCompare} from "../../../platform/workdesk/BudgetCompare";
 import { MachineBadge } from "../../../platform/design/MachineBadge";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
 import { plantText } from "../labels";
 import { homeConfig } from "./homeConfig";
 import "../plant.css";
-export default function PlantHomePage(props) {
+function HomeBody(props) {
   const t = plantText(props.actor.language);
   return (
     <div className={props.route.id ? "plantHome" : "plantHome folded"}>
@@ -52,3 +53,5 @@ export default function PlantHomePage(props) {
     </div>
   );
 }
+
+export default function PlantHomePage(props){return <><HomeBody {...props}/>{!props.route.id&&<BudgetCompare module="plant" scope={props.scope} actor={props.actor}/>}</>}

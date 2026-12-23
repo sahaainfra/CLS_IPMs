@@ -569,6 +569,7 @@ export function seedProjSetupRows(db, config = loadConfig(process.env)) {
       if(!i){
         const parent=rows(s,"proj_wbs",code).find(x=>x.code===code+".04")
         for(const n of ["001","003","004"])node(code+".04."+n,"04."+n.slice(1)+" Reinforcement",parent.id)
+        node(code+".05.007","05.07 Terrace waterproofing",node(code+".05","05 Finishes"))
       }
       make(
         "boq-import",

@@ -60,7 +60,7 @@ function Detail({ row, t, go, retry }) {
         )}
         {p?.canAct?.includes("return") && (
           <button
-            disabled={busy || !comment.trim()}
+            disabled={busy || comment.trim().length < 5}
             onClick={() => act("return")}
           >
             {t("Send back")}
@@ -148,6 +148,72 @@ export function ModuleHome({ config, actor, scope, go, route, choose }) {
             {value("cost", s.revision.total)}, {s.revision.pct.toFixed(2)} %
           </p>
         ))}
+      <section className="panel padBox">
+        Planning, material allocation and procurement use{" "}
+        {data.stats
+          .map((s) =>
+            s.live
+              ? s.project +
+                " · " +
+                s.live.reference +
+                " Rev " +
+                s.live.revision +
+                " in force"
+              : s.project + " · No approved budget",
+          )
+          .join(", ")}
+        <p>
+          Waiting with you · {data.mine} ·{" "}
+          <span className="missing">
+            Blocked checks ·{" "}
+            {data.stats.reduce((n, s) => n + s.blocked, 0) || "—"}
+          </span>
+        </p>
+        <div className="chips">
+          {data.stats.map(
+            (s) =>
+              s.live?.canAmend && (
+                <button
+                  key={s.project}
+                  onClick={() => go("/bud/budget", "All", s.live.id, s.project)}
+                >
+                  {s.project} ·{" "}
+                  {s.revision
+                    ? "Continue Rev " + s.revision.revision
+                    : "Revise budget"}
+                </button>
+              ),
+          )}
+          <button onClick={() => go("/bud/reports", "All", "", scope)}>
+            {t("Budget reports")}
+          </button>
+        </div>
+      </section>
+      {!!data.notices?.length && (
+        <details className="panel padBox">
+          <summary style={{ minHeight: 44 }}>
+            {t("Budget notifications")} · {data.notices.length}
+          </summary>
+          <div className="stack">
+            {data.notices.map((n, i) => (
+              <button
+                key={i}
+                onClick={() =>
+                  go(
+                    n.kind === "BUDGET" ? "/bud/budget" : "/bud/change",
+                    "All",
+                    n.id,
+                    n.project,
+                    { q: "approvals" },
+                  )
+                }
+              >
+                {n.project} · {n.at.slice(0, 10)} · {n.text}
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
       <div className="budActions">
         {config.actions.map(
           ([name, path, allow], i) =>

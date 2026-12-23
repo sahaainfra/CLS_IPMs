@@ -52,10 +52,12 @@ export const flags = [
   "ff.core.numbering",
   "ff.ui.home",
 ];
+// Opt-in pilots are recognised but never enabled by the demo seed.
+export const pilotFlags = ["ff.bud.pack69"];
 export function isEnabled(db, key, environment, companyId = null) {
   if (
     !["development", "test"].includes(environment) ||
-    (!flags.includes(key) && key !== "hr.designation.required")
+    (!flags.includes(key) && key !== "hr.designation.required" && !pilotFlags.includes(key))
   )
     return false;
   return (

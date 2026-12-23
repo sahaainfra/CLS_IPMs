@@ -78,8 +78,8 @@ test("two-project fixture refuses unsafe environments and replays without writes
   );
   for (const [table, n, auditCount = n] of [
     ["proj_projects", 2,6],
-    ["proj_wbs", 18,21],
-    ["proj_wbs_details", 16],
+    ["proj_wbs", 20,23],
+    ["proj_wbs_details", 18],
     ["proj_records",161,229],
     ["proj_boq_locations",16],
     ["proj_boq_lines",16],
@@ -117,7 +117,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues",270], // Includes budget and change series
+    ["core_number_issues",272], // Includes budget and change series
     ["mdm_items", 6420, 6433],
     ["mdm_work", 25],
     ["pay_statement_details", 100],
@@ -522,7 +522,7 @@ test("every development account signs in and project reads respect assignments",
       );
       assert.deepEqual(
         rows[0].wbs.map((r) => r.code),
-        ["LVR-A.01","LVR-A.02","LVR-A.03","LVR-A.03.001","LVR-A.03.004","LVR-A.04","LVR-A.04.001","LVR-A.04.002","LVR-A.04.003","LVR-A.04.004"],
+        ["LVR-A.01","LVR-A.02","LVR-A.03","LVR-A.03.001","LVR-A.03.004","LVR-A.04","LVR-A.04.001","LVR-A.04.002","LVR-A.04.003","LVR-A.04.004","LVR-A.05","LVR-A.05.007"],
       );
       assert.equal(rows[0].stores[0].name, "Tower B store");
     }

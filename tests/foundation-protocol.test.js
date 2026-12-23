@@ -138,6 +138,7 @@ test("maker with approval role cannot approve, rejection and withdrawal are term
 test("templates match seeded versions, module visibility and skipped steps", () => {
   for (const row of service.definitions(actor("sridhar.v")))
     if(row.id==="BUD_CHANGE:3")assert.deepEqual(row.steps.map(s=>[s.role,s.when?.min]),[["PCMGR",undefined],["PD",201],["DIR",501]])
+    else if(["BUD_BUDGET:2","BUD_CONTINGENCY:2","BUD_CHANGE:2"].includes(row.id)) assert.deepEqual(row.steps,chains[row.chain].filter(s=>row.chain!=="BUD_CHANGE"||!s.when).map(({dueHours,...step})=>step))
     else assert.deepEqual(row.steps, chains[row.chain]);
   const scoped = workflow({
     db,

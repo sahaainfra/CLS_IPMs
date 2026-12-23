@@ -1,3 +1,4 @@
+import {BudgetCompare} from "../../../platform/workdesk/BudgetCompare";
 import Operations from "../Operations";
 import { useState } from "react";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
@@ -6,7 +7,7 @@ import { homeConfig } from "./homeConfig";
 import { Actions } from "../Actions";
 import { rmcText } from "../labels";
 import "../rmc.css";
-export default function RmcHomePage(props) {
+function HomeBody(props) {
   const [saved, confirm] = useState(null);
   const t = rmcText(props.actor.language);
   if (!props.actor.permissions.includes("rmc.register.view"))
@@ -54,3 +55,5 @@ export default function RmcHomePage(props) {
     </div>
   );
 }
+
+export default function RmcHomePage(props){return <><HomeBody {...props}/>{!props.route.id&&<BudgetCompare module="rmc" scope={props.scope} actor={props.actor}/>}</>}

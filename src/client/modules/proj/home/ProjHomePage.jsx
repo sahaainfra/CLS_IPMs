@@ -1,9 +1,10 @@
+import {BudgetCompare} from "../../../platform/workdesk/BudgetCompare";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
 import { projectText } from "../labels";
 import { homeConfig } from "./homeConfig";
 import "../projects.css";
 import "../milestones.css";
-export default function ProjHomePage(props) {
+function HomeBody(props) {
   const { actor, route, go, scope } = props,
     t = projectText(actor.language);
   return (
@@ -60,3 +61,5 @@ export default function ProjHomePage(props) {
     </div>
   );
 }
+
+export default function ProjHomePage(props){return <><HomeBody {...props}/>{!props.route.id&&<BudgetCompare module="proj" scope={props.scope} actor={props.actor}/>}</>}

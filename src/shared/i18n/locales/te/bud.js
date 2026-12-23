@@ -1,5 +1,12 @@
 import { budgetLabels as en } from "../en/bud.js";
 export const budgetLabels = {
+  "Budget notifications":"బడ్జెట్ నోటిఫికేషన్లు",
+  "Budget reports":"బడ్జెట్ నివేదికలు",
+  "Cost control":"వ్యయ నియంత్రణ",
+  "Approvals":"ఆమోదాలు",
+  "Budget comparison":"బడ్జెట్ పోలిక",
+  "Try a check":"తనిఖీ చేయండి",
+  "Revise budget":"బడ్జెట్ సవరించండి",
   "Budget Versions":"బడ్జెట్ సంచికలు",
   "Budget Workbench":"బడ్జెట్ కార్యస్థలం",
   "Generate Budget from Baseline":"ప్రణాళిక నుంచి బడ్జెట్ తయారీ",

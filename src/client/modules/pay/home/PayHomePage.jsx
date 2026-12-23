@@ -1,3 +1,4 @@
+import {BudgetCompare} from "../../../platform/workdesk/BudgetCompare";
 import { Ellipsis } from "lucide-react";
 import { masterPath } from "../../../../shared/payComponents";
 import { MissingAccounts } from "../Bank";
@@ -68,7 +69,7 @@ function Source({ route, t, go }) {
     </section>
   );
 }
-export default function PayHomePage(props) {
+function HomeBody(props) {
   const { actor, route, go, hasPath } = props,
     t = payText(actor.language);
   if (route.q === "missingAccounts")
@@ -114,3 +115,5 @@ export default function PayHomePage(props) {
     </div>
   );
 }
+
+export default function PayHomePage(props){return <><HomeBody {...props}/>{!props.route.id&&<BudgetCompare module="pay" scope={props.scope} actor={props.actor}/>}</>}
