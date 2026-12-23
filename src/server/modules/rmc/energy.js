@@ -260,6 +260,43 @@ export function power(g, p, from, to, volume) {
   };
 }
 export function staff(g, p, month) {
+  return visibleStaff(g, p, staffCosts(g, p, month));
+}
+function visibleStaff(g, p, people) {
+  if (can(g.actor, "pay.salary.view", { projectId: p.projectId }))
+    return people;
+  return {
+    month: people.month,
+    rows: people.rows.map(({ id, name, role, source }) => ({
+      id,
+      name,
+      role,
+      source,
+    })),
+  };
+}
+// Keep calculation and frozen snapshots complete. Project the result only on reads.
+export function visibleCost(g, data) {
+  const p = data.plant;
+  if (can(g.actor, "pay.salary.view", { projectId: p.projectId })) return data;
+  function combine(values) {
+    const { staff, ...rest } = values;
+    return { ...rest, other: rest.other + staff };
+  }
+  const result = {
+    ...data,
+    people: visibleStaff(g, p, data.people),
+    lines: data.lines.filter((l) => l.kind !== "LABOUR"),
+    rows: data.rows.map((r) => ({
+      ...r,
+      split: combine(r.split),
+      perM3: combine(r.perM3),
+    })),
+  };
+  delete result.staffPerM3;
+  return result;
+}
+function staffCosts(g, p, month) {
   const { from, to } = range(month),
     { s } = g;
   const rows = s
@@ -354,7 +391,7 @@ export function costing(g, p, month) {
     });
   const volumeMilli = sum(grades, "volumeMilli");
   const energy = power(g, p, from, to, volumeMilli),
-    people = staff(g, p, month);
+    people = staffCosts(g, p, month);
   const subtotal = (...kinds) =>
     sum(
       lines.filter((l) => kinds.includes(l.kind)),
@@ -453,7 +490,7 @@ export function periodAction(g, b, action) {
         amount_paise: amount(b, "amount", true, 100),
       };
       if (kind === "LABOUR") {
-        const people = staff(g, p, b.month).rows;
+        const people = staffCosts(g, p, b.month).rows;
         if (people.length || employeeId) {
           const person = people.find((r) => r.id === employeeId);
           check(
@@ -516,7 +553,7 @@ export function periodAction(g, b, action) {
       );
     }
   }
-  return costing(g, p, b.month);
+  return visibleCost(g, costing(g, p, b.month));
 }
 function publish(s, data) {
   const { plant: p, month } = data;
@@ -597,7 +634,7 @@ export function costView(g, q) {
   range(month);
   const choices = q.plantId ? plants(g) : all;
   if (!p) return { plants: choices, rows: [], month };
-  const data = costing(g, p, month);
+  const data = visibleCost(g, costing(g, p, month));
   const may = (k) => can(g.actor, k, { projectId: p.projectId });
   return {
     ...data,

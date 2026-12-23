@@ -12,6 +12,7 @@ import {
   power,
   powerFlag,
   costing,
+  visibleCost,
   range,
   sum,
 } from "./energy.js";
@@ -193,7 +194,7 @@ function rowsFor(g, p, key, from, to) {
       month <= to.slice(0, 7);
       month = offset(range(month).to, 1).slice(0, 7)
     ) {
-      const data = costing(g, p, month);
+      const data = visibleCost(g, costing(g, p, month));
       if (key === "staff")
         out.push(
           ...data.people.rows.map((r) => ({
@@ -201,7 +202,7 @@ function rowsFor(g, p, key, from, to) {
             name: r.name,
             role: r.role,
             state: r.source,
-            cost: rupees(r.amountPaise),
+            cost: r.amountPaise == null ? null : rupees(r.amountPaise),
           })),
         );
       if (key === "cost")
@@ -390,10 +391,8 @@ export const reportPaths = ["/rmc/reports", "/rmc/reports/:key"];
 export function mountBatchReports(api, deps) {
   for (const route of reportPaths)
     api.get(route, (req, res) =>
-      res
-        .set("Cache-Control", "private, no-store")
-        .json({
-          data: batchReport(deps, req.actor, req.params.key, req.query),
-        }),
+      res.set("Cache-Control", "private, no-store").json({
+        data: batchReport(deps, req.actor, req.params.key, req.query),
+      }),
     );
 }

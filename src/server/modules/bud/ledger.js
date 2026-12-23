@@ -105,7 +105,25 @@ export function ledger(g, q = {}) {
       : effective(g, d)
           .map((l) => ({ ...l, cost_head: l.category, item: l.resource }))
           .filter(include);
-  const costs = entries(g).filter(include);
+  const salary = can(g.actor, "pay.salary.view", { projectId: g.projectId });
+  // Keep actuals in project totals and budget enforcement. A source document,
+  // employee or vendor grouping must not reveal individual payroll postings.
+  const privateIds = salary
+    ? new Set()
+    : new Set(
+        g.s
+          .all(
+            "SELECT json_extract(payload,'$.eventId') id FROM wf_outbox WHERE company_id=? AND event='hr.payroll.posted' AND json_extract(payload,'$.projectId')=?",
+            g.s.c,
+            g.projectId,
+          )
+          .map((r) => r.id),
+      );
+  const costs = entries(g).filter(
+    (r) =>
+      include(r) &&
+      (!privateIds.has(r.event_id) || (!q.module && by === "wbs")),
+  );
   // Recognize payroll awaiting settlement only in its own authorized dashboard.
   if (
     q.module === "pay" &&
@@ -201,7 +219,9 @@ export function ledger(g, q = {}) {
             : f.level === "OK"
               ? "Within budget"
               : "Close to budget",
-      ...(q.documents ? { documents: docs } : {}),
+      ...(q.documents
+        ? { documents: docs.filter((r) => !privateIds.has(r.event_id)) }
+        : {}),
     };
   });
 }
@@ -308,19 +328,20 @@ export function gate(g, b, transfer = false, record = true) {
     open: open && { id: open.id, revision: open.revision, state: open.state },
     canAmend: can(g.actor, "bud.budget.amend", { projectId: g.projectId }),
   };
-  if (record) answer.checkId = g.s.save("bud_checks", {
-    project_id: g.projectId,
-    stage,
-    wbs_code: a.wbsCode,
-    cost_code: a.costCode,
-    item: a.item,
-    quantity_milli: qty,
-    amount_paise: amount,
-    result,
-    blocked: +blocked,
-    reference: a.reference,
-    detail: decision,
-  });
+  if (record)
+    answer.checkId = g.s.save("bud_checks", {
+      project_id: g.projectId,
+      stage,
+      wbs_code: a.wbsCode,
+      cost_code: a.costCode,
+      item: a.item,
+      quantity_milli: qty,
+      amount_paise: amount,
+      result,
+      blocked: +blocked,
+      reference: a.reference,
+      detail: decision,
+    });
   return answer;
 }
 export function controls(g) {

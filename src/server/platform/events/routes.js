@@ -199,6 +199,8 @@ export function readEvents(deps, actor, path, q = {}) {
     };
   }
   // Count only accessible rows towards the page. Hidden records never consume slots.
+  // Existing notification consumers request the complete authorized inbox.
+  const paged = !alerts || q.page !== undefined || q.size !== undefined;
   const data = [];
   let skip = (page - 1) * size,
     offset = 0,
@@ -212,7 +214,7 @@ export function readEvents(deps, actor, path, q = {}) {
         skip--;
         continue;
       }
-      if (data.length === size) {
+      if (paged && data.length === size) {
         hasMore = true;
         break;
       }
@@ -221,7 +223,7 @@ export function readEvents(deps, actor, path, q = {}) {
     if (hasMore || batch.length < 100) break;
     offset += batch.length;
   }
-  return { data, page: { page, size, hasMore } };
+  return paged ? { data, page: { page, size, hasMore } } : { data };
 }
 export function mountEvents(api, deps) {
   for (const [path] of eventRoutes)

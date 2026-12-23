@@ -7,6 +7,39 @@ import { readPart } from "./api.js";
 import { Grid, Failure, format, Loading } from "./Payroll.jsx";
 import { payText } from "./reportLabels.js";
 
+function RunLines({ run, t }) {
+  const [detail, set] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    readPart(
+      "runs/" + encodeURIComponent(run.id),
+      { projectId: run.projectId },
+      controller.signal,
+    )
+      .then((data) => {
+        if (!controller.signal.aborted) set(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) set({ error: true });
+      });
+    return () => controller.abort();
+  }, [run.id, run.projectId]);
+  if (!detail) return <Loading t={t} />;
+  if (detail.error) return <p role="alert">{t("Run unavailable")}</p>;
+  return (
+    <section className="panel">
+      {detail.lines.map((line) => (
+        <div className="payLine payRecord" key={line.personId}>
+          <strong>{line.name}</strong>
+          <span>
+            {t("Gross")} {format(line.gross)} · {t("Deductions")}{" "}
+            {format(line.deductions)} · {t("Net")} {format(line.net)}
+          </span>
+        </div>
+      ))}
+    </section>
+  );
+}
 function RunList({ data, t, actor, reload }) {
   const [selected, select] = useState(null);
   const r = data.find((row) => row.id === selected);
@@ -29,6 +62,7 @@ function RunList({ data, t, actor, reload }) {
           />
         ))}
       </div>
+      {r && <RunLines key={"lines-" + r.id} run={r} t={t} />}
       {r && r.status !== "DRAFT" ? (
         <ApprovalProtocol
           key={r.id}

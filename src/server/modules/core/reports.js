@@ -495,12 +495,21 @@ export function reports(deps, actor) {
     }
     return db
       .prepare(
-        "SELECT result_json FROM core_report_signoffs WHERE " +
+        "SELECT result_json,generated_by FROM core_report_signoffs WHERE " +
           where.join(" AND ") +
           " ORDER BY generated_at DESC,id",
       )
       .all(...params)
-      .map((row) => JSON.parse(row.result_json))
+      .flatMap((row) => {
+        const result = JSON.parse(row.result_json);
+        if (result.reportKey === "pay-payslip") return row.generated_by === userId ? [result] : [];
+        if (result.reportKey === "payroll" || result.reportKey.startsWith("pay-")) {
+          const projectId = result.projectId || null;
+          if (!can(actor, "pay.salary.view", {projectId}) ||
+              !can(actor, reportPermissions[result.reportKey], {projectId})) return [];
+        }
+        return [result];
+      })
       .filter(
         (r) =>
           admin ||
@@ -532,6 +541,8 @@ export function mountReports(api, deps) {
   for (const [method, path, action] of reportRoutes)
     api[method]("/core/" + path, (req, res) => {
       const service = reports(deps, req.actor);
+      if (action === "letterhead" || action === "chains")
+        check(can(req.actor,"ui.home.view"),403,"Report metadata denied");
       res.set("Cache-Control", "private, no-store");
       res.json({
         data:
