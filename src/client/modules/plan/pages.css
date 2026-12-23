@@ -428,3 +428,19 @@ dialog.planHome form {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.planPages .planTask:has(> b) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--section-gap);
+  padding-block: 2px;
+  text-align: left;
+  border-bottom: 1px solid var(--edge);
+}
+.planTask > span > strong {
+  display: block;
+}
+.planTask > b {
+  font-size: var(--detail-size);
+}

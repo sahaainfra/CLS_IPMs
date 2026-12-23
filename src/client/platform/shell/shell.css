@@ -975,6 +975,7 @@ body:has(dialog[open]) {
   .frame.frame label:has(input:is([type="checkbox"], [type="radio"])) {
     min-width: var(--touch);
     min-height: var(--touch);
+    margin-bottom: 1px;
     align-content: center;
   }
 }
@@ -1063,9 +1064,11 @@ body:has(dialog[open]) {
       .rmcMachines button,
       .typeStrip > button,
       .msStrip button,
+      .msNext button,
+      .planTask,
+      .planRegisterRow,
       .projTypes > button,
       .quickGrid button,
-      .mediaBubble button,
       button:has(img)
     ) {
     min-width: var(--touch);
@@ -1090,6 +1093,7 @@ body:has(dialog[open]) {
       .wfItem,
       .projCard,
       .payRow,
+      .rmcTruck,
       .planLine > button
     ) {
     border-inline: 0;
@@ -1140,6 +1144,9 @@ body:has(dialog[open]) {
     .typeStrip > button,
     .msHomeNext > button,
     .msStrip button,
+    .msNext button,
+    .planTask,
+    .planRegisterRow,
     .projCard
   ) {
   min-height: var(--list-height);

@@ -101,6 +101,7 @@ everySize(
     await expect(root.getByText("Activation checklist")).toBeVisible();
     await button("Add point").click();
     await shot(6);
+    await root.locator(".phoneAction > .sheetToggle").click();
     await button("Save as draft").click();
     await expect(root.locator("h1")).toContainText(code);
     await expect(root).toContainText("₹101,48,00,000.00");

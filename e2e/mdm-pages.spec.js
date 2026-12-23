@@ -153,6 +153,7 @@ everySize("Item and partner records", async (page, w) => {
   }
   await shot("068", "part-4", w >= 768);
   if (w === 360) {
+    await form.locator(".phoneAction > .sheetToggle").click();
     await action("Save draft").click();
     await expect(book.locator("article")).toContainText("Cement OPC 53 50kg");
     await action("Edit").click();
@@ -163,6 +164,7 @@ everySize("Item and partner records", async (page, w) => {
     await action("Next").click();
     await action("Next").click();
   }
+  await expect(form.getByRole("button", { name: "Send request" })).toBeVisible();
   await form.locator("button[type=submit]:visible").click();
   await expect(page.locator(".mdmReceipt")).toContainText("Padma L");
   await shot("068", "submitted");

@@ -283,9 +283,13 @@ function Register({ page, scope, groups, retry, t, actor, hasPath }) {
         : data?.rows.filter((x) => x.project_id === g.project) || []
       ).map((r) => (
         <details key={r.id}>
-          <summary>
-            {r.reference || r.code} · {r.title} ·{" "}
-            {r.ready === false ? "Stopped" : r.ready ? "Ready" : r.state}
+          <summary className="planRegisterRow">
+            <span>
+              <b>{r.reference || r.code}</b> · {r.title}
+            </span>
+            <small>
+              {r.ready === false ? "Stopped" : r.ready ? "Ready" : r.state}
+            </small>
           </summary>
           {r.finish && (
             <p>

@@ -131,6 +131,9 @@
 .payMenu summary::-webkit-details-marker {
   display: none;
 }
+.payHome .pageHeader:has(.payMenu[open]) {
+  margin-bottom: calc(max(var(--touch), var(--control)) + var(--section-gap));
+}
 .payMenu a.panel {
   position: absolute;
   right: 0;

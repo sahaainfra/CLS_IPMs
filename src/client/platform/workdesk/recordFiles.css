@@ -42,6 +42,14 @@
   gap: 10px;
   align-items: start;
 }
+.proofGrid a[download] {
+  font-size: var(--detail-size);
+}
+@media (max-width: 767px) {
+  .proofGrid article:not(:has(.proofThumb)) {
+    grid-column: 1 / -1;
+  }
+}
 .proofGrid article {
   overflow: hidden;
 }

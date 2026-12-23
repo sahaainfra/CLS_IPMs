@@ -77,17 +77,18 @@ function Sheet({
 }
 
 /** @returns {import("react").ReactElement<{className?:string}>[]} */
-export function actionList(children) {
+export function actionList(children, prefix = "") {
   const actions = [];
-  Children.forEach(children, (child) => {
+  // Keep fragment keys distinct from their siblings. A newly mounted submit
+  // button must never reuse the Next button while its click is being handled.
+  Children.forEach(children, (child, index) => {
     if (!isValidElement(child)) return;
+    const key = prefix + (child.key == null ? index : "$" + child.key);
     if (child.type === Fragment)
-      actions.push(...actionList(child.props.children));
-    else actions.push(child);
+      actions.push(...actionList(child.props.children, key + "/"));
+    else actions.push(cloneElement(child, { key }));
   });
-  return actions.map((action, index) =>
-    cloneElement(action, { key: action.key ?? index }),
-  );
+  return actions;
 }
 export function HeaderActions({ children, limit = 2, t = (s) => s }) {
   const actions = actionList(children);
