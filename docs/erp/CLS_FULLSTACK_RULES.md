@@ -136,3 +136,24 @@ Read `docs/erp/NAMES_MAP.md` (prompt 051A) for the real names.
 ### 7h. Tenders and rate schedules (owner, 20 Dec 2026)
 
 Schedules of rates (CPWD DSR, state SOR or SSR, MoRTH, MES, client) are kept as published, book by book, edition by edition and year by year, for civil, electrical, horticulture and roads and highways, and never changed after release. Our own working rates are kept apart, at central, state and city level. Overheads, contractor's profit and every add-on percentage come from a released overhead and profit profile, never from code (Step 10, prompts 485 to 505; Step 9's rate pages build the tables in that shape from the start).
+
+## How to work (for GPT-6.3 Astra and Claude Opus 5.6)
+
+- **Plan, then work to the end.** Say in a few lines what you will do, then do it. Give a short update when you start a new major part or change the plan.
+- **Done means:** everything this prompt asks is built, every check it lists passes, and the Report is written. Build, run, fix and run again without stopping for a review. The owner looks at the screens at the end; do not wait for that.
+- **Read what you need:** this prompt, `AGENTS.md`, `docs/erp/NAMES_MAP.md` and the code you will touch. Open a section of `docs/erp/CLS_FULLSTACK_RULES.md` when this prompt is not clear on a point.
+- **If unsure:** take the safer option and write it in the report. Do not invent a business rule, rate, date or figure. If one part is blocked, finish the rest and say what is missing and why. Do not swap in a different result.
+- **Ask first only** before something that cannot be undone or reaches outside this work: deleting or rewriting stored data or files you did not create, force-pushing, deploying, spending money or signing up to a service.
+- **Scope:** build what this prompt asks, with no extra features, libraries or refactoring. Never weaken, skip or delete a test to make it pass.
+- **Long run:** commit after each part with its tests passing. On starting, or after a break, look at what is already in the repository and continue from the first missing part.
+
+## Standing checks
+
+1. **Who can see it.** A list, report, event, notification, download or search returns a row only if the viewer may open that very record (the module's own `canView` or scope function). A module-wide or project-wide permission is not enough. Amounts and personal details need the permission of the module that owns them. Salaries are seen only by management, HR, the Accounts Manager and the project manager (own project); everyone still sees their own payslip (FX-A).
+2. **Role test for every new read route:** one allowed role, one role in the same project that must not see it, one user of another project.
+3. **Lists page in the database** (`LIMIT`/`OFFSET` or a cursor, default 50, at most 100). Never load all rows and slice in JavaScript. No query inside a loop over rows where one joined query does it.
+4. **The server thread stays free:** file copying, encryption, image conversion, PDF or Excel building over 200 ms runs in a worker thread.
+5. **"Today" is the India date** (`Asia/Kolkata`), from one shared helper, on server and client.
+6. **Every unexpected error is logged** with the request id, without passwords, codes, tokens or personal details.
+7. **No secrets or real personal data** in code, seeds, documents or screenshots.
+8. **Before finishing:** `npm run migrate` on an empty database, `npm run test:unit`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run erp:permission-audit`, `npm run erp:db-lint` all pass, or the report names what did not and why.
