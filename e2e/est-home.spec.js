@@ -71,7 +71,7 @@ everySize("Estimates dashboard", async (page, w) => {
       .evaluate(
         (e) => getComputedStyle(e).gridTemplateColumns.split(" ").length,
       ),
-  ).toBe(w < 375 ? 2 : 4);
+  ).toBe(w < 768 ? 3 : 4);
   await review(page, w, "home");
   await review(page, w, "chart");
   if (w === 1280) {

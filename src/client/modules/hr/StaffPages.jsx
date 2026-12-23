@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import { Toolbar } from "../../platform/workdesk/PageHeader";
 import { Cases } from "./Cases";
 import { casePages } from "../../../shared/hrCases";
@@ -24,7 +25,7 @@ import { Requisitions } from "./Requisitions";
 import { groupByDesignation } from "./people";
 
 export const number = (n) => n.toLocaleString("en-IN");
-export function StaffPages({ page, route, go, actor, t, language, pages }) {
+export function StaffPages({ page, route, go, actor, t, language, pages, header }) {
   const [attempt, setAttempt] = useState(0),
     [failure, fail] = useState(null),
     [busy, setBusy] = useState(false);
@@ -161,6 +162,10 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
   const totalPages = data ? Math.ceil(data.total / data.size) : 0;
   return (
     <>
+      {header(page===3 && data?.editable.length>0 &&
+        <button className="primary addStaff" aria-label={t("Add staff")} onClick={()=>go(hr[5].path)}>
+          <Plus size={18}/><span className="nonphone">{t("Add staff")}</span>
+        </button>)}
       {listing &&
         !(((page >= 31 && page <= 36) || page >= 42) && id) &&
         ![26, 27, 30, 36].includes(page) && (

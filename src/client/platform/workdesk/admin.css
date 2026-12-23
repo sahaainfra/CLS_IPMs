@@ -26,16 +26,6 @@
   flex-shrink: 0;
   max-width: 45%;
 }
-.adminView .worklist > .chips {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 0 6px;
-}
-.adminView .worklist > .chips button {
-  padding: 4px;
-  font-size: 0.775rem;
-}
 .adminView .steps {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -162,9 +152,6 @@
     display: grid;
     grid-template-columns: 45% 1fr;
   }
-  .register .chips button {
-    flex: 1 0 42%;
-  }
 }
 .phoneReport .downloads {
   position: sticky;
@@ -177,7 +164,7 @@
 }
 .register summary {
   min-height: var(--control);
-  padding: 12px 0;
+  padding: 2px 0;
   cursor: pointer;
 }
 .facts {
@@ -186,9 +173,8 @@
   gap: 6px;
 }
 .facts div {
-  background: var(--bg-hover);
-  padding: 8px 10px;
-  border-radius: 8px;
+  min-width:0;
+  padding-block:2px;
 }
 .facts dt {
   font-size: 0.76rem;

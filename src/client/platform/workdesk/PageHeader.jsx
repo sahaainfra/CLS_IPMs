@@ -1,4 +1,10 @@
-import { isValidElement, Children, useMemo, useRef, useSyncExternalStore } from "react";
+import {
+  isValidElement,
+  Children,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import {
   ArrowLeft,
   ChevronDown,
@@ -7,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 
-function usePhone() {
+export function usePhone() {
   const query = useMemo(() => matchMedia("(max-width: 767px)"), []);
   return useSyncExternalStore(
     (notify) => {
@@ -94,6 +100,7 @@ export function PageHeader({
   switcher = null,
   status = null,
   project = null,
+  icon = null,
   primary = null,
   phoneAction = false,
   secondary = null,
@@ -106,7 +113,10 @@ export function PageHeader({
     secondary,
     more,
   ]);
-  const iconOnly = actions.length === 1 && isValidElement(actions[0]) && actions[0].type === "details";
+  const iconOnly =
+    actions.length === 1 &&
+    isValidElement(actions[0]) &&
+    actions[0].type === "details";
   return (
     <header className="heading pageHeader">
       <button
@@ -129,6 +139,7 @@ export function PageHeader({
       </div>
       {status && <span className="status">{status}</span>}
       {project}
+      {icon}
       <HeaderActions limit={phone && !iconOnly ? 0 : 2} t={t}>
         {actions}
       </HeaderActions>

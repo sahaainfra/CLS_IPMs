@@ -1,3 +1,4 @@
+import {cash} from "../src/shared/rupees";
 import {chooseProject} from "./admin-checks";
 import { test, expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
@@ -16,14 +17,14 @@ everySize("Projects dashboard", async (page, w) => {
     rows = h.locator(".workRow");
   await expect(tiles).toHaveText([
     "54%",
-    "₹234 Cr",
+    (w < 768 ? "₹234.00 Cr" : cash(234000000000)),
     "7",
     "3",
     "1",
     "2",
-    "₹0.00",
+    (w < 768 ? "₹0.00" : cash(0)),
     "1",
-    "₹72,39,00,000.00",
+    (w < 768 ? "₹72.39 Cr" : cash(72390000000)),
     "106",
   ]);
   await expect(rows).toHaveCount(6);
@@ -36,7 +37,7 @@ everySize("Projects dashboard", async (page, w) => {
       .evaluate(
         (e) => getComputedStyle(e).gridTemplateColumns.split(" ").length,
       ),
-  ).toBe(w < 375 ? 2 : 4);
+  ).toBe(w < 768 ? 3 : 10);
   await reviewProjects(page, w, "home");
   const upcoming = h.locator(".msHomeNext");
   if (w < 768) {
@@ -94,27 +95,27 @@ everySize("Projects dashboard", async (page, w) => {
   await chooseProject(page, 1);
   await expect(tiles).toHaveText([
     "62%",
-    "₹148 Cr",
+    (w < 768 ? "₹148.00 Cr" : cash(148000000000)),
     "4",
     "1",
     "0",
     "0",
-    "₹0.00",
+    (w < 768 ? "₹0.00" : cash(0)),
     "0",
-    "₹67,48,80,000.00",
+    (w < 768 ? "₹67.49 Cr" : cash(67488000000)),
     "76",
   ]);
   await chooseProject(page, 2);
   await expect(tiles).toHaveText([
     "38%",
-    "₹86 Cr",
+    (w < 768 ? "₹86.00 Cr" : cash(86000000000)),
     "3",
     "2",
     "1",
     "2",
-    "₹0.00",
+    (w < 768 ? "₹0.00" : cash(0)),
     "1",
-    "₹4,90,20,000.00",
+    (w < 768 ? "₹4.90 Cr" : cash(4902000000)),
     "30",
   ]);
   await chooseProject(page, 0);

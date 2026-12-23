@@ -76,7 +76,7 @@ everySize("Machinery home", async (page, w) => {
     .evaluate(
       (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
-  expect(columns).toBe(w < 375 ? 2 : 4);
+  expect(columns).toBe(w < 768 ? 3 : 4);
   await expect(h.locator(".stats strong .machineBadge svg")).toHaveCount(4);
   await expect(rows.locator(".machineBadge svg")).toHaveCount(6);
   await review(page, w, "home");

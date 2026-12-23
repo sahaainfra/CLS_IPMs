@@ -98,6 +98,16 @@ export function HrPage({
       ))}
     </select>
   );
+  const header = (icon) => (
+    <PageHeader
+      title={t(active.label)}
+      parent={t(hr[0].label)}
+      back={() => go(hr[0].path)}
+      switcher={picker}
+      t={t}
+      icon={icon}
+    />
+  );
   return (
     <div className="adminView hr">
       {!page ? (
@@ -131,11 +141,11 @@ export function HrPage({
         </>
       ) : (
         <div className="register staffPages">
-          <PageHeader title={t(active.label)} parent={t(hr[0].label)} back={()=>go(hr[0].path)} switcher={picker} t={t}/>
+          {!authenticated && header(null)}
           {authenticated ? (
             <StaffPages
               key={page + ":" + route.project + ":" + route.id}
-              {...{ page, route, go, actor, t, language, pages }}
+              {...{ page, route, go, actor, t, language, pages, header }}
             />
           ) : (
             <a href="/">Sign in</a>

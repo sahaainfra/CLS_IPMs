@@ -22,6 +22,7 @@ import { CaptureRecord, PhotoDetail } from "../workdesk/CaptureRecord";
 import { useServerData, useSearch, useFavourites } from "./useNavigation";
 import { api } from "../api/client";
 import { workdeskPage } from "../../modules/ui";
+import { FigureProvider } from "../workdesk/HomeWidgets";
 import { LayoutPicker } from "../workdesk/LayoutPicker";
 import { usePreferences } from "../workdesk/usePreferences";
 import { ApiState, FieldError } from "../workdesk/ApiState";
@@ -471,7 +472,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     signOut,
   };
   const controls = (
-    <ProjectSwitch projects={available} project={project} choose={choose} />
+    <ProjectSwitch t={text} projects={available} project={project} choose={choose} />
   );
   useActiveTabs();
   const home = path === "/home";
@@ -871,6 +872,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         (path === chat ? "chatting" : "")
       }
     >
+      <FigureProvider>
       <Navigation {...nav} collapse={() => collapse(!collapsed)} />
       <div className="workspace">
         <div className="top">
@@ -886,7 +888,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
             onClick={() => open("Projects")}
           >
             {available.find((p) => p.code === project)?.short ||
-              "Both projects"}
+              text("Both projects")}
             <ChevronDown />
           </button>
           <div className="nonphone">{controls}</div>
@@ -1173,6 +1175,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           )}
         </Overlay>
       )}
+      </FigureProvider>
     </div>
   );
 }

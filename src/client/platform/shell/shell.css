@@ -512,8 +512,6 @@ body:has(dialog[open]) {
     display: flex;
   }
   .frame .nonphone,
-  .frame .homeStats,
-  .homeList .workRow:nth-of-type(n + 5),
   .quickGrid button:nth-child(n + 9) {
     display: none;
   }
@@ -543,17 +541,9 @@ body:has(dialog[open]) {
     font-size: 0.8rem;
     margin: 2px 0 8px;
   }
-  .frame .panel.homeList,
   .frame .panel.quick {
     background: none;
     border: none;
-  }
-  .frame .homeList .workRow {
-    background: var(--surface);
-    border: 1px solid var(--edge);
-    border-radius: 12px;
-    box-shadow: none;
-    margin-bottom: 8px;
   }
   .frame .panelHead {
     padding: 0;
@@ -665,13 +655,6 @@ body:has(dialog[open]) {
   }
   .frame .summary .nonphone {
     display: none;
-  }
-  .frame .homeList .workRow:nth-of-type(4) {
-    margin-bottom: 0;
-  }
-  .frame .workRow {
-    padding: 9px 12px;
-    gap: 4px;
   }
 }
 

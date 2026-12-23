@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { ApiState } from "./ApiState";
 import { normalizeItem, visibleTiles } from "./workFilters";
-import { Chart } from "./HomeWidgets";
+import { Chart, FigureTile } from "./HomeWidgets";
 import { allowed, filterRows } from "./workFilters";
 import { WorkList } from "./WorkList";
 import { DetailPanel } from "./DetailPanel";
@@ -148,7 +148,14 @@ function Dashboard({
       )}
       <div className="stats">
         {visibleTiles(config, access).map((tile) => (
-          <button
+          <FigureTile label={t(tile.labelKey)} paise={tile.paise} tone={tile.tone} icon={config.tileIcon?.(tile)}
+            value={scoped
+                ? tile.display
+                : dashboard
+                  ? totals[tile.labelKey.toLowerCase()]
+                  : tile.values
+                    ? tile.values[index]
+                    : tile.value(rows)}
             key={tile.labelKey}
             onClick={() =>
               tile.to
@@ -162,17 +169,6 @@ function Dashboard({
                 : filter(tile.labelKey)
             }
           >
-            {config.tileIcon?.(tile)}
-            {t(tile.labelKey)}
-            <strong className={tile.tone}>
-              {scoped
-                ? tile.display
-                : dashboard
-                  ? totals[tile.labelKey.toLowerCase()]
-                  : tile.values
-                    ? tile.values[index]
-                    : tile.value(rows)}
-            </strong>
             {tile.compare && (
               <small>
                 {t(tile.compare.word)} · {config.formatMetric?.(tile.key, tile.compare.change) ?? tile.compare.change} (
@@ -183,7 +179,7 @@ function Dashboard({
               <ProjectLegend dashboard={dashboard} values={tile.breakdown} />
             )}
             {tile.values && !index && <Legend values={tile.values} />}
-          </button>
+          </FigureTile>
         ))}
       </div>
       {custom && ["pay","mdm","est","proj"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
@@ -201,6 +197,7 @@ function Dashboard({
           chip={chip}
           filter={filter}
           selected={row?.id}
+          expanded={id || (scoped ? row?.id : "")}
           select={(key) =>
             go(
               path,

@@ -390,12 +390,6 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
             {d.reference} · {d.margin && revLabel(d) + " · "}
             {t(d.label)}
           </h2>
-          <StepBar
-            steps={["Prepare", "Check", "Approve", "Locked"]}
-            current={
-              d.state === "APPROVED" ? 3 : d.state === "SUBMITTED" ? 2 : 0
-            }
-          />
           {d.margin ? (
             <Workbench key={d.id} {...{ d, ctx }} />
           ) : (
@@ -408,6 +402,12 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
               </p>
             </>
           )}
+          <StepBar
+            steps={["Prepare", "Check", "Approve", "Locked"]}
+            current={
+              d.state === "APPROVED" ? 3 : d.state === "SUBMITTED" ? 2 : 0
+            }
+          />
           <Approval d={d} ctx={ctx} />
           {d.canSubmit &&
             (d.state === "RETURNED" && d.margin ? (

@@ -65,7 +65,7 @@ everySize("Batching Plant dashboard", async (page, w) => {
       .evaluate(
         (e) => getComputedStyle(e).gridTemplateColumns.split(" ").length,
       ),
-  ).toBe(w < 375 ? 2 : 4);
+  ).toBe(w < 768 ? 3 : 4);
   await expect(h.locator(".setupChart .metric")).toHaveCount(7);
   await expect(h.getByText("Dashboard snapshot")).toBeVisible();
   await expect(h.getByText(/Month close/).first()).toBeVisible();

@@ -1,3 +1,4 @@
+import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { BudgetLeft } from "./parts/BudgetLeft";
 import { CostControl } from "./Ledger";
 import { TryCheck } from "./gate/BudgetGate";
@@ -371,7 +372,7 @@ export default function Workbench({ d, ctx }) {
   const chosen = m.lines.filter((l) => wbsRef(l) === node);
   return (
     <>
-      <RevisionTools {...{ d, ctx, canEdit }} />
+      {tab !== "By WBS" && <RevisionTools {...{ d, ctx, canEdit }} />}
       {request && d.state !== "APPROVED" && (
         <section className="panel padBox">
           <strong>
@@ -392,38 +393,60 @@ export default function Workbench({ d, ctx }) {
           )}
         </section>
       )}
-      <Strip m={m} />
+      {tab !== "By WBS" && <Strip m={m} />}
       {d.state === "DRAFT" &&
         d.readiness.map((message, i) => (
           <p key={i} className="missing">
             {message}
           </p>
         ))}
-      <div className="chips">
-        {[
-          "By WBS",
-          "Resources",
-          "Lines",
-          "Views",
-          "Margin",
-          "Versions",
-          "Phasing",
-          "Cash flow",
-          "Approvals",
-          ...(d.rights["check.view"] ? ["Cost control"] : []),
-        ].map((k) => (
-          <button
-            key={k}
-            aria-pressed={tab === k}
-            onClick={() => {
-              show(k);
-              edit(null);
+      <div className="budgetTabs">
+        <div className="chips">
+          {[
+            "By WBS",
+            "Resources",
+            "Lines",
+            "Views",
+            "Margin",
+            "Versions",
+            "Phasing",
+            "Cash flow",
+            "Approvals",
+            ...(d.rights["check.view"] ? ["Cost control"] : []),
+          ].map((k) => (
+            <button
+              key={k}
+              aria-pressed={tab === k}
+              onClick={() => {
+                show(k);
+                edit(null);
+                select("");
+              }}
+            >
+              {ctx.t(k)}
+            </button>
+          ))}
+        </div>
+        {tab === "By WBS" && (
+          <select
+            aria-label={ctx.t("Filter WBS")}
+            value={filter}
+            onChange={(e) => {
+              set(e.target.value);
               select("");
             }}
           >
-            {ctx.t(k)}
-          </button>
-        ))}
+            {[
+              "All",
+              "Below target",
+              "Loss",
+              "Adjusted lines",
+              "Not on a WBS node",
+            ].map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+        )}
       </div>
       {["Phasing", "Cash flow"].includes(tab) ? (
         <Cash key={tab} {...{ d, ctx, tab }} />
@@ -512,63 +535,55 @@ export default function Workbench({ d, ctx }) {
         </>
       ) : (
         <>
-          <label>
-            Filter WBS
-            <select
-              value={filter}
-              onChange={(e) => {
-                set(e.target.value);
-                select("");
-              }}
-            >
-              {[
-                "All",
-                "Below target",
-                "Loss",
-                "Adjusted lines",
-                "Not on a WBS node",
-              ].map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
-          </label>
-          {Object.entries(
-            grouped(shown, (r) => r.code.split(".").slice(0, 2).join(".")),
-          ).map(([k, ls]) => {
-            const section = result.data.tree[k];
-            return (
-              <details key={k} className="panel padBox" open>
-                <summary>
-                  {k} · {money(section.cost)} / {money(section.sale)} ·{" "}
-                  {pct(section.pct)} {section.word}
-                </summary>
-                {ls.map((r) => (
-                  <button
-                    key={r.code}
-                    className="budNode"
-                    aria-pressed={node === r.code}
-                    onClick={() => select(r.code)}
-                  >
-                    <b>
-                      {r.code} · {r.name}
-                    </b>
+          <TreeTable
+            selected={node}
+            select={select}
+            columns={[
+              "WBS",
+              "Sale",
+              "With GST",
+              "Cost",
+              "Share",
+              "Margin",
+              "Status",
+            ].map(ctx.t)}
+            groups={Object.entries(
+              grouped(shown, (r) => r.code.split(".").slice(0, 2).join(".")),
+            ).map(([id, lines]) => {
+              const section = result.data.tree[id];
+              return {
+                id,
+                label: (
+                  <span>
+                    {id} · {money(section.cost)} / {money(section.sale)} ·{" "}
+                    {pct(section.pct)} {ctx.t(section.word)}
+                  </span>
+                ),
+                items: lines.map((r) => ({
+                  id: r.code,
+                  title: r.code + " · " + r.name,
+                  detail:
+                    ctx.t("Cost") + " " + money(r.cost) + " · " + pct(r.share),
+                  status: ctx.t(r.word),
+                  cells: [
+                    money(r.sale),
+                    money(r.gross),
+                    money(r.cost),
                     <span>
-                      Sale {money(r.sale)} · with GST {money(r.gross)}
-                    </span>
-                    <span>
-                      Cost {money(r.cost)} · {pct(r.share)} of budget
-                    </span>
+                      {pct(r.share)}
+                      <progress max={r.sale || r.cost || 1} value={r.cost} />
+                    </span>,
+                    money(r.margin) + " · " + pct(r.pct),
                     <span
                       className={r.word === "Above target" ? "above" : "below"}
                     >
-                      {money(r.margin)} · {pct(r.pct)} {r.word}
-                    </span>
-                    <progress max={r.sale || r.cost || 1} value={r.cost} />
-                  </button>
-                ))}
-              </details>
-            );
-          })}
+                      {ctx.t(r.word)}
+                    </span>,
+                  ],
+                })),
+              };
+            })}
+          />
           {node && (
             <aside className="panel padBox">
               <h2>{node}</h2>
@@ -615,6 +630,12 @@ export default function Workbench({ d, ctx }) {
               )}
             </aside>
           )}
+        </>
+      )}
+      {tab === "By WBS" && (
+        <>
+          <Strip m={m} />
+          <RevisionTools {...{ d, ctx, canEdit }} />
         </>
       )}
       {line && (

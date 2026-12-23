@@ -488,3 +488,4 @@
 .staffPages .facts.staffFacts {
   grid-template-columns: repeat(2,minmax(0,1fr));
 }
+.frame .pageHeader .addStaff{padding:0 var(--section-gap);margin:0}

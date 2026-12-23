@@ -65,6 +65,8 @@ const labels = {
 
   Home: ["Home", "హోమ్"],
   Chat: ["Chat", "చాట్"],
+  "Both projects": ["Both projects","రెండు ప్రాజెక్టులు"],
+  "More projects": ["More projects","మరిన్ని ప్రాజెక్టులు"],
   Projects: ["Projects", "ప్రాజెక్టులు"],
   Planning: ["Planning", "ప్రణాళిక"],
   Site: ["Site", "పని స్థలం"],

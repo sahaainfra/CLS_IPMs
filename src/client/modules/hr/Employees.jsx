@@ -377,7 +377,6 @@ export function Employees(props) {
               </button>
             </div>
           )}
-          {page===3 && canEdit && <button className="primary addStaff" onClick={()=>go(hr[5].path)}>{t("Add staff")}</button>}
           <p className="muted">
             {data.total
               ? data.total.toLocaleString("en-IN") + " " + t("people")
@@ -386,9 +385,9 @@ export function Employees(props) {
           {Array.from(groups, ([label, items]) => (
             <section key={label}>
               {label && <h2>{t(label)}</h2>}
-              <div className="peopleGrid">
+              <div className="peopleGrid directoryRows panel">
                 {items.map((p) => (
-                  <article className="panel padBox" key={p.recordId}>
+                  <article key={p.recordId}>
                     <button
                       className="workRow"
                       onClick={() =>
@@ -401,8 +400,7 @@ export function Employees(props) {
                       }
                     >
                       <span>
-                        <b>{p.name}</b>
-                        {t(p.job)} {p.grade}
+                        <b>{p.name} · {t(p.job)} {p.grade}</b>
                         <small>
                           {p.id} · {project(p)}
                         </small>
@@ -416,7 +414,10 @@ export function Employees(props) {
                       </small>
                     )}
                     {[3, 37].includes(page) && (
-                      <Checklist person={p} open={open} t={t} />
+                      <details>
+                        <summary>{t("Documents")}</summary>
+                        <Checklist person={p} open={open} t={t} />
+                      </details>
                     )}
                   </article>
                 ))}

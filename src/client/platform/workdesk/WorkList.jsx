@@ -25,8 +25,7 @@ export function WorkRow({
       onKeyDown={onKeyDown}
     >
       <span>
-        {row.permission && <em>{row.permission}</em>}
-        <b>{row.title}</b>
+        <b>{row.permission && <em>{row.permission} · </em>}{row.title}</b>
         <span className="muted">{row.meta}</span>
       </span>
       <span>
@@ -52,6 +51,7 @@ export function WorkList({
   filter,
   select,
   selected,
+  expanded = selected,
   detail,
 }) {
   const total = dashboard
@@ -125,7 +125,7 @@ export function WorkList({
                 onClick={() => select(item.id)}
                 onKeyDown={move}
               />
-              {selected === item.id && (
+              {expanded === item.id && (
                 <div className="inlineDetail">{detail}</div>
               )}
             </div>

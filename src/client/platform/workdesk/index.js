@@ -9,3 +9,4 @@ export { CodeCard } from "./CodeCard";
 export { PageHeader, Toolbar } from "./PageHeader";
 export { PhoneActionBar } from "./PhoneActionBar";
 export { KpiRow } from "./HomeWidgets";
+export { TreeTable } from "./TreeTable";

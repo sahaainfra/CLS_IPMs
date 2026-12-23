@@ -696,6 +696,7 @@ test.describe("Live HR", () => {
     ]) {
       if (name === "048-organisation") await projectSession(page, "admin.cls");
       await page.goto("/?width=" + w + "#" + path);
+      if(name==="049-workers") await page.locator(".directoryRows summary").first().click();
       await expect(page.locator(target).first()).toBeVisible();
       if (name === "048-employee")
         await expect(page.locator(".checks button")).toHaveCount(4);
@@ -1113,7 +1114,7 @@ test.describe("Live HR", () => {
     await expect(page.locator("section h2").first()).toHaveText(
       "Site engineer",
     );
-    await page.getByText("Add staff", { exact: true }).click();
+    await page.getByRole("button",{name:"Add staff",exact:true}).click();
     await expect(page.getByText(/No designation:/)).toBeVisible();
     await page.getByLabel("Full name").fill("Sample person");
     await page.locator("input[list]").fill("SE");

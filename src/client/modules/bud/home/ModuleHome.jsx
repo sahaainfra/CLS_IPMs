@@ -1,3 +1,4 @@
+import { FigureTile } from "../../../platform/workdesk/HomeWidgets";
 import { PageHeader } from "../../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { api } from "../../../platform/api/client";
@@ -110,18 +111,16 @@ export function ModuleHome({ config, actor, scope, go, route }) {
   return (
     <div className="budPage budHome stack">
       <PageHeader title={t(config.titleKey)} parent={t("Home")} back={()=>go("/home")} t={t}/>
-      <p>{t(config.subtitleKey)}</p>
+
       <div className="stats">
         {config.tiles.map(({ key, labelKey }) => {
           const item = data.tiles.find((r) => r.key === key);
           return (
             item && (
-              <button
+              <FigureTile label={t(labelKey)} value={value(key,item.value)} paise={key==="waiting"?null:item.value}
                 key={key}
                 onClick={() => go("/bud/budgets", "All", "", scope, { q: key })}
               >
-                <span>{t(labelKey)}</span>
-                <strong>{value(key, item.value)}</strong>
                 {key === "margin" && data.pct != null && (
                   <small className={data.warning ? "below" : "above"}>
                     {data.pct.toFixed(2)} % · {t(marginWord(data.warning))}
@@ -133,10 +132,28 @@ export function ModuleHome({ config, actor, scope, go, route }) {
                     {value(key, Math.abs(item.compare.change))}
                   </small>
                 )}
-              </button>
+              </FigureTile>
             )
           );
         })}
+      </div>
+
+      <div className="columns" role="region" aria-label={t("Work list")}>
+        <WorkList
+          dashboard={data}
+          filtered
+          chipOptions={config.chips}
+          {...{ t, rows, chip, detail }}
+          filter={(k) => {
+            filter(k);
+            select("");
+          }}
+          selected={id || ""}
+          select={(v) => select(v === id ? "" : v)}
+        />
+        <div>
+          <div className="sideDetail">{detail}</div>
+        </div>
       </div>
       {data.stats
         .filter((s) => s.revision)
@@ -189,7 +206,7 @@ export function ModuleHome({ config, actor, scope, go, route }) {
       </section>
       {!!data.notices?.length && (
         <details className="panel padBox">
-          <summary style={{ minHeight: 44 }}>
+          <summary>
             {t("Budget notifications")} · {data.notices.length}
           </summary>
           <div className="stack">
@@ -227,24 +244,7 @@ export function ModuleHome({ config, actor, scope, go, route }) {
         )}
       </div>
       <Overview {...overview} top />
-      <h2>{t("Work list")}</h2>
-      <div className="columns">
-        <WorkList
-          dashboard={data}
-          filtered
-          chipOptions={config.chips}
-          {...{ t, rows, chip, detail }}
-          filter={(k) => {
-            filter(k);
-            select("");
-          }}
-          selected={id || ""}
-          select={(v) => select(v === id ? "" : v)}
-        />
-        <div>
-          <div className="sideDetail">{detail}</div>
-        </div>
-      </div>
+      <p>{t(config.subtitleKey)}</p>
       <Charts data={data} t={t} />
       <Overview {...overview} />
       <small className="muted">
