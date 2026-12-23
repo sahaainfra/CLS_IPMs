@@ -1,3 +1,4 @@
+import { trackFailures } from "./platform/http/errors.js";
 import {withPlan} from "./modules/plan/service.js";
 import {withBudget} from "./modules/bud/service.js";
 import {withProjects} from "./modules/proj/provision.js";
@@ -29,6 +30,7 @@ export function createApp(input) {
     res.set("X-Request-Id", req.id);
     next();
   });
+  app.use(trackFailures);
   app.use(express.json({ limit: "1mb" }));
   app.use(actorMiddleware(deps));
   const api = express.Router();
@@ -53,6 +55,7 @@ export function createApp(input) {
       503: "DB_UNAVAILABLE",
     };
     const status = codes[err.status] ? err.status : 500;
+    if (status === 500) res.locals.failure = err;
     const message =
       {
         400: "Invalid JSON",
@@ -67,8 +70,8 @@ export function createApp(input) {
         message,
         details: {
           requestId: req.id,
-          ...err.iamDetails,
-          ...(err.fieldErrors ? { fields: err.fieldErrors } : {}),
+          ...(status === 500 ? {} : err.iamDetails),
+          ...(status !== 500 && err.fieldErrors ? { fields: err.fieldErrors } : {}),
         },
       },
     });

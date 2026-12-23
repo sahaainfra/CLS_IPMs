@@ -59,3 +59,50 @@ test("Express trusts only the configured proxy", (t) => {
     assert.equal(app.get("trust proxy"), expected);
   }
 });
+
+import { once } from "node:events";
+async function listen(t, app) {
+  const server = app.listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await once(server, "listening");
+  return "http://127.0.0.1:" + server.address().port;
+}
+test("Unexpected errors produce one safe structured log and a correlated generic response", async (t) => {
+  const db = openDatabase(":memory:");
+  migrateUp(db);
+  t.after(() => db.close());
+  const app = createApp({ db, config: serverConfig({ NODE_ENV: "test" }) });
+  const secret = randomBytes(24).toString("hex");
+  const api = app.router.stack.find((layer) => layer.handle.stack).handle;
+  api.post("/failure/:code", (req) => {
+    req.actor = { userId: "test-user" };
+    throw Object.assign(Error(secret), { iamDetails: { secret } });
+  });
+  const url = await listen(t, app);
+  const logs = [];
+  t.mock.method(console, "error", (...args) => logs.push(args));
+  const response = await fetch(
+    url + "/api/v1/failure/" + secret + "?code=" + secret,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: "unrelated=" + secret,
+      },
+      body: JSON.stringify({ password: secret, code: secret }),
+    },
+  );
+  assert.equal(response.status, 500);
+  const body = await response.text();
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0].length, 1);
+  const entry = JSON.parse(logs[0][0]);
+  assert.equal(logs[0][0].split("\n").length, 1);
+  assert.ok(!body.includes(secret) && !logs[0][0].includes(secret));
+  assert.equal(entry.requestId, response.headers.get("x-request-id"));
+  assert.equal(entry.requestId, JSON.parse(body).error.details.requestId);
+  assert.equal(entry.method, "POST");
+  assert.equal(entry.userId, "test-user");
+  assert.equal(entry.path, "/api/v1/failure/:code");
+  assert.ok(Number.isFinite(Date.parse(entry.time)) && entry.stack.length);
+});
