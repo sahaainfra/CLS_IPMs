@@ -37,7 +37,7 @@
   width: 100%;
 }
 .iamPage form button {
-  min-height: 48px;
+  min-height: var(--control);
 }
 .iamPage .iamSetting {
   display: flex;

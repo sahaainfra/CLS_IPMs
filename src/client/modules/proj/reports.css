@@ -6,7 +6,7 @@
   overflow-wrap: anywhere;
 }
 .prBrowser :is(button, summary, select, input) {
-  min-height: 44px;
+  min-height: var(--control);
   white-space: normal;
   max-width: 100%;
 }
@@ -51,7 +51,7 @@
   margin-block: var(--section-gap);
 }
 .prBrowser .prGrid summary {
-  min-height: 46px;
+  min-height: var(--control);
 }
 .prBrowser h2 {
   margin: var(--section-gap) 0;

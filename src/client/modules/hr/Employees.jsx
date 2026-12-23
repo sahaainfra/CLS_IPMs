@@ -377,34 +377,6 @@ export function Employees(props) {
               </button>
             </div>
           )}
-          {page === 3 && (
-            <div className="hrGrid">
-              <select
-                aria-label={t("Designation")}
-                value={query.designation}
-                onChange={(e) => change({ designation: e.target.value, q: "" })}
-              >
-                <option value="">{t("All designations")}</option>
-                <option value="none">{t("Without designation")}</option>
-                {data.designations.map((d) => (
-                  <option key={d.code} value={d.code}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                aria-pressed={!!query.group}
-                onClick={() => change({ group: query.group ? "" : "job" })}
-              >
-                {t("Group by designation")}
-              </button>
-              {canEdit && (
-                <button className="primary" onClick={() => go(hr[5].path)}>
-                  {t("Add staff")}
-                </button>
-              )}
-            </div>
-          )}
           <p className="muted">
             {data.total
               ? data.total.toLocaleString("en-IN") + " " + t("people")
@@ -413,9 +385,9 @@ export function Employees(props) {
           {Array.from(groups, ([label, items]) => (
             <section key={label}>
               {label && <h2>{t(label)}</h2>}
-              <div className="peopleGrid">
+              <div className="peopleGrid directoryRows panel">
                 {items.map((p) => (
-                  <article className="panel padBox" key={p.recordId}>
+                  <article key={p.recordId}>
                     <button
                       className="workRow"
                       onClick={() =>
@@ -428,8 +400,7 @@ export function Employees(props) {
                       }
                     >
                       <span>
-                        <b>{p.name}</b>
-                        {t(p.job)} {p.grade}
+                        <b>{p.name} · {t(p.job)} {p.grade}</b>
                         <small>
                           {p.id} · {project(p)}
                         </small>
@@ -443,7 +414,10 @@ export function Employees(props) {
                       </small>
                     )}
                     {[3, 37].includes(page) && (
-                      <Checklist person={p} open={open} t={t} />
+                      <details>
+                        <summary>{t("Documents")}</summary>
+                        <Checklist person={p} open={open} t={t} />
+                      </details>
                     )}
                   </article>
                 ))}

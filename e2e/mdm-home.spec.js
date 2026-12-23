@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { reviewMaster } from "./mdm-review";
 import { expect } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
@@ -24,10 +25,10 @@ everySize("Item Master home", async (page, w) => {
     "810",
   ]);
   await expect(h.getByText("Dashboard snapshot")).toBeVisible();
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, b) => el.classList.toggle("xl", b), xl);
+      .evaluate((el, b) => el.classList.toggle("comfortable", b), comfortable);
     await noOverflow(page);
     await bigEnough(page);
   }
@@ -66,7 +67,7 @@ everySize("Item Master home", async (page, w) => {
     [1, ["3,980", "5", "9", "15"]],
     [2, ["2,440", "3", "5", "8"]],
   ]) {
-    await h.locator(".setupSwitch button").nth(n).click();
+    await chooseProject(page, n);
     await expect(tiles).toHaveText(values);
   }
   await tiles.last().click();

@@ -1,3 +1,5 @@
+import {cash} from "../src/shared/rupees";
+import {chooseProject} from "./admin-checks";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
@@ -15,12 +17,11 @@ everySize(
     const h = page.locator(".budHome"),
       tiles = h.locator(".stats strong"),
       chips = h.locator(".worklist>.chips button"),
-      rows = h.locator(".workRow"),
-      scope = h.locator(".budSwitch button");
+      rows = h.locator(".workRow");
     await expect(tiles).toHaveText([
-      "₹276.12 Cr",
-      "₹208.30 Cr",
-      "₹27.95 Cr",
+      (w < 768 ? "₹276.12 Cr" : cash(276120000000)),
+      (w < 768 ? "₹208.30 Cr" : cash(208300000000)),
+      (w < 768 ? "₹27.95 Cr" : cash(27950000000)),
       "2",
     ]);
     await expect(h).toContainText("11.94 %");
@@ -32,7 +33,7 @@ everySize(
         .evaluate(
           (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
         ),
-    ).toBe(w < 375 ? 2 : 4);
+    ).toBe(w < 768 ? 3 : 4);
     await reviewProjects(page, w, "128-home", "12-bud");
     if (w === 360 || w === 1280)
       await page.screenshot({
@@ -54,18 +55,18 @@ everySize(
       .click();
     await expect(page.locator(".budPage")).toContainText("BUD-0007");
     await page.goto(url);
-    await scope.nth(1).click();
+    await chooseProject(page, 1);
     await expect(tiles).toHaveText([
-      "₹174.64 Cr",
-      "₹131.40 Cr",
-      "₹18.04 Cr",
+      (w < 768 ? "₹174.64 Cr" : cash(174640000000)),
+      (w < 768 ? "₹131.40 Cr" : cash(131400000000)),
+      (w < 768 ? "₹18.04 Cr" : cash(18040000000)),
       "1",
     ]);
-    await scope.nth(2).click();
+    await chooseProject(page, 2);
     await expect(tiles).toHaveText([
-      "₹101.48 Cr",
-      "₹76.90 Cr",
-      "₹9.91 Cr",
+      (w < 768 ? "₹101.48 Cr" : cash(101480000000)),
+      (w < 768 ? "₹76.90 Cr" : cash(76900000000)),
+      (w < 768 ? "₹9.91 Cr" : cash(9910000000)),
       "1",
     ]);
     await rows.filter({ hasText: "BCR-0006" }).click();

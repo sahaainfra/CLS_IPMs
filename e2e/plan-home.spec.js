@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { expect } from "@playwright/test";
 import { everySize, updateView } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -36,9 +37,9 @@ everySize(
       "Lakshmi V",
     );
     await shot("finance");
-    await desk.getByRole("button", { name: "Lakeview", exact: true }).click();
+    await chooseProject(page, 1);
     await expect(tiles.nth(2)).toContainText("55 of 64");
-    await desk.getByRole("button", { name: "NH-44", exact: true }).click();
+    await chooseProject(page, 2);
     await expect(tiles.nth(2)).toContainText("32 of 38");
     await tiles.first().click();
     await expect(desk).toContainText("SCH/00002");

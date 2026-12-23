@@ -37,7 +37,7 @@
 .plantRegister button,
 .plantHome button {
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--control);
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: 1.3;
@@ -61,7 +61,6 @@
 }
 @media (min-width: 375px) and (max-width: 767px) {
   .frame .plantHome .setupHome .stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
   .frame .plantHome .stats button {
@@ -98,8 +97,8 @@
   padding: 6px 1px;
 }
 @media (max-width: 767px) {
-  .xl .plantHome .steps,
-  .xl .plantRegister .steps {
+  .comfortable .plantHome .steps,
+  .comfortable .plantRegister .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -111,7 +110,7 @@
   border-radius: 0;
   flex-direction: row;
   align-items: center;
-  min-height: 48px;
+  min-height: var(--list-height);
   padding: var(--section-gap) var(--panel-inset);
 }
 .frame .plantRows .workRow > span + span {
@@ -126,7 +125,7 @@
 .plantOps :is(input, select, button, summary) {
   max-width: 100%;
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control);
   white-space: normal;
 }
 .plantOps :is(input, select) {
@@ -167,7 +166,7 @@
 .plantOps .phoneAction button,
 .plantOps .plantSave button {
   flex: 1;
-  min-height: 48px;
+  min-height: var(--main-action);
 }
 .plantOps .plantSave {
   gap: var(--section-gap);
@@ -209,7 +208,7 @@
   z-index: 1;
 }
 .plantBoard th:first-child {
-  min-width: 8rem;
+  min-width: min(17rem, 56vw);
 }
 .plantBoard thead th {
   top: 0;
@@ -221,9 +220,17 @@
 .plantBoard small {
   display: block;
 }
-.plantBoard button {
+.frame .plantBoard th button {
+  display: flex;
+  padding-inline: var(--section-gap);
   width: 100%;
-  font-size: inherit;
+  font-size: var(--detail-size);
+  justify-content: space-between;
+  text-align:left;
+}
+.plantBoard th button small {
+  flex:none;
+  color:var(--muted);
 }
 @media (max-width: 1023px) {
   .plantHint,
@@ -259,14 +266,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--section-gap);
   align-content: start;
-}
-.frame .plantBoard th button {
-  display: block;
-  padding: var(--section-gap);
-}
-.plantBoard th button small {
-  margin-top: 4px;
-  color: var(--muted);
 }
 @media (max-width: 767px) {
   .plantHome .mainTask button {
@@ -312,7 +311,7 @@
 .plantOps .plantLinks a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--control);
   min-width: 44px;
 }
 .equipmentFacts dl {
@@ -397,7 +396,7 @@
 }
 .plantOps .plantLinks a,
 .plantOps summary {
-  min-height: 44px;
+  min-height: var(--control);
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -416,7 +415,7 @@
 .plantMetric label:has(input[type="checkbox"]) {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .plantMetric input[type="checkbox"] {
   width: 44px;
@@ -431,7 +430,7 @@
   }
 }
 @media (max-width: 400px) {
-  .xl .plantShift .plantFields {
+  .comfortable .plantShift .plantFields {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -485,7 +484,7 @@
   .plantRateFilters label:first-child {
     grid-column: 1/-1;
   }
-  .xl .plantRateFilters {
+  .comfortable .plantRateFilters {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -502,13 +501,13 @@
 }
 .rentDraft summary,
 .plantRegister .detail summary {
-  min-height: 44px;
+  min-height: var(--control);
   cursor: pointer;
   line-height: 1.5;
   padding-block: var(--section-gap);
 }
 .rentDraft .plantRateFilters input {
-  min-height: 44px;
+  min-height: var(--control);
   min-width: 0;
   width: 100%;
 }

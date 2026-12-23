@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { expect } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -5,10 +6,10 @@ import { usePersonalServer } from "./personal-fixture";
 usePersonalServer();
 async function review(page, w, key) {
   await page.evaluate(() => window.scrollTo(0, 0));
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((node, large) => node.classList.toggle("xl", large), xl);
+      .evaluate((node, large) => node.classList.toggle("comfortable", large), comfortable);
     await noOverflow(page);
     await bigEnough(page);
     const clipped = await page
@@ -75,7 +76,7 @@ everySize("Machinery home", async (page, w) => {
     .evaluate(
       (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
-  expect(columns).toBe(w < 375 ? 2 : 4);
+  expect(columns).toBe(w < 768 ? 3 : 4);
   await expect(h.locator(".stats strong .machineBadge svg")).toHaveCount(4);
   await expect(rows.locator(".machineBadge svg")).toHaveCount(6);
   await review(page, w, "home");
@@ -124,7 +125,7 @@ everySize("Machinery home", async (page, w) => {
     [1, ["21", "19", "2", "1"]],
     [2, ["17", "14", "4", "3"]],
   ]) {
-    await h.locator(".setupSwitch button").nth(i).click();
+    await chooseProject(page, i);
     await expect(tiles).toHaveText(values);
   }
   await tiles.nth(2).click();

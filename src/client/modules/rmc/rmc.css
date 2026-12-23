@@ -19,7 +19,7 @@
 }
 .rmcHome button,
 .rmcRegister button {
-  min-height: 44px;
+  min-height: var(--control);
   min-width: 0;
   line-height: 1.3;
   white-space: normal;
@@ -92,14 +92,13 @@
     padding: 4px;
     font-size: 0.8rem;
   }
-  .xl .rmcHome .steps,
-  .xl .rmcRegister .steps {
+  .comfortable .rmcHome .steps,
+  .comfortable .rmcRegister .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 375px) and (max-width: 767px) {
   .frame .rmcHome .setupHome > .stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
   .frame .rmcHome .setupHome > .stats button {

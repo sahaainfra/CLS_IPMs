@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { useState, useCallback } from "react";
 import { usePlanningPage, savePlanning } from "./api";
@@ -743,14 +744,9 @@ export default function Pages(props) {
   }
   return (
     <main className="planHome planPages stack">
-      <header>
-        <h1>{t(label)}</h1>
-        <button onClick={() => go("/plan/home", "All", "", scope)}>
-          {t("Planning home")}
-        </button>
-      </header>
+      <PageHeader title={t(label)} parent={t("Planning home")}
+        back={()=>go("/plan/home","All","",scope)} t={t} switcher={
       <select
-        className="phonePage"
         aria-label="Planning page"
         value={route.path}
         onChange={(e) => go(e.target.value, "All", "", scope)}
@@ -763,19 +759,7 @@ export default function Pages(props) {
             </option>
           ))}
       </select>
-      <nav className="chips">
-        {planPages
-          .filter((r) => hasPath(r.path))
-          .map((r) => (
-            <button
-              key={r.path}
-              aria-pressed={r.path === route.path}
-              onClick={() => go(r.path, "All", "", scope)}
-            >
-              {t(r.label)}
-            </button>
-          ))}
-      </nav>
+        }/>
       {message && (
         <p role="status" className="panel padBox">
           {message}

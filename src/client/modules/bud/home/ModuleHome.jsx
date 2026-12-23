@@ -1,10 +1,12 @@
+import { FigureTile } from "../../../platform/workdesk/HomeWidgets";
+import { PageHeader } from "../../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { api } from "../../../platform/api/client";
 import { useModuleHome } from "../../../platform/workdesk/useModuleHome";
 import { StepBar } from "../../../platform/workdesk/StepBar";
 import { WorkList } from "../../../platform/workdesk/WorkList";
 import { Overview } from "../../updates/Dashboard";
-import { Pending, Switch, Chain, translate } from "../common";
+import { Pending, Chain, translate } from "../common";
 import { currency, value, marginWord } from "./homeConfig";
 import { Charts } from "./Charts";
 import "../../../platform/workdesk/dashboard.css";
@@ -81,7 +83,7 @@ function Detail({ row, t, go, retry }) {
   );
 }
 // Budget requires different chips and a decision panel, using the shared workdesk components.
-export function ModuleHome({ config, actor, scope, go, route, choose }) {
+export function ModuleHome({ config, actor, scope, go, route }) {
   const { data, error, offline, retry } = useModuleHome("bud", scope);
   const [chip, filter] = useState("All"),
     [id, select] = useState(route.id);
@@ -108,22 +110,17 @@ export function ModuleHome({ config, actor, scope, go, route, choose }) {
   };
   return (
     <div className="budPage budHome stack">
-      <header>
-        <h1>{t(config.titleKey)}</h1>
-        <p>{t(config.subtitleKey)}</p>
-      </header>
-      <Switch projects={data.available} {...{ scope, choose, t }} />
+      <PageHeader title={t(config.titleKey)} parent={t("Home")} back={()=>go("/home")} t={t}/>
+
       <div className="stats">
         {config.tiles.map(({ key, labelKey }) => {
           const item = data.tiles.find((r) => r.key === key);
           return (
             item && (
-              <button
+              <FigureTile label={t(labelKey)} value={value(key,item.value)} paise={key==="waiting"?null:item.value}
                 key={key}
                 onClick={() => go("/bud/budgets", "All", "", scope, { q: key })}
               >
-                <span>{t(labelKey)}</span>
-                <strong>{value(key, item.value)}</strong>
                 {key === "margin" && data.pct != null && (
                   <small className={data.warning ? "below" : "above"}>
                     {data.pct.toFixed(2)} % · {t(marginWord(data.warning))}
@@ -135,10 +132,28 @@ export function ModuleHome({ config, actor, scope, go, route, choose }) {
                     {value(key, Math.abs(item.compare.change))}
                   </small>
                 )}
-              </button>
+              </FigureTile>
             )
           );
         })}
+      </div>
+
+      <div className="columns" role="region" aria-label={t("Work list")}>
+        <WorkList
+          dashboard={data}
+          filtered
+          chipOptions={config.chips}
+          {...{ t, rows, chip, detail }}
+          filter={(k) => {
+            filter(k);
+            select("");
+          }}
+          selected={id || ""}
+          select={(v) => select(v === id ? "" : v)}
+        />
+        <div>
+          <div className="sideDetail">{detail}</div>
+        </div>
       </div>
       {data.stats
         .filter((s) => s.revision)
@@ -191,7 +206,7 @@ export function ModuleHome({ config, actor, scope, go, route, choose }) {
       </section>
       {!!data.notices?.length && (
         <details className="panel padBox">
-          <summary style={{ minHeight: 44 }}>
+          <summary>
             {t("Budget notifications")} · {data.notices.length}
           </summary>
           <div className="stack">
@@ -229,24 +244,7 @@ export function ModuleHome({ config, actor, scope, go, route, choose }) {
         )}
       </div>
       <Overview {...overview} top />
-      <h2>{t("Work list")}</h2>
-      <div className="columns">
-        <WorkList
-          dashboard={data}
-          filtered
-          chipOptions={config.chips}
-          {...{ t, rows, chip, detail }}
-          filter={(k) => {
-            filter(k);
-            select("");
-          }}
-          selected={id || ""}
-          select={(v) => select(v === id ? "" : v)}
-        />
-        <div>
-          <div className="sideDetail">{detail}</div>
-        </div>
-      </div>
+      <p>{t(config.subtitleKey)}</p>
       <Charts data={data} t={t} />
       <Overview {...overview} />
       <small className="muted">

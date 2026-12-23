@@ -2,10 +2,10 @@ import { expect } from "@playwright/test";
 import { noOverflow, bigEnough } from "./cls-page-helpers";
 export async function reviewProjects(page, w, name = "", folder = "11-proj") {
   await page.evaluate(() => window.scrollTo(0, 0));
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((n, v) => n.classList.toggle("xl", v), xl);
+      .evaluate((n, v) => n.classList.toggle("comfortable", v), comfortable);
     await noOverflow(page);
     await bigEnough(page);
     const cut = await page

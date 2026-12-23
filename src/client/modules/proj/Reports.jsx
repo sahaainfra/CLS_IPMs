@@ -147,7 +147,7 @@ function Preview({ doc, t }) {
   );
 }
 export default function Reports(props) {
-  const { actor, scope, choose } = props;
+  const { actor, scope } = props;
   const t = projectText(actor.language);
   const [key, pick] = useState("project-data-sheet"),
     [period, setPeriod] = useState(0),
@@ -240,22 +240,6 @@ export default function Reports(props) {
       {data && (
         <>
           <div className="prFilters">
-            <div className="chips">
-              {[{ code: "all", name: "All projects" }, ...data.projects].map(
-                (p) => (
-                  <button
-                    key={p.code}
-                    aria-pressed={scope === p.code}
-                    onClick={() => choose(p.code === "all" ? "" : p.code)}
-                  >
-                    {t(
-                      { "LVR-A": "Lakeview", "NH44-B": "NH-44" }[p.code] ||
-                        p.name,
-                    )}
-                  </button>
-                ),
-              )}
-            </div>
             <label>
               {t("Period")}{" "}
               <select

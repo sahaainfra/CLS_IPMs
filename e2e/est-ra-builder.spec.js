@@ -26,6 +26,7 @@ everySize(
     await noOverflow(page);
     await bigEnough(page);
     await root.getByRole("button", { name: "Save", exact: true }).click();
+    if (w < 768) await root.locator(".phoneAction .sheetToggle").click();
     await expect(
       root.getByRole("button", { name: "Send for approval" }),
     ).toBeVisible();

@@ -92,9 +92,10 @@ export function Board({ g, t, run, go, Constraints, actor }) {
                   className="planTask"
                   onClick={() => view(r.id)}
                 >
-                  <small>{r.code}</small>
-                  <strong>{r.title}</strong>
-                  <span>{r.crew}</span>
+                  <span>
+                    <small>{r.code} · {r.crew}</small>
+                    <strong>{r.title}</strong>
+                  </span>
                   <b className={r.ready ? "goodPlan" : "gateWord"}>{r.label}</b>
                 </button>
               ))}

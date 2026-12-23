@@ -21,7 +21,7 @@
 }
 .estHome button,
 .estRecords :is(input, button, select) {
-  min-height: 44px;
+  min-height: var(--control);
   min-width: 0;
   max-width: 100%;
   white-space: normal;
@@ -184,11 +184,6 @@
     font-size: 0.8rem;
   }
 }
-@media (min-width: 375px) {
-  .frame .estHome .setupHome > .stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
 .estRecords .chips button {
   min-width: 44px;
 }
@@ -203,7 +198,7 @@
   text-align: center;
 }
 .estRecords summary {
-  min-height: 44px;
-  line-height: 44px;
+  min-height: var(--control);
+  line-height: 1.15;
   cursor: pointer;
 }

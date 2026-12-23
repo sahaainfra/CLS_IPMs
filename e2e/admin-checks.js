@@ -1,7 +1,8 @@
+import { checkTargets } from "./target-size";
 import { test, expect } from "@playwright/test";
 export const base = "/src/client/platform/shell/#";
 export function everySize(group, pages, timeout = 150000) {
-  test(group + " routes, touch sizes and XL", async ({ page }) => {
+  test(group + " routes, touch sizes and Comfortable", async ({ page }) => {
     test.setTimeout(timeout);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -24,9 +25,9 @@ export function everySize(group, pages, timeout = 150000) {
         if (path.includes("tab=print"))
           await expect(page.locator(".chainGrid>div")).toHaveCount(18);
         await page.evaluate(() => document.fonts.ready);
-        for (const xl of [false, true]) {
+        for (const comfortable of [false, true]) {
           const issues = await page.evaluate((x) => {
-            document.querySelector(".frame").classList.toggle("xl", x);
+            document.querySelector(".frame").classList.toggle("comfortable", x);
             const res = [];
             if (document.documentElement.scrollWidth > innerWidth)
               res.push("overflow");
@@ -34,18 +35,19 @@ export function everySize(group, pages, timeout = 150000) {
               ".adminView button,.adminView select,.adminView input,.adminView summary",
             )) {
               const { width, height } = el.getBoundingClientRect();
-              if (
-                width &&
-                (height < 44 ||
-                  width < 44 ||
-                  el.scrollWidth > el.clientWidth + 1)
-              )
+              if (width && el.scrollWidth > el.clientWidth + 1)
                 res.push(el.textContent + " " + width + "x" + height);
             }
             return res;
-          }, xl);
-          expect.soft(issues, path + " " + w + " XL=" + xl).toEqual([]);
-          if (!xl && process.env.STEP3_SHOTS)
+          }, comfortable);
+          await checkTargets(
+            page.locator(".adminView :is(button,select,input,summary)"),
+            path,
+          );
+          expect
+            .soft(issues, path + " " + w + " Comfortable=" + comfortable)
+            .toEqual([]);
+          if (!comfortable && process.env.STEP3_SHOTS)
             await page.screenshot({
               path:
                 "audit-reports/fresh-ui/" +
@@ -93,4 +95,13 @@ export function home(group) {
     await page.reload();
     await expect(page.locator("h1")).toContainText("unavailable");
   });
+}
+
+export async function chooseProject(page, index) {
+  const phone = page.viewportSize().width < 768;
+  if (phone) await page.locator(".top .projectPill").click();
+  const choices = page.locator(
+    (phone ? "dialog" : ".top") + " .segments button",
+  );
+  await choices.nth(index).click();
 }

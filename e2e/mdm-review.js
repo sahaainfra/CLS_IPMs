@@ -4,10 +4,10 @@ import { bigEnough, noOverflow } from "./cls-page-helpers";
 export async function reviewMaster(page, key, width) {
   if (!process.env.MDM_REVIEW) return;
   await page.evaluate(() => window.scrollTo(0, 0));
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, large) => el.classList.toggle("xl", large), xl);
+      .evaluate((el, large) => el.classList.toggle("comfortable", large), comfortable);
     await noOverflow(page);
     await bigEnough(page);
     const clipped = await page
@@ -31,7 +31,7 @@ export async function reviewMaster(page, key, width) {
         }
         return failures;
       });
-    expect(clipped, key + " " + width + " XL=" + xl).toEqual([]);
+    expect(clipped, key + " " + width + " XL=" + comfortable).toEqual([]);
   }
   await page.screenshot({
     path: "audit-reports/fresh-ui/26-mdm/" + key + "-" + width + ".png",

@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { test, expect } from "@playwright/test";
 test("menu, search, navigation and roles", async ({ page }) => {
   await page.goto("/src/client/platform/shell/");
@@ -30,7 +31,7 @@ test("menu, search, navigation and roles", async ({ page }) => {
     if (desktop) await page.locator("[title=Account]").click();
     else {
       await page.locator(".drawerToggle").click();
-      await page.getByText("Settings and text size").click();
+      await page.getByText("Settings and layout").click();
     }
     await page.locator("dialog select").selectOption(String(role));
     await page.keyboard.press("Escape");
@@ -57,9 +58,9 @@ everySize("Server navigation", async (page, w) => {
   await expect(page.locator(".summary")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   async function check(name) {
-    for (const xl of [false, true]) {
+    for (const comfortable of [false, true]) {
       const problems = await page.evaluate((enlarge) => {
-        document.querySelector(".frame").classList.toggle("xl", enlarge);
+        document.querySelector(".frame").classList.toggle("comfortable", enlarge);
         return [
           document.documentElement.scrollWidth > innerWidth,
           ...Array.from(
@@ -70,15 +71,14 @@ everySize("Server navigation", async (page, w) => {
             .filter(
               (b) =>
                 b.offsetWidth &&
-                (b.offsetWidth < 44 ||
-                  b.offsetHeight < 44 ||
-                  b.scrollWidth > b.clientWidth + 1),
+                (b.scrollWidth > b.clientWidth + 1),
             )
             .map((b) => b.title || b.innerText),
         ];
-      }, xl);
+      }, comfortable);
+      await checkTargets(page.locator(".top button,.rail button,.drawer button"));
       expect(problems).toEqual([false]);
-      if (!xl && process.env.NAV_SHOTS === "1")
+      if (!comfortable && process.env.NAV_SHOTS === "1")
         await page.screenshot({
           path:
             "audit-reports/fresh-ui/step-02-frame/nav-" +
@@ -89,7 +89,7 @@ everySize("Server navigation", async (page, w) => {
         });
     }
     await page.evaluate(() =>
-      document.querySelector(".frame").classList.remove("xl"),
+      document.querySelector(".frame").classList.remove("comfortable"),
     );
   }
   await check("home");
@@ -155,10 +155,10 @@ everySize("Phone navigation", async (page, w) => {
   await expect(page.locator(".summary")).toBeVisible();
   async function check(name) {
     await page.evaluate(() => document.fonts.ready);
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       expect(
         await page.evaluate((x) => {
-          document.querySelector(".frame").classList.toggle("xl", x);
+          document.querySelector(".frame").classList.toggle("comfortable", x);
           return [
             document.documentElement.scrollWidth > innerWidth,
             ...Array.from(
@@ -169,15 +169,14 @@ everySize("Phone navigation", async (page, w) => {
               .filter(
                 (b) =>
                   b.offsetWidth &&
-                  (b.offsetHeight < 44 ||
-                    b.offsetWidth < 44 ||
-                    b.scrollWidth > b.clientWidth + 1),
+                  (b.scrollWidth > b.clientWidth + 1),
               )
               .map((b) => b.innerText || b.title),
           ];
-        }, xl),
+        }, comfortable),
         name,
       ).toEqual([false]);
+      await checkTargets(page.locator(".bottom button,dialog button,.top button"));
     }
     if (process.env.NAV_SHOTS === "016")
       await page.screenshot({
@@ -223,7 +222,7 @@ everySize("Phone navigation", async (page, w) => {
   await expect(page.locator(".summary")).toBeVisible();
   await bar.last().click();
   await expect(dialog.locator(".chips")).toContainText(/My work/i);
-  await dialog.getByText("Settings and text size").click();
+  await dialog.getByText("Settings and layout").click();
   await dialog.getByText("Center Scan on phone").click();
   await check("settings");
   await page.keyboard.press("Escape");
@@ -278,10 +277,10 @@ test.describe("Personal workspace", () => {
       "Review site progress",
     );
     await expect(page.locator(".punch")).toHaveCount(0);
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((e, x) => e.classList.toggle("xl", x), xl);
+        .evaluate((e, x) => e.classList.toggle("comfortable", x), comfortable);
       await noOverflow(page);
       await bigEnough(page);
     }

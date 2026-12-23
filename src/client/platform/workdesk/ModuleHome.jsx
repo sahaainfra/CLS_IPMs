@@ -1,3 +1,5 @@
+import { Children } from "react";
+import { PageHeader } from "./PageHeader";
 import { lazy, Suspense } from "react";
 const Overview = lazy(() =>
   import("../../modules/updates/Dashboard").then((m) => ({
@@ -8,7 +10,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { ApiState } from "./ApiState";
 import { normalizeItem, visibleTiles } from "./workFilters";
-import { Chart } from "./HomeWidgets";
+import { Chart, FigureTile } from "./HomeWidgets";
 import { allowed, filterRows } from "./workFilters";
 import { WorkList } from "./WorkList";
 import { DetailPanel } from "./DetailPanel";
@@ -134,39 +136,35 @@ function Dashboard({
   );
   return (
     <>
-      <div className="heading">
-        <h1>{t(config.titleKey)}</h1>
-        {config.headerMenu}
-        <div className="nonphone">{action}</div>
-      </div>
-      {inbox}
-      <p>{t(config.subtitleKey)}</p>
-      {scoped && (
-        <div className="setupSwitch" role="group" aria-label={t("Projects")}>
-          {dashboard.available.length > 1 && (
-            <button aria-pressed={!route.project} onClick={() => choose("")}>
-              {t("Both projects")}
-            </button>
-          )}
-          {dashboard.available.map((p) => (
-            <button
-              key={p.code}
-              aria-pressed={route.project === p.code}
-              onClick={() => choose(p.code)}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
-      )}
-      {scoped && dashboard.standard && (
-        <Suspense fallback={null}>
-          <Overview data={dashboard} {...{ config, route }} top />
-        </Suspense>
-      )}
+      <PageHeader
+        title={t(config.titleKey)}
+        parent={t("Home")}
+        back={() => go("/home")}
+        t={t}
+        primary={action}
+        phoneAction
+        secondary={
+          config.headerMenu?.props?.className === "chips"
+            ? Children.toArray(config.headerMenu.props.children)
+            : config.headerMenu
+        }
+      />
       <div className="stats">
         {visibleTiles(config, access).map((tile) => (
-          <button
+          <FigureTile
+            label={t(tile.labelKey)}
+            paise={tile.paise}
+            tone={tile.tone}
+            icon={config.tileIcon?.(tile)}
+            value={
+              scoped
+                ? tile.display
+                : dashboard
+                  ? totals[tile.labelKey.toLowerCase()]
+                  : tile.values
+                    ? tile.values[index]
+                    : tile.value(rows)
+            }
             key={tile.labelKey}
             onClick={() =>
               tile.to
@@ -180,45 +178,20 @@ function Dashboard({
                 : filter(tile.labelKey)
             }
           >
-            {config.tileIcon?.(tile)}
-            {t(tile.labelKey)}
-            <strong className={tile.tone}>
-              {scoped
-                ? tile.display
-                : dashboard
-                  ? totals[tile.labelKey.toLowerCase()]
-                  : tile.values
-                    ? tile.values[index]
-                    : tile.value(rows)}
-            </strong>
-            {tile.compare && (
-              <small>
-                {t(tile.compare.word)} · {config.formatMetric?.(tile.key, tile.compare.change) ?? tile.compare.change} (
-                {config.formatMetric?.(tile.key, tile.compare.previous) ?? tile.compare.previous})
-              </small>
-            )}
-            {scoped && dashboard.projects.length > 1 && (
-              <ProjectLegend dashboard={dashboard} values={tile.breakdown} />
-            )}
             {tile.values && !index && <Legend values={tile.values} />}
-          </button>
+          </FigureTile>
         ))}
       </div>
-      {custom && ["pay","mdm","est","proj"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
-      {scoped && dashboard.standard && (
-        <Suspense fallback={null}>
-          <Overview data={dashboard} {...{ config, route }} />
-        </Suspense>
-      )}
-      {custom && !["pay","mdm","est","proj"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
       <div className="columns">
         <WorkList
+          toolbar={path === "/ui/workdesk-kit"}
           dashboard={dashboard}
           t={t}
           rows={rows}
           chip={chip}
           filter={filter}
           selected={row?.id}
+          expanded={id || (scoped ? row?.id : "")}
           select={(key) =>
             go(
               path,
@@ -232,54 +205,102 @@ function Dashboard({
         />
         <div>
           <div className="sideDetail">{detail}</div>
-          {config.sidebar ? config.sidebar(dashboard) : (
-          <div className="panel padBox">
-            {scoped ? (
-              <div className="setupChart">
-                <h2>{t(config.chart.titleKey)}</h2>
-                <ProjectLegend dashboard={dashboard} />
-                {!config.chart.data.length && <p>{t("No matching records")}</p>}
-                <BarChart
-                  chart={config.chart}
-                  index={0}
-                  dashboard={dashboard}
-                  t={t}
-                />
-              </div>
-            ) : dashboard ? (
-              <Chart chart={dashboard.chart} t={t} />
-            ) : (
-              <>
-                <h2>{t(config.chart.titleKey)}</h2>
-                {custom ? (
-                  <BarChart chart={config.chart} index={index} />
-                ) : (
-                  config.chart
-                    .series(rows)
-                    .map(({ label, a, b, values = [a, b] }) => (
-                      <div key={label}>
-                        {t(label)}
-                        {values.map((count, i) => (
-                          <div className="bar" key={i}>
-                            {projects[i].short}
-                            <span
-                              style={{
-                                width:
-                                  (count / Math.max(1, rows.length)) * 45 + "%",
-                              }}
-                            />
-                            {count}
-                          </div>
-                        ))}
-                      </div>
-                    ))
-                )}
-              </>
-            )}
-          </div>)}
+          {config.sidebar ? (
+            config.sidebar(dashboard)
+          ) : (
+            <div className="panel padBox">
+              {scoped ? (
+                <div className="setupChart">
+                  <h2>{t(config.chart.titleKey)}</h2>
+                  <ProjectLegend dashboard={dashboard} />
+                  {!config.chart.data.length && (
+                    <p>{t("No matching records")}</p>
+                  )}
+                  <BarChart
+                    chart={config.chart}
+                    index={0}
+                    dashboard={dashboard}
+                    t={t}
+                  />
+                </div>
+              ) : dashboard ? (
+                <Chart chart={dashboard.chart} t={t} />
+              ) : (
+                <>
+                  <h2>{t(config.chart.titleKey)}</h2>
+                  {custom ? (
+                    <BarChart chart={config.chart} index={index} />
+                  ) : (
+                    config.chart
+                      .series(rows)
+                      .map(({ label, a, b, values = [a, b] }) => (
+                        <div key={label}>
+                          {t(label)}
+                          {values.map((count, i) => (
+                            <div className="bar" key={i}>
+                              {projects[i].short}
+                              <span
+                                style={{
+                                  width:
+                                    (count / Math.max(1, rows.length)) * 45 +
+                                    "%",
+                                }}
+                              />
+                              {count}
+                            </div>
+                          ))}
+                        </div>
+                      ))
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
-      {!custom && <PhoneActionBar>{action}</PhoneActionBar>}
+      {scoped && (
+        <dl className="figureDetails">
+          {visibleTiles(config, access)
+            .filter((tile) => tile.compare || dashboard.projects.length > 1)
+            .map((tile) => (
+              <div key={tile.labelKey}>
+                <dt>{t(tile.labelKey)}</dt>
+                <dd>
+                  {tile.compare && (
+                    <small>
+                      {t(tile.compare.word)} ·{" "}
+                      {config.formatMetric?.(tile.key, tile.compare.change) ??
+                        tile.compare.change}{" "}
+                      (
+                      {config.formatMetric?.(tile.key, tile.compare.previous) ??
+                        tile.compare.previous}
+                      )
+                    </small>
+                  )}
+                  {scoped && dashboard.projects.length > 1 && (
+                    <ProjectLegend
+                      dashboard={dashboard}
+                      values={tile.breakdown}
+                    />
+                  )}
+                </dd>
+              </div>
+            ))}
+        </dl>
+      )}
+      {inbox}
+      <p>{t(config.subtitleKey)}</p>
+      {scoped && dashboard.standard && (
+        <Suspense fallback={null}>
+          <Overview data={dashboard} {...{ config, route }} top />
+        </Suspense>
+      )}
+      {scoped && dashboard.standard && (
+        <Suspense fallback={null}>
+          <Overview data={dashboard} {...{ config, route }} />
+        </Suspense>
+      )}
+      <PhoneActionBar t={t}>{action}</PhoneActionBar>
     </>
   );
 }
@@ -315,7 +336,8 @@ function ProjectLegend({ dashboard, values = undefined }) {
   );
 }
 function BarChart({ chart, index, dashboard = null, t = (s) => s }) {
-  const max = chart.maximum ?? Math.max(1, ...chart.data.flatMap((row) => row.slice(1)));
+  const max =
+    chart.maximum ?? Math.max(1, ...chart.data.flatMap((row) => row.slice(1)));
   return (
     <>
       {!dashboard && <Legend index={index} />}

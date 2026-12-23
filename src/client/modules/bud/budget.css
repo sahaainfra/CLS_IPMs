@@ -12,11 +12,11 @@
 }
 .budPage :is(button, input, select, summary) {
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .budPage summary {
   cursor: pointer;
-  padding-block: var(--panel-inset);
+  padding-block: 2px;
 }
 .budPage :is(label, input, select) {
   display: block;
@@ -53,15 +53,9 @@
   color: var(--text-link);
   background: var(--brand-primary-tint);
 }
-.budPage .budSwitch [aria-pressed="true"],
 .budHome .chips button[aria-pressed="true"] {
   background: var(--brand-primary);
   color: var(--ink);
-}
-.budPage .worklist .chips {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 0 var(--panel-inset);
 }
 .budPage .workRow .status {
   max-width: 100%;
@@ -135,9 +129,6 @@
   .budPage .stats,
   .budPage .chips {
     gap: 4px;
-  }
-  .budPage .budSwitch button {
-    flex: 1;
   }
   .budPage .worklist .chips {
     padding: 0 4px;
@@ -303,7 +294,7 @@
 }
 .budPage.budDesk :is(button, input, summary, select) {
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .budMonths {
   display: flex;
@@ -343,7 +334,7 @@
 .budLedger summary {
   display: block;
   cursor: pointer;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .budLedger progress {
   display: block;
@@ -377,11 +368,17 @@
     display: block;
     min-width: 0;
   }
-  .budLedgerTable summary {
-    min-height: 44px;
+  .frame .content .budLedgerTable summary {
+    min-width: 14rem;
+    font-size: var(--detail-size);
+    min-height: var(--control);
     cursor: pointer;
   }
   .budLedgerCards {
     display: none;
   }
 }
+.budDesk .budgetTabs{display:flex;align-items:center;gap:var(--section-gap)}
+.budDesk .budgetTabs .chips {margin:0;flex:1}
+.frame .budDesk .budgetTabs select {width:min(28%,11rem);font-size:var(--detail-size)}
+.budDesk .treeTable progress{display:block;height:5px}

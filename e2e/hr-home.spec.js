@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { test, expect } from "@playwright/test";
 import { everySize } from "./admin-checks";
 import { review } from "./hr-review";
@@ -68,7 +69,7 @@ everySize("Staff and HR", async (page, w) => {
     [1, ["322", "305", "2", "0"]],
     [2, ["176", "169", "4", "0"]],
   ]) {
-    await home.locator(".setupSwitch button").nth(i).click();
+    await chooseProject(page, i);
     await expect(tiles).toHaveText(values);
     await expect(tiles.nth(1)).toHaveClass("good");
     await expect(rows).toHaveCount(4);

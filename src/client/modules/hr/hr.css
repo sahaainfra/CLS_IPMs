@@ -65,7 +65,7 @@
 .hr .punchAction {
   width: 100%;
   font-size: 1.1rem;
-  min-height: 54px;
+  min-height: var(--control);
 }
 .hr .matrix {
   overflow: auto;
@@ -135,9 +135,6 @@
   .hr .punch {
     gap: 8px;
   }
-  .hr .register:has(.punch) .heading select {
-    display: none;
-  }
   .hr .punch label,
   .hr .punch button {
     scroll-margin-block: 80px 180px;
@@ -178,23 +175,6 @@
 .staffPages .fields > .chips {
   align-self: end;
   margin: 0;
-}
-.staffJump {
-  display: none;
-}
-.staffPages .staffTools {
-  grid-template-columns: minmax(0, 1fr) minmax(44px, auto);
-}
-@media (max-width: 767px) {
-  .staffJump {
-    display: block;
-  }
-  .staffPages > .heading select {
-    display: none;
-  }
-  .staffPages .staffTools {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
-  }
 }
 .hr .staffPages .fields.vacancy {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -398,8 +378,8 @@
   min-width: 0;
 }
 .staffPages .developmentDesk summary {
-  min-height: 44px;
-  line-height: 44px;
+  min-height: var(--control);
+  line-height: 1.15;
   cursor: pointer;
 }
 .cardPrint {
@@ -433,7 +413,7 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .entryDesk .entryNotes,
 .entryDesk .entryForm .chips {
@@ -444,7 +424,7 @@
   font: inherit;
 }
 .entryDesk .entryForm .chips button {
-  min-height: 48px;
+  min-height: var(--small-control);
 }
 .entryDesk .entryRecord .facts {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr));
@@ -503,8 +483,9 @@
 .casePicker select {
   width: 100%;
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .staffPages .facts.staffFacts {
   grid-template-columns: repeat(2,minmax(0,1fr));
 }
+.frame .pageHeader .addStaff{padding:0 var(--section-gap);margin:0}

@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { expect, test } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -6,10 +7,10 @@ import { sitePhoto } from "../seeds/demo/site-photo.js";
 
 usePersonalServer(undefined, () => Date.parse("2026-12-22T06:00:00Z"));
 async function review(page, w, name = "") {
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, x) => el.classList.toggle("xl", x), xl);
+      .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
     await noOverflow(page);
     await bigEnough(page);
     const clipped = await page
@@ -70,7 +71,7 @@ everySize("Estimates dashboard", async (page, w) => {
       .evaluate(
         (e) => getComputedStyle(e).gridTemplateColumns.split(" ").length,
       ),
-  ).toBe(w < 375 ? 2 : 4);
+  ).toBe(w < 768 ? 3 : 4);
   await review(page, w, "home");
   await review(page, w, "chart");
   if (w === 1280) {
@@ -126,12 +127,11 @@ everySize("Estimates dashboard", async (page, w) => {
     await expect(records.locator(".proofThumb")).toBeVisible();
   await review(page, w);
   await page.goto(home);
-  const projects = h.locator(".setupSwitch button");
-  await projects.nth(1).click();
+  await chooseProject(page, 1);
   await expect(tiles).toHaveText(["2", "14", "3", "2"]);
-  await projects.nth(2).click();
+  await chooseProject(page, 2);
   await expect(tiles).toHaveText(["2", "15", "6", "1"]);
-  await projects.first().click();
+  await chooseProject(page, 0);
   await expect(tiles).toHaveText(["4", "29", "9", "3"]);
   for (const [i, count] of [
     [0, 4],
@@ -146,6 +146,7 @@ everySize("Estimates dashboard", async (page, w) => {
     await review(page, w);
     await page.goto(home);
   }
+  if(w<768)await h.locator(".pageHeader .sheetToggle").click();
   await h.getByRole("button", { name: "Rate analysis" }).click();
   await records.locator(".workRow").filter({ hasText: "RA-0231" }).click();
   if (w >= 1024)

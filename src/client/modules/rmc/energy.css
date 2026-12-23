@@ -106,7 +106,7 @@
 .energyPreview a {
   display: flex;
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control);
   align-items: center;
   justify-content: center;
 }

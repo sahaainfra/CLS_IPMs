@@ -6,10 +6,10 @@ import { masterPath } from "../src/shared/payComponents";
 usePersonalServer();
 everySize("Pay components master", async (page, w) => {
   async function view(name) {
-    for (const xl of [true, false]) {
+    for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((el, flag) => el.classList.toggle("xl", flag), xl);
+        .evaluate((el, flag) => el.classList.toggle("comfortable", flag), comfortable);
       await noOverflow(page);
       await bigEnough(page);
     }

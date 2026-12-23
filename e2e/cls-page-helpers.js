@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { expect } from "@playwright/test";
 export { everySize } from "./admin-checks";
 export async function noOverflow(page) {
@@ -9,26 +10,7 @@ export async function noOverflow(page) {
   ).toBeLessThanOrEqual(0);
 }
 export async function bigEnough(page) {
-  const small = await page.evaluate(() =>
-    Array.from(
-      document.querySelectorAll(
-        'a[href],button,input,textarea,select,summary,[role=button],[role=link],[tabindex="0"]',
-      ),
-    ).flatMap((el) => {
-      if (!el.checkVisibility() || el.closest("[inert]")) return [];
-      const { width, height } = el.getBoundingClientRect();
-      if (!width || !height || (width >= 44 && height >= 44)) return [];
-      if (
-        el.labels &&
-        Array.from(el.labels).some(
-          (l) => l.offsetHeight >= 44 && l.offsetWidth >= 44,
-        )
-      )
-        return [];
-      return [el.outerHTML.slice(0, 76) + " " + width + " × " + height];
-    }),
-  );
-  expect(small).toEqual([]);
+  await checkTargets(page.locator('a[href],button,input,textarea,select,summary,[role=button],[role=link],[tabindex="0"]'));
 }
 
 export async function tileMatchesList(
@@ -44,10 +26,10 @@ export async function tileMatchesList(
   await expect(rows).toHaveCount(count);
 }
 export async function updateView(page, w, n, name) {
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, value) => el.classList.toggle("xl", value), xl);
+      .evaluate((el, value) => el.classList.toggle("comfortable", value), comfortable);
     await noOverflow(page);
     await bigEnough(page);
   }

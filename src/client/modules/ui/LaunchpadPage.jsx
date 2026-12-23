@@ -115,7 +115,6 @@ export function LaunchpadPage({
         <button
           className="panel"
           style={{
-            minHeight: 44,
             color: dashboard.close.late ? "var(--error)" : undefined,
           }}
           onClick={() => go("/mis-close")}

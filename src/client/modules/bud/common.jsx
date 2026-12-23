@@ -14,23 +14,10 @@ export function Pending({ error, retry, t }) {
     </div>
   );
 }
-export function Switch({ projects, choose, scope, t, all = true }) {
-  return (
-    <div className="chips budSwitch">
-      {[
-        ...(all ? [{ code: "all", name: "All projects" }] : []),
-        ...projects,
-      ].map((p) => (
-        <button
-          key={p.code}
-          aria-pressed={scope === p.code}
-          onClick={() => choose(p.code === "all" ? "" : p.code)}
-        >
-          {t({ "LVR-A": "Lakeview", "NH44-B": "NH-44" }[p.code] || p.name)}
-        </button>
-      ))}
-    </div>
-  );
+export function Switch({ projects, choose, scope, t }) {
+  return <select className="singleProject" aria-label={t("Project")} value={scope} onChange={e=>choose(e.target.value)}>
+    {projects.map(p=><option key={p.code} value={p.code}>{t({"LVR-A":"Lakeview","NH44-B":"NH-44"}[p.code]||p.name)}</option>)}
+  </select>
 }
 export function Chain({ protocol, t }) {
   return (

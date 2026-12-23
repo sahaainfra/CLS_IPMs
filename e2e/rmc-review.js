@@ -7,7 +7,7 @@ export async function review(page, w, name, selector = ".rmcOps") {
   for (const large of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((n, x) => n.classList.toggle("xl", x), large);
+      .evaluate((n, x) => n.classList.toggle("comfortable", x), large);
     await noOverflow(page);
     await bigEnough(page);
     const clipped = await root.evaluate((n) =>

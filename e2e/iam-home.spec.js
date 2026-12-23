@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { test, expect } from "@playwright/test";
 import { everySize } from "./admin-checks";
 import { review } from "./frame-review";
@@ -90,7 +91,7 @@ everySize("Users and access", async (page, w) => {
     [1, ["52", "2", "4", "94%"]],
     [2, ["34", "3", "3", "88%"]],
   ]) {
-    await home.locator(".setupSwitch button").nth(i).click();
+    await chooseProject(page, i);
     await expect(tiles).toHaveText(values);
     await expect(rows).toHaveCount(3);
   }

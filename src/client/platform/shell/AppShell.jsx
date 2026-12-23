@@ -1,3 +1,4 @@
+import { useActiveTabs } from "../workdesk/useActiveTabs";
 import {planPages} from "../../modules/plan";
 import {budPages} from "../../modules/bud";
 import {projPages} from "../../modules/proj";
@@ -21,6 +22,8 @@ import { CaptureRecord, PhotoDetail } from "../workdesk/CaptureRecord";
 import { useServerData, useSearch, useFavourites } from "./useNavigation";
 import { api } from "../api/client";
 import { workdeskPage } from "../../modules/ui";
+import { FigureProvider } from "../workdesk/HomeWidgets";
+import { LayoutPicker } from "../workdesk/LayoutPicker";
 import { usePreferences } from "../workdesk/usePreferences";
 import { ApiState, FieldError } from "../workdesk/ApiState";
 import { useModuleHome, workRow } from "../workdesk/useModuleHome";
@@ -214,7 +217,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     update,
     error: prefError,
   } = usePreferences(key, syncPreferences, person[0]);
-  const xl = prefs.textSize === "xl";
+  const comfortable = prefs.textSize === "xl" || prefs.density === "comfortable";
   const [visits, saveVisits] = useLocalState(key + "visits", {});
   const [starred, star] = useLocalState(key + "stars", favorites);
   const [scanBar, changeBar] = useLocalState(key + "scanBar", false);
@@ -254,6 +257,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     dashboardPage ? path : "shell",
   );
   const text = homeText(actor?.language);
+  const layoutPicker = <LayoutPicker {...{ comfortable, update }} error={prefError} t={text} />;
   function follow(link) {
     const url = new URL(link, location.origin);
     if (url.origin !== location.origin) return;
@@ -468,8 +472,9 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     signOut,
   };
   const controls = (
-    <ProjectSwitch projects={available} project={project} choose={choose} />
+    <ProjectSwitch t={text} projects={available} project={project} choose={choose} />
   );
+  useActiveTabs();
   const home = path === "/home";
   const workflowEnabled =
     actor &&
@@ -598,7 +603,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     if(actor && path==="/payroll/my-payslips")return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><Slips {...{actor,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && payPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayPages key={path+scope} {...{actor,route,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && operationsPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><OpsPages key={key+path+scope+route.id} {...{actor,route,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><UpdatePages key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><UpdatePages layoutPicker={layoutPicker} key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && ["/my-day","/agentic"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><PersonalWork key={key+path+scope} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(path==="/my-day" && new URLSearchParams(location.search).get("attendanceDemo")!=="on") return <h1>My Day</h1>;
     if (path === "/my-day")
@@ -862,12 +867,12 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       className={
         "frame " +
         (collapsed ? "compact " : "") +
-        (xl ? "xl " : "") +
         (scanLayout ? "scanLayout " : "") +
-        (prefs.density === "comfortable" ? "comfortable " : "") +
+        (comfortable ? "comfortable " : "") +
         (path === chat ? "chatting" : "")
       }
     >
+      <FigureProvider>
       <Navigation {...nav} collapse={() => collapse(!collapsed)} />
       <div className="workspace">
         <div className="top">
@@ -883,7 +888,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
             onClick={() => open("Projects")}
           >
             {available.find((p) => p.code === project)?.short ||
-              "Both projects"}
+              text("Both projects")}
             <ChevronDown />
           </button>
           <div className="nonphone">{controls}</div>
@@ -939,22 +944,6 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           </div>
         </div>
         <div className="content">
-          {!home && path !== "/my-day" && path !== chat && (
-            <div className="crumb">
-              <button onClick={() => go("/home")}>Home</button> /{" "}
-              {({[masterPath]:actor?.language==="te"?"జీత అంశాలు":"Pay components","/pay/home":actor?.language==="te"?"జీతాలు":"Payroll","/admin/super":actor?.language==="te"?"సూపర్ అడ్మిన్":"Super Admin","/admin/it-requisitions":actor?.language==="te"?"ఐటీ అభ్యర్థనలు":"IT requisitions","/admin/backups":actor?.language==="te"?"బ్యాకప్‌లు":"Backups","/me":actor?.language==="te"?"నా వివరాలు":"My profile","/hr/cover":actor?.language==="te"?"సెలవు బాధ్యతలు":"Leave cover","/mis-close":actor?.language==="te"?"ఎంఐఎస్ ముగింపు":"MIS close"})[path] || (path.startsWith("/payroll/")?"Payroll":null) || hrActive?.label ||
-                planPages.find(p=>p.path===path)?.label || budPages.find(p=>p.path===path)?.label || (projPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || projPages.find(p=>p.path===path)?.label)) ||
-                (estPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || estPages.find(p=>p.path===path)?.label)) ||
-                (rmcPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || rmcPages.find(p=>p.path===path)?.label)) ||
-                (plantPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || plantPages.find(p=>p.path===path)?.label)) ||
-                (mdmPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || mdmPages.find(p=>p.path===path)?.label)) ||
-                active?.label ||
-                page?.name ||
-                target?.labelKey ||
-                record?.id ||
-                "Work"}
-            </div>
-          )}
           {notice === "Unable to change project" && (
             <p role="alert">{notice}</p>
           )}
@@ -1009,15 +998,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
                   </select>
                 </label>
               )}
-              <button
-                aria-pressed={xl}
-                aria-describedby={
-                  prefError?.fields?.textSize ? "textSize-error" : undefined
-                }
-                onClick={() => update({ textSize: xl ? "normal" : "xl" })}
-              >
-                {text("Text size XL")}
-              </button>
+              {layoutPicker}
               {actor && menu?.scan && (
                 <button
                   className="phone"
@@ -1027,23 +1008,8 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
                   {text("Center Scan on phone")}
                 </button>
               )}
-              <FieldError name="textSize" error={prefError} t={text} />
               {syncPreferences && (
                 <>
-                  <label>
-                    {text("Spacing")}{" "}
-                    <select
-                      value={prefs.density}
-                      aria-describedby={
-                        prefError?.fields?.density ? "density-error" : undefined
-                      }
-                      onChange={(e) => update({ density: e.target.value })}
-                    >
-                      <option value="compact">{text("Compact")}</option>
-                      <option value="comfortable">{text("Comfortable")}</option>
-                    </select>
-                  </label>
-                  <FieldError name="density" error={prefError} t={text} />
                   <FieldError name="openGroups" error={prefError} t={text} />
                   {prefError?.state !== "invalid" && (
                     <ApiState error={prefError} t={text} />
@@ -1209,6 +1175,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           )}
         </Overlay>
       )}
+      </FigureProvider>
     </div>
   );
 }

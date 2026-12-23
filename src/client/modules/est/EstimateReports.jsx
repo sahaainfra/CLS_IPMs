@@ -88,7 +88,7 @@ async function fileFor(doc, type) {
 export default function EstimateReports(props) {
   return <ReportBrowser key={props.scope} {...props} />;
 }
-function ReportBrowser({ actor, scope, go }) {
+function ReportBrowser({ actor, scope }) {
   const t = estText(actor.language);
   const [period, setPeriod] = useState("month"),
     [estimateId, chooseEstimate] = useState(""),
@@ -222,24 +222,6 @@ function ReportBrowser({ actor, scope, go }) {
           {data.from} – {data.to}
         </span>
       </div>
-      <nav className="segments reportSwitch" aria-label={t("Project")}>
-        {[{ code: "all", name: t("All projects") }, ...data.projects].map(
-          (x) => (
-            <button
-              key={x.code}
-              aria-pressed={scope === x.code}
-              onClick={() => {
-                reset();
-                go("/est/reports", "All", "", x.code);
-              }}
-              aria-label={x.name}
-              title={x.name}
-            >
-              {x.code === "all" ? x.name : x.name.split(" ")[0]}
-            </button>
-          ),
-        )}
-      </nav>
       <div className="reportFilters">
         <label>
           {t("Period")}

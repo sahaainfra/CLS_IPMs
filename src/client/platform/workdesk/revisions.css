@@ -94,7 +94,7 @@
   display: block;
   margin-top: 5px;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--control);
 }
 .revSummary {
   padding: var(--panel-inset);

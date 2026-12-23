@@ -1,10 +1,11 @@
+import { chooseProject } from "./admin-checks";
 import { review } from "./budget-review";
 import { expect } from "@playwright/test";
 review(
   "gate",
   "check-settings?project=LVR-A",
   "sravani.t",
-  async (d, capture) => {
+  async (d, capture, page) => {
     async function check(wbs, stage, value, word, item = "") {
       await d.getByLabel("WBS node").fill(wbs);
       await d.getByLabel("Stage").selectOption(stage);
@@ -26,7 +27,7 @@ review(
       "Not in the approved budget",
       "APP waterproofing membrane 4 mm",
     );
-    await d.getByRole("button", { name: "NH-44", exact: true }).click();
+    await chooseProject(page, 2);
     await check("NH44-B.03.002", "WO", "2000000", "Within budget");
   },
 );

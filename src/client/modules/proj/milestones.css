@@ -173,7 +173,7 @@
   margin: 0;
 }
 .msDialog .proofs > button {
-  min-height: 48px;
+  min-height: var(--control);
   width: 100%;
 }
 .msExposure {
@@ -204,7 +204,7 @@
   }
   .msNext button {
     display: grid;
-    gap: 4px;
+    gap: 1px;
     text-align: left;
     padding: 6px;
   }

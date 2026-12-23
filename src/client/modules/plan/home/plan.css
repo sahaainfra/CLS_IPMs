@@ -5,13 +5,13 @@
 }
 .planHome :is(button, summary, input, select) {
   white-space: normal;
-  min-height: 44px;
+  min-height: var(--control);
   min-width: 44px;
   max-width: 100%;
 }
 .planHome summary {
   cursor: pointer;
-  padding-block: var(--panel-inset);
+  padding-block: 1px;
 }
 .planHome header,
 .planActions,
@@ -128,4 +128,23 @@
   .planActions button.primary {
     flex-basis: 100%;
   }
+}
+
+.frame .content .planRegisterRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--section-gap);
+  padding-block: 2px;
+  text-align: left;
+  border-bottom: 1px solid var(--edge);
+}
+.planRegisterRow small {
+  font-size: var(--detail-size);
+}
+.planRegisterRow small::after {
+  content: " ▾";
+}
+details[open] > .planRegisterRow small::after {
+  content: " ▴";
 }

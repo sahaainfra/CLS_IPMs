@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { api } from "../../platform/api/client";
@@ -539,29 +540,16 @@ export default function Delivery(props) {
     path === "photos" ? Photos : path === "reports" ? Reports : Materials;
   return (
     <main className="planHome planPages stack delivery">
-      <header>
-        <h1>
-          {t(
+      <PageHeader title={t(
             {
               photos: "Site photos",
               reports: "Planning reports",
               "material-plan": "Material plan",
             }[path],
-          )}
-        </h1>
-        <button onClick={() => go("/plan/home", "All", "", scope)}>
-          {t("Planning home")}
-        </button>
-      </header>
+          )} parent={t("Planning home")} back={()=>go("/plan/home","All","",scope)} t={t}
+        project={scope==="all" && project && <Switch projects={home.data.available} scope={project} {...{choose,t}}/>}/>
       {home.data && project ? (
         <>
-          <Switch
-            projects={home.data.available}
-            all={false}
-            scope={project}
-            choose={choose}
-            t={t}
-          />
           <Page key={project} {...props} {...{ project, t, refresh, retry }} />
         </>
       ) : (

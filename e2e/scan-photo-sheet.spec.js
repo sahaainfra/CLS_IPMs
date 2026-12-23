@@ -35,7 +35,7 @@ everySize("Server scan", async (page, w) => {
   await expect(page.locator(".summary")).toBeVisible();
   if (w < 768 && (await page.locator(".capture").isVisible())) {
     await page.locator(".drawerToggle").click();
-    await sheet.getByText("Settings and text size").click();
+    await sheet.getByText("Settings and layout").click();
     await sheet.getByText("Center Scan on phone").click();
     await page.keyboard.press("Escape");
     await expect(sheet).toHaveCount(0);

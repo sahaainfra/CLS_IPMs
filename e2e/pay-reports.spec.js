@@ -1,3 +1,4 @@
+import { checkTargets } from "./target-size";
 import { expect } from "@playwright/test";
 import { everySize } from "./admin-checks";
 import { projectSession } from "./two-projects-fixture";
@@ -18,9 +19,9 @@ everySize("Payroll", async (page, width) => {
     "Staff cost by designation",
   );
   await expect(page.locator("[data-report]")).toHaveCount(21);
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     const issues = await page.evaluate((x) => {
-      document.querySelector(".frame").classList.toggle("xl", x);
+      document.querySelector(".frame").classList.toggle("comfortable", x);
       const errors = [];
       if (document.documentElement.scrollWidth > innerWidth)
         errors.push([
@@ -41,12 +42,13 @@ everySize("Payroll", async (page, width) => {
         const { width, height } = el.getBoundingClientRect();
         if (
           width &&
-          (width < 44 || height < 44 || el.scrollWidth > el.clientWidth + 1)
+          (el.scrollWidth > el.clientWidth + 1)
         )
           errors.push([el.textContent, width, height, el.scrollWidth]);
       }
       return errors;
-    }, xl);
+    }, comfortable);
+    await checkTargets(page.locator(".payPage :is(button,input,select,a)"));
     expect.soft(issues).toEqual([]);
   }
   if (dir) await page.screenshot({ path: dir + "/payroll-" + width + ".png" });

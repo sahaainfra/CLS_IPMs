@@ -1,3 +1,4 @@
+import { PageHeader } from "./PageHeader";
 import { lazy } from "react";
 import { core } from "../../modules/core";
 import { iam } from "../../modules/iam";
@@ -76,10 +77,13 @@ export function AdminPage({
         </>
       ) : (
         <div className="register">
-          <div className="heading">
-            <h1>{t(active.label)}</h1>
-            {links}
-          </div>
+          <PageHeader
+            title={t(active.label)}
+            parent={t(group[0].label)}
+            back={() => go(group[0].path)}
+            switcher={links}
+            t={t}
+          />
           {authenticated ? (
             <Suspense
               fallback={

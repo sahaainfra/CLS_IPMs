@@ -28,7 +28,7 @@ export function BudgetCompare({ module, scope, actor }) {
       )}
       {data.rows.map((r) => (
         <details key={r.projectId + r.code}>
-          <summary style={{ minHeight: 44 }}>
+          <summary>
             {r.projectId} · {r.code} · {r.status} · {money(r.balance)}
           </summary>
           <p>

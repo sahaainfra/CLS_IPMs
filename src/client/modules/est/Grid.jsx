@@ -307,11 +307,11 @@ export function Grid({ row, t, go, route, reload }) {
               <b>
                 {s.wbs} · {s.title} ({items.length})
               </b>
-              <span>
-                {s.cost != null && t("Cost") + " " + rupees(s.cost) + " · "}
-                {t("Selling value")} {rupees(s.selling)}
-              </span>
             </summary>
+            <div className="muted">
+              {s.cost != null && t("Cost") + " " + rupees(s.cost) + " · "}
+              {t("Selling value")} {rupees(s.selling)}
+            </div>
             {items.map((x) => (
               <div key={x.id} className="priceLine priceGrid">
                 <div>

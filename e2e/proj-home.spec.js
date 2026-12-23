@@ -1,3 +1,5 @@
+import {cash} from "../src/shared/rupees";
+import {chooseProject} from "./admin-checks";
 import { test, expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
@@ -12,18 +14,17 @@ everySize("Projects dashboard", async (page, w) => {
   const h = page.locator(".projHome"),
     tiles = h.locator(".stats strong"),
     chips = h.locator(".worklist>.chips button"),
-    rows = h.locator(".workRow"),
-    scope = h.locator(".setupSwitch button");
+    rows = h.locator(".workRow");
   await expect(tiles).toHaveText([
     "54%",
-    "₹234 Cr",
+    (w < 768 ? "₹234.00 Cr" : cash(234000000000)),
     "7",
     "3",
     "1",
     "2",
-    "₹0.00",
+    (w < 768 ? "₹0.00" : cash(0)),
     "1",
-    "₹72,39,00,000.00",
+    (w < 768 ? "₹72.39 Cr" : cash(72390000000)),
     "106",
   ]);
   await expect(rows).toHaveCount(6);
@@ -36,7 +37,7 @@ everySize("Projects dashboard", async (page, w) => {
       .evaluate(
         (e) => getComputedStyle(e).gridTemplateColumns.split(" ").length,
       ),
-  ).toBe(w < 375 ? 2 : 4);
+  ).toBe(w < 768 ? 3 : 10);
   await reviewProjects(page, w, "home");
   const upcoming = h.locator(".msHomeNext");
   if (w < 768) {
@@ -91,33 +92,33 @@ everySize("Projects dashboard", async (page, w) => {
   await detail.getByRole("button", { name: "Open", exact: true }).click();
   await expect(page.locator(".projPage article")).toContainText("M-09");
   await page.goto(home);
-  await scope.nth(1).click();
+  await chooseProject(page, 1);
   await expect(tiles).toHaveText([
     "62%",
-    "₹148 Cr",
+    (w < 768 ? "₹148.00 Cr" : cash(148000000000)),
     "4",
     "1",
     "0",
     "0",
-    "₹0.00",
+    (w < 768 ? "₹0.00" : cash(0)),
     "0",
-    "₹67,48,80,000.00",
+    (w < 768 ? "₹67.49 Cr" : cash(67488000000)),
     "76",
   ]);
-  await scope.nth(2).click();
+  await chooseProject(page, 2);
   await expect(tiles).toHaveText([
     "38%",
-    "₹86 Cr",
+    (w < 768 ? "₹86.00 Cr" : cash(86000000000)),
     "3",
     "2",
     "1",
     "2",
-    "₹0.00",
+    (w < 768 ? "₹0.00" : cash(0)),
     "1",
-    "₹4,90,20,000.00",
+    (w < 768 ? "₹4.90 Cr" : cash(4902000000)),
     "30",
   ]);
-  await scope.first().click();
+  await chooseProject(page, 0);
   await expect(rows).toHaveCount(6);
   for (const [i, n] of [
     [0, 2],
@@ -136,13 +137,14 @@ everySize("Projects dashboard", async (page, w) => {
   await page.locator(".projPage button").filter({ hasText: "NH-44" }).click();
   await expect(page.locator(".msRegister .workRow")).toHaveCount(2);
   await page.goto(home);
-  await scope.nth(2).click();
+  await chooseProject(page, 2);
   await expect(tiles.first()).toHaveText("38%");
   await tiles.nth(6).click();
   await expect(page.locator(".msRegister .chips")).toContainText(
     "Still held 0",
   );
   await page.goto(home);
+  await h.locator(".pageHeader .sheetToggle").click();
   await h.getByRole("button", { name: "Risks" }).click();
   await expect(
     page.locator(".projPage .workRow").filter({ hasText: "R-04" }),

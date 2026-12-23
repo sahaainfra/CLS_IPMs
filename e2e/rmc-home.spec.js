@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { sitePhoto } from "../seeds/demo/site-photo.js";
 import { expect, test } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
@@ -6,10 +7,10 @@ import { usePersonalServer } from "./personal-fixture";
 usePersonalServer();
 async function review(page, w, key) {
   await page.evaluate(() => window.scrollTo(0, 0));
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((node, large) => node.classList.toggle("xl", large), xl);
+      .evaluate((node, large) => node.classList.toggle("comfortable", large), comfortable);
     await noOverflow(page);
     await bigEnough(page);
     const clipped = await page
@@ -64,7 +65,7 @@ everySize("Batching Plant dashboard", async (page, w) => {
       .evaluate(
         (e) => getComputedStyle(e).gridTemplateColumns.split(" ").length,
       ),
-  ).toBe(w < 375 ? 2 : 4);
+  ).toBe(w < 768 ? 3 : 4);
   await expect(h.locator(".setupChart .metric")).toHaveCount(7);
   await expect(h.getByText("Dashboard snapshot")).toBeVisible();
   await expect(h.getByText(/Month close/).first()).toBeVisible();
@@ -124,9 +125,9 @@ everySize("Batching Plant dashboard", async (page, w) => {
   if (savePhoto) await expect(r.locator(".proofThumb")).toBeVisible();
   await review(page, w, "record");
   await page.goto(home);
-  await h.locator(".setupSwitch button").nth(1).click();
+  await chooseProject(page, 1);
   await expect(tiles).toHaveText(["186 m³", "2", "3", "1"]);
-  await h.locator(".setupSwitch button").nth(2).click();
+  await chooseProject(page, 2);
   await expect(tiles).toHaveText(["226 m³", "3", "4", "2"]);
   await tiles.last().click();
   await expect(r.locator(".workRow")).toHaveCount(2);

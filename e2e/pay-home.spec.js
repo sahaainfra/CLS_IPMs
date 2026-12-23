@@ -1,3 +1,5 @@
+import {cash} from "../src/shared/rupees";
+import {chooseProject} from "./admin-checks";
 import { expect } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
@@ -10,7 +12,7 @@ everySize("Payroll home", async (page, w) => {
     tiles = h.locator(".stats strong"),
     chips = h.locator(".worklist>.chips button"),
     rows = h.locator(".workRow");
-  await expect(tiles).toHaveText(["₹1.62 Cr", "17", "9", "₹18.2 L"]);
+  await expect(tiles).toHaveText([(w < 768 ? "₹1.62 Cr" : cash(1620000000)), "17", "9", (w < 768 ? "₹18.20 L" : cash(182000000))]);
   await expect(chips).toHaveText(["All 6", "Late 1", "Waiting 1", "Done 1"]);
   await expect(h.locator(".metric>div>div")).toHaveText([
     "77",
@@ -20,10 +22,10 @@ everySize("Payroll home", async (page, w) => {
     "4",
     "2",
   ]);
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, b) => el.classList.toggle("xl", b), xl);
+      .evaluate((el, b) => el.classList.toggle("comfortable", b), comfortable);
     await noOverflow(page);
     await bigEnough(page);
   }
@@ -39,10 +41,10 @@ everySize("Payroll home", async (page, w) => {
   const cards = page.locator(".bankList article");
   await expect(cards).toHaveCount(9);
   await expect(cards.first()).toContainText("No account");
-  for (const xl of [true, false]) {
+  for (const comfortable of [true, false]) {
     await page
       .locator(".frame")
-      .evaluate((el, b) => el.classList.toggle("xl", b), xl);
+      .evaluate((el, b) => el.classList.toggle("comfortable", b), comfortable);
     await noOverflow(page);
     await bigEnough(page);
   }
@@ -78,10 +80,10 @@ everySize("Payroll home", async (page, w) => {
   await expect(page.locator("h1")).toContainText("Overtime");
   await page.goto("/#/pay/home?project=all");
   for (const [n, values] of [
-    [1, ["₹1.05 Cr", "9", "3", "₹11.8 L"]],
-    [2, ["₹0.57 Cr", "8", "6", "₹6.4 L"]],
+    [1, [(w < 768 ? "₹1.05 Cr" : cash(1050000000)), "9", "3", (w < 768 ? "₹11.80 L" : cash(118000000))]],
+    [2, [(w < 768 ? "₹57.00 L" : cash(570000000)), "8", "6", (w < 768 ? "₹6.40 L" : cash(64000000))]],
   ]) {
-    await h.locator(".setupSwitch button").nth(n).click();
+    await chooseProject(page, n);
     await expect(tiles).toHaveText(values);
   }
   await tiles.nth(1).click();
