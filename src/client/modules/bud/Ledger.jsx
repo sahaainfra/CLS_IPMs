@@ -4,6 +4,11 @@ import { Facts, pct, Table } from "./Components";
 import { currency as money } from "./home/homeConfig";
 import { waitingLine } from "./ledgerValues";
 import { Pending } from "./common";
+function groupLabel({ code, projectId }) {
+  return String(code).startsWith(projectId + ".")
+    ? code
+    : projectId + " · " + code;
+}
 function Amounts({ r }) {
   return (
     <>
@@ -61,9 +66,7 @@ export function Ledger({ ctx, checks }) {
           ]}
           rows={rows.map((r) => [
             <details>
-              <summary>
-                {r.projectId} · {r.code} · {r.reference}
-              </summary>
+              <summary>{groupLabel(r)} · {r.reference}</summary>
               {r.documents.length ? (
                 r.documents.map((x) => (
                   <p key={x.id}>
@@ -91,10 +94,7 @@ export function Ledger({ ctx, checks }) {
         {rows.map((r) => (
           <details key={r.projectId + r.code} className="panel padBox">
             <summary>
-              <b>
-                {r.projectId} · {r.code}
-              </b>{" "}
-              · {r.reference}
+              <b>{groupLabel(r)}</b> · {r.reference}
             </summary>
             <Amounts r={r} />
             {r.documents.length ? (
