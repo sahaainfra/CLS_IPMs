@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { rupees, num } from "../est/common";
@@ -34,7 +35,11 @@ export function Impact({ data, t, go }) {
   }
   return (
     <>
-      <h1>{t("Rate change impact")}</h1>
+      <PageHeader
+        title={t("Rate change impact")}
+        t={t}
+        back={() => go("/mdm/home")}
+      />
       {item ? (
         <form
           className="panel padBox stack"

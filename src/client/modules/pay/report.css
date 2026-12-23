@@ -2,8 +2,7 @@
 .payCharts,
 .payTiles,
 .payFilters,
-.payPick,
-.payCards.wide {
+.payPick {
   display: grid;
   gap: var(--section-gap);
   min-width: 0;
@@ -22,11 +21,11 @@
   margin: 0 0 4px;
 }
 .payPage h2 {
-  font-size: 1.06rem;
+  font-size: var(--section-size);
 }
 .payPage h3 {
-  font-size: 0.94rem;
-  padding: 8px;
+  font-size: var(--body-size);
+  padding: var(--panel-inset);
   margin: var(--section-gap) 0 0;
   background: var(--bg-hover);
 }
@@ -35,7 +34,7 @@
 .payLine > div > span {
   color: var(--muted);
   display: block;
-  font-size: 0.8em;
+  font-size: var(--detail-size);
 }
 .payLine,
 .payPage a.primary,
@@ -44,7 +43,7 @@
 .payPick label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--section-gap);
   flex-wrap: wrap;
 }
 .payLine {
@@ -52,7 +51,7 @@
 }
 .payPage :is(button, select, input, a) {
   min-height: var(--control);
-  min-width: 44px;
+  min-width: max(var(--touch), var(--control));
   max-width: 100%;
   white-space: normal;
 }
@@ -77,30 +76,33 @@
   min-width: 0;
   display: grid;
   gap: 4px;
-  font-size: 0.84em;
+  font-size: var(--detail-size);
 }
 .payFilters select,
 .payFilters input {
   width: 100%;
 }
-.payTiles {
+.frame .payPage .payTiles {
+  display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
 }
-.payTiles strong {
-  display: block;
-  font-size: 1.35em;
-  margin-block: 6px;
+.frame .payPage .payTiles button {
+  display: grid;
+  cursor: pointer;
+  align-content: center;
+  gap: 0;
+  padding: 2px;
+  min-height: var(--figure-height);
 }
-.payTiles small {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin-top: 4px;
+.payTiles button span::after {
+  content: " ▾";
 }
-.payTiles b {
-  color: var(--ink);
-  font-weight: 500;
+.payTiles [aria-expanded="true"] span::after {
+  content: " ▴";
+}
+.payPage .payTiles strong {
+  font-size: var(--section-size);
 }
 .payBars {
   height: 140px;
@@ -148,7 +150,7 @@
 }
 .payMeter {
   margin-top: 12px;
-  font-size: 0.9em;
+  font-size: var(--body-size);
 }
 .payMeter > div + div {
   margin-top: 5px;
@@ -161,9 +163,9 @@
 .payGrid table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
+  table-layout: auto;
   text-align: right;
-  font-size: 0.88em;
+  font-size: var(--detail-size);
   margin-block: 8px;
 }
 .payGrid th:first-child {
@@ -171,7 +173,9 @@
   width: 24%;
 }
 .payGrid :is(th, td) {
-  padding: 10px 4px;
+  padding: 2px var(--section-gap);
+  height: var(--list-height);
+  white-space: nowrap;
   border-bottom: 1px solid var(--edge);
 }
 .payGrid tr:last-child,
@@ -189,17 +193,17 @@
 }
 .payCards article {
   border-bottom: 1px solid var(--edge);
-  padding: 8px 3px;
+  padding: 0;
 }
-.payCards article > div {
+.payCards details > div {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-  gap: 6px;
+  gap: var(--section-gap);
   margin-top: 4px;
-  font-size: 0.88em;
+  font-size: var(--detail-size);
 }
 .payEntry {
-  padding: 5px 0;
+  padding: var(--section-gap) 0;
   border-bottom: 1px solid var(--edge);
 }
 .payEntry > button:first-child {
@@ -230,34 +234,17 @@
   }
 }
 @media (max-width: 850px) {
-  .payGrid table {
+  .payTable {
     display: none;
   }
   .payCards {
     display: block;
   }
-  .payTiles {
-    gap: 4px;
-  }
-  .payTiles .panel {
-    padding: 6px 4px;
-    font-size: 0.84em;
-  }
-  .payTiles strong {
-    font-size: 1em;
-  }
-  .payTiles span {
-    min-height: 2.5em;
-  }
-  .payTiles small {
-    border-top: 1px solid var(--edge);
-    padding-top: 3px;
-  }
   .payPage .downloads button {
     padding: 0 8px;
   }
   .payBars small {
-    font-size: 0.66em;
+    font-size: var(--detail-size);
   }
 }
 @media (max-width: 600px) {
@@ -299,17 +286,8 @@
   }
   .frame .payFilters select,
   .frame .payFilters input {
-    font-size: 0.85rem;
+    font-size: var(--detail-size);
     padding-inline: 2px;
-  }
-  .payTiles small {
-    display: block;
-  }
-  .payTiles small b {
-    display: block;
-  }
-  .payTiles .panel {
-    font-size: 0.88em;
   }
 }
 
@@ -358,7 +336,7 @@
   background: var(--bg-hover);
 }
 .paySkeleton div {
-  height: 44px;
+  height: var(--control);
   background: var(--bg-hover);
   border-radius: 8px;
   margin-block: 8px;
@@ -387,4 +365,78 @@
   .payRuns {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
+}
+
+.payPage .payTable {
+  max-width: 100%;
+  overflow: auto;
+}
+.payTable thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-hover);
+}
+.payPage .payGrid {
+  padding: 0;
+}
+.payGrid > .payLine {
+  padding-inline: var(--section-gap);
+  gap: 2px;
+}
+.payGrid > .payLine > small {
+  flex: 1;
+}
+.payGrid .payCards summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--section-gap);
+  padding: 2px var(--section-gap);
+  min-height: var(--list-height);
+}
+.payGrid .payCards summary span {
+  font-size: var(--detail-size);
+  text-align: end;
+}
+.payGrid .payCards details > div {
+  padding: var(--section-gap);
+}
+.payPage .kitToolbar.payReportFields {
+  display: flex;
+  flex-wrap: nowrap;
+}
+.payPage .kitToolbar.payReportFields label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: var(--detail-size);
+}
+.frame .payPage .kitToolbar.payReportFields :is(select, input) {
+  min-width: 0;
+  flex: 1;
+}
+.payPage .payFilters {
+  display: grid;
+}
+.payPage .payFilters label {
+  font-size: var(--detail-size);
+}
+.payPage .paySubtitle {
+  margin: 0;
+}
+@media (min-width: 1024px) {
+  .payPage .payFilters label {
+    display: flex;
+    align-items: center;
+    gap: var(--section-gap);
+  }
+  .payPage .payFilters label :is(select, input) {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.frame .payPage {
+  row-gap: calc(var(--section-gap) / 2);
 }

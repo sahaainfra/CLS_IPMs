@@ -1,3 +1,4 @@
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import Builder from "../est/Builder";
 import { useState, lazy } from "react";
 import {
@@ -81,7 +82,7 @@ function Breakdown({ row: r, t }) {
     </div>
   );
 }
-function List({ data, scope, t, go, route }) {
+function List({ data, scope, t, go, route, rateTools }) {
   const [key, select] = useState("");
   const [selectedProject, selectProject] = useState("");
   const choices = data.createProjects;
@@ -102,21 +103,26 @@ function List({ data, scope, t, go, route }) {
   };
   return (
     <>
-      <div className="heading">
-        <h1>{t("Rate analyses")}</h1>
-        <select
-          className="raScope"
-          value={category}
-          aria-label={t("Scope")}
-          onChange={(e) => filter({ category: e.target.value })}
-        >
-          {["All", ...data.scopes].map((o) => (
-            <option key={o} value={o}>
-              {t(o === "All" ? "All scopes" : o)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <PageHeader
+        title={t("Rate analyses")}
+        t={t}
+        secondary={rateTools}
+        back={() => go("/mdm/home")}
+        icon={
+          <select
+            className="raScope"
+            value={category}
+            aria-label={t("Scope")}
+            onChange={(e) => filter({ category: e.target.value })}
+          >
+            {["All", ...data.scopes].map((o) => (
+              <option key={o} value={o}>
+                {t(o === "All" ? "All scopes" : o)}
+              </option>
+            ))}
+          </select>
+        }
+      />
       {project && (
         <div className="heading">
           {choices.length > 1 && (
@@ -184,10 +190,12 @@ function Record({ data, t, go, actor }) {
   const row = display(r, t);
   return (
     <>
-      <div className="heading">
-        <h1>{row.title}</h1>
-        <Status row={row} />
-      </div>
+      <PageHeader
+        title={row.title}
+        t={t}
+        back={() => go(analysisPath)}
+        icon={<Status row={row} />}
+      />
       {r.newerVersionReleased && <b>{t("Newer version released")}</b>}
       {r.outOfDate && !r.newerVersionReleased && <b>{t("Out of date")}</b>}
       <StepBar steps={steps.map(t)} current={row.step} />
@@ -268,7 +276,11 @@ function Content(props) {
   if (record && id === "new")
     return (
       <>
-        <h1>{t("New analysis")}</h1>
+        <PageHeader
+          title={t("New analysis")}
+          t={t}
+          back={() => props.go(analysisPath)}
+        />
         <Builder
           key={scope}
           record={{ id, project: scope }}
@@ -293,7 +305,7 @@ export default function RatePages(props) {
   const active = route.path === recordPath ? analysisPath : route.path;
   const tabs = rateTabs.filter(([path]) => hasPath(path));
   const bar = tabs.length > 1 && (
-    <nav className="raTabs" aria-label={t("Rate tools")}>
+    <nav className="raTabs chips" aria-label={t("Rate tools")}>
       {tabs.map(([path, label]) => (
         <button
           key={path}
@@ -305,15 +317,18 @@ export default function RatePages(props) {
       ))}
     </nav>
   );
+  const compactTools =
+    usePhone() && [libraryPath, analysisPath].includes(route.path);
+  const rateTools = compactTools ? bar : null;
   return route.path === libraryPath ? (
     <>
-      {bar}
-      <Library {...props} />
+      {!compactTools && bar}
+      <Library {...props} rateTools={rateTools} />
     </>
   ) : (
     <section className="estPages estRecords stack raPages">
-      {bar}
-      <Content {...props} t={t} />
+      {!compactTools && bar}
+      <Content {...props} rateTools={rateTools} t={t} />
     </section>
   );
 }

@@ -164,7 +164,7 @@ function Welcome({ data, pages, t, go }) {
   );
 }
 
-function Directory({ data, t, go, route, pages }) {
+function Directory({ data, t, go, route, pages, navigation }) {
   const { path, project, q, id } = route;
   const users = !!data.accounts;
   const view = path.split("/").pop();
@@ -275,13 +275,16 @@ function Directory({ data, t, go, route, pages }) {
   );
   return (
     <div className="iamStack">
-      <input
-        type="search"
-        aria-label={t("Search this list")}
-        placeholder={t("Search this list")}
-        value={q}
-        onChange={(e) => search(e.target.value)}
-      />
+      <div className="kitToolbar">
+        <input
+          type="search"
+          aria-label={t("Search this list")}
+          placeholder={t("Search this list")}
+          value={q}
+          onChange={(e) => search(e.target.value)}
+        />
+        {navigation}
+      </div>
       {!filtered.length && (
         <p className="panel padBox">{t("No matching records")}</p>
       )}
@@ -371,23 +374,24 @@ export default function AccountPage(props) {
         <div className="panel" />
       </div>
     );
+  const navigation = tabs.length > 0 && (
+    <div className="chips">
+      {tabs.map((tab) => (
+        <button
+          key={tab}
+          aria-pressed={(route.tab || tabs[0]) === tab}
+          onClick={() =>
+            props.go(route.path, "All", "", route.project, { tab })
+          }
+        >
+          {t(tab)}
+        </button>
+      ))}
+    </div>
+  );
   return (
     <div className="iamPage">
-      {tabs.length > 0 && (
-        <div className="chips">
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              aria-pressed={(route.tab || tabs[0]) === tab}
-              onClick={() =>
-                props.go(route.path, "All", "", route.project, { tab })
-              }
-            >
-              {t(tab)}
-            </button>
-          ))}
-        </div>
-      )}
+      {view === "organisation" && route.tab === "Designations" && navigation}
       {view === "policy" ? (
         <section className="panel padBox iamStack">
           <h2>{t("Password")}</h2>
@@ -459,7 +463,7 @@ export default function AccountPage(props) {
           )}
         </div>
       ) : (
-        <Directory {...props} data={data} />
+        <Directory {...props} data={data} navigation={navigation} />
       )}
     </div>
   );

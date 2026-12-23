@@ -14,7 +14,10 @@ everySize("Item Master registers", async (page, w) => {
     for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((el, b) => el.classList.toggle("comfortable", b), comfortable);
+        .evaluate(
+          (el, b) => el.classList.toggle("comfortable", b),
+          comfortable,
+        );
       await noOverflow(page);
       await bigEnough(page);
     }
@@ -75,7 +78,10 @@ everySize("Item and partner records", async (page, w) => {
     for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
+        .evaluate(
+          (el, x) => el.classList.toggle("comfortable", x),
+          comfortable,
+        );
       await noOverflow(page);
       await bigEnough(page);
     }
@@ -92,7 +98,13 @@ everySize("Item and partner records", async (page, w) => {
   for (const { key, path, label } of catalog) {
     await page.goto("/#" + path + "?project=LVR-A");
     await expect(book.locator("h1")).toHaveText(label);
-    const row = key === "rates" ? book.locator(".workRow").filter({hasText:"Cement OPC 53 grade"}).first() : book.locator(".workRow").first();
+    const row =
+      key === "rates"
+        ? book
+            .locator(".workRow")
+            .filter({ hasText: "Cement OPC 53 grade" })
+            .first()
+        : book.locator(".workRow").first();
     await expect(row).toBeVisible();
     await shot(["partners", "approvals"].includes(key) ? "067" : "066", key);
     await row.click();
@@ -164,7 +176,9 @@ everySize("Item and partner records", async (page, w) => {
     await action("Next").click();
     await action("Next").click();
   }
-  await expect(form.getByRole("button", { name: "Send request" })).toBeVisible();
+  await expect(
+    form.getByRole("button", { name: "Send request" }),
+  ).toBeVisible();
   await form.locator("button[type=submit]:visible").click();
   await expect(page.locator(".mdmReceipt")).toContainText("Padma L");
   await shot("068", "submitted");
@@ -183,7 +197,10 @@ everySize("Category and GST masters", async (page, w) => {
     for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((el, x) => el.classList.toggle("comfortable", x), comfortable);
+        .evaluate(
+          (el, x) => el.classList.toggle("comfortable", x),
+          comfortable,
+        );
       await noOverflow(page);
       await bigEnough(page);
     }
@@ -234,6 +251,8 @@ everySize("Category and GST masters", async (page, w) => {
     ["HSN and SAC", "hsn-sac"],
     ["States", "states"],
   ]) {
+    const tools = book.locator(".pageHeader .sheetToggle");
+    if (await tools.isVisible()) await tools.click();
     await book.getByRole("button", { name: tab, exact: true }).click();
     await expect(page).toHaveURL(new RegExp("/" + key));
     await expect(book.locator(".workRow").first()).toBeVisible();

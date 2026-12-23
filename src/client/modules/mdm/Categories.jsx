@@ -93,7 +93,14 @@ export function Tree({ actor, scope, open, t, revision, selected }) {
               data.rows.some((r) => r.id === selected && r.group === group)
             }
           >
-            <summary className="groupTitle">{t(group)}</summary>
+            <summary className="groupTitle">
+              {t(group)}
+              {i === 0 && (
+                <small className="taxNote">
+                  {t("Confirm with tax adviser")}
+                </small>
+              )}
+            </summary>
             {data.rows
               .filter((r) => r.group === group)
               .map((r) => (

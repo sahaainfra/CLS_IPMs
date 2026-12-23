@@ -70,3 +70,26 @@
     max-width: 44rem;
   }
 }
+
+.frame .iamPage .kitToolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.frame .iamPage .kitToolbar input[type="search"] {
+  flex: 1;
+  min-width: 0;
+}
+.frame .iamPage .kitToolbar .chips {
+  margin: 0;
+  padding-block: 0;
+  max-width: 68%;
+  flex: none;
+}
+.frame .iamPage .kitToolbar .chips button {
+  flex: none;
+}
+.iamPage .iamGrid section > p {
+  margin: 0;
+  font-size: var(--detail-size);
+}

@@ -21,6 +21,7 @@
   --rail-width: 224px;
   --nav-height: 44px;
 }
+:root[data-layout="comfortable"],
 .frame.comfortable {
   --control: 44px;
   --small-control: 40px;
@@ -58,6 +59,7 @@
     --page-inset: 14px;
     --nav-height: 32px;
   }
+  :root[data-layout="comfortable"],
   .frame.comfortable {
     --control: 40px;
     --main-action: var(--control);

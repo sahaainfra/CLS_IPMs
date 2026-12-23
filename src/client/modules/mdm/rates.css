@@ -1,24 +1,20 @@
-.raTabs,
 .raBooks,
 .raImpact {
   display: grid;
   gap: var(--section-gap);
   min-width: 0;
 }
-.raTabs {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: var(--section-gap);
+.frame .raTabs.chips {
+  display: flex;
+  flex-flow: row nowrap;
+  overflow-x: auto;
+  margin: 0;
+  gap: var(--section-gap);
+  padding-block: 0;
 }
-.raTabs button {
-  font: inherit;
-  font-size: 0.92em;
-  line-height: 1.25;
-  min-width: 0;
-  min-height: var(--control);
-  height: auto;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  padding: 5px 2px;
+.frame .raTabs.chips button {
+  flex: none;
+  font-size: var(--detail-size);
 }
 .raTabs [aria-current] {
   background: var(--brand-primary);
@@ -101,4 +97,35 @@
 }
 .raPages .raTabs {
   margin-bottom: 0;
+}
+
+.frame .kitSheet .raTabs.chips {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.frame .raPages .pageHeader .raScope {
+  max-width: 35%;
+}
+.raPages .raBooks {
+  gap: 0;
+}
+.frame .raPages .raBooks button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 2px var(--section-gap);
+  min-height: var(--list-height);
+  font-size: var(--detail-size);
+  padding: var(--section-gap);
+  border-radius: 0;
+  line-height: 1.2;
+}
+.frame .raPages .raBooks button .heading {
+  grid-column: 1/-1;
+  margin: 0;
+  font-size: var(--body-size);
+}
+.raBooks button small {
+  grid-column: 1/-1;
 }

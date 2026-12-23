@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { schedulePath } from "./ratePaths";
 import { api } from "../../platform/api/client";
@@ -200,14 +201,18 @@ export function Schedules(props) {
     : rows;
   return (
     <>
-      <div className="heading">
-        <h1>{t("Schedule of rates")}</h1>
-        {allowed && (
-          <button className="primary" onClick={() => edit(true)}>
-            {t("New edition")}
-          </button>
-        )}
-      </div>
+      <PageHeader
+        title={t("Schedule of rates")}
+        t={t}
+        back={() => go("/mdm/home")}
+        icon={
+          allowed && (
+            <button className="primary" onClick={() => edit(true)}>
+              {t("New edition")}
+            </button>
+          )
+        }
+      />
       {book ? (
         <>
           <section className="panel padBox stack">

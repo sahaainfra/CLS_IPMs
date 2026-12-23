@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { parts } from "./index.js";
 import { useEffect, useState, useRef } from "react";
 import { Download, ChevronRight } from "lucide-react";
@@ -29,31 +30,40 @@ const lakh = (n) =>
   (n / 10000000).toLocaleString("en-IN", { maximumFractionDigits: 2 }) +
   "L";
 function Summary({ data, t }) {
+  const [split, showSplit] = useState("");
   const max = Math.max(1, ...data.trend.flatMap((m) => [m.staff, m.wages]));
   const largest = Math.max(1, ...data.split.map((p) => p.range));
   return (
     <>
-      <div className="payTiles">
+      <div className="stats payTiles">
         {[
           ["staff", "Staff cost"],
           ["year", "FY to date"],
           ["wages", "Worker wages"],
           ["average", "Per staff"],
         ].map(([key, label]) => (
-          <div key={key} className="panel">
+          <button
+            key={key}
+            aria-expanded={split === key}
+            onClick={() => showSplit(split === key ? "" : key)}
+          >
             <span>{t(label)}</span>
             <strong title={format(data.summary[key])}>
               {lakh(data.summary[key])}
             </strong>
-            {data.split.map((p) => (
-              <small key={p.name} title={p.name + " " + format(p[key])}>
-                {p.name.startsWith("Not shared") ? t("Unshared") : p.name}{" "}
-                <b>{lakh(p[key])}</b>
-              </small>
-            ))}
-          </div>
+          </button>
         ))}
       </div>
+      {split && (
+        <div className="payLine" role="status">
+          {data.split.map((p) => (
+            <span key={p.name} title={p.name + " " + format(p[split])}>
+              {p.name.startsWith("Not shared") ? t("Unshared") : p.name}{" "}
+              <b>{lakh(p[split])}</b>
+            </span>
+          ))}
+        </div>
+      )}
       <div className="payCharts">
         <section className="panel">
           <div className="payLine">
@@ -114,7 +124,7 @@ function Summary({ data, t }) {
     </>
   );
 }
-export function Grid({ data, t, buttons, heading }) {
+export function Grid({ data, t, buttons, heading, standalone = false }) {
   const [expanded, set] = useState(false);
   const [first, ...rest] = data.columns;
   const value = (r, c) =>
@@ -131,21 +141,21 @@ export function Grid({ data, t, buttons, heading }) {
     ) : (
       value(r, first)
     );
-  const wide = rest.length > 6;
+
   return (
     <section className="panel payGrid" id="pay-preview">
       <div className="payLine">
-        <h2>{t(heading || data.title)}</h2>
+        {!standalone && <h2>{t(heading || data.title)}</h2>}
+        <small>
+          {data.from} – {data.to} · {t("Amounts in ₹")}
+        </small>
         {buttons}
       </div>
-      <small>
-        {data.from} – {data.to} · {t("Amounts in ₹")}
-      </small>
       {!data.rows.length ? (
         <p>{t("No records for these filters")}</p>
       ) : (
         <>
-          {!wide && (
+          <div className="payTable">
             <table>
               <thead>
                 <tr>
@@ -165,22 +175,31 @@ export function Grid({ data, t, buttons, heading }) {
                 ))}
               </tbody>
             </table>
-          )}
-          <div className={wide ? "payCards wide" : "payCards"}>
+          </div>
+          <div className="payCards">
             {[
               ...(expanded ? data.rows : data.rows.slice(0, 5)),
               data.totals,
             ].map((r, i) => (
               <article key={i}>
-                <strong>{label(r)}</strong>
-                <div>
-                  {rest.map((c) => (
-                    <span key={c.key}>
-                      <small>{t(c.label)}</small>
-                      {value(r, c)}
-                    </span>
-                  ))}
-                </div>
+                <details>
+                  <summary className="workRow">
+                    <strong>{label(r)}</strong>
+                    {rest.length > 0 && (
+                      <span>
+                        {t(rest[0].label)} · {value(r, rest[0])}
+                      </span>
+                    )}
+                  </summary>
+                  <div>
+                    {rest.map((c) => (
+                      <span key={c.key}>
+                        <small>{t(c.label)}</small>
+                        {value(r, c)}
+                      </span>
+                    ))}
+                  </div>
+                </details>
               </article>
             ))}
             {data.rows.length > 5 && (
@@ -333,36 +352,45 @@ function Workspace({ meta, t, actor, project, reports, reload }) {
   const title = reports ? "Payroll reports" : "Payroll";
   return (
     <div className="payPage">
-      <div className="payLine payTitle">
-        <div>
-          <h1>{t(title)}</h1>
-          <span>
-            {t("Approved staff costs and worker wages")} ·{" "}
-            {new Date(to + "-01").toLocaleString(
-              actor.language === "te" ? "te-IN" : "en-IN",
-              { month: "short", year: "numeric", timeZone: "UTC" },
-            )}
-          </span>
-        </div>
-        {reports ? (
-          meta.formats.length > 0 && (
-            <button
+      <PageHeader
+        title={t(title)}
+        t={t}
+        back={() => {
+          location.hash = "/pay/home?project=" + project;
+        }}
+        icon={
+          reports ? (
+            meta.formats.length > 0 && (
+              <button
+                className="primary"
+                onClick={() => {
+                  setPack(!pack);
+                  progress("");
+                }}
+              >
+                <Download size={17} />
+                {t("Download pack")}
+              </button>
+            )
+          ) : (
+            <a
               className="primary"
-              onClick={() => {
-                setPack(!pack);
-                progress("");
-              }}
+              href={"#/payroll/reports?project=" + project}
             >
-              <Download size={17} />
-              {t("Download pack")}
-            </button>
+              {t("Reports")} <ChevronRight size={16} />
+            </a>
           )
-        ) : (
-          <a className="primary" href={"#/payroll/reports?project=" + project}>
-            {t("Reports")} <ChevronRight size={16} />
-          </a>
-        )}
-      </div>
+        }
+      />
+      <small className="paySubtitle">
+        <span>
+          {t("Approved staff costs and worker wages")} ·{" "}
+          {new Date(to + "-01").toLocaleString(
+            actor.language === "te" ? "te-IN" : "en-IN",
+            { month: "short", year: "numeric", timeZone: "UTC" },
+          )}
+        </span>
+      </small>
       {pack && (
         <section className="panel">
           <h2>{t("Choose reports")}</h2>
@@ -399,7 +427,7 @@ function Workspace({ meta, t, actor, project, reports, reload }) {
       )}
       {status && <p role="status">{status}</p>}
       {reports && (
-        <div className="panel payFilters">
+        <div className="kitToolbar payFilters">
           <label>
             {t("Period")}
             <select

@@ -349,7 +349,7 @@
   flex: 1 1 14rem;
   max-width: 28rem;
 }
-.frame .kitToolbar select {
+.frame .kitToolbar > select {
   width: auto;
   max-width: min(22%, 16rem);
 }
@@ -518,21 +518,34 @@
 .frame .content .directoryRows article .workRow {
   border: 0;
 }
-.directoryRows article > small {
-  grid-row: 2;
-  padding-left: var(--panel-inset);
-}
-.directoryRows details[open] {
-  grid-column: 1/-1;
-  padding: var(--panel-inset);
-}
-.directoryRows summary {
-  font-size: var(--detail-size);
+.directoryRows .staffAvatar {
+  width: var(--small-control);
+  height: var(--small-control);
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
   color: var(--text-link);
+  background: var(--brand-primary-tint);
+  font-size: var(--detail-size);
+  font-weight: 600;
+  font-style: normal;
 }
-.frame .directoryRows .checks button {
-  flex-direction: row;
-  flex-wrap: wrap;
+.directoryRows .personName {
+  text-align: start;
+  min-width: 0;
+}
+.directoryRows .personName small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.directoryRows .proofCount {
+  color: var(--text-link);
+  background: var(--brand-primary-tint);
+  font-size: var(--detail-size);
+  font-variant-numeric: tabular-nums;
+  gap: var(--section-gap);
+  padding-inline: var(--section-gap);
 }
 .frame .register .fields,
 .frame .fields {

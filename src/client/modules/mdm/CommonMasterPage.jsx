@@ -1,5 +1,6 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, ChevronRight, Search } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Search } from "lucide-react";
 import {
   calculations,
   componentTypes,
@@ -146,15 +147,12 @@ function History({ row, t, actor, go, back }) {
   const latest = data?.rows.find((r) => r.inForce);
   return (
     <>
-      <div className="heading">
-        <h1>
-          {row.code} · {row.name}
-        </h1>
-        <button onClick={back}>
-          <ArrowLeft size={16} />
-          {t("Back to list")}
-        </button>
-      </div>
+      <PageHeader
+        title={row.code + " · " + row.name}
+        t={t}
+        back={back}
+        parent={t("Back to list")}
+      />
       <p>
         {row.projectId} · {t("Revision history")}
       </p>
@@ -245,13 +243,12 @@ export default function CommonMasterPage({ actor, scope, go }) {
         />
       ) : (
         <>
-          <div className="heading">
-            <h1>{t("Pay components")}</h1>
-            <span className="muted">
-              {scope === "all" ? t("Both projects") : scope}
-            </span>
-          </div>
-          <div className="masterTools">
+          <PageHeader
+            t={t}
+            title={t("Pay components")}
+            back={() => go("/pay/home")}
+          />
+          <div className="masterTools kitToolbar">
             <label className="componentSearch">
               <Search size={18} />
               <input
@@ -263,7 +260,11 @@ export default function CommonMasterPage({ actor, scope, go }) {
                 onChange={(e) => search(e.target.value)}
               />
             </label>
-            <div className="band" role="group" aria-label={t("Component type")}>
+            <div
+              className="chips"
+              role="group"
+              aria-label={t("Component type")}
+            >
               {[...componentTypes, ""].map((key, i) => (
                 <button
                   key={key}
