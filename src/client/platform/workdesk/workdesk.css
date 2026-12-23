@@ -330,11 +330,11 @@
   outline: 2px solid var(--border-focus);
   border-radius: var(--corner);
 }
-.frame .pageHeader .singleProject {
+.frame.frame .pageHeader select.singleProject {
   width: auto;
   flex: none;
   max-width: 36%;
-  min-height: max(var(--touch), 28px);
+  min-height: max(var(--touch), 32px);
   padding-inline: 3px;
   font-size: var(--detail-size);
   border-block: max(0px, calc((var(--touch) - 32px) / 2)) solid transparent;
@@ -666,7 +666,8 @@
 .frame .treeTable tbody .treeBranch {
   background: var(--bg-hover);
   font-size: var(--detail-size);
-  min-height: max(var(--control), var(--touch));
+  min-height: var(--control);
+  margin-block: max(0px, calc((var(--touch) - var(--control)) / 2));
 }
 .frame .treeTable tbody .treeLeaf {
   padding-inline-start: calc(2 * var(--panel-inset));
@@ -718,6 +719,39 @@
   }
 }
 .frame .content .worklist > .chips { display:flex; flex-flow:row nowrap }
-.frame .content .worklist > .chips button { flex:none; width:auto; max-width:none; white-space:nowrap; padding-inline:var(--section-gap) }
+.frame .content .worklist > .chips button { min-width:var(--touch); flex:none; width:auto; max-width:none; white-space:nowrap; padding-inline:var(--section-gap) }
 .frame .content .worklist>.chips {scrollbar-width:none}
 .frame .treeTable .treeLeaf {font-weight:500}
+.frame .worklist .kitToolbar {
+  padding: 3px var(--section-gap);
+}
+.frame .worklist .kitToolbar > button {
+  white-space: nowrap;
+  font-size: var(--detail-size);
+}
+.frame .worklist .kitToolbar .chips {
+  flex: 1 1 auto;
+  gap: 3px;
+  padding: 0;
+}
+.frame .worklist .kitToolbar .chips button {
+  padding-inline: 5px;
+}
+.frame .worklist .kitToolbar > input {
+  flex-basis: 7rem;
+  min-width: 6rem;
+}
+.frame .content .workRow,
+.frame .content .planLine > button {
+  min-height: var(--list-height);
+}
+.frame .content .setupHome > .stats {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(155px, 1fr);
+}
+@media (max-width: 767px) {
+  .frame .content .setupHome > .stats {
+    grid-template-columns: repeat(var(--figure-count), minmax(0,1fr));
+    grid-auto-columns: auto;
+  }
+}

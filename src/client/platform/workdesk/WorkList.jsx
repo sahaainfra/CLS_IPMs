@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Toolbar } from "./PageHeader";
 import { chips, counts, groups, filterRows } from "./workFilters";
 import { projects } from "../../modules/ui/home/homeConfig";
 export function due(offset) {
@@ -25,7 +27,10 @@ export function WorkRow({
       onKeyDown={onKeyDown}
     >
       <span>
-        <b>{row.permission && <em>{row.permission} · </em>}{row.title}</b>
+        <b>
+          {row.permission && <em>{row.permission} · </em>}
+          {row.title}
+        </b>
         <span className="muted">{row.meta}</span>
       </span>
       <span>
@@ -43,6 +48,7 @@ export function WorkRow({
 export function WorkList({
   dashboard = null,
   chipOptions = chips,
+  toolbar = false,
   groupSummary = undefined,
   filtered = false,
   t = (key) => key,
@@ -54,6 +60,25 @@ export function WorkList({
   expanded = selected,
   detail,
 }) {
+  const [query, setQuery] = useState("");
+  const [byName, setName] = useState(false);
+  const [byProject, setProject] = useState(true);
+  const term = query.trim().toLocaleLowerCase();
+  const matches =
+    toolbar && term
+      ? rows.filter((row) =>
+          [row.title, row.meta, row.id, row.project]
+            .join(" ")
+            .toLocaleLowerCase()
+            .includes(term),
+        )
+      : rows;
+  const list = filtered ? matches : filterRows(matches, chip);
+  const sorted =
+    toolbar && byName
+      ? list.toSorted((a, b) => String(a.title).localeCompare(String(b.title)))
+      : list;
+  const sections = toolbar && !byProject ? [[null, sorted]] : groups(sorted);
   const total = dashboard
     ? Object.fromEntries(
         chipOptions.map((key) => [
@@ -61,7 +86,20 @@ export function WorkList({
           dashboard.chips.find((c) => c.key === key.toLowerCase())?.count,
         ]),
       )
-    : counts(rows);
+    : counts(matches);
+  const tabs = (
+    <div className="chips">
+      {chipOptions.map((key) => (
+        <button
+          key={key}
+          aria-pressed={key === chip}
+          onClick={() => filter(key)}
+        >
+          {t(key)} {total[key]?.toLocaleString("en-IN")}
+        </button>
+      ))}
+    </div>
+  );
   function move(e) {
     if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
     e.preventDefault();
@@ -79,44 +117,74 @@ export function WorkList({
   }
   return (
     <div className="panel worklist">
-      {["core", "iam", "hr", "pay", "mdm", "plant", "rmc", "est", "proj"].includes(
-        dashboard?.module,
-      ) && <h2>{t("Work list")}</h2>}
-      <div className="chips">
-        {chipOptions.map((key) => (
-          <button
-            key={key}
-            aria-pressed={key === chip}
-            onClick={() => filter(key)}
-          >
-            {t(key)} {total[key]?.toLocaleString("en-IN")}
-          </button>
-        ))}
-      </div>
+      {[
+        "core",
+        "iam",
+        "hr",
+        "pay",
+        "mdm",
+        "plant",
+        "rmc",
+        "est",
+        "proj",
+      ].includes(dashboard?.module) && <h2>{t("Work list")}</h2>}
+      {toolbar ? (
+        <Toolbar
+          t={t}
+          active={chip !== "All" || byName || !byProject}
+          search={
+            <input
+              type="search"
+              value={query}
+              aria-label={t("Search tasks")}
+              placeholder={t("Search tasks")}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          }
+          filters={
+            <>
+              <button aria-pressed={byName} onClick={() => setName(!byName)}>
+                {t("Sort by name")}
+              </button>
+              <button
+                aria-pressed={byProject}
+                onClick={() => setProject(!byProject)}
+              >
+                {t("Group by project")}
+              </button>
+            </>
+          }
+          tabs={tabs}
+        />
+      ) : (
+        tabs
+      )}
       {!total[chip] && <div className="padBox">{t("No matching tasks")}</div>}
-      {groups(filtered ? rows : filterRows(rows, chip)).map(([code, items]) => (
-        <div key={code}>
-          <div className="groupTitle">
-            {
-              (dashboard?.projects ?? projects).find((p) => p.code === code)
-                ?.name
-            }{" "}
-            ·{" "}
-            {groupSummary ? (
-              groupSummary(items)
-            ) : (
-              <>
-                {dashboard
-                  ? dashboard.byProject[code].open
-                  : items.filter((i) => i.status !== "Done").length}{" "}
-                {t("open")} ·{" "}
-                {dashboard
-                  ? dashboard.byProject[code].late
-                  : counts(items).Late}{" "}
-                {t("late")}
-              </>
-            )}
-          </div>
+      {sections.map(([code, items]) => (
+        <div key={code ?? "ungrouped"}>
+          {code && (
+            <div className="groupTitle">
+              {
+                (dashboard?.projects ?? projects).find((p) => p.code === code)
+                  ?.name
+              }{" "}
+              ·{" "}
+              {groupSummary ? (
+                groupSummary(items)
+              ) : (
+                <>
+                  {dashboard
+                    ? dashboard.byProject[code].open
+                    : items.filter((i) => i.status !== "Done").length}{" "}
+                  {t("open")} ·{" "}
+                  {dashboard
+                    ? dashboard.byProject[code].late
+                    : counts(items).Late}{" "}
+                  {t("late")}
+                </>
+              )}
+            </div>
+          )}
           {items.map((item) => (
             <div key={item.id}>
               <WorkRow

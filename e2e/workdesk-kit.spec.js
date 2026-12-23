@@ -29,11 +29,7 @@ everySize("Workdesk kit", async (page, width) => {
       return [
         document.documentElement.scrollWidth > innerWidth,
         ...Array.from(document.querySelectorAll(".content button"))
-          .filter(
-            (b) =>
-              b.offsetWidth &&
-              (b.scrollWidth > b.clientWidth + 1),
-          )
+          .filter((b) => b.offsetWidth && b.scrollWidth > b.clientWidth + 1)
           .map((b) => b.textContent),
       ];
     }, comfortable);
@@ -166,19 +162,24 @@ test("legacy XL and device-only choices stay with their owner", async ({
   await expect(frame).not.toHaveClass(/comfortable/);
 });
 
-test("title navigation, project choice and scrolling selections",async({page})=>{
-  await page.goto(base+"/hr/employees");
+test("title navigation, project choice and scrolling selections", async ({
+  page,
+}) => {
+  await page.goto(base + "/hr/employees");
   await expect(page.locator(".pageTitle h1")).toBeVisible();
   const title = page.getByLabel("Staff and HR pages");
   await title.selectOption("/hr/home");
   await expect(page).toHaveURL(/#\/hr\/home/);
-  await page.goto(base+"/ui/workdesk-kit");
+  await page.goto(base + "/ui/workdesk-kit");
   await expect(page.locator(".workRow").first()).toBeVisible();
   await expect(page.locator(".crumb,.setupSwitch")).toHaveCount(0);
-  const last=page.locator(".worklist>.chips button").last();
+  const phone = page.viewportSize().width < 768;
+  if (phone) await page.locator(".kitToolbar .sheetToggle").click();
+  const last = page.locator(".worklist .kitToolbar .chips button").last();
   await last.press("Enter");
-  await expect(last).toHaveAttribute("aria-pressed","true");
-  await expect(last).toBeInViewport({ratio:1});
+  await expect(last).toHaveAttribute("aria-pressed", "true");
+  await expect(last).toBeInViewport({ ratio: 1 });
+  if (phone) await page.keyboard.press("Escape");
   await page.locator(".pageBack").click();
   await expect(page).toHaveURL(/#\/home/);
 });

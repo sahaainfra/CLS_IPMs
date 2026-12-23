@@ -136,26 +136,35 @@ function Dashboard({
   );
   return (
     <>
-      <PageHeader title={t(config.titleKey)} parent={t("Home")} back={()=>go("/home")} t={t}
-        primary={action} phoneAction
-        secondary={config.headerMenu?.props?.className === "chips" ? Children.toArray(config.headerMenu.props.children) : config.headerMenu}/>
-      {inbox}
-      <p>{t(config.subtitleKey)}</p>
-      {scoped && dashboard.standard && (
-        <Suspense fallback={null}>
-          <Overview data={dashboard} {...{ config, route }} top />
-        </Suspense>
-      )}
+      <PageHeader
+        title={t(config.titleKey)}
+        parent={t("Home")}
+        back={() => go("/home")}
+        t={t}
+        primary={action}
+        phoneAction
+        secondary={
+          config.headerMenu?.props?.className === "chips"
+            ? Children.toArray(config.headerMenu.props.children)
+            : config.headerMenu
+        }
+      />
       <div className="stats">
         {visibleTiles(config, access).map((tile) => (
-          <FigureTile label={t(tile.labelKey)} paise={tile.paise} tone={tile.tone} icon={config.tileIcon?.(tile)}
-            value={scoped
+          <FigureTile
+            label={t(tile.labelKey)}
+            paise={tile.paise}
+            tone={tile.tone}
+            icon={config.tileIcon?.(tile)}
+            value={
+              scoped
                 ? tile.display
                 : dashboard
                   ? totals[tile.labelKey.toLowerCase()]
                   : tile.values
                     ? tile.values[index]
-                    : tile.value(rows)}
+                    : tile.value(rows)
+            }
             key={tile.labelKey}
             onClick={() =>
               tile.to
@@ -171,8 +180,13 @@ function Dashboard({
           >
             {tile.compare && (
               <small>
-                {t(tile.compare.word)} · {config.formatMetric?.(tile.key, tile.compare.change) ?? tile.compare.change} (
-                {config.formatMetric?.(tile.key, tile.compare.previous) ?? tile.compare.previous})
+                {t(tile.compare.word)} ·{" "}
+                {config.formatMetric?.(tile.key, tile.compare.change) ??
+                  tile.compare.change}{" "}
+                (
+                {config.formatMetric?.(tile.key, tile.compare.previous) ??
+                  tile.compare.previous}
+                )
               </small>
             )}
             {scoped && dashboard.projects.length > 1 && (
@@ -182,15 +196,9 @@ function Dashboard({
           </FigureTile>
         ))}
       </div>
-      {custom && ["pay","mdm","est","proj"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
-      {scoped && dashboard.standard && (
-        <Suspense fallback={null}>
-          <Overview data={dashboard} {...{ config, route }} />
-        </Suspense>
-      )}
-      {custom && !["pay","mdm","est","proj"].includes(dashboard?.module) && <div className="phone mainTask">{action}</div>}
       <div className="columns">
         <WorkList
+          toolbar={path === "/ui/workdesk-kit"}
           dashboard={dashboard}
           t={t}
           rows={rows}
@@ -211,54 +219,72 @@ function Dashboard({
         />
         <div>
           <div className="sideDetail">{detail}</div>
-          {config.sidebar ? config.sidebar(dashboard) : (
-          <div className="panel padBox">
-            {scoped ? (
-              <div className="setupChart">
-                <h2>{t(config.chart.titleKey)}</h2>
-                <ProjectLegend dashboard={dashboard} />
-                {!config.chart.data.length && <p>{t("No matching records")}</p>}
-                <BarChart
-                  chart={config.chart}
-                  index={0}
-                  dashboard={dashboard}
-                  t={t}
-                />
-              </div>
-            ) : dashboard ? (
-              <Chart chart={dashboard.chart} t={t} />
-            ) : (
-              <>
-                <h2>{t(config.chart.titleKey)}</h2>
-                {custom ? (
-                  <BarChart chart={config.chart} index={index} />
-                ) : (
-                  config.chart
-                    .series(rows)
-                    .map(({ label, a, b, values = [a, b] }) => (
-                      <div key={label}>
-                        {t(label)}
-                        {values.map((count, i) => (
-                          <div className="bar" key={i}>
-                            {projects[i].short}
-                            <span
-                              style={{
-                                width:
-                                  (count / Math.max(1, rows.length)) * 45 + "%",
-                              }}
-                            />
-                            {count}
-                          </div>
-                        ))}
-                      </div>
-                    ))
-                )}
-              </>
-            )}
-          </div>)}
+          {config.sidebar ? (
+            config.sidebar(dashboard)
+          ) : (
+            <div className="panel padBox">
+              {scoped ? (
+                <div className="setupChart">
+                  <h2>{t(config.chart.titleKey)}</h2>
+                  <ProjectLegend dashboard={dashboard} />
+                  {!config.chart.data.length && (
+                    <p>{t("No matching records")}</p>
+                  )}
+                  <BarChart
+                    chart={config.chart}
+                    index={0}
+                    dashboard={dashboard}
+                    t={t}
+                  />
+                </div>
+              ) : dashboard ? (
+                <Chart chart={dashboard.chart} t={t} />
+              ) : (
+                <>
+                  <h2>{t(config.chart.titleKey)}</h2>
+                  {custom ? (
+                    <BarChart chart={config.chart} index={index} />
+                  ) : (
+                    config.chart
+                      .series(rows)
+                      .map(({ label, a, b, values = [a, b] }) => (
+                        <div key={label}>
+                          {t(label)}
+                          {values.map((count, i) => (
+                            <div className="bar" key={i}>
+                              {projects[i].short}
+                              <span
+                                style={{
+                                  width:
+                                    (count / Math.max(1, rows.length)) * 45 +
+                                    "%",
+                                }}
+                              />
+                              {count}
+                            </div>
+                          ))}
+                        </div>
+                      ))
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
-      {!custom && <PhoneActionBar>{action}</PhoneActionBar>}
+      {inbox}
+      <p>{t(config.subtitleKey)}</p>
+      {scoped && dashboard.standard && (
+        <Suspense fallback={null}>
+          <Overview data={dashboard} {...{ config, route }} top />
+        </Suspense>
+      )}
+      {scoped && dashboard.standard && (
+        <Suspense fallback={null}>
+          <Overview data={dashboard} {...{ config, route }} />
+        </Suspense>
+      )}
+      <PhoneActionBar t={t}>{action}</PhoneActionBar>
     </>
   );
 }
@@ -294,7 +320,8 @@ function ProjectLegend({ dashboard, values = undefined }) {
   );
 }
 function BarChart({ chart, index, dashboard = null, t = (s) => s }) {
-  const max = chart.maximum ?? Math.max(1, ...chart.data.flatMap((row) => row.slice(1)));
+  const max =
+    chart.maximum ?? Math.max(1, ...chart.data.flatMap((row) => row.slice(1)));
   return (
     <>
       {!dashboard && <Legend index={index} />}
