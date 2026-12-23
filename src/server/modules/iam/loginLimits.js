@@ -20,13 +20,27 @@ export function passwordCheck({
   const pair = digest(JSON.stringify(["login-pair", account, address]));
   const ip = digest(JSON.stringify(["login-address", address]));
   const total = digest(JSON.stringify(["login-account", account]));
-  const active = new Map(getLimits().map((row) => [row.id, row]));
-  function getLimits() {
-    return db
-      .prepare(
-        "SELECT id,hits,expires_at FROM iam_limits WHERE id IN (?,?,?) AND expires_at>?",
-      )
-      .all(pair, ip, total, time);
+  const limits = db
+    .prepare("SELECT id,hits,expires_at FROM iam_limits WHERE id IN (?,?,?)")
+    .all(pair, ip, total);
+  const active = new Map();
+  let expiredLock = false;
+  for (const row of limits) {
+    if (row.expires_at > time) active.set(row.id, row);
+    else if (
+      (row.id === pair && row.hits >= 5) ||
+      (row.id === total && row.hits >= 20)
+    )
+      expiredLock = true;
+  }
+  if (expiredLock) {
+    audit("unlock", { action: "login" });
+    run(
+      "DELETE FROM iam_limits WHERE id IN (?,?) AND expires_at<=?",
+      pair,
+      total,
+      time,
+    );
   }
   const hits = (id) => active.get(id)?.hits ?? 0;
   const attempts = hits(pair);
