@@ -258,24 +258,36 @@ export function Labour(props) {
     );
   return (
     <section className="labourDesk">
-      {wage && data.demo && (
-        <p className="muted">
-          {t("Demo rates only. Verify statutory minimums before use.")}
-        </p>
-      )}
-      {selectedId && (
-        <button onClick={() => go(hr[42].path)}>{t("Back to register")}</button>
-      )}
-      {!detail && !selectedId && (
-        <div className="chips">
-          <button className="primary" onClick={() => setEdit("new")}>
-            {t(wage ? "New rate" : "Add contractor")}
+      <div className="labourActions">
+        {wage && data.demo && (
+          <p className="muted">
+            {!selectedId && (
+              <b>
+                {data.total.toLocaleString("en-IN")} {t("records")} ·{" "}
+              </b>
+            )}
+            {t("Demo rates only. Verify statutory minimums before use.")}
+          </p>
+        )}
+
+        {selectedId && (
+          <button onClick={() => go(hr[42].path)}>
+            {t("Back to register")}
           </button>
-          <strong>
-            {data.total.toLocaleString("en-IN")} {t("records")}
-          </strong>
-        </div>
-      )}
+        )}
+        {!detail && !selectedId && (
+          <div className="chips">
+            <button className="primary" onClick={() => setEdit("new")}>
+              {t(wage ? "New rate" : "Add contractor")}
+            </button>
+            {!wage && (
+              <strong>
+                {data.total.toLocaleString("en-IN")} {t("records")}
+              </strong>
+            )}
+          </div>
+        )}
+      </div>
       {!data.rows.length && <p>{t("No matching records")}</p>}
       <div className="peopleGrid recruitList requestRows">
         {data.rows.map((r) => {

@@ -1,3 +1,5 @@
+import { Files } from "lucide-react";
+import { marks } from "./people";
 import { WorkerForm } from "./Labour";
 import { useState } from "react";
 import { Overlay } from "../../platform/shell/ShellParts";
@@ -217,13 +219,13 @@ export function ProofSheet({ target, close, actor, t, language, refresh }) {
   );
 }
 export function Employees(props) {
-  const { data, page, query, change, t, go, groups, refresh } = props;
+  const { data, page, t, go, groups, refresh } = props;
   const [target, open] = useState(null),
     [queued, queue] = useState(false),
     [edit, setEdit] = useState(false);
   const person = data.person;
   const project = (p) => data.projects.find((r) => r.code === p.project)?.name;
-  const canEdit = data.editable.length > 0;
+  const [checklist, showChecklist] = useState(null);
   const Editor = page === 39 ? WorkerForm : EmployeeForm;
   if (edit)
     return (
@@ -354,29 +356,6 @@ export function Employees(props) {
         </div>
       ) : (
         <>
-          {page === 37 && (
-            <div className="chips">
-              {canEdit && (
-                <button className="primary" onClick={() => go(hr[38].path)}>
-                  {t("Register Worker")}
-                </button>
-              )}
-              <button
-                aria-pressed={query.q === "Missing ID"}
-                onClick={() =>
-                  change({ q: query.q === "Missing ID" ? "" : "Missing ID" })
-                }
-              >
-                {t("Missing ID")}
-              </button>
-              <button
-                aria-pressed={!!query.group}
-                onClick={() => change({ group: query.group ? "" : "job" })}
-              >
-                {t("Group by trade")}
-              </button>
-            </div>
-          )}
           <p className="muted">
             {data.total
               ? data.total.toLocaleString("en-IN") + " " + t("people")
@@ -386,45 +365,83 @@ export function Employees(props) {
             <section key={label}>
               {label && <h2>{t(label)}</h2>}
               <div className="peopleGrid directoryRows panel">
-                {items.map((p) => (
-                  <article key={p.recordId}>
-                    <button
-                      className="workRow"
-                      onClick={() =>
-                        go(
-                          hr[p.kind === "Staff" ? 4 : 39].path,
-                          "All",
-                          p.id,
-                          p.project,
-                        )
-                      }
-                    >
-                      <span>
-                        <b>{p.name} · {t(p.job)} {p.grade}</b>
-                        <small>
-                          {p.id} · {project(p)}
-                        </small>
-                      </span>
-                      <span className="status">{t(p.kind)}</span>
-                    </button>
-                    {page === 37 && (
-                      <small>
-                        {t("ID proof")} · {t(p.docs["ID proof"])}
-                        {p.gang ? " · " + p.gang : ""}
-                      </small>
-                    )}
-                    {[3, 37].includes(page) && (
-                      <details>
-                        <summary>{t("Documents")}</summary>
-                        <Checklist person={p} open={open} t={t} />
-                      </details>
-                    )}
-                  </article>
-                ))}
+                {items.map((p) => {
+                  const documents = marks(p);
+                  const attached = documents.filter(
+                    ({ state }) => state !== "Missing",
+                  ).length;
+                  const count = attached + "/" + documents.length;
+                  const initials = p.name
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((word) => Array.from(word)[0])
+                    .join("");
+                  return (
+                    <article key={p.recordId}>
+                      <button
+                        className="workRow"
+                        onClick={() =>
+                          go(
+                            hr[p.kind === "Staff" ? 4 : 39].path,
+                            "All",
+                            p.id,
+                            p.project,
+                          )
+                        }
+                      >
+                        <em className="staffAvatar" aria-hidden="true">
+                          {initials}
+                        </em>
+                        <span className="personName">
+                          <b>
+                            {p.name}{" "}
+                            {!p.name.includes(p.id) && <small>{p.id}</small>}
+                          </b>
+                          <small>
+                            {t(p.job)} {p.grade} · {p.project}
+                          </small>
+                        </span>
+                      </button>
+                      <button
+                        className="proofCount"
+                        aria-label={
+                          p.name + " · " + t("Documents") + " " + count
+                        }
+                        aria-haspopup="dialog"
+                        onClick={() => showChecklist(p)}
+                      >
+                        <Files size={15} aria-hidden="true" />
+                        <span className="nonphone">{t("Documents")}</span>
+                        {count}
+                      </button>
+                    </article>
+                  );
+                })}
               </div>
             </section>
           ))}
         </>
+      )}
+      {checklist && (
+        <Overlay title={t("Documents")} t={t} close={() => showChecklist(null)}>
+          <div className="stack">
+            <strong>
+              {checklist.name} · {checklist.id}
+            </strong>
+            <span>
+              {project(checklist)} · {t(checklist.kind)} {checklist.gang}
+            </span>
+            <Checklist
+              person={checklist}
+              t={t}
+              open={(next) => {
+                showChecklist(null);
+                open(next);
+              }}
+            />
+          </div>
+        </Overlay>
       )}
       {queued && <p role="status">{t("Queued for upload")}</p>}
       {target && (

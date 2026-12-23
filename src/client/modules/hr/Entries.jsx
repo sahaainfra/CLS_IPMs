@@ -313,7 +313,11 @@ export function Entries(props) {
   const editPath =
     register && selected ? entryPages.find(([k]) => k === editKind)[1] : path;
   return (
-    <section className="entryDesk">
+    <section
+      className={
+        page === 61 && !selected ? "entryDesk feedbackDesk" : "entryDesk"
+      }
+    >
       <div className="chips">
         {selected ? (
           <button onClick={() => show()}>{t("Back to register")}</button>
@@ -333,22 +337,19 @@ export function Entries(props) {
           </button>
         ) : null}
       </div>
-      {kind === "kpi" && !selected && (
-        <p className="muted">
-          {t("Define the measure and how often it is reviewed.")}
-        </p>
-      )}
       {form && (
-        <EntryForm
-          kind={editKind}
-          path={editPath}
-          {...{ sites, t, save, busy }}
-          row={selected}
-          done={show}
-          cancel={() =>
-            editing ? setEdit(false) : go(hr[page === 61 ? 56 : 63].path)
-          }
-        />
+        <div className="entryEditor">
+          <EntryForm
+            kind={editKind}
+            path={editPath}
+            {...{ sites, t, save, busy }}
+            row={selected}
+            done={show}
+            cancel={() =>
+              editing ? setEdit(false) : go(hr[page === 61 ? 56 : 63].path)
+            }
+          />
+        </div>
       )}
       {selected && !editing && (
         <Record
@@ -390,6 +391,11 @@ export function Entries(props) {
             </div>
           )}
         </>
+      )}
+      {kind === "kpi" && !selected && (
+        <p className="muted">
+          {t("Define the measure and how often it is reviewed.")}
+        </p>
       )}
     </section>
   );

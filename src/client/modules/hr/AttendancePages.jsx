@@ -49,16 +49,6 @@ function Onboarding({
   }
   return (
     <>
-      <div className="chips">
-        {pages.includes(hr[5]) && (
-          <button onClick={() => go(hr[5].path)}>{t(hr[5].label)}</button>
-        )}
-        {row && (
-          <button onClick={() => go(hr[4].path, "All", row.id, row.project)}>
-            {t(hr[4].label)}
-          </button>
-        )}
-      </div>
       {!row ? (
         <p>{t("No matching people")}</p>
       ) : (
@@ -126,6 +116,16 @@ function Onboarding({
           )}
         </>
       )}
+      <div className="chips">
+        {pages.includes(hr[5]) && (
+          <button onClick={() => go(hr[5].path)}>{t(hr[5].label)}</button>
+        )}
+        {row && (
+          <button onClick={() => go(hr[4].path, "All", row.id, row.project)}>
+            {t(hr[4].label)}
+          </button>
+        )}
+      </div>
     </>
   );
 }

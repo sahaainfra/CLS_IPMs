@@ -266,14 +266,10 @@ export function Requisitions(props) {
     );
   return (
     <>
-      {data.editable.length > 0 && (
-        <button className="primary" onClick={() => go(hr[8].path)}>
-          {t(hr[8].label)}
-        </button>
-      )}
       <div className="columns">
         <WorkList
           dashboard={data}
+          renderTools={props.tools}
           {...{ rows, t, detail }}
           chip={route.chip}
           filter={(chip) => change({ chip })}

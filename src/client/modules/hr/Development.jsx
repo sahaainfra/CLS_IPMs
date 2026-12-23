@@ -320,6 +320,7 @@ export function Development(props) {
   const { data, page, route, go, t, language, busy, save, refresh } = props;
   const [kind, path] = developmentPages[page - 43];
   const [edit, setEdit] = useState(null);
+  const [expanded, expand] = useState(route.id || "");
   const [history, toggle] = useState(route.id || "");
   const projects = data.projects.filter((s) => s.editable);
   const open = (index, r) => go(hr[index].path, "All", r.id, r.project);
@@ -387,120 +388,135 @@ export function Development(props) {
                     ? 58
                     : null;
           return (
-            <article className="panel padBox" key={r.project + r.id}>
-              <div className="heading">
-                <strong>{r.project}</strong>
+            <article key={r.project + r.id}>
+              <button
+                type="button"
+                className="workRow"
+                aria-expanded={expanded === r.id}
+                onClick={() => expand(expanded === r.id ? "" : r.id)}
+              >
+                <span>
+                  <b>{r.title}</b>
+                  <small>
+                    {r.project}
+                    {r.person && " · " + r.person}
+                    {r.day && " · " + r.day}
+                  </small>
+                </span>
                 <Status row={{ label: t(label(r.state)), status }} />
-              </div>
-              <h2>{r.title}</h2>
-              {r.person && (
-                <p>
-                  {r.name !== r.title ? r.name + " · " : ""}
-                  {r.person}
-                </p>
-              )}
-              {r.value && (
-                <p>
-                  {t("Requested value")} · {r.value}
-                </p>
-              )}
-              {r.details && <p>{t(r.details)}</p>}
-              {r.day && (
-                <p className="muted">
-                  {t(
-                    kind === "certificates"
-                      ? "Expiry date"
-                      : r.kind === "letters"
-                        ? "Needed by"
-                        : r.kind === "goal"
-                          ? "Due date"
-                          : "Session date",
-                  )}{" "}
-                  · {r.day}
-                </p>
-              )}
-              {r.skill && (
-                <p>
-                  {t("Skill level")} · {t(r.skill)}
-                </p>
-              )}
-              {r.kind === "course" && (
-                <p>{t(r.mandatory ? "Mandatory" : "Optional")}</p>
-              )}
-              <Facts {...{ r, t, kind }} />
-              {r.attendees?.length > 0 && (
-                <details>
-                  <summary>{t("Participants")}</summary>
-                  {r.attendees.map((a) => (
-                    <p key={a.id}>
-                      {a.name} · {a.person} · {t(a.state)}{" "}
-                      {a.skill && t(a.skill)}
-                    </p>
-                  ))}
-                </details>
-              )}
-              <div className="chips">
-                {target && (
-                  <button onClick={() => open(target, r)}>
-                    {t("Open record")}
-                  </button>
+              </button>
+              <div hidden={expanded !== r.id} className="staffDetail">
+                {r.person && (
+                  <p>
+                    {r.name !== r.title ? r.name + " · " : ""}
+                    {r.person}
+                  </p>
                 )}
-                {manage && (!r.instanceId || r.canRevise) && (
-                  <button onClick={() => setEdit({ row: r, mode: "edit" })}>
-                    {t("Edit")}
-                  </button>
+                {r.value && (
+                  <p>
+                    {t("Requested value")} · {r.value}
+                  </p>
                 )}
-                {manage && kind === "session" && (
-                  <button
-                    onClick={() => setEdit({ row: r, mode: "attendance" })}
-                  >
-                    {t("Record attendance")}
-                  </button>
-                )}
-                {manage && kind === "goal" && r.state === "APPROVED" && (
-                  <button onClick={() => setEdit({ row: r, mode: "progress" })}>
-                    {t("Update progress")}
-                  </button>
-                )}
-                {manage && draft && (
-                  <button
-                    disabled={busy}
-                    className="primary"
-                    onClick={() =>
-                      save(
-                        path + "/" + r.id + "/submit",
-                        "POST",
-                        { projectId: r.project, version: r.version },
-                        () => finish(r.id, r.project),
-                      )
-                    }
-                  >
-                    {t("Submit for approval")}
-                  </button>
-                )}
-                {r.instanceId && !target && (
-                  <button
-                    aria-expanded={history === r.id}
-                    onClick={() => toggle(history === r.id ? "" : r.id)}
-                  >
+                {r.details && <p>{t(r.details)}</p>}
+                {r.day && (
+                  <p className="muted">
                     {t(
-                      history === r.id
-                        ? "Close"
-                        : kind === "team"
-                          ? "Review request"
-                          : "Approval history",
-                    )}
-                  </button>
+                      kind === "certificates"
+                        ? "Expiry date"
+                        : r.kind === "letters"
+                          ? "Needed by"
+                          : r.kind === "goal"
+                            ? "Due date"
+                            : "Session date",
+                    )}{" "}
+                    · {r.day}
+                  </p>
+                )}
+                {r.skill && (
+                  <p>
+                    {t("Skill level")} · {t(r.skill)}
+                  </p>
+                )}
+                {r.kind === "course" && (
+                  <p>{t(r.mandatory ? "Mandatory" : "Optional")}</p>
+                )}
+                <Facts {...{ r, t, kind }} />
+                {r.attendees?.length > 0 && (
+                  <details>
+                    <summary>{t("Participants")}</summary>
+                    {r.attendees.map((a) => (
+                      <p key={a.id}>
+                        {a.name} · {a.person} · {t(a.state)}{" "}
+                        {a.skill && t(a.skill)}
+                      </p>
+                    ))}
+                  </details>
+                )}
+                <div className="chips">
+                  {target && (
+                    <button onClick={() => open(target, r)}>
+                      {t("Open record")}
+                    </button>
+                  )}
+                  {manage && (!r.instanceId || r.canRevise) && (
+                    <button onClick={() => setEdit({ row: r, mode: "edit" })}>
+                      {t("Edit")}
+                    </button>
+                  )}
+                  {manage && kind === "session" && (
+                    <button
+                      onClick={() => setEdit({ row: r, mode: "attendance" })}
+                    >
+                      {t("Record attendance")}
+                    </button>
+                  )}
+                  {manage && kind === "goal" && r.state === "APPROVED" && (
+                    <button
+                      onClick={() => setEdit({ row: r, mode: "progress" })}
+                    >
+                      {t("Update progress")}
+                    </button>
+                  )}
+                  {manage && draft && (
+                    <button
+                      disabled={busy}
+                      className="primary"
+                      onClick={() =>
+                        save(
+                          path + "/" + r.id + "/submit",
+                          "POST",
+                          { projectId: r.project, version: r.version },
+                          () => finish(r.id, r.project),
+                        )
+                      }
+                    >
+                      {t("Submit for approval")}
+                    </button>
+                  )}
+                  {r.instanceId && !target && (
+                    <button
+                      aria-expanded={history === r.id}
+                      onClick={() => toggle(history === r.id ? "" : r.id)}
+                    >
+                      {t(
+                        history === r.id
+                          ? "Close"
+                          : kind === "team"
+                            ? "Review request"
+                            : "Approval history",
+                      )}
+                    </button>
+                  )}
+                </div>
+                {history === r.id && r.instanceId && !target && (
+                  <ApprovalProtocol
+                    docType="HR_STAFF_DOC"
+                    docId={r.id}
+                    language={language}
+                    onChange={refresh}
+                  />
                 )}
               </div>
-              {history === r.id && r.instanceId && !target && (
-                <ApprovalProtocol
-                  docType="HR_STAFF_DOC"
-                  docId={r.id}
-                  language={language}
-                  onChange={refresh}
-                />
-              )}
             </article>
           );
         })}

@@ -219,16 +219,6 @@ export function LeavePages(props) {
             {t("Apply Leave")}
           </button>
         )}
-        {page === 33 && (
-          <label>
-            {t("Month")}{" "}
-            <input
-              type="month"
-              value={data.month}
-              onChange={(e) => change({ month: e.target.value })}
-            />
-          </label>
-        )}
         {year && (
           <form
             className="chips leaveYear"
@@ -345,22 +335,31 @@ export function LeavePages(props) {
                   className="panel padBox"
                   key={r.project + r.person + r.ruleId}
                 >
-                  <strong>
-                    {r.name} · {r.person}
-                  </strong>
-                  <p className="muted">
-                    {r.project} · {r.leaveType}
-                  </p>
-                  <Days
-                    t={t}
-                    values={[
-                      ["Entitled", r.entitlementMilli],
-                      ["Brought forward", r.openingMilli],
-                      ["Used", r.usedMilli],
-                      ["Days left", r.remainingMilli],
-                      ["Carry forward", r.carryMilli],
-                    ]}
-                  />
+                  <details className="balanceRecord">
+                    <summary className="workRow">
+                      <span>
+                        <b>
+                          {r.name} · {r.person}
+                        </b>
+                        <small>
+                          {r.project} · {r.leaveType}
+                        </small>
+                      </span>
+                      <span className="status">
+                        {t("Days left")} · {number(r.remainingMilli / 1000)} ▾
+                      </span>
+                    </summary>
+                    <Days
+                      t={t}
+                      values={[
+                        ["Entitled", r.entitlementMilli],
+                        ["Brought forward", r.openingMilli],
+                        ["Used", r.usedMilli],
+                        ["Days left", r.remainingMilli],
+                        ["Carry forward", r.carryMilli],
+                      ]}
+                    />
+                  </details>
                 </article>
               );
             if (page === 33)
