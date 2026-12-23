@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { expect } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -124,7 +125,7 @@ everySize("Machinery home", async (page, w) => {
     [1, ["21", "19", "2", "1"]],
     [2, ["17", "14", "4", "3"]],
   ]) {
-    await h.locator(".setupSwitch button").nth(i).click();
+    await chooseProject(page, i);
     await expect(tiles).toHaveText(values);
   }
   await tiles.nth(2).click();

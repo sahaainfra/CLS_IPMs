@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { test, expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
@@ -12,8 +13,7 @@ everySize("Projects dashboard", async (page, w) => {
   const h = page.locator(".projHome"),
     tiles = h.locator(".stats strong"),
     chips = h.locator(".worklist>.chips button"),
-    rows = h.locator(".workRow"),
-    scope = h.locator(".setupSwitch button");
+    rows = h.locator(".workRow");
   await expect(tiles).toHaveText([
     "54%",
     "₹234 Cr",
@@ -91,7 +91,7 @@ everySize("Projects dashboard", async (page, w) => {
   await detail.getByRole("button", { name: "Open", exact: true }).click();
   await expect(page.locator(".projPage article")).toContainText("M-09");
   await page.goto(home);
-  await scope.nth(1).click();
+  await chooseProject(page, 1);
   await expect(tiles).toHaveText([
     "62%",
     "₹148 Cr",
@@ -104,7 +104,7 @@ everySize("Projects dashboard", async (page, w) => {
     "₹67,48,80,000.00",
     "76",
   ]);
-  await scope.nth(2).click();
+  await chooseProject(page, 2);
   await expect(tiles).toHaveText([
     "38%",
     "₹86 Cr",
@@ -117,7 +117,7 @@ everySize("Projects dashboard", async (page, w) => {
     "₹4,90,20,000.00",
     "30",
   ]);
-  await scope.first().click();
+  await chooseProject(page, 0);
   await expect(rows).toHaveCount(6);
   for (const [i, n] of [
     [0, 2],
@@ -136,13 +136,14 @@ everySize("Projects dashboard", async (page, w) => {
   await page.locator(".projPage button").filter({ hasText: "NH-44" }).click();
   await expect(page.locator(".msRegister .workRow")).toHaveCount(2);
   await page.goto(home);
-  await scope.nth(2).click();
+  await chooseProject(page, 2);
   await expect(tiles.first()).toHaveText("38%");
   await tiles.nth(6).click();
   await expect(page.locator(".msRegister .chips")).toContainText(
     "Still held 0",
   );
   await page.goto(home);
+  if(w<768)await h.locator(".pageHeader .sheetToggle").click();
   await h.getByRole("button", { name: "Risks" }).click();
   await expect(
     page.locator(".projPage .workRow").filter({ hasText: "R-04" }),

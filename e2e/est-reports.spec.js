@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -34,7 +35,7 @@ everySize(
     await page.screenshot({
       path: "audit-reports/fresh-ui/09-est/reports-" + w + ".png",
     });
-    await view.getByRole("button", { name: /Lakeview/ }).click();
+    await chooseProject(page, 1);
     await expect(view.locator(".reportTiles strong")).toHaveText([
       "2",
       "14",

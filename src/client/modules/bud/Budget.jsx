@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import Reports, { budgetFile } from "./Reports";
 import { revLabel } from "./revisions";
 import { Comparison, Approval, Effect, Reasons } from "./Approval";
@@ -366,24 +367,10 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
   };
   return (
     <div className="budPage budDesk stack" aria-busy={busy}>
-      <header className="heading">
-        <h1>{t(budPages.find((r) => r.path === route.path)?.label)}</h1>
-        <button onClick={() => go("/bud/home", "All", "", scope)}>
-          {t("Budget")}
-        </button>
-      </header>
-      {!route.id && (
-        <Switch
-          projects={list.data.projects}
-          {...{ choose, t }}
-          scope={
-            (recordPage && page !== "budgets") || page === "generate"
-              ? project
-              : scope
-          }
-          all={!((recordPage && page !== "budgets") || page === "generate")}
-        />
-      )}
+      <PageHeader title={t(budPages.find(r=>r.path===route.path)?.label)} parent={t("Budget")}
+        back={()=>go("/bud/home","All","",scope)} t={t}
+        project={!route.id && scope==="all" && ((recordPage && page!=="budgets")||page==="generate") &&
+          <Switch projects={list.data.projects} scope={project} {...{choose,t}}/>}/>
       {err && <p role="alert">{err}</p>}
       {page === "reports" ? (
         <Reports key={scope} ctx={ctx} />

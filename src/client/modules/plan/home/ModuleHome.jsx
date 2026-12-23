@@ -8,7 +8,7 @@ import { ApprovalProtocol } from "../../../platform/workflow/ApprovalProtocol";
 import { StepBar } from "../../../platform/workdesk/StepBar";
 import { RecordFiles } from "../../../platform/workdesk/RecordFiles";
 import { BudgetCompare } from "../../../platform/workdesk/BudgetCompare";
-import { Pending, Switch } from "../../bud/common";
+import { Pending } from "../../bud/common";
 import { planLabels } from "../../../../shared/i18n/locales/te/plan";
 import { day, value, rowToItem } from "./homeConfig";
 import "./plan.css";
@@ -328,7 +328,6 @@ function Register({ page, scope, groups, retry, t, actor, hasPath }) {
 export function ModuleHome({
   actor,
   scope,
-  choose,
   route,
   go,
   config,
@@ -400,7 +399,6 @@ export function ModuleHome({
           </button>
         )}
       </header>
-      <Switch projects={data.available} {...{ scope, choose, t }} />
       <div className="chips">
         {[
           ["material-plan", "Material plan"],

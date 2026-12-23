@@ -1,3 +1,4 @@
+import { Toolbar } from "../../platform/workdesk/PageHeader";
 import { Cases } from "./Cases";
 import { casePages } from "../../../shared/hrCases";
 import { Entries } from "./Entries";
@@ -163,7 +164,8 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
       {listing &&
         !(((page >= 31 && page <= 36) || page >= 42) && id) &&
         ![26, 27, 30, 36].includes(page) && (
-          <div className="hrGrid staffTools">
+          <Toolbar t={t} active={Boolean(query.sort||query.group||query.designation)}
+          search={
             <input
               type="search"
               aria-label={t(
@@ -178,13 +180,36 @@ export function StaffPages({ page, route, go, actor, t, language, pages }) {
               value={route.q}
               onChange={(e) => change({ q: e.target.value }, true)}
             />
+          }
+          filters={<>
             <button
               aria-pressed={!!query.sort}
               onClick={() => change({ sort: query.sort ? "" : "name" })}
             >
               {t("Sort by name")}
             </button>
-          </div>
+            {page===3 && data && <>
+              <select
+                aria-label={t("Designation")}
+                value={query.designation}
+                onChange={(e) => change({ designation: e.target.value, q: "" })}
+              >
+                <option value="">{t("All designations")}</option>
+                <option value="none">{t("Without designation")}</option>
+                {data.designations.map((d) => (
+                  <option key={d.code} value={d.code}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                aria-pressed={!!query.group}
+                onClick={() => change({ group: query.group ? "" : "job" })}
+              >
+                {t("Group by designation")}
+              </button>
+            </>}
+          </>}/>
         )}
       {failure && (
         <div role="alert">

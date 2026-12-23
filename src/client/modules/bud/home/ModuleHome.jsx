@@ -1,10 +1,11 @@
+import { PageHeader } from "../../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { api } from "../../../platform/api/client";
 import { useModuleHome } from "../../../platform/workdesk/useModuleHome";
 import { StepBar } from "../../../platform/workdesk/StepBar";
 import { WorkList } from "../../../platform/workdesk/WorkList";
 import { Overview } from "../../updates/Dashboard";
-import { Pending, Switch, Chain, translate } from "../common";
+import { Pending, Chain, translate } from "../common";
 import { currency, value, marginWord } from "./homeConfig";
 import { Charts } from "./Charts";
 import "../../../platform/workdesk/dashboard.css";
@@ -81,7 +82,7 @@ function Detail({ row, t, go, retry }) {
   );
 }
 // Budget requires different chips and a decision panel, using the shared workdesk components.
-export function ModuleHome({ config, actor, scope, go, route, choose }) {
+export function ModuleHome({ config, actor, scope, go, route }) {
   const { data, error, offline, retry } = useModuleHome("bud", scope);
   const [chip, filter] = useState("All"),
     [id, select] = useState(route.id);
@@ -108,11 +109,8 @@ export function ModuleHome({ config, actor, scope, go, route, choose }) {
   };
   return (
     <div className="budPage budHome stack">
-      <header>
-        <h1>{t(config.titleKey)}</h1>
-        <p>{t(config.subtitleKey)}</p>
-      </header>
-      <Switch projects={data.available} {...{ scope, choose, t }} />
+      <PageHeader title={t(config.titleKey)} parent={t("Home")} back={()=>go("/home")} t={t}/>
+      <p>{t(config.subtitleKey)}</p>
       <div className="stats">
         {config.tiles.map(({ key, labelKey }) => {
           const item = data.tiles.find((r) => r.key === key);

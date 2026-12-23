@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
@@ -15,8 +16,7 @@ everySize(
     const h = page.locator(".budHome"),
       tiles = h.locator(".stats strong"),
       chips = h.locator(".worklist>.chips button"),
-      rows = h.locator(".workRow"),
-      scope = h.locator(".budSwitch button");
+      rows = h.locator(".workRow");
     await expect(tiles).toHaveText([
       "₹276.12 Cr",
       "₹208.30 Cr",
@@ -54,14 +54,14 @@ everySize(
       .click();
     await expect(page.locator(".budPage")).toContainText("BUD-0007");
     await page.goto(url);
-    await scope.nth(1).click();
+    await chooseProject(page, 1);
     await expect(tiles).toHaveText([
       "₹174.64 Cr",
       "₹131.40 Cr",
       "₹18.04 Cr",
       "1",
     ]);
-    await scope.nth(2).click();
+    await chooseProject(page, 2);
     await expect(tiles).toHaveText([
       "₹101.48 Cr",
       "₹76.90 Cr",

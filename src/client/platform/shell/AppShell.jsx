@@ -1,3 +1,4 @@
+import { useActiveTabs } from "../workdesk/useActiveTabs";
 import {planPages} from "../../modules/plan";
 import {budPages} from "../../modules/bud";
 import {projPages} from "../../modules/proj";
@@ -472,6 +473,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   const controls = (
     <ProjectSwitch projects={available} project={project} choose={choose} />
   );
+  useActiveTabs();
   const home = path === "/home";
   const workflowEnabled =
     actor &&
@@ -940,22 +942,6 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           </div>
         </div>
         <div className="content">
-          {!home && path !== "/my-day" && path !== chat && (
-            <div className="crumb">
-              <button onClick={() => go("/home")}>Home</button> /{" "}
-              {({[masterPath]:actor?.language==="te"?"జీత అంశాలు":"Pay components","/pay/home":actor?.language==="te"?"జీతాలు":"Payroll","/admin/super":actor?.language==="te"?"సూపర్ అడ్మిన్":"Super Admin","/admin/it-requisitions":actor?.language==="te"?"ఐటీ అభ్యర్థనలు":"IT requisitions","/admin/backups":actor?.language==="te"?"బ్యాకప్‌లు":"Backups","/me":actor?.language==="te"?"నా వివరాలు":"My profile","/hr/cover":actor?.language==="te"?"సెలవు బాధ్యతలు":"Leave cover","/mis-close":actor?.language==="te"?"ఎంఐఎస్ ముగింపు":"MIS close"})[path] || (path.startsWith("/payroll/")?"Payroll":null) || hrActive?.label ||
-                planPages.find(p=>p.path===path)?.label || budPages.find(p=>p.path===path)?.label || (projPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || projPages.find(p=>p.path===path)?.label)) ||
-                (estPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || estPages.find(p=>p.path===path)?.label)) ||
-                (rmcPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || rmcPages.find(p=>p.path===path)?.label)) ||
-                (plantPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || plantPages.find(p=>p.path===path)?.label)) ||
-                (mdmPages.some(p=>p.path===path) && (favouritesPages.find(p=>p.path===path)?.name || mdmPages.find(p=>p.path===path)?.label)) ||
-                active?.label ||
-                page?.name ||
-                target?.labelKey ||
-                record?.id ||
-                "Work"}
-            </div>
-          )}
           {notice === "Unable to change project" && (
             <p role="alert">{notice}</p>
           )}

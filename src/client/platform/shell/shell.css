@@ -71,11 +71,7 @@ body {
 .frame .drawerToggle {
   display: none;
 }
-.frame .crumb button {
-  min-width: 44px;
-}
-.frame .plain,
-.frame .crumb button {
+.frame .plain {
   color: var(--text-link);
   background: none;
   border: none;
@@ -102,7 +98,6 @@ body {
 .top,
 .tools,
 .segments,
-.crumb,
 .frame .banner {
   display: flex;
   align-items: center;

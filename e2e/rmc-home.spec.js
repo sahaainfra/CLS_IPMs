@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { sitePhoto } from "../seeds/demo/site-photo.js";
 import { expect, test } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
@@ -124,9 +125,9 @@ everySize("Batching Plant dashboard", async (page, w) => {
   if (savePhoto) await expect(r.locator(".proofThumb")).toBeVisible();
   await review(page, w, "record");
   await page.goto(home);
-  await h.locator(".setupSwitch button").nth(1).click();
+  await chooseProject(page, 1);
   await expect(tiles).toHaveText(["186 m³", "2", "3", "1"]);
-  await h.locator(".setupSwitch button").nth(2).click();
+  await chooseProject(page, 2);
   await expect(tiles).toHaveText(["226 m³", "3", "4", "2"]);
   await tiles.last().click();
   await expect(r.locator(".workRow")).toHaveCount(2);

@@ -6,3 +6,6 @@ export { StartRevisionSheet } from "./StartRevisionSheet";
 export { RecordFiles, SitePhotos } from "./RecordFiles";
 export { RecordHistory } from "./RecordHistory";
 export { CodeCard } from "./CodeCard";
+export { PageHeader, Toolbar } from "./PageHeader";
+export { PhoneActionBar } from "./PhoneActionBar";
+export { KpiRow } from "./HomeWidgets";

@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { expect, test } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -126,12 +127,11 @@ everySize("Estimates dashboard", async (page, w) => {
     await expect(records.locator(".proofThumb")).toBeVisible();
   await review(page, w);
   await page.goto(home);
-  const projects = h.locator(".setupSwitch button");
-  await projects.nth(1).click();
+  await chooseProject(page, 1);
   await expect(tiles).toHaveText(["2", "14", "3", "2"]);
-  await projects.nth(2).click();
+  await chooseProject(page, 2);
   await expect(tiles).toHaveText(["2", "15", "6", "1"]);
-  await projects.first().click();
+  await chooseProject(page, 0);
   await expect(tiles).toHaveText(["4", "29", "9", "3"]);
   for (const [i, count] of [
     [0, 4],
@@ -146,6 +146,7 @@ everySize("Estimates dashboard", async (page, w) => {
     await review(page, w);
     await page.goto(home);
   }
+  if(w<768)await h.locator(".pageHeader .sheetToggle").click();
   await h.getByRole("button", { name: "Rate analysis" }).click();
   await records.locator(".workRow").filter({ hasText: "RA-0231" }).click();
   if (w >= 1024)

@@ -377,34 +377,7 @@ export function Employees(props) {
               </button>
             </div>
           )}
-          {page === 3 && (
-            <div className="hrGrid">
-              <select
-                aria-label={t("Designation")}
-                value={query.designation}
-                onChange={(e) => change({ designation: e.target.value, q: "" })}
-              >
-                <option value="">{t("All designations")}</option>
-                <option value="none">{t("Without designation")}</option>
-                {data.designations.map((d) => (
-                  <option key={d.code} value={d.code}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                aria-pressed={!!query.group}
-                onClick={() => change({ group: query.group ? "" : "job" })}
-              >
-                {t("Group by designation")}
-              </button>
-              {canEdit && (
-                <button className="primary" onClick={() => go(hr[5].path)}>
-                  {t("Add staff")}
-                </button>
-              )}
-            </div>
-          )}
+          {page===3 && canEdit && <button className="primary addStaff" onClick={()=>go(hr[5].path)}>{t("Add staff")}</button>}
           <p className="muted">
             {data.total
               ? data.total.toLocaleString("en-IN") + " " + t("people")

@@ -94,3 +94,10 @@ export function home(group) {
     await expect(page.locator("h1")).toContainText("unavailable");
   });
 }
+
+export async function chooseProject(page, index) {
+  const phone = page.viewportSize().width < 768;
+  if (phone) await page.locator(".top .projectPill").click();
+  const choices = page.locator((phone ? "dialog" : ".top") + " .segments button");
+  await choices.nth(index).click();
+}

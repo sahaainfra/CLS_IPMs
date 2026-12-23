@@ -298,3 +298,124 @@
 .layoutPicker label:last-of-type .rowSample {
   --line-gap: 12px;
 }
+.frame .pageHeader.heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-flow: row nowrap;
+  min-height: var(--header-height);
+  gap: var(--section-gap);
+  margin: 0;
+}
+.frame .pageHeader :is(.pageBack, .sheetToggle),
+.frame .kitToolbar .sheetToggle {
+  min-width: max(var(--touch), var(--small-control));
+  min-height: var(--small-control);
+  margin: 0;
+  flex: none;
+  padding: 0;
+}
+.frame .pageBack {
+  background: none;
+  border: 0;
+  color: var(--text-link);
+}
+.frame .pageHeader > .muted {
+  font-size: var(--detail-size);
+  flex: none;
+}
+.pageTitle {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+  min-width: 0;
+  margin-right: auto;
+}
+.frame .pageTitle h1 {
+  font-size: var(--title-size);
+  margin: 0;
+}
+.frame .pageHeader .pageTitle select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: var(--touch);
+  height: max(var(--touch), var(--control));
+  max-width: none;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  cursor: pointer;
+}
+.frame .pageTitle:focus-within {
+  outline: 2px solid var(--border-focus);
+  border-radius: var(--corner);
+}
+.frame .pageHeader .singleProject {
+  width: auto;
+  flex: none;
+  max-width: 36%;
+  min-height: max(var(--touch), 28px);
+  padding-inline: 3px;
+  font-size: var(--detail-size);
+  border-block: max(0px, calc((var(--touch) - 32px) / 2)) solid transparent;
+}
+.frame .kitToolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+.frame .kitToolbar input[type="search"] {
+  flex: 1 1 14rem;
+  max-width: 28rem;
+}
+.frame .kitToolbar select {
+  width: auto;
+  max-width: min(22%, 16rem);
+}
+.frame .kitToolbar .chips {
+  margin: 0 0 0 auto;
+}
+.frame .kitSheet[open] {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.frame .kitSheet > button {
+  margin: 0;
+}
+.sheetToggle[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: var(--text-link);
+  height: 7px;
+  width: 7px;
+}
+@media (max-width: 767px) {
+  .frame .pageHeader > .nonphone {
+    display: none;
+  }
+  .frame .kitToolbar input[type="search"] {
+    max-width: none;
+  }
+}
+.kitSheet .sheetContents {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+.frame .phoneAction {
+  gap: var(--section-gap);
+  align-items: center;
+}
+.frame .phoneAction .kitSheet {
+  pointer-events: auto;
+}
+.frame .kitToolbar > button {
+  flex: none;
+}

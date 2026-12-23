@@ -1,3 +1,4 @@
+import {chooseProject} from "./admin-checks";
 import { expect } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
@@ -81,7 +82,7 @@ everySize("Payroll home", async (page, w) => {
     [1, ["₹1.05 Cr", "9", "3", "₹11.8 L"]],
     [2, ["₹0.57 Cr", "8", "6", "₹6.4 L"]],
   ]) {
-    await h.locator(".setupSwitch button").nth(n).click();
+    await chooseProject(page, n);
     await expect(tiles).toHaveText(values);
   }
   await tiles.nth(1).click();

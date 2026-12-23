@@ -1102,11 +1102,14 @@ test.describe("Live HR", () => {
   }) => {
     await projectSession(page, "suresh.k");
     await page.goto("/#/hr/employees?project=LVR-A");
+    const phone = page.viewportSize().width < 768;
+    if(phone) await page.getByRole("button",{name:"Filters"}).click();
     await page.getByLabel("Designation", { exact: true }).selectOption("SE");
     await expect(page.locator(".peopleGrid article").first()).toContainText(
       "Site engineer",
     );
     await page.getByText("Group by designation").click();
+    if(phone) await page.keyboard.press("Escape");
     await expect(page.locator("section h2").first()).toHaveText(
       "Site engineer",
     );

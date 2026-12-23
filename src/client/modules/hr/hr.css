@@ -135,9 +135,6 @@
   .hr .punch {
     gap: 8px;
   }
-  .hr .register:has(.punch) .heading select {
-    display: none;
-  }
   .hr .punch label,
   .hr .punch button {
     scroll-margin-block: 80px 180px;
@@ -178,23 +175,6 @@
 .staffPages .fields > .chips {
   align-self: end;
   margin: 0;
-}
-.staffJump {
-  display: none;
-}
-.staffPages .staffTools {
-  grid-template-columns: minmax(0, 1fr) minmax(44px, auto);
-}
-@media (max-width: 767px) {
-  .staffJump {
-    display: block;
-  }
-  .staffPages > .heading select {
-    display: none;
-  }
-  .staffPages .staffTools {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
-  }
 }
 .hr .staffPages .fields.vacancy {
   grid-template-columns: repeat(2, minmax(0, 1fr));

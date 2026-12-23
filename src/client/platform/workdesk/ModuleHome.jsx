@@ -1,3 +1,5 @@
+import { Children } from "react";
+import { PageHeader } from "./PageHeader";
 import { lazy, Suspense } from "react";
 const Overview = lazy(() =>
   import("../../modules/updates/Dashboard").then((m) => ({
@@ -134,31 +136,11 @@ function Dashboard({
   );
   return (
     <>
-      <div className="heading">
-        <h1>{t(config.titleKey)}</h1>
-        {config.headerMenu}
-        <div className="nonphone">{action}</div>
-      </div>
+      <PageHeader title={t(config.titleKey)} parent={t("Home")} back={()=>go("/home")} t={t}
+        primary={action} phoneAction
+        secondary={config.headerMenu?.props?.className === "chips" ? Children.toArray(config.headerMenu.props.children) : config.headerMenu}/>
       {inbox}
       <p>{t(config.subtitleKey)}</p>
-      {scoped && (
-        <div className="setupSwitch" role="group" aria-label={t("Projects")}>
-          {dashboard.available.length > 1 && (
-            <button aria-pressed={!route.project} onClick={() => choose("")}>
-              {t("Both projects")}
-            </button>
-          )}
-          {dashboard.available.map((p) => (
-            <button
-              key={p.code}
-              aria-pressed={route.project === p.code}
-              onClick={() => choose(p.code)}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
-      )}
       {scoped && dashboard.standard && (
         <Suspense fallback={null}>
           <Overview data={dashboard} {...{ config, route }} top />
