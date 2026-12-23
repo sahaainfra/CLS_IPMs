@@ -65,7 +65,7 @@
 .hr .punchAction {
   width: 100%;
   font-size: 1.1rem;
-  min-height: 54px;
+  min-height: var(--control);
 }
 .hr .matrix {
   overflow: auto;
@@ -379,7 +379,7 @@
 }
 .staffPages .developmentDesk summary {
   min-height: var(--control);
-  line-height: 44px;
+  line-height: 1.15;
   cursor: pointer;
 }
 .cardPrint {

@@ -1,11 +1,11 @@
-import {chooseProject} from "./admin-checks";
+import { chooseProject } from "./admin-checks";
 import { review } from "./budget-review";
 import { expect } from "@playwright/test";
 review(
   "gate",
   "check-settings?project=LVR-A",
   "sravani.t",
-  async (d, capture) => {
+  async (d, capture, page) => {
     async function check(wbs, stage, value, word, item = "") {
       await d.getByLabel("WBS node").fill(wbs);
       await d.getByLabel("Stage").selectOption(stage);

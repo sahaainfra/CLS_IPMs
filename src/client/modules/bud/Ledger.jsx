@@ -95,8 +95,8 @@ export function Ledger({ ctx, checks }) {
                 {r.projectId} · {r.code}
               </b>{" "}
               · {r.reference}
-              <Amounts r={r} />
             </summary>
+            <Amounts r={r} />
             {r.documents.length ? (
               r.documents.map((x) => (
                 <p key={x.id}>

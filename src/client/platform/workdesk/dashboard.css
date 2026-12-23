@@ -3,7 +3,7 @@
   background: var(--bg-hover);
 }
 .setupHome .worklist h2 {
-  margin: var(--section-gap) var(--panel-inset);
+  margin: 0;
 }
 .setupHome .setupChart {
   display: flex;
@@ -34,10 +34,6 @@
   .setupHome .setupChart .chartKey {
     order: 0;
   }
-  .setupHome .worklist h2 {
-    float: left;
-    margin-block: 1rem;
-  }
   .setupHome .worklist .groupTitle {
     clear: both;
   }
@@ -51,4 +47,44 @@
   display: block;
   margin-bottom: var(--section-gap);
   font-size: 0.875rem;
+}
+/* Project splits and comparison values remain together below the work list. */
+.figureDetails {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  font-size: var(--detail-size);
+}
+.figureDetails:empty {
+  display: none;
+}
+.figureDetails :is(dd, dt) {
+  margin: 0;
+}
+.figureDetails dt {
+  font-weight: 600;
+}
+.figureDetails .machineBadge {
+  display: none;
+}
+.frame .content .setupHome > .stats button:has(.machineBadge) {
+  padding-block: 3px;
+  padding-inline: 5px 28px;
+}
+.frame .content .setupHome > .stats button .machineBadge {
+  height: 24px;
+  width: 24px;
+  right: 2px;
+  top: 4px;
+}
+.frame .content .setupHome > .stats button .machineBadge svg {
+  height: 100%;
+  width: 100%;
+}
+@media (max-width: 767px) {
+  .frame .content .setupHome > .stats {
+    max-height: calc(2 * var(--figure-height) + 2 * var(--section-gap));
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }

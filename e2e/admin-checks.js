@@ -35,16 +35,18 @@ export function everySize(group, pages, timeout = 150000) {
               ".adminView button,.adminView select,.adminView input,.adminView summary",
             )) {
               const { width, height } = el.getBoundingClientRect();
-              if (
-                width &&
-                (el.scrollWidth > el.clientWidth + 1)
-              )
+              if (width && el.scrollWidth > el.clientWidth + 1)
                 res.push(el.textContent + " " + width + "x" + height);
             }
             return res;
           }, comfortable);
-          await checkTargets(page.locator(".adminView :is(button,select,input,summary)"),path);
-          expect.soft(issues, path + " " + w + " XL=" + comfortable).toEqual([]);
+          await checkTargets(
+            page.locator(".adminView :is(button,select,input,summary)"),
+            path,
+          );
+          expect
+            .soft(issues, path + " " + w + " Comfortable=" + comfortable)
+            .toEqual([]);
           if (!comfortable && process.env.STEP3_SHOTS)
             await page.screenshot({
               path:
@@ -98,6 +100,8 @@ export function home(group) {
 export async function chooseProject(page, index) {
   const phone = page.viewportSize().width < 768;
   if (phone) await page.locator(".top .projectPill").click();
-  const choices = page.locator((phone ? "dialog" : ".top") + " .segments button");
+  const choices = page.locator(
+    (phone ? "dialog" : ".top") + " .segments button",
+  );
   await choices.nth(index).click();
 }

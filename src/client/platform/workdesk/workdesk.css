@@ -718,10 +718,24 @@
     max-width: 100%;
   }
 }
-.frame .content .worklist > .chips { display:flex; flex-flow:row nowrap }
-.frame .content .worklist > .chips button { min-width:var(--touch); flex:none; width:auto; max-width:none; white-space:nowrap; padding-inline:var(--section-gap) }
-.frame .content .worklist>.chips {scrollbar-width:none}
-.frame .treeTable .treeLeaf {font-weight:500}
+.frame .content .worklist > .chips {
+  display: flex;
+  flex-flow: row nowrap;
+}
+.frame .content .worklist > .chips button {
+  min-width: var(--touch);
+  flex: none;
+  width: auto;
+  max-width: none;
+  white-space: nowrap;
+  padding-inline: var(--section-gap);
+}
+.frame .content .worklist > .chips {
+  scrollbar-width: none;
+}
+.frame .treeTable .treeLeaf {
+  font-weight: 500;
+}
 .frame .worklist .kitToolbar {
   padding: 3px var(--section-gap);
 }
@@ -751,7 +765,7 @@
 }
 @media (max-width: 767px) {
   .frame .content .setupHome > .stats {
-    grid-template-columns: repeat(var(--figure-count), minmax(0,1fr));
+    grid-template-columns: repeat(var(--figure-count), minmax(0, 1fr));
     grid-auto-columns: auto;
   }
 }

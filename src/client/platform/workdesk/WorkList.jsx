@@ -89,6 +89,17 @@ export function WorkList({
     : counts(matches);
   const tabs = (
     <div className="chips">
+      {[
+        "core",
+        "iam",
+        "hr",
+        "pay",
+        "mdm",
+        "plant",
+        "rmc",
+        "est",
+        "proj",
+      ].includes(dashboard?.module) && <h2>{t("Work list")}</h2>}
       {chipOptions.map((key) => (
         <button
           key={key}
@@ -117,17 +128,6 @@ export function WorkList({
   }
   return (
     <div className="panel worklist">
-      {[
-        "core",
-        "iam",
-        "hr",
-        "pay",
-        "mdm",
-        "plant",
-        "rmc",
-        "est",
-        "proj",
-      ].includes(dashboard?.module) && <h2>{t("Work list")}</h2>}
       {toolbar ? (
         <Toolbar
           t={t}

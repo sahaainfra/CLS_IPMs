@@ -178,20 +178,6 @@ function Dashboard({
                 : filter(tile.labelKey)
             }
           >
-            {tile.compare && (
-              <small>
-                {t(tile.compare.word)} ·{" "}
-                {config.formatMetric?.(tile.key, tile.compare.change) ??
-                  tile.compare.change}{" "}
-                (
-                {config.formatMetric?.(tile.key, tile.compare.previous) ??
-                  tile.compare.previous}
-                )
-              </small>
-            )}
-            {scoped && dashboard.projects.length > 1 && (
-              <ProjectLegend dashboard={dashboard} values={tile.breakdown} />
-            )}
             {tile.values && !index && <Legend values={tile.values} />}
           </FigureTile>
         ))}
@@ -272,6 +258,36 @@ function Dashboard({
           )}
         </div>
       </div>
+      {scoped && (
+        <dl className="figureDetails">
+          {visibleTiles(config, access)
+            .filter((tile) => tile.compare || dashboard.projects.length > 1)
+            .map((tile) => (
+              <div key={tile.labelKey}>
+                <dt>{t(tile.labelKey)}</dt>
+                <dd>
+                  {tile.compare && (
+                    <small>
+                      {t(tile.compare.word)} ·{" "}
+                      {config.formatMetric?.(tile.key, tile.compare.change) ??
+                        tile.compare.change}{" "}
+                      (
+                      {config.formatMetric?.(tile.key, tile.compare.previous) ??
+                        tile.compare.previous}
+                      )
+                    </small>
+                  )}
+                  {scoped && dashboard.projects.length > 1 && (
+                    <ProjectLegend
+                      dashboard={dashboard}
+                      values={tile.breakdown}
+                    />
+                  )}
+                </dd>
+              </div>
+            ))}
+        </dl>
+      )}
       {inbox}
       <p>{t(config.subtitleKey)}</p>
       {scoped && dashboard.standard && (

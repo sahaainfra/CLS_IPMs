@@ -184,11 +184,6 @@
     font-size: 0.8rem;
   }
 }
-@media (min-width: 375px) {
-  .frame .estHome .setupHome > .stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
 .estRecords .chips button {
   min-width: 44px;
 }
@@ -204,6 +199,6 @@
 }
 .estRecords summary {
   min-height: var(--control);
-  line-height: 44px;
+  line-height: 1.15;
   cursor: pointer;
 }

@@ -1,5 +1,7 @@
 import {
   isValidElement,
+  cloneElement,
+  Fragment,
   Children,
   useMemo,
   useRef,
@@ -74,8 +76,21 @@ function Sheet({
   );
 }
 
+/** @returns {import("react").ReactElement[]} */
+export function actionList(children) {
+  const actions = [];
+  Children.forEach(children, (child) => {
+    if (!isValidElement(child)) return;
+    if (child.type === Fragment)
+      actions.push(...actionList(child.props.children));
+    else actions.push(child);
+  });
+  return actions.map((action, index) =>
+    cloneElement(action, { key: action.key ?? index }),
+  );
+}
 export function HeaderActions({ children, limit = 2, t = (s) => s }) {
-  const actions = Children.toArray(children);
+  const actions = actionList(children);
   return (
     <>
       {actions.slice(0, limit)}
@@ -108,7 +123,7 @@ export function PageHeader({
   t = (s) => s,
 }) {
   const phone = usePhone();
-  const actions = Children.toArray([
+  const actions = actionList([
     phone && phoneAction ? null : primary,
     secondary,
     more,

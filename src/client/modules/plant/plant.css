@@ -61,7 +61,6 @@
 }
 @media (min-width: 375px) and (max-width: 767px) {
   .frame .plantHome .setupHome .stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
   .frame .plantHome .stats button {
@@ -111,7 +110,7 @@
   border-radius: 0;
   flex-direction: row;
   align-items: center;
-  min-height: 48px;
+  min-height: var(--list-height);
   padding: var(--section-gap) var(--panel-inset);
 }
 .frame .plantRows .workRow > span + span {
@@ -209,7 +208,7 @@
   z-index: 1;
 }
 .plantBoard th:first-child {
-  min-width: 8rem;
+  min-width: min(17rem, 56vw);
 }
 .plantBoard thead th {
   top: 0;
@@ -222,6 +221,7 @@
   display: block;
 }
 .plantBoard button {
+  padding-inline: var(--section-gap);
   width: 100%;
   font-size: inherit;
 }

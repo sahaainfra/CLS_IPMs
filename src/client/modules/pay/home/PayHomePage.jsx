@@ -104,7 +104,6 @@ function HomeBody(props) {
   };
   return (
     <div className="payHome">
-      {hasPath("/payroll/reports")&&<nav className="chips"><a className="panel" href={"#/payroll/costs?project="+(route.project||"all")}>{t("Payroll costs")}</a><a className="panel" href={"#/payroll/reports?project="+(route.project||"all")}>{t("Reports")}</a></nav>}
       <ScopedHome
         {...props}
         module="pay"
@@ -112,6 +111,7 @@ function HomeBody(props) {
         t={t}
         authenticated
       />
+      {hasPath("/payroll/reports")&&<nav className="chips"><a className="panel" href={"#/payroll/costs?project="+(route.project||"all")}>{t("Payroll costs")}</a><a className="panel" href={"#/payroll/reports?project="+(route.project||"all")}>{t("Reports")}</a></nav>}
     </div>
   );
 }

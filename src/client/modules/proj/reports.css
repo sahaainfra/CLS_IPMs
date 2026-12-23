@@ -51,7 +51,7 @@
   margin-block: var(--section-gap);
 }
 .prBrowser .prGrid summary {
-  min-height: 46px;
+  min-height: var(--control);
 }
 .prBrowser h2 {
   margin: var(--section-gap) 0;

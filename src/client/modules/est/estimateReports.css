@@ -75,7 +75,7 @@
   cursor: pointer;
   font-weight: 650;
   line-height: 1.5;
-  padding-block: 10px;
+  padding-block: 1px;
 }
 .estimateReports .reportCard {
   border-top: 1px solid var(--line);
@@ -94,7 +94,7 @@
 }
 .estimateReports .reportActions {
   justify-content: space-between;
-  margin-top: 4px;
+  margin-top: var(--section-gap);
 }
 .estimateReports .reportActions button {
   padding-inline: 8px;

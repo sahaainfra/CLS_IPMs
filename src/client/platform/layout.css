@@ -44,6 +44,7 @@
 @media (min-width: 1024px) and (not (pointer: coarse)) {
   :root {
     --control: 32px;
+    --main-action: var(--control);
     --small-control: 28px;
     --touch: 0px;
     --top-height: 44px;
@@ -59,6 +60,7 @@
   }
   .frame.comfortable {
     --control: 40px;
+    --main-action: var(--control);
     --small-control: 36px;
     --input-size: var(--body-size);
     --title-size: 20px;

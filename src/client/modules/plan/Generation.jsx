@@ -432,29 +432,29 @@ export function WbsActivities({ g, actor, run, go }) {
               <strong>
                 {n.code} · {n.name}
               </strong>
-              <div className="planFacts">
-                <span>
-                  {n.count} activities ·{" "}
-                  {Number.isInteger(n.percent)
-                    ? n.percent
-                    : n.percent.toFixed(2)}
-                  % complete
-                </span>
-                <span>
-                  BOQ{" "}
-                  {n.lines
-                    .map((l) => quantity(l.quantity_milli, l.unit))
-                    .join(", ") || "—"}
-                </span>
-                <span>
-                  Budget{" "}
-                  {n.budget
-                    ? cash(n.budget.amountPaise) + " · Rev " + n.budget.revision
-                    : "—"}
-                </span>
-              </div>
-              <progress value={n.percent} max="100" />
+              {" · "}
+              {n.count} activities
             </summary>
+            <div className="planFacts">
+              <span>
+                {Number.isInteger(n.percent) ? n.percent : n.percent.toFixed(2)}
+                % complete
+              </span>
+              <span>
+                BOQ{" "}
+                {n.lines
+                  .map((l) => quantity(l.quantity_milli, l.unit))
+                  .join(", ") || "—"}
+              </span>
+              <span>
+                Budget{" "}
+                {n.budget
+                  ? cash(n.budget.amountPaise) + " · Rev " + n.budget.revision
+                  : "—"}
+              </span>
+            </div>
+            <progress value={n.percent} max="100" />
+
             <div className="stack">
               {list.map((a) => (
                 <button

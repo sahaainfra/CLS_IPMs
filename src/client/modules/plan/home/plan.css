@@ -11,7 +11,7 @@
 }
 .planHome summary {
   cursor: pointer;
-  padding-block: var(--panel-inset);
+  padding-block: 1px;
 }
 .planHome header,
 .planActions,

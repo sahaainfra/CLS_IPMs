@@ -217,8 +217,8 @@ export function Navigation({
                 {row.title} · {row.id}
               </button>
             ))}
-        {(!drawer || (query && !serverGroups)) &&
-          pinned.filter(match).map(link)}
+        {(!drawer || (query && !serverGroups)) && pinned.filter(match).map(link)}
+        {drawer && !query && <div className="nonphone">{pinned.map(link)}</div>}
         {!(drawer && query && serverGroups) &&
           groups.map(({ title, id: i, pages }) => {
             const items = pages.filter(match);

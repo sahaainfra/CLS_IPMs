@@ -937,3 +937,225 @@ body:has(dialog[open]) {
 .frame dialog > button {
   margin-block: max(6px, calc(var(--touch) - var(--control) + 1px));
 }
+
+/* Keep ordinary actions compact even in a grid with a taller adjacent field.
+   Data rows and tiles use their own line and spacing tokens. */
+.frame .content :is(summary, button:not(.panel, .workRow, .wfItem, .treeLeaf)) {
+  line-height: 1.15;
+  padding-block: 1px;
+  align-self: center;
+}
+.frame .content summary {
+  font-size: var(--body-size);
+}
+.frame .content .updates .alertStrip button {
+  font-size: var(--detail-size);
+  line-height: 1.15;
+  padding-block: 1px;
+  flex-basis: 135px;
+}
+.frame .content :is(.estRates, [data-budget-compare]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+.frame .content [data-budget-compare] summary {
+  font-size: var(--detail-size);
+}
+.frame .content .updates > button {
+  font-size: var(--detail-size);
+}
+.frame .content .phoneAction button {
+  min-height: var(--main-action);
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .frame .content > button + button {
+    --target-margin: var(--section-gap) 1px;
+  }
+  .frame.frame label:has(input:is([type="checkbox"], [type="radio"])) {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    align-content: center;
+  }
+}
+/* Controls in flowing content can be separated by a table, a disclosure or
+   another scrolling strip. Reserve the hit box in normal flow so its edges
+   cannot be clipped by overflow or shared with the adjacent row. */
+.frame .content :is(button, summary, a[href]) {
+  --paint-size: var(--control);
+}
+.frame .content :is(.chips, .segments, [role="tablist"]) :is(button, a[href]) {
+  --paint-size: var(--small-control);
+}
+.frame .content .phoneAction > button {
+  --paint-size: var(--main-action);
+}
+.frame .content a[href] {
+  line-height: 1.15;
+  padding-block: 2px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--paint-size);
+}
+.frame .content .chips > :is(button, a[href]) {
+  min-width: var(--touch);
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .frame .content :is(button, summary, a[href])::after {
+    content: none;
+  }
+  .frame .content .workRow,
+  .frame .content .treeLeaf,
+  .frame .content .projCard,
+  .frame .content .planLine > button {
+    min-height: var(--list-height);
+  }
+  .frame
+    .content
+    :is(.stats, .planTiles, .priceTiles, .opsMetrics, .reportTiles)
+    button {
+    min-height: var(--figure-height);
+  }
+  .frame
+    .content
+    :is(
+      .wfItem,
+      .target,
+      .projectCard,
+      button.panel,
+      .payRow,
+      .msHomeNext > button,
+      .nodeTree > button
+    ) {
+    min-height: var(--touch);
+  }
+  .frame
+    .content
+    :is(summary, a[href], button):not(
+      .workRow,
+      .treeLeaf,
+      button.panel,
+      .projectCard,
+      .wfItem,
+      .target,
+      .payRow,
+      .projCard,
+      .stats button,
+      .planLine > button,
+      .msHomeNext > button,
+      .nodeTree > button,
+      .planTiles button,
+      .priceTiles button,
+      .opsMetrics button,
+      .reportTiles button,
+      .rmcTruck,
+      .rmcMachines button,
+      .typeStrip > button,
+      .msStrip button,
+      .projTypes > button,
+      .proofGrid button,
+      .quickGrid button,
+      .mediaBubble button,
+      button:has(img)
+    ) {
+    min-width: var(--touch);
+    min-height: max(var(--touch), var(--paint-size));
+    border-block: max(0px, calc((var(--touch) - var(--paint-size)) / 2)) solid
+      transparent;
+    background-clip: padding-box;
+    margin-block: var(--target-margin, 0 1px);
+  }
+  .frame
+    .content
+    button:not(
+      .plain,
+      .panel,
+      .workRow,
+      .treeLeaf,
+      .pageBack,
+      .stats button,
+      .quickGrid button,
+      .mediaBubble button,
+      .target,
+      .wfItem,
+      .projCard,
+      .payRow,
+      .planLine > button
+    ) {
+    border-inline: 0;
+    box-shadow: inset 0 0 0 1px var(--edge);
+  }
+  /* Leave a gutter between adjacent targets in stacked forms. Fractional
+     font metrics can otherwise put two targets on the same device pixel. */
+  .frame
+    .content
+    :is(
+      input:not([type="hidden"], [type="checkbox"], [type="radio"]),
+      select,
+      textarea
+    ) {
+    min-height: var(--touch);
+    margin-bottom: 1px;
+  }
+  .frame
+    .content
+    :is(.chips, .segments, .phoneAction, [role="tablist"])
+    > :is(button, a[href]) {
+    --target-margin: 0;
+  }
+  .frame .content :is(input[type="file"], textarea) {
+    min-width: var(--touch);
+  }
+  .frame .content input:is([type="checkbox"], [type="radio"]):not(label input) {
+    width: var(--touch);
+    min-width: var(--touch);
+    height: var(--touch);
+    min-height: var(--touch);
+    margin: 0;
+  }
+  .frame .content .pageHeader > button {
+    --target-margin: min(0px, calc((var(--header-height) - var(--touch)) / 2));
+  }
+}
+.frame
+  .content
+  :is(
+    .wfItem,
+    .payRow,
+    .raBooks > button,
+    .nodeTree > button,
+    .rmcMachines button,
+    .rmcTruck,
+    .projTypes > button,
+    .typeStrip > button,
+    .msHomeNext > button,
+    .msStrip button,
+    .projCard
+  ) {
+  min-height: var(--list-height);
+}
+.frame
+  .content
+  :is(.opsMetrics, .reportTiles, .planTiles, .priceTiles)
+  > button {
+  min-height: var(--figure-height);
+  padding-block: 2px;
+  gap: 2px;
+  font-size: var(--detail-size);
+}
+.frame
+  .content
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="hidden"],
+      [type="file"]
+    ),
+    select
+  ):not(.singleProject) {
+  padding-block: 1px;
+  font-size: var(--input-size);
+  line-height: 1.15;
+  height: max(var(--touch), var(--control));
+}

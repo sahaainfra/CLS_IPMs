@@ -120,7 +120,14 @@ everySize("Offline return from a photo record", async (page, w) => {
     await expect(
       records.getByText("Waiting to upload", { exact: true }).first(),
     ).toBeVisible();
-    await page.locator(".bottom button:visible,.rail button:visible").filter({hasText:/^Home$/}).first().click();
+    if (w >= 768 && w < 1024) await page.locator(".drawerToggle").click();
+    await page
+      .locator(
+        ".bottom button:visible,.rail button:visible,dialog .links button:visible",
+      )
+      .filter({ hasText: /^Home$/ })
+      .first()
+      .click();
     await expect(records).toContainText("Offline. Work will refresh");
     await expect(banner).toContainText("photo waiting to upload");
     await review(page, w, "today-offline-return", ".content button");

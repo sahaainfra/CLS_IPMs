@@ -73,7 +73,7 @@ export function useWrite(t) {
 export function Actions({ children }) {
   return (
     <>
-      <div className="chips estWide">{children}</div>
+      <div className="estWide"><div className="chips">{children}</div></div>
       <PhoneActionBar>{children}</PhoneActionBar>
     </>
   );

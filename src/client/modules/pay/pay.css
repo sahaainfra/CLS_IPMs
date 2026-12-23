@@ -9,7 +9,6 @@
 }
 @media (min-width: 375px) and (max-width: 767px) {
   .frame .payHome .setupHome .stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
   .frame .payHome .stats button {
