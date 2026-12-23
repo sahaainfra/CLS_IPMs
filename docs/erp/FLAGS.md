@@ -70,3 +70,4 @@ Payment terms, stage schedules and money use `ff.proj.p1001`. The BOQ and WBS ed
 
 | ff.bud.p1204 | Budget departments and allocation | development, test and demo |
 | ff.bud.pack69 | Budget alert pilot | disabled by default |
+| ff.plan.p1301 | Planning schedule, progress and dashboard | development, test and demo |

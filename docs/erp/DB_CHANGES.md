@@ -104,3 +104,4 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261223130000_budget_approval_cash | Budget reason codes, BUDREV definition, monthly line and billing plans, resource payment terms. Retain all history on rollback. |
 
 | 20261223140000_budget_control | Add bud_checks and bud_alerts with project indexes, Budget workflow versions, reason codes, report navigation, sign-off chains and pilot flag. Preserve history on rollback. |
+| 20261223150000_planning | Project calendars, schedules, baselines, dependencies, progress, weekly commitments, delays and constraints. Keep history on rollback. |

@@ -194,7 +194,7 @@ export function standard(deps, a, home, view = "") {
     cut = new Date(now - 86400000).toISOString();
   if (on("stale")) out.refreshMinutes = deps.refreshMinutes?.[mod] ?? 15;
   if (on("snapshot")) out.snapshot = true;
-  if (on("budget")) out.budget = mod==="bud"?home.stats.map(r=>r.project+" · "+(r.cost==null?"—":"₹"+(r.cost/1e9).toFixed(2)+" Cr")).join(" / "): "Budget comes with Step 12";
+  if (mod !== "plan" && on("budget")) out.budget = mod==="bud"?home.stats.map(r=>r.project+" · "+(r.cost==null?"—":"₹"+(r.cost/1e9).toFixed(2)+" Cr")).join(" / "): "Budget comes with Step 12";
   const age = { one: 0, three: 0, older: 0, late: 0, mine: 0 },
     changes = { new: 0, approved: 0, returned: 0, overdue: 0 };
   const flow = workflow(deps),

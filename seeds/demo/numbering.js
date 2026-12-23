@@ -17,14 +17,14 @@ const groups = {
   "ctr.contract.create": "CTR WO SUB",
   "bud.budget.create": "BUD",
   "bud.change.create": "BCR",
-  "plan.schedule.create": "SCH ACT",
+  "plan.schedule.create": "SCH ACT BL WP DL",
   "site.dpr.create": "DPR",
   "proc.request.create": "PR MR RFQ",
   "proc.order.create": "PO",
   "inv.receipt.create": "GRN GR MIN",
   "fin.invoice.create": "INV BILL",
 };
-const starts = { BUD: 7, BCR: 4, EST: 12, "item:CEM": 20, "machine:EXC": 4 };
+const starts = { WP:98, DL:9, BUD: 7, BCR: 4, EST: 12, "item:CEM": 20, "machine:EXC": 4 };
 export const numberSeries = Object.entries(groups).flatMap(
   ([createPermission, keys]) =>
     keys.split(" ").map((series) => ({
@@ -46,6 +46,6 @@ export function seedNumbering(db, config) {
     ensureSeries(db, {
       companyId: "CLS",
       previousSeedPermission: priorOwners[row.series],
-      ...row,
+      ...row,...(["SCH","BL","WP","DL"].includes(row.series)?{padding:5,format:"{PREFIX}/{SEQ:5}"}:{}),
     });
 }

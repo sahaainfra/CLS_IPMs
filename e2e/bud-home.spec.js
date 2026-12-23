@@ -34,6 +34,11 @@ everySize(
         ),
     ).toBe(w < 375 ? 2 : 4);
     await reviewProjects(page, w, "128-home", "12-bud");
+    if (w === 360 || w === 1280)
+      await page.screenshot({
+        path: "audit-reports/fresh-ui/12-bud/home-" + w + ".png",
+        fullPage: true,
+      });
     await reviewProjects(page, w, "128-charts", "12-bud");
     await expect(rows).toHaveCount(6);
     await chips.nth(2).click();

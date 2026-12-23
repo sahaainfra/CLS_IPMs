@@ -18,6 +18,8 @@ everySize(
           path: "audit-reports/fresh-ui/136-140/" + mod + "-" + w + ".png",
         });
     }
+    await page.getByRole("button", { name: "Open budget · LVR-A" }).click();
+    await expect(page.locator(".budHome")).toContainText("₹131.40 Cr");
   },
   360000,
 );

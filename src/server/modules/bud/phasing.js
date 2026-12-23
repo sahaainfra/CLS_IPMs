@@ -1,3 +1,4 @@
+import { scheduleWeights } from "../plan/phasing.js";
 import { check, valid } from "../eng/validators.js";
 import { list, permitted } from "../proj/commercial.js";
 import {
@@ -230,8 +231,7 @@ export function phaseBudget(g, d, b, lineId = null) {
   required(g, "bud.budget.edit");
   check(d.kind === "BUDGET" && d.state === "DRAFT", 409, "Start a revision");
   check(d.created_by === g.s.me, 403, "Maker only");
-  if (b.method === "FROM_SCHEDULE")
-    check(false, 409, "No approved schedule yet");
+
   const { start, end, salePaise } = JSON.parse(d.payload);
   const first = b.from || start.slice(0, 7),
     last = b.to || end.slice(0, 7);
@@ -248,9 +248,11 @@ export function phaseBudget(g, d, b, lineId = null) {
   for (let i = 0; monthAt(first, i) <= last; i++) dates.push(monthAt(first, i));
   const lines = budgetMargin(g, d).lines;
   const old = phases(g, d);
-  const profile = lineId ? "MANUAL" : b.profile;
+  const weights =
+    !lineId && b.method === "FROM_SCHEDULE" ? scheduleWeights(g, dates) : null;
+  const profile = lineId ? "MANUAL" : weights ? "FROM_SCHEDULE" : b.profile;
   check(
-    lineId || Object.hasOwn(profiles, profile),
+    lineId || weights || Object.hasOwn(profiles, profile),
     422,
     "Choose a phasing profile",
   );
@@ -290,11 +292,15 @@ export function phaseBudget(g, d, b, lineId = null) {
                 old.find((r) => r.month === month).line_amounts || "{}",
               )[l.id] || 0,
           )
-      : spread(l.amount_paise, dates.length, profile);
+      : weights
+        ? distribute(l.amount_paise, weights(l.wbs_code))
+        : spread(l.amount_paise, dates.length, profile);
     check(sum(values) === l.amount_paise, 422, "Line total must match");
     allocations[l.id] = values;
   }
-  const sales = spread(salePaise, dates.length, profile);
+  const sales = weights
+    ? distribute(salePaise, weights("all"))
+    : spread(salePaise, dates.length, profile);
   dates.forEach((month, i) => {
     const items = Object.fromEntries(
       lines.map((l) => [l.id, allocations[l.id][i]]),

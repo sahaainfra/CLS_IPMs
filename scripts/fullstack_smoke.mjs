@@ -1,3 +1,5 @@
+import { SIGN_OFF_CHAINS } from "../src/client/platform/print/printStandard.js";
+import {budgetWalk} from "./budget-walk.mjs";
 import {projectWalk} from "./project-walk.mjs";
 import {estimateWalk} from "./estimate-walk.mjs";
 import { flags, isEnabled } from "../src/server/modules/core/flags.js";
@@ -822,7 +824,9 @@ async function companyWalk(login, act) {
   await admin(path, print, { method: "PUT" });
   assert.equal((await admin(path)).footerText, print.footerText);
   const chains = "core/signoff-chains";
-  assert.equal(Object.keys(await admin(chains)).length, 13);
+  const configured = await admin(chains);
+  for (const [key, roles] of Object.entries(SIGN_OFF_CHAINS))
+    assert.deepEqual(configured[key].roles, roles);
   const boxes = [
     {
       role: "PM",
@@ -895,8 +899,9 @@ async function run(scenario) {
       fileRoot: folder.path,
     };
     migrateUp(db);
+    if (scenario === budget) config.baselineOnly = true;
     seedDemo(db, config);
-    assert.equal(seedDemo(db, config), 0);
+    if (!config.baselineOnly) assert.equal(seedDemo(db, config), 0);
     for (const flag of flags.filter(
       (f) =>
         f.startsWith("ff.core.") ||
@@ -914,6 +919,7 @@ async function run(scenario) {
       "http://127.0.0.1:" + server.address().port + "/api/v1/",
       config,
       mailbox,
+      db,
     );
     assert.ok(verifyAudit(db, "CLS"));
     console.log("PASS", scenario.name, "and audit chain");
@@ -922,14 +928,20 @@ async function run(scenario) {
     db.close();
   }
 }
+async function budget(base, config, mail, db) {
+  await budgetWalk(user => signIn(base, user, config.password), db, config);
+}
 async function projects(base,config){await projectWalk(user=>signIn(base,user,config.password))}
 // Frame recovery changes the passwords used in the other scenarios.
 try {
-  await run(projects);
-  await run(rmcWalk);
-  await run(payWalk);
-  await run(frameSmoke);
-  await run(walk);
+  await run(budget);
+  if (!process.argv.includes("--budget")) {
+    await run(projects);
+    await run(rmcWalk);
+    await run(payWalk);
+    await run(frameSmoke);
+    await run(walk);
+  }
 } finally {
   folder.remove();
 }

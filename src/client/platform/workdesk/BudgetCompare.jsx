@@ -11,6 +11,18 @@ export function BudgetCompare({ module, scope, actor }) {
   return (
     <section className="panel padBox stack" data-budget-compare={module}>
       <h2>Budget comparison</h2>
+      {module === "proj" &&
+        [...new Set(data.rows.map((r) => r.projectId))].map((project) => (
+          <button
+            key={project}
+            onClick={() => {
+              location.hash =
+                "/bud/home?project=" + encodeURIComponent(project);
+            }}
+          >
+            Open budget · {project}
+          </button>
+        ))}
       {!data.rows.some((r) => r.committed) && (
         <p>Nothing committed in this module</p>
       )}

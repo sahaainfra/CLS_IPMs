@@ -20,7 +20,7 @@ export function seedDemo(db, config) {
       NODE_ENV: config.mode,
       ERP_DEMO_SEED: String(config.demo),
       DEMO_PASSWORD: config.password,
-    },config.fileRoot);
+    },config.fileRoot,config.baselineOnly);
     seedWorkflow(db, config);
     seedRevisions(db, config);
     seedHome(db, config);

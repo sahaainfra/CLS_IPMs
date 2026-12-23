@@ -1,3 +1,5 @@
+import {seedPlanRows} from "./plan.js";
+export {seedPlanRows};
 import {seedBudRows} from "./bud.js";
 export {seedBudRows};
 import {seedProjectReports,seedProjBillingRows} from "./proj-billing.js";
@@ -447,8 +449,8 @@ import {seedReportRows} from "./pay-reports.js";
 import {seedMdmRows} from "./mdm.js";
 import {seedPlantRows} from "./plant.js";
 export {seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows};
-export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows,seedCoordination,seedProjSetupRows,seedProjBillingRows,seedProjectReports,seedBudRows];
-export function seedTwoProjects(db, env = process.env,fileRoot=undefined) {
+export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows,seedCoordination,seedProjSetupRows,seedProjBillingRows,seedProjectReports,seedBudRows,seedPlanRows];
+export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");
   if (!config.password?.trim())
@@ -487,7 +489,10 @@ export function seedTwoProjects(db, env = process.env,fileRoot=undefined) {
         endDate: new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10),
       });
     }
-    for (const seed of moduleRows) seed(db, fileRoot?{...config,fileRoot}:config);
+    for (const seed of moduleRows) {
+      seed(db, { ...config, fileRoot: fileRoot ?? config.fileRoot, baselineOnly });
+      if (baselineOnly && seed === seedBudRows) break;
+    }
     return count() - before;
   }
   return db.isTransaction ? populate() : transaction(db, populate);

@@ -10,10 +10,17 @@ review(
     for (const [key, button] of [
       ["summary", "PDF"],
       ["wbs", "Excel"],
+      ["compare", "Excel"],
+      ["cash", "PDF"],
     ]) {
       await d.getByLabel("Report").selectOption(key);
       await expect(d.locator("h2").first()).toHaveText(
-        key === "wbs" ? "Budget by WBS" : "Budget summary",
+        {
+          wbs: "Budget by WBS",
+          summary: "Budget summary",
+          compare: "Revision compare",
+          cash: "Cash flow plan",
+        }[key],
       );
       const [file] = await Promise.all([
         page.waitForEvent("download", { timeout: 30000 }),

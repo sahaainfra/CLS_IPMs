@@ -341,7 +341,7 @@ test("document previews use the owning create permission, including project scop
     ["EST", "EST", "QS"],
     ["BOQ", "QS", "PM"],
   ]) {
-    assert.ok(preview(creator, series).next.startsWith(series + "-"));
+    assert.ok(preview(creator, series).next.startsWith(series + (series === "SCH" ? "/" : "-")));
     assert.throws(() => preview(other, series), { status: 403 });
     assert.throws(() => preview(creator, series, "NH44-B"), { status: 403 });
   }

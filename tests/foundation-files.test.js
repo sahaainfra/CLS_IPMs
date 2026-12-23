@@ -243,7 +243,9 @@ test("EXIF fills absent facts, approved kinds are explicit and locked on removal
   await manager("core/record-files/" + result.id, 403, "DELETE", {
     reason: "Not needed",
   });
-  const visible=await other("core/photos")
+  const visible=await other("core/photos?purpose=METER")
+  const planning = await other("core/photos?purpose=OTHER");
+  assert.ok(planning.length > 0 && planning.every(p => p.meta.project_id === "NH44-B" && p.meta.purpose === "OTHER"));
   assert.equal(visible.length,10)
   assert.ok(visible.every(p=>p.meta.project_id==="NH44-B"&&p.meta.purpose==="METER"))
 });

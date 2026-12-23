@@ -56,6 +56,22 @@ export const chains = {
   ],
   STANDARD_PROJECT: standard,
   PROJECT_CONTROL: [control, ...standard],
+  PLAN_SCHEDULE: [{ ...control, dueHours: 48 }, { ...pm, dueHours: 48 }],
+  PLAN_BASELINE: [
+    { ...control, dueHours: 48 },
+    { ...pm, dueHours: 48 },
+    { ...noMoney, dueHours: 24, when: { field: "revisionType", op: "in", value: ["EOT", "SCOPE"] } },
+    { ...pd, dueHours: 72 },
+  ],
+  PLAN_WEEKLY: [
+    { code: "CM", label: "Construction Manager", role: "CM", dueHours: 48 },
+    { ...pm, dueHours: 48 },
+  ],
+  PLAN_DELAY: [
+    { ...pm, dueHours: 48 },
+    { ...noMoney, dueHours: 24, when: { field: "impactDays", min: 1 } },
+    { code: "COMMGR", label: "Commercial Manager", role: "COMMGR", dueHours: 72 },
+  ],
   PLAN_LIGHT: [control, pm, noMoney],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   FIN_MASTER: [
@@ -85,6 +101,7 @@ export const documentChains = {
 export function applies({ when }, context) {
   if (!when) return true;
   const value = context[when.field];
+  if (when.op === "in") return when.value.includes(value);
   if ("min" in when) return value >= when.min;
   if ("except" in when) return value !== when.except;
   return value === when.equals;

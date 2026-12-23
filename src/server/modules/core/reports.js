@@ -84,7 +84,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...budgetPermissions,...projectPermissions,"bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
+export const reportPermissions = {...budgetPermissions,...projectPermissions,"plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -131,6 +131,7 @@ export function reports(deps, actor) {
     if(Object.hasOwn(rmcReports,key))rmcScope(deps,actor,key.slice(4),project||"all");
     if (key === "rmc-dashboard") check(["ff.rmc.register","ff.rmc.p2002"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
     if (key === "est-dashboard") check(["ff.est.register","ff.mdm.register","ff.est.p0901"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
+    if (key === "plan-dashboard") check(isEnabled(db,"ff.plan.p1301",config.mode,companyId),404,"Dashboard disabled");
     if(key==="bud-dashboard")check(isEnabled(db,"ff.bud.p1201",config.mode,companyId),404,"Dashboard disabled");
     if (key === "proj-boq") check(["ff.proj.p1004","ff.proj.boq"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"BOQ reports disabled");
     if (key === "proj-dashboard") check(isEnabled(db,"ff.proj.p1004",config.mode,companyId),404,"Dashboard disabled");

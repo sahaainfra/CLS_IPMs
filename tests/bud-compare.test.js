@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 test("Dashboard comparisons use approved project scope", async () => {
   const get = await login("sravani.t");
-  for (const module of ["pay", "mdm", "plant", "rmc", "est", "proj"])
+  for (const module of ["pay", "mdm", "plant", "rmc", "est", "proj", "plan"])
     for (const projectId of ["LVR-A", "NH44-B"]) {
       const data = await get(
         "bud/compare?module=" + module + "&projectId=" + projectId,
@@ -21,4 +21,34 @@ test("Dashboard comparisons use approved project scope", async () => {
   await (
     await login("ramesh.p")
   )("bud/compare?module=proj&projectId=NH44-B", "GET", undefined, 403);
+});
+
+test("Lakeview concrete costs reconcile across Estimate, Budget and the ledger", async () => {
+  const est = await login("lakshmi.k"),
+    bud = await login("sravani.t");
+  const scope = "?projectId=LVR-A",
+    wbs = "LVR-A.03.004";
+  const rev = (await est("est/estimates" + scope)).rows.find(
+    (r) => r.code === "EST-0012" && r.revision === 3,
+  );
+  const boq = await est("est/estimates/" + rev.id + "/items" + scope);
+  const slab = boq.sections.flatMap((r) => r.items).find((r) => r.wbs === wbs);
+  const cost = Math.round((slab.quantity * slab.cost) / 1000);
+  assert.equal(cost, 10875880800);
+  assert.equal(
+    (await bud("bud/budgets/BUD-0007/views?by=wbs")).tree[wbs].cost,
+    cost,
+  );
+  assert.equal(
+    (await bud("bud/ledger" + scope)).rows.find((r) => r.code === wbs).budget,
+    cost,
+  );
+  const site = await login("kiran.j");
+  for (const module of ["pay", "mdm", "plant", "rmc", "est", "proj", "plan"])
+    await site(
+      "bud/compare" + scope + "&module=" + module,
+      "GET",
+      undefined,
+      403,
+    );
 });

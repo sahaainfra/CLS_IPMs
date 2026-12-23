@@ -45,7 +45,7 @@ test("Gate enforces the approved revision, quantities and no-budget rule", async
     (await ask("PO", "LVR-A.03.004", 12000000000)).decision,
     "Blocked",
   );
-  assert.equal((await get("bud/ledger?projectId=LVR-A")).checks.length, 5);
+  assert.equal((await get("bud/ledger?projectId=LVR-A")).checks.length, 7);
   db.exec(
     "UPDATE bud_documents SET state='SUPERSEDED' WHERE kind='BUDGET' AND project_id='LVR-A' AND state='APPROVED'",
   );

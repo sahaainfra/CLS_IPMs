@@ -57,8 +57,13 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       maker = person("kavitha.n");
     const count = () => s.one("SELECT total_changes() n").n,
       start = count();
-    if (s.one("SELECT 1 FROM bud_documents WHERE company_id=? LIMIT 1", s.c))
-      return 0;
+    const existing = (scopesCode) =>
+      s.one(
+        "SELECT * FROM bud_documents WHERE company_id=? AND kind='BUDGET' AND project_id=? AND deleted_at IS NULL LIMIT 1",
+        s.c,
+        scopesCode,
+      );
+    if (existing("LVR-A") && existing("NH44-B")) return 0;
     for (const name of [
       "Variation",
       "Scope change",
@@ -153,19 +158,25 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       });
     const originals = scopes.map((g, i) => {
       day = i ? "2025-07-30" : "2025-04-15";
+      const saved = existing(g.projectId);
+      if (saved) {
+        console.info("skipped: bud, existing budget", g.projectId);
+        return { ...saved, __existing: true };
+      }
       const policy = (d) => review(g, d, [pm[i], finance, pd]);
-      policy(
-        ledgerConfig(g, "CONFIG", {
-          pr: "Block",
-          po: "Block",
-          wo: "Block",
-          other: "Warn",
-          targetPct: 5,
-          tolerance: 0,
-          reason: "Budget check limits",
-        }),
-      );
-      if (i) prior(g, "BUD", "BUD-0008");
+      if (!config.baselineOnly)
+        policy(
+          ledgerConfig(g, "CONFIG", {
+            pr: "Block",
+            po: "Block",
+            wo: "Block",
+            other: "Warn",
+            targetPct: 5,
+            tolerance: 0,
+            reason: "Budget check limits",
+          }),
+        );
+      if (i && !config.baselineOnly) prior(g, "BUD", "BUD-0008");
       const svc = service[i];
       const pack = activePack(g),
         snap = snapshot(g, pack),
@@ -272,44 +283,51 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       snap.taxDay = "2025-07-30";
       g.s.save("proj_records", { budget_snapshot: JSON.stringify(snap) }, pack);
       g.s.save("proj_projects", { margin_target_bp: 500 }, g.projects[0]);
+      if (config.baselineOnly) return null;
       const d = svc.generate({});
       svc.phase(d, { profile: "SCURVE" });
       return review(g, d, [control, pm[i], finance, pd, dir], !i);
     });
+    if (config.baselineOnly) return count() - start;
     const [a, b] = scopes;
-    day = "2026-04-01";
-    for (const d of [
-      ledgerConfig(a, "DEPARTMENT", {
-        year: "2026-27",
-        reason: "Head office budget",
-        departments: [
-          "Administration",
-          "Accounts",
-          "Estimation and tenders",
-          "Design",
-        ].map((name) => ({ name, amountPaise: 240 * lakh })),
-      }),
-      ledgerConfig(a, "ALLOCATION", {
-        method: "REVENUE",
-        reason: "Head office overhead by contract value",
-      }),
-    ])
-      review(a, d, [pm[0], finance, pd]);
-    day = "2026-12-16";
-    prior(a, "BUD", "BUD-0010");
-    let rev = service[0].amend(originals[0], {
-      reasonType: "RATE_ESCALATION",
-      reason: "Rate escalation: TMT Fe550D up by ₹2,800 a tonne from Nov 2026",
-      due: "2026-12-19",
-    });
-    rev = service[0].adjust(rev, {
-      reason: rev.reason,
-      lines: effective(a, rev)
-        .filter((l) => l.unit === "MT")
-        .map((l) => ({ id: l.id, ratePaise: 6975000 })),
-    });
-    service[0].phase(rev, { profile: "SCURVE" });
-    review(a, rev, [control, pm[0], finance]);
+    if (!originals[0].__existing) {
+      day = "2026-04-01";
+      for (const d of [
+        ledgerConfig(a, "DEPARTMENT", {
+          year: "2026-27",
+          reason: "Head office budget",
+          departments: [
+            "Administration",
+            "Accounts",
+            "Estimation and tenders",
+            "Design",
+          ].map((name) => ({ name, amountPaise: 240 * lakh })),
+        }),
+        ledgerConfig(a, "ALLOCATION", {
+          method: "REVENUE",
+          reason: "Head office overhead by contract value",
+        }),
+      ])
+        review(a, d, [pm[0], finance, pd]);
+      day = "2026-12-16";
+      if (originals[1].__existing) prior(a, "BUD", "BUD-0008");
+      prior(a, "BUD", "BUD-0010");
+      let rev = service[0].amend(originals[0], {
+        reasonType: "RATE_ESCALATION",
+        reason:
+          "Rate escalation: TMT Fe550D up by ₹2,800 a tonne from Nov 2026",
+        due: "2026-12-19",
+      });
+      rev = service[0].adjust(rev, {
+        reason: rev.reason,
+        lines: effective(a, rev)
+          .filter((l) => l.unit === "MT")
+          .map((l) => ({ id: l.id, ratePaise: 6975000 })),
+      });
+      service[0].phase(rev, { profile: "SCURVE" });
+      review(a, rev, [control, pm[0], finance]);
+    }
+    if (originals[1].__existing) return count() - start;
     const lines = effective(b, originals[1]),
       to = lines.find((l) => l.wbs_code === "NH44-B.03.002").id;
     review(

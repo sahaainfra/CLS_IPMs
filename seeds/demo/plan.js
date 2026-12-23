@@ -1,0 +1,514 @@
+import { withBudget } from "../../src/server/modules/bud/service.js";
+function demoLetter(number, end) {
+  const content =
+    "BT /F1 15 Tf 44 700 Td (CLS Infra - Demonstration copy) Tj 0 -36 Td (" +
+    number +
+    ") Tj 0 -24 Td (Project " +
+    end +
+    ") Tj ET\n";
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Length " + content.length + " >>\nstream\n" + content + "endstream",
+  ];
+  let pdf = "%PDF-1.4\n",
+    xref = "xref\n0 6\n0000000000 65535 f \n";
+  for (const [i, body] of objects.entries()) {
+    xref += String(pdf.length).padStart(10, "0") + " 00000 n \n";
+    pdf += i + 1 + " 0 obj\n" + body + "\nendobj\n";
+  }
+  return Buffer.from(
+    pdf +
+      xref +
+      "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" +
+      pdf.length +
+      "\n%%EOF\n",
+  );
+}
+import { loadConfig } from "../../src/server/platform/config/index.js";
+import { provision } from "../../src/server/modules/iam/provision.js";
+import { workflow } from "../../src/server/platform/workflow/service.js";
+import {
+  atomic,
+  offset,
+  store,
+} from "../../src/server/modules/updates/store.js";
+import {
+  planning,
+  withPlan,
+  evidence,
+} from "../../src/server/modules/plan/service.js";
+import { readFileSync } from "node:fs";
+const milestones = [
+  [
+    ["14", "Tower B slab 11 casting", "2026-12-22", "2026-12-22"],
+    ["15", "Lift shaft handover", "2026-12-28", "2027-01-02"],
+    ["18", "Structure complete", "2027-03-31", "2027-03-24"],
+    ["25", "Completion", "2027-09-30", "2027-09-21"],
+  ],
+  [
+    ["09", "Pier P7 pile cap", "2026-12-15", "2026-12-19"],
+    ["11", "Girder launching plan", "2027-01-10", "2027-01-10"],
+    ["13", "Substructure complete", "2027-03-31", "2027-04-22"],
+    ["16", "Superstructure complete", "2027-08-31", "2027-10-02"],
+    ["20", "Completion", "2027-12-31", "2028-02-02"],
+  ],
+];
+const constraints = [
+  [
+    ["Drawing", "Lift shaft core wall drawing Rev C"],
+    ["Material", "TMT for slabs 12 to 14 Tower B, 46.8 MT"],
+    ["Material", "APP waterproofing membrane, 1,850 m²"],
+    ["RFI", "Slab edge detail"],
+    ["RFI", "Shaft opening detail"],
+    ["Labour", "Shuttering team"],
+    ["Approval", "Lobby finish approval"],
+    ["Material", "Concrete admixture"],
+    ["Plant", "Tower crane availability"],
+  ],
+  [
+    ["Plant", "Pier P8 shaft: second concrete pump"],
+    ["Permit", "Girder casting yard: road-crossing permit"],
+    ["Predecessor", "Pile cap P7 finish before pier P7 starts"],
+    ["Drawing", "Formwork drawing"],
+    ["Labour", "Girder casting team"],
+    ["Material", "Prestressing strands"],
+  ],
+];
+function generate(p, b, s, service, id, day) {
+  const total = b ? 214 : 286,
+    critical = b ? 31 : 38,
+    done = b ? 121 : 168,
+    running = b ? 22 : 34,
+    ahead = b ? 38 : 64;
+  const nodes = s.all(
+    "SELECT code,name FROM proj_wbs WHERE project_id=? AND company_id=? AND deleted_at IS NULL ORDER BY code",
+    p,
+    s.c,
+  );
+  const first = b ? "2025-06-15" : "2025-03-01",
+    last = milestones[+b].at(-1)[3];
+  const tasks = Array.from({ length: total }, (_, i) => {
+    const node = nodes[i % nodes.length],
+      state =
+        i < done ? "Done" : i < done + running ? "In progress" : "Not started",
+      j = i - done - running;
+    const starts =
+      i < done
+        ? offset(first, Math.floor(i * (b ? 3 : 3.4)))
+        : j < 0
+          ? offset("2026-11-01", i - done)
+          : j < ahead
+            ? offset("2026-12-21", Math.floor((j * 41) / ahead))
+            : offset("2027-02-01", (j - ahead) * 5);
+    return {
+      code: node.code + "-A" + (i + 1),
+      title:
+        node.name +
+        " · " +
+        ["Set out", "Prepare", "Install", "Inspect", "Finish"][
+          Math.floor(i / nodes.length) % 5
+        ] +
+        " " +
+        (i + 1),
+      wbs_code: node.code,
+      starts,
+      finish: j < 0 && i >= done ? "2026-12-20" : offset(starts, 1),
+      state,
+      late: +(i >= done && i < done + (b ? 3 : 2)),
+    };
+  });
+  const start = done + running;
+  function set(i, wbs, suffix, title, quantity, unit) {
+    Object.assign(tasks[i], {
+      code: p + "." + wbs + "-" + suffix,
+      title,
+      wbs_code: p + "." + wbs,
+      quantity_milli: quantity ? Math.round(quantity * 1000) : null,
+      unit: unit || null,
+    });
+  }
+  if (!b) {
+    set(start, "03.004", "TB-S11", "Slab 11 casting · Tower B", 412, "m³");
+    set(start + 1, "04.002", "TB-S12", "TMT in slab 12 · Tower B", 15.6, "MT");
+    set(start + 2, "05.007", "APP", "APP waterproofing membrane", 1850, "m²");
+    set(start + 12, "03.004", "TB-S12", "Slab 12 casting · Tower B", 412, "m³");
+  } else {
+    for (let i = 1; i <= 8; i++) {
+      set(i, "03.002", "PILE-P" + i, "Piles P" + i);
+      if (i <= 6) {
+        set(10 + i, "03.002", "P" + i, "Pile cap P" + i);
+        set(20 + i, "04.001", "P" + i, "Pier shaft P" + i, 192, "m³");
+      }
+    }
+    set(done, "03.002", "P7", "Pile cap P7");
+    tasks[done].finish = "2026-12-19";
+    set(start, "04.001", "P8", "Pier shaft P8", 192, "m³");
+    set(start + 2, "04.001", "P7", "Pier shaft P7", 192, "m³");
+    set(start + 3, "03.002", "P8", "Pile cap P8");
+    tasks[start].starts = "2026-12-28";
+    tasks[start].finish = "2027-01-04";
+    for (let i = 1; i <= 4; i++)
+      set(start + 5 + i, "05.003", "G0" + i, "PSC girder G" + i + " casting");
+  }
+  const ms = milestones[+b];
+  ms.forEach(([code, title, contract_date, finish], k) =>
+    Object.assign(tasks[total - ms.length + k], {
+      code: p + ".MS-" + code,
+      title: "M-" + code + " " + title,
+      wbs_code: null,
+      starts: finish,
+      finish,
+      milestone: "M-" + code,
+      contract_date,
+      baseline_date: contract_date,
+    }),
+  );
+  // One driving chain across completed work, active work and the remaining programme.
+  const drive = [
+    ...Array.from({ length: critical - 6 }, (_, i) =>
+      Math.floor((i * done) / (critical - 6)),
+    ),
+    done + 1,
+    start + 4,
+    start + 14,
+    start + ahead,
+    total - ms.length - 1,
+    total - 1,
+  ];
+  const edges = [],
+    add = (i, j) => edges.push([tasks[i].code, tasks[j].code]);
+  for (let i = 1; i < drive.length; i++) {
+    const prev = tasks[drive[i - 1]],
+      next = tasks[drive[i]];
+    if (i === drive.length - 1) prev.finish = offset(last, -1);
+    else if (prev.state === "Done") prev.finish = offset(next.starts, -1);
+    add(drive[i - 1], drive[i]);
+  }
+  // Connect each work front to earlier operations, prioritising its WBS.
+  if (b) {
+    add(done, start + 2);
+    add(start + 3, start);
+    for (let i = 1; i <= 6; i++) {
+      add(i, 10 + i);
+      add(10 + i, 20 + i);
+    }
+  } else {
+    add(start, start + 12);
+    add(start + 1, start + 12);
+  }
+  const free = tasks.map((_, i) => i).filter((i) => !drive.includes(i));
+  const predecessors = free.map((i) =>
+    free
+      .filter((j) => tasks[j].finish < tasks[i].starts)
+      .sort(
+        (a, b) =>
+          Number(tasks[b].wbs_code === tasks[i].wbs_code) -
+            Number(tasks[a].wbs_code === tasks[i].wbs_code) ||
+          tasks[b].finish.localeCompare(tasks[a].finish),
+      ),
+  );
+  const target = b ? 262 : 341;
+  for (let k = 0; edges.length < target; k++) {
+    if (k >= total) throw Error("Insufficient schedule links");
+    for (const [pos, i] of free.entries()) {
+      const j = predecessors[pos][k];
+      if (
+        j != null &&
+        !edges.some(
+          ([from, to]) => from === tasks[j].code && to === tasks[i].code,
+        )
+      )
+        add(j, i);
+      if (edges.length === target) break;
+    }
+  }
+  const ids = service.generate(id, tasks, edges);
+  const members = tasks.flatMap((t, i) =>
+    t.starts >= "2026-12-21" && t.starts <= "2027-01-31" && !t.milestone
+      ? [ids[i]]
+      : [],
+  );
+  day("2026-12-18");
+  constraints[+b].forEach(([kind, title], i) => {
+    const request = b
+      ? null
+      : i === 1
+        ? {
+            wbsCode: p + ".04.002",
+            item: "TMT Fe550D · Reinforcement",
+            quantityMilli: 46800,
+            amountPaise: 14800000000,
+          }
+        : i === 2
+          ? {
+              wbsCode: p + ".05.007",
+              item: "APP waterproofing membrane 4 mm",
+              quantityMilli: 1850000,
+              amountPaise: 49580000,
+            }
+          : null;
+    service.constraint(
+      members[i],
+      kind,
+      title,
+      request ? "CLS:kavitha.n" : b ? "CLS:prasad.n" : "CLS:anitha.r",
+      "2026-12-21",
+      request,
+    );
+  });
+  return ids;
+}
+export function seedPlanRows(db, config = loadConfig(process.env)) {
+  if (!config.demo || !["test", "development"].includes(config.mode))
+    throw Error("Demo seeding disabled");
+  return atomic(db, () => {
+    let at = "2025-03-01T06:00:00Z";
+    const deps = withBudget(
+        withPlan({ db, config, clock: () => Date.parse(at) }),
+      ),
+      s = store(deps, { companyId: "CLS" }),
+      f = workflow(deps);
+    const changes = () => s.one("SELECT total_changes() n").n,
+      before = changes();
+    const projects = ["LVR-A", "NH44-B"];
+    const missing = projects.map(
+      (p) =>
+        !s.one(
+          "SELECT 1 FROM plan_documents WHERE company_id=? AND project_id=? AND kind='SCHEDULE' AND deleted_at IS NULL",
+          s.c,
+          p,
+        ),
+    );
+    if (!missing.some(Boolean)) return 0;
+    for (const [name, role, scope] of [
+      ["Ramya D", "CM", [projects[0]]],
+      ["Srikanth M", "CM", [projects[1]]],
+      ["Harish V", "COMMGR", projects],
+    ])
+      provision(db, {
+        company: s.c,
+        name,
+        role,
+        projects: scope,
+        password: config.password,
+        mobile: null,
+        login: name.toLowerCase().replace(" ", "."),
+      });
+    const user = (k) => s.person("CLS:" + k);
+    for (const kind of ["SCHEDULE", "BASELINE", "WEEKLY", "DELAY"])
+      f.activate(user("sridhar.v"), "PLAN_" + kind + ":2", "seed-plan-" + kind);
+    const day = (d) => {
+      at = d.includes("T") ? d : d + "T06:00:00Z";
+    };
+    const act = (doc, login, comment) =>
+      f.transition(
+        user(login),
+        doc.taskId,
+        "act",
+        {
+          action: comment ? "return" : "approve",
+          comment: comment || "Reviewed programme",
+        },
+        doc.taskId + "-decision",
+      );
+    const approve = (svc, id, people) =>
+      people.reduce((doc, login) => act(doc, login), svc.submit(id));
+    const control = "sravani.t",
+      finance = "lakshmi.v",
+      director = "mahesh.r";
+    function photos(a, id, caption, n, scene) {
+      for (let i = 1; i <= n; i++)
+        evidence(
+          deps,
+          a,
+          id,
+          caption,
+          readFileSync(
+            new URL(
+              "./plan-images/" + scene + "-" + i + ".png",
+              import.meta.url,
+            ),
+          ),
+          i,
+        );
+    }
+    const data = projects.map((p, j) => {
+      if (!missing[j]) return;
+      const b = !!j,
+        maker = user(b ? "prasad.n" : "anitha.r"),
+        pm = b ? "venkat.s" : "ramesh.p",
+        svc = planning(deps, maker, p);
+      const start = b ? "2025-06-15" : "2025-03-01",
+        end = milestones[j].at(-1)[2];
+      day(start);
+      const calendar = svc.calendar(
+        b ? "NH-44 6-day week with monsoon" : "Lakeview 6-day week",
+        [2025, 2026, 2027].flatMap((y) =>
+          ["01-26", "08-15", "10-02", b ? "11-01" : "06-02"].map(
+            (d) => y + "-" + d,
+          ),
+        ),
+      );
+      const id = svc.create(
+        "SCHEDULE",
+        b
+          ? "NH-44 Bridge Package programme"
+          : "Lakeview Residency master programme",
+        {
+          calendar,
+          edition: b ? 5 : 7,
+          dataDate: "2026-12-14",
+          from: "2026-12-21",
+          to: "2027-01-31",
+          owner: maker.name,
+        },
+      );
+      const ids = generate(p, b, s, svc, id, day);
+      approve(svc, id, [control, pm]);
+      const curve = [];
+      for (let k = 0; k <= (b ? 18 : 21); k++) {
+        const d = new Date(Date.UTC(2025, b ? 5 + k : 2 + k, 18))
+            .toISOString()
+            .slice(0, 10),
+          ratio = k / (b ? 18 : 21),
+          fraction = ratio * ratio * (3 - 2 * ratio);
+        curve.push({ day: d, bp: Math.round(fraction * (b ? 4620 : 6100)) });
+        svc.progress(id, d, Math.round(fraction * (b ? 3970 : 5940)));
+      }
+      day(b ? "2025-07-10" : "2025-03-25");
+      approve(
+        svc,
+        svc.create(
+          "BASELINE",
+          "Original",
+          { schedule: id, curve, revisionType: "ORIGINAL" },
+          end,
+          0,
+        ),
+        [control, pm, director],
+      );
+      return { p, maker, svc, ids, id, end, pm, curve };
+    });
+    for (const [j, r] of data.entries()) {
+      if (!r) continue;
+      const { svc, id, maker, pm, end, curve } = r;
+      day(j ? "2026-12-12" : "2026-11-06");
+      const base = svc.create(
+        "BASELINE",
+        j
+          ? "Monsoon flooding of the river at the bridge site, Aug to Sep 2026 (delay DL/00009)"
+          : "Tower B lift shaft core walls cast ahead of slab 11 so the lift contractor can start on 28 Dec",
+        {
+          schedule: id,
+          revisionType: j ? "EOT" : "RESEQUENCE",
+          days: j ? 45 : 0,
+          curve,
+        },
+        j ? "2028-02-14" : end,
+        1,
+      );
+      let task = svc.submit(base);
+      day(j ? "2026-12-13" : "2026-11-09");
+      task = act(task, control);
+      day(j ? "2026-12-15" : "2026-11-11");
+      task = act(task, pm);
+      if (!j) {
+        day("2026-11-14");
+        act(task, director);
+        continue;
+      }
+      day("2026-12-16");
+      act(
+        task,
+        finance,
+        "Show the LD saved and the site overhead cost of the 45 days",
+      );
+      const caption = "EOT request acknowledged";
+      evidence(deps, maker, base, caption, demoLetter(caption, r.p), 0);
+      photos(maker, base, "River flooding", 12, "flood");
+      day("2026-12-17");
+      svc.costImpact(base, 33, 43000000, 8600000000, 5100000000, 30.5);
+      task = act(svc.submit(base), control);
+      day("2026-12-18T04:10:00Z");
+      act(task, pm);
+      day("2026-11-30");
+      const delay = svc.create(
+        "DELAY",
+        "Monsoon flooding of the river at the bridge site",
+        {
+          schedule: id,
+          edition: 4,
+          from: "2026-08-12",
+          to: "2026-10-02",
+          days: 52,
+          impactDays: 45,
+          cause: "Weather",
+          responsibility: "Neutral",
+        },
+      );
+      for (const [i, name] of [
+        "Site diary - weather shutdown",
+        caption,
+      ].entries())
+        evidence(deps, maker, delay, name, demoLetter(name, r.p), -i);
+      photos(maker, delay, "Flood evidence", 12, "flood");
+      approve(svc, delay, [pm, finance, "harish.v"]);
+    }
+    for (const week of ["2026-12-07", "2026-12-14"])
+      for (const [j, r] of data.entries()) {
+        if (!r) continue;
+        const { svc, ids, pm } = r,
+          closed = week.endsWith("07");
+        if (!closed && !j) {
+          svc.number("WP", "reserved-100");
+          svc.number("WP", "reserved-101");
+        }
+        day(week);
+        const site = user(j ? "gopal.k" : "kiran.j");
+        const wp = svc.create("WEEKLY", "Weekly plan week of " + week, {
+          week,
+          closed,
+          recordedTo: closed ? "2026-12-13" : "2026-12-17",
+          owner: site.name,
+        });
+        const misses = closed
+          ? j
+            ? [
+                "Predecessor",
+                "Predecessor",
+                "Predecessor",
+                "Predecessor",
+                "Plant",
+                "Plant",
+                "Plant",
+              ]
+            : [
+                "Material",
+                "Material",
+                "Material",
+                "Material",
+                "Labour",
+                "Labour",
+                "Labour",
+                "Drawing",
+                "Drawing",
+              ]
+          : [];
+        svc.weekly(
+          wp,
+          ids.slice(0, j ? 24 : 50),
+          misses,
+          closed ? (j ? 17 : 41) : j ? 10 : 20,
+        );
+        approve(svc, wp, [j ? "srikanth.m" : "ramya.d", pm]);
+        if (closed && !j)
+          photos(site, wp, "Slab 10 Tower B cast 9 Dec 2026", 6, "slab");
+        if (!closed && j)
+          photos(site, wp, "Pile cap P7 reinforcement 16 Dec 2026", 4, "pier");
+      }
+    return changes() - before;
+  });
+}

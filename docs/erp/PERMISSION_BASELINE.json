@@ -751,6 +751,8 @@
     "PCMGR",
     "QS"
   ],
+  "plan.schedule.view": ["PLAN","PCMGR","PCE","CM","PM","SE","PD","DIR","COMMGR","ACCMGR"],
+  "plan.schedule.edit": ["PLAN","PCMGR"],
   "plan.schedule.create": [
     "PLAN"
   ],

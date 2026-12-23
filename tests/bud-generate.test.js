@@ -65,10 +65,11 @@ test("An unbudgeted baseline supports missing rates, fallback, safe draft writes
     url + "/phasing/generate",
     "POST",
     { ...project, method: "FROM_SCHEDULE" },
-    409,
+    200,
   );
   const phases = await maker(url + "/phasing");
   assert.equal(phases.reconciled, true);
+  assert.ok(phases.months.every((m) => m.profile === "FROM_SCHEDULE"));
   const line = (await maker(url)).margin.lines.find(
     (l) => l.id === d.margin.lines[0].id,
   );

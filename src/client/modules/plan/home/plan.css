@@ -1,0 +1,131 @@
+.planHome,
+.planHome * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.planHome :is(button, summary, input, select) {
+  white-space: normal;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+}
+.planHome summary {
+  cursor: pointer;
+  padding-block: var(--panel-inset);
+}
+.planHome header,
+.planActions,
+.planLine > button,
+.planBar {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+.planActions {
+  flex-wrap: wrap;
+}
+.planTiles,
+.planDesk {
+  display: grid;
+  gap: var(--panel-inset);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.planTiles button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: var(--panel-inset);
+  gap: 6px;
+}
+.planTiles strong,
+.planTiles b {
+  font-size: 1.15em;
+}
+.planTiles b {
+  display: none;
+}
+.planHome .latePlan {
+  color: var(--error);
+}
+.goodPlan {
+  color: var(--good);
+}
+.planDesk {
+  grid-template-columns: 3fr 2fr;
+  align-items: start;
+}
+.planLine > button {
+  width: 100%;
+  text-align: left;
+  padding: var(--panel-inset);
+}
+.planLine > button[aria-expanded="true"] {
+  background: var(--brand-primary-tint);
+}
+.planLine > button span:last-child {
+  text-align: right;
+}
+.planLine small {
+  display: block;
+  margin-top: 4px;
+}
+.planBar {
+  gap: 2px;
+}
+.planBar span {
+  height: 12px;
+  background: var(--brand-primary);
+}
+.planBar span:first-child {
+  background: var(--good);
+}
+.planBar span:last-child {
+  background: var(--bg-hover);
+}
+.planHome svg {
+  max-width: 100%;
+}
+.planHome .planFilters {
+  flex-wrap: nowrap;
+  overflow: auto;
+}
+.planFilters button {
+  flex: none;
+}
+@media (max-width: 840px) {
+  .planDesk {
+    grid-template-columns: 100%;
+  }
+  .planHome header {
+    display: grid;
+    grid-template-columns: 100%;
+  }
+  .planActions button {
+    flex: 1;
+  }
+  .planTiles {
+    gap: 4px;
+  }
+  .planTiles button {
+    padding: 6px;
+    font-size: 0.875em;
+  }
+  .planTiles strong {
+    display: none;
+  }
+  .planTiles b {
+    display: block;
+  }
+}
+@media (max-width: 374px) {
+  .planTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .planActions button.primary {
+    flex-basis: 100%;
+  }
+}

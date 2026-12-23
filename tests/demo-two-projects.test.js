@@ -117,7 +117,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues",272], // Includes budget and change series
+    ["core_number_issues",285], // Includes budget and change series
     ["mdm_items", 6420, 6433],
     ["mdm_work", 25],
     ["pay_statement_details", 100],

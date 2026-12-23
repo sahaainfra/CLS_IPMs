@@ -1,0 +1,400 @@
+import { can } from "../../platform/authz/index.js";
+import { isEnabled } from "../core/flags.js";
+import { issueNumber } from "../core/numbering/index.js";
+import { store, instant } from "../updates/store.js";
+import { check, valid } from "../eng/validators.js";
+import { workflow } from "../../platform/workflow/service.js";
+import { parseProjectId } from "../../platform/widgets/home.js";
+import { date } from "../hr/validators.js";
+import { gate } from "../bud/ledger.js";
+import { budgetScope } from "../bud/service.js";
+import { files } from "../core/files/service.js";
+export const view = "plan.schedule.view",
+  flag = "ff.plan.p1301";
+const series = { SCHEDULE: "SCH", BASELINE: "BL", WEEKLY: "WP", DELAY: "DL" };
+export function scope(deps, actor, projectId = "all", right = view) {
+  check(actor?.userId, 401, "Sign in required");
+  check(
+    isEnabled(deps.db, flag, deps.config.mode, actor.companyId),
+    404,
+    "Planning disabled",
+  );
+  parseProjectId(projectId);
+  const s = store(deps, actor);
+  const available = s
+    .all(
+      "SELECT code,name,end_date FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
+      s.c,
+    )
+    .filter((p) => can(actor, view, { projectId: p.code }));
+  const projects = available.filter(
+    (p) =>
+      (projectId === "all" || projectId === p.code) &&
+      can(actor, right, { projectId: p.code }),
+  );
+  check(projects.length, 403, "Planning access denied");
+  return { s, deps, actor, projectId, projects, available };
+}
+export const rows = (g, table) =>
+  g.s.all(
+    "SELECT * FROM plan_" +
+      table +
+      " WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+    g.s.c,
+    g.projectId,
+  );
+export function withPlan(deps) {
+  const visibility = (a, d) =>
+    d &&
+    isEnabled(deps.db, flag, deps.config.mode, a.companyId) &&
+    can(a, view, { projectId: d.project_id });
+  const resolvers = {};
+  for (const kind of Object.keys(series)) {
+    const chain = "PLAN_" + kind;
+    resolvers[chain] = {
+      chain,
+      canView(a, id, project) {
+        const d = store(deps, a).find("plan_documents", id);
+        return d?.kind === kind && project === d.project_id && visibility(a, d);
+      },
+      onDecision(a, instance) {
+        const s = store(deps, a),
+          d = s.find("plan_documents", instance.doc_id);
+        check(
+          d?.kind === kind &&
+            d.project_id === instance.project_id &&
+            visibility(a, d),
+          403,
+          "Wrong project",
+        );
+        if (d.state === instance.status) return;
+        if (kind === "BASELINE" && instance.status === "APPROVED") {
+          for (const r of rows(
+            { s, projectId: d.project_id },
+            "documents",
+          ).filter((x) => x.kind === kind && x.state === "APPROVED")) {
+            check(
+              r.baseline_no < d.baseline_no,
+              409,
+              "Newer baseline already approved",
+            );
+            s.save("plan_documents", { state: "SUPERSEDED" }, r);
+          }
+        }
+        s.save("plan_documents", { state: instance.status }, d);
+      },
+    };
+  }
+  return {
+    ...deps,
+    workflowResolvers: { ...deps.workflowResolvers, ...resolvers },
+    fileResolvers: {
+      ...deps.fileResolvers,
+      plan_documents(a, id) {
+        const d = store(deps, a).find("plan_documents", id);
+        if (!visibility(a, d)) return null;
+        const editable = ["DRAFT", "RETURNED"].includes(d.state);
+        return {
+          projectId: d.project_id,
+          canView: true,
+          canAttach:
+            (["WEEKLY", "DELAY"].includes(d.kind) ||
+              (d.kind === "BASELINE" && editable)) &&
+            can(a, "core.file.attach", { projectId: d.project_id }),
+          approved: !editable,
+          approvedKinds: ["PROOF"],
+          attachmentKinds: ["PROOF"],
+        };
+      },
+    },
+  };
+}
+export function protocol(g, d) {
+  return d.state === "DRAFT"
+    ? null
+    : workflow(g.deps).protocol(g.actor, {
+        docType: "PLAN_" + d.kind,
+        docId: d.id,
+      });
+}
+export function planning(deps, actor, projectId) {
+  const g = scope(deps, actor, projectId, "plan.schedule.create"),
+    { s } = g;
+  check(projectId !== "all", 422, "Choose project");
+  const save = (t, data) =>
+    s.save("plan_" + t, { project_id: projectId, ...data });
+  function number(series, key) {
+    return issueNumber(deps.db, {
+      companyId: s.c,
+      projectId,
+      actor,
+      series,
+      requestKey: key,
+      at: new Date(instant(deps)),
+    });
+  }
+  function create(
+    kind,
+    title,
+    payload,
+    finish_date = null,
+    baseline_no = null,
+  ) {
+    check(
+      Object.hasOwn(series, kind) &&
+        valid(title) &&
+        (!finish_date || date(finish_date)),
+      422,
+      "Invalid planning record",
+    );
+    if (kind === "BASELINE") {
+      const previous = rows(g, "documents").filter((x) => x.kind === kind);
+      check(
+        !previous.some((x) =>
+          ["SUBMITTED", "DRAFT", "RETURNED"].includes(x.state),
+        ) && baseline_no === previous.length,
+        409,
+        "Baseline already open",
+      );
+    }
+    const reference = number(
+      series[kind],
+      projectId + "-" + kind + "-" + title,
+    );
+    return save("documents", {
+      kind,
+      title,
+      reference,
+      state: "DRAFT",
+      finish_date,
+      baseline_no,
+      payload: JSON.stringify(payload),
+    });
+  }
+  function submit(id) {
+    const d = s.find("plan_documents", id);
+    check(
+      d && d.project_id === projectId && d.created_by === s.me,
+      403,
+      "Maker only",
+    );
+    const f = workflow(deps),
+      p = JSON.parse(d.payload);
+    if (d.state === "RETURNED")
+      return f.transition(
+        actor,
+        protocol(g, d).instanceId,
+        "resubmit",
+        {},
+        "again-" + id + "-" + d.version,
+      );
+    check(d.state === "DRAFT", 409, "Already submitted");
+    return f.submit(
+      actor,
+      {
+        docType: "PLAN_" + d.kind,
+        docId: id,
+        docNo: d.reference,
+        amount: 0,
+        projectId,
+        revisionType: p.revisionType,
+        impactDays: p.impactDays || 0,
+      },
+      "submit-" + id,
+    );
+  }
+  function calendar(name, holidays) {
+    check(holidays.every(date), 422, "Invalid holiday");
+    return save("calendars", {
+      name,
+      off_day: 0,
+      holidays: JSON.stringify(holidays),
+    });
+  }
+  function generate(schedule, activities, links) {
+    const doc = s.find("plan_documents", schedule);
+    check(
+      doc?.project_id === projectId &&
+        doc.kind === "SCHEDULE" &&
+        doc.state === "DRAFT",
+      409,
+      "Schedule locked",
+    );
+    const wbs = new Set(
+      s
+        .all(
+          "SELECT code FROM proj_wbs WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+          s.c,
+          projectId,
+        )
+        .map((x) => x.code),
+    );
+    const graph = new Map();
+    for (const a of activities) {
+      check(
+        !graph.has(a.code) &&
+          date(a.starts) &&
+          date(a.finish) &&
+          a.finish >= a.starts &&
+          (!a.wbs_code || wbs.has(a.wbs_code)),
+        422,
+        "Invalid activity " + a.code,
+      );
+      graph.set(a.code, { a, parents: [] });
+    }
+    for (const [from, to] of links) {
+      check(
+        graph.has(from) && graph.has(to) && from !== to,
+        422,
+        "Invalid dependency",
+      );
+      graph.get(to).parents.push(graph.get(from));
+      save("links", {
+        schedule_id: schedule,
+        predecessor: from,
+        successor: to,
+      });
+    }
+    // Longest-duration path in the finish-to-start dependency network.
+    function visit(node) {
+      if (node.days) return node.days;
+      check(!node.visiting, 422, "Circular dependency");
+      node.visiting = true;
+      const longest = Math.max(0, ...node.parents.map(visit));
+      node.previous = node.parents.find((p) => p.days === longest);
+      node.days =
+        longest +
+        1 +
+        (Date.parse(node.a.finish) - Date.parse(node.a.starts)) / 86400000;
+      return node.days;
+    }
+    const longest = Math.max(...Array.from(graph.values(), visit));
+    for (
+      let n = [...graph.values()].find((x) => x.days === longest);
+      n;
+      n = n.previous
+    )
+      n.critical = true;
+    const finish = activities
+      .map((a) => a.finish)
+      .sort()
+      .at(-1);
+    s.save("plan_documents", { finish_date: finish }, doc);
+    return Array.from(graph.values(), (n) =>
+      save("activities", {
+        schedule_id: schedule,
+        ...n.a,
+        critical: +!!n.critical,
+      }),
+    );
+  }
+  function constraint(activity_id, kind, title, owner, due, request) {
+    const a = s.find("plan_activities", activity_id);
+    check(
+      a?.project_id === projectId && date(due) && s.person(owner),
+      422,
+      "Invalid constraint",
+    );
+    const answer =
+      request &&
+      gate(budgetScope(deps, s.person(owner), projectId, "bud.check.use"), {
+        stage: "PLAN",
+        ...request,
+      });
+    return save("constraints", {
+      activity_id,
+      kind,
+      title,
+      owner,
+      due,
+      state: answer?.blocked ? "STOPPED" : "OPEN",
+      check_id: answer?.checkId || null,
+    });
+  }
+  function weekly(id, ids, reasons, done) {
+    check(
+      s.find("plan_documents", id)?.project_id === projectId &&
+        done + reasons.length <= ids.length,
+      422,
+      "Invalid weekly plan",
+    );
+    ids.forEach((activity_id, i) => {
+      check(
+        s.find("plan_activities", activity_id)?.project_id === projectId,
+        422,
+        "Outside project",
+      );
+      save("commitments", {
+        weekly_id: id,
+        activity_id,
+        done: +(i < done),
+        miss: reasons[i - done] || null,
+      });
+    });
+  }
+  function progress(schedule_id, day, actual_bp) {
+    check(
+      s.find("plan_documents", schedule_id)?.project_id === projectId &&
+        date(day) &&
+        Number.isInteger(actual_bp) &&
+        actual_bp >= 0 &&
+        actual_bp <= 10000,
+      422,
+      "Invalid progress",
+    );
+    save("progress", { schedule_id, day, actual_bp });
+  }
+  function costImpact(id, days, rate, cap, overheads, months) {
+    const d = s.find("plan_documents", id);
+    check(
+      d?.state === "RETURNED" &&
+        d.created_by === s.me &&
+        d.project_id === projectId,
+      409,
+      "Return required",
+    );
+    const payload = JSON.parse(d.payload);
+    payload.savedPaise = Math.min(days * rate, cap);
+    payload.overheadPaise = Math.round(
+      (overheads * payload.days) / 30 / months,
+    );
+    s.save("plan_documents", { payload: JSON.stringify(payload) }, d);
+  }
+  return {
+    create,
+    submit,
+    calendar,
+    generate,
+    constraint,
+    weekly,
+    progress,
+    number,
+    costImpact,
+  };
+}
+export function evidence(deps, a, entityId, caption, bytes, index) {
+  const d = store(deps, a).find("plan_documents", entityId);
+  const f = files(deps),
+    pdf = index <= 0,
+    key = entityId + "-" + caption + "-" + index;
+  const file = f[pdf ? "generatedPdf" : "generatedSitePhoto"](
+    a,
+    {
+      projectId: d.project_id,
+      name: pdf ? caption + ".pdf" : "site-" + index + ".png",
+    },
+    bytes,
+    key,
+  );
+  f.attach(
+    a,
+    {
+      entityType: "plan_documents",
+      entityId,
+      fileId: file.id,
+      caption,
+      kind: "PROOF",
+    },
+    key + "-attach",
+  );
+}

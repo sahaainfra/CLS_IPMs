@@ -65,6 +65,8 @@ everySize("record files", async (page, width) => {
   await sheet.getByLabel("Caption").fill("Aggregate delivery");
   await expect(sheet.locator("img")).toBeVisible();
   await check("capture");
+  // Let the initial record and thumbnail requests finish before simulating a lost connection.
+  await page.waitForLoadState("networkidle");
   await page.context().setOffline(true);
   await click("Save proof");
   await expect(view.locator(".proofQueue")).toContainText("Waiting to send");

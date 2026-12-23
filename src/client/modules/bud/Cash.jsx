@@ -239,9 +239,18 @@ function Phase({ data, d, ctx }) {
           )}
         </>
       )}
-      <button disabled>
-        Phasing from the schedule comes with Planning (Step 13)
-      </button>
+      {can && ctx.hasPath("/plan/home") && (
+        <button
+          onClick={() =>
+            ctx.write("budgets/" + d.id + "/phasing/generate", {
+              method: "FROM_SCHEDULE",
+              version: d.version,
+            })
+          }
+        >
+          Phase from approved schedule
+        </button>
+      )}
     </section>
   );
 }

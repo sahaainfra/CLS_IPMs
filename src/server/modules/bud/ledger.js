@@ -93,6 +93,7 @@ export function ledger(g, q = {}) {
     rmc: ["PLANT_CONCRETE"],
     est: null,
     proj: null,
+    plan: null,
   };
   if (q.module)
     check(Object.hasOwn(categories, q.module), 422, "Choose a module");
@@ -307,7 +308,7 @@ export function gate(g, b, transfer = false) {
     open: open && { id: open.id, revision: open.revision, state: open.state },
     canAmend: can(g.actor, "bud.budget.amend", { projectId: g.projectId }),
   };
-  g.s.save("bud_checks", {
+  answer.checkId = g.s.save("bud_checks", {
     project_id: g.projectId,
     stage,
     wbs_code: a.wbsCode,

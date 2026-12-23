@@ -248,6 +248,12 @@ export function files(deps) {
     const info=descriptor({...input,purpose:"METER",mime:"image/png",size:buffer.length}),sha256=digest(buffer)
     return persist(actor,info,buffer,key,null,sha256,digest(JSON.stringify([info,sha256])),{facts:reconcile(info.meta,null),preview:buffer,thumb:buffer})
   }
+  function generatedSitePhoto(actor,input,buffer,key){
+    check(config.demo && ["test","development"].includes(config.mode)&&!scanFile&&buffer.toString("ascii",1,4)==="PNG",422,"Expected site fixture");
+    keyRequired(key);
+    const info=descriptor({...input,purpose:"OTHER",mime:"image/png",size:buffer.length}),sha256=digest(buffer);
+    return persist(actor,info,buffer,key,null,sha256,digest(JSON.stringify([info,sha256])),{facts:reconcile(info.meta,null),preview:buffer,thumb:buffer})
+  }
   function generatedPdf(actor,input,buffer,key){
     check(config.demo && ["test","development"].includes(config.mode)&&!scanFile&&buffer.toString("ascii",0,5)==="%PDF-"&&buffer.toString("ascii").trimEnd().endsWith("%%EOF"),422,"Expected a generated demo PDF");
     keyRequired(key);
@@ -778,7 +784,7 @@ export function files(deps) {
         projectId,
       ).filter((f) => canRead(actor, f));
     },
-    generatedMeter,generatedPdf,upload,
+    generatedSitePhoto,generatedMeter,generatedPdf,upload,
     get,
     download,
     begin,
