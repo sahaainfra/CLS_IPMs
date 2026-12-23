@@ -112,4 +112,4 @@ The activity template uses the selected project WBS in code order and an entered
 - The focused Planning suite passed 12 cases across mobile, tablet and desktop, including the additional three draft edit and PDF/Excel download cases registered after the full browser run began.
 - The page checks used 360, 390, 768 and 1280 px, normal and XL text, noOverflow and bigEnough. The 24 linked PNGs were checked for their requested widths.
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
