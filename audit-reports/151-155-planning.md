@@ -134,4 +134,4 @@ Migration `20261224140000_planning_delivery` adds the delivery tables, menu entr
 | Site photos | [Phone](fresh-ui/13-plan/photos-360.png) | [Desktop](fresh-ui/13-plan/photos-1280.png) |
 | Milestone report | [Phone](fresh-ui/13-plan/reports-360.png) | [Desktop](fresh-ui/13-plan/reports-1280.png) |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
