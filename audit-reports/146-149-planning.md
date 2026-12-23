@@ -188,4 +188,4 @@ The previous shell entries for weekly work and milestones lacked dedicated works
 | `tests/plan-wbs-code.test.js` | Checks the mask, weighted progress, budgets, BOQ and duplicate generation. |
 | `tests/proj-reports.test.js` | Confirms an authorised payment change reaches both reports and leaves the contract amount intact. |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
