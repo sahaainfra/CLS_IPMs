@@ -62,12 +62,12 @@ export async function checkTargets(targets, note = "Control size") {
         ].join(","),
       );
       const figure = el.matches(
-        ":is(.stats,.planTiles,.reportTiles,.opsMetrics,.priceTiles)>button",
+        ":is(.stats,.planTiles,.reportTiles,.riskMetrics,.opsMetrics,.priceTiles)>button",
       );
       const control =
         el.matches("button,select,input,summary,[role=button],a[href]") &&
         !el.matches(
-          "button:has(img),input:is([type=radio],[type=checkbox],[type=file]),.target,.projectCard",
+          "button:has(img),a[href]:has(img),input:is([type=radio],[type=checkbox],[type=file]),.target,.projectCard",
         ) &&
         !el.closest(
           ".bottom,.updates .tiles,.proofGrid,.quickGrid,.links,.profile,.projectCards,.mediaBubble,.photoField,.scanField,.pickers,.scanBox",

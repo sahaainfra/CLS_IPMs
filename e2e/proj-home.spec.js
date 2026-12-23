@@ -144,7 +144,7 @@ everySize("Projects dashboard", async (page, w) => {
     "Still held 0",
   );
   await page.goto(home);
-  if(w<768)await h.locator(".pageHeader .sheetToggle").click();
+  await h.locator(".pageHeader .sheetToggle").click();
   await h.getByRole("button", { name: "Risks" }).click();
   await expect(
     page.locator(".projPage .workRow").filter({ hasText: "R-04" }),

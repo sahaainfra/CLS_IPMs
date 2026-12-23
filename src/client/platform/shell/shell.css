@@ -1012,7 +1012,14 @@ body:has(dialog[open]) {
   }
   .frame
     .content
-    :is(.stats, .planTiles, .priceTiles, .opsMetrics, .reportTiles)
+    :is(
+      .stats,
+      .planTiles,
+      .priceTiles,
+      .opsMetrics,
+      .riskMetrics,
+      .reportTiles
+    )
     button {
     min-height: var(--figure-height);
   }
@@ -1048,6 +1055,7 @@ body:has(dialog[open]) {
       .priceTiles button,
       .opsMetrics button,
       .reportTiles button,
+      .riskMetrics button,
       .rmcTruck,
       .rmcMachines button,
       .typeStrip > button,
@@ -1136,7 +1144,7 @@ body:has(dialog[open]) {
 }
 .frame
   .content
-  :is(.opsMetrics, .reportTiles, .planTiles, .priceTiles)
+  :is(.opsMetrics, .riskMetrics, .reportTiles, .planTiles, .priceTiles)
   > button {
   min-height: var(--figure-height);
   padding-block: 2px;
