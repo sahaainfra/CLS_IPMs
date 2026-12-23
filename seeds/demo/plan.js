@@ -142,6 +142,16 @@ function generate(p, b, s, service, id, day) {
     });
   }
   if (!b) {
+    set(done - 1, "03.004", "TB-S10", "Slab 10 casting · Tower B", 412, "m³");
+    for (const n of [13, 14])
+      set(
+        start + n,
+        "04.002",
+        "TB-S" + n,
+        "TMT in slab " + n + " · Tower B",
+        15.6,
+        "MT",
+      );
     set(start, "03.004", "TB-S11", "Slab 11 casting · Tower B", 412, "m³");
     set(start + 1, "04.002", "TB-S12", "TMT in slab 12 · Tower B", 15.6, "MT");
     set(start + 2, "05.007", "APP", "APP waterproofing membrane", 1850, "m²");
@@ -276,7 +286,116 @@ function generate(p, b, s, service, id, day) {
   });
   return ids;
 }
+import { resource } from "../../src/server/modules/plan/material.js";
+function deliveries(s, deps) {
+  // Earlier demo programmes had only one reinforcement activity. Preserve
+  // the signed programme and allocate the full delivery to that task.
+  const task = (code) =>
+    s.one(
+      `SELECT a.* FROM plan_activities a JOIN plan_documents d ON a.schedule_id=d.id AND a.company_id=d.company_id
+ WHERE a.company_id=? AND a.code=? AND a.deleted_at IS NULL AND d.deleted_at IS NULL
+ AND d.title IN ('Lakeview Residency master programme','NH-44 Bridge Package programme')`,
+      s.c,
+      code,
+    );
+  const floors = task("LVR-A.04.002-TB-S13") ? [12, 13, 14] : [12];
+
+  for (const [code, item, qty, unit, reservedMilli] of [
+    [
+      "LVR-A.03.004-TB-S11",
+      "Concrete M30 from own plant BP-1",
+      412,
+      "m³",
+      17352800,
+    ],
+    ...floors.map((n) => [
+      "LVR-A.04.002-TB-S" + n,
+      "TMT Fe550D · Reinforcement",
+      46.8 / floors.length,
+      "MT",
+      2118000,
+    ]),
+    ["LVR-A.05.007-APP", "APP waterproofing membrane 4 mm", 1850, "m²"],
+    ...[7, 8].map((n) => [
+      "NH44-B.04.001-P" + n,
+      "04.01 RCC M35 in pier shafts",
+      192,
+      "m³",
+    ]),
+    ...[1, 2, 3, 4].map((n) => [
+      "NH44-B.05.003-G0" + n,
+      "05.03 PSC girders M45, 40 m span",
+      1,
+      "no.",
+    ]),
+  ]) {
+    const a = task(code);
+    if (!a || s.one("SELECT id FROM plan_resources WHERE activity_id=?", a.id))
+      continue;
+    const actor = s.person(a.created_by);
+    resource(
+      { s: store(deps, actor), deps, actor, projectId: a.project_id },
+      a.id,
+      {
+        kind: "Material",
+        item,
+        quantityMilli: Math.round(qty * 1000),
+        unit,
+        reservedMilli,
+        deliveryMonth: "2027-01",
+        draft: true,
+      },
+      true,
+    );
+  }
+  // Only upgrade the original synthetic proof set. Do not touch site uploads.
+  for (const [ref, caption, activity_code, day, purpose] of [
+    [
+      "WP/00098",
+      "Slab 10 Tower B cast 9 Dec 2026",
+      "LVR-A.03.004-TB-S10",
+      "2026-12-09",
+      "PROGRESS",
+    ],
+    [
+      "WP/00103",
+      "Pile cap P7 reinforcement 16 Dec 2026",
+      "NH44-B.03.002-P7",
+      "2026-12-16",
+      "PROGRESS",
+    ],
+    ["DL/00009", "Flood evidence", "NH44-B.04.001-P7", "2026-08-18", "DELAY"],
+    ["BL/00004", "River flooding", "NH44-B.04.001-P7", "2026-08-18", "DELAY"],
+  ]) {
+    for (const r of s.all(
+      `SELECT m.*,l.id link_id FROM core_file_meta m JOIN core_record_files l ON m.file_id=l.file_id AND m.company_id=l.company_id
+ JOIN plan_documents d ON l.entity_id=d.id AND d.company_id=l.company_id JOIN core_files f ON f.id=m.file_id
+ WHERE m.company_id=? AND m.purpose='OTHER' AND m.activity_code IS NULL AND l.entity_type='plan_documents' AND d.reference=? AND l.caption=? AND f.name LIKE 'site-%.png' AND m.deleted_at IS NULL AND l.deleted_at IS NULL`,
+      s.c,
+      ref,
+      caption,
+    )) {
+      const writer = store(deps, s.person(r.created_by));
+      writer.save(
+        "core_file_meta",
+        { activity_code, taken_at: day + "T05:30:00.000Z", purpose },
+        r,
+      );
+      writer.save(
+        "core_record_files",
+        { caption: activity_code + " · " + caption },
+        writer.find("core_record_files", r.link_id),
+      );
+    }
+  }
+}
 export function seedPlanRows(db, config = loadConfig(process.env)) {
+  return seedPlanning(db, config, false);
+}
+export function setupPlanning(db, config) {
+  return seedPlanning(db, config, true);
+}
+function seedPlanning(db, config, setupOnly) {
   if (!config.demo || !["test", "development"].includes(config.mode))
     throw Error("Demo seeding disabled");
   return atomic(db, () => {
@@ -489,6 +608,7 @@ export function seedPlanRows(db, config = loadConfig(process.env)) {
         references[i],
       );
     });
+    deliveries(s, deps);
     if (!missing.some(Boolean) && !upgrade.size) return changes() - before;
     for (const [name, role, scope] of [
       ["Ramya D", "CM", [projects[0]]],
@@ -507,6 +627,7 @@ export function seedPlanRows(db, config = loadConfig(process.env)) {
     const user = (k) => s.person("CLS:" + k);
     for (const kind of ["SCHEDULE", "BASELINE", "WEEKLY", "DELAY"])
       f.activate(user("sridhar.v"), "PLAN_" + kind + ":2", "seed-plan-" + kind);
+    if (setupOnly) return changes() - before;
     const day = (d) => {
       at = d.includes("T") ? d : d + "T06:00:00Z";
     };
@@ -527,6 +648,17 @@ export function seedPlanRows(db, config = loadConfig(process.env)) {
       finance = "lakshmi.v",
       director = "mahesh.r";
     function photos(a, id, caption, n, scene) {
+      const activityCode = {
+        slab: "LVR-A.03.004-TB-S10",
+        pier: "NH44-B.03.002-P7",
+        flood: "NH44-B.04.001-P7",
+      }[scene];
+      const day = {
+        slab: "2026-12-09",
+        pier: "2026-12-16",
+        flood: "2026-08-18",
+      }[scene];
+      caption = activityCode + " · " + caption;
       for (let i = 1; i <= n; i++)
         evidence(
           deps,
@@ -540,6 +672,11 @@ export function seedPlanRows(db, config = loadConfig(process.env)) {
             ),
           ),
           i,
+          {
+            activityCode,
+            purpose: scene === "flood" ? "DELAY" : "PROGRESS",
+            takenAt: day + "T05:" + String(10 + i) + ":00.000Z",
+          },
         );
     }
     const data = projects.map((p, j) => {
@@ -786,6 +923,7 @@ export function seedPlanRows(db, config = loadConfig(process.env)) {
         if (!closed && j)
           photos(site, wp, "Pile cap P7 reinforcement 16 Dec 2026", 4, "pier");
       }
+    deliveries(s, deps);
     return changes() - before;
   });
 }

@@ -1,10 +1,12 @@
 import {
+  delayContext,
   syncBaseline,
   submission,
   visible,
   kinds,
   nextBaselineNo,
 } from "./revisions.js";
+import { materialResolver } from "./material.js";
 import { budgetScope } from "../bud/service.js";
 import { network } from "./network.js";
 import { can } from "../../platform/authz/index.js";
@@ -79,10 +81,23 @@ export function withPlan(deps) {
           deps.config.mode,
           a.companyId,
         )));
-  const resolvers = {};
+  const resolvers = { PLAN_MATERIAL: materialResolver(deps) };
   for (const kind of Object.keys(series)) {
     const chain = "PLAN_" + kind;
+    const delay = (actor, id) => {
+      const s = store(deps, actor),
+        doc = s.find("plan_documents", id);
+      check(
+        doc?.kind === "DELAY" && visibility(actor, doc),
+        403,
+        "Cannot read delay",
+      );
+      return delayContext({ deps, s, actor, projectId: doc.project_id }, doc);
+    };
     resolvers[chain] = {
+      ...(kind === "DELAY"
+        ? { delayContext: delay, resubmitContext: (a, d) => delay(a, d.doc_id) }
+        : {}),
       chain,
       canView(a, id, project) {
         const d = store(deps, a).find("plan_documents", id);
@@ -148,6 +163,27 @@ export function withPlan(deps) {
     workflowResolvers: { ...deps.workflowResolvers, ...resolvers },
     fileResolvers: {
       ...deps.fileResolvers,
+      ...Object.fromEntries(
+        ["plan_activities", "plan_constraints"].map((table) => [
+          table,
+          (a, id) => {
+            const r = store(deps, a).find(table, id);
+            if (!r || !visibility(a, r)) return null;
+            const projectId = r.project_id;
+            const right =
+              table === "plan_constraints" ? "plan.constraint.view" : view;
+            if (!can(a, right, { projectId })) return null;
+            return {
+              projectId,
+              canView: true,
+              canAttach: can(a, "core.file.attach", { projectId }),
+              approved: true,
+              attachmentKinds: ["PROOF"],
+              approvedKinds: ["PROOF"],
+            };
+          },
+        ]),
+      ),
       plan_commitments(a, id) {
         const s = store(deps, a),
           line = s.find("plan_commitments", id),
@@ -160,7 +196,7 @@ export function withPlan(deps) {
           canView: true,
           canAttach:
             d.state === "APPROVED" &&
-            !JSON.parse(d.payload).closed &&
+            (!JSON.parse(d.payload).closed || line.done === 1) &&
             can(a, "plan.weekly_plan.record", { projectId }),
           approved: true,
           attachmentKinds: ["PROGRESS"],
@@ -175,9 +211,18 @@ export function withPlan(deps) {
           projectId: d.project_id,
           canView: true,
           canAttach:
-            (["WEEKLY", "DELAY"].includes(d.kind) ||
+            ((["WEEKLY", "DELAY", "SCHEDULE"].includes(d.kind) &&
+              !["CANCELLED", "SUPERSEDED"].includes(d.state)) ||
               (d.kind === "BASELINE" &&
                 (d.state === "APPROVED" ||
+                  (d.state === "SUBMITTED" &&
+                    protocol(
+                      {
+                        deps: { ...deps, workflowResolvers: resolvers },
+                        actor: a,
+                      },
+                      d,
+                    )?.canAct.includes("return")) ||
                   (editable &&
                     d.created_by === a.userId &&
                     can(a, "plan.baseline.create", {
@@ -470,7 +515,7 @@ export function planning(
       ),
   };
 }
-export function evidence(deps, a, entityId, caption, bytes, index) {
+export function evidence(deps, a, entityId, caption, bytes, index, facts = {}) {
   const d = store(deps, a).find("plan_documents", entityId);
   const f = files(deps),
     pdf = index <= 0,
@@ -479,6 +524,7 @@ export function evidence(deps, a, entityId, caption, bytes, index) {
     a,
     {
       projectId: d.project_id,
+      ...facts,
       name: pdf ? caption + ".pdf" : "site-" + index + ".png",
     },
     bytes,

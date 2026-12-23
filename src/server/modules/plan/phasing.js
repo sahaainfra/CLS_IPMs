@@ -1,3 +1,4 @@
+import { loading } from "./material.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
@@ -44,6 +45,21 @@ export function scheduleWeights(g, months) {
     409,
     "No approved schedule in this period",
   );
-  return (code) =>
-    weights.get(code)?.some(Boolean) ? weights.get(code) : weights.get("all");
+  const schedule = g.s.one(
+    "SELECT id FROM plan_documents WHERE company_id=? AND project_id=? AND state='APPROVED' AND kind='SCHEDULE' AND deleted_at IS NULL",
+    g.s.c,
+    g.projectId,
+  );
+  const resources = loading(g, schedule.id).rows;
+  return (code, item) => {
+    const allocation = months.map((m) =>
+      resources
+        .filter((r) => r.month === m && r.wbsCode === code && r.item === item)
+        .reduce((n, r) => n + r.amountPaise, 0),
+    );
+    if (allocation.some(Boolean)) return allocation;
+    return weights.get(code)?.some(Boolean)
+      ? weights.get(code)
+      : weights.get("all");
+  };
 }

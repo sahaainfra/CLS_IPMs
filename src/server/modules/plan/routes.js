@@ -27,6 +27,7 @@ import {
   summary,
   writeForecast,
 } from "./milestones.js";
+import { loading } from "./material.js";
 import { fieldRead, fieldWrite, constraints } from "./field.js";
 export const fieldRoutes = [
   ["get", "/plan/schedules/:id/activities", "plan.schedule.view"],
@@ -459,6 +460,24 @@ export function writePage(g, path, b, right) {
             unit: t.unit,
           }
         : null;
+    if (request && b.materialMonth) {
+      check(allowed(g, "plan.resource.view"), 403, "Resource access required");
+      const line = loading(g, t.schedule_id).rows.find(
+        (r) =>
+          r.kind === "Material" &&
+          r.ids.includes(t.id) &&
+          r.item === request.item &&
+          r.month === b.materialMonth,
+      );
+      check(line?.gate.blocked, 409, "Refresh the material gate");
+      Object.assign(request, {
+        fromMonth: b.materialMonth,
+        quantityMilli: line.quantityMilli + line.reservedMilli,
+        reservedMilli: line.reservedMilli,
+        amountPaise: line.amountPaise,
+        unit: line.unit,
+      });
+    }
     return { id: svc.constraint(t.id, b.kind, b.title, s.me, b.due, request) };
   }
   if (path.startsWith("constraints/")) {

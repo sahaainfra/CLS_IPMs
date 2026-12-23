@@ -1,4 +1,8 @@
-import { frozen, visible as baselineVisible } from "./revisions.js";
+import {
+  financeCard,
+  frozen,
+  visible as baselineVisible,
+} from "./revisions.js";
 import { offset } from "../updates/store.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { can } from "../../platform/authz/index.js";
@@ -86,6 +90,31 @@ function projectData(g, p) {
       link: "/plan/home?" + new URLSearchParams({ id, project }),
       ...more,
     });
+  for (const d of docs.filter(
+    (d) => d.created_by === g.s.me && d.state === "RETURNED" && visible(d.kind),
+  )) {
+    const path = {
+      BASELINE: "baselines",
+      SCHEDULE: "schedules",
+      WEEKLY: "weekly",
+      DELAY: "delays",
+    }[d.kind];
+    add(
+      d.id,
+      "Sent back to you · " + d.title,
+      d.reference,
+      "Waiting",
+      "Sent back to you",
+      d.updated_at.slice(0, 10),
+      g.actor.name,
+      1,
+      {
+        kind: d.kind,
+        protocol: protocol(g, d),
+        link: "/plan/" + path + "?project=" + project,
+      },
+    );
+  }
   for (const d of waiting) {
     const details = JSON.parse(d.payload),
       flow = protocol(g, d),
@@ -108,7 +137,12 @@ function projectData(g, p) {
       w.dueBy?.slice(0, 10),
       w.names.join(", "),
       2,
-      { kind: d.kind, protocol: flow, reason: d.title },
+      {
+        kind: d.kind,
+        protocol: flow,
+        finance: financeCard(g, flow),
+        reason: d.title,
+      },
     );
   }
   for (const a of milestones.filter((x) => x.days > 0))
@@ -169,7 +203,8 @@ function projectData(g, p) {
     can(g.actor, "bud.budget.view", { projectId: project }) &&
     isEnabled(g.deps.db, "ff.bud.p1201", g.deps.config.mode, g.s.c);
   const budget = allowed ? current(g) : null;
-  const diff = days(schedule.finish_date, p.end_date);
+  const comparisonDate = base?.finish_date || p.end_date;
+  const diff = days(schedule.finish_date, comparisonDate);
   const curve = base ? JSON.parse(base.payload).curve : [];
   const actuals = rows(g, "progress")
     .filter((x) => x.schedule_id === schedule.id)
@@ -180,6 +215,7 @@ function projectData(g, p) {
     work,
     forecast: schedule.finish_date,
     contract: p.end_date,
+    comparisonDate,
     days: diff,
     word: diff > 0 ? "Late" : "On time",
     baseline: base?.baseline_no,
@@ -249,7 +285,7 @@ export function planHome(deps, actor, projectId = "all", launch = false) {
             {
               key: "finish",
               formula:
-                "Forecast against contract completion, or number of projects late",
+                "Forecast against baseline or contract completion, or number of projects late",
               days: groups.length === 1 ? groups[0].days : null,
               value: groups.length === 1 ? groups[0].forecast : late,
               word: late ? "Late" : "On time",

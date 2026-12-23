@@ -972,6 +972,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           {modal === "Projects" && controls}
           {modal === camera && (
             <ScanPhotoSheet
+              progress={hasPath("/plan/photos") ? ()=>go("/plan/photos","All","",project) : undefined}
               t={text}
               openPage={() => go("/field/scan")}
               access={access}

@@ -1,6 +1,7 @@
 import { can } from "../../platform/authz/index.js";
 import { on } from "../../platform/events/index.js";
 import { isEnabled } from "../core/flags.js";
+import { financeCard } from "./revisions.js";
 import { current } from "../bud/service.js";
 import { gate } from "../bud/ledger.js";
 import { check, valid } from "../eng/validators.js";
@@ -87,7 +88,10 @@ export function constraints(g, labels) {
           ? detail.result + " · " + detail.reference
           : (c.state === "STOPPED" ? "Stopped: budget" : detail.result) +
             ", " +
-            qty(detail.requestedQty) +
+            qty(
+              detail.requestedQty -
+                (detail.request.fromMonth ? detail.request.reservedMilli : 0),
+            ) +
             " asked, " +
             qty(detail.quantityLeft - (detail.request.reservedMilli || 0)) +
             " left in " +
@@ -255,6 +259,7 @@ export function fieldRead(g, path, q, labels) {
         label: labels[d.state],
         maker: d.created_by === g.s.me,
         protocol: protocol(g, d),
+        finance: financeCard(g, protocol(g, d)),
         evidence: g.s.one(
           "SELECT count(*) n FROM core_record_files WHERE company_id=? AND entity_type='plan_documents' AND entity_id=? AND deleted_at IS NULL",
           g.s.c,

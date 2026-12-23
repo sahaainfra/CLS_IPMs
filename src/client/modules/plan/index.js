@@ -22,3 +22,18 @@ planPages.push(
     Page: Register,
   })),
 );
+const Delivery = lazy(() => import("./Delivery"));
+for (const [key, label] of [
+  ["material-plan", "Material plan"],
+  ["photos", "Site photos"],
+  ["reports", "Planning reports"],
+])
+  planPages.push({
+    path: "/plan/" + key,
+    label,
+    permission:
+      key === "material-plan" ? "plan.resource.view" : "plan.schedule.view",
+    flag: "ff.plan.p1301",
+    icon: "erp.group.projects",
+    Page: Delivery,
+  });

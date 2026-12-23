@@ -78,6 +78,7 @@ export function CodeScanner({ receive, t = (label) => label }) {
   );
 }
 export function ScanPhotoSheet({
+  progress = undefined,
   access = [],
   attach = undefined,
   scan = undefined,
@@ -105,6 +106,7 @@ export function ScanPhotoSheet({
   return (
     <>
       <div className="pickers">
+        {progress && <button onClick={progress}>Progress photo</button>}
         <PhotoPicker
           label={t("Take photo")}
           language={actor?.language}

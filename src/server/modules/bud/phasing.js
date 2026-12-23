@@ -293,7 +293,7 @@ export function phaseBudget(g, d, b, lineId = null) {
               )[l.id] || 0,
           )
       : weights
-        ? distribute(l.amount_paise, weights(l.wbs_code))
+        ? distribute(l.amount_paise, weights(l.wbs_code,l.resource))
         : spread(l.amount_paise, dates.length, profile);
     check(sum(values) === l.amount_paise, 422, "Line total must match");
     allocations[l.id] = values;

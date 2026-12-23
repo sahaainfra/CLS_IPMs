@@ -13,7 +13,24 @@ import { scope, rows, view } from "./service.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { replay } from "../../platform/http/idempotency.js";
+import { can } from "../../platform/authz/index.js";
+import { isEnabled } from "../core/flags.js";
+import { material, resource } from "./material.js";
+import { planReport } from "./reports.js";
+const resources = "plan.resource.view";
+const extras = [
+  ["get", "/plan/material-plan", resources],
+  ["post", "/plan/material-plan", "plan.schedule.edit"],
+  ["get", "/plan/activities/:id/resources", resources],
+  ["put", "/plan/activities/:id/resources", "plan.schedule.edit"],
+  ["get", "/plan/schedules/:id/loading", resources],
+  ["get", "/plan/schedules/:id/print", "plan.schedule.print"],
+  ["get", "/plan/reports", view],
+  ["get", "/plan/reports/:key", view],
+  ["get", "/plan/photos", "core.file.view"],
+];
 export const planRoutes = [
+  ...extras,
   ...["home", "dependencies", "progress"].map((name) => [
     "get",
     "/plan/" + name,
@@ -29,6 +46,9 @@ export const plan = {
   code: "plan",
   routePrefix: "/plan",
   tables: [
+    "resources",
+    "material_plans",
+    "material_lines",
     "code_masks",
     "lookaheads",
     "documents",
@@ -65,7 +85,7 @@ export const plan = {
         }
         if (req.params.id && project == null && actor?.userId) {
           const sql =
-            method === "get"
+            method === "get" && !path.includes("activities/:id")
               ? "SELECT project_id FROM plan_documents WHERE company_id=? AND id=? AND kind='SCHEDULE' AND deleted_at IS NULL"
               : "SELECT project_id FROM plan_activities WHERE company_id=? AND id=? AND deleted_at IS NULL";
           project = deps.db
@@ -81,6 +101,79 @@ export const plan = {
           );
         const g = scope(deps, actor, project, right);
         const name = path.slice(6);
+        if (extras.some((x) => x[1] === path)) {
+          const q = method === "get" ? query : body;
+          const run = () => {
+            if (
+              name === "reports" ||
+              name === "reports/:key" ||
+              name.endsWith("/print")
+            )
+              return planReport(
+                deps,
+                actor,
+                req.params.id ? "programme" : req.params.key,
+                {
+                  ...q,
+                  projectId: project,
+                  ...(req.params.id ? { scheduleId: req.params.id } : {}),
+                },
+              );
+            if (name === "photos") {
+              const schedules = rows(g, "documents");
+              const live = schedules.find(
+                (d) => d.kind === "SCHEDULE" && d.state === "APPROVED",
+              );
+              const weekly =
+                can(actor, "plan.weekly_plan.view", { projectId: project }) &&
+                isEnabled(deps.db, "ff.plan.p1304", deps.config.mode, g.s.c) &&
+                schedules
+                  .filter(
+                    (d) =>
+                      d.kind === "WEEKLY" &&
+                      d.state === "APPROVED" &&
+                      !JSON.parse(d.payload).closed,
+                  )
+                  .sort((x, y) => y.created_at.localeCompare(x.created_at))[0];
+              const tasks = new Set(
+                rows(g, "commitments")
+                  .filter((c) => c.weekly_id === weekly?.id)
+                  .map((c) => c.activity_id),
+              );
+              return {
+                weekly: weekly?.id,
+                activities: rows(g, "activities")
+                  .filter((a) => a.schedule_id === live?.id)
+                  .map(({ id, code, title, wbs_code }) => ({
+                    id,
+                    code,
+                    title,
+                    wbs_code,
+                  }))
+                  .sort(
+                    (a, b) => Number(tasks.has(b.id)) - Number(tasks.has(a.id)),
+                  ),
+              };
+            }
+            check(g.projectId !== "all", 422, "Choose a project");
+            if (method !== "get") scope(deps, actor, project, resources);
+            if (name.endsWith("/resources"))
+              return resource(g, req.params.id, method === "get" ? null : body);
+            if (name.endsWith("/loading"))
+              check(!q.by || q.by === "month", 422, "Choose monthly loading");
+            return material(
+              g,
+              { ...q, scheduleId: req.params.id || q.scheduleId },
+              method !== "get",
+            );
+          };
+          if (method === "get") return res.json({ data: run() });
+          const response = replay(deps, req, () => ({
+            status: 200,
+            body: { data: run() },
+          }));
+          return res.status(response.status).json(response.body);
+        }
         guard(g, name);
         if (name === "baselines/compare")
           return res.json({ data: compareBaselines(g, query) });

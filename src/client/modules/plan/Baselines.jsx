@@ -35,6 +35,28 @@ export function PlanBanner({ g, go, t }) {
     </RevisionBanner>
   );
 }
+export function Finance({ p, t, project, go, reference }) {
+  if (!p) return null;
+  return (
+    <>
+      <Impact p={{ ...p, revisionType: "EOT" }} t={t} />
+      {p.needsRevision && (
+        <div className="panel padBox stack">
+          <b>{t("Needs a budget revision")}</b>
+          <button
+            onClick={() =>
+              go("/bud/budget", "All", p.budgetId, project, {
+                q: ["OTHER", "Time extension", reference].join("~"),
+              })
+            }
+          >
+            {t("Start a budget revision")}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
 function Impact({ p, t }) {
   if (!["EOT", "SCOPE"].includes(p.revisionType)) return null;
   return (
@@ -43,10 +65,10 @@ function Impact({ p, t }) {
       <div className="revFigures">
         <div>
           <small>
-            {t("LD saved")}
+            {t(p.exposedPaise != null ? "LD exposed" : "LD saved")}
             {p.savedDays != null && " · " + p.savedDays + " days"}
           </small>
-          <b>{money(p.savedPaise)}</b>
+          <b>{money(p.exposedPaise ?? p.savedPaise)}</b>
         </div>
         <div>
           <small>
@@ -558,6 +580,20 @@ export function Baselines(props) {
                   <DraftEffect project={g.project} row={row} />
                 )}
                 <Impact p={p} t={t} />
+                {p.needsRevision && (
+                  <div className="panel padBox stack">
+                    <b>{t("Needs a budget revision")}</b>
+                    <button
+                      onClick={() =>
+                        props.go("/bud/budget", "All", p.budgetId, g.project, {
+                          q: ["OTHER", "Time extension", p.reference].join("~"),
+                        })
+                      }
+                    >
+                      {t("Start a budget revision")}
+                    </button>
+                  </div>
+                )}
                 <div className="chips">
                   {editable && (
                     <>

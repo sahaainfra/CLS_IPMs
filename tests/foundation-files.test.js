@@ -244,8 +244,8 @@ test("EXIF fills absent facts, approved kinds are explicit and locked on removal
     reason: "Not needed",
   });
   const visible=await other("core/photos?purpose=METER")
-  const planning = await other("core/photos?purpose=OTHER");
-  assert.ok(planning.length > 0 && planning.every(p => p.meta.project_id === "NH44-B" && p.meta.purpose === "OTHER"));
+  const planning = await other("core/photos?purpose=PROGRESS");
+  assert.ok(planning.length > 0 && planning.every(p => p.meta.project_id === "NH44-B" && p.meta.purpose === "PROGRESS"));
   assert.equal(visible.length,10)
   assert.ok(visible.every(p=>p.meta.project_id==="NH44-B"&&p.meta.purpose==="METER"))
 });
@@ -324,7 +324,7 @@ test("content, purpose, GPS, scan hook, file type and byte limits", async () => 
     randomUUID(),
   );
   assert.equal(pdf.thumbnailUrl, null);
-  assert.equal((await manager("core/photo-purposes")).length, 13);
+  assert.equal((await manager("core/photo-purposes")).length, 14);
   await manager("core/photos?from=2026-02-30", 422);
   await manager("core/files", 422, "POST", multipart(), "");
   await manager(
@@ -436,7 +436,7 @@ test("Approved budget proof is scoped and cannot be removed",async()=>{
 test("Approved baseline proof is scoped and cannot be removed",async()=>{
  const controls=await client("sravani.t")
  const d=(await controls("plan/baselines?projectId=LVR-A")).rows.find(r=>r.is_current)
- const record={entityType:"plan_documents",entityId:d.id}
+ const record={entityType:"plan_documents",entityId:d.id,activity_code:"LVR-A.03.004-TB-S11"}
  const file=await controls("core/files",200,"POST",multipart({...input,...record,purpose:"OTHER"}),"baseline-proof")
  const body={...record,fileId:file.id,kind:"PROOF",caption:"Signed baseline evidence"}
  await controls("core/record-files",403,"POST",{...body,kind:"RECEIPT"})
@@ -449,11 +449,25 @@ test("Approved baseline proof is scoped and cannot be removed",async()=>{
 test("Weekly task evidence accepts only PROGRESS for an approved open week",async()=>{
  const planner=await client("sravani.t")
  const plan=(await planner("plan/weekly?projectId=LVR-A")).rows[0]
- const record={entityType:"plan_commitments",entityId:plan.lines[0].id}
+ const record={entityType:"plan_commitments",entityId:plan.lines[0].id,activity_code:plan.lines[0].code}
  await planner("core/files",422,"POST",multipart({...input,...record,purpose:"OTHER"}))
  const file=await planner("core/files",200,"POST",multipart({...input,...record,purpose:"PROGRESS"}),"task-photo")
  await planner("core/record-files",200,"POST",{...record,fileId:file.id,kind:"PROGRESS"})
  const path="core/record-files?"+new URLSearchParams(record)
  assert.ok((await manager(path)).some(r=>r.kind==="PROGRESS"))
  await other(path,403)
+})
+test("Planning activities and constraints keep scoped photo evidence",async()=>{
+  const planner=await client("sravani.t")
+  for(const [entityType,route,purpose] of [["plan_activities","activities","PROGRESS"],["plan_constraints","constraints","QUALITY"]]){
+    const row=(await planner("plan/"+route+"?projectId=LVR-A")).rows.find(r=>r.code&&!r.milestone)
+    const record={entityType,entityId:row.id}
+    const upload=await planner("core/files",200,"POST",multipart({...input,...record,activity_code:row.code,purpose}),entityType+"-proof")
+    await planner("core/record-files",200,"POST",{...record,fileId:upload.id,kind:"PROOF",caption:row.code+" work evidence"})
+    const path="core/record-files?"+new URLSearchParams(record)
+    const file=(await planner(path)).find(f=>f.id===upload.id)
+    assert.equal(file.meta.activity_code,row.code)
+    assert.equal(file.meta.lat,18000000)
+    await other(path,403)
+  }
 })

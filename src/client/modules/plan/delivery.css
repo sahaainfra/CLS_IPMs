@@ -1,0 +1,84 @@
+.delivery .deliveryFilters,
+.delivery .materialGrid,
+.delivery .proofGrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(232px, 100%), 1fr));
+  align-items: end;
+}
+.delivery .materialGrid {
+  align-items: stretch;
+}
+.delivery .proofGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.delivery .proofGrid button {
+  padding: 0;
+  aspect-ratio: 1;
+  height: auto;
+  overflow: hidden;
+}
+.delivery .proofGrid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.delivery :is(button, summary, select, input, a) {
+  min-height: 44px;
+}
+.delivery :is(article, div, label, section, select, input, details, form) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.delivery summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 600;
+}
+.delivery .materialBar {
+  position: sticky;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+}
+.delivery dialog img {
+  max-height: 60vh;
+  max-width: 100%;
+}
+@media (min-width: 768px) {
+  .delivery .materialBar {
+    bottom: 8px;
+  }
+  .delivery .proofGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.delivery .reportTiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.delivery .reportTiles b {
+  display: block;
+  font-size: 1.1em;
+}
+.delivery .materialBar {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  align-items: stretch;
+  padding: 6px;
+}
+@media (min-width: 768px) {
+  .delivery .reportTiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.delivery .deliveryDates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.delivery .deliveryDates input {
+  padding-inline: 4px;
+  font-size: 0.875rem;
+}

@@ -1,0 +1,391 @@
+import { check, valid } from "../eng/validators.js";
+import { current, effective, documents } from "../bud/service.js";
+import { gate } from "../bud/ledger.js";
+import { workflow } from "../../platform/workflow/service.js";
+import { scope, rows } from "./service.js";
+import { can } from "../../platform/authz/index.js";
+import { store } from "../updates/store.js";
+const monthPattern = /^\d{4}-(0[1-9]|1[012])$/;
+function prices(g) {
+  const budget = current(g),
+    lines = budget ? effective(g, budget) : [];
+  return { budget, lines };
+}
+function price(g, r, lines, record) {
+  const line = lines.find(
+    (l) =>
+      l.wbs_code === r.wbsCode &&
+      [l.resource, l.item_id].some(
+        (v) => v && v.toLowerCase() === r.item.toLowerCase(),
+      ),
+  );
+  const rate = line?.rate_paise || 0;
+  check(
+    Number.isSafeInteger(r.quantityMilli * rate) &&
+      Number.isSafeInteger(r.quantityMilli + r.reservedMilli),
+    422,
+    "Resource amount out of range",
+  );
+  check(!line || line.unit === r.unit, 422, "Use the budget unit");
+  const amountPaise = Math.round((r.quantityMilli * rate) / 1000);
+  const result = gate(
+    g,
+    {
+      stage: "PLAN",
+      item: r.item,
+      wbsCode: r.wbsCode,
+      quantityMilli: r.quantityMilli + r.reservedMilli,
+      amountPaise,
+    },
+    false,
+    record,
+  );
+  result.quantityLeft -= r.reservedMilli;
+  result.requestedQty = r.quantityMilli;
+  return { ...r, rate, amountPaise, gate: result };
+}
+export function resource(g, id, b, seed = false) {
+  const a = g.s.find("plan_activities", id);
+  check(
+    a && a.project_id === g.projectId && !a.milestone,
+    422,
+    "Choose a task",
+  );
+  const resources = rows(g, "resources");
+  const existing = resources.filter((r) => r.activity_id === id);
+  if (!b)
+    return existing.map((r) => ({ ...r, gate: JSON.parse(r.gate_detail) }));
+  const { kind, item, quantityMilli, unit, deliveryMonth } = b;
+  check(
+    ["Material", "Plant", "Labour"].includes(kind) &&
+      valid(item) &&
+      valid(unit) &&
+      Number.isSafeInteger(quantityMilli) &&
+      quantityMilli > 0 &&
+      (!deliveryMonth || monthPattern.test(deliveryMonth)),
+    422,
+    "Check resource and quantity",
+  );
+  const schedule = g.s.find("plan_documents", a.schedule_id);
+  check(
+    seed ||
+      schedule.state === "APPROVED" ||
+      (["DRAFT", "RETURNED"].includes(schedule.state) &&
+        schedule.created_by === g.s.me),
+    403,
+    "Choose an approved schedule or your own draft",
+  );
+  const old = existing.find((r) => r.item === item && r.kind === kind);
+  const reservedMilli = seed ? b.reservedMilli || 0 : old?.reserved_milli || 0;
+  const line = price(
+    g,
+    { kind, item, quantityMilli, unit, wbsCode: a.wbs_code, reservedMilli },
+    prices(g).lines,
+    !seed && !b.preview,
+  );
+  if (kind === "Material" && !seed) {
+    const tasks = new Map(
+      rows(g, "activities")
+        .filter(
+          (x) => x.schedule_id === a.schedule_id && x.wbs_code === a.wbs_code,
+        )
+        .map((x) => [x.id, x]),
+    );
+    const month = deliveryMonth || a.starts.slice(0, 7);
+    const peers = resources.filter(
+      (r) =>
+        r.id !== old?.id &&
+        r.kind === kind &&
+        r.item === item &&
+        tasks.has(r.activity_id) &&
+        (r.delivery_month || tasks.get(r.activity_id).starts.slice(0, 7)) ===
+          month,
+    );
+    if (peers.length)
+      line.gate = price(
+        g,
+        {
+          ...line,
+          quantityMilli:
+            quantityMilli + peers.reduce((n, r) => n + r.quantity_milli, 0),
+          reservedMilli: Math.max(
+            reservedMilli,
+            ...peers.map((r) => r.reserved_milli),
+          ),
+        },
+        prices(g).lines,
+        false,
+      ).gate;
+  }
+  if (b.preview) return line;
+  check(
+    kind !== "Material" || !line.gate.blocked || b.draft === true,
+    422,
+    line.gate.result,
+  );
+  check(
+    !rows(g, "material_plans").some(
+      (p) =>
+        p.schedule_id === a.schedule_id &&
+        ["SUBMITTED", "APPROVED"].includes(p.state) &&
+        [deliveryMonth || a.starts.slice(0, 7), old?.delivery_month].includes(
+          p.month,
+        ),
+    ),
+    409,
+    "Monthly plan is locked",
+  );
+  const key = g.s.save(
+    "plan_resources",
+    {
+      project_id: g.projectId,
+      activity_id: id,
+      item,
+      kind,
+      quantity_milli: quantityMilli,
+      unit,
+      delivery_month: deliveryMonth || null,
+      reserved_milli: reservedMilli,
+      gate_detail: JSON.stringify(line.gate),
+    },
+    old,
+  );
+  return { ...line, id: key };
+}
+export function loading(g, id, record = false) {
+  const { lines, budget } = prices(g);
+  const tasks = rows(g, "activities").filter(
+    (a) => a.schedule_id === id && !a.milestone,
+  );
+  const byId = new Map(tasks.map((a) => [a.id, a])),
+    groups = new Map();
+  for (const r of rows(g, "resources")) {
+    const a = byId.get(r.activity_id);
+    if (!a) continue;
+    const start = Date.parse(a.starts),
+      end = Date.parse(a.finish) + 86400000;
+    let allocated = 0;
+    for (let t = start; t < end;) {
+      const month = r.delivery_month || new Date(t).toISOString().slice(0, 7);
+      const next = r.delivery_month
+        ? end
+        : Math.min(
+            end,
+            Date.UTC(
+              new Date(t).getUTCFullYear(),
+              new Date(t).getUTCMonth() + 1,
+              1,
+            ),
+          );
+      const key = JSON.stringify([month, a.wbs_code, r.kind, r.item, r.unit]);
+      if (!groups.has(key))
+        groups.set(key, {
+          month,
+          wbsCode: a.wbs_code,
+          item: r.item,
+          kind: r.kind,
+          unit: r.unit,
+          quantityMilli: 0,
+          reservedMilli: 0,
+          activities: [],
+          ids: [],
+        });
+      const x = groups.get(key),
+        cumulative = Math.round(
+          r.quantity_milli * ((next - start) / (end - start)),
+        );
+      x.quantityMilli += cumulative - allocated;
+      allocated = cumulative;
+      x.reservedMilli = Math.max(x.reservedMilli, r.reserved_milli);
+      x.activities.push(a.code);
+      x.ids.push(a.id);
+      t = next;
+    }
+  }
+  const data = [...groups.values()]
+    .filter((r) => r.quantityMilli)
+    .map((r) => price(g, r, lines, record && r.month === record));
+  const phases = budget
+    ? g.s.all(
+        "SELECT month,cost_paise FROM bud_phases WHERE company_id=? AND project_id=? AND budget_id=? AND deleted_at IS NULL",
+        g.s.c,
+        g.projectId,
+        budget.id,
+      )
+    : [];
+  const months = [...new Set([...phases, ...data].map((r) => r.month))]
+    .sort()
+    .map((month) => ({
+      month,
+      amountPaise: data
+        .filter((r) => r.month === month)
+        .reduce((n, r) => n + r.amountPaise, 0),
+      budgetPaise: phases.find((r) => r.month === month)?.cost_paise || 0,
+    }));
+  return {
+    rows: data,
+    months,
+    budgetId: budget?.id,
+    budgetRevision: budget?.revision,
+    tasks: tasks.map(({ id, code, title, wbs_code }) => ({
+      id,
+      code,
+      title,
+      wbs_code,
+    })),
+    items: lines.map((l) => ({
+      item: l.resource,
+      unit: l.unit,
+      wbsCode: l.wbs_code,
+    })),
+  };
+}
+export function material(g, q, write = false) {
+  const schedule = rows(g, "documents").find(
+    (d) =>
+      d.kind === "SCHEDULE" &&
+      (q.scheduleId ? d.id === q.scheduleId : d.state === "APPROVED"),
+  );
+  check(schedule, 422, "Choose a schedule");
+  const draftBudget = documents(g, "BUDGET").find(
+    (d) =>
+      d.state === "DRAFT" &&
+      d.created_by === g.s.me &&
+      can(g.actor, "bud.budget.edit", { projectId: g.projectId }),
+  );
+  const data = loading(g, schedule.id, write && q.month);
+  if (!q.month && !write) return data;
+  check(monthPattern.test(q.month), 422, "Choose month");
+  const list = data.rows.filter(
+    (r) => r.month === q.month && r.kind === "Material",
+  );
+  const plans = rows(g, "material_plans").filter(
+    (p) => p.month === q.month && p.schedule_id === schedule.id,
+  );
+  const f = workflow(g.deps);
+  if (!write)
+    return {
+      ...data,
+      draftBudget: draftBudget && {
+        id: draftBudget.id,
+        version: draftBudget.version,
+      },
+      scheduleId: schedule.id,
+      project: g.projectId,
+      rows: list,
+      total: list.reduce((n, r) => n + r.amountPaise, 0),
+      edit: can(g.actor, "plan.schedule.edit", { projectId: g.projectId }),
+      plans: plans.map((p) => ({
+        ...p,
+        lines: rows(g, "material_lines").filter((l) => l.plan_id === p.id),
+        protocol:
+          p.state === "DRAFT"
+            ? null
+            : f.protocol(g.actor, { docType: "PLAN_MATERIAL", docId: p.id }),
+      })),
+    };
+  const draft = q.draft === true;
+  check(
+    schedule.state === "APPROVED" && list.length,
+    422,
+    "Approved schedule and materials required",
+  );
+  check(
+    draft || !list.some((r) => r.gate.blocked),
+    422,
+    list.find((r) => r.gate.blocked)?.gate.result,
+  );
+  check(
+    !plans.some((p) => ["APPROVED", "SUBMITTED"].includes(p.state)),
+    409,
+    "Month already sent",
+  );
+  const reference =
+    "MP/" + g.projectId + "/" + q.month + "/" + (plans.length + 1);
+  const id = g.s.save("plan_material_plans", {
+    project_id: g.projectId,
+    month: q.month,
+    schedule_id: schedule.id,
+    schedule_revision: JSON.parse(schedule.payload).edition || schedule.version,
+    budget_id: data.budgetId || null,
+    budget_revision: data.budgetRevision ?? null,
+    reference,
+    state: "DRAFT",
+  });
+  for (const r of list.filter((r) => !r.gate.blocked))
+    g.s.save("plan_material_lines", {
+      project_id: g.projectId,
+      plan_id: id,
+      wbs_code: r.wbsCode,
+      item: r.item,
+      quantity_milli: r.quantityMilli,
+      unit: r.unit,
+      amount_paise: r.amountPaise,
+      balance_paise: r.gate.balance,
+      gate_detail: JSON.stringify(r.gate),
+    });
+  if (!draft)
+    f.submit(
+      g.actor,
+      {
+        docType: "PLAN_MATERIAL",
+        docId: id,
+        docNo: reference,
+        projectId: g.projectId,
+        amount: 0,
+      },
+      "submit-" + id,
+    );
+  return { id };
+}
+export function materialResolver(deps) {
+  function canView(a, id, p) {
+    return (
+      store(deps, a).find("plan_material_plans", id)?.project_id === p &&
+      can(a, "plan.resource.view", { projectId: p }) &&
+      can(a, "plan.schedule.view", { projectId: p })
+    );
+  }
+  return {
+    chain: "PLAN_LIGHT",
+    canView,
+    onDecision(a, d) {
+      check(
+        canView(a, d.doc_id, d.project_id),
+        403,
+        "Material plan access required",
+      );
+      const g = scope(deps, a, d.project_id),
+        p = g.s.find("plan_material_plans", d.doc_id);
+      if (d.status === "APPROVED") {
+        const live = loading(g, p.schedule_id);
+        const lines = rows(g, "material_lines").filter(
+          (l) => l.plan_id === p.id,
+        );
+        const now = live.rows.filter(
+          (r) => r.kind === "Material" && r.month === p.month,
+        );
+        check(
+          g.s.find("plan_documents", p.schedule_id).state === "APPROVED" &&
+            live.budgetId === p.budget_id &&
+            now.length === lines.length &&
+            now.every(
+              (r) =>
+                !r.gate.blocked &&
+                lines.some(
+                  (l) =>
+                    l.wbs_code === r.wbsCode &&
+                    l.item === r.item &&
+                    l.quantity_milli === r.quantityMilli &&
+                    l.amount_paise === r.amountPaise,
+                ),
+            ),
+          409,
+          "Schedule or budget changed",
+        );
+      }
+      if (p.state !== d.status)
+        g.s.save("plan_material_plans", { state: d.status }, p);
+    },
+  };
+}

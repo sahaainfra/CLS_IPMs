@@ -1,3 +1,4 @@
+import { freshPlan, reviewPlan } from "./planning-walk.mjs";
 import { SIGN_OFF_CHAINS } from "../src/client/platform/print/printStandard.js";
 import {budgetWalk} from "./budget-walk.mjs";
 import {projectWalk} from "./project-walk.mjs";
@@ -900,20 +901,21 @@ async function run(scenario) {
     };
     migrateUp(db);
     if (scenario === budget) config.baselineOnly = true;
+    if (scenario === planningStart) config.skipPlanning=true;
     seedDemo(db, config);
     if (!config.baselineOnly) assert.equal(seedDemo(db, config), 0);
     for (const flag of flags.filter(
       (f) =>
         f.startsWith("ff.core.") ||
         f.startsWith("ff.iam.") ||
-        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est.") || f.startsWith("ff.proj.") || f.startsWith("ff.bud."),
+        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est.") || f.startsWith("ff.proj.") || f.startsWith("ff.bud.") || f.startsWith("ff.plan."),
     )) {
       for (const mode of ["development", "test"]) {
         assert.ok(isEnabled(db, flag, mode), flag);
         assert.ok(isEnabled(db, flag, mode, "CLS"), flag);
       }
     }
-    server = testApp(withDemoRevisions({ db, config,...(scenario===projects?{clock:()=>Date.parse("2026-12-18T06:00:00Z")}:{} ) })).listen(0, "127.0.0.1");
+    server = testApp(withDemoRevisions({ db, config,...([projects,planningStart,planningReview].includes(scenario)?{clock:()=>Date.parse("2026-12-18T06:00:00Z")}:{} ) })).listen(0, "127.0.0.1");
     await once(server, "listening");
     await scenario(
       "http://127.0.0.1:" + server.address().port + "/api/v1/",
@@ -928,14 +930,17 @@ async function run(scenario) {
     db.close();
   }
 }
+async function planningStart(base,config,mail,db){await freshPlan(user=>signIn(base,user,config.password),db,config)}
+async function planningReview(base,config){await reviewPlan(user=>signIn(base,user,config.password))}
 async function budget(base, config, mail, db) {
   await budgetWalk(user => signIn(base, user, config.password), db, config);
 }
 async function projects(base,config){await projectWalk(user=>signIn(base,user,config.password))}
 // Frame recovery changes the passwords used in the other scenarios.
 try {
-  await run(budget);
-  if (!process.argv.includes("--budget")) {
+  if (!process.argv.includes("--budget")) {await run(planningStart);await run(planningReview)}
+  if (!process.argv.includes("--planning")) await run(budget);
+  if (!process.argv.includes("--budget") && !process.argv.includes("--planning")) {
     await run(projects);
     await run(rmcWalk);
     await run(payWalk);

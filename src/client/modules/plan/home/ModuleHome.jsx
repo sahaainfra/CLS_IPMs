@@ -1,3 +1,4 @@
+import { Finance } from "../Baselines";
 import { Overview } from "../../updates/Dashboard";
 import { useState } from "react";
 import { useModuleHome } from "../../../platform/workdesk/useModuleHome";
@@ -100,6 +101,12 @@ function Detail({ row, actor, t, go, retry }) {
             {p.waitingWith &&
               " · Waiting with " + p.waitingWith.names.join(", ")}
           </p>
+          <Finance
+            p={row.finance}
+            {...{ go, t }}
+            project={row.project}
+            reference={row.reference}
+          />
           <ApprovalProtocol
             docType={"PLAN_" + row.kind}
             docId={row.id}
@@ -394,6 +401,19 @@ export function ModuleHome({
         )}
       </header>
       <Switch projects={data.available} {...{ scope, choose, t }} />
+      <div className="chips">
+        {[
+          ["material-plan", "Material plan"],
+          ["photos", "Site photos"],
+          ["reports", "Planning reports"],
+        ]
+          .filter(([name]) => hasPath("/plan/" + name))
+          .map(([name, label]) => (
+            <button key={name} onClick={() => open("/plan/" + name)}>
+              {t(label)}
+            </button>
+          ))}
+      </div>
       {!data.groups.length && <p>No approved schedule</p>}
       {["weekly", "schedule", "milestones", "lookahead"].includes(page) ? (
         <Register
@@ -430,7 +450,12 @@ export function ModuleHome({
               <div key={g.project}>
                 <strong>{g.name}</strong> · {day(g.forecast)} ·{" "}
                 <b className={g.days > 0 ? "latePlan" : "goodPlan"}>
-                  {Math.abs(g.days)} days {g.days > 0 ? "late" : "early"}
+                  {g.days === 0
+                    ? "On time"
+                    : Math.abs(g.days) +
+                      " days " +
+                      (g.days > 0 ? "late" : "early")}{" "}
+                  against {day(g.comparisonDate)}
                 </b>
                 <div>
                   Baseline Rev {g.baseline} in force{" "}

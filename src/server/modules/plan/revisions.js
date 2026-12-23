@@ -4,7 +4,7 @@ import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
-import { instant } from "../updates/store.js";
+import { instant, offset } from "../updates/store.js";
 import { current, effective } from "../bud/service.js";
 import { days } from "./network.js";
 import { exposure, projectMilestones } from "./milestones.js";
@@ -259,6 +259,79 @@ export function compareBaselines(g, q) {
     ...differences(frozen(g, a), frozen(g, b), q.by, q.only),
   };
 }
+export function delayContext(g, d) {
+  const p = payload(d);
+  if (!p.impactDays) return { money: false, impactDays: 0 };
+  const schedule = scheduleOf(g, p),
+    parent = live(documents(g));
+  const previous = parent?.finish_date || project(g).end_date;
+  const before = frozen(g, parent);
+  const after = new Map(
+    [...before].map(([k, v]) => [
+      k,
+      { ...v, finish: offset(v.finish, p.impactDays) },
+    ]),
+  );
+  const context = impact(
+    g,
+    {
+      payload: JSON.stringify({
+        ...p,
+        revisionType: "EOT",
+        parentId: parent?.id || null,
+      }),
+      finish_date: offset(previous, p.impactDays),
+    },
+    before,
+    after,
+  );
+  const contract = g.s.one(
+    "SELECT ld_bp,ld_cap_bp FROM proj_contracts WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+    g.s.c,
+    g.projectId,
+  );
+  const terms = contract && {
+    ...contract,
+    value_paise: project(g).value_paise,
+  };
+  const late = days(schedule.finish_date, previous);
+  return {
+    ...context,
+    impactDays: p.impactDays,
+    exposedPaise:
+      (exposure(terms, late)?.amount || 0) -
+      (exposure(terms, late - p.impactDays)?.amount || 0),
+    money: true,
+  };
+}
+export function financeCard(g, flow) {
+  if (
+    flow?.waitingWith?.role !== "ACCMGR" ||
+    !flow.canAct.includes("approve") ||
+    !allowed(g, "bud.budget.view") ||
+    !isEnabled(g.deps.db, "ff.bud.p1201", g.deps.config.mode, g.s.c)
+  )
+    return null;
+  const context = JSON.parse(
+    g.s.one(
+      "SELECT context FROM wf_instances WHERE id=? AND company_id=?",
+      flow.instanceId,
+      g.s.c,
+    ).context,
+  );
+  const { savedPaise, overheadPaise, payments, budgetRef, exposedPaise } =
+    context;
+  const budget = current(g);
+  return {
+    savedPaise,
+    overheadPaise,
+    payments,
+    budgetRef,
+    exposedPaise,
+    budgetId: budget?.id,
+    needsRevision: overheadPaise > 0 && budget?.reference === budgetRef,
+  };
+}
 function impact(g, d, before, after) {
   const p = payload(d);
   if (!["EOT", "SCOPE"].includes(p.revisionType)) return {};
@@ -268,7 +341,7 @@ function impact(g, d, before, after) {
       g.s.c,
       g.projectId,
     );
-  const parent = g.s.find("plan_documents", p.parentId);
+  const parent = p.parentId && g.s.find("plan_documents", p.parentId);
   const forecast = scheduleOf(g, p).finish_date;
   const previous = parent?.finish_date || proj.end_date,
     extra = Math.max(0, days(d.finish_date, previous));
@@ -405,6 +478,12 @@ function redact(g, p) {
     delete copy.savedDays;
     delete copy.payments;
   }
+  if (copy.overheadPaise > 0) {
+    const budget = current(g);
+    copy.budgetId = budget?.id;
+    copy.needsRevision = budget?.reference === copy.budgetRef;
+    copy.canAmend = allowed(g, "bud.budget.amend");
+  }
   return copy;
 }
 export function revisionInfo(g, docs, schedule, history = false) {
@@ -427,8 +506,10 @@ export function revisionInfo(g, docs, schedule, history = false) {
     completion: current?.finish_date || schedule?.finish_date,
   };
   const decorate = (d) => {
-    const p = redact(g, payload(d)),
+    const saved = payload(d),
+      p = redact(g, saved),
       flow = ["DRAFT", "CANCELLED"].includes(d.state) ? null : protocol(g, d);
+    Object.assign(p, financeCard(g, flow));
     const final = flow?.steps.filter((s) => s.state === "APPROVED").at(-1);
     const waiting = flow?.waitingWith?.names.join(", ");
     const maker = d.created_by === g.s.me;

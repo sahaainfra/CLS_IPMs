@@ -31,11 +31,26 @@ export function Reasons({ project, value = "" }) {
 }
 export function Revision({ d, ctx }) {
   const open = openRevision(d.versions);
-  if (d.state !== "APPROVED" || !d.rights["budget.amend"]) return null;
+  if (d.state !== "APPROVED") return null;
+  const [type, wbs, item] = (ctx.route.q || "").split("~");
+  if (!d.rights["budget.amend"] || (open && wbs))
+    return wbs ? (
+      <section className="panel padBox stack">
+        <h2>Revise budget</h2>
+        <Reasons project={d.projectId} value={type} />
+        <p>
+          {wbs} · {item}
+        </p>
+        <p>
+          {open
+            ? "Waiting for Rev " + open.revision + " to be decided"
+            : "A budget maker must create this revision"}
+        </p>
+      </section>
+    ) : null;
   if (open)
     return <button onClick={() => ctx.open(open)}>{revisionAction(d)}</button>;
   if (!d.actions?.amend) return <button disabled>{revisionAction(d)}</button>;
-  const [type, wbs, item] = (ctx.route.q || "").split("~");
 
   return (
     d.state === "APPROVED" &&

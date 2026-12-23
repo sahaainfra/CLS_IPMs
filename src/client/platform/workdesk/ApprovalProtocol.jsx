@@ -66,6 +66,7 @@ export function ApprovalProtocol({
   const [target, chooseTarget] = useState(0),
     [reject, rejecting] = useState(false);
   const budget = docType.startsWith("BUD_");
+  const planning = docType.startsWith("PLAN_");
   const dialog = useRef(null);
   const [extra, setExtra] = useState({ comment: "" }),
     [verify, show] = useState(false);
@@ -244,10 +245,10 @@ export function ApprovalProtocol({
               <div>
                 <strong>{label(s)}</strong>
                 <div>
-                  {t(s.state)}
-                  {s.reason && " · " + t(s.reason)}
+                  {planning && s.code==="FIN" && s.state==="SKIPPED" ? "Skipped: no money involved" : t(s.state)}
+                  {!(planning && s.code==="FIN") && s.reason && " · " + t(s.reason)}
                 </div>
-                {budget && s.names?.length > 0 && (
+                {(planning || budget) && s.names?.length > 0 && (
                   <small>{s.names.join(", ")}</small>
                 )}
                 {s.by && (
@@ -266,8 +267,9 @@ export function ApprovalProtocol({
               {t("with")}{" "}
               <strong>{waiting.names.join(", ") || t("unassigned")}</strong>{" "}
               {t("since")} {date(waiting.since)}
-              {budget && waiting.dueBy && <p>Due {date(waiting.dueBy)}</p>}
-              {budget && p.steps.find((s) => s.state === "PENDING") && (
+              {planning && waiting.dueBy && <span> · {waiting.step} · SLA {Math.round((Date.parse(waiting.dueBy)-Date.parse(waiting.since))/3600000)} h</span>}
+              {(planning || budget) && waiting.dueBy && <p>Due {date(waiting.dueBy)}</p>}
+              {(planning || budget) && p.steps.find((s) => s.state === "PENDING") && (
                 <p>
                   Next ·{" "}
                   {p.steps
@@ -341,7 +343,7 @@ export function ApprovalProtocol({
             if (comment.trim().length >= 5) act(reject ? "reject" : "return");
           }}
         >
-          {budget && !reject && (
+          {(planning || budget) && !reject && (
             <label>
               Send back to
               <select
@@ -381,7 +383,7 @@ export function ApprovalProtocol({
             </button>
           </div>
         </form>
-        {budget && !reject && returnEvidence}
+        {(budget || (planning && p.canAct.includes("return"))) && !reject && returnEvidence}
       </dialog>
     </section>
   );

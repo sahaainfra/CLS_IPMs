@@ -291,7 +291,7 @@ export function Generation({ g, run, busy, go, t }) {
     </>
   );
 }
-function Detail({ g, n, a, actor, run, close }) {
+function Detail({ g, n, a, actor, run, close, go }) {
   const { data } = useServerData(
     !!n.budget,
     "bud/budgets/" + n.budget?.id,
@@ -367,7 +367,22 @@ function Detail({ g, n, a, actor, run, close }) {
           </span>
         ))}
         <b>Task photos</b>
-        {!a.commitments?.length && "—"}
+        {actor.permissions.includes("core.file.view") && (
+          <RecordFiles
+            actor={actor}
+            projectId={g.project}
+            entityType="plan_activities"
+            entityId={a.id}
+            language={actor.language}
+          />
+        )}
+        {!a.milestone && actor.permissions.includes("plan.resource.view") && (
+          <button
+            onClick={() => go("/plan/material-plan", "All", a.id, g.project)}
+          >
+            Activity resources
+          </button>
+        )}
         {actor.permissions.includes("core.file.view") &&
           a.commitments?.map((id) => (
             <RecordFiles
@@ -455,7 +470,10 @@ export function WbsActivities({ g, actor, run, go }) {
         );
       })}
       {selected && (
-        <Detail {...{ g, actor, run, ...selected }} close={() => show(null)} />
+        <Detail
+          {...{ g, actor, run, go, ...selected }}
+          close={() => show(null)}
+        />
       )}
     </>
   );

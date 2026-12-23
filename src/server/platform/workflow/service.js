@@ -108,7 +108,7 @@ export function workflow(deps) {
         )
       : [];
     const context = JSON.parse(d.context);
-    const redirected = d.doc_type.startsWith("BUD_") && Array.isArray(context.budgetCarry);
+    const redirected = /^(BUD|PLAN)_/.test(d.doc_type) && Array.isArray(context.budgetCarry);
     const inherited = redirected ? context.budgetCarry : [];
     // A targeted return opens the cycle. It is history, not a decision on the new task.
     const decisions = redirected && events[0]?.action === "return" ? events.slice(1) : events;
@@ -125,7 +125,7 @@ export function workflow(deps) {
         decision: step.decision ?? "approve",
       };
       if (!applies(step, context)) return { ...base, state: "SKIPPED", reason };
-      if(d.doc_type.startsWith("BUD_")&&!event){
+      if((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_"))&&!event){
         base.names=repo.candidates(d,{role,seq},now()).filter(u=>!inherited.some(h=>h.userId===u.id)).map(u=>u.name);
         if(step.when?.field==="amount")base.reason="₹50 crore or more";
       }
@@ -423,6 +423,7 @@ export function workflow(deps) {
           !["PLAN_LIGHT", "STANDARD_PROJECT_NO_MONEY"].includes(chain) &&
           amount > 0,
         ...(docType==="PLAN_BASELINE"?input.baselineContext:{}),
+        ...(docType==="PLAN_DELAY"?workflowResolvers[docType]?.delayContext?.(actor,docId):{}),
       }),
     };
     check(
@@ -589,7 +590,7 @@ export function workflow(deps) {
         );
         if(action==="return"&&body.returnTo){
           const target=body.returnTo;
-          check(d.doc_type.startsWith("BUD_")&&Number.isInteger(target)&&target>0&&target<pending.seq&&p.steps[target-1].state==="APPROVED",422,"Choose an earlier approved step");
+          check((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_"))&&Number.isInteger(target)&&target>0&&target<pending.seq&&p.steps[target-1].state==="APPROVED",422,"Choose an earlier approved step");
           // Preserve the original evidence for steps before the chosen reviewer.
           const prior=p.steps.filter(x=>x.seq<target&&x.state==="APPROVED").map(x=>p.history.find(h=>h.seq===x.seq&&h.at===x.at&&h.by===x.by&&h.action==="approve"));
           check(prior.every(Boolean),409,"Review history unavailable");
@@ -613,7 +614,7 @@ export function workflow(deps) {
             resubmissionContext(deps, actor, d);
             const refreshed=workflowResolvers[d.doc_type]?.resubmitContext?.(actor,d);
             if(refreshed)d.context=JSON.stringify({...JSON.parse(d.context),...refreshed});
-            if(d.doc_type.startsWith("BUD_")){
+            if(/^(BUD|PLAN)_/.test(d.doc_type)){
               const context=JSON.parse(d.context);
               delete context.budgetCarry;
               d.context=JSON.stringify(context);

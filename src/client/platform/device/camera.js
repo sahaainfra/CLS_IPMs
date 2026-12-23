@@ -1,3 +1,4 @@
+import { proofText } from "../../../shared/planPhoto.js";
 import { words } from "../../modules/files/labels";
 export function position() {
   return new Promise((resolve) => {
@@ -26,13 +27,15 @@ export async function compressImage(file, context = {}, language = "en") {
       ? (facts["lat"] / 1e6).toFixed(6) + ", " + (facts["lng"] / 1e6).toFixed(6)
       : words(language)("gps");
   const bitmap = await createImageBitmap(file);
-  const stamp =
-    new Date(facts.taken_at).toLocaleString(
-      language === "te" ? "te-IN" : "en-IN",
-      { timeZone: "Asia/Kolkata" },
-    ) +
-    " · " +
-    coords;
+  const stamp = context["planningUser"]
+    ? proofText(context["activity_code"], "", context["planningUser"], facts)
+        .stamp
+    : new Date(facts.taken_at).toLocaleString(
+        language === "te" ? "te-IN" : "en-IN",
+        { timeZone: "Asia/Kolkata" },
+      ) +
+      " · " +
+      coords;
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   for (let size = 1600; size >= 200; size = Math.floor(size * 0.8)) {

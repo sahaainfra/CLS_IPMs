@@ -1,13 +1,23 @@
 import { expect } from "@playwright/test";
 import { parseEnv } from "node:util";
 import { readFileSync } from "node:fs";
-export async function signIn(page, user) {
+export async function signIn(page, user, otp = null) {
   const password = parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD;
   const auth = await page.request.post("/api/v1/auth/login", {
     headers: { "Idempotency-Key": crypto.randomUUID() },
     data: { user, password },
   });
-  expect(auth.ok()).toBeTruthy();
+  expect(auth.ok(), user + " HTTP " + auth.status()).toBeTruthy();
+  if (otp) {
+    const { challenge } = (await auth.json()).data;
+    if (challenge) {
+      const verified = await page.request.post("/api/v1/auth/otp/verify", {
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+        data: { challenge, code: otp() },
+      });
+      expect(verified.ok()).toBeTruthy();
+    }
+  }
 }
 export async function review(page, w, name, selector) {
   await page.evaluate(() => document.fonts.ready);

@@ -227,7 +227,7 @@ export function availability(g, q) {
     ...figures(lines, rows),
   };
 }
-export function gate(g, b, transfer = false) {
+export function gate(g, b, transfer = false, record = true) {
   const stage = b.stage,
     amount = b.amountPaise ?? 0,
     qty = b.quantityMilli ?? 0;
@@ -308,7 +308,7 @@ export function gate(g, b, transfer = false) {
     open: open && { id: open.id, revision: open.revision, state: open.state },
     canAmend: can(g.actor, "bud.budget.amend", { projectId: g.projectId }),
   };
-  answer.checkId = g.s.save("bud_checks", {
+  if (record) answer.checkId = g.s.save("bud_checks", {
     project_id: g.projectId,
     stage,
     wbs_code: a.wbsCode,

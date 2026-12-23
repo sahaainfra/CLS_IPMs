@@ -278,7 +278,8 @@ function Calendar({ g, run, r = null }) {
     </form>
   );
 }
-export function Registers({ path, g, actor, run, retry, Protocol, t }) {
+import { Finance } from "./Baselines";
+export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
   const [open, pick] = useState("");
   if (path === "calendars")
     return (
@@ -379,6 +380,12 @@ export function Registers({ path, g, actor, run, retry, Protocol, t }) {
                       </button>
                     </>
                   )}
+                <Finance
+                  p={row.finance}
+                  {...{ go, t }}
+                  project={g.project}
+                  reference={row.reference}
+                />
                 <Protocol {...{ row, actor, retry }} />
                 {actor.permissions.includes("core.file.view") && (
                   <RecordFiles

@@ -86,6 +86,7 @@ export function files(deps) {
         );
       meta.project_id = rule.projectId ?? null;
     } else check(meta.project_id, 422, "Project required");
+    if(meta.activity_code && meta.entity_type?.startsWith("plan_"))check(one("SELECT id FROM plan_activities WHERE company_id=? AND project_id=? AND code=? AND deleted_at IS NULL",actor.companyId,meta.project_id,meta.activity_code),422,"Check activity");
     authorize(actor, "core.file.attach", meta.project_id);
   }
   function signature(actor, id, variant, expires) {
@@ -251,7 +252,7 @@ export function files(deps) {
   function generatedSitePhoto(actor,input,buffer,key){
     check(config.demo && ["test","development"].includes(config.mode)&&!scanFile&&buffer.toString("ascii",1,4)==="PNG",422,"Expected site fixture");
     keyRequired(key);
-    const info=descriptor({...input,purpose:"OTHER",mime:"image/png",size:buffer.length}),sha256=digest(buffer);
+    const info=descriptor({...input,purpose:input.purpose||"OTHER",mime:"image/png",size:buffer.length}),sha256=digest(buffer);
     return persist(actor,info,buffer,key,null,sha256,digest(JSON.stringify([info,sha256])),{facts:reconcile(info.meta,null),preview:buffer,thumb:buffer})
   }
   function generatedPdf(actor,input,buffer,key){
@@ -680,6 +681,16 @@ export function files(deps) {
     if (purpose) validatePurpose(purpose);
     const where = ["f.company_id=?", "f.deleted_at IS NULL"],
       args = [actor.companyId];
+    if(photos&&(query.wbsCode||query.activityId||query.planning)){
+      check([query.activityId,query.wbsCode,query.person].every(v=>v===undefined||valid(v)),422,"Check photo filter")
+      where.push("m.entity_type IN ('plan_documents','plan_commitments','plan_activities','plan_constraints','proj_milestones')")
+      if(query.person){where.push("f.created_by=?");args.push(query.person)}
+      if(query.wbsCode||query.activityId){
+        where.push("EXISTS (SELECT 1 FROM plan_activities a WHERE a.company_id=f.company_id AND a.project_id=f.project_id AND a.code=m.activity_code AND a.deleted_at IS NULL"+(query.activityId?" AND a.id=?":"")+(query.wbsCode?" AND a.wbs_code=?":"")+")")
+        if(query.activityId)args.push(query.activityId)
+        if(query.wbsCode)args.push(query.wbsCode)
+      }
+    }
     if (photos && query.linked !== undefined)
       check(
         ["true", "false"].includes(query.linked),
@@ -725,7 +736,7 @@ export function files(deps) {
     return {
       data: visible
         .slice((page - 1) * size, page * size)
-        .map((f) => describe(actor, f)),
+        .map((f) => ({...describe(actor, f),...(photos&&query.planning?{caption:one("SELECT caption FROM core_record_files WHERE company_id=? AND file_id=? AND deleted_at IS NULL",actor.companyId,f.id)?.caption,person:f.created_by}:{})})),
       page: { page, size, total: visible.length },
     };
   }

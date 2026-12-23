@@ -1,0 +1,572 @@
+import { useState } from "react";
+import { useServerData } from "../../platform/shell/useNavigation";
+import { api } from "../../platform/api/client";
+import { Switch, Pending } from "../bud/common";
+import { Table } from "../bud/Components";
+import { DownloadButtons } from "../../platform/print/DownloadButtons";
+import { reportDocument } from "../../platform/print/reportDocument";
+import { ApprovalProtocol } from "../../platform/workflow/ApprovalProtocol";
+import { cash } from "../../../shared/rupees";
+import { planLabels } from "../../../shared/i18n/locales/te/plan";
+import { day } from "./home/homeConfig";
+import Photos from "./Photos";
+import "./home/plan.css";
+import "./pages.css";
+import "./delivery.css";
+
+const display = (v, c) =>
+  v == null
+    ? "—"
+    : c.type === "money"
+      ? cash(v)
+      : c.type === "date"
+        ? day(v)
+        : v;
+async function documentFor(data, actor, project, query) {
+  const convert = (row) =>
+    Object.fromEntries(
+      data.columns.map((c) => [
+        c.key,
+        c.type === "money" && row[c.key] != null
+          ? row[c.key] / 100
+          : (row[c.key] ?? ""),
+      ]),
+    );
+  const photos = {};
+  for (const [id, url] of Object.entries(data.thumbnails)) {
+    const res = await fetch(String(url));
+    if (!res.ok) throw Error("Photo unavailable");
+    photos[id] = new Uint8Array(await res.arrayBuffer());
+  }
+  return reportDocument({
+    key: "planning-" + data.key,
+    chain: data.chain,
+    title: [data.title, data.stamp].filter(Boolean).join(" · "),
+    company: { name: actor.companyName },
+    user: actor,
+    project,
+    period: [query.from, query.to].filter(Boolean).join(" – ") || "Since start",
+    query: { ...query, digest: data.digest },
+    filters: project,
+    paise: true,
+    columns: data.columns,
+    rows: data.rows.map(convert),
+    totals: convert(data.totals),
+    ...data.single,
+    ...(Object.keys(photos).length ? { photos } : {}),
+  });
+}
+function Reports({ actor, project, t, route, retry, refresh }) {
+  const catalog = useServerData(true, "plan/reports", project, {}, refresh);
+  const [selected, pick] = useState(route.id || ""),
+    [filters, set] = useState(
+      /^\d{4}-(0[1-9]|1[012])$/.test(route.q)
+        ? {
+            from: route.q + "-01",
+            to: new Date(Date.UTC(+route.q.slice(0, 4), +route.q.slice(5), 0))
+              .toISOString()
+              .slice(0, 10),
+          }
+        : {},
+    );
+  const c = catalog.data,
+    key = c?.reports.find((r) => r.key === selected)?.key || c?.reports[0]?.key;
+  const scheduleId =
+    filters["scheduleId"] ||
+    c?.schedules.find((s) => s.state === "APPROVED")?.id;
+  const query = Object.fromEntries(
+    Object.entries(filters).filter(([, v]) => v),
+  );
+  const report = useServerData(
+    !!key,
+    key === "programme" && scheduleId
+      ? "plan/schedules/" + scheduleId + "/print"
+      : "plan/reports/" + key,
+    project,
+    query,
+    refresh,
+  );
+  const attr = (k) => ({
+    value: filters[k] || "",
+    onChange: (e) => set({ ...filters, [k]: e.target.value }),
+  });
+  const d = report.data;
+  if (!c) return <Pending error={catalog.error} retry={retry} t={t} />;
+  return (
+    <>
+      <section className="planFacts panel padBox reportTiles">
+        {[
+          ["Forecast finish", day(c.forecast)],
+          ["Milestones late", c.late],
+          ["PPC last week", c.ppc == null ? "—" : c.ppc + "%"],
+          ["Waiting for approval", c.waiting],
+        ].map(([label, v]) => (
+          <div key={label}>
+            {t(label)}
+            <b>{v}</b>
+          </div>
+        ))}
+      </section>
+      <section className="panel padBox deliveryFilters">
+        <label>
+          {t("Report")}
+          <select
+            value={key}
+            onChange={(e) => {
+              pick(e.target.value);
+              set({});
+            }}
+          >
+            {c.reports.map((r) => (
+              <option key={r.key} value={r.key}>
+                {t(r.title)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {[
+          ...([
+            "programme",
+            "activities",
+            "critical",
+            "quality",
+            "milestones",
+            "histogram",
+            "ld",
+            "material-plan",
+            "cost",
+          ].includes(key)
+            ? [["scheduleId", "Schedule version", c.schedules]]
+            : []),
+          ...([
+            "revisions",
+            "compare",
+            "revision-summary",
+            "milestones",
+            "ld",
+          ].includes(key)
+            ? [["baselineId", "Baseline revision", c.baselines]]
+            : []),
+          ...(["tia", "claim"].includes(key)
+            ? [["delayId", "Delay", c.delays]]
+            : []),
+          ...(key === "compare"
+            ? [["otherId", "From revision", c.baselines]]
+            : []),
+        ].map(
+          ([k, label, list]) =>
+            !!list.length && (
+              <label key={k}>
+                {t(label)}
+                <select {...attr(k)}>
+                  <option value="">Default</option>
+                  {list.map((d) => (
+                    <option value={d.id} key={d.id}>
+                      {d.reference} · {d.state}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ),
+        )}
+        <div className="deliveryDates">
+          <label>
+            {t("From")}
+            <input type="date" {...attr("from")} />
+          </label>
+          <label>
+            {t("To")}
+            <input type="date" {...attr("to")} />
+          </label>
+        </div>
+      </section>
+      {!d ? (
+        <Pending error={report.error} retry={retry} t={t} />
+      ) : (
+        <section className="panel padBox stack">
+          <h2>
+            {t(d.title)} · {d.totals.count} {d.stamp}
+          </h2>
+          <DownloadButtons
+            report={() => documentFor(d, actor, project, query)}
+          />
+          <Table
+            heads={d.columns.map((c) => c.label)}
+            rows={d.rows
+              .slice(0, 10)
+              .map((r) =>
+                d.columns.map((c) =>
+                  d.thumbnails[r[c.key]] ? (
+                    <img
+                      width="72"
+                      alt={r.caption}
+                      src={d.thumbnails[r[c.key]]}
+                    />
+                  ) : (
+                    display(r[c.key], c)
+                  ),
+                ),
+              )}
+          />
+        </section>
+      )}
+    </>
+  );
+}
+function Resource({ d, month, run, t, initial }) {
+  const [id, select] = useState(initial || ""),
+    [preview, show] = useState(null);
+  const a = d.tasks.find((x) => x.id === id);
+  async function submit(e) {
+    e.preventDefault();
+    const b = Object.fromEntries(new FormData(e.currentTarget));
+    const line = {
+      ...b,
+      unit:
+        d.items.find((i) => i.wbsCode === a.wbs_code && i.item === b.item)
+          ?.unit || b.unit,
+      quantityMilli: Math.round(Number(b.quantity) * 1000),
+      deliveryMonth: b.deliveryMonth || null,
+    };
+    const path = "activities/" + id + "/resources";
+    const v = await run(path, { ...line, preview: !preview }, "PUT", !!preview);
+    show(preview ? null : v);
+  }
+  return (
+    <details open={!!initial} className="panel padBox">
+      <summary>Activity resources</summary>
+      <form className="stack" onChange={() => show(null)} onSubmit={submit}>
+        <label>
+          {t("Activity")}
+          <select required value={id} onChange={(e) => select(e.target.value)}>
+            <option value="">Choose activity</option>
+            {d.tasks.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.code} · {a.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("Kind")}
+          <select name="kind">
+            <option>Material</option>
+            <option>Labour</option>
+            <option>Plant</option>
+          </select>
+        </label>
+        <label>
+          Item
+          <input required name="item" list="materials" />
+        </label>
+        <datalist id="materials">
+          {d.items
+            .filter((i) => i.wbsCode === a?.wbs_code)
+            .map((i, n) => (
+              <option key={n}>{i.item}</option>
+            ))}
+        </datalist>
+        <label>
+          Quantity
+          <input
+            type="number"
+            step=".001"
+            min=".001"
+            required
+            name="quantity"
+          />
+        </label>
+        <label>
+          Unit
+          <input name="unit" required />
+        </label>
+        <label>
+          Delivery month (optional)
+          <input type="month" name="deliveryMonth" placeholder={month} />
+        </label>
+        {preview && (
+          <strong>
+            {preview.wbsCode} · {preview.gate.result} ·{" "}
+            {cash(preview.amountPaise)}
+          </strong>
+        )}
+        <button
+          className="primary"
+          disabled={preview?.kind === "Material" && preview.gate.blocked}
+        >
+          {preview ? t("Save") : "Check budget"}
+        </button>
+      </form>
+    </details>
+  );
+}
+function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
+  const [month, set] = useState(""),
+    [message, say] = useState(""),
+    [busy, lock] = useState(false);
+  const info = useServerData(
+    true,
+    "plan/material-plan",
+    project,
+    month ? { month } : {},
+    refresh,
+  );
+  const period =
+    month || info.data?.rows[0]?.month || new Date().toISOString().slice(0, 7);
+  const monthly = useServerData(
+    !month && !!info.data,
+    "plan/material-plan",
+    project,
+    { month: period },
+    refresh,
+  );
+  const d = month ? info.data : monthly.data;
+  async function run(path, body, method = "POST", reload = true) {
+    lock(true);
+    say("");
+    try {
+      const result = await api("plan/" + path, {
+        method,
+        body: { ...body, projectId: project },
+      });
+      if (reload) {
+        say("Saved");
+        retry();
+      }
+      return result;
+    } catch (e) {
+      say(e.message);
+    } finally {
+      lock(false);
+    }
+  }
+  if (!d)
+    return <Pending error={info.error || monthly.error} retry={retry} t={t} />;
+  const blocked = d.rows.some((x) => x.gate.blocked);
+  return (
+    <>
+      <div className="panel padBox deliveryFilters">
+        <label>
+          {t("Month")}
+          <input
+            type="month"
+            value={period}
+            onChange={(e) => set(e.target.value)}
+          />
+        </label>
+        <div>
+          Budget Rev {d.budgetRevision ?? "—"}
+          <h2>{cash(d.total)}</h2>
+        </div>
+        <button
+          onClick={() =>
+            go("/plan/reports", "All", "material-plan", project, { q: period })
+          }
+        >
+          Excel · PDF
+        </button>
+      </div>
+      {message && <p role="status">{message}</p>}
+      {d.edit && (
+        <Resource initial={route.id} {...{ d, month: period, run, t }} />
+      )}
+      <div className="materialGrid">
+        {d.rows.map((x, i) => {
+          const r = x.gate;
+          return (
+            <article className="panel padBox stack" key={i}>
+              <small>{x.activities.join(" · ")}</small>
+              <h2>{x.item}</h2>
+              <div>
+                {x.quantityMilli / 1000} {x.unit} ·{" "}
+                {x.rate ? cash(x.amountPaise) : "No approved rate"}
+              </div>
+              <strong className={r.blocked ? "revLater" : "goodPlan"}>
+                {r.result}
+              </strong>
+              <span>
+                {r.quantityLeft / 1000} {x.unit} left before ·{" "}
+                {(r.quantityLeft - x.quantityMilli) / 1000} after
+              </span>
+              <span>
+                {cash(r.balance)} left · Rev {d.budgetRevision}
+              </span>
+              {r.waiting && (
+                <span>Waiting for a revision · {r.waiting.name}</span>
+              )}
+              {r.blocked && r.canAmend && (
+                <button
+                  onClick={() =>
+                    go(
+                      "/bud/budget",
+                      "All",
+                      r.open?.state === "DRAFT" ? r.open.id : r.budgetId,
+                      project,
+                      { q: [r.reasonType, x.wbsCode, x.item].join("~") },
+                    )
+                  }
+                >
+                  {r.open?.state === "DRAFT"
+                    ? "Add to Rev " + r.open.revision
+                    : t("Start a budget revision")}
+                </button>
+              )}
+              {r.blocked &&
+                actor.permissions.includes("bud.check.use") &&
+                actor.permissions.includes("plan.constraint.edit") && (
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run("constraints", {
+                        activityId: x.ids[0],
+                        kind: "Material",
+                        item: x.item,
+                        title: x.item + " · " + r.result,
+                        quantityMilli: x.quantityMilli,
+                        materialMonth: period,
+                        amountPaise: x.amountPaise,
+                        due: period + "-01",
+                      })
+                    }
+                  >
+                    Add material constraint
+                  </button>
+                )}
+            </article>
+          );
+        })}
+      </div>
+      {!d.rows.length && <p>No materials this month</p>}
+      {d.plans.map((p) => (
+        <details key={p.id} className="panel padBox">
+          <summary>
+            {p.reference} · {p.state} · {p.lines.length} lines
+          </summary>
+          {p.lines.map((l) => (
+            <p key={l.id}>
+              {l.item} · {l.quantity_milli / 1000} {l.unit} ·{" "}
+              {cash(l.amount_paise)}
+            </p>
+          ))}
+          {p.protocol && (
+            <ApprovalProtocol
+              docType="PLAN_MATERIAL"
+              docId={p.id}
+              language={actor.language}
+              onChange={retry}
+            />
+          )}
+        </details>
+      ))}
+      <details className="panel padBox stack">
+        <summary>{t("Cost by month from the schedule")}</summary>
+        <Table
+          heads={["Month", "Schedule", "Budget"]}
+          rows={d.months.map((m) => [
+            m.month,
+            cash(m.amountPaise),
+            cash(m.budgetPaise),
+          ])}
+        />
+        {d.draftBudget ? (
+          <button
+            onClick={async () => {
+              try {
+                await api(
+                  "bud/budgets/" + d.draftBudget.id + "/phasing/generate",
+                  {
+                    method: "POST",
+                    body: {
+                      projectId: project,
+                      method: "FROM_SCHEDULE",
+                      version: d.draftBudget.version,
+                    },
+                  },
+                );
+                say("Phasing saved");
+                retry();
+              } catch (e) {
+                say(e.message);
+              }
+            }}
+          >
+            Use for the budget phasing
+          </button>
+        ) : (
+          hasPath("/bud/budget") && (
+            <button
+              onClick={() => go("/bud/budget", "All", d.budgetId, project)}
+            >
+              Open budget to revise phasing
+            </button>
+          )
+        )}
+      </details>
+      {d.edit && !!d.rows.length && (
+        <div className="chips panel padBox materialBar">
+          <button
+            disabled={busy}
+            onClick={() => run("material-plan", { month: period, draft: true })}
+          >
+            {t("Save as Draft")}
+          </button>
+          <button
+            className="primary"
+            disabled={
+              busy ||
+              blocked ||
+              d.plans.some((p) => ["APPROVED", "SUBMITTED"].includes(p.state))
+            }
+            onClick={() => run("material-plan", { month: period })}
+          >
+            Save and send for approval
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+export default function Delivery(props) {
+  const { actor, route, scope, choose, go } = props,
+    path = route.path.slice(6);
+  const [version, set] = useState(0),
+    refresh = String(version),
+    retry = () => set((v) => v + 1);
+  const t = (k) => (actor.language === "te" ? planLabels[k] || k : k);
+  const home = useServerData(true, "plan/home", scope, {}, refresh, true);
+  const project = scope === "all" ? home.data?.available[0]?.code : scope;
+  const Page =
+    path === "photos" ? Photos : path === "reports" ? Reports : Materials;
+  return (
+    <main className="planHome planPages stack delivery">
+      <header>
+        <h1>
+          {t(
+            {
+              photos: "Site photos",
+              reports: "Planning reports",
+              "material-plan": "Material plan",
+            }[path],
+          )}
+        </h1>
+        <button onClick={() => go("/plan/home", "All", "", scope)}>
+          {t("Planning home")}
+        </button>
+      </header>
+      {home.data && project ? (
+        <>
+          <Switch
+            projects={home.data.available}
+            all={false}
+            scope={project}
+            choose={choose}
+            t={t}
+          />
+          <Page key={project} {...props} {...{ project, t, refresh, retry }} />
+        </>
+      ) : (
+        <Pending error={home.error} retry={retry} t={t} />
+      )}
+    </main>
+  );
+}

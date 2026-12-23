@@ -1,6 +1,7 @@
 import { standard } from "../../../shared/printDefaults.js";
 export { standard };
 export const SIGN_OFF_CHAINS = {
+  plan:["PLAN","PM","PD"],weekly:[["SE","PLAN"],"CM","PM"],delay:["PLAN","PM","COMMGR"],
   budget:["PCE","PM","DIR"], // provisional until Step 24
   hobudget:["ACC","ACCMGR","DIR"], // provisional until Step 24
   estimate: ["EST","COMMGR","DIR"], // provisional until Step 24
@@ -32,6 +33,7 @@ export const titles = {
   finance: "Finance",
   project: "Project reports",
   projmoney: "Project money reports",
+  plan:"Planning",weekly:"Weekly plans",delay:"Delays",
 };
 const roles = {
   PCE: "Project Engineer or Contracts Engineer",

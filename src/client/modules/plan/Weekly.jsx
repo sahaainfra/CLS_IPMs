@@ -12,7 +12,7 @@ import {
 } from "../../platform/device/syncQueue";
 import { sendFile } from "../../platform/files/upload";
 
-export function Board({ g, t, run, go, Constraints }) {
+export function Board({ g, t, run, go, Constraints, actor }) {
   const [week, choose] = useState(g.weeks[0]),
     [only, filter] = useState(false),
     [id, view] = useState("");
@@ -110,6 +110,7 @@ export function Board({ g, t, run, go, Constraints }) {
             </span>
             <Constraints
               g={{ ...g, rows: selected.constraints, options: [selected] }}
+              actor={actor}
               {...{ t, run }}
             />
             <button onClick={() => view("")}>Close</button>
@@ -378,7 +379,9 @@ function Record({ g, actor, row, retry, t }) {
               projectId: g.project,
               entityType: "plan_commitments",
               entityId: photo,
-              canAttach: editable,
+              canAttach:
+                editable ||
+                (!!row.lines.find((l) => l.id === photo && l.done) && g.record),
               kind: "PROGRESS",
               addLabel: t("Photo"),
               language: actor.language,

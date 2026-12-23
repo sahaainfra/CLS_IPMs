@@ -1,3 +1,4 @@
+import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { useState, useCallback } from "react";
 import { usePlanningPage, savePlanning } from "./api";
 import { WorkList } from "../../platform/workdesk/WorkList";
@@ -34,6 +35,18 @@ function Protocol({ row, actor, retry }) {
       docId={row.id}
       language={actor.language}
       returnLabel="Send back"
+      returnEvidence={
+        row.project_id && actor.permissions.includes("core.file.attach") ? (
+          <RecordFiles
+            actor={actor}
+            projectId={row.project_id}
+            entityType="plan_documents"
+            entityId={row.id}
+            language={actor.language}
+            addLabel="Add photo"
+          />
+        ) : null
+      }
       onChange={retry}
     />
   ) : null;
@@ -523,7 +536,7 @@ function Activities({ g, go, path, run, actor, t }) {
     </>
   );
 }
-function Constraints({ g, run, t }) {
+function Constraints({ g, run, t, actor }) {
   const [kind, pick] = useState(g.kinds[0]);
   return (
     <>
@@ -610,6 +623,18 @@ function Constraints({ g, run, t }) {
           <span>
             Need by {day(c.due)} · {c.person}
           </span>
+          {actor?.permissions.includes("core.file.view") && (
+            <details>
+              <summary>Proof photos</summary>
+              <RecordFiles
+                actor={actor}
+                language={actor.language}
+                entityType="plan_constraints"
+                entityId={c.id}
+                projectId={g.project}
+              />
+            </details>
+          )}
           {g.manage && c.state === "OPEN" && (
             <div className="chips">
               {["Clear", "Waive"].map((x) => (
