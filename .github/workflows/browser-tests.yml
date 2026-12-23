@@ -1,0 +1,59 @@
+# Temporary verification workflow. It runs only on verify/** branches, which are not merged into main.
+name: Browser tests (verification)
+on:
+  push:
+    branches: ["verify/**"]
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Unit and browser tests
+        run: npm test -- --reporter=line,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
+      - name: Summary
+        if: always()
+        run: |
+          node --input-type=module <<'JS'
+          import { existsSync, readFileSync } from "node:fs";
+          const lines = [];
+          if (!existsSync("results.json")) lines.push("no browser results: an earlier step failed");
+          else {
+            const report = JSON.parse(readFileSync("results.json", "utf8"));
+            const s = report.stats;
+            lines.push(`passed=${s.expected} failed=${s.unexpected} flaky=${s.flaky} skipped=${s.skipped} errors=${report.errors.length}`);
+            for (const e of report.errors) lines.push("error: " + String(e.message).split("\n")[0].slice(0, 200));
+            const walk = (suite) => {
+              for (const spec of suite.specs ?? [])
+                for (const t of spec.tests) {
+                  if (t.status !== "unexpected" && t.status !== "flaky") continue;
+                  const message = (t.results.at(-1)?.error?.message ?? "").replace(/\x1b\[[0-9;]*m/g, "").split("\n")[0].slice(0, 160);
+                  lines.push(`${t.status} ${spec.file}:${spec.line} [${t.projectName}] ${spec.title} :: ${message}`);
+                }
+              for (const child of suite.suites ?? []) walk(child);
+            };
+            report.suites.forEach(walk);
+          }
+          console.log(lines.join("\n"));
+          const escape = (text) => text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+          let chunk = [], part = 1;
+          const flush = () => {
+            if (chunk.length && part <= 10) console.log(`::notice title=e2e-summary-${part++}::${escape(chunk.join("\n"))}`);
+            chunk = [];
+          };
+          for (const line of lines) {
+            if (chunk.join("\n").length + line.length > 3500) flush();
+            chunk.push(line);
+          }
+          flush();
+          JS
