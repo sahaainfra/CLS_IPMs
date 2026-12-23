@@ -220,10 +220,17 @@
 .plantBoard small {
   display: block;
 }
-.plantBoard button {
+.frame .plantBoard th button {
+  display: flex;
   padding-inline: var(--section-gap);
   width: 100%;
-  font-size: inherit;
+  font-size: var(--detail-size);
+  justify-content: space-between;
+  text-align:left;
+}
+.plantBoard th button small {
+  flex:none;
+  color:var(--muted);
 }
 @media (max-width: 1023px) {
   .plantHint,
@@ -259,14 +266,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--section-gap);
   align-content: start;
-}
-.frame .plantBoard th button {
-  display: block;
-  padding: var(--section-gap);
-}
-.plantBoard th button small {
-  margin-top: 4px;
-  color: var(--muted);
 }
 @media (max-width: 767px) {
   .plantHome .mainTask button {
