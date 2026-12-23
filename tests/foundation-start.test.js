@@ -6,6 +6,7 @@ import { workflowPage } from "../src/client/modules/workflow/index.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
+import { readdirSync } from "node:fs";
 import { once } from "node:events";
 import { loadConfig } from "../src/server/platform/config/index.js";
 import {
@@ -22,6 +23,9 @@ import { core } from "../src/client/modules/core/index.js";
 import { iam } from "../src/client/modules/iam/index.js";
 import { hr } from "../src/client/modules/hr/index.js";
 import { roles } from "../src/client/modules/ui/home/homeConfig.js";
+const migrationFiles = readdirSync(
+  new URL("../migrations/", import.meta.url),
+).filter((file) => file.endsWith(".up.sql")).length;
 function setup(t) {
   const db = openDatabase(":memory:");
   t.after(() => db.close());
@@ -44,9 +48,9 @@ async function api(t, deps) {
 }
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
-  assert.equal(migrateUp(db).length, 101);
+  assert.equal(migrateUp(db).length, migrationFiles);
   assert.deepEqual(migrateUp(db), []);
-  assert.equal(migrationCount(db), 101);
+  assert.equal(migrationCount(db), migrationFiles);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   while (migrationCount(db) > 1) migrateDown(db);
   assert.equal(
@@ -55,7 +59,7 @@ test("fresh migration, no-op second pass, down and up", (t) => {
   );
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
-  assert.equal(migrateUp(db).length, 101);
+  assert.equal(migrateUp(db).length, migrationFiles);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
@@ -234,7 +238,7 @@ test("health, structured errors, headers and request size", async (t) => {
   const response = await request("health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    data: { status: "ok", db: "ok", migrations: 101 },
+    data: { status: "ok", db: "ok", migrations: migrationFiles },
   });
   assert.ok(response.headers.get("x-request-id"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
