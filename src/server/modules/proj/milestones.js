@@ -242,6 +242,7 @@ export function register(g, p, asOf = today(g.deps)) {
     Array.isArray(p.terms["Payment stages"])
       ? p.terms["Payment stages"].filter((s) => !s.Parent)
       : [];
+  const forecasts=new Map(list("proj_milestones").map(m=>[m.record_id,m]));
   const linked = right(g, "ctr.contract.view") ? list("ctr_milestones") : [];
   const canManage =
     p.approval === "APPROVED" &&
@@ -277,6 +278,7 @@ export function register(g, p, asOf = today(g.deps)) {
     return {
       ...m,
       ...facts,
+      forecastDate:forecasts.get(m.id)?.forecast_date,forecastAt:forecasts.get(m.id)?.forecast_at,
       version: doc.version,
       micro: microCode(m.code),
       basis: Object.keys(bases).find((k) => bases[k] === m.basis),
@@ -312,13 +314,13 @@ export function register(g, p, asOf = today(g.deps)) {
       stage: stage
         ? { code: stage.item, name: stage.Name, weight: stage.Weight }
         : null,
-      paysPct: !client && payment?.share_bp ? payment.share_bp / 100 : null,
+      // An explicit project payment takes precedence over the linked contract default.
+      paysPct: payment?.share_bp ? payment.share_bp / 100 : null,
       paysPaise:
-        client?.amount_paise ??
         payment?.amount_paise ??
         (payment?.share_bp
           ? share(c.valuePaise, payment.share_bp / 100)
-          : null),
+          : (client?.amount_paise ?? null)),
       ctrMilestoneId: client?.id,
       ld: facts.lateDays && m.contractual ? ld : null,
     };

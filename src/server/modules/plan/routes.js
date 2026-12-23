@@ -6,7 +6,37 @@ import { date } from "../hr/validators.js";
 import { offset } from "../updates/store.js";
 import { planning, rows, protocol } from "./service.js";
 import { network, days } from "./network.js";
-import { board } from "./home.js";
+import {
+  nodes,
+  generator,
+  grouped,
+  generatePlan,
+  clone,
+  linkBoq,
+} from "./wbs.js";
+import {
+  projectMilestones,
+  milestoneRows,
+  summary,
+  writeForecast,
+} from "./milestones.js";
+import { fieldRead, fieldWrite, constraints } from "./field.js";
+export const fieldRoutes = [
+  ["get", "/plan/schedules/:id/activities", "plan.schedule.view"],
+  ["get", "/plan/schedules/:id/milestones", "plan.schedule.view"],
+  ["put", "/plan/activities/:id/boq", "plan.schedule.edit"],
+  ["put", "/plan/activities/:id/milestone", "plan.schedule.edit"],
+  ["get", "/plan/weekly-plans", "plan.weekly_plan.view"],
+  ["get", "/plan/ppc", "plan.weekly_plan.view"],
+  ...["weekly/create", "weekly/submit", "weekly/close", "lookahead/save"].map(
+    (p) => ["post", "/plan/" + p, "plan.weekly_plan.edit"],
+  ),
+  ["post", "/plan/weekly/record", "plan.weekly_plan.record"],
+  ["post", "/plan/calendars", "plan.calendar.edit"],
+  ["post", "/plan/delays", "plan.delay.edit"],
+  ["post", "/plan/delays/submit", "plan.delay.edit"],
+  ["post", "/plan/tia/preview", "plan.delay.analyse"],
+];
 const edit = "plan.schedule.edit",
   manage = "plan.constraint.edit";
 const pages = planningPages.map(([name, , right, flag]) => [
@@ -65,6 +95,7 @@ const constraintKinds = [
 ];
 const allowed = (g, right) => can(g.actor, right, { projectId: g.projectId });
 export function guard(g, path) {
+  if (["ppc", "weekly-plans", "lookahead/save"].includes(path)) path = "weekly";
   const flag = pages.find(([k]) => path === k || path.startsWith(k + "/"))?.[2];
   if (flag)
     check(
@@ -81,7 +112,6 @@ function graph(g, d) {
     g.projects.find((p) => p.code === g.projectId).end_date,
   );
 }
-const byWeek = (day) => offset(day, -((new Date(day).getUTCDay() + 6) % 7));
 function histogram(tasks) {
   const totals = new Map();
   for (const a of tasks.filter((t) => !t.milestone)) {
@@ -171,6 +201,7 @@ function group(g, path, q) {
         meta = JSON.parse(r.payload);
       return {
         ...r,
+        summary: summary(g, n, base),
         payload: undefined,
         label: labels[r.state],
         edition: meta.edition,
@@ -221,38 +252,41 @@ function group(g, path, q) {
   }
   if (path === "constraints") {
     const tasks = rows(g, "activities");
-    result.rows = rows(g, "constraints").map((c) => ({
-      ...c,
-      kind: c.kind === "Approval" ? "Client approval" : c.kind,
-      label: labels[c.state],
-      person: g.s.person(c.owner)?.name,
-      activity: tasks.find((a) => a.id === c.activity_id)?.title,
-    }));
+    result.rows = constraints(g, labels);
     return {
       ...result,
-      kinds: constraintKinds,
+      kinds: constraintKinds.filter(
+        (k) => k !== "Material" || allowed(g, "bud.check.use"),
+      ),
       manage: allowed(g, manage),
       options: tasks
         .filter((t) => t.schedule_id === current?.id)
         .map((t) => ({ id: t.id, code: t.code, title: t.title })),
     };
   }
-  if (path === "lookahead/board") {
-    result.rows = (board(g)?.lookahead || [])
-      .map((a) => ({
-        ...a,
-        week: byWeek(a.starts),
-        label: a.ready ? "Ready" : "Stopped",
-      }))
-      .sort((a, b) => a.starts.localeCompare(b.starts));
-    return result;
-  }
-  if (path === "generate" || path === "import")
-    return { ...result, rows: wbs(g), reference: current?.reference };
+  const field = fieldRead(g, path, q, labels);
+  if (field)
+    return {
+      ...result,
+      ...field,
+      kinds: constraintKinds.filter(
+        (k) => k !== "Material" || allowed(g, "bud.check.use"),
+      ),
+      ...(path === "lookahead/board" ? { manage: allowed(g, manage) } : {}),
+    };
+  if (path === "generate")
+    return {
+      ...result,
+      ...generator(g, schedules, d),
+      reference: d?.reference,
+    };
+  if (path === "import")
+    return { ...result, rows: nodes(g), reference: current?.reference };
   if (!d) return result;
   const n = graph(g, d),
     tasks = n.activities;
   Object.assign(result, {
+    summary: summary(g, n, base),
     scheduleId: d.id,
     state: d.state,
     version: d.version,
@@ -267,6 +301,26 @@ function group(g, path, q) {
     openEnds: n.openEnds,
     negative: n.negative,
   });
+  if (["activities", "milestones"].includes(path)) {
+    const compared = variance(g, tasks, base, "all").rows.filter(
+      (t) => !t.flags.removed,
+    );
+    if (path === "milestones")
+      return { ...result, ...milestoneRows(g, compared, base) };
+    check(!q.groupBy || q.groupBy === "wbs", 422, "Group by WBS");
+    if (
+      allowed(g, "plan.weekly_plan.view") &&
+      isEnabled(g.deps.db, "ff.plan.p1304", g.deps.config.mode, g.s.c)
+    ) {
+      const lines = rows(g, "commitments");
+      for (const t of compared)
+        t.commitments = lines
+          .filter((l) => l.activity_id === t.id)
+          .map((l) => l.id);
+    }
+    const sections = grouped(g, compared);
+    return { ...result, sections, rows: q.groupBy ? sections : compared };
+  }
   if (path === "variance")
     return { ...result, ...variance(g, tasks, base, q.only || "all") };
   result.rows =
@@ -279,13 +333,6 @@ function group(g, path, q) {
         : tasks;
   return result;
 }
-function wbs(g) {
-  return g.s.all(
-    "SELECT code,name FROM proj_wbs WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY code",
-    g.s.c,
-    g.projectId,
-  );
-}
 export function readPages(g, path, q) {
   if (q.scheduleId)
     check(
@@ -296,68 +343,43 @@ export function readPages(g, path, q) {
   const groups = g.projects.map((p) =>
     group({ ...g, projectId: p.code }, path, q),
   );
-  if (q.scheduleId) check(groups[0].scheduleId, 404, "Schedule unavailable");
+  if (q.scheduleId)
+    check(groups[0].scheduleId === q.scheduleId, 404, "Schedule unavailable");
   return { groups, rows: groups.flatMap((p) => p.rows) };
 }
-function prepare(g, b, source) {
-  const nodes = wbs(g),
-    codes = new Set(nodes.map((n) => n.code));
+function prepare(g, b) {
+  const codes = new Set(nodes(g).map((n) => n.code));
   const tasks = [],
     links = [];
-  if (source === "generate") {
+  check(
+    Array.isArray(b.lines) && b.lines.length <= 500,
+    422,
+    "Choose up to 500 rows",
+  );
+  const seen = new Set();
+  for (const [i, r] of b.lines.entries()) {
     check(
-      date(b.start) &&
-        Number.isInteger(b.duration) &&
-        b.duration > 0 &&
-        b.duration <= 365,
+      valid(r?.code) &&
+        !seen.has(r.code) &&
+        valid(r.title) &&
+        codes.has(r.wbs) &&
+        date(r.start) &&
+        date(r.finish) &&
+        r.finish >= r.start,
       422,
-      "Check start date and duration",
+      "Check row " + (i + 2) + " including WBS, dates and unique code",
     );
-    for (const n of nodes.filter((n) => !b.wbs || n.code === b.wbs)) {
-      const starts = offset(b.start, tasks.length * b.duration),
-        code = n.code + "-01";
-      if (tasks.length) links.push([tasks.at(-1).code, code]);
-      tasks.push({
-        code,
-        title: n.name,
-        wbs_code: n.code,
-        starts,
-        finish: offset(starts, b.duration - 1),
-        state: "Not started",
-        late: 0,
-      });
-    }
-  } else {
-    check(
-      Array.isArray(b.lines) && b.lines.length <= 500,
-      422,
-      "Choose up to 500 rows",
-    );
-    const seen = new Set();
-    for (const [i, r] of b.lines.entries()) {
-      check(
-        valid(r?.code) &&
-          !seen.has(r.code) &&
-          valid(r.title) &&
-          codes.has(r.wbs) &&
-          date(r.start) &&
-          date(r.finish) &&
-          r.finish >= r.start,
-        422,
-        "Check row " + (i + 2) + " including WBS, dates and unique code",
-      );
-      seen.add(r.code);
-      tasks.push({
-        code: r.code,
-        title: r.title,
-        wbs_code: r.wbs,
-        starts: r.start,
-        finish: r.finish,
-        state: "Not started",
-        late: 0,
-      });
-      if (r.predecessor) links.push([r.predecessor, r.code]);
-    }
+    seen.add(r.code);
+    tasks.push({
+      code: r.code,
+      title: r.title,
+      wbs_code: r.wbs,
+      starts: r.start,
+      finish: r.finish,
+      state: "Not started",
+      late: 0,
+    });
+    if (r.predecessor) links.push([r.predecessor, r.code]);
   }
   check(
     tasks.length && valid(b.title) && b.title.length <= 160,
@@ -376,24 +398,6 @@ function prepare(g, b, source) {
     links.map(([predecessor, successor]) => ({ predecessor, successor })),
   );
   return { tasks, links };
-}
-function clone(t) {
-  return Object.fromEntries(
-    [
-      "code",
-      "title",
-      "wbs_code",
-      "starts",
-      "finish",
-      "state",
-      "late",
-      "quantity_milli",
-      "unit",
-      "milestone",
-      "contract_date",
-      "baseline_date",
-    ].map((k) => [k, t[k]]),
-  );
 }
 function calculate(g, d, payload) {
   const n = graph(g, d);
@@ -423,6 +427,8 @@ export function writePage(g, path, b, right) {
   );
   check(projectId !== "all", 422, "Choose a project");
   const svc = planning(g.deps, g.actor, projectId, right);
+  const field = fieldWrite(g, path, b, svc, labels, graph);
+  if (field) return field;
   if (path === "constraints") {
     check(
       valid(b.title) && constraintKinds.includes(b.kind) && valid(b.activityId),
@@ -436,7 +442,24 @@ export function writePage(g, path, b, right) {
       422,
       "Choose an approved activity",
     );
-    return { id: svc.constraint(t.id, b.kind, b.title, s.me, b.due) };
+    const request =
+      b.kind === "Material"
+        ? {
+            wbsCode: t.wbs_code,
+            item: b.item || t.title,
+            quantityMilli: Number(
+              b.quantityMilli ??
+                (b.quantity
+                  ? Math.round(Number(b.quantity) * 1000)
+                  : t.quantity_milli),
+            ),
+            amountPaise: Number(
+              b.amountPaise ?? Math.round(Number(b.cost || 0) * 100),
+            ),
+            unit: t.unit,
+          }
+        : null;
+    return { id: svc.constraint(t.id, b.kind, b.title, s.me, b.due, request) };
   }
   if (path.startsWith("constraints/")) {
     const c = rows(g, "constraints").find((r) => r.id === b.id);
@@ -452,7 +475,47 @@ export function writePage(g, path, b, right) {
   }
   const schedules = rows(g, "documents").filter((d) => d.kind === "SCHEDULE");
   const d = schedules.find((x) => x.id === b.id);
-  if (path === "schedules/version" || /^(generate|import)/.test(path)) {
+  if (path.startsWith("generate"))
+    return generatePlan(g, b, schedules, svc, path.endsWith("preview"));
+  if (path.startsWith("activities/")) {
+    const t = rows(g, "activities").find((a) => a.id === b.activityPathId);
+    const draft = schedules.find((x) => x.id === t?.schedule_id);
+    check(t && draft, 404, "Activity unavailable");
+    check(
+      draft.created_by === s.me &&
+        draft.state === "DRAFT" &&
+        t.version === b.version,
+      409,
+      "Edit your current draft",
+    );
+    if (path.endsWith("boq")) return linkBoq(g, t, b);
+    check(allowed(g, "proj.project.view"), 403, "Project view required");
+    const m = projectMilestones(g).find((r) => r.id === b.projectMilestoneId);
+    check(
+      t.milestone &&
+        m &&
+        !rows(g, "activities").some(
+          (a) =>
+            a.schedule_id === draft.id &&
+            a.project_milestone_id === m.id &&
+            a.id !== t.id,
+        ),
+      422,
+      "Choose an unlinked project milestone",
+    );
+    return {
+      id: s.save(
+        "plan_activities",
+        {
+          project_milestone_id: m.id,
+          milestone: m.code,
+          contract_date: m.due_on,
+        },
+        t,
+      ),
+    };
+  }
+  if (path === "schedules/version" || path.startsWith("import")) {
     const origin =
       path === "schedules/version"
         ? d
@@ -473,7 +536,7 @@ export function writePage(g, path, b, right) {
             .filter((t) => t.schedule_id === d.id)
             .map((t) => [t.predecessor, t.successor]),
         }
-      : prepare(g, b, path.split("/")[0]);
+      : prepare(g, b);
     if (path.endsWith("preview")) return { rows: tasks, links: links.length };
     check(
       !schedules.some((r) =>
@@ -505,7 +568,8 @@ export function writePage(g, path, b, right) {
   check(d.version === b.version, 409, "Refresh this version");
   const meta = JSON.parse(d.payload);
   if (path === "schedules/calculate" && d.state === "APPROVED") {
-    const { finish, negative, openEnds } = graph(g, d);
+    const { finish, negative, openEnds, activities } = graph(g, d);
+    writeForecast(g, activities);
     return { id: d.id, finish, negative, openEnds };
   }
   check(d.created_by === s.me, 403, "Maker only");

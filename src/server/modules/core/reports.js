@@ -84,7 +84,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...budgetPermissions,...projectPermissions,"plan-programme":"plan.schedule.print","plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
+export const reportPermissions = {...budgetPermissions,...projectPermissions,"plan-weekly":"plan.weekly_plan.view","plan-ppc":"plan.weekly_plan.view","plan-programme":"plan.schedule.print","plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -131,6 +131,10 @@ export function reports(deps, actor) {
     if(Object.hasOwn(rmcReports,key))rmcScope(deps,actor,key.slice(4),project||"all");
     if (key === "rmc-dashboard") check(["ff.rmc.register","ff.rmc.p2002"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
     if (key === "est-dashboard") check(["ff.est.register","ff.mdm.register","ff.est.p0901"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
+    if (["plan-weekly","plan-ppc"].includes(key)) {
+      check(["ff.plan.p1301","ff.plan.p1304"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Weekly planning disabled");
+      check(project && can(actor,"plan.schedule.view",{projectId:project}),403,"Planning access denied");
+    }
     if (key === "plan-programme") check(["ff.plan.p1301","ff.plan.p1302"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Programme disabled");
     if (key === "plan-dashboard") check(isEnabled(db,"ff.plan.p1301",config.mode,companyId),404,"Dashboard disabled");
     if(key==="bud-dashboard")check(isEnabled(db,"ff.bud.p1201",config.mode,companyId),404,"Dashboard disabled");
@@ -287,6 +291,19 @@ export function reports(deps, actor) {
         const record=db.prepare("SELECT i.id,s.id AS request FROM mdm_items i LEFT JOIN mdm_item_specs s ON i.id=s.item_id AND s.company_id=i.company_id WHERE i.company_id=? AND i.project_id=? AND i.id=? AND i.deleted_at IS NULL").get(companyId,project,filters.itemId);
         check(record && (record.request?docType==="MDM_CHANGE"&&docId===record.request:!docType&&!docId),403,"Item approval mismatch");
       }
+      if (["plan-weekly","plan-ppc"].includes(reportKey)) {
+        const plans = db.prepare("SELECT id,version,state,payload FROM plan_documents WHERE company_id=? AND project_id=? AND kind='WEEKLY' AND deleted_at IS NULL").all(companyId,project);
+        if(reportKey==="plan-weekly"){
+          const d=plans.find(r=>r.id===filters?.weeklyId);
+          check(d && (d.state==="APPROVED"?docType==="PLAN_WEEKLY"&&docId===d.id:!docType&&!docId),403,"Weekly plan approval mismatch");
+          const count=db.prepare("SELECT count(*) n FROM plan_commitments WHERE company_id=? AND project_id=? AND weekly_id=? AND deleted_at IS NULL").get(companyId,project,d.id).n;
+          check(d.version===filters.version&&rowCount===count,409,"Refresh the weekly plan before printing");
+        }else{
+          check(!docType&&!docId,422,"PPC covers multiple weeks");
+          const count=plans.filter(r=>r.state==="APPROVED"&&JSON.parse(r.payload).closed).length;
+          check(rowCount===Math.min(count,8),409,"Refresh the trend before printing");
+        }
+      }
       if (reportKey === "plan-programme") {
         check(project && filters && valid(filters.scheduleId) && typeof filters.search === "string",422,"Choose a programme");
         const schedule = db.prepare("SELECT state,version FROM plan_documents WHERE company_id=? AND project_id=? AND id=? AND kind='SCHEDULE' AND deleted_at IS NULL").get(companyId,project,filters.scheduleId);
@@ -300,7 +317,7 @@ export function reports(deps, actor) {
       let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
-          (project || estimate?.single) && (bud?.single || estimate?.single || proj?.single || pay || reportKey === "plan-programme" || rowCount === 1),
+          (project || estimate?.single) && (bud?.single || estimate?.single || proj?.single || pay || ["plan-programme","plan-weekly"].includes(reportKey) || rowCount === 1),
           422,
           "A single document needs one project and row",
         );
@@ -313,7 +330,7 @@ export function reports(deps, actor) {
         check(history.projectId === (estimate?.single?.projectId||project), 403, "Document outside project");
       }
       const chain = applyVersions(deps, actor, chains(db, companyId))[
-        bud?bud.chain:proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample", "proj-boq", "plan-programme"].includes(reportKey)
+        bud?bud.chain:proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample", "proj-boq", "plan-programme","plan-weekly","plan-ppc"].includes(reportKey)
           ? "projects"
           : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];

@@ -1,57 +1,33 @@
-import { reads, writes, readPages, writePage, guard } from "./routes.js";
-import { can } from "../../platform/authz/index.js";
+import {
+  fieldRoutes,
+  reads,
+  writes,
+  readPages,
+  writePage,
+  guard,
+} from "./routes.js";
 import { planHome, board } from "./home.js";
-import { scope, rows, protocol, view } from "./service.js";
+import { scope, rows, view } from "./service.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { replay } from "../../platform/http/idempotency.js";
-const types = {
-  "weekly-plans": "WEEKLY",
-  delays: "DELAY",
-};
 export const planRoutes = [
-  "home",
-  ...Object.keys(types),
-  "dependencies",
-  "calendars",
-  "progress",
-].map((name) => ["get", "/plan/" + name, view]);
-planRoutes.push(...reads, ...writes);
-planRoutes.push(["post", "/plan/progress", "plan.schedule.edit"]);
-function list(g, name) {
-  if (!Object.hasOwn(types, name))
-    return rows(g, name === "dependencies" ? "links" : name);
-  return rows(g, "documents")
-    .filter((d) => d.kind === types[name])
-    .map((d) => {
-      const payload = JSON.parse(d.payload);
-      if (!can(g.actor, "bud.budget.view", { projectId: g.projectId })) {
-        delete payload.savedPaise;
-        delete payload.overheadPaise;
-      }
-      const lines =
-        name === "weekly-plans"
-          ? rows(g, "commitments").filter((x) => x.weekly_id === d.id)
-          : [];
-      return {
-        ...d,
-        payload,
-        protocol: protocol(g, d),
-        ...(lines.length
-          ? {
-              lines,
-              ppc: Math.round(
-                (100 * lines.filter((x) => x.done).length) / lines.length,
-              ),
-            }
-          : {}),
-      };
-    });
-}
+  ...["home", "dependencies", "progress"].map((name) => [
+    "get",
+    "/plan/" + name,
+    view,
+  ]),
+  ...reads,
+  ...writes,
+  ...fieldRoutes,
+  ["post", "/plan/progress", "plan.schedule.edit"],
+];
 export const plan = {
   code: "plan",
   routePrefix: "/plan",
   tables: [
+    "code_masks",
+    "lookaheads",
     "documents",
     "activities",
     "calendars",
@@ -67,21 +43,44 @@ export const plan = {
         res.set("Cache-Control", "no-store");
         if (path === "/plan/home")
           return res.json({ data: planHome(deps, actor, query.projectId) });
-        const g = scope(
-          deps,
-          actor,
-          method === "get" ? query.projectId : body?.projectId,
-          right,
-        );
+        let project = method === "get" ? query.projectId : body?.projectId;
+        if (req.params.id && project == null && actor?.userId) {
+          const sql =
+            method === "get"
+              ? "SELECT project_id FROM plan_documents WHERE company_id=? AND id=? AND kind='SCHEDULE' AND deleted_at IS NULL"
+              : "SELECT project_id FROM plan_activities WHERE company_id=? AND id=? AND deleted_at IS NULL";
+          project = deps.db
+            .prepare(sql)
+            .get(actor.companyId, req.params.id)?.project_id;
+          check(project, 403, "Planning access denied");
+        }
+        if (method !== "get")
+          check(
+            body && typeof body === "object" && !Array.isArray(body),
+            422,
+            "Invalid planning request",
+          );
+        const g = scope(deps, actor, project, right);
         const name = path.slice(6);
         guard(g, name);
-        if (method === "get" && reads.some(([, p]) => p === path))
-          return res.json({ data: readPages(g, name, query) });
+        if (method === "get" && !["dependencies", "progress"].includes(name)) {
+          const route = req.params.id ? name.split("/").at(-1) : name;
+          return res.json({
+            data: readPages(
+              g,
+              route,
+              req.params.id ? { ...query, scheduleId: req.params.id } : query,
+            ),
+          });
+        }
         if (method === "get")
           return res.json({
             data: {
               rows: g.projects.flatMap((p) =>
-                list({ ...g, projectId: p.code }, path.slice(6)),
+                rows(
+                  { ...g, projectId: p.code },
+                  name === "dependencies" ? "links" : name,
+                ),
               ),
             },
           });
@@ -89,7 +88,18 @@ export const plan = {
           if (path !== "/plan/progress")
             return {
               status: 200,
-              body: { data: writePage(g, name, body, right) },
+              body: {
+                data: writePage(
+                  g,
+                  name,
+                  {
+                    ...body,
+                    projectId: project,
+                    activityPathId: req.params.id,
+                  },
+                  right,
+                ),
+              },
             };
           const { day, actualBp } = body || {};
           check(

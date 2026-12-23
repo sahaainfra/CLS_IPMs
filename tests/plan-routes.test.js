@@ -141,3 +141,45 @@ test("Planning page permissions, calculations, replay, approvals and constraints
   ).run();
   await a("plan/gantt" + url, "GET", undefined, 404);
 });
+test("Field records, previews, approval submissions and denials", async () => {
+  const a = await login("anitha.r"),
+    deny = await login("swathi.g"),
+    projectId = "LVR-A",
+    q = "?projectId=" + projectId;
+  const send = async (name, b = {}) => {
+    const body = { projectId, ...b };
+    await deny("plan/" + name, "POST", body, 403);
+    return a("plan/" + name, "POST", body);
+  };
+  const details = {
+    title: "Checking drawings",
+    from: "2026-12-21",
+    to: "2026-12-22",
+    cause: "Drawing",
+    responsibility: "Client",
+    impactDays: 1,
+  };
+  const delay = await send("delays", details);
+  await a("plan/delays", "POST", { projectId, ...details }, 409);
+  const activityId = (await a("plan/critical" + q)).rows.at(-1).id;
+  assert.equal(
+    (
+      await send("tia/preview", {
+        ...delay,
+        activityId,
+        fragnet: [{ title: "Wait", days: 3 }],
+      })
+    ).impact,
+    3,
+  );
+  await send("delays/submit", { ...delay, version: 1 });
+  await send("calendars", { name: "Weekend work", dates: [], off: 5 });
+  await send("lookahead/save");
+  const week = await send("weekly/create");
+  assert.ok(week.count);
+  await send("weekly/submit", { ...week, version: 1 });
+  for (const path of ["weekly/record", "weekly/close"])
+    await deny("plan/" + path, "POST", { projectId }, 403);
+  for (const path of ["weekly-plans", "ppc"])
+    await deny("plan/" + path + q, "GET", undefined, 403);
+});

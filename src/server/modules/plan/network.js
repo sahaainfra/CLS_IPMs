@@ -55,11 +55,13 @@ export function network(tasks, links, deadline) {
       critical: +(slack === 0),
       float: slack - overrun,
       predecessors: n.parents.map((p) => p.code),
+      successors: n.children.map((c) => c.code),
       openEnd: !n.children.length && t.finish !== finish,
     };
   });
   return {
     activities,
+    length,
     finish,
     negative: activities.filter((t) => t.float < 0).length,
     openEnds: activities.filter((t) => t.openEnd).length,

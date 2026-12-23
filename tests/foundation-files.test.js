@@ -433,3 +433,14 @@ test("Approved budget proof is scoped and cannot be removed",async()=>{
  await other(path,403)
  await controls("core/record-files/"+link.id,403,"DELETE",{reason:"Keep evidence"})
 })
+test("Weekly task evidence accepts only PROGRESS for an approved open week",async()=>{
+ const planner=await client("sravani.t")
+ const plan=(await planner("plan/weekly?projectId=LVR-A")).rows[0]
+ const record={entityType:"plan_commitments",entityId:plan.lines[0].id}
+ await planner("core/files",422,"POST",multipart({...input,...record,purpose:"OTHER"}))
+ const file=await planner("core/files",200,"POST",multipart({...input,...record,purpose:"PROGRESS"}),"task-photo")
+ await planner("core/record-files",200,"POST",{...record,fileId:file.id,kind:"PROGRESS"})
+ const path="core/record-files?"+new URLSearchParams(record)
+ assert.ok((await manager(path)).some(r=>r.kind==="PROGRESS"))
+ await other(path,403)
+})

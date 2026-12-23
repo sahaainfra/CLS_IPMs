@@ -145,3 +145,138 @@ dialog.planHome form {
     flex: 1 1 45%;
   }
 }
+.planPages .fieldGrid,
+.planPages .planFacts,
+.planPages .taskGrid,
+.planPages .generateGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  gap: var(--section-gap);
+}
+.planPages .planFacts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  padding-block: var(--panel-inset);
+}
+.planPages .planFacts span,
+.planPages .planTask,
+.planPages .nodeTree button {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  justify-content: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+}
+.planPages .planTask,
+.planPages .nodeTree button {
+  padding: var(--panel-inset);
+  background: var(--surface);
+  border: 1px solid var(--bg-hover);
+  width: 100%;
+}
+.planPages :is(.planTask, .nodeTree button):hover,
+.planPages button[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  border-color: var(--brand-primary);
+  color: var(--ink);
+}
+.planPages .nodeTree {
+  max-height: 60dvh;
+  overflow: auto;
+  padding: 4px;
+}
+.planPages .subNode {
+  margin-inline-start: var(--panel-inset);
+  border-left: 3px solid var(--brand-primary);
+  width: auto;
+}
+.planPages .tick {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.planPages .tick input {
+  width: 1.2em;
+  min-width: 1.2em;
+  height: 1.2em;
+  min-height: 1.2em;
+}
+.planPages .monthView {
+  overflow: auto;
+}
+.planPages .monthDays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
+  text-align: center;
+  max-width: 36rem;
+  row-gap: 4px;
+}
+.planPages .monthDays button {
+  padding: 2px;
+}
+.planPages .gateWord {
+  color: var(--caution);
+  border-inline-start: 4px solid currentColor;
+  padding-left: 6px;
+}
+.planPages .taskGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+.planPages .outcomes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.planPages .outcomes button {
+  padding: 5px;
+}
+.planPages .savePlan {
+  position: sticky;
+  bottom: 0;
+  padding-block: var(--panel-inset);
+  background: var(--surface);
+  z-index: 2;
+}
+.planPages .savePlan button {
+  flex: 1;
+}
+.planPages .diamondTrack {
+  position: relative;
+  height: 24px;
+  background: var(--bg-hover);
+  margin-inline: var(--panel-inset);
+}
+.planPages .diamondTrack :is(b, i) {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform: translateX(-50%);
+}
+.planPages .diamondTrack b {
+  color: var(--brand-primary);
+  font-size: 20px;
+  line-height: 24px;
+  text-shadow: 0 0 1px var(--ink);
+}
+.planPages .diamondTrack i {
+  border-left: 1px solid var(--ink);
+}
+@media (min-width: 768px) {
+  .planPages .generateGrid {
+    grid-template-columns: minmax(13rem, 30%) minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .planPages .savePlan {
+    bottom: var(--bottom);
+  }
+  .planPages .wideTree,
+  .planPages .otherWeek {
+    display: none;
+  }
+  .planPages .weekBoard {
+    grid-auto-flow: row;
+    grid-template-columns: 100%;
+  }
+}

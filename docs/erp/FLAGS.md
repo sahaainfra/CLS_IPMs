@@ -76,4 +76,6 @@ Payment terms, stage schedules and money use `ff.proj.p1001`. The BOQ and WBS ed
 
 - `ff.plan.p1303` enables Import Schedule, Baselines, Variance and Quality in development, test and demo.
 
-- `ff.plan.p1304` enables Look-ahead Board, Constraint Log in development, test and demo.
+- `ff.plan.p1304` enables Look-ahead Board, Weekly Work Plan, Constraint Log in development, test and demo.
+
+- `ff.plan.p1305` enables delay registers, analysis and summaries in development, test and demo.

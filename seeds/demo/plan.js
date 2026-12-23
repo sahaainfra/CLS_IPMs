@@ -1,3 +1,5 @@
+import { writeForecast } from "../../src/server/modules/plan/milestones.js";
+import { availability } from "../../src/server/modules/bud/ledger.js";
 import { withBudget } from "../../src/server/modules/bud/service.js";
 function demoLetter(number, end) {
   const content =
@@ -114,6 +116,9 @@ function generate(p, b, s, service, id, day) {
         " " +
         (i + 1),
       wbs_code: node.code,
+      crew: ["Structures", "Civil", "Finishing"][i % 3],
+      progress_bp:
+        state === "Done" ? 10000 : state === "In progress" ? 5000 : 0,
       starts,
       finish: j < 0 && i >= done ? "2026-12-20" : offset(starts, 1),
       state,
@@ -242,6 +247,8 @@ function generate(p, b, s, service, id, day) {
             wbsCode: p + ".04.002",
             item: "TMT Fe550D · Reinforcement",
             quantityMilli: 46800,
+            reservedMilli: 2118000,
+            unit: "MT",
             amountPaise: 14800000000,
           }
         : i === 2
@@ -284,7 +291,189 @@ export function seedPlanRows(db, config = loadConfig(process.env)) {
           p,
         ),
     );
-    if (!missing.some(Boolean)) return 0;
+    const upgrade = new Set();
+    for (const [i, project_id] of projects.entries()) {
+      const writer = store(deps, s.person(i ? "CLS:prasad.n" : "CLS:anitha.r"));
+      if (
+        !s.one(
+          "SELECT id FROM plan_code_masks WHERE company_id=? AND project_id=?",
+          s.c,
+          project_id,
+        )
+      ) {
+        if (i) {
+          // The NH-44 substructure payment is tied to the signed project milestone.
+          const milestone = s.one(
+            "SELECT id FROM proj_records WHERE company_id=? AND project_id=? AND kind='MILESTONE' AND reference='M-13' AND deleted_at IS NULL",
+            s.c,
+            project_id,
+          );
+          const contract = s.one(
+            "SELECT id FROM proj_contracts WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+            s.c,
+            project_id,
+          );
+          if (
+            milestone &&
+            contract &&
+            !s.one(
+              "SELECT id FROM proj_milestone_tracking WHERE company_id=? AND record_id=?",
+              s.c,
+              milestone.id,
+            )
+          ) {
+            const link = writer.save("ctr_milestones", {
+              project_id,
+              contract_id: contract.id,
+              code: "M-13",
+              name: "Substructure complete",
+              payment_linked: 1,
+              amount_paise: 1075000000,
+            });
+            writer.save("proj_milestone_tracking", {
+              project_id,
+              record_id: milestone.id,
+              ctr_milestone_id: link,
+            });
+          }
+        }
+        if (!missing[i]) {
+          upgrade.add(project_id);
+          const existing = writer.one(
+            "SELECT * FROM plan_documents WHERE company_id=? AND project_id=? AND kind='SCHEDULE' AND state='APPROVED' AND deleted_at IS NULL",
+            s.c,
+            project_id,
+          );
+          if (existing) {
+            const g = { deps, s: writer, projectId: project_id };
+            const tasks = writer.all(
+              "SELECT * FROM plan_activities WHERE company_id=? AND project_id=? AND schedule_id=? AND deleted_at IS NULL",
+              s.c,
+              project_id,
+              existing.id,
+            );
+            writeForecast(g, tasks);
+            tasks.forEach((a, j) => {
+              if (!a.crew)
+                writer.save(
+                  "plan_activities",
+                  {
+                    crew: ["Structures", "Civil", "Finishing"][j % 3],
+                    progress_bp:
+                      a.state === "Done"
+                        ? 10000
+                        : a.state === "In progress"
+                          ? 5000
+                          : 0,
+                    activity_type: a.milestone ? "Milestone" : "Task",
+                  },
+                  a,
+                );
+            });
+            for (const c of writer.all(
+              "SELECT * FROM plan_constraints WHERE company_id=? AND project_id=? AND check_id IS NOT NULL AND deleted_at IS NULL",
+              s.c,
+              project_id,
+            )) {
+              const old = writer.find("bud_checks", c.check_id);
+              if (!old || c.gate_detail) continue;
+              const request = {
+                wbsCode: old.wbs_code,
+                item: old.item,
+                quantityMilli: old.quantity_milli,
+                amountPaise: old.amount_paise,
+                ...(old.wbs_code === "LVR-A.04.002"
+                  ? { reservedMilli: 2118000, unit: "MT" }
+                  : {}),
+              };
+              const { quantityLeft } = availability(g, request);
+              writer.save(
+                "plan_constraints",
+                {
+                  gate_detail: JSON.stringify({
+                    request,
+                    result: old.result,
+                    reference: old.reference,
+                    requestedQty: old.quantity_milli,
+                    quantityLeft,
+                  }),
+                },
+                c,
+              );
+            }
+            for (const d of writer.all(
+              "SELECT * FROM plan_documents WHERE company_id=? AND project_id=? AND kind='WEEKLY' AND deleted_at IS NULL",
+              s.c,
+              project_id,
+            )) {
+              const { week } = JSON.parse(d.payload);
+              writer
+                .all(
+                  "SELECT * FROM plan_commitments WHERE company_id=? AND weekly_id=? AND deleted_at IS NULL",
+                  s.c,
+                  d.id,
+                )
+                .forEach((l, j) => {
+                  if (!l.planned_on)
+                    writer.save(
+                      "plan_commitments",
+                      {
+                        planned_on: offset(week, j % 6),
+                        progress_bp: l.done ? 10000 : l.miss ? 0 : null,
+                      },
+                      l,
+                    );
+                });
+            }
+          }
+        }
+        const locations = i
+          ? {
+              "NH44-B.04.001": Array.from({ length: 8 }, (_, j) => ({
+                id: "P" + (j + 1),
+                key: "P",
+                name: "Pier " + (j + 1),
+                number: j + 1,
+                quantityMilli: 192000,
+              })),
+            }
+          : {
+              "LVR-A.03.004": Array.from({ length: 4 }, (_, j) => ({
+                id: "TB-" + (j + 11),
+                name: "Tower B floor " + (j + 11),
+                key: "TB-",
+                number: j + 11,
+                quantityMilli: 412000,
+              })),
+            };
+        const templates = [
+          {
+            key: "RCC",
+            name: "RCC floor cycle (slab)",
+            steps: [
+              ["C", "Column", 2],
+              ["B", "Beam", 2],
+              ["F", "Slab formwork", 2],
+              ["R", "Slab reinforcement", 1],
+              ["S", "Slab casting", 1],
+            ].map(([key, name, duration], n) => ({
+              key,
+              name,
+              duration,
+              link: n > 0,
+              crew: "Structures",
+            })),
+          },
+        ];
+        writer.save("plan_code_masks", {
+          project_id,
+          mask: "{WBS}-{SEQ:3}",
+          separator: "-",
+          settings: JSON.stringify({ locations, templates }),
+        });
+      }
+    }
+    if (!missing.some(Boolean) && !upgrade.size) return changes() - before;
     for (const [name, role, scope] of [
       ["Ramya D", "CM", [projects[0]]],
       ["Srikanth M", "CM", [projects[1]]],
@@ -454,14 +643,74 @@ export function seedPlanRows(db, config = loadConfig(process.env)) {
       for (const [i, name] of [
         "Site diary - weather shutdown",
         caption,
+        "Site closure notice",
       ].entries())
         evidence(deps, maker, delay, name, demoLetter(name, r.p), -i);
       photos(maker, delay, "Flood evidence", 12, "flood");
       approve(svc, delay, [pm, finance, "harish.v"]);
     }
+    if (upgrade.has("NH44-B")) {
+      const d = s.one(
+        "SELECT id FROM plan_documents WHERE company_id=? AND project_id=? AND kind='DELAY' AND reference='DL/00009' AND deleted_at IS NULL",
+        s.c,
+        projects[1],
+      );
+      const caption = "Site closure notice";
+      if (
+        d &&
+        !s.one(
+          "SELECT 1 FROM core_record_files WHERE company_id=? AND entity_id=? AND caption=?",
+          s.c,
+          d.id,
+          caption,
+        )
+      )
+        evidence(
+          deps,
+          user("prasad.n"),
+          d.id,
+          caption,
+          demoLetter(caption, projects[1]),
+          -2,
+        );
+    }
+    if (
+      upgrade.has("LVR-A") &&
+      !s.one(
+        "SELECT id FROM plan_documents WHERE company_id=? AND project_id=? AND kind='DELAY' AND deleted_at IS NULL",
+        s.c,
+        projects[0],
+      )
+    ) {
+      const d = s.one(
+        "SELECT id FROM plan_documents WHERE company_id=? AND project_id=? AND kind='SCHEDULE' AND state='APPROVED' AND deleted_at IS NULL",
+        s.c,
+        projects[0],
+      );
+      if (d)
+        data[0] = {
+          svc: planning(deps, user("anitha.r"), projects[0]),
+          id: d.id,
+          pm: "ramesh.p",
+        };
+    }
+    if (data[0]) {
+      const { svc, id, pm } = data[0];
+      day("2026-12-05");
+      const delay = svc.create("DELAY", "Tower B drawing release", {
+        schedule: id,
+        from: "2026-11-01",
+        to: "2026-11-03",
+        days: 3,
+        impactDays: 0,
+        cause: "Drawing",
+        responsibility: "Client",
+      });
+      approve(svc, delay, [pm, "harish.v"]);
+    }
     for (const week of ["2026-12-07", "2026-12-14"])
       for (const [j, r] of data.entries()) {
-        if (!r) continue;
+        if (!r?.ids) continue;
         const { svc, ids, pm } = r,
           closed = week.endsWith("07");
         if (!closed && !j) {

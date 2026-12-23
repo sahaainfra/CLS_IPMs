@@ -178,6 +178,13 @@ test("Project reports enforce scope, reconcile amounts and validate downloads ag
     paysPct: 12.5,
   });
   const pay = await read("payment-milestones", b);
+  const planning = await get("plan/milestones?projectId=" + b);
+  assert.equal(planning.rows.find((r) => r.code === "M-13").payment, 10750000000);
+  assert.equal(
+    db.prepare("SELECT amount_paise FROM ctr_milestones WHERE project_id=? AND code=?")
+      .get(b, "M-13").amount_paise,
+    1075000000,
+  );
   assert.equal(pay.rows.find((r) => r.code === "M-13").paysPaise, 10750000000);
   assert.equal(
     pay.totals.paysPaise,

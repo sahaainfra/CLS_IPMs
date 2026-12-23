@@ -261,7 +261,7 @@ function Register({ page, scope, groups, retry, t, actor, hasPath }) {
           </p>
           {g.editable && <Progress {...{ g, retry }} />}
           {["baselines", "delays"]
-            .filter((k) => k !== "baselines" || hasPath("/plan/baselines"))
+            .filter((k) => hasPath("/plan/" + k))
             .map((kind) => (
               <History
                 key={kind}
@@ -381,9 +381,11 @@ export function ModuleHome({
                 {t(config.actions[0])}
               </button>
             )}
-            <button onClick={() => open("/plan/weekly")}>
-              {t(config.actions[1])}
-            </button>
+            {hasPath("/plan/weekly") && (
+              <button onClick={() => open("/plan/weekly")}>
+                {t(config.actions[1])}
+              </button>
+            )}
           </div>
         ) : (
           <button onClick={() => open("/plan/home")}>

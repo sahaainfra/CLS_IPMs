@@ -83,7 +83,7 @@ function AddProof({ actor, context, language, kind, close,captionTitle }) {
   return (
     <Sheet label={t("add")} close={close} busy={busy}>
       <form onSubmit={save}>
-        {context.entityType!=="bud_documents"&&kind!=="MILESTONE"&&kind!=="AGREEMENT"&&kind!=="CLAUSE_PHOTO"&&<Purpose {...{ t, value: purpose, change }} />}
+        {context.entityType!=="bud_documents"&&kind!=="PROGRESS"&&kind!=="MILESTONE"&&kind!=="AGREEMENT"&&kind!=="CLAUSE_PHOTO"&&<Purpose {...{ t, value: purpose, change }} />}
         <div className="proofTools">
           {[false, true].map((gallery) => (
             <PhotoField

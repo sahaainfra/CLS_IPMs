@@ -13,6 +13,7 @@ export const planningPages = [
     "plan.schedule.view",
     "ff.plan.p1301",
   ],
+  ["milestones", "Milestones", "plan.schedule.view", "ff.plan.p1301"],
   ["gantt", "Gantt Planner", "plan.schedule.view", "ff.plan.p1302"],
   ["histogram", "Resource Histogram", "plan.resource.view", "ff.plan.p1302"],
   ["programme", "Printable Programme", "plan.schedule.print", "ff.plan.p1302"],
@@ -21,4 +22,9 @@ export const planningPages = [
   ["variance", "Variance and Quality", "plan.baseline.view", "ff.plan.p1303"],
   ["lookahead", "Look-ahead Board", "plan.lookahead.view", "ff.plan.p1304"],
   ["constraints", "Constraint Log", "plan.constraint.view", "ff.plan.p1304"],
+  ["weekly", "Weekly Work Plan", "plan.weekly_plan.view", "ff.plan.p1304"],
+  ["delays", "Delay Register", "plan.delay.view", "ff.plan.p1305"],
+  ["tia", "Time Impact Analysis", "plan.delay.analyse", "ff.plan.p1305"],
+  ["delay-summary", "Delay Summary", "plan.delay.view", "ff.plan.p1305"],
+  ["calendars", "Work Calendars", "plan.calendar.view", "ff.plan.p1301"],
 ];

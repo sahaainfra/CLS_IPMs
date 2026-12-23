@@ -42,7 +42,23 @@ function projectData(g, p) {
   const base = docs.find(
     (d) => d.kind === "BASELINE" && d.state === "APPROVED",
   );
-  const waiting = docs.filter((d) => d.state === "SUBMITTED"),
+  const visible = (kind) =>
+    kind === "WEEKLY" || kind === "DELAY"
+      ? can(
+          g.actor,
+          kind === "WEEKLY" ? "plan.weekly_plan.view" : "plan.delay.view",
+          { projectId: project },
+        ) &&
+        isEnabled(
+          g.deps.db,
+          kind === "WEEKLY" ? "ff.plan.p1304" : "ff.plan.p1305",
+          g.deps.config.mode,
+          g.s.c,
+        )
+      : true;
+  const waiting = docs.filter(
+      (d) => d.state === "SUBMITTED" && visible(d.kind),
+    ),
     pending = waiting.find((d) => d.kind === "BASELINE");
   const milestones = activities
     .filter((a) => a.milestone)
@@ -127,7 +143,7 @@ function projectData(g, p) {
     );
   }
   for (const d of docs.filter(
-    (d) => d.kind === "WEEKLY" && d.state === "APPROVED",
+    (d) => d.kind === "WEEKLY" && visible(d.kind) && d.state === "APPROVED",
   )) {
     const week = JSON.parse(d.payload);
     if (!week.closed)

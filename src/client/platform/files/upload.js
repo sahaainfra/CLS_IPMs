@@ -31,6 +31,7 @@ export async function request(
   return response.json();
 }
 export async function sendFile(item) {
+  if (item.weekly) return api("plan/weekly/record",{method:"POST",body:item.weekly,owner:item.owner,key:item.key});
   if (item.milestone) {
     const {id,body}=item.milestone;
     return api("proj/milestones/"+id,{method:"PATCH",body,owner:item.owner,key:item.key});

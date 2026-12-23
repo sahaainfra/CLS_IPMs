@@ -1,3 +1,4 @@
+import { budgetScope } from "../bud/service.js";
 import { network } from "./network.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
@@ -7,8 +8,11 @@ import { check, valid } from "../eng/validators.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { parseProjectId } from "../../platform/widgets/home.js";
 import { date } from "../hr/validators.js";
-import { gate } from "../bud/ledger.js";
-import { budgetScope } from "../bud/service.js";
+import { checkMaterial } from "./field.js";
+import { projectMilestones, writeForecast } from "./milestones.js";
+import { milestoneLink } from "../../../shared/milestoneLink.js";
+import { nodes } from "./wbs.js";
+import { offset } from "../updates/store.js";
 import { files } from "../core/files/service.js";
 export const view = "plan.schedule.view",
   flag = "ff.plan.p1301";
@@ -48,7 +52,19 @@ export function withPlan(deps) {
   const visibility = (a, d) =>
     d &&
     isEnabled(deps.db, flag, deps.config.mode, a.companyId) &&
-    can(a, view, { projectId: d.project_id });
+    can(a, view, { projectId: d.project_id }) &&
+    (!["WEEKLY", "DELAY"].includes(d.kind) ||
+      (can(
+        a,
+        d.kind === "WEEKLY" ? "plan.weekly_plan.view" : "plan.delay.view",
+        { projectId: d.project_id },
+      ) &&
+        isEnabled(
+          deps.db,
+          d.kind === "WEEKLY" ? "ff.plan.p1304" : "ff.plan.p1305",
+          deps.config.mode,
+          a.companyId,
+        )));
   const resolvers = {};
   for (const kind of Object.keys(series)) {
     const chain = "PLAN_" + kind;
@@ -85,6 +101,13 @@ export function withPlan(deps) {
             s.save("plan_documents", { state: "SUPERSEDED" }, r);
           }
         }
+        if (kind === "SCHEDULE" && instance.status === "APPROVED") {
+          const g = { s, projectId: d.project_id, deps, actor: a };
+          writeForecast(
+            g,
+            rows(g, "activities").filter((r) => r.schedule_id === d.id),
+          );
+        }
         s.save("plan_documents", { state: instance.status }, d);
       },
     };
@@ -94,6 +117,25 @@ export function withPlan(deps) {
     workflowResolvers: { ...deps.workflowResolvers, ...resolvers },
     fileResolvers: {
       ...deps.fileResolvers,
+      plan_commitments(a, id) {
+        const s = store(deps, a),
+          line = s.find("plan_commitments", id),
+          d = line && s.find("plan_documents", line.weekly_id);
+        if (!visibility(a, d) || line.project_id !== d.project_id) return null;
+        const projectId = d.project_id;
+        return {
+          projectId,
+          purpose: "PROGRESS",
+          canView: true,
+          canAttach:
+            d.state === "APPROVED" &&
+            !JSON.parse(d.payload).closed &&
+            can(a, "plan.weekly_plan.record", { projectId }),
+          approved: true,
+          attachmentKinds: ["PROGRESS"],
+          approvedKinds: ["PROGRESS"],
+        };
+      },
       plan_documents(a, id) {
         const d = store(deps, a).find("plan_documents", id);
         if (!visibility(a, d)) return null;
@@ -170,6 +212,11 @@ export function planning(
       series[kind],
       projectId + "-" + kind + "-" + title,
     );
+    check(
+      !rows(g, "documents").some((d) => d.reference === reference),
+      409,
+      "This reference has already been issued. Choose another title",
+    );
     return save("documents", {
       kind,
       title,
@@ -229,15 +276,8 @@ export function planning(
       409,
       "Schedule locked",
     );
-    const wbs = new Set(
-      s
-        .all(
-          "SELECT code FROM proj_wbs WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
-          s.c,
-          projectId,
-        )
-        .map((x) => x.code),
-    );
+    const wbs = new Map(nodes(g).map((n) => [n.code, n]));
+    const ms = projectMilestones(g);
     const graph = new Map();
     for (const a of activities) {
       check(
@@ -249,6 +289,18 @@ export function planning(
         422,
         "Invalid activity " + a.code,
       );
+      const node = wbs.get(a.wbs_code),
+        m = milestoneLink(a, ms);
+      a.wbs_node_id = node?.id || null;
+      a.activity_type =
+        a.activity_type || (a.milestone || m ? "Milestone" : "Task");
+      a.crew = a.crew || actor.name;
+      if (m)
+        Object.assign(a, {
+          project_milestone_id: m.id,
+          milestone: m.code,
+          contract_date: m.due_on,
+        });
       graph.set(a.code, { a, parents: [] });
     }
     for (const [from, to] of links) {
@@ -286,18 +338,18 @@ export function planning(
     );
     const answer =
       request &&
-      gate(budgetScope(deps, s.person(owner), projectId, "bud.check.use"), {
-        stage: "PLAN",
-        ...request,
-      });
+      checkMaterial(
+        budgetScope(deps, s.person(owner), projectId, "bud.check.use"),
+        request,
+      );
     return save("constraints", {
       activity_id,
       kind,
       title,
       owner,
       due,
-      state: answer?.blocked ? "STOPPED" : "OPEN",
-      check_id: answer?.checkId || null,
+      state: "OPEN",
+      ...answer,
     });
   }
   function weekly(id, ids, reasons, done) {
@@ -313,7 +365,14 @@ export function planning(
         422,
         "Outside project",
       );
+      const { week, closed } = JSON.parse(s.find("plan_documents", id).payload);
+      const a = s.find("plan_activities", activity_id);
       save("commitments", {
+        planned_on:
+          a.starts >= week && a.starts <= offset(week, 6)
+            ? a.starts
+            : offset(week, i % 6),
+        progress_bp: i < done ? 10000 : closed ? 0 : null,
         weekly_id: id,
         activity_id,
         done: +(i < done),

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { usePlanningPage, savePlanning } from "./api";
 import { WorkList } from "../../platform/workdesk/WorkList";
 import { DetailPanel } from "../../platform/workdesk/DetailPanel";
@@ -14,6 +14,11 @@ const planPages = planningPages.map(([name, label]) => ({
   label,
 }));
 import { ProgrammeForm } from "./ProgrammeForm";
+import { WbsActivities, Generation } from "./Generation";
+import { ScheduleSummary, Milestones } from "./Milestones";
+import { Registers } from "./Registers";
+import { Weekly, Board } from "./Weekly";
+import "./home/plan.css";
 import "./pages.css";
 
 const range = (r) => day(r.starts) + " – " + day(r.finish);
@@ -67,6 +72,7 @@ function Schedules({ g, actor, go, hasPath, run, retry, t }) {
   };
   const detail = row && (
     <div className="stack">
+      <ScheduleSummary row={row} />
       <DetailPanel
         advance={undefined}
         scan={undefined}
@@ -100,6 +106,9 @@ function Schedules({ g, actor, go, hasPath, run, retry, t }) {
                   {t("Print")}
                 </button>
               )}
+              <button onClick={() => link(go, "milestones", g, r.id)}>
+                Milestones
+              </button>
               {hasPath("/plan/gantt") && (
                 <button onClick={() => link(go, "gantt", g, r.id)}>
                   Gantt
@@ -351,7 +360,12 @@ function Activities({ g, go, path, run, actor, t }) {
     )
     .sort((a, b) => (a.wbs_code || "").localeCompare(b.wbs_code || ""));
   const start = Math.min(...g.rows.map((r) => Date.parse(r.starts))),
-    end = Math.max(...g.rows.map((r) => Date.parse(r.finish))) + 86400000;
+    end =
+      Math.max(
+        ...g.rows.map((r) =>
+          Date.parse(r.contract_date > r.finish ? r.contract_date : r.finish),
+        ),
+      ) + 86400000;
   const gantt = path === "gantt",
     print = path === "programme";
   const visible = shown.slice(page * 25, page * 25 + 25);
@@ -361,6 +375,7 @@ function Activities({ g, go, path, run, actor, t }) {
         <button onClick={() => link(go, "schedules", g)}>
           {t("Schedules")}
         </button>
+        {gantt && <ScheduleSummary row={g} />}
         {gantt && g.editable && g.undo && (
           <button
             onClick={() =>
@@ -429,7 +444,37 @@ function Activities({ g, go, path, run, actor, t }) {
                   {range(r)} · {r.duration} {r.duration === 1 ? "day" : "days"}{" "}
                   · Float {r.float} days
                 </span>
-                {gantt && (
+                {gantt && r.milestone && (
+                  <>
+                    <div className="diamondTrack">
+                      <b
+                        style={{
+                          left:
+                            ((Date.parse(r.finish) - start) * 100) /
+                              (end - start) +
+                            "%",
+                        }}
+                      >
+                        ◆
+                      </b>
+                      {r.contract_date && (
+                        <i
+                          style={{
+                            left:
+                              ((Date.parse(r.contract_date) - start) * 100) /
+                                (end - start) +
+                              "%",
+                          }}
+                        />
+                      )}
+                    </div>
+                    <span>
+                      ◆ Forecast {day(r.finish)} · Contract{" "}
+                      {day(r.contract_date)}
+                    </span>
+                  </>
+                )}
+                {gantt && !r.milestone && (
                   <div className="planTrack">
                     <span
                       style={{
@@ -478,6 +523,7 @@ function Activities({ g, go, path, run, actor, t }) {
   );
 }
 function Constraints({ g, run, t }) {
+  const [kind, pick] = useState(g.kinds[0]);
   return (
     <>
       {g.manage && (
@@ -505,7 +551,7 @@ function Constraints({ g, run, t }) {
             </label>
             <label>
               Type
-              <select name="kind">
+              <select name="kind" onChange={(e) => pick(e.target.value)}>
                 {g.kinds.map((k) => (
                   <option key={k}>{k}</option>
                 ))}
@@ -519,6 +565,34 @@ function Constraints({ g, run, t }) {
               Need by
               <input required name="due" type="date" />
             </label>
+            {kind === "Material" && (
+              <>
+                <label>
+                  Budget resource
+                  <input name="item" required />
+                </label>
+                <label>
+                  Quantity
+                  <input
+                    name="quantity"
+                    type="number"
+                    min="0.001"
+                    step="0.001"
+                    required
+                  />
+                </label>
+                <label>
+                  Estimated cost ₹
+                  <input
+                    name="cost"
+                    min="0"
+                    type="number"
+                    step="0.01"
+                    required
+                  />
+                </label>
+              </>
+            )}
             <button className="primary">Save constraint</button>
           </form>
         </details>
@@ -530,6 +604,7 @@ function Constraints({ g, run, t }) {
             <b>{c.label}</b>
           </div>
           <strong>{c.title}</strong>
+          {c.gateWord && <b className="gateWord">{c.gateWord}</b>}
           <span>{c.activity}</span>
           <span>
             Need by {day(c.due)} · {c.person}
@@ -556,34 +631,18 @@ function Constraints({ g, run, t }) {
     </>
   );
 }
-function Board({ g }) {
-  const weeks = {};
-  for (const r of g.rows) (weeks[r.week] ??= []).push(r);
-  return (
-    <div data-no-cards="" className="weekBoard">
-      {Object.entries(weeks).map(([week, items]) => (
-        <section key={week} className="stack">
-          <h3>Week of {day(week)}</h3>
-          {items.map((r) => (
-            <details key={r.id} className="panel padBox">
-              <summary>
-                {r.title} ·{" "}
-                <b className={r.ready ? "goodPlan" : "latePlan"}>{r.label}</b>
-              </summary>
-              {r.code}
-              <p>{range(r)}</p>
-            </details>
-          ))}
-        </section>
-      ))}
-    </div>
-  );
-}
 function Group(props) {
   const { g, path, actor, retry, only, pick, t } = props;
   if (path === "constraints") return <Constraints {...props} />;
-  if (["generate", "import"].includes(path))
-    return <ProgrammeForm {...props} />;
+  if (path === "generate") return <Generation {...props} />;
+  if (path === "activities" && g.sections) return <WbsActivities {...props} />;
+  if (path === "milestones" && g.options) return <Milestones {...props} />;
+  if (["delays", "tia", "delay-summary", "calendars"].includes(path))
+    return <Registers {...props} Protocol={Protocol} />;
+  if (path === "weekly") return <Weekly {...props} Protocol={Protocol} />;
+  if (path === "lookahead")
+    return <Board {...props} Constraints={Constraints} />;
+  if (path === "import") return <ProgrammeForm {...props} />;
   if (path === "variance" && g.counts)
     return (
       <>
@@ -635,7 +694,6 @@ function Group(props) {
       </article>
     ));
   if (path === "critical") return <Table rows={g.rows} />;
-  if (path === "lookahead") return <Board g={g} />;
   if (path === "histogram") return <Histogram rows={g.rows} />;
   return <Activities {...props} />;
 }
@@ -648,7 +706,7 @@ export default function Pages(props) {
     [busy, setBusy] = useState(false),
     [message, say] = useState("");
   const t = (k) => (actor.language === "te" ? planLabels[k] || k : k);
-  const retry = () => update((x) => x + 1);
+  const retry = useCallback(() => update((x) => x + 1), []);
   const query = {
     ...(path === "variance" ? { only } : {}),
     ...(route.id && scope !== "all" ? { scheduleId: route.id } : {}),
@@ -725,7 +783,10 @@ export default function Pages(props) {
         <Pending {...{ error, retry, t }} />
       ) : (
         data.groups.map((g) => (
-          <section className="stack" key={g.project}>
+          <section
+            className="stack"
+            key={path + g.project + (g.scheduleId || "")}
+          >
             <h2>
               {g.name} {g.reference && " · " + g.reference}
               {g.edition && " · v" + g.edition}
