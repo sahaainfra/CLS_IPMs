@@ -782,3 +782,23 @@
     grid-auto-columns: auto;
   }
 }
+
+.frame .content button.monthClose {
+  font-size: var(--detail-size);
+  min-height: var(--small-control);
+  line-height: 1.2;
+  padding-block: 0;
+}
+.frame .pageHeader .summary {
+  font-size: var(--detail-size);
+  margin: 0;
+  line-height: 1.25;
+}
+@media (max-width: 1023px) {
+  .frame .pageHeader:has(.summary) {
+    align-items: start;
+    flex-direction: column;
+    gap: 0;
+    justify-content: center;
+  }
+}

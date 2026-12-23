@@ -120,15 +120,38 @@
   margin: var(--section-gap) 0;
   border: 1px solid var(--line);
 }
-.wfInbox nav {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+.wfInbox nav.chips {
+  margin: calc(var(--section-gap) / 2) 0;
+  gap: var(--section-gap);
 }
-.wfInbox .wfItem {
+.frame .wfInbox {
+  margin: 0;
+  width: 100%;
+  gap: 0;
+  padding-block: 0;
+}
+.frame .wfInbox .wfItem {
+  display: flex;
+  min-width: 0;
+  width: 100%;
   justify-content: space-between;
-  text-align: left;
-  flex-wrap: wrap;
+  text-align: start;
+  font-size: var(--body-size);
+  border: none;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  padding: 2px var(--section-gap);
+}
+.frame .wfInbox .wfItem small {
+  font-size: var(--detail-size);
+}
+@media (min-width: 1024px) {
+  .wfItem br {
+    display: none;
+  }
+  .wfItem small {
+    margin-inline-start: var(--section-gap);
+  }
 }
 @media (min-width: 768px) {
   .wfButtons {

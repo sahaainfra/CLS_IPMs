@@ -8,7 +8,7 @@
   min-width: 0;
 }
 .frame .personal :is(input, select, button, summary) {
-  min-width: 44px;
+  min-width: max(var(--touch), var(--control));
   min-height: var(--control);
   max-width: 100%;
   white-space: normal;
@@ -18,7 +18,7 @@
   border: 1px solid var(--edge);
   background: var(--surface);
   color: var(--ink);
-  padding: 6px;
+  padding: var(--section-gap);
   border-radius: 8px;
   min-width: 0;
 }
@@ -29,11 +29,8 @@
 }
 .personal .chips {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.personal .chips button {
-  padding: 4px 8px;
+  flex-wrap: nowrap;
+  gap: var(--section-gap);
 }
 .personal button[aria-pressed="true"],
 .personal .filterTag {
@@ -67,7 +64,7 @@
 .dailyGroups .heading,
 .dailyGroups section > p,
 .personal .panelHead {
-  padding: 6px 10px;
+  padding: var(--section-gap) var(--panel-inset);
 }
 .personal progress {
   display: block;
@@ -79,24 +76,12 @@
 .personal .overload {
   color: var(--error);
 }
-.personal .workTools {
-  display: flex;
-  align-items: start;
-  gap: 12px;
-}
-.workTools > input {
-  flex: 1;
-  width: 50%;
-}
-.workTools details[open] {
-  flex: 2;
-}
 .personal .workRow {
   width: 100%;
   text-align: left;
   display: flex;
   justify-content: space-between;
-  gap: 6px;
+  gap: var(--section-gap);
   align-items: center;
 }
 .personal .workRow > span {
@@ -118,20 +103,12 @@
 }
 .personal .stats {
   margin: 0;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
-}
-.personal .stats button {
-  padding: 6px;
-  font-size: 0.8rem;
-  line-height: 1.2;
-  align-content: space-between;
 }
 .personal .stats strong {
-  font-size: 1.1rem;
+  font-size: var(--section-size);
 }
 .personal .workForm {
-  padding: 8px;
+  padding: var(--panel-inset);
   background: var(--surface);
   border-radius: 10px;
 }
@@ -140,7 +117,7 @@
   color: var(--ink);
   max-height: 86dvh;
   border: 0;
-  padding: 10px;
+  padding: var(--panel-inset);
   margin: auto auto 0;
   width: 100%;
   max-width: 100%;
@@ -163,29 +140,23 @@
 }
 @media (max-width: 767px) {
   .frame .personal h1 {
-    font-size: 1.125rem;
+    font-size: var(--section-size);
   }
   .frame .personal h2 {
-    font-size: 0.875rem;
+    font-size: var(--detail-size);
   }
   .personal .chips button {
     flex: 1;
     padding: 4px;
-    font-size: 0.8rem;
+    font-size: var(--detail-size);
   }
   .personal .stats button {
-    font-size: 0.72rem;
+    font-size: var(--detail-size);
   }
   .workColumns {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 374px) {
-  .personal .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* The shell hides dashboard totals on phones. Keep the work filters visible. */
 .frame .personal .homeStats {
   display: grid;
@@ -202,4 +173,54 @@
 }
 .frame .personal .worklist .workRow + .workRow {
   border-top: 1px solid var(--edge);
+}
+
+.frame .personal .boardTabs {
+  margin: 0;
+  padding-block: 1px;
+}
+.frame .personal .boardTabs button {
+  flex: none;
+}
+.personal .kitSheet .panelHead {
+  display: grid;
+  gap: var(--section-gap);
+  padding: 0;
+}
+.personal .kitSheet .panelHead p {
+  margin: 0;
+}
+.frame .personal .kitSheet select {
+  max-width: 100%;
+  width: 100%;
+}
+.frame .personal .dayBoard {
+  flex: none;
+}
+@media (max-width: 1023px) {
+  .personal .kitToolbar {
+    flex-wrap: wrap;
+  }
+  .frame .personal .boardTabs {
+    flex-basis: 100%;
+  }
+  .frame .personal .kitToolbar input[type="search"] {
+    min-width: 0;
+    flex: 1;
+    max-width: none;
+  }
+}
+
+.frame .personal .worklist .workRow > span:first-child {
+  gap: 0;
+}
+.personal .worklist .workRow .muted {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--section-gap);
+  align-items: center;
+}
+.personal .worklist progress {
+  width: 4em;
+  margin: 0;
 }

@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState, useEffect } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
@@ -20,10 +21,16 @@ function MyDay({ data, t, go, route, actor, scope }) {
   ];
   return (
     <div className="hr personal adminView">
-      <div className="heading">
-        <h1>{t("My Day")}</h1>
-        <button onClick={() => go("/agentic")}>{t("Work board")}</button>
-      </div>
+      <PageHeader
+        title={t("My Day")}
+        t={t}
+        back={() => go("/home")}
+        icon={
+          <button className="dayBoard" onClick={() => go("/agentic")}>
+            {t("Work board")}
+          </button>
+        }
+      />
       <p>
         {t("Hello")}, {data.name} ·{" "}
         {new Date(data.day).toLocaleDateString(

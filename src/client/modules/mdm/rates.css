@@ -95,8 +95,8 @@
 .raPages .workRow .muted {
   font-variant-numeric: tabular-nums;
 }
-.raPages .raTabs {
-  margin-bottom: 0;
+.frame .raTabs + .mdmBook {
+  margin-block-start: var(--section-gap);
 }
 
 .frame .kitSheet .raTabs.chips {

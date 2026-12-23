@@ -23,13 +23,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--section-gap);
 }
 .updates .band > * {
   flex: 1 1 auto;
 }
 .frame .updates :is(select, textarea, input, summary, button, a) {
-  min-width: 44px;
+  min-width: max(var(--touch), var(--control));
   min-height: var(--control);
   max-width: 100%;
   align-content: center;
@@ -44,13 +44,13 @@
 .updates :is(select, input, textarea) {
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 6px;
+  padding: var(--section-gap);
   background: var(--surface);
   color: var(--ink);
   width: 100%;
 }
 .updates .entry {
-  padding: 8px 0;
+  padding: var(--section-gap) 0;
   border-top: 1px solid var(--line);
   display: grid;
   gap: 5px;
@@ -64,18 +64,18 @@
   background: var(--brand-primary-tint);
   color: var(--text-link);
   border-radius: 8px;
-  padding: 5px;
+  padding: var(--section-gap);
 }
 .updates .updateCount {
   display: grid;
   flex: 1 1 58px;
   background: var(--bg-hover);
-  padding: 7px;
+  padding: var(--section-gap);
   border-radius: 8px;
 }
 .updates .updateCount b {
   display: block;
-  font-size: 1.1rem;
+  font-size: var(--section-size);
 }
 .updates .badgeName {
   background: var(--brand-primary-tint);
@@ -90,19 +90,19 @@
 }
 .updates .tiles {
   display: grid;
-  gap: 6px;
+  gap: var(--section-gap);
   grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
 }
 .updates .numberRow {
   display: grid;
-  gap: 6px;
+  gap: var(--section-gap);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .updates .tiles button {
   text-align: left;
   display: grid;
   gap: 5px;
-  padding: 9px;
+  padding: var(--panel-inset);
 }
 .updates .tiles button[aria-pressed="true"] {
   border: 2px solid var(--text-link);
@@ -116,7 +116,7 @@
   height: 7px;
 }
 .updates .panel {
-  padding: 10px;
+  padding: var(--panel-inset);
 }
 .updates dialog {
   width: min(94%, 420px);
@@ -145,17 +145,17 @@
 }
 .updates .alertStrip {
   display: flex;
-  gap: 6px;
+  gap: var(--section-gap);
   flex-wrap: wrap;
 }
 .frame .updates .alertStrip button {
-  font-size: 0.84rem;
+  font-size: var(--detail-size);
   text-align: left;
   flex: 1 1 135px;
 }
 .updates .dayLine {
   display: flex;
-  gap: 6px;
+  gap: var(--section-gap);
   flex-wrap: wrap;
   align-items: center;
 }
@@ -163,7 +163,7 @@
   margin-right: auto;
 }
 .updates .records {
-  padding: 6px 0;
+  padding: var(--section-gap) 0;
   border-bottom: 1px solid var(--edge);
 }
 @media (max-width: 900px) {
@@ -174,8 +174,8 @@
     align-items: stretch;
   }
   .updates .band button {
-    font-size: 0.82rem;
-    padding: 6px;
+    font-size: var(--detail-size);
+    padding: var(--section-gap);
   }
   .updates .profileGrid > section[data-section="agentic"] {
     order: -1;
@@ -184,10 +184,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .frame .updates h1 {
-    font-size: 1.15rem;
+    font-size: var(--section-size);
   }
   .frame .updates h2 {
-    font-size: 1rem;
+    font-size: var(--body-size);
   }
   .updates dialog {
     margin: auto auto 0;
@@ -207,5 +207,45 @@
 @media (max-width: 767px) {
   .updates .webAct {
     display: none;
+  }
+}
+
+.updates .pageHeader input[type="month"] {
+  width: auto;
+  max-width: 54%;
+}
+.closeSummary {
+  display: flex;
+  gap: var(--section-gap);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.closeSummary .band {
+  flex-basis: 100%;
+}
+@media (min-width: 1024px) {
+  .frame .updates .closeList {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+  .updates .closeList .tiles {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .frame .updates .closeList .tiles button {
+    display: grid;
+    grid-template-columns: 1fr 2fr auto;
+    align-items: center;
+    text-align: start;
+    min-height: var(--list-height);
+    gap: 0 var(--section-gap);
+    border-radius: 0;
+    padding: 2px var(--section-gap);
+    font-size: var(--detail-size);
+  }
+  .updates .closeList .tiles small {
+    grid-column: 1/-1;
+  }
+  .updates .closeList .tag {
+    padding: 0;
   }
 }

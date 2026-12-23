@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { lazy, Suspense } from "react";
 const Turnaround = lazy(() =>
   import("../updates/Dashboard").then((m) => ({ default: m.Turnaround })),
@@ -65,11 +66,12 @@ function Inbox({ project, go, language, items, done }) {
   const data = matching ? matching.slice((page - 1) * 25, page * 25) : remote;
   return (
     <section className="wfInbox panel padBox">
-      <h2>{t("title")}</h2>
-      <Suspense fallback={null}>
-        <Turnaround lang={language} project={project} />
-      </Suspense>
-      <nav>
+      {items ? (
+        <h2>{t("title")}</h2>
+      ) : (
+        <PageHeader title={t("title")} back={() => go("/work")} />
+      )}
+      <nav className="chips">
         {["waiting", "sent-back", "done"].map((key) => (
           <button
             key={key}
@@ -120,6 +122,9 @@ function Inbox({ project, go, language, items, done }) {
       {(matching ? matching.length > page * 25 : data?.length === 25) && (
         <button onClick={() => setPage(page + 1)}>{t("next")}</button>
       )}
+      <Suspense fallback={null}>
+        <Turnaround lang={language} project={project} />
+      </Suspense>
     </section>
   );
 }

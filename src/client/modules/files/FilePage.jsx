@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import {
   RecordFiles,
@@ -8,6 +9,7 @@ import { words } from "./labels";
 export function FilePage({
   actor,
   project,
+  go = undefined,
   revision = null,
   back = undefined,
 }) {
@@ -23,16 +25,12 @@ export function FilePage({
   };
   return (
     <main className="revPage proofPage">
-      <header className="heading">
-        <div>
-          <small>
-            {project}
-            {revision ? " · Rev " + revision.revNo : ""}
-          </small>
-          <h1>{t("files")}</h1>
-        </div>
-        {back && <button onClick={back}>{t("close")}</button>}
-      </header>
+      <PageHeader
+        title={t("files")}
+        status={project + (revision ? " · Rev " + revision.revNo : "")}
+        back={back || (() => go("/work"))}
+        icon={back && <button onClick={back}>{t("close")}</button>}
+      />
       <nav className="revTabs">
         {[
           "files",

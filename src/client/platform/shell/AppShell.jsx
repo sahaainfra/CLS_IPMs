@@ -525,6 +525,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
             go={go}
           />
         )}
+        {(showFiles || showRevisions) && <div className="chips workLinks">
         {showFiles && (
           <button
             onClick={() =>
@@ -543,6 +544,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
             {revisionWords(actor.language)("title")}
           </button>
         )}
+        </div>}
       </>
     ) : null;
   function content() {
@@ -621,6 +623,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     if (showFiles && path === filePage.path)
       return (
         <FilePage
+          go={go}
           key={project}
           actor={actor}
           project={project || available[0].code}

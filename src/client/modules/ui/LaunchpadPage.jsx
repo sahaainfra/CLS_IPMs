@@ -91,29 +91,33 @@ export function LaunchpadPage({
         .join(" and ");
   return (
     <>
-      <h1>
-        {t(greeting)}, {person}
-      </h1>
-      <p className="summary">
-        {now.toLocaleDateString("en-IN", {
-          weekday: "short",
-          day: "numeric",
-          month: "short",
-        })}{" "}
-        · <span className="nonphone">{names}</span>
-        <span className="phone">
-          {project ? names : (dashboard?.projects.length ?? 2) + " projects"}
-        </span>{" "}
-        · {dashboard?.totals.needsYou ?? tasks.length}{" "}
-        {t(
-          (dashboard?.totals.needsYou ?? tasks.length) === 1
-            ? "thing needs you"
-            : "things need you",
-        )}
-      </p>
+      <header className="heading pageHeader">
+        <div className="pageTitle">
+          <h1>
+            {t(greeting)}, {person}
+          </h1>
+        </div>
+        <p className="summary">
+          {now.toLocaleDateString("en-IN", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+          })}{" "}
+          · <span className="nonphone">{names}</span>
+          <span className="phone">
+            {project ? names : (dashboard?.projects.length ?? 2) + " projects"}
+          </span>{" "}
+          · {dashboard?.totals.needsYou ?? tasks.length}{" "}
+          {t(
+            (dashboard?.totals.needsYou ?? tasks.length) === 1
+              ? "thing needs you"
+              : "things need you",
+          )}
+        </p>
+      </header>
       {dashboard?.close && (
         <button
-          className="panel"
+          className="monthClose"
           style={{
             color: dashboard.close.late ? "var(--error)" : undefined,
           }}
