@@ -157,6 +157,7 @@ export function reports(deps, actor) {
       "Unknown report",
     );
     check(
+      (!["pay-dashboard","pay-register"].includes(key) || can(actor,"pay.run.export",{projectId: project || null})) &&
       can(actor, reportPermissions[key], { projectId: project || undefined }),
       403,
       "Report access denied",

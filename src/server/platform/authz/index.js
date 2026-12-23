@@ -5,6 +5,12 @@ export function can(actor, permission, { projectId } = {}) {
   return actor.roles.some(
     (r) =>
       allowed.includes(r.code) &&
+      // Project managers and directors require an explicit payroll assignment.
+      !(
+        permission.startsWith("pay.") &&
+        ["PM", "PD"].includes(r.code) &&
+        !r.projectId
+      ) &&
       (projectId === undefined ||
         r.projectId === null ||
         r.projectId === projectId),

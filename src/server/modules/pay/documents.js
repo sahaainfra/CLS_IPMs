@@ -202,13 +202,23 @@ function validate(s, k, p, day, input, submit, id) {
   check(amount === null || positive(amount), 422, "Check net amount");
   return { source_id, details: JSON.stringify(d), amount_paise: amount };
 }
-function projectList(s, a, projectId) {
+function documentAccess(a, kind, projectId) {
+  const scope = { projectId };
+  if (!can(a, payView, scope)) return false;
+  if (["runs", "wage-runs"].includes(kind)) return true;
+  return can(
+    { ...a, roles: a.roles.filter((r) => r.code !== "PM") },
+    payView,
+    scope,
+  );
+}
+function projectList(s, a, projectId, kind) {
   const available = s
     .all(
       "SELECT code,name FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
       s.c,
     )
-    .filter((p) => can(a, payView, { projectId: p.code }));
+    .filter((p) => documentAccess(a, kind, p.code));
   const result = available.filter(
     (p) => !projectId || projectId === "all" || projectId === p.code,
   );
@@ -243,8 +253,8 @@ function record(s, r) {
 export function readPage(deps, a, k, q, id) {
   authorize(deps, a, payView);
   const s = store(deps, a),
-    projects = projectList(s, a, q.projectId),
-    kind = pages[k].view || k;
+    kind = pages[k].view || k,
+    projects = projectList(s, a, q.projectId, kind);
   const editable = projects
     .filter((p) => !pages[k].view && can(a, create, { projectId: p.code }))
     .map((p) => p.code);
@@ -313,7 +323,16 @@ export function readPage(deps, a, k, q, id) {
             }),
         )
       : [];
-  return { projects, editable, rows, people, sources };
+  return {
+    projects,
+    editable,
+    rows,
+    people,
+    sources,
+    canDownload: projects.every((p) =>
+      can(a, "pay.run.export", { projectId: p.code }),
+    ),
+  };
 }
 export function saveDocument(deps, a, k, b, id, importId) {
   const s = store(deps, a),
@@ -404,7 +423,7 @@ export function documentResolvers(deps) {
             const r = store(deps, a).find(table, id);
             return (
               isEnabled(deps.db, payFlag, deps.config.mode, a.companyId) &&
-              can(a, payView, { projectId: p }) &&
+              documentAccess(a, k, p) &&
               r?.kind === k &&
               r.project_id === p
             );

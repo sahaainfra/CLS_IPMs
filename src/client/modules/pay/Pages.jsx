@@ -418,7 +418,7 @@ export default function Pages({ route, actor, go, scope }) {
               />
               <button>{t("Search")}</button>
             </form>
-            {!!rows.length && (
+            {!!rows.length && data.canDownload && (
               <Download {...{ t, label: def.label, rows, scope }} />
             )}
           </div>

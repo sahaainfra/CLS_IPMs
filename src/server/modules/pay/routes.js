@@ -54,6 +54,13 @@ export function mountPages(api, deps) {
       if (k === "revise") componentAccess(deps, a, id, b?.projectId, true);
       else if (k !== "master" && k !== "component-history")
         authorize(deps, a, permission);
+      if (["no-bank", "warnings"].includes(k))
+        authorize(
+          deps,
+          a,
+          "pay.report.bank",
+          req.query.projectId === "all" ? undefined : req.query.projectId,
+        );
       res.set("Cache-Control", "no-store");
       if (k === "pdf") {
         const { fileName, bytes } = await payslipPdf(

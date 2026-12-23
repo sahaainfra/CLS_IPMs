@@ -92,6 +92,7 @@ export function runWarnings(deps, a, id, group) {
     r = s.find("pay_documents", id);
   check(r && ["runs", "wage-runs"].includes(r.kind), 404, "Run not found");
   authorize(deps, a, payView, r.project_id);
+  authorize(deps, a, "pay.report.bank", r.project_id);
   const row = line(s, r);
   const all = Object.entries(groups).map(([code, label]) => ({
     code,
@@ -137,7 +138,11 @@ export function noBank(deps, a, project = "all") {
     project,
   );
   for (const r of open) {
-    if (!can(a, payView, { projectId: r.project_id })) continue;
+    if (
+      !can(a, payView, { projectId: r.project_id }) ||
+      !can(a, "pay.report.bank", { projectId: r.project_id })
+    )
+      continue;
     const x = line(s, r);
     if (!x.flags.includes("NO_BANK")) continue;
     const key = x.recordId,
