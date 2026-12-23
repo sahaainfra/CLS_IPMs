@@ -106,3 +106,51 @@ test("Unexpected errors produce one safe structured log and a correlated generic
   assert.equal(entry.path, "/api/v1/failure/:code");
   assert.ok(Number.isFinite(Date.parse(entry.time)) && entry.stack.length);
 });
+
+import { mkdtempDisposableSync, writeFileSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+test("Only deployed modes serve the built app with Helmet and separate caching rules", async (t) => {
+  const db = openDatabase(":memory:");
+  migrateUp(db);
+  t.after(() => db.close());
+  const folder = mkdtempDisposableSync(join(tmpdir(), "cls-web-"));
+  t.after(() => folder.remove());
+  const distRoot = folder.path;
+  mkdirSync(join(distRoot, "assets"));
+  mkdirSync(join(distRoot, "api"));
+  const bundle = "/assets/main-abcdefgh.js";
+  writeFileSync(join(distRoot, "index.html"), "app shell");
+  writeFileSync(join(distRoot, bundle), "bundle");
+  writeFileSync(join(distRoot, "api", "secret.txt"), "never public");
+  for (const NODE_ENV of ["test", "development", "staging", "production"]) {
+    const config = { ...serverConfig({ ...web, NODE_ENV }), distRoot };
+    const url = await listen(t, createApp({ db, config }));
+    for (const path of ["/", "/index.html", "/work/approvals", bundle]) {
+      const r = await fetch(url + path);
+      if (["test", "development"].includes(NODE_ENV)) {
+        assert.equal(r.status, 404);
+        continue;
+      }
+      assert.equal(r.status, 200);
+      assert.ok(r.headers.has("content-security-policy"));
+      assert.equal(
+        r.headers.get("cache-control"),
+        path === bundle ? "public, max-age=31536000, immutable" : "no-store",
+      );
+      assert.equal(await r.text(), path === bundle ? "bundle" : "app shell");
+    }
+    for (const path of [
+      "/api",
+      "/api/secret.txt",
+      "/api/v1/missing",
+      "/assets/no.js",
+      "/.env",
+    ]) {
+      const r = await fetch(url + path);
+      assert.equal(r.status, 404);
+      assert.equal((await r.json()).error.code, "NOT_FOUND");
+    }
+    assert.equal((await fetch(url + "/api/v1/health")).status, 200);
+  }
+});

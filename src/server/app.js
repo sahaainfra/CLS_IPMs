@@ -1,3 +1,4 @@
+import { mountBuiltApp } from "./platform/http/builtApp.js";
 import { trackFailures } from "./platform/http/errors.js";
 import {withPlan} from "./modules/plan/service.js";
 import {withBudget} from "./modules/bud/service.js";
@@ -36,6 +37,7 @@ export function createApp(input) {
   const api = express.Router();
   for (const module of registry) module.mount(api, deps);
   app.use("/api/v1", api);
+  mountBuiltApp(app,input.config);
   app.use((req, res, next) =>
     next(Object.assign(Error("Not found"), { status: 404 })),
   );
