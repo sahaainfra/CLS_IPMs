@@ -640,8 +640,8 @@
     "PCMGR",
     "PD"
   ],
-  "pay.run.view": ["PAY", "HRMGR", "ACCMGR", "DIR"],
-  "pay.salary.view": ["PAY", "HRMGR", "ACCMGR", "DIR"],
+  "pay.run.view": ["PAY", "HRMGR", "ACCMGR", "DIR", "CFO", "PM", "PD"],
+  "pay.salary.view": ["PAY", "HRMGR", "ACCMGR", "DIR", "CFO", "PM", "PD"],
   "pay.run.export": ["PAY", "HRMGR", "ACCMGR", "DIR"],
   "pay.run.print": ["PAY", "HRMGR", "ACCMGR", "DIR"],
   "pay.report.cost": ["PAY", "HRMGR", "ACCMGR", "DIR"],
@@ -660,6 +660,7 @@
   "mdm.register.view": ["MDSTEW", "ITADM", "ACCMGR", "CFO", "DIR"],
   "mdm.governance.view": ["MDSTEW", "ITADM", "ACCMGR", "CFO", "DIR"],
   "pay.payroll.view": [
+    "CFO",
     "PAY",
     "HRMGR",
     "PM",

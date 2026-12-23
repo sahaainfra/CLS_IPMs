@@ -47,6 +47,7 @@ export function readRecruitment(deps, actor, action, query, id) {
  LEFT JOIN wf_instances w ON w.company_id=c.company_id AND w.doc_type='HR_OFFER' AND w.doc_id=o.id AND w.deleted_at IS NULL
  WHERE c.company_id=? AND c.project_id=? AND c.deleted_at IS NULL ORDER BY c.created_at,c.id`;
     for (const r of db.prepare(sql).all(...args)) {
+      if (offer && !can(actor,"pay.salary.view",{projectId:code})) delete r.payPaise;
       rows.push({
         ...r,
         project: code,

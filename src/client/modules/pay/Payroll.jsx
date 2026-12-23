@@ -7,7 +7,7 @@ import {
   saveDownload,
 } from "../../platform/print/DownloadButtons";
 import { downloadRequest } from "../../platform/print/signOff";
-import { loadReports, overview, readReport } from "./api";
+import { loadReports, overview, readReport, readPart } from "./api";
 import { payReport } from "./reports/payReport";
 import { payText } from "./reportLabels";
 import "./report.css";
@@ -238,11 +238,14 @@ function Workspace({ meta, t, actor, project, reports, reload }) {
   const selectedReport = meta.reports.find(
     (r) => r.key === params.get("report"),
   );
-  const key =
-    selectedReport?.key ||
-    (Object.hasOwn(groupKeys, group)
-      ? groupKeys[group]
-      : groupKeys.Designation);
+  const registerOnly =
+    meta.reports.length === 1 && meta.reports[0].key === "salary-register";
+  const key = registerOnly
+    ? "salary-register"
+    : selectedReport?.key ||
+      (Object.hasOwn(groupKeys, group)
+        ? groupKeys[group]
+        : groupKeys.Designation);
   const [selected, pick] = useState([]),
     [pack, setPack] = useState(false),
     [status, progress] = useState("");
@@ -272,7 +275,9 @@ function Workspace({ meta, t, actor, project, reports, reload }) {
     const { signal } = controller;
     const id = cacheKey(key);
     Promise.all([
-      overview(query, signal),
+      registerOnly
+        ? readPart("runs", query, signal).then((runs) => ({ runs }))
+        : overview(query, signal),
       reports ? readCached(id) || readReport(key, queryFor(key), signal) : null,
     ])
       .then(([home, report]) => {
@@ -297,15 +302,16 @@ function Workspace({ meta, t, actor, project, reports, reload }) {
     const report = await readReport(k, q);
     return payReport(report, actor, q);
   }
-  const buttons = (k, q = undefined) => (
-    <DownloadButtons
-      key={identity + k + JSON.stringify(q)}
-      formats={meta.formats}
-      t={t}
-      report={() => get(k, q)}
-      onSaved={reload}
-    />
-  );
+  const buttons = (k, q = undefined) =>
+    meta.formats.length > 0 && (
+      <DownloadButtons
+        key={identity + k + JSON.stringify(q)}
+        formats={meta.formats}
+        t={t}
+        report={() => get(k, q)}
+        onSaved={reload}
+      />
+    );
   async function downloadPack(format) {
     setPack(true);
     try {
@@ -430,19 +436,23 @@ function Workspace({ meta, t, actor, project, reports, reload }) {
               ))}
             </select>
           </label>
-          <label>
-            {t("Group by")}
-            <select
-              value={group}
-              onChange={(e) => change({ group: e.target.value, report: null })}
-            >
-              {Object.keys(groupKeys).map((s) => (
-                <option key={s} value={s}>
-                  {t(s)}
-                </option>
-              ))}
-            </select>
-          </label>
+          {!registerOnly && (
+            <label>
+              {t("Group by")}
+              <select
+                value={group}
+                onChange={(e) =>
+                  change({ group: e.target.value, report: null })
+                }
+              >
+                {Object.keys(groupKeys).map((s) => (
+                  <option key={s} value={s}>
+                    {t(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {mode === "Range" && (
             <label>
               {t("From")}
@@ -486,7 +496,7 @@ function Workspace({ meta, t, actor, project, reports, reload }) {
         </div>
       ) : (
         <>
-          <Summary data={data.home} t={t} />
+          {!registerOnly && <Summary data={data.home} t={t} />}
           {!reports && (
             <nav className="panel payLinks">
               {parts

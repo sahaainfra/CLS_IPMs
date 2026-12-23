@@ -3,6 +3,7 @@ import {
   powerFlag,
   plants as energyPlants,
   costing,
+  visibleCost,
 } from "./energy.js";
 import { reconcile, plantAssets } from "./reconcile.js";
 import { tolerance, overLimit } from "./weights.js";
@@ -338,7 +339,7 @@ function costs(g, list) {
         .sort()
         .reverse()
         .flatMap((month) => {
-          const data = costing(g, plant, month);
+          const data = visibleCost(g, costing(g, plant, month));
           return data.rows.map((r) => ({
             id: [plant.id, r.grade, month].join("-"),
             projectId: plant.projectId,

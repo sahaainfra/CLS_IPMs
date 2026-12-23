@@ -53,13 +53,17 @@ export function service(deps, actor, query = {}) {
   check(projects.length, 403, "No payroll access");
   const scoped = (id) => projects.some((p) => p.code === id);
   const all = (key) => projects.every((p) => allowed(key, p.code));
-  const masked = !all("pay.salary.view");
+  const salary = (projectId) => allowed("pay.salary.view", projectId);
+  for (const project of projects) project.masked = !salary(project.code);
+  const masked = projects.every((project) => project.masked);
   const formats = masked
     ? []
     : ["xlsx", "pdf"].filter((t) =>
         all(t === "xlsx" ? "pay.run.export" : "pay.run.print"),
       );
-  const visible = catalog.filter((r) => all(r.permission));
+  const readable = (r) =>
+    r.key === "salary-register" ? !masked : all(r.permission);
+  const visible = catalog.filter(readable);
   const rows = ({ from, to }) =>
     db
       .prepare(source)
@@ -83,7 +87,7 @@ export function service(deps, actor, query = {}) {
       });
   function runs(id) {
     if (id !== undefined) check(valid(id), 422, "Invalid run");
-    check(all("pay.report.cost"), 403, "Run access denied");
+
     const list = db
       .prepare(
         "SELECT " +
@@ -103,13 +107,13 @@ export function service(deps, actor, query = {}) {
     }
     const run = list.find((r) => r.id === id);
     check(run, 403, "Run unavailable");
-    if (masked) return { ...run, masked, lines: [] };
+    if (!salary(run.projectId)) return { ...run, masked: true, lines: [] };
     const lines = rows({ from: run.period, to: run.period })
       .filter((l) => l.id === id)
       .map((l) => ({
         ...Object.fromEntries(
           Object.entries(l).filter(
-            ([k]) => !["tail", "bankName", "ifsc", "batch"].includes(k),
+            ([k]) => !["tail", "bankName", "ifsc", "batch", "bank"].includes(k),
           ),
         ),
         allocation: l.allocation.filter((a) =>
@@ -134,7 +138,8 @@ export function service(deps, actor, query = {}) {
       name,
       group,
       permission,
-      roles: baseline[permission],
+      roles:
+        baseline[key === "salary-register" ? "pay.salary.view" : permission],
       last:
         history.find(
           (h) =>
@@ -151,7 +156,7 @@ export function service(deps, actor, query = {}) {
     if (Object.hasOwn(aliases, key)) key = aliases[key];
     const meta = catalog.find((r) => r.key === key);
     check(meta, 404, "Unknown payroll report");
-    check(all(meta.permission) && !masked, 403, "Report access denied");
+    check(readable(meta) && !masked, 403, "Report access denied");
     if (key === "yearly-cost") check(query.fy, 422, "Financial year required");
     const period = range(query, today);
     const common = {
@@ -193,6 +198,7 @@ export function service(deps, actor, query = {}) {
         r.period >= period.from &&
         r.kind === kind &&
         scoped(r.projectId) &&
+        salary(r.projectId) &&
         (query.runId ? r.id === query.runId : r.status === "APPROVED"),
     );
     if (statementKey(key))

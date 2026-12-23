@@ -169,6 +169,7 @@ export function withHr(deps) {
       HR_OFFER: {
         chain: "HR_WORK",
         canView(actor, id, projectId) {
+          if (!can(actor,"pay.salary.view",{projectId})) return false;
           return (
             enabled(deps, actor.companyId) &&
             (can(actor, "hr.employee.view", { projectId }) ||

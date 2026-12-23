@@ -27,6 +27,6 @@ test("outbox dispatch shares the caller transaction", async () => {
     db.prepare("SELECT id FROM wf_outbox WHERE event LIKE 'workflow.%'").get(),
   );
   const read = await login("ravi.s");
-  assert.equal((await read("core/events?name=" + name)).length, 1);
+  assert.deepEqual(await read("core/events?name=" + name), [], "No record resolver, no event");
   await read("core/events?from=bad", "GET", undefined, 422);
 });

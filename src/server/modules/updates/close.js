@@ -344,6 +344,20 @@ export function runClose(deps, a, period = previous(today(deps))) {
   });
 }
 export function board(deps, a, q = {}, history = false) {
+  const result = readBoard(deps,a,q,history);
+  if (history) return result;
+  const hidden = new Set();
+  for (const row of result.rows) {
+    if (row.module !== "pay" || can(a,"pay.salary.view",{projectId:row.project_id})) continue;
+    hidden.add(row.id);
+    row.checks = {lines:row.checks.lines};
+    delete row.hash;
+  }
+  result.adjustments = result.adjustments.filter(r=>!hidden.has(r.item_id));
+  return result;
+}
+// Finalisation compares the complete original snapshot, never a display projection.
+function readBoard(deps, a, q, history = false) {
   const s = store(deps, a),
     { one, all, c, person, me } = s,
     day = today(deps),
@@ -445,7 +459,7 @@ export function closeAct(deps, a, b, id, op, key) {
   const item = find("mis_close_items", id);
   check(item, 404, "Item unavailable");
   const { period, project_id: projectId, department } = item;
-  const { month, rows } = board(deps, a, { period, projectId });
+  const { month, rows } = readBoard(deps, a, { period, projectId });
   let docId, docType;
   if (op === "adjust") {
     check(

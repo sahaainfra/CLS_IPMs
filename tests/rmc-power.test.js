@@ -20,6 +20,16 @@ test("Power, employee links, evidence, replacement and kWh per m³", async (t) =
     "rmc/plants/" + plantId + "/staff?projectId=LVR-A&month=2026-12",
   );
   assert.equal(staff.rows.length, 3);
+  assert.ok(
+    !("amountPaise" in staff) && staff.rows.every((r) => !("amountPaise" in r)),
+  );
+  assert.ok(
+    !("staffPerM3" in data) && data.rows.every((r) => !("staff" in r.split)),
+  );
+  const manager = await login("mahesh.r");
+  const detail = await manager(p);
+  assert.ok(detail.people.rows.some((r) => r.amountPaise > 0));
+  assert.equal(detail.amountPaise, data.amountPaise);
   assert.ok(staff.rows.some((r) => r.source === "Payroll"));
   assert.ok(staff.rows.some((r) => r.source === "LABOUR"));
   const tmp = mkdtempDisposableSync("/tmp/meter-");

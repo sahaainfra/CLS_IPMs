@@ -93,10 +93,13 @@ export function workflow(deps) {
     check(row, 404, "Document not found");
     return describe(actor, read(actor, row.id));
   }
+  const privateHR = (actor,d) => /^(HR_|PAY_|WAGE_RUN|pay\.)/.test(d.doc_type) &&
+    !can(actor,"pay.salary.view",{projectId:d.project_id});
   function describe(actor, d, light = false) {
     const log = history(d.id),
       cycle = d.cycle,
       events = log.filter((h) => h.cycle === cycle);
+    if (privateHR(actor,d)) for (const entry of log) delete entry.remark;
     const task = current(d.id),
       maker = actor.userId === d.submitted_by;
     const candidates = task?.seq
@@ -184,6 +187,20 @@ export function workflow(deps) {
         d.status === "SUBMITTED" &&
         !events.some((e) => e.seq > 0),
     };
+    if (result.details && ["MIS_DEPT_CLOSE","MIS_ADJUSTMENT"].includes(d.doc_type) &&
+        !can(actor,"pay.salary.view",{projectId:d.project_id})) {
+      if (result.details.figures) {
+        result.details.figures = JSON.stringify(JSON.parse(result.details.figures).map(([id,data])=>{
+          delete data.payrollPaise;
+          delete data.statutoryPaise;
+          return [id,data];
+        }));
+      }
+      if (result.details.item_id && one("SELECT 1 FROM mis_close_items WHERE id=? AND module='pay'",result.details.item_id)) {
+        delete result.details.old_figures;
+        delete result.details.new_figures;
+      }
+    }
     if (light) {
       if (
         one(
@@ -194,7 +211,13 @@ export function workflow(deps) {
         result.canAct = [];
       return result;
     }
-    return review(deps, actor, d).describe(result);
+    const response = review(deps, actor, d).describe(result);
+    if (privateHR(actor,d)) {
+      delete response.details;
+      response.review.diff = [];
+      response.review.remarks = [];
+    }
+    return response;
   }
   function signoff(actor, doc) {
     const { generatedBy, steps, status, instanceId, history, cycle } = protocol(
@@ -274,7 +297,7 @@ export function workflow(deps) {
         docId: d.doc_id,
         docNo: d.doc_no,
         project: d.project_id,
-        amount: d.amount,
+        ...(privateHR(actor,d) ? {} : { amount: d.amount }),
         status: d.status,
         step: p.waitingWith?.step ?? d.status,
         since: p.waitingWith?.since ?? d.updated_at,
@@ -738,6 +761,7 @@ export function workflow(deps) {
     });
   }
   return {
+    canRead: (actor, record) => isEnabled(db,"ff.workflow.protocol",config.mode,actor.companyId) && visible(actor,record),
     interact,
     idempotent: write,
     submit,
