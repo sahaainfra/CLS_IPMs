@@ -1,3 +1,7 @@
+import { scope as planningScope } from "../plan/service.js";
+import { compareBaselines } from "../plan/revisions.js";
+import { readPages as planningPages } from "../plan/routes.js";
+const planningReports=["plan-comparison","plan-variance","plan-baseline"];
 import {budgetReport,budgetSignoff} from "../bud/reports.js";
 import {budgetPermissions} from "../bud/catalog.js";
 import {projectPermissions} from "../proj/reportCatalog.js";
@@ -84,7 +88,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...budgetPermissions,...projectPermissions,"plan-weekly":"plan.weekly_plan.view","plan-ppc":"plan.weekly_plan.view","plan-programme":"plan.schedule.print","plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
+export const reportPermissions = {...budgetPermissions,...projectPermissions,...Object.fromEntries(planningReports.map(k=>[k,"plan.baseline.view"])),"plan-weekly":"plan.weekly_plan.view","plan-ppc":"plan.weekly_plan.view","plan-programme":"plan.schedule.print","plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -131,6 +135,10 @@ export function reports(deps, actor) {
     if(Object.hasOwn(rmcReports,key))rmcScope(deps,actor,key.slice(4),project||"all");
     if (key === "rmc-dashboard") check(["ff.rmc.register","ff.rmc.p2002"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
     if (key === "est-dashboard") check(["ff.est.register","ff.mdm.register","ff.est.p0901"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Dashboard disabled");
+    if(planningReports.includes(key)){
+      check(project && can(actor,"plan.schedule.view",{projectId:project}),403,"Planning access denied");
+      check(["ff.plan.p1301","ff.plan.p1303"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Baselines disabled");
+    }
     if (["plan-weekly","plan-ppc"].includes(key)) {
       check(["ff.plan.p1301","ff.plan.p1304"].every(flag=>isEnabled(db,flag,config.mode,companyId)),404,"Weekly planning disabled");
       check(project && can(actor,"plan.schedule.view",{projectId:project}),403,"Planning access denied");
@@ -291,6 +299,24 @@ export function reports(deps, actor) {
         const record=db.prepare("SELECT i.id,s.id AS request FROM mdm_items i LEFT JOIN mdm_item_specs s ON i.id=s.item_id AND s.company_id=i.company_id WHERE i.company_id=? AND i.project_id=? AND i.id=? AND i.deleted_at IS NULL").get(companyId,project,filters.itemId);
         check(record && (record.request?docType==="MDM_CHANGE"&&docId===record.request:!docType&&!docId),403,"Item approval mismatch");
       }
+      if(planningReports.includes(reportKey)){
+        const g=planningScope(deps,actor,project,"plan.baseline.view");
+        check(filters && typeof filters==="object",422,"Choose the plan filters");
+        if(reportKey==="plan-baseline"){
+          const d=g.s.find("plan_documents",filters.id);
+          check(d&&d.project_id===project&&d.kind==="BASELINE"&&(["APPROVED","SUPERSEDED"].includes(d.state)?docId===d.id&&docType==="PLAN_BASELINE":!docId&&!docType),403,"Baseline approval mismatch");
+          check(d.version===filters.version&&rowCount===1,409,"Refresh the baseline");
+        }else{
+          check(!docType&&!docId,422,"Choose a register export");
+          if(reportKey==="plan-comparison"){
+            const result=compareBaselines(g,filters);
+            check(result.rows.length===rowCount&&JSON.stringify(result.versions)===JSON.stringify(filters.versions),409,"Refresh the comparison");
+          }else{
+            const result=planningPages(g,"variance",filters).groups[0];
+            check(result.rows.length===rowCount&&result.version===filters.version&&result.baselineId===filters.baselineId,409,"Refresh the variance");
+          }
+        }
+      }
       if (["plan-weekly","plan-ppc"].includes(reportKey)) {
         const plans = db.prepare("SELECT id,version,state,payload FROM plan_documents WHERE company_id=? AND project_id=? AND kind='WEEKLY' AND deleted_at IS NULL").all(companyId,project);
         if(reportKey==="plan-weekly"){
@@ -330,7 +356,7 @@ export function reports(deps, actor) {
         check(history.projectId === (estimate?.single?.projectId||project), 403, "Document outside project");
       }
       const chain = applyVersions(deps, actor, chains(db, companyId))[
-        bud?bud.chain:proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":["project-register", "sample", "proj-boq", "plan-programme","plan-weekly","plan-ppc"].includes(reportKey)
+        bud?bud.chain:proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":[...planningReports,"project-register", "sample", "proj-boq", "plan-programme","plan-weekly","plan-ppc"].includes(reportKey)
           ? "projects"
           : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];

@@ -280,3 +280,151 @@ dialog.planHome form {
     grid-template-columns: 100%;
   }
 }
+
+.planPages .revBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--panel-inset);
+  flex-wrap: wrap;
+  border-inline-start: 4px solid var(--good);
+}
+.revBanner strong {
+  color: var(--good);
+}
+.revBanner > div > div,
+.revBy,
+.revCard small,
+.revFigures small {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.planPages .revBanner.pending {
+  border-inline-start-color: var(--text-link);
+  background: var(--brand-primary-tint);
+}
+.revBanner.pending strong,
+.revState {
+  color: var(--text-link);
+}
+.revLater {
+  color: var(--caution);
+}
+.revBanner > div > div {
+  margin-top: 4px;
+}
+.revCard :is(h3, p) {
+  margin: 0;
+}
+.revImpact,
+.revFigures,
+.revHistory {
+  display: grid;
+  gap: var(--panel-inset);
+}
+.revImpact {
+  padding: var(--panel-inset);
+  border-radius: var(--panel-inset);
+  background: var(--bg-hover);
+}
+.revFigures {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.revFigures b {
+  display: block;
+  margin-top: 4px;
+}
+.revHistory {
+  position: relative;
+  padding-inline-start: var(--section-gap);
+}
+.revHistory::before {
+  position: absolute;
+  content: "";
+  inset: 1.5rem auto 0 3px;
+  border-left: 2px solid var(--line);
+}
+.revHistory .revCard {
+  position: relative;
+}
+.revHistory .revCard::before {
+  content: "";
+  position: absolute;
+  top: 1.2rem;
+  left: calc(-1 * var(--section-gap) - 2px);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  height: 8px;
+  width: 8px;
+  background: var(--text-link);
+}
+.revGrid {
+  background: var(--surface);
+  border-radius: var(--panel-inset);
+  border: 1px solid var(--line);
+}
+.revRow,
+.revHeading {
+  display: grid;
+  gap: var(--panel-inset);
+  grid-template-columns: minmax(0, 2.1fr) repeat(3, minmax(0, 1fr));
+  padding: var(--panel-inset);
+  align-items: center;
+}
+.revHeading {
+  background: var(--bg-hover);
+}
+.revRow {
+  border-top: 1px solid var(--line);
+}
+.revEdit textarea {
+  min-height: 64px;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  border-radius: var(--panel-inset);
+  border: 1px solid var(--line);
+  padding: var(--panel-inset);
+  background: var(--surface);
+}
+.revEdit .chips button[aria-pressed="true"],
+.revCompare .chips button[aria-pressed="true"] {
+  border-color: var(--border-focus);
+  background: var(--brand-primary-tint);
+  color: var(--text-link);
+}
+.planPages .revCompare .chips select {
+  width: auto;
+}
+@media (max-width: 767px) {
+  .revHistory {
+    padding: 0;
+  }
+  .revHistory::before,
+  .revHistory .revCard::before,
+  .revHeading {
+    display: none;
+  }
+  .revGrid {
+    display: grid;
+    gap: var(--panel-inset);
+    background: transparent;
+    border: 0;
+  }
+  .revRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--panel-inset);
+  }
+  .revRow > :is(:first-child, strong) {
+    grid-column: 1/-1;
+  }
+  .revRow > span:nth-child(3)::before {
+    content: "→ ";
+    color: var(--muted);
+  }
+  .revImpact .revFigures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

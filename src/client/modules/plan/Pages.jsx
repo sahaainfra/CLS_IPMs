@@ -18,6 +18,7 @@ import { WbsActivities, Generation } from "./Generation";
 import { ScheduleSummary, Milestones } from "./Milestones";
 import { Registers } from "./Registers";
 import { Weekly, Board } from "./Weekly";
+import { Baselines, PlanBanner, VarianceExport } from "./Baselines";
 import "./home/plan.css";
 import "./pages.css";
 
@@ -632,7 +633,8 @@ function Constraints({ g, run, t }) {
   );
 }
 function Group(props) {
-  const { g, path, actor, retry, only, pick, t } = props;
+  const { g, path, only, pick, t } = props;
+  if (path === "baselines") return <Baselines {...props} Protocol={Protocol} />;
   if (path === "constraints") return <Constraints {...props} />;
   if (path === "generate") return <Generation {...props} />;
   if (path === "activities" && g.sections) return <WbsActivities {...props} />;
@@ -657,7 +659,10 @@ function Group(props) {
           ))}
         </div>
         {g.rows.length ? (
-          <Table rows={g.rows} variance />
+          <>
+            <VarianceExport {...props} />
+            <Table rows={g.rows} variance />
+          </>
         ) : (
           <p>No matching activities</p>
         )}
@@ -665,34 +670,6 @@ function Group(props) {
     );
   if (!g.rows.length) return <p>No matching records</p>;
   if (path === "schedules") return <Schedules {...props} />;
-  if (path === "baselines")
-    return g.rows.map((row) => (
-      <article key={row.id} className="panel padBox stack">
-        <strong>
-          {row.reference} · Rev {row.baseline_no} · {row.kindLabel}
-          {row.payload.days ? " · " + row.payload.days + " days" : ""}
-        </strong>
-        <div>
-          <span
-            className={
-              row.state === "APPROVED" ? "status Done goodPlan" : "status"
-            }
-          >
-            {t(row.label)}
-          </span>{" "}
-          {row.protocol?.waitingWith &&
-            row.protocol.waitingWith.names.join(", ") +
-              " · Cycle " +
-              row.protocol.cycle}
-        </div>
-        <p>{row.title}</p>
-        <span>Completion {day(row.finish_date)}</span>
-        <details>
-          <summary>{t("Approvals")}</summary>
-          <Protocol {...{ row, actor, retry }} />
-        </details>
-      </article>
-    ));
   if (path === "critical") return <Table rows={g.rows} />;
   if (path === "histogram") return <Histogram rows={g.rows} />;
   return <Activities {...props} />;
@@ -791,9 +768,12 @@ export default function Pages(props) {
               {g.name} {g.reference && " · " + g.reference}
               {g.edition && " · v" + g.edition}
             </h2>
+            {g.banner && path !== "baselines" && (
+              <PlanBanner {...{ g, go, t }} />
+            )}
             <Group
               {...props}
-              {...{ path, g, retry, t, only, pick, busy }}
+              {...{ path, g, retry, t, only, pick, busy, message }}
               run={(name, values) => post(g, name, values)}
             />
           </section>

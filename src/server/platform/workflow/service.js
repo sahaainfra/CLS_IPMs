@@ -422,6 +422,7 @@ export function workflow(deps) {
         money:
           !["PLAN_LIGHT", "STANDARD_PROJECT_NO_MONEY"].includes(chain) &&
           amount > 0,
+        ...(docType==="PLAN_BASELINE"?input.baselineContext:{}),
       }),
     };
     check(
@@ -574,7 +575,7 @@ export function workflow(deps) {
               ? p.canResubmit
               : kind === "withdraw" &&
                   (p.canWithdraw ||
-                    (p.canResubmit && JSON.parse(d.context).revision?.id)),
+                    (p.canResubmit && (JSON.parse(d.context).revision?.id||workflowResolvers[d.doc_type]?.withdrawReturned))),
             403,
             "Action not allowed",
           );
@@ -610,6 +611,8 @@ export function workflow(deps) {
         else {
           if (action === "resubmit") {
             resubmissionContext(deps, actor, d);
+            const refreshed=workflowResolvers[d.doc_type]?.resubmitContext?.(actor,d);
+            if(refreshed)d.context=JSON.stringify({...JSON.parse(d.context),...refreshed});
             if(d.doc_type.startsWith("BUD_")){
               const context=JSON.parse(d.context);
               delete context.budgetCarry;

@@ -74,7 +74,7 @@ Payment terms, stage schedules and money use `ff.proj.p1001`. The BOQ and WBS ed
 
 - `ff.plan.p1302` enables Gantt Planner, Resource Histogram, Printable Programme in development, test and demo.
 
-- `ff.plan.p1303` enables Import Schedule, Baselines, Variance and Quality in development, test and demo.
+- `ff.plan.p1303` enables Import Schedule, baseline revision history, comparisons, variance and quality in development, test and demo.
 
 - `ff.plan.p1304` enables Look-ahead Board, Weekly Work Plan, Constraint Log in development, test and demo.
 

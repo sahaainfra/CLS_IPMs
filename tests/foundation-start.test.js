@@ -160,6 +160,7 @@ test("seed refusal, audit and repeatability", (t) => {
     6 + // Six assigned batching records
     311 + // Two batching users, numbered pours, approval actions, batches and tickets
     11 + // Approved warranty and two plans
+    22 + // Planning revision snapshots, decisions and submission calculations
     1584 + // Planning activities, reviews, files and demo actors
     487 + // Revision register, reason codes, reinforcement nodes and lines, billing plans, reason codes, pack snapshots, Budget documents, controls, phasing, approvals and project EOT
     41 + // Eight typed equipment classes, 33 additional machine links

@@ -1,3 +1,9 @@
+import { adopt } from "../../src/server/modules/plan/revisions.js";
+const demoDates = [
+  [{ "M-15": "2027-01-18" }, { "M-15": "2026-12-28" }],
+  [{}, { "M-13": "2027-05-15", "M-16": "2027-10-15" }],
+];
+const references = ["Tower B · Programme update 7", "DL/00009"];
 import { writeForecast } from "../../src/server/modules/plan/milestones.js";
 import { availability } from "../../src/server/modules/bud/ledger.js";
 import { withBudget } from "../../src/server/modules/bud/service.js";
@@ -473,6 +479,16 @@ export function seedPlanRows(db, config = loadConfig(process.env)) {
         });
       }
     }
+    projects.forEach((projectId, i) => {
+      if (missing[i]) return;
+      const actor = s.person(i ? "CLS:prasad.n" : "CLS:anitha.r");
+      at = "2026-12-18T04:10:00Z";
+      adopt(
+        { s: store(deps, actor), actor, deps, projectId },
+        demoDates[i],
+        references[i],
+      );
+    });
     if (!missing.some(Boolean) && !upgrade.size) return changes() - before;
     for (const [name, role, scope] of [
       ["Ramya D", "CM", [projects[0]]],
@@ -570,18 +586,22 @@ export function seedPlanRows(db, config = loadConfig(process.env)) {
         svc.progress(id, d, Math.round(fraction * (b ? 3970 : 5940)));
       }
       day(b ? "2025-07-10" : "2025-03-25");
-      approve(
-        svc,
-        svc.create(
-          "BASELINE",
-          "Original",
-          { schedule: id, curve, revisionType: "ORIGINAL" },
-          end,
-          0,
-        ),
-        [control, pm, director],
+      const original = svc.create(
+        "BASELINE",
+        "Original",
+        {
+          schedule: id,
+          curve,
+          revisionType: "ORIGINAL",
+          milestoneDates: demoDates[j][0],
+          summary: "Original approved programme",
+          reference: "Contract programme",
+        },
+        end,
+        0,
       );
-      return { p, maker, svc, ids, id, end, pm, curve };
+      approve(svc, original, [control, pm, director]);
+      return { p, maker, svc, ids, id, end, pm, curve, original };
     });
     for (const [j, r] of data.entries()) {
       if (!r) continue;
@@ -595,6 +615,12 @@ export function seedPlanRows(db, config = loadConfig(process.env)) {
         {
           schedule: id,
           revisionType: j ? "EOT" : "RESEQUENCE",
+          parentId: r.original,
+          reference: references[j],
+          summary: j
+            ? "Extend substructure, superstructure and completion by 45 days"
+            : "Lift shaft handover brought forward by 21 days",
+          milestoneDates: demoDates[j][1],
           days: j ? 45 : 0,
           curve,
         },
@@ -621,7 +647,7 @@ export function seedPlanRows(db, config = loadConfig(process.env)) {
       evidence(deps, maker, base, caption, demoLetter(caption, r.p), 0);
       photos(maker, base, "River flooding", 12, "flood");
       day("2026-12-17");
-      svc.costImpact(base, 33, 43000000, 8600000000, 5100000000, 30.5);
+
       task = act(svc.submit(base), control);
       day("2026-12-18T04:10:00Z");
       act(task, pm);

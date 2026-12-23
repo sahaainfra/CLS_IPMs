@@ -1,3 +1,4 @@
+import { frozen, visible as baselineVisible } from "./revisions.js";
 import { offset } from "../updates/store.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { can } from "../../platform/authz/index.js";
@@ -39,23 +40,27 @@ function projectData(g, p) {
   const info = board(g);
   if (!info) return null;
   const { project, docs, schedule, meta, activities, issues, lookahead } = info;
-  const base = docs.find(
-    (d) => d.kind === "BASELINE" && d.state === "APPROVED",
-  );
+  const showBaseline = baselineVisible(g);
+  const base = showBaseline
+    ? docs.find((d) => d.kind === "BASELINE" && d.state === "APPROVED")
+    : undefined;
+  const dates = frozen(g, base);
   const visible = (kind) =>
-    kind === "WEEKLY" || kind === "DELAY"
-      ? can(
-          g.actor,
-          kind === "WEEKLY" ? "plan.weekly_plan.view" : "plan.delay.view",
-          { projectId: project },
-        ) &&
-        isEnabled(
-          g.deps.db,
-          kind === "WEEKLY" ? "ff.plan.p1304" : "ff.plan.p1305",
-          g.deps.config.mode,
-          g.s.c,
-        )
-      : true;
+    kind === "BASELINE"
+      ? showBaseline
+      : kind === "WEEKLY" || kind === "DELAY"
+        ? can(
+            g.actor,
+            kind === "WEEKLY" ? "plan.weekly_plan.view" : "plan.delay.view",
+            { projectId: project },
+          ) &&
+          isEnabled(
+            g.deps.db,
+            kind === "WEEKLY" ? "ff.plan.p1304" : "ff.plan.p1305",
+            g.deps.config.mode,
+            g.s.c,
+          )
+        : true;
   const waiting = docs.filter(
       (d) => d.state === "SUBMITTED" && visible(d.kind),
     ),
@@ -64,12 +69,7 @@ function projectData(g, p) {
     .filter((a) => a.milestone)
     .map((a) => ({
       ...a,
-      days: days(
-        a.finish,
-        a.contract_date === p.end_date && base
-          ? base.finish_date
-          : a.baseline_date,
-      ),
+      days: days(a.finish, dates.get(a.code)?.finish || a.baseline_date),
     }));
   const work = [];
   const add = (id, title, reference, chip, status, due, owner, at, more = {}) =>

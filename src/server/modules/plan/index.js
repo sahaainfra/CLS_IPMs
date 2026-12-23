@@ -1,11 +1,13 @@
 import {
   fieldRoutes,
+  revisionRoutes,
   reads,
   writes,
   readPages,
   writePage,
   guard,
 } from "./routes.js";
+import { compareBaselines } from "./revisions.js";
 import { planHome, board } from "./home.js";
 import { scope, rows, view } from "./service.js";
 import { check } from "../eng/validators.js";
@@ -20,6 +22,7 @@ export const planRoutes = [
   ...reads,
   ...writes,
   ...fieldRoutes,
+  ...revisionRoutes,
   ["post", "/plan/progress", "plan.schedule.edit"],
 ];
 export const plan = {
@@ -44,6 +47,22 @@ export const plan = {
         if (path === "/plan/home")
           return res.json({ data: planHome(deps, actor, query.projectId) });
         let project = method === "get" ? query.projectId : body?.projectId;
+        if (path === "/plan/baselines/compare" && actor?.userId) {
+          check(
+            typeof query.a === "string" &&
+              typeof query.b === "string" &&
+              query.a !== query.b,
+            422,
+            "Choose two revisions",
+          );
+          if (project == null)
+            project = deps.db
+              .prepare(
+                "SELECT project_id FROM plan_documents WHERE company_id=? AND id=? AND kind='BASELINE' AND deleted_at IS NULL",
+              )
+              .get(actor.companyId, query.a)?.project_id;
+          check(project && project !== "all", 404, "Choose one project");
+        }
         if (req.params.id && project == null && actor?.userId) {
           const sql =
             method === "get"
@@ -63,6 +82,8 @@ export const plan = {
         const g = scope(deps, actor, project, right);
         const name = path.slice(6);
         guard(g, name);
+        if (name === "baselines/compare")
+          return res.json({ data: compareBaselines(g, query) });
         if (method === "get" && !["dependencies", "progress"].includes(name)) {
           const route = req.params.id ? name.split("/").at(-1) : name;
           return res.json({

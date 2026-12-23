@@ -433,6 +433,19 @@ test("Approved budget proof is scoped and cannot be removed",async()=>{
  await other(path,403)
  await controls("core/record-files/"+link.id,403,"DELETE",{reason:"Keep evidence"})
 })
+test("Approved baseline proof is scoped and cannot be removed",async()=>{
+ const controls=await client("sravani.t")
+ const d=(await controls("plan/baselines?projectId=LVR-A")).rows.find(r=>r.is_current)
+ const record={entityType:"plan_documents",entityId:d.id}
+ const file=await controls("core/files",200,"POST",multipart({...input,...record,purpose:"OTHER"}),"baseline-proof")
+ const body={...record,fileId:file.id,kind:"PROOF",caption:"Signed baseline evidence"}
+ await controls("core/record-files",403,"POST",{...body,kind:"RECEIPT"})
+ const link=await controls("core/record-files",200,"POST",body)
+ const path="core/record-files?"+new URLSearchParams(record)
+ assert.ok((await manager(path)).some(r=>r.kind==="PROOF"))
+ await other(path,403)
+ await controls("core/record-files/"+link.id,403,"DELETE",{reason:"Keep evidence"})
+})
 test("Weekly task evidence accepts only PROGRESS for an approved open week",async()=>{
  const planner=await client("sravani.t")
  const plan=(await planner("plan/weekly?projectId=LVR-A")).rows[0]

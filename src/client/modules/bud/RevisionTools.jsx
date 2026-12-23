@@ -1,3 +1,4 @@
+import { RevisionBanner } from "../../platform/revision/RevisionBanner";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { currency as money } from "./home/homeConfig";
@@ -24,21 +25,9 @@ export function RevisionTools({ d, ctx, canEdit }) {
       .sort((a, b) => Math.abs(b.difference) - Math.abs(a.difference));
   return (
     <>
-      <section className="panel padBox stack">
-        <strong>Revision mode · Rev 0 baseline</strong>
-        {live && (
-          <span>
-            {live.reference} · {revLabel(live)} in force
-          </span>
-        )}
-        {open && (
-          <p>
-            {revLabel(open)} · {open.label}{" "}
-            {open.protocol?.waitingWith?.names.join(", ")}
-          </p>
-        )}
+      <RevisionBanner live={live} open={open}>
         <Revision {...{ d, ctx }} />
-      </section>
+      </RevisionBanner>
       {parent && (
         <details open={canEdit} className="panel padBox">
           <summary>Revision summary · {changed.length} WBS changes</summary>

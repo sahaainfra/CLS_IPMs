@@ -1,3 +1,10 @@
+import {
+  baselineAction,
+  compareBaselines,
+  revisionInfo,
+  frozen,
+  visible,
+} from "./revisions.js";
 import { planningPages } from "../../../shared/planning.js";
 import { isEnabled } from "../core/flags.js";
 import { can } from "../../platform/authz/index.js";
@@ -75,12 +82,14 @@ const labels = {
   CLOSED: "Cleared",
   WAIVED: "Waived",
 };
-const kinds = {
-  ORIGINAL: "Original",
-  EOT: "Time extension (EOT)",
-  RESEQUENCE: "Re-sequencing",
-  SCOPE: "Scope change",
-};
+export const revisionRoutes = [
+  ["get", "/plan/baselines/compare", "plan.baseline.view"],
+  ...["", "/preview", "/amend", "/submit", "/cancel", "/withdraw"].map((p) => [
+    "post",
+    "/plan/baselines" + p,
+    "plan.baseline.create",
+  ]),
+];
 const constraintKinds = [
   "Drawing",
   "RFI",
@@ -128,20 +137,14 @@ function histogram(tasks) {
   return [...totals.values()].sort((a, b) => a.month.localeCompare(b.month));
 }
 function variance(g, tasks, base, only) {
-  const id = base && JSON.parse(base.payload).schedule;
-  const source = rows(g, "activities").filter((a) => a.schedule_id === id);
-  const original = new Map(source.map((a) => [a.code, a]));
+  const original = frozen(g, base),
+    source = [...original.values()];
   const codes = new Set(tasks.map((a) => a.code));
   const list = [...tasks, ...source.filter((a) => !codes.has(a.code))].map(
     (a) => {
       const old = original.get(a.code),
         removed = !codes.has(a.code),
-        planned =
-          old?.milestone &&
-          old.contract_date ===
-            g.projects.find((p) => p.code === g.projectId).end_date
-            ? base.finish_date
-            : old?.baseline_date || old?.finish;
+        planned = old?.finish;
       const delta = planned && !removed ? days(a.finish, planned) : null;
       return {
         ...a,
@@ -182,9 +185,10 @@ function group(g, path, q) {
     docs = rows(g, "documents"),
     schedules = docs.filter((d) => d.kind === "SCHEDULE");
   const current = schedules.find((d) => d.state === "APPROVED");
-  const base = docs.find(
-    (d) => d.kind === "BASELINE" && d.state === "APPROVED",
-  );
+  const showBaseline = visible(g);
+  const base = showBaseline
+    ? docs.find((d) => d.kind === "BASELINE" && d.state === "APPROVED")
+    : undefined;
   const d = q.scheduleId
     ? schedules.find((r) => r.id === q.scheduleId)
     : current || schedules.at(-1);
@@ -195,6 +199,10 @@ function group(g, path, q) {
     name: g.projects.find((p) => p.code === project).name,
     rows: [],
   };
+  if (
+    ["schedules", "gantt", "milestones", "variance", "baselines"].includes(path)
+  )
+    Object.assign(result, revisionInfo(g, docs, current, path === "baselines"));
   if (path === "schedules") {
     result.rows = schedules.map((r) => {
       const n = graph(g, r),
@@ -208,9 +216,9 @@ function group(g, path, q) {
         dataDate: meta.dataDate,
         owner: meta.owner,
         baseline: base?.baseline_no,
-        waiting: docs.some(
-          (x) => x.kind === "BASELINE" && x.state === "SUBMITTED",
-        ),
+        waiting:
+          showBaseline &&
+          docs.some((x) => x.kind === "BASELINE" && x.state === "SUBMITTED"),
         negative: n.negative,
         openEnds: n.openEnds,
         count: n.activities.length,
@@ -225,31 +233,7 @@ function group(g, path, q) {
     });
     return result;
   }
-  if (path === "baselines") {
-    result.rows = docs
-      .filter((r) => r.kind === "BASELINE")
-      .map((r) => {
-        const payload = JSON.parse(r.payload),
-          flow = protocol(g, r);
-        if (!allowed(g, "bud.budget.view")) {
-          delete payload.savedPaise;
-          delete payload.overheadPaise;
-        }
-        return {
-          ...r,
-          payload,
-          protocol: flow,
-          kindLabel: kinds[payload.revisionType] || "Other",
-          label:
-            r.state === "APPROVED"
-              ? "In force"
-              : flow?.waitingWith
-                ? "Waiting for " + flow.waitingWith.step
-                : labels[r.state],
-        };
-      });
-    return result;
-  }
+  if (path === "baselines") return result;
   if (path === "constraints") {
     const tasks = rows(g, "activities");
     result.rows = constraints(g, labels);
@@ -321,8 +305,22 @@ function group(g, path, q) {
     const sections = grouped(g, compared);
     return { ...result, sections, rows: q.groupBy ? sections : compared };
   }
+  if (path === "variance" && q.previewId) {
+    check(base, 409, "No baseline in force");
+    const diff = compareBaselines(g, {
+      a: base.id,
+      b: q.previewId,
+      by: "activity",
+      only: q.only,
+    });
+    return { ...result, ...diff, baselineId: base.id };
+  }
   if (path === "variance")
-    return { ...result, ...variance(g, tasks, base, q.only || "all") };
+    return {
+      ...result,
+      baselineId: base?.id,
+      ...variance(g, tasks, base, q.only || "all"),
+    };
   result.rows =
     path === "histogram"
       ? histogram(tasks)
@@ -427,6 +425,8 @@ export function writePage(g, path, b, right) {
   );
   check(projectId !== "all", 422, "Choose a project");
   const svc = planning(g.deps, g.actor, projectId, right);
+  if (path === "baselines" || path.startsWith("baselines/"))
+    return baselineAction(g, path, b, svc);
   const field = fieldWrite(g, path, b, svc, labels, graph);
   if (field) return field;
   if (path === "constraints") {

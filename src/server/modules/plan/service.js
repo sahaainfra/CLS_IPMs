@@ -1,3 +1,10 @@
+import {
+  syncBaseline,
+  submission,
+  visible,
+  kinds,
+  nextBaselineNo,
+} from "./revisions.js";
 import { budgetScope } from "../bud/service.js";
 import { network } from "./network.js";
 import { can } from "../../platform/authz/index.js";
@@ -53,6 +60,13 @@ export function withPlan(deps) {
     d &&
     isEnabled(deps.db, flag, deps.config.mode, a.companyId) &&
     can(a, view, { projectId: d.project_id }) &&
+    (d.kind !== "BASELINE" ||
+      visible({
+        actor: a,
+        deps,
+        projectId: d.project_id,
+        s: { c: a.companyId },
+      })) &&
     (!["WEEKLY", "DELAY"].includes(d.kind) ||
       (can(
         a,
@@ -74,6 +88,18 @@ export function withPlan(deps) {
         const d = store(deps, a).find("plan_documents", id);
         return d?.kind === kind && project === d.project_id && visibility(a, d);
       },
+      ...(kind === "BASELINE"
+        ? {
+            resubmitContext(a, instance) {
+              const s = store(deps, a);
+              return submission(
+                { s, deps, actor: a, projectId: instance.project_id },
+                s.find("plan_documents", instance.doc_id),
+              );
+            },
+            withdrawReturned: true,
+          }
+        : {}),
       onDecision(a, instance) {
         const s = store(deps, a),
           d = s.find("plan_documents", instance.doc_id);
@@ -85,6 +111,7 @@ export function withPlan(deps) {
           "Wrong project",
         );
         if (d.state === instance.status) return;
+        const group = { s, projectId: d.project_id, deps, actor: a };
         if (
           ["SCHEDULE", "BASELINE"].includes(kind) &&
           instance.status === "APPROVED"
@@ -99,6 +126,8 @@ export function withPlan(deps) {
               "Newer baseline already approved",
             );
             s.save("plan_documents", { state: "SUPERSEDED" }, r);
+            if (kind === "BASELINE")
+              syncBaseline(group, s.find("plan_documents", r.id));
           }
         }
         if (kind === "SCHEDULE" && instance.status === "APPROVED") {
@@ -109,6 +138,8 @@ export function withPlan(deps) {
           );
         }
         s.save("plan_documents", { state: instance.status }, d);
+        if (kind === "BASELINE")
+          syncBaseline(group, s.find("plan_documents", d.id), instance);
       },
     };
   }
@@ -145,7 +176,13 @@ export function withPlan(deps) {
           canView: true,
           canAttach:
             (["WEEKLY", "DELAY"].includes(d.kind) ||
-              (d.kind === "BASELINE" && editable)) &&
+              (d.kind === "BASELINE" &&
+                (d.state === "APPROVED" ||
+                  (editable &&
+                    d.created_by === a.userId &&
+                    can(a, "plan.baseline.create", {
+                      projectId: d.project_id,
+                    }))))) &&
             can(a, "core.file.attach", { projectId: d.project_id }),
           approved: !editable,
           approvedKinds: ["PROOF"],
@@ -198,26 +235,45 @@ export function planning(
       422,
       "Invalid planning record",
     );
+    let seriesKey = title;
     if (kind === "BASELINE") {
       const previous = rows(g, "documents").filter((x) => x.kind === kind);
       check(
+        visible(g) && can(actor, "plan.baseline.create", { projectId }),
+        403,
+        "Baseline access denied",
+      );
+      check(
+        Object.hasOwn(kinds, payload.revisionType) &&
+          (payload.revisionType === "ORIGINAL") ===
+            !previous.some((r) => r.state === "APPROVED") &&
+          date(finish_date),
+        422,
+        "Invalid revision kind or completion",
+      );
+      check(
         !previous.some((x) =>
           ["SUBMITTED", "DRAFT", "RETURNED"].includes(x.state),
-        ) && baseline_no === previous.length,
+        ) && baseline_no === nextBaselineNo(previous),
         409,
         "Baseline already open",
       );
+      seriesKey = s.one(
+        "SELECT COUNT(*) AS issued FROM plan_documents WHERE company_id=? AND project_id=? AND kind='BASELINE'",
+        s.c,
+        projectId,
+      ).issued;
     }
     const reference = number(
       series[kind],
-      projectId + "-" + kind + "-" + title,
+      projectId + "-" + kind + "-" + seriesKey,
     );
     check(
       !rows(g, "documents").some((d) => d.reference === reference),
       409,
       "This reference has already been issued. Choose another title",
     );
-    return save("documents", {
+    const id = save("documents", {
       kind,
       title,
       reference,
@@ -226,6 +282,8 @@ export function planning(
       baseline_no,
       payload: JSON.stringify(payload),
     });
+    if (kind === "BASELINE") syncBaseline(g, s.find("plan_documents", id));
+    return id;
   }
   function submit(id) {
     const d = s.find("plan_documents", id);
@@ -255,6 +313,7 @@ export function planning(
         projectId,
         revisionType: p.revisionType,
         impactDays: p.impactDays || 0,
+        baselineContext: d.kind === "BASELINE" ? submission(g, d) : undefined,
       },
       "submit-" + id,
     );
@@ -392,22 +451,6 @@ export function planning(
     );
     save("progress", { schedule_id, day, actual_bp });
   }
-  function costImpact(id, days, rate, cap, overheads, months) {
-    const d = s.find("plan_documents", id);
-    check(
-      d?.state === "RETURNED" &&
-        d.created_by === s.me &&
-        d.project_id === projectId,
-      409,
-      "Return required",
-    );
-    const payload = JSON.parse(d.payload);
-    payload.savedPaise = Math.min(days * rate, cap);
-    payload.overheadPaise = Math.round(
-      (overheads * payload.days) / 30 / months,
-    );
-    s.save("plan_documents", { payload: JSON.stringify(payload) }, d);
-  }
   return {
     create,
     submit,
@@ -417,7 +460,14 @@ export function planning(
     weekly,
     progress,
     number,
-    costImpact,
+    withdraw: (instance, d) =>
+      workflow(deps).transition(
+        actor,
+        instance,
+        "withdraw",
+        {},
+        "withdraw-" + d.id + "-" + d.version,
+      ),
   };
 }
 export function evidence(deps, a, entityId, caption, bytes, index) {

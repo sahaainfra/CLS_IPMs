@@ -1,14 +1,6 @@
-export function revLabel(version) {
-  return (
-    "Rev " +
-    (typeof version === "number"
-      ? version - 1
-      : (version.revision ?? version.versionNo - 1))
-  );
-}
+import { revLabel, openRevision } from "../../platform/revision/labels.js";
+export { revLabel, openRevision };
 export const reasonFrom = (text) => text.split(":")[0].trim();
-export const openRevision = (rows) =>
-  rows.find((r) => ["DRAFT", "RETURNED", "SUBMITTED"].includes(r.state));
 export function revisionAction(d) {
   const open = openRevision(d.versions);
   return open
