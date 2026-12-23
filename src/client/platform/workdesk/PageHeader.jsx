@@ -76,7 +76,7 @@ function Sheet({
   );
 }
 
-/** @returns {import("react").ReactElement[]} */
+/** @returns {import("react").ReactElement<{className?:string}>[]} */
 export function actionList(children) {
   const actions = [];
   Children.forEach(children, (child) => {

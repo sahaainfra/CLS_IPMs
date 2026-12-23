@@ -64,6 +64,9 @@ test("Budget gate to draft, PM return and maker resubmission", async ({
   await button("Approve").click();
   await expect(desk).toContainText("Waiting for Venkat S");
   await reviewAs("venkat.s");
+  const more = desk.locator(".protocol .phoneAction > .sheetToggle:visible");
+  await expect(button("Send back").or(more)).toBeVisible();
+  if (await more.isVisible()) await more.click();
   await button("Send back").click();
   const dialog = desk.getByRole("dialog");
   await expect(

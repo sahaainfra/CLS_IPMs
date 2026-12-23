@@ -70,7 +70,7 @@ export async function checkTargets(targets, note = "Control size") {
           "button:has(img),a[href]:has(img),input:is([type=radio],[type=checkbox],[type=file]),.target,.projectCard",
         ) &&
         !el.closest(
-          ".bottom,.updates .tiles,.proofGrid,.quickGrid,.links,.profile,.projectCards,.mediaBubble,.photoField,.scanField,.pickers,.scanBox",
+          ".bottom,.updates .tiles,.quickGrid,.links,.profile,.projectCards,.mediaBubble,.photoField,.scanField,.pickers,.scanBox",
         );
       if (row) {
         const minimum = touch ? (larger ? 68 : 52) : larger ? 44 : 32;

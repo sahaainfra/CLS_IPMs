@@ -1001,6 +1001,9 @@ body:has(dialog[open]) {
   min-width: var(--touch);
 }
 @media (max-width: 1023px), (pointer: coarse) {
+  .frame .content .downloads.chips {
+    padding-bottom: 1px;
+  }
   .frame .content :is(button, summary, a[href])::after {
     content: none;
   }
@@ -1061,7 +1064,6 @@ body:has(dialog[open]) {
       .typeStrip > button,
       .msStrip button,
       .projTypes > button,
-      .proofGrid button,
       .quickGrid button,
       .mediaBubble button,
       button:has(img)
