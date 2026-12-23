@@ -17,3 +17,7 @@ Preserve the owner's compact layout across future prompts unless the owner expli
 - Never force-push or rewrite history.
 - A new migration id is later than the latest id in `main` (`npm run erp:migration-order`).
 - Each finished prompt adds its own file `docs/erp/prompt-log/<serial>.md`.
+
+## Standing checks
+
+Follow [How to work](docs/erp/CLS_FULLSTACK_RULES.md#how-to-work-for-gpt-63-astra-and-claude-opus-56) and the [standing checks](docs/erp/CLS_FULLSTACK_RULES.md#standing-checks) for every prompt. Record which checks ran and their results in the prompt report.
