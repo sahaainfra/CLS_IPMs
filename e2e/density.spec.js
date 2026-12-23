@@ -16,9 +16,20 @@ const rowsByKind = {
 // Count only entire rows above the fixed phone actions and bottom navigation.
 export async function dense(page, kind, layout) {
   const larger = layout === "comfortable";
-  await page
-    .locator(".frame")
-    .evaluate((el, on) => el.classList.toggle("comfortable", on), larger);
+  const screen = typeof kind === "object" ? kind : null;
+  const { selector, figures } = screen
+    ? layoutMetric(screen)
+    : { selector: rowsByKind[kind], figures: kind !== "list" };
+  if (screen?.module === "auth") {
+    await page.evaluate(
+      (value) => (document.documentElement.dataset.layout = value),
+      layout,
+    );
+  } else {
+    await page
+      .locator(".frame")
+      .evaluate((el, on) => el.classList.toggle("comfortable", on), larger);
+  }
   await page.evaluate(() => document.fonts.ready);
   const result = await page.evaluate(
     ({ selector }) => {
@@ -61,20 +72,23 @@ export async function dense(page, kind, layout) {
         total: rows.length,
       };
     },
-    { selector: rowsByKind[kind] },
+    { selector },
   );
   const w = page.viewportSize().width;
-  const note = [kind, w, layout, page.url()].join(" ");
+  const note = [screen?.name ?? kind, w, layout, page.url()].join(" ");
   expect.soft(result.width, note).toBeLessThanOrEqual(w);
   expect.soft(result.problems, note).toEqual([]);
-  if (rowsByKind[kind]) {
+  if (selector) {
     if (w === 360) {
-      const list = kind === "list";
+      const list = !figures;
       expect
         .soft(result.first, note)
         .toBeLessThanOrEqual(list ? (larger ? 240 : 200) : larger ? 380 : 320);
-      if (list)
-        expect.soft(result.count, note).toBeGreaterThanOrEqual(larger ? 4 : 5);
+      if (list) {
+        const minimum = larger ? 4 : 5;
+        if (!screen || result.total >= minimum)
+          expect.soft(result.count, note).toBeGreaterThanOrEqual(minimum);
+      }
     }
     if (w === 1280) {
       expect.soft(result.first, note).toBeLessThanOrEqual(larger ? 280 : 240);
@@ -84,6 +98,7 @@ export async function dense(page, kind, layout) {
     }
   }
   if (process.env.LAYOUT_SHOTS) console.log(note, JSON.stringify(result));
+  return result;
 }
 
 async function shot(page, name, lang, layout) {
@@ -274,3 +289,186 @@ test("full work list keeps its first screen usable", async ({ page }) => {
     );
   }
 });
+
+// These cases use the authenticated navigation and records. Language changes
+// apply only to the browser response and never write the demo accounts.
+import { layoutGroups, layoutMetric } from "./layout-pages";
+async function visitLayout(page, screen, lang, width, pending) {
+  const { path, module, name, state } = screen;
+  if (state === "error")
+    await page.route("**/api/v1/hr/employees**", (r) =>
+      r.fulfill({ status: 503, json: { message: "Unavailable" } }),
+    );
+  const base = "/?layout=" + lang + width + (state ? name : "");
+  const query =
+    module === "auth"
+      ? ""
+      : "?project=all" + (state === "designation" ? "&tab=Designations" : "");
+  await page.goto(base + "#" + path + query);
+  await page
+    .locator(module === "auth" ? "main article" : ".frame .content")
+    .waitFor();
+  const root = page.locator(module === "auth" ? "main" : ".content");
+  if (path === "/home") await root.locator(".monthClose").waitFor();
+  const { selector } = layoutMetric(screen);
+  if (selector)
+    await root
+      .locator(selector)
+      .filter({ visible: true })
+      .first()
+      .waitFor({ timeout: 15000 });
+  else {
+    // A hash change can leave the preceding view painted until its successor loads.
+    await expect
+      .poll(
+        async () => {
+          await page.evaluate(
+            () =>
+              new Promise((resolve) =>
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() => resolve(null)),
+                ),
+              ),
+          );
+          return pending.size;
+        },
+        { timeout: 15000 },
+      )
+      .toBe(0);
+  }
+  await root
+    .locator(
+      ".skeleton:visible,.setupLoading:visible,.paySkeleton:visible,.setupSkeleton:visible,.iamLoading:visible",
+    )
+    .first()
+    .waitFor({ state: "hidden" });
+  if (state === "error")
+    await page.locator(".staffPages [role=alert]").first().waitFor();
+  if (state === "empty") {
+    await page.locator(".directoryRows article").first().waitFor();
+    await page.locator(".kitToolbar input").fill("no-such-person-676767");
+    await expect(page.locator(".directoryRows article")).toHaveCount(0);
+  }
+  if (state === "proofs") {
+    await page.locator(".directoryRows .proofCount").first().click();
+    await expect(page.locator("dialog[open] .checks button")).toHaveCount(4);
+  }
+  if (state === "filters") {
+    await page.locator(".directoryRows article").first().waitFor();
+    if (width < 768) await page.locator(".kitToolbar .sheetToggle").click();
+    await expect(page.locator(".kitToolbar select").first()).toBeVisible();
+  }
+  if (["menu", "search", "capture", "notifications"].includes(state)) {
+    await page.locator(".homeList .workRow").first().waitFor();
+    if (state === "menu") {
+      if (width < 1024) await page.locator(".drawerToggle").click();
+      else await page.locator(".rail").waitFor();
+    } else if (state === "search") await page.keyboard.press("Control+k");
+    else
+      await page
+        .locator(
+          state === "capture"
+            ? ".tools .capture"
+            : '.tools [aria-label="Notifications"]',
+        )
+        .click();
+    if (state !== "menu" || width < 1024)
+      await page.locator("dialog[open]").waitFor();
+  }
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))),
+      ),
+  );
+}
+for (const [i, group] of layoutGroups.entries()) {
+  const { module, user } = group[0];
+  test(
+    "LAY-B " + module + " " + (i + 1) + " · " + group[0].name,
+    async ({ page }, info) => {
+      test.setTimeout(300000);
+      if (user) await signIn(page, user);
+      // The first Month Close visit creates the demo period. Include its
+      // tasks and banner on Home even on a fresh, isolated project database.
+      if (group.some((screen) => screen.path === "/home")) {
+        await page.goto("/#/mis-close?project=all");
+        await page.locator(".tiles > *").first().waitFor();
+      }
+      let language = "en";
+      await page.route("**/api/v1/auth/me", async (route) => {
+        const response = await route.fetch();
+        if (!user) return route.fulfill({ response });
+        const json = await response.json();
+        json.data.language = language;
+        await route.fulfill({ response, json });
+      });
+      const errors = [];
+      const pending = new Set();
+      page.on("request", (request) => {
+        if (["fetch", "xhr", "script"].includes(request.resourceType()))
+          pending.add(request);
+      });
+      for (const event of ["requestfinished", "requestfailed"])
+        page.on(event, (request) => pending.delete(request));
+      page.on("pageerror", (e) => errors.push(e.message));
+      for (const width of info.project.name === "mobile"
+        ? [360, 390]
+        : [page.viewportSize().width]) {
+        await page.setViewportSize({
+          width,
+          height: { 360: 740, 390: 844, 768: 1024, 1280: 800 }[width],
+        });
+        for (const lang of ["en", "te"]) {
+          language = lang;
+          if (!user) {
+            await page.goto("/?auth-layout=" + lang + width);
+            await page.evaluate(
+              (value) => sessionStorage.setItem("cls:loginLang", value),
+              lang,
+            );
+          }
+          for (const screen of group) {
+            await test.step(
+              screen.name + " " + lang + " " + width,
+              async () => {
+                await visitLayout(page, screen, lang, width, pending);
+                for (const layout of layouts) {
+                  const result = await dense(page, screen, layout);
+                  if (process.env.LAY_B_SHOTS || process.env.LAY_B_METRICS)
+                    console.log(
+                      "LAY-B",
+                      JSON.stringify({
+                        name: screen.name,
+                        width,
+                        lang,
+                        layout,
+                        ...result,
+                      }),
+                    );
+                  if (process.env.LAY_B_SHOTS)
+                    await page.screenshot({
+                      path: [
+                        "audit-reports/fresh-ui/LAY-B",
+                        module,
+                        [screen.name, width, lang, layout].join("-") + ".png",
+                      ].join("/"),
+                      animations: "disabled",
+                    });
+                }
+                if (screen.state === "error")
+                  await page.unroute("**/api/v1/hr/employees**");
+                await page
+                  .locator(".frame")
+                  .evaluateAll((nodes) =>
+                    nodes.forEach((el) => el.classList.remove("comfortable")),
+                  );
+              },
+            );
+          }
+        }
+      }
+      expect(errors).toEqual([]);
+    },
+  );
+}

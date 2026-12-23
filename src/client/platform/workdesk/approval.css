@@ -142,6 +142,12 @@
   border-radius: 0;
   padding: 2px var(--section-gap);
 }
+.wfInbox .wfItem > span:last-child {
+  flex: none;
+  max-width: 55%;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
 .frame .wfInbox .wfItem small {
   font-size: var(--detail-size);
 }
