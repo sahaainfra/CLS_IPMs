@@ -143,7 +143,7 @@ function Detail({ row, actor, t, go, retry }) {
     </article>
   );
 }
-function Progress({ g, retry }) {
+export function Progress({ g, retry }) {
   const [error, fail] = useState(""),
     [busy, set] = useState(false);
   return (
@@ -242,7 +242,7 @@ function History({ actor, project, kind, retry, t }) {
     </details>
   );
 }
-function Register({ page, scope, groups, retry, t, actor }) {
+function Register({ page, scope, groups, retry, t, actor, hasPath }) {
   const endpoint = {
     weekly: "weekly-plans",
     schedule: "activities",
@@ -260,13 +260,15 @@ function Register({ page, scope, groups, retry, t, actor }) {
             Finish {day(g.forecast)}
           </p>
           {g.editable && <Progress {...{ g, retry }} />}
-          {["baselines", "delays"].map((kind) => (
-            <History
-              key={kind}
-              project={g.project}
-              {...{ actor, kind, retry, t }}
-            />
-          ))}
+          {["baselines", "delays"]
+            .filter((k) => k !== "baselines" || hasPath("/plan/baselines"))
+            .map((kind) => (
+              <History
+                key={kind}
+                project={g.project}
+                {...{ actor, kind, retry, t }}
+              />
+            ))}
         </>
       )}
       {(page === "milestones"
@@ -316,7 +318,15 @@ function Register({ page, scope, groups, retry, t, actor }) {
     </section>
   ));
 }
-export function ModuleHome({ actor, scope, choose, route, go, config }) {
+export function ModuleHome({
+  actor,
+  scope,
+  choose,
+  route,
+  go,
+  config,
+  hasPath,
+}) {
   const { data, error, offline, retry } = useModuleHome("plan", scope);
   const page = route.path.split("/").at(-1);
   const [chip, select] = useState(
@@ -384,7 +394,10 @@ export function ModuleHome({ actor, scope, choose, route, go, config }) {
       <Switch projects={data.available} {...{ scope, choose, t }} />
       {!data.groups.length && <p>No approved schedule</p>}
       {["weekly", "schedule", "milestones", "lookahead"].includes(page) ? (
-        <Register {...{ page, scope, retry, t, actor }} groups={data.groups} />
+        <Register
+          {...{ page, scope, retry, t, actor, hasPath }}
+          groups={data.groups}
+        />
       ) : (
         <>
           <Overview {...overview} top />
@@ -392,6 +405,7 @@ export function ModuleHome({ actor, scope, choose, route, go, config }) {
             {data.tiles.map((x, i) => (
               <button
                 key={x.key}
+                hidden={!hasPath(x.link)}
                 onClick={() => open(x.link)}
                 className="panel"
               >

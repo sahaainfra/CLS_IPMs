@@ -1,5 +1,8 @@
 import { writeAudit } from "../../platform/audit/index.js";
 export const flags = [
+  "ff.plan.p1302",
+  "ff.plan.p1303",
+  "ff.plan.p1304",
   "ff.plan.p1301",
   "ff.ctr.p2101", "ff.ctr.p2102",
   "ff.ops.super",

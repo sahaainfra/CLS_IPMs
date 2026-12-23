@@ -16,8 +16,9 @@ export function Metrics({ data, t }) {
     </div>
   );
 }
-export function Report({ title, reportKey, project, at, rows, filters, lang }) {
+export function Report({ title, reportKey, project, at, rows, filters, lang, source = {} }) {
   const doc = reportDocument({
+    ...source,
     title,
     company: { name: "" },
     user: { name: "" },

@@ -1,0 +1,147 @@
+.planPages .chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.planPages nav.chips {
+  flex-wrap: nowrap;
+  overflow: auto;
+}
+.planPages nav.chips button {
+  flex: none;
+  max-width: 85%;
+}
+.planPages label {
+  display: grid;
+  gap: 6px;
+}
+.planPages :is(select, input, progress) {
+  width: 100%;
+}
+.planPages .workRow {
+  height: auto;
+  gap: 8px;
+}
+.planPages .workRow :is(span, b, em) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.planPages .workRow > span {
+  display: grid;
+  gap: 4px;
+}
+.planPages .workRow > span + span {
+  min-width: 28%;
+}
+.planPages dialog {
+  width: min(92vw, 32rem);
+  max-height: 85dvh;
+  overflow: auto;
+  color: var(--ink);
+}
+.programmeTable {
+  max-width: 100%;
+  overflow: auto;
+  max-height: 65dvh;
+}
+.programmeTable table {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.programmeTable :is(th, td) {
+  min-width: 8rem;
+  text-align: left;
+  padding: var(--panel-inset);
+  border-bottom: 1px solid var(--bg-hover);
+}
+.programmeTable th {
+  position: sticky;
+  background: var(--bg-hover);
+  z-index: 1;
+}
+.programmeTable th:first-child {
+  left: 0;
+  max-width: 9rem;
+}
+.programmeTable thead th {
+  top: 0;
+  z-index: 2;
+}
+.programmeTable thead th:first-child {
+  z-index: 3;
+}
+.planTrack {
+  height: 10px;
+  background: var(--bg-hover);
+  overflow: hidden;
+}
+.planTrack span {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  background: var(--brand-primary);
+}
+.weekBoard {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(80vw, 18rem);
+  gap: var(--section-gap);
+  overflow: auto;
+  align-items: start;
+}
+@media (max-width: 600px) {
+  .planPages .workRow {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .planPages .workRow > span + span {
+    text-align: left;
+  }
+  .weekBoard {
+    grid-auto-flow: row;
+    grid-template-columns: 100%;
+  }
+}
+.planPages.stack,
+.planPages .stack,
+dialog.planHome form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+  align-content: start;
+}
+.planPages .programmeTable {
+  background: var(--surface);
+  border-radius: var(--panel-inset);
+}
+.planPages .programmeTable th {
+  background: var(--bg-hover);
+}
+.planPages .programmeTable th:first-child {
+  box-shadow: 2px 0 var(--brand-primary);
+}
+.planPages .programmeTable td {
+  border-bottom: 1px solid var(--bg-hover);
+}
+.planPages .phonePage {
+  display: none;
+}
+@media (max-width: 767px) {
+  .planPages .phonePage {
+    display: grid;
+  }
+  .planPages nav.chips {
+    display: none;
+  }
+  .planPages header {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .planPages header h1 {
+    flex: 1 1 45%;
+  }
+}

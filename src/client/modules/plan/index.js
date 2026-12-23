@@ -1,3 +1,4 @@
+import { planningPages } from "../../../shared/planning";
 import { lazy } from "react";
 const Page = lazy(() => import("./home/PlanHomePage"));
 export const planPages = [
@@ -5,7 +6,6 @@ export const planPages = [
   "schedule",
   "weekly",
   "material",
-  "lookahead",
   "milestones",
   "approvals",
 ].map((name) => ({
@@ -16,3 +16,14 @@ export const planPages = [
   icon: "erp.group.projects",
   Page,
 }));
+const Register = lazy(() => import("./Pages"));
+planPages.push(
+  ...planningPages.map(([name, label, permission, flag]) => ({
+    path: "/plan/" + name,
+    label,
+    permission,
+    flag,
+    icon: "erp.group.projects",
+    Page: Register,
+  })),
+);

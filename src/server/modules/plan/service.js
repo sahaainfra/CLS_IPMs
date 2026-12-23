@@ -1,3 +1,4 @@
+import { network } from "./network.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { issueNumber } from "../core/numbering/index.js";
@@ -68,13 +69,16 @@ export function withPlan(deps) {
           "Wrong project",
         );
         if (d.state === instance.status) return;
-        if (kind === "BASELINE" && instance.status === "APPROVED") {
+        if (
+          ["SCHEDULE", "BASELINE"].includes(kind) &&
+          instance.status === "APPROVED"
+        ) {
           for (const r of rows(
             { s, projectId: d.project_id },
             "documents",
           ).filter((x) => x.kind === kind && x.state === "APPROVED")) {
             check(
-              r.baseline_no < d.baseline_no,
+              kind === "SCHEDULE" || r.baseline_no < d.baseline_no,
               409,
               "Newer baseline already approved",
             );
@@ -117,8 +121,13 @@ export function protocol(g, d) {
         docId: d.id,
       });
 }
-export function planning(deps, actor, projectId) {
-  const g = scope(deps, actor, projectId, "plan.schedule.create"),
+export function planning(
+  deps,
+  actor,
+  projectId,
+  right = "plan.schedule.create",
+) {
+  const g = scope(deps, actor, projectId, right),
     { s } = g;
   check(projectId !== "all", 422, "Choose project");
   const save = (t, data) =>
@@ -255,36 +264,16 @@ export function planning(deps, actor, projectId) {
         successor: to,
       });
     }
-    // Longest-duration path in the finish-to-start dependency network.
-    function visit(node) {
-      if (node.days) return node.days;
-      check(!node.visiting, 422, "Circular dependency");
-      node.visiting = true;
-      const longest = Math.max(0, ...node.parents.map(visit));
-      node.previous = node.parents.find((p) => p.days === longest);
-      node.days =
-        longest +
-        1 +
-        (Date.parse(node.a.finish) - Date.parse(node.a.starts)) / 86400000;
-      return node.days;
-    }
-    const longest = Math.max(...Array.from(graph.values(), visit));
-    for (
-      let n = [...graph.values()].find((x) => x.days === longest);
-      n;
-      n = n.previous
-    )
-      n.critical = true;
-    const finish = activities
-      .map((a) => a.finish)
-      .sort()
-      .at(-1);
-    s.save("plan_documents", { finish_date: finish }, doc);
-    return Array.from(graph.values(), (n) =>
+    const calculated = network(
+      activities,
+      links.map(([predecessor, successor]) => ({ predecessor, successor })),
+    );
+    s.save("plan_documents", { finish_date: calculated.finish }, doc);
+    return activities.map((a, i) =>
       save("activities", {
         schedule_id: schedule,
-        ...n.a,
-        critical: +!!n.critical,
+        ...a,
+        critical: calculated.activities[i].critical,
       }),
     );
   }

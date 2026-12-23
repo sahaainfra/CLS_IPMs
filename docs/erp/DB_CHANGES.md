@@ -105,3 +105,5 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 
 | 20261223140000_budget_control | Add bud_checks and bud_alerts with project indexes, Budget workflow versions, reason codes, report navigation, sign-off chains and pilot flag. Preserve history on rollback. |
 | 20261223150000_planning | Project calendars, schedules, baselines, dependencies, progress, weekly commitments, delays and constraints. Keep history on rollback. |
+
+| 20261224100000_planning_pages | Planning navigation and feature defaults. Rollback preserves programme history. |

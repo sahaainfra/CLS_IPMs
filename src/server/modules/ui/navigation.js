@@ -1,3 +1,5 @@
+import {planningPages} from "../../../shared/planning.js";
+import {planLabels} from "../../../shared/i18n/locales/te/plan.js";
 import {projectPages} from "../../../shared/projectPages.js";
 import {linkedPeople} from "../pay/slips.js";
 import { captureOptions } from "../core/files/captures.js";
@@ -62,6 +64,7 @@ export function workspace(deps, actor, projectId) {
         allowed(p.permission) &&
         (p.path!=="/payroll/my-payslips" || linkedPeople(deps,actor).some(x=>!selected||selected==="all"||x.project_id===selected)) &&
         enabled(p.flag) &&
+        (!p.path.startsWith("/plan/") || (enabled("ff.plan.p1301") && allowed("plan.schedule.view"))) &&
         (!p.path.startsWith("/proj/") || enabled("ff.proj.p1004")) &&
         (p.path!=="/rmc/power-staff" || (enabled("ff.hse.p1905") && enabled("ff.rmc.p2004"))) &&
         (p.path!=="/est/rates" || enabled("ff.mdm.register")) &&
@@ -84,6 +87,7 @@ export function workspace(deps, actor, projectId) {
   }
   if(actor.language==="te")for(const e of entries)e.name=({
     "/plan/home":"ప్రణాళిక",
+    ...Object.fromEntries(planningPages.map(([name,label])=>["/plan/"+name,planLabels[label]])),
     "/bud/home":"బడ్జెట్", "/bud/change":"బడ్జెట్ మార్పు", "/bud/generate":"బడ్జెట్ తయారీ", "/bud/budgets":"బడ్జెట్లు", "/proj/reports":"ప్రాజెక్టు నివేదికలు",
     ...Object.fromEntries(projectPages.map(p=>[p.path,p.te])),
     ...Object.fromEntries([...operations,...fleetPages].map(p=>[p.path,p.te])),

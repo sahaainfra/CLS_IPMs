@@ -23,10 +23,16 @@ export function board(g) {
     activities = rows(g, "activities").filter(
       (a) => a.schedule_id === schedule.id,
     );
-  const issues = rows(g, "constraints").filter((c) => c.state !== "CLOSED");
+  const issues = rows(g, "constraints").filter((c) =>
+    ["OPEN", "STOPPED"].includes(c.state),
+  );
+  const codes = new Map(rows(g, "activities").map((a) => [a.id, a.code]));
   const lookahead = activities
     .filter((a) => !a.milestone && a.starts >= meta.from && a.starts <= meta.to)
-    .map((a) => ({ ...a, ready: !issues.some((c) => c.activity_id === a.id) }));
+    .map((a) => ({
+      ...a,
+      ready: !issues.some((c) => codes.get(c.activity_id) === a.code),
+    }));
   return { project, docs, schedule, meta, activities, issues, lookahead };
 }
 function projectData(g, p) {

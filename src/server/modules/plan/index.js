@@ -1,3 +1,4 @@
+import { reads, writes, readPages, writePage, guard } from "./routes.js";
 import { can } from "../../platform/authz/index.js";
 import { planHome, board } from "./home.js";
 import { scope, rows, protocol, view } from "./service.js";
@@ -5,24 +6,19 @@ import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { replay } from "../../platform/http/idempotency.js";
 const types = {
-  schedules: "SCHEDULE",
-  baselines: "BASELINE",
   "weekly-plans": "WEEKLY",
   delays: "DELAY",
 };
 export const planRoutes = [
   "home",
   ...Object.keys(types),
-  "lookahead/board",
-  "constraints",
-  "activities",
   "dependencies",
   "calendars",
   "progress",
 ].map((name) => ["get", "/plan/" + name, view]);
+planRoutes.push(...reads, ...writes);
 planRoutes.push(["post", "/plan/progress", "plan.schedule.edit"]);
 function list(g, name) {
-  if (name === "lookahead/board") return board(g)?.lookahead || [];
   if (!Object.hasOwn(types, name))
     return rows(g, name === "dependencies" ? "links" : name);
   return rows(g, "documents")
@@ -77,6 +73,10 @@ export const plan = {
           method === "get" ? query.projectId : body?.projectId,
           right,
         );
+        const name = path.slice(6);
+        guard(g, name);
+        if (method === "get" && reads.some(([, p]) => p === path))
+          return res.json({ data: readPages(g, name, query) });
         if (method === "get")
           return res.json({
             data: {
@@ -86,6 +86,11 @@ export const plan = {
             },
           });
         const response = replay(deps, req, () => {
+          if (path !== "/plan/progress")
+            return {
+              status: 200,
+              body: { data: writePage(g, name, body, right) },
+            };
           const { day, actualBp } = body || {};
           check(
             g.projectId !== "all" &&

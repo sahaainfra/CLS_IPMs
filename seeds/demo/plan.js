@@ -148,6 +148,9 @@ function generate(p, b, s, service, id, day) {
     set(start, "04.001", "P8", "Pier shaft P8", 192, "m³");
     set(start + 2, "04.001", "P7", "Pier shaft P7", 192, "m³");
     set(start + 3, "03.002", "P8", "Pile cap P8");
+    set(start + 5, "04.001", "CAP-P7", "Pier cap P7");
+    set(start + 10, "04.001", "BRG-P7", "Bearings P7");
+    set(start + 14, "05.003", "P6-P7", "Girder erection span P6–P7");
     tasks[start].starts = "2026-12-28";
     tasks[start].finish = "2027-01-04";
     for (let i = 1; i <= 4; i++)
@@ -167,12 +170,12 @@ function generate(p, b, s, service, id, day) {
     }),
   );
   // One driving chain across completed work, active work and the remaining programme.
+  const tailCount = b ? 8 : 6;
   const drive = [
-    ...Array.from({ length: critical - 6 }, (_, i) =>
-      Math.floor((i * done) / (critical - 6)),
+    ...Array.from({ length: critical - tailCount }, (_, i) =>
+      Math.floor((i * done) / (critical - tailCount)),
     ),
-    done + 1,
-    start + 4,
+    ...(b ? [done, start + 2, start + 5, start + 10] : [done + 1, start + 4]),
     start + 14,
     start + ahead,
     total - ms.length - 1,
@@ -189,7 +192,6 @@ function generate(p, b, s, service, id, day) {
   }
   // Connect each work front to earlier operations, prioritising its WBS.
   if (b) {
-    add(done, start + 2);
     add(start + 3, start);
     for (let i = 1; i <= 6; i++) {
       add(i, 10 + i);

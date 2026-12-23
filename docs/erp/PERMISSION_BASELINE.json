@@ -752,9 +752,16 @@
     "QS"
   ],
   "plan.schedule.view": ["PLAN","PCMGR","PCE","CM","PM","SE","PD","DIR","COMMGR","ACCMGR"],
+  "plan.resource.view": ["PLAN", "PCMGR", "PCE", "CM", "PM", "SE", "PD", "DIR", "COMMGR", "ACCMGR"],
+  "plan.schedule.print": ["PLAN", "PCMGR", "PCE", "CM", "PM", "SE", "PD", "DIR", "COMMGR", "ACCMGR"],
+  "plan.schedule.import": ["PLAN", "PCMGR"],
+  "plan.baseline.view": ["PLAN", "PCMGR", "PCE", "CM", "PM", "SE", "PD", "DIR", "COMMGR", "ACCMGR"],
+  "plan.lookahead.view": ["PLAN", "PCMGR", "PCE", "CM", "PM", "SE", "PD", "DIR", "COMMGR", "ACCMGR"],
+  "plan.constraint.view": ["PLAN", "PCMGR", "PCE", "CM", "PM", "SE", "PD", "DIR", "COMMGR", "ACCMGR"],
+  "plan.constraint.edit": ["PLAN", "PCMGR", "PM", "CM"],
   "plan.schedule.edit": ["PLAN","PCMGR"],
   "plan.schedule.create": [
-    "PLAN"
+    "PLAN", "PCMGR"
   ],
   "proc.request.create": [
     "SE",

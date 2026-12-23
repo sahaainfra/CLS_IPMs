@@ -1,0 +1,13 @@
+DELETE FROM ui_navigation_entries WHERE id='/plan/schedules' AND created_by='migration';
+DELETE FROM ui_navigation_entries WHERE id='/plan/activities' AND created_by='migration';
+DELETE FROM ui_navigation_entries WHERE id='/plan/generate' AND created_by='migration';
+DELETE FROM ui_navigation_entries WHERE id='/plan/critical' AND created_by='migration';
+DELETE FROM ui_navigation_entries WHERE id='/plan/gantt' AND created_by='migration';
+DELETE FROM ui_navigation_entries WHERE id='/plan/histogram' AND created_by='migration';
+DELETE FROM ui_navigation_entries WHERE id='/plan/programme' AND created_by='migration';
+DELETE FROM ui_navigation_entries WHERE id='/plan/import' AND created_by='migration';
+DELETE FROM ui_navigation_entries WHERE id='/plan/baselines' AND created_by='migration';
+DELETE FROM ui_navigation_entries WHERE id='/plan/variance' AND created_by='migration';
+UPDATE ui_navigation_entries SET menu=0,permission='plan.schedule.view',flag='ff.plan.p1301',label='Planning lookahead' WHERE id='/plan/lookahead';
+DELETE FROM ui_navigation_entries WHERE id='/plan/constraints' AND created_by='migration';
+DELETE FROM core_feature_flags WHERE origin='20261224100000_planning_pages' AND updated_by='migration';
