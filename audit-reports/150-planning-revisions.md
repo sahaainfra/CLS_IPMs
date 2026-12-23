@@ -127,4 +127,4 @@ The downloadable gallery contains all 40 images. Each image was decoded and chec
 | `e2e/plan-revisions.spec.js` | Exercise both projects, mobile draft entry, exports and the four viewport widths. |
 | `audit-reports/fresh-ui/150/` | 40 screenshots linked above. |
 
-Visual approval: pending with the owner
+Visual approval: approved by the owner
