@@ -283,6 +283,8 @@ export function seedFinSetupRows(db, config = loadConfig(process.env)) {
       if (!old.itemCategories.length)
         kind.write(save, mapping, { ...old, itemCategories });
     }
+    // The walk of the module makes the change requests itself.
+    if (config.skipFinance) return count() - before;
     const change = (n, day, maker, body) => {
       at = "2026-12-" + day + "Z";
       return createChange(deps, maker, body, "demo-FMC-" + n);

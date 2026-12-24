@@ -1,6 +1,7 @@
 import { freshPlan, reviewPlan } from "./planning-walk.mjs";
 import { SIGN_OFF_CHAINS } from "../src/client/platform/print/printStandard.js";
 import {budgetWalk} from "./budget-walk.mjs";
+import {financeWalk} from "./finance-walk.mjs";
 import {projectWalk} from "./project-walk.mjs";
 import {estimateWalk} from "./estimate-walk.mjs";
 import { flags, isEnabled } from "../src/server/modules/core/flags.js";
@@ -65,6 +66,7 @@ async function signIn(base, user, password) {
       }
     }
     const response = await fetch(base + path, options);
+    if(process.env.SMOKE_DEBUG&&response.status!==status)console.log(await response.clone().text());
     assert.equal(
       response.status,
       status,
@@ -902,13 +904,14 @@ async function run(scenario) {
     migrateUp(db);
     if (scenario === budget) config.baselineOnly = true;
     if (scenario === planningStart) config.skipPlanning=true;
+    if (scenario === finance) config.skipFinance=true;
     seedDemo(db, config);
     if (!config.baselineOnly) assert.equal(seedDemo(db, config), 0);
     for (const flag of flags.filter(
       (f) =>
         f.startsWith("ff.core.") ||
         f.startsWith("ff.iam.") ||
-        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est.") || f.startsWith("ff.proj.") || f.startsWith("ff.bud.") || f.startsWith("ff.plan."),
+        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est.") || f.startsWith("ff.proj.") || f.startsWith("ff.bud.") || f.startsWith("ff.plan.") || f.startsWith("ff.fin."),
     )) {
       for (const mode of ["development", "test"]) {
         assert.ok(isEnabled(db, flag, mode), flag);
@@ -935,12 +938,15 @@ async function planningReview(base,config){await reviewPlan(user=>signIn(base,us
 async function budget(base, config, mail, db) {
   await budgetWalk(user => signIn(base, user, config.password), db, config);
 }
+async function finance(base,config){await financeWalk(user=>signIn(base,user,config.password))}
 async function projects(base,config){await projectWalk(user=>signIn(base,user,config.password))}
+const only = process.argv.includes("--finance");
 // Frame recovery changes the passwords used in the other scenarios.
 try {
-  if (!process.argv.includes("--budget")) {await run(planningStart);await run(planningReview)}
-  if (!process.argv.includes("--planning")) await run(budget);
-  if (!process.argv.includes("--budget") && !process.argv.includes("--planning")) {
+  if (only || process.argv.length === 2) await run(finance);
+  if (!only && !process.argv.includes("--budget")) {await run(planningStart);await run(planningReview)}
+  if (!only && !process.argv.includes("--planning")) await run(budget);
+  if (!only && !process.argv.includes("--budget") && !process.argv.includes("--planning")) {
     await run(projects);
     await run(rmcWalk);
     await run(payWalk);
