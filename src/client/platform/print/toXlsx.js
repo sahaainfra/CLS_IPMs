@@ -4,10 +4,7 @@ function word(value, length = 2) {
   return Array.from({ length }, (_, i) => (value >>> (8 * i)) & 255);
 }
 const long = (n) => word(n, 4);
-export function zip(
-  files,
-  mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-) {
+function zipParts(files) {
   const local = [],
     central = [];
   let offset = 0;
@@ -55,8 +52,7 @@ export function zip(
     offset += head.length + body.length;
   }
   const count = word(local.length / 2);
-  return new Blob(
-    [
+  return [
       ...local,
       new Uint8Array(central),
       new Uint8Array([
@@ -75,11 +71,13 @@ export function zip(
         0,
         0,
       ]),
-    ],
-    {
-      type: mime,
-    },
-  );
+    ];
+}
+export function zip(
+  files,
+  mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+) {
+  return new Blob(zipParts(files), { type: mime });
 }
 const escape = (s) =>
   String(s ?? "")
@@ -313,4 +311,46 @@ export function toXlsx(doc) {
     parts +
     "</Types>";
   return zip(files);
+}
+// A plain workbook: one sheet per register, headings first, no report frame.
+// Returns the parts of the file for the server.
+export function toWorkbook(sheets) {
+  const relationships = (xml) =>
+    '<Relationships xmlns="' + ns + 'package/2006/relationships">' + xml + "</Relationships>";
+  const link = (id, type, path) =>
+    '<Relationship Id="rId' + id + '" Type="' + rel + "/" + type + '" Target="' + path + '"/>';
+  const part = (path, type) =>
+    '<Override PartName="/xl/' + path + '.xml" ContentType="' + types + type + '+xml"/>';
+  const files = {
+    "_rels/.rels": relationships(link(1, "officeDocument", "xl/workbook.xml")),
+    "xl/styles.xml": styles
+      .replace("#,##,##0", "#,##,##0.00")
+      .replace("dd-mmm-yyyy", "dd mmm yyyy"),
+  };
+  let tabs = "",
+    links = link(0, "styles", "styles.xml"),
+    parts = part("workbook", "sheet.main") + part("styles", "styles");
+  sheets.forEach(({ name, columns, rows }, i) => {
+    const id = i + 1,
+      path = "worksheets/sheet" + id,
+      row = (values) => "<row>" + values.join("") + "</row>";
+    tabs += '<sheet name="' + escape(name) + '" sheetId="' + id + '" r:id="rId' + id + '"/>';
+    links += link(id, "worksheet", path + ".xml");
+    parts += part(path, "worksheet");
+    files["xl/" + path + ".xml"] =
+      '<worksheet xmlns="' + main +
+      '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="' +
+      Math.max(1, columns.length) + '" width="22" customWidth="1"/></cols><sheetData>' +
+      row(columns.map((c) => cell(c.label, "", true))) +
+      rows.map((r) => row(columns.map((c, n) => cell(r[n], c.type)))).join("") +
+      "</sheetData></worksheet>";
+  });
+  files["xl/workbook.xml"] =
+    '<workbook xmlns="' + main + '" xmlns:r="' + rel + '"><sheets>' + tabs + "</sheets></workbook>";
+  files["xl/_rels/workbook.xml.rels"] = relationships(links);
+  files["[Content_Types].xml"] =
+    '<Types xmlns="' + ns +
+    'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+    parts + "</Types>";
+  return zipParts(files);
 }

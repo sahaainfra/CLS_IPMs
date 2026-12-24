@@ -7,6 +7,7 @@ export const flags = [
   "ff.plan.p1301",
   "ff.ctr.p2101", "ff.ctr.p2102",
   "ff.ops.super",
+  "ff.ops.project_backup",
   "ff.core.p0104",
   "ff.hr.p0702",
   "ff.ui.p0313",

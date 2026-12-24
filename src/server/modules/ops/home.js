@@ -2,6 +2,7 @@ import { buildHome } from "../../platform/widgets/home.js";
 import { store, today, instant, offset } from "../updates/store.js";
 import { projects, board } from "./requisitions.js";
 import { list } from "./backups.js";
+import { projectWarnings } from "./projectBackups.js";
 const metrics = new Map();
 export function observe(deps, req, res, next) {
   const start = Date.now(),
@@ -135,6 +136,9 @@ export function home(deps, a, q) {
         .map(desc),
       "Next due": Object.entries(b.next).map(
         ([k, d]) => k + " · " + d + " " + b.schedule.params.time,
+      ),
+      "Projects without a monthly backup": projectWarnings(deps, a).map(
+        (m) => m.code + " · " + m.due,
       ),
       Failed: available.filter((r) => r.state === "Failed").map(desc),
       "Storage used": [

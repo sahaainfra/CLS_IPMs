@@ -893,6 +893,20 @@
   "ops.backup.download": [
     "ITADMIN"
   ],
+  "ops.backup.project.view": [
+    "ITADMIN",
+    "SUPERADMIN",
+    "DIR",
+    "PD"
+  ],
+  "ops.backup.project.run": [
+    "ITADMIN",
+    "DIR"
+  ],
+  "ops.backup.project.download": [
+    "ITADMIN",
+    "DIR"
+  ],
   "ops.restore.request": [
     "ITADMIN"
   ],

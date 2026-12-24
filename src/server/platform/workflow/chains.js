@@ -34,6 +34,8 @@ export const chains = {
   OPS_RESTORE: [{"code": "SUPERADMIN", "role": "SUPERADMIN", "label": "Super Admin"}, {"code": "DIR", "role": "DIR", "label": "Director"}],
   OPS_DOWNLOAD: [{"code": "SUPERADMIN", "role": "SUPERADMIN", "label": "Super Admin"}],
   OPS_POLICY: [{"code": "DIR", "role": "DIR", "label": "Director"}],
+  OPS_PROJECT_POLICY: [{"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "reasonType", "except": "director"}}, {"code": "SUPERADMIN", "role": "SUPERADMIN", "label": "Super Admin", "when": {"field": "reasonType", "equals": "director"}}],
+  OPS_PROJECT_DOWNLOAD: [{"code": "SUPERADMIN", "role": "SUPERADMIN", "label": "Super Admin"}, {"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "reasonType", "equals": "readable"}}],
   MIS_COMPANY: [{"code": "HRMGR", "role": "HRMGR", "label": "Department head"}, {"code": "DIR", "role": "DIR", "label": "Director"}],
   MIS_PROJECT: [{"code": "PAY", "role": "PAY", "label": "Department in-charge"}, {"code": "HRMGR", "role": "HRMGR", "label": "Department head"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   HR_WORK: [

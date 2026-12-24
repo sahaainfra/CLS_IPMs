@@ -1,0 +1,186 @@
+// How a project backup treats every table of the database.
+//
+//   project  has a project column: only the rows of that project
+//   child    belongs to a project through a parent row: [parent, column]
+//   shared   a master that project rows point to: only the rows pointed to
+//   secret   never taken
+//   company  stays in the company backup only
+//
+// A table with a project_id column counts as "project" without an entry.
+// Every other new table needs one line here (tests/project-backup.test.js).
+const child = (parent, on = "id", more = {}) => ({
+  kind: "child",
+  parent,
+  on,
+  ...more,
+});
+const shared = (more = {}) => ({ kind: "shared", ...more });
+const project = (more = {}) => ({ kind: "project", ...more });
+const list = (kind, names) =>
+  Object.fromEntries(
+    names
+      .trim()
+      .split(/\s+/)
+      .map((n) => [n, { kind }]),
+  );
+
+export const scope = {
+  // The project itself is found by its code.
+  proj_projects: project({ column: "code" }),
+  // Company-wide operations are filed under a project for approval only.
+  wf_instances: project({ where: "doc_type NOT LIKE 'OPS%'" }),
+  ui_work_items: project({ where: "module<>'ops'" }),
+  // Files also follow a link from a row in the pack.
+  core_files: project({ linked: true }),
+  core_record_files: child("core_files", "file_id"),
+  core_file_meta: child("core_files", "file_id"),
+
+  core_revision_lines: child("core_revisions", "revision_id"),
+  hr_cover_items: child("hr_covers", "cover_id"),
+  hr_designation_history: child("hr_people", "employee_id"),
+  hr_employee_documents: child("hr_people", "employee_id"),
+  hr_employee_profiles: child("hr_people"),
+  hr_onboarding: child("hr_people"),
+  hr_punch_evidence: child("hr_punches"),
+  hr_requisitions: child("hr_work"),
+  iam_account_roles: child("iam_project_accounts", "account_id"),
+  mdm_item_specs: child("mdm_changes"),
+  mdm_tax_terms: child("mdm_changes"),
+  mis_adjustments: child("mis_close_items", "item_id"),
+  mis_escalations: child("mis_close_items", "item_id"),
+  mis_snapshots: child("mis_close_items", "item_id"),
+  pay_items: child("pay_periods", "period_id"),
+  pay_lines: child("pay_runs", "run_id"),
+  pay_run_components: child("pay_documents", "run_id"),
+  pay_statement_details: child("pay_lines"),
+  plant_cost_splits: child("plant_actions"),
+  plant_fuel_receipts: child("plant_entries"),
+  plant_fuel_reviews: child("plant_machines", "machine_id"),
+  plant_hire_rates: child("plant_actions", "agreement_id"),
+  plant_hire_terms: child("plant_actions"),
+  plant_library_rates: child("mdm_catalog"),
+  plant_machine_units: child("plant_machines"),
+  plant_master_details: child("plant_entries"),
+  plant_meter_photos: child("plant_entries", "entry_id"),
+  plant_pm_plans: child("plant_actions"),
+  plant_rent_drafts: child("plant_actions"),
+  plant_rent_rules: child("plant_actions"),
+  plant_shift_details: child("plant_entries"),
+  ui_agentic_history: child("ui_work_items", "item_id"),
+  ui_agentic_links: child("ui_work_items", "item_id"),
+  ui_agentic_state: child("ui_work_items", "item_id"),
+  wf_conditions: child("wf_instances", "instance_id"),
+  wf_cycle_snapshots: child("wf_instances", "instance_id"),
+  wf_held_drafts: child("wf_instances", "instance_id"),
+  wf_history: child("wf_instances", "instance_id"),
+  wf_line_decisions: child("wf_instances", "instance_id"),
+  wf_queries: child("wf_instances", "instance_id"),
+  wf_remark_files: child("wf_instances", "instance_id"),
+  wf_seen: child("wf_instances", "instance_id"),
+  wf_tasks: child("wf_instances", "instance_id"),
+
+  // `key` is a second column that project rows may hold in place of the id.
+  bud_reason_codes: shared({ key: "code" }),
+  core_companies: shared({ all: true }),
+  core_migrations: shared({ all: true }),
+  core_number_counters: shared(),
+  core_number_series: shared(),
+  core_photo_purposes: shared({ key: "code" }),
+  core_revision_reasons: shared({ key: "code" }),
+  iam_designations: shared({ key: "code" }),
+  iam_roles: shared(),
+  // Only what is needed to read a name. The login is replaced by the id.
+  iam_users: shared({ columns: ["id", "company_id", "name", "designation"] }),
+  mdm_items: shared({ key: "code", own: true }),
+  mdm_item_profiles: child("mdm_items"),
+  plant_paper_types: shared(),
+  wf_definitions: shared(),
+  wf_outbox: shared(),
+
+  ...list(
+    "secret",
+    `core_demo_records core_idempotency_keys core_setup_requests
+     iam_backup_codes iam_challenges iam_devices iam_factor_policy iam_limits
+     iam_password_history iam_sessions wf_factor_checks wf_requests`,
+  ),
+  ...list(
+    "company",
+    `core_audit core_audit_chain core_company_profile core_feature_flags
+     core_file_uploads core_print_settings core_signoff_chains
+     core_signoff_versions est_settings iam_policy iam_profiles
+     mdm_label_settings mis_defaults mis_periods
+     ops_backup_checks ops_backup_schedules ops_backups
+     ops_project_backup_schedules ops_project_backups ops_restore_requests
+     plant_paper_rules plant_rate_runs plant_rate_settings
+     ui_agentic_changes ui_agentic_dismissals ui_agentic_views
+     ui_dashboard_downloads ui_favourites ui_home_samples
+     ui_navigation_entries ui_options ui_preferences ui_profile_layouts
+     wf_activations wf_authority_limits wf_delegations wf_policy_changes
+     wf_submit_checklists`,
+  ),
+};
+export function scopeOf(table, columns) {
+  if (Object.hasOwn(scope, table)) return scope[table];
+  return columns.some((c) => c === "project_id" || c === "project_code")
+    ? project({
+        column: columns.includes("project_id") ? "project_id" : "project_code",
+      })
+    : null;
+}
+
+// The readable copy: what is left out, and what is masked.
+const noPeople = (column) =>
+  ["HR", "PAY", "WAGE", "IAM", "OPS"]
+    .map((x) => column + " NOT LIKE '" + x + "%'")
+    .join(" AND ");
+const businessPapers =
+  "instance_id IN (SELECT id FROM wf_instances WHERE " +
+  noPeople("doc_type") +
+  ")";
+export const readable = {
+  // Screens, sign-in accounts and internal records. Not project registers.
+  modulesOut: ["iam", "ui", "ops", "mis"],
+  tablesOut: `
+    pay_lines pay_statement_details pay_documents pay_run_components
+    hr_offers hr_wages hr_personnel_entries
+    hr_cases hr_requests hr_onboarding hr_staff_documents hr_training_attendance
+    hr_candidates hr_covers hr_cover_items hr_employee_documents
+    hr_employee_profiles hr_punch_evidence hr_punch_profiles
+    core_companies core_migrations core_file_uploads core_number_counters
+    core_number_issues core_number_series core_posting_queue core_project_series
+    core_record_files core_revision_lines
+    wf_conditions wf_cycle_snapshots wf_definitions wf_held_drafts wf_outbox
+    wf_remark_files wf_seen wf_tasks wf_matrix`
+    .trim()
+    .split(/\s+/),
+  // Rows about one person's pay, health or discipline.
+  rows: {
+    hr_expiries: "category<>'staff'",
+    rmc_cost_lines: "employee_id IS NULL",
+    core_revisions: noPeople("entity_type"),
+    core_report_signoffs:
+      "report_key NOT LIKE 'pay%' AND report_key NOT LIKE 'hr%'",
+    ntf_approval_alerts: noPeople("doc_type"),
+    wf_instances: noPeople("doc_type"),
+    wf_history: businessPapers,
+    wf_line_decisions: businessPapers,
+    wf_queries: businessPapers,
+  },
+  // Bookkeeping columns.
+  columnsOut: `
+    id company_id project_id version updated_at updated_by deleted_at
+    request_key creation_input fingerprint hash sha256 device_id
+    summary_json filters_json result_json context`
+    .trim()
+    .split(/\s+/),
+  // Only the last four characters are shown, in columns and inside details.
+  masked:
+    /^(pan|pan_no|aadhaa?r|aadhaa?r_no|uan|uan_no|pf_no|esi_no|gstin|ifsc|ifsc_code|passport|passport_no|licen[cs]e|licen[cs]e_no|account|account_no|account_number|account_tail|bank_account|bank_account_no|bank_ac_no|bank_last4)$/,
+  // Money without "paise" in the column name.
+  money: { wf_instances: ["amount"] },
+  // Pay is given for the whole project only.
+  totals: {
+    "Pay totals":
+      "SELECT r.period AS period,r.kind AS kind,count(*) AS people,sum(l.gross) AS gross_paise,sum(l.deductions) AS deductions_paise,sum(l.employer_pf+l.employer_esi+l.employer_other) AS employer_paise FROM pay_lines l JOIN pay_runs r ON r.id=l.run_id WHERE l.deleted_at IS NULL AND r.deleted_at IS NULL GROUP BY r.period,r.kind ORDER BY r.period,r.kind",
+  },
+};

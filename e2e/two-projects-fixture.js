@@ -33,6 +33,7 @@ export async function projectServer(
   deliver = () => {},
   seed = seedFixture,
   clock = Date.now,
+  settings = {},
 ) {
   const directory = mkdtempDisposableSync(join(tmpdir(), "cls-admin-"));
   const files = mkdtempDisposableSync(join(tmpdir(), "cls-file-test-"));
@@ -58,7 +59,7 @@ export async function projectServer(
     const app = createApp({
       clock,
       db,
-      config: { mode: "test", demo: true, password, fileRoot: files.path },
+      config: { mode: "test", demo: true, password, fileRoot: files.path, ...settings },
       deliver,
     });
     server = express()

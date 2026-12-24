@@ -22,12 +22,19 @@ import {
   runBackup,
   setLocation,
 } from "./backups.js";
+import {
+  mountProjects,
+  projectResolver,
+  scheduledProjects,
+} from "./projectBackups.js";
 import { home, observe } from "./home.js";
 export function withOps(deps) {
   const out = { ...deps, workflowResolvers: { ...deps.workflowResolvers } };
   out.workflowResolvers.IT_REQUISITION = requisitionResolver(out);
   for (const op of ["OPS_DOWNLOAD", "OPS_RESTORE", "OPS_POLICY"])
     out.workflowResolvers[op] = resolver(out, op);
+  for (const op of ["OPS_PROJECT_POLICY", "OPS_PROJECT_DOWNLOAD"])
+    out.workflowResolvers[op] = projectResolver(out, op);
   return out;
 }
 const view = "admin.super.view",
@@ -58,6 +65,8 @@ export const ops = {
     "ops_backup_checks",
     "ops_backup_schedules",
     "ops_restore_requests",
+    "ops_project_backups",
+    "ops_project_backup_schedules",
     "iam_transfer_events",
   ],
   mount(api, deps) {
@@ -73,6 +82,7 @@ export const ops = {
         });
       observe(deps, req, res, next);
     });
+    mountProjects(api, deps);
     for (const [method, path, permission, op] of opsRoutes)
       api[method](path, (req, res) => {
         const a = req.actor,
@@ -156,7 +166,9 @@ export function scheduledOps(input) {
     .prepare("SELECT id FROM core_companies WHERE deleted_at IS NULL")
     .all()) {
     const a = { companyId: id, userId: "scheduler" };
-    scheduledBackups(deps, a);
+    scheduledProjects(deps, a, (keep) =>
+      scheduledBackups(deps, a, keep || undefined),
+    );
     processDepartures(deps, a);
   }
 }
