@@ -1,6 +1,6 @@
 export const chips = ["All", "Late", "Waiting", "Done"];
-// Chips of the finance set-up, beside the usual ones.
-const more = ["Sent back", "Withdrawn"];
+// Chips of the finance set-up and of Procurement, beside the usual ones.
+const more = ["Sent back", "Withdrawn", "Blocked", "Waiting with me"];
 export const allowed = (entry, access) =>
   (!entry.permission || access.includes(entry.permission)) &&
   (!entry.flag || access.includes(entry.flag));

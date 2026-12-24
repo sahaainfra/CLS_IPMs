@@ -1,14 +1,18 @@
 import { planText } from "../../modules/plan/text";
 import { useServerData } from "../shell/useNavigation";
 import { currency as money } from "../../modules/bud/home/homeConfig";
-export function BudgetCompare({ module, scope, actor }) {
-  const t = module === "plan" ? planText(actor.language) : (text) => text;
-  const { data } = useServerData(
-    actor.permissions.includes("bud.budget.view"),
+export function BudgetCompare({ module, scope, actor, rows = null, t: said = null }) {
+  const t =
+    said ??
+    (module === "plan" ? planText(actor.language) : (text) => text);
+  // A home that already has the comparison in its answer gives the rows.
+  const { data: read } = useServerData(
+    !rows && actor.permissions.includes("bud.budget.view"),
     "bud/compare",
     scope,
     { module },
   );
+  const data = rows ? { rows } : read;
   if (!data) return null;
   return (
     <section className="panel padBox stack" data-budget-compare={module}>

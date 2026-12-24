@@ -3,6 +3,12 @@ export const openingPath = "/proc/opening-orders",
   openingType = "PROC_OPENING",
   openingRight = "proc.opening.import",
   orderView = "proc.order.view",
+  homePath = "/proc",
+  homeView = "proc.home.view",
+  plansPath = "/proc/purchase-plan",
+  indentsPath = "/proc/indents",
+  comparisonsPath = "/proc/comparisons",
+  ordersPath = "/proc/orders",
   openingFlag = "ff.proc.p1501";
 // The columns of the file with orders placed before the ERP, in its order.
 export const openingColumns = [

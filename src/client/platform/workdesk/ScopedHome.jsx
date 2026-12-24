@@ -51,7 +51,7 @@ export function ScopedHome({
           {
             ...tile,
             compare: result.compare,
-            paise: ["payrollPaise","statutoryPaise","contract","claimable","held"].includes(tile.key) ? result.value : null,
+            paise: ["payrollPaise","statutoryPaise","contract","claimable","held","spend"].includes(tile.key) ? result.value : null,
             display: homeConfig.value(tile.key, result.value, t),
             note: result.note,
             breakdown: result.values?.map((v) =>

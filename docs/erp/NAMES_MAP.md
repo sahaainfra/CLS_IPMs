@@ -246,7 +246,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /planning | plan | 143 | plan.schedule.create | ff.ui.p0307 |
 | /finance/setup (`/finance` opens it) | fin | 157, then 290 | fin.coa.view | ff.mdm.p0605 |
 | /proc/opening-orders | proc | ERP-034 | proc.opening.import | ff.proc.p1501 |
-| /procurement | proc | 170 | proc.request.create | ff.ui.p0307 |
+| /proc | proc | ERP-035 | proc.home.view | ff.proc.p1501 |
 | /inventory | inv | 183 | inv.receipt.create | ff.ui.p0307 |
 | /contracts | ctr | 195 | ctr.contract.create | ff.ui.p0307 |
 | /drawings | engg | 214 | proj.project.view | ff.ui.p0307 |
@@ -510,6 +510,6 @@ Use `src/server/modules/fin/`. An account (`fin_accounts`), dimension rule, cost
 
 ## Procurement
 
-Use `src/server/modules/proc/`. `service.js` holds the parts every document shares: `procScope` (right, flag and project), `nextNumber` (MR, RFQ, CS, PO, HO, SO, PPL and OPN series), `budgetLine` (the line of the budget in force with its unit, cost code and what is left) and `protocolOf`. `vendors.js` reads the vendor, its hold and the approved vendor list. The sign-off chains are `PROC_PLAN`, `PROC_INDENT`, `PROC_ORDER`, `PROC_RELEASE` and `PROC_OPENING`; the document types carry the same names.
+Use `src/server/modules/proc/`. `service.js` holds the parts every document shares: `procScope` (right, flag and project), `nextNumber` (MR, RFQ, CS, PO, HO, SO, PPL and OPN series), `budgetLine` (the line of the budget in force with its unit, cost code and what is left) and `protocolOf`. `vendors.js` reads the vendor, its hold and the approved vendor list. The sign-off chains are `PROC_PLAN`, `PROC_INDENT`, `PROC_ORDER`, `PROC_RELEASE` and `PROC_OPENING`; the document types carry the same names. `home.js` holds the dashboard: `procHome`, `procNeeds` for the Home page, `spendThisMonth` and `approvedOrders`, which read `proc_orders.approved_on` and `approved_paise`. Every order prompt sets both at the first approval. `close.js` holds the month-end items. The old address `/procurement` opens `/proc`.
 
 An approved order is committed by emitting `proc.po.approved`, `proc.hire_order.approved` or `proc.service_order.approved` with its budget line (`sourceLineId`). `bud/ledger.js` listens. A committed row follows the present cost code of its budget line, so a cost code revision moves orders with the line. Orders placed before the ERP carry `source: "OPENING"`: they are committed, are not stopped by the budget gate and never count as spend of a month. `proc.pr.consumed`, `proc.po.amended`, `proc.po.closed` and `proc.po.cancelled` are defined and only checked until the prompts of the orders fill them.

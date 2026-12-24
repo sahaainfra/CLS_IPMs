@@ -67,7 +67,10 @@ export function KpiRow({ tiles, follow, t }) {
         <FigureTile
           label={t(tile.labelKey)}
           value={tile.value ?? "—"}
-          paise={tile.amountPaise}
+          paise={
+            tile.amountPaise ??
+            (tile.unit === "paise" ? (tile.value ?? undefined) : undefined)
+          }
           key={tile.key}
           title={t(tile.reason || tile.labelKey)}
           onClick={() =>
