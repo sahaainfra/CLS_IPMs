@@ -163,7 +163,7 @@ async function rmcWalk(base,config){
  await site("est/register"+scope,undefined,{status:403});
  await estimateWalk(login);
 }
-async function payWalk(base, config) {
+async function payWalk(base, config, mail, db) {
   const login = (user) => signIn(base, user, config.password);
   const maker = await login("swathi.g"),
     hr = await login("suresh.k"),
@@ -210,7 +210,13 @@ async function payWalk(base, config) {
   assert.equal(signedIds.size, 20);
   const auditor = await login("sridhar.v");
   const journal = await auditor("core/report-downloads?projectId=" + projectId);
-  assert.equal(journal.filter((entry) => signedIds.has(entry.id)).length, 20);
+  // The administrator may not see salaries, so the journal leaves them out.
+  assert.equal(journal.filter((entry) => signedIds.has(entry.id)).length, 0);
+  const stored = db
+    .prepare("SELECT id FROM core_report_signoffs WHERE project_id=?")
+    .all(projectId)
+    .filter((entry) => signedIds.has(entry.id));
+  assert.equal(stored.length, 20);
   await maker("core/report-downloads", undefined, { status: 403 });
   console.log(
     "PASS 10 payroll statements in both formats and 20 download records",
@@ -247,7 +253,7 @@ async function machineryWalk(login) {
  assert.ok((await maker("plant/machine-rates"+scope+"&month=2026-11")).rows.length);
  assert.equal((await maker("plant/hire-bills/preview",{projectId:"NH44-B",month:"2026-12"})).rows[0].totalPaise,2448500);
  const menu=await maker("plant/reports"+period);
- assert.equal(menu.reports.length,17);
+ assert.equal(menu.reports.length,19);
  for(const {key} of menu.reports){
  const r=await maker("plant/reports/"+key+period);
  assert.equal(r.rows.length,r.totals.count);
@@ -263,7 +269,7 @@ async function machineryWalk(login) {
  await reviewer("workflow/tasks/"+task.taskId+"/act",{action:"approve"});
  }
  assert.equal((await maker("plant/equipment/"+record.id)).code,record.assetCode);
- console.log("PASS Machinery tiles, scoped fleet, service, fuel, rates, rent, 17 reports and approved machine");
+ console.log("PASS Machinery tiles, scoped fleet, service, fuel, rates, rent, 19 reports and approved machine");
 }
 async function mdmWalk(login, steward, auditor) {
   const projectId = "LVR-A",
