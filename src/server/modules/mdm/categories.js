@@ -1,5 +1,6 @@
 import { scope } from "./access.js";
 import { store } from "../updates/store.js";
+import { categoryAccounts } from "../fin/itemCategories.js";
 import { check, valid } from "../eng/validators.js";
 import { can } from "../../platform/authz/index.js";
 import { itemTypes } from "../../../shared/mdmPages.js";
@@ -30,7 +31,8 @@ export function protectPrefix(s, r) {
 export function categoryList(deps, a, q) {
   const { projects } = scope(deps, a, "categories", q.projectId);
   check(q.withCounts === undefined || ["true", "false"].includes(q.withCounts));
-  const s = store(deps, a);
+  const s = store(deps, a),
+    accounts = categoryAccounts(s);
   const rows = projects.flatMap((p) =>
     s
       .all(
@@ -51,7 +53,8 @@ export function categoryList(deps, a, q) {
           designation: u?.designation,
           status: r.state,
           allowedTypes: f.allowedTypes?.split(",") || itemTypes,
-          gl: f.gl || "",
+          // Finance gives the accounts. An older typed value stays until then.
+          gl: accounts.get(r.code) ?? (f.gl || ""),
           hsn: f.hsn,
           ...(q.withCounts === "true" ? issued(s, p.code, r.code) : {}),
         };
@@ -103,7 +106,11 @@ export function history(deps, a, id, q) {
           })),
       };
     });
-  return { rows, ...issued(s, r.project_id, r.code) };
+  return {
+    rows,
+    ...issued(s, r.project_id, r.code),
+    gl: categoryAccounts(s).get(r.code) ?? (JSON.parse(r.details).gl || ""),
+  };
 }
 export function labelSize(deps, a, b) {
   scope(deps, a, "categories");

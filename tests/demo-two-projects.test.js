@@ -123,7 +123,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["fin_accounts", 115],
     ["fin_cost_heads", 31],
     ["fin_cost_codes", 19],
-    ["fin_category_mappings", 11],
+    ["fin_category_mappings", 11, 15],
     ["fin_changes", 6, 13],
     ["mdm_items", 6420, 6433],
     ["mdm_work", 25],

@@ -96,6 +96,7 @@ export const fieldLabels = {
   section: "Section",
   nature: "Nature of payment",
   costClass: "Cost class",
+  itemCategories: "Item Master categories",
   law: "Law",
   kind: "Type",
   oldCode: "Replaces form",

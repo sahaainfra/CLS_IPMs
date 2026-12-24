@@ -107,18 +107,26 @@ function Field({ field: f, value, options, t }) {
     </label>
   );
 }
-export function ProposeForm({ form, row, refs, t, done, cancel }) {
+export function ProposeForm({
+  form,
+  row,
+  refs,
+  t,
+  start: first,
+  done,
+  cancel,
+}) {
   const [busy, lock] = useState(false),
     [error, fail] = useState("");
   const [name, naming] = useState("");
   const request = useRef(null);
-  const values = row && form.values ? form.values(row) : {};
+  const values = row && form.values ? form.values(row) : (first ?? {});
   async function submit(e) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const body = {
       reason: String(data.get("reason")).trim(),
-      items: form.items(readForm(form.fields, data), row),
+      items: form.items(readForm(form.fields, data), row, refs),
     };
     // The same values sent again are the same request.
     const signature = JSON.stringify(body);

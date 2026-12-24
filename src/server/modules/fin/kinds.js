@@ -245,6 +245,7 @@ export const kinds = {
           expenseAccount: codeOf(s, "fin_accounts", r.expense_account_id),
           costCode: codeOf(s, "fin_cost_codes", r.cost_code_id),
           words: r.match_words,
+          itemCategories: JSON.parse(r.item_categories),
         }
       );
     },
@@ -255,7 +256,34 @@ export const kinds = {
         "expenseAccount",
         "costCode",
         "words",
+        "itemCategories",
       ]);
+      const linked = v.itemCategories ?? [];
+      check(
+        Array.isArray(linked) &&
+          linked.length <= 100 &&
+          new Set(linked).size === linked.length &&
+          linked.every(
+            (c) =>
+              typeof c === "string" &&
+              s.one(
+                "SELECT 1 FROM mdm_catalog WHERE company_id=? AND page='categories' AND code=? AND deleted_at IS NULL",
+                s.c,
+                c,
+              ),
+          ),
+        422,
+        "Choose categories of the Item Master",
+      );
+      for (const c of linked) {
+        const other = s.one(
+          "SELECT m.name FROM fin_category_mappings m, json_each(m.item_categories) j WHERE m.company_id=? AND m.category<>? AND j.value=? AND m.deleted_at IS NULL",
+          s.c,
+          category,
+          c,
+        );
+        check(!other, 422, c + " is already mapped by " + other?.name);
+      }
       check(/^[A-Z][A-Z0-9_]{1,29}$/.test(category), 422, "Check the category");
       const code = row(s, "fin_cost_codes", v.costCode);
       check(code?.state === "ACTIVE", 422, "Choose an active cost code");
@@ -275,6 +303,7 @@ export const kinds = {
           expense_account_id: posting(s, v.expenseAccount, "", true),
           cost_code_id: code.id,
           match_words: v.words ? text(v.words, 200).toLowerCase() : "",
+          item_categories: JSON.stringify(linked),
         },
         row(s, "fin_category_mappings", category, "category"),
       );

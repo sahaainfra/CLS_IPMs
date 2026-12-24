@@ -154,7 +154,7 @@ test("seed refusal, audit and repeatability", (t) => {
     2 + // Backup schedule of each project
     90 + // Four service engineer visits, their photos, approvals, parts and tasks
     46 + // Three service bills, their papers and approvals, and the call authorisation of EX-4
-    394 + // Closed years, the finance template and masters, six change requests and the NH-44 cost code revision
+    398 + // Closed years, the finance template and masters, six change requests and the NH-44 cost code revision
     11 + // Planning resources
     570 + // Billing schedules, stage evidence, certified openings, cash and approval history
     11 + // Three recorded receipts, three activation links and five queued advance and recovery postings

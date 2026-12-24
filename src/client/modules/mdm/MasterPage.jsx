@@ -217,10 +217,12 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
                 <input
                   {...props}
                   readOnly={
-                    !!row &&
-                    ["code", "effective"].includes(k) &&
-                    page.key !== "duplicates" &&
-                    !(page.key === "categories" && !row.count)
+                    // Finance fills it from the item category mapping.
+                    k === "gl" ||
+                    (!!row &&
+                      ["code", "effective"].includes(k) &&
+                      page.key !== "duplicates" &&
+                      !(page.key === "categories" && !row.count))
                   }
                   type={
                     ["due", "effective", "until"].includes(k)
