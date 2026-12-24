@@ -31,6 +31,12 @@ export const termEvents = {
   GUARANTEE: "Bank guarantee",
   DEFECTS_PERIOD: "End of the defects liability period",
 };
+export const formKinds = {
+  CERTIFICATE: "Certificate",
+  STATEMENT: "Statement",
+  CHALLAN: "Challan",
+};
+export const laws = { INCOME_TAX: "Income tax", GST: "GST" };
 export const changeStates = {
   SUBMITTED: "Waiting for approval",
   RETURNED: "Sent back",
@@ -49,6 +55,7 @@ export const kindLabels = {
   GST_SETTING: "GST registration",
   POSTING_RULE: "Posting rule",
   TDS_SECTION: "TDS section",
+  TDS_FORM: "TDS form",
   CURRENCY: "Currency",
   EXCHANGE_RATE: "Exchange rate",
   BANK: "Bank and IFSC",
@@ -83,6 +90,8 @@ export const fieldLabels = {
   section: "Section",
   nature: "Nature of payment",
   law: "Law",
+  kind: "Type",
+  oldCode: "Replaces form",
   individualMilli: "Individual or HUF",
   otherMilli: "Others",
   thresholdPaise: "Threshold",
@@ -97,7 +106,14 @@ export const fieldLabels = {
   advanceMilli: "Advance",
   retentionMilli: "Retention",
 };
-const plain = { ...rules, ...recordStates, ...accountTypes, ...termEvents };
+const plain = {
+  ...rules,
+  ...recordStates,
+  ...accountTypes,
+  ...termEvents,
+  ...formKinds,
+  ...laws,
+};
 export const showValue = (v, field = "") => {
   if (v === null || v === undefined || v === "") return "—";
   if (typeof v === "boolean") return v ? "Yes" : "No";

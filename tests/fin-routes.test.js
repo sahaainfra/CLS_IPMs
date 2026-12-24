@@ -55,6 +55,44 @@ const routes = [
     8,
   ],
   [
+    "mdm/common/tds-sections",
+    [
+      "code",
+      "section",
+      "nature",
+      "individualMilli",
+      "otherMilli",
+      "history",
+      "label",
+    ],
+    "padma.l",
+    8,
+  ],
+  [
+    "mdm/common/tds-forms",
+    ["code", "name", "kindName", "oldCode", "effectiveFrom", "label"],
+    "padma.l",
+    7,
+  ],
+  [
+    "mdm/common/currencies",
+    ["code", "name", "base", "rates", "waitingRates", "label"],
+    "padma.l",
+    3,
+  ],
+  [
+    "mdm/common/banks",
+    ["ifsc", "bank", "branch", "city", "label"],
+    "padma.l",
+    3,
+  ],
+  [
+    "mdm/common/payment-terms",
+    ["code", "name", "days", "event", "advanceMilli", "label"],
+    "padma.l",
+    5,
+  ],
+  [
     "fin/changes",
     ["id", "reference", "title", "state", "label", "items"],
     "lakshmi.v",
@@ -135,6 +173,47 @@ test("a posting rule needs two different active accounts", async () => {
   assert.deepEqual(made.items[0].changes, [
     { field: "credit", old: "240002", new: "240003" },
   ]);
+});
+test("a rate waits on its currency and is used after approval", async () => {
+  const post = await login("lakshmi.v");
+  const made = await post(
+    "fin/changes",
+    "POST",
+    {
+      reason: "Rate of the day",
+      items: [
+        {
+          kind: "EXCHANGE_RATE",
+          key: "USD 2026-12-21",
+          values: { ratePaise: 8471, source: "Bank advice" },
+        },
+      ],
+    },
+    202,
+  );
+  const usd = (await post("mdm/common/currencies")).rows.find(
+    (r) => r.code === "USD",
+  );
+  assert.deepEqual(
+    usd.rates.map((r) => r.ratePaise),
+    [8462],
+  );
+  assert.equal(usd.waitingRates[0].reference, made.reference);
+  const { rows } = await post("fin/changes?key=USD");
+  assert.ok(rows.some((r) => r.reference === made.reference));
+});
+test("financial years are open or closed", async () => {
+  const get = await login("sridhar.v");
+  const { rows } = await get("core/financial-years?projectId=LVR-A");
+  const state = (year) => rows.find((r) => r.title.includes(year))?.label;
+  assert.deepEqual(["2024-25", "2025-26", "2026-27"].map(state), [
+    "Closed",
+    "Closed",
+    "Open",
+  ]);
+  await (
+    await login("kiran.j")
+  )("core/financial-years?projectId=LVR-A", "GET", undefined, 403);
 });
 test("every page is in the menu of a person who may open it", async () => {
   const paths = async (who) =>

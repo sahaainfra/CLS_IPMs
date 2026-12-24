@@ -259,13 +259,15 @@ export function listChanges(deps, a, q = {}) {
       .all(
         `SELECT * FROM fin_changes c WHERE company_id=? AND deleted_at IS NULL AND (? IS NULL OR state=?)
  AND ((? IS NULL AND ? IS NULL) OR EXISTS(SELECT 1 FROM fin_change_items i WHERE i.change_id=c.id AND i.deleted_at IS NULL
- AND i.kind=COALESCE(?,i.kind) AND i.record_key=COALESCE(?,i.record_key))) ORDER BY created_at DESC,reference DESC`,
+ AND i.kind=COALESCE(?,i.kind) AND (? IS NULL OR i.record_key=? OR (i.kind='EXCHANGE_RATE' AND substr(i.record_key,1,4)=?||' ')))) ORDER BY created_at DESC,reference DESC`,
         s.c,
         q.state ?? null,
         q.state ?? null,
         q.kind ?? null,
         q.key ?? null,
         q.kind ?? null,
+        q.key ?? null,
+        q.key ?? null,
         q.key ?? null,
       )
       .map((r) => summary(s, r)),
