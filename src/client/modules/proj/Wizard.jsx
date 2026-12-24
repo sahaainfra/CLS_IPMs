@@ -71,9 +71,6 @@ function Project({ p, change, o }) {
   return (
     <article className="panel padBox stack">
       <h2>{t("Project")}</h2>
-      <small>
-        {t("The project code starts every WBS code, for example LVR-A.03.004.")}
-      </small>
       <div className="projFields">
         {field("code", "Project code")}
         {field("name", "Project name")}
@@ -92,6 +89,9 @@ function Project({ p, change, o }) {
           />
         ))}
       </div>
+      <small>
+        {t("The project code starts every WBS code, for example LVR-A.03.004.")}
+      </small>
     </article>
   );
 }

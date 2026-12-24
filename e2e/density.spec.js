@@ -465,6 +465,21 @@ for (const [i, group] of [...layoutGroups, ...groupsC, ...groupsD].entries()) {
               screen.name + " " + lang + " " + width,
               async () => {
                 await visitLayout(page, screen, lang, width, pending);
+                // Telugu must use the bundled font with its own bold weights,
+                // never whatever font the device happens to have.
+                const fonts = await page.evaluate(async () => {
+                  await document.fonts.ready;
+                  return [...document.fonts]
+                    .filter((f) => f.status === "loaded")
+                    .map((f) => f.family.replaceAll('"', "") + " " + f.weight);
+                });
+                if (lang === "te")
+                  expect(fonts, screen.name).toEqual(
+                    expect.arrayContaining([
+                      "Noto Sans Telugu 400",
+                      "Noto Sans Telugu 600",
+                    ]),
+                  );
                 if (suite !== "LAY-B") {
                   await expect(
                     page.locator(".content .pageHeader:visible").first(),

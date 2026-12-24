@@ -34,7 +34,7 @@
   color: var(--good);
 }
 
-.frame .planHome :is(.chips, .planHead > *) {
+.frame .content .planHome :is(.chips, .stats, .planHead > *) {
   margin: 0;
 }
 

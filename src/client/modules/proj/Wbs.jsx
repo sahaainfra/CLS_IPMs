@@ -422,7 +422,7 @@ export function WbsTree({ project: p, t, route, go, refresh }) {
           <input
             type="search"
             aria-label={t("Search by code")}
-            placeholder={t("Search by code")}
+            placeholder={t("Search")}
             value={query}
             onChange={(e) => search(e.target.value)}
           />

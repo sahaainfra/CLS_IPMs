@@ -201,24 +201,26 @@ export function Comparison({ ctx, docs }) {
   }
   return (
     <>
-      <div className="budSelects">
-        {picker("Before", a, setA)}
-        {picker("After", b, setB)}
-      </div>
-      <div className="chips">
-        {b && docs.some((v) => v.revision === 0 && v.id !== b) && (
-          <button onClick={() => setA(docs.find((v) => v.revision === 0).id)}>
-            Against Rev 0
+      <div className="budCompare">
+        <div className="budSelects">
+          {picker("Before", a, setA)}
+          {picker("After", b, setB)}
+        </div>
+        <div className="chips">
+          {b && docs.some((v) => v.revision === 0 && v.id !== b) && (
+            <button onClick={() => setA(docs.find((v) => v.revision === 0).id)}>
+              Against Rev 0
+            </button>
+          )}
+          {["wbs", "line", "resource"].map((k) => (
+            <button key={k} aria-pressed={by === k} onClick={() => set(k)}>
+              {k.toUpperCase()}
+            </button>
+          ))}
+          <button aria-pressed={only} onClick={() => toggle(!only)}>
+            Changed only
           </button>
-        )}
-        {["wbs", "line", "resource"].map((k) => (
-          <button key={k} aria-pressed={by === k} onClick={() => set(k)}>
-            {k.toUpperCase()}
-          </button>
-        ))}
-        <button aria-pressed={only} onClick={() => toggle(!only)}>
-          Changed only
-        </button>
+        </div>
       </div>
       {data ? (
         <>

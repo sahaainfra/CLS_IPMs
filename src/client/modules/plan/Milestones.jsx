@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Camera } from "lucide-react";
+import { usePhone } from "../../platform/workdesk/PageHeader";
 import { day } from "./home/homeConfig";
 import { cash } from "../../../shared/rupees";
 import { milestoneLink } from "../../../shared/milestoneLink";
@@ -124,6 +126,7 @@ function Achieve({ g, m, actor, close, retry }) {
   );
 }
 export function Milestones({ g, actor, retry, t, run }) {
+  const phone = usePhone();
   const [late, filter] = useState(false),
     [contract, limit] = useState(false),
     [chosen, show] = useState(null),
@@ -181,8 +184,17 @@ export function Milestones({ g, actor, retry, t, run }) {
           </small>
         )}
         {g.canAchieve && m.recordId && !m.achieved && !m.closed && (
-          <button onClick={() => show(m)}>
-            {t("Mark achieved with photos")}
+          <button
+            className={phone ? "iconButton" : undefined}
+            aria-label={t("Mark achieved with photos")}
+            title={t("Mark achieved with photos")}
+            onClick={() => show(m)}
+          >
+            {phone ? (
+              <Camera size={18} aria-hidden="true" />
+            ) : (
+              t("Mark achieved with photos")
+            )}
           </button>
         )}
         {g.editable && g.state === "DRAFT" && g.canLink && m.activityId && (

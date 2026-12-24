@@ -409,7 +409,7 @@ function Activities({ g, go, path, run, actor, t }) {
           type="search"
           value={search}
           aria-label="Filter by WBS or activity"
-          placeholder="Filter by WBS or activity"
+          placeholder={print ? "Filter" : "Filter by WBS or activity"}
           onChange={(e) => {
             find(e.target.value);
             set(0);
@@ -424,30 +424,30 @@ function Activities({ g, go, path, run, actor, t }) {
             Undo
           </button>
         )}
+        {print && shown.length > 0 && (
+          <>
+            <Report
+              source={{
+                query: { scheduleId: g.scheduleId, version: g.version, search },
+                ...(g.state === "APPROVED"
+                  ? { docType: "PLAN_SCHEDULE", docId: g.scheduleId }
+                  : {}),
+              }}
+              reportKey="plan-programme"
+              title={"Programme · " + g.reference}
+              project={g.project}
+              at={day(g.dataDate)}
+              filters={search || "All activities"}
+              lang={actor.language}
+              rows={shown.map((r) => [
+                r.code + " · " + r.title,
+                range(r) + " · " + r.state,
+              ])}
+            />
+            <small>{shown.length} activities</small>
+          </>
+        )}
       </div>
-      {print && shown.length > 0 && (
-        <div className="planHead">
-          <h3>Programme preview · {shown.length} activities</h3>
-          <Report
-            source={{
-              query: { scheduleId: g.scheduleId, version: g.version, search },
-              ...(g.state === "APPROVED"
-                ? { docType: "PLAN_SCHEDULE", docId: g.scheduleId }
-                : {}),
-            }}
-            reportKey="plan-programme"
-            title={"Programme · " + g.reference}
-            project={g.project}
-            at={day(g.dataDate)}
-            filters={search || "All activities"}
-            lang={actor.language}
-            rows={shown.map((r) => [
-              r.code + " · " + r.title,
-              range(r) + " · " + r.state,
-            ])}
-          />
-        </div>
-      )}
       {!shown.length && <p>No matching activities</p>}
       {print ? (
         <Table rows={visible} />

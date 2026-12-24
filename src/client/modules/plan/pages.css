@@ -175,6 +175,17 @@ dialog.planHome {
 .frame .content .planHome .planTask + button.planTask {
   border-top: 1px solid var(--edge);
 }
+.frame .content .planHome .weekBoard button.planTask {
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, auto);
+}
+@media (min-width: 768px) {
+  .planRows :is(thead th, tbody th, td:not(:nth-child(2))) {
+    white-space: nowrap;
+  }
+  .planRows td:nth-child(2) {
+    min-width: 14rem;
+  }
+}
 .planTask small {
   font-weight: 400;
   color: var(--muted);
@@ -186,9 +197,9 @@ dialog.planHome {
 /* A milestone: name, four dates and its state, side by side. */
 .milestoneRow {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(0, 4fr) 11.5rem;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 15fr) minmax(0, 8fr) 10.5rem;
   align-items: center;
-  gap: 2px calc(2 * var(--section-gap));
+  gap: 2px var(--section-gap);
   min-height: var(--list-height);
 }
 .milestoneRow > dl {
@@ -210,6 +221,18 @@ dialog.planHome {
 @media (min-width: 768px) {
   .milestoneRow > .msState ~ button {
     grid-area: 1/4;
+    padding-inline: 4px;
+    font-size: var(--detail-size);
+  }
+}
+@media (min-width: 1024px) {
+  .milestoneRow dd {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .milestoneRow {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr) minmax(0, 3fr) 8rem;
   }
 }
 .milestoneRow > .msNote {
@@ -410,6 +433,14 @@ dialog.planHome {
 .revBanner > button {
   flex: none;
 }
+@media (max-width: 767px) {
+  .revBanner {
+    flex-wrap: wrap;
+  }
+  .revBanner > div {
+    flex: 1 1 11rem;
+  }
+}
 .revBanner > div > div,
 .revBy,
 .revCard small,
@@ -481,19 +512,19 @@ dialog.planHome {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--section-gap);
 }
-.proofGrid {
+.delivery .proofGrid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
 }
-.frame .content .proofGrid button {
+.frame .content .delivery .proofGrid button {
   padding: 0;
   aspect-ratio: 1;
   height: auto;
   max-height: none;
   overflow: hidden;
 }
-.proofGrid img {
+.delivery .proofGrid img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -504,6 +535,21 @@ dialog.planHome {
 }
 .planTools > small {
   flex: 1 1 0;
+}
+@media (max-width: 767px) {
+  .frame .content .planPages .photoTools {
+    padding-block: 4px;
+  }
+  .frame .content .planPages form.panel:has(> button:first-child) {
+    padding-top: 0;
+  }
+  .frame .content .planPages form.panel > button:first-child {
+    margin-block: 0 -4px;
+  }
+  .planTools > .downloads ~ small,
+  .photoTools .planTools > small {
+    flex-basis: 100%;
+  }
 }
 .frame .content .materialGrid .planTools > button {
   flex: 0 1 auto;
@@ -516,8 +562,9 @@ dialog.planHome {
   }
 }
 @media (min-width: 1024px) {
-  .planPages .photoTools {
+  .frame .content .planPages .photoTools {
     display: grid;
+    padding-block: var(--section-gap);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: end;
   }
@@ -526,6 +573,16 @@ dialog.planHome {
   }
   .planPages .planFacts {
     grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  }
+  .planHead + .planFacts {
+    grid-template-columns: repeat(6, auto);
+  }
+  .planPages .ganttRow:has(.planTrack, .diamondTrack) {
+    grid-template-columns: minmax(0, 12fr) minmax(0, 3fr) 7.5rem;
+  }
+  .planPages .planFacts dd {
+    font-size: var(--detail-size);
+    white-space: nowrap;
   }
   .planFacts dd small {
     display: inline;
@@ -554,7 +611,7 @@ dialog.planHome {
   .savePlan {
     bottom: var(--bottom);
   }
-  .proofGrid {
+  .delivery .proofGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .ganttRow,
@@ -591,14 +648,22 @@ dialog.planHome {
   .msState {
     display: contents;
   }
-  .milestoneRow > button {
-    grid-column: 1/-1;
+  /* The camera takes the empty Achieved place of an open milestone. */
+  .milestoneRow:has(> .iconButton) > dl {
+    grid-area: 2/1/3/-1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-inline-end: calc(var(--touch) + var(--section-gap));
+  }
+  .milestoneRow:has(> .iconButton) > dl > :last-child {
+    display: none;
+  }
+  .milestoneRow > .iconButton {
+    grid-area: 2/1/3/-1;
     justify-self: end;
   }
   .msState > strong {
     text-align: right;
   }
-  .milestoneRow > button,
   .milestoneRow > .msNote,
   .msState > small {
     order: 2;

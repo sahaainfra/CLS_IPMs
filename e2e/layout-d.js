@@ -5,7 +5,7 @@ import { planPages } from "../src/client/modules/plan";
 // Every registered Projects, Budget and Planning page, then the states that
 // have no registry entry of their own: record tabs, new forms and open rows.
 const registry = { proj: projPages, bud: budPages, plan: planPages };
-const wide = ["home", "map", "strip-chart"].map((k) => "/proj/" + k);
+const wide = ["/proj/map", "/proj/strip-chart", "/plan/approvals"];
 const views = Object.entries(registry).flatMap(([module, entries]) =>
   [...new Set(entries.map((e) => e.path))].map((path) => ({
     path,
@@ -77,7 +77,13 @@ export async function openD(page, { path, state = "" }) {
 
 const selectors = {
   "bud-budget": ".treeTable .treeRow",
-  "bud-reports": ".budPage .panel",
+  "proj-money": ".projPage .stats > *",
+  "proj-boq-mapping": ".projPage .panel",
+  "bud-home": ".worklist .workRow",
+  "bud-compare": ".budScroll tbody tr",
+  "bud-reports": ".budPage .stats > *",
+  "bud-generate": ".budPage .facts",
+  "bud-check-settings": ".budScroll tbody tr",
   "bud-ledger": ".budLedgerCards > *, .budPage tbody tr",
   "plan-activities": ".planRecords > details",
   "plan-generate": ".planPages .fields label",
@@ -105,11 +111,14 @@ const selectors = {
 // have the figure-page start. Everything else is measured as a list.
 const figures = new Set([
   "proj-project",
+  "proj-project-360",
+  "proj-portfolio",
   "proj-money",
   "proj-reports",
   "proj-risk-dashboard",
   "bud-budget",
   "bud-reports",
+  "bud-compare",
   "plan-gantt",
   "plan-weekly",
   "plan-baselines",
@@ -122,12 +131,9 @@ export function metricD({ name, module, state, path }) {
   const page = path.slice(1).replaceAll("/", "-");
   let selector = selectors[page];
   if (state?.startsWith("tab"))
-    selector =
-      module === "bud"
-        ? ".budgetTabs ~ *"
-        : ".projTabs ~ * .panel, .projTabs ~ .panel";
+    selector = module === "bud" ? ".budgetTabs ~ *" : ".projTabs ~ *";
   else if (state === "new" || state === "edit") selector = ".projFields";
-  else if (state === "open") selector = ".detail";
+  else if (state === "open") selector = ".planFacts";
   else if (state === "trend") selector = ".planHome .panel";
   else if (!selector)
     selector = {

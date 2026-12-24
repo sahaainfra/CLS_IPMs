@@ -14,7 +14,9 @@ review(
       ["cash", "PDF"],
     ]) {
       await d.getByLabel("Report").selectOption(key);
-      await expect(d.locator("h2").first()).toHaveText(
+      await expect(
+        d.locator("h2").filter({ visible: true }).first(),
+      ).toHaveText(
         {
           wbs: "Budget by WBS",
           summary: "Budget summary",

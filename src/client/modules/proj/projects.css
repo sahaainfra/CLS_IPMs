@@ -98,7 +98,7 @@
 /* A label and its value stay on one line, with dividers between records. */
 .projPage .lineRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(6rem, 1fr) minmax(0, auto);
   gap: 1px var(--section-gap);
   align-items: baseline;
   border-top: 1px solid var(--edge);
@@ -128,6 +128,17 @@
 .frame .content .projPage .projActions > button:not(.sheetToggle) {
   flex: 1 1 auto;
   padding-inline: 6px;
+  min-width: min-content;
+  overflow-wrap: normal;
+}
+.frame .projPage .pageHeader > button {
+  min-width: min-content;
+  overflow-wrap: normal;
+}
+@media (min-width: 768px) {
+  .projActions {
+    flex-wrap: wrap;
+  }
 }
 .wbsTools,
 .wbsRow {
@@ -142,11 +153,12 @@
   max-height: 20rem;
 }
 .frame .wbsTools > input {
-  flex: 1 0 9.5rem;
+  flex: 1 0 8rem;
   max-width: 28rem;
 }
-.wbsTools > button {
+.frame .content .wbsTools > button {
   flex: 0 1 auto;
+  padding-inline: 6px;
 }
 .wbsRow {
   border-top: 1px solid var(--edge);
@@ -253,6 +265,30 @@
     min-height: calc(
       100dvh - var(--top-height) - var(--bottom) - 3 * var(--page-inset)
     );
+  }
+  /* The action bar of a short page rests on the bottom navigation. */
+  .projPage:has(> .phoneAction:not(:empty)) {
+    min-height: calc(
+      100dvh - var(--top-height) - var(--bottom) - var(--section-gap)
+    );
+    margin-bottom: calc(var(--section-gap) - 3 * var(--page-inset));
+  }
+  /* On a phone the status of a record sits under its name. */
+  .frame .projPage .pageHeader:has(> .status) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    row-gap: 0;
+  }
+  .projPage .pageHeader:has(> .status) > * {
+    grid-row: 1/3;
+  }
+  .projPage .pageHeader:has(> .status) > .pageTitle {
+    grid-area: 1/2;
+  }
+  .frame .projPage .pageHeader > .status {
+    grid-area: 2/2;
+    justify-self: start;
+    max-width: 100%;
   }
   .frame .projPage > .phoneAction:not(:empty) {
     margin-top: auto;

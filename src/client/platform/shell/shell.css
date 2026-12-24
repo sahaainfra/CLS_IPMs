@@ -9,6 +9,8 @@ body {
   --bottom: calc(60px + env(safe-area-inset-bottom));
   font:
     var(--body-size)/1.35 "Inter Variable",
+    "Noto Sans Telugu",
+    "Noto Sans Devanagari",
     sans-serif;
   color: var(--ink);
   background: var(--bg-hover);
