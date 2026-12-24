@@ -1,8 +1,19 @@
-import { openingRight, orderView } from "../../../shared/procurement.js";
+import {
+  homeView,
+  openingRight,
+  orderView,
+} from "../../../shared/procurement.js";
+import { procHome } from "./home.js";
 import { importOpening, listOpening } from "./openingOrders.js";
 // Method, path, the right the service checks, and the answer. A POST that
 // saves gets the request key, so a repeated request saves once.
 export const procRoutes = [
+  [
+    "get",
+    "/proc/home",
+    homeView,
+    (deps, req) => procHome(deps, req.actor, req.query.projectId),
+  ],
   [
     "get",
     "/proc/opening-orders",

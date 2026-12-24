@@ -6,6 +6,8 @@ import { workflow } from "../../platform/workflow/service.js";
 import { files } from "../core/files/service.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
+import { orderView } from "../../../shared/procurement.js";
+import { procNeeds, spendThisMonth } from "../proc/home.js";
 
 function approval(row) {
   const {
@@ -166,6 +168,14 @@ export function uiHome(deps) {
                 stepBar: { steps: ["Open", "Done"], at: completed_at ? 1 : 0 },
               });
             }
+            for (const item of procNeeds(deps, actor, code))
+              work.push({
+                ...item,
+                done: false,
+                status: "ALERT",
+                statusWord: "Attention",
+                stepBar: { steps: ["Open", "Done"], at: 0 },
+              });
             if (
               photosEnabled &&
               can(actor, "core.file.view", { projectId: code })
@@ -204,12 +214,20 @@ export function uiHome(deps) {
               a.id.localeCompare(b.id),
           );
           const { counts, byProject, byModule } = summarize(work);
+          // Work orders join in Step 17.
+          const spend = spendThisMonth(
+            deps,
+            actor,
+            projects.map((p) => p.code),
+          );
           const totals = {
             needsYou: counts.all - counts.done,
             lateItems: counts.late,
             ...(photosEnabled ? { photosToCheck: counts.photos } : {}),
-            spendThisMonth: null,
-            spendReason: "Comes with Procurement",
+            spendThisMonth: spend,
+            ...(spend === null
+              ? { spendReason: "Comes with Procurement" }
+              : {}),
           };
           const tile = (key, value, chip, tone = "neutral") => ({
             key,
@@ -236,10 +254,11 @@ export function uiHome(deps) {
                   ]
                 : []),
               {
-                ...tile("spendThisMonth", null, "All"),
+                ...tile("spendThisMonth", spend, "All"),
                 unit: "paise",
-                reason: totals.spendReason,
-                link: null,
+                ...(spend === null
+                  ? { reason: totals.spendReason, link: null }
+                  : { permission: orderView, link: "/proc" }),
               },
             ],
             chips: ["all", "late", "waiting", "done"].map((key) => ({

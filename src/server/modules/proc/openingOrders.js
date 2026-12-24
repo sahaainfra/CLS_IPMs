@@ -322,8 +322,19 @@ export const openingResolver = (deps) => ({
     const s = store(deps, actor),
       o = s.find("proc_orders", d.doc_id);
     if (o.state === d.status) return;
-    s.save("proc_orders", { state: d.status }, o);
-    if (d.status !== "APPROVED") return;
+    const approved = d.status === "APPROVED";
+    s.save(
+      "proc_orders",
+      {
+        state: d.status,
+        ...(approved && {
+          approved_on: today(deps),
+          approved_paise: o.amount_paise,
+        }),
+      },
+      o,
+    );
+    if (!approved) return;
     const g = { deps, actor, s, projectId: o.project_id },
       { lines } = budgetInForce(g),
       vendor = s.find("mdm_catalog", o.vendor_id).name;

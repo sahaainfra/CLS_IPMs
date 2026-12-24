@@ -1,3 +1,4 @@
+import "./close.js";
 import { replay } from "../../platform/http/idempotency.js";
 import { openingType } from "../../../shared/procurement.js";
 import { openingResolver } from "./openingOrders.js";
