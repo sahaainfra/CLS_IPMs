@@ -125,7 +125,6 @@ export default function Rates({ actor, scope, route, go, hasPath }) {
               </tr>
             </thead>
             <tbody>
-              {" "}
               {rows
                 .slice()
                 .sort(
