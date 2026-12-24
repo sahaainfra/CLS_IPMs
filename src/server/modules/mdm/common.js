@@ -57,21 +57,20 @@ export const commonKinds = {
     flag,
     right,
     table: "mdm_tds_sections",
+    show: (r) => ({
+      section: r.section,
+      section2025: r.section_code_2025 ?? "",
+      nature: r.nature,
+      law: r.law,
+      individualMilli: r.individual_milli,
+      otherMilli: r.other_milli,
+      thresholdPaise: r.threshold_paise,
+      effectiveFrom: r.effective_from,
+      state: r.state,
+    }),
     read(s, code) {
       const r = sectionRow(s, code);
-      return (
-        r && {
-          section: r.section,
-          section2025: r.section_code_2025 ?? "",
-          nature: r.nature,
-          law: r.law,
-          individualMilli: r.individual_milli,
-          otherMilli: r.other_milli,
-          thresholdPaise: r.threshold_paise,
-          effectiveFrom: r.effective_from,
-          state: r.state,
-        }
-      );
+      return r && this.show(r);
     },
     write(s, code, v) {
       only(v, [

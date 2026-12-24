@@ -8,7 +8,13 @@ import {
 } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
-import { coaView, dimensions, rules, setupPath } from "../../../shared/finance";
+import {
+  coaView,
+  dimensions,
+  masterTypes,
+  rules,
+  setupPath,
+} from "../../../shared/finance";
 import { RecordChanges } from "./Changes";
 import { ProposeForm } from "./ProposeForm";
 import { masters, pageOf } from "./masters";
@@ -274,6 +280,21 @@ function Record(props) {
     String(version),
     true,
   );
+  const type = Object.keys(masterTypes).find((k) =>
+    masterTypes[k].kinds.includes(config.kinds[0]),
+  );
+  const { data: revisions } = useServerData(
+    actor.permissions.includes(coaView) && row.state !== "PROPOSED",
+    "fin/masters/" +
+      type +
+      "/" +
+      encodeURIComponent(row[config.idKey]) +
+      "/revisions",
+    "",
+    {},
+    String(version),
+    true,
+  );
   const shown = { ...row, ...own },
     reference = row.waiting?.reference ?? row.waitingRates?.at(-1)?.reference;
   const history = changes?.rows.filter((c) =>
@@ -351,7 +372,9 @@ function Record(props) {
         <config.Extras row={row} t={t} refs={refs} />
       )}
       <RecordChanges
+        key={row[config.idKey] + (revisions?.revisions.length ?? "")}
         rows={history}
+        revisions={revisions}
         t={t}
         language={actor.language}
         reload={reload}

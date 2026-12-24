@@ -1,5 +1,6 @@
 import { can } from "../../platform/authz/index.js";
 import { check, valid } from "../eng/validators.js";
+import { today } from "../updates/store.js";
 import { projectRows } from "../proj/index.js";
 import {
   coaView,
@@ -9,6 +10,8 @@ import {
 } from "../../../shared/finance.js";
 import { finScope } from "./access.js";
 import { kinds } from "./kinds.js";
+import { date } from "../hr/validators.js";
+import { valuesOn } from "./revisions.js";
 const flag = "ff.mdm.p0605";
 const open = (deps, a, code) => {
   const s = finScope(deps, a, coaView, flag),
@@ -90,6 +93,7 @@ export function checkPosting(deps, a, b) {
     valid(b?.account) &&
       Number.isSafeInteger(b.amountPaise) &&
       b.amountPaise > 0 &&
+      (b.date === undefined || date(b.date)) &&
       b.dimensions &&
       typeof b.dimensions === "object" &&
       Object.entries(b.dimensions).every(
@@ -100,11 +104,18 @@ export function checkPosting(deps, a, b) {
     422,
     "Check the account, the amount and the dimensions",
   );
-  const { s, account } = open(deps, a, b.account),
+  const { s } = open(deps, a, b.account),
+    // A posting follows the revision in force on its own day.
+    day = b.date ?? today(deps),
+    {
+      values: account,
+      revision,
+      startsOn,
+    } = valuesOn(s, "ACCOUNT", b.account, day),
     given = Object.fromEntries(
       Object.entries(b.dimensions).filter(([, v]) => v !== ""),
     ),
-    set = kinds.DIMENSIONS.read(s, b.account),
+    set = valuesOn(s, "DIMENSIONS", b.account, day).values,
     projects = projectsFor(deps, a),
     project = projects.find((p) => p.code === given.PROJECT);
   check(!given.PROJECT || project, 422, "Choose a project you can open");
@@ -123,6 +134,7 @@ export function checkPosting(deps, a, b) {
       "Choose a cost centre of the project",
     );
   const reasons = [
+    ...(startsOn ? [b.account + " starts on " + startsOn] : []),
     ...(account.state === "ACTIVE" ? [] : [b.account + " is blocked"]),
     ...dimensions.flatMap(([key, name]) =>
       set[key] === "MANDATORY" && !given[key]
@@ -136,6 +148,8 @@ export function checkPosting(deps, a, b) {
     passes: !reasons.length,
     text: reasons.length ? "Blocked: " + reasons.join(", ") : "Passes",
     reasons,
+    date: day,
+    revision,
   };
 }
 // The masters change through a request only.

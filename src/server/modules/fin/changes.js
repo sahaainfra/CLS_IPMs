@@ -13,6 +13,7 @@ import {
 import { kinds } from "./kinds.js";
 import { finScope } from "./access.js";
 import { effectOf } from "./effect.js";
+import { checkStart, stamps } from "./revisions.js";
 // A finance master is never saved directly. A change request holds the old and
 // the new values of one or more records and goes through FIN_MASTER.
 const flag = "ff.mdm.p0605";
@@ -132,6 +133,7 @@ export function createChange(deps, a, b, key) {
       reference,
       title: valid(b.title) ? b.title.trim().slice(0, 200) : titleOf(items),
       reason: b.reason.trim(),
+      effective_from: checkStart(deps, s, b.effectiveFrom, items),
       filed_under: filed.code,
       state: "SUBMITTED",
     });
@@ -170,10 +172,19 @@ export function resubmitChange(deps, a, id, b, key) {
         s.save("fin_change_items", { deleted_at: instant(deps) }, old);
       saveItems(s, id, items);
     }
+    const edited = {};
     if (b?.reason !== undefined) {
       check(valid(b.reason), 422, "Give the reason");
-      s.save("fin_changes", { reason: b.reason.trim() }, r);
+      edited.reason = b.reason.trim();
     }
+    if (b?.effectiveFrom !== undefined)
+      edited.effective_from = checkStart(
+        deps,
+        s,
+        b.effectiveFrom,
+        itemRows(s, id).map(readItem),
+      );
+    if (Object.keys(edited).length) s.save("fin_changes", edited, r);
     workflow(deps).transition(
       a,
       instanceOf(deps, a, id),
@@ -225,6 +236,7 @@ const summary = (s, r) => {
     title: r.title,
     reason: r.reason,
     withdrawReason: r.withdraw_reason,
+    effectiveFrom: r.effective_from,
     state: r.state,
     label: changeStates[r.state],
     maker: s.person(r.created_by)?.name,
@@ -330,9 +342,18 @@ export const withFinance = (deps) => ({
           422,
           "Give the reason",
         );
-        if (d.status === "APPROVED")
-          for (const i of itemRows(s, r.id).map(readItem)) apply(s, i, i.after);
-        if (r.state !== d.status) s.save("fin_changes", { state: d.status }, r);
+        let dated = {};
+        if (d.status === "APPROVED") {
+          const rows = itemRows(s, r.id),
+            items = rows.map(readItem),
+            marks = stamps(deps, s, r, items);
+          for (const i of items) apply(s, i, i.after);
+          for (const [n, old] of rows.entries())
+            s.save("fin_change_items", marks.items[n], old);
+          dated = marks.change;
+        }
+        if (r.state !== d.status)
+          s.save("fin_changes", { ...dated, state: d.status }, r);
       },
     },
   },

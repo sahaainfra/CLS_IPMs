@@ -4,6 +4,8 @@ export const finText = (lang) => (key) => {
   if (lang !== "te") return key;
   const waits = /^Waits for Rev (\d+)$/.exec(key);
   if (waits) return "Rev " + waits[1] + " కోసం వేచి ఉంది";
+  const since = /^From (\d.+)$/.exec(key);
+  if (since) return since[1] + " నుంచి";
   const revision = /^Budget Rev (\d+) · Cost code mapping$/.exec(key);
   if (revision) return "బడ్జెట్ Rev " + revision[1] + " · ఖర్చు కోడ్ అనుసంధానం";
   const open = /^(FY .+) open$/.exec(key);
@@ -31,6 +33,8 @@ export const finText = (lang) => (key) => {
         .map((reason) => {
           const [, name, rule, code] =
             /^(.+) is (required|not allowed) on (\d+)$/.exec(reason) ?? [];
+          const [, own, from] = /^(\d+) starts on (.+)$/.exec(reason) ?? [];
+          if (own) return own + " " + fullDate(from) + " నుంచి అమలు";
           if (!name) return reason;
           return (
             code +

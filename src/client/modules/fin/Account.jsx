@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../../platform/api/client";
+import { todayIST } from "../../../shared/today";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { dimensions } from "../../../shared/finance";
 // Mandatory in navy, not allowed in red, and a grey word when all are optional.
@@ -76,7 +77,7 @@ function TestPosting({ row, t }) {
   const lists = { WBS: at?.wbs ?? [], COST_CENTRE: at?.costCentres ?? [] };
   async function submit(e) {
     e.preventDefault();
-    const { amount, ...values } = Object.fromEntries(
+    const { amount, date, ...values } = Object.fromEntries(
       new FormData(e.currentTarget),
     );
     lock(true);
@@ -90,6 +91,7 @@ function TestPosting({ row, t }) {
             account: row.code,
             amountPaise: Math.round(Number(amount) * 100),
             dimensions: values,
+            ...(date && { date }),
           },
         }),
       );
@@ -138,6 +140,10 @@ function TestPosting({ row, t }) {
           </label>
         ))}
         <label>
+          {t("Posting date")}
+          <input name="date" type="date" defaultValue={todayIST()} />
+        </label>
+        <label>
           {t("Amount in rupees")}
           <input
             name="amount"
@@ -157,6 +163,7 @@ function TestPosting({ row, t }) {
           className={"finAnswer " + (answer.passes ? "passes" : "blocked")}
         >
           {t(answer.text)}
+          {answer.revision !== null && " · Rev " + answer.revision}
         </p>
       )}
       <p className="muted">{t("This only checks the rules. Nothing posts.")}</p>

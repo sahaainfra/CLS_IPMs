@@ -1,6 +1,7 @@
 import { fieldLabels, showValue } from "../../../shared/finance";
 import { ChangeApproval } from "./ChangeApproval";
 import { SimilarCodes } from "./CostCodes";
+import { Revisions } from "./Revisions";
 import { fullDate } from "./words";
 // Old and new value of every field of a change request.
 export function ChangedFields({ changes, t, open = false }) {
@@ -45,18 +46,23 @@ const fieldsOf = (c) =>
     i.changes.map((x) => ({ key: i.key, kind: i.kind, ...x })),
   );
 // The requests that made or changed one record. An open one shows its approval.
-export function RecordChanges({ rows, t, language, reload }) {
-  if (!rows?.length) return null;
+export function RecordChanges({ rows = [], revisions, t, language, reload }) {
+  if (!rows.length && !revisions) return null;
   const open = rows.find((c) => ["SUBMITTED", "RETURNED"].includes(c.state));
   return (
     <section className="panel padBox stack finHistory">
-      <h2>{t("Changes")}</h2>
+      <h2>{t(revisions ? "Revisions" : "Changes")}</h2>
       {open && (
         <>
           <p>
             <b>{open.reference}</b> · {t(open.title)}
           </p>
           <p>{open.reason}</p>
+          {open.effectiveFrom && (
+            <p>
+              <b>{t("From " + fullDate(open.effectiveFrom))}</b>
+            </p>
+          )}
           <ChangedFields changes={fieldsOf(open)} t={t} open />
           <ChangeApproval
             key={open.id + open.version + open.state}
@@ -64,8 +70,13 @@ export function RecordChanges({ rows, t, language, reload }) {
           />
         </>
       )}
+      {revisions && <Revisions data={revisions} open={open} t={t} />}
       {rows
-        .filter((c) => c !== open)
+        .filter(
+          (c) =>
+            c !== open &&
+            !revisions?.revisions.some((r) => r.changeId === c.id),
+        )
         .map((c) => (
           <details key={c.id}>
             <summary>

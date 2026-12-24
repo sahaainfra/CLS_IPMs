@@ -11,10 +11,10 @@ export function RevisionBanner({
     return (
       <section className="panel padBox revLine">
         <div>
-          <strong>Revision mode · Rev 0 baseline</strong>
+          <strong>{t("Revision mode · Rev 0 baseline")}</strong>
           <p>
             {[
-              live && live.reference + " · " + revLabel(live) + " in force",
+              live && live.reference + " · " + revLabel(live) + t(" in force"),
               open &&
                 [
                   revLabel(open) + " · " + open.label,

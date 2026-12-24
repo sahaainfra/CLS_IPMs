@@ -15,6 +15,7 @@ import {
   noDirectChange,
   postingChoices,
 } from "./postings.js";
+import { masterRevisions } from "./revisions.js";
 import {
   gstSettings,
   listAccounts,
@@ -84,6 +85,11 @@ export const financeRoutes = [
   ],
   ["get", "/fin/gst-settings", (d, a) => gstSettings(d, a)],
   ["get", "/fin/posting-rules", (d, a) => listPostingRules(d, a)],
+  [
+    "get",
+    "/fin/masters/:type/:id/revisions",
+    (d, a, r) => masterRevisions(d, a, r.params.type, r.params.id),
+  ],
   ["get", "/fin/changes", (d, a, r) => listChanges(d, a, r.query)],
   ["get", "/fin/changes/:id", (d, a, r) => readChange(d, a, r.params.id)],
   [
