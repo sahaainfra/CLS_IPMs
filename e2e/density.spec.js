@@ -37,7 +37,7 @@ export async function dense(page, kind, layout) {
       const shown = (e) => e.checkVisibility() && e.clientWidth > 0;
       const problems = [
         ...document.querySelectorAll(
-          "button, .status, .chips > *, [role=tab], h1, h2,.pageTitle",
+          "button, .status, .chips > *, [role=tab], h1, h2,.pageTitle, .rmcEntry .phoneAction, .rmcEntry .phoneAction .chips",
         ),
       ]
         .filter((e) => shown(e) && e.scrollWidth > e.clientWidth)
@@ -292,11 +292,18 @@ test("full work list keeps its first screen usable", async ({ page }) => {
 
 // These cases use the authenticated navigation and records. Language changes
 // apply only to the browser response and never write the demo accounts.
-import { layoutGroups, layoutMetric } from "./layout-pages";
+import { layoutGroups, layoutMetric as metricB } from "./layout-pages";
+import { groupsC, addressC, metricC } from "./layout-c";
+const layoutMetric = (screen) =>
+  screen.suite === "LAY-C" ? metricC(screen) : metricB(screen);
 async function visitLayout(page, screen, lang, width, pending) {
   const { path, module, name, state } = screen;
   if (state === "error")
     await page.route("**/api/v1/hr/employees**", (r) =>
+      r.fulfill({ status: 503, json: { message: "Unavailable" } }),
+    );
+  if (state === "unavailable")
+    await page.route("**/api/v1/plant/equipment?*", (r) =>
       r.fulfill({ status: 503, json: { message: "Unavailable" } }),
     );
   const base = "/?layout=" + lang + width + (state ? name : "");
@@ -304,7 +311,9 @@ async function visitLayout(page, screen, lang, width, pending) {
     module === "auth"
       ? ""
       : "?project=all" + (state === "designation" ? "&tab=Designations" : "");
-  await page.goto(base + "#" + path + query);
+  const destination =
+    screen.suite === "LAY-C" ? await addressC(page, screen) : path + query;
+  await page.goto(base + "#" + destination);
   await page
     .locator(module === "auth" ? "main article" : ".frame .content")
     .waitFor();
@@ -317,7 +326,7 @@ async function visitLayout(page, screen, lang, width, pending) {
       .filter({ visible: true })
       .first()
       .waitFor({ timeout: 15000 });
-  else {
+  if (!selector || screen.suite === "LAY-C") {
     // A hash change can leave the preceding view painted until its successor loads.
     await expect
       .poll(
@@ -344,6 +353,18 @@ async function visitLayout(page, screen, lang, width, pending) {
     .waitFor({ state: "hidden" });
   if (state === "error")
     await page.locator(".staffPages [role=alert]").first().waitFor();
+  if (state === "filter-sheet" || state === "no-results") {
+    const list = root.locator(".masterList");
+    await list.locator(".workRow").first().waitFor();
+    if (state === "filter-sheet") {
+      await list.locator(".kitToolbar .sheetToggle").click();
+      await expect(list.locator("dialog[open] .typeStrip")).toBeVisible();
+    } else {
+      await list.getByRole("searchbox").fill("absent-machine-007");
+      await expect(list.locator(".workRow")).toHaveCount(0);
+      await expect(list.locator(".plantRows p")).toBeVisible();
+    }
+  }
   if (state === "empty") {
     await page.locator(".directoryRows article").first().waitFor();
     await page.locator(".kitToolbar input").fill("no-such-person-676767");
@@ -382,10 +403,15 @@ async function visitLayout(page, screen, lang, width, pending) {
       ),
   );
 }
-for (const [i, group] of layoutGroups.entries()) {
+for (const [i, group] of [...layoutGroups, ...groupsC].entries()) {
+  const suite = group[0].suite || "LAY-B";
+  const capture =
+    suite === "LAY-C" ? process.env.LAY_C_SHOTS : process.env.LAY_B_SHOTS;
+  const metrics =
+    suite === "LAY-C" ? process.env.LAY_C_METRICS : process.env.LAY_B_METRICS;
   const { module, user } = group[0];
   test(
-    "LAY-B " + module + " " + (i + 1) + " · " + group[0].name,
+    suite + " " + module + " " + (i + 1) + " · " + group[0].name,
     async ({ page }, info) => {
       test.setTimeout(300000);
       if (user) await signIn(page, user);
@@ -433,11 +459,21 @@ for (const [i, group] of layoutGroups.entries()) {
               screen.name + " " + lang + " " + width,
               async () => {
                 await visitLayout(page, screen, lang, width, pending);
+                if (suite === "LAY-C") {
+                  await expect(
+                    page.locator(".content .pageHeader:visible").first(),
+                    screen.path,
+                  ).toBeVisible();
+                  if (screen.state !== "unavailable")
+                    await expect(page.locator(".content")).not.toContainText(
+                      /Record or page unavailable|Access denied|Try again/,
+                    );
+                }
                 for (const layout of layouts) {
                   const result = await dense(page, screen, layout);
-                  if (process.env.LAY_B_SHOTS || process.env.LAY_B_METRICS)
+                  if (capture || metrics)
                     console.log(
-                      "LAY-B",
+                      suite,
                       JSON.stringify({
                         name: screen.name,
                         width,
@@ -446,15 +482,23 @@ for (const [i, group] of layoutGroups.entries()) {
                         ...result,
                       }),
                     );
-                  if (process.env.LAY_B_SHOTS)
+                  if (capture)
                     await page.screenshot({
                       path: [
-                        "audit-reports/fresh-ui/LAY-B",
+                        "audit-reports/fresh-ui/" + suite,
                         module,
                         [screen.name, width, lang, layout].join("-") + ".png",
                       ].join("/"),
                       animations: "disabled",
                     });
+                }
+                if (screen.state === "unavailable")
+                  await page.unroute("**/api/v1/plant/equipment?*");
+                if (screen.state === "filter-sheet") {
+                  await page.keyboard.press("Escape");
+                  await expect(
+                    page.locator(".masterList dialog[open]"),
+                  ).toHaveCount(0);
                 }
                 if (screen.state === "error")
                   await page.unroute("**/api/v1/hr/employees**");

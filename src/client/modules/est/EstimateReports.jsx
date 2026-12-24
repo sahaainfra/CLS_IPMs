@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { estimateEntries } from "../../../shared/reportSignOff";
 import { useState } from "react";
 import { FileSpreadsheet, FileText, PackageOpen } from "lucide-react";
@@ -88,7 +89,7 @@ async function fileFor(doc, type) {
 export default function EstimateReports(props) {
   return <ReportBrowser key={props.scope} {...props} />;
 }
-function ReportBrowser({ actor, scope }) {
+function ReportBrowser({ actor, scope, go }) {
   const t = estText(actor.language);
   const [period, setPeriod] = useState("month"),
     [estimateId, chooseEstimate] = useState(""),
@@ -216,12 +217,12 @@ function ReportBrowser({ actor, scope }) {
   }
   return (
     <section className="estPages estRecords stack estimateReports">
-      <div className="heading">
-        <h1>{t("Estimate reports")}</h1>
-        <span>
-          {data.from} – {data.to}
-        </span>
-      </div>
+      <PageHeader
+        t={t}
+        title={t("Estimate reports")}
+        parent={t("Estimates home")}
+        back={() => go("/est/home", "All", "", scope)}
+      />
       <div className="reportFilters">
         <label>
           {t("Period")}
@@ -291,6 +292,9 @@ function ReportBrowser({ actor, scope }) {
           </label>
         )}
       </div>
+      <small>
+        {data.from} – {data.to}
+      </small>
       <div className="reportTiles">
         {Object.entries({
           inProgress: "Estimates in progress",

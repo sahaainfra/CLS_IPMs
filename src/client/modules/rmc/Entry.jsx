@@ -150,7 +150,7 @@ export function Entry({ ctx, row, cancel }) {
         <h2>{t(row ? "Edit" : addTitle[key])}</h2>
         <button onClick={cancel}>{t("Cancel")}</button>
       </div>
-      <div className="rmcGrid">
+      <div className="fields">
         {!row && data.create.length > 1 ? (
           select(
             "projectId",
@@ -289,26 +289,24 @@ export function Entry({ ctx, row, cancel }) {
       )}
       {error && <strong role="alert">{t(error.message)}</strong>}
       <PhoneActionBar>
-        <div className="chips">
-          {!delivery && (
-            <button disabled={busy} onClick={() => run("draft")}>
-              {t("Save draft")}
-            </button>
-          )}
-          <button
-            className="primary"
-            disabled={busy}
-            onClick={() => run("send")}
-          >
-            {t(
-              site
-                ? "Send request"
-                : delivery
-                  ? "Make ticket"
-                  : "Submit for approval",
-            )}
+        {!delivery && (
+          <button disabled={busy} onClick={() => run("draft")}>
+            {t("Save draft")}
           </button>
-        </div>
+        )}
+        <button
+          className="primary"
+          disabled={busy}
+          onClick={() => run("send")}
+        >
+          {t(
+            site
+              ? "Send request"
+              : delivery
+                ? "Make ticket"
+                : "Submit for approval",
+          )}
+        </button>
       </PhoneActionBar>
     </section>
   );

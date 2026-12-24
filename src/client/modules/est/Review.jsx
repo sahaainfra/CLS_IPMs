@@ -203,7 +203,7 @@ export function Review({ data: d, t, go, bid, reload }) {
             </h2>
             <progress max={d.items.length} value={checks.length} />
             {d.items.map((k) => (
-              <div className="stack" key={k}>
+              <div className="reviewCheck" key={k}>
                 <label className="estCheck" key={k}>
                   <input
                     type="checkbox"

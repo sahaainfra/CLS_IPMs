@@ -35,7 +35,10 @@ everySize("Concrete control and site request", async (page, w) => {
   await rows.filter({ hasText: "Podium" }).click();
   await expect(plan).toContainText("6 loads");
   await expect(plan.getByText("Release to batching")).toHaveCount(0);
-  await page.locator(".rmcOps").getByText("Ask for concrete").click();
+  await page
+    .locator(".rmcOps")
+    .getByRole("button", { name: "Ask for concrete", exact: true })
+    .click();
   const form = page.locator(".rmcEntry");
   await expect(form).toContainText("Deepa S");
   await review(page, w, "093/ask", ".rmcEntry");

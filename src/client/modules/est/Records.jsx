@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { Cost } from "./Cost";
 import { Grid } from "./Grid";
 import { useState } from "react";
@@ -76,92 +77,36 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
     go("/est/" + path, "All", r.id, row.project, options);
   if (estimate && row.canEdit && route.tab === "edit")
     return <EstimateForm t={t} projects={data.projects} record={r} go={go} />;
+  const navigation = (
+    <div className="chips estTabs">
+      {tabs.map((label) => (
+        <button
+          key={label}
+          aria-pressed={tab === label}
+          onClick={() => move("estimate", { tab: label.toLowerCase() })}
+        >
+          {t(label)}
+        </button>
+      ))}
+    </div>
+  );
   return (
     <>
-      <div className="heading">
-        <h1>
-          {row.code} · {r.revision && "v" + r.revision + " · "}
-          {t(row.title)}
-        </h1>
-        <Status row={{ ...row, label: t(row.label) }} />
-      </div>
-      {estimate && (
-        <>
-          <StepBar steps={row.stepBar.steps.map(t)} current={row.stepBar.at} />
-          <details className="estimateMeta">
-            <summary>
-              {t("Items")} · {row.itemCount} · {t("Not priced")} ·{" "}
-              {row.unpriced}
-            </summary>
-            <Facts
-              pairs={[
-                [t("Project"), row.project],
-                [t("Basis date"), fmtDate(r.basis_day)],
-                [t("Region"), r.region],
-                [t("Items"), row.itemCount],
-                [t("Priced"), row.itemCount - row.unpriced],
-                [t("Out of date"), row.stale],
-              ]}
-            />
-            <div className="chips">
-              {[
-                "compare",
-                "resources",
-                "review",
-                "bid-price",
-                ...(row.canEdit ? ["import"] : []),
-              ].map(
-                (path, i) =>
-                  hasPath("/est/" + path) && (
-                    <button key={path} onClick={() => move(path)}>
-                      {t(
-                        [
-                          "Compare",
-                          "Resources",
-                          "Review",
-                          "Bid price",
-                          "Import Client BOQ",
-                        ][i],
-                      )}
-                    </button>
-                  ),
-              )}
-            </div>
-          </details>
-          <div className="chips estTabs">
-            {tabs.map((label) => (
-              <button
-                key={label}
-                aria-pressed={tab === label}
-                onClick={() => move("estimate", { tab: label.toLowerCase() })}
-              >
-                {t(label)}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-      {row.sellingPaise != null && (
-        <b>
-          {t("Selling value")} {money(row.sellingPaise)} · {t("Margin")}{" "}
-          {row.margin}%
-        </b>
-      )}
+      <PageHeader
+        t={t}
+        title={
+          <>
+            {row.code} · {r.revision && "v" + r.revision + " · "}
+            {t(row.title)}
+          </>
+        }
+        parent={t("Estimates")}
+        back={() => go("/est/estimates", "All", "", scope)}
+        icon={<Status row={{ ...row, label: t(row.label) }} />}
+      />
+      {estimate && (tab !== "Items" || (!route.id && filter)) && navigation}
       {estimate && tab === "Sections" && row.sellingPaise != null && (
         <ResourceBreakdown row={row} t={t} />
-      )}
-      {(!estimate || tab === "Items") && row.files && (
-        <details open={!estimate}>
-          <summary>{t("Site photos")}</summary>
-          <RecordFiles
-            actor={actor}
-            projectId={row.project}
-            entityType="est_document"
-            entityId={row.id}
-            language={actor.language}
-            canAttach={row.canPhoto}
-          />
-        </details>
       )}
       {estimate && tab !== "Items" ? (
         <section className="panel padBox stack">
@@ -210,7 +155,11 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
           )}
         </section>
       ) : estimate && (route.id || !filter) ? (
-        <Grid key={r.id + route.q} {...{ row, t, go, route, reload }} />
+        <Grid
+          navigation={navigation}
+          key={r.id + route.q}
+          {...{ row, t, go, route, reload }}
+        />
       ) : r.kind === "REVIEW" ? (
         <p>
           {r.month} · {t("Rate analyses")} {r.analyses}{" "}
@@ -274,6 +223,67 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
         </>
       )}
       {error}
+      {row.sellingPaise != null && (
+        <b>
+          {t("Selling value")} {money(row.sellingPaise)} · {t("Margin")}{" "}
+          {row.margin}%
+        </b>
+      )}
+      {estimate && (
+        <details className="estimateMeta">
+          <summary>
+            {t("Items")} · {row.itemCount} · {t("Not priced")} · {row.unpriced}
+          </summary>
+          <StepBar steps={row.stepBar.steps.map(t)} current={row.stepBar.at} />
+          <Facts
+            pairs={[
+              [t("Project"), row.project],
+              [t("Basis date"), fmtDate(r.basis_day)],
+              [t("Region"), r.region],
+              [t("Items"), row.itemCount],
+              [t("Priced"), row.itemCount - row.unpriced],
+              [t("Out of date"), row.stale],
+            ]}
+          />
+          <div className="chips">
+            {[
+              "compare",
+              "resources",
+              "review",
+              "bid-price",
+              ...(row.canEdit ? ["import"] : []),
+            ].map(
+              (path, i) =>
+                hasPath("/est/" + path) && (
+                  <button key={path} onClick={() => move(path)}>
+                    {t(
+                      [
+                        "Compare",
+                        "Resources",
+                        "Review",
+                        "Bid price",
+                        "Import Client BOQ",
+                      ][i],
+                    )}
+                  </button>
+                ),
+            )}
+          </div>
+        </details>
+      )}{" "}
+      {(!estimate || tab === "Items") && row.files && (
+        <details open={!estimate}>
+          <summary>{t("Site photos")}</summary>
+          <RecordFiles
+            actor={actor}
+            projectId={row.project}
+            entityType="est_document"
+            entityId={row.id}
+            language={actor.language}
+            canAttach={row.canPhoto}
+          />
+        </details>
+      )}
       {estimate &&
         actor.permissions.includes("est.estimate.create") &&
         actor.permissions.includes("est.estimate.edit") &&
@@ -342,29 +352,14 @@ export default function Records(props) {
   );
   return (
     <section className="estRecords estPages stack">
-      <div>
-        <button
-          onClick={() =>
-            go(
-              route.id || route.path === "/est/estimate/new"
-                ? "/est/estimates"
-                : "/est/home",
-              "All",
-              "",
-              scope,
-            )
-          }
-        >
-          ←{" "}
-          {t(
-            route.id || route.path === "/est/estimate/new"
-              ? "Estimates"
-              : "Estimates home",
-          )}
-        </button>
-      </div>
       {error ? (
         <>
+          <PageHeader
+            t={t}
+            title={t(filters[filter] || "Estimates")}
+            parent={t("Estimates home")}
+            back={() => go("/est/home", "All", "", scope)}
+          />
           <ApiState error={error} t={t} />
           <button onClick={() => retry(rev + 1)}>{t("Try again")}</button>
         </>

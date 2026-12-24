@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { api } from "../../platform/api/client";
@@ -137,14 +138,14 @@ export default function MachineRates({ actor, scope, go, hasPath }) {
   }
   return (
     <section className="plantRegister plantOps stack">
-      <div className="heading">
-        <h1>{t("Machine rates")}</h1>
-        <button onClick={() => go("/plant/owning-cost", "All", "", scope)}>
-          {t("Owning and Operating Cost")}
-        </button>
-      </div>
+      <PageHeader
+        t={t}
+        title={t("Machine rates")}
+        parent={t("Owning and Operating Cost")}
+        back={() => go("/plant/owning-cost", "All", "", scope)}
+      />
       {month && (
-        <div className="plantRateFilters panel padBox">
+        <div className="plantRateFilters machineRateFilters panel padBox">
           <label>
             {t("Period")}
             <select

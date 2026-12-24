@@ -1,3 +1,9 @@
+import {
+  PageHeader,
+  Toolbar,
+  usePhone,
+} from "../../platform/workdesk/PageHeader";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { counts, filterRows } from "../../platform/workdesk/workFilters";
 import { WorkList } from "../../platform/workdesk/WorkList";
@@ -106,38 +112,54 @@ export function EstimateList({
       t={t}
     />
   );
+  const phone = usePhone();
+  const create = hasPath("/est/estimate/new") && (
+    <button
+      className="primary"
+      aria-label={t("New estimate")}
+      onClick={() => go("/est/estimate/new", "All", "", scope)}
+    >
+      {phone ? <Plus size={18} /> : t("New estimate")}
+    </button>
+  );
   return (
     <>
-      <div className="heading">
-        <h1>{title}</h1>
-        {hasPath("/est/estimate/new") && (
-          <button
-            className="primary"
-            onClick={() => go("/est/estimate/new", "All", "", scope)}
-          >
-            {t("New estimate")}
-          </button>
-        )}
-      </div>
-      <div className="estSearch">
-        <input
-          type="search"
-          placeholder={t("Search estimates")}
-          aria-label={t("Search estimates")}
-          value={params.search || ""}
-          onChange={(e) => update({ search: e.target.value })}
-        />
-        <select
-          aria-label={t("Sort")}
-          value={params.sort || "code"}
-          onChange={(e) => update({ sort: e.target.value })}
-        >
-          <option value="code">{t("Number")}</option>
-          <option value="basis">{t("Basis date")}</option>
-        </select>
-      </div>
+      <PageHeader
+        t={t}
+        title={title}
+        parent={t("Estimates home")}
+        back={() => go("/est/home", "All", "", scope)}
+        primary={phone ? null : create}
+        icon={phone ? create : null}
+      />
       <div className="estSplit">
         <WorkList
+          renderTools={(tabs) => (
+            <Toolbar
+              tabs={tabs}
+              t={t}
+              active={params.sort === "basis"}
+              search={
+                <input
+                  type="search"
+                  placeholder={t("Search estimates")}
+                  aria-label={t("Search estimates")}
+                  value={params.search || ""}
+                  onChange={(e) => update({ search: e.target.value })}
+                />
+              }
+              filters={
+                <select
+                  aria-label={t("Sort")}
+                  value={params.sort || "code"}
+                  onChange={(e) => update({ sort: e.target.value })}
+                >
+                  <option value="code">{t("Number")}</option>
+                  <option value="basis">{t("Basis date")}</option>
+                </select>
+              }
+            />
+          )}
           dashboard={dashboard}
           rows={rows}
           chip={route.chip}

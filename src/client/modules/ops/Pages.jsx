@@ -152,7 +152,7 @@ function Raise({ data, send, t }) {
       }}
     >
       <b>{t("Raise an IT requisition")}</b>
-      <div className="tiles">
+      <div className="fields">
         <label>
           {t("Project")}
           <select

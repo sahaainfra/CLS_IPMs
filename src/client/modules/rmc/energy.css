@@ -9,7 +9,7 @@
 }
 .energyBar {
   display: flex;
-  border-radius: 8px;
+  border-radius: var(--corner);
   overflow: hidden;
   height: 12px;
 }
@@ -48,16 +48,16 @@
 .energyOption {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--section-gap);
 }
 .rmcOps input[type="checkbox"] {
-  width: 44px;
+  width: max(var(--touch), var(--control));
   accent-color: var(--brand-primary-text);
 }
 .energyOption button {
   text-align: left;
   flex: 1;
-  padding: 10px;
+  padding: var(--panel-inset);
 }
 .energyOption button:after {
   content: " ›";
@@ -69,7 +69,7 @@
   border-collapse: collapse;
 }
 .energyPreview :is(th, td) {
-  padding: 8px 4px;
+  padding: var(--panel-inset);
   overflow-wrap: anywhere;
   text-align: left;
   border-bottom: 1px solid var(--line);
@@ -93,7 +93,7 @@
   .energyPreview td {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: var(--section-gap);
   }
   .energyPreview td:before {
     content: attr(data-label);
@@ -105,8 +105,7 @@
 }
 .energyPreview a {
   display: flex;
-  min-width: 44px;
-  min-height: var(--control);
+
   align-items: center;
   justify-content: center;
 }

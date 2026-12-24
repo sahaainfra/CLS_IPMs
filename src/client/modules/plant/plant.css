@@ -27,7 +27,7 @@
   flex-wrap: wrap;
 }
 .plantLinks button {
-  flex: 1 1 8rem;
+  flex: 0 1 auto;
 }
 .plantRegister,
 .plantHome {
@@ -37,7 +37,6 @@
 .plantRegister button,
 .plantHome button {
   min-width: 0;
-  min-height: var(--control);
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: 1.3;
@@ -49,37 +48,9 @@
   .plantHome.folded .inlineDetail {
     display: none;
   }
-  .plantHome .worklist > .chips {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-  }
-  .plantHome .worklist > .chips button {
-    padding: 4px;
-    font-size: 0.8rem;
-  }
 }
-@media (min-width: 375px) and (max-width: 767px) {
-  .frame .plantHome .setupHome .stats {
-    gap: 4px;
-  }
-  .frame .plantHome .stats button {
-    padding: 6px 3px;
-    font-size: 0.77rem;
-  }
-  .plantHome .stats .chartKey {
-    display: none;
-  }
-}
-
 .plantHome .closeDetails summary {
   padding-inline: var(--panel-inset);
-}
-.frame .plantHome .updates .alertStrip button {
-  flex: 1 1 0;
-  padding: 4px;
-  font-size: 0.8rem;
-  text-align: center;
 }
 .plantHome .updates .closeDetails {
   padding: 0;
@@ -88,13 +59,12 @@
 .plantRegister .steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  font-size: 0.8rem;
+  gap: var(--section-gap);
   text-align: center;
 }
 .plantHome .steps li,
 .plantRegister .steps li {
-  padding: 6px 1px;
+  padding: var(--panel-inset);
 }
 @media (max-width: 767px) {
   .comfortable .plantHome .steps,
@@ -102,30 +72,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.frame .plantRegister .plantRows .workRow {
-  width: 100%;
-  margin: 0;
-  border: 0;
-  border-bottom: 1px solid var(--edge);
-  border-radius: 0;
-  flex-direction: row;
-  align-items: center;
-  min-height: var(--list-height);
-  padding: var(--section-gap) var(--panel-inset);
-}
-.frame .plantRows .workRow > span + span {
-  display: grid;
-  text-align: right;
-  gap: 2px;
-  max-width: 45%;
-}
 .plantRows .status {
   white-space: normal;
 }
 .plantOps :is(input, select, button, summary) {
   max-width: 100%;
-  min-width: 44px;
-  min-height: var(--control);
   white-space: normal;
 }
 .plantOps :is(input, select) {
@@ -141,22 +92,13 @@
 }
 .plantOps label {
   display: grid;
-  gap: 4px;
+  gap: var(--section-gap);
 }
-.plantFields,
-.plantFilters,
 .plantSplit {
   display: grid;
   gap: var(--section-gap);
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-}
-.plantFilters {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: end;
-}
-.plantFilters label {
-  grid-column: span 2;
 }
 .plantOps .phoneAction,
 .plantLinks {
@@ -166,7 +108,6 @@
 .plantOps .phoneAction button,
 .plantOps .plantSave button {
   flex: 1;
-  min-height: var(--main-action);
 }
 .plantOps .plantSave {
   gap: var(--section-gap);
@@ -176,7 +117,6 @@
   font-weight: 600;
 }
 .plantOps .detail dt {
-  font-size: 0.82rem;
   color: var(--muted);
 }
 .plantBoard {
@@ -188,7 +128,6 @@
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
-  font-size: 0.84rem;
 }
 .plantBoard :is(th, td) {
   padding: var(--section-gap);
@@ -226,11 +165,11 @@
   width: 100%;
   font-size: var(--detail-size);
   justify-content: space-between;
-  text-align:left;
+  text-align: left;
 }
 .plantBoard th button small {
-  flex:none;
-  color:var(--muted);
+  flex: none;
+  color: var(--muted);
 }
 @media (max-width: 1023px) {
   .plantHint,
@@ -241,14 +180,6 @@
 @media (min-width: 768px) {
   .plantOps .plantSave {
     display: flex;
-  }
-  .plantFilters {
-    grid-template-columns: minmax(0, 2fr) auto repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 900px) {
-  .plantFields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 1024px) {
@@ -280,7 +211,7 @@
 .frame .equipmentTabs button {
   flex: none;
   max-width: none;
-  border-radius: 2rem;
+  border-radius: var(--corner);
   padding-inline: var(--panel-inset);
 }
 .frame .equipmentTabs button[aria-pressed="true"] {
@@ -311,8 +242,6 @@
 .plantOps .plantLinks a {
   display: inline-flex;
   align-items: center;
-  min-height: var(--control);
-  min-width: 44px;
 }
 .equipmentFacts dl {
   display: grid;
@@ -345,7 +274,6 @@
   width: 100%;
 }
 .plantShift output {
-  min-height: 44px;
   display: flex;
   align-items: center;
   font-weight: 700;
@@ -358,7 +286,7 @@
 .plantMetric,
 .plantChain li {
   display: grid;
-  gap: 4px;
+  gap: var(--section-gap);
   min-width: 0;
   padding: var(--panel-inset);
   border: 1px solid var(--edge);
@@ -380,7 +308,7 @@
   list-style: none;
   padding: 0;
   display: grid;
-  gap: 4px;
+  gap: var(--section-gap);
   margin: 0;
 }
 .plantChain li {
@@ -396,7 +324,6 @@
 }
 .plantOps .plantLinks a,
 .plantOps summary {
-  min-height: var(--control);
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -415,7 +342,6 @@
 .plantMetric label:has(input[type="checkbox"]) {
   display: flex;
   align-items: center;
-  min-height: var(--control);
 }
 .plantMetric input[type="checkbox"] {
   width: 44px;
@@ -436,8 +362,19 @@
 }
 .plantRateFilters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: var(--section-gap);
+}
+.machineRateFilters {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 767px) {
+  .machineRateFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .machineRateFilters > label:first-child {
+    grid-column: 1 / -1;
+  }
 }
 .plantSplit > .detail {
   align-self: start;
@@ -449,7 +386,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: var(--section-gap);
 }
 .plantPhotos button svg {
   flex-shrink: 0;
@@ -469,23 +406,11 @@
   .plantOps.logReview > .plantFilters {
     display: none;
   }
-  .plantShift .plantFields label {
-    font-size: 0.875rem;
-  }
   .plantShift .plantFields :is(input, select) {
-    padding-inline: 6px;
+    padding-inline: var(--panel-inset);
   }
   .plantChain li {
     padding: var(--section-gap);
-  }
-  .plantRateFilters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .plantRateFilters label:first-child {
-    grid-column: 1/-1;
-  }
-  .comfortable .plantRateFilters {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 .rentCards {
@@ -501,13 +426,11 @@
 }
 .rentDraft summary,
 .plantRegister .detail summary {
-  min-height: var(--control);
   cursor: pointer;
   line-height: 1.5;
   padding-block: var(--section-gap);
 }
 .rentDraft .plantRateFilters input {
-  min-height: var(--control);
   min-width: 0;
   width: 100%;
 }
@@ -523,7 +446,6 @@
 }
 .reportStats strong {
   display: block;
-  font-size: 1.35rem;
 }
 .reportGroup button {
   width: 100%;
@@ -541,7 +463,6 @@
 }
 .reportGroup h2,
 .reportChart h2 {
-  font-size: 1rem;
   margin: 0;
 }
 .reportChart > div {
@@ -581,48 +502,76 @@
 .rentDraft h3 {
   margin: 0;
 }
-.frame .plantHome .setupHome > .stats button {
+.frame .content .plantHome .setupHome > .stats button:has(.machineBadge) {
   position: relative;
-  padding-inline-end: 50px;
+  padding-inline-end: var(--main-action);
 }
-.frame .plantHome .setupHome > .stats button .machineBadge {
+.plantHome .setupHome > .stats button .machineBadge {
   position: absolute;
-  top: 5px;
-  right: 0;
 }
 .plantHome .stats .chartKey .machineBadge,
 .plantHome .stats small .machineBadge {
   display: none;
 }
-@media (max-width: 950px) {
-  .frame .plantHome .setupHome > .stats button {
-    padding: 36px 5px 5px;
-  }
-  .frame .plantHome .setupHome > .stats button .machineBadge {
-    width: 30px;
-    height: 30px;
-  }
-  .frame .plantHome .workRow .machineBadge {
-    width: 38px;
-    height: 38px;
-  }
-}
-.typeStrip {
+.frame .plantOps .typeStrip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(142px, 100%), 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--section-gap);
+}
+@media (min-width: 1024px) {
+  .frame .plantOps .plantSplit:not(.chosen) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .frame .plantOps .plantRows .workRow > span + span:not(.status) {
+    flex-basis: auto;
+    flex-wrap: nowrap;
+  }
 }
 .frame .typeStrip button {
+  flex: none;
   display: flex;
-  justify-content: start;
   align-items: center;
-  text-align: left;
-  padding: 6px;
-  line-height: 1.18;
+  gap: var(--section-gap);
 }
-.typeStrip small {
-  display: block;
+.typeName {
   color: var(--muted);
+  font-size: var(--detail-size);
+}
+.plantOps .plantFilters {
+  display: block;
+  margin: 0;
+}
+.plantOps .kitToolbar > button {
+  flex: none;
+}
+.plantOps .kitToolbar label {
+  display: flex;
+  align-items: center;
+}
+.plantOps .kitToolbar > input {
+  width: auto;
+}
+.frame .content .plantRows .workRow > span:first-child:has(.machineBadge) {
+  display: grid;
+  position: relative;
+  align-content: center;
+  padding-inline-start: calc(var(--control) + var(--section-gap));
+  gap: 0;
+  min-height: var(--control);
+}
+.frame .content .plantRows .workRow .machineBadge {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--control);
+  height: var(--control);
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .plantOps .kitToolbar .sheetContents label {
+    display: grid;
+  }
 }
 .frame .typeStrip button[aria-pressed="true"] {
   background: var(--brand-primary-tint);
@@ -647,7 +596,7 @@
   flex-wrap: wrap;
   background: var(--brand-primary-tint);
   padding: var(--panel-inset);
-  gap: 6px;
+  gap: var(--section-gap);
 }
 .masterList summary {
   cursor: pointer;
@@ -659,14 +608,18 @@
 .plantOps .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--section-gap);
 }
 .machineSplit .plantFields,
 .machineSplit .equipmentFacts {
   grid-template-columns: minmax(0, 1fr);
 }
-.machineSplit .masterList .workRow {
-  flex-wrap: wrap;
+.frame .content .machineSplit .masterList .workRow > span + span:not(.status) {
+  display: grid;
+  flex-basis: 38%;
+  gap: var(--section-gap);
+  align-content: center;
+  justify-items: end;
 }
 @media (max-width: 1023px) {
   .machineSplit {
@@ -676,29 +629,16 @@
     display: none;
   }
 }
-@media (max-width: 600px) {
-  .frame .typeStrip {
-    display: flex;
-    max-width: 100%;
-    overflow: auto;
-    scroll-snap-type: x proximity;
-  }
-  .frame .typeStrip button {
-    min-width: 135px;
-    scroll-snap-align: start;
-  }
-}
 .paperTable {
   min-width: 0;
   overflow: auto;
 }
 .paperTable table {
   width: 100%;
-  font-size: 0.81rem;
   border-collapse: collapse;
 }
 .paperTable :is(td, th) {
-  padding: 6px;
+  padding: var(--panel-inset);
   min-width: 66px;
   text-align: left;
   border-bottom: 1px solid var(--line);
@@ -723,7 +663,7 @@
   .paperTable td {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    gap: var(--section-gap);
   }
   .paperTable td::before {
     content: attr(data-label);

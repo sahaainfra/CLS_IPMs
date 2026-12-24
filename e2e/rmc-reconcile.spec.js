@@ -28,9 +28,12 @@ everySize("Material reconciliation", async (page, w) => {
   await rows.first().click();
   await expect(root.locator(".rmcDetail")).toContainText("473");
   await review(page, w, "095/gap", ".rmcDetail");
+  const filters = root.locator(".kitToolbar .sheetToggle");
+  if (w < 768) await filters.click();
   await root.getByLabel("Plant", { exact: true }).selectOption({ index: 1 });
   await expect(cement).toContainText("+2.5%");
   await root.getByLabel("Period").selectOption("week");
+  if (w < 768) await page.keyboard.press("Escape");
   await expect(root).toContainText("2026-12-14");
   if (w === 1280)
     for (const [label, ext] of [
@@ -46,7 +49,9 @@ everySize("Material reconciliation", async (page, w) => {
       if (process.env.RMC94_SHOTS)
         await file.saveAs("/workspace/scratch/95/materials." + ext);
     }
+  if (w < 768) await filters.click();
   await root.getByLabel("Period").selectOption("month");
+  if (w < 768) await page.keyboard.press("Escape");
   await expect(root).toContainText("2026-12-01");
   await root.getByText("By day", { exact: true }).click();
   await expect(rows).toHaveCount(1);

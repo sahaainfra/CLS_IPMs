@@ -1,3 +1,9 @@
+import {
+  PageHeader,
+  Toolbar,
+  usePhone,
+} from "../../platform/workdesk/PageHeader";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { machineTypes } from "../../../shared/machineTypes";
 import { MachineBadge } from "../../platform/design/MachineBadge";
@@ -18,6 +24,7 @@ import { PlanList } from "./Plans";
 
 export function Master({ props, t, asset, pending, create }) {
   const { scope, actor, go, hasPath, route } = props;
+  const phone = usePhone();
   const [filter, set] = useState("All"),
     [type, pick] = useState(""),
     [q, search] = useState("");
@@ -33,7 +40,13 @@ export function Master({ props, t, asset, pending, create }) {
   const list = () => go("/plant/equipment", "All", "", scope);
   if (error)
     return (
-      <section className="plantRegister">
+      <section className="plantRegister stack">
+        <PageHeader
+          title={t(create ? "New machine" : "Machine Master")}
+          t={t}
+          parent={t("Machinery")}
+          back={() => go("/plant/home", "All", "", scope)}
+        />
         <ApiState error={error} t={t} />
         <button onClick={() => retry(attempt + 1)}>{t("Try again")}</button>
       </section>
@@ -60,78 +73,102 @@ export function Master({ props, t, asset, pending, create }) {
   if (create)
     return (
       <section className="plantRegister plantOps stack">
-        <div className="heading">
-          <h1>{t("New machine")}</h1>
-          <button onClick={list}>{t("Machine Master")}</button>
-        </div>
+        <PageHeader
+          t={t}
+          title={t("New machine")}
+          parent={t("Machine Master")}
+          back={list}
+        />
         <NewMachine {...{ actor, t, data, list }} />
       </section>
     );
+  const newMachine = access && (
+    <button
+      className="primary"
+      aria-label={t("New machine")}
+      onClick={() => go("/plant/equipment/new", "All", "", scope)}
+    >
+      {phone ? <Plus size={18} /> : t("New machine")}
+    </button>
+  );
   const open = (m) => go("/plant/equipment", "All", m.id, m.projectId);
   return (
     <div className={asset ? "machineSplit" : ""}>
       <section className="plantRegister plantOps stack masterList">
-        <div className="heading">
-          <div>
-            {asset ? (
-              <h2>{t("Machine Master")}</h2>
-            ) : (
-              <h1>{t("Machine Master")}</h1>
-            )}
-            <small>
-              {t("Every machine with its code, papers and service plan")}
-            </small>
+        {asset ? (
+          <div className="heading">
+            <h2>{t("Machine Master")}</h2>
+            {newMachine}
           </div>
-          {access && (
-            <button
-              className="primary"
-              onClick={() => go("/plant/equipment/new", "All", "", scope)}
-            >
-              {t("New machine")}
-            </button>
-          )}
-        </div>
-        {access && <ImportList {...{ data, t }} />}
-        <div className="typeStrip">
-          {Object.entries(machineTypes).map(([machineType, name]) => (
-            <button
-              key={machineType}
-              aria-pressed={type === machineType}
-              onClick={() => pick(type === machineType ? "" : machineType)}
-            >
-              <MachineBadge size={32} machine={{ machineType }} />
-              <span>
-                <b>
-                  {machineType} ·{" "}
-                  {rows.filter((r) => r.machineType === machineType).length}
-                </b>
-                <small>{t(name)}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-        <input
-          type="search"
-          aria-label={t("Search machines")}
-          placeholder={t("Search machines")}
-          value={q}
-          onChange={(e) => search(e.target.value)}
-        />
-        <div className="chips">
-          {["All", "Own", "Hired", "Papers due"].map((k) => (
-            <button
-              key={k}
-              aria-pressed={filter === k}
-              onClick={() => {
-                set(k);
-                if (k === "All") pick("");
-              }}
-            >
-              {t(k)}
-            </button>
-          ))}
-        </div>
-        <div className="plantRows panel">
+        ) : (
+          <PageHeader
+            t={t}
+            back={() => go("/plant/home")}
+            title={t("Machine Master")}
+            parent={t("Machinery")}
+            icon={phone ? newMachine : null}
+            primary={phone ? null : newMachine}
+          />
+        )}
+        <Toolbar
+          t={t}
+          search={
+            <input
+              type="search"
+              aria-label={t("Search machines")}
+              placeholder={t("Search machines")}
+              value={q}
+              onChange={(e) => search(e.target.value)}
+            />
+          }
+          active={filter !== "All" || !!type}
+          filterSheet
+          filters={
+            <>
+              <div className="chips">
+                {["All", "Own", "Hired", "Papers due"].map((k) => (
+                  <button
+                    key={k}
+                    aria-pressed={filter === k}
+                    onClick={() => {
+                      set(k);
+                      if (k === "All") pick("");
+                    }}
+                  >
+                    {t(k)}
+                  </button>
+                ))}
+              </div>
+
+              <div className="typeStrip">
+                {Object.entries(machineTypes).map(([machineType, name]) => (
+                  <button
+                    key={machineType}
+                    title={t(name)}
+                    aria-pressed={type === machineType}
+                    onClick={() =>
+                      pick(type === machineType ? "" : machineType)
+                    }
+                  >
+                    <MachineBadge size={20} machine={{ machineType }} />
+                    <span>
+                      <b>
+                        {machineType} ·{" "}
+                        {
+                          rows.filter((r) => r.machineType === machineType)
+                            .length
+                        }
+                      </b>
+                      <span className="typeName"> {t(name)}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {access && <ImportList {...{ data, t }} />}
+            </>
+          }
+        />{" "}
+        <div className="plantRows panel worklist">
           {!subset.length && (
             <p className="padBox">{t("No matching records")}</p>
           )}
@@ -403,7 +440,7 @@ function NewMachine({ actor, t, data, list }) {
         <div key={classId} className="stack">
           <div className="panel padBox stack">
             <h2>2 · {t("Details")}</h2>
-            <div className="plantFields">
+            <div className="plantFields fields">
               {field("fleetNo", "Fleet number", "text", true)}
               {[
                 "Make",
@@ -489,7 +526,7 @@ function NewMachine({ actor, t, data, list }) {
                   </div>
                 </div>
                 {Object.hasOwn(papers, k) && (
-                  <div className="plantFields">
+                  <div className="plantFields fields">
                     {capture((f) => set({ ...papers, [k]: f }))}
                     <small>{papers[k]?.file.name}</small>
                     {field(k + "Number", "Document number", "text", true)}

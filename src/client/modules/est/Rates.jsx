@@ -1,3 +1,4 @@
+import { PageHeader, Toolbar } from "../../platform/workdesk/PageHeader";
 import { Defaults } from "./Defaults";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -59,55 +60,224 @@ export default function Rates({ actor, scope, route, go, hasPath }) {
   const chosen = rows.find((r) => r.id === selected);
   return (
     <section className="rmcRegister estRecords estPages stack">
-      <div className="heading">
-        <h1>{t("Rates for analysis")}</h1>
-        <select
-          aria-label={t("Project")}
-          value={scope}
-          onChange={(e) => open(tab, e.target.value)}
-        >
-          <option value="all">{t("Both")}</option>
-          {data.projects.map((p) => (
-            <option key={p.code} value={p.code}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      {actor.permissions.includes("est.settings.edit") &&
-        data.projects.length > 0 && (
-          <Defaults
-            project={scope === "all" ? data.projects[0].code : scope}
-            t={t}
-          />
-        )}
-      <nav className="priceTiles">
-        {Object.entries(rateTabs).map(([key, name]) => {
-          const a = list(key);
-          return (
-            <button
-              key={key}
-              aria-pressed={key === tab}
-              onClick={() => open(key)}
-            >
-              <b>
-                {t(name)} · {a.length}
-              </b>
-              <small>
-                {key === "materials"
-                  ? a.filter((r) => r.gst != null).length +
-                    " / " +
-                    a.length +
-                    " GST"
-                  : a
-                      .map((x) => x.wageDate || x.currentMonth || x.month)
-                      .sort()
-                      .at(-1)}
-              </small>
-            </button>
-          );
-        })}
-      </nav>
+      <PageHeader
+        t={t}
+        title={t("Rates for analysis")}
+        parent={t("Estimates home")}
+        back={() => go("/est/home", "All", "", scope)}
+      />
+      <Toolbar
+        t={t}
+        search={
+          <nav className="priceTiles chips estTabs">
+            {Object.entries(rateTabs).map(([key, name]) => {
+              const a = list(key);
+              return (
+                <button
+                  key={key}
+                  aria-pressed={key === tab}
+                  onClick={() => open(key)}
+                >
+                  <b>
+                    {t(name)} · {a.length}
+                  </b>
+                  <small>
+                    {key === "materials"
+                      ? a.filter((r) => r.gst != null).length +
+                        " / " +
+                        a.length +
+                        " GST"
+                      : a
+                          .map((x) => x.wageDate || x.currentMonth || x.month)
+                          .sort()
+                          .at(-1)}
+                  </small>
+                </button>
+              );
+            })}
+          </nav>
+        }
+        filters={
+          <select
+            aria-label={t("Project")}
+            value={scope}
+            onChange={(e) => open(tab, e.target.value)}
+          >
+            <option value="all">{t("Both")}</option>
+            {data.projects.map((p) => (
+              <option key={p.code} value={p.code}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        }
+      />{" "}
+      {write.error}
+      {rows.length === 0 && <p>{t("No matching records")}</p>}
+      {!!rows.length && (
+        <div className="panel priceTable rateTable">
+          <table data-no-cards="" aria-label={t("Rates for analysis")}>
+            <thead>
+              <tr>
+                <th>{t("Items")}</th>
+                <th>{t("Project")}</th>
+                <th>{t("Rates")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows
+                .slice()
+                .sort(
+                  (a, b) =>
+                    Number(b.id === selected) - Number(a.id === selected),
+                )
+                .map((r) => (
+                  <tr key={r.id}>
+                    <td className="priceItem">
+                      <details open={selected === r.id}>
+                        <summary>
+                          <b>
+                            {r.code} · {r.name}
+                          </b>
+                        </summary>
+                        <div className="stack padBox">
+                          {" "}
+                          {r.missingItem && hasPath("/admin/items/new") && (
+                            <button
+                              onClick={() =>
+                                go("/admin/items/new", "All", "", r.projectId)
+                              }
+                            >
+                              {t("New item")}
+                            </button>
+                          )}
+                          {tab === "materials" && (
+                            <>
+                              {r.gst != null && (
+                                <span>
+                                  HSN {r.hsn || "—"} · GST {r.gst}% ·{" "}
+                                  {rupees(r.gross)} · CGST{" "}
+                                  {rupees(r.local.cgst)} + SGST{" "}
+                                  {rupees(r.local.sgst)} / IGST{" "}
+                                  {rupees(r.interstate.igst)}
+                                </span>
+                              )}
+                              {r.ratePaise != null &&
+                                (!r.hsn || r.gst == null) && (
+                                  <button
+                                    onClick={() =>
+                                      go(
+                                        "/admin/items",
+                                        "All",
+                                        "",
+                                        r.projectId,
+                                        { q: r.code },
+                                      )
+                                    }
+                                  >
+                                    {t(
+                                      r.gst == null
+                                        ? "No GST set"
+                                        : "HSN missing",
+                                    )}{" "}
+                                    · {t("Item Master")}
+                                  </button>
+                                )}
+                            </>
+                          )}
+                          {tab === "plant" && (
+                            <>
+                              <small>{t("Own plant · No GST")}</small>
+                              {Object.entries(r.perM3 || {}).map(([k, v]) => (
+                                <div className="estLine" key={k}>
+                                  <span>
+                                    {t(k)}{" "}
+                                    <progress value={v} max={r.current} />
+                                  </span>
+                                  <b>{rupees(v)}</b>
+                                </div>
+                              ))}
+                            </>
+                          )}
+                          {tab === "labour" && (
+                            <span>
+                              {r.hr
+                                ? r.minimum
+                                  ? t("Minimum") +
+                                    " " +
+                                    rupees(r.minimum) +
+                                    " · " +
+                                    r.skill +
+                                    " · " +
+                                    r.wageDate
+                                  : "—"
+                                : t("Ask HR for wage rates")}
+                            </span>
+                          )}
+                          {r.current != null && (
+                            <p>
+                              {r.currentMonth} · {rupees(r.current)}{" "}
+                              {r.changed && (
+                                <b>
+                                  {t("Changed")} · {rupees(r.diff)} ·{" "}
+                                  {r.analyses} {t("Rate analyses")}
+                                </b>
+                              )}
+                            </p>
+                          )}
+                          {r.canEdit ? (
+                            <div className="chips" onFocus={() => choose(r.id)}>
+                              <button
+                                disabled={write.busy}
+                                onClick={() => send(r)}
+                              >
+                                {t(
+                                  tab === "machines"
+                                    ? "Update library rate"
+                                    : "Put in rate library",
+                                )}
+                              </button>
+                              {r.minimum && (
+                                <button onClick={() => send(r, "minimum")}>
+                                  {t("Minimum")}
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            r.changed && t("Ask the estimator")
+                          )}
+                        </div>
+                      </details>
+                    </td>
+                    <td className="priceSource">
+                      {" "}
+                      <small>
+                        {r.projectId} · {r.level} · {sourceOf(r).label} ·{" "}
+                        {r.effective} · {t(ageWord(r.ageDays))} ·{" "}
+                        {t(r.unpublished ? "Not in library" : "In library")}
+                      </small>
+                    </td>
+                    <td className="priceValue">
+                      <b>
+                        {r.ratePaise ? rupees(r.ratePaise) : "—"} / {r.unit}
+                      </b>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th colSpan={2}>
+                  {t(rateTabs[tab])} · {rows.length} {t("Items")}
+                </th>
+                <td>
+                  {t("Checks")} · {checks.length}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      )}
       {period && rows.length > 0 && (
         <b className="priceNote">
           {t("Plant cost received")} · {period} ·{" "}
@@ -143,113 +313,13 @@ export default function Rates({ actor, scope, route, go, hasPath }) {
           </button>
         ))}
       </details>
-      {write.error}
-      {rows.length === 0 && <p>{t("No matching records")}</p>}
-      {rows
-        .slice()
-        .sort((a, b) => Number(b.id === selected) - Number(a.id === selected))
-        .map((r) => (
-          <article className="panel padBox stack" key={r.id}>
-            <div className="estLine">
-              <b>
-                {r.code} · {r.name}
-              </b>
-              <b>
-                {r.ratePaise ? rupees(r.ratePaise) : "—"} / {r.unit}
-              </b>
-            </div>
-            <small>
-              {r.projectId} · {r.level} · {sourceOf(r).label} · {r.effective} ·{" "}
-              {t(ageWord(r.ageDays))} ·{" "}
-              {t(r.unpublished ? "Not in library" : "In library")}
-            </small>
-            {r.missingItem && hasPath("/admin/items/new") && (
-              <button
-                onClick={() => go("/admin/items/new", "All", "", r.projectId)}
-              >
-                {t("New item")}
-              </button>
-            )}
-            {tab === "materials" && (
-              <>
-                {r.gst != null && (
-                  <span>
-                    HSN {r.hsn || "—"} · GST {r.gst}% · {rupees(r.gross)} · CGST{" "}
-                    {rupees(r.local.cgst)} + SGST {rupees(r.local.sgst)} / IGST{" "}
-                    {rupees(r.interstate.igst)}
-                  </span>
-                )}
-                {r.ratePaise != null && (!r.hsn || r.gst == null) && (
-                  <button
-                    onClick={() =>
-                      go("/admin/items", "All", "", r.projectId, { q: r.code })
-                    }
-                  >
-                    {t(r.gst == null ? "No GST set" : "HSN missing")} ·{" "}
-                    {t("Item Master")}
-                  </button>
-                )}
-              </>
-            )}
-            {tab === "plant" && (
-              <>
-                <small>{t("Own plant · No GST")}</small>
-                {Object.entries(r.perM3 || {}).map(([k, v]) => (
-                  <div className="estLine" key={k}>
-                    <span>
-                      {t(k)} <progress value={v} max={r.current} />
-                    </span>
-                    <b>{rupees(v)}</b>
-                  </div>
-                ))}
-              </>
-            )}
-            {tab === "labour" && (
-              <span>
-                {r.hr
-                  ? r.minimum
-                    ? t("Minimum") +
-                      " " +
-                      rupees(r.minimum) +
-                      " · " +
-                      r.skill +
-                      " · " +
-                      r.wageDate
-                    : "—"
-                  : t("Ask HR for wage rates")}
-              </span>
-            )}
-            {r.current != null && (
-              <p>
-                {r.currentMonth} · {rupees(r.current)}{" "}
-                {r.changed && (
-                  <b>
-                    {t("Changed")} · {rupees(r.diff)} · {r.analyses}{" "}
-                    {t("Rate analyses")}
-                  </b>
-                )}
-              </p>
-            )}
-            {r.canEdit ? (
-              <div className="chips" onFocus={() => choose(r.id)}>
-                <button disabled={write.busy} onClick={() => send(r)}>
-                  {t(
-                    tab === "machines"
-                      ? "Update library rate"
-                      : "Put in rate library",
-                  )}
-                </button>
-                {r.minimum && (
-                  <button onClick={() => send(r, "minimum")}>
-                    {t("Minimum")}
-                  </button>
-                )}
-              </div>
-            ) : (
-              r.changed && t("Ask the estimator")
-            )}
-          </article>
-        ))}
+      {actor.permissions.includes("est.settings.edit") &&
+        data.projects.length > 0 && (
+          <Defaults
+            project={scope === "all" ? data.projects[0].code : scope}
+            t={t}
+          />
+        )}
       {tab === "materials" && (
         <small>
           {t("Input credit excludes GST from cost. Confirm with tax adviser.")}

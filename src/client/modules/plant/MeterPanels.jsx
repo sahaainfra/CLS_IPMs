@@ -212,7 +212,7 @@ export function FuelPanels({
         <details>
           <summary>{t("Date range")}</summary>
           <form
-            className="plantFields"
+            className="plantFields fields"
             onSubmit={(e) => {
               e.preventDefault();
               change(Object.fromEntries(new FormData(e.currentTarget)));

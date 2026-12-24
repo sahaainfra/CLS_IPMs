@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
@@ -227,28 +228,14 @@ export default function Reports({ scope, actor, go }) {
   const groups = [...new Set(m?.reports.map((r) => r.group))];
   return (
     <section className="plantRegister plantOps stack machineryReports">
-      <div className="heading">
-        <h1>{t("Machinery reports")}</h1>
-        <button onClick={() => go("/plant/home", "All", "", scope)}>
-          {t("Machinery")}
-        </button>
-      </div>
+      <PageHeader
+        t={t}
+        title={t("Machinery reports")}
+        parent={t("Machinery")}
+        back={() => go("/plant/home", "All", "", scope)}
+      />
       {initial.data && (
         <div className="plantRateFilters panel padBox">
-          <label>
-            {t("Project")}
-            <select
-              value={scope}
-              onChange={(e) => go("/plant/reports", "All", "", e.target.value)}
-            >
-              <option value="all">{t("All")}</option>
-              {initial.data.projects.map((p) => (
-                <option key={p.code} value={p.code}>
-                  {p.code}
-                </option>
-              ))}
-            </select>
-          </label>
           <label>
             {t("Period")}
             <select value={period} onChange={(e) => choose(e.target.value)}>

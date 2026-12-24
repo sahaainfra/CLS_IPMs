@@ -4,7 +4,6 @@
   max-width: 100%;
 }
 .frame .estimateReports .reportSwitch button {
-  min-height: var(--control);
   padding-inline: var(--panel-inset);
 }
 .estimateReports .reportActions,
@@ -12,7 +11,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--section-gap);
 }
 .estimateReports .reportFilters,
 .estimateReports .reportTiles,
@@ -33,18 +32,15 @@
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
-  gap: 4px;
+  gap: var(--section-gap);
 }
 .estimateReports .reportFilters select {
   width: 100%;
   min-width: 0;
 }
-.estimateReports :is(select, button, summary, .reportCheck) {
-  min-height: var(--control);
-}
 .estimateReports .reportCheck {
   cursor: pointer;
-  min-width: 44px;
+
   flex-direction: row;
 }
 .estimateReports .reportCheck input {
@@ -58,14 +54,13 @@
   flex-direction: column;
   align-items: flex-start;
   padding: var(--panel-inset);
-  gap: 6px;
+  gap: var(--section-gap);
   white-space: normal;
   text-align: left;
   line-height: 1.35;
   height: auto;
 }
 .estimateReports .reportTiles strong {
-  font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
 }
 .estimateReports .reportWorkspace {
@@ -75,11 +70,11 @@
   cursor: pointer;
   font-weight: 650;
   line-height: 1.5;
-  padding-block: 1px;
+  padding-block: var(--panel-inset);
 }
 .estimateReports .reportCard {
   border-top: 1px solid var(--line);
-  padding-block: 8px;
+  padding-block: var(--panel-inset);
 }
 .estimateReports .pickReport {
   width: 100%;
@@ -97,8 +92,8 @@
   margin-top: var(--section-gap);
 }
 .estimateReports .reportActions button {
-  padding-inline: 8px;
-  gap: 4px;
+  padding-inline: var(--panel-inset);
+  gap: var(--section-gap);
 }
 .estimateReports #estimatePreview {
   scroll-margin-top: 100px;
@@ -115,10 +110,9 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   width: 100%;
-  font-size: 0.9rem;
 }
 .estimateReports .reportScroll :is(th, td) {
-  padding: var(--section-gap) 5px;
+  padding: var(--section-gap);
 }
 .estimateReports .reportScroll tfoot {
   font-weight: 700;
@@ -133,7 +127,7 @@
   .estimateReports .reportTiles,
   .estimateReports .reportFilters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: var(--section-gap);
   }
 }
 @media (max-width: 767px) {

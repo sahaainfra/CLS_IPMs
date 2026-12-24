@@ -91,26 +91,20 @@ export function Board({ ctx, plantId }) {
     </section>
   );
 }
-export function Scan({ ctx }) {
+export function Scan({ ctx, close }) {
   const { scope, t, open } = ctx;
-  const [visible, set] = useState(false);
   return (
-    <div>
-      <button onClick={() => set(!visible)}>{t("Scan · Photo")}</button>
-      {visible && (
-        <CodeScanner
-          t={t}
-          receive={async (code) => {
-            const r = await api("rmc/tickets/by-code", {
-              project: scope,
-              query: { code: code.trim() },
-            });
-            set(false);
-            open(r.id, {}, r.projectId);
-          }}
-        />
-      )}
-    </div>
+    <CodeScanner
+      t={t}
+      receive={async (code) => {
+        const r = await api("rmc/tickets/by-code", {
+          project: scope,
+          query: { code: code.trim() },
+        });
+        close();
+        open(r.id, {}, r.projectId);
+      }}
+    />
   );
 }
 export function Receipt({ ctx, row: server }) {
@@ -255,7 +249,7 @@ export function Receipt({ ctx, row: server }) {
               button("UNLOAD_START", "Start unloading")}
             {row.lane === 3 && button("UNLOAD_END", "Finish unloading")}
           </div>
-          <div className="rmcGrid">
+          <div className="fields">
             {Object.entries({
               slump: "Slump (mm)",
               cubes: "Cubes cast",
@@ -288,7 +282,7 @@ export function Receipt({ ctx, row: server }) {
               m³
             </b>
           )}
-          <div className="rmcGrid">
+          <div className="fields">
             {["ticketPhoto", "pourPhoto"].map((k) => (
               <div key={k} className="rmcProof">
                 <PhotoPicker
@@ -366,7 +360,7 @@ export function Trips({ ctx }) {
   return (
     <section className="stack">
       <h2>{t("Transit mixer trips")}</h2>
-      <div className="rmcGrid">
+      <div className="fields">
         {["from", "to"].map((k) => (
           <label key={k}>
             {t(k === "from" ? "From" : "To")}
@@ -383,7 +377,7 @@ export function Trips({ ctx }) {
       ) : !result.data.rows.length ? (
         <p>{t("No loads")}</p>
       ) : (
-        <div className="rmcGrid">
+        <div className="fields">
           {result.data.rows.map((m) => (
             <article className="panel padBox" key={m.equipmentId}>
               <b>
