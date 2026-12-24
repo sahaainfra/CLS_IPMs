@@ -131,7 +131,7 @@ for (const [method, path, permission] of adminRoutes) {
   expected.add(method + " " + path);
 }
 for (const [method, path, permission] of themeRoutes) {
-  assert.ok(permission === "signed-in" || Object.hasOwn(baseline, permission));
+  assert.ok(Object.hasOwn(baseline, permission));
   expected.add(method + " " + path);
 }
 console.log(adminRoutes.length, "company administration routes checked");

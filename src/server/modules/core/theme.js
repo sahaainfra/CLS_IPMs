@@ -8,9 +8,11 @@ import { isEnabled } from "./flags.js";
 import { letterhead } from "./reports.js";
 
 const path = "/core/theme",
-  edit = "core.theme.edit";
+  edit = "core.theme.edit",
+  // The account request that every signed-in page needs uses this grant.
+  view = "iam.session.view";
 export const themeRoutes = [
-  ["get", path, "signed-in"],
+  ["get", path, view],
   ["patch", path, edit],
 ];
 const enabled = ({ db, config }, companyId) =>
@@ -75,6 +77,7 @@ function saveTheme({ db, clock = Date.now }, { companyId, userId }, body) {
 export function mountTheme(api, deps) {
   api.get(path, (req, res) => {
     check(req.actor, 401, "Sign in required");
+    check(can(req.actor, view), 403, "Access denied");
     res.set("Cache-Control", "private, no-store");
     res.json({ data: readTheme(deps, req.actor.companyId) });
   });

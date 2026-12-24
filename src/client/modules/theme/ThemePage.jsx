@@ -124,7 +124,7 @@ export default function ThemePage({ actor, go }) {
             {state.done && <p>{t("Theme saved")}</p>}
           </div>
           {state.error && (
-            <div role="alert" className="stack">
+            <div className="stack">
               <ApiState error={state.error} t={t} />
               {state.error.status === 409 && (
                 <button

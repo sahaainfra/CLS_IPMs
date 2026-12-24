@@ -1178,3 +1178,9 @@ body:has(dialog[open]) {
   line-height: 1.15;
   height: max(var(--touch), var(--control));
 }
+/* Native controls and progress bars follow the teal and violet themes. */
+@media screen {
+  :root:is([data-theme="teal"], [data-theme="violet"]) {
+    accent-color: var(--text-link);
+  }
+}
