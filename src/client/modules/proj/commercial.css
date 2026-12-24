@@ -1,68 +1,51 @@
-.commercial,
-.commercialGrid,
-.commercialGrid > *,
-.commercialTiles > * {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.commercialGrid,
-.commercialTiles,
-.cashLinks {
+.commercialGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--section-gap);
   align-items: start;
 }
+.commercial {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .commercialLine,
-.cashLegend,
-.stageLine {
+.cashLegend {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 1px var(--section-gap);
+}
+.commercialLine > :first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.commercialLine:has(.status) {
   flex-wrap: wrap;
-  gap: var(--section-gap);
+}
+.commercialLine > strong {
+  white-space: nowrap;
 }
 .commercialBlock {
-  padding-block: var(--section-gap);
-  border-bottom: 1px solid var(--line);
+  padding-block: 3px;
+  border-bottom: 1px solid var(--edge);
 }
-.commercialLine b,
-.commercialLine strong,
+.commercialLine > :is(b, strong):not(:first-child),
 .commercialAmount {
   margin-left: auto;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .commercial small,
-.commercialLine span {
+.commercialLine span:not(.status) {
   color: var(--muted);
 }
-.commercialTiles {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 4px;
-}
-.commercialTiles > div {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: var(--section-gap);
-  background: var(--brand-primary-tint);
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-}
-.commercialTiles strong {
-  font-size: 1.05em;
-  margin-top: auto;
-}
-.commercialTiles small {
-  color: inherit;
+.commercial small {
+  font-size: var(--detail-size);
 }
 .commercialBar,
 .commercialBar span {
   display: flex;
-  height: 12px;
+  height: 8px;
   border-radius: 6px;
   background: var(--edge);
   overflow: hidden;
@@ -110,71 +93,36 @@
 .cashLegend span:before {
   content: "";
   display: inline-block;
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   margin-right: 5px;
   border-radius: 3px;
 }
-.cashLinks button,
-.projPage .stageLine button,
-.stageProof button {
-  min-height: var(--control);
-}
 .stageLine {
-  padding-block: var(--section-gap);
-  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1px var(--section-gap);
+  padding-block: 3px;
+  border-bottom: 1px solid var(--edge);
 }
 .stageLine > div {
   display: grid;
-  gap: 4px;
-}
-.projPage .stageLine > button {
-  flex: 1 1 auto;
+  gap: 1px;
 }
 .stageLine .stageTitle {
   flex: 1 1 42%;
 }
 .stageLine .stageValue {
   text-align: right;
-  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
-@media (min-width: 375px) {
-  .commercialTiles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.stageLine .stageValue span {
+  color: var(--muted);
+  font-size: var(--detail-size);
 }
 @media (min-width: 850px) {
   .commercialGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .cashLinks {
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  }
-  .commercialTiles > div {
-    padding: var(--panel-inset);
-  }
-  .commercialTiles strong {
-    font-size: 1.3em;
-  }
-}
-@media (max-width: 600px) {
-  .commercialLine {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 3px;
-  }
-  .commercialTiles > div {
-    padding: 6px;
-  }
-  .commercialTiles strong {
-    font-size: 0.9em;
-  }
-  .commercialTiles small {
-    font-size: 0.78em;
-  }
-}
-
-.projPage .commercial .projWarn {
-  border-inline-start: 4px solid var(--caution);
-  background: color-mix(in srgb, var(--caution) 10%, var(--surface));
 }

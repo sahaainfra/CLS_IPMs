@@ -1,13 +1,18 @@
+/* Only the arrangement of project content is set here. Control heights, text
+   sizes and spacing come from platform/layout.css and the shared page kit. */
 .projHome,
 .projPage {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .projHome .setupHome,
+.projPage,
+:is(.projPage, .projEditor) .stack,
 .projPage label {
   display: flex;
   flex-direction: column;
   gap: var(--section-gap);
+  min-width: 0;
 }
 .projHome .setupHome > .stats ~ .updates {
   order: 1;
@@ -15,221 +20,182 @@
 .projHome .setupHome > small {
   order: 2;
 }
-.projHome .setupHome > .stats,
-.projHome .setupHome > p,
-.projPage :is(h2, p) {
+.frame .projHome .setupHome > .stats,
+.frame .projPage :is(.stats, .chips, .facts, .padBox h2) {
   margin: 0;
 }
-.projHome button,
-.projPage :is(button, input, select) {
-  min-width: 44px;
-  min-height: var(--control);
+.frame .projPage > :not(.phoneAction) {
+  flex: none;
   max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.3;
 }
-.projPage :is(input, select) {
+.frame
+  .content
+  :is(.projPage, .projPage .stack)
+  > button:not(.workRow, .projWarn) {
+  align-self: flex-start;
+}
+.frame .projPage h3 {
+  margin: 0;
+  font-size: var(--body-size);
+}
+.frame .projPage .pageHeader > .status {
+  flex: none;
+  max-width: 38%;
+  overflow-wrap: normal;
+  text-align: center;
+}
+.projPage :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
   width: 100%;
+  min-width: 0;
 }
-.projHome .heading,
-.projPage .heading {
-  flex-wrap: wrap;
-}
-.projHome .heading h1,
-.projPage .heading h1 {
-  margin-right: auto;
-}
-.projHome .stats strong {
-  display: block;
-}
-.projHome .stats strong.error {
+.projHome .stats strong.error,
+.projPage strong.error {
   color: var(--error);
 }
 .projHome .stats button:has(.error) {
   border-bottom: 3px solid var(--error);
 }
-.projHome .steps,
-.projPage .steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr));
-  gap: 4px;
-  text-align: center;
-  font-size: 0.8rem;
+.frame :is(.projHome, .projPage) .steps {
+  margin: 0;
+  scrollbar-width: none;
 }
-.projHome .steps li,
-.projPage .steps li {
-  padding: 6px 2px;
-  border-top: 4px solid var(--line);
-}
-.projHome .steps li[aria-current],
-.projPage .steps li[aria-current] {
-  border-color: var(--brand-primary);
+.frame :is(.projHome, .projPage) .steps li {
+  flex: none;
+  padding: 3px var(--section-gap);
+  font-size: var(--detail-size);
+  white-space: nowrap;
 }
 .projHome .projectNote {
   background: var(--brand-primary-tint);
   padding: var(--panel-inset);
-  border-radius: 8px;
-}
-.projHome .mainTask button,
-.projPage .workRow {
-  width: 100%;
-}
-.frame .projHome .updates .alertStrip button {
-  flex: 1 1 0;
-  padding: 4px;
-  font-size: 0.85rem;
-  text-align: center;
-}
-.projHome .setupChart {
-  min-width: 0;
+  border-radius: var(--corner);
 }
 .projHome .setupChart .metric {
   font-variant-numeric: tabular-nums;
 }
-.projPage :is(.projGrid, .projFields) {
+.projPage :is(.projGrid, .projFields, .projTypes, .projCopies) {
   display: grid;
   gap: var(--section-gap);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
 }
-.projPage .projGrid .projCard {
-  padding: var(--panel-inset);
-  text-align: left;
-  align-items: stretch;
+.projPage .projFields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
 }
-.projCard b {
-  font-size: 1.12rem;
+.projPage .projFields > * {
+  min-width: 0;
 }
 .projPage progress {
   width: 100%;
-  height: 14px;
+  height: 8px;
   accent-color: var(--border-focus);
 }
 .projPage .compareLine {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--edge);
   padding-top: var(--section-gap);
 }
-.projPage .projFields {
-  margin-block: var(--section-gap);
+/* A label and its value stay on one line, with dividers between records. */
+.projPage .lineRow {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) minmax(0, auto);
+  gap: 1px var(--section-gap);
+  align-items: baseline;
+  border-top: 1px solid var(--edge);
+  padding-block: 3px;
 }
-.projPage .workRow > span,
-.projPage .projFields > *,
-.projPage .facts > div {
-  min-width: 0;
+.projPage .lineRow > :nth-child(2n) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
-.projPage .facts {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+.projPage .lineBar {
+  grid-column: 1/-1;
+}
+/* An amount in a ledger row never breaks across two lines. */
+.frame .content .projPage article.workRow > span + span {
+  max-width: none;
+}
+.projPage article.workRow > span + span > strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.projPage .projCard {
+  align-items: center;
+}
+.projPage .projCard progress {
+  width: 5rem;
+}
+.projActions {
+  display: flex;
+  align-items: center;
   gap: var(--section-gap);
 }
-.projPage .status {
-  white-space: normal;
+.frame .projPage .projActions button {
+  --target-margin: 0;
 }
-@media (max-width: 767px) {
-  .projHome.folded .inlineDetail {
-    display: none;
-  }
-  .projHome .worklist > .chips {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-  }
-  .projHome .worklist > .chips button,
-  .frame .projHome .setupHome > .stats button {
-    padding: 5px 3px;
-    font-size: 0.79rem;
-  }
-  .projHome .stats .chartKey {
-    display: none;
-  }
-  .projHome .setupHome > .stats {
-    gap: 4px;
-  }
-  .projHome .setupHome > p,
-  .projHome .heading button {
-    font-size: 0.85rem;
-  }
-  .frame .projHome .setupHome > .stats strong {
-    font-size: 1.03rem;
-  }
-  .projHome .workRow .muted {
-    font-size: 0.8rem;
-  }
-  .projHome .steps,
-  .projPage .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .projPage .heading h1 {
-    max-width: 100%;
+.frame .content .projPage .projActions > button:not(.sheetToggle) {
+  flex: 1 1 auto;
+  padding-inline: 6px;
+  min-width: min-content;
+  overflow-wrap: normal;
+}
+.frame .projPage .pageHeader > button {
+  min-width: min-content;
+  overflow-wrap: normal;
+}
+@media (min-width: 768px) {
+  .projActions {
+    flex-wrap: wrap;
   }
 }
-.projPage
-  :is(
-    input,
-    select,
-    textarea,
-    .projSplit > *,
-    .projSplit .stack,
-    .compareLine,
-    .projFields label
-  ) {
-  min-width: 0;
-  max-width: 100%;
+.wbsTools,
+.wbsRow {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.wbsTools:empty {
+  display: none;
+}
+.projPage .projGrid svg[role="img"] {
+  max-height: 20rem;
+}
+.frame .wbsTools > input {
+  flex: 1 0 8rem;
+  max-width: 28rem;
+}
+.frame .content .wbsTools > button {
+  flex: 0 1 auto;
+  padding-inline: 6px;
+}
+.wbsRow {
+  border-top: 1px solid var(--edge);
+}
+.frame .content .wbsRow > .workRow {
+  flex: 1;
+  border: 0;
+  padding-inline: 0;
+}
+.wbsRow > button:not(.workRow) {
+  flex: none;
 }
 .projPage textarea {
-  width: 100%;
   border: 1px solid var(--line);
   padding: var(--panel-inset);
   color: inherit;
   background: var(--surface);
   font: inherit;
-  border-radius: 8px;
-}
-.projPage .projEditor button.primary,
-.projPage .projCard {
-  min-height: var(--control);
-}
-.projPage .projCard {
-  text-align: left;
+  font-size: var(--input-size);
+  border-radius: var(--corner);
 }
 .projPage .projPreview {
   display: none;
 }
-.projSearch,
-.riskMetrics,
 .projSplit {
   display: grid;
   gap: var(--section-gap);
-  grid-template-columns: minmax(0, 1fr) auto auto;
-}
-.projPage .projSearch {
-  margin-top: var(--section-gap);
-}
-.projPage .projEditor > .compareLine {
-  padding-block: var(--section-gap);
-}
-.projSearch input:only-of-type:nth-last-child(2) {
-  grid-column: span 2;
-}
-.riskMetrics {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.riskMetrics button {
-  display: grid;
-  text-align: left;
-  gap: 4px;
-  font-weight: 500;
-}
-.riskMetrics strong {
-  font-size: 1.2rem;
-}
-.projSplit {
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-}
-@media (min-width: 768px) {
-  .riskMetrics {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 @media (min-width: 1024px) {
   .projSplit {
@@ -237,36 +203,22 @@
   }
   .projPage .projPreview {
     display: flex;
-    flex-direction: column;
     position: sticky;
-    top: var(--section-gap);
+    top: calc(var(--top-height) + var(--section-gap));
   }
 }
 .projPage .projCheck,
-.projPage summary,
-.projectMapLink {
+.projPage summary {
   display: flex;
   flex-direction: row;
   align-items: center;
-  min-height: var(--control);
   cursor: pointer;
-}
-.projPage .projCheck input {
-  width: 1.3rem;
-  min-width: 1.3rem;
-  min-height: 1.3rem;
-}
-.projPage .projTypes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: var(--section-gap);
 }
 .projPage .projTypes button {
   display: grid;
-  gap: var(--section-gap);
+  gap: 2px;
   text-align: left;
-  align-content: start;
-  padding: var(--panel-inset);
+  padding-inline: var(--panel-inset);
 }
 .projPage .projTypes [aria-pressed="true"],
 .projTabs [aria-pressed="true"] {
@@ -274,51 +226,18 @@
   border-color: var(--border-focus);
 }
 .projPage .projWarn {
-  background: var(--warning-tint, var(--brand-primary-tint));
-  border-left: 4px solid var(--warning, var(--error));
-  padding: var(--panel-inset);
-}
-.projSetup .phoneAction {
-  display: flex;
-  gap: var(--section-gap);
-  justify-content: flex-end;
-  background: var(--surface);
-  padding: var(--section-gap);
-  z-index: 2;
+  background: color-mix(in srgb, var(--caution) 10%, var(--surface));
+  border-inline-start: 4px solid var(--caution);
+  padding: 3px var(--panel-inset);
+  text-align: left;
 }
 .projPage .termRow {
   background: var(--brand-primary-tint);
   padding: var(--panel-inset);
-  border-radius: 10px;
+  border-radius: var(--corner);
 }
 .projPage .termText {
   white-space: pre-line;
-}
-.projPage .projTabs {
-  display: flex;
-  overflow: auto;
-  gap: var(--section-gap);
-  max-width: 100%;
-  padding-block: var(--section-gap);
-}
-.projPage .projTabs button {
-  flex: none;
-  white-space: nowrap;
-}
-.projPage .projDates {
-  margin: 0;
-  padding-left: var(--panel-inset);
-  border-left: 3px solid var(--brand-primary);
-}
-.projDates li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--section-gap);
-  padding-block: var(--section-gap);
-  flex-wrap: wrap;
-}
-.projDates li + li {
-  border-top: 1px solid var(--line);
 }
 .projSummary .proofSheet {
   width: min(30rem, 100%);
@@ -329,75 +248,97 @@
 .projPage .projNarrow {
   display: none;
 }
+.projPage select {
+  text-overflow: ellipsis;
+}
 @media (min-width: 768px) {
   .projSummary .proofSheet {
     margin-right: 0;
     height: 100dvh;
     max-height: 100dvh;
   }
+  .projSetup .phoneAction {
+    display: flex;
+    position: sticky;
+    bottom: 0;
+    justify-content: flex-end;
+    background: var(--surface);
+    border-top: 1px solid var(--edge);
+    padding: var(--section-gap);
+    z-index: 2;
+  }
 }
 @media (max-width: 767px) {
+  .projPage {
+    min-height: calc(
+      100dvh - var(--top-height) - var(--bottom) - 3 * var(--page-inset)
+    );
+  }
+  /* The action bar of a short page rests on the bottom navigation. */
+  .projPage:has(> .phoneAction:not(:empty)) {
+    min-height: calc(
+      100dvh - var(--top-height) - var(--bottom) - var(--section-gap)
+    );
+    margin-bottom: calc(var(--section-gap) - 3 * var(--page-inset));
+  }
+  /* On a phone the status of a record sits under its name. */
+  .frame .projPage .pageHeader:has(> .status) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    row-gap: 0;
+  }
+  .projPage .pageHeader:has(> .status) > * {
+    grid-row: 1/3;
+  }
+  .projPage .pageHeader:has(> .status) > .pageTitle {
+    grid-area: 1/2;
+  }
+  .frame .projPage .pageHeader > .status {
+    grid-area: 2/2;
+    justify-self: start;
+    max-width: 100%;
+  }
+  .frame .projPage > .phoneAction:not(:empty) {
+    margin-top: auto;
+  }
+  /* Two-line labels fit the standard tile, so whole rows of tiles show. */
+  .frame .content .projHome .setupHome > .stats button {
+    align-self: stretch;
+    padding-block: 0;
+    gap: 0;
+    line-height: 1.12;
+    gap: 2px;
+  }
+  .frame.comfortable .content .projHome .setupHome > .stats button {
+    gap: 5px;
+  }
+  .projHome.folded .inlineDetail,
+  .projHome .stats .chartKey,
   .projPage .projWide {
     display: none;
   }
   .projPage .projNarrow {
     display: block;
   }
-  .projPage.projSetup .projFields,
-  .projPage .projTypes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .projSummary .facts {
+  .projPage .projFields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .projSummary .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .projSummary .steps li {
-    overflow-wrap: anywhere;
-  }
-  .projSummary .heading strong {
-    font-size: 1rem;
-  }
-  .projSetup .phoneAction button {
-    flex: 1;
-    padding-inline: 4px;
+  .projPage
+    .projFields
+    > :not(:has(input:is([type="number"], [type="date"])), .short) {
+    grid-column: 1/-1;
   }
   .projSummary .proofSheet {
     margin-bottom: 0;
   }
 }
-:is(.projSetup, .projSummary).stack,
-:is(.projSetup, .projSummary) .stack {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: var(--section-gap);
+
+/* A long label may take two lines without making the control taller. */
+.frame .content .projPage button:not(.workRow, .treeLeaf) {
+  padding-block: 0;
+  line-height: 1.2;
 }
-.projPage select {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.projPage .projChoice {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.projPage .projChoice small {
-  display: block;
-  margin-top: 4px;
-}
-.projPage .projCheck {
-  gap: var(--section-gap);
-}
-.projSetup .projFields {
-  margin-block: 0;
-}
-.projSetup .phoneAction {
-  border-top: 1px solid var(--line);
-}
-.projSummary .projTabs {
-  align-self: stretch;
-}
-.projPage .projectMapLink {
-  color: var(--text-link);
+
+.wbsTools:has(> :nth-child(3)) {
+  flex-wrap: wrap;
 }

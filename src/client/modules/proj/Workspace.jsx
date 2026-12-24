@@ -10,6 +10,12 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import {
+  HeaderActions,
+  PageHeader,
+  usePhone,
+} from "../../platform/workdesk/PageHeader";
+import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
+import {
   projectPage,
   projectPages,
   steps,
@@ -53,50 +59,50 @@ function Portfolio({ rows, t, go, filter }) {
   return (
     <>
       {focus && <h2>{t(focus)}</h2>}
-      <div className="projGrid">
+      <section className="panel worklist">
         {rows.map((p) => (
           <button
-            className="panel padBox stack projCard"
+            className="workRow projCard"
             key={p.code}
             onClick={() => go("/proj/project", "All", "", p.code)}
           >
-            <small>
-              {p.code} · {p.place}
-            </small>
-            <b>{p.name}</b>
-            <span>{p.client}</span>
-            <strong>
-              {filter === "contract"
-                ? money(p.valuePaise)
-                : value("contract", p.valuePaise)}{" "}
-              · {p.done}%
-            </strong>
-            <progress aria-label={t("Work done")} value={p.done} max={100} />
-            <span>{p.work}</span>
+            <span>
+              <b>{p.name}</b>
+              <span className="muted">
+                {[p.code, p.place, p.client, p.work]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </span>
+            <span>
+              <strong>
+                {filter === "contract"
+                  ? money(p.valuePaise)
+                  : value("contract", p.valuePaise)}{" "}
+                · {p.done}%
+              </strong>
+              <progress aria-label={t("Work done")} value={p.done} max={100} />
+            </span>
           </button>
         ))}
-      </div>
+      </section>
     </>
   );
 }
 function Overview({ row, t, go, hasPath }) {
-  const r = row.report;
+  const r = row.report,
+    phone = usePhone();
   return (
     <article className="panel padBox stack">
-      <small>
-        {row.number} · {row.projectId} · {row.place}
-      </small>
-      <h2>{row.name}</h2>
+      <div className="heading">
+        <h2>{row.name}</h2>
+        <small className="muted">
+          {row.number} · {row.projectId} · {row.place}
+        </small>
+      </div>
       <p>
         {row.client} · {row.work}
       </p>
-      {row.hasContract ? (
-        <button onClick={() => go("/proj/project", "All", "", row.projectId)}>
-          {t("Contract")} · {money(r.contract)}
-        </button>
-      ) : (
-        <strong>{money(r.contract)}</strong>
-      )}
       {row.gaps?.map((m) => (
         <p key={m}>{t(m)}</p>
       ))}
@@ -104,6 +110,7 @@ function Overview({ row, t, go, hasPath }) {
       <Facts
         t={t}
         entries={[
+          ["Contract value", money(r.contract)],
           ["Planned", r.planned == null ? null : r.planned + "%"],
           ["Work done", r.done + "%"],
           ["Billed", r.billed == null ? null : r.billed + "%"],
@@ -114,38 +121,48 @@ function Overview({ row, t, go, hasPath }) {
           ["Stores", row.stores.join(", ")],
         ]}
       />
-      <div className="chips">
-        {[
-          "wizard",
-          "from-award",
-          "baseline-packs",
-          "baseline-compare",
-          "wbs",
-          "locations",
-          "work-packages",
-          "versions",
-          "boq-import",
-          "boq-mapping",
-          "boq-reports",
-          "team",
-          "stakeholders",
-          "meetings",
-          "action-tracker",
-          "risks",
-          "milestones",
-          "changes",
-          "risk-dashboard",
-        ]
-          .map(projectPage)
-          .filter((p) => hasPath(p.path))
-          .map((p) => (
+      <div className="projActions">
+        <HeaderActions limit={phone ? 2 : 5} t={t}>
+          {row.hasContract && (
             <button
-              key={p.key}
-              onClick={() => go(p.path, "All", "", row.projectId)}
+              className="primary"
+              onClick={() => go("/proj/project", "All", "", row.projectId)}
             >
-              {t(p.label)}
+              {t("Contract")}
             </button>
-          ))}
+          )}
+          {[
+            "milestones",
+            "risks",
+            "wbs",
+            "team",
+            "wizard",
+            "from-award",
+            "baseline-packs",
+            "baseline-compare",
+            "locations",
+            "work-packages",
+            "versions",
+            "boq-import",
+            "boq-mapping",
+            "boq-reports",
+            "stakeholders",
+            "meetings",
+            "action-tracker",
+            "changes",
+            "risk-dashboard",
+          ]
+            .map(projectPage)
+            .filter((p) => hasPath(p.path))
+            .map((p) => (
+              <button
+                key={p.key}
+                onClick={() => go(p.path, "All", "", row.projectId)}
+              >
+                {t(p.label)}
+              </button>
+            ))}
+        </HeaderActions>
       </div>
     </article>
   );
@@ -153,11 +170,13 @@ function Overview({ row, t, go, hasPath }) {
 function Comparison({ row, t }) {
   return (
     <article className="panel padBox stack">
-      <small>
-        {row.projectId} · {row.reference} / {row.current} ·{" "}
-        {t(stateLabel(row.state))}
-      </small>
-      <h2>{row.title}</h2>
+      <div className="heading">
+        <h2>{row.title}</h2>
+        <small className="muted">
+          {row.projectId} · {row.reference} / {row.current} ·{" "}
+          {t(stateLabel(row.state))}
+        </small>
+      </div>
       {[
         { ...row, lines: undefined, title: t("Contract value") },
         ...row.lines,
@@ -210,9 +229,7 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
   return (
     <article className="panel padBox stack">
       <div className="heading">
-        <small>
-          {r.projectId} · {r.reference}
-        </small>
+        <h2>{r.title}</h2>
         {r.state && (
           <b
             className={
@@ -228,7 +245,9 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
           </b>
         )}
       </div>
-      <h2>{r.title}</h2>
+      <small className="muted">
+        {r.projectId} · {r.reference}
+      </small>
       {r.description && <p>{t(r.description)}</p>}
       {r.amountPaise != null && <strong>{money(r.amountPaise)}</strong>}
       {["MILESTONE", "PACKAGE", "CHANGE", "RISK"].includes(r.kind) && (
@@ -291,20 +310,17 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
         ]}
       />
       {r.lines?.map((l) => (
-        <div className="compareLine" key={l.id}>
-          {l.itemCode && <small>{l.itemCode}</small>}
-          <div>
-            <b>{l.wbsCode}</b>
-          </div>
-          <b>{l.title}</b>
-          <p className="muted">
+        <div className="lineRow" key={l.id}>
+          <b>{[l.itemCode, l.wbsCode, l.title].filter(Boolean).join(" · ")}</b>
+          <strong>{money(l.amountPaise)}</strong>
+          <small className="muted">
             {l.site || t("Unmapped")}
             {l.drawing && " · " + l.drawing}
-          </p>
-          <p>
+          </small>
+          <small className="muted">
             {(l.quantityMilli / 1000).toLocaleString("en-IN")} {l.unit} ×{" "}
-            {money(l.ratePaise)} · <strong>{money(l.amountPaise)}</strong>
-          </p>
+            {money(l.ratePaise)}
+          </small>
         </div>
       ))}
       {r.kind === "VERSION" && (
@@ -460,6 +476,7 @@ function Screen(props) {
     p = projectPages.find((p) => p.path === route.path),
     t = projectText(actor.language);
   const [rev, load] = useState(0),
+    [pickedProject, chooseProject] = useState(""),
     [editing, edit] = useState(
       /** @type {{id?:string,createProject?:boolean}|null} */ (
         route.q === "new" ? {} : null
@@ -497,6 +514,7 @@ function Screen(props) {
     else go(documentPage(p.kind).path, "All", id, code);
   }
   const boq = p.key.startsWith("boq-");
+  const boqProject = pickedProject || data?.projects?.[0]?.projectId;
   const coordination = [
     "team",
     "stakeholders",
@@ -514,45 +532,81 @@ function Screen(props) {
         : p.kind === "ACTION" || p.kind === "MEETING"
           ? ["meetings", "action-tracker"]
           : [];
+  const create = !editing && (
+    <>
+      {!boq && writable.length > 0 && !route.id && (
+        <button className="primary" onClick={() => edit({})}>
+          {t(p.kind === "MILESTONE" ? "New milestone" : "New")}
+        </button>
+      )}
+      {p.key === "wizard" && data?.canCreateProject && (
+        <button onClick={() => edit({ createProject: true })}>
+          {t("New project")}
+        </button>
+      )}
+    </>
+  );
   return (
     <section className="projPage stack">
-      <nav className="chips">
-        <button onClick={() => go("/proj/home", "All", "", scope)}>
-          ← {t("Projects")}
-        </button>
-        {single && !boq && <button onClick={back}>{t("Register")}</button>}
-        {p.key !== "projects" && (
-          <button onClick={() => go("/proj/projects", "All", "", scope)}>
-            {t("Portfolio")}
-          </button>
-        )}
-      </nav>
-      <div className="heading">
-        <h1>{t(p.label)}</h1>
-        {!boq && !editing && writable.length > 0 && !route.id && (
-          <button className="primary" onClick={() => edit({})}>
-            {t(p.kind === "MILESTONE" ? "New milestone" : "New")}
-          </button>
-        )}
-        {!editing && p.key === "wizard" && data?.canCreateProject && (
-          <button onClick={() => edit({ createProject: true })}>
-            {t("New project")}
-          </button>
-        )}
-      </div>
-      {!editing && related.length > 0 && (
-        <div className="chips">
-          {related
-            .filter((k) => k !== p.key)
-            .map(projectPage)
-            .filter((l) => hasPath(l.path))
-            .map((l) => (
-              <button key={l.key} onClick={() => go(l.path, "All", "", scope)}>
-                {t(l.label)}
-              </button>
-            ))}
-        </div>
-      )}
+      <PageHeader
+        t={t}
+        title={t(p.label)}
+        parent={t("Projects")}
+        back={() =>
+          editing && route.q !== "new"
+            ? edit(null)
+            : single || route.q === "new"
+              ? back()
+              : go("/proj/home", "All", "", scope)
+        }
+        switcher={
+          !editing &&
+          related.length > 1 && (
+            <select
+              aria-label={t("Projects")}
+              value={p.key}
+              onChange={(e) =>
+                go(projectPage(e.target.value).path, "All", "", scope)
+              }
+            >
+              {[...new Set([p.key, ...related])]
+                .map(projectPage)
+                .filter((l) => l.key === p.key || hasPath(l.path))
+                .map((l) => (
+                  <option key={l.key} value={l.key}>
+                    {t(l.label)}
+                  </option>
+                ))}
+            </select>
+          )
+        }
+        project={
+          boq &&
+          data?.projects.length > 1 && (
+            <select
+              className="singleProject"
+              aria-label={t("Project")}
+              value={boqProject}
+              onChange={(e) => chooseProject(e.target.value)}
+            >
+              {data.projects.map((o) => (
+                <option key={o.projectId} value={o.projectId}>
+                  {o.projectId}
+                </option>
+              ))}
+            </select>
+          )
+        }
+        primary={create}
+        phoneAction
+        secondary={
+          p.key !== "projects" && (
+            <button onClick={() => go("/proj/projects", "All", "", scope)}>
+              {t("Portfolio")}
+            </button>
+          )
+        }
+      />
       {error ? (
         <>
           <ApiState error={error} t={t} />
@@ -563,7 +617,13 @@ function Screen(props) {
           <div className="panel" />
         </div>
       ) : boq ? (
-        <Boq page={p.key} {...{ data, t, go, route }} lang={actor.language} />
+        <Boq
+          key={boqProject}
+          page={p.key}
+          {...{ data, t, go }}
+          project={boqProject}
+          lang={actor.language}
+        />
       ) : editing ? (
         writable.length ? (
           <Editor
@@ -702,6 +762,7 @@ function Screen(props) {
           })}
         </>
       )}
+      <PhoneActionBar t={t}>{create}</PhoneActionBar>
     </section>
   );
 }
@@ -739,8 +800,11 @@ function MilestoneProjects({ actor, route, go }) {
   const tile = data?.tiles.find((k) => k.key === route.q);
   return (
     <section className="projPage stack">
-      <h1>
-        {t(
+      <PageHeader
+        t={t}
+        parent={t("Projects")}
+        back={() => go("/proj/home", "All", "", "all")}
+        title={t(
           {
             held: "Money withheld",
             termChecks: "Terms to check",
@@ -748,22 +812,26 @@ function MilestoneProjects({ actor, route, go }) {
             stageMonth: "Stages achieved this month",
           }[route.q] || "Milestones late or at risk",
         )}
-      </h1>
+      />
       {error ? (
         <button onClick={() => retry(attempt + 1)}>{t("Try again")}</button>
       ) : !data ? (
         <div role="status">{t("Loading")}</div>
       ) : tile ? (
-        data.projects.map((p, i) => (
-          <button
-            key={p.code}
-            onClick={() =>
-              go("/proj/project", "All", "", p.code, { q: route.q })
-            }
-          >
-            {p.name} · {value(route.q, tile.values[i])}
-          </button>
-        ))
+        <section className="panel worklist">
+          {data.projects.map((p, i) => (
+            <button
+              className="workRow"
+              key={p.code}
+              onClick={() =>
+                go("/proj/project", "All", "", p.code, { q: route.q })
+              }
+            >
+              <b>{p.name}</b>
+              <strong>{value(route.q, tile.values[i])}</strong>
+            </button>
+          ))}
+        </section>
       ) : (
         t("No access")
       )}

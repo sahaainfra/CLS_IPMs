@@ -1,6 +1,8 @@
+import { planText } from "../../modules/plan/text";
 import { useServerData } from "../shell/useNavigation";
 import { currency as money } from "../../modules/bud/home/homeConfig";
 export function BudgetCompare({ module, scope, actor }) {
+  const t = module === "plan" ? planText(actor.language) : (text) => text;
   const { data } = useServerData(
     actor.permissions.includes("bud.budget.view"),
     "bud/compare",
@@ -10,7 +12,7 @@ export function BudgetCompare({ module, scope, actor }) {
   if (!data) return null;
   return (
     <section className="panel padBox stack" data-budget-compare={module}>
-      <h2>Budget comparison</h2>
+      <h2>{t("Budget comparison")}</h2>
       {module === "proj" &&
         [...new Set(data.rows.map((r) => r.projectId))].map((project) => (
           <button
@@ -24,19 +26,20 @@ export function BudgetCompare({ module, scope, actor }) {
           </button>
         ))}
       {!data.rows.some((r) => r.committed) && (
-        <p>Nothing committed in this module</p>
+        <p>{t("Nothing committed in this module")}</p>
       )}
       {data.rows.map((r) => (
         <details key={r.projectId + r.code}>
           <summary>
-            {r.projectId} · {r.code} · {r.status} · {money(r.balance)}
+            {r.projectId} · {t(r.code)} · {t(r.status)} · {money(r.balance)}
           </summary>
           <p>
-            {r.reference}{" "}
-            {r.estimate != null && " · Estimate " + money(r.estimate)} · Budget{" "}
-            {money(r.budget)} · Committed {money(r.committed || null)} · Actual{" "}
-            {money(r.actual || null)} · Balance {money(r.balance)} · Variance{" "}
-            {money(r.variance)}
+            {t(r.reference)}{" "}
+            {r.estimate != null && " · Estimate " + money(r.estimate)}{" "}
+            {t("· Budget")} {money(r.budget)} {t("· Committed")}{" "}
+            {money(r.committed || null)} {t("· Actual")}{" "}
+            {money(r.actual || null)} {t("· Balance")} {money(r.balance)}{" "}
+            {t("· Variance")} {money(r.variance)}
           </p>
         </details>
       ))}

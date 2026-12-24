@@ -27,24 +27,27 @@ export function TreeTable({ columns, groups, selected, select }) {
             ))}
           </tr>
         </thead>
-        {groups.map(({ id, label, items }) => {
-          const open = !closed.has(id);
+        {groups.map(({ id, label, items, flat = false }) => {
+          // A section that is only its own record needs no second heading.
+          const open = flat || !closed.has(id);
           const Icon = open ? ChevronDown : ChevronRight;
           return (
             <tbody key={id}>
-              <tr>
-                <th colSpan={columns.length} scope="rowgroup">
-                  <button
-                    type="button"
-                    className="treeBranch"
-                    aria-expanded={open}
-                    onClick={() => toggle(id)}
-                  >
-                    <Icon size={16} />
-                    {label}
-                  </button>
-                </th>
-              </tr>
+              {!flat && (
+                <tr>
+                  <th colSpan={columns.length} scope="rowgroup">
+                    <button
+                      type="button"
+                      className="treeBranch"
+                      aria-expanded={open}
+                      onClick={() => toggle(id)}
+                    >
+                      <Icon size={16} />
+                      {label}
+                    </button>
+                  </th>
+                </tr>
+              )}
               {open &&
                 items.map((row) => (
                   <Fragment key={row.id}>

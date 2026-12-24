@@ -1,6 +1,7 @@
 import { projectPages } from "../../../shared/projectPages";
 import { words } from "../updates/labels";
 const te = {
+  "Copy code": "కోడ్‌ను కాపీ చేయండి",
   "Project reports": "ప్రాజెక్టు నివేదికలు",
   Reports: "నివేదికలు",
   "Project data sheet": "ప్రాజెక్టు వివరాలు",

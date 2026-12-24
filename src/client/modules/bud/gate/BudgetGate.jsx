@@ -95,8 +95,8 @@ export function TryCheck({ ctx, project, initial = undefined }) {
     onChange: (e) => set({ ...fields, [k]: e.target.value }),
   });
   return (
-    <section className="panel padBox stack">
-      <h3>Try a check</h3>
+    <section className="panel padBox fields">
+      <h3 className="wide">Try a check</h3>
       <label>
         WBS node
         <input {...attr("wbsId")} />
@@ -125,8 +125,12 @@ export function TryCheck({ ctx, project, initial = undefined }) {
         Amount (₹)
         <input type="number" min="0" step=".01" {...attr("amount")} />
       </label>
-      <BudgetGate input={{ ...fields, projectId: project }} ctx={ctx} />
-      <small>Checks are logged. No order or commitment is posted.</small>
+      <div className="wide">
+        <BudgetGate input={{ ...fields, projectId: project }} ctx={ctx} />
+      </div>
+      <small className="wide">
+        Checks are logged. No order or commitment is posted.
+      </small>
     </section>
   );
 }

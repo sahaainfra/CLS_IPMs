@@ -69,7 +69,7 @@ export function RevisionTools({ d, ctx, canEdit }) {
         <details className="panel padBox">
           <summary>Change a rate</summary>
           <form
-            className="stack"
+            className="fields"
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
@@ -116,7 +116,7 @@ export function RevisionTools({ d, ctx, canEdit }) {
               <input name="reason" required defaultValue={d.reason} />
             </label>
             {lines.map((l) => (
-              <p key={l.id}>
+              <p key={l.id} className="wide">
                 {l.wbs_code} · {l.quantity_milli / 1000} {l.unit} ·{" "}
                 {money(l.rate_paise)} → {money(Math.round(+rate * 100))} ·{" "}
                 {money(Math.round((l.quantity_milli * +rate) / 10))}

@@ -1,3 +1,4 @@
+import { usePlanText } from "./text";
 import { useState } from "react";
 import { day } from "./home/homeConfig";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
@@ -7,11 +8,12 @@ const values = (e) => {
   return Object.fromEntries(new FormData(e.currentTarget));
 };
 function DelayForm({ row = null, run }) {
+  const t = usePlanText();
   return (
     <details>
-      <summary>{row ? "Edit delay" : "Add delay"}</summary>
+      <summary>{t(row ? "Edit delay" : "Add delay")}</summary>
       <form
-        className="stack panel padBox"
+        className="panel padBox"
         onSubmit={(e) => {
           const b = values(e);
           run("delays", {
@@ -22,7 +24,7 @@ function DelayForm({ row = null, run }) {
           });
         }}
       >
-        <div className="fieldGrid">
+        <div className="fields">
           {Object.entries({
             title: "Event",
             cause: "Cause",
@@ -30,8 +32,11 @@ function DelayForm({ row = null, run }) {
             to: "To",
             impactDays: "Impact days",
           }).map(([key, name]) => (
-            <label key={key}>
-              {name}
+            <label
+              key={key}
+              className={["from", "to"].includes(key) ? "short" : ""}
+            >
+              {t(name)}
               <input
                 name={key}
                 required
@@ -48,28 +53,31 @@ function DelayForm({ row = null, run }) {
             </label>
           ))}
           <label>
-            Responsibility
+            {t("Responsibility")}
             <select
               name="responsibility"
               defaultValue={row?.payload.responsibility}
             >
               {["Client", "Ours", "Neutral"].map((v) => (
-                <option key={v}>{v}</option>
+                <option key={v} value={v}>
+                  {t(v)}
+                </option>
               ))}
             </select>
           </label>
+          <button className="primary">{t("Save delay")}</button>
         </div>
-        <button className="primary">Save delay</button>
       </form>
     </details>
   );
 }
 function Tia({ g, run }) {
+  const t = usePlanText();
   const [preview, show] = useState(null),
     [steps, set] = useState(1);
   return (
     <form
-      className="stack panel padBox"
+      className="panel padBox stack"
       onChange={() => show(null)}
       onSubmit={async (e) => {
         const b = values(e);
@@ -85,35 +93,37 @@ function Tia({ g, run }) {
         );
       }}
     >
-      <label>
-        Delay
-        <select name="delay" required>
-          {g.rows.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.reference} · {d.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Affected activity
-        <select name="activity" required>
-          {g.activities?.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.code} · {a.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      <h3>Fragnet · linked steps</h3>
+      <div className="fields">
+        <label>
+          {t("Delay")}
+          <select name="delay" required>
+            {g.rows.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.reference} · {d.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("Affected activity")}
+          <select name="activity" required>
+            {g.activities?.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.code} · {a.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <h3>{t("Fragnet · linked steps")}</h3>
       {Array.from({ length: steps }, (_, i) => (
-        <div className="fieldGrid" key={i}>
+        <div className="planPair" key={i}>
           <label>
-            Step {i + 1}
+            {t("Step")} {i + 1}
             <input name={"name" + i} required />
           </label>
           <label>
-            Duration in days
+            {t("Duration in days")}
             <input
               type="number"
               min="1"
@@ -133,7 +143,7 @@ function Tia({ g, run }) {
             set(steps + 1);
           }}
         >
-          Add step
+          {t("Add step")}
         </button>
         {steps > 1 && (
           <button
@@ -143,28 +153,36 @@ function Tia({ g, run }) {
               set(steps - 1);
             }}
           >
-            Remove last
+            {t("Remove last")}
           </button>
         )}
-        <button className="primary">Preview impact</button>
+        <button className="primary">{t("Preview impact")}</button>
       </div>
       {preview && (
-        <section className="planFacts">
-          <span>
-            Before <b>{day(preview.before)}</b>
-          </span>
-          <span>
-            After <b>{day(preview.after)}</b>
-          </span>
-          <b>
-            {preview.impact} days · {preview.affected} activities affected
-          </b>
-        </section>
+        <dl className="planFacts">
+          <div>
+            <dt>{t("Before")}</dt>
+            <dd>{day(preview.before)}</dd>
+          </div>
+          <div>
+            <dt>{t("After")}</dt>
+            <dd>{day(preview.after)}</dd>
+          </div>
+          <div>
+            <dt>
+              {preview.impact} {t("days")}
+            </dt>
+            <dd>
+              {preview.affected} {t("activities affected")}
+            </dd>
+          </div>
+        </dl>
       )}
     </form>
   );
 }
 function Calendar({ g, run, r = null }) {
+  const t = usePlanText();
   const [month, pick] = useState(g.today.slice(0, 7)),
     [dates, change] = useState(r?.dates || []),
     [off, set] = useState(r?.off_day ?? 0);
@@ -194,9 +212,9 @@ function Calendar({ g, run, r = null }) {
         })
       }
     >
-      <div className="fieldGrid">
+      <div className="fields">
         <label>
-          Calendar name
+          {t("Calendar name")}
           <input
             name="name"
             required
@@ -204,8 +222,8 @@ function Calendar({ g, run, r = null }) {
             defaultValue={r?.name}
           />
         </label>
-        <label>
-          Rest day
+        <label className="short">
+          {t("Rest day")}
           <select
             disabled={!g.manage}
             value={off}
@@ -213,13 +231,13 @@ function Calendar({ g, run, r = null }) {
           >
             {week.map((w, i) => (
               <option value={i} key={w}>
-                {w}
+                {t(w)}
               </option>
             ))}
           </select>
         </label>
-        <label>
-          Month
+        <label className="short">
+          {t("Month")}
           <input
             type="month"
             value={month}
@@ -232,7 +250,7 @@ function Calendar({ g, run, r = null }) {
       <div className="monthView">
         <div className="monthDays">
           {week.map((w) => (
-            <b key={w}>{w.slice(0, 2)}</b>
+            <b key={w}>{t(w.slice(0, 2))}</b>
           ))}
           {Array.from({ length: count }, (_, i) => {
             const value = month + "-" + String(i + 1).padStart(2, "0"),
@@ -245,8 +263,8 @@ function Calendar({ g, run, r = null }) {
                 style={i ? {} : { gridColumnStart: date.getUTCDay() + 1 }}
                 aria-label={
                   day(value) +
-                  (rest ? " rest day" : "") +
-                  (holiday ? " holiday" : "")
+                  (rest ? " " + t("rest day") : "") +
+                  (holiday ? " " + t("holiday") : "")
                 }
                 aria-pressed={holiday}
                 disabled={!g.manage}
@@ -265,16 +283,15 @@ function Calendar({ g, run, r = null }) {
           })}
         </div>
       </div>
-      <p>· Rest day　✓ Holiday</p>
-      <span>
-        Holidays ·{" "}
+      <p>
+        {t("· Rest day")}　{t("✓ Holiday · Holidays ·")}{" "}
         {dates
           .filter((d) => d.startsWith(month))
           .sort()
           .map((d) => day(d))
-          .join(", ") || "None"}
-      </span>
-      {g.manage && <button className="primary">Save calendar</button>}
+          .join(", ") || t("None")}
+      </p>
+      {g.manage && <button className="primary">{t("Save calendar")}</button>}
     </form>
   );
 }
@@ -289,7 +306,7 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
         ))}
         {g.manage && (
           <details>
-            <summary>New calendar</summary>
+            <summary>{t("New calendar")}</summary>
             <Calendar {...{ g, run }} />
           </details>
         )}
@@ -299,108 +316,116 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
   if (path === "delay-summary")
     return (
       <>
-        <div className="planFacts panel padBox">
-          <span>
-            Total days <b>{g.days}</b>
-          </span>
-          <span>
-            Impact days <b>{g.impact}</b>
-          </span>
-          <span>
+        <dl className="planFacts panel">
+          {[
+            ["Total days", g.days],
+            ["Impact days", g.impact],
+            ["Claim value", "—"],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt>{t(label)}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+          <p>
             <LD ld={g.ld} />
-          </span>
-          <span>Claim value —</span>
-        </div>
-        {["byParty", "byCause"].map((key) => (
-          <div key={key} className="programmeTable" data-no-cards="">
-            <table>
-              <thead>
-                <tr>
-                  <th>{key === "byParty" ? "Responsibility" : "Cause"}</th>
-                  <th>Days</th>
-                  <th>Impact days</th>
-                </tr>
-              </thead>
-              <tbody>
-                {g[key].map((r) => (
-                  <tr key={r.name}>
-                    <th>{r.name}</th>
-                    <td>{r.days}</td>
-                    <td>{r.impact}</td>
+          </p>
+        </dl>
+        <div className="planSplit">
+          {["byParty", "byCause"].map((key) => (
+            <div key={key} className="programmeTable" data-no-cards="">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t(key === "byParty" ? "Responsibility" : "Cause")}</th>
+                    <th>{t("Days")}</th>
+                    <th>{t("Impact days")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
+                </thead>
+                <tbody>
+                  {g[key].map((r) => (
+                    <tr key={r.name}>
+                      <th>{t(r.name)}</th>
+                      <td>{r.days}</td>
+                      <td>{r.impact}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </div>
       </>
     );
   return (
     <>
       {g.manage && <DelayForm run={run} />}
-      {g.rows.map((row) => {
-        const p = row.payload;
-        return (
-          <article className="panel padBox stack" key={row.id}>
-            <button
-              className="planTask"
-              aria-expanded={open === row.id}
-              onClick={() => pick(open === row.id ? "" : row.id)}
-            >
-              <strong>
-                {row.reference} · {row.title}
-              </strong>
-              <span className="chips">
-                <span className="status">{p.cause}</span>
-                {p.responsibility} · {p.days} days · Impact {p.impactDays} days
-              </span>
-              <span>
-                {row.label} · {row.evidence} evidence items
-              </span>
-            </button>
-            {open === row.id && (
-              <>
-                <p>
-                  {day(p.from)} – {day(p.to)}
-                </p>
-                {row.maker &&
-                  g.manage &&
-                  ["DRAFT", "RETURNED"].includes(row.state) && (
-                    <>
-                      <DelayForm {...{ row, run }} />
-                      <button
-                        onClick={() =>
-                          run("delays/submit", {
-                            id: row.id,
-                            version: row.version,
-                          })
-                        }
-                      >
-                        {t("Send for approval")}
-                      </button>
-                    </>
-                  )}
-                <Finance
-                  p={row.finance}
-                  {...{ go, t }}
-                  project={g.project}
-                  reference={row.reference}
-                />
-                <Protocol {...{ row, actor, retry }} />
-                {actor.permissions.includes("core.file.view") && (
-                  <RecordFiles
-                    actor={actor}
-                    language={actor.language}
-                    projectId={g.project}
-                    entityType="plan_documents"
-                    entityId={row.id}
+      <div className="panel planRecords">
+        {g.rows.map((row) => {
+          const p = row.payload;
+          return (
+            <article key={row.id}>
+              <button
+                className="planTask"
+                aria-expanded={open === row.id}
+                onClick={() => pick(open === row.id ? "" : row.id)}
+              >
+                <span>
+                  <strong>
+                    {row.reference} · {row.title}
+                  </strong>
+                  <small>
+                    {t(p.cause)} · {t(p.responsibility)} · {p.days}{" "}
+                    {t("days · Impact")} {p.impactDays} {t("days ·")}{" "}
+                    {row.evidence} {t("evidence items")}
+                  </small>
+                </span>
+                <b className="status">{t(row.label)}</b>
+              </button>
+              {open === row.id && (
+                <div className="stack padBox">
+                  <p>
+                    {day(p.from)} – {day(p.to)}
+                  </p>
+                  {row.maker &&
+                    g.manage &&
+                    ["DRAFT", "RETURNED"].includes(row.state) && (
+                      <>
+                        <DelayForm {...{ row, run }} />
+                        <button
+                          onClick={() =>
+                            run("delays/submit", {
+                              id: row.id,
+                              version: row.version,
+                            })
+                          }
+                        >
+                          {t("Send for approval")}
+                        </button>
+                      </>
+                    )}
+                  <Finance
+                    p={row.finance}
+                    {...{ go, t }}
+                    project={g.project}
+                    reference={row.reference}
                   />
-                )}
-              </>
-            )}
-          </article>
-        );
-      })}
+                  <Protocol {...{ row, actor, retry }} />
+                  {actor.permissions.includes("core.file.view") && (
+                    <RecordFiles
+                      actor={actor}
+                      language={actor.language}
+                      projectId={g.project}
+                      entityType="plan_documents"
+                      entityId={row.id}
+                    />
+                  )}
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
     </>
   );
 }

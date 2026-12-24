@@ -1,4 +1,9 @@
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import {
+  PageHeader,
+  Toolbar,
+  usePhone,
+} from "../../platform/workdesk/PageHeader";
+import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import Reports, { budgetFile } from "./Reports";
 import { revLabel } from "./revisions";
 import { Comparison, Approval, Effect, Reasons } from "./Approval";
@@ -118,28 +123,36 @@ function Register({ rows, ctx }) {
   return (
     <>
       {ctx.route.path === "/bud/changes" && (
-        <div className="budCards">
-          <label>
-            Type
-            <select onChange={(e) => setType(e.target.value)}>
-              <option value="">All</option>
+        <Toolbar
+          t={ctx.t}
+          active={!!state}
+          search={
+            <select
+              aria-label="Type"
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+            >
+              <option value="">All types</option>
               {Object.entries(types).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
                 </option>
               ))}
             </select>
-          </label>
-          <label>
-            Status
-            <select onChange={(e) => setState(e.target.value)}>
-              <option value="">All</option>
+          }
+          filters={
+            <select
+              aria-label="Status"
+              value={state}
+              onChange={(e) => setState(e.target.value)}
+            >
+              <option value="">All statuses</option>
               {[...new Set(rows.map((r) => r.label))].map((x) => (
                 <option key={x}>{x}</option>
               ))}
             </select>
-          </label>
-        </div>
+          }
+        />
       )}
       <div className="budRegister">
         <WorkList
@@ -165,7 +178,7 @@ function Change({ d, ctx }) {
   const [node, delta] = ctx.route.q?.split("~") || [];
   return (
     <form
-      className="panel padBox stack"
+      className="panel padBox fields"
       onChange={() => save(null)}
       onSubmit={(e) => {
         e.preventDefault();
@@ -181,7 +194,7 @@ function Change({ d, ctx }) {
         );
       }}
     >
-      <h2>{d.reference}</h2>
+      <h2 className="wide">{d.reference}</h2>
       <label>
         Type
         <select name="kind" value={kind} onChange={(e) => set(e.target.value)}>
@@ -260,14 +273,21 @@ function Change({ d, ctx }) {
         Due
         <input type="date" name="due" required />
       </label>
-      {preview && <Effect data={preview} />}
-      <button>{preview ? "Save draft" : "Preview effect"}</button>
+      {preview && (
+        <div className="wide">
+          <Effect data={preview} />
+        </div>
+      )}
+      <button className="primary">
+        {preview ? "Save draft" : "Preview effect"}
+      </button>
     </form>
   );
 }
 export default function Budget({ scope, route, actor, go, choose, hasPath }) {
   const page = route.path.slice(5),
     t = translate(actor.language);
+  const phone = usePhone();
   const [rev, set] = useState(0),
     [err, fail] = useState(""),
     [busy, lock] = useState(false);
@@ -365,12 +385,90 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
     change: (node, delta) =>
       go("/bud/change", "All", "", d.projectId, { q: node + "~" + delta }),
   };
+  const label = t(budPages.find((r) => r.path === route.path)?.label);
+  // A record carries its number and status in the header row.
+  const shown =
+    d && page !== "change" ? d : page === "change" && route.id ? d : null;
+  const canChange =
+    shown?.margin && hasPath("/bud/change") && d.rights["change.create"];
+  const submitting =
+    shown?.canSubmit &&
+    (d.state === "RETURNED" && d.margin ? (
+      <button
+        className="primary"
+        onClick={() => write("budgets/" + d.id + "/reopen", {})}
+      >
+        Fix and resend · Reopen for correction
+      </button>
+    ) : (
+      <button
+        className="primary"
+        onClick={() => submit(d).catch((e) => fail(e.message))}
+      >
+        Send for approval
+      </button>
+    ));
+  const pages = budPages.slice(1).filter((r) => hasPath(r.path));
   return (
     <div className="budPage budDesk stack" aria-busy={busy}>
-      <PageHeader title={t(budPages.find(r=>r.path===route.path)?.label)} parent={t("Budget")}
-        back={()=>go("/bud/home","All","",scope)} t={t}
-        project={!route.id && scope==="all" && ((recordPage && page!=="budgets")||page==="generate") &&
-          <Switch projects={list.data.projects} scope={project} {...{choose,t}}/>}/>
+      <PageHeader
+        title={
+          shown
+            ? shown.reference + (shown.margin ? " · " + revLabel(shown) : "")
+            : label
+        }
+        parent={shown ? label : t("Budget")}
+        back={() => go("/bud/home", "All", "", scope)}
+        t={t}
+        status={shown && t(shown.label)}
+        switcher={
+          !shown &&
+          pages.length > 1 && (
+            <select
+              aria-label={t("Budget pages")}
+              value={route.path}
+              onChange={(e) => go(e.target.value, "All", "", scope)}
+            >
+              {pages.map((r) => (
+                <option key={r.path} value={r.path}>
+                  {t(r.label)}
+                </option>
+              ))}
+            </select>
+          )
+        }
+        project={
+          !route.id &&
+          scope === "all" &&
+          ((recordPage && page !== "budgets") || page === "generate") && (
+            <Switch
+              projects={list.data.projects}
+              scope={project}
+              {...{ choose, t }}
+            />
+          )
+        }
+        primary={submitting}
+        phoneAction={!!submitting}
+        secondary={
+          canChange && (
+            <button
+              className={submitting ? "" : "primary"}
+              onClick={() => ctx.change("", 0)}
+            >
+              {t("Budget change")}
+            </button>
+          )
+        }
+        more={
+          shown?.margin &&
+          hasPath("/bud/compare") && (
+            <button onClick={() => ctx.compare(d)}>
+              {t("Compare versions")}
+            </button>
+          )
+        }
+      />
       {err && <p role="alert">{err}</p>}
       {page === "reports" ? (
         <Reports key={scope} ctx={ctx} />
@@ -386,18 +484,13 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
         )
       ) : d ? (
         <>
-          <h2>
-            {d.reference} · {d.margin && revLabel(d) + " · "}
-            {t(d.label)}
-          </h2>
           {d.margin ? (
             <Workbench key={d.id} {...{ d, ctx }} />
           ) : (
             <>
               <p>
                 {d.reason} · {money(d.amountPaise)}
-              </p>
-              <p>
+                <br />
                 {d.details.source} → {d.details.target}
               </p>
             </>
@@ -409,55 +502,19 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
             }
           />
           <Approval d={d} ctx={ctx} />
-          {d.canSubmit &&
-            (d.state === "RETURNED" && d.margin ? (
-              <button onClick={() => write("budgets/" + d.id + "/reopen", {})}>
-                Fix and resend · Reopen for correction
-              </button>
-            ) : (
-              <button onClick={() => submit(d).catch((e) => fail(e.message))}>
-                Send for approval
-              </button>
-            ))}
+          {phone && submitting && (
+            <PhoneActionBar t={t}>{submitting}</PhoneActionBar>
+          )}
         </>
       ) : ["budgets", "changes"].includes(page) ? (
-        <>
-          <details>
-            <summary>Budget pages</summary>
-            <div className="chips">
-              {[
-                "generate",
-                "changes",
-                "change",
-                "reports",
-                "ledger",
-                "check-settings",
-                "dept-budgets",
-                "dept-report",
-                "alloc",
-              ].map(
-                (k) =>
-                  hasPath("/bud/" + k) &&
-                  page !== k && (
-                    <button
-                      key={k}
-                      onClick={() => go("/bud/" + k, "All", "", scope)}
-                    >
-                      {t(budPages.find((x) => x.path === "/bud/" + k).label)}
-                    </button>
-                  ),
-              )}
-            </div>
-          </details>
-          <Register
-            rows={
-              route.q === "waiting"
-                ? rows.filter((x) => x.state === "SUBMITTED")
-                : rows
-            }
-            ctx={ctx}
-          />
-        </>
+        <Register
+          rows={
+            route.q === "waiting"
+              ? rows.filter((x) => x.state === "SUBMITTED")
+              : rows
+          }
+          ctx={ctx}
+        />
       ) : page === "budget" ? (
         <p>No budget yet</p>
       ) : (

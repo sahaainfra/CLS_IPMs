@@ -264,18 +264,13 @@ function Reports({ r, data, t, lang }) {
   return (
     <article className="stack panel padBox">
       <div className="heading">
-        <small>
-          {r.projectId} · {r.reference}
-        </small>
-        <b>{t(stateLabel(r.state))}</b>
-      </div>
-      <h2>{r.title}</h2>
-      <div className="heading">
+        <h2>{r.title}</h2>
         <strong>{money(summary.amountPaise)}</strong>
-        <small>
-          {t("Mapped lines")} · {summary.mapped} / {r.lines.length}
-        </small>
       </div>
+      <small className="muted">
+        {r.projectId} · {r.reference} · {t(stateLabel(r.state))} ·{" "}
+        {t("Mapped lines")} {summary.mapped} / {r.lines.length}
+      </small>
       <div className="chips">
         {["WBS item", "Location"].map((k) => (
           <button key={k} aria-pressed={view === k} onClick={() => choose(k)}>
@@ -301,12 +296,10 @@ function Reports({ r, data, t, lang }) {
     </article>
   );
 }
-export function Boq({ page, data, t, go, lang, route }) {
+export function Boq({ page, data, t, go, lang, project }) {
   const importing = page === "boq-import",
     mapping = page === "boq-mapping";
-  const options = data.projects;
-  const [project, choose] = useState(options[0].projectId);
-  const p = options.find((x) => x.projectId === project);
+  const p = data.projects.find((x) => x.projectId === project);
   const rows = data.rows.filter((r) => r.projectId === project);
   const [id, pick] = useState("");
   const r =
@@ -316,36 +309,18 @@ export function Boq({ page, data, t, go, lang, route }) {
   const open = (id, projectId) => go("/proj/version", "All", id, projectId);
   return (
     <>
-      <div className="projFields">
+      {!importing && r && (
         <label>
-          {t("Project")}
-          <select
-            value={project}
-            onChange={(e) => {
-              choose(e.target.value);
-              pick("");
-            }}
-          >
-            {options.map((o) => (
-              <option key={o.projectId} value={o.projectId}>
-                {o.name}
+          {t("BOQ Versions")}
+          <select value={r.id} onChange={(e) => pick(e.target.value)}>
+            {rows.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.reference} · {t(stateLabel(row.state))}
               </option>
             ))}
           </select>
         </label>
-        {!importing && r && (
-          <label>
-            {t("BOQ Versions")}
-            <select value={r.id} onChange={(e) => pick(e.target.value)}>
-              {rows.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.reference} · {t(stateLabel(row.state))}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
+      )}
       {importing ? (
         <>
           {p.canImport ? (
@@ -361,15 +336,21 @@ export function Boq({ page, data, t, go, lang, route }) {
           )}
           <h2>{t("BOQ Versions")}</h2>
           {!rows.length && <p>{t("No matching records")}</p>}
-          {rows.map((v) => (
-            <button
-              key={v.id}
-              className="panel padBox projCard"
-              onClick={() => open(v.id, project)}
-            >
-              {v.reference} · {v.title} · {money(v.amountPaise)}
-            </button>
-          ))}
+          <section className="panel worklist">
+            {rows.map((v) => (
+              <button
+                key={v.id}
+                className="workRow"
+                onClick={() => open(v.id, project)}
+              >
+                <span>
+                  <b>{v.title}</b>
+                  <span className="muted">{v.reference}</span>
+                </span>
+                <strong>{money(v.amountPaise)}</strong>
+              </button>
+            ))}
+          </section>
         </>
       ) : !r ? (
         <p>{t("No matching records")}</p>

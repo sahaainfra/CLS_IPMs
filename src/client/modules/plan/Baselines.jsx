@@ -1,3 +1,4 @@
+import { usePlanText } from "./text";
 import { useState, useRef, useEffect } from "react";
 import { RevisionBanner } from "../../platform/revision/RevisionBanner";
 import { openRevision, revLabel } from "../../platform/revision/labels";
@@ -28,7 +29,7 @@ const kinds = [
 ];
 export function PlanBanner({ g, go, t }) {
   return (
-    <RevisionBanner planning {...g.banner} edition={g.edition}>
+    <RevisionBanner planning t={t} {...g.banner} edition={g.edition}>
       <button onClick={() => go("/plan/baselines", "All", "", g.project)}>
         {t("Revision history")}
       </button>
@@ -66,7 +67,7 @@ function Impact({ p, t }) {
         <div>
           <small>
             {t(p.exposedPaise != null ? "LD exposed" : "LD saved")}
-            {p.savedDays != null && " · " + p.savedDays + " days"}
+            {p.savedDays != null && " · " + t(p.savedDays + " days")}
           </small>
           <b>{money(p.exposedPaise ?? p.savedPaise)}</b>
         </div>
@@ -84,7 +85,7 @@ function Impact({ p, t }) {
             {r.code}
             {r.amountPaise == null ? "" : " · " + money(r.amountPaise)}
           </strong>{" "}
-          moves from {day(r.oldDate)} to {day(r.newDate)}
+          {t("moves from")} {day(r.oldDate)} {t("to")} {day(r.newDate)}
         </div>
       ))}
     </section>
@@ -156,7 +157,7 @@ function Edit({ g, actor, t, run, busy, message, close, notice }) {
     <Sheet
       label={
         existing
-          ? t("Continue") + " " + revLabel(existing)
+          ? t("Continue") + " " + t(revLabel(existing))
           : t("Revise baseline")
       }
       busy={busy || sending}
@@ -251,17 +252,17 @@ function Edit({ g, actor, t, run, busy, message, close, notice }) {
         {effect && (
           <div ref={effectPanel} className="stack panel padBox" role="status">
             <strong>
-              Completion · {dateText(effect.oldFinish)} →{" "}
+              {t("Completion ·")} {dateText(effect.oldFinish)} →{" "}
               {day(effect.newFinish)}
             </strong>
             <span>
-              {effect.counts.added} added · {effect.counts.removed} removed ·{" "}
-              {effect.counts.changed} changed
+              {effect.counts.added} {t("added ·")} {effect.counts.removed}{" "}
+              {t("removed ·")} {effect.counts.changed} {t("changed")}
             </span>
             {effect.milestones.map((m) => (
               <div key={m.activityCode}>
                 {m.code} · {dateText(m.oldDate)} → {dateText(m.newDate)} ·{" "}
-                {move(m)}
+                {t(move(m))}
               </div>
             ))}
             <Impact t={t} p={{ ...effect, revisionType: kind }} />
@@ -269,7 +270,7 @@ function Edit({ g, actor, t, run, busy, message, close, notice }) {
         )}
         {message && message !== "Saved" && (
           <span role="alert" className="latePlan">
-            {message}
+            {t(message)}
           </span>
         )}
         <div className="chips">
@@ -304,9 +305,9 @@ function Compare({ g, t, initial }) {
       <select value={value} onChange={(e) => pick(e.target.value)}>
         {ds.map((d) => (
           <option key={d.id} value={d.id}>
-            {revLabel(d)}
+            {t(revLabel(d))}
             {ds.some((r) => d.id !== r.id && d.baseline_no === r.baseline_no)
-              ? " · " + d.label
+              ? " · " + t(d.label)
               : ""}
           </option>
         ))}
@@ -346,67 +347,74 @@ function Compare({ g, t, initial }) {
         </select>
       </div>
       {a === b ? (
-        <p>Choose two different revisions</p>
+        <p>{t("Choose two different revisions")}</p>
       ) : !data ? (
         <Pending error={error} retry={() => filter("all")} t={t} />
       ) : (
         <>
-          <strong>
-            Completion · {day(data.oldFinish)} → {day(data.newFinish)}
-          </strong>
-          {data.rows.length ? (
-            <DownloadButtons
-              t={t}
-              report={reportDocument({
-                title: "Baseline Rev " + data.a + " to Rev " + data.b,
-                key: "plan-comparison",
-                chain: "projects",
-                project: g.project,
-                company: { name: "" },
-                user: { name: "" },
-                approved: false,
-                period: day(data.newFinish),
-                filters: by + " · " + only,
-                query: { ...query, versions: data.versions },
-                columns: [
-                  { key: "code", label: "Code", width: 18 },
-                  {
-                    key: "title",
-                    label: by === "milestone" ? t("Milestone") : t("Activity"),
-                    width: 28,
-                  },
-                  {
-                    key: "oldDate",
-                    label: "Rev " + data.a,
-                    type: "date",
-                    width: 15,
-                  },
-                  {
-                    key: "newDate",
-                    label: "Rev " + data.b,
-                    type: "date",
-                    width: 15,
-                  },
-                  { key: "delta", label: "Days", width: 10 },
-                  { key: "word", label: t("Difference"), width: 14 },
-                ],
-                rows: data.rows,
-                totals: { code: "Rows", title: data.rows.length },
-                notes:
-                  "Completion · " +
-                  day(data.oldFinish) +
-                  " → " +
-                  day(data.newFinish),
-              })}
-            />
-          ) : (
-            <p>No matching changes</p>
-          )}
-          <div className="revGrid">
+          <div className="planHead">
+            <strong>
+              {t("Completion ·")} {day(data.oldFinish)} → {day(data.newFinish)}
+            </strong>
+            {data.rows.length ? (
+              <DownloadButtons
+                t={t}
+                report={reportDocument({
+                  title: "Baseline Rev " + data.a + " to Rev " + data.b,
+                  key: "plan-comparison",
+                  chain: "projects",
+                  project: g.project,
+                  company: { name: "" },
+                  user: { name: "" },
+                  approved: false,
+                  period: day(data.newFinish),
+                  filters: by + " · " + only,
+                  query: { ...query, versions: data.versions },
+                  columns: [
+                    { key: "code", label: "Code", width: 18 },
+                    {
+                      key: "title",
+                      label:
+                        by === "milestone" ? t("Milestone") : t("Activity"),
+                      width: 28,
+                    },
+                    {
+                      key: "oldDate",
+                      label: "Rev " + data.a,
+                      type: "date",
+                      width: 15,
+                    },
+                    {
+                      key: "newDate",
+                      label: "Rev " + data.b,
+                      type: "date",
+                      width: 15,
+                    },
+                    { key: "delta", label: "Days", width: 10 },
+                    { key: "word", label: t("Difference"), width: 14 },
+                  ],
+                  rows: data.rows,
+                  totals: { code: "Rows", title: data.rows.length },
+                  notes:
+                    "Completion · " +
+                    day(data.oldFinish) +
+                    " → " +
+                    day(data.newFinish),
+                })}
+              />
+            ) : (
+              <p>{t("No matching changes")}</p>
+            )}
+          </div>
+          <div className="revGrid panel">
             <div className="revHeading">
               <b>{by === "milestone" ? t("Milestone") : t("Activity")}</b>
-              <b>Rev {data.a}</b>
-              <b>Rev {data.b}</b>
+              <b>
+                {t("Rev")} {data.a}
+              </b>
+              <b>
+                {t("Rev")} {data.b}
+              </b>
               <b>{t("Difference")}</b>
             </div>
             {data.rows.map((r) => (
@@ -421,7 +429,7 @@ function Compare({ g, t, initial }) {
                     r.delta < 0 ? "goodPlan" : r.delta > 0 ? "revLater" : ""
                   }
                 >
-                  {move(r)}
+                  {t(move(r))}
                 </strong>
               </article>
             ))}
@@ -458,6 +466,7 @@ export function VarianceExport({ g, only, actor }) {
   );
 }
 function DraftEffect({ project, row }) {
+  const t = usePlanText();
   const { data } = useServerData(
     true,
     "plan/variance",
@@ -473,14 +482,15 @@ function DraftEffect({ project, row }) {
         {day(result.oldFinish)} → {day(result.newFinish)}
       </strong>
       <div>
-        {result.counts.added} added · {result.counts.removed} removed ·{" "}
-        {result.counts.changed} changed
+        {result.counts.added} {t("added ·")} {result.counts.removed}{" "}
+        {t("removed ·")} {result.counts.changed} {t("changed")}
       </div>
       {result.rows
         .filter((r) => r.flags.milestones)
         .map((r) => (
           <div key={r.code}>
-            {r.code} · {dateText(r.oldDate)} → {dateText(r.newDate)} · {move(r)}
+            {r.code} · {dateText(r.oldDate)} → {dateText(r.newDate)} ·{" "}
+            {t(move(r))}
           </div>
         ))}
     </div>
@@ -518,14 +528,16 @@ export function Baselines(props) {
   };
   return (
     <>
-      <RevisionBanner planning {...g.banner} edition={g.edition}>
+      <RevisionBanner planning t={t} {...g.banner} edition={g.edition}>
         {g.canCreate && g.activeSchedule && (
           <button className="primary" onClick={edit}>
-            {open ? t("Continue") + " " + revLabel(open) : t("Revise baseline")}
+            {open
+              ? t("Continue") + " " + t(revLabel(open))
+              : t("Revise baseline")}
           </button>
         )}
       </RevisionBanner>
-      {note && <div role="status">{note}</div>}
+      {note && <div role="status">{t(note)}</div>}
       {sheet && <Edit {...props} close={() => show(false)} notice={notice} />}
       <div className="chips">
         <button aria-pressed={!comparison} onClick={() => pick(null)}>
@@ -550,30 +562,36 @@ export function Baselines(props) {
               run("baselines/" + name, { id: row.id, version: row.version });
             return (
               <article key={row.id} className="panel padBox stack revCard">
-                <div className="planActions">
+                <div className="planHead">
                   <h3>
-                    {revLabel(row)} · {t(row.kindLabel)}
-                    {p.days ? " · " + p.days + " days" : ""}
+                    {t(revLabel(row))} · {t(row.kindLabel)}
+                    {p.days ? " · " + t(p.days + " days") : ""}
                   </h3>
                   <strong className={row.is_current ? "goodPlan" : "revState"}>
-                    {row.label}
+                    {t(row.label)}
                   </strong>
                 </div>
                 <small>
                   {row.reference} · {day(row.created_at)} · {p.reference}
                 </small>
-                <p>{row.title}</p>
-                {p.summary !== row.title && <span>{p.summary}</span>}
-                <div>
-                  <b>Completion · {day(row.finish_date)}</b>
-                </div>
+                <p>
+                  {row.title}
+                  {p.summary !== row.title && " · " + p.summary}
+                </p>
+                <b>
+                  {t("Completion ·")} {day(row.finish_date)}
+                </b>
                 <div className="revBy">
-                  Generated by {row.generatedBy}
+                  {t("Generated by")} {row.generatedBy}
                   {row.approvedAt &&
                     ["APPROVED", "SUPERSEDED"].includes(row.state) &&
-                    " · Approved by " +
+                    " · " +
+                      t("Approved by") +
+                      " " +
                       row.approvedBy +
-                      " on " +
+                      " " +
+                      t("on") +
+                      " " +
                       day(row.approvedAt)}
                 </div>
                 {editable && live && (
@@ -620,7 +638,7 @@ export function Baselines(props) {
                 </div>
                 <details ref={row.id === open?.id ? review : null}>
                   <summary>
-                    {t("Approvals")} · Files · {t("Print")}
+                    {t("Approvals")} {t("· Files ·")} {t("Print")}
                   </summary>
                   <Protocol {...props} row={row} />
                   <Report
@@ -657,7 +675,7 @@ export function Baselines(props) {
               </article>
             );
           })}
-          {!g.rows.length && <p>No baseline yet</p>}
+          {!g.rows.length && <p>{t("No baseline yet")}</p>}
         </div>
       )}
     </>

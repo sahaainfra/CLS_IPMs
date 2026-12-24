@@ -86,7 +86,9 @@ test("Budget module phone review with return, resubmission and Director", async 
     await button("Send for approval").click();
     await expect(desk).toContainText("Waiting for Sravani T");
     for (const user of chain) await decide(user, url);
-    await expect(desk.locator("h2").first()).toContainText("Approved (locked)");
+    await expect(desk.locator(".pageHeader")).toContainText(
+      "Approved (locked)",
+    );
     seedBudRows(db, config);
     const row = db
       .prepare(
@@ -95,7 +97,9 @@ test("Budget module phone review with return, resubmission and Director", async 
       .get();
     const rev = base + "/#/bud/budget?project=LVR-A&id=" + row.id;
     for (const user of chain.slice(-2)) await decide(user, rev);
-    await expect(desk.locator("h2").first()).toContainText("Approved (locked)");
+    await expect(desk.locator(".pageHeader")).toContainText(
+      "Approved (locked)",
+    );
     await button("Approvals").click();
     await expect(desk.locator(".protocol")).toContainText("Ravi S");
     if (info.project.name === "mobile")

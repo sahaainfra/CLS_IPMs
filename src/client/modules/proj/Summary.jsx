@@ -9,6 +9,7 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { RecordFiles, Sheet } from "../../platform/workdesk/RecordFiles";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { fmtDate, Pending } from "../est/common";
 import { projectText, stateLabel } from "./labels";
 import {
@@ -63,8 +64,8 @@ const tabs = [
 function Facts({ items, t }) {
   return (
     <dl className="facts">
-      {items.map(([label, value]) => (
-        <div key={label}>
+      {items.map(([label, value], i) => (
+        <div key={i}>
           <dt>{t(label)}</dt>
           <dd>{value || "—"}</dd>
         </div>
@@ -256,10 +257,14 @@ function History({ p, t, refresh }) {
       {!p.history.length && <p>{t("No matching records")}</p>}
       {[...p.history].reverse().map((h) => (
         <article className="panel padBox stack" key={h.id}>
-          <small>
-            {fmtDate(h.date)} · {h.number} · {h.askedBy}
+          <div className="heading">
+            <strong>{h.reason}</strong>
+            <span className="status">{t(status(h.status))}</span>
+          </div>
+          <small className="muted">
+            {fmtDate(h.date)} · {h.number} · {h.askedBy} ·{" "}
+            {h.step || h.approvedBy || "—"}
           </small>
-          <strong>{h.reason}</strong>
           {Object.keys(h.after).map((k) => (
             <p key={k}>
               {t(
@@ -270,9 +275,6 @@ function History({ p, t, refresh }) {
               · {display(k, h.before[k])} → {display(k, h.after[k])}
             </p>
           ))}
-          <b>
-            {t(status(h.status))} · {h.step || h.approvedBy || "—"}
-          </b>
           {h.remarks.map(({ by, note }, i) => (
             <p key={i}>
               {by} · {note}
@@ -376,6 +378,16 @@ export default function Summary({ actor, scope, go, route }) {
   const editable = active && p.canAmend && !pending;
   const change = () => open("Change contract");
   const edit = () => go("/proj/wizard", "All", "", scope, { q: "edit" });
+  const main = editable ? (
+    <button className="primary" onClick={change}>
+      {t("Change contract")}
+    </button>
+  ) : p.canEdit && p.approval === "DRAFT" ? (
+    <button className="primary" onClick={edit}>
+      {t("Edit draft")}
+    </button>
+  ) : null;
+  const actionBar = ![1, 2, 3, 7].includes(tab);
   const durationLabel = [
     duration.months ? t("months") : "",
     duration.days ? t("days") : "",
@@ -397,52 +409,47 @@ export default function Summary({ actor, scope, go, route }) {
   return (
     <Translate.Provider value={t}>
       <section className="projPage projSummary stack">
-        <div className="heading">
-          <button onClick={() => go("/proj/projects", "All", "", scope)}>
-            ← {t("Projects")}
-          </button>
-          <b className="status">{t(status(p.approval))}</b>
-          <strong>{t(p.lifecycle)}</strong>
-        </div>
-        <h1>
-          {scope} · {p.basics.name}
-        </h1>
+        <PageHeader
+          t={t}
+          parent={t("Projects")}
+          back={() => go("/proj/projects", "All", "", scope)}
+          title={scope + " · " + p.basics.name}
+          status={t(status(p.approval))}
+          primary={main}
+          phoneAction={actionBar}
+          secondary={
+            <button onClick={() => print(path).catch(() => fail(true))}>
+              {t("Print")}
+            </button>
+          }
+          more={
+            p.canMove &&
+            active &&
+            !pending &&
+            p.lifecycle !== "Closed" && (
+              <button onClick={() => open("Next stage")}>
+                {t("Next stage")}
+              </button>
+            )
+          }
+        />
+        {failed && <p role="alert">{t("Try again")}</p>}
         <StepBar
           steps={lifecycle.map(t)}
           current={lifecycle.indexOf(
             p.lifecycle === "Suspended" ? "Execution" : p.lifecycle,
           )}
         />
-        <div className="chips">
-          {editable && (
-            <button className="primary projWide" onClick={change}>
-              {t("Change contract")}
-            </button>
-          )}
-          {p.canEdit && p.approval === "DRAFT" && (
-            <button className="primary" onClick={edit}>
-              {t("Edit draft")}
-            </button>
-          )}
-          {p.canMove && active && !pending && p.lifecycle !== "Closed" && (
-            <button onClick={() => open("Next stage")}>
-              {t("Next stage")}
-            </button>
-          )}
-          <button onClick={() => print(path).catch(() => fail(true))}>
-            {t("Print")}
-          </button>
-          {failed && <p role="alert">{t("Try again")}</p>}
-        </div>
+        {p.lifecycle === "Suspended" && <strong>{t(p.lifecycle)}</strong>}
         {route.q === "draft-clauses" && (
           <p>{t("Baseline clauses will stay in your browser draft.")}</p>
         )}
         {pending && (
-          <button onClick={() => select(6)}>
+          <button className="pendingNote" onClick={() => select(6)}>
             {t(status(pending.status))} · {pending.step}
           </button>
         )}
-        <nav className="projTabs">
+        <nav className="projTabs chips">
           {tabs.map((k, i) =>
             !p.canTerms && [1, 7].includes(i) ? null : (
               <button
@@ -454,7 +461,9 @@ export default function Summary({ actor, scope, go, route }) {
               </button>
             ),
           )}
-          <button onClick={()=>go("/proj/reports","All","",scope)}>{t("Reports")}</button>
+          <button onClick={() => go("/proj/reports", "All", "", scope)}>
+            {t("Reports")}
+          </button>
         </nav>
         {tab === 0 ? (
           <>
@@ -506,21 +515,34 @@ export default function Summary({ actor, scope, go, route }) {
                     : time.left + " " + t("days left")}
                 </strong>
               </div>
-              <p>
-                {c.loaNo || "—"} · {fmtDate(c.loaDate) || t("Add LOA details")}
-              </p>
-              <p>
-                {ruleText(c) || "—"} → {fmtDate(c.start)}
-              </p>
-              <p>
-                {duration.months} {durationLabel[0]}{" "}
-                {duration.days > 0
-                  ? duration.days + " " + durationLabel[1]
-                  : ""}
-              </p>
-              <p>
-                {t("Scheduled completion")} · {fmtDate(c.completion)}
-              </p>
+              <Facts
+                t={t}
+                items={[
+                  [
+                    "LOA number",
+                    (c.loaNo || "—") +
+                      " · " +
+                      (fmtDate(c.loaDate) || t("Add LOA details")),
+                  ],
+                  [
+                    "Start date",
+                    (ruleText(c) || "—") + " → " + fmtDate(c.start),
+                  ],
+                  [
+                    "Completion time",
+                    [
+                      duration.months > 0 &&
+                        duration.months + " " + durationLabel[0],
+                      duration.days > 0 &&
+                        duration.days + " " + durationLabel[1],
+                    ]
+                      .filter(Boolean)
+                      .join(" "),
+                  ],
+                  ["Scheduled completion", fmtDate(c.completion)],
+                  ["Revised completion", fmtDate(c.revisedCompletion)],
+                ]}
+              />
               {p.extensions.map((e) => (
                 <div key={e.id} className="compareLine">
                   <b>
@@ -532,10 +554,6 @@ export default function Summary({ actor, scope, go, route }) {
                   </p>
                 </div>
               ))}
-              <p>
-                {t("Revised completion")} ·{" "}
-                {fmtDate(c.revisedCompletion) || "—"}
-              </p>
               {editable && (
                 <button onClick={() => open("Ask for extension")}>
                   {t("Ask for extension")}
@@ -548,14 +566,13 @@ export default function Summary({ actor, scope, go, route }) {
                 {t("Time gone")} {time.gone}% · {t("Work done")} {p.done}% ·{" "}
                 {t(time.status)}
               </b>
-              <ol className="projDates">
-                {time.dates.map(([k, d], i) => (
-                  <li key={i}>
-                    <strong>{t(k)}</strong>
-                    <span>{d.includes("handover") ? d : fmtDate(d)}</span>
-                  </li>
-                ))}
-              </ol>
+              <Facts
+                t={t}
+                items={time.dates.map(([k, d]) => [
+                  k,
+                  d.includes("handover") ? d : fmtDate(d),
+                ])}
+              />
             </article>
             {values}
             {p.check.missing.length > 0 && (
@@ -586,7 +603,7 @@ export default function Summary({ actor, scope, go, route }) {
         ) : tab === 2 ? (
           <Milestones {...{ actor, p, t, refresh }} query={route.q} />
         ) : tab === 3 ? (
-          <Money {...{ scope, t, go }} />
+          <Money {...{ scope, t, go }} named={false} />
         ) : tab === 4 ? (
           <article className="panel padBox stack">
             <WbsActions
@@ -603,14 +620,14 @@ export default function Summary({ actor, scope, go, route }) {
             />
             {!p.lines.length && <p>{t("No matching records")}</p>}
             {p.lines.map((l) => (
-              <div key={l.id}>
+              <div className="lineRow" key={l.id}>
                 <b>
                   {l.wbs} · {p.wbs.find((w) => w.id === l.wbs_id)?.name}
                 </b>
-                <p>
+                <span>
                   {(l.quantity_milli / 1000).toLocaleString("en-IN")} {l.unit} ×{" "}
                   {cash(l.rate_paise)}
-                </p>
+                </span>
               </div>
             ))}
           </article>
@@ -637,13 +654,7 @@ export default function Summary({ actor, scope, go, route }) {
         ) : (
           <History {...{ p, t, refresh }} />
         )}
-        {editable && ![1, 2, 3, 7].includes(tab) && (
-          <PhoneActionBar>
-            <button className="primary" onClick={change}>
-              {t("Change contract")}
-            </button>
-          </PhoneActionBar>
-        )}
+        {actionBar && <PhoneActionBar t={t}>{main}</PhoneActionBar>}
         {mode && (
           <Change
             {...{ mode, p, t }}

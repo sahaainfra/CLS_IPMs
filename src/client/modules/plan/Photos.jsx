@@ -62,12 +62,12 @@ export default function Photos({ project, actor, t, retry, refresh }) {
   }
   return (
     <>
-      <section className="panel padBox stack">
-        <div className="deliveryFilters">
+      <section className="panel padBox stack photoTools">
+        <div className="planPair">
           <label>
             {t("Activity")}
             <select {...attr("activityId")}>
-              <option value="">All activities</option>
+              <option value="">{t("All activities")}</option>
               {activities.map((a) => (
                 <option value={a.id} key={a.id}>
                   {a.code} · {a.title}
@@ -78,18 +78,17 @@ export default function Photos({ project, actor, t, retry, refresh }) {
           <label>
             {t("Kind")}
             <select {...attr("purpose")}>
-              <option value="">All</option>
+              <option value="">{t("All")}</option>
               {kinds.map((k) => (
                 <option key={k} value={k}>
-                  {k[0] + k.slice(1).toLowerCase()}
+                  {t(k[0] + k.slice(1).toLowerCase())}
                 </option>
               ))}
             </select>
           </label>
         </div>
         {actor.permissions.includes("core.file.attach") && (
-          <>
-            <small>{t("Photograph the work, not people")}</small>
+          <div className="planTools">
             {a && !busy ? (
               <PhotoField
                 label={t("Progress photo")}
@@ -106,58 +105,59 @@ export default function Photos({ project, actor, t, retry, refresh }) {
               />
             ) : (
               <button disabled>
-                {t("Progress photo")} · {busy ? "Saving" : "Choose activity"}
+                {t("Progress photo")} · {t(busy ? "Saving" : "Choose activity")}
               </button>
             )}
-          </>
+            <small>{t("Photograph the work, not people")}</small>
+          </div>
         )}
-        {message && <p role="status">{message}</p>}
+        {message && <p role="status">{t(message)}</p>}
+        <details>
+          <summary>{t("Filter by WBS, person and dates")}</summary>
+          <div className="planPair">
+            <label>
+              {t("WBS")}
+              <input {...attr("wbsCode")} />
+            </label>
+            <label>
+              {t("Person")}
+              <select {...attr("person")}>
+                <option value="">{t("All")}</option>
+                {[
+                  ...new Map(
+                    photos.data.map((f) => [f.person, f.uploadedBy]),
+                  ).entries(),
+                ].map(([id, name]) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("From")}
+              <input type="date" {...attr("from")} />
+            </label>
+            <label>
+              {t("To")}
+              <input type="date" {...attr("to")} />
+            </label>
+          </div>
+        </details>
       </section>
-      <details className="panel padBox">
-        <summary>{t("Filter by WBS, person and dates")}</summary>
-        <div className="deliveryFilters">
-          <label>
-            WBS
-            <input {...attr("wbsCode")} />
-          </label>
-          <label>
-            Person
-            <select {...attr("person")}>
-              <option value="">All</option>
-              {[
-                ...new Map(
-                  photos.data.map((f) => [f.person, f.uploadedBy]),
-                ).entries(),
-              ].map(([id, name]) => (
-                <option value={id} key={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t("From")}
-            <input type="date" {...attr("from")} />
-          </label>
-          <label>
-            {t("To")}
-            <input type="date" {...attr("to")} />
-          </label>
-        </div>
-      </details>
       {(pins || photos.data.some((f) => f.meta.lat != null)) && (
         <button aria-pressed={pins} onClick={() => map(!pins)}>
           {t("Map pins")}
         </button>
       )}
-      {!list.length && <p>No matching photos</p>}
+      {!list.length && <p>{t("No matching photos")}</p>}
       {[
         ...new Set(
           list.map((f) => (f.meta.taken_at || f.received_at).slice(0, 10)),
         ),
       ].map((date) => (
         <section key={date}>
-          <h2>{day(date)}</h2>
+          <h2 className="groupTitle">{day(date)}</h2>
           <div className={pins ? "stack" : "proofGrid"}>
             {list
               .filter((f) =>
@@ -179,9 +179,11 @@ export default function Photos({ project, actor, t, retry, refresh }) {
           </div>
         </section>
       ))}
-      {page > 1 && <button onClick={() => turn(page - 1)}>Previous</button>}
+      {page > 1 && (
+        <button onClick={() => turn(page - 1)}>{t("Previous")}</button>
+      )}
       {photos.data.length === 60 && (
-        <button onClick={() => turn(page + 1)}>Next</button>
+        <button onClick={() => turn(page + 1)}>{t("Next")}</button>
       )}
       {picked && (
         <Sheet
@@ -208,14 +210,14 @@ export default function Photos({ project, actor, t, retry, refresh }) {
                 picked.meta.lng / 1e6
               }
             >
-              View map
+              {t("View map")}
             </a>
           )}
           <div className="chips">
             <a href={picked.downloadUrl} download={picked.name}>
               {t("Download")}
             </a>
-            <button onClick={() => open(null)}>Close</button>
+            <button onClick={() => open(null)}>{t("Close")}</button>
           </div>
         </Sheet>
       )}

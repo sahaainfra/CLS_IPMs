@@ -7,6 +7,9 @@ import { prepareDownload } from "../../platform/print/DownloadButtons";
 import { downloadRequest } from "../../platform/print/signOff";
 import { display, reportDocument } from "../../platform/print/reportDocument";
 import { zip } from "../../platform/print/toXlsx";
+import { FigureTile } from "../../platform/workdesk/HomeWidgets";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
+import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { projectText } from "./labels";
 import "./projects.css";
 import "./reports.css";
@@ -148,7 +151,8 @@ function Preview({ doc, t }) {
 }
 export default function Reports(props) {
   const { actor, scope } = props;
-  const t = projectText(actor.language);
+  const t = projectText(actor.language),
+    phone = usePhone();
   const [key, pick] = useState("project-data-sheet"),
     [period, setPeriod] = useState(0),
     [version, setVersion] = useState(""),
@@ -215,10 +219,24 @@ export default function Reports(props) {
       setBusy(false);
     }
   }
+  const packButton = data?.formats.length > 0 && (
+    <button
+      className="primary"
+      disabled={busy || !pack.length}
+      onClick={() => download(data.reports.filter((r) => pack.includes(r.key)))}
+    >
+      <PackageOpen size={18} /> {t("Download pack")} ({pack.length})
+    </button>
+  );
   const issue = error || menu.error || letter.error || result.error;
   return (
     <div className="projPage prBrowser stack">
-      <h1>{t("Project reports")}</h1>
+      <PageHeader
+        t={t}
+        parent={t("Projects")}
+        back={() => props.go("/proj/home", "All", "", scope)}
+        title={t("Project reports")}
+      />
       {issue && (
         <p role="alert">
           {t(typeof issue === "string" ? issue : "Unable to load reports")}{" "}
@@ -269,37 +287,27 @@ export default function Reports(props) {
                 </select>
               </label>
             )}
+            {!phone && packButton}
           </div>
-          <div className="prFigures">
+          <div className="prFigures stats">
             {Object.entries(data.tiles).map(([k, n]) => (
-              <div className="panel padBox" key={k}>
-                {t(metrics[k])}
-                <strong>
-                  {k === "advance" ? "₹" + display(n / 100, "money") : n}
-                </strong>
-              </div>
+              <FigureTile
+                key={k}
+                label={t(metrics[k])}
+                value={n}
+                paise={k === "advance" ? n : null}
+              />
             ))}
           </div>
           <div className="prGrid">
             <section>
-              {data.formats.length > 0 && (
-                <button
-                  className="primary"
-                  disabled={busy || !pack.length}
-                  onClick={() =>
-                    download(data.reports.filter((r) => pack.includes(r.key)))
-                  }
-                >
-                  <PackageOpen size={18} /> {t("Download pack")} ({pack.length})
-                </button>
-              )}
               {[...new Set(data.reports.map((r) => r.group))].map((group) => (
-                <section key={group}>
-                  <h2>{t(group)}</h2>
+                <section className="panel worklist" key={group}>
+                  <div className="groupTitle">{t(group)}</div>
                   {data.reports
                     .filter((r) => r.group === group)
                     .map((r) => (
-                      <article className="panel prChoice" key={r.key}>
+                      <article className="prChoice" key={r.key}>
                         {data.formats.length > 0 && (
                           <label className="prCheck">
                             <input
@@ -357,6 +365,7 @@ export default function Reports(props) {
               <Preview doc={doc} t={t} />
             </aside>
           </div>
+          {phone && <PhoneActionBar t={t}>{packButton}</PhoneActionBar>}
         </>
       )}
     </div>

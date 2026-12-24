@@ -56,4 +56,8 @@ export const budgetLabels = {
   "Cash in": "నగదు రాక",
   "Cumulative net": "మొత్తం నికర నగదు",
   "Committed and actual cost": "నిబద్ధ, వాస్తవ వ్యయం",
+  "Budget pages": "బడ్జెట్ పేజీలు",
+  "Budget change": "బడ్జెట్ మార్పు",
+  "% of budget": "బడ్జెట్‌లో %",
+  "Margin %": "లాభం %",
 };

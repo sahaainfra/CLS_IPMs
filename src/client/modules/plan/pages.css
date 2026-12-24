@@ -1,77 +1,109 @@
-.planPages .chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-.planPages nav.chips {
-  flex-wrap: nowrap;
-  overflow: auto;
-}
-.planPages nav.chips button {
-  flex: none;
-  max-width: 85%;
-}
-.planPages label {
-  display: grid;
-  gap: 6px;
-}
-.planPages :is(select, input, progress) {
+/* Arrangement only. Sizes come from layout.css through the shared shell. */
+.planPages :is(input:not([type="checkbox"]), progress, label > select) {
   width: 100%;
 }
-.planPages .workRow {
-  height: auto;
-  gap: 8px;
+.planPages progress {
+  display: block;
+  height: 6px;
 }
-.planPages .workRow :is(span, b, em) {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-}
-.planPages .workRow > span {
-  display: grid;
-  gap: 4px;
-}
-.planPages .workRow > span + span {
-  min-width: 28%;
-}
-.planPages dialog {
+.planHome dialog,
+dialog.planHome {
   width: min(92vw, 32rem);
   max-height: 85dvh;
   overflow: auto;
   color: var(--ink);
 }
-.programmeTable {
-  max-width: 100%;
-  overflow: auto;
-  max-height: 65dvh;
+
+/* One tool row: search or date, a toggle and a count. */
+.planTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--section-gap);
 }
-.programmeTable table {
-  min-width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
+.frame .content .planTools > :is(input, select) {
+  flex: 1 1 8rem;
+  width: auto;
+  max-width: 22rem;
 }
-.programmeTable :is(th, td) {
-  min-width: 8rem;
-  text-align: left;
-  padding: var(--panel-inset);
-  border-bottom: 1px solid var(--bg-hover);
+.planTools > button,
+.planTools > .status {
+  flex: none;
 }
-.programmeTable th {
-  position: sticky;
-  background: var(--bg-hover);
-  z-index: 1;
+.planCount {
+  font-size: var(--detail-size);
+  color: var(--muted);
 }
-.programmeTable th:first-child {
-  left: 0;
-  max-width: 9rem;
+.planCount :is(strong, small) {
+  display: block;
 }
-.programmeTable thead th {
-  top: 0;
-  z-index: 2;
+.planCount strong {
+  color: var(--ink);
+  font-size: var(--body-size);
 }
-.programmeTable thead th:first-child {
-  z-index: 3;
+
+/* Dates, float and baseline facts in one strip: two rows on phone. */
+.planPages .planFacts {
+  display: grid;
+  grid-template-columns: repeat(var(--figure-count), minmax(0, 1fr));
+  gap: 2px var(--section-gap);
+  padding: var(--section-gap) var(--panel-inset);
+}
+.planFacts dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.planFacts dd {
+  font-weight: 650;
+}
+.planFacts dd small {
+  display: block;
+  font-weight: 400;
+}
+.planFacts > p {
+  grid-column: 1/-1;
+}
+
+/* Gantt: text, bar and state share a row; the bar has its own line on phone. */
+.ganttRow {
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 4fr) 8.5rem;
+  align-items: center;
+  gap: 2px calc(2 * var(--section-gap));
+  min-height: var(--list-height);
+  padding: 3px var(--panel-inset);
+  border-top: 1px solid var(--edge);
+}
+.ganttRow:not(:has(.planTrack, .diamondTrack)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ganttText {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--section-gap);
+}
+.ganttText > small:nth-child(2) {
+  order: 1;
+  flex: 1 0 100%;
+}
+.ganttRow small,
+.planTask :is(strong, small),
+.promise :is(strong, small) {
+  display: block;
+}
+.ganttRow div > small {
+  color: var(--muted);
+}
+.ganttRow div > small.latePlan {
+  color: var(--error);
+}
+.ganttEnd {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: var(--section-gap);
+  text-align: right;
 }
 .planTrack {
   height: 10px;
@@ -84,6 +116,193 @@
   min-width: 3px;
   background: var(--brand-primary);
 }
+.diamondTrack {
+  position: relative;
+  height: 16px;
+  background: var(--bg-hover);
+}
+.diamondTrack :is(b, i) {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform: translateX(-50%);
+}
+.diamondTrack b {
+  color: var(--brand-primary);
+  font-size: 16px;
+  line-height: 16px;
+}
+.frame .diamondTrack i {
+  top: 0;
+  right: auto;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  border-left: 1px solid var(--ink);
+}
+
+/* Records share one card with dividers. */
+.planRecords > * {
+  padding: 3px var(--panel-inset);
+}
+.planRecords > * + * {
+  border-top: 1px solid var(--edge);
+}
+.planRecords > article:has(> details, > .planTask),
+.planRecords > details {
+  padding-block: 0;
+}
+.planRecords details > * + * {
+  margin-bottom: var(--section-gap);
+}
+.frame .content .planHome button.planTask {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--section-gap);
+  min-height: var(--list-height);
+  padding: 2px var(--panel-inset);
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.frame .content .planHome .planRecords button.planTask {
+  padding-inline: 0;
+}
+.frame .content .planHome .planTask + button.planTask {
+  border-top: 1px solid var(--edge);
+}
+.frame .content .planHome .weekBoard button.planTask {
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, auto);
+}
+@media (min-width: 768px) {
+  .planRows :is(thead th, tbody th, td:not(:nth-child(2))) {
+    white-space: nowrap;
+  }
+  .planRows td:nth-child(2) {
+    min-width: 14rem;
+  }
+}
+.planTask small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.planTask > b {
+  font-size: var(--detail-size);
+}
+
+/* A milestone: name, four dates and its state, side by side. */
+.milestoneRow {
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 15fr) minmax(0, 8fr) 10.5rem;
+  align-items: center;
+  gap: 2px var(--section-gap);
+  min-height: var(--list-height);
+}
+.milestoneRow > dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--section-gap);
+  font-size: var(--detail-size);
+}
+.milestoneRow dt {
+  color: var(--muted);
+}
+.milestoneRow dd {
+  font-weight: 650;
+}
+.msState small {
+  display: block;
+  color: var(--muted);
+}
+@media (min-width: 768px) {
+  .milestoneRow > .msState ~ button {
+    grid-area: 1/4;
+    padding-inline: 4px;
+    font-size: var(--detail-size);
+  }
+}
+@media (min-width: 1024px) {
+  .milestoneRow dd {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .milestoneRow {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr) minmax(0, 3fr) 8rem;
+  }
+}
+.milestoneRow > .msNote {
+  grid-column: 1/-1;
+}
+.subNode {
+  border-inline-start: 3px solid var(--brand-primary);
+}
+
+/* Wide tables scroll inside their own card. */
+.programmeTable {
+  max-width: 100%;
+  overflow: auto;
+  max-height: 65dvh;
+  background: var(--surface);
+  border-radius: var(--corner);
+}
+.programmeTable table {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.programmeTable :is(th, td) {
+  text-align: left;
+  height: var(--control);
+  padding: 2px var(--panel-inset);
+  border-bottom: 1px solid var(--edge);
+}
+.programmeTable th {
+  position: sticky;
+  background: var(--bg-hover);
+  z-index: 1;
+}
+.programmeTable th:first-child {
+  left: 0;
+  max-width: 11rem;
+}
+.programmeTable thead th {
+  top: 0;
+  z-index: 2;
+}
+.programmeTable thead th:first-child {
+  z-index: 3;
+}
+.planSplit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--section-gap);
+  align-items: start;
+}
+.planBarRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--section-gap);
+}
+.planBarRow progress {
+  grid-column: 1/-1;
+}
+.planPair,
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
+  align-items: end;
+}
+.fieldGrid {
+  align-items: start;
+}
+
+/* Look-ahead: six weeks side by side, one week on phone. */
 .weekBoard {
   display: grid;
   grid-auto-flow: column;
@@ -92,214 +311,144 @@
   overflow: auto;
   align-items: start;
 }
-@media (max-width: 600px) {
-  .planPages .workRow {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  .planPages .workRow > span + span {
-    text-align: left;
-  }
-  .weekBoard {
-    grid-auto-flow: row;
-    grid-template-columns: 100%;
-  }
+.gateWord {
+  color: var(--caution);
 }
-.planPages.stack,
-.planPages .stack,
-dialog.planHome form {
+
+/* Weekly tasks */
+.taskGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+}
+.promise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--section-gap);
+  padding: 3px var(--panel-inset);
+  border-top: 1px solid var(--edge);
+}
+.promise > span:first-child {
+  flex: 1 1 100%;
+}
+.promise > span:first-child small {
+  color: var(--muted);
+}
+.promise > :is(.chips, label) {
+  flex: 1 1 100%;
+}
+.promise > .outcomes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--section-gap);
-  align-content: start;
+  flex: 1 1 0;
 }
-.planPages .programmeTable {
+.frame .content .promise > .outcomes button {
+  padding-inline: 3px;
+}
+.promise > button {
+  order: 1;
+}
+.promise:has(> .chips) > button {
+  order: 0;
+}
+.savePlan {
+  position: sticky;
+  bottom: 0;
   background: var(--surface);
-  border-radius: var(--panel-inset);
+  z-index: 2;
 }
-.planPages .programmeTable th {
-  background: var(--bg-hover);
+.savePlan button {
+  flex: 1;
 }
-.planPages .programmeTable th:first-child {
-  box-shadow: 2px 0 var(--brand-primary);
-}
-.planPages .programmeTable td {
-  border-bottom: 1px solid var(--bg-hover);
-}
-.planPages .phonePage {
-  display: none;
-}
-@media (max-width: 767px) {
-  .planPages .phonePage {
-    display: grid;
-  }
-  .planPages nav.chips {
-    display: none;
-  }
-  .planPages header {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .planPages header h1 {
-    flex: 1 1 45%;
-  }
-}
-.planPages .fieldGrid,
-.planPages .planFacts,
-.planPages .taskGrid,
-.planPages .generateGrid {
+
+/* Generate activities */
+.generateGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: minmax(13rem, 30%) minmax(0, 1fr);
+  gap: var(--section-gap);
   align-items: start;
-  gap: var(--section-gap);
 }
-.planPages .planFacts {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  padding-block: var(--panel-inset);
-}
-.planPages .planFacts span,
-.planPages .planTask,
-.planPages .nodeTree button {
-  display: grid;
-  gap: 5px;
-  text-align: left;
-  justify-content: stretch;
-  grid-template-columns: minmax(0, 1fr);
-  height: auto;
-}
-.planPages .planTask,
-.planPages .nodeTree button {
-  padding: var(--panel-inset);
-  background: var(--surface);
-  border: 1px solid var(--bg-hover);
-  width: 100%;
-}
-.planPages :is(.planTask, .nodeTree button):hover,
-.planPages button[aria-pressed="true"] {
-  background: var(--brand-primary-tint);
-  border-color: var(--brand-primary);
-  color: var(--ink);
-}
-.planPages .nodeTree {
+.nodeTree {
   max-height: 60dvh;
   overflow: auto;
-  padding: 4px;
 }
-.planPages .subNode {
+.frame .content .planHome .nodeTree > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  gap: 0;
+  width: 100%;
+  min-height: var(--list-height);
+  text-align: left;
+}
+.frame .content .planHome .nodeTree > .subNode {
   margin-inline-start: var(--panel-inset);
-  border-left: 3px solid var(--brand-primary);
   width: auto;
 }
-.planPages .tick {
+.planPages .fields > .tick {
+  grid-column: 1/-1;
+}
+.frame .content .planPages .tick {
+  margin-top: 4px;
   display: flex;
   align-items: center;
-  min-height: 44px;
+  gap: var(--section-gap);
+  min-height: var(--touch);
 }
-.planPages .tick input {
-  width: 1.2em;
-  min-width: 1.2em;
-  height: 1.2em;
-  min-height: 1.2em;
+.frame .content .planPages .tick input {
+  flex: none;
+  width: auto;
 }
-.planPages .monthView {
+
+/* Calendar */
+.monthView {
   overflow: auto;
 }
-.planPages .monthDays {
+.monthDays {
   display: grid;
   grid-template-columns: repeat(7, minmax(44px, 1fr));
   text-align: center;
   max-width: 36rem;
   row-gap: 4px;
 }
-.planPages .monthDays button {
+.frame .content .monthDays button {
   padding: 2px;
 }
-.planPages .gateWord {
-  color: var(--caution);
-  border-inline-start: 4px solid currentColor;
-  padding-left: 6px;
-}
-.planPages .taskGrid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-}
-.planPages .outcomes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-}
-.planPages .outcomes button {
-  padding: 5px;
-}
-.planPages .savePlan {
-  position: sticky;
-  bottom: 0;
-  padding-block: var(--panel-inset);
-  background: var(--surface);
-  z-index: 2;
-}
-.planPages .savePlan button {
-  flex: 1;
-}
-.planPages .diamondTrack {
-  position: relative;
-  height: 24px;
-  background: var(--bg-hover);
-  margin-inline: var(--panel-inset);
-}
-.planPages .diamondTrack :is(b, i) {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  transform: translateX(-50%);
-}
-.planPages .diamondTrack b {
-  color: var(--brand-primary);
-  font-size: 20px;
-  line-height: 24px;
-  text-shadow: 0 0 1px var(--ink);
-}
-.planPages .diamondTrack i {
-  border-left: 1px solid var(--ink);
-}
-@media (min-width: 768px) {
-  .planPages .generateGrid {
-    grid-template-columns: minmax(13rem, 30%) minmax(0, 1fr);
-  }
-}
-@media (max-width: 767px) {
-  .planPages .savePlan {
-    bottom: var(--bottom);
-  }
-  .planPages .wideTree,
-  .planPages .otherWeek {
-    display: none;
-  }
-  .planPages .weekBoard {
-    grid-auto-flow: row;
-    grid-template-columns: 100%;
-  }
-}
 
-.planPages .revBanner {
+/* Baseline revisions */
+.revBanner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--panel-inset);
-  flex-wrap: wrap;
+  gap: var(--section-gap);
   border-inline-start: 4px solid var(--good);
+}
+.planHome .revBanner > * {
+  margin: 0;
 }
 .revBanner strong {
   color: var(--good);
+}
+.revBanner > button {
+  flex: none;
+}
+@media (max-width: 767px) {
+  .revBanner {
+    flex-wrap: wrap;
+  }
+  .revBanner > div {
+    flex: 1 1 11rem;
+  }
 }
 .revBanner > div > div,
 .revBy,
 .revCard small,
 .revFigures small {
   color: var(--muted);
-  font-size: 0.9em;
+  font-size: var(--detail-size);
 }
-.planPages .revBanner.pending {
+.revBanner.pending {
   border-inline-start-color: var(--text-link);
   background: var(--brand-primary-tint);
 }
@@ -310,137 +459,311 @@ dialog.planHome form {
 .revLater {
   color: var(--caution);
 }
-.revBanner > div > div {
-  margin-top: 4px;
-}
-.revCard :is(h3, p) {
-  margin: 0;
+.planPages .revCard {
+  gap: 3px;
 }
 .revImpact,
-.revFigures,
-.revHistory {
+.revHistory,
+.revEdit {
   display: grid;
-  gap: var(--panel-inset);
+  gap: var(--section-gap);
 }
 .revImpact {
   padding: var(--panel-inset);
-  border-radius: var(--panel-inset);
+  border-radius: var(--corner);
   background: var(--bg-hover);
 }
 .revFigures {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
 }
 .revFigures b {
   display: block;
-  margin-top: 4px;
-}
-.revHistory {
-  position: relative;
-  padding-inline-start: var(--section-gap);
-}
-.revHistory::before {
-  position: absolute;
-  content: "";
-  inset: 1.5rem auto 0 3px;
-  border-left: 2px solid var(--line);
-}
-.revHistory .revCard {
-  position: relative;
-}
-.revHistory .revCard::before {
-  content: "";
-  position: absolute;
-  top: 1.2rem;
-  left: calc(-1 * var(--section-gap) - 2px);
-  border: 2px solid var(--surface);
-  border-radius: 50%;
-  height: 8px;
-  width: 8px;
-  background: var(--text-link);
-}
-.revGrid {
-  background: var(--surface);
-  border-radius: var(--panel-inset);
-  border: 1px solid var(--line);
 }
 .revRow,
 .revHeading {
   display: grid;
-  gap: var(--panel-inset);
+  gap: var(--section-gap);
   grid-template-columns: minmax(0, 2.1fr) repeat(3, minmax(0, 1fr));
-  padding: var(--panel-inset);
   align-items: center;
+  padding: 3px var(--panel-inset);
+  min-height: var(--control);
 }
 .revHeading {
   background: var(--bg-hover);
 }
 .revRow {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--edge);
 }
 .revEdit textarea {
-  min-height: 64px;
   width: 100%;
-  font: inherit;
-  color: inherit;
-  border-radius: var(--panel-inset);
-  border: 1px solid var(--line);
-  padding: var(--panel-inset);
-  background: var(--surface);
 }
-.revEdit .chips button[aria-pressed="true"],
-.revCompare .chips button[aria-pressed="true"] {
-  border-color: var(--border-focus);
-  background: var(--brand-primary-tint);
-  color: var(--text-link);
-}
-.planPages .revCompare .chips select {
+.frame .content .revCompare .chips select {
   width: auto;
 }
+
+/* Material and photos */
+.planPages .materialGrid small {
+  display: block;
+}
+.deliveryDates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
+}
+.delivery .proofGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.frame .content .delivery .proofGrid button {
+  padding: 0;
+  aspect-ratio: 1;
+  height: auto;
+  max-height: none;
+  overflow: hidden;
+}
+.delivery .proofGrid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.planPages dialog img {
+  max-height: 60vh;
+  max-width: 100%;
+}
+.planTools > small {
+  flex: 1 1 0;
+}
 @media (max-width: 767px) {
-  .revHistory {
-    padding: 0;
+  .frame .content .planPages .photoTools {
+    padding-block: 4px;
   }
-  .revHistory::before,
-  .revHistory .revCard::before,
+  .frame .content .planPages form.panel:has(> button:first-child) {
+    padding-top: 0;
+  }
+  .frame .content .planPages form.panel > button:first-child {
+    margin-block: 0 -4px;
+  }
+  .planTools > .downloads ~ small,
+  .photoTools .planTools > small {
+    flex-basis: 100%;
+  }
+}
+.frame .content .materialGrid .planTools > button {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .frame .content .materialGrid .planTools > button {
+    flex: 1 1 40%;
+    padding-inline: 4px;
+  }
+}
+@media (min-width: 1024px) {
+  .frame .content .planPages .photoTools {
+    display: grid;
+    padding-block: var(--section-gap);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .photoTools > details[open] {
+    grid-column: 1/-1;
+  }
+  .planPages .planFacts {
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  }
+  .planHead + .planFacts {
+    grid-template-columns: repeat(6, auto);
+  }
+  .planPages .ganttRow:has(.planTrack, .diamondTrack) {
+    grid-template-columns: minmax(0, 12fr) minmax(0, 3fr) 7.5rem;
+  }
+  /* Dates and float share the line below the title in both languages. */
+  .planPages .ganttText > strong {
+    flex: 1 0 100%;
+  }
+  .planPages .ganttText > small {
+    flex: none;
+    order: 0;
+  }
+  .planPages .planFacts dd {
+    font-size: var(--detail-size);
+    white-space: nowrap;
+  }
+  .planFacts dd small {
+    display: inline;
+    margin-inline-start: 4px;
+  }
+}
+@media (min-width: 768px) {
+  .planPages .phonePage,
+  .planPages .phoneOnly {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .planPages .wideTree,
+  .planPages .otherWeek {
+    display: none;
+  }
+  .generateGrid,
+  .weekBoard {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .weekBoard .groupTitle {
+    display: none;
+  }
+  .savePlan {
+    bottom: var(--bottom);
+  }
+  .delivery .proofGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ganttRow,
+  .ganttRow:not(:has(.planTrack, .diamondTrack)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ganttText {
+    display: contents;
+  }
+  .ganttRow small:not(.ganttEnd *),
+  .ganttRow > :is(.planTrack, .diamondTrack) {
+    grid-column: 1/-1;
+  }
+  .ganttText > small:nth-child(2) {
+    order: 0;
+  }
+  .ganttEnd {
+    grid-area: 1/2;
+  }
+  .frame .content .weekTools > :is(select, input) {
+    flex: 1 1 40%;
+  }
+  /* A long project line keeps its width and the revision goes below it. */
+  .planHead:has(> .status:last-child) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .planPages .planHead > h2,
+  .planPages .materialGrid h2 {
+    font-size: var(--body-size);
+  }
+  .milestoneRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .milestoneRow > dl {
+    grid-column: 1/-1;
+    order: 1;
+  }
+  .msState {
+    display: contents;
+  }
+  /* The camera takes the empty Achieved place of an open milestone. */
+  .milestoneRow:has(> .iconButton) > dl {
+    grid-area: 2/1/3/-1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-inline-end: calc(var(--touch) + var(--section-gap));
+  }
+  .milestoneRow:has(> .iconButton) > dl > :last-child {
+    display: none;
+  }
+  .milestoneRow > .iconButton {
+    grid-area: 2/1/3/-1;
+    justify-self: end;
+  }
+  .msState > strong {
+    text-align: right;
+  }
+  .milestoneRow > .msNote,
+  .msState > small {
+    order: 2;
+  }
+  .milestoneRow:not(:has(> button)) small {
+    grid-column: 1/-1;
+  }
   .revHeading {
     display: none;
   }
-  .revGrid {
-    display: grid;
-    gap: var(--panel-inset);
-    background: transparent;
-    border: 0;
-  }
   .revRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--panel-inset);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: var(--list-height);
+    gap: 0 var(--section-gap);
+    align-content: center;
   }
-  .revRow > :is(:first-child, strong) {
+  .revRow > :first-child {
     grid-column: 1/-1;
   }
   .revRow > span:nth-child(3)::before {
     content: "→ ";
     color: var(--muted);
   }
-  .revImpact .revFigures {
-    grid-template-columns: minmax(0, 1fr);
+
+  /* Activity tables read as two-line rows: name and state, then the facts. */
+  .planRows {
+    max-height: none;
+  }
+  .planRows thead {
+    display: none;
+  }
+  .planRows :is(table, tbody) {
+    display: block;
+  }
+  .planRows tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 calc(1.5 * var(--section-gap));
+    min-height: var(--list-height);
+    padding: 3px var(--panel-inset);
+    border-bottom: 1px solid var(--edge);
+  }
+  .planPages .planRows tr > * {
+    position: static;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--detail-size);
+    order: 3;
+  }
+  .planRows tr > td:nth-child(2) {
+    order: 1;
+    flex: 1 1 58%;
+    font-size: var(--body-size);
+    font-weight: 650;
+  }
+  .planRows tr > td:last-child {
+    order: 2;
+    flex: 0 0 36%;
+    text-align: right;
+  }
+  .planRows tr > td[data-label]::before {
+    content: attr(data-label) " ";
+    color: var(--muted);
   }
 }
 
-.planPages .planTask:has(> b) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--section-gap);
-  padding-block: 2px;
-  text-align: left;
-  border-bottom: 1px solid var(--edge);
+.frame .content .delivery .kitToolbar > select:first-child {
+  flex: 1 1 12rem;
+  max-width: 28rem;
+  width: auto;
+  min-width: 0;
 }
-.planTask > span > strong {
-  display: block;
+.planHead > .status {
+  flex: none;
+  white-space: nowrap;
 }
-.planTask > b {
-  font-size: var(--detail-size);
+
+.delivery .programmeTable td:first-child,
+.delivery table :is(th, td):first-child {
+  white-space: nowrap;
+}
+
+/* Long labels take two lines inside the standard control height. */
+.frame .content .planPages button:not(.workRow, .planTask, .nodeTree > *) {
+  padding-block: 0;
+  line-height: 1.2;
 }

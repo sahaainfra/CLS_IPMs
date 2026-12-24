@@ -1,4 +1,10 @@
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import {
+  PageHeader,
+  Toolbar,
+  usePhone,
+} from "../../platform/workdesk/PageHeader";
+import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
+import { FigureTile } from "../../platform/workdesk/HomeWidgets";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { api } from "../../platform/api/client";
@@ -8,12 +14,11 @@ import { DownloadButtons } from "../../platform/print/DownloadButtons";
 import { reportDocument } from "../../platform/print/reportDocument";
 import { ApprovalProtocol } from "../../platform/workflow/ApprovalProtocol";
 import { cash } from "../../../shared/rupees";
-import { planLabels } from "../../../shared/i18n/locales/te/plan";
+import { PlanText, planText } from "./text";
 import { day } from "./home/homeConfig";
 import Photos from "./Photos";
 import "./home/plan.css";
 import "./pages.css";
-import "./delivery.css";
 
 const display = (v, c) =>
   v == null
@@ -95,23 +100,22 @@ function Reports({ actor, project, t, route, retry, refresh }) {
   if (!c) return <Pending error={catalog.error} retry={retry} t={t} />;
   return (
     <>
-      <section className="planFacts panel padBox reportTiles">
+      <div className="stats">
         {[
           ["Forecast finish", day(c.forecast)],
           ["Milestones late", c.late],
           ["PPC last week", c.ppc == null ? "—" : c.ppc + "%"],
           ["Waiting for approval", c.waiting],
         ].map(([label, v]) => (
-          <div key={label}>
-            {t(label)}
-            <b>{v}</b>
-          </div>
+          <FigureTile key={label} label={t(label)} value={v} />
         ))}
-      </section>
-      <section className="panel padBox deliveryFilters">
-        <label>
-          {t("Report")}
+      </div>
+      <Toolbar
+        t={t}
+        active={Object.values(query).length > 0}
+        search={
           <select
+            aria-label={t("Report")}
             value={key}
             onChange={(e) => {
               pick(e.target.value);
@@ -124,75 +128,81 @@ function Reports({ actor, project, t, route, retry, refresh }) {
               </option>
             ))}
           </select>
-        </label>
-        {[
-          ...([
-            "programme",
-            "activities",
-            "critical",
-            "quality",
-            "milestones",
-            "histogram",
-            "ld",
-            "material-plan",
-            "cost",
-          ].includes(key)
-            ? [["scheduleId", "Schedule version", c.schedules]]
-            : []),
-          ...([
-            "revisions",
-            "compare",
-            "revision-summary",
-            "milestones",
-            "ld",
-          ].includes(key)
-            ? [["baselineId", "Baseline revision", c.baselines]]
-            : []),
-          ...(["tia", "claim"].includes(key)
-            ? [["delayId", "Delay", c.delays]]
-            : []),
-          ...(key === "compare"
-            ? [["otherId", "From revision", c.baselines]]
-            : []),
-        ].map(
-          ([k, label, list]) =>
-            !!list.length && (
-              <label key={k}>
-                {t(label)}
-                <select {...attr(k)}>
-                  <option value="">Default</option>
-                  {list.map((d) => (
-                    <option value={d.id} key={d.id}>
-                      {d.reference} · {d.state}
-                    </option>
-                  ))}
-                </select>
+        }
+        filters={
+          <>
+            {[
+              ...([
+                "programme",
+                "activities",
+                "critical",
+                "quality",
+                "milestones",
+                "histogram",
+                "ld",
+                "material-plan",
+                "cost",
+              ].includes(key)
+                ? [["scheduleId", "Schedule version", c.schedules]]
+                : []),
+              ...([
+                "revisions",
+                "compare",
+                "revision-summary",
+                "milestones",
+                "ld",
+              ].includes(key)
+                ? [["baselineId", "Baseline revision", c.baselines]]
+                : []),
+              ...(["tia", "claim"].includes(key)
+                ? [["delayId", "Delay", c.delays]]
+                : []),
+              ...(key === "compare"
+                ? [["otherId", "From revision", c.baselines]]
+                : []),
+            ].map(
+              ([k, label, list]) =>
+                !!list.length && (
+                  <label key={k}>
+                    {t(label)}
+                    <select {...attr(k)}>
+                      <option value="">{t("Default")}</option>
+                      {list.map((d) => (
+                        <option value={d.id} key={d.id}>
+                          {d.reference} · {t(d.state)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ),
+            )}
+            <div className="deliveryDates">
+              <label>
+                {t("From")}
+                <input type="date" {...attr("from")} />
               </label>
-            ),
-        )}
-        <div className="deliveryDates">
-          <label>
-            {t("From")}
-            <input type="date" {...attr("from")} />
-          </label>
-          <label>
-            {t("To")}
-            <input type="date" {...attr("to")} />
-          </label>
-        </div>
-      </section>
+              <label>
+                {t("To")}
+                <input type="date" {...attr("to")} />
+              </label>
+            </div>
+          </>
+        }
+      />
       {!d ? (
         <Pending error={report.error} retry={retry} t={t} />
       ) : (
         <section className="panel padBox stack">
-          <h2>
-            {t(d.title)} · {d.totals.count} {d.stamp}
-          </h2>
-          <DownloadButtons
-            report={() => documentFor(d, actor, project, query)}
-          />
+          <div className="planHead">
+            <h2>
+              {t(d.title)} · {d.totals.count} {d.stamp}
+            </h2>
+            <DownloadButtons
+              report={() => documentFor(d, actor, project, query)}
+            />
+          </div>
           <Table
-            heads={d.columns.map((c) => c.label)}
+            heads={d.columns.map((c) => t(c.label))}
             rows={d.rows
               .slice(0, 10)
               .map((r) =>
@@ -203,8 +213,10 @@ function Reports({ actor, project, t, route, retry, refresh }) {
                       alt={r.caption}
                       src={d.thumbnails[r[c.key]]}
                     />
+                  ) : ["title", "caption"].includes(c.key) ? (
+                    r[c.key]
                   ) : (
-                    display(r[c.key], c)
+                    t(display(r[c.key], c))
                   ),
                 ),
               )}
@@ -235,12 +247,12 @@ function Resource({ d, month, run, t, initial }) {
   }
   return (
     <details open={!!initial} className="panel padBox">
-      <summary>Activity resources</summary>
-      <form className="stack" onChange={() => show(null)} onSubmit={submit}>
+      <summary>{t("Activity resources")}</summary>
+      <form className="fields" onChange={() => show(null)} onSubmit={submit}>
         <label>
           {t("Activity")}
           <select required value={id} onChange={(e) => select(e.target.value)}>
-            <option value="">Choose activity</option>
+            <option value="">{t("Choose activity")}</option>
             {d.tasks.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.code} · {a.title}
@@ -251,13 +263,13 @@ function Resource({ d, month, run, t, initial }) {
         <label>
           {t("Kind")}
           <select name="kind">
-            <option>Material</option>
-            <option>Labour</option>
-            <option>Plant</option>
+            <option value="Material">{t("Material")}</option>
+            <option value="Labour">{t("Labour")}</option>
+            <option value="Plant">{t("Plant")}</option>
           </select>
         </label>
         <label>
-          Item
+          {t("Item")}
           <input required name="item" list="materials" />
         </label>
         <datalist id="materials">
@@ -268,7 +280,7 @@ function Resource({ d, month, run, t, initial }) {
             ))}
         </datalist>
         <label>
-          Quantity
+          {t("Quantity")}
           <input
             type="number"
             step=".001"
@@ -278,16 +290,16 @@ function Resource({ d, month, run, t, initial }) {
           />
         </label>
         <label>
-          Unit
+          {t("Unit")}
           <input name="unit" required />
         </label>
         <label>
-          Delivery month (optional)
+          {t("Delivery month (optional)")}
           <input type="month" name="deliveryMonth" placeholder={month} />
         </label>
         {preview && (
           <strong>
-            {preview.wbsCode} · {preview.gate.result} ·{" "}
+            {preview.wbsCode} · {t(preview.gate.result)} ·{" "}
             {cash(preview.amountPaise)}
           </strong>
         )}
@@ -295,13 +307,14 @@ function Resource({ d, month, run, t, initial }) {
           className="primary"
           disabled={preview?.kind === "Material" && preview.gate.blocked}
         >
-          {preview ? t("Save") : "Check budget"}
+          {preview ? t("Save") : t("Check budget")}
         </button>
       </form>
     </details>
   );
 }
 function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
+  const phone = usePhone();
   const [month, set] = useState(""),
     [message, say] = useState(""),
     [busy, lock] = useState(false);
@@ -344,104 +357,127 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
   if (!d)
     return <Pending error={info.error || monthly.error} retry={retry} t={t} />;
   const blocked = d.rows.some((x) => x.gate.blocked);
+  const actions = d.edit && !!d.rows.length && (
+    <>
+      <button
+        disabled={busy}
+        onClick={() => run("material-plan", { month: period, draft: true })}
+      >
+        {t("Save as Draft")}
+      </button>
+      <button
+        className="primary"
+        disabled={
+          busy ||
+          blocked ||
+          d.plans.some((p) => ["APPROVED", "SUBMITTED"].includes(p.state))
+        }
+        onClick={() => run("material-plan", { month: period })}
+      >
+        {t("Save and send for approval")}
+      </button>
+    </>
+  );
   return (
     <>
-      <div className="panel padBox deliveryFilters">
-        <label>
-          {t("Month")}
-          <input
-            type="month"
-            value={period}
-            onChange={(e) => set(e.target.value)}
-          />
-        </label>
-        <div>
-          Budget Rev {d.budgetRevision ?? "—"}
-          <h2>{cash(d.total)}</h2>
-        </div>
+      <div className="planTools">
+        <input
+          type="month"
+          aria-label={t("Month")}
+          value={period}
+          onChange={(e) => set(e.target.value)}
+        />
+        <span className="planCount">
+          <strong>{cash(d.total)}</strong>
+          <small>
+            {t("Budget Rev")} {d.budgetRevision ?? "—"}
+          </small>
+        </span>
         <button
           onClick={() =>
             go("/plan/reports", "All", "material-plan", project, { q: period })
           }
         >
-          Excel · PDF
+          {t("Excel · PDF")}
         </button>
       </div>
-      {message && <p role="status">{message}</p>}
-      {d.edit && (
-        <Resource initial={route.id} {...{ d, month: period, run, t }} />
-      )}
-      <div className="materialGrid">
+      {message && <p role="status">{t(message)}</p>}
+      <div className="materialGrid panel planRecords">
         {d.rows.map((x, i) => {
           const r = x.gate;
           return (
-            <article className="panel padBox stack" key={i}>
-              <small>{x.activities.join(" · ")}</small>
-              <h2>{x.item}</h2>
-              <div>
-                {x.quantityMilli / 1000} {x.unit} ·{" "}
-                {x.rate ? cash(x.amountPaise) : "No approved rate"}
+            <article key={i}>
+              <div className="planHead">
+                <h2>{x.item}</h2>
+                <strong className={r.blocked ? "revLater" : "goodPlan"}>
+                  {t(r.result)}
+                </strong>
               </div>
-              <strong className={r.blocked ? "revLater" : "goodPlan"}>
-                {r.result}
-              </strong>
-              <span>
-                {r.quantityLeft / 1000} {x.unit} left before ·{" "}
-                {(r.quantityLeft - x.quantityMilli) / 1000} after
-              </span>
-              <span>
-                {cash(r.balance)} left · Rev {d.budgetRevision}
-              </span>
+              <small>
+                {x.quantityMilli / 1000} {x.unit} ·{" "}
+                {x.rate ? cash(x.amountPaise) : t("No approved rate")} ·{" "}
+                {r.quantityLeft / 1000} {x.unit} {t("left before ·")}{" "}
+                {(r.quantityLeft - x.quantityMilli) / 1000} {t("after ·")}{" "}
+                {cash(r.balance)} {t("left · Rev")} {d.budgetRevision}
+              </small>
+              <small>{x.activities.join(" · ")}</small>
               {r.waiting && (
-                <span>Waiting for a revision · {r.waiting.name}</span>
+                <small>
+                  {t("Waiting for a revision ·")} {r.waiting.name}
+                </small>
               )}
-              {r.blocked && r.canAmend && (
-                <button
-                  onClick={() =>
-                    go(
-                      "/bud/budget",
-                      "All",
-                      r.open?.state === "DRAFT" ? r.open.id : r.budgetId,
-                      project,
-                      { q: [r.reasonType, x.wbsCode, x.item].join("~") },
-                    )
-                  }
-                >
-                  {r.open?.state === "DRAFT"
-                    ? "Add to Rev " + r.open.revision
-                    : t("Start a budget revision")}
-                </button>
-              )}
-              {r.blocked &&
-                actor.permissions.includes("bud.check.use") &&
-                actor.permissions.includes("plan.constraint.edit") && (
+              <div className="planTools">
+                {r.blocked && r.canAmend && (
                   <button
-                    disabled={busy}
                     onClick={() =>
-                      run("constraints", {
-                        activityId: x.ids[0],
-                        kind: "Material",
-                        item: x.item,
-                        title: x.item + " · " + r.result,
-                        quantityMilli: x.quantityMilli,
-                        materialMonth: period,
-                        amountPaise: x.amountPaise,
-                        due: period + "-01",
-                      })
+                      go(
+                        "/bud/budget",
+                        "All",
+                        r.open?.state === "DRAFT" ? r.open.id : r.budgetId,
+                        project,
+                        { q: [r.reasonType, x.wbsCode, x.item].join("~") },
+                      )
                     }
                   >
-                    Add material constraint
+                    {r.open?.state === "DRAFT"
+                      ? t("Add to Rev " + r.open.revision)
+                      : t("Start a budget revision")}
                   </button>
                 )}
+                {r.blocked &&
+                  actor.permissions.includes("bud.check.use") &&
+                  actor.permissions.includes("plan.constraint.edit") && (
+                    <button
+                      disabled={busy}
+                      onClick={() =>
+                        run("constraints", {
+                          activityId: x.ids[0],
+                          kind: "Material",
+                          item: x.item,
+                          title: x.item + " · " + r.result,
+                          quantityMilli: x.quantityMilli,
+                          materialMonth: period,
+                          amountPaise: x.amountPaise,
+                          due: period + "-01",
+                        })
+                      }
+                    >
+                      {t("Add material constraint")}
+                    </button>
+                  )}
+              </div>
             </article>
           );
         })}
       </div>
-      {!d.rows.length && <p>No materials this month</p>}
+      {!d.rows.length && <p>{t("No materials this month")}</p>}
+      {d.edit && (
+        <Resource initial={route.id} {...{ d, month: period, run, t }} />
+      )}
       {d.plans.map((p) => (
         <details key={p.id} className="panel padBox">
           <summary>
-            {p.reference} · {p.state} · {p.lines.length} lines
+            {p.reference} · {t(p.state)} · {p.lines.length} {t("lines")}
           </summary>
           {p.lines.map((l) => (
             <p key={l.id}>
@@ -462,7 +498,7 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
       <details className="panel padBox stack">
         <summary>{t("Cost by month from the schedule")}</summary>
         <Table
-          heads={["Month", "Schedule", "Budget"]}
+          heads={["Month", "Schedule", "Budget"].map(t)}
           rows={d.months.map((m) => [
             m.month,
             cash(m.amountPaise),
@@ -491,39 +527,24 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
               }
             }}
           >
-            Use for the budget phasing
+            {t("Use for the budget phasing")}
           </button>
         ) : (
           hasPath("/bud/budget") && (
             <button
               onClick={() => go("/bud/budget", "All", d.budgetId, project)}
             >
-              Open budget to revise phasing
+              {t("Open budget to revise phasing")}
             </button>
           )
         )}
       </details>
-      {d.edit && !!d.rows.length && (
-        <div className="chips panel padBox materialBar">
-          <button
-            disabled={busy}
-            onClick={() => run("material-plan", { month: period, draft: true })}
-          >
-            {t("Save as Draft")}
-          </button>
-          <button
-            className="primary"
-            disabled={
-              busy ||
-              blocked ||
-              d.plans.some((p) => ["APPROVED", "SUBMITTED"].includes(p.state))
-            }
-            onClick={() => run("material-plan", { month: period })}
-          >
-            Save and send for approval
-          </button>
-        </div>
-      )}
+      {actions &&
+        (phone ? (
+          <PhoneActionBar t={t}>{actions}</PhoneActionBar>
+        ) : (
+          <div className="chips">{actions}</div>
+        ))}
     </>
   );
 }
@@ -533,28 +554,49 @@ export default function Delivery(props) {
   const [version, set] = useState(0),
     refresh = String(version),
     retry = () => set((v) => v + 1);
-  const t = (k) => (actor.language === "te" ? planLabels[k] || k : k);
+  const t = planText(actor.language);
   const home = useServerData(true, "plan/home", scope, {}, refresh, true);
   const project = scope === "all" ? home.data?.available[0]?.code : scope;
   const Page =
     path === "photos" ? Photos : path === "reports" ? Reports : Materials;
   return (
-    <main className="planHome planPages stack delivery">
-      <PageHeader title={t(
+    <PlanText.Provider value={t}>
+      {" "}
+      <main className="planHome planPages stack delivery">
+        <PageHeader
+          title={t(
             {
               photos: "Site photos",
               reports: "Planning reports",
               "material-plan": "Material plan",
             }[path],
-          )} parent={t("Planning home")} back={()=>go("/plan/home","All","",scope)} t={t}
-        project={scope==="all" && project && <Switch projects={home.data.available} scope={project} {...{choose,t}}/>}/>
-      {home.data && project ? (
-        <>
-          <Page key={project} {...props} {...{ project, t, refresh, retry }} />
-        </>
-      ) : (
-        <Pending error={home.error} retry={retry} t={t} />
-      )}
-    </main>
+          )}
+          parent={t("Planning home")}
+          back={() => go("/plan/home", "All", "", scope)}
+          t={t}
+          project={
+            scope === "all" &&
+            project && (
+              <Switch
+                projects={home.data.available}
+                scope={project}
+                {...{ choose, t }}
+              />
+            )
+          }
+        />
+        {home.data && project ? (
+          <>
+            <Page
+              key={project}
+              {...props}
+              {...{ project, t, refresh, retry }}
+            />
+          </>
+        ) : (
+          <Pending error={home.error} retry={retry} t={t} />
+        )}
+      </main>
+    </PlanText.Provider>
   );
 }

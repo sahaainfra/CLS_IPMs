@@ -671,10 +671,10 @@ export default function Milestones({ actor, p, t, query, refresh }) {
       <span className="msRow">
         <Basis {...{ m, t }} />
         <span>
-          {t("Target")} · {fmtDate(m.planned)}　{t("Actual")} ·{" "}
-          {fmtDate(m.actual) || "—"}
+          {t("Target")} <b>{fmtDate(m.planned)}</b> · {t("Actual")}{" "}
+          <b>{fmtDate(m.actual) || "—"}</b>
         </span>
-        {(m.actual || m.plannedPaise != null) && (
+        {(m.plannedPaise != null || m.actualPaise != null) && (
           <span>
             {t("Planned value")} · {format(m.plannedPaise)}　{t("Value done")} ·{" "}
             {format(m.actualPaise)}　{t("Difference")} ·{" "}
@@ -686,7 +686,7 @@ export default function Milestones({ actor, p, t, query, refresh }) {
             {t("Needs")} {m.gap.needs} %, {t("at")} {m.gap.at} %
           </span>
         )}
-        <Hold {...{ m, t }} />
+        {m.withheldPct !== absent && <Hold {...{ m, t }} />}
         {(m.toWithholdPaise > 0 || m.bills.length > 0) && (
           <span>
             {m.release && m.release + " · "}
@@ -743,9 +743,8 @@ export default function Milestones({ actor, p, t, query, refresh }) {
           </span>
         ))}
       </div>
-      <Timeline {...{ data, c, t, open }} />
       {data.canManage && (
-        <div className="msLine msActions">
+        <div className="msActions">
           {[add, usual, micro].map((k) => (
             <button
               className={k === add ? "primary" : ""}
@@ -813,6 +812,7 @@ export default function Milestones({ actor, p, t, query, refresh }) {
         groupSummary={() => visible.length + " " + t("Milestones")}
         select={(id) => open(visible.find((r) => r.id === id))}
       />
+      <Timeline {...{ data, c, t, open }} />
       <section className="panel padBox stack">
         <strong>
           {t("Completion")} · {fmtDate(data.completion)}

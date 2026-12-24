@@ -1,4 +1,7 @@
+import { usePlanText } from "./text";
 import { useState } from "react";
+import { Camera } from "lucide-react";
+import { usePhone } from "../../platform/workdesk/PageHeader";
 import { day } from "./home/homeConfig";
 import { cash } from "../../../shared/rupees";
 import { milestoneLink } from "../../../shared/milestoneLink";
@@ -8,18 +11,21 @@ import { enqueue, ownerKey, syncItem } from "../../platform/device/syncQueue";
 import { sendFile } from "../../platform/files/upload";
 
 export function LD({ ld }) {
+  const t = usePlanText();
   return (
     <>
-      LD exposure{" "}
+      {t("LD exposure")}{" "}
       {ld
         ? ld.units +
           " " +
-          ld.unit +
+          t(ld.unit) +
           " × " +
           cash(ld.rate) +
           " = " +
           cash(ld.amount) +
-          " (cap " +
+          " (" +
+          t("cap") +
+          " " +
           cash(ld.cap) +
           ")"
         : "—"}
@@ -27,39 +33,37 @@ export function LD({ ld }) {
   );
 }
 export function ScheduleSummary({ row }) {
+  const t = usePlanText();
   const s = row.summary;
   const delta = (v) =>
     v == null
       ? ""
       : v === 0
-        ? " · On time"
-        : " · " + Math.abs(v) + (v > 0 ? " days late" : " days early");
+        ? "On time"
+        : Math.abs(v) + (v > 0 ? " days late" : " days early");
   return (
-    <div className="planFacts panel padBox">
-      <span>
-        Data date <b>{day(row.dataDate)}</b>
-      </span>
-      <span>
-        Forecast finish <b>{day(s.forecast)}</b>
-      </span>
-      <span>
-        Contract <b>{day(s.contract)}</b>
-        {delta(s.contractDelta)}
-      </span>
-      <span>
-        Baseline <b>{day(s.baseline)}</b>
-        {delta(s.baselineDelta)}
-      </span>
-      <span>
-        Critical path <b>{s.criticalDays} days</b>
-      </span>
-      <span>
-        Float to completion <b>{s.float} days</b>
-      </span>
-    </div>
+    <dl className="planFacts panel">
+      {[
+        ["Data date", day(row.dataDate)],
+        ["Forecast finish", day(s.forecast)],
+        ["Contract", day(s.contract), delta(s.contractDelta)],
+        ["Baseline", day(s.baseline), delta(s.baselineDelta)],
+        ["Critical path", s.criticalDays + " days"],
+        ["Float to completion", s.float + " days"],
+      ].map(([label, value, note]) => (
+        <div key={label}>
+          <dt>{t(label)}</dt>
+          <dd>
+            {t(value)}
+            {note && <small>{t(note)}</small>}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 function Achieve({ g, m, actor, close, retry }) {
+  const t = usePlanText();
   const { data, error } = useServerData(
     true,
     "proj/projects/" + g.project + "/milestones",
@@ -95,7 +99,11 @@ function Achieve({ g, m, actor, close, retry }) {
     }
   }
   return (
-    <Sheet label={"Mark achieved · " + m.code} close={close} busy={busy}>
+    <Sheet
+      label={t("Mark achieved") + " · " + m.code}
+      close={close}
+      busy={busy}
+    >
       <p>{m.title}</p>
       {actor.permissions.includes("core.file.view") && (
         <RecordFiles
@@ -105,29 +113,32 @@ function Achieve({ g, m, actor, close, retry }) {
           entityId={m.recordId}
           language={actor.language}
           kind="MILESTONE"
-          addLabel="Photo"
+          addLabel={t("Photo")}
         />
       )}
-      <form className="stack" onSubmit={save}>
+      <form className="fields" onSubmit={save}>
         <label>
-          Achieved date
+          {t("Achieved date")}
           <input type="date" name="actual" required />
         </label>
-        {(message || error) && <p role="status">{message || error.message}</p>}
+        {(message || error) && (
+          <p role="status">{t(message || error.message)}</p>
+        )}
         <button
           className="primary"
           disabled={busy || !record || message === "Waiting to send"}
         >
-          Mark achieved
+          {t("Mark achieved")}
         </button>
         <button type="button" onClick={close}>
-          Close
+          {t("Close")}
         </button>
       </form>
     </Sheet>
   );
 }
 export function Milestones({ g, actor, retry, t, run }) {
+  const phone = usePhone();
   const [late, filter] = useState(false),
     [contract, limit] = useState(false),
     [chosen, show] = useState(null),
@@ -142,54 +153,65 @@ export function Milestones({ g, actor, retry, t, run }) {
     return (
       <article
         key={m.id}
-        className={
-          "panel padBox stack milestoneRow" + (m.micro ? " subNode" : "")
-        }
+        className={"milestoneRow" + (m.micro ? " subNode" : "")}
       >
-        <div className="chips">
-          <b>
-            {m.code} · {m.title}
-          </b>
-          {m.contractual && <span className="status">Contractual</span>}
-          {m.paymentLinked && <span className="status">Payment-linked</span>}
-          {m.unlinked && <span className="status">{m.unlinked}</span>}
-        </div>
-        <div className="planFacts">
+        <b className="msTitle">
+          {m.code} · {m.title}
+        </b>
+        <dl>
           {["Contract", "Baseline", "Forecast", "Achieved"].map((k) => (
-            <span key={k}>
-              {k} <b>{day(m[k.toLowerCase()])}</b>
-            </span>
+            <div key={k}>
+              <dt>{t(k)}</dt>
+              <dd>{day(m[k.toLowerCase()])}</dd>
+            </div>
           ))}
-        </div>
-        <div className="chips">
+        </dl>
+        <div className="msState">
           <strong
             className={m.delta > 0 && !m.achieved ? "latePlan" : "goodPlan"}
           >
-            {m.status}
+            {t(m.status)}
           </strong>
-          {m.paymentLinked && (
-            <>Value {m.value == null ? "—" : cash(m.value)}</>
-          )}
+          <small>
+            {[
+              m.contractual && t("Contractual"),
+              m.paymentLinked && t("Payment-linked"),
+              t(m.unlinked),
+              m.paymentLinked &&
+                t("Value") + " " + (m.value == null ? "—" : cash(m.value)),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
         </div>
         {m.payment != null && (
-          <b>
-            Payment of {cash(m.payment)} moves from{" "}
-            {day(m.contract).replace(/ \d{4}$/, "")} to {day(m.forecast)}
-          </b>
+          <small className="msNote">
+            {t("Payment of")} {cash(m.payment)} {t("moves from")}{" "}
+            {day(m.contract).replace(/ \d{4}$/, "")} {t("to")} {day(m.forecast)}
+          </small>
         )}
         {m.ld && (
-          <b>
+          <small className="msNote">
             <LD ld={m.ld} />
-          </b>
+          </small>
         )}
         {g.canAchieve && m.recordId && !m.achieved && !m.closed && (
-          <button onClick={() => show(m)}>
-            {t("Mark achieved with photos")}
+          <button
+            className={phone ? "iconButton" : undefined}
+            aria-label={t("Mark achieved with photos")}
+            title={t("Mark achieved with photos")}
+            onClick={() => show(m)}
+          >
+            {phone ? (
+              <Camera size={18} aria-hidden="true" />
+            ) : (
+              t("Mark achieved with photos")
+            )}
           </button>
         )}
         {g.editable && g.state === "DRAFT" && g.canLink && m.activityId && (
-          <label>
-            Link project milestone
+          <label className="msNote">
+            {t("Link project milestone")}
             <select
               defaultValue={linked?.id || ""}
               onChange={(e) =>
@@ -200,7 +222,7 @@ export function Milestones({ g, actor, retry, t, run }) {
               }
             >
               <option disabled value="">
-                Choose milestone
+                {t("Choose milestone")}
               </option>
               {g.options.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -223,16 +245,22 @@ export function Milestones({ g, actor, retry, t, run }) {
         <button aria-pressed={late} onClick={() => filter(!late)}>
           {t("Late only")}
         </button>
-        <span>{list.length} milestones</span>
+        <span>
+          {list.length} {t("milestones")}
+        </span>
       </div>
-      {list.filter((m) => !m.code.startsWith("S-")).map(card)}
+      <div className="panel planRecords">
+        {list.filter((m) => !m.code.startsWith("S-")).map(card)}
+      </div>
       {!!stages.length && (
         <details onToggle={(e) => expand(e.currentTarget.open)}>
-          <summary>Billing stages · {stages.length}</summary>
-          {all && stages.map(card)}
+          <summary>
+            {t("Billing stages ·")} {stages.length}
+          </summary>
+          {all && <div className="panel planRecords">{stages.map(card)}</div>}
         </details>
       )}
-      {!list.length && <p>No matching milestones</p>}
+      {!list.length && <p>{t("No matching milestones")}</p>}
       {chosen && (
         <Achieve {...{ g, actor, retry }} m={chosen} close={() => show(null)} />
       )}

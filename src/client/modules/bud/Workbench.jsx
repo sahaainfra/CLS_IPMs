@@ -1,4 +1,5 @@
 import { TreeTable } from "../../platform/workdesk/TreeTable";
+import { usePhone } from "../../platform/workdesk/PageHeader";
 import { BudgetLeft } from "./parts/BudgetLeft";
 import { CostControl } from "./Ledger";
 import { TryCheck } from "./gate/BudgetGate";
@@ -8,29 +9,34 @@ import { Protocol } from "./Approval";
 import { grouped } from "./budgetSplit";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { Facts, Lines, Table, pct } from "./Components";
+import { Facts, Lines, Table, Tiles, pct } from "./Components";
 import { currency as money } from "./home/homeConfig";
 import { bySplit, resourceGroup, wbsRef, total } from "./budgetSplit";
 import { percent } from "./saleByWbs";
 import { whatIf } from "./saleGst";
 import { Pending } from "./common";
-export function Strip({ m }) {
+function Strip({ m, part = undefined }) {
+  const values = Object.entries({
+    "Contract value": m.salePaise,
+    "Cost budget": m.costPaise,
+    ["Margin · " + pct(m.marginPct)]: m.marginPaise,
+    ["After reserve · " + pct(m.afterReservePct)]: m.afterReservePaise,
+    Target: pct(m.targetPct),
+  });
+  // On phone the WBS list keeps one row of figures above it; the rest follow.
+  const shown =
+    part === "first"
+      ? values.slice(0, 3)
+      : part === "rest"
+        ? values.slice(3)
+        : values;
   return (
-    <section className="panel padBox">
-      <Facts
-        values={{
-          "Contract value": m.salePaise,
-          "Cost budget": m.costPaise,
-          Margin: money(m.marginPaise) + " · " + pct(m.marginPct),
-          "After reserve":
-            money(m.afterReservePaise) + " · " + pct(m.afterReservePct),
-          Target: pct(m.targetPct),
-        }}
-      />
-      {m.warning && (
+    <>
+      <Tiles values={Object.fromEntries(shown)} />
+      {part !== "first" && m.warning && (
         <strong className="below">{m.message || "Above margin limit"}</strong>
       )}
-    </section>
+    </>
   );
 }
 function Sale({ d, ctx }) {
@@ -97,8 +103,10 @@ function Sale({ d, ctx }) {
         <div className="budCards">
           {m.parts.map((p) => (
             <article className="panel padBox" key={p.name}>
-              <h3>{p.name}</h3>
-              <span className="status">{p.basis}</span>
+              <div className="budHead">
+                <h3>{p.name}</h3>
+                <span className="status">{p.basis}</span>
+              </div>
               <Facts
                 values={{
                   Sale: p.sale,
@@ -114,7 +122,7 @@ function Sale({ d, ctx }) {
       </section>
       <section className="panel padBox">
         <h2>What-if · unsaved</h2>
-        <div className="budCards">
+        <div className="fields">
           {["Steel", "Cement", "Concrete", "Diesel", "Labour"].map((k) => (
             <label key={k}>
               {k} %
@@ -214,7 +222,7 @@ function Editor({ line, d, ctx }) {
   const [error, fail] = useState("");
   return (
     <form
-      className="panel padBox stack"
+      className="panel padBox fields"
       onSubmit={(e) => {
         e.preventDefault();
         const b = Object.fromEntries(new FormData(e.currentTarget));
@@ -240,7 +248,7 @@ function Editor({ line, d, ctx }) {
         }
       }}
     >
-      <h2>
+      <h2 className="wide">
         {line.id ? "Edit line" : line.sheet ? "Import lines" : "Add line"}
       </h2>
       {line.sheet ? (
@@ -354,7 +362,9 @@ export default function Workbench({ d, ctx }) {
           ? { resource: item, wbs_code: wbs }
           : null,
     );
-  const m = d.margin;
+  const m = d.margin,
+    phone = usePhone(),
+    split = phone && tab === "By WBS";
   const result = useServerData(
     true,
     "bud/budgets/" + d.id + "/views",
@@ -372,7 +382,6 @@ export default function Workbench({ d, ctx }) {
   const chosen = m.lines.filter((l) => wbsRef(l) === node);
   return (
     <>
-      {tab !== "By WBS" && <RevisionTools {...{ d, ctx, canEdit }} />}
       {request && d.state !== "APPROVED" && (
         <section className="panel padBox">
           <strong>
@@ -393,7 +402,7 @@ export default function Workbench({ d, ctx }) {
           )}
         </section>
       )}
-      {tab !== "By WBS" && <Strip m={m} />}
+      <Strip m={m} part={split ? "first" : undefined} />
       {d.state === "DRAFT" &&
         d.readiness.map((message, i) => (
           <p key={i} className="missing">
@@ -474,36 +483,40 @@ export default function Workbench({ d, ctx }) {
         </>
       ) : tab === "Versions" ? (
         <>
-          {ctx.print(d)}
-          {[...d.versions, ...d.changes]
-            .sort((a, b) => b.updated.localeCompare(a.updated))
-            .map((v) => (
-              <article className="panel padBox" key={v.id}>
-                <button onClick={() => ctx.open(v)}>
-                  {v.reference} ·{" "}
-                  {v.kind === "BUDGET" && "Rev " + v.revision + " · "}
-                  {v.label}
-                </button>
-                <p>
-                  {v.updated.slice(0, 10)} · {v.reason} · {money(v.amountPaise)}{" "}
-                  · {pct(v.pct)}
-                </p>
-                <p>
-                  Generated by {v.owner} · Approved by{" "}
-                  {v.protocol?.steps
-                    .filter((s) => s.state === "APPROVED")
-                    .map((s) => s.by)
-                    .join(" → ")}{" "}
-                  · {v.protocol?.waitingWith?.names.join(", ")}
-                </p>
-                {v.kind === "BUDGET" && (
-                  <progress
-                    value={v.amountPaise}
-                    max={Math.max(...d.versions.map((x) => x.amountPaise))}
-                  />
-                )}
-              </article>
-            ))}
+          <div className="chips">{ctx.print(d)}</div>
+          <div className="panel budRows">
+            {[...d.versions, ...d.changes]
+              .sort((a, b) => b.updated.localeCompare(a.updated))
+              .map((v) => (
+                <article key={v.id}>
+                  <div className="budHead">
+                    <button onClick={() => ctx.open(v)}>
+                      {v.reference}
+                      {v.kind === "BUDGET" && " · Rev " + v.revision}
+                    </button>
+                    <span className="status">{v.label}</span>
+                  </div>
+                  <p>
+                    {v.updated.slice(0, 10)} · {v.reason} ·{" "}
+                    {money(v.amountPaise)} · {pct(v.pct)}
+                  </p>
+                  <p>
+                    Generated by {v.owner} · Approved by{" "}
+                    {v.protocol?.steps
+                      .filter((s) => s.state === "APPROVED")
+                      .map((s) => s.by)
+                      .join(" → ")}{" "}
+                    · {v.protocol?.waitingWith?.names.join(", ")}
+                  </p>
+                  {v.kind === "BUDGET" && (
+                    <progress
+                      value={v.amountPaise}
+                      max={Math.max(...d.versions.map((x) => x.amountPaise))}
+                    />
+                  )}
+                </article>
+              ))}
+          </div>
         </>
       ) : !result.data ? (
         <Pending error={result.error} retry={ctx.retry} t={ctx.t} />
@@ -543,8 +556,9 @@ export default function Workbench({ d, ctx }) {
               "Sale",
               "With GST",
               "Cost",
-              "Share",
+              "% of budget",
               "Margin",
+              "Margin %",
               "Status",
             ].map(ctx.t)}
             groups={Object.entries(
@@ -553,6 +567,7 @@ export default function Workbench({ d, ctx }) {
               const section = result.data.tree[id];
               return {
                 id,
+                flat: lines.length === 1 && lines[0].code === id,
                 label: (
                   <span>
                     {id} · {money(section.cost)} / {money(section.sale)} ·{" "}
@@ -561,7 +576,7 @@ export default function Workbench({ d, ctx }) {
                 ),
                 items: lines.map((r) => ({
                   id: r.code,
-                  title: r.code + " · " + r.name,
+                  title: r.code === r.name ? r.name : r.code + " · " + r.name,
                   detail:
                     ctx.t("Cost") + " " + money(r.cost) + " · " + pct(r.share),
                   status: ctx.t(r.word),
@@ -569,15 +584,14 @@ export default function Workbench({ d, ctx }) {
                     money(r.sale),
                     money(r.gross),
                     money(r.cost),
-                    <span>
-                      {pct(r.share)}
-                      <progress max={r.sale || r.cost || 1} value={r.cost} />
-                    </span>,
-                    money(r.margin) + " · " + pct(r.pct),
+                    pct(r.share),
+                    money(r.margin),
+                    pct(r.pct),
                     <span
                       className={r.word === "Above target" ? "above" : "below"}
                     >
                       {ctx.t(r.word)}
+                      <progress max={r.sale || r.cost || 1} value={r.cost} />
                     </span>,
                   ],
                 })),
@@ -621,6 +635,11 @@ export default function Workbench({ d, ctx }) {
                   )}
                 </article>
               ))}
+              {ctx.hasPath("/bud/change") && d.rights["change.create"] && (
+                <button onClick={() => ctx.change(node, 0)}>
+                  {ctx.t("Budget change")}
+                </button>
+              )}
               {ctx.hasPath("/proj/wbs") && (
                 <button
                   onClick={() => ctx.go("/proj/wbs", "All", "", d.projectId)}
@@ -632,25 +651,11 @@ export default function Workbench({ d, ctx }) {
           )}
         </>
       )}
-      {tab === "By WBS" && (
-        <>
-          <Strip m={m} />
-          <RevisionTools {...{ d, ctx, canEdit }} />
-        </>
-      )}
+      {split && <Strip m={m} part="rest" />}
+      <RevisionTools {...{ d, ctx, canEdit }} />
       {line && (
         <Editor key={line.id || String(line.sheet)} {...{ line, d, ctx }} />
       )}
-      <div className="chips">
-        {ctx.hasPath("/bud/change") && d.rights["change.create"] && (
-          <button className="primary" onClick={() => ctx.change(node, 0)}>
-            Budget change
-          </button>
-        )}
-        {ctx.hasPath("/bud/compare") && (
-          <button onClick={() => ctx.compare(d)}>Compare versions</button>
-        )}
-      </div>
     </>
   );
 }

@@ -1,6 +1,9 @@
+import { usePlanText } from "./text";
 import { Report } from "../updates/Dashboard";
 import { useState, useEffect } from "react";
 import { Sheet, RecordFiles } from "../../platform/workdesk/RecordFiles";
+import { usePhone } from "../../platform/workdesk/PageHeader";
+import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { day } from "./home/homeConfig";
 import { useServerData } from "../../platform/shell/useNavigation";
 import {
@@ -17,62 +20,47 @@ export function Board({ g, t, run, go, Constraints, actor }) {
     [only, filter] = useState(false),
     [id, view] = useState("");
   const selected = g.rows.find((a) => a.id === id);
-  if (!g.weeks.length) return <p>No approved schedule</p>;
+  const phone = usePhone();
+  if (!g.weeks.length) return <p>{t("No approved schedule")}</p>;
+  const actions = g.make && [
+    <button key="save" onClick={() => run("lookahead/save", {})}>
+      {t("Save look-ahead")}
+    </button>,
+    <button
+      key="make"
+      className="primary"
+      onClick={async () => {
+        if (await run("weekly/create", {}))
+          go("/plan/weekly", "All", "", g.project);
+      }}
+    >
+      {t("Make weekly plan")}
+    </button>,
+  ];
   return (
     <>
-      <div className="chips">
-        <strong>
-          {g.rows.length} activities · {g.rows.filter((a) => a.ready).length}{" "}
-          Ready
-        </strong>
-        <button aria-pressed={only} onClick={() => filter(!only)}>
-          {t("Only not ready")}
-        </button>
-        {g.make && (
-          <>
-            <button onClick={() => run("lookahead/save", {})}>
-              Save look-ahead
-            </button>
-            <button
-              className="primary"
-              onClick={async () => {
-                if (await run("weekly/create", {}))
-                  go("/plan/weekly", "All", "", g.project);
-              }}
-            >
-              {t("Make weekly plan")}
-            </button>
-          </>
-        )}
-      </div>
-      {g.saved.length > 0 && (
-        <details>
-          <summary>Saved look-aheads · {g.saved.length}</summary>
-          {g.saved.map((r) => (
-            <details key={r.id}>
-              <summary>
-                {day(r.created)} · Week of {day(r.week)} · {r.snapshot.length}{" "}
-                activities
-              </summary>
-              {r.snapshot.map((a) => (
-                <p key={a.id}>
-                  {day(a.week)} · {a.code} · {a.title} · {a.label}
-                </p>
-              ))}
-            </details>
-          ))}
-        </details>
-      )}
-      <label className="phonePage">
-        Week of
-        <select value={week} onChange={(e) => choose(e.target.value)}>
+      <div className="planTools">
+        <select
+          className="phoneOnly"
+          aria-label={t("Week of")}
+          value={week}
+          onChange={(e) => choose(e.target.value)}
+        >
           {g.weeks.map((w) => (
             <option key={w} value={w}>
               {day(w)}
             </option>
           ))}
         </select>
-      </label>
+        <button aria-pressed={only} onClick={() => filter(!only)}>
+          {t("Only not ready")}
+        </button>
+        <span className="planCount">
+          {g.rows.length} {t("activities ·")}{" "}
+          {g.rows.filter((a) => a.ready).length} {t("Ready")}
+        </span>
+        {!phone && actions}
+      </div>
       <div data-no-cards="" className="weekBoard">
         {g.weeks.map((w) => {
           const items = g.rows.filter(
@@ -80,10 +68,10 @@ export function Board({ g, t, run, go, Constraints, actor }) {
           );
           return (
             <section
-              className={"stack" + (w === week ? "" : " otherWeek")}
+              className={"panel" + (w === week ? "" : " otherWeek")}
               key={w}
             >
-              <h3>
+              <h3 className="groupTitle">
                 {day(w)} · {items.length}
               </h3>
               {items.map((r) => (
@@ -93,28 +81,54 @@ export function Board({ g, t, run, go, Constraints, actor }) {
                   onClick={() => view(r.id)}
                 >
                   <span>
-                    <small>{r.code} · {r.crew}</small>
+                    <small>
+                      {r.code} · {r.crew}
+                    </small>
                     <strong>{r.title}</strong>
                   </span>
-                  <b className={r.ready ? "goodPlan" : "gateWord"}>{r.label}</b>
+                  <b className={r.ready ? "goodPlan" : "gateWord"}>
+                    {t(r.label)}
+                  </b>
                 </button>
               ))}
             </section>
           );
         })}
       </div>
+      {g.saved.length > 0 && (
+        <details>
+          <summary>
+            {t("Saved look-aheads ·")} {g.saved.length}
+          </summary>
+          {g.saved.map((r) => (
+            <details key={r.id}>
+              <summary>
+                {day(r.created)} {t("· Week of")} {day(r.week)} ·{" "}
+                {r.snapshot.length} {t("activities")}
+              </summary>
+              {r.snapshot.map((a) => (
+                <p key={a.id}>
+                  {day(a.week)} · {a.code} · {a.title} · {t(a.label)}
+                </p>
+              ))}
+            </details>
+          ))}
+        </details>
+      )}
+      {phone && actions && <PhoneActionBar t={t}>{actions}</PhoneActionBar>}
       {selected && (
         <Sheet label={selected.title} close={() => view("")}>
           <div className="stack">
             <span>
-              {selected.code} · {selected.label}
+              {selected.code} · {t(selected.label)}
             </span>
             <Constraints
               g={{ ...g, rows: selected.constraints, options: [selected] }}
               actor={actor}
+              expanded
               {...{ t, run }}
             />
-            <button onClick={() => view("")}>Close</button>
+            <button onClick={() => view("")}>{t("Close")}</button>
           </div>
         </Sheet>
       )}
@@ -122,9 +136,10 @@ export function Board({ g, t, run, go, Constraints, actor }) {
   );
 }
 function Trends({ g, actor }) {
+  const t = usePlanText();
   const { data } = useServerData(true, "plan/ppc", g.project, { weeks: "8" });
   const weeks = data?.rows || g.stats;
-  if (!weeks.length) return <p>No closed weeks</p>;
+  if (!weeks.length) return <p>{t("No closed weeks")}</p>;
   return (
     <div className="stack">
       <Report
@@ -148,26 +163,31 @@ function Trends({ g, actor }) {
         ])}
       />
       {weeks.map((w) => (
-        <article className="stack panel padBox" key={w.week}>
+        <article className="panel padBox" key={w.week}>
           <b>
-            Week of {day(w.week)} · PPC {w.ppc}% · {w.done} of {w.total}
+            {t("Week of")} {day(w.week)} {t("· PPC")} {w.ppc}% · {w.done}{" "}
+            {t("of")} {w.total}
           </b>
           <progress value={w.ppc} max={100} />
           <div className="fieldGrid">
             <div className="stack">
-              <h3>Reasons for misses</h3>
+              <h3>{t("Reasons for misses")}</h3>
               {Object.entries(w.misses).map(([k, n]) => (
-                <span key={k}>
-                  {k} · {n}
+                <span key={k} className="planBarRow">
+                  <span>{t(k)}</span>
+                  <b>{String(n)}</b>
                   <progress value={Number(n)} max={w.total - w.done} />
                 </span>
               ))}
             </div>
             <div className="stack">
-              <h3>By crew</h3>
+              <h3>{t("By crew")}</h3>
               {w.crew.map((r) => (
-                <span key={r.crew}>
-                  {r.crew} · {r.ppc}% · {r.done}/{r.total}
+                <span key={r.crew} className="planBarRow">
+                  <span>{r.crew}</span>
+                  <b>
+                    {r.ppc}% · {r.done}/{r.total}
+                  </b>
                   <progress value={r.ppc} max="100" />
                 </span>
               ))}
@@ -178,7 +198,7 @@ function Trends({ g, actor }) {
     </div>
   );
 }
-function Record({ g, actor, row, retry, t }) {
+function Record({ g, actor, row, retry, t, history, children }) {
   const { week, closed } = row.payload;
   const end = new Date(Date.parse(week) + 6 * 86400000)
     .toISOString()
@@ -256,11 +276,13 @@ function Record({ g, actor, row, retry, t }) {
       i.weekly.tasks.some((c) => c.id === l.id),
     );
     return (
-      <article key={l.id} className="panel padBox stack promise">
-        <small>
-          {l.code} · {day(l.planned_on)}
-        </small>
-        <strong>{l.title}</strong>
+      <article key={l.id} className="promise">
+        <span>
+          <strong>{l.title}</strong>
+          <small>
+            {l.code} · {day(l.planned_on)}
+          </small>
+        </span>
         {editable && !waiting ? (
           <>
             <div className="outcomes">
@@ -289,7 +311,7 @@ function Record({ g, actor, row, retry, t }) {
               <>
                 {(pct > 0 || Number.isNaN(pct)) && (
                   <label>
-                    Part done %
+                    {t("Part done %")}
                     <input
                       type="number"
                       min="1"
@@ -321,8 +343,8 @@ function Record({ g, actor, row, retry, t }) {
           </>
         ) : (
           <span>
-            {waiting ? "Waiting to send" : l.label}
-            {pct != null ? " · " + pct + "%" : ""} {reason}
+            {t(waiting ? "Waiting to send" : l.label)}
+            {pct != null ? " · " + pct + "%" : ""} {t(reason)}
           </span>
         )}
         {actor.permissions.includes("core.file.view") && (
@@ -333,47 +355,52 @@ function Record({ g, actor, row, retry, t }) {
   };
   return (
     <>
-      <div className="chips">
-        <label>
-          Record date
-          <input
-            type="date"
-            value={date}
-            min={week}
-            max={end}
-            onChange={(e) => pick(e.target.value)}
-          />
-        </label>
+      <div className="planTools weekTools">
+        {history}
+        <input
+          type="date"
+          aria-label={t("Record date")}
+          value={date}
+          min={week}
+          max={end}
+          onChange={(e) => pick(e.target.value)}
+        />
         <button aria-pressed={daily} onClick={() => only(!daily)}>
-          Daily plan
+          {t("Daily plan")}
         </button>
-        <span>{tasks.length} tasks</span>
+        <span className="status">{t(row.label)}</span>
+        <span className="planCount">
+          {row.payload.owner} · {tasks.length} {t("tasks")}
+        </span>
+        {children}
       </div>
       {queue.map((item) => (
         <div className="chips" key={item.key}>
-          {item.blocked
-            ? "Record changed. Review before retrying."
-            : "Waiting to send"}
+          {t(
+            item.blocked
+              ? "Record changed. Review before retrying."
+              : "Waiting to send",
+          )}
           <button
             onClick={() =>
               syncItem(item, sendFile).catch((e) => say(e.message))
             }
           >
-            Retry
+            {t("Retry")}
           </button>
-          <button onClick={() => discard(item)}>Discard</button>
+          <button onClick={() => discard(item)}>{t("Discard")}</button>
         </div>
       ))}
       {crews.map((crew) => (
-        <section key={crew} className="stack">
-          <h3>{crew}</h3>
+        <section key={crew} className="panel">
+          <h3 className="groupTitle">{crew}</h3>
           <div className="taskGrid">
             {tasks.filter((l) => l.crew === crew).map(render)}
           </div>
         </section>
       ))}
       {photo && (
-        <Sheet label="Task photos" close={() => show("")}>
+        <Sheet label={t("Task photos")} close={() => show("")}>
           <RecordFiles
             {...{
               actor,
@@ -388,12 +415,12 @@ function Record({ g, actor, row, retry, t }) {
               language: actor.language,
             }}
           />
-          <button onClick={() => show("")}>Close</button>
+          <button onClick={() => show("")}>{t("Close")}</button>
         </Sheet>
       )}
       {editable && (count > 0 || message) && (
         <div className="savePlan chips">
-          {message && <span role="status">{message}</span>}
+          {message && <span role="status">{t(message)}</span>}
           <button
             className="primary"
             disabled={busy || !date || !count}
@@ -407,83 +434,37 @@ function Record({ g, actor, row, retry, t }) {
     </>
   );
 }
-export function Weekly({ g, run, t, actor, retry, Protocol }) {
-  const [id, pick] = useState(""),
-    [trend, view] = useState(false);
+export function Weekly({ g, run, t, actor, retry, Protocol, trend }) {
+  const [id, pick] = useState("");
   const row = g.rows.find((r) => r.id === id) || g.rows[0];
   if (!row)
-    return <p>Make a weekly plan from ready activities in the look-ahead.</p>;
+    return (
+      <p>{t("Make a weekly plan from ready activities in the look-ahead.")}</p>
+    );
   const ref = { id: row.id, version: row.version };
   return (
     <>
-      <div className="chips">
-        <button aria-pressed={!trend} onClick={() => view(false)}>
-          Weekly tasks
-        </button>
-        <button aria-pressed={trend} onClick={() => view(true)}>
-          PPC · {g.stats.length ? g.stats[0].ppc + "%" : "Last 8 weeks"}
-        </button>
-      </div>
       {trend ? (
         <Trends g={g} actor={actor} />
       ) : (
         <>
-          <div className="panel padBox stack">
-            <label>
-              Plan history
-              <select value={row.id} onChange={(e) => pick(e.target.value)}>
+          <Record
+            key={row.id}
+            {...{ row, actor, retry, t, g }}
+            history={
+              <select
+                aria-label={t("Plan history")}
+                value={row.id}
+                onChange={(e) => pick(e.target.value)}
+              >
                 {g.rows.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.reference} · {day(r.payload.week)}
                   </option>
                 ))}
               </select>
-            </label>
-            <div className="chips">
-              <strong>{row.reference}</strong>
-              <span className="status">{row.label}</span>
-              {row.payload.owner}
-            </div>
-            <details>
-              <summary>
-                {t("Approvals")} · Files · {t("Print")}
-              </summary>
-              <Report
-                title={"Weekly work · " + row.reference}
-                reportKey="plan-weekly"
-                source={{
-                  query: { weeklyId: row.id, version: row.version },
-                  ...(row.state === "APPROVED"
-                    ? { docType: "PLAN_WEEKLY", docId: row.id }
-                    : {}),
-                }}
-                project={g.project}
-                at={day(row.payload.week)}
-                lang={actor.language}
-                filters="Task and outcome"
-                rows={row.lines.map((l) => [
-                  l.code + " · " + l.title,
-                  l.crew +
-                    " · " +
-                    day(l.planned_on) +
-                    " · " +
-                    l.label +
-                    (l.percent != null ? " " + l.percent + "%" : "") +
-                    (l.miss ? " · " + l.miss : ""),
-                ])}
-              />
-
-              <Protocol {...{ row, actor, retry }} />
-              {actor.permissions.includes("core.file.view") && (
-                <RecordFiles
-                  actor={actor}
-                  projectId={g.project}
-                  entityType="plan_documents"
-                  entityId={row.id}
-                  language={actor.language}
-                />
-              )}
-            </details>
+            }
+          >
             {row.maker &&
               g.manage &&
               ["DRAFT", "RETURNED"].includes(row.state) && (
@@ -496,11 +477,50 @@ export function Weekly({ g, run, t, actor, retry, Protocol }) {
               row.state === "APPROVED" &&
               row.lines.every((l) => l.done || l.miss) && (
                 <button onClick={() => run("weekly/close", ref)}>
-                  Close week
+                  {t("Close week")}
                 </button>
               )}
-          </div>
-          <Record key={row.id} {...{ row, actor, retry, t, g }} />
+          </Record>
+          <details className="panel padBox">
+            <summary>
+              {t("Approvals")} {t("· Files ·")} {t("Print")}
+            </summary>
+            <Report
+              title={"Weekly work · " + row.reference}
+              reportKey="plan-weekly"
+              source={{
+                query: { weeklyId: row.id, version: row.version },
+                ...(row.state === "APPROVED"
+                  ? { docType: "PLAN_WEEKLY", docId: row.id }
+                  : {}),
+              }}
+              project={g.project}
+              at={day(row.payload.week)}
+              lang={actor.language}
+              filters="Task and outcome"
+              rows={row.lines.map((l) => [
+                l.code + " · " + l.title,
+                l.crew +
+                  " · " +
+                  day(l.planned_on) +
+                  " · " +
+                  l.label +
+                  (l.percent != null ? " " + l.percent + "%" : "") +
+                  (l.miss ? " · " + l.miss : ""),
+              ])}
+            />
+
+            <Protocol {...{ row, actor, retry }} />
+            {actor.permissions.includes("core.file.view") && (
+              <RecordFiles
+                actor={actor}
+                projectId={g.project}
+                entityType="plan_documents"
+                entityId={row.id}
+                language={actor.language}
+              />
+            )}
+          </details>
         </>
       )}
     </>

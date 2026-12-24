@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { projectPage } from "../../../shared/projectPages";
+import { HeaderActions, usePhone } from "../../platform/workdesk/PageHeader";
 import { money } from "./labels";
 const chain = (n) =>
   Math.floor(n / 1000).toLocaleString("en-IN") +
@@ -58,7 +59,6 @@ function Site({ site, layers, t }) {
         </g>
       </svg>
       <a
-        className="projectMapLink"
         href={
           "https://www.openstreetmap.org/?mlat=" +
           lat +
@@ -85,7 +85,8 @@ function Site({ site, layers, t }) {
   );
 }
 export function Field({ page, rows, t, go, hasPath }) {
-  const [hidden, hide] = useState([]);
+  const [hidden, hide] = useState([]),
+    phone = usePhone();
   return (
     <div className="projGrid">
       {rows.map((r) => {
@@ -97,10 +98,12 @@ export function Field({ page, rows, t, go, hasPath }) {
           strip = page === "strip-chart";
         return (
           <article key={r.id} className="panel padBox stack">
-            <small>
-              {r.projectId} · {r.place}
-            </small>
-            <h2>{r.title}</h2>
+            <div className="heading">
+              <h2>{r.title}</h2>
+              <small className="muted">
+                {r.projectId} · {r.place}
+              </small>
+            </div>
             {map || strip ? (
               <>
                 {map &&
@@ -109,13 +112,14 @@ export function Field({ page, rows, t, go, hasPath }) {
                   ))}
                 {strip &&
                   layers.map((l) => (
-                    <div key={l.id} className="compareLine stack">
+                    <div key={l.id} className="lineRow">
                       <strong>{l.title}</strong>
                       <span>
                         {chain(l.fromM)} – {chain(l.toM)} m · {l.percent}%{" "}
                         {t(l.percent === 100 ? "Done" : "In progress")}
                       </span>
                       <progress
+                        className="lineBar"
                         max="100"
                         value={l.percent}
                         aria-label={l.title}
@@ -144,51 +148,61 @@ export function Field({ page, rows, t, go, hasPath }) {
             ) : (
               <>
                 <p>{r.client}</p>
-                <strong>{money(r.report.contract)}</strong>
-                <div>
-                  {t("Work done")} {r.report.done}% · {t("Planned")}{" "}
-                  {r.report.planned == null ? "—" : r.report.planned + "%"}
-                </div>
                 <progress
                   value={r.report.done}
                   max="100"
                   aria-label={t("Work done")}
                 />
-                <div>
-                  {t("Milestones late")} · {r.late}　{t("Issues")} ·{" "}
-                  {r.issues.length}
-                </div>
-                {page === "project-360" && (
-                  <>
-                    <p>
-                      {r.start} – {r.end}
-                    </p>
-                    <p>
-                      {t("Project Team")} · {r.team.join(", ") || "—"}
-                    </p>
-                    {r.issues.map((issue) => (
-                      <button
-                        key={issue.id}
-                        onClick={() => jump("issue", issue.id)}
-                      >
-                        {issue.title} · {issue.due}
-                      </button>
-                    ))}
-                  </>
-                )}
+                <dl className="facts">
+                  {[
+                    ["Contract value", money(r.report.contract)],
+                    ["Work done", r.report.done + "%"],
+                    [
+                      "Planned",
+                      r.report.planned == null ? "—" : r.report.planned + "%",
+                    ],
+                    ["Milestones late", r.late],
+                    ["Issues", r.issues.length],
+                    ...(page === "project-360"
+                      ? [
+                          ["Start", r.start],
+                          ["End", r.end],
+                          ["Project Team", r.team.join(", ") || "—"],
+                        ]
+                      : []),
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{t(k)}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {page === "project-360" &&
+                  r.issues.map((issue) => (
+                    <button
+                      className="workRow"
+                      key={issue.id}
+                      onClick={() => jump("issue", issue.id)}
+                    >
+                      <b>{issue.title}</b>
+                      <span className="muted">{issue.due}</span>
+                    </button>
+                  ))}
               </>
             )}
-            <div className="chips">
-              {(map || strip
-                ? ["map", "strip-chart", "gis-config"]
-                : ["project", "project-360", "issues", "map"]
-              )
-                .filter((k) => k !== page && hasPath("/proj/" + k))
-                .map((k) => (
-                  <button key={k} onClick={() => jump(k)}>
-                    {t(projectPage(k).label)}
-                  </button>
-                ))}
+            <div className="projActions">
+              <HeaderActions limit={phone ? 2 : 4} t={t}>
+                {(map || strip
+                  ? ["map", "strip-chart", "gis-config"]
+                  : ["project", "project-360", "issues", "map"]
+                )
+                  .filter((k) => k !== page && hasPath("/proj/" + k))
+                  .map((k) => (
+                    <button key={k} onClick={() => jump(k)}>
+                      {t(projectPage(k).label)}
+                    </button>
+                  ))}
+              </HeaderActions>
             </div>
           </article>
         );

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
+import { FigureTile } from "../../platform/workdesk/HomeWidgets";
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { Pending, fmtDate } from "../est/common";
 import { projectText } from "./labels";
 import { cash } from "./Inputs";
@@ -54,29 +56,23 @@ export function Chart({ rows, t, claim = false }) {
     </div>
   );
 }
-const compact = (n) =>
-  "₹" +
-  (n / 1e9).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }) +
-  " Cr";
 export function Tiles({ items, t }) {
   return (
-    <div className="commercialTiles">
+    <div className="stats">
       {items.map(([k, n, word]) => (
-        <div key={k}>
-          <small>{t(k)}</small>
-          <strong>
-            {typeof n === "number" ? compact(n) : n || t("No access")}
-          </strong>
+        <FigureTile
+          key={k}
+          label={t(k)}
+          paise={typeof n === "number" ? n : null}
+          value={n || t("No access")}
+        >
           {word && <small>{t(word)}</small>}
-        </div>
+        </FigureTile>
       ))}
     </div>
   );
 }
-function Account({ r, t, go }) {
+function Account({ r, t, go, named }) {
   const no = <span className="muted">{t("No access")}</span>,
     s = r.securities;
   const line = (label, n, hint = "", unknown = false) => (
@@ -96,7 +92,7 @@ function Account({ r, t, go }) {
   );
   return (
     <section className="stack commercial moneyBoard">
-      <h2>{r.name}</h2>
+      {named && <h2>{r.name}</h2>}
       <Tiles
         t={t}
         items={[
@@ -281,7 +277,7 @@ function Account({ r, t, go }) {
           ),
         )}
       </div>
-      <div className="cashLinks">
+      <div className="chips">
         {ledgers
           .filter((l) => r.links[l[4]])
           .map(([path, label]) => (
@@ -293,7 +289,7 @@ function Account({ r, t, go }) {
     </section>
   );
 }
-export function Money({ scope, t, go }) {
+export function Money({ scope, t, go, named = true }) {
   const [period, choose] = useState("todate"),
     [rev, reload] = useState(0);
   const { data, error } = useServerData(
@@ -305,25 +301,6 @@ export function Money({ scope, t, go }) {
   );
   return (
     <>
-      {data && (
-        <div className="chips">
-          <button
-            aria-pressed={scope === "all"}
-            onClick={() => go("/proj/money", "All", "", "all")}
-          >
-            {t("All projects")}
-          </button>
-          {data.rows.map((r) => (
-            <button
-              key={r.projectId}
-              aria-pressed={scope === r.projectId}
-              onClick={() => go("/proj/money", "All", "", r.projectId)}
-            >
-              {r.name}
-            </button>
-          ))}
-        </div>
-      )}
       <div className="chips">
         {[
           ["todate", "To date"],
@@ -336,14 +313,16 @@ export function Money({ scope, t, go }) {
         ))}
       </div>
       {data ? (
-        data.rows.map((r) => <Account key={r.projectId} {...{ r, t, go }} />)
+        data.rows.map((r) => (
+          <Account key={r.projectId} {...{ r, t, go, named }} />
+        ))
       ) : (
         <Pending {...{ error, t }} reload={() => reload(rev + 1)} />
       )}
     </>
   );
 }
-function Ledger({ scope, page, t, go }) {
+function Ledger({ scope, page, t }) {
   const [rev, reload] = useState(0);
   const { data, error } = useServerData(
     true,
@@ -354,35 +333,41 @@ function Ledger({ scope, page, t, go }) {
   );
   return (
     <>
-      <button onClick={() => go("/proj/money", "All", "", scope)}>
-        ← {t("Money in and out")}
-      </button>
       {!data ? (
         <Pending {...{ error, t }} reload={() => reload(rev + 1)} />
       ) : page[4] === "pl" ? (
         <article className="panel padBox stack">
           {data.hint && <p>{t(data.hint)}</p>}
-          <p>
-            {t("Revenue")} · {cash(data.revenuePaise)}
-          </p>
-          <p>
-            {t("Cost")} · {cash(data.costPaise)}
-          </p>
-          <b>
-            {t("Gross profit")} · {cash(data.grossProfitPaise)}
-          </b>
+          {[
+            ["Revenue", data.revenuePaise],
+            ["Cost", data.costPaise],
+            ["Gross profit", data.grossProfitPaise],
+          ].map(([label, n]) => (
+            <div className="lineRow" key={label}>
+              <span>{t(label)}</span>
+              <strong>{cash(n)}</strong>
+            </div>
+          ))}
         </article>
       ) : data.rows.length ? (
-        data.rows.map((r) => (
-          <article className="panel padBox stack" key={r.id}>
-            <small>
-              {r.project_id} · {fmtDate(r.posted_on || r.received_on)}
-            </small>
-            <b>{r.reference || r.kind}</b>
-            <span>{r.account_head || r.basis}</span>
-            <strong>{cash(r.amount_paise)}</strong>
-          </article>
-        ))
+        <section className="panel worklist">
+          {data.rows.map((r) => (
+            <article className="workRow" key={r.id}>
+              <span>
+                <b>{r.reference || r.kind}</b>
+                <span className="muted">
+                  {r.project_id} · {r.account_head || r.basis}
+                </span>
+              </span>
+              <span>
+                <strong>{cash(r.amount_paise)}</strong>
+                <span className="muted">
+                  {fmtDate(r.posted_on || r.received_on)}
+                </span>
+              </span>
+            </article>
+          ))}
+        </section>
       ) : (
         <p>{t("No matching records")}</p>
       )}
@@ -394,9 +379,14 @@ export default function ProjMoneyPage({ actor, scope, route, go }) {
     page = ledgers.find((l) => l[0] === route.path);
   return (
     <section className="stack projPage">
-      <h1>{t(page?.[1] || "Money in and out")}</h1>
+      <PageHeader
+        t={t}
+        parent={t(page ? "Money in and out" : "Projects")}
+        back={() => go(page ? "/proj/money" : "/proj/home", "All", "", scope)}
+        title={t(page?.[1] || "Money in and out")}
+      />
       {page ? (
-        <Ledger {...{ scope, t, go, page }} />
+        <Ledger {...{ scope, t, page }} />
       ) : (
         <Money {...{ scope, t, go }} />
       )}
