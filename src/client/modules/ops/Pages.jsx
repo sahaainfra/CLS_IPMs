@@ -367,11 +367,6 @@ function Backups({ data: d, send, t, actor, tabs }) {
         }}
       />
       {tabs}
-      {d.warning && (
-        <div className="panel warn">
-          {t("Monthly backup needs verification")} · {d.warning}
-        </div>
-      )}
       <div className="split">
         <div className="stack">
           <section className="panel stack">
@@ -388,6 +383,11 @@ function Backups({ data: d, send, t, actor, tabs }) {
                 </small>
               </div>
             ))}
+            {d.warning && (
+              <div className="warn">
+                {t("Monthly backup needs verification")} · {d.warning}
+              </div>
+            )}
             <small>
               {t("Before MIS close")} · {t("Keep")} {s.params.mis_keep}
             </small>
