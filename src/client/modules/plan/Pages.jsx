@@ -1,6 +1,7 @@
 import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { openRevision, revLabel } from "../../platform/revision/labels";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
-import { useState, useCallback } from "react";
+import { Fragment, useState, useCallback } from "react";
 import { usePlanningPage, savePlanning } from "./api";
 import { WorkList } from "../../platform/workdesk/WorkList";
 import { DetailPanel } from "../../platform/workdesk/DetailPanel";
@@ -29,6 +30,16 @@ const link = (go, name, g, id = "") =>
   go("/plan/" + name, "All", id, g.project);
 const dateDiff = (n) =>
   n === 0 ? "On time" : Math.abs(n) + " days " + (n > 0 ? "late" : "early");
+// The revision in force stays beside the schedule number; the full note follows
+// the records.
+function inForce({ live, open }) {
+  const waiting = open?.state === "SUBMITTED" && revLabel(open) + " waiting";
+  return (
+    [live && revLabel(live) + " in force", waiting]
+      .filter(Boolean)
+      .join(" · ") || "No baseline"
+  );
+}
 function Protocol({ row, actor, retry }) {
   return row.protocol ? (
     <ApprovalProtocol
@@ -171,7 +182,7 @@ function Schedules({ g, actor, go, hasPath, run, retry, t }) {
 }
 function Table({ rows, variance = false }) {
   return (
-    <div className="programmeTable" tabIndex={0}>
+    <div className="programmeTable planRows" tabIndex={0}>
       <table data-no-cards="">
         <thead>
           <tr>
@@ -192,11 +203,11 @@ function Table({ rows, variance = false }) {
             <tr key={r.id}>
               <th scope="row">{r.code}</th>
               <td>{r.title}</td>
-              <td>{day(r.starts)}</td>
-              <td>{day(r.finish)}</td>
+              <td data-label="Start">{day(r.starts)}</td>
+              <td data-label="Finish">{day(r.finish)}</td>
               {variance ? (
                 <>
-                  <td>{day(r.planned)}</td>
+                  <td data-label="Baseline">{day(r.planned)}</td>
                   <td>
                     {r.flags.added
                       ? "Added"
@@ -208,7 +219,7 @@ function Table({ rows, variance = false }) {
               ) : (
                 <>
                   <td>{r.duration} days</td>
-                  <td>{r.float} days</td>
+                  <td data-label="Float">{r.float} days</td>
                 </>
               )}
               <td>
@@ -238,14 +249,20 @@ function Histogram({ rows }) {
           </button>
         ))}
       </div>
-      <h3>Requirements by start month · {unit}</h3>
-      {shown.map((r, i) => (
-        <div key={i}>
-          {day(r.month + "-01")} · {r.resource}
-          <progress value={r.quantity} max={maximum} />{" "}
-          {r.quantity.toLocaleString("en-IN")} {unit}
-        </div>
-      ))}
+      <section className="panel padBox">
+        <h3>Requirements by start month · {unit}</h3>
+        {shown.map((r, i) => (
+          <div key={i} className="planBarRow">
+            <span>
+              {day(r.month + "-01")} · {r.resource}
+            </span>
+            <b>
+              {r.quantity.toLocaleString("en-IN")} {unit}
+            </b>
+            <progress value={r.quantity} max={maximum} />
+          </div>
+        ))}
+      </section>
       <div className="programmeTable">
         <table data-no-cards="">
           <thead>
@@ -283,7 +300,7 @@ function Move({ row, g, run, close }) {
       onCancel={close}
     >
       <form
-        className="stack"
+        className="fields"
         onSubmit={async (e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
@@ -306,7 +323,7 @@ function Move({ row, g, run, close }) {
           else warn(true);
         }}
       >
-        <h2>{row.title}</h2>
+        <h2 className="wide">{row.title}</h2>
         <label>
           Move
           <select value={mode} onChange={(e) => set(e.target.value)}>
@@ -386,11 +403,18 @@ function Activities({ g, go, path, run, actor, t }) {
   const visible = shown.slice(page * 25, page * 25 + 25);
   return (
     <>
-      <div className="chips">
-        <button onClick={() => link(go, "schedules", g)}>
-          {t("Schedules")}
-        </button>
-        {gantt && <ScheduleSummary row={g} />}
+      {gantt && <ScheduleSummary row={g} />}
+      <div className="planTools">
+        <input
+          type="search"
+          value={search}
+          aria-label="Filter by WBS or activity"
+          placeholder="Filter by WBS or activity"
+          onChange={(e) => {
+            find(e.target.value);
+            set(0);
+          }}
+        />
         {gantt && g.editable && g.undo && (
           <button
             onClick={() =>
@@ -400,26 +424,9 @@ function Activities({ g, go, path, run, actor, t }) {
             Undo
           </button>
         )}
-        {gantt && !g.editable && g.canEdit && (
-          <span>
-            Approved schedules are locked. Choose New version in Schedules to
-            edit.
-          </span>
-        )}
       </div>
-      <label>
-        Filter by WBS or activity
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => {
-            find(e.target.value);
-            set(0);
-          }}
-        />
-      </label>
       {print && shown.length > 0 && (
-        <>
+        <div className="planHead">
           <h3>Programme preview · {shown.length} activities</h3>
           <Report
             source={{
@@ -439,85 +446,99 @@ function Activities({ g, go, path, run, actor, t }) {
               range(r) + " · " + r.state,
             ])}
           />
-        </>
+        </div>
       )}
       {!shown.length && <p>No matching activities</p>}
       {print ? (
         <Table rows={visible} />
       ) : (
-        <div data-no-cards="" className="stack">
+        <div data-no-cards="" className="panel ganttChart">
           {visible.map((r, i) => (
-            <div key={r.id}>
+            <Fragment key={r.id}>
               {(!i || visible[i - 1].wbs_code !== r.wbs_code) && (
-                <h3>{r.wbs_code || "Milestones"}</h3>
+                <h3 className="groupTitle">{r.wbs_code || "Milestones"}</h3>
               )}
-              <article className="panel padBox stack">
-                <strong>
-                  {r.code} · {r.title}
-                </strong>
-                <span>
-                  {range(r)} · {r.duration} {r.duration === 1 ? "day" : "days"}{" "}
-                  · Float {r.float} days
-                </span>
-                {gantt && r.milestone && (
-                  <>
-                    <div className="diamondTrack">
-                      <b
+              <article className="ganttRow">
+                <div className="ganttText">
+                  <strong>
+                    {r.code} · {r.title}
+                  </strong>
+                  <small>
+                    {r.milestone && r.contract_date
+                      ? "◆ Forecast " +
+                        day(r.finish) +
+                        " · Contract " +
+                        day(r.contract_date)
+                      : range(r) +
+                        " · " +
+                        r.duration +
+                        (r.duration === 1 ? " day" : " days")}
+                  </small>
+                  <small>
+                    Float {r.float} days ·{" "}
+                    {r.predecessors.length
+                      ? "After " + r.predecessors.join(", ")
+                      : "No predecessor"}
+                  </small>
+                </div>
+                {gantt && r.milestone ? (
+                  <div className="diamondTrack">
+                    <b
+                      style={{
+                        left:
+                          ((Date.parse(r.finish) - start) * 100) /
+                            (end - start) +
+                          "%",
+                      }}
+                    >
+                      ◆
+                    </b>
+                    {r.contract_date && (
+                      <i
                         style={{
                           left:
-                            ((Date.parse(r.finish) - start) * 100) /
+                            ((Date.parse(r.contract_date) - start) * 100) /
                               (end - start) +
                             "%",
                         }}
-                      >
-                        ◆
-                      </b>
-                      {r.contract_date && (
-                        <i
-                          style={{
-                            left:
-                              ((Date.parse(r.contract_date) - start) * 100) /
-                                (end - start) +
-                              "%",
-                          }}
-                        />
-                      )}
-                    </div>
-                    <span>
-                      ◆ Forecast {day(r.finish)} · Contract{" "}
-                      {day(r.contract_date)}
-                    </span>
-                  </>
-                )}
-                {gantt && !r.milestone && (
-                  <div className="planTrack">
-                    <span
-                      style={{
-                        marginLeft:
-                          ((Date.parse(r.starts) - start) * 100) /
-                            (end - start) +
-                          "%",
-                        width:
-                          (r.duration * 86400000 * 100) / (end - start) + "%",
-                      }}
-                    />
+                      />
+                    )}
                   </div>
-                )}
-                <span>
-                  {r.state} {r.critical ? " · Critical" : ""}
-                </span>
-                {gantt && g.editable ? (
-                  <button onClick={() => pick(r)}>Move</button>
                 ) : (
-                  <details>
-                    <summary>Dependencies</summary>
-                    {r.predecessors.join(", ") || "No predecessor"}
-                  </details>
+                  gantt && (
+                    <div className="planTrack">
+                      <span
+                        style={{
+                          marginLeft:
+                            ((Date.parse(r.starts) - start) * 100) /
+                              (end - start) +
+                            "%",
+                          width:
+                            (r.duration * 86400000 * 100) / (end - start) + "%",
+                        }}
+                      />
+                    </div>
+                  )
                 )}
+                <div className="ganttEnd">
+                  <small className={r.critical ? "latePlan" : ""}>
+                    {r.state}
+                    {r.critical ? " · Critical" : ""}
+                  </small>
+                  {gantt && g.editable && (
+                    <button onClick={() => pick(r)}>Move</button>
+                  )}
+                </div>
               </article>
-            </div>
+            </Fragment>
           ))}
         </div>
+      )}
+      {gantt && !g.editable && g.canEdit && (
+        <p className="muted">
+          Approved schedules are locked. Choose New version in Schedules to
+          edit.
+        </p>
       )}
       {shown.length > 25 && (
         <div className="chips">
@@ -537,7 +558,7 @@ function Activities({ g, go, path, run, actor, t }) {
     </>
   );
 }
-function Constraints({ g, run, t, actor }) {
+function Constraints({ g, run, t, actor, expanded = false }) {
   const [kind, pick] = useState(g.kinds[0]);
   return (
     <>
@@ -545,7 +566,7 @@ function Constraints({ g, run, t, actor }) {
         <details>
           <summary>{t("Add constraint")}</summary>
           <form
-            className="stack"
+            className="panel padBox fields"
             onSubmit={(e) => {
               e.preventDefault();
               run(
@@ -612,49 +633,53 @@ function Constraints({ g, run, t, actor }) {
           </form>
         </details>
       )}
-      {g.rows.map((c) => (
-        <article key={c.id} className="panel padBox stack">
-          <div className="chips">
-            <span className="status">{c.kind}</span>
-            <b>{c.label}</b>
-          </div>
-          <strong>{c.title}</strong>
-          {c.gateWord && <b className="gateWord">{c.gateWord}</b>}
-          <span>{c.activity}</span>
-          <span>
-            Need by {day(c.due)} · {c.person}
-          </span>
-          {actor?.permissions.includes("core.file.view") && (
-            <details>
-              <summary>Proof photos</summary>
-              <RecordFiles
-                actor={actor}
-                language={actor.language}
-                entityType="plan_constraints"
-                entityId={c.id}
-                projectId={g.project}
-              />
+      <div className="panel planRecords">
+        {g.rows.map((c) => (
+          <article key={c.id}>
+            <details open={expanded}>
+              <summary className="planRegisterRow">
+                <span>
+                  <b>{c.title}</b>
+                  <small>
+                    {c.kind} · {c.activity} · Need by {day(c.due)} · {c.person}
+                  </small>
+                </span>
+                <span className="status">{c.label}</span>
+              </summary>
+              {c.gateWord && <b className="gateWord">{c.gateWord}</b>}
+              {actor?.permissions.includes("core.file.view") && (
+                <details>
+                  <summary>Proof photos</summary>
+                  <RecordFiles
+                    actor={actor}
+                    language={actor.language}
+                    entityType="plan_constraints"
+                    entityId={c.id}
+                    projectId={g.project}
+                  />
+                </details>
+              )}
+              {g.manage && c.state === "OPEN" && (
+                <div className="chips">
+                  {["Clear", "Waive"].map((x) => (
+                    <button
+                      key={x}
+                      onClick={() =>
+                        run("constraints/" + x.toLowerCase(), {
+                          id: c.id,
+                          version: c.version,
+                        })
+                      }
+                    >
+                      {t(x)}
+                    </button>
+                  ))}
+                </div>
+              )}
             </details>
-          )}
-          {g.manage && c.state === "OPEN" && (
-            <div className="chips">
-              {["Clear", "Waive"].map((x) => (
-                <button
-                  key={x}
-                  onClick={() =>
-                    run("constraints/" + x.toLowerCase(), {
-                      id: c.id,
-                      version: c.version,
-                    })
-                  }
-                >
-                  {t(x)}
-                </button>
-              ))}
-            </div>
-          )}
-        </article>
-      ))}
+          </article>
+        ))}
+      </div>
     </>
   );
 }
@@ -674,9 +699,6 @@ function Group(props) {
   if (path === "variance" && g.counts)
     return (
       <>
-        <p>
-          {g.openEnds} open ends · {g.negative} negative float
-        </p>
         <div className="chips">
           {Object.entries(g.counts).map(([k, n]) => (
             <button key={k} aria-pressed={only === k} onClick={() => pick(k)}>
@@ -686,12 +708,15 @@ function Group(props) {
         </div>
         {g.rows.length ? (
           <>
-            <VarianceExport {...props} />
             <Table rows={g.rows} variance />
+            <VarianceExport {...props} />
           </>
         ) : (
           <p>No matching activities</p>
         )}
+        <p>
+          {g.openEnds} open ends · {g.negative} negative float
+        </p>
       </>
     );
   if (!g.rows.length) return <p>No matching records</p>;
@@ -705,6 +730,7 @@ export default function Pages(props) {
   const path = route.path.slice(6),
     label = planPages.find((p) => p.path === route.path).label;
   const [only, pick] = useState("all"),
+    [trend, view] = useState(false),
     [refresh, update] = useState(0),
     [busy, setBusy] = useState(false),
     [message, say] = useState("");
@@ -744,22 +770,35 @@ export default function Pages(props) {
   }
   return (
     <main className="planHome planPages stack">
-      <PageHeader title={t(label)} parent={t("Planning home")}
-        back={()=>go("/plan/home","All","",scope)} t={t} switcher={
-      <select
-        aria-label="Planning page"
-        value={route.path}
-        onChange={(e) => go(e.target.value, "All", "", scope)}
-      >
-        {planPages
-          .filter((r) => hasPath(r.path))
-          .map((r) => (
-            <option key={r.path} value={r.path}>
-              {t(r.label)}
-            </option>
-          ))}
-      </select>
-        }/>
+      <PageHeader
+        title={t(label)}
+        parent={t("Planning home")}
+        back={() => go("/plan/home", "All", "", scope)}
+        t={t}
+        switcher={
+          <select
+            aria-label="Planning page"
+            value={route.path}
+            onChange={(e) => go(e.target.value, "All", "", scope)}
+          >
+            {planPages
+              .filter((r) => hasPath(r.path))
+              .map((r) => (
+                <option key={r.path} value={r.path}>
+                  {t(r.label)}
+                </option>
+              ))}
+          </select>
+        }
+        secondary={
+          ["gantt", "programme", "activities"].includes(path) &&
+          hasPath("/plan/schedules") && (
+            <button onClick={() => go("/plan/schedules", "All", "", scope)}>
+              {t("Schedules")}
+            </button>
+          )
+        }
+      />
       {message && (
         <p role="status" className="panel padBox">
           {message}
@@ -773,18 +812,34 @@ export default function Pages(props) {
             className="stack"
             key={path + g.project + (g.scheduleId || "")}
           >
-            <h2>
-              {g.name} {g.reference && " · " + g.reference}
-              {g.edition && " · v" + g.edition}
-            </h2>
+            <div className="planHead">
+              <h2>
+                {g.name} {g.reference && " · " + g.reference}
+                {g.edition && " · v" + g.edition}
+              </h2>
+              {path === "weekly" && g.rows.length > 0 && (
+                <div className="chips">
+                  <button aria-pressed={!trend} onClick={() => view(false)}>
+                    Weekly tasks
+                  </button>
+                  <button aria-pressed={trend} onClick={() => view(true)}>
+                    PPC ·{" "}
+                    {g.stats.length ? g.stats[0].ppc + "%" : "Last 8 weeks"}
+                  </button>
+                </div>
+              )}
+              {g.banner && path !== "baselines" && (
+                <span className="status">{inForce(g.banner)}</span>
+              )}
+            </div>
+            <Group
+              {...props}
+              {...{ path, g, retry, t, only, pick, busy, message, trend }}
+              run={(name, values) => post(g, name, values)}
+            />
             {g.banner && path !== "baselines" && (
               <PlanBanner {...{ g, go, t }} />
             )}
-            <Group
-              {...props}
-              {...{ path, g, retry, t, only, pick, busy, message }}
-              run={(name, values) => post(g, name, values)}
-            />
           </section>
         ))
       )}

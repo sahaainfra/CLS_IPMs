@@ -62,8 +62,8 @@ export default function Photos({ project, actor, t, retry, refresh }) {
   }
   return (
     <>
-      <section className="panel padBox stack">
-        <div className="deliveryFilters">
+      <section className="panel padBox stack photoTools">
+        <div className="planPair">
           <label>
             {t("Activity")}
             <select {...attr("activityId")}>
@@ -88,8 +88,7 @@ export default function Photos({ project, actor, t, retry, refresh }) {
           </label>
         </div>
         {actor.permissions.includes("core.file.attach") && (
-          <>
-            <small>{t("Photograph the work, not people")}</small>
+          <div className="planTools">
             {a && !busy ? (
               <PhotoField
                 label={t("Progress photo")}
@@ -109,42 +108,43 @@ export default function Photos({ project, actor, t, retry, refresh }) {
                 {t("Progress photo")} · {busy ? "Saving" : "Choose activity"}
               </button>
             )}
-          </>
+            <small>{t("Photograph the work, not people")}</small>
+          </div>
         )}
         {message && <p role="status">{message}</p>}
+        <details>
+          <summary>{t("Filter by WBS, person and dates")}</summary>
+          <div className="planPair">
+            <label>
+              WBS
+              <input {...attr("wbsCode")} />
+            </label>
+            <label>
+              Person
+              <select {...attr("person")}>
+                <option value="">All</option>
+                {[
+                  ...new Map(
+                    photos.data.map((f) => [f.person, f.uploadedBy]),
+                  ).entries(),
+                ].map(([id, name]) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("From")}
+              <input type="date" {...attr("from")} />
+            </label>
+            <label>
+              {t("To")}
+              <input type="date" {...attr("to")} />
+            </label>
+          </div>
+        </details>
       </section>
-      <details className="panel padBox">
-        <summary>{t("Filter by WBS, person and dates")}</summary>
-        <div className="deliveryFilters">
-          <label>
-            WBS
-            <input {...attr("wbsCode")} />
-          </label>
-          <label>
-            Person
-            <select {...attr("person")}>
-              <option value="">All</option>
-              {[
-                ...new Map(
-                  photos.data.map((f) => [f.person, f.uploadedBy]),
-                ).entries(),
-              ].map(([id, name]) => (
-                <option value={id} key={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t("From")}
-            <input type="date" {...attr("from")} />
-          </label>
-          <label>
-            {t("To")}
-            <input type="date" {...attr("to")} />
-          </label>
-        </div>
-      </details>
       {(pins || photos.data.some((f) => f.meta.lat != null)) && (
         <button aria-pressed={pins} onClick={() => map(!pins)}>
           {t("Map pins")}
@@ -157,7 +157,7 @@ export default function Photos({ project, actor, t, retry, refresh }) {
         ),
       ].map((date) => (
         <section key={date}>
-          <h2>{day(date)}</h2>
+          <h2 className="groupTitle">{day(date)}</h2>
           <div className={pins ? "stack" : "proofGrid"}>
             {list
               .filter((f) =>

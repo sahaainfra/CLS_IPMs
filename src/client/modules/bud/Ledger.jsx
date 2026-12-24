@@ -39,20 +39,21 @@ export function Ledger({ ctx, checks }) {
   const rows = data.rows;
   return (
     <>
-      <h2>Availability</h2>
-      <div className="chips">
-        {Object.entries({
-          wbs: "By WBS",
-          cost_code: "Cost code",
-          cost_head: "Cost head",
-          vendor: "Vendor",
-        }).map(([k, label]) => (
-          <button key={k} aria-pressed={k === by} onClick={() => set(k)}>
-            {label}
-          </button>
-        ))}
+      <div className="budHead">
+        <h2>Availability</h2>
+        <div className="chips">
+          {Object.entries({
+            wbs: "By WBS",
+            cost_code: "Cost code",
+            cost_head: "Cost head",
+            vendor: "Vendor",
+          }).map(([k, label]) => (
+            <button key={k} aria-pressed={k === by} onClick={() => set(k)}>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
-      {!rows.some((r) => r.used) && <p>{waitingLine}</p>}
       <div className="budLedgerTable">
         <Table
           heads={[
@@ -66,7 +67,9 @@ export function Ledger({ ctx, checks }) {
           ]}
           rows={rows.map((r) => [
             <details>
-              <summary>{groupLabel(r)} · {r.reference}</summary>
+              <summary>
+                {groupLabel(r)} · {r.reference}
+              </summary>
               {r.documents.length ? (
                 r.documents.map((x) => (
                   <p key={x.id}>
@@ -90,11 +93,17 @@ export function Ledger({ ctx, checks }) {
           ])}
         />
       </div>
-      <div className="budLedger budLedgerCards">
+      <div className="budLedgerCards panel">
         {rows.map((r) => (
-          <details key={r.projectId + r.code} className="panel padBox">
+          <details key={r.projectId + r.code}>
             <summary>
-              <b>{groupLabel(r)}</b> · {r.reference}
+              <span>
+                <b>{groupLabel(r)}</b>
+                <small>
+                  {r.reference} · Left {money(r.balance)}
+                </small>
+              </span>
+              <span className={"status " + r.level}>{r.level}</span>
             </summary>
             <Amounts r={r} />
             {r.documents.length ? (
@@ -110,6 +119,7 @@ export function Ledger({ ctx, checks }) {
           </details>
         ))}
       </div>
+      {!rows.some((r) => r.used) && <p>{waitingLine}</p>}
       <section className="panel padBox">
         <h2>Gate · Last checks</h2>
         {!checks.length && "No checks yet"}

@@ -1,87 +1,119 @@
-.budPage,
-.budPage :is(header, button, span, .columns > *, .panel, select, label) {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
+/* Arrangement only. Control sizes, text sizes and gaps come from layout.css
+   through the shared shell and workdesk styles. */
 .budPage {
   display: grid;
   grid-template-columns: 100%;
   gap: var(--section-gap);
 }
-.budPage :is(button, input, select, summary) {
-  min-width: 44px;
-  min-height: var(--control);
+.budPage :is(p, h2, h3, ol) {
+  margin: 0;
+}
+.budPage :is(p, summary, dd, td, .workRow span) {
+  overflow-wrap: anywhere;
 }
 .budPage summary {
   cursor: pointer;
-  padding-block: 2px;
 }
-.budPage :is(label, input, select) {
+.budPage label {
+  display: block;
+}
+.budPage label > :is(input, select, textarea) {
   display: block;
   width: 100%;
 }
-.budActions,
-.budPage .chips {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+.budPage .padBox > * + * {
+  margin-top: var(--section-gap);
 }
-.budPage .stats {
-  margin: 0;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.budPage .padBox:is(.stack, .fields) > * {
+  margin-block: 0;
 }
-.budPage .stats button {
-  align-content: start;
-}
-.budPage .above,
-.budLegend span:nth-child(2) {
+.budPage :is(.above, .budLegend span:nth-child(2)) {
   color: var(--good);
 }
-.budPage .below,
-.budPage .status.Over,
-.budPage .status.Below {
+.budPage :is(.below, .status.Over, .status.Below) {
   color: var(--error);
+}
+.budPage .status:is(.Over, .Below) {
   background: var(--bg-hover);
 }
-.budPage .budRev,
-.budLegend span:first-child {
+.budPage :is(.budRev, .budLegend span:first-child) {
   color: var(--text-link);
 }
 .budPage .status.Waiting {
   color: var(--text-link);
   background: var(--brand-primary-tint);
 }
-.budHome .chips button[aria-pressed="true"] {
-  background: var(--brand-primary);
-  color: var(--ink);
+.budPage :is(.missing, .budLegend span:last-child) {
+  color: var(--caution);
 }
-.budPage .workRow .status {
-  max-width: 100%;
-  display: inline-block;
+.frame .budPage .steps {
+  margin: 0;
+  scrollbar-width: none;
+}
+.frame .budPage .steps li {
+  flex: none;
+  padding: 3px var(--section-gap);
+  font-size: var(--detail-size);
+  white-space: nowrap;
+}
+.budDesk .pageHeader:not(:has(.pageTitle select)) .pageTitle {
+  flex: none;
+}
+.budDesk .pageHeader .status {
+  flex: 0 1 auto;
+}
+.frame .budPage .kitToolbar > :is(label, select):first-child {
+  flex: 1 1 10rem;
+  max-width: 22rem;
+}
+.budActions {
+  display: flex;
+  gap: var(--section-gap);
 }
 .budChain {
   list-style: none;
   padding: 0;
-  font-size: 0.875rem;
-  line-height: 1.7;
+  font-size: var(--detail-size);
 }
+
+/* One row: heading on the left, its status, tabs or actions beside it. */
+.budHead {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+.budHead > :is(h2, h3) {
+  flex: 0 1 auto;
+}
+.budHead > :is(.status, strong, .downloads) {
+  margin-left: auto;
+}
+.budHead > .status + strong {
+  margin-left: 0;
+}
+.budHead > :is(.status, strong) {
+  flex: none;
+  white-space: nowrap;
+}
+.frame .content .budHead > .chips {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Charts */
 .budCharts svg {
   display: block;
   width: 100%;
   max-height: 230px;
 }
-.budLegend span:last-child {
-  color: var(--caution);
-}
 .budResource {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.7fr);
   align-items: center;
-  gap: 6px;
-  margin-top: 9px;
-  font-size: 0.83rem;
+  gap: var(--section-gap);
+  font-size: var(--detail-size);
 }
 .budResource div {
   height: 10px;
@@ -96,86 +128,38 @@
 .budResource b {
   text-align: right;
 }
-@media (min-width: 1024px) {
-  .budHome {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .budHome > * {
-    grid-column: 1/-1;
-  }
-  .budHome header {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .budActions {
-    grid-column: 2;
-    grid-row: 1;
-    align-items: center;
-  }
-}
-@media (max-width: 767px) {
-  .budPage .budActions button:first-child {
-    width: 100%;
-  }
-  .budPage .stats button,
-  .budPage .chips button {
-    padding: 5px;
-    font-size: 0.75rem;
-  }
-  .budPage .stats strong {
-    font-size: 0.82rem;
-    letter-spacing: -0.02em;
-  }
-  .budPage .stats,
-  .budPage .chips {
-    gap: 4px;
-  }
-  .budPage .worklist .chips {
-    padding: 0 4px;
-  }
-  .budPage .worklist .chips button {
-    padding: 2px;
-  }
-}
-@media (max-width: 374px) {
-  .budPage .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.budDesk
-  :is(
-    fieldset,
-    article,
-    section,
-    details,
-    form,
-    aside,
-    div,
-    progress,
-    textarea
-  ) {
-  min-width: 0;
-  max-width: 100%;
-}
-.budDesk :is(input, select, textarea) {
-  max-width: 100%;
-  box-sizing: border-box;
-}
-.budDesk .mode {
+.budBar {
   display: flex;
-  align-items: center;
-  width: auto;
+  height: 14px;
 }
-.budDesk .mode input {
-  width: 44px;
+.budBar span {
+  background: var(--text-link);
+  border-right: 1px solid var(--bg-hover);
 }
-.budDesk [aria-pressed="true"] {
+.budBar span:nth-child(2n) {
   background: var(--brand-primary);
-  color: var(--ink);
 }
-.budDesk .missing {
-  color: var(--caution);
+.budBar span:nth-child(3n) {
+  background: var(--good);
 }
+.budChart {
+  margin: 0;
+}
+.budChart svg {
+  display: block;
+  width: 100%;
+  max-height: 20rem;
+}
+.budMonths {
+  display: flex;
+  gap: var(--section-gap);
+  overflow-x: auto;
+}
+.budMonths > div {
+  flex: 0 0 8rem;
+}
+
+/* Tables scroll inside their card; the first column stays. */
 .budScroll {
   overflow: auto;
   max-height: 65vh;
@@ -188,87 +172,159 @@
 .budScroll :is(th, td) {
   text-align: left;
   white-space: nowrap;
-  padding: var(--panel-inset);
-  border-bottom: 1px solid var(--bg-hover);
+  height: var(--control);
+  padding-block: 2px;
+  padding-inline: 0 var(--panel-inset);
+}
+.budScroll :is(th, td):first-child {
+  padding-inline-start: var(--section-gap);
+}
+.frame .budDesk .treeTable :is(td, thead th) {
+  white-space: nowrap;
+}
+.budDesk .treeTable :is(td, tbody th) {
+  height: var(--list-height);
+}
+.budScroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 .budScroll tr > :first-child {
   position: sticky;
   left: 0;
   background: var(--bg-panel, var(--bg-hover));
   white-space: normal;
-  min-width: 8rem;
-  max-width: 10rem;
+  min-width: 7rem;
+  max-width: 16rem;
 }
-.budPair,
-.budNode {
-  display: flex;
+.budScroll thead tr > :first-child {
+  z-index: 2;
+}
+
+/* Label, amount and bar on one line pair. */
+.budPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--section-gap);
+  padding-block: 3px;
+}
+.budPair progress {
+  grid-column: 1/-1;
+}
+.budPage progress {
+  display: block;
   width: 100%;
-  flex-wrap: wrap;
-  gap: var(--panel-inset);
-  justify-content: space-between;
-  padding: var(--panel-inset);
-  text-align: left;
+  height: 6px;
 }
-.budPair progress,
-.budNode progress,
-.budDesk progress {
-  width: 100%;
+.budSplit {
+  display: grid;
+  gap: 0 calc(2 * var(--panel-inset));
 }
-.budFacts,
 .budCards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: var(--panel-inset);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--section-gap);
 }
-.budFacts dd {
-  margin: 0;
-  font-weight: 700;
+.budSelects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
 }
-.budFacts dt {
-  font-size: 0.88em;
-}
-.budBar {
+.budPage .mode {
   display: flex;
-  height: 14px;
-  margin-block: var(--panel-inset);
+  align-items: center;
+  gap: 4px;
 }
-.budBar span {
-  background: var(--text-link);
-  border-right: 1px solid var(--bg-hover);
+.budPage .mode input {
+  width: auto;
 }
-.budBar span:nth-child(2n) {
-  background: var(--brand-primary);
+.budPage fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--corner);
+  padding: 0 var(--panel-inset) var(--panel-inset);
 }
-.budBar span:nth-child(3n) {
-  background: var(--good);
+
+/* Records in one card with dividers. */
+.budRows > article {
+  padding: var(--section-gap) var(--panel-inset);
 }
+.budRows > * + *,
+.budLedgerCards > * + * {
+  border-top: 1px solid var(--edge);
+}
+.budRows p,
+.budPage .revLine p {
+  font-size: var(--detail-size);
+}
+.budLedgerCards > details {
+  padding-inline: var(--panel-inset);
+}
+.budLedgerCards summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  min-height: var(--list-height);
+}
+.budLedgerCards summary > span:first-child {
+  display: grid;
+  min-width: 0;
+}
+.budLedgerCards .status {
+  flex: none;
+}
+.revLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.budPage .revLine > * {
+  margin: 0;
+}
+.revLine > div {
+  flex: 1 1 12rem;
+}
+.revLine > :is(details, section) {
+  flex: 1 1 100%;
+}
+.budPage progress[data-level] {
+  accent-color: var(--brand-primary);
+}
+.budPage progress:is([data-level="Watch"], [data-level="Warn"]) {
+  accent-color: var(--caution);
+}
+.budPage progress[data-level="Over"] {
+  accent-color: var(--error);
+}
+
+/* Tabs and the WBS filter share one row; the tabs scroll sideways. */
+.budgetTabs {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.frame .content .budgetTabs .chips {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.frame .budgetTabs select {
+  width: min(28%, 11rem);
+}
+
 .budRegister {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--section-gap);
+  align-items: start;
 }
-.budSide {
+.budSide,
+.budLedgerTable {
   display: none;
-}
-.budDesk .workRow {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 6px;
-  width: 100%;
-  height: auto;
-  text-align: left;
-}
-.budDesk .workRow span {
-  white-space: normal;
-  overflow: visible;
-  display: block;
-}
-.budDesk .steps {
-  display: flex;
-  flex-wrap: wrap;
-}
-.budDesk .inlineDetail {
-  display: block;
 }
 @media (min-width: 900px) {
   .budRegister {
@@ -280,105 +336,24 @@
   .budDesk .inlineDetail {
     display: none;
   }
+  .budSplit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
-.budDesk .downloads.chips {
-  display: flex;
-  width: auto;
-}
-.budDesk .downloads.chips button {
-  min-width: 5rem;
-}
-.budDesk .worklist .chips {
-  display: flex;
-  flex-wrap: wrap;
-}
-.budPage.budDesk :is(button, input, summary, select) {
-  min-width: 44px;
-  min-height: var(--control);
-}
-.budMonths {
-  display: flex;
-  gap: var(--section-gap);
-  overflow-x: auto;
-}
-.budMonths > div {
-  flex: 0 0 10rem;
-}
-.budChart {
-  margin: 0;
-}
-.budChart svg {
-  display: block;
-  width: 100%;
-}
-.budDesk .phoneAction {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--panel-inset);
+@media (min-width: 1024px) {
+  .budLedgerTable {
+    display: block;
+    min-width: 0;
+  }
+  .budLedgerTable summary {
+    min-width: 13rem;
+  }
+  .budLedgerCards {
+    display: none;
+  }
 }
 @media (max-width: 767px) {
   .budWide {
     display: none;
   }
 }
-.budLedger {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: var(--panel-inset);
-  align-items: start;
-}
-.budLedger > * {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.budLedger summary {
-  display: block;
-  cursor: pointer;
-  min-height: var(--control);
-}
-.budLedger progress {
-  display: block;
-  width: 100%;
-  height: 8px;
-}
-.budDesk :is(select, input, textarea) {
-  max-width: 100%;
-  min-width: 0;
-}
-.budDesk .budLedger label {
-  display: grid;
-  gap: var(--panel-inset);
-}
-.budLedgerTable {
-  display: none;
-}
-.budDesk progress[data-level] {
-  accent-color: var(--brand-primary);
-  width: 100%;
-  height: 8px;
-}
-.budDesk progress:is([data-level="Watch"], [data-level="Warn"]) {
-  accent-color: var(--caution);
-}
-.budDesk progress[data-level="Over"] {
-  accent-color: var(--error);
-}
-@media (min-width: 1100px) {
-  .budLedgerTable {
-    display: block;
-    min-width: 0;
-  }
-  .frame .content .budLedgerTable summary {
-    min-width: 14rem;
-    font-size: var(--detail-size);
-    min-height: var(--control);
-    cursor: pointer;
-  }
-  .budLedgerCards {
-    display: none;
-  }
-}
-.budDesk .budgetTabs{display:flex;align-items:center;gap:var(--section-gap)}
-.budDesk .budgetTabs .chips {margin:0;flex:1}
-.frame .budDesk .budgetTabs select {width:min(28%,11rem);font-size:var(--detail-size)}
-.budDesk .treeTable progress{display:block;height:5px}

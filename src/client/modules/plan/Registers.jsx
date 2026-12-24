@@ -11,7 +11,7 @@ function DelayForm({ row = null, run }) {
     <details>
       <summary>{row ? "Edit delay" : "Add delay"}</summary>
       <form
-        className="stack panel padBox"
+        className="panel padBox"
         onSubmit={(e) => {
           const b = values(e);
           run("delays", {
@@ -22,7 +22,7 @@ function DelayForm({ row = null, run }) {
           });
         }}
       >
-        <div className="fieldGrid">
+        <div className="fields">
           {Object.entries({
             title: "Event",
             cause: "Cause",
@@ -30,7 +30,10 @@ function DelayForm({ row = null, run }) {
             to: "To",
             impactDays: "Impact days",
           }).map(([key, name]) => (
-            <label key={key}>
+            <label
+              key={key}
+              className={["from", "to"].includes(key) ? "short" : ""}
+            >
               {name}
               <input
                 name={key}
@@ -58,8 +61,8 @@ function DelayForm({ row = null, run }) {
               ))}
             </select>
           </label>
+          <button className="primary">Save delay</button>
         </div>
-        <button className="primary">Save delay</button>
       </form>
     </details>
   );
@@ -69,7 +72,7 @@ function Tia({ g, run }) {
     [steps, set] = useState(1);
   return (
     <form
-      className="stack panel padBox"
+      className="panel padBox stack"
       onChange={() => show(null)}
       onSubmit={async (e) => {
         const b = values(e);
@@ -85,29 +88,31 @@ function Tia({ g, run }) {
         );
       }}
     >
-      <label>
-        Delay
-        <select name="delay" required>
-          {g.rows.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.reference} · {d.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Affected activity
-        <select name="activity" required>
-          {g.activities?.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.code} · {a.title}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="fields">
+        <label>
+          Delay
+          <select name="delay" required>
+            {g.rows.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.reference} · {d.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Affected activity
+          <select name="activity" required>
+            {g.activities?.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.code} · {a.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <h3>Fragnet · linked steps</h3>
       {Array.from({ length: steps }, (_, i) => (
-        <div className="fieldGrid" key={i}>
+        <div className="planPair" key={i}>
           <label>
             Step {i + 1}
             <input name={"name" + i} required />
@@ -149,17 +154,20 @@ function Tia({ g, run }) {
         <button className="primary">Preview impact</button>
       </div>
       {preview && (
-        <section className="planFacts">
-          <span>
-            Before <b>{day(preview.before)}</b>
-          </span>
-          <span>
-            After <b>{day(preview.after)}</b>
-          </span>
-          <b>
-            {preview.impact} days · {preview.affected} activities affected
-          </b>
-        </section>
+        <dl className="planFacts">
+          <div>
+            <dt>Before</dt>
+            <dd>{day(preview.before)}</dd>
+          </div>
+          <div>
+            <dt>After</dt>
+            <dd>{day(preview.after)}</dd>
+          </div>
+          <div>
+            <dt>{preview.impact} days</dt>
+            <dd>{preview.affected} activities affected</dd>
+          </div>
+        </dl>
       )}
     </form>
   );
@@ -194,7 +202,7 @@ function Calendar({ g, run, r = null }) {
         })
       }
     >
-      <div className="fieldGrid">
+      <div className="fields">
         <label>
           Calendar name
           <input
@@ -204,7 +212,7 @@ function Calendar({ g, run, r = null }) {
             defaultValue={r?.name}
           />
         </label>
-        <label>
+        <label className="short">
           Rest day
           <select
             disabled={!g.manage}
@@ -218,7 +226,7 @@ function Calendar({ g, run, r = null }) {
             ))}
           </select>
         </label>
-        <label>
+        <label className="short">
           Month
           <input
             type="month"
@@ -265,15 +273,14 @@ function Calendar({ g, run, r = null }) {
           })}
         </div>
       </div>
-      <p>· Rest day　✓ Holiday</p>
-      <span>
-        Holidays ·{" "}
+      <p>
+        · Rest day　✓ Holiday · Holidays ·{" "}
         {dates
           .filter((d) => d.startsWith(month))
           .sort()
           .map((d) => day(d))
           .join(", ") || "None"}
-      </span>
+      </p>
       {g.manage && <button className="primary">Save calendar</button>}
     </form>
   );
@@ -299,108 +306,115 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
   if (path === "delay-summary")
     return (
       <>
-        <div className="planFacts panel padBox">
-          <span>
-            Total days <b>{g.days}</b>
-          </span>
-          <span>
-            Impact days <b>{g.impact}</b>
-          </span>
-          <span>
+        <dl className="planFacts panel">
+          {[
+            ["Total days", g.days],
+            ["Impact days", g.impact],
+            ["Claim value", "—"],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+          <p>
             <LD ld={g.ld} />
-          </span>
-          <span>Claim value —</span>
-        </div>
-        {["byParty", "byCause"].map((key) => (
-          <div key={key} className="programmeTable" data-no-cards="">
-            <table>
-              <thead>
-                <tr>
-                  <th>{key === "byParty" ? "Responsibility" : "Cause"}</th>
-                  <th>Days</th>
-                  <th>Impact days</th>
-                </tr>
-              </thead>
-              <tbody>
-                {g[key].map((r) => (
-                  <tr key={r.name}>
-                    <th>{r.name}</th>
-                    <td>{r.days}</td>
-                    <td>{r.impact}</td>
+          </p>
+        </dl>
+        <div className="planSplit">
+          {["byParty", "byCause"].map((key) => (
+            <div key={key} className="programmeTable" data-no-cards="">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{key === "byParty" ? "Responsibility" : "Cause"}</th>
+                    <th>Days</th>
+                    <th>Impact days</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
+                </thead>
+                <tbody>
+                  {g[key].map((r) => (
+                    <tr key={r.name}>
+                      <th>{r.name}</th>
+                      <td>{r.days}</td>
+                      <td>{r.impact}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </div>
       </>
     );
   return (
     <>
       {g.manage && <DelayForm run={run} />}
-      {g.rows.map((row) => {
-        const p = row.payload;
-        return (
-          <article className="panel padBox stack" key={row.id}>
-            <button
-              className="planTask"
-              aria-expanded={open === row.id}
-              onClick={() => pick(open === row.id ? "" : row.id)}
-            >
-              <strong>
-                {row.reference} · {row.title}
-              </strong>
-              <span className="chips">
-                <span className="status">{p.cause}</span>
-                {p.responsibility} · {p.days} days · Impact {p.impactDays} days
-              </span>
-              <span>
-                {row.label} · {row.evidence} evidence items
-              </span>
-            </button>
-            {open === row.id && (
-              <>
-                <p>
-                  {day(p.from)} – {day(p.to)}
-                </p>
-                {row.maker &&
-                  g.manage &&
-                  ["DRAFT", "RETURNED"].includes(row.state) && (
-                    <>
-                      <DelayForm {...{ row, run }} />
-                      <button
-                        onClick={() =>
-                          run("delays/submit", {
-                            id: row.id,
-                            version: row.version,
-                          })
-                        }
-                      >
-                        {t("Send for approval")}
-                      </button>
-                    </>
-                  )}
-                <Finance
-                  p={row.finance}
-                  {...{ go, t }}
-                  project={g.project}
-                  reference={row.reference}
-                />
-                <Protocol {...{ row, actor, retry }} />
-                {actor.permissions.includes("core.file.view") && (
-                  <RecordFiles
-                    actor={actor}
-                    language={actor.language}
-                    projectId={g.project}
-                    entityType="plan_documents"
-                    entityId={row.id}
+      <div className="panel planRecords">
+        {g.rows.map((row) => {
+          const p = row.payload;
+          return (
+            <article key={row.id}>
+              <button
+                className="planTask"
+                aria-expanded={open === row.id}
+                onClick={() => pick(open === row.id ? "" : row.id)}
+              >
+                <span>
+                  <strong>
+                    {row.reference} · {row.title}
+                  </strong>
+                  <small>
+                    {p.cause} · {p.responsibility} · {p.days} days · Impact{" "}
+                    {p.impactDays} days · {row.evidence} evidence items
+                  </small>
+                </span>
+                <b className="status">{row.label}</b>
+              </button>
+              {open === row.id && (
+                <div className="stack padBox">
+                  <p>
+                    {day(p.from)} – {day(p.to)}
+                  </p>
+                  {row.maker &&
+                    g.manage &&
+                    ["DRAFT", "RETURNED"].includes(row.state) && (
+                      <>
+                        <DelayForm {...{ row, run }} />
+                        <button
+                          onClick={() =>
+                            run("delays/submit", {
+                              id: row.id,
+                              version: row.version,
+                            })
+                          }
+                        >
+                          {t("Send for approval")}
+                        </button>
+                      </>
+                    )}
+                  <Finance
+                    p={row.finance}
+                    {...{ go, t }}
+                    project={g.project}
+                    reference={row.reference}
                   />
-                )}
-              </>
-            )}
-          </article>
-        );
-      })}
+                  <Protocol {...{ row, actor, retry }} />
+                  {actor.permissions.includes("core.file.view") && (
+                    <RecordFiles
+                      actor={actor}
+                      language={actor.language}
+                      projectId={g.project}
+                      entityType="plan_documents"
+                      entityId={row.id}
+                    />
+                  )}
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
     </>
   );
 }

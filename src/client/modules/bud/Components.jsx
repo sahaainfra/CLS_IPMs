@@ -1,3 +1,4 @@
+import { FigureTile } from "../../platform/workdesk/HomeWidgets";
 import { currency as money } from "./home/homeConfig";
 import { resourceGroup, wbsRef } from "./budgetSplit";
 export const pct = (n) => (n == null ? "—" : n.toFixed(2) + " %");
@@ -27,7 +28,7 @@ export function Table({ heads, rows }) {
 }
 export function Facts({ values }) {
   return (
-    <dl className="budFacts">
+    <dl className="facts">
       {Object.entries(values).map(([k, v]) => (
         <div key={k}>
           <dt>{k}</dt>
@@ -35,6 +36,22 @@ export function Facts({ values }) {
         </div>
       ))}
     </dl>
+  );
+}
+/** One figure strip; whole rupees on phone open from the tile. */
+export function Tiles({ values }) {
+  return (
+    <div className="stats">
+      {Object.entries(values).map(([label, value]) => (
+        <FigureTile
+          key={label}
+          label={label}
+          {...(typeof value === "number"
+            ? { value: money(value), paise: value }
+            : { value })}
+        />
+      ))}
+    </div>
   );
 }
 export function Lines({ lines, edit = undefined, revision = 0 }) {

@@ -49,7 +49,10 @@ export default function Generate({ ctx }) {
         current={actions.length ? 1 : p.unrated.length ? 2 : 3}
       />
       <section className="panel padBox">
-        <h2>Check sources</h2>
+        <div className="budHead">
+          <h2>Check sources</h2>
+          {!actions.length && <strong className="above">Ready</strong>}
+        </div>
         <Facts
           values={{
             "Baseline pack":
@@ -63,33 +66,28 @@ export default function Generate({ ctx }) {
             "With norms": p.normCount + " / " + p.count,
           }}
         />
-        {actions.length ? (
-          actions.map((a, i) => (
-            <button
-              key={i}
-              onClick={() =>
-                go(
-                  a.code === "PACK"
-                    ? "/proj/baseline-pack"
-                    : "/proj/boq-mapping",
-                  "All",
-                  "",
-                  scope,
-                )
-              }
-            >
-              To fix · {a.message}
-            </button>
-          ))
-        ) : (
-          <strong className="above">Ready</strong>
-        )}
+        {actions.map((a, i) => (
+          <button
+            key={i}
+            onClick={() =>
+              go(
+                a.code === "PACK" ? "/proj/baseline-pack" : "/proj/boq-mapping",
+                "All",
+                "",
+                scope,
+              )
+            }
+          >
+            To fix · {a.message}
+          </button>
+        ))}
       </section>
       <section className="panel padBox">
-        <h2>Rates</h2>
-        {!p.unrated.length ? (
-          "Ready"
-        ) : (
+        <div className="budHead">
+          <h2>Rates</h2>
+          {!p.unrated.length && <strong className="above">Ready</strong>}
+        </div>
+        {!!p.unrated.length && (
           <>
             {p.unrated.map((l) => (
               <label key={l.resource}>
@@ -212,6 +210,7 @@ export default function Generate({ ctx }) {
       </div>
       {revise && (
         <form
+          className="panel padBox fields"
           onSubmit={(e) => {
             e.preventDefault();
             write(

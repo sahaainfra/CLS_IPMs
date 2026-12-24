@@ -59,7 +59,7 @@ export function ProgrammeForm({ path, g, go, run, busy, t }) {
   }
   return (
     <form
-      className="panel padBox stack"
+      className="panel padBox fields"
       onChange={() => show(null)}
       onSubmit={submit}
     >
@@ -67,7 +67,7 @@ export function ProgrammeForm({ path, g, go, run, busy, t }) {
         Schedule name
         <input required name="scheduleName" maxLength={160} />
       </label>
-      <strong>1 · File</strong>
+      <strong className="wide">1 · File</strong>
       <label>
         CSV with dates in YYYY-MM-DD format
         <input
@@ -88,11 +88,17 @@ export function ProgrammeForm({ path, g, go, run, busy, t }) {
           }}
         />
       </label>
-      {error && <p role="alert">{error}</p>}
-      <p>Columns · {fields.join(", ")} (predecessor optional)</p>
+      {error && (
+        <p role="alert" className="wide">
+          {error}
+        </p>
+      )}
+      <p className="wide">
+        Columns · {fields.join(", ")} (predecessor optional)
+      </p>
       {file.length > 0 && (
         <>
-          <strong>2 · Map columns</strong>
+          <strong className="wide">2 · Map columns</strong>
           {fields.map((k) => (
             <label key={k}>
               {k}
@@ -117,7 +123,7 @@ export function ProgrammeForm({ path, g, go, run, busy, t }) {
         </>
       )}
       {preview && (
-        <>
+        <div className="wide">
           <h3>
             Preview · {preview.rows.length} activities · {preview.links} links
           </h3>
@@ -128,7 +134,7 @@ export function ProgrammeForm({ path, g, go, run, busy, t }) {
               </p>
             ))}
           </div>
-        </>
+        </div>
       )}
       <button className="primary" disabled={busy || !file.length}>
         {t(preview ? "4 · Import" : "3 · Check")}

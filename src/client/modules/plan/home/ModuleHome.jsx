@@ -1,4 +1,5 @@
 import { Finance } from "../Baselines";
+import { PageHeader, usePhone } from "../../../platform/workdesk/PageHeader";
 import { Overview } from "../../updates/Dashboard";
 import { useState } from "react";
 import { useModuleHome } from "../../../platform/workdesk/useModuleHome";
@@ -155,7 +156,7 @@ export function Progress({ g, retry }) {
     [busy, set] = useState(false);
   return (
     <form
-      className="stack"
+      className="fields"
       onSubmit={async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -177,7 +178,7 @@ export function Progress({ g, retry }) {
         }
       }}
     >
-      <label>
+      <label className="short">
         Progress date
         <input name="day" type="date" required />
       </label>
@@ -267,15 +268,17 @@ function Register({ page, scope, groups, retry, t, actor, hasPath }) {
             Finish {day(g.forecast)}
           </p>
           {g.editable && <Progress {...{ g, retry }} />}
-          {["baselines", "delays"]
-            .filter((k) => hasPath("/plan/" + k))
-            .map((kind) => (
-              <History
-                key={kind}
-                project={g.project}
-                {...{ actor, kind, retry, t }}
-              />
-            ))}
+          <div className="planHistory">
+            {["baselines", "delays"]
+              .filter((k) => hasPath("/plan/" + k))
+              .map((kind) => (
+                <History
+                  key={kind}
+                  project={g.project}
+                  {...{ actor, kind, retry, t }}
+                />
+              ))}
+          </div>
         </>
       )}
       {(page === "milestones"
@@ -329,14 +332,7 @@ function Register({ page, scope, groups, retry, t, actor, hasPath }) {
     </section>
   ));
 }
-export function ModuleHome({
-  actor,
-  scope,
-  route,
-  go,
-  config,
-  hasPath,
-}) {
+export function ModuleHome({ actor, scope, route, go, config, hasPath }) {
   const { data, error, offline, retry } = useModuleHome("plan", scope);
   const page = route.path.split("/").at(-1);
   const [chip, select] = useState(
@@ -347,6 +343,7 @@ export function ModuleHome({
           : "All",
     ),
     [selected, pick] = useState(route.id);
+  const phone = usePhone();
   const t = (k) => (actor.language === "te" ? planLabels[k] || k : k);
   if (!data) return <Pending error={error || offline} retry={retry} t={t} />;
   const open = (path) => go(path, "All", "", scope);
@@ -376,46 +373,43 @@ export function ModuleHome({
   };
   return (
     <main className="planHome stack">
-      <header>
-        <div>
-          <h1>{t(config.title)}</h1>
-          <p>{t(config.subtitle)}</p>
-        </div>
-        {page === "home" ? (
-          <div className="planActions">
-            {data.groups.some((g) => g.editable) && (
-              <button
-                className="primary"
-                onClick={() => open("/plan/schedule")}
-              >
-                {t(config.actions[0])}
-              </button>
-            )}
-            {hasPath("/plan/weekly") && (
-              <button onClick={() => open("/plan/weekly")}>
-                {t(config.actions[1])}
-              </button>
-            )}
-          </div>
-        ) : (
-          <button onClick={() => open("/plan/home")}>
-            {t("Planning home")}
-          </button>
-        )}
-      </header>
-      <div className="chips">
-        {[
-          ["material-plan", "Material plan"],
-          ["photos", "Site photos"],
-          ["reports", "Planning reports"],
-        ]
-          .filter(([name]) => hasPath("/plan/" + name))
-          .map(([name, label]) => (
-            <button key={name} onClick={() => open("/plan/" + name)}>
-              {t(label)}
+      <PageHeader
+        title={t(config.title)}
+        parent={page === "home" ? t("Home") : t("Planning home")}
+        back={() => (page === "home" ? go("/home") : open("/plan/home"))}
+        t={t}
+        primary={
+          page === "home" &&
+          data.groups.some((g) => g.editable) && (
+            <button className="primary" onClick={() => open("/plan/schedule")}>
+              {t(config.actions[0])}
             </button>
-          ))}
-      </div>
+          )
+        }
+        secondary={
+          page === "home" &&
+          hasPath("/plan/weekly") && (
+            <button onClick={() => open("/plan/weekly")}>
+              {t(config.actions[1])}
+            </button>
+          )
+        }
+        more={
+          <>
+            {[
+              ["material-plan", "Material plan"],
+              ["photos", "Site photos"],
+              ["reports", "Planning reports"],
+            ]
+              .filter(([name]) => hasPath("/plan/" + name))
+              .map(([name, label]) => (
+                <button key={name} onClick={() => open("/plan/" + name)}>
+                  {t(label)}
+                </button>
+              ))}
+          </>
+        }
+      />
       {!data.groups.length && <p>No approved schedule</p>}
       {["weekly", "schedule", "milestones", "lookahead"].includes(page) ? (
         <Register
@@ -424,18 +418,15 @@ export function ModuleHome({
         />
       ) : (
         <>
-          <Overview {...overview} top />
-          <div className="planTiles">
+          <div className="stats planTiles">
             {data.tiles.map((x, i) => (
               <button
                 key={x.key}
                 hidden={!hasPath(x.link)}
                 onClick={() => open(x.link)}
-                className="panel"
               >
                 <span>{t(config.tiles[i])}</span>
-                <strong>{value(x)}</strong>
-                <b>{value(x, true)}</b>
+                <strong>{value(x, phone)}</strong>
                 {x.word && (
                   <small
                     className={x.word === "Late" ? "latePlan" : "goodPlan"}
@@ -447,39 +438,6 @@ export function ModuleHome({
               </button>
             ))}
           </div>
-          <section className="panel padBox stack">
-            {data.groups.map((g) => (
-              <div key={g.project}>
-                <strong>{g.name}</strong> · {day(g.forecast)} ·{" "}
-                <b className={g.days > 0 ? "latePlan" : "goodPlan"}>
-                  {g.days === 0
-                    ? "On time"
-                    : Math.abs(g.days) +
-                      " days " +
-                      (g.days > 0 ? "late" : "early")}{" "}
-                  against {day(g.comparisonDate)}
-                </b>
-                <div>
-                  Baseline Rev {g.baseline} in force{" "}
-                  {g.extension && " · Rev 1 EOT waiting · " + day(g.extension)}
-                </div>
-                {g.budget && (
-                  <small>
-                    Plans and material use {g.budget.reference} · Rev{" "}
-                    {g.budget.revision} in force
-                  </small>
-                )}
-              </div>
-            ))}
-            {!!data.blocked && (
-              <button
-                className="latePlan"
-                onClick={() => open("/plan/material")}
-              >
-                {data.blocked} plan lines stopped at the budget gate
-              </button>
-            )}
-          </section>
           <div className="planFilters chips">
             {data.chips.map((c) => (
               <button
@@ -500,8 +458,8 @@ export function ModuleHome({
               {data.groups.map(
                 (g) =>
                   visible.some((r) => r.project === g.project) && (
-                    <section key={g.project} className="stack">
-                      <h2>{g.name}</h2>
+                    <section key={g.project} className="panel">
+                      <h2 className="groupTitle">{g.name}</h2>
                       {visible
                         .filter((r) => r.project === g.project)
                         .map((r) => (
@@ -547,8 +505,44 @@ export function ModuleHome({
               <BudgetCompare module="plan" {...{ scope, actor }} />
             </aside>
           </div>
+          <section className="panel planProjects">
+            {data.groups.map((g) => (
+              <div key={g.project}>
+                <strong>{g.name}</strong> · {day(g.forecast)} ·{" "}
+                <b className={g.days > 0 ? "latePlan" : "goodPlan"}>
+                  {g.days === 0
+                    ? "On time"
+                    : Math.abs(g.days) +
+                      " days " +
+                      (g.days > 0 ? "late" : "early")}{" "}
+                  against {day(g.comparisonDate)}
+                </b>
+                <div>
+                  Baseline Rev {g.baseline} in force{" "}
+                  {g.extension && " · Rev 1 EOT waiting · " + day(g.extension)}
+                </div>
+                {g.budget && (
+                  <small>
+                    Plans and material use {g.budget.reference} · Rev{" "}
+                    {g.budget.revision} in force
+                  </small>
+                )}
+              </div>
+            ))}
+            {!!data.blocked && (
+              <button
+                className="latePlan"
+                onClick={() => open("/plan/material")}
+              >
+                {data.blocked} plan lines stopped at the budget gate
+              </button>
+            )}
+          </section>
+          <Overview {...overview} top />
           <Overview {...overview} />
-          <small>As of {day(data.asOf)}</small>
+          <small>
+            {t(config.subtitle)} · As of {day(data.asOf)}
+          </small>
         </>
       )}
     </main>

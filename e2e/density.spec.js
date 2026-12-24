@@ -294,8 +294,10 @@ test("full work list keeps its first screen usable", async ({ page }) => {
 // apply only to the browser response and never write the demo accounts.
 import { layoutGroups, layoutMetric as metricB } from "./layout-pages";
 import { groupsC, addressC, metricC } from "./layout-c";
+import { groupsD, addressD, metricD, openD } from "./layout-d";
+const metricsBySuite = { "LAY-C": metricC, "LAY-D": metricD };
 const layoutMetric = (screen) =>
-  screen.suite === "LAY-C" ? metricC(screen) : metricB(screen);
+  (metricsBySuite[screen.suite] ?? metricB)(screen);
 async function visitLayout(page, screen, lang, width, pending) {
   const { path, module, name, state } = screen;
   if (state === "error")
@@ -312,12 +314,17 @@ async function visitLayout(page, screen, lang, width, pending) {
       ? ""
       : "?project=all" + (state === "designation" ? "&tab=Designations" : "");
   const destination =
-    screen.suite === "LAY-C" ? await addressC(page, screen) : path + query;
+    screen.suite === "LAY-C"
+      ? await addressC(page, screen)
+      : screen.suite === "LAY-D"
+        ? addressD(screen)
+        : path + query;
   await page.goto(base + "#" + destination);
   await page
     .locator(module === "auth" ? "main article" : ".frame .content")
     .waitFor();
   const root = page.locator(module === "auth" ? "main" : ".content");
+  if (screen.suite === "LAY-D") await openD(page, screen);
   if (path === "/home") await root.locator(".monthClose").waitFor();
   const { selector } = layoutMetric(screen);
   if (selector)
@@ -326,7 +333,7 @@ async function visitLayout(page, screen, lang, width, pending) {
       .filter({ visible: true })
       .first()
       .waitFor({ timeout: 15000 });
-  if (!selector || screen.suite === "LAY-C") {
+  if (!selector || screen.suite) {
     // A hash change can leave the preceding view painted until its successor loads.
     await expect
       .poll(
@@ -403,12 +410,11 @@ async function visitLayout(page, screen, lang, width, pending) {
       ),
   );
 }
-for (const [i, group] of [...layoutGroups, ...groupsC].entries()) {
+for (const [i, group] of [...layoutGroups, ...groupsC, ...groupsD].entries()) {
   const suite = group[0].suite || "LAY-B";
-  const capture =
-    suite === "LAY-C" ? process.env.LAY_C_SHOTS : process.env.LAY_B_SHOTS;
-  const metrics =
-    suite === "LAY-C" ? process.env.LAY_C_METRICS : process.env.LAY_B_METRICS;
+  const prefix = suite.replace("-", "_");
+  const capture = process.env[prefix + "_SHOTS"];
+  const metrics = process.env[prefix + "_METRICS"];
   const { module, user } = group[0];
   test(
     suite + " " + module + " " + (i + 1) + " · " + group[0].name,
@@ -459,7 +465,7 @@ for (const [i, group] of [...layoutGroups, ...groupsC].entries()) {
               screen.name + " " + lang + " " + width,
               async () => {
                 await visitLayout(page, screen, lang, width, pending);
-                if (suite === "LAY-C") {
+                if (suite !== "LAY-B") {
                   await expect(
                     page.locator(".content .pageHeader:visible").first(),
                     screen.path,

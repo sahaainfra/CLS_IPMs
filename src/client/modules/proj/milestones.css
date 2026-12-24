@@ -1,25 +1,18 @@
 .msRegister,
-.msRegister > *,
-.msDialog,
-.msDialog > * {
+.msDialog {
   min-width: 0;
-  max-width: 100%;
 }
-.msLine,
-.msRow,
-.msFacts > span,
-.msHomeNext button {
+.msLine {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--section-gap);
+  gap: 1px var(--section-gap);
 }
-.msRow,
-.msFacts > span,
-.msHomeNext button {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+/* A milestone is one row: its dates and amounts follow each other. */
+.msRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
 }
 .msFacts,
 .msNext > div {
@@ -28,11 +21,18 @@
   gap: var(--section-gap);
 }
 .msFacts > span {
-  background: var(--bg-hover);
+  display: grid;
+  align-content: center;
+  background: var(--surface);
   border: 1px solid var(--edge);
-  border-radius: 10px;
-  padding: var(--panel-inset);
+  border-radius: var(--corner);
+  padding: 2px var(--panel-inset);
+  min-height: var(--figure-height);
+  font-size: var(--detail-size);
   font-variant-numeric: tabular-nums;
+}
+.msFacts b {
+  font-size: var(--body-size);
 }
 .msFacts small,
 .msPoint small,
@@ -40,18 +40,16 @@
 .msDialog small,
 .msRegister > .msLine > span {
   color: var(--muted);
+  font-size: var(--detail-size);
 }
 .msLine h2 {
   margin-right: auto;
 }
-.msActions button {
-  flex: 1 1 auto;
-}
 .msTag {
   color: var(--text-link);
   background: var(--brand-primary-tint);
-  padding: 3px 7px;
-  border-radius: 6px;
+  padding: 0 var(--section-gap);
+  border-radius: var(--corner);
   font-weight: 600;
 }
 .msAlert {
@@ -80,13 +78,10 @@
   padding: 0;
   border: none;
   background: transparent;
-  font-size: 0.79rem;
+  font-size: var(--detail-size);
   line-height: 1.22;
   width: 5.2rem;
   text-align: center;
-}
-.msPoint small {
-  font-size: 0.73rem;
 }
 .msLeader {
   position: absolute;
@@ -127,38 +122,12 @@
 .msHomeNext {
   display: none;
 }
-.frame .msRegister .worklist > .chips {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  max-width: 100%;
-  padding-block: 3px;
-}
-.msRegister .chips button {
-  flex: none;
-  white-space: nowrap;
-}
-.msRegister .workRow > span {
-  align-content: start;
-}
-.msRegister .workRow > span:first-child {
-  flex: 1;
-}
-.msRegister .workRow > span + span {
-  max-width: 31%;
-}
-.msRegister .workRow .muted {
-  line-height: 1.42;
-}
-.msRegister .workRow b {
-  font-size: 1rem;
-}
 .msRow b {
   color: var(--ink);
 }
-.msRegister .worklist .chips [aria-pressed="true"] {
-  background: var(--brand-primary-tint);
-  border-color: var(--brand-primary-text);
-  color: var(--brand-primary-text);
+.frame .content .msRegister .workRow > span:first-child {
+  flex: 1;
+  display: grid;
 }
 .msDialog .msButtons {
   position: sticky;
@@ -169,18 +138,11 @@
 .msButtons button {
   flex: 1;
 }
-.msDialog h3 {
-  margin: 0;
-}
-.msDialog .proofs > button {
-  min-height: var(--control);
-  width: 100%;
-}
 .msExposure {
   padding: var(--panel-inset);
   background: var(--bg-hover);
   border-left: 3px solid var(--brand-primary-pressed);
-  border-radius: 6px;
+  border-radius: var(--corner);
 }
 .frame .msRegister .proofSheet:has(.msDialog) {
   width: min(100%, 36rem);
@@ -202,56 +164,16 @@
     display: grid;
     gap: var(--section-gap);
   }
-  .msNext button {
+  .msNext button,
+  .msHomeNext button {
     display: grid;
+    justify-content: start;
     gap: 1px;
     text-align: left;
-    padding: 6px;
-  }
-  .msNext button span,
-  .msRegister .msFacts b {
-    font-size: 0.8rem;
-  }
-  .msNext > div,
-  .msFacts {
-    gap: 4px;
-  }
-  .msFacts > span {
-    padding: 7px 5px;
-    font-size: 0.82rem;
-  }
-  .msDialog .msFacts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .msDialog .msFacts > span {
-    flex-direction: row;
-    align-items: center;
-    padding-inline: var(--panel-inset);
-  }
-  .msDialog .msFacts small {
-    min-width: 5em;
-  }
-  .msDialog .msFacts b {
-    margin-right: auto;
-  }
-  .msActions button {
-    font-size: 0.82rem;
+    padding: 2px var(--panel-inset);
+    font-size: var(--detail-size);
   }
   .frame .msRegister .proofSheet:has(.msDialog) {
     margin-bottom: 0;
-  }
-  .msRegister .workRow > span + span {
-    max-width: 100%;
-    text-align: left;
-    justify-items: start;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .frame .msRegister .workRow {
-    flex-direction: column-reverse;
-  }
-  .msHomeNext button {
-    text-align: left;
   }
 }

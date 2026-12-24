@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
+import { Toolbar } from "../../platform/workdesk/PageHeader";
 import { DownloadButtons } from "../../platform/print/DownloadButtons";
 import { reportDocument } from "../../platform/print/reportDocument";
 import { currency as money } from "./home/homeConfig";
-import { Facts, Table, pct } from "./Components";
+import { Table, Tiles, pct } from "./Components";
 import { Pending } from "./common";
 export function budgetFile(data, actor, project, query) {
   const {
@@ -88,92 +89,103 @@ export default function Reports({ ctx }) {
   const s = data?.summary;
   return (
     <section className="stack">
+      <Toolbar
+        t={ctx.t}
+        active={!!version || !!fromVersion || period !== "Since start"}
+        search={
+          <label>
+            Report
+            <select value={key} onChange={(e) => pick(e.target.value)}>
+              {catalog.data?.reports.map((r) => (
+                <option key={r.key} value={r.key}>
+                  {r.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        }
+        filters={
+          <>
+            {versioned && (
+              <label>
+                Version
+                <select value={version} onChange={(e) => set(e.target.value)}>
+                  <option value="">
+                    {["revision-summary", "compare"].includes(key)
+                      ? "Latest"
+                      : "In force"}
+                  </option>
+                  {versions.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {key === "compare" && (
+              <>
+                <label>
+                  From revision
+                  <select
+                    value={fromVersion}
+                    onChange={(e) => compare(e.target.value)}
+                  >
+                    <option value="">Previous</option>
+                    {versions.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  View
+                  <select value={by} onChange={(e) => group(e.target.value)}>
+                    <option value="wbs">WBS</option>
+                    <option value="resource">Resource</option>
+                    <option value="cost_head">Cost head</option>
+                  </select>
+                </label>
+              </>
+            )}
+            <label>
+              Period
+              <select
+                value={period}
+                onChange={(e) => periodSet(e.target.value)}
+              >
+                {["Since start", "Month", "Quarter", "Year"].map((k) => (
+                  <option key={k}>{k}</option>
+                ))}
+              </select>
+            </label>
+          </>
+        }
+      />
       {s && (
-        <Facts
+        <Tiles
           values={{
             "Budget in force": s.cost,
-            Margin:
-              money(s.margin) +
-              " · " +
-              pct(s.sale ? (100 * s.margin) / s.sale : 0),
+            ["Margin · " + pct(s.sale ? (100 * s.margin) / s.sale : 0)]:
+              s.margin,
             "Changes waiting": String(s.waiting),
             "Contingency left": s.contingency,
           }}
         />
       )}
-      <div className="budLedger">
-        <label>
-          Report
-          <select value={key} onChange={(e) => pick(e.target.value)}>
-            {catalog.data?.reports.map((r) => (
-              <option key={r.key} value={r.key}>
-                {r.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        {versioned && (
-          <label>
-            Version
-            <select value={version} onChange={(e) => set(e.target.value)}>
-              <option value="">
-                {["revision-summary", "compare"].includes(key)
-                  ? "Latest"
-                  : "In force"}
-              </option>
-              {versions.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {key === "compare" && (
-          <>
-            <label>
-              From revision
-              <select
-                value={fromVersion}
-                onChange={(e) => compare(e.target.value)}
-              >
-                <option value="">Previous</option>
-                {versions.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              View
-              <select value={by} onChange={(e) => group(e.target.value)}>
-                <option value="wbs">WBS</option>
-                <option value="resource">Resource</option>
-                <option value="cost_head">Cost head</option>
-              </select>
-            </label>
-          </>
-        )}
-        <label>
-          Period
-          <select value={period} onChange={(e) => periodSet(e.target.value)}>
-            {["Since start", "Month", "Quarter", "Year"].map((k) => (
-              <option key={k}>{k}</option>
-            ))}
-          </select>
-        </label>
-      </div>
       {!data ? (
         <Pending error={error} retry={ctx.retry} t={ctx.t} />
       ) : (
         <>
-          <h2>{data.title}</h2>
-          <p>{data.notes}</p>
-          <DownloadButtons
-            report={() => budgetFile(data, ctx.actor, ctx.scope, query)}
-            formats={data.formats}
-          />
+          <div className="budHead">
+            <h2>{data.title}</h2>
+            <DownloadButtons
+              report={() => budgetFile(data, ctx.actor, ctx.scope, query)}
+              formats={data.formats}
+            />
+          </div>
+          {data.notes && <p>{data.notes}</p>}
           {!!data.rows.length && (
             <Table
               heads={data.columns.map((c) => c.label)}

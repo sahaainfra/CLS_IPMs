@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { documentPage } from "../../../shared/projectPages";
 import { stateLabel } from "./labels";
+import { Toolbar } from "../../platform/workdesk/PageHeader";
 
 export function Coordination({ p, data, t, go, route, scope }) {
   const [selected, select] = useState("");
   const risk = p.kind === "RISK",
     action = p.kind === "ACTION";
   const filter = route.tab || "All";
-  const search = route.q?.startsWith("find-") ? route.q.slice(5) : "";
+  const [search, find] = useState(
+    route.q?.startsWith("find-") ? route.q.slice(5) : "",
+  );
   const filters = risk
     ? ["All", "Risk", "Opportunity", "High risk", "Done"]
     : action
@@ -37,10 +40,9 @@ export function Coordination({ p, data, t, go, route, scope }) {
   return (
     <>
       {data.metrics && (
-        <div className="riskMetrics">
+        <div className="stats riskMetrics">
           {data.metrics.map(([label, n], i) => (
             <button
-              className="panel padBox"
               key={label}
               onClick={() =>
                 apply(["Risk", "Opportunity", "High risk", "Done"][i], "")
@@ -54,39 +56,33 @@ export function Coordination({ p, data, t, go, route, scope }) {
           ))}
         </div>
       )}
-      <form
-        className="projSearch"
-        onSubmit={(e) => {
-          e.preventDefault();
-          apply(
-            filter,
-            String(new FormData(e.currentTarget).get("term")).trim(),
-          );
-        }}
-      >
-        <input
-          key={search}
-          type="search"
-          name="term"
-          maxLength={100}
-          aria-label={t("Search")}
-          placeholder={t("Search")}
-          defaultValue={search}
-        />
-        <button>{t("Search")}</button>
-        {search && (
-          <button type="button" onClick={() => apply(filter, "")}>
-            {t("Clear")}
-          </button>
-        )}
-      </form>
-      <div className="chips">
-        {filters.map((k) => (
-          <button key={k} aria-pressed={k === filter} onClick={() => apply(k)}>
-            {t(k)}
-          </button>
-        ))}
-      </div>
+      <Toolbar
+        t={t}
+        active={filter !== "All"}
+        search={
+          <input
+            type="search"
+            maxLength={100}
+            aria-label={t("Search")}
+            placeholder={t("Search")}
+            value={search}
+            onChange={(e) => find(e.target.value)}
+          />
+        }
+        tabs={
+          <div className="chips">
+            {filters.map((k) => (
+              <button
+                key={k}
+                aria-pressed={k === filter}
+                onClick={() => apply(k)}
+              >
+                {t(k)}
+              </button>
+            ))}
+          </div>
+        }
+      />
       {!rows.length ? (
         <p>{t("No matching records")}</p>
       ) : (
@@ -154,11 +150,13 @@ export function Coordination({ p, data, t, go, route, scope }) {
           </div>
           {active && (
             <article className="panel padBox stack projPreview">
-              <small>
-                {active.projectId} · {active.reference} ·{" "}
-                {t(stateLabel(active.state))}
-              </small>
-              <h2>{active.title}</h2>
+              <div className="heading">
+                <h2>{active.title}</h2>
+                <small className="muted">
+                  {active.projectId} · {active.reference} ·{" "}
+                  {t(stateLabel(active.state))}
+                </small>
+              </div>
               <p>{active.description}</p>
               <dl className="facts">
                 {[

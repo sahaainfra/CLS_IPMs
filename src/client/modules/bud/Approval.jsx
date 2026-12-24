@@ -58,6 +58,7 @@ export function Revision({ d, ctx }) {
       <details open={!!wbs} className="panel padBox">
         <summary>Revise budget</summary>
         <form
+          className="fields"
           onSubmit={(e) => {
             e.preventDefault();
             ctx.write(
@@ -86,7 +87,9 @@ export function Revision({ d, ctx }) {
             Expected change (₹, optional)
             <input type="number" step=".01" name="expected" />
           </label>
-          <p>Attach supporting evidence to the new draft before submitting.</p>
+          <p className="wide">
+            Attach supporting evidence to the new draft before submitting.
+          </p>
           <button>Create revision</button>
         </form>
       </details>
@@ -198,7 +201,7 @@ export function Comparison({ ctx, docs }) {
   }
   return (
     <>
-      <div className="budCards">
+      <div className="budSelects">
         {picker("Before", a, setA)}
         {picker("After", b, setB)}
       </div>
@@ -219,10 +222,12 @@ export function Comparison({ ctx, docs }) {
       </div>
       {data ? (
         <>
-          <h2>
-            {data.from} → {data.to}
-          </h2>
-          <strong>Difference · {money(data.difference)}</strong>
+          <div className="budHead">
+            <h2>
+              {data.from} → {data.to}
+            </h2>
+            <strong>Difference · {money(data.difference)}</strong>
+          </div>
           <Table
             heads={["Group", "Before", "After", "Difference", "%", "Reason"]}
             rows={rows.map((r) => [

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { StepBar } from "../../platform/workdesk/StepBar";
+import { Copy } from "lucide-react";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { Sheet } from "../../platform/workdesk/RecordFiles";
 import { cash, Input, Translate } from "./Inputs";
@@ -206,7 +207,13 @@ function Estimate({ p, t, open }) {
     </article>
   );
 }
-export function WbsActions({ project: p, t, refresh }) {
+export function WbsActions({
+  project: p,
+  t,
+  refresh,
+  search = null,
+  children = null,
+}) {
   const [sheet, open] = useState(false),
     [version, select] = useState(""),
     [layout, choose] = useState("sections"),
@@ -250,7 +257,8 @@ export function WbsActions({ project: p, t, refresh }) {
   };
   return (
     <Translate.Provider value={t}>
-      <div className="chips">
+      <div className="wbsTools">
+        {search}
         {p.canManageWbs && (
           <button
             className="primary"
@@ -271,6 +279,7 @@ export function WbsActions({ project: p, t, refresh }) {
           </button>
         )}
       </div>
+      {children}
       {p.versions
         .filter((v) => v.state === "APPROVED" && p.canPack != null)
         .map((v) => (
@@ -406,59 +415,73 @@ export function WbsTree({ project: p, t, route, go, refresh }) {
   return (
     <section className="panel padBox stack commercial">
       <h2>{p.name}</h2>
-      <WbsActions project={p} {...{ t, refresh }} />
-      <label>
-        {t("Search by code")}
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
-      </label>
-      {current && (
-        <button onClick={() => drill(current.parentId || "")}>
-          ← {current.reference} · {current.title}
-        </button>
-      )}
-      {copied && <p role="status">{copied}</p>}
-      {!matches.length && <p>{t("No matching records")}</p>}
-      {matches.map((r) => (
-        <article className="commercialBlock stack" key={r.id}>
-          <button
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(r.reference);
-                notice(t("Copied") + " · " + r.reference);
-              } catch {
-                notice(r.reference);
-              }
-            }}
-          >
-            {r.reference}
+      <WbsActions
+        project={p}
+        {...{ t, refresh }}
+        search={
+          <input
+            type="search"
+            aria-label={t("Search by code")}
+            placeholder={t("Search by code")}
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+        }
+      >
+        {current && (
+          <button onClick={() => drill(current.parentId || "")}>
+            ← {current.reference} · {current.title}
           </button>
-          <button
-            className="workRow"
-            onClick={() => go("/proj/wbs", "All", r.id, p.projectId)}
-          >
-            <strong>{r.title}</strong>{" "}
-            {r.amountPaise != null && (
-              <span>
-                {cash(r.amountPaise)} · {r.share} %
-              </span>
-            )}
-          </button>
-          {!!p.wbs.some((n) => n.parentId === r.id) && (
-            <button
-              onClick={() => {
-                search("");
-                drill(r.id);
-              }}
-            >
-              {p.wbs.filter((n) => n.parentId === r.id).length} {t("items")} →
-            </button>
-          )}
-        </article>
-      ))}
+        )}
+        {copied && <p role="status">{copied}</p>}
+        {!matches.length && <p>{t("No matching records")}</p>}
+        <div>
+          {matches.map((r) => {
+            const items = p.wbs.filter((n) => n.parentId === r.id).length;
+            return (
+              <div className="wbsRow" key={r.id}>
+                <button
+                  className="workRow"
+                  onClick={() => go("/proj/wbs", "All", r.id, p.projectId)}
+                >
+                  <span>
+                    <b>{r.title}</b>
+                    <span className="muted">
+                      {r.reference}
+                      {r.amountPaise != null &&
+                        " · " + cash(r.amountPaise) + " · " + r.share + " %"}
+                    </span>
+                  </span>
+                </button>
+                {items > 0 && (
+                  <button
+                    onClick={() => {
+                      search("");
+                      drill(r.id);
+                    }}
+                  >
+                    {items} {t("items")} →
+                  </button>
+                )}
+                <button
+                  aria-label={t("Copy code") + " " + r.reference}
+                  title={t("Copy code")}
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(r.reference);
+                      notice(t("Copied") + " · " + r.reference);
+                    } catch {
+                      notice(r.reference);
+                    }
+                  }}
+                >
+                  <Copy size={16} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </WbsActions>
     </section>
   );
 }

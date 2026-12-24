@@ -1,50 +1,31 @@
+/* Arrangement only. Sizes come from layout.css through the shared shell. */
 .planHome,
 .planHome * {
   min-width: 0;
+}
+.planHome.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+  align-content: start;
+}
+.planHome :is(p, h2, h3, dl, dd, ol) {
+  margin: 0;
+}
+.planHome :is(p, small, b, strong, dd, summary) {
   overflow-wrap: anywhere;
 }
-.planHome :is(button, summary, input, select) {
-  white-space: normal;
-  min-height: var(--control);
-  min-width: 44px;
-  max-width: 100%;
+.planHome :is(p, small) {
+  font-size: var(--detail-size);
 }
 .planHome summary {
   cursor: pointer;
-  padding-block: 1px;
 }
-.planHome header,
-.planActions,
-.planLine > button,
-.planBar {
-  display: flex;
-  gap: 8px;
-  justify-content: space-between;
-  align-items: center;
+.planHome svg {
+  max-width: 100%;
 }
-.planActions {
-  flex-wrap: wrap;
-}
-.planTiles,
-.planDesk {
-  display: grid;
-  gap: var(--panel-inset);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.planTiles button {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  padding: var(--panel-inset);
-  gap: 6px;
-}
-.planTiles strong,
-.planTiles b {
-  font-size: 1.15em;
-}
-.planTiles b {
-  display: none;
+.planHome .padBox:not(.stack, .fields) > * + * {
+  margin-top: var(--section-gap);
 }
 .planHome .latePlan {
   color: var(--error);
@@ -52,26 +33,71 @@
 .goodPlan {
   color: var(--good);
 }
+
+.frame .planHome :is(.chips, .planHead > *) {
+  margin: 0;
+}
+
+/* Adjacent 44 px targets keep a pixel between them. */
+@media (pointer: coarse) {
+  .frame .planHome .chips {
+    padding-block: 1px;
+  }
+}
+.planHome {
+  --target-margin: 1px;
+}
+
+/* Heading on the left, its state or actions on the right. */
+.planHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+}
+.planHome .planHead > * {
+  margin: 0;
+}
+.planHead > .downloads {
+  flex: none;
+}
+
 .planDesk {
+  display: grid;
+  gap: var(--section-gap);
   grid-template-columns: 3fr 2fr;
   align-items: start;
 }
-.planLine > button {
-  width: 100%;
-  text-align: left;
-  padding: var(--panel-inset);
+.planLine + .planLine {
+  border-top: 1px solid var(--edge);
 }
-.planLine > button[aria-expanded="true"] {
+.frame .content .planLine > button {
+  width: 100%;
+  min-height: var(--list-height);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--section-gap);
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  padding: 2px var(--panel-inset);
+}
+.frame .content .planLine > button[aria-expanded="true"] {
   background: var(--brand-primary-tint);
 }
-.planLine > button span:last-child {
+.planLine > button > span:last-child {
+  flex: 0 0 auto;
+  max-width: 40%;
   text-align: right;
 }
 .planLine small {
   display: block;
-  margin-top: 4px;
+  font-weight: 400;
+  color: var(--muted);
 }
 .planBar {
+  display: flex;
   gap: 2px;
 }
 .planBar span {
@@ -84,67 +110,44 @@
 .planBar span:last-child {
   background: var(--bg-hover);
 }
-.planHome svg {
-  max-width: 100%;
+.planProjects > div {
+  padding: var(--section-gap) var(--panel-inset);
 }
-.planHome .planFilters {
-  flex-wrap: nowrap;
-  overflow: auto;
+.planProjects > * + * {
+  border-top: 1px solid var(--edge);
 }
-.planFilters button {
-  flex: none;
-}
-@media (max-width: 840px) {
+@media (max-width: 1023px) {
   .planDesk {
-    grid-template-columns: 100%;
-  }
-  .planHome header {
-    display: grid;
-    grid-template-columns: 100%;
-  }
-  .planActions button {
-    flex: 1;
-  }
-  .planTiles {
-    gap: 4px;
-  }
-  .planTiles button {
-    padding: 6px;
-    font-size: 0.875em;
-  }
-  .planTiles strong {
-    display: none;
-  }
-  .planTiles b {
-    display: block;
-  }
-}
-@media (max-width: 374px) {
-  .planTiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 540px) {
-  .planActions button.primary {
-    flex-basis: 100%;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
+/* Record rows: name and detail on the left, one state on the right. */
 .frame .content .planRegisterRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--section-gap);
+  min-height: var(--list-height);
   padding-block: 2px;
   text-align: left;
-  border-bottom: 1px solid var(--edge);
 }
-.planRegisterRow small {
-  font-size: var(--detail-size);
+.planRegisterRow > span:first-child > small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
 }
-.planRegisterRow small::after {
+.planRegisterRow > :last-child::after {
   content: " ▾";
 }
-details[open] > .planRegisterRow small::after {
+details[open] > .planRegisterRow > :last-child::after {
   content: " ▴";
+}
+.planHistory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
+}
+.planHistory > details[open] {
+  grid-column: 1/-1;
 }

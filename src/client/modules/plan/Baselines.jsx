@@ -351,58 +351,61 @@ function Compare({ g, t, initial }) {
         <Pending error={error} retry={() => filter("all")} t={t} />
       ) : (
         <>
-          <strong>
-            Completion · {day(data.oldFinish)} → {day(data.newFinish)}
-          </strong>
-          {data.rows.length ? (
-            <DownloadButtons
-              t={t}
-              report={reportDocument({
-                title: "Baseline Rev " + data.a + " to Rev " + data.b,
-                key: "plan-comparison",
-                chain: "projects",
-                project: g.project,
-                company: { name: "" },
-                user: { name: "" },
-                approved: false,
-                period: day(data.newFinish),
-                filters: by + " · " + only,
-                query: { ...query, versions: data.versions },
-                columns: [
-                  { key: "code", label: "Code", width: 18 },
-                  {
-                    key: "title",
-                    label: by === "milestone" ? t("Milestone") : t("Activity"),
-                    width: 28,
-                  },
-                  {
-                    key: "oldDate",
-                    label: "Rev " + data.a,
-                    type: "date",
-                    width: 15,
-                  },
-                  {
-                    key: "newDate",
-                    label: "Rev " + data.b,
-                    type: "date",
-                    width: 15,
-                  },
-                  { key: "delta", label: "Days", width: 10 },
-                  { key: "word", label: t("Difference"), width: 14 },
-                ],
-                rows: data.rows,
-                totals: { code: "Rows", title: data.rows.length },
-                notes:
-                  "Completion · " +
-                  day(data.oldFinish) +
-                  " → " +
-                  day(data.newFinish),
-              })}
-            />
-          ) : (
-            <p>No matching changes</p>
-          )}
-          <div className="revGrid">
+          <div className="planHead">
+            <strong>
+              Completion · {day(data.oldFinish)} → {day(data.newFinish)}
+            </strong>
+            {data.rows.length ? (
+              <DownloadButtons
+                t={t}
+                report={reportDocument({
+                  title: "Baseline Rev " + data.a + " to Rev " + data.b,
+                  key: "plan-comparison",
+                  chain: "projects",
+                  project: g.project,
+                  company: { name: "" },
+                  user: { name: "" },
+                  approved: false,
+                  period: day(data.newFinish),
+                  filters: by + " · " + only,
+                  query: { ...query, versions: data.versions },
+                  columns: [
+                    { key: "code", label: "Code", width: 18 },
+                    {
+                      key: "title",
+                      label:
+                        by === "milestone" ? t("Milestone") : t("Activity"),
+                      width: 28,
+                    },
+                    {
+                      key: "oldDate",
+                      label: "Rev " + data.a,
+                      type: "date",
+                      width: 15,
+                    },
+                    {
+                      key: "newDate",
+                      label: "Rev " + data.b,
+                      type: "date",
+                      width: 15,
+                    },
+                    { key: "delta", label: "Days", width: 10 },
+                    { key: "word", label: t("Difference"), width: 14 },
+                  ],
+                  rows: data.rows,
+                  totals: { code: "Rows", title: data.rows.length },
+                  notes:
+                    "Completion · " +
+                    day(data.oldFinish) +
+                    " → " +
+                    day(data.newFinish),
+                })}
+              />
+            ) : (
+              <p>No matching changes</p>
+            )}
+          </div>
+          <div className="revGrid panel">
             <div className="revHeading">
               <b>{by === "milestone" ? t("Milestone") : t("Activity")}</b>
               <b>Rev {data.a}</b>
@@ -550,7 +553,7 @@ export function Baselines(props) {
               run("baselines/" + name, { id: row.id, version: row.version });
             return (
               <article key={row.id} className="panel padBox stack revCard">
-                <div className="planActions">
+                <div className="planHead">
                   <h3>
                     {revLabel(row)} · {t(row.kindLabel)}
                     {p.days ? " · " + p.days + " days" : ""}
@@ -562,11 +565,11 @@ export function Baselines(props) {
                 <small>
                   {row.reference} · {day(row.created_at)} · {p.reference}
                 </small>
-                <p>{row.title}</p>
-                {p.summary !== row.title && <span>{p.summary}</span>}
-                <div>
-                  <b>Completion · {day(row.finish_date)}</b>
-                </div>
+                <p>
+                  {row.title}
+                  {p.summary !== row.title && " · " + p.summary}
+                </p>
+                <b>Completion · {day(row.finish_date)}</b>
                 <div className="revBy">
                   Generated by {row.generatedBy}
                   {row.approvedAt &&

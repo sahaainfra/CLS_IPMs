@@ -32,31 +32,27 @@ export function ScheduleSummary({ row }) {
     v == null
       ? ""
       : v === 0
-        ? " · On time"
-        : " · " + Math.abs(v) + (v > 0 ? " days late" : " days early");
+        ? "On time"
+        : Math.abs(v) + (v > 0 ? " days late" : " days early");
   return (
-    <div className="planFacts panel padBox">
-      <span>
-        Data date <b>{day(row.dataDate)}</b>
-      </span>
-      <span>
-        Forecast finish <b>{day(s.forecast)}</b>
-      </span>
-      <span>
-        Contract <b>{day(s.contract)}</b>
-        {delta(s.contractDelta)}
-      </span>
-      <span>
-        Baseline <b>{day(s.baseline)}</b>
-        {delta(s.baselineDelta)}
-      </span>
-      <span>
-        Critical path <b>{s.criticalDays} days</b>
-      </span>
-      <span>
-        Float to completion <b>{s.float} days</b>
-      </span>
-    </div>
+    <dl className="planFacts panel">
+      {[
+        ["Data date", day(row.dataDate)],
+        ["Forecast finish", day(s.forecast)],
+        ["Contract", day(s.contract), delta(s.contractDelta)],
+        ["Baseline", day(s.baseline), delta(s.baselineDelta)],
+        ["Critical path", s.criticalDays + " days"],
+        ["Float to completion", s.float + " days"],
+      ].map(([label, value, note]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>
+            {value}
+            {note && <small>{note}</small>}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 function Achieve({ g, m, actor, close, retry }) {
@@ -108,7 +104,7 @@ function Achieve({ g, m, actor, close, retry }) {
           addLabel="Photo"
         />
       )}
-      <form className="stack" onSubmit={save}>
+      <form className="fields" onSubmit={save}>
         <label>
           Achieved date
           <input type="date" name="actual" required />
@@ -142,45 +138,47 @@ export function Milestones({ g, actor, retry, t, run }) {
     return (
       <article
         key={m.id}
-        className={
-          "panel padBox stack milestoneRow" + (m.micro ? " subNode" : "")
-        }
+        className={"milestoneRow" + (m.micro ? " subNode" : "")}
       >
-        <div className="chips">
-          <b>
-            {m.code} · {m.title}
-          </b>
-          {m.contractual && <span className="status">Contractual</span>}
-          {m.paymentLinked && <span className="status">Payment-linked</span>}
-          {m.unlinked && <span className="status">{m.unlinked}</span>}
-        </div>
-        <div className="planFacts">
+        <b className="msTitle">
+          {m.code} · {m.title}
+        </b>
+        <dl>
           {["Contract", "Baseline", "Forecast", "Achieved"].map((k) => (
-            <span key={k}>
-              {k} <b>{day(m[k.toLowerCase()])}</b>
-            </span>
+            <div key={k}>
+              <dt>{t(k)}</dt>
+              <dd>{day(m[k.toLowerCase()])}</dd>
+            </div>
           ))}
-        </div>
-        <div className="chips">
+        </dl>
+        <div className="msState">
           <strong
             className={m.delta > 0 && !m.achieved ? "latePlan" : "goodPlan"}
           >
             {m.status}
           </strong>
-          {m.paymentLinked && (
-            <>Value {m.value == null ? "—" : cash(m.value)}</>
-          )}
+          <small>
+            {[
+              m.contractual && "Contractual",
+              m.paymentLinked && "Payment-linked",
+              m.unlinked,
+              m.paymentLinked &&
+                "Value " + (m.value == null ? "—" : cash(m.value)),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
         </div>
         {m.payment != null && (
-          <b>
+          <small className="msNote">
             Payment of {cash(m.payment)} moves from{" "}
             {day(m.contract).replace(/ \d{4}$/, "")} to {day(m.forecast)}
-          </b>
+          </small>
         )}
         {m.ld && (
-          <b>
+          <small className="msNote">
             <LD ld={m.ld} />
-          </b>
+          </small>
         )}
         {g.canAchieve && m.recordId && !m.achieved && !m.closed && (
           <button onClick={() => show(m)}>
@@ -188,7 +186,7 @@ export function Milestones({ g, actor, retry, t, run }) {
           </button>
         )}
         {g.editable && g.state === "DRAFT" && g.canLink && m.activityId && (
-          <label>
+          <label className="msNote">
             Link project milestone
             <select
               defaultValue={linked?.id || ""}
@@ -225,11 +223,13 @@ export function Milestones({ g, actor, retry, t, run }) {
         </button>
         <span>{list.length} milestones</span>
       </div>
-      {list.filter((m) => !m.code.startsWith("S-")).map(card)}
+      <div className="panel planRecords">
+        {list.filter((m) => !m.code.startsWith("S-")).map(card)}
+      </div>
       {!!stages.length && (
         <details onToggle={(e) => expand(e.currentTarget.open)}>
           <summary>Billing stages · {stages.length}</summary>
-          {all && stages.map(card)}
+          {all && <div className="panel planRecords">{stages.map(card)}</div>}
         </details>
       )}
       {!list.length && <p>No matching milestones</p>}

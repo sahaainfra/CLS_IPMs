@@ -8,19 +8,24 @@ export function RevisionBanner({
 }) {
   if (!planning)
     return (
-      <section className="panel padBox stack">
-        <strong>Revision mode · Rev 0 baseline</strong>
-        {live && (
-          <span>
-            {live.reference} · {revLabel(live)} in force
-          </span>
-        )}
-        {open && (
+      <section className="panel padBox revLine">
+        <div>
+          <strong>Revision mode · Rev 0 baseline</strong>
           <p>
-            {revLabel(open)} · {open.label}{" "}
-            {open.protocol?.waitingWith?.names.join(", ")}
+            {[
+              live && live.reference + " · " + revLabel(live) + " in force",
+              open &&
+                [
+                  revLabel(open) + " · " + open.label,
+                  open.protocol?.waitingWith?.names.join(", "),
+                ]
+                  .filter(Boolean)
+                  .join(" "),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
-        )}
+        </div>
         {children}
       </section>
     );

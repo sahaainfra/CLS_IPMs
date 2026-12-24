@@ -127,6 +127,7 @@ function Phase({ data, d, ctx }) {
       {can && (
         <>
           <form
+            className="fields"
             onSubmit={(e) => {
               e.preventDefault();
               ctx.write("budgets/" + d.id + "/phasing/generate", {
@@ -201,6 +202,7 @@ function Phase({ data, d, ctx }) {
               </select>
               {line && (
                 <form
+                  className="fields"
                   key={line}
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -350,7 +352,7 @@ export function Cash({ d, ctx, tab }) {
             </p>
           ))}
           <form
-            className="stack"
+            className="fields"
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
@@ -385,7 +387,7 @@ export function Cash({ d, ctx, tab }) {
             <button>Save payment lag</button>
           </form>
           <form
-            className="stack"
+            className="fields"
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
@@ -403,12 +405,12 @@ export function Cash({ d, ctx, tab }) {
               );
             }}
           >
-            <p>
+            <p className="wide">
               Baseline amounts in rupees. Phasing all lines again replaces this
               plan.
             </p>
             {data.plan.rows.map((x) => (
-              <div key={x.month}>
+              <div key={x.month} className="budSelects wide">
                 <label>
                   {x.month} billed
                   <input
@@ -453,10 +455,6 @@ export function Cash({ d, ctx, tab }) {
           </button>
         ))}
       </div>
-      <p>
-        Baseline low · {money(data.plan.lowest.cumulative)} ·{" "}
-        {data.plan.lowest.month}
-      </p>
       <label>
         Payment lag
         <select
@@ -474,6 +472,10 @@ export function Cash({ d, ctx, tab }) {
           <option value="100">All this month</option>
         </select>
       </label>
+      <p>
+        Baseline low · {money(data.plan.lowest.cumulative)} ·{" "}
+        {data.plan.lowest.month}
+      </p>
       <div className="budWide">
         <Table
           heads={["Month", ...Object.values(fields)]}

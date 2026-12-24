@@ -44,7 +44,9 @@ everySize(
       await expect(desk.locator("h1")).toHaveText(
         planningPages.find((x) => x[0] === name)[1],
       );
-      await expect(desk.locator("h2").first()).toBeVisible();
+      await expect(
+        desk.locator("h2").filter({ visible: true }).first(),
+      ).toBeVisible();
     };
     for (const [name] of planningPages) {
       await open(

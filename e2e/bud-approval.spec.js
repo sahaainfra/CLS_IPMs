@@ -41,7 +41,7 @@ everySize(
       .getByRole("button", { name: "Approve", exact: true })
       .and(desk.locator("button:visible"))
       .click();
-    await expect(desk.locator("h2").first()).toContainText(
+    await expect(desk.locator(".pageHeader")).toContainText(
       "Waiting for approval",
     );
   },

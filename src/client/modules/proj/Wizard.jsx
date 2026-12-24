@@ -5,6 +5,7 @@ import { useEffect, useState, useContext } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { StepBar } from "../../platform/workdesk/StepBar";
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { projectText } from "./labels";
@@ -442,7 +443,7 @@ function Sites({ p, change, o }) {
     </>
   );
 }
-function Form({ o, initial, go, actor, candidates, hasPath }) {
+function Form({ o, initial, go, actor, candidates, hasPath, scope }) {
   const t = useContext(Translate);
   const key =
     "proj.setup." +
@@ -582,13 +583,19 @@ function Form({ o, initial, go, actor, candidates, hasPath }) {
     .join(" · ");
   return (
     <div className="stack">
-      <h1>{t("Project Setup Wizard")}</h1>
+      <PageHeader
+        t={t}
+        parent={t("Projects")}
+        back={() => go(p.id ? "/proj/project" : "/proj/home", "All", "", scope)}
+        title={t("Project Setup Wizard")}
+        status={t("Step") + " " + (step + 1) + " " + t("of") + " 6"}
+      />
       {step === 0 && (
         <>
           <p>
+            <b>{t("Enter the contract details")}</b> ·{" "}
             {t("Set up a project from its contract. A tender is not needed.")}
           </p>
-          <b>{t("Enter the contract details")}</b>
           {candidates.length > 0 && hasPath("/proj/from-award") && (
             <button
               onClick={() =>
@@ -608,9 +615,7 @@ function Form({ o, initial, go, actor, candidates, hasPath }) {
       <div className="projWide">
         <StepBar steps={steps.map(t)} current={step} />
       </div>
-      <strong className="projNarrow">
-        {t("Step")} {step + 1} {t("of")} 6 · {t(steps[step])}
-      </strong>
+      {step > 0 && <strong className="projNarrow">{t(steps[step])}</strong>}
       {step === 0 ? (
         <Project {...fields} />
       ) : step === 1 ? (

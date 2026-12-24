@@ -23,14 +23,6 @@ export function Controls({ page, rows, ctx }) {
           current && (
             <section key={project} className="stack">
               <h2>{project}</h2>
-              <p>
-                Gate · PR, PO and WO are blocked above the approved budget when
-                set to Block.
-              </p>
-              {current.rights["check.use"] && (
-                <TryCheck ctx={ctx} project={project} />
-              )}
-              {pending && <Protocol d={pending} ctx={ctx} />}
               <Table
                 heads={[
                   "Cost head",
@@ -53,6 +45,14 @@ export function Controls({ page, rows, ctx }) {
                     pct(r.details.tolerance || 0),
                   ])}
               />
+              <p>
+                Gate · PR, PO and WO are blocked above the approved budget when
+                set to Block.
+              </p>
+              {current.rights["check.use"] && (
+                <TryCheck ctx={ctx} project={project} />
+              )}
+              {pending && <Protocol d={pending} ctx={ctx} />}
               <details>
                 <summary>History</summary>
                 {docs.map((x) => (
@@ -64,7 +64,7 @@ export function Controls({ page, rows, ctx }) {
                 ))}
               </details>
               <form
-                className="panel padBox stack"
+                className="panel padBox fields"
                 onSubmit={(e) => {
                   e.preventDefault();
                   ctx.write(
@@ -179,8 +179,10 @@ export function Controls({ page, rows, ctx }) {
         {runs && !history.data?.rows.length && <p>No runs yet</p>}
         {(runs ? history.data?.rows || [] : rows).map((d) => (
           <article className="panel padBox" key={d.id}>
-            <h2>{d.reason}</h2>
-            {d.label} ·{" "}
+            <div className="budHead">
+              <h2>{d.reason}</h2>
+              <span className="status">{d.label}</span>
+            </div>
             {
               {
                 REVENUE: "By revenue (contract value)",
@@ -196,6 +198,7 @@ export function Controls({ page, rows, ctx }) {
             <Chain protocol={d.protocol} t={ctx.t} />
             {!runs && d.rights["alloc.run"] && d.state === "APPROVED" && (
               <form
+                className="fields"
                 onSubmit={(e) => {
                   e.preventDefault();
                   const f = new FormData(e.currentTarget);
@@ -244,22 +247,23 @@ export function Controls({ page, rows, ctx }) {
           );
           return (
             <section key={d.id} className="panel padBox stack">
-              <h2>
-                {d.reason} · FY {d.details.year}
-              </h2>
-              <strong>
-                {d.label} · {money(d.amountPaise)}
-              </strong>
-              {departments.map((r) => (
-                <div key={r.name}>
-                  <b>{r.name}</b>
-                  <p>
-                    Budget {money(r.amountPaise)} · Actual — from Finance (Step
-                    23)
-                  </p>
-                  <progress value={r.amountPaise} max={d.amountPaise} />
-                </div>
-              ))}
+              <div className="budHead">
+                <h2>
+                  {d.reason} · FY {d.details.year}
+                </h2>
+                <span className="status">{d.label}</span>
+                <strong>{money(d.amountPaise)}</strong>
+              </div>
+              <div className="budSplit">
+                {departments.map((r) => (
+                  <div key={r.name} className="budPair">
+                    <span>{r.name}</span>
+                    <b>{money(r.amountPaise)}</b>
+                    <progress value={r.amountPaise} max={d.amountPaise} />
+                  </div>
+                ))}
+              </div>
+              <p>Actual — from Finance (Step 23)</p>
               {page === "dept-budgets" ? (
                 <button
                   onClick={() =>

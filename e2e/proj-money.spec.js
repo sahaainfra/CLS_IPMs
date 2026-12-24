@@ -3,6 +3,7 @@ import { everySize } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
 import { projectSession } from "./two-projects-fixture";
 import { capture, clock, button } from "./proj-commercial";
+import { chooseProject } from "./admin-checks";
 usePersonalServer(undefined, clock);
 everySize(
   "Money in and out",
@@ -15,7 +16,7 @@ everySize(
     await expect(board.first()).toContainText("₹77,52,00,000.00");
     await expect(board.last()).toContainText("₹2,15,00,000.00");
     await capture(page, w, "122-money", board.first());
-    await button(page.locator(".projPage"), "Lakeview Residency").click();
+    await chooseProject(page, 1);
     await expect(board).toHaveCount(1);
     await expect(board).toContainText("Lakeview Residency");
     await button(page.locator(".projPage"), "This month").click();

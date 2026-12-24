@@ -35,6 +35,9 @@ test("Planning draft changes, undo and printed programme", async ({ page }) => {
   await expect(desk).toContainText("3 days");
   await button("Undo").click();
   await expect(button("Undo")).toHaveCount(0);
+  // Schedules sits in the page header, under the More menu on a phone.
+  if (page.viewportSize().width < 768)
+    await desk.locator(".pageHeader .sheetToggle").click();
   await button("Schedules").last().click();
   await desk.locator(".workRow").filter({ hasText: "Draft" }).click();
   await button("Send for approval").click();

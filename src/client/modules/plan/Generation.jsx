@@ -84,7 +84,7 @@ export function Generation({ g, run, busy, go, t }) {
             >
               Choose WBS nodes · {chosen.length}
             </button>
-            <div className="fieldGrid">
+            <div className="fields">
               <label>
                 Schedule
                 <select
@@ -134,7 +134,7 @@ export function Generation({ g, run, busy, go, t }) {
                   </select>
                 </label>
               )}
-              <label>
+              <label className="short">
                 Start date
                 <input
                   type="date"
@@ -143,7 +143,7 @@ export function Generation({ g, run, busy, go, t }) {
                   defaultValue={g.start}
                 />
               </label>
-              <label>
+              <label className="short">
                 Template prefix
                 <input
                   name="prefix"
@@ -405,70 +405,68 @@ export function WbsActivities({ g, actor, run, go }) {
   const filter = (v) => v.toLowerCase().includes(search.toLowerCase());
   return (
     <>
-      <div className="chips">
-        <button onClick={() => go("/plan/schedules", "All", "", g.project)}>
-          Schedules
-        </button>
-        <span>
-          {g.reference} · {g.rows.length} activities
-        </span>
-      </div>
-      <label>
-        Filter by WBS or activity
+      <div className="planTools">
         <input
           type="search"
           value={search}
+          aria-label="Filter by WBS or activity"
+          placeholder="Filter by WBS or activity"
           onChange={(e) => find(e.target.value)}
         />
-      </label>
-      {g.sections.map((n) => {
-        const list = n.activities.filter((a) =>
-          filter([n.code, n.name, a.title, a.code].join(" ")),
-        );
-        if (!list.length && !filter(n.code + " " + n.name)) return null;
-        return (
-          <details key={n.code || "root"} className="panel padBox">
-            <summary>
-              <strong>
-                {n.code} · {n.name}
-              </strong>
-              {" · "}
-              {n.count} activities
-            </summary>
-            <div className="planFacts">
-              <span>
-                {Number.isInteger(n.percent) ? n.percent : n.percent.toFixed(2)}
-                % complete
-              </span>
-              <span>
+        <span className="planCount">{g.rows.length} activities</span>
+      </div>
+      <div className="panel planRecords">
+        {g.sections.map((n) => {
+          const list = n.activities.filter((a) =>
+            filter([n.code, n.name, a.title, a.code].join(" ")),
+          );
+          if (!list.length && !filter(n.code + " " + n.name)) return null;
+          return (
+            <details key={n.code || "root"}>
+              <summary className="planRegisterRow">
+                <span>
+                  <b>
+                    {n.code} · {n.name}
+                  </b>
+                  <small>{n.count} activities</small>
+                </span>
+                <small>
+                  {Number.isInteger(n.percent)
+                    ? n.percent
+                    : n.percent.toFixed(2)}
+                  % complete
+                </small>
+              </summary>
+              <p>
                 BOQ{" "}
                 {n.lines
                   .map((l) => quantity(l.quantity_milli, l.unit))
-                  .join(", ") || "—"}
-              </span>
-              <span>
-                Budget{" "}
+                  .join(", ") || "—"}{" "}
+                · Budget{" "}
                 {n.budget
                   ? cash(n.budget.amountPaise) + " · Rev " + n.budget.revision
                   : "—"}
-              </span>
-            </div>
-            <progress value={n.percent} max="100" />
-
-            <div className="stack">
-              {list.map((a) => (
-                <button
-                  className="planTask"
-                  key={a.id}
-                  onClick={() => show({ a, n })}
-                >
-                  <b>{a.code}</b> {a.title} · {a.state}
-                </button>
-              ))}
-            </div>
-          </details>
-        );
-      })}
+              </p>
+              <progress value={n.percent} max="100" />
+              <div>
+                {list.map((a) => (
+                  <button
+                    className="planTask"
+                    key={a.id}
+                    onClick={() => show({ a, n })}
+                  >
+                    <span>
+                      <strong>{a.title}</strong>
+                      <small>{a.code}</small>
+                    </span>
+                    <b className="status">{a.state}</b>
+                  </button>
+                ))}
+              </div>
+            </details>
+          );
+        })}
+      </div>
       {selected && (
         <Detail
           {...{ g, actor, run, go, ...selected }}
