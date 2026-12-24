@@ -46,6 +46,7 @@ const actors = {
 };
 const otherRoles = {
   "/expenses/approvals": "mahesh.r",
+  "/admin/company-holidays": "suresh.k",
   "/admin/master-data/common/pay-components": "swathi.g",
 };
 const screens = [];
@@ -96,6 +97,9 @@ const metrics = {
   "mis-close": ".tiles > *",
   "admin-approval-matrix": ".plantChain li",
   "admin-designations": ".iamGrid section",
+  calendar: ".calDay",
+  "admin-holidays": ".calRow",
+  "admin-company-holidays": ".calFestival",
   "admin-super": ".opsMetrics button",
   "admin-backups": ".entry",
   hr: ".hrGrid > section",
@@ -136,6 +140,7 @@ export function layoutMetric({ module, name, state, path }) {
     name.endsWith("-home") ||
     [
       "home",
+      "calendar",
       "work",
       "reports",
       "admin-dashboards",

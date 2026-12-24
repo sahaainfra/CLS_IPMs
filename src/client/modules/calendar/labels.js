@@ -111,8 +111,9 @@ const te = {
   "Remove this holiday from the list?": "ఈ సెలవును జాబితా నుండి తీసివేయాలా?",
   Source: "ఆధారం",
   Sources: "ఆధారాలు",
-  "Not yet checked against the government order. Tick Verified after checking. A list gives no day off by itself.":
-    "ప్రభుత్వ ఉత్తర్వుతో ఇంకా సరిచూడలేదు. సరిచూశాక ‘సరిచూశారు’ నొక్కండి. జాబితాలో ఉన్నంత మాత్రాన సెలవు రాదు.",
+  "Not checked against the government order yet.":
+    "ప్రభుత్వ ఉత్తర్వుతో ఇంకా సరిచూడలేదు.",
+  "A list gives no day off by itself.": "ఈ జాబితాతోనే సెలవు రాదు.",
   "No list for this state and year. Load it from Excel with the columns: date, English, Telugu, Hindi, kind, moon, source.":
     "ఈ రాష్ట్రానికి ఈ ఏడాది జాబితా లేదు. ఎక్సెల్ నుండి చేర్చండి. నిలువు వరుసలు: తేదీ, ఇంగ్లీషు, తెలుగు, హిందీ, రకం, చంద్ర దర్శనం, ఆధారం.",
   "Load from Excel": "ఎక్సెల్ నుండి చేర్చండి",

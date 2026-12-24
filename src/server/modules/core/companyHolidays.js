@@ -5,7 +5,7 @@ import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { atomic, instant, offset, store } from "../updates/store.js";
-import { calendarFor } from "./calendar.js";
+import { calendarFor, openYear } from "./calendar.js";
 import { isEnabled } from "./flags.js";
 
 // Company holidays: the HR manager writes them, the Director approves them.
@@ -355,7 +355,7 @@ export function holidayResolver(deps) {
 export function board(deps, a, query = {}) {
   const s = store(deps, a),
     today = todayIST((deps.clock ?? Date.now)());
-  const year = query.year ? Number(query.year) : Number(today.slice(0, 4));
+  const year = query.year ? Number(query.year) : openYear(deps.db, s.c, today);
   check(
     Number.isInteger(year) && year > 1999 && year < 2200,
     422,

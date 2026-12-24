@@ -8,6 +8,7 @@ import { atomic, instant, store } from "../updates/store.js";
 import {
   officeSetting,
   officeState,
+  openYear,
   pinStates,
   placeFields,
 } from "./calendar.js";
@@ -52,7 +53,9 @@ export function stateLists(deps, a, query = {}) {
     today = todayIST((deps.clock ?? Date.now)()),
     office = officeState(deps.db, s.c);
   const state = stateOk(s, query.state ?? "MP"),
-    year = yearOk(query.year ? Number(query.year) : Number(today.slice(0, 4)));
+    year = yearOk(
+      query.year ? Number(query.year) : openYear(deps.db, s.c, today),
+    );
   const rows = s.all(
     `SELECT id,version,holiday_on AS date,name_en AS en,name_te AS te,name_hi AS hi,kind,moon,note,source_title AS source,source_ref AS ref,origin,edited,proposed_on AS proposed,proposed_source AS proposedBy,
  verified_at AS verifiedAt,(SELECT name FROM iam_users u WHERE u.id=verified_by) AS verifiedBy

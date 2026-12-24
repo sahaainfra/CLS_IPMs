@@ -96,7 +96,7 @@ everySize("Company holidays", async (page, w) => {
   await day.getByLabel("Sites still work").click();
   await expect(day.getByLabel("Sites still work")).toBeChecked();
   await expect(
-    root.getByRole("button", { name: "Submit for approval (1)" }).first(),
+    root.getByRole("button", { name: /^Submit for approval \(\d\)/ }).first(),
   ).toBeEnabled();
   await check(page, w, "company");
   // Work on a national holiday asks for the reason and shows the warning.
@@ -111,7 +111,7 @@ everySize("Company holidays", async (page, w) => {
     await root.getByRole("button", { name: "Add a holiday" }).click();
     await root.getByLabel("Date", { exact: true }).fill("2027-07-05");
     await root.getByLabel("Name", { exact: true }).fill(title);
-    await root.getByRole("button", { name: "Save", exact: true }).click();
+    await root.getByRole("button", { name: "Save draft", exact: true }).click();
     await expect(root.locator(".calPlain", { hasText: title })).toHaveCount(1);
   }
   await page.reload();

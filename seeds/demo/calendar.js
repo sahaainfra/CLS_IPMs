@@ -108,11 +108,9 @@ export function seedCalendar(db, config) {
       { action: "approve" },
       "demo-holidays-approve",
     );
-    // Everyone has already read the demo news.
-    for (const { id } of s.all(
-      "SELECT id FROM ui_work_items WHERE company_id=? AND id LIKE 'holiday-news:%' AND completed_at IS NULL",
-      s.c,
-    ))
-      s.finish(id);
+    // The demo holidays are not news, so nobody's Home starts with them.
+    db.prepare(
+      "UPDATE ui_work_items SET deleted_at=updated_at WHERE company_id=? AND id LIKE 'holiday-news:%' AND deleted_at IS NULL",
+    ).run(s.c);
   });
 }

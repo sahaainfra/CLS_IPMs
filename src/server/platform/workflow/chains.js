@@ -46,6 +46,7 @@ export const chains = {
     { ...pm, label: "Manager" },
     { code: "ITADM", role: "ITADM", label: "Admin" },
   ],
+  CORE_HOLIDAY: [director],
   CORE_SIGNOFF: [
     { code: "SETTINGS_OWNER", role: "ITADM", label: "Company Settings owner" },
     director,

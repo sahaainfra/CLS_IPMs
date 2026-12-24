@@ -220,6 +220,10 @@
   color: var(--text-link);
   font-weight: 600;
 }
+.calNotice {
+  margin: 0;
+  padding: 0 var(--panel-inset) 4px;
+}
 .calPlain {
   display: flex;
   align-items: center;
@@ -318,11 +322,11 @@
 .calReason {
   grid-column: 1 / -1;
 }
-.frame .calendarPage label.calCheck {
+.frame.frame .calendarPage .calCheck.calCheck {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: max(var(--touch), var(--small-control));
+  min-height: max(var(--touch) + 2px, var(--small-control));
 }
 .frame .calendarPage .calCheck input {
   flex: none;
@@ -411,7 +415,7 @@
 @media (max-width: 767px) {
   .frame .content .calGrid .calDay {
     align-items: center;
-    min-height: 44px;
+    min-height: 46px;
     padding: 3px 0;
     text-align: center;
   }

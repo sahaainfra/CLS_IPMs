@@ -650,10 +650,8 @@ export default function StateListsPage({ actor, go }) {
                 {data.rows.filter((r) => r.verifiedAt).length} {t("verified")}
               </h2>
               {data.rows.some((r) => !r.verifiedAt) && (
-                <p className="calWarn padBox">
-                  {t(
-                    "Not yet checked against the government order. Tick Verified after checking. A list gives no day off by itself.",
-                  )}
+                <p className="calWarn calNotice">
+                  {t("Not checked against the government order yet.")}
                 </p>
               )}
               {data.rows.length ? (
@@ -675,6 +673,11 @@ export default function StateListsPage({ actor, go }) {
                     "No list for this state and year. Load it from Excel with the columns: date, English, Telugu, Hindi, kind, moon, source.",
                   )}
                 </p>
+              )}
+              {data.rows.length > 0 && (
+                <small className="calFacts padBox">
+                  {t("A list gives no day off by itself.")}
+                </small>
               )}
             </section>
             <div className="stack">

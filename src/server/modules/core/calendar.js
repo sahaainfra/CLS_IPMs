@@ -236,6 +236,17 @@ export const isWorkingDay = (deps, companyId, scope, date) =>
 export const workingDays = (deps, companyId, scope, from, to) =>
   calendarFor(deps, companyId).workingDays(scope, from, to);
 
+/** The year a page opens on: this year, or the next one when only it has lists. */
+export function openYear(db, companyId, today) {
+  const year = Number(today.slice(0, 4));
+  const has = (y) =>
+    db
+      .prepare(
+        "SELECT 1 FROM core_state_holidays WHERE company_id=? AND holiday_year=? AND deleted_at IS NULL LIMIT 1",
+      )
+      .get(companyId, y);
+  return !has(year) && has(year + 1) ? year + 1 : year;
+}
 // The old project list was the company's own list. Its rows are copied once.
 export function copyOldHolidays(db, companyId) {
   return db
@@ -274,10 +285,7 @@ export function placeFields(db, input = {}, old = {}) {
     : old.pin_code;
   check(!pin || /^[1-9]\d{5}$/.test(pin), 422, "Check the PIN code");
   const picked = has("state") ? input.state || null : null;
-  if (
-    picked &&
-    (picked !== old.state_code || old.state_source !== "HAND")
-  ) {
+  if (picked && (picked !== old.state_code || old.state_source !== "HAND")) {
     check(
       db.prepare("SELECT 1 FROM core_states WHERE code=?").get(picked),
       422,
