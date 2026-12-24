@@ -13,6 +13,7 @@ export const flags = [
   "ff.ui.p0313",
   "ff.core.setup",
   "ff.core.theme",
+  "ff.core.calendar",
   "ff.core.p0103",
   "ff.iam.p0203",
   "ff.ui.p0307",

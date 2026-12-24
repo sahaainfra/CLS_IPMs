@@ -9,6 +9,7 @@ import { store, today, offset, instant, atomic } from "./store.js";
 import { workspace } from "../ui/navigation.js";
 import { emit, defineEvent } from "../../platform/events/index.js";
 import { todayIST } from "../../../shared/today.js";
+import { calendarFor, registerCalendarFeed } from "../core/calendar.js";
 defineEvent("mis.close.intimation", {
   module: "mis",
   fields: ["id", "projectId", "recipient"],
@@ -98,6 +99,7 @@ const next = (m) => offset(m + "-28", 4).slice(0, 7);
 export function calendar(deps, a, period) {
   check(date(period + "-01"), 422, "Invalid period");
   const { one, all, c } = store(deps, a),
+    days = calendarFor(deps, c),
     settings = {};
   for (const r of all("SELECT * FROM mis_defaults"))
     settings[r.code.slice(10)] =
@@ -109,14 +111,7 @@ export function calendar(deps, a, period) {
   function adjust(n) {
     let day = next(period) + "-" + String(n).padStart(2, "0");
     check(date(day));
-    while (
-      new Date(day).getUTCDay() === 0 ||
-      one(
-        "SELECT 1 FROM core_holidays WHERE company_id=? AND holiday_on=? AND deleted_at IS NULL",
-        c,
-        day,
-      )
-    )
+    while (!days.isWorkingDay({ office: true }, day))
       day = offset(day, settings.holiday_rule === "next" ? 1 : -1);
     return day;
   }
@@ -126,6 +121,35 @@ export function calendar(deps, a, period) {
     final_due: adjust(settings.final_day),
   };
 }
+// The monthly close dates, for people who take part in the close.
+registerCalendarFeed("mis", ({ deps, actor, from, to }) => {
+  if (
+    !can(actor, "core.misclose.view") ||
+    !isEnabled(deps.db, "ff.core.p0104", deps.config.mode, actor.companyId)
+  )
+    return [];
+  const project = actor.roles.find((r) => r.projectId)?.projectId,
+    rows = [];
+  // A close falls in the month after its period.
+  for (let period = previous(from); period < to.slice(0, 7); period = next(period)) {
+    const { dept_due, final_due } = calendar(deps, actor, period);
+    for (const [date, title] of [
+      [dept_due, "Department close"],
+      [final_due, "MIS close"],
+    ])
+      if (date >= from && date <= to)
+        rows.push({
+          id: period + ":" + title,
+          date,
+          kind: "CLOSE",
+          title,
+          detail: period,
+          project,
+          link: "/mis-close",
+        });
+  }
+  return rows;
+});
 function figures(deps, c, r) {
   const result =
     items.get(r.code)?.check(r.period, r.project_id, { db: deps.db, c }) ??

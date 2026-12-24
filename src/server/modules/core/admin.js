@@ -148,13 +148,6 @@ export function adminService(deps, actor, page) {
             code,
           ).map((r) => ({ ...r, kind: "parameter" })),
         );
-      if (page === "holidays")
-        rows.push(
-          ...all(
-            "SELECT id,project_id AS project,name AS title,holiday_on AS meta,version FROM core_holidays WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY holiday_on",
-            code,
-          ).map((r) => ({ ...r, kind: "holiday", label: "Holiday" })),
-        );
     }
     if (company)
       for (const p of projects) {
@@ -329,30 +322,8 @@ export function adminService(deps, actor, page) {
         old,
       ).id;
     }
-    if (page === "holidays") {
-      const old = existing("core_holidays");
-      check(
-        typeof b.date === "string" && validDate(b.date),
-        422,
-        "Invalid holiday date",
-      );
-      const calendar = one(
-        "SELECT id FROM core_setup_records WHERE company_id=? AND project_id=? AND kind='calendar' AND calendar_year=? AND deleted_at IS NULL",
-        project,
-        Number(b.date.slice(0, 4)),
-      );
-      check(calendar, 422, "No calendar for this year");
-      return persist(
-        "core_holidays",
-        {
-          project_id: project,
-          calendar_id: calendar.id,
-          holiday_on: b.date,
-          name: field(b.title),
-        },
-        old,
-      ).id;
-    }
+    // The page keeps the calendar records. Holidays have their own approval.
+    check(page !== "holidays", 422, "Use the Company holidays page");
     const old = existing("core_setup_records", "code");
     if (old) {
       check(

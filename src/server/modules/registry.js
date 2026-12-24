@@ -14,6 +14,7 @@ import { hr } from "./hr/index.js";
 import { mountReports } from "./core/reports.js";
 import { mountAdmin } from "./core/routes.js";
 import { mountTheme } from "./core/theme.js";
+import { mountCalendar } from "./core/calendarRoutes.js";
 import { mountCoreHome } from "./core/home.js";
 import { mountSetup } from "./core/setup.js";
 import {proj} from "./proj/index.js";
@@ -65,6 +66,7 @@ export const registry = [
       "core_setup_records",
       "core_project_series",
       "core_holidays",
+      "core_states","core_state_holidays","core_company_holidays","core_work_weeks","core_holiday_sources","core_pincodes",
       "core_gst_items",
       "core_number_series",
       "core_number_counters",
@@ -87,6 +89,7 @@ export const registry = [
       mountCoreHome(api, deps);
       mountAdmin(api,deps);
       mountTheme(api, deps);
+      mountCalendar(api, deps);
       mountReports(api, deps);
       mountFiles(api, deps);
       api.get(this.routePrefix, (req, res) => {

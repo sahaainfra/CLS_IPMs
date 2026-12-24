@@ -14,6 +14,7 @@ import { recordChange, stamp } from "./repository.js";
 import { date, parseQuery } from "./validators.js";
 import { anomalies, latestDay, markPresent, now, workDay } from "./punches.js";
 import { periodState, requireOpen, requestSource } from "./periods.js";
+import { leaveDates } from "./leave.js";
 
 const attendance = "att.register.view";
 const readRight = (kind) => (kind === "leave" ? view : attendance);
@@ -32,7 +33,7 @@ export const requestRoutes = [
 ];
 export const requestSql = `SELECT r.id,r.doc_id AS docId,r.kind,r.number,r.version,r.project_id AS project,r.person_code AS person,p.name,
  r.start_on AS start,r.end_on AS end,r.reason,r.corrected_in AS arrival,r.corrected_out AS departure,
- r.hours_milli AS hoursMilli,r.leave_type AS leaveType,w.id AS instanceId,(SELECT t.role FROM wf_tasks t WHERE t.instance_id=w.id AND t.action IS NULL AND t.deleted_at IS NULL LIMIT 1) AS reviewer,coalesce(w.status,'DRAFT') AS state
+ r.hours_milli AS hoursMilli,r.leave_type AS leaveType,r.counted_on AS countedOn,w.id AS instanceId,(SELECT t.role FROM wf_tasks t WHERE t.instance_id=w.id AND t.action IS NULL AND t.deleted_at IS NULL LIMIT 1) AS reviewer,coalesce(w.status,'DRAFT') AS state
  FROM ${requestSource} r JOIN hr_people p ON p.company_id=r.company_id AND p.project_id=r.project_id AND p.code=r.person_code AND p.deleted_at IS NULL
  LEFT JOIN wf_instances w ON w.company_id=r.company_id AND w.doc_type=CASE WHEN r.kind='leave' THEN 'HR_WORK' ELSE 'HR_REQUEST' END AND w.doc_id=r.doc_id AND w.deleted_at IS NULL
  WHERE r.company_id=? AND r.project_id=? AND r.deleted_at IS NULL`;
@@ -267,7 +268,16 @@ function submit(deps, actor, args, r, key) {
       "Overlapping request",
     );
     if (r.kind === "leave") {
-      const days = (Date.parse(r.end) - Date.parse(r.start)) / 86400000 + 1;
+      const counted = leaveDates(deps, args, r),
+        days = counted.length;
+      check(days, 422, "No working day in these dates");
+      const before = db
+        .prepare("SELECT * FROM hr_requests WHERE id=? AND company_id=?")
+        .get(r.id, companyId);
+      db.prepare(
+        "UPDATE hr_requests SET counted_on=?,updated_at=?,updated_by=? WHERE id=? AND company_id=?",
+      ).run(JSON.stringify(counted), new Date().toISOString(), actor.userId, r.id, companyId);
+      recordChange(db, actor, "hr_requests", r.id, before);
       db.prepare(
         `INSERT INTO hr_work(id,company_id,project_id,code,number,title,reference,kind,due_on,owner_code,subject_code,start_on,end_on,quantity_milli,created_at,created_by,updated_at,updated_by)
  VALUES(?,?,?,?,?,?,?,'leave',?,?,?,?,?,?,?,?,?,?)`,

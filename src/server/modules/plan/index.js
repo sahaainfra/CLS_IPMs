@@ -1,3 +1,4 @@
+import "./calendarFeed.js";
 import {
   fieldRoutes,
   revisionRoutes,
