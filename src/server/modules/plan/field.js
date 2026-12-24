@@ -9,6 +9,7 @@ import { date } from "../hr/validators.js";
 import { offset, today, store } from "../updates/store.js";
 import { rows, protocol } from "./service.js";
 import { board } from "./home.js";
+import { setAside } from "./material.js";
 import { days } from "./network.js";
 import { terms, exposure } from "./milestones.js";
 import { calendarFor } from "../core/calendar.js";
@@ -26,7 +27,14 @@ const reasons = [
 const allowed = (g, right) =>
   can(g.actor, "plan." + right, { projectId: g.projectId });
 const monday = (d) => offset(d, -((new Date(d).getUTCDay() + 6) % 7));
-export function checkMaterial(g, request) {
+export function checkMaterial(g, asked) {
+  // The amount asked holds the quantity set aside too.
+  const { coveredPaise = 0, ...request } = setAside(g, asked);
+  if (coveredPaise) {
+    request.amountPaise = Math.max(0, request.amountPaise - coveredPaise);
+    if (asked.fromMonth)
+      request.quantityMilli -= asked.reservedMilli - request.reservedMilli;
+  }
   const answer = gate(g, { ...request, stage: "PLAN" });
   const { result, reference, requestedQty, quantityLeft, checkId, blocked } =
     answer;
@@ -237,9 +245,7 @@ function companyDays(g) {
     off: calendar.offDays(at, day)[0] ?? null,
     from: day,
     to: year + 1 + "-12-31",
-    dates: calendar
-      .holidays(at, day, year + 1 + "-12-31")
-      .map((h) => h.date),
+    dates: calendar.holidays(at, day, year + 1 + "-12-31").map((h) => h.date),
   };
 }
 export function fieldRead(g, path, q, labels) {

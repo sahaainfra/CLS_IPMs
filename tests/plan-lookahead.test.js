@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { login } from "./helpers/catchup.js";
+import { login, db, actor, deps } from "./helpers/catchup.js";
+import { store } from "../src/server/modules/updates/store.js";
+import { checkMaterial } from "../src/server/modules/plan/field.js";
 test("Readiness, PPC, task replay and revision release", async () => {
   const api = await login("sravani.t"),
     projectId = "LVR-A",
@@ -30,14 +32,12 @@ test("Readiness, PPC, task replay and revision release", async () => {
     projectId,
     id: weekly.id,
     day: "2026-12-18",
-    tasks: weekly.lines
-      .slice(0, 3)
-      .map(({ id, version }, i) => ({
-        id,
-        version,
-        percent: [100, 60, 0][i],
-        reason: "Material",
-      })),
+    tasks: weekly.lines.slice(0, 3).map(({ id, version }, i) => ({
+      id,
+      version,
+      percent: [100, 60, 0][i],
+      reason: "Material",
+    })),
   };
   for (let i = 0; i < 2; i++)
     await site("plan/weekly/record", "POST", data, 200, "phone");
@@ -50,6 +50,21 @@ test("Readiness, PPC, task replay and revision release", async () => {
     (await read()).constraints[0].gateWord,
     /46.8 MT asked, 22.0 MT left in Rev 0/,
   );
+  // The revision raises the rate, not the quantity. The orders placed before the
+  // ERP left 22 tonnes, so only a request of 22 tonnes is released by it.
+  const stopped = db
+      .prepare(
+        "SELECT id,gate_detail FROM plan_constraints WHERE json_extract(gate_detail,'$.request.quantityMilli')=46800",
+      )
+      .get(),
+    detail = JSON.parse(stopped.gate_detail),
+    whole = { ...detail.request };
+  detail.request.quantityMilli = 22000;
+  detail.request.amountPaise = 14180010000 + 22 * 6975000;
+  db.prepare("UPDATE plan_constraints SET gate_detail=? WHERE id=?").run(
+    JSON.stringify(detail),
+    stopped.id,
+  );
   for (const name of ["mahesh.r", "ravi.s"]) {
     const u = await login(name),
       { protocol } = await u("bud/budgets/BUD-0011");
@@ -59,6 +74,13 @@ test("Readiness, PPC, task replay and revision release", async () => {
     });
   }
   assert.equal((await read()).ready, true);
+  const who = actor("sravani.t");
+  const all = checkMaterial(
+    { deps, actor: who, s: store(deps, who), projectId },
+    whole,
+  );
+  assert.equal(all.state, "STOPPED");
+  assert.equal(JSON.parse(all.gate_detail).quantityLeft, 22000);
 });
 test("Print only the current task count and actual approved weekly sign-off", async () => {
   const a = await login("sravani.t"),
