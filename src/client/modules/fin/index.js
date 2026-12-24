@@ -5,6 +5,7 @@ import {
   financePages,
   wbsMappingPath,
 } from "../../../shared/financePages.js";
+import { setupReportsPath } from "../../../shared/financeReports.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -28,5 +29,12 @@ export const finPages = [
     label: "Account",
     icon: "folder",
     Page: Master,
+  },
+  {
+    ...accounts,
+    path: setupReportsPath,
+    label: "Finance set-up reports",
+    icon: "folder",
+    Page: lazy(() => import("./SetupReports")),
   },
 ];

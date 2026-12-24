@@ -15,6 +15,7 @@ export const SIGN_OFF_CHAINS = {
   projects: ["PLAN", "PM", "PD"],
   billing: ["QS", "PM", "DIR"],
   finance: ["FINEX", "ACCMGR", "CFO"],
+  finmaster: ["ACC", "ACCMGR", "CFO"], // provisional until Step 24
   project: ["PCE","PM","DIR"], // provisional until Step 24
   projmoney: ["ACC","COMMGR","DIR"], // provisional until Step 24
 };
@@ -31,6 +32,7 @@ export const titles = {
   projects: "Projects",
   billing: "Billing",
   finance: "Finance",
+  finmaster: "Finance set-up reports",
   project: "Project reports",
   projmoney: "Project money reports",
   plan:"Planning",weekly:"Weekly plans",delay:"Delays",

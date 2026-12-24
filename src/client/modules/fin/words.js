@@ -1,3 +1,4 @@
+import { fullDate } from "../../../shared/longDate";
 import { finLabels } from "../../../shared/i18n/locales/te/fin";
 import { words } from "../updates/labels";
 export const finText = (lang) => (key) => {
@@ -47,12 +48,4 @@ export const finText = (lang) => (key) => {
     );
   return finLabels[key] ?? words(lang)(key);
 };
-export const fullDate = (at) =>
-  at
-    ? new Date(at).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "Asia/Kolkata",
-      })
-    : "—";
+export { fullDate };
