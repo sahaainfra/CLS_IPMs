@@ -96,7 +96,7 @@ export function costData(g, r, discount = 0) {
   const target = x.marginTarget ?? setting(s, "est.margin.target")?.value;
   const waterfall = Object.entries({
     ...buckets,
-    "Site indirects": site,
+    "Site overheads": site,
     Contingency: contingency,
     Escalation: escalation,
     "Total cost": cost,

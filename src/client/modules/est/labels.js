@@ -92,7 +92,7 @@ const te = {
   "How the rate is made": "ధర లెక్కింపు",
   "How the price is made": "ధర వివరాలు",
   "Direct cost": "ప్రత్యక్ష ఖర్చు",
-  "Site indirects": "సైట్ పరోక్ష ఖర్చులు",
+  "Site overheads": "స్థల ఖర్చులు",
   "Total cost": "మొత్తం ఖర్చు",
   "Selling price": "అమ్మకపు ధర",
   "Below target": "లక్ష్యం కంటే తక్కువ",

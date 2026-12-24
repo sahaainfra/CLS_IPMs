@@ -257,7 +257,7 @@ export function Cost({ tab, row, r, t, reload, go }) {
           <b>
             {risk
               ? t("Contingency") + " · " + rupees(d.contingency)
-              : t("Site indirects") +
+              : t("Site overheads") +
                 " · " +
                 rupees(d.site) +
                 " · " +
