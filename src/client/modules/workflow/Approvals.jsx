@@ -36,7 +36,7 @@ export function Approvals({ route, language, go, items = null }) {
 function Inbox({ project, go, language, items, done }) {
   const t = translate(language);
   const [status, choose] = useState(
-      items && done
+      done
         ? "done"
         : items?.some((d) => d.status === "RETURNED") &&
             !items.some((d) => !d.done && d.status !== "RETURNED")
@@ -49,7 +49,7 @@ function Inbox({ project, go, language, items, done }) {
     error,
     retry,
   } = useWorkflow(
-    items
+    items && status !== "done"
       ? null
       : "protocol/mine?" +
           new URLSearchParams({
@@ -58,11 +58,15 @@ function Inbox({ project, go, language, items, done }) {
             page: String(page),
           }),
   );
-  const matching = items?.filter(
-    (d) =>
-      status ===
-      (d.done ? "done" : d.status === "RETURNED" ? "sent-back" : "waiting"),
-  );
+  // Finished documents are many, so they always come page by page.
+  const matching =
+    status === "done"
+      ? null
+      : items?.filter(
+          (d) =>
+            !d.done &&
+            status === (d.status === "RETURNED" ? "sent-back" : "waiting"),
+        );
   const data = matching ? matching.slice((page - 1) * 25, page * 25) : remote;
   return (
     <section className="wfInbox panel padBox">

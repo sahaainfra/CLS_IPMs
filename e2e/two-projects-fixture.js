@@ -33,11 +33,11 @@ export async function projectServer(
   deliver = () => {},
   seed = seedFixture,
   clock = Date.now,
-  settings = {},
+  { databasePath = ":memory:", ...settings } = {},
 ) {
   const directory = mkdtempDisposableSync(join(tmpdir(), "cls-admin-"));
   const files = mkdtempDisposableSync(join(tmpdir(), "cls-file-test-"));
-  const db = openDatabase(":memory:");
+  const db = openDatabase(databasePath);
   let server;
   function close() {
     server?.close();

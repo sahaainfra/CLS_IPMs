@@ -2,7 +2,7 @@ import { can } from "../../platform/authz/index.js";
 import { replay } from "../../platform/http/idempotency.js";
 import { check, valid } from "../eng/validators.js";
 import { isEnabled } from "../core/flags.js";
-import { atomic, store } from "../updates/store.js";
+import { store } from "../updates/store.js";
 import {
   board,
   raise,
@@ -11,17 +11,15 @@ import {
   companyAccess,
   requisitionResolver,
 } from "./requisitions.js";
+import { list, policy, resolver, request, setLocation } from "./backups.js";
 import {
-  list,
-  policy,
-  resolver,
-  scheduledBackups,
-  verify,
-  request,
-  consume,
-  runBackup,
-  setLocation,
-} from "./backups.js";
+  download as collect,
+  scheduledCompany,
+  startBackup,
+  startRestoreTest,
+  startVerify,
+} from "./companyBackups.js";
+import { active } from "./queue.js";
 import {
   mountProjects,
   projectResolver,
@@ -84,7 +82,7 @@ export const ops = {
     });
     mountProjects(api, deps);
     for (const [method, path, permission, op] of opsRoutes)
-      api[method](path, (req, res) => {
+      api[method](path, async (req, res) => {
         const a = req.actor,
           b = req.body,
           id = req.params.id,
@@ -124,7 +122,7 @@ export const ops = {
         check(valid(key), 422, "Idempotency-Key required");
         if (op === "run")
           return res.json({
-            data: runBackup(
+            data: startBackup(
               deps,
               a,
               b.reason,
@@ -133,9 +131,7 @@ export const ops = {
             ),
           });
         if (op === "download") {
-          const result = atomic(deps.db, () =>
-            consume(deps, a, b.requestId, id),
-          );
+          const result = await collect(deps, a, b.requestId, id);
           if (!result.file)
             return res
               .status(409)
@@ -147,10 +143,10 @@ export const ops = {
           fulfil: () => fulfil(deps, a, id, b),
           location: () => setLocation(deps, a, b),
           schedule: () => policy(deps, a, b, key),
-          verify: () => verify(deps, a, id),
+          verify: () => startVerify(deps, a, id),
           downloadRequest: () => request(deps, a, id, b, key, "OPS_DOWNLOAD"),
           restore: () => request(deps, a, b.backupId, b, key, "OPS_RESTORE"),
-          test: () => consume(deps, a, id),
+          test: () => startRestoreTest(deps, a, id),
         };
         const result = replay(deps, req, () => ({
           status: 200,
@@ -166,9 +162,23 @@ export function scheduledOps(input) {
     .prepare("SELECT id FROM core_companies WHERE deleted_at IS NULL")
     .all()) {
     const a = { companyId: id, userId: "scheduler" };
-    scheduledProjects(deps, a, (keep) =>
-      scheduledBackups(deps, a, keep || undefined),
-    );
+    const token = "scheduled:" + id;
+    // The next minute's run waits for the end of this one.
+    if (!active.has(token)) {
+      active.add(token);
+      const done = () => active.delete(token);
+      let run;
+      try {
+        run = scheduledProjects(deps, a, (keep, folder) =>
+          scheduledCompany(deps, a, keep || undefined, folder),
+        );
+      } finally {
+        if (!run?.then) done();
+      }
+      run
+        ?.catch((error) => console.error("Scheduled backup", error.message))
+        .finally(done);
+    }
     processDepartures(deps, a);
   }
 }

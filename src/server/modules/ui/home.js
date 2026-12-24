@@ -45,6 +45,8 @@ function approval(row) {
   };
 }
 
+// The approvals list pages through the older finished ones.
+export const finishedShown = 200;
 export function uiHome(deps) {
   const { db, config, clock = Date.now } = deps;
   const flow = workflow(deps),
@@ -67,6 +69,7 @@ export function uiHome(deps) {
         projects,
         load: ({ projects, asOf }) => {
           const work = [];
+          let finished = 0;
           const today = new Date(Date.parse(asOf) + 19800000)
             .toISOString()
             .slice(0, 10);
@@ -75,7 +78,11 @@ export function uiHome(deps) {
             projects.some((p) =>
               can(actor, "core.file.view", { projectId: p.code }),
             );
-          const estimatesEnabled = ["ff.est.register","ff.mdm.register","ff.est.p0901"].every(enabled);
+          const estimatesEnabled = [
+            "ff.est.register",
+            "ff.mdm.register",
+            "ff.est.p0901",
+          ].every(enabled);
           const approvalsEnabled =
             enabled("ff.workflow.protocol") &&
             can(actor, "workflow.protocol.view");
@@ -86,7 +93,8 @@ export function uiHome(deps) {
             ) {
               for (const status of ["waiting", "sent-back", "done"]) {
                 for (const row of flow.homeItems(actor, status, code)) {
-                  if (row.docType.startsWith("EST_") && !estimatesEnabled) continue;
+                  if (row.docType.startsWith("EST_") && !estimatesEnabled)
+                    continue;
                   work.push({
                     ...approval(row),
                     ...(row.docType === "CORE_SERIES"
@@ -113,14 +121,34 @@ export function uiHome(deps) {
             );
             for (const { permission, completed_at, ...item } of items) {
               if (!can(actor, permission, { projectId: code })) continue;
-              if(item.module==="proj" && item.link.startsWith("/proj/") &&
-                (!enabled("ff.proj.p1004") || (item.link.startsWith("/proj/action-tracker") && !enabled("ff.proj.coordination")))) continue;
-              if (item.module==="est" && !estimatesEnabled) continue;
-              if (item.module==="pay"&&!enabled("ff.pay.p0801"))continue;
-              if (item.module==="mdm"&&!enabled("ff.mdm.p0603"))continue;
-              if (item.module==="rmc" && (!enabled("ff.rmc.p2002") || !enabled("ff.rmc.register") ||
-                work.some(r=>r.docType==="RMC_POUR" && !r.done && r.docId===item.id))) continue;
-              if (item.module==="plant" && (!enabled("ff.plant.p1701") || !enabled("ff.plant.register"))) continue;
+              if (
+                item.module === "proj" &&
+                item.link.startsWith("/proj/") &&
+                (!enabled("ff.proj.p1004") ||
+                  (item.link.startsWith("/proj/action-tracker") &&
+                    !enabled("ff.proj.coordination")))
+              )
+                continue;
+              if (item.module === "est" && !estimatesEnabled) continue;
+              if (item.module === "pay" && !enabled("ff.pay.p0801")) continue;
+              if (item.module === "mdm" && !enabled("ff.mdm.p0603")) continue;
+              if (
+                item.module === "rmc" &&
+                (!enabled("ff.rmc.p2002") ||
+                  !enabled("ff.rmc.register") ||
+                  work.some(
+                    (r) =>
+                      r.docType === "RMC_POUR" &&
+                      !r.done &&
+                      r.docId === item.id,
+                  ))
+              )
+                continue;
+              if (
+                item.module === "plant" &&
+                (!enabled("ff.plant.p1701") || !enabled("ff.plant.register"))
+              )
+                continue;
               const status = completed_at
                 ? "DONE"
                 : item.kind === "task"
@@ -175,13 +203,7 @@ export function uiHome(deps) {
               (b.since ?? "").localeCompare(a.since ?? "") ||
               a.id.localeCompare(b.id),
           );
-          const { counts, byProject, byModule } = summarize(
-            db,
-            actor.companyId,
-            work,
-            today,
-            asOf,
-          );
+          const { counts, byProject, byModule } = summarize(work);
           const totals = {
             needsYou: counts.all - counts.done,
             lateItems: counts.late,
@@ -224,7 +246,12 @@ export function uiHome(deps) {
               key,
               count: counts[key],
             })),
-            work,
+            // The counts cover everything. The list holds the latest finished
+            // approvals only.
+            work: work.filter(
+              (r) =>
+                !r.done || r.kind !== "approval" || ++finished <= finishedShown,
+            ),
             chart: {
               kind: "bar",
               titleKey: "ui.home.chart",

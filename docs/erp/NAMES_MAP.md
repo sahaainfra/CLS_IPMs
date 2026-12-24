@@ -299,6 +299,8 @@ Use `/admin/super`, `/admin/it-requisitions` and `/admin/backups`. ITADMIN fulfi
 
 Project packs (ERP-012) share `/admin/backups` in the **Project-wise** tab. `src/server/modules/ops/projectScope.js` says how each table is treated. `ops_project_backups` holds the packs and `ops_project_backup_schedules` the schedules. OPS_PROJECT_POLICY changes a schedule (IT admin → Director, Director → Super Admin). OPS_PROJECT_DOWNLOAD approves one download of a sealed or readable copy. A Project Director sees the state and dates of their own project.
 
+Speed (ERP-013): file databases run in WAL mode, so `-wal` and `-shm` files sit beside the database. `src/server/modules/ops/queue.js` is the one queue of company and project backups. `companyBackups.js` starts the company backup, check and restore test in `companyWorker.js`. `src/server/platform/files/heicWorker.js` converts HEIC photos. `tests/helpers/large.js` fills a scratch database for `tests/speed.test.js`. Never use it on live data.
+
 ### Payroll reporting and Item Master register · 058–063
 
 Payroll Home stays at `/pay/home`. Cost analysis and the 21-report directory use `/payroll/costs` and `/payroll/reports`. The separate `pay.run.view` and salary permissions limit confidential reporting. Operational pages, the approved component master and personal PDF downloads retain their existing permission checks. Reports read the dated HR history and the approved reporting lines through `/pay/reports/:key`. The reporting register has a separate opt-in demo history. Item Master starts with `/mdm/register`.

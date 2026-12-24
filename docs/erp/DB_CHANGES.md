@@ -115,3 +115,4 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261224150000_company_theme | Core | `theme` on `core_company_profile` (`blue`, `teal` or `violet`, default `blue`), the `ff.core.theme` flag and the Colour theme page entry. Rollback removes the column, so a chosen theme returns to blue. |
 
 | 20261224160000_project_backup | IT operations | `ops_project_backups` and `ops_project_backup_schedules`, `copy_kind` and `expires_at` on `ops_restore_requests`, the OPS_PROJECT_POLICY and OPS_PROJECT_DOWNLOAD chains, the `ff.ops.project_backup` flag, and the Backups page entry opened to `ops.backup.project.view`. Rollback removes the pack register. The sealed files stay on disk. |
+| 20261224170000_speed_indexes | Platform | Indexes `wf_outbox_latest`, `core_posting_queue_latest` and `wf_queries_task` for the event log, the posting queue and the approvals list. No table or data changes. Rollback removes the indexes. |

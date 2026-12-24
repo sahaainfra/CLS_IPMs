@@ -164,8 +164,7 @@ export function mountFiles(api, deps) {
             data = service.remove(actor, params.linkId, body.reason, target);
             break;
           case "history":
-            data = service.history(actor, source);
-            break;
+            return res.json(service.history(actor, { ...query, ...source }));
           case "listFiles":
             data = service.listFiles(actor, source.entityType, source.entityId);
             break;

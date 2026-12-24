@@ -156,6 +156,9 @@ function files(root, dir = "") {
       return [{ name: "files/" + name, path: join(root, name) }];
     });
 }
+// Where a scheduled run leaves its snapshot for the project packs.
+export const snapshotIn = (folder) => (cadence) =>
+  join(folder, "company-" + cadence + ".sqlite");
 export function snapshot({ db }, path) {
   check(
     !db.isTransaction &&
