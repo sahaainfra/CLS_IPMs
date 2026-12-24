@@ -57,6 +57,17 @@ test("Budget pages enforce project rights and use the baseline", async () => {
   assert.equal(v.tree["LVR-A.03.004"].pct, 12.28);
   const line = p.lines[0];
   assert.ok(line.cost_code);
+  // Other direct costs stay out of the overhead codes. Approval still needs a
+  // code on every line, so contingency and reserve keep theirs.
+  const codes = new Set(p.lines.map((l) => l.category + ":" + l.cost_code));
+  for (const code of [
+    "OTHER:MAT-OTH",
+    "OVERHEAD:SOH-EST",
+    "CONTINGENCY:SOH-EST",
+    "RESERVE:HOH-ADMIN",
+  ])
+    assert.ok(codes.has(code), code);
+  assert.ok(!codes.has("OTHER:SOH-EST"));
   const d = await get("bud/budgets/BUD-0007");
   await get("bud/lines/" + d.margin.lines[0].id, "PATCH", { projectId }, 409);
   await site("bud/lines/" + d.margin.lines[0].id, "PATCH", { projectId }, 403);
