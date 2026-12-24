@@ -1,24 +1,103 @@
 import { check, valid } from "../eng/validators.js";
 import { current, effective, documents } from "../bud/service.js";
-import { gate } from "../bud/ledger.js";
+import { entries, gate } from "../bud/ledger.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { scope, rows } from "./service.js";
 import { can } from "../../platform/authz/index.js";
 import { store } from "../updates/store.js";
 const monthPattern = /^\d{4}-(0[1-9]|1[012])$/;
+const nextMonth = (m) =>
+  new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 1)).toISOString().slice(0, 7);
 function prices(g) {
   const budget = current(g),
     lines = budget ? effective(g, budget) : [];
   return { budget, lines };
 }
-function price(g, r, lines, record) {
-  const line = lines.find(
+const budgetLine = (lines, wbsCode, item) =>
+  lines.find(
     (l) =>
-      l.wbs_code === r.wbsCode &&
+      l.wbs_code === wbsCode &&
       [l.resource, l.item_id].some(
-        (v) => v && v.toLowerCase() === r.item.toLowerCase(),
+        (v) => v && v.toLowerCase() === item.toLowerCase(),
       ),
   );
+// What the sent and approved plans of each month take from the budget. The
+// budget gate knows orders and costs only, so an approved plan is counted here
+// until its orders reach the ledger. An order posted after the approval uses up
+// the earliest approved month first and is then counted by the gate alone.
+function planned(g, scheduleId, lines) {
+  const key = (wbsCode, item) =>
+    JSON.stringify([
+      wbsCode,
+      budgetLine(lines, wbsCode, item)?.id || item.toLowerCase(),
+    ]);
+  const months = new Map();
+  for (const p of rows(g, "material_plans").filter((p) =>
+    ["APPROVED", "SUBMITTED"].includes(p.state),
+  )) {
+    // A newer schedule may plan a month again. Count one plan for each month.
+    const rank = (x) => [
+      +(x.state === "APPROVED"),
+      +(x.schedule_id === scheduleId),
+      x.updated_at,
+    ];
+    const old = months.get(p.month),
+      i = old ? rank(p).findIndex((v, n) => v !== rank(old)[n]) : 0;
+    if (!old || (i >= 0 && rank(p)[i] > rank(old)[i])) months.set(p.month, p);
+  }
+  const plans = new Map([...months.values()].map((p) => [p.id, p]));
+  const list = rows(g, "material_lines")
+    .filter((l) => plans.has(l.plan_id))
+    .map((l) => {
+      const p = plans.get(l.plan_id);
+      return {
+        month: p.month,
+        approved: p.state === "APPROVED",
+        at: p.updated_at,
+        key: key(l.wbs_code, l.item),
+        unit: l.unit,
+        quantity: l.quantity_milli,
+        amount: l.amount_paise,
+        open: l.quantity_milli,
+      };
+    })
+    .sort((a, b) => a.month.localeCompare(b.month));
+  if (list.some((l) => l.approved))
+    for (const e of entries(g)) {
+      // A cost against an order moves the same quantity. It adds nothing new.
+      if (e.consumes || !e.item || !e.quantity_milli) continue;
+      const code = key(e.wbs_code, e.item);
+      let left = e.quantity_milli;
+      for (const l of list)
+        if (l.approved && l.key === code && l.at <= e.created_at) {
+          const used = Math.min(left, l.open);
+          l.open -= used;
+          left -= used;
+        }
+    }
+  return (r, months) => {
+    const others = list.filter(
+      (l) =>
+        l.key === key(r.wbsCode, r.item) &&
+        l.unit === r.unit &&
+        !months.includes(l.month),
+    );
+    const sum = (approved, value) =>
+      others
+        .filter((l) => l.approved === approved)
+        .reduce((n, l) => n + value(l), 0);
+    return {
+      plannedMilli: sum(true, (l) => l.open),
+      plannedPaise: sum(true, (l) =>
+        Math.round((l.amount * l.open) / l.quantity),
+      ),
+      waitingMilli: sum(false, (l) => l.quantity),
+    };
+  };
+}
+const none = { plannedMilli: 0, plannedPaise: 0, waitingMilli: 0 };
+function price(g, r, lines, record, others = none) {
+  const line = budgetLine(lines, r.wbsCode, r.item);
   const rate = line?.rate_paise || 0;
   check(
     Number.isSafeInteger(r.quantityMilli * rate) &&
@@ -34,14 +113,17 @@ function price(g, r, lines, record) {
       stage: "PLAN",
       item: r.item,
       wbsCode: r.wbsCode,
-      quantityMilli: r.quantityMilli + r.reservedMilli,
-      amountPaise,
+      quantityMilli: r.quantityMilli + r.reservedMilli + others.plannedMilli,
+      amountPaise: amountPaise + others.plannedPaise,
     },
     false,
     record,
   );
-  result.quantityLeft -= r.reservedMilli;
+  result.quantityLeft -= r.reservedMilli + others.plannedMilli;
+  result.balance -= others.plannedPaise;
   result.requestedQty = r.quantityMilli;
+  result.amountPaise = amountPaise;
+  Object.assign(result, others);
   return { ...r, rate, amountPaise, gate: result };
 }
 export function resource(g, id, b, seed = false) {
@@ -77,12 +159,30 @@ export function resource(g, id, b, seed = false) {
   );
   const old = existing.find((r) => r.item === item && r.kind === kind);
   const reservedMilli = seed ? b.reservedMilli || 0 : old?.reserved_milli || 0;
-  const line = price(
-    g,
-    { kind, item, quantityMilli, unit, wbsCode: a.wbs_code, reservedMilli },
-    prices(g).lines,
-    !seed && !b.preview,
-  );
+  const budget = prices(g).lines,
+    request = {
+      kind,
+      item,
+      quantityMilli,
+      unit,
+      wbsCode: a.wbs_code,
+      reservedMilli,
+    };
+  // The months this task delivers in already hold its own quantity.
+  const months = [];
+  if (deliveryMonth) months.push(deliveryMonth);
+  else
+    for (
+      let m = a.starts.slice(0, 7);
+      m <= a.finish.slice(0, 7);
+      m = nextMonth(m)
+    )
+      months.push(m);
+  const others =
+    kind === "Material" && !seed
+      ? planned(g, a.schedule_id, budget)(request, months)
+      : none;
+  const line = price(g, request, budget, !seed && !b.preview, others);
   if (kind === "Material" && !seed) {
     const tasks = new Map(
       rows(g, "activities")
@@ -113,8 +213,9 @@ export function resource(g, id, b, seed = false) {
             ...peers.map((r) => r.reserved_milli),
           ),
         },
-        prices(g).lines,
+        budget,
         false,
+        others,
       ).gate;
   }
   if (b.preview) return line;
@@ -202,9 +303,18 @@ export function loading(g, id, record = false) {
       t = next;
     }
   }
+  const taken = planned(g, id, lines);
   const data = [...groups.values()]
     .filter((r) => r.quantityMilli)
-    .map((r) => price(g, r, lines, record && r.month === record));
+    .map((r) =>
+      price(
+        g,
+        r,
+        lines,
+        record && r.month === record,
+        r.kind === "Material" ? taken(r, [r.month]) : none,
+      ),
+    );
   const phases = budget
     ? g.s.all(
         "SELECT month,cost_paise FROM bud_phases WHERE company_id=? AND project_id=? AND budget_id=? AND deleted_at IS NULL",
@@ -365,20 +475,20 @@ export function materialResolver(deps) {
         const now = live.rows.filter(
           (r) => r.kind === "Material" && r.month === p.month,
         );
+        const over = now.find((r) => r.gate.blocked);
+        check(!over, 409, over?.gate.result);
         check(
           g.s.find("plan_documents", p.schedule_id).state === "APPROVED" &&
             live.budgetId === p.budget_id &&
             now.length === lines.length &&
-            now.every(
-              (r) =>
-                !r.gate.blocked &&
-                lines.some(
-                  (l) =>
-                    l.wbs_code === r.wbsCode &&
-                    l.item === r.item &&
-                    l.quantity_milli === r.quantityMilli &&
-                    l.amount_paise === r.amountPaise,
-                ),
+            now.every((r) =>
+              lines.some(
+                (l) =>
+                  l.wbs_code === r.wbsCode &&
+                  l.item === r.item &&
+                  l.quantity_milli === r.quantityMilli &&
+                  l.amount_paise === r.amountPaise,
+              ),
             ),
           409,
           "Schedule or budget changed",

@@ -60,7 +60,7 @@ export function sample(company, person, projects, project, designations) {
   });
 }
 export function display(value, type) {
-  if (value == null) return "";
+  if (value == null || value === "") return "";
   if (type === "date")
     return new Date(value)
       .toLocaleDateString("en-GB", {

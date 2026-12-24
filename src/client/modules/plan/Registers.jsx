@@ -74,29 +74,41 @@ function DelayForm({ row = null, run }) {
 function Tia({ g, run }) {
   const t = usePlanText();
   const [preview, show] = useState(null),
+    [asked, ask] = useState(null),
+    [chosen, pick] = useState(g.rows[0]?.id),
     [steps, set] = useState(1);
+  const delay = g.rows.find((d) => d.id === chosen) || g.rows[0],
+    saved = delay?.payload.analysis;
+  const canSave =
+    ["DRAFT", "RETURNED"].includes(delay?.state) ||
+    (delay?.state === "APPROVED" && !saved);
   return (
     <form
       className="panel padBox stack"
       onChange={() => show(null)}
       onSubmit={async (e) => {
         const b = values(e);
-        show(
-          await run("tia/preview", {
-            id: b.delay,
-            activityId: b.activity,
-            fragnet: Array.from({ length: steps }, (_, i) => ({
-              title: b["name" + i],
-              days: Number(b["days" + i]),
-            })),
-          }),
-        );
+        const request = {
+          id: b.delay,
+          activityId: b.activity,
+          fragnet: Array.from({ length: steps }, (_, i) => ({
+            title: b["name" + i],
+            days: Number(b["days" + i]),
+          })),
+        };
+        ask(request);
+        show(await run("tia/preview", request));
       }}
     >
       <div className="fields">
         <label>
           {t("Delay")}
-          <select name="delay" required>
+          <select
+            name="delay"
+            required
+            value={delay?.id}
+            onChange={(e) => pick(e.target.value)}
+          >
             {g.rows.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.reference} · {d.title}
@@ -115,6 +127,21 @@ function Tia({ g, run }) {
           </select>
         </label>
       </div>
+      {delay && (
+        <p>
+          {saved
+            ? t("Saved analysis") +
+              ": " +
+              day(saved.before) +
+              " → " +
+              day(saved.after) +
+              " · " +
+              saved.impact +
+              " " +
+              t("days")
+            : t("Not analysed")}
+        </p>
+      )}
       <h3>{t("Fragnet · linked steps")}</h3>
       {Array.from({ length: steps }, (_, i) => (
         <div className="planPair" key={i}>
@@ -156,7 +183,21 @@ function Tia({ g, run }) {
             {t("Remove last")}
           </button>
         )}
-        <button className="primary">{t("Preview impact")}</button>
+        <button className={preview && canSave ? "" : "primary"}>
+          {t("Preview impact")}
+        </button>
+        {preview && canSave && (
+          <button
+            type="button"
+            className="primary"
+            onClick={async () => {
+              if (await run("tia/save", { ...asked, version: delay.version }))
+                show(null);
+            }}
+          >
+            {t("Save with the delay")}
+          </button>
+        )}
       </div>
       {preview && (
         <dl className="planFacts">
@@ -297,7 +338,8 @@ function Calendar({ g, run, r = null }) {
 }
 import { Finance } from "./Baselines";
 export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
-  const [open, pick] = useState("");
+  const [open, pick] = useState(""),
+    [all, include] = useState(false);
   if (path === "calendars")
     return (
       <>
@@ -313,13 +355,24 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
       </>
     );
   if (path === "tia") return <Tia {...{ g, run }} />;
-  if (path === "delay-summary")
+  if (path === "delay-summary") {
+    const f = all ? g : g.approved;
     return (
       <>
+        {!!g.leftOut && (
+          <label className="tick">
+            <input
+              type="checkbox"
+              checked={all}
+              onChange={(e) => include(e.target.checked)}
+            />
+            {t("Include not approved")} ({g.leftOut})
+          </label>
+        )}
         <dl className="planFacts panel">
           {[
-            ["Total days", g.days],
-            ["Impact days", g.impact],
+            ["Total days", f.days],
+            ["Impact days", f.impact],
             ["Claim value", "—"],
           ].map(([label, value]) => (
             <div key={label}>
@@ -343,7 +396,7 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {g[key].map((r) => (
+                  {f[key].map((r) => (
                     <tr key={r.name}>
                       <th>{t(r.name)}</th>
                       <td>{r.days}</td>
@@ -357,6 +410,7 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
         </div>
       </>
     );
+  }
   return (
     <>
       {g.manage && <DelayForm run={run} />}

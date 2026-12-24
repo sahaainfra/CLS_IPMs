@@ -107,7 +107,7 @@ const catalog = [
     "delays",
     "Delay register",
     "delays",
-    "reference title from to cause days impactDays",
+    "reference title from to cause days impactDays status",
     "delay.view",
     "delay",
   ],
@@ -123,7 +123,7 @@ const catalog = [
     "tia",
     "Time impact analysis",
     "tia",
-    "reference title from to before after impactDays",
+    "reference title from to before after impactDays analysis",
     "delay.analyse",
     "delay",
   ],
@@ -131,7 +131,7 @@ const catalog = [
     "claim",
     "EOT claim pack",
     "delays",
-    "reference title impactDays before after caption photo",
+    "reference title impactDays before after analysis caption photo",
     "delay.view",
     "delay",
   ],
@@ -274,6 +274,11 @@ export function planReport(deps, actor, key, q) {
     doc,
     docType;
   const thumbnails = {};
+  const papers = ["claim", "delay-summary"].includes(key),
+    includeOpen = papers && q.includeOpen === "1";
+  check(!q.includeOpen || q.includeOpen === "1", 422, "Check the option");
+  let open = false,
+    leftOut = 0;
   function thumb(f) {
     if (f.thumbnailUrl) {
       thumbnails[f.id] = f.thumbnailUrl;
@@ -475,16 +480,36 @@ export function planReport(deps, actor, key, q) {
       .map((d) => ({
         ...d,
         ...d.payload,
-        before: offset(schedule.finish_date, -d.payload.impactDays),
-        after: schedule.finish_date,
+        status: d.label,
+        before: d.payload.analysis?.before,
+        after: d.payload.analysis?.after,
+        analysis: d.payload.analysis
+          ? "Analysed: " + d.payload.analysis.impact + " days"
+          : "Not analysed",
       }));
+    if (["claim", "tia"].includes(key) && q.delayId)
+      data = data.filter((d) => d.id === q.delayId);
+    if (papers && !includeOpen) {
+      const approved = data.filter((d) => d.state === "APPROVED");
+      leftOut = data.length - approved.length;
+      data = approved;
+    }
+    open = data.some((d) => d.state !== "APPROVED");
     if (key === "delay-summary")
-      data = [...new Set(data.map((d) => d.cause))].map((cause) =>
+      data = [
+        ...new Map(
+          data.map((d) => [
+            JSON.stringify([d.cause, d.status]),
+            [d.cause, d.status],
+          ]),
+        ).values(),
+      ].map(([cause, status]) =>
         data
-          .filter((d) => d.cause === cause)
+          .filter((d) => d.cause === cause && d.status === status)
           .reduce(
             (x, d) => ({
               cause,
+              status,
               days: x.days + d.days,
               impactDays: x.impactDays + d.impactDays,
             }),
@@ -492,14 +517,18 @@ export function planReport(deps, actor, key, q) {
           ),
       );
     if (["claim", "tia"].includes(key)) {
-      if (q.delayId) data = data.filter((d) => d.id === q.delayId);
       if (data.length === 1) doc = data[0];
       if (key === "claim")
-        data = data.flatMap((d) =>
-          files(deps)
-            .listFiles(actor, "plan_documents", d.id)
-            .map((f) => ({ ...d, caption: f.caption, photo: thumb(f) })),
-        );
+        data = data.flatMap((d) => {
+          const proofs = files(deps).listFiles(actor, "plan_documents", d.id);
+          return proofs.length
+            ? proofs.map((f) => ({
+                ...d,
+                caption: f.caption,
+                photo: thumb(f),
+              }))
+            : { ...d, caption: "No photo or file" };
+        });
     }
   } else if (key === "weekly") {
     data = data.filter((d) =>
@@ -524,7 +553,9 @@ export function planReport(deps, actor, key, q) {
           .join(", "),
       }));
   else data = data.filter((d) => inRange(d.starts || d.due, d.finish || d.due));
-  const columns = r.fields.split(" ").map((k) => ({
+  const fields = r.fields.split(" ");
+  if (includeOpen) fields.push("status");
+  const columns = fields.map((k) => ({
     key: k,
     label: k
       .replace(/Paise$/, "")
@@ -542,6 +573,11 @@ export function planReport(deps, actor, key, q) {
   for (const c of columns)
     if (money.has(c.key) || ["days", "impactDays", "total"].includes(c.key))
       totals[c.key] = list.reduce((n, l) => n + (l[c.key] || 0), 0);
+  // The claim pack repeats a delay for each photo. Its days count once.
+  if (key === "claim")
+    totals.impactDays = [
+      ...new Map(data.map((d) => [d.id, d.impactDays])).values(),
+    ].reduce((n, v) => n + v, 0);
   docType = doc && "PLAN_" + doc.kind;
   const single =
     doc && doc.state !== "DRAFT" ? { docType, docId: doc.id } : undefined;
@@ -550,9 +586,17 @@ export function planReport(deps, actor, key, q) {
     signoff.approvedBy = signoff.approvedBy.filter(
       (s) => s.code !== "PCMGR" || doc.kind === "SCHEDULE",
     );
-  const stamp = doc && signoff?.status !== "APPROVED" ? "WAITING" : "";
+  const stamp =
+    open || (doc && signoff?.status !== "APPROVED") ? "WAITING" : "";
+  const note = leftOut
+    ? leftOut +
+      (leftOut === 1 ? " delay" : " delays") +
+      " not approved " +
+      (leftOut === 1 ? "is" : "are") +
+      " left out"
+    : "";
   const digest = createHash("sha256")
-    .update(JSON.stringify([list, totals, signoff]))
+    .update(JSON.stringify([list, totals, signoff, ...(note ? [note] : [])]))
     .digest("hex");
   return {
     key,
@@ -565,6 +609,8 @@ export function planReport(deps, actor, key, q) {
     single,
     signoff,
     stamp,
+    leftOut,
+    note,
     thumbnails,
   };
 }

@@ -611,4 +611,16 @@ export const planLabels = {
   ACCMGR: "అకౌంట్స్ మేనేజర్",
   COMMGR: "కమర్షియల్ మేనేజర్",
   "After ": "ముందు పని ",
+  "Include not approved": "ఆమోదం కానివి కూడా చేర్చండి",
+  "# delay not approved is left out": "ఆమోదం కాని # ఆలస్యం ఇందులో లేదు",
+  "# delays not approved are left out": "ఆమోదం కాని # ఆలస్యాలు ఇందులో లేవు",
+  "No photo or file": "ఫోటో లేదా ఫైల్ లేదు",
+  "Not analysed": "విశ్లేషించలేదు",
+  Analysed: "విశ్లేషించారు",
+  Analysis: "విశ్లేషణ",
+  "Saved analysis": "సేవ్ చేసిన విశ్లేషణ",
+  "Save with the delay": "ఆలస్యంతో పాటు సేవ్ చేయండి",
+  "in approved plans of other months": "ఇతర నెలల ఆమోదించిన ప్లాన్‌లలో ఉంది",
+  "waiting for approval in other months, not counted yet":
+    "ఇతర నెలల్లో ఆమోదం కోసం వేచి ఉంది, ఇంకా లెక్కించలేదు",
 };
