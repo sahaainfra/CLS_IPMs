@@ -63,7 +63,7 @@
   .rmcReconcile .rmcWeights tr {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 0 var(--section-gap) var(--section-gap);
+    padding: 0 var(--section-gap) calc(var(--section-gap) / 2);
     line-height: 1.15;
     gap: 0 var(--section-gap);
     border-bottom: 1px solid var(--line);

@@ -222,7 +222,18 @@
   .estPages .rateTable .priceValue {
     grid-row: 2;
   }
+  /* Share vertical space across columns while preserving both touch areas. */
+  .estPages .priceGrid:has(.priceEdit) {
+    grid-template-rows: auto calc(2 * var(--section-gap)) auto;
+  }
+  .estPages .priceGrid:has(.priceEdit) .priceItem {
+    grid-row: 1 / 3;
+  }
+  .estPages .priceGrid:has(.priceEdit) .priceQty {
+    grid-area: 3 / 1;
+  }
   .estPages .priceTable .priceEdit {
+    grid-area: 2 / 2 / 4;
     width: auto;
   }
   .estPages .priceTable .priceEdit .chips {
