@@ -145,7 +145,7 @@ export default function MachineRates({ actor, scope, go, hasPath }) {
         back={() => go("/plant/owning-cost", "All", "", scope)}
       />
       {month && (
-        <div className="plantRateFilters panel padBox">
+        <div className="plantRateFilters machineRateFilters panel padBox">
           <label>
             {t("Period")}
             <select

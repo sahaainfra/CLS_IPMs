@@ -365,6 +365,17 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: var(--section-gap);
 }
+.machineRateFilters {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 767px) {
+  .machineRateFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .machineRateFilters > label:first-child {
+    grid-column: 1 / -1;
+  }
+}
 .plantSplit > .detail {
   align-self: start;
 }
