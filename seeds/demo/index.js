@@ -22,7 +22,7 @@ export function seedDemo(db, config) {
       NODE_ENV: config.mode,
       ERP_DEMO_SEED: String(config.demo),
       DEMO_PASSWORD: config.password,
-    },config.fileRoot,config.baselineOnly,config.skipPlanning);
+    },config.fileRoot,config.baselineOnly,config.skipPlanning,config.skipFinance);
     seedWorkflow(db, config);
     seedRevisions(db, config);
     seedHome(db, config);

@@ -1,6 +1,7 @@
 import { freshPlan, reviewPlan } from "./planning-walk.mjs";
 import { SIGN_OFF_CHAINS } from "../src/client/platform/print/printStandard.js";
 import {budgetWalk} from "./budget-walk.mjs";
+import {financeWalk} from "./finance-walk.mjs";
 import {projectWalk} from "./project-walk.mjs";
 import {estimateWalk} from "./estimate-walk.mjs";
 import { flags, isEnabled } from "../src/server/modules/core/flags.js";
@@ -65,6 +66,7 @@ async function signIn(base, user, password) {
       }
     }
     const response = await fetch(base + path, options);
+    if(process.env.SMOKE_DEBUG&&response.status!==status)console.log(await response.clone().text());
     assert.equal(
       response.status,
       status,
@@ -161,7 +163,7 @@ async function rmcWalk(base,config){
  await site("est/register"+scope,undefined,{status:403});
  await estimateWalk(login);
 }
-async function payWalk(base, config) {
+async function payWalk(base, config, mail, db) {
   const login = (user) => signIn(base, user, config.password);
   const maker = await login("swathi.g"),
     hr = await login("suresh.k"),
@@ -208,7 +210,13 @@ async function payWalk(base, config) {
   assert.equal(signedIds.size, 20);
   const auditor = await login("sridhar.v");
   const journal = await auditor("core/report-downloads?projectId=" + projectId);
-  assert.equal(journal.filter((entry) => signedIds.has(entry.id)).length, 20);
+  // The administrator may not see salaries, so the journal leaves them out.
+  assert.equal(journal.filter((entry) => signedIds.has(entry.id)).length, 0);
+  const stored = db
+    .prepare("SELECT id FROM core_report_signoffs WHERE project_id=?")
+    .all(projectId)
+    .filter((entry) => signedIds.has(entry.id));
+  assert.equal(stored.length, 20);
   await maker("core/report-downloads", undefined, { status: 403 });
   console.log(
     "PASS 10 payroll statements in both formats and 20 download records",
@@ -245,7 +253,7 @@ async function machineryWalk(login) {
  assert.ok((await maker("plant/machine-rates"+scope+"&month=2026-11")).rows.length);
  assert.equal((await maker("plant/hire-bills/preview",{projectId:"NH44-B",month:"2026-12"})).rows[0].totalPaise,2448500);
  const menu=await maker("plant/reports"+period);
- assert.equal(menu.reports.length,17);
+ assert.equal(menu.reports.length,19);
  for(const {key} of menu.reports){
  const r=await maker("plant/reports/"+key+period);
  assert.equal(r.rows.length,r.totals.count);
@@ -261,7 +269,7 @@ async function machineryWalk(login) {
  await reviewer("workflow/tasks/"+task.taskId+"/act",{action:"approve"});
  }
  assert.equal((await maker("plant/equipment/"+record.id)).code,record.assetCode);
- console.log("PASS Machinery tiles, scoped fleet, service, fuel, rates, rent, 17 reports and approved machine");
+ console.log("PASS Machinery tiles, scoped fleet, service, fuel, rates, rent, 19 reports and approved machine");
 }
 async function mdmWalk(login, steward, auditor) {
   const projectId = "LVR-A",
@@ -902,13 +910,14 @@ async function run(scenario) {
     migrateUp(db);
     if (scenario === budget) config.baselineOnly = true;
     if (scenario === planningStart) config.skipPlanning=true;
+    if (scenario === finance) config.skipFinance=true;
     seedDemo(db, config);
     if (!config.baselineOnly) assert.equal(seedDemo(db, config), 0);
     for (const flag of flags.filter(
       (f) =>
         f.startsWith("ff.core.") ||
         f.startsWith("ff.iam.") ||
-        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est.") || f.startsWith("ff.proj.") || f.startsWith("ff.bud.") || f.startsWith("ff.plan."),
+        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est.") || f.startsWith("ff.proj.") || f.startsWith("ff.bud.") || f.startsWith("ff.plan.") || f.startsWith("ff.fin."),
     )) {
       for (const mode of ["development", "test"]) {
         assert.ok(isEnabled(db, flag, mode), flag);
@@ -935,12 +944,15 @@ async function planningReview(base,config){await reviewPlan(user=>signIn(base,us
 async function budget(base, config, mail, db) {
   await budgetWalk(user => signIn(base, user, config.password), db, config);
 }
+async function finance(base,config){await financeWalk(user=>signIn(base,user,config.password))}
 async function projects(base,config){await projectWalk(user=>signIn(base,user,config.password))}
+const only = process.argv.includes("--finance");
 // Frame recovery changes the passwords used in the other scenarios.
 try {
-  if (!process.argv.includes("--budget")) {await run(planningStart);await run(planningReview)}
-  if (!process.argv.includes("--planning")) await run(budget);
-  if (!process.argv.includes("--budget") && !process.argv.includes("--planning")) {
+  if (only || process.argv.length === 2) await run(finance);
+  if (!only && !process.argv.includes("--budget")) {await run(planningStart);await run(planningReview)}
+  if (!only && !process.argv.includes("--planning")) await run(budget);
+  if (!only && !process.argv.includes("--budget") && !process.argv.includes("--planning")) {
     await run(projects);
     await run(rmcWalk);
     await run(payWalk);

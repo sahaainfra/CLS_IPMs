@@ -452,7 +452,7 @@ import {seedMdmRows} from "./mdm.js";
 import {seedPlantRows} from "./plant.js";
 export {seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows};
 export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows,seedCoordination,seedProjSetupRows,seedProjBillingRows,seedProjectReports,seedBudRows,seedPlanRows,seedFinSetupRows];
-export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false) {
+export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");
   if (!config.password?.trim())
@@ -493,7 +493,7 @@ export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselin
     }
     for (const seed of moduleRows) {
       if(skipPlanning && seed===seedPlanRows)break;
-      seed(db, { ...config, fileRoot: fileRoot ?? config.fileRoot, baselineOnly });
+      seed(db, { ...config, fileRoot: fileRoot ?? config.fileRoot, baselineOnly, skipFinance });
       if (baselineOnly && seed === seedBudRows) break;
     }
     return count() - before;
