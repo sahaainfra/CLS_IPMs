@@ -580,6 +580,14 @@ dialog.planHome {
   .planPages .ganttRow:has(.planTrack, .diamondTrack) {
     grid-template-columns: minmax(0, 12fr) minmax(0, 3fr) 7.5rem;
   }
+  /* Dates and float share the line below the title in both languages. */
+  .planPages .ganttText > strong {
+    flex: 1 0 100%;
+  }
+  .planPages .ganttText > small {
+    flex: none;
+    order: 0;
+  }
   .planPages .planFacts dd {
     font-size: var(--detail-size);
     white-space: nowrap;
@@ -633,6 +641,11 @@ dialog.planHome {
   }
   .frame .content .weekTools > :is(select, input) {
     flex: 1 1 40%;
+  }
+  /* A long project line keeps its width and the revision goes below it. */
+  .planHead:has(> .status:last-child) {
+    flex-wrap: wrap;
+    row-gap: 0;
   }
   .planPages .planHead > h2,
   .planPages .materialGrid h2 {
