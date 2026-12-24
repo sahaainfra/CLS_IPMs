@@ -3,13 +3,20 @@ import { lazy, Suspense } from "react";
 const Turnaround = lazy(() =>
   import("../updates/Dashboard").then((m) => ({ default: m.Turnaround })),
 );
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { visitPath } from "../../../shared/serviceVisits";
 import { ApprovalProtocol } from "../../platform/workdesk";
 import { useWorkflow } from "../../platform/workdesk/ApprovalProtocol";
 import { workflowPage } from "./index";
 import { translate, displayTime } from "./labels";
 export function Approvals({ route, language, go, items = null }) {
   const t = translate(language);
+  // A service visit is decided on its own page, beside the photos.
+  const visit = route.id && route.q?.startsWith("PLANT_SERVICE_");
+  useEffect(() => {
+    if (visit) go(visitPath, "All", route.id, route.project, {}, true);
+  }, [visit, route.id]);
+  if (visit) return <span role="status">{t("loading")}</span>;
   if (route.id && route.q)
     return (
       <>

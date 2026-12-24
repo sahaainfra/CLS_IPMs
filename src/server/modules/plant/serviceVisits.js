@@ -37,8 +37,7 @@ const table = "plant_service_visits",
   costs = "plant.fleet.costs";
 const needed = { BEFORE: "before", AFTER: "after", REPORT: "report" };
 const istDay = (at) =>
-  at &&
-  new Date(at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  at && new Date(at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const enabled = (deps, a) =>
   isEnabled(deps.db, visitFlag, deps.config.mode, a.companyId);
 export function visitScope(deps, a, projectId, permission = visitView) {
@@ -836,7 +835,8 @@ function waitingKey(s, v) {
 function waitingWith(deps, a, s, v) {
   const key = waitingKey(s, v);
   if (!key) return null;
-  if (key === "RECORDER") return { key, step: waitingFor[key], names: [v.maker] };
+  if (key === "RECORDER")
+    return { key, step: waitingFor[key], names: [v.maker] };
   if (key === "OPERATOR")
     return { key, step: waitingFor[key], names: operatorStep(s, v).names };
   const id = key === "CALL" ? v.call_instance : v.certificate_instance,
@@ -877,7 +877,9 @@ export function listVisits(deps, a, q) {
     waiting = one("waiting", waitingFor),
     { machineId = "", search = "", page = "1", size = "50" } = q;
   check(
-    [machineId, search].every((x) => typeof x === "string" && x.length <= 250) &&
+    [machineId, search].every(
+      (x) => typeof x === "string" && x.length <= 250,
+    ) &&
       /^[1-9]\d{0,5}$/.test(page) &&
       /^[1-9]\d?$|^100$/.test(size),
     422,

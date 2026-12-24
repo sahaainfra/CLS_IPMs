@@ -60,7 +60,7 @@ export async function flushFiles(actor, send) {
   if (!navigator.onLine) return;
   const items = await pendingFiles(actor);
   for (const item of items.sort((a, b) =>
-    (a.punch?.phoneTime || a.rmc?.body.at || "").localeCompare(b.punch?.phoneTime || b.rmc?.body.at || "") || (a.rmc?.body.version||0)-(b.rmc?.body.version||0),
+    (a.punch?.phoneTime || a.rmc?.body.at || a.visit?.at || "").localeCompare(b.punch?.phoneTime || b.rmc?.body.at || b.visit?.at || "") || (a.rmc?.body.version||0)-(b.rmc?.body.version||0),
   )) {
     if (!item.blocked) await syncItem(item, send).catch(() => {});
   }

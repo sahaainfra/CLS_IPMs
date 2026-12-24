@@ -4,6 +4,7 @@ import {
   usePhone,
 } from "../../platform/workdesk/PageHeader";
 import { Plus, Search } from "lucide-react";
+import { StartVisit } from "./ServiceVisits";
 import { Master } from "./Master";
 import { PlanForm, Bill } from "./Plans";
 import { MachineBadge } from "../../platform/design/MachineBadge";
@@ -187,6 +188,16 @@ function Detail({
         actor.permissions.includes("core.file.attach") && (
           <Bill {...{ actor, t, r }} />
         )}
+      {r.kind === "job-cards" &&
+        !preview &&
+        StartVisit({
+          actor,
+          go,
+          project: r.projectId,
+          machine: r.machineId,
+          link: "job:" + r.id,
+          fault: r.note,
+        })}
       {r.rent && <RentFacts q={r.rent} t={t} />}
       {r.kind === "logs" && !preview && (
         <ShiftHistory row={r} t={t} actor={actor} refresh={refresh} />

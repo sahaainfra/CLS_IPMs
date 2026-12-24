@@ -1,3 +1,4 @@
+import { StartVisit } from "./ServiceVisits";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -166,6 +167,15 @@ export default function Register({ actor, scope, route, go, follow, hasPath }) {
               {t("Equipment 360")}
             </button>
           )}
+          {data.kind === "repair" &&
+            StartVisit({
+              actor,
+              go,
+              project: data.projectId,
+              machine: data.machineId,
+              link: "repair:" + data.id,
+              fault: data.reference,
+            })}
           {data.related.map(row)}
         </article>
       ) : (

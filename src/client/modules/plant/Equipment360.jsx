@@ -1,5 +1,6 @@
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { ServicePlans } from "./Plans";
+import { MachineVisits, StartVisit } from "./ServiceVisits";
 import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
@@ -310,6 +311,7 @@ function Panel({
     return (
       <>
         <ServicePlans {...{ actor, machine, t, go }} />
+        <MachineVisits {...{ actor, go }} machine={machine} />
         {data.rows.map((r, i) => (
           <article key={i} className="panel padBox">
             {r.title} · {t(r.state)}
@@ -380,6 +382,9 @@ export default function Equipment360({ actor, route, go, t, machine: asset }) {
         title={t("Equipment 360")}
         parent={t("Machine Master")}
         back={() => go(route.path, "All", "", scope)}
+        primary={
+          machine && StartVisit({ actor, go, project: scope, machine: asset.id })
+        }
       />
       {error || tag.error ? (
         <>

@@ -361,6 +361,9 @@ const te = {
   ...Object.fromEntries(
     [...operations, ...fleetPages].map((p) => [p.label, p.te]),
   ),
+  "Service engineer": "సర్వీస్ ఇంజనీర్",
+  "Service engineer visits": "సర్వీస్ ఇంజనీర్ సందర్శనలు",
+  AMC: "ఏఎంసీ",
   "Log a shift": "షిఫ్ట్ నమోదు",
   "Site details": "సైట్ వివరాలు",
   Project: "ప్రాజెక్టు",

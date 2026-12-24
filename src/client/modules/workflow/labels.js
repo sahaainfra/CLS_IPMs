@@ -3,6 +3,7 @@ const labels = {
   deputy: ["Deputy", "ప్రత్యామ్నాయ వ్యక్తి"],
   limit: ["Amount limit", "మొత్తం పరిమితి"],
   effective: ["Effective from", "అమలు తేదీ"],
+  PMSUP: ["Plant and Machinery Supervisor", "యంత్రాల సూపర్వైజర్"],
   SYSADM: ["System Administrator", "సిస్టమ్ నిర్వాహకులు"],
   ITADM: ["IT Administrator", "ఐటీ నిర్వాహకులు"],
   tasks: ["Tasks", "పనులు"],

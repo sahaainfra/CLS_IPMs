@@ -2,6 +2,7 @@ import { fleetPage } from "../../../shared/fleet";
 import { api } from "../../platform/api/client";
 import {
   enqueue,
+  pendingFiles,
   ownerKey,
   discard,
   syncItem,
@@ -134,3 +135,31 @@ export async function savePaper(actor, id, body, attachment, extraPages = []) {
     throw e;
   }
 }
+
+// Every save and photo of a visit waits in the shared queue. They leave in the
+// order they were made, so a photo never arrives before its visit.
+export async function sendVisit(actor, visit, attachment = null) {
+  const item = {
+    key: crypto.randomUUID(),
+    owner: ownerKey(actor),
+    visit: { ...visit, at: new Date().toISOString() },
+    ...(attachment ? { file: attachment.file, facts: attachment.facts } : {}),
+  };
+  await enqueue(item);
+  const earlier = (await visitQueue(actor, visit.id)).filter(
+    (i) => i.key !== item.key && !i.blocked && i.visit.at <= item.visit.at,
+  );
+  for (const before of earlier)
+    if ((await syncItem(before, sendFile)).queued) return { queued: true };
+  try {
+    return await syncItem(item, sendFile);
+  } catch (e) {
+    // The page is still open with the entry, so it can be corrected there.
+    await discard(item);
+    throw e;
+  }
+}
+export const visitQueue = async (actor, id) =>
+  (await pendingFiles(actor))
+    .filter((i) => i.visit?.id === id)
+    .sort((a, b) => a.visit.at.localeCompare(b.visit.at));

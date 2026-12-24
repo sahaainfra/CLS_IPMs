@@ -15,8 +15,11 @@ import {
   X,
 } from "lucide-react";
 
-export function usePhone() {
-  const query = useMemo(() => matchMedia("(max-width: 767px)"), []);
+export function usePhone(width = 767) {
+  const query = useMemo(
+    () => matchMedia("(max-width: " + width + "px)"),
+    [width],
+  );
   return useSyncExternalStore(
     (notify) => {
       query.addEventListener("change", notify);
