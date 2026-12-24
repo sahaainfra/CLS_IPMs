@@ -420,7 +420,7 @@ export function procHome(deps, actor, projectId = "all", launch = false) {
             "Sent back",
             "Late",
           ].map((key) => ({
-            key,
+            key: key.toLowerCase(),
             count: work.filter((r) => key === "All" || r.status === key).length,
           })),
           work,

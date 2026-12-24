@@ -17,3 +17,24 @@
 .procCheck td .status {
   white-space: nowrap;
 }
+.frame .content .procHome .setupHome > .stats {
+  align-items: stretch;
+}
+.frame .content .procHome .setupHome > .stats button {
+  align-content: start;
+  align-self: stretch;
+  height: auto;
+}
+.procRelease {
+  margin: 0;
+}
+/* All eight figures in one strip. */
+@media (min-width: 1024px) {
+  .frame .content .procHome .setupHome > .stats {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .frame .content .procHome .setupHome > .stats button {
+    min-width: 0;
+  }
+}

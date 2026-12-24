@@ -2,6 +2,7 @@ import { useState } from "react";
 import { indentsPath } from "../../../shared/procurement";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { BudgetCompare } from "../../platform/workdesk/BudgetCompare";
+import { shortMoney } from "../../platform/workdesk/HomeWidgets";
 import { ScopedHome } from "../../platform/workdesk/ScopedHome";
 import { WhenVisible } from "../../platform/workdesk/WhenVisible";
 import { HeadChart } from "../fin/setup/HeadChart";
@@ -76,6 +77,8 @@ export default function ProcHomePage(props) {
                   ]),
                 }}
                 projects={data.projects}
+                money={shortMoney}
+                empty="No approved orders or plans in these months"
                 t={t}
               />
             ),

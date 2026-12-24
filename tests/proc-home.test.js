@@ -174,12 +174,12 @@ test("every tile counts its own rows in the chosen projects", () => {
   assert.deepEqual(
     Object.fromEntries(both.chips.map((c) => [c.key, c.count])),
     {
-      All: 5,
-      Blocked: 3,
-      "Waiting with me": 0,
-      Waiting: 1,
-      "Sent back": 0,
-      Late: 1,
+      all: 5,
+      blocked: 3,
+      "waiting with me": 0,
+      waiting: 1,
+      "sent back": 0,
+      late: 1,
     },
   );
 });
@@ -261,6 +261,8 @@ test("the month close of Procurement waits for decisions and tells the superior"
     ["CS-0021", "HO-0021"],
   );
   assert.deepEqual(pending["proc.deliveries"].checks.lines, []);
+  const block = of("rajesh.b", bridge).standard.close;
+  assert.equal(block.lines.length > 0, true);
   const late = close("2027-01-06").find((r) => r.code === "proc.orders");
   assert.equal(late.state, "Late");
   assert.ok(late.alerts.some((a) => a.stage === "Superior"));

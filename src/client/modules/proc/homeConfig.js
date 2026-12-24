@@ -9,7 +9,8 @@ export const rowToItem = (row, t = (k) => k) => ({
   title: t(row.title),
   meta: [
     row.reference,
-    row.vendor,
+    // A late delivery already names the vendor who owes it.
+    row.vendor === row.owner ? "" : row.vendor,
     row.amountPaise == null ? "" : cash(row.amountPaise),
   ]
     .filter(Boolean)

@@ -27,6 +27,8 @@ export const procLabels = {
   "Waiting for Director": "డైరెక్టర్ కోసం వేచి ఉంది",
   "Waiting for Procurement Manager": "కొనుగోలు మేనేజర్ కోసం వేచి ఉంది",
   "Approved orders and planned purchases": "ఆమోదించిన ఆర్డర్లు, ప్రణాళికలోని కొనుగోళ్లు",
+  "No approved orders or plans in these months":
+    "ఈ నెలల్లో ఆమోదించిన ఆర్డర్లు, ప్రణాళికలు లేవు",
   "Late delivery": "ఆలస్యమైన సరుకు",
   Check: "తనిఖీ",
   Approve: "ఆమోదం",
