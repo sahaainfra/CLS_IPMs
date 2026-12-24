@@ -15,6 +15,11 @@ export const mdm = {
     "mdm_label_settings",
     "mdm_tax_terms",
     "mdm_item_specs",
+    "mdm_tds_sections",
+    "mdm_currencies",
+    "mdm_exchange_rates",
+    "mdm_banks",
+    "mdm_payment_terms",
   ],
   mount,
 };

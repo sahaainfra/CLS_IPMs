@@ -13,9 +13,9 @@ test("Budget dashboard uses approved costs and keeps pending revisions separate"
     pm = await login("ramesh.p");
   const home = async (id, who = get) => who("bud/home?projectId=" + id);
   for (const [code, values, pct] of [
-    ["all", [276120, 208300, 27950, 2], 11.94],
+    ["all", [276120, 208300, 27950, 3], 11.94],
     ["LVR-A", [174640, 131400, 18040, 1], 12.19],
-    ["NH44-B", [101480, 76900, 9910, 1], 11.52],
+    ["NH44-B", [101480, 76900, 9910, 2], 11.52],
   ]) {
     const h = await home(code);
     assert.deepEqual(
@@ -31,7 +31,7 @@ test("Budget dashboard uses approved costs and keeps pending revisions separate"
   const launch = (await get("ui/launchpad")).modules.find(
     (m) => m.module === "bud",
   );
-  assert.equal(launch.open, 4);
+  assert.equal(launch.open, 5);
   assert.ok(
     (await get("ui/home/needs-you")).items.some(
       (r) => r.docType === "BUD_CHANGE",
@@ -41,7 +41,7 @@ test("Budget dashboard uses approved costs and keeps pending revisions separate"
     revision = all.work.find((r) => r.reference === "BUD-0011");
   assert.deepEqual(
     all.chips.map((r) => r.count),
-    [6, 2, 2, 0],
+    [7, 3, 2, 0],
   );
   assert.equal(rowToItem(revision).step, 2);
   assert.equal(revision.protocol.waitingWith.role, "PD");
@@ -100,10 +100,12 @@ test("Budget dashboard uses approved costs and keeps pending revisions separate"
     { projectId, reasonType: "RE_ESTIMATE", reason: "Pending change" },
     409,
   );
-  await get("workflow/tasks/" + pending.protocol.taskId + "/act", "POST", {
-    action: "reject",
-    comment: "Revise the budget instead",
-  });
+  const mapped = await get("bud/budgets/BUD-0012");
+  for (const { protocol } of [pending, mapped])
+    await get("workflow/tasks/" + protocol.taskId + "/act", "POST", {
+      action: "reject",
+      comment: "Revise the budget instead",
+    });
   const d = await maker(path + "/amend", "POST", {
     reasonType: "RE_ESTIMATE",
     projectId,

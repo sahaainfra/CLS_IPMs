@@ -50,6 +50,7 @@ export const setups = [
   projectId,
   prefix,
   year: 2026,
+  closedYears: [2024, 2025],
   parameters:
     projectId === "LVR-A"
       ? [

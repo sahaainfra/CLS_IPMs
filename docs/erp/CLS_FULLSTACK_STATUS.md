@@ -52,7 +52,7 @@ Before prompt 002 none of the sixteen server module folders, the database platfo
 | ctr | no | 0 | — | — | no |
 | bud | no | 0 | — | — | no |
 | plan | no | 0 | — | — | no |
-| fin | no | 0 | — | — | no |
+| fin | yes | 15 | [9 registered tables](../../src/server/modules/fin/index.js), and 5 common masters under mdm | ff.mdm.p0605, ff.fin.p2304 and ff.fin.p2307 ON | yes |
 
 Routes count registered handlers for a seeded development instance. Demo rows mean stored SQLite records after the seed runs. In-memory UI samples alone are excluded. The two projects use the proj tables. The six setup records use core_setup_records, the six access records use iam_access_requests and the six HR dashboard records and one routine hiring request use hr_work with the roster in hr_people and daily marks in hr_attendance. Upgraded databases may retain unused setup, IAM, HR and project snapshots. Prompt 002 user snapshots may remain on upgraded databases. Authentication reads only iam_users. There are 29 demo users with 41 assignments. See [flag values](FLAGS.md) and [database changes](DB_CHANGES.md).
 

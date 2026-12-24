@@ -28,6 +28,9 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.pay.p0801 | pay |
 | ff.pay.pack59 | pay |
 | ff.mdm.p0602 | mdm tax and places of supply, within p0603 |
+| ff.mdm.p0605 | fin accounts, cost codes, category mapping and change requests |
+| ff.fin.p2304 | fin company bank accounts |
+| ff.fin.p2307 | fin GST registrations |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -89,6 +92,14 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | est.bb.view | EST, COMMGR, PM, PD, DIR | Current |
 | est.review.view | EST, COMMGR, PM, PD, DIR | Current |
 | est.review.perform | EST, COMMGR | Current |
+| fin.bank.manage | CFO, ACCMGR | Current |
+| fin.bank.view | CFO, ACCMGR, ACC, DIR | Current |
+| fin.change.create | PCMGR, ACCMGR, ACC | Current |
+| fin.coa.edit | ACCMGR, ACC | Current |
+| fin.coa.view | CFO, ACCMGR, ACC, SACC, FINEX, PCMGR, PCE, QS, PM, PD, DIR, COMMGR, MDSTEW | Current |
+| fin.costcode.edit | PCMGR, ACCMGR, ACC | Current |
+| fin.gst_setting.edit | ACCMGR, ACC | Current |
+| fin.gst_setting.view | CFO, ACCMGR, ACC, DIR, COMMGR | Current |
 | fin.invoice.create | FINEX | Reserved |
 | hr.attendance.manage | HRMGR, PAY | Current |
 | hr.cases.manage | HRMGR | Current |
@@ -124,6 +135,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | mdm.item.rate.view | MDSTEW, ACCMGR, CFO, PD, DIR | Current |
 | mdm.tax.edit | MDSTEW, ACCMGR | Current |
 | mdm.finance.edit | MDSTEW, ACCMGR | Current |
+| mdm.common.edit | ACCMGR, ACC | Current |
 | mdm.item.create | MDSTEW | Current |
 | mdm.record.view | MDSTEW, ITADM, ACCMGR, CFO, PAY, HRMGR, PM, PD, DIR | Current |
 | mdm.governance.view | MDSTEW, ITADM, ACCMGR, CFO, DIR | Current |
@@ -485,3 +497,7 @@ The Project reports menu at `/proj/reports` uses `ff.proj.p1001` within Projects
 The Budget menu at `/bud/home` uses `ff.bud.p1201` and `bud.budget.view`. The register accepts a project code and a document ID. The generate and change screens also require `bud.budget.create` and `bud.change.create`, respectively. `BUD_BUDGET`, `BUD_CHANGE`, `BUD_CONTINGENCY` and `BUD_POLICY` run through the workflow protocol. FIN resolves to the existing ACCMGR designation. The revision label counts from zero, independently of the optimistic write version. The current budget is the highest approved revision. An approved drawdown or transfer changes the effective line amounts while preserving the original lines and total.
 
 Amounts use integer paise. Quantities use thousandths. The resource chart separates concrete from the company's own plant within MATERIAL. Direct costs, site overheads and contingency reduce margin. Management reserve also reduces the after-reserve margin. Committed and actual costs stay empty until source transactions exist. The Project controls close includes a budget review for each permitted project.
+
+## Finance masters
+
+Use `src/server/modules/fin/`. An account (`fin_accounts`), dimension rule, cost head, cost code (`fin_cost_codes`), category mapping, company bank account and GST registration is never saved directly. `createChange` makes a change request (`fin_changes`, series FMC) that holds the old and the new values and goes through the existing FIN_MASTER chain with the document type FMC_CHANGE. `kinds.js` says how each master is read, checked and written. The TDS sections, currencies, banks and payment terms use the same requests, with their kinds in `src/server/modules/mdm/common.js`. `proposeCodes` in `wbsMapping.js` is the one rule that gives a budget line its cost code. A budget revision with the reason COST_CODE_MAPPING changes codes only.

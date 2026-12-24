@@ -22,7 +22,7 @@ everySize(
       (w < 768 ? "₹276.12 Cr" : cash(276120000000)),
       (w < 768 ? "₹208.30 Cr" : cash(208300000000)),
       (w < 768 ? "₹27.95 Cr" : cash(27950000000)),
-      "2",
+      "3",
     ]);
     await expect(h).toContainText("11.94 %");
     await expect(h).toContainText("Month close");
@@ -41,11 +41,11 @@ everySize(
         fullPage: true,
       });
     await reviewProjects(page, w, "128-charts", "12-bud");
-    await expect(rows).toHaveCount(6);
+    await expect(rows).toHaveCount(7);
     await chips.nth(2).click();
     await expect(rows).toHaveCount(2);
     await chips.nth(1).click();
-    await expect(rows).toHaveCount(2);
+    await expect(rows).toHaveCount(3);
     await rows.first().click();
     await expect(h.locator(".detail:visible")).toContainText("Lakshmi V");
     await reviewProjects(page, w, "128-review", "12-bud");
@@ -67,7 +67,7 @@ everySize(
       (w < 768 ? "₹101.48 Cr" : cash(101480000000)),
       (w < 768 ? "₹76.90 Cr" : cash(76900000000)),
       (w < 768 ? "₹9.91 Cr" : cash(9910000000)),
-      "1",
+      "2",
     ]);
     await rows.filter({ hasText: "BCR-0006" }).click();
     await expect(h.locator(".detail:visible")).toContainText("Send back");

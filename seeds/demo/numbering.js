@@ -24,6 +24,7 @@ const groups = {
   "proc.order.create": "PO",
   "inv.receipt.create": "GRN GR MIN",
   "fin.invoice.create": "INV BILL",
+  "fin.change.create": "FMC",
 };
 const starts = { WP:98, DL:9, BUD: 7, BCR: 4, EST: 12, "item:CEM": 20, "machine:EXC": 4 };
 export const numberSeries = Object.entries(groups).flatMap(
@@ -48,6 +49,6 @@ export function seedNumbering(db, config) {
     ensureSeries(db, {
       companyId: "CLS",
       previousSeedPermission: priorOwners[row.series],
-      ...row,...(["SCH","BL","WP","DL"].includes(row.series)?{padding:5,format:"{PREFIX}/{SEQ:5}"}:{}),
+      ...row,...(["SCH","BL","WP","DL"].includes(row.series)?{padding:5,format:"{PREFIX}/{SEQ:5}"}:row.series==="FMC"?{padding:1}:{}),
     });
 }
