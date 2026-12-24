@@ -11,7 +11,7 @@ import {
 import { files } from "../src/server/modules/core/files/service.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { store } from "../src/server/modules/updates/store.js";
-import { billType, invoiceKey } from "../src/shared/serviceBills.js";
+import { billFlag, billType, invoiceKey } from "../src/shared/serviceBills.js";
 import { callType, certificateType } from "../src/shared/serviceVisits.js";
 
 const deps = withPlant(base),
@@ -365,11 +365,41 @@ test("serviceReadiness names the right person until the bill is paid", async () 
   await submit(b);
   assert.deepEqual(await at(), ["APPROVED", "WAITING", "Ramesh P"]);
   await act("ganesh.p", billType, b, "approve", 403);
+  // A rejection needs its reason.
+  const step = workflow(deps),
+    pm = actor("ramesh.p");
+  assert.throws(
+    () =>
+      step.transition(
+        pm,
+        step.protocol(pm, { docType: billType, docId: b }).taskId,
+        "act",
+        { action: "reject" },
+        randomUUID(),
+      ),
+    { status: 422 },
+  );
   await act("ramesh.p", billType, b);
   assert.deepEqual(await at(), ["APPROVED", "WAITING", "Lakshmi V"]);
   // A return keeps the bill and its file.
   await act("lakshmi.v", billType, b, "return");
   assert.equal((await read(b)).files.length, 1);
+  // Nor can the approval itself send a held bill again.
+  await change(b, { lines: [line("EQ-11", null)] });
+  assert.throws(
+    () =>
+      workflow(deps).transition(
+        actor("ganesh.p"),
+        db
+          .prepare("SELECT id FROM wf_instances WHERE doc_id=? AND doc_type=?")
+          .get(b, billType).id,
+        "resubmit",
+        {},
+        randomUUID(),
+      ),
+    { status: 409 },
+  );
+  await change(b, { lines: [line("EQ-11", id)] });
   await submit(b);
   await act("ramesh.p", billType, b);
   await act("lakshmi.v", billType, b);
@@ -453,6 +483,10 @@ test("amounts leave the server only for people who may see costs", async () => {
     { status: 403 },
   );
   await read(b, "gopal.k", 403);
+});
+test("the session tells the pages that both service pages are on", async () => {
+  const { flags } = await (await as("ganesh.p"))("auth/me");
+  assert.ok(flags.includes("ff.plant.p1709") && flags.includes(billFlag));
 });
 test("reminders come once and close when the matter moves on", async () => {
   const id = await visit("EQ-13", {});

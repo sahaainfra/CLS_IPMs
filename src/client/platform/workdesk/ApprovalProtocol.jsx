@@ -68,7 +68,8 @@ export function ApprovalProtocol({
     [comment, edit] = useState("");
   const [target, chooseTarget] = useState(0),
     [reject, rejecting] = useState(false);
-  const budget = docType.startsWith("BUD_");
+  const budget = docType.startsWith("BUD_"),
+    canReject = budget || docType === "PLANT_SERVICE_BILL";
   const planning = docType.startsWith("PLAN_");
   const dialog = useRef(null);
   const [extra, setExtra] = useState({ comment: "" }),
@@ -143,7 +144,7 @@ export function ApprovalProtocol({
           {approveLabel || t("approve")}
         </button>
       )}
-      {budget && p.canAct.includes("reject") && (
+      {canReject && p.canAct.includes("reject") && (
         <button
           disabled={busy}
           onClick={() => {

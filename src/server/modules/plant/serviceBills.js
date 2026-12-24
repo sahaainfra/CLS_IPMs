@@ -806,21 +806,24 @@ function giveReason(deps, a, id, body) {
   askReason(deps, s, id);
   return brief(billRow(s, id));
 }
-export function submitBill(deps, a, id, body, key) {
-  const { s, b } = billOf(deps, a, id, body?.projectId, billRight);
-  check(b.created_by === s.me, 403, "Only the maker can submit");
-  check([null, "RETURNED"].includes(b.approval), 409, "Already sent");
+function refuseHeld(s, b) {
   check(
-    linkedFiles(s, id, billEntity).length,
+    linkedFiles(s, b.id, billEntity).length,
     409,
     "Still needed: " + readinessRows.FILE,
   );
-  const holds = holdsOf(s, b, linesOf(s, id));
+  const holds = holdsOf(s, b, linesOf(s, b.id));
   check(
     !holds.length,
     409,
     "Held: " + unique(holds.map((h) => h.word)).join(", "),
   );
+}
+export function submitBill(deps, a, id, body, key) {
+  const { s, b } = billOf(deps, a, id, body?.projectId, billRight);
+  check(b.created_by === s.me, 403, "Only the maker can submit");
+  check([null, "RETURNED"].includes(b.approval), 409, "Already sent");
+  refuseHeld(s, b);
   s.save(table, { budget_word: budgetWord(deps, a, s, b) }, s.find(table, id));
   const flow = workflow(deps);
   if (b.instance) flow.transition(a, b.instance, "resubmit", {}, key);
@@ -905,12 +908,7 @@ export function billResolvers(deps) {
           b = billRow(s, d.doc_id);
         check(b.created_by !== a.userId, 403, "The maker cannot approve");
         if (action !== "approve") return;
-        const holds = holdsOf(s, b, linesOf(s, b.id));
-        check(
-          !holds.length,
-          409,
-          "Held: " + unique(holds.map((h) => h.word)).join(", "),
-        );
+        refuseHeld(s, b);
       },
       details(d) {
         const s = store(deps, { companyId: d.company_id }),
@@ -927,8 +925,13 @@ export function billResolvers(deps) {
           ].filter(Boolean),
         };
       },
-      resubmitAmount: (a, d) =>
-        store(deps, a).find(table, d.doc_id).total_paise,
+      // Also reached from the approval itself, so the same rules hold there.
+      resubmitAmount(a, d) {
+        const s = store(deps, a),
+          b = billRow(s, d.doc_id);
+        refuseHeld(s, b);
+        return b.total_paise;
+      },
       onDecision(a, d) {
         const s = store(deps, a),
           b = billRow(s, d.doc_id);
@@ -1160,6 +1163,7 @@ const choicesOf = (s, projectId) =>
       firmGstin: v.firm_gstin,
       payer: v.payer,
       result: v.result,
+      jobId: v.job_id,
     })),
     papers: s
       .all(

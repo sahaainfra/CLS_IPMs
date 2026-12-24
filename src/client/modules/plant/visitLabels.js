@@ -123,6 +123,7 @@ const te = {
   "Choose a machine": "యంత్రం ఎంచుకోండి",
   None: "ఏదీ లేదు",
   Save: "సేవ్ చేయండి",
+  Remove: "తీసివేయండి",
   Yes: "అవును",
   No: "కాదు",
   "Before photo needs a saved visit": "ముందు సందర్శనను సేవ్ చేయండి",

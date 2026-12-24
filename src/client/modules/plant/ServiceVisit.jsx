@@ -24,6 +24,7 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { PhotoPicker } from "../../platform/workdesk/ScanPhotoSheet";
 import { sendVisit, visitQueue } from "./api";
+import { AddBill } from "./ServiceBills";
 import {
   certificateWord,
   ResultWord,
@@ -37,7 +38,7 @@ const parts = ["Call", "Arrived", "Work and photos", "Finished?"];
 const local = (at) =>
   at ? new Date(Date.parse(at) + 19800000).toISOString().slice(0, 16) : "";
 const moment = (text) => (text ? text + ":00+05:30" : null);
-const shown = (at) =>
+export const shown = (at) =>
   at
     ? new Date(at).toLocaleString("en-IN", {
         timeZone: "Asia/Kolkata",
@@ -585,7 +586,7 @@ function Entry({ actor, t, project, machines, visit, start, go, saved }) {
 }
 
 // --- Photos ---------------------------------------------------------------
-function Pictures({ files, t, refresh = undefined }) {
+export function Pictures({ files, t, refresh = undefined, label = "" }) {
   const [error, fail] = useState("");
   async function remove(f) {
     try {
@@ -607,7 +608,7 @@ function Pictures({ files, t, refresh = undefined }) {
         <figure key={f.id}>
           <a href={f.downloadUrl} target="_blank" rel="noreferrer">
             {f.image ? (
-              <img src={f.previewUrl} alt={t(fileKinds[f.kind])} />
+              <img src={f.previewUrl} alt={label || t(fileKinds[f.kind])} />
             ) : (
               f.name
             )}
@@ -630,7 +631,7 @@ function Pictures({ files, t, refresh = undefined }) {
 }
 
 // --- The record -----------------------------------------------------------
-function Facts({ rows, t }) {
+export function Facts({ rows, t }) {
   return (
     <dl className="facts">
       {rows
@@ -869,6 +870,12 @@ function Record({ v, t, actor, go, follow, refresh, editing }) {
         </section>
       )}
       <nav className="plantLinks">
+        <AddBill
+          {...{ actor, go }}
+          project={v.projectId}
+          machine={v.machineId}
+          link={"visit:" + v.id}
+        />
         {v.canRecord && (
           <button
             onClick={() =>

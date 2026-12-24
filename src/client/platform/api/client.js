@@ -21,7 +21,7 @@ export async function api(
     !/^pay\/runs\/(?:[\w-]|%3A)+$/.test(path) &&
     !/^rmc\/[\w-]+\/(?:[\w-]|%3A)+(?:\/[\w-]+)?$/.test(path) &&
     !/^workflow\/definitions\/(?:[\w-]|%3A)+\/activate$/.test(path) &&
-    !/^plant\/equipment\/(?:[\w-]|%3A)+(?:\/(?:documents|tag|history|service-visits))?$/.test(path) &&
+    !/^plant\/equipment\/(?:[\w-]|%3A)+(?:\/(?:documents|tag|history|service-visits|service-cost))?$/.test(path) &&
     !/^mdm\/(?:item-categories\/(?:[\w-]|%3A)+\/history|items\/(?:[\w-]|%3A)+\/gst)$/.test(path) &&
     !/^ui\/agentic\/(?:suggestions\/)?[\w:-]+\/[\w-]+$/.test(path)
   )
