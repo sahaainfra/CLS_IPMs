@@ -59,7 +59,7 @@ function changeRow(deps, a, c) {
     remark: c.state === "APPROVED" ? "" : lastRemark(p),
     withdrawReason: c.withdrawReason ?? "",
     changes: c.items.flatMap((i) =>
-      i.changes.map((x) => ({ key: i.key, ...x })),
+      i.changes.map((x) => ({ key: i.key, kind: i.kind, ...x })),
     ),
     mine: p.canAct.length > 0,
     link: setupPath + "?" + new URLSearchParams({ project: "all", id: c.id }),

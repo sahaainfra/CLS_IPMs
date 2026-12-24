@@ -306,7 +306,11 @@ export function seedFinSetupRows(db, config = loadConfig(process.env)) {
             {
               kind: "COST_HEAD",
               key: "1.6",
-              values: { name: "Plant concrete", parent: "1" },
+              values: {
+                name: "Plant concrete",
+                parent: "1",
+                costClass: "DIRECT",
+              },
             },
             {
               kind: "COST_CODE",

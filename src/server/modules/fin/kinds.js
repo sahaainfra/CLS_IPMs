@@ -3,7 +3,13 @@ import { authKey } from "../../platform/auth/index.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { commonKinds, only, state, text } from "../mdm/common.js";
-import { accountTypes, dimensions, rules } from "../../../shared/finance.js";
+import { usageOf, usageText } from "./usage.js";
+import {
+  accountTypes,
+  costClasses,
+  dimensions,
+  rules,
+} from "../../../shared/finance.js";
 // Every finance master that a change request can create or change. `read` gives
 // the values people see, `write` checks them and saves the record.
 const coa = "ff.mdm.p0605";
@@ -136,11 +142,15 @@ export const kinds = {
     read(s, code) {
       const r = row(s, "fin_cost_heads", code);
       return (
-        r && { name: r.name, parent: codeOf(s, "fin_cost_heads", r.parent_id) }
+        r && {
+          name: r.name,
+          parent: codeOf(s, "fin_cost_heads", r.parent_id),
+          costClass: r.cost_class,
+        }
       );
     },
     write(s, code, v) {
-      only(v, ["name", "parent"]);
+      only(v, ["name", "parent", "costClass"]);
       const parent = v.parent ? row(s, "fin_cost_heads", v.parent) : null;
       check(
         /^\d{1,2}(\.\d{1,2})?$/.test(code) &&
@@ -150,10 +160,37 @@ export const kinds = {
         422,
         "Check the number of the head and the head above it",
       );
+      check(
+        Object.hasOwn(costClasses, v.costClass ?? ""),
+        422,
+        "Choose the cost class of the head",
+      );
+      const old = row(s, "fin_cost_heads", code);
+      check(
+        !parent || parent.cost_class === v.costClass,
+        422,
+        "The class must be the class of the head above it",
+      );
+      check(
+        !old ||
+          old.cost_class === v.costClass ||
+          !s.one(
+            "SELECT 1 FROM fin_cost_heads WHERE company_id=? AND parent_id=? AND deleted_at IS NULL",
+            s.c,
+            old.id,
+          ),
+        422,
+        "The heads below this one keep its class",
+      );
       s.save(
         "fin_cost_heads",
-        { code, name: text(v.name, 120), parent_id: parent?.id ?? null },
-        row(s, "fin_cost_heads", code),
+        {
+          code,
+          name: text(v.name, 120),
+          parent_id: parent?.id ?? null,
+          cost_class: v.costClass,
+        },
+        old,
       );
     },
   },
@@ -177,6 +214,11 @@ export const kinds = {
       const head = row(s, "fin_cost_heads", v.head);
       check(/^[A-Z]{3}-[A-Z0-9]{2,10}$/.test(code), 422, "Check the cost code");
       check(head?.parent_id, 422, "Choose the cost head");
+      const old = row(s, "fin_cost_codes", code);
+      if (old?.state === "ACTIVE" && v.state === "BLOCKED") {
+        const used = usageOf(s, code);
+        check(!used.length, 409, usageText(used));
+      }
       s.save(
         "fin_cost_codes",
         {
@@ -187,7 +229,7 @@ export const kinds = {
           description: v.description ? text(v.description, 500) : null,
           state: state(v.state),
         },
-        row(s, "fin_cost_codes", code),
+        old,
       );
     },
   },

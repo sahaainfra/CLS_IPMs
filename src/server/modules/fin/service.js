@@ -4,11 +4,19 @@ import { atomic, store } from "../updates/store.js";
 import {
   accountTypes,
   coaView,
+  costClasses,
   recordStates,
 } from "../../../shared/finance.js";
 import { finScope } from "./access.js";
 import { waitingItems } from "./changes.js";
-import { kinds, openNumber } from "./kinds.js";
+import { kinds, openNumber, row } from "./kinds.js";
+import {
+  allUsage,
+  defaultList,
+  defaultsLeft,
+  similarTo,
+  usageText,
+} from "./usage.js";
 import {
   accountRows,
   costCodeRows,
@@ -120,34 +128,95 @@ export function listAccounts(deps, a) {
     canPropose: can(a, "fin.coa.edit"),
   };
 }
-export function listCostCodes(deps, a) {
+const inOrder = (x, y) => x.code.localeCompare(y.code, "en", { numeric: true });
+// The only list of site overhead heads. Tender, budget, the monthly statement
+// and the MIS read it here.
+export function overheadHeads(s) {
+  const heads = rows(s, "fin_cost_heads", "code"),
+    codes = rows(s, "fin_cost_codes", "code");
+  return heads
+    .filter((h) => h.parent_id && h.cost_class === "SITE_OVERHEAD")
+    .map((h) => ({
+      code: h.code,
+      name: h.name,
+      codes: codes.filter((c) => c.head_id === h.id).map((c) => c.code),
+    }))
+    .sort(inOrder);
+}
+export function listCostCodes(deps, a, { withUsage = false } = {}) {
   const s = open(deps, a),
     heads = rows(s, "fin_cost_heads", "created_at,code"),
     codes = rows(s, "fin_cost_codes", "code");
-  const head = (id) => heads.find((h) => h.id === id)?.code ?? null;
+  const head = (id) => heads.find((h) => h.id === id),
+    waiting = waitingItems(s, "COST_HEAD"),
+    mine = (list) =>
+      list.filter((p) => can(a, coaView, { projectId: p.project }));
+  const usage = withUsage && allUsage(s),
+    mappings = withUsage && rows(s, "fin_category_mappings", "name");
+  const list = codes.map((r) => ({
+    code: r.code,
+    name: r.name,
+    head: head(r.head_id).code,
+    costClass: head(r.head_id).cost_class,
+    account: s.find("fin_accounts", r.account_id).code,
+    description: r.description ?? "",
+    state: r.state,
+    ...(usage && {
+      usage: mine(usage.get(r.code) ?? []),
+      // Shown as the reason why the code cannot be blocked.
+      usedText: !usage.has(r.code)
+        ? ""
+        : mine(usage.get(r.code)).length
+          ? usageText(mine(usage.get(r.code)))
+          : "Used by a budget of another project",
+      examples: mappings
+        .filter((m) => m.cost_code_id === r.id)
+        .map((m) => ({ name: m.name, words: m.match_words })),
+    }),
+  }));
   return {
-    heads: heads
-      .map((h) => ({ code: h.code, name: h.name, parent: head(h.parent_id) }))
-      .sort((x, y) => x.code.localeCompare(y.code, "en", { numeric: true })),
-    rows: withWaiting(
-      s,
-      "COST_CODE",
-      codes.map((r) => ({
-        code: r.code,
-        name: r.name,
-        head: head(r.head_id),
-        account: s.find("fin_accounts", r.account_id).code,
-        description: r.description ?? "",
-        state: r.state,
+    heads: [
+      ...heads.map((h) => ({
+        code: h.code,
+        name: h.name,
+        parent: head(h.parent_id)?.code ?? null,
+        costClass: h.cost_class,
+        classLabel: costClasses[h.cost_class],
       })),
-      "code",
-    ),
+      ...waiting
+        .filter((i) => !i.before)
+        .map((i) => ({
+          code: i.key,
+          name: i.after.name,
+          parent: i.after.parent || null,
+          costClass: i.after.costClass,
+          classLabel: costClasses[i.after.costClass],
+          waiting: { reference: i.reference, id: i.changeId },
+        })),
+    ].sort(inOrder),
+    rows: withWaiting(s, "COST_CODE", list, "code", (code, v) => ({
+      ...v,
+      costClass: row(s, "fin_cost_heads", v.head)?.cost_class ?? null,
+      ...(usage && { usage: [], usedText: "", examples: [] }),
+    })),
+    overheadHeads: overheadHeads(s),
+    ...(usage && {
+      defaults: {
+        codes: defaultList,
+        projects: mine(defaultsLeft(s)),
+      },
+    }),
     counts: {
       heads: heads.filter((h) => !h.parent_id).length,
       codes: codes.length,
     },
     canPropose: can(a, "fin.costcode.edit"),
   };
+}
+export function similarCodes(deps, a, name) {
+  const s = open(deps, a);
+  check(valid(name) && name.length <= 120, 422, "Enter a name");
+  return { rows: similarTo(s, name) };
 }
 // Marks the records that wait in a change request, and adds the new ones.
 export function withWaiting(s, kind, list, key, show = (k, v) => v) {

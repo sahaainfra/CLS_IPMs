@@ -8,6 +8,15 @@ export const finText = (lang) => (key) => {
   if (revision) return "బడ్జెట్ Rev " + revision[1] + " · ఖర్చు కోడ్ అనుసంధానం";
   const open = /^(FY .+) open$/.exec(key);
   if (open) return open[1] + " తెరిచి ఉంది";
+  const used = /^Used by (\d+) budget lines? on (.+)$/.exec(key);
+  if (used)
+    return (
+      "బడ్జెట్ వరుసలు: " +
+      (used[1] + " on " + used[2])
+        .split(" and ")
+        .map((part) => part.replace(/^(\d+) on (.+)$/, "$2 $1"))
+        .join(", ")
+    );
   const blocked = /^Blocked: (.+)$/.exec(key);
   if (blocked)
     return (

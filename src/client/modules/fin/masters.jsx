@@ -1,5 +1,6 @@
 import {
   accountTypes,
+  costClasses,
   dimensions,
   formKinds,
   laws,
@@ -9,6 +10,12 @@ import {
 } from "../../../shared/finance";
 import { AccountExtras, RuleChips } from "./Account";
 import { ImportAccounts } from "./ImportAccounts";
+import {
+  CodeExtras,
+  DefaultCodes,
+  SimilarCodes,
+  usageWords,
+} from "./CostCodes";
 import { cash } from "../../../shared/rupees";
 import { fullDate } from "./words";
 import { accountPath, financePages } from "../../../shared/financePages";
@@ -170,22 +177,46 @@ export const masters = {
     kinds: ["COST_CODE"],
     idKey: "code",
     refs: ["accounts"],
-    columns: ["Cost code", "Cost head", "Expense account", "Status"],
+    query: { withUsage: true },
+    columns: ["Cost code", "Expense account", "Budget lines", "Status"],
+    // Head with its class, then the sub-heads, then the codes.
     groups(data, t, match) {
       const top = data.heads.filter((h) => !h.parent);
-      return top.map((h) => ({
-        id: h.code,
-        label: pair(h.code, t(h.name)),
-        items: data.rows
-          .filter((r) => r.head.split(".")[0] === h.code)
-          .filter(match),
-      }));
+      return top.flatMap((h) =>
+        data.heads
+          .filter((x) => x.parent === h.code)
+          .map((x) => {
+            const own = data.rows.filter((r) => r.head === x.code);
+            return {
+              id: x.code,
+              heading: [
+                pair(h.code, t(h.name)),
+                t(h.classLabel),
+                h.costClass === "SITE_OVERHEAD" && t("Overhead heads"),
+              ]
+                .filter(Boolean)
+                .join(" · "),
+              label: [
+                pair(x.code, t(x.name)),
+                x.waiting && t("Waiting for approval"),
+                !own.length && t("No code yet"),
+              ]
+                .filter(Boolean)
+                .join(" · "),
+              items: own.filter(match),
+              keep: !own.length,
+            };
+          }),
+      );
     },
+    Extras: CodeExtras,
+    After: DefaultCodes,
     title: (r) => pair(r.code, r.name),
-    detail: (r, t, refs) => headName(r, refs) + " · " + r.account,
-    cells: (r, t, refs) => [headName(r, refs), accountName(r.account, refs)],
+    detail: (r, t) => r.account + " · " + usageWords(r, t),
+    cells: (r, t, refs) => [accountName(r.account, refs), usageWords(r, t)],
     facts: (r, t, refs) => [
       ["Cost head", headName(r, refs)],
+      ["Cost class", t(costClasses[r.costClass] ?? "—")],
       ["Expense account", accountName(r.account, refs)],
       ["Description", r.description || "—"],
     ],
@@ -205,19 +236,72 @@ export const masters = {
         items: ({ code, ...values }) => [
           { kind: "COST_CODE", key: code, values },
         ],
+        Hint: SimilarCodes,
+      },
+      {
+        key: "head",
+        label: "Propose cost head",
+        fields: [
+          {
+            name: "code",
+            label: "Number of the head",
+            pattern: "[0-9]{1,2}(\\.[0-9]{1,2})?",
+            key: true,
+          },
+          { name: "name", label: "Name" },
+          {
+            name: "parent",
+            label: "Head above",
+            type: "select",
+            optional: true,
+            options: (refs) =>
+              (refs.list?.heads ?? [])
+                .filter((h) => !h.parent && !h.waiting)
+                .map((h) => [h.code, pair(h.code, h.name)]),
+          },
+          {
+            name: "costClass",
+            label: "Cost class",
+            type: "select",
+            options: () => Object.entries(costClasses),
+          },
+        ],
+        items: ({ code, ...values }) => [
+          { kind: "COST_HEAD", key: code, values },
+        ],
+        Hint: SimilarCodes,
       },
       {
         key: "change",
         label: "Change cost code",
-        values: ({ name, head, account, description, state }) => ({
+        values: ({ name, head, account, description }) => ({
           name,
           head,
           account,
           description,
-          state,
         }),
-        fields: [...codeFields(), state],
+        fields: codeFields(),
         items: (values, r) => [{ kind: "COST_CODE", key: r.code, values }],
+      },
+      {
+        key: "block",
+        label: "Block cost code",
+        when: (r) => r.state === "ACTIVE",
+        // A code in a budget in force stays open. The server refuses it too.
+        blocked: (r) => r.usedText,
+        fields: [],
+        items: (values, r) => [
+          { kind: "COST_CODE", key: r.code, values: { state: "BLOCKED" } },
+        ],
+      },
+      {
+        key: "open",
+        label: "Open cost code",
+        when: (r) => r.state === "BLOCKED",
+        fields: [],
+        items: (values, r) => [
+          { kind: "COST_CODE", key: r.code, values: { state: "ACTIVE" } },
+        ],
       },
     ],
   },
@@ -844,7 +928,7 @@ function codeFields() {
       type: "select",
       options: (refs) =>
         (refs.list?.heads ?? [])
-          .filter((h) => h.parent)
+          .filter((h) => h.parent && !h.waiting)
           .map((h) => [h.code, pair(h.code, h.name)]),
     },
     {

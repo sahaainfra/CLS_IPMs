@@ -36,7 +36,11 @@ function Detail({ row, t, language, reload }) {
           <b>{t("Withdrawn because")}</b> · {row.withdrawReason}
         </p>
       )}
-      <ChangedFields changes={row.changes} t={t} />
+      <ChangedFields
+        changes={row.changes}
+        t={t}
+        open={["Waiting", "Sent back"].includes(row.status)}
+      />
       {row.docType && (
         <WhenVisible>
           <ApprovalProtocol

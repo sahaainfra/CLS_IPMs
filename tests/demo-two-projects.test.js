@@ -121,7 +121,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["rmc_tickets", 7, 14],
     ["core_number_issues",301], // Includes both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 115],
-    ["fin_cost_heads", 23],
+    ["fin_cost_heads", 31],
     ["fin_cost_codes", 19],
     ["fin_category_mappings", 11],
     ["fin_changes", 6, 13],

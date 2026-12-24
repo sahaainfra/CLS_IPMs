@@ -33,7 +33,7 @@ export default function MasterPage({ actor, route, go, scope }) {
       true,
       config.api,
       "",
-      undefined,
+      config.query,
       String(version),
       true,
     ),
@@ -59,7 +59,7 @@ export default function MasterPage({ actor, route, go, scope }) {
   const form = data.canPropose && config.forms.find((f) => f.key === route.q),
     row = route.id && data.rows.find((r) => r[config.idKey] === route.id);
   const props = { home, actor, t, config, page, refs, data, scope, go, back };
-  if (form && (form.key === "new" || row))
+  if (form && (["new", "head"].includes(form.key) || row))
     return (
       <div className="finMaster">
         <PageHeader
@@ -76,13 +76,15 @@ export default function MasterPage({ actor, route, go, scope }) {
           {...{ form, row, refs, t }}
           cancel={back}
           done={(change, key) =>
-            go(
-              config.recordPath ?? page.path,
-              "All",
-              row ? row[config.idKey] : key,
-              scope,
-              { q: "sent" },
-            )
+            form.key === "head"
+              ? go(setupPath, "All", change.id)
+              : go(
+                  config.recordPath ?? page.path,
+                  "All",
+                  row ? row[config.idKey] : key,
+                  scope,
+                  { q: "sent" },
+                )
           }
         />
       </div>
@@ -131,7 +133,7 @@ function List({ home, t, config, page, refs, data, scope, go }) {
     config.groups?.(data, t, match) ?? [
       { id: "all", label: "", flat: true, items: data.rows.filter(match) },
     ]
-  ).filter((g) => g.items.length);
+  ).filter((g) => g.items.length || (g.keep && !words && !waiting));
   const create = config.forms.find((f) => f.key === "new");
   const propose = data.canPropose &&
     create &&
@@ -143,9 +145,15 @@ function List({ home, t, config, page, refs, data, scope, go }) {
         {t(create.label)}
       </button>
     );
-  const load = data.canPropose && config.Import && (
-    <button onClick={() => go(page.path, "All", "", scope, { q: "import" })}>
-      {t("Import")}
+  const second = config.Import
+    ? ["import", "Import"]
+    : config.forms.some((f) => f.key === "head") && [
+        "head",
+        "Propose cost head",
+      ];
+  const load = data.canPropose && second && (
+    <button onClick={() => go(page.path, "All", "", scope, { q: second[0] })}>
+      {t(second[1])}
     </button>
   );
   return (
@@ -204,6 +212,7 @@ function List({ home, t, config, page, refs, data, scope, go }) {
       ) : (
         <p className="panel padBox">{t("No matching records")}</p>
       )}
+      {config.After && <config.After data={data} t={t} />}
       <PhoneActionBar t={t}>
         {propose}
         {load}
@@ -232,15 +241,22 @@ function Record(props) {
   const history = changes?.rows.filter((c) =>
     c.items.some((i) => config.kinds.includes(i.kind)),
   );
+  const reason = config.forms
+    .map((f) => (f.when?.(row) ?? true) && f.blocked?.(row))
+    .find(Boolean);
   const buttons =
     data.canPropose &&
     !row.waiting &&
     config.forms
-      .filter((f) => f.key !== "new" && (f.when?.(row) ?? true))
+      .filter(
+        (f) => !["new", "head"].includes(f.key) && (f.when?.(row) ?? true),
+      )
       .map((f, i) => (
         <button
           key={f.key}
           className={i ? "" : "primary"}
+          disabled={!!f.blocked?.(row)}
+          title={t(f.blocked?.(row) || "")}
           onClick={() =>
             go(
               config.recordPath ?? page.path,
@@ -281,6 +297,11 @@ function Record(props) {
           ))}
         </dl>
         {row.dimensions && <Dimensions row={row} t={t} />}
+        {data.canPropose && reason && (
+          <p className="muted">
+            {t(reason)}. {t("It cannot be blocked.")}
+          </p>
+        )}
         {data.note && <p className="muted">{t(data.note)}</p>}
       </section>
       {config.history && (

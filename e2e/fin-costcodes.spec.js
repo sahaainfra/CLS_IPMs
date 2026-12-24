@@ -1,0 +1,59 @@
+import { expect, test } from "@playwright/test";
+import { everySize } from "./cls-page-helpers";
+import { projectSession } from "./two-projects-fixture";
+import { usePersonalServer } from "./personal-fixture";
+import { inTelugu, review } from "./fin-review";
+usePersonalServer();
+test.use({ actionTimeout: 15000 });
+const root = ".finMaster";
+everySize(
+  "Cost heads and codes",
+  async (page, w) => {
+    await projectSession(page, "sravani.t");
+    const m = page.locator(root);
+    const open = async (path) => {
+      await page.goto("/#/finance/" + path);
+      await expect(m.locator("h1")).toBeVisible();
+    };
+    await open("cost-codes");
+    await expect(m.locator(".treeTop")).toHaveCount(6);
+    await expect(m).toContainText("5 · Site overheads · Site overhead");
+    await expect(m).toContainText("5.4 · Security · No code yet");
+    await expect(m).toContainText("Default codes");
+    await expect(m.locator("section").last()).toContainText(
+      "11 / 13 lines on default codes",
+    );
+    await expect(m.locator("section").last()).toContainText("7 after");
+    await review(page, w, "costcodes-list", root);
+    // A code in a budget says where it is used and cannot be blocked.
+    await open("cost-codes?id=LAB-SKL");
+    await expect(m).toContainText("Used by budgets in force");
+    await expect(m).toContainText("Direct cost");
+    await expect(m).toContainText(/Used by \d+ budget lines? on/);
+    await expect(
+      page.getByRole("button", { name: "Block cost code" }).first(),
+    ).toBeDisabled();
+    await review(page, w, "costcodes-record", root);
+    // Similar codes show while the name is typed.
+    await open("cost-codes?q=new");
+    await m.locator("[name=code]").fill("SUB-F" + w);
+    await m.locator("[name=name]").fill("Formwork subcontract " + w);
+    await expect(m.locator(".finSimilar")).toContainText("SUB-CIV");
+    await m.locator("[name=head]").selectOption("4.1");
+    await m.locator("[name=account]").selectOption("560001");
+    await m.locator("[name=reason]").fill("Formwork to be seen apart");
+    await review(page, w, "costcodes-propose", root);
+    await m.getByRole("button", { name: "Send for approval" }).click();
+    await expect(m.locator("h1").first()).toContainText("SUB-F" + w);
+    await expect(m).toContainText("Waiting for approval");
+    await open("cost-codes?q=head");
+    await expect(m.locator("[name=costClass]")).toBeVisible();
+    await inTelugu(page);
+    await open("cost-codes");
+    await page.reload();
+    await expect(m).toContainText("నిర్వహణ పద్దులు");
+    await review(page, w, "costcodes-telugu", root);
+    await page.unroute("**/api/v1/auth/me");
+  },
+  420000,
+);
