@@ -17,6 +17,8 @@ export const finText = (lang) => (key) => {
         .map((part) => part.replace(/^(\d+) on (.+)$/, "$2 $1"))
         .join(", ")
     );
+  const waiting = /^Waits until Rev (\d+) is decided$/.exec(key);
+  if (waiting) return "Rev " + waiting[1] + " పై నిర్ణయం వచ్చేవరకు ఆగాలి";
   const contract = /^Used by the contract of (.+)$/.exec(key);
   if (contract)
     return "ఒప్పందంలో వాడుతున్నారు: " + contract[1].replaceAll(" and ", ", ");

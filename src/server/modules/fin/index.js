@@ -12,6 +12,7 @@ export const fin = {
     "fin_bank_accounts",
     "fin_gst_settings",
     "fin_posting_rules",
+    "fin_wbs_costcode_rules",
     "fin_changes",
     "fin_change_items",
   ],

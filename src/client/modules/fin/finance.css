@@ -373,3 +373,56 @@
 .finCards {
   margin-top: 8px;
 }
+.finTotals {
+  border-collapse: collapse;
+  width: 100%;
+}
+.finTotals :is(th, td) {
+  border-top: 1px solid var(--edge);
+  font-size: var(--detail-size);
+  padding: 5px 0;
+  text-align: right;
+}
+.finTotals th:first-child {
+  text-align: start;
+}
+.finTotals tbody tr:last-child td {
+  font-weight: 700;
+}
+.finHeadCards {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.finHeadCards article {
+  display: grid;
+  overflow-wrap: anywhere;
+  padding: 6px 8px;
+}
+.finWbs :is(h2, p) {
+  font-size: var(--detail-size);
+  margin: 4px 0;
+}
+.finWbs h2 {
+  font-size: var(--section-size);
+}
+.finRules ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.finRules li {
+  align-items: center;
+  border-top: 1px solid var(--edge);
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.finRules li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.finRules summary {
+  cursor: pointer;
+}

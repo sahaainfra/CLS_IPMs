@@ -32,6 +32,12 @@ import {
   tdsForms,
   tdsSections,
 } from "../mdm/commonLists.js";
+import {
+  applyMapping,
+  mappingRules,
+  previewMapping,
+  saveRules,
+} from "./wbsMapping.js";
 export const financeRoutes = [
   ["get", "/fin/home", (d, a, r) => financeHome(d, a, r.query.projectId)],
   ["get", "/fin/accounts", (d, a) => listAccounts(d, a)],
@@ -58,6 +64,18 @@ export const financeRoutes = [
     (d, a, r) => similarCodes(d, a, r.query.name),
   ],
   ["get", "/fin/category-mappings", (d, a) => listMappings(d, a)],
+  [
+    "get",
+    "/fin/wbs-mapping/rules",
+    (d, a, r) => mappingRules(d, a, r.query.projectId),
+  ],
+  ["put", "/fin/wbs-mapping/rules", (d, a, r) => saveRules(d, a, r.body)],
+  [
+    "post",
+    "/fin/wbs-mapping/apply",
+    (d, a, r) => applyMapping(d, a, r.body),
+    201,
+  ],
   ["get", "/fin/bank-accounts", (d, a) => listBankAccounts(d, a)],
   [
     "get",
@@ -94,6 +112,7 @@ export const financeRoutes = [
 const checks = [
   ["/fin/postings/check", checkPosting],
   ["/fin/accounts/import-check", checkImport],
+  ["/fin/wbs-mapping/preview", previewMapping],
 ];
 const chart = (deps, req, res) => {
   const file = chartFile(deps, req.actor);
