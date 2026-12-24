@@ -25,7 +25,7 @@ export const homeConfig = {
     ["Propose account", "/finance/chart-of-accounts", "fin.coa.edit"],
     ["Propose cost code", "/finance/cost-codes", "fin.costcode.edit"],
     ["Propose category mapping", "/finance/category-mapping", "fin.coa.edit"],
-    ["Map budget to cost codes", "/finance/wbs-mapping", "bud.budget.amend"],
+    ["Map budget to cost codes", "/finance/wbs-cost-codes", "bud.budget.amend"],
   ].map(([labelKey, path, permission]) => ({
     labelKey,
     path,

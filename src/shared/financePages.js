@@ -2,6 +2,7 @@
 const coa = ["fin.coa.view", "ff.mdm.p0605"],
   master = ["mdm.record.view", "ff.mdm.p0602"],
   common = "/admin/master-data/common/";
+export const wbsMappingPath = "/finance/wbs-cost-codes";
 export const financePages = [
   ["accounts", "/finance/chart-of-accounts", "Chart of Accounts", ...coa],
   ["codes", "/finance/cost-codes", "Cost Heads and Cost Codes", ...coa],
@@ -43,6 +44,13 @@ export const financePages = [
   ],
   ["banks", common + "banks", "Banks and IFSC", ...master],
   ["terms", common + "payment-terms", "Payment and Delivery Terms", ...master],
+  [
+    "wbsMapping",
+    wbsMappingPath,
+    "WBS to Cost Codes",
+    "bud.budget.view",
+    "ff.mdm.p0605",
+  ],
 ].map(([key, path, label, permission, flag]) => ({
   key,
   path,

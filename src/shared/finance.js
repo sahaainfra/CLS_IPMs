@@ -31,6 +31,17 @@ export const termEvents = {
   GUARANTEE: "Bank guarantee",
   DEFECTS_PERIOD: "End of the defects liability period",
 };
+// The type of a budget line, as the budget keeps it.
+export const resourceTypes = {
+  MATERIAL: "Material",
+  PLANT_CONCRETE: "Concrete from our plant",
+  LABOUR: "Labour",
+  EQUIPMENT: "Machinery",
+  TRANSPORT: "Transport",
+  SUBCONTRACT: "Subcontract",
+  OVERHEAD: "Site overheads",
+  OTHER: "Other direct costs",
+};
 // A cost code takes the class of its head. The letters of a code say nothing.
 export const costClasses = {
   DIRECT: "Direct cost",

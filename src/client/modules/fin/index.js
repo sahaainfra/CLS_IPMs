@@ -1,7 +1,12 @@
 import { lazy } from "react";
 import { coaView, setupPath } from "../../../shared/finance.js";
-import { accountPath, financePages } from "../../../shared/financePages.js";
+import {
+  accountPath,
+  financePages,
+  wbsMappingPath,
+} from "../../../shared/financePages.js";
 const Master = lazy(() => import("./MasterPage"));
+const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
 export const finPages = [
   {
@@ -12,7 +17,11 @@ export const finPages = [
     icon: "settings",
     Page: lazy(() => import("./setup/FinSetupHomePage")),
   },
-  ...financePages.map((page) => ({ ...page, icon: "folder", Page: Master })),
+  ...financePages.map((page) => ({
+    ...page,
+    icon: "folder",
+    Page: page.path === wbsMappingPath ? WbsMapping : Master,
+  })),
   {
     ...accounts,
     path: accountPath,
