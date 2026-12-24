@@ -129,3 +129,16 @@
 .raBooks button small {
   grid-column: 1/-1;
 }
+
+.frame .raPages .worklist .kitToolbar > .chips {
+  flex: 1;
+  overflow: auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.frame .raPages .worklist .kitToolbar > .sheetToggle {
+  flex: none;
+}
+.frame .raPages .kitSheet .raScope {
+  width: 100%;
+}

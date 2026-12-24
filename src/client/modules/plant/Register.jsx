@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { WorkRow } from "../../platform/workdesk/WorkList";
@@ -54,27 +55,31 @@ export default function Register({ actor, scope, route, go, follow, hasPath }) {
   }
   return (
     <section className="plantRegister stack">
-      <div className="heading">
-        <h1>
-          {t(
-            single
-              ? "Machinery record"
-              : maintenance
-                ? "Maintenance Dashboard"
-                : "Plant Dashboard",
-          )}
-        </h1>
-        {!single && !maintenance && hasPath("/plant/equipment") && (
-          <button className="primary" onClick={() => go("/plant/equipment")}>
-            {t("Equipment Register")}
-          </button>
+      <PageHeader
+        t={t}
+        title={t(
+          single
+            ? "Machinery record"
+            : maintenance
+              ? "Maintenance Dashboard"
+              : "Plant Dashboard",
         )}
-        {hasPath("/plant/home") && (
-          <button onClick={() => go("/plant/home")}>{t("Machinery")}</button>
-        )}
-      </div>
+        parent={t("Machinery")}
+        back={() =>
+          hasPath("/plant/home") ? go("/plant/home") : history.back()
+        }
+        secondary={
+          !single &&
+          !maintenance &&
+          hasPath("/plant/equipment") && (
+            <button onClick={() => go("/plant/equipment")}>
+              {t("Equipment Register")}
+            </button>
+          )
+        }
+      />
       {!single && (
-        <nav className="plantLinks">
+        <nav className="chips">
           {maintenance &&
             [
               ["pm-schedule", "PM Schedule"],

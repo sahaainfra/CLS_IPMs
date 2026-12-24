@@ -108,7 +108,7 @@ export default function EntryForm({
       "aria-invalid": !!error?.fields?.[key],
     };
     return (
-      <label>
+      <label className={type === "date" ? "short" : undefined}>
         {t(label)}
         {options ? (
           <select
@@ -290,7 +290,7 @@ export default function EntryForm({
                 : t("Site details")}
             </h2>
           )}
-          <div className="plantFields">
+          <div className="plantFields fields">
             {(kind !== "logs" || data.choices.length > 1) && (
               <label>
                 {t("Project")}
@@ -350,7 +350,7 @@ export default function EntryForm({
               )}
             </h2>
           )}
-          <div className="plantFields">
+          <div className="plantFields fields">
             {(fleet || ["allocations", "logs", "fuel-issue"].includes(kind)) &&
               input("machineId", "Machine", "text", opts.machines)}
             {profile?.code && (

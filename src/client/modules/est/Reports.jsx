@@ -1,3 +1,4 @@
+import { Toolbar } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { num, rupees } from "./common";
 export function Comparison({ data, t }) {
@@ -33,16 +34,22 @@ export function Comparison({ data, t }) {
   if (!before) return <p>{t("No earlier version")}</p>;
   return (
     <>
-      <label>
-        {t("Compare with")}
-        <select value={i} onChange={(e) => choose(Number(e.target.value))}>
-          {data.versions.slice(1).map((r, j) => (
-            <option value={j + 1} key={r.revision}>
-              v{r.revision}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Delta
+        rows={rows}
+        t={t}
+        compare={
+          <label>
+            {t("Compare with")}
+            <select value={i} onChange={(e) => choose(Number(e.target.value))}>
+              {data.versions.slice(1).map((r, j) => (
+                <option value={j + 1} key={r.revision}>
+                  v{r.revision}
+                </option>
+              ))}
+            </select>
+          </label>
+        }
+      />{" "}
       <div className="panel padBox">
         {[before, now].map((v) => (
           <p key={v.revision}>
@@ -51,22 +58,25 @@ export function Comparison({ data, t }) {
           </p>
         ))}
       </div>
-      <Delta rows={rows} t={t} />
     </>
   );
 }
-export function Delta({ rows, t }) {
+export function Delta({ rows, t, compare = null }) {
   const [filter, set] = useState("All");
+  const choices = (
+    <div className="chips estTabs">
+      {["All", "Added", "Removed", "Changed"].map((f) => (
+        <button key={f} aria-pressed={filter === f} onClick={() => set(f)}>
+          {t(f)} · {rows.filter((r) => f === "All" || f === r.change).length}
+        </button>
+      ))}
+    </div>
+  );
   const selected = rows.filter((r) => filter === "All" || r.change === filter);
   return (
     <>
-      <div className="chips">
-        {["All", "Added", "Removed", "Changed"].map((f) => (
-          <button key={f} aria-pressed={filter === f} onClick={() => set(f)}>
-            {t(f)} · {rows.filter((r) => f === "All" || f === r.change).length}
-          </button>
-        ))}
-      </div>
+      {compare ? <Toolbar t={t} search={choices} filters={compare} /> : choices}
+
       {!selected.length && <p>{t("No matching records")}</p>}
       {selected.map((r, i) => (
         <article className="panel padBox estLine" key={i}>

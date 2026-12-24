@@ -101,7 +101,7 @@ export function PlanForm({ choices, route, t, open }) {
   return (
     <form className="panel padBox stack" onSubmit={save}>
       <h2>{t("Service set-up")}</h2>
-      <div className="plantFields">
+      <div className="plantFields fields">
         <label>
           {t("Machine")}
           <select

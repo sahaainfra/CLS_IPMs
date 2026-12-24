@@ -26,9 +26,8 @@
   align-items: center;
   gap: var(--section-gap);
   cursor: pointer;
+  min-height: max(var(--touch), var(--control));
   justify-content: space-between;
-  min-height: var(--control);
-  min-width: 44px;
 }
 .estPages summary:before {
   content: "＋";
@@ -51,24 +50,13 @@
 .priceColumns {
   grid-template-columns: 1fr;
 }
-.priceGrid {
-  display: grid;
-  gap: var(--section-gap);
-}
-.estPages .priceGrid button {
-  min-width: 44px;
-}
 .estPages .priceGrid input[type="checkbox"] {
-  width: 44px;
+  width: max(var(--touch), var(--control));
 }
 @media (min-width: 1024px) {
   .priceColumns {
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     align-items: start;
-  }
-  .priceGrid {
-    grid-template-columns: 1fr 2fr 1fr 1fr 1fr;
-    align-items: center;
   }
 }
 @media print {
@@ -89,12 +77,11 @@
   flex-wrap: nowrap;
   overflow-x: auto;
   max-width: 100%;
-  padding-bottom: 4px;
+  padding-bottom: 0;
 }
 .estPages .chips.estTabs button {
   flex: none;
   padding-inline: var(--panel-inset);
-  min-width: 44px;
 }
 .estPages .chips.estTabs button[aria-pressed="true"] {
   background: var(--brand-primary);
@@ -105,4 +92,215 @@
 }
 .estPages summary {
   line-height: 1.4;
+}
+
+.estPages .priceTable {
+  overflow: auto;
+  max-height: calc(
+    100dvh - var(--top-height) - var(--header-height) - 2 *
+      max(var(--touch), var(--control)) - 6 * var(--section-gap)
+  );
+  background: var(--surface);
+}
+.estPages .priceTable table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.estPages .priceTable :is(th, td) {
+  padding: 0 var(--section-gap);
+  vertical-align: middle;
+}
+.estPages .priceTable :is(thead, tfoot) {
+  position: sticky;
+  z-index: 1;
+  background: var(--brand-primary-tint);
+  color: var(--ink);
+}
+.estPages .priceTable :is(thead, tfoot) :is(th, td) {
+  padding-block: var(--section-gap);
+}
+.estPages .priceTable thead {
+  top: 0;
+}
+.estPages .priceTable tfoot {
+  bottom: 0;
+}
+.estPages .priceTable :is(.priceSource, .priceItem, .priceRef) {
+  text-align: left;
+}
+.estPages .priceTable summary {
+  justify-content: start;
+}
+.estPages .priceGrid .chips {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+.frame .estPages .kitToolbar > .estTabs {
+  margin: 0;
+  flex: 1;
+  flex-wrap: nowrap;
+  overflow: auto;
+}
+.frame .estPages .kitToolbar > .sheetToggle {
+  flex: none;
+}
+.estPages .priceTable .priceEdit {
+  width: 1%;
+}
+.estPages .priceTable .priceEdit button {
+  white-space: nowrap;
+}
+.estPages .priceTable .priceRef button {
+  text-align: left;
+}
+@media (min-width: 768px) {
+  .estPages .priceTable th:nth-child(n + 3) {
+    text-align: right;
+  }
+  .priceTable .priceValue,
+  .priceTable .priceQty {
+    white-space: nowrap;
+  }
+  .estPages .priceTable .priceItem {
+    width: 40%;
+  }
+  .estPages .priceTable .priceSource {
+    width: 40%;
+  }
+}
+@media (max-width: 767px) {
+  .estPages .priceTable {
+    overflow: visible;
+    max-height: none;
+  }
+  .estPages .priceTable :is(table, tbody, tfoot) {
+    display: block;
+  }
+  .estPages .priceTable thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .estPages .priceTable tfoot {
+    position: static;
+  }
+  .estPages .priceTable tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .estPages .priceTable tr > :is(td, th) {
+    border: 0;
+  }
+  .estPages .priceTable .priceItem {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .estPages .priceTable .priceValue {
+    grid-row: 1;
+    grid-column: -2;
+    text-align: right;
+  }
+  .estPages .priceQty,
+  .estPages .priceSource {
+    font-size: var(--detail-size);
+    color: var(--muted);
+  }
+  .estPages .priceTable .priceSource {
+    grid-column: 1/-1;
+    padding-bottom: var(--section-gap);
+  }
+  .estPages .priceTable .priceEdit {
+    width: auto;
+  }
+  .estPages .priceTable .priceEdit .chips {
+    gap: 0;
+    justify-content: end;
+  }
+  .estPages .priceTable tfoot td:last-child {
+    grid-column: 1/-1;
+  }
+
+  .frame .estPages .priceTable .priceEdit input {
+    flex: none;
+  }
+}
+@media print {
+  .estPages .priceTable {
+    overflow: visible;
+    max-height: none;
+  }
+  .estPages .priceTable :is(thead, tfoot) {
+    position: static;
+  }
+}
+
+.estPages .rateTable tbody th {
+  min-height: var(--control);
+  padding-block: var(--section-gap);
+}
+.estPages .priceTable tbody :is(.priceSource, .priceValue) {
+  padding-block: var(--section-gap);
+}
+.estPages .kitToolbar > label {
+  flex-direction: row;
+  align-items: center;
+}
+.estPages .priceTable .priceItem details[open] {
+  padding-bottom: var(--section-gap);
+}
+.estPages .kitToolbar > .estTabs {
+  align-self: center;
+}
+
+.estPages .boqSection > summary {
+  padding-inline: var(--panel-inset);
+  justify-content: start;
+}
+.estPages .boqSection {
+  scroll-margin-top: var(--top-height);
+}
+.estPages .boqSection .priceTable {
+  border-top: 1px solid var(--line);
+}
+.estPages .priceTable .priceQty {
+  text-align: start;
+}
+.estPages .priceGrid .priceEdit {
+  text-align: end;
+}
+.estPages .priceTable .priceGrid .priceQty {
+  padding-block: var(--section-gap);
+}
+.estPages .kitToolbar > label select {
+  min-width: 0;
+}
+.estPages .kitToolbar > .priceTiles {
+  align-items: stretch;
+}
+.estPages .kitToolbar > .priceTiles button {
+  gap: 0;
+  padding-block: 0;
+}
+
+.estPages .priceStart {
+  padding-inline: var(--panel-inset);
+}
+.estPages .priceStart[open] {
+  padding-bottom: var(--panel-inset);
+}
+.estPages .priceGrid .priceEdit label {
+  display: grid;
+  place-items: center;
+  min-width: max(var(--touch), var(--control));
+  min-height: max(var(--touch), var(--control));
+}
+.estPages .priceGrid .priceEdit input[type="checkbox"] {
+  width: var(--section-size);
+  height: var(--section-size);
+  min-height: 0;
 }

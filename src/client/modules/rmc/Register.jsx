@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { metrics, pathFor, steps } from "../../../shared/rmc";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -26,12 +27,12 @@ export default function Register(props) {
   const title = t(metrics[key].label);
   return (
     <section className="rmcRegister stack">
-      <div className="heading">
-        <h1>{data && id ? data.title : title}</h1>
-        <button onClick={() => go("/rmc/home", "All", "", route.project)}>
-          {t("Plant home")}
-        </button>
-      </div>
+      <PageHeader
+        t={t}
+        title={data && id ? data.title : title}
+        parent={t("Plant home")}
+        back={() => go("/rmc/home", "All", "", route.project)}
+      />
       {error ? (
         <>
           <ApiState error={error} t={t} />

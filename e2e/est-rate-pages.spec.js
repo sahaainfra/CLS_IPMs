@@ -67,9 +67,11 @@ everySize("Estimates rate pages", async (page, w) => {
   const main = view.locator(".workRow").filter({ hasText: "RA-0231" });
   await expect(main).toBeVisible();
   await review("analyses");
+  if(w<768) await view.locator(".kitToolbar .sheetToggle").click();
   await view.locator(".raScope").selectOption("Standard library");
   await expect(view.locator(".workRow")).toHaveCount(1);
   await view.locator(".raScope").selectOption("All");
+  if(w<768) await page.keyboard.press("Escape");
   await expect(main).toBeVisible();
   await view.getByRole("button", { name: /^Out of date/ }).click();
   await expect(view).toContainText("No matching tasks");
@@ -82,7 +84,7 @@ everySize("Estimates rate pages", async (page, w) => {
     await expect(view.locator(".detail .estMeter")).toHaveCount(4);
     await view.locator(".detail").getByText("Open", { exact: true }).click();
   }
-  await expect(view.locator(":scope > article")).toHaveCount(6);
+  await expect(view.locator(".raResources tbody tr")).toHaveCount(6);
   await expect(view).toContainText("RCC slab and beam");
   await review("analysis");
   await press("Impact");
@@ -116,9 +118,9 @@ everySize("Estimates rate pages", async (page, w) => {
   await expect(view.locator(".raBooks button")).toHaveCount(3);
   await review("editions");
   await view.locator(".raBooks button").filter({ hasText: "CPWD" }).click();
-  await expect(view.locator("article")).toHaveCount(2);
+  await expect(view.locator(".scheduleItems tbody tr")).toHaveCount(2);
   await view.locator("input[type=search]").fill("concrete");
-  await expect(view.locator("article")).toHaveCount(1);
+  await expect(view.locator(".scheduleItems tbody tr")).toHaveCount(1);
   await review("items");
   await view.getByText("New edition", { exact: true }).click();
   await expect(view.locator("[name=year_label]")).toBeVisible();
@@ -147,6 +149,6 @@ everySize("Estimates rate pages", async (page, w) => {
   await main.click();
   if (w >= 1024)
     await view.locator(".detail").getByText("Open", { exact: true }).click();
-  await expect(view.locator(":scope > article")).toHaveCount(6);
+  await expect(view.locator(".raResources tbody tr")).toHaveCount(6);
   await expect(view).not.toContainText("Direct cost");
 });

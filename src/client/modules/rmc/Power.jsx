@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useEffect, useState } from "react";
 import { PhotoPicker } from "../../platform/workdesk/ScanPhotoSheet";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -71,7 +72,7 @@ function Reading({ ctx, data, done }) {
   }
   return (
     <form className="rmcPath stack" onSubmit={submit}>
-      <div className="rmcGrid">
+      <div className="fields">
         <label>
           {t("Meter")}
           <select value={kind} onChange={(e) => meter(e.target.value)}>
@@ -163,7 +164,10 @@ function Costs({ data, t, go, hasPath }) {
         body: { projectId: p.projectId, plantId: p.id, month: last },
       });
       if (hasPath("/est/rates"))
-        go("/est/rates", "All", "", p.projectId, { period: last, plantId: p.id });
+        go("/est/rates", "All", "", p.projectId, {
+          period: last,
+          plantId: p.id,
+        });
       else receipt(result.rows);
     } catch (e) {
       fail(e.message);
@@ -207,10 +211,13 @@ function Costs({ data, t, go, hasPath }) {
       ))}
       {sent.length > 0 && (
         <div role="status" className="stack">
-          <strong>{t("Rate library")} · {last}</strong>
+          <strong>
+            {t("Rate library")} · {last}
+          </strong>
           {sent.map((row) => (
             <div key={row.id}>
-              {t("Concrete")} {row.grade} {t("from own plant")} {p.code} · {money(row.ratePaise)}/m³
+              {t("Concrete")} {row.grade} {t("from own plant")} {p.code} ·{" "}
+              {money(row.ratePaise)}/m³
             </div>
           ))}
         </div>
@@ -259,12 +266,12 @@ export default function Power({ actor, scope, go, route, hasPath }) {
   }
   return (
     <section className="stack rmcRegister rmcOps">
-      <div className="heading">
-        <h1>{t("Materials, power and staff")}</h1>
-        <button onClick={() => go("/rmc/home", "All", "", scope)}>
-          {t("Plant home")}
-        </button>
-      </div>
+      <PageHeader
+        t={t}
+        title={t("Materials, power and staff")}
+        parent={t("Plant home")}
+        back={() => go("/rmc/home", "All", "", scope)}
+      />
       <Pending ctx={ctx} />
       {message && (
         <p role="status" className="rmcPath">
@@ -388,7 +395,10 @@ export default function Power({ actor, scope, go, route, hasPath }) {
               ))}
             </section>
           </div>
-          <Costs key={data.plant.id + data.month} {...{ data, t, go, hasPath }} />
+          <Costs
+            key={data.plant.id + data.month}
+            {...{ data, t, go, hasPath }}
+          />
         </>
       )}
     </section>

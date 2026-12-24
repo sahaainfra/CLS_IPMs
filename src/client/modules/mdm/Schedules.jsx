@@ -1,4 +1,4 @@
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { PageHeader, Toolbar } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { schedulePath } from "./ratePaths";
 import { api } from "../../platform/api/client";
@@ -96,13 +96,13 @@ function Edition({ data, go, t, close }) {
   }
   return (
     <form className="stack" onSubmit={submit}>
-      <div className="heading">
-        <h1>{t("New edition")}</h1>
-        <button type="button" onClick={close}>
-          {t("Cancel")}
-        </button>
-      </div>
-      <div className="panel padBox estForm">
+      <PageHeader
+        t={t}
+        title={t("New edition")}
+        parent={t("Cancel")}
+        back={close}
+      />{" "}
+      <div className="panel padBox estForm fields">
         <label>
           {t("Project")}
           <select name="projectId" defaultValue={book?.project_id}>
@@ -127,7 +127,10 @@ function Edition({ data, go, t, close }) {
         {t("Items")} · {items.length}
       </h2>
       {items.map((line, i) => (
-        <div className="panel padBox estForm" key={line.key || line.code}>
+        <div
+          className="panel padBox estForm fields"
+          key={line.key || line.code}
+        >
           {field("chapter" + i, "Chapter", line.chapter_id, "text", false)}
           {field("code" + i, "Item code", line.code)}
           <label>
@@ -215,6 +218,57 @@ export function Schedules(props) {
       />
       {book ? (
         <>
+          <Toolbar
+            t={t}
+            search={
+              <input
+                type="search"
+                placeholder={t("Search items")}
+                aria-label={t("Search items")}
+                value={q}
+                onChange={(e) => search(e.target.value)}
+              />
+            }
+            filters={
+              <button onClick={() => go(schedulePath, "All", "", scope)}>
+                {t("All editions")}
+              </button>
+            }
+          />
+          <div className="panel priceTable rateTable scheduleItems">
+            <table data-no-cards="" aria-label={book.code}>
+              <thead>
+                <tr>
+                  <th>{t("Items")}</th>
+                  <th>{t("Work item")}</th>
+                  <th>{t("Rates")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {selected.map((r) => (
+                  <tr key={r.code}>
+                    <th className="priceItem">{r.code}</th>
+                    <td className="priceSource">{r.full_description}</td>
+                    <td className="priceValue">
+                      <b>
+                        {rupees(r.rate_paise)} / {r.unit}
+                      </b>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colSpan={2}>
+                    {book.code} · {book.year_label}
+                  </th>
+                  <td>
+                    {selected.length} {t("Items")}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
           <section className="panel padBox stack">
             <div className="heading">
               <h2>
@@ -230,9 +284,6 @@ export function Schedules(props) {
               {book.effective_to && " – " + fmtDate(book.effective_to)}
             </small>
             <div className="chips">
-              <button onClick={() => go(schedulePath, "All", "", scope)}>
-                {t("All editions")}
-              </button>
               {book.hasApproval && (
                 <button
                   onClick={() =>
@@ -246,25 +297,6 @@ export function Schedules(props) {
               )}
             </div>
           </section>
-          <label>
-            {t("Search items")}
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => search(e.target.value)}
-            />
-          </label>
-          {selected.map((r) => (
-            <article className="panel padBox stack" key={r.code}>
-              <div className="heading">
-                <b>{r.code}</b>
-                <b>
-                  {rupees(r.rate_paise)} / {r.unit}
-                </b>
-              </div>
-              <span>{r.full_description}</span>
-            </article>
-          ))}
         </>
       ) : (
         <div className="raBooks">

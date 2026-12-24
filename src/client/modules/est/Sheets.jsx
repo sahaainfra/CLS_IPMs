@@ -202,30 +202,8 @@ export function Sheets({ data, actor, route, t, go, scope, reload }) {
   if (route.path === "/est/" + list)
     return (
       <>
-        <div className="chips">
-          {!!data.wbs.length && (
-            <button
-              className="primary"
-              onClick={() => to(edit, "", scope, "new")}
-            >
-              {t("New sheet")}
-            </button>
-          )}
-          {bbs ? (
-            <button onClick={() => to("bbs-summary")}>{t("Summary")}</button>
-          ) : (
-            <>
-              <button onClick={() => to("mto-delta")}>
-                {t("Revision delta report")}
-              </button>
-              <button onClick={() => to("mto-explosion")}>
-                {t("Material requirement explosion")}
-              </button>
-            </>
-          )}
-        </div>
         {!data.rows.length && <p>{t("No matching records")}</p>}
-        <div className="panel">
+        <div className="panel worklist">
           {data.rows.map((x) => (
             <WorkRow
               key={x.id}
@@ -297,14 +275,6 @@ export function Sheets({ data, actor, route, t, go, scope, reload }) {
   ];
   return (
     <>
-      <div className="chips">
-        <button onClick={() => to(list)}>{t("Back")}</button>
-        {r && (
-          <b>
-            {r.code} · v{r.version}
-          </b>
-        )}
-      </div>
       {!bbs && (
         <div className="chips estPhoneTabs">
           {["Sheet", "Drawing"].map((label, i) => (
@@ -332,7 +302,7 @@ export function Sheets({ data, actor, route, t, go, scope, reload }) {
       >
         <form className="stack estSheet" onSubmit={submit}>
           {canEdit ? (
-            <div className="panel padBox stack">
+            <div className="panel padBox fields">
               <label>
                 {t("Number")}
                 <input

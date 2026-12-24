@@ -1,3 +1,4 @@
+import { PageHeader, Toolbar } from "../../platform/workdesk/PageHeader";
 import { useState, useEffect, useRef } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { WorkRow } from "../../platform/workdesk/WorkList";
@@ -350,84 +351,93 @@ export default function Reconcile({ actor, route, go, scope }) {
   const ctx = { actor, t, scope, data, query, update, go };
   return (
     <section className="stack rmcRegister rmcOps rmcReconcile">
-      <div className="heading">
-        <h1>{t(page.label)}</h1>
-        <button onClick={() => go("/rmc/home", "All", "", scope)}>
-          {t("Plant home")}
-        </button>
-      </div>
-      <div className="rmcFilters">
-        <label>
-          {t("Plant")}
-          <select
-            aria-label={t("Plant")}
-            value={query.plantId || ""}
-            onChange={(e) => update({ plantId: e.target.value })}
-          >
-            <option value="">{t("All plants")}</option>
-            {data?.choices.plants.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
+      <PageHeader
+        t={t}
+        title={t(page.label)}
+        parent={t("Plant home")}
+        back={() => go("/rmc/home", "All", "", scope)}
+      />
+      <Toolbar
+        t={t}
+        active={!!(query.plantId || query.status || query.period !== "today")}
+        filters={
+          <>
+            {" "}
+            <label>
+              {t("Plant")}
+              <select
+                aria-label={t("Plant")}
+                value={query.plantId || ""}
+                onChange={(e) => update({ plantId: e.target.value })}
+              >
+                <option value="">{t("All plants")}</option>
+                {data?.choices.plants.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("Period")}
+              <select
+                aria-label={t("Period")}
+                value={query.from ? "range" : query.period}
+                onChange={(e) =>
+                  update({ period: e.target.value, from: "", to: "" })
+                }
+              >
+                {query.from && (
+                  <option value="range">
+                    {query.from} – {query.to}
+                  </option>
+                )}
+                <option value="today">{t("Today")}</option>
+                <option value="week">{t("This week")}</option>
+                <option value="month">{t("This month")}</option>
+              </select>
+            </label>
+            <label>
+              {t("Status")}
+              <select
+                aria-label={t("Status")}
+                value={query.status || ""}
+                onChange={(e) => update({ status: e.target.value })}
+              >
+                <option value="">{t("All statuses")}</option>
+                {["Over limit", "In limit", "Missing weight"].map((x) => (
+                  <option key={x} value={x}>
+                    {t(x)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        }
+        search={
+          <div className="chips">
+            {Object.entries(views).map(([k, label]) => (
+              <button
+                key={k}
+                aria-pressed={query.by === k}
+                onClick={() => update({ by: k, status: "" })}
+              >
+                {t(label)}
+              </button>
             ))}
-          </select>
-        </label>
-        <label>
-          {t("Period")}
-          <select
-            aria-label={t("Period")}
-            value={query.from ? "range" : query.period}
-            onChange={(e) =>
-              update({ period: e.target.value, from: "", to: "" })
-            }
-          >
-            {query.from && (
-              <option value="range">
-                {query.from} – {query.to}
-              </option>
-            )}
-            <option value="today">{t("Today")}</option>
-            <option value="week">{t("This week")}</option>
-            <option value="month">{t("This month")}</option>
-          </select>
-        </label>
-        <label>
-          {t("Status")}
-          <select
-            aria-label={t("Status")}
-            value={query.status || ""}
-            onChange={(e) => update({ status: e.target.value })}
-          >
-            <option value="">{t("All statuses")}</option>
-            {["Over limit", "In limit", "Missing weight"].map((x) => (
-              <option key={x} value={x}>
-                {t(x)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="heading">
-        <div className="chips">
-          {Object.entries(views).map(([k, label]) => (
-            <button
-              key={k}
-              aria-pressed={query.by === k}
-              onClick={() => update({ by: k, status: "" })}
-            >
-              {t(label)}
-            </button>
-          ))}
-        </div>
-        {data?.total > 0 && <DownloadButtons t={t} report={() => print(ctx)} />}
-      </div>
+          </div>
+        }
+      />
       {data ? (
         <>
+          <Results key={JSON.stringify(query)} ctx={ctx} />
           <small>
             {data.from === data.to ? data.to : data.from + " – " + data.to} ·{" "}
             {fmt(data.total)} {t("records")}
           </small>
-          <Results key={JSON.stringify(query)} ctx={ctx} />
+          {data.total > 0 && (
+            <DownloadButtons t={t} report={() => print(ctx)} />
+          )}
         </>
       ) : (
         <State t={t} error={error} retry={() => retry(n + 1)} />

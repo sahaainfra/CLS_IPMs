@@ -1,3 +1,4 @@
+import { Toolbar, usePhone } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { Sheet } from "../../platform/workdesk/RecordFiles";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -162,7 +163,8 @@ function Price({ items, row, t, reload, close }) {
     </Sheet>
   );
 }
-export function Grid({ row, t, go, route, reload }) {
+export function Grid({ navigation, row, t, go, route, reload }) {
+  const phone = usePhone();
   const [selection, set] = useState([]),
     [editing, price] = useState(null);
   const { data, error } = useServerData(
@@ -188,38 +190,183 @@ export function Grid({ row, t, go, route, reload }) {
   const copy = (x) => navigator.clipboard.writeText(x);
   return (
     <>
-      <h2>
-        {t("Items")} · {rows.length}
-      </h2>
-      <div className="chips estTabs">
-        {Object.entries(filters).map(([key, [label, test]]) => (
-          <button
-            key={key}
-            aria-pressed={filter === key}
-            onClick={() => {
-              find("");
-              open(key === "all" ? "" : key);
-            }}
+      <Toolbar
+        search={navigation}
+        t={t}
+        filterSheet
+        active={!!q}
+        filters={
+          <>
+            {" "}
+            <h2>
+              {t("Items")} · {rows.length}
+            </h2>
+            <div className="chips">
+              {Object.entries(filters).map(([key, [label, test]]) => (
+                <button
+                  key={key}
+                  aria-pressed={filter === key}
+                  onClick={() => {
+                    find("");
+                    open(key === "all" ? "" : key);
+                  }}
+                >
+                  {t(label)} ({rows.filter(test).length})
+                </button>
+              ))}
+            </div>
+            <form
+              className="estSearch"
+              onSubmit={(e) => {
+                e.preventDefault();
+                open(search);
+              }}
+            >
+              <input
+                type="search"
+                aria-label={t("Search")}
+                placeholder="WBS"
+                value={search}
+                onChange={(e) => find(e.target.value)}
+              />
+              <button>{t("Search")}</button>
+            </form>
+          </>
+        }
+      />{" "}
+      {selected.length > 0 && (
+        <button
+          disabled={new Set(selected.map((x) => x.unit)).size > 1}
+          onClick={() => price(selected)}
+        >
+          {t("Use one analysis for these")} · {selected.length}
+        </button>
+      )}
+      {data.sections.map((s, index) => {
+        const items = s.items
+          .filter(filters[filter][1])
+          .filter((x) =>
+            [x.wbs, x.code, x.title]
+              .join(" ")
+              .toLowerCase()
+              .includes(search.toLowerCase()),
+          );
+        if (!items.length) return null;
+        return (
+          <details
+            className="panel boqSection"
+            open={!!q || index === 0}
+            key={s.code + q}
           >
-            {t(label)} ({rows.filter(test).length})
-          </button>
-        ))}
-      </div>
-      <form
-        className="estSearch"
-        onSubmit={(e) => {
-          e.preventDefault();
-          open(search);
-        }}
-      >
-        <input
-          aria-label={t("Search")}
-          placeholder="WBS"
-          value={search}
-          onChange={(e) => find(e.target.value)}
-        />
-        <button>{t("Search")}</button>
-      </form>
+            <summary>
+              <b>
+                {s.wbs} · {s.title} ({items.length})
+              </b>
+            </summary>
+            <div className="priceTable">
+              <table data-no-cards="" aria-label={s.title}>
+                <thead>
+                  <tr>
+                    {!phone && <th>WBS</th>}
+                    <th>{t("Items")}</th>
+                    <th>
+                      {t("Quantity")} × {t("Rates")}
+                    </th>
+                    <th>{t("Selling value")}</th>
+                    {row.canEdit && <th>{t("Price")}</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((x) => (
+                    <tr className="priceGrid" key={x.id}>
+                      {!phone && (
+                        <td className="priceRef">
+                          <button onClick={() => copy(x.wbs)}>{x.wbs}</button>
+                        </td>
+                      )}
+                      <td className="priceItem">
+                        <details>
+                          <summary>
+                            <span>
+                              {x.code} · {x.title}
+                            </span>
+                          </summary>
+                          {phone && (
+                            <button onClick={() => copy(x.wbs)}>{x.wbs}</button>
+                          )}
+                          <p>
+                            {t(modes[x.mode])}{" "}
+                            {x.analysis && x.analysis + " v" + x.revision}{" "}
+                            {x.stale && t("Out of date")}
+                          </p>{" "}
+                          <div>
+                            {x.cost != null && (
+                              <p>
+                                {t("Cost")} {rupees(x.cost)} · {x.markup / 1000}
+                                %
+                              </p>
+                            )}
+                            {x.client != null && (
+                              <span>
+                                {t("Client")} {rupees(x.client)} · {t(x.word)}{" "}
+                                {x.percent != null && Math.abs(x.percent) + "%"}{" "}
+                                {x.check && t("Check")}
+                              </span>
+                            )}
+                          </div>
+                        </details>
+                      </td>
+                      <td className="priceQty">
+                        {num(x.quantity / 1000)} {x.unit} ×{" "}
+                        {x.rate != null ? rupees(x.rate) : "—"}
+                      </td>
+                      <td className="priceValue">
+                        <b>{rupees(x.amount)}</b>
+                      </td>
+                      {row.canEdit && (
+                        <td className="priceEdit">
+                          <div className="chips">
+                            <label>
+                              <input
+                                type="checkbox"
+                                aria-label={x.wbs}
+                                checked={selection.includes(x.id)}
+                                onChange={(e) =>
+                                  set(
+                                    e.target.checked
+                                      ? [...selection, x.id]
+                                      : selection.filter((id) => id !== x.id),
+                                  )
+                                }
+                              />
+                            </label>{" "}
+                            <button onClick={() => price([x])}>
+                              {t("Price")}
+                            </button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th colSpan={phone ? 1 : 2}>
+                      {s.title} · {s.items.length} {t("Items")}
+                    </th>
+                    <td>
+                      {s.cost != null && t("Cost") + " " + rupees(s.cost)}
+                    </td>
+                    <td colSpan={row.canEdit ? 2 : 1}>
+                      {t("Selling value")} {rupees(s.selling)}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </details>
+        );
+      })}
       <div className="panel padBox stack">
         <details>
           <summary>
@@ -279,96 +426,6 @@ export function Grid({ row, t, go, route, reload }) {
           </details>
         )}
       </div>
-      {selected.length > 0 && (
-        <button
-          disabled={new Set(selected.map((x) => x.unit)).size > 1}
-          onClick={() => price(selected)}
-        >
-          {t("Use one analysis for these")} · {selected.length}
-        </button>
-      )}
-      {data.sections.map((s) => {
-        const items = s.items
-          .filter(filters[filter][1])
-          .filter((x) =>
-            [x.wbs, x.code, x.title]
-              .join(" ")
-              .toLowerCase()
-              .includes(search.toLowerCase()),
-          );
-        if (!items.length) return null;
-        return (
-          <details
-            className="panel padBox"
-            open={!!q || data.sections.length === 1}
-            key={s.code + q}
-          >
-            <summary>
-              <b>
-                {s.wbs} · {s.title} ({items.length})
-              </b>
-            </summary>
-            <div className="muted">
-              {s.cost != null && t("Cost") + " " + rupees(s.cost) + " · "}
-              {t("Selling value")} {rupees(s.selling)}
-            </div>
-            {items.map((x) => (
-              <div key={x.id} className="priceLine priceGrid">
-                <div>
-                  <b>{x.code}</b>
-                  <button onClick={() => copy(x.wbs)}>{x.wbs}</button>
-                </div>
-                <div>
-                  {x.title}
-                  <p>
-                    {t(modes[x.mode])}{" "}
-                    {x.analysis && x.analysis + " v" + x.revision}{" "}
-                    {x.stale && t("Out of date")}
-                  </p>
-                </div>
-                <div>
-                  {num(x.quantity / 1000)} {x.unit} ×{" "}
-                  {x.rate != null ? rupees(x.rate) : "—"}
-                  <p>
-                    <b>{rupees(x.amount)}</b>
-                  </p>
-                </div>
-                <div>
-                  {x.cost != null && (
-                    <p>
-                      {t("Cost")} {rupees(x.cost)} · {x.markup / 1000}%
-                    </p>
-                  )}
-                  {x.client != null && (
-                    <span>
-                      {t("Client")} {rupees(x.client)} · {t(x.word)}{" "}
-                      {x.percent != null && Math.abs(x.percent) + "%"}{" "}
-                      {x.check && t("Check")}
-                    </span>
-                  )}
-                </div>
-                {row.canEdit && (
-                  <div className="chips">
-                    <input
-                      type="checkbox"
-                      aria-label={x.wbs}
-                      checked={selection.includes(x.id)}
-                      onChange={(e) =>
-                        set(
-                          e.target.checked
-                            ? [...selection, x.id]
-                            : selection.filter((id) => id !== x.id),
-                        )
-                      }
-                    />
-                    <button onClick={() => price([x])}>{t("Price")}</button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </details>
-        );
-      })}
       {editing && (
         <Price
           items={editing}

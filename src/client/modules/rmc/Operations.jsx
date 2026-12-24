@@ -1,3 +1,9 @@
+import {
+  PageHeader,
+  Toolbar,
+  usePhone,
+} from "../../platform/workdesk/PageHeader";
+import { Plus, Search, ScanLine } from "lucide-react";
 import Reconcile from "./Reconcile";
 import { useEffect, useState } from "react";
 import { pageFor } from "../../../shared/rmcPages";
@@ -98,51 +104,66 @@ function List({ ctx }) {
   return (
     <>
       <form
-        className="rmcFilters"
+        className="rmcSearch"
         onSubmit={(e) => {
           e.preventDefault();
           next("search", search.trim());
         }}
       >
-        <input
-          type="search"
-          placeholder={t("Search")}
-          aria-label={t("Search")}
-          value={search}
-          onChange={(e) => set(e.target.value)}
+        <Toolbar
+          t={t}
+          active={!!(query.status || query.sort)}
+          search={
+            <>
+              <input
+                type="search"
+                placeholder={t("Search")}
+                aria-label={t("Search")}
+                value={search}
+                onChange={(e) => set(e.target.value)}
+              />
+              <button aria-label={t("Search")}>
+                <Search size={17} />
+              </button>
+            </>
+          }
+          filters={
+            <>
+              <select
+                aria-label={t("Status")}
+                value={query.status || ""}
+                onChange={(e) => next("status", e.target.value)}
+              >
+                <option value="">{t("All statuses")}</option>
+                {data.states.map((state) => (
+                  <option key={state} value={state}>
+                    {t(state)}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label={t("Sort")}
+                value={query.sort || ""}
+                onChange={(e) => next("sort", e.target.value)}
+              >
+                <option value="">{t("Default order")}</option>
+                <option value="title">{t("Name")}</option>
+                <option value="project">{t("Project")}</option>
+                <option value="latest">{t("Latest first")}</option>
+              </select>
+            </>
+          }
         />
-        <button>{t("Search")}</button>
-        <select
-          aria-label={t("Status")}
-          value={query.status || ""}
-          onChange={(e) => next("status", e.target.value)}
-        >
-          <option value="">{t("All statuses")}</option>
-          {data.states.map((state) => (
-            <option key={state} value={state}>
-              {t(state)}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label={t("Sort")}
-          value={query.sort || ""}
-          onChange={(e) => next("sort", e.target.value)}
-        >
-          <option value="">{t("Default order")}</option>
-          <option value="title">{t("Name")}</option>
-          <option value="project">{t("Project")}</option>
-          <option value="latest">{t("Latest first")}</option>
-        </select>
+      </form>
+      <div className="rmcCount">
         <strong>
           {fmt(data.total)} {t(data.total === 1 ? "record" : "records")}
         </strong>
-        <Output ctx={ctx} rows={data.rows} />
-      </form>
+      </div>
       {!data.total ? (
         <p>{t("No matching records")}</p>
       ) : (
-        <section className="panel">
+        <section className="panel worklist">
           {visible.map((r) => (
             <WorkRow
               key={r.id}
@@ -164,6 +185,7 @@ function List({ ctx }) {
           ))}
         </section>
       )}
+      <Output ctx={ctx} rows={data.rows} />
       {count > 1 && (
         <nav className="chips">
           <button
@@ -310,57 +332,75 @@ function Page(props) {
       ? result.data
       : data?.rows.find((r) => r.id === route.id);
   const ctx = { ...props, open, t, page, data, refresh, query, attempt };
+  const phone = usePhone();
+  const [scan, setScan] = useState(false);
   const adding = route.tab === "new" && !!data?.create.length;
+  const request =
+    key === "control" && actor.permissions.includes("rmc.requisition.create");
+  const caption = t(request ? "Ask for concrete" : addTitle[key] || "New");
+  const add = !siteHome &&
+    (request || (!adding && !route.id && !!data?.create.length)) && (
+      <button
+        className="primary"
+        aria-label={caption}
+        onClick={() =>
+          request
+            ? go("/rmc/requisitions", "All", "", scope, { tab: "new" })
+            : open("", { tab: "new" })
+        }
+      >
+        {phone ? <Plus size={18} /> : caption}
+      </button>
+    );
   return (
     <section className="stack rmcRegister rmcOps">
-      <div className="heading">
-        <h1>
-          {t(
-            siteHome
-              ? "Plant home"
-              : key === "receipt"
-                ? "Receive truck"
-                : page.label,
-          )}
-        </h1>
-        {!siteHome && (
-          <div className="chips">
-            {!adding && !route.id && !!data?.create.length && (
-              <button
-                className="primary"
-                onClick={() => open("", { tab: "new" })}
-              >
-                {t(addTitle[key])}
-              </button>
-            )}
-            {key === "control" &&
-              actor.permissions.includes("rmc.requisition.create") && (
-                <button
-                  className="primary"
-                  onClick={() =>
-                    go("/rmc/requisitions", "All", "", scope, { tab: "new" })
-                  }
-                >
-                  {t("Ask for concrete")}
-                </button>
-              )}
-            <button onClick={() => go("/rmc/home", "All", "", scope)}>
-              {t("Plant home")}
+      <PageHeader
+        t={t}
+        parent={t(siteHome ? "Home" : "Plant home")}
+        title={t(
+          siteHome
+            ? "Plant home"
+            : key === "receipt"
+              ? "Receive truck"
+              : page.label,
+        )}
+        back={() =>
+          siteHome
+            ? go("/home")
+            : route.id || adding
+              ? open("")
+              : go("/rmc/home", "All", "", scope)
+        }
+        icon={
+          key === "receipt" ? (
+            <button
+              aria-label={t("Scan · Photo")}
+              aria-expanded={scan}
+              onClick={() => setScan(!scan)}
+            >
+              {phone ? <ScanLine size={18} /> : t("Scan · Photo")}
             </button>
-          </div>
-        )}
-      </div>
+          ) : phone ? (
+            add
+          ) : null
+        }
+        primary={phone ? null : add}
+        secondary={
+          ["costing", "cost-report"].includes(key) &&
+          props.hasPath("/rmc/power-staff") && (
+            <button onClick={() => go("/rmc/power-staff", "All", "", scope)}>
+              {t("Materials, power and staff")}
+            </button>
+          )
+        }
+      />
       <Pending ctx={ctx} />
-      {["costing", "cost-report"].includes(key) &&
-        props.hasPath("/rmc/power-staff") && (
-          <button onClick={() => go("/rmc/power-staff", "All", "", scope)}>
-            {t("Materials, power and staff")}
-          </button>
-        )}
       {key === "consumption" && (
         <b>{t("Theoretical / actual / variance (kg)")}</b>
       )}
-      {key === "receipt" && <Scan ctx={ctx} />}
+      {key === "receipt" && scan && (
+        <Scan ctx={ctx} close={() => setScan(false)} />
+      )}
       {!data ? (
         <State error={error} retry={refresh} t={t} />
       ) : siteHome ? (

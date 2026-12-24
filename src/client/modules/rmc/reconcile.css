@@ -8,7 +8,7 @@
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: right;
-  padding: 8px 6px;
+  padding: var(--panel-inset);
   border-bottom: 1px solid var(--edge);
 }
 .rmcReconcile .rmcWeights :is(th, td):first-child {
@@ -19,7 +19,7 @@
   background: var(--brand-primary-tint);
 }
 .rmcReconcile .rmcWeights .workRow {
-  padding: 4px;
+  padding: 0;
   border: 0;
   align-items: center;
   background: transparent;
@@ -37,12 +37,12 @@
 .rmcBins {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
-  gap: 8px;
+  gap: var(--section-gap);
 }
 .rmcBins > div {
   display: grid;
-  gap: 4px;
-  border-radius: 8px;
+  gap: var(--section-gap);
+  border-radius: var(--corner);
   padding: var(--panel-inset);
 }
 .rmcReconcile .workRow .status {
@@ -63,11 +63,12 @@
   .rmcReconcile .rmcWeights tr {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 6px 0;
-    gap: 6px;
+    padding: 0 var(--section-gap) var(--section-gap);
+    line-height: 1.15;
+    gap: 0 var(--section-gap);
     border-bottom: 1px solid var(--line);
   }
-  .rmcReconcile .rmcWeights td {
+  .frame .content .rmcReconcile .rmcWeights td {
     display: grid;
     text-align: left;
     padding: 0;
@@ -75,7 +76,7 @@
     align-content: start;
   }
   .rmcReconcile .rmcWeights td:first-child {
-    grid-column: 1/3;
+    grid-column: 1;
     grid-row: 1;
     font-weight: 700;
     align-self: center;
@@ -85,29 +86,24 @@
     align-self: center;
   }
   .rmcReconcile .rmcWeights td:nth-child(5) {
-    grid-column: 1/-1;
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
+    grid-area: 1/2;
+    align-self: center;
   }
   .rmcReconcile .rmcWeights td:not(:first-child):not(:last-child)::before {
     content: attr(data-label);
-    font-size: 0.8rem;
+
     color: var(--muted);
     font-weight: 400;
-  }
-  .rmcReconcile .rmcFilters > label {
-    flex: 1 1 125px;
-  }
-  .rmcReconcile .rmcFilters > label:first-child {
-    flex-basis: 100%;
+    font-size: var(--detail-size);
   }
 }
-.rmcReconcile .rmcWeights .workRow {
+.frame .content .rmcReconcile .rmcWeights .workRow {
+  min-height: var(--list-height);
+  padding: 0;
   display: block;
   text-align: left;
 }
-.rmcWeights .workRow b::before {
+.frame .rmcWeights .workRow b::before {
   display: none;
 }
 .rmcReconcile .rmcDetail {
@@ -115,14 +111,10 @@
 }
 @media (max-width: 599px) {
   .rmcReconcile.rmcOps.stack {
-    gap: 8px;
+    gap: var(--section-gap);
   }
   .rmcReconcile .heading h1 {
-    font-size: 1.15rem;
     flex: 1 1 172px;
-  }
-  .rmcReconcile .rmcFilters > label:first-child {
-    flex: 1 1 100%;
   }
   .rmcReconcile .rmcBins {
     grid-template-columns: repeat(2, minmax(0, 1fr));

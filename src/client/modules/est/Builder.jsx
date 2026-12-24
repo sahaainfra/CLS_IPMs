@@ -233,7 +233,10 @@ export default function Builder({ actor, record, go }) {
         <button onClick={() => window.print()}>{t("Print")}</button>
       </div>
       {actor.permissions.includes("mdm.analyse.edit") && (
-        <details className="panel padBox" open={record.id === "new" && !draft}>
+        <details
+          className="panel priceStart"
+          open={record.id === "new" && !draft}
+        >
           <summary>{t("Start from")}</summary>
           <div className="priceFields">
             {[

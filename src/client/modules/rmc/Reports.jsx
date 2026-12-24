@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -190,14 +191,12 @@ export default function Reports({ actor, scope, go }) {
   const num = (n) => (n == null ? "—" : fmt(n));
   return (
     <section className="stack rmcRegister rmcOps">
-      <div className="heading">
-        <h1>{t("Plant reports")}</h1>
-        <button
-          onClick={() => (key ? select("") : go("/rmc/home", "All", "", scope))}
-        >
-          {t(key ? "Back" : "Plant home")}
-        </button>
-      </div>
+      <PageHeader
+        t={t}
+        title={t("Plant reports")}
+        parent={t(key ? "Back" : "Plant home")}
+        back={() => (key ? select("") : go("/rmc/home", "All", "", scope))}
+      />
       {!m || (key && !r) ? (
         <State
           error={menu.error || report.error}

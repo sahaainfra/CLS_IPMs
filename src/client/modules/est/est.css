@@ -21,7 +21,6 @@
 }
 .estHome button,
 .estRecords :is(input, button, select) {
-  min-height: var(--control);
   min-width: 0;
   max-width: 100%;
   white-space: normal;
@@ -56,17 +55,16 @@
 .estHome .steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  font-size: 0.8rem;
+  gap: var(--section-gap);
   text-align: center;
 }
 .estHome .steps li {
-  padding: 6px 2px;
+  padding: var(--panel-inset);
 }
 .estHome .estTitle {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--section-gap);
 }
 .estTitle > svg {
   flex-shrink: 0;
@@ -80,19 +78,19 @@
 .estAmount {
   background: var(--brand-primary-tint);
   padding: var(--panel-inset);
-  border-radius: 8px;
+  border-radius: var(--corner);
 }
 .estRates button {
   width: 100%;
   display: flex;
-  gap: 6px;
+  gap: var(--section-gap);
   justify-content: space-between;
   align-items: center;
   text-align: left;
   border: 0;
   border-bottom: 1px solid var(--line);
   color: var(--text-link);
-  padding: 6px 0;
+  padding: var(--panel-inset);
   border-radius: 0;
 }
 .estRates small {
@@ -108,8 +106,8 @@
 .mixBar {
   height: 22px;
   display: flex;
-  gap: 2px;
-  border-radius: 5px;
+  gap: var(--section-gap);
+  border-radius: var(--corner);
   overflow: hidden;
 }
 .mix0 {
@@ -129,14 +127,13 @@
 }
 .estHome .mixKey {
   width: 100%;
-  font-size: 0.85rem;
   margin-top: 8px;
   table-layout: fixed;
   white-space: normal;
 }
 .mixKey :is(th, td) {
   text-align: right;
-  padding: 4px;
+  padding: var(--panel-inset);
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -148,7 +145,7 @@
   display: inline-block;
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--corner);
   margin-right: 6px;
 }
 @media (max-width: 767px) {
@@ -158,47 +155,24 @@
   .estHome .worklist > .chips {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
+    gap: var(--section-gap);
   }
   .estHome .worklist > .chips button,
   .frame .estHome .setupHome > .stats button {
-    padding: 5px 3px;
-    font-size: 0.8rem;
+    padding: var(--panel-inset);
   }
   .estHome .stats .chartKey {
     display: none;
   }
   .estHome .setupHome > .stats {
-    gap: 4px;
+    gap: var(--section-gap);
   }
-  .estHome .setupHome > p {
-    font-size: 0.85rem;
-  }
-  .estHome .setupHome > .stats strong {
-    font-size: 1.25rem;
-  }
-  .estHome .setupHome > .heading button {
-    font-size: 0.85rem;
-  }
-  .estHome .workRow .muted {
-    font-size: 0.8rem;
-  }
-}
-.estRecords .chips button {
-  min-width: 44px;
 }
 .estHome .estRates,
 .estHome .setupChart {
   margin-top: var(--section-gap);
 }
-.frame .estHome .updates .alertStrip button {
-  flex: 1 1 0;
-  padding: 4px;
-  font-size: 0.8rem;
-  text-align: center;
-}
 .estRecords summary {
-  min-height: var(--control);
   line-height: 1.15;
   cursor: pointer;
 }

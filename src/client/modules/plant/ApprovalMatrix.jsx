@@ -1,10 +1,11 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { plantText } from "./labels";
 import "./plant.css";
-export default function ApprovalMatrix({ actor }) {
+export default function ApprovalMatrix({ actor, go }) {
   const t = plantText(actor.language);
   const [version, reload] = useState(0),
     [failed, fail] = useState("");
@@ -28,7 +29,12 @@ export default function ApprovalMatrix({ actor }) {
   }
   return (
     <section className="plantRegister plantOps stack">
-      <h1>{t("Approval Matrix")}</h1>
+      <PageHeader
+        t={t}
+        title={t("Approval Matrix")}
+        parent={t("Company")}
+        back={() => go("/core/home")}
+      />
       {error && <ApiState error={error} t={t} />}
       {failed && <p role="alert">{failed}</p>}
       {data

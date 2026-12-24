@@ -1,4 +1,9 @@
-import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
+import { Plus } from "lucide-react";
+import {
+  PageHeader,
+  Toolbar,
+  usePhone,
+} from "../../platform/workdesk/PageHeader";
 import Builder from "../est/Builder";
 import { useState, lazy } from "react";
 import {
@@ -83,11 +88,21 @@ function Breakdown({ row: r, t }) {
   );
 }
 function List({ data, scope, t, go, route, rateTools }) {
+  const phone = usePhone();
   const [key, select] = useState("");
   const [selectedProject, selectProject] = useState("");
   const choices = data.createProjects;
   const project =
     choices.find((x) => x.code === selectedProject)?.code || choices[0]?.code;
+  const create = project && (
+    <button
+      className="primary"
+      aria-label={t("New analysis")}
+      onClick={() => go(recordPath, "All", "new", project)}
+    >
+      {phone ? <Plus size={18} /> : t("New analysis")}
+    </button>
+  );
   const rows = data.rows.map((r) => display(r, t)),
     row = rows.find((r) => r.id === key) || rows[0];
   const { status = "All", category = "All" } = route.listParams;
@@ -108,47 +123,49 @@ function List({ data, scope, t, go, route, rateTools }) {
         t={t}
         secondary={rateTools}
         back={() => go("/mdm/home")}
-        icon={
-          <select
-            className="raScope"
-            value={category}
-            aria-label={t("Scope")}
-            onChange={(e) => filter({ category: e.target.value })}
-          >
-            {["All", ...data.scopes].map((o) => (
-              <option key={o} value={o}>
-                {t(o === "All" ? "All scopes" : o)}
-              </option>
-            ))}
-          </select>
-        }
+        icon={phone ? create : null}
+        primary={phone ? null : create}
       />
-      {project && (
-        <div className="heading">
-          {choices.length > 1 && (
-            <select
-              className="raScope"
-              aria-label={t("Project for new analysis")}
-              value={project}
-              onChange={(e) => selectProject(e.target.value)}
-            >
-              {choices.map((x) => (
-                <option value={x.code} key={x.code}>
-                  {x.name || x.code}
-                </option>
-              ))}
-            </select>
-          )}
-          <button
-            className="primary"
-            onClick={() => go(recordPath, "All", "new", project)}
-          >
-            {t("New analysis")}
-          </button>
-        </div>
-      )}
       <div className="estSplit">
         <WorkList
+          renderTools={(tabs) => (
+            <Toolbar
+              t={t}
+              active={category !== "All"}
+              search={tabs}
+              filters={
+                <>
+                  {" "}
+                  <select
+                    className="raScope"
+                    value={category}
+                    aria-label={t("Scope")}
+                    onChange={(e) => filter({ category: e.target.value })}
+                  >
+                    {["All", ...data.scopes].map((o) => (
+                      <option key={o} value={o}>
+                        {t(o === "All" ? "All scopes" : o)}
+                      </option>
+                    ))}
+                  </select>
+                  {choices.length > 1 && (
+                    <select
+                      className="raScope"
+                      aria-label={t("Project for new analysis")}
+                      value={project}
+                      onChange={(e) => selectProject(e.target.value)}
+                    >
+                      {choices.map((x) => (
+                        <option value={x.code} key={x.code}>
+                          {x.name || x.code}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </>
+              }
+            />
+          )}
           rows={rows}
           dashboard={dashboard}
           filtered
@@ -184,7 +201,7 @@ function List({ data, scope, t, go, route, rateTools }) {
     </>
   );
 }
-function Record({ data, t, go, actor }) {
+function Record({ data, t, go, actor, rateTools }) {
   const r = data.record;
   if (!r) return <p>{t("No matching records")}</p>;
   const row = display(r, t);
@@ -195,14 +212,16 @@ function Record({ data, t, go, actor }) {
         t={t}
         back={() => go(analysisPath)}
         icon={<Status row={row} />}
+        secondary={rateTools}
       />
       {r.newerVersionReleased && <b>{t("Newer version released")}</b>}
       {r.outOfDate && !r.newerVersionReleased && <b>{t("Out of date")}</b>}
-      <StepBar steps={steps.map(t)} current={row.step} />
+
       <details>
         <summary>
           {r.workItem} · {r.basis} · {r.project}
         </summary>
+        <StepBar steps={steps.map(t)} current={row.step} />
         <Facts
           pairs={[
             [t("Work item"), r.workItem],
@@ -232,19 +251,38 @@ function Record({ data, t, go, actor }) {
         <Builder key={r.id} actor={actor} record={r} go={go} />
       )}
       <h2>{t("Resources")}</h2>
-      {r.resources.map((l, i) => (
-        <article className="panel padBox estLine" key={i}>
-          <span>
-            {l.label}
-            <br />
-            <small>{t(l.group)}</small>
-          </span>
-          <div>
-            {num(l.quantityMilli / 1000)} {l.unit}
-            {l.amountPaise != null && <p>{rupees(l.amountPaise)}</p>}
-          </div>
-        </article>
-      ))}
+      <div className="panel priceTable rateTable raResources">
+        <table data-no-cards="" aria-label={t("Resources")}>
+          <thead>
+            <tr>
+              <th>{t("Resources")}</th>
+              <th>{t("Quantity")}</th>
+              <th>{t("Cost")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.resources.map((l, i) => (
+              <tr key={i}>
+                <th className="priceItem">{l.label}</th>
+                <td className="priceSource">
+                  {t(l.group)} · {num(l.quantityMilli / 1000)} {l.unit}
+                </td>
+                <td className="priceValue">
+                  {l.amountPaise != null && rupees(l.amountPaise)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colSpan={2}>
+                {t("Resources")} · {r.resources.length}
+              </th>
+              <td>{r.directPaise != null && rupees(r.directPaise)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
     </>
   );
 }
@@ -278,6 +316,7 @@ function Content(props) {
       <>
         <PageHeader
           title={t("New analysis")}
+          secondary={props.rateTools}
           t={t}
           back={() => props.go(analysisPath)}
         />
@@ -318,7 +357,7 @@ export default function RatePages(props) {
     </nav>
   );
   const compactTools =
-    usePhone() && [libraryPath, analysisPath].includes(route.path);
+    usePhone() && [libraryPath, analysisPath, recordPath].includes(route.path);
   const rateTools = compactTools ? bar : null;
   return route.path === libraryPath ? (
     <>

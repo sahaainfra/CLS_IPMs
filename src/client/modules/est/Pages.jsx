@@ -1,3 +1,5 @@
+import { Plus } from "lucide-react";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { pages } from "../../../shared/estPages";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -27,6 +29,33 @@ export default function Pages(props) {
     set(message);
   };
   const row = data?.selected;
+  const phone = usePhone();
+  const list = path === "bbs" || path === "takeoffs";
+  const sheet = route.q !== "new" && data?.rows?.[0];
+  const editor = path === "bbs/sheet" || path === "takeoff";
+  const target =
+    path === "takeoff"
+      ? "takeoffs"
+      : path === "bbs/sheet"
+        ? "bbs"
+        : "estimates";
+  const create = list && !!data?.wbs.length && (
+    <button
+      className="primary"
+      aria-label={t("New sheet")}
+      onClick={() =>
+        go(
+          path === "bbs" ? "/est/bbs/sheet" : "/est/takeoff",
+          "All",
+          "",
+          scope,
+          { q: "new" },
+        )
+      }
+    >
+      {phone ? <Plus size={18} /> : t("New sheet")}
+    </button>
+  );
   function content() {
     if (!data || error)
       return <Pending error={error} reload={() => reload()} t={t} />;
@@ -39,7 +68,6 @@ export default function Pages(props) {
     if (!row) return <p>{t("No matching records")}</p>;
     return (
       <>
-        <SelectEstimate {...props} data={data} t={t} />
         {path === "compare" ? (
           <Comparison data={data} t={t} />
         ) : path === "resources" ? (
@@ -58,12 +86,37 @@ export default function Pages(props) {
   }
   return (
     <section className="estRecords estPages stack">
-      <div className="heading">
-        <h1>{t(pages.find(([p]) => p === route.path)[1])}</h1>
-        <button onClick={() => go("/est/estimates", "All", "", scope)}>
-          {t("Estimates")}
-        </button>
-      </div>
+      <PageHeader
+        t={t}
+        title={t(pages.find(([p]) => p === route.path)[1])}
+        status={editor && sheet && sheet.code + " · v" + sheet.version}
+        parent={t(editor ? "Back" : "Estimates")}
+        back={() => go("/est/" + target, "All", "", scope)}
+        primary={phone ? null : create}
+        icon={phone ? create : null}
+        secondary={
+          row && data.options && <SelectEstimate {...props} data={data} t={t} />
+        }
+        more={
+          list &&
+          (path === "bbs" ? (
+            <button onClick={() => go("/est/bbs-summary", "All", "", scope)}>
+              {t("Summary")}
+            </button>
+          ) : (
+            <>
+              <button onClick={() => go("/est/mto-delta", "All", "", scope)}>
+                {t("Revision delta report")}
+              </button>
+              <button
+                onClick={() => go("/est/mto-explosion", "All", "", scope)}
+              >
+                {t("Material requirement explosion")}
+              </button>
+            </>
+          ))
+        }
+      />
       {notice && <p role="status">{notice}</p>}
       {content()}
     </section>

@@ -13,10 +13,10 @@
 .opsMetrics button {
   background: var(--bg-hover);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--corner);
   text-align: left;
   display: grid;
-  gap: 4px;
+  gap: var(--section-gap);
   padding: var(--panel-inset);
   align-items: start;
 }
@@ -43,11 +43,11 @@
   align-items: center;
 }
 .ops .opsCheck input {
-  width: 44px;
+  width: max(var(--touch), var(--control));
   flex: none;
 }
 .ops .opsPrimary {
-  border-radius: 8px;
+  border-radius: var(--corner);
   background: var(--brand-primary-tint);
   color: var(--text-link);
   font-weight: 600;
@@ -55,4 +55,14 @@
 .ops h1 {
   margin: 0;
   font-size: var(--title-size);
+}
+
+@media (max-width: 767px) {
+  .ops .opsMetrics {
+    grid-template-columns: repeat(var(--figure-count), minmax(0, 1fr));
+  }
+  .ops .opsMetrics button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }

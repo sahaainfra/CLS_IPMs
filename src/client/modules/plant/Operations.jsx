@@ -1,3 +1,9 @@
+import {
+  PageHeader,
+  Toolbar,
+  usePhone,
+} from "../../platform/workdesk/PageHeader";
+import { Plus, Search } from "lucide-react";
 import { Master } from "./Master";
 import { PlanForm, Bill } from "./Plans";
 import { MachineBadge } from "../../platform/design/MachineBadge";
@@ -307,6 +313,35 @@ export default function Operations(props) {
   const board = key === "gantt" || key === "capacity";
   const nav = links[key]?.map(lookup).filter((p) => hasPath(p.path));
   const row = selected.data;
+  const phone = usePhone();
+  const actions =
+    data && !fail && (!kind || (!!row && !row.editable)) && (!route.id || row);
+  const add = nav?.find((p) => formKind(p.key));
+  const primary =
+    actions &&
+    (key !== "hire-bill" && fleetPage(key)?.series && data.choices.length ? (
+      <button
+        className="primary"
+        aria-label={t("New")}
+        onClick={() => open("", { tab: "edit" })}
+      >
+        {phone ? <Plus size={18} /> : t("New")}
+      </button>
+    ) : (
+      add && (
+        <button
+          className="primary"
+          aria-label={t(add.label)}
+          onClick={() => go(add.path, "All", "", scope)}
+        >
+          {phone ? <Plus size={18} /> : t(add.label)}
+        </button>
+      )
+    ));
+  const back = () =>
+    hasPath("/plant/home")
+      ? go("/plant/home", "All", "", scope)
+      : history.back();
   if (
     (key === "equipment" || key === "equipment/new") &&
     (!route.id || row?.code) &&
@@ -326,7 +361,12 @@ export default function Operations(props) {
   if (key === "pm-schedule" && route.tab === "plan" && data?.choices.length)
     return (
       <section className="plantRegister plantOps stack">
-        <h1>{t(page.label)}</h1>
+        <PageHeader
+          t={t}
+          title={t(page.label)}
+          back={() => open("")}
+          parent={t("Machinery")}
+        />
         <PlanForm choices={data.choices} {...{ route, t, open }} />
       </section>
     );
@@ -340,14 +380,43 @@ export default function Operations(props) {
         (row?.kind === "logs" && !kind ? " logReview" : "")
       }
     >
-      <div className="heading">
-        <h1>{t(page.label)}</h1>
-        {hasPath("/plant/home") && (
-          <button onClick={() => go("/plant/home", "All", "", scope)}>
-            {t("Machinery")}
-          </button>
-        )}
-      </div>
+      <PageHeader
+        t={t}
+        back={back}
+        title={t(page.label)}
+        parent={t("Machinery")}
+        primary={phone ? null : primary}
+        icon={phone ? primary : null}
+        more={
+          actions && (
+            <>
+              {key === "pm-schedule" && data.choices.length > 0 && (
+                <button onClick={() => open("", { tab: "plan" })}>
+                  {t("Service set-up")}
+                </button>
+              )}
+              {key === "owning-cost" && hasPath("/plant/machine-rates") && (
+                <button
+                  onClick={() => go("/plant/machine-rates", "All", "", scope)}
+                >
+                  {t("Machine rates")}
+                </button>
+              )}
+              {nav
+                ?.filter((p) => p !== add)
+                .map((p) => (
+                  <button
+                    key={p.key}
+                    className={formKind(p.key) ? "primary" : ""}
+                    onClick={() => go(p.path, "All", "", scope)}
+                  >
+                    {t(p.label)}
+                  </button>
+                ))}
+            </>
+          )
+        }
+      />
       {!fail &&
         ["fuel-reports", "fuel-tanks", "fuel-dip", "fuel-anomalies"].includes(
           key,
@@ -384,39 +453,6 @@ export default function Operations(props) {
         )
       ) : (
         <>
-          <nav className="plantLinks">
-            {key === "pm-schedule" && data.choices.length > 0 && (
-              <button onClick={() => open("", { tab: "plan" })}>
-                {t("Service set-up")}
-              </button>
-            )}
-            {key === "owning-cost" && hasPath("/plant/machine-rates") && (
-              <button
-                onClick={() => go("/plant/machine-rates", "All", "", scope)}
-              >
-                {t("Machine rates")}
-              </button>
-            )}
-            {key !== "hire-bill" &&
-              fleetPage(key)?.series &&
-              data.choices.length > 0 && (
-                <button
-                  className="primary"
-                  onClick={() => open("", { tab: "edit" })}
-                >
-                  {t("New")}
-                </button>
-              )}
-            {nav.map((p) => (
-              <button
-                key={p.key}
-                className={formKind(p.key) ? "primary" : ""}
-                onClick={() => go(p.path, "All", "", scope)}
-              >
-                {t(p.label)}
-              </button>
-            ))}
-          </nav>
           {key === "hire-bill" && !row && data.choices.length > 0 && (
             <RentDraft
               key={scope}
@@ -431,65 +467,62 @@ export default function Operations(props) {
               change({ search: new FormData(e.currentTarget).get("search") });
             }}
           >
-            <input
-              type="search"
-              name="search"
-              key={filters.search}
-              defaultValue={filters.search}
-              aria-label={t("Search")}
-              placeholder={t("Search")}
-              maxLength={120}
-            />
-            <button>{t("Search")}</button>
-            <select
-              aria-label={t("Status")}
-              value={filters.status || ""}
-              onChange={(e) => change({ status: e.target.value })}
-            >
-              <option value="">{t("All")}</option>
-              {data.states.map((v) => (
-                <option key={v} value={v}>
-                  {t(v)}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label={t("Sort")}
-              value={filters.sort || ""}
-              onChange={(e) => change({ sort: e.target.value })}
-            >
-              <option value="">{t("Latest")}</option>
-              <option value="name">{t("Name")}</option>
-              <option value="oldest">{t("Oldest")}</option>
-            </select>
-            {(board || key === "shortage-surplus") && (
-              <label>
-                {t("Week from")}
-                <input
-                  type="date"
-                  value={filters.from || data.rows[0]?.day || ""}
-                  onChange={(e) => change({ from: e.target.value })}
-                />
-              </label>
-            )}
-          </form>
-          {key === "capacity" && <small>{t("Available / required")}</small>}
-          {report && (
-            <DownloadButtons
-              report={() =>
-                download(
-                  actor,
-                  scope,
-                  page,
-                  key === "fuel-reports"
-                    ? { ...filters, ...range, include: "comparison" }
-                    : filters,
-                  t,
-                )
-              }
+            <Toolbar
               t={t}
-            />
-          )}
+              active={!!(filters.sort || filters.status || filters.from)}
+              search={
+                <>
+                  <input
+                    type="search"
+                    name="search"
+                    key={filters.search}
+                    defaultValue={filters.search}
+                    aria-label={t("Search")}
+                    placeholder={t("Search")}
+                    maxLength={120}
+                  />
+                  <button aria-label={t("Search")}>
+                    <Search size={17} />
+                  </button>
+                </>
+              }
+              filters={
+                <>
+                  <select
+                    aria-label={t("Status")}
+                    value={filters.status || ""}
+                    onChange={(e) => change({ status: e.target.value })}
+                  >
+                    <option value="">{t("All")}</option>
+                    {data.states.map((v) => (
+                      <option key={v} value={v}>
+                        {t(v)}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label={t("Sort")}
+                    value={filters.sort || ""}
+                    onChange={(e) => change({ sort: e.target.value })}
+                  >
+                    <option value="">{t("Latest")}</option>
+                    <option value="name">{t("Name")}</option>
+                    <option value="oldest">{t("Oldest")}</option>
+                  </select>
+                  {(board || key === "shortage-surplus") && (
+                    <label>
+                      {t("Week from")}
+                      <input
+                        type="date"
+                        value={filters.from || data.rows[0]?.day || ""}
+                        onChange={(e) => change({ from: e.target.value })}
+                      />
+                    </label>
+                  )}
+                </>
+              }
+            />{" "}
+          </form>
           {board ? (
             <Board
               rows={data.rows}
@@ -548,6 +581,23 @@ export default function Operations(props) {
                     </div>
                   ))}
             </div>
+          )}
+          {key === "capacity" && <small>{t("Available / required")}</small>}
+          {report && (
+            <DownloadButtons
+              report={() =>
+                download(
+                  actor,
+                  scope,
+                  page,
+                  key === "fuel-reports"
+                    ? { ...filters, ...range, include: "comparison" }
+                    : filters,
+                  t,
+                )
+              }
+              t={t}
+            />
           )}
           {data.total > data.size && (
             <nav className="plantLinks">

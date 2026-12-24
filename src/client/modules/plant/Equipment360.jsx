@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { ServicePlans } from "./Plans";
 import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useEffect, useState } from "react";
@@ -78,7 +79,7 @@ function PaperForm({ actor, machine, types, prior, t, close, refresh }) {
   return (
     <form className="panel padBox stack" onSubmit={submit}>
       <h2>{t("Add or renew")}</h2>
-      <div className="plantFields">
+      <div className="plantFields fields">
         <div className="chips">
           {types
             .filter((o) => !prior?.id || o.id === type)
@@ -374,12 +375,12 @@ export default function Equipment360({ actor, route, go, t, machine: asset }) {
   }, [tab, machine?.id]);
   return (
     <section className="plantRegister plantOps stack">
-      <div className="heading">
-        <h1>{t("Equipment 360")}</h1>
-        <button onClick={() => go(route.path, "All", "", scope)}>
-          {t("Machine Master")}
-        </button>
-      </div>
+      <PageHeader
+        t={t}
+        title={t("Equipment 360")}
+        parent={t("Machine Master")}
+        back={() => go(route.path, "All", "", scope)}
+      />
       {error || tag.error ? (
         <>
           <ApiState error={error || tag.error} t={t} />

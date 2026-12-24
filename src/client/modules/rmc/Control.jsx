@@ -1,3 +1,4 @@
+import { Toolbar } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { materials } from "../../../shared/rmcPages";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -217,34 +218,44 @@ export default function Control({ ctx }) {
   const current = rows.find((r) => r.id === selected) || rows[0];
   return (
     <>
-      <div className="rmcFilters">
-        <label>
-          {t("Plant")}
-          <select value={plantId} onChange={(e) => choose(e.target.value)}>
-            {plants.length > 1 && <option value="">{t("All")}</option>}
-            {plants.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
+      <Toolbar
+        t={t}
+        active={!!plantId}
+        search={
+          <div className="chips">
+            {[
+              "All",
+              "Waiting for approval",
+              "Approved",
+              "Planned",
+              "Pouring",
+            ].map((k) => (
+              <button
+                key={k}
+                aria-pressed={status === k}
+                onClick={() => set(k)}
+              >
+                {t(k)}
+              </button>
             ))}
-          </select>
-        </label>
-        <div className="chips">
-          {[
-            "All",
-            "Waiting for approval",
-            "Approved",
-            "Planned",
-            "Pouring",
-          ].map((k) => (
-            <button key={k} aria-pressed={status === k} onClick={() => set(k)}>
-              {t(k)}
-            </button>
-          ))}
-        </div>
-      </div>
+          </div>
+        }
+        filters={
+          <label>
+            {t("Plant")}
+            <select value={plantId} onChange={(e) => choose(e.target.value)}>
+              {plants.length > 1 && <option value="">{t("All")}</option>}
+              {plants.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        }
+      />
       <div className="rmcPanels">
-        <section className="panel rmcQueue">
+        <section className="panel worklist rmcQueue">
           <h2>
             {t("Request queue")} · {fmt(rows.length)}
           </h2>

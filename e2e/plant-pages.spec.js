@@ -219,7 +219,7 @@ everySize("Machinery fleet and Equipment 360", async (page, w) => {
   }
   if (w === 390 || w === 1280) {
     const tag = await root
-      .locator("header svg:not(.machineBadge svg)")
+      .locator("header.panel svg:not(.machineBadge svg)")
       .evaluate((el) => new XMLSerializer().serializeToString(el));
     const png = await sharp(Buffer.from(tag), { density: 360 })
       .png()
@@ -242,7 +242,7 @@ everySize("Machinery fleet and Equipment 360", async (page, w) => {
     await expect(root.locator(".equipmentTabs [aria-pressed=true]")).toHaveText(
       "Details",
     );
-    await expect(root.locator("header")).toContainText("TC-2");
+    await expect(root.locator("header.panel")).toContainText("TC-2");
   }
   await projectSession(page, "srinu.m");
   await page.goto("/#/plant/equipment?project=NH44-B");
@@ -468,7 +468,9 @@ everySize("Machinery report library", async (page, w) => {
 everySize("Machine Master and paper exports", async (page, w) => {
   await projectSession(page, "srinu.m");
   await page.goto("/#/plant/equipment?project=NH44-B");
+  await page.locator(".masterList .kitToolbar .sheetToggle").click();
   await page.getByRole("button", { name: /EXC · 1/ }).click();
+  await page.keyboard.press("Escape");
   const machine = page.locator(".workRow").filter({ hasText: "EXC-00004" });
   await expect(machine).toContainText("62 h left");
   await checkPage(page, w, "master-excavator", "087");

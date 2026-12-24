@@ -151,7 +151,7 @@ everySize("Estimates dashboard", async (page, w) => {
   await records.locator(".workRow").filter({ hasText: "RA-0231" }).click();
   if (w >= 1024)
     await records.locator(".detail").getByText("Open", { exact: true }).click();
-  await expect(records.locator(":scope > article")).toHaveCount(6);
+  await expect(records.locator(".raResources tbody tr")).toHaveCount(6);
   await page.goto(home);
   for (const [i, tab] of [
     "materials",
@@ -160,7 +160,7 @@ everySize("Estimates dashboard", async (page, w) => {
     "labour",
   ].entries()) {
     await h.locator(".estRates button").nth(i).click();
-    const rates = page.locator(".rmcRegister article");
+    const rates = page.locator(".rmcRegister .rateTable tbody tr");
     await expect(rates).toHaveCount(tab === "materials" ? 4 : 3);
     if (tab === "materials") {
       for (const code of ["CURING", "CEM-00019", "FE550D", "ITM-06000"])
@@ -169,7 +169,7 @@ everySize("Estimates dashboard", async (page, w) => {
     const source=await page.request.get("/api/v1/est/rate-sources?projectId=all");
     const records=(await source.json()).data.rows.filter(r=>r.tab===tab);
     expect(records.length).toBeGreaterThan(0);
-    await expect(page.locator(".rmcRegister article")).toHaveCount(records.length);
+    await expect(page.locator(".rmcRegister .rateTable tbody tr")).toHaveCount(records.length);
     expect(page.url()).toContain("tab=" + tab);
     await page.goto(home);
   }

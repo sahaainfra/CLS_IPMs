@@ -150,7 +150,7 @@ export function Entry({ ctx, row, cancel }) {
         <h2>{t(row ? "Edit" : addTitle[key])}</h2>
         <button onClick={cancel}>{t("Cancel")}</button>
       </div>
-      <div className="rmcGrid">
+      <div className="fields">
         {!row && data.create.length > 1 ? (
           select(
             "projectId",

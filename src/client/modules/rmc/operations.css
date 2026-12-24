@@ -20,21 +20,15 @@
   overflow-wrap: anywhere;
 }
 .rmcOps :is(button, input, select, summary) {
-  min-height: var(--control);
-  min-width: 44px;
   max-width: 100%;
   height: auto;
 }
 .rmcOps :is(input, select) {
   width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  padding: 8px;
 }
 .rmcOps label {
   display: grid;
-  gap: 4px;
+  gap: var(--section-gap);
   font-weight: 600;
 }
 .rmcOps summary {
@@ -44,13 +38,12 @@
   font-weight: 600;
 }
 .rmcOps :is(.chips, .heading),
-.rmcFilters,
 .rmcSteps,
 .rmcSummary {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--section-gap);
 }
 .rmcOps .heading,
 .rmcSummary {
@@ -59,18 +52,6 @@
 .rmcOps :is(h1, h2, h3, p, dl, dd) {
   margin: 0;
 }
-.rmcOps h1 {
-  font-size: 1.36rem;
-}
-.rmcOps h2 {
-  font-size: 1.1rem;
-}
-.rmcOps h3 {
-  font-size: 1rem;
-}
-.rmcOps .chips button {
-  padding: 8px 12px;
-}
 .rmcOps button[aria-pressed="true"],
 .rmcOps .workRow[aria-current="true"],
 .rmcPath {
@@ -78,14 +59,9 @@
   color: var(--ink);
   border-color: var(--brand-primary);
 }
-.rmcFilters > input,
-.rmcFilters > label {
-  flex: 1 1 170px;
-  max-width: 340px;
-}
 .rmcPath,
 .rmcWarning {
-  border-radius: 10px;
+  border-radius: var(--corner);
   padding: var(--panel-inset);
 }
 .rmcWarning {
@@ -97,8 +73,7 @@
   border-inline-start: 4px solid oklch(from var(--brand-primary) l c 92);
 }
 .rmcSteps {
-  font-size: 0.8rem;
-  padding: 6px 12px 10px;
+  padding: var(--panel-inset);
   color: var(--muted);
 }
 .rmcGrid,
@@ -117,13 +92,13 @@
 .rmcFacts,
 .rmcMachines {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
-  gap: 8px;
+  gap: var(--section-gap);
 }
 .rmcFacts div,
 .rmcProof {
   background: var(--bg-hover);
-  padding: 10px;
-  border-radius: 8px;
+  padding: var(--panel-inset);
+  border-radius: var(--corner);
 }
 .rmcFacts dt,
 .rmcGrid small,
@@ -131,30 +106,14 @@
 .rmcLanes small {
   display: block;
   color: var(--muted);
-  font-size: 0.83rem;
 }
 .rmcFacts dd {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.rmcGrid .full {
+.rmcGrid .full,
+.rmcOps .fields .full {
   grid-column: 1/-1;
-}
-.rmcOps .workRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 33%);
-  gap: 8px;
-  padding: var(--panel-inset);
-  text-align: left;
-}
-.rmcOps .workRow > span {
-  display: grid;
-  gap: 5px;
-  align-content: center;
-}
-.rmcOps .workRow > span + span {
-  justify-items: end;
-  text-align: right;
 }
 .rmcOps .status {
   height: auto;
@@ -184,40 +143,38 @@
 }
 .rmcMachines button {
   display: flex;
-  gap: 8px;
+  gap: var(--section-gap);
   align-items: center;
   text-align: left;
-  padding: 8px;
+  padding: var(--panel-inset);
 }
 .rmcMachines button:disabled {
   opacity: 1;
 }
 .rmcBoard {
-  padding-top: 8px;
+  padding-top: var(--panel-inset);
   border-top: 1px solid var(--line);
 }
 .rmcLanes {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
-  gap: 8px;
+  gap: var(--section-gap);
 }
 .rmcLanes .panel {
-  padding: 8px;
+  padding: var(--panel-inset);
   background: var(--bg-hover);
 }
 .rmcLanes h3 {
-  font-size: 0.9rem;
   margin: 4px 0 8px;
 }
 .rmcOps .rmcTruck {
   display: grid;
-  gap: 4px;
+  gap: var(--section-gap);
   width: 100%;
-  padding: 10px;
+  padding: var(--panel-inset);
   margin-bottom: 8px;
   text-align: left;
   background: var(--surface);
   border: 1px solid var(--line);
-  font-size: 0.85rem;
 }
 .rmcOps .rmcTruck.overdue {
   border: 2px solid var(--error);
@@ -251,7 +208,7 @@
     flex: 1 1 140px;
   }
   .rmcOps .chips {
-    gap: 6px;
+    gap: var(--section-gap);
   }
 }
 .rmcOps .rmcFilters > select {
@@ -263,22 +220,11 @@
   display: flex;
   justify-content: flex-end;
 }
-.rmcEntry .phoneAction button {
-  min-height: var(--main-action);
-}
 .rmcEntry .phoneAction .chips {
   pointer-events: auto;
   background: var(--surface);
-  border-radius: 10px;
-  padding: 6px;
-}
-.rmcEntry .rmcGrid {
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (min-width: 900px) {
-  .rmcEntry .rmcGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  border-radius: var(--corner);
+  padding: var(--panel-inset);
 }
 .rmcSplit {
   display: grid;
@@ -300,9 +246,6 @@
 .rmcOps .rmcSteps {
   border-bottom: 1px solid var(--edge);
 }
-.rmcOps .rmcSummary b {
-  font-size: 1.08rem;
-}
 .rmcOps .rmcProof small {
   margin-top: 6px;
 }
@@ -322,7 +265,7 @@
   padding-inline-start: 24px;
 }
 .rmcOps .rmcPath li {
-  padding-block: 2px;
+  padding-block: var(--panel-inset);
 }
 .rmcOps .rmcRequest .workRow {
   border-bottom: none;
@@ -337,4 +280,55 @@
   .rmcOps .rmcEntry .phoneAction .chips {
     width: 100%;
   }
+}
+
+.rmcOps .rmcSearch {
+  margin: 0;
+}
+.rmcOps .rmcSearch .kitToolbar > button {
+  flex: none;
+}
+.rmcOps .rmcCount {
+  font-size: var(--detail-size);
+  color: var(--muted);
+}
+.rmcOps .rmcFilters {
+  display: grid;
+  gap: var(--section-gap);
+  align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.rmcOps .rmcFilters label {
+  min-width: 0;
+}
+.rmcOps .rmcFilters :is(input, select) {
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .rmcOps .rmcFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rmcOps .rmcFilters > small {
+    grid-column: 1/-1;
+  }
+}
+
+.frame .rmcOps .kitToolbar > .chips {
+  flex: 1;
+  flex-wrap: nowrap;
+  overflow: auto;
+  margin: 0;
+}
+.frame .rmcOps .kitToolbar > .chips button {
+  flex: none;
+}
+.frame .rmcOps .kitToolbar > label {
+  display: flex;
+  align-items: center;
+}
+.frame .rmcOps .kitToolbar > label select {
+  min-width: 0;
+}
+.frame .rmcOps .kitToolbar > .sheetToggle {
+  flex: none;
 }
