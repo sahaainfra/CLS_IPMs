@@ -66,6 +66,7 @@ export const scope = {
   plant_pm_plans: child("plant_actions"),
   plant_rent_drafts: child("plant_actions"),
   plant_rent_rules: child("plant_actions"),
+  plant_service_parts: child("plant_service_visits", "visit_id"),
   plant_shift_details: child("plant_entries"),
   ui_agentic_history: child("ui_work_items", "item_id"),
   ui_agentic_links: child("ui_work_items", "item_id"),

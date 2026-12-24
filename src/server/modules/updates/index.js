@@ -18,6 +18,9 @@ import {
 import { turnaround } from "./dashboard.js";
 const keys = [
   'plant.rates.auto_send',
+  'plant.service.need_before',
+  'plant.service.need_after',
+  'plant.service.need_report',
   ...[
     "line_approval",
     "clarify",
@@ -61,7 +64,7 @@ const keys = [
   "mis.opt.escalation",
   "mis.opt.auto_close",
 ];
-const rateParameters = {"plant.log.available_hours_per_day":"available_hours_per_day","plant.rates.working_days":"working_days"}
+const rateParameters = {"plant.log.available_hours_per_day":"available_hours_per_day","plant.rates.working_days":"working_days","plant.service.came_again_days":"came_again_days"}
 function options(deps, a) {
   const { option } = store(deps, a);
   const fast = Object.keys(deps.workflowResolvers || {})
@@ -96,7 +99,7 @@ function changePolicy(deps, a, b, key) {
   );
   const setting = one("SELECT 1 FROM mis_defaults WHERE code=?", b.code);
   if(Object.hasOwn(rateParameters,b.code)){
-    check(typeof b.value==="string"&&/^[1-9]\d?$/.test(b.value)&&+b.value<=(b.code==="plant.rates.working_days"?31:24),422,"Check working days and hours")
+    check(typeof b.value==="string"&&/^[1-9]\d?$/.test(b.value)&&+b.value<=(b.code==="plant.service.came_again_days"?99:b.code==="plant.rates.working_days"?31:24),422,"Check the number of days or hours")
   }else if (setting) {
     check(valid(b.value));
     calendarOrder(deps, a, b.code, b.value);

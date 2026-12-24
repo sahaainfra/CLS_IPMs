@@ -36,6 +36,14 @@ export async function sendFile(item) {
     const {id,body}=item.milestone;
     return api("proj/milestones/"+id,{method:"PATCH",body,owner:item.owner,key:item.key});
   }
+  if (item.visit) {
+    const { path, method, body } = item.visit,
+      { key, owner, file, facts } = item;
+    const attached = file
+      ? { fileId: (await sendFile({ file, facts, key, owner })).id }
+      : {};
+    return api(path, { method, key, owner, body: { ...body, ...attached } });
+  }
   if (item.rmc) {
     const {key,owner,rmc:{path,method,body,photos}}=item;
     const values={...body};

@@ -1,3 +1,4 @@
+import { seedVisits } from "./serviceVisits.js";
 import { savePlan } from "../../src/server/modules/plant/maintenance.js";
 import { readFileSync } from "node:fs";
 import { attachMeter } from "../../src/server/modules/plant/shifts.js";
@@ -156,6 +157,7 @@ export function seedPlantRows(db, config = loadConfig(process.env)) {
       );
       seedOperations(deps, supervisor, fleet.projectId, ids, person);
     }
+    seedVisits(deps, person);
     return changes() - before;
   });
 }

@@ -1,3 +1,4 @@
+import { visitFiles, visitResolvers } from "./serviceVisits.js";
 import { planOwner } from "./planRevisions.js";
 import { consumption } from "./diesel.js";
 import { meterRule } from "./shifts.js";
@@ -27,6 +28,7 @@ export function withPlant(deps) {
     fileResolvers: {
       ...deps.fileResolvers,
       ...fileRules(deps),
+      ...visitFiles(deps),
       plant_meter: (a, id) => meterRule(deps, a, id),
     },
     workflowResolvers: {
@@ -35,6 +37,7 @@ export function withPlant(deps) {
       PLANT_LOG: entryResolver(deps, true),
       PLANT_PAPER: paperResolver(deps),
       PLANT_ACTION: actionResolver(deps),
+      ...visitResolvers(deps),
       PLANT_RECORD: {
         // Operational review, including certification of hired days. No financial release.
         chain: "STANDARD_PROJECT_NO_MONEY",

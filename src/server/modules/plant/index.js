@@ -5,6 +5,8 @@ export const plant = {
   code: "plant",
   routePrefix: "/plant",
   tables: [
+    "plant_service_visits",
+    "plant_service_parts",
     "plant_master_details",
     "plant_pm_plans",
     "plant_paper_rules",

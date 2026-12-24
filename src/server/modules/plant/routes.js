@@ -1,3 +1,4 @@
+import { mountVisits } from "./visitRoutes.js";
 import { createMachine, readMaster } from "./master.js";
 import { jobFile, submitPlan } from "./maintenance.js";
 import { plantReport, reportMenu } from "./reports.js";
@@ -13,6 +14,7 @@ import { readPlant } from "./service.js";
 import { plantHome, plantList, plantRecord } from "./home.js";
 export function mount(api, deps) {
   mountOperations(api, deps);
+  mountVisits(api, deps);
   const reads = {
     register: readPlant,
     home: (d, a, q) => plantHome(d, a, q.projectId),

@@ -733,6 +733,8 @@
   "plant.allocation.view": ["PMSUP", "PLANTMGR", "PLAN", "PM", "PD", "DIR"],
   "plant.fuel.report": ["PMSUP", "PLANTMGR", "PM", "PD", "DIR"],
   "plant.fleet.costs": ["PMSUP", "PLANTMGR", "PM", "PD", "DIR", "ACCMGR"],
+  "plant.service.record": ["PLANTOP", "FOREMAN", "PMSUP", "PLANTMGR", "SE"],
+  "plant.service.view": ["PLANTOP", "FOREMAN", "PMSUP", "PLANTMGR", "SE", "PM", "PD", "DIR", "ACCMGR"],
   "plant.hire_bill.create": ["PMSUP", "PLANTMGR"],
   "plant.machine.create": [
     "PMSUP",

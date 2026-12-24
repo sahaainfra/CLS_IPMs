@@ -114,6 +114,8 @@ import {rmcRoutes} from "../src/server/modules/rmc/routes.js";
 for(const [method,path] of rmcRoutes)expected.add(method+" "+path);
 import {plantRoutes} from "../src/server/modules/plant/routes.js";
 for(const [method,path] of plantRoutes)expected.add(method+" "+path);
+import {visitRoutes} from "../src/server/modules/plant/visitRoutes.js";
+for(const [method,path] of visitRoutes)expected.add(method+" "+path);
 expected.add("get /plant/home");
 expected.add("get /plant/list");
 expected.add("get /plant/record");
