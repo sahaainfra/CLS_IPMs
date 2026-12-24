@@ -13,6 +13,7 @@ import { pay } from "./pay/index.js";
 import { hr } from "./hr/index.js";
 import { mountReports } from "./core/reports.js";
 import { mountAdmin } from "./core/routes.js";
+import { mountTheme } from "./core/theme.js";
 import { mountCoreHome } from "./core/home.js";
 import { mountSetup } from "./core/setup.js";
 import {proj} from "./proj/index.js";
@@ -85,6 +86,7 @@ export const registry = [
       mountSetup(api, deps);
       mountCoreHome(api, deps);
       mountAdmin(api,deps);
+      mountTheme(api, deps);
       mountReports(api, deps);
       mountFiles(api, deps);
       api.get(this.routePrefix, (req, res) => {

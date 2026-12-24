@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 const dir = "src/shared/design/";
-const themes = JSON.parse(readFileSync(dir + "design-tokens.json", "utf8"));
+const { light, dark, contrast, ...brands } = JSON.parse(
+  readFileSync(dir + "design-tokens.json", "utf8"),
+);
 const rules = (theme) =>
   Object.entries(theme)
     .map(
@@ -8,22 +10,47 @@ const rules = (theme) =>
         "  --" + name.replaceAll(".", "-") + ": " + value + ";",
     )
     .join("\n");
+const block = (selector, theme, media) =>
+  (media ? "@media " + media + " { " : "") +
+  selector +
+  " {\n" +
+  rules(theme) +
+  "\n}" +
+  (media ? " }" : "");
+// A theme changes brand colours only. Blue is the base palette, so it needs
+// rules of its own only for the sample on the theme page.
+const brandKeys = [
+  ...new Set(
+    Object.values(brands).flatMap((b) =>
+      Object.keys({ ...b.light, ...b.dark }),
+    ),
+  ),
+];
+const pick = (theme) => Object.fromEntries(brandKeys.map((k) => [k, theme[k]]));
+const sample = (name) => '.themeSample[data-theme="' + name + '"]';
+const selectors = (name) => ':root[data-theme="' + name + '"], ' + sample(name);
+const darkMedia = "(prefers-color-scheme: dark)";
 writeFileSync(
   "src/client/design-tokens.css",
-  Object.entries(themes)
-    .map(
-      ([key, theme]) =>
-        (key === "light"
-          ? ":root"
-          : "@media (prefers-" +
-            (key === "dark" ? "color-scheme: dark" : "contrast: more") +
-            ") { :root") +
-        " {\n" +
-        rules(theme) +
-        "\n}" +
-        (key === "light" ? "" : " }"),
-    )
-    .join("\n") + "\n",
+  [
+    block(":root", light),
+    block(":root", dark, darkMedia),
+    // Themes are for screens. Printed pages keep the blue palette.
+    block(sample("blue"), pick(light), "screen"),
+    ...Object.entries(brands).map(([name, theme]) =>
+      block(selectors(name), theme.light, "screen"),
+    ),
+    block(sample("blue"), pick(dark), "screen and " + darkMedia),
+    ...Object.entries(brands).map(([name, theme]) =>
+      block(selectors(name), theme.dark, "screen and " + darkMedia),
+    ),
+    // Last, with the weight of a theme rule, so high contrast always wins.
+    block(
+      ":root, :root[data-theme], .themeSample[data-theme]",
+      contrast,
+      "(prefers-contrast: more)",
+    ),
+  ].join("\n") + "\n",
 );
 writeFileSync(
   dir + "tailwind.preset.js",
@@ -33,7 +60,7 @@ writeFileSync(
         theme: {
           extend: {
             colors: Object.fromEntries(
-              Object.keys(themes.light).map((k) => [
+              Object.keys(light).map((k) => [
                 k.replaceAll(".", "-"),
                 "var(--" + k.replaceAll(".", "-") + ")",
               ]),

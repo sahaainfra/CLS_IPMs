@@ -82,4 +82,6 @@ Payment terms, stage schedules and money use `ff.proj.p1001`. The BOQ and WBS ed
 
 Planning delivery (151–155) uses the existing Planning gate `ff.plan.p1301`. The material page requires `plan.resource.view`, with `plan.schedule.edit` for changes. The photo register uses `core.file.view` and `core.file.attach` for capture. Report access follows the source page permission and flag. The weekly, baseline and delay protocols retain their existing feature gates.
 
+`ff.core.theme` enables the company colour theme and `/admin/theme` in development, test and demo. The page and its save require `core.theme.edit`. With the flag off everyone sees Light blue.
+
 Prompt 462 must update `src/server/modules/core/flags.js` to read approved go-live values in staging and production instead of always returning false. Until then the flags stay off.

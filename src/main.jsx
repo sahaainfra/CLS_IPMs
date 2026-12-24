@@ -9,7 +9,9 @@ import "./client/design-tokens.css";
 import LoginPage from "./client/modules/iam/pages/LoginPage";
 import AppShell from "./client/platform/shell/AppShell";
 
+import { applySavedTheme, applyTheme } from "./client/platform/theme";
 import { request } from "./client/modules/iam/api/auth";
+applySavedTheme();
 function App() {
   const [device, setDevice] = useState({});
   const [actor, setActor] = useState(undefined);
@@ -41,6 +43,10 @@ function App() {
         setActor(null);
       });
   }, []);
+  const theme = actor?.theme;
+  useEffect(() => {
+    if (theme) applyTheme(theme);
+  }, [theme]);
   useEffect(() => {
     if (!actor) return;
     function refresh() {

@@ -1,0 +1,82 @@
+.themeChoices {
+  display: grid;
+  gap: var(--section-gap);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.themeChoices legend {
+  padding: 0 0 var(--section-gap);
+  color: var(--muted);
+}
+.frame .themeChoices > label {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: var(--section-gap);
+  min-width: 0;
+  padding: var(--panel-inset);
+  cursor: pointer;
+}
+.themeChoices > label:has(:checked) {
+  border-color: var(--text-link);
+}
+.frame .themeChoices input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--text-link);
+}
+.themeChoices .status {
+  justify-self: start;
+}
+/* The sample takes its colours from its own data-theme, not from the page. */
+.themeSample {
+  grid-column: 1/-1;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: var(--corner);
+  background: var(--surface);
+  font-size: var(--detail-size);
+}
+.themeBar,
+.themeParts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  padding: 6px var(--panel-inset);
+}
+.themeBar {
+  border-bottom: 1px solid var(--edge);
+}
+.themeLink {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+.themeTab,
+.themeButton {
+  padding: 4px var(--panel-inset);
+  border-radius: var(--corner);
+  font-weight: 650;
+}
+.themeTab {
+  background: var(--brand-primary-tint);
+  color: var(--brand-primary-text);
+}
+.themeButton {
+  background: var(--brand-primary);
+  color: var(--text-on-primary);
+}
+@media (min-width: 768px) {
+  .themeChoices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .themeChoices legend {
+    grid-column: 1/-1;
+  }
+}

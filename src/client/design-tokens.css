@@ -41,7 +41,77 @@
   --caution: #FFC36A;
   --bg-shell-hover: #111923;
 } }
-@media (prefers-contrast: more) { :root {
+@media screen { .themeSample[data-theme="blue"] {
+  --brand-primary: #8AB6EE;
+  --brand-primary-hover: #79A9E8;
+  --brand-primary-pressed: #6A9DE2;
+  --text-on-primary: #0F2540;
+  --brand-primary-text: #2F5C9E;
+  --text-link: #2F5C9E;
+  --border-focus: #3D6FB5;
+  --brand-primary-tint: #EEF4FC;
+  --bg-selected: #EEF4FC;
+  --bg-nav-active: #EEF1F5;
+} }
+@media screen { :root[data-theme="teal"], .themeSample[data-theme="teal"] {
+  --brand-primary: #6CCFCB;
+  --brand-primary-hover: #57C2BE;
+  --brand-primary-pressed: #46B3AF;
+  --text-on-primary: #063130;
+  --brand-primary-text: #0B656E;
+  --text-link: #0B656E;
+  --border-focus: #138A93;
+  --brand-primary-tint: #E3F4F3;
+  --bg-selected: #E3F4F3;
+} }
+@media screen { :root[data-theme="violet"], .themeSample[data-theme="violet"] {
+  --brand-primary: #C4A9F3;
+  --brand-primary-hover: #B595EE;
+  --brand-primary-pressed: #A682E8;
+  --text-on-primary: #24104D;
+  --brand-primary-text: #5B3AA6;
+  --text-link: #5B3AA6;
+  --border-focus: #7A55C8;
+  --brand-primary-tint: #F1ECFC;
+  --bg-selected: #F1ECFC;
+} }
+@media screen and (prefers-color-scheme: dark) { .themeSample[data-theme="blue"] {
+  --brand-primary: #8AB6EE;
+  --brand-primary-hover: #79A9E8;
+  --brand-primary-pressed: #6A9DE2;
+  --text-on-primary: #0F2540;
+  --brand-primary-text: #9DBDEB;
+  --text-link: #9DBDEB;
+  --border-focus: #9DBDEB;
+  --brand-primary-tint: #1F2B3A;
+  --bg-selected: #1F2B3A;
+  --bg-nav-active: #1F2B3A;
+} }
+@media screen and (prefers-color-scheme: dark) { :root[data-theme="teal"], .themeSample[data-theme="teal"] {
+  --brand-primary: #6CCFCB;
+  --brand-primary-hover: #57C2BE;
+  --brand-primary-pressed: #46B3AF;
+  --text-on-primary: #063130;
+  --brand-primary-text: #8BDDD9;
+  --text-link: #8BDDD9;
+  --border-focus: #8BDDD9;
+  --brand-primary-tint: #143234;
+  --bg-selected: #143234;
+  --bg-nav-active: #143234;
+} }
+@media screen and (prefers-color-scheme: dark) { :root[data-theme="violet"], .themeSample[data-theme="violet"] {
+  --brand-primary: #C4A9F3;
+  --brand-primary-hover: #B595EE;
+  --brand-primary-pressed: #A682E8;
+  --text-on-primary: #24104D;
+  --brand-primary-text: #CFBBF7;
+  --text-link: #CFBBF7;
+  --border-focus: #CFBBF7;
+  --brand-primary-tint: #2C2545;
+  --bg-selected: #2C2545;
+  --bg-nav-active: #2C2545;
+} }
+@media (prefers-contrast: more) { :root, :root[data-theme], .themeSample[data-theme] {
   --surface: #000000;
   --ink: #FFFFFF;
   --line: #FFFFFF;

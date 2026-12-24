@@ -18,6 +18,7 @@
     "line": "#C8D4E4",
     "error": "#AE2635",
     "good": "#107243",
+    "caution": "#895509",
     "paper": "#FFFFFF"
   },
   "dark": {
@@ -38,6 +39,7 @@
     "line": "#758AA2",
     "error": "#FFACAF",
     "good": "#76DCAC",
+    "caution": "#FFC36A",
     "bg.shell-hover": "#111923"
   },
   "contrast": {
@@ -50,10 +52,61 @@
     "text.link": "#FFFF66",
     "border.focus": "#FFFF66",
     "good": "#90FFAC",
+    "caution": "#FFFF66",
     "error": "#FFABAB",
     "brand.primary-text": "#FFFF66",
     "bg.selected": "#000000",
     "bg.nav-active": "#000000",
     "bg.shell-hover": "#171717"
+  },
+  "teal": {
+    "light": {
+      "brand.primary": "#6CCFCB",
+      "brand.primary-hover": "#57C2BE",
+      "brand.primary-pressed": "#46B3AF",
+      "text.on-primary": "#063130",
+      "brand.primary-text": "#0B656E",
+      "text.link": "#0B656E",
+      "border.focus": "#138A93",
+      "brand.primary-tint": "#E3F4F3",
+      "bg.selected": "#E3F4F3"
+    },
+    "dark": {
+      "brand.primary": "#6CCFCB",
+      "brand.primary-hover": "#57C2BE",
+      "brand.primary-pressed": "#46B3AF",
+      "text.on-primary": "#063130",
+      "brand.primary-text": "#8BDDD9",
+      "text.link": "#8BDDD9",
+      "border.focus": "#8BDDD9",
+      "brand.primary-tint": "#143234",
+      "bg.selected": "#143234",
+      "bg.nav-active": "#143234"
+    }
+  },
+  "violet": {
+    "light": {
+      "brand.primary": "#C4A9F3",
+      "brand.primary-hover": "#B595EE",
+      "brand.primary-pressed": "#A682E8",
+      "text.on-primary": "#24104D",
+      "brand.primary-text": "#5B3AA6",
+      "text.link": "#5B3AA6",
+      "border.focus": "#7A55C8",
+      "brand.primary-tint": "#F1ECFC",
+      "bg.selected": "#F1ECFC"
+    },
+    "dark": {
+      "brand.primary": "#C4A9F3",
+      "brand.primary-hover": "#B595EE",
+      "brand.primary-pressed": "#A682E8",
+      "text.on-primary": "#24104D",
+      "brand.primary-text": "#CFBBF7",
+      "text.link": "#CFBBF7",
+      "border.focus": "#CFBBF7",
+      "brand.primary-tint": "#2C2545",
+      "bg.selected": "#2C2545",
+      "bg.nav-active": "#2C2545"
+    }
   }
 }

@@ -27,6 +27,7 @@ import { can, identity } from "../../platform/authz/index.js";
 import { transaction } from "../../platform/db/index.js";
 import { writeAudit } from "../../platform/audit/index.js";
 import { isEnabled } from "../core/flags.js";
+import { readTheme } from "../core/theme.js";
 const fail = (status, message) => ({ status, message });
 const invalid = fail(403, "Invalid or expired credentials");
 const locked = (minutesLeft) => ({
@@ -45,6 +46,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
     projects: demoProjects({ db, config }, actor).filter((p) =>
       can(actor, "iam.session.view", { projectId: p.code }),
     ),
+    theme: readTheme({ db, config }, actor.companyId).theme,
     codeSeries: codeOptions(db, config, actor),
     revisionDemo: !!config.demo && actor.companyId === "CLS",
     flags: [

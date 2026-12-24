@@ -20,6 +20,7 @@ export default {
         "line": "var(--line)",
         "error": "var(--error)",
         "good": "var(--good)",
+        "caution": "var(--caution)",
         "paper": "var(--paper)"
       }
     }
