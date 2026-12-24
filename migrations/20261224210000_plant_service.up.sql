@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS plant_service_parts (
  source TEXT NOT NULL CHECK(source IN ('FIRM','STORES','CASH'))
 );
 CREATE INDEX IF NOT EXISTS plant_service_parts_visit ON plant_service_parts(visit_id,company_id);
+CREATE INDEX IF NOT EXISTS plant_service_parts_company ON plant_service_parts(company_id);
 ALTER TABLE plant_rate_settings ADD COLUMN came_again_days INTEGER NOT NULL DEFAULT 30;
 INSERT INTO plant_paper_types(id,label,created_at,created_by,updated_at,updated_by) VALUES('AMC','AMC','2026-12-24','migration','2026-12-24','migration') ON CONFLICT DO NOTHING;
 INSERT INTO wf_definitions(id,chain,revision,steps,active,created_at,created_by,updated_at,updated_by) VALUES

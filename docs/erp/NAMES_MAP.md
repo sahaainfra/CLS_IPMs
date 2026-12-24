@@ -148,6 +148,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | plant.log.create | PMSUP | Current |
 | plant.machine.create | PMSUP, PLANTMGR | Current |
 | plant.register.view | PMSUP, PLANTMGR, PLAN, PM, PD, DIR | Current |
+| plant.service.record | PLANTOP, FOREMAN, PMSUP, PLANTMGR, SE | Current |
+| plant.service.view | PLANTOP, FOREMAN, PMSUP, PLANTMGR, SE, PM, PD, DIR, ACCMGR | Current |
 | proc.order.create | PROCIC, PROCMGR | Reserved |
 | proc.request.create | SE, PM, SK, PROCIC | Current |
 | proj.project.create | PCMGR, PD | Current |
@@ -381,6 +383,14 @@ Use the Item Master field mdm_items.machine_type and the class link plant_machin
 | /plant/pm-schedule | ff.plant.p1705 | plant.register.view for plans and due, plant.machine.create for a plan |
 | /plant/job-cards | ff.plant.p1705 | The job bill uses core.file.attach and the job write scope |
 | /plant/reports | ff.plant.p1701 | Machine papers uses the machine-papers handle and the Machinery print chain |
+
+### Service engineer visits (ERP-019)
+
+| Page | Gate | Access |
+| --- | --- | --- |
+| /plant/service-visits (list, `id=` one visit, `tab=new` entry) | ff.plant.p1709 | plant.service.view to read, plant.service.record to write |
+
+Use `src/shared/serviceVisits.js` for the word lists and `src/server/modules/plant/serviceVisits.js` for the rules. A visit (`plant_service_visits`, series MSV) is what the outside engineer did. The job card stays our own work instruction. PLANT_SERVICE_CALL authorises the call and PLANT_SERVICE_VISIT certifies the work. Both open on the visit page, also from `/work/approvals`. Estimates go only to holders of plant.fleet.costs. Settings: `plant.service.need_before`, `plant.service.need_after`, `plant.service.need_report` and `plant.service.came_again_days`. The phone sends every save and photo through the shared offline queue (`visit` items).
 
 ### Batching Plant 090
 

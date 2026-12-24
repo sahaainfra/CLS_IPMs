@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { files } from "../../src/server/modules/core/files/service.js";
+import { withPlant } from "../../src/server/modules/plant/service.js";
 import {
   addFile,
   createVisit,
@@ -110,7 +111,7 @@ const picture = (name) =>
 export function seedVisits(deps, person) {
   const s = store(deps, person("ganesh.p")),
     fresh = visits.map((_, i) => !s.find("plant_service_visits", key(i + 1)));
-  const on = (time) => ({ ...deps, clock: () => Date.parse(time) });
+  const on = (time) => withPlant({ ...deps, clock: () => Date.parse(time) });
   // Numbers first, so that a planned next visit comes after the four.
   for (const [i, v] of visits.entries())
     if (fresh[i])

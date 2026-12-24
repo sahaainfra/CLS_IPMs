@@ -18,6 +18,13 @@
   margin-top: var(--section-gap);
 }
 .visits textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--corner);
+  padding: var(--section-gap);
+  font-size: var(--input-size);
   width: 100%;
   min-width: 0;
   resize: vertical;
@@ -177,4 +184,12 @@
   .visitWide {
     grid-column: 1 / -1;
   }
+}
+.frame .visitTable th button {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 0;
+  justify-content: start;
+  text-align: start;
+  color: var(--text-link);
 }

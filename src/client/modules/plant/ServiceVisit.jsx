@@ -183,7 +183,7 @@ function Entry({ actor, t, project, machines, visit, start, go, saved }) {
     ...more,
   });
   const text = (label, key, more = {}) => (
-    <label>
+    <label className={more.type === "tel" ? "short" : undefined}>
       {t(label)}
       <input {...input(key, { maxLength: 200, ...more })} />
       <FieldError error={error} name={key} t={t} />
@@ -197,7 +197,7 @@ function Entry({ actor, t, project, machines, visit, start, go, saved }) {
     </label>
   );
   const pick = (label, key, list, more = {}) => (
-    <label>
+    <label className="short">
       {t(label)}
       <select {...input(key, more)}>
         {!form[key] && <option value="" />}
@@ -323,7 +323,7 @@ function Entry({ actor, t, project, machines, visit, start, go, saved }) {
       {text("GSTIN", "firmGstin", { maxLength: 15 })}
       {text("Called at", "calledAt", { type: "datetime-local" })}
       <fieldset disabled={lockedCall} className="fields full">
-        <label>
+        <label className="short">
           {t("Estimate (₹)")}
           <input
             {...input("estimate", {
@@ -339,7 +339,7 @@ function Entry({ actor, t, project, machines, visit, start, go, saved }) {
           <FieldError error={error} name="estimatePaise" t={t} />
         </label>
         {pick("Who pays", "payer", payers)}
-        <label>
+        <label className="short">
           {t("Urgent call")}
           <select
             name="urgent"
@@ -453,7 +453,7 @@ function Entry({ actor, t, project, machines, visit, start, go, saved }) {
               />
             </label>
             {partChoices.map(([label, key, list]) => (
-              <label key={key}>
+              <label key={key} className="short">
                 {t(label)}
                 <select
                   value={p[key]}
@@ -723,22 +723,6 @@ function Record({ v, t, actor, go, follow, refresh, editing }) {
   return (
     <>
       {v.canCheck && <OperatorCheck {...{ v, t, refresh }} />}
-      {v.closeBreakdown && (
-        <section className="panel padBox stack">
-          <h2>{t("Close the breakdown")}</h2>
-          <p>
-            {t(
-              "The work is certified. The breakdown closes with its own approval.",
-            )}
-          </p>
-          <ApprovalProtocol
-            docType="PLANT_RECORD"
-            docId={v.closeBreakdown}
-            language={actor.language}
-            onChange={refresh}
-          />
-        </section>
-      )}
       <div className="visitRecord">
         {!editing && (
           <>
@@ -868,6 +852,22 @@ function Record({ v, t, actor, go, follow, refresh, editing }) {
           </section>
         )}
       </div>
+      {v.closeBreakdown && (
+        <section className="panel padBox stack">
+          <h2>{t("Close the breakdown")}</h2>
+          <p>
+            {t(
+              "The work is certified. The breakdown closes with its own approval.",
+            )}
+          </p>
+          <ApprovalProtocol
+            docType="PLANT_RECORD"
+            docId={v.closeBreakdown}
+            language={actor.language}
+            onChange={refresh}
+          />
+        </section>
+      )}
       <nav className="plantLinks">
         {v.canRecord && (
           <button
@@ -961,7 +961,8 @@ export default function ServiceVisit({ actor, route, scope, go, follow, t }) {
     start?.project ??
     machines.find((m) => m.id === f.category)?.projectId ??
     (chosen || projects[0]);
-  const [label] = v ? certificateWord(v) : [""];
+  const phone = usePhone(),
+    [label, tone] = v ? certificateWord(v) : [""];
   return (
     <section className="plantRegister plantOps visits stack">
       <PageHeader
@@ -969,7 +970,7 @@ export default function ServiceVisit({ actor, route, scope, go, follow, t }) {
         title={v ? v.number + " · " + v.machine : t("New visit")}
         parent={t("Service engineer visits")}
         back={() => go(visitPath, "All", "", scope)}
-        status={v ? t(label) : null}
+        status={v && !phone ? t(label) : null}
         project={
           creating && !f.category && projects.length > 1 ? (
             <select
@@ -996,6 +997,11 @@ export default function ServiceVisit({ actor, route, scope, go, follow, t }) {
         </div>
       ) : (
         <>
+          {v && phone && (
+            <p className="visitWaiting">
+              <span className={"status " + tone}>{t(label)}</span>
+            </p>
+          )}
           {v?.waiting && (
             <p className="visitWaiting">
               {t("Waiting for")}{" "}

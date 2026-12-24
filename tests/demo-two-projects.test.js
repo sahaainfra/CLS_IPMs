@@ -108,6 +108,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["plant_rent_rules", 4],
     ["plant_hire_rates", 5],
     ["plant_rent_drafts", 2],
+    ["plant_service_visits", 5, 15],
     ["plant_actions", 23],
     ["plant_documents", 10, 20],
     ["plant_profiles", 38, 49],
@@ -117,7 +118,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues",286], // Includes both project delays, budgets and changes
+    ["core_number_issues",291], // Includes both project delays, budgets and changes, and five service visits
     ["mdm_items", 6420, 6433],
     ["mdm_work", 25],
     ["pay_statement_details", 100],
