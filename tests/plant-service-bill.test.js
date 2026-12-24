@@ -484,6 +484,45 @@ test("amounts leave the server only for people who may see costs", async () => {
   );
   await read(b, "gopal.k", 403);
 });
+test("the approver sees whether the repair budget covers the bill", async () => {
+  const word = async () =>
+      (await read("00000000-0000-4000-8000-000000002002", "prasad.n"))
+        .budgetWord,
+    line = db
+      .prepare(
+        "SELECT l.* FROM bud_lines l JOIN bud_documents d ON d.id=l.budget_id WHERE l.project_id='NH44-B' AND l.category='EQUIPMENT' AND d.state='APPROVED' LIMIT 1",
+      )
+      .get();
+  assert.equal(await word(), "No budget line");
+  const set = db.prepare(
+    "UPDATE bud_lines SET cost_code=?,resource=?,amount_paise=? WHERE id=?",
+  );
+  set.run("PLT-REP", "Plant repair", 2124000, line.id);
+  assert.equal(await word(), "Within budget");
+  set.run("PLT-REP", "Plant repair", 2123999, line.id);
+  assert.equal(await word(), "Over budget");
+  set.run(line.cost_code, line.resource, line.amount_paise, line.id);
+});
+test("the machine register lists every approved line with its machine", async () => {
+  const report = await (
+    await as("ramesh.p")
+  )(
+    "plant/reports/service-register?projectId=LVR-A&from=2026-12-01&to=2026-12-31",
+  );
+  const cash = report.rows.find((r) => r.number === "MSB-0003");
+  assert.deepEqual(
+    [cash.tag, cash.visit, cash.travel, cash.total],
+    ["Concrete pump CP-1", "MSV-0001", 1200, 1200],
+  );
+  await (
+    await as("anitha.r")
+  )(
+    "plant/reports/service-register?projectId=LVR-A&from=2026-12-01&to=2026-12-31",
+    "GET",
+    undefined,
+    403,
+  );
+});
 test("the session tells the pages that both service pages are on", async () => {
   const { flags } = await (await as("ganesh.p"))("auth/me");
   assert.ok(flags.includes("ff.plant.p1709") && flags.includes(billFlag));
