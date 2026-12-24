@@ -100,7 +100,7 @@ export const catalog = [
     path: "/admin/partners",
     label: "Business Partners",
     permission: "mdm.partner.edit",
-    fields: ["code", "name", "kind", "city", "gstin"],
+    fields: ["code", "name", "kind", "city", "gstin", "tds"],
   },
   {
     key: "approvals",
@@ -142,9 +142,16 @@ export const partnerKinds = [
   "Customer",
 ];
 export const optionalField = (key, k) =>
-  ["gstin", "template", "until", "cess", "gl", "allowedTypes", "site"].includes(
-    k,
-  ) ||
+  [
+    "gstin",
+    "tds",
+    "template",
+    "until",
+    "cess",
+    "gl",
+    "allowedTypes",
+    "site",
+  ].includes(k) ||
   (key === "hsn-sac" && k === "effective") ||
   (["items", "categories", "migration"].includes(key) &&
     ["hsn", "gst"].includes(k));

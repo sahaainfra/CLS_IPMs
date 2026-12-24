@@ -328,3 +328,48 @@
   overflow-wrap: normal;
   word-break: normal;
 }
+.finCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--gap, 8px);
+}
+.finCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.finCardTop button {
+  font-weight: 700;
+  text-align: start;
+}
+.finCards dd {
+  overflow-wrap: anywhere;
+}
+.finRateLine {
+  margin: 0;
+  max-width: 480px;
+}
+.finRateLine svg {
+  display: block;
+  width: 100%;
+}
+.finRateLine polyline {
+  fill: none;
+  stroke: #2a62b8;
+  stroke-width: 2;
+}
+.finRateLine circle {
+  fill: #2a62b8;
+}
+.finRateLine figcaption {
+  display: flex;
+  justify-content: space-between;
+}
+.finRateLine figcaption b {
+  display: block;
+}
+.finCards {
+  margin-top: 8px;
+}

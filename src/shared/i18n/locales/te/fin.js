@@ -361,4 +361,19 @@ export const finLabels = {
   Bearings: "బేరింగ్‌లు",
   Cables: "కేబుళ్లు",
   Pipes: "పైపులు",
+  "Rate over time": "కాలక్రమంలో రేటు",
+  "The chart starts with the second rate.": "రెండో రేటు వచ్చాక గ్రాఫ్ మొదలవుతుంది.",
+  vendors: "వెండర్లు",
+  "No partner has this section. It is chosen on the partner.":
+    "ఏ భాగస్వామికీ ఈ సెక్షన్ లేదు. దీన్ని భాగస్వామి పేజీలో ఎంచుకోవాలి.",
+  "Section, Act of 2025": "సెక్షన్, 2025 చట్టం",
+  "Act of 2025": "2025 చట్టం",
+  "Last change": "చివరి మార్పు",
+  "Rate older than 7 days": "రేటు 7 రోజుల కంటే పాతది",
+  "Block payment term": "చెల్లింపు నిబంధన ఆపండి",
+  "Open payment term": "చెల్లింపు నిబంధన తెరవండి",
+  "Not used": "వాడలేదు",
+  "Used by a contract of another project": "వేరే ప్రాజెక్టు ఒప్పందంలో వాడుతున్నారు",
+  "Check these sections and rates with the company's tax adviser; the Income-tax Act, 2025 applies from 1 Apr 2026 and may number them differently.":
+    "ఈ సెక్షన్లు, రేట్లను కంపెనీ పన్ను సలహాదారుతో సరిచూసుకోండి; ఆదాయపు పన్ను చట్టం, 2025 ఏప్రిల్ 1, 2026 నుంచి అమలవుతుంది, అందులో వీటి సంఖ్యలు వేరుగా ఉండవచ్చు.",
 };

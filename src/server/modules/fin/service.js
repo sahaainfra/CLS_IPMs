@@ -316,6 +316,14 @@ export function listMappings(deps, a) {
     canPropose: can(a, "fin.coa.edit"),
   };
 }
+// The approval that last changed a record.
+const lastChange = (s, kind, key) =>
+  s.one(
+    "SELECT c.id,c.reference,substr(c.updated_at,1,10) AS day FROM fin_changes c JOIN fin_change_items i ON i.change_id=c.id WHERE c.company_id=? AND i.kind=? AND i.record_key=? AND c.state='APPROVED' AND c.deleted_at IS NULL ORDER BY c.updated_at DESC LIMIT 1",
+    s.c,
+    kind,
+    key,
+  ) ?? null;
 const bankRow = (s, code, v = kinds.BANK_ACCOUNT.read(s, code)) => {
   const bank = kinds.BANK.read(s, v.ifsc);
   return {
@@ -341,9 +349,10 @@ export function listBankAccounts(deps, a) {
     rows: withWaiting(
       s,
       "BANK_ACCOUNT",
-      rows(s, "fin_bank_accounts", "is_main DESC,code").map((r) =>
-        bankRow(s, r.code),
-      ),
+      rows(s, "fin_bank_accounts", "is_main DESC,code").map((r) => ({
+        ...bankRow(s, r.code),
+        lastChange: lastChange(s, "BANK_ACCOUNT", r.code),
+      })),
       "code",
       (code, v) => bankRow(s, code, v),
     ),

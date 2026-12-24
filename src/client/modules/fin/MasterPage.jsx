@@ -196,7 +196,37 @@ function List({ home, t, config, page, refs, data, scope, go }) {
           open={(id) => go(page.path, "All", id, scope, { q: "map" })}
         />
       )}
-      {groups.length ? (
+      {config.cards && groups.length ? (
+        <div className="finCards">
+          {groups[0].items.map((r) => (
+            <article key={r[config.idKey]} className="panel padBox">
+              <div className="finCardTop">
+                <button
+                  onClick={() =>
+                    go(
+                      config.recordPath ?? page.path,
+                      "All",
+                      r[config.idKey],
+                      scope,
+                    )
+                  }
+                >
+                  {config.title(r, t)}
+                </button>
+                <Status row={r} t={t} />
+              </div>
+              <dl className="facts">
+                {config.facts(r, t, refs).map(([label, value, type]) => (
+                  <div key={label}>
+                    <dt>{t(label)}</dt>
+                    <dd>{type === "date" ? fullDate(value) : value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
+        </div>
+      ) : groups.length ? (
         <TreeTable
           asTable={config.wide}
           columns={config.columns.map(t)}

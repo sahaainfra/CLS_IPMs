@@ -137,6 +137,7 @@ export function requestChange(g, kind, b, key) {
           "retentionRelease",
           "billCycle",
           "paymentDays",
+          "paymentTerm",
           "priceBasis",
           "gstPct",
           "ldSummary",

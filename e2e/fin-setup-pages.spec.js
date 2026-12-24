@@ -30,16 +30,20 @@ everySize(
     for (const [path, title, words] of pages) {
       await open(path);
       await expect(m.locator("h1")).toHaveText(title);
-      for (const word of words)
-        await expect(m.locator(".treeTable")).toContainText(word);
+      // Bank accounts and GST registrations are cards, the others a table.
+      const list = m.locator(".treeTable, .finCards");
+      for (const word of words) await expect(list).toContainText(word);
       // A narrow status column once stood its letters on top of each other.
-      const row = await m.locator(".treeRow").first().boundingBox();
+      const row = await m
+        .locator(".treeRow, .finCards .status")
+        .first()
+        .boundingBox();
       expect(row.height, path).toBeLessThan(80);
       await review(page, w, path, root);
       // Lists begin near the top of the page.
-      const top = await m
-        .locator(".treeTable")
-        .evaluate((el) => el.getBoundingClientRect().top + scrollY);
+      const top = await list.evaluate(
+        (el) => el.getBoundingClientRect().top + scrollY,
+      );
       expect(top, path).toBeLessThan(w < 768 ? 230 : 260);
     }
     await open("chart-of-accounts");
