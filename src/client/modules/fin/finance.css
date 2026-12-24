@@ -250,8 +250,10 @@
   border-top: 1px solid var(--edge);
   font-size: var(--detail-size);
   padding: 6px 12px 6px 0;
+  overflow-wrap: normal;
   text-align: left;
   vertical-align: top;
+  word-break: normal;
 }
 /* A title on two lines keeps clear of the touch area of the search below. */
 .finMaster .pageHeader {
@@ -528,4 +530,106 @@
 }
 .finRules summary {
   cursor: pointer;
+}
+.frame .finMaster :is(.finReports, .finRows) {
+  list-style: none;
+  max-height: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+}
+.finReports li {
+  align-items: center;
+  border-top: 1px solid var(--edge);
+  display: flex;
+  gap: var(--section-gap);
+  padding: 0 var(--panel-inset);
+}
+.finReports li:first-child,
+.finRows li:first-child {
+  border-top: 0;
+}
+.frame .content .finMaster .finReports .finOpen {
+  align-items: center;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  display: flex;
+  flex: 1;
+  font-weight: 600;
+  gap: 4px;
+  justify-content: space-between;
+  min-width: 0;
+  padding-inline: 0;
+  text-align: left;
+}
+.frame .content .finMaster .finReports .downloads {
+  flex-wrap: nowrap;
+  margin-block: 0;
+}
+.finRows li {
+  border-top: 1px solid var(--edge);
+  display: grid;
+  padding: 6px var(--panel-inset);
+}
+.finRows li > * {
+  overflow-wrap: anywhere;
+}
+.finRows small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.finReportBar {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+  margin-block: var(--section-gap);
+}
+.finSheet {
+  max-height: 70vh;
+  overflow: auto;
+}
+.finSheet table {
+  border-collapse: collapse;
+  font-size: var(--detail-size);
+  width: 100%;
+}
+.finSheet :is(th, td) {
+  border-bottom: 1px solid var(--edge);
+  padding: 6px var(--panel-inset);
+  overflow-wrap: normal;
+  text-align: left;
+  vertical-align: top;
+  word-break: normal;
+}
+.finSheet th {
+  background: var(--surface);
+  color: var(--muted);
+  position: sticky;
+  top: 0;
+}
+.finSheet :is(th, td):is([data-type="money"], [data-type="number"]) {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .finReports .finOpen {
+    line-height: 1.2;
+    padding-block: 2px;
+  }
+  .finReportBar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .finReportBar input {
+    width: 100%;
+  }
+  .finReportBar .downloads {
+    grid-column: 1 / -1;
+  }
+  .finReports .downloads svg {
+    display: none;
+  }
 }

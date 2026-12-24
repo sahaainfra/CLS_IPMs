@@ -491,3 +491,45 @@ export function mappingRules(deps, a, project) {
   const g = mappingScope(deps, a, project);
   return { rules: readRules(g.s, g.projectId) };
 }
+// The lines of a project with their code before and after. A mapping that was
+// sent for approval is read from its budget revision, else it is a proposal.
+export function mappingOf(deps, a, project) {
+  const g = mappingScope(deps, a, project),
+    budgets = documents(g, "BUDGET"),
+    done = budgets.find(
+      (d) =>
+        d.reason_type === mapping &&
+        ["SUBMITTED", "APPROVED", "SUPERSEDED"].includes(d.state),
+    ),
+    d = done ?? current(g);
+  if (!d) return null;
+  let lines = effective(g, d),
+    codes;
+  if (done) {
+    const old = new Map(
+      effective(
+        g,
+        budgets.find((x) => x.id === done.parent_id),
+      ).map((l) => [l.id, l.cost_code]),
+    );
+    codes = lines.map((l) => ({
+      from: old.get(l.source_line_id) ?? l.cost_code,
+      to: l.cost_code,
+    }));
+    lines = lines.map((l, i) => ({ ...l, cost_code: codes[i].from }));
+  } else codes = proposeCodes(deps, a, lines, { project });
+  return {
+    done: brief(done),
+    lines: lines.map((l, i) => ({
+      from: codes[i].from,
+      to: codes[i].to,
+      wbs: l.wbs_code,
+      resource: l.resource,
+      type: l.category,
+      amountPaise: l.amount_paise,
+    })),
+    heads: totals(g, lines, codes),
+    totalPaise: sum(lines),
+    marginPct: budgetMargin(g, d).marginPct,
+  };
+}

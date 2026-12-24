@@ -5,6 +5,8 @@ import {planPermissions,planReport} from "../plan/reports.js";
 const planningReports=["plan-comparison","plan-variance","plan-baseline"];
 import {budgetReport,budgetSignoff} from "../bud/reports.js";
 import {budgetPermissions} from "../bud/catalog.js";
+import {setupReport} from "../fin/reports.js";
+import {setupReportPermissions} from "../../../shared/financeReports.js";
 import {projectPermissions} from "../proj/reportCatalog.js";
 import {projectReport} from "../proj/reports.js";
 import {estimatePermissions,catalog as estimateCatalog,permitted as mayReport} from "../est/reportCatalog.js";
@@ -89,7 +91,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...planPermissions,...budgetPermissions,...projectPermissions,...Object.fromEntries(planningReports.map(k=>[k,"plan.baseline.view"])),"plan-weekly":"plan.weekly_plan.view","plan-ppc":"plan.weekly_plan.view","plan-programme":"plan.schedule.print","plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
+export const reportPermissions = {...planPermissions,...budgetPermissions,...setupReportPermissions,...projectPermissions,...Object.fromEntries(planningReports.map(k=>[k,"plan.baseline.view"])),"plan-weekly":"plan.weekly_plan.view","plan-ppc":"plan.weekly_plan.view","plan-programme":"plan.schedule.print","plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -224,6 +226,8 @@ export function reports(deps, actor) {
       check(filters.digest===bud.digest&&rowCount===bud.rows.length,409,"Report changed, refresh before printing");
       check(docId===bud.single?.docId&&docType===bud.single?.docType,403,"Report approval mismatch");
     }
+    const fin=Object.hasOwn(setupReportPermissions,reportKey)?setupReport(deps,actor,reportKey.slice(4),{...filters,projectId:project||"all"}):null;
+    if(fin)check(!docType&&!docId&&filters.digest===fin.digest&&rowCount===fin.rows.length,409,"Report changed, refresh before printing");
     const proj = Object.hasOwn(projectPermissions,reportKey)?projectReport(deps,actor,reportKey,{...filters,projectId:project||"all"},extension):null;
     if(proj){
       check(filters.digest===proj.digest && rowCount===proj.rows.length+proj.micro.length,409,"Report changed, refresh before printing");
@@ -363,7 +367,7 @@ export function reports(deps, actor) {
         check(history.projectId === (estimate?.single?.projectId||project), 403, "Document outside project");
       }
       const chain = applyVersions(deps, actor, chains(db, companyId))[
-        planning?planning.chain:bud?bud.chain:proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":[...planningReports,"project-register", "sample", "proj-boq", "plan-programme","plan-weekly","plan-ppc"].includes(reportKey)
+        planning?planning.chain:fin?fin.chain:bud?bud.chain:proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":[...planningReports,"project-register", "sample", "proj-boq", "plan-programme","plan-weekly","plan-ppc"].includes(reportKey)
           ? "projects"
           : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
       ];
@@ -389,6 +393,7 @@ export function reports(deps, actor) {
       const designations=[...chain.designations];
       if(estimate?.projectAnalysis&&chain.roles[1]==="COMMGR")designations[1]="Project Manager";
       if(planning)history=planning.stamp?null:planning.signoff;
+      if(fin)history=fin.signoff;
       if(bud&&history)history=budgetSignoff(history);
       if(bud?.chain==="budget")designations.splice(0,3,"Project Control Engineer","Project Manager / Finance",history?.authorisedBy?.label||"Project Director / Director");
       if(bud?.chain==="hobudget")designations.splice(0,3,"Accounts Officer","Finance Manager","Director");

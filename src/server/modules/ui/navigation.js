@@ -90,7 +90,7 @@ export function workspace(deps, actor, projectId) {
   }
   if(actor.language==="te")for(const e of entries)e.name=({
     "/finance/setup":"ఫైనాన్స్ ఏర్పాటు",
-    ...Object.fromEntries(financePages.map(p=>[p.path,finLabels[p.label]])), "/finance/accounts/account":"ఖాతా",
+    ...Object.fromEntries(financePages.map(p=>[p.path,finLabels[p.label]])), "/finance/accounts/account":"ఖాతా","/finance/setup-reports":finLabels["Finance set-up reports"],
     "/plan/home":"ప్రణాళిక",
     "/plan/material-plan":planLabels["Material plan"],"/plan/photos":planLabels["Site photos"],"/plan/reports":planLabels["Planning reports"],
     ...Object.fromEntries(planningPages.map(([name,label])=>["/plan/"+name,planLabels[label]])),
