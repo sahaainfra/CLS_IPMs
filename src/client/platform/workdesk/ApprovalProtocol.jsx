@@ -5,6 +5,7 @@ import { Check, Clock3, CornerDownLeft, Minus, History } from "lucide-react";
 import { workflowRequest, documentQuery } from "../../modules/workflow/api";
 import { translate, displayTime } from "../../modules/workflow/labels";
 import { planText } from "../../modules/plan/text";
+import { StaffCard } from "../../modules/hr/StaffCard";
 import { PhoneActionBar } from "./PhoneActionBar";
 import "./approval.css";
 
@@ -205,6 +206,9 @@ export function ApprovalProtocol({
               </strong>
             )}
           </div>
+        )}
+        {p.details?.staff && (
+          <StaffCard staff={p.details.staff} language={language} />
         )}
         {p.details?.plant && (
           <p className="panel padBox">{p.details.plant.join(" · ")}</p>

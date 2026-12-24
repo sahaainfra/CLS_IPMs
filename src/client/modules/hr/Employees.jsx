@@ -7,6 +7,15 @@ import { PhotoPicker } from "../../platform/workdesk/ScanPhotoSheet";
 import { uploadFile } from "../../platform/files/upload";
 import { Checklist } from "./Directory";
 import { hr } from "./index";
+import {
+  PayFields,
+  StaffPay,
+  StaffStatus,
+  partsOf,
+  payBody,
+  payReady,
+  usePay,
+} from "./Joining";
 
 export function EmployeeForm({
   data,
@@ -20,12 +29,28 @@ export function EmployeeForm({
 }) {
   const [code, set] = useState(person?.designationId || "");
   const d = data.designations.find((d) => d.code === code);
+  const [project, choose] = useState(
+      person?.project || route.project || data.projects[0].code,
+    ),
+    [joined, join] = useState(person?.joined || ""),
+    pay = usePay(person?.pay?.entry),
+    // A person who is already approved changes pay in a separate request.
+    joining = !person || !!person.approval,
+    components = partsOf(data.components || [], project, pay.from || joined);
   function submit(e) {
     e.preventDefault();
-    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    const { name, reason } = Object.fromEntries(new FormData(e.currentTarget));
     const body = {
-      ...fields,
-      projectId: person?.project ?? fields.projectId,
+      name,
+      joined,
+      ...(reason ? { reason } : {}),
+      ...(joining
+        ? {
+            pay: payBody(pay, components, joined),
+            submit: e.nativeEvent.submitter?.value === "submit",
+          }
+        : {}),
+      projectId: project,
       designationId: code,
       version: person?.version,
     };
@@ -95,9 +120,8 @@ export function EmployeeForm({
         <select
           name="projectId"
           disabled={!!person}
-          defaultValue={
-            person?.project || route.project || data.projects[0].code
-          }
+          value={project}
+          onChange={(e) => choose(e.target.value)}
         >
           {data.projects.map((p) => (
             <option key={p.code} value={p.code}>
@@ -108,18 +132,34 @@ export function EmployeeForm({
       </label>
       <label>
         {t("Joining date")}
-        <input name="joined" type="date" defaultValue={person?.joined || ""} />
+        <input
+          name="joined"
+          type="date"
+          value={joined}
+          onChange={(e) => join(e.target.value)}
+        />
       </label>
+      {joining && <PayFields {...{ pay, components, t, joined }} />}
       <div className="chips">
+        {joining && (
+          <button
+            className="primary"
+            value="submit"
+            disabled={busy || !d || !joined || !payReady(pay, components)}
+          >
+            {t("Submit for approval")}
+          </button>
+        )}
         <button
-          className="primary"
+          className={joining ? "" : "primary"}
+          value="save"
           disabled={
             busy ||
             (!!code && !d) ||
             (data.designationRequired && !code && !person)
           }
         >
-          {t(person ? "Save changes" : "Save employee")}
+          {t(joining ? "Save draft" : "Save changes")}
         </button>
         <button
           type="button"
@@ -244,7 +284,9 @@ export function Employees(props) {
         <div className="panel padBox">
           <div className="heading">
             <h2>{person.name}</h2>
-            {data.editable.includes(person.project) && (
+            {(page === 39
+              ? data.editable.includes(person.project)
+              : person.canEdit) && (
               <button onClick={() => setEdit(true)}>{t("Edit")}</button>
             )}
           </div>
@@ -283,6 +325,15 @@ export function Employees(props) {
               </div>
             ))}
           </dl>
+          {page === 4 && (
+            <StaffPay
+              {...{ person, t, refresh }}
+              components={data.components || []}
+              language={props.language}
+              busy={props.busy}
+              save={props.save}
+            />
+          )}
           {!!person.history?.length && (
             <details>
               <summary>{t("Designation history")}</summary>
@@ -401,6 +452,9 @@ export function Employees(props) {
                           <small>
                             {t(p.job)} {p.grade} · {p.project}
                           </small>
+                          {p.approval && (
+                            <StaffStatus approval={p.approval} t={t} />
+                          )}
                         </span>
                       </button>
                       <button

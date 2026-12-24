@@ -3,6 +3,7 @@ import { workflowRequest } from "../workflow/api";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { displayTime } from "../workflow/labels";
 import { words } from "./labels";
+import { StaffChange } from "../hr/StaffCard";
 import "./updates.css";
 export function Review({ p, update, edit, lang }) {
   const r = p.review,
@@ -166,7 +167,7 @@ export function Review({ p, update, edit, lang }) {
           <summary>
             {t("What changed")} · {r.diff.length}
           </summary>
-          {r.diff.map((x) => (
+          {r.diff.map((x) => x.path.startsWith("staff.") ? <StaffChange key={x.path} change={x} language={lang} /> : (
             <p key={x.path}>
               {x.path} · <del>{JSON.stringify(x.before)}</del> →{" "}
               <mark>{JSON.stringify(x.after)}</mark>
