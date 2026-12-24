@@ -34,9 +34,11 @@ const lastRemark = (p) =>
   "";
 function changeRow(deps, a, c) {
   const p = workflow(deps).protocol(a, { docType: changeType, docId: c.id }),
-    waiting = p.waitingWith,
+    // A change that was sent back waits with its maker, not with an approver.
+    waiting = c.state === "SUBMITTED" ? p.waitingWith : null,
     // The Accounts Manager checks for Finance. The CFO approves last.
-    step = waiting?.role === "CFO" ? 2 : 1;
+    step = waiting?.role === "CFO" ? 2 : 1,
+    back = c.state === "RETURNED" && c.own;
   return {
     id: c.id,
     kind: "change",
@@ -51,7 +53,9 @@ function changeRow(deps, a, c) {
       ? step === 2
         ? "Waiting for CFO"
         : "Waiting for Finance"
-      : words[c.state],
+      : back
+        ? "Sent back to you"
+        : words[c.state],
     owner: waiting?.names.join(", ") || c.maker,
     maker: c.maker,
     due: waiting?.dueBy ?? null,
@@ -61,7 +65,7 @@ function changeRow(deps, a, c) {
     changes: c.items.flatMap((i) =>
       i.changes.map((x) => ({ key: i.key, kind: i.kind, ...x })),
     ),
-    mine: p.canAct.length > 0,
+    mine: p.canAct.length > 0 || back,
     link: setupPath + "?" + new URLSearchParams({ project: "all", id: c.id }),
     stepBar: { steps, at: c.state === "APPROVED" ? 3 : waiting ? step : 0 },
   };

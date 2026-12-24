@@ -3,6 +3,7 @@ import { ApprovalProtocol } from "../../../platform/workdesk/ApprovalProtocol";
 import { BudgetCompare } from "../../../platform/workdesk/BudgetCompare";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
 import { cash } from "../../../../shared/rupees";
+import { ChangeApproval } from "../ChangeApproval";
 import { ChangedFields } from "../Changes";
 import { finText } from "../words";
 import { homeConfig } from "./homeConfig";
@@ -43,12 +44,16 @@ function Detail({ row, t, language, reload }) {
       />
       {row.docType && (
         <WhenVisible>
-          <ApprovalProtocol
-            docType={row.docType}
-            docId={row.docId}
-            language={language}
-            onChange={reload}
-          />
+          {row.kind === "change" ? (
+            <ChangeApproval {...{ id: row.docId, t, language, reload }} />
+          ) : (
+            <ApprovalProtocol
+              docType={row.docType}
+              docId={row.docId}
+              language={language}
+              onChange={reload}
+            />
+          )}
         </WhenVisible>
       )}
     </>

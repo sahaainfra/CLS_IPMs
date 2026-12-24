@@ -60,6 +60,15 @@ const labels = {
     "Accounts Manager generated this document",
     "అకౌంట్స్ మేనేజర్ రూపొందించారు",
   ],
+  "maker is the Accounts Manager": [
+    "maker is the Accounts Manager",
+    "తయారుచేసినవారు అకౌంట్స్ మేనేజర్",
+  ],
+  "Accounts Manager (Finance) check": [
+    "Accounts Manager (Finance) check",
+    "అకౌంట్స్ మేనేజర్ (ఫైనాన్స్) తనిఖీ",
+  ],
+  correct: ["Correct and send again", "సరిచేసి మళ్లీ పంపండి"],
   "HR check": ["HR check", "హెచ్‌ఆర్ తనిఖీ"],
   Management: ["Management", "యాజమాన్యం"],
   "HR Manager made the entry": [

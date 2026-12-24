@@ -446,6 +446,30 @@
 .finWbs h2 {
   font-size: var(--section-size);
 }
+.finEffect h3,
+.finCorrect h3 {
+  font-size: var(--section-size);
+  margin: 0;
+}
+.finEffect ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.finEffect li {
+  border-top: 1px solid var(--edge);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--detail-size);
+  gap: 0 12px;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  padding: 5px 0;
+}
+.finEffect p,
+.finCorrect p {
+  margin: 0;
+}
 .finRules ul {
   list-style: none;
   margin: 0;

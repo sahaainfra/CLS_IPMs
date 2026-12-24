@@ -128,7 +128,7 @@ export function workflow(deps) {
         decision: step.decision ?? "approve",
       };
       if (!applies(step, context)) return { ...base, state: "SKIPPED", reason };
-      if((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_"))&&!event){
+      if((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_")||d.doc_type==="FMC_CHANGE")&&!event){
         base.names=repo.candidates(d,{role,seq},now()).filter(u=>!inherited.some(h=>h.userId===u.id)).map(u=>u.name);
         if(step.when?.field==="amount")base.reason="₹50 crore or more";
       }
