@@ -131,7 +131,7 @@ const reports = {
     return {
       columns: [
         text("head", "Cost head", 24),
-        text("below", "Head below it", 24),
+        text("below", "Head below it", 36),
         text("code", "Cost code", 13),
         text("name", "Name", 28),
         text("costClass", "Class", 15),
@@ -380,6 +380,9 @@ const reports = {
         ...base,
         what: i.label + " " + i.key,
         change: i.changes
+          .filter(
+            (x) => showValue(x.old, x.field) !== showValue(x.new, x.field),
+          )
           .map(
             (x) =>
               (fieldLabels[x.field] ?? x.field) +

@@ -7,6 +7,8 @@ export const finText = (lang) => (key) => {
   if (waits) return "Rev " + waits[1] + " కోసం వేచి ఉంది";
   const since = /^From (\d.+)$/.exec(key);
   if (since) return since[1] + " నుంచి";
+  const waitingFor = /^WAITING: (.+)$/.exec(key);
+  if (waitingFor) return "వేచి ఉంది: " + waitingFor[1];
   const revision = /^Budget Rev (\d+) · Cost code mapping$/.exec(key);
   if (revision) return "బడ్జెట్ Rev " + revision[1] + " · ఖర్చు కోడ్ అనుసంధానం";
   const open = /^(FY .+) open$/.exec(key);

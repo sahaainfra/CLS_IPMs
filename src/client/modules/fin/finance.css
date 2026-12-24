@@ -250,8 +250,10 @@
   border-top: 1px solid var(--edge);
   font-size: var(--detail-size);
   padding: 6px 12px 6px 0;
+  overflow-wrap: normal;
   text-align: left;
   vertical-align: top;
+  word-break: normal;
 }
 /* A title on two lines keeps clear of the touch area of the search below. */
 .finMaster .pageHeader {
@@ -531,6 +533,8 @@
 }
 .frame .finMaster :is(.finReports, .finRows) {
   list-style: none;
+  max-height: none;
+  overflow: visible;
   margin: 0;
   padding: 0;
 }
@@ -539,16 +543,17 @@
   border-top: 1px solid var(--edge);
   display: flex;
   gap: var(--section-gap);
-  padding: 3px var(--panel-inset);
+  padding: 0 var(--panel-inset);
 }
 .finReports li:first-child,
 .finRows li:first-child {
   border-top: 0;
 }
-.frame .finReports .finOpen {
+.frame .content .finMaster .finReports .finOpen {
   align-items: center;
-  background: none;
-  border: 0;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
   display: flex;
   flex: 1;
   font-weight: 600;
@@ -558,8 +563,9 @@
   padding-inline: 0;
   text-align: left;
 }
-.finReports .downloads {
+.frame .content .finMaster .finReports .downloads {
   flex-wrap: nowrap;
+  margin-block: 0;
 }
 .finRows li {
   border-top: 1px solid var(--edge);
@@ -592,8 +598,10 @@
 .finSheet :is(th, td) {
   border-bottom: 1px solid var(--edge);
   padding: 6px var(--panel-inset);
+  overflow-wrap: normal;
   text-align: left;
   vertical-align: top;
+  word-break: normal;
 }
 .finSheet th {
   background: var(--surface);
@@ -605,4 +613,23 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .finReports .finOpen {
+    line-height: 1.2;
+    padding-block: 2px;
+  }
+  .finReportBar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .finReportBar input {
+    width: 100%;
+  }
+  .finReportBar .downloads {
+    grid-column: 1 / -1;
+  }
+  .finReports .downloads svg {
+    display: none;
+  }
 }
