@@ -473,13 +473,14 @@ for (const [i, group] of [...layoutGroups, ...groupsC, ...groupsD].entries()) {
                     .filter((f) => f.status === "loaded")
                     .map((f) => f.family.replaceAll('"', "") + " " + f.weight);
                 });
-                if (lang === "te")
-                  expect(fonts, screen.name).toEqual(
-                    expect.arrayContaining([
-                      "Noto Sans Telugu 400",
-                      "Noto Sans Telugu 600",
-                    ]),
+                if (lang === "te") {
+                  const telugu = fonts.filter((f) =>
+                    f.startsWith("Noto Sans Telugu"),
                   );
+                  expect(telugu, screen.name).toContain("Noto Sans Telugu 400");
+                  // A page may have only 600 or only 700 Telugu headings.
+                  expect(telugu.length, screen.name).toBeGreaterThan(1);
+                }
                 if (suite !== "LAY-B") {
                   await expect(
                     page.locator(".content .pageHeader:visible").first(),

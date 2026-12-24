@@ -1,3 +1,4 @@
+import { usePlanText } from "./text";
 import { useState } from "react";
 import { day } from "./home/homeConfig";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
@@ -7,9 +8,10 @@ const values = (e) => {
   return Object.fromEntries(new FormData(e.currentTarget));
 };
 function DelayForm({ row = null, run }) {
+  const t = usePlanText();
   return (
     <details>
-      <summary>{row ? "Edit delay" : "Add delay"}</summary>
+      <summary>{t(row ? "Edit delay" : "Add delay")}</summary>
       <form
         className="panel padBox"
         onSubmit={(e) => {
@@ -34,7 +36,7 @@ function DelayForm({ row = null, run }) {
               key={key}
               className={["from", "to"].includes(key) ? "short" : ""}
             >
-              {name}
+              {t(name)}
               <input
                 name={key}
                 required
@@ -51,23 +53,26 @@ function DelayForm({ row = null, run }) {
             </label>
           ))}
           <label>
-            Responsibility
+            {t("Responsibility")}
             <select
               name="responsibility"
               defaultValue={row?.payload.responsibility}
             >
               {["Client", "Ours", "Neutral"].map((v) => (
-                <option key={v}>{v}</option>
+                <option key={v} value={v}>
+                  {t(v)}
+                </option>
               ))}
             </select>
           </label>
-          <button className="primary">Save delay</button>
+          <button className="primary">{t("Save delay")}</button>
         </div>
       </form>
     </details>
   );
 }
 function Tia({ g, run }) {
+  const t = usePlanText();
   const [preview, show] = useState(null),
     [steps, set] = useState(1);
   return (
@@ -90,7 +95,7 @@ function Tia({ g, run }) {
     >
       <div className="fields">
         <label>
-          Delay
+          {t("Delay")}
           <select name="delay" required>
             {g.rows.map((d) => (
               <option key={d.id} value={d.id}>
@@ -100,7 +105,7 @@ function Tia({ g, run }) {
           </select>
         </label>
         <label>
-          Affected activity
+          {t("Affected activity")}
           <select name="activity" required>
             {g.activities?.map((a) => (
               <option key={a.id} value={a.id}>
@@ -110,15 +115,15 @@ function Tia({ g, run }) {
           </select>
         </label>
       </div>
-      <h3>Fragnet · linked steps</h3>
+      <h3>{t("Fragnet · linked steps")}</h3>
       {Array.from({ length: steps }, (_, i) => (
         <div className="planPair" key={i}>
           <label>
-            Step {i + 1}
+            {t("Step")} {i + 1}
             <input name={"name" + i} required />
           </label>
           <label>
-            Duration in days
+            {t("Duration in days")}
             <input
               type="number"
               min="1"
@@ -138,7 +143,7 @@ function Tia({ g, run }) {
             set(steps + 1);
           }}
         >
-          Add step
+          {t("Add step")}
         </button>
         {steps > 1 && (
           <button
@@ -148,24 +153,28 @@ function Tia({ g, run }) {
               set(steps - 1);
             }}
           >
-            Remove last
+            {t("Remove last")}
           </button>
         )}
-        <button className="primary">Preview impact</button>
+        <button className="primary">{t("Preview impact")}</button>
       </div>
       {preview && (
         <dl className="planFacts">
           <div>
-            <dt>Before</dt>
+            <dt>{t("Before")}</dt>
             <dd>{day(preview.before)}</dd>
           </div>
           <div>
-            <dt>After</dt>
+            <dt>{t("After")}</dt>
             <dd>{day(preview.after)}</dd>
           </div>
           <div>
-            <dt>{preview.impact} days</dt>
-            <dd>{preview.affected} activities affected</dd>
+            <dt>
+              {preview.impact} {t("days")}
+            </dt>
+            <dd>
+              {preview.affected} {t("activities affected")}
+            </dd>
           </div>
         </dl>
       )}
@@ -173,6 +182,7 @@ function Tia({ g, run }) {
   );
 }
 function Calendar({ g, run, r = null }) {
+  const t = usePlanText();
   const [month, pick] = useState(g.today.slice(0, 7)),
     [dates, change] = useState(r?.dates || []),
     [off, set] = useState(r?.off_day ?? 0);
@@ -204,7 +214,7 @@ function Calendar({ g, run, r = null }) {
     >
       <div className="fields">
         <label>
-          Calendar name
+          {t("Calendar name")}
           <input
             name="name"
             required
@@ -213,7 +223,7 @@ function Calendar({ g, run, r = null }) {
           />
         </label>
         <label className="short">
-          Rest day
+          {t("Rest day")}
           <select
             disabled={!g.manage}
             value={off}
@@ -221,13 +231,13 @@ function Calendar({ g, run, r = null }) {
           >
             {week.map((w, i) => (
               <option value={i} key={w}>
-                {w}
+                {t(w)}
               </option>
             ))}
           </select>
         </label>
         <label className="short">
-          Month
+          {t("Month")}
           <input
             type="month"
             value={month}
@@ -240,7 +250,7 @@ function Calendar({ g, run, r = null }) {
       <div className="monthView">
         <div className="monthDays">
           {week.map((w) => (
-            <b key={w}>{w.slice(0, 2)}</b>
+            <b key={w}>{t(w.slice(0, 2))}</b>
           ))}
           {Array.from({ length: count }, (_, i) => {
             const value = month + "-" + String(i + 1).padStart(2, "0"),
@@ -253,8 +263,8 @@ function Calendar({ g, run, r = null }) {
                 style={i ? {} : { gridColumnStart: date.getUTCDay() + 1 }}
                 aria-label={
                   day(value) +
-                  (rest ? " rest day" : "") +
-                  (holiday ? " holiday" : "")
+                  (rest ? " " + t("rest day") : "") +
+                  (holiday ? " " + t("holiday") : "")
                 }
                 aria-pressed={holiday}
                 disabled={!g.manage}
@@ -274,14 +284,14 @@ function Calendar({ g, run, r = null }) {
         </div>
       </div>
       <p>
-        · Rest day　✓ Holiday · Holidays ·{" "}
+        {t("· Rest day")}　{t("✓ Holiday · Holidays ·")}{" "}
         {dates
           .filter((d) => d.startsWith(month))
           .sort()
           .map((d) => day(d))
-          .join(", ") || "None"}
+          .join(", ") || t("None")}
       </p>
-      {g.manage && <button className="primary">Save calendar</button>}
+      {g.manage && <button className="primary">{t("Save calendar")}</button>}
     </form>
   );
 }
@@ -296,7 +306,7 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
         ))}
         {g.manage && (
           <details>
-            <summary>New calendar</summary>
+            <summary>{t("New calendar")}</summary>
             <Calendar {...{ g, run }} />
           </details>
         )}
@@ -313,7 +323,7 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
             ["Claim value", "—"],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt>{label}</dt>
+              <dt>{t(label)}</dt>
               <dd>{value}</dd>
             </div>
           ))}
@@ -327,15 +337,15 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
               <table>
                 <thead>
                   <tr>
-                    <th>{key === "byParty" ? "Responsibility" : "Cause"}</th>
-                    <th>Days</th>
-                    <th>Impact days</th>
+                    <th>{t(key === "byParty" ? "Responsibility" : "Cause")}</th>
+                    <th>{t("Days")}</th>
+                    <th>{t("Impact days")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {g[key].map((r) => (
                     <tr key={r.name}>
-                      <th>{r.name}</th>
+                      <th>{t(r.name)}</th>
                       <td>{r.days}</td>
                       <td>{r.impact}</td>
                     </tr>
@@ -365,11 +375,12 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
                     {row.reference} · {row.title}
                   </strong>
                   <small>
-                    {p.cause} · {p.responsibility} · {p.days} days · Impact{" "}
-                    {p.impactDays} days · {row.evidence} evidence items
+                    {t(p.cause)} · {t(p.responsibility)} · {p.days}{" "}
+                    {t("days · Impact")} {p.impactDays} {t("days ·")}{" "}
+                    {row.evidence} {t("evidence items")}
                   </small>
                 </span>
-                <b className="status">{row.label}</b>
+                <b className="status">{t(row.label)}</b>
               </button>
               {open === row.id && (
                 <div className="stack padBox">

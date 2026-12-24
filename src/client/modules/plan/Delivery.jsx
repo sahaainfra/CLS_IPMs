@@ -14,7 +14,7 @@ import { DownloadButtons } from "../../platform/print/DownloadButtons";
 import { reportDocument } from "../../platform/print/reportDocument";
 import { ApprovalProtocol } from "../../platform/workflow/ApprovalProtocol";
 import { cash } from "../../../shared/rupees";
-import { planLabels } from "../../../shared/i18n/locales/te/plan";
+import { PlanText, planText } from "./text";
 import { day } from "./home/homeConfig";
 import Photos from "./Photos";
 import "./home/plan.css";
@@ -166,10 +166,10 @@ function Reports({ actor, project, t, route, retry, refresh }) {
                   <label key={k}>
                     {t(label)}
                     <select {...attr(k)}>
-                      <option value="">Default</option>
+                      <option value="">{t("Default")}</option>
                       {list.map((d) => (
                         <option value={d.id} key={d.id}>
-                          {d.reference} · {d.state}
+                          {d.reference} · {t(d.state)}
                         </option>
                       ))}
                     </select>
@@ -202,7 +202,7 @@ function Reports({ actor, project, t, route, retry, refresh }) {
             />
           </div>
           <Table
-            heads={d.columns.map((c) => c.label)}
+            heads={d.columns.map((c) => t(c.label))}
             rows={d.rows
               .slice(0, 10)
               .map((r) =>
@@ -213,8 +213,10 @@ function Reports({ actor, project, t, route, retry, refresh }) {
                       alt={r.caption}
                       src={d.thumbnails[r[c.key]]}
                     />
+                  ) : ["title", "caption"].includes(c.key) ? (
+                    r[c.key]
                   ) : (
-                    display(r[c.key], c)
+                    t(display(r[c.key], c))
                   ),
                 ),
               )}
@@ -245,12 +247,12 @@ function Resource({ d, month, run, t, initial }) {
   }
   return (
     <details open={!!initial} className="panel padBox">
-      <summary>Activity resources</summary>
+      <summary>{t("Activity resources")}</summary>
       <form className="fields" onChange={() => show(null)} onSubmit={submit}>
         <label>
           {t("Activity")}
           <select required value={id} onChange={(e) => select(e.target.value)}>
-            <option value="">Choose activity</option>
+            <option value="">{t("Choose activity")}</option>
             {d.tasks.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.code} · {a.title}
@@ -261,13 +263,13 @@ function Resource({ d, month, run, t, initial }) {
         <label>
           {t("Kind")}
           <select name="kind">
-            <option>Material</option>
-            <option>Labour</option>
-            <option>Plant</option>
+            <option value="Material">{t("Material")}</option>
+            <option value="Labour">{t("Labour")}</option>
+            <option value="Plant">{t("Plant")}</option>
           </select>
         </label>
         <label>
-          Item
+          {t("Item")}
           <input required name="item" list="materials" />
         </label>
         <datalist id="materials">
@@ -278,7 +280,7 @@ function Resource({ d, month, run, t, initial }) {
             ))}
         </datalist>
         <label>
-          Quantity
+          {t("Quantity")}
           <input
             type="number"
             step=".001"
@@ -288,16 +290,16 @@ function Resource({ d, month, run, t, initial }) {
           />
         </label>
         <label>
-          Unit
+          {t("Unit")}
           <input name="unit" required />
         </label>
         <label>
-          Delivery month (optional)
+          {t("Delivery month (optional)")}
           <input type="month" name="deliveryMonth" placeholder={month} />
         </label>
         {preview && (
           <strong>
-            {preview.wbsCode} · {preview.gate.result} ·{" "}
+            {preview.wbsCode} · {t(preview.gate.result)} ·{" "}
             {cash(preview.amountPaise)}
           </strong>
         )}
@@ -305,7 +307,7 @@ function Resource({ d, month, run, t, initial }) {
           className="primary"
           disabled={preview?.kind === "Material" && preview.gate.blocked}
         >
-          {preview ? t("Save") : "Check budget"}
+          {preview ? t("Save") : t("Check budget")}
         </button>
       </form>
     </details>
@@ -372,7 +374,7 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
         }
         onClick={() => run("material-plan", { month: period })}
       >
-        Save and send for approval
+        {t("Save and send for approval")}
       </button>
     </>
   );
@@ -387,17 +389,19 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
         />
         <span className="planCount">
           <strong>{cash(d.total)}</strong>
-          <small>Budget Rev {d.budgetRevision ?? "—"}</small>
+          <small>
+            {t("Budget Rev")} {d.budgetRevision ?? "—"}
+          </small>
         </span>
         <button
           onClick={() =>
             go("/plan/reports", "All", "material-plan", project, { q: period })
           }
         >
-          Excel · PDF
+          {t("Excel · PDF")}
         </button>
       </div>
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status">{t(message)}</p>}
       <div className="materialGrid panel planRecords">
         {d.rows.map((x, i) => {
           const r = x.gate;
@@ -406,19 +410,21 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
               <div className="planHead">
                 <h2>{x.item}</h2>
                 <strong className={r.blocked ? "revLater" : "goodPlan"}>
-                  {r.result}
+                  {t(r.result)}
                 </strong>
               </div>
               <small>
                 {x.quantityMilli / 1000} {x.unit} ·{" "}
-                {x.rate ? cash(x.amountPaise) : "No approved rate"} ·{" "}
-                {r.quantityLeft / 1000} {x.unit} left before ·{" "}
-                {(r.quantityLeft - x.quantityMilli) / 1000} after ·{" "}
-                {cash(r.balance)} left · Rev {d.budgetRevision}
+                {x.rate ? cash(x.amountPaise) : t("No approved rate")} ·{" "}
+                {r.quantityLeft / 1000} {x.unit} {t("left before ·")}{" "}
+                {(r.quantityLeft - x.quantityMilli) / 1000} {t("after ·")}{" "}
+                {cash(r.balance)} {t("left · Rev")} {d.budgetRevision}
               </small>
               <small>{x.activities.join(" · ")}</small>
               {r.waiting && (
-                <small>Waiting for a revision · {r.waiting.name}</small>
+                <small>
+                  {t("Waiting for a revision ·")} {r.waiting.name}
+                </small>
               )}
               <div className="planTools">
                 {r.blocked && r.canAmend && (
@@ -434,7 +440,7 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
                     }
                   >
                     {r.open?.state === "DRAFT"
-                      ? "Add to Rev " + r.open.revision
+                      ? t("Add to Rev " + r.open.revision)
                       : t("Start a budget revision")}
                   </button>
                 )}
@@ -456,7 +462,7 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
                         })
                       }
                     >
-                      Add material constraint
+                      {t("Add material constraint")}
                     </button>
                   )}
               </div>
@@ -464,14 +470,14 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
           );
         })}
       </div>
-      {!d.rows.length && <p>No materials this month</p>}
+      {!d.rows.length && <p>{t("No materials this month")}</p>}
       {d.edit && (
         <Resource initial={route.id} {...{ d, month: period, run, t }} />
       )}
       {d.plans.map((p) => (
         <details key={p.id} className="panel padBox">
           <summary>
-            {p.reference} · {p.state} · {p.lines.length} lines
+            {p.reference} · {t(p.state)} · {p.lines.length} {t("lines")}
           </summary>
           {p.lines.map((l) => (
             <p key={l.id}>
@@ -492,7 +498,7 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
       <details className="panel padBox stack">
         <summary>{t("Cost by month from the schedule")}</summary>
         <Table
-          heads={["Month", "Schedule", "Budget"]}
+          heads={["Month", "Schedule", "Budget"].map(t)}
           rows={d.months.map((m) => [
             m.month,
             cash(m.amountPaise),
@@ -521,14 +527,14 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
               }
             }}
           >
-            Use for the budget phasing
+            {t("Use for the budget phasing")}
           </button>
         ) : (
           hasPath("/bud/budget") && (
             <button
               onClick={() => go("/bud/budget", "All", d.budgetId, project)}
             >
-              Open budget to revise phasing
+              {t("Open budget to revise phasing")}
             </button>
           )
         )}
@@ -548,42 +554,49 @@ export default function Delivery(props) {
   const [version, set] = useState(0),
     refresh = String(version),
     retry = () => set((v) => v + 1);
-  const t = (k) => (actor.language === "te" ? planLabels[k] || k : k);
+  const t = planText(actor.language);
   const home = useServerData(true, "plan/home", scope, {}, refresh, true);
   const project = scope === "all" ? home.data?.available[0]?.code : scope;
   const Page =
     path === "photos" ? Photos : path === "reports" ? Reports : Materials;
   return (
-    <main className="planHome planPages stack delivery">
-      <PageHeader
-        title={t(
-          {
-            photos: "Site photos",
-            reports: "Planning reports",
-            "material-plan": "Material plan",
-          }[path],
-        )}
-        parent={t("Planning home")}
-        back={() => go("/plan/home", "All", "", scope)}
-        t={t}
-        project={
-          scope === "all" &&
-          project && (
-            <Switch
-              projects={home.data.available}
-              scope={project}
-              {...{ choose, t }}
+    <PlanText.Provider value={t}>
+      {" "}
+      <main className="planHome planPages stack delivery">
+        <PageHeader
+          title={t(
+            {
+              photos: "Site photos",
+              reports: "Planning reports",
+              "material-plan": "Material plan",
+            }[path],
+          )}
+          parent={t("Planning home")}
+          back={() => go("/plan/home", "All", "", scope)}
+          t={t}
+          project={
+            scope === "all" &&
+            project && (
+              <Switch
+                projects={home.data.available}
+                scope={project}
+                {...{ choose, t }}
+              />
+            )
+          }
+        />
+        {home.data && project ? (
+          <>
+            <Page
+              key={project}
+              {...props}
+              {...{ project, t, refresh, retry }}
             />
-          )
-        }
-      />
-      {home.data && project ? (
-        <>
-          <Page key={project} {...props} {...{ project, t, refresh, retry }} />
-        </>
-      ) : (
-        <Pending error={home.error} retry={retry} t={t} />
-      )}
-    </main>
+          </>
+        ) : (
+          <Pending error={home.error} retry={retry} t={t} />
+        )}
+      </main>
+    </PlanText.Provider>
   );
 }

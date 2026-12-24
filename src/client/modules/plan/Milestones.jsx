@@ -1,3 +1,4 @@
+import { usePlanText } from "./text";
 import { useState } from "react";
 import { Camera } from "lucide-react";
 import { usePhone } from "../../platform/workdesk/PageHeader";
@@ -10,18 +11,21 @@ import { enqueue, ownerKey, syncItem } from "../../platform/device/syncQueue";
 import { sendFile } from "../../platform/files/upload";
 
 export function LD({ ld }) {
+  const t = usePlanText();
   return (
     <>
-      LD exposure{" "}
+      {t("LD exposure")}{" "}
       {ld
         ? ld.units +
           " " +
-          ld.unit +
+          t(ld.unit) +
           " × " +
           cash(ld.rate) +
           " = " +
           cash(ld.amount) +
-          " (cap " +
+          " (" +
+          t("cap") +
+          " " +
           cash(ld.cap) +
           ")"
         : "—"}
@@ -29,6 +33,7 @@ export function LD({ ld }) {
   );
 }
 export function ScheduleSummary({ row }) {
+  const t = usePlanText();
   const s = row.summary;
   const delta = (v) =>
     v == null
@@ -47,10 +52,10 @@ export function ScheduleSummary({ row }) {
         ["Float to completion", s.float + " days"],
       ].map(([label, value, note]) => (
         <div key={label}>
-          <dt>{label}</dt>
+          <dt>{t(label)}</dt>
           <dd>
-            {value}
-            {note && <small>{note}</small>}
+            {t(value)}
+            {note && <small>{t(note)}</small>}
           </dd>
         </div>
       ))}
@@ -58,6 +63,7 @@ export function ScheduleSummary({ row }) {
   );
 }
 function Achieve({ g, m, actor, close, retry }) {
+  const t = usePlanText();
   const { data, error } = useServerData(
     true,
     "proj/projects/" + g.project + "/milestones",
@@ -93,7 +99,11 @@ function Achieve({ g, m, actor, close, retry }) {
     }
   }
   return (
-    <Sheet label={"Mark achieved · " + m.code} close={close} busy={busy}>
+    <Sheet
+      label={t("Mark achieved") + " · " + m.code}
+      close={close}
+      busy={busy}
+    >
       <p>{m.title}</p>
       {actor.permissions.includes("core.file.view") && (
         <RecordFiles
@@ -103,23 +113,25 @@ function Achieve({ g, m, actor, close, retry }) {
           entityId={m.recordId}
           language={actor.language}
           kind="MILESTONE"
-          addLabel="Photo"
+          addLabel={t("Photo")}
         />
       )}
       <form className="fields" onSubmit={save}>
         <label>
-          Achieved date
+          {t("Achieved date")}
           <input type="date" name="actual" required />
         </label>
-        {(message || error) && <p role="status">{message || error.message}</p>}
+        {(message || error) && (
+          <p role="status">{t(message || error.message)}</p>
+        )}
         <button
           className="primary"
           disabled={busy || !record || message === "Waiting to send"}
         >
-          Mark achieved
+          {t("Mark achieved")}
         </button>
         <button type="button" onClick={close}>
-          Close
+          {t("Close")}
         </button>
       </form>
     </Sheet>
@@ -158,15 +170,15 @@ export function Milestones({ g, actor, retry, t, run }) {
           <strong
             className={m.delta > 0 && !m.achieved ? "latePlan" : "goodPlan"}
           >
-            {m.status}
+            {t(m.status)}
           </strong>
           <small>
             {[
-              m.contractual && "Contractual",
-              m.paymentLinked && "Payment-linked",
-              m.unlinked,
+              m.contractual && t("Contractual"),
+              m.paymentLinked && t("Payment-linked"),
+              t(m.unlinked),
               m.paymentLinked &&
-                "Value " + (m.value == null ? "—" : cash(m.value)),
+                t("Value") + " " + (m.value == null ? "—" : cash(m.value)),
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -174,8 +186,8 @@ export function Milestones({ g, actor, retry, t, run }) {
         </div>
         {m.payment != null && (
           <small className="msNote">
-            Payment of {cash(m.payment)} moves from{" "}
-            {day(m.contract).replace(/ \d{4}$/, "")} to {day(m.forecast)}
+            {t("Payment of")} {cash(m.payment)} {t("moves from")}{" "}
+            {day(m.contract).replace(/ \d{4}$/, "")} {t("to")} {day(m.forecast)}
           </small>
         )}
         {m.ld && (
@@ -199,7 +211,7 @@ export function Milestones({ g, actor, retry, t, run }) {
         )}
         {g.editable && g.state === "DRAFT" && g.canLink && m.activityId && (
           <label className="msNote">
-            Link project milestone
+            {t("Link project milestone")}
             <select
               defaultValue={linked?.id || ""}
               onChange={(e) =>
@@ -210,7 +222,7 @@ export function Milestones({ g, actor, retry, t, run }) {
               }
             >
               <option disabled value="">
-                Choose milestone
+                {t("Choose milestone")}
               </option>
               {g.options.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -233,18 +245,22 @@ export function Milestones({ g, actor, retry, t, run }) {
         <button aria-pressed={late} onClick={() => filter(!late)}>
           {t("Late only")}
         </button>
-        <span>{list.length} milestones</span>
+        <span>
+          {list.length} {t("milestones")}
+        </span>
       </div>
       <div className="panel planRecords">
         {list.filter((m) => !m.code.startsWith("S-")).map(card)}
       </div>
       {!!stages.length && (
         <details onToggle={(e) => expand(e.currentTarget.open)}>
-          <summary>Billing stages · {stages.length}</summary>
+          <summary>
+            {t("Billing stages ·")} {stages.length}
+          </summary>
           {all && <div className="panel planRecords">{stages.map(card)}</div>}
         </details>
       )}
-      {!list.length && <p>No matching milestones</p>}
+      {!list.length && <p>{t("No matching milestones")}</p>}
       {chosen && (
         <Achieve {...{ g, actor, retry }} m={chosen} close={() => show(null)} />
       )}

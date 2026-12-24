@@ -64,12 +64,12 @@ export function ProgrammeForm({ path, g, go, run, busy, t }) {
       onSubmit={submit}
     >
       <label>
-        Schedule name
+        {t("Schedule name")}
         <input required name="scheduleName" maxLength={160} />
       </label>
-      <strong className="wide">1 · File</strong>
+      <strong className="wide">{t("1 · File")}</strong>
       <label>
-        CSV with dates in YYYY-MM-DD format
+        {t("CSV with dates in YYYY-MM-DD format")}
         <input
           type="file"
           required
@@ -90,18 +90,19 @@ export function ProgrammeForm({ path, g, go, run, busy, t }) {
       </label>
       {error && (
         <p role="alert" className="wide">
-          {error}
+          {t(error)}
         </p>
       )}
       <p className="wide">
-        Columns · {fields.join(", ")} (predecessor optional)
+        {t("Columns ·")} {fields.map(t).join(", ")}{" "}
+        {t("(predecessor optional)")}
       </p>
       {file.length > 0 && (
         <>
-          <strong className="wide">2 · Map columns</strong>
+          <strong className="wide">{t("2 · Map columns")}</strong>
           {fields.map((k) => (
             <label key={k}>
-              {k}
+              {t(k)}
               <select
                 name={k}
                 required={k !== "predecessor"}
@@ -111,7 +112,7 @@ export function ProgrammeForm({ path, g, go, run, busy, t }) {
                     : file[0].findIndex((x) => x.toLowerCase() === k)
                 }
               >
-                <option value="">Choose column</option>
+                <option value="">{t("Choose column")}</option>
                 {file[0].map((c, i) => (
                   <option key={i} value={i}>
                     {c}
@@ -125,7 +126,8 @@ export function ProgrammeForm({ path, g, go, run, busy, t }) {
       {preview && (
         <div className="wide">
           <h3>
-            Preview · {preview.rows.length} activities · {preview.links} links
+            {t("Preview ·")} {preview.rows.length} {t("activities ·")}{" "}
+            {preview.links} {t("links")}
           </h3>
           <div className="programmeTable">
             {preview.rows.map((r) => (

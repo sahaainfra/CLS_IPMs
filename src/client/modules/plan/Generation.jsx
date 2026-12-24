@@ -1,3 +1,4 @@
+import { usePlanText } from "./text";
 import { useState } from "react";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { Sheet, RecordFiles } from "../../platform/workdesk/RecordFiles";
@@ -42,7 +43,7 @@ export function Generation({ g, run, busy, go, t }) {
           </strong>
           <span>{n.name}</span>
           <small>
-            {n.count ? n.count + " activities" : "No activities yet"}
+            {t(n.count ? n.count + " activities" : "No activities yet")}
           </small>
         </button>
       ))}
@@ -68,7 +69,7 @@ export function Generation({ g, run, busy, go, t }) {
       />
       <div className="generateGrid">
         <div className="wideTree panel padBox">
-          <h3>Work breakdown structure</h3>
+          <h3>{t("Work breakdown structure")}</h3>
           {tree}
         </div>
         <div className="stack">
@@ -82,11 +83,11 @@ export function Generation({ g, run, busy, go, t }) {
               type="button"
               onClick={() => open(true)}
             >
-              Choose WBS nodes · {chosen.length}
+              {t("Choose WBS nodes ·")} {chosen.length}
             </button>
             <div className="fields">
               <label>
-                Schedule
+                {t("Schedule")}
                 <select
                   name="scheduleId"
                   defaultValue={g.scheduleId}
@@ -102,7 +103,7 @@ export function Generation({ g, run, busy, go, t }) {
                 </select>
               </label>
               <label>
-                Schedule name
+                {t("Schedule name")}
                 <input
                   name="title"
                   maxLength={150}
@@ -111,31 +112,31 @@ export function Generation({ g, run, busy, go, t }) {
                 />
               </label>
               <label>
-                Mode
+                {t("Mode")}
                 <select
-                  aria-label="Mode"
+                  aria-label={t("Mode")}
                   value={mode}
                   onChange={(e) => switchMode(e.target.value)}
                 >
-                  <option value="TEMPLATE">WBS template</option>
-                  <option value="BOQ">One per BOQ node</option>
+                  <option value="TEMPLATE">{t("WBS template")}</option>
+                  <option value="BOQ">{t("One per BOQ node")}</option>
                 </select>
               </label>
               {mode === "TEMPLATE" && (
                 <label>
-                  Template
+                  {t("Template")}
                   <select name="template">
                     {g.templates.map((r) => (
                       <option key={r.key} value={r.key}>
-                        {r.name}
+                        {t(r.name)}
                       </option>
                     ))}
-                    <option value="">Single task</option>
+                    <option value="">{t("Single task")}</option>
                   </select>
                 </label>
               )}
               <label className="short">
-                Start date
+                {t("Start date")}
                 <input
                   type="date"
                   name="start"
@@ -144,7 +145,7 @@ export function Generation({ g, run, busy, go, t }) {
                 />
               </label>
               <label className="short">
-                Template prefix
+                {t("Template prefix")}
                 <input
                   name="prefix"
                   value={prefix}
@@ -153,13 +154,15 @@ export function Generation({ g, run, busy, go, t }) {
                 />
               </label>
             </div>
-            <div>Code mask · {g.mask}</div>
+            <div>
+              {t("Code mask ·")} {g.mask}
+            </div>
             {selected.map((n) => {
               const ids = locations[n.code] || n.locations.map((l) => l.id);
               return (
                 <section key={n.code} className="stack">
                   <b>
-                    {n.code} · {n.name}
+                    {n.code} · {n.code ? n.name : t(n.name)}
                   </b>
                   <div className="chips">
                     {n.locations.map((l) => (
@@ -177,12 +180,14 @@ export function Generation({ g, run, busy, go, t }) {
                     ))}
                   </div>
                   {locations[n.code]?.length === 0 && (
-                    <span role="alert">Choose at least one location</span>
+                    <span role="alert">
+                      {t("Choose at least one location")}
+                    </span>
                   )}
                   {prefix && (
                     <span role="alert" className="latePlan">
                       {prefix}
-                      {n.code} · Code does not start with its WBS code
+                      {n.code} {t("· Code does not start with its WBS code")}
                     </span>
                   )}
                 </section>
@@ -190,7 +195,7 @@ export function Generation({ g, run, busy, go, t }) {
             })}
             <label className="tick">
               <input name="chain" type="checkbox" defaultChecked />
-              Link locations in sequence
+              {t("Link locations in sequence")}
             </label>
             <button
               className="primary"
@@ -205,22 +210,22 @@ export function Generation({ g, run, busy, go, t }) {
             </button>
           </form>
           {sheet && (
-            <Sheet label="Choose WBS nodes" close={() => open(false)}>
+            <Sheet label={t("Choose WBS nodes")} close={() => open(false)}>
               {tree}
               <button className="primary" onClick={() => open(false)}>
-                Use {chosen.length} nodes
+                {t("Use")} {chosen.length} {t("nodes")}
               </button>
             </Sheet>
           )}
           {preview && (
             <>
               <h3>
-                Preview · {preview.rows.length} activities · {preview.links}{" "}
-                links
+                {t("Preview ·")} {preview.rows.length} {t("activities ·")}{" "}
+                {preview.links} {t("links")}
               </h3>
               {preview.warnings.map((w) => (
                 <p key={w} className="latePlan">
-                  {w}
+                  {t(w)}
                 </p>
               ))}
               <div className="programmeTable" data-no-cards="">
@@ -238,7 +243,7 @@ export function Generation({ g, run, busy, go, t }) {
                         "Predecessor",
                         "Status",
                       ].map((k) => (
-                        <th key={k}>{k}</th>
+                        <th key={k}>{t(k)}</th>
                       ))}
                     </tr>
                   </thead>
@@ -248,16 +253,18 @@ export function Generation({ g, run, busy, go, t }) {
                         <th>{r.code}</th>
                         <td>{r.title}</td>
                         <td>
-                          {r.duration} {r.duration === 1 ? "day" : "days"}
+                          {t(
+                            r.duration + (r.duration === 1 ? " day" : " days"),
+                          )}
                         </td>
-                        <td>{r.activity_type}</td>
+                        <td>{t(r.activity_type)}</td>
                         <td>{r.wbs_code}</td>
                         <td>{r.location || "—"}</td>
                         <td>{quantity(r.quantity_milli, r.unit)}</td>
                         <td>{r.predecessor || "—"}</td>
                         <td>
                           <span className={r.existing ? "status" : "goodPlan"}>
-                            {r.label}
+                            {t(r.label)}
                           </span>
                         </td>
                       </tr>
@@ -271,7 +278,7 @@ export function Generation({ g, run, busy, go, t }) {
             <button
               onClick={() => go("/plan/activities", "All", draft.id, g.project)}
             >
-              Open activities · {draft.created} created
+              {t("Open activities ·")} {draft.created} {t("created")}
             </button>
           ) : (
             <button
@@ -292,6 +299,7 @@ export function Generation({ g, run, busy, go, t }) {
   );
 }
 function Detail({ g, n, a, actor, run, close, go }) {
+  const t = usePlanText();
   const { data } = useServerData(
     !!n.budget,
     "bud/budgets/" + n.budget?.id,
@@ -306,12 +314,18 @@ function Detail({ g, n, a, actor, run, close, go }) {
           {n.code} · {n.name} · {a.crew}
         </span>
         <span>
-          Baseline {day(a.planned)} · Current {day(a.starts)} – {day(a.finish)}{" "}
-          · Float {a.float} days
+          {t("Baseline")} {day(a.planned)} {t("· Current")} {day(a.starts)} –{" "}
+          {day(a.finish)} {t("· Float")} {a.float} {t("days")}
         </span>
-        <span>Predecessors · {a.predecessors.join(", ") || "—"}</span>
-        <span>Successors · {a.successors.join(", ") || "—"}</span>
-        <b>BOQ · {quantity(a.quantity_milli, a.unit)}</b>
+        <span>
+          {t("Predecessors ·")} {a.predecessors.join(", ") || "—"}
+        </span>
+        <span>
+          {t("Successors ·")} {a.successors.join(", ") || "—"}
+        </span>
+        <b>
+          {t("BOQ ·")} {quantity(a.quantity_milli, a.unit)}
+        </b>
         {n.lines
           .filter((l) => !linked || linked.includes(l.id))
           .map((l) => (
@@ -347,7 +361,7 @@ function Detail({ g, n, a, actor, run, close, go }) {
               </label>
             ))}
             <label>
-              Activity quantity
+              {t("Activity quantity")}
               <input
                 required
                 name="qty"
@@ -357,16 +371,18 @@ function Detail({ g, n, a, actor, run, close, go }) {
                 defaultValue={a.quantity_milli / 1000}
               />
             </label>
-            <button>Link BOQ</button>
+            <button>{t("Link BOQ")}</button>
           </form>
         )}
-        <strong>Resources · {data?.reference || "—"}</strong>
+        <strong>
+          {t("Resources ·")} {data?.reference || "—"}
+        </strong>
         {n.resources.map((l, i) => (
           <span key={i}>
             {l.name} · {quantity(l.qty, l.unit)}
           </span>
         ))}
-        <b>Task photos</b>
+        <b>{t("Task photos")}</b>
         {actor.permissions.includes("core.file.view") && (
           <RecordFiles
             actor={actor}
@@ -380,7 +396,7 @@ function Detail({ g, n, a, actor, run, close, go }) {
           <button
             onClick={() => go("/plan/material-plan", "All", a.id, g.project)}
           >
-            Activity resources
+            {t("Activity resources")}
           </button>
         )}
         {actor.permissions.includes("core.file.view") &&
@@ -388,18 +404,20 @@ function Detail({ g, n, a, actor, run, close, go }) {
             <RecordFiles
               key={id}
               actor={actor}
+              language={actor.language}
               projectId={g.project}
               entityType="plan_commitments"
               entityId={id}
               canAttach={false}
             />
           ))}
-        <button onClick={close}>Close</button>
+        <button onClick={close}>{t("Close")}</button>
       </div>
     </Sheet>
   );
 }
 export function WbsActivities({ g, actor, run, go }) {
+  const t = usePlanText();
   const [selected, show] = useState(null),
     [search, find] = useState("");
   const filter = (v) => v.toLowerCase().includes(search.toLowerCase());
@@ -409,11 +427,13 @@ export function WbsActivities({ g, actor, run, go }) {
         <input
           type="search"
           value={search}
-          aria-label="Filter by WBS or activity"
-          placeholder="Filter by WBS or activity"
+          aria-label={t("Filter by WBS or activity")}
+          placeholder={t("Filter by WBS or activity")}
           onChange={(e) => find(e.target.value)}
         />
-        <span className="planCount">{g.rows.length} activities</span>
+        <span className="planCount">
+          {g.rows.length} {t("activities")}
+        </span>
       </div>
       <div className="panel planRecords">
         {g.sections.map((n) => {
@@ -426,25 +446,29 @@ export function WbsActivities({ g, actor, run, go }) {
               <summary className="planRegisterRow">
                 <span>
                   <b>
-                    {n.code} · {n.name}
+                    {n.code} · {n.code ? n.name : t(n.name)}
                   </b>
-                  <small>{n.count} activities</small>
+                  <small>
+                    {n.count} {t("activities")}
+                  </small>
                 </span>
                 <small>
                   {Number.isInteger(n.percent)
                     ? n.percent
                     : n.percent.toFixed(2)}
-                  % complete
+                  {t("% complete")}
                 </small>
               </summary>
               <p>
-                BOQ{" "}
+                {t("BOQ")}{" "}
                 {n.lines
                   .map((l) => quantity(l.quantity_milli, l.unit))
                   .join(", ") || "—"}{" "}
-                · Budget{" "}
+                {t("· Budget")}{" "}
                 {n.budget
-                  ? cash(n.budget.amountPaise) + " · Rev " + n.budget.revision
+                  ? cash(n.budget.amountPaise) +
+                    " · " +
+                    t("Rev " + n.budget.revision)
                   : "—"}
               </p>
               <progress value={n.percent} max="100" />
@@ -459,7 +483,7 @@ export function WbsActivities({ g, actor, run, go }) {
                       <strong>{a.title}</strong>
                       <small>{a.code}</small>
                     </span>
-                    <b className="status">{a.state}</b>
+                    <b className="status">{t(a.state)}</b>
                   </button>
                 ))}
               </div>

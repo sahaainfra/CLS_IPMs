@@ -5,6 +5,7 @@ export function RevisionBanner({
   planning = false,
   edition = 0,
   children,
+  t = (text) => text,
 }) {
   if (!planning)
     return (
@@ -33,10 +34,10 @@ export function RevisionBanner({
   return (
     <section className={"panel padBox revBanner" + (pending ? " pending" : "")}>
       <div>
-        <strong>{bannerText({ live, open })}</strong>
+        <strong>{t(bannerText({ live, open }))}</strong>
         <div>
-          Schedule v{edition} (weekly update)
-          {live && " · Baseline " + revLabel(live) + " (approved plan)"}
+          {t("Schedule v" + edition + " (weekly update)")}
+          {live && t(" · Baseline " + revLabel(live) + " (approved plan)")}
         </div>
       </div>
       {children}
