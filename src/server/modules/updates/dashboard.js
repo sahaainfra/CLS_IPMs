@@ -42,7 +42,7 @@ const formulas = {
     "Active financial year of the selected projects",
     "/admin/financial-years",
   ],
-  holidays: ["Dates in the company holiday calendar", "/admin/holidays"],
+  holidays: ["Dates in the company holiday calendar", "/calendar"],
   checks: ["Company setup checks requiring attention", "/admin/parameters"],
 };
 export function turnaround(deps, a, projects, module) {

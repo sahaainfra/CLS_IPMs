@@ -222,11 +222,52 @@ function Tia({ g, run }) {
     </form>
   );
 }
+// What this calendar has more or less than the company calendar. Saved
+// calendars and approved baselines keep their dates until someone copies.
+function Difference({ g, dates, change, off, set, t }) {
+  const { company } = g,
+    inside = (d) => d >= company.from && d <= company.to;
+  const missing = company.dates.filter((d) => !dates.includes(d)),
+    extra = dates.filter((d) => inside(d) && !company.dates.includes(d)).sort(),
+    rest = company.off !== null && company.off !== off;
+  if (!missing.length && !extra.length && !rest)
+    return <small>{t("Same as the company calendar")}</small>;
+  return (
+    <div className="stack">
+      <small>
+        {[
+          missing.length &&
+            t("Company holidays not in this calendar") +
+              ": " +
+              missing.map((d) => day(d)).join(", "),
+          extra.length &&
+            t("Only in this calendar") +
+              ": " +
+              extra.map((d) => day(d)).join(", "),
+          rest && t("The company has another rest day"),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </small>
+      {g.manage && (missing.length > 0 || rest) && (
+        <button
+          type="button"
+          onClick={() => {
+            change([...new Set([...dates, ...company.dates])].sort());
+            if (rest) set(company.off);
+          }}
+        >
+          {t("Copy company holidays")}
+        </button>
+      )}
+    </div>
+  );
+}
 function Calendar({ g, run, r = null }) {
   const t = usePlanText();
   const [month, pick] = useState(g.today.slice(0, 7)),
-    [dates, change] = useState(r?.dates || []),
-    [off, set] = useState(r?.off_day ?? 0);
+    [dates, change] = useState(r?.dates || g.company?.dates || []),
+    [off, set] = useState(r?.off_day ?? g.company?.off ?? 0);
   const date = new Date(month + "-01"),
     week = [
       "Sunday",
@@ -332,6 +373,9 @@ function Calendar({ g, run, r = null }) {
           .map((d) => day(d))
           .join(", ") || t("None")}
       </p>
+      {g.company && (r || dates.length > 0) && (
+        <Difference {...{ g, dates, change, off, set, t }} />
+      )}
       {g.manage && <button className="primary">{t("Save calendar")}</button>}
     </form>
   );

@@ -16,7 +16,6 @@ const actions = {
   "financial-years": "New financial year",
   numbering: "New number series",
   parameters: "New parameter",
-  holidays: "New holiday",
 };
 const tone = {
   Live: "Done",
@@ -171,27 +170,6 @@ function Editor({ page, row, data, save, busy, cancel, t }) {
             </label>
           </>
         ))}
-      {page === "holidays" && (
-        <>
-          <label>
-            {t("Holiday name")}
-            <input
-              name="title"
-              defaultValue={row?.title}
-              required
-              maxLength={100}
-            />
-          </label>
-          <label>
-            {t("Date")} ·{" "}
-            {data.rows
-              .filter((r) => r.project === project && r.kind === "calendar")
-              .map((r) => r.calendarYear)
-              .join(", ")}
-            <input name="date" type="date" defaultValue={row?.meta} required />
-          </label>
-        </>
-      )}
       <button disabled={busy} className="primary">
         {t(row ? "Save changes" : page === "numbering" ? "Save draft" : "Save")}
       </button>

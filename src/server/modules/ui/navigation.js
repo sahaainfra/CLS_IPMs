@@ -131,7 +131,7 @@ export function workspace(deps, actor, projectId) {
     "/admin/partners/approvals":"భాగస్వాముల ఆమోదాలు మరియు బ్యాంకు మార్పులు",
     "/admin/items":"వస్తువుల పట్టిక",
     "/admin/items/new":"కొత్త వస్తువు",
-    "/admin/master-data/common/pay-components":"జీత అంశాలు","/pay/home":"జీతాలు","/admin/super":"సూపర్ అడ్మిన్","/admin/it-requisitions":"ఐటీ అభ్యర్థనలు","/admin/backups":"బ్యాకప్‌లు","/admin/theme":"రంగుల థీమ్"})[e.path]||e.name;
+    "/admin/master-data/common/pay-components":"జీత అంశాలు","/pay/home":"జీతాలు","/admin/super":"సూపర్ అడ్మిన్","/admin/it-requisitions":"ఐటీ అభ్యర్థనలు","/admin/backups":"బ్యాకప్‌లు","/calendar":"క్యాలెండర్","/admin/holidays":"రాష్ట్రాల సెలవుల జాబితాలు","/admin/company-holidays":"కంపెనీ సెలవులు","/admin/theme":"రంగుల థీమ్"})[e.path]||e.name;
   return { entries, projects, scope, enabled, allowed };
 }
 function context(deps, actor, projects, value) {

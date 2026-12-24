@@ -44,6 +44,7 @@ function RuleForm({ data, rule, t, save, refresh, busy, cancel }) {
       year: Number(form.get("year")),
       entitlementMilli: Math.round(Number(form.get("days")) * 1000),
       capMilli: Math.round(Number(form.get("cap")) * 1000),
+      countOffDays: form.get("off") === "on",
       version: rule?.version,
     };
     save(
@@ -101,6 +102,14 @@ function RuleForm({ data, rule, t, save, refresh, busy, cancel }) {
           required
           defaultValue={rule ? rule.capMilli / 1000 : 0}
         />
+      </label>
+      <label className="leaveOff">
+        <input
+          type="checkbox"
+          name="off"
+          defaultChecked={!!rule?.countOffDays}
+        />
+        {t("Count weekly offs and company holidays inside a leave")}
       </label>
       <div className="chips">
         <button className="primary" disabled={busy}>
@@ -280,6 +289,28 @@ export function LeavePages(props) {
               </p>
               <p>{item.reason}</p>
             </>
+          )}
+          {rule && item.editable && (
+            <label className="leaveOff">
+              <input
+                type="checkbox"
+                checked={!!item.countOffDays}
+                disabled={busy}
+                onChange={(e) =>
+                  save(
+                    "leave/types/" + item.id + "/off-days",
+                    "POST",
+                    {
+                      projectId: item.project,
+                      version: item.version,
+                      countOffDays: e.target.checked,
+                    },
+                    refresh,
+                  )
+                }
+              />
+              {t("Count weekly offs and company holidays inside a leave")}
+            </label>
           )}
           <div className="chips">
             {!item.instanceId &&

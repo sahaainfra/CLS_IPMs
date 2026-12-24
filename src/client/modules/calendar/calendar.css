@@ -1,0 +1,436 @@
+.calendarPage {
+  --cal-company: var(--error);
+  --cal-national: var(--caution);
+  --cal-state: var(--good);
+  --cal-optional: var(--brand-primary);
+  --cal-central: var(--ink);
+  --cal-targets: var(--text-link);
+}
+.calendarPage h2 {
+  margin: 0;
+  font-size: var(--section-size);
+}
+.calendarPage p {
+  margin: 0;
+}
+.calendarPage small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.calendarPage .calNote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  padding: var(--panel-inset);
+}
+.calendarPage .calNote[data-bad="true"] {
+  border-color: var(--error);
+}
+.calBar {
+  display: flex;
+  margin-top: 2px;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.frame .calBar > select {
+  width: auto;
+  min-width: 0;
+  flex: 0 1 18rem;
+}
+.frame .calBar > select + select {
+  flex: 0 0 auto;
+}
+.calBar > b {
+  font-size: var(--section-size);
+}
+.calViews {
+  display: flex;
+  margin-left: auto;
+  gap: var(--section-gap);
+}
+.frame .calendarPage :is(.calViews, .calAnswer, .calActions) button {
+  --paint-size: var(--small-control);
+  min-height: var(--small-control);
+}
+.frame
+  .calendarPage
+  :is(.calViews, .calLayers, .calAnswer)
+  button[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  border-color: var(--text-link);
+  color: var(--brand-primary-text);
+  font-weight: 600;
+}
+.frame .content .calLayers {
+  margin: 0;
+}
+.calDot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.calDot[data-layer="company"] {
+  background: var(--cal-company);
+}
+.calDot[data-layer="national"] {
+  background: var(--cal-national);
+}
+.calDot[data-layer="state"] {
+  background: var(--cal-state);
+}
+.calDot[data-layer="optional"] {
+  background: var(--cal-optional);
+}
+.calDot[data-layer="central"] {
+  background: var(--cal-central);
+}
+.calDot[data-layer="targets"] {
+  background: var(--cal-targets);
+}
+.calLayers button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.calSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  align-items: start;
+  gap: var(--section-gap);
+}
+.calSplit > section:nth-child(3) {
+  grid-column: 1 / -1;
+}
+.calMonth {
+  overflow: hidden;
+}
+.calWeek,
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.calWeek {
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  text-align: center;
+}
+.frame .content .calGrid .calDay {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 2px;
+  min-width: 0;
+  min-height: 5.25rem;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 400;
+  text-align: left;
+}
+.frame .calGrid .calDay[data-off="true"] {
+  background: var(--bg-hover);
+}
+.frame .calGrid .calDay[data-company="true"] {
+  background: color-mix(in srgb, var(--cal-company) 9%, var(--surface));
+}
+.frame .calGrid .calDay[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--text-link);
+}
+.calNumber {
+  font-variant-numeric: tabular-nums;
+}
+.calDay[data-today="true"] .calNumber {
+  align-self: start;
+  min-width: 1.7em;
+  border-radius: 999px;
+  background: var(--brand-primary);
+  color: var(--text-on-primary);
+  font-weight: 700;
+  text-align: center;
+}
+.calTag {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-left: 4px;
+  border-left: 3px solid var(--muted);
+  font-size: var(--detail-size);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.calTag[data-layer="company"] {
+  border-color: var(--cal-company);
+}
+.calTag[data-layer="national"] {
+  border-color: var(--cal-national);
+}
+.calTag[data-layer="state"] {
+  border-color: var(--cal-state);
+}
+.calDots {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.calDots .calDot {
+  width: 6px;
+  height: 6px;
+}
+.calendarPage .calStatus {
+  font-weight: 600;
+  color: var(--good);
+}
+.calendarPage .calStatus[data-off="true"] {
+  color: var(--error);
+}
+.calList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.calList > li + li {
+  border-top: 1px solid var(--edge);
+}
+.calEntry {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 0;
+}
+.calEntry > span,
+.calPlain > span:first-child,
+.calWho,
+.calRow > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.frame .calendarPage .calEntry a {
+  color: var(--text-link);
+  font-weight: 600;
+}
+.calPlain {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  padding: 6px 0;
+}
+.calendarPage .status {
+  flex: none;
+}
+.calendarPage .status[data-warn="true"],
+.calendarPage .calWarn {
+  color: var(--caution);
+}
+.calTarget {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--section-gap);
+  padding: 6px 0;
+}
+.calTarget > span {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.calTarget dl {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--section-gap);
+  margin: 0;
+}
+.calTarget :is(dt, dd) {
+  margin: 0;
+}
+.calTarget dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.calTarget dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.frame.frame .content .calendarPage .calRow {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--section-gap);
+  width: 100%;
+  min-height: var(--list-height);
+  margin: 0;
+  padding: 4px var(--panel-inset);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: left;
+}
+.calLine {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.calBlock > h2 {
+  padding: var(--panel-inset) var(--panel-inset) 4px;
+}
+.calDetail {
+  padding: 4px var(--panel-inset) var(--panel-inset);
+  background: var(--bg-hover);
+}
+.calActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+}
+.calFestival {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px var(--section-gap);
+  padding: 6px var(--panel-inset);
+}
+.calAnswer {
+  display: flex;
+}
+.frame .calendarPage .calAnswer button {
+  margin: 0;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.frame .calendarPage .calAnswer button:first-child {
+  border-radius: var(--corner) 0 0 var(--corner);
+}
+.frame .calendarPage .calAnswer button:last-child {
+  border-radius: 0 var(--corner) var(--corner) 0;
+}
+.calReason {
+  grid-column: 1 / -1;
+}
+.frame .calendarPage label.calCheck {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: max(var(--touch), var(--small-control));
+}
+.frame .calendarPage .calCheck input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--text-link);
+}
+.calDaysOff {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.calPlace {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px var(--section-gap);
+  padding: 6px 0;
+}
+.calPlace .calWho {
+  grid-column: 1 / -1;
+}
+.frame .calendarPage .calPlace :is(input, select, button) {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.calSource + .calSource {
+  padding-top: var(--section-gap);
+  border-top: 1px solid var(--edge);
+}
+.calScroll {
+  max-height: 18rem;
+  overflow: auto;
+}
+.frame .calendarPage .calFile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control);
+  margin-left: auto;
+  padding: 0 var(--panel-inset);
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  background: var(--surface);
+  color: var(--text-link);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.calendarPage .stack > .calFile {
+  margin-left: 0;
+}
+.frame .calendarPage .calFile input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.calFile:focus-within {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.calSheet {
+  width: min(34rem, calc(100vw - 2 * var(--page-inset)));
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  padding: var(--page-inset);
+  background: var(--surface);
+  color: var(--ink);
+}
+.pinState {
+  grid-column: 1 / -1;
+  color: var(--text-link);
+}
+@media (max-width: 1023px) {
+  .calSplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .frame .content .calGrid .calDay {
+    align-items: center;
+    min-height: 44px;
+    padding: 3px 0;
+    text-align: center;
+  }
+  .calDay[data-today="true"] .calNumber {
+    align-self: center;
+  }
+  .calTarget {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .calTarget dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .frame.frame .content .calendarPage .calRow {
+    grid-template-columns: 5.4rem minmax(0, 1fr) auto;
+  }
+  .calFestival {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: 4px 1px;
+  }
+}

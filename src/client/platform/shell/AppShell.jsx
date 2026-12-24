@@ -16,6 +16,12 @@ const PayPages=lazy(()=>import("../../modules/pay/Pages"));
 const PayHomePage=lazy(()=>import("../../modules/pay/home/PayHomePage"));
 import {operationsPages} from "../../modules/ops";
 import { themePage } from "../../modules/theme";
+import { calendarPages } from "../../modules/calendar";
+const CalendarPages={
+  calendar:lazy(()=>import("../../modules/calendar/CalendarPage")),
+  states:lazy(()=>import("../../modules/calendar/StateListsPage")),
+  company:lazy(()=>import("../../modules/calendar/CompanyHolidaysPage")),
+};
 const ThemePage=lazy(()=>import("../../modules/theme/ThemePage"));
 const OpsPages=lazy(()=>import("../../modules/ops/Pages"));
 const UpdatePages=lazy(()=>import("../../modules/updates/Pages"));
@@ -600,6 +606,11 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           t={text}
         />
       );
+    const calendarPage=calendarPages.find(p=>p.path===path);
+    if(actor && calendarPage){
+      const Page=CalendarPages[calendarPage.part];
+      return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><Page key={path+location.hash} {...{actor,go}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    }
     if(actor && path===masterPath)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><CommonMasterPage key={key+scope} {...{actor,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     // Item Master owns rate analysis, including the original Estimates shortcut.
     const modulePage=planPages.find(p=>p.path===path) ?? budPages.find(p=>p.path===path) ?? projPages.find(p=>p.path===path) ?? mdmPages.find(p=>p.path===path) ?? estPages.find(p=>p.path===path) ?? rmcPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path);

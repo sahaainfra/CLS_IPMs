@@ -3,6 +3,7 @@ import { hr } from "../src/client/modules/hr";
 import { iam } from "../src/client/modules/iam";
 import { mdmPages } from "../src/client/modules/mdm";
 import { operationsPages } from "../src/client/modules/ops";
+import { calendarPages } from "../src/client/modules/calendar";
 import { themePage } from "../src/client/modules/theme";
 import { payPages, reportPages } from "../src/client/modules/pay";
 import { workflowPage } from "../src/client/modules/workflow";
@@ -15,7 +16,7 @@ const modules = {
   hr: [...hr, "/hr/cover"],
   pay: [...payPages, ...reportPages],
   iam: [...iam, "/admin/dashboards"],
-  core: [...core, "/admin/approval-matrix"],
+  core: [...core, "/admin/approval-matrix", ...calendarPages],
   ops: [...operationsPages, themePage],
   mdm: [...mdmPages, "/admin/master-data/common/pay-components"],
   work: [

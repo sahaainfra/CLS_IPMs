@@ -82,7 +82,7 @@ function Project({ p, change, o }) {
         <PinFields
           value={b}
           set={(patch) => change({ basics: { ...b, ...patch } })}
-          {...{ Input, t }}
+          {...{ Input, language: o.language }}
         />
         {["template", "calendar", "numbering", "folders"].map((k, i) => (
           <Input
@@ -402,7 +402,7 @@ function Sites({ p, change, o }) {
               value={site}
               suffix={i}
               set={(patch) => set(i, patch)}
-              {...{ Input, t }}
+              {...{ Input, language: o.language }}
             />
           </div>
           <div className="chips">
@@ -491,7 +491,7 @@ function Form({ o, initial, go, actor, candidates, hasPath, scope }) {
     fail("");
     window.scrollTo(0, 0);
   }
-  const fields = { p, o, change };
+  const fields = { p, o: { ...o, language: actor.language }, change };
   const body = () => ({ ...p, terms: synchronise(p) });
   async function next() {
     let issue = "";

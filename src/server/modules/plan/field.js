@@ -227,7 +227,7 @@ function ppc(plans, weeks) {
       };
     });
 }
-// What the company calendar says for this project: this year and the next.
+// What the company calendar says for this project: from today to the end of the next year.
 function companyDays(g) {
   const day = today(g.deps),
     year = Number(day.slice(0, 4)),
@@ -235,10 +235,10 @@ function companyDays(g) {
     at = { project: g.projectId };
   return {
     off: calendar.offDays(at, day)[0] ?? null,
-    from: year + "-01-01",
+    from: day,
     to: year + 1 + "-12-31",
     dates: calendar
-      .holidays(at, year + "-01-01", year + 1 + "-12-31")
+      .holidays(at, day, year + 1 + "-12-31")
       .map((h) => h.date),
   };
 }

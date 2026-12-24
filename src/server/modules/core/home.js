@@ -10,7 +10,7 @@ const numbering = "core.numbering.view",
   fy = "core.fy.view",
   parameters = "core.param.view";
 const destinations = {
-  calendar: [homePermission, "/admin/holidays"],
+  calendar: [homePermission, "/calendar"],
   series: [numbering, "/admin/numbering"],
   gst: [parameters, "/admin/parameters"],
 };
