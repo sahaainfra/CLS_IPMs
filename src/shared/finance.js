@@ -31,6 +31,12 @@ export const termEvents = {
   GUARANTEE: "Bank guarantee",
   DEFECTS_PERIOD: "End of the defects liability period",
 };
+// A cost code takes the class of its head. The letters of a code say nothing.
+export const costClasses = {
+  DIRECT: "Direct cost",
+  SITE_OVERHEAD: "Site overhead",
+  HEAD_OFFICE: "Head office",
+};
 export const formKinds = {
   CERTIFICATE: "Certificate",
   STATEMENT: "Statement",
@@ -89,6 +95,7 @@ export const fieldLabels = {
   credit: "Credit",
   section: "Section",
   nature: "Nature of payment",
+  costClass: "Cost class",
   law: "Law",
   kind: "Type",
   oldCode: "Replaces form",
@@ -113,6 +120,7 @@ const plain = {
   ...termEvents,
   ...formKinds,
   ...laws,
+  ...costClasses,
 };
 export const showValue = (v, field = "") => {
   if (v === null || v === undefined || v === "") return "—";

@@ -190,12 +190,21 @@ export const headRows = [
   ["5.1", "Staff"],
   ["5.2", "Site set-up and camp"],
   ["5.3", "Electricity and water"],
+  ["5.4", "Security"],
+  ["5.5", "Safety"],
+  ["5.6", "Quality testing"],
+  ["5.7", "Staff vehicles"],
+  ["5.8", "Liaison and business development"],
+  ["5.9", "Bank guarantee and insurance"],
+  ["5.10", "Phone, internet and other"],
+  ["5.11", "Closing costs"],
   ["6", "Head office"],
   ["6.1", "Administration"],
 ].map(([code, name]) => ({
   code,
   name,
   parent: code.includes(".") ? code.split(".")[0] : null,
+  costClass: { 5: "SITE_OVERHEAD", 6: "HEAD_OFFICE" }[code[0]] ?? "DIRECT",
 }));
 export const costCodeRows = [
   ["MAT-CEM", "Cement", "1.1", "510001"],

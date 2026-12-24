@@ -23,6 +23,7 @@ import {
   listMappings,
   listPostingRules,
   readBankAccount,
+  similarCodes,
 } from "./service.js";
 import {
   banks,
@@ -45,7 +46,17 @@ export const financeRoutes = [
     (d, a, r) => dimensionRules(d, a, r.params.code),
   ],
   ["get", "/fin/postings/choices", (d, a) => postingChoices(d, a)],
-  ["get", "/fin/cost-codes", (d, a) => listCostCodes(d, a)],
+  [
+    "get",
+    "/fin/cost-codes",
+    (d, a, r) =>
+      listCostCodes(d, a, { withUsage: r.query.withUsage === "true" }),
+  ],
+  [
+    "get",
+    "/fin/cost-codes/similar",
+    (d, a, r) => similarCodes(d, a, r.query.name),
+  ],
   ["get", "/fin/category-mappings", (d, a) => listMappings(d, a)],
   ["get", "/fin/bank-accounts", (d, a) => listBankAccounts(d, a)],
   [

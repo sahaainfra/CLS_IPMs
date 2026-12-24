@@ -110,6 +110,7 @@ function Field({ field: f, value, options, t }) {
 export function ProposeForm({ form, row, refs, t, done, cancel }) {
   const [busy, lock] = useState(false),
     [error, fail] = useState("");
+  const [name, naming] = useState("");
   const request = useRef(null);
   const values = row && form.values ? form.values(row) : {};
   async function submit(e) {
@@ -138,7 +139,11 @@ export function ProposeForm({ form, row, refs, t, done, cancel }) {
     }
   }
   return (
-    <form className="panel padBox fields finForm" onSubmit={submit}>
+    <form
+      className="panel padBox fields finForm"
+      onSubmit={submit}
+      onChange={(e) => e.target.name === "name" && naming(e.target.value)}
+    >
       {form.fields.map((f) => (
         <Field
           key={f.name}
@@ -148,6 +153,7 @@ export function ProposeForm({ form, row, refs, t, done, cancel }) {
           t={t}
         />
       ))}
+      {form.Hint && <form.Hint name={name} t={t} />}
       <label className="wide">
         {t("Reason")}
         <textarea name="reason" required maxLength={500} rows={2} />

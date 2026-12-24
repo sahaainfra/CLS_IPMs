@@ -33,6 +33,20 @@ export const kinds = {
 export const mapping = "COST_CODE_MAPPING";
 export const sum = (rows, key = "amount_paise") =>
   rows.reduce((n, r) => n + r[key], 0);
+// The class of the head decides, never the first letters of the code.
+function ownOverhead(g, category, code) {
+  if (category !== "OVERHEAD") return;
+  const head = g.s.one(
+    "SELECT h.cost_class FROM fin_cost_codes c JOIN fin_cost_heads h ON h.id=c.head_id WHERE c.company_id=? AND c.code=? AND c.deleted_at IS NULL",
+    g.s.c,
+    code ?? "",
+  );
+  check(
+    head?.cost_class !== "HEAD_OFFICE",
+    422,
+    code + " is a head office code. Choose a site overhead code",
+  );
+}
 const integer = (v) => Number.isSafeInteger(v) && v > 0;
 export function budgetScope(deps, actor, projectId = "all", right = view) {
   check(actor?.userId, 401, "Sign in required");
@@ -296,6 +310,7 @@ function saveLines(g, doc, lines, copyMap = null) {
       422,
       "Check resource, unit, quantity and price",
     );
+    ownOverhead(g, category, l.cost_code ?? codes[category]);
     const saved = g.s.save("bud_lines", {
       budget_id: doc.id,
       project_id: g.projectId,
@@ -524,6 +539,7 @@ export function createBudgetService(g) {
         422,
         "Choose an active cost code",
       );
+      ownOverhead(g, old.category, l.costCode);
       if (old.cost_code !== l.costCode)
         g.s.save("bud_lines", { cost_code: l.costCode, reason: d.reason }, old);
     }
