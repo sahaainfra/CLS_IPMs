@@ -3,6 +3,7 @@ import { can } from "../../platform/authz/index.js";
 import { repository } from "../../platform/workflow/repository.js";
 import { check, valid } from "../eng/validators.js";
 import { workspace } from "../ui/navigation.js";
+import { calendarFor } from "../core/calendar.js";
 const sources = new Map();
 export function registerCoverSource(code, fn) {
   check(valid(code) && !sources.has(code) && typeof fn === "function");
@@ -258,7 +259,8 @@ export function leaveDecision(deps, a, d) {
 }
 export function returnCovers(deps, a) {
   const { all, one, save, find, option, assign, c } = store(deps, a),
-    day = today(deps);
+    day = today(deps),
+    days = calendarFor(deps, c);
   return atomic(deps.db, () => {
     for (const row of all(
       "SELECT * FROM hr_covers WHERE company_id=? AND state='Approved' AND end_on<?",
@@ -267,13 +269,7 @@ export function returnCovers(deps, a) {
     )) {
       const p = row.project_id;
       if (
-        new Date(day).getUTCDay() === 0 ||
-        one(
-          "SELECT 1 FROM core_holidays WHERE project_id=? AND company_id=? AND holiday_on=? AND deleted_at IS NULL",
-          p,
-          c,
-          day,
-        )
+        !days.isWorkingDay({ project: p }, day)
       )
         continue;
       const summary = { done: [], open: [], decisions: [] };

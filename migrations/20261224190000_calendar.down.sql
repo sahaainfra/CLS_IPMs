@@ -1,0 +1,18 @@
+DELETE FROM core_feature_flags WHERE flag='ff.core.calendar' AND origin='20261224190000_calendar';
+DELETE FROM ui_navigation_entries WHERE id IN ('/calendar','/admin/company-holidays');
+UPDATE ui_navigation_entries SET label='Holidays',permission='core.settings.view',flag='ff.core.p0103' WHERE id='/admin/holidays';
+DELETE FROM wf_definitions WHERE id='CORE_HOLIDAY:1';
+ALTER TABLE hr_leave_rules DROP COLUMN count_off_days;
+ALTER TABLE hr_requests DROP COLUMN counted_on;
+DROP TABLE IF EXISTS core_pincodes;
+DROP TABLE IF EXISTS core_holiday_sources;
+DROP TABLE IF EXISTS core_work_weeks;
+DROP TABLE IF EXISTS core_company_holidays;
+DROP TABLE IF EXISTS core_state_holidays;
+ALTER TABLE proj_sites DROP COLUMN state_source;
+ALTER TABLE proj_sites DROP COLUMN state_code;
+ALTER TABLE proj_sites DROP COLUMN pin_code;
+ALTER TABLE proj_projects DROP COLUMN state_source;
+ALTER TABLE proj_projects DROP COLUMN state_code;
+ALTER TABLE proj_projects DROP COLUMN pin_code;
+DROP TABLE IF EXISTS core_states;

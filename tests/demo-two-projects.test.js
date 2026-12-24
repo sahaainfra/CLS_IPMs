@@ -96,7 +96,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["hr_employee_profiles", 498],
     ["hr_expiries", 6],
     ["hr_training_attendance", 8],
-    ["hr_requests", 10],
+    ["hr_requests", 10, 12], // Two submitted leaves record their working days
     ["pay_periods", 2],
     ["plant_machines", 38, 48],
     ["plant_records", 12],

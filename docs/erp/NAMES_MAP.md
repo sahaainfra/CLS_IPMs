@@ -77,6 +77,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | core.revision.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | core.settings.edit | SYSADM | Current |
 | core.settings.view | SYSADM, DIR | Current |
+| core.calendar.view | Every role with ui.home.view | Current |
+| core.company_holiday.declare | HRMGR | Current |
 | core.theme.edit | ITADM, ITADMIN, SYSADM | Current |
 | core.setup.create | ITADM | Current |
 | core.setup.view | ITADM, SYSADM, DIR, MDSTEW | Current |

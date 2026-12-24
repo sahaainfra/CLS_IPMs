@@ -119,7 +119,7 @@ test("server omits denied tiles, work and chart contributions and enforces proje
   db.exec("BEGIN");
   try {
     db.exec(
-      "UPDATE core_holidays SET deleted_at='2026-12-01' WHERE project_id='LVR-A'",
+      "UPDATE core_company_holidays SET deleted_at='2026-12-01' WHERE scope='PROJECT' AND scope_id='LVR-A'",
     );
     const changed = coreHome(deps, sys);
     assert.equal(changed.tiles[2].value, 10);

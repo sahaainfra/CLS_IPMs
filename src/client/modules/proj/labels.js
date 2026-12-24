@@ -237,6 +237,8 @@ const te = {
   "Project manager": "ప్రాజెక్ట్ మేనేజర్",
   Director: "డైరెక్టర్",
   Place: "ప్రదేశం",
+  "PIN code": "పిన్ కోడ్",
+  State: "రాష్ట్రం",
   Sector: "రంగం",
   Branch: "శాఖ",
   "WBS template": "పని విభజన నమూనా",

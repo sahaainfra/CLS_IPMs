@@ -26,6 +26,7 @@ export function loadConfig(env = process.env) {
       : {},
     relay: env.AUTH_RELAY_URL,
     relayToken: env.AUTH_RELAY_TOKEN,
+    holidayApiKey: env.HOLIDAY_API_KEY,
     origin: env.APP_ORIGIN || "http://127.0.0.1:5173",
     path: env.DATABASE_PATH || "./data/cls.sqlite",
     password: demo ? env.DEMO_PASSWORD : undefined,

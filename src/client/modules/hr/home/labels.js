@@ -198,6 +198,11 @@ const te = {
   "New leave type": "కొత్త సెలవు రకం",
   "Days per year": "ఏడాదికి రోజులు",
   "Carry-forward cap": "బదిలీ పరిమితి",
+  "Count weekly offs and company holidays inside a leave":
+    "సెలవు మధ్య వచ్చే వారపు, కంపెనీ సెలవులను కూడా లెక్కించు",
+  "Company holiday": "కంపెనీ సెలవు",
+  "Weekly off": "వారపు సెలవు",
+  "Worked on a holiday": "సెలవు రోజున పని చేశారు",
   "Carry-forward days": "బదిలీ రోజులు",
   "Unmatched types": "సరిపోలని రకాలు",
   Employees: "ఉద్యోగులు",

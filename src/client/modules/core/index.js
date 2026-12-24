@@ -8,7 +8,6 @@ export const core = [
   ["/admin/financial-years", "Financial Years", "fy"],
   ["/admin/numbering", "Numbering", "numbering"],
   ["/admin/parameters", "Parameters", "param"],
-  ["/admin/holidays", "Holidays", "settings"],
 ].map(([path, label, key]) => ({
   path,
   ...(path === "/core/home" ? { Page, icon: "settings" } : {}),

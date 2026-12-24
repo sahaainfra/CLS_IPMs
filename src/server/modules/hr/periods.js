@@ -18,9 +18,9 @@ export function requireOpen(db, args, start, end = start) {
 }
 // Include leave work issued before the application editor without copying its rows.
 export const requestSource = `(
- SELECT id,id AS doc_id,company_id,project_id,kind,number,person_code,start_on,end_on,reason,corrected_in,corrected_out,hours_milli,leave_type,version,updated_at,deleted_at FROM hr_requests
+ SELECT id,id AS doc_id,company_id,project_id,kind,number,person_code,start_on,end_on,reason,corrected_in,corrected_out,hours_milli,leave_type,counted_on,version,updated_at,deleted_at FROM hr_requests
  UNION ALL
- SELECT code,id,company_id,project_id,kind,number,subject_code,start_on,end_on,reference,NULL,NULL,NULL,title,version,updated_at,deleted_at
+ SELECT code,id,company_id,project_id,kind,number,subject_code,start_on,end_on,reference,NULL,NULL,NULL,title,NULL,version,updated_at,deleted_at
  FROM hr_work h WHERE h.kind='leave' AND NOT EXISTS(SELECT 1 FROM hr_requests x WHERE x.id=h.id)
 )`;
 export function approvedEntries(db, args, from, to) {

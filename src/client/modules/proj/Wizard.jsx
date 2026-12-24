@@ -27,6 +27,7 @@ import {
   withTax,
   toClauses,
 } from "./contractTerms";
+import { PinFields } from "../calendar/PinFields";
 const steps = [
   "Project",
   "Contract",
@@ -78,6 +79,11 @@ function Project({ p, change, o }) {
         {field("sector", "Sector")}
         {field("location", "Place")}
         {field("branch", "Branch", o.branches)}
+        <PinFields
+          value={b}
+          set={(patch) => change({ basics: { ...b, ...patch } })}
+          {...{ Input, language: o.language }}
+        />
         {["template", "calendar", "numbering", "folders"].map((k, i) => (
           <Input
             key={k}
@@ -392,6 +398,12 @@ function Sites({ p, change, o }) {
                 set={(v) => set(i, { [k]: v })}
               />
             ))}
+            <PinFields
+              value={site}
+              suffix={i}
+              set={(patch) => set(i, patch)}
+              {...{ Input, language: o.language }}
+            />
           </div>
           <div className="chips">
             <button
@@ -479,7 +491,7 @@ function Form({ o, initial, go, actor, candidates, hasPath, scope }) {
     fail("");
     window.scrollTo(0, 0);
   }
-  const fields = { p, o, change };
+  const fields = { p, o: { ...o, language: actor.language }, change };
   const body = () => ({ ...p, terms: synchronise(p) });
   async function next() {
     let issue = "";

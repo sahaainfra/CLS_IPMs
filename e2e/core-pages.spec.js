@@ -63,7 +63,8 @@ test.describe("Company pages", () => {
       if (path.includes("print")) {
         const editor = page.locator(".chainEditor").first();
         await expect(page.locator(".chainGrid>div>b")).toHaveText([
-          "Budget reports", "Head-office budget reports",
+          "Budget reports",
+          "Head-office budget reports",
           "Estimate reports",
           "Rate analysis reports",
           "Machinery reports",
@@ -77,7 +78,9 @@ test.describe("Company pages", () => {
           "Finance",
           "Project reports",
           "Project money reports",
-          "Planning", "Weekly plans", "Delays",
+          "Planning",
+          "Weekly plans",
+          "Delays",
         ]);
         await editor.locator("summary").click();
         await check();
@@ -137,9 +140,7 @@ test.describe("Company pages", () => {
     }
   });
 
-  test("create and edit financial years, parameters and holidays", async ({
-    page,
-  }) => {
+  test("create and edit financial years and parameters", async ({ page }) => {
     for (const [path, button, fields, change] of [
       [
         "financial-years",
@@ -152,12 +153,6 @@ test.describe("Company pages", () => {
         "New parameter",
         { code: "dispatch", value: "Site" },
         { value: "Store" },
-      ],
-      [
-        "holidays",
-        "New holiday",
-        { title: "Staff day", date: "2027-07-05" },
-        { title: "Company day" },
       ],
     ]) {
       await page.goto(base + "/#/admin/" + path + "?project=NH44-B");

@@ -5,6 +5,8 @@ import { writeAudit } from "../../platform/audit/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
 import { isEnabled } from "./flags.js";
+import { copyOldHolidays, projectHolidays } from "./calendar.js";
+import { holidayResolver } from "./companyHolidays.js";
 import { ensureSeries } from "./numbering/index.js";
 
 export const setupPath = "/core/setup";
@@ -40,6 +42,7 @@ export function withSetup(deps) {
     workflowResolvers: {
       ...deps.workflowResolvers,
       CORE_SIGNOFF: signoffResolver(deps),
+      CORE_HOLIDAY: holidayResolver(deps),
       CORE_SERIES: {
         chain: ({ adminMaker }) =>
           adminMaker ? "CORE_SERIES_ADMIN" : "CORE_SERIES",
@@ -171,6 +174,7 @@ export function provisionSetup(deps, maker, approver, input) {
           name,
         });
       }
+      copyOldHolidays(db, company);
     } else if (r.kind === "gst") {
       for (const code of r.items)
         insert("core_gst_items", r.id + ":" + code, {
@@ -270,9 +274,7 @@ export function readSetup(deps, actor, projectId) {
     series: all(
       `SELECT s.id,s.version,n.format,n.series,s.record_id AS "recordId",s.project_prefix AS prefix,s.year_code AS year FROM core_project_series s JOIN core_number_series n ON n.company_id=s.company_id AND n.id=s.series_id AND n.deleted_at IS NULL WHERE s.company_id=? AND s.project_id=? AND s.deleted_at IS NULL ORDER BY n.series`,
     ),
-    holidays: all(
-      "SELECT holiday_on AS date,name FROM core_holidays WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY holiday_on",
-    ),
+    holidays: projectHolidays(deps.db, actor.companyId, projectId),
     openChecks: records.filter((r) => r.step === "Checked").length,
   };
 }

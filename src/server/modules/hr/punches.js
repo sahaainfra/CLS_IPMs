@@ -9,6 +9,7 @@ import { guard, scope, paginate } from "./staff.js";
 import { parseQuery, date } from "./validators.js";
 import { validProject } from "../../../shared/numbering.js";
 import { recordChange, stamp } from "./repository.js";
+import { calendarFor } from "../core/calendar.js";
 
 const view = "att.register.view";
 const channels = ["punch", "crew-punch", "kiosk"];
@@ -80,6 +81,23 @@ export function latestDay(db, args) {
 }
 function registerRows(db, args, monthly, month, day) {
   const period = monthly ? month : day || latestDay(db, args) || now().day;
+  // A company holiday or a weekly off is neither an absence nor loss of pay.
+  const calendar = calendarFor({ db }, args[0]),
+    at = { project: args[1] };
+  const off = monthly
+    ? null
+    : { HOLIDAY: "Company holiday", WEEKLY_OFF: "Weekly off" }[
+        calendar.dayStatus(at, period).status
+      ];
+  const absences = new Map();
+  if (monthly)
+    for (const a of db
+      .prepare(
+        "SELECT person_code AS person,work_day AS day FROM hr_attendance WHERE company_id=? AND project_id=? AND present=0 AND work_day LIKE ? AND deleted_at IS NULL",
+      )
+      .all(...args, period + "-%"))
+      if (calendar.isWorkingDay(at, a.day))
+        absences.set(a.person, (absences.get(a.person) ?? 0) + 1);
   return db
     .prepare(
       `SELECT p.code AS person,p.name,coalesce(d.name,p.trade,p.kind) AS designation,? AS period,
@@ -92,13 +110,18 @@ function registerRows(db, args, monthly, month, day) {
     .all(period, monthly ? period + "-%" : period, ...args)
     .map((r) => ({
       ...r,
-      label: !r.recorded
-        ? "Unmarked"
-        : monthly
-          ? "Recorded"
-          : r.present
-            ? "Present"
-            : "Absent",
+      ...(monthly ? { absent: absences.get(r.person) ?? 0 } : {}),
+      label: off
+        ? r.present
+          ? workedOff
+          : off
+        : !r.recorded
+          ? "Unmarked"
+          : monthly
+            ? "Recorded"
+            : r.present
+              ? "Present"
+              : "Absent",
     }));
 }
 const events = `SELECT e.id,(SELECT inside FROM hr_punch_evidence ev WHERE ev.id=e.id AND ev.deleted_at IS NULL) AS inside,e.work_day AS workDay,substr(e.punched_at,1,10) AS day,substr(e.punched_at,12,5) AS time,e.person_code AS person,coalesce(p.name,e.crew) AS name,e.headcount_milli AS headcountMilli,e.direction,e.late
@@ -106,6 +129,7 @@ const events = `SELECT e.id,(SELECT inside FROM hr_punch_evidence ev WHERE ev.id
  WHERE e.company_id=? AND e.project_id=? AND e.deleted_at IS NULL`;
 const recent =
   " ORDER BY e.work_day DESC,e.punched_at DESC,e.created_at DESC,e.id DESC";
+export const workedOff = "Worked on a holiday";
 export function anomalies(db, args, day) {
   const records = db
     .prepare(events + " AND e.person_code IS NOT NULL" + recent)
@@ -115,10 +139,20 @@ export function anomalies(db, args, day) {
       .filter((r) => r.kind === "regularisation")
       .map((r) => r.day + r.person),
   );
+  const calendar = calendarFor({ db }, args[0]),
+    worked = new Set();
   const seen = new Set(),
     rows = [];
   for (const r of records) {
     const key = r.workDay + r.person;
+    // Kept for comp-off or overtime under the company's own rule.
+    if (
+      !worked.has(key) &&
+      !calendar.isWorkingDay({ project: args[1] }, r.workDay)
+    ) {
+      worked.add(key);
+      rows.push({ ...r, label: workedOff });
+    }
     if (r.direction === "in" && !fixed.has(key)) {
       if (!seen.has(key) && r.workDay < day)
         rows.push({ ...r, label: "Missing out punch" });

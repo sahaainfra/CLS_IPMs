@@ -11,6 +11,7 @@ import { date, parseQuery } from "./validators.js";
 import { profile, latestDay, now } from "./punches.js";
 import { requestSql } from "./requests.js";
 import { requireLeaveOpen } from "./periods.js";
+import { calendarFor, eachDay } from "../core/calendar.js";
 
 export const leaveRoutes = [
   ...["my", "approvals", "calendar", "balances", "types", "year-end"].map(
@@ -19,9 +20,10 @@ export const leaveRoutes = [
   ["post", "/leave/types", "rule-create", configure],
   ["put", "/leave/types/:id", "rule-edit", configure],
   ["post", "/leave/types/:id/submit", "rule-submit", configure],
+  ["post", "/leave/types/:id/off-days", "rule-off-days", configure],
   ["post", "/leave/year-end", "year-submit", configure],
 ];
-const ruleSql = `SELECT r.id,r.name,r.version,r.effective_year AS year,r.entitlement_milli AS entitlementMilli,r.cap_milli AS capMilli,w.id AS instanceId,coalesce(w.status,'DRAFT') AS state
+const ruleSql = `SELECT r.id,r.name,r.version,r.effective_year AS year,r.entitlement_milli AS entitlementMilli,r.cap_milli AS capMilli,r.count_off_days AS countOffDays,w.id AS instanceId,coalesce(w.status,'DRAFT') AS state
  FROM hr_leave_rules r LEFT JOIN wf_instances w ON w.company_id=r.company_id AND w.doc_id=r.id AND w.doc_type='HR_LEAVE_RULE' AND w.deleted_at IS NULL
  WHERE r.company_id=? AND r.project_id=? AND r.deleted_at IS NULL`;
 const closeSql = `SELECT c.id,c.leave_year AS year,w.id AS instanceId,w.status AS state FROM hr_leave_closures c JOIN wf_instances w ON w.company_id=c.company_id AND w.doc_id=c.id AND w.doc_type='HR_LEAVE_CLOSE' AND w.deleted_at IS NULL WHERE c.company_id=? AND c.project_id=? AND c.deleted_at IS NULL`;
@@ -33,6 +35,30 @@ const typeKey = (s) =>
 const yearOk = (y) => Number.isInteger(y) && y >= 1000 && y <= 9999;
 const days = (start, end) =>
   (Date.parse(end) - Date.parse(start)) / 86400000 + 1;
+// A submitted leave keeps the days it counted. Leave from before the company
+// calendar has no such list and counts every day, as it did then.
+const countedDays = (r, from = r.start, to = r.end) => {
+  const start = r.start < from ? from : r.start,
+    end = r.end > to ? to : r.end;
+  return r.countedOn
+    ? JSON.parse(r.countedOn).filter((d) => d >= start && d <= end).length
+    : days(start, end);
+};
+// The days of a leave that will count: working days, or every day when HR has
+// switched on "Count weekly offs and company holidays inside a leave".
+export function leaveDates(deps, args, { start, end, leaveType }) {
+  const { db } = deps;
+  const rule = db
+    .prepare(
+      ruleSql +
+        " AND w.status='APPROVED' AND r.effective_year<=? ORDER BY r.effective_year DESC",
+    )
+    .all(...args, Number(start.slice(0, 4)))
+    .find((r) => typeKey(r.name) === typeKey(leaveType ?? ""));
+  return rule?.countOffDays
+    ? eachDay(start, end)
+    : calendarFor(deps, args[0]).workDates({ project: args[1] }, start, end);
+}
 function requests(db, args) {
   return db
     .prepare(requestSql + " AND r.kind='leave' ORDER BY r.start_on,r.id")
@@ -91,16 +117,7 @@ export function balances(db, args, year) {
             r.state === "APPROVED" &&
             typeKey(r.leaveType) === key,
         )
-        .reduce(
-          (sum, r) =>
-            sum +
-            1000 *
-              days(
-                r.start < start ? start : r.start,
-                r.end > end ? end : r.end,
-              ),
-          0,
-        );
+        .reduce((sum, r) => sum + 1000 * countedDays(r, start, end), 0);
       const remainingMilli = openingMilli + rule.entitlementMilli - usedMilli;
       rows.push({
         person: p.code,
@@ -220,7 +237,9 @@ export function readLeave(deps, actor, action, query) {
           number: r.number,
           start: r.start,
           end: r.end,
-          days: days(r.start, r.end),
+          days: r.instanceId
+            ? countedDays(r)
+            : leaveDates(deps, args, r).length,
           leaveType: r.leaveType,
           state: r.state,
           reviewer: r.reviewer,
@@ -271,7 +290,18 @@ function fields(b) {
     422,
     "Check entitlement and cap",
   );
-  return [b.name.trim(), year, entitlementMilli, capMilli];
+  check(
+    b.countOffDays === undefined || typeof b.countOffDays === "boolean",
+    422,
+    "Choose on or off",
+  );
+  return [
+    b.name.trim(),
+    year,
+    entitlementMilli,
+    capMilli,
+    Number(b.countOffDays === true),
+  ];
 }
 function submitClose(deps, actor, args, b, key) {
   const { db } = deps,
@@ -355,6 +385,21 @@ export function writeLeave(deps, actor, action, b, key, id) {
         .get(...args, id);
       check(before, 404, "Rule not found");
       check(before.version === b.version, 409, "Record changed");
+      // The setting is for later requests, so an approved type may take it too.
+      if (action === "rule-off-days") {
+        check(typeof b.countOffDays === "boolean", 422, "Choose on or off");
+        db.prepare(
+          "UPDATE hr_leave_rules SET count_off_days=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
+        ).run(
+          Number(b.countOffDays),
+          new Date().toISOString(),
+          actor.userId,
+          id,
+          args[0],
+        );
+        recordChange(db, actor, "hr_leave_rules", id, before);
+        return { id, version: b.version + 1 };
+      }
       if (action === "rule-submit")
         return workflow(deps).submit(
           actor,
@@ -405,11 +450,11 @@ export function writeLeave(deps, actor, action, b, key, id) {
     );
     if (create)
       db.prepare(
-        "INSERT INTO hr_leave_rules(id,company_id,project_id,name,effective_year,entitlement_milli,cap_milli,request_key,creation_input,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO hr_leave_rules(id,company_id,project_id,name,effective_year,entitlement_milli,cap_milli,count_off_days,request_key,creation_input,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
       ).run(id, ...args, ...values, key, raw, ...stamp(actor));
     else
       db.prepare(
-        "UPDATE hr_leave_rules SET name=?,effective_year=?,entitlement_milli=?,cap_milli=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
+        "UPDATE hr_leave_rules SET name=?,effective_year=?,entitlement_milli=?,cap_milli=?,count_off_days=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
       ).run(...values, new Date().toISOString(), actor.userId, id, args[0]);
     recordChange(db, actor, "hr_leave_rules", id, before);
     return { id, version: create ? 1 : b.version + 1 };

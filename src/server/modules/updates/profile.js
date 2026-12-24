@@ -9,6 +9,7 @@ import { check } from "../eng/validators.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { todayIST } from "../../../shared/today.js";
+import { calendarFor } from "../core/calendar.js";
 const extensions = new Map();
 export function registerProfileSection(code, fn) {
   check(
@@ -325,13 +326,9 @@ export function profile(deps, a, q = {}) {
               (r) => r.person === staff.code,
             )
           : [],
-        holidays: all(
-          "SELECT name,holiday_on FROM core_holidays WHERE company_id=? AND project_id=? AND holiday_on BETWEEN ? AND ? AND deleted_at IS NULL",
-          c,
-          p,
-          day,
-          offset(day, 6),
-        ),
+        holidays: calendarFor(deps, c)
+          .holidays({ project: p }, day, offset(day, 6))
+          .map((h) => ({ name: h.name, holiday_on: h.date })),
       });
     }
     if (

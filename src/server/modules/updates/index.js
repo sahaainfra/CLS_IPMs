@@ -57,6 +57,7 @@ const keys = [
     "absence",
     "dashboard",
   ].map((x) => "hr.opt." + x),
+  "core.opt.calendar_auto_update",
   "mis.opt.escalation",
   "mis.opt.auto_close",
 ];

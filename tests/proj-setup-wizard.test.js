@@ -44,7 +44,8 @@ test("Setup saves a draft, verifies gaps and submits to standard approval", asyn
     await deny("proj/" + path, "GET", undefined, 403);
   const source = "proj/projects/NH44-B";
   const a = await get(source + "/setup-check");
-  assert.equal(a.complete, 92);
+  // The demo yard in Madhya Pradesh has no geofence yet.
+  assert.equal(a.complete, 83);
   assert.ok(a.missing.includes("Performance guarantee ends before completion"));
   assert.equal((await get("proj/projects/LVR-A/setup-check")).complete, 100);
   assert.equal((await get("proj/award-candidates")).length, 0);

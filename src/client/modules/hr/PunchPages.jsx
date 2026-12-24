@@ -114,12 +114,11 @@ function Results({ rows, t, page }) {
       {rows.map((r) => {
         const label =
           r.label || (r.direction === "in" ? "Punched in" : "Punched out");
-        const status =
-          label === "Late arrival"
-            ? "Late"
-            : ["Missing out punch", "Absent", "Unmarked"].includes(label)
-              ? "Waiting"
-              : "Done";
+        const status = ["Late arrival", "Worked on a holiday"].includes(label)
+          ? "Late"
+          : ["Missing out punch", "Absent", "Unmarked"].includes(label)
+            ? "Waiting"
+            : "Done";
         return (
           <article
             className="panel padBox"

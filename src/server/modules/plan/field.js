@@ -11,6 +11,7 @@ import { rows, protocol } from "./service.js";
 import { board } from "./home.js";
 import { days } from "./network.js";
 import { terms, exposure } from "./milestones.js";
+import { calendarFor } from "../core/calendar.js";
 
 const reasons = [
   "Material",
@@ -226,6 +227,21 @@ function ppc(plans, weeks) {
       };
     });
 }
+// What the company calendar says for this project: from today to the end of the next year.
+function companyDays(g) {
+  const day = today(g.deps),
+    year = Number(day.slice(0, 4)),
+    calendar = calendarFor(g.deps, g.s.c),
+    at = { project: g.projectId };
+  return {
+    off: calendar.offDays(at, day)[0] ?? null,
+    from: day,
+    to: year + 1 + "-12-31",
+    dates: calendar
+      .holidays(at, day, year + 1 + "-12-31")
+      .map((h) => h.date),
+  };
+}
 export function fieldRead(g, path, q, labels) {
   if (path === "lookahead/board") return look(g, labels);
   if (["weekly", "weekly-plans", "ppc"].includes(path)) {
@@ -248,6 +264,7 @@ export function fieldRead(g, path, q, labels) {
       })),
       manage: allowed(g, "calendar.edit"),
       today: today(g.deps),
+      company: companyDays(g),
     };
   if (["delays", "delay-summary", "tia"].includes(path)) {
     const info = board(g);

@@ -33,12 +33,12 @@ export const homeConfig = {
   tiles: [
     ["series", "Number series", 3, ""],
     ["fy", "Financial year", 2, ""],
-    ["holidays", "Holidays 2027", 5, ""],
+    ["holidays", "Holidays 2027", 0, "", "/calendar"],
     ["checks", "Set-up checks open", 4, "error"],
-  ].map(([key, labelKey, i, tone]) => ({
+  ].map(([key, labelKey, i, tone, to]) => ({
     key,
     labelKey,
-    to: core[i].path,
+    to: to ?? core[i].path,
     permission: core[i].permission,
     tone,
   })),

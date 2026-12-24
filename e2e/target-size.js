@@ -62,6 +62,7 @@ export async function checkTargets(targets, note = "Control size") {
           ".planRegisterRow",
           ".rmcMachines button",
           ".rmcTruck",
+          ".calRow",
         ].join(","),
       );
       const figure = el.matches(
@@ -70,7 +71,7 @@ export async function checkTargets(targets, note = "Control size") {
       const control =
         el.matches("button,select,input,summary,[role=button],a[href]") &&
         !el.matches(
-          "button:has(img),a[href]:has(img),input:is([type=radio],[type=checkbox],[type=file]),.target,.projectCard",
+          "button:has(img),a[href]:has(img),input:is([type=radio],[type=checkbox],[type=file]),.target,.projectCard,.calDay",
         ) &&
         !el.closest(
           ".bottom,.updates .tiles,.quickGrid,.links,.profile,.projectCards,.mediaBubble,.photoField,.scanField,.pickers,.scanBox",

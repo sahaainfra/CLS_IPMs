@@ -86,7 +86,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
     [
       ...core,
       ...iam,
-      {flag:"ff.core.p0104"},{flag:"ff.core.theme"},
+      {flag:"ff.core.calendar"},{flag:"ff.core.p0104"},{flag:"ff.core.theme"},
       {flag:"ff.ops.super"},{flag:"ff.ops.project_backup"},
       {flag:"ff.hr.p0702"},
       {flag:"ff.ui.p0313"},
@@ -149,6 +149,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    65 + // Two project states, one site, six company holidays through approval, their news to each person and two counted leaves
     2 + // Backup schedule of each project
     11 + // Planning resources
     570 + // Billing schedules, stage evidence, certified openings, cash and approval history
