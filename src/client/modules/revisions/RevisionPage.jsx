@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { FilePage } from "../files/FilePage";
 import { prepareAttachment } from "../../platform/forms/capture";
 import { uploadFile } from "../../platform/files/upload";
@@ -56,92 +57,14 @@ export function RevisionPage({ actor, showFiles, project, language, go }) {
     );
   return (
     <main className="revPage">
-      <header className="heading">
-        <div className="revTitle">
-          <small>
-            {project} · {t("estimate")}
-          </small>
-          <h1>{t("title")}</h1>
-        </div>
-        <div className="heading revTools">
-          {data?.some((r) => r.inForce && r.canRevise) && !pending && (
-            <StartRevisionSheet
-              {...props}
-              attachmentsEnabled={
-                showFiles && actor.permissions.includes("core.file.attach")
-              }
-              onStart={async ({ reasonType, reason, attachment }, key) => {
-                const prepared = attachment
-                  ? await prepareAttachment(
-                      attachment,
-                      {
-                        purpose: "OTHER",
-                        entityType: "core_revisions",
-                        projectId: project,
-                      },
-                      language,
-                    )
-                  : null;
-                const revision = await revisionRequest(
-                  "demo-revisions/" + encodeURIComponent(project),
-                  { reasonType, reason },
-                  key,
-                );
-                if (prepared) {
-                  try {
-                    await uploadFile(
-                      actor,
-                      {
-                        ...prepared,
-                        facts: {
-                          ...prepared.facts,
-                          entityId: String(revision.id),
-                        },
-                      },
-                      "REVISION",
-                      "",
-                      key,
-                    );
-                  } catch (err) {
-                    if (!err.status) {
-                      reload();
-                      fail(true);
-                      return revision;
-                    }
-                  }
-                  pick(revision);
-                }
-                return revision;
-              }}
-              onCreated={() => {
-                show(false);
-                reload();
-              }}
-            />
-          )}
-          {pending?.editable && (
-            <>
-              <button disabled={busy} onClick={() => perform("cancel")}>
-                {t("cancelDraft")}
-              </button>
-              <button
-                disabled={busy}
-                className="primary"
-                onClick={() => perform("submit")}
-              >
-                {t("send")}
-              </button>
-            </>
-          )}
-        </div>
-      </header>
-      {failed && <p role="alert">{t("failed")}</p>}
-      {error ? (
-        <button onClick={reload}>{t("retry")}</button>
-      ) : !data ? (
-        <p role="status">{t("loading")}</p>
-      ) : (
-        <>
+      <PageHeader
+        back={() => go("/work")}
+        title={t("title")}
+        parent={t("estimate")}
+        status={project}
+      />
+      <div className="chips revTools">
+        {data && (
           <nav className="revTabs">
             <button aria-pressed={!compare} onClick={() => show(false)}>
               <History size={16} />
@@ -156,6 +79,85 @@ export function RevisionPage({ actor, showFiles, project, language, go }) {
               {t("compare")}
             </button>
           </nav>
+        )}
+        {data?.some((r) => r.inForce && r.canRevise) && !pending && (
+          <StartRevisionSheet
+            {...props}
+            attachmentsEnabled={
+              showFiles && actor.permissions.includes("core.file.attach")
+            }
+            onStart={async ({ reasonType, reason, attachment }, key) => {
+              const prepared = attachment
+                ? await prepareAttachment(
+                    attachment,
+                    {
+                      purpose: "OTHER",
+                      entityType: "core_revisions",
+                      projectId: project,
+                    },
+                    language,
+                  )
+                : null;
+              const revision = await revisionRequest(
+                "demo-revisions/" + encodeURIComponent(project),
+                { reasonType, reason },
+                key,
+              );
+              if (prepared) {
+                try {
+                  await uploadFile(
+                    actor,
+                    {
+                      ...prepared,
+                      facts: {
+                        ...prepared.facts,
+                        entityId: String(revision.id),
+                      },
+                    },
+                    "REVISION",
+                    "",
+                    key,
+                  );
+                } catch (err) {
+                  if (!err.status) {
+                    reload();
+                    fail(true);
+                    return revision;
+                  }
+                }
+                pick(revision);
+              }
+              return revision;
+            }}
+            onCreated={() => {
+              show(false);
+              reload();
+            }}
+          />
+        )}
+        {pending?.editable && (
+          <>
+            <button disabled={busy} onClick={() => perform("cancel")}>
+              {t("cancelDraft")}
+            </button>
+            <button
+              disabled={busy}
+              className="primary"
+              onClick={() => perform("submit")}
+            >
+              {t("send")}
+            </button>
+          </>
+        )}
+      </div>
+
+      {failed && <p role="alert">{t("failed")}</p>}
+      {error ? (
+        <button onClick={reload}>{t("retry")}</button>
+      ) : !data ? (
+        <p role="status">{t("loading")}</p>
+      ) : (
+        <>
           {compare ? (
             <RevisionCompare {...props} />
           ) : (

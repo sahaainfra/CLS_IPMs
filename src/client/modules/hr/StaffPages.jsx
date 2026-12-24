@@ -25,7 +25,16 @@ import { Requisitions } from "./Requisitions";
 import { groupByDesignation } from "./people";
 
 export const number = (n) => n.toLocaleString("en-IN");
-export function StaffPages({ page, route, go, actor, t, language, pages, header }) {
+export function StaffPages({
+  page,
+  route,
+  go,
+  actor,
+  t,
+  language,
+  pages,
+  header,
+}) {
   const [attempt, setAttempt] = useState(0),
     [failure, fail] = useState(null),
     [busy, setBusy] = useState(false);
@@ -45,7 +54,10 @@ export function StaffPages({ page, route, go, actor, t, language, pages, header 
     ...([24, 29, 33].includes(page)
       ? { month: params.get("month") || "" }
       : {}),
-    designation: params.get("designationId")||params.get("designation") || (route.q==="Without designation"?"none":""),
+    designation:
+      params.get("designationId") ||
+      params.get("designation") ||
+      (route.q === "Without designation" ? "none" : ""),
     sort: params.get("sort") || "",
     group: params.get("group") || "",
     page: params.get("page") || "1",
@@ -144,6 +156,127 @@ export function StaffPages({ page, route, go, actor, t, language, pages, header 
       setBusy(false);
     }
   }
+  const tools = (tabs = null) =>
+    listing &&
+    !(((page >= 31 && page <= 36) || page >= 42) && id) &&
+    ![26, 27, 30, 36].includes(page) && (
+      <Toolbar
+        tabs={tabs}
+        t={t}
+        active={Boolean(
+          route.chip !== "All" ||
+          query.sort ||
+          query.group ||
+          query.designation ||
+          query.day ||
+          query.month ||
+          query.q === "Missing ID",
+        )}
+        search={
+          <input
+            type="search"
+            aria-label={t(
+              page === 2 || page === 3 ? "Search people" : "Search records",
+            )}
+            placeholder={t(
+              page === 2 || page === 3
+                ? "Name, code or role"
+                : "Search records",
+            )}
+            maxLength={120}
+            value={route.q}
+            onChange={(e) => change({ q: e.target.value }, true)}
+          />
+        }
+        filters={
+          <>
+            <button
+              aria-pressed={!!query.sort}
+              onClick={() => change({ sort: query.sort ? "" : "name" })}
+            >
+              {t("Sort by name")}
+            </button>
+            {data && (
+              <>
+                {page === 25 && (
+                  <label>
+                    {t("Attendance date")}{" "}
+                    <input
+                      type="date"
+                      value={data.day}
+                      onChange={(e) => change({ day: e.target.value })}
+                    />
+                  </label>
+                )}
+                {(page === 24 || page === 33) && (
+                  <label>
+                    {t("Month")}{" "}
+                    <input
+                      type="month"
+                      value={data.month}
+                      onChange={(e) => change({ month: e.target.value })}
+                    />
+                  </label>
+                )}
+                {page >= 23 && page <= 25 && (
+                  <button
+                    aria-pressed={!!query.group}
+                    onClick={() => change({ group: query.group ? "" : "job" })}
+                  >
+                    {t("Group by designation")}
+                  </button>
+                )}
+              </>
+            )}
+            {page === 37 && (
+              <>
+                <button
+                  aria-pressed={query.q === "Missing ID"}
+                  onClick={() =>
+                    change({
+                      q: query.q === "Missing ID" ? "" : "Missing ID",
+                    })
+                  }
+                >
+                  {t("Missing ID")}
+                </button>
+                <button
+                  aria-pressed={!!query.group}
+                  onClick={() => change({ group: query.group ? "" : "job" })}
+                >
+                  {t("Group by trade")}
+                </button>
+              </>
+            )}
+            {page === 3 && data && (
+              <>
+                <select
+                  aria-label={t("Designation")}
+                  value={query.designation}
+                  onChange={(e) =>
+                    change({ designation: e.target.value, q: "" })
+                  }
+                >
+                  <option value="">{t("All designations")}</option>
+                  <option value="none">{t("Without designation")}</option>
+                  {data.designations.map((d) => (
+                    <option key={d.code} value={d.code}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  aria-pressed={!!query.group}
+                  onClick={() => change({ group: query.group ? "" : "job" })}
+                >
+                  {t("Group by designation")}
+                </button>
+              </>
+            )}
+          </>
+        }
+      />
+    );
   const props = {
     page,
     route,
@@ -159,63 +292,24 @@ export function StaffPages({ page, route, go, actor, t, language, pages, header 
     change,
     query,
   };
+  const create = { 3: 5, 6: 8, 37: 38 }[page];
+  const createLabel = create && t(page === 3 ? "Add staff" : hr[create].label);
   const totalPages = data ? Math.ceil(data.total / data.size) : 0;
   return (
     <>
-      {header(page===3 && data?.editable.length>0 &&
-        <button className="primary addStaff" aria-label={t("Add staff")} onClick={()=>go(hr[5].path)}>
-          <Plus size={18}/><span className="nonphone">{t("Add staff")}</span>
-        </button>)}
-      {listing &&
-        !(((page >= 31 && page <= 36) || page >= 42) && id) &&
-        ![26, 27, 30, 36].includes(page) && (
-          <Toolbar t={t} active={Boolean(query.sort||query.group||query.designation)}
-          search={
-            <input
-              type="search"
-              aria-label={t(
-                page === 2 || page === 3 ? "Search people" : "Search records",
-              )}
-              placeholder={t(
-                page === 2 || page === 3
-                  ? "Name, code or role"
-                  : "Search records",
-              )}
-              maxLength={120}
-              value={route.q}
-              onChange={(e) => change({ q: e.target.value }, true)}
-            />
-          }
-          filters={<>
-            <button
-              aria-pressed={!!query.sort}
-              onClick={() => change({ sort: query.sort ? "" : "name" })}
-            >
-              {t("Sort by name")}
-            </button>
-            {page===3 && data && <>
-              <select
-                aria-label={t("Designation")}
-                value={query.designation}
-                onChange={(e) => change({ designation: e.target.value, q: "" })}
-              >
-                <option value="">{t("All designations")}</option>
-                <option value="none">{t("Without designation")}</option>
-                {data.designations.map((d) => (
-                  <option key={d.code} value={d.code}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                aria-pressed={!!query.group}
-                onClick={() => change({ group: query.group ? "" : "job" })}
-              >
-                {t("Group by designation")}
-              </button>
-            </>}
-          </>}/>
-        )}
+      {header(
+        create && data?.editable?.length > 0 && (
+          <button
+            className="primary addStaff"
+            aria-label={createLabel}
+            onClick={() => go(hr[create].path)}
+          >
+            <Plus size={18} />
+            <span className="nonphone">{createLabel}</span>
+          </button>
+        ),
+      )}
+      {page !== 6 && tools()}
       {failure && (
         <div role="alert">
           {page >= 19 && ["invalid", "conflict"].includes(failure.state) ? (
@@ -265,7 +359,7 @@ export function StaffPages({ page, route, go, actor, t, language, pages, header 
           }
         />
       ) : page <= 8 ? (
-        <Requisitions {...props} />
+        <Requisitions {...props} tools={tools} />
       ) : page <= 12 ? (
         <Recruitment {...props} />
       ) : page >= 67 ? (

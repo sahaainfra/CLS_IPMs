@@ -12,11 +12,11 @@
     gap: 4px;
   }
   .frame .payHome .stats button {
-    font-size: 0.78rem;
-    padding: 6px 3px;
+    font-size: var(--detail-size);
+    padding: calc(var(--section-gap) / 2);
   }
   .payHome .stats strong {
-    font-size: 1.02em;
+    font-size: var(--section-size);
   }
   .payHome .stats .chartKey {
     display: none;
@@ -31,32 +31,66 @@
 .payFields dd {
   margin: 0;
 }
-.payBook h1 {
-  font-size: 1.25rem;
-}
 .payBook h2 {
-  font-size: 1.05rem;
+  font-size: var(--section-size);
 }
-.payBook .payRow {
+.frame .payBook .payToolbar form.band {
+  flex: 1;
+  display: flex;
+  flex-wrap: nowrap;
+}
+.payBook .payToolbar input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+.frame .payBook .payToolbar button {
+  flex: none;
+}
+.frame .payBook .payRegister {
+  gap: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.payRegister > b,
+.taxNote {
+  font-size: var(--detail-size);
+  padding-inline: var(--section-gap);
+  color: var(--muted);
+}
+.frame .payBook .payRow {
+  width: 100%;
   display: grid;
-  text-align: left;
-  gap: 4px;
-  padding: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: var(--list-height);
+  align-content: center;
+  gap: 1px var(--section-gap);
+  padding: 2px var(--section-gap);
+  border-radius: 0;
+  text-align: start;
+}
+.payBook .payRow b {
+  grid-row: 1;
+  grid-column: 1/-1;
+}
+.payBook .payRow :is(small, span) {
+  font-size: var(--detail-size);
+}
+@media (max-width: 1023px) {
+  .frame .payBook .payRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .payBook .payFields > div {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px;
-  padding: 6px 0;
+  padding: var(--section-gap) 0;
   border-top: 1px solid var(--line);
 }
 .payBook .payFields dd {
   font-weight: 600;
-}
-.payBook .band input[type="search"] {
-  flex: 1 1 12rem;
-  width: auto;
 }
 .payInline {
   display: none;
@@ -73,7 +107,7 @@
     display: block;
   }
   .payBook .payDetail {
-    padding: 6px;
+    padding: var(--section-gap);
   }
   .payBook .payRow {
     scroll-margin-block: 75px 175px;
@@ -125,7 +159,7 @@
   display: grid;
   place-items: center;
   min-height: var(--control);
-  min-width: 44px;
+  min-width: max(var(--touch), var(--control));
   cursor: pointer;
 }
 .payMenu summary::-webkit-details-marker {
@@ -146,4 +180,10 @@
   box-shadow: 0 var(--section-gap) var(--panel-inset) var(--edge);
 }
 
-.payHome > nav.chips a{display:inline-flex;align-items:center;min-height: var(--small-control);padding-inline:var(--panel-inset);color:var(--ink)}
+.payHome > nav.chips a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--small-control);
+  padding-inline: var(--panel-inset);
+  color: var(--ink);
+}

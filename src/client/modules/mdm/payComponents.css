@@ -45,7 +45,7 @@
 }
 .payMaster .tag {
   text-align: center;
-  font-size: 0.875em;
+  font-size: var(--detail-size);
   font-weight: 700;
 }
 .payMaster .masterMeta {
@@ -54,7 +54,7 @@
   justify-content: space-between;
   gap: var(--section-gap);
   align-items: center;
-  font-size: 0.875rem;
+  font-size: var(--detail-size);
 }
 .payMaster .masterMeta .muted {
   font-size: inherit;
@@ -68,7 +68,7 @@
   align-items: center;
   gap: var(--section-gap);
   color: var(--text-link);
-  font-size: 0.875rem;
+  font-size: var(--detail-size);
   padding-inline-start: var(--section-gap);
 }
 .payMaster .componentSwitches,
@@ -79,7 +79,7 @@
   gap: var(--section-gap);
 }
 .payMaster .componentSwitches label {
-  min-height: 44px;
+  min-height: max(var(--touch), var(--control));
 }
 .frame .payMaster .componentSwitches input {
   width: auto;
@@ -104,4 +104,24 @@
   .frame .payMaster .masterList a {
     max-width: 61vw;
   }
+}
+
+.frame .payMaster .masterTools {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.payMaster .masterTools label {
+  min-width: 0;
+  flex: 1;
+}
+.frame .payMaster .masterTools .chips {
+  margin: 0;
+  padding: 0;
+  flex: none;
+  max-width: 60%;
+}
+.frame .payMaster .masterTools .chips button {
+  flex: none;
 }

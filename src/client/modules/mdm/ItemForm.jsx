@@ -362,15 +362,17 @@ export default function ItemForm({ data, actor, t, go, row }) {
         else send(false);
       }}
     >
-      <div className="heading">
-        <h1>{t("New item")}</h1>
+      <header className="heading pageHeader">
+        <div className="pageTitle">
+          <h1>{t("New item")}</h1>
+        </div>
         <button
           type="button"
           onClick={() => go("/admin/items", "All", "", projectId)}
         >
           {t("Cancel")}
         </button>
-      </div>
+      </header>
       <div className="mdmProgress">
         <b>
           {part + 1} {t("of")} 4

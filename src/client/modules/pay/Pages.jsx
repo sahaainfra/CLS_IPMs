@@ -1,3 +1,4 @@
+import { PageHeader, HeaderActions } from "../../platform/workdesk/PageHeader";
 import { Warnings } from "./Bank";
 import { useState, useRef } from "react";
 import { pages, fields, formatField } from "../../../shared/payPages";
@@ -354,22 +355,28 @@ export default function Pages({ route, actor, go, scope }) {
         r.created_by === actor.userId));
   return (
     <div className="updates payBook" aria-busy={busy}>
-      <div className="band">
-        <h1>{t(def.label)}</h1>
-        {!form && data.editable.length > 0 && (
-          <button
-            className="primary"
-            onClick={() => {
-              show("");
-              edit("new");
-            }}
-          >
-            + {t("New record")}
-          </button>
-        )}
-      </div>
+      <PageHeader
+        t={t}
+        title={t(def.label)}
+        back={() => (form ? edit("") : go("/pay/home"))}
+        icon={
+          !form &&
+          data.editable.length > 0 && (
+            <button
+              aria-label={t("New record")}
+              className="primary"
+              onClick={() => {
+                show("");
+                edit("new");
+              }}
+            >
+              + <span className="nonphone">{t("New record")}</span>
+            </button>
+          )
+        }
+      />
       {k === "statutory" && (
-        <div className="tag">{t("Confirm with tax adviser")}</div>
+        <small className="taxNote">{t("Confirm with tax adviser")}</small>
       )}
       {msg && (
         <div className="panel resultNote" role="status">
@@ -398,7 +405,7 @@ export default function Pages({ route, actor, go, scope }) {
         />
       ) : (
         <>
-          <div className="band">
+          <div className="kitToolbar payToolbar">
             <form
               className="band"
               onSubmit={(e) => {
@@ -419,11 +426,13 @@ export default function Pages({ route, actor, go, scope }) {
               <button>{t("Search")}</button>
             </form>
             {!!rows.length && data.canDownload && (
-              <Download {...{ t, label: def.label, rows, scope }} />
+              <HeaderActions t={t} limit={0}>
+                <Download {...{ t, label: def.label, rows, scope }} />
+              </HeaderActions>
             )}
           </div>
           <div className="split">
-            <div className="panel stack">
+            <div className="panel stack payRegister">
               <b>
                 {t("Records")} · {rows.length}
               </b>
@@ -442,16 +451,13 @@ export default function Pages({ route, actor, go, scope }) {
                       {item.project_id} · {item.doc_no}
                     </span>
                     <b>{item.title}</b>
-                    {k === "statutory" && (
-                      <small>{t("Confirm with tax adviser")}</small>
-                    )}
                     <small>
                       {item.effective_on} · {t(state(item))}
                       {item.amount_paise != null &&
                         " · " + money(item.amount_paise)}
                     </small>
                   </button>
-                  {item.id === r.id && (
+                  {item.id === id && (
                     <div className="payInline">{detail()}</div>
                   )}
                 </div>

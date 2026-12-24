@@ -15,13 +15,13 @@
 }
 .hr .checks {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--section-gap);
   margin-top: var(--section-gap);
 }
 .hr .checks button {
   flex-direction: column;
   gap: 2px;
-  font-size: 0.8rem;
+  font-size: var(--detail-size);
 }
 .hr .checks button:disabled {
   opacity: 1;
@@ -38,9 +38,8 @@
 .hr .expiry {
   margin: var(--section-gap) 0;
 }
-.hr .peopleGrid .workRow,
 .hr .expiry .workRow {
-  padding: 8px 0;
+  padding: var(--section-gap) 0;
 }
 .hr .punch {
   max-width: 580px;
@@ -50,13 +49,13 @@
   gap: var(--section-gap);
 }
 .hr .punch h2 {
-  font-size: 1.6rem;
+  font-size: var(--title-size);
   margin: 0;
 }
 .hr .punch label {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: max(var(--touch), var(--control));
 }
 .frame .punch input[type="checkbox"] {
   width: 44px;
@@ -64,7 +63,7 @@
 }
 .hr .punchAction {
   width: 100%;
-  font-size: 1.1rem;
+  font-size: var(--section-size);
   min-height: var(--control);
 }
 .hr .matrix {
@@ -133,7 +132,7 @@
     position: static;
   }
   .hr .punch {
-    gap: 8px;
+    gap: var(--section-gap);
   }
   .hr .punch label,
   .hr .punch button {
@@ -143,7 +142,6 @@
 .staffPages .heading,
 .staffPages .hrGrid,
 .staffPages .fields,
-.staffPages .chips,
 .staffPages .columns {
   margin-block-end: var(--section-gap);
 }
@@ -151,13 +149,7 @@
   width: auto;
   max-width: 100%;
 }
-.staffPages .stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.staffPages .peopleGrid .workRow {
-  border: 0;
-}
+
 .staffPages .checks button,
 .staffPages .workRow,
 .staffPages .worklist .chips button,
@@ -190,19 +182,7 @@
 }
 .staffPages .recruitList .workRow {
   width: 100%;
-  min-width: 0;
-  padding: var(--panel-inset);
   border-radius: inherit;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--section-gap);
-}
-.staffPages .recruitList .workRow > span + span {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  text-align: start;
 }
 .staffPages .recruitList .status,
 .staffPages .recruitList .workRow > span {
@@ -221,7 +201,7 @@
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   align-items: center;
-  min-height: 44px;
+  min-height: max(var(--touch), var(--control));
   cursor: pointer;
   overflow-wrap: anywhere;
 }
@@ -229,7 +209,7 @@
   accent-color: var(--brand-primary);
   width: 44px;
   height: 44px;
-  min-width: 44px;
+  min-width: max(var(--touch), var(--control));
   margin: 0;
 }
 .staffPages .induction .primary {
@@ -247,7 +227,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .staffPages .punchResults {
-  margin-block: var(--section-gap);
+  margin: 0;
 }
 .staffPages .punchResults article {
   display: grid;
@@ -458,9 +438,7 @@
 .staffPages .entryDesk .peopleGrid {
   margin-bottom: var(--section-gap);
 }
-.staffPages .entryDesk .workRow {
-  padding: var(--panel-inset);
-}
+
 .staffPages .entryDesk .workRow > span:last-child {
   flex-shrink: 0;
   max-width: 48%;
@@ -486,6 +464,215 @@
   min-height: var(--control);
 }
 .staffPages .facts.staffFacts {
-  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.frame .pageHeader .addStaff{padding:0 var(--section-gap);margin:0}
+.frame .pageHeader .addStaff {
+  padding: 0 var(--section-gap);
+  margin: 0;
+}
+
+/* Keep list controls and the first row together, even when labels wrap. */
+.frame .register.staffPages {
+  row-gap: calc(var(--section-gap) * 0.5);
+}
+.staffPages .chips:empty {
+  display: none;
+}
+.staffPages .kitToolbar label {
+  min-width: 0;
+}
+.staffPages .kitToolbar label input {
+  max-width: 100%;
+}
+.staffPages .kitToolbar + .columns {
+  margin-top: 0;
+}
+.staffPages .peopleGrid:not(.identityCards) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--corner);
+}
+.staffPages .peopleGrid:not(.identityCards) > article {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  border-bottom: 1px solid var(--edge);
+}
+.staffPages .peopleGrid:not(.identityCards) > article:last-child {
+  border-bottom: none;
+}
+.frame .staffPages .peopleGrid .workRow small {
+  font-size: var(--detail-size);
+}
+.frame .staffPages .peopleGrid .workRow > span {
+  min-width: 0;
+}
+.staffPages :is(.chips, .leaveYear) label:has(input) {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.staffPages .leaveYear input {
+  width: 6em;
+}
+.staffPages .staffAvatar + .personName {
+  display: grid;
+  gap: 1px;
+}
+.staffPages .personName small {
+  white-space: normal;
+}
+.staffPages .personName b small {
+  margin-inline-start: var(--section-gap);
+}
+.staffPages .personName {
+  flex: 1;
+}
+@media (min-width: 1024px) {
+  .frame .staffPages .personName {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .frame .staffPages .entryDesk .entryForm,
+  .hr .staffPages .fields.vacancy,
+  .hr .staffPages .punchEntry {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+}
+
+.frame .content .staffPages > .chips,
+.frame
+  .content
+  .staffPages
+  :is(.entryDesk, .developmentDesk, .labourDesk, .leaveDesk, .requestDesk)
+  > .chips {
+  margin-block: 0;
+  padding-block: 0;
+}
+.frame .content .staffPages > .chips + :is(.peopleGrid, section) {
+  margin-block-start: calc(-1 * var(--section-gap) / 2);
+}
+.frame .content .staffPages .peopleGrid .workRow > span + span:not(.status) {
+  max-width: 100%;
+  display: grid;
+  justify-items: end;
+  justify-content: end;
+}
+.frame .content .staffPages .peopleGrid .workRow {
+  display: grid;
+  min-height: var(--list-height);
+  border: 0;
+  align-items: center;
+  line-height: 1.15;
+  padding-block: 2px;
+  font-size: var(--body-size);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+  padding-inline: var(--panel-inset);
+  gap: var(--section-gap);
+}
+.frame .content .staffPages .peopleGrid .workRow > .status {
+  justify-self: end;
+  max-width: 100%;
+}
+.frame .content .staffPages .directoryRows .workRow {
+  justify-content: start;
+  display: flex;
+}
+.frame .content .staffPages .punchResults article {
+  font-size: var(--detail-size);
+  min-height: var(--list-height);
+  gap: 1px var(--section-gap);
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: 2px;
+  align-content: center;
+}
+.punchPerson {
+  grid-column: 1/-1;
+  display: flex;
+  gap: var(--section-gap);
+  align-items: center;
+}
+.punchPerson b {
+  margin-inline-end: auto;
+  font-size: var(--body-size);
+}
+.punchResults article > div:nth-child(n + 4) {
+  grid-column: 1/-1;
+}
+.staffPages article:has(> .balanceRecord) {
+  padding: 0;
+}
+.staffPages .balanceRecord summary {
+  cursor: pointer;
+}
+.staffPages .balanceRecord dl,
+.staffDetail {
+  padding: var(--panel-inset);
+}
+.staffDetail[hidden] {
+  display: none;
+}
+.frame .staffPages .identityCards {
+  gap: 0;
+}
+.frame .staffPages .identityCards article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2px var(--section-gap);
+  font-size: var(--detail-size);
+  border-radius: 0;
+  min-height: var(--list-height);
+  padding-block: var(--section-gap);
+}
+.frame .staffPages .identityCards article > * {
+  margin: 0;
+}
+.frame .staffPages .identityCards h2 {
+  order: -1;
+  font-size: var(--body-size);
+}
+.frame .staffPages .labourDesk > p {
+  margin-block: 0;
+}
+.frame .content .staffPages .requestRows .workRow {
+  padding-block: 1px;
+  line-height: 1.1;
+}
+.frame .content .feedbackDesk {
+  display: grid;
+  gap: var(--section-gap);
+}
+.feedbackDesk > .peopleGrid {
+  grid-row: 1;
+}
+@media (min-width: 1024px) {
+  .feedbackDesk:has(.entryEditor) {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .feedbackDesk .entryEditor {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.staffPages .labourActions {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.staffPages .labourActions p {
+  font-size: var(--detail-size);
+  margin: 0;
+  line-height: 1.1;
+}
+.frame .staffPages .labourActions .chips {
+  margin: 0;
+  padding: 0;
+  flex: none;
+}

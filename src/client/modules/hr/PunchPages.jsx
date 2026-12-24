@@ -125,7 +125,7 @@ function Results({ rows, t, page }) {
             className="panel padBox"
             key={[r.project, r.id || r.person, label].join(":")}
           >
-            <div className="chips">
+            <div className="punchPerson">
               <b>{t(r.name)}</b>
               {r.inside === 0 && (
                 <span className="status Late">{t("Outside site")}</span>
@@ -166,7 +166,7 @@ function Results({ rows, t, page }) {
   );
 }
 export function PunchPages(props) {
-  const { page, route, go, data, query, change, save, t } = props;
+  const { page, route, go, data, query, save, t } = props;
   const site = data.projects[0];
   if (page <= 21) {
     const rows = data.rows.filter((r) => r.project === site.code);
@@ -198,41 +198,11 @@ export function PunchPages(props) {
   return (
     <>
       <div className="chips">
-        {page === 25 && (
-          <label>
-            {t("Attendance date")}{" "}
-            <input
-              type="date"
-              value={data.day}
-              onChange={(e) => change({ day: e.target.value })}
-            />
-          </label>
-        )}
-        {page === 24 && (
-          <label>
-            {t("Month")}{" "}
-            <input
-              type="month"
-              value={data.month}
-              onChange={(e) => change({ month: e.target.value })}
-            />
-          </label>
-        )}
-        {page >= 23 && (
-          <button
-            aria-pressed={!!query.group}
-            onClick={() => change({ group: query.group ? "" : "job" })}
-          >
-            {t("Group by designation")}
-          </button>
-        )}
         <strong>
           {number(data.total)} {t("records")}
         </strong>
+        {page === 23 && <small>{t("Latest recorded day per project")}</small>}
       </div>
-      {page === 23 && (
-        <p className="muted">{t("Latest recorded day per project")}</p>
-      )}
       {!data.total && <p>{t("No matching records")}</p>}
       {[...groups].map(([job, rows]) => (
         <section key={job}>

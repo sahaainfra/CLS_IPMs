@@ -113,14 +113,18 @@ export function Chat({
   }
   return (
     <div className="conversation">
-      <div className="chatTitle">
-        <button aria-label={t("Back")} onClick={() => go("/home")}>
+      <header className="chatTitle heading pageHeader">
+        <button
+          className="pageBack"
+          aria-label={t("Back")}
+          onClick={() => go("/home")}
+        >
           <ArrowLeft />
         </button>
         <span className="iconTile">
           <MessageSquare />
         </span>
-        <div>
+        <div className="pageTitle">
           {actor ? (
             <>
               <h2>
@@ -154,7 +158,7 @@ export function Chat({
             </>
           )}
         </div>
-      </div>
+      </header>
       <div className="thread">
         {!actor && (
           <>

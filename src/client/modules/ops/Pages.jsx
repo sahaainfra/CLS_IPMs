@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -42,10 +43,14 @@ function Home({ data, t, route }) {
   };
   return (
     <>
-      <div className="band">
-        <h1>{t("Super Admin")}</h1>
-        <small>{t("Company overview")}</small>
-      </div>
+      <PageHeader
+        t={t}
+        title={t("Super Admin")}
+        status={t("Company overview")}
+        back={() => {
+          location.hash = "/home";
+        }}
+      />
       <Overview {...{ data, config, route }} top />
       <div className="opsGrid">
         {data.groups.map((g) => {
@@ -257,7 +262,13 @@ function Requisitions(props) {
   const [chosen, set] = useState(route.id || data.rows[0]?.id);
   return (
     <>
-      <h1>{t("IT requisitions")}</h1>
+      <PageHeader
+        t={t}
+        title={t("IT requisitions")}
+        back={() => {
+          location.hash = "/home";
+        }}
+      />
       <div className={data.raise.length ? "split" : "stack"}>
         {data.raise.length > 0 && <Raise {...props} />}
         <section className="panel stack">
@@ -347,7 +358,13 @@ function Backups({ data: d, send, t, actor }) {
     : s.params[code.slice(11)];
   return (
     <>
-      <h1>{t("Backups")}</h1>
+      <PageHeader
+        t={t}
+        title={t("Backups")}
+        back={() => {
+          location.hash = "/home";
+        }}
+      />
       {d.warning && (
         <div className="panel warn">
           {t("Monthly backup needs verification")} · {d.warning}

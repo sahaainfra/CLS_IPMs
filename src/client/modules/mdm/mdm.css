@@ -26,7 +26,7 @@
   overflow-wrap: anywhere;
 }
 .mdmBook label {
-  font-size: 0.875rem;
+  font-size: var(--detail-size);
   font-weight: 600;
   gap: 4px;
 }
@@ -85,11 +85,11 @@
     gap: 4px;
   }
   .frame .mdmHome .stats button {
-    font-size: 0.77rem;
-    padding: 6px 3px;
+    font-size: var(--detail-size);
+    padding: calc(var(--section-gap) / 2);
   }
   .mdmHome .stats strong {
-    font-size: 1.1em;
+    font-size: var(--section-size);
   }
   .mdmHome .stats .chartKey {
     display: none;
@@ -209,7 +209,7 @@
   background: var(--brand-primary);
 }
 .mdmReceipt > strong {
-  font-size: 1.5rem;
+  font-size: var(--title-size);
   color: var(--brand-primary-text);
 }
 .mdmBook dd {
@@ -237,9 +237,9 @@
     display: none;
   }
   .mdmWizard .mdmActions button {
-    font-size: 0.875rem;
+    font-size: var(--detail-size);
   }
-  .mdmBook .heading {
+  .mdmBook .heading:not(.pageHeader) {
     flex-wrap: wrap;
   }
 }
@@ -333,7 +333,7 @@
 }
 .reportTiles strong {
   display: block;
-  font-size: 1.15rem;
+  font-size: var(--section-size);
 }
 .mdmReports progress {
   width: 100%;
@@ -359,7 +359,7 @@
   margin: 0;
 }
 .mdmBook .downloads button {
-  min-width: 44px;
+  min-width: max(var(--touch), var(--control));
   min-height: var(--control);
   display: flex;
   align-items: center;
@@ -368,7 +368,7 @@
 .mdmBook .taxRow span {
   display: grid;
   text-align: left;
-  gap: calc(var(--section-gap) / 2);
+  gap: 0;
   min-width: 0;
 }
 .mdmBook .oldRate {
@@ -410,15 +410,6 @@
   }
 }
 @media (max-width: 767px) {
-  .mdmBook .taxRow {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .mdmBook .taxRow span {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--section-gap);
-  }
   .mdmBook .registerRow > span {
     flex-basis: 100%;
   }
@@ -429,5 +420,81 @@
   .mdmBook .downloads button {
     flex: 1;
     justify-content: center;
+  }
+}
+
+.frame .mdmBook {
+  gap: calc(var(--section-gap) / 2);
+}
+.frame .mdmBook .mdmList {
+  gap: calc(var(--section-gap) / 2);
+}
+.mdmBook .taxNote {
+  margin: 0;
+  line-height: 1.15;
+}
+.mdmBook .pageHeader .mdmActions {
+  flex-wrap: nowrap;
+}
+.mdmBook .pageHeader .kitSheet .mdmActions {
+  display: grid;
+}
+.frame .mdmBook .workRow {
+  line-height: 1.15;
+  padding-block: 2px;
+}
+.frame .mdmBook .workRow > span {
+  gap: 1px;
+}
+.frame .mdmBook .taxRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  font-size: var(--body-size);
+}
+.frame .mdmBook .taxRow > span + span {
+  display: grid;
+  justify-content: end;
+  max-width: 100%;
+  text-align: end;
+}
+.frame .mdmBook .taxRow small {
+  font-size: var(--detail-size);
+}
+.frame .mdmBook .registerFilter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--section-gap);
+}
+.frame .mdmBook .registerFilter label {
+  font-size: var(--detail-size);
+  min-width: 0;
+  gap: 0;
+}
+.frame .mdmBook .registerFilter .mdmActions {
+  align-self: end;
+  flex-wrap: nowrap;
+}
+@media (max-width: 767px) {
+  .frame .mdmBook .registerFilter {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .frame .mdmBook .registerFilter label {
+    grid-column: span 2;
+  }
+  .frame .mdmBook .registerFilter label:has(input) {
+    grid-column: span 3;
+  }
+  .frame .mdmBook .registerFilter .mdmActions {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 1024px) {
+  .mdmBook .registerFilter label {
+    display: flex;
+    align-items: center;
+  }
+  .mdmBook .registerFilter label :is(input, select) {
+    flex: 1;
   }
 }

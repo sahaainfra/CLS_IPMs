@@ -168,13 +168,14 @@ export function Toolbar({
   filters = null,
   tabs = null,
   active = false,
+  filterSheet = false,
   t = (s) => s,
 }) {
   const phone = usePhone();
   return (
     <div className="kitToolbar">
       {search}
-      {phone ? (
+      {phone || filterSheet ? (
         <Sheet
           label={t("Filters")}
           close={t("Close")}
@@ -182,7 +183,7 @@ export function Toolbar({
           icon={<SlidersHorizontal size={18} />}
         >
           {filters}
-          {tabs}
+          {!filterSheet && tabs}
         </Sheet>
       ) : (
         <>
@@ -190,6 +191,7 @@ export function Toolbar({
           {tabs}
         </>
       )}
+      {filterSheet && tabs}
     </div>
   );
 }

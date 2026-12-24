@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { formatField } from "../../../shared/payPages";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -47,7 +48,13 @@ export default function Slips({ actor, scope }) {
   );
   return (
     <section className="updates payBook paySlips">
-      <h1>{t("My Payslips")}</h1>
+      <PageHeader
+        t={t}
+        title={t("My Payslips")}
+        back={() => {
+          location.hash = "/home?project=" + scope;
+        }}
+      />
       {data && (
         <label>
           {t("PDF language")}

@@ -23,12 +23,32 @@ test("HR routes everySize", async ({ page }) => {
       await page.goto(base + path);
       await expect(page.locator("h1")).toHaveText(label);
       await page.evaluate(() => document.fonts.ready);
-      for (const comfortable of [true,false]) {
-        await page.locator(".frame").evaluate((el,on)=>el.classList.toggle("comfortable",on),comfortable);
-        const controls=page.locator(".adminView :is(button,input:not([hidden]),select,summary)");
-        await checkTargets(controls,path);
-        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
-        expect.soft(await controls.evaluateAll(nodes=>nodes.filter(el=>el.offsetWidth && el.scrollWidth>el.clientWidth).map(el=>el.outerHTML.slice(0,100))),path).toEqual([]);
+      for (const comfortable of [true, false]) {
+        await page
+          .locator(".frame")
+          .evaluate(
+            (el, on) => el.classList.toggle("comfortable", on),
+            comfortable,
+          );
+        const controls = page.locator(
+          ".adminView :is(button,input:not([hidden]),select,summary)",
+        );
+        await checkTargets(controls, path);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(w);
+        expect
+          .soft(
+            await controls.evaluateAll((nodes) =>
+              nodes
+                .filter(
+                  (el) => el.offsetWidth && el.scrollWidth > el.clientWidth,
+                )
+                .map((el) => el.outerHTML.slice(0, 100)),
+            ),
+            path,
+          )
+          .toEqual([]);
       }
       if (process.env.HR_SHOTS && w !== 768)
         await page.screenshot({
@@ -345,6 +365,12 @@ test.describe("Live HR", () => {
     await open(53);
     await expect(root.locator("dd").nth(1)).toHaveText("3");
     await open(58);
+    await root
+      .locator(".developmentDesk article")
+      .filter({ hasText: "Update progress" })
+      .locator(".workRow")
+      .first()
+      .click();
     await click("Update progress");
     await fill({ achieved: "96.5" });
     await click("Save changes");
@@ -415,7 +441,10 @@ test.describe("Live HR", () => {
       root.getByRole("button", { name, exact: true }).click();
     const fill = (name, v) => root.locator("[name=" + name + "]").fill(v);
     await page.goto("/#/labour/workers?project=NH44-B");
+    const phone = page.viewportSize().width < 768;
+    if (phone) await click("Filters");
     await click("Missing ID");
+    if (phone) await page.keyboard.press("Escape");
     await expect(root).toContainText("4 people");
     await click("Register Worker");
     await fill("name", "New worker");
@@ -538,7 +567,13 @@ test.describe("Live HR", () => {
     await desk.getByText("Open draft").click();
     await expect(page.locator(".requestRecord")).toContainText("E2003");
     await page.goto("/#/leave/calendar?project=all");
-    await desk.locator("input[type=month]").fill("2025-01");
+    await page
+      .locator(".staffPages input[type=month]")
+      .waitFor({ state: "attached" });
+    const filters = page.locator(".staffPages .kitToolbar .sheetToggle");
+    if (await filters.isVisible()) await filters.click();
+    await page.locator(".staffPages input[type=month]").fill("2025-01");
+    if (await filters.isVisible()) await page.keyboard.press("Escape");
     await expect(desk).toContainText("No matching records");
     await page.goto("/#/leave/types?project=LVR-A");
     await desk.getByText("New leave type").click();
@@ -635,7 +670,11 @@ test.describe("Live HR", () => {
       .click();
     await expect(page.locator(".protocol")).toContainText("ATT-");
     await page.goto("/#/att/daily?project=LVR-A&q=E1003");
+    await expect(page.locator(".punchResults")).toBeVisible();
+    const filters = page.locator(".staffPages .kitToolbar .sheetToggle");
+    if (await filters.isVisible()) await filters.click();
     await page.locator(".staffPages input[type=date]").fill("2026-12-17");
+    if (await filters.isVisible()) await page.keyboard.press("Escape");
     await expect(page.locator(".punchResults")).toContainText("08:04");
   });
   test("period lock and reopen persist after confirmation", async ({
@@ -696,7 +735,8 @@ test.describe("Live HR", () => {
     ]) {
       if (name === "048-organisation") await projectSession(page, "admin.cls");
       await page.goto("/?width=" + w + "#" + path);
-      if(name==="049-workers") await page.locator(".directoryRows summary").first().click();
+      if (name === "049-workers")
+        await page.locator(".directoryRows .proofCount").first().click();
       await expect(page.locator(target).first()).toBeVisible();
       if (name === "048-employee")
         await expect(page.locator(".checks button")).toHaveCount(4);
@@ -722,9 +762,15 @@ test.describe("Live HR", () => {
         if (name === "049-expiry") {
           await capture("049-home");
           if (w < 768) await page.setViewportSize({ width: w, height: 1000 });
-          await page.locator(".expiry").evaluate((el) => el.scrollIntoView({ block: "center" }));
+          await page
+            .locator(".expiry")
+            .evaluate((el) => el.scrollIntoView({ block: "center" }));
           await capture(name);
-          if (w < 768) await page.setViewportSize({ width: w, height: w === 360 ? 740 : 844 });
+          if (w < 768)
+            await page.setViewportSize({
+              width: w,
+              height: w === 360 ? 740 : 844,
+            });
           continue;
         }
         if (name === "048-employee") {
@@ -1104,17 +1150,17 @@ test.describe("Live HR", () => {
     await projectSession(page, "suresh.k");
     await page.goto("/#/hr/employees?project=LVR-A");
     const phone = page.viewportSize().width < 768;
-    if(phone) await page.getByRole("button",{name:"Filters"}).click();
+    if (phone) await page.getByRole("button", { name: "Filters" }).click();
     await page.getByLabel("Designation", { exact: true }).selectOption("SE");
     await expect(page.locator(".peopleGrid article").first()).toContainText(
       "Site engineer",
     );
     await page.getByText("Group by designation").click();
-    if(phone) await page.keyboard.press("Escape");
+    if (phone) await page.keyboard.press("Escape");
     await expect(page.locator("section h2").first()).toHaveText(
       "Site engineer",
     );
-    await page.getByRole("button",{name:"Add staff",exact:true}).click();
+    await page.getByRole("button", { name: "Add staff", exact: true }).click();
     await expect(page.getByText(/No designation:/)).toBeVisible();
     await page.getByLabel("Full name").fill("Sample person");
     await page.locator("input[list]").fill("SE");

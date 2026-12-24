@@ -7,7 +7,7 @@
 }
 .ops .opsMetrics {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: 6px;
+  gap: var(--section-gap);
   align-items: stretch;
 }
 .opsMetrics button {
@@ -17,15 +17,15 @@
   text-align: left;
   display: grid;
   gap: 4px;
-  padding: 8px;
+  padding: var(--panel-inset);
   align-items: start;
 }
 .opsMetrics strong {
-  font-size: 1.25em;
+  font-size: var(--title-size);
   color: var(--text-link);
 }
 .opsMetrics .opsDetail {
-  font-size: 0.89em;
+  font-size: var(--detail-size);
 }
 .opsMetrics .warn strong {
   color: var(--error);
@@ -54,5 +54,5 @@
 }
 .ops h1 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--title-size);
 }

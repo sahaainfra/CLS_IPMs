@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { Pending, useMasterData } from "./Pending";
@@ -122,13 +123,15 @@ export default function Reports({ actor, scope, go, route }) {
   const update = (opts) => go(route.path, "All", "", scope, opts);
   return (
     <section className="mdmBook mdmReports">
-      <div className="heading">
-        <h1>{t("Item Master reports")}</h1>
-        <button onClick={() => go("/admin/items")}>{t("Item Master")}</button>
-      </div>
+      <PageHeader
+        t={t}
+        title={t("Item Master reports")}
+        back={() => go("/admin/items")}
+        parent={t("Item Master")}
+      />
       <form
         key={JSON.stringify(filters)}
-        className="panel padBox registerFilter"
+        className="kitToolbar registerFilter"
         onSubmit={(e) => {
           e.preventDefault();
           update(

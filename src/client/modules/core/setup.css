@@ -17,7 +17,7 @@
   overflow: clip;
 }
 .setupRegister .setupGroup h2 {
-  font-size: 0.82rem;
+  font-size: var(--detail-size);
   text-transform: none;
   letter-spacing: normal;
   color: var(--ink);
@@ -26,7 +26,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--section-gap);
 }
 .frame .setupRegister .workRow > .status {
   max-width: 8rem;
@@ -56,10 +56,14 @@
   color: var(--good);
   font-weight: 600;
 }
+.setupTools {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.setupTools input:only-child {
+  grid-column: 1/-1;
+}
 @media (min-width: 640px) {
-  .setupTools {
-    grid-template-columns: 1fr auto;
-  }
   .setupRegister .setupDetail .chips button {
     flex: none;
   }

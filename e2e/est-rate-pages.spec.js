@@ -8,14 +8,21 @@ everySize("Estimates rate pages", async (page, w) => {
   await projectSession(page, "lakshmi.k");
   const view = page.locator(".raPages");
   const tabs = page.locator(".raTabs");
-  const press = async (label) =>
-    tabs.getByRole("button", { name: label, exact: true }).click();
+  const press = async (label) => {
+    await expect(tabs).toBeAttached();
+    if (!(await tabs.isVisible()))
+      await page.locator(".pageHeader .sheetToggle").click();
+    await tabs.getByRole("button", { name: label, exact: true }).click();
+  };
   const review = async (name) => {
     await expect(tabs.locator("button")).toHaveCount(4);
     for (const comfortable of [true, false]) {
       await page
         .locator(".frame")
-        .evaluate((el, on) => el.classList.toggle("comfortable", on), comfortable);
+        .evaluate(
+          (el, on) => el.classList.toggle("comfortable", on),
+          comfortable,
+        );
       await noOverflow(page);
       await bigEnough(page);
       const clipped = await page
@@ -44,9 +51,16 @@ everySize("Estimates rate pages", async (page, w) => {
       expect(clipped, name).toEqual([]);
     }
     await page.evaluate(() => scrollTo(0, 0));
-    if ((process.env.EST_MODULE_SHOTS || process.env.RATE_SHOTS))
+    if (process.env.EST_MODULE_SHOTS || process.env.RATE_SHOTS)
       await page.screenshot({
-        path: (process.env.EST_MODULE_SHOTS ? "audit-reports/fresh-ui/09-est/109-admin-" : "audit-reports/fresh-ui/09-rates/") + name + "-" + w + ".png",
+        path:
+          (process.env.EST_MODULE_SHOTS
+            ? "audit-reports/fresh-ui/09-est/109-admin-"
+            : "audit-reports/fresh-ui/09-rates/") +
+          name +
+          "-" +
+          w +
+          ".png",
       });
   };
   await page.goto("/#/admin/rate-analyses?project=LVR-A");
@@ -79,12 +93,18 @@ everySize("Estimates rate pages", async (page, w) => {
   await expect(view.locator(".raResult")).toContainText("EST-0012");
   await expect(view.locator(".raResult")).toContainText("Up");
   await review("impact");
-  if ((process.env.EST_MODULE_SHOTS || process.env.RATE_SHOTS)) {
+  if (process.env.EST_MODULE_SHOTS || process.env.RATE_SHOTS) {
     await view
       .locator(".raResult")
       .evaluate((el) => el.scrollIntoView({ block: "start" }));
     await page.screenshot({
-      path: (process.env.EST_MODULE_SHOTS ? "audit-reports/fresh-ui/09-est/109-admin-" : "audit-reports/fresh-ui/09-rates/") + "changes-" + w + ".png",
+      path:
+        (process.env.EST_MODULE_SHOTS
+          ? "audit-reports/fresh-ui/09-est/109-admin-"
+          : "audit-reports/fresh-ui/09-rates/") +
+        "changes-" +
+        w +
+        ".png",
     });
   }
   await view.locator("[name=price]").fill("900");

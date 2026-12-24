@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
@@ -223,22 +224,26 @@ function Profile(props) {
   return (
     <>
       <div className="panel stack">
-        <div className="dayLine">
-          {photo?.startsWith("data:image/") ? (
-            <img alt="" className="badgeName" src={photo} />
-          ) : (
-            <strong className="badgeName">
-              {who?.name
-                .split(" ")
-                .map((x) => x[0])
-                .join("")
-                .slice(0, 2)}
-            </strong>
-          )}
-          <div>
-            <h1>{who?.name || t("My profile")}</h1>
-            {who?.designation} · {who?.department.join(" · ")}
-          </div>
+        <PageHeader
+          title={who?.name || t("My profile")}
+          t={t}
+          back={() => jump("/home", scope)}
+          icon={
+            photo?.startsWith("data:image/") ? (
+              <img alt="" className="badgeName" src={photo} />
+            ) : (
+              <strong className="badgeName">
+                {who?.name
+                  .split(" ")
+                  .map((x) => x[0])
+                  .join("")
+                  .slice(0, 2)}
+              </strong>
+            )
+          }
+        />
+        <div>
+          {who?.designation} · {who?.department.join(" · ")}
         </div>
         {self && props.layoutPicker}
         {!self && (
@@ -252,7 +257,9 @@ function Profile(props) {
               {t("Who I am")} · {who.posts.map((p) => p.project).join(", ")}
             </summary>
             {who.contact}
-            {who.access?.map(v=><div key={v}>{v}</div>)}
+            {who.access?.map((v) => (
+              <div key={v}>{v}</div>
+            ))}
             {who.posts.map((p) => (
               <div className="entry" key={p.project}>
                 {p.project} · {p.staff?.code} · {p.staff?.joined_on} ·{" "}
@@ -365,12 +372,14 @@ function Profile(props) {
     </>
   );
 }
-function Cover({ data: d, t, send, actor }) {
+function Cover({ data: d, t, send, actor, scope }) {
   return (
     <>
-      <h1>
-        {t("Leave cover")} · {d.day}
-      </h1>
+      <PageHeader
+        title={t("Leave cover") + " · " + d.day}
+        t={t}
+        back={() => jump("/hr/home", scope)}
+      />
       {d.absent.map((r) => (
         <form
           className="panel"
@@ -502,9 +511,11 @@ function Close({ data: d, t, send, route, scope }) {
   );
   return (
     <>
-      <div className="panel stack">
-        <div className="band">
-          <h1>{t("MIS close")}</h1>
+      <PageHeader
+        title={t("MIS close")}
+        t={t}
+        back={() => jump("/home", scope)}
+        icon={
           <input
             type="month"
             aria-label={t("Month close")}
@@ -514,7 +525,9 @@ function Close({ data: d, t, send, route, scope }) {
               e.target.value && jump("/mis-close", scope, "", e.target.value)
             }
           />
-        </div>
+        }
+      />
+      <div className="closeSummary">
         <b>
           {t(m.state)} · {t("Department")} {m.dept_due} · MIS {m.final_due}
         </b>
@@ -537,7 +550,7 @@ function Close({ data: d, t, send, route, scope }) {
           )}
         />
       </div>
-      <div className="split">
+      <div className="split closeList">
         <section className="panel stack">
           {Object.entries(groupBy(rows, (r) => r.project_id)).map(
             ([p, items]) => (

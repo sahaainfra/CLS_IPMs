@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { WorkRow } from "../../platform/workdesk/WorkList";
 import { useEffect, useState } from "react";
@@ -86,6 +87,7 @@ function Results({ part, actor, t, data, query, project, reload }) {
         t={t}
         data={data}
         heading={null}
+        standalone
         buttons={
           data.rows.length > 0 && (
             <DownloadButtons
@@ -204,16 +206,21 @@ export default function Part({ actor, project, part }) {
   const { data, error } = response?.id === id ? response : {};
   return (
     <div className="payPage">
-      <div className="payLine payTitle">
-        <h1>{t(part.label)}</h1>
-        {actor.permissions.includes("pay.run.view") && (
-          <a className="primary" href={"#/payroll/costs?project=" + project}>
-            {t("Payroll")}
-          </a>
-        )}
-      </div>
+      <PageHeader
+        t={t}
+        title={t(part.label)}
+        parent={actor.permissions.includes("pay.run.view") ? t("Payroll") : ""}
+        back={() => {
+          location.hash =
+            (actor.permissions.includes("pay.run.view")
+              ? "/payroll/costs"
+              : "/home") +
+            "?project=" +
+            project;
+        }}
+      />
       {part.slug !== "components" && (
-        <section className="panel payReportFields">
+        <section className="kitToolbar payReportFields">
           <label>
             {t("Month")}
             <input

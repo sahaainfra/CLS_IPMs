@@ -1,3 +1,4 @@
+import { PageHeader, Toolbar } from "../../platform/workdesk/PageHeader";
 import { useState, useEffect, useRef } from "react";
 import { api } from "../../platform/api/client";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
@@ -578,7 +579,16 @@ function Settings({ data, send, t, project }) {
     </details>
   );
 }
-export function WorkBoard({ data, actor, mode, choose, route, refresh, t }) {
+export function WorkBoard({
+  data,
+  actor,
+  mode,
+  choose,
+  route,
+  refresh,
+  t,
+  go,
+}) {
   const { rows, summary, options: o, projects, suggestions } = data;
   const [phone, size] = useState(innerWidth < 768);
   useEffect(() => {
@@ -714,106 +724,118 @@ export function WorkBoard({ data, actor, mode, choose, route, refresh, t }) {
   ];
   return (
     <div className="adminView personal">
-      <div className="heading">
-        <h1>{t("Agentic Work Management")}</h1>
-        <select
-          value={mode}
-          aria-label={t("Scope")}
-          onChange={(e) => choose(e.target.value)}
-        >
-          <option value="me">{t("My work")}</option>
-          {data.canTeam && <option value="team">{t("Team")}</option>}
-          {data.canProject && <option value="project">{t("Project")}</option>}
-        </select>
-      </div>
-      {o.today && (
-        <>
-          <KpiRow tiles={tiles.slice(0, 4)} follow={pick} t={t} />
-          <div className="panelHead">
-            <p>
-              {Object.entries(summary.units).map(([u, v]) => (
-                <span key={u}>
-                  {number(v.actual)} / {number(v.planned)} {u} ·{" "}
-                  {percent(v.actual, v.planned)}%{" "}
-                </span>
-              ))}{" "}
-              {money(summary.actualCost)} / {money(summary.plannedCost)}
-            </p>
-            <div className="chips">
-              {tiles.slice(4).map((k) => (
-                <button
-                  key={k.key}
-                  aria-pressed={tile === k.key}
-                  onClick={() => pick(k.key)}
-                >
-                  {t(k.labelKey)} {k.value}
-                </button>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-      {o.views && (
-        <div className="chips">
-          {viewOptions.map((v) => (
-            <button key={v} aria-pressed={view === v} onClick={() => show(v)}>
-              {t(v)}
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="workTools">
-        <input
-          type="search"
-          placeholder={t("Search work")}
-          aria-label={t("Search work")}
-          value={filters.search ?? ""}
-          onChange={(e) => filter({ ...filters, search: e.target.value })}
-        />
-        <details>
-          <summary>{t("Filters")}</summary>
-          <div className="workForm">
-            {[
-              "project",
-              "site",
-              "wbs",
-              "discipline",
-              "module",
-              "owner",
-              "due",
-            ].map((k) => (
-              <label key={k}>
-                {t(k)}
-                <select
-                  value={filters[k] ?? ""}
-                  onChange={(e) => filter({ ...filters, [k]: e.target.value })}
-                >
-                  <option value="">{t("All")}</option>
-                  {[...new Set(rows.map((r) => r[k]).filter(Boolean))].map(
-                    (v) => (
-                      <option key={v}>{v}</option>
-                    ),
-                  )}
-                </select>
-              </label>
-            ))}
-            <button onClick={() => filter({})}>{t("Clear")}</button>
-            {o.views && (
-              <button onClick={() => send("views", { filters, view })}>
-                {t("Save view")}
-              </button>
-            )}
-          </div>
-        </details>
-      </div>
-      {error && !selected && <p role="alert">{error}</p>}
-      <div
-        className={
-          "workLayout" + (view === "Board" && !selected ? " wideBoard" : "")
+      <PageHeader
+        title={t("Agentic Work Management")}
+        back={() => go("/work")}
+        t={t}
+      />
+      {o.today && <KpiRow tiles={tiles.slice(0, 4)} follow={pick} t={t} />}
+      <Toolbar
+        t={t}
+        filterSheet
+        active={Boolean(
+          stage ||
+          tile ||
+          mode !== "me" ||
+          Object.values(filters).some(Boolean),
+        )}
+        search={
+          <input
+            type="search"
+            placeholder={t("Search work")}
+            aria-label={t("Search work")}
+            value={filters.search ?? ""}
+            onChange={(e) => filter({ ...filters, search: e.target.value })}
+          />
         }
-      >
-        <div className="dailyGroups">
-          <div className="chips">
+        filters={
+          <>
+            <select
+              value={mode}
+              aria-label={t("Scope")}
+              onChange={(e) => choose(e.target.value)}
+            >
+              <option value="me">{t("My work")}</option>
+              {data.canTeam && <option value="team">{t("Team")}</option>}
+              {data.canProject && (
+                <option value="project">{t("Project")}</option>
+              )}
+            </select>
+            {o.today && (
+              <div className="panelHead">
+                <p>
+                  {Object.entries(summary.units).map(([u, v]) => (
+                    <span key={u}>
+                      {number(v.actual)} / {number(v.planned)} {u} ·{" "}
+                      {percent(v.actual, v.planned)}%{" "}
+                    </span>
+                  ))}{" "}
+                  {money(summary.actualCost)} / {money(summary.plannedCost)}
+                </p>
+                <div className="chips">
+                  {tiles.slice(4).map((k) => (
+                    <button
+                      key={k.key}
+                      aria-pressed={tile === k.key}
+                      onClick={() => pick(k.key)}
+                    >
+                      {t(k.labelKey)} {k.value}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="workForm">
+              {[
+                "project",
+                "site",
+                "wbs",
+                "discipline",
+                "module",
+                "owner",
+                "due",
+              ].map((k) => (
+                <label key={k}>
+                  {t(k)}
+                  <select
+                    value={filters[k] ?? ""}
+                    onChange={(e) =>
+                      filter({ ...filters, [k]: e.target.value })
+                    }
+                  >
+                    <option value="">{t("All")}</option>
+                    {[...new Set(rows.map((r) => r[k]).filter(Boolean))].map(
+                      (v) => (
+                        <option key={v}>{v}</option>
+                      ),
+                    )}
+                  </select>
+                </label>
+              ))}
+              <button onClick={() => filter({})}>{t("Clear")}</button>
+              {o.views && (
+                <button onClick={() => send("views", { filters, view })}>
+                  {t("Save view")}
+                </button>
+              )}
+            </div>
+          </>
+        }
+        tabs={
+          <div className="chips boardTabs">
+            {o.views && (
+              <>
+                {viewOptions.map((v) => (
+                  <button
+                    key={v}
+                    aria-pressed={view === v}
+                    onClick={() => show(v)}
+                  >
+                    {t(v)}
+                  </button>
+                ))}
+              </>
+            )}
             {["", ...stages].map((s) => (
               <button
                 key={s}
@@ -827,6 +849,15 @@ export function WorkBoard({ data, actor, mode, choose, route, refresh, t }) {
               </button>
             ))}
           </div>
+        }
+      />
+      {error && !selected && <p role="alert">{error}</p>}
+      <div
+        className={
+          "workLayout" + (view === "Board" && !selected ? " wideBoard" : "")
+        }
+      >
+        <div className="dailyGroups">
           {tile && (
             <button className="filterTag" onClick={() => focus("")}>
               {t(tiles.find((k) => k.key === tile).labelKey)} · {active.length}{" "}

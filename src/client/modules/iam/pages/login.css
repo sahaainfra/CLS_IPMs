@@ -62,7 +62,7 @@ p {
 button,
 a {
   justify-content: center;
-  min-height: 48px;
+  min-height:max(var(--touch),var(--control));
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -70,12 +70,12 @@ a {
   color: inherit;
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 6px 12px;
+  padding-inline:var(--panel-inset);
   text-decoration: none;
 }
 button:hover,
 a:hover {
-  background: var(--bg-hover);
+  background-color: var(--bg-hover);
 }
 button:disabled {
   color: var(--muted);
@@ -101,9 +101,7 @@ nav strong {
 .control,
 .pin,
 .digits span {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  height: 48px;
+  border-radius:var(--corner);
 }
 .control {
   margin-top: 4px;
@@ -125,13 +123,13 @@ input {
   min-width: 0;
   border: 0;
   outline: none;
-  height: 100%;
+  height:var(--auth-target);
 }
 .link {
   color: var(--text-link);
   border: none;
   padding: 0;
-  min-width: 48px;
+  min-width: max(var(--control),var(--touch));
 }
 .eye {
   background: transparent;
@@ -141,7 +139,7 @@ input {
   margin: -8px 0 -4px auto;
 }
 .check {
-  min-height: 48px;
+  min-height:max(var(--touch),var(--control));
   cursor: pointer;
 }
 input[type="checkbox"] {
@@ -160,18 +158,41 @@ form > button:not(.link) {
   color: var(--text-on-primary);
   font-weight: 700;
   border: 0;
-  min-height: 48px;
-  font-size: 1rem;
+  font-size:var(--input-size);
 }
-.credentials .control, .credentials .primary {min-height:52px;}
+/* Keep the existing credential hit areas and paint the kit control inside them. */
+article { --auth-target: 48px; }
+.credentials :is(.primary,.control) {--auth-target:52px;}
+.control, button, a, .digits span, .pin {
+  --paint:var(--control);
+  min-height:var(--auth-target);
+  position:relative;
+}
+button.primary {--paint:var(--main-action);}
+button:not(.link), a, .control, .digits span, .pin {
+  border:0;
+  border-block:calc((var(--auth-target) - var(--paint)) / 2) solid transparent;
+  padding-block:0;
+  background-clip:padding-box;
+}
+button:not(.link,.primary)::before, a::before, .control::before, .digits span::before, .pin::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  border:1px solid var(--line);
+  border-radius:var(--corner);
+  pointer-events:none;
+}
+.control {height:var(--auth-target);}
+.control input {flex:1;}
 .primary:hover {
-  background: var(--brand-primary-hover);
+  background-color: var(--brand-primary-hover);
 }
 .primary:active {
-  background: var(--brand-primary-pressed);
+  background-color: var(--brand-primary-pressed);
 }
 .primary:disabled {
-  background: var(--bg-hover);
+  background-color: var(--bg-hover);
 }
 nav {
   flex-wrap: wrap;
@@ -183,13 +204,13 @@ nav strong {
 }
 nav button {
   border-radius: 28px;
-  padding: 6px 14px;
+  padding-inline:var(--panel-inset);
 }
 [aria-pressed="true"],
 .badge,
 .notice,
 .codes {
-  background: var(--brand-primary-tint);
+  background-color: var(--brand-primary-tint);
   color: var(--text-link);
   border-color: currentColor;
 }
@@ -234,7 +255,7 @@ footer {
   place-items: center;
   font-size: 1.5rem;
   font-weight: bold;
-  height: 60px;
+  height:var(--auth-target);
 }
 .digits input {
   position: absolute;
@@ -255,8 +276,7 @@ footer {
   grid-template-columns: repeat(3, 1fr);
 }
 .pad button {
-  min-height: 64px;
-  font-size: 1.25rem;
+  font-size:var(--title-size);
 }
 .codes code {overflow-wrap:anywhere;}
 .codes {
@@ -285,7 +305,7 @@ small {
 }
 @media (min-width: 768px) {
   section {
-    background: var(--bg-hover);
+    background-color: var(--bg-hover);
     min-height: 100dvh;
     display: flex;
     padding: 16px;
@@ -308,7 +328,7 @@ small {
   aside {
     display: flex;
     flex-direction: column;
-    background: var(--brand-primary-tint);
+    background-color: var(--brand-primary-tint);
     padding: 4vw;
   }
   aside .productName {

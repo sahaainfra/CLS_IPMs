@@ -49,6 +49,7 @@ export function WorkList({
   dashboard = null,
   chipOptions = chips,
   toolbar = false,
+  renderTools = undefined,
   groupSummary = undefined,
   filtered = false,
   t = (key) => key,
@@ -128,7 +129,9 @@ export function WorkList({
   }
   return (
     <div className="panel worklist">
-      {toolbar ? (
+      {renderTools ? (
+        renderTools(tabs)
+      ) : toolbar ? (
         <Toolbar
           t={t}
           active={chip !== "All" || byName || !byProject}

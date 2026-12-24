@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { Pending } from "./Pending";
 import { Tree, CategoryFacts } from "./Categories";
 import { TaxTabs, TaxView } from "./Tax";
@@ -7,13 +8,7 @@ import { RevisionCompare } from "../../platform/workdesk/RevisionCompare";
 import { words as revisionText } from "../revisions/labels";
 import { FilePage } from "../files/FilePage";
 import { useEffect, useState } from "react";
-import {
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  Search,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import {
   categories,
   taxPages,
@@ -480,7 +475,13 @@ function Record({
     </article>
   );
 }
-export default function MasterPage({ route, go, actor, scope }) {
+export default function MasterPage({
+  route,
+  go,
+  actor,
+  scope,
+  rateTools = null,
+}) {
   const t = componentText(actor.language),
     alias = aliases.find(([, path]) => path === route.path),
     isNew = route.path.endsWith("/new"),
@@ -584,50 +585,60 @@ export default function MasterPage({ route, go, actor, scope }) {
       />
     );
   const detail = creating || selectedId;
+  const createLabel = t(
+    page.key === "items"
+      ? "New item"
+      : page.key === "partners"
+        ? "Partner Registration"
+        : "New",
+  );
   const total = data.total.toLocaleString("en-IN");
   return (
     <section className="mdmBook stack">
-      <div className="heading">
-        <h1>{t(alias ? alias[2] : page.label)}</h1>
-        {data.canCreate && !creating && !standalone && (
-          <button
-            className="primary"
-            onClick={() =>
-              ["items", "partners"].includes(page.key)
-                ? go(page.path + "/new", "All", "", route.project)
-                : open("", "new")
-            }
-          >
-            <Plus size={17} />
-            {t(
-              page.key === "items"
-                ? "New item"
-                : page.key === "partners"
-                  ? "Partner Registration"
-                  : "New",
-            )}
-          </button>
-        )}
-      </div>
-      {taxPages.includes(page.key) && (
-        <TaxTabs {...{ active: page.key, t, go }} />
-      )}
-      <div className="mdmActions">
-        <button onClick={() => go("/mdm/home")}>
-          <ArrowLeft size={16} />
-          {t("Item Master home")}
-        </button>
-        {page.key === "items" && !standalone && (
-          <button onClick={() => go("/admin/items/reports")}>
-            {t("Item Master reports")}
-          </button>
-        )}
-        {filter && (
-          <button onClick={() => open("", "", "")}>
-            {t(filters[filter][1])} ×
-          </button>
-        )}
-      </div>
+      <PageHeader
+        t={t}
+        title={t(alias ? alias[2] : page.label)}
+        back={() => go("/mdm/home")}
+        parent={t("Item Master home")}
+        icon={
+          data.canCreate &&
+          !creating &&
+          !standalone && (
+            <button
+              className="primary"
+              aria-label={createLabel}
+              onClick={() =>
+                ["items", "partners"].includes(page.key)
+                  ? go(page.path + "/new", "All", "", route.project)
+                  : open("", "new")
+              }
+            >
+              <Plus size={17} />
+              <span className="nonphone">{createLabel}</span>
+            </button>
+          )
+        }
+        secondary={
+          rateTools ||
+          (taxPages.includes(page.key) ? (
+            <TaxTabs {...{ active: page.key, t, go }} />
+          ) : (
+            page.key === "items" &&
+            !standalone && (
+              <button onClick={() => go("/admin/items/reports")}>
+                {t("Item Master reports")}
+              </button>
+            )
+          ))
+        }
+        more={
+          filter && (
+            <button onClick={() => open("", "", "")}>
+              {t(filters[filter][1])} ×
+            </button>
+          )
+        }
+      />
       {[
         "hsn-sac",
         "gst-rates",
@@ -635,7 +646,10 @@ export default function MasterPage({ route, go, actor, scope }) {
         "partners",
         "categories",
         "migration",
-      ].includes(page.key) && <p>{t("Confirm with tax adviser")}</p>}
+      ].includes(page.key) &&
+        (page.key !== "categories" || detail || search) && (
+          <small className="taxNote">{t("Confirm with tax adviser")}</small>
+        )}
       {failure && <p role="alert">{t(failure.message)}</p>}
       {page.key === "gst-rates" && !detail && (
         <TaxView {...{ actor, scope, t, open, go, revision }} />
@@ -646,7 +660,7 @@ export default function MasterPage({ route, go, actor, scope }) {
         {!creating && !standalone && (
           <div className="mdmList stack">
             <form
-              className="mdmSearch"
+              className="mdmSearch kitToolbar"
               onSubmit={(e) => {
                 e.preventDefault();
                 const term = String(
