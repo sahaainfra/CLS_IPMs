@@ -21,6 +21,36 @@ const budgetLine = (lines, wbsCode, item) =>
         (v) => v && v.toLowerCase() === item.toLowerCase(),
       ),
   );
+// The orders placed before the ERP, now that the ledger holds them.
+const openings = (g) =>
+  g.s.all(
+    `SELECT l.id,l.wbs_code,l.quantity_milli,l.taxable_paise,i.name,i.id AS item_id FROM proc_order_lines l
+     JOIN proc_orders o ON o.id=l.order_id JOIN mdm_items i ON i.id=l.item_id
+     WHERE l.company_id=? AND l.project_id=? AND o.type='OPENING' AND l.event_id IS NOT NULL AND l.deleted_at IS NULL AND o.deleted_at IS NULL`,
+    g.s.c,
+    g.projectId,
+  );
+// A programme kept a quantity aside for these orders. The ledger counts it
+// once they are imported, so only the rest stays aside.
+export function setAside(g, r) {
+  if (!r.reservedMilli) return r;
+  const orders = openings(g).filter(
+      (l) =>
+        l.wbs_code === r.wbsCode &&
+        [l.name, l.item_id].some(
+          (v) => v.toLowerCase() === r.item.toLowerCase(),
+        ),
+    ),
+    sum = (key) => orders.reduce((n, l) => n + l[key], 0),
+    covered = Math.min(r.reservedMilli, sum("quantity_milli"));
+  return covered
+    ? {
+        ...r,
+        reservedMilli: r.reservedMilli - covered,
+        coveredPaise: sum("taxable_paise"),
+      }
+    : r;
+}
 // What the sent and approved plans of each month take from the budget. The
 // budget gate knows orders and costs only, so an approved plan is counted here
 // until its orders reach the ledger. An order posted after the approval uses up
@@ -62,8 +92,11 @@ function planned(g, scheduleId, lines) {
       };
     })
     .sort((a, b) => a.month.localeCompare(b.month));
-  if (list.some((l) => l.approved))
+  if (list.some((l) => l.approved)) {
+    const before = new Set(openings(g).map((l) => l.id));
     for (const e of entries(g)) {
+      // An order placed before the ERP is not an order of these plans.
+      if (before.has(e.event_id)) continue;
       // A cost against an order moves the same quantity. It adds nothing new.
       if (e.consumes || !e.item || !e.quantity_milli) continue;
       const code = key(e.wbs_code, e.item);
@@ -75,6 +108,7 @@ function planned(g, scheduleId, lines) {
           left -= used;
         }
     }
+  }
   return (r, months) => {
     const others = list.filter(
       (l) =>
@@ -96,7 +130,8 @@ function planned(g, scheduleId, lines) {
   };
 }
 const none = { plannedMilli: 0, plannedPaise: 0, waitingMilli: 0 };
-function price(g, r, lines, record, others = none) {
+function price(g, asked, lines, record, others = none) {
+  const { coveredPaise, ...r } = setAside(g, asked);
   const line = budgetLine(lines, r.wbsCode, r.item);
   const rate = line?.rate_paise || 0;
   check(
