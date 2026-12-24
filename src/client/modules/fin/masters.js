@@ -1,9 +1,14 @@
 import {
   accountTypes,
   dimensions,
+  formKinds,
+  laws,
   recordStates,
   rules,
+  termEvents,
 } from "../../../shared/finance";
+import { cash } from "../../../shared/rupees";
+import { fullDate } from "./words";
 import { accountPath, financePages } from "../../../shared/financePages";
 // One entry for each master page: what the list shows, what the record shows
 // and what a change request asks for. The pages themselves are shared.
@@ -474,6 +479,324 @@ export const masters = {
       },
     ],
   },
+  tdsSections: {
+    api: "mdm/common/tds-sections",
+    kinds: ["TDS_SECTION"],
+    idKey: "code",
+    columns: [
+      "Section",
+      "Nature of payment",
+      "Individual or HUF",
+      "Others",
+      "Threshold",
+      "From",
+      "Status",
+    ],
+    title: (r) => r.code,
+    detail: (r, t) =>
+      [
+        t(r.nature),
+        percent(r.individualMilli) + " / " + percent(r.otherMilli),
+      ].join(" · "),
+    cells: (r, t) => [
+      t(r.nature),
+      percent(r.individualMilli),
+      percent(r.otherMilli),
+      money(r.thresholdPaise),
+      fullDate(r.effectiveFrom),
+    ],
+    facts: (r, t) => [
+      ["Section", r.section],
+      ["Nature of payment", t(r.nature)],
+      ["Law", t(laws[r.law])],
+      ["Individual or HUF", percent(r.individualMilli)],
+      ["Others", percent(r.otherMilli)],
+      ["Threshold", money(r.thresholdPaise)],
+      ["From", r.effectiveFrom, "date"],
+    ],
+    history: {
+      title: "Rates",
+      columns: ["From", "Individual or HUF", "Others"],
+      rows: (r) =>
+        r.history.map((h) => [
+          fullDate(h.effectiveFrom),
+          percent(h.individualMilli),
+          percent(h.otherMilli),
+        ]),
+    },
+    forms: [
+      {
+        key: "new",
+        label: "Propose TDS section",
+        fields: [
+          {
+            name: "code",
+            label: "Short code",
+            pattern: "[A-Z0-9][A-Z0-9\\-]{2,19}",
+            key: true,
+          },
+          ...sectionFields(),
+        ],
+        items: ({ code, ...values }) => [
+          { kind: "TDS_SECTION", key: code, values },
+        ],
+      },
+      {
+        key: "change",
+        label: "Change rate",
+        values: ({ history, code, label, waiting, ...values }) => values,
+        fields: [...sectionFields(), state],
+        items: (values, r) => [{ kind: "TDS_SECTION", key: r.code, values }],
+      },
+    ],
+  },
+  tdsForms: {
+    api: "mdm/common/tds-forms",
+    kinds: ["TDS_FORM"],
+    idKey: "code",
+    columns: ["Form", "Replaces form", "Type", "Used for", "From", "Status"],
+    title: (r, t) => t("Form") + " " + r.code,
+    detail: (r, t) =>
+      [t(r.name), r.oldCode && t("Replaces form") + " " + r.oldCode]
+        .filter(Boolean)
+        .join(" · "),
+    cells: (r, t) => [
+      r.oldCode || "—",
+      t(r.kindName),
+      t(r.name),
+      fullDate(r.effectiveFrom),
+    ],
+    facts: (r, t) => [
+      ["Used for", t(r.name)],
+      ["Type", t(r.kindName)],
+      ["Replaces form", r.oldCode || "—"],
+      ["From", r.effectiveFrom, "date"],
+    ],
+    forms: [
+      {
+        key: "new",
+        label: "Propose TDS form",
+        fields: [
+          {
+            name: "code",
+            label: "Form number",
+            pattern: "[A-Z0-9][A-Z0-9\\-]{1,19}",
+            key: true,
+          },
+          ...formFields(),
+        ],
+        items: ({ code, ...values }) => [
+          { kind: "TDS_FORM", key: code, values },
+        ],
+      },
+      {
+        key: "change",
+        label: "Change TDS form",
+        values: ({ name, kind, oldCode, effectiveFrom, state }) => ({
+          name,
+          kind,
+          oldCode,
+          effectiveFrom,
+          state,
+        }),
+        fields: [...formFields(), state],
+        items: (values, r) => [{ kind: "TDS_FORM", key: r.code, values }],
+      },
+    ],
+  },
+  currencies: {
+    api: "mdm/common/currencies",
+    kinds: ["CURRENCY", "EXCHANGE_RATE"],
+    idKey: "code",
+    columns: ["Currency", "Name", "Rate", "Rate of", "Status"],
+    title: (r) => r.code,
+    detail: (r, t) =>
+      r.base
+        ? t(r.name) + " · " + t("Base currency")
+        : [t(r.name), ...rateWords(r)].join(" · "),
+    cells: (r, t) => [
+      t(r.name),
+      ...(r.base
+        ? [t("Base currency"), "—"]
+        : r.rates.length
+          ? rateWords(r)
+          : ["—", "—"]),
+    ],
+    facts: (r, t) => [
+      ["Name", t(r.name)],
+      ["Base currency", t(r.base ? "Yes" : "No")],
+      ...(r.base
+        ? []
+        : [
+            ["Rate", rateWords(r)[0] ?? "—"],
+            ["Rate of", rateWords(r)[1] ?? "—"],
+          ]),
+    ],
+    history: {
+      title: "Rate history",
+      columns: ["Date", "Rate", "Source", "Status"],
+      rows: (r, t) => [
+        ...r.waitingRates.map((x) => [
+          fullDate(x.on),
+          cash(x.ratePaise),
+          x.source,
+          t("Waiting for approval") + " · " + x.reference,
+        ]),
+        ...r.rates.map((x) => [
+          fullDate(x.on),
+          cash(x.ratePaise),
+          x.source,
+          t("Approved"),
+        ]),
+      ],
+    },
+    forms: [
+      {
+        key: "new",
+        label: "Propose currency",
+        fields: [
+          {
+            name: "code",
+            label: "Currency",
+            pattern: "[A-Z]{3}",
+            maxLength: 3,
+            key: true,
+          },
+          { name: "name", label: "Name" },
+        ],
+        items: ({ code, ...values }) => [
+          { kind: "CURRENCY", key: code, values },
+        ],
+      },
+      {
+        key: "rate",
+        label: "Enter rate",
+        when: (r) => !r.base,
+        fields: [
+          { name: "on", label: "Date", type: "date" },
+          { name: "ratePaise", label: "Rate in rupees", type: "money" },
+          { name: "source", label: "Source" },
+        ],
+        items: ({ on, ...values }, r) => [
+          { kind: "EXCHANGE_RATE", key: r.code + " " + on, values },
+        ],
+      },
+      {
+        key: "change",
+        label: "Change currency",
+        values: ({ name, state }) => ({ name, state }),
+        fields: [{ name: "name", label: "Name" }, state],
+        items: (values, r) => [{ kind: "CURRENCY", key: r.code, values }],
+      },
+    ],
+  },
+  banks: {
+    api: "mdm/common/banks",
+    kinds: ["BANK"],
+    idKey: "ifsc",
+    search: "Search by IFSC or bank",
+    columns: ["Bank", "IFSC", "Branch", "City", "Status"],
+    title: (r) => r.bank,
+    detail: (r) => [r.ifsc, r.branch].join(" · "),
+    cells: (r) => [r.ifsc, r.branch, r.city],
+    facts: (r) => [
+      ["IFSC", r.ifsc],
+      ["Branch", r.branch],
+      ["City", r.city],
+    ],
+    forms: [
+      {
+        key: "new",
+        label: "Propose bank",
+        fields: [
+          {
+            name: "ifsc",
+            label: "IFSC",
+            pattern: "[A-Z]{4}0[A-Z0-9]{6}",
+            maxLength: 11,
+            key: true,
+          },
+          ...branchFields(),
+        ],
+        items: ({ ifsc, ...values }) => [{ kind: "BANK", key: ifsc, values }],
+      },
+      {
+        key: "change",
+        label: "Change bank",
+        values: ({ bank, branch, city, state }) => ({
+          bank,
+          branch,
+          city,
+          state,
+        }),
+        fields: [...branchFields(), state],
+        items: (values, r) => [{ kind: "BANK", key: r.ifsc, values }],
+      },
+    ],
+  },
+  terms: {
+    api: "mdm/common/payment-terms",
+    kinds: ["PAYMENT_TERM"],
+    idKey: "code",
+    columns: [
+      "Payment term",
+      "Days",
+      "Counted from",
+      "Advance",
+      "Retention",
+      "Status",
+    ],
+    title: (r, t) => t(r.name),
+    detail: (r, t) =>
+      [r.code, r.days != null && r.days + " " + t("days"), t(r.event)]
+        .filter(Boolean)
+        .join(" · "),
+    cells: (r, t) => [
+      r.days ?? "—",
+      t(r.event),
+      percent(r.advanceMilli),
+      percent(r.retentionMilli),
+    ],
+    facts: (r, t) => [
+      ["Short code", r.code],
+      ["Days", r.days ?? "—"],
+      ["Counted from", t(r.event)],
+      ["Advance", percent(r.advanceMilli)],
+      ["Retention", percent(r.retentionMilli)],
+    ],
+    forms: [
+      {
+        key: "new",
+        label: "Propose payment term",
+        fields: [
+          {
+            name: "code",
+            label: "Short code",
+            pattern: "[A-Z][A-Z0-9\\-]{1,19}",
+            key: true,
+          },
+          ...termFields(),
+        ],
+        items: ({ code, ...values }) => [
+          { kind: "PAYMENT_TERM", key: code, values },
+        ],
+      },
+      {
+        key: "change",
+        label: "Change payment term",
+        values: ({
+          name,
+          days,
+          fromEvent,
+          advanceMilli,
+          retentionMilli,
+          state,
+        }) => ({ name, days, fromEvent, advanceMilli, retentionMilli, state }),
+        fields: [...termFields(), state],
+        items: (values, r) => [{ kind: "PAYMENT_TERM", key: r.code, values }],
+      },
+    ],
+  },
 };
 export const pageOf = (path) =>
   financePages.find(
@@ -625,5 +948,67 @@ function ruleFields() {
       type: "select",
       options: (refs) => accountsOf(refs),
     },
+  ];
+}
+const money = (paise) => (paise == null ? "—" : cash(paise));
+// The latest approved rate of a currency and its day.
+function rateWords(r) {
+  const last = r.rates[0];
+  return last ? [cash(last.ratePaise), fullDate(last.on)] : [];
+}
+function sectionFields() {
+  return [
+    { name: "section", label: "Section", maxLength: 20 },
+    { name: "nature", label: "Nature of payment" },
+    {
+      name: "law",
+      label: "Law",
+      type: "select",
+      options: () => Object.entries(laws),
+      initial: "INCOME_TAX",
+    },
+    { name: "individualMilli", label: "Individual or HUF", type: "percent" },
+    { name: "otherMilli", label: "Others", type: "percent" },
+    {
+      name: "thresholdPaise",
+      label: "Threshold",
+      type: "money",
+      optional: true,
+    },
+    { name: "effectiveFrom", label: "From", type: "date" },
+  ];
+}
+function formFields() {
+  return [
+    { name: "name", label: "Used for" },
+    {
+      name: "kind",
+      label: "Type",
+      type: "select",
+      options: () => Object.entries(formKinds),
+    },
+    { name: "oldCode", label: "Replaces form", optional: true, maxLength: 60 },
+    { name: "effectiveFrom", label: "From", type: "date" },
+  ];
+}
+function branchFields() {
+  return [
+    { name: "bank", label: "Bank", maxLength: 100 },
+    { name: "branch", label: "Branch", maxLength: 100 },
+    { name: "city", label: "City", maxLength: 100 },
+  ];
+}
+function termFields() {
+  return [
+    { name: "name", label: "Name" },
+    { name: "days", label: "Days", type: "number", optional: true },
+    {
+      name: "fromEvent",
+      label: "Counted from",
+      type: "select",
+      options: () => Object.entries(termEvents),
+    },
+    { name: "advanceMilli", label: "Advance", type: "percent" },
+    { name: "retentionMilli", label: "Retention", type: "percent" },
   ];
 }

@@ -4,7 +4,7 @@ import { ApiState } from "../../platform/workdesk/ApiState";
 import { PageHeader, Toolbar } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
-import { dimensions, rules, setupPath } from "../../../shared/finance";
+import { coaView, dimensions, rules, setupPath } from "../../../shared/finance";
 import { RecordChanges } from "./Changes";
 import { ProposeForm } from "./ProposeForm";
 import { masters, pageOf } from "./masters";
@@ -36,11 +36,12 @@ export default function MasterPage({ actor, route, go, scope }) {
     { data: accounts } = useServerData(needs("accounts"), "fin/accounts"),
     { data: codes } = useServerData(needs("codes"), "fin/cost-codes");
   const refs = { list: data, accounts, codes, projects: data?.projects ?? [] };
-  const back = () => go(page.path, "All", "", scope);
+  const back = () => go(page.path, "All", "", scope),
+    home = () => go(actor.permissions.includes(coaView) ? setupPath : "/");
   if (error)
     return (
       <>
-        <PageHeader t={t} title={t(page.label)} back={() => go(setupPath)} />
+        <PageHeader t={t} title={t(page.label)} back={home} />
         <ApiState error={error} t={t} />
         <button onClick={() => refresh((n) => n + 1)}>{t("Try again")}</button>
       </>
@@ -53,7 +54,7 @@ export default function MasterPage({ actor, route, go, scope }) {
     );
   const form = data.canPropose && config.forms.find((f) => f.key === route.q),
     row = route.id && data.rows.find((r) => r[config.idKey] === route.id);
-  const props = { actor, t, config, page, refs, data, scope, go, back };
+  const props = { home, actor, t, config, page, refs, data, scope, go, back };
   if (form && (form.key === "new" || row))
     return (
       <div className="finMaster">
@@ -71,9 +72,13 @@ export default function MasterPage({ actor, route, go, scope }) {
           {...{ form, row, refs, t }}
           cancel={back}
           done={(change, key) =>
-            go(config.recordPath ?? page.path, "All", key, scope, {
-              q: "sent",
-            })
+            go(
+              config.recordPath ?? page.path,
+              "All",
+              row ? row[config.idKey] : key,
+              scope,
+              { q: "sent" },
+            )
           }
         />
       </div>
@@ -95,7 +100,7 @@ export default function MasterPage({ actor, route, go, scope }) {
     );
   return <List {...props} />;
 }
-function List({ t, config, page, refs, data, scope, go }) {
+function List({ home, t, config, page, refs, data, scope, go }) {
   const [query, search] = useState(""),
     [waiting, only] = useState(false);
   const words = query.trim().toLowerCase();
@@ -127,7 +132,7 @@ function List({ t, config, page, refs, data, scope, go }) {
         t={t}
         title={t(page.label)}
         parent={t("Finance set-up")}
-        back={() => go(setupPath)}
+        back={home}
         primary={propose}
         phoneAction
       />
@@ -139,8 +144,8 @@ function List({ t, config, page, refs, data, scope, go }) {
             type="search"
             value={query}
             maxLength={80}
-            aria-label={t("Search by code or name")}
-            placeholder={t("Search by code or name")}
+            aria-label={t(config.search ?? "Search by code or name")}
+            placeholder={t(config.search ?? "Search by code or name")}
             onChange={(e) => search(e.target.value)}
           />
         }
@@ -188,14 +193,15 @@ function Record(props) {
     config.record + row[config.idKey],
   );
   const { data: changes } = useServerData(
-    true,
+    actor.permissions.includes(coaView),
     "fin/changes",
     "",
     { key: row[config.idKey] },
     String(version),
     true,
   );
-  const shown = { ...row, ...own };
+  const shown = { ...row, ...own },
+    reference = row.waiting?.reference ?? row.waitingRates?.at(-1)?.reference;
   const history = changes?.rows.filter((c) =>
     c.items.some((i) => config.kinds.includes(i.kind)),
   );
@@ -203,7 +209,7 @@ function Record(props) {
     data.canPropose &&
     !row.waiting &&
     config.forms
-      .filter((f) => f.key !== "new")
+      .filter((f) => f.key !== "new" && (f.when?.(row) ?? true))
       .map((f, i) => (
         <button
           key={f.key}
@@ -233,9 +239,9 @@ function Record(props) {
         secondary={buttons && buttons[1]}
         phoneAction
       />
-      {sent && row.waiting && (
+      {sent && reference && (
         <p role="status" className="panel padBox finSent">
-          {t("Sent for approval")} · {row.waiting.reference}
+          {t("Sent for approval")} · {reference}
         </p>
       )}
       <section className="panel padBox">
@@ -248,7 +254,15 @@ function Record(props) {
           ))}
         </dl>
         {row.dimensions && <Dimensions row={row} t={t} />}
+        {data.note && <p className="muted">{t(data.note)}</p>}
       </section>
+      {config.history && (
+        <History
+          title={t(config.history.title)}
+          columns={config.history.columns.map(t)}
+          rows={config.history.rows(row, t)}
+        />
+      )}
       <RecordChanges
         rows={history}
         t={t}
@@ -275,5 +289,35 @@ function Dimensions({ row, t }) {
         })}
       </dl>
     </>
+  );
+}
+function History({ title, columns, rows }) {
+  if (!rows.length) return null;
+  return (
+    <section className="panel padBox">
+      <h2>{title}</h2>
+      <div className="finRates">
+        <table>
+          <thead>
+            <tr>
+              {columns.map((c) => (
+                <th key={c} scope="col">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((cells) => (
+              <tr key={cells.join()}>
+                {cells.map((cell, i) => (
+                  <td key={columns[i]}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

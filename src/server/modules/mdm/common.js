@@ -1,8 +1,6 @@
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
-import { today } from "../updates/store.js";
-import { finScope } from "../fin/access.js";
-import { termEvents } from "../../../shared/finance.js";
+import { formKinds, termEvents } from "../../../shared/finance.js";
 // Common masters: TDS sections, currencies with their rates, banks and payment
 // terms. Each kind says how a record is read, checked and written. Only an
 // approved change request, or the first set-up of a company, writes one.
@@ -266,76 +264,42 @@ export const commonKinds = {
       );
     },
   },
+  TDS_FORM: {
+    flag: "ff.mdm.p16608",
+    right,
+    table: "mdm_tds_forms",
+    read(s, code) {
+      const r = byCode(s, "mdm_tds_forms", code);
+      return (
+        r && {
+          name: r.name,
+          kind: r.kind,
+          oldCode: r.old_code,
+          effectiveFrom: r.effective_from,
+          state: r.state,
+        }
+      );
+    },
+    write(s, code, v) {
+      only(v, ["name", "kind", "oldCode", "effectiveFrom", "state"]);
+      check(/^[A-Z0-9][A-Z0-9-]{1,19}$/.test(code), 422, "Check the code");
+      check(
+        Object.hasOwn(formKinds, v.kind) && date(v.effectiveFrom),
+        422,
+        "Check the type of form and the date",
+      );
+      s.save(
+        "mdm_tds_forms",
+        {
+          code,
+          name: text(v.name),
+          kind: v.kind,
+          old_code: v.oldCode ? text(v.oldCode, 60) : "",
+          effective_from: v.effectiveFrom,
+          state: state(v.state),
+        },
+        byCode(s, "mdm_tds_forms", code),
+      );
+    },
+  },
 };
-const rows = (s, table, order = "code") =>
-  s.all(
-    "SELECT * FROM " +
-      table +
-      " WHERE company_id=? AND deleted_at IS NULL ORDER BY " +
-      order,
-    s.c,
-  );
-const list = (deps, a) => finScope(deps, a, "mdm.record.view", flag);
-export const tdsSections = (deps, a) => {
-  const s = list(deps, a),
-    day = today(deps),
-    all = rows(s, "mdm_tds_sections", "law DESC,code,effective_from DESC");
-  return {
-    note: "Confirm with the tax adviser",
-    rows: all.map((r) => ({
-      code: r.code,
-      section: r.section,
-      nature: r.nature,
-      law: r.law,
-      individualMilli: r.individual_milli,
-      otherMilli: r.other_milli,
-      thresholdPaise: r.threshold_paise,
-      effectiveFrom: r.effective_from,
-      state: r.state,
-      current:
-        all.find((x) => x.code === r.code && x.effective_from <= day) === r,
-    })),
-  };
-};
-export const currencies = (deps, a) => {
-  const s = list(deps, a),
-    rates = rows(s, "mdm_exchange_rates", "rate_on DESC");
-  return {
-    rows: rows(s, "mdm_currencies", "is_base DESC,code DESC").map((c) => ({
-      code: c.code,
-      name: c.name,
-      base: !!c.is_base,
-      state: c.state,
-      rates: rates
-        .filter((r) => r.currency_id === c.id)
-        .map((r) => ({
-          on: r.rate_on,
-          ratePaise: r.rate_paise,
-          source: r.source,
-        })),
-    })),
-  };
-};
-export const banks = (deps, a) => ({
-  rows: rows(list(deps, a), "mdm_banks", "bank,branch").map((r) => ({
-    ifsc: r.ifsc,
-    bank: r.bank,
-    branch: r.branch,
-    city: r.city,
-    state: r.state,
-  })),
-});
-export const paymentTerms = (deps, a) => ({
-  rows: rows(list(deps, a), "mdm_payment_terms", "created_at,code").map(
-    (r) => ({
-      code: r.code,
-      name: r.name,
-      days: r.days,
-      fromEvent: r.from_event,
-      event: termEvents[r.from_event],
-      advanceMilli: r.advance_milli,
-      retentionMilli: r.retention_milli,
-      state: r.state,
-    }),
-  ),
-});

@@ -46,6 +46,35 @@ const opening = [
   tds("GST-TDS", "GST TDS", "Deducted by government clients", 2000, 2000, {
     law: "GST",
   }),
+  // Form numbers of the Income-tax Rules, 2026, for the tax adviser to confirm.
+  ...[
+    ["130", "16", "Salary certificate", "CERTIFICATE"],
+    ["131", "16A", "Certificate for payments other than salary", "CERTIFICATE"],
+    ["138", "24Q", "Quarterly statement for salaries", "STATEMENT"],
+    [
+      "140",
+      "26Q",
+      "Quarterly statement for payments to residents",
+      "STATEMENT",
+    ],
+    [
+      "144",
+      "27Q",
+      "Quarterly statement for payments to non-residents",
+      "STATEMENT",
+    ],
+    ["143", "27EQ", "Quarterly statement of tax collected", "STATEMENT"],
+    [
+      "141",
+      "26QB, 26QC, 26QD, 26QE",
+      "Challan and statement for single payments",
+      "CHALLAN",
+    ],
+  ].map(([code, oldCode, name, kind]) => [
+    "TDS_FORM",
+    code,
+    { name, kind, oldCode, effectiveFrom: "2026-04-01" },
+  ]),
   ["CURRENCY", "INR", { name: "Indian rupee", base: true }],
   ["CURRENCY", "USD", { name: "US dollar" }],
   ["CURRENCY", "EUR", { name: "Euro" }],

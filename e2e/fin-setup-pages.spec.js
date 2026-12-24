@@ -86,3 +86,51 @@ everySize(
   },
   420000,
 );
+const common = [
+  ["tds-sections", "TDS/TCS Sections", ["194Q", "194J-PROF", "GST-TDS"]],
+  ["tds-forms", "TDS Forms", ["Form 140", "26Q"]],
+  ["currencies", "Currencies and Exchange Rates", ["₹84.62", "₹88.10"]],
+  ["banks", "Banks and IFSC", ["HDFC0DEMO01"]],
+  ["payment-terms", "Payment and Delivery Terms", ["Client RA bill 30 days"]],
+];
+everySize(
+  "Common finance masters",
+  async (page, w) => {
+    // The Master Data Steward reads these masters and proposes nothing here.
+    await projectSession(page, "padma.l");
+    const m = page.locator(root);
+    for (const [path, title, words] of common) {
+      await page.goto("/#/admin/master-data/common/" + path);
+      await expect(m.locator("h1")).toHaveText(title);
+      for (const word of words)
+        await expect(m.locator(".treeTable")).toContainText(word);
+      await expect(m.getByRole("button", { name: /^Propose/ })).toHaveCount(0);
+      const row = await m.locator(".treeRow").first().boundingBox();
+      expect(row.height, path).toBeLessThan(90);
+      await review(page, w, path, root);
+    }
+    await page.goto("/#/admin/master-data/common/banks");
+    await m.getByRole("searchbox").fill("SBIN0");
+    await expect(m.locator(".treeRow")).toHaveCount(1);
+    await page.goto("/#/admin/master-data/common/currencies?id=USD");
+    await expect(m.locator(".finRates")).toContainText("18 Dec 2026");
+    await review(page, w, "currency", root);
+    await inTelugu(page);
+    await page.goto("/#/admin/master-data/common/payment-terms");
+    await page.reload();
+    await expect(m.locator("h1")).toHaveText("చెల్లింపు, సరఫరా షరతులు");
+    await review(page, w, "terms-telugu", root);
+    await page.unroute("**/api/v1/auth/me");
+    await projectSession(page, "sridhar.v");
+    await page.goto("/#/admin/financial-years?project=LVR-A");
+    const years = page.locator(".setupRegister");
+    for (const year of ["FY 2024-25", "FY 2025-26", "1 Apr 2026"])
+      await expect(years).toContainText(year);
+    await review(page, w, "financial-years", ".setupRegister");
+    await projectSession(page, "kiran.j");
+    await page.goto("/#/admin/master-data/common/banks");
+    await expect(page.getByRole("alert").first()).toBeVisible();
+    await expect(m).toHaveCount(0);
+  },
+  420000,
+);

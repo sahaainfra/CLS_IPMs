@@ -197,3 +197,24 @@
   padding: 8px;
   width: 100%;
 }
+.finRates {
+  overflow-x: auto;
+}
+.finRates table {
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+}
+.finRates :is(th, td) {
+  overflow-wrap: normal;
+  word-break: normal;
+  border-top: 1px solid var(--edge);
+  font-size: var(--detail-size);
+  padding: 6px 12px 6px 0;
+  text-align: left;
+  vertical-align: top;
+}
+/* A title on two lines keeps clear of the touch area of the search below. */
+.finMaster .pageHeader {
+  padding-bottom: 4px;
+}

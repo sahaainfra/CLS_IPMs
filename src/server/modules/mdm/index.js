@@ -16,6 +16,7 @@ export const mdm = {
     "mdm_tax_terms",
     "mdm_item_specs",
     "mdm_tds_sections",
+    "mdm_tds_forms",
     "mdm_currencies",
     "mdm_exchange_rates",
     "mdm_banks",

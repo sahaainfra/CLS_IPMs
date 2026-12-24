@@ -5,13 +5,20 @@ import { ApiState } from "../../platform/workdesk/ApiState";
 import { Status } from "../../platform/workdesk/WorkList";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { CompanySettings } from "./CompanySettings";
+import { fullDate } from "../fin/words";
 import "./setup.css";
 
 function recordTitle(r, t) {
+  if (r.kind === "year") return "FY " + r.title;
   if (r.kind !== "parameter") return t(r.title);
   const title = r.title.replaceAll("_", " ");
   return t(title[0].toUpperCase() + title.slice(1));
 }
+// The dates of a year read as 1 Apr 2026.
+const recordNote = (r) =>
+  r.kind === "year"
+    ? r.meta.replace(/\d{4}-\d\d-\d\d/g, (d) => fullDate(d))
+    : r.meta;
 const actions = {
   "financial-years": "New financial year",
   numbering: "New number series",
@@ -343,7 +350,7 @@ export default function SetupPage({ route, go, person, t, language }) {
                       >
                         <span>
                           <b>{recordTitle(r, t)}</b>
-                          <span className="muted">{r.meta}</span>
+                          <span className="muted">{recordNote(r)}</span>
                         </span>
                         <Status
                           row={{
@@ -360,7 +367,7 @@ export default function SetupPage({ route, go, person, t, language }) {
                             {recordTitle(r, t)} · {t(r.label)}
                           </strong>
                           <p>
-                            {p.name} · {r.meta}
+                            {p.name} · {recordNote(r)}
                           </p>
                           {r.owner && (
                             <p>

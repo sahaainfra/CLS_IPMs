@@ -16,7 +16,13 @@ import {
   listPostingRules,
   readBankAccount,
 } from "./service.js";
-import { banks, currencies, paymentTerms, tdsSections } from "../mdm/common.js";
+import {
+  banks,
+  currencies,
+  paymentTerms,
+  tdsForms,
+  tdsSections,
+} from "../mdm/commonLists.js";
 export const financeRoutes = [
   ["get", "/fin/home", (d, a, r) => financeHome(d, a, r.query.projectId)],
   ["get", "/fin/accounts", (d, a) => listAccounts(d, a)],
@@ -49,6 +55,7 @@ export const financeRoutes = [
     (d, a, r, key) => withdrawChange(d, a, r.params.id, r.body, key),
   ],
   ["get", "/mdm/common/tds-sections", (d, a) => tdsSections(d, a)],
+  ["get", "/mdm/common/tds-forms", (d, a) => tdsForms(d, a)],
   ["get", "/mdm/common/currencies", (d, a) => currencies(d, a)],
   ["get", "/mdm/common/banks", (d, a) => banks(d, a)],
   ["get", "/mdm/common/payment-terms", (d, a) => paymentTerms(d, a)],
