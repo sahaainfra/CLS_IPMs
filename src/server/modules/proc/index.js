@@ -1,10 +1,7 @@
 import { replay } from "../../platform/http/idempotency.js";
 import { openingType } from "../../../shared/procurement.js";
-import {
-  importOpening,
-  listOpening,
-  openingResolver,
-} from "./openingOrders.js";
+import { openingResolver } from "./openingOrders.js";
+import { procRoutes } from "./routes.js";
 export const withProc = (deps) => ({
   ...deps,
   workflowResolvers: {
@@ -35,29 +32,17 @@ export const proc = {
     "followups",
   ].map((t) => "proc_" + t),
   mount(api, deps) {
-    const fresh = (res) => res.set("Cache-Control", "no-store");
-    api.get("/proc/opening-orders", (req, res) =>
-      fresh(res).json({
-        data: listOpening(deps, req.actor, req.query.projectId),
-      }),
-    );
-    api.post("/proc/opening-orders/import", (req, res) => {
-      fresh(res);
-      // The check of a file saves nothing, so it needs no request key.
-      if (req.body?.dryRun === true)
-        return res.json({ data: importOpening(deps, req.actor, req.body) });
-      const { status, body } = replay(deps, req, () => ({
-        status: 202,
-        body: {
-          data: importOpening(
-            deps,
-            req.actor,
-            req.body,
-            req.get("Idempotency-Key"),
-          ),
-        },
-      }));
-      return res.status(status).json(body);
-    });
+    for (const [method, path, , answer, created = 200] of procRoutes)
+      api[method](path, (req, res) => {
+        res.set("Cache-Control", "no-store");
+        // A read, and the check of a file, save nothing and need no key.
+        if (method === "get" || req.body?.dryRun === true)
+          return res.json({ data: answer(deps, req) });
+        const { status, body } = replay(deps, req, () => ({
+          status: created,
+          body: { data: answer(deps, req, req.get("Idempotency-Key")) },
+        }));
+        return res.status(status).json(body);
+      });
   },
 };

@@ -133,12 +133,14 @@ export default function OpeningOrders({ actor, route, go, scope }) {
           status={t(order.label)}
         />
         <Order {...{ order, t }} />
-        <ApprovalProtocol
-          docType={openingType}
-          docId={order.id}
-          language={actor.language}
-          onChange={() => refresh((n) => n + 1)}
-        />
+        <section className="panel padBox">
+          <ApprovalProtocol
+            docType={openingType}
+            docId={order.id}
+            language={actor.language}
+            onChange={() => refresh((n) => n + 1)}
+          />
+        </section>
       </div>
     );
   return (
