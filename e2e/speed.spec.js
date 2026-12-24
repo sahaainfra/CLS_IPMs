@@ -81,7 +81,8 @@ test("long lists open page by page and a backup shows Running, then its result",
 
   await projectSession(page, "ramesh.p", code);
   await page.goto("/#/work?chip=Done");
-  await expect(page.getByRole("button", { name: /^Done \d{3}/ })).toBeVisible();
+  // The count covers every finished item, not only the 200 sent to the list.
+  await expect(page.getByText(/^Done \d{3}$/)).toBeVisible();
   await expect(page.locator(".wfItem")).toHaveCount(25);
   await noOverflow(page);
   await shot("work-done");

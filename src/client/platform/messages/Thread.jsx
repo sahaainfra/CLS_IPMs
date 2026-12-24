@@ -33,7 +33,9 @@ export function useThread(project) {
           }));
         })
         .catch(() => {
-          if (current === id) set({ error: true });
+          if (current !== id) return;
+          last = "";
+          set({ error: true });
         });
     }
     all();
