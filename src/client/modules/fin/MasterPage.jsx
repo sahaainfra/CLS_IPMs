@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
-import { PageHeader, Toolbar } from "../../platform/workdesk/PageHeader";
+import {
+  PageHeader,
+  Toolbar,
+  usePhone,
+} from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { coaView, dimensions, rules, setupPath } from "../../../shared/finance";
@@ -83,6 +87,18 @@ export default function MasterPage({ actor, route, go, scope }) {
         />
       </div>
     );
+  if (route.q === "import" && data.canPropose && config.Import)
+    return (
+      <div className="finMaster">
+        <PageHeader
+          t={t}
+          title={t("Import accounts")}
+          parent={t(page.label)}
+          back={back}
+        />
+        <config.Import t={t} go={go} back={back} />
+      </div>
+    );
   if (route.id)
     return row ? (
       <Record
@@ -101,6 +117,7 @@ export default function MasterPage({ actor, route, go, scope }) {
   return <List {...props} />;
 }
 function List({ home, t, config, page, refs, data, scope, go }) {
+  const phone = usePhone();
   const [query, search] = useState(""),
     [waiting, only] = useState(false);
   const words = query.trim().toLowerCase();
@@ -126,6 +143,11 @@ function List({ home, t, config, page, refs, data, scope, go }) {
         {t(create.label)}
       </button>
     );
+  const load = data.canPropose && config.Import && (
+    <button onClick={() => go(page.path, "All", "", scope, { q: "import" })}>
+      {t("Import")}
+    </button>
+  );
   return (
     <div className="finMaster">
       <PageHeader
@@ -134,6 +156,7 @@ function List({ home, t, config, page, refs, data, scope, go }) {
         parent={t("Finance set-up")}
         back={home}
         primary={propose}
+        secondary={phone ? null : load}
         phoneAction
       />
       <Toolbar
@@ -181,13 +204,17 @@ function List({ home, t, config, page, refs, data, scope, go }) {
       ) : (
         <p className="panel padBox">{t("No matching records")}</p>
       )}
-      <PhoneActionBar t={t}>{propose}</PhoneActionBar>
+      <PhoneActionBar t={t}>
+        {propose}
+        {load}
+      </PhoneActionBar>
     </div>
   );
 }
 function Record(props) {
   const { actor, t, config, page, refs, data, scope, go, back, row } = props;
   const { sent, version, reload } = props;
+  const phone = usePhone();
   const { data: own } = useServerData(
     !!config.record && row.state !== "PROPOSED",
     config.record + row[config.idKey],
@@ -236,7 +263,7 @@ function Record(props) {
         back={back}
         status={t(row.label)}
         primary={buttons && buttons[0]}
-        secondary={buttons && buttons[1]}
+        secondary={phone ? null : buttons && buttons[1]}
         phoneAction
       />
       {sent && reference && (
@@ -263,6 +290,9 @@ function Record(props) {
           rows={config.history.rows(row, t)}
         />
       )}
+      {config.Extras && row.state !== "PROPOSED" && (
+        <config.Extras row={row} t={t} refs={refs} />
+      )}
       <RecordChanges
         rows={history}
         t={t}
@@ -283,7 +313,17 @@ function Dimensions({ row, t }) {
           return (
             <div key={key}>
               <dt>{t(label)}</dt>
-              <dd data-rule={rule}>{t(rules[rule])}</dd>
+              <dd data-rule={rule}>
+                {Object.entries(rules).map(([value, word]) => (
+                  <span
+                    key={value}
+                    className="ruleChoice"
+                    aria-current={value === rule || undefined}
+                  >
+                    {t(word)}
+                  </span>
+                ))}
+              </dd>
             </div>
           );
         })}

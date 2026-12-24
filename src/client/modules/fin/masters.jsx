@@ -7,6 +7,8 @@ import {
   rules,
   termEvents,
 } from "../../../shared/finance";
+import { AccountExtras, RuleChips } from "./Account";
+import { ImportAccounts } from "./ImportAccounts";
 import { cash } from "../../../shared/rupees";
 import { fullDate } from "./words";
 import { accountPath, financePages } from "../../../shared/financePages";
@@ -79,9 +81,17 @@ export const masters = {
         }));
     },
     title: (r) => pair(r.code, r.name),
-    detail: (r, t) =>
-      [t(kindWords[r.kind]), ...ruleWords(r, t)].filter(Boolean).join(" · "),
-    cells: (r, t) => [t(kindWords[r.kind]), ruleWords(r, t).join(", ") || "—"],
+    detail: (r, t) => (
+      <>
+        {t(kindWords[r.kind])} <RuleChips row={r} t={t} />
+      </>
+    ),
+    cells: (r, t) => [
+      t(kindWords[r.kind]),
+      <RuleChips key="rules" row={r} t={t} />,
+    ],
+    Extras: AccountExtras,
+    Import: ImportAccounts,
     facts: (r, t, refs) => [
       ["Type", t(kindWords[r.kind])],
       [
@@ -802,12 +812,6 @@ export const pageOf = (path) =>
   financePages.find(
     (p) => p.path === (path === accountPath ? financePages[0].path : path),
   );
-export function ruleWords(r, t) {
-  const word = Object.fromEntries(dimensions);
-  return Object.entries(r.dimensions).map(
-    ([key, rule]) => t(word[key]) + " " + t(rules[rule]).toLowerCase(),
-  );
-}
 function headName(r, refs) {
   return pair(r.head, refs.list?.heads?.find((h) => h.code === r.head)?.name);
 }
