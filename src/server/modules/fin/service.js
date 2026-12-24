@@ -9,6 +9,9 @@ import {
 } from "../../../shared/finance.js";
 import { finScope } from "./access.js";
 import { waitingItems } from "./changes.js";
+import { current, effective } from "../bud/service.js";
+import { itemCategories } from "./itemCategories.js";
+import { proposeCodes } from "./wbsMapping.js";
 import { kinds, openNumber, row } from "./kinds.js";
 import {
   allUsage,
@@ -242,19 +245,74 @@ export function withWaiting(s, kind, list, key, show = (k, v) => v) {
       })),
   ];
 }
+// How many budget lines each mapping moves to its cost code, by the same rules
+// that propose the mapping of a budget.
+function linesToMove(deps, a, s, projects) {
+  const moves = new Map();
+  for (const p of projects) {
+    const g = { deps, actor: a, s, projectId: p.code },
+      budget = current(g);
+    if (!budget) continue;
+    const count = Map.groupBy(
+      proposeCodes(deps, a, effective(g, budget)).filter(
+        (l) => l.changes && l.rule.startsWith("CATEGORY "),
+      ),
+      (l) => l.rule.slice(9),
+    );
+    for (const [category, lines] of count)
+      moves.set(category, [
+        ...(moves.get(category) ?? []),
+        { project: p.code, name: p.name, lines: lines.length },
+      ]);
+  }
+  return moves;
+}
 export function listMappings(deps, a) {
-  const s = open(deps, a);
+  const s = open(deps, a),
+    projects = projectsOf(s).filter((p) =>
+      can(a, coaView, { projectId: p.code }),
+    ),
+    items = itemCategories(
+      s,
+      projects.map((p) => p.code),
+    ),
+    moves = linesToMove(deps, a, s, projects);
+  const list = rows(s, "fin_category_mappings", "category").map((r) => ({
+    category: r.category,
+    ...kinds.CATEGORY_MAPPING.read(s, r.category),
+    state: "ACTIVE",
+  }));
+  const linked = new Set(list.flatMap((r) => r.itemCategories));
+  // A mapping stands on an expense account, and its cost code on another one.
+  const facts = (r) => {
+    const code = row(s, "fin_cost_codes", r.costCode),
+      account = code && s.find("fin_accounts", code.account_id).code,
+      own = items.filter((c) => r.itemCategories.includes(c.code));
+    return {
+      ...r,
+      itemNames: own.map((c) => c.name),
+      items: own.reduce((n, c) => n + c.items, 0),
+      moves: moves.get(r.category) ?? [],
+      warning:
+        account && account !== r.expenseAccount
+          ? {
+              text: "Cost code points to another account",
+              costCodeAccount: account,
+              expenseAccount: r.expenseAccount,
+            }
+          : null,
+    };
+  };
   return {
     rows: withWaiting(
       s,
       "CATEGORY_MAPPING",
-      rows(s, "fin_category_mappings", "category").map((r) => ({
-        category: r.category,
-        ...kinds.CATEGORY_MAPPING.read(s, r.category),
-        state: "ACTIVE",
-      })),
+      list.map(facts),
       "category",
+      (category, v) => facts({ itemCategories: [], ...v, category }),
     ),
+    itemCategories: items,
+    unmapped: items.filter((c) => !linked.has(c.code)),
     canPropose: can(a, "fin.coa.edit"),
   };
 }

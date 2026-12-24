@@ -7,6 +7,7 @@ import {
   withFinance,
 } from "../../src/server/modules/fin/changes.js";
 import { provisionFinance } from "../../src/server/modules/fin/service.js";
+import { kinds } from "../../src/server/modules/fin/kinds.js";
 import { proposeCodes } from "../../src/server/modules/fin/wbsMapping.js";
 import {
   budgetScope,
@@ -246,6 +247,18 @@ export function seedFinSetupRows(db, config = loadConfig(process.env)) {
       "kavitha.n",
     ].map(person);
     provisionFinance(deps, lakshmi, opening);
+    // The Item Master of the demo has five categories.
+    for (const [mapping, itemCategories] of [
+      ["CEMENT", ["CEM"]],
+      ["BLOCKS", ["BLK"]],
+      ["SPARES", ["BRG"]],
+      ["CONSUMABLE", ["CBL", "PIP"]],
+    ]) {
+      const kind = kinds.CATEGORY_MAPPING,
+        old = kind.read(s, mapping);
+      if (!old.itemCategories.length)
+        kind.write(store(deps, lakshmi), mapping, { ...old, itemCategories });
+    }
     const change = (n, day, maker, body) => {
       at = "2026-12-" + day + "Z";
       return createChange(deps, maker, body, "demo-FMC-" + n);

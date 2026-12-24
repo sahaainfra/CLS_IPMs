@@ -16,6 +16,7 @@ import {
   SimilarCodes,
   usageWords,
 } from "./CostCodes";
+import { MappingExtras, NotMapped, warningWords } from "./CategoryMapping";
 import { cash } from "../../../shared/rupees";
 import { fullDate } from "./words";
 import { accountPath, financePages } from "../../../shared/financePages";
@@ -109,6 +110,7 @@ export const masters = {
     forms: [
       {
         key: "new",
+        alone: true,
         label: "Propose account",
         fields: [
           {
@@ -223,6 +225,7 @@ export const masters = {
     forms: [
       {
         key: "new",
+        alone: true,
         label: "Propose cost code",
         fields: [
           {
@@ -240,6 +243,7 @@ export const masters = {
       },
       {
         key: "head",
+        alone: true,
         label: "Propose cost head",
         fields: [
           {
@@ -316,25 +320,86 @@ export const masters = {
       "Stock account",
       "Expense account",
       "Cost code",
+      "Items",
       "Status",
     ],
     title: (r) => r.name,
-    detail: (r) => [r.expenseAccount, r.costCode].join(" · "),
+    detail: (r, t) =>
+      r.warning
+        ? t(r.warning.text)
+        : [r.expenseAccount, r.costCode, r.items + " " + t("Items")].join(
+            " · ",
+          ),
+    Before: NotMapped,
+    Extras: MappingExtras,
     cells: (r, t, refs) => [
       accountName(r.inventoryAccount, refs),
       accountName(r.expenseAccount, refs),
-      codeName(r.costCode, refs),
+      <>
+        {codeName(r.costCode, refs)}
+        {r.warning && <span className="finWarning">{warningWords(r, t)}</span>}
+      </>,
+      r.items.toLocaleString("en-IN"),
     ],
     facts: (r, t, refs) => [
       ["Category", r.category],
       ["Stock account", accountName(r.inventoryAccount, refs)],
       ["Expense account", accountName(r.expenseAccount, refs)],
       ["Cost code", codeName(r.costCode, refs)],
+      [
+        "Item Master categories",
+        r.itemNames.map((n) => t(n)).join(", ") || "—",
+      ],
+      ["Items", r.items.toLocaleString("en-IN")],
       ["Words to match", r.words || "—"],
     ],
     forms: [
       {
+        key: "map",
+        label: "Map item category",
+        alone: true,
+        start: (id) => ({ itemCategory: id }),
+        fields: [
+          {
+            name: "itemCategory",
+            label: "Item category",
+            type: "select",
+            options: (refs) =>
+              (refs.list?.unmapped ?? []).map((c) => [
+                c.code,
+                pair(c.code, c.name),
+              ]),
+          },
+          {
+            name: "mapping",
+            label: "Goes with",
+            type: "select",
+            options: (refs) =>
+              (refs.list?.rows ?? [])
+                .filter((r) => r.state === "ACTIVE")
+                .map((r) => [
+                  r.category,
+                  [r.name, r.expenseAccount, r.costCode].join(" · "),
+                ]),
+          },
+        ],
+        items: ({ itemCategory, mapping }, row, refs) => [
+          {
+            kind: "CATEGORY_MAPPING",
+            key: mapping,
+            values: {
+              itemCategories: [
+                ...refs.list.rows.find((r) => r.category === mapping)
+                  .itemCategories,
+                itemCategory,
+              ],
+            },
+          },
+        ],
+      },
+      {
         key: "new",
+        alone: true,
         label: "Propose category mapping",
         fields: [
           {
@@ -358,12 +423,14 @@ export const masters = {
           expenseAccount,
           costCode,
           words,
+          itemCategories,
         }) => ({
           name,
           inventoryAccount,
           expenseAccount,
           costCode,
           words,
+          itemCategories,
         }),
         fields: mappingFields(),
         items: (values, r) => [
@@ -405,6 +472,7 @@ export const masters = {
     forms: [
       {
         key: "new",
+        alone: true,
         label: "Propose bank account",
         fields: [
           {
@@ -477,6 +545,7 @@ export const masters = {
     forms: [
       {
         key: "new",
+        alone: true,
         label: "Propose GST registration",
         fields: [
           { name: "gstin", label: "GSTIN", maxLength: 15, key: true },
@@ -541,6 +610,7 @@ export const masters = {
     forms: [
       {
         key: "new",
+        alone: true,
         label: "Propose posting rule",
         ready: (data) => data.without.length > 0,
         // Only a document that waits without a rule can get a new one.
@@ -621,6 +691,7 @@ export const masters = {
     forms: [
       {
         key: "new",
+        alone: true,
         label: "Propose TDS section",
         fields: [
           {
@@ -669,6 +740,7 @@ export const masters = {
     forms: [
       {
         key: "new",
+        alone: true,
         label: "Propose TDS form",
         fields: [
           {
@@ -747,6 +819,7 @@ export const masters = {
     forms: [
       {
         key: "new",
+        alone: true,
         label: "Propose currency",
         fields: [
           {
@@ -801,6 +874,7 @@ export const masters = {
     forms: [
       {
         key: "new",
+        alone: true,
         label: "Propose bank",
         fields: [
           {
@@ -861,6 +935,7 @@ export const masters = {
     forms: [
       {
         key: "new",
+        alone: true,
         label: "Propose payment term",
         fields: [
           {
@@ -966,6 +1041,16 @@ function mappingFields() {
           .map((r) => [r.code, pair(r.code, r.name)]),
     },
     { name: "words", label: "Words to match", optional: true, wide: true },
+    {
+      name: "itemCategories",
+      label: "Item Master categories",
+      type: "many",
+      options: (refs) =>
+        (refs.list?.itemCategories ?? []).map((c) => [
+          c.code,
+          pair(c.code, c.name),
+        ]),
+    },
   ];
 }
 function bankFields() {

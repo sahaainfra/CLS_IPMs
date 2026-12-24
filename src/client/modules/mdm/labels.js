@@ -49,6 +49,8 @@ const labels = {
   "Category history": "వర్గం చరిత్ర",
   "Not assigned": "కేటాయించలేదు",
   "GL mapping": "ఖాతా అనుసంధానం",
+  "Finance sets this on Item Category Mapping.":
+    "వస్తు వర్గాల జత పేజీలో ఫైనాన్స్ దీన్ని నిర్ణయిస్తుంది.",
   "Allowed item types": "అనుమతించిన రకాలు",
   "Height (mm)": "ఎత్తు (మి.మీ)",
   "Width (mm)": "వెడల్పు (మి.మీ)",

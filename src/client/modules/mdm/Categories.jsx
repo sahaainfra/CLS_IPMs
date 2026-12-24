@@ -192,7 +192,8 @@ export function CategoryFacts({ actor, row, t }) {
         {(row.fields.allowedTypes?.split(",") || itemTypes).map(t).join(", ")}
       </p>
       <p>
-        {t("GL mapping")} · {row.fields.gl || t("Not assigned")}
+        {t("GL mapping")} · {data.gl || t("Not assigned")}{" "}
+        <small>{t("Finance sets this on Item Category Mapping.")}</small>
       </p>
     </>
   );

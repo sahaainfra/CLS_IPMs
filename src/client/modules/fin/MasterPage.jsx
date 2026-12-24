@@ -59,7 +59,7 @@ export default function MasterPage({ actor, route, go, scope }) {
   const form = data.canPropose && config.forms.find((f) => f.key === route.q),
     row = route.id && data.rows.find((r) => r[config.idKey] === route.id);
   const props = { home, actor, t, config, page, refs, data, scope, go, back };
-  if (form && (["new", "head"].includes(form.key) || row))
+  if (form && (form.alone || row))
     return (
       <div className="finMaster">
         <PageHeader
@@ -74,6 +74,7 @@ export default function MasterPage({ actor, route, go, scope }) {
         />
         <ProposeForm
           {...{ form, row, refs, t }}
+          start={form.start?.(route.id)}
           cancel={back}
           done={(change, key) =>
             form.key === "head"
@@ -188,6 +189,13 @@ function List({ home, t, config, page, refs, data, scope, go }) {
       />
       {config.note && <p className="muted">{t(config.note)}</p>}
       {data.note && <p className="muted">{t(data.note)}</p>}
+      {config.Before && (
+        <config.Before
+          data={data}
+          t={t}
+          open={(id) => go(page.path, "All", id, scope, { q: "map" })}
+        />
+      )}
       {groups.length ? (
         <TreeTable
           asTable={config.wide}
@@ -248,9 +256,7 @@ function Record(props) {
     data.canPropose &&
     !row.waiting &&
     config.forms
-      .filter(
-        (f) => !["new", "head"].includes(f.key) && (f.when?.(row) ?? true),
-      )
+      .filter((f) => !f.alone && (f.when?.(row) ?? true))
       .map((f, i) => (
         <button
           key={f.key}
