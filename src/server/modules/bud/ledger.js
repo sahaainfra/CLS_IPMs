@@ -1,5 +1,6 @@
 import { eventTypes, on } from "../../platform/events/index.js";
 import { can } from "../../platform/authz/index.js";
+import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { store, today, instant } from "../updates/store.js";
@@ -328,7 +329,10 @@ export function gate(g, b, transfer = false, record = true) {
     )
       waiting = {
         reference: ref(open),
-        name: describe(g, open).protocol?.waitingWith?.names.join(", "),
+        // The person who asked reads the name, and nothing else of the budget.
+        name: workflow(g.deps)
+          .waitingNames(g.actor, "BUD_BUDGET", open.id)
+          .join(", "),
       };
   }
   const blocked = over && mode === "Block",

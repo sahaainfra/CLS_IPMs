@@ -764,6 +764,19 @@ export function workflow(deps) {
     transition,
     protocol,
     describe: (actor, id) => describe(actor, read(actor, id)),
+    // For a service that names who decides a paper, to a person who may not
+    // open it. Never answer a request with more than these names.
+    waitingNames(actor, docType, docId) {
+      const row = one(
+          "SELECT id FROM wf_instances WHERE company_id=? AND doc_type=? AND doc_id=? AND status='SUBMITTED' AND deleted_at IS NULL",
+          actor.companyId,
+          docType,
+          docId,
+        ),
+        d = row && repo.instance(row.id),
+        task = d && current(d.id);
+      return task ? repo.candidates(d, task, now()).map((u) => u.name) : [];
+    },
     mine,
     homeItems: (actor, status, projectId) =>
       collect(actor, { status, projectId }).rows.map(summary(actor)),
