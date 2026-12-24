@@ -44,6 +44,10 @@
     padding-block: 1px;
   }
 }
+/* The fixed first column must not cover the top edge of these buttons. */
+.frame .planHome .programmeTable + .downloads {
+  padding-top: calc(var(--section-gap) / 2);
+}
 .planHome {
   --target-margin: 1px;
 }

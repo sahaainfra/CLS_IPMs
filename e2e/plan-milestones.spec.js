@@ -11,7 +11,7 @@ everySize(
     await page.goto("/#/plan/milestones?project=LVR-A");
     await expect(desk).toContainText("9 days early");
     await expect(
-      desk.getByText("Mark achieved with photos").first(),
+      desk.getByRole("button", { name: "Mark achieved with photos" }).first(),
     ).toBeVisible();
     await page.goto("/#/plan/milestones?project=NH44-B");
     await expect(desk).toContainText("22 days late · At risk");

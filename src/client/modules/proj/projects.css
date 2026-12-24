@@ -111,6 +111,14 @@
 .projPage .lineBar {
   grid-column: 1/-1;
 }
+/* An amount in a ledger row never breaks across two lines. */
+.frame .content .projPage article.workRow > span + span {
+  max-width: none;
+}
+.projPage article.workRow > span + span > strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .projPage .projCard {
   align-items: center;
 }
@@ -298,7 +306,11 @@
     align-self: stretch;
     padding-block: 0;
     gap: 0;
-    line-height: 1.08;
+    line-height: 1.12;
+    gap: 2px;
+  }
+  .frame.comfortable .content .projHome .setupHome > .stats button {
+    gap: 5px;
   }
   .projHome.folded .inlineDetail,
   .projHome .stats .chartKey,
