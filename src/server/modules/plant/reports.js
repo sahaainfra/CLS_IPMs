@@ -9,6 +9,7 @@ import { entries, partEnabled } from "./entries.js";
 import { actions } from "./actions.js";
 import { fuelRead } from "./diesel.js";
 import { projectRates, rateSettings } from "./rates.js";
+import { billReportRows } from "./serviceBills.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { can } from "../../platform/authz/index.js";
@@ -43,6 +44,8 @@ const labels = {
   daily: "Day ₹",
   storeId: "Store",
   expiry: "Valid to",
+  missing: "Waiting for",
+  person: "With",
 };
 const ownerOf = (m) => (m.hired ? "Hired" : "Own");
 const add = (list, k) => list.reduce((n, r) => n + (r[k] ?? 0), 0);
@@ -481,6 +484,9 @@ function build(deps, a, key, c) {
             })
           : []),
       ];
+    case "service-register":
+    case "service-payments":
+      return billReportRows(deps, a, s, p, key, { from, to, ids });
     case "service-due": {
       const plans = plansFor(s, g).filter((r) => ids.has(r.machineId));
       return [
