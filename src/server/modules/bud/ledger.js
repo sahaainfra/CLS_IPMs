@@ -94,6 +94,8 @@ export function ledger(g, q = {}) {
     est: null,
     proj: null,
     plan: null,
+    // The finance set-up looks at every cost head of the project.
+    fin: null,
   };
   if (q.module)
     check(Object.hasOwn(categories, q.module), 422, "Choose a module");

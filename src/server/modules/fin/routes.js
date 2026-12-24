@@ -6,6 +6,7 @@ import {
   resubmitChange,
   withdrawChange,
 } from "./changes.js";
+import { financeHome } from "./home.js";
 import {
   gstSettings,
   listAccounts,
@@ -16,6 +17,7 @@ import {
 } from "./service.js";
 import { banks, currencies, paymentTerms, tdsSections } from "../mdm/common.js";
 export const financeRoutes = [
+  ["get", "/fin/home", (d, a, r) => financeHome(d, a, r.query.projectId)],
   ["get", "/fin/accounts", (d, a) => listAccounts(d, a)],
   ["get", "/fin/cost-codes", (d, a) => listCostCodes(d, a)],
   ["get", "/fin/category-mappings", (d, a) => listMappings(d, a)],

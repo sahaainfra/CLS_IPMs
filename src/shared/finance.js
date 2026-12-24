@@ -1,5 +1,6 @@
 export const changeType = "FMC_CHANGE";
 export const coaView = "fin.coa.view";
+export const setupPath = "/finance/setup";
 export const dimensions = [
   ["BRANCH", "Branch"],
   ["PROJECT", "Project"],
@@ -51,3 +52,29 @@ export const kindLabels = {
   BANK: "Bank and IFSC",
   PAYMENT_TERM: "Payment term",
 };
+// Words of the fields a change request can hold.
+export const fieldLabels = {
+  ...Object.fromEntries(dimensions),
+  name: "Name",
+  group: "Account group",
+  state: "Status",
+  parent: "Head above",
+  head: "Cost head",
+  account: "Account",
+  description: "Description",
+  inventoryAccount: "Stock account",
+  expenseAccount: "Expense account",
+  costCode: "Cost code",
+  words: "Words to match",
+};
+const plain = { ...rules, ...recordStates };
+export const showValue = (v) =>
+  v === null || v === undefined || v === ""
+    ? "—"
+    : typeof v === "boolean"
+      ? v
+        ? "Yes"
+        : "No"
+      : Array.isArray(v)
+        ? v.join(", ") || "—"
+        : (plain[v] ?? String(v));

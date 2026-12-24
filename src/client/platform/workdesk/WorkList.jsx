@@ -100,6 +100,7 @@ export function WorkList({
         "rmc",
         "est",
         "proj",
+        "fin",
       ].includes(dashboard?.module) && <h2>{t("Work list")}</h2>}
       {chipOptions.map((key) => (
         <button

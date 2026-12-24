@@ -170,7 +170,7 @@ function Dashboard({
               tile.to
                 ? go(
                     tile.to,
-                    "All",
+                    tile.chip ?? "All",
                     "",
                     route.project,
                     tile.query ? { q: tile.query } : {},
@@ -178,12 +178,15 @@ function Dashboard({
                 : filter(tile.labelKey)
             }
           >
+            {tile.note && <small className="muted">{t(tile.note)}</small>}
             {tile.values && !index && <Legend values={tile.values} />}
           </FigureTile>
         ))}
       </div>
+      {config.lead?.(dashboard)}
       <div className="columns">
         <WorkList
+          chipOptions={config.chips}
           toolbar={path === "/ui/workdesk-kit"}
           dashboard={dashboard}
           t={t}
@@ -261,7 +264,10 @@ function Dashboard({
       {scoped && (
         <dl className="figureDetails">
           {visibleTiles(config, access)
-            .filter((tile) => tile.compare || dashboard.projects.length > 1)
+            .filter((tile) =>
+                tile.compare ||
+                (dashboard.projects.length > 1 && tile.breakdown),
+           )
             .map((tile) => (
               <div key={tile.labelKey}>
                 <dt>{t(tile.labelKey)}</dt>
@@ -277,7 +283,7 @@ function Dashboard({
                       )
                     </small>
                   )}
-                  {scoped && dashboard.projects.length > 1 && (
+                  {dashboard.projects.length > 1 && tile.breakdown && (
                     <ProjectLegend
                       dashboard={dashboard}
                       values={tile.breakdown}

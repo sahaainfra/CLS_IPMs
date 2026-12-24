@@ -188,14 +188,16 @@ export function standard(deps, a, home, view = "") {
     day = today(deps),
     codes = home.projects.map((p) => p.code),
     scope = codes.join(",") + ":" + view,
-    mod = home.module;
+    mod = home.module,
+    // Finance master changes are numbered and typed FMC.
+    prefix = (mod === "fin" ? "FMC" : mod.toUpperCase()) + "_";
   const on = (k) => option("ui.opt.dash_" + k),
     out = { language: a.language };
   const now = Date.parse(home.asOf),
     cut = new Date(now - 86400000).toISOString();
   if (on("stale")) out.refreshMinutes = deps.refreshMinutes?.[mod] ?? 15;
   if (on("snapshot") && (mod !== "pay" || codes.every(projectId => can(a,"pay.run.export",{projectId})))) out.snapshot = true;
-  if (mod !== "plan" && on("budget")) out.budget = mod==="bud"?home.stats.map(r=>r.project+" · "+(r.cost==null?"—":"₹"+(r.cost/1e9).toFixed(2)+" Cr")).join(" / "): "Budget comes with Step 12";
+  if (!["plan","fin"].includes(mod) && on("budget")) out.budget = mod==="bud"?home.stats.map(r=>r.project+" · "+(r.cost==null?"—":"₹"+(r.cost/1e9).toFixed(2)+" Cr")).join(" / "): "Budget comes with Step 12";
   const age = { one: 0, three: 0, older: 0, late: 0, mine: 0 },
     changes = { new: 0, approved: 0, returned: 0, overdue: 0 };
   const flow = workflow(deps),
@@ -203,11 +205,11 @@ export function standard(deps, a, home, view = "") {
   for (const d of all(
     "SELECT * FROM wf_instances WHERE company_id=? AND doc_type LIKE ? AND deleted_at IS NULL",
     c,
-    mod==="admin"?"%":mod.toUpperCase() + "_%",
+    mod==="admin"?"%":prefix + "%",
   ).filter(
     (r) =>
       codes.includes(r.project_id) &&
-      (mod==="admin"?r.doc_type==="IT_REQUISITION"||r.doc_type.startsWith("OPS_"):r.doc_type.startsWith(mod.toUpperCase() + "_")),
+      (mod==="admin"?r.doc_type==="IT_REQUISITION"||r.doc_type.startsWith("OPS_"):r.doc_type.startsWith(prefix)),
   )) {
     let detail;
     try {
