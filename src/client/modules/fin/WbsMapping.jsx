@@ -57,7 +57,10 @@ export default function WbsMapping({ actor, go, scope }) {
     return () => controller.abort();
   }, [project, rules, turn]);
   // Another project has its own rules.
-  useEffect(() => setRules(undefined), [project]);
+  useEffect(() => {
+    setRules(undefined);
+    say("");
+  }, [project]);
   const home = () => go(actor.permissions.includes(coaView) ? setupPath : "/");
   const title = t("WBS to Cost Codes");
   if (!data)
@@ -159,7 +162,7 @@ export default function WbsMapping({ actor, go, scope }) {
   );
   const primary = data.canApply && budget && !waits && (
     <button
-      className="primary"
+      className={draft ? "" : "primary"}
       disabled={busy || !agrees || (!draft && !counts.change && !counts.noCode)}
       onClick={make}
     >
@@ -263,90 +266,96 @@ export default function WbsMapping({ actor, go, scope }) {
               ))}
             </dl>
           </section>
-          <Heads data={data} after={after} agrees={agrees} t={t} />
-          <Rules data={data} saved={saved} setRules={setRules} t={t} />
-          <Toolbar
-            t={t}
-            active={!changesOnly || !!head}
-            search={
-              <input
-                type="search"
-                value={query}
-                maxLength={80}
-                aria-label={t("Search WBS, resource or code")}
-                placeholder={t("Search WBS, resource or code")}
-                onChange={(e) => search(e.target.value)}
+          <div className="finSplit">
+            <div className="finSide">
+              <Heads data={data} after={after} agrees={agrees} t={t} />
+              <Rules data={data} saved={saved} setRules={setRules} t={t} />
+            </div>
+            <div>
+              <Toolbar
+                t={t}
+                active={!changesOnly || !!head}
+                search={
+                  <input
+                    type="search"
+                    value={query}
+                    maxLength={80}
+                    aria-label={t("Search WBS, resource or code")}
+                    placeholder={t("Search WBS, resource or code")}
+                    onChange={(e) => search(e.target.value)}
+                  />
+                }
+                filters={
+                  <>
+                    <button
+                      aria-pressed={changesOnly}
+                      onClick={() => only(!changesOnly)}
+                    >
+                      {t("Changes only")}
+                    </button>
+                    <select
+                      aria-label={t("Cost head")}
+                      value={head}
+                      onChange={(e) => pick(e.target.value)}
+                    >
+                      <option value="">{t("All cost heads")}</option>
+                      {data.heads
+                        .filter((h) => /^\d/.test(h.head))
+                        .map((h) => (
+                          <option key={h.head} value={h.head}>
+                            {t(h.name)}
+                          </option>
+                        ))}
+                    </select>
+                  </>
+                }
               />
-            }
-            filters={
-              <>
-                <button
-                  aria-pressed={changesOnly}
-                  onClick={() => only(!changesOnly)}
-                >
-                  {t("Changes only")}
+              {rows.length ? (
+                <TreeTable
+                  columns={[
+                    "WBS and resource",
+                    "Item",
+                    "Amount",
+                    "Cost code",
+                    "Rule used",
+                  ].map(t)}
+                  selected={selected}
+                  select={(id) => select(id === selected ? "" : id)}
+                  groups={grouped.map(([code, items]) => ({
+                    id: code || "project",
+                    label: code
+                      ? code + " · " + (names.get(code) ?? "")
+                      : t("Project level"),
+                    items: items.map((l) => {
+                      const change = l.changes
+                        ? l.from + " → " + (l.to || "—")
+                        : l.to || "—";
+                      return {
+                        id: l.id,
+                        title: [l.wbs, l.resource].filter(Boolean).join(" · "),
+                        detail: change + " · " + cash(l.amountPaise),
+                        status: t(ruleName(l.rule)),
+                        tone: l.changes ? "Waiting" : "",
+                        cells: [
+                          l.item || "—",
+                          cash(l.amountPaise),
+                          change,
+                          t(ruleName(l.rule)),
+                        ],
+                      };
+                    }),
+                  }))}
+                />
+              ) : (
+                <p className="panel padBox">{t("No matching records")}</p>
+              )}
+              {rows.length > shown && (
+                <button onClick={() => show(shown + step)}>
+                  {t("Show more")} · {rows.length - shown}
                 </button>
-                <select
-                  aria-label={t("Cost head")}
-                  value={head}
-                  onChange={(e) => pick(e.target.value)}
-                >
-                  <option value="">{t("All cost heads")}</option>
-                  {data.heads
-                    .filter((h) => /^\d/.test(h.head))
-                    .map((h) => (
-                      <option key={h.head} value={h.head}>
-                        {t(h.name)}
-                      </option>
-                    ))}
-                </select>
-              </>
-            }
-          />
-          {rows.length ? (
-            <TreeTable
-              columns={[
-                "WBS and resource",
-                "Item",
-                "Amount",
-                "Cost code",
-                "Rule used",
-              ].map(t)}
-              selected={selected}
-              select={(id) => select(id === selected ? "" : id)}
-              groups={grouped.map(([code, items]) => ({
-                id: code || "project",
-                label: code
-                  ? code + " · " + (names.get(code) ?? "")
-                  : t("Project level"),
-                items: items.map((l) => {
-                  const change = l.changes
-                    ? l.from + " → " + (l.to || "—")
-                    : l.to || "—";
-                  return {
-                    id: l.id,
-                    title: [l.wbs, l.resource].filter(Boolean).join(" · "),
-                    detail: change + " · " + cash(l.amountPaise),
-                    status: t(ruleName(l.rule)),
-                    tone: l.changes ? "Waiting" : "",
-                    cells: [
-                      l.item || "—",
-                      cash(l.amountPaise),
-                      change,
-                      t(ruleName(l.rule)),
-                    ],
-                  };
-                }),
-              }))}
-            />
-          ) : (
-            <p className="panel padBox">{t("No matching records")}</p>
-          )}
-          {rows.length > shown && (
-            <button onClick={() => show(shown + step)}>
-              {t("Show more")} · {rows.length - shown}
-            </button>
-          )}
+              )}
+            </div>
+          </div>
         </>
       )}
       <PhoneActionBar t={t}>

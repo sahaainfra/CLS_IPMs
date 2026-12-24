@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS fin_wbs_costcode_rules (
  FOREIGN KEY(company_id,project_id) REFERENCES proj_projects(company_id,code)
 );
 CREATE INDEX IF NOT EXISTS fin_wbs_costcode_rules_project ON fin_wbs_costcode_rules(company_id,project_id);
+CREATE INDEX IF NOT EXISTS fin_wbs_costcode_rules_only_project ON fin_wbs_costcode_rules(project_id);
 CREATE INDEX IF NOT EXISTS fin_wbs_costcode_rules_code ON fin_wbs_costcode_rules(cost_code_id);
 CREATE UNIQUE INDEX IF NOT EXISTS fin_wbs_costcode_rules_one ON fin_wbs_costcode_rules(company_id,project_id,section,applies_to) WHERE deleted_at IS NULL;
 INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by) VALUES

@@ -389,6 +389,46 @@
 .finTotals tbody tr:last-child td {
   font-weight: 700;
 }
+.finSplit,
+.finSide {
+  align-content: start;
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.finSide {
+  margin-bottom: 0;
+}
+@media (min-width: 768px) {
+  .finTotals :is(th, td) + td {
+    padding-left: 8px;
+    white-space: nowrap;
+  }
+  .frame .finWbs .treeRow td:not(:nth-child(2)) {
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+  .finWbs .finDraft {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+  }
+}
+@media (min-width: 1200px) {
+  .finSplit {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+  .finSide {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .frame .finWbs .facts {
+    grid-template-columns: repeat(7, auto);
+    margin: 0;
+  }
+}
 .finHeadCards {
   display: grid;
   gap: var(--section-gap);
