@@ -159,7 +159,9 @@ export function EmployeeForm({
             (data.designationRequired && !code && !person)
           }
         >
-          {t(joining ? "Save draft" : "Save changes")}
+          {t(
+            !person ? "Save employee" : joining ? "Save draft" : "Save changes",
+          )}
         </button>
         <button
           type="button"
