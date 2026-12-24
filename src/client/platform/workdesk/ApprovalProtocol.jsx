@@ -53,6 +53,8 @@ export function ApprovalProtocol({
   approveLabel = undefined,
   returnLabel = undefined,
   returnEvidence = undefined,
+  // A module that asks the maker for corrections or a reason opens its own form.
+  maker: ownActions = undefined,
 }) {
   const t = translate(language),
     said = planText(language),
@@ -71,6 +73,8 @@ export function ApprovalProtocol({
   const budget = docType.startsWith("BUD_"),
     canReject = budget || docType === "PLANT_SERVICE_BILL";
   const planning = docType.startsWith("PLAN_");
+  // These pages name the people of every step and who is next.
+  const named = planning || budget || docType === "FMC_CHANGE";
   const dialog = useRef(null);
   const [extra, setExtra] = useState({ comment: "" }),
     [verify, show] = useState(false);
@@ -159,13 +163,13 @@ export function ApprovalProtocol({
         <button
           disabled={busy}
           className="primary"
-          onClick={() => act("resubmit")}
+          onClick={() => ownActions ? ownActions.resubmit() : act("resubmit")}
         >
-          {t("resubmit")}
+          {t(ownActions ? "correct" : "resubmit")}
         </button>
       )}
-      {p.canWithdraw && (
-        <button disabled={busy} onClick={() => act("withdraw")}>
+      {(p.canWithdraw || (ownActions && p.canResubmit)) && (
+        <button disabled={busy} onClick={() => ownActions ? ownActions.withdraw() : act("withdraw")}>
           {t("withdraw")}
         </button>
       )}
@@ -254,9 +258,9 @@ export function ApprovalProtocol({
                 <strong>{label(s)}</strong>
                 <div>
                   {planning && s.code==="FIN" && s.state==="SKIPPED" ? said("Skipped: no money involved") : t(s.state)}
-                  {!(planning && s.code==="FIN") && s.reason && " · " + t(s.reason)}
+                  {!(planning && s.code==="FIN") && s.reason && (s.state === "SKIPPED" ? ": " : " · ") + t(s.reason)}
                 </div>
-                {(planning || budget) && s.names?.length > 0 && (
+                {named && s.names?.length > 0 && (
                   <small>{s.names.join(", ")}</small>
                 )}
                 {s.by && (
@@ -276,8 +280,8 @@ export function ApprovalProtocol({
               <strong>{waiting.names.join(", ") || t("unassigned")}</strong>{" "}
               {t("since")} {date(waiting.since)}
               {planning && waiting.dueBy && <span> · {said(waiting.step)} · SLA {Math.round((Date.parse(waiting.dueBy)-Date.parse(waiting.since))/3600000)} h</span>}
-              {(planning || budget) && waiting.dueBy && <p>{said("Due")} {date(waiting.dueBy)}</p>}
-              {(planning || budget) && p.steps.find((s) => s.state === "PENDING") && (
+              {named && waiting.dueBy && <p>{said("Due")} {date(waiting.dueBy)}</p>}
+              {named && p.steps.find((s) => s.state === "PENDING") && (
                 <p>
                   {said("Next ·")}{" "}
                   {p.steps

@@ -38,7 +38,7 @@ export function readForm(fields, form) {
       }),
   );
 }
-function Field({ field: f, value, options, t }) {
+export function Field({ field: f, value, options, t }) {
   const initial = value ?? f.initial;
   if (f.type === "check")
     return (

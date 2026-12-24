@@ -1,5 +1,5 @@
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
-import { changeType, fieldLabels, showValue } from "../../../shared/finance";
+import { fieldLabels, showValue } from "../../../shared/finance";
+import { ChangeApproval } from "./ChangeApproval";
 import { SimilarCodes } from "./CostCodes";
 import { fullDate } from "./words";
 // Old and new value of every field of a change request.
@@ -58,11 +58,9 @@ export function RecordChanges({ rows, t, language, reload }) {
           </p>
           <p>{open.reason}</p>
           <ChangedFields changes={fieldsOf(open)} t={t} open />
-          <ApprovalProtocol
-            docType={changeType}
-            docId={open.id}
-            language={language}
-            onChange={reload}
+          <ChangeApproval
+            key={open.id + open.version + open.state}
+            {...{ id: open.id, t, language, reload }}
           />
         </>
       )}

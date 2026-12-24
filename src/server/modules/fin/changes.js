@@ -12,6 +12,7 @@ import {
 } from "../../../shared/finance.js";
 import { kinds } from "./kinds.js";
 import { finScope } from "./access.js";
+import { effectOf } from "./effect.js";
 // A finance master is never saved directly. A change request holds the old and
 // the new values of one or more records and goes through FIN_MASTER.
 const flag = "ff.mdm.p0605";
@@ -34,7 +35,9 @@ export function trial(deps, run) {
     deps.db.exec("ROLLBACK TO fin_trial; RELEASE fin_trial");
   }
 }
-function prepare(deps, s, a, items) {
+// A correction keeps what the request already holds and is not entered again,
+// such as a closed bank number.
+function prepare(deps, s, a, items, held = []) {
   check(
     Array.isArray(items) && items.length > 0 && items.length <= 400,
     422,
@@ -57,7 +60,8 @@ function prepare(deps, s, a, items) {
       const before = spec.read(s, i.key) || null,
         given = spec.prepare ? spec.prepare(i.values, deps) : i.values;
       const item = { kind: i.kind, key: i.key, before };
-      apply(s, item, { ...before, ...given });
+      const kept = held.find((h) => h.kind === i.kind && h.key === i.key);
+      apply(s, item, { ...before, ...kept?.after, ...given });
       item.after = spec.read(s, i.key);
       check(!same(before, item.after), 422, "Nothing changes in " + i.key);
       return item;
@@ -160,8 +164,9 @@ export function resubmitChange(deps, a, id, b, key) {
     const r = own(s, a, id);
     check(r.state === "RETURNED", 409, "Only a change sent back can be sent");
     if (b?.items) {
-      const items = prepare(deps, s, a, b.items);
-      for (const old of itemRows(s, id))
+      const rows = itemRows(s, id),
+        items = prepare(deps, s, a, b.items, rows.map(readItem));
+      for (const old of rows)
         s.save("fin_change_items", { deleted_at: instant(deps) }, old);
       saveItems(s, id, items);
     }
@@ -223,6 +228,7 @@ const summary = (s, r) => {
     state: r.state,
     label: changeStates[r.state],
     maker: s.person(r.created_by)?.name,
+    own: r.created_by === s.me,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
     version: r.version,
@@ -242,6 +248,7 @@ export function readChange(deps, a, id) {
   check(r, 404, "Change request not found");
   return {
     ...summary(s, r),
+    effect: effectOf(s, a, itemRows(s, r.id).map(readItem)),
     protocol: workflow(deps).protocol(a, { docType: changeType, docId: r.id }),
   };
 }
@@ -277,7 +284,7 @@ export function listChanges(deps, a, q = {}) {
 export const waitingItems = (s, kind) =>
   s
     .all(
-      `SELECT i.*,c.reference,c.id AS change FROM fin_change_items i JOIN fin_changes c ON c.id=i.change_id
+      `SELECT i.*,c.reference,c.id AS change,c.state AS stage FROM fin_change_items i JOIN fin_changes c ON c.id=i.change_id
  WHERE i.company_id=? AND i.kind=? AND c.state IN ('SUBMITTED','RETURNED') AND i.deleted_at IS NULL AND c.deleted_at IS NULL ORDER BY i.record_key`,
       s.c,
       kind,
@@ -286,6 +293,7 @@ export const waitingItems = (s, kind) =>
       ...readItem(r),
       reference: r.reference,
       changeId: r.change,
+      returned: r.stage === "RETURNED",
     }));
 export const withFinance = (deps) => ({
   ...deps,
@@ -317,6 +325,11 @@ export const withFinance = (deps) => ({
       onDecision(a, d) {
         const s = store(deps, a),
           r = s.find("fin_changes", d.doc_id);
+        check(
+          d.status !== "WITHDRAWN" || r.withdraw_reason,
+          422,
+          "Give the reason",
+        );
         if (d.status === "APPROVED")
           for (const i of itemRows(s, r.id).map(readItem)) apply(s, i, i.after);
         if (r.state !== d.status) s.save("fin_changes", { state: d.status }, r);

@@ -93,11 +93,12 @@ export const chains = {
   FIN_MASTER: [
     {
       ...finance,
-      label: "Accounts Manager",
+      code: "ACCMGR",
+      label: "Accounts Manager (Finance) check",
       when: { field: "makerRole", except: "ACCMGR" },
-      reason: "Accounts Manager generated this document",
+      reason: "maker is the Accounts Manager",
     },
-    { code: "CFO", role: "CFO", label: "Chief Financial Officer" },
+    { code: "CFO", role: "CFO", label: "CFO" },
   ],
   HR_PAY: [{ code: "HRMGR", role: "HRMGR", label: "HR Manager" }, director],
 };
