@@ -41,7 +41,9 @@ test("Budget dashboard uses approved costs and keeps pending revisions separate"
     revision = all.work.find((r) => r.reference === "BUD-0011");
   assert.deepEqual(
     all.chips.map((r) => r.count),
-    [7, 3, 2, 0],
+    // The orders placed before the ERP are committed, so no line says that
+    // costs come later.
+    [6, 3, 2, 0],
   );
   assert.equal(rowToItem(revision).step, 2);
   assert.equal(revision.protocol.waitingWith.role, "PD");
@@ -186,6 +188,8 @@ import { board, closeAct } from "../src/server/modules/updates/close.js";
 import { atomic } from "../src/server/modules/updates/store.js";
 test("Missing budget inputs block finalisation and notify the superior once", () => {
   let date = "2027-01-04";
+  // A project without any committed or actual cost.
+  db.exec("DELETE FROM bud_cost_entries");
   const ctx = withUpdates({
     ...deps,
     clock: () => Date.parse(date + "T06:00Z"),

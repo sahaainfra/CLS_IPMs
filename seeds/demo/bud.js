@@ -244,6 +244,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
           unit,
           quantity_milli,
           rate_paise,
+          ...(resource === "Cement" && !i && { item_code: "CEM-00019" }),
           wbs_code,
           billing_part: i ? "Bridge works" : partNames[index],
         };
@@ -265,6 +266,21 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
             "LVR-A.04." + n,
           );
       extra("Cement", "MATERIAL", "bag", 100000000, 35000);
+      // What Procurement orders apart from the lump sum of the other materials.
+      if (i)
+        extra(
+          "TMT Fe550D · Reinforcement",
+          "MATERIAL",
+          "MT",
+          230400,
+          6350000,
+          0,
+          "NH44-B.02",
+        );
+      else {
+        extra("20 mm aggregate", "MATERIAL", "m³", 15100000, 148000);
+        extra("M-sand", "MATERIAL", "m³", 9420000, 112000);
+      }
       for (const [k, [name, category]] of resources.slice(0, 6).entries()) {
         for (let j = 0; j < parts.length && remaining[k] > 0; j++) {
           const value = Math.min(remaining[k], parts[j]);

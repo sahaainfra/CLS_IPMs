@@ -18,7 +18,17 @@ review(
     }
     await check("LVR-A.03.004", "PO", "120000000", "Blocked");
     await check("LVR-A.03.004", "OTHER", "120000000", "Warning");
-    await check("LVR-A.04.002", "PO", "148000000", "Mahesh R");
+    // A thousand rupees more than what is left now. Rev 1 covers it.
+    const left = await page.request.get(
+      "/api/v1/bud/availability?projectId=LVR-A&wbsCode=LVR-A.04.002",
+    );
+    const { balance } = (await left.json()).data;
+    await check(
+      "LVR-A.04.002",
+      "PO",
+      String(balance / 100 + 1000),
+      "Mahesh R",
+    );
     await capture();
     await check(
       "LVR-A.05.007",

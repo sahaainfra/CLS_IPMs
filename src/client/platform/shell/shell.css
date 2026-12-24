@@ -667,6 +667,13 @@ body:has(dialog[open]) {
   min-height: var(--nav-height);
   border-radius: 0;
 }
+.groupNote {
+  color: var(--muted);
+  font-size: var(--detail-size);
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: 4px 8px;
+}
 .frame .rail .links button.groupTitle {
   background: transparent;
 }

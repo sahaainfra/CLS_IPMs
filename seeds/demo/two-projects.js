@@ -448,11 +448,12 @@ export function seedPayRows(db, config = loadConfig(process.env)) {
   return db.isTransaction ? populate() : transaction(db, populate);
 }
 import {seedReportRows} from "./pay-reports.js";
+import {seedProcRows} from "./proc.js";
 import {seedMdmRows} from "./mdm.js";
 import {seedPlantRows} from "./plant.js";
 export {seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows};
-export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows,seedCoordination,seedProjSetupRows,seedProjBillingRows,seedProjectReports,seedBudRows,seedPlanRows,seedFinSetupRows];
-export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false) {
+export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows,seedCoordination,seedProjSetupRows,seedProjBillingRows,seedProjectReports,seedBudRows,seedPlanRows,seedFinSetupRows,seedProcRows];
+export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false,skipProcurement=false) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");
   if (!config.password?.trim())
@@ -493,6 +494,7 @@ export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselin
     }
     for (const seed of moduleRows) {
       if(skipPlanning && seed===seedPlanRows)break;
+      if((skipFinance||skipProcurement) && seed===seedProcRows)break;
       seed(db, { ...config, fileRoot: fileRoot ?? config.fileRoot, baselineOnly, skipFinance });
       if (baselineOnly && seed === seedBudRows) break;
     }

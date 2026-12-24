@@ -89,6 +89,12 @@ export const chains = {
     { code: "COMMGR", label: "Commercial Manager", role: "COMMGR", dueHours: 72 },
   ],
   PLAN_LIGHT: [control, pm, noMoney],
+  // Procurement, provisional until Step 24. The Procurement Manager's own document skips the first step.
+  PROC_PLAN: [{"code": "PROCMGR", "role": "PROCMGR", "label": "Procurement Manager", "when": {"field": "makerRole", "except": "PROCMGR"}, "reason": "maker is the Procurement Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance", "when": {"field": "money", "equals": true}, "reason": "nothing is committed"}],
+  PROC_INDENT: [{"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance"}],
+  PROC_ORDER: [{"code": "PROCMGR", "role": "PROCMGR", "label": "Procurement Manager", "when": {"field": "makerRole", "except": "PROCMGR"}, "reason": "maker is the Procurement Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amount", "min": 250000000}, "reason": "Below ₹25 lakh"}, {"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "amount", "min": 5000000000}, "reason": "Below ₹5 crore"}],
+  PROC_RELEASE: [{"code": "PROCMGR", "role": "PROCMGR", "label": "Procurement Manager", "when": {"field": "makerRole", "except": "PROCMGR"}, "reason": "maker is the Procurement Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance"}],
+  PROC_OPENING: [{"code": "FIN", "role": "ACCMGR", "label": "Finance"}, {"code": "PD", "role": "PD", "label": "Project Director"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   FIN_MASTER: [
     {

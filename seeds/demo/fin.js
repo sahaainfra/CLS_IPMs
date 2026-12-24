@@ -271,12 +271,16 @@ export function seedFinSetupRows(db, config = loadConfig(process.env)) {
       s.c,
     ))
       save.save("proj_contracts", { payment_term: "CLIENT-RA30" }, r);
-    // The Item Master of the demo has five categories.
+    // The categories of the Item Master of the demo.
     for (const [mapping, itemCategories] of [
       ["CEMENT", ["CEM"]],
       ["BLOCKS", ["BLK"]],
       ["SPARES", ["BRG"]],
-      ["CONSUMABLE", ["CBL", "PIP"]],
+      ["CONSUMABLE", ["CBL", "PIP", "WPR"]],
+      ["STEEL", ["STL"]],
+      ["AGGREGATE", ["AGG"]],
+      ["EQUIPMENT", ["HIR"]],
+      ["SERVICES", ["SRV"]],
     ]) {
       const kind = kinds.CATEGORY_MAPPING,
         old = kind.read(s, mapping);

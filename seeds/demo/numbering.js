@@ -20,13 +20,16 @@ const groups = {
   "bud.change.create": "BCR",
   "plan.schedule.create": "SCH ACT BL WP DL",
   "site.dpr.create": "DPR",
-  "proc.request.create": "PR MR RFQ",
-  "proc.order.create": "PO",
+  "proc.request.create": "PR",
+  "proc.indent.create": "MR",
+  "proc.rfq.create": "RFQ",
+  "proc.cs.create": "CS",
+  "proc.order.create": "PO HO SO OPN PPL",
   "inv.receipt.create": "GRN GR MIN",
   "fin.invoice.create": "INV BILL",
   "fin.change.create": "FMC",
 };
-const starts = { WP:98, DL:9, BUD: 7, BCR: 4, EST: 12, "item:CEM": 20, "machine:EXC": 4 };
+const starts = { MR: 198, RFQ: 31, CS: 16, PO: 398, HO: 21, SO: 9, PPL: 5, WP:98, DL:9, BUD: 7, BCR: 4, EST: 12, "item:CEM": 20, "machine:EXC": 4 };
 export const numberSeries = Object.entries(groups).flatMap(
   ([createPermission, keys]) =>
     keys.split(" ").map((series) => ({
@@ -44,6 +47,8 @@ export function seedNumbering(db, config) {
     BOQ: "est.estimate.create",
     BCR: "bud.budget.create",
     DPR: "plan.schedule.create",
+    MR: "proc.request.create",
+    RFQ: "proc.request.create",
   };
   for (const row of numberSeries)
     ensureSeries(db, {

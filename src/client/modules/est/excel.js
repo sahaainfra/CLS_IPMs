@@ -61,8 +61,9 @@ export async function excelRows(file) {
     throw Error("Use the first sheet with up to 2000 items");
   return rows.map((row) => {
     const fields = ["", "", "", ""];
-    for (const cell of row.querySelectorAll("c")) {
-      const name = cell.getAttribute("r") || "";
+    for (const [at, cell] of [...row.querySelectorAll("c")].entries()) {
+      // A cell may leave its name out. Its place in the row then gives it.
+      const name = cell.getAttribute("r") || String.fromCharCode(65 + at) + "1";
       if (!/^[A-Z]\d+$/.test(name)) continue;
       const val = cell.querySelector("v")?.textContent ?? "";
       const type = cell.getAttribute("t");

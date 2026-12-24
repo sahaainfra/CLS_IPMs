@@ -1,0 +1,15 @@
+.procPage .finRows small {
+  display: block;
+}
+.procFigures {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  max-width: 55%;
+  text-align: right;
+}
+.procPage .procStart {
+  justify-content: flex-start;
+}
+.procCheck td .status {
+  white-space: nowrap;
+}

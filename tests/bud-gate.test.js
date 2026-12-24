@@ -11,8 +11,9 @@ test("Gate enforces the approved revision, quantities and no-budget rule", async
       amountPaise,
       ...extra,
     });
-  const tmt = await ask("PO", "LVR-A.04.002", 14800000000);
-  assert.equal(tmt.balance, 14327300000);
+  const tmt = await ask("PO", "LVR-A.04.002", 153780000);
+  // The line less the order placed before the ERP (OPN-0001).
+  assert.equal(tmt.balance, 14327300000 - 14180010000);
   assert.equal(tmt.waiting.name, "Mahesh R");
   assert.equal(tmt.blocked, true);
   assert.equal(

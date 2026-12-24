@@ -40,6 +40,11 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.mdm.p0605 | Chart of accounts, cost codes, category mapping and finance change requests | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2304 | Company bank accounts | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2307 | GST registrations | OFF | ON | ON | ON | OFF | OFF |
+| ff.proc.p1501 | Procurement foundation and the orders placed before the ERP | OFF | ON | ON | ON | OFF | OFF |
+| ff.proc.p1502 | Purchase plan and indents | OFF | ON | ON | ON | OFF | OFF |
+| ff.proc.p1503 | Vendors, requests for quotation and comparative statements | OFF | ON | ON | ON | OFF | OFF |
+| ff.proc.p1504 | Purchase, hire and service orders and their revisions | OFF | ON | ON | ON | OFF | OFF |
+| ff.proc.p1505 | Delivery follow-up, last purchase rates and reports | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2302 | Posting rules | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0606 | Schedule editions, analysis list and record, rate impact | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0603 | Item Master home, requests, catalogues, migration, rates, partners and approvals | OFF | ON | ON | ON | OFF | OFF |

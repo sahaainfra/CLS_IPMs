@@ -5,6 +5,7 @@ import {projPages} from "../../modules/proj";
 import {estPages} from "../../modules/est";
 import {rmcPages} from "../../modules/rmc";
 import {finPages} from "../../modules/fin";
+import {procPages} from "../../modules/proc";
 import {plantPages} from "../../modules/plant";
 import {mdmPages} from "../../modules/mdm";
 import {masterPath} from "../../../shared/payComponents";
@@ -614,7 +615,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     }
     if(actor && path===masterPath)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><CommonMasterPage key={key+scope} {...{actor,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     // Item Master owns rate analysis, including the original Estimates shortcut.
-    const modulePage=planPages.find(p=>p.path===path) ?? budPages.find(p=>p.path===path) ?? projPages.find(p=>p.path===path) ?? mdmPages.find(p=>p.path===path) ?? estPages.find(p=>p.path===path) ?? rmcPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path) ?? finPages.find(p=>p.path===path);
+    const modulePage=planPages.find(p=>p.path===path) ?? budPages.find(p=>p.path===path) ?? projPages.find(p=>p.path===path) ?? mdmPages.find(p=>p.path===path) ?? estPages.find(p=>p.path===path) ?? rmcPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path) ?? finPages.find(p=>p.path===path) ?? procPages.find(p=>p.path===path);
     if(actor && modulePage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><modulePage.Page key={path+scope+route.q} {...{actor,route,go,access,choose,follow,hasPath,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     const reportPage=reportPages.find(p=>p.path===path);
     if(actor && reportPage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><reportPage.Page key={path} part={reportPage} actor={actor} project={scope} reports={path==="/payroll/reports"}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
