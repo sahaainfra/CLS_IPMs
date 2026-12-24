@@ -39,7 +39,8 @@ everySize(
     await test.locator("[name=amount]").fill("100");
     await test.locator("[name=date]").fill("2026-12-01");
     await test.getByRole("button", { name: "Check" }).click();
-    await expect(m.locator(".finAnswer")).toHaveText("Passes · Rev 0");
+    await expect(m.locator(".finAnswer")).toHaveText("Passes");
+    await expect(m.locator(".finRev")).toContainText("Rev 0");
     await test.locator("[name=date]").fill("2026-12-18");
     await test.getByRole("button", { name: "Check" }).click();
     await expect(m.locator(".finAnswer")).toContainText("Blocked");

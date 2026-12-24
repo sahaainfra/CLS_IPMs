@@ -453,4 +453,5 @@ export const finLabels = {
     "ఈ తేదీకి ముందు నమోదులు, బడ్జెట్లు పాత రివిజన్‌నే పాటిస్తాయి",
   "Budget lines moved to this code by": "ఈ కోడ్‌కు మార్చిన బడ్జెట్ వరుసలు:",
   "Revision mode · Rev 0 baseline": "రివిజన్ విధానం · మొదటిది Rev 0",
+  "Rules in force on this day": "ఈ తేదీన అమలులో ఉన్న నియమాలు",
 };
