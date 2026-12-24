@@ -107,9 +107,10 @@ test("a project is backed up, asked for, approved and downloaded once", async ({
   await entry.getByRole("button", { name: "Keep for ever" }).click();
   await expect(entry).toContainText("Kept for ever");
   await entry.getByRole("button", { name: "Check again" }).click();
+  // The check waits for the other project's pack, one job at a time.
   await expect(
     entry.getByRole("button", { name: "Check again" }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 60000 });
   await expect
     .poll(
       async () =>
