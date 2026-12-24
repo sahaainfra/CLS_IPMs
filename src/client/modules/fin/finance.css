@@ -158,6 +158,45 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+.finRevisions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.finRevisions li {
+  border-top: 1px solid var(--edge);
+  font-size: var(--detail-size);
+  overflow-wrap: anywhere;
+  padding: 5px 0;
+}
+.finRevisions li > div {
+  align-items: baseline;
+  display: flex;
+  font-size: var(--body-size);
+  gap: 8px;
+  justify-content: space-between;
+}
+.finRevisions li > div .status {
+  flex: none;
+}
+.finRevisions p {
+  margin: 0;
+}
+.finCompare h3 {
+  font-size: var(--section-size);
+  margin: 6px 0 0;
+}
+.frame .finMaster .finCompare .fields {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.finCompare table {
+  table-layout: fixed;
+}
+.finCompare :is(th, td) {
+  overflow-wrap: anywhere;
+}
 .finForm fieldset {
   border: 1px solid var(--edge);
   border-radius: 8px;

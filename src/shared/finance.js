@@ -126,6 +126,46 @@ export const fieldLabels = {
   advanceMilli: "Advance",
   retentionMilli: "Retention",
 };
+// The masters that keep revisions, by the word in their address. An account and
+// its dimension rules are one record.
+export const masterTypes = {
+  accounts: { entity: "fin.account", kinds: ["ACCOUNT", "DIMENSIONS"] },
+  "cost-heads": { entity: "fin.cost_head", kinds: ["COST_HEAD"] },
+  "cost-codes": { entity: "fin.cost_code", kinds: ["COST_CODE"] },
+  "category-mappings": {
+    entity: "fin.category_mapping",
+    kinds: ["CATEGORY_MAPPING"],
+  },
+  "bank-accounts": {
+    entity: "fin.bank_account",
+    kinds: ["BANK_ACCOUNT"],
+    right: "fin.bank.view",
+  },
+  "gst-settings": {
+    entity: "fin.gst_setting",
+    kinds: ["GST_SETTING"],
+    right: "fin.gst_setting.view",
+  },
+  "posting-rules": {
+    entity: "fin.posting_rule",
+    kinds: ["POSTING_RULE"],
+    right: "fin.posting_rule.view",
+  },
+  "tds-sections": { entity: "fin.tds_section", kinds: ["TDS_SECTION"] },
+  "tds-forms": { entity: "fin.tds_form", kinds: ["TDS_FORM"] },
+  "payment-terms": { entity: "fin.payment_term", kinds: ["PAYMENT_TERM"] },
+  currencies: { entity: "fin.currency", kinds: ["CURRENCY"] },
+  banks: { entity: "fin.bank", kinds: ["BANK"] },
+};
+// What differs between two revisions: field, old and new value.
+export const compareRevisions = (from, to) =>
+  Object.keys({ ...from.values, ...to.values })
+    .map((field) => ({
+      field,
+      old: from.values[field] ?? null,
+      new: to.values[field] ?? null,
+    }))
+    .filter((c) => JSON.stringify(c.old) !== JSON.stringify(c.new));
 const plain = {
   ...rules,
   ...recordStates,

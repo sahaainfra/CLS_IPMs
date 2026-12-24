@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { api } from "../../platform/api/client";
+import { todayIST } from "../../../shared/today";
 // A form of a change request. Nothing is saved here: the server checks the
 // values, keeps them in the request and sends it for approval.
 const read = {
@@ -116,6 +117,8 @@ export function ProposeForm({
   done,
   cancel,
 }) {
+  // Some masters hold their own first day among their values.
+  const dated = form.fields.some((f) => f.type === "date");
   const [busy, lock] = useState(false),
     [error, fail] = useState("");
   const [name, naming] = useState("");
@@ -127,6 +130,8 @@ export function ProposeForm({
     const body = {
       reason: String(data.get("reason")).trim(),
       items: form.items(readForm(form.fields, data), row, refs),
+      ...(data.get("effectiveFrom") &&
+        !dated && { effectiveFrom: data.get("effectiveFrom") }),
     };
     // The same values sent again are the same request.
     const signature = JSON.stringify(body);
@@ -162,6 +167,13 @@ export function ProposeForm({
         />
       ))}
       {form.Hint && <form.Hint name={name} t={t} />}
+      {!dated && (
+        <label>
+          {t("Starts on")}
+          <input name="effectiveFrom" type="date" min={todayIST()} />
+          <small>{t("Empty: the day of the approval")}</small>
+        </label>
+      )}
       <label className="wide">
         {t("Reason")}
         <textarea name="reason" required maxLength={500} rows={2} />

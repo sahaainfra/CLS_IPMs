@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { todayIST } from "../../../shared/today";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
@@ -65,8 +66,12 @@ function Correct({ change, send, busy, cancel, t }) {
   function submit(e) {
     e.preventDefault();
     if (forms.current.some((f) => f && !f.reportValidity())) return;
+    const own = new FormData(e.currentTarget);
     send("resubmit", {
-      reason: String(new FormData(e.currentTarget).get("reason")).trim(),
+      reason: String(own.get("reason")).trim(),
+      ...(own.has("effectiveFrom") && {
+        effectiveFrom: own.get("effectiveFrom"),
+      }),
       ...(editable.some(Boolean) && {
         items: items.map((i, n) => ({
           kind: i.kind,
@@ -113,6 +118,18 @@ function Correct({ change, send, busy, cancel, t }) {
           ),
       )}
       <form className="fields finForm" onSubmit={submit}>
+        {!items.some((i) => i.values.effectiveFrom) && (
+          <label>
+            {t("Starts on")}
+            <input
+              name="effectiveFrom"
+              type="date"
+              min={todayIST()}
+              defaultValue={change.effectiveFrom ?? ""}
+            />
+            <small>{t("Empty: the day of the approval")}</small>
+          </label>
+        )}
         <label className="wide">
           {t("Reason")}
           <textarea
