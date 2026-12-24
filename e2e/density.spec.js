@@ -467,19 +467,25 @@ for (const [i, group] of [...layoutGroups, ...groupsC, ...groupsD].entries()) {
                 await visitLayout(page, screen, lang, width, pending);
                 // Telugu must use the bundled font with its own bold weights,
                 // never whatever font the device happens to have.
-                const fonts = await page.evaluate(async () => {
-                  await document.fonts.ready;
-                  return [...document.fonts]
-                    .filter((f) => f.status === "loaded")
-                    .map((f) => f.family.replaceAll('"', "") + " " + f.weight);
-                });
+                const teluguFonts = () =>
+                  page.evaluate(async () => {
+                    await document.fonts.ready;
+                    return [...document.fonts]
+                      .filter((f) => f.status === "loaded")
+                      .map((f) => f.family.replaceAll('"', "") + " " + f.weight)
+                      .filter((f) => f.startsWith("Noto Sans Telugu"));
+                  });
                 if (lang === "te") {
-                  const telugu = fonts.filter((f) =>
-                    f.startsWith("Noto Sans Telugu"),
-                  );
-                  expect(telugu, screen.name).toContain("Noto Sans Telugu 400");
+                  // Weights load one by one as the page first uses them.
+                  await expect
+                    .poll(teluguFonts, { message: screen.name })
+                    .toContain("Noto Sans Telugu 400");
                   // A page may have only 600 or only 700 Telugu headings.
-                  expect(telugu.length, screen.name).toBeGreaterThan(1);
+                  await expect
+                    .poll(async () => (await teluguFonts()).length, {
+                      message: screen.name,
+                    })
+                    .toBeGreaterThan(1);
                 }
                 if (suite !== "LAY-B") {
                   await expect(
