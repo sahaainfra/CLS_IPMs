@@ -39,7 +39,7 @@ async function openVisit(page, number) {
     .evaluate((el) =>
       (el.matches("tr") ? el.querySelector("button") : el).click(),
     );
-  await expect(root(page).locator("h1")).toContainText(number);
+  await expect(root(page).locator(".pageHeader h1")).toContainText(number);
 }
 const decide = async (page, user, visit, name = "Approve") => {
   await projectSession(page, user);
@@ -50,7 +50,9 @@ everySize("Service engineer visits", async (page, w) => {
   const phone = w < 768;
   await projectSession(page, "anitha.r");
   await page.goto(register + "?project=LVR-A");
-  await expect(root(page).locator("h1")).toHaveText("Service engineer visits");
+  await expect(root(page).locator(".pageHeader h1")).toHaveText(
+    "Service engineer visits",
+  );
   await expect(root(page)).toContainText("MSV-0001");
   await expect(root(page)).not.toContainText("MSV-0002");
   await checkPage(page, w, "register");
@@ -82,7 +84,9 @@ everySize("Service engineer visits", async (page, w) => {
   await expect(root(page)).toContainText("ఎవరి కోసం వేచి ఉంది");
   await checkPage(page, w, "entry-te");
   await page.goto(register + "?project=LVR-A");
-  await expect(root(page).locator("h1")).toHaveText("సర్వీస్ ఇంజనీర్ సందర్శనలు");
+  await expect(root(page).locator(".pageHeader h1")).toHaveText(
+    "సర్వీస్ ఇంజనీర్ సందర్శనలు",
+  );
   await checkPage(page, w, "register-te");
   await page.unroute("**/api/v1/auth/me");
 });
@@ -109,7 +113,7 @@ test("a visit is recorded without network and certified on a phone", async ({
   await page.locator("[name=urgent]").selectOption("Yes");
   await page.locator("[name=urgentReason]").fill("Pour is waiting");
   await save();
-  await expect(root(page).locator("h1")).toContainText("MSV-");
+  await expect(root(page).locator(".pageHeader h1")).toContainText("MSV-");
   const visit = new URL(page.url().replace("/#", "")).searchParams.get("id");
   const today = (time) =>
     new Date(Date.now() + 19800000 - 86400000).toISOString().slice(0, 11) +

@@ -388,7 +388,7 @@ test("Equipment tabs, QR, consumptions and due records enforce scope", async () 
   const qr = "ui/qr/resolve?code=" + encodeURIComponent(code);
   assert.ok((await read(qr)).link.includes(id));
   const docs = await read(base + "/documents");
-  assert.equal(docs.types.length, 11);
+  assert.equal(docs.types.length, 12);
   assert.ok(docs.rows[0].download);
   const due = "plant/documents/due?days=30&projectId=LVR-A";
   assert.equal((await read(due)).total, 2);

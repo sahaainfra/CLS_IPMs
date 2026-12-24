@@ -967,7 +967,11 @@ export default function ServiceVisit({ actor, route, scope, go, follow, t }) {
     <section className="plantRegister plantOps visits stack">
       <PageHeader
         t={t}
-        title={v ? v.number + " · " + v.machine : t("New visit")}
+        title={
+          v
+            ? v.number + " · " + v.machine
+            : t(creating ? "New visit" : "Service engineer visit")
+        }
         parent={t("Service engineer visits")}
         back={() => go(visitPath, "All", "", scope)}
         status={v && !phone ? t(label) : null}
