@@ -1,5 +1,13 @@
 import { expect } from "@playwright/test";
 import { noOverflow, bigEnough } from "./cls-page-helpers";
+// The same person with Telugu chosen.
+export const inTelugu = (page) =>
+  page.route("**/api/v1/auth/me", async (r) => {
+    const res = await r.fetch(),
+      body = await res.json();
+    (body.data ?? body).language = "te";
+    await r.fulfill({ response: res, json: body });
+  });
 // Both densities at one width: no sideways scroll, targets, no clipped text.
 export async function review(page, w, key, root = ".finSetup") {
   await page.evaluate(() => document.fonts.ready);

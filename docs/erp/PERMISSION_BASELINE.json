@@ -151,6 +151,7 @@
   "fin.change.create": ["PCMGR", "ACCMGR", "ACC"],
   "fin.bank.view": ["CFO", "ACCMGR", "ACC", "DIR"],
   "fin.bank.manage": ["CFO", "ACCMGR"],
+  "fin.posting_rule.view": ["CFO", "ACCMGR", "ACC", "DIR"],
   "fin.gst_setting.view": ["CFO", "ACCMGR", "ACC", "DIR", "COMMGR"],
   "fin.gst_setting.edit": ["ACCMGR", "ACC"],
   "mdm.common.edit": ["ACCMGR", "ACC"],

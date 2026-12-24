@@ -120,6 +120,36 @@ const opening = [
       effectiveFrom: "2025-04-01",
     },
   ],
+  // The main entry of each document that waits in the posting queue today.
+  ...[
+    ["bill.client.certified", "Client bill certified", "140001", "400001"],
+    ["fin.receipt.posted", "Receipt from a client", "150002", "140001"],
+    ["fin.payment.posted", "Payment to a supplier", "230001", "150002"],
+    ["pay.run.approved", "Salary run approved", "530001", "240002"],
+    ["plant.hire.approved", "Plant hire bill approved", "560002", "230004"],
+    [
+      "plant.service_bill.approved",
+      "Service bill of a machine approved",
+      "560006",
+      "230001",
+    ],
+    [
+      "proj.advance.received",
+      "Mobilisation advance received",
+      "150002",
+      "240001",
+    ],
+    [
+      "proj.advance.recovered",
+      "Mobilisation advance recovered",
+      "240001",
+      "140001",
+    ],
+  ].map(([event, name, debit, credit]) => [
+    "POSTING_RULE",
+    event,
+    { name, debit, credit },
+  ]),
   [
     "PAYMENT_TERM",
     "SUP-45",

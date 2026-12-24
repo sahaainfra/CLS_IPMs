@@ -4,9 +4,16 @@ import { usePhone } from "./PageHeader";
 
 // Row IDs are stable across sorting and filtering. Only the opening cell is
 // interactive on desktop, leaving amounts selectable and column labels intact.
-export function TreeTable({ columns, groups, selected, select }) {
+// A wide table can stay a table on a phone, in its own scroll box.
+export function TreeTable({
+  columns,
+  groups,
+  selected,
+  select,
+  asTable = false,
+}) {
   const [closed, set] = useState(new Set());
-  const phone = usePhone();
+  const phone = usePhone() && !asTable;
   function toggle(id) {
     set((before) => {
       const next = new Set(before);
@@ -16,7 +23,7 @@ export function TreeTable({ columns, groups, selected, select }) {
     });
   }
   return (
-    <div className="treeTable panel">
+    <div className={"treeTable panel" + (asTable ? " asTable" : "")}>
       <table>
         <thead>
           <tr>
@@ -27,71 +34,85 @@ export function TreeTable({ columns, groups, selected, select }) {
             ))}
           </tr>
         </thead>
-        {groups.map(({ id, label, items, flat = false }) => {
-          // A section that is only its own record needs no second heading.
-          const open = flat || !closed.has(id);
-          const Icon = open ? ChevronDown : ChevronRight;
-          return (
-            <tbody key={id}>
-              {!flat && (
-                <tr>
-                  <th colSpan={columns.length} scope="rowgroup">
-                    <button
-                      type="button"
-                      className="treeBranch"
-                      aria-expanded={open}
-                      onClick={() => toggle(id)}
-                    >
-                      <Icon size={16} />
-                      {label}
-                    </button>
-                  </th>
-                </tr>
-              )}
-              {open &&
-                items.map((row) => (
-                  <Fragment key={row.id}>
-                    <tr className="treeRow" aria-selected={row.id === selected}>
-                      <th scope="row" colSpan={phone ? columns.length : 1}>
-                        <button
-                          type="button"
-                          aria-pressed={row.id === selected}
-                          className="treeLeaf"
-                          onClick={() => select(row.id)}
-                        >
-                          <span>
-                            <b>{row.title}</b>
-                            {phone && <small>{row.detail}</small>}
-                          </span>
-                          {phone && (
-                            <span className="status">{row.status}</span>
-                          )}
-                        </button>
-                      </th>
-                      {!phone &&
-                        row.cells.map((cell, i) => (
-                          <td key={columns[i + 1]}>{cell}</td>
-                        ))}
-                    </tr>
-                    {phone && row.id === selected && (
-                      <tr>
-                        <td colSpan={columns.length}>
-                          <dl className="facts">
-                            {row.cells.map((cell, i) => (
-                              <div key={columns[i + 1]}>
-                                <dt>{columns[i + 1]}</dt>
-                                <dd>{cell}</dd>
-                              </div>
-                            ))}
-                          </dl>
-                        </td>
+        {groups.map(
+          ({ id, label, items, flat = false, heading = "" }, index) => {
+            // A section that is only its own record needs no second heading.
+            const open = flat || !closed.has(id);
+            const Icon = open ? ChevronDown : ChevronRight;
+            return (
+              <tbody key={id}>
+                {heading && heading !== groups[index - 1]?.heading && (
+                  <tr className="treeTop">
+                    <th colSpan={columns.length} scope="rowgroup">
+                      {heading}
+                    </th>
+                  </tr>
+                )}
+                {!flat && (
+                  <tr>
+                    <th colSpan={columns.length} scope="rowgroup">
+                      <button
+                        type="button"
+                        className="treeBranch"
+                        aria-expanded={open}
+                        onClick={() => toggle(id)}
+                      >
+                        <Icon size={16} />
+                        {label}
+                      </button>
+                    </th>
+                  </tr>
+                )}
+                {open &&
+                  items.map((row) => (
+                    <Fragment key={row.id}>
+                      <tr
+                        className="treeRow"
+                        aria-selected={row.id === selected}
+                      >
+                        <th scope="row" colSpan={phone ? columns.length : 1}>
+                          <button
+                            type="button"
+                            aria-pressed={row.id === selected}
+                            className="treeLeaf"
+                            onClick={() => select(row.id)}
+                          >
+                            <span>
+                              <b>{row.title}</b>
+                              {phone && <small>{row.detail}</small>}
+                            </span>
+                            {phone && (
+                              <span className={"status " + (row.tone ?? "")}>
+                                {row.status}
+                              </span>
+                            )}
+                          </button>
+                        </th>
+                        {!phone &&
+                          row.cells.map((cell, i) => (
+                            <td key={columns[i + 1]}>{cell}</td>
+                          ))}
                       </tr>
-                    )}
-                  </Fragment>
-                ))}
-            </tbody>
-          );
-        })}
+                      {phone && row.id === selected && (
+                        <tr>
+                          <td colSpan={columns.length}>
+                            <dl className="facts">
+                              {row.cells.map((cell, i) => (
+                                <div key={columns[i + 1]}>
+                                  <dt>{columns[i + 1]}</dt>
+                                  <dd>{cell}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  ))}
+              </tbody>
+            );
+          },
+        )}
       </table>
     </div>
   );

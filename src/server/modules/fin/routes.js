@@ -13,6 +13,7 @@ import {
   listBankAccounts,
   listCostCodes,
   listMappings,
+  listPostingRules,
   readBankAccount,
 } from "./service.js";
 import { banks, currencies, paymentTerms, tdsSections } from "../mdm/common.js";
@@ -28,6 +29,7 @@ export const financeRoutes = [
     (d, a, r) => readBankAccount(d, a, r.params.code),
   ],
   ["get", "/fin/gst-settings", (d, a) => gstSettings(d, a)],
+  ["get", "/fin/posting-rules", (d, a) => listPostingRules(d, a)],
   ["get", "/fin/changes", (d, a, r) => listChanges(d, a, r.query)],
   ["get", "/fin/changes/:id", (d, a, r) => readChange(d, a, r.params.id)],
   [
