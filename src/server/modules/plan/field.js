@@ -266,18 +266,26 @@ export function fieldRead(g, path, q, labels) {
           d.id,
         ).n,
       }));
-    const split = (key) =>
-      [...new Set(list.map((r) => r.payload[key]))].map((name) => ({
-        name,
-        ...totals(list.filter((r) => r.payload[key] === name)),
-      }));
+    const figures = (list) => {
+      const split = (key) =>
+        [...new Set(list.map((r) => r.payload[key]))].map((name) => ({
+          name,
+          ...totals(list.filter((r) => r.payload[key] === name)),
+        }));
+      return {
+        byCause: split("cause"),
+        byParty: split("responsibility"),
+        ...totals(list),
+      };
+    };
+    const approved = list.filter((r) => r.state === "APPROVED");
     const end = g.projects.find((p) => p.code === g.projectId).end_date;
     return {
       rows: list,
       manage: allowed(g, "delay.edit"),
-      byCause: split("cause"),
-      byParty: split("responsibility"),
-      ...totals(list),
+      ...figures(list),
+      approved: figures(approved),
+      leftOut: list.length - approved.length,
       ld: exposure(terms(g), days(info?.schedule.finish_date, end)),
       activities:
         path === "tia"
@@ -484,6 +492,15 @@ export function fieldWrite(g, path, b, svc, labels, graph) {
       409,
       "Choose your editable delay",
     );
+    // A saved analysis belongs to the dates and impact it was made for.
+    const old = JSON.parse(doc.payload);
+    if (
+      old.analysis &&
+      ["schedule", "from", "to", "impactDays"].every(
+        (k) => old[k] === payload[k],
+      )
+    )
+      payload.analysis = old.analysis;
     return {
       id: s.save(
         "plan_documents",
@@ -492,7 +509,7 @@ export function fieldWrite(g, path, b, svc, labels, graph) {
       ),
     };
   }
-  if (path === "tia/preview") {
+  if (["tia/preview", "tia/save"].includes(path)) {
     const schedule = board(g)?.schedule;
     check(
       schedule &&
@@ -528,11 +545,32 @@ export function fieldWrite(g, path, b, svc, labels, graph) {
       if (shift > 0) finish.set(t.code, offset(t.finish, shift));
     }
     const after = [n.finish, ...finish.values()].sort().at(-1);
-    return {
+    const result = {
       before: n.finish,
       after,
       impact: days(after, n.finish),
       affected: finish.size,
     };
+    if (path === "tia/preview") return result;
+    const payload = JSON.parse(doc.payload);
+    check(doc.version === b.version, 409, "Refresh the record");
+    // The approvers read the delay as it was sent, and an approved analysis is
+    // in the client papers.
+    check(
+      ["DRAFT", "RETURNED"].includes(doc.state) ||
+        (doc.state === "APPROVED" && !payload.analysis),
+      409,
+      "The analysis of this delay can no longer change",
+    );
+    payload.analysis = {
+      ...result,
+      schedule: schedule.id,
+      activity: start.code,
+      fragnet: b.fragnet.map((r) => ({ title: r.title, days: r.days })),
+      on: today(g.deps),
+      by: s.me,
+    };
+    s.save("plan_documents", { payload: JSON.stringify(payload) }, doc);
+    return { id: doc.id, ...result };
   }
 }

@@ -14,7 +14,7 @@ import { DownloadButtons } from "../../platform/print/DownloadButtons";
 import { reportDocument } from "../../platform/print/reportDocument";
 import { ApprovalProtocol } from "../../platform/workflow/ApprovalProtocol";
 import { cash } from "../../../shared/rupees";
-import { PlanText, planText } from "./text";
+import { PlanText, planText, usePlanText } from "./text";
 import { day } from "./home/homeConfig";
 import Photos from "./Photos";
 import "./home/plan.css";
@@ -53,7 +53,7 @@ async function documentFor(data, actor, project, query) {
     project,
     period: [query.from, query.to].filter(Boolean).join(" – ") || "Since start",
     query: { ...query, digest: data.digest },
-    filters: project,
+    filters: [project, data.note].filter(Boolean).join(" · "),
     paise: true,
     columns: data.columns,
     rows: data.rows.map(convert),
@@ -176,6 +176,22 @@ function Reports({ actor, project, t, route, retry, refresh }) {
                   </label>
                 ),
             )}
+            {["claim", "delay-summary"].includes(key) && (
+              <label className="tick">
+                <input
+                  type="checkbox"
+                  checked={!!filters["includeOpen"]}
+                  onChange={(e) =>
+                    set(
+                      Object.assign({}, filters, {
+                        includeOpen: e.target.checked ? "1" : "",
+                      }),
+                    )
+                  }
+                />
+                {t("Include not approved")}
+              </label>
+            )}
             <div className="deliveryDates">
               <label>
                 {t("From")}
@@ -195,12 +211,13 @@ function Reports({ actor, project, t, route, retry, refresh }) {
         <section className="panel padBox stack">
           <div className="planHead">
             <h2>
-              {t(d.title)} · {d.totals.count} {d.stamp}
+              {t(d.title)} · {d.totals.count} {t(d.stamp)}
             </h2>
             <DownloadButtons
               report={() => documentFor(d, actor, project, query)}
             />
           </div>
+          {d.note && <p role="note">{t(d.note)}</p>}
           <Table
             heads={d.columns.map((c) => t(c.label))}
             rows={d.rows
@@ -222,6 +239,26 @@ function Reports({ actor, project, t, route, retry, refresh }) {
               )}
           />
         </section>
+      )}
+    </>
+  );
+}
+// Plans of other months that use the same budget line.
+function OtherMonths({ gate, unit }) {
+  const t = usePlanText();
+  return (
+    <>
+      {gate.plannedMilli > 0 && (
+        <small>
+          {gate.plannedMilli / 1000} {unit}{" "}
+          {t("in approved plans of other months")}
+        </small>
+      )}
+      {gate.waitingMilli > 0 && (
+        <small className="revLater">
+          {gate.waitingMilli / 1000} {unit}{" "}
+          {t("waiting for approval in other months, not counted yet")}
+        </small>
       )}
     </>
   );
@@ -303,6 +340,7 @@ function Resource({ d, month, run, t, initial }) {
             {cash(preview.amountPaise)}
           </strong>
         )}
+        {preview && <OtherMonths gate={preview.gate} unit={preview.unit} />}
         <button
           className="primary"
           disabled={preview?.kind === "Material" && preview.gate.blocked}
@@ -420,6 +458,7 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
                 {(r.quantityLeft - x.quantityMilli) / 1000} {t("after ·")}{" "}
                 {cash(r.balance)} {t("left · Rev")} {d.budgetRevision}
               </small>
+              <OtherMonths gate={r} unit={x.unit} />
               <small>{x.activities.join(" · ")}</small>
               {r.waiting && (
                 <small>

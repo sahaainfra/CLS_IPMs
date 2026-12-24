@@ -44,6 +44,7 @@ export const fieldRoutes = [
   ["post", "/plan/delays", "plan.delay.edit"],
   ["post", "/plan/delays/submit", "plan.delay.edit"],
   ["post", "/plan/tia/preview", "plan.delay.analyse"],
+  ["post", "/plan/tia/save", "plan.delay.analyse"],
 ];
 const edit = "plan.schedule.edit",
   manage = "plan.constraint.edit";
@@ -472,9 +473,10 @@ export function writePage(g, path, b, right) {
       check(line?.gate.blocked, 409, "Refresh the material gate");
       Object.assign(request, {
         fromMonth: b.materialMonth,
-        quantityMilli: line.quantityMilli + line.reservedMilli,
-        reservedMilli: line.reservedMilli,
-        amountPaise: line.amountPaise,
+        quantityMilli:
+          line.quantityMilli + line.reservedMilli + line.gate.plannedMilli,
+        reservedMilli: line.reservedMilli + line.gate.plannedMilli,
+        amountPaise: line.amountPaise + line.gate.plannedPaise,
         unit: line.unit,
       });
     }
