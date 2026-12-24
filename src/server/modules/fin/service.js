@@ -224,13 +224,14 @@ export function similarCodes(deps, a, name) {
 // Marks the records that wait in a change request, and adds the new ones.
 export function withWaiting(s, kind, list, key, show = (k, v) => v) {
   const open = waitingItems(s, kind),
-    mark = (i) => ({ reference: i.reference, id: i.changeId });
+    mark = (i) => ({ reference: i.reference, id: i.changeId }),
+    word = (i) => (i.returned ? "Sent back" : "Waiting for approval");
   return [
     ...list.map((r) => {
       const w = open.find((i) => i.key === r[key]);
       return {
         ...r,
-        label: w ? "Waiting for approval" : (r.label ?? recordStates[r.state]),
+        label: w ? word(w) : (r.label ?? recordStates[r.state]),
         waiting: w && mark(w),
       };
     }),
@@ -240,7 +241,7 @@ export function withWaiting(s, kind, list, key, show = (k, v) => v) {
         ...show(i.key, i.after),
         [key]: i.key,
         state: "PROPOSED",
-        label: "Waiting for approval",
+        label: word(i),
         waiting: mark(i),
       })),
   ];

@@ -168,7 +168,7 @@ export function ApprovalProtocol({
           {t(ownActions ? "correct" : "resubmit")}
         </button>
       )}
-      {p.canWithdraw && (
+      {(p.canWithdraw || (ownActions && p.canResubmit)) && (
         <button disabled={busy} onClick={() => ownActions ? ownActions.withdraw() : act("withdraw")}>
           {t("withdraw")}
         </button>

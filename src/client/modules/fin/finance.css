@@ -449,7 +449,7 @@
 .finEffect h3,
 .finCorrect h3 {
   font-size: var(--section-size);
-  margin: 0;
+  margin: 6px 0 0;
 }
 .finEffect ul {
   list-style: none;

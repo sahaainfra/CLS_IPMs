@@ -284,7 +284,7 @@ export function listChanges(deps, a, q = {}) {
 export const waitingItems = (s, kind) =>
   s
     .all(
-      `SELECT i.*,c.reference,c.id AS change FROM fin_change_items i JOIN fin_changes c ON c.id=i.change_id
+      `SELECT i.*,c.reference,c.id AS change,c.state AS stage FROM fin_change_items i JOIN fin_changes c ON c.id=i.change_id
  WHERE i.company_id=? AND i.kind=? AND c.state IN ('SUBMITTED','RETURNED') AND i.deleted_at IS NULL AND c.deleted_at IS NULL ORDER BY i.record_key`,
       s.c,
       kind,
@@ -293,6 +293,7 @@ export const waitingItems = (s, kind) =>
       ...readItem(r),
       reference: r.reference,
       changeId: r.change,
+      returned: r.stage === "RETURNED",
     }));
 export const withFinance = (deps) => ({
   ...deps,

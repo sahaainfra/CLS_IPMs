@@ -98,6 +98,7 @@ everySize(
     );
     await sendBack("Use MAT-OTH for signage");
     await open("cost-codes?id=" + key);
+    await expect(m.locator(".pageHeader .status")).toHaveText("Sent back");
     await inTelugu(page);
     await page.reload();
     await expect(m.locator(".protocol")).toBeVisible();
