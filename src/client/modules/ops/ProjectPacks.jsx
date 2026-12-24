@@ -9,6 +9,12 @@ const day = (value) =>
     year: "numeric",
     timeZone: "Asia/Kolkata",
   });
+// The year is shown only when it is not this one.
+const near = (value) => {
+  const text = day(value),
+    year = " " + new Date().getFullYear();
+  return text.endsWith(year) ? text.slice(0, -year.length) : text;
+};
 const clock = (value) =>
   new Date(value).toLocaleTimeString("en-GB", {
     hour: "2-digit",
@@ -45,7 +51,7 @@ function State({ value, t }) {
 function Last({ pack, t }) {
   return pack ? (
     <>
-      {day(pack.at)} · <State value={pack.state} t={t} />
+      {near(pack.at)} · <State value={pack.state} t={t} />
     </>
   ) : (
     t("Not yet")
@@ -495,7 +501,7 @@ export function ProjectPacks({ actor, t, tabs }) {
                 <span>
                   {t("monthly")}: <Last pack={p.monthly} t={t} />
                 </span>
-                {p.missing?.late && (
+                {p.missing?.late && p.latest?.state !== "Running" && (
                   <span className="warn">{t("Monthly backup missing")}</span>
                 )}
               </small>
@@ -536,14 +542,14 @@ export function ProjectPacks({ actor, t, tabs }) {
                     </td>
                     <td>
                       <Last pack={p.monthly} t={t} />
-                      {p.missing?.late && (
+                      {p.missing?.late && p.latest?.state !== "Running" && (
                         <div className="warn">
                           {t("Monthly backup missing")}
                         </div>
                       )}
                     </td>
                     {data.full && <td>{size(p.size)}</td>}
-                    <td>{p.next ? day(p.next) + " " + data.time : "—"}</td>
+                    <td>{p.next ? near(p.next) : "—"}</td>
                     {data.full && (
                       <td>
                         <div className="packActions">{buttons(p)}</div>

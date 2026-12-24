@@ -566,7 +566,7 @@ export function overview(deps, a) {
     };
     if (!full) return row;
     const kept = history.filter((r) => r.bytes && !r.purged_at),
-      ready = kept.find((r) => r.state === "Verified");
+      ready = kept.find((r) => r.state === "Verified" && !active.has(r.id));
     return {
       ...row,
       latest: history[0] && describe(history[0]),

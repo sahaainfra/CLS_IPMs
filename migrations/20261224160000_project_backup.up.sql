@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS ops_project_backups (
  UNIQUE(company_id,project_id,created_by,request_key)
 );
 CREATE INDEX IF NOT EXISTS ops_project_backups_history ON ops_project_backups(company_id,project_id,created_at);
+CREATE INDEX IF NOT EXISTS ops_project_backups_project ON ops_project_backups(project_id);
 CREATE TABLE IF NOT EXISTS ops_project_backup_schedules (
  id TEXT PRIMARY KEY,company_id TEXT NOT NULL REFERENCES core_companies(id),project_id TEXT NOT NULL,
  created_at TEXT NOT NULL,created_by TEXT NOT NULL,updated_at TEXT NOT NULL,updated_by TEXT NOT NULL,
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS ops_project_backup_schedules (
  FOREIGN KEY(company_id,project_id) REFERENCES proj_projects(company_id,code),
  UNIQUE(company_id,project_id)
 );
+CREATE INDEX IF NOT EXISTS ops_project_backup_schedules_project ON ops_project_backup_schedules(project_id);
 ALTER TABLE ops_restore_requests ADD COLUMN copy_kind TEXT;
 ALTER TABLE ops_restore_requests ADD COLUMN expires_at TEXT;
 INSERT INTO wf_definitions(id,chain,revision,steps,active,created_at,created_by,updated_at,updated_by) VALUES('OPS_PROJECT_POLICY:1','OPS_PROJECT_POLICY',1,'[{"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "reasonType", "except": "director"}}, {"code": "SUPERADMIN", "role": "SUPERADMIN", "label": "Super Admin", "when": {"field": "reasonType", "equals": "director"}}]',1,'2026-12-24','migration','2026-12-24','migration') ON CONFLICT DO NOTHING;
