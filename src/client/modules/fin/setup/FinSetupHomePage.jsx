@@ -3,7 +3,7 @@ import { ApprovalProtocol } from "../../../platform/workdesk/ApprovalProtocol";
 import { BudgetCompare } from "../../../platform/workdesk/BudgetCompare";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
 import { cash } from "../../../../shared/rupees";
-import { fieldLabels, showValue } from "../../../../shared/finance";
+import { ChangedFields } from "../Changes";
 import { finText } from "../words";
 import { homeConfig } from "./homeConfig";
 import "../finance.css";
@@ -36,25 +36,7 @@ function Detail({ row, t, language, reload }) {
           <b>{t("Withdrawn because")}</b> · {row.withdrawReason}
         </p>
       )}
-      {row.changes.length > 0 && (
-        <details className="finChanges" open={row.changes.length < 9}>
-          <summary>
-            {t("Change requested")} · {row.changes.length}
-          </summary>
-          <dl>
-            {row.changes.map((c) => (
-              <div key={c.key + c.field}>
-                <dt>
-                  {c.key} · {t(fieldLabels[c.field] ?? c.field)}
-                </dt>
-                <dd>
-                  {t(showValue(c.old))} → <b>{t(showValue(c.new))}</b>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      )}
+      <ChangedFields changes={row.changes} t={t} />
       {row.docType && (
         <WhenVisible>
           <ApprovalProtocol

@@ -14,7 +14,7 @@
 }
 .finReady li {
   align-items: baseline;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--edge);
   display: flex;
   font-size: var(--detail-size);
   gap: var(--section-gap);
@@ -49,7 +49,7 @@
   margin: 0;
 }
 .finChanges dl > div {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--edge);
   padding: 4px 0;
 }
 .finChanges dt {
@@ -90,4 +90,110 @@
 }
 .finOnce {
   min-height: 1px;
+}
+.finMaster > :is(section, .treeTable, p) {
+  margin-block: var(--section-gap);
+}
+.frame .finMaster .treeTable :is(th, td) {
+  text-align: left;
+}
+
+.frame .finMaster .treeTable .treeTop th {
+  color: var(--muted);
+  font-size: var(--detail-size);
+  padding: 6px var(--panel-inset);
+}
+.finMaster .treeTable.asTable {
+  isolation: isolate;
+}
+.finMaster .pageHeader .status {
+  flex: none;
+  white-space: nowrap;
+}
+.finMaster .treeTable.asTable table {
+  min-width: 1000px;
+}
+.finMaster .treeTable.asTable thead {
+  display: table-header-group;
+}
+.finMaster .treeTable.asTable :is(thead, .treeRow) th:first-child {
+  background: var(--surface);
+  left: 0;
+  max-width: 11rem;
+  min-width: 9rem;
+  position: sticky;
+  z-index: 1;
+}
+.finDimensions {
+  display: grid;
+  gap: 0 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  margin: 0;
+}
+.finDimensions > div {
+  border-top: 1px solid var(--edge);
+  display: flex;
+  gap: var(--section-gap);
+  justify-content: space-between;
+  padding: 4px 0;
+}
+.finDimensions dd {
+  color: var(--muted);
+  margin: 0;
+}
+.finDimensions dd[data-rule="MANDATORY"] {
+  color: var(--brand-primary-text);
+  font-weight: 600;
+}
+.finDimensions dd[data-rule="NOT_ALLOWED"] {
+  color: var(--error);
+  font-weight: 600;
+}
+.finMaster .protocol .panel {
+  border: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+.finHistory summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.finForm fieldset {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+}
+.frame .finForm .finCheck {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  min-height: 44px;
+}
+.finForm .finCheck input {
+  flex: none;
+  height: 20px;
+  width: 20px;
+}
+.finButtons {
+  display: flex;
+  gap: var(--section-gap);
+  justify-content: flex-end;
+}
+.finMaster .treeTable td .status {
+  max-width: none;
+  white-space: nowrap;
+}
+.finForm textarea {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  box-sizing: border-box;
+  display: block;
+  font: inherit;
+  font-size: var(--input-size, 16px);
+  padding: 8px;
+  width: 100%;
 }

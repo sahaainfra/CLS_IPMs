@@ -31,6 +31,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.mdm.p0605 | fin accounts, cost codes, category mapping and change requests |
 | ff.fin.p2304 | fin company bank accounts |
 | ff.fin.p2307 | fin GST registrations |
+| ff.fin.p2302 | fin posting rules |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -100,6 +101,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | fin.costcode.edit | PCMGR, ACCMGR, ACC | Current |
 | fin.gst_setting.edit | ACCMGR, ACC | Current |
 | fin.gst_setting.view | CFO, ACCMGR, ACC, DIR, COMMGR | Current |
+| fin.posting_rule.view | CFO, ACCMGR, ACC, DIR | Current |
 | fin.invoice.create | FINEX | Reserved |
 | hr.attendance.manage | HRMGR, PAY | Current |
 | hr.cases.manage | HRMGR | Current |

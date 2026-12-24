@@ -96,7 +96,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.plan.p1301"},{flag:"ff.plan.p1302"},{flag:"ff.plan.p1303"},{flag:"ff.plan.p1304"},{flag:"ff.plan.p1305"},{flag:"ff.bud.p1201"},{flag:"ff.bud.p1202"},{flag:"ff.bud.p1203"},{flag:"ff.bud.p1204"},{flag:"ff.proj.p1004"},{flag:"ff.proj.boq"},{flag:"ff.proj.coordination"},{flag:"ff.ctr.p2101"},{flag:"ff.ctr.p2102"},{flag:"ff.proj.field"},{flag:"ff.proj.p1001"},
       {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},{flag:"ff.plant.p1709"},{flag:"ff.plant.p1710"},
       {flag:"ff.mdm.p0603"}, {flag:"ff.mdm.p0606"},
-      {flag:"ff.fin.p2304"},{flag:"ff.fin.p2307"},{flag:"ff.mdm.p0605"},
+      {flag:"ff.fin.p2304"},{flag:"ff.fin.p2307"},{flag:"ff.fin.p2302"},{flag:"ff.mdm.p0605"},
       {flag:"ff.mdm.p0602"},
       { flag: "ff.pay.p0801" },
       { flag: "ff.pay.pack59" },
@@ -154,7 +154,7 @@ test("seed refusal, audit and repeatability", (t) => {
     2 + // Backup schedule of each project
     90 + // Four service engineer visits, their photos, approvals, parts and tasks
     46 + // Three service bills, their papers and approvals, and the call authorisation of EX-4
-    371 + // Closed years, the finance template and masters, six change requests and the NH-44 cost code revision
+    379 + // Closed years, the finance template and masters, six change requests and the NH-44 cost code revision
     11 + // Planning resources
     570 + // Billing schedules, stage evidence, certified openings, cash and approval history
     11 + // Three recorded receipts, three activation links and five queued advance and recovery postings

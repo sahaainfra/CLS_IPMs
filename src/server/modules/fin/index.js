@@ -11,6 +11,7 @@ export const fin = {
     "fin_category_mappings",
     "fin_bank_accounts",
     "fin_gst_settings",
+    "fin_posting_rules",
     "fin_changes",
     "fin_change_items",
   ],

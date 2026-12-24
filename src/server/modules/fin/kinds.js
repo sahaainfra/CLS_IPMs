@@ -378,4 +378,40 @@ export const kinds = {
       );
     },
   },
+  POSTING_RULE: {
+    flag: "ff.fin.p2302",
+    right: "fin.coa.edit",
+    // The key is the event of the approved document, for example pay.run.approved.
+    read(s, event) {
+      const r = row(s, "fin_posting_rules", event, "event_name");
+      return (
+        r && {
+          name: r.name,
+          debit: codeOf(s, "fin_accounts", r.debit_account_id),
+          credit: codeOf(s, "fin_accounts", r.credit_account_id),
+          state: r.state,
+        }
+      );
+    },
+    write(s, event, v) {
+      only(v, ["name", "debit", "credit", "state"]);
+      check(
+        /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2}$/.test(event),
+        422,
+        "Choose the approved document",
+      );
+      check(v.debit !== v.credit, 422, "Choose two different accounts");
+      s.save(
+        "fin_posting_rules",
+        {
+          event_name: event,
+          name: text(v.name, 120),
+          debit_account_id: posting(s, v.debit, " for the debit"),
+          credit_account_id: posting(s, v.credit, " for the credit"),
+          state: state(v.state),
+        },
+        row(s, "fin_posting_rules", event, "event_name"),
+      );
+    },
+  },
 };

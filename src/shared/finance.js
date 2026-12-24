@@ -1,3 +1,4 @@
+import { cash } from "./rupees.js";
 export const changeType = "FMC_CHANGE";
 export const coaView = "fin.coa.view";
 export const setupPath = "/finance/setup";
@@ -46,6 +47,7 @@ export const kindLabels = {
   CATEGORY_MAPPING: "Item category mapping",
   BANK_ACCOUNT: "Company bank account",
   GST_SETTING: "GST registration",
+  POSTING_RULE: "Posting rule",
   TDS_SECTION: "TDS section",
   CURRENCY: "Currency",
   EXCHANGE_RATE: "Exchange rate",
@@ -66,15 +68,41 @@ export const fieldLabels = {
   expenseAccount: "Expense account",
   costCode: "Cost code",
   words: "Words to match",
+  ifsc: "IFSC",
+  type: "Type",
+  last4: "Last four digits",
+  main: "Main",
+  projects: "Projects",
+  stateName: "State",
+  address: "Address",
+  worksGstCode: "Works contract",
+  clientTdsProjects: "Client GST TDS",
+  effectiveFrom: "From",
+  debit: "Debit",
+  credit: "Credit",
+  section: "Section",
+  nature: "Nature of payment",
+  law: "Law",
+  individualMilli: "Individual or HUF",
+  otherMilli: "Others",
+  thresholdPaise: "Threshold",
+  base: "Base currency",
+  ratePaise: "Rate",
+  source: "Source",
+  bank: "Bank",
+  branch: "Branch",
+  city: "City",
+  days: "Days",
+  fromEvent: "Counted from",
+  advanceMilli: "Advance",
+  retentionMilli: "Retention",
 };
-const plain = { ...rules, ...recordStates };
-export const showValue = (v) =>
-  v === null || v === undefined || v === ""
-    ? "—"
-    : typeof v === "boolean"
-      ? v
-        ? "Yes"
-        : "No"
-      : Array.isArray(v)
-        ? v.join(", ") || "—"
-        : (plain[v] ?? String(v));
+const plain = { ...rules, ...recordStates, ...accountTypes, ...termEvents };
+export const showValue = (v, field = "") => {
+  if (v === null || v === undefined || v === "") return "—";
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  if (Array.isArray(v)) return v.join(", ") || "—";
+  if (field.endsWith("Milli")) return (v / 1000).toFixed(2) + " %";
+  if (field.endsWith("Paise")) return cash(v);
+  return plain[v] ?? String(v);
+};

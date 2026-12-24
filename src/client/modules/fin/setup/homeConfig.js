@@ -30,17 +30,17 @@ export const homeConfig = {
     labelKey,
     path,
     permission,
-    query: { q: "propose" },
+    query: { q: "new" },
   })),
   tiles: [
-    ["accounts", "Accounts"],
-    ["costCodes", "Cost codes"],
+    ["accounts", "Accounts", "/finance/chart-of-accounts"],
+    ["costCodes", "Cost codes", "/finance/cost-codes"],
     ["waiting", "Waiting for approval"],
     ["openYear", "Open year"],
-  ].map(([key, labelKey]) => ({
+  ].map(([key, labelKey, to = setupPath]) => ({
     key,
     labelKey,
-    to: setupPath,
+    to,
     chip: key === "waiting" ? "Waiting" : "All",
   })),
 };

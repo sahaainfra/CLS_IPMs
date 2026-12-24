@@ -331,14 +331,14 @@ export function financeHome(deps, actor, projectId = "all", launch = false) {
                 ? chart.counts.waiting + " waiting"
                 : null,
               formula: "Accounts in the chart and new accounts that wait",
-              link: setupPath,
+              link: "/finance/chart-of-accounts",
             },
             {
               key: "costCodes",
               value: codes.counts.codes,
               note: codes.counts.heads + " heads",
               formula: "Approved cost codes under the first level heads",
-              link: setupPath,
+              link: "/finance/cost-codes",
             },
             {
               key: "waiting",
