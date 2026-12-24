@@ -1,4 +1,6 @@
 export const chips = ["All", "Late", "Waiting", "Done"];
+// Chips of the finance set-up, beside the usual ones.
+const more = ["Sent back", "Withdrawn"];
 export const allowed = (entry, access) =>
   (!entry.permission || access.includes(entry.permission)) &&
   (!entry.flag || access.includes(entry.flag));
@@ -32,7 +34,7 @@ export function readAddress(url) {
       searchParams.get("project") === "all"
         ? ""
         : searchParams.get("project") || "",
-    chip: chips.includes(chip) ? chip : "All",
+    chip: [...chips, ...more].includes(chip) ? chip : "All",
     id: searchParams.get("id") || "",
   };
 }

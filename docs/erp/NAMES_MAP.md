@@ -241,7 +241,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /projects | proj | 111 | proj.project.view | ff.ui.p0307 |
 | /bud/home | bud | 128 | bud.budget.view | ff.bud.p1201 |
 | /planning | plan | 143 | plan.schedule.create | ff.ui.p0307 |
-| /finance | fin | 157, then 290 | fin.invoice.create | ff.ui.p0307 |
+| /finance/setup (`/finance` opens it) | fin | 157, then 290 | fin.coa.view | ff.mdm.p0605 |
 | /procurement | proc | 170 | proc.request.create | ff.ui.p0307 |
 | /inventory | inv | 183 | inv.receipt.create | ff.ui.p0307 |
 | /contracts | ctr | 195 | ctr.contract.create | ff.ui.p0307 |
@@ -501,3 +501,5 @@ Amounts use integer paise. Quantities use thousandths. The resource chart separa
 ## Finance masters
 
 Use `src/server/modules/fin/`. An account (`fin_accounts`), dimension rule, cost head, cost code (`fin_cost_codes`), category mapping, company bank account and GST registration is never saved directly. `createChange` makes a change request (`fin_changes`, series FMC) that holds the old and the new values and goes through the existing FIN_MASTER chain with the document type FMC_CHANGE. `kinds.js` says how each master is read, checked and written. The TDS sections, currencies, banks and payment terms use the same requests, with their kinds in `src/server/modules/mdm/common.js`. `proposeCodes` in `wbsMapping.js` is the one rule that gives a budget line its cost code. A budget revision with the reason COST_CODE_MAPPING changes codes only.
+
+`financeHome` in `src/server/modules/fin/home.js` answers `GET /fin/home` and the launchpad count. The readiness list and the chart are counted there, never on the page. A person without `bud.budget.view` sees that a cost code mapping waits, and no money.

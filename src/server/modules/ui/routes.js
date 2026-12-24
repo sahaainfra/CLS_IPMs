@@ -1,4 +1,6 @@
+import {financeHome} from "../fin/home.js";
 import {planHome} from "../plan/home.js";
+import {setupPath} from "../../../shared/finance.js";
 import {budgetHome} from "../bud/home.js";
 import {projectHome} from "../proj/home.js";
 import {estHome} from "../est/home.js";
@@ -33,6 +35,7 @@ export function mountHome(api, deps, prefix) {
           [hrHomePath, "hr", hrHome],
           ["/proj/home","proj",(d,a,p)=>projectHome(d,a,p,true)],
           ["/bud/home","bud",(d,a,p)=>budgetHome(d,a,p,true)],
+          [setupPath,"fin",(d,a,p)=>financeHome(d,a,p,true)],
           ["/plan/home", "plan", (d, a, p) => planHome(d, a, p, true)],
           ["/est/home","est",(d,a,p)=>estHome(d,a,p,true)],
           ["/rmc/home","rmc",(d,a,p)=>can(a,"rmc.register.view",{projectId:p==="all"?undefined:p})?rmcHome(d,a,p,true):siteSummary(d,a,p)],
@@ -76,6 +79,7 @@ export function mountHome(api, deps, prefix) {
 }
 // Known destinations that differ from the module prefix in their permission.
 const modulesByPath = {
+  [setupPath]: "fin",
   "/home": "ui",
   "/work": "ui",
   "/work/files": "core",

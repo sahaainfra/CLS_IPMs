@@ -1,0 +1,21 @@
+import { finLabels } from "../../../shared/i18n/locales/te/fin";
+import { words } from "../updates/labels";
+export const finText = (lang) => (key) => {
+  if (lang !== "te") return key;
+  const waits = /^Waits for Rev (\d+)$/.exec(key);
+  if (waits) return "Rev " + waits[1] + " కోసం వేచి ఉంది";
+  const revision = /^Budget Rev (\d+) · Cost code mapping$/.exec(key);
+  if (revision) return "బడ్జెట్ Rev " + revision[1] + " · ఖర్చు కోడ్ అనుసంధానం";
+  const open = /^(FY .+) open$/.exec(key);
+  if (open) return open[1] + " తెరిచి ఉంది";
+  return finLabels[key] ?? words(lang)(key);
+};
+export const fullDate = (at) =>
+  at
+    ? new Date(at).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Kolkata",
+      })
+    : "—";

@@ -33,7 +33,7 @@ export function DetailPanel({
             <dd>{row.owner}</dd>
           </div>
           <div>
-            <dt>{t("Due")}</dt>
+            <dt>{t(config.dateTitle?.(row) ?? "Due")}</dt>
             <dd>{row.date}</dd>
           </div>
           <div>

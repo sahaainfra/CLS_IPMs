@@ -1,0 +1,93 @@
+.finReady {
+  margin-bottom: var(--section-gap);
+}
+.finReady h2 {
+  margin: 0 0 var(--section-gap);
+  font-size: var(--section-size);
+}
+.finReady ul {
+  display: grid;
+  gap: 0 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.finReady li {
+  align-items: baseline;
+  border-top: 1px solid var(--border);
+  display: flex;
+  font-size: var(--detail-size);
+  gap: var(--section-gap);
+  justify-content: space-between;
+  min-width: 0;
+  padding: 5px 0;
+}
+.finReady li > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.finReady li > b {
+  text-align: right;
+}
+.finReady li[data-state="ok"] > b {
+  color: var(--good);
+}
+.finReady li[data-state="waiting"] > b {
+  color: var(--brand-primary-text);
+}
+.finReady li[data-state="todo"] > b {
+  color: var(--error);
+}
+.finReady li[data-state="info"] > b {
+  color: var(--muted);
+}
+.finChanges summary {
+  cursor: pointer;
+}
+.finChanges dl,
+.finChanges dd {
+  margin: 0;
+}
+.finChanges dl > div {
+  border-top: 1px solid var(--border);
+  padding: 4px 0;
+}
+.finChanges dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.finChanges dd {
+  overflow-wrap: anywhere;
+}
+.finSetup .protocol .panel {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+.finSetup .metric > div > div > .finBar {
+  background: none;
+  height: auto;
+  width: auto;
+}
+@media (min-width: 768px) {
+  .finReady ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .finReady ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .frame .content .finSetup .setupHome > .stats {
+    max-height: none;
+  }
+  .finSetup.folded .inlineDetail {
+    display: none;
+  }
+}
+.finOnce {
+  min-height: 1px;
+}
