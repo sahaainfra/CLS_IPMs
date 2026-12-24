@@ -7,10 +7,42 @@ export const quantity = (milli, unit) =>
   }) +
   " " +
   unit;
+export const monthTitle = (month, lang) =>
+  new Date(month + "-01").toLocaleDateString(
+    lang === "te" ? "te-IN" : "en-GB",
+    {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    },
+  );
+// The words of the budget check, with the figures the server put in them.
+/** @type {[RegExp, string][]} */
+const gateWords = [
+  [/^Within budget · (.+)$/, "బడ్జెట్‌లో ఉంది · $1"],
+  [
+    /^Over budget: blocked · (.+) left in (.+)$/,
+    "బడ్జెట్ దాటింది: ఆగింది · $2లో మిగిలింది $1",
+  ],
+  [
+    /^Over budget: (?:warning|allowed) · (.+) left in (.+)$/,
+    "బడ్జెట్ దాటింది: హెచ్చరిక · $2లో మిగిలింది $1",
+  ],
+  [
+    /^Not in the approved budget · (.+) is not in (.+)$/,
+    "ఆమోదించిన బడ్జెట్‌లో లేదు · $2లో $1 లేదు",
+  ],
+  [
+    /^Waiting for a revision · Allowed once (.+) is approved \(waiting with (.*)\)$/,
+    "బడ్జెట్ సవరణ కోసం వేచి ఉంది · $1 ఆమోదమైతే కొనవచ్చు ($2 వద్ద ఉంది)",
+  ],
+];
 export const procText = (lang) => {
   const common = finText(lang);
   return (key) => {
     if (lang !== "te") return key;
+    for (const [pattern, words] of gateWords)
+      if (pattern.test(key)) return key.replace(pattern, words);
     const uses = /^Uses (.+) of (.+) in Rev (\d+)$/.exec(key);
     if (uses)
       return "Rev " + uses[3] + "లోని " + uses[2] + "లో " + uses[1] + " వాడుతుంది";

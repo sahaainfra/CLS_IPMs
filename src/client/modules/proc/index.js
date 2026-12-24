@@ -5,6 +5,9 @@ import {
   openingFlag,
   openingPath,
   openingRight,
+  indentFlag,
+  plansPath,
+  planView,
 } from "../../../shared/procurement.js";
 export const procPages = [
   {
@@ -14,6 +17,14 @@ export const procPages = [
     flag: openingFlag,
     icon: "folder",
     Page: lazy(() => import("./ProcHomePage")),
+  },
+  {
+    path: plansPath,
+    label: "Purchase plan",
+    permission: planView,
+    flag: indentFlag,
+    icon: "folder",
+    Page: lazy(() => import("./PurchasePlans")),
   },
   {
     path: openingPath,
