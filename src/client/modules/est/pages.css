@@ -272,4 +272,5 @@
 }
 .frame .estPages .phoneAction > .sheetToggle {
   flex: none;
+  width: max(var(--touch), var(--main-action));
 }

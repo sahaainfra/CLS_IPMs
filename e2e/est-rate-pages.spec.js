@@ -67,11 +67,13 @@ everySize("Estimates rate pages", async (page, w) => {
   const main = view.locator(".workRow").filter({ hasText: "RA-0231" });
   await expect(main).toBeVisible();
   await review("analyses");
-  if(w<768) await view.locator(".kitToolbar .sheetToggle").click();
+  const filters = view.locator(".kitToolbar .sheetToggle");
+  if (w < 768) await filters.click();
   await view.locator(".raScope").selectOption("Standard library");
   await expect(view.locator(".workRow")).toHaveCount(1);
+  // Applying a scope reloads the register and closes its phone sheet.
+  if (w < 768) await filters.click();
   await view.locator(".raScope").selectOption("All");
-  if(w<768) await page.keyboard.press("Escape");
   await expect(main).toBeVisible();
   await view.getByRole("button", { name: /^Out of date/ }).click();
   await expect(view).toContainText("No matching tasks");

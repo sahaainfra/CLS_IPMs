@@ -148,13 +148,18 @@
 .estPages .priceTable .priceEdit {
   width: 1%;
 }
-.estPages .priceTable .priceEdit button {
+.estPages .priceTable .priceEdit button,
+.estPages .priceTable .priceRef button {
   white-space: nowrap;
 }
 .estPages .priceTable .priceRef button {
   text-align: left;
 }
 @media (min-width: 768px) {
+  /* Separate the first touch targets from the sticky header's hit area. */
+  .estPages .priceTable tbody tr:first-child td {
+    padding-top: var(--section-gap);
+  }
   .estPages .priceTable th:nth-child(n + 3) {
     text-align: right;
   }
@@ -210,9 +215,12 @@
     font-size: var(--detail-size);
     color: var(--muted);
   }
-  .estPages .priceTable .priceSource {
-    grid-column: 1/-1;
-    padding-bottom: var(--section-gap);
+  /* Let long rate names use the full line above the source and amount. */
+  .estPages .rateTable .priceItem {
+    grid-column: 1 / -1;
+  }
+  .estPages .rateTable .priceValue {
+    grid-row: 2;
   }
   .estPages .priceTable .priceEdit {
     width: auto;
