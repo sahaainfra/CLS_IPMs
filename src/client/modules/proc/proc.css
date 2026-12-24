@@ -1,0 +1,19 @@
+.procPage .finRows li {
+  align-items: baseline;
+  column-gap: var(--section-gap);
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-inline: 0;
+}
+.procPage .finRows small {
+  display: block;
+}
+.procFigures {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.procPage .procStart {
+  justify-content: flex-start;
+}
+.procCheck td .status {
+  white-space: nowrap;
+}

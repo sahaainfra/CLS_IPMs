@@ -118,6 +118,7 @@ export function Navigation({
     : sections.map(([title, names], id) => ({
         title,
         id,
+        note: undefined,
         pages: permitted.filter((m) => names.includes(m.name)),
       }));
   const [folded, fold] = useState([]);
@@ -220,7 +221,7 @@ export function Navigation({
         {(!drawer || (query && !serverGroups)) && pinned.filter(match).map(link)}
         {drawer && !query && <div className="nonphone">{pinned.map(link)}</div>}
         {!(drawer && query && serverGroups) &&
-          groups.map(({ title, id: i, pages }) => {
+          groups.map(({ title, id: i, pages, note }) => {
             const items = pages.filter(match);
             if (!items.length) return null;
             const shown = drawer
@@ -255,6 +256,7 @@ export function Navigation({
                     <span>{items.length}</span>
                   </button>
                 )}
+                {shown && note && <p className="groupNote">{note}</p>}
                 {shown && items.map(link)}
               </div>
             );

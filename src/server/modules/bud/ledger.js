@@ -24,8 +24,39 @@ const matches = (l, q) =>
       (x) => x && x.toLowerCase() === q.item.toLowerCase(),
     ));
 const sum = (rows, k) => rows.reduce((a, l) => a + (l[k] || 0), 0);
+// A revision may give a budget line another cost code. What was ordered on the
+// line follows it, so an order never stays behind on the old code.
+function costCodes(g) {
+  const all = new Map(
+      g.s
+        .all(
+          "SELECT id,budget_id,source_line_id,cost_code FROM bud_lines WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+          g.s.c,
+          g.projectId,
+        )
+        .map((l) => [l.id, l]),
+    ),
+    budget = current(g)?.id,
+    codes = new Map();
+  for (const line of all.values())
+    if (line.budget_id === budget)
+      for (
+        let l = line;
+        l && !codes.has(l.id);
+        l = all.get(l.source_line_id)
+      )
+        codes.set(l.id, line.cost_code);
+  return codes;
+}
 export function entries(g) {
-  const rows = list(g, "bud_cost_entries");
+  let rows = list(g, "bud_cost_entries");
+  if (rows.some((r) => r.line_ref)) {
+    const codes = costCodes(g);
+    rows = rows.map((r) => ({
+      ...r,
+      cost_code: codes.get(r.line_ref) ?? r.cost_code,
+    }));
+  }
   const consumed = new Map();
   for (const r of rows)
     if (r.consumes) {
@@ -460,7 +491,9 @@ for (const [name, stage] of Object.entries(events)) {
       );
       return;
     }
-    const commitment = ["PR", "PO", "WO"].includes(stage);
+    const commitment = ["PR", "PO", "WO"].includes(stage),
+      // An order placed before the ERP is a fact. It is counted, not stopped.
+      placed = name === "proc.po.approved" && p.source === "OPENING";
     if (p.consumes) {
       const parent = entries(g).find((r) => r.event_id === p.consumes);
       check(
@@ -483,7 +516,7 @@ for (const [name, stage] of Object.entries(events)) {
       quantityMilli,
       item: p.item,
     };
-    const a = commitment
+    const a = commitment && !placed
       ? gate(
           g,
           {
@@ -512,4 +545,20 @@ for (const [name, stage] of Object.entries(events)) {
     });
     raise(g);
   });
+}
+// The prompts that build these acts fill in what they do to the ledger.
+for (const name of [
+  "proc.pr.consumed",
+  "proc.po.amended",
+  "proc.po.closed",
+  "proc.po.cancelled",
+]) {
+  eventTypes.define(name, { module: "proc", fields: ["projectId", "docNo"] });
+  on(name, ({ projectId, docNo }, actor) =>
+    check(
+      valid(docNo) && can(actor, "ui.home.view", { projectId }),
+      403,
+      "Project denied",
+    ),
+  );
 }

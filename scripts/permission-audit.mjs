@@ -116,8 +116,10 @@ import {plantRoutes} from "../src/server/modules/plant/routes.js";
 for(const [method,path] of plantRoutes)expected.add(method+" "+path);
 import {visitRoutes} from "../src/server/modules/plant/visitRoutes.js";
 import {billRoutes} from "../src/server/modules/plant/billRoutes.js";
+import {procRoutes} from "../src/server/modules/proc/routes.js";
 import {financeRoutes,otherFinanceRoutes} from "../src/server/modules/fin/routes.js";
 for(const [method,path] of [...visitRoutes,...billRoutes,...financeRoutes,...otherFinanceRoutes])expected.add(method+" "+path);
+for(const [method,path,permission] of procRoutes){assert.ok(Object.hasOwn(baseline,permission),path);expected.add(method+" "+path);}
 expected.add("get /plant/home");
 expected.add("get /plant/list");
 expected.add("get /plant/record");

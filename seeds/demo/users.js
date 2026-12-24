@@ -1,9 +1,15 @@
 import { provision } from "../../src/server/modules/iam/provision.js";
 import { assignments } from "./catalog.js";
+// People who join the demo with the Procurement step.
+export const procurementPeople = [
+  ["Rajesh B", "PROCMGR", "C"],
+  ["Sunil T", "PROCIC", "A"],
+  ["Anand K", "PROCIC", "B"],
+];
 export function seedUsers(db, config) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
-  assignments.forEach(([name, role, scope], i) =>
+  [...assignments, ...procurementPeople].forEach(([name, role, scope], i) =>
     provision(db, {
       company: "CLS",
       name,

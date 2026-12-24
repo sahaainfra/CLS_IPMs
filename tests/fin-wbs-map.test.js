@@ -113,7 +113,7 @@ test("the preview agrees in total and keeps overheads clean", async () => {
   assert.equal(add("afterPaise"), d.totalPaise);
   assert.deepEqual(
     [d.counts.lines, d.counts.change, d.counts.keep, d.counts.noCode],
-    [13, 4, 7, 2],
+    [14, 5, 7, 2],
   );
   for (const l of d.lines)
     if (["OTHER", "CONTINGENCY", "RESERVE"].includes(l.type))
@@ -159,7 +159,7 @@ test("apply makes one draft, moves the lines and no money", () => {
     assert.equal(made.state, "DRAFT");
     assert.equal(made.totalPaise, 76_90_00_000_00);
     assert.equal(made.marginPct, 11.52);
-    assert.equal(made.changed, 6);
+    assert.equal(made.changed, 7);
     const codes = Object.fromEntries(
       db
         .prepare(
@@ -174,6 +174,7 @@ test("apply makes one draft, moves the lines and no money", () => {
       "MAT-CEM": 1,
       "MAT-OTH": 3,
       "MAT-RMC": 3,
+      "MAT-STL": 1,
       "PLT-HIRE": 1,
       "SOH-EST": 1,
       "SUB-CIV": 1,

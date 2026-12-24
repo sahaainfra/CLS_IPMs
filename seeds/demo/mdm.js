@@ -129,6 +129,11 @@ export function seedMdmRows(db, config) {
         ["BRG", "Bearings", "Plant spares", "NOS", "", "Make|||optional"],
         ["CBL", "Cables", "Electrical", "NOS", "", "Make|||optional"],
         ["PIP", "Pipes", "Plumbing", "NOS", "", "Size|||optional"],
+        ["STL", "Steel", "Civil materials", "KG", "7214", "Grade|||optional"],
+        ["AGG", "Aggregate and sand", "Civil materials", "KG", "", "Size|||optional"],
+        ["WPR", "Waterproofing", "Civil materials", "NOS", "", "Make|||optional"],
+        ["HIR", "Equipment hire", "Plant spares", "NOS", "", "Capacity|||optional"],
+        ["SRV", "Services", "Civil materials", "NOS", "", "Scope|||optional"],
       ].map(([code, name, category, unit, hsn, template]) => [
         "categories",
         {
@@ -162,6 +167,32 @@ export function seedMdmRows(db, config) {
           city: a ? "Hyderabad" : "Kurnool",
         },
       ],
+      // The registrations are invented demo data.
+      ...(a
+        ? [
+            ["GCA", "Godavari Cement Agencies", "Hyderabad"],
+            ["KCD", "Krishna Cement Distributors", "Hyderabad"],
+            ["NCT", "Nalgonda Cement Traders", "Nalgonda"],
+            ["DTT", "Deccan TMT Traders", "Hyderabad"],
+            ["SKA", "Sai Krishna Aggregates", "Hyderabad"],
+            ["SRW", "Shield Roof Waterproofing", "Hyderabad"],
+          ]
+        : [
+            ["RSS", "Rayalaseema Steel Stockists", "Kurnool"],
+            ["ABJ", "Andhra Bearings and Joints", "Kurnool"],
+            ["KEH", "Kurnool Equipment Hire", "Kurnool"],
+            ["SVT", "Sri Venkateswara Testing Services", "Kurnool"],
+          ]
+      ).map(([code, name, city], n) => [
+        "partners",
+        {
+          code,
+          name,
+          kind: "Supplier",
+          city,
+          gstin: (a ? "36DEMOA000" : "37DEMOB000") + (n + 1) + "A1Z1",
+        },
+      ]),
       [
         "approvals",
         {
@@ -231,7 +262,7 @@ export function seedMdmRows(db, config) {
           : "CEM-00019"
         : "ITM-" + String((a ? 0 : 3980) + i).padStart(5, "0");
     for (let i = 1; i <= (a ? 3980 : 2440); i++) {
-      const bulk = bulkItems[i-120];
+      const bulk = [...bulkItems, "TMT Fe550D · Reinforcement"][i-120];
       const equipment = (
         a
           ? {
@@ -268,7 +299,7 @@ export function seedMdmRows(db, config) {
                   ? 2
                   : 3
           ],
-        unit: bulk ? "KG" : "NOS",
+        unit: i === 125 ? "MT" : bulk ? "KG" : "NOS",
         name: bulk || equipment
           ? bulk || equipment
           : a && i <= 2

@@ -22,6 +22,10 @@ test("Cost events consume commitments once and alert the manager", async () => {
     amountPaise: 10000,
     eventId: "order",
   };
+  const before = (
+    await get("bud/availability?projectId=LVR-A&wbsCode=LVR-A.04.002")
+  ).committed;
+  assert.equal(before, 14180010000);
   emit(deps, a, "proc.po.approved", p);
   const entry = {
     ...p,
@@ -35,7 +39,7 @@ test("Cost events consume commitments once and alert the manager", async () => {
   const left = await get(
     "bud/availability?projectId=LVR-A&wbsCode=LVR-A.04.002",
   );
-  assert.equal(left.committed, 6000);
+  assert.equal(left.committed, before + 6000);
   assert.equal(left.actual, 4000);
   emit(deps, a, "inv.issue.posted", {
     ...p,

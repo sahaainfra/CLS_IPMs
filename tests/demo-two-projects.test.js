@@ -119,11 +119,11 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues",301], // Includes both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["core_number_issues",303], // Includes two orders placed before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 115],
     ["fin_cost_heads", 31],
     ["fin_cost_codes", 19],
-    ["fin_category_mappings", 11, 16], // Own-plant concrete is copied from the template and then changed by FMC-5
+    ["fin_category_mappings", 11, 20], // Four item categories are linked later. Own-plant concrete is copied from the template and then changed by FMC-5
     ["fin_changes", 6, 13],
     ["mdm_items", 6420, 6433],
     ["mdm_work", 25],
@@ -137,6 +137,24 @@ test("two-project fixture refuses unsafe environments and replays without writes
       table + " audit entries",
     );
   }
+  // Procurement: three buyers, ten vendors on the approved list and the two
+  // orders placed before the ERP, committed on their budget lines.
+  assert.deepEqual(
+    db
+      .prepare("SELECT name FROM iam_users WHERE login IN ('rajesh.b','sunil.t','anand.k') ORDER BY name")
+      .all()
+      .map((r) => r.name),
+    ["Anand K", "Rajesh B", "Sunil T"],
+  );
+  assert.equal(db.prepare("SELECT count(DISTINCT partner_id) n FROM proc_vendor_categories").get().n, 10);
+  assert.deepEqual(
+    db.prepare("SELECT reference,state FROM proc_orders ORDER BY reference").all().map(Object.values),
+    [["OPN-0001", "APPROVED"], ["OPN-0002", "APPROVED"]],
+  );
+  assert.equal(
+    db.prepare("SELECT sum(amount_paise) n FROM bud_cost_entries WHERE kind='COMMITTED' AND wbs_code='LVR-A.04.002'").get().n,
+    14180010000,
+  );
   assert.ok(verifyAudit(db, "CLS"));
   assert.throws(() => createProject(db, null, { code: "LVR-A" }), {
     status: 403,

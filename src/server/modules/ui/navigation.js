@@ -1,5 +1,8 @@
 import {planningPages} from "../../../shared/planning.js";
 import {financePages} from "../../../shared/financePages.js";
+import {procLabels} from "../../../shared/i18n/locales/te/proc.js";
+import {groupNotes} from "../../../shared/procurement.js";
+const groupNote=(title,lang)=>lang==="te"?procLabels[groupNotes[title]]:groupNotes[title];
 import {finLabels} from "../../../shared/i18n/locales/te/fin.js";
 import {planLabels} from "../../../shared/i18n/locales/te/plan.js";
 import {projectPages} from "../../../shared/projectPages.js";
@@ -91,6 +94,7 @@ export function workspace(deps, actor, projectId) {
   if(actor.language==="te")for(const e of entries)e.name=({
     "/finance/setup":"ఫైనాన్స్ ఏర్పాటు",
     ...Object.fromEntries(financePages.map(p=>[p.path,finLabels[p.label]])), "/finance/accounts/account":"ఖాతా","/finance/setup-reports":finLabels["Finance set-up reports"],
+    "/proc/opening-orders":procLabels["Orders placed before the ERP"],
     "/plan/home":"ప్రణాళిక",
     "/plan/material-plan":planLabels["Material plan"],"/plan/photos":planLabels["Site photos"],"/plan/reports":planLabels["Planning reports"],
     ...Object.fromEntries(planningPages.map(([name,label])=>["/plan/"+name,planLabels[label]])),
@@ -204,6 +208,7 @@ export function navigationService(deps) {
           group = {
             id: page.groupId,
             title: page.title,
+            note: groupNote(page.title,actor.language),
             icon: page.icon,
             pages: [],
             count: 0,

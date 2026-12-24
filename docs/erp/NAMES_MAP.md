@@ -32,6 +32,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.fin.p2304 | fin company bank accounts |
 | ff.fin.p2307 | fin GST registrations |
 | ff.fin.p2302 | fin posting rules |
+| ff.proc.p1501 to p1505 | proc foundation and opening orders; plan and indents; vendors, RFQ and comparisons; orders; follow-up, rates and reports |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -244,6 +245,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /bud/home | bud | 128 | bud.budget.view | ff.bud.p1201 |
 | /planning | plan | 143 | plan.schedule.create | ff.ui.p0307 |
 | /finance/setup (`/finance` opens it) | fin | 157, then 290 | fin.coa.view | ff.mdm.p0605 |
+| /proc/opening-orders | proc | ERP-034 | proc.opening.import | ff.proc.p1501 |
 | /procurement | proc | 170 | proc.request.create | ff.ui.p0307 |
 | /inventory | inv | 183 | inv.receipt.create | ff.ui.p0307 |
 | /contracts | ctr | 195 | ctr.contract.create | ff.ui.p0307 |
@@ -505,3 +507,9 @@ Amounts use integer paise. Quantities use thousandths. The resource chart separa
 Use `src/server/modules/fin/`. An account (`fin_accounts`), dimension rule, cost head, cost code (`fin_cost_codes`), category mapping, company bank account and GST registration is never saved directly. `createChange` makes a change request (`fin_changes`, series FMC) that holds the old and the new values and goes through the existing FIN_MASTER chain with the document type FMC_CHANGE. `kinds.js` says how each master is read, checked and written. The TDS sections, currencies, banks and payment terms use the same requests, with their kinds in `src/server/modules/mdm/common.js`. `effectOf` in `effect.js` lists what a change touches today (budget lines, items, vendors, projects), and `ChangeApproval.jsx` shows it with the approval, the correction and the withdrawal. The active chain is `FIN_MASTER` version 2, described in `src/client/modules/fin/approval/chains.md`. `proposeCodes` in `wbsMapping.js` is the one rule that gives a budget line its cost code: first the overrides of the project (`fin_wbs_costcode_rules`), then the item category mapping, then the type and words of the resource. The page `/finance/wbs-cost-codes` shows the proposal (`/fin/wbs-mapping/preview`) and writes it on a draft revision (`/fin/wbs-mapping/apply`). A budget revision with the reason COST_CODE_MAPPING changes codes only.
 
 `financeHome` in `src/server/modules/fin/home.js` answers `GET /fin/home` and the launchpad count. The readiness list and the chart are counted there, never on the page. A person without `bud.budget.view` sees that a cost code mapping waits, and no money.
+
+## Procurement
+
+Use `src/server/modules/proc/`. `service.js` holds the parts every document shares: `procScope` (right, flag and project), `nextNumber` (MR, RFQ, CS, PO, HO, SO, PPL and OPN series), `budgetLine` (the line of the budget in force with its unit, cost code and what is left) and `protocolOf`. `vendors.js` reads the vendor, its hold and the approved vendor list. The sign-off chains are `PROC_PLAN`, `PROC_INDENT`, `PROC_ORDER`, `PROC_RELEASE` and `PROC_OPENING`; the document types carry the same names.
+
+An approved order is committed by emitting `proc.po.approved`, `proc.hire_order.approved` or `proc.service_order.approved` with its budget line (`sourceLineId`). `bud/ledger.js` listens. A committed row follows the present cost code of its budget line, so a cost code revision moves orders with the line. Orders placed before the ERP carry `source: "OPENING"`: they are committed, are not stopped by the budget gate and never count as spend of a month. `proc.pr.consumed`, `proc.po.amended`, `proc.po.closed` and `proc.po.cancelled` are defined and only checked until the prompts of the orders fill them.

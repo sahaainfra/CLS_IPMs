@@ -187,7 +187,7 @@ test("all item report groups, filters, role masking, totals, signed downloads an
   const requests =
     8 +
     db.prepare("SELECT count(*) n FROM mdm_changes WHERE page='items'").get().n;
-  const totals = [6420, 8, requests, 23, 0, 8, 14, requests, 16, 1];
+  const totals = [6420, 8, requests, 23, 0, 8, 14, requests, 16, 11];
   for (const [i, r] of mdmReports.entries()) {
     const url = "mdm/" + r.path + "?report=" + r.key;
     await denied(url, "GET", undefined, 403);
