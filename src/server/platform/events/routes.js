@@ -93,7 +93,8 @@ export function readEvents(deps, actor, path, q = {}) {
   filter(project + "=?", projectId);
   const sql = `SELECT r.*,w.id AS workflowId,w.project_id AS ownerProject,w.doc_type AS ownerType,w.doc_id AS ownerId,w.deleted_at AS removed,w.context AS ownerContext
     FROM ${table} r LEFT JOIN wf_instances w ON w.company_id=r.company_id AND ${owner}
-    WHERE ${filters.join(" AND ")} ORDER BY r.created_at DESC,r.id LIMIT ? OFFSET ?`;
+    WHERE ${filters.join(" AND ")} AND r.created_at<=? AND (r.created_at<? OR r.id>?)
+    ORDER BY r.created_at DESC,r.id LIMIT 100`;
   const statement = db.prepare(sql);
   const decisions = new Map();
   function visible({
@@ -202,11 +203,17 @@ export function readEvents(deps, actor, path, q = {}) {
   // Existing notification consumers request the complete authorized inbox.
   const paged = !alerts || q.page !== undefined || q.size !== undefined;
   const data = [];
+  // Each batch starts after the last row of the one before.
   let skip = (page - 1) * size,
-    offset = 0,
+    last = { created_at: "~", id: "" },
     hasMore = false;
   for (;;) {
-    const batch = statement.all(...args, 100, offset);
+    const batch = statement.all(
+      ...args,
+      last.created_at,
+      last.created_at,
+      last.id,
+    );
     for (const row of batch) {
       const item = visible(row);
       if (!item) continue;
@@ -221,7 +228,7 @@ export function readEvents(deps, actor, path, q = {}) {
       data.push(item);
     }
     if (hasMore || batch.length < 100) break;
-    offset += batch.length;
+    last = batch.at(-1);
   }
   return paged ? { data, page: { page, size, hasMore } } : { data };
 }

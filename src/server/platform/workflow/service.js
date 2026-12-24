@@ -7,7 +7,7 @@ import { documentChains, applies } from "./chains.js";
 import { can } from "../authz/index.js";
 import { transaction } from "../db/index.js";
 import { writeAudit } from "../audit/index.js";
-import { isEnabled } from "../../modules/core/flags.js";
+import { holdFlags, isEnabled } from "../../modules/core/flags.js";
 import {
   check,
   valid,
@@ -254,71 +254,58 @@ export function workflow(deps) {
       authorisedBy: approved.at(-1) ?? null,
     };
   }
-  function collect(actor, query) {
+  // Every document of the list that this person may see. The rows hold no details.
+  const collect = (actor, query) => holdFlags(() => gather(actor, query));
+  function gather(actor, query) {
     authorize(actor);
-    const { status, page, size, search, sort, projectId } = parseList(query);
+    const filter = parseList(query),
+      { status, projectId } = filter;
     if (projectId) authorize(actor, "protocol.view", projectId);
-    const rows = [];
-    for (const d of all(
-      `SELECT * FROM wf_instances WHERE company_id=? AND deleted_at IS NULL
-       ${projectId ? "AND project_id=?" : ""}
-       AND ((?='waiting' AND status='SUBMITTED') OR (?='sent-back' AND status='RETURNED' AND submitted_by=?)
-       OR (?='done' AND status IN ('APPROVED','WITHDRAWN','REJECTED') AND EXISTS
-         (SELECT 1 FROM wf_history h WHERE h.instance_id=wf_instances.id AND h.created_by=?)))
-       ORDER BY updated_at DESC,id`,
-      actor.companyId,
-      ...(projectId ? [projectId] : []),
-      status,
-      status,
-      actor.userId,
-      status,
-      actor.userId,
-    )) {
-      if ((projectId && projectId !== d.project_id) || !visible(actor, d))
-        continue;
-      const p = describe(actor, d, true);
-      if (
-        (status === "waiting" && !p.canAct.length) ||
-        (status === "sent-back" && !p.canResubmit)
-      )
-        continue;
-      if (
-        ![d.doc_no, d.project_id, d.doc_type]
-          .join(" ")
-          .toLowerCase()
-          .includes(search)
-      )
-        continue;
-      rows.push({
+    const companyWide = Object.keys(workflowResolvers).filter(
+      (type) => workflowResolvers[type].companyWide,
+    );
+    const rows = repo
+      .inbox(actor, filter, now(), companyWide)
+      .filter(
+        (d) =>
+          visible(actor, d) &&
+          (status === "done" ||
+            can(actor, "workflow.protocol.act", { projectId: scope(d) })),
+      );
+    return { rows, ...filter };
+  }
+  function summary(actor, chains = new Map()) {
+    return (d) => {
+      if (!chains.has(d.definition_id))
+        chains.set(
+          d.definition_id,
+          steps(d.definition_id).map((s) => s.label),
+        );
+      const labels = chains.get(d.definition_id);
+      return {
         id: d.id,
-        taskId: p.taskId,
+        taskId: d.taskId ?? null,
         module: d.doc_type.split("_")[0],
         docType: d.doc_type,
         docId: d.doc_id,
         docNo: d.doc_no,
         project: d.project_id,
-        ...(privateHR(actor,d) ? {} : { amount: d.amount }),
+        ...(privateHR(actor, d) ? {} : { amount: d.amount }),
         status: d.status,
-        step: p.waitingWith?.step ?? d.status,
-        since: p.waitingWith?.since ?? d.updated_at,
-        due: p.waitingWith?.dueBy ?? null,
+        step: !d.taskId ? d.status : d.seq ? labels[d.seq - 1] : "Maker",
+        since: d.taskAt ?? d.updated_at,
+        due: d.due_by ?? null,
         stepBar: {
-          steps: ["Generated", ...p.steps.map((s) => s.label)],
-          at:
-            d.status === "RETURNED"
-              ? 0
-              : (p.steps.find((s) => s.state === "WAITING")?.seq ??
-                p.steps.length),
+          steps: ["Generated", ...labels],
+          at: d.status === "RETURNED" ? 0 : d.seq || labels.length,
         },
-      });
-    }
-    if (sort === "asc") rows.reverse();
-    return { rows, page, size };
+      };
+    };
   }
   function mine(actor, query) {
     const { rows, page, size } = collect(actor, query);
     return {
-      data: rows.slice((page - 1) * size, page * size),
+      data: rows.slice((page - 1) * size, page * size).map(summary(actor)),
       page: { page, size, total: rows.length },
     };
   }
@@ -770,17 +757,9 @@ export function workflow(deps) {
     describe: (actor, id) => describe(actor, read(actor, id)),
     mine,
     homeItems: (actor, status, projectId) =>
-      collect(actor, { status, projectId }).rows,
+      collect(actor, { status, projectId }).rows.map(summary(actor)),
     signoff,
     definitions,
     activate,
   };
 }
-
-// SQL projection for the home aggregate over the authorised visible IDs.
-export const approvalHomeRows = `SELECT w.project_id,v.module,v.kind,
- CASE WHEN w.status IN ('APPROVED','REJECTED','WITHDRAWN') THEN 1 ELSE 0 END,
- CASE WHEN t.due_by<? THEN 1 ELSE 0 END
- FROM visible v JOIN wf_instances w ON w.id=v.id
- LEFT JOIN wf_tasks t ON t.instance_id=w.id AND t.action IS NULL AND t.deleted_at IS NULL
- WHERE v.kind='approval' AND w.company_id=? AND w.deleted_at IS NULL`;

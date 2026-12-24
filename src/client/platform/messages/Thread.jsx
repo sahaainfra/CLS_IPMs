@@ -8,27 +8,43 @@ export function useThread(project) {
   const [data, set] = useState(null);
   useEffect(() => {
     if (!project) return;
-    let current = 0;
-    function refresh() {
+    let current = 0,
+      last = "",
+      read = 0;
+    // Photo links live for 15 minutes, so the whole page is read again before.
+    function next() {
+      refresh(Date.now() - read < 600000 ? last : "");
+    }
+    const all = () => refresh("");
+    function refresh(after) {
       if (!navigator.onLine) return;
       const id = ++current;
-      api("msg/media", { project })
+      api("msg/media", { project, query: after ? { after } : {} })
         .then((result) => {
-          if (current === id) set(result);
+          if (current !== id) return;
+          last = result.messages.at(-1)?.id ?? (result.newer ? after : "");
+          if (!result.newer) {
+            read = Date.now();
+            return set(result);
+          }
+          set((old) => ({
+            ...result,
+            messages: [...(old?.messages ?? []), ...result.messages],
+          }));
         })
         .catch(() => {
           if (current === id) set({ error: true });
         });
     }
-    refresh();
-    const timer = setInterval(refresh, 30000);
-    window.addEventListener("online", refresh);
-    window.addEventListener("cls-files-synced", refresh);
+    all();
+    const timer = setInterval(next, 30000);
+    window.addEventListener("online", all);
+    window.addEventListener("cls-files-synced", all);
     return () => {
       current++;
       clearInterval(timer);
-      window.removeEventListener("online", refresh);
-      window.removeEventListener("cls-files-synced", refresh);
+      window.removeEventListener("online", all);
+      window.removeEventListener("cls-files-synced", all);
     };
   }, [project]);
   return data;

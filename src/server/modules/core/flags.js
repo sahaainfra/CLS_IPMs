@@ -61,7 +61,7 @@ export const flags = [
 ];
 // Opt-in pilots are recognised but never enabled by the demo seed.
 export const pilotFlags = ["ff.bud.pack69"];
-export function isEnabled(db, key, environment, companyId = null) {
+function readFlag(db, key, environment, companyId = null) {
   if (
     !["development", "test"].includes(environment) ||
     (!flags.includes(key) && key !== "hr.designation.required" && !pilotFlags.includes(key))
@@ -77,6 +77,25 @@ export function isEnabled(db, key, environment, companyId = null) {
       )
       .get(key, companyId, environment)?.enabled === 1
   );
+}
+// A list asks for the same flags on every row. They are read once for the time
+// of one synchronous call that writes nothing.
+let held = null;
+export function holdFlags(run) {
+  if (held) return run();
+  held = new Map();
+  try {
+    return run();
+  } finally {
+    held = null;
+  }
+}
+export function isEnabled(db, key, environment, companyId) {
+  if (!held) return readFlag(db, key, environment, companyId);
+  const name = key + "|" + environment + "|" + companyId;
+  if (!held.has(name))
+    held.set(name, readFlag(db, key, environment, companyId));
+  return held.get(name);
 }
 export function enableDemoFlags(db, companyId, config) {
   if (

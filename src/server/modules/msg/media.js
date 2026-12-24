@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { transaction } from "../../platform/db/index.js";
 import { writeAudit } from "../../platform/audit/index.js";
-import { check } from "../eng/validators.js";
+import { check, valid } from "../eng/validators.js";
 import { files } from "../core/files/service.js";
 import { permissions } from "../core/files/access.js";
 import { chatAccess } from "./access.js";
-import { identity, can } from "../../platform/authz/index.js";
+import { can } from "../../platform/authz/index.js";
 
 export function mediaService(deps) {
   const { db, clock = Date.now } = deps,
@@ -25,7 +25,18 @@ export function mediaService(deps) {
       path: target.link,
     };
   }
-  function describe(actor, row) {
+  const targets =
+    (actor, projectId, known = new Map()) =>
+    (code) => {
+      if (!known.has(code)) known.set(code, record(actor, projectId, code));
+      return known.get(code);
+    };
+  function describe(
+    actor,
+    row,
+    photos = file.chatPhotos(actor, row.file_id ? [row.file_id] : []),
+    target = targets(actor, row.project_id),
+  ) {
     const { project_id: projectId, code, file_id: fileId } = row;
     const base = {
       id: row.id,
@@ -33,21 +44,17 @@ export function mediaService(deps) {
       sender: row.sender,
       createdAt: row.created_at,
     };
-    if (code)
-      return { ...base, code, linkedRecord: record(actor, projectId, code) };
-    const { meta, previewUrl } = file.get(actor, fileId, true);
+    if (code) return { ...base, code, linkedRecord: target(code) };
+    const photo = photos.get(fileId);
+    check(photo, 403, "File access denied");
+    const { meta, previewUrl, link } = photo;
     check(
       previewUrl && meta.taken_at && meta.project_id === projectId,
       422,
       "Project photo required",
     );
-    const link = db
-      .prepare(
-        "SELECT entity_type,entity_id FROM core_record_files WHERE company_id=? AND file_id=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1",
-      )
-      .get(actor.companyId, fileId);
     const linkedRecord = link
-      ? record(actor, projectId, link.entity_type + ":" + link.entity_id)
+      ? target(link.entity_type + ":" + link.entity_id)
       : null;
     return {
       ...base,
@@ -62,36 +69,51 @@ export function mediaService(deps) {
       linkedRecord,
     };
   }
-  function list(actor, projectId) {
+  // With `after`, the id of the last message on the screen, only newer ones.
+  function list(actor, projectId, after) {
     guard(actor, projectId);
     const members = db
       .prepare(
-        "SELECT DISTINCT u.id,u.company_id,u.name FROM iam_users u JOIN iam_assignments a ON a.user_id=u.id AND a.company_id=u.company_id WHERE u.company_id=? AND u.deleted_at IS NULL AND a.deleted_at IS NULL AND (a.project_id=? OR a.project_id IS NULL) ORDER BY u.name",
+        "SELECT u.id AS userId,u.company_id AS companyId,u.name,json_group_array(json_object('code',a.role_code,'projectId',a.project_id)) AS roles FROM iam_users u JOIN iam_assignments a ON a.user_id=u.id AND a.company_id=u.company_id WHERE u.company_id=? AND u.deleted_at IS NULL AND a.deleted_at IS NULL AND (a.project_id=? OR a.project_id IS NULL) AND (a.expires_on IS NULL OR a.expires_on>=date('now','+330 minutes')) GROUP BY u.id ORDER BY u.name",
       )
       .all(actor.companyId, projectId)
-      .filter((user) => {
-        const member = identity(db, user);
-        return (
+      .map((u) => ({ ...u, roles: JSON.parse(u.roles) }))
+      .filter(
+        (member) =>
           can(member, "ui.home.view", { projectId }) &&
-          can(member, "core.file.view", { projectId })
-        );
-      })
-      .map((u) => u.name);
-    const messages = db
-      .prepare(
-        "SELECT m.*,u.name AS sender FROM msg_media m JOIN iam_users u ON u.id=m.created_by AND u.company_id=m.company_id WHERE m.company_id=? AND m.project_id=? AND m.deleted_at IS NULL ORDER BY m.created_at DESC,m.id DESC LIMIT 100",
+          can(member, "core.file.view", { projectId }),
       )
-      .all(actor.companyId, projectId)
-      .reverse()
-      .map((row) => {
-        try {
-          return describe(actor, row);
-        } catch (e) {
-          if ([403, 404, 422].includes(e.status))
-            return { id: row.id, noAccess: true };
-          throw e;
-        }
-      });
+      .map((u) => u.name);
+    check(after === undefined || valid(after), 422, "Invalid message");
+    const last =
+      after &&
+      db
+        .prepare(
+          "SELECT created_at,id FROM msg_media WHERE company_id=? AND project_id=? AND id=?",
+        )
+        .get(actor.companyId, projectId, after);
+    const rows = db
+      .prepare(
+        "SELECT m.*,u.name AS sender FROM msg_media m JOIN iam_users u ON u.id=m.created_by AND u.company_id=m.company_id WHERE m.company_id=? AND m.project_id=? AND m.deleted_at IS NULL AND (m.created_at,m.id)>(?,?) ORDER BY m.created_at DESC,m.id DESC LIMIT 100",
+      )
+      .all(actor.companyId, projectId, last?.created_at ?? "", last?.id ?? "")
+      .reverse();
+    // A full page may have left older new messages out. Then it replaces the list.
+    const newer = !!last && rows.length < 100;
+    const photos = file.chatPhotos(
+        actor,
+        rows.map((r) => r.file_id).filter(Boolean),
+      ),
+      target = targets(actor, projectId);
+    const messages = rows.map((row) => {
+      try {
+        return describe(actor, row, photos, target);
+      } catch (e) {
+        if ([403, 404, 422].includes(e.status))
+          return { id: row.id, noAccess: true };
+        throw e;
+      }
+    });
     // Each project has one shared chat. Keep the existing access check for
     // every member and derive temporary cover from the same dated HR record.
     const day = new Date(clock()).toLocaleDateString("en-CA", {
@@ -105,7 +127,12 @@ export function mediaService(deps) {
       .filter(
         (r) => members.includes(r.name) && members.includes(r.substitute),
       );
-    return { members, messages, ...(covering.length ? { covering } : {}) };
+    return {
+      members,
+      messages,
+      newer,
+      ...(covering.length ? { covering } : {}),
+    };
   }
   function send(actor, projectId, body, key, owner) {
     guard(actor, projectId);

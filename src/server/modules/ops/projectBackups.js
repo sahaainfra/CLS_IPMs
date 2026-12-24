@@ -8,7 +8,14 @@ import { workflow } from "../../platform/workflow/service.js";
 import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { atomic, instant, offset, store, today } from "../updates/store.js";
-import { localRoot, locations, purge, snapshot } from "./archive.js";
+import {
+  localRoot,
+  locations,
+  purge,
+  snapshot,
+  snapshotIn,
+} from "./archive.js";
+import { active, enqueue, idle } from "./queue.js";
 import { due, month, quarter, schedule as company, time } from "./backups.js";
 import { companyAccess } from "./requisitions.js";
 const table = "ops_project_backups",
@@ -86,17 +93,8 @@ export function ensureSchedules(deps, a) {
       );
 }
 
-// One job at a time. Site users are served while the worker runs.
-let queue = Promise.resolve();
-const active = new Set(),
-  folders = new Set();
-// For tests and an orderly stop.
-export async function idle() {
-  while (active.size) {
-    await new Promise(setImmediate);
-    await queue;
-  }
-}
+export { idle };
+const folders = new Set();
 process.once("exit", () => {
   for (const folder of folders)
     fs.rmSync(folder, { recursive: true, force: true });
@@ -113,7 +111,7 @@ function folderFor(deps, id) {
   return folder;
 }
 function work(deps, tasks, folder, onResult, needsSnapshot) {
-  const job = queue.then(async () => {
+  return enqueue(async () => {
     const left = new Map(tasks.map((t) => [t.row.id, t]));
     try {
       let source = null;
@@ -157,9 +155,7 @@ function work(deps, tasks, folder, onResult, needsSnapshot) {
     if (!deps.db.isOpen) return;
     for (const task of left.values())
       onResult(task, { error: "Backup stopped before it finished" });
-  });
-  queue = job.catch((error) => console.error("Project backup", error.message));
-  return queue;
+  }).catch((error) => console.error("Project backup", error.message));
 }
 const taskFor = (deps, op, row, name = "") => ({
   op,
@@ -464,10 +460,7 @@ export function scheduledProjects(deps, a, companyRun) {
     folder = join(workRoot(deps), runId);
   const share = items.length > 0 && company(store(deps, a)).target;
   if (share) folderFor(deps, runId);
-  try {
-    companyRun(
-      share && ((cadence) => join(folder, "company-" + cadence + ".sqlite")),
-    );
+  const rest = () => {
     if (share) {
       // The packs use the newest company snapshot of this run.
       const [last] = fs
@@ -476,12 +469,20 @@ export function scheduledProjects(deps, a, companyRun) {
         .sort((x, y) => fs.statSync(y).mtimeMs - fs.statSync(x).mtimeMs);
       if (last) fs.renameSync(last, join(folder, "snapshot.sqlite"));
     }
-  } catch (error) {
+    if (items.length) start(deps, a, items, runId);
+    atomic(deps.db, () => monthAlerts(deps, a));
+  };
+  const stop = (error) => {
     if (share) drop(folder);
     throw error;
+  };
+  let running;
+  try {
+    running = companyRun(share && snapshotIn(folder), share && folder);
+  } catch (error) {
+    stop(error);
   }
-  if (items.length) start(deps, a, items, runId);
-  atomic(deps.db, () => monthAlerts(deps, a));
+  return running?.then ? running.then(rest, stop) : rest();
 }
 
 const describe = (r) => ({

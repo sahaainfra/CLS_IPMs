@@ -8,6 +8,27 @@ export function openDatabase(path) {
   if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
+  // Readers and one writer work side by side in a file database. A commit still
+  // reaches the disk before it is answered.
+  if (path !== ":memory:")
+    db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
+  return reuseStatements(db);
+}
+// Preparing a statement costs more than running most of them. Keep the recent
+// ones of this connection. Each call runs to its end before the next begins.
+function reuseStatements(db) {
+  const kept = new Map(),
+    prepare = db.prepare.bind(db);
+  db.prepare = (sql) => {
+    let statement = kept.get(sql);
+    if (statement) kept.delete(sql);
+    else {
+      statement = prepare(sql);
+      if (kept.size >= 1000) kept.delete(kept.keys().next().value);
+    }
+    kept.set(sql, statement);
+    return statement;
+  };
   return db;
 }
 export function transaction(db, run) {

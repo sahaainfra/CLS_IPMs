@@ -4,6 +4,7 @@ import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
 import { store, instant, today, offset, atomic } from "../updates/store.js";
 import { locations, createArchive, verifyArchive, purge } from "./archive.js";
+import { active } from "./queue.js";
 import { projects, companyAccess } from "./requisitions.js";
 const table = "ops_backups",
   requests = "ops_restore_requests";
@@ -278,7 +279,7 @@ function alert(deps, a) {
     }
   }
 }
-function record(deps, a, r, operation, fields = {}) {
+export function record(deps, a, r, operation, fields = {}) {
   const s = store(deps, a);
   let state = "Verified",
     result;
@@ -313,7 +314,36 @@ function record(deps, a, r, operation, fields = {}) {
     return { id: r.id, state, ...result };
   });
 }
-export function runBackup(
+// A run that did not reach its end. The reason is shown on the page.
+export function failed(deps, a, r, operation, failure) {
+  const s = store(deps, a);
+  return atomic(deps.db, () => {
+    s.save(
+      table,
+      {
+        state: "Failed",
+        failure,
+        summary: JSON.stringify({ error: failure }),
+      },
+      s.find(table, r.id),
+    );
+    s.save("ops_backup_checks", {
+      backup_id: r.id,
+      state: "Failed",
+      operation,
+      result: failure,
+      quarter: quarter(today(deps)),
+    });
+    if (r.cadence === "monthly") alert(deps, a);
+    return { id: r.id, state: "Failed", error: failure };
+  });
+}
+export function runBackup(deps, a, reason, key, cadence, period, snapshotPath) {
+  const { row, result } = beginBackup(deps, a, reason, key, cadence, period);
+  return result ?? finishBackup(deps, a, row, snapshotPath);
+}
+// The record of a new run, or the result of the run that already has this key.
+export function beginBackup(
   deps,
   a,
   reason,
@@ -322,7 +352,6 @@ export function runBackup(
   period = cadence === "monthly"
     ? month(due(deps, store(deps, a)).dates.monthly)
     : today(deps),
-  snapshotPath,
 ) {
   const s = store(deps, a);
   check(valid(reason) && valid(key), 422, "Reason and request key required");
@@ -338,48 +367,39 @@ export function runBackup(
       409,
       "Key already used",
     );
-    return { id: old.id, state: old.state, ...JSON.parse(old.summary) };
+    return {
+      result: { id: old.id, state: old.state, ...JSON.parse(old.summary) },
+    };
   }
-  const policy = schedule(s);
   const id = atomic(deps.db, () =>
     s.save(table, {
       reason,
       cadence,
       period,
       request_key: key,
-      target: policy.target ?? null,
+      target: schedule(s).target ?? null,
       state: "Running",
     }),
   );
-  const r = s.find(table, id);
+  return { row: s.find(table, id) };
+}
+export function finishBackup(deps, a, r, snapshotPath) {
+  const s = store(deps, a),
+    policy = schedule(s),
+    { cadence } = r;
   let fields;
   try {
     fields = createArchive(deps, r, snapshotPath);
   } catch (e) {
-    return atomic(deps.db, () => {
-      const failure =
-        e.status === 503
-          ? e.message
-          : "Backup unavailable. Check key and storage";
-      s.save(
-        table,
-        {
-          state: "Failed",
-          failure,
-          summary: JSON.stringify({ error: failure }),
-        },
-        r,
-      );
-      s.save("ops_backup_checks", {
-        backup_id: id,
-        state: "Failed",
-        operation: "run",
-        result: failure,
-        quarter: quarter(today(deps)),
-      });
-      if (cadence === "monthly") alert(deps, a);
-      return { id, state: "Failed", error: failure };
-    });
+    return failed(
+      deps,
+      a,
+      r,
+      "run",
+      e.status === 503
+        ? e.message
+        : "Backup unavailable. Check key and storage",
+    );
   }
   const result = record(deps, a, r, "run", fields);
   if (result.state === "Verified") {
@@ -461,17 +481,6 @@ export function scheduledBackups(deps, a, keep) {
   }
   atomic(deps.db, () => alert(deps, a));
 }
-export function beforeClose(deps, a, period) {
-  if (!deps.db.isTransaction)
-    runBackup(
-      deps,
-      { companyId: a.companyId, userId: "scheduler" },
-      "Before MIS close",
-      "mis:" + period,
-      "mis",
-      period,
-    );
-}
 export function list(deps, a) {
   const s = store(deps, a),
     q = quarter(today(deps)),
@@ -483,6 +492,7 @@ export function list(deps, a) {
   return {
     history: history(s).map(({ request_key, ...r }) => ({
       ...r,
+      state: active.has(r.id) ? "Running" : r.state,
       summary: JSON.parse(r.summary),
     })),
     checks,
@@ -507,7 +517,7 @@ export function list(deps, a) {
     ),
   };
 }
-function available(s, id) {
+export function available(s, id) {
   const r = valid(id) && s.find(table, id);
   check(r && !r.purged_at && r.state !== "Running", 404, "Backup unavailable");
   return r;
@@ -546,7 +556,8 @@ export function request(deps, a, id, b, key, op) {
     ),
   };
 }
-export function consume(deps, a, id, downloadId) {
+// Uses up one approval and returns the backup it was given for.
+export function claim(deps, a, id, downloadId) {
   const s = store(deps, a),
     req = valid(id) && s.find(requests, id);
   check(
@@ -562,6 +573,10 @@ export function consume(deps, a, id, downloadId) {
   const r = available(s, req.backup_id);
   check(r.state === "Verified", 409, "Verify first");
   s.save(requests, { used_at: instant(deps) }, req);
+  return r;
+}
+export function consume(deps, a, id, downloadId) {
+  const r = claim(deps, a, id, downloadId);
   const result = record(deps, a, r, downloadId ? "download" : "restore");
   if (downloadId && result.state === "Verified")
     return { file: locations(deps, r.target, r.id)[0] };

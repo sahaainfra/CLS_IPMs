@@ -1,11 +1,19 @@
+import { useState } from "react";
 import { words } from "../../modules/files/labels";
 import { displayTime } from "../../modules/workflow/labels";
 import { useFiles } from "../files/upload";
 import "./recordFiles.css";
 export function RecordHistory({ entityType, entityId, language = "en" }) {
-  const { data, error, reload } = useFiles(
-    "audit/record?" + new URLSearchParams({ entityType, entityId }),
-  );
+  const record = new URLSearchParams({ entityType, entityId }),
+    [at, open] = useState({ record: "", page: 1 }),
+    number = at.record === String(record) ? at.page : 1,
+    turn = (page) => open({ record: String(record), page });
+  const {
+    data,
+    error,
+    reload,
+    page: shown,
+  } = useFiles("audit/record?" + record + "&page=" + number);
   const t = words(language);
   if (error) return <button onClick={reload}>{t("retry")}</button>;
   if (!data) return <p role="status">{t("loading")}</p>;
@@ -33,6 +41,16 @@ export function RecordHistory({ entityType, entityId, language = "en" }) {
           </details>
         </article>
       ))}
+      {(number > 1 || shown?.hasMore) && (
+        <div className="chips">
+          {number > 1 && (
+            <button onClick={() => turn(number - 1)}>{t("previous")}</button>
+          )}
+          {shown?.hasMore && (
+            <button onClick={() => turn(number + 1)}>{t("more")}</button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

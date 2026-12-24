@@ -127,16 +127,17 @@ export function files(deps) {
     check(f, 404, "File not found");
     return f;
   }
-  function canRead(actor, f, chatPreview=false) {
+  // `known` holds the links and facts of a file that were read with others.
+  function canRead(actor, f, chatPreview=false, known=null) {
     try {
       authorize(actor, "core.file.view", f.project_id);
-      const links = all(
+      const links = known?.links ?? all(
         "SELECT entity_type,entity_id,deleted_at FROM core_record_files WHERE company_id=? AND file_id=?",
         actor.companyId,
         f.id,
       );
       if (!links.length) {
-        const meta = metadata(f.id);
+        const meta = known?.meta ?? metadata(f.id);
         if (f.created_by !== actor.userId) {
           if(!chatPreview || meta.entity_type) return false;
           chatAccess(deps,actor,f.project_id);
@@ -194,6 +195,46 @@ export function files(deps) {
     const f = file(actor, id);
     check(canRead(actor, f, chatPreview), 403, "File access denied");
     return describe(actor, f);
+  }
+  // The photos of one page of chat, read together. A photo that this person may
+  // not open is left out.
+  function chatPhotos(actor, ids) {
+    authorize(actor);
+    const list = JSON.stringify([...new Set(ids)]),
+      photos = new Map(),
+      within = " IN (SELECT value FROM json_each(?)) ";
+    const metas = new Map(
+      all("SELECT * FROM core_file_meta WHERE file_id" + within, list).map(
+        (m) => [m.file_id, m],
+      ),
+    );
+    const links = Map.groupBy(
+      all(
+        "SELECT file_id,entity_type,entity_id,deleted_at FROM core_record_files WHERE company_id=? AND file_id" +
+          within +
+          "ORDER BY created_at DESC",
+        actor.companyId,
+        list,
+      ),
+      (l) => l.file_id,
+    );
+    for (const f of all(
+      "SELECT * FROM core_files WHERE company_id=? AND deleted_at IS NULL AND id" +
+        within,
+      actor.companyId,
+      list,
+    )) {
+      const known = { links: links.get(f.id) ?? [], meta: metas.get(f.id) };
+      if (!canRead(actor, f, true, known)) continue;
+      photos.set(f.id, {
+        meta: known.meta,
+        previewUrl: f.mime.startsWith("image/")
+          ? url(actor, f.id, "preview")
+          : null,
+        link: known.links.find((l) => !l.deleted_at),
+      });
+    }
+    return photos;
   }
   function download(actor, id, { variant, sig, expires }) {
     authorize(actor);
@@ -742,12 +783,26 @@ export function files(deps) {
   }
   function history(actor, input) {
     access(actor, input, "audit");
-    return all(
-      `SELECT a.*,c.action,u.name FROM core_audit a JOIN core_audit_chain c ON a.id=c.audit_id LEFT JOIN iam_users u ON a.created_by=u.id AND a.company_id=u.company_id WHERE a.company_id=? AND a.entity=? AND a.record_id=? ORDER BY c.seq DESC`,
+    const page = Number(input.page ?? 1),
+      size = Number(input.size ?? 50);
+    check(
+      Number.isSafeInteger(page) &&
+        page > 0 &&
+        Number.isSafeInteger(size) &&
+        size > 0 &&
+        size <= 100,
+      422,
+      "Invalid page",
+    );
+    const rows = all(
+      `SELECT a.*,c.action,u.name FROM core_audit a JOIN core_audit_chain c ON a.id=c.audit_id LEFT JOIN iam_users u ON a.created_by=u.id AND a.company_id=u.company_id WHERE a.company_id=? AND a.entity=? AND a.record_id=? ORDER BY c.seq DESC LIMIT ? OFFSET ?`,
       actor.companyId,
       input.entityType,
       String(input.entityId),
-    ).map((r) => ({
+      size + 1,
+      (page - 1) * size,
+    );
+    const data = rows.slice(0, size).map((r) => ({
       id: r.id,
       action: r.action,
       by: r.name ?? r.created_by,
@@ -755,6 +810,7 @@ export function files(deps) {
       before: mask(JSON.parse(r.before_json)),
       after: mask(JSON.parse(r.after_json)),
     }));
+    return { data, page: { page, size, hasMore: rows.length > size } };
   }
   function resolve(actor, code) {
     check(valid(code), 422, "Record code required");
@@ -797,6 +853,7 @@ export function files(deps) {
     },
     generatedSitePhoto,generatedMeter,generatedPdf,upload,
     get,
+    chatPhotos,
     download,
     begin,
     chunk,
@@ -813,7 +870,3 @@ export function files(deps) {
     },
   };
 }
-
-// SQL projection for the home aggregate over the authorised visible IDs.
-export const photoHomeRows = `SELECT f.project_id,v.module,v.kind,0,0 FROM visible v JOIN core_files f ON f.id=v.id
- WHERE v.kind='photo' AND f.company_id=? AND f.deleted_at IS NULL`;

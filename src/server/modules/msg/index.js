@@ -18,7 +18,7 @@ export const msg = {
           check(req.is("application/json"), 415, "JSON required");
         const data =
           method === "get"
-            ? service.list(req.actor, req.query.projectId)
+            ? service.list(req.actor, req.query.projectId, req.query.after)
             : service.send(
                 req.actor,
                 req.query.projectId,

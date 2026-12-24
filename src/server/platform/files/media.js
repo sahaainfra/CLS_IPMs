@@ -1,3 +1,4 @@
+import { Worker } from "node:worker_threads";
 import sharp from "sharp";
 import exifr from "exifr";
 import { check } from "../../modules/eng/validators.js";
@@ -68,6 +69,27 @@ export function reconcile(facts, exif) {
     ),
   };
 }
+// Decoding a phone photo takes seconds of work, so it has its own thread. One
+// photo at a time keeps the memory of the server low.
+let decoding = Promise.resolve();
+function decodeHeic(buffer, limit) {
+  const run = () =>
+    new Promise((resolve, reject) => {
+      const worker = new Worker(new URL("./heicWorker.js", import.meta.url), {
+        workerData: { buffer, limit },
+      });
+      worker.once("message", ({ error, status, ...image }) =>
+        error
+          ? reject(Object.assign(Error(error), status && { status }))
+          : resolve(image),
+      );
+      worker.once("error", reject);
+      worker.once("exit", () => reject(Error("Image decoder stopped")));
+    });
+  const result = decoding.then(run);
+  decoding = result.catch(() => {});
+  return result;
+}
 async function decoder(buffer, mime) {
   const limitInputPixels = 64000000;
   if (mime === "image/heic") {
@@ -79,23 +101,11 @@ async function decoder(buffer, mime) {
       422,
       "Invalid HEIC",
     );
-    const { default: heic } = await import("heic-decode");
-    const images = await heic.all({ buffer });
-    try {
-      const { width, height } = images[0];
-      check(
-        width > 0 && height > 0 && width * height <= limitInputPixels,
-        422,
-        "Image dimensions too large",
-      );
-      const { data } = await images[0].decode();
-      return sharp(data, {
-        raw: { width, height, channels: 4 },
-        limitInputPixels,
-      });
-    } finally {
-      images.dispose();
-    }
+    const { width, height, data } = await decodeHeic(buffer, limitInputPixels);
+    return sharp(data, {
+      raw: { width, height, channels: 4 },
+      limitInputPixels,
+    });
   }
   const input = sharp(buffer, { limitInputPixels });
   const metadata = await input.metadata();

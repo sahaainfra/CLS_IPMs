@@ -1,4 +1,4 @@
-import {beforeClose} from "../ops/backups.js";
+import {beforeClose} from "../ops/companyBackups.js";
 import { createHash } from "node:crypto";
 import { check, valid } from "../eng/validators.js";
 import { can } from "../../platform/authz/index.js";
@@ -154,7 +154,8 @@ export function runClose(deps, a, period = previous(today(deps))) {
     422,
     "Month still open",
   );
-  if (option("mis.opt.auto_close") && day>calendar(deps,a,period).final_due && !one("SELECT 1 FROM mis_periods WHERE company_id=? AND period=? AND state='CLOSED'",c,period)) beforeClose(deps,a,period);
+  // The month closes only after its backup has ended.
+  const ready = !(option("mis.opt.auto_close") && day>calendar(deps,a,period).final_due && !one("SELECT 1 FROM mis_periods WHERE company_id=? AND period=? AND state='CLOSED'",c,period)) || beforeClose(deps,a,period);
   return atomic(deps.db, () => {
     const { settings, dept_due, final_due } = calendar(deps, a, period);
     let month = one(
@@ -163,7 +164,7 @@ export function runClose(deps, a, period = previous(today(deps))) {
       period,
     );
     if (month?.state === "CLOSED") return month;
-    const closed = day > final_due && option("mis.opt.auto_close");
+    const closed = ready && day > final_due && option("mis.opt.auto_close");
     const state = closed
       ? "CLOSED"
       : day > dept_due

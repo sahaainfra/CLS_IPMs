@@ -1,5 +1,5 @@
 import { PageHeader } from "../../platform/workdesk/PageHeader";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
@@ -502,7 +502,7 @@ function Backups({ data: d, send, t, actor, tabs }) {
                   <small>
                     {r.id} · {r.reason}
                   </small>
-                  {r.failure ? (
+                  {r.state === "Running" ? null : r.failure ? (
                     t(r.failure)
                   ) : (
                     <small>
@@ -510,40 +510,43 @@ function Backups({ data: d, send, t, actor, tabs }) {
                       {r.summary?.rows} {t("Rows")}
                     </small>
                   )}
-                  {it && !r.purged_at && r.bytes > 0 && (
-                    <div className="band">
-                      <button
-                        onClick={() =>
-                          send("ops/backups/" + r.id + "/verify", {})
-                        }
-                      >
-                        {t("Verify")}
-                      </button>
-                      {r.state === "Verified" && (
-                        <>
-                          <button
-                            disabled={!reason.trim()}
-                            onClick={() =>
-                              send(
-                                "ops/backups/" + r.id + "/download-request",
-                                { reason },
-                              )
-                            }
-                          >
-                            {t("Request download")}
-                          </button>
-                          <button
-                            disabled={!reason.trim()}
-                            onClick={() =>
-                              send("ops/restores", { backupId: r.id, reason })
-                            }
-                          >
-                            {t("Request restore")}
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  )}
+                  {it &&
+                    !r.purged_at &&
+                    r.bytes > 0 &&
+                    r.state !== "Running" && (
+                      <div className="band">
+                        <button
+                          onClick={() =>
+                            send("ops/backups/" + r.id + "/verify", {})
+                          }
+                        >
+                          {t("Verify")}
+                        </button>
+                        {r.state === "Verified" && (
+                          <>
+                            <button
+                              disabled={!reason.trim()}
+                              onClick={() =>
+                                send(
+                                  "ops/backups/" + r.id + "/download-request",
+                                  { reason },
+                                )
+                              }
+                            >
+                              {t("Request download")}
+                            </button>
+                            <button
+                              disabled={!reason.trim()}
+                              onClick={() =>
+                                send("ops/restores", { backupId: r.id, reason })
+                              }
+                            >
+                              {t("Request restore")}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    )}
                 </div>
               </details>
             ))}
@@ -633,7 +636,8 @@ export default function Pages(props) {
 function Register({ actor, route, scope, tabs }) {
   const [count, set] = useState(0),
     [busy, lock] = useState(false),
-    [message, show] = useState("");
+    [message, show] = useState(""),
+    [watched, watch] = useState(null);
   const path = paths[route.path],
     t = translate(actor.language);
   const { data, error } = useServerData(
@@ -644,6 +648,24 @@ function Register({ actor, route, scope, tabs }) {
     String(count),
     true,
   );
+  const running =
+    path === "ops/backups" && data?.history.some((r) => r.state === "Running");
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => set((n) => n + 1), 3000);
+    return () => clearInterval(timer);
+  }, [running]);
+  // The notice says Running until the backup ends, then its result.
+  const ended =
+    path === "ops/backups" &&
+    watched &&
+    data !== watched.before &&
+    data?.history.find((r) => r.id === watched.id && r.state !== "Running");
+  useEffect(() => {
+    if (!ended) return;
+    show(t(ended.failure || ended.state));
+    watch(null);
+  }, [ended]);
   async function send(path, body, file = "") {
     if (busy) return;
     lock(true);
@@ -668,6 +690,7 @@ function Register({ actor, route, scope, tabs }) {
       } else {
         const r = await api(path, { method: "POST", body });
         show(t(r.error || r.state || "Submitted"));
+        if (r.state === "Running") watch({ id: r.id, before: data });
       }
       set((n) => n + 1);
     } catch (e) {
