@@ -33,6 +33,7 @@ import "./mdm.css";
 const names = {
   allowedTypes: "Allowed item types",
   gl: "GL mapping",
+  tds: "TDS section",
   site: "Place of supply",
   gstState: "GST state number",
   until: "Effective to",
@@ -166,6 +167,7 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
             unit: "uom",
             hsn: "hsn-sac",
             gst: "gst-rates",
+            tds: "tds",
           }[k];
           const choices =
             k === "allowedTypes"

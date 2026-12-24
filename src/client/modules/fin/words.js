@@ -17,6 +17,9 @@ export const finText = (lang) => (key) => {
         .map((part) => part.replace(/^(\d+) on (.+)$/, "$2 $1"))
         .join(", ")
     );
+  const contract = /^Used by the contract of (.+)$/.exec(key);
+  if (contract)
+    return "ఒప్పందంలో వాడుతున్నారు: " + contract[1].replaceAll(" and ", ", ");
   const blocked = /^Blocked: (.+)$/.exec(key);
   if (blocked)
     return (

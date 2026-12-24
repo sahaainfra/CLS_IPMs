@@ -96,6 +96,10 @@ export function options(g) {
     users,
     branches: [...new Set(branches)],
     rates: [...new Set(rates.map((r) => r.rate_milli / 1000))],
+    paymentTerms: s.all(
+      "SELECT code,name FROM mdm_payment_terms WHERE company_id=? AND state='ACTIVE' AND deleted_at IS NULL ORDER BY name",
+      s.c,
+    ),
     templates,
     checklists: CHECKLISTS,
     canPack: can(actor, "proj.baseline_pack.create"),
@@ -150,6 +154,7 @@ const columns = {
   retentionRelease: "retention_release",
   billCycle: "bill_cycle",
   paymentDays: "payment_days",
+  paymentTerm: "payment_term",
   priceBasis: "price_basis",
   annuityYears: "annuity_years",
   maintenance: "maintenance",
@@ -349,6 +354,12 @@ export function validate(g, p) {
     );
   for (const k of ["paymentDays", "annuityYears", "dlpMonths", "startDays"])
     check(empty(c[k]) || integer(c[k], 3650), 422, "Check period");
+  check(
+    empty(c.paymentTerm) ||
+      o.paymentTerms.some((x) => x.code === c.paymentTerm),
+    422,
+    "Choose an active payment term",
+  );
   check(
     empty(c.gstPct) || o.rates.includes(+c.gstPct),
     422,

@@ -27,6 +27,9 @@ const tds = (code, section, nature, individualMilli, otherMilli, more) => [
   code,
   {
     section,
+    // The Act of 2025 puts tax deducted at source in section 393. The entry in
+    // its tables is for the tax adviser to fill in.
+    section2025: more?.law === "GST" ? "" : "393",
     nature,
     individualMilli,
     otherMilli,
@@ -247,6 +250,27 @@ export function seedFinSetupRows(db, config = loadConfig(process.env)) {
       "kavitha.n",
     ].map(person);
     provisionFinance(deps, lakshmi, opening);
+    // The section each vendor falls under, and the term of the client contracts.
+    const save = store(deps, lakshmi);
+    for (const [code, tds] of [
+      ["PILING", "194C"],
+      ["TILES", "194Q"],
+    ])
+      for (const r of s.all(
+        "SELECT * FROM mdm_catalog WHERE company_id=? AND page='partners' AND code=? AND COALESCE(json_extract(details,'$.tds'),'')=''",
+        s.c,
+        code,
+      ))
+        save.save(
+          "mdm_catalog",
+          { details: JSON.stringify({ ...JSON.parse(r.details), tds }) },
+          r,
+        );
+    for (const r of s.all(
+      "SELECT * FROM proj_contracts WHERE company_id=? AND payment_term IS NULL",
+      s.c,
+    ))
+      save.save("proj_contracts", { payment_term: "CLIENT-RA30" }, r);
     // The Item Master of the demo has five categories.
     for (const [mapping, itemCategories] of [
       ["CEMENT", ["CEM"]],
@@ -257,7 +281,7 @@ export function seedFinSetupRows(db, config = loadConfig(process.env)) {
       const kind = kinds.CATEGORY_MAPPING,
         old = kind.read(s, mapping);
       if (!old.itemCategories.length)
-        kind.write(store(deps, lakshmi), mapping, { ...old, itemCategories });
+        kind.write(save, mapping, { ...old, itemCategories });
     }
     const change = (n, day, maker, body) => {
       at = "2026-12-" + day + "Z";

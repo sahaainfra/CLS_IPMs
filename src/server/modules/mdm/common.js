@@ -42,6 +42,16 @@ const sectionRow = (s, code) =>
     s.c,
     code,
   );
+// The projects whose contract follows a payment term. Purchase and work orders
+// and bills join this list when they carry a payment term.
+export const contractsOn = (s, code) =>
+  s.all(
+    "SELECT c.project_id AS project,p.name FROM proj_contracts c JOIN proj_projects p ON p.company_id=c.company_id AND p.code=c.project_id WHERE c.company_id=? AND c.payment_term=? AND c.deleted_at IS NULL ORDER BY c.project_id",
+    s.c,
+    code,
+  );
+export const contractWords = (used) =>
+  "Used by the contract of " + used.map((u) => u.name).join(" and ");
 export const commonKinds = {
   TDS_SECTION: {
     flag,
@@ -52,6 +62,7 @@ export const commonKinds = {
       return (
         r && {
           section: r.section,
+          section2025: r.section_code_2025 ?? "",
           nature: r.nature,
           law: r.law,
           individualMilli: r.individual_milli,
@@ -65,6 +76,7 @@ export const commonKinds = {
     write(s, code, v) {
       only(v, [
         "section",
+        "section2025",
         "nature",
         "law",
         "individualMilli",
@@ -94,6 +106,7 @@ export const commonKinds = {
         {
           code,
           section: text(v.section, 20),
+          section_code_2025: v.section2025 ? text(v.section2025, 40) : null,
           nature: text(v.nature),
           law: v.law ?? "INCOME_TAX",
           individual_milli: share(v.individualMilli),
@@ -242,6 +255,11 @@ export const commonKinds = {
         "state",
       ]);
       check(/^[A-Z][A-Z0-9-]{1,19}$/.test(code), 422, "Check the code");
+      const old = byCode(s, "mdm_payment_terms", code);
+      if (old?.state === "ACTIVE" && v.state === "BLOCKED") {
+        const used = contractsOn(s, code);
+        check(!used.length, 409, contractWords(used));
+      }
       check(
         (v.days == null ||
           (Number.isInteger(v.days) && v.days >= 0 && v.days <= 3650)) &&
@@ -260,7 +278,7 @@ export const commonKinds = {
           retention_milli: share(v.retentionMilli ?? 0),
           state: state(v.state),
         },
-        byCode(s, "mdm_payment_terms", code),
+        old,
       );
     },
   },

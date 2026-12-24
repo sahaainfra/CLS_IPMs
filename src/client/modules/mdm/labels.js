@@ -48,6 +48,7 @@ const labels = {
   "No codes yet": "ఇంకా కోడ్‌లు లేవు",
   "Category history": "వర్గం చరిత్ర",
   "Not assigned": "కేటాయించలేదు",
+  "TDS section": "TDS సెక్షన్",
   "GL mapping": "ఖాతా అనుసంధానం",
   "Finance sets this on Item Category Mapping.":
     "వస్తు వర్గాల జత పేజీలో ఫైనాన్స్ దీన్ని నిర్ణయిస్తుంది.",

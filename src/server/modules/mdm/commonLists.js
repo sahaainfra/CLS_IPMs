@@ -4,7 +4,7 @@ import { finScope } from "../fin/access.js";
 import { waitingItems } from "../fin/changes.js";
 import { withWaiting } from "../fin/service.js";
 import { formKinds, termEvents } from "../../../shared/finance.js";
-import { commonKinds } from "./common.js";
+import { commonKinds, contractWords, contractsOn } from "./common.js";
 // The lists of the common master pages, with the change that waits on a record.
 const rows = (s, table, order = "code") =>
   s.all(
@@ -24,6 +24,7 @@ export const tdsSections = (deps, a) => {
       (r) => ({
         code: r.code,
         section: r.section,
+        section2025: r.section_code_2025 ?? "",
         nature: r.nature,
         law: r.law,
         individualMilli: r.individual_milli,
@@ -33,18 +34,25 @@ export const tdsSections = (deps, a) => {
         state: r.state,
       }),
     );
+  // A partner is registered once for each project and counts once.
+  const vendors = s.all(
+    "SELECT DISTINCT code,name,json_extract(details,'$.tds') AS tds FROM mdm_catalog WHERE company_id=? AND page='partners' AND state='APPROVED' AND deleted_at IS NULL ORDER BY code",
+    s.c,
+  );
   // One row for a section: the rate of today, or the first one still to come.
   const list = [...new Set(all.map((r) => r.code))].map((code) => {
     const history = all.filter((r) => r.code === code);
     return {
+      vendors: vendors.filter((v) => v.tds === code),
       ...(history.find((r) => r.effectiveFrom <= day) ?? history.at(-1)),
       history,
     };
   });
   return {
-    note: "Confirm with the tax adviser",
+    note: "Check these sections and rates with the company's tax adviser; the Income-tax Act, 2025 applies from 1 Apr 2026 and may number them differently.",
     rows: withWaiting(s, "TDS_SECTION", list, "code", (code, v) => ({
       ...v,
+      vendors: [],
       history: [],
     })),
     canPropose: canPropose(a, "TDS_SECTION"),
@@ -71,6 +79,10 @@ export const currencies = (deps, a) => {
   const s = open(deps, a, "CURRENCY"),
     rates = rows(s, "mdm_exchange_rates", "rate_on DESC"),
     waiting = waitingItems(s, "EXCHANGE_RATE");
+  // An approved rate is old after seven days.
+  const oldest = new Date(Date.parse(today(deps)) - 7 * 86400000)
+    .toISOString()
+    .slice(0, 10);
   const list = rows(s, "mdm_currencies", "is_base DESC,code DESC").map((c) => ({
     code: c.code,
     name: c.name,
@@ -83,6 +95,9 @@ export const currencies = (deps, a) => {
         ratePaise: r.rate_paise,
         source: r.source,
       })),
+    old:
+      !c.is_base &&
+      !rates.some((r) => r.currency_id === c.id && r.rate_on >= oldest),
     // A rate is used only after it is approved.
     waitingRates: waiting
       .filter((i) => i.key.startsWith(c.code + " "))
@@ -120,7 +135,23 @@ export const banks = (deps, a) => {
 };
 export const paymentTerms = (deps, a) => {
   const s = open(deps, a, "PAYMENT_TERM"),
-    show = (code, v) => ({ code, ...v, event: termEvents[v.fromEvent] });
+    show = (code, v) => {
+      const used = contractsOn(s, code),
+        own = used.filter((u) =>
+          can(a, "mdm.record.view", { projectId: u.project }),
+        );
+      return {
+        code,
+        ...v,
+        event: termEvents[v.fromEvent],
+        contracts: own,
+        usedText: own.length
+          ? contractWords(own)
+          : used.length
+            ? "Used by a contract of another project"
+            : "",
+      };
+    };
   return {
     rows: withWaiting(
       s,

@@ -43,6 +43,7 @@ const facts = [
   ["ldSummary", "LD in words"],
   ["billCycle", "Bill cycle"],
   ["paymentDays", "Days to pay", "number"],
+  ["paymentTerm", "Payment term"],
   ["guaranteeForm", "Form"],
   ["advanceInterest", "Interest"],
   ["recoveryBand", "Recovery"],
@@ -196,7 +197,12 @@ function Change({ mode, close, p, t, done }) {
                           ])
                         : k === "client"
                           ? options.data?.clients.map((a) => [a.code, a.name])
-                          : null
+                          : k === "paymentTerm"
+                            ? options.data?.paymentTerms.map((a) => [
+                                a.code,
+                                a.name,
+                              ])
+                            : null
                     }
                   />
                 ))}

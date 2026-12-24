@@ -63,6 +63,12 @@ export function catalogOptions(s, p, key) {
       s.c,
       p,
     );
+  if (key === "partners")
+    return s.all(
+      "SELECT DISTINCT code,nature AS name,'tds' AS page,? AS projectId FROM mdm_tds_sections WHERE company_id=? AND law='INCOME_TAX' AND state='ACTIVE' AND deleted_at IS NULL ORDER BY code",
+      p,
+      s.c,
+    );
   if (key === "approvals")
     return s.all(
       "SELECT code,name,'partner' AS page,project_id AS projectId FROM mdm_catalog WHERE company_id=? AND project_id=? AND page='partners' AND state='APPROVED' AND deleted_at IS NULL",
@@ -123,6 +129,12 @@ export function validateCatalog(s, key, p, f, master) {
         date(f.effective),
       422,
       "Enter a positive rate and date",
+    );
+  if (key === "partners" && f.tds)
+    check(
+      catalogOptions(s, p, key).some((x) => x.code === f.tds),
+      422,
+      "Choose an active TDS section",
     );
   if (key === "partners")
     check(

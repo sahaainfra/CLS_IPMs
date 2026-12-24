@@ -17,6 +17,7 @@ import {
   usageWords,
 } from "./CostCodes";
 import { MappingExtras, NotMapped, warningWords } from "./CategoryMapping";
+import { RateChart, Vendors } from "./RateChart";
 import { cash } from "../../../shared/rupees";
 import { fullDate } from "./words";
 import { accountPath, financePages } from "../../../shared/financePages";
@@ -64,6 +65,25 @@ const split = (values, names) => {
   return [a, b];
 };
 const keys = dimensions.map(([key]) => key);
+// Block and open a record. A record in use stays open; the server refuses the
+// block too.
+const blockForms = (kind, name) => [
+  {
+    key: "block",
+    label: "Block " + name,
+    when: (r) => r.state === "ACTIVE",
+    blocked: (r) => r.usedText,
+    fields: [],
+    items: (values, r) => [{ kind, key: r.code, values: { state: "BLOCKED" } }],
+  },
+  {
+    key: "open",
+    label: "Open " + name,
+    when: (r) => r.state === "BLOCKED",
+    fields: [],
+    items: (values, r) => [{ kind, key: r.code, values: { state: "ACTIVE" } }],
+  },
+];
 export const masters = {
   accounts: {
     api: "fin/accounts",
@@ -287,26 +307,7 @@ export const masters = {
         fields: codeFields(),
         items: (values, r) => [{ kind: "COST_CODE", key: r.code, values }],
       },
-      {
-        key: "block",
-        label: "Block cost code",
-        when: (r) => r.state === "ACTIVE",
-        // A code in a budget in force stays open. The server refuses it too.
-        blocked: (r) => r.usedText,
-        fields: [],
-        items: (values, r) => [
-          { kind: "COST_CODE", key: r.code, values: { state: "BLOCKED" } },
-        ],
-      },
-      {
-        key: "open",
-        label: "Open cost code",
-        when: (r) => r.state === "BLOCKED",
-        fields: [],
-        items: (values, r) => [
-          { kind: "COST_CODE", key: r.code, values: { state: "ACTIVE" } },
-        ],
-      },
+      ...blockForms("COST_CODE", "cost code"),
     ],
   },
   mapping: {
@@ -443,6 +444,7 @@ export const masters = {
     api: "fin/bank-accounts",
     kinds: ["BANK_ACCOUNT"],
     idKey: "code",
+    cards: true,
     refs: ["accounts"],
     // The full number is read on this page only, by people who manage it.
     record: "fin/bank-accounts/",
@@ -468,6 +470,12 @@ export const masters = {
       ["Ledger account", accountName(r.account, refs)],
       ["Projects", projectNames(r.projects, t, refs)],
       ["Main", t(r.main ? "Yes" : "No")],
+      [
+        "Last change",
+        r.lastChange
+          ? r.lastChange.reference + " · " + fullDate(r.lastChange.day)
+          : "—",
+      ],
     ],
     forms: [
       {
@@ -518,6 +526,7 @@ export const masters = {
     api: "fin/gst-settings",
     kinds: ["GST_SETTING"],
     idKey: "gstin",
+    cards: true,
     columns: [
       "State",
       "GSTIN",
@@ -649,28 +658,37 @@ export const masters = {
     idKey: "code",
     columns: [
       "Section",
+      "Section, Act of 2025",
       "Nature of payment",
       "Individual or HUF",
       "Others",
       "Threshold",
       "From",
+      "Used by",
       "Status",
     ],
     title: (r) => r.code,
+    Extras: Vendors,
     detail: (r, t) =>
       [
+        r.section2025 && t("Act of 2025") + " " + r.section2025,
         t(r.nature),
         percent(r.individualMilli) + " / " + percent(r.otherMilli),
-      ].join(" · "),
+      ]
+        .filter(Boolean)
+        .join(" · "),
     cells: (r, t) => [
+      r.section2025 || "—",
       t(r.nature),
       percent(r.individualMilli),
       percent(r.otherMilli),
       money(r.thresholdPaise),
       fullDate(r.effectiveFrom),
+      r.vendors.length,
     ],
     facts: (r, t) => [
       ["Section", r.section],
+      ["Section, Act of 2025", r.section2025 || "—"],
       ["Nature of payment", t(r.nature)],
       ["Law", t(laws[r.law])],
       ["Individual or HUF", percent(r.individualMilli)],
@@ -776,16 +794,29 @@ export const masters = {
     idKey: "code",
     columns: ["Currency", "Name", "Rate", "Rate of", "Status"],
     title: (r) => r.code,
+    Extras: RateChart,
     detail: (r, t) =>
       r.base
         ? t(r.name) + " · " + t("Base currency")
-        : [t(r.name), ...rateWords(r)].join(" · "),
+        : [t(r.name), ...rateWords(r), r.old && t("Rate older than 7 days")]
+            .filter(Boolean)
+            .join(" · "),
     cells: (r, t) => [
       t(r.name),
       ...(r.base
         ? [t("Base currency"), "—"]
         : r.rates.length
-          ? rateWords(r)
+          ? [
+              rateWords(r)[0],
+              <>
+                {rateWords(r)[1]}
+                {r.old && (
+                  <span className="finWarning">
+                    {t("Rate older than 7 days")}
+                  </span>
+                )}
+              </>,
+            ]
           : ["—", "—"]),
     ],
     facts: (r, t) => [
@@ -796,6 +827,9 @@ export const masters = {
         : [
             ["Rate", rateWords(r)[0] ?? "—"],
             ["Rate of", rateWords(r)[1] ?? "—"],
+            ...(r.old && r.rates.length
+              ? [["Check", t("Rate older than 7 days")]]
+              : []),
           ]),
     ],
     history: {
@@ -912,6 +946,7 @@ export const masters = {
       "Counted from",
       "Advance",
       "Retention",
+      "Used by",
       "Status",
     ],
     title: (r, t) => t(r.name),
@@ -924,6 +959,7 @@ export const masters = {
       t(r.event),
       percent(r.advanceMilli),
       percent(r.retentionMilli),
+      contractsOf(r, t),
     ],
     facts: (r, t) => [
       ["Short code", r.code],
@@ -931,6 +967,7 @@ export const masters = {
       ["Counted from", t(r.event)],
       ["Advance", percent(r.advanceMilli)],
       ["Retention", percent(r.retentionMilli)],
+      ["Used by", contractsOf(r, t)],
     ],
     forms: [
       {
@@ -953,17 +990,17 @@ export const masters = {
       {
         key: "change",
         label: "Change payment term",
-        values: ({
+        values: ({ name, days, fromEvent, advanceMilli, retentionMilli }) => ({
           name,
           days,
           fromEvent,
           advanceMilli,
           retentionMilli,
-          state,
-        }) => ({ name, days, fromEvent, advanceMilli, retentionMilli, state }),
-        fields: [...termFields(), state],
+        }),
+        fields: termFields(),
         items: (values, r) => [{ kind: "PAYMENT_TERM", key: r.code, values }],
       },
+      ...blockForms("PAYMENT_TERM", "payment term"),
     ],
   },
 };
@@ -1129,9 +1166,17 @@ function rateWords(r) {
   const last = r.rates[0];
   return last ? [cash(last.ratePaise), fullDate(last.on)] : [];
 }
+const contractsOf = (r, t) =>
+  r.contracts.map((c) => c.name).join(", ") || t(r.usedText || "Not used");
 function sectionFields() {
   return [
     { name: "section", label: "Section", maxLength: 20 },
+    {
+      name: "section2025",
+      label: "Section, Act of 2025",
+      maxLength: 40,
+      optional: true,
+    },
     { name: "nature", label: "Nature of payment" },
     {
       name: "law",

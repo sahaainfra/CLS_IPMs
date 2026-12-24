@@ -12,6 +12,7 @@ const te = {
   "Payment milestones": "చెల్లింపు మైలురాళ్లు",
   "Milestone achievement": "మైలురాయి సాధన",
   "Withheld and released": "నిలుపుదల, విడుదల",
+  "Payment term": "చెల్లింపు నిబంధన",
   "Payment terms sheet": "చెల్లింపు నిబంధనలు",
   "Commercial baseline summary": "వాణిజ్య ప్రణాళిక సారాంశం",
   "Guarantees and expiry": "హామీలు, గడువు",
