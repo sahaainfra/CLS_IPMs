@@ -1,12 +1,6 @@
 import { cash } from "../../../../shared/rupees";
 // One bar for each project beside a label, in crore rupees.
-export function HeadChart({
-  chart,
-  projects,
-  t,
-  money = null,
-  empty = "",
-}) {
+export function HeadChart({ chart, projects, t, money = null, empty = "" }) {
   if (!chart) return null;
   const names = chart.projects.map(
       (code) => projects.find((p) => p.code === code)?.name ?? code,
