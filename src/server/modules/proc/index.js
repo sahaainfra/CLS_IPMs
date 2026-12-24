@@ -1,13 +1,15 @@
 import "./close.js";
 import { replay } from "../../platform/http/idempotency.js";
-import { openingType } from "../../../shared/procurement.js";
+import { openingType, planType } from "../../../shared/procurement.js";
 import { openingResolver } from "./openingOrders.js";
+import { planResolver } from "./plans.js";
 import { procRoutes } from "./routes.js";
 export const withProc = (deps) => ({
   ...deps,
   workflowResolvers: {
     ...deps.workflowResolvers,
     [openingType]: openingResolver(deps),
+    [planType]: planResolver(deps),
   },
 });
 export const proc = {

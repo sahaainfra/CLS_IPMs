@@ -17,6 +17,10 @@ import { activePack } from "../../src/server/modules/proj/commercial.js";
 import { distribute } from "../../src/client/modules/bud/saleByWbs.js";
 import { bySplit } from "../../src/client/modules/bud/budgetSplit.js";
 const lakh = 10000000;
+const itemCodes = [
+  { Cement: "CEM-00019" },
+  { Cement: "ITM-04100", "Concrete boom pump 36 m, hire": "ITM-05986" },
+];
 // Totals in lakhs. Named BOQ lines are deducted before allocating the balance.
 const splits = [
   [4680, 1460, 2430, 970, 1940, 340, 940, 236, 144],
@@ -244,7 +248,8 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
           unit,
           quantity_milli,
           rate_paise,
-          ...(resource === "Cement" && !i && { item_code: "CEM-00019" }),
+          // The item each budget line is bought as. Other lines find it by name.
+          ...(itemCodes[i][resource] && { item_code: itemCodes[i][resource] }),
           wbs_code,
           billing_part: i ? "Bridge works" : partNames[index],
         };
@@ -277,7 +282,27 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
           0,
           "NH44-B.02",
         );
-      else {
+      if (i) {
+        // Hire and a service that Procurement orders on their own.
+        extra(
+          "Concrete boom pump 36 m, hire",
+          "EQUIPMENT",
+          "month",
+          12000,
+          32000000,
+          0,
+          "NH44-B.04.001",
+        );
+        extra(
+          "Routine load test on pile",
+          "OTHER",
+          "no.",
+          4000,
+          48000000,
+          0,
+          "NH44-B.03.002",
+        );
+      } else {
         extra("20 mm aggregate", "MATERIAL", "m³", 15100000, 148000);
         extra("M-sand", "MATERIAL", "m³", 9420000, 112000);
       }
