@@ -3,6 +3,7 @@ import { uploadFile, request, useFiles } from "../files/upload";
 import { PhotoField } from "../forms/capture";
 import { RecordFiles, Grid } from "./RecordFiles";
 import { ownerKey } from "../device/syncQueue";
+import { todayIST } from "../../../shared/today.js";
 
 export function RecordChoice({ records, value, change, t }) {
   return (
@@ -30,7 +31,7 @@ export function SaveCapture({ actor, image, record, projectId, done, t }) {
       const blob = await (await fetch(image.photo)).blob();
       const file = new File(
         [blob],
-        purpose + "-" + image.facts.taken_at.slice(0, 10) + ".jpg",
+        purpose + "-" + todayIST(image.facts.taken_at) + ".jpg",
         { type: "image/jpeg" },
       );
       const result = await uploadFile(actor, {

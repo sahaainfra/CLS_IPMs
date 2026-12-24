@@ -3,6 +3,8 @@ import { store, today, instant, offset } from "../updates/store.js";
 import { projects, board } from "./requisitions.js";
 import { list } from "./backups.js";
 import { projectWarnings } from "./projectBackups.js";
+import { lastAuditCheck } from "./auditCheck.js";
+import { todayIST } from "../../../shared/today.js";
 const metrics = new Map();
 export function observe(deps, req, res, next) {
   const start = Date.now(),
@@ -100,11 +102,11 @@ export function home(deps, a, q) {
   group("Users", {
     Active: users,
     "New this month": users.filter((r) =>
-      r.created_at.startsWith(day.slice(0, 7)),
+      todayIST(r.created_at).startsWith(day.slice(0, 7)),
     ),
     "Leavers to remove": open.filter((r) => r.details.exit),
     "Dormant 30 days": users.filter(
-      (r) => (r.last || r.created_at).slice(0, 10) <= offset(day, -30),
+      (r) => todayIST(r.last || r.created_at) <= offset(day, -30),
     ),
     "No requisition": users.filter((r) => !r.requisition_id && !r.demo),
   });
@@ -147,7 +149,10 @@ export function home(deps, a, q) {
     },
     backups,
   );
+  const checked = lastAuditCheck(s);
   group("Security", {
+    "Last audit check": checked ? [checked.day] : [],
+    "Audit record check failed": checked && !checked.ok ? [checked.day] : [],
     "Sign-in failures": failures,
     Locked: users.filter((r) => r.locked_until > Date.parse(at)),
     "Devices waiting": open.filter((r) => r.kind_detail === "device"),

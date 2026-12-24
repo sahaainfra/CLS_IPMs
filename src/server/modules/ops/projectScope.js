@@ -105,7 +105,7 @@ export const scope = {
   ),
   ...list(
     "company",
-    `core_audit core_audit_chain core_company_profile core_feature_flags
+    `core_audit core_audit_chain core_audit_checks core_company_profile core_feature_flags
      core_file_uploads core_print_settings core_signoff_chains
      core_signoff_versions est_settings iam_policy iam_profiles
      mdm_label_settings mis_defaults mis_periods

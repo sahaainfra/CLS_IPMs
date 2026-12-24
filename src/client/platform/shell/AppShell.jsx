@@ -9,6 +9,7 @@ import {mdmPages} from "../../modules/mdm";
 import {masterPath} from "../../../shared/payComponents";
 const CommonMasterPage=lazy(()=>import("../../modules/mdm/CommonMasterPage"));
 import {lazy,Suspense} from "react";
+import {ErrorBoundary} from "./ErrorBoundary";
 import {payPages,reportPages} from "../../modules/pay";
 const Slips=lazy(()=>import("../../modules/pay/Slips"));
 const PayPages=lazy(()=>import("../../modules/pay/Pages"));
@@ -128,6 +129,8 @@ function useLocalState(key, fallback) {
   }
   return [state, save];
 }
+// A component of its own, so that the boundary also catches what fails here.
+const Page = ({ render }) => render();
 export default function AppShell({
   actor = undefined,
   accountAction = undefined,
@@ -953,7 +956,9 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           {notice === "Unable to change project" && (
             <p role="alert">{notice}</p>
           )}
-          {content()}
+          <ErrorBoundary at={path + scope + id + route.q} home={() => go("/home")}>
+            <Page render={content} />
+          </ErrorBoundary>
         </div>
       </div>
       <BottomNav

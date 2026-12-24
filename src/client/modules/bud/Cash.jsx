@@ -6,6 +6,7 @@ import { cashFlow, profiles } from "./cashFlow";
 import { currency as money } from "./home/homeConfig";
 import { Facts, Table } from "./Components";
 import { Pending } from "./common";
+import { todayIST } from "../../../shared/today.js";
 const fields = {
   planned: "Planned cost",
   paid: "Cost paid",
@@ -281,9 +282,7 @@ export function Cash({ d, ctx, tab }) {
       index ??
         Math.max(
           0,
-          rows.findIndex(
-            (r) => r.month === new Date().toISOString().slice(0, 7),
-          ),
+          rows.findIndex((r) => r.month === todayIST().slice(0, 7)),
         ),
       rows.length - 1,
     ),

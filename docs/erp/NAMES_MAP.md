@@ -301,6 +301,8 @@ Project packs (ERP-012) share `/admin/backups` in the **Project-wise** tab. `src
 
 Speed (ERP-013): file databases run in WAL mode, so `-wal` and `-shm` files sit beside the database. `src/server/modules/ops/queue.js` is the one queue of company and project backups. `companyBackups.js` starts the company backup, check and restore test in `companyWorker.js`. `src/server/platform/files/heicWorker.js` converts HEIC photos. `tests/helpers/large.js` fills a scratch database for `tests/speed.test.js`. Never use it on live data.
 
+Stability (ERP-014): `src/client/platform/shell/ErrorBoundary.jsx` shows a message in place of a page that fails. `src/shared/today.js` gives the date in India (`todayIST`); never take a day from `toISOString()` of a time. `src/server/modules/ops/auditCheck.js` checks the audit chain once a day into `core_audit_checks`. `.github/workflows/checks.yml` runs the checks on every push and pull request.
+
 ### Payroll reporting and Item Master register · 058–063
 
 Payroll Home stays at `/pay/home`. Cost analysis and the 21-report directory use `/payroll/costs` and `/payroll/reports`. The separate `pay.run.view` and salary permissions limit confidential reporting. Operational pages, the approved component master and personal PDF downloads retain their existing permission checks. Reports read the dated HR history and the approved reporting lines through `/pay/reports/:key`. The reporting register has a separate opt-in demo history. Item Master starts with `/mdm/register`.

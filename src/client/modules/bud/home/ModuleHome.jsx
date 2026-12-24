@@ -10,6 +10,7 @@ import { Pending, Chain, translate } from "../common";
 import { currency, value, marginWord } from "./homeConfig";
 import { Charts } from "./Charts";
 import "../../../platform/workdesk/dashboard.css";
+import { todayIST } from "../../../../shared/today.js";
 function Detail({ row, t, go, retry }) {
   const [comment, set] = useState(""),
     [error, fail] = useState(""),
@@ -223,7 +224,7 @@ export function ModuleHome({ config, actor, scope, go, route }) {
                   )
                 }
               >
-                {n.project} · {n.at.slice(0, 10)} · {n.text}
+                {n.project} · {todayIST(n.at)} · {n.text}
               </button>
             ))}
           </div>

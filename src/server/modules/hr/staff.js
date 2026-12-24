@@ -16,6 +16,7 @@ import {
 } from "./repository.js";
 import { register } from "./register.js";
 import { hrHome } from "./home.js";
+import { todayIST } from "../../../shared/today.js";
 
 export const view = "hr.employee.view",
   manage = "hr.employee.create";
@@ -487,7 +488,7 @@ export function writeStaff(deps, actor, action, body, key, code) {
             actor,
             id,
             before.designation_code,
-            previous?.joined_on || before.created_at.slice(0, 10),
+            previous?.joined_on || todayIST(before.created_at),
             "Existing assignment",
           );
         assign(

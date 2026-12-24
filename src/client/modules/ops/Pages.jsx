@@ -9,6 +9,7 @@ import "../updates/updates.css";
 import "./ops.css";
 import { operationsPages } from "./index";
 import { ProjectPacks } from "./ProjectPacks";
+import { todayIST } from "../../../shared/today.js";
 const paths = Object.fromEntries(operationsPages.map((x) => [x.path, x.api]));
 function review(r) {
   location.hash =
@@ -79,6 +80,7 @@ function Home({ data, t, route }) {
                     "Last weekly",
                     "Period",
                     "Next due",
+                    "Last audit check",
                   ].includes(m.key);
                   return (
                     <button
@@ -86,7 +88,12 @@ function Home({ data, t, route }) {
                       aria-pressed={active === m.key}
                       className={
                         m.value &&
-                        ["Overdue", "Failed", "Locked"].includes(m.key)
+                        [
+                          "Overdue",
+                          "Failed",
+                          "Locked",
+                          "Audit record check failed",
+                        ].includes(m.key)
                           ? "warn"
                           : ""
                       }
@@ -495,7 +502,7 @@ function Backups({ data: d, send, t, actor, tabs }) {
             {d.history.map((r) => (
               <details key={r.id}>
                 <summary className={r.state === "Failed" ? "warn" : ""}>
-                  {t(r.cadence)} · {r.created_at.slice(0, 10)} ·{" "}
+                  {t(r.cadence)} · {todayIST(r.created_at)} ·{" "}
                   {t(r.purged_at ? "Expired" : r.state)}
                 </summary>
                 <div className="stack">

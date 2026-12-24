@@ -1,0 +1,33 @@
+name: Checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Migrate an empty database
+        run: npm run migrate
+        env:
+          DATABASE_PATH: ${{ runner.temp }}/checks.sqlite
+      - run: npm run test:unit
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run erp:permission-audit
+      - run: npm run erp:db-lint
+      - run: npm audit --omit=dev --audit-level=high

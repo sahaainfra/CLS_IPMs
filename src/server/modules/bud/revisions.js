@@ -10,6 +10,7 @@ import {
   budgetMargin,
   describe,
 } from "./service.js";
+import { todayIST } from "../../../shared/today.js";
 eventTypes.define("bud.budget.revision_started", { module: "bud" });
 const entity = "bud.budget";
 export function syncRevision(g, d, instance = null) {
@@ -79,7 +80,7 @@ export function syncRevision(g, d, instance = null) {
     });
   }
   const row = reg.capture(old, fields, {
-    effectiveFrom: at.slice(0, 10),
+    effectiveFrom: todayIST(at),
     summary: { amount: d.amount_paise, reference: d.reference },
     lines,
   });

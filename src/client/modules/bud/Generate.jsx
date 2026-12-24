@@ -9,6 +9,7 @@ import { currency as money } from "./home/homeConfig";
 import { total, resourceGroup, wbsRef } from "./budgetSplit";
 import { percent } from "./saleByWbs";
 import { Pending } from "./common";
+import { todayIST } from "../../../shared/today.js";
 export default function Generate({ ctx }) {
   const { project: scope, go, write, t, actor } = ctx;
   const initial = useServerData(true, "bud/generate/preview", scope);
@@ -56,7 +57,9 @@ export default function Generate({ ctx }) {
         <Facts
           values={{
             "Baseline pack":
-              (p.pack || "Missing") + " · " + (p.approved?.slice(0, 10) || ""),
+              (p.pack || "Missing") +
+              " · " +
+              ((p.approved && todayIST(p.approved)) || ""),
             BOQ: (p.version || "Missing") + " · " + (p.type || ""),
             Estimate: p.estimate
               ? p.estimate + " v" + p.estimateRevision

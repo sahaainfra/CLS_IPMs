@@ -4,6 +4,7 @@ import { buildHome } from "../../platform/widgets/home.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { register } from "./register.js";
+import { todayIST } from "../../../shared/today.js";
 
 export const hrHomePath = "/hr/home";
 const employee = "hr.employee.view",
@@ -66,7 +67,7 @@ function projectData(deps, actor, projectId, asOf) {
     totals,
     asOf: attendanceDay,
   } = register(deps, actor, projectId);
-  const day = attendanceDay ?? asOf.slice(0, 10);
+  const day = attendanceDay ?? todayIST(asOf);
   const workers = can(actor, worker, { projectId });
   const work = rows
     // Routine hiring stays in the requisition register. Urgent hiring is also on the dashboard.

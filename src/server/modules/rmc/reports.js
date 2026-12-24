@@ -18,6 +18,7 @@ import {
 } from "./energy.js";
 import { reconcile } from "./reconcile.js";
 import { trips } from "./delivery.js";
+import { todayIST } from "../../../shared/today.js";
 
 const units = (v) => (v == null ? null : v / 1000);
 const rupees = (v) => (v == null ? null : v / 100);
@@ -223,7 +224,7 @@ function rowsFor(g, p, key, from, to) {
           month,
           made: units(data.volumeMilli),
           cost: rupees(data.amountPaise),
-          day: data.closedAt?.slice(0, 10) ?? null,
+          day: (data.closedAt && todayIST(data.closedAt)) ?? null,
           state: data.state,
         });
     }

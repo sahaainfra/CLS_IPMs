@@ -20,7 +20,7 @@ import { active, enqueue } from "./queue.js";
 const table = "ops_backups";
 export const databaseFile = (deps) =>
   deps.db.prepare("PRAGMA database_list").get().file;
-function work(deps, actor, task) {
+export function work(deps, actor, task) {
   const { mode, demo, backupKeyFile, backupRoot, backupTargets, fileRoot } =
     deps.config;
   return new Promise((resolve, reject) => {

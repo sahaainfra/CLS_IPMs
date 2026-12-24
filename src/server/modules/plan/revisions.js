@@ -9,6 +9,7 @@ import { current, effective } from "../bud/service.js";
 import { days } from "./network.js";
 import { exposure, projectMilestones } from "./milestones.js";
 import { rows, protocol } from "./service.js";
+import { todayIST } from "../../../shared/today.js";
 
 const entity = "plan.baseline";
 export const kinds = {
@@ -131,7 +132,7 @@ export function syncBaseline(g, d, instance = null, edit = false) {
         created_by: d.created_by,
       },
       {
-        effectiveFrom: d.created_at.slice(0, 10),
+        effectiveFrom: todayIST(d.created_at),
         summary: {
           reference: d.reference,
           finish: d.finish_date,

@@ -18,6 +18,7 @@ import {
 import { active, enqueue, idle } from "./queue.js";
 import { due, month, quarter, schedule as company, time } from "./backups.js";
 import { companyAccess } from "./requisitions.js";
+import { todayIST } from "../../../shared/today.js";
 const table = "ops_project_backups",
   schedules = "ops_project_backup_schedules",
   requests = "ops_restore_requests",
@@ -237,7 +238,7 @@ function retain(deps, a, r) {
   }
 }
 
-const holders = (s, role) =>
+export const holders = (s, role, permission = view) =>
   s
     .all(
       "SELECT DISTINCT user_id FROM iam_assignments WHERE company_id=? AND role_code=? AND deleted_at IS NULL",
@@ -245,16 +246,37 @@ const holders = (s, role) =>
       role,
     )
     .map((r) => s.person(r.user_id))
-    .filter((u) => u && companyAccess(s, u, view));
+    .filter((u) => u && companyAccess(s, u, permission));
 const page = "/admin/backups?project=all&tab=project";
-function tell(s, user, id, code, title, detail, on) {
+export function tell(
+  s,
+  user,
+  id,
+  code,
+  title,
+  detail,
+  on,
+  link = page,
+  permission = view,
+) {
   const task = id + ":" + user.userId,
     old = s.find("ui_work_items", task);
   if (old?.completed_at)
     s.save("ui_work_items", { completed_at: null, detail, due: on }, old);
-  else s.assign(task, user.userId, code, "ops", title, detail, on, page, view);
+  else
+    s.assign(
+      task,
+      user.userId,
+      code,
+      "ops",
+      title,
+      detail,
+      on,
+      link,
+      permission,
+    );
 }
-function settle(s, prefix) {
+export function settle(s, prefix) {
   for (const { id } of s.all(
     "SELECT id FROM ui_work_items WHERE company_id=? AND substr(id,1,?)=? AND completed_at IS NULL",
     s.c,
@@ -789,7 +811,7 @@ function askDownload(deps, a, id, b, key) {
           " · " +
           r.project_id +
           " · " +
-          r.created_at.slice(0, 10),
+          todayIST(r.created_at),
         projectId: r.project_id,
         amount: 0,
         // The Director's own readable copy needs only the Super Admin.
@@ -942,8 +964,7 @@ export async function collect(deps, a, id, requestId) {
   });
   return {
     file: result.file,
-    name:
-      code.replace(/[^\w-]/g, "-") + "-" + created_at.slice(0, 10) + extension,
+    name: code.replace(/[^\w-]/g, "-") + "-" + todayIST(created_at) + extension,
     done: () => drop(folder),
   };
 }
