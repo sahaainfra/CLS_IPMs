@@ -14,7 +14,7 @@
 .visits :is(h2, h3, p) {
   margin: 0;
 }
-.visits section > h2 + * {
+.visits section > h2 + :is(*, .fields.fields) {
   margin-top: var(--section-gap);
 }
 .visits textarea {
@@ -192,4 +192,123 @@
   justify-content: start;
   text-align: start;
   color: var(--text-link);
+}
+.billEntry,
+.billRecord {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+  align-items: start;
+}
+.billTabs {
+  display: flex;
+  gap: var(--section-gap);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.frame .visits .billTabs button {
+  flex: none;
+  white-space: nowrap;
+}
+.frame .visits .billTabs button[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary-text);
+  font-weight: 700;
+}
+.visitTable .billSum,
+.billSum {
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.billPreview,
+.billFile .visitPictures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+.billFile .visitPictures {
+  grid-template-columns: minmax(0, 1fr);
+}
+.billLine + .billLine {
+  border-top: 1px solid var(--line);
+  padding-top: var(--section-gap);
+}
+.billLineTotal {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.billLineTotal button {
+  margin-inline-start: auto;
+}
+.visits .fields .billCheck {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+  min-height: 44px;
+}
+.visits .billCheck input {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  flex: none;
+}
+.billReady {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.billReady li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.billReady li:last-child {
+  border-bottom: 0;
+}
+.billReady small,
+.billsPanel dd small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.visits details > summary {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+@media (pointer: coarse) {
+  .visits details > summary {
+    min-height: 44px;
+  }
+}
+.visits.panel > .heading,
+.billRecordLine > .heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+}
+@media (min-width: 1024px) {
+  .billEntry,
+  .billRecord {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .billEntry {
+    grid-template-rows: auto 1fr;
+  }
+  .billEntry > :nth-child(2) {
+    grid-area: 1 / 2 / span 2;
+  }
 }

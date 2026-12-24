@@ -12,7 +12,7 @@ import { store } from "../../src/server/modules/updates/store.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
 
 // Four demo visits. The machines are the demo fleet and the firms are made up.
-const key = (n) => "00000000-0000-4000-8000-00000000190" + n;
+export const visitKey = (n) => "00000000-0000-4000-8000-00000000190" + n;
 const machine = (project, tag) => ["CLS", project, "machine", tag].join(":");
 const at = (day, time) => "2026-12-" + day + "T" + time + ":00+05:30";
 const visits = [
@@ -42,6 +42,7 @@ const visits = [
     maker: "gopal.k",
     made: at(20, "09:00"),
     saved: at(20, "17:30"),
+    authorised: true,
     body: {
       projectId: "NH44-B",
       machineId: machine("NH44-B", "EX-4"),
@@ -110,12 +111,17 @@ const picture = (name) =>
   readFileSync(new URL("./service-" + name + ".png", import.meta.url));
 export function seedVisits(deps, person) {
   const s = store(deps, person("ganesh.p")),
-    fresh = visits.map((_, i) => !s.find("plant_service_visits", key(i + 1)));
+    fresh = visits.map(
+      (_, i) => !s.find("plant_service_visits", visitKey(i + 1)),
+    );
   const on = (time) => withPlant({ ...deps, clock: () => Date.parse(time) });
   // Numbers first, so that a planned next visit comes after the four.
   for (const [i, v] of visits.entries())
     if (fresh[i])
-      createVisit(on(v.saved), person(v.maker), { ...v.body, id: key(i + 1) });
+      createVisit(on(v.saved), person(v.maker), {
+        ...v.body,
+        id: visitKey(i + 1),
+      });
   const approve = (when, who, docType, docId, name) => {
     const flow = workflow(when),
       a = person(who);
@@ -129,7 +135,7 @@ export function seedVisits(deps, person) {
   };
   for (const [i, v] of visits.entries()) {
     if (!fresh[i]) continue;
-    const id = key(i + 1),
+    const id = visitKey(i + 1),
       a = person(v.maker),
       { projectId } = v.body,
       body = { projectId },
@@ -151,7 +157,7 @@ export function seedVisits(deps, person) {
       );
     }
     if (v.recordedOnly) continue;
-    if (v.certified) {
+    if (v.certified || v.authorised) {
       // The call was authorised before the engineer came.
       const { arrived_at } = s.find("plant_service_visits", id);
       s.save(
@@ -160,13 +166,20 @@ export function seedVisits(deps, person) {
         s.find("plant_service_visits", id),
       );
       submitCall(on(v.made), a, id, body, name + "-call");
-      approve(on(v.made), "ramesh.p", "PLANT_SERVICE_CALL", id, name + "-call");
+      approve(
+        on(v.made),
+        projectId === "LVR-A" ? "ramesh.p" : "venkat.s",
+        "PLANT_SERVICE_CALL",
+        id,
+        name + "-call",
+      );
       s.save(
         "plant_service_visits",
         { arrived_at, left_at: new Date(v.body.leftAt).toISOString() },
         s.find("plant_service_visits", id),
       );
-      operatorCheck(when, person("harish.m"), id, { ...body, works: true });
+      if (v.certified)
+        operatorCheck(when, person("harish.m"), id, { ...body, works: true });
     }
     submitVisit(when, a, id, body, name + "-certificate");
     if (v.certified)

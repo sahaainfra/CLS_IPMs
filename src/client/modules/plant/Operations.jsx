@@ -4,6 +4,7 @@ import {
   usePhone,
 } from "../../platform/workdesk/PageHeader";
 import { Plus, Search } from "lucide-react";
+import { AddBill, mayBill } from "./ServiceBills";
 import { StartVisit } from "./ServiceVisits";
 import { Master } from "./Master";
 import { PlanForm, Bill } from "./Plans";
@@ -182,8 +183,17 @@ function Detail({
         {t(r.title)}
       </h2>
       <p>{r.meta}</p>
+      {r.kind === "job-cards" && !preview && mayBill(actor) && (
+        <AddBill
+          {...{ actor, go }}
+          project={r.projectId}
+          machine={r.machineId}
+          link={"job:" + r.id}
+        />
+      )}
       {r.kind === "job-cards" &&
         !preview &&
+        !mayBill(actor) &&
         actor.permissions.includes("plant.machine.create") &&
         actor.permissions.includes("core.file.attach") && (
           <Bill {...{ actor, t, r }} />

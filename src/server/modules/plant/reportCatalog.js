@@ -126,6 +126,22 @@ export const catalog = [
     "day tag number details breakdown:h status",
   ],
   [
+    "service-register",
+    "Machine-wise service register",
+    "Maintenance",
+    10,
+    "day tag number visit supplier invoice labour:p parts:p travel:p tax:p total:p",
+    cost,
+  ],
+  [
+    "service-payments",
+    "Service payments waiting",
+    "Maintenance",
+    10,
+    "due tag number supplier invoice missing person total:p",
+    cost,
+  ],
+  [
     "service-due",
     "Service due",
     "Maintenance",
@@ -136,7 +152,7 @@ export const catalog = [
   key,
   title,
   group,
-  flag: "ff.plant.p170" + part,
+  flag: "ff.plant.p17" + String(part).padStart(2, "0"),
   fields,
   permission,
 }));

@@ -1,3 +1,4 @@
+import { billFiles, billResolvers, visitDecided } from "./serviceBills.js";
 import { visitFiles, visitResolvers } from "./serviceVisits.js";
 import { planOwner } from "./planRevisions.js";
 import { consumption } from "./diesel.js";
@@ -29,6 +30,7 @@ export function withPlant(deps) {
       ...deps.fileResolvers,
       ...fileRules(deps),
       ...visitFiles(deps),
+      ...billFiles(deps),
       plant_meter: (a, id) => meterRule(deps, a, id),
     },
     workflowResolvers: {
@@ -37,7 +39,8 @@ export function withPlant(deps) {
       PLANT_LOG: entryResolver(deps, true),
       PLANT_PAPER: paperResolver(deps),
       PLANT_ACTION: actionResolver(deps),
-      ...visitResolvers(deps),
+      ...visitResolvers(deps, visitDecided),
+      ...billResolvers(deps),
       PLANT_RECORD: {
         // Operational review, including certification of hired days. No financial release.
         chain: "STANDARD_PROJECT_NO_MONEY",

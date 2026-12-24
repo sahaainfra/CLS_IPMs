@@ -582,7 +582,7 @@ export function workflow(deps) {
         const p = describe(actor, d),
           at = now();
         if (kind === "act") {
-          if(d.doc_type.startsWith("BUD_")&&action==="reject")check(comment,422,"Explain the rejection");
+          if((d.doc_type.startsWith("BUD_")||d.doc_type==="PLANT_SERVICE_BILL")&&action==="reject")check(comment,422,"Explain the rejection");
           check(pending?.id === id, 409, "Task already closed");
           workflowResolvers[d.doc_type]?.beforeAction?.(actor, d, pending, action);
           check(p.canAct.includes(action), 403, "Not eligible to act");

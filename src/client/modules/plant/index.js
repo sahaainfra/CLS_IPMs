@@ -1,10 +1,7 @@
 import { fleetPages } from "../../../shared/fleet";
 import { lazy } from "react";
-import {
-  visitFlag,
-  visitPath,
-  visitView,
-} from "../../../shared/serviceVisits";
+import { visitFlag, visitPath, visitView } from "../../../shared/serviceVisits";
+import { billFlag, billPath } from "../../../shared/serviceBills";
 import { plantView, plantFlag } from "../../../shared/plant.js";
 import { operations } from "../../../shared/plantPages.js";
 const page = lazy(() => import("./Operations"));
@@ -60,6 +57,14 @@ plantPages.push({
   flag: visitFlag,
   icon: "folder",
   Page: lazy(() => import("./ServiceVisits")),
+});
+plantPages.push({
+  path: billPath,
+  label: "Service bills",
+  permission: visitView,
+  flag: billFlag,
+  icon: "folder",
+  Page: lazy(() => import("./ServiceBills")),
 });
 plantPages.push({
   path: "/admin/approval-matrix",

@@ -413,7 +413,7 @@ everySize("Machinery report library", async (page, w) => {
   await projectSession(page, "srinu.m");
   const root = page.locator(".machineryReports");
   await page.goto("/#/plant/reports?project=NH44-B");
-  await expect(root.locator(".reportGroup button")).toHaveCount(17);
+  await expect(root.locator(".reportGroup button")).toHaveCount(19);
   await expect(root.locator(".reportStats")).toContainText("85.2");
   await checkPage(page, w, "reports", "085");
   await root.getByRole("button", { name: /Monthly hours by machine/ }).click();

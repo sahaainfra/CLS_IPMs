@@ -94,7 +94,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.pay.p2402"}, {flag:"ff.mdm.register"}, {flag:"ff.rmc.p2002"},{flag:"ff.rmc.p2003"},{flag:"ff.rmc.p2004"},{flag:"ff.rmc.p2005"}, {flag:"ff.rmc.register"}, {flag:"ff.plant.register"},
       {flag:"ff.hse.p1905"},{flag:"ff.est.register"},{flag:"ff.est.p0901"},{flag:"ff.est.p0902"},{flag:"ff.est.p0903"},
       {flag:"ff.plan.p1301"},{flag:"ff.plan.p1302"},{flag:"ff.plan.p1303"},{flag:"ff.plan.p1304"},{flag:"ff.plan.p1305"},{flag:"ff.bud.p1201"},{flag:"ff.bud.p1202"},{flag:"ff.bud.p1203"},{flag:"ff.bud.p1204"},{flag:"ff.proj.p1004"},{flag:"ff.proj.boq"},{flag:"ff.proj.coordination"},{flag:"ff.ctr.p2101"},{flag:"ff.ctr.p2102"},{flag:"ff.proj.field"},{flag:"ff.proj.p1001"},
-      {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},{flag:"ff.plant.p1709"},
+      {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},{flag:"ff.plant.p1709"},{flag:"ff.plant.p1710"},
       {flag:"ff.mdm.p0603"}, {flag:"ff.mdm.p0606"},
       {flag:"ff.mdm.p0602"},
       { flag: "ff.pay.p0801" },
@@ -152,6 +152,7 @@ test("seed refusal, audit and repeatability", (t) => {
     65 + // Two project states, one site, six company holidays through approval, their news to each person and two counted leaves
     2 + // Backup schedule of each project
     90 + // Four service engineer visits, their photos, approvals, parts and tasks
+    46 + // Three service bills, their papers and approvals, and the call authorisation of EX-4
     11 + // Planning resources
     570 + // Billing schedules, stage evidence, certified openings, cash and approval history
     11 + // Three recorded receipts, three activation links and five queued advance and recovery postings

@@ -44,6 +44,13 @@ const checks = {
   breakdowns: (r) =>
     assert.deepEqual([r.totals.count, r.totals.breakdown], [3, 2]),
   "service-due": (r) => assert.equal(r.rows[0].day, "2026-12-27"),
+  // Nothing is approved here yet, and the held bill waits for its certificate.
+  "service-register": (r) => assert.equal(r.totals.count, 0),
+  "service-payments": (r) =>
+    assert.deepEqual(
+      [r.rows[0].number, r.rows[0].missing, r.totals.total],
+      ["MSB-0002", "Work certified", 21240],
+    ),
 };
 for (const [key, verify] of Object.entries(checks))
   test("Report rows and totals · " + key, async () => {
@@ -69,7 +76,7 @@ test("Project, ownership, data permissions and dashboard totals", async () => {
       menu.tiles.hours,
       menu.tiles.diesel,
     ],
-    [17, 17, 18, 85.2],
+    [19, 17, 18, 85.2],
   );
   const prices = await read("machine-rates", "2026-11-01", "hired");
   assert.deepEqual(

@@ -45,7 +45,7 @@ export function visitScope(deps, a, projectId, permission = visitView) {
   check(enabled(deps, a), 404, "Page unavailable");
   return scope;
 }
-const stateOf = (s, type, id) =>
+export const stateOf = (s, type, id) =>
   s.one(
     "SELECT id,status FROM wf_instances WHERE company_id=? AND doc_type=? AND doc_id=? AND deleted_at IS NULL",
     s.c,
@@ -60,21 +60,21 @@ const select = `SELECT v.*,m.site_tag AS tag,m.name AS machine,u.name AS maker,
  LEFT JOIN wf_instances c ON c.company_id=v.company_id AND c.doc_type='${callType}' AND c.doc_id=v.id AND c.deleted_at IS NULL
  LEFT JOIN wf_instances w ON w.company_id=v.company_id AND w.doc_type='${certificateType}' AND w.doc_id=v.id AND w.deleted_at IS NULL
  WHERE v.company_id=? AND v.deleted_at IS NULL`;
-const visitRow = (s, id) => s.one(select + " AND v.id=?", s.c, id);
-const visitsOf = (s, column, value) =>
+export const visitRow = (s, id) => s.one(select + " AND v.id=?", s.c, id);
+export const visitsOf = (s, column, value) =>
   s.all(
     select +
       ` AND v.${column}=? ORDER BY COALESCE(v.arrived_at,v.called_at,v.planned_on,v.created_at) DESC,v.number DESC`,
     s.c,
     value,
   );
-const visitDay = (v) =>
+export const visitDay = (v) =>
   istDay(v.left_at ?? v.arrived_at ?? v.called_at) ??
   v.planned_on ??
   istDay(v.created_at);
 
 // --- Who checks as the operator -------------------------------------------
-const holdersOf = (s, role, projectId) =>
+export const holdersOf = (s, role, projectId) =>
   s.all(
     "SELECT DISTINCT u.id,u.name FROM iam_users u JOIN iam_assignments r ON r.company_id=u.company_id AND r.user_id=u.id WHERE u.company_id=? AND u.deleted_at IS NULL AND r.deleted_at IS NULL AND r.role_code=? AND (r.project_id IS NULL OR r.project_id=?) ORDER BY u.name",
     s.c,
@@ -105,11 +105,11 @@ function operatorStep(s, v) {
 }
 
 // --- What the certificate still needs -------------------------------------
-const linkedFiles = (s, id) =>
+export const linkedFiles = (s, id, entity = visitEntity) =>
   s.all(
     "SELECT r.kind,f.mime FROM core_record_files r JOIN core_files f ON f.id=r.file_id AND f.company_id=r.company_id WHERE r.company_id=? AND r.entity_type=? AND r.entity_id=? AND r.deleted_at IS NULL AND f.deleted_at IS NULL",
     s.c,
-    visitEntity,
+    entity,
     id,
   );
 const missingWord = {
@@ -121,12 +121,10 @@ const missingWord = {
   REPORT: "Engineer's report",
   operator: waitingFor.OPERATOR,
 };
-function missingParts(s, v) {
-  const list = [];
-  if (!v.arrived_at) list.push("arrived");
-  if (!v.work_done) list.push("work");
-  if (!v.result) list.push("result");
-  const linked = linkedFiles(s, v.id);
+// Photos and the report that the settings ask for and that are not there.
+export function missingFiles(s, v) {
+  const list = [],
+    linked = linkedFiles(s, v.id);
   for (const [kind, code] of Object.entries(needed))
     if (
       s.option("plant.service.need_" + code) &&
@@ -138,6 +136,14 @@ function missingParts(s, v) {
       )
     )
       list.push(kind);
+  return list;
+}
+function missingParts(s, v) {
+  const list = [];
+  if (!v.arrived_at) list.push("arrived");
+  if (!v.work_done) list.push("work");
+  if (!v.result) list.push("result");
+  list.push(...missingFiles(s, v));
   if (["WAITING", "NONE"].includes(operatorStep(s, v).state))
     list.push("operator");
   return list.map((key) => missingWord[key]);
@@ -149,7 +155,7 @@ export const cameAgainDays = (s) =>
     "SELECT came_again_days AS n FROM plant_rate_settings WHERE company_id=? AND deleted_at IS NULL",
     s.c,
   )?.n ?? 30;
-function cameAgain(s, v, days = cameAgainDays(s)) {
+export function cameAgain(s, v, days = cameAgainDays(s)) {
   const day = istDay(v.arrived_at ?? v.called_at);
   if (!day) return null;
   for (const r of s.all(
@@ -172,7 +178,7 @@ function cameAgain(s, v, days = cameAgainDays(s)) {
   }
   return null;
 }
-const coverOf = (s, machineId, day) =>
+export const coverOf = (s, machineId, day) =>
   s
     .all(
       "SELECT type,issuer,valid_to FROM plant_documents WHERE company_id=? AND machine_id=? AND type IN ('WARRANTY','AMC') AND current_paper=1 AND issued<=? AND valid_to>=? AND deleted_at IS NULL ORDER BY type DESC",
@@ -209,11 +215,11 @@ export function visitFiles(deps) {
     },
   };
 }
-function filesOf(deps, a, id) {
+export function filesOf(deps, a, id, entity = visitEntity) {
   if (!isEnabled(deps.db, "ff.core.files", deps.config.mode, a.companyId))
     return [];
   return files(deps)
-    .listFiles(a, visitEntity, id)
+    .listFiles(a, entity, id)
     .map((f) => ({
       id: f.id,
       linkId: f.linkId,
@@ -746,7 +752,7 @@ export function submitVisit(deps, a, id, b, key) {
 }
 
 // --- Approval -------------------------------------------------------------
-export function visitResolvers(deps) {
+export function visitResolvers(deps, decided = () => {}) {
   const resolver = (type) => ({
     chain: type,
     submitContext(a, projectId) {
@@ -815,6 +821,7 @@ export function visitResolvers(deps) {
         },
         s.find(table, d.doc_id),
       );
+      decided(deps, a, d.doc_id);
     },
   });
   return {

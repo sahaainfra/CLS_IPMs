@@ -150,6 +150,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | plant.register.view | PMSUP, PLANTMGR, PLAN, PM, PD, DIR | Current |
 | plant.service.record | PLANTOP, FOREMAN, PMSUP, PLANTMGR, SE | Current |
 | plant.service.view | PLANTOP, FOREMAN, PMSUP, PLANTMGR, SE, PM, PD, DIR, ACCMGR | Current |
+| plant.service.bill | PMSUP, PLANTMGR, ACCMGR | Current |
 | proc.order.create | PROCIC, PROCMGR | Reserved |
 | proc.request.create | SE, PM, SK, PROCIC | Current |
 | proj.project.create | PCMGR, PD | Current |
@@ -389,8 +390,11 @@ Use the Item Master field mdm_items.machine_type and the class link plant_machin
 | Page | Gate | Access |
 | --- | --- | --- |
 | /plant/service-visits (list, `id=` one visit, `tab=new` entry) | ff.plant.p1709 | plant.service.view to read, plant.service.record to write |
+| /plant/service-bills (list, `status=` the tab, `id=` one bill, `tab=new` entry) | ff.plant.p1710 | plant.service.view to read, plant.service.bill to write, amounts with plant.fleet.costs |
 
 Use `src/shared/serviceVisits.js` for the word lists and `src/server/modules/plant/serviceVisits.js` for the rules. A visit (`plant_service_visits`, series MSV) is what the outside engineer did. The job card stays our own work instruction. PLANT_SERVICE_CALL authorises the call and PLANT_SERVICE_VISIT certifies the work. Both open on the visit page, also from `/work/approvals`. Estimates go only to holders of plant.fleet.costs. Settings: `plant.service.need_before`, `plant.service.need_after`, `plant.service.need_report` and `plant.service.came_again_days`. The phone sends every save and photo through the shared offline queue (`visit` items).
+
+Use `src/shared/serviceBills.js` for the words of a service bill and `src/server/modules/plant/serviceBills.js` for the rules. A service bill (`plant_service_bills`, series MSB) is an invoice or cash spent for an outside visit. The hire bill stays the rent of a hired machine. `serviceReadiness` is the one answer to what holds a payment, and `machineServiceCost` is the one sum of the approved service money of a machine. PLANT_SERVICE_BILL approves it and `plant.service_bill.approved` goes to the posting queue once.
 
 ### Batching Plant 090
 

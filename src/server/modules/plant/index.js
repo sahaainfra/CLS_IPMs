@@ -7,6 +7,8 @@ export const plant = {
   tables: [
     "plant_service_visits",
     "plant_service_parts",
+    "plant_service_bills",
+    "plant_service_bill_lines",
     "plant_master_details",
     "plant_pm_plans",
     "plant_paper_rules",

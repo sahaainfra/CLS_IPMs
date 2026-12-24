@@ -1,4 +1,5 @@
 import { replay } from "../../platform/http/idempotency.js";
+import { billRoutes } from "./billRoutes.js";
 import { check } from "../eng/validators.js";
 import {
   addFile,
@@ -49,7 +50,10 @@ export const visitRoutes = [
   ],
 ];
 export function mountVisits(api, deps) {
-  for (const [method, path, act, status = 200] of visitRoutes)
+  for (const [method, path, act, status = 200] of [
+    ...visitRoutes,
+    ...billRoutes,
+  ])
     api[method](path, (req, res) => {
       const { actor: a } = req;
       res.set("Cache-Control", "private, no-store");

@@ -1,3 +1,4 @@
+import { seedBills } from "./serviceBills.js";
 import { seedVisits } from "./serviceVisits.js";
 import { savePlan } from "../../src/server/modules/plant/maintenance.js";
 import { readFileSync } from "node:fs";
@@ -158,6 +159,7 @@ export function seedPlantRows(db, config = loadConfig(process.env)) {
       seedOperations(deps, supervisor, fleet.projectId, ids, person);
     }
     seedVisits(deps, person);
+    seedBills(deps, person);
     return changes() - before;
   });
 }

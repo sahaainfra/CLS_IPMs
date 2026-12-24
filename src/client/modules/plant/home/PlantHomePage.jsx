@@ -2,6 +2,7 @@ import {BudgetCompare} from "../../../platform/workdesk/BudgetCompare";
 import { MachineBadge } from "../../../platform/design/MachineBadge";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
 import { plantText } from "../labels";
+import { BillsPanel } from "../ServiceBills";
 import { homeConfig } from "./homeConfig";
 import "../plant.css";
 function HomeBody(props) {
@@ -54,4 +55,4 @@ function HomeBody(props) {
   );
 }
 
-export default function PlantHomePage(props){return <><HomeBody {...props}/>{!props.route.id&&<BudgetCompare module="plant" scope={props.scope} actor={props.actor}/>}</>}
+export default function PlantHomePage(props){return <><HomeBody {...props}/>{!props.route.id&&<BillsPanel actor={props.actor} go={props.go} scope={props.scope}/>}{!props.route.id&&<BudgetCompare module="plant" scope={props.scope} actor={props.actor}/>}</>}

@@ -1,5 +1,6 @@
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { ServicePlans } from "./Plans";
+import { MachineCost } from "./ServiceBills";
 import { MachineVisits, StartVisit } from "./ServiceVisits";
 import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useEffect, useState } from "react";
@@ -311,6 +312,7 @@ function Panel({
     return (
       <>
         <ServicePlans {...{ actor, machine, t, go }} />
+        <MachineCost {...{ actor, go }} machine={machine} />
         <MachineVisits {...{ actor, go }} machine={machine} />
         {data.rows.map((r, i) => (
           <article key={i} className="panel padBox">
@@ -383,7 +385,8 @@ export default function Equipment360({ actor, route, go, t, machine: asset }) {
         parent={t("Machine Master")}
         back={() => go(route.path, "All", "", scope)}
         primary={
-          machine && StartVisit({ actor, go, project: scope, machine: asset.id })
+          machine &&
+          StartVisit({ actor, go, project: scope, machine: asset.id })
         }
       />
       {error || tag.error ? (
