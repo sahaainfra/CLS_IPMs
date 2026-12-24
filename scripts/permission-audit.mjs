@@ -5,6 +5,7 @@ import {reportPaths} from "../src/server/modules/rmc/reports.js";
 import {pageRoutes} from "../src/server/modules/pay/routes.js";
 import {payHomePath} from "../src/server/modules/pay/home.js";
 import {opsRoutes} from "../src/server/modules/ops/index.js";
+import {projectRoutes} from "../src/server/modules/ops/projectBackups.js";
 import {updateRoutes} from "../src/server/modules/updates/index.js";
 import {agenticRoutes} from "../src/server/modules/ui/agentic.js";
 import {eventRoutes} from "../src/server/platform/events/routes.js";
@@ -84,7 +85,7 @@ expected.add("get " + projectPath);
 for(const [method,path] of projectRoutes)expected.add(method+" "+path);
 for(const [method,path,right] of [...budgetRoutes,...planRoutes]){assert.ok(Object.hasOwn(baseline,right));expected.add(method+" "+path)}
 expected.add("get /ui/my-day");
-for(const [method,path,key] of [...updateRoutes,...opsRoutes,...pageRoutes]){assert.ok(baseline[key]);expected.add(method+" "+path);}
+for(const [method,path,key] of [...updateRoutes,...opsRoutes,...projectRoutes,...pageRoutes]){assert.ok(baseline[key]);expected.add(method+" "+path);}
 for(const [method,path] of agenticRoutes)expected.add(method+" "+path);
 for(const [path,key] of eventRoutes){ assert.ok(baseline[key]); expected.add("get "+path); }
 assert.ok(Object.hasOwn(baseline, payView));

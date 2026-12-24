@@ -7,16 +7,16 @@ import { locations, createArchive, verifyArchive, purge } from "./archive.js";
 import { projects, companyAccess } from "./requisitions.js";
 const table = "ops_backups",
   requests = "ops_restore_requests";
-const pad = (n) => String(n).padStart(2, "0");
-const month = (day) => day.slice(0, 7);
-const quarter = (day) =>
+export const pad = (n) => String(n).padStart(2, "0");
+export const month = (day) => day.slice(0, 7);
+export const quarter = (day) =>
   day.slice(0, 4) + "-Q" + Math.ceil(Number(day.slice(5, 7)) / 3);
-function time(deps) {
+export function time(deps) {
   return new Date(instant(deps))
     .toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata" })
     .slice(0, 5);
 }
-function schedule(s) {
+export function schedule(s) {
   const params = {};
   for (const row of s.all(
     "SELECT settings FROM ops_backup_schedules WHERE company_id IS NULL",
@@ -195,8 +195,8 @@ function history(s) {
     s.c,
   );
 }
-function due(deps, s) {
-  const { params, weekly, daily } = schedule(s),
+export function due(deps, s, plan = schedule(s)) {
+  const { params, weekly, daily } = plan,
     day = today(deps),
     clock = time(deps);
   const base = clock >= params.time ? day : offset(day, -1);
@@ -322,6 +322,7 @@ export function runBackup(
   period = cadence === "monthly"
     ? month(due(deps, store(deps, a)).dates.monthly)
     : today(deps),
+  snapshotPath,
 ) {
   const s = store(deps, a);
   check(valid(reason) && valid(key), 422, "Reason and request key required");
@@ -353,7 +354,7 @@ export function runBackup(
   const r = s.find(table, id);
   let fields;
   try {
-    fields = createArchive(deps, r);
+    fields = createArchive(deps, r, snapshotPath);
   } catch (e) {
     return atomic(deps.db, () => {
       const failure =
@@ -402,7 +403,8 @@ export function runBackup(
   }
   return result;
 }
-export function scheduledBackups(deps, a) {
+// `keep` gives a place for the snapshot of each run, for the project packs.
+export function scheduledBackups(deps, a, keep) {
   const s = store(deps, a);
   if (!projects(s).length) return;
   const { dates } = due(deps, s);
@@ -447,7 +449,15 @@ export function scheduledBackups(deps, a) {
   }
   for (const [k, day] of Object.entries(dates)) {
     const period = k === "monthly" ? month(day) : day;
-    runBackup(deps, a, "Scheduled " + k, k + ":" + period, k, period);
+    runBackup(
+      deps,
+      a,
+      "Scheduled " + k,
+      k + ":" + period,
+      k,
+      period,
+      keep?.(k, period),
+    );
   }
   atomic(deps.db, () => alert(deps, a));
 }

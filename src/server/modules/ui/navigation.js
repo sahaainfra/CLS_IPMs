@@ -66,6 +66,7 @@ export function workspace(deps, actor, projectId) {
         enabled(p.flag) &&
         (!p.path.startsWith("/plan/") || (enabled("ff.plan.p1301") && allowed("plan.schedule.view"))) &&
         (!p.path.startsWith("/proj/") || enabled("ff.proj.p1004")) &&
+        (p.path!=="/admin/backups" || allowed("admin.super.view") || enabled("ff.ops.project_backup")) &&
         (p.path!=="/rmc/power-staff" || (enabled("ff.hse.p1905") && enabled("ff.rmc.p2004"))) &&
         (p.path!=="/est/rates" || enabled("ff.mdm.register")) &&
         (!p.flag?.startsWith("ff.est.p090") || (enabled("ff.est.register") && enabled("ff.mdm.register") && allowed("est.estimate.view"))) &&

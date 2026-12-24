@@ -47,3 +47,5 @@ Take sizes only from `src/client/platform/layout.css`. Coarse pointers always ge
 ## Standing checks
 
 Follow [How to work](docs/erp/CLS_FULLSTACK_RULES.md#how-to-work-for-gpt-63-astra-and-claude-opus-56) and the [standing checks](docs/erp/CLS_FULLSTACK_RULES.md#standing-checks) for every prompt. Record which checks ran and their results in the prompt report.
+
+Every prompt that adds a table adds its line to `ops/projectScope.js`. Later backup work (ERP-341, ERP-444) keeps the project packs and their schedules.

@@ -29,8 +29,15 @@ function key({ config }) {
 function under(root, path) {
   return path === root || path.startsWith(root + sep);
 }
-export function locations({ config, db }, target, id) {
-  const local = resolve(config.backupRoot || "data/backups"),
+export const localRoot = (config) =>
+  resolve(config.backupRoot || "data/backups");
+// A project's packs have their own folder below both locations.
+const folderOf = (project) =>
+  project === undefined
+    ? []
+    : ["projects", encodeURIComponent(project).replace(/^\.+$/, "_")];
+export function locations({ config, db }, target, id, project) {
+  const local = localRoot(config),
     remote = config.backupTargets?.[target];
   check(
     typeof remote === "string" &&
@@ -68,7 +75,11 @@ export function locations({ config, db }, target, id) {
       );
   }
   check(/^[a-f0-9-]{36}$/.test(id));
-  return [local, remote].map((dir) => join(dir, id + ".cls"));
+  return [local, remote].map((dir) => {
+    const folder = join(dir, ...folderOf(project));
+    fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
+    return join(folder, id + ".cls");
+  });
 }
 function chunks(path, fn, start = 0, end = fs.statSync(path).size) {
   const fd = fs.openSync(path, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW),
@@ -145,35 +156,33 @@ function files(root, dir = "") {
       return [{ name: "files/" + name, path: join(root, name) }];
     });
 }
-export function createArchive(deps, r) {
-  const { db, config } = deps;
+export function snapshot({ db }, path) {
   check(
     !db.isTransaction &&
       db.prepare("SELECT count(*) n FROM core_companies").get().n === 1,
     409,
     "Dedicated database required",
   );
-  const paths = locations(deps, r.target, r.id),
-    secret = key(deps);
-  using scratch = fs.mkdtempDisposableSync(join(tmpdir(), "cls-snapshot-"));
-  const path = join(scratch.path, "database.sqlite");
-  db.prepare("VACUUM INTO ?").run(path);
-  const entries = [
-    { name: "database.sqlite", path },
-    ...files(config.fileRoot || "data/files"),
-  ];
-  const parts = entries.map(({ name, path }) => ({
-    name,
-    size: fs.statSync(path).size,
-    sha256: sha(path),
-  }));
+  try {
+    db.prepare("VACUUM INTO ?").run(path);
+  } catch (error) {
+    fs.rmSync(path, { force: true });
+    throw error;
+  }
+}
+// Encrypt the parts behind their manifest and write both copies.
+export function seal(deps, head, entries, paths) {
+  const secret = key(deps),
+    parts = entries.map(({ name, path }) => ({
+      name,
+      size: fs.statSync(path).size,
+      sha256: sha(path),
+    }));
   const manifest = {
-    id: r.id,
-    company: r.company_id,
-    time: instant(deps),
+    ...head,
     fileCount: parts.length - 1,
     size: parts.reduce((n, p) => n + p.size, 0),
-    ...counts(path),
+    ...counts(entries[0].path),
     parts,
   };
   const json = Buffer.from(JSON.stringify(manifest)),
@@ -192,8 +201,29 @@ export function createArchive(deps, r) {
   output(paths[1], (write) => chunks(paths[0], write));
   return { bytes: fs.statSync(paths[0]).size, digest: sha(paths[0]) };
 }
+// `path` keeps the snapshot for the project packs of the same run.
+export function createArchive(deps, r, path) {
+  const { config } = deps,
+    paths = locations(deps, r.target, r.id);
+  key(deps);
+  using scratch = path
+    ? null
+    : fs.mkdtempDisposableSync(join(tmpdir(), "cls-snapshot-"));
+  path ||= join(scratch.path, "database.sqlite");
+  snapshot(deps, path);
+  return seal(
+    deps,
+    { id: r.id, company: r.company_id, time: instant(deps) },
+    [
+      { name: "database.sqlite", path },
+      ...files(config.fileRoot || "data/files"),
+    ],
+    paths,
+  );
+}
 // Authenticate the complete stream before interpreting any manifest fields.
-function unpack(deps, r, path) {
+// `inspect` sees the opened parts before they are removed.
+export function unpack(deps, r, path, inspect) {
   using scratch = fs.mkdtempDisposableSync(join(tmpdir(), "cls-restore-"));
   const file = join(scratch.path, "payload"),
     size = fs.statSync(path).size;
@@ -248,14 +278,19 @@ function unpack(deps, r, path) {
     409,
     "Row count mismatch",
   );
+  inspect?.(scratch.path, m);
   return m;
 }
-export function verifyArchive(deps, r) {
-  const paths = locations(deps, r.target, r.id);
-  unpack(deps, r, paths[0]);
-  return unpack(deps, r, paths[1]);
+export function verifyArchive(
+  deps,
+  r,
+  paths = locations(deps, r.target, r.id),
+  inspect,
+) {
+  unpack(deps, r, paths[0], inspect);
+  return unpack(deps, r, paths[1], inspect);
 }
-export function purge(deps, r) {
-  for (const path of locations(deps, r.target, r.id))
+export function purge(deps, r, project) {
+  for (const path of locations(deps, r.target, r.id, project))
     fs.rmSync(path, { force: true });
 }

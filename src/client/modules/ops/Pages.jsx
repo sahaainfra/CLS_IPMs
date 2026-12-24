@@ -8,6 +8,7 @@ import { translate } from "./labels";
 import "../updates/updates.css";
 import "./ops.css";
 import { operationsPages } from "./index";
+import { ProjectPacks } from "./ProjectPacks";
 const paths = Object.fromEntries(operationsPages.map((x) => [x.path, x.api]));
 function review(r) {
   location.hash =
@@ -343,7 +344,7 @@ function Requisitions(props) {
     </>
   );
 }
-function Backups({ data: d, send, t, actor }) {
+function Backups({ data: d, send, t, actor, tabs }) {
   const [reason, note] = useState(""),
     [code, set] = useState("ops.backup.monthly_day");
   const it = actor.permissions.includes("ops.backup.run"),
@@ -365,6 +366,7 @@ function Backups({ data: d, send, t, actor }) {
           location.hash = "/home";
         }}
       />
+      {tabs}
       {d.warning && (
         <div className="panel warn">
           {t("Monthly backup needs verification")} · {d.warning}
@@ -587,7 +589,48 @@ function Backups({ data: d, send, t, actor }) {
     </>
   );
 }
-export default function Pages({ actor, route, scope }) {
+function BackupPages(props) {
+  const { actor } = props,
+    t = translate(actor.language),
+    company = actor.permissions.includes("admin.super.view"),
+    projects = useServerData(actor.userId, "ops/project-backups");
+  const [tab, open] = useState(
+    company && !/[?&]tab=project(&|$)/.test(location.hash)
+      ? "company"
+      : "project",
+  );
+  // With the flag off only the company page exists.
+  const both = company && projects.error?.status !== 404;
+  const tabs = both && (
+    <div role="tablist" aria-label={t("Backups")} className="packTabs">
+      {[
+        ["company", "Company (all)"],
+        ["project", "Project-wise"],
+      ].map(([key, label]) => (
+        <button
+          type="button"
+          role="tab"
+          key={key}
+          aria-selected={tab === key}
+          onClick={() => open(key)}
+        >
+          {t(label)}
+        </button>
+      ))}
+    </div>
+  );
+  if (tab === "company" || (company && !both))
+    return <Register {...props} tabs={tabs} />;
+  return <ProjectPacks {...{ actor, t, tabs }} />;
+}
+export default function Pages(props) {
+  return props.route.path === "/admin/backups" ? (
+    <BackupPages {...props} />
+  ) : (
+    <Register {...props} />
+  );
+}
+function Register({ actor, route, scope, tabs }) {
   const [count, set] = useState(0),
     [busy, lock] = useState(false),
     [message, show] = useState("");
@@ -655,7 +698,7 @@ export default function Pages({ actor, route, scope }) {
       ) : !data ? (
         <p>{t("Loading")}</p>
       ) : (
-        <View {...{ actor, data, t, send, route }} />
+        <View {...{ actor, data, t, send, route, tabs }} />
       )}
     </div>
   );

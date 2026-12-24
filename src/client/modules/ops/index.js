@@ -15,7 +15,7 @@ export const operationsPages = [
   {
     path: "/admin/backups",
     api: "ops/backups",
-    permission: "admin.super.view",
+    permission: "ops.backup.project.view",
     flag,
   },
 ];

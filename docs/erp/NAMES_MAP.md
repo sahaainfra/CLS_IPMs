@@ -133,6 +133,9 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | mdm.partner.queue | MDSTEW, ACCMGR, CFO | Current |
 | ops.backup.download | ITADMIN | Current |
 | ops.backup.run | ITADMIN | Current |
+| ops.backup.project.view | ITADMIN, SUPERADMIN, DIR, PD | Current |
+| ops.backup.project.run | ITADMIN, DIR | Current |
+| ops.backup.project.download | ITADMIN, DIR | Current |
 | ops.restore.request | ITADMIN | Current |
 | org.hr.manage | HRMGR | Current |
 | org.view | ITADM, SYSADM | Current |
@@ -293,6 +296,8 @@ Index each foreign key and avoid REAL columns. Except for core_migrations and co
 ## IT operations · 051J
 
 Use `/admin/super`, `/admin/it-requisitions` and `/admin/backups`. ITADMIN fulfils approved IT_REQUISITION records and manages backups. SUPERADMIN reviews full downloads and restores. The Director approves OPS_POLICY and completes OPS_RESTORE. ITADM and SYSADM retain their previous duties.
+
+Project packs (ERP-012) share `/admin/backups` in the **Project-wise** tab. `src/server/modules/ops/projectScope.js` says how each table is treated. `ops_project_backups` holds the packs and `ops_project_backup_schedules` the schedules. OPS_PROJECT_POLICY changes a schedule (IT admin → Director, Director → Super Admin). OPS_PROJECT_DOWNLOAD approves one download of a sealed or readable copy. A Project Director sees the state and dates of their own project.
 
 ### Payroll reporting and Item Master register · 058–063
 
