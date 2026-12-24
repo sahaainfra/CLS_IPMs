@@ -3,6 +3,7 @@ import { hr } from "../src/client/modules/hr";
 import { iam } from "../src/client/modules/iam";
 import { mdmPages } from "../src/client/modules/mdm";
 import { operationsPages } from "../src/client/modules/ops";
+import { themePage } from "../src/client/modules/theme";
 import { payPages, reportPages } from "../src/client/modules/pay";
 import { workflowPage } from "../src/client/modules/workflow";
 import { filePage } from "../src/client/modules/files";
@@ -15,7 +16,7 @@ const modules = {
   pay: [...payPages, ...reportPages],
   iam: [...iam, "/admin/dashboards"],
   core: [...core, "/admin/approval-matrix"],
-  ops: operationsPages,
+  ops: [...operationsPages, themePage],
   mdm: [...mdmPages, "/admin/master-data/common/pay-components"],
   work: [
     "/home",
@@ -109,7 +110,7 @@ const metrics = {
   "payroll-warnings": ".payRecord",
 };
 const nonLists = new Set(
-  "welcome account-profile account-security account-sessions admin-security-policy admin-items-new admin-items-item admin-rate-analyses-analysis admin-rate-analyses-impact admin-partners-partner admin-partners-new admin-it-requisitions work-files field-scan collab-messages me admin-company-settings hr-cover hr-employees-employee hr-employees-new hr-requisitions-requisition hr-requisitions-new hr-recruitment-candidate hr-offers-offer hr-attendance-shifts-shift hr-attendance-policies-policy hr-attendance-assignment att-punch att-crew-punch att-kiosk att-regularisation att-overtime leave-apply labour-workers-new labour-workers-worker labour-contractors-contractor expenses-claim expenses-travel expenses-advance exit-resign exit-separation grievances-new grievances-grievance payroll-my-statement".split(
+  "welcome account-profile account-security account-sessions admin-security-policy admin-items-new admin-items-item admin-rate-analyses-analysis admin-rate-analyses-impact admin-partners-partner admin-partners-new admin-it-requisitions admin-theme work-files field-scan collab-messages me admin-company-settings hr-cover hr-employees-employee hr-employees-new hr-requisitions-requisition hr-requisitions-new hr-recruitment-candidate hr-offers-offer hr-attendance-shifts-shift hr-attendance-policies-policy hr-attendance-assignment att-punch att-crew-punch att-kiosk att-regularisation att-overtime leave-apply labour-workers-new labour-workers-worker labour-contractors-contractor expenses-claim expenses-travel expenses-advance exit-resign exit-separation grievances-new grievances-grievance payroll-my-statement".split(
     " ",
   ),
 );

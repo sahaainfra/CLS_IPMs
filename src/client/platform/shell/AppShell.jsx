@@ -14,6 +14,8 @@ const Slips=lazy(()=>import("../../modules/pay/Slips"));
 const PayPages=lazy(()=>import("../../modules/pay/Pages"));
 const PayHomePage=lazy(()=>import("../../modules/pay/home/PayHomePage"));
 import {operationsPages} from "../../modules/ops";
+import { themePage } from "../../modules/theme";
+const ThemePage=lazy(()=>import("../../modules/theme/ThemePage"));
 const OpsPages=lazy(()=>import("../../modules/ops/Pages"));
 const UpdatePages=lazy(()=>import("../../modules/updates/Pages"));
 const PersonalWork=lazy(()=>import("../../modules/ui/PersonalWork"));
@@ -604,6 +606,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     if(actor && path===payPages[0].path)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayHomePage {...{actor,route,go,access,choose,follow,hasPath}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && path==="/payroll/my-payslips")return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><Slips {...{actor,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && payPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayPages key={path+scope} {...{actor,route,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && path===themePage.path)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><ThemePage {...{actor,go}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && operationsPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><OpsPages key={key+path+scope+route.id} {...{actor,route,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><UpdatePages layoutPicker={layoutPicker} key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && ["/my-day","/agentic"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><PersonalWork key={key+path+scope} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;

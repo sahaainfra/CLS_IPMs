@@ -86,7 +86,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
     [
       ...core,
       ...iam,
-      {flag:"ff.core.p0104"},
+      {flag:"ff.core.p0104"},{flag:"ff.core.theme"},
       {flag:"ff.ops.super"},
       {flag:"ff.hr.p0702"},
       {flag:"ff.ui.p0313"},

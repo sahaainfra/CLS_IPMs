@@ -1,6 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import themes from "../src/shared/design/design-tokens.json" with { type: "json" };
+import tokens from "../src/shared/design/design-tokens.json" with { type: "json" };
+import { readFileSync } from "node:fs";
+
+const { light, dark, contrast, ...brands } = tokens;
+const themes = { light, dark, contrast };
+for (const [name, brand] of Object.entries(brands)) {
+  themes[name + " light"] = brand.light;
+  themes[name + " dark"] = { ...dark, ...brand.dark };
+  // High contrast replaces the theme colours it names.
+  themes[name + " contrast"] = { ...brand.light, ...contrast };
+  themes[name + " dark contrast"] = { ...dark, ...brand.dark, ...contrast };
+}
 
 function luminance(hex) {
   const channels = hex
@@ -23,6 +34,7 @@ for (const [name, overrides] of Object.entries(themes)) {
       return ratio.toFixed(2);
     }
     check("surface", "error");
+    for (const status of ["error", "good", "caution"]) check(status, "surface");
     const buttons = [
       "brand.primary",
       "brand.primary-hover",
@@ -49,3 +61,25 @@ for (const [name, overrides] of Object.entries(themes)) {
     );
   });
 }
+
+test("themes change brand colours only and high contrast comes last", () => {
+  assert.deepEqual(Object.keys(brands), ["teal", "violet"]);
+  for (const { light: day, dark: night } of Object.values(brands))
+    for (const key of Object.keys({ ...day, ...night }))
+      assert.match(
+        key,
+        /^(brand\.|text\.(on-primary|link)$|border\.focus$|bg\.(selected|nav-active)$)/,
+      );
+  const css = readFileSync("src/client/design-tokens.css", "utf8");
+  const last = css.lastIndexOf("@media ");
+  assert.ok(
+    css
+      .slice(last)
+      .startsWith("@media (prefers-contrast: more) { :root, :root[data-theme]"),
+  );
+  // Theme rules apply to screens, so printed pages keep the blue palette.
+  for (const line of css
+    .split("\n")
+    .filter((l) => l.includes(":root[data-theme=")))
+    assert.match(line, /^@media screen/);
+});

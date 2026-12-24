@@ -111,3 +111,5 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261224120000_planning_field | Planning | WBS and milestone links, code masks, contract forecasts, look-ahead snapshots, gate checks, weekly task progress and navigation. Down retains data. |
 
 | 20261224140000_planning_delivery | Planning | Activity resources, monthly material plans and line snapshots, Quality purpose, Planning sign-off chains and navigation. Rollback hides the pages and retains approvals and file history. |
+
+| 20261224150000_company_theme | Core | `theme` on `core_company_profile` (`blue`, `teal` or `violet`, default `blue`), the `ff.core.theme` flag and the Colour theme page entry. Rollback removes the column, so a chosen theme returns to blue. |

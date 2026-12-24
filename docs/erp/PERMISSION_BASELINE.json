@@ -274,6 +274,7 @@
   "core.report.downloads": [
     "SYSADM"
   ],
+  "core.theme.edit": ["ITADM", "ITADMIN", "SYSADM"],
   "core.settings.view": [
     "SYSADM",
     "DIR"

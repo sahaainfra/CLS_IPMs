@@ -17,6 +17,7 @@ import {
   reportPermissions,
 } from "../src/server/modules/core/reports.js";
 import { adminRoutes } from "../src/server/modules/core/routes.js";
+import { themeRoutes } from "../src/server/modules/core/theme.js";
 import { homePath, homePermission } from "../src/server/modules/core/home.js";
 import { setupPath } from "../src/server/modules/core/setup.js";
 import { projectPath } from "../src/server/modules/proj/index.js";
@@ -126,6 +127,10 @@ for (const key of hrPermissions) assert.ok(Object.hasOwn(baseline, key));
 assert.ok(Object.hasOwn(baseline, "core.setup.view"));
 expected.add("get " + setupPath);
 for (const [method, path, permission] of adminRoutes) {
+  assert.ok(Object.hasOwn(baseline, permission));
+  expected.add(method + " " + path);
+}
+for (const [method, path, permission] of themeRoutes) {
   assert.ok(Object.hasOwn(baseline, permission));
   expected.add(method + " " + path);
 }
