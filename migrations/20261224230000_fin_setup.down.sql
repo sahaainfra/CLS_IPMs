@@ -1,0 +1,16 @@
+DELETE FROM core_feature_flags WHERE origin='20261224230000_fin_setup';
+ALTER TABLE bud_lines DROP COLUMN source_line_id;
+DROP TABLE IF EXISTS mdm_payment_terms;
+DROP TABLE IF EXISTS mdm_exchange_rates;
+DROP TABLE IF EXISTS mdm_currencies;
+DROP TABLE IF EXISTS mdm_tds_sections;
+DROP TABLE IF EXISTS fin_change_items;
+DROP TABLE IF EXISTS fin_changes;
+DROP TABLE IF EXISTS fin_gst_settings;
+DROP TABLE IF EXISTS fin_bank_accounts;
+DROP TABLE IF EXISTS fin_category_mappings;
+DROP TABLE IF EXISTS fin_cost_codes;
+DROP TABLE IF EXISTS fin_cost_heads;
+DROP TABLE IF EXISTS fin_dimension_rules;
+DROP TABLE IF EXISTS fin_accounts;
+DROP TABLE IF EXISTS mdm_banks;

@@ -19,7 +19,7 @@ test("Register follows the approved version and bulk reprice touches four lines"
   );
   assert.equal(
     revisionAction(await maker("bud/budgets/BUD-0009")),
-    "Finish BCR-0006 first",
+    "Continue Rev 1",
   );
   for (const name of ["mahesh.r", "ravi.s"]) {
     const user = await login(name);

@@ -73,7 +73,7 @@ export function validDate(value) {
 // rewind counters, reopen closed years or repeat workflow decisions.
 export function provisionSetup(deps, maker, approver, input) {
   const { db } = deps;
-  const { projectId, prefix, year, series, records } = input;
+  const { projectId, prefix, year, series, records, closedYears = [] } = input;
   authorize(deps, maker, projectId, "core.setup.create");
   check(
     db.isTransaction &&
@@ -124,6 +124,23 @@ export function provisionSetup(deps, maker, approver, input) {
     ends_on: year + 1 + "-03-31",
     state: "Open",
   });
+  for (const closed of closedYears) {
+    check(Number.isInteger(closed) && closed >= 2000 && closed < year);
+    const code = closed + "-" + String(closed + 1).slice(-2);
+    if (
+      !db
+        .prepare(
+          "SELECT 1 FROM core_financial_years WHERE company_id=? AND project_id=? AND year_code=?",
+        )
+        .get(company, projectId, code)
+    )
+      insert("core_financial_years", code, {
+        year_code: code,
+        starts_on: closed + "-04-01",
+        ends_on: closed + 1 + "-03-31",
+        state: "Closed",
+      });
+  }
   for (const [code, value, state] of input.parameters ?? []) {
     check(
       valid(code) &&

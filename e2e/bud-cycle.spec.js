@@ -26,10 +26,12 @@ test("Budget gate to draft, PM return and maker resubmission", async ({
   const bcr = (await api("bud/changes")).rows.find(
     (x) => x.reference === "BCR-0006",
   );
-  await api("workflow/tasks/" + bcr.protocol.taskId + "/act", {
-    action: "reject",
-    comment: "Use a full revision instead",
-  });
+  const mapped = await api("bud/budgets/BUD-0012");
+  for (const { protocol } of [bcr, mapped])
+    await api("workflow/tasks/" + protocol.taskId + "/act", {
+      action: "reject",
+      comment: "Use a full revision instead",
+    });
   await projectSession(page, "kavitha.n");
   await page.goto("/#/bud/check-settings?project=NH44-B");
   await desk.getByLabel("WBS node").fill("NH44-B.03.002");
@@ -51,7 +53,7 @@ test("Budget gate to draft, PM return and maker resubmission", async ({
     await desk.locator("input[name=" + name + "]:visible").fill(value);
   await button("Save line").click();
   await button("Lines").click();
-  await expect(desk).toContainText("New in Rev 1");
+  await expect(desk).toContainText("New in Rev 2");
   await button("Send for approval").click();
   await expect(desk).toContainText("Waiting for approval");
   const url = page.url();

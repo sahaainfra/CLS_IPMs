@@ -37,6 +37,9 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.plant.register | Machinery fleet and operational register | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.register | modules/mdm/index.js and Item Master register | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0602 | Dated GST, HSN/SAC and states | OFF | ON | ON | ON | OFF | OFF |
+| ff.mdm.p0605 | Chart of accounts, cost codes, category mapping and finance change requests | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2304 | Company bank accounts | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2307 | GST registrations | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0606 | Schedule editions, analysis list and record, rate impact | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0603 | Item Master home, requests, catalogues, migration, rates, partners and approvals | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1702 | Machine Master, equipment classes and papers, requisitions, allocations and availability | OFF | ON | ON | ON | OFF | OFF |

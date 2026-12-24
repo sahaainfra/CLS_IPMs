@@ -29,6 +29,8 @@ export const kinds = {
   ALLOCATION: "BUD_POLICY",
   RUN: "BUD_POLICY",
 };
+// The revision that only gives the lines their cost codes.
+export const mapping = "COST_CODE_MAPPING";
 export const sum = (rows, key = "amount_paise") =>
   rows.reduce((n, r) => n + r[key], 0);
 const integer = (v) => Number.isSafeInteger(v) && v > 0;
@@ -298,7 +300,8 @@ function saveLines(g, doc, lines, copyMap = null) {
       budget_id: doc.id,
       project_id: g.projectId,
       category,
-      cost_code: l.cost_code || codes[category],
+      cost_code: l.cost_code ?? codes[category],
+      source_line_id: l.source_line_id ?? null,
       generated_quantity_milli: l.generated_quantity_milli ?? quantity_milli,
       generated_rate_paise: l.generated_rate_paise ?? rate_paise,
       item_id: l.item_id ?? null,
@@ -346,10 +349,12 @@ export function createBudgetService(g) {
   function amend(d, b) {
     required(g, "bud.budget.amend");
     const reasonType = reason(g, b);
+    // A cost code mapping moves no money, so a transfer may wait beside it.
     check(
-      !documents(g).some(
-        (r) => r.parent_id === d.id && r.state === "SUBMITTED",
-      ),
+      reasonType === mapping ||
+        !documents(g).some(
+          (r) => r.parent_id === d.id && r.state === "SUBMITTED",
+        ),
       409,
       "Finish pending budget changes first",
     );
@@ -384,7 +389,7 @@ export function createBudgetService(g) {
           due: b.due,
         },
       ),
-      lines,
+      lines.map((l) => ({ ...l, source_line_id: l.id })),
       copyMap,
     );
 
@@ -431,6 +436,7 @@ export function createBudgetService(g) {
   }
   function adjust(d, b) {
     check(d.state === "DRAFT", 409, "Start a revision");
+    check(d.reason_type !== mapping, 409, "This revision changes codes only");
     editable(g, d);
     required(g, "bud.budget.edit");
     check(
@@ -476,7 +482,8 @@ export function createBudgetService(g) {
           unit,
           category,
           wbs_code: l.wbsCode || old?.wbs_code || null,
-          cost_code: codes[category],
+          cost_code:
+            old?.category === category ? old.cost_code : codes[category],
           quantity_milli: quantityMilli,
           rate_paise: ratePaise,
           amount_paise: amount,
@@ -493,10 +500,40 @@ export function createBudgetService(g) {
     syncRevision(g, own(g, d.id));
     return own(g, d.id);
   }
+  // New cost codes on the lines of a mapping revision. No amount changes.
+  function mapCodes(d, lines) {
+    required(g, "bud.budget.edit");
+    editable(g, d);
+    check(
+      d.state === "DRAFT" && d.reason_type === mapping,
+      409,
+      "Start a cost code mapping revision",
+    );
+    check(Array.isArray(lines) && lines.length, 422, "Choose the lines");
+    for (const l of lines) {
+      const old = g.s.find("bud_lines", String(l?.id));
+      const free = ["CONTINGENCY", "RESERVE"].includes(old?.category);
+      check(old?.budget_id === d.id, 422, "Choose a budget line");
+      check(
+        (l.costCode === "" && free) ||
+          g.s.one(
+            "SELECT 1 FROM fin_cost_codes WHERE company_id=? AND code=? AND state='ACTIVE' AND deleted_at IS NULL",
+            g.s.c,
+            l.costCode ?? "",
+          ),
+        422,
+        "Choose an active cost code",
+      );
+      if (old.cost_code !== l.costCode)
+        g.s.save("bud_lines", { cost_code: l.costCode, reason: d.reason }, old);
+    }
+    syncRevision(g, own(g, d.id));
+    return own(g, d.id);
+  }
   function phase(d, b) {
     return phaseBudget(g, d, b);
   }
-  return { generate, amend, phase, adjust, reopen };
+  return { generate, amend, phase, adjust, reopen, mapCodes };
 }
 export const phases = (g, d) =>
   list(g, "bud_phases").filter((r) => r.budget_id === d.id);
@@ -511,7 +548,11 @@ export function changeBudget(g, b) {
     !documents(g, "BUDGET").some(
       (x) =>
         x.parent_id === data.parentId &&
-        ["DRAFT", "SUBMITTED", "RETURNED"].includes(x.state),
+        ["DRAFT", "SUBMITTED", "RETURNED"].includes(x.state) &&
+        // An approved transfer is carried into an open cost code mapping.
+        !(
+          x.reason_type === mapping && ["TRANSFER", "DRAWDOWN"].includes(b.kind)
+        ),
     ),
     409,
     "Resolve the open revision first",
@@ -613,7 +654,7 @@ export function readiness(g, d) {
     nodes = new Set(list(g, "proj_wbs").map((w) => w.code));
   const missing = lines.filter(
     (l) =>
-      !l.cost_code ||
+      (!l.cost_code && !["CONTINGENCY", "RESERVE"].includes(l.category)) ||
       !l.unit ||
       !integer(l.rate_paise) ||
       !integer(l.quantity_milli) ||
@@ -630,6 +671,19 @@ export function readiness(g, d) {
     problems.push("Generate phasing first");
   return problems;
 }
+function noPending(g, d) {
+  check(
+    !documents(g).some(
+      (x) =>
+        x.parent_id === d.parent_id &&
+        d.parent_id &&
+        x.kind !== "BUDGET" &&
+        x.state === "SUBMITTED",
+    ),
+    409,
+    "Resolve pending changes first",
+  );
+}
 function validateSubmission(g, d) {
   check(d.created_by === g.s.me, 403, "Maker only");
   check(["DRAFT", "RETURNED"].includes(d.state), 409, "Already submitted");
@@ -642,17 +696,13 @@ function validateSubmission(g, d) {
   if (d.kind === "BUDGET") {
     const problems = readiness(g, d);
     check(!problems.length, 422, problems[0]);
-    check(
-      !documents(g).some(
-        (x) =>
-          x.parent_id === d.parent_id &&
-          d.parent_id &&
-          x.kind !== "BUDGET" &&
-          x.state === "SUBMITTED",
-      ),
-      409,
-      "Resolve pending changes first",
-    );
+    if (d.reason_type === mapping)
+      check(
+        sum(readLines(g, d.id)) === own(g, d.parent_id).amount_paise,
+        422,
+        "A cost code mapping cannot change the total",
+      );
+    else noPending(g, d);
   }
 }
 export function submit(g, d, key) {
@@ -759,6 +809,20 @@ export function withBudget(deps) {
         ) {
           const old = current(g);
           check(old?.id === r.parent_id, 409, "Budget changed");
+          if (r.reason_type === mapping) {
+            // A transfer approved while the mapping waited is carried over.
+            noPending(g, r);
+            const amounts = new Map(
+              effective(g, old).map((l) => [l.id, l.amount_paise]),
+            );
+            for (const l of readLines(g, r.id))
+              if (amounts.get(l.source_line_id) !== l.amount_paise)
+                g.s.save(
+                  "bud_lines",
+                  { amount_paise: amounts.get(l.source_line_id) },
+                  l,
+                );
+          }
           g.s.save("bud_documents", { state: "SUPERSEDED" }, old);
           syncRevision(g, own(g, old.id));
         }

@@ -119,7 +119,12 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues",294], // Includes both project delays, budgets and changes, five service visits and three service bills
+    ["core_number_issues",301], // Includes both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["fin_accounts", 115],
+    ["fin_cost_heads", 23],
+    ["fin_cost_codes", 19],
+    ["fin_category_mappings", 11],
+    ["fin_changes", 6, 13],
     ["mdm_items", 6420, 6433],
     ["mdm_work", 25],
     ["pay_statement_details", 100],
@@ -510,7 +515,11 @@ test("every development account signs in and project reads respect assignments",
         assert.equal(data.holidays.length, days);
         assert.ok(data.holidays.every((h) => h.date.startsWith("2027-")));
         assert.equal(data.openChecks, checks);
-        assert.deepEqual(data.years, [{ year: "2026-27", state: "Open" }]);
+        assert.deepEqual(data.years, [
+          { year: "2024-25", state: "Closed" },
+          { year: "2025-26", state: "Closed" },
+          { year: "2026-27", state: "Open" },
+        ]);
       }
     }
     if (user === "kiran.j") {
