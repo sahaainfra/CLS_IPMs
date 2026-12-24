@@ -4,7 +4,8 @@ const groups = {
   "iam.access.create": "IAM",
   "proj.project.create": "PRJ",
   "proj.wbs.create": "WBS",
-  "hr.employee.create": "EMP ATT LEV HR",
+  "hr.joining.create": "EMP",
+  "hr.employee.create": "ATT LEV HR",
   "hr.expense.create": "EXP",
   "pay.payroll.create": "PAY",
   "mdm.item.create": "item:CEM item:STL",
@@ -37,6 +38,7 @@ export function seedNumbering(db, config) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
   const priorOwners = {
+    EMP: "hr.employee.create",
     WBS: "proj.project.create",
     BOQ: "est.estimate.create",
     BCR: "bud.budget.create",

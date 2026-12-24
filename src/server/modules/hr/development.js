@@ -98,7 +98,9 @@ function roster(db, args, workers = false) {
       person: r.id,
       name: r.name,
       title: r.name,
-      details: r.trade || r.designation || "Without designation",
+      details: r.waiting
+        ? "Waiting for approval"
+        : r.trade || r.designation || "Without designation",
       state: workers
         ? r.docs["ID proof"]
         : r.present === null

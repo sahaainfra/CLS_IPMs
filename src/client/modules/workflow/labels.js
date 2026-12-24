@@ -59,6 +59,12 @@ const labels = {
     "Accounts Manager generated this document",
     "అకౌంట్స్ మేనేజర్ రూపొందించారు",
   ],
+  "HR check": ["HR check", "హెచ్‌ఆర్ తనిఖీ"],
+  Management: ["Management", "యాజమాన్యం"],
+  "HR Manager made the entry": [
+    "HR Manager made the entry",
+    "హెచ్‌ఆర్ మేనేజర్ నమోదు చేశారు",
+  ],
   "Accounts Manager": ["Accounts Manager", "అకౌంట్స్ మేనేజర్"],
   Maker: ["Maker", "రూపొందించినవారు"],
 };

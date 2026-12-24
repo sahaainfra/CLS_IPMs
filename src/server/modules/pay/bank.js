@@ -1,4 +1,5 @@
 import { store } from "../updates/store.js";
+import { requireApproved, waitingApproval } from "../hr/joining.js";
 import { authorize, payView } from "./index.js";
 import { can } from "../../platform/authz/index.js";
 import { check } from "../eng/validators.js";
@@ -25,6 +26,7 @@ export function payable(s, project, d) {
   const person = bankPerson(s, project, d.employee || d.worker);
   return (
     person &&
+    !waitingApproval(s, project, person.code) &&
     !d.holdReason &&
     (d.mode === "Cash against receipt" || person.bank === "Verified")
   );
@@ -36,6 +38,7 @@ export function paymentCheck(s, project, source, method) {
     "Payment blocked",
   );
   const d = JSON.parse(source.details);
+  requireApproved(s, project, d.employee || d.worker);
   check(!d.holdReason, 422, "Payment blocked");
   check(
     method === (d.mode || "Bank transfer"),

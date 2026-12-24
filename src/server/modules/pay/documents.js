@@ -4,6 +4,11 @@ import { randomUUID } from "node:crypto";
 import { pages, fields, formatField } from "../../../shared/payPages.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
+import {
+  requireApproved,
+  requireApprovedPay,
+  waitingApproval,
+} from "../hr/joining.js";
 import { can } from "../../platform/authz/index.js";
 import { authorize, payView, payFlag } from "./index.js";
 import { issueNumber } from "../core/numbering/index.js";
@@ -112,7 +117,9 @@ function validate(s, k, p, day, input, submit, id) {
   }
   if (k === "calendar")
     check(d.cutoff <= d.payOn, 422, "Check cutoff and pay date");
+  if (k === "fnf") requireApproved(s, p, d.employee);
   if (k === "runs") {
+    requireApprovedPay(s, p, d.employee, day, d.monthlyPaise);
     check(
       d.periodDays > 0 &&
         d.periodDays <= 31 &&
@@ -296,6 +303,10 @@ export function readPage(deps, a, k, q, id) {
           s.c,
           p,
         ),
+      ).filter(
+        (r) =>
+          !["runs", "fnf"].includes(k) ||
+          !waitingApproval(s, r.project_id, r.code),
       )
     : [];
   const sources =

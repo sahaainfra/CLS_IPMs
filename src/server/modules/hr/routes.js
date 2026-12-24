@@ -17,6 +17,7 @@ import {
 } from "./attendance.js";
 import { readRecruitment, writeRecruitment, recruit } from "./recruitment.js";
 import { check } from "../eng/validators.js";
+import { enter } from "./joining.js";
 import { readStaff, writeStaff, view, manage } from "./staff.js";
 export const hrRoutes = [
   ["get", "/expiry", "expiry", view],
@@ -37,12 +38,13 @@ export const hrRoutes = [
   ["get", "/overview", "overview", view],
   ["get", "/workforce", "workforce", view],
   ["get", "/employees", "employees", view],
-  ["get", "/employees/options", "options", manage],
+  ["get", "/employees/options", "options", enter],
   ["get", "/employees/counts", "designationCounts", view],
   ["get", "/employees/:id/designation-history", "history", view],
   ["get", "/employees/:id", "employee", view],
-  ["post", "/employees", "createEmployee", manage],
-  ["put", "/employees/:id", "editEmployee", manage],
+  ["post", "/employees", "createEmployee", enter],
+  ["put", "/employees/:id", "editEmployee", enter],
+  ["post", "/employees/:id/pay", "changePay", enter],
   ["get", "/requisitions", "requisitions", view],
   ["get", "/requisitions/:id", "requisition", view],
   ["post", "/requisitions", "createRequisition", manage],

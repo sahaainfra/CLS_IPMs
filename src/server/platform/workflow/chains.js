@@ -42,6 +42,17 @@ export const chains = {
     { ...pm, label: "Manager" },
     { code: "HRMGR", role: "HRMGR", label: "HR" },
   ],
+  // Any one of the Director, the Project Director or the CFO decides.
+  HR_JOINING: [
+    {
+      code: "HRMGR",
+      role: "HRMGR",
+      label: "HR check",
+      when: { field: "makerRole", except: "HRMGR" },
+      reason: "HR Manager made the entry",
+    },
+    { code: "MANAGEMENT", role: "DIR,PD,CFO", label: "Management" },
+  ],
   IAM_ACCESS: [
     { ...pm, label: "Manager" },
     { code: "ITADM", role: "ITADM", label: "Admin" },

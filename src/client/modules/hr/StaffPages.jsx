@@ -312,7 +312,8 @@ export function StaffPages({
       {page !== 6 && tools()}
       {failure && (
         <div role="alert">
-          {page >= 19 && ["invalid", "conflict"].includes(failure.state) ? (
+          {(page >= 19 || page === 4 || page === 5) &&
+          ["invalid", "conflict"].includes(failure.state) ? (
             <p>{t(failure.message)}</p>
           ) : (
             <ApiState error={failure} t={t} />

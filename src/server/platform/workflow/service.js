@@ -316,7 +316,15 @@ export function workflow(deps) {
       cycle: d.cycle,
       ordinal: d.version,
       seq,
-      role: seq ? task.role : d.maker_role_code,
+      role: seq
+        ? repo.actingRole(
+            d,
+            task,
+            at,
+            actor.userId,
+            workflowResolvers[d.doc_type]?.companyWide,
+          )
+        : d.maker_role_code,
       actor_name: actor.name,
       action,
       comment,
@@ -432,6 +440,7 @@ export function workflow(deps) {
         money:
           !["PLAN_LIGHT", "STANDARD_PROJECT_NO_MONEY"].includes(chain) &&
           amount > 0,
+        ...workflowResolvers[docType]?.submitContext?.(actor, projectId),
         ...(docType==="PLAN_BASELINE"?input.baselineContext:{}),
         ...(docType==="PLAN_DELAY"?workflowResolvers[docType]?.delayContext?.(actor,docId):{}),
       }),

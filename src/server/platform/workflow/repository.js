@@ -62,7 +62,16 @@ export function repository(db) {
  AND NOT EXISTS(SELECT 1 FROM wf_history h WHERE h.instance_id=d.id AND h.cycle=d.cycle AND h.created_by=u.id AND h.action IN ('approve','acknowledge'))
  AND NOT EXISTS(SELECT 1 FROM wf_authority_limits l WHERE l.company_id=u.company_id AND l.role=d.role AND l.user_id=u.id AND l.deleted_at IS NULL AND l.max_paise<d.amount)
  AND NOT EXISTS(SELECT 1 FROM hr_covers hc WHERE hc.company_id=u.company_id AND hc.person=u.id AND hc.project_id=d.project_id AND hc.state='Approved' AND date(d.at,'+330 minutes') BETWEEN hc.start_on AND hc.end_on)`;
+  // A step may name several roles, "DIR,PD,CFO". Any one of them decides it,
+  // and every role keeps its own matrix, limits and cover.
   function candidates(doc, task, at, companyWide = false) {
+    if (task.role.includes(",")) {
+      const found = new Map();
+      for (const role of task.role.split(","))
+        for (const user of candidates(doc, { ...task, role }, at, companyWide))
+          found.set(user.id, user);
+      return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
+    }
     return all(
       `WITH d(company_id,project_id,id,cycle,submitted_by,amount,role,assignee,at,wide) AS (SELECT ?,?,?,?,?,?,?,?,?,?)
  SELECT u.id,u.name FROM d JOIN iam_users u ON ${eligible} ORDER BY u.name`,
@@ -78,6 +87,17 @@ export function repository(db) {
       Number(companyWide),
     );
   }
+  // The one role that lets this person decide the task.
+  const actingRole = (doc, task, at, userId, companyWide) =>
+    !task.role.includes(",")
+      ? task.role
+      : (task.role
+          .split(",")
+          .find((role) =>
+            candidates(doc, { ...task, role }, at, companyWide).some(
+              (u) => u.id === userId,
+            ),
+          ) ?? task.role);
   // The documents of one person's list, already filtered and sorted.
   // `wide` names the document types reviewed for the whole company.
   function inbox(actor, { status, projectId, search, sort }, at, wide) {
@@ -112,10 +132,11 @@ export function repository(db) {
       );
     const order =
       sort === "asc" ? "updated_at,id DESC" : "updated_at DESC,id";
-    return all(
-      `SELECT d.* FROM (SELECT w.*,t.id taskId,t.seq,t.role,t.assignee,t.due_by,t.created_at taskAt,? at,
+    const rows = all(
+      `SELECT d.* FROM (SELECT w.*,t.id taskId,t.seq,${waiting ? "r.value role" : "t.role"},t.assignee,t.due_by,t.created_at taskAt,? at,
  w.doc_type IN (SELECT value FROM json_each(?)) wide
  FROM wf_instances w LEFT JOIN wf_tasks t ON t.instance_id=w.id AND t.action IS NULL AND t.deleted_at IS NULL
+ ${waiting ? `JOIN json_each('["'||replace(t.role,',','","')||'"]') r` : ""}
  WHERE ${where.map((x) => "(" + x + ")").join(" AND ")}) d
  ${waiting ? "JOIN iam_users u ON u.id=? AND " + eligible : ""}
  ORDER BY d.${order.replace(",", ",d.")}`,
@@ -124,6 +145,8 @@ export function repository(db) {
       ...args,
       ...(waiting ? [actor.userId] : []),
     );
+    const seen = new Set();
+    return rows.filter((d) => !seen.has(d.id) && seen.add(d.id));
   }
   return {
     one,
@@ -135,6 +158,7 @@ export function repository(db) {
     history,
     steps,
     candidates,
+    actingRole,
     inbox,
   };
 }
