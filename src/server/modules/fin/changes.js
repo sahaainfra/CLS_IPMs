@@ -26,7 +26,7 @@ const apply = (s, i, values) => {
   spec.write(s, i.key, values);
 };
 // Runs the writes, so that every rule is checked, and takes them back.
-function trial(deps, run) {
+export function trial(deps, run) {
   deps.db.exec("SAVEPOINT fin_trial");
   try {
     return run();
@@ -36,7 +36,7 @@ function trial(deps, run) {
 }
 function prepare(deps, s, a, items) {
   check(
-    Array.isArray(items) && items.length > 0 && items.length <= 50,
+    Array.isArray(items) && items.length > 0 && items.length <= 400,
     422,
     "Add what changes",
   );

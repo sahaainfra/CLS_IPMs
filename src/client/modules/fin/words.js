@@ -8,6 +8,25 @@ export const finText = (lang) => (key) => {
   if (revision) return "బడ్జెట్ Rev " + revision[1] + " · ఖర్చు కోడ్ అనుసంధానం";
   const open = /^(FY .+) open$/.exec(key);
   if (open) return open[1] + " తెరిచి ఉంది";
+  const blocked = /^Blocked: (.+)$/.exec(key);
+  if (blocked)
+    return (
+      "ఆగింది: " +
+      blocked[1]
+        .split(", ")
+        .map((reason) => {
+          const [, name, rule, code] =
+            /^(.+) is (required|not allowed) on (\d+)$/.exec(reason) ?? [];
+          if (!name) return reason;
+          return (
+            code +
+            (rule === "required"
+              ? " కి " + finLabels[name] + " తప్పనిసరి"
+              : " కి " + finLabels[name] + " అనుమతి లేదు")
+          );
+        })
+        .join(", ")
+    );
   return finLabels[key] ?? words(lang)(key);
 };
 export const fullDate = (at) =>

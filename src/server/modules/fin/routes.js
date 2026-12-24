@@ -6,7 +6,15 @@ import {
   resubmitChange,
   withdrawChange,
 } from "./changes.js";
+import { chartFile, checkImport } from "./accountImport.js";
 import { financeHome } from "./home.js";
+import {
+  accountUsedBy,
+  checkPosting,
+  dimensionRules,
+  noDirectChange,
+  postingChoices,
+} from "./postings.js";
 import {
   gstSettings,
   listAccounts,
@@ -26,6 +34,17 @@ import {
 export const financeRoutes = [
   ["get", "/fin/home", (d, a, r) => financeHome(d, a, r.query.projectId)],
   ["get", "/fin/accounts", (d, a) => listAccounts(d, a)],
+  [
+    "get",
+    "/fin/accounts/:code/used-by",
+    (d, a, r) => accountUsedBy(d, a, r.params.code),
+  ],
+  [
+    "get",
+    "/fin/accounts/:code/dimension-rules",
+    (d, a, r) => dimensionRules(d, a, r.params.code),
+  ],
+  ["get", "/fin/postings/choices", (d, a) => postingChoices(d, a)],
   ["get", "/fin/cost-codes", (d, a) => listCostCodes(d, a)],
   ["get", "/fin/category-mappings", (d, a) => listMappings(d, a)],
   ["get", "/fin/bank-accounts", (d, a) => listBankAccounts(d, a)],
@@ -60,6 +79,38 @@ export const financeRoutes = [
   ["get", "/mdm/common/banks", (d, a) => banks(d, a)],
   ["get", "/mdm/common/payment-terms", (d, a) => paymentTerms(d, a)],
 ];
+// These answer a question and save nothing, so they need no request key.
+const checks = [
+  ["/fin/postings/check", checkPosting],
+  ["/fin/accounts/import-check", checkImport],
+];
+const chart = (deps, req, res) => {
+  const file = chartFile(deps, req.actor);
+  res.set({
+    "Cache-Control": "private, no-store",
+    "Content-Disposition": 'attachment; filename="chart-of-accounts.csv"',
+  });
+  // The mark at the start keeps other scripts readable in a spreadsheet.
+  return res.type("text/csv").send("\uFEFF" + file);
+};
+export const otherFinanceRoutes = [
+  ...checks.map(([path, run]) => [
+    "post",
+    path,
+    (deps, req, res) => {
+      res.set("Cache-Control", "private, no-store");
+      return res.json({ data: run(deps, req.actor, req.body) });
+    },
+  ]),
+  ["get", "/fin/accounts/export", chart],
+  ...[
+    "/fin/accounts/:code",
+    "/fin/accounts/:code/dimension-rules",
+    "/fin/cost-codes/:code",
+  ].flatMap((path) =>
+    ["put", "patch", "delete"].map((method) => [method, path, noDirectChange]),
+  ),
+];
 export function mount(api, deps) {
   for (const [method, path, run, status = 200] of financeRoutes)
     api[method](path, (req, res) => {
@@ -72,4 +123,6 @@ export function mount(api, deps) {
       }));
       return res.status(result.status).json(result.body);
     });
+  for (const [method, path, run] of otherFinanceRoutes)
+    api[method](path, (req, res) => run(deps, req, res));
 }
