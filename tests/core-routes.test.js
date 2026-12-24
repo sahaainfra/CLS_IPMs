@@ -105,11 +105,6 @@ test("all five registers enforce rights, scope, validation, version checks and s
     ["financial-years", { year: 2027, state: "Open" }, { state: "Closed" }],
     ["parameters", { code: "dispatch", value: "Site" }, { value: "Store" }],
     [
-      "holidays",
-      { title: "Staff day", date: "2027-06-17" },
-      { title: "Foundation day", date: "2027-06-18" },
-    ],
-    [
       "numbering",
       {
         title: "Service bill",
@@ -180,11 +175,19 @@ test("all five registers enforce rights, scope, validation, version checks and s
     }
   }
   await read(
-    "core/holidays",
+    "core/state-holidays",
     "POST",
-    { projectId, title: "Invalid", date: "2027-02-29" },
+    { state: "MP", en: "Invalid", kind: "GENERAL", date: "2027-02-29" },
     422,
   );
+  // Company holidays have their own page and approval.
+  await read(
+    "core/holidays",
+    "POST",
+    { projectId, title: "Staff day", date: "2027-06-17" },
+    422,
+  );
+  assert.ok((await read("core/holidays?projectId=" + projectId)).rows.length);
   const gst = (await read("core/parameters?id=CORE-5")).rows[0];
   await read("core/parameters", "PATCH", {
     id: gst.id,

@@ -9,10 +9,15 @@ import { flag, rows, view } from "./service.js";
 
 // Work targets on the calendar of a person: milestones, weekly plan and
 // look-ahead lines, and the month's quantities from the approved schedule.
-const monthEnd = (month) => offset(offset(month + "-28", 4).slice(0, 8) + "01", -1);
+const monthEnd = (month) =>
+  offset(offset(month + "-28", 4).slice(0, 8) + "01", -1);
 export function months(from, to) {
   const list = [];
-  for (let m = from.slice(0, 7); m <= to.slice(0, 7); m = offset(monthEnd(m), 1).slice(0, 7))
+  for (
+    let m = from.slice(0, 7);
+    m <= to.slice(0, 7);
+    m = offset(monthEnd(m), 1).slice(0, 7)
+  )
     list.push(m);
   return list;
 }
@@ -39,7 +44,11 @@ export function monthTarget(calendar, project, a, month, day) {
   const daysLeft =
     day > last
       ? 0
-      : calendar.workingDays(at, day > start ? day : start, day > end ? last : end);
+      : calendar.workingDays(
+          at,
+          day > start ? day : start,
+          day > end ? last : end,
+        );
   return {
     month,
     unit: a.unit,
@@ -68,9 +77,11 @@ registerCalendarFeed("plan", ({ deps, actor, from, to, calendar }) => {
   )) {
     const project = p.code,
       everything = can(actor, view, { projectId: project });
-    if (!everything && !actor.roles.some((r) => r.projectId === project)) continue;
+    if (!everything && !actor.roles.some((r) => r.projectId === project))
+      continue;
     const g = { s, deps, actor, projectId: project },
-      link = (path) => (everything ? "/plan/" + path + "?project=" + project : undefined);
+      link = (path) =>
+        everything ? "/plan/" + path + "?project=" + project : undefined;
     const inside = (d) => d && d >= from && d <= to;
     for (const m of projectMilestones(g)) {
       if (m.actual) continue;
@@ -100,12 +111,15 @@ registerCalendarFeed("plan", ({ deps, actor, from, to, calendar }) => {
     const mine = (a) => everything || names.has(clean(a.crew));
     const tasks = new Map(rows(g, "activities").map((a) => [a.id, a]));
     const plans = new Set(
-      info.docs.filter((d) => d.kind === "WEEKLY" && d.state === "APPROVED").map((d) => d.id),
+      info.docs
+        .filter((d) => d.kind === "WEEKLY" && d.state === "APPROVED")
+        .map((d) => d.id),
     );
     const planned = new Set();
     for (const l of rows(g, "commitments")) {
       const a = tasks.get(l.activity_id);
-      if (!a || !plans.has(l.weekly_id) || !inside(l.planned_on) || !mine(a)) continue;
+      if (!a || !plans.has(l.weekly_id) || !inside(l.planned_on) || !mine(a))
+        continue;
       planned.add(a.code);
       items.push({
         id: l.id,
@@ -135,7 +149,14 @@ registerCalendarFeed("plan", ({ deps, actor, from, to, calendar }) => {
         if (a.milestone || !mine(a)) continue;
         const target = monthTarget(calendar, project, a, month, day);
         if (target)
-          items.push({ id: a.id + ":" + month, kind: "MONTH", title: a.title, detail: a.code, project, ...target });
+          items.push({
+            id: a.id + ":" + month,
+            kind: "MONTH",
+            title: a.title,
+            detail: a.code,
+            project,
+            ...target,
+          });
       }
   }
   return items;
@@ -157,19 +178,31 @@ export function targetsOnDaysOff(deps, a) {
       planner = s.role("PLAN", p.code)?.id;
     if (!planner) continue;
     const plans = new Set(
-      rows(g, "documents").filter((d) => d.kind === "WEEKLY" && d.state === "APPROVED").map((d) => d.id),
+      rows(g, "documents")
+        .filter((d) => d.kind === "WEEKLY" && d.state === "APPROVED")
+        .map((d) => d.id),
     );
     const tasks = new Map(rows(g, "activities").map((t) => [t.id, t]));
     const dates = [
       ...rows(g, "commitments")
         .filter((l) => plans.has(l.weekly_id) && !l.done)
-        .map((l) => [l.id, l.planned_on, tasks.get(l.activity_id)?.title, "weekly"]),
+        .map((l) => [
+          l.id,
+          l.planned_on,
+          tasks.get(l.activity_id)?.title,
+          "weekly",
+        ]),
       ...projectMilestones(g)
         .filter((m) => !m.actual)
         .map((m) => [m.id, m.forecast_date || m.due_on, m.title, "milestones"]),
     ];
     for (const [id, date, title, path] of dates) {
-      if (!date || date < day || calendar.isWorkingDay({ project: p.code }, date)) continue;
+      if (
+        !date ||
+        date < day ||
+        calendar.isWorkingDay({ project: p.code }, date)
+      )
+        continue;
       const key = "day-off:" + id + ":" + date;
       current.add(key);
       s.assign(

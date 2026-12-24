@@ -6,6 +6,7 @@ import { date } from "../hr/validators.js";
 import { can } from "../../platform/authz/index.js";
 import { steps } from "../../../shared/projectPages.js";
 import { rows, own, track, writers, hasWbsBaseline } from "./provision.js";
+import { placeFields } from "../core/calendar.js";
 
 const positive = (n) => Number.isSafeInteger(n) && n > 0;
 export function structure(g, b, reference = null, approved = false) {
@@ -57,7 +58,12 @@ export function structure(g, b, reference = null, approved = false) {
     409,
     "Name or code exists",
   );
-  const fields = { project_id: projectId, code, name: b.title.trim() };
+  const fields = {
+    project_id: projectId,
+    code,
+    name: b.title.trim(),
+    ...(wbs ? {} : placeFields(g.deps.db, b, old ?? {})),
+  };
   if (!old && wbs)
     fields.number = issueNumber(g.deps.db, {
       companyId: s.c,

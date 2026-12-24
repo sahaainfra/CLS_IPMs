@@ -51,7 +51,16 @@ export function mountCalendar(api, deps) {
       if (method === "get") {
         if (run) return res.json({ data: run(deps, actor, req.query) });
         check(/^[1-9]\d{5}$/.test(req.params.pin), 422, "Check the PIN code");
-        return res.json({ data: { states: pinStates(db, req.params.pin) } });
+        return res.json({
+          data: {
+            states: pinStates(db, req.params.pin),
+            all: db
+              .prepare(
+                "SELECT code,name FROM core_states WHERE deleted_at IS NULL ORDER BY position",
+              )
+              .all(),
+          },
+        });
       }
       check(
         req.body &&
@@ -65,8 +74,18 @@ export function mountCalendar(api, deps) {
         check(canEdit(store(deps, actor), actor), 403, "Access denied");
       if (path.endsWith("/check")) {
         const { state, kind } = req.body;
-        check(valid(state) && ["SERVICE", "OFFICIAL_PAGE"].includes(kind), 422, "Invalid source");
-        const result = await checkSource(deps, actor, state, kind, yearsToCheck(today(deps)));
+        check(
+          valid(state) && ["SERVICE", "OFFICIAL_PAGE"].includes(kind),
+          422,
+          "Invalid source",
+        );
+        const result = await checkSource(
+          deps,
+          actor,
+          state,
+          kind,
+          yearsToCheck(today(deps)),
+        );
         return res.json({ data: { result } });
       }
       const answer = replay(deps, req, () => ({

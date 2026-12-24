@@ -126,7 +126,11 @@ export function calendarFor({ db }, companyId) {
     if (scope.site) {
       const s = sites().get(scope.site);
       check(s, 404, "Site not found");
-      return { ...place({ project: s.project }), site: s.id, ...(s.state ? { state: s.state } : {}) };
+      return {
+        ...place({ project: s.project }),
+        site: s.id,
+        ...(s.state ? { state: s.state } : {}),
+      };
     }
     if (scope.project) {
       const p = projects().get(scope.project);
@@ -265,10 +269,15 @@ export function pinStates(db, pin) {
 export function placeFields(db, input = {}, old = {}) {
   const has = (key) => Object.hasOwn(input, key);
   if (!has("pin") && !has("state")) return {};
-  const pin = has("pin") ? String(input.pin ?? "").trim() || null : old.pin_code;
+  const pin = has("pin")
+    ? String(input.pin ?? "").trim() || null
+    : old.pin_code;
   check(!pin || /^[1-9]\d{5}$/.test(pin), 422, "Check the PIN code");
   const picked = has("state") ? input.state || null : null;
-  if (picked && picked !== old.state_code) {
+  if (
+    picked &&
+    (picked !== old.state_code || old.state_source !== "HAND")
+  ) {
     check(
       db.prepare("SELECT 1 FROM core_states WHERE code=?").get(picked),
       422,
@@ -322,7 +331,8 @@ export function feedItems(deps, actor, from, to, calendar) {
   return [...feeds].flatMap(([module, fn]) =>
     fn({ deps, actor, from, to, calendar }).map((item) => {
       const row = { module };
-      for (const key of fields) if (item[key] !== undefined) row[key] = item[key];
+      for (const key of fields)
+        if (item[key] !== undefined) row[key] = item[key];
       return row;
     }),
   );

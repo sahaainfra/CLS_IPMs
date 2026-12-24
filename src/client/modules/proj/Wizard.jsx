@@ -27,6 +27,7 @@ import {
   withTax,
   toClauses,
 } from "./contractTerms";
+import { PinFields } from "../calendar/PinFields";
 const steps = [
   "Project",
   "Contract",
@@ -78,6 +79,11 @@ function Project({ p, change, o }) {
         {field("sector", "Sector")}
         {field("location", "Place")}
         {field("branch", "Branch", o.branches)}
+        <PinFields
+          value={b}
+          set={(patch) => change({ basics: { ...b, ...patch } })}
+          {...{ Input, t }}
+        />
         {["template", "calendar", "numbering", "folders"].map((k, i) => (
           <Input
             key={k}
@@ -392,6 +398,12 @@ function Sites({ p, change, o }) {
                 set={(v) => set(i, { [k]: v })}
               />
             ))}
+            <PinFields
+              value={site}
+              suffix={i}
+              set={(patch) => set(i, patch)}
+              {...{ Input, t }}
+            />
           </div>
           <div className="chips">
             <button

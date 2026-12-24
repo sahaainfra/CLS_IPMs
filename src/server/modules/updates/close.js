@@ -10,6 +10,7 @@ import { workspace } from "../ui/navigation.js";
 import { emit, defineEvent } from "../../platform/events/index.js";
 import { todayIST } from "../../../shared/today.js";
 import { calendarFor, registerCalendarFeed } from "../core/calendar.js";
+import { isEnabled } from "../core/flags.js";
 defineEvent("mis.close.intimation", {
   module: "mis",
   fields: ["id", "projectId", "recipient"],

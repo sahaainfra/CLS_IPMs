@@ -276,7 +276,13 @@ function submit(deps, actor, args, r, key) {
         .get(r.id, companyId);
       db.prepare(
         "UPDATE hr_requests SET counted_on=?,updated_at=?,updated_by=? WHERE id=? AND company_id=?",
-      ).run(JSON.stringify(counted), new Date().toISOString(), actor.userId, r.id, companyId);
+      ).run(
+        JSON.stringify(counted),
+        new Date().toISOString(),
+        actor.userId,
+        r.id,
+        companyId,
+      );
       recordChange(db, actor, "hr_requests", r.id, before);
       db.prepare(
         `INSERT INTO hr_work(id,company_id,project_id,code,number,title,reference,kind,due_on,owner_code,subject_code,start_on,end_on,quantity_milli,created_at,created_by,updated_at,updated_by)

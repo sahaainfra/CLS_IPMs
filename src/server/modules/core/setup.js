@@ -274,7 +274,7 @@ export function readSetup(deps, actor, projectId) {
     series: all(
       `SELECT s.id,s.version,n.format,n.series,s.record_id AS "recordId",s.project_prefix AS prefix,s.year_code AS year FROM core_project_series s JOIN core_number_series n ON n.company_id=s.company_id AND n.id=s.series_id AND n.deleted_at IS NULL WHERE s.company_id=? AND s.project_id=? AND s.deleted_at IS NULL ORDER BY n.series`,
     ),
-    holidays: projectHolidays(db, actor.companyId, projectId),
+    holidays: projectHolidays(deps.db, actor.companyId, projectId),
     openChecks: records.filter((r) => r.step === "Checked").length,
   };
 }

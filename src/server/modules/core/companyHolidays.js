@@ -101,7 +101,11 @@ export function saveDrafts(deps, a, body) {
         if (old) s.save(table, { deleted_at: instant(deps) }, old);
         return old?.id ?? null;
       }
-      check(["HOLIDAY", "WORKING"].includes(r.decision), 422, "Choose Holiday or Working");
+      check(
+        ["HOLIDAY", "WORKING"].includes(r.decision),
+        422,
+        "Choose Holiday or Working",
+      );
       const name = text(r.name),
         reason = text(r.reason, 500);
       check(name, 422, "Enter a name");
@@ -194,7 +198,9 @@ export function submitDrafts(deps, a, key) {
     const flow = workflow(deps),
       batches = [];
     // A returned list goes back into its own approval.
-    for (const id of new Set(drafts.map((d) => d.row.batch_id).filter(Boolean))) {
+    for (const id of new Set(
+      drafts.map((d) => d.row.batch_id).filter(Boolean),
+    )) {
       const { instanceId } = flow.protocol(a, {
         docType: "CORE_HOLIDAY",
         docId: id,
@@ -350,7 +356,11 @@ export function board(deps, a, query = {}) {
   const s = store(deps, a),
     today = todayIST((deps.clock ?? Date.now)());
   const year = query.year ? Number(query.year) : Number(today.slice(0, 4));
-  check(Number.isInteger(year) && year > 1999 && year < 2200, 422, "Invalid year");
+  check(
+    Number.isInteger(year) && year > 1999 && year < 2200,
+    422,
+    "Invalid year",
+  );
   const projects = s
     .all(
       "SELECT code,name,COALESCE(state_code,'MP') AS state FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
@@ -373,7 +383,9 @@ export function board(deps, a, query = {}) {
           : "";
   check(owner(s, a, scope, id), 403, "Access denied");
   const at = calendar.place(
-    { STATE: { state: id }, PROJECT: { project: id }, SITE: { site: id } }[scope],
+    { STATE: { state: id }, PROJECT: { project: id }, SITE: { site: id } }[
+      scope
+    ],
     today,
   );
   const lists = s.all(
@@ -408,9 +420,15 @@ export function board(deps, a, query = {}) {
       return {
         ...d,
         national: isNational(s, d.date),
-        draft: decided.find((r) => mine(r) && r.date === d.date && r.state !== "Approved") ?? null,
+        draft:
+          decided.find(
+            (r) => mine(r) && r.date === d.date && r.state !== "Approved",
+          ) ?? null,
         decision: result.reasons.find((r) => r.kind === "COMPANY") ?? null,
-        own: decided.find((r) => mine(r) && r.date === d.date && r.state === "Approved") ?? null,
+        own:
+          decided.find(
+            (r) => mine(r) && r.date === d.date && r.state === "Approved",
+          ) ?? null,
         weeklyOff: calendar
           .offDays(where, d.date)
           .includes(new Date(d.date).getUTCDay()),

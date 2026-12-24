@@ -23,6 +23,7 @@ import {
   plus,
 } from "../../../client/modules/proj/contractTerms.js";
 import { validProject } from "../../../shared/numbering.js";
+import { placeFields } from "../core/calendar.js";
 export const CHECKLISTS = {
   ACTIVATE: [
     "Contract summary and key dates checked against the contract",
@@ -570,6 +571,8 @@ export function projectData(g) {
       lat: f?.lat_micro == null ? "" : f.lat_micro / 1e6,
       lng: f?.lng_micro == null ? "" : f.lng_micro / 1e6,
       radius: f?.radius_m,
+      pin: x.pin_code ?? "",
+      state: x.state_code ?? "",
     };
   });
   return {
@@ -580,6 +583,8 @@ export function projectData(g) {
       code: id,
       name: r.name,
       location: r.place,
+      pin: r.pin_code ?? "",
+      state: r.state_code ?? "",
       sector: a.sector,
       type: a.project_type,
       branch: a.branch,
@@ -652,6 +657,7 @@ export function saveSetup(
     start_date: c.start,
     end_date: c.completion,
     value_paise: c.valuePaise,
+    ...placeFields(s.db, b, project),
   };
   if (Object.keys(facts).some((k) => facts[k] !== project[k]))
     s.save("proj_projects", facts, project);
@@ -738,8 +744,13 @@ export function saveSetup(
         project_id: id,
         code: id + "-SITE-" + (i + 1),
         name: site.name,
+        ...placeFields(s.db, site),
       });
-    if (x && x.name !== site.name) s.save("proj_sites", { name: site.name }, x);
+    if (x) {
+      const changes = { name: site.name, ...placeFields(s.db, site, x) };
+      if (Object.keys(changes).some((k) => changes[k] !== x[k]))
+        s.save("proj_sites", changes, x);
+    }
     return {
       site_id: siteId,
       lat_micro: site.radius ? Math.round(site.lat * 1e6) : null,

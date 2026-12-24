@@ -116,12 +116,12 @@ function registerRows(db, args, monthly, month, day) {
           ? workedOff
           : off
         : !r.recorded
-        ? "Unmarked"
-        : monthly
-          ? "Recorded"
-          : r.present
-            ? "Present"
-            : "Absent",
+          ? "Unmarked"
+          : monthly
+            ? "Recorded"
+            : r.present
+              ? "Present"
+              : "Absent",
     }));
 }
 const events = `SELECT e.id,(SELECT inside FROM hr_punch_evidence ev WHERE ev.id=e.id AND ev.deleted_at IS NULL) AS inside,e.work_day AS workDay,substr(e.punched_at,1,10) AS day,substr(e.punched_at,12,5) AS time,e.person_code AS person,coalesce(p.name,e.crew) AS name,e.headcount_milli AS headcountMilli,e.direction,e.late

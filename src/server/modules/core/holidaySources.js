@@ -3,8 +3,17 @@ import { isIP } from "node:net";
 import { todayIST } from "../../../shared/today.js";
 import { check } from "../eng/validators.js";
 import { atomic, instant, offset, store } from "../updates/store.js";
-import { calendarFor, copyOldHolidays, officeState, mainState } from "./calendar.js";
-import { clearNews, onHolidayApproval, projectCodes } from "./companyHolidays.js";
+import {
+  calendarFor,
+  copyOldHolidays,
+  officeState,
+  mainState,
+} from "./calendar.js";
+import {
+  clearNews,
+  onHolidayApproval,
+  projectCodes,
+} from "./companyHolidays.js";
 import { isEnabled } from "./flags.js";
 import { can } from "../../platform/authz/index.js";
 import { holidays2027 } from "../../../../seeds/base/holidays-2027.js";
@@ -15,7 +24,11 @@ import { holidays2027 } from "../../../../seeds/base/holidays-2027.js";
 export const autoUpdate = "core.opt.calendar_auto_update";
 const table = "core_state_holidays",
   sources = "core_holiday_sources";
-export const plain = (name) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+export const plain = (name) =>
+  name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
 
 export function seedHolidays(deps, a) {
   const s = store(deps, a),
@@ -116,7 +129,11 @@ function moved(deps, s, row, to) {
     (d) =>
       d.scope === "COMPANY" ||
       calendar.place(
-        { STATE: { state: d.scope_id }, PROJECT: { project: d.scope_id }, SITE: { site: d.scope_id } }[d.scope],
+        {
+          STATE: { state: d.scope_id },
+          PROJECT: { project: d.scope_id },
+          SITE: { site: d.scope_id },
+        }[d.scope],
         to,
       ).state === row.state_code,
   );
@@ -127,7 +144,10 @@ function moved(deps, s, row, to) {
       "Holiday date changed. Decide again",
       row.name_en + " · " + row.holiday_on + " → " + to,
       [row.holiday_on, to].sort()[0],
-      "/admin/company-holidays?year=" + to.slice(0, 4) + "&state=" + row.state_code,
+      "/admin/company-holidays?year=" +
+        to.slice(0, 4) +
+        "&state=" +
+        row.state_code,
     );
 }
 /** Rows of the holiday service: { date, name, kind }. */
@@ -224,17 +244,30 @@ async function readService(deps, state, year) {
     signal: AbortSignal.timeout(timeout),
     redirect: "error",
   });
-  if (!response.ok) throw fault("The holiday service answered " + response.status);
+  if (!response.ok)
+    throw fault("The holiday service answered " + response.status);
   const list = (await response.json())?.response?.holidays;
   if (!Array.isArray(list) || !list.length)
     throw fault("The holiday service sent no list");
   return list
-    .filter((h) => typeof h?.name === "string" && /^\d{4}-\d\d-\d\d/.test(h.date?.iso ?? ""))
-    .map((h) => ({ name: h.name.trim(), date: h.date.iso.slice(0, 10), kind: serviceKind(h) }))
+    .filter(
+      (h) =>
+        typeof h?.name === "string" &&
+        /^\d{4}-\d\d-\d\d/.test(h.date?.iso ?? ""),
+    )
+    .map((h) => ({
+      name: h.name.trim(),
+      date: h.date.iso.slice(0, 10),
+      kind: serviceKind(h),
+    }))
     .filter((h) => h.kind && h.date.startsWith(String(year)));
 }
 export function pageAddress(value) {
-  check(typeof value === "string" && URL.canParse(value), 422, "Check the address");
+  check(
+    typeof value === "string" && URL.canParse(value),
+    422,
+    "Check the address",
+  );
   const url = new URL(value);
   check(
     url.protocol === "https:" &&
@@ -292,13 +325,18 @@ export function documents({ html, url }, year) {
   for (const [, before, href, after, label] of html.matchAll(
     /<a\b([^>]*?)href\s*=\s*["']([^"']+)["']([^>]*)>([\s\S]*?)<\/a>/gi,
   )) {
-    const text = (label.replace(/<[^>]*>/g, " ") + " " + before + " " + after + " " + href);
-    if (!text.includes(String(year)) || !/holiday|calendar|avkash|अवकाश|సెలవ/i.test(text))
+    const text =
+      label.replace(/<[^>]*>/g, " ") + " " + before + " " + after + " " + href;
+    if (
+      !text.includes(String(year)) ||
+      !/holiday|calendar|avkash|अवकाश|సెలవ/i.test(text)
+    )
       continue;
     const link = href.replaceAll("&amp;", "&");
     if (URL.canParse(link, url)) {
       const target = new URL(link, url);
-      if (["http:", "https:"].includes(target.protocol)) found.push(target.href);
+      if (["http:", "https:"].includes(target.protocol))
+        found.push(target.href);
     }
   }
   return [...new Set(found)].slice(0, 50);
@@ -315,7 +353,11 @@ export async function checkSource(deps, a, state, kind, years) {
   const s = store(deps, a);
   let row = source(s, state, kind);
   if (!row || !row.enabled) return "Off";
-  if (kind === "SERVICE" && (!deps.config.holidayApiKey || !s.option(autoUpdate))) return "Off";
+  if (
+    kind === "SERVICE" &&
+    (!deps.config.holidayApiKey || !s.option(autoUpdate))
+  )
+    return "Off";
   if (kind === "OFFICIAL_PAGE" && !row.address) return "Off";
   let result;
   const more = {};
@@ -326,7 +368,14 @@ export async function checkSource(deps, a, state, kind, years) {
         const rows = await readService(deps, state, year);
         const n = applyRows(deps, a, state, year, rows, serviceName);
         parts.push(
-          year + ": " + n.added + " new, " + n.changed + " changed, " + n.kept + " different",
+          year +
+            ": " +
+            n.added +
+            " new, " +
+            n.changed +
+            " changed, " +
+            n.kept +
+            " different",
         );
       }
       result = parts.join(" · ");
@@ -334,7 +383,9 @@ export async function checkSource(deps, a, state, kind, years) {
       const page = await readPage(deps, row.address),
         year = Math.max(...years),
         seen = JSON.parse(row.seen || "[]");
-      const fresh = documents(page, year).filter((link) => !seen.includes(link));
+      const fresh = documents(page, year).filter(
+        (link) => !seen.includes(link),
+      );
       if (fresh.length)
         atomic(deps.db, () =>
           tellHr(
@@ -347,7 +398,9 @@ export async function checkSource(deps, a, state, kind, years) {
           ),
         );
       more.seen = JSON.stringify([...seen, ...fresh].slice(-200));
-      result = fresh.length ? fresh.length + " new documents" : "No new document";
+      result = fresh.length
+        ? fresh.length + " new documents"
+        : "No new document";
     }
   } catch (error) {
     // The last list stays as it is.
@@ -379,7 +432,8 @@ export async function runSources(deps, a, day) {
       "SELECT * FROM core_holiday_sources WHERE company_id=? AND enabled=1 AND deleted_at IS NULL ORDER BY state_code,kind",
       s.c,
     ))
-      if (due(row, day)) await checkSource(deps, a, row.state_code, row.kind, yearsToCheck(day));
+      if (due(row, day))
+        await checkSource(deps, a, row.state_code, row.kind, yearsToCheck(day));
   } finally {
     running.delete(s.c);
   }
@@ -439,7 +493,10 @@ export function scheduledCalendar(deps) {
   for (const { id } of db
     .prepare("SELECT id FROM core_companies WHERE deleted_at IS NULL")
     .all()) {
-    if (last.get(id) === day || !isEnabled(db, "ff.core.calendar", config.mode, id))
+    if (
+      last.get(id) === day ||
+      !isEnabled(db, "ff.core.calendar", config.mode, id)
+    )
       continue;
     const a = { companyId: id, userId: "scheduler" };
     daily(deps, a);

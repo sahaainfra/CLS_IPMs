@@ -117,12 +117,7 @@ export function balances(db, args, year) {
             r.state === "APPROVED" &&
             typeKey(r.leaveType) === key,
         )
-        .reduce(
-          (sum, r) =>
-            sum +
-            1000 * countedDays(r, start, end),
-          0,
-        );
+        .reduce((sum, r) => sum + 1000 * countedDays(r, start, end), 0);
       const remainingMilli = openingMilli + rule.entitlementMilli - usedMilli;
       rows.push({
         person: p.code,
@@ -395,7 +390,13 @@ export function writeLeave(deps, actor, action, b, key, id) {
         check(typeof b.countOffDays === "boolean", 422, "Choose on or off");
         db.prepare(
           "UPDATE hr_leave_rules SET count_off_days=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
-        ).run(Number(b.countOffDays), new Date().toISOString(), actor.userId, id, args[0]);
+        ).run(
+          Number(b.countOffDays),
+          new Date().toISOString(),
+          actor.userId,
+          id,
+          args[0],
+        );
         recordChange(db, actor, "hr_leave_rules", id, before);
         return { id, version: b.version + 1 };
       }
