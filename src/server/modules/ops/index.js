@@ -19,6 +19,7 @@ import {
   startRestoreTest,
   startVerify,
 } from "./companyBackups.js";
+import { scheduledAudit } from "./auditCheck.js";
 import { active } from "./queue.js";
 import {
   mountProjects,
@@ -179,6 +180,7 @@ export function scheduledOps(input) {
         ?.catch((error) => console.error("Scheduled backup", error.message))
         .finally(done);
     }
+    scheduledAudit(deps, a);
     processDepartures(deps, a);
   }
 }

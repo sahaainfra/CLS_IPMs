@@ -8,6 +8,7 @@ import { workflow } from "../../platform/workflow/service.js";
 import { check } from "../eng/validators.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
+import { todayIST } from "../../../shared/today.js";
 const extensions = new Map();
 export function registerProfileSection(code, fn) {
   check(
@@ -442,7 +443,7 @@ export function profile(deps, a, q = {}) {
         (r) => r.approver === id && r.action === "approve",
       );
     out.numbers = {
-      onTime: list.filter((r) => r.done && r.completedAt?.slice(0, 10) <= r.due)
+      onTime: list.filter((r) => r.done && (r.completedAt && todayIST(r.completedAt)) <= r.due)
         .length,
       proof: list.length
         ? Math.round(

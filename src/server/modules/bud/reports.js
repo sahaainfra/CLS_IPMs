@@ -19,10 +19,11 @@ import { bySplit } from "../../../client/modules/bud/budgetSplit.js";
 import { distribute, percent } from "../../../client/modules/bud/saleByWbs.js";
 
 import { catalog } from "./catalog.js";
+import { todayIST } from "../../../shared/today.js";
 const label = (d) => d.reference + " · Rev " + d.revision;
 const names = (p) =>
   p?.history
-    .map((h) => [h.at?.slice(0, 10), h.by, h.action].join(" "))
+    .map((h) => [h.at && todayIST(h.at), h.by, h.action].join(" "))
     .join(" · ") || "—";
 const money = new Set(
   "amount cost sale margin gross afterReserve overhead profit before after difference contingency reserve budget committed actual balance rate generated paid billed received net cumulative gst credit tds afterOffice opening remaining lowest".split(
@@ -198,7 +199,7 @@ export function budgetReport(deps, actor, key, q = {}, extension) {
         const a = x.kind === "BUDGET" ? budgetMargin(g, x) : null;
         add({
           version: a ? label(x) : x.reference,
-          date: x.created_at.slice(0, 10),
+          date: todayIST(x.created_at),
           kind: x.kind,
           reason: x.reason,
           amount: x.amount_paise,
@@ -324,7 +325,7 @@ export function budgetReport(deps, actor, key, q = {}, extension) {
         const c = JSON.parse(x.payload);
         add({
           ...c,
-          start: c.start || x.created_at.slice(0, 10),
+          start: c.start || todayIST(x.created_at),
           status: x.state,
         });
       }

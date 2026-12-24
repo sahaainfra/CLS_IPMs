@@ -5,6 +5,7 @@ import { isEnabled } from "../core/flags.js";
 import { issueNumber } from "../core/numbering/index.js";
 import { check, valid } from "../eng/validators.js";
 import { validProject } from "../../../shared/numbering.js";
+import { todayIST } from "../../../shared/today.js";
 
 function enabled({ db, config }, company) {
   return isEnabled(db, "ff.iam.p0203", config.mode, company);
@@ -233,9 +234,7 @@ export function readAccess(deps, actor, projectId) {
     WHERE r.company_id=? AND r.project_id=? AND r.kind_detail IS NULL AND r.deleted_at IS NULL ORDER BY r.code`,
     )
     .all(...params);
-  const today =
-    accounts.asOf ??
-    new Date((deps.clock ?? Date.now)()).toISOString().slice(0, 10);
+  const today = accounts.asOf ?? todayIST((deps.clock ?? Date.now)());
   for (const row of rows) {
     row.state = ["Manager", "Admin"].includes(row.step)
       ? row.due < today

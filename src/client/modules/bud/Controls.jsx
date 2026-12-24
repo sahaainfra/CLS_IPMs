@@ -8,6 +8,7 @@ import { Table, pct } from "./Components";
 import { currency as money } from "./home/homeConfig";
 import { distribute } from "./saleByWbs";
 import { Chain } from "./common";
+import { todayIST } from "../../../shared/today.js";
 export function Controls({ page, rows, ctx }) {
   const [runs, tab] = useState(false);
   const history = useServerData(page === "alloc", "bud/alloc/runs", ctx.scope);
@@ -37,7 +38,7 @@ export function Controls({ page, rows, ctx }) {
                   .filter((r) => r.state === "APPROVED")
                   .map((r) => [
                     r.details.head || "All heads",
-                    r.details.start || r.updated.slice(0, 10),
+                    r.details.start || todayIST(r.updated),
                     r.details.pr,
                     r.details.po,
                     r.details.wo,
@@ -57,7 +58,7 @@ export function Controls({ page, rows, ctx }) {
                 <summary>History</summary>
                 {docs.map((x) => (
                   <p key={x.id}>
-                    {x.updated.slice(0, 10)} · {x.reason} · {x.label} ·{" "}
+                    {todayIST(x.updated)} · {x.reason} · {x.label} ·{" "}
                     {x.details.head || "All heads"} · PR {x.details.pr} · PO{" "}
                     {x.details.po} · WO {x.details.wo}
                   </p>

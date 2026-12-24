@@ -10,6 +10,7 @@ import { isEnabled } from "../core/flags.js";
 import { current } from "../bud/service.js";
 import { ledger } from "../bud/ledger.js";
 import { scope, rows, protocol, view } from "./service.js";
+import { todayIST } from "../../../shared/today.js";
 const days = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86400000);
 const displayDate = (
   date,
@@ -105,7 +106,7 @@ function projectData(g, p) {
       d.reference,
       "Waiting",
       "Sent back to you",
-      d.updated_at.slice(0, 10),
+      todayIST(d.updated_at),
       g.actor.name,
       1,
       {
@@ -134,7 +135,7 @@ function projectData(g, p) {
         (d.finish_date ? " · completion " + displayDate(d.finish_date) : ""),
       "Waiting",
       "Waiting for " + w.step,
-      w.dueBy?.slice(0, 10),
+      w.dueBy && todayIST(w.dueBy),
       w.names.join(", "),
       2,
       {

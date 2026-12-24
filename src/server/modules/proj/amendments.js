@@ -18,6 +18,7 @@ import {
   lifecycle,
   plus,
 } from "../../../client/modules/proj/contractTerms.js";
+import { todayIST } from "../../../shared/today.js";
 const docTypes = {
   ACTIVATE: "PROJ_ACTIVATION",
   CONTRACT: "PROJ_CONTRACT_CHANGE",
@@ -257,7 +258,7 @@ export function history(g) {
         number: d.number,
         kind: d.kind,
         reason: d.reason,
-        date: d.created_at.slice(0, 10),
+        date: todayIST(d.created_at),
         before: JSON.parse(d.before_data),
         after: JSON.parse(d.after_data),
         askedBy: g.s.person(d.created_by)?.name,

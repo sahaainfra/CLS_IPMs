@@ -19,6 +19,7 @@ import { day } from "./home/homeConfig";
 import Photos from "./Photos";
 import "./home/plan.css";
 import "./pages.css";
+import { todayIST } from "../../../shared/today.js";
 
 const display = (v, c) =>
   v == null
@@ -363,8 +364,7 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
     month ? { month } : {},
     refresh,
   );
-  const period =
-    month || info.data?.rows[0]?.month || new Date().toISOString().slice(0, 7);
+  const period = month || info.data?.rows[0]?.month || todayIST().slice(0, 7);
   const monthly = useServerData(
     !month && !!info.data,
     "plan/material-plan",

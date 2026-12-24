@@ -9,6 +9,7 @@ import { scope, rows } from "./service.js";
 import { guard, readPages } from "./routes.js";
 import { compareBaselines, visible } from "./revisions.js";
 import { loading } from "./material.js";
+import { todayIST } from "../../../shared/today.js";
 const catalog = [
   [
     "programme",
@@ -259,8 +260,8 @@ export function planReport(deps, actor, key, q) {
     "Check schedule and period",
   );
   const inRange = (start, end = start) =>
-    (!q.from || !end || end.slice(0, 10) >= q.from) &&
-    (!q.to || !start || start.slice(0, 10) <= q.to);
+    (!q.from || !end || todayIST(end) >= q.from) &&
+    (!q.to || !start || todayIST(start) <= q.to);
   const info = readPages(
     g,
     r.page,
@@ -387,7 +388,7 @@ export function planReport(deps, actor, key, q) {
           approvals:
             d.protocol?.steps
               .filter((s) => s.by)
-              .map((s) => s.by + " " + s.at.slice(0, 10))
+              .map((s) => s.by + " " + todayIST(s.at))
               .join(", ") || d.label,
         }));
     }
@@ -458,7 +459,7 @@ export function planReport(deps, actor, key, q) {
         true,
       );
       for (const f of batch.data) {
-        const day = (f.meta.taken_at || f.received_at).slice(0, 10),
+        const day = todayIST(f.meta.taken_at || f.received_at),
           week = offset(day, -((new Date(day).getUTCDay() + 6) % 7)),
           code = f.meta.activity_code,
           k = code + week;

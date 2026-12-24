@@ -8,6 +8,7 @@ import { date } from "../hr/validators.js";
 import { store, today, offset, instant, atomic } from "./store.js";
 import { workspace } from "../ui/navigation.js";
 import { emit, defineEvent } from "../../platform/events/index.js";
+import { todayIST } from "../../../shared/today.js";
 defineEvent("mis.close.intimation", {
   module: "mis",
   fields: ["id", "projectId", "recipient"],
@@ -398,7 +399,7 @@ function readBoard(deps, a, q, history = false) {
     .filter(visible)
     .map((r) => ({
       ...r,
-      onTime: !!r.created_at && r.created_at.slice(0, 10) <= r.dept_due,
+      onTime: !!r.created_at && todayIST(r.created_at) <= r.dept_due,
     }));
   if (history) return past;
   const rows = list.map((r) => {

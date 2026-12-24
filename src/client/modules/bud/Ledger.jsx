@@ -4,6 +4,7 @@ import { Facts, pct, Table } from "./Components";
 import { currency as money } from "./home/homeConfig";
 import { waitingLine } from "./ledgerValues";
 import { Pending } from "./common";
+import { todayIST } from "../../../shared/today.js";
 function groupLabel({ code, projectId }) {
   return String(code).startsWith(projectId + ".")
     ? code
@@ -126,7 +127,7 @@ export function Ledger({ ctx, checks }) {
         {checks.map((c) => (
           <p key={c.id}>
             {c.stage} · {c.wbs_code} · {c.reference} · {money(c.amount_paise)} ·{" "}
-            {c.result} · {c.created_at.slice(0, 10)}
+            {c.result} · {todayIST(c.created_at)}
           </p>
         ))}
       </section>
@@ -142,7 +143,7 @@ export function CostControl({ d, ctx }) {
       {!data.enabled && <p>Cost alerts are switched off for this company</p>}
       {data.alerts.map((a) => (
         <article className="panel padBox" key={a.id}>
-          {a.cost_code} · {a.level} · {a.created_at.slice(0, 10)} · Told{" "}
+          {a.cost_code} · {a.level} · {todayIST(a.created_at)} · Told{" "}
           {a.told_to}
           {a.ack_at ? (
             <p>

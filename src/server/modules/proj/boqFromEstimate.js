@@ -7,6 +7,7 @@ import { own, decision, hasWbsBaseline } from "./provision.js";
 import { locate, structure, saveRecord } from "./service.js";
 import { projectData } from "./setup.js";
 import { wbsRefFor } from "../../../client/modules/est/wbsRef.js";
+import { todayIST } from "../../../shared/today.js";
 const amount = (r) => Math.round((r.quantity_milli * r.rate_paise) / 1000);
 const isCode = (c) =>
   typeof c === "string" && /^[A-Za-z0-9._/-]{1,40}$/.test(c);
@@ -73,7 +74,7 @@ function estimate(g, id) {
     id,
     code: doc.source_code,
     revision: doc.revision,
-    approvedOn: decision.updated_at.slice(0, 10),
+    approvedOn: todayIST(decision.updated_at),
     sellingPaise: doc.selling_paise,
     rows,
   };

@@ -6,6 +6,7 @@ import { reportDocument } from "../../platform/print/reportDocument";
 import { currency as money } from "./home/homeConfig";
 import { Table, Tiles, pct } from "./Components";
 import { Pending } from "./common";
+import { todayIST } from "../../../shared/today.js";
 export function budgetFile(data, actor, project, query) {
   const {
     columns,
@@ -57,7 +58,7 @@ export default function Reports({ ctx }) {
   const versioned =
     ctx.scope !== "all" &&
     catalog.data?.reports.find((r) => r.key === key)?.part < 3;
-  const today = new Date(),
+  const today = new Date(todayIST()),
     start = new Date(today);
   start.setUTCDate(1);
   if (period === "Quarter")

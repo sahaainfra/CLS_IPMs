@@ -8,6 +8,7 @@ import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { Facts, Table, pct } from "./Components";
 import { currency as money } from "./home/homeConfig";
 import { Pending } from "./common";
+import { todayIST } from "../../../shared/today.js";
 export function Reasons({ project, value = "" }) {
   const r = useServerData(true, "bud/reasons", project);
   return (
@@ -271,7 +272,7 @@ export function Approval({ d, ctx }) {
       {waiting && (
         <p>
           Waiting for {waiting.names.join(", ")} ({waiting.step}) since{" "}
-          {waiting.since.slice(0, 10)}.{" "}
+          {todayIST(waiting.since)}.{" "}
           {before && before.reference + " remains in force."}
         </p>
       )}

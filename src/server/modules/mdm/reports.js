@@ -7,6 +7,7 @@ import { date } from "../hr/validators.js";
 import { check } from "../eng/validators.js";
 import { taxBook, ratePermission } from "./tax.js";
 import { isEnabled } from "../core/flags.js";
+import { todayIST } from "../../../shared/today.js";
 export const reportPermissions = Object.fromEntries(
   mdmReports.map((r) => [r.key, pageFor(r.page).permission]),
 );
@@ -91,7 +92,7 @@ function inventory(s, p, f) {
       project: p,
       type: details ? JSON.parse(details).itemType : "Material",
       status: in_use ? "ACTIVE" : "INACTIVE",
-      created: created_at.slice(0, 10),
+      created: todayIST(created_at),
     }))
     .filter((r) => !f.itemType || r.type === f.itemType);
 }
@@ -140,14 +141,14 @@ function requests(s, p, key, f) {
       (r) =>
         (!duplicate || ["SUBMITTED", "RETURNED"].includes(r.status)) &&
         ((!f.category && !f.itemType) || r.scoped || eligible?.has(r.code)) &&
-        (!f.from || r.created_at.slice(0, 10) >= f.from) &&
-        (!f.to || r.created_at.slice(0, 10) <= f.to) &&
+        (!f.from || todayIST(r.created_at) >= f.from) &&
+        (!f.to || todayIST(r.created_at) <= f.to) &&
         (!f.status || r.status === f.status),
     )
     .map(({ created_at, scoped, ...r }) => ({
       ...r,
       project: p,
-      month: created_at.slice(0, 7),
+      month: todayIST(created_at).slice(0, 7),
     }))
     .sort(
       (a, b) => b.month.localeCompare(a.month) || a.name.localeCompare(b.name),

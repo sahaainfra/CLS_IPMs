@@ -7,6 +7,7 @@ import "@fontsource/noto-sans-telugu/700.css";
 import "@fontsource/noto-sans-devanagari/400.css";
 import "./client/design-tokens.css";
 import LoginPage from "./client/modules/iam/pages/LoginPage";
+import { ErrorBoundary } from "./client/platform/shell/ErrorBoundary";
 import AppShell from "./client/platform/shell/AppShell";
 
 import { applySavedTheme, applyTheme } from "./client/platform/theme";
@@ -101,4 +102,8 @@ function App() {
     />
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>,
+);

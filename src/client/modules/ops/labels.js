@@ -24,6 +24,8 @@ const labels = {
   Failed: "విఫలం",
   "Storage used": "వాడిన స్థలం",
   Security: "భద్రత",
+  "Last audit check": "చివరి ఆడిట్ తనిఖీ",
+  "Audit record check failed": "ఆడిట్ రికార్డు తనిఖీ విఫలమైంది",
   "Sign-in failures": "విఫలమైన లాగిన్లు",
   Locked: "లాక్ అయినవి",
   "Devices waiting": "పరికరాలు పెండింగ్",

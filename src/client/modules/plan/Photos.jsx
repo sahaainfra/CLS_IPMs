@@ -7,6 +7,7 @@ import { Sheet } from "../../platform/workdesk/RecordFiles";
 import { proofText } from "../../../shared/planPhoto";
 import { day } from "./home/homeConfig";
 import { Pending } from "../bud/common";
+import { todayIST } from "../../../shared/today.js";
 const kinds = ["PROGRESS", "MILESTONE", "DELAY", "QUALITY"];
 export default function Photos({ project, actor, t, retry, refresh }) {
   const [query, set] = useState({}),
@@ -152,9 +153,7 @@ export default function Photos({ project, actor, t, retry, refresh }) {
       )}
       {!list.length && <p>{t("No matching photos")}</p>}
       {[
-        ...new Set(
-          list.map((f) => (f.meta.taken_at || f.received_at).slice(0, 10)),
-        ),
+        ...new Set(list.map((f) => todayIST(f.meta.taken_at || f.received_at))),
       ].map((date) => (
         <section key={date}>
           <h2 className="groupTitle">{day(date)}</h2>

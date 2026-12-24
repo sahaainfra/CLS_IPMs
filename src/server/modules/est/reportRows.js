@@ -10,6 +10,7 @@ import { workflow } from "../../platform/workflow/service.js";
 import { inWords } from "../../../shared/rupees.js";
 import { splitGst } from "../../../shared/gst.js";
 import { wbsRefFor } from "../../../client/modules/est/wbsRef.js";
+import { todayIST } from "../../../shared/today.js";
 
 const identity = (r) => ({
   estimate: r.source_code,
@@ -298,7 +299,7 @@ export function rateImpact(g, analyses, estimates, to) {
 export function takeoffRows(g, from, to) {
   return ["takeoff", "bbs"].flatMap((kind) =>
     sheets(g, kind, {}).rows.flatMap((s) => {
-      const day = s.updated_at.slice(0, 10);
+      const day = todayIST(s.updated_at);
       if (day < from || day > to) return [];
       const map = new Map();
       for (const l of s.lines) {

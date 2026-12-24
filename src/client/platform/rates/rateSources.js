@@ -1,4 +1,5 @@
-export function sourceOf(r = {}, day = new Date().toISOString().slice(0, 10)) {
+import { todayIST } from "../../../shared/today.js";
+export function sourceOf(r = {}, day = todayIST()) {
   const label = r.source || r.basisRef || r.sourceKind || "Typed";
   const kind =
     r.plantId || r.sourceKind === "PLANT" || /plant cost/i.test(label)
