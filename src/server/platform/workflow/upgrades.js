@@ -115,7 +115,13 @@ export function review(deps, a, d) {
       "SELECT 1 FROM wf_authority_limits WHERE company_id=? AND user_id=? AND role=? AND step_up_paise<? AND deleted_at IS NULL",
       c,
       me,
-      task.role,
+      repository(db).actingRole(
+        d,
+        task,
+        instant(deps),
+        me,
+        resolver?.companyWide,
+      ),
       d.amount,
     );
   };

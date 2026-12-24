@@ -95,6 +95,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | hr.document.verify | HRMGR, PAY | Current |
 | hr.employee.create | HRMGR | Current |
 | hr.employee.team.view | HRMGR, PM | Current |
+| hr.joining.create | HRMGR, PAY | Current |
 | hr.employee.view | HRMGR, PAY, DIR | Current |
 | hr.exit.review | PM, ACCMGR, PD | Current |
 | hr.expense.analyse | HRMGR, PAY, DIR | Current |

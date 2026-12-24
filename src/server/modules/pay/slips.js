@@ -3,6 +3,7 @@ import { can } from "../../platform/authz/index.js";
 import { store } from "../updates/store.js";
 import { check } from "../eng/validators.js";
 import { authorize } from "./index.js";
+import { requireApproved, waitingApproval } from "../hr/joining.js";
 
 export function linkedPeople(deps, a) {
   const s = store(deps, a);
@@ -24,7 +25,10 @@ export function myPayslips(deps, a, project, id) {
       (p) => !project || project === "all" || project === p.project_id,
     );
   check(people.length, 403, "No linked employee in this project");
+  if (id)
+    for (const p of people) requireApproved(s, p.project_id, p.code);
   const rows = people
+    .filter((p) => !waitingApproval(s, p.project_id, p.code))
     .flatMap((p) =>
       s
         .all(

@@ -15,6 +15,19 @@ import {
   recordChange,
 } from "./repository.js";
 import { register } from "./register.js";
+import {
+  enter,
+  parsePay,
+  payParts,
+  payRecord,
+  approvalOf,
+  requireOpen,
+  saveJoining,
+  submitPay,
+  changePay,
+} from "./joining.js";
+import { store } from "../updates/store.js";
+import { digest } from "../../platform/auth/crypto.js";
 import { hrHome } from "./home.js";
 import { todayIST } from "../../../shared/today.js";
 
@@ -61,7 +74,7 @@ export function paginate(rows, query, extra) {
 export function readStaff(deps, actor, action, query, id) {
   const worker = ["workers", "worker", "workerOptions"].includes(action);
   const { db } = deps,
-    right = worker ? "hr.worker.view" : action === "options" ? manage : view;
+    right = worker ? "hr.worker.view" : action === "options" ? enter : view;
   guard(deps, actor, right);
   const params = parseQuery({
     ...query,
@@ -73,7 +86,15 @@ export function readStaff(deps, actor, action, query, id) {
   const editable = projects
     .filter((p) => can(actor, manage, { projectId: p.code }))
     .map((p) => p.code);
-  const common = { projects, editable };
+  const entering = projects
+    .filter((p) => can(actor, enter, { projectId: p.code }))
+    .map((p) => p.code);
+  const common = {
+    projects,
+    editable: ["employees", "employee", "options"].includes(action)
+      ? entering
+      : editable,
+  };
   if (worker) {
     common.contractors = projects.flatMap((p) =>
       db
@@ -206,7 +227,10 @@ export function readStaff(deps, actor, action, query, id) {
     check(person, 404, "Employee not found");
     return { data: { rows: history(db, company, person.id) } };
   }
-  if (action === "options") return { data: { ...common, designations } };
+  const components = () =>
+    entering.flatMap((code) => payParts(deps, actor, code));
+  if (action === "options")
+    return { data: { ...common, designations, components: components() } };
   if (["employee", "worker"].includes(action) && id)
     check(valid(id), 422, "Invalid code");
   let rows = projects.flatMap(({ code }) => {
@@ -234,6 +258,9 @@ export function readStaff(deps, actor, action, query, id) {
         if (action === "workforce") delete r.docs;
         return {
           ...r,
+          ...(r.waiting && action === "employees"
+            ? { approval: approvalOf(deps, actor, r.recordId) }
+            : {}),
           canAttach,
           canAddBank:canAttach||(can(actor,"pay.payroll.create",{projectId:code}) && can(actor,"core.file.attach",{projectId:code}) && isEnabled(db,"ff.pay.p0801",deps.config.mode,company)&&isEnabled(db,"ff.core.files",deps.config.mode,company)),
           job: r.trade || r.designation || "Without designation",
@@ -245,7 +272,15 @@ export function readStaff(deps, actor, action, query, id) {
     if (worker && !person && id === "first")
       return { data: { ...common, person: null } };
     check(person, 404, "Employee not found");
-    if (!worker) person.history = history(db, company, person.recordId);
+    if (!worker) {
+      person.history = history(db, company, person.recordId);
+      Object.assign(person, payRecord(deps, actor, person));
+      person.canEdit = person.waiting
+        ? person.canSubmit
+        : editable.includes(person.project);
+      if (person.canSubmit || person.canChangePay)
+        common.components = components();
+    }
     const alerts = db
       .prepare(
         "SELECT document_name AS what,expires_on AS date FROM hr_expiries WHERE company_id=? AND project_id=? AND person_code=? AND deleted_at IS NULL ORDER BY expires_on",
@@ -302,12 +337,31 @@ export function readStaff(deps, actor, action, query, id) {
 }
 
 export function writeStaff(deps, actor, action, body, key, code) {
-  guard(deps, actor, manage);
+  const staff = ["createEmployee", "editEmployee", "changePay"].includes(
+      action,
+    ),
+    right = staff ? enter : manage;
+  guard(deps, actor, right);
   const { db } = deps,
     company = actor.companyId;
+  if (action === "changePay") {
+    check(body, 422, "Project required");
+    scope(db, actor, body.projectId, right);
+    const person = db
+      .prepare(
+        "SELECT * FROM hr_people WHERE company_id=? AND project_id=? AND code=? AND kind='Staff' AND deleted_at IS NULL",
+      )
+      .get(company, body.projectId, code);
+    check(person, 404, "Employee not found");
+    return changePay(deps, actor, person, body, key);
+  }
+  const pay = staff ? parsePay(body?.pay) : null,
+    send = staff && body?.submit === true;
   const input = parseWrite(action, body, key);
+  // A repeated request is recognised without keeping the pay in the record.
+  if (pay || send) input.entry = digest(JSON.stringify([key, pay, send]));
   const { projectId, version } = input;
-  scope(db, actor, projectId, manage);
+  scope(db, actor, projectId, right);
   const worker = action.endsWith("Worker");
   if (worker) {
     guard(deps, actor, "hr.worker.view");
@@ -316,6 +370,7 @@ export function writeStaff(deps, actor, action, body, key, code) {
   const employee = worker || action.endsWith("Employee");
   const base = employee ? "hr_people" : "hr_work",
     extension = employee ? "hr_employee_profiles" : "hr_requisitions";
+  let joining = action === "createEmployee";
   return transaction(db, () => {
     const load = () =>
       db
@@ -439,6 +494,12 @@ export function writeStaff(deps, actor, action, body, key, code) {
       }
     } else if (employee) {
       const { name, designationId, joined } = input;
+      if (before) joining = !!requireOpen(store(deps, actor), id);
+      if (!joining) {
+        guard(deps, actor, manage);
+        scope(db, actor, projectId, manage);
+        check(!pay && !send, 422, "Use a change of pay");
+      }
       check(
         designationId ||
           (before && !before.designation_code) ||
@@ -539,6 +600,11 @@ export function writeStaff(deps, actor, action, body, key, code) {
     }
     recordChange(db, actor, base, id, before);
     if (before) recordChange(db, actor, extension, id, previous);
+    // Every new member of staff waits for management before any pay.
+    if (joining) {
+      const row = saveJoining(deps, actor, { id, project_id: projectId }, pay);
+      if (send) submitPay(deps, actor, row, key + ":joining");
+    }
     return result();
   });
 }

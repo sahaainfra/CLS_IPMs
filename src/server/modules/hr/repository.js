@@ -145,7 +145,9 @@ export function people(db, company, project, includeWorkers, code) {
     .prepare(
       `SELECT p.code AS id,p.id AS recordId,p.name,p.kind,p.project_id AS project,p.designation_code AS designationId,p.trade,p.gang,p.version,
  d.name AS designation,d.grade,d.level,h.joined_on AS joined,p.id_proof,h.address_proof,h.photo,h.bank_account,
- a.present FROM hr_people p
+ a.present,EXISTS(SELECT 1 FROM hr_staff_pay j WHERE j.company_id=p.company_id AND j.person_id=p.id AND j.kind='JOINING' AND j.deleted_at IS NULL)
+ AND NOT EXISTS(SELECT 1 FROM hr_staff_pay j WHERE j.company_id=p.company_id AND j.person_id=p.id AND j.kind='JOINING' AND j.state='APPROVED' AND j.deleted_at IS NULL) AS waiting
+ FROM hr_people p
  LEFT JOIN iam_designations d ON d.company_id=p.company_id AND d.code=p.designation_code AND d.deleted_at IS NULL
  LEFT JOIN hr_employee_profiles h ON h.id=p.id AND h.company_id=p.company_id AND h.deleted_at IS NULL
  LEFT JOIN hr_attendance a ON a.company_id=p.company_id AND a.project_id=p.project_id AND a.person_code=p.code AND a.deleted_at IS NULL
@@ -162,8 +164,9 @@ export function people(db, company, project, includeWorkers, code) {
       code,
       code,
     );
-  return rows.map(({ id_proof, address_proof, photo, bank_account, ...r }) => ({
+  return rows.map(({ id_proof, address_proof, photo, bank_account, waiting, ...r }) => ({
     ...r,
+    ...(waiting ? { waiting: true } : {}),
     docs: {
       "ID proof": id_proof,
       "Address proof": address_proof,

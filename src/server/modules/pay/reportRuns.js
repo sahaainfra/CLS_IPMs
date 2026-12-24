@@ -2,6 +2,8 @@ import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
+import { joiningOf } from "../hr/joining.js";
+import { store } from "../updates/store.js";
 import { stamp, recordChange } from "../hr/repository.js";
 
 export const enabled = ({ db, config }, actor) =>
@@ -98,6 +100,12 @@ export function provisionRun(
           "SELECT 1 FROM hr_people WHERE company_id=? AND project_id=? AND id=? AND deleted_at IS NULL AND (kind='Staff')=?",
         )
         .get(companyId, projectId, personId, Number(kind === "PAY_RUN")),
+    );
+    check(
+      (joiningOf(store(deps, maker), personId)?.state ?? "APPROVED") ===
+        "APPROVED",
+      409,
+      "Waiting for approval",
     );
     check(
       !allocation.length ||

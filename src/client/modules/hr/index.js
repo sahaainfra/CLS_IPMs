@@ -93,7 +93,7 @@ export const hr = [
     id >= 67
       ? casePages[id - 67][2]
       : id === 5
-        ? "hr.employee.create"
+        ? "hr.joining.create"
         : path.startsWith("/labour")
           ? "hr.worker.view"
           : path.startsWith("/att")

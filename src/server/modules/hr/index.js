@@ -11,6 +11,7 @@ import {
   insertRequisition,
 } from "./repository.js";
 import { register } from "./register.js";
+import { joiningResolvers } from "./joining.js";
 import { hrHome, hrHomePath } from "./home.js";
 import { can } from "../../platform/authz/index.js";
 import { writeAudit } from "../../platform/audit/index.js";
@@ -58,6 +59,7 @@ export function withHr(deps) {
     },
     workflowResolvers: {
       ...deps.workflowResolvers,
+      ...joiningResolvers(deps),
       HR_EXIT: {
         chain: "STANDARD_PROJECT",
         canView(actor, id, projectId) {
@@ -502,6 +504,7 @@ export const hr = {
     "hr_work",
     "hr_expiries",
     "hr_employee_profiles",
+    "hr_staff_pay",
     "hr_designation_history",
     "hr_employee_documents",
     "hr_site_fences",

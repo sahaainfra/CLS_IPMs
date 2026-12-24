@@ -50,7 +50,7 @@ export function duties(deps, a, p, id) {
       items.push({
         id: t.id,
         title: d.doc_no,
-        role: t.role,
+        role: repo.actingRole(d, t, instant(deps), id),
         instance: d.id,
         amount: d.amount,
         doc: d,

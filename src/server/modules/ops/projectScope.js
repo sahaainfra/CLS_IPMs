@@ -41,6 +41,7 @@ export const scope = {
   hr_employee_documents: child("hr_people", "employee_id"),
   hr_employee_profiles: child("hr_people"),
   hr_onboarding: child("hr_people"),
+  hr_staff_pay: child("hr_people", "person_id"),
   hr_punch_evidence: child("hr_punches"),
   hr_requisitions: child("hr_work"),
   iam_account_roles: child("iam_project_accounts", "account_id"),
@@ -145,7 +146,7 @@ export const readable = {
     hr_offers hr_wages hr_personnel_entries
     hr_cases hr_requests hr_onboarding hr_staff_documents hr_training_attendance
     hr_candidates hr_covers hr_cover_items hr_employee_documents
-    hr_employee_profiles hr_punch_evidence hr_punch_profiles
+    hr_employee_profiles hr_punch_evidence hr_punch_profiles hr_staff_pay
     core_companies core_migrations core_file_uploads core_number_counters
     core_number_issues core_number_series core_posting_queue core_project_series
     core_record_files core_revision_lines

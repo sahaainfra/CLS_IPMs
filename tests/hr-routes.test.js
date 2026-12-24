@@ -175,9 +175,15 @@ test("staff reads both projects, search, grouping, validation and restricted sco
     { status: 403 },
   );
   const pay = await login("swathi.g");
-  await pay("hr/employees/options", "GET", undefined, 403);
-  await pay("hr/employees", "POST", employee, 403);
-  assert.deepEqual((await pay("hr/employees")).editable, []);
+  // The HR and Payroll Officer enters new staff. HR still owns the rest.
+  assert.equal((await pay("hr/employees/options")).projects.length, 2);
+  await pay("hr/workers", "POST", { projectId }, 403);
+  await pay(
+    "hr/employees/E1001",
+    "PUT",
+    { ...employee, designationId: "SE", version: 1 },
+    403,
+  );
 });
 test("employee number, retry, edit conflict, proof defaults, audit and flag", async () => {
   const call = await login("suresh.k");
