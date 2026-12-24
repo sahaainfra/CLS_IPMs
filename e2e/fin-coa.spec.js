@@ -92,6 +92,7 @@ everySize(
     await form.locator("button").click();
     await expect(answer).toHaveText("ఆగింది: 510001 కి WBS తప్పనిసరి");
     await review(page, w, "coa-telugu", root);
+    await page.unroute("**/api/v1/auth/me");
   },
   420000,
 );
