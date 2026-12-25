@@ -160,7 +160,7 @@ export default function Photos({ project, actor, t, retry, refresh }) {
           <div className={pins ? "stack" : "proofGrid"}>
             {list
               .filter((f) =>
-                (f.meta.taken_at || f.received_at).startsWith(date),
+                todayIST(f.meta.taken_at || f.received_at) === date,
               )
               .map((f) => (
                 <button key={f.id} onClick={() => open(f)}>
