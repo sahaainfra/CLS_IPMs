@@ -968,7 +968,7 @@ export const transferResolver = (deps) => ({
     if (action !== "approve") return;
     const s = store(deps, actor),
       t = s.find("inv_transfers", d.doc_id);
-    if (task.project_id !== t.to_project_id) return;
+    if (task.place !== t.to_project_id) return;
     const g = { deps, actor, s, projectId: t.to_project_id },
       lines = transferLines(s, t.id);
     askLines(

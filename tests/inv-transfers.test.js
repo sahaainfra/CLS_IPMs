@@ -151,6 +151,13 @@ const damaged = (code, name) =>
     itemRow(name).id,
   );
 test("the demo transfer is on the road at the average of its sender", () => {
+  // The receiving Project Manager's approval asked the budget again.
+  assert.equal(
+    row(
+      "SELECT count(*) n FROM core_audit a JOIN iam_users u ON u.id=a.created_by WHERE a.entity='inv_transfer_lines' AND u.login='ramesh.p' AND a.before_json LIKE '%\"gate_result\"%'",
+    ).n,
+    1,
+  );
   const t = sto();
   assert.deepEqual(
     [t.label, t.amountPaise, t.truck.challanNo, t.truck.vehicleNo],
