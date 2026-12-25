@@ -12,6 +12,7 @@
   display: grid;
   gap: var(--section-gap);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  margin-bottom: var(--section-gap);
 }
 .storesHome h2 {
   font-size: var(--section-size);
@@ -70,7 +71,7 @@
   display: flex;
   height: 100%;
 }
-.storesWeek i {
+.storesWeek li > span {
   background: var(--brand-primary);
   display: block;
   width: 100%;
@@ -79,6 +80,7 @@
 @media (min-width: 1024px) {
   .frame .content .storesHome .setupHome > .stats {
     display: grid;
+    grid-auto-flow: row;
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .frame .content .storesHome .setupHome > .stats button {
@@ -86,6 +88,11 @@
     height: auto;
     min-width: 0;
   }
+}
+.frame .content .storesHome .setupHome > .stats button {
+  align-content: start;
+  align-self: stretch;
+  height: auto;
 }
 .storesHome .stats strong.error {
   color: var(--error);

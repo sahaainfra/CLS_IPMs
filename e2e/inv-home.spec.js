@@ -6,10 +6,12 @@ import { usePersonalServer } from "./personal-fixture";
 import { inTelugu, review } from "./fin-review";
 import { storyRows } from "../tests/helpers/storesStory";
 import { withInv } from "../src/server/modules/inv";
+let code;
 // The figures of the day of the demo story, 18 Dec 2026.
 usePersonalServer(
   (deps) => storyRows(withInv(deps)),
   () => Date.parse("2026-12-18T06:00Z"),
+  (m) => (code = m.code),
 );
 const root = ".storesHome";
 everySize(
@@ -64,7 +66,7 @@ everySize(
     await expect(tiles.nth(5)).toHaveText("1");
     await expect(out).not.toContainText("Cement");
     await expect(h.locator(".storesWeek")).toHaveCount(2);
-    await projectSession(page, "mahesh.r");
+    await projectSession(page, "mahesh.r", () => code);
     await page.goto("/#/inv?project=all");
     await page.reload();
     await expect(tiles.nth(7)).toHaveText("1");

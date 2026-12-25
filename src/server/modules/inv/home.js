@@ -309,7 +309,14 @@ function projectData(deps, actor, s, projectId, storeId) {
         due: waiting?.dueBy ?? d.need_by ?? null,
         stepBar: {
           steps,
-          at: d.closed ? 3 : d.state === "DRAFT" ? 0 : waiting ? 2 : 1,
+          at:
+            d.closed || d.state === "DISPATCHED"
+              ? 3
+              : d.state === "DRAFT"
+                ? 0
+                : waiting
+                  ? 2
+                  : 1,
         },
         link: link(g, d.path, d.id),
       };
@@ -491,6 +498,7 @@ export function invHome(
           slow = groups.flatMap((x) => x.slow);
         return {
           extra: {
+            available,
             stores: places.map((x) => ({
               id: x.id,
               code: x.code,

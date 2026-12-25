@@ -277,7 +277,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /proc/opening-orders | proc | ERP-034 | proc.opening.import | ff.proc.p1501 |
 | /proc | proc | ERP-035 | proc.home.view | ff.proc.p1501 |
 | /inv/opening-stock | inv | ERP-049 | inv.opening.import | ff.inv.p1601 |
-| /inventory | inv | 183 | inv.receipt.create | ff.ui.p0307 |
+| /inv (`/inventory` opens it) | inv | ERP-050 | inv.home.view | ff.inv.p1601 |
 | /contracts | ctr | 195 | ctr.contract.create | ff.ui.p0307 |
 | /drawings | engg | 214 | proj.project.view | ff.ui.p0307 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |

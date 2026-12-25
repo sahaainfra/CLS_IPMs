@@ -228,7 +228,7 @@ function Weeks({ chart, t }) {
                       cash(n);
                     return (
                       <li key={chart.weeks[i]} title={words} aria-label={words}>
-                        <i style={{ height: (100 * n) / max + "%" }} />
+                        <span style={{ height: (100 * n) / max + "%" }} />
                       </li>
                     );
                   })}
