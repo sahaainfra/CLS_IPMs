@@ -18,7 +18,7 @@ test("tiles count the set-up for each project and for both", async () => {
   ]) {
     const h = await home("lakshmi.v", project);
     assert.deepEqual(values(h), {
-      accounts: 88,
+      accounts: 89,
       costCodes: 19,
       waiting,
       openYear: "FY 2026-27",

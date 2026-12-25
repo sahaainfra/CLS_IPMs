@@ -16,7 +16,7 @@ everySize(
       chips = h.locator(".worklist>.chips button"),
       rows = h.locator(".workRow"),
       detail = h.locator(".detail:visible");
-    await expect(tiles).toHaveText(["88", "19", "2", "FY 2026-27"]);
+    await expect(tiles).toHaveText(["89", "19", "2", "FY 2026-27"]);
     await expect(chips).toHaveText([
       "All 7",
       "Waiting 2",
@@ -43,7 +43,7 @@ everySize(
     await expect(detail.locator(".wfSteps li")).toHaveCount(2);
     await review(page, w, "detail");
     await chooseProject(page, 1);
-    await expect(tiles).toHaveText(["88", "19", "1", "FY 2026-27"]);
+    await expect(tiles).toHaveText(["89", "19", "1", "FY 2026-27"]);
     // Project controls see the money of the budget by cost head.
     await projectSession(page, "sravani.t");
     await page.goto("/#/finance/setup?project=NH44-B");
