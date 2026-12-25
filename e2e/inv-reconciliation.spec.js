@@ -106,6 +106,17 @@ everySize("Material reconciliation", async (page, w) => {
   await expect(print).not.toContainText("DRAFT");
   await shot("reconciliation-print");
   await print.getByRole("button", { name: "Close" }).click();
+  // The difference goes on as a count, with its item and its quantity filled.
+  if (first) {
+    await cement
+      .getByRole("button", { name: "Start a count adjustment" })
+      .click();
+    await expect(sheet.getByLabel("Store")).toBeVisible();
+    await sheet.getByLabel("Store").selectOption("Lakeview main store");
+    await expect(sheet.getByLabel("Cement OPC 53 grade")).toBeChecked();
+    await sheet.getByRole("button", { name: "Start a count" }).click();
+    await expect(p.getByLabel(/^Counted/)).toHaveValue("93.6");
+  }
   // A Site Engineer reads quantities without a value.
   await open("harish.m", paper);
   await expect(cement).toContainText("318.000 t");

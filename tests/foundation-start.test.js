@@ -151,6 +151,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    8 + // The material reconciliation of the cement and the steel
     33 + // A gate pass and the site transfer of cement, with their approvals, stock, photo, lots and posting
     26 + // The scrap of two slabs, and a count of the yard with its photo, adjustment and approval
     4 + // Four more minimum stock levels
