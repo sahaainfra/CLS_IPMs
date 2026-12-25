@@ -46,14 +46,6 @@ export function expiredLots(s, storeId, itemId, day) {
       words: `${item.name} from week ${weekOf(t.made_on)} is past ${item.days} days: ask Quality to test or write it off. ${quantity(t.quantity_milli)} ${item.unit}`,
     }));
 }
-// What the Damaged bin holds of an item. It has a value but may not go out.
-export const damagedStock = (s, storeId, itemId) =>
-  s.one(
-    "SELECT damaged_milli AS n FROM inv_stock WHERE company_id=? AND store_id=? AND item_id=? AND deleted_at IS NULL",
-    s.c,
-    storeId,
-    itemId,
-  )?.n ?? 0;
 // Why the rest of a received line may not be used, or an empty text.
 export const stopWord = (l) =>
   stoppedQuality.includes(l.quality_state)
@@ -68,13 +60,11 @@ export function stoppedStock(s, storeId, itemId, day) {
   const rows = linesIn(s, storeId, itemId).filter(stopWord),
     old = expiredLots(s, storeId, itemId, day).filter(
       (t) => !rows.some((l) => l.id === t.source_id),
-    ),
-    damaged = damagedStock(s, storeId, itemId);
+    );
   return {
     milli:
       rows.reduce((n, l) => n + leftOf(l), 0) +
-      old.reduce((n, t) => n + t.quantity_milli, 0) +
-      damaged,
+      old.reduce((n, t) => n + t.quantity_milli, 0),
     lots: old.map((t) => t.id),
     words: [
       ...rows.map(
@@ -88,7 +78,6 @@ export function stoppedStock(s, storeId, itemId, day) {
           stopWord(l),
       ),
       ...old.map((t) => t.words),
-      ...(damaged ? ["Damaged bin: " + quantity(damaged)] : []),
     ],
   };
 }

@@ -34,7 +34,7 @@ import {
   returnScope,
 } from "./issueRead.js";
 import { attachPhotos } from "./issues.js";
-import { post, share, stockOf } from "./posting.js";
+import { post, share } from "./posting.js";
 import { nextNumber, quantity } from "./service.js";
 import { giveBackUses } from "./uses.js";
 // Material that comes back to the store. It comes back at the rate it went out,
@@ -217,6 +217,7 @@ function postReturn(g, id) {
           storeId: line.inv_store_id,
           itemId: l.item_id,
           inMilli: l.quantity_milli,
+          damaged: !good,
           valuePaise,
           wbsCode: line.wbs_code,
           budgetLineId: line.budget_line_id,
@@ -225,14 +226,6 @@ function postReturn(g, id) {
       ],
     });
     const uses = giveBackUses(g, line.id, l.quantity_milli, good);
-    if (!good) {
-      const stock = stockOf(s, line.inv_store_id, l.item_id);
-      s.save(
-        "inv_stock",
-        { damaged_milli: stock.damaged_milli + l.quantity_milli },
-        stock,
-      );
-    }
     s.save(
       "inv_return_lines",
       {

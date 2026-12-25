@@ -528,7 +528,16 @@ test("damaged material goes to its bin and is not issued again", () => {
     decide(now, "naresh.p", "INV_RETURN", back.id);
     const done = oneReturn(now, actor("naresh.p"), back.id);
     assert.deepEqual([done.state, done.lines[0].bin], ["POSTED", "Damaged"]);
-    assert.deepEqual(stock("LVR-MS", steel)[0], 11920);
+    // The bin has its own quantity and value. The stock and its rate stay.
+    assert.deepEqual(stock("LVR-MS", steel)[0], 11620);
+    assert.deepEqual(
+      {
+        ...row(
+          "SELECT damaged_milli,damaged_paise FROM inv_stock WHERE damaged_milli>0",
+        ),
+      },
+      { damaged_milli: 300, damaged_paise: 2008500 },
+    );
     assert.equal(
       oneRequisition(now, actor("naresh.p"), "SRQ-0014").lines[0].stock
         .freeMilli,

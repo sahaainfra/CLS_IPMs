@@ -1,3 +1,4 @@
+import { damagedBin } from "../../../shared/stores.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { quantity } from "./service.js";
@@ -25,7 +26,8 @@ export const stockOf = (s, storeId, itemId) =>
 // Posts all lines of one document, or none. A line comes in with its value, or
 // goes out at the average of that moment. What goes back to its vendor goes out
 // at the value it came in with (`returnOf` is its received line). Answers each
-// line's value, its rate and the receipts it came from.
+// line's value, its rate and the receipts it came from. A `damaged` line comes
+// into the Damaged bin and leaves the stock and its average alone.
 export function post(g, { docType, docId, docNo, movedOn, lines }) {
   const { s } = g;
   check(
@@ -45,6 +47,7 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
       "Check store and item",
     );
     check(store.state === "ACTIVE", 422, store.name + " is closed");
+    check(!l.damaged || l.inMilli, 422, "Check the stock document");
     check(
       whole(l.inMilli) !== whole(l.outMilli) &&
         (!l.inMilli ||
@@ -95,14 +98,19 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
           : l.returnOf
             ? Math.min(worth, l.valuePaise)
             : share(worth, out, have),
-      milli = have + (l.inMilli ?? 0) - out,
-      paise = worth + (l.inMilli ? value : -value),
+      sound = l.damaged ? 0 : 1,
+      milli = have + sound * (l.inMilli ?? 0) - out,
+      paise = worth + sound * (l.inMilli ? value : -value),
       moved = l.inMilli ?? out;
     s.save(
       "inv_stock",
       {
         quantity_milli: milli,
         value_paise: paise,
+        ...(l.damaged && {
+          damaged_milli: (old?.damaged_milli ?? 0) + moved,
+          damaged_paise: (old?.damaged_paise ?? 0) + value,
+        }),
         ...(!old && {
           project_id: store.project_id,
           store_id: store.id,
@@ -121,6 +129,7 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
       doc_type: docType,
       doc_id: docId,
       doc_no: docNo,
+      bin: l.damaged ? damagedBin : null,
       line_id: l.lineId,
       in_milli: l.inMilli ?? 0,
       out_milli: out,

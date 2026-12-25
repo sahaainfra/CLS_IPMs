@@ -8,6 +8,8 @@ DROP INDEX IF EXISTS inv_issue_slips_register_idx;
 DROP INDEX IF EXISTS inv_issue_slips_requisition_id_idx;
 ALTER TABLE inv_stock_uses DROP COLUMN returned_milli;
 ALTER TABLE inv_lots DROP COLUMN released_on;
+ALTER TABLE inv_stock_moves DROP COLUMN bin;
+ALTER TABLE inv_stock DROP COLUMN damaged_paise;
 ALTER TABLE inv_stock DROP COLUMN damaged_milli;
 ALTER TABLE inv_return_lines DROP COLUMN bin_id;
 ALTER TABLE inv_return_lines DROP COLUMN reason;

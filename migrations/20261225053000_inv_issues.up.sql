@@ -37,8 +37,11 @@ CREATE INDEX IF NOT EXISTS inv_returns_acknowledged_by_idx ON inv_returns(acknow
 ALTER TABLE inv_return_lines ADD COLUMN reason TEXT;
 ALTER TABLE inv_return_lines ADD COLUMN bin_id TEXT REFERENCES inv_bins(id);
 CREATE INDEX IF NOT EXISTS inv_return_lines_bin_id_idx ON inv_return_lines(bin_id);
--- What lies in the Damaged bin is stock with a value that may not go out.
+-- What lies in the Damaged bin has a quantity and a value of its own, apart from
+-- the stock that can go out. Its moves carry the word of the bin.
 ALTER TABLE inv_stock ADD COLUMN damaged_milli INTEGER NOT NULL DEFAULT 0 CHECK(damaged_milli>=0);
+ALTER TABLE inv_stock ADD COLUMN damaged_paise INTEGER NOT NULL DEFAULT 0 CHECK(damaged_paise>=0);
+ALTER TABLE inv_stock_moves ADD COLUMN bin TEXT;
 -- Quality tested an old lot again and lets it go out after its shelf life.
 ALTER TABLE inv_lots ADD COLUMN released_on TEXT;
 -- What came back to a receipt or a lot that an issue had used.

@@ -328,7 +328,7 @@ function projectData(deps, actor, s, projectId, storeId) {
     });
   const stock = read(
     g,
-    "SELECT store_id,value_paise FROM inv_stock WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+    "SELECT store_id,value_paise+damaged_paise AS value_paise FROM inv_stock WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
   ).filter((r) => !storeId || r.store_id === storeId);
   const awaited = read(
     g,
