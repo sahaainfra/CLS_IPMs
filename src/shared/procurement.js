@@ -99,3 +99,21 @@ export function gateWords(
       : cash(answer.balance - paise);
   return `${answer.result} · ${left} left in ${rev}`;
 }
+// Approved vendors, requests for quotation and the vendors' quotations.
+export const vendorsPath = "/proc/vendors-by-category",
+  rfqsPath = "/proc/rfqs",
+  rfqView = "proc.rfq.view",
+  rfqCreate = "proc.rfq.create",
+  quoteEnter = "proc.quote.enter",
+  vendorListEdit = "proc.vendorlist.edit",
+  rfqFlag = "ff.proc.p1503",
+  // Material above this amount at budget rate needs three vendors or a reason.
+  threeVendorsAbovePaise = 50000000;
+export const vendorStates = {
+  APPROVED: "Approved",
+  ON_HOLD: "On hold",
+  EXPIRED: "Expired",
+};
+export const rfqStates = { DRAFT: "Draft", SENT: "Sent", CLOSED: "Closed" };
+export const landedRate = (l) =>
+  l.ratePaise + (l.freightPaise || 0) + (l.otherPaise || 0);

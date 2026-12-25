@@ -1,0 +1,11 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/proc/vendors-by-category','/proc/rfqs');
+DROP INDEX IF EXISTS proc_quotes_one;
+ALTER TABLE proc_quotes DROP COLUMN credit_days;
+DROP INDEX IF EXISTS proc_indent_lines_rfq;
+ALTER TABLE proc_indent_lines DROP COLUMN rfq_line_id;
+ALTER TABLE proc_rfqs DROP COLUMN closed_on;
+ALTER TABLE proc_rfqs DROP COLUMN sent_on;
+ALTER TABLE proc_rfqs DROP COLUMN few_reason;
+ALTER TABLE proc_rfqs DROP COLUMN terms;
+DROP INDEX IF EXISTS proc_vendor_categories_term;
+ALTER TABLE proc_vendor_categories DROP COLUMN payment_term_id;
