@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { toPdf } from "../toPdf.js";
 import { signOff } from "../signOff.js";
-import { layout } from "../toPdf.js";
 import { sample } from "../reportDocument.js";
 import { toXlsx } from "../toXlsx.js";
 import { projects, people } from "../../../../../seeds/demo/catalog.js";
@@ -14,15 +15,6 @@ test("only approved history supplies names", () => {
   assert.equal(result[1].name, "Reviewer");
   assert.equal(result[2].name, "");
   assert.equal(result[2].designation, "Project Director");
-});
-test("PDF page numbers and reserved sign-off area", () => {
-  assert.equal(layout(doc).length, 1);
-  const pages = layout({ ...doc, rows: Array(48).fill({}) });
-  assert.equal(pages.length, 4);
-  pages.forEach((p, i) => {
-    assert.equal(p.footer, "Page " + (i + 1) + " of 4");
-    assert.equal(p.last, i === 3);
-  });
 });
 test("Excel ZIP, numeric values and project totals", async () => {
   const input = Buffer.from(await toXlsx(doc).arrayBuffer());
@@ -66,17 +58,27 @@ test("protocol sign-off preserves both reviewers and the original maker", async 
   assert.equal(rows[0].designation, "Engineer");
   assert.ok(rows.every((r) => r.at.includes("2026")));
 });
+const latin = (weight) =>
+  readFileSync(
+    `node_modules/@fontsource/noto-sans-telugu/files/noto-sans-telugu-latin-${weight}-normal.woff`,
+  );
+const fonts = [
+  latin(400),
+  ...["telugu", "devanagari"].map((script) =>
+    readFileSync(new URL("../fonts/" + script + ".ttf", import.meta.url)),
+  ),
+  latin(700),
+];
+test("PDF page count and room for the sign-off", async () => {
+  assert.equal((await toPdf(doc, fonts)).pageCount, 1);
+  const long = await toPdf(
+    { ...doc, rows: Array(48).fill(doc.rows[0]) },
+    fonts,
+  );
+  assert.equal(long.pageCount, 3);
+  assert.deepEqual(long.faults, []);
+});
 test("rendered PDF repeats headings and keeps signatures on the final page", async () => {
-  const { readFileSync } = await import("node:fs");
-  const { toPdf } = await import("../toPdf.js");
-  const fonts = [
-    readFileSync(
-      "node_modules/@fontsource/noto-sans-telugu/files/noto-sans-telugu-latin-400-normal.woff",
-    ),
-    ...["telugu", "devanagari"].map((script) =>
-      readFileSync(new URL("../fonts/" + script + ".ttf", import.meta.url)),
-    ),
-  ];
   const input = Buffer.from(
     await (
       await toPdf(
@@ -95,15 +97,19 @@ test("rendered PDF repeats headings and keeps signatures on the final page", asy
   })
     .split("\f")
     .filter((s) => s.trim());
-  assert.equal(pages.length, 4);
+  assert.equal(pages.length, 3);
   pages.forEach((page, i) => {
-    assert.ok(page.includes("Page " + (i + 1) + " of 4"));
+    assert.ok(page.includes("Page " + (i + 1) + " of 3"));
     assert.ok(
       page.includes("NOT APPROVED") &&
         page.includes("Contract") &&
         page.includes("CLS Infra"),
     );
-    assert.ok(page.includes("హైదరాబాద్") && page.includes("हैदराबाद"));
-    assert.equal(page.includes("Authorised by"), i === 3);
+    // The address stands on the first page. The next pages carry the company and the title.
+    assert.equal(
+      page.includes("హైదరాబాద్") && page.includes("हैदराबाद"),
+      i === 0,
+    );
+    assert.equal(page.includes("Authorised by"), i === 2);
   });
 });

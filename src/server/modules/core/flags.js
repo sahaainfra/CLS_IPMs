@@ -5,6 +5,7 @@ export const flags = [
   "ff.plan.p1304",
   "ff.plan.p1305",
   "ff.plan.p1301",
+  "ff.core.print_documents",
   "ff.proc.p1501",
   "ff.proc.p1502",
   "ff.proc.p1503",

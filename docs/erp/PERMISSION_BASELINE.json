@@ -323,6 +323,8 @@
   ],
   "core.company_holiday.declare": ["HRMGR"],
   "core.theme.edit": ["ITADM", "ITADMIN", "SYSADM"],
+  "core.formats.view": ["SYSADM", "DIR", "PROCMGR", "COMMGR", "ACCMGR", "HRMGR"],
+  "core.formats.edit": ["SYSADM"],
   "core.settings.view": [
     "SYSADM",
     "DIR"
