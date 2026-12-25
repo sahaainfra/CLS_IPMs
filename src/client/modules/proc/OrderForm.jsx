@@ -28,12 +28,27 @@ const saved = (l) => ({
     quantity: plain(s.quantityMilli, 1000),
   })),
 });
+// Material that is here already fills in its own order.
+const arrived = (l, data) => {
+  const item = data.items.find(
+    (i) => i.itemCode === l.itemCode && i.wbsCode === l.wbsCode,
+  );
+  return {
+    ...blank(),
+    item: item?.key ?? "",
+    gstCode: item?.gstCode ?? "",
+    quantity: plain(l.quantityMilli, 1000),
+    rate: plain(l.ratePaise, 100),
+    schedule: [{ dueOn: data.today, quantity: plain(l.quantityMilli, 1000) }],
+  };
+};
 // A new order without a statement, or the change of a draft (`order`). `amend`
 // holds the lines in force of an order that is amended: they stay in the form.
 export function OrderForm({
   data,
   order = undefined,
   amend = undefined,
+  receipt = undefined,
   choose = undefined,
   busy,
   refused,
@@ -42,10 +57,18 @@ export function OrderForm({
   t,
 }) {
   const phone = usePhone(),
-    [vendor, pick] = useState(""),
-    [term, setTerm] = useState(order?.paymentTerm?.id ?? ""),
+    [vendor, pick] = useState(receipt?.vendorId ?? ""),
+    [term, setTerm] = useState(
+      order?.paymentTerm?.id ??
+        data.vendors?.find((v) => v.id === receipt?.vendorId)?.termId ??
+        "",
+    ),
     [basis, setBasis] = useState(order?.priceBasis ?? "DELIVERED"),
-    [lines, setLines] = useState(() => order?.lines.map(saved) ?? [blank()]);
+    [lines, setLines] = useState(
+      () =>
+        order?.lines.map(saved) ??
+        (receipt ? receipt.lines.map((l) => arrived(l, data)) : [blank()]),
+    );
   const set = (key, next) =>
       setLines((all) =>
         all.map((l) => (l.key === key ? { ...l, ...next } : l)),
@@ -83,6 +106,7 @@ export function OrderForm({
     const f = Object.fromEntries(new FormData(e.currentTarget));
     save({
       ...(order ? {} : { vendorId: vendor }),
+      ...(receipt && { forReceipts: receipt.lines.map((l) => l.id) }),
       reason: f.reason,
       paymentTermId: term,
       priceBasis: basis,
@@ -184,7 +208,7 @@ export function OrderForm({
               required
               minLength={10}
               maxLength={500}
-              defaultValue={order?.reason ?? ""}
+              defaultValue={order?.reason ?? receipt?.why ?? ""}
             />
           </label>
         )}

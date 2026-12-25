@@ -29,6 +29,7 @@ import {
   candidates,
   closeGrn,
   giveFacts,
+  missingFacts,
   linkOrder,
   listNoPo,
   returnGrn,
@@ -157,6 +158,12 @@ export const invRoutes = [
     "/inv/no-po",
     grnView,
     (deps, req) => listNoPo(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/grns/:id/missing",
+    grnView,
+    (deps, req) => missingFacts(deps, req.actor, req.params.id),
   ],
   [
     "patch",

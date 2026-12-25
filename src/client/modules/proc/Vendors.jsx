@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { vendorsPath } from "../../../shared/procurement";
 import { useServerData } from "../../platform/shell/useNavigation";
+import { DeliveryRecord } from "./DeliveryRecord";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { fullDate } from "../fin/words";
 import { Shell, tones, useSend } from "./parts";
@@ -109,6 +110,7 @@ function Category({ data, category, phone, t, done }) {
                 {words(v)}
               </div>
               {v.hold && <small>{t(v.hold)}</small>}
+              <DeliveryRecord vendorId={v.id} t={t} />
               <div>
                 <small>
                   {t("Valid to")} {v.validTo ? fullDate(v.validTo) : "—"} ·{" "}
@@ -140,6 +142,7 @@ function Category({ data, category, phone, t, done }) {
                   <th scope="row">
                     {v.name}
                     {v.hold && <small>{t(v.hold)}</small>}
+                    <DeliveryRecord vendorId={v.id} t={t} />
                   </th>
                   <td>{words(v)}</td>
                   <td className="procDate">

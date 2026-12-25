@@ -428,6 +428,7 @@ export function oneComparison(deps, actor, id) {
           return {
             quoteLineId: l.id,
             vendor: vendor.name,
+            vendorId: vendor.id,
             ratePaise: l.rate_paise,
             freightPaise: l.freight_paise,
             otherPaise: l.other_paise,

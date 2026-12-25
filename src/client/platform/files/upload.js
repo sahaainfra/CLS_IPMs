@@ -44,6 +44,24 @@ export async function sendFile(item) {
       : {};
     return api(path, { method, key, owner, body: { ...body, ...attached } });
   }
+  if (item.grn) {
+    // The receipt, its photos, then the posting. What the server refuses to
+    // post stays there as a draft with the reason.
+    const { key, owner, grn: { body, photos, post, projectId } } = item;
+    const made = await api("inv/grns", { method: "POST", key, owner, body });
+    for (const [purpose, { file, facts }] of Object.entries(photos)) {
+      const step = key + "-" + purpose,
+        { id } = await sendFile({ file, facts: { ...facts, projectId, purpose }, key: step, owner });
+      await api("inv/grns/" + made.id + "/files", { method: "POST", key: step, owner, body: { purpose, fileId: id } });
+    }
+    if (!post) return made;
+    try {
+      return await api("inv/grns/" + made.id + "/post", { method: "POST", key: key + "-post", owner, body: {} });
+    } catch (e) {
+      if (e.status && e.status < 500 && e.status !== 401) return { ...made, refused: e.message };
+      throw e;
+    }
+  }
   if (item.rmc) {
     const {key,owner,rmc:{path,method,body,photos}}=item;
     const values={...body};

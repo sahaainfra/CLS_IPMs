@@ -235,8 +235,7 @@ export function noOrderStart(
 ) {
   const { project } = chooseProject(deps, actor, projectId, grnCreate),
     g = invScope(deps, actor, project, grnCreate, flag),
-    { s } = g,
-    { lines } = budgetInForce(g);
+    { s } = g;
   const orders = s
     .all(
       `SELECT o.id,o.reference,o.state,o.vendor_id,p.name AS vendor,l.id AS line_id,l.item_id,l.unit,i.code,i.name AS item,l.quantity_milli-l.received_milli AS open_milli,
@@ -250,16 +249,16 @@ export function noOrderStart(
     )
     .filter(
       (o) =>
-        (item || vendorId) &&
-        (!item || o.code === item) &&
-        (!vendorId || o.vendor_id === vendorId || !!item),
+        (item && o.code === item) || (vendorId && o.vendor_id === vendorId),
     )
     .sort(
       (a, b) =>
+        Number(b.code === item) - Number(a.code === item) ||
         Number(b.vendor_id === vendorId) - Number(a.vendor_id === vendorId),
     )
     .map((o) => ({
       orderId: o.id,
+      orderLineId: o.line_id,
       reference: o.reference,
       approved: approvedOrder.includes(o.state),
       vendor: o.vendor,
@@ -270,12 +269,16 @@ export function noOrderStart(
       openMilli: o.open_milli,
       scheduleId: o.schedule_id,
     }));
+  return { project, orders, ...choices(g) };
+}
+// The suppliers, items, works and people a receipt can name.
+export function choices(g) {
+  const { s, projectId: project } = g,
+    { lines } = budgetInForce(g);
   return {
-    project,
-    orders,
     vendors: [
       ...new Map(
-        vendorRows(s, today(deps)).map((v) => [
+        vendorRows(s, today(g.deps)).map((v) => [
           v.id,
           { id: v.id, name: v.name, hold: v.hold },
         ]),
@@ -1427,6 +1430,14 @@ export function oneGrn(deps, actor, id) {
         qualityBy: l.quality_by ? s.person(l.quality_by)?.name : null,
         qualityOn: l.quality_on,
         stopped: grn.state === "POSTED" ? stop : "",
+        // What waits for its order.
+        openMilli:
+          grn.kind === "AWAITED"
+            ? l.accepted_milli -
+              l.linked_milli -
+              l.returned_milli -
+              l.closed_milli
+            : 0,
         usedMilli: l.used_milli,
         leftMilli: leftOf(l),
         usedIn: l.used_milli ? usedBy(s, l.id) : [],

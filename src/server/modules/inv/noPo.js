@@ -27,6 +27,7 @@ import {
   grnScope,
   itemOf,
   linesOf,
+  choices,
   oneGrn,
   photoCount,
   placeOf,
@@ -309,7 +310,7 @@ const plannedOf = (s, orderId) =>
 export function receiptsFor(g, order) {
   return g.s
     .all(
-      `SELECT l.*,d.reference,d.created_by AS receiver,i.name AS item FROM inv_grn_lines l JOIN inv_grns d ON d.id=l.grn_id JOIN mdm_items i ON i.id=l.item_id
+      `SELECT l.*,d.reference,d.created_by AS receiver,i.name AS item,i.code AS item_code FROM inv_grn_lines l JOIN inv_grns d ON d.id=l.grn_id JOIN mdm_items i ON i.id=l.item_id
        WHERE l.company_id=? AND d.project_id=? AND d.vendor_id=? AND d.kind='AWAITED' AND d.state='POSTED' AND d.settled_on IS NULL AND l.deleted_at IS NULL AND d.deleted_at IS NULL
        AND EXISTS (SELECT 1 FROM proc_order_lines x WHERE x.order_id=? AND x.item_id=l.item_id AND x.deleted_at IS NULL)
        AND NOT EXISTS (SELECT 1 FROM inv_grn_order_links k WHERE k.grn_line_id=l.id AND k.state='PLANNED' AND k.deleted_at IS NULL) ORDER BY d.reference`,
@@ -324,6 +325,7 @@ export function receiptsFor(g, order) {
       lineId: l.id,
       reference: l.reference,
       item: l.item,
+      itemCode: l.item_code,
       unit: l.unit,
       openMilli: openMilli(l),
     }));
@@ -639,6 +641,25 @@ export function reverseLink(deps, actor, id, b) {
 // ---------- what is still to be given ----------
 // The supplier, the item code, the work, who ordered it and a better expected
 // rate. None of them changes a quantity.
+// What the person whose step it is can still give, with the lists to choose from.
+export function missingFacts(deps, actor, id) {
+  const { g, grn } = grnScope(deps, actor, id),
+    buyer = can(actor, grnLink, { projectId: g.projectId }),
+    pm = holds(g, "PM");
+  check(buyer || pm, 403, "Stores access denied");
+  const { vendors, items, works, people } = choices(g);
+  return {
+    works,
+    ...(pm && { people }),
+    ...(buyer && {
+      rates: true,
+      ...(!grn.vendor_id && { vendors }),
+      ...(grn.state !== "POSTED" && {
+        items: items.map(({ code, name }) => ({ code, name })),
+      }),
+    }),
+  };
+}
 export function giveFacts(deps, actor, id, b) {
   const { g, grn } = grnScope(deps, actor, id),
     { s } = g,
