@@ -109,7 +109,7 @@ function current() {
   return {
     ...route,
     path:
-      { "/company": "/core/home", "/users": "/iam/home", "/finance": "/finance/setup", "/procurement": "/proc" }[route.path] ||
+      { "/company": "/core/home", "/users": "/iam/home", "/finance": "/finance/setup", "/procurement": "/proc", "/inventory": "/inv" }[route.path] ||
       route.path,
     tab: params.get("tab"),
     listParams: Object.fromEntries(["search","page","sort","from","to","category","itemType","status","by","plantId","period"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),

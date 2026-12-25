@@ -7,6 +7,7 @@ import { files } from "../core/files/service.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { orderView } from "../../../shared/procurement.js";
+import { invNeeds } from "../inv/home.js";
 import { procNeeds, spendThisMonth } from "../proc/home.js";
 
 function approval(row) {
@@ -170,7 +171,10 @@ export function uiHome(deps) {
                 stepBar: { steps: ["Open", "Done"], at: completed_at ? 1 : 0 },
               });
             }
-            for (const item of procNeeds(deps, actor, code))
+            for (const item of [
+              ...procNeeds(deps, actor, code),
+              ...invNeeds(deps, actor, code),
+            ])
               work.push({
                 ...item,
                 done: false,

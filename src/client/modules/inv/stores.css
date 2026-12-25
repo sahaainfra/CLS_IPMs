@@ -8,3 +8,85 @@
   font-size: var(--section-size);
   margin: 0;
 }
+.storesLead {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+}
+.storesHome h2 {
+  font-size: var(--section-size);
+  margin: 0;
+}
+.storesLead ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.storesLead li {
+  align-items: center;
+  border-top: 1px solid var(--edge);
+  column-gap: var(--section-gap);
+  display: flex;
+  padding-block: 6px;
+}
+.storesLead li:first-child {
+  border-top: 0;
+}
+.storesLead li > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.storesLead small {
+  display: block;
+}
+.storesWeeks {
+  display: grid;
+  gap: var(--section-gap);
+}
+.storesWeek {
+  align-items: end;
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: minmax(0, 1fr) 120px;
+  padding-block: 4px;
+}
+.storesWeek b {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.storesWeek ol {
+  align-items: end;
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(6, 1fr);
+  height: 36px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.storesWeek li {
+  align-items: end;
+  background: var(--brand-primary-tint);
+  display: flex;
+  height: 100%;
+}
+.storesWeek i {
+  background: var(--brand-primary);
+  display: block;
+  width: 100%;
+}
+/* The figures in two rows of five. */
+@media (min-width: 1024px) {
+  .frame .content .storesHome .setupHome > .stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .frame .content .storesHome .setupHome > .stats button {
+    align-content: start;
+    height: auto;
+    min-width: 0;
+  }
+}
+.storesHome .stats strong.error {
+  color: var(--error);
+}

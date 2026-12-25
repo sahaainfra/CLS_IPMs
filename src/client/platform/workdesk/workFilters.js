@@ -1,11 +1,21 @@
 export const chips = ["All", "Late", "Waiting", "Done"];
-// Chips of the finance set-up and of Procurement, beside the usual ones.
-const more = ["Sent back", "Withdrawn", "Blocked", "Waiting with me"];
+// Chips of the finance set-up, Procurement and Stores, beside the usual ones.
+const more = [
+  "Sent back",
+  "Withdrawn",
+  "Blocked",
+  "Waiting with me",
+  "Today",
+  "Waiting for photo",
+  "In transit",
+];
 export const allowed = (entry, access) =>
   (!entry.permission || access.includes(entry.permission)) &&
   (!entry.flag || access.includes(entry.flag));
 export const filterRows = (rows, chip) =>
-  rows.filter((row) => chip === "All" || row.status === chip);
+  rows.filter(
+    (row) => chip === "All" || row.status === chip || row.chips?.includes(chip),
+  );
 export const counts = (rows) =>
   Object.fromEntries(
     chips.map((chip) => [chip, filterRows(rows, chip).length]),

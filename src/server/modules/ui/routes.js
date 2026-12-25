@@ -1,4 +1,5 @@
 import {procHome} from "../proc/home.js";
+import {invHome} from "../inv/home.js";
 import {financeHome} from "../fin/home.js";
 import {planHome} from "../plan/home.js";
 import {setupPath} from "../../../shared/finance.js";
@@ -37,6 +38,7 @@ export function mountHome(api, deps, prefix) {
           ["/proj/home","proj",(d,a,p)=>projectHome(d,a,p,true)],
           ["/bud/home","bud",(d,a,p)=>budgetHome(d,a,p,true)],
           ["/proc","proc",(d,a,p)=>procHome(d,a,p,true)],
+          ["/inv","inv",(d,a,p)=>invHome(d,a,{projectId:p},true)],
           [setupPath,"fin",(d,a,p)=>financeHome(d,a,p,true)],
           ["/plan/home", "plan", (d, a, p) => planHome(d, a, p, true)],
           ["/est/home","est",(d,a,p)=>estHome(d,a,p,true)],
