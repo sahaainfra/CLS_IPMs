@@ -324,6 +324,12 @@ function mustPass(g, indent) {
   check(sum(lines) > 0, 422, "Enter the rate");
   return lines;
 }
+// A draft that Stores asked for and the buyer does not need.
+export function dropDraft(deps, actor, id) {
+  const { g, indent } = making(deps, actor, id);
+  check(indent.state === "DRAFT", 409, "This indent is raised already");
+  g.s.save("proc_indents", { state: "WITHDRAWN" }, indent);
+}
 export function submitIndent(deps, actor, id, key) {
   const { g, indent } = making(deps, actor, id),
     lines = mustPass(g, indent),
@@ -477,7 +483,7 @@ export function oneIndent(deps, actor, id) {
     version: indent.version,
     canEdit: edit,
     canSubmit: edit && lines.every((l) => l.item_id && !stopped(l)),
-    sent: indent.state !== "DRAFT",
+    sent: !!protocolOf(g, indentType, indent),
     lines: lines.map((l) => {
       const item = l.item_id && g.s.find("mdm_items", l.item_id),
         request = requestOf(g, l),

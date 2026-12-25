@@ -11,6 +11,7 @@ import { isEnabled } from "../core/flags.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { apart, linksOf, openMilli, openReceipts } from "./noPo.js";
 import { itemOf, linesOf, linkOf, newItemsOf, vendorName } from "./grns.js";
+import { suggestNightly } from "./reorder.js";
 import { quantity } from "./service.js";
 // The reminder of material that came before its order: at once to three people,
 // then every working day to the one whose step it is.
@@ -135,11 +136,22 @@ export function remindNoPo(deps, actor) {
     });
   }
 }
+// The night's look at what runs out, once for each day and company.
+const lookedAt = new Map();
+function nightly(deps, actor) {
+  const day = today(deps);
+  if (lookedAt.get(actor.companyId) === day) return;
+  suggestNightly(deps, actor);
+  lookedAt.set(actor.companyId, day);
+}
 export function scheduledInv(deps) {
   for (const { id: companyId } of deps.db
     .prepare("SELECT id FROM core_companies WHERE deleted_at IS NULL")
-    .all())
-    remindNoPo(deps, { companyId, userId: "scheduler" });
+    .all()) {
+    const actor = { companyId, userId: "scheduler" };
+    remindNoPo(deps, actor);
+    nightly(deps, actor);
+  }
 }
 // The open reminders of one person in one project: one line, however many
 // receipts. The server closes it when the order is linked.

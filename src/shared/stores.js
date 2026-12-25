@@ -299,3 +299,42 @@ export const gatepassStates = {
   OUT: "Out",
   CLOSED: "Back",
 };
+
+// Stock, the item card and reorder (ERP-055).
+export const stockFlag = "ff.inv.p1606",
+  stockPath = "/inv/stock",
+  itemsPath = "/inv/items",
+  reorderEdit = "inv.reorder.edit",
+  reorderType = "INV_REORDER",
+  // A store and item without a movement for this long gets a word.
+  quietDays = 60,
+  labelEntity = "inv_items";
+export const reorderStates = {
+  SUBMITTED: "Waiting for approval",
+  RETURNED: "Sent back",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  APPROVED: "In force",
+  REPLACED: "Replaced",
+};
+// The word of an item in a store, the most urgent first.
+export const stockWords = {
+  EXPIRED: "Past shelf life",
+  RESERVED: "All reserved",
+  RUNS_OUT: "Runs out before the next receipt",
+  LOW: "Below minimum",
+  USE_FIRST: "Use first",
+  QUIET: "No movement 60 days",
+  OK: "OK",
+};
+// An item in one store, as its card, its row and its printed label name it.
+export const placeKey = (storeId, itemId) => storeId + "~" + itemId;
+export const placeParts = (key) => {
+  const at = String(key ?? "").indexOf("~");
+  return at < 1 ? null : [key.slice(0, at), key.slice(at + 1)];
+};
+// What a scanned label says, or null for any other code.
+export const readLabel = (code) =>
+  code.startsWith(labelEntity + ":")
+    ? placeParts(code.slice(labelEntity.length + 1))
+    : null;

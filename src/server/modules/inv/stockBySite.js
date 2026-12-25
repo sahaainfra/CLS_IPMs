@@ -89,7 +89,8 @@ export function stockCell(s, storeId, itemId, day) {
     damagedMilli: k?.damaged_milli ?? 0,
     valuePaise: k?.value_paise ?? 0,
     ratePaise: averageRate(k?.value_paise ?? 0, free.stockMilli),
-    days: used ? Math.floor((free.stockMilli * spareDays) / used) : null,
+    usedMilli: used,
+    days: used ? Math.round((free.freeMilli * spareDays) / used) : null,
     spareMilli: Math.max(0, free.freeMilli - used - asked),
   };
 }

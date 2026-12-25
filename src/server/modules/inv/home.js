@@ -18,16 +18,20 @@ import {
   reorderPath,
   requisitionsPath,
   slowDays,
+  stockFlag,
   storesHome,
   storesReport,
   transfersPath,
 } from "../../../shared/stores.js";
+import { indentsPath } from "../../../shared/procurement.js";
 import { ledger } from "../bud/ledger.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { offset, store, today } from "../updates/store.js";
+import { incoming, levels, moving } from "./coming.js";
 import { latePasses } from "./gatePasses.js";
 import { noPoNeeds } from "./reminders.js";
+import { draftNeeds, runningOut } from "./reorder.js";
 import { lateReservations } from "./requisitions.js";
 import { quantity } from "./service.js";
 import { storesOf } from "./stores.js";
@@ -44,101 +48,6 @@ const link = (g, path, id = "") =>
   path + "?" + new URLSearchParams({ project: g.projectId, ...(id && { id }) });
 const dayOf = (instant) =>
   new Date(Date.parse(instant) + 19800000).toISOString().slice(0, 10);
-// Material of approved orders still to come. What the vendor says he brought
-// stays here until Stores has received it. An item that is kept in other
-// stores only does not belong to the chosen store.
-export const incoming = (g) =>
-  read(
-    g,
-    `SELECT s.id,s.due_on,s.quantity_milli-s.received_milli AS milli,l.item_id,l.unit,i.name AS item,
-     o.id AS order_id,o.reference,p.name AS vendor FROM proc_order_schedules s
-     JOIN proc_order_lines l ON l.id=s.order_line_id JOIN proc_orders o ON o.id=l.order_id
-     JOIN mdm_catalog p ON p.id=o.vendor_id JOIN mdm_items i ON i.id=l.item_id
-     WHERE s.company_id=? AND s.project_id=? AND s.deleted_at IS NULL AND l.deleted_at IS NULL AND o.deleted_at IS NULL
-     AND o.type IN ('PO','OPENING') AND o.state IN ('APPROVED','ISSUED') AND s.state IN ('OPEN','PART') AND s.quantity_milli>s.received_milli+s.short_milli
-     ORDER BY s.due_on,o.reference`,
-  ).filter(
-    (d) =>
-      !g.storeId ||
-      g.homes.get(d.item_id)?.has(g.storeId) ||
-      !g.homes.has(d.item_id),
-  );
-// Transfers on the road, from or to this project.
-const moving = (g) =>
-  g.s
-    .all(
-      `SELECT l.id AS line_id,l.item_id,l.to_item_id,l.unit,l.dispatched_milli-l.received_milli-l.damaged_milli AS milli,t.*,
-       i.name AS item,a.name AS from_store,b.name AS to_store FROM inv_transfer_lines l JOIN inv_transfers t ON t.id=l.transfer_id
-       JOIN mdm_items i ON i.id=l.item_id JOIN inv_stores a ON a.id=t.from_store_id JOIN inv_stores b ON b.id=t.to_store_id
-       WHERE t.company_id=? AND (t.project_id=? OR t.to_project_id=?) AND t.state='DISPATCHED' AND t.deleted_at IS NULL AND l.deleted_at IS NULL
-       ORDER BY t.reference,l.position`,
-      g.s.c,
-      g.projectId,
-      g.projectId,
-    )
-    .filter(
-      (t) =>
-        t.milli > 0 &&
-        (!g.storeId || [t.from_store_id, t.to_store_id].includes(g.storeId)),
-    );
-const levels = (g) =>
-  read(
-    g,
-    `SELECT l.*,i.name AS item,coalesce(p.stock_unit,p.unit) AS unit,s.name AS store,coalesce(k.quantity_milli,0) AS stock_milli
-     FROM inv_reorder_levels l JOIN mdm_items i ON i.id=l.item_id JOIN mdm_item_profiles p ON p.id=i.id JOIN inv_stores s ON s.id=l.store_id
-     LEFT JOIN inv_stock k ON k.store_id=l.store_id AND k.item_id=l.item_id AND k.deleted_at IS NULL
-     WHERE l.company_id=? AND l.project_id=? AND l.state='APPROVED' AND l.deleted_at IS NULL ORDER BY s.code,i.name`,
-  ).filter((r) => !g.storeId || r.store_id === g.storeId);
-// What runs out before new material can come: the stock lasts less days than
-// the item takes to arrive, at the use of the last 14 full days.
-export function runningOut(g, { due, transit }) {
-  const day = today(g.deps),
-    used = new Map(
-      read(
-        g,
-        "SELECT store_id||'|'||item_id AS k,sum(out_milli) AS n FROM inv_stock_moves WHERE company_id=? AND project_id=? AND doc_type='INV_ISSUE' AND moved_on BETWEEN ? AND ? GROUP BY k",
-        offset(day, -14),
-        offset(day, -1),
-      ).map((r) => [r.k, r.n]),
-    );
-  return levels(g).flatMap((l) => {
-    const fortnight = used.get(l.store_id + "|" + l.item_id);
-    if (!fortnight || l.lead_days == null) return [];
-    const days = (milli) => (milli * 14) / fortnight;
-    if (days(l.stock_milli) >= l.lead_days) return [];
-    const coming = transit.filter(
-        (t) =>
-          t.to_store_id === l.store_id &&
-          (t.to_item_id ?? t.item_id) === l.item_id,
-      ),
-      orders = due.filter((d) => d.item_id === l.item_id && d.due_on >= day),
-      lasts = days(l.stock_milli + sum(coming, "milli"));
-    return {
-      id: l.id,
-      project: g.projectId,
-      storeId: l.store_id,
-      store: l.store,
-      item: l.item,
-      stock: quantity(l.stock_milli) + " " + l.unit,
-      days: Math.floor(days(l.stock_milli)),
-      withTransit: coming.length ? Math.floor(lasts) : null,
-      next: [
-        ...coming.map((t) => ({
-          reference: t.reference,
-          quantity: quantity(t.milli) + " " + t.unit,
-          on: null,
-        })),
-        ...orders.slice(0, 1).map((d) => ({
-          reference: d.reference,
-          quantity: quantity(d.milli) + " " + d.unit,
-          on: d.due_on,
-        })),
-      ],
-      // The next load comes before the store is empty.
-      covered: !!orders[0] && apart(day, orders[0].due_on) <= lasts,
-    };
-  });
-}
 // Stock that has not moved for a long time. What was counted before the ERP
 // brings the day it last moved.
 function ageing(g) {
@@ -601,7 +510,7 @@ export function invHome(
               "out",
               storesHome,
               "Runs out",
-              "Items whose stock lasts less days than they take to arrive, at the use of the last 14 days",
+              "Items whose free stock ends before the next receipt, at the use of the last 14 days",
               "All",
               (x) => x.out.length,
               reorderPath,
@@ -724,6 +633,7 @@ export function invNeeds(deps, actor, projectId) {
   const data = projectData(deps, actor, s, projectId, ""),
     { g } = data,
     day = today(deps),
+    reorderOn = isEnabled(deps.db, stockFlag, deps.config.mode, s.c),
     cut = new Date(Date.parse(day + "T00:00Z") - 86400000).toISOString(),
     items = awaited;
   const item = (id, title, detail, since, path, doc = "") =>
@@ -771,14 +681,18 @@ export function invNeeds(deps, actor, projectId) {
         );
   }
   if (buyer) {
+    const drafts = draftNeeds(g);
+    for (const r of drafts)
+      item(r.id, r.title, r.detail, r.since, indentsPath, r.indent);
     for (const r of data.out)
-      if (!r.covered)
+      if (!drafts.some((d) => d.id === r.id))
         item(
           r.id,
           r.item + " · Runs out soon",
           r.store + ": " + r.stock + ", about " + r.days + " days",
           day,
-          homePath,
+          reorderOn ? reorderPath : homePath,
+          reorderOn ? r.id : "",
         );
   }
   return items;

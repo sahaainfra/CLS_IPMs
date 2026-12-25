@@ -17,6 +17,7 @@ export const flags = [
   "ff.inv.p1603",
   "ff.inv.p1604",
   "ff.inv.p1605",
+  "ff.inv.p1606",
   "ff.ctr.p2101", "ff.ctr.p2102",
   "ff.ops.super",
   "ff.ops.project_backup",

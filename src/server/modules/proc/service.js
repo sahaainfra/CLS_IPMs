@@ -80,8 +80,18 @@ export const budgetLine = (lines, wbsCode, item) =>
       (l.item_id === item.id ||
         l.resource.toLowerCase() === item.name.toLowerCase()),
   );
-// The approval of a document, or null while it is a draft.
+// The approval of a document, or null while it is a draft. A draft that was
+// dismissed never had one.
+const neverSent = (g, docType, d) =>
+  d.state === "DRAFT" ||
+  (d.state === "WITHDRAWN" &&
+    !g.s.one(
+      "SELECT 1 FROM wf_instances WHERE company_id=? AND doc_type=? AND doc_id=? AND deleted_at IS NULL LIMIT 1",
+      g.s.c,
+      docType,
+      d.id,
+    ));
 export const protocolOf = (g, docType, d) =>
-  d.state === "DRAFT"
+  neverSent(g, docType, d)
     ? null
     : workflow(g.deps).protocol(g.actor, { docType, docId: d.id });
