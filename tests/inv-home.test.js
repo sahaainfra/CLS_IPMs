@@ -103,8 +103,8 @@ test("the days of stock come from the last 14 days and name the next load", () =
     );
   // 94.000 t at 18.706 t a day, and 40.000 t on the road.
   assert.deepEqual(
-    [cement.stock, cement.days, cement.withTransit, cement.covered],
-    ["94.000 t", 5, 7, false],
+    [cement.stock, cement.days, cement.withTransit],
+    ["94.000 t", 5, 7],
   );
   assert.deepEqual(
     cement.next.map((n) => [n.reference, n.quantity, n.on]),

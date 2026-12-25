@@ -19,7 +19,11 @@ import {
   setUpStore,
   storesOf,
 } from "../../src/server/modules/inv/stores.js";
-import { atomic, offset, store } from "../../src/server/modules/updates/store.js";
+import {
+  atomic,
+  offset,
+  store,
+} from "../../src/server/modules/updates/store.js";
 import { withProc } from "../../src/server/modules/proc/index.js";
 import { withBudget } from "../../src/server/modules/bud/service.js";
 import { openingType } from "../../src/shared/stores.js";
@@ -50,6 +54,7 @@ const sites = [
     levels: [
       ["LVR-MS", "Cement OPC 53 grade", 150000, 14],
       ["LVR-YD", "M-sand", 80000, 7],
+      ["LVR-MS", tmt, 10000, null],
     ],
     stock: [
       ["LVR-MS", tmt, "38.420", "66950.00"],
@@ -86,7 +91,11 @@ const sites = [
       ["HSD diesel", "L"],
       ["GI pipe 50 mm", "m"],
     ],
-    levels: [],
+    levels: [
+      ["NH44-MS", "Bulk cement", 100000, null],
+      ["NH44-MS", tmt, 5000, null],
+      ["NH44-FT1", "HSD diesel", 2000000, null],
+    ],
     stock: [
       ["NH44-MS", tmt, "18.600", "61800.00"],
       ["NH44-MS", "Bulk cement", "320.000", "6050.00", { madeOn: week46 }],

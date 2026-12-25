@@ -13,6 +13,8 @@ import {
   adjustType,
   arrivalEntity,
   gatepassType,
+  labelEntity,
+  reorderType,
   reqType,
   returnEntity,
   returnType,
@@ -29,6 +31,8 @@ import { openingResolver } from "./openingStock.js";
 import { requisitionResolver } from "./requisitions.js";
 import { invRoutes } from "./routes.js";
 import { gatepassResolver } from "./gatePasses.js";
+import { labelFiles } from "./labels.js";
+import { reorderResolver } from "./reorder.js";
 import { adjustResolver } from "./transferLoss.js";
 import { arrivalFiles, dispatchFiles, transferResolver } from "./transfers.js";
 import "./events.js";
@@ -78,6 +82,7 @@ export function withInv(deps) {
       [returnEntity]: returnFiles(deps),
       [transferEntity]: dispatchFiles(deps),
       [arrivalEntity]: arrivalFiles(deps),
+      [labelEntity]: labelFiles(deps),
     },
     workflowResolvers: { ...deps.workflowResolvers },
   };
@@ -92,6 +97,7 @@ export function withInv(deps) {
     [transferType]: transferResolver(out),
     [adjustType]: adjustResolver(out),
     [gatepassType]: gatepassResolver(out),
+    [reorderType]: reorderResolver(out),
   });
   return out;
 }
@@ -132,6 +138,7 @@ export const inv = {
     "adjustments",
     "adjustment_lines",
     "reorder_levels",
+    "reorder_suggestions",
     "gate_passes",
     "gate_pass_lines",
   ].map((t) => "inv_" + t),
@@ -153,7 +160,11 @@ export const inv = {
     for (const [method, path, , answer, created = 200] of invRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
-        if (/\/(print|challan)$/.test(path))
+        // Papers, and a page that is asked for as a file.
+        if (
+          /\/(print|challan|labels)$/.test(path) ||
+          (path === "/inv/ledger" && req.query.format)
+        )
           return answer(deps, req).then((paper) => sendPaper(res, paper));
         // A read, and the check of a file, save nothing and need no key.
         if (method === "get" || req.body?.dryRun === true)

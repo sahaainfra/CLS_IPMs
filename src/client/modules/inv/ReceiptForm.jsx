@@ -14,6 +14,7 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { fullDate } from "../fin/words";
 import { milli, paise, Shell } from "../proc/parts";
+import { ScanItem } from "./ScanItem";
 import { quantity } from "./words";
 const day = 86400000;
 export const ageOf = (madeOn, on) =>
@@ -577,6 +578,9 @@ export function NoOrderForm({ actor, route, go, scope, t }) {
             list: "storesItems",
             maxLength: 120,
           })}
+          <div className="wide">
+            <ScanItem t={t} found={({ name }) => set({ item: name })} />
+          </div>
           <datalist id="storesVendors">
             {lists.data.vendors.map((v) => (
               <option key={v.id} value={v.name} />

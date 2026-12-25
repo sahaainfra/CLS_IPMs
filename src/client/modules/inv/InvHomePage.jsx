@@ -190,7 +190,7 @@ function RunningOut({ rows, ask, t }) {
                 </span>
               ))}
             </span>
-            {ask && !r.covered && (
+            {ask && (
               <button onClick={() => ask(r)}>{t("Ask Procurement")}</button>
             )}
           </li>

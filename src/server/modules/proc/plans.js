@@ -68,7 +68,7 @@ const nameOf = (g, l) =>
 const inBudget = (lines, l, name) =>
   budgetLine(lines, l.wbs_code, { id: l.item_id ?? "-", name });
 // The days of the item, or of its category. Null while nobody has set them.
-function leadDays(g, itemId, category) {
+export function leadDays(g, itemId, category) {
   const days = (column, value) =>
     value &&
     g.s.one(

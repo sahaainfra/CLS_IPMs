@@ -12,7 +12,17 @@ import {
   storesHome,
   gatepassCreate,
   transferCreate,
+  reorderEdit,
 } from "../../../shared/stores.js";
+import { itemCard, itemCardFile } from "./itemCard.js";
+import { printLabels } from "./labels.js";
+import {
+  dismissReorder,
+  listReorder,
+  proposeLevel,
+  suggestReorder,
+} from "./reorder.js";
+import { listStock } from "./stock.js";
 import {
   createGatePass,
   listGatePasses,
@@ -561,5 +571,51 @@ export const invRoutes = [
     "/inv/gate-passes/:id/print",
     storesHome,
     (deps, req) => printPass(deps, req.actor, req.params.id, req.query),
+  ],
+  [
+    "get",
+    "/inv/stock",
+    ledgerView,
+    (deps, req) => listStock(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/ledger",
+    ledgerView,
+    (deps, req) =>
+      (req.query.format ? itemCardFile : itemCard)(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/reorder",
+    ledgerView,
+    (deps, req) => listReorder(deps, req.actor, req.query),
+  ],
+  [
+    "put",
+    "/inv/reorder-levels/:storeId/:itemId",
+    reorderEdit,
+    (deps, { actor, params, body }, key) =>
+      proposeLevel(deps, actor, params.storeId, params.itemId, body, key),
+  ],
+  [
+    "post",
+    "/inv/reorder/:storeId/:itemId/suggest",
+    reorderEdit,
+    (deps, { actor, params }, key) =>
+      suggestReorder(deps, actor, params.storeId, params.itemId, key),
+  ],
+  [
+    "post",
+    "/inv/reorder/:storeId/:itemId/dismiss",
+    ledgerView,
+    (deps, { actor, params }) =>
+      dismissReorder(deps, actor, params.storeId, params.itemId),
+  ],
+  [
+    "get",
+    "/inv/labels",
+    ledgerView,
+    (deps, req) => printLabels(deps, req.actor, req.query),
   ],
 ];

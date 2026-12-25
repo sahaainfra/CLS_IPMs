@@ -13,7 +13,7 @@ const orderWords = (o) =>
           RETURNED: "Sent back",
           SUBMITTED: "Waiting for approval",
         }[o.state];
-function sources(g, itemId, wbsCode) {
+export function sources(g, itemId, wbsCode) {
   const { s } = g,
     here = [s.c, g.projectId, itemId];
   const road = s

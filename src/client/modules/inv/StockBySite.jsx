@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { transfersPath } from "../../../shared/stores";
+import { itemsPath, placeKey, transfersPath } from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
@@ -12,7 +12,7 @@ import "../fin/finance.css";
 import "../proc/proc.css";
 import "./stores.css";
 // Every item once, with each store of both projects beside the others.
-export default function StockBySite({ actor, go, scope }) {
+export default function StockBySite({ actor, go, scope, hasPath }) {
   const t = storesText(actor.language),
     phone = usePhone(),
     [q, find] = useState(""),
@@ -37,7 +37,22 @@ export default function StockBySite({ actor, go, scope }) {
         {t("New transfer")}
       </button>
     ),
-    open = (r) => go(transfersPath, "All", r.id, scope);
+    open = (r) => go(transfersPath, "All", r.id, scope),
+    // The figure of a store opens its item card.
+    card = (c, x, text) =>
+      hasPath(itemsPath) ? (
+        <button
+          type="button"
+          className="storesRoad"
+          onClick={() =>
+            go(itemsPath, "All", placeKey(c.storeId, c.itemId), x.project)
+          }
+        >
+          {text}
+        </button>
+      ) : (
+        text
+      );
   return (
     <div className="finMaster procPage storesPage">
       <PageHeader
@@ -79,9 +94,11 @@ export default function StockBySite({ actor, go, scope }) {
       {!data.rows.length ? (
         <p className="panel padBox">{t("No stock here")}</p>
       ) : phone ? (
-        data.rows.map((r) => <Card key={r.id} {...{ r, data, open, t }} />)
+        data.rows.map((r) => (
+          <Card key={r.id} {...{ r, data, open, card, t }} />
+        ))
       ) : (
-        <Table {...{ data, open, t }} />
+        <Table {...{ data, open, card, t }} />
       )}
       <Pages page={data.page} turn={turn} t={t} />
       {phone && start && <PhoneActionBar t={t}>{start}</PhoneActionBar>}
@@ -121,7 +138,7 @@ const Name = ({ r }) => (
     <small>{[...r.also, ...r.codes].join(" · ")}</small>
   </>
 );
-function Table({ data, open, t }) {
+function Table({ data, open, card, t }) {
   return (
     <div className="treeTable panel asTable storesSites">
       <table>
@@ -152,7 +169,7 @@ function Table({ data, open, t }) {
                     <td key={x.id}>
                       {c ? (
                         <>
-                          {q(c.quantityMilli)}
+                          {card(c, x, q(c.quantityMilli))}
                           {value(c.valuePaise)}
                           <small>{moreOf(c, q, t)}</small>
                           <Spare {...{ c, q, t }} />
@@ -187,7 +204,7 @@ function Table({ data, open, t }) {
     </div>
   );
 }
-function Card({ r, data, open, t }) {
+function Card({ r, data, open, card, t }) {
   const q = (v) => quantity(v, t(r.unit)),
     money = (v) => (v === null ? "" : " · " + cash(v));
   return (
@@ -209,7 +226,11 @@ function Card({ r, data, open, t }) {
               <small>{moreOf(c, q, t)}</small>
             </span>
             <span>
-              {q(c.quantityMilli)}
+              {card(
+                c,
+                data.stores.find((x) => x.id === c.storeId),
+                q(c.quantityMilli),
+              )}
               {c.valuePaise !== null && <small>{cash(c.valuePaise)}</small>}
               <Spare {...{ c, q, t }} />
             </span>
