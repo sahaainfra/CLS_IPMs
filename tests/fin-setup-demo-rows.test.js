@@ -46,7 +46,7 @@ test("the finance rows are made once", () => {
 test("the chart, cost codes and mapping hold the approved changes", async () => {
   const get = await as("lakshmi.v");
   const chart = await get("fin/accounts");
-  assert.deepEqual(chart.counts, { groups: 5, accounts: 87, waiting: 1 });
+  assert.deepEqual(chart.counts, { groups: 5, accounts: 88, waiting: 1 });
   const account = (code) => chart.rows.find((r) => r.code === code);
   assert.deepEqual(account("510001").dimensions, {
     PROJECT: "MANDATORY",

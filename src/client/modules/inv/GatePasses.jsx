@@ -312,13 +312,17 @@ const blank = () => ({
   value: "",
   dueOn: "",
 });
-export function NewPass({ go, scope, t }) {
+// "new~<store>~<item>~<quantity>~<sale or vendor>" comes from Stock ageing.
+export function NewPass({ route, go, scope, t }) {
+  const [, place = "", item = "", amount = "", why = ""] = route.q.split("~");
   const phone = usePhone(),
     [chosen, choose] = useState(scope || "all"),
-    [kind, pick] = useState("RETURNABLE"),
-    [sale, sell] = useState(false),
-    [storeId, take] = useState(""),
-    [lines, change] = useState(() => [blank()]),
+    [kind, pick] = useState(why ? "NOT_RETURNABLE" : "RETURNABLE"),
+    [sale, sell] = useState(why === "sale"),
+    [storeId, take] = useState(place),
+    [lines, change] = useState(() => [
+      { ...blank(), itemId: item, quantity: amount },
+    ]),
     { busy, send, error: refused } = useSend("inv/gate-passes", t),
     title = t("New gate pass"),
     back = () => go(transfersPath, "All", "", scope, tab);
@@ -437,7 +441,15 @@ export function NewPass({ go, scope, t }) {
           </label>
           <label>
             {t("Reason")}
-            <input name="reason" required minLength={3} maxLength={300} />
+            <input
+              name="reason"
+              required
+              minLength={3}
+              maxLength={300}
+              defaultValue={
+                why && t(why === "sale" ? "Sold as scrap" : "Return to vendor")
+              }
+            />
           </label>
           {!returnable && (
             <label className="storesTick">

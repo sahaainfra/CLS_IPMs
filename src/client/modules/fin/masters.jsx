@@ -346,6 +346,7 @@ export const masters = {
       ["Category", r.category],
       ["Stock account", accountName(r.inventoryAccount, refs)],
       ["Expense account", accountName(r.expenseAccount, refs)],
+      ["Value reduction account", accountName(r.provisionAccount, refs)],
       ["Cost code", codeName(r.costCode, refs)],
       [
         "Item Master categories",
@@ -422,6 +423,7 @@ export const masters = {
           name,
           inventoryAccount,
           expenseAccount,
+          provisionAccount,
           costCode,
           words,
           itemCategories,
@@ -429,6 +431,7 @@ export const masters = {
           name,
           inventoryAccount,
           expenseAccount,
+          provisionAccount,
           costCode,
           words,
           itemCategories,
@@ -1067,6 +1070,13 @@ function mappingFields() {
       label: "Expense account",
       type: "select",
       options: (refs) => accountsOf(refs, "EXPENSE"),
+    },
+    {
+      name: "provisionAccount",
+      label: "Value reduction account",
+      type: "select",
+      optional: true,
+      options: (refs) => accountsOf(refs, "ASSET"),
     },
     {
       name: "costCode",

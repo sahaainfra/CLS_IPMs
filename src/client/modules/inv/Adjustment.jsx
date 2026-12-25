@@ -167,6 +167,14 @@ export default function Adjustment({ actor, route, go, scope, hasPath }) {
                     l.valuePaise < 0 ? "Gain" : "Value",
                     cash(Math.abs(l.valuePaise)),
                   ],
+                  l.reducedPaise > 0 && [
+                    "Reduced before",
+                    cash(l.reducedPaise),
+                  ],
+                  l.reducedPaise > 0 && [
+                    "Loss",
+                    cash(l.valuePaise - l.reducedPaise),
+                  ],
                   l.ratePaise !== null && ["Average rate", cash(l.ratePaise)],
                 ]
                   .filter(Boolean)

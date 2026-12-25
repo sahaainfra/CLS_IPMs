@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import {
   adjustmentsPath,
+  bands,
   placeParts,
   reorderPath,
   stockPath,
@@ -96,6 +97,18 @@ export default function ItemCard({ actor, route, go, scope, hasPath }) {
           now.transitMilli > 0 && ["In transit", q(now.transitMilli)],
           data.values && ["Value", cash(now.valuePaise)],
           data.values && ["Average rate", cash(now.ratePaise)],
+          data.ageing && [
+            "Ageing",
+            t(bands[data.ageing.band]) +
+              " · " +
+              t(data.ageing.days + (data.ageing.days === 1 ? " day" : " days")),
+          ],
+          data.ageing?.reducedPaise > 0 && [
+            "Reduction so far",
+            cash(data.ageing.reducedPaise),
+          ],
+          data.values &&
+            data.ageing && ["Current value", cash(data.ageing.currentPaise)],
           now.days !== null && ["Days of stock", String(now.days)],
           now.minimumMilli !== null && ["Minimum", q(now.minimumMilli)],
         ]
@@ -198,7 +211,17 @@ export default function ItemCard({ actor, route, go, scope, hasPath }) {
     );
   }
 }
-function WriteOff({ off, storeId, itemId, item, unit, q, close, done, t }) {
+export function WriteOff({
+  off,
+  storeId,
+  itemId,
+  item,
+  unit,
+  q,
+  close,
+  done,
+  t,
+}) {
   const { busy, send, error } = useSend("inv/adjustments", t);
   return (
     <Sheet label={t("Write off")} {...{ close, t }}>
