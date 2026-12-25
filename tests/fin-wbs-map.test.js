@@ -113,7 +113,7 @@ test("the preview agrees in total and keeps overheads clean", async () => {
   assert.equal(add("afterPaise"), d.totalPaise);
   assert.deepEqual(
     [d.counts.lines, d.counts.change, d.counts.keep, d.counts.noCode],
-    [16, 5, 9, 2],
+    [18, 5, 11, 2],
   );
   for (const l of d.lines)
     if (["OTHER", "CONTINGENCY", "RESERVE"].includes(l.type))
@@ -177,7 +177,7 @@ test("apply makes one draft, moves the lines and no money", () => {
       "MAT-STL": 1,
       "PLT-HIRE": 2,
       "SOH-EST": 1,
-      "SUB-CIV": 2,
+      "SUB-CIV": 4,
     });
     // The same draft takes a changed rule. No second revision is made.
     const again = applyMapping(deps, kavitha, {
@@ -185,7 +185,7 @@ test("apply makes one draft, moves the lines and no money", () => {
       rules: [{ section: "*", appliesTo: "SUBCONTRACT", costCode: "SUB-MEP" }],
     });
     assert.equal(again.id, made.id);
-    assert.equal(again.changed, 2);
+    assert.equal(again.changed, 4);
     const view = previewMapping(deps, kavitha, { projectId: nh });
     assert.equal(view.draft.unchanged, true);
     // Another person's draft is an open revision.

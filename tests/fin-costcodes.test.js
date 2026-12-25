@@ -53,7 +53,7 @@ test("usage counts match the budgets in force", async () => {
   const nh = defaults.projects.find((p) => p.project === "NH44-B");
   assert.deepEqual(
     [nh.onDefaults, nh.waiting.onDefaults, nh.withoutClass],
-    [14, 9, 2],
+    [16, 11, 2],
   );
   assert.equal(
     (await get("fin/cost-codes")).rows.some((r) => "usage" in r),

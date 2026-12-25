@@ -11,7 +11,8 @@ import { cash } from "../../../shared/rupees";
 import { todayIST } from "../../../shared/today.js";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
+import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { fullDate } from "../fin/words";
 import { Shell } from "../proc/parts";
 import { ProjectChoice } from "./parts";
@@ -39,6 +40,7 @@ const shown = (o, v, t) =>
         }[o.unit]();
 export default function Options({ actor, route, go, scope }) {
   const t = subText(actor.language),
+    phone = usePhone(),
     view = Object.hasOwn(views, route.q ?? "") ? (route.q ?? "") : "";
   const [chosen, choose] = useState(""),
     [version, refresh] = useState(0),
@@ -72,7 +74,12 @@ export default function Options({ actor, route, go, scope }) {
       open(null);
       refresh((n) => n + 1);
     },
-    lines = taxes.data;
+    lines = taxes.data,
+    addLevy = view === "taxes" && lines.canChange && (
+      <button className="primary" onClick={() => open({ add: true })}>
+        {t("Add levy")}
+      </button>
+    );
   return (
     <div className="finMaster procPage subPage">
       <PageHeader
@@ -81,14 +88,7 @@ export default function Options({ actor, route, go, scope }) {
         parent={t("Subcontracts")}
         back={back}
         project={<ProjectChoice {...{ data, scope, choose, t }} />}
-        primary={
-          view === "taxes" &&
-          lines.canChange && (
-            <button className="primary" onClick={() => open({ add: true })}>
-              {t("Add levy")}
-            </button>
-          )
-        }
+        primary={!phone && addLevy}
       />
       <div className="subTabs" role="group" aria-label={title}>
         {Object.entries(views).map(([key, label]) => (
@@ -135,6 +135,7 @@ export default function Options({ actor, route, go, scope }) {
           {...{ open, t }}
         />
       )}
+      {phone && addLevy && <PhoneActionBar t={t}>{addLevy}</PhoneActionBar>}
       {sheet && (
         <Change
           sheet={sheet}
@@ -147,38 +148,46 @@ export default function Options({ actor, route, go, scope }) {
     </div>
   );
 }
+// A row: what it is and its details, the value in force and the change.
+const Line = ({ id, title, on, word, change, children, t }) => (
+  <li data-line={id}>
+    <span>
+      <b>{title}</b>
+      <small>{children}</small>
+    </span>
+    <span className={"status " + (on ? "Done" : "")}>{word}</span>
+    {change && (
+      <button type="button" onClick={change}>
+        {t("Change")}
+      </button>
+    )}
+  </li>
+);
 function Values({ rows, can, open, t }) {
   return (
-    <ul className="panel procCards">
+    <ul className="panel subValues">
       {rows.map((o) => (
-        <li key={o.key}>
-          <div>
-            <b>{t(o.label)}</b>
-            <span className={"status " + (o.value ? "Done" : "")}>
-              {shown(o, o.value, t)}
-            </span>
-          </div>
-          <div>
-            <small>
-              {t("Default")} {shown(o, o.standard, t)}
-              {o.company !== null &&
-                " · " + t("Company") + " " + shown(o, o.company, t)}
-              {o.project !== null &&
-                " · " + t("This project") + " " + shown(o, o.project, t)}
-              {o.tax && " · " + t("Confirm with the tax adviser")}
-            </small>
-            {can && (
-              <button type="button" onClick={() => open({ option: o })}>
-                {t("Change")}
-              </button>
-            )}
-          </div>
-          {o.reason && (
-            <small>
-              {o.changedBy} · {fullDate(o.changedAt.slice(0, 10))} · {o.reason}
-            </small>
-          )}
-        </li>
+        <Line
+          key={o.key}
+          id={o.key}
+          title={t(o.label)}
+          on={!!o.value}
+          word={shown(o, o.value, t)}
+          change={can && (() => open({ option: o }))}
+          t={t}
+        >
+          {t("Default")} {shown(o, o.standard, t)}
+          {o.company !== null &&
+            " · " + t("Company") + " " + shown(o, o.company, t)}
+          {o.project !== null &&
+            " · " + t("This project") + " " + shown(o, o.project, t)}
+          {o.reason &&
+            " · " +
+              [o.changedBy, fullDate(o.changedAt.slice(0, 10)), o.reason].join(
+                " · ",
+              )}
+          {o.tax && " · " + t("Confirm with the tax adviser")}
+        </Line>
       ))}
     </ul>
   );
@@ -192,41 +201,32 @@ function rateOf(r, t) {
 }
 function TaxLines({ lines, open, t }) {
   return (
-    <ul className="panel procCards">
+    <ul className="panel subValues">
       {lines.rows.map((r) => (
-        <li key={r.code} data-line={r.code}>
-          <div>
-            <b>
-              {t(r.name)}
-              <span className="muted"> · {rateOf(r, t)}</span>
-            </b>
-            <span className={"status " + (r.active ? "Done" : "")}>
-              {t(r.active ? "On" : "Off")}
-            </span>
-          </div>
-          <div>
-            <small>
-              {t(taxKinds[r.kind])} · {t("on")} {t(taxBases[r.base])}
-              {r.section &&
-                " · " +
-                  t("Section") +
-                  " " +
-                  r.section +
-                  (r.section2025 ? " / " + r.section2025 : "")}
-              {" · " + t("Set for") + " " + t(taxLevels[r.level])}
-              {r.from && " · " + t("From") + " " + fullDate(r.from)}
-            </small>
-            {lines.canChange && (
-              <button type="button" onClick={() => open({ line: r })}>
-                {t("Change")}
-              </button>
-            )}
-          </div>
-          <small>
-            {r.note && t(r.note) + " · "}
-            {t("Confirm with the tax adviser")}
-          </small>
-        </li>
+        <Line
+          key={r.code}
+          id={r.code}
+          title={t(r.name) + " · " + rateOf(r, t)}
+          on={r.active}
+          word={t(r.active ? "On" : "Off")}
+          change={lines.canChange && (() => open({ line: r }))}
+          t={t}
+        >
+          {[
+            t(taxKinds[r.kind]) + ", " + t("on") + " " + t(taxBases[r.base]),
+            r.section &&
+              t("Section") +
+                " " +
+                r.section +
+                (r.section2025 ? " / " + r.section2025 : ""),
+            t("Set for") + " " + t(taxLevels[r.level]),
+            r.from && t("From") + " " + fullDate(r.from),
+            r.note && t(r.note),
+            t("Confirm with the tax adviser"),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </Line>
       ))}
     </ul>
   );

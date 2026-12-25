@@ -11,7 +11,10 @@ test("Gate enforces the approved revision, quantities and no-budget rule", async
       amountPaise,
       ...extra,
     });
-  const tmt = await ask("PO", "LVR-A.04.002", 153780000);
+  // The fixing by a subcontractor has a line of its own at this code.
+  const tmt = await ask("PO", "LVR-A.04.002", 153780000, {
+    item: "TMT Fe550D · Reinforcement",
+  });
   // The line less the order placed before the ERP (OPN-0001) and MR-0203.
   assert.equal(tmt.balance, 14327300000 - 14180010000 - 147290000);
   assert.equal(tmt.waiting.name, "Mahesh R");

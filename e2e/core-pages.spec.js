@@ -74,6 +74,7 @@ test.describe("Company pages", () => {
           "Item Master",
           "Purchase and stores",
           "Stores reports",
+          "Subcontract reports",
           "Projects",
           "Billing",
           "Finance",

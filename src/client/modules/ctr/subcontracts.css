@@ -30,8 +30,48 @@
   margin-bottom: var(--section-gap);
   width: 100%;
 }
-.subPage .procCards li > div > small {
-  flex: 1 1 200px;
+.subValues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.subValues li {
+  align-items: center;
+  border-top: 1px solid var(--edge);
+  column-gap: var(--section-gap);
+  display: flex;
+  padding: 6px var(--panel-inset);
+}
+.subValues li:first-child {
+  border-top: 0;
+}
+.subValues li > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.subValues small {
+  color: var(--muted);
+  display: block;
+}
+.subValues .status {
+  flex: none;
+  max-width: 34%;
+}
+.frame .content .subValues button {
+  flex: none;
+  min-height: var(--small-control);
+  padding-block: 0;
+}
+@media (min-width: 1024px) {
+  .subValues li {
+    padding-block: 2px;
+  }
+  .subValues li > span:first-child {
+    align-items: baseline;
+    column-gap: 12px;
+    display: flex;
+    flex-wrap: wrap;
+  }
 }
 @media (min-width: 768px) {
   .subTabs {

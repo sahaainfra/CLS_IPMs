@@ -396,7 +396,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       rev = service[0].adjust(rev, {
         reason: rev.reason,
         lines: effective(a, rev)
-          .filter((l) => l.unit === "MT")
+          .filter((l) => l.resource.startsWith("TMT"))
           .map((l) => ({ id: l.id, ratePaise: 6975000 })),
       });
       service[0].phase(rev, { profile: "SCURVE" });
@@ -404,7 +404,11 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
     }
     if (originals[1].__existing) return count() - start;
     const lines = effective(b, originals[1]),
-      to = lines.find((l) => l.wbs_code === "NH44-B.03.002").id;
+      // The work of our own, not the part that goes to a subcontractor.
+      ourWork = (code) =>
+        lines.find((l) => l.wbs_code === code && l.category !== "SUBCONTRACT")
+          .id,
+      to = ourWork("NH44-B.03.002");
     review(
       b,
       changeBudget(b, {
@@ -422,7 +426,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
     review(
       b,
       changeBudget(b, {
-        from: lines.find((l) => l.wbs_code === "NH44-B.05.003").id,
+        from: ourWork("NH44-B.05.003"),
         to,
         amountPaise: 60 * lakh,
         kind: "TRANSFER",
