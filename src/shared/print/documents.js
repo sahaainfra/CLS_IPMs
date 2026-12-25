@@ -327,6 +327,7 @@ export function goodsReceipt(d) {
             B.boxRow([{ title: "RECEIVED AT", name: d.shipTo.name, rows: d.shipTo.rows, region: "shipto" }, { title: "VEHICLE AND PAPERS", rows: d.vehicle, region: "vehicle" }]),
             ...table,
             B.boxRow([{ title: "QUALITY CHECK", rows: d.quality, region: "quality" }, { title: "PHOTOS KEPT IN THE ERP", rows: d.photos, region: "photos" }]),
+            ...(d.pictures?.length ? B.table({ region: "photos", columns: d.pictures.map((p, i) => ({ k: "p" + i, label: p.label, min: 30 })), rows: [Object.fromEntries(d.pictures.map((p, i) => ["p" + i, { image: p.name, h: 34 }]))] }) : []),
             ...approvalLines(B, d),
             B.signatures({ people: d.people, perRow: d.signPerRow, note: d.signNote }),
           ],

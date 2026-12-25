@@ -1,4 +1,15 @@
 import { approvalRules, listApprovals } from "./approvals.js";
+import {
+  changeReconciliation,
+  createReconciliation,
+  listReconciliations,
+  oneReconciliation,
+  refreshReconciliation,
+  submitReconciliation,
+} from "./reconciliations.js";
+import { printReconciliation } from "./reconPrint.js";
+import { storesReportFile } from "./reportFiles.js";
+import { listStoresReports, storesReportData } from "./reports.js";
 import { printAdjustment } from "./adjustPrint.js";
 import { myStoresDay } from "./myDay.js";
 import {
@@ -18,6 +29,9 @@ import {
   reorderEdit,
   countCreate,
   ageingView,
+  reconCreate,
+  reconView,
+  storesReport,
 } from "../../../shared/stores.js";
 import { ageingRules, listAgeing, seeAgeing } from "./ageing.js";
 import { listReductions, oneReduction, reviseReduction } from "./reductions.js";
@@ -765,5 +779,69 @@ export const invRoutes = [
     "/inv/adjustments/:id/print",
     storesHome,
     (deps, req) => printAdjustment(deps, req.actor, req.params.id, req.query),
+  ],
+  [
+    "get",
+    "/inv/reports",
+    storesReport,
+    (deps, req) => listStoresReports(deps, req.actor),
+  ],
+  [
+    "get",
+    "/inv/reports/:key",
+    storesReport,
+    (deps, { actor, params, query }) =>
+      (query.format ? storesReportFile : storesReportData)(
+        deps,
+        actor,
+        params.key,
+        query,
+      ),
+  ],
+  [
+    "get",
+    "/inv/reconciliations",
+    reconView,
+    (deps, req) => listReconciliations(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/inv/reconciliations",
+    reconCreate,
+    (deps, req, key) => createReconciliation(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "get",
+    "/inv/reconciliations/:id",
+    reconView,
+    (deps, req) => oneReconciliation(deps, req.actor, req.params.id),
+  ],
+  [
+    "patch",
+    "/inv/reconciliations/:id",
+    reconCreate,
+    (deps, req, key) =>
+      changeReconciliation(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "post",
+    "/inv/reconciliations/:id/refresh",
+    reconCreate,
+    (deps, req) => refreshReconciliation(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/inv/reconciliations/:id/submit",
+    reconCreate,
+    (deps, req, key) =>
+      submitReconciliation(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "get",
+    "/inv/reconciliations/:id/print",
+    reconView,
+    (deps, req) =>
+      printReconciliation(deps, req.actor, req.params.id, req.query),
   ],
 ];

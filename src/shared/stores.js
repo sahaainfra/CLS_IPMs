@@ -437,6 +437,7 @@ export const approvalFlag = "ff.inv.p1609",
   countType = "INV_COUNT",
   scrapType = "INV_SCRAP",
   reconType = "INV_RECON",
+  reconsPath = "/inv/reconciliations",
   // Hours until a waiting step is late, and until the next person up is told.
   lateHours = 24,
   aboveHours = 48;
@@ -554,8 +555,8 @@ export const papers = {
     prefix: "MRC",
     title: "Material reconciliation",
     maker: "Storekeeper or Site Engineer",
-    entity: "inv_recons",
-    path: null,
+    entity: "inv_reconciliations",
+    path: reconsPath,
     stops: "Prints say DRAFT",
   },
   [reorderType]: {
@@ -591,4 +592,35 @@ export const approvalLimits = {
   },
   [reductionType]: { CFO: ["inv.limits.value_reduction_cfo", 10000000] },
   [reconType]: { PD: ["inv.limits.reconciliation_pd", 10000000] },
+};
+
+// Stores reports and material reconciliations (ERP-059). The list of the reports
+// is in storesReports.js.
+export const reportFlag = "ff.inv.p1610",
+  reconView = "inv.recon.view",
+  reconCreate = "inv.recon.create",
+  // The photo of what is in the store belongs to the line it was entered on.
+  reconEntity = "inv_reconciliation_lines",
+  reconPhotos = { PHYSICAL_STOCK: "Photo of the stock" },
+  // The part of a material that the work may lose, by category. The code of the
+  // setting, a dot and the category. The owner confirms the values.
+  wastageLimit = "inv.wastage_limit_pct",
+  wastageLimits = { STL: 3, CEM: 2.5 };
+export const reconStates = {
+  DRAFT: "Draft",
+  SUBMITTED: "Submitted",
+  CHECKED: "Checked",
+  RETURNED: "Sent back",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  APPROVED: "Approved",
+};
+export const reconWords = {
+  WITHIN: "Within allowance",
+  OVER: "Over allowance",
+  NONE: "No standard to compare: add one in the budget or the mix design",
+  PROGRESS: "Needs progress quantities",
+  PRODUCTION: "Needs approved production of the plant",
+  HOURS: "Needs approved machine hours",
+  UNUSED: "Nothing was used",
 };

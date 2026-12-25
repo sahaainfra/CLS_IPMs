@@ -8,6 +8,7 @@ import {budgetPermissions} from "../bud/catalog.js";
 import {setupReport} from "../fin/reports.js";
 import {readOwned} from "./ownedReports.js";
 import {procReportKeys,procReports} from "../../../shared/procurementReports.js";
+import {storesReportKeys,storesReports} from "../../../shared/storesReports.js";
 import {setupReportPermissions} from "../../../shared/financeReports.js";
 import {projectPermissions} from "../proj/reportCatalog.js";
 import {projectReport} from "../proj/reports.js";
@@ -124,6 +125,7 @@ export const reportPermissions = {...planPermissions,...budgetPermissions,...set
   "inv-adjustment":"inv.home.view",
   "inv-item-card":"inv.ledger.view",
   ...procReportKeys,
+  ...storesReportKeys,
   "proc-comparison":"proc.cs.view",
   "proc-order":"proc.order.view",
   billing: "fin.invoice.create",
@@ -248,6 +250,12 @@ export function reports(deps, actor) {
       const data=readOwned("proc",deps,actor,proc.key,{...filters,projectId:project||"all"});
       check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
       check(docId===data.single?.docId&&docType===data.single?.docType,403,"Report approval mismatch");
+    }
+    const inv=storesReports.find(r=>r.logKey===reportKey&&!["one","card"].includes(r.asks));
+    if(inv){
+      const data=readOwned("inv",deps,actor,inv.key,{...filters,projectId:project||"all"});
+      check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
+      check(!docType&&!docId,403,"Report approval mismatch");
     }
     const proj = Object.hasOwn(projectPermissions,reportKey)?projectReport(deps,actor,reportKey,{...filters,projectId:project||"all"},extension):null;
     if(proj){
@@ -375,7 +383,7 @@ export function reports(deps, actor) {
       let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
-          (project || estimate?.single) && (planning?.single || bud?.single || estimate?.single || proj?.single || pay || ["plan-programme","plan-weekly","proc-comparison","proc-order"].includes(reportKey) || rowCount === 1),
+          (project || estimate?.single) && (planning?.single || bud?.single || estimate?.single || proj?.single || pay || reportKey.startsWith("inv-") || ["plan-programme","plan-weekly","proc-comparison","proc-order"].includes(reportKey) || rowCount === 1),
           422,
           "A single document needs one project and row",
         );
@@ -430,7 +438,7 @@ export function reports(deps, actor) {
         }
         if(history) Object.assign(signOff[0],{name:history.generatedBy.name,at:new Date(history.generatedBy.at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}),source:"history"});
       }
-      if(history&&reportKey.startsWith("proc-"))
+      if(history&&(reportKey.startsWith("proc-")||["inv-grn","inv-issue","inv-reconciliation"].includes(reportKey)))
         Object.assign(signOff[0],{name:history.generatedBy.name,designation:history.generatedBy.designation||chain.designations[0],at:new Date(history.generatedBy.at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}),source:"history"});
       if(itemReport)signOff[0].designation=chain.designations[0];
       if (pay && !pay.runId)
