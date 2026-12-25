@@ -457,12 +457,17 @@ function termsOf(b) {
 function orderScope(deps, actor, id, right) {
   check(actor?.userId, 401, "Sign in required");
   const order = store(deps, actor).one(
-    "SELECT * FROM proc_orders WHERE company_id=? AND (id=? OR reference=?) AND type<>'OPENING' AND deleted_at IS NULL",
+    "SELECT * FROM proc_orders WHERE company_id=? AND (id=? OR reference=?) AND deleted_at IS NULL",
     actor.companyId,
     String(id),
     String(id),
   );
-  check(order, 404, "Order unavailable");
+  // An order placed before the ERP is read here and changed on its own page.
+  check(
+    order && (right === orderView || order.type !== "OPENING"),
+    404,
+    "Order unavailable",
+  );
   return { g: procScope(deps, actor, order.project_id, right, flag), order };
 }
 function making(deps, actor, id) {
@@ -655,6 +660,8 @@ export function orderGate(deps, actor, id) {
   const { g, order } = orderScope(deps, actor, id, orderView);
   return gateAnswer(g, order);
 }
+const nameOf = (g, l) =>
+  l.description ?? g.s.find("mdm_items", l.item_id)?.name;
 const taxOf = (l) => l.cgst_paise + l.sgst_paise + l.igst_paise;
 function summary(g, o) {
   const lines = orderLines(g, o.id),
@@ -666,7 +673,7 @@ function summary(g, o) {
     type: o.type,
     project: o.project_id,
     vendor: vendorOf(g, o.vendor_id).name,
-    items: lines.map((l) => l.description),
+    items: lines.map((l) => nameOf(g, l)),
     amountPaise: o.amount_paise,
     gstPaise: gst,
     totalPaise: o.amount_paise + gst,
@@ -700,7 +707,7 @@ export function listOrders(
     );
   check(chosen.length, 403, "Procurement access denied");
   check(
-    (!type || Object.hasOwn(orderTypes, type)) &&
+    (!type || type === "OPENING" || Object.hasOwn(orderTypes, type)) &&
       (!status || Object.hasOwn(orderStates, status)),
     422,
     "Choose a kind and a status of the list",
@@ -716,9 +723,7 @@ export function listOrders(
         return live(g, "proc_orders", "project_id", code)
           .filter(
             (o) =>
-              o.type !== "OPENING" &&
-              (!type || o.type === type) &&
-              (!status || o.state === status),
+              (!type || o.type === type) && (!status || o.state === status),
           )
           .map((o) => summary(g, o));
       })
@@ -735,8 +740,12 @@ export function oneOrder(deps, actor, id) {
     usual = usualCredit(g)(o.vendor_id),
     { current } = taxBook(s, g.projectId, o.ordered_on),
     lines = orderLines(g, o.id),
+    opening = o.type === "OPENING",
     edit =
-      editable.includes(o.state) && o.created_by === s.me && may(orderCreate);
+      !opening &&
+      editable.includes(o.state) &&
+      o.created_by === s.me &&
+      may(orderCreate);
   const total = (key) => sum(lines, key);
   return {
     ...summary(g, o),
@@ -765,7 +774,7 @@ export function oneOrder(deps, actor, id) {
     sgstPaise: total("sgst_paise"),
     igstPaise: total("igst_paise"),
     canEdit: edit,
-    canIssue: o.state === "APPROVED" && may(orderCreate),
+    canIssue: !opening && o.state === "APPROVED" && may(orderCreate),
     canStandard: can(actor, vendorListEdit),
     sent: o.state !== "DRAFT",
     gate: gateAnswer(g, o),
@@ -785,7 +794,7 @@ export function oneOrder(deps, actor, id) {
         wbsCode: l.wbs_code,
         costCode: l.cost_code,
         itemCode: item?.code ?? null,
-        item: l.description,
+        item: nameOf(g, l),
         hsn: item?.hsn ?? null,
         indent: indent || null,
         quantityMilli: l.quantity_milli,
@@ -894,8 +903,9 @@ const clauses = (terms) =>
         : { title: "General", clauses: [title] },
     );
 export async function orderPdf(deps, actor, id, q) {
-  const { g, order: row } = orderScope(deps, actor, id, orderView),
-    o = oneOrder(deps, actor, id),
+  const { g, order: row } = orderScope(deps, actor, id, orderView);
+  check(row.type !== "OPENING", 409, "This order has a paper of its own");
+  const o = oneOrder(deps, actor, id),
     vendor = vendorOf(g, row.vendor_id),
     details = JSON.parse(vendor.details),
     site = siteOf(g, row.ordered_on),

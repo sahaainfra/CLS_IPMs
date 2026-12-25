@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   comparisonsPath,
   indentsPath,
-  openingPath,
   ordersPath,
   orderTypes,
   priceBases,
@@ -27,16 +26,16 @@ export default function Orders(props) {
   if (route.id) return <Order key={route.id} {...props} t={t} />;
   return <List {...props} t={t} />;
 }
+const listed = { ...orderTypes, OPENING: "Before the ERP" };
 const tabs = {
-  ...orderTypes,
-  OPENING: "Before the ERP",
+  ...listed,
   WORK: "Work orders",
 };
 // The first words of the budget's answer: the state without its figures.
 const gateWord = (words) => words?.split(" · ")[0];
 const gateTone = (result) =>
   ({ Blocked: "Late", Warning: "Waiting", Allowed: "Done" })[result] ?? "";
-function List({ route, go, scope, hasPath, t }) {
+function List({ route, go, scope, t }) {
   const phone = usePhone(),
     title = t("Orders"),
     tab = Object.hasOwn(tabs, route.q) ? route.q : "PO";
@@ -70,24 +69,18 @@ function List({ route, go, scope, hasPath, t }) {
         phoneAction
       />
       <div className="chips">
-        {Object.entries(tabs)
-          .filter(([key]) => key !== "OPENING" || hasPath(openingPath))
-          .map(([key, label]) => (
-            <button
-              key={key}
-              aria-pressed={tab === key}
-              className={tab === key ? "active" : ""}
-              onClick={() =>
-                key === "OPENING"
-                  ? go(openingPath, "All", "", scope)
-                  : go(ordersPath, "All", "", scope, { q: key })
-              }
-            >
-              {t(label)}{" "}
-              {Object.hasOwn(orderTypes, key) &&
-                data.rows.filter((r) => r.type === key).length}
-            </button>
-          ))}
+        {Object.entries(tabs).map(([key, label]) => (
+          <button
+            key={key}
+            aria-pressed={tab === key}
+            className={tab === key ? "active" : ""}
+            onClick={() => go(ordersPath, "All", "", scope, { q: key })}
+          >
+            {t(label)}{" "}
+            {Object.hasOwn(listed, key) &&
+              data.rows.filter((r) => r.type === key).length}
+          </button>
+        ))}
       </div>
       {tab === "WORK" ? (
         <p className="panel padBox">{t("Comes with Subcontracts, Step 17")}</p>
@@ -114,12 +107,11 @@ function List({ route, go, scope, hasPath, t }) {
               flat: true,
               items: rows.map((r) => ({
                 id: r.id,
-                title:
-                  r.reference + " · " + (phone ? r.vendor : r.items.join(", ")),
+                title: phone ? r.reference + " · " + r.vendor : r.reference,
                 detail: [
                   name(r.project),
                   cash(r.totalPaise),
-                  r.gateResult !== "Allowed" && t(gateWord(r.gateWords)),
+                  r.gateResult === "Blocked" && t(gateWord(r.gateWords)),
                   r.nextDelivery &&
                     t("Next delivery") + " " + fullDate(r.nextDelivery),
                 ]
@@ -128,19 +120,28 @@ function List({ route, go, scope, hasPath, t }) {
                 status: t(r.label),
                 tone: tones[r.state],
                 cells: [
-                  name(r.project),
-                  r.vendor,
+                  <span key="project" className="procDate">
+                    {r.project}
+                  </span>,
+                  <span key="vendor">
+                    {r.vendor}
+                    <small>{r.items.join(", ")}</small>
+                  </span>,
                   ...[r.amountPaise, r.gstPaise, r.totalPaise].map((v, i) => (
                     <span key={i} className="procDate">
                       {cash(v)}
                     </span>
                   )),
-                  <span
-                    key="gate"
-                    className={"status " + gateTone(r.gateResult)}
-                  >
-                    {t(gateWord(r.gateWords))}
-                  </span>,
+                  r.gateWords ? (
+                    <span
+                      key="gate"
+                      className={"status " + gateTone(r.gateResult)}
+                    >
+                      {t(gateWord(r.gateWords))}
+                    </span>
+                  ) : (
+                    "—"
+                  ),
                   r.waitingWith.join(", ") || "—",
                   <span key="next" className="procDate">
                     {r.nextDelivery ? fullDate(r.nextDelivery) : "—"}
@@ -264,7 +265,8 @@ function Order({ actor, route, go, scope, hasPath, t }) {
         {t("Change")}
       </button>
     ),
-    printButton = (
+    // An order placed before the ERP has its own paper.
+    printButton = data.type !== "OPENING" && (
       <button key="print" onClick={() => print(true)}>
         {t("Print")}
       </button>
@@ -283,7 +285,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
       d.reference
     ));
   return (
-    <div className="finMaster procPage">
+    <div className="finMaster procPage procOrder">
       <PageHeader
         t={t}
         title={data.reference}
@@ -395,7 +397,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
         </details>
       )}
       <Gate {...{ data, go, t }} />
-      {(phone || change) && <div>{printButton}</div>}
+      {(phone || change) && printButton && <div>{printButton}</div>}
       {data.sent && (
         <section className="panel padBox">
           <ApprovalProtocol
@@ -456,7 +458,7 @@ function Lines({ data, phone, paper, t }) {
       </ul>
     );
   return (
-    <div className="panel finRates procLines">
+    <div className="panel finRates procLines procGrid">
       <table>
         <thead>
           <tr>
@@ -533,8 +535,9 @@ function Gate({ data, go, t }) {
             <>
               {" − "}
               {t("indents give back")} {cash(g.releasedPaise)}
-              {" = "}
-              <b>{cash(g.netPaise)}</b>
+              {" · "}
+              {t(g.netPaise < 0 ? "Less than the indents" : "Asked now")}{" "}
+              <b>{cash(Math.abs(g.netPaise))}</b>
             </>
           )}
         </span>

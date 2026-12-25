@@ -4,12 +4,19 @@ import { projectSession } from "./two-projects-fixture";
 import { usePersonalServer } from "./personal-fixture";
 import { inTelugu, review } from "./fin-review";
 // The order of the cement statement is put aside, so the test makes it again.
-usePersonalServer(({ db }) =>
-  db.exec(`DELETE FROM bud_cost_entries WHERE doc_no='PO-0412';
+let code = "";
+usePersonalServer(
+  ({ db }) =>
+    db.exec(`DELETE FROM bud_cost_entries WHERE doc_no='PO-0412';
     UPDATE proc_purchase_plan_lines SET order_id=NULL,state='INDENTED' WHERE order_id IS NOT NULL;
     UPDATE proc_indent_lines SET ordered_milli=0 WHERE id IN (SELECT l.indent_line_id FROM proc_order_lines l JOIN proc_orders o ON o.id=l.order_id WHERE o.reference='PO-0412');
     UPDATE proc_order_lines SET deleted_at='2026-12-18' WHERE order_id IN (SELECT id FROM proc_orders WHERE reference='PO-0412');
     UPDATE proc_orders SET deleted_at='2026-12-18' WHERE reference='PO-0412';`),
+  undefined,
+  // Accounts signs in with a code as well.
+  (message) => {
+    code = message.code ?? code;
+  },
 );
 const root = ".procPage";
 everySize(
@@ -69,6 +76,11 @@ everySize(
     await page.reload();
     await expect(named("PO-0415")).toContainText("Waiting for a revision");
     await expect(named("PO-0398")).toContainText("Approved");
+    await m.getByRole("button", { name: /^Before the ERP/ }).click();
+    await expect(named("OPN-0001")).toContainText("Deccan TMT Traders");
+    await m.getByRole("button", { name: /^Work orders/ }).click();
+    await expect(m).toContainText("Comes with Subcontracts, Step 17");
+    await m.getByRole("button", { name: /^Purchase/ }).click();
     await review(page, w, "", root);
     await shot("orders");
     await page.getByRole("button", { name: "New order" }).click();
@@ -87,7 +99,7 @@ everySize(
         ["rajesh.b", "Lakshmi V"],
         ["lakshmi.v", "Approved"],
       ]) {
-        await projectSession(page, who);
+        await projectSession(page, who, () => code);
         await page.goto("/#/proc/orders?project=LVR-A&id=PO-0416");
         await page.reload();
         await expect(m).toContainText("₹46,67,136.00");
@@ -99,7 +111,10 @@ everySize(
           await review(page, w, "", root);
           await shot("order-approve");
         }
-        await page.getByRole("button", { name: "Approve" }).first().click();
+        await page
+          .getByRole("button", { name: "Approve", exact: true })
+          .first()
+          .click();
         const dialog = page.getByRole("dialog");
         if (await dialog.isVisible().catch(() => false))
           await dialog.getByRole("button", { name: "Approve" }).click();

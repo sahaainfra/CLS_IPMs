@@ -188,7 +188,7 @@ export function OrderForm({
             />
           </label>
         )}
-        <label>
+        <label className="procTerm">
           {t("Payment term")}
           <select
             required

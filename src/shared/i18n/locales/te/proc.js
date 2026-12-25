@@ -302,4 +302,6 @@ export const procLabels = {
   "Within budget": "బడ్జెట్‌లో ఉంది",
   "Over budget: blocked": "బడ్జెట్ దాటింది: ఆగింది",
   "Not in the approved budget": "ఆమోదించిన బడ్జెట్‌లో లేదు",
+  "Less than the indents": "ఇండెంట్ల కంటే తక్కువ",
+  "Asked now": "ఇప్పుడు అడిగేది",
 };
