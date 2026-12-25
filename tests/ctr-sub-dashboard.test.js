@@ -216,3 +216,38 @@ test("previous month includes historic opening certificates without current mont
   const site = await login("kiran.j");
   assert.equal((await site(path)).rows[0].previous, null);
 });
+test("monthly progress uses month-end certification, relief days and actual evidence", async () => {
+  const { earnedProgress } =
+    await import("../src/server/modules/ctr/ratingEvidence.js");
+  const orders = [
+    {
+      ordered_on: "2026-01-01",
+      ends_on: "2026-01-11",
+      certified: 20,
+      value: 100,
+    },
+  ];
+  assert.equal(earnedProgress(orders, "2026-01-06", 0), 40);
+  assert.equal(earnedProgress(orders, "2026-01-06", 1), 50);
+  assert.equal(earnedProgress(orders, "2026-01-06", 5), null);
+  const call = await login("anil.m");
+  const {
+    rows: [result],
+  } = await call(
+    "ctr/sub-ratings/run",
+    "POST",
+    {
+      projectId: "LVR-A",
+      period: "2026-11",
+      reason: "Use dated certificates",
+      entries: [
+        { subcontractorId: id, quality: 85, safety: 90, compliance: 100 },
+      ],
+    },
+    201,
+  );
+  assert.equal(result.components.evidence.through, "2026-11-30");
+  assert.equal(result.components.progress, 100);
+  assert.equal(result.components.evidence.planned, null);
+  assert.equal(result.components.evidence.excludedDays, 0);
+});

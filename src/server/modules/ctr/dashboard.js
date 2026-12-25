@@ -1,3 +1,5 @@
+import { nextMilestone } from "./ratingEvidence.js";
+import { ctrOption } from "./values.js";
 import { monthEnd } from "./monthEnd.js";
 import { runRight, remarkRight } from "./ratings.js";
 import { siteRecords } from "./siteRecords.js";
@@ -164,7 +166,9 @@ function snapshot(deps, actor, id, projectId, required) {
       day,
       firm,
       ratings: monthly,
-      canRate: can(actor, runRight, { projectId }),
+      canRate:
+        ctrOption(s, projectId, "ctr.opt.sub_rating") &&
+        can(actor, runRight, { projectId }),
       canRemark: can(actor, remarkRight, { projectId }),
       site: siteRecords(s, projectId, id, day),
       rates: money
@@ -178,7 +182,10 @@ function snapshot(deps, actor, id, projectId, required) {
             }),
           )
         : null,
-      orders: orders.map((o) => progress(o, day, money)),
+      orders: orders.map((o) => ({
+        ...progress(o, day, money),
+        nextMilestone: nextMilestone(s, projectId, o.id, day),
+      })),
       previous: money ? monthEnd(data, id, day) : null,
       balances: money ? balances(data, own, orders) : null,
       budget: can(actor, subHomeView, { projectId })

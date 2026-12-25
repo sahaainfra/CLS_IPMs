@@ -126,6 +126,11 @@ function Project({ r, t, go }) {
               {o.reference} · {t("Rev")} {o.revision}{" "}
               {o.value != null && cash(o.value)} · {t(o.pace)}
             </strong>
+            {o.nextMilestone && (
+              <small>
+                {o.nextMilestone.title} · {fullDate(o.nextMilestone.finish)}
+              </small>
+            )}
             {[
               [t("Certified"), o.certified],
               [t("Time gone"), o.elapsed],
@@ -212,6 +217,13 @@ function Project({ r, t, go }) {
               <div key={x.id}>
                 {x.period} <progress value={x.score} max="100" /> {x.score} ·{" "}
                 {x.band}
+                {x.components.evidence && (
+                  <div>
+                    {t("Certified")} {percent(x.components.evidence.certified)}{" "}
+                    · {t("Plan")} {percent(x.components.evidence.planned)} ·{" "}
+                    {t("Hindrance days")} {x.components.evidence.excludedDays}
+                  </div>
+                )}
                 {x.remarks.map((note, i) => (
                   <p key={i}>{note.remark}</p>
                 ))}
@@ -326,7 +338,9 @@ function Assessment({ r, rating = "", t }) {
                 {
                   subcontractorId: r.firm.id,
                   ...Object.fromEntries(
-                    fields.map((k) => [k, Number(values[k])]),
+                    fields
+                      .filter((k) => values[k] !== "")
+                      .map((k) => [k, Number(values[k])]),
                   ),
                 },
               ],
@@ -365,7 +379,8 @@ function Assessment({ r, rating = "", t }) {
                     max="100"
                     step="0.01"
                     name={k}
-                    required
+                    placeholder={k === "progress" ? t("Automatic") : undefined}
+                    required={k !== "progress"}
                   />
                 </label>
               ))}

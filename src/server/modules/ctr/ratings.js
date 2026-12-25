@@ -1,3 +1,4 @@
+import { evidence } from "./ratingEvidence.js";
 import { subcontractorView } from "../../../shared/subcontracts.js";
 import { check } from "../eng/validators.js";
 import { today, atomic } from "../updates/store.js";
@@ -84,10 +85,13 @@ export function runRatings(deps, actor, b = {}) {
     rows: entries.map((entry) => {
       const id = entry?.subcontractorId;
       firm(s, projectId, id);
-      const components = {};
+      const automatic =
+        entry.progress == null ? evidence(s, projectId, id, period) : null;
+      const components = automatic ? { evidence: automatic } : {};
       let points = 0;
       for (const [key, weight] of Object.entries(weights)) {
-        const n = entry[key];
+        const n =
+          key === "progress" && automatic ? automatic.progress : entry[key];
         check(Number.isFinite(n) && n >= 0 && n <= 100, 422, "Check " + key);
         components[key] = n;
         points += n * weight;
