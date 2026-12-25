@@ -15,7 +15,7 @@ import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { cardScope } from "../proc/cards.js";
 import { atomic, offset, store, today } from "../updates/store.js";
-import { agedStock, monthly, reductionOf } from "./ageing.js";
+import { agedStock, monthly } from "./ageing.js";
 import { protocolOf } from "./issueRead.js";
 import { share, stockOf } from "./posting.js";
 import { bookedOn, reducedOf } from "./reductionBook.js";
@@ -72,11 +72,20 @@ export function makeReduction(deps, companyId, projectId) {
     day = today(deps),
     month = day.slice(0, 7);
   return atomic(deps.db, () => {
-    if (reductionOf(s, projectId, month)) return null;
+    // One for a month, also when it was rejected.
+    if (
+      s.one(
+        "SELECT 1 FROM inv_value_reductions WHERE company_id=? AND project_id=? AND month=? AND deleted_at IS NULL",
+        s.c,
+        projectId,
+        month,
+      )
+    )
+      return null;
     const lines = proposal(g);
     if (!lines.length) return null;
     const amount = worth(lines),
-      key = ["VRD", projectId, month, today(deps)].join("-"),
+      key = ["VRD", projectId, month].join("-"),
       reference = nextNumber(g, "VRD", key),
       id = s.save("inv_value_reductions", {
         project_id: projectId,

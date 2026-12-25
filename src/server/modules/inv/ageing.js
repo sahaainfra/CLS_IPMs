@@ -263,7 +263,7 @@ export function ageingRules(deps, actor) {
       at: r?.updated_at ?? null,
     }),
     named = s.all(
-      "SELECT code,name FROM mdm_catalog WHERE company_id=? AND page='categories' AND deleted_at IS NULL ORDER BY name",
+      "SELECT code,min(name) AS name FROM mdm_catalog WHERE company_id=? AND page='categories' AND deleted_at IS NULL GROUP BY code ORDER BY 2",
       s.c,
     );
   return {
