@@ -146,6 +146,7 @@ export function Requisition({ actor, route, go, scope, hasPath, t }) {
       )}
       {(data.sent || hasPath(approvalsPath)) && (
         <PaperProtocol
+          key={version}
           docType={reqType}
           docId={data.id}
           language={actor.language}

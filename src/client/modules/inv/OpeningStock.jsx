@@ -84,6 +84,7 @@ export default function OpeningStock({ actor, route, go, scope }) {
         />
         <Stock {...{ stock, t }} />
         <PaperProtocol
+          key={version}
           docType={openingType}
           docId={stock.id}
           language={actor.language}

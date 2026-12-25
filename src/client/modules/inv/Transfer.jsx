@@ -123,6 +123,7 @@ export function Transfer({ actor, route, go, scope, t }) {
       {data.lines.some((l) => l.costing) && <Costing {...{ data, t }} />}
       {data.sent && (
         <PaperProtocol
+          key={version}
           docType={transferType}
           docId={data.id}
           language={actor.language}

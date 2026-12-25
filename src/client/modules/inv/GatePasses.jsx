@@ -241,6 +241,7 @@ export function GatePass({ actor, route, go, scope, t }) {
       </ul>
       {(data.sent || hasPath(approvalsPath)) && (
         <PaperProtocol
+          key={version}
           docType={gatepassType}
           docId={data.id}
           language={actor.language}

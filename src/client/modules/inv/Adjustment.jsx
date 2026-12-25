@@ -229,6 +229,7 @@ export default function Adjustment({ actor, route, go, scope, hasPath }) {
         </div>
       )}
       <PaperProtocol
+        key={version}
         docType={adjustType}
         docId={a.id}
         language={actor.language}

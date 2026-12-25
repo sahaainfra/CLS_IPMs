@@ -117,6 +117,7 @@ export function Count({ actor, route, go, scope, hasPath, t }) {
       </ul>
       {hasPath(approvalsPath) && (
         <PaperProtocol
+          key={version}
           docType={countType}
           docId={c.id}
           language={actor.language}

@@ -212,6 +212,7 @@ function One({ actor, route, go, scope }) {
         )}
       </ul>
       <PaperProtocol
+        key={version}
         docType={reductionType}
         docId={d.id}
         language={actor.language}

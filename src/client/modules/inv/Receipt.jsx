@@ -211,6 +211,7 @@ export function Receipt({ actor, route, go, scope, hasPath, t }) {
       </div>
       {(flow || hasPath(approvalsPath)) && (
         <PaperProtocol
+          key={version}
           docType={flow || grnType}
           docId={data.id}
           language={actor.language}

@@ -292,6 +292,7 @@ function Return({ actor, route, go, scope, hasPath, t }) {
       />
       {data.sent && (
         <PaperProtocol
+          key={version}
           docType={returnType}
           docId={data.id}
           language={actor.language}

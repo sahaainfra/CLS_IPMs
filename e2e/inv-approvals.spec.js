@@ -78,6 +78,7 @@ everySize(
           .then((r) => r.data.adjustment.id),
       );
       await page.goto("/#/inv/adjustments?project=LVR-A&id=" + id);
+      await page.reload();
       await expect(p.locator(".storesProtocol")).toContainText(words);
       await expect(p.locator(".wfBlocked")).toHaveText(
         "Stock and cost do not change until Naresh P sends it again",
@@ -111,6 +112,7 @@ everySize(
         .then((r) => r.data.adjustment.id),
     );
     await page.goto("/#/inv/adjustments?project=LVR-A&id=" + id);
+    await page.reload();
     const box = p.locator(".storesProtocol");
     await expect(box).toContainText("Skipped: below ₹1,00,000.00");
     await expect(box).toContainText("Cycle 1");
@@ -146,6 +148,7 @@ everySize(
     await review(page, w, root);
     await shot("my-day-te");
     await page.goto("/#/inv/adjustments?project=LVR-A&id=" + id);
+    await page.reload();
     await expect(box).toContainText("దాటవేశారు");
     await review(page, w, root);
     await shot("adjustment-te");

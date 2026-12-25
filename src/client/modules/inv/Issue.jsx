@@ -186,6 +186,7 @@ export function Issue({ actor, route, go, scope, hasPath, t }) {
       />
       {(data.sent || hasPath(approvalsPath)) && (
         <PaperProtocol
+          key={version}
           docType={issueType}
           docId={data.id}
           language={actor.language}
