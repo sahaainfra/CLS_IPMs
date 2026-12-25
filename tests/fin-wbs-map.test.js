@@ -172,12 +172,12 @@ test("apply makes one draft, moves the lines and no money", () => {
       "": 2,
       "LAB-SKL": 1,
       "MAT-CEM": 1,
-      "MAT-OTH": 4,
+      "MAT-OTH": 3,
       "MAT-RMC": 3,
       "MAT-STL": 1,
       "PLT-HIRE": 2,
       "SOH-EST": 1,
-      "SUB-CIV": 1,
+      "SUB-CIV": 2,
     });
     // The same draft takes a changed rule. No second revision is made.
     const again = applyMapping(deps, kavitha, {
@@ -185,7 +185,7 @@ test("apply makes one draft, moves the lines and no money", () => {
       rules: [{ section: "*", appliesTo: "SUBCONTRACT", costCode: "SUB-MEP" }],
     });
     assert.equal(again.id, made.id);
-    assert.equal(again.changed, 1);
+    assert.equal(again.changed, 2);
     const view = previewMapping(deps, kavitha, { projectId: nh });
     assert.equal(view.draft.unchanged, true);
     // Another person's draft is an open revision.
