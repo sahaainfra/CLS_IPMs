@@ -49,7 +49,7 @@ const sand = (quantityMilli = 1000, more = {}) => ({
   lines: [{ wbsCode: "LVR-A.01", itemCode: code("M-sand"), quantityMilli }],
   ...more,
 });
-test("the six demo indents have their figures and words", () => {
+test("the seven demo indents have their figures and words", () => {
   const { rows } = listIndents(deps, actor("rajesh.b"), {});
   assert.deepEqual(
     rows.map((r) => [r.reference, r.label, r.amountPaise, r.gateWords]),
@@ -70,6 +70,7 @@ test("the six demo indents have their figures and words", () => {
       ],
       ["MR-0203", "Approved", 147290000, "Within budget · Rev 0"],
       ["MR-0198", "Approved", 448000000, "Within budget · Rev 0"],
+      ["MR-0181", "Approved", 165760000, "Within budget · Rev 0"],
     ],
   );
   const after = (reference) => {

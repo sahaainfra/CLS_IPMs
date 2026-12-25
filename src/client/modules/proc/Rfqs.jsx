@@ -1,5 +1,6 @@
 import { Fragment, useState } from "react";
 import {
+  comparisonsPath,
   indentsPath,
   landedRate,
   rfqsPath,
@@ -13,7 +14,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { RecordFiles, Sheet } from "../../platform/workdesk/RecordFiles";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fullDate } from "../fin/words";
-import { Shell, tones, useSend } from "./parts";
+import { savePaper, Shell, tones, useSend } from "./parts";
 import { procText, quantity } from "./words";
 import "../fin/finance.css";
 import "./proc.css";
@@ -332,6 +333,20 @@ function Rfq({ actor, route, go, scope, hasPath, t }) {
       {t("Enter a quote")}
     </button>
   );
+  const compare = data.canCompare && (
+    <button
+      key="compare"
+      className="primary"
+      disabled={busy}
+      onClick={() =>
+        send("/" + data.id + "/comparison", "POST", {}, (c) =>
+          go(comparisonsPath, "All", c.id, data.project),
+        )
+      }
+    >
+      {t("Compare quotes")}
+    </button>
+  );
   const primary = data.canSend
       ? act("send", "Send", "primary")
       : quote || (data.canClose && act("close", "Close request", "primary")),
@@ -364,6 +379,22 @@ function Rfq({ actor, route, go, scope, hasPath, t }) {
               <dd>{value}</dd>
             </div>
           ))}
+        {data.comparison && (
+          <div>
+            <dt>{t("Comparative statement")}</dt>
+            <dd>
+              <button
+                type="button"
+                className="finLink"
+                onClick={() =>
+                  go(comparisonsPath, "All", data.comparison.id, data.project)
+                }
+              >
+                {data.comparison.reference}
+              </button>
+            </dd>
+          </div>
+        )}
       </dl>
       <div className="chips">
         {tabs.map((name) => (
@@ -443,15 +474,10 @@ function Asked({ data, t }) {
     set(v.id);
     fail(false);
     try {
-      const res = await fetch(
-        `/api/v1/proc/rfqs/${data.id}/vendors/${encodeURIComponent(v.id)}/pdf`,
+      await savePaper(
+        `proc/rfqs/${data.id}/vendors/${encodeURIComponent(v.id)}/pdf`,
+        data.reference + " " + v.name + ".pdf",
       );
-      if (!res.ok) throw Error("Download failed");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(await res.blob());
-      a.download = data.reference + " " + v.name + ".pdf";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     } catch {
       fail(true);
     } finally {

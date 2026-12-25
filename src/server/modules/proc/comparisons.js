@@ -1,0 +1,520 @@
+import {
+  comparisonCreate,
+  comparisonType,
+  comparisonView,
+  landedRate,
+  orderStates,
+  rfqFlag as flag,
+} from "../../../shared/procurement.js";
+import { cash } from "../../../shared/rupees.js";
+import { can } from "../../platform/authz/index.js";
+import { workflow } from "../../platform/workflow/service.js";
+import { gate } from "../bud/ledger.js";
+import { isEnabled } from "../core/flags.js";
+import { check, valid } from "../eng/validators.js";
+import { taxBook } from "../mdm/tax.js";
+import { store, today } from "../updates/store.js";
+import { paper } from "./print.js";
+import { indentLinesOf, live, usualCredit } from "./rfqs.js";
+import { chooseProject, nextNumber, procScope, protocolOf } from "./service.js";
+const editable = ["DRAFT", "RETURNED"];
+const amountOf = (milli, ratePaise) => Math.round((milli * ratePaise) / 1000);
+const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
+// Each line of the request with its quotations in the order of the landed rate.
+function ranked(g, rfqId) {
+  const quotes = live(g, "proc_quotes", "rfq_id", rfqId).map((q) => ({
+    q,
+    vendor: g.s.find("mdm_catalog", q.vendor_id),
+    lines: live(g, "proc_quote_lines", "quote_id", q.id),
+  }));
+  return live(g, "proc_rfq_lines", "rfq_id", rfqId).map((line) => {
+    const offers = quotes
+        .flatMap(({ q, vendor, lines }) =>
+          lines
+            .filter((l) => l.rfq_line_id === line.id)
+            .map((l) => ({ q, vendor, l })),
+        )
+        .sort((a, b) => a.l.landed_paise - b.l.landed_paise),
+      indents = indentLinesOf(g, line.id),
+      budget = sum(indents, "amount_paise");
+    return {
+      line,
+      indents,
+      // The amount the indents took, for one unit.
+      budgetRate: budget
+        ? Math.round((budget * 1000) / line.quantity_milli)
+        : null,
+      offers: offers.map((o) => ({
+        ...o,
+        rank:
+          1 + offers.filter((x) => x.l.landed_paise < o.l.landed_paise).length,
+      })),
+    };
+  });
+}
+const chosenOf = (g, id) =>
+  live(g, "proc_comparison_lines", "comparison_id", id);
+// What the budget would say about the order. The indent's own amount goes back
+// to the budget when the order takes it, so only the rest is asked.
+function gateLine(g, { line, indents, offers }, chosen) {
+  const amount = chosen.reduce((n, c) => {
+    const { l } = offers.find((o) => o.l.id === c.quote_line_id);
+    return n + amountOf(c.quantity_milli, l.landed_paise);
+  }, 0);
+  let result = "Allowed",
+    words = "Within budget";
+  for (const x of indents) {
+    const part = Math.round((amount * x.quantity_milli) / line.quantity_milli),
+      extra = part - x.amount_paise;
+    const answer = gate(
+      g,
+      {
+        stage: "PO",
+        wbsCode: x.wbs_code,
+        costCode: x.cost_code,
+        item: x.description,
+        // The budget answers a question about money, however small.
+        amountPaise: Math.max(extra, 1),
+      },
+      false,
+      false,
+    );
+    const rev = answer.reference?.split(" · ").at(-1);
+    if (extra <= 0 || answer.result === "Within budget") {
+      if (rev && result === "Allowed") words = "Within budget · " + rev;
+      continue;
+    }
+    result = answer.decision;
+    words = !answer.found
+      ? answer.result + (rev ? " · " + x.description + " is not in " + rev : "")
+      : `The order will need ${answer.open ? "Rev " + answer.open.revision : "a budget revision"}: ${cash(extra - answer.balance)} more than ${rev} has`;
+    break;
+  }
+  return { gate_result: result, gate_words: words };
+}
+function keepGate(g, comparison) {
+  const chosen = chosenOf(g, comparison.id);
+  for (const row of ranked(g, comparison.rfq_id)) {
+    const own = chosen.filter((c) => c.rfq_line_id === row.line.id);
+    if (!own.length) continue;
+    const told = gateLine(g, row, own);
+    for (const c of own)
+      if (
+        c.gate_words !== told.gate_words ||
+        c.gate_result !== told.gate_result
+      )
+        g.s.save(
+          "proc_comparison_lines",
+          told,
+          g.s.find("proc_comparison_lines", c.id),
+        );
+  }
+}
+const total = (g, id) =>
+  chosenOf(g, id).reduce(
+    (n, c) =>
+      n +
+      amountOf(
+        c.quantity_milli,
+        g.s.find("proc_quote_lines", c.quote_line_id).landed_paise,
+      ),
+    0,
+  );
+export function createComparison(deps, actor, rfqId, key) {
+  check(actor?.userId, 401, "Sign in required");
+  const rfq = store(deps, actor).one(
+    "SELECT * FROM proc_rfqs WHERE company_id=? AND (id=? OR reference=?) AND deleted_at IS NULL",
+    actor.companyId,
+    String(rfqId),
+    String(rfqId),
+  );
+  check(rfq, 404, "Request unavailable");
+  const g = procScope(deps, actor, rfq.project_id, comparisonCreate, flag);
+  check(rfq.state === "CLOSED", 409, "Close the request first");
+  check(!openComparison(g, rfq.id), 409, "This request has a statement");
+  const id = g.s.save("proc_comparisons", {
+    project_id: g.projectId,
+    reference: nextNumber(g, "CS", key),
+    rfq_id: rfq.id,
+    state: "DRAFT",
+  });
+  for (const { line, offers } of ranked(g, rfq.id))
+    if (offers.length)
+      g.s.save("proc_comparison_lines", {
+        project_id: g.projectId,
+        comparison_id: id,
+        rfq_line_id: line.id,
+        quote_line_id: offers[0].l.id,
+        quantity_milli: line.quantity_milli,
+        rank: 1,
+      });
+  settle(g, id);
+  return oneComparison(deps, actor, id);
+}
+// The statement of a request that is not refused or withdrawn.
+export const openComparison = (g, rfqId) =>
+  g.s.one(
+    "SELECT id,reference FROM proc_comparisons WHERE company_id=? AND rfq_id=? AND deleted_at IS NULL AND state NOT IN ('REJECTED','WITHDRAWN')",
+    g.s.c,
+    rfqId,
+  );
+function settle(g, id) {
+  g.s.save(
+    "proc_comparisons",
+    { amount_paise: total(g, id) },
+    g.s.find("proc_comparisons", id),
+  );
+  keepGate(g, g.s.find("proc_comparisons", id));
+}
+// A statement with the right asked for. Another project's answers 403.
+function comparisonScope(deps, actor, id, right) {
+  check(actor?.userId, 401, "Sign in required");
+  const comparison = store(deps, actor).one(
+    "SELECT * FROM proc_comparisons WHERE company_id=? AND (id=? OR reference=?) AND deleted_at IS NULL",
+    actor.companyId,
+    String(id),
+    String(id),
+  );
+  check(comparison, 404, "Statement unavailable");
+  return {
+    g: procScope(deps, actor, comparison.project_id, right, flag),
+    comparison,
+  };
+}
+function making(deps, actor, id) {
+  const found = comparisonScope(deps, actor, id, comparisonCreate);
+  check(
+    found.comparison.created_by === found.g.s.me,
+    403,
+    "Only the person who made the statement can change it",
+  );
+  check(
+    editable.includes(found.comparison.state),
+    409,
+    "Only a draft or a statement sent back can be changed",
+  );
+  return found;
+}
+// Saves the chosen vendors of every line. A line may be split between vendors.
+export function chooseVendors(deps, actor, id, b) {
+  const { g, comparison } = making(deps, actor, id);
+  check(b?.version === comparison.version, 409, "Record changed");
+  check(
+    Array.isArray(b.lines) && b.lines.length > 0 && b.lines.length <= 500,
+    422,
+    "Choose a vendor for each line",
+  );
+  const rows = ranked(g, comparison.rfq_id).filter((r) => r.offers.length),
+    old = chosenOf(g, comparison.id),
+    kept = new Set();
+  check(
+    b.lines.every((c) => rows.some((r) => r.line.id === c?.lineId)),
+    422,
+    "Line unavailable",
+  );
+  for (const { line, offers } of rows) {
+    const own = b.lines.filter((c) => c.lineId === line.id);
+    check(own.length, 422, "Choose a vendor for each line");
+    check(
+      new Set(own.map((c) => c.quoteLineId)).size === own.length,
+      422,
+      "A vendor is there twice",
+    );
+    check(
+      own.every(
+        (c) => Number.isSafeInteger(c.quantityMilli) && c.quantityMilli > 0,
+      ) && sum(own, "quantityMilli") === line.quantity_milli,
+      422,
+      "The quantities must add up to the line",
+    );
+    for (const c of own) {
+      const offer = offers.find((o) => o.l.id === c.quoteLineId);
+      check(offer, 422, "Choose a vendor of this request");
+      const reason = typeof c.reason === "string" ? c.reason.trim() : "";
+      check(reason.length <= 500, 422, "The text is too long");
+      check(
+        offer.rank === 1 || reason.length >= 10,
+        422,
+        "Not the lowest: give the reason in 10 letters or more",
+      );
+      const before = old.find(
+        (x) => x.rfq_line_id === line.id && x.quote_line_id === offer.l.id,
+      );
+      if (before) kept.add(before.id);
+      g.s.save(
+        "proc_comparison_lines",
+        {
+          project_id: g.projectId,
+          comparison_id: comparison.id,
+          rfq_line_id: line.id,
+          quote_line_id: offer.l.id,
+          quantity_milli: c.quantityMilli,
+          rank: offer.rank,
+          reason: offer.rank === 1 ? null : reason,
+        },
+        before,
+      );
+    }
+  }
+  for (const c of old)
+    if (!kept.has(c.id))
+      g.s.save(
+        "proc_comparison_lines",
+        { deleted_at: new Date(deps.clock?.() ?? Date.now()).toISOString() },
+        c,
+      );
+  settle(g, comparison.id);
+  return oneComparison(deps, actor, comparison.id);
+}
+export function submitComparison(deps, actor, id, key) {
+  const { g, comparison } = making(deps, actor, id),
+    flow = workflow(deps);
+  // The budget is asked again, so that the approvers read today's words.
+  settle(g, comparison.id);
+  const now = g.s.find("proc_comparisons", comparison.id);
+  check(now.amount_paise > 0, 422, "Choose a vendor for each line");
+  if (now.state === "RETURNED") {
+    const { instanceId } = flow.protocol(actor, {
+      docType: comparisonType,
+      docId: now.id,
+    });
+    flow.transition(actor, instanceId, "resubmit", {}, key);
+  } else {
+    g.s.save("proc_comparisons", { state: "SUBMITTED" }, now);
+    flow.submit(
+      actor,
+      {
+        docType: comparisonType,
+        docId: now.id,
+        docNo: now.reference,
+        projectId: now.project_id,
+        amount: now.amount_paise,
+      },
+      key,
+    );
+  }
+  return oneComparison(deps, actor, now.id);
+}
+const summary = (g, c) => {
+  const rows = ranked(g, c.rfq_id),
+    chosen = chosenOf(g, c.id);
+  const names = (list) => [...new Set(list.map((o) => o.vendor.name))];
+  return {
+    id: c.id,
+    reference: c.reference,
+    project: c.project_id,
+    items: rows.map((r) => r.line.description),
+    lowest: names(rows.flatMap((r) => r.offers.slice(0, 1))),
+    chosen: names(
+      rows.flatMap((r) =>
+        r.offers.filter((o) => chosen.some((x) => x.quote_line_id === o.l.id)),
+      ),
+    ),
+    notLowest: chosen.some((x) => x.rank > 1),
+    amountPaise: c.amount_paise,
+    state: c.state,
+    label: orderStates[c.state],
+    waitingWith: protocolOf(g, comparisonType, c)?.waitingWith?.names ?? [],
+  };
+};
+export function listComparisons(
+  deps,
+  actor,
+  { projectId = "all", status } = {},
+) {
+  check(actor?.userId, 401, "Sign in required");
+  const { projects } = chooseProject(deps, actor, projectId, comparisonView),
+    chosen = projects.filter(
+      (p) => projectId === "all" || p.code === projectId,
+    );
+  check(chosen.length, 403, "Procurement access denied");
+  check(
+    !status || Object.hasOwn(orderStates, status),
+    422,
+    "Choose a status of the list",
+  );
+  return {
+    projects,
+    rows: chosen
+      .flatMap(({ code }) => {
+        const g = procScope(deps, actor, code, comparisonView, flag);
+        return live(g, "proc_comparisons", "project_id", code).map((c) =>
+          summary(g, c),
+        );
+      })
+      .filter((r) => !status || r.state === status)
+      .sort((a, b) => b.reference.localeCompare(a.reference)),
+  };
+}
+export function oneComparison(deps, actor, id) {
+  const { g, comparison: c } = comparisonScope(deps, actor, id, comparisonView),
+    { s } = g,
+    rfq = s.find("proc_rfqs", c.rfq_id),
+    { current } = taxBook(s, g.projectId, today(deps)),
+    credit = usualCredit(g),
+    chosen = chosenOf(g, c.id),
+    open = [...editable, "SUBMITTED"].includes(c.state),
+    edit =
+      editable.includes(c.state) &&
+      c.created_by === s.me &&
+      can(actor, comparisonCreate, { projectId: g.projectId });
+  return {
+    ...summary(g, c),
+    version: c.version,
+    rfq: { id: rfq.id, reference: rfq.reference, reason: rfq.few_reason },
+    canEdit: edit,
+    sent: c.state !== "DRAFT",
+    lines: ranked(g, c.rfq_id).map((row) => {
+      const { line, indents, budgetRate, offers } = row,
+        own = chosen.filter((x) => x.rfq_line_id === line.id),
+        amount = own.reduce(
+          (n, x) =>
+            n +
+            amountOf(
+              x.quantity_milli,
+              offers.find((o) => o.l.id === x.quote_line_id).l.landed_paise,
+            ),
+          0,
+        ),
+        budgetPaise = sum(indents, "amount_paise"),
+        // A page that is only opened asks the budget again and saves nothing.
+        told = !own.length ? null : open ? gateLine(g, row, own) : own[0];
+      return {
+        id: line.id,
+        item: line.description,
+        quantityMilli: line.quantity_milli,
+        unit: line.unit,
+        indents: indents.map((x) => ({
+          id: x.indent_id,
+          reference: x.reference,
+          wbsCode: x.wbs_code,
+        })),
+        budgetRatePaise: budgetRate,
+        lastRatePaise: null,
+        amountPaise: amount,
+        // Below nought: the choice is cheaper than the budget.
+        differencePaise: budgetRate === null ? null : amount - budgetPaise,
+        gateResult: told?.gate_result ?? null,
+        gateWords: told?.gate_words ?? null,
+        offers: offers.map(({ q, vendor, l, rank }) => {
+          const pick = own.find((x) => x.quote_line_id === l.id),
+            usual = credit(vendor.id);
+          return {
+            quoteLineId: l.id,
+            vendor: vendor.name,
+            ratePaise: l.rate_paise,
+            freightPaise: l.freight_paise,
+            otherPaise: l.other_paise,
+            landedPaise: landedRate({
+              ratePaise: l.rate_paise,
+              freightPaise: l.freight_paise,
+              otherPaise: l.other_paise,
+            }),
+            gstCode: l.gst_code,
+            gstRate: current.get(l.gst_code)?.rate ?? null,
+            creditDays: q.credit_days,
+            shorterCredit: usual !== null && q.credit_days < usual,
+            deliveryDays: q.delivery_days,
+            validTo: q.valid_to,
+            rank,
+            overBudgetPaise:
+              budgetRate === null ? null : l.landed_paise - budgetRate,
+            chosenMilli: pick?.quantity_milli ?? 0,
+            reason: pick?.reason ?? null,
+          };
+        }),
+      };
+    }),
+  };
+}
+export async function comparisonPdf(deps, actor, id) {
+  const { g, comparison } = comparisonScope(deps, actor, id, comparisonView),
+    c = oneComparison(deps, actor, id),
+    quantity = (milli, unit) =>
+      (milli / 1000).toLocaleString("en-IN", { minimumFractionDigits: 3 }) +
+      " " +
+      unit;
+  const rows = c.lines.flatMap((l) =>
+    l.offers.map((o) => ({
+      item: l.item,
+      quantity: quantity(l.quantityMilli, l.unit),
+      vendor: o.vendor,
+      rate: o.ratePaise / 100,
+      freight: (o.freightPaise + o.otherPaise) / 100,
+      landed: o.landedPaise / 100,
+      budget: l.budgetRatePaise === null ? null : l.budgetRatePaise / 100,
+      credit: o.creditDays + " / " + o.deliveryDays,
+      rank: "L" + o.rank,
+      chosen: o.chosenMilli ? quantity(o.chosenMilli, l.unit) : "",
+      amount: o.chosenMilli
+        ? amountOf(o.chosenMilli, o.landedPaise) / 100
+        : null,
+    })),
+  );
+  const bytes = await paper(g, {
+    reportKey: "proc-comparison",
+    period: today(deps).split("-").reverse().join("."),
+    filters: { id: comparison.id },
+    text: c.rfq.reference,
+    docType: c.sent ? comparisonType : undefined,
+    docId: c.sent ? comparison.id : undefined,
+    title: "Comparative statement · " + c.reference,
+    notes: c.lines
+      .flatMap((l) => [
+        l.gateWords,
+        ...l.offers.map((o) => o.reason).filter(Boolean),
+      ])
+      .filter(Boolean)
+      .join(" · "),
+    totals: { item: "Total without GST", amount: c.amountPaise / 100 },
+    orientation: "landscape",
+    columns: [
+      { key: "item", label: "Item", type: "text", width: 42 },
+      { key: "quantity", label: "Quantity", type: "text", width: 26 },
+      { key: "vendor", label: "Vendor", type: "text", width: 42 },
+      { key: "rate", label: "Rate", type: "money", width: 22 },
+      { key: "freight", label: "Freight +", type: "money", width: 22 },
+      { key: "landed", label: "Landed", type: "money", width: 22 },
+      { key: "budget", label: "Budget rate", type: "money", width: 22 },
+      {
+        key: "credit",
+        label: "Credit / supply",
+        type: "text",
+        width: 26,
+      },
+      { key: "rank", label: "Rank", type: "text", width: 14 },
+      { key: "chosen", label: "Chosen", type: "text", width: 26 },
+      { key: "amount", label: "Amount", type: "money", width: 28 },
+    ],
+    rows,
+  });
+  return { fileName: c.reference + ".pdf", bytes };
+}
+const scopeOf = (deps, actor, d) => ({
+  deps,
+  actor,
+  s: store(deps, actor),
+  projectId: d.project_id,
+});
+export const comparisonResolver = (deps) => ({
+  chain: "PROC_ORDER",
+  withdrawReturned: true,
+  canView: (a, id, projectId) =>
+    valid(id) &&
+    store(deps, a).find("proc_comparisons", id)?.project_id === projectId &&
+    isEnabled(deps.db, flag, deps.config.mode, a.companyId) &&
+    can(a, comparisonView, { projectId }),
+  resubmitAmount(actor, d) {
+    const g = scopeOf(deps, actor, d);
+    settle(g, d.doc_id);
+    return g.s.find("proc_comparisons", d.doc_id).amount_paise;
+  },
+  onDecision(actor, d) {
+    const g = scopeOf(deps, actor, d),
+      comparison = g.s.find("proc_comparisons", d.doc_id);
+    // The words of the last step stay with the statement. They stop nothing.
+    if (["SUBMITTED", "APPROVED"].includes(d.status)) keepGate(g, comparison);
+    if (comparison.state !== d.status)
+      g.s.save("proc_comparisons", { state: d.status }, comparison);
+  },
+});

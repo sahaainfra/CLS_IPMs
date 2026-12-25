@@ -17,7 +17,7 @@ test("Dashboard comparisons use approved project scope", async () => {
         ),
       );
       // The orders placed before the ERP and the approved indents are committed.
-      const orders = { "LVR-A": 14180010000 + 595290000, "NH44-B": 994980000 + 292608000 };
+      const orders = { "LVR-A": 14180010000 + 595290000 + 165760000, "NH44-B": 994980000 + 292608000 };
       assert.equal(
         data.rows.reduce((n, r) => n + r.committed, 0),
         ["mdm", "est", "proj", "plan"].includes(module) ? orders[projectId] : 0,

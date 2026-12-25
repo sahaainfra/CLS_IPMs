@@ -1,11 +1,13 @@
 import "./close.js";
 import { replay } from "../../platform/http/idempotency.js";
 import {
+  comparisonType,
   indentType,
   openingType,
   planType,
 } from "../../../shared/procurement.js";
 import { openingResolver } from "./openingOrders.js";
+import { comparisonResolver } from "./comparisons.js";
 import { indentFiles, indentResolver } from "./indents.js";
 import { planResolver } from "./plans.js";
 import { quoteFiles, rfqFiles } from "./rfqs.js";
@@ -22,6 +24,7 @@ export const withProc = (deps) => ({
     ...deps.workflowResolvers,
     [openingType]: openingResolver(deps),
     [planType]: planResolver(deps),
+    [comparisonType]: comparisonResolver(deps),
     [indentType]: indentResolver(deps),
   },
 });

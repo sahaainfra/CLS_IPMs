@@ -1,5 +1,6 @@
 import { actionList, HeaderActions } from "./PageHeader";
-export function PhoneActionBar({ children, t = (s) => s }) {
+// `note` is one line above the actions, such as the total that is approved.
+export function PhoneActionBar({ children, note = null, t = (s) => s }) {
   const actions = actionList(children);
   // Keep the primary action next to the overflow button on a narrow screen.
   if (actions.length > 2) {
@@ -10,6 +11,7 @@ export function PhoneActionBar({ children, t = (s) => s }) {
   }
   return (
     <div className="phoneAction">
+      {note && actions.length > 0 && <p className="actionNote">{note}</p>}
       <HeaderActions limit={actions.length > 2 ? 1 : 2} t={t}>
         {actions}
       </HeaderActions>
