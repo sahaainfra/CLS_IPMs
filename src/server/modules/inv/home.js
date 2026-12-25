@@ -24,6 +24,7 @@ import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { offset, store, today } from "../updates/store.js";
 import { noPoNeeds } from "./reminders.js";
+import { lateReservations } from "./requisitions.js";
 import { quantity } from "./service.js";
 import { storesOf } from "./stores.js";
 const steps = ["Draft", "Check", "Approve", "Post"];
@@ -681,6 +682,15 @@ export function invNeeds(deps, actor, projectId) {
       link: link(g, path, doc),
     });
   if (keeper) {
+    for (const r of lateReservations(g))
+      item(
+        r.line_id,
+        "Reserved stock is not taken",
+        r.detail,
+        r.need_by,
+        requisitionsPath,
+        r.id,
+      );
     for (const d of data.receipts)
       if (d.state === "DRAFT" && d.created_at < cut)
         item(

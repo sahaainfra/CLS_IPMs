@@ -1,3 +1,4 @@
+import { grnChips, reqChips } from "../../../shared/stores.js";
 export const chips = ["All", "Late", "Waiting", "Done"];
 // Chips of the finance set-up, Procurement and Stores, beside the usual ones.
 const more = [
@@ -6,8 +7,9 @@ const more = [
   "Blocked",
   "Waiting with me",
   "Today",
-  "Waiting for photo",
   "In transit",
+  ...grnChips,
+  ...reqChips,
 ];
 export const allowed = (entry, access) =>
   (!entry.permission || access.includes(entry.permission)) &&

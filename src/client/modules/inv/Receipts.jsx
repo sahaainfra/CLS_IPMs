@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { qualityStates, receiptsPath } from "../../../shared/stores";
+import {
+  grnChips as chips,
+  qualityStates,
+  receiptsPath,
+} from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
@@ -21,12 +25,6 @@ export const receiptTone = (r) =>
       : ["REJECTED", "RETURNED", "WITHDRAWN"].includes(r.state)
         ? "Late"
         : "Waiting";
-// The word in the address keeps the chip after Back.
-const chips = ["Draft", "Waiting for photo", "Exception", "PO awaited"].concat(
-  "On quality hold",
-  "No test report",
-  "Posted",
-);
 export default function Receipts(props) {
   const { actor, route, scope } = props,
     t = storesText(actor.language),

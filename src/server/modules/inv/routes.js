@@ -5,6 +5,8 @@ import {
   holdEdit,
   ledgerView,
   openingRight,
+  reqAllocate,
+  reqCreate,
   storesHome,
 } from "../../../shared/stores.js";
 import { importStock, listOpening } from "./openingStock.js";
@@ -39,6 +41,17 @@ import {
 } from "./noPo.js";
 import { printGrn } from "./grnPrint.js";
 import { vendorRecord } from "./vendorRecord.js";
+import {
+  allocate,
+  askProcurement,
+  cancelRequisition,
+  createRequisition,
+  listRequisitions,
+  oneRequisition,
+  releaseReserved,
+  requisitionStock,
+  searchRequisition,
+} from "./requisitions.js";
 export const invRoutes = [
   [
     "get",
@@ -231,5 +244,63 @@ export const invRoutes = [
     "/inv/quality-hold",
     holdEdit,
     (deps, req) => changeHold(deps, req.actor, req.body),
+  ],
+  [
+    "get",
+    "/inv/requisitions",
+    storesHome,
+    (deps, req) => listRequisitions(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/inv/requisitions",
+    reqCreate,
+    (deps, req, key) => createRequisition(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "get",
+    "/inv/requisitions/search",
+    reqCreate,
+    (deps, req) => searchRequisition(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/requisitions/stock",
+    reqCreate,
+    (deps, req) => requisitionStock(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/requisitions/:id",
+    storesHome,
+    (deps, req) => oneRequisition(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/inv/requisitions/:id/allocate",
+    reqAllocate,
+    (deps, req) => allocate(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "post",
+    "/inv/requisitions/:id/cancel",
+    storesHome,
+    (deps, req, key) => cancelRequisition(deps, req.actor, req.params.id, key),
+  ],
+  [
+    "post",
+    "/inv/requisitions/:id/lines/:lineId/release",
+    reqAllocate,
+    (deps, req) =>
+      releaseReserved(deps, req.actor, req.params.id, req.params.lineId),
+  ],
+  [
+    "post",
+    "/inv/requisitions/:id/lines/:lineId/ask-procurement",
+    storesHome,
+    (deps, req, key) =>
+      askProcurement(deps, req.actor, req.params.id, req.params.lineId, key),
+    201,
   ],
 ];

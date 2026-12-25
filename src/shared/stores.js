@@ -130,3 +130,44 @@ export const billStates = {
 export const vendorWords = ["Good", "Watch", "Poor", "Too few receipts"];
 // The work of material whose work is not given yet.
 export const workNotGiven = "NOT-GIVEN";
+
+// The chips of a register. The word in the address keeps the chip after Back.
+export const grnChips = [
+  "Draft",
+  "Waiting for photo",
+  "Exception",
+  "PO awaited",
+  "On quality hold",
+  "No test report",
+  "Posted",
+];
+// Site requisitions and allocation (ERP-052).
+export const reqFlag = "ff.inv.p1603",
+  reqCreate = "inv.req.create",
+  reqAllocate = "inv.req.allocate",
+  reqType = "INV_REQ",
+  // A requisition of less than this at budget rate, in the plan and within
+  // budget, needs no approval.
+  reqFreePaise = 50000000,
+  // A reservation goes back to the Storekeeper this many days after its need.
+  reserveDays = 7;
+export const reqChips = [
+  "To allocate",
+  "Partly allocated",
+  "Blocked by budget",
+  "Waiting approval",
+  "Done",
+];
+// The word of a requisition. The quantities decide it once it is approved.
+export const reqStates = {
+  DRAFT: "Draft",
+  BLOCKED: "Blocked by budget",
+  SUBMITTED: "Waiting for approval",
+  RETURNED: "Sent back",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  CANCELLED: "Cancelled",
+  CLOSED: "Closed",
+  ISSUED: "Issued",
+};

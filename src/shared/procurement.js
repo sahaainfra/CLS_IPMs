@@ -92,6 +92,8 @@ export function gateWords(
   if (!answer.found) return `${answer.result} · ${item} is not in ${rev}`;
   if (answer.waiting)
     return `Waiting for a revision · Allowed once ${answer.waiting.reference.split(" · ").at(-1)} is approved (waiting with ${answer.waiting.name})`;
+  if (answer.budgetUnit)
+    return `${answer.result} · Quantity not compared: the budget is in ${answer.budgetUnit}`;
   if (answer.result === "Within budget") return `${answer.result} · ${rev}`;
   const left =
     answer.reasonType === "QUANTITY_CHANGE"

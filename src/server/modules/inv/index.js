@@ -8,11 +8,13 @@ import {
   grnEntity,
   grnType,
   openingType,
+  reqType,
 } from "../../../shared/stores.js";
 import { sendPaper } from "../core/documentFormats.js";
 import { grnFiles, grnResolver } from "./grns.js";
 import { closeResolver } from "./noPo.js";
 import { openingResolver } from "./openingStock.js";
+import { requisitionResolver } from "./requisitions.js";
 import { invRoutes } from "./routes.js";
 import "./events.js";
 
@@ -52,6 +54,7 @@ export function withInv(deps) {
     [grnType]: grnResolver(out, grnType),
     [exceptionType]: grnResolver(out, exceptionType),
     [closeType]: closeResolver(out),
+    [reqType]: requisitionResolver(out),
   });
   return out;
 }

@@ -353,7 +353,7 @@ test("the numbers of Stores start where the demo documents start", () => {
   try {
     for (const [prefix, who, number] of [
       ["GRN", "naresh.p", "GRN-0004"],
-      ["SRQ", "kiran.j", "SRQ-0014"],
+      ["SRQ", "kiran.j", "SRQ-0017"],
       ["ISS", "naresh.p", "ISS-0001"],
       ["MRT", "kiran.j", "MRT-0001"],
       ["STO", "naresh.p", "STO-0001"],

@@ -8,6 +8,8 @@ import {
   openingPath,
   openingRight,
   receiptsPath,
+  reqFlag,
+  requisitionsPath,
   storesHome,
 } from "../../../shared/stores.js";
 export const invPages = [
@@ -26,6 +28,14 @@ export const invPages = [
     flag: grnFlag,
     icon: "folder",
     Page: lazy(() => import("./Receipts")),
+  },
+  {
+    path: requisitionsPath,
+    label: "Requisitions",
+    permission: storesHome,
+    flag: reqFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Requisitions")),
   },
   {
     path: holdPath,

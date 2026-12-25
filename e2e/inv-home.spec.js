@@ -42,7 +42,7 @@ everySize(
     await expect(out).toContainText("PO-0412 3,200.000 bag · 4 Jan 2027");
     await expect(out).toContainText("No open order");
     await expect(chips).toHaveText([
-      "All 5",
+      "All 6",
       "Today 5",
       "Waiting with me 0",
       "Waiting for photo 1",

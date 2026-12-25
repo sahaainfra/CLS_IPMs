@@ -14,6 +14,7 @@ import {
 } from "./service.js";
 import { level } from "../../../client/modules/bud/ledgerValues.js";
 import { stages } from "../../../client/modules/bud/gate/stages.js";
+import { givenToWork } from "../inv/onWork.js";
 const number = (v) => Number.isSafeInteger(v) && v >= 0;
 const active = (d) => ["DRAFT", "SUBMITTED", "RETURNED"].includes(d.state);
 const ref = (d) => (d ? d.reference + " · Rev " + d.revision : null);
@@ -326,6 +327,30 @@ export function availability(g, q) {
   };
 }
 // `release` is the commitment that the document gives back when it is approved.
+// Stores gives out by quantity. What was ordered is the question of a purchase,
+// so an allocation and an issue count only what the work already has.
+const givingOut = ["ALLOC", "ISSUE"];
+function onSite(g, a, { stage, unit }) {
+  const lines = a.found
+    ? effective(g, current(g)).filter((l) => matches(l, a))
+    : [];
+  return {
+    ...a,
+    quantityLeft:
+      a.quantityMilli -
+      givenToWork(
+        g,
+        {
+          wbsCode: a.wbsCode,
+          names: [a.item, ...lines.flatMap((l) => [l.resource, l.item_id])],
+        },
+        stage,
+      ),
+    // Stores may count an item in another unit than the budget.
+    budgetUnit:
+      unit && lines[0] && lines[0].unit !== unit ? lines[0].unit : null,
+  };
+}
 export function gate(
   g,
   b,
@@ -345,7 +370,9 @@ export function gate(
     422,
     "Check stage, item, amount and quantity",
   );
-  const a = freed(availability(g, b), release),
+  const bySite = givingOut.includes(stage),
+    found = freed(availability(g, b), release),
+    a = bySite ? onSite(g, found, b) : found,
     day = today(g.deps);
   const settings = documents(g, "CONFIG")
     .filter((d) => d.state === "APPROVED")
@@ -364,15 +391,17 @@ export function gate(
   const limit = (v) => v * (1 + (config?.tolerance || 0) / 100);
   const shortQty =
     qty > 0 &&
+    !a.budgetUnit &&
     qty > limit(a.quantityMilli) - (a.quantityMilli - a.quantityLeft);
-  const over = !a.found || amount > limit(a.budget) - a.used || shortQty;
+  const over =
+    !a.found || (!bySite && amount > limit(a.budget) - a.used) || shortQty;
   const open = documents(g, "BUDGET").find(active);
   let waiting = null;
   if (over && open?.state === "SUBMITTED") {
     const lines = effective(g, open).filter((l) => matches(l, a));
     if (
       lines.length &&
-      sum(lines, "amount_paise") >= amount + a.used &&
+      (bySite || sum(lines, "amount_paise") >= amount + a.used) &&
       (!qty ||
         sum(lines, "quantity_milli") >= qty + a.quantityMilli - a.quantityLeft)
     )

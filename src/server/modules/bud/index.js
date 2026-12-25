@@ -46,6 +46,10 @@ import {
 } from "./service.js";
 const make = "bud.budget.create",
   change = "bud.change.create";
+const askers = {
+  PR: ["proc.indent.create"],
+  ALLOC: ["inv.req.create", "inv.req.allocate"],
+};
 const permissions = {
   changes: "change.view",
   "check-config": "check.view",
@@ -363,11 +367,13 @@ export const bud = {
             data: quantitiesOf(deps, actor, query.projectId),
           });
         const scope = method === "get" ? query.projectId : b.projectId;
-        // Who raises an indent asks the budget for it, and for nothing else.
+        // Who raises an indent or a requisition asks the budget for it, and for
+        // nothing else.
         const asks =
           path === "/bud/check" &&
-          b.stage === "PR" &&
-          can(actor, "proc.indent.create", { projectId: scope });
+          (askers[b.stage] ?? []).some((key) =>
+            can(actor, key, { projectId: scope }),
+          );
         let g = {
           ...(asks
             ? {
