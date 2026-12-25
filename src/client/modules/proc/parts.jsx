@@ -19,6 +19,9 @@ export const tones = {
   EXPIRED: "Late",
   SENT: "Waiting",
   CLOSED: "Done",
+  ISSUED: "Done",
+  WITHDRAWN: "Late",
+  CANCELLED: "Late",
 };
 export const milli = (text) => Math.round(Number(text) * 1000);
 // One request at a time, with one key until it succeeds.

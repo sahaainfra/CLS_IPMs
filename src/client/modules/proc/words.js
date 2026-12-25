@@ -37,6 +37,25 @@ const gateWords = [
     "బడ్జెట్ సవరణ కోసం వేచి ఉంది · $1 ఆమోదమైతే కొనవచ్చు ($2 వద్ద ఉంది)",
   ],
   [
+    /^Waiting for a revision · Needs (.+) more than (.+) has on (.+)\. Allowed once (.+) is approved \(waiting with (.*)\)$/,
+    "బడ్జెట్ సవరణ కోసం వేచి ఉంది · $3లో $2 కంటే $1 ఎక్కువ కావాలి. $4 ఆమోదమైతే పంపవచ్చు ($5 వద్ద ఉంది)",
+  ],
+  [
+    /^Over budget: blocked · Needs (.+) more than (.+) has on (.+)$/,
+    "బడ్జెట్ దాటింది: ఆగింది · $3లో $2 కంటే $1 ఎక్కువ కావాలి",
+  ],
+  [
+    /^Over budget: (?:warning|allowed) · Needs (.+) more than (.+) has on (.+)$/,
+    "బడ్జెట్ దాటింది: హెచ్చరిక · $3లో $2 కంటే $1 ఎక్కువ కావాలి",
+  ],
+  [/^Vendor on hold: .+$/, "విక్రేత నిలిపివేతలో ఉన్నారు"],
+  [/^Payment term blocked: (.+)$/, "చెల్లింపు గడువు నిలిపివేయబడింది: $1"],
+  [/^(.+) is not Active in the Item Master$/, "$1 ఐటెమ్ మాస్టర్‌లో వాడుకలో లేదు"],
+  [
+    /^(.+) is not in the approved budget(?: at this WBS code)?$/,
+    "$1 ఆమోదించిన బడ్జెట్‌లో లేదు",
+  ],
+  [
     /^The order will need a budget revision: (.+) more than (.+) has$/,
     "ఆర్డర్‌కు బడ్జెట్ సవరణ కావాలి: $2 కంటే $1 ఎక్కువ",
   ],

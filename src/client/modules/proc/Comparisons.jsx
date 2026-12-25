@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   comparisonsPath,
   comparisonType,
+  ordersPath,
   orderStates,
   rfqsPath,
 } from "../../../shared/procurement";
@@ -130,7 +131,8 @@ function Statement({ actor, route, go, scope, hasPath, t }) {
     [version, refresh] = useState(0),
     [editing, edit] = useState(false),
     [printing, print] = useState(false),
-    { busy, send, error: refused } = useSend("proc/comparisons", t);
+    { busy, send, error: refused } = useSend("proc/comparisons", t),
+    ordering = useSend("proc/orders", t);
   const { data, error } = useServerData(
     true,
     "proc/comparisons/" + route.id,
@@ -164,6 +166,26 @@ function Statement({ actor, route, go, scope, hasPath, t }) {
         {t("Submit")}
       </button>
     ),
+    makeOrders = data.canOrder && (
+      <button
+        key="orders"
+        className="primary"
+        disabled={ordering.busy}
+        onClick={() =>
+          ordering.send(
+            "/from-comparison/" + data.id,
+            "POST",
+            {},
+            ({ orders }) =>
+              orders.length > 1
+                ? go(ordersPath, "All", "", data.project)
+                : go(ordersPath, "All", orders[0].id, data.project),
+          )
+        }
+      >
+        {t("Make orders")}
+      </button>
+    ),
     printButton = (
       <button key="print" onClick={() => print(true)}>
         {t("Print")}
@@ -181,11 +203,12 @@ function Statement({ actor, route, go, scope, hasPath, t }) {
         parent={t("Comparative statements")}
         back={back}
         status={t(data.label)}
-        primary={submit}
+        primary={submit || makeOrders}
         secondary={!phone && (change || printButton)}
         phoneAction
       />
       {refused}
+      {ordering.error}
       {printing && (
         <PrintSheet
           path={"proc/comparisons/" + data.id + "/pdf"}
@@ -218,6 +241,23 @@ function Statement({ actor, route, go, scope, hasPath, t }) {
             )}
           </dd>
         </div>
+        {data.orders.length > 0 && (
+          <div>
+            <dt>{t("Orders")}</dt>
+            <dd className="procPapers">
+              {data.orders.map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  className="finLink"
+                  onClick={() => go(ordersPath, "All", o.id, data.project)}
+                >
+                  {o.reference}
+                </button>
+              ))}
+            </dd>
+          </div>
+        )}
         {data.rfq.reason && (
           <div>
             <dt>{t("Why fewer than three vendors")}</dt>
@@ -273,10 +313,10 @@ function Statement({ actor, route, go, scope, hasPath, t }) {
           />
         </section>
       )}
-      {phone && (change || submit) && (
+      {phone && (change || submit || makeOrders) && (
         <PhoneActionBar t={t}>
           {change}
-          {submit}
+          {submit || makeOrders}
         </PhoneActionBar>
       )}
     </div>
