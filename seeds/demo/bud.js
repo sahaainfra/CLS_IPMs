@@ -303,7 +303,40 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
           0,
           "NH44-B.03.002",
         );
+        // Work that goes to subcontractors, split from the same lump sums.
+        extra(
+          "Bored piling, cages and concrete by us",
+          "SUBCONTRACT",
+          "lot",
+          1000,
+          1620000000,
+          0,
+          "NH44-B.03.002",
+        );
+        extra(
+          "Launching of PSC girders",
+          "SUBCONTRACT",
+          "no.",
+          72000,
+          13333333,
+          0,
+          "NH44-B.05.003",
+        );
       } else {
+        for (const [wbs, name, unit, quantity, rate, part] of [
+          ["04.002", "Reinforcement fixing", "MT", 2140000, 650000, 0],
+          ["03.004", "Placing of RCC M30", "m³", 18640000, 45000, 0],
+          ["06.003", "Internal electrical wiring", "lot", 1000, 520000000, 1],
+        ])
+          extra(
+            name,
+            "SUBCONTRACT",
+            unit,
+            quantity,
+            rate,
+            part,
+            "LVR-A." + wbs,
+          );
         extra("20 mm aggregate", "MATERIAL", "m³", 15100000, 148000);
         extra("M-sand", "MATERIAL", "m³", 9420000, 112000);
       }

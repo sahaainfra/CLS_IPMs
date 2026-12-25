@@ -38,7 +38,7 @@ export const orderStates = {
 // What the menu says under a group: where the related work is.
 export const groupNotes = {
   Procurement:
-    "Work orders: Subcontracts (Step 17). Goods received and issues: Stores (Step 16).",
+    "Work orders: Subcontracts menu. Goods received and issues: Stores.",
 };
 // The purchase plan of a month and the indents made from it.
 export const planType = "PROC_PLAN",

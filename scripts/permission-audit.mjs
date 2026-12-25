@@ -56,7 +56,7 @@ for (const key of Object.values(reportPermissions))
 assert.deepEqual(baseline["core.report.downloads"], ["SYSADM"]);
 assert.equal(
   db.prepare("SELECT count(*) n FROM core_signoff_chains").get().n,
-  20,
+  21,
 );
 const roles = new Set(
   db
@@ -121,8 +121,9 @@ import {billRoutes} from "../src/server/modules/plant/billRoutes.js";
 import {procRoutes} from "../src/server/modules/proc/routes.js";
 import {financeRoutes,otherFinanceRoutes} from "../src/server/modules/fin/routes.js";
 for(const [method,path] of [...visitRoutes,...billRoutes,...financeRoutes,...otherFinanceRoutes])expected.add(method+" "+path);
+import {ctrRoutes} from "../src/server/modules/ctr/routes.js";
 import {invRoutes} from "../src/server/modules/inv/routes.js";
-for(const [method,path,permission] of [...procRoutes,...invRoutes]){assert.ok(Object.hasOwn(baseline,permission),path);expected.add(method+" "+path);}
+for(const [method,path,permission] of [...procRoutes,...invRoutes,...ctrRoutes]){assert.ok(Object.hasOwn(baseline,permission),path);expected.add(method+" "+path);}
 expected.add("get /plant/home");
 expected.add("get /plant/list");
 expected.add("get /plant/record");
