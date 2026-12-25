@@ -1,6 +1,7 @@
 import { runRight, remarkRight } from "./ratings.js";
 import { siteRecords } from "./siteRecords.js";
-import { application } from "./registrationFields.js";
+import { activity, pipeline } from "./dashboardActivity.js";
+import { application, documents } from "./registrationFields.js";
 import { can } from "../../platform/authz/index.js";
 import {
   moneyView,
@@ -71,7 +72,17 @@ function balances(data, own, orders) {
     recovered: given - left,
     left,
     approvedNotes: sum(papers("NOTE"), "amount_paise"),
-    disputedNotes: sum(papers("NOTE", "DISPUTED"), "amount_paise"),
+    disputedNotes: sum(
+      data.all.filter(
+        (d) =>
+          own(d) &&
+          d.kind === "NOTE" &&
+          (d.state === "DISPUTED" ||
+            (d.answer === "DISPUTED" &&
+              ["SENT", "SUBMITTED"].includes(d.state))),
+      ),
+      "amount_paise",
+    ),
     materialPending: sum(
       materials.filter((d) => !d.bill_id),
       "recovery_paise",
@@ -139,13 +150,13 @@ function snapshot(deps, actor, id, projectId, required) {
   const monthly = history(s, projectId, id)
     .filter((r, i, a) => i === 0 || a[i - 1].period !== r.period)
     .slice(0, 6);
-  const summary = (d) => ({
-    reference: d.reference,
-    kind: d.kind,
-    state: d.state,
-    at: d.updated_at,
-    by: s.find("iam_users", d.updated_by)?.name,
-  });
+  const form = application(s, s.find("ctr_subcontractors", id));
+  const expiring = documents(s, projectId, form, day)
+    .filter((d) => d.status === "Due")
+    .map(({ key, label, validTo }) => ({ key, label, validTo }));
+  const waiting = papers.filter(
+    (d) => asked.includes(d.state) || d.state === "TO_SIGN",
+  );
   return [
     {
       projectId,
@@ -156,7 +167,7 @@ function snapshot(deps, actor, id, projectId, required) {
       canRemark: can(actor, remarkRight, { projectId }),
       site: siteRecords(s, projectId, id, day),
       rates: money
-        ? (application(s, s.find("ctr_subcontractors", id)).rates ?? []).map(
+        ? (form.rates ?? []).map(
             ({ item, ratePaise, unit, validTo, trade }) => ({
               item,
               ratePaise,
@@ -175,18 +186,21 @@ function snapshot(deps, actor, id, projectId, required) {
             subcontractorId: id,
           })
         : null,
-      pipeline: papers
-        .filter((d) => asked.includes(d.state) || d.state === "TO_SIGN")
-        .map(summary),
+      pipeline: pipeline(data, waiting, day),
+      expiring,
+      safetyPenalties: papers.filter(
+        (d) =>
+          d.kind === "NOTE" &&
+          d.kindCode === "SAFETY" &&
+          d.state === "APPROVED" &&
+          d.day?.slice(0, 7) === day.slice(0, 7),
+      ).length,
       guarantees: orders
         .filter(
           (o) => o.guarantee_to >= day && o.guarantee_to <= offset(day, 90),
         )
         .map((o) => ({ reference: o.reference, expires: o.guarantee_to })),
-      activity: papers
-        .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
-        .slice(0, 20)
-        .map(summary),
+      activity: activity(s, papers, day),
     },
   ];
 }

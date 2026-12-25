@@ -125,7 +125,13 @@ function Project({ r, t, go }) {
         </div>
         {r.pipeline.map((d) => (
           <div key={d.reference}>
-            {d.reference} · {t(d.state)}
+            {d.reference} · {t(d.state)} · {d.age} {t("days")} {d.owner}{" "}
+            {d.due && fullDate(d.due.slice(0, 10))}
+          </div>
+        ))}
+        {r.expiring.map((d) => (
+          <div key={d.key}>
+            {t(d.label)} · {fullDate(d.validTo)}
           </div>
         ))}
         {r.guarantees.map((g) => (
@@ -162,7 +168,8 @@ function Project({ r, t, go }) {
               {r.site.openNcrs?.join(", ")}
             </div>
             <div>
-              {t("Safety observations")} · {r.site.safety ?? "—"}
+              {t("Safety observations")} · {r.site.safety ?? "—"} ·{" "}
+              {t("Safety penalties")} {r.safetyPenalties}
             </div>
             {r.site.hindranceDays != null && (
               <div>
@@ -193,9 +200,12 @@ function Project({ r, t, go }) {
           <section className="panel padBox">
             <h2>{t("Activity")}</h2>
             {r.activity.map((d) => (
-              <div key={d.kind + d.reference}>
+              <div key={d.id}>
                 {fullDate(d.at.slice(0, 10))} · {d.reference} · {t(d.state)} ·{" "}
-                {d.by}
+                {d.by}{" "}
+                {d.changedSinceYesterday && (
+                  <strong>{t("Changed since yesterday")}</strong>
+                )}
               </div>
             ))}
           </section>

@@ -151,3 +151,49 @@ test("snapshot signs off server totals and enforces cost access", async () => {
     await login("kiran.j")
   )(q, "GET", undefined, 403);
 });
+test("workflow age, audit transitions, disputed responses and approved penalties", async () => {
+  const { s, measured } = subcontractRows(db);
+  const fields = {
+    project_id: "LVR-A",
+    work_order_id: order.id,
+    day: "2026-12-15",
+    words: "Test observation",
+    amount_paise: 1860000,
+  };
+  const note = s.save("ctr_debit_notes", {
+    ...fields,
+    kind: "REPAIR",
+    reference: "SDN-8064",
+    state: "SENT",
+  });
+  s.save(
+    "ctr_debit_notes",
+    { answer: "DISPUTED", answer_words: "Private response" },
+    s.find("ctr_debit_notes", note),
+  );
+  s.save("ctr_debit_notes", {
+    ...fields,
+    kind: "SAFETY",
+    reference: "SDN-8065",
+    state: "APPROVED",
+    amount_paise: 450000,
+  });
+  measured(order, "JMS-8064", [], { state: "TO_SIGN" });
+  const get = await login("mahesh.r");
+  const {
+    rows: [r],
+  } = await get(path + "?projectId=LVR-A");
+  assert.equal(r.balances.disputedNotes, 1860000);
+  assert.equal(r.balances.approvedNotes, 450000);
+  assert.equal(r.safetyPenalties, 1);
+  assert.ok(
+    r.pipeline.some(
+      (d) => d.reference === "JMS-8064" && Number.isInteger(d.age),
+    ),
+  );
+  const states = r.activity
+    .filter((x) => x.reference === "SDN-8064")
+    .map((x) => x.state);
+  assert.deepEqual(states.sort(), ["DISPUTED", "SENT"]);
+  assert.doesNotMatch(JSON.stringify(r.activity), /Private response/);
+});

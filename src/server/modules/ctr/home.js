@@ -112,6 +112,7 @@ function papers(g, kind) {
      WHERE d.company_id=? AND d.project_id=? AND d.deleted_at IS NULL ORDER BY d.reference DESC`,
   ).map((d) => ({
     ...d,
+    kindCode: d.kind,
     kind,
     path: kind === "ORDER" && d.source === "OPENING" ? openingPath : path,
   }));
@@ -262,7 +263,7 @@ export function projectData(deps, actor, s, projectId) {
   };
 }
 const disputed = (n) => n.answer === "DISPUTED";
-function workRows(x) {
+export function workRows(x) {
   const { g } = x,
     { s, deps, actor } = g,
     money = allowed(g, moneyView),
