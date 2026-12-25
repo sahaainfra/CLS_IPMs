@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { longDay, printPaper } from "../core/documentFormats.js";
+import { changedWords, signatures } from "../core/signatures.js";
 import { reports } from "../core/reports.js";
 import { today } from "../updates/store.js";
 // "17/12/2026, 10:00:00 am" of the sign-off as "17 Dec 2026, 10:00 am".
@@ -46,15 +47,20 @@ export async function paper(
   const boxes = signed.signOff.map((s) => ({
     ...s,
     at: readable(s.at),
-    state: s.name ? "signed" : "waiting",
+    state: s.name ? "signed" : signed.approved ? "none" : "waiting",
   }));
+  const signing = outside
+    ? { boxes }
+    : await signatures(g.deps, g.actor).sign(boxes, { docType, docId });
   return printPaper(g.deps, g.actor, {
     projectId: g.projectId,
+    signed: signing,
     docType: issueType,
     docId: issueId,
-    issued: signed.approved,
+    issued: signed.approved && !signing.changed,
     data: {
       ...data,
+      signNote: signing.changed ? changedWords : data.signNote,
       people: outside
         ? [
             boxes[0],
@@ -64,7 +70,7 @@ export async function paper(
               org: outside,
             },
           ]
-        : boxes,
+        : signing.boxes,
     },
     ...rest,
   });

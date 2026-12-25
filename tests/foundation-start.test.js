@@ -86,7 +86,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
     [
       ...core,
       ...iam,
-      {flag:"ff.core.calendar"},{flag:"ff.core.p0104"},{flag:"ff.core.theme"},{flag:"ff.core.print_documents"},
+      {flag:"ff.core.calendar"},{flag:"ff.core.p0104"},{flag:"ff.core.theme"},{flag:"ff.core.print_documents"},{flag:"ff.core.signatures"},
       {flag:"ff.ops.super"},{flag:"ff.ops.project_backup"},
       {flag:"ff.hr.p0702"},
       {flag:"ff.ui.p0313"},
@@ -162,6 +162,7 @@ test("seed refusal, audit and repeatability", (t) => {
     87 + // Six indents, a split, eleven decisions, their numbers and three commitments
     57 + // Three requests for quotation, their lines, vendors, seven quotations and numbers
     94 + // The indent and request of November and four comparative statements with their decisions
+    10 + // The switch of the signatures, two kept signatures and the seven that they placed
     570 + // Billing schedules, stage evidence, certified openings, cash and approval history
     11 + // Three recorded receipts, three activation links and five queued advance and recovery postings
     320 + // Contract setup, extensions register, site layers, approved partners and mapped lines

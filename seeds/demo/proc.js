@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { saveProfile } from "../../src/server/modules/core/signatures.js";
+import { signatureOption } from "../../src/shared/signatures.js";
 import { loadConfig } from "../../src/server/platform/config/index.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
 import { withBudget } from "../../src/server/modules/bud/service.js";
@@ -212,6 +215,28 @@ const twoSteel = "Only two approved steel vendors",
       },
     },
   ];
+// Two people keep a signature that says SAMPLE SIGNATURE. The owner's switch is on in the demo.
+function signaturesOf(deps, s, people) {
+  if (
+    s.one(
+      "SELECT 1 FROM ui_options WHERE company_id=? AND code=?",
+      s.c,
+      signatureOption,
+    )
+  )
+    return;
+  store(deps, people["rajesh.b"]).save("ui_options", {
+    code: signatureOption,
+    enabled: 1,
+  });
+  for (const [login, actor] of Object.entries(people))
+    saveProfile(deps, actor, {
+      kind: "DRAWN",
+      image: readFileSync(
+        new URL("signature-" + login.split(".")[0] + ".png", import.meta.url),
+      ),
+    });
+}
 export function seedProcRows(db, config = loadConfig(process.env)) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
@@ -515,6 +540,8 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
           });
         closeRfq(deps, buyer, rfq.id);
       }
+    at = "2026-12-14T05:00:00Z";
+    signaturesOf(deps, s, { "rajesh.b": rajesh, "lakshmi.v": lakshmi });
     for (const { statement: c, n, ...r } of requests) {
       const reference = "CS-" + String(c.n).padStart(4, "0"),
         buyer = person(r.buyer),
@@ -548,6 +575,8 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
           "act",
           { action: "approve" },
           key + "-" + who,
+          // The approver's own act of the story: it places the signature.
+          "demo",
         );
       }
     }

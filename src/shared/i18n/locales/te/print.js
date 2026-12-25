@@ -9,6 +9,13 @@ export const te = {
   Administration: "పరిపాలన",
   Look: "రూపం",
   Boxes: "బాక్సులు",
+  "Kind of signing": "సంతకం విధానం",
+  "Image on approval": "ఆమోదంతో సంతకం బొమ్మ",
+  "Name only": "పేరు మాత్రమే",
+  "Pen on paper": "కాగితం మీద పెన్నుతో",
+  "DSC · Waiting for provider set-up": "DSC · ప్రొవైడర్ సెటప్ కావాలి",
+  "Aadhaar eSign · Waiting for provider set-up":
+    "ఆధార్ eSign · ప్రొవైడర్ సెటప్ కావాలి",
   Light: "గీతలు మాత్రమే",
   Compact: "దగ్గరి వరుసలు",
   "Place of the terms": "నిబంధనల చోటు",

@@ -3,6 +3,7 @@ import { identity, can } from "../../platform/authz/index.js";
 import { transaction } from "../../platform/db/index.js";
 import { recordChange } from "../hr/repository.js";
 import { putItem } from "../ui/items.js";
+import { signatureOption } from "../../../shared/signatures.js";
 import { check } from "../eng/validators.js";
 export const instant = (d) => new Date((d.clock ?? Date.now)()).toISOString();
 export const today = (d) =>
@@ -107,7 +108,7 @@ export function store(deps, a) {
         "SELECT enabled FROM ui_options WHERE company_id=? AND code=? AND deleted_at IS NULL",
         c,
         code,
-      )?.enabled ?? (code!=="ops.opt.daily" && !code.startsWith("wf.opt.fast_lane")),
+      )?.enabled ?? (code!=="ops.opt.daily" && code!==signatureOption && !code.startsWith("wf.opt.fast_lane")),
     );
   function assign(
     id,

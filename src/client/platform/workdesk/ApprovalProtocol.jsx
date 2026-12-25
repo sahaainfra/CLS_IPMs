@@ -1,3 +1,4 @@
+import { signatureText } from "../../../shared/i18n/locales/te/signatures.js";
 import { Review, Factor } from "../../modules/updates/Review";
 import { setupText } from "../../modules/core/home/labels";
 import { useState, useEffect, useRef } from "react";
@@ -58,6 +59,7 @@ export function ApprovalProtocol({
   // A module that asks the maker for corrections or a reason opens its own form.
   maker: ownActions = undefined,
 }) {
+  const signText = signatureText(language);
   const t = translate(language),
     said = planText(language),
     date = (at) => displayTime(at, language);
@@ -189,6 +191,18 @@ export function ApprovalProtocol({
           </div>
           <div className="wfButtons">{buttons}</div>
         </header>
+        {p.review?.signature && (
+          <p className="wfSignature">
+            {p.review.signature.ready ? (
+              signText("Your signature goes into the box") + " " + signText(p.review.signature.box)
+            ) : (
+              <>
+                {signText("Only your name will print.")}{" "}
+                <a href="#/me">{signText("Add your signature")}</a>
+              </>
+            )}
+          </p>
+        )}
         <div className="wfMaker">
           {t("generated")} <strong>{maker.name}</strong> · {said(maker.designation)}
           <br />

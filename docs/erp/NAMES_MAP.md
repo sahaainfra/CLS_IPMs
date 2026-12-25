@@ -522,3 +522,5 @@ An approved order is committed by emitting `proc.po.approved`, `proc.hire_order.
 ## Printed papers
 
 Read [PRINT_FORMATS](PRINT_FORMATS.md). The page engine is in `src/shared/print/`, used by the server and the browser. `printPaper` in `src/server/modules/core/documentFormats.js` prints a paper of the company; `paper` in `proc/print.js` adds the sign-off of a procurement document. `qa_formats` is the one format register; a later module adds its rows there. `PrintSheet` in `src/client/platform/print/` is the one print sheet. The words of the forms are in `src/shared/i18n/print.js`.
+
+Own signatures: `src/server/modules/core/signatures.js` (`sig_profiles`, `sig_signatures`). `place` runs only in `workflow.transition`. `sign(boxes, { docType, docId })` gives a paper its boxes, pictures and check code; pass its answer to `printPaper` as `signed`. A printed document names `formatNo` and `printed` in its workflow resolver, and `outsideStep` when a step belongs to the other party.

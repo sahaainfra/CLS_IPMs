@@ -519,6 +519,16 @@ const scopeOf = (deps, actor, d) => ({
 export const comparisonResolver = (deps) => ({
   chain: "PROC_ORDER",
   withdrawReturned: true,
+  formatNo: "CLS/PUR/F-05",
+  // What the approvers saw on the paper. The words of the budget check are not part of it.
+  printed: (d) =>
+    store(deps, { companyId: d.company_id, userId: d.submitted_by }).all(
+      `SELECT c.rfq_line_id,c.quantity_milli,c.reason,q.vendor_id,l.rate_paise,l.landed_paise,l.gst_code
+ FROM proc_comparison_lines c JOIN proc_quote_lines l ON l.id=c.quote_line_id JOIN proc_quotes q ON q.id=l.quote_id
+ WHERE c.company_id=? AND c.comparison_id=? AND c.deleted_at IS NULL ORDER BY c.rfq_line_id,c.quote_line_id`,
+      d.company_id,
+      d.doc_id,
+    ),
   canView: (a, id, projectId) =>
     valid(id) &&
     store(deps, a).find("proc_comparisons", id)?.project_id === projectId &&

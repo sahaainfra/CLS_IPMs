@@ -1,4 +1,5 @@
 import { review } from "./upgrades.js";
+import { signatures } from "../../modules/core/signatures.js";
 import { dispatch } from "../events/index.js";
 import { signoffTitle } from "../../modules/hr/designations.js";
 import { handleRevision, resubmissionContext } from "../revisions/events.js";
@@ -219,31 +220,34 @@ export function workflow(deps) {
     }
     return response;
   }
+  // The designation that the person has now for this project.
+  function titleOf(d, userId, label) {
+    return signoffTitle(
+      db,
+      d.company_id,
+      userId,
+      d.project_id,
+      one("SELECT designation FROM iam_users WHERE company_id=? AND id=?", d.company_id, userId)?.designation || label,
+    );
+  }
   function signoff(actor, doc) {
     const { generatedBy, steps, status, instanceId, history, cycle } = protocol(
       actor,
       doc,
     );
+    const signing = signatures(deps, actor),
+      standing = signing.standing(repo.instance(instanceId));
     const approved = steps
       .filter((s) => status === "APPROVED" && s.state === "APPROVED")
       .map((step) => {
         const userId = history.find(
           (h) => h.at===step.at && h.seq === step.seq && h.by===step.by,
         )?.userId;
-        const staff = one(
-          "SELECT designation FROM iam_users WHERE company_id=? AND id=?",
-          actor.companyId,
-          userId,
-        );
         return {
           ...step,
-          designation: signoffTitle(
-            db,
-            actor.companyId,
-            userId,
-            repo.instance(instanceId).project_id,
-            staff?.designation || step.label,
-          ),
+          designation: titleOf(repo.instance(instanceId), userId, step.label),
+          // Says that a signature stands in the box. The picture is never part of this answer.
+          ...(signing.on() ? { signature: standing.some((s) => s.seq === step.seq) } : {}),
         };
       });
     return {
@@ -660,7 +664,10 @@ export function workflow(deps) {
           at,
           d.id,
         );
-        return record(
+        const signing = signatures(deps, actor);
+        if (action !== "approve")
+          signing.remove(d.id, { return: "Sent back", reject: "Rejected", withdraw: "Withdrawn", resubmit: "Sent again" }[action] ?? action);
+        const result = record(
           actor,
           repo.instance(d.id),
           before,
@@ -669,6 +676,10 @@ export function workflow(deps) {
           comment,
           at,
         );
+        // Only the person's own act in their own session. A seed, a script or a system step has none.
+        if (action === "approve" && session)
+          signing.place(repo.instance(d.id), { seq: task.seq, role: task.role, designation: titleOf(repo.instance(d.id), actor.userId, p.steps[task.seq - 1].label), at });
+        return result;
       },
     );
   }

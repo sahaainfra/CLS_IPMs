@@ -134,7 +134,11 @@ export async function makePaper(
     pages = [],
     faults = [];
   for (const mark of input.copies?.length ? input.copies : [undefined]) {
-    const doc = { ...paperDocument(input, mark), line: input.line },
+    const doc = {
+        ...paperDocument(input, mark),
+        line: input.line,
+        check: input.check?.words,
+      },
       laid = layoutDocument(engine, doc);
     faults.push(...checkLayout(laid, { expect, missing: faces.missing, doc }));
     pages.push(...laid.pages);
@@ -149,7 +153,7 @@ export async function makePaper(
             fonts,
             faces,
             images: input.images,
-            qrs: { irn: qr },
+            qrs: { irn: qr, check: input.check?.qr },
             title: input.data.number,
             subject: input.format.no + " " + input.format.rev,
           },

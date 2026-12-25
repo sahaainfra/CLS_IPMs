@@ -1,0 +1,136 @@
+.signatureForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+.signatureForm > button {
+  justify-self: start;
+}
+.signaturePad {
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  border: 1px dashed var(--edge);
+  border-radius: 8px;
+  background: #fff;
+  touch-action: none;
+}
+.signatureBox {
+  display: grid;
+  width: min(220px, 100%);
+  margin: 0;
+  border: 1px solid var(--edge);
+  background: #fff;
+  color: #1e2a3a;
+}
+.signatureBox figcaption {
+  padding: 2px 6px;
+  background: #eef2f6;
+  font-weight: 600;
+}
+.signatureBox img {
+  width: 100%;
+  height: 56px;
+  padding: 4px 6px;
+  object-fit: contain;
+  object-position: left;
+}
+.signatureBox span {
+  margin: 0 6px;
+  padding: 2px 0;
+  border-top: 1px solid var(--edge);
+}
+.signatureConsent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--section-gap);
+}
+.signatureConsent input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 2px 0 0;
+}
+.signatureButtons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--section-gap);
+}
+.signatureUses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.signatureUses li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.signatureUses li > span {
+  min-width: 0;
+}
+.signatureUses small {
+  display: block;
+}
+.checkPaper {
+  display: grid;
+  gap: var(--section-gap, 8px);
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.checkPaper header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.checkPaper p,
+.checkPaper h1,
+.checkPaper h2 {
+  margin: 0;
+}
+.checkPaper h1 {
+  font-size: 18px;
+}
+.checkPaper h2 {
+  font-size: 14px;
+}
+.checkAnswer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b42318;
+}
+.checkAnswer[data-matches="true"] {
+  color: #177245;
+}
+.checkPaper dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 0;
+}
+.checkPaper dd {
+  margin: 0;
+  font-weight: 600;
+}
+.checkPaper ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checkPaper small {
+  display: block;
+}
+.checkPaper .chips {
+  display: flex;
+  gap: 6px;
+}
+.checkPaper .chips button {
+  min-height: 44px;
+  padding: 0 12px;
+}

@@ -1,10 +1,11 @@
-import { TOTP, Secret } from "otpauth";
-import { box, digest } from "../auth/crypto.js";
+import { digest } from "../auth/crypto.js";
+import { authenticatorPasses } from "../auth/authenticator.js";
 import { store, instant, today } from "../../modules/updates/store.js";
 import { check, valid } from "../../modules/eng/validators.js";
 import { date } from "../../modules/hr/validators.js";
 import { repository } from "./repository.js";
 import { writeAudit } from "../audit/index.js";
+import { signatures } from "../../modules/core/signatures.js";
 export function differences(left, right, path = "") {
   if (JSON.stringify(left) === JSON.stringify(right)) return [];
   if (left && right && typeof left === "object" && typeof right === "object")
@@ -109,7 +110,11 @@ export function review(deps, a, d) {
       return String(rule.version);
   }
   const needsFactor = () => {
-    if (!task?.seq || !JSON.parse(d.context).money || !on("step_up"))
+    if (
+      !task?.seq ||
+      !JSON.parse(d.context).money ||
+      !(on("step_up") || signatures(deps, a).needsCode())
+    )
       return false;
     return !!one(
       "SELECT 1 FROM wf_authority_limits WHERE company_id=? AND user_id=? AND role=? AND step_up_paise<? AND deleted_at IS NULL",
@@ -137,20 +142,7 @@ export function review(deps, a, d) {
       new Date(time - 300000).toISOString(),
     ).n;
     check(attempts < 5, 429, "Try again later");
-    let passed = false;
-    if (user.totp && typeof code === "string" && /^\d{6}$/.test(code)) {
-      const otp = new TOTP({
-        secret: Secret.fromBase32(box(deps.authKey).open(user.totp)),
-      });
-      const delta = otp.validate({ token: code, timestamp: time, window: 1 });
-      const step = Math.floor(time / 30000) + delta;
-      if (delta !== null && step > user.last_step)
-        passed = !!db
-          .prepare(
-            "UPDATE iam_users SET last_step=?,version=version+1,updated_at=?,updated_by=? WHERE id=? AND last_step<?",
-          )
-          .run(step, now, me, me, step).changes;
-    }
+    const passed = authenticatorPasses(deps, user, code, now);
     save("wf_factor_checks", {
       task_id: task.id,
       session_ref: digest(session),
@@ -428,6 +420,12 @@ export function review(deps, a, d) {
         decisions: rows("line_decisions"),
         drafts: rows("held_drafts"),
         stepUp: p.canAct.includes("approve") && needsFactor(),
+        signature: p.canAct.includes("approve")
+          ? signatures(deps, a).forApprover(
+              d,
+              !p.steps.some((s) => s.state === "PENDING"),
+            )
+          : undefined,
         diff:
           options.cycle_diff && last && current
             ? differences(last, current)

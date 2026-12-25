@@ -4,6 +4,7 @@ import { api } from "../../platform/api/client";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { useServerData } from "../../platform/shell/useNavigation";
+import { MySignature } from "../core/MySignature";
 import { Metrics } from "./Dashboard";
 import { words } from "./labels";
 import "./updates.css";
@@ -323,6 +324,7 @@ function Profile(props) {
             <ProfileSection {...props} k={k} v={s[k]} self={self} />
           </section>
         ))}
+        {self && <MySignature language={props.actor.language} />}
       </div>
       {self && (
         <details className="panel">
