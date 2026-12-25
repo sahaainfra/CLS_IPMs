@@ -158,6 +158,7 @@ test("seed refusal, audit and repeatability", (t) => {
     414 + // Closed years, the finance template and masters, six change requests, the revision stamp of eleven approved records and the NH-44 cost code revision
     11 + // Planning resources
     297 + // Three buyers, five item categories in each project, ten vendors, three budget lines and the two orders placed before the ERP
+    46 + // Two purchase plans, their nine lines, lead days and approvals, and two budget lines
     570 + // Billing schedules, stage evidence, certified openings, cash and approval history
     11 + // Three recorded receipts, three activation links and five queued advance and recovery postings
     320 + // Contract setup, extensions register, site layers, approved partners and mapped lines

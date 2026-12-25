@@ -76,6 +76,9 @@
 .procCards small {
   color: var(--muted);
 }
-.procCards li > button {
-  justify-self: end;
+.procDate {
+  white-space: nowrap;
+}
+.procPage td > button {
+  white-space: nowrap;
 }

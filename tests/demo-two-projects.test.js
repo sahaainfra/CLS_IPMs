@@ -119,7 +119,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues",303], // Includes two orders placed before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["core_number_issues",305], // Includes two orders placed before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 115],
     ["fin_cost_heads", 31],
     ["fin_cost_codes", 19],

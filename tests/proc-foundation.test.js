@@ -99,7 +99,7 @@ test("each number series starts where the demo documents start", () => {
       ["PO", "sunil.t", "PO-0398"],
       ["HO", "sunil.t", "HO-0021"],
       ["SO", "sunil.t", "SO-0009"],
-      ["PPL", "sunil.t", "PPL-0005"],
+      ["PPL", "sunil.t", "PPL-0007"],
       ["OPN", "rajesh.b", "OPN-0003"],
     ])
       assert.equal(

@@ -283,25 +283,16 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
           "NH44-B.02",
         );
       if (i) {
-        // Hire and a service that Procurement orders on their own.
+        // Hire and a service that Procurement orders on their own. They stay
+        // on the node of the lump sums they were part of.
         extra(
           "Concrete boom pump 36 m, hire",
           "EQUIPMENT",
           "month",
           12000,
           32000000,
-          0,
-          "NH44-B.04.001",
         );
-        extra(
-          "Routine load test on pile",
-          "OTHER",
-          "no.",
-          4000,
-          48000000,
-          0,
-          "NH44-B.03.002",
-        );
+        extra("Routine load test on pile", "OTHER", "no.", 4000, 48000000);
       } else {
         extra("20 mm aggregate", "MATERIAL", "m³", 15100000, 148000);
         extra("M-sand", "MATERIAL", "m³", 9420000, 112000);

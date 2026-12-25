@@ -92,7 +92,7 @@ const plans = [
         "BRG",
         "no.",
       ],
-      ["NH44-B.04.001", "Concrete pump", 1000, "2027-01-05", "HIR"],
+      ["NH44-B.01", "Concrete pump", 1000, "2027-01-05", "HIR"],
     ],
   },
 ];

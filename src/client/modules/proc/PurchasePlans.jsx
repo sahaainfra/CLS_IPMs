@@ -389,7 +389,7 @@ const State = ({ l, t }) => (
 const OrderBy = ({ l, t }) =>
   l.orderBy ? (
     <>
-      {fullDate(l.orderBy)}
+      <span className="procDate">{fullDate(l.orderBy)}</span>
       {l.orderWord && <b className="procLate"> {t(l.orderWord)}</b>}
     </>
   ) : (
@@ -435,7 +435,7 @@ function LineTable({ data, action, papers, t }) {
               <td className="procFigures">
                 {quantity(l.quantityMilli, l.unit)}
               </td>
-              <td>{fullDate(l.needBy)}</td>
+              <td className="procDate">{fullDate(l.needBy)}</td>
               <td className="procFigures">{l.leadDays ?? "—"}</td>
               <td>
                 <OrderBy l={l} t={t} />
@@ -469,9 +469,9 @@ function LineCards({ data, action, papers, t }) {
               {t("Order by")} <OrderBy l={l} t={t} />
             </span>
             {papers(l)}
+            {action(l)}
           </div>
           {l.gateWords && <small>{t(l.gateWords)}</small>}
-          {action(l)}
         </li>
       ))}
     </ul>

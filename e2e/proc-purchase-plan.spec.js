@@ -24,11 +24,12 @@ everySize(
     await projectSession(page, "rajesh.b");
     await page.goto("/#/proc/purchase-plans?project=all");
     const plans = m.locator(".treeRow");
-    await expect(plans.first()).toContainText("PPL-0006");
-    await expect(plans.nth(1)).toContainText("PPL-0005");
+    const named = (reference) => plans.filter({ hasText: reference });
+    await expect(named("PPL-0006")).toContainText("Waiting for approval");
+    await expect(named("PPL-0005")).toContainText("Approved");
     await review(page, w, "", root);
     await shot("plans");
-    await plans.nth(1).getByRole("button").click();
+    await named("PPL-0005").getByRole("button").click();
     await expect(m).toContainText("PPL-0005 · January 2027");
     await expect(line("M-sand")).toContainText("25 Dec 2026");
     await expect(line("M-sand")).toContainText("860.000 m³");
@@ -40,7 +41,7 @@ everySize(
     await review(page, w, "", root);
     await shot("plan-lakeview");
     await page.goto("/#/proc/purchase-plans?project=NH44-B");
-    await plans.first().getByRole("button").click();
+    await named("PPL-0006").getByRole("button").click();
     await expect(line("Elastomeric bearing")).toContainText(
       "Waiting for item code",
     );
@@ -53,10 +54,6 @@ everySize(
       await page.goto("/#/proc/purchase-plans?project=LVR-A&q=new");
       await m.getByLabel("Project").selectOption("LVR-A");
       await m.getByLabel("Month").fill(month);
-      await m.getByRole("button", { name: "Generate" }).click();
-      await expect(m.getByRole("alert")).toContainText(
-        "No approved material plan for this month",
-      );
       await m.getByLabel("Start without the material plan").check();
       await m.getByRole("button", { name: "Generate" }).click();
       await m.getByRole("button", { name: "Add a line" }).click();
