@@ -473,4 +473,57 @@ export const procLabels = {
     "ఈ వస్తువు కొత్త రేటు ఇప్పటికే ఆమోదం కోసం ఉంది",
   "This suggestion has changed. Open the list again":
     "ఈ సూచన మారింది. జాబితా మళ్లీ తెరవండి",
+  "Procurement reports": "కొనుగోలు రిపోర్టులు",
+  "Plan and indents": "ప్రణాళిక, ఇండెంట్లు",
+  Quotations: "కొటేషన్లు",
+  "Budget and rates": "బడ్జెట్, రేట్లు",
+  "Purchase plan by month": "నెలవారీ కొనుగోలు ప్రణాళిక",
+  "What to buy, when to order it and what the budget says":
+    "ఏమి కొనాలి, ఎప్పుడు ఆర్డర్ చేయాలి, బడ్జెట్ ఏమంటుంది",
+  "Indent register": "ఇండెంట్ల రిజిస్టర్",
+  "Every indent, who raised it and where it stands":
+    "ప్రతి ఇండెంట్, ఎవరు పెట్టారు, ఇప్పుడు ఎక్కడ ఉంది",
+  "Indents stopped by the budget": "బడ్జెట్ ఆపిన ఇండెంట్లు",
+  "Lines that the budget stops, and the revision they need":
+    "బడ్జెట్ ఆపిన లైన్లు, వాటికి కావాల్సిన సవరణ",
+  "Vendors asked and quotations received": "అడిగిన విక్రేతలు, వచ్చిన కొటేషన్లు",
+  "One comparative statement": "ఒక తులనాత్మక పట్టిక",
+  "The offers of one statement side by side": "ఒక పట్టికలోని ఆఫర్లు పక్కపక్కన",
+  "Comparative statement register": "తులనాత్మక పట్టికల రిజిస్టర్",
+  "Vendor chosen, lowest or not lowest, and why":
+    "ఎంచుకున్న విక్రేత, తక్కువ రేటా కాదా, ఎందుకు",
+  "Order register": "ఆర్డర్ల రిజిస్టర్",
+  "Approved orders by vendor, project and month, with GST":
+    "విక్రేత, ప్రాజెక్ట్, నెల వారీగా ఆమోదించిన ఆర్డర్లు, GSTతో",
+  "One order": "ఒక ఆర్డర్",
+  "The paper of a purchase, hire or service order":
+    "కొనుగోలు, అద్దె లేదా సేవ ఆర్డర్ కాగితం",
+  "Open orders": "పూర్తి కాని ఆర్డర్లు",
+  "Quantity and value still to come": "ఇంకా రావాల్సిన పరిమాణం, విలువ",
+  "Order amendments": "ఆర్డర్ సవరణలు",
+  "Each revision with its reason and difference": "ప్రతి సవరణ, దాని కారణం, తేడా",
+  "Orders brought in when the ERP started": "ERP మొదలైనప్పుడు చేర్చిన ఆర్డర్లు",
+  "Deliveries due and late, and the last call": "రావాల్సిన, ఆలస్యమైన సరుకు, చివరి కాల్",
+  "Purchases by vendor": "విక్రేత వారీ కొనుగోళ్లు",
+  "Approved orders added up for each vendor": "ప్రతి విక్రేతకు ఆమోదించిన ఆర్డర్ల మొత్తం",
+  "Purchases by item": "వస్తువు వారీ కొనుగోళ్లు",
+  "Quantity, value and average rate of each item":
+    "ప్రతి వస్తువు పరిమాణం, విలువ, సగటు రేటు",
+  "Budget and committed": "బడ్జెట్, కట్టుబడిన మొత్తం",
+  "Procurement lines of the budget by WBS and cost code":
+    "WBS, ఖర్చు కోడ్ వారీగా బడ్జెట్‌లోని కొనుగోలు లైన్లు",
+  "Material budget and ordered": "సామగ్రి బడ్జెట్, ఆర్డర్ చేసినది",
+  "Quantity in the budget, ordered and left":
+    "బడ్జెట్‌లో ఉన్న, ఆర్డర్ చేసిన, మిగిలిన పరిమాణం",
+  "The last rates of each item, beside the budget and the library":
+    "ప్రతి వస్తువు చివరి రేట్లు, బడ్జెట్, లైబ్రరీ రేట్ల పక్కన",
+  "Savings against the budget rate": "బడ్జెట్ రేటుతో పోలిస్తే ఆదా",
+  "Chosen offers above or below the budget rate":
+    "బడ్జెట్ రేటు కంటే ఎక్కువ లేదా తక్కువ ఉన్న ఎంపికలు",
+  "The period is for the reports marked with Period":
+    'ఈ కాలం "కాలం" అని ఉన్న రిపోర్టులకు వర్తిస్తుంది',
+  Period: "కాలం",
+  "Check the period": "కాలాన్ని సరిచూడండి",
+  "Last download": "చివరి డౌన్‌లోడ్",
+  "Not downloaded yet": "ఇంకా డౌన్‌లోడ్ చేయలేదు",
 };

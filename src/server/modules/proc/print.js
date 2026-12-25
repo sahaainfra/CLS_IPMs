@@ -45,6 +45,8 @@ export async function paper(
       docId,
     },
     randomUUID(),
+    undefined,
+    rest.q?.view !== "pages",
   );
   const boxes = signed.signOff.map((s) => ({
     ...s,

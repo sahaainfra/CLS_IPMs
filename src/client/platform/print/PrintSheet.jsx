@@ -5,7 +5,8 @@ import { paperFile, paperPages, saveBlob } from "./paperFiles";
 import { printText } from "../../../shared/i18n/locales/te/print.js";
 import "./paper.css";
 // Preview, copies, colour, download and share of one paper of the server.
-// `extra` is what else the paper is asked with, such as a revision.
+// `extra` is what else the paper is asked with, such as a revision. A `plain`
+// paper has one look, so nothing is asked about the printer.
 export function PrintSheet({
   path,
   fileName,
@@ -13,6 +14,7 @@ export function PrintSheet({
   language,
   close,
   extra = undefined,
+  plain = false,
 }) {
   const t = printText(language, words);
   const ref = useRef(null),
@@ -98,21 +100,23 @@ export function PrintSheet({
             </div>
           </fieldset>
         )}
-        <fieldset className="paperChoice">
-          <legend>{t("Printer")}</legend>
-          <div className="chips">
-            {[false, true].map((v) => (
-              <button
-                key={String(v)}
-                type="button"
-                aria-pressed={(mono ?? false) === v}
-                onClick={() => setMono(v)}
-              >
-                {t(v ? "Black and white" : "Colour")}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        {!plain && (
+          <fieldset className="paperChoice">
+            <legend>{t("Printer")}</legend>
+            <div className="chips">
+              {[false, true].map((v) => (
+                <button
+                  key={String(v)}
+                  type="button"
+                  aria-pressed={(mono ?? false) === v}
+                  onClick={() => setMono(v)}
+                >
+                  {t(v ? "Black and white" : "Colour")}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
         {faulty && (
           <p role="alert" className="paperCheck">
             <b>{t("Check this print")}</b> ·{" "}

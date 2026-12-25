@@ -6,6 +6,7 @@ import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { requestName } from "../mdm/items.js";
 import { store, today } from "../updates/store.js";
+import { todayIST } from "../../../shared/today.js";
 import {
   indentCreate,
   indentFlag as flag,
@@ -403,6 +404,7 @@ const summary = (g, indent, lines = linesOf(g, indent.id)) => {
     reference: indent.reference,
     project: indent.project_id,
     raisedBy: g.s.find("iam_users", indent.raised_by)?.name,
+    raisedOn: todayIST(indent.created_at),
     needBy: indent.need_by,
     purpose: indent.purpose,
     lines: lines.length,

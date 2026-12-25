@@ -104,6 +104,6 @@ export async function toPdf(doc, fontData) {
   );
   return Object.assign(
     new Blob([Uint8Array.from(bytes)], { type: "application/pdf" }),
-    { faults, pageCount: laid.pages.length },
+    { faults, pageCount: laid.pages.length, pages: laid.pages },
   );
 }
