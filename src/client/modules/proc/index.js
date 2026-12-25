@@ -10,6 +10,10 @@ import {
   indentView,
   plansPath,
   planView,
+  rfqFlag,
+  rfqsPath,
+  rfqView,
+  vendorsPath,
 } from "../../../shared/procurement.js";
 export const procPages = [
   {
@@ -35,6 +39,22 @@ export const procPages = [
     flag: indentFlag,
     icon: "folder",
     Page: lazy(() => import("./Indents")),
+  },
+  {
+    path: vendorsPath,
+    label: "Approved vendors",
+    permission: rfqView,
+    flag: rfqFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Vendors")),
+  },
+  {
+    path: rfqsPath,
+    label: "Requests for quotation",
+    permission: rfqView,
+    flag: rfqFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Rfqs")),
   },
   {
     path: openingPath,

@@ -94,7 +94,7 @@ export function workspace(deps, actor, projectId) {
   if(actor.language==="te")for(const e of entries)e.name=({
     "/finance/setup":"ఫైనాన్స్ ఏర్పాటు",
     ...Object.fromEntries(financePages.map(p=>[p.path,finLabels[p.label]])), "/finance/accounts/account":"ఖాతా","/finance/setup-reports":finLabels["Finance set-up reports"],
-    "/proc":procLabels.Procurement,"/proc/purchase-plans":procLabels["Purchase plan"],"/proc/indents":procLabels.Indents,"/proc/opening-orders":procLabels["Orders placed before the ERP"],
+    "/proc":procLabels.Procurement,"/proc/purchase-plans":procLabels["Purchase plan"],"/proc/indents":procLabels.Indents,"/proc/vendors-by-category":procLabels["Approved vendors"],"/proc/rfqs":procLabels["Requests for quotation"],"/proc/opening-orders":procLabels["Orders placed before the ERP"],
     "/plan/home":"ప్రణాళిక",
     "/plan/material-plan":planLabels["Material plan"],"/plan/photos":planLabels["Site photos"],"/plan/reports":planLabels["Planning reports"],
     ...Object.fromEntries(planningPages.map(([name,label])=>["/plan/"+name,planLabels[label]])),
