@@ -147,7 +147,7 @@ export function GatePasses({ go, scope, t }) {
     </div>
   );
 }
-export function GatePass({ actor, route, go, scope, t }) {
+export function GatePass({ actor, route, go, scope, hasPath, t }) {
   const phone = usePhone(),
     [version, refresh] = useState(0),
     [sheet, show] = useState(""),

@@ -232,10 +232,13 @@ test("a stand-in decides, and the protocol says for whom", () =>
       `INSERT INTO wf_delegations(id,company_id,role,user_id,delegate_id,starts_at,ends_at,created_by,updated_by,created_at,updated_at) VALUES ('away','CLS','PM','CLS:ramesh.p','CLS:mahesh.r','2000','9999','test','test','2026','2026')`,
     ).run();
     const p = read(adjust, "ADJ-0001");
-    assert.deepEqual({ ...p.waitingWith.cover }, {
-      holder: "Ramesh P",
-      cover: "Mahesh R",
-    });
+    assert.deepEqual(
+      { ...p.waitingWith.cover },
+      {
+        holder: "Ramesh P",
+        cover: "Mahesh R",
+      },
+    );
     assert.equal(
       decide(now, "mahesh.r", adjust, adj()).steps[2].by,
       "Mahesh R",

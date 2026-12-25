@@ -344,7 +344,7 @@ export function lateApprovals(deps, actor, projectId) {
           since: d.since,
           updatedAt: d.since,
           // The CFO is told, and opens it only with a right to it.
-          link: deps.workflowResolvers[d.doc_type].canView(
+          link: deps.workflowResolvers?.[d.doc_type]?.canView(
             actor,
             d.doc_id,
             projectId,

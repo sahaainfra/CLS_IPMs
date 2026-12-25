@@ -7,6 +7,9 @@ const te = {
   Acknowledge: "అందినట్టు ఒప్పుకోవడం",
   Approval: "ఆమోదం",
   History: "చరిత్ర",
+  Issue: "ఇష్యూ",
+  Return: "వాపసు",
+  Transfer: "బదిలీ",
   "Project Manager": "ప్రాజెక్ట్ మేనేజర్",
   "Project Director": "ప్రాజెక్ట్ డైరెక్టర్",
   "Procurement Manager": "కొనుగోలు మేనేజర్",
@@ -101,6 +104,7 @@ const patterns = [
   [/^from (.+)$/, "$1 నుండి"],
   [/^(.+) on leave: with (.+) as cover$/, "$1 సెలవులో ఉన్నారు: బదులుగా $2 వద్ద"],
 ];
+/** @type {[RegExp, string][]} */
 const stops = [
   [/^(.+) until (.+) sends it again$/, "$2 మళ్లీ పంపే వరకు "],
   [/^(.+) until (.+) sends it$/, "$2 పంపే వరకు "],

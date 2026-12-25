@@ -1,4 +1,5 @@
 import { approvalText } from "../../../shared/i18n/locales/te/approvals.js";
+import { fullDate } from "../../../shared/longDate";
 import { signatureText } from "../../../shared/i18n/locales/te/signatures.js";
 import { Review, Factor } from "../../modules/updates/Review";
 import { setupText } from "../../modules/core/home/labels";
@@ -228,7 +229,7 @@ export function ApprovalProtocol({
         )}
         {p.card && card?.(p)}
         <div className="wfMaker">
-          {t("generated")} <strong>{maker.name}</strong> · {said(maker.designation)}
+          {t("generated")} <strong>{maker.name}</strong> · {say(said(maker.designation))}
           <br />
           {date(maker.at)}
         </div>
@@ -312,7 +313,7 @@ export function ApprovalProtocol({
                 )}
                 {s.dueOn && (
                   <small>
-                    {say("Due back")} {longDate(s.dueOn, language)}
+                    {say("Due back")} {fullDate(s.dueOn)}
                   </small>
                 )}
               </div>

@@ -4,7 +4,12 @@ import { approvalText } from "../../../shared/i18n/locales/te/approvals";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { PaperHistory } from "./PaperHistory";
 // Who made a paper of Stores, who decides about it, and all that happened to it.
-export function PaperProtocol({ docType, docId, language, onChange }) {
+export function PaperProtocol({
+  docType,
+  docId,
+  language,
+  onChange = undefined,
+}) {
   const say = approvalText(language),
     [history, show] = useState(false);
   return (

@@ -867,7 +867,9 @@
   display: grid;
   gap: 2px var(--section-gap);
 }
-.storesRuleList ol > li {
+.frame .storesRuleList ol > li {
+  border: 0;
+  padding: 0;
   display: grid;
   gap: 8px;
   grid-template-columns: 72px minmax(0, 1fr);
@@ -890,12 +892,16 @@
 .storesLists > section {
   padding: var(--panel-inset);
 }
+.frame .storesRuleList b > span {
+  display: inline;
+}
 .storesLists small {
   color: var(--muted);
   display: block;
 }
 @media (min-width: 768px) {
-  .storesPick {
+  .frame .content .storesPick {
+    max-width: 260px;
     width: auto;
   }
   .storesRuleList ol {

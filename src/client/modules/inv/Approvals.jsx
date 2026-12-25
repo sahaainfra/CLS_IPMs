@@ -34,6 +34,7 @@ export default function Approvals({ actor, go, scope, hasPath }) {
       String(version),
       true,
     ),
+    name = (x) => (say(x) === x ? t(x) : say(x)),
     title = t("Stores approvals"),
     leave = () => go("/inv", "All", "", scope);
   if (!data) return <Shell {...{ title, back: leave, error, t }} />;
@@ -103,7 +104,7 @@ export default function Approvals({ actor, go, scope, hasPath }) {
                       </span>
                     </div>
                     <b className="storesFact">
-                      {r.fact ? say(r.fact) : t(r.title)}
+                      {r.fact ? say(r.fact) : name(r.title)}
                       {r.valuePaise !== null &&
                         r.valuePaise !== undefined &&
                         " · " + cash(r.valuePaise)}
@@ -111,7 +112,7 @@ export default function Approvals({ actor, go, scope, hasPath }) {
                     {r.gateWords && <span>{t(r.gateWords)}</span>}
                     <small>
                       {[
-                        t(r.title),
+                        name(r.title),
                         r.by,
                         longDateTime(r.since),
                         r.photos > 0 &&

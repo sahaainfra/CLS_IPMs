@@ -20,6 +20,7 @@ export default function ApprovalRules({ actor, go, scope }) {
       "",
       true,
     ),
+    name = (x) => (say(x) === x ? t(x) : say(x)),
     title = t("Approval rules"),
     back = () => go(approvalsPath, "All", "", scope);
   if (!data) return <Shell {...{ title, back, error, t }} />;
@@ -36,7 +37,7 @@ export default function ApprovalRules({ actor, go, scope }) {
           <li key={r.docType}>
             <div>
               <b>
-                {t(r.title)}
+                {name(r.title)}
                 {r.prefix && <span className="muted"> · {r.prefix}</span>}
               </b>
               <small>
@@ -57,7 +58,7 @@ export default function ApprovalRules({ actor, go, scope }) {
             <small>
               {t("Until then")}: {say(r.stops)}
               {r.goesOn &&
-                " · " + t("A difference goes on as") + " " + t(r.goesOn)}
+                " · " + t("A difference goes on as") + " " + name(r.goesOn)}
             </small>
           </li>
         ))}
