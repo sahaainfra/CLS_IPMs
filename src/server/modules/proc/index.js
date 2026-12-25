@@ -64,6 +64,7 @@ export const proc = {
     "order_schedules",
     "order_revisions",
     "followups",
+    "order_movements",
     "term_templates",
   ].map((t) => "proc_" + t),
   mount(api, deps) {

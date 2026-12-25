@@ -143,3 +143,4 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261224420000_proc_purchase_orders | Procurement | `proc_orders.reason`, `terms`, `issued_on`; `proc_order_lines.freight_paise`, `comparison_line_id`; `proc_term_templates` (the standard terms of the company for each kind of order) and the menu row of the orders. |
 | 20261224430000_proc_hire_service | Procurement | `proc_orders.constraint_id`: the plant constraint of the look-ahead that a hire order answers. |
 | 20261225045000_proc_order_revisions | Procurement | `proc_order_revisions`: the amendments, short closes and cancellations of approved orders, with their figures until they are approved. Reasons `DATE_CHANGE` and `TERMS_CHANGE`. |
+| 20261225046000_proc_follow_up | Procurement | `proc_order_movements`: what each goods receipt or vendor bill adds to an order line, once for each event. Menu entries of the two new pages. |

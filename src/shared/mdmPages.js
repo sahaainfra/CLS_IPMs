@@ -100,7 +100,7 @@ export const catalog = [
     path: "/admin/partners",
     label: "Business Partners",
     permission: "mdm.partner.edit",
-    fields: ["code", "name", "kind", "city", "gstin", "tds"],
+    fields: ["code", "name", "kind", "city", "phone", "gstin", "tds"],
   },
   {
     key: "approvals",
@@ -144,6 +144,7 @@ export const partnerKinds = [
 export const optionalField = (key, k) =>
   [
     "gstin",
+    "phone",
     "tds",
     "template",
     "until",

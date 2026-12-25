@@ -32,16 +32,17 @@ everySize(
       "2",
       w < 768 ? "₹60.59 L" : "₹60,59,200.00",
       "2",
-      "3",
+      // The vendor brought two loads of PO-0398, so only OPN-0002 is late.
+      "1",
       "2",
     ]);
     await expect(chips).toHaveText([
-      "All 11",
+      "All 9",
       "Blocked 3",
       "Waiting with me 0",
       "Waiting 5",
       "Sent back 0",
-      "Late 3",
+      "Late 1",
     ]);
     await expect(h.locator(".setupChart .metric")).toHaveCount(9);
     await review(page, w, "", root);
@@ -49,7 +50,7 @@ everySize(
     await chips.nth(1).click();
     await expect(rows).toHaveCount(3);
     await chips.nth(5).click();
-    await expect(rows).toHaveCount(3);
+    await expect(rows).toHaveCount(1);
     const late = rows.filter({ hasText: "OPN-0002" });
     await expect(late).toHaveCount(1);
     await late.click();
@@ -57,7 +58,7 @@ everySize(
     await review(page, w, "", root);
     await shot("home-detail");
     await chooseProject(page, 1);
-    await expect(tiles.nth(6)).toHaveText("2");
+    await expect(tiles.nth(6)).toHaveText("0");
     // The project manager also sees the budget by cost head.
     await projectSession(page, "ramesh.p");
     await page.goto("/#/proc?project=LVR-A");

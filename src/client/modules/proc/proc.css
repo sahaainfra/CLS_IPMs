@@ -370,3 +370,60 @@
 .procRevisions .revCompare td {
   white-space: nowrap;
 }
+.procCall {
+  align-items: center;
+  background: var(--surface, #fff);
+  border-radius: 8px;
+  color: inherit;
+  display: inline-flex;
+  font-weight: 600;
+  min-height: var(--control);
+  padding-inline: 12px;
+  text-decoration: none;
+}
+.procCalls {
+  align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.procNote {
+  color: var(--muted);
+  margin: 0;
+}
+.procHook {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--panel-inset);
+}
+.procHook > :is(h2, h3, p) {
+  margin: 0;
+  padding-inline: var(--panel-inset);
+}
+.procHook > h2 {
+  font-size: var(--section-size);
+}
+.procHook > h3 {
+  font-size: inherit;
+}
+.procItems {
+  background: var(--panel, #fff);
+  margin: 0;
+}
+.procCalls > * {
+  white-space: nowrap;
+}
+.procCards span > small {
+  display: block;
+}
+.frame .content .procCall {
+  border-inline: 0;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.procPage th .finLink {
+  white-space: nowrap;
+}
+.procHook .procCards li > div > span:last-child {
+  text-align: right;
+}

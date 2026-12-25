@@ -190,6 +190,8 @@ export function seedMdmRows(db, config) {
           name,
           kind: "Supplier",
           city,
+          // Made up: no telephone has this number.
+          phone: "00000 0" + (a ? "36" : "37") + "0" + (n + 1),
           gstin: (a ? "36DEMOA000" : "37DEMOB000") + (n + 1) + "A1Z1",
         },
       ]),

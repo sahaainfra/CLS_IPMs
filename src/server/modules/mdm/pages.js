@@ -7,6 +7,7 @@ import {
   submitVersion,
 } from "./revisions.js";
 import { randomUUID } from "node:crypto";
+import { lastRatesPath, ratesView } from "../../../shared/procurement.js";
 import { can } from "../../platform/authz/index.js";
 import { active, scope } from "./access.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -517,6 +518,68 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
   if (row.source_id) editRevision(deps, a, s.find(table, id), old, body);
   return readPage(deps, a, key, { projectId: p, id }, true);
 }
+// A new library rate that another module proposes. The approval of the rate
+// decides, and until then the rate in force stays. One that was sent back is
+// sent again with the figures of today.
+export function proposeRate(deps, a, projectId, fields, key) {
+  check(active(deps, a), 404, "Page unavailable");
+  const s = store(deps, a),
+    unit = s.one(
+      "SELECT code FROM mdm_changes WHERE company_id=? AND project_id=? AND page='uom' AND code=? COLLATE NOCASE AND state='APPROVED' AND deleted_at IS NULL",
+      s.c,
+      projectId,
+      fields.unit,
+    )?.code;
+  const f = validate(
+      s,
+      "rates",
+      projectId,
+      { ...fields, unit: unit ?? fields.unit },
+      today(deps),
+    ),
+    old = openRate(s, projectId, f.code),
+    row = {
+      project_id: projectId,
+      page: "rates",
+      code: f.code,
+      name: f.name,
+      details: JSON.stringify(f),
+      effective_on: f.effective,
+      rate_paise: Math.round(Number(f.price) * 100),
+    };
+  check(
+    !old || (old.state === "RETURNED" && old.created_by === s.me),
+    409,
+    "A new rate of this item is waiting already",
+  );
+  ensureUnique(s, row);
+  const id = s.save("mdm_catalog", row, old),
+    flow = workflow(deps),
+    document = { docType: "MDM_CHANGE", docId: id };
+  if (old)
+    flow.transition(
+      a,
+      flow.protocol(a, document).instanceId,
+      "resubmit",
+      {},
+      key,
+    );
+  else
+    flow.submit(a, { ...document, projectId, docNo: f.code, amount: 0 }, key);
+  return id;
+}
+export const openRate = (s, projectId, code) =>
+  s.one(
+    "SELECT * FROM mdm_catalog WHERE company_id=? AND project_id=? AND page='rates' AND code=? AND state IN ('DRAFT','SUBMITTED','RETURNED') AND deleted_at IS NULL",
+    s.c,
+    projectId,
+    code,
+  );
+// A buyer who proposed a rate may read it without the rest of the library.
+const proposer = (a, r) =>
+  r.page === "rates" &&
+  r.created_by === a.userId &&
+  can(a, ratesView, { projectId: r.project_id });
 function publish(s, r, f) {
   const table = tableFor(r.page);
   const p = r.project_id;
@@ -574,7 +637,7 @@ export function changeResolver(deps) {
       return (
         active(deps, a) &&
         r?.project_id === projectId &&
-        can(a, pageFor(r.page).permission, { projectId })
+        (can(a, pageFor(r.page).permission, { projectId }) || proposer(a, r))
       );
     },
     details(d) {
@@ -620,7 +683,11 @@ export function changeResolver(deps) {
         s.find(table, r.id),
       );
       if (closed(d.status)) s.finish(r.id);
-      else
+      else {
+        const own = pageFor(r.page).permission,
+          maker = s.person(r.created_by),
+          bought =
+            maker && !can(maker, own, { projectId: p }) && proposer(maker, r);
         s.assign(
           r.id,
           spec && d.status === "SUBMITTED" ? spec.steward_id : r.created_by,
@@ -629,9 +696,12 @@ export function changeResolver(deps) {
           r.name,
           r.code,
           f.due || offset(today(deps), 3),
-          recordLink(r.page, p, r.id),
-          pageFor(r.page).permission,
+          bought
+            ? lastRatesPath + "?project=" + p
+            : recordLink(r.page, p, r.id),
+          bought ? ratesView : own,
         );
+      }
     },
   };
 }

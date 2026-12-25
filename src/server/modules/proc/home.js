@@ -7,6 +7,7 @@ import { gate, ledger } from "../bud/ledger.js";
 import { isEnabled } from "../core/flags.js";
 import { offset, store, today } from "../updates/store.js";
 import {
+  followUpPath,
   homeView,
   indentsPath,
   openingFlag,
@@ -108,7 +109,8 @@ function changes(g) {
       })),
   }));
 }
-// Quantities still to come from an approved order, with their due date.
+// Quantities still to come from an approved order, with their due date. What
+// the vendor brought waits for Stores and is not due any more.
 export const deliveries = (g) =>
   read(
     g,
@@ -118,7 +120,7 @@ export const deliveries = (g) =>
      FROM proc_order_schedules s JOIN proc_order_lines l ON l.id=s.order_line_id JOIN proc_orders o ON o.id=l.order_id
      JOIN mdm_catalog p ON p.id=o.vendor_id LEFT JOIN mdm_items i ON i.id=l.item_id
      WHERE s.company_id=? AND s.project_id=? AND s.deleted_at IS NULL AND l.deleted_at IS NULL AND o.deleted_at IS NULL
-     AND s.state IN ('OPEN','PART') AND s.quantity_milli>s.received_milli AND o.state IN ${holders(liveOrders)}
+     AND s.state IN ('OPEN','PART') AND s.quantity_milli>s.received_milli AND s.quantity_milli>s.vendor_milli AND o.state IN ${holders(liveOrders)}
      ORDER BY s.due_on,o.reference`,
     ...liveOrders,
   );
@@ -569,8 +571,7 @@ export function procNeeds(deps, actor, projectId) {
           d.reference + " · Late delivery",
           d.vendor + " · " + d.item + " · " + quantity(d),
           d.due_on,
-          d.type === "OPENING" ? openingPath : ordersPath,
-          d.order_id,
+          followUpPath,
         );
     }
   return items;

@@ -20,6 +20,7 @@ import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { fullDate } from "../fin/words";
 import { AmendForm, OrderChanges, OrderRevisions } from "./OrderChanges";
+import { Deliveries } from "./FollowUp";
 import { OrderForm } from "./OrderForm";
 import { WorkForm } from "./WorkForm";
 import { gateTone, ReviseBudget, Shell, tones, useSend } from "./parts";
@@ -306,7 +307,11 @@ function Order({ actor, route, go, scope, hasPath, t }) {
       <AmendForm {...{ data, t }} close={() => edit(false)} saved={reload} />
     );
   const work = ["HIRE", "SERVICE"].includes(data.type),
-    Form = work ? WorkForm : OrderForm;
+    Form = work ? WorkForm : OrderForm,
+    // What is ordered can be followed until it is received and billed.
+    live =
+      !work &&
+      ["APPROVED", "ISSUED", "CLOSED", "CANCELLED"].includes(data.state);
   if (editing)
     return (
       <div className="finMaster procPage">
@@ -500,6 +505,8 @@ function Order({ actor, route, go, scope, hasPath, t }) {
             </section>
             {work ? (
               <WorkTerms {...{ data, t }} />
+            ) : live ? (
+              <Gate {...{ data, go, t }} />
             ) : (
               <Schedule {...{ data, t }} />
             )}
@@ -526,7 +533,8 @@ function Order({ actor, route, go, scope, hasPath, t }) {
               )}
             </details>
           )}
-          <Gate {...{ data, go, t }} />
+          {live && <Deliveries key={version} {...{ data, t }} />}
+          {!live && <Gate {...{ data, go, t }} />}
           {/* The measured body of a tipper is proved with a photo. */}
           {work && actor.permissions.includes("core.file.view") && (
             <section className="panel padBox">

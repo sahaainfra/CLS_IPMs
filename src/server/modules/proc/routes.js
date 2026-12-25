@@ -14,9 +14,18 @@ import {
   quoteEnter,
   rfqCreate,
   rfqView,
+  followUpEdit,
+  ratesView,
   vendorListEdit,
 } from "../../../shared/procurement.js";
 import { procHome } from "./home.js";
+import {
+  listFollowUps,
+  logFollowUp,
+  receivable,
+  threeWay,
+} from "./followUps.js";
+import { purchaseRates, rateSuggestions, sendSuggestion } from "./rates.js";
 import {
   addLine,
   changeLine,
@@ -427,5 +436,49 @@ export const procRoutes = [
     "/proc/orders/:id/pdf",
     orderView,
     async (deps, req) => orderPdf(deps, req.actor, req.params.id, req.query),
+  ],
+  [
+    "get",
+    "/proc/follow-up",
+    orderView,
+    (deps, req) => listFollowUps(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/proc/orders/:id/follow-ups",
+    followUpEdit,
+    (deps, req) => logFollowUp(deps, req.actor, req.params.id, req.body),
+    201,
+  ],
+  [
+    "get",
+    "/proc/orders/:id/receivable",
+    orderView,
+    (deps, req) => receivable(deps, req.actor, req.params.id),
+  ],
+  [
+    "get",
+    "/proc/orders/:id/match",
+    orderView,
+    (deps, req) => threeWay(deps, req.actor, req.params.id),
+  ],
+  [
+    "get",
+    "/proc/last-rates",
+    ratesView,
+    (deps, req) => purchaseRates(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/proc/rate-suggestions",
+    ratesView,
+    (deps, req) => rateSuggestions(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/proc/rate-suggestions/:id/send",
+    ratesView,
+    (deps, req, key) => sendSuggestion(deps, req.actor, req.params.id, key),
+    202,
   ],
 ];

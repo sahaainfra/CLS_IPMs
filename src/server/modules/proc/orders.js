@@ -20,6 +20,7 @@ import {
   releaseType,
   revisionType,
   vendorListEdit,
+  followUpEdit,
 } from "../../../shared/procurement.js";
 import { machineTypes } from "../../../shared/machineTypes.js";
 import { splitGst } from "../../../shared/gst.js";
@@ -550,9 +551,11 @@ export function orderScope(deps, actor, id, right, needs = flag) {
     String(id),
     String(id),
   );
-  // An order placed before the ERP is read here and changed on its own page.
+  // An order placed before the ERP is read and followed up here. It is changed
+  // on its own page.
   check(
-    order && (right === orderView || order.type !== "OPENING"),
+    order &&
+      ([orderView, followUpEdit].includes(right) || order.type !== "OPENING"),
     404,
     "Order unavailable",
   );

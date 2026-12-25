@@ -58,6 +58,7 @@ const names = {
   kind: "Partner type",
   city: "City",
   gstin: "GSTIN",
+  phone: "Phone",
   partner: "Partner",
   bank: "Bank",
   lastFour: "Account ending",
