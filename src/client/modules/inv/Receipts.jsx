@@ -36,8 +36,7 @@ export default function Receipts(props) {
   if (route.q?.startsWith("load~"))
     return <OrderReceipt {...props} t={t} loadId={route.q.slice(5)} />;
   if (route.q === "no-po") return <NoOrderForm {...props} t={t} />;
-  if (route.id)
-    return <Receipt key={route.id} {...props} t={t} tone={receiptTone} />;
+  if (route.id) return <Receipt key={route.id} {...props} t={t} />;
   return <Front {...props} {...{ t, project, choose }} />;
 }
 function Front({ route, go, scope, project, choose, t }) {

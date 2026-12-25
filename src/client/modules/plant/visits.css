@@ -206,6 +206,12 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+/* The touch areas reach beyond the drawn chips: the rows start a little sooner. */
+@media (max-width: 767px) {
+  .frame .visits .billTabs {
+    margin-top: -3px;
+  }
+}
 .frame .visits .billTabs button {
   flex: none;
   white-space: nowrap;

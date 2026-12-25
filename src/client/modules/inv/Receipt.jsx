@@ -19,7 +19,7 @@ import { fullDate } from "../fin/words";
 import { milli, paise, plain, Shell, useSend } from "../proc/parts";
 import { blank, amounts, Photos, Quantities } from "./ReceiptForm";
 import { quantity } from "./words";
-export function Receipt({ actor, route, go, scope, hasPath, tone, t }) {
+export function Receipt({ actor, route, go, scope, hasPath, t }) {
   const phone = usePhone(),
     [version, refresh] = useState(0),
     [sheet, show] = useState(""),
@@ -122,7 +122,6 @@ export function Receipt({ actor, route, go, scope, hasPath, tone, t }) {
         parent={title}
         back={back}
         status={t(data.label)}
-        tone={tone(data)}
         primary={buttons.length > 0 && <>{buttons}</>}
         phoneAction
       />

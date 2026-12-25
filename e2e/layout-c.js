@@ -128,6 +128,9 @@ const selectors = {
   "rmc-reports": ".rmcOps .panel.padBox",
   "rmc-consumption": ".rmcWeights tbody tr",
   "admin-approval-matrix": ".plantChain li",
+  // Cards on a phone, a table on a desktop.
+  "plant-service-visits": ".visits .workRow,.visitTable tbody tr",
+  "plant-service-bills": ".visits .workRow,.visitTable tbody tr",
   "plant-reports": ".reportStats > *",
   "plant-machine-rates": ".plantMetric",
   "plant-record": ".plantRegister article",

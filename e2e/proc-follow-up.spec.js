@@ -3,8 +3,10 @@ import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
 import { usePersonalServer } from "./personal-fixture";
 import { inTelugu, review } from "./fin-review";
+import { asideReceipts } from "../tests/helpers/asideReceipts";
+// Before Stores receives the loads: inv-grn.spec.js shows them received.
 usePersonalServer(
-  () => {},
+  ({ db }) => asideReceipts(db),
   () => Date.parse("2026-12-18T06:00Z"),
 );
 const root = ".procPage";

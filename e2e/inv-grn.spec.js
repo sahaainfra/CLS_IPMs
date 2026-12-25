@@ -106,6 +106,7 @@ everySize(
   async (page, w) => {
     const shot = shoot(page, w),
       p = page.locator(root);
+    await page.unroute("**/api/v1/auth/me");
     await page.clock.setFixedTime(evening);
     await projectSession(page, "naresh.p");
     await page.goto("/#/inv/grn?project=LVR-A");
@@ -143,6 +144,16 @@ everySize(
     await expect(p.locator(".storesLines")).toContainText("Partly received");
     await review(page, w, "", root);
     await shot("grn-receipt");
+    // Procurement sees what came short.
+    await projectSession(page, "sunil.t");
+    await page.goto("/#/proc/follow-up?project=LVR-A");
+    await page
+      .locator(".procPage .chips")
+      .getByRole("button", { name: /^Received/ })
+      .click();
+    await expect(page.locator(".procPage")).toContainText(
+      "Received short 3.800 m³",
+    );
     // The register, its chips and Telugu.
     await inTelugu(page);
     await page.goto("/#/inv/grn?project=LVR-A&q=list");
@@ -172,6 +183,44 @@ everySize(
     await sheet.getByRole("button", { name: "Save" }).click();
     await expect(all).not.toHaveAttribute("aria-checked", was);
     await expect(cement).toHaveAttribute("aria-checked", "true");
+  },
+  90000,
+);
+everySize(
+  "A receipt without signal",
+  async (page, w) => {
+    const p = page.locator(root);
+    await page.clock.setFixedTime(evening);
+    await projectSession(page, "naresh.p");
+    await page.goto("/#/inv/grn?project=LVR-A");
+    await p
+      .getByRole("button", { name: /^Receive PO-0398/ })
+      .first()
+      .click();
+    await p.getByLabel(/^Delivered/).fill("5");
+    await p.getByLabel("Challan no.").fill("DC-99" + w);
+    await photoOf(page, "Challan").setInputFiles(challan);
+    await expect(p.locator(".storesTaken")).toHaveCount(1);
+    await page.context().setOffline(true);
+    await page
+      .getByRole("button", { name: "Post receipt" })
+      .filter({ visible: true })
+      .click();
+    await expect(p.getByRole("status")).toContainText("Saved on this phone");
+    await page.context().setOffline(false);
+    // It leaves by itself, with its photo, and only once.
+    const mine = async () => {
+      const r = await page.request.get("/api/v1/inv/grns?projectId=LVR-A");
+      return (await r.json()).data.rows
+        .filter((x) => x.acceptedMilli === 5000)
+        .map((x) => x.label);
+    };
+    await expect
+      .poll(async () => (await mine()).length, { timeout: 20000 })
+      .toBe(w === 390 ? 2 : 1);
+    await expect
+      .poll(async () => (await mine())[0], { timeout: 20000 })
+      .toBe("Waiting for the Site Engineer's check");
   },
   90000,
 );
