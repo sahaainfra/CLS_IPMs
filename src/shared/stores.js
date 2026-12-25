@@ -388,8 +388,8 @@ export const countReasons = {
   ENTRY: "Entry mistake",
   OTHER: "Other",
 };
-export const countPhotos = { COUNT: "Stack measurement, dip or bin" };
-export const scrapPhotos = { SCRAP: "Scrap" };
+export const countPhotos = { COUNT: "Photo of the count" };
+export const scrapPhotos = { SCRAP: "Photo of the scrap" };
 // What a write-off takes from.
 export const writeOffSources = {
   DAMAGED: "Damaged bin",

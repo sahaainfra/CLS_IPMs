@@ -127,7 +127,7 @@ test("both routes enforce session, project and query validation", async () => {
     const response = await fetch(url, { headers });
     assert.equal(response.status, 200);
     const { data } = await response.json();
-    assert.equal(data.totals.needsYou, 21); // Includes the pump that is not back from its repair, the pending Lakeview extension and PO-0398 Rev 1
+    assert.equal(data.totals.needsYou, 22); // Includes the stock adjustment ADJ-0001, the pump that is not back from its repair, the pending Lakeview extension and PO-0398 Rev 1
     if (data.items) assert.equal(data.items.filter((r) => r.docType === "RMC_POUR").length, 2);
     assert.equal(
       (data.items ?? data.work).filter((r) => r.docType === "PLANT_RECORD")
