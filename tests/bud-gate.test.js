@@ -46,8 +46,8 @@ test("Gate enforces the approved revision, quantities and no-budget rule", async
     (await ask("PO", "LVR-A.03.004", 12000000000)).decision,
     "Blocked",
   );
-  // Two of the nine checks are the approvals of MR-0198 and MR-0203.
-  assert.equal((await get("bud/ledger?projectId=LVR-A")).checks.length, 9);
+  // Three of the ten checks are the approvals of MR-0181, MR-0198 and MR-0203.
+  assert.equal((await get("bud/ledger?projectId=LVR-A")).checks.length, 10);
   db.exec(
     "UPDATE bud_documents SET state='SUPERSEDED' WHERE kind='BUDGET' AND project_id='LVR-A' AND state='APPROVED'",
   );

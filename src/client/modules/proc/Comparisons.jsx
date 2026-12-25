@@ -529,7 +529,7 @@ function Choice({ data, phone, close, done, t }) {
               {l.item} · {quantity(l.quantityMilli, l.unit)}
             </b>
             {!p.split && (
-              <label>
+              <label className="wide">
                 {t("Vendor")}
                 <select
                   value={p.vendor}

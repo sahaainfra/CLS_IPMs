@@ -16,11 +16,16 @@ everySize(
           "audit-reports/fresh-ui/15-procurement/" + name + "-" + w + ".png",
         fullPage: true,
       });
+    page.setDefaultTimeout(20000);
     await projectSession(page, "rajesh.b");
     await page.goto("/#/proc/comparisons?project=all");
     const named = (reference) =>
       m.locator(".treeRow").filter({ hasText: reference });
-    await expect(named("CS-0021")).toContainText("Waiting for approval");
+    // The two phone sizes share one database: the first sends CS-0021 back.
+    const first = w !== 390;
+    await expect(named("CS-0021")).toContainText(
+      first ? "Waiting for approval" : "Not lowest",
+    );
     await expect(named("CS-0018")).toContainText("₹39,55,200.00");
     await review(page, w, "", root);
     await shot("statements");
@@ -39,19 +44,18 @@ everySize(
     await page.goto("/#/proc/comparisons?project=NH44-B&id=CS-0021");
     await page.reload();
     const chosen = phone
-      ? m.locator(".procCards li").first()
+      ? m.locator(".procCards li").filter({ hasText: "Chosen" })
       : m.locator(".procGrid thead [data-chosen]");
-    await expect(chosen).toContainText("Rayalaseema");
     await expect(chosen).toContainText("Chosen");
+    await expect(chosen).toContainText(first ? "Rayalaseema" : "Deccan");
     await expect(m).toContainText("Within budget · Rev 0");
-    if (phone)
+    if (phone && first)
       await expect(page.locator(".phoneAction .actionNote")).toContainText(
         "₹28,75,392.00",
       );
     await review(page, w, "", root);
     await shot("statement");
-    // The two phone sizes share one database, so the first sends it back.
-    if (w !== 390) {
+    if (first) {
       await page.getByRole("button", { name: "Send back" }).first().click();
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("textbox").fill("Ask for quicker delivery");
@@ -61,7 +65,7 @@ everySize(
       await page.goto("/#/proc/comparisons?project=NH44-B&id=CS-0021");
       await page.reload();
       await page.getByRole("button", { name: "Change the choice" }).click();
-      const vendor = m.getByLabel("Vendor", { exact: true }),
+      const vendor = m.getByRole("combobox"),
         reason = m.getByLabel(/Why not the lowest/);
       await expect(reason).toHaveCount(0);
       await vendor.selectOption({ index: 1 });
