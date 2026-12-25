@@ -27,8 +27,8 @@ export const choices = {
     image: "Image on approval",
     name: "Name only",
     pen: "Pen on paper",
-    dsc: "Digital signature certificate (DSC)",
-    esign: "Aadhaar eSign",
+    dsc: "DSC · Waiting for provider set-up",
+    esign: "Aadhaar eSign · Waiting for provider set-up",
   },
   mono: { false: "Colour", true: "Black and white" },
 };

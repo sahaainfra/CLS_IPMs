@@ -5,10 +5,12 @@ export { db };
 export const deps = { db, config: { mode: "test", demo: true } };
 export const actor = (login) =>
   identity(db, db.prepare("SELECT * FROM iam_users WHERE login=?").get(login));
-export async function login(user) {
-  const jar = new Map();
+// `jar` holds the cookies of a person who is signed in already.
+export async function login(user, jar = undefined) {
+  const signedIn = !!jar;
+  jar ??= new Map();
   const auth = client(jar);
-  const grant = await auth("login", { user, password });
+  const grant = signedIn ? {} : await auth("login", { user, password });
   if (grant.challenge)
     await auth("otp/verify", {
       challenge: grant.challenge,

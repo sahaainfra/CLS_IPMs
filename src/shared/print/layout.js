@@ -728,7 +728,9 @@ export function layoutDocument(engine, doc) {
   const made = turned(engine, doc);
   // A short paper that is a little too long would leave its first page nearly empty.
   // Smaller spaces bring it back to one page, or the first rows stay on the first page.
-  const empty = (m) => m.pages.some((p) => !p.last && p.filled < 0.3);
+  // The same cure serves totals that stand on a page without any row.
+  const bare = (p) => p.regions.some((r) => r.name === "totals") && !p.regions.some((r) => r.name.endsWith("-rows"));
+  const empty = (m) => m.pages.some((p) => (!p.last && p.filled < 0.3) || bare(p));
   if (empty(made))
     for (const way of [{ tight: true }, { loose: true }]) {
       const next = turned(engine, { ...doc, ...way });

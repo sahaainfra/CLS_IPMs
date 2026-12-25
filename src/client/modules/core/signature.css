@@ -126,3 +126,11 @@
 .checkPaper small {
   display: block;
 }
+.checkPaper .chips {
+  display: flex;
+  gap: 6px;
+}
+.checkPaper .chips button {
+  min-height: 44px;
+  padding: 0 12px;
+}
