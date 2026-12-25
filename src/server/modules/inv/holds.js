@@ -278,7 +278,15 @@ export function setWord(g, lineId, word, { reason = null, report } = {}) {
     s.c,
     lineId,
   );
-  if (lot) s.save("inv_lots", { quality_state: word }, lot);
+  if (lot)
+    s.save(
+      "inv_lots",
+      {
+        quality_state: word,
+        ...(word === "PASSED" && { released_on: today(g.deps) }),
+      },
+      lot,
+    );
 }
 // The result of a test, or the release of one line without a report.
 export function releaseLine(deps, actor, grnId, lineId, b) {

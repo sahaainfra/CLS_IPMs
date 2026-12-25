@@ -117,6 +117,8 @@ export const reportPermissions = {...planPermissions,...budgetPermissions,...set
   purchase: "proc.order.create",
   "proc-rfq":"proc.rfq.view",
   "inv-grn":"inv.grn.view",
+  "inv-issue":"inv.home.view",
+  "inv-return":"inv.home.view",
   ...procReportKeys,
   "proc-comparison":"proc.cs.view",
   "proc-order":"proc.order.view",

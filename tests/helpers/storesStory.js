@@ -1,10 +1,10 @@
 import { transaction } from "../../src/server/platform/db/index.js";
 import { identity } from "../../src/server/platform/authz/index.js";
 import { post } from "../../src/server/modules/inv/posting.js";
-import { offset, store } from "../../src/server/modules/updates/store.js";
+import { store } from "../../src/server/modules/updates/store.js";
 // The papers of 18 Dec 2026 that later Stores prompts will make through their
-// own pages: the daily plant slips, a transfer on the road, a receipt without
-// its photo, one without an order, a requisition and an adjustment.
+// own pages: a transfer on the road, a receipt without its photo, one without
+// an order, a requisition and an adjustment.
 export function storyRows(deps) {
   const { db } = deps,
     who = (login) =>
@@ -30,23 +30,6 @@ export function storyRows(deps) {
     tmt = item(lake, "TMT Fe550D · Reinforcement"),
     aggregate = item(lake, "20 mm aggregate");
   transaction(db, () => {
-    const issue = (projectId, code, itemId, total) => {
-      for (let day = 1; day <= 17; day++) {
-        const each = Math.floor(total / 17),
-          outMilli = day < 17 ? each : total - 16 * each,
-          docNo = "ISS-" + code + itemId + day;
-        post(g(projectId), {
-          docType: "INV_ISSUE",
-          docId: docNo,
-          docNo,
-          movedOn: offset("2026-11-30", day),
-          lines: [{ lineId: docNo, storeId: place(code), itemId, outMilli }],
-        });
-      }
-    };
-    issue(lake, "LVR-MS", cement, 318000);
-    issue(lake, "LVR-YD", item(lake, "M-sand"), 176000);
-    issue(bridge, "NH44-MS", bulk, 148000);
     const road = { storeId: place("NH44-MS"), itemId: bulk };
     const transfer = s.save("inv_transfers", {
       project_id: bridge,

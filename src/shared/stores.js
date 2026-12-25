@@ -171,3 +171,57 @@ export const reqStates = {
   CLOSED: "Closed",
   ISSUED: "Issued",
 };
+
+// Issues and returns (ERP-053).
+export const issueFlag = "ff.inv.p1604",
+  returnsPath = "/inv/returns",
+  issueCreate = "inv.issue.create",
+  returnCreate = "inv.return.create",
+  issueType = "INV_ISSUE",
+  returnType = "INV_RETURN",
+  issueEntity = "inv_issue_slips",
+  returnEntity = "inv_returns",
+  // A free issue from this amount waits for the Project Manager.
+  freeIssuePaise = 10000000,
+  // The receiver has this long to confirm, and a code is good for as long.
+  acknowledgeHours = 24,
+  // Fuel of own machines in the chart of cost codes.
+  fuelCostCode = "PLT-FUEL",
+  damagedBin = "DAMAGED";
+export const issueKinds = {
+  WBS: "To work",
+  PLANT: "To batching plant",
+  MACHINE: "Diesel to machine",
+  SUBCON: "Free issue to subcontractor",
+};
+export const issueStates = {
+  DRAFT: "Draft",
+  SUBMITTED: "Waiting for approval",
+  RETURNED: "Sent back",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  APPROVED: "Approved, to hand over",
+  POSTED: "Issued",
+};
+export const issuePhotos = {
+  HANDOVER: "Handover",
+  RECEIVER: "Receiver",
+  SIGNED_SLIP: "Signed slip",
+};
+export const returnConditions = {
+  GOOD: "Good",
+  DAMAGED: "Damaged",
+  SCRAP: "Scrap",
+};
+export const returnStates = {
+  DRAFT: "Draft",
+  SUBMITTED: "Waiting for the Storekeeper",
+  RETURNED: "Sent back",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  POSTED: "Back in the store",
+};
+export const returnPhotos = {
+  RETURNED: "What came back",
+  SIGNED_SLIP: "Signed note",
+};

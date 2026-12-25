@@ -28,14 +28,21 @@ test("before any receipt the home counts the stock and what is due", () => {
     awaited: 0,
     // The rest of SRQ-0014.
     allocate: 1,
-    low: 0,
-    out: 0,
+    // Cement and M-sand after the slips of the batching plant.
+    low: 2,
+    out: 2,
     waiting: 0,
     transit: 0,
-    stockValue: 5869299_00 + 806490_00,
+    stockValue: 1905489_00,
     slow: 1,
   });
-  assert.deepEqual(h.runningOut, []);
+  assert.deepEqual(
+    h.runningOut.map((r) => [r.item, r.stock, r.days]),
+    [
+      ["Cement OPC 53 grade", "94.000 t", 5],
+      ["M-sand", "34.000 m³", 3],
+    ],
+  );
   const late = home("venkat.s").deliveries;
   assert.deepEqual(
     late.map((d) => [d.reference, d.quantity, d.lateDays]),

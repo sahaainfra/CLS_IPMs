@@ -49,6 +49,7 @@ const make = "bud.budget.create",
 const askers = {
   PR: ["proc.indent.create"],
   ALLOC: ["inv.req.create", "inv.req.allocate"],
+  ISSUE: ["inv.issue.create"],
 };
 const permissions = {
   changes: "change.view",

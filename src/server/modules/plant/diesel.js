@@ -5,6 +5,7 @@ import { offset, instant } from "../updates/store.js";
 import { date } from "../hr/validators.js";
 import { check, valid } from "../eng/validators.js";
 import { can } from "../../platform/authz/index.js";
+import { fuelLine } from "../inv/machines.js";
 const sum = (rows, key) => rows.reduce((n, r) => n + (r[key] ?? 0), 0);
 const measured = (fuel, hours) =>
   hours ? Math.round((fuel * 1000) / hours) : null;
@@ -136,6 +137,32 @@ export function linkStoreIssue(s, projectId, id, line) {
     receipt,
   );
 }
+// The diesel slip of Stores that a fuel entry names. It is matched when the
+// Project Manager has approved the entry.
+export function matchStoreIssue(s, projectId, id) {
+  const e = s.find("plant_entries", id),
+    receipt = s.find("plant_fuel_receipts", id);
+  if (!receipt || receipt.store_issue_line_id) return;
+  const given = fuelLine(s, projectId, receipt);
+  if (given?.machineId !== e.machine_id) return;
+  linkStoreIssue(s, projectId, id, {
+    id: given.id,
+    slip: receipt.slip,
+    line: receipt.line,
+    litresMilli: given.milli,
+    certifiedBy: given.by,
+    certifiedAt: given.at,
+  });
+}
+// Why a fuel entry has no store side yet.
+function openWords(s, projectId, r, receipt) {
+  const given = receipt && fuelLine(s, projectId, receipt);
+  return !given
+    ? "No store issue with this slip number"
+    : given.machineId !== r.machine_id
+      ? "The slip is for another machine"
+      : "Matched when the entry is approved";
+}
 function matching(s, p, from, to) {
   return entries(s, p)
     .filter(
@@ -167,7 +194,7 @@ function matching(s, p, from, to) {
         storeCertifiedAt: f?.store_certified_at ?? null,
         machineCertifiedBy: cert?.name ?? null,
         machineCertifiedAt: cert?.at ?? null,
-        reason: f?.store_issue_line_id ? null : "Stores comes in Step 16",
+        reason: f?.store_issue_line_id ? null : openWords(s, p, r, f),
       };
     });
 }

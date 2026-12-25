@@ -19,10 +19,11 @@ import {
   setUpStore,
   storesOf,
 } from "../../src/server/modules/inv/stores.js";
-import { atomic, store } from "../../src/server/modules/updates/store.js";
+import { atomic, offset, store } from "../../src/server/modules/updates/store.js";
 import { withProc } from "../../src/server/modules/proc/index.js";
 import { withBudget } from "../../src/server/modules/bud/service.js";
 import { openingType } from "../../src/shared/stores.js";
+import { seedIssueRows } from "./inv-work.js";
 // Every quantity, rate and date here is invented demo data.
 const tmt = "TMT Fe550D · Reinforcement",
   scrap = "TMT scrap and cut pieces",
@@ -161,6 +162,8 @@ export function seedGrnRows(db, config = loadConfig(process.env)) {
         dueOn,
       );
       if (!load) continue;
+      // What was issued before this load came.
+      seedIssueRows(db, config, offset(dueOn, i === 2 ? -2 : -1));
       at = time;
       const { id } = createGrn(
         deps,

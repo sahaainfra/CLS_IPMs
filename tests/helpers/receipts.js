@@ -122,6 +122,33 @@ export const receive = (deps, who, body) =>
 export const postIt = (deps, who, id) => postGrn(deps, actor(who), id, key());
 export const check = (deps, who, id, more) =>
   checkGrn(deps, actor(who), id, more, key());
+// Stock that a test needs on the shelf, with no paper of its own.
+export const bring = (deps, code, name, inMilli, ratePaise) =>
+  atomic(db, () =>
+    post(
+      {
+        deps,
+        actor: actor("naresh.p"),
+        s: store(deps, actor("naresh.p")),
+        projectId: lake,
+      },
+      {
+        docType: "TRY",
+        docId: key(),
+        docNo: key(),
+        movedOn: new Date(deps.clock()).toISOString().slice(0, 10),
+        lines: [
+          {
+            lineId: key(),
+            storeId: storeId(code),
+            itemId: itemRow(name).id,
+            inMilli,
+            valuePaise: Math.round((inMilli * ratePaise) / 1000),
+          },
+        ],
+      },
+    ),
+  );
 export const use = (deps, code, name, outMilli, wbsCode, docNo = key()) =>
   atomic(db, () =>
     post(

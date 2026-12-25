@@ -62,9 +62,9 @@ test("the stock counted before the ERP is approved and in the ledger", async () 
     [["OPS-0001", "APPROVED", "2026-12-01", 5869299_00]],
   );
   for (const [code, project, name, milli, value] of [
-    ["LVR-MS", "LVR-A", "TMT Fe550D · Reinforcement", 38420, 2572219_00],
-    ["LVR-MS", "LVR-A", "Cement OPC 53 grade", 412000, 2570880_00],
-    ["NH44-FT1", "NH44-B", "HSD diesel", 9800000, 876120_00],
+    ["LVR-MS", "LVR-A", "TMT Fe550D · Reinforcement", 11620, 777959_00],
+    ["LVR-MS", "LVR-A", "Cement OPC 53 grade", 94000, 586560_00],
+    ["NH44-FT1", "NH44-B", "HSD diesel", 3680000, 328992_00],
   ]) {
     const stock = stockOf(g.s, placeOf(code), itemOf(project, name).id);
     assert.deepEqual([stock.quantity_milli, stock.value_paise], [milli, value]);
@@ -273,6 +273,7 @@ test("stock is valued at the weighted average and never goes below nothing", () 
     () =>
       transaction(db, () => {
         // 38.420 MT at ₹66,950 and 10.000 MT at ₹68,000.
+        move("BACK", [{ inMilli: 26800, valuePaise: 179426000 }]);
         move("IN", [{ inMilli: 10000, valuePaise: valueOf(10000, 6800000) }]);
         assert.deepEqual(
           [now().quantity_milli, now().value_paise],
@@ -298,7 +299,7 @@ test("stock is valued at the weighted average and never goes below nothing", () 
       }),
     undo,
   );
-  assert.equal(now().quantity_milli, 38420);
+  assert.equal(now().quantity_milli, 11620);
 });
 test("two lines of one document are posted together or not at all", () => {
   const storeId = placeOf("LVR-MS"),
@@ -319,7 +320,7 @@ test("two lines of one document are posted together or not at all", () => {
           })),
         }),
       ),
-    /Only 33.420 MT in stock/,
+    /Only 6.620 MT in stock/,
   );
   assert.equal(count("inv_stock_moves"), moves);
 });
@@ -336,7 +337,7 @@ test("of two issues of the last stock one passes and one is refused", async () =
             lineId: "last" + n,
             storeId: placeOf("LVR-YD"),
             itemId: itemOf("LVR-A", "M-sand").id,
-            outMilli: 150000,
+            outMilli: 24000,
           },
         ],
       }),
@@ -345,7 +346,7 @@ test("of two issues of the last stock one passes and one is refused", async () =
   assert.equal(first.status, "fulfilled");
   assert.equal(
     second.reason.message,
-    "Only 60.000 m³ in stock at Lakeview aggregate yard",
+    "Only 10.000 m³ in stock at Lakeview aggregate yard",
   );
 });
 test("the numbers of Stores start where the demo documents start", () => {
@@ -354,7 +355,7 @@ test("the numbers of Stores start where the demo documents start", () => {
     for (const [prefix, who, number] of [
       ["GRN", "naresh.p", "GRN-0004"],
       ["SRQ", "kiran.j", "SRQ-0017"],
-      ["ISS", "naresh.p", "ISS-0001"],
+      ["ISS", "naresh.p", "ISS-0067"],
       ["MRT", "kiran.j", "MRT-0001"],
       ["STO", "naresh.p", "STO-0001"],
       ["GP", "naresh.p", "GP-0001"],

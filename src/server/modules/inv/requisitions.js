@@ -59,9 +59,9 @@ export const reservedStock = (s, storeId, itemId, exceptLine = "") =>
     itemId,
     exceptLine,
   ).n;
-export function freeStock(s, storeId, itemId, exceptLine = "") {
+export function freeStock(s, storeId, itemId, day, exceptLine = "") {
   const stockMilli = stockOf(s, storeId, itemId)?.quantity_milli ?? 0,
-    held = stoppedStock(s, storeId, itemId),
+    held = stoppedStock(s, storeId, itemId, day),
     reservedMilli = reservedStock(s, storeId, itemId, exceptLine);
   return {
     stockMilli,
@@ -400,7 +400,7 @@ export function allocate(deps, actor, id, b) {
         "ALLOC",
       );
       check(!asked.blocked, 422, asked.words);
-      const free = freeStock(s, req.store_id, item.id);
+      const free = freeStock(s, req.store_id, item.id, today(deps));
       check(
         quantityMilli <= free.freeMilli,
         422,
@@ -431,6 +431,27 @@ export function allocate(deps, actor, id, b) {
     }
     return oneRequisition(deps, actor, id);
   });
+}
+// Stock that was kept aside leaves the store for its work.
+export function useReserved(g, line, milli) {
+  const { s } = g,
+    held = reservationOf(s, line.id);
+  s.save(
+    "inv_reservations",
+    { quantity_milli: held.quantity_milli - milli },
+    held,
+  );
+  s.save(
+    "inv_requisition_lines",
+    { issued_milli: line.issued_milli + milli },
+    line,
+  );
+  if (
+    reqLines(s, line.requisition_id).every(
+      (l) => l.issued_milli >= l.quantity_milli,
+    )
+  )
+    change(s, line.requisition_id, { state: "ISSUED" });
 }
 // Gives what is kept aside for a line back to the store.
 function giveBack(s, line) {
@@ -632,7 +653,7 @@ export const requisitionResolver = (deps) => ({
 // ---------- reading ----------
 // What the store lacks for the rest of a line, and what will bring it.
 function shortOf(g, req, line) {
-  const free = freeStock(g.s, req.store_id, line.item_id),
+  const free = freeStock(g.s, req.store_id, line.item_id, today(g.deps)),
     rest = line.quantity_milli - line.allocated_milli,
     shortMilli = Math.max(0, rest - free.freeMilli),
     { cover, uncoveredMilli } = coverOf(g, {
@@ -666,7 +687,7 @@ export const labelOf = (state, quantityMilli, allocatedMilli, issuedMilli) =>
         : allocatedMilli < quantityMilli
           ? "Partly allocated"
           : "Allocated";
-const budgetPerson = (g) =>
+export const budgetPerson = (g) =>
   (g.s.role("PCE", g.projectId) ?? g.s.role("PCMGR", g.projectId))?.name;
 const askRevision = (g, l) => ({
   reasonType: l.answer.reasonType,

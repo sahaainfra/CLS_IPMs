@@ -2,12 +2,15 @@ import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import {
+  acknowledgeHours,
   ageingPath,
   ageingView,
   countsPath,
   homeChips,
   homePath,
   idleDays,
+  issueFlag,
+  issuesPath,
   openingFlag as flag,
   openingPath,
   openingType,
@@ -646,6 +649,45 @@ export function invHome(
     },
   });
 }
+// Slips that wait for their receiver, and after a day also for the Project
+// Manager.
+function waitingSlips(deps, actor, s, projectId, manager) {
+  if (!isEnabled(deps.db, issueFlag, deps.config.mode, s.c)) return [];
+  const day = new Date((deps.clock ?? Date.now)() - acknowledgeHours * 3600000);
+  return s
+    .all(
+      `SELECT d.id,d.reference,d.posted_at,d.issued_to,coalesce(d.receiver_name,u.name) AS receiver,t.name AS store FROM inv_issue_slips d
+       JOIN inv_stores t ON t.id=d.store_id LEFT JOIN iam_users u ON u.id=d.issued_to
+       WHERE d.company_id=? AND d.project_id=? AND d.state='POSTED' AND d.acknowledged_at IS NULL AND d.posted_at IS NOT NULL AND d.deleted_at IS NULL
+       AND (d.issued_to=? OR (?=1 AND d.posted_at<=?)) ORDER BY d.posted_at`,
+      s.c,
+      projectId,
+      actor.userId,
+      +manager,
+      day.toISOString(),
+    )
+    .map((d) => {
+      const mine = d.issued_to === actor.userId;
+      return {
+        id: "inv-slip:" + d.id,
+        project: projectId,
+        module: "inv",
+        kind: "task",
+        title:
+          d.reference +
+          " · " +
+          (mine ? "Confirm that you received it" : "Receipt not signed"),
+        detail: d.store + " · " + d.receiver,
+        due: null,
+        since: d.posted_at,
+        updatedAt: d.posted_at,
+        link:
+          issuesPath +
+          "?" +
+          new URLSearchParams({ project: projectId, id: d.id }),
+      };
+    });
+}
 // What needs a person, beside their approvals: for the storekeeper, receipts
 // left in draft and transfers to receive; for the buyer, material without an
 // order and items that run out before their next load.
@@ -662,6 +704,7 @@ export function invNeeds(deps, actor, projectId) {
     buyer = holds("PROCIC");
   const s = store(deps, actor),
     awaited = noPoNeeds({ deps, actor, s, projectId });
+  awaited.push(...waitingSlips(deps, actor, s, projectId, holds("PM")));
   if (!keeper && !buyer) return awaited;
   const data = projectData(deps, actor, s, projectId, ""),
     { g } = data,

@@ -80,13 +80,16 @@ test("Material weights tie to approved loads, issue item and plant, day rollup a
       .reduce((n, r) => n + r.quantityMilli, 0),
     cement.issuedMilli,
   );
+  // The bulk cement that the store gave to the plant, 148.000 t in kg.
+  const days = await get(
+    "rmc/consumption?projectId=NH44-B&by=day&from=2026-12-01&to=2026-12-17",
+  );
+  assert.equal(days.total, 17);
   assert.equal(
-    (
-      await get(
-        "rmc/consumption?projectId=NH44-B&by=day&from=2026-12-01&to=2026-12-17",
-      )
-    ).total,
-    0,
+    days.rows
+      .flatMap((r) => r.lines)
+      .reduce((n, l) => n + (l.issuedMilli ?? 0), 0),
+    148000000,
   );
 });
 test("Scoped plant reads validate access, calendar dates, grouping, IDs and filters", async () => {

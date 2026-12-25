@@ -7,18 +7,27 @@ import {
   exceptionType,
   grnEntity,
   grnType,
+  issueEntity,
+  issueType,
   openingType,
   reqType,
+  returnEntity,
+  returnType,
 } from "../../../shared/stores.js";
 import { sendPaper } from "../core/documentFormats.js";
 import { grnFiles, grnResolver } from "./grns.js";
+import { issueFiles, issueResolver } from "./issues.js";
+import { returnFiles, returnResolver } from "./returns.js";
+import { listIssues } from "./issueRead.js";
 import { closeResolver } from "./noPo.js";
 import { openingResolver } from "./openingStock.js";
 import { requisitionResolver } from "./requisitions.js";
 import { invRoutes } from "./routes.js";
 import "./events.js";
 
-// Only posted issue lines appear here. The Stores entry workflow will own writes.
+// What a batching plant was given, for its consumption page. Kilograms, the way
+// it weighs: Stores keeps cement in tonnes. A cubic metre has no weight here.
+const kilograms = { t: 1000, mt: 1000 };
 export function plantIssues(g, plant, from, to) {
   const { s } = g;
   check(
@@ -26,27 +35,40 @@ export function plantIssues(g, plant, from, to) {
     422,
     "Choose a valid issue period",
   );
-  return s.all(
-    `SELECT i.id, i.day, i.plant_id AS plantId, i.item_id AS itemId,
-    i.store_id AS storeId, i.batch_id AS batchId, i.unit, i.quantity_milli AS quantityMilli
+  return s
+    .all(
+      `SELECT i.id, i.day, i.plant_id AS plantId, i.item_id AS itemId,
+    i.store_id AS storeId, i.batch_id AS batchId, i.unit, i.quantity_milli-i.returned_milli AS quantityMilli,d.reference AS slip
     FROM inv_issues i
     JOIN mdm_items m ON m.company_id=i.company_id AND m.id=i.item_id
     JOIN proj_stores st ON st.company_id=i.company_id AND st.project_id=i.project_id AND st.id=i.store_id
+    LEFT JOIN inv_issue_slips d ON d.id=i.slip_id
     WHERE i.company_id=? AND i.project_id=? AND i.plant_id=? AND i.day BETWEEN ? AND ?
-    AND i.deleted_at IS NULL ORDER BY i.day,i.id`,
-    s.c,
-    plant.project_id,
-    plant.id,
-    from,
-    to,
-  );
+    AND (i.slip_id IS NULL OR d.state='POSTED') AND i.deleted_at IS NULL ORDER BY i.day,i.id`,
+      s.c,
+      plant.project_id,
+      plant.id,
+      from,
+      to,
+    )
+    .map((r) => {
+      const each = kilograms[r.unit.toLowerCase()];
+      return each
+        ? { ...r, unit: "kg", quantityMilli: r.quantityMilli * each }
+        : r;
+    });
 }
 // One receipt can ask for the check and then for the exception, so its
 // resolvers know each other.
 export function withInv(deps) {
   const out = {
     ...deps,
-    fileResolvers: { ...deps.fileResolvers, [grnEntity]: grnFiles(deps) },
+    fileResolvers: {
+      ...deps.fileResolvers,
+      [grnEntity]: grnFiles(deps),
+      [issueEntity]: issueFiles(deps),
+      [returnEntity]: returnFiles(deps),
+    },
     workflowResolvers: { ...deps.workflowResolvers },
   };
   Object.assign(out.workflowResolvers, {
@@ -55,6 +77,8 @@ export function withInv(deps) {
     [exceptionType]: grnResolver(out, exceptionType),
     [closeType]: closeResolver(out),
     [reqType]: requisitionResolver(out),
+    [issueType]: issueResolver(out),
+    [returnType]: returnResolver(out),
   });
   return out;
 }
@@ -99,7 +123,13 @@ export const inv = {
   ].map((t) => "inv_" + t),
   mount(api, deps) {
     api.get("/inv/issues", (req, res) => {
-      const { projectId, plantId, from, to } = req.query;
+      const { projectId, plantId, from, to, page } = req.query;
+      // The batching plant asks for its own lines of a period, the register of
+      // Stores for its pages.
+      if (!plantId || page)
+        return res
+          .set("Cache-Control", "no-store")
+          .json({ data: listIssues(deps, req.actor, req.query) });
       const g = access(deps, req.actor, "consumption", projectId);
       const plant = approved(g, "plants", plantId);
       res

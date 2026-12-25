@@ -53,8 +53,6 @@ const evening = moment("2026-12-18T10:50:00Z"),
   start = [14804571000, 80649000];
 const see = (id, who = "ramesh.p", deps = approval) =>
   oneGrn(deps, actor(who), id);
-// 34.000 m³ of M-sand in the yard, as on the evening of the walk.
-const thin = () => use(evening, yard, sand, 176000, "LVR-A.01");
 const reminders = (id, day) =>
   all(
     "SELECT u.login FROM inv_no_po_reminders r JOIN iam_users u ON u.id=r.user_id WHERE r.grn_id=? AND r.day=? ORDER BY u.login",
@@ -105,7 +103,6 @@ const entriesOf = (docNo) =>
   );
 test("the walk, figure by figure", () => {
   inside(() => {
-    thin();
     assert.deepEqual(stock(yard, sand)[0], 34000);
     const { id } = receive(evening, "naresh.p", {
       storeId: storeId(yard),
@@ -478,7 +475,7 @@ test("work and rate may be missing, and are given later", () => {
     );
     give("sunil.t", { rates: [{ lineId: line.id, ratePaise: 110000 }] });
     assert.deepEqual(cost()[1] - start[1], 11000000);
-    assert.deepEqual(stock(yard, sand), [310000, 11000000]);
+    assert.deepEqual(stock(yard, sand), [134000, 11000000]);
     give("ramesh.p", { work: [{ lineId: line.id, wbsCode: "LVR-A.01" }] });
     assert.deepEqual(cost()[1] - start[1], 11000000);
     assert.equal(see(id).noPo.where, "No PO yet");
