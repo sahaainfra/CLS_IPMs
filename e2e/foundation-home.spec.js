@@ -22,7 +22,7 @@ everySize("Personal home", async (page, w) => {
   await page.goto("/#/home");
   const tiles = page.locator(".homeStats");
   await expect(tiles.locator("strong")).toHaveText([
-    "3",
+    "4",
     "1",
     "0",
     // The orders and receipts of the running month.
@@ -61,10 +61,10 @@ everySize("Personal home", async (page, w) => {
     .locator("button")
     .first()
     .click();
-  await expect(page.locator(".workRow")).toHaveCount(2);
+  await expect(page.locator(".workRow")).toHaveCount(3);
   await page.goto("/#/home?project=LVR-A");
-  await expect(tiles.locator("strong")).toHaveText(["2", "0", "0", /^₹\d/]);
-  await expect(page.locator(".workRow")).toHaveCount(2);
+  await expect(tiles.locator("strong")).toHaveText(["3", "0", "0", /^₹\d/]);
+  await expect(page.locator(".workRow")).toHaveCount(3);
   await expect(
     page.locator(".workRow").filter({ hasText: "BUD-0011" }),
   ).toContainText("Project Director");

@@ -67,6 +67,9 @@ function MyDay({ data, t, go, route, actor, scope }) {
                 <section className="panel" key={title + (more?.link ?? "")}>
                   <div className="heading">
                     <h2>{t(title)}</h2>
+                    {!rows.length && !(title === "Photos" && queued.length) && (
+                      <span className="muted">{t("Nothing scheduled")}</span>
+                    )}
                     {more?.link ? (
                       <a href={"#" + more.link}>{more.count} ›</a>
                     ) : (
@@ -80,27 +83,23 @@ function MyDay({ data, t, go, route, actor, scope }) {
                       {t("Waiting to send")} · {queued.length}
                     </p>
                   )}
-                  {rows.length
-                    ? rows.map((r) => (
-                        <button
-                          key={r.id}
-                          className="workRow"
-                          onClick={() => {
-                            if (r.link?.startsWith("/")) location.hash = r.link;
-                          }}
-                        >
-                          <span>
-                            <b>{r.title}</b>
-                            <span className="muted">
-                              {r.project} · {r.detail}
-                            </span>
-                          </span>
-                          <span>›</span>
-                        </button>
-                      ))
-                    : !(title === "Photos" && queued.length) && (
-                        <p>{t("Nothing scheduled")}</p>
-                      )}
+                  {rows.map((r) => (
+                    <button
+                      key={r.id}
+                      className="workRow"
+                      onClick={() => {
+                        if (r.link?.startsWith("/")) location.hash = r.link;
+                      }}
+                    >
+                      <span>
+                        <b>{r.title}</b>
+                        <span className="muted">
+                          {r.project} · {r.detail}
+                        </span>
+                      </span>
+                      <span>›</span>
+                    </button>
+                  ))}
                 </section>
               ),
           )}
