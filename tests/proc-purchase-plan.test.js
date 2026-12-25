@@ -56,7 +56,7 @@ test("the demo plans show what their indents say", () => {
       l.indents.map((i) => i.reference).join(),
     ]);
   assert.deepEqual(states("PPL-0005"), [
-    ["Indented", "MR-0198"],
+    ["Ordered", "MR-0198"],
     ["Blocked", "MR-0203,MR-0204"],
     ["To indent", ""],
     ["To indent", ""],
