@@ -113,6 +113,8 @@ export const reportPermissions = {...planPermissions,...budgetPermissions,...set
   "pay-payslip":"ui.home.view",
   items: "mdm.item.create",
   purchase: "proc.order.create",
+  "proc-rfq":"proc.rfq.view",
+  "proc-comparison":"proc.cs.view",
   billing: "fin.invoice.create",
   finance: "fin.invoice.create",
 };
@@ -354,7 +356,7 @@ export function reports(deps, actor) {
       let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
-          (project || estimate?.single) && (planning?.single || bud?.single || estimate?.single || proj?.single || pay || ["plan-programme","plan-weekly"].includes(reportKey) || rowCount === 1),
+          (project || estimate?.single) && (planning?.single || bud?.single || estimate?.single || proj?.single || pay || ["plan-programme","plan-weekly","proc-comparison"].includes(reportKey) || rowCount === 1),
           422,
           "A single document needs one project and row",
         );
@@ -369,7 +371,7 @@ export function reports(deps, actor) {
       const chain = applyVersions(deps, actor, chains(db, companyId))[
         planning?planning.chain:fin?fin.chain:bud?bud.chain:proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":[...planningReports,"project-register", "sample", "proj-boq", "plan-programme","plan-weekly","plan-ppc"].includes(reportKey)
           ? "projects"
-          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey
+          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey.startsWith("proc-")?"purchase":reportKey
       ];
       check(chain, 422, "Unknown chain");
       const generatedAt = new Date(clock()).toISOString(),
@@ -409,6 +411,8 @@ export function reports(deps, actor) {
         }
         if(history) Object.assign(signOff[0],{name:history.generatedBy.name,at:new Date(history.generatedBy.at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}),source:"history"});
       }
+      if(history&&reportKey.startsWith("proc-"))
+        Object.assign(signOff[0],{name:history.generatedBy.name,designation:history.generatedBy.designation||chain.designations[0],at:new Date(history.generatedBy.at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}),source:"history"});
       if(itemReport)signOff[0].designation=chain.designations[0];
       if (pay && !pay.runId)
         for (const [i, entry] of signOff.entries()) {

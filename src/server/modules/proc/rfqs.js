@@ -1,6 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
-import { toPdf } from "../../../client/platform/print/toPdf.js";
 import {
   landedRate,
   quoteEnter,
@@ -11,20 +8,20 @@ import {
   threeVendorsAbovePaise,
 } from "../../../shared/procurement.js";
 import { can } from "../../platform/authz/index.js";
-import { reports } from "../core/reports.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { taxBook } from "../mdm/tax.js";
 import { store, today } from "../updates/store.js";
+import { paper } from "./print.js";
 import { chooseProject, nextNumber, procScope } from "./service.js";
 import { creditTerms, onHold, vendorRows } from "./vendors.js";
-const live = (g, table, column, id) =>
+export const live = (g, table, column, id) =>
   g.s.all(
     `SELECT * FROM ${table} WHERE company_id=? AND ${column}=? AND deleted_at IS NULL ORDER BY created_at,rowid`,
     g.s.c,
     id,
   );
-const indentLinesOf = (g, rfqLineId) =>
+export const indentLinesOf = (g, rfqLineId) =>
   g.s.all(
     "SELECT l.*,i.reference FROM proc_indent_lines l JOIN proc_indents i ON i.id=l.indent_id WHERE l.company_id=? AND l.rfq_line_id=? AND l.deleted_at IS NULL ORDER BY i.reference,l.rowid",
     g.s.c,
@@ -70,6 +67,16 @@ const freeLines = (g) =>
       const category = categoryOf(g, l);
       return { ...l, category, kind: kindOf(category) };
     });
+// The days of credit a vendor normally gives, or null while nobody has set them.
+export function usualCredit(g) {
+  const rows = vendorRows(g.s, today(g.deps)).filter(
+    (v) => v.creditDays !== null,
+  );
+  return (vendorId) => {
+    const days = rows.filter((v) => v.id === vendorId).map((v) => v.creditDays);
+    return days.length ? Math.max(...days) : null;
+  };
+}
 // What a new request can take: the lines, and the vendors of their categories.
 export function rfqStart(deps, actor, projectId) {
   check(actor?.userId, 401, "Sign in required");
@@ -439,7 +446,7 @@ export function oneRfq(deps, actor, id) {
         ),
       ]),
     ),
-    usual = vendorRows(s, today(deps)).filter((v) => v.creditDays !== null);
+    credit = usualCredit(g);
   return {
     ...summary(g, rfq),
     terms: rfq.terms,
@@ -447,9 +454,24 @@ export function oneRfq(deps, actor, id) {
     sentOn: rfq.sent_on,
     closedOn: rfq.closed_on,
     canSend: rfq.state === "DRAFT" && may(rfqCreate),
+    comparison: can(actor, "proc.cs.view", { projectId: g.projectId })
+      ? (s.one(
+          "SELECT id,reference FROM proc_comparisons WHERE company_id=? AND rfq_id=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1",
+          s.c,
+          rfq.id,
+        ) ?? null)
+      : null,
+    canCompare:
+      rfq.state === "CLOSED" &&
+      may("proc.cs.create") &&
+      !s.one(
+        "SELECT 1 FROM proc_comparisons WHERE company_id=? AND rfq_id=? AND deleted_at IS NULL AND state NOT IN ('REJECTED','WITHDRAWN')",
+        s.c,
+        rfq.id,
+      ),
     canClose: rfq.state === "SENT" && rows.length > 0 && may(rfqCreate),
     canQuote: rfq.state === "SENT" && may(quoteEnter),
-    canPrint: rfq.state !== "DRAFT" && may("proc.order.create"),
+    canPrint: rfq.state !== "DRAFT",
     canAttach: rfq.state !== "CLOSED" && may(rfqCreate),
     today: today(deps),
     gst: [...current.values()]
@@ -481,9 +503,7 @@ export function oneRfq(deps, actor, id) {
       quoted: rows.some((r) => r.q.vendor_id === v.vendor_id),
     })),
     quoteRows: rows.map(({ q, lines }) => {
-      const days = usual
-        .filter((v) => v.id === q.vendor_id)
-        .map((v) => v.creditDays);
+      const usual = credit(q.vendor_id);
       return {
         id: q.id,
         version: q.version,
@@ -492,7 +512,7 @@ export function oneRfq(deps, actor, id) {
         quotedOn: q.quoted_on,
         validTo: q.valid_to,
         creditDays: q.credit_days,
-        shorterCredit: days.length > 0 && q.credit_days < Math.max(...days),
+        shorterCredit: usual !== null && q.credit_days < usual,
         deliveryDays: q.delivery_days,
         note: q.note,
         lines: lines.map((l) => ({
@@ -522,29 +542,14 @@ export async function rfqPdf(deps, actor, id, vendorId) {
   );
   const vendor = g.s.find("mdm_catalog", vendorId),
     lines = live(g, "proc_rfq_lines", "rfq_id", rfq.id),
-    day = (v) => v.split("-").reverse().join("."),
-    fileName = ["purchase", today(deps).slice(0, 7), g.projectId].join("-");
-  const signed = reports(deps, actor).create(
-    {
-      reportKey: "purchase",
-      period: day(rfq.sent_on),
-      projectId: g.projectId,
-      fileName: fileName + ".pdf",
-      rowCount: lines.length,
-      filters: { rfqId: rfq.id, vendorId },
-    },
-    randomUUID(),
-  );
-  const doc = {
-    ...signed,
-    project: g.projectId,
+    day = (v) => v.split("-").reverse().join(".");
+  const bytes = await paper(g, {
+    reportKey: "proc-rfq",
+    period: day(rfq.sent_on),
+    filters: { rfqId: rfq.id, vendorId },
+    text: "Reply by " + day(rfq.closes_on),
     title: "Request for quotation · " + rfq.reference,
-    filters: "Reply by " + day(rfq.closes_on),
-    notes: [
-      "To " + vendor.name,
-      "Reply by " + day(rfq.closes_on),
-      rfq.terms,
-    ]
+    notes: ["To " + vendor.name, "Reply by " + day(rfq.closes_on), rfq.terms]
       .filter(Boolean)
       .join(" · "),
     totals: {},
@@ -570,23 +575,10 @@ export async function rfqPdf(deps, actor, id, vendorId) {
       }),
       unit: l.unit,
     })),
-  };
-  const fonts = await Promise.all(
-    [
-      import.meta
-        .resolve("@fontsource/noto-sans-telugu/files/noto-sans-telugu-latin-400-normal.woff"),
-      ...["telugu", "devanagari"].map(
-        (x) =>
-          new URL(
-            "../../../client/platform/print/fonts/" + x + ".ttf",
-            import.meta.url,
-          ),
-      ),
-    ].map((path) => readFile(new URL(path))),
-  );
+  });
   return {
     fileName: rfq.reference + "-" + vendor.code + ".pdf",
-    bytes: Buffer.from(await (await toPdf(doc, fonts)).arrayBuffer()),
+    bytes,
   };
 }
 // Papers of a request, and the paper a vendor's quotation came on.

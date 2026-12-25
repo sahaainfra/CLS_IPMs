@@ -93,6 +93,14 @@
   bottom: calc(var(--bottom) + 4px);
   z-index: 2;
 }
+.phoneAction:has(> .actionNote) {
+  flex-wrap: wrap;
+}
+.phoneAction > .actionNote {
+  flex: 1 0 100%;
+  font-size: var(--detail-size);
+  margin: 0;
+}
 .protocol .phoneAction button {
   margin: 0;
   flex: 1;

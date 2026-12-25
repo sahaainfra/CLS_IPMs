@@ -1,5 +1,7 @@
 import { lazy } from "react";
 import {
+  comparisonsPath,
+  comparisonView,
   homePath,
   homeView,
   openingFlag,
@@ -55,6 +57,14 @@ export const procPages = [
     flag: rfqFlag,
     icon: "folder",
     Page: lazy(() => import("./Rfqs")),
+  },
+  {
+    path: comparisonsPath,
+    label: "Comparative statements",
+    permission: comparisonView,
+    flag: rfqFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Comparisons")),
   },
   {
     path: openingPath,

@@ -247,3 +247,17 @@
   align-self: end;
   margin: 0;
 }
+.procPage .procQuotes > .finDimensions {
+  margin: 0;
+  padding-top: 0;
+}
+.procPage .procQuotes > .procGate {
+  margin: var(--panel-inset);
+}
+.procGrid :is(th, td) {
+  padding: 4px var(--panel-inset);
+  vertical-align: top;
+}
+.procGrid [data-chosen] {
+  background: var(--brand-primary-tint);
+}

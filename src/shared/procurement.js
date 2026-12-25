@@ -117,3 +117,7 @@ export const vendorStates = {
 export const rfqStates = { DRAFT: "Draft", SENT: "Sent", CLOSED: "Closed" };
 export const landedRate = (l) =>
   l.ratePaise + (l.freightPaise || 0) + (l.otherPaise || 0);
+// The comparative statement: which vendor, at what landed rate, and why.
+export const comparisonType = "PROC_COMPARISON",
+  comparisonView = "proc.cs.view",
+  comparisonCreate = "proc.cs.create";

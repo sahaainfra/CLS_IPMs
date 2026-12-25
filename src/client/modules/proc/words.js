@@ -36,6 +36,14 @@ const gateWords = [
     /^Waiting for a revision · Allowed once (.+) is approved \(waiting with (.*)\)$/,
     "బడ్జెట్ సవరణ కోసం వేచి ఉంది · $1 ఆమోదమైతే కొనవచ్చు ($2 వద్ద ఉంది)",
   ],
+  [
+    /^The order will need a budget revision: (.+) more than (.+) has$/,
+    "ఆర్డర్‌కు బడ్జెట్ సవరణ కావాలి: $2 కంటే $1 ఎక్కువ",
+  ],
+  [
+    /^The order will need (Rev \d+): (.+) more than (.+) has$/,
+    "ఆర్డర్‌కు $1 కావాలి: $3 కంటే $2 ఎక్కువ",
+  ],
 ];
 export const procText = (lang) => {
   const common = finText(lang);

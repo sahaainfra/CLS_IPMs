@@ -18,6 +18,10 @@ import {
   submitIndent,
 } from "../../src/server/modules/proc/indents.js";
 import {
+  createComparison,
+  submitComparison,
+} from "../../src/server/modules/proc/comparisons.js";
+import {
   addQuote,
   closeRfq,
   createRfq,
@@ -29,6 +33,7 @@ import {
 } from "../../src/server/modules/proc/vendors.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 import {
+  comparisonType,
   indentType,
   openingType,
   planType,
@@ -117,6 +122,27 @@ const plans = [
 // 20 bags are a tonne, so ₹309.00 a bag is ₹6,180.00 a tonne.
 const twoSteel = "Only two approved steel vendors",
   requests = [
+    // The aggregate of November, for the order of 2 December.
+    {
+      n: 27,
+      projectId: "LVR-A",
+      buyer: "sunil.t",
+      indent: "MR-0181",
+      sent: "2026-11-16",
+      closed: "2026-11-20",
+      days: 7,
+      reason: "Only one approved aggregate vendor",
+      quotes: [["SKA", 145000, 0, 45]],
+      statement: {
+        n: 16,
+        made: "2026-11-23",
+        approvals: [
+          ["rajesh.b", "2026-11-24T05:00:00Z"],
+          ["ramesh.p", "2026-11-24T10:00:00Z"],
+          ["lakshmi.v", "2026-11-25T06:00:00Z"],
+        ],
+      },
+    },
     {
       n: 31,
       projectId: "LVR-A",
@@ -130,6 +156,16 @@ const twoSteel = "Only two approved steel vendors",
         ["KCD", 30750, 450, 30],
         ["NCT", 31050, 0, 45],
       ],
+      statement: {
+        n: 18,
+        made: "2026-12-15",
+        approvals: [
+          ["rajesh.b", "2026-12-16T04:30:00Z"],
+          ["ramesh.p", "2026-12-16T06:00:00Z"],
+          ["lakshmi.v", "2026-12-16T08:00:00Z"],
+          ["mahesh.r", "2026-12-16T11:00:00Z"],
+        ],
+      },
     },
     {
       n: 32,
@@ -145,6 +181,15 @@ const twoSteel = "Only two approved steel vendors",
         ["DTT", 6990000, 0, 45],
         ["RSS", 7045000, 60000, 45],
       ],
+      statement: {
+        n: 19,
+        made: "2026-12-16",
+        approvals: [
+          ["rajesh.b", "2026-12-17T04:30:00Z"],
+          ["ramesh.p", "2026-12-17T06:30:00Z"],
+          ["lakshmi.v", "2026-12-17T09:00:00Z"],
+        ],
+      },
     },
     {
       n: 34,
@@ -160,6 +205,11 @@ const twoSteel = "Only two approved steel vendors",
         ["RSS", 6240000, 0, 45],
         ["DTT", 6190000, 135000, 45],
       ],
+      statement: {
+        n: 21,
+        made: "2026-12-16",
+        approvals: [["rajesh.b", "2026-12-17T05:00:00Z"]],
+      },
     },
   ];
 export function seedProcRows(db, config = loadConfig(process.env)) {
@@ -328,6 +378,31 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
           "demo-" + indent.reference + time,
         );
       };
+      at = "2026-11-12T06:00:00Z";
+      number("MR", 181);
+      const stone = createIndent(
+        deps,
+        person("kiran.j"),
+        {
+          projectId: "LVR-A",
+          needBy: "2026-12-05",
+          purpose: "Slabs of December",
+          lines: [
+            {
+              wbsCode: "LVR-A.01",
+              itemCode: s.one(
+                "SELECT code FROM mdm_items WHERE company_id=? AND project_id='LVR-A' AND name='20 mm aggregate' AND in_use=1",
+                s.c,
+              ).code,
+              quantityMilli: 1120000,
+            },
+          ],
+        },
+        "demo-MR-181",
+      );
+      send(stone, "kiran.j", "2026-11-12T06:05:00Z");
+      decide(stone, "ramesh.p", "2026-11-13T05:00:00Z");
+      decide(stone, "lakshmi.v", "2026-11-14T05:00:00Z");
       const cement = raise(
         198,
         "2026-12-11T06:00:00Z",
@@ -440,6 +515,42 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
           });
         closeRfq(deps, buyer, rfq.id);
       }
+    for (const { statement: c, n, ...r } of requests) {
+      const reference = "CS-" + String(c.n).padStart(4, "0"),
+        buyer = person(r.buyer),
+        key = "demo-" + reference;
+      if (
+        s.one(
+          "SELECT 1 FROM proc_comparisons WHERE company_id=? AND reference=?",
+          s.c,
+          reference,
+        )
+      )
+        continue;
+      at = c.made + "T09:00:00Z";
+      number("CS", c.n);
+      const { id } = createComparison(
+        deps,
+        buyer,
+        "RFQ-" + String(n).padStart(4, "0"),
+        key,
+      );
+      submitComparison(deps, buyer, id, key + "-submit");
+      for (const [who, time] of c.approvals) {
+        at = time;
+        const { taskId } = f.protocol(person(who), {
+          docType: comparisonType,
+          docId: id,
+        });
+        f.transition(
+          person(who),
+          taskId,
+          "act",
+          { action: "approve" },
+          key + "-" + who,
+        );
+      }
+    }
     return count() - before;
   });
 }

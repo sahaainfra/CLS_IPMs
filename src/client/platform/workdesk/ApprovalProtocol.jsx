@@ -53,6 +53,8 @@ export function ApprovalProtocol({
   approveLabel = undefined,
   returnLabel = undefined,
   returnEvidence = undefined,
+  // What is decided, in one line above the buttons of a phone.
+  summary = undefined,
   // A module that asks the maker for corrections or a reason opens its own form.
   maker: ownActions = undefined,
 }) {
@@ -347,7 +349,7 @@ export function ApprovalProtocol({
           </div>
         ))}
       </div>
-      <PhoneActionBar>{buttons}</PhoneActionBar>
+      <PhoneActionBar note={summary}>{buttons}</PhoneActionBar>
       <dialog ref={dialog} aria-label={returnLabel || t("return")}>
         <form
           onSubmit={(e) => {

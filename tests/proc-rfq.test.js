@@ -87,7 +87,7 @@ test("the demo requests have their rates, the lowest and the shorter credit", ()
   ]);
   assert.deepEqual(
     listRfqs(deps, actor("rajesh.b"), {}).rows.map((r) => r.reference),
-    ["RFQ-0034", "RFQ-0032", "RFQ-0031"],
+    ["RFQ-0034", "RFQ-0032", "RFQ-0031", "RFQ-0027"],
   );
   assert.equal(listRfqs(deps, buyer, { status: "SENT" }).rows.length, 0);
   assert.equal(

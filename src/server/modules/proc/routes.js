@@ -1,4 +1,6 @@
 import {
+  comparisonCreate,
+  comparisonView,
   homeView,
   openingRight,
   orderView,
@@ -40,6 +42,14 @@ import {
   rfqStart,
   sendRfq,
 } from "./rfqs.js";
+import {
+  chooseVendors,
+  comparisonPdf,
+  createComparison,
+  listComparisons,
+  oneComparison,
+  submitComparison,
+} from "./comparisons.js";
 import { saveVendorList, vendorList } from "./vendors.js";
 import { importOpening, listOpening } from "./openingOrders.js";
 // Method, path, the right the service checks, and the answer. A POST that
@@ -227,5 +237,43 @@ export const procRoutes = [
     "/proc/rfqs/:id/close",
     rfqCreate,
     (deps, req) => closeRfq(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/proc/rfqs/:id/comparison",
+    comparisonCreate,
+    (deps, req, key) => createComparison(deps, req.actor, req.params.id, key),
+    201,
+  ],
+  [
+    "get",
+    "/proc/comparisons",
+    comparisonView,
+    (deps, req) => listComparisons(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/proc/comparisons/:id",
+    comparisonView,
+    (deps, req) => oneComparison(deps, req.actor, req.params.id),
+  ],
+  [
+    "patch",
+    "/proc/comparisons/:id",
+    comparisonCreate,
+    (deps, req) => chooseVendors(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "post",
+    "/proc/comparisons/:id/submit",
+    comparisonCreate,
+    (deps, req, key) => submitComparison(deps, req.actor, req.params.id, key),
+    202,
+  ],
+  [
+    "get",
+    "/proc/comparisons/:id/pdf",
+    comparisonView,
+    async (deps, req) => comparisonPdf(deps, req.actor, req.params.id),
   ],
 ];
