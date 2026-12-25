@@ -26,6 +26,7 @@ export const ctr = {
     "subcontractors",
     "subcontractor_docs",
     "subcontractor_requests",
+    "sub_ratings",
     "work_orders",
     "work_order_items",
     "wo_free_issue",

@@ -53,3 +53,35 @@ test("project boundaries and cost redaction", async () => {
     await login("kavitha.n")
   )(path, "GET", undefined, 403);
 });
+test("monthly ratings preserve weighted evidence and require correction reasons", async () => {
+  const call = await login("anil.m"),
+    url = "ctr/sub-ratings/run";
+  const payload = {
+    projectId: "LVR-A",
+    period: "2026-11",
+    entries: [
+      {
+        subcontractorId: id,
+        progress: 80,
+        quality: 100,
+        safety: 95,
+        compliance: 100,
+      },
+    ],
+  };
+  await call(url, "POST", payload, 422);
+  await call(url, "POST", { ...payload, reason: "Updated inspection" }, 201);
+  const { rows } = await call(
+    "ctr/sub-ratings?projectId=LVR-A&subcontractorId=" + id,
+  );
+  assert.deepEqual(
+    rows.map((r) => [r.run, r.score, r.band]),
+    [
+      [2, 91, "A"],
+      [1, 83.05, "B"],
+    ],
+  );
+  await (
+    await login("kiran.j")
+  )(url, "POST", payload, 403);
+});

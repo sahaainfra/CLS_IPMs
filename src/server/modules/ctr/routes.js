@@ -1,3 +1,4 @@
+import { ratings, runRatings, runRight } from "./ratings.js";
 import { dashboard, compare } from "./dashboard.js";
 import { check } from "../eng/validators.js";
 import { reportPaper } from "../core/reportPaper.js";
@@ -21,6 +22,19 @@ import { registerRight } from "../../../shared/registration.js";
 import { start, edit, submit, detail, checkDuplicate } from "./registration.js";
 import { selection } from "./registrationLife.js";
 export const ctrRoutes = [
+  [
+    "get",
+    "/ctr/sub-ratings",
+    subcontractorView,
+    (d, r) => ratings(d, r.actor, r.query),
+  ],
+  [
+    "post",
+    "/ctr/sub-ratings/run",
+    runRight,
+    (d, r) => runRatings(d, r.actor, r.body),
+    201,
+  ],
   [
     "get",
     "/ctr/subcontractors/compare",

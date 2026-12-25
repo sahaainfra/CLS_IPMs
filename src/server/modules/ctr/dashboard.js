@@ -11,7 +11,7 @@ import { projectData } from "./home.js";
 import { budgetComparison, asked } from "./budgetComparison.js";
 import { listSubcontractors } from "./subcontractors.js";
 
-export const dashboardFlag = "ff.ctr.p1704";
+import { dashboardFlag, history } from "./ratings.js";
 export function pace(certified, elapsed) {
   if (certified == null || elapsed == null) return "Unknown";
   return certified < elapsed - 10
@@ -130,6 +130,9 @@ function snapshot(deps, actor, id, projectId, required) {
   const orders = data.running.filter(own);
   const money = can(actor, moneyView, { projectId });
   const papers = data.all.filter(own);
+  const monthly = history(s, projectId, id)
+    .filter((r, i, a) => i === 0 || a[i - 1].period !== r.period)
+    .slice(0, 6);
   const summary = (d) => ({
     reference: d.reference,
     kind: d.kind,
@@ -142,6 +145,7 @@ function snapshot(deps, actor, id, projectId, required) {
       projectId,
       day,
       firm,
+      ratings: monthly,
       orders: orders.map((o) => progress(o, day, money)),
       balances: money ? balances(data, own, orders) : null,
       budget: can(actor, subHomeView, { projectId })
