@@ -54,7 +54,9 @@ everySize("Material reconciliation", async (page, w) => {
   if (w < 768) await page.keyboard.press("Escape");
   await expect(root).toContainText("2026-12-01");
   await root.getByText("By day", { exact: true }).click();
-  await expect(rows).toHaveCount(1);
+  // The plant poured on every day of the month up to the demo day.
+  await expect(rows).toHaveCount(18);
+  await expect(rows.first()).toContainText("2026-12-18");
   await rows.first().click();
   await expect(root.locator(".rmcDetail")).toContainText("+2.5%");
   await review(page, w, "095/day", ".rmcDetail");
