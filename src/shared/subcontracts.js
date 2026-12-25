@@ -1,12 +1,18 @@
 // Subcontracts: names and words that the server and the pages share.
 export const ctrFlag = "ff.ctr.p1701",
+  homeFlag = "ff.ctr.p1702",
   subHomeView = "ctr.subhome.view",
+  // The money of a subcontract paper. A Site Engineer reads quantities only.
+  moneyView = "ctr.statement.view",
+  budgetView = "bud.budget.view",
   subcontractorView = "ctr.subcontractor.view",
   workOrderView = "ctr.workorder.view",
   openingRight = "ctr.workorder.opening.import",
   optionsManage = "ctr.options.manage",
   taxManage = "ctr.tax.manage",
   settingsEdit = "ctr.subsettings.edit",
+  subHomePath = "/ctr/sub",
+  comparisonPath = "/ctr/sub/budget",
   openingPath = "/ctr/opening-work-orders",
   optionsPath = "/ctr/settings/options",
   openingMax = 500,
@@ -66,6 +72,30 @@ export const orderStates = {
   CLOSED: "Closed",
   CANCELLED: "Cancelled",
 };
+// The budget comparison: its ways to add up, and the words of a line. The last
+// word is the most serious.
+export const comparisonWays = [
+    ["line", "By budget line"],
+    ["workorder", "By work order"],
+    ["subcontractor", "By subcontractor"],
+    ["wbs", "By WBS"],
+  ],
+  budgetWords = {
+    WITHIN: "Within budget",
+    CLOSE: "Close to budget",
+    OVER: "Over budget",
+    MISSING: "Not in the approved budget",
+  },
+  notPaidWord = "Not posted yet (Step 23)";
+export const subHomeChips = [
+  "All",
+  "Waiting with me",
+  "To sign",
+  "Disputed",
+  "On hold",
+  "Blocked",
+  "Over budget",
+];
 // The columns of the file, in the order of the template. The figures of the
 // whole work order may stand on its first row only.
 export const openingColumns = [
@@ -192,6 +222,7 @@ export const subSettings = [
   ],
   ["ctr.tax.gst_on_recoveries", "GST on recoveries", "SWITCH", 0, true],
   ["ctr.cess_pct", "Labour cess taken from a bill", "PERCENT", 100, true],
+  ["ctr.budget_warn_pct", "Close to budget from", "PERCENT", 9500],
   ["ctr.retention_pct", "Retention", "PERCENT", 500],
   [
     "ctr.advance_recovery_pct",

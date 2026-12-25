@@ -22,7 +22,7 @@ export async function reportPaper(deps, actor, data, q, short = data.key) {
         from || to
           ? [from, to].map((d) => (d ? fullDate(d) : "…")).join(" – ")
           : fullDate(data.asOf),
-      filters: { digest: data.digest, from, to, id, storeId },
+      filters: { digest: data.digest, from, to, id, storeId, ...data.filters },
       fileName: [data.logKey, data.asOf, project].join("-") + "." + format,
       rowCount: data.rows.length,
       ...data.single,

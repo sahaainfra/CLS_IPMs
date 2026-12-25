@@ -7,6 +7,7 @@ import { files } from "../core/files/service.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { orderView } from "../../../shared/procurement.js";
+import { ctrNeeds, workOrdersThisMonth } from "../ctr/home.js";
 import { invNeeds } from "../inv/home.js";
 import { procNeeds, spendThisMonth } from "../proc/home.js";
 
@@ -174,6 +175,7 @@ export function uiHome(deps) {
             for (const item of [
               ...procNeeds(deps, actor, code),
               ...invNeeds(deps, actor, code),
+              ...ctrNeeds(deps, actor, code),
             ])
               work.push({
                 ...item,
@@ -220,12 +222,11 @@ export function uiHome(deps) {
               a.id.localeCompare(b.id),
           );
           const { counts, byProject, byModule } = summarize(work);
-          // Work orders join in Step 17.
-          const spend = spendThisMonth(
-            deps,
-            actor,
-            projects.map((p) => p.code),
-          );
+          const codes = projects.map((p) => p.code),
+            spent = [spendThisMonth, workOrdersThisMonth]
+              .map((read) => read(deps, actor, codes))
+              .filter((n) => n !== null),
+            spend = spent.length ? spent.reduce((n, v) => n + v, 0) : null;
           const totals = {
             needsYou: counts.all - counts.done,
             lateItems: counts.late,
