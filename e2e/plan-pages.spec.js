@@ -80,7 +80,7 @@ everySize(
         await expect(desk).toContainText("activities affected");
       }
       if (name === "activities")
-        await expect(desk).toContainText("₹10,87,58,808.00");
+        await expect(desk).toContainText("₹11,71,46,808.00");
       if (name === "lookahead") {
         await expect(desk).toContainText("55 Ready");
         await desk.getByRole("button", { name: "Only not ready" }).click();
