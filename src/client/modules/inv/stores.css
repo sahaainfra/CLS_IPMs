@@ -708,3 +708,102 @@
     justify-self: start;
   }
 }
+/* Stock ageing and value reductions. */
+.storesAges {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  margin: 0 0 var(--section-gap);
+}
+.storesAges li {
+  align-items: center;
+  column-gap: var(--section-gap);
+  display: grid;
+  grid-template-columns: 96px minmax(24px, 1fr) auto;
+}
+.storesAgeBar {
+  background: var(--bg-hover);
+  border-radius: 4px;
+  display: block;
+  height: 8px;
+}
+.storesAgeBar > span {
+  background: var(--brand-primary);
+  border-radius: 4px;
+  display: block;
+  height: 100%;
+}
+.storesAges b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.storesAges small {
+  color: var(--muted);
+}
+@media (max-width: 767px) {
+  .storesAges small {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .storesAges li {
+    grid-template-columns: 130px minmax(0, 240px) 120px minmax(0, 1fr);
+  }
+}
+.storesTotals {
+  display: flex;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+  gap: 4px 20px;
+  margin: var(--section-gap) 0;
+}
+.storesRules .heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+.storesRules ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.storesRules li {
+  border-top: 1px solid var(--edge);
+  padding-block: 6px;
+}
+.storesRules li > :is(b, small) {
+  display: block;
+}
+.storesRules :is(small, p) {
+  color: var(--muted);
+}
+.storesRules p {
+  margin: 4px 0 0;
+}
+.storesDo {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.storesTwos {
+  align-items: end;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.frame .storesTwos input {
+  min-width: 0;
+  width: 100%;
+}
+.storesDo:empty {
+  display: none;
+}
+.storesDo > b {
+  grid-column: 1 / -1;
+}
+.frame .content .storesDo button {
+  height: auto;
+  line-height: 1.15;
+  min-width: 0;
+  white-space: normal;
+}

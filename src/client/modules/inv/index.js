@@ -1,6 +1,9 @@
 import { lazy } from "react";
 import {
   adjustmentsPath,
+  ageingFlag,
+  ageingPath,
+  ageingView,
   bySitePath,
   countFlag,
   countsPath,
@@ -16,6 +19,7 @@ import {
   openingPath,
   openingRight,
   receiptsPath,
+  reductionsPath,
   reorderPath,
   reqFlag,
   requisitionsPath,
@@ -114,6 +118,22 @@ export const invPages = [
     flag: countFlag,
     icon: "folder",
     Page: lazy(() => import("./Adjustment")),
+  },
+  {
+    path: ageingPath,
+    label: "Stock ageing",
+    permission: ageingView,
+    flag: ageingFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Ageing")),
+  },
+  {
+    path: reductionsPath,
+    label: "Value reductions",
+    permission: ageingView,
+    flag: ageingFlag,
+    icon: "folder",
+    Page: lazy(() => import("./ValueReductions")),
   },
   {
     path: bySitePath,

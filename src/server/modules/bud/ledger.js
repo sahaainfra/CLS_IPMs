@@ -50,7 +50,9 @@ function costCodes(g) {
 const released = "RELEASED",
   // The provisional value of material whose order came later is taken out again.
   replaced = "REPLACED",
-  noCost = [released, replaced];
+  noCost = [released, replaced],
+  // Slow stock lost this much of its value. Its cost stays what it was.
+  reduced = "REDUCTION";
 export function entries(g) {
   let rows = list(g, "bud_cost_entries");
   if (rows.some((r) => r.line_ref)) {
@@ -91,6 +93,10 @@ function figures(lines, rows) {
       rows.filter((r) => r.kind === "ACTUAL"),
       "open",
     ),
+    reduction = sum(
+      rows.filter((r) => r.kind === reduced),
+      "amount_paise",
+    ),
     used = committed + actual,
     balance = budget - used;
   return {
@@ -109,6 +115,7 @@ function figures(lines, rows) {
     level: level(used, budget),
     quantityMilli: sum(lines, "quantity_milli"),
     quantityLeft: sum(lines, "quantity_milli") - sum(rows, "openQty"),
+    ...(reduction && { stockReduction: reduction }),
   };
 }
 export function ledger(g, q = {}) {
@@ -734,6 +741,59 @@ function moveCost(p, actor, deps) {
       consumes: null,
     });
     raise(g);
+  }
+}
+// The value that Finance takes off slow stock, and the part that comes back when
+// the stock leaves. It stands on its own line: the gate does not count it.
+for (const name of [
+  "inv.value_reduction.posted",
+  "inv.value_reduction.released",
+]) {
+  eventTypes.define(name, { module: "inv", fields: ["projectId", "docNo"] });
+  on(name, bookReduction);
+}
+function bookReduction(p, actor, deps) {
+  const s = store(deps, actor),
+    g = { s, actor, deps, projectId: p.projectId };
+  check(
+    valid(p.projectId) &&
+      p.projectId !== "all" &&
+      valid(p.docNo) &&
+      can(actor, "ui.home.view", { projectId: p.projectId }),
+    403,
+    "Project denied",
+  );
+  for (const l of p.lines ?? []) {
+    const { eventId, wbsCode, costCode, amountPaise, item } = l;
+    check(
+      [eventId, wbsCode, costCode].every(valid) &&
+        Number.isSafeInteger(amountPaise),
+      422,
+      "Check cost event",
+    );
+    if (
+      s.one(
+        "SELECT 1 FROM bud_cost_entries WHERE company_id=? AND event_id=?",
+        s.c,
+        eventId,
+      )
+    )
+      continue;
+    s.save("bud_cost_entries", {
+      project_id: p.projectId,
+      wbs_code: wbsCode,
+      cost_code: costCode,
+      cost_head: availability(g, { wbsCode, costCode, item }).head || null,
+      item,
+      vendor: null,
+      doc_no: p.docNo,
+      line_ref: l.budgetLine ?? null,
+      quantity_milli: 0,
+      amount_paise: amountPaise,
+      kind: reduced,
+      event_id: eventId,
+      consumes: null,
+    });
   }
 }
 // An approved order took an indent, or part of it: that much of the indent's

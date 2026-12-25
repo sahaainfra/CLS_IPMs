@@ -33,7 +33,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.fin.p2307 | fin GST registrations |
 | ff.fin.p2302 | fin posting rules |
 | ff.proc.p1501 to p1505 | proc foundation and opening orders; plan and indents; vendors, RFQ and comparisons; orders; follow-up, rates and reports |
-| ff.inv.p1601 to p1607 | inv foundation and opening stock; goods receipts; requisitions; issues and returns; transfers and gate passes; stock, item card and reorder; counts, adjustments and scrap |
+| ff.inv.p1601 to p1608 | inv foundation and opening stock; goods receipts; requisitions; issues and returns; transfers and gate passes; stock, item card and reorder; counts, adjustments and scrap; ageing and value reductions |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |

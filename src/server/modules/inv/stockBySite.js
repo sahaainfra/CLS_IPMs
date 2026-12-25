@@ -263,7 +263,9 @@ function distance(from, to) {
 }
 // It looks into every store of the company by design: the other site may have
 // what this one needs. It tells the quantity and the rate, nothing else.
-export function findStock(deps, actor, { itemId, qty, toStoreId } = {}) {
+export function findStock(deps, actor, query = {}) {
+  if (query.fromStoreId) return findNeed(deps, actor, query);
+  const { itemId, qty, toStoreId } = query;
   check(actor?.userId, 401, "Sign in required");
   guard(deps, actor);
   const s = store(deps, actor),
@@ -325,6 +327,74 @@ export function findStock(deps, actor, { itemId, qty, toStoreId } = {}) {
     itemId: item.id,
     quantityMilli: milli,
     canRequest: can(actor, transferCreate, { projectId: to.project_id }),
+    rows,
+  };
+}
+// The other way round: who could use what lies in a store. A store needs an item
+// when its open requisitions and the use of the last days are more than its free
+// stock. The others are named too, for a call to the site.
+function findNeed(deps, actor, { itemId, fromStoreId }) {
+  check(actor?.userId, 401, "Sign in required");
+  guard(deps, actor);
+  const s = store(deps, actor),
+    from = s.find("inv_stores", String(fromStoreId)),
+    item = s.find("mdm_items", String(itemId ?? ""));
+  check(
+    from && item?.project_id === from.project_id,
+    422,
+    "Check store and item",
+  );
+  check(
+    [transferCreate, storesReport].some((right) =>
+      can(actor, right, { projectId: from.project_id }),
+    ),
+    403,
+    "Stores access denied",
+  );
+  const day = today(deps),
+    items = sameItems(s).groupOf(item.id) ?? [],
+    cell = stockCell(s, from.id, item.id, day),
+    here = { projectId: from.project_id, ...place(s, from.project_id) };
+  const rows = s
+    .all(
+      "SELECT id,name,project_id,kind FROM inv_stores WHERE company_id=? AND id<>? AND state='ACTIVE' AND deleted_at IS NULL ORDER BY project_id,code",
+      s.c,
+      from.id,
+    )
+    .filter((x) => (x.kind === "FUEL") === (from.kind === "FUEL"))
+    .map((x) => {
+      const same = items.find((i) => i.project_id === x.project_id),
+        { used, asked } = same
+          ? needOf(s, x.id, same.id, day)
+          : { used: 0, asked: 0 },
+        free = same ? freeStock(s, x.id, same.id, day).freeMilli : 0;
+      return {
+        far: distance(here, {
+          projectId: x.project_id,
+          ...place(s, x.project_id),
+        }),
+        storeId: x.id,
+        store: x.name,
+        project: x.project_id,
+        known: !!same,
+        freeMilli: free,
+        needMilli: Math.max(0, used + asked - free),
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.needMilli - a.needMilli ||
+        b.known - a.known ||
+        a.far[0] - b.far[0] ||
+        (a.far[1] === b.far[1] ? 0 : a.far[1] - b.far[1]),
+    )
+    .map(({ far: _, ...r }) => r);
+  return {
+    unit: items[0]?.unit ?? null,
+    fromStoreId: from.id,
+    itemId: item.id,
+    freeMilli: cell.freeMilli,
+    canRequest: can(actor, transferCreate, { projectId: from.project_id }),
     rows,
   };
 }

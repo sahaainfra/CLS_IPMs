@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
 import {
   adjustmentsPath,
+  ageingFlag,
   adjustType,
   countCreate,
   countFlag,
@@ -27,7 +28,8 @@ import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { offset, today } from "../updates/store.js";
 import { writeOffRest } from "./adjustments.js";
-import { averageRate } from "./posting.js";
+import { ageOf } from "./ageing.js";
+import { averageRate, stockOf } from "./posting.js";
 import { placeFacts, projectFacts } from "./reorder.js";
 import { quantity } from "./service.js";
 import { cardPlace } from "./stock.js";
@@ -40,6 +42,24 @@ const pages = {
   [transferType]: transfersPath,
   [adjustType]: adjustmentsPath,
 };
+// The band of the stock and its value after what Finance took off.
+function ageingIn(g, storeId, itemId, day) {
+  const { s, deps, actor, projectId } = g,
+    cell = stockOf(s, storeId, itemId);
+  if (
+    !cell?.quantity_milli ||
+    !isEnabled(deps.db, ageingFlag, deps.config.mode, s.c)
+  )
+    return null;
+  const r = ageOf(g, cell, day),
+    values = can(actor, storesReport, { projectId });
+  return {
+    band: r.band,
+    days: r.days,
+    reducedPaise: values ? r.reducedPaise : null,
+    currentPaise: values ? r.currentPaise : null,
+  };
+}
 // What the Storekeeper may ask to write off here, by its source.
 function writeOffs(g, storeId, itemId, day) {
   const { s, deps, actor, projectId } = g;
@@ -48,7 +68,11 @@ function writeOffs(g, storeId, itemId, day) {
     !can(actor, countCreate, { projectId })
   )
     return [];
+  const slow = ["SLOW", "NON_MOVING"].includes(
+    ageingIn(g, storeId, itemId, day)?.band,
+  );
   return Object.keys(writeOffSources)
+    .filter((source) => source !== "UNUSED" || slow)
     .map((source) => ({
       source,
       milli: writeOffRest(s, storeId, itemId, source, day),
@@ -151,6 +175,7 @@ export function itemCard(deps, actor, q = {}) {
     },
     days,
     values,
+    ageing: ageingIn(g, place.id, item.id, day),
     writeOff: writeOffs(g, place.id, item.id, day),
   };
 }

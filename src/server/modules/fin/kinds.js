@@ -3,6 +3,8 @@ import { authKey } from "../../platform/auth/index.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { commonKinds, only, state, text } from "../mdm/common.js";
+import { ageingSetting } from "../inv/ageingSettings.js";
+import { ageingKind } from "../../../shared/stores.js";
 import { usageOf, usageText } from "./usage.js";
 import {
   accountTypes,
@@ -246,6 +248,9 @@ export const kinds = {
           costCode: codeOf(s, "fin_cost_codes", r.cost_code_id),
           words: r.match_words,
           itemCategories: JSON.parse(r.item_categories),
+          ...(r.provision_account_id && {
+            provisionAccount: codeOf(s, "fin_accounts", r.provision_account_id),
+          }),
         }
       );
     },
@@ -257,6 +262,7 @@ export const kinds = {
         "costCode",
         "words",
         "itemCategories",
+        "provisionAccount",
       ]);
       const linked = v.itemCategories ?? [];
       check(
@@ -294,12 +300,21 @@ export const kinds = {
         422,
         "The stock account must be an asset",
       );
+      const provision =
+        v.provisionAccount &&
+        posting(s, v.provisionAccount, " for the value reduction");
+      check(
+        !provision || s.find("fin_accounts", provision).kind === "ASSET",
+        422,
+        "The provision account stands with the stock accounts",
+      );
       s.save(
         "fin_category_mappings",
         {
           category,
           name: text(v.name, 120),
           inventory_account_id: stock || null,
+          provision_account_id: provision || null,
           expense_account_id: posting(s, v.expenseAccount, "", true),
           cost_code_id: code.id,
           match_words: v.words ? text(v.words, 200).toLowerCase() : "",
@@ -309,6 +324,7 @@ export const kinds = {
       );
     },
   },
+  [ageingKind]: ageingSetting,
   BANK_ACCOUNT: {
     flag: "ff.fin.p2304",
     right: "fin.bank.manage",

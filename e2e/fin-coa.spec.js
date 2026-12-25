@@ -17,8 +17,8 @@ everySize(
     };
     await open("chart-of-accounts");
     await expect(m.locator(".treeTop")).toHaveCount(5);
-    // 87 accounts and 560007. A second width also sees the account imported below.
-    expect(await m.locator(".treeRow").count()).toBeGreaterThanOrEqual(88);
+    // 88 accounts and 560007. A second width also sees the account imported below.
+    expect(await m.locator(".treeRow").count()).toBeGreaterThanOrEqual(89);
     await m.getByRole("searchbox").fill("materials consumed");
     await expect(m.locator(".treeRow")).toHaveCount(1);
     await expect(m.locator(".treeRow [data-rule=MANDATORY]")).toHaveText([

@@ -3,13 +3,13 @@ import { workflow } from "../../platform/workflow/service.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import {
   acknowledgeHours,
+  ageingFlag,
   ageingPath,
   ageingView,
   adjustmentsPath,
   countsPath,
   homeChips,
   homePath,
-  idleDays,
   issueFlag,
   issuesPath,
   openingFlag as flag,
@@ -18,7 +18,6 @@ import {
   receiptsPath,
   reorderPath,
   requisitionsPath,
-  slowDays,
   stockFlag,
   storesHome,
   storesReport,
@@ -30,6 +29,7 @@ import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { offset, store, today } from "../updates/store.js";
 import { incoming, levels, moving } from "./coming.js";
+import { ageingNeeds, agedStock } from "./ageing.js";
 import { latePasses } from "./gatePasses.js";
 import { noPoNeeds } from "./reminders.js";
 import { draftNeeds, runningOut } from "./reorder.js";
@@ -50,30 +50,13 @@ const link = (g, path, id = "") =>
   path + "?" + new URLSearchParams({ project: g.projectId, ...(id && { id }) });
 const dayOf = (instant) =>
   new Date(Date.parse(instant) + 19800000).toISOString().slice(0, 10);
-// Stock that has not moved for a long time. What was counted before the ERP
-// brings the day it last moved.
-function ageing(g) {
-  const day = today(g.deps);
-  return read(
-    g,
-    `SELECT k.id,k.store_id,k.value_paise,
-     (SELECT max(m.moved_on) FROM inv_stock_moves m WHERE m.company_id=k.company_id AND m.store_id=k.store_id AND m.item_id=k.item_id AND m.doc_type<>'${openingType}') AS moved,
-     (SELECT coalesce(l.last_moved_on,o.as_of)||'|'||l.reduction_paise FROM inv_opening_lines l JOIN inv_opening_stock o ON o.id=l.opening_id
-      WHERE l.store_id=k.store_id AND l.item_id=k.item_id AND l.deleted_at IS NULL AND o.state='APPROVED') AS opened
-     FROM inv_stock k WHERE k.company_id=? AND k.project_id=? AND k.quantity_milli>0 AND k.deleted_at IS NULL`,
-  )
-    .filter((r) => !g.storeId || r.store_id === g.storeId)
-    .map((r) => {
-      const [last, reduced] = r.opened?.split("|") ?? [];
-      return {
-        value: r.value_paise,
-        // Finance's reduction holds while the item stays where it was.
-        after: r.value_paise - (r.moved ? 0 : Number(reduced ?? 0)),
-        days: apart(r.moved ?? last ?? day, day),
-      };
-    })
-    .filter((r) => r.days >= slowDays);
-}
+// Slow and non-moving stock, at cost and after what Finance took off.
+const ageing = (g) =>
+  isEnabled(g.deps.db, ageingFlag, g.deps.config.mode, g.s.c)
+    ? agedStock(g, g.storeId)
+        .filter((r) => ["SLOW", "NON_MOVING"].includes(r.band))
+        .map((r) => ({ value: r.costPaise, after: r.currentPaise }))
+    : [];
 const kinds = {
   RECEIPT: {
     type: "INV_GRN",
@@ -547,7 +530,7 @@ export function invHome(
               "slow",
               ageingView,
               "Slow and non-moving",
-              `Items without a movement for ${slowDays} days or more. Non-moving from ${idleDays} days`,
+              "Items without an issue or a transfer out for a long time, by the stock ageing rules",
               "All",
               (x) => x.slow.length,
               ageingPath,
@@ -630,6 +613,16 @@ export function invNeeds(deps, actor, projectId) {
       kind: "task",
       due: pass.since,
       updatedAt: pass.since,
+    });
+  for (const { id, ...need } of ageingNeeds({ deps, actor, s, projectId }))
+    awaited.push({
+      ...need,
+      id: "inv-ageing:" + id,
+      project: projectId,
+      module: "inv",
+      kind: "task",
+      due: null,
+      updatedAt: need.since,
     });
   for (const { id, ...need } of scrapNeeds({ deps, actor, s, projectId }))
     awaited.push({

@@ -2,6 +2,7 @@ import { damagedBin } from "../../../shared/stores.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { quantity } from "./service.js";
+import { releaseReduction } from "./reductionBook.js";
 import { take } from "./uses.js";
 // The only code that writes inv_stock and inv_stock_moves. Stock is valued at
 // the weighted average of each store and item. A posted move is never changed:
@@ -91,6 +92,10 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
             have,
           )
         : [];
+    const releasedPaise =
+      out && !bin
+        ? releaseReduction(g, { docType, docId, docNo }, l, out, have, movedOn)
+        : 0;
     // The last issue takes what is left, so no paise stay without stock.
     const value = l.inMilli
         ? l.valuePaise
@@ -141,7 +146,13 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
       budget_line_id: l.budgetLineId ?? null,
       cost_code: l.costCode ?? null,
     });
-    return { lineId: l.lineId, valuePaise: value, ratePaise: rate_paise, uses };
+    return {
+      lineId: l.lineId,
+      valuePaise: value,
+      ratePaise: rate_paise,
+      releasedPaise,
+      uses,
+    };
   });
 }
 const nextSeq = (s, storeId, itemId) =>

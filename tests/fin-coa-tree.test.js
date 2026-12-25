@@ -20,7 +20,7 @@ test("the tree has five groups, their Schedule III groups and 87 accounts", asyn
     at("GROUP").map((r) => r.code),
     ["1", "2", "3", "4", "5"],
   );
-  assert.deepEqual(counts, { groups: 5, accounts: 87, waiting: 1 });
+  assert.deepEqual(counts, { groups: 5, accounts: 88, waiting: 1 });
   const schedule = new Set(at("SCHEDULE").map((r) => r.code));
   assert.ok(at("ACCOUNT").every((r) => schedule.has(r.parent)));
   assert.ok(at("SCHEDULE").every((r) => r.code.startsWith(r.parent)));
