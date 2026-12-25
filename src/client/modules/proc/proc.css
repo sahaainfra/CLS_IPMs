@@ -184,7 +184,8 @@
   width: 100%;
 }
 .frame .content .procPage .procTree button[aria-current] {
-  background: var(--brand-primary-tint);
+  background: var(--brand-primary-tint) padding-box;
+  border-block: 2px solid transparent;
   font-weight: 600;
 }
 .procPick {

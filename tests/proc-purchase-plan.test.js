@@ -73,6 +73,24 @@ test("the demo plans show what their indents say", () => {
   assert.equal(membrane.revision.reasonType, "NEW_ITEM");
   assert.ok(membrane.revision.canAmend);
 });
+test("the material plan of Planning says how far buying is", async () => {
+  const mahesh = await login("mahesh.r"),
+    buying = async (month) =>
+      (
+        await mahesh("plan/material-plan?projectId=" + lake + "&month=" + month)
+      ).rows.map((r) => [r.item, r.buying]);
+  assert.deepEqual(await buying("2027-01"), [
+    ["Concrete M30 from own plant BP-1", null],
+    ["TMT Fe550D · Reinforcement", "Blocked"],
+    ["APP waterproofing membrane 4 mm", "Not in budget"],
+  ]);
+  db.exec("SAVEPOINT bought");
+  db.exec(
+    "UPDATE proc_purchase_plan_lines SET state='INDENTED' WHERE wbs_code='LVR-A.04.002'",
+  );
+  assert.equal((await buying("2027-01"))[1][1], "Indented");
+  db.exec("ROLLBACK TO bought; RELEASE bought");
+});
 test("before any indent the demo plans have order-by dates and gate words", () => {
   asideIndents(db);
   for (const projectId of [lake, bridge]) {

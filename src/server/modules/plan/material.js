@@ -5,6 +5,7 @@ import { workflow } from "../../platform/workflow/service.js";
 import { scope, rows } from "./service.js";
 import { can } from "../../platform/authz/index.js";
 import { store } from "../updates/store.js";
+import { planLineStates } from "../../../shared/procurement.js";
 const monthPattern = /^\d{4}-(0[1-9]|1[012])$/;
 const nextMonth = (m) =>
   new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 1)).toISOString().slice(0, 7);
@@ -385,6 +386,24 @@ export function loading(g, id, record = false) {
     })),
   };
 }
+// How far buying is with a material of a month, as its purchase plan has it.
+const buying = (g, month) => {
+  const lines = g.s.all(
+    `SELECT l.wbs_code,l.description,l.state FROM proc_purchase_plan_lines l JOIN proc_purchase_plans p ON p.id=l.plan_id
+     WHERE l.company_id=? AND l.project_id=? AND p.month=? AND l.deleted_at IS NULL AND p.deleted_at IS NULL AND p.state IN ('SUBMITTED','APPROVED')`,
+    g.s.c,
+    g.projectId,
+    month,
+  );
+  return (r) =>
+    planLineStates[
+      lines.find(
+        (l) =>
+          l.wbs_code === r.wbsCode &&
+          l.description.toLowerCase() === r.item.toLowerCase(),
+      )?.state
+    ] ?? null;
+};
 export function material(g, q, write = false) {
   const schedule = rows(g, "documents").find(
     (d) =>
@@ -401,6 +420,7 @@ export function material(g, q, write = false) {
   const data = loading(g, schedule.id, write && q.month);
   if (!q.month && !write) return data;
   check(monthPattern.test(q.month), 422, "Choose month");
+  const bought = buying(g, q.month);
   const list = data.rows.filter(
     (r) => r.month === q.month && r.kind === "Material",
   );
@@ -417,7 +437,7 @@ export function material(g, q, write = false) {
       },
       scheduleId: schedule.id,
       project: g.projectId,
-      rows: list,
+      rows: list.map((r) => ({ ...r, buying: bought(r) })),
       total: list.reduce((n, r) => n + r.amountPaise, 0),
       edit: can(g.actor, "plan.schedule.edit", { projectId: g.projectId }),
       plans: plans.map((p) => ({
