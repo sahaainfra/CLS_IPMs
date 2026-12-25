@@ -8,6 +8,10 @@ export function RevisionCompare({
   entityKey,
   revisions = undefined,
   language = "en",
+  // The words, the figures and the route of a module that has its own.
+  path = undefined,
+  name = undefined,
+  show = undefined,
 }) {
   const { data, error, reload } = useRevisionRead(
     revisions ? null : historyPath(entityType, entityKey),
@@ -22,26 +26,30 @@ export function RevisionCompare({
       key={rows.map((r) => r.id).join()}
       rows={rows}
       language={language}
+      {...{ path, name, show }}
     />
   );
 }
-function ComparePair({ rows, language }) {
+function ComparePair({ rows, language, path, name, show }) {
   const [a, setA] = useState(rows[0].parentRevisionId ?? rows[1].id),
     [b, setB] = useState(rows[0].id);
   const { data, error, reload } = useRevisionRead(
-    "revisions/compare?" + new URLSearchParams({ a, b }),
+    path
+      ? path(...[a, b].map((id) => rows.find((r) => r.id === id)))
+      : "revisions/compare?" + new URLSearchParams({ a, b }),
   );
   const t = words(language),
-    format = (value) => money(value, language);
+    label = name ?? t,
+    format = (value) => (show ? show("amount", value) : money(value, language));
   const fields = [
     ["oldAmount", "old"],
     ["newAmount", "new"],
     ["difference", "diff"],
   ];
-  function selector(name, id, change, other) {
+  function selector(title, id, change, other) {
     return (
       <label>
-        {t(name)}
+        {t(title)}
         <select value={id} onChange={(e) => change(Number(e.target.value))}>
           {rows.map((r) => (
             <option key={r.id} value={r.id} disabled={r.id === other}>
@@ -52,15 +60,16 @@ function ComparePair({ rows, language }) {
       </label>
     );
   }
-  function cell(line, field, label) {
+  function cell(line, field, title) {
     return (
-      <td key={field} data-label={t(label)}>
+      <td key={field} data-label={t(title)}>
         {field === "difference" && line[field] > 0 ? "+" : ""}
         {format(line[field])}
       </td>
     );
   }
-  function display(key, value) {
+  function display(key, value, line = undefined) {
+    if (show) return show(key, value, line);
     if (value == null) return "—";
     if (key === "amount") return format(value);
     return typeof value === "object" ? JSON.stringify(value) : String(value);
@@ -92,7 +101,7 @@ function ComparePair({ rows, language }) {
               <strong>{t("summary")}</strong>
               {data.summary.map((s) => (
                 <div key={s.key}>
-                  <span>{t(s.key)}</span>
+                  <span>{label(s.key)}</span>
                   <b>
                     {display(s.key, s.old)} → {display(s.key, s.new)}
                   </b>
@@ -129,8 +138,8 @@ function ComparePair({ rows, language }) {
                           )
                           .map((k) => (
                             <small key={k}>
-                              {t(k)} · {display(k, line.old[k])} →{" "}
-                              {display(k, line.new[k])}
+                              {label(k)} · {display(k, line.old[k], line.old)} →{" "}
+                              {display(k, line.new[k], line.new)}
                             </small>
                           ))}
                     </th>

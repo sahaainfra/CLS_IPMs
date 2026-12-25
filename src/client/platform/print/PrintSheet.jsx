@@ -5,7 +5,15 @@ import { paperFile, paperPages, saveBlob } from "./paperFiles";
 import { printText } from "../../../shared/i18n/locales/te/print.js";
 import "./paper.css";
 // Preview, copies, colour, download and share of one paper of the server.
-export function PrintSheet({ path, fileName, t: words, language, close }) {
+// `extra` is what else the paper is asked with, such as a revision.
+export function PrintSheet({
+  path,
+  fileName,
+  t: words,
+  language,
+  close,
+  extra = undefined,
+}) {
   const t = printText(language, words);
   const ref = useRef(null),
     [paper, show] = useState(null),
@@ -14,7 +22,7 @@ export function PrintSheet({ path, fileName, t: words, language, close }) {
     [error, fail] = useState(""),
     [busy, set] = useState(false),
     [attempt, again] = useState(0);
-  const query = { copies: copies?.join(","), mono };
+  const query = { ...extra, copies: copies?.join(","), mono };
   const asked = JSON.stringify([path, query, attempt]);
   useEffect(() => {
     ref.current.showModal();

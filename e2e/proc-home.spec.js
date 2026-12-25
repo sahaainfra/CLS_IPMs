@@ -28,17 +28,18 @@ everySize(
       "3",
       "3",
       "1",
-      "1",
+      // PO-0398 Rev 1 and HO-0021.
+      "2",
       w < 768 ? "₹60.59 L" : "₹60,59,200.00",
       "2",
       "3",
       "2",
     ]);
     await expect(chips).toHaveText([
-      "All 10",
+      "All 11",
       "Blocked 3",
       "Waiting with me 0",
-      "Waiting 4",
+      "Waiting 5",
       "Sent back 0",
       "Late 3",
     ]);

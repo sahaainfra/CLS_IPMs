@@ -3,6 +3,8 @@ import {
   comparisonView,
   homeView,
   openingRight,
+  orderAmend,
+  orderClose,
   orderCreate,
   orderView,
   indentCreate,
@@ -65,6 +67,14 @@ import {
   saveTerms,
   submitOrder,
 } from "./orders.js";
+import {
+  amendOrder,
+  compareOrder,
+  dropRevision,
+  endOrder,
+  orderEnding,
+  orderRevisions,
+} from "./orderRevisions.js";
 import { saveVendorList, vendorList } from "./vendors.js";
 import { importOpening, listOpening } from "./openingOrders.js";
 // Method, path, the right the service checks, and the answer. A POST that
@@ -342,7 +352,8 @@ export const procRoutes = [
     "patch",
     "/proc/orders/:id",
     orderCreate,
-    (deps, req) => changeOrder(deps, req.actor, req.params.id, req.body),
+    (deps, req, key) =>
+      changeOrder(deps, req.actor, req.params.id, req.body, key),
   ],
   [
     "post",
@@ -356,6 +367,54 @@ export const procRoutes = [
     "/proc/orders/:id/gate",
     orderView,
     (deps, req) => orderGate(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/proc/orders/:id/amend",
+    orderAmend,
+    (deps, req, key) =>
+      amendOrder(deps, req.actor, req.params.id, req.body, key),
+    201,
+  ],
+  [
+    "post",
+    "/proc/orders/:id/withdraw-revision",
+    orderView,
+    (deps, req, key) => dropRevision(deps, req.actor, req.params.id, key),
+  ],
+  [
+    "get",
+    "/proc/orders/:id/revisions",
+    orderView,
+    (deps, req) => orderRevisions(deps, req.actor, req.params.id),
+  ],
+  [
+    "get",
+    "/proc/orders/:id/compare",
+    orderView,
+    (deps, req) => compareOrder(deps, req.actor, req.params.id, req.query),
+  ],
+  [
+    "get",
+    "/proc/orders/:id/ending",
+    orderView,
+    (deps, req) => orderEnding(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/proc/orders/:id/short-close",
+    orderClose,
+    (deps, req, key) =>
+      endOrder(deps, req.actor, req.params.id, "CLOSE", req.body, key),
+    202,
+  ],
+  [
+    "post",
+    "/proc/orders/:id/cancel",
+    orderClose,
+    (deps, req, key) =>
+      endOrder(deps, req.actor, req.params.id, "CANCEL", req.body, key),
+    202,
   ],
   [
     "post",

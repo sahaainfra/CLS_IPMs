@@ -27,6 +27,8 @@ const labels = {
   RATE_CHANGE: ["Change a rate", "రేటు మార్చండి"],
   NEW_ITEM: ["Add a new item", "కొత్త అంశం"],
   QTY_CHANGE: ["Change a quantity", "పరిమాణం మార్చండి"],
+  DATE_CHANGE: ["Date change", "తేదీ మార్పు"],
+  TERMS_CHANGE: ["Terms change", "షరతుల మార్పు"],
   SCOPE_CHANGE: ["Scope change", "పని పరిధి మార్పు"],
   EOT: ["Extension of time", "గడువు పొడిగింపు"],
   RESEQUENCE: ["Re-sequencing", "క్రమం మార్చడం"],

@@ -165,6 +165,7 @@ test("seed refusal, audit and repeatability", (t) => {
     10 + // The switch of the signatures, two kept signatures and the seven that they placed
     77 + // Three purchase orders with their terms, deliveries, decisions, numbers and what they took
     38 + // A service order and a hire order with their decisions, numbers, plan line and commitment
+    23 + // The first approvals of three orders as Rev 0, two reasons, and Rev 1 of PO-0398 with its lines, decision and plan line
     570 + // Billing schedules, stage evidence, certified openings, cash and approval history
     11 + // Three recorded receipts, three activation links and five queued advance and recovery postings
     320 + // Contract setup, extensions register, site layers, approved partners and mapped lines

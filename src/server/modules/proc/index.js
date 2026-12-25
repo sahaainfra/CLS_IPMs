@@ -8,10 +8,12 @@ import {
   orderType,
   planType,
   releaseType,
+  revisionType,
 } from "../../../shared/procurement.js";
 import { openingResolver } from "./openingOrders.js";
 import { comparisonResolver } from "./comparisons.js";
 import { orderFiles, orderResolver } from "./orders.js";
+import { revisionOwner, revisionResolver } from "./orderRevisions.js";
 import { indentFiles, indentResolver } from "./indents.js";
 import { planResolver } from "./plans.js";
 import { quoteFiles, rfqFiles } from "./rfqs.js";
@@ -33,6 +35,11 @@ export const withProc = (deps) => ({
     [indentType]: indentResolver(deps),
     [orderType]: orderResolver(deps, orderType),
     [releaseType]: orderResolver(deps, releaseType),
+    [revisionType]: revisionResolver(deps),
+  },
+  revisionResolvers: {
+    ...deps.revisionResolvers,
+    [revisionType]: revisionOwner(deps),
   },
 });
 export const proc = {
@@ -55,6 +62,7 @@ export const proc = {
     "orders",
     "order_lines",
     "order_schedules",
+    "order_revisions",
     "followups",
     "term_templates",
   ].map((t) => "proc_" + t),

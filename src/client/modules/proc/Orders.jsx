@@ -7,6 +7,7 @@ import {
   ordersPath,
   orderTypes,
   priceBases,
+  revisionType,
 } from "../../../shared/procurement";
 import { machineTypes } from "../../../shared/machineTypes";
 import { cash } from "../../../shared/rupees";
@@ -18,6 +19,7 @@ import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { fullDate } from "../fin/words";
+import { AmendForm, OrderChanges, OrderRevisions } from "./OrderChanges";
 import { OrderForm } from "./OrderForm";
 import { WorkForm } from "./WorkForm";
 import { gateTone, ReviseBudget, Shell, tones, useSend } from "./parts";
@@ -282,7 +284,8 @@ function Order({ actor, route, go, scope, hasPath, t }) {
     String(version),
     true,
   );
-  const back = () => go(ordersPath, "All", "", scope, data && { q: data.type });
+  const history = route.q === "revisions",
+    back = () => go(ordersPath, "All", "", scope, data && { q: data.type });
   if (!data) return <Shell title={t("Orders")} {...{ back, error, t }} />;
   const reload = () => {
       edit(false);
@@ -297,6 +300,10 @@ function Order({ actor, route, go, scope, hasPath, t }) {
       >
         {t(label)}
       </button>
+    );
+  if (editing && data.change?.canEdit)
+    return (
+      <AmendForm {...{ data, t }} close={() => edit(false)} saved={reload} />
     );
   const work = ["HIRE", "SERVICE"].includes(data.type),
     Form = work ? WorkForm : OrderForm;
@@ -369,149 +376,219 @@ function Order({ actor, route, go, scope, hasPath, t }) {
       {printing && (
         <PrintSheet
           path={"proc/orders/" + data.id + "/pdf"}
+          extra={printing === true ? undefined : { revision: printing }}
           fileName={data.reference + ".pdf"}
           language={actor.language}
           close={() => print(false)}
           t={t}
         />
       )}
-      <Dimensions
-        t={t}
-        rows={[
-          [
-            "Vendor",
-            <>
-              <b>{data.vendor}</b>
-              <small>{data.gstin ?? t("No GSTIN")}</small>
-            </>,
-          ],
-          ["Place of supply", data.supplyState],
-          [
-            "Statement",
-            paper(comparisonsPath, data.comparison, data.comparison?.open),
-          ],
-          ["Reason", data.reason],
-          [
-            "Plant constraint",
-            data.constraint && (
-              <>
-                {data.constraint.title}
-                {data.constraint.cleared && (
-                  <span className="status Done">{t("Cleared")}</span>
-                )}
-              </>
-            ),
-          ],
-          [
-            "Payment term",
-            data.paymentTerm && (
-              <>
-                {data.paymentTerm.name}
-                {data.shorterCredit && (
-                  <span className="status Late">{t("Shorter credit")}</span>
-                )}
-              </>
-            ),
-          ],
-          ["Price basis", t(priceBases[data.priceBasis] ?? "")],
-          ["Delivery term", t(data.deliveryTerm ?? "")],
-          ["Order date", fullDate(data.orderedOn)],
-          ["Issued on", data.issuedOn && fullDate(data.issuedOn)],
-        ]}
+      <OrderChanges
+        {...{ data, reload, t }}
+        language={actor.language}
+        amended={() => {
+          refresh((n) => n + 1);
+          edit(true);
+        }}
       />
-      <Lines {...{ data, phone, paper, t }} />
-      <div className="procPair">
-        <section className="panel padBox procTotals">
-          <h2>{t("Value and GST")}</h2>
-          <dl>
-            {[
-              ["Taxable value", data.amountPaise],
-              ...(data.interState
-                ? [["IGST", data.igstPaise]]
-                : [
-                    ["CGST", data.cgstPaise],
-                    ["SGST", data.sgstPaise],
-                  ]),
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt>{t(label)}</dt>
-                <dd>{cash(value)}</dd>
-              </div>
-            ))}
-            <div>
-              <dt>
-                <b>{t("Total")}</b>
-              </dt>
-              <dd>
-                <b>{cash(data.totalPaise)}</b>
-              </dd>
-            </div>
-          </dl>
-          <small>
-            {data.tds && t("TDS") + ": " + data.tds + " · "}
-            {t("Rates of the tax master: confirm with tax adviser")}
-          </small>
-        </section>
-        {work ? <WorkTerms {...{ data, t }} /> : <Schedule {...{ data, t }} />}
-      </div>
-      {data.terms && (
-        <details className="panel padBox procTerms">
-          <summary>{t("Terms and conditions")}</summary>
-          <p>{data.terms}</p>
-          {data.canStandard && (
+      {data.type !== "OPENING" && data.sent && (
+        <div className="chips">
+          {["Order", "Revisions"].map((label, i) => (
             <button
-              type="button"
-              disabled={busy}
+              key={label}
+              aria-pressed={history === !!i}
+              className={history === !!i ? "active" : ""}
               onClick={() =>
-                send(
-                  "/terms",
-                  "PUT",
-                  { type: data.type, terms: data.terms },
-                  reload,
+                go(
+                  ordersPath,
+                  "All",
+                  data.id,
+                  scope,
+                  i ? { q: "revisions" } : {},
                 )
               }
             >
-              {t("Use as the standard terms")}
+              {t(label)}
             </button>
-          )}
-        </details>
+          ))}
+        </div>
       )}
-      <Gate {...{ data, go, t }} />
-      {/* The measured body of a tipper is proved with a photo. */}
-      {work && actor.permissions.includes("core.file.view") && (
-        <section className="panel padBox">
-          <h2>{t("Photos and papers")}</h2>
-          <RecordFiles
-            actor={actor}
-            entityType="proc_orders"
-            entityId={data.id}
-            projectId={data.project}
-            language={actor.language}
-            canAttach={data.canEdit}
+      {history && (
+        <OrderRevisions
+          {...{ data, version, print, t }}
+          language={actor.language}
+        />
+      )}
+      {!history && (
+        <>
+          <Dimensions
+            t={t}
+            rows={[
+              [
+                "Vendor",
+                <>
+                  <b>{data.vendor}</b>
+                  <small>{data.gstin ?? t("No GSTIN")}</small>
+                </>,
+              ],
+              ["Place of supply", data.supplyState],
+              [
+                "Statement",
+                paper(comparisonsPath, data.comparison, data.comparison?.open),
+              ],
+              ["Reason", data.reason],
+              [
+                "Plant constraint",
+                data.constraint && (
+                  <>
+                    {data.constraint.title}
+                    {data.constraint.cleared && (
+                      <span className="status Done">{t("Cleared")}</span>
+                    )}
+                  </>
+                ),
+              ],
+              [
+                "Payment term",
+                data.paymentTerm && (
+                  <>
+                    {data.paymentTerm.name}
+                    {data.shorterCredit && (
+                      <span className="status Late">{t("Shorter credit")}</span>
+                    )}
+                  </>
+                ),
+              ],
+              ["Price basis", t(priceBases[data.priceBasis] ?? "")],
+              ["Delivery term", t(data.deliveryTerm ?? "")],
+              ["Order date", fullDate(data.orderedOn)],
+              ["Issued on", data.issuedOn && fullDate(data.issuedOn)],
+            ]}
           />
-        </section>
+          <Lines {...{ data, phone, paper, t }} />
+          <div className="procPair">
+            <section className="panel padBox procTotals">
+              <h2>{t("Value and GST")}</h2>
+              <dl>
+                {[
+                  ["Taxable value", data.amountPaise],
+                  ...(data.interState
+                    ? [["IGST", data.igstPaise]]
+                    : [
+                        ["CGST", data.cgstPaise],
+                        ["SGST", data.sgstPaise],
+                      ]),
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{t(label)}</dt>
+                    <dd>{cash(value)}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt>
+                    <b>{t("Total")}</b>
+                  </dt>
+                  <dd>
+                    <b>{cash(data.totalPaise)}</b>
+                  </dd>
+                </div>
+              </dl>
+              <small>
+                {data.tds && t("TDS") + ": " + data.tds + " · "}
+                {t("Rates of the tax master: confirm with tax adviser")}
+              </small>
+            </section>
+            {work ? (
+              <WorkTerms {...{ data, t }} />
+            ) : (
+              <Schedule {...{ data, t }} />
+            )}
+          </div>
+          {data.terms && (
+            <details className="panel padBox procTerms">
+              <summary>{t("Terms and conditions")}</summary>
+              <p>{data.terms}</p>
+              {data.canStandard && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    send(
+                      "/terms",
+                      "PUT",
+                      { type: data.type, terms: data.terms },
+                      reload,
+                    )
+                  }
+                >
+                  {t("Use as the standard terms")}
+                </button>
+              )}
+            </details>
+          )}
+          <Gate {...{ data, go, t }} />
+          {/* The measured body of a tipper is proved with a photo. */}
+          {work && actor.permissions.includes("core.file.view") && (
+            <section className="panel padBox">
+              <h2>{t("Photos and papers")}</h2>
+              <RecordFiles
+                actor={actor}
+                entityType="proc_orders"
+                entityId={data.id}
+                projectId={data.project}
+                language={actor.language}
+                canAttach={data.canEdit}
+              />
+            </section>
+          )}
+          {(phone || change) && printButton && <div>{printButton}</div>}
+        </>
       )}
-      {(phone || change) && printButton && <div>{printButton}</div>}
-      {data.sent && (
+      {data.change?.sent && (
         <section className="panel padBox">
           <ApprovalProtocol
-            docType={data.route}
-            docId={data.id}
+            key={data.change.id}
+            docType={revisionType}
+            docId={data.change.id}
             language={actor.language}
             onChange={reload}
             summary={
               <>
-                <b>{cash(work ? data.amountPaise : data.totalPaise)}</b>
-                {data.type === "HIRE" && (
-                  <> · {t(hireBases[data.lines[0].work.basis].label)}</>
+                <b>
+                  {t(data.change.title)} · {cash(data.change.amountPaise)}
+                </b>
+                {data.change.gate.words && (
+                  <> · {t(gateWord(data.change.gate.words))}</>
                 )}
-                {data.gate.words && <> · {t(gateWord(data.gate.words))}</>}
               </>
             }
           />
         </section>
       )}
-      {phone && (change || primary) && (
+      {!history && (
+        <>
+          {data.sent && (
+            <section className="panel padBox">
+              <ApprovalProtocol
+                docType={data.route}
+                docId={data.id}
+                language={actor.language}
+                onChange={reload}
+                summary={
+                  <>
+                    <b>{cash(work ? data.amountPaise : data.totalPaise)}</b>
+                    {data.type === "HIRE" && (
+                      <> · {t(hireBases[data.lines[0].work.basis].label)}</>
+                    )}
+                    {data.gate.words && <> · {t(gateWord(data.gate.words))}</>}
+                  </>
+                }
+              />
+            </section>
+          )}
+        </>
+      )}
+      {phone && (change || primary) && !data.change?.canEdit && (
         <PhoneActionBar t={t}>
           {change}
           {primary}

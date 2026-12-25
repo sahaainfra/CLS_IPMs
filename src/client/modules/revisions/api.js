@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 export async function revisionRequest(path, body = undefined, key = undefined) {
   const res = await fetch(
-    "/api/v1/core/" + path,
+    // A path from the root is the route of a module.
+    "/api/v1" + (path.startsWith("/") ? path : "/core/" + path),
     body === undefined
       ? { cache: "no-store" }
       : {

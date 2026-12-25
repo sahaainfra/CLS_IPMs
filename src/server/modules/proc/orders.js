@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { emit } from "../../platform/events/index.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -17,6 +18,7 @@ import {
   orderView,
   priceBases,
   releaseType,
+  revisionType,
   vendorListEdit,
 } from "../../../shared/procurement.js";
 import { machineTypes } from "../../../shared/machineTypes.js";
@@ -38,6 +40,13 @@ import {
   workLines,
   workOf,
 } from "./hire.js";
+import {
+  changesOf,
+  changeRevision,
+  keepBaseline,
+  printedChange,
+  submitRevision,
+} from "./orderRevisions.js";
 import { longDay, paper } from "./print.js";
 import { freeLines, indentLinesOf, live, usualCredit } from "./rfqs.js";
 import {
@@ -51,14 +60,14 @@ import {
 import { vendorRows } from "./vendors.js";
 const editable = ["DRAFT", "RETURNED"],
   dead = "('REJECTED','WITHDRAWN','CANCELLED')";
-const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
+export const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
 const text = (v, max, word = "The text is too long") => {
   check(v == null || typeof v === "string", 422, word);
   const t = (v ?? "").trim();
   check(t.length <= max, 422, word);
   return t || null;
 };
-const positive = (v, word) => {
+export const positive = (v, word) => {
   check(Number.isSafeInteger(v) && v > 0, 422, word);
   return v;
 };
@@ -102,6 +111,8 @@ function taxer(g, vendor, day) {
     },
   };
 }
+export const taxerOf = (g, vendorId, day) =>
+  taxer(g, vendorOf(g, vendorId), day);
 // The GST of an offer that is not ordered yet. Null while no code is in force.
 export function offerGst(g, vendorId, code, taxable) {
   const vendor = vendorOf(g, vendorId),
@@ -114,7 +125,7 @@ export function offerGst(g, vendorId, code, taxable) {
   return cgst + sgst + igst;
 }
 // The refusals that no approval can lift.
-function vendorReady(g, vendorId) {
+export function vendorReady(g, vendorId) {
   const rows = vendorRows(g.s, today(g.deps)).filter((v) => v.id === vendorId),
     held = rows.find((v) => v.state === "ON_HOLD");
   check(!held, 422, "Vendor on hold: " + held?.hold);
@@ -124,7 +135,7 @@ function vendorReady(g, vendorId) {
     "Choose a vendor of the approved list",
   );
 }
-function itemReady(g, itemId) {
+export function itemReady(g, itemId) {
   const item = itemId && g.s.find("mdm_items", itemId);
   check(item, 422, "Choose an item of the Item Master");
   check(item.in_use, 422, item.code + " is not Active in the Item Master");
@@ -139,7 +150,8 @@ function termReady(g, id) {
 }
 // Days from the goods received do not fit every hire or service, so there the
 // term may stay open.
-const termOf = (g, type, id) => (type === "PO" || id ? termReady(g, id) : null);
+export const termOf = (g, type, id) =>
+  type === "PO" || id ? termReady(g, id) : null;
 const activeTerms = (g) =>
   g.s.all(
     "SELECT id,code,name,days,from_event FROM mdm_payment_terms WHERE company_id=? AND state='ACTIVE' AND deleted_at IS NULL ORDER BY days,code",
@@ -159,13 +171,14 @@ const template = (g, type) =>
     g.s.c,
     type,
   );
-const schedulesOf = (g, lineId) =>
+export const schedulesOf = (g, lineId) =>
   g.s.all(
     "SELECT * FROM proc_order_schedules WHERE company_id=? AND order_line_id=? AND deleted_at IS NULL ORDER BY due_on,rowid",
     g.s.c,
     lineId,
   );
-function saveSchedule(g, lineId, quantity, rows) {
+// The days in `past` stand in the order in force and may be over already.
+export function checkSchedule(g, quantity, rows, past = []) {
   check(
     Array.isArray(rows) && rows.length > 0 && rows.length <= 60,
     422,
@@ -174,7 +187,7 @@ function saveSchedule(g, lineId, quantity, rows) {
   for (const r of rows) {
     check(date(r?.dueOn), 422, "Choose the delivery date");
     check(
-      r.dueOn >= today(g.deps),
+      r.dueOn >= today(g.deps) || past.includes(r.dueOn),
       422,
       "A delivery date is before the order date",
     );
@@ -185,6 +198,9 @@ function saveSchedule(g, lineId, quantity, rows) {
     422,
     "The deliveries must add up to the quantity",
   );
+}
+function saveSchedule(g, lineId, quantity, rows) {
+  checkSchedule(g, quantity, rows);
   const old = schedulesOf(g, lineId);
   for (const [i, r] of rows.entries())
     g.s.save(
@@ -204,20 +220,24 @@ function saveSchedule(g, lineId, quantity, rows) {
 const oneDelivery = (g, day, quantityMilli) => [
   { dueOn: day > today(g.deps) ? day : today(g.deps), quantityMilli },
 ];
+// The value of a line without GST, with the charges beside its rate.
+export function extraTaxable(l) {
+  const product = l.quantity_milli * (l.rate_paise + l.freight_paise),
+    extra = extraOf(l);
+  check(
+    Number.isSafeInteger(product + extra * 1000),
+    422,
+    "The amount is outside the range",
+  );
+  return Math.round(product / 1000) + extra;
+}
 // Works out the value, the tax, the route and the budget's word of an order.
 function settle(g, id) {
   const order = g.s.find("proc_orders", id),
     lines = orderLines(g, id),
     { site, tax } = taxer(g, vendorOf(g, order.vendor_id), order.ordered_on);
   for (const l of lines) {
-    const product = l.quantity_milli * (l.rate_paise + l.freight_paise),
-      extra = extraOf(l);
-    check(
-      Number.isSafeInteger(product + extra * 1000),
-      422,
-      "The amount is outside the range",
-    );
-    const taxable_paise = Math.round(product / 1000) + extra,
+    const taxable_paise = extraTaxable(l),
       t = tax(l.gst_code, taxable_paise),
       next = {
         taxable_paise,
@@ -243,7 +263,7 @@ function settle(g, id) {
 }
 // Inside the vendor, the rate and the quantity of an approved statement the
 // order is only released. An order sent back keeps the longer way it had.
-function routeOf(g, order, lines) {
+export function routeOf(g, order, lines) {
   if (order.state === "RETURNED" && order.route === orderType) return orderType;
   if (!order.comparison_id) return orderType;
   const used = new Map();
@@ -412,9 +432,6 @@ export function createOrder(deps, actor, b, key) {
   return atomic(deps.db, () => {
     vendorReady(g, b.vendorId);
     const term = termOf(g, type, b.paymentTermId || termFor(g, b.vendorId)),
-      { codeOf } = taxer(g, vendorOf(g, b.vendorId), today(deps)),
-      { lines: budget } = budgetInForce(g),
-      free = freeLines(g),
       id = head(g, {
         vendorId: b.vendorId,
         key,
@@ -424,72 +441,88 @@ export function createOrder(deps, actor, b, key) {
         constraint_id: constraintFor(g, type, b.constraintId),
         ...termsOf(b, type),
       }),
-      taken = new Set();
-    if (type !== "PO") {
-      for (const [position, l] of b.lines.entries()) {
-        const fields = workLine(g, type, l, budget),
-          item = fields.item_id && itemReady(g, fields.item_id);
-        g.s.save("proc_order_lines", {
-          project_id: g.projectId,
-          order_id: id,
-          position,
-          ...fields,
-          taxable_paise: 0,
-          gst_code: l.gstCode || (item && codeOf(item)) || null,
-        });
-      }
-      settle(g, id);
-      return oneOrder(deps, actor, id);
-    }
-    for (const [position, l] of b.lines.entries()) {
-      const from = l?.indentLineId && free.find((x) => x.id === l.indentLineId);
-      check(
-        !l?.indentLineId || (from && !taken.has(from.id)),
-        422,
-        "Choose an approved indent line that is free",
+      order = g.s.find("proc_orders", id);
+    for (const { id: lineId, schedule, ...line } of newLines(
+      g,
+      order,
+      b.lines,
+    )) {
+      g.s.save(
+        "proc_order_lines",
+        { ...line, project_id: g.projectId, order_id: id },
+        null,
+        lineId,
       );
-      if (from) taken.add(from.id);
-      const item = itemReady(
-          g,
-          from
-            ? from.item_id
-            : g.s.one(
-                "SELECT id FROM mdm_items WHERE company_id=? AND code=? COLLATE NOCASE AND deleted_at IS NULL",
-                g.s.c,
-                String(l?.itemCode ?? ""),
-              )?.id,
-        ),
-        wbs = from?.wbs_code ?? l.wbsCode,
-        now = valid(wbs) && budgetLine(budget, wbs, item);
-      check(
-        now,
-        422,
-        item.name + " is not in the approved budget at this WBS code",
-      );
-      const quantity_milli = positive(l.quantityMilli, "Enter a quantity"),
-        line = g.s.save("proc_order_lines", {
-          project_id: g.projectId,
-          order_id: id,
-          position,
-          indent_line_id: from?.id ?? null,
-          wbs_code: wbs,
-          budget_line_id: now.id,
-          item_id: item.id,
-          description: now.resource,
-          cost_code: now.cost_code,
-          quantity_milli,
-          unit: now.unit,
-          ...ratesOf(l),
-          taxable_paise: 0,
-          gst_code: l.gstCode || codeOf(item),
-        });
-      saveSchedule(g, line, quantity_milli, l.schedule);
+      if (schedule) saveSchedule(g, lineId, line.quantity_milli, schedule);
     }
     settle(g, id);
     return oneOrder(deps, actor, id);
   });
 }
-const ratesOf = (l) => {
+// The lines that are asked for, checked and priced. `taken` are the indent lines
+// that the order has already.
+export function newLines(g, order, inputs, start = 0, taken = []) {
+  const { codeOf } = taxerOf(g, order.vendor_id, today(g.deps)),
+    { lines: budget } = budgetInForce(g),
+    free = freeLines(g),
+    used = new Set(taken);
+  return inputs.map((l, i) => {
+    const base = { id: randomUUID(), position: start + i, taxable_paise: 0 };
+    if (order.type !== "PO") {
+      const fields = workLine(g, order.type, l, budget),
+        item = fields.item_id && itemReady(g, fields.item_id);
+      return {
+        ...base,
+        ...fields,
+        gst_code: l.gstCode || (item && codeOf(item)) || null,
+      };
+    }
+    const from = l?.indentLineId && free.find((x) => x.id === l.indentLineId);
+    check(
+      !l?.indentLineId || (from && !used.has(from.id)),
+      422,
+      "Choose an approved indent line that is free",
+    );
+    if (from) used.add(from.id);
+    const item = itemReady(
+        g,
+        from
+          ? from.item_id
+          : g.s.one(
+              "SELECT id FROM mdm_items WHERE company_id=? AND code=? COLLATE NOCASE AND deleted_at IS NULL",
+              g.s.c,
+              String(l?.itemCode ?? ""),
+            )?.id,
+      ),
+      wbs = from?.wbs_code ?? l.wbsCode,
+      now = valid(wbs) && budgetLine(budget, wbs, item);
+    check(
+      now,
+      422,
+      item.name + " is not in the approved budget at this WBS code",
+    );
+    const quantity_milli = positive(l.quantityMilli, "Enter a quantity");
+    checkSchedule(g, quantity_milli, l.schedule);
+    return {
+      ...base,
+      indent_line_id: from?.id ?? null,
+      wbs_code: wbs,
+      budget_line_id: now.id,
+      item_id: item.id,
+      description: now.resource,
+      cost_code: now.cost_code,
+      quantity_milli,
+      unit: now.unit,
+      ...ratesOf(l),
+      gst_code: l.gstCode || codeOf(item),
+      schedule: l.schedule.map(({ dueOn, quantityMilli }) => ({
+        dueOn,
+        quantityMilli,
+      })),
+    };
+  });
+}
+export const ratesOf = (l) => {
   const freight = l.freightPaise ?? 0;
   check(Number.isSafeInteger(freight) && freight >= 0, 422, "Check the rate");
   return {
@@ -497,7 +530,7 @@ const ratesOf = (l) => {
     freight_paise: freight,
   };
 };
-function termsOf(b, type) {
+export function termsOf(b, type) {
   const terms = b.terms !== undefined && { terms: text(b.terms, 20000) };
   if (type !== "PO") return terms || {};
   const basis = b.priceBasis ?? "DELIVERED";
@@ -509,7 +542,7 @@ function termsOf(b, type) {
   };
 }
 // An order with the right asked for. Another project's answers 403.
-function orderScope(deps, actor, id, right) {
+export function orderScope(deps, actor, id, right, needs = flag) {
   check(actor?.userId, 401, "Sign in required");
   const order = store(deps, actor).one(
     "SELECT * FROM proc_orders WHERE company_id=? AND (id=? OR reference=?) AND deleted_at IS NULL",
@@ -523,7 +556,7 @@ function orderScope(deps, actor, id, right) {
     404,
     "Order unavailable",
   );
-  return { g: procScope(deps, actor, order.project_id, right, flag), order };
+  return { g: procScope(deps, actor, order.project_id, right, needs), order };
 }
 function making(deps, actor, id) {
   const found = orderScope(deps, actor, id, orderCreate);
@@ -539,7 +572,14 @@ function making(deps, actor, id) {
   );
   return found;
 }
-export function changeOrder(deps, actor, id, b) {
+// An approved order never changes in place: what is changed and sent then is
+// its open revision.
+const approved = (deps, actor, id) =>
+  ["APPROVED", "ISSUED"].includes(
+    orderScope(deps, actor, id, orderView).order.state,
+  );
+export function changeOrder(deps, actor, id, b, key) {
+  if (approved(deps, actor, id)) return changeRevision(deps, actor, id, b, key);
   const { g, order } = making(deps, actor, id);
   check(b?.version === order.version, 409, "Record changed");
   return atomic(deps.db, () => {
@@ -643,6 +683,7 @@ const mustPass = (lines) => {
   check(!stopped, 409, stopped?.gate_words);
 };
 export function submitOrder(deps, actor, id, key) {
+  if (approved(deps, actor, id)) return submitRevision(deps, actor, id, key);
   const { g, order } = making(deps, actor, id),
     flow = workflow(deps);
   mustBeReady(g, order);
@@ -751,9 +792,9 @@ export function orderGate(deps, actor, id) {
   const { g, order } = orderScope(deps, actor, id, orderView);
   return gateAnswer(g, order);
 }
-const nameOf = (g, l) =>
+export const nameOf = (g, l) =>
   workOf(l).detail ?? l.description ?? g.s.find("mdm_items", l.item_id)?.name;
-const taxOf = (l) => l.cgst_paise + l.sgst_paise + l.igst_paise;
+export const taxOf = (l) => l.cgst_paise + l.sgst_paise + l.igst_paise;
 function summary(g, o) {
   const lines = orderLines(g, o.id),
     gst = lines.reduce((n, l) => n + taxOf(l), 0),
@@ -879,49 +920,62 @@ export function oneOrder(deps, actor, id) {
     gate: gateAnswer(g, o),
     paymentTerms: edit ? activeTerms(g) : [],
     gstCodes: edit ? gstCodes(current) : [],
-    lines: lines.map((l) => {
-      const item = s.find("mdm_items", l.item_id),
-        indent =
-          l.indent_line_id &&
-          s.one(
-            "SELECT i.id,i.reference FROM proc_indent_lines x JOIN proc_indents i ON i.id=x.indent_id WHERE x.company_id=? AND x.id=?",
-            s.c,
-            l.indent_line_id,
-          );
-      return {
-        id: l.id,
-        wbsCode: l.wbs_code,
-        costCode: l.cost_code,
-        itemCode: item?.code ?? null,
-        item: nameOf(g, l),
-        resource: l.description,
-        work: l.hire_terms
-          ? {
-              ...workOf(l),
-              startDate: l.hire_from,
-              endDate: l.hire_to,
-            }
-          : null,
-        hsn: item?.hsn ?? null,
-        indent: indent || null,
-        quantityMilli: l.quantity_milli,
-        unit: l.unit,
-        ratePaise: l.rate_paise,
-        freightPaise: l.freight_paise,
-        taxablePaise: l.taxable_paise,
-        gstCode: l.gst_code,
-        gstRate: current.get(l.gst_code)?.rate ?? null,
-        gstPaise: taxOf(l),
-        totalPaise: l.taxable_paise + taxOf(l),
-        schedule: schedulesOf(g, l.id).map((x) => ({
-          id: x.id,
-          dueOn: x.due_on,
-          quantityMilli: x.quantity_milli,
-          receivedMilli: x.received_milli,
-          state: x.state,
-        })),
-      };
-    }),
+    lines: lines.map((l) => lineOf(g, l, current)),
+    ...changesOf(g, o),
+  };
+}
+// One line as the page and the paper show it. A line of a revision brings its
+// own schedule.
+export function lineOf(
+  g,
+  l,
+  current = taxBook(g.s, g.projectId, today(g.deps)).current,
+) {
+  const { s } = g,
+    item = s.find("mdm_items", l.item_id),
+    indent =
+      l.indent_line_id &&
+      s.one(
+        "SELECT i.id,i.reference FROM proc_indent_lines x JOIN proc_indents i ON i.id=x.indent_id WHERE x.company_id=? AND x.id=?",
+        s.c,
+        l.indent_line_id,
+      );
+  return {
+    id: l.id,
+    wbsCode: l.wbs_code,
+    costCode: l.cost_code,
+    itemCode: item?.code ?? null,
+    item: nameOf(g, l),
+    resource: l.description,
+    work: l.hire_terms
+      ? {
+          ...workOf(l),
+          startDate: l.hire_from,
+          endDate: l.hire_to,
+        }
+      : null,
+    hsn: item?.hsn ?? null,
+    indent: indent || null,
+    quantityMilli: l.quantity_milli,
+    unit: l.unit,
+    ratePaise: l.rate_paise,
+    freightPaise: l.freight_paise,
+    taxablePaise: l.taxable_paise,
+    gstCode: l.gst_code,
+    gstRate: current.get(l.gst_code)?.rate ?? null,
+    gstPaise: taxOf(l),
+    tax: { cgst: l.cgst_paise, sgst: l.sgst_paise, igst: l.igst_paise },
+    totalPaise: l.taxable_paise + taxOf(l),
+    schedule:
+      l.schedule ??
+      schedulesOf(g, l.id).map((x) => ({
+        id: x.id,
+        dueOn: x.due_on,
+        quantityMilli: x.quantity_milli,
+        receivedMilli: x.received_milli,
+        deliveredMilli: x.vendor_milli,
+        state: x.state,
+      })),
   };
 }
 const gstCodes = (current) =>
@@ -1063,9 +1117,13 @@ const clauses = (terms) =>
         : { title: "General", clauses: [title] },
     );
 export async function orderPdf(deps, actor, id, q) {
-  const { g, order: row } = orderScope(deps, actor, id, orderView);
+  const { g, order: row } = orderScope(deps, actor, id, orderView),
+    change = printedChange(g, row, q?.revision);
   check(row.type !== "OPENING", 409, "This order has a paper of its own");
-  const o = oneOrder(deps, actor, id),
+  const o = {
+      ...oneOrder(deps, actor, id),
+      ...(change && amended(g, change)),
+    },
     vendor = vendorOf(g, row.vendor_id),
     details = JSON.parse(vendor.details),
     site = siteOf(g, row.ordered_on),
@@ -1083,9 +1141,10 @@ export async function orderPdf(deps, actor, id, q) {
     q,
     formatNo: orderFormat[o.type],
     reportKey: "proc-order",
-    filters: { id: o.id },
-    docType: o.sent ? o.route : undefined,
-    docId: o.sent ? o.id : undefined,
+    filters: { id: o.id, ...(change && { revision: change.revNo }) },
+    // An amendment has approvals of its own.
+    docType: o.sent ? (change ? revisionType : o.route) : undefined,
+    docId: o.sent ? (change?.id ?? o.id) : undefined,
     accepts: o.vendor,
     data: {
       number: o.reference,
@@ -1099,6 +1158,11 @@ export async function orderPdf(deps, actor, id, q) {
         ["Number", o.reference],
         ["Date", longDay(o.orderedOn)],
         ["Revision", "R" + o.revision],
+        change && [
+          "Amendment",
+          "Amendment " + change.title + " to " + o.reference,
+        ],
+        change && ["Reason", change.reason],
         ["Project", project.name + " (" + g.projectId + ")"],
         [
           "References",
@@ -1110,7 +1174,7 @@ export async function orderPdf(deps, actor, id, q) {
             .join(", "),
         ],
         ["Place of supply", o.supplyState],
-      ].filter(([, v]) => v),
+      ].filter((row) => row?.[1]),
       billTo: {
         name: company,
         address: site?.address,
@@ -1124,14 +1188,20 @@ export async function orderPdf(deps, actor, id, q) {
       },
       lines: o.lines.map((l) => ({
         name: l.item,
-        detail: l.work
-          ? chargesOf(l.work)
-          : l.freightPaise
-            ? "Rate " +
-              (l.ratePaise / 100).toFixed(2) +
-              " + freight " +
-              (l.freightPaise / 100).toFixed(2)
-            : undefined,
+        detail:
+          [
+            change?.changed.has(l.id) && changedWords(change, l),
+            l.work
+              ? chargesOf(l.work)
+              : l.freightPaise
+                ? "Rate " +
+                  (l.ratePaise / 100).toFixed(2) +
+                  " + freight " +
+                  (l.freightPaise / 100).toFixed(2)
+                : "",
+          ]
+            .filter(Boolean)
+            .join(" · ") || undefined,
         refs: ["WBS " + l.wbsCode, l.itemCode].filter(Boolean).join(" · "),
         hsn: l.hsn ?? "",
         qty: l.quantityMilli,
@@ -1139,7 +1209,7 @@ export async function orderPdf(deps, actor, id, q) {
         rate: landedRate(l),
         gstBp: bp(l),
         amount: l.taxablePaise,
-        tax: splitOf(row, l, g),
+        tax: l.tax,
       })),
       ...(o.type !== "PO" && workParts(o)),
       schedule: o.lines.flatMap((l) =>
@@ -1160,6 +1230,42 @@ export async function orderPdf(deps, actor, id, q) {
       terms: clauses(o.terms),
     },
   });
+}
+// The order as an amendment prints it, whether it is approved or still waiting.
+function amended(g, { head, lines, revNo, sent }) {
+  const total = (key) => sum(lines, key),
+    term =
+      head.payment_term_id &&
+      g.s.find("mdm_payment_terms", head.payment_term_id);
+  return {
+    revision: revNo,
+    sent,
+    paymentTerm: term && { name: term.name },
+    priceBasis: head.price_basis,
+    deliveryTerm: head.delivery_term,
+    terms: head.terms,
+    interState: total("igst_paise") > 0,
+    lines: lines.map((l) => lineOf(g, l)),
+  };
+}
+// "Changed in Rev 1: was 1,120.000 m³ at ₹ 1,450.00".
+function changedWords({ title, changed }, l) {
+  const was = changed.get(l.id);
+  if (!was) return "New in " + title;
+  if (was.quantityMilli === l.quantityMilli && was.ratePaise === landedRate(l))
+    return "Changed in " + title;
+  return (
+    "Changed in " +
+    title +
+    ": was " +
+    (was.quantityMilli / 1000).toLocaleString("en-IN", {
+      minimumFractionDigits: 3,
+    }) +
+    " " +
+    was.unit +
+    " at " +
+    money(was.ratePaise)
+  );
 }
 const chargesOf = (w) =>
   [
@@ -1221,10 +1327,6 @@ function workParts(o) {
     }),
   };
 }
-const splitOf = (order, line, g) => {
-  const l = g.s.find("proc_order_lines", line.id);
-  return { cgst: l.cgst_paise, sgst: l.sgst_paise, igst: l.igst_paise };
-};
 // The photo of the measured body and other papers of an order, until it is sent.
 export const orderFiles = (deps) => (actor, id) => {
   const o = store(deps, actor).find("proc_orders", id);
@@ -1326,7 +1428,10 @@ export const orderResolver = (deps, route) => ({
       },
       order,
     );
-    if (approved) commit(g, order);
+    if (approved) {
+      commit(g, order);
+      keepBaseline(g, order, d);
+    }
     if (["REJECTED", "WITHDRAWN"].includes(d.status)) planFree(g, order.id);
   },
 });
@@ -1415,7 +1520,7 @@ function planFree(g, orderId) {
     );
 }
 // A line of the purchase plan is ordered when nothing of its indents is left.
-function planOrdered(g, planLineId, orderId) {
+export function planOrdered(g, planLineId, orderId) {
   const line = planLineId && g.s.find("proc_purchase_plan_lines", planLineId);
   if (!line) return;
   const left = g.s.one(

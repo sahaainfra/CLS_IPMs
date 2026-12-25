@@ -58,7 +58,8 @@ test("the demo plans show what their indents say", () => {
   assert.deepEqual(states("PPL-0005"), [
     ["Ordered", "MR-0198"],
     ["Blocked", "MR-0203,MR-0204"],
-    ["To indent", ""],
+    // The waiting Rev 1 of PO-0398 took this line.
+    ["Ordered", ""],
     ["To indent", ""],
     ["Not in budget", "MR-0205"],
   ]);

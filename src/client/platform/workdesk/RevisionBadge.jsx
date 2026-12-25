@@ -1,11 +1,17 @@
 import { CheckCircle2, Clock3, Layers } from "lucide-react";
 import { words } from "../../modules/revisions/labels";
 import "./revisions.css";
-export function RevisionBadge({ revision: r, language = "en" }) {
+// `people` shows the names in place of the step.
+export function RevisionBadge({
+  revision: r,
+  language = "en",
+  people = false,
+}) {
   const t = words(language);
   const Icon = r.inForce ? CheckCircle2 : r.waiting ? Clock3 : Layers;
   let label = t(r.status);
-  if (r.waiting)
+  if (r.waiting && people) label += " " + r.waitingWith?.names.join(", ");
+  else if (r.waiting)
     label +=
       " " +
       (language === "te"
