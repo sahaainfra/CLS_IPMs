@@ -15,7 +15,14 @@ const groups = {
   "rmc.batch.create": "RMC MIX BAT DC",
   "est.estimate.create": "EST RA",
   "proj.version.create": "BOQ",
-  "ctr.contract.create": "CTR WO SUB",
+  "ctr.contract.create": "CTR SUB",
+  "ctr.workorder.create": "WO",
+  "ctr.jms.create": "JMS",
+  "ctr.subbill.create": "SRA RTR",
+  "ctr.advance.create": "SAD",
+  "ctr.matrecon.create": "SMR",
+  "ctr.debitnote.create": "SDN",
+  "ctr.closure.create": "NDC SCC",
   "bud.budget.create": "BUD",
   "bud.change.create": "BCR",
   "plan.schedule.create": "SCH ACT BL WP DL",
@@ -24,7 +31,7 @@ const groups = {
   "proc.indent.create": "MR",
   "proc.rfq.create": "RFQ",
   "proc.cs.create": "CS",
-  "proc.order.create": "PO HO SO OPN PPL",
+  "proc.order.create": "PO HO SO OPN PPL SCR WOP",
   "inv.receipt.create": "GR MIN",
   "inv.grn.create": "GRN",
   "inv.req.create": "SRQ",
@@ -37,7 +44,8 @@ const groups = {
   "fin.invoice.create": "INV BILL",
   "fin.change.create": "FMC",
 };
-const starts = { SRQ: 14, MR: 198, RFQ: 31, CS: 16, PO: 398, HO: 21, SO: 9, PPL: 5, WP:98, DL:9, BUD: 7, BCR: 4, EST: 12, "item:CEM": 20, "machine:EXC": 4 };
+// The paper work orders went up to WO-0004.
+const starts = { WO: 5, SRQ: 14, MR: 198, RFQ: 31, CS: 16, PO: 398, HO: 21, SO: 9, PPL: 5, WP:98, DL:9, BUD: 7, BCR: 4, EST: 12, "item:CEM": 20, "machine:EXC": 4 };
 export const numberSeries = Object.entries(groups).flatMap(
   ([createPermission, keys]) =>
     keys.split(" ").map((series) => ({
@@ -56,6 +64,7 @@ export function seedNumbering(db, config) {
     BCR: "bud.budget.create",
     DPR: "plan.schedule.create",
     MR: "proc.request.create",
+    WO: "ctr.contract.create",
     RFQ: "proc.request.create",
     GRN: "inv.receipt.create",
   };

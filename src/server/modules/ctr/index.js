@@ -1,0 +1,51 @@
+import { replay } from "../../platform/http/idempotency.js";
+import { openingType } from "../../../shared/subcontracts.js";
+import { openingResolver } from "./openingOrders.js";
+import { ctrRoutes } from "./routes.js";
+import "./events.js";
+export const withCtr = (deps) => ({
+  ...deps,
+  workflowResolvers: {
+    ...deps.workflowResolvers,
+    [openingType]: openingResolver(deps),
+  },
+});
+export const ctr = {
+  code: "ctr",
+  routePrefix: "/ctr",
+  tables: [
+    "subcontractors",
+    "subcontractor_docs",
+    "work_orders",
+    "work_order_items",
+    "wo_free_issue",
+    "wo_chargeable",
+    "measurements",
+    "measurement_lines",
+    "bills",
+    "bill_lines",
+    "bill_adjustments",
+    "advances",
+    "retention_releases",
+    "material_accounts",
+    "material_account_lines",
+    "debit_notes",
+    "closures",
+    "options",
+    "tax_lines",
+  ].map((t) => "ctr_" + t),
+  mount(api, deps) {
+    for (const [method, path, , answer, created = 200] of ctrRoutes)
+      api[method](path, (req, res) => {
+        res.set("Cache-Control", "no-store");
+        // A read, and the check of a file, save nothing and need no key.
+        if (method === "get" || req.body?.dryRun === true)
+          return res.json({ data: answer(deps, req) });
+        const { status, body } = replay(deps, req, () => ({
+          status: created,
+          body: { data: answer(deps, req, req.get("Idempotency-Key")) },
+        }));
+        return res.status(status).json(body);
+      });
+  },
+};

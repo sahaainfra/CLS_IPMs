@@ -91,11 +91,14 @@ function generate(p, b, s, service, id, day) {
     done = b ? 121 : 168,
     running = b ? 22 : 34,
     ahead = b ? 38 : 64;
-  const nodes = s.all(
-    "SELECT code,name FROM proj_wbs WHERE project_id=? AND company_id=? AND deleted_at IS NULL ORDER BY code",
-    p,
-    s.c,
-  );
+  // The electrical works came later: the codes of the activities stay as they were.
+  const nodes = s
+    .all(
+      "SELECT code,name FROM proj_wbs WHERE project_id=? AND company_id=? AND deleted_at IS NULL ORDER BY code",
+      p,
+      s.c,
+    )
+    .filter((n) => !/^LVR-A\.06\b/.test(n.code));
   const first = b ? "2025-06-15" : "2025-03-01",
     last = milestones[+b].at(-1)[3];
   const tasks = Array.from({ length: total }, (_, i) => {

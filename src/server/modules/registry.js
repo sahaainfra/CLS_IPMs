@@ -5,6 +5,7 @@ import {proc} from "./proc/index.js";
 import {mountEnergy} from "./rmc/powerRoutes.js";
 import {est} from "./est/index.js";
 import { inv } from "./inv/index.js";
+import { ctr } from "./ctr/index.js";
 import { rmc } from "./rmc/index.js";
 import { plant } from "./plant/index.js";
 import {mdm} from "./mdm/index.js";
@@ -35,6 +36,7 @@ export const registry = [
   est,
   {code:"hse",routePrefix:"/hse",tables:["hse_esg_readings"],mount(api,deps){mountEnergy(api,deps,true)}},
   inv,
+  ctr,
   plant,
   mdm,
   ops,

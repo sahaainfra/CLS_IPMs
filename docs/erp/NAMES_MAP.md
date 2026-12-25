@@ -34,6 +34,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.fin.p2302 | fin posting rules |
 | ff.proc.p1501 to p1505 | proc foundation and opening orders; plan and indents; vendors, RFQ and comparisons; orders; follow-up, rates and reports |
 | ff.inv.p1601 to p1610 | inv foundation and opening stock; goods receipts; requisitions; issues and returns; transfers and gate passes; stock, item card and reorder; counts, adjustments and scrap; ageing and value reductions; approvals and the Storekeeper's day; reports and material reconciliation |
+| ff.ctr.p1701 to p1718 | ctr, subcontracts: one flag for each prompt ERP-061 to ERP-078 |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -155,6 +156,35 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | inv.report.view | SK, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
 | inv.recon.view | SK, SE, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
 | inv.recon.create | SK, SE | Current |
+| ctr.subhome.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP | Current |
+| ctr.subcontractor.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP, MDSTEW, HRMGR | Current |
+| ctr.subcontractor.register | PROCIC, PROCMGR | Reserved |
+| ctr.workorder.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE | Current |
+| ctr.workorder.create | PROCIC, QS | Reserved |
+| ctr.workorder.amend | PROCIC, QS | Reserved |
+| ctr.workorder.close | QS | Reserved |
+| ctr.workorder.opening.import | PROCMGR | Current |
+| ctr.jms.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE | Reserved |
+| ctr.jms.create | SE | Reserved |
+| ctr.jms.check | QS | Reserved |
+| ctr.subbill.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SACC, ACC | Reserved |
+| ctr.subbill.create | QS | Reserved |
+| ctr.advance.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, ACC | Reserved |
+| ctr.advance.create | QS, PROCIC | Reserved |
+| ctr.retention.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, QCE | Reserved |
+| ctr.retention.release | QS | Reserved |
+| ctr.debitnote.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP, QCE, HSEE | Reserved |
+| ctr.debitnote.create | SE, SK, PMSUP, QCE, HSEE | Reserved |
+| ctr.matrecon.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SK, SE | Reserved |
+| ctr.matrecon.create | SK, QS | Reserved |
+| ctr.labour.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, HRMGR | Reserved |
+| ctr.closure.create | QS | Reserved |
+| ctr.statement.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN | Reserved |
+| ctr.balconf.send | QS, ACCMGR | Reserved |
+| ctr.subreport.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN | Reserved |
+| ctr.subsettings.edit | ACCMGR, CFO | Current |
+| ctr.options.manage | COMMGR, PD | Current |
+| ctr.tax.manage | ACCMGR, CFO | Current |
 | inv.receipt.create | SK | Reserved |
 | mdm.item.category.edit | MDSTEW | Current |
 | mdm.item.rate.view | MDSTEW, ACCMGR, CFO, PD, DIR | Current |
@@ -279,6 +309,8 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /proc/opening-orders | proc | ERP-034 | proc.opening.import | ff.proc.p1501 |
 | /proc | proc | ERP-035 | proc.home.view | ff.proc.p1501 |
 | /inv/opening-stock | inv | ERP-049 | inv.opening.import | ff.inv.p1601 |
+| /ctr/opening-work-orders | ctr | ERP-061 | ctr.workorder.view | ff.ctr.p1701 |
+| /ctr/settings/options | ctr | ERP-061 | ctr.subhome.view | ff.ctr.p1701 |
 | /inv (`/inventory` opens it) | inv | ERP-050 | inv.home.view | ff.inv.p1601 |
 | /contracts | ctr | 195 | ctr.contract.create | ff.ui.p0307 |
 | /drawings | engg | 214 | proj.project.view | ff.ui.p0307 |

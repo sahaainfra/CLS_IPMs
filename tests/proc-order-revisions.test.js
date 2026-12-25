@@ -191,14 +191,15 @@ test("a second change is refused while one is open, and no route edits an approv
 });
 test("the approval moves the ledger by the difference and supersedes Rev 0", () =>
   inside(() => {
-    assert.equal(committed(), 1488_52_200_00);
+    // ₹52,77,300 is what is open of the work order placed before the ERP.
+    assert.equal(committed(), 1488_52_200_00 + 5277300_00);
     const o = approveOpen();
     assert.equal(o.change, null);
     assert.deepEqual(
       [o.revision, o.state, o.amountPaise, o.lines[0].quantityMilli],
       [1, "APPROVED", 191400000, 1320000],
     );
-    assert.equal(committed(), 1491_42_200_00);
+    assert.equal(committed(), 1491_42_200_00 + 5277300_00);
     assert.deepEqual(
       o.lines[0].schedule.map((x) => x.quantityMilli),
       [280000, 280000, 280000, 280000, 200000],

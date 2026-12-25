@@ -600,7 +600,9 @@ function commitment(p, actor, deps, stage, name) {
   }
   const commitment = ["PR", "PO", "WO"].includes(stage),
     // An order placed before the ERP is a fact. It is counted, not stopped.
-    placed = name === "proc.po.approved" && p.source === "OPENING";
+    placed =
+      ["proc.po.approved", "ctr.workorder.approved"].includes(name) &&
+      p.source === "OPENING";
   if (p.consumes) {
     const parent = entries(g).find((r) => r.event_id === p.consumes);
     check(

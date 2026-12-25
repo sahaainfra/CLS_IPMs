@@ -1,0 +1,86 @@
+/* Sizes come from src/client/platform/layout.css. */
+.subPage h2 {
+  font-size: var(--section-size);
+  margin: 0;
+}
+.subNote {
+  font-size: var(--detail-size);
+  margin: var(--section-gap) 0;
+}
+.subTabs {
+  display: grid;
+  gap: 6px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-bottom: var(--section-gap);
+}
+.frame .content .subTabs button {
+  line-height: 1.15;
+  min-height: var(--small-control);
+  padding-block: 0;
+  padding-inline: 4px;
+  white-space: normal;
+}
+.frame .content .subTabs button[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  border-color: var(--brand-primary);
+  font-weight: 600;
+}
+.subWho {
+  margin-bottom: var(--section-gap);
+  width: 100%;
+}
+.subValues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.subValues li {
+  align-items: center;
+  border-top: 1px solid var(--edge);
+  column-gap: var(--section-gap);
+  display: flex;
+  padding: 6px var(--panel-inset);
+}
+.subValues li:first-child {
+  border-top: 0;
+}
+.subValues li > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.subValues small {
+  color: var(--muted);
+  display: block;
+}
+.subValues .status {
+  flex: none;
+  max-width: 34%;
+}
+.frame .content .subValues button {
+  flex: none;
+  min-height: var(--small-control);
+  padding-block: 0;
+}
+@media (min-width: 1024px) {
+  .subValues li {
+    padding-block: 2px;
+  }
+  .subValues li > span:first-child {
+    align-items: baseline;
+    column-gap: 12px;
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+@media (min-width: 768px) {
+  .subTabs {
+    grid-auto-columns: max-content;
+  }
+  .frame .content .subTabs button {
+    padding-inline: 12px;
+  }
+  .frame .content .subWho {
+    max-width: 380px;
+  }
+}

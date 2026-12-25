@@ -195,7 +195,7 @@ export async function storesWalk(login, db, config, clock) {
     ["SLOW", 25900000, "NON_MOVING", 4920000, 3936000],
   );
   assert.equal(174535200 - pipe.reducedPaise, 173551200);
-  assert.deepEqual(await cost(lake), [14804571000, 80649000]);
+  assert.deepEqual(await cost(lake), [15332301000, 80649000]);
   const due = async (projectId, reference) =>
     (await mahesh("proc/follow-up?projectId=" + projectId)).rows
       .filter((r) => r.reference === reference)
@@ -219,7 +219,7 @@ export async function storesWalk(login, db, config, clock) {
   assert.equal((await kiran("inv/grns/GRN-0003/check", {})).state, "POSTED");
   assert.deepEqual(await stock(lake, "LVR-YD", aggregate), [308200, 44689000]);
   assert.equal((await due(lake, "PO-0398"))[2][1], "Partly received");
-  assert.deepEqual(await cost(lake), [14784271000, 100949000]);
+  assert.deepEqual(await cost(lake), [15312001000, 100949000]);
   say(1, "GRN-0003 is posted, the yard has 308.200 m³");
 
   // 2. The cement of NH-44 comes, with its costs, its damage and the write-off.

@@ -26,14 +26,17 @@ export async function budgetWalk(login, db, config) {
   console.log("NH-44 trough", month, cumulative, "paise");
   const pile = async () =>
     (await maker(path + "/views?by=wbs")).tree["NH44-B.03.002"];
-  assert.equal((await pile()).word, "Above target");
+  // The sale of the piles covers the concrete. The labour of the subcontractor,
+  // ₹1,62,00,000.00, stands on the same node and takes it below cost.
+  const labour = 1620000000;
+  assert.equal((await pile()).word, "Loss");
   let p = await maker(path + "/submit", n);
   for (const a of [control, pm]) p = await step(a, p);
   await step(fin, p, "Add the rate basis for the pile concrete");
   assert.equal((await maker(path)).state, "RETURNED");
   await maker(path + "/reopen", n);
   const line = (await maker(path)).margin.lines.find(
-    (r) => r.wbs_code === "NH44-B.03.002",
+    (r) => r.wbs_code === "NH44-B.03.002" && r.category === "PLANT_CONCRETE",
   );
   await maker(path + "/adjust", {
     ...n,
@@ -64,7 +67,7 @@ export async function budgetWalk(login, db, config) {
   // The load test of ₹19,20,000.00 is on this node too, so ₹35,00,000.00 more
   // takes the cost above the sale of ₹2,35,66,400.00.
   const spent = await pile();
-  assert.deepEqual([spent.margin, spent.word], [-162306400, "Loss"]);
+  assert.deepEqual([spent.margin, spent.word], [-162306400 - labour, "Loss"]);
   const check = (wbsCode, amountPaise, item) =>
     maker("bud/check", {
       ...l,
@@ -74,7 +77,10 @@ export async function budgetWalk(login, db, config) {
       item,
     });
   assert.ok((await check("LVR-A.03.004", 12000000000)).blocked);
-  assert.ok((await check("LVR-A.04.002", 14800000000)).waiting);
+  // The steel alone: the labour of the subcontractor has its own line.
+  const steel = () =>
+    check("LVR-A.04.002", 14800000000, "TMT Fe550D · Reinforcement");
+  assert.ok((await steel()).waiting);
   const item = "APP waterproofing membrane 4 mm",
     wbsCode = "LVR-A.05.007";
   assert.equal((await check(wbsCode, 49580000, item)).reasonType, "NEW_ITEM");
@@ -99,7 +105,7 @@ export async function budgetWalk(login, db, config) {
     first.cost,
   );
   const slab = (await maker(ref + "/views?by=wbs")).tree[wbs];
-  assert.equal(slab.cost, 10875880800);
+  assert.equal(slab.cost, 11714680800);
   assert.equal((await totals()).find((x) => x.code === wbs).budget, slab.cost);
   assert.equal((await maker("bud/home?projectId=LVR-A")).pct, 12.19);
   assert.equal(rev.pct, 11.38);
@@ -114,10 +120,7 @@ export async function budgetWalk(login, db, config) {
     (await totals()).reduce((sum, x) => sum + x.budget, 0),
     rev.total,
   );
-  assert.equal(
-    (await check("LVR-A.04.002", 14800000000)).result,
-    "Within budget",
-  );
+  assert.equal((await steel()).result, "Within budget");
   const reason = "New item: waterproofing",
     next = await maker(url + "/amend", {
       ...l,

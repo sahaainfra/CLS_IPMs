@@ -176,23 +176,31 @@ export function seedMdmRows(db, config) {
             ["DTT", "Deccan TMT Traders", "Hyderabad"],
             ["SKA", "Sai Krishna Aggregates", "Hyderabad"],
             ["SRW", "Shield Roof Waterproofing", "Hyderabad"],
+            ["BHC", "Bhavani Constructions", "Hyderabad", "Subcontractor"],
+            ["SSE", "Sri Sai Electricals", "Hyderabad", "Subcontractor"],
+            ["VEW", "Vijaya Electrical Works", "Hyderabad", "Subcontractor"],
+            ["BES", "Bharat Electro Services", "Secunderabad", "Subcontractor"],
           ]
         : [
             ["RSS", "Rayalaseema Steel Stockists", "Kurnool"],
             ["ABJ", "Andhra Bearings and Joints", "Kurnool"],
             ["KEH", "Kurnool Equipment Hire", "Kurnool"],
             ["SVT", "Sri Venkateswara Testing Services", "Kurnool"],
+            ["SGE", "Sri Ganga Earthworks", "Kurnool", "Subcontractor"],
+            ["GBE", "Godavari Bridge Erectors", "Rajahmundry", "Subcontractor"],
+            ["CCE", "Coastal Cranes and Erectors", "Visakhapatnam", "Subcontractor"],
           ]
-      ).map(([code, name, city], n) => [
+      ).map(([code, name, city, kind = "Supplier"], n) => [
         "partners",
         {
           code,
           name,
-          kind: "Supplier",
+          kind,
           city,
           // Made up: no telephone has this number.
-          phone: "00000 0" + (a ? "36" : "37") + "0" + (n + 1),
-          gstin: (a ? "36DEMOA000" : "37DEMOB000") + (n + 1) + "A1Z1",
+          phone: "00000 0" + (a ? "36" : "37") + String(n + 1).padStart(2, "0"),
+          gstin:
+            (a ? "36DEMOA" : "37DEMOB") + String(n + 1).padStart(4, "0") + "A1Z1",
         },
       ]),
       [

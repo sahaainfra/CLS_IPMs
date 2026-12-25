@@ -92,7 +92,7 @@ export function ApprovalProtocol({
     canReject = budget || docType === "PLANT_SERVICE_BILL";
   const planning = docType.startsWith("PLAN_");
   // These pages name the people of every step and who is next.
-  const named = planning || budget || /^(PROC|INV)_/.test(docType) || docType === "FMC_CHANGE";
+  const named = planning || budget || /^(PROC|INV|CTR)_/.test(docType) || docType === "FMC_CHANGE";
   const dialog = useRef(null);
   const [extra, setExtra] = useState({ comment: "" }),
     [verify, show] = useState(false);

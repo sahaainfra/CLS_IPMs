@@ -121,7 +121,8 @@ test("the demo hire and service orders have their figures and approvals", () => 
     [s.label, s.amountPaise, s.approvedOn, s.lines[0].costCode],
     ["Approved", 48000000, "2026-12-11", "SUB-CIV"],
   );
-  assert.equal(committed(), 1335588000);
+  // With what is open of WOP-0002.
+  assert.equal(committed(), 1335588000 + 361230000);
   // The machine of the January plan is ordered with it.
   const planned = db
     .prepare(

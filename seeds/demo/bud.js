@@ -303,7 +303,40 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
           0,
           "NH44-B.03.002",
         );
+        // Work that goes to subcontractors, split from the same lump sums.
+        extra(
+          "Bored piling, cages and concrete by us",
+          "SUBCONTRACT",
+          "lot",
+          1000,
+          1620000000,
+          0,
+          "NH44-B.03.002",
+        );
+        extra(
+          "Launching of PSC girders",
+          "SUBCONTRACT",
+          "no.",
+          72000,
+          13333333,
+          0,
+          "NH44-B.05.003",
+        );
       } else {
+        for (const [wbs, name, unit, quantity, rate, part] of [
+          ["04.002", "Reinforcement fixing", "MT", 2140000, 650000, 0],
+          ["03.004", "Placing of RCC M30", "m³", 18640000, 45000, 0],
+          ["06.003", "Internal electrical wiring", "lot", 1000, 520000000, 1],
+        ])
+          extra(
+            name,
+            "SUBCONTRACT",
+            unit,
+            quantity,
+            rate,
+            part,
+            "LVR-A." + wbs,
+          );
         extra("20 mm aggregate", "MATERIAL", "m³", 15100000, 148000);
         extra("M-sand", "MATERIAL", "m³", 9420000, 112000);
       }
@@ -363,7 +396,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       rev = service[0].adjust(rev, {
         reason: rev.reason,
         lines: effective(a, rev)
-          .filter((l) => l.unit === "MT")
+          .filter((l) => l.resource.startsWith("TMT"))
           .map((l) => ({ id: l.id, ratePaise: 6975000 })),
       });
       service[0].phase(rev, { profile: "SCURVE" });
@@ -371,7 +404,11 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
     }
     if (originals[1].__existing) return count() - start;
     const lines = effective(b, originals[1]),
-      to = lines.find((l) => l.wbs_code === "NH44-B.03.002").id;
+      // The work of our own, not the part that goes to a subcontractor.
+      ourWork = (code) =>
+        lines.find((l) => l.wbs_code === code && l.category !== "SUBCONTRACT")
+          .id,
+      to = ourWork("NH44-B.03.002");
     review(
       b,
       changeBudget(b, {
@@ -389,7 +426,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
     review(
       b,
       changeBudget(b, {
-        from: lines.find((l) => l.wbs_code === "NH44-B.05.003").id,
+        from: ourWork("NH44-B.05.003"),
         to,
         amountPaise: 60 * lakh,
         kind: "TRANSFER",

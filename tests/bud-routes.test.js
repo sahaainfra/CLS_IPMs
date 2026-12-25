@@ -54,7 +54,8 @@ test("Budget pages enforce project rights and use the baseline", async () => {
     );
   }
   const v = await get("bud/budgets/BUD-0007/views?by=wbs");
-  assert.equal(v.tree["LVR-A.03.004"].pct, 12.28);
+  // The concrete and its placing by a subcontractor.
+  assert.equal(v.tree["LVR-A.03.004"].pct, 5.52);
   const line = p.lines[0];
   assert.ok(line.cost_code);
   // Other direct costs stay out of the overhead codes. Approval still needs a

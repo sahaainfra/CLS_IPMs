@@ -45,7 +45,7 @@ test("WBS codes, BOQ links, weighted progress and duplicate generation", async (
     const sections = (await api(scopedPath)).rows;
     assert.equal(sections.find((r) => r.code === null).budget, null);
     const section = sections.find((r) => r.code === wbs);
-    assert.equal(section.budget.amountPaise, 10875880800);
+    assert.equal(section.budget.amountPaise, 11714680800);
     assert.equal(section.lines[0].quantity_milli, 18640000);
     const sum = (f) =>
       section.activities.reduce((v, t) => v + t.duration * f(t), 0);

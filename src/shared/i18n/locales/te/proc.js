@@ -153,8 +153,8 @@ export const procLabels = {
   Total: "మొత్తం",
   "These orders are counted in the budget. They are not counted as spend of a month.":
     "ఈ ఆర్డర్లు బడ్జెట్‌లో లెక్కించబడతాయి. ఏ నెల ఖర్చుగానూ లెక్కించబడవు.",
-  "Work orders: Subcontracts (Step 17). Goods received and issues: Stores (Step 16).":
-    "వర్క్ ఆర్డర్లు: సబ్‌కాంట్రాక్టులు (దశ 17). వచ్చిన, ఇచ్చిన సరుకు: స్టోర్స్ (దశ 16).",
+  "Work orders: Subcontracts menu. Goods received and issues: Stores.":
+    "వర్క్ ఆర్డర్లు: సబ్‌కాంట్రాక్టుల మెనూ. వచ్చిన, ఇచ్చిన సరుకు: స్టోర్స్.",
   "Approved vendors": "ఆమోదిత విక్రేతలు",
   "Requests for quotation": "కొటేషన్ అభ్యర్థనలు",
   "New request": "కొత్త అభ్యర్థన",

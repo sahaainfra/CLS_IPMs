@@ -57,6 +57,24 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.inv.p1608 | Stock ageing and value reductions | OFF | ON | ON | ON | OFF | OFF |
 | ff.inv.p1609 | Stores approvals and the day of the Storekeeper | OFF | ON | ON | ON | OFF | OFF |
 | ff.inv.p1610 | Stores reports and material reconciliation | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1701 | Subcontracts foundation and work orders placed before the ERP | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1702 | Subcontracts dashboard and budget comparison | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1703 | Subcontractor entry and approval | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1704 | Subcontractor dashboard and rating | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1705 | Work RFQs and comparisons | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1706 | Work orders | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1707 | Work order amendments | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1708 | Joint measurements | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1709 | Measurement checks | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1710 | Subcontractor RA bills | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1711 | Advances and retention | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1712 | Material with subcontractors | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1713 | Debit notes | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1714 | Labour and compliance | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1715 | Final bill and closure | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1716 | Approvals and history of subcontract documents | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1717 | Statements and balance confirmation | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1718 | Subcontract reports | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2302 | Posting rules | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0606 | Schedule editions, analysis list and record, rate impact | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0603 | Item Master home, requests, catalogues, migration, rates, partners and approvals | OFF | ON | ON | ON | OFF | OFF |

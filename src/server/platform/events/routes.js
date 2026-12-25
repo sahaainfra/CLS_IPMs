@@ -12,6 +12,8 @@ const moneyPermissions = {
   bud: "bud.ledger.view",
   proj: "proj.project.view",
   bill: "bill.control_tower.view",
+  // A Site Engineer reads work orders without their money.
+  ctr: "ctr.statement.view",
 };
 export const eventRoutes = [
   ["/core/events", "core.audit.view", "ff.core.p0103"],

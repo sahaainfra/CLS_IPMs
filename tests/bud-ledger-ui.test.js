@@ -33,7 +33,7 @@ test("Cost events consume commitments once and alert the manager", async () => {
   const before = (
     await get("bud/availability?projectId=LVR-A&wbsCode=LVR-A.04.002")
   ).committed;
-  assert.equal(before, 14180010000);
+  assert.equal(before, 14180010000 + 332010000);
   emit(deps, a, "proc.po.approved", p);
   const entry = {
     ...p,
