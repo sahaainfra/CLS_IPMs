@@ -34,6 +34,7 @@ export const builders = {
   "CLS/STR/F-03": titled(slip, "ISSUE SLIP"),
   "CLS/STR/F-04": titled(slip, "RETURN NOTE"),
   "CLS/STR/F-05": titled(slip, "GATE PASS"),
+  "CLS/STR/F-06": titled(slip, "STOCK ADJUSTMENT"),
   "CLS/BIL/F-30": taxInvoice,
   "CLS/BIL/F-31": credit,
   "CLS/BIL/F-32": debit,

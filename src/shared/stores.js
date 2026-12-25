@@ -429,3 +429,166 @@ export const reductionStates = {
   WITHDRAWN: "Withdrawn",
   APPROVED: "Posted",
 };
+// ---------- approvals of every Stores paper ----------
+export const approvalFlag = "ff.inv.p1609",
+  approvalsPath = "/inv/approvals",
+  rulesPath = "/inv/approval-rules",
+  myDayPath = "/inv/my-day",
+  countType = "INV_COUNT",
+  scrapType = "INV_SCRAP",
+  reconType = "INV_RECON",
+  // Hours until a waiting step is late, and until the next person up is told.
+  lateHours = 24,
+  aboveHours = 48;
+export const stepKinds = {
+  CHECK: "Check",
+  APPROVE: "Approve",
+  FINANCE: "Finance",
+};
+export const stepKind = ({ role, label }) =>
+  /^(ACCMGR|CFO)$/.test(role)
+    ? "FINANCE"
+    : /check|release/i.test(label)
+      ? "CHECK"
+      : "APPROVE";
+// Every kind of paper: its number, who makes it, its record, and what waits
+// until the last step has said yes.
+export const papers = {
+  [openingType]: {
+    prefix: "OPS",
+    title: "Stock before the ERP",
+    maker: "Storekeeper",
+    entity: "inv_opening_stock",
+    path: openingPath,
+    stops: "Nothing enters stock",
+  },
+  [reqType]: {
+    prefix: "SRQ",
+    title: "Requisition",
+    maker: "Site Engineer",
+    entity: "inv_requisitions",
+    path: requisitionsPath,
+    stops: "Not allocated and not issued",
+  },
+  [grnType]: {
+    prefix: "GRN",
+    title: "Goods receipt",
+    maker: "Storekeeper",
+    entity: "inv_grns",
+    path: receiptsPath,
+    stops: "Not posted to stock",
+  },
+  [exceptionType]: {
+    prefix: "GRN",
+    title: "Receipt outside its order",
+    maker: "Storekeeper",
+    entity: "inv_grns",
+    path: receiptsPath,
+    stops: "Not posted to stock",
+  },
+  [closeType]: {
+    prefix: "GRN",
+    title: "Receipt closed without a PO",
+    maker: "Procurement In-charge",
+    entity: "inv_grn_closes",
+    path: receiptsPath,
+    stops: "The supplier's bill is not paid",
+  },
+  [issueType]: {
+    prefix: "ISS",
+    title: "Issue",
+    maker: "Storekeeper",
+    entity: "inv_issue_slips",
+    path: issuesPath,
+    stops: "Not handed over",
+  },
+  [returnType]: {
+    prefix: "MRT",
+    title: "Return",
+    maker: "Site Engineer",
+    entity: "inv_returns",
+    path: returnsPath,
+    stops: "Not back in stock",
+  },
+  [transferType]: {
+    prefix: "STO",
+    title: "Transfer",
+    maker: "Storekeeper or Site Engineer",
+    entity: "inv_transfers",
+    path: transfersPath,
+    stops: "Not dispatched",
+  },
+  [gatepassType]: {
+    prefix: "GP",
+    title: "Gate pass",
+    maker: "Storekeeper",
+    entity: "inv_gate_passes",
+    path: gatepassesPath,
+    stops: "Not allowed out",
+  },
+  [countType]: {
+    prefix: "CNT",
+    title: "Stock count",
+    maker: "Storekeeper",
+    entity: "inv_counts",
+    path: countsPath,
+    stops: "Stock does not change",
+  },
+  [adjustType]: {
+    prefix: "ADJ",
+    title: "Adjustment or write-off",
+    maker: "Storekeeper",
+    entity: "inv_adjustments",
+    path: adjustmentsPath,
+    stops: "Stock and cost do not change",
+  },
+  [reductionType]: {
+    prefix: "VRD",
+    title: "Value reduction",
+    maker: "Month-end run",
+    entity: "inv_value_reductions",
+    path: reductionsPath,
+    stops: "No value changes",
+  },
+  [reconType]: {
+    prefix: "MRC",
+    title: "Material reconciliation",
+    maker: "Storekeeper or Site Engineer",
+    entity: "inv_recons",
+    path: null,
+    stops: "Prints say DRAFT",
+  },
+  [reorderType]: {
+    prefix: "",
+    title: "Reorder level",
+    maker: "Storekeeper",
+    entity: "inv_reorder_levels",
+    path: reorderPath,
+    stops: "The old level stays in force",
+  },
+  [scrapType]: {
+    prefix: "",
+    title: "Scrap record",
+    maker: "Storekeeper",
+    entity: "inv_scraps",
+    path: countsPath,
+    stops: "Nothing waits",
+  },
+};
+// The amount from which a step is asked, in paise. A project may set its own in
+// its parameters. Provisional until Step 24.
+export const approvalLimits = {
+  [openingType]: { PD: ["inv.limits.opening_pd", 1000000000] },
+  [reqType]: { PM: ["inv.limits.requisition_pm", reqFreePaise] },
+  [exceptionType]: { FIN: ["inv.limits.cash_finance", cashFinancePaise] },
+  [issueType]: { PM: ["inv.limits.free_issue_pm", freeIssuePaise] },
+  [returnType]: { PM: ["inv.limits.damaged_return_pm", 2500000] },
+  [transferType]: { PD: ["inv.limits.transfer_pd", 50000000] },
+  [gatepassType]: { PM: ["inv.limits.gate_pass_pm", gatepassPaise] },
+  [adjustType]: {
+    PD: ["inv.limits.adjustment_pd", 10000000],
+    DIR: ["inv.limits.adjustment_dir", 100000000],
+  },
+  [reductionType]: { CFO: ["inv.limits.value_reduction_cfo", 10000000] },
+  [reconType]: { PD: ["inv.limits.reconciliation_pd", 10000000] },
+};

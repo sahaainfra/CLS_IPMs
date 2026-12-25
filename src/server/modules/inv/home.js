@@ -37,6 +37,7 @@ import { scrapNeeds } from "./scraps.js";
 import { lateReservations } from "./requisitions.js";
 import { quantity } from "./service.js";
 import { storesOf } from "./stores.js";
+import { lateApprovals } from "./approvals.js";
 const steps = ["Draft", "Check", "Approve", "Post"];
 const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
 const marks = (list) => "(" + list.map(() => "?").join() + ")";
@@ -97,7 +98,7 @@ const kinds = {
 };
 const finished = ["REJECTED", "WITHDRAWN", "CANCELLED", "CLOSED"],
   posted = ["POSTED", "RECEIVED", "ISSUED"];
-const photoOf = (g, id) =>
+export const photoOf = (g, id) =>
   g.s.one(
     "SELECT 1 FROM core_file_meta m JOIN core_files f ON f.id=m.file_id WHERE m.company_id=? AND m.entity_type='inv_grns' AND m.entity_id=? AND m.purpose='CHALLAN' AND f.deleted_at IS NULL LIMIT 1",
     g.s.c,
@@ -137,8 +138,8 @@ function papers(g, kind) {
         ),
     );
 }
-const photoWords = "Waiting for the challan photo";
-function projectData(deps, actor, s, projectId, storeId) {
+export const photoWords = "Waiting for the challan photo";
+export function projectData(deps, actor, s, projectId, storeId) {
   const g = { deps, actor, s, projectId, storeId, homes: new Map() };
   for (const r of read(
     g,
@@ -592,6 +593,12 @@ function waitingSlips(deps, actor, s, projectId, manager) {
 // order and items that run out before their next load.
 export function invNeeds(deps, actor, projectId) {
   if (!enabled(deps, actor)) return [];
+  return [
+    ...lateApprovals(deps, actor, projectId),
+    ...ownNeeds(deps, actor, projectId),
+  ];
+}
+function ownNeeds(deps, actor, projectId) {
   // Whoever ordered the material by phone is reminded, with or without Stores.
   if (!can(actor, storesHome, { projectId }))
     return noPoNeeds({ deps, actor, s: store(deps, actor), projectId });

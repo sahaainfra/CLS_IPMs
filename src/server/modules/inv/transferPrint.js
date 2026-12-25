@@ -5,10 +5,12 @@ import {
   storesHome,
   storesReport,
   transferEntity,
+  transferType,
 } from "../../../shared/stores.js";
 import { check } from "../eng/validators.js";
 import { longDay, longTime, paper } from "../proc/print.js";
 import { today } from "../updates/store.js";
+import { approvalsOf } from "./protocolPrint.js";
 import { onePass, passScope } from "./gatePasses.js";
 import { quantity } from "./service.js";
 import { transferLines } from "./transferCost.js";
@@ -71,6 +73,7 @@ export async function printChallan(deps, actor, id, q) {
         : open("Received by", to.name),
     ],
     data: {
+      approvals: approvalsOf(g, [transferType], t.id),
       number: t.challan_no ?? t.reference,
       date: longDay(t.dispatched_on),
       from: party(from),
@@ -135,6 +138,7 @@ export async function printPass(deps, actor, id, q) {
           people: [box("Issued by", d.madeBy, row.created_at)],
         }),
     data: {
+      approvals: approvalsOf(g, [gatepassType], row.id),
       number: row.reference,
       date: longDay(today({ clock: () => Date.parse(row.created_at) })),
       party: "Goes to: " + row.party,

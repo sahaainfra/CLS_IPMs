@@ -3,7 +3,6 @@ import { workflow } from "../../platform/workflow/service.js";
 import {
   gatepassCreate,
   gatepassesPath,
-  gatepassPaise,
   gatepassStates,
   gatepassType,
   storesHome,
@@ -15,6 +14,7 @@ import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { cardScope } from "../proc/cards.js";
 import { atomic, instant, store, today } from "../updates/store.js";
+import { limitsOf, mustBeDecided } from "./protocol.js";
 import { protocolOf } from "./issueRead.js";
 import { post, unitOf } from "./posting.js";
 import { freeStock, pageOf } from "./requisitions.js";
@@ -99,7 +99,8 @@ export function createGatePass(deps, actor, b, key) {
   });
   const total = lines.reduce((n, l) => n + l.value, 0),
     // A cheap thing that comes back needs nobody's word.
-    approval = !returnable || total >= gatepassPaise;
+    approval =
+      !returnable || total >= limitsOf(s, g.projectId, gatepassType).PM;
   return atomic(deps.db, () => {
     const id = s.save("inv_gate_passes", {
       project_id: g.projectId,
@@ -204,6 +205,7 @@ export function returnGatePass(deps, actor, id, b) {
   const { g, row } = passScope(deps, actor, id, gatepassCreate),
     { s } = g,
     day = today(deps);
+  mustBeDecided(g, gatepassType, row.id);
   check(
     row.returnable && row.state === "OUT",
     409,

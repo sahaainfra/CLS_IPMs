@@ -140,11 +140,12 @@ export const documentChains = {
   FMC_CHANGE: "FIN_MASTER",
   HR_PAYROLL: "HR_PAY",
 };
-export function applies({ when }, context) {
+export function applies({ when, code }, context) {
   if (!when) return true;
   const value = context[when.field];
   if (when.op === "in") return when.value.includes(value);
-  if ("min" in when) return value >= when.min;
+  // A module may keep the amount of a step in its settings.
+  if ("min" in when) return value >= (context.limits?.[code] ?? when.min);
   if ("except" in when) return value !== when.except;
   return value === when.equals;
 }

@@ -6,6 +6,7 @@ import {
   returnType,
 } from "../../../shared/stores.js";
 import { longDay, longTime, paper } from "../proc/print.js";
+import { approvalsOf } from "./protocolPrint.js";
 import {
   issueLines,
   issueScope,
@@ -79,6 +80,7 @@ export async function printIssue(deps, actor, id, q) {
       receiverBox("Received by", said, d.to.who),
     ],
     data: {
+      approvals: approvalsOf(g, [issueType], slip.id),
       number: slip.reference,
       date: longDay(slip.day),
       party: d.kindLabel + ": " + d.to.name,
@@ -151,6 +153,7 @@ export async function printReturn(deps, actor, id, q) {
     docId: row.id,
     ...(d.subcontractor && { accepts: d.subcontractor }),
     data: {
+      approvals: approvalsOf(g, [returnType], row.id),
       number: row.reference,
       date: longDay(row.day),
       party: "Returned by: " + (d.subcontractor ?? d.from.name),

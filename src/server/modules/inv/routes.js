@@ -1,3 +1,6 @@
+import { approvalRules, listApprovals } from "./approvals.js";
+import { printAdjustment } from "./adjustPrint.js";
+import { myStoresDay } from "./myDay.js";
 import {
   grnCreate,
   grnLink,
@@ -738,5 +741,29 @@ export const invRoutes = [
     "/inv/value-reductions/:id/again",
     ageingView,
     (deps, req, key) => reviseReduction(deps, req.actor, req.params.id, key),
+  ],
+  [
+    "get",
+    "/inv/approvals",
+    storesHome,
+    (deps, req) => listApprovals(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/approval-rules",
+    storesHome,
+    (deps, req) => approvalRules(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/my-day",
+    storesHome,
+    (deps, req) => myStoresDay(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/adjustments/:id/print",
+    storesHome,
+    (deps, req) => printAdjustment(deps, req.actor, req.params.id, req.query),
   ],
 ];

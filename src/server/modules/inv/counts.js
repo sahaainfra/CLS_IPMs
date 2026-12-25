@@ -14,6 +14,7 @@ import {
   damagedBin,
   storesHome,
 } from "../../../shared/stores.js";
+import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import {
@@ -485,3 +486,10 @@ export function listCounts(deps, actor, query = {}) {
     },
   };
 }
+// A count has no approval of its own: it goes on as the adjustment.
+export const countResolver = (deps) => ({
+  canView: (a, id, projectId) =>
+    store(deps, a).find("inv_counts", id)?.project_id === projectId &&
+    isEnabled(deps.db, flag, deps.config.mode, a.companyId) &&
+    can(a, storesHome, { projectId }),
+});

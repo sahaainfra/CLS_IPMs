@@ -983,7 +983,11 @@ export function closeGrn(deps, actor, id, b, key) {
 export const closeResolver = (deps) => ({
   chain: exceptionType,
   // Every one of the four steps, whatever the amount.
-  submitContext: () => ({ financePaise: 1000000, noOrder: true }),
+  // Finance is always asked.
+  submitContext: () => ({
+    financePaise: Number.MAX_SAFE_INTEGER,
+    noOrder: true,
+  }),
   card(d) {
     const s = store(deps, { companyId: d.company_id, userId: d.submitted_by }),
       c = s.find("inv_grn_closes", d.doc_id),

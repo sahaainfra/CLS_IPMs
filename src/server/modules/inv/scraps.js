@@ -5,6 +5,7 @@ import {
   countFlag as flag,
   scrapBin,
   scrapEntity,
+  scrapType,
   scrapLimit,
   scrapLimitPercent,
   scrapPhotos,
@@ -24,7 +25,6 @@ import { setting } from "./transferGst.js";
 import { holds } from "./transferRead.js";
 // Scrap that the work made, back in the store at no value: its cost stays on the
 // work. Finance sells it, and it leaves on a gate pass.
-export const scrapType = "INV_SCRAP";
 const scrapped = (s, lineId) =>
   s.one(
     "SELECT coalesce(sum(quantity_milli),0) AS n FROM inv_scraps WHERE company_id=? AND issue_line_id=? AND deleted_at IS NULL",

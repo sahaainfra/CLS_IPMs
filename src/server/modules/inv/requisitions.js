@@ -1,4 +1,5 @@
 import { can } from "../../platform/authz/index.js";
+import { cash } from "../../../shared/rupees.js";
 import { on } from "../../platform/events/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
@@ -13,7 +14,6 @@ import {
   reqChips,
   reqCreate,
   reqFlag as flag,
-  reqFreePaise,
   requisitionsPath,
   reqStates,
   reqType,
@@ -30,6 +30,7 @@ import { cardLink, cardScope } from "../proc/cards.js";
 import { createIndent } from "../proc/indents.js";
 import { budgetInForce } from "../proc/service.js";
 import { atomic, offset, store, today } from "../updates/store.js";
+import { limitsOf, mustBeDecided } from "./protocol.js";
 import { coverOf } from "./cover.js";
 import { placeOf } from "./grns.js";
 import { averageRate, stockOf, unitOf, valueOf } from "./posting.js";
@@ -222,9 +223,12 @@ function keep(g, req, rows) {
 }
 const change = (s, id, fields) =>
   s.save("inv_requisitions", fields, s.find("inv_requisitions", id));
-const exceptional = (rows, amount) =>
-  amount >= reqFreePaise ||
-  rows.some((l) => !l.inPlan || l.result !== "Allowed");
+// "₹5 lakh", or the whole amount when it is not a round one.
+const short = (paise) =>
+  paise % 10000000 ? cash(paise) : "₹" + paise / 10000000 + " lakh";
+const mostOf = (g) => limitsOf(g.s, g.projectId, reqType).PM;
+const exceptional = (g, rows, amount) =>
+  amount >= mostOf(g) || rows.some((l) => !l.inPlan || l.result !== "Allowed");
 // The next step of a requisition that is not decided: it waits for the budget,
 // goes to its approvers, or is free to allocate.
 function settle(deps, req, key) {
@@ -238,7 +242,7 @@ function settle(deps, req, key) {
     if (req.state !== "BLOCKED") change(g.s, req.id, { state: "BLOCKED" });
     return;
   }
-  const waits = exceptional(rows, amount);
+  const waits = exceptional(g, rows, amount);
   change(g.s, req.id, { state: waits ? "SUBMITTED" : "APPROVED" });
   if (waits)
     workflow(deps).submit(
@@ -359,6 +363,7 @@ const lineOf = (g, req, lineId) => {
 export function allocate(deps, actor, id, b) {
   const { g, req } = reqScope(deps, actor, id, reqAllocate),
     { s } = g;
+  mustBeDecided(g, reqType, req.id);
   check(
     req.state === "APPROVED",
     409,
@@ -515,6 +520,7 @@ export function askProcurement(deps, actor, id, lineId, key) {
   const { g, req } = reqScope(deps, actor, id),
     { s } = g;
   check(mayAsk(g), 403, "Stores access denied");
+  mustBeDecided(g, reqType, req.id);
   check(req.state === "APPROVED", 409, "This requisition is not approved");
   const line = lineOf(g, req, lineId),
     item = s.find("mdm_items", line.item_id),
@@ -584,9 +590,9 @@ on("core.revision.approved", (payload, actor, deps) => {
     );
 });
 // ---------- approval ----------
-const exceptionWords = (rows, amount) =>
+const exceptionWords = (rows, amount, most) =>
   [
-    amount >= reqFreePaise && "₹5 lakh or more",
+    amount >= most && short(most) + " or more",
     ...rows.map((l) => !l.inPlan && l.planWords),
     ...rows.map((l) => l.result !== "Allowed" && l.words),
   ].filter(Boolean);
@@ -788,7 +794,7 @@ export function oneRequisition(deps, actor, id) {
           ),
     // Why it needs an approval, or why it does not.
     approval: sent
-      ? exceptionWords(rows, amount)
+      ? exceptionWords(rows, amount, mostOf(g))
       : req.state === "APPROVED"
         ? ["In the plan, within budget and below ₹5 lakh"]
         : [],
