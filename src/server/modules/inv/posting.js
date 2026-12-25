@@ -1,10 +1,11 @@
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { quantity } from "./service.js";
+import { take } from "./uses.js";
 // The only code that writes inv_stock and inv_stock_moves. Stock is valued at
 // the weighted average of each store and item. A posted move is never changed:
 // a mistake is put right with a move of its own.
-const share = (paise, part, all) => {
+export const share = (paise, part, all) => {
   // Paise times thousandths is more than a plain number holds.
   const top = BigInt(paise) * BigInt(part),
     under = BigInt(all);
@@ -22,7 +23,9 @@ export const stockOf = (s, storeId, itemId) =>
     itemId,
   );
 // Posts all lines of one document, or none. A line comes in with its value, or
-// goes out at the average of that moment. Answers each line's value and rate.
+// goes out at the average of that moment. What goes back to its vendor goes out
+// at the value it came in with (`returnOf` is its received line). Answers each
+// line's value, its rate and the receipts it came from.
 export function post(g, { docType, docId, docNo, movedOn, lines }) {
   const { s } = g;
   check(
@@ -74,12 +77,24 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
         " in stock at " +
         store.name,
     );
+    const uses =
+      out && !l.returnOf
+        ? take(
+            g,
+            { docType, docId, docNo, movedOn },
+            l,
+            { unit: unitOf(s, item.id), project_id: store.project_id },
+            have,
+          )
+        : [];
     // The last issue takes what is left, so no paise stay without stock.
     const value = l.inMilli
         ? l.valuePaise
         : out === have
           ? worth
-          : share(worth, out, have),
+          : l.returnOf
+            ? Math.min(worth, l.valuePaise)
+            : share(worth, out, have),
       milli = have + (l.inMilli ?? 0) - out,
       paise = worth + (l.inMilli ? value : -value),
       moved = l.inMilli ?? out;
@@ -96,18 +111,12 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
       },
       old,
     );
-    const { seq } = s.one(
-      "SELECT coalesce(max(seq),0)+1 AS seq FROM inv_stock_moves WHERE company_id=? AND store_id=? AND item_id=?",
-      s.c,
-      store.id,
-      item.id,
-    );
     const rate_paise = averageRate(value, moved);
     s.save("inv_stock_moves", {
       project_id: store.project_id,
       store_id: store.id,
       item_id: item.id,
-      seq,
+      seq: nextSeq(s, store.id, item.id),
       moved_on: movedOn,
       doc_type: docType,
       doc_id: docId,
@@ -124,8 +133,91 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
       budget_line_id: l.budgetLineId ?? null,
       cost_code: l.costCode ?? null,
     });
-    return { lineId: l.lineId, valuePaise: value, ratePaise: rate_paise };
+    return { lineId: l.lineId, valuePaise: value, ratePaise: rate_paise, uses };
   });
+}
+const nextSeq = (s, storeId, itemId) =>
+  s.one(
+    "SELECT coalesce(max(seq),0)+1 AS seq FROM inv_stock_moves WHERE company_id=? AND store_id=? AND item_id=?",
+    s.c,
+    storeId,
+    itemId,
+  ).seq;
+export const rateMove = "GRN_RATE",
+  returnMove = "GRN_RETURN";
+// Corrects the value a received line came in with. Every move after it took its
+// share of the difference with it; what is left belongs to the stock. Posted
+// moves stay as they are: the item card gets one row without a quantity.
+export function revalue(
+  g,
+  { lineId, correctionId, docId, docNo, movedOn, paise },
+) {
+  const { s } = g,
+    receipt = s.one(
+      "SELECT * FROM inv_stock_moves WHERE company_id=? AND line_id=? AND doc_type='INV_GRN'",
+      s.c,
+      lineId,
+    ),
+    effects = [];
+  check(
+    g.deps.db.isTransaction && receipt && Number.isSafeInteger(paise),
+    422,
+    "Check the correction",
+  );
+  if (!paise) return { stockPaise: 0, usedPaise: 0, effects };
+  let left = paise,
+    have = receipt.balance_milli,
+    last = null;
+  for (const m of s.all(
+    "SELECT * FROM inv_stock_moves WHERE company_id=? AND store_id=? AND item_id=? AND seq>? ORDER BY seq",
+    s.c,
+    receipt.store_id,
+    receipt.item_id,
+    receipt.seq,
+  )) {
+    // What went back to its vendor was taken out at its own value.
+    if (m.out_milli && m.doc_type !== returnMove) {
+      const part = Math.sign(left) * share(Math.abs(left), m.out_milli, have);
+      last = { move: m, paise: part };
+      left -= part;
+      effects.push(last);
+    }
+    have = m.balance_milli;
+  }
+  const old = stockOf(s, receipt.store_id, receipt.item_id),
+    // Without stock, or without so much value, the rest belongs to what was used.
+    stock = old.quantity_milli ? Math.max(left, -old.value_paise) : 0;
+  if (left !== stock) {
+    check(last, 409, "The value of the stock is less than the correction");
+    last.paise += left - stock;
+  }
+  if (stock) {
+    const balance = old.value_paise + stock;
+    s.save("inv_stock", { value_paise: balance }, old);
+    s.save("inv_stock_moves", {
+      project_id: receipt.project_id,
+      store_id: receipt.store_id,
+      item_id: receipt.item_id,
+      seq: nextSeq(s, receipt.store_id, receipt.item_id),
+      moved_on: movedOn,
+      doc_type: rateMove,
+      doc_id: docId,
+      doc_no: docNo,
+      line_id: correctionId,
+      value_paise: stock,
+      balance_milli: old.quantity_milli,
+      balance_paise: balance,
+      average_paise: averageRate(balance, old.quantity_milli),
+      wbs_code: receipt.wbs_code,
+      budget_line_id: receipt.budget_line_id,
+      cost_code: receipt.cost_code,
+    });
+  }
+  return {
+    stockPaise: stock,
+    usedPaise: paise - stock,
+    effects: effects.filter((e) => e.paise),
+  };
 }
 export const unitOf = (s, itemId) =>
   s.one(

@@ -184,5 +184,7 @@ export const deliveryStates = {
   TODAY: "Due today",
   DUE: "Due",
   VENDOR: "Delivered by vendor",
+  PART: "Partly received",
+  SHORT: "Received short",
   RECEIVED: "Received",
 };

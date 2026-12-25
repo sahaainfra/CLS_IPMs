@@ -4,6 +4,7 @@ import {
   orderWords,
   waitsForCode,
 } from "../../../shared/procurement.js";
+import { mostOf } from "./followUps.js";
 import { budgetInForce, budgetLine } from "./service.js";
 // Asks the budget for one line of a procurement document. `before` is what
 // earlier lines of the same document take from the same budget line.
@@ -240,31 +241,79 @@ export function releases(g, lines) {
     return { paise, milli };
   });
 }
+// Material that came before its order stands in the actual cost already. The
+// order that is planned for it is asked for the difference only.
+export function receivedBefore(g, lines) {
+  const planned = g.s.all(
+    `SELECT k.order_line_id,k.quantity_milli,l.event_id,l.accepted_milli-l.linked_milli-l.returned_milli-l.closed_milli AS left_milli
+     FROM inv_grn_order_links k JOIN inv_grn_lines l ON l.id=k.grn_line_id
+     WHERE k.company_id=? AND k.project_id=? AND k.state='PLANNED' AND k.deleted_at IS NULL AND l.event_id IS NOT NULL`,
+    g.s.c,
+    g.projectId,
+  );
+  if (!planned.length) return lines.map(() => ({ paise: 0, milli: 0 }));
+  const open = new Map(entries(g).map((r) => [r.event_id, r]));
+  return lines.map((l) => {
+    const back = { paise: 0, milli: 0 };
+    for (const k of planned.filter((x) => x.order_line_id === l.id)) {
+      const e = open.get(k.event_id);
+      // Only what stands on the same line of the budget gives room there.
+      if (
+        e?.kind !== "ACTUAL" ||
+        e.wbs_code !== l.wbs_code ||
+        e.item !== l.item
+      )
+        continue;
+      // An order that is smaller than the receipt takes its own quantity only.
+      const part = Math.min(
+        1,
+        Math.min(k.quantity_milli, mostOf(g, l.quantity_milli)) / k.left_milli,
+      );
+      back.paise += Math.round(e.open * part);
+      back.milli += Math.round(e.openQty * part);
+    }
+    return back;
+  });
+}
 // Asks the budget for every line of an order that is not decided yet: its value
 // without GST, against what is left once the indent's commitment is back.
 export function askOrder(g, orderId, keep = true) {
   const { lines: budget } = budgetInForce(g),
     lines = orderLines(g, orderId),
     given = releases(g, lines),
-    taken = new Map();
-  return lines.map((line, i) => {
+    taken = new Map(),
     // A hire or a service is named by its budget line, goods by their item.
-    const name = line.hire_terms
-        ? line.description
-        : (g.s.find("mdm_items", line.item_id)?.name ?? line.description),
-      now = budgetLine(budget, line.wbs_code, {
-        id: line.hire_terms ? "-" : (line.item_id ?? "-"),
-        name,
-      }),
+    names = lines.map((line) => {
+      const name = line.hire_terms
+          ? line.description
+          : (g.s.find("mdm_items", line.item_id)?.name ?? line.description),
+        now = budgetLine(budget, line.wbs_code, {
+          id: line.hire_terms ? "-" : (line.item_id ?? "-"),
+          name,
+        });
+      return { now, item: now?.resource ?? name };
+    }),
+    before = receivedBefore(
+      g,
+      lines.map((l, i) => ({ ...l, item: names[i].item })),
+    );
+  return lines.map((line, i) => {
+    const { now, item } = names[i],
       // A lump sum of the budget has no quantity to compare.
       milli = !now || now.unit === line.unit ? line.quantity_milli : 0,
-      item = now?.resource ?? name,
       key = line.wbs_code + "\n" + item.toLowerCase(),
-      sum = taken.get(key) ?? { paise: 0, milli: 0, back: 0, backMilli: 0 };
+      sum = taken.get(key) ?? {
+        paise: 0,
+        milli: 0,
+        back: 0,
+        backMilli: 0,
+        received: 0,
+      };
     sum.paise += line.taxable_paise;
     sum.milli += milli;
-    sum.back += given[i].paise;
-    sum.backMilli += given[i].milli;
+    sum.back += given[i].paise + before[i].paise;
+    sum.backMilli += given[i].milli + before[i].milli;
+    sum.received += before[i].paise;
     taken.set(key, sum);
     const answer = gate(
         g,
@@ -277,7 +326,7 @@ export function askOrder(g, orderId, keep = true) {
         },
         false,
         false,
-        { paise: sum.back, milli: sum.backMilli },
+        { paise: sum.back, milli: sum.backMilli, received: sum.received },
       ),
       next = {
         budget_line_id: now?.id ?? line.budget_line_id,

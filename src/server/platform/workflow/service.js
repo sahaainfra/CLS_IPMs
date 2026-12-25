@@ -447,7 +447,7 @@ export function workflow(deps) {
         money:
           !["PLAN_LIGHT", "STANDARD_PROJECT_NO_MONEY"].includes(chain) &&
           amount > 0,
-        ...workflowResolvers[docType]?.submitContext?.(actor, projectId),
+        ...workflowResolvers[docType]?.submitContext?.(actor, projectId, docId),
         ...(docType==="PLAN_BASELINE"?input.baselineContext:{}),
         ...(docType==="PLAN_DELAY"?workflowResolvers[docType]?.delayContext?.(actor,docId):{}),
       }),

@@ -46,7 +46,10 @@ function costCodes(g) {
   return codes;
 }
 // A released row takes from the commitment it names and is no cost of its own.
-const released = "RELEASED";
+const released = "RELEASED",
+  // The provisional value of material whose order came later is taken out again.
+  replaced = "REPLACED",
+  noCost = [released, replaced];
 export function entries(g) {
   let rows = list(g, "bud_cost_entries");
   if (rows.some((r) => r.line_ref)) {
@@ -66,7 +69,7 @@ export function entries(g) {
       ]);
     }
   return rows
-    .filter((r) => r.kind !== released)
+    .filter((r) => !noCost.includes(r.kind))
     .map((r) => {
       const [used, qty] = consumed.get(r.event_id) || [0, 0];
       return {
@@ -429,11 +432,13 @@ export function gate(
     });
   return answer;
 }
+// `received` is the part that stands in actual: material that came before its order.
 const freed = (a, release) =>
   release
     ? {
         ...a,
-        committed: a.committed - release.paise,
+        committed: a.committed - release.paise + (release.received ?? 0),
+        actual: a.actual - (release.received ?? 0),
         used: a.used - release.paise,
         balance: a.balance + release.paise,
         available: a.available + release.paise,
@@ -516,7 +521,9 @@ for (const [name, stage] of Object.entries(events)) {
 function commitment(p, actor, deps, stage, name) {
   if (name === "fin.payment.posted" && p.costCode === "OPENING" && !p.wbsCode)
     return;
-  const { projectId, wbsCode, costCode, amountPaise, quantityMilli = 0 } = p;
+  const { projectId, wbsCode, costCode, amountPaise } = p,
+    // The budget may hold a line in another unit than the order.
+    quantityMilli = p.budgetMilli ?? p.quantityMilli ?? 0;
   const s = store(deps, actor),
     g = { s, actor, deps, projectId };
   check(
@@ -709,7 +716,7 @@ on("proc.pr.consumed", (p, actor, deps) => {
 });
 // Takes from an open commitment, or puts back what was taken before (below
 // zero). `grow` lets an amended order go beyond its first amount.
-function release(deps, actor, p, grow = false) {
+function release(deps, actor, p, grow = false, kind = released) {
   const { projectId, docNo, eventId, consumes } = p,
     s = store(deps, actor),
     g = { s, actor, deps, projectId },
@@ -730,7 +737,7 @@ function release(deps, actor, p, grow = false) {
   }
   const parent = entries(g).find((r) => r.event_id === consumes);
   check(
-    parent?.kind === "COMMITTED" &&
+    parent?.kind === (kind === released ? "COMMITTED" : "ACTUAL") &&
       parent.open >= p.amountPaise &&
       parent.openQty >= p.quantityMilli &&
       (grow ||
@@ -749,11 +756,47 @@ function release(deps, actor, p, grow = false) {
     line_ref: parent.line_ref,
     quantity_milli: p.quantityMilli,
     amount_paise: p.amountPaise,
-    kind: released,
+    kind,
     event_id: eventId,
     consumes,
   });
 }
+// Material that came before its order is booked again, now on the order.
+eventTypes.define("inv.grn.order_linked", {
+  module: "inv",
+  fields: ["projectId", "linkId", "docNo"],
+});
+on("inv.grn.order_linked", (p, actor, deps) => {
+  if (p.eventId) commitment(p, actor, deps, "OTHER", "inv.grn.order_linked");
+});
+// Takes the provisional value of received material out of the actual cost. With
+// `order` it also gives the commitment of the order back: a wrong link undone.
+eventTypes.define("inv.grn.value_replaced", {
+  module: "inv",
+  fields: ["projectId", "docNo", "eventId", "consumes"],
+});
+on("inv.grn.value_replaced", (p, actor, deps) => {
+  check(
+    [p.docNo, p.eventId, p.consumes].every(valid) &&
+      can(actor, "ui.home.view", { projectId: p.projectId }),
+    403,
+    "Project denied",
+  );
+  check(
+    number(p.amountPaise) && number(p.quantityMilli),
+    422,
+    "Check cost event",
+  );
+  release(deps, actor, p, false, replaced);
+  if (p.order)
+    release(deps, actor, {
+      ...p,
+      eventId: p.eventId + ":order",
+      consumes: p.order,
+      amountPaise: -p.amountPaise,
+      quantityMilli: -p.quantityMilli,
+    });
+});
 // An amendment moves the commitment of its line by the difference, and its new
 // line begins one. A short close and a cancellation end what is still open.
 for (const name of ["proc.po.amended", "proc.po.closed", "proc.po.cancelled"]) {
