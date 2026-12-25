@@ -10,6 +10,22 @@ const patterns = [
   ],
   [/^Needs (.+) and (.+) to approve$/, "$1, $2 ఆమోదించాలి"],
   [/^Needs (.+) to approve$/, "$1 ఆమోదించాలి"],
+  [
+    /^(.+) · Quantity not compared: the budget is in (.+)$/,
+    "$1 · పరిమాణం పోల్చలేదు: బడ్జెట్ $2లో ఉంది",
+  ],
+  [
+    /^More than the (.+) plan: (.+) planned, (.+) asked$/,
+    "$1 ప్రణాళిక కంటే ఎక్కువ: ప్రణాళిక $2, అడిగినది $3",
+  ],
+  [/^In the (.+) plan$/, "$1 ప్రణాళికలో ఉంది"],
+  [/^Not in the (.+) plan$/, "$1 ప్రణాళికలో లేదు"],
+  [/^No approved plan for (.+)$/, "$1కు ఆమోదించిన ప్రణాళిక లేదు"],
+  [
+    /^(.+): only (.+) is free\. In stock (.+), on hold (.+), reserved (.+)$/,
+    "$1: $2 మాత్రమే ఖాళీగా ఉంది. స్టాక్ $3, ఆపినది $4, కేటాయించినది $5",
+  ],
+  [/^(.+): only (.+) is left to allocate$/, "$1: ఇంకా $2 మాత్రమే కేటాయించాలి"],
   [/^(\d+) days old$/, "తయారై $1 రోజులు"],
   [
     /^Received\. PO awaited\. (.+) has been told\.$/,

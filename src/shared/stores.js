@@ -131,6 +131,16 @@ export const vendorWords = ["Good", "Watch", "Poor", "Too few receipts"];
 // The work of material whose work is not given yet.
 export const workNotGiven = "NOT-GIVEN";
 
+// The chips of a register. The word in the address keeps the chip after Back.
+export const grnChips = [
+  "Draft",
+  "Waiting for photo",
+  "Exception",
+  "PO awaited",
+  "On quality hold",
+  "No test report",
+  "Posted",
+];
 // Site requisitions and allocation (ERP-052).
 export const reqFlag = "ff.inv.p1603",
   reqCreate = "inv.req.create",

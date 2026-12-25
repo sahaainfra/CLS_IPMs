@@ -97,10 +97,7 @@ export function askWork(g, { wbsCode, item, milli, unit }, stage, before = 0) {
       : answer.budgetUnit
         ? "Warning"
         : answer.decision,
-    words:
-      answer.found && answer.budgetUnit
-        ? `${answer.result} · Quantity not compared: the budget is in ${answer.budgetUnit}`
-        : gateWords(answer, { item: item.name, unit }, { milli: before }),
+    words: gateWords(answer, { item: item.name, unit }, { milli: before }),
   };
 }
 const monthName = (month) =>
@@ -669,6 +666,8 @@ export const labelOf = (state, quantityMilli, allocatedMilli, issuedMilli) =>
         : allocatedMilli < quantityMilli
           ? "Partly allocated"
           : "Allocated";
+const budgetPerson = (g) =>
+  (g.s.role("PCE", g.projectId) ?? g.s.role("PCMGR", g.projectId))?.name;
 const askRevision = (g, l) => ({
   reasonType: l.answer.reasonType,
   wbsCode: l.wbs_code,
@@ -680,7 +679,7 @@ const askRevision = (g, l) => ({
   },
   canAmend: l.answer.canAmend && !!l.answer.budgetId,
   // Who can do it, for a person who cannot.
-  ask: (g.s.role("PCE", g.projectId) ?? g.s.role("PCMGR", g.projectId))?.name,
+  ask: budgetPerson(g),
 });
 export function oneRequisition(deps, actor, id) {
   const { g, req } = reqScope(deps, actor, id),
@@ -943,9 +942,12 @@ export function requisitionStock(
         allocated_milli: 0,
       },
     );
+  const asked = askWork(g, { wbsCode, item, milli, unit }, "ALLOC");
   return {
     unit,
     store: place.name,
+    // Who can change the budget, for a line that it stops.
+    ask: asked.blocked ? budgetPerson(g) : null,
     stock: short.free,
     shortMilli: short.shortMilli,
     cover: withPath(g, short.cover),

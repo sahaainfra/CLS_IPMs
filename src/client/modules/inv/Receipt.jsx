@@ -510,16 +510,12 @@ const titles = {
 };
 // Every small form of the receipt opens in one sheet.
 function Action({ sheet, data, actor, close, done, t }) {
-  const ref = useRef(null),
-    [name, id] = sheet.split("~"),
+  const [name, id] = sheet.split("~"),
     base = "inv/grns/" + data.id,
     { busy, send, error } = useSend(
       name === "reverse" ? "inv/grn-links/" + id : base,
       t,
     );
-  useEffect(() => {
-    ref.current.showModal();
-  }, []);
   const Form =
       {
         change: Change,
@@ -530,6 +526,20 @@ function Action({ sheet, data, actor, close, done, t }) {
         quality: Quality,
       }[name] ?? Why,
     label = t(name === "quality" && !data.canTest ? "Release" : titles[name]);
+  return (
+    <Sheet {...{ label, close, t }}>
+      <Form
+        {...{ name, id, data, actor, busy, error, t }}
+        send={(path, method, body) => send(path, method, body, done)}
+      />
+    </Sheet>
+  );
+}
+export function Sheet({ label, close, children, t }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current.showModal();
+  }, []);
   return (
     <dialog ref={ref} className="kitSheet" aria-label={label} onClose={close}>
       <div className="heading">
@@ -542,14 +552,11 @@ function Action({ sheet, data, actor, close, done, t }) {
           <X size={18} />
         </button>
       </div>
-      <Form
-        {...{ name, id, data, actor, busy, error, t }}
-        send={(path, method, body) => send(path, method, body, done)}
-      />
+      {children}
     </dialog>
   );
 }
-const Fields = ({
+export const Fields = ({
   submit,
   busy,
   error,

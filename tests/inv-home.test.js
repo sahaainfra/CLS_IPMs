@@ -26,7 +26,8 @@ test("before any receipt the home counts the stock and what is due", () => {
     deliveries: 0,
     receipts: 1,
     awaited: 0,
-    allocate: 0,
+    // The rest of SRQ-0014.
+    allocate: 1,
     low: 0,
     out: 0,
     waiting: 0,
@@ -51,7 +52,7 @@ test("each tile counts its own papers", () => {
   assert.deepEqual(rest, {
     receipts: 1,
     awaited: 1,
-    allocate: 1,
+    allocate: 2,
     low: 2,
     out: 2,
     waiting: 1,
@@ -73,7 +74,7 @@ test("each tile counts its own papers", () => {
   assert.equal(tile(lakeview, "awaited").oldest, 3);
   assert.equal(tile(lakeview, "awaited").tone, "error");
   assert.deepEqual(chips(lakeview), {
-    all: 5,
+    all: 6,
     today: 5,
     "waiting with me": 0,
     "waiting for photo": 1,

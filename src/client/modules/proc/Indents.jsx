@@ -333,12 +333,22 @@ function IndentForm({
   );
 }
 // Search and choose. The choice stays until it is changed.
-function Finder({ label, value, project, kind, wbsCode = "", pick, row, t }) {
+export function Finder({
+  label,
+  value,
+  project,
+  kind,
+  wbsCode = "",
+  pick,
+  row,
+  t,
+  source = "proc/indents/search",
+}) {
   const [q, type] = useState(""),
     [open, show] = useState(!value);
   const { data } = useServerData(
     open && (kind === "wbs" || !!wbsCode),
-    "proc/indents/search",
+    source,
     "",
     { projectId: project, kind, wbsCode, q },
     "",
@@ -499,16 +509,17 @@ function LineFields({ line: l, set, remove, title, project, actor, go, t }) {
   );
 }
 // The budget's answer while the quantity is typed. The saved indent asks again.
-function LiveGate({ line: l, project, go, t }) {
+export function LiveGate({ line: l, project, go, t, stage = "PR" }) {
   const [told, tell] = useState(null);
   const paise = l.inBudget ? l.ratePaise : Number(l.rate || 0) * 100,
     quantityMilli = milli(l.quantity || 0),
     input = l.itemCode &&
       quantityMilli > 0 && {
         projectId: project,
-        stage: "PR",
+        stage,
         wbsCode: l.wbsCode,
         item: l.budgetItem ?? l.item,
+        unit: l.unit,
         quantityMilli,
         amountPaise: Math.round((quantityMilli * paise) / 1000),
       },
