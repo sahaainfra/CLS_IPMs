@@ -1,0 +1,10 @@
+/* Sizes come from src/client/platform/layout.css. */
+.storesStart {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.storesPage h2 {
+  font-size: var(--section-size);
+  margin: 0;
+}

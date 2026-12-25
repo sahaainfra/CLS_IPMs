@@ -271,13 +271,14 @@ export function seedMdmRows(db, config) {
               3501: "Tower crane",
               3502: "Site equipment",
               3503: "Concrete pump",
-              126: "APP waterproofing membrane 4 mm",3504: "Hoist",3505:"Transit mixer",3506:"Diesel generator",
+              126: "APP waterproofing membrane 4 mm",127: "Shuttering plywood 12 mm",128: "TMT scrap and cut pieces",3504: "Hoist",3505:"Transit mixer",3506:"Diesel generator",
             }
           : {
               2001: "Excavator",
               2002: "Tipper",
               2003: "Piling rig",
               2004: "Site equipment",2005:"Transit mixer",2006:"Concrete pump",2007:"Diesel generator",
+              126: "HSD diesel",127: "GI pipe 50 mm",128: "TMT scrap and cut pieces",
             }
       )[i];
       const missing = i <= (a ? 15 : 8);

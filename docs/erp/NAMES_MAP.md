@@ -33,6 +33,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.fin.p2307 | fin GST registrations |
 | ff.fin.p2302 | fin posting rules |
 | ff.proc.p1501 to p1505 | proc foundation and opening orders; plan and indents; vendors, RFQ and comparisons; orders; follow-up, rates and reports |
+| ff.inv.p1601 to p1605 | inv foundation and opening stock; goods receipts; requisitions, issues and returns; transfers and gate passes; counts, ageing and reconciliation |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -133,6 +134,25 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | iam.session.end | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | iam.session.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | iam.user.view | ITADM | Current |
+| inv.home.view | SK, SE, BPIC, PMSUP, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
+| inv.store.edit | SK | Reserved |
+| inv.opening.import | SK | Current |
+| inv.grn.view | SK, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Reserved |
+| inv.grn.create | SK | Reserved |
+| inv.req.create | SE, SK | Reserved |
+| inv.req.allocate | SK | Reserved |
+| inv.issue.create | SK | Reserved |
+| inv.return.create | SE, SK | Reserved |
+| inv.transfer.create | SK, SE | Reserved |
+| inv.count.create | SK | Reserved |
+| inv.ledger.view | SK, SE, BPIC, PMSUP, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
+| inv.reorder.edit | SK | Reserved |
+| inv.gatepass.create | SK | Reserved |
+| inv.ageing.view | SK, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Reserved |
+| inv.ageing.settings | ACCMGR | Reserved |
+| inv.report.view | SK, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Reserved |
+| inv.recon.view | SK, SE, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Reserved |
+| inv.recon.create | SK, SE | Reserved |
 | inv.receipt.create | SK | Reserved |
 | mdm.item.category.edit | MDSTEW | Current |
 | mdm.item.rate.view | MDSTEW, ACCMGR, CFO, PD, DIR | Current |
@@ -256,6 +276,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /proc/reports | proc | ERP-047 | proc.report.view | ff.proc.p1505 |
 | /proc/opening-orders | proc | ERP-034 | proc.opening.import | ff.proc.p1501 |
 | /proc | proc | ERP-035 | proc.home.view | ff.proc.p1501 |
+| /inv/opening-stock | inv | ERP-049 | inv.opening.import | ff.inv.p1601 |
 | /inventory | inv | 183 | inv.receipt.create | ff.ui.p0307 |
 | /contracts | ctr | 195 | ctr.contract.create | ff.ui.p0307 |
 | /drawings | engg | 214 | proj.project.view | ff.ui.p0307 |

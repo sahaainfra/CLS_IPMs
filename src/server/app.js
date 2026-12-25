@@ -3,6 +3,7 @@ import { trackFailures } from "./platform/http/errors.js";
 import {withPlan} from "./modules/plan/service.js";
 import {withFinance} from "./modules/fin/index.js";
 import {withProc} from "./modules/proc/index.js";
+import {withInv} from "./modules/inv/index.js";
 import {withBudget} from "./modules/bud/service.js";
 import {withProjects} from "./modules/proj/provision.js";
 import {withEst} from "./modules/est/index.js";
@@ -23,7 +24,7 @@ import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import { registry } from "./modules/registry.js";
 export function createApp(input) {
-  const deps = withUpdates(withOps(withAgentic(withPay(withHr(withAccess(withSetup(withDemoRevisions(withMdm(withPlant(withRmc(withEst(withProjects(withBudget(withPlan(withFinance(withProc(input)))))))))))))))));
+  const deps = withUpdates(withOps(withAgentic(withPay(withHr(withAccess(withSetup(withDemoRevisions(withMdm(withPlant(withRmc(withEst(withProjects(withBudget(withPlan(withFinance(withProc(withInv(input))))))))))))))))));
   deps.authKey=authKey(input.config);
   const app = express();
   app.set("trust proxy", input.config.trustProxy ?? false);

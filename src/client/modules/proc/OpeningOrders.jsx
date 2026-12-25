@@ -14,6 +14,7 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fileRows } from "../fin/readChart";
 import { fullDate } from "../fin/words";
+import { readSheet, saveTemplate } from "./sheetFile";
 import { procText, quantity } from "./words";
 import "../fin/finance.css";
 import "./proc.css";
@@ -23,60 +24,6 @@ const tones = {
   RETURNED: "Late",
   REJECTED: "Late",
 };
-async function template() {
-  const { toWorkbook } = await import("../../platform/print/toXlsx");
-  const made = toWorkbook([
-    {
-      name: "Orders",
-      columns: openingColumns.map(([, label]) => ({ label, type: "" })),
-      rows: [],
-    },
-  ]);
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(
-    new Blob(made, {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    }),
-  );
-  link.download = "orders-before-the-erp.xlsx";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
-// A date of Excel is a day number. A typed date keeps its day first.
-function day(v) {
-  const text = String(v ?? "").trim();
-  if (/^\d{5}(\.0+)?$/.test(text))
-    return new Date(Date.UTC(1899, 11, 30) + parseInt(text) * 86400000)
-      .toISOString()
-      .slice(0, 10);
-  const m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(text);
-  return m
-    ? m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0")
-    : text;
-}
-function read(cells) {
-  const [head, ...rows] = cells;
-  const plain = (v) =>
-    String(v ?? "")
-      .trim()
-      .toLowerCase();
-  const at = openingColumns.map(([key, label]) => [
-    key,
-    head.findIndex((h) => plain(h) === label.toLowerCase()),
-  ]);
-  if (at.some(([key, n]) => n < 0 && !["open", "dueOn"].includes(key)))
-    throw Error("The file needs the columns of the template");
-  return rows.map((r) =>
-    Object.fromEntries(
-      at.map(([key, n]) => [
-        key,
-        ["orderedOn", "dueOn"].includes(key)
-          ? day(r[n])
-          : String(r[n] ?? "").trim(),
-      ]),
-    ),
-  );
-}
 export default function OpeningOrders({ actor, route, go, scope }) {
   const t = procText(actor.language),
     phone = usePhone();
@@ -305,7 +252,7 @@ function ImportOrders({ project, t, done }) {
     run(async () => {
       const cells = await fileRows(chosen).catch(() => []);
       if (cells.length < 2) throw Error("Check the file. No orders were found");
-      const rows = read(cells);
+      const rows = readSheet(cells, openingColumns, ["orderedOn", "dueOn"]);
       if (rows.length > openingMax)
         throw Error("Use a file with 1 to " + openingMax + " orders");
       show(await send(rows, true));
@@ -326,7 +273,15 @@ function ImportOrders({ project, t, done }) {
           />
         </label>
         <div className="finButtons procStart">
-          <button type="button" onClick={() => run(template)} disabled={busy}>
+          <button
+            type="button"
+            onClick={() =>
+              run(() =>
+                saveTemplate("Orders", openingColumns, "orders-before-the-erp"),
+              )
+            }
+            disabled={busy}
+          >
             {t("Download the template")}
           </button>
         </div>

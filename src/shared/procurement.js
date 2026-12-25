@@ -20,8 +20,8 @@ export const openingColumns = [
   ["unit", "Unit"],
   ["rate", "Rate in rupees"],
   ["orderedOn", "Order date"],
-  ["open", "Quantity still to come"],
-  ["dueOn", "Due date"],
+  ["open", "Quantity still to come", false],
+  ["dueOn", "Due date", false],
 ];
 export const openingMax = 500;
 export const orderStates = {
