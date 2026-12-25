@@ -54,12 +54,14 @@ function categoryOf(g, line) {
 }
 const kindOf = (category) =>
   ({ HIR: "HIRE", SRV: "SERVICE" })[category] ?? "MATERIAL";
-// Approved lines that nobody has asked a price for yet.
-const freeLines = (g) =>
+// Approved lines that nobody has asked a price for or ordered yet.
+export const freeLines = (g) =>
   g.s
     .all(
       `SELECT l.*,i.reference,i.need_by FROM proc_indent_lines l JOIN proc_indents i ON i.id=l.indent_id
-       WHERE l.company_id=? AND l.project_id=? AND l.deleted_at IS NULL AND i.deleted_at IS NULL AND i.state='APPROVED' AND l.rfq_line_id IS NULL AND l.item_id IS NOT NULL AND l.ordered_milli=0 ORDER BY i.need_by,i.reference,l.rowid`,
+       WHERE l.company_id=? AND l.project_id=? AND l.deleted_at IS NULL AND i.deleted_at IS NULL AND i.state='APPROVED' AND l.rfq_line_id IS NULL AND l.item_id IS NOT NULL AND l.ordered_milli=0
+       AND NOT EXISTS (SELECT 1 FROM proc_order_lines x JOIN proc_orders o ON o.id=x.order_id WHERE x.company_id=l.company_id AND x.indent_line_id=l.id AND x.deleted_at IS NULL AND o.deleted_at IS NULL AND o.state NOT IN ('REJECTED','WITHDRAWN','CANCELLED'))
+       ORDER BY i.need_by,i.reference,l.rowid`,
       g.s.c,
       g.projectId,
     )

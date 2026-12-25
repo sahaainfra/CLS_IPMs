@@ -99,7 +99,7 @@ test("each number series starts where the demo documents start", () => {
       ["MR", "kiran.j", "MR-0211"],
       ["RFQ", "sunil.t", "RFQ-0035"],
       ["CS", "sunil.t", "CS-0022"],
-      ["PO", "sunil.t", "PO-0398"],
+      ["PO", "sunil.t", "PO-0416"],
       ["HO", "sunil.t", "HO-0021"],
       ["SO", "sunil.t", "SO-0009"],
       ["PPL", "sunil.t", "PPL-0007"],

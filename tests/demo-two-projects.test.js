@@ -119,7 +119,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues",320], // Includes two orders placed before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["core_number_issues",323], // Includes three purchase orders, two orders placed before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 115],
     ["fin_cost_heads", 31],
     ["fin_cost_codes", 19],
@@ -149,7 +149,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
   assert.equal(db.prepare("SELECT count(DISTINCT partner_id) n FROM proc_vendor_categories").get().n, 10);
   assert.deepEqual(
     db.prepare("SELECT reference,state FROM proc_orders ORDER BY reference").all().map(Object.values),
-    [["OPN-0001", "APPROVED"], ["OPN-0002", "APPROVED"]],
+    [["OPN-0001", "APPROVED"], ["OPN-0002", "APPROVED"], ["PO-0398", "APPROVED"], ["PO-0412", "ISSUED"], ["PO-0415", "DRAFT"]],
   );
   assert.equal(
     db.prepare("SELECT sum(amount_paise) n FROM bud_cost_entries WHERE kind='COMMITTED' AND wbs_code='LVR-A.04.002'").get().n,

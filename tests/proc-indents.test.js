@@ -69,8 +69,8 @@ test("the seven demo indents have their figures and words", () => {
         "Over budget: blocked · 0.000 MT left in Rev 0",
       ],
       ["MR-0203", "Approved", 147290000, "Within budget · Rev 0"],
-      ["MR-0198", "Approved", 448000000, "Within budget · Rev 0"],
-      ["MR-0181", "Approved", 165760000, "Within budget · Rev 0"],
+      ["MR-0198", "Ordered", 448000000, "Within budget · Rev 0"],
+      ["MR-0181", "Ordered", 165760000, "Within budget · Rev 0"],
     ],
   );
   const after = (reference) => {

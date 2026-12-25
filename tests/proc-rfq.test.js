@@ -41,6 +41,10 @@ const refuses = (run, status, message) =>
   });
 // The steel and the cement of the demo are free again for new requests.
 const free = (reference) => {
+  db.exec("UPDATE proc_orders SET state='CANCELLED' WHERE type='PO'");
+  db.prepare(
+    "UPDATE proc_indent_lines SET ordered_milli=0 WHERE indent_id=(SELECT id FROM proc_indents WHERE reference=?)",
+  ).run(reference);
   db.prepare(
     "UPDATE proc_indent_lines SET rfq_line_id=NULL WHERE indent_id=(SELECT id FROM proc_indents WHERE reference=?)",
   ).run(reference);

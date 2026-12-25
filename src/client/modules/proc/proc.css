@@ -261,3 +261,85 @@
 .procGrid [data-chosen] {
   background: var(--brand-primary-tint);
 }
+.procPair {
+  display: grid;
+  gap: var(--section-gap);
+}
+@media (min-width: 768px) {
+  .procPair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.procTotals h2 {
+  font-size: var(--section-size);
+  margin: 0 0 4px;
+}
+.procTotals dl {
+  margin: 0;
+}
+.procTotals dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  justify-content: space-between;
+  padding-block: 2px;
+}
+.procTotals dd {
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.procTotals small,
+.procPage .finDimensions dd small {
+  color: var(--muted);
+  display: block;
+}
+.procTerms summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: var(--control);
+}
+.procTerms p {
+  margin: 0 0 8px;
+  white-space: pre-line;
+}
+.procDeliveries {
+  display: grid;
+  gap: 6px;
+}
+.procDeliveries > div {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.frame .content .procDeliveries input {
+  flex: 1 1 110px;
+  max-width: 200px;
+  min-width: 0;
+}
+
+.procOrder {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.procPage.procOrder > * {
+  margin-block: 0;
+}
+.procPage .treeRow td small {
+  color: var(--muted);
+  display: block;
+}
+@media (min-width: 768px) {
+  .procTerm {
+    grid-column: span 2;
+  }
+}
+.procPage .treeRow > :first-child {
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .procPage .treeRow > :first-child {
+    white-space: normal;
+  }
+}

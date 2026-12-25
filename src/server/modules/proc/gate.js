@@ -1,5 +1,9 @@
-import { gate } from "../bud/ledger.js";
-import { gateWords, waitsForCode } from "../../../shared/procurement.js";
+import { entries, gate } from "../bud/ledger.js";
+import {
+  gateWords,
+  orderWords,
+  waitsForCode,
+} from "../../../shared/procurement.js";
 import { budgetInForce, budgetLine } from "./service.js";
 // Asks the budget for one line of a procurement document. `before` is what
 // earlier lines of the same document take from the same budget line.
@@ -135,4 +139,81 @@ function costCodeOf(g, itemCode) {
       itemCode.split("-")[0],
     )?.code
   );
+}
+const openOrders = ["DRAFT", "RETURNED", "SUBMITTED"];
+export const orderLines = (g, orderId) =>
+  g.s.all(
+    "SELECT * FROM proc_order_lines WHERE company_id=? AND order_id=? AND deleted_at IS NULL ORDER BY position,rowid",
+    g.s.c,
+    orderId,
+  );
+// What each line gives back of its indent's commitment, for the quantity it takes.
+export function releases(g, lines) {
+  const open = new Map(
+    entries(g)
+      .filter((r) => r.kind === "COMMITTED")
+      .map((r) => [r.event_id, { paise: r.open, milli: r.openQty }]),
+  );
+  return lines.map((l) => {
+    const left = l.indent_line_id && open.get(l.indent_line_id);
+    if (!left?.milli) return { paise: 0, milli: 0 };
+    const milli = Math.min(l.quantity_milli, left.milli),
+      paise =
+        milli === left.milli
+          ? left.paise
+          : Math.round((left.paise * milli) / left.milli);
+    left.paise -= paise;
+    left.milli -= milli;
+    return { paise, milli };
+  });
+}
+// Asks the budget for every line of an order that is not decided yet: its value
+// without GST, against what is left once the indent's commitment is back.
+export function askOrder(g, orderId, keep = true) {
+  const { lines: budget } = budgetInForce(g),
+    lines = orderLines(g, orderId),
+    given = releases(g, lines),
+    taken = new Map();
+  return lines.map((line, i) => {
+    const name = g.s.find("mdm_items", line.item_id)?.name ?? line.description,
+      now = budgetLine(budget, line.wbs_code, { id: line.item_id, name }),
+      item = now?.resource ?? name,
+      key = line.wbs_code + "\n" + item.toLowerCase(),
+      sum = taken.get(key) ?? { paise: 0, milli: 0, back: 0, backMilli: 0 };
+    sum.paise += line.taxable_paise;
+    sum.milli += line.quantity_milli;
+    sum.back += given[i].paise;
+    sum.backMilli += given[i].milli;
+    taken.set(key, sum);
+    const answer = gate(
+        g,
+        {
+          stage: "PO",
+          wbsCode: line.wbs_code,
+          item,
+          quantityMilli: sum.milli,
+          amountPaise: sum.paise,
+        },
+        false,
+        false,
+        { paise: sum.back, milli: sum.backMilli },
+      ),
+      next = {
+        budget_line_id: now?.id ?? line.budget_line_id,
+        cost_code: now?.cost_code ?? line.cost_code,
+        gate_result: answer.decision,
+        gate_words: orderWords(answer, { item, unit: line.unit }),
+      };
+    if (keep && Object.entries(next).some(([k, v]) => line[k] !== v))
+      g.s.save("proc_order_lines", next, line);
+    return { ...line, ...next, item, now, release: given[i], answer };
+  });
+}
+export function askOpenOrders(g) {
+  for (const { id } of g.s.all(
+    `SELECT id FROM proc_orders WHERE company_id=? AND project_id=? AND type<>'OPENING' AND deleted_at IS NULL AND state IN ('${openOrders.join("','")}') ORDER BY created_at,rowid`,
+    g.s.c,
+    g.projectId,
+  ))
+    askOrder(g, id);
 }

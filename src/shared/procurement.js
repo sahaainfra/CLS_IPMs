@@ -99,6 +99,32 @@ export function gateWords(
       : cash(answer.balance - paise);
   return `${answer.result} · ${left} left in ${rev}`;
 }
+// The same answer for an order: what it needs beyond the budget, and where.
+export function orderWords(answer, { item, unit }) {
+  const plain = gateWords(answer, { item, unit });
+  if (!answer.found || answer.result === "Within budget") return plain;
+  const rev = answer.reference.split(" · ").at(-1),
+    need =
+      answer.reasonType === "QUANTITY_CHANGE"
+        ? ((answer.requestedQty - answer.quantityLeft) / 1000).toFixed(3) +
+          " " +
+          unit
+        : cash(answer.amountPaise - answer.balance),
+    more = `Needs ${need} more than ${rev} has on ${answer.wbsCode}`;
+  return answer.waiting
+    ? `Waiting for a revision · ${more}. ${plain.split(" · ").slice(1).join(" · ")}`
+    : `${answer.result} · ${more}`;
+}
+// Purchase orders. An order inside what its statement chose needs fewer steps.
+export const orderFlag = "ff.proc.p1504",
+  orderCreate = "proc.order.create",
+  orderType = "PROC_ORDER",
+  releaseType = "PROC_RELEASE",
+  orderTypes = { PO: "Purchase", HIRE: "Hire", SERVICE: "Service" },
+  priceBases = {
+    DELIVERED: "Delivered at site",
+    EX_WORKS: "Ex-works plus freight",
+  };
 // Approved vendors, requests for quotation and the vendors' quotations.
 export const vendorsPath = "/proc/vendors-by-category",
   rfqsPath = "/proc/rfqs",

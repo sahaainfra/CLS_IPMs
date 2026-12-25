@@ -17,7 +17,7 @@ import {
   planType,
   planView,
 } from "../../../shared/procurement.js";
-import { askOpenIndents, gateOf } from "./gate.js";
+import { askOpenIndents, askOpenOrders, gateOf } from "./gate.js";
 import {
   budgetInForce,
   budgetLine,
@@ -208,6 +208,7 @@ function regate(g, plan) {
 // everything that is not ordered yet asks the budget again.
 export function regateProject(g) {
   askOpenIndents(g);
+  askOpenOrders(g);
   for (const plan of of(
     g,
     "proc_purchase_plans",
@@ -219,6 +220,8 @@ for (const name of [
   "core.revision.approved",
   "workflow.PLAN_MATERIAL.approved",
   "workflow.PROC_INDENT.approved",
+  "workflow.PROC_ORDER.approved",
+  "workflow.PROC_RELEASE.approved",
 ])
   on(name, (payload, actor, deps, instance) => {
     const projectId = instance?.project_id ?? payload.projectId;

@@ -3,7 +3,10 @@ import {
   comparisonType,
   comparisonView,
   landedRate,
+  orderCreate,
+  orderFlag,
   orderStates,
+  orderView,
   rfqFlag as flag,
 } from "../../../shared/procurement.js";
 import { cash } from "../../../shared/rupees.js";
@@ -17,6 +20,7 @@ import { taxBook } from "../mdm/tax.js";
 import { store, today } from "../updates/store.js";
 import { longDay, paper } from "./print.js";
 import { indentLinesOf, live, usualCredit } from "./rfqs.js";
+import { ordersOf } from "./orders.js";
 import { chooseProject, nextNumber, procScope, protocolOf } from "./service.js";
 const editable = ["DRAFT", "RETURNED"];
 const amountOf = (milli, ratePaise) => Math.round((milli * ratePaise) / 1000);
@@ -347,6 +351,20 @@ export function listComparisons(
       .sort((a, b) => b.reference.localeCompare(a.reference)),
   };
 }
+// The orders that were made from an approved statement, or the way to make them.
+function ordering(g, c) {
+  const may = (right) => can(g.actor, right, { projectId: g.projectId });
+  if (
+    c.state !== "APPROVED" ||
+    !isEnabled(g.deps.db, orderFlag, g.deps.config.mode, g.s.c)
+  )
+    return { orders: [], canOrder: false };
+  const orders = ordersOf(g, c.id);
+  return {
+    orders: may(orderView) ? orders : [],
+    canOrder: !orders.length && may(orderCreate),
+  };
+}
 export function oneComparison(deps, actor, id) {
   const { g, comparison: c } = comparisonScope(deps, actor, id, comparisonView),
     { s } = g,
@@ -365,6 +383,7 @@ export function oneComparison(deps, actor, id) {
     rfq: { id: rfq.id, reference: rfq.reference, reason: rfq.few_reason },
     canEdit: edit,
     sent: c.state !== "DRAFT",
+    ...ordering(g, c),
     lines: ranked(g, c.rfq_id).map((row) => {
       const { line, indents, budgetRate, offers } = row,
         own = chosen.filter((x) => x.rfq_line_id === line.id),

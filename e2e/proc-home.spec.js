@@ -4,7 +4,8 @@ import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
 import { usePersonalServer } from "./personal-fixture";
 import { inTelugu, review } from "./fin-review";
-usePersonalServer();
+// The figures of the day of the demo story, 18 Dec 2026.
+usePersonalServer(undefined, () => Date.parse("2026-12-18T06:00Z"));
 const root = ".procHome";
 everySize(
   "Procurement home",
@@ -25,42 +26,42 @@ everySize(
       detail = h.locator(".detail:visible");
     await expect(tiles).toHaveText([
       "3",
-      "2",
-      "0",
-      "0",
-      "₹0.00",
-      "0",
+      "3",
       "1",
-      // How many lines are due to be ordered depends on the day of the run.
-      /^\d+$/,
+      "0",
+      w < 768 ? "₹55.79 L" : "₹55,79,200.00",
+      "2",
+      "3",
+      "2",
     ]);
     await expect(chips).toHaveText([
-      "All 5",
-      "Blocked 2",
+      "All 9",
+      "Blocked 3",
       "Waiting with me 0",
-      "Waiting 2",
+      "Waiting 3",
       "Sent back 0",
-      "Late 1",
+      "Late 3",
     ]);
     await expect(h.locator(".setupChart .metric")).toHaveCount(9);
     await review(page, w, "", root);
     await shot("home");
     await chips.nth(1).click();
-    await expect(rows).toHaveCount(2);
+    await expect(rows).toHaveCount(3);
     await chips.nth(5).click();
-    await expect(rows).toHaveCount(1);
-    await expect(rows).toContainText("OPN-0002");
-    await rows.click();
+    await expect(rows).toHaveCount(3);
+    const late = rows.filter({ hasText: "OPN-0002" });
+    await expect(late).toHaveCount(1);
+    await late.click();
     await expect(detail).toContainText("OPN-0002");
     await review(page, w, "", root);
     await shot("home-detail");
     await chooseProject(page, 1);
-    await expect(tiles.nth(6)).toHaveText("0");
+    await expect(tiles.nth(6)).toHaveText("2");
     // The project manager also sees the budget by cost head.
     await projectSession(page, "ramesh.p");
     await page.goto("/#/proc?project=LVR-A");
     await expect(h.locator("[data-budget-compare=proc]")).toContainText(
-      "₹14,77,53,000.00",
+      "₹14,88,52,200.00",
     );
     await inTelugu(page);
     await page.reload();
