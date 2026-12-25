@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { asideIndents } from "./helpers/asideIndents.js";
 import { login, db, actor } from "./helpers/catchup.js";
 import { chains, applies } from "../src/server/platform/workflow/chains.js";
 import { emit } from "../src/server/platform/events/index.js";
@@ -38,6 +39,8 @@ const row = (more) => ({
   dueOn: "2026-12-28",
   ...more,
 });
+// The demo indents have their own test.
+asideIndents(db);
 const sessions = new Map();
 const as = (who) => {
   if (!sessions.has(who)) sessions.set(who, login(who));
@@ -93,7 +96,7 @@ test("each number series starts where the demo documents start", () => {
   db.exec("BEGIN");
   try {
     for (const [prefix, who, number] of [
-      ["MR", "kiran.j", "MR-0198"],
+      ["MR", "kiran.j", "MR-0211"],
       ["RFQ", "sunil.t", "RFQ-0031"],
       ["CS", "sunil.t", "CS-0016"],
       ["PO", "sunil.t", "PO-0398"],

@@ -82,3 +82,77 @@
 .procPage td > button {
   white-space: nowrap;
 }
+.procForm {
+  display: grid;
+  gap: var(--section-gap);
+}
+.procChosen {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.procChosen small,
+.procFound small {
+  color: var(--muted);
+  display: block;
+  font-weight: 400;
+}
+.procFound {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  list-style: none;
+  margin: 4px 0 0;
+  max-height: 40dvh;
+  overflow: auto;
+  padding: 0;
+}
+.procFound li + li {
+  border-top: 1px solid var(--edge);
+}
+.frame .content .procFound button {
+  border: 0;
+  border-radius: 0;
+  display: block;
+  height: auto;
+  text-align: left;
+  white-space: normal;
+  width: 100%;
+}
+.procLine {
+  display: grid;
+  gap: 4px;
+}
+.procLine > header,
+.procPapers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.procLine > header {
+  justify-content: space-between;
+}
+.procLine small {
+  color: var(--muted);
+}
+.procGate {
+  border-left: 3px solid var(--edge);
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 0 4px 8px;
+}
+.procGate[data-tone="Late"] {
+  border-color: var(--error);
+}
+.procGate[data-tone="Late"] > b {
+  color: var(--error);
+}
+.procGate .finButtons {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.procChosen > button {
+  flex: none;
+  white-space: nowrap;
+}

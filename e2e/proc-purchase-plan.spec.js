@@ -33,7 +33,7 @@ everySize(
     await expect(m).toContainText("PPL-0005 · January 2027");
     await expect(line("M-sand")).toContainText("25 Dec 2026");
     await expect(line("M-sand")).toContainText("860.000 m³");
-    await expect(line("TMT Fe550D")).toContainText("22.000 MT left in Rev 0");
+    await expect(line("TMT Fe550D")).toContainText("0.000 MT left in Rev 0");
     await expect(line("APP waterproofing")).toContainText("Not in budget");
     await expect(
       line("M-sand").getByRole("button", { name: "Raise indent" }),
@@ -59,19 +59,19 @@ everySize(
       await m.getByRole("button", { name: "Add a line" }).click();
       const choice = m.getByLabel("Budget line");
       await choice.selectOption({
-        label: "TMT Fe550D · Reinforcement · LVR-A.04.002",
+        label: "M-sand · LVR-A.01",
       });
-      await m.getByLabel("Quantity").fill("30");
+      await m.getByLabel("Quantity").fill("10000");
       await m.getByLabel("Need by").fill(month + "-20");
-      await m.getByLabel("Item category").selectOption("STL");
+      await m.getByLabel("Item category").selectOption("AGG");
       await review(page, w, "", root);
       await shot("plan-line");
       await m.getByRole("button", { name: "Save" }).click();
-      await expect(line("TMT Fe550D")).toContainText("Blocked");
-      await line("TMT Fe550D").getByRole("button", { name: "Change" }).click();
-      await m.getByLabel("Quantity").fill("20");
+      await expect(line("M-sand")).toContainText("Blocked");
+      await line("M-sand").getByRole("button", { name: "Change" }).click();
+      await m.getByLabel("Quantity").fill("100");
       await m.getByRole("button", { name: "Save" }).click();
-      await expect(line("TMT Fe550D")).toContainText("To indent");
+      await expect(line("M-sand")).toContainText("To indent");
       await m.getByRole("button", { name: "Submit" }).click();
       await expect(m).toContainText("Waiting for approval");
     }

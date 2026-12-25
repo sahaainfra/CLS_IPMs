@@ -125,7 +125,19 @@ function assess(g, plan) {
       out.push({
         line,
         now: { id: told.budget_line_id, cost_code: told.cost_code },
-        answer: { result: told.gate_result, words: told.gate_words },
+        answer: {
+          result: told.gate_result,
+          words: told.gate_words,
+          revision:
+            stopped &&
+            gateOf(g, {
+              wbsCode: stopped.wbs_code,
+              item: stopped.description,
+              unit: stopped.unit,
+              quantityMilli: stopped.quantity_milli,
+              amountPaise: stopped.amount_paise,
+            }).revision,
+        },
         state: indents.some((l) => !l.item_id)
           ? "WAITING_ITEM_CODE"
           : !stopped
@@ -540,7 +552,6 @@ export function onePlan(deps, actor, id) {
         })),
         orderId: l.order_id,
         order: reference("proc_orders", l.order_id) || null,
-        // An indent that is stopped offers the revision on its own page.
         revision: stopped ? (answers.get(l.id)?.revision ?? null) : null,
       };
     }),

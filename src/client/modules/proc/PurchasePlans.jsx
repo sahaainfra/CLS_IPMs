@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   indentsPath,
   ordersPath,
@@ -6,57 +6,16 @@ import {
   planType,
 } from "../../../shared/procurement";
 import { cash } from "../../../shared/rupees";
-import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApiState } from "../../platform/workdesk/ApiState";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fullDate } from "../fin/words";
+import { milli, ReviseBudget, Shell, tones, useSend } from "./parts";
 import { monthTitle, procText, quantity } from "./words";
 import "../fin/finance.css";
 import "./proc.css";
-const tones = {
-  APPROVED: "Done",
-  SUBMITTED: "Waiting",
-  RETURNED: "Late",
-  REJECTED: "Late",
-  TO_INDENT: "Waiting",
-  INDENTED: "Done",
-  ORDERED: "Done",
-  BLOCKED: "Late",
-  NOT_IN_BUDGET: "Late",
-  WAITING_ITEM_CODE: "Waiting",
-};
-const milli = (text) => Math.round(Number(text) * 1000);
-// One request at a time, with one key until it succeeds.
-function useSend(t) {
-  const [busy, lock] = useState(false),
-    [error, fail] = useState(""),
-    key = useRef("");
-  async function send(path, method, body, done) {
-    lock(true);
-    fail("");
-    key.current ||= crypto.randomUUID();
-    try {
-      const data = await api("proc/purchase-plans" + path, {
-        method,
-        body,
-        key: key.current,
-      });
-      key.current = "";
-      done(data);
-    } catch (e) {
-      // A refused request may be corrected, so it is a new request.
-      if (e.status) key.current = "";
-      fail(e.message);
-    } finally {
-      lock(false);
-    }
-  }
-  return { busy, send, error: error && <p role="alert">{t(error)}</p> };
-}
 export default function PurchasePlans(props) {
   const { actor, route, go, scope } = props,
     t = procText(actor.language);
@@ -64,20 +23,6 @@ export default function PurchasePlans(props) {
     <Plan key={route.id} {...props} t={t} />
   ) : (
     <Plans {...{ actor, route, go, scope, t }} />
-  );
-}
-function Shell({ title, back, error, t }) {
-  return (
-    <div className="finMaster procPage">
-      <PageHeader t={t} title={title} back={back} />
-      {error ? (
-        <ApiState error={error} t={t} />
-      ) : (
-        <div className="panel padBox" role="status">
-          {t("Loading")}
-        </div>
-      )}
-    </div>
   );
 }
 function Plans({ actor, route, go, scope, t }) {
@@ -177,7 +122,7 @@ function Plans({ actor, route, go, scope, t }) {
   );
 }
 function Generate({ projects, t, done }) {
-  const { busy, send, error } = useSend(t);
+  const { busy, send, error } = useSend("proc/purchase-plans", t);
   const [empty, choose] = useState(false);
   return (
     <form
@@ -237,7 +182,7 @@ function Plan({ actor, route, go, scope, hasPath, t }) {
     [version, refresh] = useState(0),
     // The line that is changed, or "new".
     [open, edit] = useState(""),
-    { busy, send, error: refused } = useSend(t);
+    { busy, send, error: refused } = useSend("proc/purchase-plans", t);
   const { data, error } = useServerData(
     true,
     "proc/purchase-plans/" + route.id,
@@ -271,20 +216,7 @@ function Plan({ actor, route, go, scope, hasPath, t }) {
   const action = (l) => {
     const r = l.revision;
     if (r?.canAmend)
-      return (
-        <button
-          type="button"
-          onClick={() =>
-            go("/bud/budget", "All", r.open?.id || r.budgetId, data.project, {
-              q: [r.reasonType, r.wbsCode, r.item].join("~"),
-            })
-          }
-        >
-          {r.open
-            ? t("Add to Rev") + " " + r.open.revision
-            : t("Start a budget revision")}
-        </button>
-      );
+      return <ReviseBudget revision={r} project={data.project} go={go} t={t} />;
     if (data.canIndent && l.state === "TO_INDENT")
       return (
         <button
@@ -302,7 +234,7 @@ function Plan({ actor, route, go, scope, hasPath, t }) {
           {t("Raise indent")}
         </button>
       );
-    if (data.canEdit && !l.indent && !l.order)
+    if (data.canEdit && !l.indents.length && !l.order)
       return (
         <button type="button" onClick={() => edit(l.id)}>
           {t("Change")}
@@ -312,7 +244,7 @@ function Plan({ actor, route, go, scope, hasPath, t }) {
   };
   const papers = (l) =>
     [
-      [l.indent, l.indentId, indentsPath],
+      ...l.indents.map((i) => [i.reference, i.id, indentsPath]),
       [l.order, l.orderId, ordersPath],
     ]
       .filter(([reference]) => reference)
@@ -340,7 +272,7 @@ function Plan({ actor, route, go, scope, hasPath, t }) {
         back={back}
         status={t(data.label)}
         primary={submit}
-        secondary={add}
+        secondary={!phone && add}
         phoneAction
       />
       {refused}
@@ -536,7 +468,7 @@ function Ceiling({ plan, version, t }) {
   );
 }
 function LineForm({ plan, line, t, close, done }) {
-  const { busy, send, error } = useSend(t);
+  const { busy, send, error } = useSend("proc/purchase-plans", t);
   // A line of the budget, or something the budget does not have.
   const [chosen, choose] = useState(plan.options.lines[0]?.id ?? "");
   const from = line ? null : plan.options.lines.find((l) => l.id === chosen);

@@ -588,6 +588,7 @@ export function searchIndent(
           code: item.code,
           name: l.resource,
           unit: l.unit,
+          ratePaise: l.rate_paise,
           state: "In the budget",
         });
     }

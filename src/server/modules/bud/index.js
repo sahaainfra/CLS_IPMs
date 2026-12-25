@@ -369,12 +369,15 @@ export const bud = {
           b.stage === "PR" &&
           can(actor, "proc.indent.create", { projectId: scope });
         let g = {
-          ...budgetScope(
-            deps,
-            actor,
-            scope,
-            asks ? "proc.indent.create" : right,
-          ),
+          ...(asks
+            ? {
+                deps,
+                actor,
+                s: store(deps, actor),
+                projectId: scope,
+                projects: [{ code: scope }],
+              }
+            : budgetScope(deps, actor, scope, right)),
           right,
         };
         if (params.key)

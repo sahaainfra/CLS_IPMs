@@ -16,8 +16,8 @@ test("Dashboard comparisons use approved project scope", async () => {
             r.balance === r.budget - r.committed,
         ),
       );
-      // Only the material orders placed before the ERP are committed.
-      const orders = { "LVR-A": 14180010000, "NH44-B": 994980000 };
+      // The orders placed before the ERP and the approved indents are committed.
+      const orders = { "LVR-A": 14180010000 + 595290000, "NH44-B": 994980000 + 292608000 };
       assert.equal(
         data.rows.reduce((n, r) => n + r.committed, 0),
         ["mdm", "est", "proj", "plan"].includes(module) ? orders[projectId] : 0,

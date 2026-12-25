@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { asideIndents } from "./helpers/asideIndents.js";
 import { login, db, actor } from "./helpers/catchup.js";
 import { procHome, procNeeds } from "../src/server/modules/proc/home.js";
 import { withBudget } from "../src/server/modules/bud/service.js";
@@ -12,6 +13,7 @@ const deps = withBudget(
   withProc({ db, clock, config: { mode: "test", demo: true } }),
 );
 // The plans of the demo have their own test. Here every row is a fixture.
+asideIndents(db);
 db.exec("UPDATE proc_purchase_plans SET deleted_at='2026-12-18'");
 const lake = "LVR-A",
   bridge = "NH44-B";
