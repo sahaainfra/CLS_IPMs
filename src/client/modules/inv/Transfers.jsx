@@ -136,8 +136,8 @@ function Register({ access, route, go, scope, t }) {
           columns={[
             "Transfer",
             "Date",
-            "From",
-            "To",
+            "From store",
+            "To store",
             "Item",
             "Quantity",
             "Value",
@@ -164,9 +164,7 @@ function Register({ access, route, go, scope, t }) {
                   title: phone ? r.reference + " · " + r.item : r.reference,
                   detail: [
                     amount,
-                    direction === "in"
-                      ? t("From") + " " + r.from
-                      : t("To") + " " + r.to,
+                    direction === "in" ? r.from : r.to,
                     fullDate(r.on),
                   ]
                     .filter(Boolean)

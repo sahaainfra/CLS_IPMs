@@ -1,3 +1,4 @@
+import { can } from "../authz/index.js";
 import { digest } from "../auth/crypto.js";
 import { authenticatorPasses } from "../auth/authenticator.js";
 import { store, instant, today } from "../../modules/updates/store.js";
@@ -403,7 +404,11 @@ export function review(deps, a, d) {
         actor: {
           userId: me,
           companyId: c,
-          permissions: a.permissions ?? [],
+          // An approver of the other site of a transfer has no files here.
+          permissions: (a.permissions ?? []).filter(
+            (k) =>
+              !k.startsWith("core.file.") || can(a, k, { projectId: project }),
+          ),
           flags: [],
         },
         viewer: me,

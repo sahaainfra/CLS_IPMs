@@ -85,6 +85,9 @@ export const storesText = (lang) => {
     if (unit) return "ఈ వస్తువు యూనిట్ " + unit[1];
     const about = /^about (\d+) days at the last 14 days' use$/.exec(key);
     if (about) return "గత 14 రోజుల వాడకంతో సుమారు " + about[1] + " రోజులు";
+    const compared = /^(.+?)( · Quantity not compared: .+)$/.exec(key);
+    if (compared)
+      key = (storesLabels[compared[1]] ?? common(compared[1])) + compared[2];
     for (const [pattern, words] of patterns)
       if (pattern.test(key)) return key.replace(pattern, words);
     return storesLabels[key] ?? common(key);

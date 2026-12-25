@@ -426,7 +426,7 @@
 }
 .storesPairs {
   border-bottom: 1px solid var(--edge);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
   padding-bottom: 6px;
 }
 .frame :is(.storesThree, .storesPairs) :is(input, select) {
@@ -444,13 +444,32 @@
 .storesCosts legend {
   font-weight: 600;
 }
-.storesSites table :is(th, td) {
+.frame .content .storesSites table :is(th, td) {
+  padding: 6px 8px;
+  text-align: left;
   vertical-align: top;
+}
+.frame .content .storesSites thead th {
+  background: var(--bg-hover);
+}
+.storesSites td,
+.storesSites td small {
+  white-space: nowrap;
+}
+.frame .content :is(.storesSites, .storesSite) button.storesRoad {
+  background: none;
+  border: 0;
+  color: var(--brand-primary-text);
+  display: block;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
 }
 .storesSites td {
   font-variant-numeric: tabular-nums;
 }
-.storesSites :is(small, .status, .finLink) {
+.storesSites :is(small, .status) {
   display: block;
   width: fit-content;
 }
@@ -494,4 +513,9 @@
 .storesFound {
   display: grid;
   gap: var(--section-gap);
+}
+@media (max-width: 767px) {
+  .frame .content .storesBar > input {
+    flex: 1 1 100%;
+  }
 }

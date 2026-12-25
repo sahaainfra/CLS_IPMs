@@ -107,7 +107,7 @@ const Road = ({ r, open, t }) =>
     <button
       key={x.id}
       type="button"
-      className="finLink"
+      className="storesRoad"
       onClick={() => open(x)}
       aria-label={x.reference + " " + t("In transit")}
     >

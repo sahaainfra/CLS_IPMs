@@ -92,8 +92,8 @@ export function Transfer({ actor, route, go, scope, t }) {
       <Facts
         t={t}
         rows={[
-          ["From", data.from.name],
-          ["To", data.to.name],
+          ["From store", data.from.name],
+          ["To store", data.to.name],
           ["Reason", data.reason],
           ["Need by", data.needBy && fullDate(data.needBy)],
           ["Value", data.amountPaise !== null && cash(data.amountPaise)],
@@ -302,6 +302,11 @@ function Papers({ data, actor, t }) {
     </section>
   );
 }
+// "Site expense voucher SEV-01": the kind of paper in the person's language.
+const paper = (source, t) => {
+  const kind = Object.values(costSources).find((x) => source.startsWith(x));
+  return kind ? source.replace(kind, t(kind)) : source;
+};
 // The costing rule with the figures of this transfer.
 function Costing({ data, t }) {
   const gst = data.gst;
@@ -385,7 +390,7 @@ function Costing({ data, t }) {
           rows={data.costs.map((c) => [
             c.id,
             t(c.label),
-            c.source + " · " + fullDate(c.on),
+            paper(c.source, t) + " · " + fullDate(c.on),
             c.amountPaise,
           ])}
           t={t}
