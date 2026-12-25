@@ -15,6 +15,8 @@ const root = ".storesPage",
 everySize("Stock before the ERP", async (page, w) => {
   const m = page.locator(root);
   const as = async (who) => {
+    // Close the old page before switching identities between phone widths.
+    await page.goto("about:blank");
     await page.context().clearCookies();
     if (sessions[who]) await page.context().addCookies(sessions[who]);
     else {
@@ -123,6 +125,7 @@ everySize("Stock before the ERP", async (page, w) => {
     await page.unroute("**/api/v1/auth/me");
     // Without the right there is no page.
     await as("kiran.j");
+    await expect(page.getByRole("alert")).toHaveText("No permission");
     await expect(page.locator(root)).toHaveCount(0);
   }
 });
