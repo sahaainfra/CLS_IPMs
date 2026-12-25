@@ -1,0 +1,198 @@
+import { can } from "../../platform/authz/index.js";
+import {
+  moneyView,
+  subcontractorView,
+  subHomeView,
+} from "../../../shared/subcontracts.js";
+import { check } from "../eng/validators.js";
+import { today, offset } from "../updates/store.js";
+import { chooseProject, ctrScope } from "./service.js";
+import { projectData } from "./home.js";
+import { budgetComparison, asked } from "./budgetComparison.js";
+import { listSubcontractors } from "./subcontractors.js";
+
+export const dashboardFlag = "ff.ctr.p1704";
+export function pace(certified, elapsed) {
+  if (certified == null || elapsed == null) return "Unknown";
+  return certified < elapsed - 10
+    ? "Behind"
+    : certified > elapsed + 10
+      ? "Ahead"
+      : "On track";
+}
+const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
+function progress(o, day, money) {
+  const start = Date.parse(o.starts_on || o.ordered_on),
+    duration = Date.parse(o.ends_on) - start;
+  const elapsed =
+    duration > 0
+      ? Math.round(
+          Math.max(0, Math.min(1, (Date.parse(day) - start) / duration)) *
+            10000,
+        ) / 100
+      : null;
+  const certified = o.value ? Math.round((o.billed * 10000) / o.value) : null;
+  return {
+    reference: o.reference,
+    revision: o.revision,
+    elapsed,
+    certified,
+    pace: pace(certified, elapsed),
+    ...(money && { value: o.value }),
+  };
+}
+function balances(data, own, orders) {
+  const items = data.items.filter((i) =>
+    orders.some((o) => o.id === i.orderId),
+  );
+  const bills = data.bills.filter((b) => own(b) && b.state === "APPROVED");
+  const papers = (kind, state = "APPROVED") =>
+    data.all.filter((d) => own(d) && d.kind === kind && d.state === state);
+  const measured = sum(items, "measuredPaise"),
+    billed = sum(items, "billedPaise");
+  const given =
+    sum(orders, "advance_paid_paise") + sum(papers("ADVANCE"), "amount_paise");
+  const left = sum(orders, "advance");
+  const materials = papers("ACCOUNT");
+  return {
+    value: sum(orders, "value"),
+    measured,
+    billed,
+    unbilled: measured - billed,
+    paid: null,
+    retention: sum(orders, "retention"),
+    given,
+    recovered: given - left,
+    left,
+    approvedNotes: sum(papers("NOTE"), "amount_paise"),
+    disputedNotes: sum(papers("NOTE", "DISPUTED"), "amount_paise"),
+    materialPending: sum(
+      materials.filter((d) => !d.bill_id),
+      "recovery_paise",
+    ),
+    materialRecovered: sum(
+      materials.filter((d) => bills.some((b) => b.id === d.bill_id)),
+      "recovery_paise",
+    ),
+    payable: sum(bills, "net_paise"),
+    held: sum(
+      bills.filter((b) => b.hold),
+      "net_paise",
+    ),
+  };
+}
+function snapshot(deps, actor, id, projectId, required) {
+  const { s } = ctrScope(
+    deps,
+    actor,
+    projectId,
+    subcontractorView,
+    dashboardFlag,
+  );
+  const record = listSubcontractors(deps, actor, { projectId }).rows.find(
+    (r) => r.id === id,
+  );
+  if (!record) {
+    check(!required, 404, "Subcontractor unavailable");
+    return [];
+  }
+  const {
+    name,
+    reference,
+    trades,
+    tds,
+    msme,
+    validTo,
+    hold,
+    due,
+    expired,
+    missing,
+    state,
+  } = record;
+  const firm = {
+    id,
+    name,
+    reference,
+    trades,
+    tds,
+    msme,
+    validTo,
+    hold,
+    due,
+    expired,
+    missing,
+    state,
+    class: record.class,
+  };
+  const data = projectData(deps, actor, s, projectId),
+    day = today(deps);
+  const own = (d) => d.firm === id;
+  const orders = data.running.filter(own);
+  const money = can(actor, moneyView, { projectId });
+  const papers = data.all.filter(own);
+  const summary = (d) => ({
+    reference: d.reference,
+    kind: d.kind,
+    state: d.state,
+    at: d.updated_at,
+    by: s.find("iam_users", d.updated_by)?.name,
+  });
+  return [
+    {
+      projectId,
+      day,
+      firm,
+      orders: orders.map((o) => progress(o, day, money)),
+      balances: money ? balances(data, own, orders) : null,
+      budget: can(actor, subHomeView, { projectId })
+        ? budgetComparison(deps, actor, {
+            projectId,
+            by: "workorder",
+            subcontractorId: id,
+          })
+        : null,
+      pipeline: papers
+        .filter((d) => asked.includes(d.state) || d.state === "TO_SIGN")
+        .map(summary),
+      guarantees: orders
+        .filter(
+          (o) => o.guarantee_to >= day && o.guarantee_to <= offset(day, 90),
+        )
+        .map((o) => ({ reference: o.reference, expires: o.guarantee_to })),
+      activity: papers
+        .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+        .slice(0, 20)
+        .map(summary),
+    },
+  ];
+}
+export function dashboard(deps, actor, id, { projectId = "all" }) {
+  const { projects } = chooseProject(deps, actor, projectId, subcontractorView);
+  const rows =
+    projectId === "all"
+      ? projects.flatMap((p) => snapshot(deps, actor, id, p.code, false))
+      : snapshot(deps, actor, id, projectId, true);
+  check(rows.length, 404, "Subcontractor unavailable");
+  return { rows };
+}
+export function compare(deps, actor, { ids, projectId }) {
+  ctrScope(deps, actor, projectId, subcontractorView, dashboardFlag);
+  const list = typeof ids === "string" ? ids.split(",") : [];
+  check(
+    list.length >= 2 &&
+      list.length <= 4 &&
+      new Set(list).size === list.length &&
+      list.every(Boolean),
+    422,
+    "Choose two to four different subcontractors",
+  );
+  const rows = list.map((id) => snapshot(deps, actor, id, projectId, true)[0]);
+  check(
+    rows[0].firm.trades.some((t) =>
+      rows.every((r) => r.firm.trades.includes(t)),
+    ),
+    422,
+    "Choose a common trade",
+  );
+  return { rows };
+}

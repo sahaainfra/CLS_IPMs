@@ -1,3 +1,4 @@
+import { dashboard, compare } from "./dashboard.js";
 import { check } from "../eng/validators.js";
 import { reportPaper } from "../core/reportPaper.js";
 import {
@@ -20,6 +21,18 @@ import { registerRight } from "../../../shared/registration.js";
 import { start, edit, submit, detail, checkDuplicate } from "./registration.js";
 import { selection } from "./registrationLife.js";
 export const ctrRoutes = [
+  [
+    "get",
+    "/ctr/subcontractors/compare",
+    subcontractorView,
+    (d, r) => compare(d, r.actor, r.query),
+  ],
+  [
+    "get",
+    "/ctr/subcontractors/:id/dashboard",
+    subcontractorView,
+    (d, r) => dashboard(d, r.actor, r.params.id, r.query),
+  ],
   [
     "post",
     "/ctr/subcontractors",
