@@ -10,9 +10,12 @@ export function gstOf(lines, interState) {
     const k = l.hsn + "|" + l.gstBp;
     const g = map.get(k) ?? { hsn: l.hsn, gstBp: l.gstBp, taxable: 0 };
     g.taxable += l.amount;
+    // The tax that the document keeps for its lines is printed as it is kept.
+    if (l.tax) g.kept = Object.fromEntries(["cgst", "sgst", "igst"].map((k) => [k, (g.kept?.[k] ?? 0) + (l.tax[k] ?? 0)]));
     map.set(k, g);
   }
-  const rows = [...map.values()].map((g) => {
+  const rows = [...map.values()].map(({ kept, ...g }) => {
+    if (kept) return interState ? { ...g, igst: kept.igst } : { ...g, cgst: kept.cgst, sgst: kept.sgst };
     const tax = Math.round((g.taxable * g.gstBp) / 10000);
     const half = Math.round((g.taxable * g.gstBp) / 20000);
     return interState ? { ...g, igst: tax } : { ...g, cgst: half, sgst: half };

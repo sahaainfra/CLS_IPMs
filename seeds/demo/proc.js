@@ -21,6 +21,13 @@ import {
   submitIndent,
 } from "../../src/server/modules/proc/indents.js";
 import {
+  changeOrder,
+  issueOrder,
+  ordersFromComparison,
+  saveTerms,
+  submitOrder,
+} from "../../src/server/modules/proc/orders.js";
+import {
   createComparison,
   submitComparison,
 } from "../../src/server/modules/proc/comparisons.js";
@@ -40,6 +47,7 @@ import {
   indentType,
   openingType,
   planType,
+  releaseType,
 } from "../../src/shared/procurement.js";
 import { repository } from "../../src/server/modules/core/numbering/repository.js";
 // The approved vendor list: the categories each vendor supplies.
@@ -121,6 +129,19 @@ const plans = [
     ],
   },
 ];
+// The company's standard terms of a purchase order: heading, then its clauses.
+const standardTerms = [
+  "Quality",
+  "The goods follow the description, the grade and the standard written on this order.",
+  "A test certificate comes with every lot.",
+  "",
+  "Delivery",
+  "The goods come on the dates of the delivery schedule. The site is told one day before.",
+  "Quantity and quality are checked at the site. A difference is told to the vendor on the same day.",
+  "",
+  "Bills",
+  "Each bill names this order and the delivery note.",
+].join("\n");
 // Vendor, rate, freight and days of credit. Cement is bought in bags of 50 kg:
 // 20 bags are a tonne, so ₹309.00 a bag is ₹6,180.00 a tonne.
 const twoSteel = "Only two approved steel vendors",
@@ -144,6 +165,17 @@ const twoSteel = "Only two approved steel vendors",
           ["ramesh.p", "2026-11-24T10:00:00Z"],
           ["lakshmi.v", "2026-11-25T06:00:00Z"],
         ],
+      },
+      order: {
+        n: 398,
+        made: "2026-12-01T06:00:00Z",
+        sent: "2026-12-01T07:00:00Z",
+        approvals: [
+          ["rajesh.b", "2026-12-01T10:00:00Z"],
+          ["lakshmi.v", "2026-12-02T05:00:00Z"],
+        ],
+        milli: 280000,
+        days: ["2026-12-05", "2026-12-12", "2026-12-19", "2026-12-26"],
       },
     },
     {
@@ -169,6 +201,19 @@ const twoSteel = "Only two approved steel vendors",
           ["mahesh.r", "2026-12-16T11:00:00Z"],
         ],
       },
+      // 160.000 t a week are 3,200 bags.
+      order: {
+        n: 412,
+        made: "2026-12-17T04:00:00Z",
+        sent: "2026-12-17T04:15:00Z",
+        approvals: [
+          ["rajesh.b", "2026-12-17T06:00:00Z"],
+          ["lakshmi.v", "2026-12-17T09:30:00Z"],
+        ],
+        issued: "2026-12-17T11:00:00Z",
+        milli: 3200000,
+        days: ["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25"],
+      },
     },
     {
       n: 32,
@@ -193,6 +238,8 @@ const twoSteel = "Only two approved steel vendors",
           ["lakshmi.v", "2026-12-17T09:00:00Z"],
         ],
       },
+      // A draft: it waits for Rev 1 of the budget.
+      order: { n: 415, made: "2026-12-17T10:00:00Z" },
     },
     {
       n: 34,
@@ -542,7 +589,7 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
       }
     at = "2026-12-14T05:00:00Z";
     signaturesOf(deps, s, { "rajesh.b": rajesh, "lakshmi.v": lakshmi });
-    for (const { statement: c, n, ...r } of requests) {
+    for (const { statement: c, n, order, ...r } of requests) {
       const reference = "CS-" + String(c.n).padStart(4, "0"),
         buyer = person(r.buyer),
         key = "demo-" + reference;
@@ -578,6 +625,64 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
           // The approver's own act of the story: it places the signature.
           "demo",
         );
+      }
+    }
+    at = "2026-12-01T05:00:00Z";
+    if (!s.one("SELECT 1 FROM proc_term_templates WHERE company_id=?", s.c))
+      saveTerms(deps, rajesh, { type: "PO", terms: standardTerms });
+    for (const { statement: c, order: o, buyer: login } of requests) {
+      const reference = o && "PO-" + String(o.n).padStart(4, "0"),
+        buyer = person(login),
+        key = "demo-" + reference;
+      if (
+        !o ||
+        s.one(
+          "SELECT 1 FROM proc_orders WHERE company_id=? AND reference=?",
+          s.c,
+          reference,
+        )
+      )
+        continue;
+      at = o.made;
+      number("PO", o.n);
+      const {
+        orders: [made],
+      } = ordersFromComparison(
+        deps,
+        buyer,
+        "CS-" + String(c.n).padStart(4, "0"),
+        key,
+      );
+      if (!o.sent) continue;
+      changeOrder(deps, buyer, made.id, {
+        version: made.version,
+        paymentTermId: made.paymentTerm.id,
+        priceBasis: made.priceBasis,
+        lines: made.lines.map((l) => ({
+          ...l,
+          schedule: o.days.map((dueOn) => ({ dueOn, quantityMilli: o.milli })),
+        })),
+      });
+      at = o.sent;
+      submitOrder(deps, buyer, made.id, key + "-submit");
+      for (const [who, time] of o.approvals) {
+        at = time;
+        const { taskId } = f.protocol(person(who), {
+          docType: releaseType,
+          docId: made.id,
+        });
+        f.transition(
+          person(who),
+          taskId,
+          "act",
+          { action: "approve" },
+          key + "-" + who,
+          "demo",
+        );
+      }
+      if (o.issued) {
+        at = o.issued;
+        issueOrder(deps, buyer, made.id);
       }
     }
     return count() - before;

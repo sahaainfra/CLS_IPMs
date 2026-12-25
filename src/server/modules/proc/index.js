@@ -5,10 +5,13 @@ import {
   comparisonType,
   indentType,
   openingType,
+  orderType,
   planType,
+  releaseType,
 } from "../../../shared/procurement.js";
 import { openingResolver } from "./openingOrders.js";
 import { comparisonResolver } from "./comparisons.js";
+import { orderResolver } from "./orders.js";
 import { indentFiles, indentResolver } from "./indents.js";
 import { planResolver } from "./plans.js";
 import { quoteFiles, rfqFiles } from "./rfqs.js";
@@ -27,6 +30,8 @@ export const withProc = (deps) => ({
     [planType]: planResolver(deps),
     [comparisonType]: comparisonResolver(deps),
     [indentType]: indentResolver(deps),
+    [orderType]: orderResolver(deps, orderType),
+    [releaseType]: orderResolver(deps, releaseType),
   },
 });
 export const proc = {
@@ -50,6 +55,7 @@ export const proc = {
     "order_lines",
     "order_schedules",
     "followups",
+    "term_templates",
   ].map((t) => "proc_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of procRoutes)

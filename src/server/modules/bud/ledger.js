@@ -45,6 +45,8 @@ function costCodes(g) {
         codes.set(l.id, line.cost_code);
   return codes;
 }
+// A released row takes from the commitment it names and is no cost of its own.
+const released = "RELEASED";
 export function entries(g) {
   let rows = list(g, "bud_cost_entries");
   if (rows.some((r) => r.line_ref)) {
@@ -63,15 +65,17 @@ export function entries(g) {
         prev[1] + r.quantity_milli,
       ]);
     }
-  return rows.map((r) => {
-    const [used, qty] = consumed.get(r.event_id) || [0, 0];
-    return {
-      ...r,
-      consumed: used,
-      open: r.amount_paise - used,
-      openQty: r.quantity_milli - qty,
-    };
-  });
+  return rows
+    .filter((r) => r.kind !== released)
+    .map((r) => {
+      const [used, qty] = consumed.get(r.event_id) || [0, 0];
+      return {
+        ...r,
+        consumed: used,
+        open: r.amount_paise - used,
+        openQty: r.quantity_milli - qty,
+      };
+    });
 }
 function figures(lines, rows) {
   const budget = sum(lines, "amount_paise"),
@@ -312,7 +316,14 @@ export function availability(g, q) {
     ...figures(lines, rows),
   };
 }
-export function gate(g, b, transfer = false, record = true) {
+// `release` is the commitment that the document gives back when it is approved.
+export function gate(
+  g,
+  b,
+  transfer = false,
+  record = true,
+  release = undefined,
+) {
   const stage = b.stage,
     amount = b.amountPaise ?? 0,
     qty = b.quantityMilli ?? 0;
@@ -325,7 +336,7 @@ export function gate(g, b, transfer = false, record = true) {
     422,
     "Check stage, item, amount and quantity",
   );
-  const a = availability(g, b),
+  const a = freed(availability(g, b), release),
     day = today(g.deps);
   const settings = documents(g, "CONFIG")
     .filter((d) => d.state === "APPROVED")
@@ -412,6 +423,17 @@ export function gate(g, b, transfer = false, record = true) {
     });
   return answer;
 }
+const freed = (a, release) =>
+  release
+    ? {
+        ...a,
+        committed: a.committed - release.paise,
+        used: a.used - release.paise,
+        balance: a.balance + release.paise,
+        available: a.available + release.paise,
+        quantityLeft: a.quantityLeft + release.milli,
+      }
+    : a;
 export function controls(g) {
   const enabled = flag(g, "ff.bud.pack69");
   return {
@@ -582,13 +604,68 @@ for (const [name, stage] of Object.entries(events)) {
     raise(g);
   });
 }
+// An approved order took an indent, or part of it: that much of the indent's
+// commitment ends, so the ledger never counts both.
+eventTypes.define("proc.pr.consumed", {
+  module: "proc",
+  fields: ["projectId", "docNo"],
+});
+on("proc.pr.consumed", (p, actor, deps) => {
+  const { projectId, docNo, eventId, consumes } = p;
+  check(
+    valid(docNo) && can(actor, "ui.home.view", { projectId }),
+    403,
+    "Project denied",
+  );
+  // Without the commitment it names, the event releases nothing.
+  if (!consumes) return;
+  check(
+    valid(eventId) && number(p.amountPaise) && number(p.quantityMilli),
+    422,
+    "Check cost event",
+  );
+  const s = store(deps, actor),
+    g = { s, actor, deps, projectId },
+    prior = s.one(
+      "SELECT * FROM bud_cost_entries WHERE company_id=? AND event_id=?",
+      s.c,
+      eventId,
+    );
+  if (prior) {
+    check(
+      prior.consumes === consumes &&
+        prior.amount_paise === p.amountPaise &&
+        prior.quantity_milli === p.quantityMilli,
+      409,
+      "Event changed",
+    );
+    return;
+  }
+  const parent = entries(g).find((r) => r.event_id === consumes);
+  check(
+    parent?.kind === "COMMITTED" &&
+      parent.open >= p.amountPaise &&
+      parent.openQty >= p.quantityMilli,
+    409,
+    "Invalid consumption",
+  );
+  s.save("bud_cost_entries", {
+    project_id: projectId,
+    wbs_code: parent.wbs_code,
+    cost_code: parent.cost_code,
+    cost_head: parent.cost_head,
+    item: parent.item,
+    doc_no: docNo,
+    line_ref: parent.line_ref,
+    quantity_milli: p.quantityMilli,
+    amount_paise: p.amountPaise,
+    kind: released,
+    event_id: eventId,
+    consumes,
+  });
+});
 // The prompts that build these acts fill in what they do to the ledger.
-for (const name of [
-  "proc.pr.consumed",
-  "proc.po.amended",
-  "proc.po.closed",
-  "proc.po.cancelled",
-]) {
+for (const name of ["proc.po.amended", "proc.po.closed", "proc.po.cancelled"]) {
   eventTypes.define(name, { module: "proc", fields: ["projectId", "docNo"] });
   on(name, ({ projectId, docNo }, actor) =>
     check(

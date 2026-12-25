@@ -3,6 +3,7 @@ import {
   comparisonView,
   homeView,
   openingRight,
+  orderCreate,
   orderView,
   indentCreate,
   planEdit,
@@ -50,6 +51,19 @@ import {
   oneComparison,
   submitComparison,
 } from "./comparisons.js";
+import {
+  changeOrder,
+  createOrder,
+  issueOrder,
+  listOrders,
+  oneOrder,
+  orderGate,
+  orderPdf,
+  ordersFromComparison,
+  orderStart,
+  saveTerms,
+  submitOrder,
+} from "./orders.js";
 import { saveVendorList, vendorList } from "./vendors.js";
 import { importOpening, listOpening } from "./openingOrders.js";
 // Method, path, the right the service checks, and the answer. A POST that
@@ -276,5 +290,75 @@ export const procRoutes = [
     comparisonView,
     async (deps, req) =>
       comparisonPdf(deps, req.actor, req.params.id, req.query),
+  ],
+  [
+    "get",
+    "/proc/orders",
+    orderView,
+    (deps, req) => listOrders(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/proc/orders",
+    orderCreate,
+    (deps, req, key) => createOrder(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "get",
+    "/proc/orders/start",
+    orderCreate,
+    (deps, req) => orderStart(deps, req.actor, req.query.projectId),
+  ],
+  [
+    "put",
+    "/proc/orders/terms",
+    vendorListEdit,
+    (deps, req) => saveTerms(deps, req.actor, req.body),
+  ],
+  [
+    "post",
+    "/proc/orders/from-comparison/:csId",
+    orderCreate,
+    (deps, req, key) =>
+      ordersFromComparison(deps, req.actor, req.params.csId, key),
+    201,
+  ],
+  [
+    "get",
+    "/proc/orders/:id",
+    orderView,
+    (deps, req) => oneOrder(deps, req.actor, req.params.id),
+  ],
+  [
+    "patch",
+    "/proc/orders/:id",
+    orderCreate,
+    (deps, req) => changeOrder(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "post",
+    "/proc/orders/:id/submit",
+    orderCreate,
+    (deps, req, key) => submitOrder(deps, req.actor, req.params.id, key),
+    202,
+  ],
+  [
+    "get",
+    "/proc/orders/:id/gate",
+    orderView,
+    (deps, req) => orderGate(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/proc/orders/:id/issue",
+    orderCreate,
+    (deps, req) => issueOrder(deps, req.actor, req.params.id),
+  ],
+  [
+    "get",
+    "/proc/orders/:id/pdf",
+    orderView,
+    async (deps, req) => orderPdf(deps, req.actor, req.params.id, req.query),
   ],
 ];

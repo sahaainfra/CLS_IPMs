@@ -115,6 +115,7 @@ export const reportPermissions = {...planPermissions,...budgetPermissions,...set
   purchase: "proc.order.create",
   "proc-rfq":"proc.rfq.view",
   "proc-comparison":"proc.cs.view",
+  "proc-order":"proc.order.view",
   billing: "fin.invoice.create",
   finance: "fin.invoice.create",
 };
@@ -356,7 +357,7 @@ export function reports(deps, actor) {
       let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
-          (project || estimate?.single) && (planning?.single || bud?.single || estimate?.single || proj?.single || pay || ["plan-programme","plan-weekly","proc-comparison"].includes(reportKey) || rowCount === 1),
+          (project || estimate?.single) && (planning?.single || bud?.single || estimate?.single || proj?.single || pay || ["plan-programme","plan-weekly","proc-comparison","proc-order"].includes(reportKey) || rowCount === 1),
           422,
           "A single document needs one project and row",
         );

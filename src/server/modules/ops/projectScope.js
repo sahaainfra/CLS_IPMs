@@ -117,7 +117,7 @@ export const scope = {
      mdm_label_settings mis_defaults mis_periods
      ops_backup_checks ops_backup_schedules ops_backups
      ops_project_backup_schedules ops_project_backups ops_restore_requests
-     proc_lead_days proc_vendor_categories
+     proc_lead_days proc_term_templates proc_vendor_categories
      plant_paper_rules plant_rate_runs plant_rate_settings sig_profiles
      ui_agentic_changes ui_agentic_dismissals ui_agentic_views
      ui_dashboard_downloads ui_favourites ui_home_samples

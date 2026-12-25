@@ -15,7 +15,8 @@ const readable = (at) =>
       half,
   );
 // One procurement paper with its sign-off. A paper with an approval of its own
-// names it with `docType` and `docId`; `outside` is the other party that signs.
+// names it with `docType` and `docId`; `outside` is the other party that signs
+// in place of an approval, and `accepts` the one that signs beside our own people.
 export async function paper(
   g,
   {
@@ -26,6 +27,7 @@ export async function paper(
     issueType = docType,
     issueId = docId,
     outside,
+    accepts,
     data,
     ...rest
   },
@@ -70,7 +72,18 @@ export async function paper(
               org: outside,
             },
           ]
-        : signing.boxes,
+        : [
+            ...signing.boxes,
+            ...(accepts
+              ? [
+                  {
+                    role: "Accepted by the other party",
+                    state: "outside",
+                    org: accepts,
+                  },
+                ]
+              : []),
+          ],
     },
     ...rest,
   });

@@ -194,6 +194,18 @@ export function taxOverview(deps, a, q) {
     };
   });
 }
+// The code of the HSN, unless the item was approved with a code of its own.
+export function itemTaxCode(s, p, item, hsn) {
+  const override = s.one(
+    "SELECT details FROM mdm_changes WHERE company_id=? AND project_id=? AND page='items' AND code=? AND state='APPROVED' AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 1",
+    s.c,
+    p,
+    item.code,
+  );
+  return override && JSON.parse(override.details).hsnDefault
+    ? item.gst_code
+    : hsn.get(item.hsn)?.gst || item.gst_code;
+}
 export function itemGst(deps, a, id, q) {
   const item = itemRecord(deps, a, id, q.projectId),
     p = item.project_id;
@@ -217,18 +229,7 @@ export function itemGst(deps, a, id, q) {
           ),
         );
   check(site && supplier, 422, "Check supplier and project states");
-  const mapped = hsn.get(item.hsn)?.gst;
-  const override = s.one(
-    "SELECT details FROM mdm_changes WHERE company_id=? AND project_id=? AND page='items' AND code=? AND state='APPROVED' AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 1",
-    s.c,
-    p,
-    item.code,
-  );
-  const tax = current.get(
-    override && JSON.parse(override.details).hsnDefault
-      ? item.gst_code
-      : mapped || item.gst_code,
-  );
+  const tax = current.get(itemTaxCode(s, p, item, hsn));
   const price = prices(s, p, day).get(item.code);
   check(
     tax && !tax.closed && price,
