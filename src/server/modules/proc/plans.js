@@ -18,6 +18,7 @@ import {
   plansPath,
   planView,
 } from "../../../shared/procurement.js";
+import { askOpenRevisions } from "./orderRevisions.js";
 import { cardLink, cardScope, gateOfLines } from "./cards.js";
 import { askOpenIndents, askOpenOrders, gateOf } from "./gate.js";
 import {
@@ -211,6 +212,7 @@ function regate(g, plan) {
 export function regateProject(g) {
   askOpenIndents(g);
   askOpenOrders(g);
+  askOpenRevisions(g);
   for (const plan of of(
     g,
     "proc_purchase_plans",
@@ -224,6 +226,7 @@ for (const name of [
   "workflow.PROC_INDENT.approved",
   "workflow.PROC_ORDER.approved",
   "workflow.PROC_RELEASE.approved",
+  "workflow.PROC_ORDER_REV.approved",
 ])
   on(name, (payload, actor, deps, instance) => {
     const projectId = instance?.project_id ?? payload.projectId;

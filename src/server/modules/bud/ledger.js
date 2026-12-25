@@ -506,7 +506,9 @@ for (const [name, stage] of Object.entries(events)) {
     module: name.split(".")[0],
     money: name === "fin.payment.posted",
   });
-  on(name, (p, actor, deps) => {
+  on(name, (p, actor, deps) => commitment(p, actor, deps, stage, name));
+}
+function commitment(p, actor, deps, stage, name) {
     if (name === "fin.payment.posted" && p.costCode === "OPENING" && !p.wbsCode)
       return;
     const { projectId, wbsCode, costCode, amountPaise, quantityMilli = 0 } = p;
@@ -602,7 +604,6 @@ for (const [name, stage] of Object.entries(events)) {
       consumes: p.consumes || null,
     });
     raise(g);
-  });
 }
 // An approved order took an indent, or part of it: that much of the indent's
 // commitment ends, so the ledger never counts both.
@@ -620,11 +621,19 @@ on("proc.pr.consumed", (p, actor, deps) => {
   // Without the commitment it names, the event releases nothing.
   if (!consumes) return;
   check(
-    valid(eventId) && number(p.amountPaise) && number(p.quantityMilli),
+    valid(eventId) &&
+      Number.isSafeInteger(p.amountPaise) &&
+      Number.isSafeInteger(p.quantityMilli),
     422,
     "Check cost event",
   );
-  const s = store(deps, actor),
+  release(deps, actor, p);
+});
+// Takes from an open commitment, or puts back what was taken before (below
+// zero). `grow` lets an amended order go beyond its first amount.
+function release(deps, actor, p, grow = false) {
+  const { projectId, docNo, eventId, consumes } = p,
+    s = store(deps, actor),
     g = { s, actor, deps, projectId },
     prior = s.one(
       "SELECT * FROM bud_cost_entries WHERE company_id=? AND event_id=?",
@@ -645,7 +654,10 @@ on("proc.pr.consumed", (p, actor, deps) => {
   check(
     parent?.kind === "COMMITTED" &&
       parent.open >= p.amountPaise &&
-      parent.openQty >= p.quantityMilli,
+      parent.openQty >= p.quantityMilli &&
+      (grow ||
+        (parent.open - p.amountPaise <= parent.amount_paise &&
+          parent.openQty - p.quantityMilli <= parent.quantity_milli)),
     409,
     "Invalid consumption",
   );
@@ -663,15 +675,42 @@ on("proc.pr.consumed", (p, actor, deps) => {
     event_id: eventId,
     consumes,
   });
-});
-// The prompts that build these acts fill in what they do to the ledger.
+}
+// An amendment moves the commitment of its line by the difference, and its new
+// line begins one. A short close and a cancellation end what is still open.
 for (const name of ["proc.po.amended", "proc.po.closed", "proc.po.cancelled"]) {
   eventTypes.define(name, { module: "proc", fields: ["projectId", "docNo"] });
-  on(name, ({ projectId, docNo }, actor) =>
+  on(name, (p, actor, deps) => {
+    const { projectId, amountPaise = 0, quantityMilli = 0 } = p;
     check(
-      valid(docNo) && can(actor, "ui.home.view", { projectId }),
+      valid(p.docNo) && can(actor, "ui.home.view", { projectId }),
       403,
       "Project denied",
-    ),
-  );
+    );
+    // Without a line of the ledger the event moves nothing.
+    if (!p.eventId) return;
+    const amended = name === "proc.po.amended";
+    check(
+      valid(p.eventId) &&
+        Number.isSafeInteger(amountPaise) &&
+        Number.isSafeInteger(quantityMilli) &&
+        (amended || (amountPaise >= 0 && quantityMilli >= 0)),
+      422,
+      "Check cost event",
+    );
+    if (amended && !p.consumes)
+      return commitment(p, actor, deps, "PO", name);
+    const sign = amended ? -1 : 1;
+    release(
+      deps,
+      actor,
+      {
+        ...p,
+        amountPaise: sign * amountPaise,
+        quantityMilli: sign * quantityMilli,
+      },
+      amended,
+    );
+    raise({ s: store(deps, actor), actor, deps, projectId });
+  });
 }

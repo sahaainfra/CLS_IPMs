@@ -120,6 +120,10 @@ export const orderFlag = "ff.proc.p1504",
   orderCreate = "proc.order.create",
   orderType = "PROC_ORDER",
   releaseType = "PROC_RELEASE",
+  // An amendment, a short close or a cancellation of an approved order.
+  revisionType = "PROC_ORDER_REV",
+  orderAmend = "proc.order.amend",
+  orderClose = "proc.order.close",
   orderTypes = { PO: "Purchase", HIRE: "Hire", SERVICE: "Service" },
   priceBases = {
     DELIVERED: "Delivered at site",

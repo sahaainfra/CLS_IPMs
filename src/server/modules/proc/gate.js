@@ -140,6 +140,70 @@ function costCodeOf(g, itemCode) {
     )?.code
   );
 }
+// What an amendment asks of the budget: only the increase of each budget line
+// over the order in force. A decrease always passes.
+export function askIncrease(g, before, after) {
+  const { lines: budget } = budgetInForce(g),
+    first = new Map(before.map((l) => [l.id, l])),
+    more = after.map((l) => l.quantity_milli - (first.get(l.id)?.quantity_milli ?? 0)),
+    given = releases(
+      g,
+      after.map((l, i) => ({ ...l, quantity_milli: Math.max(0, more[i]) })),
+    ),
+    asked = new Map();
+  const lines = after.map((line, i) => {
+    const name = line.hire_terms
+        ? line.description
+        : (g.s.find("mdm_items", line.item_id)?.name ?? line.description),
+      now = budgetLine(budget, line.wbs_code, {
+        id: line.hire_terms ? "-" : (line.item_id ?? "-"),
+        name,
+      }),
+      item = now?.resource ?? name,
+      key = line.wbs_code + "\n" + item.toLowerCase(),
+      l = {
+        ...line,
+        item,
+        now,
+        moreMilli: !now || now.unit === line.unit ? more[i] : 0,
+        morePaise: line.taxable_paise - (first.get(line.id)?.taxable_paise ?? 0),
+        release: given[i],
+        key,
+      },
+      sum = asked.get(key) ?? { line: l, paise: 0, milli: 0, back: 0, backMilli: 0 };
+    sum.paise += l.morePaise;
+    sum.milli += l.moreMilli;
+    sum.back += given[i].paise;
+    sum.backMilli += given[i].milli;
+    asked.set(key, sum);
+    return l;
+  });
+  for (const sum of asked.values()) {
+    const { item, unit, wbs_code } = sum.line,
+      amountPaise = Math.max(0, sum.paise),
+      quantityMilli = Math.max(0, sum.milli);
+    const answer =
+      (amountPaise || quantityMilli) &&
+      gate(
+        g,
+        { stage: "PO", wbsCode: wbs_code, item, quantityMilli, amountPaise },
+        false,
+        false,
+        { paise: sum.back, milli: sum.backMilli },
+      );
+    Object.assign(sum, {
+      answer,
+      gate_result: answer ? answer.decision : "Allowed",
+      gate_words: answer
+        ? orderWords(answer, { item, unit })
+        : "No increase for the budget",
+    });
+  }
+  return lines.map(({ key, ...l }) => {
+    const { answer, gate_result, gate_words } = asked.get(key);
+    return { ...l, answer, gate_result, gate_words };
+  });
+}
 const openOrders = ["DRAFT", "RETURNED", "SUBMITTED"];
 export const orderLines = (g, orderId) =>
   g.s.all(
