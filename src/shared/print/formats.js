@@ -21,6 +21,15 @@ export const choices = {
   signaturesAt: { order: "On the order", end: "After the terms" },
   signPerRow: { 4: "4 boxes", 3: "3 boxes" },
   secondLanguage: { none: "English only", te: "Telugu", hi: "Hindi" },
+  // An image of a signature is neither a DSC nor an eSign. Which paper needs which
+  // kind: confirm with the company's legal and tax advisers.
+  signature: {
+    image: "Image on approval",
+    name: "Name only",
+    pen: "Pen on paper",
+    dsc: "Digital signature certificate (DSC)",
+    esign: "Aadhaar eSign",
+  },
   mono: { false: "Colour", true: "Black and white" },
 };
 export const choiceLabels = {
@@ -30,6 +39,7 @@ export const choiceLabels = {
   signaturesAt: "Place of the signatures",
   signPerRow: "Signatures in a row",
   secondLanguage: "Second language",
+  signature: "Kind of signing",
   mono: "Printer",
 };
 export const defaultLayout = {
@@ -39,6 +49,7 @@ export const defaultLayout = {
   signaturesAt: "order",
   signPerRow: 4,
   secondLanguage: "none",
+  signature: "image",
   mono: false,
 };
 // A choice arrives as a word of an address or as a value of JSON.

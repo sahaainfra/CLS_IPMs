@@ -26,6 +26,7 @@ import { standard } from "../../../shared/printDefaults.js";
 import { can } from "../../platform/authz/index.js";
 import { replay } from "../../platform/http/idempotency.js";
 import { printFonts } from "../../platform/print/fonts.js";
+import { checkCode } from "../../platform/print/checkCode.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
 import { instant, store, today } from "../updates/store.js";
@@ -56,6 +57,17 @@ const layoutOf = (deps, s, row) => ({
   ...activeSettings(deps, s.c).layout,
   ...JSON.parse(row.layout_json),
 });
+// How the people of one kind of paper sign it now.
+export function signingKind(deps, actor, formatNo) {
+  const s = store(deps, actor);
+  return layoutOf(
+    deps,
+    s,
+    (formatNo && active(rows(s, "AND format_no=?", formatNo))) || {
+      layout_json: "{}",
+    },
+  ).signature;
+}
 function scope(deps, actor, right) {
   check(actor?.userId, 401, "Sign in required");
   check(
@@ -321,6 +333,12 @@ const answer = ({ q, pages, faults, bytes, look, name, copyMarks = [] }) =>
         logo: look.images.logo
           ? Buffer.from(look.images.logo).toString("base64")
           : null,
+        // The marked small copies of the signatures, as the file has them.
+        images: Object.fromEntries(
+          Object.entries(look.images)
+            .filter(([k]) => k !== "logo")
+            .map(([k, v]) => [k, Buffer.from(v).toString("base64")]),
+        ),
       }
     : { fileName: file(name), bytes, faults };
 // A paper of the company. `issued` says that its approval is complete: the first
@@ -338,6 +356,8 @@ export async function printPaper(
     docRevision = 0,
     issued = false,
     marks: over = issued ? [] : [marks.draft],
+    // The pictures of the signatures and the code of the check page.
+    signed,
     q = {},
   },
 ) {
@@ -376,11 +396,17 @@ export async function printPaper(
       layout_json: JSON.stringify(kept),
     });
   const look = await dress(deps, actor);
+  // With another kind of signing the boxes hold names and no picture.
+  if ((kept.signature ?? "image") === "image")
+    Object.assign(look.images, signed?.images);
   const { pages, faults, bytes } = await makePaper(
     {
       ...look,
       format: formatBox(row),
       layout: kept,
+      check: signed?.code
+        ? checkCode(deps.config.origin, signed.code)
+        : undefined,
       mono: q.mono === undefined ? kept.mono : q.mono === "true",
       data: {
         ...data,

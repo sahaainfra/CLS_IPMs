@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
 import "@fontsource/noto-sans-telugu/400.css";
@@ -13,6 +13,9 @@ import AppShell from "./client/platform/shell/AppShell";
 import { applySavedTheme, applyTheme } from "./client/platform/theme";
 import { request } from "./client/modules/iam/api/auth";
 applySavedTheme();
+const CheckPaper = lazy(() => import("./client/modules/core/CheckPaper"));
+// The code of a paper opens its check page, with or without a login.
+const checkCode = location.hash.match(/^#check\?([\w-]{10,60})$/)?.[1];
 function App() {
   const [device, setDevice] = useState({});
   const [actor, setActor] = useState(undefined);
@@ -104,6 +107,12 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(
   <ErrorBoundary>
-    <App />
+    {checkCode ? (
+      <Suspense fallback={null}>
+        <CheckPaper code={checkCode} />
+      </Suspense>
+    ) : (
+      <App />
+    )}
   </ErrorBoundary>,
 );

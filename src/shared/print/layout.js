@@ -447,30 +447,45 @@ export function createLayout({ measure, settings = {} }) {
       const rows = [];
       for (let i = 0; i < people.length; i += n) rows.push(people.slice(i, i + n));
       const area = doc.tight ? 9 : doc.style === "compact" ? 12 : 15;
-      const w = BW / n;
+      // The code that opens the check page of the paper stands beside the boxes.
+      const code = doc.check ? 24 : 0;
+      const w = (BW - code) / n;
       const inner = w - 2 * st.pad;
+      const personLines = (s, width) =>
+        lines([{ t: s.name, bold: true }, { t: s.designation }, s.forName && { t: "for " + s.forName, soft: true }, { t: s.at, soft: true, pt: st.small }].filter(Boolean), { pt: st.body }, width);
       const made = rows.map((row) => {
         const cells = row.map((s) => {
           const signed = !!s.name && s.state === "signed";
           const head = lines(tr(s.role), { pt: st.small, bold: true }, inner);
-          const foot = lines(
-            signed
-              ? [{ t: s.name, bold: true }, { t: s.designation }, s.forName && { t: "for " + s.forName, soft: true }, { t: s.at, soft: true, pt: st.small }].filter(Boolean)
-              : s.state === "outside"
+          // Two approvers of one box stand side by side, a third below them.
+          const group = signed && s.signers?.length ? s.signers : [];
+          if (group.length > 1) {
+            const half = (inner - 2) / 2;
+            const pairs = [];
+            for (let i = 0; i < group.length; i += 2) {
+              const pair = group.slice(i, i + 2).map((p) => ({ p, foot: personLines(p, half) }));
+              pairs.push({ pair, footH: Math.max(...pair.map((p) => sumH(p.foot))) + 1.2 });
+            }
+            return { s, signed, head, pairs, half, foot: [], ownH: pairs.reduce((k, p) => k + area + p.footH, 0) };
+          }
+          const one = group[0] ? { ...s, ...group[0] } : s;
+          const foot = signed ? personLines(one, inner) : lines(
+            s.state === "outside"
                 ? [{ t: "Name:" }, { t: "Designation:" }, { t: "Date:" }, s.org && { t: "for " + s.org, soft: true, pt: st.small }].filter(Boolean)
                 : [{ t: s.designation, bold: true }, { t: s.state === "none" ? "" : "Waiting for approval", soft: true, pt: st.small }],
             { pt: st.body },
             inner,
           );
-          return { s, signed, head, foot };
+          return { s: one, signed, head, foot, ownH: area + sumH(foot) + 1.2 };
         });
         const headH = Math.max(...cells.map((c2) => sumH(c2.head))) + 1.2;
-        const footH = Math.max(...cells.map((c2) => sumH(c2.foot))) + 1.2;
-        return { cells, headH, footH, h: headH + area + footH };
+        return { cells, headH, h: headH + Math.max(...cells.map((c2) => c2.ownH)) };
       });
       const noteLines = note ? lines({ t: note, soft: true, pt: st.small }, {}, BW - 1) : [];
       const titleLs = title ? lines(title, { pt: st.body + 1, bold: true }, BW - 1) : [];
-      const h = sumH(titleLs) + made.reduce((k, r) => k + r.h, 0) + sumH(noteLines) + 1;
+      const checkLines = code ? lines(doc.check, { pt: st.small, soft: true }, code - 2) : [];
+      const boxesH = Math.max(made.reduce((k, r) => k + r.h, 0), code ? 21 + sumH(checkLines) : 0);
+      const h = sumH(titleLs) + boxesH + sumH(noteLines) + 1;
       return {
         h: h + 0.5,
         keepPrev: true,
@@ -484,16 +499,27 @@ export function createLayout({ measure, settings = {} }) {
               P.rect(xx, y, w, r.h);
               P.rect(xx, y, w, r.headH, { fill: FILL });
               P.text(c2.head, xx + st.pad, y + 0.6, inner);
-              if (c2.signed && c2.s.image) {
-                const iw = Math.min(inner, area * 2.6);
-                P.image(c2.s.image, xx + st.pad, y + r.headH + 0.7, iw, area - 1.4);
-              }
-              P.line(xx + st.pad, y + r.headH + area - 0.3, xx + w - st.pad, y + r.headH + area - 0.3, { color: SOFT, lw: 0.15 });
-              P.text(c2.foot, xx + st.pad, y + r.headH + area + 0.3, inner);
+              const person = (s, foot, px, py, width) => {
+                if (c2.signed && s.image) P.image(s.image, px, py + 0.7, Math.min(width, area * 2.6), area - 1.4);
+                P.line(px, py + area - 0.3, px + width, py + area - 0.3, { color: SOFT, lw: 0.15 });
+                P.text(foot, px, py + area + 0.3, width);
+              };
+              if (c2.pairs) {
+                let py = y + r.headH;
+                for (const row of c2.pairs) {
+                  row.pair.forEach((p, k) => person(p.p, p.foot, xx + st.pad + k * (c2.half + 2), py, c2.half));
+                  py += area + row.footH;
+                }
+              } else person(c2.s, c2.foot, xx + st.pad, y + r.headH, inner);
               P.region(c2.s.state === "outside" ? "acceptance" : "signatures", xx, y, w, r.h);
             });
             y += r.h;
           }
+          if (code) {
+            P.qr("check", x + BW - code + 3, y0 + 0.5, 20);
+            P.text(checkLines, x + BW - code + 2, y0 + 21, code - 2);
+          }
+          y = y0 + boxesH;
           P.text(noteLines, x, y + 0.7, BW - 1);
           P.region("signrow", x, y0, BW, y - y0);
         },

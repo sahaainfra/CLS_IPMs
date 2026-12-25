@@ -6,7 +6,8 @@ import "./paper.css";
 const mm = 25.4 / 72,
   order = { line: 1, image: 2, qr: 2, text: 3 },
   place = (o) => (o.t === "rect" ? (o.fill ? -1 : 0) : order[o.t]);
-function Op({ o, logo }) {
+function Op({ o, pictures }) {
+  const logo = o.t === "image" && pictures[o.name];
   if (o.t === "rect")
     return (
       <rect
@@ -118,7 +119,11 @@ export function PaperPreview({ paper, t }) {
             {[...p.ops]
               .sort((a, b) => place(a) - place(b))
               .map((o, n) => (
-                <Op key={n} o={o} logo={paper.logo} />
+                <Op
+                  key={n}
+                  o={o}
+                  pictures={{ ...paper.images, logo: paper.logo }}
+                />
               ))}
             {(p.marks ?? []).map((m) => (
               <text

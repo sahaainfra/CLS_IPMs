@@ -325,6 +325,8 @@
   "core.theme.edit": ["ITADM", "ITADMIN", "SYSADM"],
   "core.formats.view": ["SYSADM", "DIR", "PROCMGR", "COMMGR", "ACCMGR", "HRMGR"],
   "core.formats.edit": ["SYSADM"],
+  "core.signature.own": ["PLANTOP", "FOREMAN", "DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST", "ITADMIN", "SUPERADMIN"],
+  "core.signature.admin": ["SYSADM"],
   "core.settings.view": [
     "SYSADM",
     "DIR"

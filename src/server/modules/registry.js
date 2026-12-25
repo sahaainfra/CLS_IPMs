@@ -14,6 +14,7 @@ import {mountEvents} from "../platform/events/routes.js";
 import { pay } from "./pay/index.js";
 import { hr } from "./hr/index.js";
 import { mountReports } from "./core/reports.js";
+import { mountSignatures } from "./core/signatures.js";
 import { mountFormats } from "./core/documentFormats.js";
 import { mountAdmin } from "./core/routes.js";
 import { mountTheme } from "./core/theme.js";
@@ -95,6 +96,7 @@ export const registry = [
       mountCalendar(api, deps);
       mountReports(api, deps);
       mountFormats(api, deps);
+      mountSignatures(api, deps);
       mountFiles(api, deps);
       api.get(this.routePrefix, (req, res) => {
         try {

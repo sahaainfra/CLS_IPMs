@@ -19,6 +19,7 @@ import {
 } from "../src/server/modules/core/reports.js";
 import { adminRoutes } from "../src/server/modules/core/routes.js";
 import { calendarRoutes } from "../src/server/modules/core/calendarRoutes.js";
+import { signatureRoutes } from "../src/server/modules/core/signatures.js";
 import { formatRoutes } from "../src/server/modules/core/documentFormats.js";
 import { themeRoutes } from "../src/server/modules/core/theme.js";
 import { homePath, homePermission } from "../src/server/modules/core/home.js";
@@ -139,8 +140,9 @@ for (const [method, path, permission] of adminRoutes) {
   assert.ok(Object.hasOwn(baseline, permission));
   expected.add(method + " " + path);
 }
-for (const [method, path, permission] of [...themeRoutes, ...calendarRoutes, ...formatRoutes]) {
-  assert.ok(Object.hasOwn(baseline, permission));
+for (const [method, path, permission] of [...themeRoutes, ...calendarRoutes, ...formatRoutes, ...signatureRoutes]) {
+  // The check page of a paper is open to whoever holds the paper.
+  assert.ok(Object.hasOwn(baseline, permission) || (permission === null && path === "/core/signature/check/:code"));
   expected.add(method + " " + path);
 }
 console.log(adminRoutes.length, "company administration routes checked");

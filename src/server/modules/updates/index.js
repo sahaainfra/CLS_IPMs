@@ -5,6 +5,8 @@ import { replay } from "../../platform/http/idempotency.js";
 import { check, valid } from "../eng/validators.js";
 import { workspace } from "../ui/navigation.js";
 import { store, today } from "./store.js";
+import { removeLeavers } from "../core/signatures.js";
+import { signatureOption, signatureStepUp } from "../../../shared/signatures.js";
 import { profile, layout } from "./profile.js";
 import { coverBoard, coverAct, returnCovers } from "./cover.js";
 import {
@@ -61,6 +63,8 @@ const keys = [
     "dashboard",
   ].map((x) => "hr.opt." + x),
   "core.opt.calendar_auto_update",
+  signatureOption,
+  signatureStepUp,
   "mis.opt.escalation",
   "mis.opt.auto_close",
 ];
@@ -324,5 +328,6 @@ export function scheduledUpdates(deps) {
     const a = { companyId: id, userId: "scheduler" };
     if (isEnabled(db, "ff.hr.p0702", config.mode, id)) returnCovers(deps, a);
     if (isEnabled(db, "ff.core.p0104", config.mode, id)) runClose(deps, a);
+    removeLeavers(deps, a);
   }
 }
