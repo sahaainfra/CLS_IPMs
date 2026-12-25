@@ -234,6 +234,24 @@ export const subSettings = [
   ["ctr.payment_days", "Days to pay after certification", "DAYS", 30],
   ["ctr.msme_days", "Days to pay an MSME subcontractor", "DAYS", 45],
   [
+    "ctr.sub.class_limits",
+    "Maximum order by class in paise",
+    "LIMITS",
+    { B: 5000000000, C: 1000000000 },
+  ],
+  ["ctr.sub.renew_months", "Registration validity in months", "MONTHS", 12],
+  [
+    "ctr.sub.documents",
+    "Required documents by constitution and trade",
+    "DOCUMENTS",
+    {
+      "*": ["panCard", "cheque", "licence", "insurance"],
+      FIRM: ["deed"],
+      COMPANY: ["deed"],
+      LLP: ["deed"],
+    },
+  ],
+  [
     "ctr.jms.testcheck_pct",
     "Lines the Project Manager test-checks",
     "PERCENT",

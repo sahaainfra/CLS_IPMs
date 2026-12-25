@@ -13,7 +13,9 @@ import {
 } from "../../../shared/subcontracts.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
-import { onHold } from "../proc/vendors.js";
+import { registrationFlag } from "../../../shared/registration.js";
+import { subcontractorView } from "../../../shared/subcontracts.js";
+import { holdReasons } from "./registrationLife.js";
 import { offset, store, today } from "../updates/store.js";
 import {
   asked,
@@ -128,14 +130,21 @@ export function projectData(deps, actor, s, projectId) {
     now = day(g),
     all = [
       ...Object.keys(kinds).flatMap((kind) => papers(g, kind)),
-      ...registrations(g),
+      ...(allowed(g, subcontractorView) &&
+      isEnabled(deps.db, registrationFlag, deps.config.mode, actor.companyId)
+        ? registrations(g)
+        : []),
     ],
     lines = projectLines(g),
     items = workItems(g),
     holds = new Map(),
     adjusted = new Map();
   const heldFor = (d) => {
-    if (!holds.has(d.partner)) holds.set(d.partner, onHold(s, d));
+    if (!holds.has(d.partner))
+      holds.set(
+        d.partner,
+        holdReasons(s, s.find("ctr_subcontractors", d.firm), now),
+      );
     return holds.get(d.partner);
   };
   // What approved bills kept back or took back, by the code of the line.
@@ -192,7 +201,10 @@ export function projectData(deps, actor, s, projectId) {
   for (const o of orders) o.blocked = blocked(o);
   const bills = of(all, "BILL").map((b) => ({
     ...b,
-    hold: b.state === "APPROVED" ? b.hold_words || heldFor(b) : "",
+    hold:
+      b.state === "APPROVED"
+        ? [b.hold_words, heldFor(b)].filter(Boolean).join(" · ")
+        : "",
   }));
   const running = orders.filter((o) => live.includes(o.state));
   // A guarantee that ended while an advance is open stops the next payment.
@@ -233,10 +245,11 @@ export function projectData(deps, actor, s, projectId) {
     ],
     waiting: s
       .all(
-        "SELECT id,doc_id,doc_no FROM wf_instances WHERE company_id=? AND project_id=? AND doc_type LIKE 'CTR_%' AND status='SUBMITTED' AND deleted_at IS NULL ORDER BY created_at",
+        "SELECT * FROM wf_instances WHERE company_id=? AND project_id=? AND doc_type LIKE 'CTR_%' AND status='SUBMITTED' AND deleted_at IS NULL ORDER BY created_at",
         s.c,
         projectId,
       )
+      .filter((r) => workflow(deps).canRead(actor, r))
       .map((r) => {
         const { waitingWith, canAct } = workflow(deps).describe(actor, r.id);
         return {
@@ -266,11 +279,14 @@ function workRows(x) {
     )
     .map((d) => {
       const instance = s.one(
-          "SELECT id,doc_type FROM wf_instances WHERE company_id=? AND doc_id=? AND doc_type LIKE 'CTR_%' AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1",
+          "SELECT * FROM wf_instances WHERE company_id=? AND doc_id=? AND doc_type LIKE 'CTR_%' AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1",
           s.c,
           d.id,
         ),
-        protocol = instance && workflow(deps).describe(actor, instance.id),
+        protocol =
+          instance && workflow(deps).canRead(actor, instance)
+            ? workflow(deps).describe(actor, instance.id)
+            : null,
         waiting = open(d) ? protocol?.waitingWith : null,
         lapsed = x.lapsed.includes(d);
       const status =

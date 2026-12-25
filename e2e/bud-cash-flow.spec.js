@@ -9,7 +9,9 @@ everySize(
     await projectSession(page, "sravani.t");
     await page.goto("/#/bud/budget?project=all");
     const desk = page.locator(".budDesk");
-    await expect(desk).toContainText("12.28 %", { timeout: 20000 });
+    // BUD-0007 Rev 0 has ₹18.04 crore margin on ₹148 crore contract value.
+    await expect(desk).toContainText("12.19 %", { timeout: 20000 });
+    await expect(desk).toContainText("BUD-0007");
     for (const tab of ["Phasing", "Cash flow"]) {
       await desk.getByRole("button", { name: tab, exact: true }).click();
       if (tab === "Phasing")

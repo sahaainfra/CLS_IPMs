@@ -37,6 +37,12 @@ const shown = (o, v, t) =>
           DAYS: () => v + " " + t("days"),
           RUPEES: () => cash(v),
           SECTION: () => v,
+          MONTHS: () => v + " " + t("months"),
+          LIMITS: () => ["B", "C"].map((k) => k + " " + cash(v[k])).join(" · "),
+          DOCUMENTS: () =>
+            Object.entries(v)
+              .map(([k, l]) => k + " " + l.join(", "))
+              .join(" · "),
         }[o.unit]();
 export default function Options({ actor, route, go, scope }) {
   const t = subText(actor.language),
@@ -274,13 +280,25 @@ function Change({ sheet, projectId, who, close, done, t }) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget));
     if (o) {
+      if (["DOCUMENTS", "LIMITS"].includes(o.unit)) {
+        try {
+          return send("options", "PATCH", {
+            key: o.key,
+            value: JSON.parse(String(f.value)),
+            reason: f.reason,
+          });
+        } catch {
+          fail(t("Check the value"));
+          return;
+        }
+      }
       const value = isSwitch
         ? o.unit
           ? Number(f.value === "on")
           : f.value === "on"
         : o.unit === "SECTION"
           ? String(f.value).trim()
-          : o.unit === "DAYS"
+          : ["DAYS", "MONTHS"].includes(o.unit)
             ? Number(f.value)
             : hundredths(f.value);
       return send("options", "PATCH", { key: o.key, value, reason: f.reason });
@@ -345,21 +363,30 @@ function Change({ sheet, projectId, who, close, done, t }) {
                 RUPEES: " (₹)",
                 DAYS: " (" + t("days") + ")",
               }[o.unit] ?? ""}
-              <input
-                name="value"
-                required
-                inputMode={o.unit === "SECTION" ? "text" : "decimal"}
-                {...(o.unit !== "SECTION" && {
-                  type: "number",
-                  min: 0,
-                  step: o.unit === "DAYS" ? 1 : 0.01,
-                })}
-                defaultValue={
-                  ["PERCENT", "RUPEES"].includes(o.unit) && o.value !== null
-                    ? o.value / 100
-                    : (o.value ?? "")
-                }
-              />
+              {["LIMITS", "DOCUMENTS"].includes(o.unit) ? (
+                <textarea
+                  name="value"
+                  required
+                  rows={6}
+                  defaultValue={JSON.stringify(o.value, null, 2)}
+                />
+              ) : (
+                <input
+                  name="value"
+                  required
+                  inputMode={o.unit === "SECTION" ? "text" : "decimal"}
+                  {...(o.unit !== "SECTION" && {
+                    type: "number",
+                    min: 0,
+                    step: ["DAYS", "MONTHS"].includes(o.unit) ? 1 : 0.01,
+                  })}
+                  defaultValue={
+                    ["PERCENT", "RUPEES"].includes(o.unit) && o.value !== null
+                      ? o.value / 100
+                      : (o.value ?? "")
+                  }
+                />
+              )}
             </label>
           ))}
         {add && (

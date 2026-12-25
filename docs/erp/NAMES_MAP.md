@@ -158,7 +158,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | inv.recon.create | SK, SE | Current |
 | ctr.subhome.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP | Current |
 | ctr.subcontractor.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP, MDSTEW, HRMGR | Current |
-| ctr.subcontractor.register | PROCIC, PROCMGR | Reserved |
+| ctr.subcontractor.register | PROCIC, PROCMGR | Current |
 | ctr.workorder.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE | Current |
 | ctr.workorder.create | PROCIC, QS | Reserved |
 | ctr.workorder.amend | PROCIC, QS | Reserved |

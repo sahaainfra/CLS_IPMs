@@ -1,0 +1,284 @@
+.scrPage {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scrPage
+  :is(
+    .scrEntry,
+    .scrStack,
+    .scrGrid,
+    .scrFacts,
+    .scrSection,
+    .scrSummary,
+    .scrProof,
+    .scrDiff
+  ) {
+  display: grid;
+  align-content: start;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+.scrPage :is(.scrStack, .scrSection, .scrSummary) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.scrPage :is(.scrGrid, .scrFacts) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-items: end;
+}
+.scrPage .scrFacts {
+  align-items: start;
+  margin: 0;
+}
+.scrPage .scrFacts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.scrPage :is(small, dt, .scrHead) {
+  font-size: var(--detail-size);
+  color: var(--muted);
+}
+.scrPage .scrWide {
+  grid-column: 1/-1;
+}
+.scrPage :is(.scrChoices, .scrTools, .scrBetween, .scrCheck) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+}
+.scrPage .scrBetween {
+  justify-content: space-between;
+}
+.scrPage :is(.scrSection, .scrSummary, .scrProof, .scrRepeat) {
+  margin: 0;
+}
+.scrPage :is(.scrSection, .scrAlert, .scrSummary, .scrProgress) {
+  scroll-margin-top: calc(
+    var(--top-height) + var(--header-height) + var(--section-gap)
+  );
+}
+.scrPage .scrProgress {
+  margin-bottom: var(--section-gap);
+}
+.scrPage :is(.scrProof, .scrRepeat, .scrDiff) {
+  border-top: 1px solid var(--edge);
+  padding-top: var(--section-gap);
+}
+.scrPage .scrProof {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  align-items: center;
+}
+.scrProof small {
+  display: block;
+}
+.scrPage .scrProof .scrChoices {
+  grid-column: 1/-1;
+}
+.scrPage .scrSection label:not(.scrCheck) {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  font-size: var(--body-size);
+}
+.scrPage :is(input:not([type="checkbox"]), select) {
+  min-width: 0;
+  width: 100%;
+  font-size: var(--input-size);
+}
+.scrPage .scrCheck {
+  min-height: max(var(--touch), var(--control));
+  flex-wrap: nowrap;
+}
+.scrPage .scrCheck input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand-primary);
+}
+.scrPage .scrTools > * {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.scrPage .scrTools input {
+  flex: 2 1 190px;
+}
+.scrPage .scrTools button {
+  flex: 0 0 auto;
+}
+.scrPage .scrChoices button {
+  white-space: nowrap;
+}
+.scrPage
+  :is(
+    .scrChoices button[aria-pressed="true"],
+    .scrIndex [aria-current="step"]
+  ) {
+  background: var(--brand-primary-tint);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary-text, var(--link));
+  font-weight: 600;
+}
+.scrPage .scrChips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-block: var(--section-gap);
+}
+.scrPage .scrChips button {
+  flex: none;
+}
+.scrPage .scrRegister {
+  padding: var(--panel-inset);
+  min-width: 0;
+}
+.scrPage .scrHead {
+  display: none;
+}
+.frame .content .scrPage .scrRow,
+.frame .content .scrPage .scrIndex button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px var(--section-gap);
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  white-space: normal;
+  min-height: var(--list-height);
+  height: auto;
+  border-radius: 0;
+  border-width: 0 0 1px;
+  border-color: var(--edge);
+  padding: var(--section-gap) 0;
+  font-size: var(--body-size);
+  font-weight: 400;
+}
+.scrPage .scrRow strong {
+  grid-row: 1;
+  grid-column: 1;
+}
+.scrPage .scrRow b {
+  text-align: right;
+  color: var(--brand-primary-text, var(--link));
+}
+.scrPage .scrRow span {
+  font-size: var(--detail-size);
+  color: var(--muted);
+}
+.scrPage .scrRow span:first-child {
+  text-align: right;
+}
+.scrPage .scrRow span:nth-child(4),
+.scrPage .scrRow span:nth-child(7),
+.scrPage .scrRow span:nth-child(8),
+.scrPage .scrRow span:nth-child(9) {
+  display: none;
+}
+.scrPage .scrRow span:nth-child(5) {
+  text-align: right;
+}
+.scrPage .scrRow span:nth-child(6)::before {
+  content: "TDS ";
+}
+.scrPage .scrDanger,
+.scrPage .scrRow b.scrDanger,
+.scrPage .scrAlert {
+  color: var(--error);
+  font-weight: 700;
+}
+.scrPage .scrSummary .scrDanger {
+  font-size: 16px;
+}
+.scrPage .scrProof a {
+  display: flex;
+  align-items: center;
+  min-height: max(var(--control), var(--touch));
+  min-width: 44px;
+}
+@media (min-width: 768px) {
+  .scrPage .scrEntry {
+    grid-template-columns: minmax(155px, 21%) minmax(0, 1fr);
+    align-items: start;
+  }
+  .scrPage .scrIndex {
+    position: sticky;
+    top: var(--section-gap);
+    padding: 0;
+  }
+  .frame .content .scrPage .scrIndex button {
+    grid-template-columns: 1fr;
+    padding-inline: var(--panel-inset);
+    gap: 1px;
+  }
+  .scrPage .scrProof {
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .scrPage .scrProof .scrChoices {
+    grid-column: 3;
+  }
+  .scrPage .scrDiff {
+    grid-template-columns: 1fr 2fr 2fr;
+  }
+}
+@media (min-width: 1100px) {
+  .frame .content .scrPage .scrRow,
+  .scrPage .scrHead {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1.15fr 1fr 0.65fr 0.55fr 0.8fr 0.6fr 0.9fr 1.1fr;
+    gap: var(--section-gap);
+    padding: var(--section-gap) 0;
+  }
+  .scrPage .scrHead {
+    border-block: 1px solid var(--edge);
+  }
+  .scrPage .scrRegister .scrRow :is(span, strong, b) {
+    display: block;
+    grid-column: auto;
+    grid-row: auto;
+    text-align: left;
+  }
+  .scrPage .scrRow span:nth-child(6)::before {
+    content: none;
+  }
+}
+.frame .content .scrPage .scrRegister .scrRow > span:not(.status) {
+  max-width: none;
+  justify-items: start;
+  text-align: left;
+}
+@media (max-width: 1099px) {
+  .frame
+    .content
+    .scrPage
+    .scrRegister
+    .scrRow
+    > span:is(:first-child, :nth-child(5)) {
+    justify-items: end;
+    text-align: right;
+  }
+  .frame .content .scrPage .scrRegister .scrRow > span:nth-child(6) {
+    display: block;
+  }
+}
+@media (max-width: 767px) {
+  .scrPage :is(.scrGrid, .scrFacts) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scrPage .scrGrid label:has(input[type="date"]),
+  .scrPage .scrCheck {
+    grid-column: 1/-1;
+  }
+  .scrPage
+    .scrGrid
+    label:has(
+      input[name="name"],
+      input[name="address"],
+      input[name="siteAddress"],
+      input[name="accidentNotes"],
+      input[name="email"],
+      input[name="accountNumber"],
+      input[name="panName"]
+    ) {
+    grid-column: 1/-1;
+  }
+  .scrPage .scrRow span:nth-child(5) {
+    white-space: nowrap;
+  }
+}

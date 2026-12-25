@@ -31,6 +31,14 @@ export async function request(
   return response.json();
 }
 export async function sendFile(item) {
+  if(item.registration){
+    const {path,body,method,uploads}=item.registration;
+    for(const [name,photo] of Object.entries(uploads)){
+      const file=await sendFile({...photo,owner:item.owner,key:item.key+"-"+name});
+      body.fields.documents[name]={...body.fields.documents[name],fileId:file.id};
+    }
+    return api(path,{body,method,key:item.key,owner:item.owner});
+  }
   if (item.weekly) return api("plan/weekly/record",{method:"POST",body:item.weekly,owner:item.owner,key:item.key});
   if (item.milestone) {
     const {id,body}=item.milestone;

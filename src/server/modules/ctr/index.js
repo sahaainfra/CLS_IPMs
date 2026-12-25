@@ -1,14 +1,21 @@
 import { sendPaper } from "../core/documentFormats.js";
 import { replay } from "../../platform/http/idempotency.js";
-import { openingType } from "../../../shared/subcontracts.js";
+import { fileRule, registrationResolver } from "./registration.js";
+import { openingType, subRegType } from "../../../shared/subcontracts.js";
 import { openingResolver } from "./openingOrders.js";
 import { ctrRoutes } from "./routes.js";
 import "./close.js";
 import "./events.js";
 export const withCtr = (deps) => ({
   ...deps,
+  fileResolvers: {
+    ...deps.fileResolvers,
+    ctr_subcontractors: fileRule(deps, false),
+    ctr_private_proof: fileRule(deps, true),
+  },
   workflowResolvers: {
     ...deps.workflowResolvers,
+    [subRegType]: registrationResolver(deps),
     [openingType]: openingResolver(deps),
   },
 });
@@ -18,6 +25,7 @@ export const ctr = {
   tables: [
     "subcontractors",
     "subcontractor_docs",
+    "subcontractor_requests",
     "work_orders",
     "work_order_items",
     "wo_free_issue",
@@ -40,10 +48,14 @@ export const ctr = {
     for (const [method, path, , answer, created = 200] of ctrRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
-        if (method === "get" && req.query.format)
+        if (path === "/ctr/budget-comparison" && req.query.format)
           return answer(deps, req).then((paper) => sendPaper(res, paper));
         // A read, and the check of a file, save nothing and need no key.
-        if (method === "get" || req.body?.dryRun === true)
+        if (
+          method === "get" ||
+          (path === "/ctr/opening-work-orders/import" &&
+            req.body?.dryRun === true)
+        )
           return res.json({ data: answer(deps, req) });
         const { status, body } = replay(deps, req, () => ({
           status: created,
