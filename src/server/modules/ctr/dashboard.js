@@ -1,3 +1,6 @@
+import { runRight, remarkRight } from "./ratings.js";
+import { siteRecords } from "./siteRecords.js";
+import { application } from "./registrationFields.js";
 import { can } from "../../platform/authz/index.js";
 import {
   moneyView,
@@ -31,7 +34,9 @@ function progress(o, day, money) {
             10000,
         ) / 100
       : null;
-  const certified = o.value ? Math.round((o.billed * 10000) / o.value) : null;
+  const certified = o.value
+    ? Math.round((o.billed * 10000) / o.value) / 100
+    : null;
   return {
     reference: o.reference,
     revision: o.revision,
@@ -61,6 +66,7 @@ function balances(data, own, orders) {
     unbilled: measured - billed,
     paid: null,
     retention: sum(orders, "retention"),
+    security: sum(orders, "security_held_paise"),
     given,
     recovered: given - left,
     left,
@@ -146,6 +152,20 @@ function snapshot(deps, actor, id, projectId, required) {
       day,
       firm,
       ratings: monthly,
+      canRate: can(actor, runRight, { projectId }),
+      canRemark: can(actor, remarkRight, { projectId }),
+      site: siteRecords(s, projectId, id, day),
+      rates: money
+        ? (application(s, s.find("ctr_subcontractors", id)).rates ?? []).map(
+            ({ item, ratePaise, unit, validTo, trade }) => ({
+              item,
+              ratePaise,
+              unit,
+              validTo,
+              trade,
+            }),
+          )
+        : null,
       orders: orders.map((o) => progress(o, day, money)),
       balances: money ? balances(data, own, orders) : null,
       budget: can(actor, subHomeView, { projectId })

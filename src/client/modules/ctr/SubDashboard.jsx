@@ -1,0 +1,374 @@
+import { paperFile, saveBlob } from "../../platform/print/paperFiles";
+import { dashboardText } from "../../../shared/i18n/subDashboard";
+import { api } from "../../platform/api/client";
+import { useState } from "react";
+import { useServerData } from "../../platform/shell/useNavigation";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
+import { Shell } from "../proc/parts";
+import { fullDate } from "../fin/words";
+import { cash } from "../../../shared/rupees";
+import { pct } from "./registrationForm";
+import { subText } from "./words";
+import { BudgetComparisonTable } from "./BudgetComparisonTable";
+import "./subcontracts.css";
+import "./dashboard.css";
+const labels = {
+  billed: "Billed",
+  retention: "Retention held",
+  payable: "Net payable now",
+  value: "Work order value",
+  measured: "Measured",
+  paid: "Paid",
+  left: "Advance left",
+  approvedNotes: "Debit notes",
+  unbilled: "Measured not billed",
+  given: "Advance given",
+  recovered: "Advance recovered",
+  disputedNotes: "Disputed notes",
+  materialPending: "Material to recover",
+  materialRecovered: "Material recovered",
+  held: "On hold",
+  security: "Security deposit held",
+};
+const percent = (n) => (n == null ? "—" : pct(Math.round(n * 100)));
+export default function SubDashboard({ actor, scope, route, go }) {
+  const t = dashboardText(actor.language, subText(actor.language)),
+    title = t("Subcontractor dashboard"),
+    back = () => go("/ctr/subcontractors", "All", "", scope);
+  const { data, error } = useServerData(
+    !!route.id,
+    "ctr/subcontractors/" + route.id + "/dashboard",
+    "",
+    { projectId: scope || "all" },
+  );
+  if (!data) return <Shell {...{ title, back, error, t }} />;
+  return (
+    <div className="subPage subOverview stack">
+      <PageHeader {...{ title, t, back }} parent={t("Subcontracts")} />
+      {data.rows.map((r) => (
+        <Project key={r.projectId + r.firm.id} {...{ r, t, go }} />
+      ))}
+    </div>
+  );
+}
+function Project({ r, t, go }) {
+  const { firm: f, balances: b, ratings, projectId } = r,
+    phone = usePhone();
+  const [more, expand] = useState(false),
+    [compare, show] = useState(false);
+  const latest = ratings[0],
+    full = !phone || more;
+  return (
+    <article className="stack">
+      <section className="panel padBox">
+        <h2>
+          {f.name} · {projectId}
+        </h2>
+        <div>
+          {f.reference} · {t("Class")} {f.class || "—"} · {f.trades.join(", ")}{" "}
+          · TDS {pct(f.tds.rateBp)} · MSME {f.msme || "—"}
+        </div>
+        <div>
+          {t("Registration")} · {t(f.state)} {f.validTo && fullDate(f.validTo)}
+        </div>
+        {f.hold && (
+          <strong className="scrDanger">
+            {t("Payment on hold")} · {f.hold}
+          </strong>
+        )}
+      </section>
+      <div className="subFigures">
+        {b &&
+          Object.entries(labels)
+            .slice(0, full ? undefined : 3)
+            .map(([k, label]) => (
+              <div className="panel padBox" key={k}>
+                <small>{t(label)}</small>
+                <strong>
+                  {b[k] == null ? t("Not posted yet (Step 23)") : cash(b[k])}
+                </strong>
+              </div>
+            ))}
+        <div className="panel padBox">
+          <small>{t("Rating")}</small>
+          <strong>{latest ? latest.score + " · " + latest.band : "—"}</strong>
+        </div>
+      </div>
+      <section className="panel padBox">
+        <h2>
+          {t("Work orders")} · {r.orders.length}
+        </h2>
+        {r.orders.map((o) => (
+          <div key={o.reference} className="subPace">
+            <strong>
+              {o.reference} · {t("Rev")} {o.revision}{" "}
+              {o.value != null && cash(o.value)} · {t(o.pace)}
+            </strong>
+            {[
+              [t("Certified"), o.certified],
+              [t("Time gone"), o.elapsed],
+            ].map(([label, n]) => (
+              <div key={label}>
+                <span>{label}</span>
+                <progress max="100" value={n ?? 0} />
+                <span>{percent(n)}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </section>
+      <section className="panel padBox">
+        <h2>{t("Pipeline")}</h2>
+        <div>
+          {f.due} {t("expiring")} · {f.expired} {t("expired")} · {f.missing}{" "}
+          {t("missing")}
+        </div>
+        {r.pipeline.map((d) => (
+          <div key={d.reference}>
+            {d.reference} · {t(d.state)}
+          </div>
+        ))}
+        {r.guarantees.map((g) => (
+          <div key={g.reference}>
+            {g.reference} · {t("Guarantee")} · {fullDate(g.expires)}
+          </div>
+        ))}
+      </section>
+      {phone && (
+        <button onClick={() => expand(!more)}>
+          {t(full ? "Show less" : "Show all")}
+        </button>
+      )}
+      {full && (
+        <>
+          <section className="panel padBox">
+            <h2>
+              {t("Labour")} · {t("Last 14 days")}
+            </h2>
+            {r.site.stale && <strong>{t("Stale data")}</strong>}
+            {r.site.labour.map((row) => (
+              <div key={row.day}>
+                {fullDate(row.day)} ·{" "}
+                <progress
+                  value={row.actual}
+                  max={Math.max(row.actual, row.committed, 1)}
+                />{" "}
+                {row.actual} / {row.committed}{" "}
+                {row.shortfall && <strong>{t("Shortfall")}</strong>}
+              </div>
+            ))}
+            <div>
+              {t("Open NCRs")} · {r.site.openNcrs?.length ?? "—"}{" "}
+              {r.site.openNcrs?.join(", ")}
+            </div>
+            <div>
+              {t("Safety observations")} · {r.site.safety ?? "—"}
+            </div>
+            {r.site.hindranceDays != null && (
+              <div>
+                {t("Hindrance days")} · {r.site.hindranceDays}
+              </div>
+            )}
+          </section>
+          {r.budget && (
+            <section className="panel padBox">
+              <h2>{t("Budget comparison")}</h2>
+              <BudgetComparisonTable {...r.budget} t={t} select={undefined} />
+            </section>
+          )}
+          <section className="panel padBox">
+            <h2>{t("Monthly rating")}</h2>
+            {r.canRate && <Assessment r={r} t={t} />}
+            {ratings.map((x) => (
+              <div key={x.id}>
+                {x.period} <progress value={x.score} max="100" /> {x.score} ·{" "}
+                {x.band}
+                {x.remarks.map((note, i) => (
+                  <p key={i}>{note.remark}</p>
+                ))}
+                {r.canRemark && <Assessment r={r} rating={x.id} t={t} />}
+              </div>
+            ))}
+          </section>
+          <section className="panel padBox">
+            <h2>{t("Activity")}</h2>
+            {r.activity.map((d) => (
+              <div key={d.kind + d.reference}>
+                {fullDate(d.at.slice(0, 10))} · {d.reference} · {t(d.state)} ·{" "}
+                {d.by}
+              </div>
+            ))}
+          </section>
+          <div className="subActions">
+            {b && <Exports projectId={projectId} id={f.id} />}
+            <button onClick={() => show(!compare)}>
+              {t("Compare with others")}
+            </button>
+            <button
+              onClick={() =>
+                go("/ctr/subcontractors/" + f.id, "All", "", projectId)
+              }
+            >
+              {t("Registration")}
+            </button>
+          </div>
+          {compare && <Compare {...{ projectId, f, t }} />}
+        </>
+      )}
+    </article>
+  );
+}
+function Compare({ projectId, f, t }) {
+  const [picked, set] = useState([]);
+  const list = useServerData(true, "ctr/subcontractors", "", { projectId });
+  const { data, error } = useServerData(
+    !!picked.length,
+    "ctr/subcontractors/compare",
+    "",
+    { projectId, ids: [f.id, ...picked].join(",") },
+  );
+  return (
+    <section className="panel padBox">
+      {list.data?.rows
+        .filter(
+          (x) => x.id !== f.id && x.trades.some((v) => f.trades.includes(v)),
+        )
+        .map((x) => (
+          <button
+            key={x.id}
+            aria-pressed={picked.includes(x.id)}
+            disabled={picked.length === 3 && !picked.includes(x.id)}
+            onClick={() =>
+              set(
+                picked.includes(x.id)
+                  ? picked.filter((id) => id !== x.id)
+                  : [...picked, x.id],
+              )
+            }
+          >
+            {x.name}
+          </button>
+        ))}
+      {(error || list.error) && <p role="alert">{t("Unable to compare")}</p>}
+      {picked.length > 0 && (
+        <div className="subFigures">
+          {data?.rows.map((x) => (
+            <div key={x.firm.id}>
+              <strong>{x.firm.name}</strong>
+              {x.ratings[0]?.band || "—"} · {x.orders.length} {t("Work orders")}{" "}
+              · {x.firm.missing} {t("missing")}{" "}
+              {x.balances && cash(x.balances.value)}
+              {x.rates?.map((rate, i) => (
+                <div key={i}>
+                  {rate.item} · {cash(rate.ratePaise)} / {rate.unit} ·{" "}
+                  {fullDate(rate.validTo)}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+function Assessment({ r, rating = "", t }) {
+  const [error, fail] = useState(""),
+    [busy, setBusy] = useState(false);
+  const fields = ["progress", "quality", "safety", "compliance"];
+  async function save(e) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    const values = Object.fromEntries(new FormData(e.currentTarget));
+    const projectId = r.projectId;
+    try {
+      await api("ctr/sub-ratings/" + (rating ? rating + "/remarks" : "run"), {
+        method: "POST",
+        body: rating
+          ? { projectId, remark: values.remark }
+          : {
+              projectId,
+              period: values.period,
+              reason: values.reason,
+              entries: [
+                {
+                  subcontractorId: r.firm.id,
+                  ...Object.fromEntries(
+                    fields.map((k) => [k, Number(values[k])]),
+                  ),
+                },
+              ],
+            },
+      });
+      location.reload();
+    } catch (err) {
+      fail(err.message);
+      setBusy(false);
+    }
+  }
+  return (
+    <details>
+      <summary>{t(rating ? "Add remark" : "Run rating")}</summary>
+      <form className="stack" onSubmit={save}>
+        {rating ? (
+          <textarea
+            name="remark"
+            aria-label={t("Remark")}
+            required
+            maxLength={1000}
+          />
+        ) : (
+          <>
+            <label>
+              {t("Month")}
+              <input type="month" name="period" required />
+            </label>
+            <div className="subFigures">
+              {fields.map((k) => (
+                <label key={k}>
+                  {t(k)}
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    name={k}
+                    required
+                  />
+                </label>
+              ))}
+            </div>
+            <label>
+              {t("Correction reason")}
+              <input name="reason" />
+            </label>
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <button disabled={busy}>{t("Save")}</button>
+      </form>
+    </details>
+  );
+}
+function Exports({ projectId, id }) {
+  const [error, fail] = useState("");
+  async function download(format) {
+    fail("");
+    try {
+      const { blob } = await paperFile(
+        "ctr/subcontractors/" + id + "/dashboard",
+        { projectId, format },
+      );
+      saveBlob(blob, "subcontractor-" + projectId + "." + format);
+    } catch (err) {
+      fail(err.message);
+    }
+  }
+  return (
+    <div>
+      <button onClick={() => download("pdf")}>PDF</button>{" "}
+      <button onClick={() => download("xlsx")}>Excel</button>
+      {error && <div role="alert">{error}</div>}
+    </div>
+  );
+}

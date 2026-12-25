@@ -152,6 +152,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    4 + // Two November subcontractor ratings and two daily site observations
     510 + // Eight subcontractor profiles, proof uploads and links, master checks, numbers, approvals and hold notices
     166 + // Two quantity surveyors, seven partners, two WBS codes, five budget lines, three subcontractors and the three work orders placed before the ERP with their approvals and commitments
     8 + // The material reconciliation of the cement and the steel

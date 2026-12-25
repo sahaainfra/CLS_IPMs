@@ -27,6 +27,8 @@ export const ctr = {
     "subcontractor_docs",
     "subcontractor_requests",
     "sub_ratings",
+    "site_records",
+    "rating_remarks",
     "work_orders",
     "work_order_items",
     "wo_free_issue",
@@ -49,7 +51,13 @@ export const ctr = {
     for (const [method, path, , answer, created = 200] of ctrRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
-        if (path === "/ctr/budget-comparison" && req.query.format)
+        if (
+          [
+            "/ctr/budget-comparison",
+            "/ctr/subcontractors/:id/dashboard",
+          ].includes(path) &&
+          req.query.format
+        )
           return answer(deps, req).then((paper) => sendPaper(res, paper));
         // A read, and the check of a file, save nothing and need no key.
         if (

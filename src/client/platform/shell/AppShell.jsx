@@ -106,6 +106,8 @@ function current() {
   const route = readAddress(
     location.hash.startsWith("#/") ? location.hash.slice(1) : "/home",
   );
+  const dashboard = route.path.match(/^\/ctr\/subcontractors\/([\w-]+)\/dashboard$/);
+  if (dashboard) { route.path = "/ctr/sub-dashboard"; route.id = dashboard[1]; }
   const registration = route.path.match(/^\/ctr\/subcontractors\/([\w-]+)(\/edit)?$/);
   if(registration && registration[1]!=="new"){ route.path="/ctr/subcontractors"; route.id=registration[1]; }
   const params = new URLSearchParams(location.hash.split("?")[1]);

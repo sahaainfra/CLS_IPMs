@@ -12,7 +12,6 @@ import {
 import { comparisonReportKey } from "../../../shared/subcontractReports.js";
 import { fullDate } from "../../../shared/longDate.js";
 import { isEnabled } from "../core/flags.js";
-import { ownReport } from "../core/ownedReports.js";
 import { check, valid } from "../eng/validators.js";
 import { budgetInForce } from "../proc/service.js";
 import { store, today } from "../updates/store.js";
@@ -404,7 +403,6 @@ export function comparisonReport(deps, actor, q = {}) {
     digest: createHash("sha256").update(JSON.stringify(result)).digest("hex"),
   };
 }
-ownReport("ctr", (deps, actor, _, q) => comparisonReport(deps, actor, q));
 function comparisonSheet(deps, actor, q) {
   const data = budgetComparison(deps, actor, q),
     { rights, by } = data;

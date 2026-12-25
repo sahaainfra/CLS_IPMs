@@ -17,6 +17,14 @@ import {
   workOrderView,
 } from "../../../shared/subcontracts.js";
 export const ctrPages = [
+  {
+    path: "/ctr/sub-dashboard",
+    label: "Subcontractor dashboard",
+    permission: subcontractorView,
+    flag: "ff.ctr.p1704",
+    icon: "folder",
+    Page: lazy(() => import("./SubDashboard")),
+  },
   ...[
     [registerPath, "Subcontractors", subcontractorView],
     [registerPath + "/new", "Add subcontractor", registerRight],

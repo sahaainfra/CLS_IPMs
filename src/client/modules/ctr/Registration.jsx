@@ -404,7 +404,7 @@ function Record({ record: r, actor, t, go, back, refresh, hasPath }) {
         <div className="scrBetween">
           <h2>{r.fields.name || r.reference}</h2>
           <button
-            disabled={!hasPath(dashboard)}
+            disabled={!hasPath("/ctr/sub-dashboard")}
             onClick={() => go(dashboard, "All", "", r.project)}
           >
             {t("Open dashboard")}

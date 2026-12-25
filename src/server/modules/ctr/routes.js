@@ -1,3 +1,5 @@
+import { dashboardFile } from "./dashboardReport.js";
+import { remark, remarkRight } from "./ratings.js";
 import { ratings, runRatings, runRight } from "./ratings.js";
 import { dashboard, compare } from "./dashboard.js";
 import { check } from "../eng/validators.js";
@@ -23,6 +25,13 @@ import { start, edit, submit, detail, checkDuplicate } from "./registration.js";
 import { selection } from "./registrationLife.js";
 export const ctrRoutes = [
   [
+    "post",
+    "/ctr/sub-ratings/:id/remarks",
+    remarkRight,
+    (d, r) => remark(d, r.actor, r.params.id, r.body),
+    201,
+  ],
+  [
     "get",
     "/ctr/sub-ratings",
     subcontractorView,
@@ -45,7 +54,10 @@ export const ctrRoutes = [
     "get",
     "/ctr/subcontractors/:id/dashboard",
     subcontractorView,
-    (d, r) => dashboard(d, r.actor, r.params.id, r.query),
+    (d, r) =>
+      r.query.format
+        ? dashboardFile(d, r.actor, r.params.id, r.query)
+        : dashboard(d, r.actor, r.params.id, r.query),
   ],
   [
     "post",

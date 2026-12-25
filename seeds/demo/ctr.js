@@ -1,3 +1,4 @@
+import { recordSiteDay } from "../../src/server/modules/ctr/siteRecords.js";
 import { runRatings, history } from "../../src/server/modules/ctr/ratings.js";
 import { loadConfig } from "../../src/server/platform/config/index.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
@@ -222,6 +223,16 @@ export function seedCtrRows(db, config = loadConfig(process.env)) {
         projectId,
         reference,
       )?.subcontractor_id;
+      if (subcontractorId)
+        recordSiteDay(
+          store(deps, maker),
+          projectId,
+          subcontractorId,
+          "2026-12-17",
+          projectId === "LVR-A"
+            ? { actual: 58, committed: 80, openNcrs: ["Beam B14"] }
+            : { actual: 22, committed: 24, openNcrs: [] },
+        );
       if (
         subcontractorId &&
         !history(s, projectId, subcontractorId).some(

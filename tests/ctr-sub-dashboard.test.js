@@ -19,6 +19,10 @@ test("dashboard reconciles to opening documents and the filtered budget", async 
     rows: [r],
   } = await get(path + "?projectId=LVR-A");
   const sum = (k) => itemsOf(order).reduce((n, i) => n + i[k], 0);
+  assert.equal(
+    r.orders[0].certified,
+    Math.round((sum("certified_paise") * 10000) / sum("amount_paise")) / 100,
+  );
   assert.equal(r.balances.value, sum("amount_paise"));
   assert.equal(r.balances.measured, sum("certified_paise"));
   assert.equal(r.balances.billed, sum("certified_paise"));
@@ -84,4 +88,66 @@ test("monthly ratings preserve weighted evidence and require correction reasons"
   await (
     await login("kiran.j")
   )(url, "POST", payload, 403);
+});
+test("trade comparison returns approved rate cards only with cost rights", async () => {
+  const call = await login("mahesh.r");
+  const { rows } = await call(
+    "ctr/subcontractors?projectId=LVR-A&trade=Electrical",
+  );
+  const ids = rows
+    .filter((r) => ["VEW", "SSE"].includes(r.code))
+    .map((r) => r.id);
+  assert.equal(ids.length, 2);
+  const url = "ctr/subcontractors/compare?projectId=LVR-A&ids=" + ids.join(",");
+  const comparison = await call(url);
+  assert.equal(comparison.rows.length, 2);
+  assert.ok(
+    comparison.rows.every((r) =>
+      r.rates.some((v) => v.item === "Point wiring"),
+    ),
+  );
+  const hidden = await (await login("kiran.j"))(url);
+  assert.ok(hidden.rows.every((r) => r.rates === null));
+});
+test("site records, remarks and consecutive D reviews", async () => {
+  const call = await login("anil.m");
+  const {
+    rows: [row],
+  } = await call(path + "?projectId=LVR-A");
+  assert.equal(row.site.openNcrs[0], "Beam B14");
+  const pm = await login("ramesh.p");
+  const url = "ctr/sub-ratings/" + row.ratings[0].id + "/remarks";
+  await pm(url, "POST", { projectId: "LVR-A", remark: "Reviewed" }, 201);
+  await call(url, "POST", { projectId: "LVR-A", remark: "Reviewed" }, 403);
+  for (const period of ["2026-08", "2026-09"]) {
+    const {
+      rows: [result],
+    } = await call(
+      "ctr/sub-ratings/run",
+      "POST",
+      {
+        projectId: "LVR-A",
+        period,
+        entries: [
+          {
+            subcontractorId: id,
+            progress: 10,
+            quality: 10,
+            safety: 10,
+            compliance: 10,
+          },
+        ],
+      },
+      201,
+    );
+    assert.equal(result.reviewClass, period === "2026-09");
+  }
+});
+test("snapshot signs off server totals and enforces cost access", async () => {
+  const q = path + "?projectId=LVR-A&format=pdf";
+  const pdf = await (await login("mahesh.r"))(q);
+  assert.equal(pdf.subarray(0, 4).toString(), "%PDF");
+  await (
+    await login("kiran.j")
+  )(q, "GET", undefined, 403);
 });

@@ -17,6 +17,12 @@ export function history(s, projectId, id) {
   );
   return records.map((r) => ({
     id: r.id,
+    remarks: s.all(
+      "SELECT remark,created_at FROM ctr_rating_remarks WHERE company_id=? AND project_id=? AND rating_id=? AND deleted_at IS NULL ORDER BY created_at",
+      s.c,
+      projectId,
+      r.id,
+    ),
     period: r.period,
     run: r.run_no,
     score: r.score_bp / 100,
@@ -103,13 +109,48 @@ export function runRatings(deps, actor, b = {}) {
         .toISOString()
         .slice(0, 7);
       const result = history(s, projectId, id).find((r) => r.period === period);
+      const reviewClass =
+        result.band === "D" &&
+        old.find((r) => r.period === previous)?.band === "D";
+      if (reviewClass)
+        s.assign(
+          "ctr:rating:" + projectId + ":" + id + ":" + period,
+          actor.userId,
+          projectId,
+          "ctr",
+          "Review subcontractor class",
+          period + " · Two consecutive D ratings",
+          today(deps),
+          "/ctr/subcontractors/" + id + "/dashboard?project=" + projectId,
+          runRight,
+        );
       return {
         ...result,
         subcontractorId: id,
-        reviewClass:
-          result.band === "D" &&
-          old.find((r) => r.period === previous)?.band === "D",
+        reviewClass,
       };
     }),
   }));
+}
+export const remarkRight = "ctr.rating.remark";
+export function remark(deps, actor, id, { projectId, remark }) {
+  const { s } = ctrScope(deps, actor, projectId, remarkRight, dashboardFlag);
+  check(
+    ctrOption(s, projectId, "ctr.opt.sub_rating") &&
+      s.find("ctr_sub_ratings", id)?.project_id === projectId,
+    404,
+    "Rating unavailable",
+  );
+  check(
+    typeof remark === "string" && remark.trim() && remark.length <= 1000,
+    422,
+    "Enter a remark of up to 1000 characters",
+  );
+  return {
+    id: s.save("ctr_rating_remarks", {
+      project_id: projectId,
+      rating_id: id,
+      remark: remark.trim(),
+    }),
+  };
 }
