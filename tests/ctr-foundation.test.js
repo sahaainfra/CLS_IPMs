@@ -111,6 +111,8 @@ test("the work orders placed before the ERP are approved and committed once", as
     [
       ["SCR-0002", "APPROVED", 200],
       ["SCR-0003", "APPROVED", 100],
+      ["SCR-0007", "APPROVED", 200],
+      ["SCR-0008", "APPROVED", 200],
     ],
   );
   assert.ok(!JSON.stringify(firms).includes("DEMO"));
@@ -412,7 +414,7 @@ test("the numbers of Subcontracts start where the demo documents start", () => {
   db.exec("BEGIN");
   try {
     for (const [prefix, who, number] of [
-      ["SCR", "sunil.t", "SCR-0004"],
+      ["SCR", "sunil.t", "SCR-0009"],
       ["WO", "pavan.r", "WO-0005"],
       ["JMS", "kiran.j", "JMS-0001"],
       ["SRA", "pavan.r", "SRA-0001"],

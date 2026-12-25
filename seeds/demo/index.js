@@ -1,3 +1,4 @@
+import {seedRegistrations} from "./registrations.js";
 import { seedCalendar } from "./calendar.js";
 import {seedPayPages} from "./pay-pages.js";
 import {provision} from "../../src/server/modules/iam/provision.js";
@@ -23,6 +24,7 @@ export function seedDemo(db, config) {
       ERP_DEMO_SEED: String(config.demo),
       DEMO_PASSWORD: config.password,
     },config.fileRoot,config.baselineOnly,config.skipPlanning,config.skipFinance,config.skipProcurement);
+    if(!config.baselineOnly&&!config.skipPlanning&&!config.skipFinance&&!config.skipProcurement)seedRegistrations(db,config);
     seedWorkflow(db, config);
     seedRevisions(db, config);
     seedHome(db, config);

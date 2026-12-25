@@ -36,6 +36,7 @@ export function holdReasons(s, r, day) {
   const vendor = s.find("mdm_catalog", r.partner_id),
     bank = onHold(s, vendor);
   const reasons = [];
+  if (r.source === "NEW" && !r.approved_on) return "";
   if (bank)
     reasons.push(
       "Bank change not checked (Step 6, needs a second check" +

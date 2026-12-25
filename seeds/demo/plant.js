@@ -594,7 +594,7 @@ function seedOperations(deps, a, p, ids, person) {
     approve("PLANT_PAPER", r.id, key);
   }
 }
-function certificate(number, end) {
+export function certificate(number, end) {
   const content =
     "BT /F1 15 Tf 44 700 Td (CLS Infra - Demonstration copy) Tj 0 -36 Td (" +
     number +

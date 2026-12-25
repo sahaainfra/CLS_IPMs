@@ -483,7 +483,7 @@ export function detail(deps, a, id, project) {
       subRegType,
       current.id,
     ) &&
-    can(a, "protocol.view", { projectId: r.project_id }) &&
+    can(a, "workflow.protocol.view", { projectId: r.project_id }) &&
     can(a, subcontractorView, { projectId: r.project_id })
       ? workflow(deps).protocol(a, request)
       : null;
