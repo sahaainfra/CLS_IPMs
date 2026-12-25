@@ -98,6 +98,8 @@ const patterns = [
     /^Procurement buys this in (.+)\. Ask with a purchase indent$/,
     "కొనుగోలు విభాగం దీన్ని $1లో కొంటుంది. ఇండెంట్‌తో అడగండి",
   ],
+  [/^(.+) is in (MRC-\d+) already$/, "$1 ఇప్పటికే $2లో ఉంది"],
+  [/^(.+) has no stock here until (.+)$/, "$2 వరకు ఇక్కడ $1 స్టాక్ లేదు"],
   [/^(.+): only (.+) is free$/, "$1: $2 మాత్రమే ఖాళీగా ఉంది"],
 ];
 export const storesText = (lang) => {

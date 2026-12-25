@@ -2,6 +2,7 @@ import { can } from "../../platform/authz/index.js";
 import { emit } from "../../platform/events/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
+  countCreate,
   reconCreate,
   reconEntity,
   reconPhotos,
@@ -666,6 +667,8 @@ export function oneReconciliation(deps, actor, id) {
     ...h,
     canEdit: own && editable.includes(r.state),
     canRefresh: own && r.state === "DRAFT",
+    // A difference is put right with a count, never from here.
+    canCount: can(actor, countCreate, { projectId: r.project_id }),
     lines: linesOf(s, r.id).map((l) => {
       const item = s.find("mdm_items", l.item_id),
         { parts, road, counts } = JSON.parse(l.detail),

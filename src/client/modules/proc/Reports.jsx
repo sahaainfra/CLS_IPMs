@@ -120,20 +120,43 @@ export default function Reports({ actor, go, scope }) {
     </div>
   );
 }
-function Row({ r, t, projectId, disabled, waiting, error, excel, pdf }) {
-  const [id, choose] = useState(""),
-    one = r.asks === "one",
-    name = t(r.title),
-    off = disabled || (one && !id);
+function Row({ projectId, excel, pdf, disabled, ...row }) {
+  const { r, t } = row,
+    [id, choose] = useState(""),
+    one = r.asks === "one";
+  return (
+    <ReportRow
+      {...row}
+      disabled={disabled || (one && !id)}
+      excel={() => excel(id || undefined)}
+      pdf={() => pdf(id || undefined)}
+    >
+      {one && <Choose {...{ r, t, projectId, id, choose }} name={t(r.title)} />}
+    </ReportRow>
+  );
+}
+// One report: what it is, what it asks, its last download and its two files.
+/** @param {any} props */
+export function ReportRow({
+  r,
+  t,
+  disabled,
+  waiting,
+  error,
+  excel,
+  pdf,
+  children,
+}) {
+  const name = t(r.title);
   return (
     <li>
       <div>
         <b>{name}</b>
         <small>
           {t(r.about)}
-          {["period", "month"].includes(r.asks) && " · " + t("Period")}
+          {["period", "month", "card"].includes(r.asks) && " · " + t("Period")}
         </small>
-        {one && <Choose {...{ r, t, projectId, id, choose, name }} />}
+        {children}
         <small>
           {r.last
             ? t("Last download") +
@@ -149,18 +172,18 @@ function Row({ r, t, projectId, disabled, waiting, error, excel, pdf }) {
       <div className="chips downloads">
         <button
           type="button"
-          disabled={off}
+          disabled={disabled}
           aria-label={"Excel · " + name}
-          onClick={() => excel(id || undefined)}
+          onClick={excel}
         >
           <FileSpreadsheet size={16} aria-hidden />
           {t("Excel")}
         </button>
         <button
           type="button"
-          disabled={off}
+          disabled={disabled}
           aria-label={"PDF · " + name}
-          onClick={() => pdf(id || undefined)}
+          onClick={pdf}
         >
           <FileText size={16} aria-hidden />
           {t("PDF")}

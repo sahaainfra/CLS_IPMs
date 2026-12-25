@@ -361,7 +361,7 @@ test("the numbers of Stores start where the demo documents start", () => {
       ["GP", "naresh.p", "GP-0002"],
       ["CNT", "naresh.p", "CNT-0002"],
       ["ADJ", "naresh.p", "ADJ-0002"],
-      ["MRC", "kiran.j", "MRC-0001"],
+      ["MRC", "kiran.j", "MRC-0002"],
     ])
       assert.equal(
         nextNumber(scope(who, "LVR-A"), prefix, "try-" + prefix),

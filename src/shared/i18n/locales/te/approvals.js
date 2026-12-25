@@ -44,6 +44,10 @@ const te = {
   "Not received by measurement": "కొలతతో తీసుకోలేదు",
   "No second counter was named": "రెండో వ్యక్తి పేరు ఇవ్వలేదు",
   "no Site Accountant on this project": "ఈ ప్రాజెక్ట్‌లో సైట్ అకౌంటెంట్ లేరు",
+  "The Site Engineer checks it": "సైట్ ఇంజనీర్ తనిఖీ చేస్తారు",
+  "The Storekeeper checks it": "స్టోర్‌కీపర్ తనిఖీ చేస్తారు",
+  "Nothing to recover": "రాబట్టాల్సినది ఏదీ లేదు",
+  "Excess below ₹1 lakh": "ఎక్కువ వాడకం ₹1 లక్ష కంటే తక్కువ",
   "The budget stops this requisition": "బడ్జెట్ ఈ అభ్యర్థనను ఆపింది",
   "Waiting for the challan photo": "చలానా ఫోటో కోసం వేచి ఉంది",
   // What does not happen while the paper is on its way.

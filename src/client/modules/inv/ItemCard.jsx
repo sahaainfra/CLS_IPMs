@@ -4,6 +4,8 @@ import {
   adjustmentsPath,
   bands,
   placeParts,
+  reconCreate,
+  reconsPath,
   reorderPath,
   stockPath,
   stockWords,
@@ -155,6 +157,18 @@ export default function ItemCard({ actor, route, go, scope, hasPath }) {
               onClick={() => go(reorderPath, "All", now.id, data.project)}
             >
               {t("Reorder")}
+            </button>
+          )}
+          {hasPath(reconsPath) && actor.permissions.includes(reconCreate) && (
+            <button
+              type="button"
+              onClick={() =>
+                go(reconsPath, "All", "", data.project, {
+                  q: ["new", storeId, itemId].join("~"),
+                })
+              }
+            >
+              {t("Create material reconciliation")}
             </button>
           )}
           {hasPath(adjustmentsPath) &&

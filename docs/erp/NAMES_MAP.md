@@ -33,7 +33,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.fin.p2307 | fin GST registrations |
 | ff.fin.p2302 | fin posting rules |
 | ff.proc.p1501 to p1505 | proc foundation and opening orders; plan and indents; vendors, RFQ and comparisons; orders; follow-up, rates and reports |
-| ff.inv.p1601 to p1609 | inv foundation and opening stock; goods receipts; requisitions; issues and returns; transfers and gate passes; stock, item card and reorder; counts, adjustments and scrap; ageing and value reductions; approvals and the Storekeeper's day |
+| ff.inv.p1601 to p1610 | inv foundation and opening stock; goods receipts; requisitions; issues and returns; transfers and gate passes; stock, item card and reorder; counts, adjustments and scrap; ageing and value reductions; approvals and the Storekeeper's day; reports and material reconciliation |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -152,9 +152,9 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | inv.gatepass.create | SK | Current |
 | inv.ageing.view | SK, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Reserved |
 | inv.ageing.settings | ACCMGR | Reserved |
-| inv.report.view | SK, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Reserved |
-| inv.recon.view | SK, SE, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Reserved |
-| inv.recon.create | SK, SE | Reserved |
+| inv.report.view | SK, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
+| inv.recon.view | SK, SE, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
+| inv.recon.create | SK, SE | Current |
 | inv.receipt.create | SK | Reserved |
 | mdm.item.category.edit | MDSTEW | Current |
 | mdm.item.rate.view | MDSTEW, ACCMGR, CFO, PD, DIR | Current |

@@ -112,7 +112,11 @@ export function Count({ actor, route, go, scope, hasPath, t }) {
       </p>
       <ul className="panel procCards storesLines">
         {c.lines.map((l) => (
-          <Line key={l.id} {...{ c, l, actor, again, t }} />
+          <Line
+            key={l.id}
+            {...{ c, l, actor, again, t }}
+            found={/^counted~(\d+)$/.exec(route.q ?? "")?.[1]}
+          />
         ))}
       </ul>
       {hasPath(approvalsPath) && (
@@ -129,7 +133,7 @@ export function Count({ actor, route, go, scope, hasPath, t }) {
     </div>
   );
 }
-function Line({ c, l, actor, again, t }) {
+function Line({ c, l, actor, again, found, t }) {
   const { busy, send, error } = useSend(
       "inv/counts/" + c.id + "/lines/" + l.id,
       t,
@@ -176,13 +180,13 @@ function Line({ c, l, actor, again, t }) {
       )}
       <Shots photos={l.photos} t={t} />
       {c.canCount && (
-        <Entry key={round} {...{ c, l, unit, actor, save, busy, t }} />
+        <Entry key={round} {...{ c, l, unit, actor, save, busy, found, t }} />
       )}
       {error}
     </li>
   );
 }
-function Entry({ c, l, unit, actor, save, busy, t }) {
+function Entry({ c, l, unit, actor, save, busy, found, t }) {
   const taken = usePhotos(),
     [failed, fail] = useState("");
   return (
@@ -214,7 +218,11 @@ function Entry({ c, l, unit, actor, save, busy, t }) {
           min="0"
           step="0.001"
           required
-          defaultValue={l.countedMilli === null ? "" : l.countedMilli / 1000}
+          defaultValue={
+            l.countedMilli === null && !found
+              ? ""
+              : (l.countedMilli ?? found) / 1000
+          }
         />
       </label>
       <label>
