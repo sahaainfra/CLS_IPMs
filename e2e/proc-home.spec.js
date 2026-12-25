@@ -38,7 +38,7 @@ everySize(
       "All 5",
       "Blocked 2",
       "Waiting with me 0",
-      "Waiting 1",
+      "Waiting 2",
       "Sent back 0",
       "Late 1",
     ]);
