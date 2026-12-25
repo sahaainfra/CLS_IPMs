@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { procHome } from "../src/server/modules/proc/home.js";
 import { PDFDocument } from "pdf-lib";
 import { login, db, actor } from "./helpers/catchup.js";
 import { withBudget } from "../src/server/modules/bud/service.js";
@@ -173,6 +174,15 @@ test("PO-0415 stops, and passes by itself once Rev 1 is approved", () => {
   assert.deepEqual(
     [answer.blocked, answer.words, answer.releasedPaise, answer.netPaise],
     [true, words, 147290000, 6490000],
+  );
+  // The home page says what Rev 1 lets go, net of the order's own indent.
+  assert.deepEqual(
+    procHome(deps, actor("sunil.t"), "LVR-A").releases.map((r) => [
+      r.reference,
+      r.with,
+      r.documents,
+    ]),
+    [["BUD-0011 · Rev 1", "Mahesh R", ["PO-0415"]]],
   );
   refuses(() => send("sunil.t", "PO-0415"), 409, /Needs ₹64,900\.00 more/);
   inside(() => {

@@ -460,6 +460,11 @@ function Materials({ route, project, actor, go, t, refresh, retry, hasPath }) {
               </small>
               <OtherMonths gate={r} unit={x.unit} />
               <small>{x.activities.join(" · ")}</small>
+              {x.buying && (
+                <small>
+                  {t("Procurement")} · {t(x.buying)}
+                </small>
+              )}
               {r.waiting && (
                 <small>
                   {t("Waiting for a revision ·")} {r.waiting.name}

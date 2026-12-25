@@ -1,3 +1,4 @@
+import { askOrder } from "./gate.js";
 import { openAmendments, titleOf } from "./orderRevisions.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -75,15 +76,23 @@ function orders(g) {
     g,
     "SELECT * FROM proc_order_lines WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
   );
-  return rows.map((r) => ({
-    ...r,
-    kind: "ORDER",
-    title: r.vendor,
-    amountPaise: r.amount_paise,
-    stopped: lines.filter(
-      (l) => l.order_id === r.id && l.gate_result === "Blocked",
-    ),
-  }));
+  return rows.map((r) => {
+    const stopped = lines.filter(
+        (l) => l.order_id === r.id && l.gate_result === "Blocked",
+      ),
+      // The budget answers with what the order's own indents give back.
+      asked = stopped.length ? askOrder(g, r.id, false) : [];
+    return {
+      ...r,
+      kind: "ORDER",
+      title: r.vendor,
+      amountPaise: r.amount_paise,
+      stopped: stopped.map((l) => ({
+        ...l,
+        answer: asked.find((x) => x.id === l.id)?.answer,
+      })),
+    };
+  });
 }
 // What changes an approved order waits like an order of its own.
 function changes(g) {
@@ -275,20 +284,23 @@ function projectData(g) {
 const instanceType = (g, id) => g.s.find("wf_instances", id).doc_type;
 // Whether the budget revision on its way would let a stopped line pass.
 function release(g, d, l) {
-  const answer = gate(
-    g,
-    {
-      stage: d.kind === "INDENT" ? "PR" : "PO",
-      wbsCode: l.wbs_code,
-      costCode: l.cost_code,
-      item:
-        (l.item_id && g.s.find("mdm_items", l.item_id)?.name) || l.description,
-      quantityMilli: l.quantity_milli,
-      amountPaise: l.taxable_paise ?? l.amount_paise,
-    },
-    false,
-    false,
-  );
+  const answer =
+    l.answer ??
+    gate(
+      g,
+      {
+        stage: d.kind === "INDENT" ? "PR" : "PO",
+        wbsCode: l.wbs_code,
+        costCode: l.cost_code,
+        item:
+          (l.item_id && g.s.find("mdm_items", l.item_id)?.name) ||
+          l.description,
+        quantityMilli: l.quantity_milli,
+        amountPaise: l.taxable_paise ?? l.amount_paise,
+      },
+      false,
+      false,
+    );
   return (
     answer.waiting && {
       reference: answer.waiting.reference,

@@ -2,6 +2,7 @@ import { freshPlan, reviewPlan } from "./planning-walk.mjs";
 import { SIGN_OFF_CHAINS } from "../src/client/platform/print/printStandard.js";
 import {budgetWalk} from "./budget-walk.mjs";
 import {financeWalk} from "./finance-walk.mjs";
+import {procurementWalk} from "./procurement-walk.mjs";
 import {projectWalk} from "./project-walk.mjs";
 import {estimateWalk} from "./estimate-walk.mjs";
 import { flags, isEnabled } from "../src/server/modules/core/flags.js";
@@ -917,14 +918,14 @@ async function run(scenario) {
       (f) =>
         f.startsWith("ff.core.") ||
         f.startsWith("ff.iam.") ||
-        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est.") || f.startsWith("ff.proj.") || f.startsWith("ff.bud.") || f.startsWith("ff.plan.") || f.startsWith("ff.fin."),
+        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est.") || f.startsWith("ff.proj.") || f.startsWith("ff.bud.") || f.startsWith("ff.plan.") || f.startsWith("ff.fin.") || f.startsWith("ff.proc."),
     )) {
       for (const mode of ["development", "test"]) {
         assert.ok(isEnabled(db, flag, mode), flag);
         assert.ok(isEnabled(db, flag, mode, "CLS"), flag);
       }
     }
-    server = testApp(withDemoRevisions({ db, config,...([projects,planningStart,planningReview].includes(scenario)?{clock:()=>Date.parse("2026-12-18T06:00:00Z")}:{} ) })).listen(0, "127.0.0.1");
+    server = testApp(withDemoRevisions({ db, config,...([projects,planningStart,planningReview,procurement].includes(scenario)?{clock:()=>Date.parse("2026-12-18T06:00:00Z")}:{} ) })).listen(0, "127.0.0.1");
     await once(server, "listening");
     await scenario(
       "http://127.0.0.1:" + server.address().port + "/api/v1/",
@@ -945,11 +946,13 @@ async function budget(base, config, mail, db) {
   await budgetWalk(user => signIn(base, user, config.password), db, config);
 }
 async function finance(base,config){await financeWalk(user=>signIn(base,user,config.password))}
+async function procurement(base,config){await procurementWalk(user=>signIn(base,user,config.password))}
 async function projects(base,config){await projectWalk(user=>signIn(base,user,config.password))}
-const only = process.argv.includes("--finance");
+const bought = process.argv.includes("--procurement"), only = bought || process.argv.includes("--finance");
 // Frame recovery changes the passwords used in the other scenarios.
 try {
-  if (only || process.argv.length === 2) await run(finance);
+  if (bought || process.argv.length === 2) await run(procurement);
+  if ((only && !bought) || process.argv.length === 2) await run(finance);
   if (!only && !process.argv.includes("--budget")) {await run(planningStart);await run(planningReview)}
   if (!only && !process.argv.includes("--planning")) await run(budget);
   if (!only && !process.argv.includes("--budget") && !process.argv.includes("--planning")) {
