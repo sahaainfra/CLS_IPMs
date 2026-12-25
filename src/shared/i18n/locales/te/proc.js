@@ -182,7 +182,6 @@ export const procLabels = {
   "Quote in": "కొటేషన్ వచ్చింది",
   "No quote yet": "ఇంకా రాలేదు",
   "Request PDF": "అభ్యర్థన PDF",
-  "The file did not download. Try again.": "ఫైల్ రాలేదు. మళ్లీ ప్రయత్నించండి.",
   "Download the request of each vendor and send it to them.":
     "ప్రతి విక్రేత అభ్యర్థనను డౌన్‌లోడ్ చేసి వారికి పంపండి.",
   "No quotations yet": "ఇంకా కొటేషన్లు లేవు",

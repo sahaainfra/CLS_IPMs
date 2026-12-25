@@ -1,4 +1,5 @@
 import "./close.js";
+import { sendPaper } from "../core/documentFormats.js";
 import { replay } from "../../platform/http/idempotency.js";
 import {
   comparisonType,
@@ -56,9 +57,7 @@ export const proc = {
         res.set("Cache-Control", "no-store");
         // A read, and the check of a file, save nothing and need no key.
         if (path.endsWith("/pdf"))
-          return answer(deps, req).then(({ fileName, bytes }) =>
-            res.attachment(fileName).type("application/pdf").send(bytes),
-          );
+          return answer(deps, req).then((paper) => sendPaper(res, paper));
         if (method === "get" || req.body?.dryRun === true)
           return res.json({ data: answer(deps, req) });
         const { status, body } = replay(deps, req, () => ({

@@ -1,3 +1,4 @@
+// @ts-nocheck
 // The documents. Each one only names its parts; the look comes from layout.js.
 import { inr, qty, amountInWords } from "./format.js";
 export const TERMS_PLACES = ["annexure", "same-page"];

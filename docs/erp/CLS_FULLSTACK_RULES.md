@@ -119,7 +119,7 @@ The older front-end-only `RULES.md` said "database and server stay as they are".
 ### 8. Tests and checks (every prompt)
 
 - Server tests in `tests/<module>-<part>.test.js` (Node test runner) for every new route: happy path, validation error (422), no permission (403), wrong project (403 or 404), and each business rule named in the prompt, including the approval cycle and send-back where the prompt has them.
-- `npm run lint`, `npm run typecheck`, `npm test`, `npm run erp:route-check`, and when the prompt changed the database: `npm run migrate`, `npm run erp:migration-check`, `npm run erp:db-lint`, `npm run erp:permission-audit`. Then the prompt's Playwright spec on the `mobile`, `tablet` and `desktop` projects with `noOverflow`, `bigEnough` and `everySize` from `e2e/cls-page-helpers.js` (made by prompt 051C). If a script does not exist in this codebase, say so in the report and run the nearest one.
+- `npm run lint`, `npm run typecheck`, `npm test`, `npm run erp:route-check`, and when the prompt changed the database: `npm run migrate`, `npm run erp:migration-check`, `npm run erp:db-lint`, `npm run erp:permission-audit`. Then the prompt's Playwright spec on the `mobile`, `tablet` and `desktop` projects with `noOverflow`, `bigEnough` and `everySize` from `e2e/cls-page-helpers.js` (made by prompt 051C). When the prompt makes or changes a printed paper: `npm run erp:print-check` (see [PRINT_FORMATS](PRINT_FORMATS.md)). If a script does not exist in this codebase, say so in the report and run the nearest one.
 - Screenshots of every changed screen at 360 × 740, 390 × 844 and 1280 × 800 in `audit-reports/fresh-ui/<prompt number>/`, also in the pull request description.
 
 ### 9. Report at the end of every prompt

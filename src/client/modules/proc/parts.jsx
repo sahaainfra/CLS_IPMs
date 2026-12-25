@@ -58,16 +58,6 @@ export function Shell({ title, back, error, t }) {
     </div>
   );
 }
-// Saves a PDF that the server makes.
-export async function savePaper(path, fileName) {
-  const res = await fetch("/api/v1/" + path);
-  if (!res.ok) throw Error("Download failed");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(await res.blob());
-  a.download = fileName;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-}
 // The way out of a line that the budget stops, for a person who may take it.
 export function ReviseBudget({ revision: r, project, go, t }) {
   if (!r?.canAmend) return null;

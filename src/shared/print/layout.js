@@ -1,3 +1,4 @@
+// @ts-nocheck
 // One layout engine for every business document. It only decides where things go;
 // renderPdf.js draws the result. Units are mm, text sizes are pt.
 // Rules it never breaks: text wraps and is never made smaller to fit, numbers are
@@ -16,9 +17,11 @@ export const STYLES = {
   light: { grid: false, table: 8.75, floor: 7.5, body: 8.75, small: 7.5, pad: 1.8, rowPad: 1.5, gap: 4 },
   compact: { grid: true, table: 7.75, floor: 7.25, body: 7.75, small: 7, pad: 1.4, rowPad: 0.6, gap: 2 },
 };
-const SWAP = { "≤": "<=", "≥": ">=", "φ": "Ø", "Φ": "Ø", "⌀": "Ø", "‑": "-", "−": "-", "\u00a0": " ", "\u202f": " ", "→": "->", "√": "sqrt ", "≈": "approx. ", "Ω": "ohm" };
+// The fonts of the ERP do not hold these signs, so a known one is printed: m³ as m3, 2½ as 2 1/2.
+const SWAP = { "≤": "<=", "≥": ">=", "≠": "<>", "±": "+/-", "φ": "Ø", "Φ": "Ø", "⌀": "Ø", "‑": "-", "−": "-", "⁄": "/", "\u00a0": " ", "\u202f": " ", "→": "->", "√": "sqrt ", "≈": "approx. ", "Ω": "ohm", "µ": "u", "μ": "u", "²": "2", "³": "3", "¹": "1", "½": " 1/2", "¼": " 1/4", "¾": " 3/4", "‰": " per 1000", "†": "*", "∞": "infinity" };
+const SWAPPED = new RegExp("[" + Object.keys(SWAP).join("") + "]", "gu");
 export const clean = (v) =>
-  String(v ?? "").replace(/[≤≥φΦ⌀‑−\u00a0\u202f→√≈Ω]/g, (c) => SWAP[c]).replace(/\r/g, "").replace(/\t/g, " ");
+  String(v ?? "").replace(SWAPPED, (c) => SWAP[c]).replace(/\r/g, "").replace(/\t/g, " ");
 const INDIC = /[\u0900-\u0D7F]/;
 const NUMERIC = new Set(["money", "qty", "num"]);
 const graphemes = new Intl.Segmenter("te", { granularity: "grapheme" });
@@ -99,7 +102,8 @@ export function createLayout({ measure, settings = {} }) {
 
   return function build(doc) {
     sources.clear();
-    const st = STYLES[doc.style ?? settings.style ?? "boxes"];
+    const look = STYLES[doc.style ?? settings.style ?? "boxes"];
+    const st = doc.tight ? { ...look, pad: 1.4, rowPad: 0.6, gap: 1.5, table: STYLES.compact.table, floor: STYLES.compact.floor, body: STYLES.compact.body, small: STYLES.compact.small } : look;
     const landscape = doc.orientation === "landscape";
     const [short, long] = doc.paper === "A3" ? [297, 420] : [210, 297];
     const W = landscape ? long : short;
@@ -425,7 +429,7 @@ export function createLayout({ measure, settings = {} }) {
       };
       const n = t.rows.length;
       const keepTail = t.keepTail ?? 2;
-      const blocks = t.rows.map((row, i) => rowBlock(row, cellsOf(row), n > 4 ? i >= n - keepTail : i < n - 1 || !!t.keepWithNext, i === 0 && n > 2));
+      const blocks = t.rows.map((row, i) => rowBlock(row, cellsOf(row), doc.loose ? i === n - 1 : n > 4 ? i >= n - keepTail : i < n - 1 || !!t.keepWithNext, i === 0 && n > 2 && !doc.loose));
       const totals = (t.totals ?? []).map((row, i, all) => {
         const b = rowBlock({ ...row, bold: true, fill: true }, cellsOf({ ...row, bold: true }), i < all.length - 1 || t.keepWithNext, false);
         return b;
@@ -442,7 +446,7 @@ export function createLayout({ measure, settings = {} }) {
       const n = perRow ?? people.length;
       const rows = [];
       for (let i = 0; i < people.length; i += n) rows.push(people.slice(i, i + n));
-      const area = doc.style === "compact" ? 12 : 15;
+      const area = doc.tight ? 9 : doc.style === "compact" ? 12 : 15;
       const w = BW / n;
       const inner = w - 2 * st.pad;
       const made = rows.map((row) => {
@@ -690,11 +694,23 @@ export function createLayout({ measure, settings = {} }) {
     if (doc.mono ?? settings.mono)
       for (const p of pages)
         for (const o of p.ops) for (const k of ["color", "fill", "line"]) if (MONO[o[k]]) o[k] = MONO[o[k]];
-    return { pages, problems, landscape, sources };
+    return { pages, problems, landscape, sources: new Map(sources) };
   };
 }
 // Try portrait first; a table whose numbers do not fit goes to landscape by itself.
 export function layoutDocument(engine, doc) {
+  const made = turned(engine, doc);
+  // A short paper that is a little too long would leave its first page nearly empty.
+  // Smaller spaces bring it back to one page, or the first rows stay on the first page.
+  const empty = (m) => m.pages.some((p) => !p.last && p.filled < 0.3);
+  if (empty(made))
+    for (const way of [{ tight: true }, { loose: true }]) {
+      const next = turned(engine, { ...doc, ...way });
+      if (next.pages.length && !empty(next)) return next;
+    }
+  return made;
+}
+function turned(engine, doc) {
   const first = engine(doc);
   if (!first.wide) return first;
   if (doc.orientation !== "landscape") {

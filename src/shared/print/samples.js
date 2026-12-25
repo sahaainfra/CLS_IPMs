@@ -204,7 +204,7 @@ export function sampleData(
   const plain = goods.map((l, i) => ({
     ...l,
     no: i + 1,
-    item: [{ t: l.name, bold: true }, { t: l.detail }],
+    item: [{ t: l.name, bold: true }, { t: l.detail }, { t: l.refs, soft: true, pt: 7.25 }],
   }));
   const simple = (a, b, extra = {}) => ({
     ...common,
@@ -328,6 +328,7 @@ export function sampleData(
         ],
         lines: goods.map((l, i) => ({
           ...l,
+          detail: undefined,
           part: "Part " + (Math.floor(i / 12) + 1) + ": Structure",
           no: "3." + (i + 1),
           contract: l.qty * 3,
@@ -365,6 +366,7 @@ export function sampleData(
     case "CLS/STR/F-01":
       return {
         ...order,
+        terms: undefined,
         shipTo: {
           name: "Lakeview store",
           rows: [["Received by", "Sample Person Three"]],

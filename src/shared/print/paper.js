@@ -121,9 +121,12 @@ export function paperDocument(
   });
 }
 // `copies` are the marks of the copies wanted. Every copy has its own page numbers.
-export async function makePaper(input, { fontkit, lib, fonts, pdf = true }) {
-  const faces = createFaces(fontkit, fonts),
-    engine = createLayout({
+export async function makePaper(
+  input,
+  { fontkit, lib, fonts, faces = createFaces(fontkit, fonts), pdf = true },
+) {
+  faces.missing.clear();
+  const engine = createLayout({
       measure: faces.measure,
       settings: { margin: input.margin },
     }),

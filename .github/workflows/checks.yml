@@ -32,4 +32,5 @@ jobs:
       - run: npm run build
       - run: npm run erp:permission-audit
       - run: npm run erp:db-lint
+      - run: npm run erp:print-check
       - run: npm audit --omit=dev --audit-level=high

@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS core_paper_issues (
  FOREIGN KEY(company_id,project_id) REFERENCES proj_projects(company_id,code)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS core_paper_issues_doc_idx ON core_paper_issues(company_id,doc_type,doc_id,doc_revision) WHERE deleted_at IS NULL;
-CREATE INDEX IF NOT EXISTS core_paper_issues_project_idx ON core_paper_issues(company_id,project_id);
+CREATE INDEX IF NOT EXISTS core_paper_issues_project_idx ON core_paper_issues(project_id);
 CREATE INDEX IF NOT EXISTS core_paper_issues_format_id_idx ON core_paper_issues(format_id);
 ALTER TABLE core_print_settings ADD COLUMN layout_json TEXT;
 INSERT INTO qa_formats(id,module,format_no,title,revision,revised_on,orientation,copy_marks,reason,state,created_at,created_by,updated_at,updated_by) VALUES
@@ -29,9 +29,9 @@ INSERT INTO qa_formats(id,module,format_no,title,revision,revised_on,orientation
 ('CLS/PUR/F-02:0','PUR','CLS/PUR/F-02','Hire order',0,'2026-12-23','portrait','[]','First layout','ACTIVE','2026-12-25','migration','2026-12-25','migration'),
 ('CLS/PUR/F-03:0','PUR','CLS/PUR/F-03','Service order',0,'2026-12-23','portrait','[]','First layout','ACTIVE','2026-12-25','migration','2026-12-25','migration'),
 ('CLS/PUR/F-04:0','PUR','CLS/PUR/F-04','Request for quotation',0,'2026-12-23','portrait','[]','First layout','ACTIVE','2026-12-25','migration','2026-12-25','migration'),
-('CLS/PUR/F-05:0','PUR','CLS/PUR/F-05','Comparative statement',0,'2026-12-23','landscape','[]','First layout','ACTIVE','2026-12-25','migration','2026-12-25','migration'),
+('CLS/PUR/F-05:0','PUR','CLS/PUR/F-05','Comparative statement',0,'2026-12-23','portrait','[]','First layout','ACTIVE','2026-12-25','migration','2026-12-25','migration'),
 ('CLS/SUB/F-01:0','SUB','CLS/SUB/F-01','Work order',0,'2026-12-23','portrait','[]','First layout','ACTIVE','2026-12-25','migration','2026-12-25','migration'),
-('CLS/SUB/F-02:0','SUB','CLS/SUB/F-02','Measurement sheet',0,'2026-12-23','landscape','[]','First layout','ACTIVE','2026-12-25','migration','2026-12-25','migration'),
+('CLS/SUB/F-02:0','SUB','CLS/SUB/F-02','Measurement sheet',0,'2026-12-23','portrait','[]','First layout','ACTIVE','2026-12-25','migration','2026-12-25','migration'),
 ('CLS/SUB/F-03:0','SUB','CLS/SUB/F-03','Subcontractor RA bill',0,'2026-12-23','landscape','[]','First layout','ACTIVE','2026-12-25','migration','2026-12-25','migration'),
 ('CLS/SUB/F-04:0','SUB','CLS/SUB/F-04','Completion certificate',0,'2026-12-23','portrait','[]','First layout','ACTIVE','2026-12-25','migration','2026-12-25','migration'),
 ('CLS/SUB/F-05:0','SUB','CLS/SUB/F-05','Debit note to subcontractor',0,'2026-12-23','portrait','[]','First layout','ACTIVE','2026-12-25','migration','2026-12-25','migration'),

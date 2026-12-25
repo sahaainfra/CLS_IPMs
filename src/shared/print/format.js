@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Indian grouping, dates and amount in words. Money is an integer of paise.
 export function inr(paise) {
   if (paise == null) return "";

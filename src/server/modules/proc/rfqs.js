@@ -12,7 +12,7 @@ import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { taxBook } from "../mdm/tax.js";
 import { store, today } from "../updates/store.js";
-import { paper } from "./print.js";
+import { longDay, paper } from "./print.js";
 import { chooseProject, nextNumber, procScope } from "./service.js";
 import { creditTerms, onHold, vendorRows } from "./vendors.js";
 export const live = (g, table, column, id) =>
@@ -530,7 +530,7 @@ export function oneRfq(deps, actor, id) {
   };
 }
 // The request for one vendor. It names nobody else and shows no rates.
-export async function rfqPdf(deps, actor, id, vendorId) {
+export async function rfqPdf(deps, actor, id, vendorId, q) {
   const { g, rfq } = rfqScope(deps, actor, id, rfqView);
   check(rfq.state !== "DRAFT", 409, "Send the request first");
   check(
@@ -541,45 +541,68 @@ export async function rfqPdf(deps, actor, id, vendorId) {
     "Choose a vendor of this request",
   );
   const vendor = g.s.find("mdm_catalog", vendorId),
-    lines = live(g, "proc_rfq_lines", "rfq_id", rfq.id),
-    day = (v) => v.split("-").reverse().join(".");
-  const bytes = await paper(g, {
+    project = g.s.one(
+      "SELECT name FROM proj_projects WHERE company_id=? AND code=?",
+      g.s.c,
+      g.projectId,
+    ).name;
+  const made = await paper(g, {
+    q,
+    formatNo: "CLS/PUR/F-04",
     reportKey: "proc-rfq",
-    period: day(rfq.sent_on),
     filters: { rfqId: rfq.id, vendorId },
-    text: "Reply by " + day(rfq.closes_on),
-    title: "Request for quotation · " + rfq.reference,
-    notes: ["To " + vendor.name, "Reply by " + day(rfq.closes_on), rfq.terms]
-      .filter(Boolean)
-      .join(" · "),
-    totals: {},
-    orientation: "portrait",
-    paper: "A4",
-    columns: [
-      { key: "n", label: "No.", type: "text", width: 8 },
-      { key: "code", label: "Item code", type: "text", width: 20 },
-      { key: "item", label: "Item", type: "text", width: 40 },
-      { key: "quantity", label: "Quantity", type: "text", width: 18 },
-      { key: "unit", label: "Unit", type: "text", width: 10 },
-      // The vendor writes here.
-      { key: "rate", label: "Rate", type: "text", width: 14 },
-      { key: "freight", label: "Freight", type: "text", width: 14 },
-      { key: "gst", label: "GST %", type: "text", width: 12 },
-    ],
-    rows: lines.map((l, i) => ({
-      n: String(i + 1),
-      code: g.s.find("mdm_items", l.item_id)?.code ?? "",
-      item: l.description,
-      quantity: (l.quantity_milli / 1000).toLocaleString("en-IN", {
-        minimumFractionDigits: 3,
-      }),
-      unit: l.unit,
-    })),
+    // A request needs no approval. The vendor signs the rates.
+    marks: [],
+    issued: true,
+    issueType: "PROC_RFQ",
+    issueId: rfq.id,
+    outside: vendor.name,
+    data: {
+      number: rfq.reference,
+      party: "Vendor: " + vendor.name,
+      boxes: [
+        [
+          {
+            title: "TO",
+            name: vendor.name,
+            rows: [["Number", vendor.code]],
+            region: "vendor",
+          },
+          {
+            title: "DETAILS",
+            region: "number",
+            rows: [
+              ["Number", rfq.reference],
+              ["Date", longDay(rfq.sent_on)],
+              ["Reply by", longDay(rfq.closes_on)],
+              ["Project", project],
+              ["Terms", rfq.terms],
+            ],
+          },
+        ],
+      ],
+      columns: [
+        { k: "no", label: "No.", type: "num" },
+        { k: "item", label: "Item description", min: 50 },
+        { k: "qty", label: "Quantity", type: "qty" },
+        { k: "unit", label: "Unit", nowrap: true },
+        // The vendor writes here.
+        { k: "rate", label: "Your rate ₹", min: 24, weight: 0.3 },
+        { k: "freight", label: "Freight ₹", min: 22, weight: 0.3 },
+        { k: "gst", label: "GST %", min: 16, weight: 0.2 },
+      ],
+      lines: live(g, "proc_rfq_lines", "rfq_id", rfq.id).map((l, i) => ({
+        no: i + 1,
+        item: [
+          { t: l.description, bold: true },
+          { t: g.s.find("mdm_items", l.item_id)?.code, soft: true },
+        ],
+        qty: l.quantity_milli,
+        unit: l.unit,
+      })),
+    },
   });
-  return {
-    fileName: rfq.reference + "-" + vendor.code + ".pdf",
-    bytes,
-  };
+  return { ...made, fileName: rfq.reference + "-" + vendor.code + ".pdf" };
 }
 // Papers of a request, and the paper a vendor's quotation came on.
 export const rfqFiles = (deps) => (actor, id) => {

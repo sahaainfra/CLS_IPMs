@@ -7,6 +7,7 @@ import {
   rfqFlag as flag,
 } from "../../../shared/procurement.js";
 import { cash } from "../../../shared/rupees.js";
+import { qty } from "../../../shared/print/format.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { gate } from "../bud/ledger.js";
@@ -14,7 +15,7 @@ import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { taxBook } from "../mdm/tax.js";
 import { store, today } from "../updates/store.js";
-import { paper } from "./print.js";
+import { longDay, paper } from "./print.js";
 import { indentLinesOf, live, usualCredit } from "./rfqs.js";
 import { chooseProject, nextNumber, procScope, protocolOf } from "./service.js";
 const editable = ["DRAFT", "RETURNED"];
@@ -427,68 +428,87 @@ export function oneComparison(deps, actor, id) {
     }),
   };
 }
-export async function comparisonPdf(deps, actor, id) {
+export async function comparisonPdf(deps, actor, id, q) {
   const { g, comparison } = comparisonScope(deps, actor, id, comparisonView),
     c = oneComparison(deps, actor, id),
-    quantity = (milli, unit) =>
-      (milli / 1000).toLocaleString("en-IN", { minimumFractionDigits: 3 }) +
-      " " +
-      unit;
-  const rows = c.lines.flatMap((l) =>
-    l.offers.map((o) => ({
-      item: l.item,
-      quantity: quantity(l.quantityMilli, l.unit),
-      vendor: o.vendor,
-      rate: o.ratePaise / 100,
-      freight: (o.freightPaise + o.otherPaise) / 100,
-      landed: o.landedPaise / 100,
-      budget: l.budgetRatePaise === null ? null : l.budgetRatePaise / 100,
-      credit: o.creditDays + " / " + o.deliveryDays,
-      rank: "L" + o.rank,
-      chosen: o.chosenMilli ? quantity(o.chosenMilli, l.unit) : "",
-      amount: o.chosenMilli
-        ? amountOf(o.chosenMilli, o.landedPaise) / 100
-        : null,
-    })),
-  );
-  const bytes = await paper(g, {
+    lines = c.lines.flatMap((l) =>
+      l.offers.map((o) => ({
+        item: [
+          { t: l.item, bold: true },
+          { t: qty(l.quantityMilli) + " " + l.unit, soft: true },
+        ],
+        vendor: o.vendor,
+        rate: o.ratePaise,
+        extra: o.freightPaise + o.otherPaise,
+        landed: o.landedPaise,
+        budget: l.budgetRatePaise,
+        credit: o.creditDays + " / " + o.deliveryDays,
+        rank: "L" + o.rank,
+        chosen: o.chosenMilli ? qty(o.chosenMilli) : "",
+        amount: o.chosenMilli
+          ? amountOf(o.chosenMilli, o.landedPaise)
+          : undefined,
+      })),
+    ),
+    remarks = c.lines.flatMap((l) => [
+      l.gateWords && l.item + ": " + l.gateWords,
+      ...l.offers.map((o) => o.reason && o.vendor + ": " + o.reason),
+    ]);
+  return paper(g, {
+    q,
+    formatNo: "CLS/PUR/F-05",
     reportKey: "proc-comparison",
-    period: today(deps).split("-").reverse().join("."),
     filters: { id: comparison.id },
-    text: c.rfq.reference,
     docType: c.sent ? comparisonType : undefined,
     docId: c.sent ? comparison.id : undefined,
-    title: "Comparative statement · " + c.reference,
-    notes: c.lines
-      .flatMap((l) => [
-        l.gateWords,
-        ...l.offers.map((o) => o.reason).filter(Boolean),
-      ])
-      .filter(Boolean)
-      .join(" · "),
-    totals: { item: "Total without GST", amount: c.amountPaise / 100 },
-    orientation: "landscape",
-    columns: [
-      { key: "item", label: "Item", type: "text", width: 42 },
-      { key: "quantity", label: "Quantity", type: "text", width: 26 },
-      { key: "vendor", label: "Vendor", type: "text", width: 42 },
-      { key: "rate", label: "Rate", type: "money", width: 22 },
-      { key: "freight", label: "Freight +", type: "money", width: 22 },
-      { key: "landed", label: "Landed", type: "money", width: 22 },
-      { key: "budget", label: "Budget rate", type: "money", width: 22 },
-      {
-        key: "credit",
-        label: "Credit / supply",
-        type: "text",
-        width: 26,
-      },
-      { key: "rank", label: "Rank", type: "text", width: 14 },
-      { key: "chosen", label: "Chosen", type: "text", width: 26 },
-      { key: "amount", label: "Amount", type: "money", width: 28 },
-    ],
-    rows,
+    data: {
+      number: c.reference,
+      boxes: [
+        [
+          {
+            title: "DETAILS",
+            region: "number",
+            rows: [
+              ["Number", c.reference],
+              ["Date", longDay(comparison.created_at)],
+              ["Request", c.rfq.reference],
+            ],
+          },
+          {
+            title: "PROJECT",
+            region: "shipto",
+            rows: [
+              ["Project", g.projectId],
+              ["Why fewer than three vendors", c.rfq.reason],
+            ],
+          },
+        ],
+      ],
+      columns: [
+        { k: "item", label: "Item", min: 34 },
+        { k: "vendor", label: "Vendor", min: 28, weight: 0.8 },
+        { k: "rate", label: "Rate ₹", type: "money" },
+        { k: "extra", label: "Freight, other ₹", type: "money" },
+        { k: "landed", label: "Landed rate ₹", type: "money" },
+        { k: "budget", label: "Budget rate ₹", type: "money" },
+        { k: "credit", label: "Credit, delivery days", type: "num" },
+        { k: "rank", label: "Rank", nowrap: true },
+        { k: "chosen", label: "Chosen", type: "num" },
+        { k: "amount", label: "Amount ₹", type: "money" },
+      ],
+      lines,
+      sum: "amount",
+      sumLabel: "Total without GST ₹",
+      after: remarks.some(Boolean)
+        ? [
+            {
+              title: "Budget and reasons",
+              text: remarks.filter(Boolean).join("\n"),
+            },
+          ]
+        : [],
+    },
   });
-  return { fileName: c.reference + ".pdf", bytes };
 }
 const scopeOf = (deps, actor, d) => ({
   deps,

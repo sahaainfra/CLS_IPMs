@@ -14,7 +14,8 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { RecordFiles, Sheet } from "../../platform/workdesk/RecordFiles";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fullDate } from "../fin/words";
-import { savePaper, Shell, tones, useSend } from "./parts";
+import { PrintSheet } from "../../platform/print/PrintSheet";
+import { Shell, tones, useSend } from "./parts";
 import { procText, quantity } from "./words";
 import "../fin/finance.css";
 import "./proc.css";
@@ -409,7 +410,9 @@ function Rfq({ actor, route, go, scope, hasPath, t }) {
         ))}
       </div>
       {tab === "Lines" && <Lines {...{ data, go, hasPath, t }} />}
-      {tab === "Vendors" && <Asked {...{ data, t }} />}
+      {tab === "Vendors" && (
+        <Asked {...{ data, t }} language={actor.language} />
+      )}
       {tab === "Quotes" && (
         <Quotes {...{ data, phone, t }} change={(q) => enter(q)} />
       )}
@@ -467,23 +470,8 @@ function Lines({ data, go, hasPath, t }) {
     </section>
   ));
 }
-function Asked({ data, t }) {
-  const [busy, set] = useState(""),
-    [failed, fail] = useState(false);
-  async function save(v) {
-    set(v.id);
-    fail(false);
-    try {
-      await savePaper(
-        `proc/rfqs/${data.id}/vendors/${encodeURIComponent(v.id)}/pdf`,
-        data.reference + " " + v.name + ".pdf",
-      );
-    } catch {
-      fail(true);
-    } finally {
-      set("");
-    }
-  }
+function Asked({ data, t, language }) {
+  const [vendor, print] = useState(null);
   return (
     <>
       <ul className="panel procCards">
@@ -507,19 +495,23 @@ function Asked({ data, t }) {
               {data.canPrint && (
                 <button
                   type="button"
-                  disabled={!!busy}
                   aria-label={t("Request PDF") + " " + v.name}
-                  onClick={() => save(v)}
+                  onClick={() => print(v)}
                 >
-                  {t(busy === v.id ? "Loading" : "Request PDF")}
+                  {t("Request PDF")}
                 </button>
               )}
             </div>
           </li>
         ))}
       </ul>
-      {failed && (
-        <p role="alert">{t("The file did not download. Try again.")}</p>
+      {vendor && (
+        <PrintSheet
+          path={`proc/rfqs/${data.id}/vendors/${encodeURIComponent(vendor.id)}/pdf`}
+          fileName={data.reference + " " + vendor.name + ".pdf"}
+          close={() => print(null)}
+          {...{ language, t }}
+        />
       )}
       {data.canPrint && (
         <p className="panel padBox">

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import * as lib from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { printFonts } from "../src/server/platform/print/fonts.js";
+import { createFaces } from "../src/shared/print/renderPdf.js";
 import { choices, defaultLayout } from "../src/shared/print/formats.js";
 import { builders, makePaper, marks } from "../src/shared/print/paper.js";
 import { sampleData } from "../src/shared/print/samples.js";
@@ -51,7 +52,8 @@ const looks = Object.keys(choices.style).flatMap((style) => [
 const names = Object.keys(builders);
 if (register.length !== names.length)
   throw Error("The register and the builders do not hold the same papers");
-const fonts = await printFonts();
+const fonts = await printFonts(),
+  faces = createFaces(fontkit, fonts);
 if (out) await mkdir(out, { recursive: true });
 let made = 0;
 const found = [];
@@ -60,6 +62,12 @@ for (const { no, orientation, copies } of register)
     cases,
   ))
     for (const [i, look] of looks.entries()) {
+      // Place of the terms and the signatures matter where there are terms.
+      if (
+        Object.keys(look).length > 1 &&
+        !["demo record", "40 clauses"].includes(name)
+      )
+        continue;
       const chosen = { ...defaultLayout, ...look, ...layout };
       const { faults, bytes } = await makePaper(
         {
@@ -71,7 +79,7 @@ for (const { no, orientation, copies } of register)
           marks: [marks.sample],
         },
         // The PDF itself is made for the default look only; the layout is the same code.
-        { lib, fontkit, fonts, pdf: pdf && !i && !!out },
+        { lib, fontkit, fonts, faces, pdf: pdf && !i && !!out },
       );
       made++;
       if (bytes)

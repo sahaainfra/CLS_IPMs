@@ -22,6 +22,7 @@
     "erp:permission-audit": "node scripts/permission-audit.mjs",
     "erp:db-check": "node scripts/db-check.mjs",
     "erp:db-lint": "node scripts/db-lint.mjs",
+    "erp:print-check": "node scripts/print-check.mjs",
     "erp:migration-order": "node scripts/check-migration-order.mjs"
   },
   "dependencies": {

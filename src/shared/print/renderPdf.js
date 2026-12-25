@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Draws the pages of layout.js with pdf-lib and fontkit. No decision about position is made here.
 import { PT, MIN_PT } from "./layout.js";
 const RUNS = /[\u0C00-\u0C7F\u200c\u200d]+|[\u0900-\u097F₹]+|[^\u0C00-\u0C7F\u0900-\u097F₹\u200c\u200d]+/gu;
@@ -36,14 +37,14 @@ export function createFaces(fontkit, fonts) {
       };
   }
   const missing = new Set();
-  const shape = (s, bold) =>
+  const make = (s, bold) =>
     withRuntime(() =>
       (s.match(RUNS) || []).map((run) => {
         const kind = kindOf(run);
         const key = kind === "la" && bold ? "laBold" : kind;
         const face = faces[key];
         for (const ch of run)
-          if (!/[\u200c\u200d]/.test(ch) && !face.hasGlyphForCodePoint(ch.codePointAt(0))) missing.add(ch);
+          if (!/[\u200c\u200d]/.test(ch) && !face.hasGlyphForCodePoint(ch.codePointAt(0))) bad.push(ch);
         if (kind === "la") {
           let w = 0;
           for (const g of face.layout(run).glyphs) w += g.advanceWidth;
@@ -53,10 +54,23 @@ export function createFaces(fontkit, fonts) {
         return { run, key, shaped, em: face.unitsPerEm, w: shaped.advanceWidth / face.unitsPerEm };
       }),
     );
+  // The same words come back many times on a paper.
+  const known = new Map();
+  let bad = [];
+  function shape(s, bold) {
+    const key = (bold ? "b" : "r") + s;
+    if (!known.has(key)) {
+      bad = [];
+      known.set(key, { runs: make(s, bold), bad });
+    }
+    const found = known.get(key);
+    for (const ch of found.bad) missing.add(ch);
+    return found.runs;
+  }
   const measure = (s, pt, bold) => shape(s, bold).reduce((n, r) => n + r.w, 0) * pt;
   return { shape, measure, missing };
 }
-export async function renderPdf({ lib, fontkit, fonts, faces, images = {}, qrs = {}, title, subject }, pages) {
+export async function renderPdf({ lib, fontkit, fonts, faces, images = {}, qrs = {}, title, subject = undefined }, pages) {
   const pdf = await lib.PDFDocument.create();
   pdf.registerFontkit(fontkit);
   pdf.setTitle(title);

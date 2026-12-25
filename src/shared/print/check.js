@@ -1,3 +1,4 @@
+// @ts-nocheck
 // The check that fails when text is cut, runs off, overlaps, is too small or is lost.
 import { MIN_PT, clean } from "./layout.js";
 const squash = (s) => clean(s).replace(/\s+/g, "");

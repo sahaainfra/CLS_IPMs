@@ -6,6 +6,7 @@ import { ApiState } from "../../platform/workdesk/ApiState";
 import { pageSetup, titles } from "../../platform/print/printStandard";
 import { labels } from "../../platform/print/signOff";
 import { sample } from "../../platform/print/reportDocument";
+import { PaperFormats } from "./PaperFormats";
 import { DownloadButtons } from "../../platform/print/DownloadButtons";
 import { ReportPhoneView } from "../../platform/print/ReportPhoneView";
 import { useLetterhead, logoUrl } from "../../platform/print/useLetterhead";
@@ -251,6 +252,7 @@ export function PrintSettings({
   };
   return (
     <div className="printColumns">
+      <PaperFormats {...{ settings, t, language }} />
       <div>
         <ReportHeader header={live} settings={settings} t={t} />
         <section className="panel padBox">

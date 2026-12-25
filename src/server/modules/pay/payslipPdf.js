@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { reportFonts } from "../../platform/print/fonts.js";
 import { reports } from "../core/reports.js";
 import { check } from "../eng/validators.js";
 import { myPayslips } from "./slips.js";
@@ -58,19 +58,7 @@ export async function payslipPdf(deps, a, id, lang = "en") {
       `SELECT d.bank_last4 FROM hr_employee_documents d JOIN hr_people h ON d.employee_id=h.id AND d.company_id=h.company_id WHERE d.company_id=? AND h.project_id=? AND h.code=? AND d.kind='BANK_PROOF' AND d.check_state='VERIFIED' AND d.deleted_at IS NULL AND h.deleted_at IS NULL ORDER BY d.verified_at DESC LIMIT 1`,
     )
     .get(a.companyId, r.project, r.code)?.bank_last4;
-  const fonts = await Promise.all(
-    [
-      import.meta
-        .resolve("@fontsource/noto-sans-telugu/files/noto-sans-telugu-latin-400-normal.woff"),
-      ...["telugu", "devanagari"].map(
-        (x) =>
-          new URL(
-            "../../../client/platform/print/fonts/" + x + ".ttf",
-            import.meta.url,
-          ),
-      ),
-    ].map((path) => readFile(new URL(path))),
-  );
+  const fonts = await reportFonts();
   const fileName = "pay-payslip-" + r.month + "-" + r.project + ".pdf";
   // Only the signed-in employee's approved run can reach this lookup.
   // Include the signatories, without exposing private workflow comments.
