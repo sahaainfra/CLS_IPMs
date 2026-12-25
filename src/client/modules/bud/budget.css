@@ -425,3 +425,24 @@
     display: none;
   }
 }
+/* Leave room for two lines of WBS text without wrapping the money columns. */
+@media (min-width: 1024px) and (not (pointer: coarse)) {
+  .frame.comfortable .budDesk .treeTable .treeRow > th {
+    min-width: 18rem;
+  }
+  .frame.comfortable .budDesk .treeTable :is(td, tbody th, tbody tr) {
+    height: var(--control);
+  }
+  .frame.comfortable .budDesk .treeTable .treeLeaf {
+    min-height: var(--control);
+    font-size: var(--detail-size);
+    line-height: 1.25;
+  }
+  .frame.comfortable .budDesk .treeTable .treeBranch {
+    min-height: var(--small-control);
+  }
+  .frame.comfortable .budDesk .treeTable tbody tr:has(th[scope="rowgroup"]),
+  .frame.comfortable .budDesk .treeTable th[scope="rowgroup"] {
+    height: var(--small-control);
+  }
+}
