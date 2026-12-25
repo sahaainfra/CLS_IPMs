@@ -12,6 +12,7 @@ const moneyPermissions = {
   bud: "bud.ledger.view",
   proj: "proj.project.view",
   bill: "bill.control_tower.view",
+  ctr: "ctr.workorder.view",
 };
 export const eventRoutes = [
   ["/core/events", "core.audit.view", "ff.core.p0103"],

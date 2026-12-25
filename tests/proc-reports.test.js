@@ -176,18 +176,18 @@ test("the order register agrees with the orders list", () => {
   );
 });
 test("committed agrees with the ledger to the paisa", () => {
-  for (const [who, projectId, paise] of [
-    // Less the two loads that Stores received, with what is open of the work
-    // orders placed before the ERP.
-    [ramesh, "LVR-A", 14885220000 - 80649000 + 527730000],
-    [venkat, "NH44-B", 1335588000 + 361230000],
+  for (const [who, projectId, paise, subcontracts] of [
+    // Less the two loads that Stores received. A work order placed before the
+    // ERP counts only on a line that Procurement has an order on, as in piling.
+    [ramesh, "LVR-A", 14885220000 - 80649000, 527730000],
+    [venkat, "NH44-B", 1335588000 + 361230000, 0],
   ]) {
     const { totals } = run(who, "budget-vs-committed", { projectId });
     assert.equal(totals.committed, paise);
     const g = { deps, actor: who, s: store(deps, who), projectId },
       whole = ledger(g, { by: "cost_head" });
     assert.equal(
-      totals.committed,
+      totals.committed + subcontracts,
       whole.reduce((n, r) => n + r.committed, 0),
     );
     assert.equal(

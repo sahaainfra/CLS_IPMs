@@ -62,7 +62,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
    assert.equal(describe(g,d).protocol.waitingWith?.role,d.revision?"PD":undefined)
    assert.equal(d.state,d.revision?"SUBMITTED":"APPROVED")
    assert.ok(m.lines.every(r=>r.unit&&r.quantity_milli&&r.cost_code))
-   assert.deepEqual(Object.fromEntries(m.nodes.filter(r=>r.salePaise>0).map(r=>[r.code,r.costPaise])),g===l?{"LVR-A.03.004":10875880800,"LVR-A.03.001":3524524400,"LVR-A.04.002":d.revision?14926500000:14327300000}:{"NH44-B.03.002":2326946400+192000000,"NH44-B.04.001":1436160000+128000000,"NH44-B.05.003":11491200000})
+   assert.deepEqual(Object.fromEntries(m.nodes.filter(r=>r.salePaise>0).map(r=>[r.code,r.costPaise])),g===l?{"LVR-A.03.004":10875880800+838800000,"LVR-A.03.001":3524524400,"LVR-A.04.002":(d.revision?14926500000:14327300000)+1391000000}:{"NH44-B.03.002":2326946400+192000000+1620000000,"NH44-B.04.001":1436160000+128000000,"NH44-B.05.003":11491200000+959999976})
   }
   assert.equal(documents(n,"TRANSFER").find(d=>d.reference==="BCR-0006").state,"SUBMITTED")
   assert.equal(documents(n,"DRAWDOWN").find(d=>d.reference==="BCR-0004").state,"APPROVED")
@@ -78,8 +78,11 @@ test("two-project fixture refuses unsafe environments and replays without writes
   );
   for (const [table, n, auditCount = n] of [
     ["proj_projects", 2,6],
-    ["proj_wbs", 20,23],
-    ["proj_wbs_details", 18],
+    ["proj_wbs", 22,25],
+    ["proj_wbs_details", 20],
+    ["ctr_subcontractors", 3],
+    ["ctr_work_orders", 3, 6], // Entered, then approved
+    ["ctr_work_order_items", 5, 10],
     ["proj_records",161,229],
     ["proj_boq_locations",16],
     ["proj_boq_lines",16],
@@ -119,7 +122,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 114, 214],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues", 408], // Includes a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["core_number_issues", 416], // Includes two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 116],
     ["fin_cost_heads", 31],
     ["fin_cost_codes", 19],
@@ -153,7 +156,16 @@ test("two-project fixture refuses unsafe environments and replays without writes
   );
   assert.equal(
     db.prepare("SELECT sum(amount_paise) n FROM bud_cost_entries WHERE kind='COMMITTED' AND wbs_code='LVR-A.04.002'").get().n,
-    14327300000,
+    14327300000 + 332010000,
+  );
+  // Subcontracts: three subcontractors and what is open of their work orders.
+  assert.deepEqual(
+    db.prepare("SELECT reference,paper_no,state,amount_paise FROM ctr_work_orders ORDER BY reference").all().map(Object.values),
+    [["WOP-0001", "WO-0001", "APPROVED", 2109680000], ["WOP-0002", "WO-0002", "APPROVED", 1455400000], ["WOP-0003", "WO-0003", "CLOSED", 0]],
+  );
+  assert.deepEqual(
+    db.prepare("SELECT project_id,sum(amount_paise) FROM bud_cost_entries WHERE event_id IN (SELECT id FROM ctr_work_order_items) GROUP BY 1 ORDER BY 1").all().map(Object.values),
+    [["LVR-A", 527730000], ["NH44-B", 361230000]],
   );
   assert.ok(verifyAudit(db, "CLS"));
   assert.throws(() => createProject(db, null, { code: "LVR-A" }), {
@@ -551,7 +563,7 @@ test("every development account signs in and project reads respect assignments",
       );
       assert.deepEqual(
         rows[0].wbs.map((r) => r.code),
-        ["LVR-A.01","LVR-A.02","LVR-A.03","LVR-A.03.001","LVR-A.03.004","LVR-A.04","LVR-A.04.001","LVR-A.04.002","LVR-A.04.003","LVR-A.04.004","LVR-A.05","LVR-A.05.007"],
+        ["LVR-A.01","LVR-A.02","LVR-A.03","LVR-A.03.001","LVR-A.03.004","LVR-A.04","LVR-A.04.001","LVR-A.04.002","LVR-A.04.003","LVR-A.04.004","LVR-A.05","LVR-A.05.007","LVR-A.06","LVR-A.06.003"],
       );
       assert.equal(rows[0].stores[0].name, "Tower B store");
     }

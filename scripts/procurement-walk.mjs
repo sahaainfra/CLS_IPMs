@@ -92,9 +92,10 @@ export async function procurementWalk(login) {
   const register = await sunil("proc/reports/po-register?projectId=" + lake);
   assert.equal(register.totals.taxable, 557920000);
   const months = await mahesh("proc/reports/budget-vs-committed");
+  // The report shows the lines that Procurement has an order on.
   assert.equal(
     months.totals.committed,
-    14885220000 - received + placed + 1335588000 + piling,
+    14885220000 - received + 1335588000 + piling,
   );
   // What the material plan of Planning says about buying.
   const buying = async () =>
