@@ -4,8 +4,15 @@ import {
   storesHome,
 } from "../../../shared/stores.js";
 import { importStock, listOpening } from "./openingStock.js";
+import { invHome } from "./home.js";
 import { listStores } from "./stores.js";
 export const invRoutes = [
+  [
+    "get",
+    "/inv/home",
+    storesHome,
+    (deps, req) => invHome(deps, req.actor, req.query),
+  ],
   [
     "get",
     "/inv/stores",

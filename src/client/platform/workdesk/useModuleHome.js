@@ -1,9 +1,14 @@
 import { api } from "../api/client";
 import { useEffect, useState } from "react";
-export function useModuleHome(module, projectId = "all", view = "") {
+export function useModuleHome(
+  module,
+  projectId = "all",
+  view = "",
+  query = "",
+) {
   const [result, set] = useState(null),
     [attempt, reload] = useState(0);
-  const key = JSON.stringify([module, projectId, view, attempt]);
+  const key = JSON.stringify([module, projectId, view, query, attempt]);
   useEffect(() => {
     if (!module) return;
     const synced = () => reload((n) => n + 1);
@@ -26,7 +31,11 @@ export function useModuleHome(module, projectId = "all", view = "") {
           }))
         : api(
             module + "/home",
-            view === "users" ? { ...options, query: { view } } : options,
+            view === "users"
+              ? { ...options, query: { view } }
+              : query
+                ? { ...options, query: JSON.parse(query) }
+                : options,
           );
     load
       .then((data) => {
@@ -45,7 +54,7 @@ export function useModuleHome(module, projectId = "all", view = "") {
       window.removeEventListener("online", synced);
       window.removeEventListener("cls-files-synced", synced);
     };
-  }, [key, module, projectId]);
+  }, [key, module, projectId, query]);
   return {
     ...(result?.key === key ? result : {}),
     retry: () => reload((n) => n + 1),

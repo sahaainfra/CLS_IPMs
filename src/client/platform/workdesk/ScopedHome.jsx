@@ -13,10 +13,14 @@ export function ScopedHome({
   authenticated,
   after = undefined,
   follow = undefined,
+  // More of the question to the server, such as the chosen store.
+  query = null,
 }) {
   const { data, error, offline, retry } = useModuleHome(
     authenticated ? module : null,
     route.project || "all",
+    "",
+    query ? JSON.stringify(query) : "",
   );
   if (!authenticated)
     return (
@@ -51,9 +55,20 @@ export function ScopedHome({
           {
             ...tile,
             compare: result.compare,
-            paise: ["payrollPaise","statutoryPaise","contract","claimable","held","spend"].includes(tile.key) ? result.value : null,
+            paise: [
+              "payrollPaise",
+              "statutoryPaise",
+              "contract",
+              "claimable",
+              "held",
+              "spend",
+              "stockValue",
+            ].includes(tile.key)
+              ? result.value
+              : null,
             display: homeConfig.value(tile.key, result.value, t),
-            note: result.note,
+            note: homeConfig.note?.(result, t) ?? result.note,
+            tone: result.tone ?? tile.tone,
             breakdown: result.values?.map((v) =>
               homeConfig.value(tile.key, v, t),
             ),
@@ -65,6 +80,7 @@ export function ScopedHome({
     ...homeConfig,
     tiles,
     chart: data.chart,
+    headerProject: homeConfig.headerProject?.(data),
     mainAction:
       data.canCreate !== false &&
       tiles.some((tile) => tile.key === homeConfig.mainAction?.tile)

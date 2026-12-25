@@ -127,6 +127,8 @@ export function ledger(g, q = {}) {
     rmc: ["PLANT_CONCRETE"],
     // What Procurement buys, hires and orders as a service.
     proc: ["MATERIAL", "EQUIPMENT", "OTHER"],
+    // What Stores receives and gives out.
+    inv: ["MATERIAL"],
     est: null,
     proj: null,
     plan: null,

@@ -277,7 +277,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /proc/opening-orders | proc | ERP-034 | proc.opening.import | ff.proc.p1501 |
 | /proc | proc | ERP-035 | proc.home.view | ff.proc.p1501 |
 | /inv/opening-stock | inv | ERP-049 | inv.opening.import | ff.inv.p1601 |
-| /inventory | inv | 183 | inv.receipt.create | ff.ui.p0307 |
+| /inv (`/inventory` opens it) | inv | ERP-050 | inv.home.view | ff.inv.p1601 |
 | /contracts | ctr | 195 | ctr.contract.create | ff.ui.p0307 |
 | /drawings | engg | 214 | proj.project.view | ff.ui.p0307 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
@@ -549,3 +549,5 @@ An approved order is committed by emitting `proc.po.approved`, `proc.hire_order.
 Read [PRINT_FORMATS](PRINT_FORMATS.md). The page engine is in `src/shared/print/`, used by the server and the browser. `printPaper` in `src/server/modules/core/documentFormats.js` prints a paper of the company; `paper` in `proc/print.js` adds the sign-off of a procurement document. `qa_formats` is the one format register; a later module adds its rows there. `PrintSheet` in `src/client/platform/print/` is the one print sheet. The words of the forms are in `src/shared/i18n/print.js`.
 
 Own signatures: `src/server/modules/core/signatures.js` (`sig_profiles`, `sig_signatures`). `place` runs only in `workflow.transition`. `sign(boxes, { docType, docId })` gives a paper its boxes, pictures and check code; pass its answer to `printPaper` as `signed`. A printed document names `formatNo` and `printed` in its workflow resolver, and `outsideStep` when a step belongs to the other party.
+
+Stores: use `src/server/modules/inv/`. `post` in `posting.js` is the only writer of stock. Document types of its moves are the chain names (`INV_ISSUE` is what the days of stock are counted from). `nextNumber` and `invScope` are in `service.js`, `setUpStore`, `setLevel` and `setItemRule` in `stores.js`. A receipt that waits for its order has the kind `AWAITED` until `order_id` is set. A transfer on the road has the state `DISPATCHED`. The challan photo is a file of the record `INV_GRN`.

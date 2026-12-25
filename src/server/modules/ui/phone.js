@@ -44,7 +44,7 @@ export function favourites(deps, actor, entries, method, body, key) {
           "/projects",
           "/site",
           "/proc",
-          "/inventory",
+          "/inv",
           "/finance/setup",
           "/quality",
           "/hr/home",

@@ -141,6 +141,7 @@ function Dashboard({
         parent={t("Home")}
         back={() => go("/home")}
         t={t}
+        project={config.headerProject}
         primary={action}
         phoneAction
         secondary={
