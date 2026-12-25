@@ -25,7 +25,10 @@ import { invNeeds } from "../src/server/modules/inv/home.js";
 import { myStoresDay } from "../src/server/modules/inv/myDay.js";
 import { post } from "../src/server/modules/inv/posting.js";
 import { limitsOf } from "../src/server/modules/inv/protocol.js";
-import { approvalsOf, makerOf } from "../src/server/modules/inv/protocolPrint.js";
+import {
+  approvalsOf,
+  makerOf,
+} from "../src/server/modules/inv/protocolPrint.js";
 import { allocate } from "../src/server/modules/inv/requisitions.js";
 import { stepsOfChain } from "../src/server/modules/inv/transferRead.js";
 import { dispatchTransfer } from "../src/server/modules/inv/transfers.js";
