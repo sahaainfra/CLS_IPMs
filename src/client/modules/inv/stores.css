@@ -249,3 +249,94 @@
   font-weight: 600;
   min-height: var(--control);
 }
+/* Issues and returns. */
+.storesKinds {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: var(--section-gap);
+}
+.frame .content .storesKinds button {
+  line-height: 1.15;
+  padding-block: 0;
+  white-space: normal;
+}
+.storesPage .rmcMachines {
+  margin-bottom: var(--section-gap);
+}
+.storesOut {
+  display: grid;
+  gap: 4px;
+}
+.storesOut + .storesOut {
+  border-top: 1px solid var(--edge);
+  padding-top: var(--section-gap);
+}
+.storesOut > small {
+  color: var(--muted);
+}
+.storesBar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--section-gap);
+  margin-bottom: var(--section-gap);
+}
+.storesBar .chips {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+}
+.storesDocs ul {
+  display: flex;
+  gap: var(--section-gap);
+  list-style: none;
+  margin: 0;
+  overflow-x: auto;
+  padding: 6px 0 0;
+}
+.storesDocs li {
+  align-content: space-between;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  display: grid;
+  flex: 0 0 auto;
+  max-width: 220px;
+  min-width: 168px;
+  gap: 4px;
+  padding: 8px;
+}
+.storesDocs li > :is(span, div) {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+.storesDocs svg {
+  flex: none;
+}
+.storesDocs small {
+  color: var(--muted);
+}
+.frame .content .storesLines {
+  margin-top: var(--section-gap);
+}
+.storesDocs li button {
+  white-space: nowrap;
+}
+.frame .content .storesBar > select {
+  flex: 0 1 auto;
+  width: auto;
+}
+@media (max-width: 767px) {
+  .storesBar .chips {
+    flex-basis: 100%;
+  }
+}
+@media (min-width: 768px) {
+  .storesTakes .storesPhotos {
+    grid-template-columns: repeat(auto-fit, 220px);
+  }
+  .storesKinds {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

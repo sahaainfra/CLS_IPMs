@@ -225,3 +225,8 @@ export const returnPhotos = {
   RETURNED: "What came back",
   SIGNED_SLIP: "Signed note",
 };
+export const returnChips = [
+  returnStates.SUBMITTED,
+  returnStates.RETURNED,
+  returnStates.POSTED,
+];

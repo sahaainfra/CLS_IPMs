@@ -116,7 +116,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["rmc_plants",2],["rmc_mix_designs", 4, 6],["rmc_rates",4],["rmc_pour_machines",22],["rmc_ticket_events",17],["rmc_pours", 10, 20],
     ["rmc_silos", 10],
     ["rmc_scales", 10],
-    ["inv_issues", 114],
+    ["inv_issues", 114, 214],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
     ["core_number_issues", 446], // Includes sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes

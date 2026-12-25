@@ -28,12 +28,12 @@ const checks = {
     assert.deepEqual([r.totals.idle, r.totals.available], [2, 24]),
   "operator-attendance": (r) =>
     assert.deepEqual([r.totals.shifts, r.totals.days], [3, 3]),
-  "diesel-issues": (r) => assert.equal(r.totals.litres, 85.2),
+  "diesel-issues": (r) => assert.equal(r.totals.litres, 265.2),
   "tank-book": (r) => assert.equal(r.totals.book, 2014.8),
   "running-idle-limit": (r) =>
     assert.equal(r.rows.find((x) => x.tag === "EX-4").running, 14.2),
   "store-vs-pmv": (r) =>
-    assert.deepEqual([r.totals.store, r.totals.pmv], [null, 85.2]),
+    assert.deepEqual([r.totals.store, r.totals.pmv], [180, 265.2]),
   "owning-operating-cost": (r) => assert.equal(r.totals.total, 161000),
   "machine-rates": (r) =>
     assert.equal(r.rows.find((x) => x.tag === "EX-4").rate, 1960),
@@ -76,7 +76,7 @@ test("Project, ownership, data permissions and dashboard totals", async () => {
       menu.tiles.hours,
       menu.tiles.diesel,
     ],
-    [19, 17, 18, 85.2],
+    [19, 17, 18, 265.2],
   );
   const prices = await read("machine-rates", "2026-11-01", "hired");
   assert.deepEqual(

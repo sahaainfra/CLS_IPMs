@@ -7,6 +7,8 @@ import {
   ordersPath,
 } from "../../../shared/procurement.js";
 import {
+  issueCreate,
+  issueFlag,
   reqAllocate,
   reqChips,
   reqCreate,
@@ -796,6 +798,11 @@ export function oneRequisition(deps, actor, id) {
       req.state === "APPROVED" &&
       may(reqAllocate) &&
       lines.some((l) => l.restMilli > 0 && l.stock.freeMilli > 0),
+    canIssue:
+      req.state === "APPROVED" &&
+      may(issueCreate) &&
+      isEnabled(deps.db, issueFlag, deps.config.mode, actor.companyId) &&
+      lines.some((l) => l.reservedMilli > 0),
     canCancel: mayCancel(g, req),
     lines,
   };

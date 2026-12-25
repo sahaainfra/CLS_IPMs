@@ -4,12 +4,15 @@ import {
   grnView,
   holdPath,
   homePath,
+  issueFlag,
+  issuesPath,
   openingFlag,
   openingPath,
   openingRight,
   receiptsPath,
   reqFlag,
   requisitionsPath,
+  returnsPath,
   storesHome,
 } from "../../../shared/stores.js";
 export const invPages = [
@@ -36,6 +39,22 @@ export const invPages = [
     flag: reqFlag,
     icon: "folder",
     Page: lazy(() => import("./Requisitions")),
+  },
+  {
+    path: issuesPath,
+    label: "Issues",
+    permission: storesHome,
+    flag: issueFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Issues")),
+  },
+  {
+    path: returnsPath,
+    label: "Returns to store",
+    permission: storesHome,
+    flag: issueFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Returns")),
   },
   {
     path: holdPath,

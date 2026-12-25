@@ -10,7 +10,7 @@ import { transaction } from "../src/server/platform/db/index.js";
 
 const now = "2026-12-18T06:00Z",
   root = ".storesPage";
-// 22 MT of the steel is with the work already, so 4.800 MT is free.
+// The steel in the store is kept for SRQ-0014. 4.800 MT more is free.
 usePersonalServer(
   ({ db, config, clock }) => {
     const deps = withInv({ db, config, clock }),
@@ -24,17 +24,17 @@ usePersonalServer(
       post(
         { deps, actor, s: store(deps, actor), projectId: "LVR-A" },
         {
-          docType: "INV_ISSUE",
+          docType: "TRY",
           docId: "e2e-steel",
-          docNo: "ISS-0900",
+          docNo: "e2e-steel",
           movedOn: "2026-12-18",
           lines: [
             {
               lineId: "e2e-steel",
               storeId,
               itemId,
-              outMilli: 22000,
-              wbsCode: "LVR-A.04.002",
+              inMilli: 4800,
+              valuePaise: 32136000,
             },
           ],
         },
