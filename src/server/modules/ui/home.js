@@ -23,6 +23,7 @@ function approval(row) {
     due,
     stepBar,
     step,
+    card,
   } = row;
   return {
     id,
@@ -35,6 +36,7 @@ function approval(row) {
     since,
     due,
     stepBar,
+    card,
     kind: "approval",
     updatedAt,
     module: row.module.toLowerCase(),

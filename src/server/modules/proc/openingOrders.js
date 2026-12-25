@@ -4,6 +4,7 @@ import { workflow } from "../../platform/workflow/service.js";
 import {
   openingFlag as flag,
   openingMax,
+  openingPath,
   openingRight,
   openingType,
   orderStates,
@@ -13,6 +14,7 @@ import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { atomic, store, today } from "../updates/store.js";
+import { cardLink, cardScope } from "./cards.js";
 import {
   budgetInForce,
   budgetLine,
@@ -297,6 +299,15 @@ export function listOpening(deps, actor, asked) {
 }
 export const openingResolver = (deps) => ({
   chain: openingType,
+  card(d) {
+    const { s } = cardScope(deps, d),
+      o = s.find("proc_orders", d.doc_id);
+    return {
+      vendor: s.find("mdm_catalog", o.vendor_id).name,
+      amountPaise: o.amount_paise,
+      link: cardLink(openingPath, d),
+    };
+  },
   withdrawReturned: true,
   canView: (a, id, projectId) => {
     const o = store(deps, a).find("proc_orders", id);

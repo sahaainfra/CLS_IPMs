@@ -16,6 +16,7 @@ import {
   orderView,
   waitsForCode,
 } from "../../../shared/procurement.js";
+import { cardLink, cardScope, gateOfLines } from "./cards.js";
 import { askIndent } from "./gate.js";
 import { editable, regateProject } from "./plans.js";
 import {
@@ -656,6 +657,16 @@ on("mdm.item.approved", (p, actor, deps) => {
 });
 export const indentResolver = (deps) => ({
   chain: indentType,
+  card(d) {
+    const g = cardScope(deps, d),
+      lines = linesOf(g, d.doc_id);
+    return {
+      items: lines.map((l) => l.description),
+      amountPaise: sum(lines),
+      ...gateOfLines(lines),
+      link: cardLink(indentsPath, d),
+    };
+  },
   withdrawReturned: true,
   canView(a, id, projectId) {
     const s = store(deps, a),
@@ -669,7 +680,8 @@ export const indentResolver = (deps) => ({
   },
   // The budget may have changed since the last step.
   beforeAction(actor, d, task, action) {
-    if (action !== "approve") return;
+    // The maker is refused by the protocol itself.
+    if (action !== "approve" || d.submitted_by === actor.userId) return;
     const g = scopeOf(deps, actor, d);
     mustPass(g, g.s.find("proc_indents", d.doc_id));
   },

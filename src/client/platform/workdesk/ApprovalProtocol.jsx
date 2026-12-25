@@ -56,6 +56,8 @@ export function ApprovalProtocol({
   returnEvidence = undefined,
   // What is decided, in one line above the buttons of a phone.
   summary = undefined,
+  // What the module says of the document, for a page that shows only the approval.
+  card = undefined,
   // A module that asks the maker for corrections or a reason opens its own form.
   maker: ownActions = undefined,
 }) {
@@ -203,6 +205,7 @@ export function ApprovalProtocol({
             )}
           </p>
         )}
+        {p.card && card?.(p)}
         <div className="wfMaker">
           {t("generated")} <strong>{maker.name}</strong> · {said(maker.designation)}
           <br />
@@ -363,7 +366,7 @@ export function ApprovalProtocol({
           </div>
         ))}
       </div>
-      <PhoneActionBar note={summary}>{buttons}</PhoneActionBar>
+      <PhoneActionBar note={typeof summary === "function" ? p.card && summary(p.card) : summary}>{buttons}</PhoneActionBar>
       <dialog ref={dialog} aria-label={returnLabel || t("return")}>
         <form
           onSubmit={(e) => {

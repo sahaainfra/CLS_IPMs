@@ -163,6 +163,7 @@ export function workflow(deps) {
     const result = {
       instanceId: d.id,
       details: workflowResolvers[d.doc_type]?.details?.(d),
+      ...(!light && { card: workflowResolvers[d.doc_type]?.card?.(d) }),
       taskId: task?.id ?? null,
       docNo: d.doc_no,
       generatedBy: {
@@ -295,6 +296,8 @@ export function workflow(deps) {
         docNo: d.doc_no,
         project: d.project_id,
         ...(privateHR(actor, d) ? {} : { amount: d.amount }),
+        // What the module says of a document that waits for this person.
+        ...(d.taskId && { card: workflowResolvers[d.doc_type]?.card?.(d) }),
         status: d.status,
         step: !d.taskId ? d.status : d.seq ? labels[d.seq - 1] : "Maker",
         since: d.taskAt ?? d.updated_at,

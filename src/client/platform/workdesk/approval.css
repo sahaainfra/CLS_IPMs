@@ -205,3 +205,37 @@
     margin-bottom: var(--section-gap);
   }
 }
+.procCard {
+  display: grid;
+  gap: var(--section-gap);
+  margin-top: var(--section-gap);
+}
+.procCard dl {
+  display: grid;
+  margin: 0;
+  gap: 0 var(--section-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+.procCard dl > div {
+  border-bottom: 1px solid var(--edge);
+  display: flex;
+  gap: var(--section-gap);
+  justify-content: space-between;
+  padding: 4px 0;
+}
+.procCard dt {
+  color: var(--muted);
+}
+.procCard dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+.procCard p {
+  margin: 0;
+}
+.procCard a {
+  align-items: center;
+  display: inline-flex;
+  min-height: var(--touch);
+}

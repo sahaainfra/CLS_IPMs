@@ -2,6 +2,7 @@ import {
   comparisonCreate,
   comparisonType,
   comparisonView,
+  comparisonsPath,
   landedRate,
   orderCreate,
   orderFlag,
@@ -18,9 +19,10 @@ import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { taxBook } from "../mdm/tax.js";
 import { store, today } from "../updates/store.js";
+import { cardLink, cardScope, gateOfLines } from "./cards.js";
 import { longDay, paper } from "./print.js";
 import { indentLinesOf, live, usualCredit } from "./rfqs.js";
-import { ordersOf } from "./orders.js";
+import { offerGst, ordersOf } from "./orders.js";
 import { chooseProject, nextNumber, procScope, protocolOf } from "./service.js";
 const editable = ["DRAFT", "RETURNED"];
 const amountOf = (milli, ratePaise) => Math.round((milli * ratePaise) / 1000);
@@ -537,6 +539,36 @@ const scopeOf = (deps, actor, d) => ({
 });
 export const comparisonResolver = (deps) => ({
   chain: "PROC_ORDER",
+  card(d) {
+    const g = cardScope(deps, d),
+      chosen = chosenOf(g, d.doc_id),
+      offers = chosen.map((c) => {
+        const l = g.s.find("proc_quote_lines", c.quote_line_id),
+          { vendor_id } = g.s.find("proc_quotes", l.quote_id),
+          paise = amountOf(c.quantity_milli, l.landed_paise);
+        return {
+          paise,
+          vendor: g.s.find("mdm_catalog", vendor_id).name,
+          gst: offerGst(g, vendor_id, l.gst_code, paise),
+        };
+      }),
+      amountPaise = sum(offers, "paise");
+    return {
+      vendor: [...new Set(offers.map((o) => o.vendor))].join(", "),
+      amountPaise,
+      // Without a GST code in force there is no total to show.
+      totalPaise: offers.some((o) => o.gst === null)
+        ? null
+        : amountPaise + sum(offers, "gst"),
+      ...gateOfLines(chosen),
+      lowest: chosen.every((c) => c.rank === 1),
+      reason: chosen
+        .map((c) => c.reason)
+        .filter(Boolean)
+        .join(" · "),
+      link: cardLink(comparisonsPath, d),
+    };
+  },
   withdrawReturned: true,
   formatNo: "CLS/PUR/F-05",
   // What the approvers saw on the paper. The words of the budget check are not part of it.
