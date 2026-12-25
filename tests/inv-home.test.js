@@ -31,7 +31,8 @@ test("before any receipt the home counts the stock and what is due", () => {
     // Cement and M-sand after the slips of the batching plant.
     low: 2,
     out: 2,
-    waiting: 0,
+    // ADJ-0001 of the count.
+    waiting: 1,
     // STO-0001 from the other site.
     transit: 1,
     stockValue: 1905489_00,
@@ -63,7 +64,7 @@ test("each tile counts its own papers", () => {
     allocate: 2,
     low: 2,
     out: 2,
-    waiting: 1,
+    waiting: 2,
     transit: 1,
     slow: 1,
   });
@@ -82,10 +83,10 @@ test("each tile counts its own papers", () => {
   assert.equal(tile(lakeview, "awaited").oldest, 3);
   assert.equal(tile(lakeview, "awaited").tone, "error");
   assert.deepEqual(chips(lakeview), {
-    all: 6,
+    all: 7,
     // STO-0001 left on the day before.
-    today: 4,
-    "waiting with me": 0,
+    today: 5,
+    "waiting with me": 1,
     "waiting for photo": 1,
     "in transit": 1,
   });
