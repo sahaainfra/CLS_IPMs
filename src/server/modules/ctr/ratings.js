@@ -8,6 +8,23 @@ export const dashboardFlag = "ff.ctr.p1704",
   runRight = "ctr.rating.run";
 export const band = (score) =>
   score >= 85 ? "A" : score >= 70 ? "B" : score >= 55 ? "C" : "D";
+function monthOffset(period, months) {
+  const start = new Date(period + "-01T00:00:00Z");
+  start.setUTCMonth(start.getUTCMonth() + months);
+  return start.toISOString().slice(0, 7);
+}
+
+export function recentRatings(records, day) {
+  const current = day.slice(0, 7);
+  const first = monthOffset(current, -6);
+  return records.filter(
+    (r, i) =>
+      r.period >= first &&
+      r.period < current &&
+      records[i - 1]?.period !== r.period,
+  );
+}
+
 export function history(s, projectId, id) {
   if (!ctrOption(s, projectId, "ctr.opt.sub_rating")) return [];
   const records = s.all(
@@ -237,25 +254,37 @@ function rateEntries(deps, actor, b) {
         score_bp: Math.round(points),
         reason,
       });
-      const previous = new Date(Date.parse(period + "-01") - 86400000)
-        .toISOString()
-        .slice(0, 7);
-      const result = history(s, projectId, id).find((r) => r.period === period);
-      const reviewClass =
-        result.band === "D" &&
-        old.find((r) => r.period === previous)?.band === "D";
-      if (reviewClass)
+      const updated = history(s, projectId, id);
+      const result = updated.find((r) => r.period === period);
+      const isD = (records, month) =>
+        records.find((r) => r.period === month)?.band === "D";
+      let reviewClass = false;
+      // A correction can create or invalidate either adjacent pair.
+      for (const end of [period, monthOffset(period, 1)]) {
+        const start = monthOffset(end, -1);
+        const paired = (records) => isD(records, start) && isD(records, end);
+        const key = "ctr:rating:" + projectId + ":" + id + ":" + end;
+        if (!paired(updated)) {
+          if (paired(old)) s.finish(key);
+          continue;
+        }
+        reviewClass = true;
+        if (paired(old)) continue;
+        const prior = s.find("ui_work_items", key);
+        if (prior?.completed_at)
+          s.save("ui_work_items", { completed_at: null }, prior);
         s.assign(
-          "ctr:rating:" + projectId + ":" + id + ":" + period,
+          key,
           actor.userId,
           projectId,
           "ctr",
           "Review subcontractor class",
-          period + " · Two consecutive D ratings",
+          end + " · Two consecutive D ratings",
           today(deps),
           "/ctr/subcontractors/" + id + "/dashboard?project=" + projectId,
           runRight,
         );
+      }
       return {
         ...result,
         projectId,

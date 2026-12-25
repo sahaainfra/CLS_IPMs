@@ -18,7 +18,12 @@ import { projectData } from "./home.js";
 import { budgetComparison, asked } from "./budgetComparison.js";
 import { listSubcontractors } from "./subcontractors.js";
 
-import { dashboardFlag, history, pendingInputs } from "./ratings.js";
+import {
+  dashboardFlag,
+  history,
+  pendingInputs,
+  recentRatings,
+} from "./ratings.js";
 export function pace(certified, elapsed) {
   if (certified == null || elapsed == null) return "Unknown";
   return certified < elapsed - 10
@@ -153,9 +158,7 @@ function snapshot(deps, actor, id, projectId, required) {
   const canRate =
     ctrOption(s, projectId, "ctr.opt.sub_rating") &&
     can(actor, runRight, { projectId });
-  const monthly = history(s, projectId, id)
-    .filter((r, i, a) => i === 0 || a[i - 1].period !== r.period)
-    .slice(0, 6);
+  const monthly = recentRatings(history(s, projectId, id), day);
   const form = application(s, s.find("ctr_subcontractors", id));
   const expiring = documents(s, projectId, form, day)
     .filter((d) => d.status === "Due")

@@ -295,3 +295,54 @@ test("monthly batch publishes assessed firms only and never silently rerates", a
   assert.ok(again.pending.every((p) => p.projectId === "LVR-A"));
   await manager(stage, "POST", entry, 409);
 });
+
+test("six closed calendar months exclude older results and superseded runs", async () => {
+  const { recentRatings } =
+    await import("../src/server/modules/ctr/ratings.js");
+  const records = ["2027-01", "2026-12", "2026-12", "2026-07", "2026-06"].map(
+    (period, i) => ({ period, i }),
+  );
+  assert.deepEqual(recentRatings(records, "2027-01-02"), [
+    records[1],
+    records[3],
+  ]);
+});
+
+test("backdated ratings reconcile consecutive D reviews after corrections", async () => {
+  const call = await login("anil.m");
+  const rate = async (period, score) => {
+    const {
+      rows: [result],
+    } = await call(
+      "ctr/sub-ratings/run",
+      "POST",
+      {
+        projectId: "LVR-A",
+        period,
+        reason: "Checked supporting documents",
+        entries: [
+          {
+            subcontractorId: id,
+            progress: score,
+            quality: score,
+            safety: score,
+            compliance: score,
+          },
+        ],
+      },
+      201,
+    );
+    return result.reviewClass;
+  };
+  const task = () =>
+    db
+      .prepare("SELECT completed_at FROM ui_work_items WHERE id=?")
+      .get("ctr:rating:LVR-A:" + id + ":2025-02");
+  assert.equal(await rate("2025-02", 20), false);
+  assert.equal(await rate("2025-01", 20), true);
+  assert.equal(task().completed_at, null);
+  assert.equal(await rate("2025-01", 80), false);
+  assert.ok(task().completed_at);
+  assert.equal(await rate("2025-01", 20), true);
+  assert.equal(task().completed_at, null);
+});
