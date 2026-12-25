@@ -151,6 +151,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    68 + // Two storekeepers, their stores, item units and the stock before the ERP with its approvals
     65 + // Two project states, one site, six company holidays through approval, their news to each person and two counted leaves
     2 + // Backup schedule of each project
     90 + // Four service engineer visits, their photos, approvals, parts and tasks
