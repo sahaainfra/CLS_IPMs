@@ -106,7 +106,7 @@ everySize("Stock before the ERP", async (page, w) => {
     await review(page, w, "", root);
     await shot("opening-stock-import");
     await m.getByRole("button", { name: "Send for approval" }).click();
-    await expect(m.locator("h1")).toContainText("OPS-");
+    await expect(m.locator("h1").first()).toContainText("OPS-");
     await expect(m).toContainText("Waiting for approval");
   }
   await expect(m.locator(".protocol")).toContainText("Ramesh P");

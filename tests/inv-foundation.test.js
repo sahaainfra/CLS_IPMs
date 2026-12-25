@@ -323,6 +323,31 @@ test("two lines of one document are posted together or not at all", () => {
   );
   assert.equal(count("inv_stock_moves"), moves);
 });
+test("of two issues of the last stock one passes and one is refused", async () => {
+  const issue = async (n) =>
+    transaction(db, () =>
+      post(g, {
+        docType: "TRY",
+        docId: "last" + n,
+        docNo: "LAST-" + n,
+        movedOn: "2026-12-05",
+        lines: [
+          {
+            lineId: "last" + n,
+            storeId: placeOf("LVR-YD"),
+            itemId: itemOf("LVR-A", "M-sand").id,
+            outMilli: 150000,
+          },
+        ],
+      }),
+    );
+  const [first, second] = await Promise.allSettled([issue(1), issue(2)]);
+  assert.equal(first.status, "fulfilled");
+  assert.equal(
+    second.reason.message,
+    "Only 60.000 m³ in stock at Lakeview aggregate yard",
+  );
+});
 test("the numbers of Stores start where the demo documents start", () => {
   db.exec("BEGIN");
   try {
