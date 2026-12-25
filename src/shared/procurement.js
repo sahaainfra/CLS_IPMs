@@ -170,3 +170,19 @@ export const landedRate = (l) =>
 export const comparisonType = "PROC_COMPARISON",
   comparisonView = "proc.cs.view",
   comparisonCreate = "proc.cs.create";
+// Deliveries still to come, the calls to the vendor, and the rates paid.
+export const followUpPath = "/proc/follow-up",
+  lastRatesPath = "/proc/last-rates",
+  followUpEdit = "proc.followup.edit",
+  ratesView = "proc.rates.view",
+  // Percent of a delivery that a goods receipt may take beyond the order.
+  receiptTolerance = "proc.receipt_tolerance_pct",
+  // A suggestion needs a larger difference from the rate library, in percent.
+  rateDifference = 3;
+export const deliveryStates = {
+  LATE: "Late",
+  TODAY: "Due today",
+  DUE: "Due",
+  VENDOR: "Delivered by vendor",
+  RECEIVED: "Received",
+};

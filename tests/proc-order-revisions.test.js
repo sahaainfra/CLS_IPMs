@@ -28,6 +28,8 @@ const deps = withProc(
     config: { mode: "test", demo: true },
   }),
 );
+// The vendor brought two loads in the demo. These tests bring their own.
+db.exec("UPDATE proc_order_schedules SET vendor_milli=0");
 const flow = workflow(deps),
   po = "PO-0398",
   one = (who, id = po) => oneOrder(deps, actor(who), id);

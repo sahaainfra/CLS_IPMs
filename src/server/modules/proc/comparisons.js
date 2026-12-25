@@ -15,6 +15,7 @@ import { qty } from "../../../shared/print/format.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { gate } from "../bud/ledger.js";
+import { lastRates } from "./rates.js";
 import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { taxBook } from "../mdm/tax.js";
@@ -412,7 +413,8 @@ export function oneComparison(deps, actor, id) {
           wbsCode: x.wbs_code,
         })),
         budgetRatePaise: budgetRate,
-        lastRatePaise: null,
+        lastRatePaise:
+          (line.item_id && lastRates(g, line.item_id, 1)[0]?.ratePaise) || null,
         amountPaise: amount,
         // Below nought: the choice is cheaper than the budget.
         differencePaise: budgetRate === null ? null : amount - budgetPaise,

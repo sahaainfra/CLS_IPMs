@@ -73,6 +73,8 @@ export const procText = (lang) => {
     const uses = /^Uses (.+) of (.+) in Rev (\d+)$/.exec(key);
     if (uses)
       return "Rev " + uses[3] + "లోని " + uses[2] + "లో " + uses[1] + " వాడుతుంది";
+    const late = /^Late (\d+) days?$/.exec(key);
+    if (late) return late[1] + " రోజులు ఆలస్యం";
     const unit = /^The budget uses the unit (.+)$/.exec(key);
     if (unit) return "బడ్జెట్‌లో యూనిట్ " + unit[1];
     const check = /^bank change being checked(?: by (.+))?$/.exec(key);

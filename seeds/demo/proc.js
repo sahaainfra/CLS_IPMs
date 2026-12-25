@@ -1,3 +1,4 @@
+import { logFollowUp } from "../../src/server/modules/proc/followUps.js";
 import { readFileSync } from "node:fs";
 import { saveProfile } from "../../src/server/modules/core/signatures.js";
 import { signatureOption } from "../../src/shared/signatures.js";
@@ -788,6 +789,47 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
           "demo",
         );
       }
+    }
+    // The calls to the vendors: two loads that came, and a late truck.
+    for (const [reference, who, dueOn, time, call] of [
+      [
+        "PO-0398",
+        "sunil.t",
+        "2026-12-05",
+        "2026-12-05T11:30:00Z",
+        { note: "Delivered at site", vendorDeliveredQty: 280 },
+      ],
+      [
+        "PO-0398",
+        "sunil.t",
+        "2026-12-12",
+        "2026-12-12T11:30:00Z",
+        { note: "Delivered at site", vendorDeliveredQty: 280 },
+      ],
+      [
+        "OPN-0002",
+        "anand.k",
+        "2026-12-10",
+        "2026-12-16T05:30:00Z",
+        {
+          note: "Truck loaded, promised 19 Dec",
+          promisedDate: "2026-12-19",
+        },
+      ],
+    ]) {
+      const row = s.one(
+        `SELECT s.id,l.order_id FROM proc_order_schedules s JOIN proc_order_lines l ON l.id=s.order_line_id JOIN proc_orders o ON o.id=l.order_id
+         WHERE s.company_id=? AND o.reference=? AND s.due_on=? AND s.deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM proc_followups f WHERE f.schedule_id=s.id)`,
+        s.c,
+        reference,
+        dueOn,
+      );
+      if (!row) continue;
+      at = time;
+      logFollowUp(deps, person(who), row.order_id, {
+        scheduleId: row.id,
+        ...call,
+      });
     }
     // The change that waits for the Project Manager.
     const aggregate = s.one(

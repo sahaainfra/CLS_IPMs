@@ -136,6 +136,8 @@ export function validateCatalog(s, key, p, f, master) {
       422,
       "Choose an active TDS section",
     );
+  if (key === "partners" && f.phone)
+    check(/^\+?\d[\d ]{7,14}$/.test(f.phone), 422, "Check the phone number");
   if (key === "partners")
     check(
       partnerKinds.includes(f.kind) &&

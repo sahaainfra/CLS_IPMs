@@ -1,5 +1,9 @@
 import { lazy } from "react";
 import {
+  amendFlag,
+  followUpPath,
+  lastRatesPath,
+  ratesView,
   comparisonsPath,
   comparisonView,
   homePath,
@@ -76,6 +80,22 @@ export const procPages = [
     flag: orderFlag,
     icon: "folder",
     Page: lazy(() => import("./Orders")),
+  },
+  {
+    path: followUpPath,
+    label: "Delivery follow-up",
+    permission: orderView,
+    flag: amendFlag,
+    icon: "folder",
+    Page: lazy(() => import("./FollowUp")),
+  },
+  {
+    path: lastRatesPath,
+    label: "Last purchase rates",
+    permission: ratesView,
+    flag: amendFlag,
+    icon: "folder",
+    Page: lazy(() => import("./LastRates")),
   },
   {
     path: openingPath,
