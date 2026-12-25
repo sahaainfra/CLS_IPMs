@@ -41,8 +41,8 @@ everySize(
     await expect(
       make.or(m.getByRole("button", { name: "Send for approval" })),
     ).toBeVisible();
-    const changes = await rows.count();
-    expect(changes).toBeGreaterThan(0);
+    // Five reclassifications and two removals for contingency and reserve.
+    await expect(rows).toHaveCount(7);
     await review(page, w, "wbs-cost-codes", root);
     if (w < 768) await page.getByRole("button", { name: "Filters" }).click();
     await page.getByRole("button", { name: "Changes only" }).click();
@@ -51,7 +51,7 @@ everySize(
         .getByRole("dialog")
         .getByRole("button", { name: "Close" })
         .click();
-    await expect(rows).toHaveCount(16);
+    await expect(rows).toHaveCount(18);
     if (await make.isVisible()) await make.click();
     await expect(m.locator(".finDraft")).toContainText(
       "Total and margin unchanged",
