@@ -312,7 +312,9 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /ctr/opening-work-orders | ctr | ERP-061 | ctr.workorder.view | ff.ctr.p1701 |
 | /ctr/settings/options | ctr | ERP-061 | ctr.subhome.view | ff.ctr.p1701 |
 | /inv (`/inventory` opens it) | inv | ERP-050 | inv.home.view | ff.inv.p1601 |
-| /contracts | ctr | 195 | ctr.contract.create | ff.ui.p0307 |
+| /ctr/sub | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
+| /ctr/sub/budget | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
+| /contracts | ctr | goes to /ctr/sub | ctr.subhome.view | ff.ctr.p1702 |
 | /drawings | engg | 214 | proj.project.view | ff.ui.p0307 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
