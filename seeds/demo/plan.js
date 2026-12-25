@@ -286,7 +286,7 @@ function generate(p, b, s, service, id, day) {
   });
   return ids;
 }
-import { resource } from "../../src/server/modules/plan/material.js";
+import { material, resource } from "../../src/server/modules/plan/material.js";
 function deliveries(s, deps) {
   // Earlier demo programmes had only one reinforcement activity. Preserve
   // the signed programme and allocate the full delivery to that task.
@@ -387,6 +387,57 @@ function deliveries(s, deps) {
         writer.find("core_record_files", r.link_id),
       );
     }
+  }
+}
+// The steel of the December slabs: an approved material plan, so that a site
+// requisition of the month finds its plan. The quantity is invented demo data.
+function decemberSteel(s, deps, setTime) {
+  const task = s.one(
+    `SELECT a.* FROM plan_activities a JOIN plan_documents d ON d.id=a.schedule_id
+     WHERE a.company_id=? AND a.code='LVR-A.04.002-A200' AND d.state='APPROVED' AND a.deleted_at IS NULL AND d.deleted_at IS NULL`,
+    s.c,
+  );
+  if (
+    !task ||
+    s.one(
+      "SELECT 1 FROM plan_material_plans WHERE company_id=? AND project_id=? AND month='2026-12' AND deleted_at IS NULL",
+      s.c,
+      task.project_id,
+    )
+  )
+    return;
+  const actor = s.person("CLS:anitha.r"),
+    f = workflow(deps),
+    g = { s: store(deps, actor), deps, actor, projectId: task.project_id };
+  setTime("2026-11-28T05:00:00Z");
+  resource(
+    g,
+    task.id,
+    {
+      kind: "Material",
+      item: "TMT Fe550D · Reinforcement",
+      quantityMilli: 18000,
+      unit: "MT",
+      reservedMilli: 2118000,
+      deliveryMonth: "2026-12",
+    },
+    true,
+  );
+  const { id } = material(g, { month: "2026-12" }, true);
+  for (const [login, time] of [
+    ["sravani.t", "2026-11-28T09:00:00Z"],
+    ["ramesh.p", "2026-11-30T05:30:00Z"],
+  ]) {
+    setTime(time);
+    const who = s.person("CLS:" + login),
+      { taskId } = f.protocol(who, { docType: "PLAN_MATERIAL", docId: id });
+    f.transition(
+      who,
+      taskId,
+      "act",
+      { action: "approve", comment: "Agrees with the slab dates" },
+      "seed-december-steel-" + login,
+    );
   }
 }
 export function seedPlanRows(db, config = loadConfig(process.env)) {
@@ -609,6 +660,7 @@ function seedPlanning(db, config, setupOnly) {
       );
     });
     deliveries(s, deps);
+    if (!setupOnly) decemberSteel(s, deps, (t) => (at = t));
     if (!missing.some(Boolean) && !upgrade.size) return changes() - before;
     for (const [name, role, scope] of [
       ["Ramya D", "CM", [projects[0]]],
@@ -924,6 +976,7 @@ function seedPlanning(db, config, setupOnly) {
           photos(site, wp, "Pile cap P7 reinforcement 16 Dec 2026", 4, "pier");
       }
     deliveries(s, deps);
+    decemberSteel(s, deps, (t) => (at = t));
     return changes() - before;
   });
 }
