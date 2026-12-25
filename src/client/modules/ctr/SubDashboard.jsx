@@ -69,6 +69,47 @@ export default function SubDashboard({ actor, scope, route, go, hasPath }) {
     </div>
   );
 }
+function Alerts({ r, t }) {
+  const { firm, site, alerts } = r;
+  const counts = [
+    [firm.expired, "expired"],
+    [firm.missing, "missing"],
+    [firm.due, "expiring"],
+    [alerts.ending, "Guarantees ending within 90 days"],
+    [alerts.overdue, "Past due"],
+    [alerts.behind, "Behind"],
+    [site.openNcrs?.length, "Open NCRs"],
+  ].filter(([count]) => count);
+  const labour = site.labour[0];
+  if (!firm.hold && !counts.length && !site.stale && !labour?.shortfall)
+    return null;
+  return (
+    <aside className="subAlerts" aria-label={t("Alerts")}>
+      {firm.hold && (
+        <strong className="scrDanger">
+          {t("Payment on hold")} · {firm.hold}
+        </strong>
+      )}
+      {counts.map(([count, label]) => (
+        <span key={label}>
+          {t(label)} · {count}
+        </span>
+      ))}
+      {labour?.shortfall && (
+        <span>
+          {t("Shortfall")} · {labour.actual} / {labour.committed} ·{" "}
+          {fullDate(labour.day)}
+        </span>
+      )}
+      {site.stale && (
+        <span>
+          {t("Stale data")}
+          {site.asOf && " · " + fullDate(site.asOf)}
+        </span>
+      )}
+    </aside>
+  );
+}
 function Project({ r, t, go, hasPath, reload }) {
   const { firm: f, balances: b, ratings, projectId } = r,
     phone = usePhone();
@@ -89,11 +130,7 @@ function Project({ r, t, go, hasPath, reload }) {
         <div>
           {t("Registration")} · {t(f.state)} {f.validTo && fullDate(f.validTo)}
         </div>
-        {f.hold && (
-          <strong className="scrDanger">
-            {t("Payment on hold")} · {f.hold}
-          </strong>
-        )}
+        <Alerts r={r} t={t} />
       </section>
       <div className={full ? "subFigures" : "subFigures subSummary"}>
         {b &&
@@ -342,9 +379,39 @@ function Compare({ projectId, f, t }) {
           {data?.rows.map((x) => (
             <div key={x.firm.id}>
               <strong>{x.firm.name}</strong>
-              {x.ratings[0]?.band || "—"} · {x.orders.length} {t("Work orders")}{" "}
-              · {x.firm.missing} {t("missing")}{" "}
-              {x.balances && cash(x.balances.value)}
+              <div>
+                {t("Rating")} ·{" "}
+                {x.ratings[0]
+                  ? x.ratings[0].score +
+                    " · " +
+                    x.ratings[0].band +
+                    " · " +
+                    x.ratings[0].period
+                  : "—"}
+              </div>
+              <div>
+                {x.orders.length} {t("Work orders")}{" "}
+                {x.balances && cash(x.balances.value)}
+              </div>
+              <div>
+                {t("Registration")} · {t(x.firm.state)}{" "}
+                {x.firm.validTo && fullDate(x.firm.validTo)}
+              </div>
+              <div>
+                {x.firm.missing} {t("missing")} · {x.firm.expired}{" "}
+                {t("expired")} · {x.firm.due} {t("expiring")}
+              </div>
+              {x.firm.hold && (
+                <div className="scrDanger">
+                  {t("Payment on hold")} · {x.firm.hold}
+                </div>
+              )}
+              {x.site.labour.slice(0, 1).map((l) => (
+                <div key={l.day}>
+                  {t("Labour")} · {l.actual} / {l.committed} · {fullDate(l.day)}{" "}
+                  {l.shortfall && t("Shortfall")}
+                </div>
+              ))}
               {x.rates?.map((rate, i) => (
                 <div key={i}>
                   {rate.item} · {cash(rate.ratePaise)} / {rate.unit} ·{" "}

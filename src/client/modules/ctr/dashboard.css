@@ -87,3 +87,19 @@
   align-items: center;
   gap: var(--section-gap);
 }
+.subOverview .subAlerts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+  border-top: 1px solid var(--muted);
+  padding-top: var(--section-gap);
+  margin-top: var(--section-gap);
+  font-size: var(--detail-size);
+}
+.subAlerts strong {
+  flex-basis: 100%;
+}
+.subAlerts span + span {
+  border-inline-start: 1px solid var(--muted);
+  padding-inline-start: var(--section-gap);
+}

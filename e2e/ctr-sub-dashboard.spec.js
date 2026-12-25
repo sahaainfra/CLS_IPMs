@@ -26,6 +26,11 @@ everySize(
     await page.getByRole("button", { name: "Open dashboard" }).click();
     const main = page.locator(".subOverview");
     await expect(main).toContainText("On track");
+    const alerts = main.getByRole("complementary", { name: "Alerts" });
+    await expect(alerts).toContainText(
+      phone ? "Guarantees ending within 90 days · 1" : "Shortfall · 58 / 80",
+    );
+    if (!phone) await expect(alerts).toContainText("Open NCRs · 1");
     await expect(main).toContainText(
       phone ? "₹1,21,21,900.00" : "₹1,61,44,350.00",
     );
@@ -92,6 +97,11 @@ everySize(
       await main.getByRole("button", { name: "Compare with others" }).click();
       await main.getByRole("button", { name: "Sri Sai Electricals" }).click();
       await expect(main.getByText(/Point wiring/)).toHaveCount(2);
+      const comparison = main.locator("section .subFigures");
+      await expect(comparison.getByText(/Registration ·/)).toHaveCount(2);
+      await expect(
+        comparison.getByText(/missing · .* expired · .* expiring/),
+      ).toHaveCount(2);
       await noOverflow(page);
     }
   },

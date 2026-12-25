@@ -186,6 +186,12 @@ test("workflow age, audit transitions, disputed responses and approved penalties
   assert.equal(r.balances.disputedNotes, 1860000);
   assert.equal(r.balances.approvedNotes, 450000);
   assert.equal(r.safetyPenalties, 1);
+  assert.deepEqual(r.alerts, {
+    behind: r.orders.filter((o) => o.pace === "Behind").length,
+    overdue: r.pipeline.filter((p) => p.due && p.due.slice(0, 10) < r.day)
+      .length,
+    ending: r.guarantees.length,
+  });
   assert.ok(
     r.pipeline.some(
       (d) => d.reference === "JMS-8064" && Number.isInteger(d.age),

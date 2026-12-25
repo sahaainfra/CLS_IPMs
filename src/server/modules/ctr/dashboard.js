@@ -166,10 +166,24 @@ function snapshot(deps, actor, id, projectId, required) {
   const waiting = papers.filter(
     (d) => asked.includes(d.state) || d.state === "TO_SIGN",
   );
+  const queue = pipeline(data, waiting, day);
+  const live = orders.map((o) => ({
+    ...progress(o, day, money),
+    nextMilestone: nextMilestone(s, projectId, o.id, day),
+  }));
+  const guarantees = orders
+    .filter((o) => o.guarantee_to >= day && o.guarantee_to <= offset(day, 90))
+    .map((o) => ({ reference: o.reference, expires: o.guarantee_to }));
+  const alerts = {
+    behind: live.filter((o) => o.pace === "Behind").length,
+    overdue: queue.filter((d) => d.due && d.due.slice(0, 10) < day).length,
+    ending: guarantees.length,
+  };
   return [
     {
       projectId,
       day,
+      alerts,
       firm,
       ratings: monthly,
       canRate,
@@ -187,10 +201,7 @@ function snapshot(deps, actor, id, projectId, required) {
             }),
           )
         : null,
-      orders: orders.map((o) => ({
-        ...progress(o, day, money),
-        nextMilestone: nextMilestone(s, projectId, o.id, day),
-      })),
+      orders: live,
       previous: money ? monthEnd(data, id, day) : null,
       balances: money ? balances(data, own, orders) : null,
       budget: can(actor, subHomeView, { projectId })
@@ -200,7 +211,7 @@ function snapshot(deps, actor, id, projectId, required) {
             subcontractorId: id,
           })
         : null,
-      pipeline: pipeline(data, waiting, day),
+      pipeline: queue,
       expiring,
       safetyPenalties: papers.filter(
         (d) =>
@@ -209,11 +220,7 @@ function snapshot(deps, actor, id, projectId, required) {
           d.state === "APPROVED" &&
           d.day?.slice(0, 7) === day.slice(0, 7),
       ).length,
-      guarantees: orders
-        .filter(
-          (o) => o.guarantee_to >= day && o.guarantee_to <= offset(day, 90),
-        )
-        .map((o) => ({ reference: o.reference, expires: o.guarantee_to })),
+      guarantees,
       activity: activity(s, papers, day),
     },
   ];
