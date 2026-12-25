@@ -13,7 +13,7 @@ import {
 } from "../../../shared/subcontracts.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
-import { onHold } from "../proc/vendors.js";
+import {holdReasons} from "./registrationLife.js";
 import { offset, store, today } from "../updates/store.js";
 import {
   asked,
@@ -135,7 +135,7 @@ export function projectData(deps, actor, s, projectId) {
     holds = new Map(),
     adjusted = new Map();
   const heldFor = (d) => {
-    if (!holds.has(d.partner)) holds.set(d.partner, onHold(s, d));
+    if (!holds.has(d.partner)) holds.set(d.partner, holdReasons(s,s.find("ctr_subcontractors",d.firm),now));
     return holds.get(d.partner);
   };
   // What approved bills kept back or took back, by the code of the line.
@@ -192,7 +192,7 @@ export function projectData(deps, actor, s, projectId) {
   for (const o of orders) o.blocked = blocked(o);
   const bills = of(all, "BILL").map((b) => ({
     ...b,
-    hold: b.state === "APPROVED" ? b.hold_words || heldFor(b) : "",
+    hold: b.state === "APPROVED" ? [b.hold_words,heldFor(b)].filter(Boolean).join(" · ") : "",
   }));
   const running = orders.filter((o) => live.includes(o.state));
   // A guarantee that ended while an advance is open stops the next payment.

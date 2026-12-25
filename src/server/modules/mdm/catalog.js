@@ -191,3 +191,32 @@ export function approveCatalog(deps, a, s, r, f) {
     );
   }
 }
+
+// A registration owns one Step 6 partner. Its workflow supplies both bank
+// reviewers. Only the last four digits belong in the shared catalogue.
+export function registrationPartner(s,project,code,name){
+ const partner=s.one("SELECT * FROM mdm_catalog WHERE company_id=? AND page='partners' AND code=? COLLATE NOCASE AND deleted_at IS NULL ORDER BY state='APPROVED' DESC LIMIT 1",s.c,code);
+ if(partner){
+ check(partner.state==="APPROVED"&&partner.project_id===project&&JSON.parse(partner.details).kind==="Subcontractor",422,"Choose an approved subcontractor partner in this project");
+ check(!s.one("SELECT id FROM ctr_subcontractors WHERE company_id=? AND partner_id=?",s.c,partner.id),422,"Already registered as "+partner.name);
+ return partner
+ }
+ const fields={code,name:name||code,kind:"Subcontractor",registration:true};
+ validateCatalog(s,"partners",project,fields);
+ return s.find("mdm_catalog",s.save("mdm_catalog",{page:"partners",project_id:project,code,name:fields.name,state:"DRAFT",details:JSON.stringify(fields)}));
+}
+export function registrationDecision(s,partner,request,f,state,checks){
+ const fields=JSON.parse(partner.details);
+ if(partner.state!=="APPROVED"||state==="APPROVED"){
+ const name=f.name||partner.name;
+ s.save("mdm_catalog",{state,name,details:JSON.stringify({...fields,name,registration:state!=="APPROVED"})},partner);
+ }
+ if(!checks)return;
+ const code="BANK-"+request.id,old=s.one("SELECT * FROM mdm_catalog WHERE company_id=? AND page='approvals' AND code=? AND deleted_at IS NULL",s.c,code);
+ const details={code,name:f.name,partner:partner.code,bank:f.bank,lastFour:f.accountNumber.slice(-4),reason:"Subcontractor registration",registration:true,checks};
+ if(state==="APPROVED"){
+ check(checks.length===2&&checks[0]!==checks[1],422,"Two independent bank checks required");
+ validateCatalog(s,"approvals",partner.project_id,details);
+ }
+ s.save("mdm_catalog",{project_id:partner.project_id,page:"approvals",state,code,name:f.name,details:JSON.stringify(details)},old)
+}

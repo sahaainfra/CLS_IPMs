@@ -58,7 +58,15 @@ export function tdsOf(s, projectId, subcontractor, day) {
   if (
     c.lower_tds_bp !== null &&
     c.lower_tds_from <= day &&
-    c.lower_tds_to >= day
+    c.lower_tds_to >= day &&
+    (!c.id ||
+      s.one(
+        "SELECT coalesce(sum(b.gross_paise),0) AS used FROM ctr_bills b JOIN ctr_work_orders o ON o.id=b.work_order_id WHERE b.company_id=? AND o.subcontractor_id=? AND b.state='APPROVED' AND b.deleted_at IS NULL AND b.billed_on BETWEEN ? AND ?",
+        s.c,
+        c.id,
+        c.lower_tds_from,
+        day,
+      ).used < c.lower_tds_limit_paise)
   )
     return {
       ...own,

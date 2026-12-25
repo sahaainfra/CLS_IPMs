@@ -1,13 +1,24 @@
 import {
   constitutions,
-  ctrFlag as flag,
   gstStates,
   subcontractorStates,
   subcontractorView,
 } from "../../../shared/subcontracts.js";
 import { check, valid } from "../eng/validators.js";
 import { today } from "../updates/store.js";
-import { onHold } from "../proc/vendors.js";
+import { can } from "../../platform/authz/index.js";
+import {
+  registrationFlag as flag,
+  registerRight,
+} from "../../../shared/registration.js";
+import {
+  documents,
+  application,
+  openRequest,
+  rulesOf,
+} from "./registrationFields.js";
+import { holdReasons } from "./registrationLife.js";
+import { settingOf } from "./values.js";
 import { chooseProject, ctrScope, nextNumber } from "./service.js";
 import { tdsOf } from "./taxLines.js";
 const partnerOf = (s, code) => {
@@ -107,6 +118,16 @@ export function listSubcontractors(deps, actor, q) {
   return {
     project,
     projects,
+    canRegister: can(actor, registerRight, { projectId: project }),
+    limits: settingOf(s, project, "ctr.sub.class_limits"),
+    rules: rulesOf(s, project),
+    partners: can(actor, registerRight, { projectId: project })
+      ? s.all(
+          "SELECT code,name FROM mdm_catalog p WHERE p.company_id=? AND p.project_id=? AND p.state='APPROVED' AND p.page='partners' AND json_extract(p.details,'$.kind')='Subcontractor' AND p.deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM ctr_subcontractors r WHERE r.partner_id=p.id)",
+          s.c,
+          project,
+        )
+      : [],
     rows: s
       .all(
         `SELECT r.*,p.name,p.code FROM ctr_subcontractors r JOIN mdm_catalog p ON p.id=r.partner_id
@@ -116,11 +137,31 @@ export function listSubcontractors(deps, actor, q) {
       )
       .map((r) => {
         const tds = tdsOf(s, project, r, day);
+        const f = application(s, r),
+          meta = JSON.parse(r.categories),
+          pending = openRequest(s, r.id),
+          docs = documents(s, project, f, day);
         return {
+          class: f.class,
+          validTo: meta.validTo,
+          renewal: pending?.kind === "RENEWAL",
+          pending: pending?.kind,
+          requestState: pending?.state,
+          change:
+            pending && pending.kind !== "INITIAL" ? pending.kind : undefined,
+          live: s.one(
+            "SELECT count(*) n FROM ctr_work_orders WHERE company_id=? AND project_id=? AND subcontractor_id=? AND state='APPROVED' AND deleted_at IS NULL",
+            s.c,
+            project,
+            r.id,
+          ).n,
+          due: docs.filter((x) => x.status === "Due").length,
+          expired: docs.filter((x) => x.status === "Expired").length,
+          missing: docs.filter((x) => x.required && !x.fileId).length,
           id: r.id,
           reference: r.reference,
           code: r.code,
-          name: r.name,
+          name: f.name || r.name,
           city: r.city,
           region: r.state_name,
           constitution: constitutions[r.constitution],
@@ -136,8 +177,19 @@ export function listSubcontractors(deps, actor, q) {
           state: r.state,
           label: subcontractorStates[r.state],
           approvedOn: r.approved_on,
-          hold: onHold(s, r),
+          hold: holdReasons(s, r, day),
         };
-      }),
+      })
+      .filter(
+        (r) =>
+          (!q.trade || r.trades.includes(q.trade)) &&
+          (!q.class || q.class === r.class) &&
+          (!q.status ||
+            q.status === r.state ||
+            (q.status === "WAITING" && r.requestState === "SUBMITTED") ||
+            (q.status === "ON_HOLD" && r.hold) ||
+            (q.status === "DUE" && r.due) ||
+            (q.status === "RENEWAL" && r.renewal)),
+      ),
   };
 }

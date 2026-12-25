@@ -414,6 +414,7 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
       404,
       "Record not found",
     );
+    if(old.page)check(!JSON.parse(old.details).registration,403,"Use subcontractor registration");
     check(!s.find("mdm_item_specs", body.id), 403, "Use the item request");
     check(old.version === version, 409, "Record changed");
   }

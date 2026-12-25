@@ -1,3 +1,5 @@
+import { papers, tradeUnits } from "../../../shared/registration.js";
+import { constitutions } from "../../../shared/subcontracts.js";
 import { can } from "../../platform/authz/index.js";
 import {
   ctrFlag as flag,
@@ -52,6 +54,21 @@ export function listOptions(deps, actor, asked) {
 }
 const whole = (v, most) => Number.isSafeInteger(v) && v >= 0 && v <= most;
 const accepted = {
+  MONTHS: (v) => whole(v, 1200) && v > 0,
+  LIMITS: (v) =>
+    whole(v?.B, Number.MAX_SAFE_INTEGER) && whole(v.C, v.B - 1) && v.C > 0,
+  DOCUMENTS: (v) =>
+    !!v &&
+    typeof v === "object" &&
+    !Array.isArray(v) &&
+    Object.entries(v).every(
+      ([key, list]) =>
+        (key === "*" ||
+          Object.hasOwn(constitutions, key) ||
+          Object.hasOwn(tradeUnits, key)) &&
+        Array.isArray(list) &&
+        list.every((k) => Object.hasOwn(papers, k)),
+    ),
   PERCENT: (v) => whole(v, 10000),
   DAYS: (v) => whole(v, 3650),
   RUPEES: (v) => whole(v, 100000000000),

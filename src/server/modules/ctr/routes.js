@@ -16,7 +16,54 @@ import { listPostings } from "./postingQueue.js";
 import { listSubcontractors } from "./subcontractors.js";
 import { addTaxLine, changeTaxLine, listTaxLines } from "./taxLines.js";
 // Method, path, right, answer and the status of a new record.
+import { registerRight } from "../../../shared/registration.js";
+import { start, edit, submit, detail, checkDuplicate } from "./registration.js";
+import { selection } from "./registrationLife.js";
 export const ctrRoutes = [
+  [
+    "post",
+    "/ctr/subcontractors",
+    registerRight,
+    (d, r, k) => start(d, r.actor, r.body, k),
+    201,
+  ],
+  [
+    "post",
+    "/ctr/subcontractors/check",
+    registerRight,
+    (d, r) => checkDuplicate(d, r.actor, r.body),
+  ],
+  [
+    "get",
+    "/ctr/subcontractors/:id",
+    subcontractorView,
+    (d, r) => detail(d, r.actor, r.params.id, r.query.projectId),
+  ],
+  [
+    "get",
+    "/ctr/subcontractors/:id/eligibility",
+    subcontractorView,
+    (d, r) => selection(d, r.actor, r.params.id, r.query),
+  ],
+  [
+    "patch",
+    "/ctr/subcontractors/:id",
+    registerRight,
+    (d, r) => edit(d, r.actor, r.params.id, r.body),
+  ],
+  [
+    "post",
+    "/ctr/subcontractors/:id/changes",
+    registerRight,
+    (d, r) => edit(d, r.actor, r.params.id, r.body, true),
+    201,
+  ],
+  [
+    "post",
+    "/ctr/subcontractors/:id/submit",
+    registerRight,
+    (d, r, k) => submit(d, r.actor, r.params.id, k),
+  ],
   [
     "get",
     "/ctr/sub/home",
