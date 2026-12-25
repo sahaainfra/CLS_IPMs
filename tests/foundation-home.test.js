@@ -71,16 +71,18 @@ async function signIn(user) {
       .join("; "),
   };
 }
-test("home contract, descending due dates, project totals, chart and missing procurement", () => {
+test("home contract, descending due dates, project totals, chart and spend of the month", () => {
   const data = home(pd);
   assert.equal(data.module, "ui");
   assert.equal(data.projects.length, 2);
   assert.ok(Date.parse(data.asOf));
   assert.deepEqual(
-    data.tiles.map((t) => t.value),
-    [2, 1, 0, null],
+    data.tiles.slice(0, 3).map((t) => t.value),
+    [2, 1, 0],
   );
-  assert.match(data.tiles.at(-1).reason, /Procurement/);
+  // The amount belongs to the month of the run.
+  assert.ok(Number.isSafeInteger(data.tiles.at(-1).value));
+  assert.equal(data.tiles.at(-1).reason, undefined);
   assert.deepEqual(
     data.chips.map((c) => c.count),
     [2, 1, 1, 0],
@@ -173,7 +175,12 @@ test("launchpad project counts use scoped dashboard work", async () => {
     ).status,
     403,
   );
+  assert.equal(home(pd).totals.spendReason, undefined);
+  // Before the first order of the company there is no figure, only the reason.
+  db.exec("SAVEPOINT none; UPDATE proc_orders SET deleted_at='2026-12-18' WHERE type<>'OPENING'");
   assert.equal(home(pd).totals.spendReason, "Comes with Procurement");
+  assert.match(home(pd).tiles.at(-1).reason, /Procurement/);
+  db.exec("ROLLBACK TO none; RELEASE none");
 });
 test("waiting approval moves to maker once after return", async () => {
   const mine = async (user) =>

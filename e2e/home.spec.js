@@ -32,7 +32,7 @@ async function reviewNeedsYou(page, w) {
   await expect(rows.nth(1)).toContainText("Cost alert");
   await expect(rows.last()).toContainText("BUD-0011");
   await expect(page.locator(".homeStats")).toContainText(
-    "Comes with Procurement",
+    /Spend this month₹[\d,]+\.\d\d/,
   );
   const controls =
     ".columns button,.homeStats button,.homeExtras button,.banner";
