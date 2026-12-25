@@ -83,7 +83,7 @@ export function whatIf(lines, changes) {
         ? "Labour"
         : l.category === "PLANT_CONCRETE"
           ? "Concrete"
-          : /tmt|reinforcement/i.test(l.resource)
+          : l.category === "MATERIAL" && /tmt|reinforcement/i.test(l.resource)
             ? "Steel"
             : /cement/i.test(l.resource)
               ? "Cement"
