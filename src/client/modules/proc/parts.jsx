@@ -23,6 +23,11 @@ export const tones = {
   WITHDRAWN: "Late",
   CANCELLED: "Late",
 };
+// The colour of the budget's answer.
+export const gateTone = (result) =>
+  ({ Blocked: "Late", Warning: "Waiting", Allowed: "Done" })[result] ?? "";
+export const paise = (v) => Math.round(Number(v || 0) * 100);
+export const plain = (n, unit) => (n ? String(n / unit) : "");
 export const milli = (text) => Math.round(Number(text) * 1000);
 // One request at a time, with one key until it succeeds.
 export function useSend(base, t) {

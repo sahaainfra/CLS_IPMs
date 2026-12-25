@@ -22,6 +22,7 @@ import {
 } from "../../src/server/modules/proc/indents.js";
 import {
   changeOrder,
+  createOrder,
   issueOrder,
   ordersFromComparison,
   saveTerms,
@@ -46,6 +47,8 @@ import {
   comparisonType,
   indentType,
   openingType,
+  orderPrefix,
+  orderType,
   planType,
   releaseType,
 } from "../../src/shared/procurement.js";
@@ -125,7 +128,7 @@ const plans = [
         "BRG",
         "no.",
       ],
-      ["NH44-B.01", "Concrete pump", 1000, "2027-01-05", "HIR"],
+      ["NH44-B.04.001", "Concrete pump", 1000, "2027-01-05", "HIR"],
     ],
   },
 ];
@@ -262,6 +265,54 @@ const twoSteel = "Only two approved steel vendors",
       },
     },
   ];
+// The machine on hire and the test of the bridge, both without a statement.
+const outside = [
+  {
+    n: 9,
+    type: "SERVICE",
+    vendor: "SVT",
+    made: "2026-12-09T05:00:00Z",
+    reason: "Only approved testing firm near the pile group",
+    line: {
+      wbsCode: "NH44-B.03.002",
+      resource: "Routine load test on pile",
+      detail: "Routine load test on pile P5",
+      basis: "LUMP",
+      ratePaise: 48000000,
+      gstCode: "GST18",
+    },
+    approvals: [
+      ["rajesh.b", "2026-12-09T10:00:00Z"],
+      ["venkat.s", "2026-12-10T06:00:00Z"],
+      ["lakshmi.v", "2026-12-11T05:00:00Z"],
+    ],
+  },
+  {
+    n: 21,
+    type: "HIRE",
+    vendor: "KEH",
+    made: "2026-12-16T05:00:00Z",
+    reason: "Only hire firm in Kurnool with a 36 m boom free in January",
+    constraint: "Pier P8 shaft: second concrete pump",
+    line: {
+      wbsCode: "NH44-B.04.001",
+      resource: "Concrete boom pump 36 m, hire",
+      detail: "Concrete boom pump 36 m",
+      basis: "MONTH",
+      quantityMilli: 1000,
+      ratePaise: 32000000,
+      startDate: "2027-01-05",
+      operator: true,
+      fuelBy: "US",
+      gstCode: "GST18",
+    },
+    // Lakshmi V has not decided yet.
+    approvals: [
+      ["rajesh.b", "2026-12-16T09:00:00Z"],
+      ["venkat.s", "2026-12-17T06:00:00Z"],
+    ],
+  },
+];
 // Two people keep a signature that says SAMPLE SIGNATURE. The owner's switch is on in the demo.
 function signaturesOf(deps, s, people) {
   if (
@@ -683,6 +734,57 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
       if (o.issued) {
         at = o.issued;
         issueOrder(deps, buyer, made.id);
+      }
+    }
+    for (const o of outside) {
+      const prefix = orderPrefix[o.type],
+        reference = prefix + "-" + String(o.n).padStart(4, "0"),
+        key = "demo-" + reference,
+        buyer = person("anand.k");
+      if (
+        s.one(
+          "SELECT 1 FROM proc_orders WHERE company_id=? AND reference=?",
+          s.c,
+          reference,
+        )
+      )
+        continue;
+      at = o.made;
+      number(prefix, o.n);
+      const { id } = createOrder(
+        deps,
+        buyer,
+        {
+          projectId: "NH44-B",
+          type: o.type,
+          vendorId: vendorByCode(s, o.vendor).id,
+          reason: o.reason,
+          constraintId:
+            o.constraint &&
+            s.one(
+              "SELECT id FROM plan_constraints WHERE company_id=? AND project_id='NH44-B' AND title=? AND deleted_at IS NULL",
+              s.c,
+              o.constraint,
+            )?.id,
+          lines: [o.line],
+        },
+        key,
+      );
+      submitOrder(deps, buyer, id, key + "-submit");
+      for (const [who, time] of o.approvals) {
+        at = time;
+        const { taskId } = f.protocol(person(who), {
+          docType: orderType,
+          docId: id,
+        });
+        f.transition(
+          person(who),
+          taskId,
+          "act",
+          { action: "approve" },
+          key + "-" + who,
+          "demo",
+        );
       }
     }
     return count() - before;

@@ -1,21 +1,26 @@
 import { useState } from "react";
 import {
   comparisonsPath,
+  fuelBy,
+  hireBases,
   indentsPath,
   ordersPath,
   orderTypes,
   priceBases,
 } from "../../../shared/procurement";
+import { machineTypes } from "../../../shared/machineTypes";
 import { cash } from "../../../shared/rupees";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
+import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { fullDate } from "../fin/words";
 import { OrderForm } from "./OrderForm";
-import { ReviseBudget, Shell, tones, useSend } from "./parts";
+import { WorkForm } from "./WorkForm";
+import { gateTone, ReviseBudget, Shell, tones, useSend } from "./parts";
 import { procText, quantity } from "./words";
 import "../fin/finance.css";
 import "./proc.css";
@@ -33,8 +38,6 @@ const tabs = {
 };
 // The first words of the budget's answer: the state without its figures.
 const gateWord = (words) => words?.split(" · ")[0];
-const gateTone = (result) =>
-  ({ Blocked: "Late", Warning: "Waiting", Allowed: "Done" })[result] ?? "";
 function List({ route, go, scope, t }) {
   const phone = usePhone(),
     title = t("Orders"),
@@ -50,12 +53,12 @@ function List({ route, go, scope, t }) {
   if (!data) return <Shell {...{ title, error, t }} back={() => go("/proc")} />;
   const name = (code) => data.projects.find((p) => p.code === code)?.name,
     rows = data.rows.filter((r) => r.type === tab),
-    start = data.canCreate && tab === "PO" && (
+    start = data.canCreate && Object.hasOwn(orderTypes, tab) && (
       <button
         className="primary"
-        onClick={() => go(ordersPath, "All", "new", scope)}
+        onClick={() => go(ordersPath, "All", "new", scope, { q: tab })}
       >
-        {t("New order")}
+        {t(tab === "PO" ? "New order" : newTitles[tab])}
       </button>
     );
   return (
@@ -95,7 +98,7 @@ function List({ route, go, scope, t }) {
             "Total",
             "Budget",
             "Waiting with",
-            "Next delivery",
+            tab === "HIRE" ? "Start date" : "Next delivery",
             "Status",
           ].map(t)}
           selected=""
@@ -112,8 +115,10 @@ function List({ route, go, scope, t }) {
                   name(r.project),
                   cash(r.totalPaise),
                   r.gateResult === "Blocked" && t(gateWord(r.gateWords)),
-                  r.nextDelivery &&
-                    t("Next delivery") + " " + fullDate(r.nextDelivery),
+                  day(r) &&
+                    t(r.startsOn ? "Start date" : "Next delivery") +
+                      " " +
+                      fullDate(day(r)),
                 ]
                   .filter(Boolean)
                   .join(" · "),
@@ -144,7 +149,7 @@ function List({ route, go, scope, t }) {
                   ),
                   r.waitingWith.join(", ") || "—",
                   <span key="next" className="procDate">
-                    {r.nextDelivery ? fullDate(r.nextDelivery) : "—"}
+                    {day(r) ? fullDate(day(r)) : "—"}
                   </span>,
                   <span
                     key="status"
@@ -164,21 +169,31 @@ function List({ route, go, scope, t }) {
     </div>
   );
 }
-function NewOrder({ go, scope, t }) {
+// The day that comes next: a delivery, or the start of a hire.
+const day = (r) => r.startsOn ?? r.nextDelivery;
+const newTitles = {
+  PO: "New order without a statement",
+  HIRE: "New hire order",
+  SERVICE: "New service order",
+};
+function NewOrder({ route, go, scope, t }) {
   const [project, choose] = useState(scope || "all"),
     { busy, send, error: refused } = useSend("proc/orders", t);
+  const type = Object.hasOwn(orderTypes, route.q) ? route.q : "PO",
+    Form = type === "PO" ? OrderForm : WorkForm;
   const { data, error } = useServerData(true, "proc/orders/start", "", {
     projectId: project,
+    type,
   });
-  const back = () => go(ordersPath, "All", "", scope),
-    title = t("New order without a statement");
+  const back = () => go(ordersPath, "All", "", scope, { q: type }),
+    title = t(newTitles[type]);
   if (!data) return <Shell {...{ title, back, error, t }} />;
   return (
     <div className="finMaster procPage">
       <PageHeader t={t} title={title} parent={t("Orders")} back={back} />
-      <OrderForm
+      <Form
         key={data.project}
-        {...{ data, busy, refused, choose, t }}
+        {...{ type, data, busy, refused, choose, t }}
         close={back}
         save={(body) =>
           send("", "POST", { projectId: data.project, ...body }, (o) =>
@@ -201,6 +216,58 @@ const Dimensions = ({ rows, t, className = "panel padBox" }) => (
       ))}
   </dl>
 );
+// The terms of a hire or a service, in place of the delivery schedule.
+function WorkTerms({ data, t }) {
+  return (
+    <section className="panel padBox procTotals">
+      <h2>{t(data.type === "HIRE" ? "Hire terms" : "Service terms")}</h2>
+      {data.lines.map(({ id, work: w, ...l }) => {
+        const charge = (v) => (v ? cash(v) : t("Included"));
+        const rows =
+          data.type === "SERVICE"
+            ? [
+                [
+                  "Paid as",
+                  t(w.basis === "LUMP" ? "Lump sum" : "Rate for a quantity"),
+                ],
+              ]
+            : [
+                ["Kind of machine", t(machineTypes[w.machineType])],
+                ["Hire basis", t(hireBases[w.basis].label)],
+                ["Minimum period", quantity(l.quantityMilli, t(l.unit))],
+                ["Start date", fullDate(w.startDate)],
+                ["Until at least", w.endDate && fullDate(w.endDate)],
+                ["Operator", t(w.operator ? "By the vendor" : "By us")],
+                ["Fuel", t(fuelBy[w.fuelBy])],
+                ["Idle-time rule", w.idleRule],
+                ["Mobilisation charge", charge(w.mobilisationPaise)],
+                ["Demobilisation charge", charge(w.demobilisationPaise)],
+                ["Vehicle number", w.vehicle],
+                [
+                  "Body volume (m³)",
+                  w.bodyMilli && quantity(w.bodyMilli, "m³"),
+                ],
+                [
+                  "Measured by",
+                  w.measuredBy && w.measuredBy + " · " + fullDate(w.measuredOn),
+                ],
+              ];
+        return (
+          <dl key={id}>
+            {rows
+              .filter(([, value]) => value)
+              .map(([label, value]) => (
+                <div key={label}>
+                  <dt>{t(label)}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+          </dl>
+        );
+      })}
+    </section>
+  );
+}
 function Order({ actor, route, go, scope, hasPath, t }) {
   const phone = usePhone(),
     [version, refresh] = useState(0),
@@ -215,7 +282,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
     String(version),
     true,
   );
-  const back = () => go(ordersPath, "All", "", scope);
+  const back = () => go(ordersPath, "All", "", scope, data && { q: data.type });
   if (!data) return <Shell title={t("Orders")} {...{ back, error, t }} />;
   const reload = () => {
       edit(false);
@@ -231,6 +298,8 @@ function Order({ actor, route, go, scope, hasPath, t }) {
         {t(label)}
       </button>
     );
+  const work = ["HIRE", "SERVICE"].includes(data.type),
+    Form = work ? WorkForm : OrderForm;
   if (editing)
     return (
       <div className="finMaster procPage">
@@ -241,8 +310,8 @@ function Order({ actor, route, go, scope, hasPath, t }) {
           back={() => edit(false)}
           status={t(data.label)}
         />
-        <OrderForm
-          {...{ busy, refused, t }}
+        <Form
+          {...{ type: data.type, busy, refused, t }}
           order={data}
           data={data}
           close={() => edit(false)}
@@ -323,6 +392,17 @@ function Order({ actor, route, go, scope, hasPath, t }) {
           ],
           ["Reason", data.reason],
           [
+            "Plant constraint",
+            data.constraint && (
+              <>
+                {data.constraint.title}
+                {data.constraint.cleared && (
+                  <span className="status Done">{t("Cleared")}</span>
+                )}
+              </>
+            ),
+          ],
+          [
             "Payment term",
             data.paymentTerm && (
               <>
@@ -372,7 +452,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
             {t("Rates of the tax master: confirm with tax adviser")}
           </small>
         </section>
-        <Schedule {...{ data, t }} />
+        {work ? <WorkTerms {...{ data, t }} /> : <Schedule {...{ data, t }} />}
       </div>
       {data.terms && (
         <details className="panel padBox procTerms">
@@ -397,6 +477,20 @@ function Order({ actor, route, go, scope, hasPath, t }) {
         </details>
       )}
       <Gate {...{ data, go, t }} />
+      {/* The measured body of a tipper is proved with a photo. */}
+      {work && actor.permissions.includes("core.file.view") && (
+        <section className="panel padBox">
+          <h2>{t("Photos and papers")}</h2>
+          <RecordFiles
+            actor={actor}
+            entityType="proc_orders"
+            entityId={data.id}
+            projectId={data.project}
+            language={actor.language}
+            canAttach={data.canEdit}
+          />
+        </section>
+      )}
       {(phone || change) && printButton && <div>{printButton}</div>}
       {data.sent && (
         <section className="panel padBox">
@@ -407,7 +501,10 @@ function Order({ actor, route, go, scope, hasPath, t }) {
             onChange={reload}
             summary={
               <>
-                <b>{cash(data.totalPaise)}</b>
+                <b>{cash(work ? data.amountPaise : data.totalPaise)}</b>
+                {data.type === "HIRE" && (
+                  <> · {t(hireBases[data.lines[0].work.basis].label)}</>
+                )}
                 {data.gate.words && <> · {t(gateWord(data.gate.words))}</>}
               </>
             }
@@ -445,7 +542,11 @@ function Lines({ data, phone, paper, t }) {
               <b>{cash(l.taxablePaise)}</b>
             </div>
             <span>
-              {quantity(l.quantityMilli, l.unit)} × {cash(l.ratePaise)}
+              {l.work?.basis === "LUMP"
+                ? t("Lump sum")
+                : quantity(l.quantityMilli, t(l.unit)) +
+                  " × " +
+                  cash(l.ratePaise)}
               {l.freightPaise > 0 &&
                 " + " + t("Freight") + " " + cash(l.freightPaise)}
             </span>
@@ -485,7 +586,11 @@ function Lines({ data, phone, paper, t }) {
                 </small>
               </th>
               <td>{l.wbsCode}</td>
-              <td>{quantity(l.quantityMilli, l.unit)}</td>
+              <td>
+                {l.work?.basis === "LUMP"
+                  ? t("Lump sum")
+                  : quantity(l.quantityMilli, t(l.unit))}
+              </td>
               <td>{rate(l)}</td>
               <td className="procFigures">{cash(l.taxablePaise)}</td>
               <td className="procFigures">

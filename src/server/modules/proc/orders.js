@@ -5,7 +5,11 @@ import {
   comparisonView,
   landedRate,
   orderCreate,
+  carrier,
+  fuelBy,
+  hireBases,
   orderFlag as flag,
+  orderFormat,
   orderStates,
   orderType,
   orderTypes,
@@ -14,13 +18,24 @@ import {
   releaseType,
   vendorListEdit,
 } from "../../../shared/procurement.js";
+import { machineTypes } from "../../../shared/machineTypes.js";
 import { splitGst } from "../../../shared/gst.js";
 import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { itemTaxCode, taxBook } from "../mdm/tax.js";
 import { atomic, instant, store, today } from "../updates/store.js";
-import { askOrder, orderLines, releases } from "./gate.js";
+import { askLine, askOrder, orderLines, releases } from "./gate.js";
+import {
+  constraintFor,
+  extraOf,
+  hireFacts,
+  openConstraints,
+  prefixOf,
+  workLine,
+  workLines,
+  workOf,
+} from "./hire.js";
 import { longDay, paper } from "./print.js";
 import { freeLines, indentLinesOf, live, usualCredit } from "./rfqs.js";
 import {
@@ -109,6 +124,9 @@ function termReady(g, id) {
   check(term.state === "ACTIVE", 422, "Payment term blocked: " + term.name);
   return term;
 }
+// Days from the goods received do not fit every hire or service, so there the
+// term may stay open.
+const termOf = (g, type, id) => (type === "PO" || id ? termReady(g, id) : null);
 const activeTerms = (g) =>
   g.s.all(
     "SELECT id,code,name,days,from_event FROM mdm_payment_terms WHERE company_id=? AND state='ACTIVE' AND deleted_at IS NULL ORDER BY days,code",
@@ -179,13 +197,14 @@ function settle(g, id) {
     lines = orderLines(g, id),
     { site, tax } = taxer(g, vendorOf(g, order.vendor_id), order.ordered_on);
   for (const l of lines) {
-    const product = l.quantity_milli * (l.rate_paise + l.freight_paise);
+    const product = l.quantity_milli * (l.rate_paise + l.freight_paise),
+      extra = extraOf(l);
     check(
-      Number.isSafeInteger(product),
+      Number.isSafeInteger(product + extra * 1000),
       422,
       "The amount is outside the range",
     );
-    const taxable_paise = Math.round(product / 1000),
+    const taxable_paise = Math.round(product / 1000) + extra,
       t = tax(l.gst_code, taxable_paise),
       next = {
         taxable_paise,
@@ -231,16 +250,16 @@ function routeOf(g, order, lines) {
   }
   return releaseType;
 }
-function head(g, { vendorId, key, ...fields }) {
+function head(g, { vendorId, key, type = "PO", ...fields }) {
   vendorReady(g, vendorId);
   return g.s.save("proc_orders", {
     project_id: g.projectId,
-    reference: nextNumber(g, "PO", key),
-    type: "PO",
+    reference: nextNumber(g, prefixOf(type), key),
+    type,
     vendor_id: vendorId,
     ordered_on: today(g.deps),
     route: orderType,
-    terms: template(g, "PO")?.terms ?? null,
+    terms: template(g, type)?.terms ?? null,
     state: "DRAFT",
     ...fields,
   });
@@ -362,6 +381,9 @@ export function createOrder(deps, actor, b, key) {
     422,
     "An order for material already received comes with Stores (Step 16)",
   );
+  const type = b.type ?? "PO";
+  check(type !== "WORK", 422, "Work orders come with Subcontracts (Step 17)");
+  check(Object.hasOwn(orderTypes, type), 422, "Choose the kind of order");
   const reason = text(b.reason, 500);
   check(
     reason?.length >= 10,
@@ -376,18 +398,36 @@ export function createOrder(deps, actor, b, key) {
   );
   return atomic(deps.db, () => {
     vendorReady(g, b.vendorId);
-    const term = termReady(g, b.paymentTermId || termFor(g, b.vendorId)),
+    const term = termOf(g, type, b.paymentTermId || termFor(g, b.vendorId)),
       { codeOf } = taxer(g, vendorOf(g, b.vendorId), today(deps)),
       { lines: budget } = budgetInForce(g),
       free = freeLines(g),
       id = head(g, {
         vendorId: b.vendorId,
         key,
+        type,
         reason,
-        payment_term_id: term.id,
-        ...termsOf(b),
+        payment_term_id: term?.id ?? null,
+        constraint_id: constraintFor(g, type, b.constraintId),
+        ...termsOf(b, type),
       }),
       taken = new Set();
+    if (type !== "PO") {
+      for (const [position, l] of b.lines.entries()) {
+        const fields = workLine(g, type, l, budget),
+          item = fields.item_id && itemReady(g, fields.item_id);
+        g.s.save("proc_order_lines", {
+          project_id: g.projectId,
+          order_id: id,
+          position,
+          ...fields,
+          taxable_paise: 0,
+          gst_code: l.gstCode || (item && codeOf(item)) || null,
+        });
+      }
+      settle(g, id);
+      return oneOrder(deps, actor, id);
+    }
     for (const [position, l] of b.lines.entries()) {
       const from = l?.indentLineId && free.find((x) => x.id === l.indentLineId);
       check(
@@ -444,13 +484,15 @@ const ratesOf = (l) => {
     freight_paise: freight,
   };
 };
-function termsOf(b) {
+function termsOf(b, type) {
+  const terms = b.terms !== undefined && { terms: text(b.terms, 20000) };
+  if (type !== "PO") return terms || {};
   const basis = b.priceBasis ?? "DELIVERED";
   check(Object.hasOwn(priceBases, basis), 422, "Choose the price basis");
   return {
     price_basis: basis,
     delivery_term: text(b.deliveryTerm, 200) ?? priceBases[basis],
-    ...(b.terms !== undefined && { terms: text(b.terms, 20000) }),
+    ...terms,
   };
 }
 // An order with the right asked for. Another project's answers 403.
@@ -502,9 +544,26 @@ export function changeOrder(deps, actor, id, b) {
       422,
       "Give the reason for an order without a statement in 10 letters or more",
     );
+    const { lines: budget } = budgetInForce(g);
     for (const l of lines) {
-      const next = b.lines.find((x) => x.id === l.id),
-        quantity_milli = positive(next.quantityMilli, "Enter a quantity");
+      const next = b.lines.find((x) => x.id === l.id);
+      if (order.type !== "PO") {
+        g.s.save(
+          "proc_order_lines",
+          {
+            ...workLine(
+              g,
+              order.type,
+              { ...next, wbsCode: l.wbs_code, resource: l.description },
+              budget,
+            ),
+            gst_code: next.gstCode || l.gst_code,
+          },
+          l,
+        );
+        continue;
+      }
+      const quantity_milli = positive(next.quantityMilli, "Enter a quantity");
       g.s.save(
         "proc_order_lines",
         {
@@ -519,8 +578,11 @@ export function changeOrder(deps, actor, id, b) {
     g.s.save(
       "proc_orders",
       {
-        payment_term_id: termReady(g, b.paymentTermId).id,
-        ...termsOf(b),
+        payment_term_id: termOf(g, order.type, b.paymentTermId)?.id ?? null,
+        ...termsOf(b, order.type),
+        ...(order.type === "HIRE" && {
+          constraint_id: constraintFor(g, "HIRE", b.constraintId, order.id),
+        }),
         ...(order.comparison_id ? {} : { reason }),
         ordered_on: today(deps),
       },
@@ -533,14 +595,23 @@ export function changeOrder(deps, actor, id, b) {
 // Every reason that refuses an order whatever the budget says.
 function mustBeReady(g, order) {
   vendorReady(g, order.vendor_id);
-  termReady(g, order.payment_term_id);
+  termOf(g, order.type, order.payment_term_id);
   for (const l of orderLines(g, order.id)) {
-    itemReady(g, l.item_id);
+    if (order.type === "PO" || l.item_id) itemReady(g, l.item_id);
     check(
       l.budget_line_id,
       422,
       l.description + " is not in the approved budget",
     );
+    if (order.type !== "PO") {
+      // The body of a tipper is measured once, and a photo shows it.
+      check(
+        l.hire_unit !== "M3" || photosOf(g, order.id),
+        422,
+        "Add the signed photo of the body measurement",
+      );
+      continue;
+    }
     check(
       sum(schedulesOf(g, l.id), "quantity_milli") === l.quantity_milli,
       422,
@@ -548,6 +619,12 @@ function mustBeReady(g, order) {
     );
   }
 }
+const photosOf = (g, id) =>
+  g.s.one(
+    "SELECT count(*) AS n FROM core_files f JOIN core_file_meta m ON m.file_id=f.id AND m.company_id=f.company_id WHERE f.company_id=? AND m.entity_type='proc_orders' AND m.entity_id=? AND f.mime LIKE 'image/%' AND f.deleted_at IS NULL",
+    g.s.c,
+    id,
+  ).n;
 const mustPass = (lines) => {
   const stopped = lines.find((l) => l.answer.blocked);
   check(!stopped, 409, stopped?.gate_words);
@@ -578,6 +655,7 @@ export function submitOrder(deps, actor, id, key) {
         flow.transition(actor, before.id, "withdraw", {}, key + ":way");
       now = g.s.find("proc_orders", now.id);
       g.s.save("proc_orders", { state: "SUBMITTED" }, now);
+      planHired(g, now);
       flow.submit(
         actor,
         {
@@ -661,7 +739,7 @@ export function orderGate(deps, actor, id) {
   return gateAnswer(g, order);
 }
 const nameOf = (g, l) =>
-  l.description ?? g.s.find("mdm_items", l.item_id)?.name;
+  workOf(l).detail ?? l.description ?? g.s.find("mdm_items", l.item_id)?.name;
 const taxOf = (l) => l.cgst_paise + l.sgst_paise + l.igst_paise;
 function summary(g, o) {
   const lines = orderLines(g, o.id),
@@ -687,6 +765,7 @@ function summary(g, o) {
       o.state === "SUBMITTED"
         ? (protocolOf(g, o.route, o)?.waitingWith?.names ?? [])
         : [],
+    startsOn: lines[0]?.hire_from ?? null,
     nextDelivery:
       lines
         .flatMap((l) => schedulesOf(g, l.id))
@@ -736,6 +815,7 @@ export function oneOrder(deps, actor, id) {
     may = (right) => can(actor, right, { projectId: g.projectId }),
     vendor = vendorOf(g, o.vendor_id),
     comparison = o.comparison_id && s.find("proc_comparisons", o.comparison_id),
+    constraint = o.constraint_id && s.find("plan_constraints", o.constraint_id),
     term = o.payment_term_id && s.find("mdm_payment_terms", o.payment_term_id),
     usual = usualCredit(g)(o.vendor_id),
     { current } = taxBook(s, g.projectId, o.ordered_on),
@@ -759,6 +839,12 @@ export function oneOrder(deps, actor, id) {
     tds: JSON.parse(vendor.details).tds || null,
     supplyState: o.supply_state,
     interState: total("igst_paise") > 0,
+    constraint: constraint && {
+      id: constraint.id,
+      title: constraint.title,
+      cleared: constraint.state === "CLOSED",
+    },
+    constraints: edit && o.type === "HIRE" ? openConstraints(g, o.id) : [],
     comparison: comparison && {
       id: comparison.id,
       reference: comparison.reference,
@@ -795,6 +881,14 @@ export function oneOrder(deps, actor, id) {
         costCode: l.cost_code,
         itemCode: item?.code ?? null,
         item: nameOf(g, l),
+        resource: l.description,
+        work: l.hire_terms
+          ? {
+              ...workOf(l),
+              startDate: l.hire_from,
+              endDate: l.hire_to,
+            }
+          : null,
         hsn: item?.hsn ?? null,
         indent: indent || null,
         quantityMilli: l.quantity_milli,
@@ -821,8 +915,45 @@ const gstCodes = (current) =>
   [...current.values()]
     .filter((r) => !r.closed)
     .map((r) => ({ code: r.code, rate: r.rate }));
+// What the budget says about one line of a hire or a service before it is saved.
+export function checkWork(deps, actor, b) {
+  const g = procScope(deps, actor, b?.projectId, orderCreate, flag);
+  check(["HIRE", "SERVICE"].includes(b.type), 422, "Choose the kind of order");
+  const { lines } = budgetInForce(g),
+    l = b.line ?? {},
+    now = workLines(b.type, lines).find(
+      (x) => x.wbs_code === l.wbsCode && x.resource === l.resource,
+    );
+  check(now, 422, "Choose the budget line");
+  const milli = l.basis === "LUMP" ? 1000 : l.quantityMilli,
+    unit = b.type === "HIRE" ? hireBases[l.basis]?.unit : l.unit,
+    amountPaise =
+      Math.round(
+        (positive(milli, "Enter a quantity") *
+          positive(l.ratePaise, "Enter the rate")) /
+          1000,
+      ) +
+      (l.mobilisationPaise ?? 0) +
+      (l.demobilisationPaise ?? 0);
+  check(
+    Number.isSafeInteger(amountPaise) && amountPaise > 0,
+    422,
+    "The amount is outside the range",
+  );
+  return {
+    ...askLine(g, {
+      wbsCode: now.wbs_code,
+      item: now.resource,
+      unit: now.unit,
+      quantityMilli: l.basis !== "LUMP" && unit === now.unit ? milli : 0,
+      amountPaise,
+    }),
+    amountPaise,
+  };
+}
 // What the page of a new order without a statement can choose from.
-export function orderStart(deps, actor, projectId) {
+export function orderStart(deps, actor, projectId, type = "PO") {
+  check(Object.hasOwn(orderTypes, type), 422, "Choose the kind of order");
   check(actor?.userId, 401, "Sign in required");
   const { projects, project } = chooseProject(
     deps,
@@ -839,7 +970,9 @@ export function orderStart(deps, actor, projectId) {
   return {
     projects,
     project,
+    type,
     today: today(deps),
+    constraints: type === "HIRE" ? openConstraints(g) : [],
     vendors: [
       ...new Map(
         vendorRows(g.s, today(deps)).map((v) => [
@@ -856,34 +989,48 @@ export function orderStart(deps, actor, projectId) {
     ],
     paymentTerms: activeTerms(g),
     gstCodes: gstCodes(current),
-    terms: template(g, "PO")?.terms ?? "",
-    items: budgetInForce(g).lines.flatMap((l) => {
-      const item =
-        ["MATERIAL", "PLANT_CONCRETE"].includes(l.category) &&
-        l.item_id &&
-        g.s.find("mdm_items", l.item_id);
-      if (!item) return [];
-      const from = taken.get(l.wbs_code + "\n" + item.id);
-      return [
-        {
-          key: l.id,
-          wbsCode: l.wbs_code,
-          itemCode: item.code,
-          item: l.resource,
-          unit: l.unit,
-          budgetRatePaise: l.rate_paise,
-          gstCode: itemTaxCode(g.s, project, item, hsn) || "",
-          indent: from
-            ? {
-                lineId: from.id,
-                reference: from.reference,
-                quantityMilli: from.quantity_milli,
-                needBy: from.need_by,
-              }
-            : null,
-        },
-      ];
-    }),
+    terms: template(g, type)?.terms ?? "",
+    items:
+      type !== "PO"
+        ? workLines(type, budgetInForce(g).lines).map((l) => {
+            const item = l.item_id && g.s.find("mdm_items", l.item_id);
+            return {
+              key: l.id,
+              wbsCode: l.wbs_code,
+              item: l.resource,
+              unit: l.unit,
+              budgetRatePaise: l.rate_paise,
+              machineType: item?.machine_type ?? null,
+              gstCode: (item && itemTaxCode(g.s, project, item, hsn)) || "",
+            };
+          })
+        : budgetInForce(g).lines.flatMap((l) => {
+            const item =
+              ["MATERIAL", "PLANT_CONCRETE"].includes(l.category) &&
+              l.item_id &&
+              g.s.find("mdm_items", l.item_id);
+            if (!item) return [];
+            const from = taken.get(l.wbs_code + "\n" + item.id);
+            return [
+              {
+                key: l.id,
+                wbsCode: l.wbs_code,
+                itemCode: item.code,
+                item: l.resource,
+                unit: l.unit,
+                budgetRatePaise: l.rate_paise,
+                gstCode: itemTaxCode(g.s, project, item, hsn) || "",
+                indent: from
+                  ? {
+                      lineId: from.id,
+                      reference: from.reference,
+                      quantityMilli: from.quantity_milli,
+                      needBy: from.need_by,
+                    }
+                  : null,
+              },
+            ];
+          }),
   };
 }
 // "Heading", then one clause on each line, and an empty line before the next.
@@ -921,7 +1068,7 @@ export async function orderPdf(deps, actor, id, q) {
   ];
   return paper(g, {
     q,
-    formatNo: "CLS/PUR/F-01",
+    formatNo: orderFormat[o.type],
     reportKey: "proc-order",
     filters: { id: o.id },
     docType: o.sent ? o.route : undefined,
@@ -964,12 +1111,14 @@ export async function orderPdf(deps, actor, id, q) {
       },
       lines: o.lines.map((l) => ({
         name: l.item,
-        detail: l.freightPaise
-          ? "Rate " +
-            (l.ratePaise / 100).toFixed(2) +
-            " + freight " +
-            (l.freightPaise / 100).toFixed(2)
-          : undefined,
+        detail: l.work
+          ? chargesOf(l.work)
+          : l.freightPaise
+            ? "Rate " +
+              (l.ratePaise / 100).toFixed(2) +
+              " + freight " +
+              (l.freightPaise / 100).toFixed(2)
+            : undefined,
         refs: ["WBS " + l.wbsCode, l.itemCode].filter(Boolean).join(" · "),
         hsn: l.hsn ?? "",
         qty: l.quantityMilli,
@@ -979,6 +1128,7 @@ export async function orderPdf(deps, actor, id, q) {
         amount: l.taxablePaise,
         tax: splitOf(row, l, g),
       })),
+      ...(o.type !== "PO" && workParts(o)),
       schedule: o.lines.flatMap((l) =>
         l.schedule.map((s) => ({
           date: longDay(s.dueOn),
@@ -988,17 +1138,90 @@ export async function orderPdf(deps, actor, id, q) {
         })),
       ),
       paymentTerms: [["Terms", o.paymentTerm?.name]],
-      deliveryTerms: [
-        ["Delivery", o.deliveryTerm],
-        ["Price basis", priceBases[o.priceBasis]],
-      ],
+      ...(o.type === "PO" && {
+        deliveryTerms: [
+          ["Delivery", o.deliveryTerm],
+          ["Price basis", priceBases[o.priceBasis]],
+        ],
+      }),
       terms: clauses(o.terms),
     },
   });
 }
+const chargesOf = (w) =>
+  [
+    ["mobilisation", w.mobilisationPaise],
+    ["demobilisation", w.demobilisationPaise],
+  ]
+    .filter(([, paise]) => paise)
+    .map(([word, paise]) => "Plus " + word + " " + money(paise))
+    .join(" · ") || undefined;
+const money = (paise) =>
+  "₹ " +
+  (paise / 100).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+// The terms of a hire or a service, in place of the delivery schedule.
+function workParts(o) {
+  return {
+    termsTitle: o.type === "HIRE" ? "HIRE TERMS" : "SERVICE TERMS",
+    placeTitle: "PLACE OF WORK",
+    deliveryTerms: o.lines.flatMap(({ work: w, ...l }) => {
+      const name = o.lines.length > 1 ? [["Line", l.item]] : [];
+      if (o.type === "SERVICE")
+        return [
+          ...name,
+          ["Paid as", w.basis === "LUMP" ? "Lump sum" : "Rate for a quantity"],
+        ];
+      const charge = (paise) => (paise ? money(paise) : "Included");
+      return [
+        ...name,
+        ["Machine", machineTypes[w.machineType]],
+        ["Hire rate", money(l.ratePaise) + " a " + l.unit],
+        ["Minimum", (l.quantityMilli / 1000).toFixed(3) + " " + l.unit],
+        [
+          "Period",
+          "From " +
+            longDay(w.startDate) +
+            (w.endDate ? " to " + longDay(w.endDate) : ""),
+        ],
+        ["Operator", w.operator ? "By the vendor" : fuelBy.US],
+        ["Fuel", fuelBy[w.fuelBy]],
+        ["Idle time", w.idleRule],
+        ["Mobilisation", charge(w.mobilisationPaise)],
+        ["Demobilisation", charge(w.demobilisationPaise)],
+        ...(w.basis === "M3"
+          ? [
+              ["Vehicle", w.vehicle],
+              [
+                "Body volume",
+                (w.bodyMilli / 1000).toFixed(3) +
+                  " m³, measured on " +
+                  longDay(w.measuredOn) +
+                  " by " +
+                  w.measuredBy,
+              ],
+            ]
+          : []),
+      ].filter(([, v]) => v);
+    }),
+  };
+}
 const splitOf = (order, line, g) => {
   const l = g.s.find("proc_order_lines", line.id);
   return { cgst: l.cgst_paise, sgst: l.sgst_paise, igst: l.igst_paise };
+};
+// The photo of the measured body and other papers of an order, until it is sent.
+export const orderFiles = (deps) => (actor, id) => {
+  const o = store(deps, actor).find("proc_orders", id);
+  if (!o || o.type === "OPENING") return null;
+  return {
+    projectId: o.project_id,
+    purpose: "OTHER",
+    canView: orderResolver(deps, o.route).canView(actor, id, o.project_id),
+    canAttach: o.created_by === actor.userId && editable.includes(o.state),
+  };
 };
 const scopeOf = (deps, actor, d) => ({
   deps,
@@ -1009,7 +1232,13 @@ const scopeOf = (deps, actor, d) => ({
 export const orderResolver = (deps, route) => ({
   chain: route,
   withdrawReturned: true,
-  formatNo: "CLS/PUR/F-01",
+  formatNo: (d) =>
+    orderFormat[
+      store(deps, { companyId: d.company_id, userId: d.submitted_by }).find(
+        "proc_orders",
+        d.doc_id,
+      ).type
+    ],
   // What the approvers saw on the paper. The words of the budget check are not part of it.
   printed(d) {
     const s = store(deps, { companyId: d.company_id, userId: d.submitted_by }),
@@ -1033,6 +1262,7 @@ export const orderResolver = (deps, route) => ({
         l.gst_code,
         taxOf(l),
         schedulesOf(g, l.id).map((x) => [x.due_on, x.quantity_milli]),
+        ...(l.hire_terms ? [l.hire_terms, l.hire_from, l.unit] : []),
       ]),
     ];
   },
@@ -1071,8 +1301,14 @@ export const orderResolver = (deps, route) => ({
       order,
     );
     if (approved) commit(g, order);
+    if (["REJECTED", "WITHDRAWN"].includes(d.status)) planFree(g, order.id);
   },
 });
+const approvedEvent = {
+  PO: "proc.po.approved",
+  HIRE: "proc.hire_order.approved",
+  SERVICE: "proc.service_order.approved",
+};
 // The money of an approved order: the indent's commitment ends and the order's
 // begins, both in the transaction of the approval.
 function commit(g, order) {
@@ -1098,15 +1334,16 @@ function commit(g, order) {
       { event_id: l.id },
       g.s.find("proc_order_lines", l.id),
     );
-    send("proc.po.approved", l, {
+    send(approvedEvent[order.type], l, {
       eventId: l.id,
       wbsCode: l.wbs_code,
       costCode: l.cost_code,
       budgetLine: l.now.id,
       item: l.item,
       vendor,
-      quantityMilli: l.quantity_milli,
+      quantityMilli: l.milli,
       amountPaise: l.taxable_paise,
+      ...(order.type === "HIRE" && hireFacts(order, l)),
     });
     const from =
       l.indent_line_id && g.s.find("proc_indent_lines", l.indent_line_id);
@@ -1118,6 +1355,38 @@ function commit(g, order) {
     );
     planOrdered(g, from.plan_line_id, order.id);
   }
+}
+// A machine or a service has no indent: its order takes the plan line itself.
+function planHired(g, order) {
+  if (order.type === "PO") return;
+  for (const l of orderLines(g, order.id)) {
+    const line = g.s.one(
+      `SELECT * FROM proc_purchase_plan_lines WHERE company_id=? AND project_id=? AND budget_line_id=? AND indent_id IS NULL AND (order_id IS NULL OR order_id=?) AND deleted_at IS NULL ORDER BY need_by,rowid LIMIT 1`,
+      g.s.c,
+      g.projectId,
+      l.budget_line_id,
+      order.id,
+    );
+    if (line && line.order_id !== order.id)
+      g.s.save(
+        "proc_purchase_plan_lines",
+        { state: "ORDERED", order_id: order.id },
+        line,
+      );
+  }
+}
+// A refused order gives its plan lines back. The plan then asks the budget again.
+function planFree(g, orderId) {
+  for (const line of g.s.all(
+    "SELECT * FROM proc_purchase_plan_lines WHERE company_id=? AND order_id=? AND indent_id IS NULL AND deleted_at IS NULL",
+    g.s.c,
+    orderId,
+  ))
+    g.s.save(
+      "proc_purchase_plan_lines",
+      { state: "TO_INDENT", order_id: null },
+      line,
+    );
 }
 // A line of the purchase plan is ordered when nothing of its indents is left.
 function planOrdered(g, planLineId, orderId) {

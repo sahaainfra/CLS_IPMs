@@ -53,6 +53,7 @@ import {
 } from "./comparisons.js";
 import {
   changeOrder,
+  checkWork,
   createOrder,
   issueOrder,
   listOrders,
@@ -308,7 +309,14 @@ export const procRoutes = [
     "get",
     "/proc/orders/start",
     orderCreate,
-    (deps, req) => orderStart(deps, req.actor, req.query.projectId),
+    (deps, req) =>
+      orderStart(deps, req.actor, req.query.projectId, req.query.type),
+  ],
+  [
+    "post",
+    "/proc/orders/check",
+    orderCreate,
+    (deps, req) => checkWork(deps, req.actor, req.body),
   ],
   [
     "put",

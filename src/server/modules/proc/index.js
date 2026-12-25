@@ -11,7 +11,7 @@ import {
 } from "../../../shared/procurement.js";
 import { openingResolver } from "./openingOrders.js";
 import { comparisonResolver } from "./comparisons.js";
-import { orderResolver } from "./orders.js";
+import { orderFiles, orderResolver } from "./orders.js";
 import { indentFiles, indentResolver } from "./indents.js";
 import { planResolver } from "./plans.js";
 import { quoteFiles, rfqFiles } from "./rfqs.js";
@@ -23,6 +23,7 @@ export const withProc = (deps) => ({
     proc_indents: indentFiles(deps),
     proc_rfqs: rfqFiles(deps),
     proc_quotes: quoteFiles(deps),
+    proc_orders: orderFiles(deps),
   },
   workflowResolvers: {
     ...deps.workflowResolvers,

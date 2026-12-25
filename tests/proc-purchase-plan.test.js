@@ -66,7 +66,7 @@ test("the demo plans show what their indents say", () => {
     ["Indented", "MR-0210"],
     ["To indent", ""],
     ["Waiting for item code", "MR-0207"],
-    ["To indent", ""],
+    ["Ordered", ""],
   ]);
   const membrane = plan("sravani.t", "PPL-0005").lines[4];
   assert.equal(membrane.revision.reasonType, "NEW_ITEM");

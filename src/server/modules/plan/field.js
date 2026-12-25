@@ -1,5 +1,5 @@
 import { can } from "../../platform/authz/index.js";
-import { on } from "../../platform/events/index.js";
+import { eventTypes, on } from "../../platform/events/index.js";
 import { isEnabled } from "../core/flags.js";
 import { financeCard } from "./revisions.js";
 import { current } from "../bud/service.js";
@@ -76,6 +76,20 @@ on("core.revision.approved", (p, actor, deps) => {
         : "STOPPED";
     g.s.save("plan_constraints", next, c);
   }
+});
+// An approved hire order brings the machine that a plant constraint waited for.
+// Defined here too, because the ledger that defines it may load later.
+eventTypes.define("proc.hire_order.approved", { module: "proc" });
+on("proc.hire_order.approved", (p, actor, deps) => {
+  if (
+    !p.constraintId ||
+    !isEnabled(deps.db, "ff.plan.p1304", deps.config.mode, actor.companyId)
+  )
+    return;
+  const s = store(deps, actor),
+    c = s.find("plan_constraints", p.constraintId);
+  if (c?.project_id === p.projectId && c.kind === "Plant" && c.state === "OPEN")
+    s.save("plan_constraints", { state: "CLOSED" }, c);
 });
 export function constraints(g, labels) {
   const tasks = rows(g, "activities");

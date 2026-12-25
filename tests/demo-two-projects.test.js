@@ -62,7 +62,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
    assert.equal(describe(g,d).protocol.waitingWith?.role,d.revision?"PD":undefined)
    assert.equal(d.state,d.revision?"SUBMITTED":"APPROVED")
    assert.ok(m.lines.every(r=>r.unit&&r.quantity_milli&&r.cost_code))
-   assert.deepEqual(Object.fromEntries(m.nodes.filter(r=>r.salePaise>0).map(r=>[r.code,r.costPaise])),g===l?{"LVR-A.03.004":10875880800,"LVR-A.03.001":3524524400,"LVR-A.04.002":d.revision?14926500000:14327300000}:{"NH44-B.03.002":2326946400,"NH44-B.04.001":1436160000,"NH44-B.05.003":11491200000})
+   assert.deepEqual(Object.fromEntries(m.nodes.filter(r=>r.salePaise>0).map(r=>[r.code,r.costPaise])),g===l?{"LVR-A.03.004":10875880800,"LVR-A.03.001":3524524400,"LVR-A.04.002":d.revision?14926500000:14327300000}:{"NH44-B.03.002":2326946400+192000000,"NH44-B.04.001":1436160000+128000000,"NH44-B.05.003":11491200000})
   }
   assert.equal(documents(n,"TRANSFER").find(d=>d.reference==="BCR-0006").state,"SUBMITTED")
   assert.equal(documents(n,"DRAWDOWN").find(d=>d.reference==="BCR-0004").state,"APPROVED")
@@ -119,7 +119,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 14],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues",323], // Includes three purchase orders, two orders placed before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["core_number_issues",325], // Includes three purchase orders, a hire and a service order, two orders placed before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 115],
     ["fin_cost_heads", 31],
     ["fin_cost_codes", 19],
@@ -149,7 +149,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
   assert.equal(db.prepare("SELECT count(DISTINCT partner_id) n FROM proc_vendor_categories").get().n, 10);
   assert.deepEqual(
     db.prepare("SELECT reference,state FROM proc_orders ORDER BY reference").all().map(Object.values),
-    [["OPN-0001", "APPROVED"], ["OPN-0002", "APPROVED"], ["PO-0398", "APPROVED"], ["PO-0412", "ISSUED"], ["PO-0415", "DRAFT"]],
+    [["HO-0021", "SUBMITTED"], ["OPN-0001", "APPROVED"], ["OPN-0002", "APPROVED"], ["PO-0398", "APPROVED"], ["PO-0412", "ISSUED"], ["PO-0415", "DRAFT"], ["SO-0009", "APPROVED"]],
   );
   assert.equal(
     db.prepare("SELECT sum(amount_paise) n FROM bud_cost_entries WHERE kind='COMMITTED' AND wbs_code='LVR-A.04.002'").get().n,
