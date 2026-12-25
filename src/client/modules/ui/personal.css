@@ -66,6 +66,18 @@
 .personal .panelHead {
   padding: var(--section-gap) var(--panel-inset);
 }
+.frame .dailyGroups .heading a {
+  align-content: center;
+  color: var(--text-link);
+  font-weight: 600;
+  text-align: right;
+  text-decoration: none;
+}
+/* A list with nothing in it takes one line. */
+.dailyGroups .heading > .muted {
+  flex: 1;
+  font-size: var(--detail-size);
+}
 .personal progress {
   display: block;
   width: 100%;

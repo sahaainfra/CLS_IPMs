@@ -61,7 +61,10 @@ export async function budgetWalk(login, db, config) {
   p = await maker("bud/documents/" + d.id + "/submit", n);
   for (const a of [pm, fin, pd]) p = await step(a, p);
   assert.equal((await maker(path + "/margin")).contingency, 1040000000);
-  assert.equal((await pile()).word, "Below target");
+  // The load test of ₹19,20,000.00 is on this node too, so ₹35,00,000.00 more
+  // takes the cost above the sale of ₹2,35,66,400.00.
+  const spent = await pile();
+  assert.deepEqual([spent.margin, spent.word], [-162306400, "Loss"]);
   const check = (wbsCode, amountPaise, item) =>
     maker("bud/check", {
       ...l,
