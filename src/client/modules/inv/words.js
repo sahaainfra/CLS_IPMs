@@ -75,6 +75,20 @@ const patterns = [
   ],
   [/^(.+) has no GST rate in force$/, "$1కు అమలులో GST రేటు లేదు"],
   [/^(.+): only (.+) is out$/, "$1: $2 మాత్రమే బయట ఉంది"],
+  [/^about (\d+) days$/, "సుమారు $1 రోజులు"],
+  [
+    /^On purchase plan (\S+), order by (.+)$/,
+    "కొనుగోలు ప్రణాళిక $1లో ఉంది, $2 లోపు ఆర్డర్ చేయాలి",
+  ],
+  [/^On purchase plan (\S+)$/, "కొనుగోలు ప్రణాళిక $1లో ఉంది"],
+  [/^(\d+) days without stock$/, "$1 రోజులు స్టాక్ ఉండదు"],
+  [/^(\d+) lead days$/, "సరుకు రావడానికి $1 రోజులు"],
+  [/^Already asked: draft (\S+) with (.+)$/, "ఇప్పటికే అడిగారు: డ్రాఫ్ట్ $1, $2 దగ్గర"],
+  [/^Asked: draft (\S+) with (.+)$/, "అడిగారు: డ్రాఫ్ట్ $1, $2 దగ్గర"],
+  [
+    /^Procurement buys this in (.+)\. Ask with a purchase indent$/,
+    "కొనుగోలు విభాగం దీన్ని $1లో కొంటుంది. ఇండెంట్‌తో అడగండి",
+  ],
   [/^(.+): only (.+) is free$/, "$1: $2 మాత్రమే ఖాళీగా ఉంది"],
 ];
 export const storesText = (lang) => {

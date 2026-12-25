@@ -7,6 +7,7 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { gateTone, milli, Shell, useSend } from "../proc/parts";
 import { PhotoRow, usePhotos } from "./Documents";
+import { ScanItem } from "./ScanItem";
 import { quantity } from "./words";
 import "../rmc/operations.css";
 export function NewIssue({ actor, route, go, scope, t }) {
@@ -317,6 +318,19 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
             >
               {t("Add a line")}
             </button>
+            <ScanItem
+              t={t}
+              found={({ storeId, itemId }) => {
+                const itemKey = storeId + itemId;
+                if (!data.items.some((i) => i.storeId + i.id === itemKey))
+                  throw Error("Not in stock");
+                const last = lines.at(-1);
+                change([
+                  ...(last.itemKey ? lines : lines.slice(0, -1)),
+                  { ...blank(), itemKey },
+                ]);
+              }}
+            />
           </div>
         )}
         {kind === "PLANT" && (

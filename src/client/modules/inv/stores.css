@@ -456,7 +456,10 @@
 .storesSites td small {
   white-space: nowrap;
 }
-.frame .content :is(.storesSites, .storesSite) button.storesRoad {
+.frame
+  .content
+  :is(.storesSites, .storesSite, .storesMoves, .storesReorder)
+  button.storesRoad {
   background: none;
   border: 0;
   color: var(--brand-primary-text);
@@ -517,5 +520,118 @@
 @media (max-width: 767px) {
   .frame .content .storesBar > input {
     flex: 1 1 100%;
+  }
+}
+/* Stock, the item card and reorder. */
+.storesTotal {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.storesHead {
+  margin-bottom: 0;
+}
+.storesPage .storesLine {
+  max-width: none;
+}
+.storesLine svg {
+  height: 72px;
+}
+.storesLine polyline {
+  stroke: var(--brand-primary);
+  vector-effect: non-scaling-stroke;
+}
+.storesLine .storesLevel {
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.storesLine rect {
+  fill: transparent;
+}
+.storesLine rect:hover {
+  fill: var(--brand-primary-tint);
+  fill-opacity: 0.6;
+}
+.storesLine figcaption {
+  font-size: var(--detail-size);
+  font-variant-numeric: tabular-nums;
+}
+.frame .content .storesMoves table :is(th, td) {
+  font-variant-numeric: tabular-nums;
+  padding: 6px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+.frame .content .storesMoves table :is(th, td):nth-child(-n + 2) {
+  text-align: left;
+}
+.frame .content .storesMoves thead th:nth-child(n) {
+  background: var(--bg-hover);
+}
+.storesWords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+.frame .content .storesReorder li button.storesRoad {
+  display: inline;
+}
+.storesSum {
+  background: var(--bg-hover);
+  font-weight: 600;
+}
+.storesReorder {
+  margin-bottom: var(--section-gap);
+}
+.storesReorder ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.storesReorder li {
+  align-items: start;
+  border-top: 1px solid var(--edge);
+  display: flex;
+  gap: var(--section-gap);
+  justify-content: space-between;
+  padding-block: 6px;
+}
+.storesReorder li[data-here] {
+  background: var(--bg-hover);
+}
+.storesReorder li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.storesReorder small {
+  color: var(--muted);
+  display: block;
+}
+.storesReorder small .status + .status {
+  margin-left: 4px;
+}
+.storesActs {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+@media (max-width: 767px) {
+  .storesReorder li {
+    display: grid;
+    gap: 4px;
+  }
+}
+/* A link in a line of text keeps its touch area without making the line tall. */
+.frame.frame
+  .content
+  :is(.storesSites, .storesSite, .storesMoves, .storesReorder)
+  button.storesRoad {
+  box-shadow: none;
+  margin-block: -6px;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .frame.frame .content :is(.storesSite, .storesReorder) button.storesRoad {
+    margin-block: -10px;
   }
 }

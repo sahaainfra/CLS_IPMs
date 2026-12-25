@@ -24,6 +24,7 @@ export async function api(
     !/^plant\/equipment\/(?:[\w-]|%3A)+(?:\/(?:documents|tag|history|service-visits|service-cost))?$/.test(path) &&
     !/^mdm\/(?:item-categories\/(?:[\w-]|%3A)+\/history|items\/(?:[\w-]|%3A)+\/gst)$/.test(path) &&
     !/^core\/document-formats\/(?:[\w-]|%2F|%3A)+\/revisions$/.test(path) &&
+    !/^inv\/reorder(?:-levels)?\/[\w-]+\/(?:[\w-]|%3A)+(?:\/(?:suggest|dismiss))?$/.test(path) &&
     !/^ui\/agentic\/(?:suggestions\/)?[\w:-]+\/[\w-]+$/.test(path)
   )
     throw Error("Expected a relative API path");
