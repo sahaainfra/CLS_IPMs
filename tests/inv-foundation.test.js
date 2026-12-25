@@ -359,8 +359,8 @@ test("the numbers of Stores start where the demo documents start", () => {
       ["MRT", "kiran.j", "MRT-0001"],
       ["STO", "naresh.p", "STO-0002"],
       ["GP", "naresh.p", "GP-0002"],
-      ["CNT", "naresh.p", "CNT-0001"],
-      ["ADJ", "naresh.p", "ADJ-0001"],
+      ["CNT", "naresh.p", "CNT-0002"],
+      ["ADJ", "naresh.p", "ADJ-0002"],
       ["MRC", "kiran.j", "MRC-0001"],
     ])
       assert.equal(

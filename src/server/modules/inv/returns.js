@@ -169,23 +169,23 @@ export function createReturn(deps, actor, b, key) {
     return oneReturn(deps, actor, id);
   });
 }
-// The bin for what may not go out again. Every store gets its own at the first
-// need.
-function binOf(g, storeId) {
+// The bin for what may not go out again, or for scrap. Every store gets its own
+// at the first need.
+export function binOf(g, storeId, code = damagedBin, name = "Damaged") {
   const { s } = g,
     old = s.one(
       "SELECT id FROM inv_bins WHERE company_id=? AND store_id=? AND code=? AND deleted_at IS NULL",
       s.c,
       storeId,
-      damagedBin,
+      code,
     );
   return (
     old?.id ??
     s.save("inv_bins", {
       project_id: g.projectId,
       store_id: storeId,
-      code: damagedBin,
-      name: "Damaged",
+      code,
+      name,
     })
   );
 }

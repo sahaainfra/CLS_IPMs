@@ -1,6 +1,9 @@
 import { lazy } from "react";
 import {
+  adjustmentsPath,
   bySitePath,
+  countFlag,
+  countsPath,
   grnFlag,
   grnView,
   holdPath,
@@ -95,6 +98,22 @@ export const invPages = [
     flag: stockFlag,
     icon: "folder",
     Page: lazy(() => import("./Reorder")),
+  },
+  {
+    path: countsPath,
+    label: "Stock counts",
+    permission: storesHome,
+    flag: countFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Counts")),
+  },
+  {
+    path: adjustmentsPath,
+    label: "Stock adjustment",
+    permission: storesHome,
+    flag: countFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Adjustment")),
   },
   {
     path: bySitePath,

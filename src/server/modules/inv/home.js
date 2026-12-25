@@ -5,6 +5,7 @@ import {
   acknowledgeHours,
   ageingPath,
   ageingView,
+  adjustmentsPath,
   countsPath,
   homeChips,
   homePath,
@@ -32,6 +33,7 @@ import { incoming, levels, moving } from "./coming.js";
 import { latePasses } from "./gatePasses.js";
 import { noPoNeeds } from "./reminders.js";
 import { draftNeeds, runningOut } from "./reorder.js";
+import { scrapNeeds } from "./scraps.js";
 import { lateReservations } from "./requisitions.js";
 import { quantity } from "./service.js";
 import { storesOf } from "./stores.js";
@@ -96,7 +98,7 @@ const kinds = {
   },
   ADJUSTMENT: {
     type: "INV_ADJUST",
-    path: countsPath,
+    path: adjustmentsPath,
     sql: `SELECT d.*,s.name AS store,d.store_id AS place,
       (SELECT t.transfer_id FROM inv_adjustment_lines l JOIN inv_transfer_lines t ON t.id=l.transfer_line_id WHERE l.adjustment_id=d.id LIMIT 1) AS transfer_id FROM inv_adjustments d JOIN inv_stores s ON s.id=d.store_id`,
     lines:
@@ -628,6 +630,20 @@ export function invNeeds(deps, actor, projectId) {
       kind: "task",
       due: pass.since,
       updatedAt: pass.since,
+    });
+  for (const { id, ...need } of scrapNeeds({ deps, actor, s, projectId }))
+    awaited.push({
+      ...need,
+      id: "inv-scrap:" + id,
+      project: projectId,
+      module: "inv",
+      kind: "task",
+      due: null,
+      updatedAt: need.since,
+      link:
+        countsPath +
+        "?" +
+        new URLSearchParams({ project: projectId, chip: "Scrap", id }),
     });
   if (!keeper && !buyer) return awaited;
   const data = projectData(deps, actor, s, projectId, ""),

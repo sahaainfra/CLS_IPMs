@@ -102,13 +102,14 @@ const settledOf = (l) => ({
     : null,
 });
 // The adjustment that writes off the loss of a line, while it is not refused.
-export const writeOffOf = (s, lineId) =>
+export const writeOffOf = (s, lineId, kind = "TRANSIT") =>
   s.one(
     `SELECT a.* FROM inv_adjustment_lines l JOIN inv_adjustments a ON a.id=l.adjustment_id
-     WHERE l.company_id=? AND l.transfer_line_id=? AND a.state NOT IN ('REJECTED','WITHDRAWN') AND l.deleted_at IS NULL AND a.deleted_at IS NULL
+     WHERE l.company_id=? AND l.transfer_line_id=? AND a.kind=? AND a.state NOT IN ('REJECTED','WITHDRAWN') AND l.deleted_at IS NULL AND a.deleted_at IS NULL
      ORDER BY a.reference DESC LIMIT 1`,
     s.c,
     lineId,
+    kind,
   );
 export const toSettle = (l) =>
   (l.short_milli > 0 && !l.short_settled) ||
@@ -292,7 +293,8 @@ export function oneTransfer(deps, actor, id) {
     const item = s.find("mdm_items", l.item_id),
       toItem = s.find("mdm_items", l.to_item_id ?? l.item_id),
       cost = sent.length ? (each[sent.indexOf(l)] ?? 0) : 0,
-      writeOff = writeOffOf(s, l.id);
+      writeOff = writeOffOf(s, l.id),
+      damageOff = writeOffOf(s, l.id, "DAMAGED");
     return {
       id: l.id,
       item: item.name,
@@ -326,6 +328,10 @@ export function oneTransfer(deps, actor, id) {
         reference: writeOff.reference,
         state: writeOff.state,
       },
+      damageOff: damageOff && {
+        reference: damageOff.reference,
+        state: damageOff.state,
+      },
       costing: values && between ? costing(s, t, l, cost) : null,
       canClaimShort:
         t.state === "RECEIVED" &&
@@ -340,10 +346,17 @@ export function oneTransfer(deps, actor, id) {
         !writeOff &&
         between &&
         keeps(t.project_id),
+      canWriteOffDamaged:
+        t.state === "RECEIVED" &&
+        l.damaged_milli > 0 &&
+        !l.damaged_settled &&
+        !damageOff &&
+        keeps(t.to_project_id),
       canClaimDamaged:
         t.state === "RECEIVED" &&
         l.damaged_milli > 0 &&
         !l.damaged_settled &&
+        !damageOff &&
         holds(actor, "PM", t.to_project_id),
     };
   });

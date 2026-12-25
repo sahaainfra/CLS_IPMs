@@ -4,6 +4,11 @@ export { quantity };
 // Sentences that carry a figure or a name.
 /** @type {[RegExp, string][]} */
 const patterns = [
+  [/^1 item is not counted$/, "1 వస్తువు లెక్కించలేదు"],
+  [/^(\d+) items are not counted$/, "$1 వస్తువులు లెక్కించలేదు"],
+  [/^(.+) is in (CNT-\d+) already$/, "$1 ఇప్పటికే $2లో ఉంది"],
+  [/^Only (.+) can be written off$/, "$1 మాత్రమే రైట్ ఆఫ్ చేయవచ్చు"],
+  [/^Only (.+) of (.+) can be scrap$/, "$2లో $1 మాత్రమే స్క్రాప్ కావచ్చు"],
   [
     /^Open (.+)\. Up to (.+) can be accepted \((.+) %\)\.$/,
     "ఇంకా రావాల్సింది $1. $2 వరకు తీసుకోవచ్చు ($3 %).",

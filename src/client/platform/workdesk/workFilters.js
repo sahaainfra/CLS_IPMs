@@ -1,4 +1,5 @@
 import {
+  countChips,
   grnChips,
   issueKinds,
   reqChips,
@@ -19,6 +20,8 @@ const more = [
   ...Object.values(issueKinds),
   ...returnChips,
   ...transferChips,
+  ...countChips,
+  "Scrap",
 ];
 export const allowed = (entry, access) =>
   (!entry.permission || access.includes(entry.permission)) &&

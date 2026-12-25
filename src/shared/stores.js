@@ -338,3 +338,60 @@ export const readLabel = (code) =>
   code.startsWith(labelEntity + ":")
     ? placeParts(code.slice(labelEntity.length + 1))
     : null;
+
+// Counts, adjustments and scrap (ERP-056).
+export const countFlag = "ff.inv.p1607",
+  countCreate = "inv.count.create",
+  adjustmentsPath = "/inv/adjustments",
+  // The photos of a count belong to the line that was measured.
+  countEntity = "inv_count_lines",
+  scrapEntity = "inv_scraps",
+  scrapBin = "SCRAP",
+  // Settings of a project, with the values used until someone sets them. A
+  // category may have its own: the code of the setting, a dot and its code.
+  countAllowance = "inv.count.allowance_pct",
+  countAllowances = { "": 0.5, AGG: 2 },
+  scrapLimit = "inv.scrap.limit_pct",
+  scrapLimitPercent = 3;
+export const countStates = {
+  COUNTING: "Counting",
+  SUBMITTED: "Waiting for approval",
+  RETURNED: "Sent back",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  POSTED: "Posted",
+};
+export const countChips = [
+  "Counting",
+  "Waiting approval",
+  "Posted",
+  "Sent back",
+];
+export const adjustStates = {
+  SUBMITTED: "Waiting for approval",
+  RETURNED: "Sent back",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  APPROVED: "Posted",
+};
+export const adjustKinds = {
+  COUNT: "Stock count",
+  TRANSIT: "Lost in transit",
+  DAMAGED: "Damaged in transit",
+  WRITE_OFF: "Write-off",
+};
+export const countReasons = {
+  MEASUREMENT: "Measurement",
+  WASTAGE: "Wastage",
+  DAMAGE: "Damage",
+  THEFT: "Theft suspected",
+  ENTRY: "Entry mistake",
+  OTHER: "Other",
+};
+export const countPhotos = { COUNT: "Photo of the count" };
+export const scrapPhotos = { SCRAP: "Photo of the scrap" };
+// What a write-off takes from.
+export const writeOffSources = {
+  DAMAGED: "Damaged bin",
+  EXPIRED: "Past shelf life",
+};

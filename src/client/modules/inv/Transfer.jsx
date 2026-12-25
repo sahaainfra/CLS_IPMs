@@ -215,7 +215,8 @@ function Line({ l, data, show, t }) {
       )}
       {l.note && <small>{l.note}</small>}
       {["short", "damaged"].map((part) => {
-        const x = l.settled[part];
+        const x = l.settled[part],
+          off = part === "short" ? l.writeOff : l.damageOff;
         return (
           x && (
             <small key={part} className={x.how ? "" : "procLate"}>
@@ -223,20 +224,25 @@ function Line({ l, data, show, t }) {
               {": "}
               {x.how
                 ? [t(x.words), fullDate(x.on), x.note].join(" · ")
-                : part === "short" && l.writeOff
-                  ? l.writeOff.reference + " " + t("waits for its approval")
+                : off
+                  ? off.reference + " " + t("waits for its approval")
                   : t("To settle")}
             </small>
           )
         );
       })}
-      {(l.canClaimShort || l.canWriteOff || l.canClaimDamaged) && (
+      {(l.canClaimShort ||
+        l.canWriteOff ||
+        l.canClaimDamaged ||
+        l.canWriteOffDamaged) && (
         <div className="finButtons procStart">
           {l.canClaimShort && settle("SHORT-CLAIM", "Claim what is short")}
           {l.canWriteOff &&
             settle("SHORT-WRITE_OFF", "Write off what is short")}
           {l.canClaimDamaged &&
             settle("DAMAGED-CLAIM", "Claim what is damaged")}
+          {l.canWriteOffDamaged &&
+            settle("DAMAGED-WRITE_OFF", "Write off what is damaged")}
         </div>
       )}
     </li>
@@ -795,7 +801,9 @@ function Settle({ id, line, part: chosen, close, done, t }) {
         {how === "WRITE_OFF" && (
           <p>
             {t(
-              "An adjustment goes for approval. The loss is a cost of the sending project.",
+              part === "SHORT"
+                ? "An adjustment goes for approval. The loss is a cost of the sending project."
+                : "An adjustment goes for approval. The loss is a cost of the receiving project.",
             )}
           </p>
         )}
