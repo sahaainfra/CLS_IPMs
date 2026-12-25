@@ -4,6 +4,7 @@ import { date } from "../hr/validators.js";
 import { replay } from "../../platform/http/idempotency.js";
 import {
   closeType,
+  countEntity,
   exceptionType,
   grnEntity,
   grnType,
@@ -18,6 +19,7 @@ import {
   reqType,
   returnEntity,
   returnType,
+  scrapEntity,
   transferEntity,
   transferType,
 } from "../../../shared/stores.js";
@@ -33,7 +35,9 @@ import { invRoutes } from "./routes.js";
 import { gatepassResolver } from "./gatePasses.js";
 import { labelFiles } from "./labels.js";
 import { reorderResolver } from "./reorder.js";
-import { adjustResolver } from "./transferLoss.js";
+import { adjustResolver } from "./adjustments.js";
+import { countFiles } from "./counts.js";
+import { scrapFiles } from "./scraps.js";
 import { arrivalFiles, dispatchFiles, transferResolver } from "./transfers.js";
 import "./events.js";
 
@@ -83,6 +87,8 @@ export function withInv(deps) {
       [transferEntity]: dispatchFiles(deps),
       [arrivalEntity]: arrivalFiles(deps),
       [labelEntity]: labelFiles(deps),
+      [countEntity]: countFiles(deps),
+      [scrapEntity]: scrapFiles(deps),
     },
     workflowResolvers: { ...deps.workflowResolvers },
   };
@@ -137,6 +143,7 @@ export const inv = {
     "count_lines",
     "adjustments",
     "adjustment_lines",
+    "scraps",
     "reorder_levels",
     "reorder_suggestions",
     "gate_passes",

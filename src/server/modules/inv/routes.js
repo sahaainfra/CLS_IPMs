@@ -13,7 +13,18 @@ import {
   gatepassCreate,
   transferCreate,
   reorderEdit,
+  countCreate,
 } from "../../../shared/stores.js";
+import { oneAdjustment, writeOffStock } from "./adjustments.js";
+import {
+  changeCount,
+  countLine,
+  createCount,
+  listCounts,
+  oneCount,
+  submitCount,
+} from "./counts.js";
+import { listScraps, recordScrap, seeScrap } from "./scraps.js";
 import { itemCard, itemCardFile } from "./itemCard.js";
 import { printLabels } from "./labels.js";
 import {
@@ -617,5 +628,76 @@ export const invRoutes = [
     "/inv/labels",
     ledgerView,
     (deps, req) => printLabels(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/counts",
+    storesHome,
+    (deps, req) => listCounts(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/inv/counts",
+    countCreate,
+    (deps, req, key) => createCount(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "get",
+    "/inv/counts/:id",
+    storesHome,
+    (deps, req) => oneCount(deps, req.actor, req.params.id),
+  ],
+  [
+    "put",
+    "/inv/counts/:id",
+    storesHome,
+    (deps, req) => changeCount(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "put",
+    "/inv/counts/:id/lines/:lineId",
+    countCreate,
+    (deps, { actor, params, body }, key) =>
+      countLine(deps, actor, params.id, params.lineId, body, key),
+  ],
+  [
+    "post",
+    "/inv/counts/:id/submit",
+    countCreate,
+    (deps, req, key) =>
+      submitCount(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "post",
+    "/inv/adjustments",
+    countCreate,
+    (deps, req, key) => writeOffStock(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "get",
+    "/inv/adjustments/:id",
+    storesHome,
+    (deps, req) => oneAdjustment(deps, req.actor, req.params.id),
+  ],
+  [
+    "get",
+    "/inv/scrap",
+    storesHome,
+    (deps, req) => listScraps(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/inv/scrap",
+    countCreate,
+    (deps, req, key) => recordScrap(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "post",
+    "/inv/scrap/:id/seen",
+    storesHome,
+    (deps, req) => seeScrap(deps, req.actor, req.params.id),
   ],
 ];

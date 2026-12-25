@@ -53,6 +53,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.inv.p1604 | Issues and returns | OFF | ON | ON | ON | OFF | OFF |
 | ff.inv.p1605 | Transfers and gate passes | OFF | ON | ON | ON | OFF | OFF |
 | ff.inv.p1606 | Stock, item card, reorder and labels | OFF | ON | ON | ON | OFF | OFF |
+| ff.inv.p1607 | Stock counts, adjustments and scrap | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2302 | Posting rules | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0606 | Schedule editions, analysis list and record, rate impact | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0603 | Item Master home, requests, catalogues, migration, rates, partners and approvals | OFF | ON | ON | ON | OFF | OFF |

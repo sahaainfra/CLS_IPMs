@@ -13,6 +13,12 @@ import {
   allocate,
   createRequisition,
 } from "../../src/server/modules/inv/requisitions.js";
+import {
+  countLine,
+  createCount,
+  submitCount,
+} from "../../src/server/modules/inv/counts.js";
+import { recordScrap } from "../../src/server/modules/inv/scraps.js";
 import { createGatePass } from "../../src/server/modules/inv/gatePasses.js";
 import {
   createTransfer,
@@ -473,6 +479,77 @@ export function seedTransferRows(db, config = loadConfig(process.env)) {
         },
         "demo-STO-0001-out",
       );
+    }
+    return count() - before;
+  });
+}
+// The scrap of two slabs and the count of the yard. The photo is a sample. The
+// 0.640 MT of scrap is shared by what each slab was given.
+export function seedCountRows(db, config = loadConfig(process.env)) {
+  if (!config.demo || !["development", "test"].includes(config.mode))
+    throw Error("Demo seeding disabled");
+  return atomic(db, () => {
+    const d = desk(db, config),
+      { deps, s, person, setTime } = d,
+      keeper = person("naresh.p"),
+      count = () => s.one("SELECT total_changes() n").n,
+      before = count();
+    if (!s.one("SELECT 1 FROM inv_scraps WHERE company_id=? LIMIT 1", s.c))
+      for (const [slip, quantityMilli] of [
+        ["ISS-0001", 344],
+        ["ISS-0002", 296],
+      ]) {
+        setTime("2026-12-17T10:30:00Z");
+        recordScrap(
+          deps,
+          keeper,
+          {
+            storeId: d.storeId("LVR-YD"),
+            itemId: d.itemId("LVR-A", tmt),
+            quantityMilli,
+            fromIssueId: s.one(
+              "SELECT id FROM inv_issue_slips WHERE company_id=? AND project_id='LVR-A' AND reference=?",
+              s.c,
+              slip,
+            ).id,
+            note: "Cut pieces and bar ends",
+          },
+          "demo-scrap-" + slip,
+        );
+      }
+    if (!has(s, "inv_counts", "CNT-0001")) {
+      setTime("2026-12-18T01:30:00Z");
+      d.number("CNT", 1);
+      d.number("ADJ", 1);
+      const yard = createCount(
+          deps,
+          keeper,
+          {
+            storeId: d.storeId("LVR-YD"),
+            items: [d.itemId("LVR-A", "20 mm aggregate")],
+          },
+          "demo-CNT-0001",
+        ),
+        photo = files(deps).generatedSitePhoto(
+          keeper,
+          { projectId: "LVR-A", name: "stack.png", purpose: "COUNT" },
+          samplePhoto,
+          "demo-CNT-0001-photo",
+        );
+      countLine(
+        deps,
+        keeper,
+        yard.id,
+        yard.lines[0].id,
+        {
+          countedMilli: 161800,
+          note: "Measured as a stack",
+          reason: "MEASUREMENT",
+          photos: [{ purpose: "COUNT", fileId: photo.id }],
+        },
+        "demo-CNT-0001-line",
+      );
+      submitCount(deps, keeper, yard.id, {}, "demo-CNT-0001-send");
     }
     return count() - before;
   });

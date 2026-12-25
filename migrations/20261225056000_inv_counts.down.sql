@@ -1,0 +1,16 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/inv/counts','/inv/adjustments');
+DELETE FROM core_feature_flags WHERE flag='ff.inv.p1607' AND origin='20261225056000_inv_counts';
+DELETE FROM core_photo_purposes WHERE code IN ('COUNT','SCRAP') AND NOT EXISTS (SELECT 1 FROM core_file_meta m WHERE m.purpose=core_photo_purposes.code);
+DROP TABLE IF EXISTS inv_scraps;
+ALTER TABLE inv_adjustment_lines DROP COLUMN within;
+ALTER TABLE inv_adjustment_lines DROP COLUMN allowance;
+ALTER TABLE inv_adjustment_lines DROP COLUMN counted_milli;
+ALTER TABLE inv_adjustment_lines DROP COLUMN book_milli;
+ALTER TABLE inv_adjustment_lines DROP COLUMN note;
+ALTER TABLE inv_adjustment_lines DROP COLUMN reason;
+ALTER TABLE inv_adjustments DROP COLUMN source;
+ALTER TABLE inv_count_lines DROP COLUMN note;
+ALTER TABLE inv_count_lines DROP COLUMN book_seq;
+ALTER TABLE inv_counts DROP COLUMN posted_on;
+ALTER TABLE inv_counts DROP COLUMN submitted_at;
+ALTER TABLE inv_counts DROP COLUMN blind;

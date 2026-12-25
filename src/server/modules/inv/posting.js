@@ -27,7 +27,8 @@ export const stockOf = (s, storeId, itemId) =>
 // goes out at the average of that moment. What goes back to its vendor goes out
 // at the value it came in with (`returnOf` is its received line). Answers each
 // line's value, its rate and the receipts it came from. A `damaged` line comes
-// into the Damaged bin and leaves the stock and its average alone.
+// into the Damaged bin, or goes out of it, and leaves the stock and its average
+// alone.
 export function post(g, { docType, docId, docNo, movedOn, lines }) {
   const { s } = g;
   check(
@@ -47,7 +48,6 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
       "Check store and item",
     );
     check(store.state === "ACTIVE", 422, store.name + " is closed");
-    check(!l.damaged || l.inMilli, 422, "Check the stock document");
     check(
       whole(l.inMilli) !== whole(l.outMilli) &&
         (!l.inMilli ||
@@ -67,8 +67,9 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
       docNo + " is posted already",
     );
     const old = stockOf(s, store.id, item.id),
-      have = old?.quantity_milli ?? 0,
-      worth = old?.value_paise ?? 0,
+      bin = l.damaged ? "damaged" : null,
+      have = old?.[bin ? "damaged_milli" : "quantity_milli"] ?? 0,
+      worth = old?.[bin ? "damaged_paise" : "value_paise"] ?? 0,
       out = l.outMilli ?? 0;
     check(
       out <= have,
@@ -81,7 +82,7 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
         store.name,
     );
     const uses =
-      out && !l.returnOf
+      out && !l.returnOf && !bin
         ? take(
             g,
             { docType, docId, docNo, movedOn },
@@ -98,19 +99,17 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
           : l.returnOf
             ? Math.min(worth, l.valuePaise)
             : share(worth, out, have),
-      sound = l.damaged ? 0 : 1,
-      milli = have + sound * (l.inMilli ?? 0) - out,
-      paise = worth + sound * (l.inMilli ? value : -value),
+      left = have + (l.inMilli ?? 0) - out,
+      rest = worth + (l.inMilli ? value : -value),
+      milli = bin ? (old?.quantity_milli ?? 0) : left,
+      paise = bin ? (old?.value_paise ?? 0) : rest,
       moved = l.inMilli ?? out;
     s.save(
       "inv_stock",
       {
         quantity_milli: milli,
         value_paise: paise,
-        ...(l.damaged && {
-          damaged_milli: (old?.damaged_milli ?? 0) + moved,
-          damaged_paise: (old?.damaged_paise ?? 0) + value,
-        }),
+        ...(bin && { damaged_milli: left, damaged_paise: rest }),
         ...(!old && {
           project_id: store.project_id,
           store_id: store.id,

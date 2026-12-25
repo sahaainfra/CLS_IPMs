@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
 import {
+  adjustmentsPath,
+  adjustType,
   damagedBin,
   grnType,
   issuesPath,
@@ -31,6 +33,7 @@ const pages = {
   [issueType]: issuesPath,
   [returnType]: returnsPath,
   [transferType]: transfersPath,
+  [adjustType]: adjustmentsPath,
 };
 export function itemCard(deps, actor, q = {}) {
   const { g, place, item } = cardPlace(deps, actor, q),
