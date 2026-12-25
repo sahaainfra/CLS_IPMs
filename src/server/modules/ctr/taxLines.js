@@ -33,7 +33,8 @@ export function tdsOf(s, projectId, subcontractor, day) {
       code,
       day,
     );
-  if (!row) return { section: code, rateBp: null, why: "Not in the TDS master" };
+  if (!row)
+    return { section: code, rateBp: null, why: "Not in the TDS master" };
   const own = {
     section: row.section,
     section2025: row.section_code_2025 || null,
@@ -138,8 +139,7 @@ export function taxLinesFor(s, { projectId, subcontractor, workOrderId }, day) {
 // The subcontractor and the work order that a line is asked for.
 function scopes(g, q) {
   const { s, projectId } = g,
-    order =
-      q.workOrderId && s.find("ctr_work_orders", String(q.workOrderId)),
+    order = q.workOrderId && s.find("ctr_work_orders", String(q.workOrderId)),
     subcontractor = s.find(
       "ctr_subcontractors",
       String(order?.subcontractor_id ?? q.subcontractorId ?? ""),
@@ -200,7 +200,11 @@ function save(g, b, line) {
     "Company access needed",
   );
   const { subcontractor, workOrderId } = scopes(g, b);
-  check(level !== "SUBCONTRACTOR" || subcontractor, 422, "Choose a subcontractor");
+  check(
+    level !== "SUBCONTRACTOR" || subcontractor,
+    422,
+    "Choose a subcontractor",
+  );
   check(level !== "WORK_ORDER" || workOrderId, 422, "Choose a work order");
   check(reason.length >= 5 && reason.length <= 300, 422, "Give a reason");
   check(
@@ -234,7 +238,7 @@ function save(g, b, line) {
     // A line that is only switched keeps the rate of its setting or master.
     rate_bp: b.rateBp ?? (line.standard ? null : rate),
     amount_paise: amount,
-    section: b.section ?? (line.standard ? null : line.section),
+    section: b.section ?? (line.standard ? null : (line.section ?? null)),
     state_split: +line.split,
     effective_from: from,
     effective_to: b.to ?? null,

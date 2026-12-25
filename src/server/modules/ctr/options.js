@@ -107,7 +107,10 @@ export function changeOption(deps, actor, b) {
     s.save(
       "ctr_options",
       follow
-        ? { deleted_at: new Date((deps.clock ?? Date.now)()).toISOString(), reason }
+        ? {
+            deleted_at: new Date((deps.clock ?? Date.now)()).toISOString(),
+            reason,
+          }
         : {
             key: b.key,
             project_id: b.level === "PROJECT" ? g.projectId : null,

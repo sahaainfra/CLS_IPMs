@@ -27,7 +27,10 @@ export function subcontractorByCode(s, code) {
     code,
   );
   if (byNumber)
-    return { partner: s.find("mdm_catalog", byNumber.partner_id), row: byNumber };
+    return {
+      partner: s.find("mdm_catalog", byNumber.partner_id),
+      row: byNumber,
+    };
   const partner = partnerOf(s, code);
   return partner
     ? {

@@ -1,0 +1,46 @@
+/* Sizes come from src/client/platform/layout.css. */
+.subPage h2 {
+  font-size: var(--section-size);
+  margin: 0;
+}
+.subNote {
+  font-size: var(--detail-size);
+  margin: var(--section-gap) 0;
+}
+.subTabs {
+  display: grid;
+  gap: 6px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-bottom: var(--section-gap);
+}
+.frame .content .subTabs button {
+  line-height: 1.15;
+  min-height: var(--small-control);
+  padding-block: 0;
+  padding-inline: 4px;
+  white-space: normal;
+}
+.frame .content .subTabs button[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  border-color: var(--brand-primary);
+  font-weight: 600;
+}
+.subWho {
+  margin-bottom: var(--section-gap);
+  width: 100%;
+}
+.subPage .procCards li > div > small {
+  flex: 1 1 200px;
+}
+@media (min-width: 768px) {
+  .subTabs {
+    grid-auto-columns: max-content;
+  }
+  .frame .content .subTabs button {
+    padding-inline: 12px;
+  }
+  .frame .content .subWho {
+    max-width: 380px;
+  }
+}

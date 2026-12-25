@@ -63,8 +63,13 @@ function headOf(r, day) {
     orderedOn = cell(r.orderedOn),
     closed = /^closed$/i.test(cell(r.status)),
     days = Object.fromEntries(
-      ["lastBillOn", "endsOn", "retentionDueOn", "advancePaidOn", "guaranteeTo"]
-        .map((k) => [k, cell(r[k]) || null]),
+      [
+        "lastBillOn",
+        "endsOn",
+        "retentionDueOn",
+        "advancePaidOn",
+        "guaranteeTo",
+      ].map((k) => [k, cell(r[k]) || null]),
     ),
     paid = Object.fromEntries(
       ["retentionHeld", "securityHeld", "advancePaid", "advanceRecovered"].map(

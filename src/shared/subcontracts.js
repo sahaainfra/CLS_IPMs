@@ -141,11 +141,7 @@ export const subOptions = [
     "Price variation lines on work orders with the clause",
     false,
   ],
-  [
-    "ctr.opt.safety_penalty",
-    "Safety penalties taken from the bill",
-    true,
-  ],
+  ["ctr.opt.safety_penalty", "Safety penalties taken from the bill", true],
   [
     "ctr.opt.labour_compliance",
     "Labour on site, PF and ESI proofs checked before payment",
@@ -171,18 +167,20 @@ export const subOptions = [
     "Retention released early against a bank guarantee",
     false,
   ],
-  [
-    "ctr.opt.hindrance_days",
-    "Hindrance days beside the time gone",
-    true,
-  ],
+  ["ctr.opt.hindrance_days", "Hindrance days beside the time gone", true],
 ].map(([key, label, standard]) => ({ key, label, standard }));
 // The settings and their first values. Finance changes a value on the page; the
 // tax adviser confirms it before the first bill. Per cent in basis points.
 export const subSettings = [
   ["ctr.tax.tds_section", "TDS section", "SECTION", "194C", true],
   // The law's higher rate is not assumed: Finance enters it.
-  ["ctr.tax.tds_no_pan", "TDS rate when the PAN is not seen", "PERCENT", null, true],
+  [
+    "ctr.tax.tds_no_pan",
+    "TDS rate when the PAN is not seen",
+    "PERCENT",
+    null,
+    true,
+  ],
   ["ctr.tax.gst_rate_bp", "GST on works contracts", "PERCENT", 1800, true],
   ["ctr.tax.gst_reverse_charge", "GST by reverse charge", "SWITCH", 0, true],
   [
@@ -195,16 +193,21 @@ export const subSettings = [
   ["ctr.tax.gst_on_recoveries", "GST on recoveries", "SWITCH", 0, true],
   ["ctr.cess_pct", "Labour cess taken from a bill", "PERCENT", 100, true],
   ["ctr.retention_pct", "Retention", "PERCENT", 500],
-  ["ctr.advance_recovery_pct", "Advance recovery from each bill", "PERCENT", 1000],
   [
-    "ctr.measure_tolerance_pct",
-    "Measured above the work order",
+    "ctr.advance_recovery_pct",
+    "Advance recovery from each bill",
     "PERCENT",
-    0,
+    1000,
   ],
+  ["ctr.measure_tolerance_pct", "Measured above the work order", "PERCENT", 0],
   ["ctr.payment_days", "Days to pay after certification", "DAYS", 30],
   ["ctr.msme_days", "Days to pay an MSME subcontractor", "DAYS", 45],
-  ["ctr.jms.testcheck_pct", "Lines the Project Manager test-checks", "PERCENT", 1000],
+  [
+    "ctr.jms.testcheck_pct",
+    "Lines the Project Manager test-checks",
+    "PERCENT",
+    1000,
+  ],
   [
     "ctr.jms.testcheck_from",
     "Lines from this amount are always test-checked",
@@ -244,8 +247,10 @@ const limitWords = {
   "ctr.limits.recovery_pd": "Project Director approves a recovery from",
   "ctr.limits.retention_pd": "Project Director approves a release from",
 };
-for (const [key, standard] of new Map(
-  Object.values(approvalLimits).flatMap((steps) => Object.values(steps)),
+for (const [key, standard] of Object.entries(
+  Object.fromEntries(
+    Object.values(approvalLimits).flatMap((steps) => Object.values(steps)),
+  ),
 ))
   subSettings.push({
     key,
@@ -290,7 +295,10 @@ export const standardTaxLines = [
     note: "Only if the tax adviser says it applies",
   },
 ];
-export const taxKinds = { ADD: "Added to the bill", DEDUCT: "Taken from the bill" },
+export const taxKinds = {
+    ADD: "Added to the bill",
+    DEDUCT: "Taken from the bill",
+  },
   taxBases = {
     TAXABLE: "Taxable value",
     GROSS: "Gross",

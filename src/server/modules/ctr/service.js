@@ -95,8 +95,7 @@ export function chainContext(
   return {
     ...more,
     ...(amountPaise !== undefined && {
-      directorPaise:
-        belowCost || final ? Number.MAX_SAFE_INTEGER : amountPaise,
+      directorPaise: belowCost || final ? Number.MAX_SAFE_INTEGER : amountPaise,
     }),
     limits: Object.fromEntries(
       Object.entries(approvalLimits[docType] ?? {}).map(([step, [key]]) => [
