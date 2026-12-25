@@ -1,6 +1,11 @@
 import { access, approved } from "../rmc/operations.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
+import { replay } from "../../platform/http/idempotency.js";
+import { openingType } from "../../../shared/stores.js";
+import { openingResolver } from "./openingStock.js";
+import { invRoutes } from "./routes.js";
+import "./events.js";
 
 // Only posted issue lines appear here. The Stores entry workflow will own writes.
 export function plantIssues(g, plant, from, to) {
@@ -25,10 +30,44 @@ export function plantIssues(g, plant, from, to) {
     to,
   );
 }
+export const withInv = (deps) => ({
+  ...deps,
+  workflowResolvers: {
+    ...deps.workflowResolvers,
+    [openingType]: openingResolver(deps),
+  },
+});
 export const inv = {
   code: "inv",
   routePrefix: "/inv",
-  tables: ["inv_issues"],
+  // inv_issues holds the lines of the issue slips.
+  tables: [
+    "stores",
+    "bins",
+    "stock",
+    "stock_moves",
+    "opening_stock",
+    "opening_lines",
+    "lots",
+    "grns",
+    "grn_lines",
+    "requisitions",
+    "requisition_lines",
+    "reservations",
+    "issue_slips",
+    "issues",
+    "returns",
+    "return_lines",
+    "transfers",
+    "transfer_lines",
+    "counts",
+    "count_lines",
+    "adjustments",
+    "adjustment_lines",
+    "reorder_levels",
+    "gate_passes",
+    "gate_pass_lines",
+  ].map((t) => "inv_" + t),
   mount(api, deps) {
     api.get("/inv/issues", (req, res) => {
       const { projectId, plantId, from, to } = req.query;
@@ -38,6 +77,18 @@ export const inv = {
         .set("Cache-Control", "private, no-store")
         .json({ data: { rows: plantIssues(g, plant, from, to) } });
     });
+    for (const [method, path, , answer, created = 200] of invRoutes)
+      api[method](path, (req, res) => {
+        res.set("Cache-Control", "no-store");
+        // A read, and the check of a file, save nothing and need no key.
+        if (method === "get" || req.body?.dryRun === true)
+          return res.json({ data: answer(deps, req) });
+        const { status, body } = replay(deps, req, () => ({
+          status: created,
+          body: { data: answer(deps, req, req.get("Idempotency-Key")) },
+        }));
+        return res.status(status).json(body);
+      });
   },
 };
 

@@ -1,6 +1,7 @@
 import {planningPages} from "../../../shared/planning.js";
 import {financePages} from "../../../shared/financePages.js";
 import {procLabels} from "../../../shared/i18n/locales/te/proc.js";
+import {storesLabels} from "../../../shared/i18n/locales/te/stores.js";
 import {groupNotes} from "../../../shared/procurement.js";
 const groupNote=(title,lang)=>lang==="te"?procLabels[groupNotes[title]]:groupNotes[title];
 import {finLabels} from "../../../shared/i18n/locales/te/fin.js";
@@ -94,7 +95,7 @@ export function workspace(deps, actor, projectId) {
   if(actor.language==="te")for(const e of entries)e.name=({
     "/finance/setup":"ఫైనాన్స్ ఏర్పాటు",
     ...Object.fromEntries(financePages.map(p=>[p.path,finLabels[p.label]])), "/finance/accounts/account":"ఖాతా","/finance/setup-reports":finLabels["Finance set-up reports"],
-    "/proc":procLabels.Procurement,"/proc/purchase-plans":procLabels["Purchase plan"],"/proc/indents":procLabels.Indents,"/proc/vendors-by-category":procLabels["Approved vendors"],"/proc/rfqs":procLabels["Requests for quotation"],"/proc/comparisons":procLabels["Comparative statements"],"/proc/orders":procLabels.Orders,"/proc/follow-up":procLabels["Delivery follow-up"],"/proc/last-rates":procLabels["Last purchase rates"],"/proc/reports":procLabels["Procurement reports"],"/proc/opening-orders":procLabels["Orders placed before the ERP"],
+    "/inv/opening-stock":storesLabels["Stock before the ERP"],"/proc":procLabels.Procurement,"/proc/purchase-plans":procLabels["Purchase plan"],"/proc/indents":procLabels.Indents,"/proc/vendors-by-category":procLabels["Approved vendors"],"/proc/rfqs":procLabels["Requests for quotation"],"/proc/comparisons":procLabels["Comparative statements"],"/proc/orders":procLabels.Orders,"/proc/follow-up":procLabels["Delivery follow-up"],"/proc/last-rates":procLabels["Last purchase rates"],"/proc/reports":procLabels["Procurement reports"],"/proc/opening-orders":procLabels["Orders placed before the ERP"],
     "/plan/home":"ప్రణాళిక",
     "/plan/material-plan":planLabels["Material plan"],"/plan/photos":planLabels["Site photos"],"/plan/reports":planLabels["Planning reports"],
     ...Object.fromEntries(planningPages.map(([name,label])=>["/plan/"+name,planLabels[label]])),

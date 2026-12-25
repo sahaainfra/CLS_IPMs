@@ -493,7 +493,6 @@ const events = {
   "proc.pr.approved": "PR",
   "proc.po.approved": "PO",
   "site.wo.approved": "WO",
-  "inv.issue.posted": "ISSUE",
   "bill.vendor.posted": "OTHER",
   "fin.payment.posted": "OTHER",
   "inv.grn.posted": "OTHER",
@@ -608,6 +607,79 @@ function commitment(p, actor, deps, stage, name) {
     consumes: p.consumes || null,
   });
   raise(g);
+}
+// A receipt has brought the cost of the material. An issue or a transfer never
+// adds it again: it moves the cost only when it goes to another budget line.
+for (const name of ["inv.issue.posted", "inv.transfer.received"]) {
+  eventTypes.define(name, { module: "inv", fields: ["projectId", "docNo"] });
+  on(name, moveCost);
+}
+function moveCost(p, actor, deps) {
+  const { eventId, docNo, item = null, amountPaise, quantityMilli } = p,
+    s = store(deps, actor),
+    place = (x) => ({
+      projectId: x.projectId ?? p.projectId,
+      wbsCode: x.wbsCode,
+      costCode: x.costCode,
+      budgetLine: x.budgetLine ?? null,
+    }),
+    to = place(p.to ?? p),
+    from = p.from ? place(p.from) : to;
+  check(
+    valid(p.projectId) &&
+      p.projectId !== "all" &&
+      can(actor, "ui.home.view", { projectId: p.projectId }),
+    403,
+    "Project denied",
+  );
+  check(
+    [eventId, docNo].every(valid) &&
+      number(amountPaise) &&
+      number(quantityMilli) &&
+      [to, from].every((x) => valid(x.wbsCode) && valid(x.costCode)),
+    422,
+    "Check cost event",
+  );
+  const same = ["projectId", "wbsCode", "costCode"].every(
+    (k) => to[k] === from[k],
+  );
+  if (same) return;
+  for (const [x, sign, side] of [
+    [from, -1, ":out"],
+    [to, 1, ":in"],
+  ]) {
+    const prior = s.one(
+      "SELECT * FROM bud_cost_entries WHERE company_id=? AND event_id=?",
+      s.c,
+      eventId + side,
+    );
+    if (prior) {
+      check(
+        prior.amount_paise === sign * amountPaise &&
+          prior.wbs_code === x.wbsCode,
+        409,
+        "Event changed",
+      );
+      continue;
+    }
+    const g = { s, actor, deps, projectId: x.projectId };
+    s.save("bud_cost_entries", {
+      project_id: x.projectId,
+      wbs_code: x.wbsCode,
+      cost_code: x.costCode,
+      cost_head: availability(g, { ...x, item }).head || p.costHead || null,
+      item,
+      vendor: null,
+      doc_no: docNo,
+      line_ref: x.budgetLine,
+      quantity_milli: sign * quantityMilli,
+      amount_paise: sign * amountPaise,
+      kind: "ACTUAL",
+      event_id: eventId + side,
+      consumes: null,
+    });
+    raise(g);
+  }
 }
 // An approved order took an indent, or part of it: that much of the indent's
 // commitment ends, so the ledger never counts both.

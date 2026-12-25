@@ -25,11 +25,19 @@ const groups = {
   "proc.rfq.create": "RFQ",
   "proc.cs.create": "CS",
   "proc.order.create": "PO HO SO OPN PPL",
-  "inv.receipt.create": "GRN GR MIN",
+  "inv.receipt.create": "GR MIN",
+  "inv.grn.create": "GRN",
+  "inv.req.create": "SRQ",
+  "inv.issue.create": "ISS",
+  "inv.return.create": "MRT",
+  "inv.transfer.create": "STO",
+  "inv.gatepass.create": "GP",
+  "inv.count.create": "OPS CNT ADJ VRD",
+  "inv.recon.create": "MRC",
   "fin.invoice.create": "INV BILL",
   "fin.change.create": "FMC",
 };
-const starts = { MR: 198, RFQ: 31, CS: 16, PO: 398, HO: 21, SO: 9, PPL: 5, WP:98, DL:9, BUD: 7, BCR: 4, EST: 12, "item:CEM": 20, "machine:EXC": 4 };
+const starts = { SRQ: 14, MR: 198, RFQ: 31, CS: 16, PO: 398, HO: 21, SO: 9, PPL: 5, WP:98, DL:9, BUD: 7, BCR: 4, EST: 12, "item:CEM": 20, "machine:EXC": 4 };
 export const numberSeries = Object.entries(groups).flatMap(
   ([createPermission, keys]) =>
     keys.split(" ").map((series) => ({
@@ -49,6 +57,7 @@ export function seedNumbering(db, config) {
     DPR: "plan.schedule.create",
     MR: "proc.request.create",
     RFQ: "proc.request.create",
+    GRN: "inv.receipt.create",
   };
   for (const row of numberSeries)
     ensureSeries(db, {

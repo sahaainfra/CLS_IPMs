@@ -129,9 +129,9 @@ export function workflow(deps) {
         decision: step.decision ?? "approve",
       };
       if (!applies(step, context)) return { ...base, state: "SKIPPED", reason };
-      if((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_")||d.doc_type.startsWith("PROC_")||d.doc_type==="FMC_CHANGE")&&!event){
+      if((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_")||/^(PROC|INV)_/.test(d.doc_type)||d.doc_type==="FMC_CHANGE")&&!event){
         base.names=repo.candidates(d,{role,seq},now()).filter(u=>!inherited.some(h=>h.userId===u.id)).map(u=>u.name);
-        if(step.when?.field==="amount"&&!d.doc_type.startsWith("PROC_"))base.reason="₹50 crore or more";
+        if(step.when?.field==="amount"&&!/^(PROC|INV)_/.test(d.doc_type))base.reason="₹50 crore or more";
       }
       if (event)
         return {

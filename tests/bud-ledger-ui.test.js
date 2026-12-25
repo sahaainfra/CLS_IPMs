@@ -15,7 +15,12 @@ test("Cost events consume commitments once and alert the manager", async () => {
   assert.match(waitingLine, /Step 15/);
   const get = await login("ramesh.p"),
     a = actor("ramesh.p");
-  assert.equal(db.prepare("SELECT enabled FROM core_feature_flags WHERE flag=?").get("ff.bud.pack69").enabled,0);
+  assert.equal(
+    db
+      .prepare("SELECT enabled FROM core_feature_flags WHERE flag=?")
+      .get("ff.bud.pack69").enabled,
+    0,
+  );
   db.exec("UPDATE core_feature_flags SET enabled=1 WHERE flag='ff.bud.pack69'");
   const p = {
     projectId: "LVR-A",
@@ -44,7 +49,45 @@ test("Cost events consume commitments once and alert the manager", async () => {
   );
   assert.equal(left.committed, before + 6000);
   assert.equal(left.actual, 4000);
-  emit(deps, a, "inv.issue.posted", {
+  // An issue takes what the receipt brought to cost. It adds nothing.
+  const issue = {
+    ...p,
+    amountPaise: 3000,
+    quantityMilli: 100,
+    eventId: "issue",
+    docNo: "ISS",
+  };
+  emit(deps, a, "inv.issue.posted", issue);
+  const tmt = "bud/availability?projectId=LVR-A&wbsCode=";
+  assert.deepEqual(await get(tmt + "LVR-A.04.002"), left);
+  // Taken to another place of the work, it moves the cost there.
+  const other = await get(tmt + "LVR-A.05.007"),
+    away = {
+      ...issue,
+      wbsCode: "LVR-A.05.007",
+      from: { wbsCode: p.wbsCode, costCode: p.costCode },
+      eventId: "away",
+    };
+  emit(deps, a, "inv.issue.posted", away);
+  emit(deps, a, "inv.issue.posted", away);
+  assert.equal((await get(tmt + "LVR-A.04.002")).actual, left.actual - 3000);
+  assert.equal((await get(tmt + "LVR-A.05.007")).actual, other.actual + 3000);
+  // Between projects the cost leaves one and comes to the other.
+  const pier = "bud/availability?projectId=NH44-B&wbsCode=NH44-B.04.005",
+    venkat = await login("venkat.s"),
+    far = await venkat(pier);
+  emit(deps, actor("venkat.s"), "inv.transfer.received", {
+    ...issue,
+    projectId: "NH44-B",
+    eventId: "far",
+    docNo: "STO",
+    amountPaise: 500,
+    from: { projectId: p.projectId, wbsCode: p.wbsCode, costCode: p.costCode },
+    to: { wbsCode: "NH44-B.04.005", costCode: p.costCode },
+  });
+  assert.equal((await get(tmt + "LVR-A.04.002")).actual, left.actual - 3500);
+  assert.equal((await venkat(pier)).actual, far.actual + 500);
+  emit(deps, a, "plant.cost.posted", {
     ...p,
     costCode: "EXTRA",
     eventId: "extra",

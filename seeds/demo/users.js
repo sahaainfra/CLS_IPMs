@@ -6,20 +6,26 @@ export const procurementPeople = [
   ["Sunil T", "PROCIC", "A"],
   ["Anand K", "PROCIC", "B"],
 ];
+// The storekeepers join with the Stores step.
+export const storesPeople = [
+  ["Naresh P", "SK", "A"],
+  ["Yadagiri M", "SK", "B"],
+];
 export function seedUsers(db, config) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
-  [...assignments, ...procurementPeople].forEach(([name, role, scope], i) =>
-    provision(db, {
-      company: "CLS",
-      name,
-      role,
-      login: name.toLowerCase().replace(" ", "."),
-      mobile: String(i + 1).padStart(10, "0"),
-      projects: [...scope].map(
-        (x) => ({ A: "LVR-A", B: "NH44-B", C: null })[x],
-      ),
-      password: config.password,
-    }),
+  [...assignments, ...procurementPeople, ...storesPeople].forEach(
+    ([name, role, scope], i) =>
+      provision(db, {
+        company: "CLS",
+        name,
+        role,
+        login: name.toLowerCase().replace(" ", "."),
+        mobile: String(i + 1).padStart(10, "0"),
+        projects: [...scope].map(
+          (x) => ({ A: "LVR-A", B: "NH44-B", C: null })[x],
+        ),
+        password: config.password,
+      }),
   );
 }
