@@ -1,5 +1,5 @@
 import { classFor, activateMaster } from "./master.js";
-import { saveReceipt, deliveries } from "./diesel.js";
+import { saveReceipt, deliveries, matchStoreIssue } from "./diesel.js";
 import {
   meterPhotos,
   machineUnits,
@@ -446,6 +446,8 @@ export function entryResolver(deps, log = false) {
           "Use equipment log verification",
         );
       validate(s, r);
+      if (d.status === "APPROVED" && r.kind === "fuel-issue")
+        matchStoreIssue(s, r.project_id, r.id);
       if (d.status === "APPROVED" && r.kind === "equipment")
         s.save(
           "plant_machines",

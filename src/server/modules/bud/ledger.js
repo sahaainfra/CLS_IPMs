@@ -648,11 +648,21 @@ function commitment(p, actor, deps, stage, name) {
 }
 // A receipt has brought the cost of the material. An issue or a transfer never
 // adds it again: it moves the cost only when it goes to another budget line.
-for (const name of ["inv.issue.posted", "inv.transfer.received"]) {
+for (const name of [
+  "inv.issue.posted",
+  "inv.return.posted",
+  "inv.transfer.received",
+]) {
   eventTypes.define(name, { module: "inv", fields: ["projectId", "docNo"] });
   on(name, moveCost);
 }
 function moveCost(p, actor, deps) {
+  // A slip of several lines names each cost that moves. Most move none.
+  if (Array.isArray(p.moves)) {
+    for (const m of p.moves)
+      moveCost({ projectId: p.projectId, docNo: p.docNo, ...m }, actor, deps);
+    return;
+  }
   const { eventId, docNo, item = null, amountPaise, quantityMilli } = p,
     s = store(deps, actor),
     place = (x) => ({

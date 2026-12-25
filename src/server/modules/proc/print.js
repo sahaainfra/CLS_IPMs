@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { longDay, printPaper } from "../core/documentFormats.js";
+import { longDay, longTime, printPaper } from "../core/documentFormats.js";
 import { changedWords, signatures } from "../core/signatures.js";
 import { reports } from "../core/reports.js";
 import { today } from "../updates/store.js";
@@ -94,4 +94,4 @@ export async function paper(
     ...rest,
   });
 }
-export { longDay };
+export { longDay, longTime };

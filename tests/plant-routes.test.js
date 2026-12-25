@@ -772,12 +772,14 @@ test("Certified running and idle, tank discrepancy, captured dip and Stores line
       tank.differenceMilli,
       tank.differencePercent,
     ],
-    [2100000, 85200, 2014800, 2012800, -2000, -0.1],
+    [2280000, 265200, 2014800, 2012800, -2000, -0.1],
   );
   const match = async () =>
-      (await supervisor(path + "matching" + query)).rows[0],
+      (await supervisor(path + "matching" + query)).rows.find(
+        (r) => r.slip === "NH-20",
+      ),
     receipt = await match();
-  assert.equal(receipt.reason, "Stores comes in Step 16");
+  assert.equal(receipt.reason, "No store issue with this slip number");
   db.exec("SAVEPOINT diesel");
   try {
     const body = {

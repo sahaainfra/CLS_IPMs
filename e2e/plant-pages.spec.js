@@ -337,7 +337,10 @@ everySize(
     const ex = root.locator(".plantMetric").filter({ hasText: "EX-4" }).first();
     await expect(ex).toContainText("14.2 L/h · Limit 12");
     await expect(ex).toContainText("Over limit");
-    await expect(root.getByText(/Stores comes in Step 16/)).toBeVisible();
+    // The store side of the diesel of 17 Dec.
+    await expect(
+      root.locator(".plantMetric").filter({ hasText: "ISS-0066" }),
+    ).toContainText("180 L · Yadagiri M");
     await checkPage(page, w, "diesel", "082");
     await ex.getByRole("button").click();
     await expect(
@@ -414,7 +417,7 @@ everySize("Machinery report library", async (page, w) => {
   const root = page.locator(".machineryReports");
   await page.goto("/#/plant/reports?project=NH44-B");
   await expect(root.locator(".reportGroup button")).toHaveCount(19);
-  await expect(root.locator(".reportStats")).toContainText("85.2");
+  await expect(root.locator(".reportStats")).toContainText("265.2");
   await checkPage(page, w, "reports", "085");
   await root.getByRole("button", { name: /Monthly hours by machine/ }).click();
   await expect(root.locator(".reportResult")).toContainText("PR-2");

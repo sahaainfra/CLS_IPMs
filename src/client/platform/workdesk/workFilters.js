@@ -1,4 +1,9 @@
-import { grnChips, reqChips } from "../../../shared/stores.js";
+import {
+  grnChips,
+  issueKinds,
+  reqChips,
+  returnChips,
+} from "../../../shared/stores.js";
 export const chips = ["All", "Late", "Waiting", "Done"];
 // Chips of the finance set-up, Procurement and Stores, beside the usual ones.
 const more = [
@@ -10,6 +15,8 @@ const more = [
   "In transit",
   ...grnChips,
   ...reqChips,
+  ...Object.values(issueKinds),
+  ...returnChips,
 ];
 export const allowed = (entry, access) =>
   (!entry.permission || access.includes(entry.permission)) &&

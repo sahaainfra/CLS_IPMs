@@ -4,11 +4,21 @@ import { withBudget } from "../../src/server/modules/bud/service.js";
 import { repository } from "../../src/server/modules/core/numbering/repository.js";
 import { withInv } from "../../src/server/modules/inv/index.js";
 import {
+  acknowledgeIssue,
+  createIssue,
+} from "../../src/server/modules/inv/issues.js";
+import {
   allocate,
   createRequisition,
 } from "../../src/server/modules/inv/requisitions.js";
+import { writeEntry } from "../../src/server/modules/plant/entries.js";
+import { withPlant } from "../../src/server/modules/plant/index.js";
 import { withProc } from "../../src/server/modules/proc/index.js";
-import { atomic, store } from "../../src/server/modules/updates/store.js";
+import {
+  atomic,
+  offset,
+  store,
+} from "../../src/server/modules/updates/store.js";
 import { reqType } from "../../src/shared/stores.js";
 // What the sites asked for and took. Every quantity and date is invented demo
 // data.
@@ -18,7 +28,7 @@ const tmt = "TMT Fe550D · Reinforcement";
 function desk(db, config) {
   let at = "2026-12-01T05:00:00Z";
   const deps = withBudget(
-      withProc(withInv({ db, config, clock: () => Date.parse(at) })),
+      withProc(withInv(withPlant({ db, config, clock: () => Date.parse(at) }))),
     ),
     s = store(deps, { companyId: "CLS" }),
     person = (login) => s.person("CLS:" + login),
@@ -65,6 +75,242 @@ function desk(db, config) {
         name,
       ).id,
   };
+}
+// What left the stores until 17 Dec 2026. The first slips are steel of two
+// slabs, then one slip a day for each batching plant, the steel of a pier and
+// the diesel of the machines. The numbers belong to the kinds, so each slip is
+// made with its own number and all of them in the order of their days.
+const cementOf = { "LVR-A": "Cement OPC 53 grade", "NH44-B": "Bulk cement" },
+  plantWork = { "LVR-A": "LVR-A.01", "NH44-B": "NH44-B.01" },
+  days = Array.from({ length: 17 }, (_, i) => i),
+  onDay = (i) => offset("2026-12-01", i);
+// Litres of each fill and the days it was given. The meter runs on evenly.
+const fills = [
+  ["EX-4", 195000, [0, 1, 3, 4, 6, 7, 9, 10, 13, 14], 2180000, 9000],
+  ["EX-4", 180000, [16], 2276000, 0],
+  ["TP-08", 200000, [1, 4, 7, 9, 11, 15], 48210000, 310000],
+  ["EQ-05", 195000, [0, 3, 6, 9, 12, 15], 61400000, 280000],
+  ["EQ-15", 270000, [1, 4, 6, 9, 12, 14], 3120000, 40000],
+];
+function slips() {
+  const steel = [
+    [1, 1, "LVR-A", "LVR-MS", "LVR-A.04.002", 14400, "Slab 12 Tower B", 1],
+    [2, 2, "LVR-A", "LVR-MS", "LVR-A.04.002", 12400, "Slab 13 Tower B", 2],
+    [20, 8, "NH44-B", "NH44-MS", "NH44-B.02", 9400, "Pier P6 shaft", 3],
+  ].map(
+    ([number, i, projectId, code, wbsCode, quantityMilli, purpose, req]) => ({
+      number,
+      day: onDay(i),
+      projectId,
+      steel: { code, wbsCode, quantityMilli, purpose, req },
+    }),
+  );
+  const last = (i, each, rest) => (i === 16 ? rest : each);
+  const plant = days.flatMap((i) => [
+    {
+      number: 3 + i,
+      day: onDay(i),
+      projectId: "LVR-A",
+      plant: [
+        ["LVR-MS", "Cement OPC 53 grade", last(i, 18700, 18800)],
+        ["LVR-YD", "20 mm aggregate", last(i, 32000, 36000)],
+        ["LVR-YD", "M-sand", last(i, 10300, 11200)],
+      ],
+    },
+    {
+      number: 21 + i,
+      day: onDay(i),
+      projectId: "NH44-B",
+      plant: [["NH44-MS", cementOf["NH44-B"], last(i, 8700, 8800)]],
+    },
+  ]);
+  const diesel = fills
+    .flatMap(([tag, litres, on, meter, step]) =>
+      on.map((i, k) => ({
+        day: onDay(i),
+        projectId: "NH44-B",
+        fuel: { tag, litres, meter: meter + k * step },
+      })),
+    )
+    .sort((a, b) => a.day.localeCompare(b.day))
+    .map((r, i) => ({ number: 38 + i, ...r }));
+  return [...steel, ...plant, ...diesel].sort(
+    (a, b) => a.day.localeCompare(b.day) || a.number - b.number,
+  );
+}
+// Makes the slips up to a day. The receipts of the demo call it between their
+// loads, so that the item card reads in the order of the days.
+export function seedIssueRows(
+  db,
+  config = loadConfig(process.env),
+  upTo = "2026-12-17",
+) {
+  if (!config.demo || !["development", "test"].includes(config.mode))
+    throw Error("Demo seeding disabled");
+  return atomic(db, () => {
+    const d = desk(db, config),
+      { deps, s, person, setTime } = d,
+      count = () => s.one("SELECT total_changes() n").n,
+      before = count(),
+      keeper = { "LVR-A": "naresh.p", "NH44-B": "yadagiri.m" };
+    for (const slip of slips()) {
+      const { number, day, projectId } = slip,
+        reference = "ISS-" + String(number).padStart(4, "0"),
+        key = "demo-" + reference,
+        who = person(keeper[projectId]);
+      if (day > upTo || has(s, "inv_issue_slips", reference)) continue;
+      const body = slip.steel
+        ? allocatedSteel(d, slip, who)
+        : slip.plant
+          ? {
+              kind: "PLANT",
+              storeId: d.storeId(slip.plant[0][0]),
+              plantId: "CLS:" + projectId + ":rmc:plants",
+              lines: slip.plant.map(([code, name, quantityMilli]) => ({
+                storeId: d.storeId(code),
+                itemId: d.itemId(projectId, name),
+                wbsCode: plantWork[projectId],
+                quantityMilli,
+              })),
+            }
+          : {
+              kind: "MACHINE",
+              storeId: d.storeId("NH44-FT1"),
+              machineId: "CLS:NH44-B:machine:" + slip.fuel.tag,
+              issuedTo: "CLS:srinu.m",
+              meterMilli: slip.fuel.meter,
+              operator: "Operator of " + slip.fuel.tag,
+              lines: [
+                {
+                  itemId: d.itemId(projectId, "HSD diesel"),
+                  quantityMilli: slip.fuel.litres,
+                },
+              ],
+            };
+      // The stock before the ERP was approved at 2.30 pm of the first day.
+      const hour = day === "2026-12-01" ? "T10" : "T04";
+      setTime(day + hour + ":30:00Z");
+      d.number("ISS", number);
+      const made = createIssue(deps, who, body, key);
+      setTime(day + hour + ":55:00Z");
+      const { issued_to } = s.find("inv_issue_slips", made.id);
+      acknowledgeIssue(deps, s.person(issued_to), made.id, {}, key + "-ack");
+    }
+    // The next slip follows the last one of the demo.
+    if (count() > before)
+      d.number("ISS", 38 + fills.flatMap((f) => f[2]).length);
+    if (upTo === "2026-12-17") fuelEntry(d);
+    return count() - before;
+  });
+}
+// The requisition that a steel slip meets. The slabs asked for theirs in
+// November, before the stock was in the ERP; the plan of December is not theirs.
+function allocatedSteel(d, slip, keeper) {
+  const { deps, s, person, setTime } = d,
+    { code, wbsCode, quantityMilli, purpose, req } = slip.steel,
+    reference = "SRQ-" + String(req).padStart(4, "0"),
+    maker = slip.projectId === "LVR-A" ? "kiran.j" : "gopal.k",
+    pm = slip.projectId === "LVR-A" ? "ramesh.p" : "venkat.s";
+  const asked = req < 3 ? "2026-11-29" : offset(slip.day, -1),
+    before = (time) => asked + "T" + time + ":00Z";
+  setTime(before("05:00"));
+  d.number("SRQ", req);
+  const { id } = createRequisition(
+    deps,
+    person(maker),
+    {
+      projectId: slip.projectId,
+      storeId: d.storeId(code),
+      needBy: req < 3 ? "2026-11-30" : slip.day,
+      purpose,
+      lines: [
+        { wbsCode, itemId: d.itemId(slip.projectId, tmt), quantityMilli },
+      ],
+    },
+    "demo-" + reference,
+  );
+  const now = () => s.find("inv_requisitions", id);
+  if (now().state === "SUBMITTED") {
+    const doc = { id, reference };
+    d.decide(
+      reqType,
+      doc,
+      slip.projectId === "LVR-A" ? "naresh.p" : "yadagiri.m",
+      before("07:00"),
+    );
+    if (now().state === "SUBMITTED")
+      d.decide(reqType, doc, pm, before("09:00"));
+  }
+  setTime(slip.day + "T03:30:00Z");
+  const line = s.one(
+    "SELECT id FROM inv_requisition_lines WHERE company_id=? AND requisition_id=?",
+    s.c,
+    id,
+  );
+  allocate(deps, keeper, id, {
+    lines: [{ lineId: line.id, quantityMilli }],
+  });
+  return {
+    kind: "WBS",
+    storeId: d.storeId(code),
+    lines: [{ requisitionLineId: line.id, quantityMilli }],
+  };
+}
+// The machine side of the diesel of 17 Dec: the supervisor's entry names the
+// slip of the store.
+function fuelEntry(d) {
+  const { deps, s, person, setTime } = d,
+    slip = s.one(
+      "SELECT reference FROM inv_issue_slips WHERE company_id=? AND machine_id='CLS:NH44-B:machine:EX-4' AND day='2026-12-17' AND deleted_at IS NULL",
+      s.c,
+    )?.reference;
+  if (
+    !slip ||
+    s.one(
+      "SELECT 1 FROM plant_fuel_receipts WHERE company_id=? AND slip=?",
+      s.c,
+      slip,
+    )
+  )
+    return;
+  const maker = person("srinu.m"),
+    storeId = s.one(
+      "SELECT site_store_id AS id FROM inv_stores WHERE company_id=? AND code='NH44-FT1'",
+      s.c,
+    ).id;
+  const add = (kind, day, fields) => {
+    setTime(day + "T08:00:00Z");
+    const key = "demo-" + kind + "-" + day,
+      row = writeEntry(
+        deps,
+        maker,
+        kind,
+        { projectId: "NH44-B", storeId, day, ...fields },
+        "create",
+      );
+    writeEntry(
+      deps,
+      maker,
+      kind,
+      { projectId: "NH44-B", ...row },
+      "submit",
+      key,
+    );
+    for (const login of ["venkat.s", "mahesh.r"])
+      d.decide(
+        "PLANT_ENTRY",
+        { id: row.id, reference: key },
+        login,
+        day + "T10:00:00Z",
+      );
+  };
+  add("fuel-dip", "2026-12-16", { litres: "2280", note: "Evening dip" });
+  add("fuel-issue", "2026-12-17", {
+    machineId: "CLS:NH44-B:machine:EX-4",
+    slip,
+    litres: "180",
+    note: "Pier excavation",
+  });
 }
 const has = (s, table, reference) =>
   s.one(

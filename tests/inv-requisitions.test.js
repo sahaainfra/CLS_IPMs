@@ -4,6 +4,7 @@ import { login, db, actor } from "./helpers/catchup.js";
 import {
   all,
   bridge,
+  bring,
   decide,
   inside,
   itemRow,
@@ -16,7 +17,6 @@ import {
   refuses,
   row,
   storeId,
-  use,
   vendorId,
 } from "./helpers/receipts.js";
 import {
@@ -165,20 +165,20 @@ test("the four words of the budget at ALLOC count what the work has, not what wa
     // Every tonne of the line is ordered, so buying more is stopped.
     assert.equal(asked("PR").blocked, true);
     assert.equal(asked("ALLOC").blocked, false);
-    assert.equal(words(2128380), "Within budget · Rev 0");
+    assert.equal(words(2101580), "Within budget · Rev 0");
     assert.match(
-      words(2128381),
-      /^Over budget: blocked · 2128\.380 MT left in Rev 0/,
+      words(2101581),
+      /^Over budget: blocked · 2101\.580 MT left in Rev 0/,
     );
     moreSteel();
     assert.match(
-      words(2128381),
+      words(2101581),
       /^Waiting for a revision · Allowed once Rev 1 is approved \(waiting with/,
     );
     assert.match(words(2300000), /^Over budget: blocked/);
     // What was issued counts at both stages of the store.
     const before = asked("ISSUE").quantityLeft;
-    assert.equal(before, 2140000);
+    assert.equal(before, 2113200);
   });
   inside(() =>
     assert.match(
@@ -288,6 +288,7 @@ test("a stopped line is never approved or allocated", () => {
 });
 test("only free stock is kept aside: not reserved, not on hold", () => {
   inside(() => {
+    bring(now, "LVR-MS", steel, 26800, 6695000);
     const r = agreed(40000),
       free = () => facts(r.id).lines[0].stock;
     assert.deepEqual(
@@ -348,8 +349,6 @@ test("only free stock is kept aside: not reserved, not on hold", () => {
 });
 test("a part without stock names what covers it; the rest can be asked for", () => {
   inside(() => {
-    // The 26.800 MT that ERP-053 issues to slab 11.
-    use(now, "LVR-MS", steel, 26800, slabs);
     const { id, lines } = facts("SRQ-0014");
     assert.deepEqual(
       [lines[0].stock.freeMilli, lines[0].shortMilli, lines[0].missingMilli],
@@ -498,13 +497,13 @@ test("the routes: allowed, not allowed, other project, and one copy of a second 
   const list = await site("inv/requisitions?projectId=LVR-A");
   assert.deepEqual(
     list.rows.map((r) => r.reference),
-    ["SRQ-0014"],
+    ["SRQ-0014", "SRQ-0002", "SRQ-0001"],
   );
-  assert.deepEqual(list.counts, { "Partly allocated": 1 });
+  assert.deepEqual(list.counts, { "Partly allocated": 1, Done: 2 });
   assert.deepEqual((await site("inv/requisitions?status=Done")).page, {
     page: 1,
     size: 50,
-    total: 0,
+    total: 2,
   });
   await site("inv/requisitions?status=Lost", "GET", undefined, 422);
   await site("inv/requisitions?size=500", "GET", undefined, 422);
@@ -575,8 +574,9 @@ test("the routes: allowed, not allowed, other project, and one copy of a second 
     again = await site("inv/requisitions", "POST", body, 201, "press-1");
   assert.equal(again.id, made.id);
   const stockPath = `inv/requisitions/stock?projectId=LVR-A&storeId=${place.id}&itemId=${encodeURIComponent(found.id)}&wbsCode=${slabs}&quantityMilli=1000`;
-  assert.equal((await site(stockPath)).stock.stockMilli, 38420);
+  assert.equal((await site(stockPath)).stock.stockMilli, 11620);
   await other(stockPath, "GET", undefined, 403);
+  bring(now, "LVR-MS", steel, 1000, 6695000);
   const [line] = made.lines,
     path = "inv/requisitions/" + made.id,
     lines = [{ lineId: line.id, quantityMilli: 1000 }];

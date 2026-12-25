@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { reqType, requisitionsPath } from "../../../shared/stores";
+import { issuesPath, reqType, requisitionsPath } from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
@@ -32,6 +32,19 @@ export function Requisition({ actor, route, go, scope, hasPath, t }) {
     refresh((n) => n + 1);
   };
   const buttons = [
+    data.canIssue && (
+      <button
+        key="issue"
+        className="primary"
+        onClick={() =>
+          go(issuesPath, "All", "", data.project, {
+            q: "new~" + data.reference,
+          })
+        }
+      >
+        {t("Issue")}
+      </button>
+    ),
     data.canAllocate && (
       <button
         key="allocate"

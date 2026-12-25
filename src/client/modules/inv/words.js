@@ -26,6 +26,17 @@ const patterns = [
     "$1: $2 మాత్రమే ఖాళీగా ఉంది. స్టాక్ $3, ఆపినది $4, కేటాయించినది $5",
   ],
   [/^(.+): only (.+) is left to allocate$/, "$1: ఇంకా $2 మాత్రమే కేటాయించాలి"],
+  [/^Waiting for acknowledgement (\d+) hours?$/, "అందినట్టు ఒప్పుకోవాలి: $1 గంటలు"],
+  [/^Overdue (\d+) days?$/, "$1 రోజులు ఆలస్యం"],
+  [/^(.+): only (.+) can come back$/, "$1: $2 మాత్రమే తిరిగి రావచ్చు"],
+  [/^(.+): only (.+) is allocated on (.+)$/, "$1: $3లో $2 మాత్రమే కేటాయించారు"],
+  [
+    /^(.+) from week (\d+) is past (\d+) days: ask Quality to test or write it off$/,
+    "$2వ వారం $1కు $3 రోజులు దాటాయి: క్వాలిటీతో పరీక్ష చేయించండి లేదా రైట్ ఆఫ్ చేయండి",
+  ],
+  [/^The meter was at (.+) already$/, "మీటర్ ఇప్పటికే $1 దగ్గర ఉంది"],
+  [/^Enter the day it comes back: (.+)$/, "తిరిగి వచ్చే తేదీ రాయండి: $1"],
+  [/^(.+) · (.+), litres not compared$/, "$1 · $2, లీటర్లు పోల్చలేదు"],
   [/^(\d+) days old$/, "తయారై $1 రోజులు"],
   [
     /^Received\. PO awaited\. (.+) has been told\.$/,

@@ -86,7 +86,7 @@ test("the demo receipts: value, order, ledger and one posting each", () => {
     ["2026-12-12", "Received short 3.800 m³"],
   ]);
   assert.deepEqual(cost(), [14804571000, 80649000]);
-  assert.deepEqual(stock("LVR-YD", "20 mm aggregate"), [716200, 103849000]);
+  assert.deepEqual(stock("LVR-YD", "20 mm aggregate"), [168200, 24389000]);
   assert.deepEqual(
     all(
       "SELECT doc_no,amount_paise,state FROM core_posting_queue WHERE module='inv' ORDER BY doc_no",
@@ -125,17 +125,17 @@ test("no challan photo, no post; then one check, one stock, one event", () => {
     const pressed = key();
     const asked = postGrn(now, actor("naresh.p"), id, pressed);
     assert.equal(asked.label, "Waiting for the Site Engineer's check");
-    assert.deepEqual(stock("LVR-YD", "20 mm aggregate"), [716200, 103849000]);
+    assert.deepEqual(stock("LVR-YD", "20 mm aggregate"), [168200, 24389000]);
     refuses(() => check(now, "naresh.p", id), 403, /own receipt/);
     refuses(() => check(now, "ramesh.p", id), 403, /Site Engineer/);
     const done = check(now, "kiran.j", id);
     assert.equal(done.state, "POSTED");
-    assert.deepEqual(stock("LVR-YD", "20 mm aggregate"), [856200, 124149000]);
+    assert.deepEqual(stock("LVR-YD", "20 mm aggregate"), [308200, 44689000]);
     assert.deepEqual(cost(), [14804571000 - 20300000, 80649000 + 20300000]);
     assert.deepEqual(words()[2], ["2026-12-19", "Partly received"]);
     // The second press and a change after posting do nothing.
     postIt(now, "naresh.p", id);
-    assert.deepEqual(stock("LVR-YD", "20 mm aggregate"), [856200, 124149000]);
+    assert.deepEqual(stock("LVR-YD", "20 mm aggregate"), [308200, 44689000]);
     assert.equal(
       row(
         "SELECT count(*) n FROM wf_outbox WHERE event='inv.grn.posted' AND json_extract(payload,'$.docNo')='GRN-0003'",
@@ -167,7 +167,7 @@ test("exactly the tolerance posts; one thousandth more needs two approvals", () 
     assert.equal(facts(id).state, "SUBMITTED");
     decide(now, "rajesh.b", "INV_GRN_EXCEPTION", id);
     assert.equal(facts(id).state, "POSTED");
-    assert.deepEqual(stock("LVR-YD", "20 mm aggregate")[0], 716200 + 285601);
+    assert.deepEqual(stock("LVR-YD", "20 mm aggregate")[0], 168200 + 285601);
   });
   inside(() => {
     const { id } = against("2026-12-19", { deliveredMilli: 300000 });
@@ -176,7 +176,7 @@ test("exactly the tolerance posts; one thousandth more needs two approvals", () 
     check(now, "kiran.j", id);
     decide(now, "ramesh.p", "INV_GRN_EXCEPTION", id, "reject");
     assert.equal(facts(id).state, "REJECTED");
-    assert.deepEqual(stock("LVR-YD", "20 mm aggregate")[0], 716200);
+    assert.deepEqual(stock("LVR-YD", "20 mm aggregate")[0], 168200);
   });
 });
 test("short stays open on the order, rejected tells the bills", () => {

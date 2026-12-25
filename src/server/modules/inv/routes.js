@@ -3,13 +3,26 @@ import {
   grnLink,
   grnView,
   holdEdit,
+  issueCreate,
   ledgerView,
   openingRight,
   reqAllocate,
   reqCreate,
+  returnCreate,
   storesHome,
 } from "../../../shared/stores.js";
 import { importStock, listOpening } from "./openingStock.js";
+import { acknowledgeIssue, createIssue, handOver, newCode } from "./issues.js";
+import { issueCheck, issueStart, issueWorks } from "./issueForm.js";
+import { printIssue, printReturn } from "./issuePrint.js";
+import {
+  issueDocuments,
+  listReturns,
+  oneIssue,
+  oneReturn,
+  returnDocuments,
+} from "./issueRead.js";
+import { acknowledgeReturn, createReturn, newReturnCode } from "./returns.js";
 import { invHome } from "./home.js";
 import { listStores } from "./stores.js";
 import {
@@ -302,5 +315,111 @@ export const invRoutes = [
     (deps, req, key) =>
       askProcurement(deps, req.actor, req.params.id, req.params.lineId, key),
     201,
+  ],
+  [
+    "get",
+    "/inv/issues/start",
+    issueCreate,
+    (deps, req) => issueStart(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/issues/works",
+    issueCreate,
+    (deps, req) => issueWorks(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/issues/check",
+    issueCreate,
+    (deps, req) => issueCheck(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/inv/issues",
+    issueCreate,
+    (deps, req, key) => createIssue(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "get",
+    "/inv/issues/:id",
+    storesHome,
+    (deps, req) => oneIssue(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/inv/issues/:id/hand-over",
+    issueCreate,
+    (deps, req, key) => handOver(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "post",
+    "/inv/issues/:id/acknowledge",
+    storesHome,
+    (deps, req, key) =>
+      acknowledgeIssue(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "post",
+    "/inv/issues/:id/code",
+    issueCreate,
+    (deps, req) => newCode(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "get",
+    "/inv/issues/:id/documents",
+    storesHome,
+    (deps, req) => issueDocuments(deps, req.actor, req.params.id),
+  ],
+  [
+    "get",
+    "/inv/issues/:id/print",
+    storesHome,
+    (deps, req) => printIssue(deps, req.actor, req.params.id, req.query),
+  ],
+  [
+    "get",
+    "/inv/returns",
+    storesHome,
+    (deps, req) => listReturns(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/inv/returns",
+    returnCreate,
+    (deps, req, key) => createReturn(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "get",
+    "/inv/returns/:id",
+    storesHome,
+    (deps, req) => oneReturn(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/inv/returns/:id/acknowledge",
+    storesHome,
+    (deps, req, key) =>
+      acknowledgeReturn(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "post",
+    "/inv/returns/:id/code",
+    issueCreate,
+    (deps, req) => newReturnCode(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "get",
+    "/inv/returns/:id/documents",
+    storesHome,
+    (deps, req) => returnDocuments(deps, req.actor, req.params.id),
+  ],
+  [
+    "get",
+    "/inv/returns/:id/print",
+    storesHome,
+    (deps, req) => printReturn(deps, req.actor, req.params.id, req.query),
   ],
 ];

@@ -450,11 +450,11 @@ export function seedPayRows(db, config = loadConfig(process.env)) {
 import {seedReportRows} from "./pay-reports.js";
 import {seedProcRows} from "./proc.js";
 import {seedGrnRows,seedInvRows} from "./inv.js";
-import {seedReqRows} from "./inv-work.js";
+import {seedIssueRows,seedReqRows} from "./inv-work.js";
 import {seedMdmRows} from "./mdm.js";
 import {seedPlantRows} from "./plant.js";
 export {seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows};
-export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows,seedCoordination,seedProjSetupRows,seedProjBillingRows,seedProjectReports,seedBudRows,seedPlanRows,seedFinSetupRows,seedProcRows,seedInvRows,seedGrnRows,seedReqRows];
+export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows,seedCoordination,seedProjSetupRows,seedProjBillingRows,seedProjectReports,seedBudRows,seedPlanRows,seedFinSetupRows,seedProcRows,seedInvRows,seedGrnRows,seedIssueRows,seedReqRows];
 export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false,skipProcurement=false) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");
