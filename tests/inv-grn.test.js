@@ -85,7 +85,7 @@ test("the demo receipts: value, order, ledger and one posting each", () => {
     ["2026-12-05", "Received"],
     ["2026-12-12", "Received short 3.800 m³"],
   ]);
-  assert.deepEqual(cost(), [14804571000, 80649000]);
+  assert.deepEqual(cost(), [15332301000, 80649000]);
   assert.deepEqual(stock("LVR-YD", "20 mm aggregate"), [168200, 24389000]);
   assert.deepEqual(
     all(
@@ -131,7 +131,7 @@ test("no challan photo, no post; then one check, one stock, one event", () => {
     const done = check(now, "kiran.j", id);
     assert.equal(done.state, "POSTED");
     assert.deepEqual(stock("LVR-YD", "20 mm aggregate"), [308200, 44689000]);
-    assert.deepEqual(cost(), [14804571000 - 20300000, 80649000 + 20300000]);
+    assert.deepEqual(cost(), [15332301000 - 20300000, 80649000 + 20300000]);
     assert.deepEqual(words()[2], ["2026-12-19", "Partly received"]);
     // The second press and a change after posting do nothing.
     postIt(now, "naresh.p", id);

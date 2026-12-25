@@ -83,13 +83,19 @@ export async function procurementWalk(login) {
   assert.deepEqual(await home(bridge), tiles(1, 0, 1, 1, 48000000, 0, 1, 1));
   assert.deepEqual(await home("all"), tiles(3, 3, 1, 2, 605920000, 2, 1, 2));
   // What Stores has received of PO-0398 is actual cost and no commitment.
-  const received = 80649000;
-  assert.equal(await total(lake), 14885220000 - received);
-  assert.equal(await total(bridge), 1335588000);
+  const received = 80649000,
+    // What is open of the work orders placed before the ERP.
+    placed = 527730000,
+    piling = 361230000;
+  assert.equal(await total(lake), 14885220000 - received + placed);
+  assert.equal(await total(bridge), 1335588000 + piling);
   const register = await sunil("proc/reports/po-register?projectId=" + lake);
   assert.equal(register.totals.taxable, 557920000);
   const months = await mahesh("proc/reports/budget-vs-committed");
-  assert.equal(months.totals.committed, 14885220000 - received + 1335588000);
+  assert.equal(
+    months.totals.committed,
+    14885220000 - received + placed + 1335588000 + piling,
+  );
   // What the material plan of Planning says about buying.
   const buying = async () =>
     (

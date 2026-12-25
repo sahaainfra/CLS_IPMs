@@ -140,9 +140,9 @@ test("the demo orders: value, GST, terms and route", () => {
 });
 test("the ledger holds the orders at their value and the indents no more", () => {
   // Rev 0: steel placed before the ERP, PO-0398 without its two received loads,
-  // PO-0412 and the indent MR-0203.
-  assert.equal(committed("LVR-A"), 14885220000 - 80649000);
-  assert.equal(committed("LVR-A", "item"), 14885220000 - 80649000);
+  // PO-0412 and the indent MR-0203. What is open of WOP-0001 stands beside them.
+  assert.equal(committed("LVR-A"), 14885220000 - 80649000 + 527730000);
+  assert.equal(committed("LVR-A", "item"), 14885220000 - 80649000 + 527730000);
   const rows = db
     .prepare(
       "SELECT kind,amount_paise FROM bud_cost_entries WHERE doc_no='PO-0412' ORDER BY kind",

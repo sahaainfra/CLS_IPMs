@@ -177,9 +177,10 @@ test("the order register agrees with the orders list", () => {
 });
 test("committed agrees with the ledger to the paisa", () => {
   for (const [who, projectId, paise] of [
-    // Less the two loads that Stores received.
-    [ramesh, "LVR-A", 14885220000 - 80649000],
-    [venkat, "NH44-B", 1335588000],
+    // Less the two loads that Stores received, with what is open of the work
+    // orders placed before the ERP.
+    [ramesh, "LVR-A", 14885220000 - 80649000 + 527730000],
+    [venkat, "NH44-B", 1335588000 + 361230000],
   ]) {
     const { totals } = run(who, "budget-vs-committed", { projectId });
     assert.equal(totals.committed, paise);

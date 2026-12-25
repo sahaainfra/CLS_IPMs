@@ -195,7 +195,7 @@ export async function storesWalk(login, db, config, clock) {
     ["SLOW", 25900000, "NON_MOVING", 4920000, 3936000],
   );
   assert.equal(174535200 - pipe.reducedPaise, 173551200);
-  assert.deepEqual(await cost(lake), [14804571000, 80649000]);
+  assert.deepEqual(await cost(lake), [15332301000, 80649000]);
   const due = async (projectId, reference) =>
     (await mahesh("proc/follow-up?projectId=" + projectId)).rows
       .filter((r) => r.reference === reference)
