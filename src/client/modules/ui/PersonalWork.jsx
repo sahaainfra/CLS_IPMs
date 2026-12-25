@@ -17,7 +17,7 @@ function MyDay({ data, t, go, route, actor, scope }) {
     ["Due today", data.dueToday],
     ["Visits", data.visits],
     ["Photos", data.photos],
-    ...data.sections.map((s) => [s.title, s.rows]),
+    ...data.sections.map((s) => [s.title, s.rows, s]),
   ];
   return (
     <div className="hr personal adminView">
@@ -62,14 +62,18 @@ function MyDay({ data, t, go, route, actor, scope }) {
         )}
         <div className="dailyGroups">
           {groups.map(
-            ([title, rows]) =>
+            ([title, rows, more]) =>
               rows && (
-                <section className="panel" key={title}>
+                <section className="panel" key={title + (more?.link ?? "")}>
                   <div className="heading">
                     <h2>{t(title)}</h2>
-                    <b>
-                      {rows.length + (title === "Photos" ? queued.length : 0)}
-                    </b>
+                    {more?.link ? (
+                      <a href={"#" + more.link}>{more.count} ›</a>
+                    ) : (
+                      <b>
+                        {rows.length + (title === "Photos" ? queued.length : 0)}
+                      </b>
+                    )}
                   </div>
                   {title === "Photos" && queued.length > 0 && (
                     <p>

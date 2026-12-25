@@ -6,6 +6,7 @@ const te = {
   "Due today": "నేటి పనులు",
   Visits: "సందర్శనలు",
   Photos: "ఫోటోలు",
+  Stores: "స్టోర్స్",
   "Waiting to send": "పంపడానికి వేచి ఉంది",
   "Nothing scheduled": "ఏమీ లేదు",
   "Agentic Work Management": "పని నిర్వహణ",

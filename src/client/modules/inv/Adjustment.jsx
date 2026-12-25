@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   adjustType,
+  approvalsPath,
   countReasons,
   countsPath,
   stockPath,
@@ -9,11 +10,11 @@ import {
 import { cash } from "../../../shared/rupees";
 import { longDateTime } from "../../../shared/longDate";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { fullDate } from "../fin/words";
 import { Shell, useSend } from "../proc/parts";
+import { PaperProtocol } from "./PaperProtocol";
 import { signed } from "./Count";
 import { countTone, Shots } from "./Counts";
 import { Facts } from "./Issue";
@@ -216,14 +217,23 @@ export default function Adjustment({ actor, route, go, scope, hasPath }) {
           );
         })}
       </ul>
-      <section className="panel padBox">
-        <ApprovalProtocol
-          docType={adjustType}
-          docId={a.id}
-          language={actor.language}
-          onChange={again}
-        />
-      </section>
+      {hasPath(approvalsPath) && (
+        <div className="finButtons procStart">
+          <a
+            className="procCall"
+            href={"/api/v1/inv/adjustments/" + a.id + "/print"}
+            download
+          >
+            {title} PDF
+          </a>
+        </div>
+      )}
+      <PaperProtocol
+        docType={adjustType}
+        docId={a.id}
+        language={actor.language}
+        onChange={again}
+      />
       {phone && buttons.length > 0 && (
         <PhoneActionBar t={t}>{buttons}</PhoneActionBar>
       )}

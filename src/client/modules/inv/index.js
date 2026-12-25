@@ -1,6 +1,10 @@
 import { lazy } from "react";
 import {
   adjustmentsPath,
+  approvalFlag,
+  approvalsPath,
+  myDayPath,
+  rulesPath,
   ageingFlag,
   ageingPath,
   ageingView,
@@ -38,6 +42,30 @@ export const invPages = [
     flag: openingFlag,
     icon: "folder",
     Page: lazy(() => import("./InvHomePage")),
+  },
+  {
+    path: myDayPath,
+    label: "Stores day",
+    permission: storesHome,
+    flag: approvalFlag,
+    icon: "folder",
+    Page: lazy(() => import("./MyDay")),
+  },
+  {
+    path: approvalsPath,
+    label: "Stores approvals",
+    permission: storesHome,
+    flag: approvalFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Approvals")),
+  },
+  {
+    path: rulesPath,
+    label: "Approval rules",
+    permission: storesHome,
+    flag: approvalFlag,
+    icon: "folder",
+    Page: lazy(() => import("./ApprovalRules")),
   },
   {
     path: receiptsPath,

@@ -1,3 +1,4 @@
+import { approvalText } from "../../../shared/i18n/locales/te/approvals.js";
 import { signatureText } from "../../../shared/i18n/locales/te/signatures.js";
 import { Review, Factor } from "../../modules/updates/Review";
 import { setupText } from "../../modules/core/home/labels";
@@ -19,6 +20,16 @@ const actions = {
   withdraw: "WITHDRAWN",
   acknowledge: "ACKNOWLEDGED",
 };
+const units = { en: ["d", "h", "min"], te: ["రో", "గం", "ని"] };
+// How long a step took: 2 d 3 h, 1 h 30 min.
+export function took(ms, language = "en") {
+  const minutes = Math.max(1, Math.round(ms / 60000));
+  return [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60), minutes % 60]
+    .map((n, i) => n > 0 && n + " " + units[language === "te" ? "te" : "en"][i])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join(" ");
+}
 export function useWorkflow(path) {
   const [result, set] = useState(null);
   const [attempt, reload] = useState(0);
@@ -92,8 +103,12 @@ export function ApprovalProtocol({
       </div>
     );
   const { generatedBy: maker, waitingWith: waiting } = p;
+  const say = approvalText(language),
+    kinds = { CHECK: "Check", APPROVE: "Approve", FINANCE: "Finance" };
   const label = (s) =>
-    language === "te"
+    s.kind
+      ? say(s.label)
+      : language === "te"
       ? [s.label, s.code].map(t).find((name, i) => name !== [s.label, s.code][i]) ||
         said(s.label)
       : s.label;
@@ -187,12 +202,18 @@ export function ApprovalProtocol({
         <header className="heading">
           <div>
             <small>
-              {t(p.status)} · {t("cycle")} {p.cycle}
+              {t(p.status)}
+              {p.instanceId && " · " + t("cycle") + " " + p.cycle}
             </small>
             <h1>{p.docNo}</h1>
           </div>
           <div className="wfButtons">{buttons}</div>
         </header>
+        {p.blocked && (
+          <p className="wfBlocked" role="note">
+            {say(p.blocked)}
+          </p>
+        )}
         {p.review?.signature && (
           <p className="wfSignature">
             {p.review.signature.ready ? (
@@ -262,29 +283,36 @@ export function ApprovalProtocol({
           </div>
         )}
         <ol className="wfSteps">
-          {p.steps.map((s) => (
-            <li key={s.seq} data-state={s.state}>
+          {[...p.steps, ...(p.after ?? [])].map((s, i) => (
+            <li key={s.seq ?? s.code} data-state={s.state}>
               <span>
                 {s.state === "APPROVED" ? (
                   <Check size={16} />
                 ) : s.state === "SKIPPED" ? (
                   <Minus size={16} />
                 ) : (
-                  s.seq
+                  (s.seq ?? i + 1)
                 )}
               </span>
               <div>
                 <strong>{label(s)}</strong>
                 <div>
+                  {kinds[s.kind] && say(kinds[s.kind]) !== label(s) && say(kinds[s.kind]) + " · "}
                   {planning && s.code==="FIN" && s.state==="SKIPPED" ? said("Skipped: no money involved") : t(s.state)}
-                  {!(planning && s.code==="FIN") && s.reason && (s.state === "SKIPPED" ? ": " : " · ") + t(s.reason)}
+                  {!(planning && s.code==="FIN") && s.reason && (s.state === "SKIPPED" ? ": " : " · ") + say(t(s.reason))}
+                  {s.words && " · " + say(s.words)}
                 </div>
                 {named && s.names?.length > 0 && (
                   <small>{s.names.join(", ")}</small>
                 )}
-                {s.by && (
+                {(s.by || s.at) && (
                   <small>
-                    {s.by} · {date(s.at)}
+                    {[s.by, s.at && date(s.at), s.tookMs > 0 && say("Took") + " " + took(s.tookMs, language)].filter(Boolean).join(" · ")}
+                  </small>
+                )}
+                {s.dueOn && (
+                  <small>
+                    {say("Due back")} {longDate(s.dueOn, language)}
                   </small>
                 )}
               </div>
@@ -298,6 +326,7 @@ export function ApprovalProtocol({
               {t("with")}{" "}
               <strong>{waiting.names.join(", ") || t("unassigned")}</strong>{" "}
               {t("since")} {date(waiting.since)}
+              {waiting.cover && <p>{say(waiting.cover.holder + " on leave: with " + waiting.cover.cover + " as cover")}</p>}
               {planning && waiting.dueBy && <span> · {said(waiting.step)} · SLA {Math.round((Date.parse(waiting.dueBy)-Date.parse(waiting.since))/3600000)} h</span>}
               {named && waiting.dueBy && <p>{said("Due")} {date(waiting.dueBy)}</p>}
               {named && p.steps.find((s) => s.state === "PENDING") && (
@@ -342,7 +371,7 @@ export function ApprovalProtocol({
           approve={() => act("approve", true)}
         />
       )}
-      <div className="panel padBox wfLog">
+      {p.history.length > 0 && <div className="panel padBox wfLog">
         <h2>
           <History size={18} />
           {t("history")}
@@ -365,7 +394,7 @@ export function ApprovalProtocol({
               ))}
           </div>
         ))}
-      </div>
+      </div>}
       <PhoneActionBar note={typeof summary === "function" ? p.card && summary(p.card) : summary}>{buttons}</PhoneActionBar>
       <dialog ref={dialog} aria-label={returnLabel || t("return")}>
         <form

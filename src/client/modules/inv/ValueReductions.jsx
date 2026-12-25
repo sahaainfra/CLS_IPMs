@@ -2,12 +2,12 @@ import { useState } from "react";
 import { reductionsPath, reductionType } from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fullDate } from "../fin/words";
 import { Shell, useSend } from "../proc/parts";
+import { PaperProtocol } from "./PaperProtocol";
 import { bandTone, money, percent } from "./Ageing";
 import { Facts } from "./Issue";
 import { quantity, storesText } from "./words";
@@ -211,14 +211,12 @@ function One({ actor, route, go, scope }) {
           </li>
         )}
       </ul>
-      <section className="panel padBox">
-        <ApprovalProtocol
-          docType={reductionType}
-          docId={d.id}
-          language={actor.language}
-          onChange={again}
-        />
-      </section>
+      <PaperProtocol
+        docType={reductionType}
+        docId={d.id}
+        language={actor.language}
+        onChange={again}
+      />
       {phone && button && <PhoneActionBar t={t}>{button}</PhoneActionBar>}
     </div>
   );

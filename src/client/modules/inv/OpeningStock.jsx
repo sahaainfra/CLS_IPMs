@@ -10,12 +10,12 @@ import { todayIST } from "../../../shared/today.js";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fileRows } from "../fin/readChart";
 import { fullDate } from "../fin/words";
 import { readSheet, saveTemplate } from "../proc/sheetFile";
+import { PaperProtocol } from "./PaperProtocol";
 import { quantity, storesText } from "./words";
 import "../fin/finance.css";
 import "../proc/proc.css";
@@ -83,14 +83,12 @@ export default function OpeningStock({ actor, route, go, scope }) {
           status={t(stock.label)}
         />
         <Stock {...{ stock, t }} />
-        <section className="panel padBox">
-          <ApprovalProtocol
-            docType={openingType}
-            docId={stock.id}
-            language={actor.language}
-            onChange={again}
-          />
-        </section>
+        <PaperProtocol
+          docType={openingType}
+          docId={stock.id}
+          language={actor.language}
+          onChange={again}
+        />
       </div>
     );
   return (

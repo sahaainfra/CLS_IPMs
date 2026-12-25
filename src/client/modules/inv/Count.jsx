@@ -1,6 +1,8 @@
 import { useState } from "react";
 import {
   adjustmentsPath,
+  approvalsPath,
+  countType,
   countPhotos,
   countReasons,
   countsPath,
@@ -13,12 +15,13 @@ import { milli, Shell, useSend } from "../proc/parts";
 import { Shots } from "./Counts";
 import { PhotoRow, usePhotos } from "./Documents";
 import { Facts } from "./Issue";
+import { PaperProtocol } from "./PaperProtocol";
 import { quantity } from "./words";
 export const signed = (v, unit) =>
   (v > 0 ? "+" : v < 0 ? "−" : "") + quantity(Math.abs(v), unit);
 // One card for each item. Whoever counts writes what is there, and the books
 // stay hidden until the count is sent.
-export function Count({ actor, route, go, scope, t }) {
+export function Count({ actor, route, go, scope, hasPath, t }) {
   const phone = usePhone(),
     [version, refresh] = useState(0),
     [answer, keep] = useState(null),
@@ -112,6 +115,13 @@ export function Count({ actor, route, go, scope, t }) {
           <Line key={l.id} {...{ c, l, actor, again, t }} />
         ))}
       </ul>
+      {hasPath(approvalsPath) && (
+        <PaperProtocol
+          docType={countType}
+          docId={c.id}
+          language={actor.language}
+        />
+      )}
       {phone && buttons.length > 0 && (
         <PhoneActionBar t={t}>{buttons}</PhoneActionBar>
       )}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import {
+  approvalsPath,
   exceptionType,
   grnPhotos,
   grnType,
@@ -12,11 +13,11 @@ import { api } from "../../platform/api/client";
 import { sendFile } from "../../platform/files/upload";
 import { PhotoField } from "../../platform/forms/capture";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { fullDate } from "../fin/words";
 import { milli, paise, plain, Shell, useSend } from "../proc/parts";
+import { PaperProtocol } from "./PaperProtocol";
 import { blank, amounts, Photos, Quantities } from "./ReceiptForm";
 import { quantity } from "./words";
 export function Receipt({ actor, route, go, scope, hasPath, t }) {
@@ -208,15 +209,13 @@ export function Receipt({ actor, route, go, scope, hasPath, t }) {
           {t("Goods receipt note")} PDF
         </a>
       </div>
-      {flow && (
-        <section className="panel padBox">
-          <ApprovalProtocol
-            docType={flow}
-            docId={data.id}
-            language={actor.language}
-            onChange={again}
-          />
-        </section>
+      {(flow || hasPath(approvalsPath)) && (
+        <PaperProtocol
+          docType={flow || grnType}
+          docId={data.id}
+          language={actor.language}
+          onChange={again}
+        />
       )}
       {phone && buttons.length > 0 && (
         <PhoneActionBar t={t}>{buttons}</PhoneActionBar>
