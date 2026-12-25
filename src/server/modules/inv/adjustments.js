@@ -25,6 +25,7 @@ import { averageRate, post, share, stockOf, unitOf } from "./posting.js";
 import { invScope, nextNumber, quantity } from "./service.js";
 import { costIn, homeOf, landedParts } from "./transferCost.js";
 import { holds } from "./transferRead.js";
+import { reducedOf } from "./reductionBook.js";
 import { expiredLots } from "./uses.js";
 // One paper for every difference that is not a receipt, an issue or a return:
 // a count, a loss on the road, and what is written off. Stock and cost change
@@ -84,14 +85,16 @@ export function writeOffRest(s, storeId, itemId, source, day) {
   const all =
       source === "DAMAGED"
         ? (stockOf(s, storeId, itemId)?.damaged_milli ?? 0)
-        : expiredLots(s, storeId, itemId, day).reduce(
-            (n, t) => n + t.quantity_milli,
-            0,
-          ),
+        : source === "UNUSED"
+          ? (stockOf(s, storeId, itemId)?.quantity_milli ?? 0)
+          : expiredLots(s, storeId, itemId, day).reduce(
+              (n, t) => n + t.quantity_milli,
+              0,
+            ),
     waiting = s.one(
       `SELECT coalesce(sum(-l.quantity_milli),0) AS n FROM inv_adjustment_lines l JOIN inv_adjustments a ON a.id=l.adjustment_id
        WHERE l.company_id=? AND a.store_id=? AND l.item_id=? AND a.state IN ('SUBMITTED','RETURNED') AND l.deleted_at IS NULL AND a.deleted_at IS NULL
-       AND ${source === "DAMAGED" ? "(a.source='DAMAGED' OR a.kind='DAMAGED')" : "a.source='EXPIRED'"}`,
+       AND ${source === "DAMAGED" ? "(a.source='DAMAGED' OR a.kind='DAMAGED')" : "a.source IN ('EXPIRED','UNUSED')"}`,
       s.c,
       storeId,
       itemId,
@@ -146,7 +149,7 @@ export function writeOffStock(deps, actor, b, key) {
               quantity_milli: -milli,
               rate_paise: rate,
               value_paise: value,
-              reason: "DAMAGE",
+              reason: source === "UNUSED" ? "OTHER" : "DAMAGE",
               note,
               ...placeIn(g, item),
             },
@@ -181,7 +184,7 @@ function postLine(g, a, l) {
   }
   const damaged = a.kind === "DAMAGED" || a.source === "DAMAGED",
     cell = stockOf(s, a.store_id, l.item_id),
-    [{ valuePaise: paise }] = post(g, {
+    [{ valuePaise: paise, releasedPaise }] = post(g, {
       docType: adjustType,
       docId: a.id,
       docNo: a.reference,
@@ -212,7 +215,8 @@ function postLine(g, a, l) {
     });
   if (l.transfer_line_id)
     settle(g, s.find("inv_transfer_lines", l.transfer_line_id), "damaged", a);
-  if (out) return { paise, move: cost(paise) };
+  // What was taken off its value already is no loss again.
+  if (out) return { paise, releasedPaise, move: cost(paise - releasedPaise) };
   // More than the books had gives its value back to the same line.
   const { to, ...move } = cost(paise);
   return { paise: -paise, move: { ...move, side: "out", from: to, to } };
@@ -233,15 +237,20 @@ function postAdjustment(g, a) {
     moves = [],
     lines = [];
   for (const l of adjustmentLines(s, a.id)) {
-    const { paise, move } = postLine(g, a, l),
+    const { paise, releasedPaise = 0, move } = postLine(g, a, l),
       rate_paise = averageRate(Math.abs(paise), Math.abs(l.quantity_milli));
-    s.save("inv_adjustment_lines", { value_paise: paise, rate_paise }, l);
-    if (paise) moves.push(move);
+    s.save(
+      "inv_adjustment_lines",
+      { value_paise: paise, rate_paise, released_paise: releasedPaise },
+      l,
+    );
+    if (paise > releasedPaise || paise < 0) moves.push(move);
     lines.push({
       id: l.id,
       itemId: l.item_id,
       quantityMilli: l.quantity_milli,
-      amountPaise: paise,
+      amountPaise: paise - releasedPaise,
+      releasePaise: releasedPaise,
       reason: l.reason,
     });
   }
@@ -271,7 +280,7 @@ function postAdjustment(g, a) {
     "inv_adjustments",
     {
       state: "APPROVED",
-      amount_paise: lines.reduce((n, l) => n + Math.abs(l.amountPaise), 0),
+      amount_paise: worthOf(adjustmentLines(s, a.id)),
       posted_on: day,
     },
     s.find("inv_adjustments", a.id),
@@ -290,6 +299,16 @@ const transferOf = (s, a) =>
   )?.id ?? null;
 export const percentOf = (part, all) =>
   all ? Math.round((part * 10000) / all) / 100 : null;
+// The part of the reduction that would leave with a line.
+function reductionIn(s, a, l) {
+  if (l.quantity_milli >= 0 || l.transfer_line_id || a.source === "DAMAGED")
+    return 0;
+  const cell = stockOf(s, a.store_id, l.item_id),
+    out = Math.min(-l.quantity_milli, cell?.quantity_milli ?? 0);
+  return out
+    ? share(reducedOf(s, a.store_id, l.item_id), out, cell.quantity_milli)
+    : 0;
+}
 export function oneAdjustment(deps, actor, id) {
   check(actor?.userId, 401, "Sign in required");
   const s = store(deps, actor),
@@ -351,6 +370,12 @@ export function oneAdjustment(deps, actor, id) {
       ratePaise: values ? l.rate_paise : null,
       // The loss of a line. What was found more is below zero.
       valuePaise: values ? l.value_paise : null,
+      // What was taken off its value before. Only the rest is the loss.
+      reducedPaise: values
+        ? a.posted_on
+          ? l.released_paise
+          : reductionIn(s, a, l)
+        : null,
       reason: l.reason,
       reasonLabel: countReasons[l.reason] ?? null,
       note: l.note,

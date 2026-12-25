@@ -535,6 +535,7 @@ function handOut(g, id, at, mobile) {
       unit: l.unit,
       quantityMilli: l.quantity_milli,
       amountPaise: done.valuePaise,
+      releasePaise: done.releasedPaise,
       recoveryPaise: l.recovery_paise,
       returnable: !!l.returnable,
       dueOn: l.due_on,

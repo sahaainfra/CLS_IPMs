@@ -1,0 +1,10 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/inv/ageing','/inv/value-reductions');
+DELETE FROM core_feature_flags WHERE flag='ff.inv.p1608' AND origin='20261225057000_inv_ageing';
+DROP INDEX IF EXISTS fin_category_mappings_provision_account_id_idx;
+ALTER TABLE fin_category_mappings DROP COLUMN provision_account_id;
+ALTER TABLE inv_adjustment_lines DROP COLUMN released_paise;
+DROP TABLE IF EXISTS inv_ageing_notes;
+DROP TABLE IF EXISTS inv_reduction_releases;
+DROP TABLE IF EXISTS inv_value_reduction_lines;
+DROP TABLE IF EXISTS inv_value_reductions;
+DROP TABLE IF EXISTS inv_ageing_settings;

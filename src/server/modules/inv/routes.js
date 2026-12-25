@@ -14,7 +14,10 @@ import {
   transferCreate,
   reorderEdit,
   countCreate,
+  ageingView,
 } from "../../../shared/stores.js";
+import { ageingRules, listAgeing, seeAgeing } from "./ageing.js";
+import { listReductions, oneReduction, reviseReduction } from "./reductions.js";
 import { oneAdjustment, writeOffStock } from "./adjustments.js";
 import {
   changeCount,
@@ -699,5 +702,41 @@ export const invRoutes = [
     "/inv/scrap/:id/seen",
     storesHome,
     (deps, req) => seeScrap(deps, req.actor, req.params.id),
+  ],
+  [
+    "get",
+    "/inv/ageing",
+    ageingView,
+    (deps, req) => listAgeing(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/ageing/settings",
+    ageingView,
+    (deps, req) => ageingRules(deps, req.actor),
+  ],
+  [
+    "post",
+    "/inv/ageing/notes/:id/seen",
+    ageingView,
+    (deps, req) => seeAgeing(deps, req.actor, req.params.id),
+  ],
+  [
+    "get",
+    "/inv/value-reductions",
+    ageingView,
+    (deps, req) => listReductions(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/value-reductions/:id",
+    ageingView,
+    (deps, req) => oneReduction(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/inv/value-reductions/:id/again",
+    ageingView,
+    (deps, req, key) => reviseReduction(deps, req.actor, req.params.id, key),
   ],
 ];

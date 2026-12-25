@@ -44,6 +44,7 @@ const schedules = {
     "Stores and spares",
     "Work in progress",
     "Goods in transit",
+    "Provision for slow and non-moving stock",
   ],
   1400: [
     "Trade receivables",
@@ -268,5 +269,6 @@ export const mappingRows = [
     expenseAccount,
     costCode,
     words,
+    ...(inventoryAccount && { provisionAccount: "130005" }),
   }),
 );

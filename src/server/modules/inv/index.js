@@ -15,6 +15,7 @@ import {
   arrivalEntity,
   gatepassType,
   labelEntity,
+  reductionType,
   reorderType,
   reqType,
   returnEntity,
@@ -37,6 +38,7 @@ import { labelFiles } from "./labels.js";
 import { reorderResolver } from "./reorder.js";
 import { adjustResolver } from "./adjustments.js";
 import { countFiles } from "./counts.js";
+import { reductionResolver } from "./reductions.js";
 import { scrapFiles } from "./scraps.js";
 import { arrivalFiles, dispatchFiles, transferResolver } from "./transfers.js";
 import "./events.js";
@@ -104,6 +106,7 @@ export function withInv(deps) {
     [adjustType]: adjustResolver(out),
     [gatepassType]: gatepassResolver(out),
     [reorderType]: reorderResolver(out),
+    [reductionType]: reductionResolver(out),
   });
   return out;
 }
@@ -144,6 +147,11 @@ export const inv = {
     "adjustments",
     "adjustment_lines",
     "scraps",
+    "ageing_settings",
+    "value_reductions",
+    "value_reduction_lines",
+    "reduction_releases",
+    "ageing_notes",
     "reorder_levels",
     "reorder_suggestions",
     "gate_passes",

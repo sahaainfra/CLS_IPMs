@@ -57,10 +57,6 @@ export const receiptKinds = {
   CASH: "Cash purchase",
   AWAITED: "PO awaited",
 };
-// Days without a movement. Provisional until the stock ageing page has its
-// settings.
-export const slowDays = 90,
-  idleDays = 365;
 
 // Goods received (ERP-051).
 export const grnFlag = "ff.inv.p1602",
@@ -394,4 +390,42 @@ export const scrapPhotos = { SCRAP: "Photo of the scrap" };
 export const writeOffSources = {
   DAMAGED: "Damaged bin",
   EXPIRED: "Past shelf life",
+  UNUSED: "Not needed any more",
+};
+
+// Stock ageing and value reductions (ERP-057).
+export const ageingFlag = "ff.inv.p1608",
+  ageingSettings = "inv.ageing.settings",
+  reductionsPath = "/inv/value-reductions",
+  reductionType = "INV_VALUE_REDUCTION",
+  // The kind of finance change that holds the bands and rates.
+  ageingKind = "STOCK_AGEING",
+  allCategories = "ALL";
+// Offered as examples on the owner's call. The owner and Finance confirm them.
+// Rates and floor in percent of the original cost.
+export const ageingDefaults = {
+  slowDays: 90,
+  nonMovingDays: 365,
+  slowRate: 1,
+  nonMovingRate: 2,
+  floor: 10,
+};
+export const bands = {
+  MOVING: "Moving",
+  SLOW: "Slow-moving",
+  NON_MOVING: "Non-moving",
+  SHELF: "By shelf life",
+};
+export const ageBuckets = [
+  ["0 to 90 days", 0],
+  ["91 to 180 days", 91],
+  ["181 to 365 days", 181],
+  ["Over 365 days", 366],
+];
+export const reductionStates = {
+  SUBMITTED: "Waiting for approval",
+  RETURNED: "Sent back",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  APPROVED: "Posted",
 };
