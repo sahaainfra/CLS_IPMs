@@ -28,6 +28,7 @@ import {
   saveTerms,
   submitOrder,
 } from "../../src/server/modules/proc/orders.js";
+import { amendOrder } from "../../src/server/modules/proc/orderRevisions.js";
 import {
   createComparison,
   submitComparison,
@@ -51,6 +52,7 @@ import {
   orderType,
   planType,
   releaseType,
+  revisionType,
 } from "../../src/shared/procurement.js";
 import { repository } from "../../src/server/modules/core/numbering/repository.js";
 // The approved vendor list: the categories each vendor supplies.
@@ -786,6 +788,67 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
           "demo",
         );
       }
+    }
+    // The change that waits for the Project Manager.
+    const aggregate = s.one(
+      "SELECT * FROM proc_orders WHERE company_id=? AND reference='PO-0398'",
+      s.c,
+    );
+    if (
+      !s.one(
+        "SELECT 1 FROM proc_order_revisions WHERE company_id=? AND order_id=?",
+        s.c,
+        aggregate.id,
+      )
+    ) {
+      const buyer = person("sunil.t"),
+        key = "demo-PO-0398-rev-1";
+      at = "2026-12-16T04:30:00Z";
+      const { change, lines } = amendOrder(
+        deps,
+        buyer,
+        aggregate.id,
+        {
+          reasonType: "QTY_CHANGE",
+          reason: "Slabs 12 to 14 Tower B brought forward",
+        },
+        key,
+      );
+      const { change: next } = changeOrder(
+        deps,
+        buyer,
+        aggregate.id,
+        {
+          version: change.version,
+          paymentTermId: change.paymentTermId,
+          priceBasis: change.priceBasis,
+          deliveryTerm: change.deliveryTerm,
+          lines: lines.map((l) => ({
+            ...l,
+            quantityMilli: 1320000,
+            schedule: [
+              ...l.schedule,
+              { dueOn: "2027-01-02", quantityMilli: 200000 },
+            ],
+          })),
+        },
+        key + "-lines",
+      );
+      at = "2026-12-16T05:00:00Z";
+      submitOrder(deps, buyer, aggregate.id, key + "-submit");
+      at = "2026-12-16T09:00:00Z";
+      const { taskId } = f.protocol(rajesh, {
+        docType: revisionType,
+        docId: next.id,
+      });
+      f.transition(
+        rajesh,
+        taskId,
+        "act",
+        { action: "approve" },
+        key + "-rajesh.b",
+        "demo",
+      );
     }
     return count() - before;
   });

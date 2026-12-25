@@ -121,6 +121,7 @@ export const orderFlag = "ff.proc.p1504",
   orderType = "PROC_ORDER",
   releaseType = "PROC_RELEASE",
   // An amendment, a short close or a cancellation of an approved order.
+  amendFlag = "ff.proc.p1505",
   revisionType = "PROC_ORDER_REV",
   orderAmend = "proc.order.amend",
   orderClose = "proc.order.close",

@@ -31,11 +31,13 @@ const saved = (l) => ({
   unit: l.unit,
   gstCode: l.gstCode ?? "",
 });
-// A new hire or service order, or the change of a draft (`order`).
+// A new hire or service order, or the change of a draft (`order`) or of an
+// order in force (`amend`).
 export function WorkForm({
   type,
   data,
   order = undefined,
+  amend = undefined,
   choose = undefined,
   busy,
   refused,
@@ -138,17 +140,19 @@ export function WorkForm({
             </select>
           </label>
         )}
-        <label className="wide">
-          {t("Why there is no statement")}
-          <input
-            name="reason"
-            required
-            minLength={10}
-            maxLength={500}
-            defaultValue={order?.reason ?? ""}
-          />
-        </label>
-        {type === "HIRE" && constraints.length > 0 && (
+        {!amend && (
+          <label className="wide">
+            {t("Why there is no statement")}
+            <input
+              name="reason"
+              required
+              minLength={10}
+              maxLength={500}
+              defaultValue={order?.reason ?? ""}
+            />
+          </label>
+        )}
+        {!amend && type === "HIRE" && constraints.length > 0 && (
           <label className="wide">
             {t("Plant constraint it answers")}
             <select

@@ -12,6 +12,9 @@ export function StartRevisionSheet({
   onStart,
   onCreated = undefined,
   attachmentsEnabled = true,
+  // The word of the button, and whether a paper can be added at all.
+  label = undefined,
+  attachment = true,
 }) {
   const t = words(language),
     dialog = useRef(null),
@@ -68,7 +71,7 @@ export function StartRevisionSheet({
     <>
       <button className="primary" onClick={() => dialog.current.showModal()}>
         <Plus size={18} />
-        {t("startRevision")}
+        {label ?? t("startRevision")}
       </button>
       <dialog
         className="revSheet"
@@ -121,19 +124,21 @@ export function StartRevisionSheet({
               onChange={(e) => edit(e.target.value)}
             />
           </label>
-          <label>
-            {t("attachment")} · {t("optional")}
-            <input
-              type="file"
-              accept={accepted}
-              disabled={!attachmentsEnabled}
-              onChange={(e) => attach(e.target.files[0] ?? null)}
-            />
-          </label>
+          {attachment && (
+            <label>
+              {t("attachment")} · {t("optional")}
+              <input
+                type="file"
+                accept={accepted}
+                disabled={!attachmentsEnabled}
+                onChange={(e) => attach(e.target.files[0] ?? null)}
+              />
+            </label>
+          )}
           {file && !validFile(file) && (
             <p role="alert">{fileWords(language)("invalid")}</p>
           )}
-          {!attachmentsEnabled && <p>{t("unavailable")}</p>}
+          {attachment && !attachmentsEnabled && <p>{t("unavailable")}</p>}
           {failure && <p role="alert">{t(failure)}</p>}
           <button className="primary" disabled={!valid || busy}>
             {t("start")}

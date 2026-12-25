@@ -2,6 +2,8 @@
   "RATE_CHANGE": "Change a rate",
   "NEW_ITEM": "Add a new item",
   "QTY_CHANGE": "Change a quantity",
+  "DATE_CHANGE": "Date change",
+  "TERMS_CHANGE": "Terms change",
   "SCOPE_CHANGE": "Scope change",
   "EOT": "Extension of time",
   "RESEQUENCE": "Re-sequencing",

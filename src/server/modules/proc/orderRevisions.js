@@ -1,10 +1,14 @@
 import { emit } from "../../platform/events/index.js";
 import { can } from "../../platform/authz/index.js";
 import { revisions } from "../../platform/revisions/index.js";
-import { changes, register, snapshot } from "../../platform/revisions/repository.js";
+import {
+  changes,
+  register,
+  snapshot,
+} from "../../platform/revisions/repository.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
-  orderFlag as flag,
+  amendFlag as flag,
   landedRate,
   orderAmend,
   orderClose,
@@ -22,7 +26,7 @@ import { check, valid } from "../eng/validators.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { cardScope } from "./cards.js";
 import { askIncrease, orderLines } from "./gate.js";
-import { workLine } from "./hire.js";
+import { workLine, workOf } from "./hire.js";
 import {
   checkSchedule,
   extraTaxable,
@@ -140,7 +144,11 @@ function told(g, order, data, rev) {
       }),
       gstCode: l.gst_code,
       schedule: l.schedule,
-      ...(l.hire_terms && { terms: l.hire_terms }),
+      ...(l.hire_terms && {
+        ...workOf(l),
+        startDate: l.hire_from,
+        endDate: l.hire_to,
+      }),
       amount: l.taxable_paise,
     })),
   };
@@ -308,9 +316,7 @@ function weigh(g, order, data) {
   // The line of the budget may move with a budget revision by itself.
   const plain = (d) => ({
     head: d.head,
-    lines: d.lines.map(
-      ({ schedule, budget_line_id, cost_code, ...l }) => l,
-    ),
+    lines: d.lines.map(({ schedule, budget_line_id, cost_code, ...l }) => l),
   });
   const next = { ...data, lines },
     asked = askIncrease(g, before.lines, lines),
@@ -359,16 +365,18 @@ export function changeRevision(deps, actor, id, b, key) {
           was = first.get(l.id);
         if (order.type !== "PO")
           return pick(
-           {
-            ...l,
-            ...workLine(
-              g,
-              order.type,
-              { ...next, wbsCode: l.wbs_code, resource: l.description },
-              budget,
-            ),
-            gst_code: next.gstCode || l.gst_code,
-          }, columns);
+            {
+              ...l,
+              ...workLine(
+                g,
+                order.type,
+                { ...next, wbsCode: l.wbs_code, resource: l.description },
+                budget,
+              ),
+              gst_code: next.gstCode || l.gst_code,
+            },
+            columns,
+          );
         const quantity_milli = positive(next.quantityMilli, "Enter a quantity");
         checkSchedule(
           g,
@@ -412,12 +420,7 @@ export function changeRevision(deps, actor, id, b, key) {
       { ...fields, reason_type: reasonType, reason },
       rev,
     );
-    revisions(deps).edit(
-      actor,
-      coreOf(g, rev).id,
-      { reasonType, reason },
-      key,
-    );
+    revisions(deps).edit(actor, coreOf(g, rev).id, { reasonType, reason }, key);
     return oneOrder(deps, actor, order.id);
   });
 }
@@ -528,7 +531,9 @@ export function dropRevision(deps, actor, id, key) {
 }
 // The commitment of each line that is still open on the ledger.
 const committed = (g) =>
-  new Map(entries(g).map((r) => [r.event_id, { paise: r.open, milli: r.openQty }]));
+  new Map(
+    entries(g).map((r) => [r.event_id, { paise: r.open, milli: r.openQty }]),
+  );
 // What ends when the order is closed or cancelled now.
 export function ending(g, order, kind) {
   const all = committed(g);
@@ -903,8 +908,7 @@ export function changesOf(g, order) {
     return { change: null, canAmend: false, canClose: false, canCancel: false };
   const rev = openRevision(g, order.id),
     free = live.includes(order.state) && !rev,
-    end = (kind) =>
-      free && may(orderClose) && !ending(g, order, kind).refused;
+    end = (kind) => free && may(orderClose) && !ending(g, order, kind).refused;
   return {
     change: rev ? shown(g, order, rev) : null,
     canAmend: free && may(orderAmend) && may("core.revision.create"),
@@ -936,8 +940,7 @@ export function shown(g, order, rev) {
     changePaise: rev.change_paise,
     quantities: [...more].map(([unit, milli]) => ({ unit, milli })),
     gate: { result: rev.gate_result, words: rev.gate_words },
-    waitingWith:
-      protocolOf(g, revisionType, rev)?.waitingWith?.names ?? [],
+    waitingWith: protocolOf(g, revisionType, rev)?.waitingWith?.names ?? [],
     sent: rev.state !== "DRAFT",
     canEdit:
       rev.kind === "AMEND" &&
@@ -987,20 +990,26 @@ export function compareOrder(deps, actor, id, { from, to } = {}) {
         ? rows.find((r) => r.id === right?.parent_revision_id)
         : at(from);
   check(left && right, 422, "Choose two revisions of this order");
-  const {
-    lines,
-    summary,
-    totals,
-  } = revisions(deps).compare(actor, { a: left.id, b: right.id });
+  const { lines, summary, totals } = revisions(deps).compare(actor, {
+    a: left.id,
+    b: right.id,
+  });
   const head = (r) => JSON.parse(r.summary_json);
   return {
     from: left.rev_no,
     to: right.rev_no,
     revisions: rows.map((r) => r.rev_no),
     lines,
-    // The words of the terms, not the counts of the register.
+    // The totals and the terms, not the counts of the register.
     summary: summary.filter((x) =>
-      ["paymentTerm", "priceBasis", "deliveryTerm", "terms"].includes(x.key),
+      [
+        "amount",
+        "totalPaise",
+        "paymentTerm",
+        "priceBasis",
+        "deliveryTerm",
+        "terms",
+      ].includes(x.key),
     ),
     totals: {
       ...totals,
@@ -1022,7 +1031,7 @@ export function orderEnding(deps, actor, id) {
 export const openAmendments = (g) =>
   g.s
     .all(
-      "SELECT * FROM proc_order_revisions WHERE company_id=? AND project_id=? AND kind='AMEND' AND state IN ('DRAFT','RETURNED','SUBMITTED') AND deleted_at IS NULL ORDER BY created_at,rowid",
+      "SELECT r.* FROM proc_order_revisions r JOIN proc_orders o ON o.id=r.order_id WHERE r.company_id=? AND r.project_id=? AND r.kind='AMEND' AND r.state IN ('DRAFT','RETURNED','SUBMITTED') AND r.deleted_at IS NULL AND o.deleted_at IS NULL ORDER BY r.created_at,r.rowid",
       g.s.c,
       g.projectId,
     )
@@ -1053,7 +1062,9 @@ export function printedChange(g, order, revNo) {
   const rev = revisionsOf(g, order.id).find(
     (r) =>
       r.kind === "AMEND" &&
-      (revNo ? String(r.rev_no) === String(revNo) : r.rev_no === order.revision),
+      (revNo
+        ? String(r.rev_no) === String(revNo)
+        : r.rev_no === order.revision),
   );
   if (!rev) {
     check(!revNo || String(revNo) === "0", 404, "This revision does not exist");

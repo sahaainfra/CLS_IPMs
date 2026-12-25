@@ -145,7 +145,9 @@ function costCodeOf(g, itemCode) {
 export function askIncrease(g, before, after) {
   const { lines: budget } = budgetInForce(g),
     first = new Map(before.map((l) => [l.id, l])),
-    more = after.map((l) => l.quantity_milli - (first.get(l.id)?.quantity_milli ?? 0)),
+    more = after.map(
+      (l) => l.quantity_milli - (first.get(l.id)?.quantity_milli ?? 0),
+    ),
     given = releases(
       g,
       after.map((l, i) => ({ ...l, quantity_milli: Math.max(0, more[i]) })),
@@ -166,11 +168,18 @@ export function askIncrease(g, before, after) {
         item,
         now,
         moreMilli: !now || now.unit === line.unit ? more[i] : 0,
-        morePaise: line.taxable_paise - (first.get(line.id)?.taxable_paise ?? 0),
+        morePaise:
+          line.taxable_paise - (first.get(line.id)?.taxable_paise ?? 0),
         release: given[i],
         key,
       },
-      sum = asked.get(key) ?? { line: l, paise: 0, milli: 0, back: 0, backMilli: 0 };
+      sum = asked.get(key) ?? {
+        line: l,
+        paise: 0,
+        milli: 0,
+        back: 0,
+        backMilli: 0,
+      };
     sum.paise += l.morePaise;
     sum.milli += l.moreMilli;
     sum.back += given[i].paise;

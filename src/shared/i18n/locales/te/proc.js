@@ -391,4 +391,35 @@ export const procLabels = {
   "Water tanker": "నీటి ట్యాంకర్",
   "Concrete pump": "కాంక్రీట్ పంప్",
   "Other machine": "ఇతర యంత్రం",
+  Amend: "ఆర్డర్ మార్చండి",
+  Changes: "మార్పులు",
+  Revisions: "సవరణలు",
+  "Change the lines": "పంక్తులు మార్చండి",
+  "Short close": "మిగిలినది ముగించండి",
+  "Cancel the order": "ఆర్డర్ రద్దు చేయండి",
+  Cancellation: "ఆర్డర్ రద్దు",
+  Withdraw: "వెనక్కి తీసుకోండి",
+  waiting: "వేచి ఉంది",
+  "not sent yet": "ఇంకా పంపలేదు",
+  "The order shows the figures in force.": "ఆర్డర్‌లో అమలులో ఉన్న అంకెలు కనిపిస్తాయి.",
+  "What is still to come ends here.": "ఇంకా రావలసినది ఇక రాదు.",
+  "The whole order ends.": "మొత్తం ఆర్డర్ ముగుస్తుంది.",
+  "Goes back to the budget": "బడ్జెట్‌కు తిరిగి వెళ్లేది",
+  "Send for approval": "ఆమోదానికి పంపండి",
+  "Change of the value": "విలువలో మార్పు",
+  "No increase for the budget": "బడ్జెట్‌పై పెరుగుదల లేదు",
+  "Only an approved order can change": "ఆమోదించిన ఆర్డర్‌ను మాత్రమే మార్చవచ్చు",
+  "An approved order changes only through a revision":
+    "ఆమోదించిన ఆర్డర్ సవరణ ద్వారా మాత్రమే మారుతుంది",
+  "Only the person who opened the revision can change it":
+    "సవరణ మొదలుపెట్టినవారే దాన్ని మార్చగలరు",
+  "Change the order first: nothing differs from the one in force":
+    "ముందు ఆర్డర్ మార్చండి: అమలులో ఉన్నదానికి తేడా లేదు",
+  "A delivery that has come stays in the schedule": "వచ్చిన సరుకు తేదీల్లో అలాగే ఉండాలి",
+  "Give the reason in 10 letters or more": "కారణం 10 అక్షరాలు లేదా ఎక్కువ రాయండి",
+  "Part of the order is delivered. Use Short close for the rest":
+    "కొంత సరుకు వచ్చింది. మిగిలినదానికి మిగిలినది ముగించండి వాడండి",
+  "Nothing is delivered yet. Cancel the order instead":
+    "ఇంకా ఏమీ రాలేదు. ఆర్డర్ రద్దు చేయండి",
+  "Everything is delivered": "మొత్తం సరుకు వచ్చింది",
 };

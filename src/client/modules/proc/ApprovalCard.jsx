@@ -5,11 +5,20 @@ import { procText } from "./words";
 const rank = (card, t) =>
   card.lowest === undefined ? null : t(card.lowest ? "Lowest" : "Not lowest");
 const gate = (card, t) => card.gateWords && t(card.gateWords.split(" · ")[0]);
+// "+₹2,90,000.00" of an amendment.
+const change = (card) =>
+  (card.changePaise < 0 ? "−" : "+") + cash(Math.abs(card.changePaise));
+const changes = {
+  AMEND: "Change of the value",
+  CLOSE: "Short close",
+  CANCEL: "Cancellation",
+};
 // The card in one line, for a list.
 export function cardLine(card, language) {
   const t = procText(language);
   return [
     card.amountPaise && cash(card.amountPaise),
+    card.change && change(card),
     card.vendor || card.items?.join(", "),
     gate(card, t),
     rank(card, t),
@@ -27,6 +36,8 @@ export function ApprovalCard({ card, project, docNo, language }) {
           ["Project", project],
           ["Vendor", card.vendor],
           ["Items", card.items?.join(", ")],
+          card.change && [changes[card.change], change(card)],
+          card.change && ["Reason", card.reason],
           ["Total without GST", card.amountPaise && cash(card.amountPaise)],
           [
             "Total with GST",
@@ -39,15 +50,17 @@ export function ApprovalCard({ card, project, docNo, language }) {
             card.lowest !== undefined &&
               rank(card, t) + (card.reason ? " · " + card.reason : ""),
           ],
-        ].map(
-          ([label, value]) =>
-            value && (
-              <div key={label}>
-                <dt>{t(label)}</dt>
-                <dd>{value}</dd>
-              </div>
-            ),
-        )}
+        ]
+          .filter(Boolean)
+          .map(
+            ([label, value]) =>
+              value && (
+                <div key={label}>
+                  <dt>{t(label)}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ),
+          )}
       </dl>
       {card.gateWords && (
         <p className="procGate" data-tone={gateTone(card.gateResult)}>

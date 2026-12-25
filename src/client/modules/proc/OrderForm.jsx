@@ -28,10 +28,12 @@ const saved = (l) => ({
     quantity: plain(s.quantityMilli, 1000),
   })),
 });
-// A new order without a statement, or the change of a draft (`order`).
+// A new order without a statement, or the change of a draft (`order`). `amend`
+// holds the lines in force of an order that is amended: they stay in the form.
 export function OrderForm({
   data,
   order = undefined,
+  amend = undefined,
   choose = undefined,
   busy,
   refused,
@@ -174,7 +176,7 @@ export function OrderForm({
             </select>
           </label>
         )}
-        {!order?.comparison && (
+        {!amend && !order?.comparison && (
           <label className="wide">
             {t("Why there is no statement")}
             <input
@@ -289,7 +291,7 @@ export function OrderForm({
               </select>
             </label>
             <Deliveries {...{ l, unit, t }} set={(next) => set(l.key, next)} />
-            {!l.id && lines.length > 1 && (
+            {(amend ? !amend.has(l.id) : !l.id && lines.length > 1) && (
               <div className="wide">
                 <button
                   type="button"
@@ -309,7 +311,7 @@ export function OrderForm({
           <span>
             {t("Taxable value")} <b>{cash(total)}</b>
           </span>
-          {!order && (
+          {(!order || amend) && (
             <button
               type="button"
               onClick={() => setLines((all) => [...all, blank()])}

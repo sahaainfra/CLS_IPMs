@@ -17,8 +17,8 @@ CREATE INDEX proc_order_revisions_project_id_idx ON proc_order_revisions(project
 CREATE INDEX proc_order_revisions_order_id_idx ON proc_order_revisions(order_id);
 CREATE UNIQUE INDEX proc_order_revisions_open_key ON proc_order_revisions(order_id) WHERE state IN ('DRAFT','SUBMITTED','RETURNED') AND deleted_at IS NULL;
 INSERT INTO core_revision_reasons(id,company_id,code,label,created_at,updated_at,created_by,updated_by)
-SELECT id || ':DATE_CHANGE',id,'DATE_CHANGE','Change a date','2026-12-25T04:50:00Z','2026-12-25T04:50:00Z','migration','migration'
+SELECT id || ':DATE_CHANGE',id,'DATE_CHANGE','Date change','2026-12-25T04:50:00Z','2026-12-25T04:50:00Z','migration','migration'
 FROM core_companies WHERE deleted_at IS NULL ON CONFLICT(company_id,code) DO NOTHING;
 INSERT INTO core_revision_reasons(id,company_id,code,label,created_at,updated_at,created_by,updated_by)
-SELECT id || ':TERMS_CHANGE',id,'TERMS_CHANGE','Change the terms','2026-12-25T04:50:00Z','2026-12-25T04:50:00Z','migration','migration'
+SELECT id || ':TERMS_CHANGE',id,'TERMS_CHANGE','Terms change','2026-12-25T04:50:00Z','2026-12-25T04:50:00Z','migration','migration'
 FROM core_companies WHERE deleted_at IS NULL ON CONFLICT(company_id,code) DO NOTHING;

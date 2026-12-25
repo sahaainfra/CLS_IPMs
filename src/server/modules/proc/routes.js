@@ -3,6 +3,8 @@ import {
   comparisonView,
   homeView,
   openingRight,
+  orderAmend,
+  orderClose,
   orderCreate,
   orderView,
   indentCreate,
@@ -65,6 +67,14 @@ import {
   saveTerms,
   submitOrder,
 } from "./orders.js";
+import {
+  amendOrder,
+  compareOrder,
+  dropRevision,
+  endOrder,
+  orderEnding,
+  orderRevisions,
+} from "./orderRevisions.js";
 import { saveVendorList, vendorList } from "./vendors.js";
 import { importOpening, listOpening } from "./openingOrders.js";
 // Method, path, the right the service checks, and the answer. A POST that

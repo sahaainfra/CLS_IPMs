@@ -1,3 +1,4 @@
+import { openAmendments, titleOf } from "./orderRevisions.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { buildHome } from "../../platform/widgets/home.js";
@@ -83,6 +84,30 @@ function orders(g) {
     ),
   }));
 }
+// What changes an approved order waits like an order of its own.
+function changes(g) {
+  const asked = new Map(openAmendments(g).map((x) => [x.rev.id, x.asked]));
+  return read(
+    g,
+    `SELECT r.*,o.reference,p.name AS vendor FROM proc_order_revisions r JOIN proc_orders o ON o.id=r.order_id JOIN mdm_catalog p ON p.id=o.vendor_id
+     WHERE r.company_id=? AND r.project_id=? AND r.deleted_at IS NULL AND o.deleted_at IS NULL AND r.state IN ${holders(open)}`,
+    ...open,
+  ).map((r) => ({
+    ...r,
+    reference: r.reference + " · " + titleOf(r),
+    kind: "ORDER",
+    title: r.vendor,
+    amountPaise: r.amount_paise,
+    linkId: r.order_id,
+    stopped: (asked.get(r.id) ?? [])
+      .filter((l) => l.gate_result === "Blocked")
+      .map((l) => ({
+        ...l,
+        quantity_milli: Math.max(0, l.moreMilli),
+        taxable_paise: Math.max(0, l.morePaise),
+      })),
+  }));
+}
 // Quantities still to come from an approved order, with their due date.
 export const deliveries = (g) =>
   read(
@@ -110,7 +135,7 @@ function projectData(g) {
     project: g.projectId,
     work,
     indents: allowed(g, "proc.indent.view") ? indents(g, !everything) : [],
-    orders: everything ? orders(g) : [],
+    orders: everything ? [...orders(g), ...changes(g)] : [],
     comparisons: allowed(g, "proc.cs.view")
       ? read(
           g,
@@ -189,7 +214,10 @@ function projectData(g) {
     }
     const [path, id] = {
       INDENT: [indentsPath, d.id],
-      ORDER: [d.type === "OPENING" ? openingPath : ordersPath, d.id],
+      ORDER: [
+        d.type === "OPENING" ? openingPath : ordersPath,
+        d.linkId ?? d.id,
+      ],
       COMPARISON: [comparisonsPath, d.id],
       PLAN: [plansPath, d.id],
     }[d.kind];

@@ -343,3 +343,30 @@
     white-space: normal;
   }
 }
+.procChanges,
+.procRevisions {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.procChanges .procPapers {
+  align-items: center;
+  gap: 6px;
+}
+.procChanges small {
+  color: var(--muted);
+}
+.procEnd {
+  display: grid;
+  gap: var(--section-gap);
+}
+.procEnd :is(p, dl) {
+  margin: 0;
+}
+.procEnd textarea {
+  display: block;
+  width: 100%;
+}
+.procRevisions .revCompare td {
+  white-space: nowrap;
+}

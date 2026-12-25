@@ -10,6 +10,8 @@ export function RevisionHistory({
   language = "en",
   onFiles = undefined,
   onProtocol = undefined,
+  people = false,
+  format = (paise) => money(paise, language),
 }) {
   const t = words(language);
   const { data, error, reload } = useRevisionRead(
@@ -26,8 +28,8 @@ export function RevisionHistory({
         {rows.map((r) => (
           <li key={r.id}>
             <div className="heading">
-              <RevisionBadge revision={r} language={language} />
-              <strong>{money(r.summary.amount, language)}</strong>
+              <RevisionBadge revision={r} language={language} people={people} />
+              <strong>{format(r.summary.amount)}</strong>
             </div>
             <div className="revCaption">
               <b>{t(r.reasonType)}</b> ·{" "}
