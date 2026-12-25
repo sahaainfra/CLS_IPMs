@@ -19,6 +19,7 @@ import { cardLink, cardScope } from "../proc/cards.js";
 import { budgetInForce } from "../proc/service.js";
 import { atomic, store, today } from "../updates/store.js";
 import { chooseProject, ctrScope, nextNumber } from "./service.js";
+import { eligibility } from "./registrationLife.js";
 import { subcontractorByCode } from "./subcontractors.js";
 import { settingOf } from "./values.js";
 const cell = (v) => String(v ?? "").trim();
@@ -206,6 +207,8 @@ function reader(g) {
       paper = cell(r.orderNo).slice(0, 40);
     must(found, "Unknown subcontractor");
     must(found.row?.state === "APPROVED", "The subcontractor is not approved");
+    const restriction = eligibility(s, found.row, projectId, day, "order");
+    must(!restriction, restriction);
     must(paper, "Enter the work order number");
     const key = found.row.id + "|" + paper.toLowerCase();
     must(!known.has(key), "Already imported");

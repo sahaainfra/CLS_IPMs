@@ -143,6 +143,11 @@ export function listSubcontractors(deps, actor, q) {
           docs = documents(s, project, f, day);
         return {
           class: f.class,
+          changed: !!s.one(
+            "SELECT id FROM ctr_subcontractor_requests WHERE company_id=? AND subcontractor_id=? AND kind<>'INITIAL' AND deleted_at IS NULL",
+            s.c,
+            r.id,
+          ),
           validTo: meta.validTo,
           renewal: pending?.kind === "RENEWAL",
           pending: pending?.kind,

@@ -224,6 +224,9 @@ const short = (s, q) => {
   if (q.kind !== "CHANGE" || !q.prior_id) return false;
   const before = JSON.parse(s.find(requests, q.prior_id).proposal),
     after = JSON.parse(q.proposal);
+  for (const fields of [before, after])
+    for (const k of Object.keys(fields.documents || {}))
+      if (/^completion\d+$/.test(k)) delete fields.documents[k];
   return [...new Set([...Object.keys(before), ...Object.keys(after)])].every(
     (k) => simpleKeys.includes(k) || equal(before[k], after[k]),
   );
@@ -274,7 +277,12 @@ export function edit(deps, actor, id, b, change = false) {
       },
       q,
     );
-    if (kind === "INITIAL") persist(g, firms, columns(f), r);
+    if (kind === "INITIAL") {
+      persist(g, firms, columns(f), r);
+      const partner = s.find("mdm_catalog", r.partner_id);
+      if (partner.state === "DRAFT" && partner.name !== f.name)
+        registrationDecision(s, partner, q, f, "DRAFT", null);
+    }
     linkProof(g, id, f);
     if (
       q?.state === "RETURNED" &&
@@ -298,6 +306,10 @@ function verify(g, q) {
     const conflicts = duplicate(s, f, q.subcontractor_id);
     check(!conflicts, 422, conflicts);
     const gaps = missing(f, rulesOf(s, p)).flat();
+    if (q.kind === "RENEWAL")
+      for (const d of documents(s, p, f, today(g.deps)))
+        if (d.required && d.status === "Expired")
+          gaps.push(d.label + " expired");
     check(!gaps.length, 422, gaps.join(" · "));
     for (const r of f.rates)
       check(
@@ -387,9 +399,15 @@ export const registrationResolver = (deps) => ({
       initial = q.kind === "INITIAL",
       bankChanged =
         initial ||
+        !!s.one(
+          "SELECT 1 FROM mdm_catalog WHERE company_id=? AND page='approvals' AND code=? AND deleted_at IS NULL",
+          s.c,
+          "BANK-" + q.id,
+        ) ||
         ["bank", "accountNumber", "accountName", "ifsc", "branch"].some(
           (k) => application(s, r)[k] !== f[k],
         );
+    if (approved && q.kind !== "BLACKLIST") verify(g, q);
     const checks = bankChanged
       ? s
           .all(
@@ -527,6 +545,12 @@ export function detail(deps, a, id, project) {
         : "Ready to send",
     },
     proposed: show(fields),
+    gstTreatment:
+      f.gstStatus === "REGISTERED"
+        ? "Regular GST"
+        : settingOf(s, p, "ctr.tax.unregistered_rcm")
+          ? "Reverse charge setting enabled"
+          : "No GST on work orders or bills",
     history: history.map((q) => ({
       id: q.id,
       kind: q.kind,

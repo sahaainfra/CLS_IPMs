@@ -1,3 +1,10 @@
+import {
+  registrationFlag,
+  registerPath,
+  changesPath,
+  registerRight,
+} from "../../../shared/registration.js";
+import { subcontractorView } from "../../../shared/subcontracts.js";
 import { lazy } from "react";
 import {
   comparisonPath,
@@ -10,6 +17,18 @@ import {
   workOrderView,
 } from "../../../shared/subcontracts.js";
 export const ctrPages = [
+  ...[
+    [registerPath, "Subcontractors", subcontractorView],
+    [registerPath + "/new", "Add subcontractor", registerRight],
+    [changesPath, "Subcontractor changes", subcontractorView],
+  ].map(([path, label, permission]) => ({
+    path,
+    label,
+    permission,
+    flag: registrationFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Registration")),
+  })),
   {
     path: subHomePath,
     label: "Subcontracts dashboard",

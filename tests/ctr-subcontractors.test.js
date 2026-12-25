@@ -270,3 +270,73 @@ test("renewals, due, expired, payment hold and event are idempotent", async () =
   assert.match(meta().hold, /Insurance/);
   assert.equal(firm(1).state, "EXPIRED");
 });
+test("document rules follow the constitution and trade and submission is enforced on the server", async () => {
+  const maker = await as("sunil.t"),
+    finance = await as("lakshmi.v");
+  const body = {
+    projectId,
+    key: "ctr.sub.documents",
+    level: "PROJECT",
+    reason: "Test trade papers",
+    value: {
+      "*": ["panCard", "cheque"],
+      FIRM: ["deed"],
+      Electrical: ["licence", "pf"],
+    },
+  };
+  await finance("ctr/options", "PATCH", body);
+  const path = url + "/" + firm(6).id,
+    r = await maker(path);
+  assert.equal(r.documents.find((d) => d.type === "pf").required, true);
+  assert.equal(r.documents.find((d) => d.type === "deed").required, true);
+  const docs = { ...r.fields.documents };
+  delete docs.licence;
+  const draft = await maker(
+    path + "/changes",
+    "POST",
+    { fields: { documents: docs } },
+    201,
+  );
+  await maker(path + "/submit", "POST", {}, 422);
+  assert.equal(
+    one(
+      "SELECT state FROM ctr_subcontractor_requests WHERE id=?",
+      draft.requestId,
+    ).state,
+    "DRAFT",
+  );
+  await finance("ctr/options", "PATCH", { ...body, value: null });
+});
+test("scoped numbers, files and filtered register", async () => {
+  const pm = await as("ramesh.p"),
+    finance = await as("lakshmi.v");
+  const path = url + "/" + firm(5).id,
+    full = await finance(path),
+    redacted = await pm(path);
+  assert.ok(full.documents.find((d) => d.type === "panCard").url);
+  assert.ok(!redacted.documents.find((d) => d.type === "panCard").url);
+  assert.ok(redacted.documents.find((d) => d.type === "licence").url);
+  const rows = (
+    await finance(
+      url + "?projectId=LVR-A&trade=Electrical&class=B&status=APPROVED",
+    )
+  ).rows;
+  assert.ok(
+    rows.every(
+      (r) =>
+        r.class === "B" &&
+        r.state === "APPROVED" &&
+        r.trades.includes("Electrical"),
+    ),
+  );
+  assert.ok(rows.some((r) => r.reference === "SCR-0005"));
+  for (const value of [
+    full.fields.accountNumber,
+    full.fields.pan,
+    full.fields.gst[0].gstin,
+  ]) {
+    assert.ok(!JSON.stringify(rows).includes(value));
+    assert.ok(!JSON.stringify(redacted).includes(value));
+  }
+  await pm(url + "/" + firm(2).id, "GET", undefined, 403);
+});

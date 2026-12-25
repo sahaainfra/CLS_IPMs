@@ -106,6 +106,8 @@ function current() {
   const route = readAddress(
     location.hash.startsWith("#/") ? location.hash.slice(1) : "/home",
   );
+  const registration = route.path.match(/^\/ctr\/subcontractors\/([\w-]+)(\/edit)?$/);
+  if(registration && registration[1]!=="new"){ route.path="/ctr/subcontractors"; route.id=registration[1]; }
   const params = new URLSearchParams(location.hash.split("?")[1]);
   return {
     ...route,
@@ -114,7 +116,7 @@ function current() {
       route.path,
     tab: params.get("tab"),
     listParams: Object.fromEntries(["search","page","sort","from","to","category","itemType","status","by","plantId","period"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
-    q: params.get("q") || "",
+    q: registration?.[2] ? "edit" : params.get("q") || "",
   };
 }
 async function loadKit({ api, project }) {

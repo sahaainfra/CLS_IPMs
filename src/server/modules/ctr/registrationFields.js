@@ -232,7 +232,8 @@ export function normalize(g, input, id) {
       "Check PAN",
     );
   if (f.gstStatus !== "REGISTERED") f.gst = [];
-  const states = new Set();
+  const states = new Set(),
+    ids = new Set();
   for (const r of f.gst) {
     if (r.gstin)
       check(
@@ -242,6 +243,10 @@ export function normalize(g, input, id) {
         422,
         "Check GSTIN",
       );
+    if (r.gstin) {
+      check(!ids.has(r.gstin), 422, "Enter each GSTIN once");
+      ids.add(r.gstin);
+    }
     if (r.state) {
       check(
         !states.has(r.state.toLowerCase()),
