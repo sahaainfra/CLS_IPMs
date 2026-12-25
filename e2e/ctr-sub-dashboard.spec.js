@@ -47,6 +47,26 @@ everySize(
         path: "/tmp/sub-dashboard-" + w + ".png",
         fullPage: true,
       });
+    if (w === 768) {
+      await projectSession(page, "anil.m", () => code);
+      await page.goto("/#/ctr/subcontractors?project=LVR-A");
+      await page
+        .getByRole("button", { name: /Open dashboard.*Bhavani Constructions/ })
+        .click();
+      await main.getByText("Run rating", { exact: true }).click();
+      await main.locator('input[type="month"]').fill("2026-10");
+      for (const field of ["progress", "quality", "safety", "compliance"])
+        await main.locator('input[name="' + field + '"]').fill("90");
+      await main.getByRole("button", { name: "Save assessment" }).click();
+      await expect(main.locator('[role="status"]')).toContainText(
+        "Assessment saved",
+      );
+      await main.getByRole("button", { name: /Run saved assessments/ }).click();
+      await expect(main.locator('[role="status"]')).toContainText("Rated 1");
+      await expect(main).toContainText("90 · A");
+      await noOverflow(page);
+      await bigEnough(page);
+    }
     if (w === 1280) {
       await page.goto("/#/ctr/subcontractors?project=LVR-A");
       await page

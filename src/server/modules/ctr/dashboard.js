@@ -18,7 +18,7 @@ import { projectData } from "./home.js";
 import { budgetComparison, asked } from "./budgetComparison.js";
 import { listSubcontractors } from "./subcontractors.js";
 
-import { dashboardFlag, history } from "./ratings.js";
+import { dashboardFlag, history, pendingInputs } from "./ratings.js";
 export function pace(certified, elapsed) {
   if (certified == null || elapsed == null) return "Unknown";
   return certified < elapsed - 10
@@ -150,6 +150,9 @@ function snapshot(deps, actor, id, projectId, required) {
   const orders = data.running.filter(own);
   const money = can(actor, moneyView, { projectId });
   const papers = data.all.filter(own);
+  const canRate =
+    ctrOption(s, projectId, "ctr.opt.sub_rating") &&
+    can(actor, runRight, { projectId });
   const monthly = history(s, projectId, id)
     .filter((r, i, a) => i === 0 || a[i - 1].period !== r.period)
     .slice(0, 6);
@@ -166,9 +169,8 @@ function snapshot(deps, actor, id, projectId, required) {
       day,
       firm,
       ratings: monthly,
-      canRate:
-        ctrOption(s, projectId, "ctr.opt.sub_rating") &&
-        can(actor, runRight, { projectId }),
+      canRate,
+      ...(canRate && { assessments: pendingInputs(s, projectId, id) }),
       canRemark: can(actor, remarkRight, { projectId }),
       site: siteRecords(s, projectId, id, day),
       rates: money

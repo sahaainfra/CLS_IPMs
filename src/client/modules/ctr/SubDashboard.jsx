@@ -46,23 +46,30 @@ export default function SubDashboard({ actor, scope, route, go, hasPath }) {
   const t = dashboardText(actor.language, subText(actor.language)),
     title = t("Subcontractor dashboard"),
     back = () => go("/ctr/subcontractors", "All", "", scope);
+  const [version, refresh] = useState(0);
   const { data, error } = useServerData(
     !!route.id,
     "ctr/subcontractors/" + route.id + "/dashboard",
     "",
     { projectId: scope || "all" },
+    String(version),
+    true,
   );
   if (!data) return <Shell {...{ title, back, error, t }} />;
   return (
     <div className="subPage subOverview stack">
       <PageHeader {...{ title, t, back }} parent={t("Subcontracts")} />
       {data.rows.map((r) => (
-        <Project key={r.projectId + r.firm.id} {...{ r, t, go, hasPath }} />
+        <Project
+          reload={() => refresh((v) => v + 1)}
+          key={r.projectId + r.firm.id}
+          {...{ r, t, go, hasPath }}
+        />
       ))}
     </div>
   );
 }
-function Project({ r, t, go, hasPath }) {
+function Project({ r, t, go, hasPath, reload }) {
   const { firm: f, balances: b, ratings, projectId } = r,
     phone = usePhone();
   const [more, expand] = useState(false),
@@ -212,7 +219,7 @@ function Project({ r, t, go, hasPath }) {
           )}
           <section className="panel padBox">
             <h2>{t("Monthly rating")}</h2>
-            {r.canRate && <Assessment r={r} t={t} />}
+            {r.canRate && <Assessment reload={reload} r={r} t={t} />}
             {ratings.map((x) => (
               <div key={x.id}>
                 {x.period} <progress value={x.score} max="100" /> {x.score} ·{" "}
@@ -227,7 +234,9 @@ function Project({ r, t, go, hasPath }) {
                 {x.remarks.map((note, i) => (
                   <p key={i}>{note.remark}</p>
                 ))}
-                {r.canRemark && <Assessment r={r} rating={x.id} t={t} />}
+                {r.canRemark && (
+                  <Assessment reload={reload} r={r} rating={x.id} t={t} />
+                )}
               </div>
             ))}
           </section>
@@ -331,7 +340,11 @@ function Compare({ projectId, f, t }) {
     </section>
   );
 }
-function Assessment({ r, rating = "", t }) {
+function Assessment({ r, rating = "", t, reload }) {
+  const [period, select] = useState("");
+  const [notice, inform] = useState("");
+  const draft = r.assessments?.find((x) => x.period === period);
+
   const [error, fail] = useState(""),
     [busy, setBusy] = useState(false);
   const fields = ["progress", "quality", "safety", "compliance"];
@@ -340,29 +353,56 @@ function Assessment({ r, rating = "", t }) {
     if (busy) return;
     setBusy(true);
     const values = Object.fromEntries(new FormData(e.currentTarget));
+    const action = e.nativeEvent.submitter?.value;
+    fail("");
+    inform("");
     const projectId = r.projectId;
     try {
-      await api("ctr/sub-ratings/" + (rating ? rating + "/remarks" : "run"), {
-        method: "POST",
-        body: rating
-          ? { projectId, remark: values.remark }
-          : {
-              projectId,
-              period: values.period,
-              reason: values.reason,
-              entries: [
-                {
-                  subcontractorId: r.firm.id,
-                  ...Object.fromEntries(
-                    fields
-                      .filter((k) => values[k] !== "")
-                      .map((k) => [k, Number(values[k])]),
-                  ),
-                },
-              ],
-            },
-      });
-      location.reload();
+      const entry = {
+        subcontractorId: r.firm.id,
+        ...Object.fromEntries(
+          fields
+            .filter((k) => values[k] !== "")
+            .map((k) => [k, Number(values[k])]),
+        ),
+      };
+      const post = (path, body) =>
+        api("ctr/sub-ratings/" + path, { method: "POST", body });
+      if (rating) {
+        await post(rating + "/remarks", { projectId, remark: values.remark });
+        inform(t("Remark saved"));
+      } else if (action === "stage") {
+        await post("assessments", { projectId, period, ...entry });
+        inform(t("Assessment saved"));
+      } else if (action === "batch") {
+        const result = await post("run", { projectId, period });
+        inform(
+          [
+            t("Rated") + " " + result.rows.length,
+            t("Already rated") + " " + result.alreadyRated.length,
+            ...result.pending.map(
+              (x) =>
+                x.reference +
+                " · " +
+                t(
+                  x.missing === "progress"
+                    ? "Progress required"
+                    : "Assessment required",
+                ),
+            ),
+          ].join(" · "),
+        );
+      } else {
+        await post("run", {
+          projectId,
+          period,
+          reason: values.reason,
+          entries: [entry],
+        });
+        inform(t("Rating saved"));
+      }
+      reload();
+      setBusy(false);
     } catch (err) {
       fail(err.message);
       setBusy(false);
@@ -383,13 +423,26 @@ function Assessment({ r, rating = "", t }) {
           <>
             <label>
               {t("Month")}
-              <input type="month" name="period" required />
+              <input
+                type="month"
+                name="period"
+                value={period}
+                onChange={(e) => {
+                  select(e.target.value);
+                  inform("");
+                  fail("");
+                }}
+                required
+              />
+              {draft && <small>{t("Assessment saved")}</small>}
             </label>
             <div className="subFigures">
               {fields.map((k) => (
                 <label key={k}>
                   {t(k)}
                   <input
+                    key={period + k}
+                    defaultValue={draft?.[k] ?? ""}
                     type="number"
                     min="0"
                     max="100"
@@ -408,7 +461,22 @@ function Assessment({ r, rating = "", t }) {
           </>
         )}
         {error && <p role="alert">{error}</p>}
-        <button disabled={busy}>{t("Save")}</button>
+        {notice && <p role="status">{notice}</p>}
+        <div className="subActions">
+          <button disabled={busy}>
+            {t(rating ? "Save" : "Rate this firm")}
+          </button>
+          {!rating && (
+            <>
+              <button disabled={busy} value="stage">
+                {t("Save assessment")}
+              </button>
+              <button disabled={busy || !period} value="batch" formNoValidate>
+                {t("Run saved assessments")} · {r.projectId}
+              </button>
+            </>
+          )}
+        </div>
       </form>
     </details>
   );

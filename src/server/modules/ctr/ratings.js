@@ -2,7 +2,7 @@ import { evidence } from "./ratingEvidence.js";
 import { subcontractorView } from "../../../shared/subcontracts.js";
 import { check } from "../eng/validators.js";
 import { today, atomic } from "../updates/store.js";
-import { ctrScope } from "./service.js";
+import { ctrScope, chooseProject } from "./service.js";
 import { settingOf, ctrOption } from "./values.js";
 export const dashboardFlag = "ff.ctr.p1704",
   runRight = "ctr.rating.run";
@@ -57,8 +57,20 @@ export function ratings(deps, actor, { projectId, subcontractorId }) {
   firm(s, projectId, subcontractorId);
   return { rows: history(s, projectId, subcontractorId) };
 }
-export function runRatings(deps, actor, b = {}) {
-  const { projectId, period, entries } = b;
+export function pendingInputs(s, projectId, id) {
+  return s
+    .all(
+      `SELECT i.period,i.components FROM ctr_rating_inputs i
+ WHERE i.company_id=? AND i.project_id=? AND i.subcontractor_id=? AND i.deleted_at IS NULL
+ AND NOT EXISTS(SELECT 1 FROM ctr_sub_ratings r WHERE r.company_id=i.company_id AND r.project_id=i.project_id AND r.subcontractor_id=i.subcontractor_id AND r.period=i.period AND r.deleted_at IS NULL)
+ ORDER BY i.period DESC`,
+      s.c,
+      projectId,
+      id,
+    )
+    .map((r) => ({ period: r.period, ...JSON.parse(r.components) }));
+}
+function ratingScope(deps, actor, projectId, period) {
   const { s } = ctrScope(deps, actor, projectId, runRight, dashboardFlag);
   check(
     ctrOption(s, projectId, "ctr.opt.sub_rating"),
@@ -67,11 +79,127 @@ export function runRatings(deps, actor, b = {}) {
   );
   check(
     typeof period === "string" &&
-      /^\d{4}-(0[1-9]|1[0-2])$/.test(period) &&
+      /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(period) &&
       period < today(deps).slice(0, 7),
     422,
     "Choose a finished month",
   );
+  return s;
+}
+export function saveAssessment(deps, actor, b = {}) {
+  const { projectId, period, subcontractorId: id } = b;
+  const s = ratingScope(deps, actor, projectId, period);
+  firm(s, projectId, id);
+  check(
+    !history(s, projectId, id).some((r) => r.period === period),
+    409,
+    "Use a correction with a reason for a rated month",
+  );
+  const components = {};
+  for (const key of ["progress", "quality", "safety", "compliance"]) {
+    if (key === "progress" && b[key] == null) continue;
+    check(
+      Number.isFinite(b[key]) && b[key] >= 0 && b[key] <= 100,
+      422,
+      "Check " + key,
+    );
+    components[key] = b[key];
+  }
+  const old = s.one(
+    "SELECT * FROM ctr_rating_inputs WHERE company_id=? AND project_id=? AND period=? AND subcontractor_id=? AND deleted_at IS NULL",
+    s.c,
+    projectId,
+    period,
+    id,
+  );
+  const key = s.save(
+    "ctr_rating_inputs",
+    {
+      project_id: projectId,
+      period,
+      subcontractor_id: id,
+      components: JSON.stringify(components),
+    },
+    old,
+  );
+  return { id: key, period, subcontractorId: id, components };
+}
+// Process only projects where the acting manager can run ratings. Never
+// overwrite an existing month or award points where evidence is absent.
+function runMonth(deps, actor, { projectId, period }) {
+  const projects = projectId
+    ? [projectId]
+    : chooseProject(deps, actor, undefined, runRight).projects.map(
+        (p) => p.code,
+      );
+  const rows = [],
+    pending = [],
+    alreadyRated = [],
+    disabled = [];
+  for (const project of projects) {
+    const { s } = ctrScope(deps, actor, project, runRight, dashboardFlag);
+    if (!projectId && !ctrOption(s, project, "ctr.opt.sub_rating")) {
+      disabled.push(project);
+      continue;
+    }
+    ratingScope(deps, actor, project, period);
+    const candidates = s.all(
+      `SELECT f.id,f.reference,i.components,
+ EXISTS(SELECT 1 FROM ctr_sub_ratings r WHERE r.company_id=f.company_id AND r.project_id=? AND r.subcontractor_id=f.id AND r.period=? AND r.deleted_at IS NULL) AS rated
+ FROM ctr_subcontractors f LEFT JOIN ctr_rating_inputs i ON i.company_id=f.company_id AND i.project_id=? AND i.subcontractor_id=f.id AND i.period=? AND i.deleted_at IS NULL
+ WHERE f.company_id=? AND f.deleted_at IS NULL AND EXISTS(SELECT 1 FROM json_each(f.projects) WHERE value=?)
+ AND (i.id IS NOT NULL OR EXISTS(SELECT 1 FROM ctr_work_orders o WHERE o.company_id=f.company_id AND o.project_id=? AND o.subcontractor_id=f.id AND o.state IN ('APPROVED','ISSUED','CLOSED') AND o.deleted_at IS NULL AND substr(o.ordered_on,1,7)<=? AND (o.closed_on IS NULL OR substr(o.closed_on,1,7)>=?))) ORDER BY f.reference`,
+      project,
+      period,
+      project,
+      period,
+      s.c,
+      project,
+      project,
+      period,
+      period,
+    );
+    const entries = [];
+    for (const item of candidates) {
+      const ref = {
+        projectId: project,
+        subcontractorId: item.id,
+        reference: item.reference,
+      };
+      if (item.rated) {
+        alreadyRated.push(ref);
+        continue;
+      }
+      if (!item.components) {
+        pending.push({ ...ref, missing: "assessment" });
+        continue;
+      }
+      const fields = JSON.parse(item.components);
+      if (
+        fields.progress == null &&
+        evidence(s, project, item.id, period).progress == null
+      ) {
+        pending.push({ ...ref, missing: "progress" });
+        continue;
+      }
+      entries.push({ ...fields, subcontractorId: item.id });
+    }
+    if (entries.length)
+      rows.push(
+        ...rateEntries(deps, actor, { projectId: project, period, entries })
+          .rows,
+      );
+  }
+  return { rows, pending, alreadyRated, disabled };
+}
+export function runRatings(deps, actor, b = {}) {
+  if (b.entries === undefined)
+    return atomic(deps.db, () => runMonth(deps, actor, b));
+  return rateEntries(deps, actor, b);
+}
+function rateEntries(deps, actor, b) {
+  const { projectId, period, entries } = b;
+  const s = ratingScope(deps, actor, projectId, period);
   check(
     Array.isArray(entries) &&
       entries.length &&
@@ -130,6 +258,7 @@ export function runRatings(deps, actor, b = {}) {
         );
       return {
         ...result,
+        projectId,
         subcontractorId: id,
         reviewClass,
       };

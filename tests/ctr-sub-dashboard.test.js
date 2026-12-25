@@ -251,3 +251,47 @@ test("monthly progress uses month-end certification, relief days and actual evid
   assert.equal(result.components.evidence.planned, null);
   assert.equal(result.components.evidence.excludedDays, 0);
 });
+test("monthly batch publishes assessed firms only and never silently rerates", async () => {
+  const manager = await login("anil.m");
+  const site = await login("kiran.j");
+  const run = "ctr/sub-ratings/run",
+    stage = "ctr/sub-ratings/assessments";
+  const period = "2026-07",
+    entry = {
+      period,
+      projectId: "LVR-A",
+      subcontractorId: id,
+      quality: 90,
+      safety: 95,
+      compliance: 100,
+    };
+  await site(run, "POST", { period }, 403);
+  await site(stage, "POST", entry, 403);
+  await manager(stage, "POST", { ...entry, safety: 110 }, 422);
+  await manager(stage, "POST", entry);
+  const staged = await manager(path + "?projectId=LVR-A");
+  assert.equal(staged.rows[0].assessments[0].quality, 90);
+  assert.equal((await site(path)).rows[0].assessments, undefined);
+  const incomplete = await manager(run, "POST", { period }, 201);
+  assert.ok(
+    incomplete.pending.some(
+      (p) => p.subcontractorId === id && p.missing === "progress",
+    ),
+  );
+  assert.ok(
+    incomplete.pending.some(
+      (p) => p.projectId === "NH44-B" && p.missing === "assessment",
+    ),
+  );
+  assert.equal(incomplete.rows.length, 0);
+  await manager(stage, "POST", { ...entry, progress: 80 });
+  const result = await manager(run, "POST", { period }, 201);
+  assert.equal(result.rows.length, 1);
+  assert.equal(result.rows[0].projectId, "LVR-A");
+  assert.equal(result.rows[0].score, 88.5);
+  const again = await manager(run, "POST", { period, projectId: "LVR-A" }, 201);
+  assert.equal(again.rows.length, 0);
+  assert.ok(again.alreadyRated.some((r) => r.subcontractorId === id));
+  assert.ok(again.pending.every((p) => p.projectId === "LVR-A"));
+  await manager(stage, "POST", entry, 409);
+});

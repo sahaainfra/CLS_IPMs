@@ -1,6 +1,6 @@
 import { dashboardFile } from "./dashboardReport.js";
 import { remark, remarkRight } from "./ratings.js";
-import { ratings, runRatings, runRight } from "./ratings.js";
+import { ratings, runRatings, runRight, saveAssessment } from "./ratings.js";
 import { dashboard, compare } from "./dashboard.js";
 import { check } from "../eng/validators.js";
 import { reportPaper } from "../core/reportPaper.js";
@@ -24,6 +24,12 @@ import { registerRight } from "../../../shared/registration.js";
 import { start, edit, submit, detail, checkDuplicate } from "./registration.js";
 import { selection } from "./registrationLife.js";
 export const ctrRoutes = [
+  [
+    "post",
+    "/ctr/sub-ratings/assessments",
+    runRight,
+    (d, r) => saveAssessment(d, r.actor, r.body),
+  ],
   [
     "post",
     "/ctr/sub-ratings/:id/remarks",

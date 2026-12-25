@@ -161,3 +161,4 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261225063000_ctr_registration | Subcontracts | Registration versions and changes in `ctr_subcontractor_requests`, Commercial review chain and register navigation. Rollback removes these additions and retains any definition in use. |
 | 20261225064000_ctr_ratings | ERP-064 | ctr_sub_ratings holds monthly scores, weights, components and correction reasons per project and firm. |
 | 20261225064100_ctr_site_records | ERP-064 | Daily subcontractor labour, quality, safety and hindrance observations by project. ctr_rating_remarks keeps PM remarks separately. |
+| 20261225064200_ctr_rating_inputs | ERP-064 | ctr_rating_inputs holds assessed components before a Commercial Manager runs a monthly batch. Final scores remain append-only. |
