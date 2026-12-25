@@ -175,13 +175,21 @@ export function askOrder(g, orderId, keep = true) {
     given = releases(g, lines),
     taken = new Map();
   return lines.map((line, i) => {
-    const name = g.s.find("mdm_items", line.item_id)?.name ?? line.description,
-      now = budgetLine(budget, line.wbs_code, { id: line.item_id, name }),
+    // A hire or a service is named by its budget line, goods by their item.
+    const name = line.hire_terms
+        ? line.description
+        : (g.s.find("mdm_items", line.item_id)?.name ?? line.description),
+      now = budgetLine(budget, line.wbs_code, {
+        id: line.hire_terms ? "-" : (line.item_id ?? "-"),
+        name,
+      }),
+      // A lump sum of the budget has no quantity to compare.
+      milli = !now || now.unit === line.unit ? line.quantity_milli : 0,
       item = now?.resource ?? name,
       key = line.wbs_code + "\n" + item.toLowerCase(),
       sum = taken.get(key) ?? { paise: 0, milli: 0, back: 0, backMilli: 0 };
     sum.paise += line.taxable_paise;
-    sum.milli += line.quantity_milli;
+    sum.milli += milli;
     sum.back += given[i].paise;
     sum.backMilli += given[i].milli;
     taken.set(key, sum);
@@ -206,8 +214,16 @@ export function askOrder(g, orderId, keep = true) {
       };
     if (keep && Object.entries(next).some(([k, v]) => line[k] !== v))
       g.s.save("proc_order_lines", next, line);
-    return { ...line, ...next, item, now, release: given[i], answer };
+    return { ...line, ...next, item, now, milli, release: given[i], answer };
   });
+}
+// The same question for one line that is not saved.
+export function askLine(g, { unit, ...line }) {
+  const answer = gate(g, { stage: "PO", ...line }, false, false);
+  return {
+    result: answer.decision,
+    words: orderWords(answer, { item: line.item, unit }),
+  };
 }
 export function askOpenOrders(g) {
   for (const { id } of g.s.all(

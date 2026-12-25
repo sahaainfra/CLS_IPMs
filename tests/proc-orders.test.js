@@ -489,6 +489,6 @@ test("the PDF: sign-off names, the vendor's box and Draft until approved", async
   assert.ok((await PDFDocument.load(bytes)).getPageCount() <= 2);
   assert.equal(
     listOrders(deps, actor("rajesh.b"), { type: "HIRE" }).rows.length,
-    0,
+    1,
   );
 });

@@ -125,6 +125,24 @@ export const orderFlag = "ff.proc.p1504",
     DELIVERED: "Delivered at site",
     EX_WORKS: "Ex-works plus freight",
   };
+// Hire: what the rate counts, and the words of its unit. The volume of a tipper
+// is its measured body, so its unit is never read as a measured quantity.
+export const hireBases = {
+    MONTH: { label: "Month", unit: "month" },
+    DAY: { label: "Day", unit: "day" },
+    HOUR: { label: "Hour", unit: "hour" },
+    M3: { label: "m³ carried", unit: "m³ of body volume" },
+  },
+  // Tippers and dumpers are the only machines hired by the volume they carry.
+  carrier = "TIP",
+  fuelBy = { US: "By us", VENDOR: "By the vendor" },
+  lumpSum = "lump sum",
+  orderPrefix = { PO: "PO", HIRE: "HO", SERVICE: "SO" },
+  orderFormat = {
+    PO: "CLS/PUR/F-01",
+    HIRE: "CLS/PUR/F-02",
+    SERVICE: "CLS/PUR/F-03",
+  };
 // Approved vendors, requests for quotation and the vendors' quotations.
 export const vendorsPath = "/proc/vendors-by-category",
   rfqsPath = "/proc/rfqs",

@@ -70,9 +70,13 @@ export function signatures(deps, actor) {
     );
   }
   // The format of the paper says how its people sign.
-  const drawn = (d) =>
-    signingKind(deps, actor, deps.workflowResolvers?.[d.doc_type]?.formatNo) ===
-    "image";
+  const drawn = (d) => {
+    const no = deps.workflowResolvers?.[d.doc_type]?.formatNo;
+    return (
+      signingKind(deps, actor, typeof no === "function" ? no(d) : no) ===
+      "image"
+    );
+  };
   const rowsOf = (instanceId, cycle) =>
     s.all(
       "SELECT * FROM sig_signatures WHERE company_id=? AND instance_id=? AND cycle=? AND deleted_at IS NULL ORDER BY seq,signed_at",

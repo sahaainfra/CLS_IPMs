@@ -3,10 +3,8 @@ import { priceBases } from "../../../shared/procurement";
 import { cash } from "../../../shared/rupees";
 import { usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
-import { milli } from "./parts";
+import { milli, paise, plain } from "./parts";
 import { quantity } from "./words";
-const paise = (v) => Math.round(Number(v || 0) * 100),
-  plain = (n, unit) => (n ? String(n / unit) : "");
 const blank = () => ({
   key: crypto.randomUUID(),
   item: "",
