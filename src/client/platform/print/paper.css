@@ -106,6 +106,13 @@
 .pictureButtons {
   flex-wrap: wrap;
 }
+.frame .content .chips.pictureButtons > button {
+  max-width: 100%;
+  white-space: normal;
+}
+.pictureButtons svg {
+  flex: none;
+}
 .pictureButtons svg {
   width: 20px;
   height: 24px;

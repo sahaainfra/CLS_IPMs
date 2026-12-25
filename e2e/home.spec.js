@@ -27,10 +27,12 @@ async function reviewNeedsYou(page, w) {
   await expect(page.locator("h1")).toContainText(
     /Good (morning|afternoon|evening), Mahesh/,
   );
-  await expect(rows).toHaveCount(3);
+  await expect(rows).toHaveCount(4);
   await expect(rows.first()).toContainText("Review site progress");
   await expect(rows.nth(1)).toContainText("Cost alert");
-  await expect(rows.last()).toContainText("BUD-0011");
+  await expect(rows.nth(2)).toContainText("BUD-0011");
+  // The adjustment that waited too long with the Project Manager.
+  await expect(rows.last()).toContainText("ADJ-0001");
   await expect(page.locator(".homeStats")).toContainText(
     /Spend this month₹[\d,]+\.\d\d/,
   );
@@ -42,9 +44,9 @@ async function reviewNeedsYou(page, w) {
     .locator(".segments:visible")
     .getByText("Lakeview", { exact: true })
     .click();
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText("Lakeview");
-  await expect(rows.last()).toContainText("BUD-0011");
+  await expect(rows.nth(1)).toContainText("BUD-0011");
   await review(page, w, "today-project", controls);
   await rows.first().click();
   await expect(page).toHaveURL(/projects.*LVR-A/);
