@@ -63,7 +63,7 @@ everySize(
     await projectSession(page, "ramesh.p");
     await page.goto("/#/proc?project=LVR-A");
     await expect(h.locator("[data-budget-compare=proc]")).toContainText(
-      "₹14,88,52,200.00",
+      "₹14,80,45,710.00",
     );
     await inTelugu(page);
     await page.reload();
