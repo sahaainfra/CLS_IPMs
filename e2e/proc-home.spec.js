@@ -35,10 +35,10 @@ everySize(
       "2",
     ]);
     await expect(chips).toHaveText([
-      "All 9",
+      "All 10",
       "Blocked 3",
       "Waiting with me 0",
-      "Waiting 3",
+      "Waiting 4",
       "Sent back 0",
       "Late 3",
     ]);
