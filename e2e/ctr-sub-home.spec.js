@@ -94,7 +94,9 @@ everySize("Subcontracts dashboard", async (page, w) => {
       path: "audit-reports/fresh-ui/17-subcontracts/" + name + "-" + w + ".png",
       fullPage: true,
     });
-  await as("mahesh.r", path);
+  await as("mahesh.r", "/#/contracts?project=all");
+  await expect(page.locator(".subHome .setupHome")).toBeVisible();
+  await page.goto(path);
   const m = page.locator(home),
     tiles = m.locator(".setupHome > .stats > button");
   await expect(tiles).toHaveCount(w < 768 ? 4 : 15);

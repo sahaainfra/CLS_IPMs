@@ -1,3 +1,5 @@
+import { recordSiteDay } from "../../src/server/modules/ctr/siteRecords.js";
+import { runRatings, history } from "../../src/server/modules/ctr/ratings.js";
 import { loadConfig } from "../../src/server/platform/config/index.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
 import { withCtr } from "../../src/server/modules/ctr/index.js";
@@ -210,6 +212,40 @@ export function seedCtrRows(db, config = loadConfig(process.env)) {
             "demo-" + doc.reference + "-" + login,
           );
         }
+    }
+    for (const [projectId, reference, progress, quality, safety] of [
+      ["LVR-A", "WOP-0001", 72, 85, 90],
+      ["NH44-B", "WOP-0002", 80, 100, 95],
+    ]) {
+      const subcontractorId = s.one(
+        "SELECT subcontractor_id FROM ctr_work_orders WHERE company_id=? AND project_id=? AND reference=?",
+        s.c,
+        projectId,
+        reference,
+      )?.subcontractor_id;
+      if (subcontractorId)
+        recordSiteDay(
+          store(deps, maker),
+          projectId,
+          subcontractorId,
+          "2026-12-17",
+          projectId === "LVR-A"
+            ? { actual: 58, committed: 80, openNcrs: ["Beam B14"] }
+            : { actual: 22, committed: 24, openNcrs: [] },
+        );
+      if (
+        subcontractorId &&
+        !history(s, projectId, subcontractorId).some(
+          (r) => r.period === "2026-11",
+        )
+      )
+        runRatings(deps, person("anil.m"), {
+          projectId,
+          period: "2026-11",
+          entries: [
+            { subcontractorId, progress, quality, safety, compliance: 100 },
+          ],
+        });
     }
     return count() - before;
   });

@@ -202,6 +202,12 @@ export const subOptions = [
 // The settings and their first values. Finance changes a value on the page; the
 // tax adviser confirms it before the first bill. Per cent in basis points.
 export const subSettings = [
+  [
+    "ctr.sub.rating_weights",
+    "Monthly subcontractor rating weights",
+    "WEIGHTS",
+    { progress: 40, quality: 25, safety: 20, compliance: 15 },
+  ],
   ["ctr.tax.tds_section", "TDS section", "SECTION", "194C", true],
   // The law's higher rate is not assumed: Finance enters it.
   [

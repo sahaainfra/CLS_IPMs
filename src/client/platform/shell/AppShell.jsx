@@ -106,6 +106,8 @@ function current() {
   const route = readAddress(
     location.hash.startsWith("#/") ? location.hash.slice(1) : "/home",
   );
+  const dashboard = route.path.match(/^\/ctr\/subcontractors\/([\w-]+)\/dashboard$/);
+  if (dashboard) { route.path = "/ctr/sub-dashboard"; route.id = dashboard[1]; }
   const registration = route.path.match(/^\/ctr\/subcontractors\/([\w-]+)(\/edit)?$/);
   if(registration && registration[1]!=="new"){ route.path="/ctr/subcontractors"; route.id=registration[1]; }
   const params = new URLSearchParams(location.hash.split("?")[1]);
@@ -115,7 +117,7 @@ function current() {
       { "/company": "/core/home", "/users": "/iam/home", "/finance": "/finance/setup", "/procurement": "/proc", "/inventory": "/inv", "/contracts": "/ctr/sub" }[route.path] ||
       route.path,
     tab: params.get("tab"),
-    listParams: Object.fromEntries(["search","page","sort","from","to","category","itemType","status","by","plantId","period"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
+    listParams: Object.fromEntries(["search","page","sort","from","to","category","itemType","status","by","plantId","period","subcontractorId"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
     q: registration?.[2] ? "edit" : params.get("q") || "",
   };
 }

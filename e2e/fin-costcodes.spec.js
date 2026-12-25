@@ -21,9 +21,12 @@ everySize(
     await expect(m).toContainText("5.4 · Security · No code yet");
     await expect(m).toContainText("Default codes");
     await expect(m.locator("section").last()).toContainText(
-      "23 / 25 lines on default codes",
+      "26 / 28 lines on default codes",
     );
-    await expect(m.locator("section").last()).toContainText("9 after");
+    await expect(m.locator("section").last()).toContainText(
+      "16 / 18 lines on default codes",
+    );
+    await expect(m.locator("section").last()).toContainText("11 after BUD-0012");
     await review(page, w, "costcodes-list", root);
     // A code in a budget says where it is used and cannot be blocked.
     await open("cost-codes?id=LAB-SKL");

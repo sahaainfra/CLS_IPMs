@@ -36,6 +36,13 @@ test("foundation routes serve health and existing module homes", async ({
     ].includes(m.permission),
   )) {
     await page.goto("/src/client/platform/shell/#" + item.path);
+    // The legacy contracts link now opens a protected dashboard.
+    // ctr-sub-home exercises this link after authentication.
+    if (item.permission === "contracts") {
+      await expect(page.locator("h1")).toHaveText("Record or page unavailable");
+      await expect(page.locator(".subHome")).toHaveCount(0);
+      continue;
+    }
     if (item.permission === "collab/messages")
       await expect(page.locator(".thread")).toBeVisible();
     else if (item.permission === "home")

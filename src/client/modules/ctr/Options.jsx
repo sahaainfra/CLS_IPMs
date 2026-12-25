@@ -38,6 +38,10 @@ const shown = (o, v, t) =>
           RUPEES: () => cash(v),
           SECTION: () => v,
           MONTHS: () => v + " " + t("months"),
+          WEIGHTS: () =>
+            Object.entries(v)
+              .map(([k, n]) => k + " " + n + "%")
+              .join(" · "),
           LIMITS: () => ["B", "C"].map((k) => k + " " + cash(v[k])).join(" · "),
           DOCUMENTS: () =>
             Object.entries(v)
@@ -280,7 +284,7 @@ function Change({ sheet, projectId, who, close, done, t }) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget));
     if (o) {
-      if (["DOCUMENTS", "LIMITS"].includes(o.unit)) {
+      if (["DOCUMENTS", "LIMITS", "WEIGHTS"].includes(o.unit)) {
         try {
           return send("options", "PATCH", {
             key: o.key,
@@ -363,7 +367,7 @@ function Change({ sheet, projectId, who, close, done, t }) {
                 RUPEES: " (₹)",
                 DAYS: " (" + t("days") + ")",
               }[o.unit] ?? ""}
-              {["LIMITS", "DOCUMENTS"].includes(o.unit) ? (
+              {["LIMITS", "DOCUMENTS", "WEIGHTS"].includes(o.unit) ? (
                 <textarea
                   name="value"
                   required

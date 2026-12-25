@@ -57,7 +57,7 @@ everySize(
         const slabs = desk.locator("details").filter({
           hasText: "LVR-A.03.004 · 03.04 RCC M30 in slabs and beams",
         });
-        await expect(slabs).toContainText("₹10,87,58,808.00");
+        await expect(slabs).toContainText("₹11,71,46,808.00");
         await slabs.locator("summary").click();
         await expect(slabs.getByText("LVR-A.03.004-TB-S14")).toBeVisible();
       }

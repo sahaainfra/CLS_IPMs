@@ -448,6 +448,7 @@ export function listOpening(deps, actor, asked) {
           paperNo: o.paper_no,
           subcontractor: partner.name,
           registration: partner.reference,
+          subcontractorId: o.subcontractor_id,
           gst: gstStates[partner.gst_status],
           type: orderTypes[o.type],
           orderedOn: o.ordered_on,

@@ -13,12 +13,14 @@ function MyDay({ data, t, go, route, actor, scope }) {
   const queued = usePhotoQueue(actor, scope === "all" ? "" : scope);
   const [code, pick] = useState(scope);
   const sites = data.attendance;
+  const hasWork = ([title, rows]) =>
+    Boolean(rows?.length || (title === "Photos" && queued.length));
   const groups = [
     ["Due today", data.dueToday],
     ["Visits", data.visits],
     ["Photos", data.photos],
     ...data.sections.map((s) => [s.title, s.rows, s]),
-  ];
+  ].sort((a, b) => Number(hasWork(b)) - Number(hasWork(a)));
   return (
     <div className="hr personal adminView">
       <PageHeader

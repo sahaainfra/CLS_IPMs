@@ -879,6 +879,8 @@
   "inv.recon.view": ["SK", "SE", "PM", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN"],
   "inv.recon.create": ["SK", "SE"],
   "ctr.subhome.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN", "SE", "SK", "PMSUP"],
+  "ctr.rating.run": ["COMMGR"],
+  "ctr.rating.remark": ["PM"],
   "ctr.subcontractor.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN", "SE", "SK", "PMSUP", "MDSTEW", "HRMGR"],
   "ctr.subcontractor.register": ["PROCIC", "PROCMGR"],
   "ctr.workorder.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN", "SE"],

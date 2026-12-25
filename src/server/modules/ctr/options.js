@@ -54,6 +54,13 @@ export function listOptions(deps, actor, asked) {
 }
 const whole = (v, most) => Number.isSafeInteger(v) && v >= 0 && v <= most;
 const accepted = {
+  WEIGHTS: (v) =>
+    !!v &&
+    Object.keys(v).length === 4 &&
+    ["progress", "quality", "safety", "compliance"].every((k) =>
+      whole(v[k], 100),
+    ) &&
+    Object.values(v).reduce((a, b) => a + b, 0) === 100,
   MONTHS: (v) => whole(v, 1200) && v > 0,
   LIMITS: (v) =>
     whole(v?.B, Number.MAX_SAFE_INTEGER) && whole(v.C, v.B - 1) && v.C > 0,

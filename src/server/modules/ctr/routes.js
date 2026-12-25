@@ -1,3 +1,7 @@
+import { dashboardFile } from "./dashboardReport.js";
+import { remark, remarkRight } from "./ratings.js";
+import { ratings, runRatings, runRight, saveAssessment } from "./ratings.js";
+import { dashboard, compare } from "./dashboard.js";
 import { check } from "../eng/validators.js";
 import { reportPaper } from "../core/reportPaper.js";
 import {
@@ -20,6 +24,47 @@ import { registerRight } from "../../../shared/registration.js";
 import { start, edit, submit, detail, checkDuplicate } from "./registration.js";
 import { selection } from "./registrationLife.js";
 export const ctrRoutes = [
+  [
+    "post",
+    "/ctr/sub-ratings/assessments",
+    runRight,
+    (d, r) => saveAssessment(d, r.actor, r.body),
+  ],
+  [
+    "post",
+    "/ctr/sub-ratings/:id/remarks",
+    remarkRight,
+    (d, r) => remark(d, r.actor, r.params.id, r.body),
+    201,
+  ],
+  [
+    "get",
+    "/ctr/sub-ratings",
+    subcontractorView,
+    (d, r) => ratings(d, r.actor, r.query),
+  ],
+  [
+    "post",
+    "/ctr/sub-ratings/run",
+    runRight,
+    (d, r) => runRatings(d, r.actor, r.body),
+    201,
+  ],
+  [
+    "get",
+    "/ctr/subcontractors/compare",
+    subcontractorView,
+    (d, r) => compare(d, r.actor, r.query),
+  ],
+  [
+    "get",
+    "/ctr/subcontractors/:id/dashboard",
+    subcontractorView,
+    (d, r) =>
+      r.query.format
+        ? dashboardFile(d, r.actor, r.params.id, r.query)
+        : dashboard(d, r.actor, r.params.id, r.query),
+  ],
   [
     "post",
     "/ctr/subcontractors",

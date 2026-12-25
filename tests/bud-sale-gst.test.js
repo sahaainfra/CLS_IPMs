@@ -36,3 +36,7 @@ test("Sale, credit, margin and TMT exposure", () => {
     12660000000,
   );
 });
+test("steel price changes exclude subcontracted reinforcement fixing", () => {
+  const work = {category: "SUBCONTRACT", resource: "Reinforcement fixing", amount_paise: 2140 * 650000};
+  assert.equal(whatIf([work], { Steel: 5 }), 0);
+});

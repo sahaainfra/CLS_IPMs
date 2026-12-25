@@ -1,0 +1,105 @@
+.subOverview,
+.subOverview * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.subFigures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: var(--section-gap);
+}
+.subFigures strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.subPace {
+  margin-block: var(--section-gap);
+}
+.subPace div {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.subPace progress {
+  width: 100%;
+  accent-color: var(--brand);
+}
+.subPace div:last-child progress {
+  accent-color: var(--muted);
+}
+.subOverview progress {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .subFigures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .subOverview button {
+    min-height: 44px;
+  }
+}
+.subOverview summary {
+  cursor: pointer;
+  min-height: var(--small-control);
+}
+.subOverview input {
+  width: 100%;
+}
+@media (max-width: 1024px) {
+  .subOverview summary {
+    min-height: 44px;
+    line-height: 44px;
+  }
+}
+.subOverview article.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+.subOverview .subActions,
+.subOverview .subActions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+  align-items: center;
+}
+.subOverview .subActions button {
+  width: auto;
+}
+.subOverview .subFigures strong {
+  margin-top: 4px;
+}
+.subOverview .scrDanger {
+  color: var(--danger);
+}
+.subOverview .subSummary {
+  grid-template-columns: repeat(var(--figure-count), minmax(0, 1fr));
+}
+.subOverview .subSummary > div {
+  min-height: var(--figure-height);
+  padding: var(--section-gap);
+  font-size: var(--detail-size);
+}
+.frame:not(.comfortable) .subOverview .subSummary > div:last-child {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.subOverview .subAlerts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+  border-top: 1px solid var(--muted);
+  padding-top: var(--section-gap);
+  margin-top: var(--section-gap);
+  font-size: var(--detail-size);
+}
+.subAlerts strong {
+  flex-basis: 100%;
+}
+.subAlerts span + span {
+  border-inline-start: 1px solid var(--muted);
+  padding-inline-start: var(--section-gap);
+}

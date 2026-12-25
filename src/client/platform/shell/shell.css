@@ -1191,3 +1191,11 @@ body:has(dialog[open]) {
     accent-color: var(--text-link);
   }
 }
+@media (min-width: 1024px) and (not (pointer: coarse)) {
+  .frame.comfortable .content .homeList .panelHead {
+    padding-block: var(--section-gap);
+  }
+  .frame.comfortable .content .homeList .workRow {
+    padding-block: 0;
+  }
+}

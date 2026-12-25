@@ -28,7 +28,13 @@ const tones = {
   RETURNED: "Late",
   REJECTED: "Late",
 };
-export default function OpeningWorkOrders({ actor, route, go, scope }) {
+export default function OpeningWorkOrders({
+  actor,
+  route,
+  go,
+  scope,
+  hasPath,
+}) {
   const t = subText(actor.language),
     phone = usePhone();
   const [chosen, choose] = useState(""),
@@ -58,6 +64,20 @@ export default function OpeningWorkOrders({ actor, route, go, scope }) {
           back={back}
           status={t(order.label)}
         />
+        {hasPath?.("/ctr/sub-dashboard") && (
+          <button
+            onClick={() =>
+              go(
+                "/ctr/subcontractors/" + order.subcontractorId + "/dashboard",
+                "All",
+                "",
+                data.project,
+              )
+            }
+          >
+            {t("Open dashboard")}
+          </button>
+        )}
         <Order {...{ order, t }} />
         <ApprovalProtocol
           key={version}
