@@ -3,6 +3,8 @@ import { can } from "../../platform/authz/index.js";
 import {
   adjustmentsPath,
   adjustType,
+  countCreate,
+  countFlag,
   damagedBin,
   grnType,
   issuesPath,
@@ -15,13 +17,16 @@ import {
   storesReport,
   transfersPath,
   transferType,
+  writeOffSources,
 } from "../../../shared/stores.js";
 import { fullDate } from "../../../shared/longDate.js";
 import { cash as rupees } from "../../../shared/rupees.js";
+import { isEnabled } from "../core/flags.js";
 import { reportPaper } from "../core/reportPaper.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { offset, today } from "../updates/store.js";
+import { writeOffRest } from "./adjustments.js";
 import { averageRate } from "./posting.js";
 import { placeFacts, projectFacts } from "./reorder.js";
 import { quantity } from "./service.js";
@@ -35,6 +40,21 @@ const pages = {
   [transferType]: transfersPath,
   [adjustType]: adjustmentsPath,
 };
+// What the Storekeeper may ask to write off here, by its source.
+function writeOffs(g, storeId, itemId, day) {
+  const { s, deps, actor, projectId } = g;
+  if (
+    !isEnabled(deps.db, countFlag, deps.config.mode, s.c) ||
+    !can(actor, countCreate, { projectId })
+  )
+    return [];
+  return Object.keys(writeOffSources)
+    .map((source) => ({
+      source,
+      milli: writeOffRest(s, storeId, itemId, source, day),
+    }))
+    .filter((r) => r.milli > 0);
+}
 export function itemCard(deps, actor, q = {}) {
   const { g, place, item } = cardPlace(deps, actor, q),
     { s } = g,
@@ -131,6 +151,7 @@ export function itemCard(deps, actor, q = {}) {
     },
     days,
     values,
+    writeOff: writeOffs(g, place.id, item.id, day),
   };
 }
 const text = (key, label, width) => ({ key, label, width, type: "text" }),

@@ -635,3 +635,57 @@
     margin-block: -10px;
   }
 }
+/* Counts, adjustments and scrap. */
+.storesShots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.storesShots a {
+  display: block;
+  height: 64px;
+  width: 64px;
+}
+.storesShots img {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+.storesProgress {
+  align-items: center;
+  display: flex;
+  gap: var(--section-gap);
+  margin: 0 0 var(--section-gap);
+}
+.storesProgress progress {
+  accent-color: var(--brand-primary);
+  flex: 1;
+  height: 8px;
+  max-width: 320px;
+}
+.storesEntry {
+  align-items: end;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.storesEntry > :is(.storesPhotos, p, label:nth-of-type(3)) {
+  grid-column: 1 / -1;
+}
+.frame .storesEntry :is(input, select) {
+  min-width: 0;
+  width: 100%;
+}
+.storesEntry > button {
+  justify-self: start;
+}
+@media (min-width: 1024px) {
+  .storesEntry {
+    grid-template-columns: 160px 220px minmax(0, 1fr);
+  }
+  .storesEntry > label:nth-of-type(3) {
+    grid-column: auto;
+  }
+}

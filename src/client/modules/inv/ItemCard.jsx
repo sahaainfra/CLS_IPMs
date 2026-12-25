@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import {
+  adjustmentsPath,
   placeParts,
   reorderPath,
   stockPath,
   stockWords,
+  writeOffSources,
 } from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
 import { todayIST } from "../../../shared/today";
@@ -13,7 +15,8 @@ import { paperFile, saveBlob } from "../../platform/print/paperFiles";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { fullDate } from "../fin/words";
-import { Shell } from "../proc/parts";
+import { milli, Shell, useSend } from "../proc/parts";
+import { Fields, Sheet } from "./Receipt";
 import { useLabels, wordTone } from "./Stock";
 import { quantity, storesText } from "./words";
 import "../fin/finance.css";
@@ -26,6 +29,7 @@ export default function ItemCard({ actor, route, go, scope, hasPath }) {
     today = todayIST(),
     [period, set] = useState({ from: today.slice(0, 8) + "01", to: today }),
     [paper, show] = useState(false),
+    [off, writeOff] = useState(null),
     [busy, lock] = useState(false),
     [failed, fail] = useState(""),
     labels = useLabels(),
@@ -140,6 +144,12 @@ export default function ItemCard({ actor, route, go, scope, hasPath }) {
               {t("Reorder")}
             </button>
           )}
+          {hasPath(adjustmentsPath) &&
+            data.writeOff.map((x) => (
+              <button key={x.source} type="button" onClick={() => writeOff(x)}>
+                {t("Write off")}: {t(writeOffSources[x.source])}
+              </button>
+            ))}
         </div>
       </div>
       {(failed || labels.error || error) && (
@@ -150,6 +160,15 @@ export default function ItemCard({ actor, route, go, scope, hasPath }) {
         <PhoneMoves {...{ data, q, worth, t }} open={open} />
       ) : (
         <Moves {...{ data, q, t }} open={open} />
+      )}
+      {off && (
+        <WriteOff
+          {...{ off, storeId, itemId, q, t }}
+          item={now.item}
+          unit={t(now.unit)}
+          close={() => writeOff(null)}
+          done={(a) => go(adjustmentsPath, "All", a.id, data.project)}
+        />
       )}
       {paper && (
         <PrintSheet
@@ -178,6 +197,52 @@ export default function ItemCard({ actor, route, go, scope, hasPath }) {
       r.reference
     );
   }
+}
+function WriteOff({ off, storeId, itemId, item, unit, q, close, done, t }) {
+  const { busy, send, error } = useSend("inv/adjustments", t);
+  return (
+    <Sheet label={t("Write off")} {...{ close, t }}>
+      <Fields
+        {...{ busy, error, t }}
+        label="Send for approval"
+        submit={(f) =>
+          send(
+            "",
+            "POST",
+            {
+              storeId,
+              itemId,
+              source: off.source,
+              quantityMilli: milli(f.quantity),
+              note: f.note,
+            },
+            done,
+          )
+        }
+      >
+        <p>
+          {item} · {t(writeOffSources[off.source])} {q(off.milli)}.{" "}
+          {t("The stock changes with the last approval only")}
+        </p>
+        <label>
+          {t("Quantity")} ({unit})
+          <input
+            name="quantity"
+            type="number"
+            inputMode="decimal"
+            min="0.001"
+            step="0.001"
+            max={off.milli / 1000}
+            required
+          />
+        </label>
+        <label>
+          {t("Reason")}
+          <input name="note" required minLength={3} maxLength={300} />
+        </label>
+      </Fields>
+    </Sheet>
+  );
 }
 // The balance at the end of each day. The table below has every figure.
 function Balance({ data, q, t }) {
