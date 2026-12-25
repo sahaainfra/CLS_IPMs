@@ -21,6 +21,7 @@ const lines = {
   inv_counts: ["inv_count_lines", "count_id"],
   inv_adjustments: ["inv_adjustment_lines", "adjustment_id"],
   inv_value_reductions: ["inv_value_reduction_lines", "reduction_id"],
+  inv_reconciliations: ["inv_reconciliation_lines", "reconciliation_id"],
 };
 const typesOf = (entity) =>
   Object.keys(papers).filter((type) => papers[type].entity === entity);
@@ -84,6 +85,7 @@ const printed = {
   transfers: transferEntity,
   "gate-passes": papers[gatepassType].entity,
   adjustments: "inv_adjustments",
+  reconciliations: "inv_reconciliations",
 };
 export function notePrint(deps, actor, path, id, paper) {
   const entity = printed[path.split("/")[2]],

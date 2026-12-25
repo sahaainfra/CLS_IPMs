@@ -23,7 +23,10 @@ import {
   openingPath,
   openingRight,
   receiptsPath,
+  reconsPath,
+  reconView,
   reductionsPath,
+  reportFlag,
   reorderPath,
   reqFlag,
   requisitionsPath,
@@ -31,9 +34,11 @@ import {
   stockFlag,
   stockPath,
   storesHome,
+  storesReport,
   transferFlag,
   transfersPath,
 } from "../../../shared/stores.js";
+import { storesReportsPath } from "../../../shared/storesReports.js";
 export const invPages = [
   {
     path: homePath,
@@ -162,6 +167,22 @@ export const invPages = [
     flag: ageingFlag,
     icon: "folder",
     Page: lazy(() => import("./ValueReductions")),
+  },
+  {
+    path: storesReportsPath,
+    label: "Stores reports",
+    permission: storesReport,
+    flag: reportFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Reports")),
+  },
+  {
+    path: reconsPath,
+    label: "Material reconciliation",
+    permission: reconView,
+    flag: reportFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Reconciliations")),
   },
   {
     path: bySitePath,

@@ -9,7 +9,9 @@ import { reports } from "./reports.js";
 // `data` is what the report's own module answers. With `view=pages` it is the
 // preview, and the download log stays as it was.
 export async function reportPaper(deps, actor, data, q, short = data.key) {
-  const { format, from, to, id } = q,
+  // A report may set its own period, and narrow itself to one store.
+  const { format, id, storeId } = q,
+    { from = q.from, to = q.to } = data,
     preview = q.view === "pages";
   const project = data.projectId;
   const signed = reports(deps, actor).create(
@@ -20,7 +22,7 @@ export async function reportPaper(deps, actor, data, q, short = data.key) {
         from || to
           ? [from, to].map((d) => (d ? fullDate(d) : "…")).join(" – ")
           : fullDate(data.asOf),
-      filters: { digest: data.digest, from, to, id },
+      filters: { digest: data.digest, from, to, id, storeId },
       fileName: [data.logKey, data.asOf, project].join("-") + "." + format,
       rowCount: data.rows.length,
       ...data.single,

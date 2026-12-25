@@ -358,6 +358,8 @@ export async function printPaper(
     marks: over = issued ? [] : [marks.draft],
     // The pictures of the signatures and the code of the check page.
     signed,
+    // Photos on the paper, by the name its data uses.
+    pictures = {},
     q = {},
   },
 ) {
@@ -396,6 +398,7 @@ export async function printPaper(
       layout_json: JSON.stringify(kept),
     });
   const look = await dress(deps, actor);
+  Object.assign(look.images, pictures);
   // With another kind of signing the boxes hold names and no picture.
   if ((kept.signature ?? "image") === "image")
     Object.assign(look.images, signed?.images);

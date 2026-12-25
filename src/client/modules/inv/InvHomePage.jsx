@@ -4,6 +4,8 @@ import {
   issuesPath,
   myDayPath,
   receiptsPath,
+  reconCreate,
+  reconsPath,
   reorderPath,
 } from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
@@ -105,6 +107,18 @@ function Figures(props) {
                 }
                 t={t}
               />
+              {opens(reconsPath) && can(reconCreate) && (
+                <div className="finButtons procStart">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      go(reconsPath, "All", "", scope, { q: "new" })
+                    }
+                  >
+                    {t("Create material reconciliation")}
+                  </button>
+                </div>
+              )}
             </div>
           ),
           extraFacts: (row) =>

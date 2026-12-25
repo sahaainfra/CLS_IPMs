@@ -16,6 +16,8 @@ import {
   arrivalEntity,
   gatepassType,
   labelEntity,
+  reconEntity,
+  reconType,
   reductionType,
   reorderType,
   reqType,
@@ -41,6 +43,7 @@ import { adjustResolver } from "./adjustments.js";
 import { countFiles, countResolver } from "./counts.js";
 import { notePrint, withHistory } from "./history.js";
 import { withProtocol } from "./protocol.js";
+import { reconFiles, reconResolver } from "./reconciliations.js";
 import { reductionResolver } from "./reductions.js";
 import { scrapFiles } from "./scraps.js";
 import { arrivalFiles, dispatchFiles, transferResolver } from "./transfers.js";
@@ -94,6 +97,7 @@ export function withInv(deps) {
       [labelEntity]: labelFiles(deps),
       [countEntity]: countFiles(deps),
       [scrapEntity]: scrapFiles(deps),
+      [reconEntity]: reconFiles(deps),
     },
     workflowResolvers: { ...deps.workflowResolvers },
   };
@@ -111,6 +115,7 @@ export function withInv(deps) {
     [gatepassType]: gatepassResolver(out),
     [reorderType]: reorderResolver(out),
     [reductionType]: reductionResolver(out),
+    [reconType]: reconResolver(out),
   }))
     out.workflowResolvers[type] = withProtocol(out, type, resolver);
   withHistory(out);
@@ -158,6 +163,8 @@ export const inv = {
     "value_reduction_lines",
     "reduction_releases",
     "ageing_notes",
+    "reconciliations",
+    "reconciliation_lines",
     "reorder_levels",
     "reorder_suggestions",
     "gate_passes",
@@ -184,7 +191,8 @@ export const inv = {
         // Papers, and a page that is asked for as a file.
         if (
           /\/(print|challan|labels)$/.test(path) ||
-          (path === "/inv/ledger" && req.query.format)
+          (["/inv/ledger", "/inv/reports/:key"].includes(path) &&
+            req.query.format)
         )
           return answer(deps, req).then((paper) => {
             if (req.params.id)

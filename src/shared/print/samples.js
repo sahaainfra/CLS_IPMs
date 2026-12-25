@@ -430,6 +430,8 @@ export function sampleData(
       ]);
     case "CLS/STR/F-06":
       return simple(at("STORE", "Lakeview store"));
+    case "CLS/STR/F-07":
+      return simple(at("RECONCILED", "Lakeview store"));
     case "CLS/BIL/F-30":
       return invoice;
     case "CLS/BIL/F-31":

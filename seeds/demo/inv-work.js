@@ -18,6 +18,7 @@ import {
   createCount,
   submitCount,
 } from "../../src/server/modules/inv/counts.js";
+import { createReconciliation } from "../../src/server/modules/inv/reconciliations.js";
 import { recordScrap } from "../../src/server/modules/inv/scraps.js";
 import { createGatePass } from "../../src/server/modules/inv/gatePasses.js";
 import {
@@ -550,6 +551,35 @@ export function seedCountRows(db, config = loadConfig(process.env)) {
         "demo-CNT-0001-line",
       );
       submitCount(deps, keeper, yard.id, {}, "demo-CNT-0001-send");
+    }
+    return count() - before;
+  });
+}
+// The reconciliation that the Storekeeper of Lakeview started on 18 Dec: the
+// cement and the steel of the month so far. It waits as a draft.
+export function seedReconRows(db, config = loadConfig(process.env)) {
+  if (!config.demo || !["development", "test"].includes(config.mode))
+    throw Error("Demo seeding disabled");
+  return atomic(db, () => {
+    const d = desk(db, config),
+      { deps, s, person, setTime } = d,
+      count = () => s.one("SELECT total_changes() n").n,
+      before = count();
+    if (!has(s, "inv_reconciliations", "MRC-0001")) {
+      setTime("2026-12-18T05:00:00Z");
+      d.number("MRC", 1);
+      createReconciliation(
+        deps,
+        person("naresh.p"),
+        {
+          projectId: "LVR-A",
+          storeId: "ALL",
+          from: "2026-12-01",
+          to: "2026-12-18",
+          items: ["Cement OPC 53 grade", tmt].map((n) => d.itemId("LVR-A", n)),
+        },
+        "demo-MRC-0001",
+      );
     }
     return count() - before;
   });

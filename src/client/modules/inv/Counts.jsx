@@ -37,7 +37,9 @@ function Register({ actor, route, go, scope, scrap, t }) {
   const phone = usePhone(),
     chip = countChips.includes(route.chip) ? route.chip : "",
     [at, turn] = useState({ chip: route.chip, page: 1 }),
-    [sheet, show] = useState(""),
+    // A reconciliation opens a count of its item: new~store~item~quantity.
+    [asked, , askedItem, found] = (route.q ?? "").split("~"),
+    [sheet, show] = useState(asked === "new" ? "count" : ""),
     [version, refresh] = useState(0),
     title = t("Stock counts"),
     back = () => go("/inv", "All", "", scope);
@@ -159,8 +161,17 @@ function Register({ actor, route, go, scope, scrap, t }) {
       {sheet === "count" && (
         <Start
           stores={data.stores}
+          first={asked === "new" ? route.q.split("~").slice(1, 3) : []}
           close={() => show("")}
-          done={(c) => go(countsPath, "All", c.id, data.project)}
+          done={(c) =>
+            go(
+              countsPath,
+              "All",
+              c.id,
+              data.project,
+              askedItem && { q: "counted~" + found },
+            )
+          }
           t={t}
         />
       )}
@@ -180,10 +191,10 @@ function Register({ actor, route, go, scope, scrap, t }) {
     </div>
   );
 }
-function Start({ stores, close, done, t }) {
-  const [storeId, choose] = useState(""),
-    [all, pick] = useState(true),
-    [items, take] = useState([]),
+function Start({ stores, first, close, done, t }) {
+  const [storeId, choose] = useState(first[0] ?? ""),
+    [all, pick] = useState(!first[1]),
+    [items, take] = useState(first[1] ? [first[1]] : []),
     { busy, send, error } = useSend("inv/counts", t),
     store = stores.find((s) => s.id === storeId);
   return (
@@ -203,7 +214,7 @@ function Start({ stores, close, done, t }) {
             value={storeId}
             onChange={(e) => {
               choose(e.target.value);
-              take([]);
+              if (!first[1]) take([]);
             }}
           >
             <option value="">{t("Choose a store")}</option>

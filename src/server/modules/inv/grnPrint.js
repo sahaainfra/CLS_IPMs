@@ -6,8 +6,24 @@ import {
   receiptKinds,
 } from "../../../shared/stores.js";
 import { longDay, paper } from "../proc/print.js";
+import { files } from "../core/files/service.js";
 import { approvalsOf } from "./protocolPrint.js";
 import { grnScope, itemOf, linesOf, oneGrn } from "./grns.js";
+// The small copy of a photo. A paper without its photo still prints.
+function photoBytes(deps, actor, id) {
+  try {
+    const all = files(deps),
+      { previewUrl } = all.get(actor, id),
+      { bytes } = all.download(
+        actor,
+        id,
+        Object.fromEntries(new URL(previewUrl, "http://erp").searchParams),
+      );
+    return new Uint8Array(bytes);
+  } catch {
+    return null;
+  }
+}
 // The goods receipt note. Every word of the receipt is on the paper as it is on
 // the screen: an order still awaited, a test report that is not there.
 export async function printGrn(deps, actor, id, q) {
@@ -26,6 +42,13 @@ export async function printGrn(deps, actor, id, q) {
       ])
       .filter(([, n]) => n !== "0"),
     quality = d.lines.find((l) => l.qualityBy);
+  // The first photos of the receipt, small.
+  const shown = d.photos.slice(0, 4).map((f, i) => ({
+      name: "photo" + i,
+      label: grnPhotos[f.purpose] ?? "Photo",
+      bytes: photoBytes(deps, actor, f.id),
+    })),
+    pictures = shown.filter((p) => p.bytes);
   const signed = (role, name, at) => ({
     role,
     name: name ?? "",
@@ -47,7 +70,9 @@ export async function printGrn(deps, actor, id, q) {
       signed("Quality", quality?.qualityBy, quality?.qualityOn),
       { role: "Delivered by", state: "outside", org: d.vendor },
     ],
+    pictures: Object.fromEntries(pictures.map((p) => [p.name, p.bytes])),
     data: {
+      pictures: pictures.map(({ name, label }) => ({ name, label })),
       approvals: approvalsOf(g, [grnType, exceptionType], grn.id),
       number: grn.reference,
       vendor: {

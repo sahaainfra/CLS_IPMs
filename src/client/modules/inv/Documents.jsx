@@ -103,22 +103,25 @@ export function Documents({
 }
 // Photos wait in the form until it is sent. A photo that has gone up keeps its
 // number, so a second press does not send it again.
+export const takePhoto = (purpose, photo) => ({
+  purpose,
+  photo,
+  key: crypto.randomUUID(),
+  sent: {},
+});
+export const sendPhotos = (photos) =>
+  Promise.all(
+    photos.map(async (p) => {
+      p.sent.id ??= (await sendFile({ ...p.photo, key: p.key })).id;
+      return { purpose: p.purpose, fileId: p.sent.id };
+    }),
+  );
 export function usePhotos() {
   const [photos, set] = useState([]);
   return {
     photos,
-    add: (purpose, photo) =>
-      set((all) => [
-        ...all,
-        { purpose, photo, key: crypto.randomUUID(), sent: {} },
-      ]),
-    send: () =>
-      Promise.all(
-        photos.map(async (p) => {
-          p.sent.id ??= (await sendFile({ ...p.photo, key: p.key })).id;
-          return { purpose: p.purpose, fileId: p.sent.id };
-        }),
-      ),
+    add: (purpose, photo) => set((all) => [...all, takePhoto(purpose, photo)]),
+    send: () => sendPhotos(photos),
   };
 }
 export function PhotoRow({ actor, project, purposes, taken, t }) {

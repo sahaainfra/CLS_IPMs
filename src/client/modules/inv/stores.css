@@ -920,3 +920,43 @@
 .storesLists .workRow:last-child {
   border-bottom: 0;
 }
+/* Stores reports and material reconciliation. */
+.storesAsk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.storesTwo {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.storesTwo input {
+  min-width: 0;
+  width: 100%;
+}
+.storesFour {
+  display: grid;
+  gap: 4px var(--section-gap);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.frame .storesReconEntry input {
+  min-width: 0;
+  width: 100%;
+}
+.storesReconEntry > :is(.storesRemarks, .storesPhotos) {
+  grid-column: 1 / -1;
+}
+@media (max-width: 767px) {
+  .storesFour {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .storesReconEntry {
+    grid-template-columns: 160px 120px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .storesReconEntry > .storesRemarks {
+    grid-column: auto;
+  }
+}

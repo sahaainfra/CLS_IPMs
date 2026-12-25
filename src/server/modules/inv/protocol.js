@@ -9,6 +9,7 @@ import {
   lateHours,
   measuredUnits,
   papers,
+  reconType,
   reqType,
   stepKind,
   transferType,
@@ -399,7 +400,11 @@ export function withProtocol(deps, docType, resolver) {
         ...limits(actor, d.project_id),
       }),
     };
-  if ([grnType, reqType, issueType, gatepassType, countType].includes(docType))
+  if (
+    [grnType, reqType, issueType, gatepassType, countType, reconType].includes(
+      docType,
+    )
+  )
     out.unsent = unsentPaper(deps, docType);
   return out;
 }
