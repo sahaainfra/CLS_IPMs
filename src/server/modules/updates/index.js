@@ -65,6 +65,8 @@ const keys = [
   "core.opt.calendar_auto_update",
   signatureOption,
   signatureStepUp,
+  "inv.opt.no_po_receipt",
+  "inv.opt.use_before_po",
   "mis.opt.escalation",
   "mis.opt.auto_close",
 ];

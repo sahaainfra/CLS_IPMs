@@ -21,11 +21,13 @@ everySize("Personal home", async (page, w) => {
   page.on("request", watch);
   await page.goto("/#/home");
   const tiles = page.locator(".homeStats");
-  await expect(tiles.locator("strong")).toHaveText(["3", "1", "0", "—"]);
-  await expect(tiles.locator("button").last()).toHaveAttribute(
-    "title",
-    /Procurement/,
-  );
+  await expect(tiles.locator("strong")).toHaveText([
+    "3",
+    "1",
+    "0",
+    // The orders and receipts of the running month.
+    /^₹\d/,
+  ]);
   expect(requests).toHaveLength(1);
   page.off("request", watch);
   async function check(name) {
@@ -61,7 +63,7 @@ everySize("Personal home", async (page, w) => {
     .click();
   await expect(page.locator(".workRow")).toHaveCount(2);
   await page.goto("/#/home?project=LVR-A");
-  await expect(tiles.locator("strong")).toHaveText(["2", "0", "0", "—"]);
+  await expect(tiles.locator("strong")).toHaveText(["2", "0", "0", /^₹\d/]);
   await expect(page.locator(".workRow")).toHaveCount(2);
   await expect(
     page.locator(".workRow").filter({ hasText: "BUD-0011" }),

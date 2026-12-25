@@ -74,32 +74,34 @@ export function storyRows(deps) {
       movedOn: "2026-12-17",
       lines: [{ lineId: line, ...road, outMilli: 40000 }],
     });
-    const receipt = (reference, more) => {
-      const grn_id = s.save("inv_grns", {
-        project_id: lake,
-        reference,
-        store_id: place("LVR-YD"),
-        received_on: "2026-12-18",
-        ...more,
-      });
-      s.save("inv_grn_lines", {
-        project_id: lake,
-        grn_id,
-        item_id: aggregate,
-        unit: "m³",
-        delivered_milli: 140000,
-      });
-      return grn_id;
-    };
-    const draft = receipt("GRN-0903", {});
+    // GRN-0003 of the demo waits for its photo since two days.
     db.prepare(
-      "UPDATE inv_grns SET created_at='2026-12-16T05:00:00.000Z' WHERE id=?",
-    ).run(draft);
-    receipt("GRN-0904", {
+      "UPDATE inv_grns SET created_at='2026-12-16T05:00:00.000Z' WHERE reference='GRN-0003'",
+    ).run();
+    const grn_id = s.save("inv_grns", {
+      project_id: lake,
+      reference: "GRN-0904",
+      store_id: place("LVR-YD"),
+      received_on: "2026-12-15",
       kind: "AWAITED",
       state: "POSTED",
       amount_paise: 500000,
-      received_on: "2026-12-15",
+      supplier_name: "Sample Sand Suppliers",
+    });
+    s.save("inv_grn_lines", {
+      project_id: lake,
+      grn_id,
+      item_id: aggregate,
+      unit: "m³",
+      delivered_milli: 140000,
+      accepted_milli: 140000,
+    });
+    s.save("inv_no_po_reminders", {
+      project_id: lake,
+      grn_id,
+      user_id: who("sunil.t").userId,
+      day: "2026-12-18",
+      first: 0,
     });
     const requisition_id = s.save("inv_requisitions", {
       project_id: lake,

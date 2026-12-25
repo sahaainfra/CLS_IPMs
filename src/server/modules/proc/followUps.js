@@ -3,7 +3,7 @@ import { can } from "../../platform/authz/index.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { validLimit } from "../rmc/weights.js";
-import { atomic, offset, store, today } from "../updates/store.js";
+import { atomic, instant, offset, store, today } from "../updates/store.js";
 import {
   amendFlag as flag,
   deliveryStates,
@@ -13,6 +13,7 @@ import {
 } from "../../../shared/procurement.js";
 import { nameOf, orderScope, schedulesOf } from "./orders.js";
 import { chooseProject, procScope } from "./service.js";
+import { quantity } from "../inv/service.js";
 const live = ["APPROVED", "ISSUED"],
   storesNote = "Filled by Stores (Step 16)",
   billsNote = "Filled by vendor bills (Step 22)";
@@ -21,11 +22,21 @@ const days = (from, to) =>
 // One word for a delivery. What the vendor brought is no longer late.
 export function deliveryState(row, day) {
   if (row.received_milli >= row.quantity_milli) return { state: "RECEIVED" };
+  // The load came, but less than ordered. The rest stays open.
+  if (
+    row.short_milli &&
+    row.received_milli + row.short_milli >= row.quantity_milli
+  )
+    return { state: "SHORT", shortMilli: row.short_milli };
   if (row.vendor_milli >= row.quantity_milli) return { state: "VENDOR" };
   if (row.due_on < day)
     return { state: "LATE", lateDays: days(row.due_on, day) };
+  if (row.received_milli) return { state: "PART" };
   return { state: row.due_on === day ? "TODAY" : "DUE" };
 }
+export const deliveryWord = ({ state, shortMilli }, unit) =>
+  deliveryStates[state] +
+  (state === "SHORT" ? " " + quantity(shortMilli) + " " + unit : "");
 const linesOf = (g, orderId) =>
   g.s.all(
     "SELECT * FROM proc_order_lines WHERE company_id=? AND order_id=? AND deleted_at IS NULL ORDER BY position,rowid",
@@ -95,7 +106,8 @@ export function listFollowUps(
       .map((r) => {
         if (!calls.has(r.order_id))
           calls.set(r.order_id, callsOf(g, r.order_id));
-        const { state, lateDays = 0 } = deliveryState(r, day);
+        const word = deliveryState(r, day),
+          { state, lateDays = 0 } = word;
         return {
           id: r.id,
           orderId: r.order_id,
@@ -111,7 +123,7 @@ export function listFollowUps(
           vendorMilli: r.vendor_milli,
           receivedMilli: received(r, known),
           state,
-          label: deliveryStates[state],
+          label: deliveryWord(word, r.unit),
           lateDays,
           soon: r.due_on >= day && r.due_on <= offset(day, 6),
           last:
@@ -203,7 +215,7 @@ export function logFollowUp(deps, actor, id, b) {
     };
   });
 }
-function tolerance(g) {
+export function tolerance(g) {
   const v = g.s.one(
     "SELECT setting_value v FROM core_parameters WHERE company_id=? AND project_id=? AND code=? AND state='Live' AND deleted_at IS NULL",
     g.s.c,
@@ -212,7 +224,7 @@ function tolerance(g) {
   )?.v;
   return validLimit(v) ? Number(v) : 2;
 }
-const mostOf = (g, milli) =>
+export const mostOf = (g, milli) =>
   Math.floor((milli * Math.round(100000 + tolerance(g) * 1000)) / 100000);
 // What a goods receipt may still take from each delivery.
 export function receivable(deps, actor, id) {
@@ -237,6 +249,7 @@ export function receivable(deps, actor, id) {
           unit: l.unit,
           dueOn: s.due_on,
           ...deliveryState(s, today(deps)),
+          label: deliveryWord(deliveryState(s, today(deps)), l.unit),
           quantityMilli: s.quantity_milli,
           vendorMilli: s.vendor_milli,
           receivedMilli: received(s, known),
@@ -348,12 +361,13 @@ function moved(kind, keyOf) {
       { [column]: line[column] + p.quantityMilli },
       line,
     );
-    if (receipt) fill(g, named ? [named] : rows, p.quantityMilli);
+    if (receipt)
+      fill(g, named ? [named] : rows, p.quantityMilli, p.shortMilli ?? 0);
   };
 }
 // Without a named delivery the oldest one is filled first. What is more than
 // all of them stays on the last.
-function fill(g, rows, quantityMilli) {
+function fill(g, rows, quantityMilli, shortMilli) {
   let left = quantityMilli;
   const open = rows.filter((r) => ["OPEN", "PART"].includes(r.state)),
     all = open.length ? open : rows.slice(-1);
@@ -369,12 +383,24 @@ function fill(g, rows, quantityMilli) {
       "proc_order_schedules",
       {
         received_milli: milli,
+        // What came short stays open until the vendor brings it.
+        short_milli: Math.min(
+          Math.max(0, r.quantity_milli - milli),
+          shortMilli || Math.max(0, r.short_milli - take),
+        ),
         state: milli >= r.quantity_milli ? "RECEIVED" : "PART",
       },
       r,
     );
   }
 }
+// The ledger reads these events too. Whichever file comes first defines them.
+defineEvent("inv.grn.posted", { module: "inv" });
+defineEvent("bill.vendor.posted", { module: "bill" });
+defineEvent("inv.grn.value_replaced", {
+  module: "inv",
+  fields: ["projectId", "docNo", "eventId", "consumes"],
+});
 defineEvent("inv.grn.order_linked", {
   module: "inv",
   fields: ["projectId", "linkId", "docNo"],
@@ -391,3 +417,34 @@ on(
   "bill.vendor.posted",
   moved("BILL", (p) => p.eventId),
 );
+// A wrong link is undone: what it added to the order goes off again, from the
+// last delivery first.
+on("inv.grn.value_replaced", (p, actor, deps) => {
+  if (!p.linkId) return;
+  const s = store(deps, actor),
+    move = s.one(
+      "SELECT * FROM proc_order_movements WHERE company_id=? AND event_key=? AND deleted_at IS NULL",
+      s.c,
+      "link:" + p.linkId,
+    );
+  if (!move) return;
+  const line = s.find("proc_order_lines", move.order_line_id);
+  s.save("proc_order_movements", { deleted_at: instant(deps) }, move);
+  s.save(
+    "proc_order_lines",
+    { received_milli: line.received_milli - move.quantity_milli },
+    line,
+  );
+  let left = move.quantity_milli;
+  for (const r of schedulesOf({ s }, line.id).reverse()) {
+    const back = Math.min(left, r.received_milli),
+      milli = r.received_milli - back;
+    if (!back) continue;
+    left -= back;
+    s.save(
+      "proc_order_schedules",
+      { received_milli: milli, state: milli ? "PART" : "OPEN" },
+      r,
+    );
+  }
+});

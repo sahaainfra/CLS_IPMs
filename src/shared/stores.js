@@ -35,8 +35,8 @@ export const openingStates = {
 export const homePath = "/inv",
   storesReport = "inv.report.view",
   ageingView = "inv.ageing.view",
-  // Pages of the next prompts. Their buttons show once the page is there.
-  receiptsPath = "/inv/receipts",
+  // Pages of this and the next prompts. Their buttons show once the page is there.
+  receiptsPath = "/inv/grn",
   issuesPath = "/inv/issues",
   reorderPath = "/inv/reorder",
   requisitionsPath = "/inv/requisitions",
@@ -61,3 +61,72 @@ export const receiptKinds = {
 // settings.
 export const slowDays = 90,
   idleDays = 365;
+
+// Goods received (ERP-051).
+export const grnFlag = "ff.inv.p1602",
+  grnView = "inv.grn.view",
+  grnCreate = "inv.grn.create",
+  grnLink = "inv.grn.link_order",
+  holdEdit = "inv.quality_hold.edit",
+  grnType = "INV_GRN",
+  exceptionType = "INV_GRN_EXCEPTION",
+  closeType = "INV_GRN_CLOSE",
+  grnEntity = "inv_grns",
+  holdPath = "/inv/settings/quality-hold",
+  // Material may come before its order. Off means: an approval first.
+  noOrderOption = "inv.opt.no_po_receipt",
+  beforeOrderOption = "inv.opt.use_before_po",
+  remindAt = "inv.no_po.remind_at",
+  // A cash purchase from this amount also needs Finance.
+  cashFinancePaise = 1000000;
+export const grnStates = {
+  DRAFT: "Draft",
+  SUBMITTED: "Waiting for approval",
+  RETURNED: "Sent back",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  POSTED: "Posted",
+};
+export const grnPhotos = {
+  CHALLAN: "Challan",
+  MATERIAL: "Material",
+  WEIGHBRIDGE: "Weighbridge slip",
+};
+export const rejectReasons = [
+  "Damaged",
+  "Wrong size or grade",
+  "Wet or set cement",
+  "Short in measurement",
+  "Other",
+];
+// One word for every received line. No test report is never a pass.
+export const qualityStates = {
+  NO_TEST: "No test needed",
+  HOLD: "On quality hold",
+  PASSED: "Test passed",
+  NO_REPORT: "No test report",
+  FAILED: "Test failed: do not use",
+};
+// These stop the stock that is left.
+export const stoppedQuality = ["HOLD", "FAILED"];
+// Received by measurement: the Site Engineer checks it.
+export const measuredUnits = ["m³", "m3", "cum", "m", "rm", "rmt"];
+export const rateSources = {
+  EXPECTED_ORDER: "Rate of the expected order",
+  LAST_ORDER: "Rate of the last order",
+  BUDGET: "Budget rate",
+  STORE_AVERAGE: "Average rate of the store",
+  CASH: "Rate of the bill",
+  GIVEN: "Rate given by Procurement",
+  NONE: "Rate to be given",
+};
+export const noOrderWords =
+  "Material came without a PO. Get the PO ready and link it here.";
+export const billStates = {
+  AWAITED: "PO awaited",
+  LINKED: "Linked",
+  CLOSED: "Closed without a PO",
+};
+export const vendorWords = ["Good", "Watch", "Poor", "Too few receipts"];
+// The work of material whose work is not given yet.
+export const workNotGiven = "NOT-GIVEN";

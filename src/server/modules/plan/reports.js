@@ -307,7 +307,8 @@ export function planReport(deps, actor, key, q) {
               ),
             ),
           ) +
-          "█".repeat(
+          // The print fonts hold no block sign: long dashes join into a bar.
+          "—".repeat(
             Math.min(
               12,
               1 +

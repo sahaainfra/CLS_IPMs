@@ -30,10 +30,9 @@ everySize(
     // The old menu address opens the same page.
     await page.goto("/#/inventory?project=LVR-A");
     await expect(tiles).toHaveCount(10);
-    await expect(tiles.nth(0)).toHaveText("2");
-    await expect(h.locator(".stats button").nth(0)).toContainText(
-      "Late 13 days",
-    );
+    // Two loads of PO-0398 are received, the third waits for its photo.
+    await expect(tiles.nth(0)).toHaveText("0");
+    await expect(tiles.nth(1)).toHaveText("1");
     await expect(tiles.nth(5)).toHaveText("2");
     const out = h.locator(".storesOut");
     await expect(out).toContainText(
@@ -54,7 +53,7 @@ everySize(
     await shot("home");
     await chips.nth(3).click();
     await expect(rows).toHaveCount(1);
-    await expect(rows.first()).toContainText("GRN-0903");
+    await expect(rows.first()).toContainText("GRN-0003");
     await chips.nth(4).click();
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText("STO-0001");

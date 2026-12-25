@@ -1,4 +1,8 @@
 import {
+  grnCreate,
+  grnLink,
+  grnView,
+  holdEdit,
   ledgerView,
   openingRight,
   storesHome,
@@ -6,6 +10,35 @@ import {
 import { importStock, listOpening } from "./openingStock.js";
 import { invHome } from "./home.js";
 import { listStores } from "./stores.js";
+import {
+  acceptVendor,
+  addPhoto,
+  askForOrder,
+  changeGrn,
+  checkGrn,
+  createGrn,
+  expected,
+  listGrns,
+  noOrderStart,
+  oneGrn,
+  postGrn,
+} from "./grns.js";
+import { changeHold, listHolds, releaseLine } from "./holds.js";
+import {
+  billState,
+  candidates,
+  closeGrn,
+  giveFacts,
+  missingFacts,
+  linkOrder,
+  listNoPo,
+  returnGrn,
+  reverseLink,
+  stopUse,
+  useAgain,
+} from "./noPo.js";
+import { printGrn } from "./grnPrint.js";
+import { vendorRecord } from "./vendorRecord.js";
 export const invRoutes = [
   [
     "get",
@@ -31,5 +64,172 @@ export const invRoutes = [
     openingRight,
     (deps, req, key) => importStock(deps, req.actor, req.body, key),
     201,
+  ],
+  [
+    "get",
+    "/inv/grn/expected",
+    grnView,
+    (deps, req) => expected(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/grn/start",
+    grnCreate,
+    (deps, req) => noOrderStart(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/grns",
+    grnView,
+    (deps, req) => listGrns(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/inv/grns",
+    grnCreate,
+    (deps, req, key) => createGrn(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "get",
+    "/inv/grns/:id",
+    grnView,
+    (deps, req) => oneGrn(deps, req.actor, req.params.id),
+  ],
+  [
+    "patch",
+    "/inv/grns/:id",
+    grnCreate,
+    (deps, req) => changeGrn(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "post",
+    "/inv/grns/:id/files",
+    grnCreate,
+    (deps, req, key) => addPhoto(deps, req.actor, req.params.id, req.body, key),
+    201,
+  ],
+  [
+    "post",
+    "/inv/grns/:id/post",
+    grnCreate,
+    (deps, req, key) => postGrn(deps, req.actor, req.params.id, key),
+  ],
+  [
+    "post",
+    "/inv/grns/:id/check",
+    grnView,
+    (deps, req, key) => checkGrn(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "post",
+    "/inv/grns/:id/needs-po",
+    grnView,
+    (deps, req, key) =>
+      askForOrder(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "post",
+    "/inv/grns/:id/vendor-ok",
+    grnView,
+    (deps, req) => acceptVendor(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/inv/grns/:id/lines/:lineId/release",
+    grnView,
+    (deps, req) =>
+      releaseLine(deps, req.actor, req.params.id, req.params.lineId, req.body),
+  ],
+  [
+    "get",
+    "/inv/grns/:id/print",
+    grnView,
+    (deps, req) => printGrn(deps, req.actor, req.params.id, req.query),
+  ],
+  [
+    "get",
+    "/inv/vendor-record",
+    grnView,
+    (deps, req) => vendorRecord(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/no-po",
+    grnView,
+    (deps, req) => listNoPo(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/grns/:id/missing",
+    grnView,
+    (deps, req) => missingFacts(deps, req.actor, req.params.id),
+  ],
+  [
+    "patch",
+    "/inv/grns/:id/no-po",
+    grnView,
+    (deps, req) => giveFacts(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "post",
+    "/inv/grns/:id/no-po/stop-use",
+    grnView,
+    (deps, req) => stopUse(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "post",
+    "/inv/grns/:id/no-po/use-again",
+    grnView,
+    (deps, req) => useAgain(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/inv/grns/:id/no-po/close",
+    grnLink,
+    (deps, req, key) => closeGrn(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "post",
+    "/inv/grns/:id/return",
+    "inv.gatepass.create",
+    (deps, req, key) =>
+      returnGrn(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "get",
+    "/inv/grns/:id/order-candidates",
+    grnView,
+    (deps, req) => candidates(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/inv/grns/:id/link-order",
+    grnLink,
+    (deps, req) => linkOrder(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "post",
+    "/inv/grn-links/:id/reverse",
+    grnLink,
+    (deps, req) => reverseLink(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "get",
+    "/inv/grns/:id/bill-state",
+    grnView,
+    (deps, req) => billState(deps, req.actor, req.params.id),
+  ],
+  [
+    "get",
+    "/inv/quality-hold",
+    grnView,
+    (deps, req) => listHolds(deps, req.actor, req.query.projectId),
+  ],
+  [
+    "put",
+    "/inv/quality-hold",
+    holdEdit,
+    (deps, req) => changeHold(deps, req.actor, req.body),
   ],
 ];

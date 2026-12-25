@@ -97,3 +97,155 @@
 .storesHome .stats strong.error {
   color: var(--error);
 }
+/* Goods received. */
+.storesPhotos {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+.storesPhotos > div {
+  align-content: start;
+  display: grid;
+  gap: 4px;
+}
+.frame .content .storesPhotos button {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  padding-inline: 2px;
+  white-space: nowrap;
+  width: 100%;
+}
+.frame.comfortable .storesPhotos {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.storesPhotos svg {
+  flex: none;
+  height: 18px;
+  width: 18px;
+}
+.storesTaken {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+}
+.storesTaken img {
+  border-radius: 6px;
+  height: 36px;
+  object-fit: cover;
+  width: 36px;
+}
+.storesWhat,
+.storesBand,
+.storesStrip {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.storesBand {
+  border-left: 3px solid var(--edge);
+}
+.storesBand[data-tone="Waiting"] {
+  border-left-color: var(--caution);
+}
+.storesBand[data-tone="Done"] {
+  border-left-color: var(--brand-primary);
+}
+.storesWhat small,
+.storesBand small,
+.storesStrip small,
+.storesPage .sheetContents small {
+  color: var(--muted);
+  display: block;
+}
+.storesPage small.procLate {
+  color: var(--error);
+}
+.storesStrip > div:not(.storesPhotos) {
+  display: flex;
+  gap: var(--section-gap);
+  overflow-x: auto;
+}
+.frame .content .storesStrip a {
+  color: inherit;
+  display: grid;
+  flex: none;
+  text-decoration: none;
+}
+.storesStrip a img {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  display: block;
+  height: 96px;
+  object-fit: cover;
+  width: 128px;
+}
+.storesLoads small > span {
+  color: var(--error);
+  display: block;
+}
+.storesFigures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+}
+.storesFigures dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.storesFigures dd {
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.frame .content .storesOffer button {
+  display: block;
+  height: auto;
+  min-height: var(--control);
+  text-align: left;
+  white-space: normal;
+}
+.storesPair {
+  border-collapse: collapse;
+  width: 100%;
+}
+.storesPair :is(th, td) {
+  border-top: 1px solid var(--edge);
+  padding: 6px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+.storesPair thead :is(th, td) {
+  border-top: 0;
+}
+.storesPair tbody th {
+  color: var(--muted);
+  font-weight: 400;
+}
+.frame .storesTick {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  min-height: 44px;
+}
+.frame .storesTick input {
+  flex: none;
+  height: 20px;
+  min-height: 0;
+  min-width: 0;
+  width: 20px;
+}
+.frame .content .storesSwitch {
+  min-width: 56px;
+}
+.frame .content .storesSwitch[aria-checked="true"] {
+  background: var(--brand-primary);
+  color: var(--text-on-primary);
+}
+.storesHistory summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: var(--control);
+}

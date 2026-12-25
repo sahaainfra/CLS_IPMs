@@ -2,7 +2,16 @@ import { access, approved } from "../rmc/operations.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { replay } from "../../platform/http/idempotency.js";
-import { openingType } from "../../../shared/stores.js";
+import {
+  closeType,
+  exceptionType,
+  grnEntity,
+  grnType,
+  openingType,
+} from "../../../shared/stores.js";
+import { sendPaper } from "../core/documentFormats.js";
+import { grnFiles, grnResolver } from "./grns.js";
+import { closeResolver } from "./noPo.js";
 import { openingResolver } from "./openingStock.js";
 import { invRoutes } from "./routes.js";
 import "./events.js";
@@ -30,13 +39,22 @@ export function plantIssues(g, plant, from, to) {
     to,
   );
 }
-export const withInv = (deps) => ({
-  ...deps,
-  workflowResolvers: {
-    ...deps.workflowResolvers,
-    [openingType]: openingResolver(deps),
-  },
-});
+// One receipt can ask for the check and then for the exception, so its
+// resolvers know each other.
+export function withInv(deps) {
+  const out = {
+    ...deps,
+    fileResolvers: { ...deps.fileResolvers, [grnEntity]: grnFiles(deps) },
+    workflowResolvers: { ...deps.workflowResolvers },
+  };
+  Object.assign(out.workflowResolvers, {
+    [openingType]: openingResolver(out),
+    [grnType]: grnResolver(out, grnType),
+    [exceptionType]: grnResolver(out, exceptionType),
+    [closeType]: closeResolver(out),
+  });
+  return out;
+}
 export const inv = {
   code: "inv",
   routePrefix: "/inv",
@@ -51,6 +69,14 @@ export const inv = {
     "lots",
     "grns",
     "grn_lines",
+    "grn_new_items",
+    "grn_order_links",
+    "grn_closes",
+    "grn_returns",
+    "rate_effects",
+    "stock_uses",
+    "no_po_reminders",
+    "quality_hold_rules",
     "requisitions",
     "requisition_lines",
     "reservations",
@@ -80,6 +106,8 @@ export const inv = {
     for (const [method, path, , answer, created = 200] of invRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
+        if (path.endsWith("/print"))
+          return answer(deps, req).then((paper) => sendPaper(res, paper));
         // A read, and the check of a file, save nothing and need no key.
         if (method === "get" || req.body?.dryRun === true)
           return res.json({ data: answer(deps, req) });

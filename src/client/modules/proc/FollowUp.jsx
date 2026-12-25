@@ -16,6 +16,8 @@ const tones = {
   DUE: "Waiting",
   VENDOR: "Waiting",
   RECEIVED: "Done",
+  SHORT: "Done",
+  PART: "Waiting",
 };
 /** @type {[string, string, (r: any) => boolean][]} */
 const chips = [
@@ -26,20 +28,22 @@ const chips = [
     (r) => r.soon && ["DUE", "TODAY"].includes(r.state),
   ],
   ["VENDOR", "Delivered by vendor", (r) => r.state === "VENDOR"],
-  ["RECEIVED", "Received", (r) => r.state === "RECEIVED"],
+  ["RECEIVED", "Received", (r) => ["RECEIVED", "SHORT"].includes(r.state)],
   ["ALL", "All", () => true],
 ];
 const Word = ({ row, t }) => (
   <span className={"status " + tones[row.state]}>
     {row.state === "LATE"
       ? t(`Late ${row.lateDays} ${row.lateDays === 1 ? "day" : "days"}`)
-      : t(
-          {
-            VENDOR: "Delivered by vendor",
-            RECEIVED: "Received",
-            TODAY: "Due today",
-          }[row.state] ?? "Due",
-        )}
+      : ["SHORT", "PART"].includes(row.state)
+        ? t(row.label)
+        : t(
+            {
+              VENDOR: "Delivered by vendor",
+              RECEIVED: "Received",
+              TODAY: "Due today",
+            }[row.state] ?? "Due",
+          )}
   </span>
 );
 const Call = ({ call, t }) =>
@@ -87,7 +91,7 @@ export default function FollowUp({ actor, route, go, scope }) {
     ),
     acts = (r) => (
       <>
-        {r.phone && r.state !== "RECEIVED" && (
+        {r.phone && !["RECEIVED", "SHORT"].includes(r.state) && (
           <a
             className="procCall"
             href={"tel:" + r.phone.replaceAll(" ", "")}

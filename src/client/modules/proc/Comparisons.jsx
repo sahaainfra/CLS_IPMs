@@ -9,6 +9,7 @@ import {
 import { cash } from "../../../shared/rupees";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { DeliveryRecord } from "./DeliveryRecord";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
@@ -434,6 +435,7 @@ function Grid({ l, t }) {
                 data-chosen={o.chosenMilli > 0 || undefined}
               >
                 {o.vendor} <Chosen {...{ o, l, t }} />
+                <DeliveryRecord vendorId={o.vendorId} t={t} />
                 <Reason {...{ o, t }} />
               </th>
             ))}
@@ -469,6 +471,7 @@ function Cards({ l, t }) {
             </b>
             <Chosen {...{ o, l, t }} />
           </div>
+          <DeliveryRecord vendorId={o.vendorId} t={t} />
           <span>
             {t("Landed rate")} <b>{cash(o.landedPaise)}</b> / {l.unit}
           </span>

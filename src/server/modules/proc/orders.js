@@ -32,6 +32,14 @@ import { atomic, instant, store, today } from "../updates/store.js";
 import { cardLink, cardScope, gateOfLines } from "./cards.js";
 import { askLine, askOrder, orderLines, releases } from "./gate.js";
 import {
+  dropOrder,
+  planReceipts,
+  putOnOrder,
+  receiptsFor,
+  receiptsOf,
+  takeOut,
+} from "../inv/noPo.js";
+import {
   constraintFor,
   extraOf,
   hireFacts,
@@ -410,10 +418,15 @@ export function ordersFromComparison(deps, actor, comparisonId, key) {
 // An order without a statement, for a one-off or urgent need.
 export function createOrder(deps, actor, b, key) {
   const g = procScope(deps, actor, b?.projectId, orderCreate, flag);
+  // Material that is here already: the order is planned for its receipt lines.
   check(
-    b.forReceipts === undefined,
+    b.forReceipts === undefined ||
+      (Array.isArray(b.forReceipts) &&
+        b.forReceipts.length > 0 &&
+        b.forReceipts.every(valid) &&
+        (b.type ?? "PO") === "PO"),
     422,
-    "An order for material already received comes with Stores (Step 16)",
+    "Choose material that waits for its order",
   );
   const type = b.type ?? "PO";
   check(type !== "WORK", 422, "Work orders come with Subcontracts (Step 17)");
@@ -456,6 +469,7 @@ export function createOrder(deps, actor, b, key) {
       );
       if (schedule) saveSchedule(g, lineId, line.quantity_milli, schedule);
     }
+    if (b.forReceipts) planReceipts(g, order, b.forReceipts);
     settle(g, id);
     return oneOrder(deps, actor, id);
   });
@@ -831,7 +845,12 @@ function summary(g, o) {
     nextDelivery:
       lines
         .flatMap((l) => schedulesOf(g, l.id))
-        .filter((s) => ["OPEN", "PART"].includes(s.state))
+        // A load that came short does not come again on its date.
+        .filter(
+          (s) =>
+            ["OPEN", "PART"].includes(s.state) &&
+            s.quantity_milli > s.received_milli + s.short_milli,
+        )
         .map((s) => s.due_on)
         .sort()[0] ?? null,
   };
@@ -924,6 +943,9 @@ export function oneOrder(deps, actor, id) {
     paymentTerms: edit ? activeTerms(g) : [],
     gstCodes: edit ? gstCodes(current) : [],
     lines: lines.map((l) => lineOf(g, l, current)),
+    // Received before the order: planned for it, and what may belong to it.
+    receipts: receiptsOf(g, o),
+    maybeFor: edit && o.type === "PO" ? receiptsFor(g, o) : [],
     ...changesOf(g, o),
   };
 }
@@ -1432,10 +1454,16 @@ export const orderResolver = (deps, route) => ({
       order,
     );
     if (approved) {
+      // Material that came first changes places with the order, or nothing does.
+      const taken = takeOut(g, order);
       commit(g, order);
+      putOnOrder(g, taken);
       keepBaseline(g, order, d);
     }
-    if (["REJECTED", "WITHDRAWN"].includes(d.status)) planFree(g, order.id);
+    if (["REJECTED", "WITHDRAWN"].includes(d.status)) {
+      planFree(g, order.id);
+      dropOrder(g, order.id);
+    }
   },
 });
 const approvedEvent = {

@@ -1,5 +1,13 @@
+import { readFileSync } from "node:fs";
 import { loadConfig } from "../../src/server/platform/config/index.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
+import { files } from "../../src/server/modules/core/files/service.js";
+import {
+  addPhoto,
+  checkGrn,
+  createGrn,
+  postGrn,
+} from "../../src/server/modules/inv/grns.js";
 import { withInv } from "../../src/server/modules/inv/index.js";
 import {
   importStock,
@@ -12,6 +20,8 @@ import {
   storesOf,
 } from "../../src/server/modules/inv/stores.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
+import { withProc } from "../../src/server/modules/proc/index.js";
+import { withBudget } from "../../src/server/modules/bud/service.js";
 import { openingType } from "../../src/shared/stores.js";
 // Every quantity, rate and date here is invented demo data.
 const tmt = "TMT Fe550D · Reinforcement",
@@ -90,6 +100,109 @@ const sites = [
     ],
   },
 ];
+// Cement and steel need a test. A demo item whose code does not begin with the
+// code of its category is given the category here.
+const tested = ["CEM", "STL"],
+  given = [
+    ["LVR-A", tmt, "STL"],
+    ["LVR-A", "20 mm aggregate", "AGG"],
+    ["LVR-A", "M-sand", "AGG"],
+    ["NH44-B", tmt, "STL"],
+    ["NH44-B", "Bulk cement", "CEM"],
+    ["NH44-B", "GI pipe 50 mm", "PIP"],
+  ];
+// The loads of PO-0398. The third came a day early and has no challan photo.
+const receipts = [
+  ["2026-12-05", "2026-12-05T10:20:00Z", 280000, 280000, "SKA/1187"],
+  ["2026-12-12", "2026-12-12T10:05:00Z", 280000, 276200, "SKA/1243"],
+  ["2026-12-19", "2026-12-18T05:40:00Z", 140000, 140000, "SKA/1291"],
+];
+const challan = readFileSync(new URL("./challan.png", import.meta.url));
+export function seedGrnRows(db, config = loadConfig(process.env)) {
+  if (!config.demo || !["development", "test"].includes(config.mode))
+    throw Error("Demo seeding disabled");
+  return atomic(db, () => {
+    let at = "2026-11-30T05:00:00Z";
+    const deps = withBudget(
+        withProc(withInv({ db, config, clock: () => Date.parse(at) })),
+      ),
+      s = store(deps, { companyId: "CLS" }),
+      person = (login) => s.person("CLS:" + login),
+      count = () => s.one("SELECT total_changes() n").n,
+      before = count();
+    const steward = store(deps, person("gopal.r"));
+    for (const c of s.all(
+      `SELECT * FROM mdm_catalog WHERE company_id=? AND page='categories' AND code IN ('${tested.join("','")}') AND needs_test IS NULL AND deleted_at IS NULL`,
+      s.c,
+    ))
+      steward.save("mdm_catalog", { needs_test: 1 }, c);
+    for (const [project, name, category_code] of given) {
+      const p = s.one(
+        "SELECT p.* FROM mdm_item_profiles p JOIN mdm_items i ON i.id=p.id WHERE i.company_id=? AND i.project_id=? AND i.name=? AND i.deleted_at IS NULL",
+        s.c,
+        project,
+        name,
+      );
+      if (p && !p.category_code)
+        steward.save("mdm_item_profiles", { category_code }, p);
+    }
+    const keeper = person("naresh.p"),
+      yard = s.one(
+        "SELECT id FROM inv_stores WHERE company_id=? AND code='LVR-YD'",
+        s.c,
+      );
+    for (const [i, row] of receipts.entries()) {
+      const [dueOn, time, deliveredMilli, acceptedMilli, challanNo] = row,
+        key = "demo-GRN-" + (i + 1);
+      const load = s.one(
+        `SELECT x.id,l.order_id FROM proc_order_schedules x JOIN proc_order_lines l ON l.id=x.order_line_id JOIN proc_orders o ON o.id=l.order_id
+         WHERE x.company_id=? AND o.reference='PO-0398' AND x.due_on=? AND x.deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM inv_grn_lines g WHERE g.schedule_id=x.id)`,
+        s.c,
+        dueOn,
+      );
+      if (!load) continue;
+      at = time;
+      const { id } = createGrn(
+        deps,
+        keeper,
+        {
+          storeId: yard.id,
+          orderId: load.order_id,
+          challanNo,
+          challanDate: time.slice(0, 10),
+          vehicleNo: "TS 08 UB " + (4410 + i),
+          lines: [{ scheduleId: load.id, deliveredMilli, acceptedMilli }],
+        },
+        key,
+      );
+      // The third load waits for its photo.
+      if (i === 2) continue;
+      const photo = files(deps).generatedSitePhoto(
+        keeper,
+        { projectId: "LVR-A", name: "challan.png", purpose: "CHALLAN" },
+        challan,
+        key + "-photo",
+      );
+      addPhoto(
+        deps,
+        keeper,
+        id,
+        { purpose: "CHALLAN", fileId: photo.id },
+        key + "-photo",
+      );
+      postGrn(deps, keeper, id, key + "-post");
+      at = time.replace(/T.*/, "T11:00:00Z");
+      checkGrn(
+        deps,
+        person("kiran.j"),
+        id,
+        { comment: "Measured in the tippers" },
+        key + "-check",
+      );
+    }
+    return count() - before;
+  });
+}
 export function seedInvRows(db, config = loadConfig(process.env)) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");

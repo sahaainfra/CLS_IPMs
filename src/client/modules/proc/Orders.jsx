@@ -9,6 +9,7 @@ import {
   priceBases,
   revisionType,
 } from "../../../shared/procurement";
+import { receiptsPath } from "../../../shared/stores";
 import { machineTypes } from "../../../shared/machineTypes";
 import { cash } from "../../../shared/rupees";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -182,21 +183,47 @@ const newTitles = {
 function NewOrder({ route, go, scope, t }) {
   const [project, choose] = useState(scope || "all"),
     { busy, send, error: refused } = useSend("proc/orders", t);
+  // "Make the PO" of a receipt brings the material that came before its order.
+  const grnId = route.q?.startsWith("GRN~") ? route.q.slice(4) : "",
+    came = useServerData(!!grnId, "inv/grns/" + grnId);
   const type = Object.hasOwn(orderTypes, route.q) ? route.q : "PO",
     Form = type === "PO" ? OrderForm : WorkForm;
   const { data, error } = useServerData(true, "proc/orders/start", "", {
     projectId: project,
     type,
   });
-  const back = () => go(ordersPath, "All", "", scope, { q: type }),
-    title = t(newTitles[type]);
-  if (!data) return <Shell {...{ title, back, error, t }} />;
+  const back = () =>
+      grnId
+        ? go(receiptsPath, "All", grnId, scope)
+        : go(ordersPath, "All", "", scope, { q: type }),
+    title = t(grnId ? "Make the PO" : newTitles[type]);
+  if (!data || (grnId && !came.data))
+    return <Shell {...{ title, back, t }} error={error ?? came.error} />;
+  const receipt = grnId && {
+    vendorId: came.data.vendorId,
+    why:
+      t("Material came without a PO") +
+      ": " +
+      came.data.reference +
+      ", " +
+      fullDate(came.data.receivedOn),
+    lines: came.data.lines
+      .filter((l) => l.openMilli > 0)
+      .map((l) => ({
+        id: l.id,
+        itemCode: l.itemCode,
+        wbsCode: l.wbsCode,
+        quantityMilli: l.openMilli,
+        ratePaise: l.ratePaise,
+      })),
+  };
   return (
     <div className="finMaster procPage">
       <PageHeader t={t} title={title} parent={t("Orders")} back={back} />
       <Form
         key={data.project}
         {...{ type, data, busy, refused, choose, t }}
+        receipt={receipt || undefined}
         close={back}
         save={(body) =>
           send("", "POST", { projectId: data.project, ...body }, (o) =>
@@ -205,6 +232,76 @@ function NewOrder({ route, go, scope, t }) {
         }
       />
     </div>
+  );
+}
+// Material that came before this order: planned for it, linked to it, or the
+// question whether it belongs to it.
+function ReceivedBefore({ data, reload, go, hasPath, t }) {
+  const { busy, send, error } = useSend("inv/grns/", t);
+  const open = (r) =>
+    hasPath(receiptsPath) ? (
+      <button
+        type="button"
+        className="finLink"
+        onClick={() => go(receiptsPath, "All", r.grnId, data.project)}
+      >
+        {r.reference}
+      </button>
+    ) : (
+      <b>{r.reference}</b>
+    );
+  const planned = data.receipts ?? [];
+  if (!planned.length && !data.maybeFor?.length) return null;
+  return (
+    <section
+      className="panel procHook"
+      aria-label={t("Received before the PO")}
+    >
+      {planned.length > 0 && (
+        <p>
+          <b>{t("Received before the PO")}</b>:{" "}
+          {planned.map((r) => (
+            <span key={r.id} className="procDate">
+              {open(r)} · {quantity(r.quantityMilli, t(r.unit))} ·{" "}
+              {t(
+                r.linked
+                  ? "PO linked"
+                  : "Linked by itself when the order is approved",
+              )}
+            </span>
+          ))}
+        </p>
+      )}
+      {data.maybeFor?.map((r) => (
+        <p key={r.lineId} className="procChosen">
+          <span>
+            {t(`Is this for ${r.reference}?`)}{" "}
+            <small>
+              {r.item} · {quantity(r.openMilli, t(r.unit))}
+            </small>
+          </span>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              send(
+                r.grnId + "/link-order",
+                "POST",
+                {
+                  lineId: r.lineId,
+                  orderLineId: data.lines.find((l) => l.itemCode === r.itemCode)
+                    ?.id,
+                },
+                reload,
+              )
+            }
+          >
+            {t("Yes")}
+          </button>
+        </p>
+      ))}
+      {error}
+    </section>
   );
 }
 const Dimensions = ({ rows, t, className = "panel padBox" }) => (
@@ -378,6 +475,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
         phoneAction
       />
       {refused}
+      <ReceivedBefore {...{ data, reload, go, hasPath, t }} />
       {printing && (
         <PrintSheet
           path={"proc/orders/" + data.id + "/pdf"}

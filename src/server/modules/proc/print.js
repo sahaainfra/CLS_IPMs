@@ -28,6 +28,8 @@ export async function paper(
     issueId = docId,
     outside,
     accepts,
+    // Boxes of a paper whose people are known without an approval chain.
+    people,
     data,
     ...rest
   },
@@ -65,27 +67,29 @@ export async function paper(
     data: {
       ...data,
       signNote: signing.changed ? changedWords : data.signNote,
-      people: outside
-        ? [
-            boxes[0],
-            {
-              role: "Accepted by the other party",
-              state: "outside",
-              org: outside,
-            },
-          ]
-        : [
-            ...signing.boxes,
-            ...(accepts
-              ? [
-                  {
-                    role: "Accepted by the other party",
-                    state: "outside",
-                    org: accepts,
-                  },
-                ]
-              : []),
-          ],
+      people:
+        people ??
+        (outside
+          ? [
+              boxes[0],
+              {
+                role: "Accepted by the other party",
+                state: "outside",
+                org: outside,
+              },
+            ]
+          : [
+              ...signing.boxes,
+              ...(accepts
+                ? [
+                    {
+                      role: "Accepted by the other party",
+                      state: "outside",
+                      org: accepts,
+                    },
+                  ]
+                : []),
+            ]),
     },
     ...rest,
   });

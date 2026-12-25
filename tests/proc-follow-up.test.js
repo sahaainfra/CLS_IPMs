@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { login, db, actor } from "./helpers/catchup.js";
+import { asideReceipts } from "./helpers/asideReceipts.js";
 import { withBudget } from "../src/server/modules/bud/service.js";
 import { withProc } from "../src/server/modules/proc/index.js";
 import { withMdm } from "../src/server/modules/mdm/service.js";
@@ -80,6 +81,7 @@ const receipt = (reference, quantityMilli, more = {}, name) => {
     ...more,
   });
 };
+asideReceipts(db);
 test("the word of a delivery follows its date and what came", () => {
   const row = (due_on, vendor_milli = 0, received_milli = 0) =>
     deliveryState(

@@ -1,4 +1,5 @@
 import { procLabels } from "../../../shared/i18n/locales/te/proc";
+import { storesLabels } from "../../../shared/i18n/locales/te/stores";
 import { finText } from "../fin/words";
 export const quantity = (milli, unit) =>
   (milli / 1000).toLocaleString("en-IN", {
@@ -48,6 +49,8 @@ const gateWords = [
     /^Over budget: (?:warning|allowed) · Needs (.+) more than (.+) has on (.+)$/,
     "బడ్జెట్ దాటింది: హెచ్చరిక · $3లో $2 కంటే $1 ఎక్కువ కావాలి",
   ],
+  [/^Is this for (.+)\?$/, "ఇది $1 కోసమా?"],
+  [/^Received short (.+)$/, "వచ్చింది, $1 తక్కువ"],
   [/^Vendor on hold: .+$/, "విక్రేత నిలిపివేతలో ఉన్నారు"],
   [/^Payment term blocked: (.+)$/, "చెల్లింపు గడువు నిలిపివేయబడింది: $1"],
   [/^(.+) is not Active in the Item Master$/, "$1 ఐటెమ్ మాస్టర్‌లో వాడుకలో లేదు"],
@@ -82,6 +85,6 @@ export const procText = (lang) => {
       return (
         "బ్యాంక్ మార్పును తనిఖీ చేస్తున్నారు" + (check[1] ? " (" + check[1] + ")" : "")
       );
-    return procLabels[key] ?? common(key);
+    return procLabels[key] ?? storesLabels[key] ?? common(key);
   };
 };

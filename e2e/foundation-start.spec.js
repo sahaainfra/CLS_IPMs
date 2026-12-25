@@ -15,6 +15,7 @@ test("foundation routes serve health and existing module homes", async ({
     if (r.status() >= 500) errors.push(r.url());
   });
   page.on("pageerror", (e) => errors.push(e.message));
+  // Finance opens only after a sign-in: its own files check it.
   for (const item of modules.filter((m) =>
     [
       "home",
@@ -31,7 +32,6 @@ test("foundation routes serve health and existing module homes", async ({
       "contracts",
       "budgets",
       "planning",
-      "finance",
       "work",
     ].includes(m.permission),
   )) {

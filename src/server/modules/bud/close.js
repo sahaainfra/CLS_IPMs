@@ -33,7 +33,7 @@ registerCloseItem({
       .prepare(
         // What a later document took is not counted twice.
         `SELECT e.kind,sum(e.amount_paise-coalesce((SELECT sum(x.amount_paise) FROM bud_cost_entries x WHERE x.company_id=e.company_id AND x.consumes=e.event_id AND x.deleted_at IS NULL AND substr(x.created_at,1,7)<=?),0)) amount
-         FROM bud_cost_entries e WHERE e.company_id=? AND e.project_id=? AND e.kind<>'RELEASED' AND e.deleted_at IS NULL AND substr(e.created_at,1,7)<=? GROUP BY e.kind`,
+         FROM bud_cost_entries e WHERE e.company_id=? AND e.project_id=? AND e.kind NOT IN ('RELEASED','REPLACED') AND e.deleted_at IS NULL AND substr(e.created_at,1,7)<=? GROUP BY e.kind`,
       )
       .all(period, c, project, period);
     if (!entries.length) lines.push("Committed and actual cost review missing");

@@ -23,6 +23,7 @@ import { ledger } from "../bud/ledger.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { offset, store, today } from "../updates/store.js";
+import { noPoNeeds } from "./reminders.js";
 import { quantity } from "./service.js";
 import { storesOf } from "./stores.js";
 const steps = ["Draft", "Check", "Approve", "Post"];
@@ -49,7 +50,7 @@ export const incoming = (g) =>
      JOIN proc_order_lines l ON l.id=s.order_line_id JOIN proc_orders o ON o.id=l.order_id
      JOIN mdm_catalog p ON p.id=o.vendor_id JOIN mdm_items i ON i.id=l.item_id
      WHERE s.company_id=? AND s.project_id=? AND s.deleted_at IS NULL AND l.deleted_at IS NULL AND o.deleted_at IS NULL
-     AND o.type IN ('PO','OPENING') AND o.state IN ('APPROVED','ISSUED') AND s.state IN ('OPEN','PART') AND s.quantity_milli>s.received_milli
+     AND o.type IN ('PO','OPENING') AND o.state IN ('APPROVED','ISSUED') AND s.state IN ('OPEN','PART') AND s.quantity_milli>s.received_milli+s.short_milli
      ORDER BY s.due_on,o.reference`,
   ).filter(
     (d) =>
@@ -198,7 +199,7 @@ const finished = ["REJECTED", "WITHDRAWN", "CANCELLED", "CLOSED"],
   posted = ["POSTED", "RECEIVED", "ISSUED"];
 const photoOf = (g, id) =>
   g.s.one(
-    "SELECT 1 FROM core_record_files WHERE company_id=? AND entity_type='INV_GRN' AND entity_id=? AND deleted_at IS NULL LIMIT 1",
+    "SELECT 1 FROM core_file_meta m JOIN core_files f ON f.id=m.file_id WHERE m.company_id=? AND m.entity_type='inv_grns' AND m.entity_id=? AND m.purpose='CHALLAN' AND f.deleted_at IS NULL LIMIT 1",
     g.s.c,
     id,
   );
@@ -327,7 +328,7 @@ function projectData(deps, actor, s, projectId, storeId) {
   ).filter((r) => !storeId || r.store_id === storeId);
   const awaited = read(
     g,
-    "SELECT * FROM inv_grns WHERE company_id=? AND project_id=? AND kind='AWAITED' AND order_id IS NULL AND deleted_at IS NULL AND state NOT IN ('REJECTED','WITHDRAWN','CANCELLED','CLOSED')",
+    "SELECT * FROM inv_grns WHERE company_id=? AND project_id=? AND kind='AWAITED' AND settled_on IS NULL AND deleted_at IS NULL AND state NOT IN ('REJECTED','WITHDRAWN','CANCELLED','CLOSED')",
   ).filter((d) => !storeId || d.store_id === storeId);
   return {
     g,
@@ -381,7 +382,7 @@ function chart(groups, day) {
       .map((x) => {
         const moves = read(
           g,
-          "SELECT moved_on,doc_type,in_milli,value_paise FROM inv_stock_moves WHERE company_id=? AND project_id=? AND store_id=?",
+          "SELECT moved_on,doc_type,out_milli,value_paise FROM inv_stock_moves WHERE company_id=? AND project_id=? AND store_id=?",
           x.id,
         );
         return {
@@ -391,7 +392,8 @@ function chart(groups, day) {
             moves
               .filter((m) => m.moved_on <= end)
               .reduce(
-                (n, m) => n + (m.in_milli ? m.value_paise : -m.value_paise),
+                // A corrected rate has a value and no quantity.
+                (n, m) => n + (m.out_milli ? -m.value_paise : m.value_paise),
                 0,
               ),
           ),
@@ -647,21 +649,24 @@ export function invHome(
 // left in draft and transfers to receive; for the buyer, material without an
 // order and items that run out before their next load.
 export function invNeeds(deps, actor, projectId) {
-  if (!enabled(deps, actor) || !can(actor, storesHome, { projectId }))
-    return [];
+  if (!enabled(deps, actor)) return [];
+  // Whoever ordered the material by phone is reminded, with or without Stores.
+  if (!can(actor, storesHome, { projectId }))
+    return noPoNeeds({ deps, actor, s: store(deps, actor), projectId });
   const holds = (code) =>
       actor.roles.some(
         (r) => r.code === code && (!r.projectId || r.projectId === projectId),
       ),
     keeper = holds("SK"),
     buyer = holds("PROCIC");
-  if (!keeper && !buyer) return [];
   const s = store(deps, actor),
-    data = projectData(deps, actor, s, projectId, ""),
+    awaited = noPoNeeds({ deps, actor, s, projectId });
+  if (!keeper && !buyer) return awaited;
+  const data = projectData(deps, actor, s, projectId, ""),
     { g } = data,
     day = today(deps),
     cut = new Date(Date.parse(day + "T00:00Z") - 86400000).toISOString(),
-    items = [];
+    items = awaited;
   const item = (id, title, detail, since, path, doc = "") =>
     items.push({
       id: "inv-" + id,
@@ -683,7 +688,7 @@ export function invNeeds(deps, actor, projectId) {
           d.reference,
           photoOf(g, d.id) ? "Receipt is still a draft" : photoWords,
           d.created_at,
-          homePath,
+          receiptsPath,
           d.id,
         );
     for (const t of moving(g))
@@ -698,18 +703,6 @@ export function invNeeds(deps, actor, projectId) {
         );
   }
   if (buyer) {
-    for (const d of read(
-      g,
-      "SELECT * FROM inv_grns WHERE company_id=? AND project_id=? AND kind='AWAITED' AND order_id IS NULL AND deleted_at IS NULL AND state NOT IN ('REJECTED','WITHDRAWN','CANCELLED','CLOSED')",
-    ))
-      item(
-        d.id,
-        d.reference + " · Received without a PO",
-        "Raise the purchase order",
-        d.received_on,
-        homePath,
-        d.id,
-      );
     for (const r of data.out)
       if (!r.covered)
         item(
