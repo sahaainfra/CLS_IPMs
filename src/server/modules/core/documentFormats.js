@@ -245,7 +245,7 @@ export const formatResolver = (deps) => ({
   },
 });
 // The company's logo and colours for the engine.
-async function dress(deps, actor) {
+export async function dress(deps, actor) {
   const settings = activeSettings(deps, actor.companyId),
     company = printedHeader(letterhead(deps.db, actor.companyId), settings),
     images = {};
@@ -441,7 +441,10 @@ export async function printPaper(
 export function sendPaper(res, paper) {
   if (paper.pages) return res.json({ data: paper });
   res.set("X-Print-Check", String(paper.faults?.length ?? 0));
-  res.type("application/pdf").attachment(paper.fileName).send(paper.bytes);
+  res
+    .type(paper.type ?? "application/pdf")
+    .attachment(paper.fileName)
+    .send(paper.bytes);
 }
 export const formatRoutes = [
   ["get", formatsPath, formatsView],

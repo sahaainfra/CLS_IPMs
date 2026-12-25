@@ -72,7 +72,8 @@ export const proc = {
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
         // A read, and the check of a file, save nothing and need no key.
-        if (path.endsWith("/pdf"))
+        // A paper, or a file of a report.
+        if (path.endsWith("/pdf") || (method === "get" && req.query.format))
           return answer(deps, req).then((paper) => sendPaper(res, paper));
         if (method === "get" || req.body?.dryRun === true)
           return res.json({ data: answer(deps, req) });

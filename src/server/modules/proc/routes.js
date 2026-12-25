@@ -18,6 +18,7 @@ import {
   ratesView,
   vendorListEdit,
 } from "../../../shared/procurement.js";
+import { reportView } from "../../../shared/procurementReports.js";
 import { procHome } from "./home.js";
 import {
   listFollowUps,
@@ -84,11 +85,28 @@ import {
   orderEnding,
   orderRevisions,
 } from "./orderRevisions.js";
+import { listReports, procReport } from "./reports.js";
+import { reportFile } from "./reportFiles.js";
 import { saveVendorList, vendorList } from "./vendors.js";
 import { importOpening, listOpening } from "./openingOrders.js";
 // Method, path, the right the service checks, and the answer. A POST that
 // saves gets the request key, so a repeated request saves once.
 export const procRoutes = [
+  [
+    "get",
+    "/proc/reports",
+    reportView,
+    (deps, req) => listReports(deps, req.actor),
+  ],
+  [
+    "get",
+    "/proc/reports/:key",
+    reportView,
+    (deps, req) =>
+      req.query.format
+        ? reportFile(deps, req.actor, req.params.key, req.query)
+        : procReport(deps, req.actor, req.params.key, req.query),
+  ],
   [
     "get",
     "/proc/home",

@@ -24,6 +24,7 @@ import {
   rfqView,
   vendorsPath,
 } from "../../../shared/procurement.js";
+import { reportsPath, reportView } from "../../../shared/procurementReports.js";
 export const procPages = [
   {
     path: homePath,
@@ -96,6 +97,14 @@ export const procPages = [
     flag: amendFlag,
     icon: "folder",
     Page: lazy(() => import("./LastRates")),
+  },
+  {
+    path: reportsPath,
+    label: "Procurement reports",
+    permission: reportView,
+    flag: amendFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Reports")),
   },
   {
     path: openingPath,

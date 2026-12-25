@@ -395,6 +395,7 @@ const summary = (g, rfq) => {
     vendors: live(g, "proc_rfq_vendors", "rfq_id", rfq.id).map(
       (v) => g.s.find("mdm_catalog", v.vendor_id).name,
     ),
+    sentOn: rfq.sent_on,
     closesOn: rfq.closes_on,
     quotes: live(g, "proc_quotes", "rfq_id", rfq.id).length,
     state: rfq.state,
@@ -453,7 +454,6 @@ export function oneRfq(deps, actor, id) {
     ...summary(g, rfq),
     terms: rfq.terms,
     reason: rfq.few_reason,
-    sentOn: rfq.sent_on,
     closedOn: rfq.closed_on,
     canSend: rfq.state === "DRAFT" && may(rfqCreate),
     comparison: can(actor, "proc.cs.view", { projectId: g.projectId })

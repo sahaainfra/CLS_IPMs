@@ -6,6 +6,8 @@ const planningReports=["plan-comparison","plan-variance","plan-baseline"];
 import {budgetReport,budgetSignoff} from "../bud/reports.js";
 import {budgetPermissions} from "../bud/catalog.js";
 import {setupReport} from "../fin/reports.js";
+import {readOwned} from "./ownedReports.js";
+import {procReportKeys,procReports} from "../../../shared/procurementReports.js";
 import {setupReportPermissions} from "../../../shared/financeReports.js";
 import {projectPermissions} from "../proj/reportCatalog.js";
 import {projectReport} from "../proj/reports.js";
@@ -114,6 +116,7 @@ export const reportPermissions = {...planPermissions,...budgetPermissions,...set
   items: "mdm.item.create",
   purchase: "proc.order.create",
   "proc-rfq":"proc.rfq.view",
+  ...procReportKeys,
   "proc-comparison":"proc.cs.view",
   "proc-order":"proc.order.view",
   billing: "fin.invoice.create",
@@ -180,7 +183,8 @@ export function reports(deps, actor) {
       );
     }
   }
-  function create(body, key, payslipHistory = undefined) {
+  // A preview shows the same sign-off and leaves nothing in the download log.
+  function create(body, key, payslipHistory = undefined, keep = true) {
     check(body && valid(key), 422, "Idempotency-Key required");
     const {
       reportKey,
@@ -231,6 +235,13 @@ export function reports(deps, actor) {
     }
     const fin=Object.hasOwn(setupReportPermissions,reportKey)?setupReport(deps,actor,reportKey.slice(4),{...filters,projectId:project||"all"}):null;
     if(fin)check(!docType&&!docId&&filters.digest===fin.digest&&rowCount===fin.rows.length,409,"Report changed, refresh before printing");
+    // The paper of an order or a statement names the document itself, without a digest.
+    const proc=procReports.find(r=>r.logKey===reportKey&&(r.asks!=="one"||filters?.digest));
+    if(proc){
+      const data=readOwned("proc",deps,actor,proc.key,{...filters,projectId:project||"all"});
+      check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
+      check(docId===data.single?.docId&&docType===data.single?.docType,403,"Report approval mismatch");
+    }
     const proj = Object.hasOwn(projectPermissions,reportKey)?projectReport(deps,actor,reportKey,{...filters,projectId:project||"all"},extension):null;
     if(proj){
       check(filters.digest===proj.digest && rowCount===proj.rows.length+proj.micro.length,409,"Report changed, refresh before printing");
@@ -448,6 +459,7 @@ export function reports(deps, actor) {
         signOff,
         company: printedHeader(header, printSettings),
       };
+      if (!keep) return result;
       const row = db
         .prepare(
           `INSERT INTO core_report_signoffs(id,company_id,report_key,period,project_id,filters_json,generated_by,generated_at,approved_by_json,authorised_by_json,file_id,file_name,row_count,request_key,fingerprint,result_json,created_at,created_by,updated_at,updated_by)

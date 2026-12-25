@@ -114,6 +114,8 @@ export function ledger(g, q = {}) {
       wbs: "wbs_code",
       cost_head: "cost_head",
       cost_code: "cost_code",
+      // One row for each cost code of a WBS item.
+      wbs_cost_code: "",
       vendor: "vendor",
       item: "item",
     };
@@ -221,7 +223,9 @@ export function ledger(g, q = {}) {
       ? categoriesByItem.get(l.item_id) ||
         categoriesByItem.get(l.item) ||
         "Unclassified · " + (l.item || "No item")
-      : l[fields[by]] || "Unallocated";
+      : by === "wbs_cost_code"
+        ? [l.wbs_code, l.cost_code].map((x) => x || "Unallocated").join(" · ")
+        : l[fields[by]] || "Unallocated";
   return [...new Set([...lines, ...costs].map(key))].map((code) => {
     const docs = costs.filter((r) => key(r) === code);
     const f = figures(

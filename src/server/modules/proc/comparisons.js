@@ -1,3 +1,4 @@
+import { todayIST } from "../../../shared/today.js";
 import {
   comparisonCreate,
   comparisonType,
@@ -311,6 +312,7 @@ const summary = (g, c) => {
     id: c.id,
     reference: c.reference,
     project: c.project_id,
+    madeOn: todayIST(c.created_at),
     items: rows.map((r) => r.line.description),
     lowest: names(rows.flatMap((r) => r.offers.slice(0, 1))),
     chosen: names(
