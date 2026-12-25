@@ -95,7 +95,7 @@ function Project({ r, t, go, hasPath, reload }) {
           </strong>
         )}
       </section>
-      <div className="subFigures">
+      <div className={full ? "subFigures" : "subFigures subSummary"}>
         {b &&
           Object.entries(labels)
             .slice(0, full ? undefined : 3)
@@ -105,12 +105,12 @@ function Project({ r, t, go, hasPath, reload }) {
                 <strong>
                   {b[k] == null ? t("Not posted yet (Step 23)") : cash(b[k])}
                 </strong>
-                {r.previous?.[k] != null && (
+                {full && r.previous?.[k] != null && (
                   <small>
                     {fullDate(r.previous.through)} · {cash(r.previous[k])}
                   </small>
                 )}
-                {explanations[k] && (
+                {full && explanations[k] && (
                   <details>
                     <summary>{t("Calculation")}</summary>
                     {t(explanations[k])}
@@ -199,7 +199,12 @@ function Project({ r, t, go, hasPath, reload }) {
             ))}
             <div>
               {t("Open NCRs")} · {r.site.openNcrs?.length ?? "—"}{" "}
-              {r.site.openNcrs?.join(", ")}
+              {r.site.ncrsBySeverity.map(({ severity, references }) => (
+                <div key={severity ?? ""}>
+                  {severity ?? t("Severity unrecorded")} · {references.length} ·{" "}
+                  {references.join(", ")}
+                </div>
+              ))}
             </div>
             <div>
               {t("Safety observations")} · {r.site.safety ?? "—"} ·{" "}
@@ -224,6 +229,19 @@ function Project({ r, t, go, hasPath, reload }) {
               <div key={x.id}>
                 {x.period} <progress value={x.score} max="100" /> {x.score} ·{" "}
                 {x.band}
+                <details>
+                  <summary>{t("Rating breakdown")}</summary>
+                  {Object.entries(x.weights).map(([key, weight]) => (
+                    <div key={key}>
+                      {t(key)} · {x.components[key]} × {weight}%
+                    </div>
+                  ))}
+                  {x.reason && (
+                    <p>
+                      {t("Correction reason")} · {x.reason}
+                    </p>
+                  )}
+                </details>
                 {x.components.evidence && (
                   <div>
                     {t("Certified")} {percent(x.components.evidence.certified)}{" "}

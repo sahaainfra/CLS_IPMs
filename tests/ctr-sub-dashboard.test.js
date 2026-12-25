@@ -346,3 +346,21 @@ test("backdated ratings reconcile consecutive D reviews after corrections", asyn
   assert.equal(await rate("2025-01", 20), true);
   assert.equal(task().completed_at, null);
 });
+
+test("open NCRs keep reported severity and unclassified references separate", async () => {
+  const { groupNcrs } =
+    await import("../src/server/modules/ctr/siteRecords.js");
+  assert.deepEqual(
+    groupNcrs([
+      { reference: "NCR-1", severity: "Major" },
+      "Beam B14",
+      { reference: "NCR-2", severity: "Minor" },
+      { reference: "NCR-3", severity: "Major" },
+    ]),
+    [
+      { severity: "Major", references: ["NCR-1", "NCR-3"] },
+      { severity: null, references: ["Beam B14"] },
+      { severity: "Minor", references: ["NCR-2"] },
+    ],
+  );
+});

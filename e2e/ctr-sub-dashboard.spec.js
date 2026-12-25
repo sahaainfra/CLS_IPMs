@@ -34,14 +34,29 @@ everySize(
     await expect(main).toContainText(phone ? "91 · A" : "83.05 · B");
     if (phone) await expect(main).toContainText("Payment on hold");
     else await expect(main).toContainText("Budget comparison");
-    if (!phone) await expect(main).toContainText("Shortfall");
+    if (!phone) {
+      await expect(main).toContainText("Shortfall");
+      await expect(main).toContainText("Severity unrecorded · 1 · Beam B14");
+      await main.getByText("Rating breakdown", { exact: true }).click();
+      await expect(main).toContainText("progress · 72 × 40%");
+      await expect(main).toContainText("quality · 85 × 25%");
+    }
     for (const density of [true, false]) {
       await page
         .locator(".frame")
         .evaluate((el, d) => el.classList.toggle("comfortable", d), density);
+      if (phone) {
+        const columns = await main
+          .locator(".subSummary")
+          .evaluate(
+            (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+          );
+        expect(columns).toBe(density ? 2 : 3);
+      }
       await noOverflow(page);
       await bigEnough(page);
     }
+    await page.evaluate(() => window.scrollTo(0, 0));
     if (w === 360 || w === 1280)
       await page.screenshot({
         path: "/tmp/sub-dashboard-" + w + ".png",

@@ -73,3 +73,17 @@
 .subOverview .scrDanger {
   color: var(--danger);
 }
+.subOverview .subSummary {
+  grid-template-columns: repeat(var(--figure-count), minmax(0, 1fr));
+}
+.subOverview .subSummary > div {
+  min-height: var(--figure-height);
+  padding: var(--section-gap);
+  font-size: var(--detail-size);
+}
+.frame:not(.comfortable) .subOverview .subSummary > div:last-child {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+}

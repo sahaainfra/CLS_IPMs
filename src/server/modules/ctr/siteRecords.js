@@ -2,6 +2,18 @@ import { offset } from "../updates/store.js";
 import { ctrOption } from "./values.js";
 import { check } from "../eng/validators.js";
 
+// Older records only contain references. Keep the absence of a severity explicit.
+const text = (v) => typeof v === "string" && v.trim().length > 0;
+export function groupNcrs(items) {
+  return Array.from(
+    Map.groupBy(items, (item) => item.severity ?? null),
+    ([severity, group]) => ({
+      severity,
+      references: group.map((item) => item.reference ?? item),
+    }),
+  );
+}
+
 export function recordSiteDay(s, projectId, id, day, observation) {
   const {
     actual,
@@ -13,7 +25,11 @@ export function recordSiteDay(s, projectId, id, day, observation) {
   check(
     [actual, committed, safetyObservations, hindranceDays].every(
       (v) => v === null || (Number.isSafeInteger(v) && v >= 0),
-    ) && Array.isArray(openNcrs),
+    ) &&
+      Array.isArray(openNcrs) &&
+      openNcrs.every(
+        (item) => text(item) || (text(item?.reference) && text(item.severity)),
+      ),
     422,
     "Check site observations",
   );
@@ -61,10 +77,12 @@ export function siteRecords(s, projectId, id, day) {
     (x) =>
       x.day.slice(0, 7) === day.slice(0, 7) && x.safety_observations !== null,
   );
+  const ncrs = last ? JSON.parse(last.open_ncrs) : null;
   return {
     asOf: last?.day,
     stale: !last || last.day < offset(day, -1),
-    openNcrs: last?.open_ncrs ? JSON.parse(last.open_ncrs) : null,
+    openNcrs: ncrs?.map((item) => item.reference ?? item) ?? null,
+    ncrsBySeverity: ncrs ? groupNcrs(ncrs) : [],
     safety: observations.length
       ? observations.reduce((n, x) => n + x.safety_observations, 0)
       : null,
