@@ -58,7 +58,7 @@ ALTER TABLE inv_gate_pass_lines ADD COLUMN due_on TEXT;
 ALTER TABLE inv_gate_pass_lines ADD COLUMN returned_on TEXT;
 -- A step of an approval may belong to another project than its document: the
 -- Project Manager of each side of a transfer. Empty means the document's own.
-ALTER TABLE wf_tasks ADD COLUMN project_id TEXT;
+ALTER TABLE wf_tasks ADD COLUMN place TEXT;
 INSERT INTO core_photo_purposes(id,code,label,created_at,created_by,updated_at,updated_by) VALUES
 ('DISPATCH','DISPATCH','Truck at dispatch','2026-12-25','migration','2026-12-25','migration'),
 ('ARRIVAL','ARRIVAL','Truck at arrival','2026-12-25','migration','2026-12-25','migration')

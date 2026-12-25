@@ -176,7 +176,7 @@ test("the demo transfer is on the road at the average of its sender", () => {
   assert.equal(entriesOf("STO-0001").length, 0);
   // Its order of approval: each Project Manager for the own project.
   const flow = all(
-    "SELECT t.role,t.project_id p,u.login l FROM wf_tasks t JOIN wf_instances w ON w.id=t.instance_id JOIN wf_history h ON h.instance_id=w.id AND h.seq=t.seq AND h.action='approve' JOIN iam_users u ON u.id=h.created_by WHERE w.doc_no='STO-0001' ORDER BY t.seq",
+    "SELECT t.role,t.place p,u.login l FROM wf_tasks t JOIN wf_instances w ON w.id=t.instance_id JOIN wf_history h ON h.instance_id=w.id AND h.seq=t.seq AND h.action='approve' JOIN iam_users u ON u.id=h.created_by WHERE w.doc_no='STO-0001' ORDER BY t.seq",
   );
   assert.deepEqual(
     flow.map((r) => [r.role, r.p, r.l]),

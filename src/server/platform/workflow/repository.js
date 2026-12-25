@@ -77,7 +77,7 @@ export function repository(db) {
       `WITH d(company_id,place,id,cycle,submitted_by,amount,role,assignee,at,wide) AS (SELECT ?,?,?,?,?,?,?,?,?,?)
  SELECT u.id,u.name FROM d JOIN iam_users u ON ${eligible} ORDER BY u.name`,
       doc.company_id,
-      task.project_id ?? doc.project_id,
+      task.place ?? doc.project_id,
       doc.id,
       doc.cycle,
       doc.submitted_by,
@@ -110,7 +110,7 @@ export function repository(db) {
       args.push(...values);
     };
     if (projectId)
-      add("w.project_id=? OR t.project_id=?", projectId, projectId);
+      add("w.project_id=? OR t.place=?", projectId, projectId);
     if (search)
       add(
         "instr(lower(w.doc_no||' '||w.project_id||' '||w.doc_type),?)>0",
@@ -135,7 +135,7 @@ export function repository(db) {
     const order =
       sort === "asc" ? "updated_at,id DESC" : "updated_at DESC,id";
     const rows = all(
-      `SELECT d.* FROM (SELECT w.*,t.id taskId,t.seq,${waiting ? "r.value role" : "t.role"},t.assignee,t.due_by,t.created_at taskAt,coalesce(t.project_id,w.project_id) place,? at,
+      `SELECT d.* FROM (SELECT w.*,t.id taskId,t.seq,${waiting ? "r.value role" : "t.role"},t.assignee,t.due_by,t.created_at taskAt,coalesce(t.place,w.project_id) place,? at,
  w.doc_type IN (SELECT value FROM json_each(?)) wide
  FROM wf_instances w LEFT JOIN wf_tasks t ON t.instance_id=w.id AND t.action IS NULL AND t.deleted_at IS NULL
  ${waiting ? `JOIN json_each('["'||replace(t.role,',','","')||'"]') r` : ""}

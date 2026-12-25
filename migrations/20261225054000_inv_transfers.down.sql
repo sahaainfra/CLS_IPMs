@@ -8,7 +8,7 @@ DROP INDEX IF EXISTS inv_transfers_checked_by_idx;
 DROP INDEX IF EXISTS inv_transfers_received_by_idx;
 DROP INDEX IF EXISTS inv_transfers_dispatched_by_idx;
 DROP INDEX IF EXISTS inv_transfers_requested_by_idx;
-ALTER TABLE wf_tasks DROP COLUMN project_id;
+ALTER TABLE wf_tasks DROP COLUMN place;
 ALTER TABLE inv_gate_pass_lines DROP COLUMN returned_on;
 ALTER TABLE inv_gate_pass_lines DROP COLUMN due_on;
 ALTER TABLE inv_gate_passes DROP COLUMN for_sale;

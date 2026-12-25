@@ -130,6 +130,7 @@ export function stockBySite(deps, actor, query = {}) {
       ...codes,
       ...codes,
     );
+  check(projects.length, 403, "Access denied");
   check(typeof q === "string" && q.length <= 80, 422, "Shorten the search");
   const { groups } = sameItems(s),
     wanted = new Set(String(itemIds).split(",").filter(Boolean)),
