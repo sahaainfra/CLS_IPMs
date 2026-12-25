@@ -282,3 +282,21 @@
     white-space: nowrap;
   }
 }
+.scrRecordLinks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--section-gap);
+  align-items: center;
+}
+.scrRecordLinks .scrRow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1100px) {
+  .scrPage .scrRegister:has(.scrRecordLinks button + button) .scrHead {
+    padding-inline-end: calc(7rem + var(--section-gap));
+  }
+  .scrRecordLinks button + button {
+    width: 7rem;
+  }
+}

@@ -1,3 +1,4 @@
+import { monthEnd } from "./monthEnd.js";
 import { runRight, remarkRight } from "./ratings.js";
 import { siteRecords } from "./siteRecords.js";
 import { activity, pipeline } from "./dashboardActivity.js";
@@ -178,6 +179,7 @@ function snapshot(deps, actor, id, projectId, required) {
           )
         : null,
       orders: orders.map((o) => progress(o, day, money)),
+      previous: money ? monthEnd(data, id, day) : null,
       balances: money ? balances(data, own, orders) : null,
       budget: can(actor, subHomeView, { projectId })
         ? budgetComparison(deps, actor, {

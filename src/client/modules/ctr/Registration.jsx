@@ -217,32 +217,45 @@ export default function Registration({ actor, go, route, scope, hasPath }) {
                     ? x.missing + " " + t("missing")
                     : t("All valid");
               return (
-                <button
-                  key={x.id}
-                  className="workRow scrRow"
-                  onClick={() => open(x.id)}
-                >
-                  <span>{x.reference}</span>
-                  <strong>{x.name}</strong>
-                  <span>{x.trades.map(t).join(", ")}</span>
-                  <span>{x.city}</span>
-                  <span>{x.class && t("Class") + " " + x.class}</span>
-                  <span>{x.constitution && pct(x.tds.rateBp)}</span>
-                  <span>{x.msme && t(x.msme)}</span>
-                  <span>{x.live}</span>
-                  <span>{doc}</span>
-                  <b className={x.hold ? "scrDanger" : ""}>
-                    {t(
-                      x.hold
-                        ? "Payment on hold"
-                        : x.renewal
-                          ? "Renewal due"
-                          : x.change
-                            ? subcontractorStates[x.requestState]
-                            : x.label,
-                    )}
-                  </b>
-                </button>
+                <div className="scrRecordLinks" key={x.id}>
+                  <button className="workRow scrRow" onClick={() => open(x.id)}>
+                    <span>{x.reference}</span>
+                    <strong>{x.name}</strong>
+                    <span>{x.trades.map(t).join(", ")}</span>
+                    <span>{x.city}</span>
+                    <span>{x.class && t("Class") + " " + x.class}</span>
+                    <span>{x.constitution && pct(x.tds.rateBp)}</span>
+                    <span>{x.msme && t(x.msme)}</span>
+                    <span>{x.live}</span>
+                    <span>{doc}</span>
+                    <b className={x.hold ? "scrDanger" : ""}>
+                      {t(
+                        x.hold
+                          ? "Payment on hold"
+                          : x.renewal
+                            ? "Renewal due"
+                            : x.change
+                              ? subcontractorStates[x.requestState]
+                              : x.label,
+                      )}
+                    </b>
+                  </button>
+                  {hasPath("/ctr/sub-dashboard") && (
+                    <button
+                      aria-label={t("Open dashboard") + " · " + x.name}
+                      onClick={() =>
+                        go(
+                          registerPath + "/" + x.id + "/dashboard",
+                          "All",
+                          "",
+                          p,
+                        )
+                      }
+                    >
+                      {t("Dashboard")}
+                    </button>
+                  )}
+                </div>
               );
             })}
             {!rows.length && (

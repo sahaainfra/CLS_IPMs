@@ -30,6 +30,17 @@ const labels = {
   held: "On hold",
   security: "Security deposit held",
 };
+const explanations = {
+  value: "Sum of live work order lines",
+  measured: "Opening certificates plus checked measurements",
+  billed: "Opening certificates plus approved gross bills",
+  payable: "Approved net bills awaiting payment",
+  retention: "Opening retention plus deductions less releases",
+  left: "Advances given less recoveries",
+  approvedNotes: "Approved debit notes only",
+  unbilled: "Measured less billed",
+  held: "Approved net bills with payment holds",
+};
 const percent = (n) => (n == null ? "—" : pct(Math.round(n * 100)));
 export default function SubDashboard({ actor, scope, route, go }) {
   const t = dashboardText(actor.language, subText(actor.language)),
@@ -87,6 +98,17 @@ function Project({ r, t, go }) {
                 <strong>
                   {b[k] == null ? t("Not posted yet (Step 23)") : cash(b[k])}
                 </strong>
+                {r.previous?.[k] != null && (
+                  <small>
+                    {fullDate(r.previous.through)} · {cash(r.previous[k])}
+                  </small>
+                )}
+                {explanations[k] && (
+                  <details>
+                    <summary>{t("Calculation")}</summary>
+                    {t(explanations[k])}
+                  </details>
+                )}
               </div>
             ))}
         <div className="panel padBox">

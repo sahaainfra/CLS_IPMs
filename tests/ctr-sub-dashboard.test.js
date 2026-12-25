@@ -197,3 +197,22 @@ test("workflow age, audit transitions, disputed responses and approved penalties
   assert.deepEqual(states.sort(), ["DISPUTED", "SENT"]);
   assert.doesNotMatch(JSON.stringify(r.activity), /Private response/);
 });
+test("previous month includes historic opening certificates without current month bills", async () => {
+  const { monthEnd } = await import("../src/server/modules/ctr/monthEnd.js");
+  const { projectData } = await import("../src/server/modules/ctr/home.js");
+  const { actor, deps } = await import("./helpers/catchup.js");
+  const { s } = subcontractRows(db);
+  const previous = monthEnd(
+    projectData(deps, actor("mahesh.r"), s, "LVR-A"),
+    id,
+    "2026-12-18",
+  );
+  assert.equal(previous.through, "2026-11-30");
+  assert.equal(previous.billed, 1581950000);
+  assert.equal(previous.measured, previous.billed);
+  assert.equal(previous.left, 52773000);
+  assert.equal(previous.retention, 79097500);
+  assert.equal(previous.approvedNotes, 0);
+  const site = await login("kiran.j");
+  assert.equal((await site(path)).rows[0].previous, null);
+});
