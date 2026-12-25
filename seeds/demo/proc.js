@@ -18,6 +18,12 @@ import {
   submitIndent,
 } from "../../src/server/modules/proc/indents.js";
 import {
+  addQuote,
+  closeRfq,
+  createRfq,
+  sendRfq,
+} from "../../src/server/modules/proc/rfqs.js";
+import {
   approveVendor,
   vendorByCode,
 } from "../../src/server/modules/proc/vendors.js";
@@ -107,6 +113,55 @@ const plans = [
     ],
   },
 ];
+// Vendor, rate, freight and days of credit. Cement is bought in bags of 50 kg:
+// 20 bags are a tonne, so ₹309.00 a bag is ₹6,180.00 a tonne.
+const twoSteel = "Only two approved steel vendors",
+  requests = [
+    {
+      n: 31,
+      projectId: "LVR-A",
+      buyer: "sunil.t",
+      indent: "MR-0198",
+      sent: "2026-12-12",
+      closed: "2026-12-15",
+      days: 14,
+      quotes: [
+        ["GCA", 30900, 0, 45],
+        ["KCD", 30750, 450, 30],
+        ["NCT", 31050, 0, 45],
+      ],
+    },
+    {
+      n: 32,
+      projectId: "LVR-A",
+      buyer: "sunil.t",
+      indent: "MR-0203",
+      sent: "2026-12-15",
+      closed: "2026-12-16",
+      days: 10,
+      reason: twoSteel,
+      terms: "TMT bars of a primary maker",
+      quotes: [
+        ["DTT", 6990000, 0, 45],
+        ["RSS", 7045000, 60000, 45],
+      ],
+    },
+    {
+      n: 34,
+      projectId: "NH44-B",
+      buyer: "anand.k",
+      indent: "MR-0210",
+      sent: "2026-12-14",
+      closed: "2026-12-16",
+      days: 10,
+      reason: twoSteel,
+      terms: "Delivered to Kurnool",
+      quotes: [
+        ["RSS", 6240000, 0, 45],
+        ["DTT", 6190000, 135000, 45],
+      ],
+    },
+  ];
 export function seedProcRows(db, config = loadConfig(process.env)) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
@@ -129,6 +184,7 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
         approveVendor(list, {
           vendorId: vendorByCode(s, code).id,
           category,
+          termCode: ["CEM", "STL"].includes(category) ? "SUP-45" : "",
         });
     for (const { projectId, ...row } of opening) {
       if (listOpening(deps, rajesh, projectId).rows.length) continue;
@@ -223,6 +279,14 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
         );
       }
     }
+    // The numbers of the demo have gaps: other sites used them.
+    const number = (prefix, n) => {
+      const repo = repository(db, rajesh, new Date(at).toISOString()),
+        series = repo.series(prefix),
+        counter = repo.counter(series.id, "", "");
+      if (counter) repo.advanceCounter(counter, {}, n);
+      repo.advanceSeries(series, n);
+    };
     if (!s.one("SELECT 1 FROM proc_indents WHERE company_id=? LIMIT 1", s.c)) {
       const planLine = (plan, description) =>
         s.one(
@@ -231,17 +295,9 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
           plan,
           description,
         ).id;
-      // The numbers of the demo have gaps: other sites used them.
-      const number = (n) => {
-        const repo = repository(db, rajesh, new Date(at).toISOString()),
-          series = repo.series("MR"),
-          counter = repo.counter(series.id, "", "");
-        if (counter) repo.advanceCounter(counter, {}, n);
-        repo.advanceSeries(series, n);
-      };
       const raise = (n, time, who, plan, item, ratePaise) => {
         at = time;
-        number(n);
+        number("MR", n);
         return createIndent(
           deps,
           person(who),
@@ -342,6 +398,48 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
       decide(steel, "ramesh.p", "2026-12-15T06:00:00Z");
       decide(steel, "lakshmi.v", "2026-12-15T08:00:00Z");
     }
+    if (!s.one("SELECT 1 FROM proc_rfqs WHERE company_id=? LIMIT 1", s.c))
+      for (const r of requests) {
+        const buyer = person(r.buyer),
+          lines = s.all(
+            "SELECT l.id FROM proc_indent_lines l JOIN proc_indents i ON i.id=l.indent_id WHERE i.company_id=? AND i.reference=? AND l.deleted_at IS NULL",
+            s.c,
+            r.indent,
+          );
+        at = r.sent + "T10:00:00Z";
+        number("RFQ", r.n);
+        const rfq = createRfq(
+          deps,
+          buyer,
+          {
+            projectId: r.projectId,
+            lines: lines.map((l) => l.id),
+            vendors: r.quotes.map(([code]) => vendorByCode(s, code).id),
+            closesOn: r.closed,
+            reason: r.reason,
+            terms: r.terms,
+          },
+          "demo-RFQ-" + r.n,
+        );
+        sendRfq(deps, buyer, rfq.id);
+        at = r.closed + "T05:00:00Z";
+        for (const [code, ratePaise, freightPaise, creditDays] of r.quotes)
+          addQuote(deps, buyer, rfq.id, {
+            vendorId: vendorByCode(s, code).id,
+            validTo: "2027-01-31",
+            creditDays,
+            deliveryDays: r.days,
+            lines: [
+              {
+                lineId: rfq.lines[0].id,
+                ratePaise,
+                freightPaise,
+                gstCode: "GST18",
+              },
+            ],
+          });
+        closeRfq(deps, buyer, rfq.id);
+      }
     return count() - before;
   });
 }

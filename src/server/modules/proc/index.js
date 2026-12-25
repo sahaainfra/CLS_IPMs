@@ -8,10 +8,16 @@ import {
 import { openingResolver } from "./openingOrders.js";
 import { indentFiles, indentResolver } from "./indents.js";
 import { planResolver } from "./plans.js";
+import { quoteFiles, rfqFiles } from "./rfqs.js";
 import { procRoutes } from "./routes.js";
 export const withProc = (deps) => ({
   ...deps,
-  fileResolvers: { ...deps.fileResolvers, proc_indents: indentFiles(deps) },
+  fileResolvers: {
+    ...deps.fileResolvers,
+    proc_indents: indentFiles(deps),
+    proc_rfqs: rfqFiles(deps),
+    proc_quotes: quoteFiles(deps),
+  },
   workflowResolvers: {
     ...deps.workflowResolvers,
     [openingType]: openingResolver(deps),
@@ -46,6 +52,10 @@ export const proc = {
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
         // A read, and the check of a file, save nothing and need no key.
+        if (path.endsWith("/pdf"))
+          return answer(deps, req).then(({ fileName, bytes }) =>
+            res.attachment(fileName).type("application/pdf").send(bytes),
+          );
         if (method === "get" || req.body?.dryRun === true)
           return res.json({ data: answer(deps, req) });
         const { status, body } = replay(deps, req, () => ({

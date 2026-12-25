@@ -48,6 +48,11 @@ export const procText = (lang) => {
       return "Rev " + uses[3] + "లోని " + uses[2] + "లో " + uses[1] + " వాడుతుంది";
     const unit = /^The budget uses the unit (.+)$/.exec(key);
     if (unit) return "బడ్జెట్‌లో యూనిట్ " + unit[1];
+    const check = /^bank change being checked(?: by (.+))?$/.exec(key);
+    if (check)
+      return (
+        "బ్యాంక్ మార్పును తనిఖీ చేస్తున్నారు" + (check[1] ? " (" + check[1] + ")" : "")
+      );
     return procLabels[key] ?? common(key);
   };
 };

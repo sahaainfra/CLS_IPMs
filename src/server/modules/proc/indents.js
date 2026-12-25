@@ -528,9 +528,9 @@ export function oneIndent(deps, actor, id) {
           l.id,
         ),
         rfqs: g.s.all(
-          "SELECT DISTINCT r.id,r.reference FROM proc_rfq_lines x JOIN proc_rfqs r ON r.id=x.rfq_id WHERE x.company_id=? AND x.indent_line_id=? AND x.deleted_at IS NULL AND r.deleted_at IS NULL AND r.state<>'CANCELLED' ORDER BY r.reference",
+          "SELECT r.id,r.reference FROM proc_rfq_lines x JOIN proc_rfqs r ON r.id=x.rfq_id WHERE x.company_id=? AND x.id=? AND x.deleted_at IS NULL AND r.deleted_at IS NULL AND r.state<>'CANCELLED'",
           g.s.c,
-          l.id,
+          l.rfq_line_id ?? "",
         ),
         split: g.s.all(
           "SELECT i.id,i.reference FROM proc_indent_lines l JOIN proc_indents i ON i.id=l.indent_id WHERE l.company_id=? AND (l.split_from_id=? OR l.id=?) AND l.deleted_at IS NULL ORDER BY i.reference",

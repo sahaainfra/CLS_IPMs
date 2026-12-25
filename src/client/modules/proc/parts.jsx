@@ -15,6 +15,10 @@ export const tones = {
   NOT_IN_BUDGET: "Late",
   WAITING_ITEM_CODE: "Waiting",
   ITEM_CODE: "Waiting",
+  ON_HOLD: "Late",
+  EXPIRED: "Late",
+  SENT: "Waiting",
+  CLOSED: "Done",
 };
 export const milli = (text) => Math.round(Number(text) * 1000);
 // One request at a time, with one key until it succeeds.
