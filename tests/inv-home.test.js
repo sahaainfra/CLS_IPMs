@@ -22,16 +22,16 @@ const placeOf = (code) =>
 test("before any receipt the home counts the stock and what is due", () => {
   const h = home("ramesh.p");
   assert.deepEqual(values(h), {
-    // Two loads of PO-0398 that the vendor brought are not received yet.
-    deliveries: 2,
-    receipts: 0,
+    // The two loads of PO-0398 are received, the third waits for its photo.
+    deliveries: 0,
+    receipts: 1,
     awaited: 0,
     allocate: 0,
     low: 0,
     out: 0,
     waiting: 0,
     transit: 0,
-    stockValue: 5869299_00,
+    stockValue: 5869299_00 + 806490_00,
     slow: 1,
   });
   assert.deepEqual(h.runningOut, []);
@@ -47,7 +47,7 @@ test("each tile counts its own papers", () => {
     nh44 = home("venkat.s", bridge),
     both = home("mahesh.r");
   const { deliveries, stockValue, ...rest } = values(lakeview);
-  assert.equal(deliveries, 2);
+  assert.equal(deliveries, 0);
   assert.deepEqual(rest, {
     receipts: 1,
     awaited: 1,
@@ -114,8 +114,8 @@ test("one store shows only its own stock and papers", () => {
     ["M-sand"],
   );
   assert.equal(yard.chart.rows.length, 1);
-  // The loads of 20 mm aggregate go to the yard, not to the main store.
-  assert.equal(values(yard).deliveries, 2);
+  assert.equal(values(yard).receipts, 1);
+  assert.equal(values(home("ramesh.p", lake, placeOf("LVR-MS"))).receipts, 0);
   assert.equal(values(home("ramesh.p", lake, placeOf("LVR-MS"))).deliveries, 0);
   assert.throws(
     () => home("ramesh.p", lake, placeOf("NH44-MS")),
@@ -137,11 +137,11 @@ test("each person sees the figures of their rights and their needs", () => {
   const titles = (who, project) =>
     invNeeds(deps, actor(who), project).map((n) => n.title);
   assert.deepEqual(titles("naresh.p", lake), [
-    "GRN-0903",
+    "GRN-0003",
     "STO-0001 · To receive",
   ]);
   assert.deepEqual(titles("sunil.t", lake), [
-    "GRN-0904 · Received without a PO",
+    "Material came without a PO. Get the PO ready and link it here.",
     "Cement OPC 53 grade · Runs out soon",
     "M-sand · Runs out soon",
   ]);

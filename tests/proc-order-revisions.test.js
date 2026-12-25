@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { login, db, actor } from "./helpers/catchup.js";
+import { asideReceipts } from "./helpers/asideReceipts.js";
 import { withBudget } from "../src/server/modules/bud/service.js";
 import { entries, ledger } from "../src/server/modules/bud/ledger.js";
 import { withProc } from "../src/server/modules/proc/index.js";
@@ -106,6 +107,7 @@ const free = () => {
 const milli = (...rows) =>
   rows.map(([dueOn, quantityMilli]) => ({ dueOn, quantityMilli }));
 
+asideReceipts(db);
 test("the demo order is Rev 0 in force, with Rev 1 waiting", () => {
   const o = one("ramesh.p"),
     c = o.change;

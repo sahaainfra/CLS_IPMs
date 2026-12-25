@@ -241,7 +241,7 @@ export function noOrderStart(
     .all(
       `SELECT o.id,o.reference,o.state,o.vendor_id,p.name AS vendor,l.id AS line_id,l.item_id,l.unit,i.code,i.name AS item,l.quantity_milli-l.received_milli AS open_milli,
        (SELECT min(x.id) FROM proc_order_schedules x WHERE x.order_line_id=l.id AND x.deleted_at IS NULL AND x.state IN ('OPEN','PART')
-        AND x.due_on=(SELECT min(y.due_on) FROM proc_order_schedules y WHERE y.order_line_id=l.id AND y.deleted_at IS NULL AND y.state IN ('OPEN','PART'))) AS schedule_id
+        AND x.due_on=(SELECT min(y.due_on) FROM proc_order_schedules y WHERE y.order_line_id=l.id AND y.deleted_at IS NULL AND y.state IN ('OPEN','PART') AND y.quantity_milli>y.received_milli+y.short_milli)) AS schedule_id
        FROM proc_orders o JOIN proc_order_lines l ON l.order_id=o.id JOIN mdm_items i ON i.id=l.item_id JOIN mdm_catalog p ON p.id=o.vendor_id
        WHERE o.company_id=? AND o.project_id=? AND o.type IN ('PO','OPENING') AND o.state IN ('DRAFT','SUBMITTED','RETURNED','APPROVED','ISSUED')
        AND o.deleted_at IS NULL AND l.deleted_at IS NULL AND l.quantity_milli>l.received_milli ORDER BY o.reference`,

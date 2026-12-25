@@ -129,7 +129,7 @@ export const deliveries = (g) =>
      FROM proc_order_schedules s JOIN proc_order_lines l ON l.id=s.order_line_id JOIN proc_orders o ON o.id=l.order_id
      JOIN mdm_catalog p ON p.id=o.vendor_id LEFT JOIN mdm_items i ON i.id=l.item_id
      WHERE s.company_id=? AND s.project_id=? AND s.deleted_at IS NULL AND l.deleted_at IS NULL AND o.deleted_at IS NULL
-     AND s.state IN ('OPEN','PART') AND s.quantity_milli>s.received_milli AND s.quantity_milli>s.vendor_milli AND o.state IN ${holders(liveOrders)}
+     AND s.state IN ('OPEN','PART') AND s.quantity_milli>s.received_milli+s.short_milli AND s.quantity_milli>s.vendor_milli AND o.state IN ${holders(liveOrders)}
      ORDER BY s.due_on,o.reference`,
     ...liveOrders,
   );

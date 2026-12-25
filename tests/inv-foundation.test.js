@@ -352,7 +352,7 @@ test("the numbers of Stores start where the demo documents start", () => {
   db.exec("BEGIN");
   try {
     for (const [prefix, who, number] of [
-      ["GRN", "naresh.p", "GRN-0001"],
+      ["GRN", "naresh.p", "GRN-0004"],
       ["SRQ", "kiran.j", "SRQ-0014"],
       ["ISS", "naresh.p", "ISS-0001"],
       ["MRT", "kiran.j", "MRT-0001"],

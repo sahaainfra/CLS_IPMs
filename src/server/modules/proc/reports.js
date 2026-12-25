@@ -471,7 +471,7 @@ const reports = {
         reference: count(new Set(rows.map((r) => r.reference)).size, "order"),
         ...totalsOf(rows, "value"),
       },
-      notes: "Values without GST. Stores (Step 16) fills what is received",
+      notes: "Values without GST",
     };
   },
   "order-amendments"(c) {

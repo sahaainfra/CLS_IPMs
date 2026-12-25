@@ -12,17 +12,24 @@ test("Dashboard comparisons use approved project scope", async () => {
         data.rows.every(
           (r) =>
             r.projectId === projectId &&
-            r.actual === 0 &&
-            r.balance === r.budget - r.committed,
+            r.balance === r.budget - r.committed - r.actual,
         ),
       );
       // The orders placed before the ERP, the purchase and service orders and the indents without an order are committed.
-      const orders = { "LVR-A": 14180010000 + 162400000 + 395520000 + 147290000, "NH44-B": 994980000 + 292608000 };
+      const orders = { "LVR-A": 14180010000 + 162400000 - 80649000 + 395520000 + 147290000, "NH44-B": 994980000 + 292608000 };
       // The Item Master compares materials. The load test of the bridge is a service.
       if (projectId === "NH44-B" && module !== "mdm") orders[projectId] += 48000000;
       assert.equal(
         data.rows.reduce((n, r) => n + r.committed, 0),
         ["mdm", "est", "proj", "plan"].includes(module) ? orders[projectId] : 0,
+        module,
+      );
+      // Two loads of 20 mm aggregate were received.
+      assert.equal(
+        data.rows.reduce((n, r) => n + r.actual, 0),
+        projectId === "LVR-A" && ["mdm", "est", "proj", "plan"].includes(module)
+          ? 80649000
+          : 0,
         module,
       );
     }

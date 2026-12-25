@@ -137,8 +137,10 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | inv.home.view | SK, SE, BPIC, PMSUP, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
 | inv.store.edit | SK | Reserved |
 | inv.opening.import | SK | Current |
-| inv.grn.view | SK, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Reserved |
-| inv.grn.create | SK | Reserved |
+| inv.grn.view | SK, SE, QCE, QCMGR, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
+| inv.grn.create | SK | Current |
+| inv.grn.link_order | PROCIC, PROCMGR | Current |
+| inv.quality_hold.edit | PM, PD | Current |
 | inv.req.create | SE, SK | Reserved |
 | inv.req.allocate | SK | Reserved |
 | inv.issue.create | SK | Reserved |
@@ -147,7 +149,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | inv.count.create | SK | Reserved |
 | inv.ledger.view | SK, SE, BPIC, PMSUP, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
 | inv.reorder.edit | SK | Reserved |
-| inv.gatepass.create | SK | Reserved |
+| inv.gatepass.create | SK | Current |
 | inv.ageing.view | SK, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Reserved |
 | inv.ageing.settings | ACCMGR | Reserved |
 | inv.report.view | SK, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Reserved |

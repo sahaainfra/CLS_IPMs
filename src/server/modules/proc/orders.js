@@ -845,7 +845,12 @@ function summary(g, o) {
     nextDelivery:
       lines
         .flatMap((l) => schedulesOf(g, l.id))
-        .filter((s) => ["OPEN", "PART"].includes(s.state))
+        // A load that came short does not come again on its date.
+        .filter(
+          (s) =>
+            ["OPEN", "PART"].includes(s.state) &&
+            s.quantity_milli > s.received_milli + s.short_milli,
+        )
         .map((s) => s.due_on)
         .sort()[0] ?? null,
   };

@@ -51,7 +51,8 @@ const level = (r, projectId, code) =>
           ? 3
           : null;
 // The rule that decides: project and category, project, company and category,
-// company. The newest row of a level is the one in force.
+// company. The newest row of a level is the one in force. A company that never
+// changed it holds.
 export function holdRule(s, projectId, code) {
   const rows = s
     .all(
@@ -60,13 +61,21 @@ export function holdRule(s, projectId, code) {
     )
     .map((r) => ({ ...r, level: level(r, projectId, code) }))
     .filter((r) => r.level !== null);
-  return rows.sort((a, b) => a.level - b.level)[0] ?? null;
+  return (
+    rows.sort((a, b) => a.level - b.level)[0] ?? {
+      hold: 1,
+      level: 3,
+      reason: null,
+      created_by: null,
+      created_at: null,
+    }
+  );
 }
 // The word a received line is posted with.
 export function wordOnArrival(g, item) {
   const category = categoryOf(g, item);
   if (!needsTest(g, item, category)) return "NO_TEST";
-  return (holdRule(g.s, g.projectId, category?.code ?? null)?.hold ?? 1)
+  return holdRule(g.s, g.projectId, category?.code ?? null).hold
     ? "HOLD"
     : "NO_REPORT";
 }
@@ -100,14 +109,13 @@ export function listHolds(deps, actor, asked) {
   const { projects, project } = chooseProject(deps, actor, asked, grnView),
     g = invScope(deps, actor, project, grnView, flag),
     { s } = g;
-  const said = (r) =>
-    r && {
-      hold: !!r.hold,
-      level: r.level,
-      reason: r.reason,
-      by: s.person(r.created_by)?.name ?? null,
-      on: r.created_at,
-    };
+  const said = (r) => ({
+    hold: !!r.hold,
+    level: r.level,
+    reason: r.reason,
+    by: (r.created_by && s.person(r.created_by)?.name) ?? null,
+    on: r.created_at,
+  });
   const named = s
     .all(
       `SELECT i.id,i.code,i.name,i.project_id,p.needs_test FROM mdm_items i JOIN mdm_item_profiles p ON p.id=i.id
@@ -187,7 +195,7 @@ export function changeHold(deps, actor, b) {
       !b.hold && !code && projectId
         ? kept.filter((c) => {
             const r = holdRule(s, projectId, c);
-            return !r || (r.hold && r.level > 0);
+            return r.hold && r.level > 0;
           })
         : [];
     add(code, b.hold);
@@ -199,7 +207,7 @@ export function changeHold(deps, actor, b) {
         const g = { deps, actor, s, projectId: l.place },
           item = s.find("mdm_items", l.item_id),
           rule = holdRule(s, l.place, categoryOf(g, item)?.code ?? null);
-        if (rule?.hold) continue;
+        if (rule.hold) continue;
         setWord(g, l.id, "NO_REPORT", { reason });
         released++;
       }
