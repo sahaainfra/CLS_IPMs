@@ -289,7 +289,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
           "Concrete boom pump 36 m, hire",
           "EQUIPMENT",
           "month",
-          12000,
+          4000,
           32000000,
           0,
           "NH44-B.04.001",

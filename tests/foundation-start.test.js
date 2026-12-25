@@ -164,6 +164,7 @@ test("seed refusal, audit and repeatability", (t) => {
     94 + // The indent and request of November and four comparative statements with their decisions
     10 + // The switch of the signatures, two kept signatures and the seven that they placed
     77 + // Three purchase orders with their terms, deliveries, decisions, numbers and what they took
+    38 + // A service order and a hire order with their decisions, numbers, plan line and commitment
     570 + // Billing schedules, stage evidence, certified openings, cash and approval history
     11 + // Three recorded receipts, three activation links and five queued advance and recovery postings
     320 + // Contract setup, extensions register, site layers, approved partners and mapped lines

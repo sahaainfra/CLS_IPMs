@@ -122,6 +122,13 @@ test("the demo hire and service orders have their figures and approvals", () => 
     ["Approved", 48000000, "2026-12-11", "SUB-CIV"],
   );
   assert.equal(committed(), 1335588000);
+  // The machine of the January plan is ordered with it.
+  const planned = db
+    .prepare(
+      "SELECT l.state,l.order_id FROM proc_purchase_plan_lines l WHERE l.order_id=?",
+    )
+    .get(h.id);
+  assert.equal(planned.state, "ORDERED");
   // Below ₹25 lakh the Project Director is not asked.
   const steps = protocol("rajesh.b", h).steps,
     pd = steps.find((x) => /Director/.test(x.label));
@@ -251,7 +258,12 @@ test("the routes, the papers and the place of the work orders", async () => {
   const start = await anand("proc/orders/start?projectId=NH44-B&type=HIRE");
   assert.ok(start.items.every((i) => /hire|pump/i.test(i.item)));
   assert.equal(start.constraints.length, 0);
-  await anand("proc/orders/start?projectId=NH44-B&type=WORK", "GET", undefined, 422);
+  await anand(
+    "proc/orders/start?projectId=NH44-B&type=WORK",
+    "GET",
+    undefined,
+    422,
+  );
   await anand("proc/orders", "POST", { ...hire(), type: "WORK" }, 422);
   await gopal("proc/orders", "POST", hire(), 403);
   const made = await anand("proc/orders", "POST", hire(), 201);

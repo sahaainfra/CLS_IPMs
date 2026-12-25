@@ -16,8 +16,10 @@ test("Dashboard comparisons use approved project scope", async () => {
             r.balance === r.budget - r.committed,
         ),
       );
-      // The orders placed before the ERP, the purchase orders and the indents without an order are committed.
+      // The orders placed before the ERP, the purchase and service orders and the indents without an order are committed.
       const orders = { "LVR-A": 14180010000 + 162400000 + 395520000 + 147290000, "NH44-B": 994980000 + 292608000 };
+      // The Item Master compares materials. The load test of the bridge is a service.
+      if (projectId === "NH44-B" && module !== "mdm") orders[projectId] += 48000000;
       assert.equal(
         data.rows.reduce((n, r) => n + r.committed, 0),
         ["mdm", "est", "proj", "plan"].includes(module) ? orders[projectId] : 0,

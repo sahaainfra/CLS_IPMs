@@ -655,6 +655,7 @@ export function submitOrder(deps, actor, id, key) {
         flow.transition(actor, before.id, "withdraw", {}, key + ":way");
       now = g.s.find("proc_orders", now.id);
       g.s.save("proc_orders", { state: "SUBMITTED" }, now);
+      planHired(g, now);
       flow.submit(
         actor,
         {
@@ -1300,6 +1301,7 @@ export const orderResolver = (deps, route) => ({
       order,
     );
     if (approved) commit(g, order);
+    if (["REJECTED", "WITHDRAWN"].includes(d.status)) planFree(g, order.id);
   },
 });
 const approvedEvent = {
@@ -1353,6 +1355,38 @@ function commit(g, order) {
     );
     planOrdered(g, from.plan_line_id, order.id);
   }
+}
+// A machine or a service has no indent: its order takes the plan line itself.
+function planHired(g, order) {
+  if (order.type === "PO") return;
+  for (const l of orderLines(g, order.id)) {
+    const line = g.s.one(
+      `SELECT * FROM proc_purchase_plan_lines WHERE company_id=? AND project_id=? AND budget_line_id=? AND indent_id IS NULL AND (order_id IS NULL OR order_id=?) AND deleted_at IS NULL ORDER BY need_by,rowid LIMIT 1`,
+      g.s.c,
+      g.projectId,
+      l.budget_line_id,
+      order.id,
+    );
+    if (line && line.order_id !== order.id)
+      g.s.save(
+        "proc_purchase_plan_lines",
+        { state: "ORDERED", order_id: order.id },
+        line,
+      );
+  }
+}
+// A refused order gives its plan lines back. The plan then asks the budget again.
+function planFree(g, orderId) {
+  for (const line of g.s.all(
+    "SELECT * FROM proc_purchase_plan_lines WHERE company_id=? AND order_id=? AND indent_id IS NULL AND deleted_at IS NULL",
+    g.s.c,
+    orderId,
+  ))
+    g.s.save(
+      "proc_purchase_plan_lines",
+      { state: "TO_INDENT", order_id: null },
+      line,
+    );
 }
 // A line of the purchase plan is ordered when nothing of its indents is left.
 function planOrdered(g, planLineId, orderId) {
