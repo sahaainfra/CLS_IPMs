@@ -86,7 +86,7 @@ export async function toPdf(doc, fontData) {
   // A fault does not stop the download. The page tells the person to look.
   const faults = checkLayout(laid, { missing: faces.missing });
   if (faults.length)
-    console.error("Print check", doc.title, faults.slice(0, 5));
+    console.error("Print check", doc.title, JSON.stringify(faults.slice(0, 5)));
   if (!laid.pages.length) throw Error("This report does not fit on a page");
   const bytes = await renderPdf(
     {

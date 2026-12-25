@@ -167,8 +167,9 @@
   gap: var(--section-gap);
   overflow-x: auto;
 }
-.storesStrip a {
+.frame .content .storesStrip a {
   color: inherit;
+  display: grid;
   flex: none;
   text-decoration: none;
 }
@@ -201,7 +202,7 @@
 .frame .content .storesOffer button {
   display: block;
   height: auto;
-  min-height: var(--touch);
+  min-height: var(--control);
   text-align: left;
   white-space: normal;
 }

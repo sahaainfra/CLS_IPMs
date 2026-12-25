@@ -444,7 +444,8 @@ function Lines({ data, show, t }) {
           {l.schedule && (
             <small>
               {t("Delivery")} {fullDate(l.schedule.dueOn)} ·{" "}
-              {t(l.schedule.label)} · {quantity(l.schedule.receivedMilli)} /{" "}
+              {t(l.schedule.label)} ·{" "}
+              {(l.schedule.receivedMilli / 1000).toFixed(3)} /{" "}
               {quantity(l.schedule.quantityMilli, t(l.unit))}
             </small>
           )}

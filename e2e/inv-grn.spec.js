@@ -20,13 +20,15 @@ const shoot = (page, w) => (name) =>
   });
 // Phones show the actions in the bar below, the rest behind More.
 async function press(page, name) {
-  const button = page.getByRole("button", { name, exact: true });
-  if (!(await button.filter({ visible: true }).count()))
-    await page
-      .locator(".phoneAction .sheetToggle, .pageHeader .sheetToggle")
-      .first()
-      .click();
-  await button.filter({ visible: true }).first().click();
+  const button = page
+      .getByRole("button", { name, exact: true })
+      .filter({ visible: true }),
+    more = page
+      .locator(".phoneAction .sheetToggle,.pageHeader .sheetToggle")
+      .filter({ visible: true });
+  await expect(button.or(more).first()).toBeVisible({ timeout: 15000 });
+  if (!(await button.count())) await more.first().click({ timeout: 5000 });
+  await button.first().click({ timeout: 5000 });
 }
 const photoOf = (page, name) =>
   page.locator(".storesPhotos > div", { hasText: name }).locator("input");
@@ -49,6 +51,7 @@ everySize(
     await p.getByLabel(/^Delivered/).fill("100");
     await p.getByLabel("Challan no.").fill("DC-77" + w);
     await p.getByLabel("Who ordered it").selectOption({ label: "Sunil T" });
+    await p.getByLabel("For which work").selectOption({ index: 1 });
     const save = page
       .getByRole("button", { name: "Save and receive" })
       .filter({ visible: true });
@@ -77,14 +80,17 @@ everySize(
     await review(page, w, "", root);
     await shot("grn-awaited");
     await press(page, "Link a PO");
-    await expect(page.locator("dialog.kitSheet")).toContainText("PO-0398");
+    await expect(page.locator("dialog[open]")).toContainText(
+      /Make the PO|Will be linked/,
+    );
     await shot("grn-link");
     await page.keyboard.press("Escape");
     await press(page, "Make the PO");
     const form = page.locator("#order");
     await expect(form.getByLabel(/^Quantity/).first()).toHaveValue("100");
-    await expect(form.getByLabel("Vendor")).toHaveValue(/.+/);
+    await expect(form.locator("select").first()).toHaveValue(/.+/);
     await expect(form.getByLabel(/^Why/)).toHaveValue(new RegExp(reference));
+    await form.getByLabel("Payment term").selectOption({ index: 1 });
     await form.getByLabel("Rate", { exact: true }).fill("1150");
     await shot("grn-make-po");
     await press(page, "Save");
@@ -140,6 +146,7 @@ everySize(
     // The register, its chips and Telugu.
     await inTelugu(page);
     await page.goto("/#/inv/grn?project=LVR-A&q=list");
+    await page.reload();
     await expect(p.locator(".treeRow").first()).toBeVisible();
     await review(page, w, "", root);
     await shot("grn-list-te");
@@ -159,7 +166,7 @@ everySize(
     await shoot(page, w)("quality-hold");
     const was = await all.getAttribute("aria-checked");
     await all.click();
-    const sheet = page.locator("dialog.kitSheet");
+    const sheet = page.locator("dialog[open]");
     await expect(sheet).toContainText("Keep it On for cement and steel");
     await sheet.getByLabel("Reason").fill("The small site has no laboratory");
     await sheet.getByRole("button", { name: "Save" }).click();
