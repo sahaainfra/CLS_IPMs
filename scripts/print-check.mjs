@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as lib from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
+import { migrateUp, openDatabase } from "../src/server/platform/db/index.js";
 import { printFonts } from "../src/server/platform/print/fonts.js";
 import { createFaces } from "../src/shared/print/renderPdf.js";
 import { choices, defaultLayout } from "../src/shared/print/formats.js";
@@ -13,22 +14,24 @@ import { checkCode } from "../src/server/platform/print/checkCode.js";
 import { printWords } from "../src/shared/i18n/print.js";
 const at = process.argv.indexOf("--out"),
   out = at > 0 ? process.argv[at + 1] : null;
-// The papers of the register: the first revision of the migration.
-const register = [
-  ...(
-    await readFile(
-      new URL(
-        "../migrations/20261224400000_print_formats.up.sql",
-        import.meta.url,
-      ),
-      "utf8",
+// Read the same register as a fresh install, including later module migrations.
+const db = openDatabase(":memory:");
+let register;
+try {
+  migrateUp(db);
+  register = db
+    .prepare(
+      "SELECT format_no AS no, orientation, copy_marks FROM qa_formats ORDER BY format_no, revision",
     )
-  ).matchAll(/'(CLS\/\w+\/F-\d+)','[^']+',0,'[^']+','(\w+)','(\[[^']*\])'/g),
-].map(([, no, orientation, copies]) => ({
-  no,
-  orientation,
-  copies: JSON.parse(copies),
-}));
+    .all()
+    .map(({ no, orientation, copy_marks }) => ({
+      no,
+      orientation,
+      copies: JSON.parse(copy_marks),
+    }));
+} finally {
+  db.close();
+}
 const cases = {
   "demo record": { data: {}, pdf: true },
   "1 line": { data: { lines: 1 } },
@@ -81,7 +84,11 @@ const signedBoxes = (count) =>
         };
   });
 const names = Object.keys(builders);
-if (register.length !== names.length)
+const registered = new Set(register.map(({ no }) => no));
+if (
+  registered.size !== names.length ||
+  names.some((name) => !registered.has(name))
+)
   throw Error("The register and the builders do not hold the same papers");
 const fonts = await printFonts(),
   faces = createFaces(fontkit, fonts);
@@ -89,9 +96,10 @@ if (out) await mkdir(out, { recursive: true });
 let made = 0;
 const found = [];
 for (const { no, orientation, copies } of register)
-  for (const [name, { data = {}, boxes, layout = {}, pdf = false }] of Object.entries(
-    cases,
-  ))
+  for (const [
+    name,
+    { data = {}, boxes, layout = {}, pdf = false },
+  ] of Object.entries(cases))
     for (const [i, look] of looks.entries()) {
       // Place of the terms and the signatures matter where there are terms.
       if (

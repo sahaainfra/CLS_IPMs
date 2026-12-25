@@ -730,9 +730,18 @@ export function layoutDocument(engine, doc) {
   // Smaller spaces bring it back to one page, or the first rows stay on the first page.
   // The same cure serves totals that stand on a page without any row.
   const bare = (p) => p.regions.some((r) => r.name === "totals") && !p.regions.some((r) => r.name.endsWith("-rows"));
-  const empty = (m) => m.pages.some((p) => (!p.last && p.filled < 0.3) || bare(p));
+  // A tall approval block can also push every signature onto a page of its own.
+  const signaturesAlone = (p) => {
+    const row = p.regions.find((r) => r.name === "signrow");
+    return row && !p.ops.some((o) =>
+      o.t === "text" && o.top > p.top - 0.5 && o.top < row.y - 0.5
+    );
+  };
+  const empty = (m) => m.pages.some((p) =>
+    (!p.last && p.filled < 0.3) || bare(p) || signaturesAlone(p)
+  );
   if (empty(made))
-    for (const way of [{ tight: true }, { loose: true }]) {
+    for (const way of [{ tight: true }, { loose: true }, { tight: true, loose: true }]) {
       const next = turned(engine, { ...doc, ...way });
       if (next.pages.length && !empty(next)) return next;
     }
