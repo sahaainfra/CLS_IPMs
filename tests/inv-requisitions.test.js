@@ -214,7 +214,11 @@ test("in the plan, within budget and under ₹5 lakh needs no approval", () => {
     drop(edge.id, "kiran.j");
     const large = ask(7469);
     assert.deepEqual([large.amountPaise, large.state], [50004955, "SUBMITTED"]);
-    refuses(() => give(large.id, 1000), 409, /waits for its approval/);
+    refuses(
+      () => give(large.id, 1000),
+      422,
+      /Not allocated and not issued until Ramesh P approves/,
+    );
     assert.deepEqual(large.waitingWith.names.sort(), ["Naresh P", "Raju K"]);
     decide(now, "naresh.p", "INV_REQ", large.id);
     assert.deepEqual(facts(large.id).waitingWith.names, ["Ramesh P"]);
@@ -238,14 +242,14 @@ test("a stopped line is never approved or allocated", () => {
       409,
       /budget stops this requisition/,
     );
-    refuses(
-      () =>
-        workflow(now).protocol(actor("venkat.s"), {
-          docType: "INV_REQ",
-          docId: facts("SRQ-0016", "gopal.k").id,
-        }),
-      404,
-      /./,
+    // No approver was asked, and the protocol says what stops it.
+    const stopped = workflow(now).protocol(actor("venkat.s"), {
+      docType: "INV_REQ",
+      docId: facts("SRQ-0016", "gopal.k").id,
+    });
+    assert.deepEqual(
+      [stopped.instanceId, stopped.status, stopped.canAct, stopped.blocked],
+      [null, "DRAFT", [], "The budget stops this requisition"],
     );
     // The budget can move while the paper waits: other work takes the steel.
     const waits = ask(2100000);
@@ -581,7 +585,7 @@ test("the routes: allowed, not allowed, other project, and one copy of a second 
     path = "inv/requisitions/" + made.id,
     lines = [{ lineId: line.id, quantityMilli: 1000 }];
   await site(path + "/allocate", "POST", { lines }, 403);
-  await keeper(path + "/allocate", "POST", { lines }, 409);
+  await keeper(path + "/allocate", "POST", { lines }, 422);
   decide(now, "naresh.p", "INV_REQ", made.id);
   decide(now, "ramesh.p", "INV_REQ", made.id);
   const held = await keeper(path + "/allocate", "POST", { lines });

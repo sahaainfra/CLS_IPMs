@@ -68,10 +68,10 @@ const words = (paper) =>
   paper.pages.flatMap((p) =>
     p.ops.filter((o) => o.t === "text").map((o) => o.s),
   );
-test("the register: 24 papers in six modules, each with its number and revision", async () => {
+test("the register: 25 papers in six modules, each with its number and revision", async () => {
   const get = await login("sridhar.v"),
     all = await get("core/document-formats");
-  assert.equal(all.formats.length, 24);
+  assert.equal(all.formats.length, 25);
   assert.equal(all.canEdit, true);
   const { formats } = await get("core/document-formats?module=STR");
   assert.deepEqual(
@@ -82,6 +82,7 @@ test("the register: 24 papers in six modules, each with its number and revision"
       ["CLS/STR/F-03", "Issue slip"],
       ["CLS/STR/F-04", "Return note"],
       ["CLS/STR/F-05", "Gate pass"],
+      ["CLS/STR/F-06", "Stock adjustment"],
     ],
   );
   await get("core/document-formats?module=XYZ", "GET", undefined, 422);

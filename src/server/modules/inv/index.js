@@ -5,6 +5,7 @@ import { replay } from "../../platform/http/idempotency.js";
 import {
   closeType,
   countEntity,
+  countType,
   exceptionType,
   grnEntity,
   grnType,
@@ -37,7 +38,9 @@ import { gatepassResolver } from "./gatePasses.js";
 import { labelFiles } from "./labels.js";
 import { reorderResolver } from "./reorder.js";
 import { adjustResolver } from "./adjustments.js";
-import { countFiles } from "./counts.js";
+import { countFiles, countResolver } from "./counts.js";
+import { notePrint, withHistory } from "./history.js";
+import { withProtocol } from "./protocol.js";
 import { reductionResolver } from "./reductions.js";
 import { scrapFiles } from "./scraps.js";
 import { arrivalFiles, dispatchFiles, transferResolver } from "./transfers.js";
@@ -94,7 +97,7 @@ export function withInv(deps) {
     },
     workflowResolvers: { ...deps.workflowResolvers },
   };
-  Object.assign(out.workflowResolvers, {
+  for (const [type, resolver] of Object.entries({
     [openingType]: openingResolver(out),
     [grnType]: grnResolver(out, grnType),
     [exceptionType]: grnResolver(out, exceptionType),
@@ -103,11 +106,14 @@ export function withInv(deps) {
     [issueType]: issueResolver(out),
     [returnType]: returnResolver(out),
     [transferType]: transferResolver(out),
+    [countType]: countResolver(out),
     [adjustType]: adjustResolver(out),
     [gatepassType]: gatepassResolver(out),
     [reorderType]: reorderResolver(out),
     [reductionType]: reductionResolver(out),
-  });
+  }))
+    out.workflowResolvers[type] = withProtocol(out, type, resolver);
+  withHistory(out);
   return out;
 }
 export const inv = {
@@ -180,7 +186,11 @@ export const inv = {
           /\/(print|challan|labels)$/.test(path) ||
           (path === "/inv/ledger" && req.query.format)
         )
-          return answer(deps, req).then((paper) => sendPaper(res, paper));
+          return answer(deps, req).then((paper) => {
+            if (req.params.id)
+              notePrint(deps, req.actor, path, req.params.id, paper);
+            return sendPaper(res, paper);
+          });
         // A read, and the check of a file, save nothing and need no key.
         if (method === "get" || req.body?.dryRun === true)
           return res.json({ data: answer(deps, req) });

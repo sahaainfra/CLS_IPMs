@@ -121,6 +121,7 @@ export const reportPermissions = {...planPermissions,...budgetPermissions,...set
   "inv-return":"inv.home.view",
   "inv-transfer":"inv.home.view",
   "inv-gate-pass":"inv.home.view",
+  "inv-adjustment":"inv.home.view",
   "inv-item-card":"inv.ledger.view",
   ...procReportKeys,
   "proc-comparison":"proc.cs.view",

@@ -206,7 +206,10 @@ everySize(
     await review(page, w, "", root);
     await shot("issue-te");
     await page.goto("/#/inv/returns?project=LVR-A");
-    await expect(page.locator("h1")).toHaveText("స్టోర్‌కు తిరిగి వచ్చినవి");
+    // The slip that is left had a second heading in its approval.
+    await expect(page.locator("h1").first()).toHaveText(
+      "స్టోర్‌కు తిరిగి వచ్చినవి",
+    );
     await review(page, w, "", root);
     await shot("returns-te");
   },

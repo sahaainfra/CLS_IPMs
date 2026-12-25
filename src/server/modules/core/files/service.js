@@ -16,6 +16,12 @@ import { permissions } from "./access.js";
 import { descriptor, filters, linkInput, facts } from "./validators.js";
 
 const fallbackKey = randomBytes(32);
+// A record without its amounts, for a person who may not see them.
+const unpriced = (row) =>
+  row &&
+  Object.fromEntries(
+    Object.entries(row).filter(([k]) => !/_paise$|^(amount|context)$/.test(k)),
+  );
 export function files(deps) {
   const { db, config, clock = Date.now, scanFile } = deps;
   const disk = storage(config.fileRoot),
@@ -782,7 +788,10 @@ export function files(deps) {
     };
   }
   function history(actor, input) {
-    access(actor, input, "audit");
+    // A module may add what belongs to its record: the approval, its lines and
+    // the prints of it.
+    const { related = [], hides } = access(actor, input, "audit"),
+      told = (json) => mask(hides ? unpriced(JSON.parse(json)) : JSON.parse(json));
     const page = Number(input.page ?? 1),
       size = Number(input.size ?? 50);
     check(
@@ -795,10 +804,12 @@ export function files(deps) {
       "Invalid page",
     );
     const rows = all(
-      `SELECT a.*,c.action,u.name FROM core_audit a JOIN core_audit_chain c ON a.id=c.audit_id LEFT JOIN iam_users u ON a.created_by=u.id AND a.company_id=u.company_id WHERE a.company_id=? AND a.entity=? AND a.record_id=? ORDER BY c.seq DESC LIMIT ? OFFSET ?`,
+      `SELECT a.*,c.action,u.name,u.designation FROM core_audit a JOIN core_audit_chain c ON a.id=c.audit_id LEFT JOIN iam_users u ON a.created_by=u.id AND a.company_id=u.company_id
+       WHERE a.company_id=? AND ((a.entity=? AND a.record_id=?)${" OR (a.entity=? AND a.record_id=?)".repeat(related.length)}) ORDER BY c.seq DESC LIMIT ? OFFSET ?`,
       actor.companyId,
       input.entityType,
       String(input.entityId),
+      ...related.flat(),
       size + 1,
       (page - 1) * size,
     );
@@ -806,9 +817,12 @@ export function files(deps) {
       id: r.id,
       action: r.action,
       by: r.name ?? r.created_by,
+      designation: r.designation ?? null,
       at: r.created_at,
-      before: mask(JSON.parse(r.before_json)),
-      after: mask(JSON.parse(r.after_json)),
+      channel: r.channel,
+      entityType: r.entity,
+      before: told(r.before_json),
+      after: told(r.after_json),
     }));
     return { data, page: { page, size, hasMore: rows.length > size } };
   }

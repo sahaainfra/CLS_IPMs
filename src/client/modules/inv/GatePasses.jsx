@@ -1,15 +1,19 @@
 import { useState } from "react";
-import { gatepassType, transfersPath } from "../../../shared/stores";
+import {
+  approvalsPath,
+  gatepassType,
+  transfersPath,
+} from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
 import { todayIST } from "../../../shared/today";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fullDate } from "../fin/words";
 import { milli, paise, Shell, useSend } from "../proc/parts";
+import { PaperProtocol } from "./PaperProtocol";
 import { Facts } from "./Issue";
 import { Pages } from "./Issues";
 import { Fields, Sheet } from "./Receipt";
@@ -143,7 +147,7 @@ export function GatePasses({ go, scope, t }) {
     </div>
   );
 }
-export function GatePass({ actor, route, go, scope, t }) {
+export function GatePass({ actor, route, go, scope, hasPath, t }) {
   const phone = usePhone(),
     [version, refresh] = useState(0),
     [sheet, show] = useState(""),
@@ -235,15 +239,14 @@ export function GatePass({ actor, route, go, scope, t }) {
           </li>
         ))}
       </ul>
-      {data.sent && (
-        <section className="panel padBox">
-          <ApprovalProtocol
-            docType={gatepassType}
-            docId={data.id}
-            language={actor.language}
-            onChange={again}
-          />
-        </section>
+      {(data.sent || hasPath(approvalsPath)) && (
+        <PaperProtocol
+          key={version}
+          docType={gatepassType}
+          docId={data.id}
+          language={actor.language}
+          onChange={again}
+        />
       )}
       {phone && <PhoneActionBar t={t}>{buttons}</PhoneActionBar>}
       {sheet === "back" && (

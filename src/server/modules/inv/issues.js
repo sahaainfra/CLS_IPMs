@@ -2,7 +2,6 @@ import { can } from "../../platform/authz/index.js";
 import { emit } from "../../platform/events/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
-  freeIssuePaise,
   fuelCostCode,
   issueCreate,
   issueEntity,
@@ -12,6 +11,7 @@ import {
   issuesPath,
   issueStates,
   issueType,
+  reqType,
   storesHome,
 } from "../../../shared/stores.js";
 import { isEnabled } from "../core/flags.js";
@@ -21,6 +21,7 @@ import { date } from "../hr/validators.js";
 import { cardLink, cardScope } from "../proc/cards.js";
 import { budgetInForce } from "../proc/service.js";
 import { atomic, instant, store, today } from "../updates/store.js";
+import { limitsOf, mustBeDecided } from "./protocol.js";
 import { confirmReceipt, person, resendCode, sendCode } from "./acknowledge.js";
 import { costMoves } from "./costMoves.js";
 import {
@@ -241,6 +242,7 @@ function fits(g, l, earlier = 0) {
         s.c,
         l.req.id,
       )?.n ?? 0;
+    mustBeDecided(g, reqType, l.head.id);
     check(l.head.state === "APPROVED", 409, l.head.reference + " is not open");
     check(
       earlier + l.milli <= kept,
@@ -407,7 +409,9 @@ export function createIssue(deps, actor, b, key) {
   return atomic(deps.db, () => {
     const rows = weigh(g, head.kind, lines),
       amount = rows.reduce((n, l) => n + valueOf(l.milli, averageOf(s, l)), 0),
-      asks = head.kind === "SUBCON" && amount >= freeIssuePaise,
+      asks =
+        head.kind === "SUBCON" &&
+        amount >= limitsOf(s, g.projectId, issueType).PM,
       day = today({ clock: () => at.getTime() }),
       id = s.save("inv_issue_slips", {
         ...head,
@@ -579,6 +583,7 @@ export function handOver(deps, actor, id, b, key) {
   const { g, slip } = issueScope(deps, actor, id, issueCreate);
   check(slip.created_by === g.s.me, 403, "The maker of the slip hands it over");
   if (slip.state === "POSTED") return oneIssue(deps, actor, slip.id);
+  mustBeDecided(g, issueType, slip.id);
   check(
     slip.state === "APPROVED",
     409,

@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   homePath,
   issuesPath,
+  myDayPath,
   receiptsPath,
   reorderPath,
 } from "../../../shared/stores";
@@ -9,16 +10,31 @@ import { cash } from "../../../shared/rupees";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { BudgetCompare } from "../../platform/workdesk/BudgetCompare";
 import { shortMoney } from "../../platform/workdesk/HomeWidgets";
+import { usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { ScopedHome } from "../../platform/workdesk/ScopedHome";
 import { WhenVisible } from "../../platform/workdesk/WhenVisible";
 import { fullDate } from "../fin/words";
 import { homeConfig } from "./homeConfig";
+import MyDay from "./MyDay";
 import { storesText } from "./words";
 import "../fin/finance.css";
 import "../proc/proc.css";
 import "./stores.css";
+// The Storekeeper's phone opens Stores on the day. The figures are one tap away.
 export default function InvHomePage(props) {
+  const { actor, route, hasPath } = props,
+    keeper = ["inv.grn.create", "inv.issue.create"].every((right) =>
+      actor.permissions.includes(right),
+    ),
+    plain = !route.id && !route.tab && (!route.chip || route.chip === "All");
+  return usePhone() && keeper && plain && hasPath(myDayPath) ? (
+    <MyDay {...props} />
+  ) : (
+    <Figures {...props} />
+  );
+}
+function Figures(props) {
   const { actor, route, scope, hasPath, go } = props,
     t = storesText(actor.language),
     [storeId, choose] = useState(""),

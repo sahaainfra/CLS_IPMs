@@ -10,11 +10,11 @@ import {
 import { cash } from "../../../shared/rupees";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { fullDate } from "../fin/words";
 import { gateTone, milli, paise, Shell, useSend } from "../proc/parts";
+import { PaperProtocol } from "./PaperProtocol";
 import { PhotoRow, usePhotos } from "./Documents";
 import { Facts } from "./Issue";
 import { Fields, Sheet } from "./Receipt";
@@ -122,14 +122,13 @@ export function Transfer({ actor, route, go, scope, t }) {
       )}
       {data.lines.some((l) => l.costing) && <Costing {...{ data, t }} />}
       {data.sent && (
-        <section className="panel padBox">
-          <ApprovalProtocol
-            docType={transferType}
-            docId={data.id}
-            language={actor.language}
-            onChange={again}
-          />
-        </section>
+        <PaperProtocol
+          key={version}
+          docType={transferType}
+          docId={data.id}
+          language={actor.language}
+          onChange={again}
+        />
       )}
       {phone && buttons.length > 0 && (
         <PhoneActionBar t={t}>{buttons}</PhoneActionBar>

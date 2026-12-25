@@ -1,10 +1,12 @@
 import {
   grnPhotos,
+  exceptionType,
   grnType,
   qualityStates,
   receiptKinds,
 } from "../../../shared/stores.js";
 import { longDay, paper } from "../proc/print.js";
+import { approvalsOf } from "./protocolPrint.js";
 import { grnScope, itemOf, linesOf, oneGrn } from "./grns.js";
 // The goods receipt note. Every word of the receipt is on the paper as it is on
 // the screen: an order still awaited, a test report that is not there.
@@ -46,6 +48,7 @@ export async function printGrn(deps, actor, id, q) {
       { role: "Delivered by", state: "outside", org: d.vendor },
     ],
     data: {
+      approvals: approvalsOf(g, [grnType, exceptionType], grn.id),
       number: grn.reference,
       vendor: {
         name: d.vendor,

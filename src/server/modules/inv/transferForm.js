@@ -11,6 +11,7 @@ import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { budgetInForce } from "../proc/service.js";
 import { store, today } from "../updates/store.js";
+import { limitsOf } from "./protocol.js";
 import { placeOf, sameUnit } from "./grns.js";
 import { averageOf } from "./issues.js";
 import { unitOf, valueOf } from "./posting.js";
@@ -139,7 +140,12 @@ export function transferCheck(deps, actor, query = {}) {
     result: asked?.result ?? null,
     blocked: asked?.blocked ?? false,
     words: asked?.words ?? null,
-    approvers: approversOf(s, between, value),
+    approvers: approversOf(
+      s,
+      between,
+      value,
+      limitsOf(s, from.project_id, transferType),
+    ),
   };
 }
 function worksOf(g, item) {
@@ -156,11 +162,15 @@ function worksOf(g, item) {
     .filter((code) => names.has(code) && placeOf(g, item, code).now)
     .map((code) => ({ code, name: names.get(code) }));
 }
-const approversOf = (s, between, paise) =>
+const approversOf = (s, between, paise, limits) =>
   between
     ? stepsOfChain(s, transferType)
         .filter((step) =>
-          applies(step, { betweenProjects: true, betweenPaise: paise }),
+          applies(step, {
+            betweenProjects: true,
+            betweenPaise: paise,
+            limits,
+          }),
         )
         .map((step) => step.label)
     : [];

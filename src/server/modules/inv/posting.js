@@ -1,6 +1,7 @@
 import { damagedBin } from "../../../shared/stores.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
+import { mustBeDecided } from "./protocol.js";
 import { quantity } from "./service.js";
 import { releaseReduction } from "./reductionBook.js";
 import { take } from "./uses.js";
@@ -40,6 +41,8 @@ export function post(g, { docType, docId, docNo, movedOn, lines }) {
     422,
     "Check the stock document",
   );
+  // Whatever calls it: no stock moves while the paper waits for a decision.
+  mustBeDecided(g, docType, docId);
   return lines.map((l) => {
     const store = s.find("inv_stores", l.storeId),
       item = s.find("mdm_items", l.itemId);

@@ -63,6 +63,12 @@
   color: var(--good);
   border-color: currentColor;
 }
+.wfBlocked {
+  border-left: 3px solid var(--caution);
+  color: var(--ink);
+  margin: 6px 0;
+  padding-left: 8px;
+}
 .wfWaiting,
 .wfLog blockquote {
   padding: var(--panel-inset);

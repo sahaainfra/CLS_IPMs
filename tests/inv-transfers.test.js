@@ -443,7 +443,7 @@ test("between projects: free stock, the budget and the four approvals", () =>
     refuses(() => agree(small.id, "ramesh.p"), 403, /./);
     agree(small.id, "venkat.s");
     assert.equal(sto(small.id).label, "Waiting approval");
-    refuses(() => inside(() => send(small.id)), 409, /./);
+    refuses(() => inside(() => send(small.id)), 422, /Not dispatched until Lakshmi V approves/);
     agree(small.id, "ramesh.p", "lakshmi.v");
     assert.equal(sto(small.id).label, "To dispatch");
     // ₹5,44,500.00 goes to the Project Director too.

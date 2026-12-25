@@ -1,4 +1,4 @@
-import {captureRecord} from "./captures.js";
+import { captureRecord } from "./captures.js";
 import { can } from "../../../platform/authz/index.js";
 import { isEnabled } from "../flags.js";
 import { revisions } from "../../../platform/revisions/index.js";
@@ -41,7 +41,7 @@ export function permissions(deps) {
     }
     if (Object.hasOwn(fileResolvers, type))
       return fileResolvers[type](actor, id);
-    return captureRecord(deps,actor,type,id);
+    return captureRecord(deps, actor, type, id);
   }
   function access(actor, input, action = "view", kind) {
     const permission =
@@ -54,10 +54,15 @@ export function permissions(deps) {
     const { entityType, entityId } = record(input);
     const rule = resolve(actor, entityType, entityId);
     check(rule?.canView === true, 403, "Record access denied");
-    authorize(actor, permission, rule.projectId ?? null);
+    authorize(
+      actor,
+      permission,
+      (action === "audit" && rule.auditProjectId) || (rule.projectId ?? null),
+    );
     if (action === "attach" || action === "remove") {
       check(rule.canAttach === true, 403, "Cannot modify record files");
-      if(kind && rule.attachmentKinds) check(rule.attachmentKinds.includes(kind),403,"Document type denied");
+      if (kind && rule.attachmentKinds)
+        check(rule.attachmentKinds.includes(kind), 403, "Document type denied");
       if (action === "remove")
         check(rule.canRemove !== false, 403, "Cannot remove record files");
       if (rule.approved) {

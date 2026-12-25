@@ -99,6 +99,10 @@ export function workflow(deps) {
       type,
       id,
     );
+    // A paper that no one has to approve still says who made it, and why.
+    const resolver = Object.hasOwn(workflowResolvers, type) && workflowResolvers[type],
+      unsent = !row && resolver && resolver.unsent?.(actor, id);
+    if (unsent) return unsent;
     check(row, 404, "Document not found");
     return describe(actor, read(actor, row.id));
   }
@@ -209,6 +213,8 @@ export function workflow(deps) {
         delete result.details.new_figures;
       }
     }
+    // What the module knows of its own steps.
+    workflowResolvers[d.doc_type]?.enrich?.(actor, d, result);
     if (light) {
       if (
         one(
@@ -243,6 +249,8 @@ export function workflow(deps) {
       actor,
       doc,
     );
+    // Nobody had to approve it.
+    if (!instanceId) return { generatedBy, status, projectId: null, approvedBy: [], authorisedBy: null };
     const signing = signatures(deps, actor),
       standing = signing.standing(repo.instance(instanceId));
     const approved = steps
@@ -378,7 +386,8 @@ export function workflow(deps) {
     const chain = steps(d.definition_id);
     const index = chain.findIndex((s, i) => i >= after && applies(s, context));
     if (index < 0) return "APPROVED";
-    const step = chain[index];
+    const step = chain[index],
+      hours = step.dueHours ?? workflowResolvers[d.doc_type]?.lateHours;
     insert("tasks", actor, at, {
       instance_id: d.id,
       cycle: d.cycle,
@@ -386,8 +395,8 @@ export function workflow(deps) {
       role: step.role,
       assignee: workflowResolvers[d.doc_type]?.assignee?.(d,step) ?? null,
       place: placeOf(d, step),
-      due_by: step.dueHours
-        ? new Date(Date.parse(at) + step.dueHours * 3600000).toISOString()
+      due_by: hours
+        ? new Date(Date.parse(at) + hours * 3600000).toISOString()
         : null,
     });
     return "SUBMITTED";
@@ -799,6 +808,9 @@ export function workflow(deps) {
         task = d && current(d.id);
       return task ? repo.candidates(d, task, now()).map((u) => u.name) : [];
     },
+    // The words that stop an action until a paper is decided. As above: never
+    // answer a request with more than these words.
+    blocked: (actor, id) => describe(actor, repo.instance(id), true).blocked ?? null,
     mine,
     homeItems: (actor, status, projectId) =>
       collect(actor, { status, projectId }).rows.map(summary(actor)),

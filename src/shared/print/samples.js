@@ -204,7 +204,11 @@ export function sampleData(
   const plain = goods.map((l, i) => ({
     ...l,
     no: i + 1,
-    item: [{ t: l.name, bold: true }, { t: l.detail }, { t: l.refs, soft: true, pt: 7.25 }],
+    item: [
+      { t: l.name, bold: true },
+      { t: l.detail },
+      { t: l.refs, soft: true, pt: 7.25 },
+    ],
   }));
   const simple = (a, b, extra = {}) => ({
     ...common,
@@ -424,6 +428,8 @@ export function sampleData(
           region: "delivery",
         },
       ]);
+    case "CLS/STR/F-06":
+      return simple(at("STORE", "Lakeview store"));
     case "CLS/BIL/F-30":
       return invoice;
     case "CLS/BIL/F-31":

@@ -19,6 +19,7 @@ import { withAccess } from "./modules/iam/access.js";
 import { withSetup } from "./modules/core/setup.js";
 import { withDemoRevisions } from "./modules/core/revisionDemo.js";
 import { authKey,actorMiddleware } from "./platform/auth/index.js";
+import { auditChannel } from "./platform/audit/index.js";
 import express from "express";
 import helmet from "helmet";
 import { randomUUID } from "node:crypto";
@@ -36,6 +37,7 @@ export function createApp(input) {
   });
   app.use(trackFailures);
   app.use(express.json({ limit: "1mb" }));
+  app.use(auditChannel);
   app.use(actorMiddleware(deps));
   const api = express.Router();
   for (const module of registry) module.mount(api, deps);

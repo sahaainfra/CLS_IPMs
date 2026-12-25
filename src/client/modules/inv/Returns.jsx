@@ -8,12 +8,12 @@ import {
 } from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fullDate } from "../fin/words";
 import { Shell } from "../proc/parts";
+import { PaperProtocol } from "./PaperProtocol";
 import { Documents } from "./Documents";
 import { Facts, Receipt, Sign } from "./Issue";
 import { Pages, StoreChoice } from "./Issues";
@@ -291,14 +291,13 @@ function Return({ actor, route, go, scope, hasPath, t }) {
         {...{ version, go, hasPath, t }}
       />
       {data.sent && (
-        <section className="panel padBox">
-          <ApprovalProtocol
-            docType={returnType}
-            docId={data.id}
-            language={actor.language}
-            onChange={again}
-          />
-        </section>
+        <PaperProtocol
+          key={version}
+          docType={returnType}
+          docId={data.id}
+          language={actor.language}
+          onChange={again}
+        />
       )}
       {phone && buttons.length > 0 && (
         <PhoneActionBar t={t}>{buttons}</PhoneActionBar>

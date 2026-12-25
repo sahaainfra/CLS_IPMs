@@ -1,4 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
+// Where a change comes from. A job of the server has no web page or phone.
+const request = new AsyncLocalStorage();
+export const channelOf = (agent) =>
+  /Mobi|Android|iPhone|iPad/i.test(agent ?? "") ? "PHONE" : "WEB";
+export const auditChannel = (req, res, next) =>
+  request.run(channelOf(req.get("User-Agent")), next);
 function entryHash(row, seq, action, previous) {
   return createHash("sha256")
     .update(
@@ -86,7 +93,7 @@ export function audit(db) {
     db.exec("SAVEPOINT audit_write");
     try {
       db.prepare(
-        "INSERT INTO core_audit(id,company_id,entity,record_id,before_json,after_json,created_at,created_by) VALUES(?,?,?,?,?,?,?,?)",
+        "INSERT INTO core_audit(id,company_id,entity,record_id,before_json,after_json,created_at,created_by,channel) VALUES(?,?,?,?,?,?,?,?,?)",
       ).run(
         row.id,
         row.company_id,
@@ -96,6 +103,7 @@ export function audit(db) {
         row.after_json,
         row.created_at,
         row.created_by,
+        request.getStore() ?? null,
       );
       append(db, row, action);
       db.exec("RELEASE audit_write");

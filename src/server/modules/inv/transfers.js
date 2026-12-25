@@ -23,6 +23,7 @@ import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { cardLink, cardScope } from "../proc/cards.js";
 import { atomic, instant, offset, store, today } from "../updates/store.js";
+import { mustBeDecided } from "./protocol.js";
 import { sameUnit } from "./grns.js";
 import { attachPhotos, averageOf, stopWords } from "./issues.js";
 import { photosOf } from "./issueRead.js";
@@ -343,6 +344,7 @@ export function dispatchTransfer(deps, actor, id, b, key) {
     403,
     "Only the Storekeeper of " + from.name + " can dispatch",
   );
+  mustBeDecided({ deps, actor }, transferType, t.id);
   check(
     t.state === "APPROVED",
     409,

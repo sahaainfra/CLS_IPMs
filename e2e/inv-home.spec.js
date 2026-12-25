@@ -27,8 +27,10 @@ everySize(
       chips = h.locator(".worklist>.chips button"),
       rows = h.locator(".workRow");
     await projectSession(page, "naresh.p");
-    // The old menu address opens the same page.
+    // The old menu address opens the same page. The Storekeeper's phone opens on
+    // the day, with the figures behind a button.
     await page.goto("/#/inventory?project=LVR-A");
+    if (w < 768) await page.getByRole("button", { name: "Figures" }).click();
     await expect(tiles).toHaveCount(10);
     // Two loads of PO-0398 are received, the third waits for its photo.
     await expect(tiles.nth(0)).toHaveText("0");

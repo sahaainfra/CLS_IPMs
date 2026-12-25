@@ -83,6 +83,7 @@ const patterns = [
   [/^1 day$/, "1 రోజు"],
   [/^(\d+) days$/, "$1 రోజులు"],
   [/^(\d+) items$/, "$1 వస్తువులు"],
+  [/^(\d+) photos$/, "$1 ఫోటోలు"],
   [/^about (\d+) days$/, "సుమారు $1 రోజులు"],
   [
     /^On purchase plan (\S+), order by (.+)$/,

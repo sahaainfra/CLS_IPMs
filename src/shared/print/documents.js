@@ -283,6 +283,21 @@ export function raBill(d) {
     },
   };
 }
+// Who made the paper, who checked it and who approved it, one line each.
+export const approvalLines = (B, d) =>
+  d.approvals?.length
+    ? [
+        B.heading("Approvals", { region: "narration" }),
+        ...d.approvals.flatMap(([label, text], i) =>
+          B.para(text, B.BW, {
+            indent: 26,
+            label,
+            region: "narration",
+            after: i === d.approvals.length - 1 ? B.st.gap : 0.4,
+          }),
+        ),
+      ]
+    : [];
 export function goodsReceipt(d) {
   return {
     ...d,
@@ -312,6 +327,7 @@ export function goodsReceipt(d) {
             B.boxRow([{ title: "RECEIVED AT", name: d.shipTo.name, rows: d.shipTo.rows, region: "shipto" }, { title: "VEHICLE AND PAPERS", rows: d.vehicle, region: "vehicle" }]),
             ...table,
             B.boxRow([{ title: "QUALITY CHECK", rows: d.quality, region: "quality" }, { title: "PHOTOS KEPT IN THE ERP", rows: d.photos, region: "photos" }]),
+            ...approvalLines(B, d),
             B.signatures({ people: d.people, perRow: d.signPerRow, note: d.signNote }),
           ],
         },
@@ -349,6 +365,7 @@ export function deliveryChallan(d) {
             B.boxRow([{ title: "CHALLAN DETAILS", rows: d.details, region: "number" }, { title: "TRANSPORT", rows: d.transport, region: "vehicle" }]),
             ...table,
             B.totalsBlock({ rows: [["Total value ₹", inr(total), true]], words: amountInWords(total), left: d.totalsNotes ?? [] }),
+            ...approvalLines(B, d),
             B.signatures({ people: d.people, perRow: d.signPerRow, note: d.signNote }),
           ],
         },

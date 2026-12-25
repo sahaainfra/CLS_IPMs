@@ -39,6 +39,7 @@ import { lastRates } from "../proc/rates.js";
 import { budgetInForce, budgetLine } from "../proc/service.js";
 import { vendorByCode, vendorRows } from "../proc/vendors.js";
 import { atomic, instant, offset, store, today } from "../updates/store.js";
+import { mustBeDecided } from "./protocol.js";
 import { categoryOf, wordOnArrival } from "./holds.js";
 import { awaitedOf, linkOnArrival, linksOf, tellOnArrival } from "./noPo.js";
 import { averageRate, post, stockOf, valueOf } from "./posting.js";
@@ -857,6 +858,8 @@ export function postGrn(deps, actor, id, key) {
   check(grn.created_by === s.me, 403, "Only the receiver can post it");
   // A second press changes nothing.
   if (grn.state === "POSTED") return oneGrn(deps, actor, grn.id);
+  if (!editable.includes(grn.state))
+    for (const type of [grnType, exceptionType]) mustBeDecided(g, type, grn.id);
   check(editable.includes(grn.state), 409, "The receipt waits for an approval");
   const reason = notYet(g, grn, linesOf(s, grn.id));
   check(!reason, 422, reason);

@@ -45,6 +45,8 @@ const labels = {
   WAITING: ["Waiting", "వేచి ఉంది"],
   SKIPPED: ["Skipped", "దాటవేశారు"],
   PENDING: ["Pending", "పెండింగ్"],
+  DRAFT: ["Draft", "డ్రాఫ్ట్"],
+  NOT_NEEDED: ["No approval needed", "ఆమోదం అవసరం లేదు"],
   RESUBMITTED: ["Sent again", "మళ్లీ పంపారు"],
   ACKNOWLEDGED: ["Acknowledged", "స్వీకరించారు"],
   PM: ["Project Manager", "ప్రాజెక్ట్ మేనేజర్"],

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  approvalsPath,
   issuesPath,
   reqType,
   requisitionsPath,
@@ -7,11 +8,11 @@ import {
 } from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { fullDate } from "../fin/words";
 import { gateTone, milli, ReviseBudget, Shell, useSend } from "../proc/parts";
+import { PaperProtocol } from "./PaperProtocol";
 import { Fields, Sheet } from "./Receipt";
 import { FindStock } from "./StockBySite";
 import { StockWords } from "./RequisitionForm";
@@ -143,15 +144,14 @@ export function Requisition({ actor, route, go, scope, hasPath, t }) {
           </button>
         </div>
       )}
-      {data.sent && (
-        <section className="panel padBox">
-          <ApprovalProtocol
-            docType={reqType}
-            docId={data.id}
-            language={actor.language}
-            onChange={again}
-          />
-        </section>
+      {(data.sent || hasPath(approvalsPath)) && (
+        <PaperProtocol
+          key={version}
+          docType={reqType}
+          docId={data.id}
+          language={actor.language}
+          onChange={again}
+        />
       )}
       {phone && buttons.length > 0 && (
         <PhoneActionBar t={t}>{buttons}</PhoneActionBar>
