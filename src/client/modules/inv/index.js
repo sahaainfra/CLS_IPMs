@@ -1,5 +1,6 @@
 import { lazy } from "react";
 import {
+  bySitePath,
   grnFlag,
   grnView,
   holdPath,
@@ -14,6 +15,8 @@ import {
   requisitionsPath,
   returnsPath,
   storesHome,
+  transferFlag,
+  transfersPath,
 } from "../../../shared/stores.js";
 export const invPages = [
   {
@@ -55,6 +58,22 @@ export const invPages = [
     flag: issueFlag,
     icon: "folder",
     Page: lazy(() => import("./Returns")),
+  },
+  {
+    path: transfersPath,
+    label: "Transfers and gate passes",
+    permission: storesHome,
+    flag: transferFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Transfers")),
+  },
+  {
+    path: bySitePath,
+    label: "Stock by site",
+    permission: storesHome,
+    flag: transferFlag,
+    icon: "folder",
+    Page: lazy(() => import("./StockBySite")),
   },
   {
     path: holdPath,

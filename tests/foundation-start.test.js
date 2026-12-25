@@ -151,6 +151,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    33 + // A gate pass and the site transfer of cement, with their approvals, stock, photo, lots and posting
     35 + // The December steel plan, two site requisitions with their approvals and one allocation
     1105 + // Sixty-six issue slips with their lines, stock, numbers and confirmations, the three requisitions of the steel, and the dip and diesel entry of 17 Dec
     59 + // Three goods receipts, two challan photos, their checks, stock, cost and postings, and the test mark of the materials

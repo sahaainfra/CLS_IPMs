@@ -43,7 +43,7 @@ everySize(
     await expect(out).toContainText("No open order");
     await expect(chips).toHaveText([
       "All 6",
-      "Today 5",
+      "Today 4",
       "Waiting with me 0",
       "Waiting for photo 1",
       "In transit 1",

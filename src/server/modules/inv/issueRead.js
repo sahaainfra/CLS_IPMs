@@ -136,7 +136,7 @@ export const openToReturn = (s, line) =>
   returnsOf(s, line.id)
     .filter((r) => ["SUBMITTED", "RETURNED"].includes(r.state))
     .reduce((n, r) => n + r.quantity_milli, 0);
-const protocolOf = (g, docType, id) =>
+export const protocolOf = (g, docType, id) =>
   g.s.one(
     "SELECT 1 FROM wf_instances WHERE company_id=? AND doc_type=? AND doc_id=? AND deleted_at IS NULL",
     g.s.c,

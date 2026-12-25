@@ -230,3 +230,72 @@ export const returnChips = [
   returnStates.RETURNED,
   returnStates.POSTED,
 ];
+
+// Transfers and gate passes (ERP-054).
+export const transferFlag = "ff.inv.p1605",
+  transferCreate = "inv.transfer.create",
+  gatepassCreate = "inv.gatepass.create",
+  bySitePath = "/inv/stock/by-site",
+  gatepassesPath = "/inv/transfers?tab=passes",
+  transferType = "INV_TRANSFER",
+  gatepassType = "INV_GATEPASS",
+  adjustType = "INV_ADJUST",
+  transferEntity = "inv_transfers",
+  // The receiving side keeps its photos in its own project.
+  arrivalEntity = "inv_transfer_arrivals",
+  // Settings of a project, with the values used until someone sets them.
+  costsBorneBy = "inv.transfer.costs_borne_by",
+  ewayFrom = "inv.transfer.eway_from_paise",
+  ewayFromPaise = 5000000,
+  // Transfer costs may come this many days after the receipt.
+  costDays = 30,
+  // Stock beyond the use of this many days is spare.
+  spareDays = 14,
+  // A pass for material that comes back needs an approval from this value.
+  gatepassPaise = 5000000;
+export const transferStates = {
+  SUBMITTED: "Waiting for approval",
+  RETURNED: "Sent back",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  APPROVED: "To dispatch",
+  DISPATCHED: "In transit",
+  RECEIVED: "Received",
+};
+export const transferChips = [
+  "Requested",
+  "Waiting approval",
+  "To dispatch",
+  "In transit",
+  "Received",
+  "Damaged or short to settle",
+];
+export const transferTabs = {
+  in: "Incoming",
+  out: "Outgoing",
+  passes: "Gate passes",
+};
+export const transferCosts = {
+  FREIGHT: "Freight",
+  LOADING: "Loading",
+  UNLOADING: "Unloading",
+  LIFTING: "Crane or hydra",
+  TOLL: "Toll",
+};
+export const costSources = {
+  SERVICE: "Service order",
+  HIRE: "Hire order",
+  VOUCHER: "Site expense voucher",
+};
+export const settledWords = {
+  CLAIM: "Claimed from the transporter",
+  WRITE_OFF: "Written off",
+};
+export const gatepassStates = {
+  SUBMITTED: "Waiting for approval",
+  RETURNED: "Sent back",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  OUT: "Out",
+  CLOSED: "Back",
+};

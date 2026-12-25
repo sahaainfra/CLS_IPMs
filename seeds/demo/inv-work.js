@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { loadConfig } from "../../src/server/platform/config/index.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
 import { withBudget } from "../../src/server/modules/bud/service.js";
+import { files } from "../../src/server/modules/core/files/service.js";
 import { repository } from "../../src/server/modules/core/numbering/repository.js";
 import { withInv } from "../../src/server/modules/inv/index.js";
 import {
@@ -11,6 +13,11 @@ import {
   allocate,
   createRequisition,
 } from "../../src/server/modules/inv/requisitions.js";
+import { createGatePass } from "../../src/server/modules/inv/gatePasses.js";
+import {
+  createTransfer,
+  dispatchTransfer,
+} from "../../src/server/modules/inv/transfers.js";
 import { writeEntry } from "../../src/server/modules/plant/entries.js";
 import { withPlant } from "../../src/server/modules/plant/index.js";
 import { withProc } from "../../src/server/modules/proc/index.js";
@@ -19,7 +26,11 @@ import {
   offset,
   store,
 } from "../../src/server/modules/updates/store.js";
-import { reqType } from "../../src/shared/stores.js";
+import {
+  gatepassType,
+  reqType,
+  transferType,
+} from "../../src/shared/stores.js";
 // What the sites asked for and took. Every quantity and date is invented demo
 // data.
 const tmt = "TMT Fe550D · Reinforcement";
@@ -76,6 +87,7 @@ function desk(db, config) {
       ).id,
   };
 }
+const samplePhoto = readFileSync(new URL("./challan.png", import.meta.url));
 // What left the stores until 17 Dec 2026. The first slips are steel of two
 // slabs, then one slip a day for each batching plant, the steel of a pier and
 // the diesel of the machines. The numbers belong to the kinds, so each slip is
@@ -375,6 +387,91 @@ export function seedReqRows(db, config = loadConfig(process.env)) {
           ],
         },
         "demo-SRQ-0016",
+      );
+    }
+    return count() - before;
+  });
+}
+// The pump in the repair shop and the cement on its way from the other site. The
+// e-way bill, the driver and the photo are samples.
+export function seedTransferRows(db, config = loadConfig(process.env)) {
+  if (!config.demo || !["development", "test"].includes(config.mode))
+    throw Error("Demo seeding disabled");
+  return atomic(db, () => {
+    const d = desk(db, config),
+      { deps, s, person, setTime } = d,
+      count = () => s.one("SELECT total_changes() n").n,
+      before = count();
+    if (!has(s, "inv_gate_passes", "GP-0001")) {
+      setTime("2026-12-14T04:00:00Z");
+      d.number("GP", 1);
+      const pass = createGatePass(
+        deps,
+        person("naresh.p"),
+        {
+          storeId: d.storeId("LVR-MS"),
+          kind: "RETURNABLE",
+          partyName: "Sri Sai Motor Rewinding",
+          reason: "Rewinding of the motor",
+          lines: [
+            {
+              description: "Dewatering pump 5 HP",
+              unit: "Nos",
+              quantityMilli: 1000,
+              valuePaise: 6200000,
+              expectedBackOn: "2026-12-21",
+            },
+          ],
+        },
+        "demo-GP-0001",
+      );
+      d.decide(gatepassType, pass, "ramesh.p", "2026-12-14T06:00:00Z");
+    }
+    if (!has(s, "inv_transfers", "STO-0001")) {
+      setTime("2026-12-16T04:30:00Z");
+      d.number("STO", 1);
+      const cement = createTransfer(
+          deps,
+          person("naresh.p"),
+          {
+            fromStoreId: d.storeId("NH44-MS"),
+            toStoreId: d.storeId("LVR-MS"),
+            reason: "Cement until the next load of PO-0412",
+            needBy: "2026-12-18",
+            lines: [
+              {
+                itemId: d.itemId("NH44-B", "Bulk cement"),
+                toItemId: d.itemId("LVR-A", "Cement OPC 53 grade"),
+                toWbsCode: "LVR-A.01",
+                quantityMilli: 40000,
+              },
+            ],
+          },
+          "demo-STO-0001",
+        ),
+        ok = (login, time) => d.decide(transferType, cement, login, time);
+      ok("venkat.s", "2026-12-16T09:00:00Z");
+      ok("ramesh.p", "2026-12-17T03:30:00Z");
+      ok("lakshmi.v", "2026-12-17T04:30:00Z");
+      setTime("2026-12-17T08:00:00Z");
+      const keeper = person("yadagiri.m"),
+        photo = files(deps).generatedSitePhoto(
+          keeper,
+          { projectId: "NH44-B", name: "truck.png", purpose: "DISPATCH" },
+          samplePhoto,
+          "demo-STO-0001-photo",
+        );
+      dispatchTransfer(
+        deps,
+        keeper,
+        cement.id,
+        {
+          vehicleNo: "AP 21 TX 6620",
+          driverName: "Demo Driver",
+          ewayBillNo: "000000000001",
+          photos: [{ purpose: "DISPATCH", fileId: photo.id }],
+        },
+        "demo-STO-0001-out",
       );
     }
     return count() - before;

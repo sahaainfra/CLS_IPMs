@@ -32,7 +32,8 @@ test("before any receipt the home counts the stock and what is due", () => {
     low: 2,
     out: 2,
     waiting: 0,
-    transit: 0,
+    // STO-0001 from the other site.
+    transit: 1,
     stockValue: 1905489_00,
     slow: 1,
   });
@@ -82,7 +83,8 @@ test("each tile counts its own papers", () => {
   assert.equal(tile(lakeview, "awaited").tone, "error");
   assert.deepEqual(chips(lakeview), {
     all: 6,
-    today: 5,
+    // STO-0001 left on the day before.
+    today: 4,
     "waiting with me": 0,
     "waiting for photo": 1,
     "in transit": 1,

@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { issuesPath, reqType, requisitionsPath } from "../../../shared/stores";
+import {
+  issuesPath,
+  reqType,
+  requisitionsPath,
+  transfersPath,
+} from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
@@ -8,6 +13,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { fullDate } from "../fin/words";
 import { gateTone, milli, ReviseBudget, Shell, useSend } from "../proc/parts";
 import { Fields, Sheet } from "./Receipt";
+import { FindStock } from "./StockBySite";
 import { StockWords } from "./RequisitionForm";
 import { quantity } from "./words";
 export function Requisition({ actor, route, go, scope, hasPath, t }) {
@@ -15,6 +21,7 @@ export function Requisition({ actor, route, go, scope, hasPath, t }) {
     [version, refresh] = useState(0),
     [sheet, show] = useState(""),
     [told, tell] = useState(""),
+    [seeking, seek] = useState(null),
     { busy, send, error: refused } = useSend("inv/requisitions/" + route.id, t);
   const { data, error } = useServerData(
     true,
@@ -117,6 +124,7 @@ export function Requisition({ actor, route, go, scope, hasPath, t }) {
         <Line
           key={l.id}
           {...{ l, data, busy, link, go, t }}
+          find={hasPath(transfersPath) && l.restMilli > 0 && (() => seek(l))}
           release={() => send("/lines/" + l.id + "/release", "POST", {}, again)}
           ask={() =>
             send("/lines/" + l.id + "/ask-procurement", "POST", {}, (r) => {
@@ -151,6 +159,16 @@ export function Requisition({ actor, route, go, scope, hasPath, t }) {
       {sheet === "allocate" && (
         <Allocate {...{ data, t }} close={() => show("")} done={again} />
       )}
+      {seeking && (
+        <FindStock
+          line={seeking}
+          milli={seeking.restMilli}
+          toStoreId={data.store.id}
+          project={data.project}
+          {...{ go, t }}
+          close={() => seek(null)}
+        />
+      )}
       {sheet === "cancel" && (
         <Sheet label={t("Cancel the requisition")} close={() => show("")} t={t}>
           <Fields
@@ -166,7 +184,7 @@ export function Requisition({ actor, route, go, scope, hasPath, t }) {
     </div>
   );
 }
-function Line({ l, data, busy, link, release, ask, go, t }) {
+function Line({ l, data, busy, link, find, release, ask, go, t }) {
   const q = (v) => quantity(v, t(l.unit));
   return (
     <section className="panel padBox procLine">
@@ -219,8 +237,13 @@ function Line({ l, data, busy, link, release, ask, go, t }) {
           />
         </div>
       )}
-      {(l.canAsk || l.canRelease) && (
+      {(l.canAsk || l.canRelease || find) && (
         <div className="finButtons procStart">
+          {find && (
+            <button type="button" onClick={find}>
+              {t("Find stock")}
+            </button>
+          )}
           {l.canAsk && (
             <button type="button" disabled={busy} onClick={ask}>
               {t("Ask Procurement")}

@@ -340,3 +340,182 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* Transfers, gate passes and stock by site. */
+.storesTabs {
+  display: grid;
+  gap: 6px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-bottom: var(--section-gap);
+}
+.frame .content .storesTabs button {
+  line-height: 1.15;
+  min-height: var(--small-control);
+  padding-block: 0;
+  padding-inline: 4px;
+  white-space: normal;
+}
+.frame .content .storesTabs button[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  border-color: var(--brand-primary);
+  font-weight: 600;
+}
+.frame .content .storesBar > input {
+  flex: 0 1 220px;
+  min-width: 0;
+}
+.storesSteps {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  margin: 0 0 var(--section-gap);
+  padding: var(--panel-inset);
+}
+.storesSteps li {
+  border-top: 3px solid var(--edge);
+  overflow-wrap: anywhere;
+  padding-top: 4px;
+}
+.storesSteps li[data-done="true"] {
+  border-top-color: var(--brand-primary);
+}
+.storesSteps small {
+  color: var(--muted);
+  display: block;
+}
+.storesLines small.procGate {
+  display: block;
+}
+.storesCosting {
+  display: grid;
+  gap: 6px;
+}
+.storesCosting :is(p, h3, dl) {
+  margin: 0;
+}
+.storesCosting p {
+  color: var(--muted);
+}
+.storesCosting h3 {
+  font-size: var(--body-size);
+}
+.storesCosting dl > div {
+  border-top: 1px solid var(--edge);
+  display: flex;
+  gap: var(--section-gap);
+  justify-content: space-between;
+  padding-block: 4px;
+}
+.storesCosting dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  margin: 0;
+  white-space: nowrap;
+}
+.storesCosting dt > small {
+  color: var(--muted);
+  display: block;
+}
+.storesThree,
+.storesPairs {
+  align-items: end;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.storesPairs {
+  border-bottom: 1px solid var(--edge);
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  padding-bottom: 6px;
+}
+.frame :is(.storesThree, .storesPairs) :is(input, select) {
+  min-width: 0;
+  width: 100%;
+}
+.storesCosts {
+  border: 0;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+.storesCosts legend {
+  font-weight: 600;
+}
+.frame .content .storesSites table :is(th, td) {
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.frame .content .storesSites thead th {
+  background: var(--bg-hover);
+}
+.storesSites td,
+.storesSites td small {
+  white-space: nowrap;
+}
+.frame .content :is(.storesSites, .storesSite) button.storesRoad {
+  background: none;
+  border: 0;
+  color: var(--brand-primary-text);
+  display: block;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+}
+.storesSites td {
+  font-variant-numeric: tabular-nums;
+}
+.storesSites :is(small, .status) {
+  display: block;
+  width: fit-content;
+}
+.storesSites small,
+.storesSite small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.storesSite {
+  margin-bottom: var(--section-gap);
+}
+.storesSite small {
+  display: block;
+}
+.storesSite :is(header, li) {
+  display: flex;
+  gap: var(--section-gap);
+  justify-content: space-between;
+}
+.storesSite :is(header, li) > span:last-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.storesSite :is(header, li) > span:first-child {
+  min-width: 0;
+}
+.storesSite ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.storesSite li {
+  border-top: 1px solid var(--edge);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+.storesSite .status {
+  display: inline-block;
+}
+.storesFound {
+  display: grid;
+  gap: var(--section-gap);
+}
+@media (max-width: 767px) {
+  .frame .content .storesBar > input {
+    flex: 1 1 100%;
+  }
+}

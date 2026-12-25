@@ -153,19 +153,30 @@ const nextSeq = (s, storeId, itemId) =>
     itemId,
   ).seq;
 export const rateMove = "GRN_RATE",
-  returnMove = "GRN_RETURN";
+  returnMove = "GRN_RETURN",
+  costMove = "TRANSFER_COST";
 // Corrects the value a received line came in with. Every move after it took its
 // share of the difference with it; what is left belongs to the stock. Posted
 // moves stay as they are: the item card gets one row without a quantity.
 export function revalue(
   g,
-  { lineId, correctionId, docId, docNo, movedOn, paise },
+  {
+    lineId,
+    correctionId,
+    docId,
+    docNo,
+    movedOn,
+    paise,
+    docType = "INV_GRN",
+    moveType = rateMove,
+  },
 ) {
   const { s } = g,
     receipt = s.one(
-      "SELECT * FROM inv_stock_moves WHERE company_id=? AND line_id=? AND doc_type='INV_GRN'",
+      "SELECT * FROM inv_stock_moves WHERE company_id=? AND line_id=? AND doc_type=? AND in_milli>0",
       s.c,
       lineId,
+      docType,
     ),
     effects = [];
   check(
@@ -209,7 +220,7 @@ export function revalue(
       item_id: receipt.item_id,
       seq: nextSeq(s, receipt.store_id, receipt.item_id),
       moved_on: movedOn,
-      doc_type: rateMove,
+      doc_type: moveType,
       doc_id: docId,
       doc_no: docNo,
       line_id: correctionId,
@@ -227,6 +238,36 @@ export function revalue(
     usedPaise: paise - stock,
     effects: effects.filter((e) => e.paise),
   };
+}
+// Adds a cost to what lies in the Damaged bin.
+export function raiseDamaged(
+  g,
+  { storeId, itemId, correctionId, docId, docNo, movedOn, paise },
+) {
+  const { s } = g,
+    old = stockOf(s, storeId, itemId);
+  check(
+    g.deps.db.isTransaction && old && Number.isSafeInteger(paise) && paise > 0,
+    422,
+    "Check the correction",
+  );
+  s.save("inv_stock", { damaged_paise: old.damaged_paise + paise }, old);
+  s.save("inv_stock_moves", {
+    project_id: old.project_id,
+    store_id: storeId,
+    item_id: itemId,
+    seq: nextSeq(s, storeId, itemId),
+    moved_on: movedOn,
+    doc_type: costMove,
+    doc_id: docId,
+    doc_no: docNo,
+    bin: damagedBin,
+    line_id: correctionId,
+    value_paise: paise,
+    balance_milli: old.quantity_milli,
+    balance_paise: old.value_paise,
+    average_paise: averageRate(old.value_paise, old.quantity_milli),
+  });
 }
 export const unitOf = (s, itemId) =>
   s.one(

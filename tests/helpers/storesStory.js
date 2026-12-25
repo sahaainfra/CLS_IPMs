@@ -1,9 +1,8 @@
 import { transaction } from "../../src/server/platform/db/index.js";
 import { identity } from "../../src/server/platform/authz/index.js";
-import { post } from "../../src/server/modules/inv/posting.js";
 import { store } from "../../src/server/modules/updates/store.js";
 // The papers of 18 Dec 2026 that later Stores prompts will make through their
-// own pages: a transfer on the road, a receipt without its photo, one without
+// own pages: a receipt without its photo, one without
 // an order, a requisition and an adjustment.
 export function storyRows(deps) {
   const { db } = deps,
@@ -14,9 +13,7 @@ export function storyRows(deps) {
       ),
     actor = who("naresh.p"),
     s = store(deps, actor),
-    lake = "LVR-A",
-    bridge = "NH44-B";
-  const g = (projectId) => ({ deps, actor, s, projectId });
+    lake = "LVR-A";
   const place = (code) =>
       db.prepare("SELECT id FROM inv_stores WHERE code=?").get(code).id,
     item = (project, name) =>
@@ -25,38 +22,9 @@ export function storyRows(deps) {
           "SELECT id FROM mdm_items WHERE project_id=? AND name=? AND deleted_at IS NULL",
         )
         .get(project, name).id;
-  const cement = item(lake, "Cement OPC 53 grade"),
-    bulk = item(bridge, "Bulk cement"),
-    tmt = item(lake, "TMT Fe550D · Reinforcement"),
+  const tmt = item(lake, "TMT Fe550D · Reinforcement"),
     aggregate = item(lake, "20 mm aggregate");
   transaction(db, () => {
-    const road = { storeId: place("NH44-MS"), itemId: bulk };
-    const transfer = s.save("inv_transfers", {
-      project_id: bridge,
-      reference: "STO-0001",
-      from_store_id: road.storeId,
-      to_store_id: place("LVR-MS"),
-      to_project_id: lake,
-      state: "DISPATCHED",
-      dispatched_on: "2026-12-17",
-      amount_paise: 24200000,
-    });
-    const line = s.save("inv_transfer_lines", {
-      project_id: bridge,
-      transfer_id: transfer,
-      item_id: bulk,
-      to_item_id: cement,
-      unit: "t",
-      quantity_milli: 40000,
-      dispatched_milli: 40000,
-    });
-    post(g(bridge), {
-      docType: "INV_TRANSFER",
-      docId: transfer,
-      docNo: "STO-0001",
-      movedOn: "2026-12-17",
-      lines: [{ lineId: line, ...road, outMilli: 40000 }],
-    });
     // GRN-0003 of the demo waits for its photo since two days.
     db.prepare(
       "UPDATE inv_grns SET created_at='2026-12-16T05:00:00.000Z' WHERE reference='GRN-0003'",

@@ -257,7 +257,7 @@ test("the budget gate at ISSUE and the stock stop a line", () => {
       422,
       /Bulk cement: Not in the approved budget.* can start a budget revision/,
     );
-    refuses(() => toPlant(172001), 422, /only 172\.000 t is free/);
+    refuses(() => toPlant(172001), 422, /only 132\.000 t is free/);
     // Cement is counted in tonnes and its budget in bags: a warning, no stop.
     toPlant(1000);
     db.prepare(

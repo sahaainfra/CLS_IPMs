@@ -89,7 +89,7 @@ test("the demo receipts: value, order, ledger and one posting each", () => {
   assert.deepEqual(stock("LVR-YD", "20 mm aggregate"), [168200, 24389000]);
   assert.deepEqual(
     all(
-      "SELECT doc_no,amount_paise,state FROM core_posting_queue WHERE module='inv' ORDER BY doc_no",
+      "SELECT doc_no,amount_paise,state FROM core_posting_queue WHERE module='inv' AND doc_type='INV_GRN' ORDER BY doc_no",
     ),
     [
       { doc_no: "GRN-0001", amount_paise: 40600000, state: "WAITING" },

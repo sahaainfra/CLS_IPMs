@@ -94,7 +94,7 @@ function askFuel(g, { wbsCode, item, milli, unit }, before) {
     words: `Within budget · Rev ${budget?.revision ?? 0} · ${line.resource}, litres not compared`,
   };
 }
-const stopWords = (g, item, asked) => {
+export const stopWords = (g, item, asked) => {
   const who = budgetPerson(g);
   return (
     item.name +

@@ -26,6 +26,7 @@ import { ledger } from "../bud/ledger.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { offset, store, today } from "../updates/store.js";
+import { latePasses } from "./gatePasses.js";
 import { noPoNeeds } from "./reminders.js";
 import { lateReservations } from "./requisitions.js";
 import { quantity } from "./service.js";
@@ -187,7 +188,8 @@ const kinds = {
   ADJUSTMENT: {
     type: "INV_ADJUST",
     path: countsPath,
-    sql: `SELECT d.*,s.name AS store,d.store_id AS place FROM inv_adjustments d JOIN inv_stores s ON s.id=d.store_id`,
+    sql: `SELECT d.*,s.name AS store,d.store_id AS place,
+      (SELECT t.transfer_id FROM inv_adjustment_lines l JOIN inv_transfer_lines t ON t.id=l.transfer_line_id WHERE l.adjustment_id=d.id LIMIT 1) AS transfer_id FROM inv_adjustments d JOIN inv_stores s ON s.id=d.store_id`,
     lines:
       "SELECT l.*,i.name AS item,abs(l.quantity_milli) AS milli FROM inv_adjustment_lines l JOIN mdm_items i ON i.id=l.item_id WHERE l.company_id=? AND l.adjustment_id=? AND l.deleted_at IS NULL ORDER BY l.position",
   },
@@ -323,7 +325,10 @@ function projectData(deps, actor, s, projectId, storeId) {
                   ? 2
                   : 1,
         },
-        link: link(g, d.path, d.id),
+        // What was lost on the road is read on its transfer.
+        link: d.transfer_id
+          ? link(g, transfersPath, d.transfer_id)
+          : link(g, d.path, d.id),
       };
     });
   const stock = read(
@@ -705,6 +710,16 @@ export function invNeeds(deps, actor, projectId) {
   const s = store(deps, actor),
     awaited = noPoNeeds({ deps, actor, s, projectId });
   awaited.push(...waitingSlips(deps, actor, s, projectId, holds("PM")));
+  for (const { id, ...pass } of latePasses({ deps, actor, s, projectId }))
+    awaited.push({
+      ...pass,
+      id: "inv-pass:" + id,
+      project: projectId,
+      module: "inv",
+      kind: "task",
+      due: pass.since,
+      updatedAt: pass.since,
+    });
   if (!keeper && !buyer) return awaited;
   const data = projectData(deps, actor, s, projectId, ""),
     { g } = data,
@@ -751,7 +766,7 @@ export function invNeeds(deps, actor, projectId) {
           t.reference + " · To receive",
           t.item + " · " + quantity(t.milli) + " " + t.unit,
           t.dispatched_on,
-          homePath,
+          transfersPath,
           t.id,
         );
   }

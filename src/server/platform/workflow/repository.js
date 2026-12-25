@@ -43,8 +43,9 @@ export function repository(db) {
   const steps = (id) =>
     JSON.parse(one("SELECT steps FROM wf_definitions WHERE id=?", id).steps);
   // One rule decides who may act on a task. It reads the document and its
-  // waiting task from a row named d, and the person from a row named u.
-  const covers = `(a.project_id IS NULL OR a.project_id=d.project_id
+  // waiting task from a row named d, and the person from a row named u. The
+  // place of a step is the project it belongs to, mostly the document's own.
+  const covers = `(a.project_id IS NULL OR a.project_id=d.place
    OR (d.wide AND EXISTS(SELECT 1 FROM proj_projects p WHERE p.company_id=a.company_id AND p.deleted_at IS NULL)
       AND NOT EXISTS(SELECT 1 FROM proj_projects p WHERE p.company_id=a.company_id AND p.deleted_at IS NULL
       AND NOT EXISTS(SELECT 1 FROM iam_assignments b WHERE b.company_id=a.company_id AND b.user_id=a.user_id
@@ -56,12 +57,12 @@ export function repository(db) {
   const eligible = `u.company_id=d.company_id AND u.deleted_at IS NULL AND u.id<>d.submitted_by
  AND (${holds("u.id")} OR EXISTS(SELECT 1 FROM wf_delegations g WHERE g.company_id=d.company_id AND g.role=d.role AND g.delegate_id=u.id
    AND (g.instance_id IS NULL OR g.instance_id=d.id) AND g.starts_at<=d.at AND g.ends_at>d.at AND g.deleted_at IS NULL AND ${holds("g.user_id")}))
- AND (NOT EXISTS(SELECT 1 FROM wf_matrix m WHERE m.company_id=d.company_id AND m.role=d.role AND m.project_id=d.project_id AND m.deleted_at IS NULL)
-   OR EXISTS(SELECT 1 FROM wf_matrix m WHERE m.company_id=d.company_id AND m.role=d.role AND m.project_id=d.project_id AND m.user_id=u.id AND m.deleted_at IS NULL))
+ AND (NOT EXISTS(SELECT 1 FROM wf_matrix m WHERE m.company_id=d.company_id AND m.role=d.role AND m.project_id=d.place AND m.deleted_at IS NULL)
+   OR EXISTS(SELECT 1 FROM wf_matrix m WHERE m.company_id=d.company_id AND m.role=d.role AND m.project_id=d.place AND m.user_id=u.id AND m.deleted_at IS NULL))
  AND EXISTS(SELECT 1 FROM iam_assignments a WHERE a.user_id=u.id AND a.company_id=u.company_id AND ${covers} AND a.deleted_at IS NULL)
  AND NOT EXISTS(SELECT 1 FROM wf_history h WHERE h.instance_id=d.id AND h.cycle=d.cycle AND h.created_by=u.id AND h.action IN ('approve','acknowledge'))
  AND NOT EXISTS(SELECT 1 FROM wf_authority_limits l WHERE l.company_id=u.company_id AND l.role=d.role AND l.user_id=u.id AND l.deleted_at IS NULL AND l.max_paise<d.amount)
- AND NOT EXISTS(SELECT 1 FROM hr_covers hc WHERE hc.company_id=u.company_id AND hc.person=u.id AND hc.project_id=d.project_id AND hc.state='Approved' AND date(d.at,'+330 minutes') BETWEEN hc.start_on AND hc.end_on)`;
+ AND NOT EXISTS(SELECT 1 FROM hr_covers hc WHERE hc.company_id=u.company_id AND hc.person=u.id AND hc.project_id=d.place AND hc.state='Approved' AND date(d.at,'+330 minutes') BETWEEN hc.start_on AND hc.end_on)`;
   // A step may name several roles, "DIR,PD,CFO". Any one of them decides it,
   // and every role keeps its own matrix, limits and cover.
   function candidates(doc, task, at, companyWide = false) {
@@ -73,10 +74,10 @@ export function repository(db) {
       return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
     }
     return all(
-      `WITH d(company_id,project_id,id,cycle,submitted_by,amount,role,assignee,at,wide) AS (SELECT ?,?,?,?,?,?,?,?,?,?)
+      `WITH d(company_id,place,id,cycle,submitted_by,amount,role,assignee,at,wide) AS (SELECT ?,?,?,?,?,?,?,?,?,?)
  SELECT u.id,u.name FROM d JOIN iam_users u ON ${eligible} ORDER BY u.name`,
       doc.company_id,
-      doc.project_id,
+      task.place ?? doc.project_id,
       doc.id,
       doc.cycle,
       doc.submitted_by,
@@ -108,7 +109,8 @@ export function repository(db) {
       where.push(sql);
       args.push(...values);
     };
-    if (projectId) add("w.project_id=?", projectId);
+    if (projectId)
+      add("w.project_id=? OR t.place=?", projectId, projectId);
     if (search)
       add(
         "instr(lower(w.doc_no||' '||w.project_id||' '||w.doc_type),?)>0",
@@ -133,7 +135,7 @@ export function repository(db) {
     const order =
       sort === "asc" ? "updated_at,id DESC" : "updated_at DESC,id";
     const rows = all(
-      `SELECT d.* FROM (SELECT w.*,t.id taskId,t.seq,${waiting ? "r.value role" : "t.role"},t.assignee,t.due_by,t.created_at taskAt,? at,
+      `SELECT d.* FROM (SELECT w.*,t.id taskId,t.seq,${waiting ? "r.value role" : "t.role"},t.assignee,t.due_by,t.created_at taskAt,coalesce(t.place,w.project_id) place,? at,
  w.doc_type IN (SELECT value FROM json_each(?)) wide
  FROM wf_instances w LEFT JOIN wf_tasks t ON t.instance_id=w.id AND t.action IS NULL AND t.deleted_at IS NULL
  ${waiting ? `JOIN json_each('["'||replace(t.role,',','","')||'"]') r` : ""}

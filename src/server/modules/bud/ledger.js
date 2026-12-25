@@ -652,6 +652,7 @@ for (const name of [
   "inv.issue.posted",
   "inv.return.posted",
   "inv.transfer.received",
+  "inv.adjust.posted",
 ]) {
   eventTypes.define(name, { module: "inv", fields: ["projectId", "docNo"] });
   on(name, moveCost);
@@ -661,6 +662,9 @@ function moveCost(p, actor, deps) {
   if (Array.isArray(p.moves)) {
     for (const m of p.moves)
       moveCost({ projectId: p.projectId, docNo: p.docNo, ...m }, actor, deps);
+    // An order that a transfer paid from gives up that much of its commitment.
+    for (const r of p.releases ?? [])
+      release(deps, actor, { docNo: p.docNo, ...r });
     return;
   }
   const { eventId, docNo, item = null, amountPaise, quantityMilli } = p,
@@ -691,11 +695,14 @@ function moveCost(p, actor, deps) {
   const same = ["projectId", "wbsCode", "costCode"].every(
     (k) => to[k] === from[k],
   );
-  if (same) return;
+  // A transfer takes one value from its sender and brings another, so its moves
+  // name one side only.
+  if (same && !p.side) return;
   for (const [x, sign, side] of [
     [from, -1, ":out"],
     [to, 1, ":in"],
   ]) {
+    if (p.side && side !== ":" + p.side) continue;
     const prior = s.one(
       "SELECT * FROM bud_cost_entries WHERE company_id=? AND event_id=?",
       s.c,

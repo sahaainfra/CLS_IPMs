@@ -44,10 +44,18 @@ export function workflow(deps) {
   // Company policies use their resolver for company-wide eligibility.
   const scope = (d) =>
     workflowResolvers[d.doc_type]?.companyWide ? undefined : d.project_id;
+  // A paper between two projects is open to the people of both, and each of its
+  // steps belongs to one of them.
+  const within = (actor, permission, d) =>
+    (workflowResolvers[d.doc_type]?.places?.(d) ?? [scope(d)]).some(
+      (projectId) => can(actor, "workflow." + permission, { projectId }),
+    );
+  const placeOf = (d, step) =>
+    workflowResolvers[d.doc_type]?.placeOf?.(d, step) ?? null;
   function visible(actor, d) {
     if (
       d.company_id !== actor.companyId ||
-      !can(actor, "workflow.protocol.view", { projectId: scope(d) })
+      !within(actor, "protocol.view", d)
     )
       return false;
     const revisionOwner = deps.revisionResolvers?.[d.doc_type];
@@ -130,7 +138,7 @@ export function workflow(deps) {
       };
       if (!applies(step, context)) return { ...base, state: "SKIPPED", reason };
       if((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_")||/^(PROC|INV)_/.test(d.doc_type)||d.doc_type==="FMC_CHANGE")&&!event){
-        base.names=repo.candidates(d,{role,seq},now()).filter(u=>!inherited.some(h=>h.userId===u.id)).map(u=>u.name);
+        base.names=repo.candidates(d,{role,seq,place:placeOf(d,step)},now()).filter(u=>!inherited.some(h=>h.userId===u.id)).map(u=>u.name);
         if(step.when?.field==="amount"&&!/^(PROC|INV)_/.test(d.doc_type))base.reason="₹50 crore or more";
       }
       if (event)
@@ -157,9 +165,7 @@ export function workflow(deps) {
           dueBy: task.due_by,
         }
       : null;
-    const allowed = can(actor, "workflow.protocol.act", {
-      projectId: scope(d),
-    });
+    const allowed = within(actor, "protocol.act", d);
     const result = {
       instanceId: d.id,
       details: workflowResolvers[d.doc_type]?.details?.(d),
@@ -222,12 +228,13 @@ export function workflow(deps) {
     return response;
   }
   // The designation that the person has now for this project.
-  function titleOf(d, userId, label) {
+  function titleOf(d, userId, step) {
+    const label = step.label;
     return signoffTitle(
       db,
       d.company_id,
       userId,
-      d.project_id,
+      placeOf(d, step) ?? d.project_id,
       one("SELECT designation FROM iam_users WHERE company_id=? AND id=?", d.company_id, userId)?.designation || label,
     );
   }
@@ -246,7 +253,7 @@ export function workflow(deps) {
         )?.userId;
         return {
           ...step,
-          designation: titleOf(repo.instance(instanceId), userId, step.label),
+          designation: titleOf(repo.instance(instanceId), userId, step),
           // Says that a signature stands in the box. The picture is never part of this answer.
           ...(signing.on() ? { signature: standing.some((s) => s.seq === step.seq) } : {}),
         };
@@ -275,7 +282,7 @@ export function workflow(deps) {
         (d) =>
           visible(actor, d) &&
           (status === "done" ||
-            can(actor, "workflow.protocol.act", { projectId: scope(d) })),
+            within(actor, "protocol.act", d)),
       );
     return { rows, ...filter };
   }
@@ -378,6 +385,7 @@ export function workflow(deps) {
       seq: index + 1,
       role: step.role,
       assignee: workflowResolvers[d.doc_type]?.assignee?.(d,step) ?? null,
+      place: placeOf(d, step),
       due_by: step.dueHours
         ? new Date(Date.parse(at) + step.dueHours * 3600000).toISOString()
         : null,
@@ -565,7 +573,7 @@ export function workflow(deps) {
       kind === "act" ? one("SELECT * FROM wf_tasks WHERE id=?", id) : null;
     if (kind === "act") check(task, 404, "Task not found");
     const original = read(actor, task?.instance_id ?? id);
-    authorize(actor, "protocol.act", scope(original));
+    check(within(actor, "protocol.act", original), 403, "Forbidden");
     const extra = review(deps, actor, original);
     const factor =
       action === "approve" &&
@@ -681,7 +689,7 @@ export function workflow(deps) {
         );
         // Only the person's own act in their own session. A seed, a script or a system step has none.
         if (action === "approve" && session)
-          signing.place(repo.instance(d.id), { seq: task.seq, role: task.role, designation: titleOf(repo.instance(d.id), actor.userId, p.steps[task.seq - 1].label), at });
+          signing.place(repo.instance(d.id), { seq: task.seq, role: task.role, designation: titleOf(repo.instance(d.id), actor.userId, p.steps[task.seq - 1]), at });
         return result;
       },
     );
