@@ -1,3 +1,5 @@
+import { check } from "../eng/validators.js";
+import { reportPaper } from "../core/reportPaper.js";
 import {
   openingRight,
   optionsManage,
@@ -6,6 +8,8 @@ import {
   taxManage,
   workOrderView,
 } from "../../../shared/subcontracts.js";
+import { budgetComparison, comparisonReport } from "./budgetComparison.js";
+import { subHome } from "./home.js";
 import { importOpening, listOpening } from "./openingOrders.js";
 import { changeOption, listOptions } from "./options.js";
 import { listPostings } from "./postingQueue.js";
@@ -13,6 +17,21 @@ import { listSubcontractors } from "./subcontractors.js";
 import { addTaxLine, changeTaxLine, listTaxLines } from "./taxLines.js";
 // Method, path, right, answer and the status of a new record.
 export const ctrRoutes = [
+  [
+    "get",
+    "/ctr/sub/home",
+    subHomeView,
+    (d, r) => subHome(d, r.actor, r.query.projectId),
+  ],
+  [
+    "get",
+    "/ctr/budget-comparison",
+    subHomeView,
+    (d, r) =>
+      r.query.format
+        ? comparisonFile(d, r.actor, r.query)
+        : budgetComparison(d, r.actor, r.query),
+  ],
   [
     "get",
     "/ctr/subcontractors",
@@ -71,3 +90,8 @@ export const ctrRoutes = [
     (d, r) => listPostings(d, r.actor, r.query),
   ],
 ];
+// The comparison as an Excel file or a paper with its sign-off.
+async function comparisonFile(deps, actor, q) {
+  check(["xlsx", "pdf"].includes(q.format), 422, "Choose Excel or PDF");
+  return reportPaper(deps, actor, comparisonReport(deps, actor, q), q);
+}

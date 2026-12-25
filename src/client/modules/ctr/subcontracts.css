@@ -84,3 +84,227 @@
     max-width: 380px;
   }
 }
+/* The dashboard. */
+.subHome h2 {
+  font-size: var(--section-size);
+  margin: 0;
+}
+.subLead {
+  display: grid;
+  gap: var(--section-gap);
+  margin-bottom: var(--section-gap);
+}
+.subLead ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.subHead {
+  align-items: center;
+  column-gap: var(--section-gap);
+  display: flex;
+  justify-content: space-between;
+}
+.frame .content .subHead button,
+.frame .content .subDecisions button {
+  flex: none;
+  min-height: var(--small-control);
+  padding-block: 0;
+}
+.subBudgets li + li,
+.subDecisions li + li {
+  border-top: 1px solid var(--edge);
+}
+.frame .content .subBudgets li button {
+  align-items: center;
+  background: none;
+  border: 0;
+  column-gap: var(--section-gap);
+  display: flex;
+  font-weight: 400;
+  justify-content: space-between;
+  min-height: var(--list-height);
+  padding: 2px 0;
+  text-align: left;
+  width: 100%;
+}
+.subBudgets li small {
+  color: var(--muted);
+  display: block;
+  font-size: var(--detail-size);
+}
+.subBudgets li .status {
+  flex: none;
+  max-width: 40%;
+}
+.subBudgets :is(td, thead th:not(:first-child)) {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.subBudgets table {
+  font-size: var(--detail-size);
+}
+.subBudgets td {
+  white-space: nowrap;
+}
+.subBudgets td .status {
+  display: inline-block;
+  max-width: 130px;
+  text-align: left;
+  white-space: normal;
+}
+.subDecisions li {
+  align-items: center;
+  column-gap: var(--section-gap);
+  display: flex;
+  justify-content: space-between;
+  padding-block: 6px;
+}
+/* A share in words with a thin bar under it. */
+.subUsed {
+  display: inline-grid;
+  justify-items: end;
+}
+.subUsed progress {
+  accent-color: var(--brand-primary);
+  height: 4px;
+  width: 56px;
+}
+.subPair small {
+  color: var(--muted);
+  display: block;
+}
+.subCharts {
+  display: grid;
+  gap: 16px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.subGroup {
+  padding-block: 4px;
+}
+.subBar {
+  align-items: center;
+  column-gap: var(--section-gap);
+  display: grid;
+  font-size: var(--detail-size);
+  grid-template-columns: 34% minmax(0, 1fr) max-content;
+}
+.subBar > span {
+  background: var(--brand-primary-tint);
+  height: 8px;
+}
+.subBar > span > span,
+.subMonths li > span {
+  background: var(--brand-primary);
+  display: block;
+}
+.subBar > span > span {
+  height: 100%;
+}
+.subBar b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.subMonths {
+  align-items: end;
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: minmax(0, 1fr) 120px;
+  padding-block: 4px;
+}
+.subMonths b {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.subMonths ol {
+  align-items: end;
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(6, 1fr);
+  height: 36px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.subMonths li {
+  align-items: end;
+  background: var(--brand-primary-tint);
+  display: flex;
+  height: 100%;
+}
+.subMonths li > span {
+  width: 100%;
+}
+.frame .content .subHome .setupHome > .stats button {
+  align-content: start;
+  align-self: stretch;
+  height: auto;
+}
+.subHome .columns {
+  align-items: start;
+}
+/* The list beside its detail, and the charts under both. */
+.subHome .columns > div:last-child {
+  display: contents;
+}
+.subHome .subCharts {
+  grid-column: 1 / -1;
+}
+.subHome .stats strong.error {
+  color: var(--error);
+}
+/* The comparison: two figures under one heading, so that it fits. */
+.subCompare .treeTable {
+  font-size: var(--detail-size);
+}
+.frame .subCompare .treeTable thead th {
+  position: sticky;
+  top: 0;
+  vertical-align: bottom;
+  white-space: normal;
+}
+.frame .subCompare .treeTable td {
+  font-size: var(--detail-size);
+  white-space: nowrap;
+}
+/* Its ways to add up stay on one line and scroll sideways on a phone. */
+.subWays {
+  grid-auto-columns: max-content;
+  overflow-x: auto;
+}
+.frame .content .subWays button {
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+.subCompare td .status {
+  display: inline-block;
+  max-width: 120px;
+  white-space: normal;
+}
+.frame .content .subCompare .treeTable .treeLeaf {
+  padding-inline-start: var(--panel-inset);
+  white-space: normal;
+}
+.frame .content .subCompare tbody dd button {
+  background: none;
+  color: var(--brand-primary-text, var(--link));
+  justify-content: end;
+}
+@media (min-width: 1024px) {
+  /* The figures in three rows of five. */
+  .frame .content .subHome .setupHome > .stats {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .frame .content .subHome .setupHome > .stats button {
+    min-width: 0;
+  }
+  .frame .content .subCompare .treeTable :is(th, td) {
+    padding-inline: 4px;
+  }
+  .frame .content .subCompare .treeTable tbody th {
+    max-width: 170px;
+    min-width: 130px;
+  }
+}

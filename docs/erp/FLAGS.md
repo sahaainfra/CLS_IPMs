@@ -58,6 +58,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.inv.p1609 | Stores approvals and the day of the Storekeeper | OFF | ON | ON | ON | OFF | OFF |
 | ff.inv.p1610 | Stores reports and material reconciliation | OFF | ON | ON | ON | OFF | OFF |
 | ff.ctr.p1701 | Subcontracts foundation and work orders placed before the ERP | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1702 | Subcontracts dashboard, and budget against work orders | OFF | ON | ON | ON | OFF | OFF |
 | ff.ctr.p1702 | Subcontracts dashboard and budget comparison | OFF | ON | ON | ON | OFF | OFF |
 | ff.ctr.p1703 | Subcontractor entry and approval | OFF | ON | ON | ON | OFF | OFF |
 | ff.ctr.p1704 | Subcontractor dashboard and rating | OFF | ON | ON | ON | OFF | OFF |
