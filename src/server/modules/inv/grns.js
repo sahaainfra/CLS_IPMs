@@ -100,7 +100,7 @@ export function grnScope(deps, actor, id, right = grnView) {
   return { g: invScope(deps, actor, grn.project_id, right, flag), grn };
 }
 const unitOfStock = (s, item) => s.find("mdm_item_profiles", item.id);
-const sameUnit = (a, b) =>
+export const sameUnit = (a, b) =>
   String(a ?? "").toLowerCase() === String(b ?? "").toLowerCase();
 // Stores keeps an item in one unit. An order in another unit cannot be received
 // before the item master holds the item's own conversion.

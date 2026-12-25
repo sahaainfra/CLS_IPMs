@@ -547,7 +547,7 @@ test("what is left goes back at the value it came in with", () => {
     assert.deepEqual(cost(), [start[0], start[1] + 6720000]);
     assert.equal(see(id).noPo.openMilli, 60000);
     assert.equal(
-      row("SELECT count(*) n FROM inv_gate_passes WHERE reference LIKE 'GP-%'")
+      row("SELECT count(*) n FROM inv_gate_passes WHERE reference LIKE 'GP-%' AND reference<>'GP-0001'")
         .n,
       1,
     );

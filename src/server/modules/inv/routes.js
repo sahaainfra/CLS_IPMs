@@ -10,7 +10,28 @@ import {
   reqCreate,
   returnCreate,
   storesHome,
+  gatepassCreate,
+  transferCreate,
 } from "../../../shared/stores.js";
+import {
+  createGatePass,
+  listGatePasses,
+  onePass,
+  passStart,
+  returnGatePass,
+} from "./gatePasses.js";
+import { findStock, stockBySite } from "./stockBySite.js";
+import { transferCheck, transferStart } from "./transferForm.js";
+import { settleTransfer } from "./transferLoss.js";
+import { printChallan, printPass } from "./transferPrint.js";
+import { listTransfers, oneTransfer } from "./transferRead.js";
+import {
+  addTransferCosts,
+  checkTransfer,
+  createTransfer,
+  dispatchTransfer,
+  receiveTransfer,
+} from "./transfers.js";
 import { importStock, listOpening } from "./openingStock.js";
 import { acknowledgeIssue, createIssue, handOver, newCode } from "./issues.js";
 import { issueCheck, issueStart, issueWorks } from "./issueForm.js";
@@ -421,5 +442,124 @@ export const invRoutes = [
     "/inv/returns/:id/print",
     storesHome,
     (deps, req) => printReturn(deps, req.actor, req.params.id, req.query),
+  ],
+  [
+    "get",
+    "/inv/transfers",
+    storesHome,
+    (deps, req) => listTransfers(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/transfers/start",
+    transferCreate,
+    (deps, req) => transferStart(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/transfers/check",
+    transferCreate,
+    (deps, req) => transferCheck(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/inv/transfers",
+    transferCreate,
+    (deps, req, key) => createTransfer(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "get",
+    "/inv/transfers/:id",
+    storesHome,
+    (deps, req) => oneTransfer(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/inv/transfers/:id/dispatch",
+    transferCreate,
+    (deps, req, key) =>
+      dispatchTransfer(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "post",
+    "/inv/transfers/:id/receive",
+    transferCreate,
+    (deps, req, key) =>
+      receiveTransfer(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "post",
+    "/inv/transfers/:id/check",
+    storesHome,
+    (deps, req) => checkTransfer(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/inv/transfers/:id/costs",
+    transferCreate,
+    (deps, req) => addTransferCosts(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "post",
+    "/inv/transfers/:id/settle",
+    storesHome,
+    (deps, req, key) =>
+      settleTransfer(deps, req.actor, req.params.id, req.body, key),
+  ],
+  [
+    "get",
+    "/inv/transfers/:id/challan",
+    storesHome,
+    (deps, req) => printChallan(deps, req.actor, req.params.id, req.query),
+  ],
+  [
+    "get",
+    "/inv/stock/by-site",
+    storesHome,
+    (deps, req) => stockBySite(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/stock/find",
+    storesHome,
+    (deps, req) => findStock(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/gate-passes",
+    storesHome,
+    (deps, req) => listGatePasses(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/inv/gate-passes/start",
+    gatepassCreate,
+    (deps, req) => passStart(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/inv/gate-passes",
+    gatepassCreate,
+    (deps, req, key) => createGatePass(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "get",
+    "/inv/gate-passes/:id",
+    storesHome,
+    (deps, req) => onePass(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/inv/gate-passes/:id/return",
+    gatepassCreate,
+    (deps, req) => returnGatePass(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "get",
+    "/inv/gate-passes/:id/print",
+    storesHome,
+    (deps, req) => printPass(deps, req.actor, req.params.id, req.query),
   ],
 ];

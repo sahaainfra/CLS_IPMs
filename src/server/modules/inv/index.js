@@ -10,9 +10,14 @@ import {
   issueEntity,
   issueType,
   openingType,
+  adjustType,
+  arrivalEntity,
+  gatepassType,
   reqType,
   returnEntity,
   returnType,
+  transferEntity,
+  transferType,
 } from "../../../shared/stores.js";
 import { sendPaper } from "../core/documentFormats.js";
 import { grnFiles, grnResolver } from "./grns.js";
@@ -23,6 +28,9 @@ import { closeResolver } from "./noPo.js";
 import { openingResolver } from "./openingStock.js";
 import { requisitionResolver } from "./requisitions.js";
 import { invRoutes } from "./routes.js";
+import { gatepassResolver } from "./gatePasses.js";
+import { adjustResolver } from "./transferLoss.js";
+import { arrivalFiles, dispatchFiles, transferResolver } from "./transfers.js";
 import "./events.js";
 
 // What a batching plant was given, for its consumption page. Kilograms, the way
@@ -68,6 +76,8 @@ export function withInv(deps) {
       [grnEntity]: grnFiles(deps),
       [issueEntity]: issueFiles(deps),
       [returnEntity]: returnFiles(deps),
+      [transferEntity]: dispatchFiles(deps),
+      [arrivalEntity]: arrivalFiles(deps),
     },
     workflowResolvers: { ...deps.workflowResolvers },
   };
@@ -79,6 +89,9 @@ export function withInv(deps) {
     [reqType]: requisitionResolver(out),
     [issueType]: issueResolver(out),
     [returnType]: returnResolver(out),
+    [transferType]: transferResolver(out),
+    [adjustType]: adjustResolver(out),
+    [gatepassType]: gatepassResolver(out),
   });
   return out;
 }
@@ -113,6 +126,7 @@ export const inv = {
     "return_lines",
     "transfers",
     "transfer_lines",
+    "transfer_costs",
     "counts",
     "count_lines",
     "adjustments",
@@ -139,7 +153,7 @@ export const inv = {
     for (const [method, path, , answer, created = 200] of invRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
-        if (path.endsWith("/print"))
+        if (/\/(print|challan)$/.test(path))
           return answer(deps, req).then((paper) => sendPaper(res, paper));
         // A read, and the check of a file, save nothing and need no key.
         if (method === "get" || req.body?.dryRun === true)
