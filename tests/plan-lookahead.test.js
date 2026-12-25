@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { login, db, actor, deps } from "./helpers/catchup.js";
 import { store } from "../src/server/modules/updates/store.js";
+import { asideIndents } from "./helpers/asideIndents.js";
 import { checkMaterial } from "../src/server/modules/plan/field.js";
+// The steel that the demo indents took from the budget is free here.
+asideIndents(db);
 test("Readiness, PPC, task replay and revision release", async () => {
   const api = await login("sravani.t"),
     projectId = "LVR-A",
