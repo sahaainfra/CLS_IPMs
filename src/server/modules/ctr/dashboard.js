@@ -87,7 +87,7 @@ function balances(data, own, orders) {
       "amount_paise",
     ),
     materialPending: sum(
-      materials.filter((d) => !d.bill_id),
+      materials.filter((d) => !bills.some((b) => b.id === d.bill_id)),
       "recovery_paise",
     ),
     materialRecovered: sum(

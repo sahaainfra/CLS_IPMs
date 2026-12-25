@@ -117,7 +117,7 @@ function current() {
       { "/company": "/core/home", "/users": "/iam/home", "/finance": "/finance/setup", "/procurement": "/proc", "/inventory": "/inv", "/contracts": "/ctr/sub" }[route.path] ||
       route.path,
     tab: params.get("tab"),
-    listParams: Object.fromEntries(["search","page","sort","from","to","category","itemType","status","by","plantId","period"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
+    listParams: Object.fromEntries(["search","page","sort","from","to","category","itemType","status","by","plantId","period","subcontractorId"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
     q: registration?.[2] ? "edit" : params.get("q") || "",
   };
 }

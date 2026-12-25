@@ -1,10 +1,14 @@
+import { seedDashboard } from "../seeds/demo/ctrDashboard.js";
 import { expect } from "@playwright/test";
 import { everySize, bigEnough, noOverflow } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
 import { usePersonalServer } from "./personal-fixture";
 let code;
 usePersonalServer(
-  undefined,
+  (deps) => {
+    seedDashboard(deps);
+    expect(seedDashboard(deps)).toBe(0);
+  },
   () => Date.parse("2026-12-18T06:30:00Z"),
   (m) => (code = m.code),
 );
@@ -22,6 +26,11 @@ everySize(
     await page.getByRole("button", { name: "Open dashboard" }).click();
     const main = page.locator(".subOverview");
     await expect(main).toContainText("On track");
+    await expect(main).toContainText(
+      phone ? "₹1,21,21,900.00" : "₹1,61,44,350.00",
+    );
+    await expect(main).toContainText(phone ? "₹11,44,200.00" : "₹46,985.51");
+    if (phone) await expect(main).toContainText("JMS-0003");
     await expect(main).toContainText(phone ? "91 · A" : "83.05 · B");
     if (phone) await expect(main).toContainText("Payment on hold");
     else await expect(main).toContainText("Budget comparison");
@@ -38,6 +47,18 @@ everySize(
         path: "/tmp/sub-dashboard-" + w + ".png",
         fullPage: true,
       });
+    if (w === 1280) {
+      await page.goto("/#/ctr/subcontractors?project=LVR-A");
+      await page
+        .getByRole("button", {
+          name: /Open dashboard.*Vijaya Electrical Works/,
+        })
+        .click();
+      await main.getByRole("button", { name: "Compare with others" }).click();
+      await main.getByRole("button", { name: "Sri Sai Electricals" }).click();
+      await expect(main.getByText(/Point wiring/)).toHaveCount(2);
+      await noOverflow(page);
+    }
   },
   420000,
 );

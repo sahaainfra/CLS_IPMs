@@ -1,6 +1,8 @@
 import { offset } from "../updates/store.js";
 import { workRows } from "./home.js";
 
+const localDay = (stamp) =>
+  new Date(stamp).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 // Resolve only the document IDs already selected by company, project and firm.
 // Never send audit payloads or private registration fields to the browser.
 export function activity(s, papers, day) {
@@ -26,8 +28,9 @@ export function activity(s, papers, day) {
       kind: d.kind,
       state: e.answer === "DISPUTED" ? "DISPUTED" : e.state,
       at: e.at,
+      day: localDay(e.at),
       by: e.name,
-      changedSinceYesterday: e.at >= offset(day, -1),
+      changedSinceYesterday: localDay(e.at) >= offset(day, -1),
     };
   });
 }
@@ -44,7 +47,7 @@ export function pipeline(data, papers, day) {
       age: Math.max(
         0,
         Math.floor(
-          (Date.parse(day) - Date.parse(r.since.slice(0, 10))) / 86400000,
+          (Date.parse(day) - Date.parse(localDay(r.since))) / 86400000,
         ),
       ),
     }))

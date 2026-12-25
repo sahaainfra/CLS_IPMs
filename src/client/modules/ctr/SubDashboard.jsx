@@ -42,7 +42,7 @@ const explanations = {
   held: "Approved net bills with payment holds",
 };
 const percent = (n) => (n == null ? "—" : pct(Math.round(n * 100)));
-export default function SubDashboard({ actor, scope, route, go }) {
+export default function SubDashboard({ actor, scope, route, go, hasPath }) {
   const t = dashboardText(actor.language, subText(actor.language)),
     title = t("Subcontractor dashboard"),
     back = () => go("/ctr/subcontractors", "All", "", scope);
@@ -57,12 +57,12 @@ export default function SubDashboard({ actor, scope, route, go }) {
     <div className="subPage subOverview stack">
       <PageHeader {...{ title, t, back }} parent={t("Subcontracts")} />
       {data.rows.map((r) => (
-        <Project key={r.projectId + r.firm.id} {...{ r, t, go }} />
+        <Project key={r.projectId + r.firm.id} {...{ r, t, go, hasPath }} />
       ))}
     </div>
   );
 }
-function Project({ r, t, go }) {
+function Project({ r, t, go, hasPath }) {
   const { firm: f, balances: b, ratings, projectId } = r,
     phone = usePhone();
   const [more, expand] = useState(false),
@@ -235,8 +235,7 @@ function Project({ r, t, go }) {
             <h2>{t("Activity")}</h2>
             {r.activity.map((d) => (
               <div key={d.id}>
-                {fullDate(d.at.slice(0, 10))} · {d.reference} · {t(d.state)} ·{" "}
-                {d.by}{" "}
+                {fullDate(d.day)} · {d.reference} · {t(d.state)} · {d.by}{" "}
                 {d.changedSinceYesterday && (
                   <strong>{t("Changed since yesterday")}</strong>
                 )}
@@ -244,6 +243,23 @@ function Project({ r, t, go }) {
             ))}
           </section>
           <div className="subActions">
+            {[
+              ["/ctr/work-orders/new", "New work order"],
+              ["/ctr/measurements/new", "New measurement"],
+              ["/ctr/sub-bills/new", "New bill"],
+              ["/ctr/sub-statements", "Statement"],
+            ]
+              .filter(([path]) => hasPath(path))
+              .map(([path, label]) => (
+                <button
+                  key={path}
+                  onClick={() =>
+                    go(path, "All", "", projectId, { subcontractorId: f.id })
+                  }
+                >
+                  {t(label)}
+                </button>
+              ))}
             {b && <Exports projectId={projectId} id={f.id} />}
             <button onClick={() => show(!compare)}>
               {t("Compare with others")}
