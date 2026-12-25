@@ -1,0 +1,136 @@
+.paperPreview,
+.paperChoice {
+  min-width: 0;
+}
+.paperChoice {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.paperChoice legend {
+  padding: 0 0 var(--section-gap);
+  font-weight: 600;
+}
+.paperTools {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+  margin: var(--section-gap) 0;
+}
+.paperTools span {
+  margin-right: auto;
+}
+.paperPages {
+  max-height: 72vh;
+  overflow: auto;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--surface-muted, #eef2f6);
+  padding: var(--section-gap);
+}
+.paperPages svg {
+  display: block;
+  height: auto;
+  max-width: none;
+  margin-bottom: var(--section-gap);
+  background: #fff;
+  font-family: "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
+}
+.printSheet {
+  width: min(860px, 100vw);
+}
+.printSheet .sheetContents {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+.printSheet .paperPages {
+  max-height: 55vh;
+}
+.paperActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--section-gap);
+}
+.paperCheck {
+  color: var(--danger-text, #b42318);
+}
+.paperFormats {
+  grid-column: 1/-1;
+}
+.paperFormats .paperPages {
+  max-height: 80vh;
+}
+.paperFormats .formatList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.paperFormats .formatList li {
+  margin: 0;
+  border-bottom: 1px solid var(--edge);
+}
+.paperFormats .formatList li:last-child {
+  border-bottom: 0;
+}
+.formatRow {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.4fr) minmax(0, 1fr) 48px minmax(0, 0.8fr)
+    auto;
+  align-items: center;
+  gap: var(--section-gap);
+  min-height: var(--row-height, 36px);
+}
+.formatRow > * {
+  min-width: 0;
+}
+.formatRow button {
+  justify-self: end;
+}
+.formatOpen {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: var(--panel-inset);
+  align-items: start;
+}
+.formatChoices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+.formatChoices textarea {
+  width: 100%;
+  min-height: 72px;
+}
+.pictureButtons {
+  flex-wrap: wrap;
+}
+.pictureButtons svg {
+  width: 20px;
+  height: 24px;
+  background: #fff;
+  color: #56748f;
+}
+@media (max-width: 767px) {
+  .formatOpen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .formatRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 4px 0;
+  }
+  .formatRow > span {
+    grid-column: 1;
+  }
+  .formatRow button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .formatRow > .formatExtra {
+    display: none;
+  }
+  .paperActions button {
+    flex: 1;
+  }
+}

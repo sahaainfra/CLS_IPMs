@@ -36,7 +36,14 @@ everySize(
     await expect(m).toContainText("Above budget rate");
     const file = page.waitForEvent("download");
     await m.getByRole("button", { name: "Print" }).click();
+    const sheet = page.getByRole("dialog", { name: "Print" });
+    await expect(sheet.getByRole("img", { name: "Page 1" })).toContainText(
+      "COMPARATIVE STATEMENT",
+    );
+    await sheet.getByRole("button", { name: "Download" }).click();
     expect((await file).suggestedFilename()).toBe("CS-0019.pdf");
+    await shot("statement-print");
+    await sheet.getByRole("button", { name: "Close" }).click();
     await review(page, w, "", root);
     await shot("statement-steel");
     // The Project Manager reads the vendors in the order of the landed rate.

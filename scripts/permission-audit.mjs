@@ -19,6 +19,7 @@ import {
 } from "../src/server/modules/core/reports.js";
 import { adminRoutes } from "../src/server/modules/core/routes.js";
 import { calendarRoutes } from "../src/server/modules/core/calendarRoutes.js";
+import { formatRoutes } from "../src/server/modules/core/documentFormats.js";
 import { themeRoutes } from "../src/server/modules/core/theme.js";
 import { homePath, homePermission } from "../src/server/modules/core/home.js";
 import { setupPath } from "../src/server/modules/core/setup.js";
@@ -138,7 +139,7 @@ for (const [method, path, permission] of adminRoutes) {
   assert.ok(Object.hasOwn(baseline, permission));
   expected.add(method + " " + path);
 }
-for (const [method, path, permission] of [...themeRoutes, ...calendarRoutes]) {
+for (const [method, path, permission] of [...themeRoutes, ...calendarRoutes, ...formatRoutes]) {
   assert.ok(Object.hasOwn(baseline, permission));
   expected.add(method + " " + path);
 }

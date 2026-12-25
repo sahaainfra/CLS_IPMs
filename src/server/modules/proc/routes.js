@@ -211,7 +211,7 @@ export const procRoutes = [
     "/proc/rfqs/:id/vendors/:vendorId/pdf",
     rfqView,
     async (deps, req) =>
-      rfqPdf(deps, req.actor, req.params.id, req.params.vendorId),
+      rfqPdf(deps, req.actor, req.params.id, req.params.vendorId, req.query),
   ],
   [
     "post",
@@ -274,6 +274,7 @@ export const procRoutes = [
     "get",
     "/proc/comparisons/:id/pdf",
     comparisonView,
-    async (deps, req) => comparisonPdf(deps, req.actor, req.params.id),
+    async (deps, req) =>
+      comparisonPdf(deps, req.actor, req.params.id, req.query),
   ],
 ];

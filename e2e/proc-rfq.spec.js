@@ -82,7 +82,10 @@ everySize(
       await m.getByRole("button", { name: "Vendors", exact: true }).click();
       const file = page.waitForEvent("download");
       await m.getByRole("button", { name: /Request PDF Deccan/ }).click();
+      const paper = page.getByRole("dialog", { name: "Print" });
+      await paper.getByRole("button", { name: "Download" }).click();
       expect((await file).suggestedFilename()).toMatch(/Deccan/);
+      await paper.getByRole("button", { name: "Close" }).click();
       await review(page, w, "", root);
       await shot("rfq-vendors");
       const sheet = await quote("61900", "1350");

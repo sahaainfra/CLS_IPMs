@@ -64,6 +64,11 @@ export const chains = {
     { code: "SETTINGS_OWNER", role: "ITADM", label: "Company Settings owner" },
     director,
   ],
+  // A change of a paper's format: the manager of its module, then the Director.
+  CORE_FORMAT_PROCMGR: [{ code: "PROCMGR", role: "PROCMGR", label: "Procurement Manager" }, director],
+  CORE_FORMAT_COMMGR: [{ code: "COMMGR", role: "COMMGR", label: "Commercial Manager" }, director],
+  CORE_FORMAT_ACCMGR: [{ code: "ACCMGR", role: "ACCMGR", label: "Accounts Manager" }, director],
+  CORE_FORMAT_HRMGR: [{ code: "HRMGR", role: "HRMGR", label: "HR Manager" }, director],
   CORE_SERIES_ADMIN: [
     { code: "ITADM", role: "ITADM", label: "IT Administrator" },
   ],

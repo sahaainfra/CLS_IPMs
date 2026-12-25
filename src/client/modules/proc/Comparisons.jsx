@@ -12,7 +12,8 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fullDate } from "../fin/words";
-import { milli, savePaper, Shell, tones, useSend } from "./parts";
+import { PrintSheet } from "../../platform/print/PrintSheet";
+import { milli, Shell, tones, useSend } from "./parts";
 import { procText, quantity } from "./words";
 import "../fin/finance.css";
 import "./proc.css";
@@ -128,7 +129,7 @@ function Statement({ actor, route, go, scope, hasPath, t }) {
   const phone = usePhone(),
     [version, refresh] = useState(0),
     [editing, edit] = useState(false),
-    [failed, fail] = useState(false),
+    [printing, print] = useState(false),
     { busy, send, error: refused } = useSend("proc/comparisons", t);
   const { data, error } = useServerData(
     true,
@@ -163,19 +164,8 @@ function Statement({ actor, route, go, scope, hasPath, t }) {
         {t("Submit")}
       </button>
     ),
-    print = (
-      <button
-        key="print"
-        onClick={() =>
-          savePaper(
-            "proc/comparisons/" + data.id + "/pdf",
-            data.reference + ".pdf",
-          ).then(
-            () => fail(false),
-            () => fail(true),
-          )
-        }
-      >
+    printButton = (
+      <button key="print" onClick={() => print(true)}>
         {t("Print")}
       </button>
     );
@@ -192,12 +182,18 @@ function Statement({ actor, route, go, scope, hasPath, t }) {
         back={back}
         status={t(data.label)}
         primary={submit}
-        secondary={!phone && (change || print)}
+        secondary={!phone && (change || printButton)}
         phoneAction
       />
       {refused}
-      {failed && (
-        <p role="alert">{t("The file did not download. Try again.")}</p>
+      {printing && (
+        <PrintSheet
+          path={"proc/comparisons/" + data.id + "/pdf"}
+          fileName={data.reference + ".pdf"}
+          language={actor.language}
+          close={() => print(false)}
+          t={t}
+        />
       )}
       <dl className="panel padBox finDimensions">
         <div>
@@ -260,7 +256,7 @@ function Statement({ actor, route, go, scope, hasPath, t }) {
           </section>
         ))
       )}
-      {!editing && (phone || change) && <div>{print}</div>}
+      {!editing && (phone || change) && <div>{printButton}</div>}
       {data.sent && !editing && (
         <section className="panel padBox">
           <ApprovalProtocol

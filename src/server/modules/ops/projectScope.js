@@ -109,7 +109,7 @@ export const scope = {
   ...list(
     "company",
     `core_audit core_audit_chain core_audit_checks core_company_holidays core_company_profile core_feature_flags
-     core_file_uploads core_holiday_sources core_pincodes core_print_settings core_signoff_chains
+     core_file_uploads core_holiday_sources core_pincodes core_print_settings qa_formats core_signoff_chains
      core_signoff_versions core_state_holidays core_states core_work_weeks est_settings iam_policy iam_profiles
      fin_accounts fin_bank_accounts fin_category_mappings fin_change_items fin_changes fin_cost_codes
      fin_cost_heads fin_dimension_rules fin_gst_settings fin_posting_rules

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { reportFonts } from "../../platform/print/fonts.js";
 import { randomUUID } from "node:crypto";
 import { reports } from "../core/reports.js";
 import { estimateReport } from "./reports.js";
@@ -65,18 +65,6 @@ export async function download(res, g, r, b, key) {
   };
   if (format === "xlsx")
     return res.send(Buffer.from(await toXlsx(doc).arrayBuffer()));
-  const fonts = await Promise.all(
-    [
-      import.meta
-        .resolve("@fontsource/noto-sans-telugu/files/noto-sans-telugu-latin-400-normal.woff"),
-      ...["telugu", "devanagari"].map(
-        (x) =>
-          new URL(
-            "../../../client/platform/print/fonts/" + x + ".ttf",
-            import.meta.url,
-          ),
-      ),
-    ].map((path) => readFile(new URL(path))),
-  );
+  const fonts = await reportFonts();
   return res.send(Buffer.from(await (await toPdf(doc, fonts)).arrayBuffer()));
 }

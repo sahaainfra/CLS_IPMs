@@ -13,16 +13,18 @@ export async function prepareDownload(report, request) {
       if (res.ok) doc.logoBytes = new Uint8Array(await res.arrayBuffer());
     }
   }
+  /** @type {Blob & {faults?: object[]}} */
   const blob = request.type === "pdf" ? await toPdf(doc) : toXlsx(doc);
-  return { blob, fileName: doc.fileName };
+  return { blob, fileName: doc.fileName, faults: blob.faults?.length ?? 0 };
 }
 export async function saveDownload(report, request) {
-  const { blob, fileName } = await prepareDownload(report, request);
+  const { blob, fileName, faults } = await prepareDownload(report, request);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = fileName;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  return faults;
 }
 export function DownloadButtons({
   report,
@@ -32,10 +34,12 @@ export function DownloadButtons({
   onSaved = () => {},
 }) {
   const [busy, set] = useState(false),
-    [retry, fail] = useState(null);
+    [retry, fail] = useState(null),
+    [faulty, mark] = useState(false);
   async function download(format) {
     set(true);
     fail(null);
+    mark(false);
     let requests;
     try {
       const document = typeof report === "function" ? await report() : report;
@@ -46,7 +50,7 @@ export function DownloadButtons({
           );
       while (requests.length) {
         const request = requests[0];
-        await saveDownload(document, request);
+        if (await saveDownload(document, request)) mark(true);
         onSaved();
         requests.shift();
       }
@@ -80,6 +84,7 @@ export function DownloadButtons({
         </button>
       )}
       {busy && <span role="status">{t("Preparing files…")}</span>}
+      {faulty && <span role="alert">{t("Check this print")}</span>}
       {retry && (
         <button onClick={() => download(retry)}>
           {t("Download failed · Try again")}

@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { printDefaults } from "../../../shared/printDefaults.js";
+import { readLayout } from "../../../shared/print/formats.js";
 import { check, valid } from "../eng/validators.js";
 import { can } from "../../platform/authz/index.js";
 import { transaction } from "../../platform/db/index.js";
@@ -32,10 +33,11 @@ export function activeSettings(deps, companyId) {
         showCin: !!row.show_cin,
         logoFileId: row.logo_file_id,
         teluguLabels: !!row.telugu_labels,
+        layout: JSON.parse(row.layout_json ?? "{}"),
         effectiveFrom: row.effective_from,
         version: row.version,
       }
-    : { ...printDefaults, version: 0, effectiveFrom: null };
+    : { ...printDefaults, layout: {}, version: 0, effectiveFrom: null };
 }
 export function printedHeader(company, settings) {
   const result = {
@@ -167,6 +169,8 @@ export function printService(deps, actor) {
     const p = { ...previous };
     for (const field of Object.keys(printDefaults))
       if (Object.hasOwn(body, field)) p[field] = body[field];
+    if (Object.hasOwn(body, "layout")) p.layout = readLayout(body.layout ?? {});
+    check(p.layout, 422, "Unknown layout choice");
     check(
       ["A4", "A3"].includes(p.paper) &&
         Number.isInteger(p.margins) &&
@@ -207,8 +211,8 @@ export function printService(deps, actor) {
       check(body.version === previous.version, 409, "Settings changed");
     const row = db
       .prepare(
-        `INSERT INTO core_print_settings(id,company_id,paper,margins,font,header_colour,footer_text,show_gstin,show_pan,show_cin,logo_file_id,telugu_labels,effective_from,created_at,created_by,updated_at,updated_by,version)
- VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *`,
+        `INSERT INTO core_print_settings(id,company_id,paper,margins,font,header_colour,footer_text,show_gstin,show_pan,show_cin,logo_file_id,telugu_labels,layout_json,effective_from,created_at,created_by,updated_at,updated_by,version)
+ VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *`,
       )
       .get(
         randomUUID(),
@@ -223,6 +227,7 @@ export function printService(deps, actor) {
         +p.showCin,
         p.logoFileId,
         +p.teluguLabels,
+        JSON.stringify(p.layout),
         body.effectiveFrom,
         at,
         userId,
