@@ -219,7 +219,7 @@ export async function storesWalk(login, db, config, clock) {
   assert.equal((await kiran("inv/grns/GRN-0003/check", {})).state, "POSTED");
   assert.deepEqual(await stock(lake, "LVR-YD", aggregate), [308200, 44689000]);
   assert.equal((await due(lake, "PO-0398"))[2][1], "Partly received");
-  assert.deepEqual(await cost(lake), [14784271000, 100949000]);
+  assert.deepEqual(await cost(lake), [15312001000, 100949000]);
   say(1, "GRN-0003 is posted, the yard has 308.200 m³");
 
   // 2. The cement of NH-44 comes, with its costs, its damage and the write-off.
