@@ -15,8 +15,10 @@ import {
   planEdit,
   planLineStates,
   planType,
+  plansPath,
   planView,
 } from "../../../shared/procurement.js";
+import { cardLink, cardScope, gateOfLines } from "./cards.js";
 import { askOpenIndents, askOpenOrders, gateOf } from "./gate.js";
 import {
   budgetInForce,
@@ -581,6 +583,16 @@ export function onePlan(deps, actor, id) {
 }
 export const planResolver = (deps) => ({
   chain: planType,
+  // Nothing is committed by a plan, so its card has no amount.
+  card(d) {
+    const g = cardScope(deps, d),
+      lines = linesOf(g, d.doc_id);
+    return {
+      items: lines.map((l) => nameOf(g, l)),
+      ...gateOfLines(lines),
+      link: cardLink(plansPath, d),
+    };
+  },
   withdrawReturned: true,
   canView: (a, id, projectId) =>
     store(deps, a).find("proc_purchase_plans", id)?.project_id === projectId &&

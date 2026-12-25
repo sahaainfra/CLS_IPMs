@@ -10,6 +10,7 @@ import {
   hireBases,
   orderFlag as flag,
   orderFormat,
+  ordersPath,
   orderStates,
   orderType,
   orderTypes,
@@ -25,6 +26,7 @@ import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { itemTaxCode, taxBook } from "../mdm/tax.js";
 import { atomic, instant, store, today } from "../updates/store.js";
+import { cardLink, cardScope, gateOfLines } from "./cards.js";
 import { askLine, askOrder, orderLines, releases } from "./gate.js";
 import {
   constraintFor,
@@ -99,6 +101,17 @@ function taxer(g, vendor, day) {
       };
     },
   };
+}
+// The GST of an offer that is not ordered yet. Null while no code is in force.
+export function offerGst(g, vendorId, code, taxable) {
+  const vendor = vendorOf(g, vendorId),
+    day = today(g.deps);
+  if (gstinOf(vendor) && !siteOf(g, day)) return null;
+  const { tax } = taxer(g, vendor, day),
+    rate = taxBook(g.s, g.projectId, day).current.get(code);
+  if (gstinOf(vendor) && (!rate || rate.closed)) return null;
+  const { cgst, sgst, igst } = tax(code, taxable);
+  return cgst + sgst + igst;
 }
 // The refusals that no approval can lift.
 function vendorReady(g, vendorId) {
@@ -1231,6 +1244,18 @@ const scopeOf = (deps, actor, d) => ({
 });
 export const orderResolver = (deps, route) => ({
   chain: route,
+  card(d) {
+    const g = cardScope(deps, d),
+      o = g.s.find("proc_orders", d.doc_id),
+      lines = orderLines(g, o.id);
+    return {
+      vendor: vendorOf(g, o.vendor_id).name,
+      amountPaise: o.amount_paise,
+      totalPaise: lines.reduce((n, l) => n + taxOf(l), o.amount_paise),
+      ...gateOfLines(lines),
+      link: cardLink(ordersPath, d),
+    };
+  },
   withdrawReturned: true,
   formatNo: (d) =>
     orderFormat[
@@ -1278,7 +1303,8 @@ export const orderResolver = (deps, route) => ({
   },
   // The budget may have changed since the last step.
   beforeAction(actor, d, task, action) {
-    if (action !== "approve") return;
+    // The maker is refused by the protocol itself.
+    if (action !== "approve" || d.submitted_by === actor.userId) return;
     mustPass(askOrder(scopeOf(deps, actor, d), d.doc_id));
   },
   resubmitAmount: (actor, d) =>

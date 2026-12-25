@@ -50,6 +50,7 @@ import { revisionPage } from "../../modules/revisions";
 import { words as revisionWords } from "../../modules/revisions/labels";
 import { translate } from "../../modules/workflow/labels";
 import { Approvals } from "../../modules/workflow/Approvals";
+import { cardLine } from "../../modules/proc/ApprovalCard";
 import { workflowPage } from "../../modules/workflow";
 import { hr } from "../../modules/hr";
 import { HrPage } from "../../modules/hr/HrPage";
@@ -286,7 +287,9 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     ? (dashboard?.work ?? []).map((item) => ({
         ...workRow(item),
         label: text(item.statusWord),
-        meta: text(item.detail),
+        meta: item.card
+          ? cardLine(item.card, actor.language)
+          : text(item.detail),
       }))
     : all.filter(
         (row) =>

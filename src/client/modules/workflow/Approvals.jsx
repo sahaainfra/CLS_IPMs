@@ -9,6 +9,7 @@ import { visitPath } from "../../../shared/serviceVisits";
 import { ApprovalProtocol } from "../../platform/workdesk";
 import { useWorkflow } from "../../platform/workdesk/ApprovalProtocol";
 import { workflowPage } from "./index";
+import { ApprovalCard, cardLine } from "../proc/ApprovalCard";
 import { translate, displayTime } from "./labels";
 export function Approvals({ route, language, go, items = null }) {
   const t = translate(language);
@@ -35,6 +36,15 @@ export function Approvals({ route, language, go, items = null }) {
           docType={route.q}
           docId={route.id}
           language={language}
+          summary={(card) => cardLine(card, language)}
+          card={(p) => (
+            <ApprovalCard
+              card={p.card}
+              docNo={p.docNo}
+              project={route.project}
+              language={language}
+            />
+          )}
         />
       </>
     );
@@ -126,6 +136,12 @@ function Inbox({ project, go, language, items, done }) {
               <small>
                 {d.module} · {t(d.status)} · {displayTime(d.since, language)}
               </small>
+              {d.card && (
+                <>
+                  <br />
+                  <small>{cardLine(d.card, language)}</small>
+                </>
+              )}
             </span>
             <span>
               {(d.amount / 100).toLocaleString("en-IN", {
