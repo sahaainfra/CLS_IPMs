@@ -1,15 +1,22 @@
 import "./close.js";
 import { replay } from "../../platform/http/idempotency.js";
-import { openingType, planType } from "../../../shared/procurement.js";
+import {
+  indentType,
+  openingType,
+  planType,
+} from "../../../shared/procurement.js";
 import { openingResolver } from "./openingOrders.js";
+import { indentFiles, indentResolver } from "./indents.js";
 import { planResolver } from "./plans.js";
 import { procRoutes } from "./routes.js";
 export const withProc = (deps) => ({
   ...deps,
+  fileResolvers: { ...deps.fileResolvers, proc_indents: indentFiles(deps) },
   workflowResolvers: {
     ...deps.workflowResolvers,
     [openingType]: openingResolver(deps),
     [planType]: planResolver(deps),
+    [indentType]: indentResolver(deps),
   },
 });
 export const proc = {

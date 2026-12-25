@@ -5,17 +5,26 @@ import {
   indentCreate,
   planEdit,
   planView,
+  indentView,
 } from "../../../shared/procurement.js";
 import { procHome } from "./home.js";
 import {
   addLine,
   changeLine,
   generatePlan,
-  indentFromLine,
   listPlans,
   onePlan,
   submitPlan,
 } from "./plans.js";
+import {
+  changeIndent,
+  createIndent,
+  listIndents,
+  oneIndent,
+  searchIndent,
+  splitIndent,
+  submitIndent,
+} from "./indents.js";
 import { importOpening, listOpening } from "./openingOrders.js";
 // Method, path, the right the service checks, and the answer. A POST that
 // saves gets the request key, so a repeated request saves once.
@@ -84,7 +93,53 @@ export const procRoutes = [
     "/proc/purchase-plans/:id/lines/:lineId/indent",
     indentCreate,
     (deps, { actor, params }, key) =>
-      indentFromLine(deps, actor, params.id, params.lineId, key),
+      createIndent(deps, actor, { planLineId: params.lineId }, key),
+    201,
+  ],
+  [
+    "get",
+    "/proc/indents",
+    indentView,
+    (deps, req) => listIndents(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/proc/indents",
+    indentCreate,
+    (deps, req, key) => createIndent(deps, req.actor, req.body, key),
+    201,
+  ],
+  [
+    "get",
+    "/proc/indents/search",
+    indentCreate,
+    (deps, req) => searchIndent(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/proc/indents/:id",
+    indentView,
+    (deps, req) => oneIndent(deps, req.actor, req.params.id),
+  ],
+  [
+    "patch",
+    "/proc/indents/:id",
+    indentCreate,
+    (deps, req) => changeIndent(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "post",
+    "/proc/indents/:id/submit",
+    indentCreate,
+    (deps, req, key) => submitIndent(deps, req.actor, req.params.id, key),
+    202,
+  ],
+  [
+    "post",
+    "/proc/indents/:id/split",
+    indentCreate,
+    (deps, req, key) =>
+      splitIndent(deps, req.actor, req.params.id, req.body, key),
     201,
   ],
 ];

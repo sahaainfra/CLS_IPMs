@@ -17,7 +17,7 @@ import {
   planType,
   planView,
 } from "../../../shared/procurement.js";
-import { gateOf } from "./gate.js";
+import { askOpenIndents, gateOf } from "./gate.js";
 import {
   budgetInForce,
   budgetLine,
@@ -35,7 +35,7 @@ const bought = [
   "TRANSPORT",
   "OTHER",
 ];
-const editable = ["DRAFT", "RETURNED"];
+export const editable = ["DRAFT", "RETURNED"];
 const of = (g, table, where = "", ...values) =>
   g.s.all(
     "SELECT * FROM " +
@@ -101,16 +101,41 @@ function ensureLeadDays(g) {
 }
 const orderDate = (needBy, days) =>
   days === null ? null : offset(needBy, -days);
-// The budget's answer for every line that has no approved indent and no
-// order. Lines of one plan share what the budget has left, in their order.
+// The lines asked for from this plan line, without those that were refused.
+const indentsOf = (g, planLineId) =>
+  g.s.all(
+    `SELECT l.*,i.reference FROM proc_indent_lines l JOIN proc_indents i ON i.id=l.indent_id
+     WHERE l.company_id=? AND l.plan_line_id=? AND l.deleted_at IS NULL AND i.deleted_at IS NULL AND i.state NOT IN ('REJECTED','WITHDRAWN')
+     ORDER BY i.reference`,
+    g.s.c,
+    planLineId,
+  );
+// The budget's answer for every line that has no order. Lines of one plan share what the budget has left, in their order.
 function assess(g, plan) {
   const { lines: budget } = budgetInForce(g),
     taken = new Map(),
     out = [];
   for (const line of linesOf(g, plan.id)) {
-    const indent = line.indent_id && g.s.find("proc_indents", line.indent_id);
-    if (line.order_id || ["APPROVED", "CLOSED"].includes(indent?.state))
+    if (line.order_id) continue;
+    // Once it is asked for, the line shows what its indents say.
+    const indents = line.indent_id ? indentsOf(g, line.id) : [];
+    if (indents.length) {
+      const stopped = indents.find((l) => l.gate_result === "Blocked"),
+        told = stopped ?? indents[0];
+      out.push({
+        line,
+        now: { id: told.budget_line_id, cost_code: told.cost_code },
+        answer: { result: told.gate_result, words: told.gate_words },
+        state: indents.some((l) => !l.item_id)
+          ? "WAITING_ITEM_CODE"
+          : !stopped
+            ? "INDENTED"
+            : stopped.budget_line_id
+              ? "BLOCKED"
+              : "NOT_IN_BUDGET",
+      });
       continue;
+    }
     const name = nameOf(g, line),
       now = inBudget(budget, line, name),
       item = now?.resource ?? name,
@@ -145,9 +170,7 @@ function assess(g, plan) {
       state: !answer
         ? "WAITING_ITEM_CODE"
         : !answer.blocked
-          ? line.indent_id
-            ? "INDENTED"
-            : "TO_INDENT"
+          ? "TO_INDENT"
           : answer.found
             ? "BLOCKED"
             : "NOT_IN_BUDGET",
@@ -169,9 +192,10 @@ function regate(g, plan) {
       g.s.save("proc_purchase_plan_lines", next, line);
   }
 }
-// After an approved budget revision or material plan, every plan that still
-// has something to order asks the budget again.
-function regateProject(g) {
+// After an approved budget revision or material plan, or a change of an indent,
+// everything that is not ordered yet asks the budget again.
+export function regateProject(g) {
+  askOpenIndents(g);
   for (const plan of of(
     g,
     "proc_purchase_plans",
@@ -182,6 +206,7 @@ function regateProject(g) {
 for (const name of [
   "core.revision.approved",
   "workflow.PLAN_MATERIAL.approved",
+  "workflow.PROC_INDENT.approved",
 ])
   on(name, (payload, actor, deps, instance) => {
     const projectId = instance?.project_id ?? payload.projectId;
@@ -407,55 +432,6 @@ export function submitPlan(deps, actor, id, key) {
   );
   return onePlan(deps, actor, plan.id);
 }
-// A draft indent with the line filled in. The rules of an indent are its own.
-export function indentFromLine(deps, actor, id, lineId, key) {
-  const { g, plan } = planScope(deps, actor, id, planView);
-  check(
-    can(actor, indentCreate, { projectId: g.projectId }),
-    403,
-    "Procurement access denied",
-  );
-  check(
-    ["SUBMITTED", "APPROVED"].includes(plan.state),
-    409,
-    "Submit the purchase plan first",
-  );
-  const line = planLine(g, plan, lineId);
-  check(!line.indent_id && !line.order_id, 409, "This line has an indent");
-  const rate =
-    (line.budget_line_id &&
-      budgetInForce(g).lines.find((l) => l.id === line.budget_line_id)
-        ?.rate_paise) ||
-    0;
-  const indent = g.s.save("proc_indents", {
-    project_id: g.projectId,
-    reference: nextNumber(g, "MR", key),
-    raised_by: g.s.me,
-    need_by: line.need_by,
-    purpose: line.description + " · " + plan.reference,
-    state: "DRAFT",
-  });
-  g.s.save("proc_indent_lines", {
-    project_id: g.projectId,
-    indent_id: indent,
-    plan_line_id: line.id,
-    wbs_code: line.wbs_code,
-    budget_line_id: line.budget_line_id,
-    item_id: line.item_id,
-    description: line.description,
-    cost_code: line.cost_code,
-    quantity_milli: line.quantity_milli,
-    unit: line.unit,
-    budget_rate_paise: rate,
-    amount_paise: Math.round((line.quantity_milli * rate) / 1000),
-    gate_result: line.gate_result,
-    gate_words: line.gate_words,
-  });
-  g.s.save("proc_purchase_plan_lines", { indent_id: indent }, line);
-  regate(g, plan);
-  const { reference } = g.s.find("proc_indents", indent);
-  return { id: indent, reference, planId: plan.id };
-}
 const summary = (g, plan) => {
   const lines = linesOf(g, plan.id),
     count = (...states) => lines.filter((l) => states.includes(l.state)).length;
@@ -557,10 +533,14 @@ export function onePlan(deps, actor, id) {
         gateWords: l.gate_words,
         state: l.state,
         label: planLineStates[l.state],
-        indentId: l.indent_id,
-        indent: reference("proc_indents", l.indent_id) || null,
+        indents: indentsOf(g, l.id).map((i) => ({
+          id: i.indent_id,
+          reference: i.reference,
+          quantityMilli: i.quantity_milli,
+        })),
         orderId: l.order_id,
         order: reference("proc_orders", l.order_id) || null,
+        // An indent that is stopped offers the revision on its own page.
         revision: stopped ? (answers.get(l.id)?.revision ?? null) : null,
       };
     }),
