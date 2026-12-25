@@ -1,8 +1,9 @@
-import {scheduleResolver} from "./schedules.js";
+import { scheduleResolver } from "./schedules.js";
 import { active } from "./access.js";
 import { revisionOwner } from "./revisions.js";
 import { changeResolver, closed, workPage } from "./pages.js";
 import { pageFor } from "../../../shared/mdmPages.js";
+import { approveListed } from "./items.js";
 import { store } from "../updates/store.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -67,6 +68,8 @@ export function withMdm(deps) {
           const s = store(deps, a),
             r = s.find("mdm_work", d.doc_id);
           if (closed(d.status)) s.finish(r.id);
+          if (d.status === "APPROVED" && r.kind === "request")
+            approveListed(deps, a, s, r);
           if (d.status === "APPROVED" && r.kind === "duplicate") {
             const pair = s.all(
               "SELECT * FROM mdm_items WHERE company_id=? AND project_id=? AND code IN (?,?) AND in_use=1 AND deleted_at IS NULL",

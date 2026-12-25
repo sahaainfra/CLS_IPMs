@@ -12,11 +12,22 @@ import {
   submitPlan,
 } from "../../src/server/modules/proc/plans.js";
 import {
+  changeIndent,
+  createIndent,
+  splitIndent,
+  submitIndent,
+} from "../../src/server/modules/proc/indents.js";
+import {
   approveVendor,
   vendorByCode,
 } from "../../src/server/modules/proc/vendors.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
-import { openingType, planType } from "../../src/shared/procurement.js";
+import {
+  indentType,
+  openingType,
+  planType,
+} from "../../src/shared/procurement.js";
+import { repository } from "../../src/server/modules/core/numbering/repository.js";
 // The approved vendor list: the categories each vendor supplies.
 const approved = {
   CEM: ["GCA", "KCD", "NCT"],
@@ -211,6 +222,125 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
           key + "-" + who,
         );
       }
+    }
+    if (!s.one("SELECT 1 FROM proc_indents WHERE company_id=? LIMIT 1", s.c)) {
+      const planLine = (plan, description) =>
+        s.one(
+          "SELECT l.id FROM proc_purchase_plan_lines l JOIN proc_purchase_plans p ON p.id=l.plan_id WHERE l.company_id=? AND p.reference=? AND l.description=?",
+          s.c,
+          plan,
+          description,
+        ).id;
+      // The numbers of the demo have gaps: other sites used them.
+      const number = (n) => {
+        const repo = repository(db, rajesh, new Date(at).toISOString()),
+          series = repo.series("MR"),
+          counter = repo.counter(series.id, "", "");
+        if (counter) repo.advanceCounter(counter, {}, n);
+        repo.advanceSeries(series, n);
+      };
+      const raise = (n, time, who, plan, item, ratePaise) => {
+        at = time;
+        number(n);
+        return createIndent(
+          deps,
+          person(who),
+          { planLineId: planLine(plan, item), ratePaise },
+          "demo-MR-" + n,
+        );
+      };
+      const decide = (indent, who, time, comment, action = "approve") => {
+        at = time;
+        const { taskId } = f.protocol(person(who), {
+          docType: indentType,
+          docId: indent.id,
+        });
+        f.transition(
+          person(who),
+          taskId,
+          "act",
+          { action, comment },
+          "demo-" + indent.reference + "-" + who + "-" + time,
+        );
+      };
+      const send = (indent, who, time) => {
+        at = time;
+        submitIndent(
+          deps,
+          person(who),
+          indent.id,
+          "demo-" + indent.reference + time,
+        );
+      };
+      const cement = raise(
+        198,
+        "2026-12-11T06:00:00Z",
+        "kiran.j",
+        "PPL-0005",
+        "Cement",
+      );
+      send(cement, "kiran.j", "2026-12-11T06:05:00Z");
+      decide(cement, "ramesh.p", "2026-12-12T04:30:00Z");
+      decide(cement, "lakshmi.v", "2026-12-12T06:00:00Z");
+      // One indent of 46.800 MT. The budget allows 22.000 MT of it now.
+      const steel = raise(
+        203,
+        "2026-12-12T05:00:00Z",
+        "kiran.j",
+        "PPL-0005",
+        tmt,
+      );
+      splitIndent(
+        deps,
+        person("kiran.j"),
+        steel.id,
+        { lineId: steel.lines[0].id, qtyNow: 22000 },
+        "demo-MR-204",
+      );
+      send(steel, "kiran.j", "2026-12-12T05:10:00Z");
+      raise(
+        205,
+        "2026-12-12T07:00:00Z",
+        "sunil.t",
+        "PPL-0005",
+        "APP waterproofing membrane 4 mm",
+        20800,
+      );
+      raise(
+        207,
+        "2026-12-12T08:00:00Z",
+        "gopal.k",
+        "PPL-0006",
+        "Elastomeric bearing 500 × 400",
+      );
+      const piers = raise(
+        210,
+        "2026-12-12T09:00:00Z",
+        "gopal.k",
+        "PPL-0006",
+        tmt,
+      );
+      send(piers, "gopal.k", "2026-12-12T09:05:00Z");
+      decide(piers, "venkat.s", "2026-12-12T11:00:00Z");
+      decide(
+        piers,
+        "lakshmi.v",
+        "2026-12-13T05:00:00Z",
+        "Split P7 and P8 by delivery date",
+        "return",
+      );
+      at = "2026-12-13T07:00:00Z";
+      changeIndent(deps, person("gopal.k"), piers.id, {
+        version: s.find("proc_indents", piers.id).version,
+        needBy: piers.needBy,
+        purpose: "Pier P7 by 5 Jan 2027 · Pier P8 by 12 Jan 2027",
+        lines: piers.lines,
+      });
+      send(piers, "gopal.k", "2026-12-13T07:05:00Z");
+      decide(piers, "venkat.s", "2026-12-13T10:00:00Z");
+      decide(piers, "lakshmi.v", "2026-12-14T06:00:00Z");
+      decide(steel, "ramesh.p", "2026-12-15T06:00:00Z");
+      decide(steel, "lakshmi.v", "2026-12-15T08:00:00Z");
     }
     return count() - before;
   });

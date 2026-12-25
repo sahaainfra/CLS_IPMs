@@ -9,6 +9,7 @@ import {
   issueNumber,
   itemPreview,
 } from "../core/numbering/service.js";
+import { emit, eventTypes } from "../../platform/events/index.js";
 import { check, valid } from "../eng/validators.js";
 import { fillGst } from "./tax.js";
 import { store, today } from "../updates/store.js";
@@ -434,6 +435,54 @@ export function requestItem(deps, a, b) {
     projectId: p,
   };
 }
+eventTypes.define("mdm.item.approved", {
+  module: "mdm",
+  fields: ["projectId", "requestId", "itemId", "code", "name"],
+});
+const itemApproved = (deps, a, r, itemId) =>
+  emit(deps, a, "mdm.item.approved", {
+    projectId: r.project_id,
+    requestId: r.id,
+    itemId,
+    code: r.code,
+    name: r.name,
+  });
+// A request of the item register has a name and a reserved code. Its category
+// gives the rest. The tax fields stay open, so the item is listed as one
+// without tax data.
+export function approveListed(deps, a, s, r) {
+  const { details } =
+    s.one(
+      "SELECT details FROM mdm_catalog WHERE company_id=? AND project_id=? AND page='categories' AND state='APPROVED' AND deleted_at IS NULL AND code=?",
+      s.c,
+      r.project_id,
+      r.code.split("-")[0],
+    ) ?? {};
+  check(details, 409, "Item category unavailable");
+  check(
+    !s.one(
+      "SELECT id FROM mdm_items WHERE company_id=? AND code=?",
+      s.c,
+      r.code,
+    ),
+    409,
+    "Item code in use",
+  );
+  const { category: group, unit } = JSON.parse(details),
+    name = requestName(r.title);
+  const item = s.save("mdm_items", {
+    project_id: r.project_id,
+    name,
+    code: r.code,
+    in_use: 1,
+  });
+  s.save("mdm_item_profiles", { category: group, unit }, null, item);
+  itemApproved(deps, a, { ...r, name }, item);
+}
+export function requestName(title) {
+  const name = title.replace(/^New item: /, "");
+  return name[0].toUpperCase() + name.slice(1);
+}
 export function approveRequest(deps, a, s, r, spec, f, decision) {
   const cat = category(s, r.project_id, spec.category_id, false);
   const code = issueNumber(deps.db, {
@@ -464,6 +513,7 @@ export function approveRequest(deps, a, s, r, spec, f, decision) {
   );
   s.save("mdm_item_specs", { item_id: item }, spec);
   itemBaseline(deps, a, item, decision);
+  itemApproved(deps, a, { ...r, code, name: f.name }, item);
   return code;
 }
 export function describeItem(s, id, live) {

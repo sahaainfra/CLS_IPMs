@@ -1,8 +1,11 @@
+import { asideIndents } from "./helpers/asideIndents.js";
 import { login, db, actor, deps } from "./helpers/catchup.js";
 import { emit } from "../src/server/platform/events/index.js";
 import { level, waitingLine } from "../src/client/modules/bud/ledgerValues.js";
 import test from "node:test";
 import assert from "node:assert/strict";
+// MR-0203 takes all that is left of the line this test uses.
+asideIndents(db);
 test("Cost events consume commitments once and alert the manager", async () => {
   assert.deepEqual(
     [7999, 8000, 9000, 10000].map((n) => level(n, 10000)),

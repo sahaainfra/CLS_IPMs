@@ -12,8 +12,8 @@ test("Gate enforces the approved revision, quantities and no-budget rule", async
       ...extra,
     });
   const tmt = await ask("PO", "LVR-A.04.002", 153780000);
-  // The line less the order placed before the ERP (OPN-0001).
-  assert.equal(tmt.balance, 14327300000 - 14180010000);
+  // The line less the order placed before the ERP (OPN-0001) and MR-0203.
+  assert.equal(tmt.balance, 14327300000 - 14180010000 - 147290000);
   assert.equal(tmt.waiting.name, "Mahesh R");
   assert.equal(tmt.blocked, true);
   assert.equal(
@@ -46,7 +46,8 @@ test("Gate enforces the approved revision, quantities and no-budget rule", async
     (await ask("PO", "LVR-A.03.004", 12000000000)).decision,
     "Blocked",
   );
-  assert.equal((await get("bud/ledger?projectId=LVR-A")).checks.length, 7);
+  // Two of the nine checks are the approvals of MR-0198 and MR-0203.
+  assert.equal((await get("bud/ledger?projectId=LVR-A")).checks.length, 9);
   db.exec(
     "UPDATE bud_documents SET state='SUPERSEDED' WHERE kind='BUDGET' AND project_id='LVR-A' AND state='APPROVED'",
   );

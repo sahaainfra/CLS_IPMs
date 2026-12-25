@@ -24,8 +24,8 @@ everySize(
       rows = h.locator(".workRow"),
       detail = h.locator(".detail:visible");
     await expect(tiles).toHaveText([
-      "0",
-      "0",
+      "3",
+      "2",
       "0",
       "0",
       "₹0.00",
@@ -35,10 +35,10 @@ everySize(
       /^\d+$/,
     ]);
     await expect(chips).toHaveText([
-      "All 2",
-      "Blocked 0",
+      "All 5",
+      "Blocked 2",
       "Waiting with me 0",
-      "Waiting 1",
+      "Waiting 2",
       "Sent back 0",
       "Late 1",
     ]);
@@ -46,7 +46,7 @@ everySize(
     await review(page, w, "", root);
     await shot("home");
     await chips.nth(1).click();
-    await expect(rows).toHaveCount(0);
+    await expect(rows).toHaveCount(2);
     await chips.nth(5).click();
     await expect(rows).toHaveCount(1);
     await expect(rows).toContainText("OPN-0002");
@@ -60,7 +60,7 @@ everySize(
     await projectSession(page, "ramesh.p");
     await page.goto("/#/proc?project=LVR-A");
     await expect(h.locator("[data-budget-compare=proc]")).toContainText(
-      "₹14,18,00,100.00",
+      "₹14,77,53,000.00",
     );
     await inTelugu(page);
     await page.reload();
@@ -74,7 +74,7 @@ everySize(
     await projectSession(page, "kiran.j");
     await page.goto("/#/proc?project=LVR-A");
     await page.reload();
-    await expect(tiles).toHaveText(["0", "0"]);
+    await expect(tiles).toHaveText(["1", "1"]);
     await projectSession(page, "raju.k");
     await page.goto("/#/proc?project=LVR-A");
     await page.reload();

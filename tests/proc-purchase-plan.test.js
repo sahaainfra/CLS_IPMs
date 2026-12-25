@@ -1,10 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { asideIndents } from "./helpers/asideIndents.js";
 import { login, db, actor } from "./helpers/catchup.js";
 import { withBudget } from "../src/server/modules/bud/service.js";
 import { withPlan } from "../src/server/modules/plan/service.js";
 import { withProc } from "../src/server/modules/proc/index.js";
-import { listPlans, onePlan } from "../src/server/modules/proc/plans.js";
+import {
+  listPlans,
+  onePlan,
+  regateProject,
+} from "../src/server/modules/proc/plans.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { store } from "../src/server/modules/updates/store.js";
 const clock = () => Date.parse("2026-12-18T06:00Z");
@@ -44,7 +49,35 @@ function materialPlan(projectId, month, code, quantity_milli) {
     gate_detail: "{}",
   });
 }
-test("the two demo plans have order-by dates and gate words", () => {
+test("the demo plans show what their indents say", () => {
+  const states = (reference) =>
+    plan("rajesh.b", reference).lines.map((l) => [
+      l.label,
+      l.indents.map((i) => i.reference).join(),
+    ]);
+  assert.deepEqual(states("PPL-0005"), [
+    ["Indented", "MR-0198"],
+    ["Blocked", "MR-0203,MR-0204"],
+    ["To indent", ""],
+    ["To indent", ""],
+    ["Not in budget", "MR-0205"],
+  ]);
+  assert.deepEqual(states("PPL-0006"), [
+    ["Indented", "MR-0210"],
+    ["To indent", ""],
+    ["Waiting for item code", "MR-0207"],
+    ["To indent", ""],
+  ]);
+  const membrane = plan("sravani.t", "PPL-0005").lines[4];
+  assert.equal(membrane.revision.reasonType, "NEW_ITEM");
+  assert.ok(membrane.revision.canAmend);
+});
+test("before any indent the demo plans have order-by dates and gate words", () => {
+  asideIndents(db);
+  for (const projectId of [lake, bridge]) {
+    const a = actor("rajesh.b");
+    regateProject({ deps, actor: a, s: store(deps, a), projectId });
+  }
   const a = plan("rajesh.b", "PPL-0005");
   assert.equal(a.label, "Approved");
   assert.deepEqual(short(a), [
@@ -172,7 +205,10 @@ test("a line becomes one draft indent", async () => {
   const made = await buyer(path, "POST", {}, 201);
   assert.match(made.reference, /^MR-\d{4}$/);
   const line = plan("anand.k", "PPL-0006").lines[0];
-  assert.deepEqual([line.label, line.indent], ["Indented", made.reference]);
+  assert.deepEqual(
+    [line.label, line.indents[0].reference],
+    ["Indented", made.reference],
+  );
   const saved = db
     .prepare("SELECT * FROM proc_indent_lines WHERE indent_id=?")
     .get(made.id);

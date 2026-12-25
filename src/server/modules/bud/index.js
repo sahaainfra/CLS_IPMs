@@ -363,7 +363,23 @@ export const bud = {
             data: quantitiesOf(deps, actor, query.projectId),
           });
         const scope = method === "get" ? query.projectId : b.projectId;
-        let g = { ...budgetScope(deps, actor, scope, right), right };
+        // Who raises an indent asks the budget for it, and for nothing else.
+        const asks =
+          path === "/bud/check" &&
+          b.stage === "PR" &&
+          can(actor, "proc.indent.create", { projectId: scope });
+        let g = {
+          ...(asks
+            ? {
+                deps,
+                actor,
+                s: store(deps, actor),
+                projectId: scope,
+                projects: [{ code: scope }],
+              }
+            : budgetScope(deps, actor, scope, right)),
+          right,
+        };
         if (params.key)
           return res.json({
             data: budgetReport(deps, actor, params.key, query),

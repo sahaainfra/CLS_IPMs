@@ -1,3 +1,4 @@
+import { cash } from "./rupees.js";
 // Names shared by the procurement server, its pages and the menu.
 export const openingPath = "/proc/opening-orders",
   openingType = "PROC_OPENING",
@@ -63,3 +64,38 @@ export const leadDefaults = {
   HIR: 7,
   SRV: 7,
 };
+
+// Indents: what a site asks for. The key is what the list shows and filters.
+export const indentType = "PROC_INDENT",
+  indentView = "proc.indent.view",
+  waitsForCode = "Waiting for the item code";
+export const indentStates = {
+  DRAFT: "Draft",
+  BLOCKED: "Blocked",
+  ITEM_CODE: "Waiting for item code",
+  SUBMITTED: "Waiting",
+  RETURNED: "Sent back",
+  APPROVED: "Approved",
+  ORDERED: "Ordered",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+};
+// The budget's answer to `POST /bud/check` in one line of words. `before` is
+// what earlier lines of the same document take from the same budget line.
+export function gateWords(
+  answer,
+  { item, unit },
+  { milli = 0, paise = 0 } = {},
+) {
+  if (!answer.reference) return answer.result;
+  const rev = answer.reference.split(" · ").at(-1);
+  if (!answer.found) return `${answer.result} · ${item} is not in ${rev}`;
+  if (answer.waiting)
+    return `Waiting for a revision · Allowed once ${answer.waiting.reference.split(" · ").at(-1)} is approved (waiting with ${answer.waiting.name})`;
+  if (answer.result === "Within budget") return `${answer.result} · ${rev}`;
+  const left =
+    answer.reasonType === "QUANTITY_CHANGE"
+      ? ((answer.quantityLeft - milli) / 1000).toFixed(3) + " " + unit
+      : cash(answer.balance - paise);
+  return `${answer.result} · ${left} left in ${rev}`;
+}
