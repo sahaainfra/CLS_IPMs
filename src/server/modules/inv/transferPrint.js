@@ -10,7 +10,7 @@ import {
 import { check } from "../eng/validators.js";
 import { longDay, longTime, paper } from "../proc/print.js";
 import { today } from "../updates/store.js";
-import { approvalsOf } from "./protocolPrint.js";
+import { approvalsOf, makerOf } from "./protocolPrint.js";
 import { onePass, passScope } from "./gatePasses.js";
 import { quantity } from "./service.js";
 import { transferLines } from "./transferCost.js";
@@ -130,7 +130,11 @@ export async function printPass(deps, actor, id, q) {
     reportKey: "inv-gate-pass",
     filters: { gatePassId: row.id },
     ...(d.sent
-      ? { docType: gatepassType, docId: row.id }
+      ? {
+          docType: gatepassType,
+          docId: row.id,
+          maker: makerOf(g, gatepassType, row.id),
+        }
       : {
           issued: ["OUT", "CLOSED"].includes(row.state),
           issueType: gatepassType,

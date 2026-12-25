@@ -3,6 +3,13 @@ import { longDay, longTime } from "../proc/print.js";
 import { protocolOf } from "./issueRead.js";
 // The protocol of a paper in print: who made it, who checked it and who
 // approved it, with designation and date.
+export function makerOf(g, docType, id) {
+  const { name, designation, at } = workflow(g.deps).protocol(g.actor, {
+    docType,
+    docId: id,
+  }).generatedBy;
+  return { name, designation, at: longTime(at) };
+}
 const said = { CHECK: "Checked by", APPROVE: "Approved by" };
 export function approvalsOf(g, types, id) {
   const flow = workflow(g.deps),

@@ -30,6 +30,8 @@ export async function paper(
     accepts,
     // Boxes of a paper whose people are known without an approval chain.
     people,
+    // Who made the paper, where that is not the person who prints it.
+    maker,
     data,
     ...rest
   },
@@ -55,6 +57,7 @@ export async function paper(
     at: readable(s.at),
     state: s.name ? "signed" : signed.approved ? "none" : "waiting",
   }));
+  if (maker) Object.assign(boxes[0], maker);
   const signing = outside
     ? { boxes }
     : await signatures(g.deps, g.actor).sign(boxes, { docType, docId });

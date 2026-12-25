@@ -25,7 +25,7 @@ import { invNeeds } from "../src/server/modules/inv/home.js";
 import { myStoresDay } from "../src/server/modules/inv/myDay.js";
 import { post } from "../src/server/modules/inv/posting.js";
 import { limitsOf } from "../src/server/modules/inv/protocol.js";
-import { approvalsOf } from "../src/server/modules/inv/protocolPrint.js";
+import { approvalsOf, makerOf } from "../src/server/modules/inv/protocolPrint.js";
 import { allocate } from "../src/server/modules/inv/requisitions.js";
 import { stepsOfChain } from "../src/server/modules/inv/transferRead.js";
 import { dispatchTransfer } from "../src/server/modules/inv/transfers.js";
@@ -507,6 +507,12 @@ test("a paper ends with its protocol in print", () =>
       "Not final",
       "Stock and cost do not change until Lakshmi V approves",
     ]);
+    // The person who prints it is not its maker.
+    assert.deepEqual(makerOf(g, adjust, adj()), {
+      name: "Naresh P",
+      designation: "Storekeeper",
+      at: "18 Dec 2026, 7:00 am",
+    });
     decide(now, "ramesh.p", adjust, adj());
     decide(now, "lakshmi.v", adjust, adj());
     assert.deepEqual(

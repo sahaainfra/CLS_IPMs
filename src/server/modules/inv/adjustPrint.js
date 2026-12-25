@@ -4,7 +4,7 @@ import { check } from "../eng/validators.js";
 import { longDay, longTime, paper } from "../proc/print.js";
 import { store } from "../updates/store.js";
 import { oneAdjustment } from "./adjustments.js";
-import { approvalsOf } from "./protocolPrint.js";
+import { approvalsOf, makerOf } from "./protocolPrint.js";
 import { quantity } from "./service.js";
 // The stock adjustment on paper. Its value is on it for the people who may see
 // values.
@@ -23,6 +23,7 @@ export async function printAdjustment(deps, actor, id, q) {
     filters: { adjustmentId: a.id },
     docType: adjustType,
     docId: a.id,
+    maker: makerOf(g, adjustType, a.id),
     data: {
       approvals: approvalsOf(g, [adjustType], a.id),
       number: a.reference,
@@ -65,7 +66,7 @@ export async function printAdjustment(deps, actor, id, q) {
         { k: "book", label: "Book", type: "qty" },
         { k: "counted", label: "Counted", type: "qty" },
         { k: "difference", label: "Difference", nowrap: true },
-        ...(a.values ? [{ k: "value", label: "Loss ₹", type: "money" }] : []),
+        ...(a.values ? [{ k: "loss", label: "Loss ₹", type: "money" }] : []),
       ],
       lines: a.lines.map((l, i) => ({
         no: i + 1,
@@ -83,10 +84,10 @@ export async function printAdjustment(deps, actor, id, q) {
         difference:
           (l.differenceMilli < 0 ? "−" : "+") +
           quantity(Math.abs(l.differenceMilli)),
-        value: l.valuePaise,
+        loss: l.valuePaise,
       })),
       ...(a.values && a.lines.every((l) => l.valuePaise >= 0)
-        ? { sum: "value", sumLabel: "Loss at cost ₹" }
+        ? { sum: "loss", sumLabel: "Loss at cost ₹" }
         : {}),
       after: a.reason ? [{ title: "REASON", text: a.reason }] : [],
     },
