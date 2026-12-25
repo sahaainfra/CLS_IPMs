@@ -113,7 +113,7 @@ test("the preview agrees in total and keeps overheads clean", async () => {
   assert.equal(add("afterPaise"), d.totalPaise);
   assert.deepEqual(
     [d.counts.lines, d.counts.change, d.counts.keep, d.counts.noCode],
-    [14, 5, 7, 2],
+    [16, 5, 9, 2],
   );
   for (const l of d.lines)
     if (["OTHER", "CONTINGENCY", "RESERVE"].includes(l.type))
@@ -172,10 +172,10 @@ test("apply makes one draft, moves the lines and no money", () => {
       "": 2,
       "LAB-SKL": 1,
       "MAT-CEM": 1,
-      "MAT-OTH": 3,
+      "MAT-OTH": 4,
       "MAT-RMC": 3,
       "MAT-STL": 1,
-      "PLT-HIRE": 1,
+      "PLT-HIRE": 2,
       "SOH-EST": 1,
       "SUB-CIV": 1,
     });

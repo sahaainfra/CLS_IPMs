@@ -483,6 +483,47 @@ export function material(g, q, write = false) {
     );
   return { id };
 }
+// The approved material plan of a month, with the first day each material is
+// needed in it.
+export function approvedMaterials(g, month) {
+  const plan = rows(g, "material_plans")
+    .filter((p) => p.month === month && p.state === "APPROVED")
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
+  if (!plan) return null;
+  const tasks = new Map(
+      rows(g, "activities")
+        .filter((a) => a.schedule_id === plan.schedule_id)
+        .map((a) => [a.id, a]),
+    ),
+    needs = rows(g, "resources").filter(
+      (r) => r.kind === "Material" && tasks.has(r.activity_id),
+    );
+  return {
+    id: plan.id,
+    reference: plan.reference,
+    lines: rows(g, "material_lines")
+      .filter((l) => l.plan_id === plan.id)
+      .map((l) => {
+        const days = needs
+          .filter(
+            (r) =>
+              r.item === l.item &&
+              tasks.get(r.activity_id).wbs_code === l.wbs_code,
+          )
+          .map((r) => tasks.get(r.activity_id))
+          .filter((a) => a.finish >= month && a.starts.slice(0, 7) <= month)
+          .map((a) => (a.starts < month ? month + "-01" : a.starts))
+          .sort();
+        return {
+          wbsCode: l.wbs_code,
+          item: l.item,
+          quantityMilli: l.quantity_milli,
+          unit: l.unit,
+          needBy: days[0] ?? month + "-01",
+        };
+      }),
+  };
+}
 export function materialResolver(deps) {
   function canView(a, id, p) {
     return (

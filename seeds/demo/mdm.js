@@ -269,7 +269,7 @@ export function seedMdmRows(db, config) {
               3501: "Tower crane",
               3502: "Site equipment",
               3503: "Concrete pump",
-              3504: "Hoist",3505:"Transit mixer",3506:"Diesel generator",
+              126: "APP waterproofing membrane 4 mm",3504: "Hoist",3505:"Transit mixer",3506:"Diesel generator",
             }
           : {
               2001: "Excavator",

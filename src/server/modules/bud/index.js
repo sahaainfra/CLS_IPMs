@@ -1,5 +1,12 @@
 import { budgetReport } from "./reports.js";
-import { ledger, availability, gate, controls, acknowledge } from "./ledger.js";
+import {
+  ledger,
+  availability,
+  materialQuantities,
+  gate,
+  controls,
+  acknowledge,
+} from "./ledger.js";
 import { history, changeRates } from "./revisions.js";
 import { permitted } from "../proj/commercial.js";
 import {
@@ -17,6 +24,8 @@ import { list, flag } from "../proj/commercial.js";
 import "./close.js";
 import { replay } from "../../platform/http/idempotency.js";
 import { check, valid } from "../eng/validators.js";
+import { can } from "../../platform/authz/index.js";
+import { store } from "../updates/store.js";
 import { budgetHome } from "./home.js";
 import {
   budgetScope,
@@ -45,6 +54,8 @@ const permissions = {
 };
 export const budgetRoutes = [
   ["get", "/bud/reports/:key", view],
+  // Who plans purchases reads the quantities without opening the budget.
+  ["get", "/bud/material-quantities", "proc.plan.view"],
   ["get", "/bud/availability", "bud.check.use"],
   ["post", "/bud/check", "bud.check.use"],
   ["get", "/bud/cost-control", "bud.check.view"],
@@ -309,6 +320,22 @@ function read(g, path, id, query) {
     ),
   };
 }
+function quantitiesOf(deps, actor, projectId) {
+  const s = store(deps, actor),
+    g = { deps, actor, s, projectId };
+  check(
+    ["ff.bud.p1201", "ff.bud.p1203"].every((key) => flag(g, key)),
+    404,
+    "Budget feature disabled",
+  );
+  check(valid(projectId) && projectId !== "all", 422, "Choose project");
+  check(
+    ["proc.plan.view", view].some((right) => can(actor, right, { projectId })),
+    403,
+    "Budget access denied",
+  );
+  return { projectId, ...materialQuantities(g) };
+}
 export const bud = {
   code: "bud",
   routePrefix: "/bud",
@@ -331,6 +358,10 @@ export const bud = {
           b = req.body || {};
         if (path === "/bud/home")
           return res.json({ data: budgetHome(deps, actor, query.projectId) });
+        if (path === "/bud/material-quantities")
+          return res.json({
+            data: quantitiesOf(deps, actor, query.projectId),
+          });
         const scope = method === "get" ? query.projectId : b.projectId;
         let g = { ...budgetScope(deps, actor, scope, right), right };
         if (params.key)

@@ -31,19 +31,18 @@ everySize(
       "₹0.00",
       "0",
       "1",
-      "0",
+      // How many lines are due to be ordered depends on the day of the run.
+      /^\d+$/,
     ]);
     await expect(chips).toHaveText([
-      "All 1",
+      "All 2",
       "Blocked 0",
       "Waiting with me 0",
-      "Waiting 0",
+      "Waiting 1",
       "Sent back 0",
       "Late 1",
     ]);
-    await expect(h.locator(".setupChart")).toContainText(
-      "No approved orders or plans in these months",
-    );
+    await expect(h.locator(".setupChart .metric")).toHaveCount(9);
     await review(page, w, "", root);
     await shot("home");
     await chips.nth(1).click();

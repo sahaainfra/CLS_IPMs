@@ -41,7 +41,7 @@ everySize(
         fullPage: true,
       });
     await reviewProjects(page, w, "128-charts", "12-bud");
-    await expect(rows).toHaveCount(7);
+    await expect(rows).toHaveCount(6);
     await chips.nth(2).click();
     await expect(rows).toHaveCount(2);
     await chips.nth(1).click();

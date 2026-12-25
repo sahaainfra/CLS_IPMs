@@ -51,7 +51,7 @@ everySize(
         .getByRole("dialog")
         .getByRole("button", { name: "Close" })
         .click();
-    await expect(rows).toHaveCount(13);
+    await expect(rows).toHaveCount(16);
     if (await make.isVisible()) await make.click();
     await expect(m.locator(".finDraft")).toContainText(
       "Total and margin unchanged",

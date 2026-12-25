@@ -135,7 +135,7 @@ function projectData(g) {
       ? read(
           g,
           `SELECT l.id FROM proc_purchase_plan_lines l JOIN proc_purchase_plans p ON p.id=l.plan_id
-           WHERE l.company_id=? AND l.project_id=? AND l.deleted_at IS NULL AND p.deleted_at IS NULL AND p.state='APPROVED'
+           WHERE l.company_id=? AND l.project_id=? AND l.deleted_at IS NULL AND p.deleted_at IS NULL AND p.state IN ('SUBMITTED','APPROVED')
            AND l.indent_id IS NULL AND l.order_id IS NULL AND l.order_by<=?`,
           offset(day, 7),
         ).length
@@ -407,7 +407,7 @@ export function procHome(deps, actor, projectId = "all", launch = false) {
               "orderBy",
               "proc.plan.view",
               "Order now",
-              "Approved purchase plan lines without an indent, to order in the next 7 days",
+              "Purchase plan lines without an indent, to order in the next 7 days",
               "All",
               (x) => x.orderBy,
             ),

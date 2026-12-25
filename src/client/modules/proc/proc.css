@@ -38,3 +38,47 @@
     min-width: 0;
   }
 }
+.procLines tbody th {
+  font-weight: 600;
+}
+.procLines small {
+  color: var(--muted);
+  display: block;
+  font-weight: 400;
+}
+.procLines td .status {
+  white-space: nowrap;
+}
+.procLate {
+  color: var(--error);
+}
+.procCards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.procCards li {
+  border-top: 1px solid var(--edge);
+  display: grid;
+  gap: 2px;
+  padding: var(--panel-inset);
+}
+.procCards li:first-child {
+  border-top: 0;
+}
+.procCards li > div {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  justify-content: space-between;
+}
+.procCards small {
+  color: var(--muted);
+}
+.procDate {
+  white-space: nowrap;
+}
+.procPage td > button {
+  white-space: nowrap;
+}

@@ -11,6 +11,8 @@ const clock = () => Date.parse("2026-12-18T06:00Z");
 const deps = withBudget(
   withProc({ db, clock, config: { mode: "test", demo: true } }),
 );
+// The plans of the demo have their own test. Here every row is a fixture.
+db.exec("UPDATE proc_purchase_plans SET deleted_at='2026-12-18'");
 const lake = "LVR-A",
   bridge = "NH44-B";
 const of = (who, project = "all") => procHome(deps, actor(who), project);
@@ -115,7 +117,7 @@ function fixtures() {
   });
   const plan_id = s.save("proc_purchase_plans", {
     project_id: lake,
-    reference: "PPL-0005",
+    reference: "PPL-0009",
     month: "2027-01",
     state: "APPROVED",
   });

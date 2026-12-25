@@ -11,7 +11,7 @@ import {
 } from "./service.js";
 import { financials, sharesOf, views } from "./views.js";
 import { compare } from "./changes.js";
-import { ledger, controls } from "./ledger.js";
+import { ledger, controls, materialHeads } from "./ledger.js";
 import { cashInput, phasing } from "./phasing.js";
 import { cashFlow } from "../../../client/modules/bud/cashFlow.js";
 import { waitingLine } from "../../../client/modules/bud/ledgerValues.js";
@@ -161,7 +161,7 @@ export function budgetReport(deps, actor, key, q = {}, extension) {
     } else if (["lines", "materials", "labour", "subcontract"].includes(key)) {
       for (const l of m.lines) {
         const filter = {
-          materials: ["MATERIAL", "PLANT_CONCRETE"],
+          materials: materialHeads,
           labour: ["LABOUR", "EQUIPMENT", "TRANSPORT"],
           subcontract: ["SUBCONTRACT"],
         }[key];

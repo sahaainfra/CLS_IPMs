@@ -41,11 +41,7 @@ function costCodes(g) {
     codes = new Map();
   for (const line of all.values())
     if (line.budget_id === budget)
-      for (
-        let l = line;
-        l && !codes.has(l.id);
-        l = all.get(l.source_line_id)
-      )
+      for (let l = line; l && !codes.has(l.id); l = all.get(l.source_line_id))
         codes.set(l.id, line.cost_code);
   return codes;
 }
@@ -260,6 +256,39 @@ export function ledger(g, q = {}) {
         : {}),
     };
   });
+}
+// The budget heads that are bought by quantity.
+export const materialHeads = ["MATERIAL", "PLANT_CONCRETE"];
+// What the budget in force has, has ordered and has left of every material.
+export function materialQuantities(g) {
+  const d = current(g),
+    used = d ? entries(g) : [];
+  return {
+    reference: ref(d),
+    revision: d?.revision ?? null,
+    rows: (d ? effective(g, d) : [])
+      .filter((l) => materialHeads.includes(l.category))
+      .map((l) => {
+        const f = figures(
+          [l],
+          used.filter((r) =>
+            matches(r, { wbsCode: l.wbs_code, item: l.resource }),
+          ),
+        );
+        return {
+          id: l.id,
+          wbsCode: l.wbs_code,
+          item: l.resource,
+          itemId: l.item_id,
+          costCode: l.cost_code,
+          unit: l.unit,
+          budgetMilli: l.quantity_milli,
+          committedMilli: l.quantity_milli - f.quantityLeft,
+          leftMilli: f.quantityLeft,
+          ratePaise: l.rate_paise,
+        };
+      }),
+  };
 }
 export function availability(g, q) {
   const wbsCode = q.wbsCode || q.wbsId,
@@ -522,17 +551,18 @@ for (const [name, stage] of Object.entries(events)) {
       quantityMilli,
       item: p.item,
     };
-    const a = commitment && !placed
-      ? gate(
-          g,
-          {
-            ...query,
-            amountPaise: p.consumes ? 0 : amountPaise,
-            quantityMilli: p.consumes ? 0 : quantityMilli,
-          },
-          !!p.consumes,
-        )
-      : availability(g, query);
+    const a =
+      commitment && !placed
+        ? gate(
+            g,
+            {
+              ...query,
+              amountPaise: p.consumes ? 0 : amountPaise,
+              quantityMilli: p.consumes ? 0 : quantityMilli,
+            },
+            !!p.consumes,
+          )
+        : availability(g, query);
     check(!a.blocked, 409, "Budget gate blocked this commitment");
     s.save("bud_cost_entries", {
       project_id: projectId,
