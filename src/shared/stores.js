@@ -270,6 +270,11 @@ export const transferChips = [
   "Received",
   "Damaged or short to settle",
 ];
+export const transferTabs = {
+  in: "Incoming",
+  out: "Outgoing",
+  passes: "Gate passes",
+};
 export const transferCosts = {
   FREIGHT: "Freight",
   LOADING: "Loading",

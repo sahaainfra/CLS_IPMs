@@ -55,6 +55,27 @@ const patterns = [
   [/^Another item: the order is for (.+)$/, "వేరే వస్తువు: ఆర్డర్ $1 కోసం"],
   [/^Another supplier: the order is with (.+)$/, "వేరే సరఫరాదారు: ఆర్డర్ $1తో"],
   [/^Another unit: the order is in (.+)$/, "వేరే యూనిట్: ఆర్డర్ $1లో"],
+  [
+    /^(.+): good, damaged and short together must be (.+)$/,
+    "$1: మంచిది, పాడైనది, తగ్గినది కలిపి $2 ఉండాలి",
+  ],
+  [/^(.+): say what is damaged or short$/, "$1: ఏది పాడైందో, తగ్గిందో చెప్పండి"],
+  [/^Not more than (.+) is approved$/, "$1 కంటే ఎక్కువ ఆమోదం లేదు"],
+  [
+    /^Enter the e-way bill number: the value is (.+) or more$/,
+    "ఈ-వే బిల్లు నంబర్ రాయండి: విలువ $1 లేదా ఎక్కువ",
+  ],
+  [
+    /^(.+) is not an approved (?:service|hire) order of (.+)$/,
+    "$1 $2లో ఆమోదించిన ఆర్డర్ కాదు",
+  ],
+  [
+    /^Finance has not set the GST registration of (.+)$/,
+    "$1 GST రిజిస్ట్రేషన్‌ను ఫైనాన్స్ పెట్టలేదు",
+  ],
+  [/^(.+) has no GST rate in force$/, "$1కు అమలులో GST రేటు లేదు"],
+  [/^(.+): only (.+) is out$/, "$1: $2 మాత్రమే బయట ఉంది"],
+  [/^(.+): only (.+) is free$/, "$1: $2 మాత్రమే ఖాళీగా ఉంది"],
 ];
 export const storesText = (lang) => {
   const common = procText(lang);

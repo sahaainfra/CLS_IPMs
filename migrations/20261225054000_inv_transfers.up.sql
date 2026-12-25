@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS inv_transfer_costs (
  FOREIGN KEY(company_id,project_id) REFERENCES proj_projects(company_id,code)
 );
 CREATE INDEX IF NOT EXISTS inv_transfer_costs_company_id_project_id_idx ON inv_transfer_costs(company_id,project_id);
+CREATE INDEX IF NOT EXISTS inv_transfer_costs_project_id_idx ON inv_transfer_costs(project_id);
 CREATE INDEX IF NOT EXISTS inv_transfer_costs_transfer_id_idx ON inv_transfer_costs(transfer_id);
 CREATE INDEX IF NOT EXISTS inv_transfer_costs_order_line_id_idx ON inv_transfer_costs(order_line_id);
 -- The line of a transfer whose loss an adjustment writes off.
