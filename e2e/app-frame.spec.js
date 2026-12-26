@@ -51,7 +51,7 @@ const password = parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD;
 everySize("Server navigation", async (page, w) => {
   const auth = await page.request.post("/api/v1/auth/login", {
     headers: { "Idempotency-Key": crypto.randomUUID() },
-    data: { user: "kiran.j", password },
+    data: { user: "kiran.j", password, language: "en" },
   });
   expect(auth.ok()).toBeTruthy();
   await page.goto("/?width=" + w + "#/home");
@@ -148,7 +148,7 @@ everySize("Phone navigation", async (page, w) => {
   }
   const auth = await page.request.post("/api/v1/auth/login", {
     headers: { "Idempotency-Key": crypto.randomUUID() },
-    data: { user: w === 390 ? "naveen.k" : "harish.m", password },
+    data: { user: w === 390 ? "naveen.k" : "harish.m", password, language: "en" },
   });
   expect(auth.ok()).toBeTruthy();
   await page.goto("/?phone=" + w + "#/home");
@@ -221,7 +221,7 @@ everySize("Phone navigation", async (page, w) => {
   await page.reload();
   await expect(page.locator(".summary")).toBeVisible();
   await bar.last().click();
-  await expect(dialog.locator(".chips")).toContainText(/My work/i);
+  await expect(dialog.locator(".chips").getByRole("button", { name: /^My work$/i })).toBeVisible();
   await dialog.getByText("Settings and layout").click();
   await dialog.getByText("Center Scan on phone").click();
   await check("settings");
