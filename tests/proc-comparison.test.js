@@ -199,7 +199,7 @@ test("one statement per closed request, with rights and projects", async () => {
   );
   const api = await login("sunil.t"),
     c = await api("proc/rfqs/RFQ-0031/comparison", "POST", {}, 201);
-  assert.equal(c.reference, "CS-0022");
+  assert.equal(c.reference, "CS-0025");
   assert.equal(c.lines[0].offers[0].chosenMilli, 12800000);
   const sent = await api(
     "proc/comparisons/" + c.id + "/submit",

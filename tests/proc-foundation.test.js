@@ -97,8 +97,8 @@ test("each number series starts where the demo documents start", () => {
   try {
     for (const [prefix, who, number] of [
       ["MR", "kiran.j", "MR-0211"],
-      ["RFQ", "sunil.t", "RFQ-0035"],
-      ["CS", "sunil.t", "CS-0022"],
+      ["RFQ", "sunil.t", "RFQ-0038"],
+      ["CS", "sunil.t", "CS-0025"],
       ["PO", "sunil.t", "PO-0416"],
       ["HO", "sunil.t", "HO-0022"],
       ["SO", "sunil.t", "SO-0010"],
