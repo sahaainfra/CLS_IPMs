@@ -155,6 +155,37 @@ test("the call is authorised by the Project Manager, also after an urgent visit"
   assert.equal((await read("ramesh.p", late.id)).authorisedAfter, true);
 });
 
+test("the operator queue reads assignments once per project and profiles with visits", async () => {
+  const first = await create("anitha.r", call(work()));
+  const second = await create("anitha.r", call(work()));
+  const viewer = actor("harish.m");
+  const prepare = db.prepare;
+  let assignments = 0,
+    profiles = 0;
+  db.prepare = function (sql) {
+    if (sql.includes("JOIN iam_assignments r") && sql.includes("r.role_code=?"))
+      assignments++;
+    if (sql.includes("SELECT operator_name FROM plant_profiles")) profiles++;
+    return prepare.call(this, sql);
+  };
+  try {
+    const { rows } = listVisits(deps, viewer, {
+      projectId,
+      waiting: "OPERATOR",
+    });
+    for (const { id } of [first, second]) {
+      const row = rows.find((r) => r.id === id);
+      assert.equal(row.projectId, projectId);
+      assert.equal(row.waiting.key, "OPERATOR");
+      assert.ok(row.waiting.names.length);
+    }
+    assert.equal(assignments, 1);
+    assert.equal(profiles, 0);
+  } finally {
+    db.prepare = prepare;
+  }
+});
+
 test("the certificate waits for the result, the photos and the operator", async () => {
   const { id } = await create("anitha.r", call(work({ result: null })));
   await proof("anitha.r", id);

@@ -54,8 +54,10 @@ export const stateOf = (s, type, id) =>
   );
 const open = (state) => !state || state.status === "RETURNED";
 const select = `SELECT v.*,m.site_tag AS tag,m.name AS machine,u.name AS maker,
+ COALESCE(p.operator_name,'')<>'' AS has_operator,
  c.id AS call_instance,c.status AS call_state,w.id AS certificate_instance,w.status AS certificate_state
  FROM plant_service_visits v JOIN plant_machines m ON m.id=v.machine_id AND m.company_id=v.company_id
+ LEFT JOIN plant_profiles p ON p.company_id=v.company_id AND p.machine_id=v.machine_id AND p.project_id=v.project_id AND p.deleted_at IS NULL
  LEFT JOIN iam_users u ON u.id=v.created_by AND u.company_id=v.company_id
  LEFT JOIN wf_instances c ON c.company_id=v.company_id AND c.doc_type='${callType}' AND c.doc_id=v.id AND c.deleted_at IS NULL
  LEFT JOIN wf_instances w ON w.company_id=v.company_id AND w.doc_type='${certificateType}' AND w.doc_id=v.id AND w.deleted_at IS NULL
@@ -81,7 +83,7 @@ export const holdersOf = (s, role, projectId) =>
     role,
     projectId,
   );
-function operatorStep(s, v) {
+function operatorStep(s, v, operators = new Map()) {
   const step = (state, more = {}) => ({ state, names: [], ...more });
   if (v.operator_at)
     return step("CHECKED", {
@@ -89,15 +91,12 @@ function operatorStep(s, v) {
       by: v.operator_name,
       at: v.operator_at,
     });
-  const people = holdersOf(s, "PLANTOP", v.project_id);
+  if (!operators.has(v.project_id))
+    operators.set(v.project_id, holdersOf(s, "PLANTOP", v.project_id));
+  const people = operators.get(v.project_id);
   if (people.some((p) => p.id === v.created_by))
     return step("SKIPPED", { reason: "The operator made the record" });
-  const named = s.one(
-    "SELECT operator_name FROM plant_profiles WHERE company_id=? AND machine_id=? AND deleted_at IS NULL",
-    s.c,
-    v.machine_id,
-  )?.operator_name;
-  if (!named || !people.length)
+  if (!v.has_operator || !people.length)
     return v.operator_skip
       ? step("SKIPPED", { reason: v.operator_skip })
       : step("NONE");
@@ -831,21 +830,26 @@ export function visitResolvers(deps, decided = () => {}) {
 }
 
 // --- Read -----------------------------------------------------------------
-function waitingKey(s, v) {
+function waitingKey(s, v, operators) {
   if (v.certificate_state === "SUBMITTED") return "CERTIFICATE";
   if (["APPROVED", "REJECTED", "WITHDRAWN"].includes(v.certificate_state))
     return v.call_state === "SUBMITTED" ? "CALL" : null;
-  if (v.result && operatorStep(s, v).state === "WAITING") return "OPERATOR";
+  if (v.result && operatorStep(s, v, operators).state === "WAITING")
+    return "OPERATOR";
   if (v.call_state === "SUBMITTED" && !v.arrived_at) return "CALL";
   return "RECORDER";
 }
-function waitingWith(deps, a, s, v) {
-  const key = waitingKey(s, v);
+function waitingWith(deps, a, s, v, operators = new Map()) {
+  const key = waitingKey(s, v, operators);
   if (!key) return null;
   if (key === "RECORDER")
     return { key, step: waitingFor[key], names: [v.maker] };
   if (key === "OPERATOR")
-    return { key, step: waitingFor[key], names: operatorStep(s, v).names };
+    return {
+      key,
+      step: waitingFor[key],
+      names: operatorStep(s, v, operators).names,
+    };
   const id = key === "CALL" ? v.call_instance : v.certificate_instance,
     flow = workflow(deps);
   const who = can(a, "workflow.protocol.view", { projectId: v.project_id })
@@ -922,6 +926,7 @@ export function listVisits(deps, a, q) {
     "Invalid filter",
   );
   const word = search.trim().toLowerCase();
+  const operators = new Map();
   const history = projects.flatMap((p) => visitsOf(s, "project_id", p.code));
   const repeated = repeatFlags(history, days);
   const rows = history
@@ -929,7 +934,7 @@ export function listVisits(deps, a, q) {
       (v) =>
         (!machineId || v.machine_id === machineId) &&
         (!result || v.result === result) &&
-        (!waiting || waitingKey(s, v) === waiting) &&
+        (!waiting || waitingKey(s, v, operators) === waiting) &&
         (!word ||
           [v.number, v.machine, v.tag, v.firm_name, v.engineer_name, v.fault]
             .join(" ")
@@ -945,7 +950,7 @@ export function listVisits(deps, a, q) {
   return {
     rows: rows.slice(first, first + +size).map((v) => ({
       ...summary(v, repeated(v)),
-      waiting: waitingWith(deps, a, s, v),
+      waiting: waitingWith(deps, a, s, v, operators),
     })),
     page: +page,
     size: +size,
@@ -976,12 +981,13 @@ export function machineVisits(deps, a, id, projectId) {
     403,
     "Machine access denied",
   );
+  const operators = new Map();
   const history = visitsOf(s, "machine_id", id);
   const repeated = repeatFlags(history, cameAgainDays(s));
   return {
     rows: history.map((v) => ({
       ...summary(v, repeated(v)),
-      waiting: waitingWith(deps, a, s, v),
+      waiting: waitingWith(deps, a, s, v, operators),
     })),
     cover: coverOf(s, id, today(deps)),
     canRecord: can(a, visitRecord, { projectId: m.project_id }),
