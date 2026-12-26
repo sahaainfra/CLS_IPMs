@@ -13,6 +13,7 @@
     "test": "playwright test",
     "erp:route-check": "playwright test -g routes",
     "erp:tokens": "node tokens.js",
+    "erp:words-check": "node scripts/words-check.mjs",
     "migrate": "node scripts/migrate.mjs",
     "migrate:down": "node scripts/migrate.mjs down",
     "seed:demo": "node scripts/seed-demo.mjs",

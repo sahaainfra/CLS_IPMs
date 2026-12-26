@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "file": "src/shared/words/terms.json",
+    "key": "ppe",
+    "rule": "unchanged te",
+    "reason": "The supplied short form uses the recognized PPE abbreviation. The full label explains it in the selected language."
+  },
+  {
+    "file": "src/shared/words/terms.json",
+    "key": "ppe",
+    "rule": "unchanged hi",
+    "reason": "The supplied short form uses the recognized PPE abbreviation. The full label explains it in the selected language."
+  },
+  {
+    "file": "src/shared/words/terms.json",
+    "key": "wbs",
+    "rule": "unchanged te",
+    "reason": "The supplied short form uses the recognized WBS abbreviation. The full label explains it in the selected language."
+  },
+  {
+    "file": "src/shared/words/terms.json",
+    "key": "wbs",
+    "rule": "unchanged hi",
+    "reason": "The supplied short form uses the recognized WBS abbreviation. The full label explains it in the selected language."
+  }
+]
