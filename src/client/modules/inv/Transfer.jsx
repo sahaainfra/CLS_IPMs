@@ -391,7 +391,7 @@ function Costing({ data, t }) {
         })}
       {data.costs.length > 0 && (
         <Rows
-          title="Transfer costs entered"
+          title={t("Transfer costs entered")}
           rows={data.costs.map((c) => [
             c.id,
             t(c.label),
@@ -403,7 +403,7 @@ function Costing({ data, t }) {
       )}
       {data.ledger.length > 0 ? (
         <Rows
-          title="Entries in the project cost"
+          title={t("Entries in the project cost")}
           rows={data.ledger.map((e) => [
             e.id,
             t(e.words),

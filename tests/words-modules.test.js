@@ -246,3 +246,19 @@ test("finance reasons preserve account codes, values and dates", () => {
       assert.ok(used.includes(value));
   }
 });
+import { storesText } from "../src/client/modules/inv/words.js";
+test("stores formats counts and purchase plans without replacing identifiers", () => {
+  for (const lang of languages) {
+    const t = storesText(lang);
+    assert.equal(t("2 days"), say(lang, "{count} days", { count: 2 }));
+    assert.equal(t("1 day"), say(lang, "{count} days", { count: 1 }));
+    assert.equal(
+      t("On purchase plan PP-67, order by 2026-12-18"),
+      say(lang, "On purchase plan {plan}, order by {date}", {
+        plan: "PP-67",
+        date: "2026-12-18",
+      }),
+    );
+    assert.equal(t("Blind count"), say(lang, "Blind count"));
+  }
+});

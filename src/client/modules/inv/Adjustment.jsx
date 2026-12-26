@@ -224,7 +224,7 @@ export default function Adjustment({ actor, route, go, scope, hasPath }) {
             href={"/api/v1/inv/adjustments/" + a.id + "/print"}
             download
           >
-            {title} PDF
+            {title} {t("PDF")}
           </a>
         </div>
       )}
