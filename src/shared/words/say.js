@@ -1,3 +1,4 @@
+import iam from "./text/iam.json" with { type: "json" };
 import ui from "./text/ui.json" with { type: "json" };
 import core from "./text/core.json" with { type: "json" };
 export const languageNames = { en: "English", te: "తెలుగు", hi: "हिंदी" };
@@ -9,7 +10,7 @@ export const languages = ["en", "te", "hi"];
 /** @typedef {string|{one:string,other:string}} Phrase */
 /** @type {Map<string, {term?: string, en: Phrase, te?: Phrase, hi?: Phrase, state: string}>} */
 export const texts = new Map(
-  Object.entries({ ...common, ...aliases, ...core, ...ui }),
+  Object.entries({ ...common, ...aliases, ...core, ...ui, ...iam }),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));
 const plurals = new Map(languages.map((l) => [l, new Intl.PluralRules(l)]));
@@ -27,7 +28,7 @@ export function say(
   if (
     !entry &&
     !missing.has(key) &&
-    (/** @type {any} */ (import.meta).env?.DEV ||
+    /** @type {any} */ ((import.meta).env?.DEV ||
       (runtime &&
         (runtime.NODE_ENV !== "production" || runtime.NODE_TEST_CONTEXT)))
   ) {

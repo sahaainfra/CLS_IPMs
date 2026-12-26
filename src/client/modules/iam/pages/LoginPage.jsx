@@ -15,7 +15,7 @@ import {
   Delete,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { words, languages } from "../strings";
+import { loginText, languages } from "../strings";
 import "./login.css";
 
 const screens = [
@@ -143,7 +143,7 @@ export default function LoginPage({
   const [lang, language] = useState(
     () => sessionStorage.getItem("cls:loginLang") || localStorage.getItem("cls:loginLang") || "en",
   );
-  const t = (name) => words[name][Object.keys(languages).indexOf(lang)];
+  const t = loginText(lang);
   const [step, setStep] = useState(route);
   const [values, setValues] = useState(
     /** @type {Record<string,string>} */ ({}),
