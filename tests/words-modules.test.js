@@ -74,3 +74,20 @@ test("HR uses open status and translates the staff count", () => {
     );
   }
 });
+import { payText } from "../src/client/modules/pay/reportLabels.js";
+test("payroll and payslip headings resolve in every language", () => {
+  for (const lang of languages) {
+    for (const key of [
+      "Payroll costs",
+      "Payslip",
+      "Deductions",
+      "Gross pay",
+      "Net pay",
+      "Not yet",
+    ]) {
+      assert.ok(texts.has(key), key);
+      assert.equal(payText(lang)(key), say(lang, key));
+      if (lang !== "en") assert.notEqual(payText(lang)(key), key);
+    }
+  }
+});

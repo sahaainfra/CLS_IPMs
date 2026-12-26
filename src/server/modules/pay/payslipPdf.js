@@ -6,53 +6,26 @@ import { myPayslips } from "./slips.js";
 import { toPdf } from "../../../client/platform/print/toPdf.js";
 import { formatField } from "../../../shared/payPages.js";
 
-const translations = {
-  en: [
-    "Payslip",
-    "Employee",
-    "Bank account",
-    "Status",
-    "Gross pay",
-    "Deductions",
-    "Net pay",
-    "Paid",
-    "Not yet",
-    "Details",
-    "Value",
-  ],
-  hi: [
-    "वेतन पर्ची",
-    "कर्मचारी",
-    "बैंक खाता",
-    "स्थिति",
-    "सकल वेतन",
-    "कटौती",
-    "शुद्ध वेतन",
-    "भुगतान किया",
-    "बकाया",
-    "विवरण",
-    "मान",
-  ],
-  te: [
-    "జీతపు స్లిప్పు",
-    "ఉద్యోగి",
-    "బ్యాంకు ఖాతా",
-    "స్థితి",
-    "స్థూల వేతనం",
-    "కోతలు",
-    "నికర జీతం",
-    "చెల్లించారు",
-    "ఇంకా చెల్లించలేదు",
-    "వివరాలు",
-    "విలువ",
-  ],
-};
+import { say } from "../../../shared/words/say.js";
+const headings = [
+  "Payslip",
+  "Employee",
+  "Bank account",
+  "Status",
+  "Gross pay",
+  "Deductions",
+  "Net pay",
+  "Paid",
+  "Not yet",
+  "Details",
+  "Value",
+];
 export async function payslipPdf(deps, a, id, lang = "en") {
   const { rows, languages } = myPayslips(deps, a);
   const r = rows.find((x) => x.id === id);
   check(r, 403, "Payslip unavailable");
   check(languages.includes(lang), 422, "Language unavailable");
-  const labels = translations[lang];
+  const labels = headings.map((key) => say(lang, key));
   const last = deps.db
     .prepare(
       `SELECT d.bank_last4 FROM hr_employee_documents d JOIN hr_people h ON d.employee_id=h.id AND d.company_id=h.company_id WHERE d.company_id=? AND h.project_id=? AND h.code=? AND d.kind='BANK_PROOF' AND d.check_state='VERIFIED' AND d.deleted_at IS NULL AND h.deleted_at IS NULL ORDER BY d.verified_at DESC LIMIT 1`,
