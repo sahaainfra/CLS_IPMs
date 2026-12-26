@@ -212,7 +212,7 @@ function Conflict({ i, t, refresh }) {
         <>
           {current && (
             <div>
-              {t("On server")} · {current.title} · {current.state} · v
+              {t("On server")} · {current.title} · {current.state} · {t("v")}
               {current.version} · {current.meta}
               <Facts facts={current.facts} t={t} />
             </div>

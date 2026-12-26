@@ -70,7 +70,7 @@ function Plan({ ctx, row, plan }) {
       </div>
       <div className="rmcPath">
         <div className="rmcSummary">
-          <b>{fmt(row.quantity)} m³</b>
+          <b>{fmt(row.quantity)} {t("m³")}</b>
           <b>
             {fmt(plan.loads)} {t("loads")}
           </b>
@@ -79,8 +79,8 @@ function Plan({ ctx, row, plan }) {
           </b>
         </div>
         <small>
-          {fmt(plan.mixer / 1000)} m³ / {t("Transit mixer")} ·{" "}
-          {fmt(plan.output / 1000)} m³/h · {row.day} {row.time}
+          {fmt(plan.mixer / 1000)} {t("m³")} / {t("Transit mixer")} ·{" "}
+          {fmt(plan.output / 1000)} {t("m³/h")} · {row.day} {row.time}
         </small>
       </div>
       <div className="chips">

@@ -110,7 +110,7 @@ function Reading({ ctx, data, done }) {
           </label>
         )}
         <label>
-          {t("Meter reading")} (kWh)
+          {t("Meter reading")} ({t("kWh")})
           <input
             required
             name="meterValue"
@@ -188,9 +188,9 @@ function Costs({ data, t, go, hasPath }) {
         <article key={r.grade} className="stack">
           <div className="heading">
             <strong>
-              {r.grade} · {fmt(r.volumeMilli / 1000)} m³
+              {r.grade} · {fmt(r.volumeMilli / 1000)} {t("m³")}
             </strong>
-            <strong>{money(r.ratePaise)}/m³</strong>
+            <strong>{money(r.ratePaise)}/{t("m³")}</strong>
           </div>
           {r.provisional && (
             <small className="rmcWarning">
@@ -217,7 +217,7 @@ function Costs({ data, t, go, hasPath }) {
           {sent.map((row) => (
             <div key={row.id}>
               {t("Concrete")} {row.grade} {t("from own plant")} {p.code} ·{" "}
-              {money(row.ratePaise)}/m³
+              {money(row.ratePaise)}/{t("m³")}
             </div>
           ))}
         </div>

@@ -173,3 +173,15 @@ test("planning distinguishes status from action and preserves interpolated value
     assert.equal(t("Ramesh P"), "Ramesh P");
   }
 });
+import { rmcText } from "../src/client/modules/rmc/labels.js";
+import { pages as rmcPages } from "../src/shared/rmcPages.js";
+test("batching plant routes share headings without changing units", () => {
+  for (const lang of ["te", "hi"]) {
+    for (const p of rmcPages) {
+      assert.ok(texts.has(p.label), p.label);
+      assert.equal(rmcText(lang)(p.label), p[lang]);
+    }
+    for (const unit of ["m³", "m³/h", "kg", "kWh"])
+      assert.equal(rmcText(lang)(unit), unit);
+  }
+});
