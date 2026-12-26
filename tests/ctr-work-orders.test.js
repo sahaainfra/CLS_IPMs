@@ -1,3 +1,4 @@
+import { messages } from "./helpers/auth.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { login, db } from "./helpers/catchup.js";
@@ -119,4 +120,45 @@ test("final sign-off commits once, opens measurement and keeps billing locked", 
   await (
     await user("anand.k")
   )(url, "PATCH", { version: after.version }, 409);
+});
+
+test("issue, print, request a change and accept with a single-use code", async () => {
+  const api = await user("anand.k"),
+    url = path("WO-0005");
+  const print = await api(url + "/print?view=pages");
+  assert.equal(print.faults, 0);
+  const key = crypto.randomUUID();
+  const issued = await api(url + "/issue", "POST", {}, 200, key);
+  assert.equal(issued.state, "ISSUED");
+  await api(url + "/issue", "POST", {}, 200, key);
+  assert.equal(messages.filter((m) => m.kind === "work-order").length, 1);
+  assert.ok(messages.at(-1).pdf.length > 100);
+  await api(url + "/accept", "POST", {
+    action: "change",
+    remark: "Review mobilisation dates",
+  });
+  await api(url + "/code", "POST", {});
+  const code = messages.at(-1).code;
+  await api(url + "/accept", "POST", { code: "invalid" }, 422);
+  const accepted = await api(url + "/accept", "POST", { code });
+  assert.equal(accepted.state, "ACCEPTED");
+  assert.equal(accepted.canBill, true);
+  await api(url + "/accept", "POST", { code }, 409);
+  assert.equal(
+    one(
+      "SELECT state FROM plan_constraints WHERE activity_id=? AND title='Subcontractor not mobilised'",
+      accepted.items[0].activityId,
+    ).state,
+    "CLOSED",
+  );
+});
+test("Stores sees the allowed materials, Procurement cannot create a work order", async () => {
+  const api = await user("raju.k"),
+    data = await api("inv/issues/start?projectId=LVR-A&kind=SUBCON");
+  assert.ok(
+    data.workOrders.find((o) => o.reference === "WOP-0001").freeIssue.length,
+  );
+  await (
+    await user("anand.k")
+  )("proc/orders", "POST", { projectId, type: "WORK" }, 422);
 });

@@ -1,3 +1,4 @@
+import {orderFlag} from "../../../shared/workOrders.js";
 import { can } from "../../platform/authz/index.js";
 import { emit } from "../../platform/events/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -334,7 +335,13 @@ function readSlip(g, b) {
     const sub = partner(s, g.projectId, b.subcontractorId),
       who = person(b.issuedTo);
     check(sub, 422, "Choose a subcontractor");
-    // The work order comes with Subcontracts (Step 17).
+    if (b.workOrderId || isEnabled(g.deps.db,orderFlag,g.deps.config.mode,s.c)) {
+      const available=s.all("SELECT o.id,o.source FROM ctr_work_orders o JOIN ctr_subcontractors f ON f.id=o.subcontractor_id WHERE o.company_id=? AND o.project_id=? AND f.partner_id=? AND o.deleted_at IS NULL AND o.state IN ('APPROVED','ISSUED')",s.c,g.projectId,sub.id);
+      if (b.workOrderId) {
+        check(available.some(o=>o.id===b.workOrderId),422,"Choose a live work order for this subcontractor");
+        head.work_order_id=b.workOrderId;
+      } else check(!available.some(o=>o.source!=="OPENING"),422,"Choose the work order");
+    }
     head.subcontractor_id = sub.id;
     head.receiver_name = who.name;
     mobile = who.mobile;
@@ -411,7 +418,8 @@ export function createIssue(deps, actor, b, key) {
       amount = rows.reduce((n, l) => n + valueOf(l.milli, averageOf(s, l)), 0),
       asks =
         head.kind === "SUBCON" &&
-        amount >= limitsOf(s, g.projectId, issueType).PM,
+        (amount >= limitsOf(s, g.projectId, issueType).PM ||
+          (head.work_order_id && rows.some(l=>!s.one("SELECT 1 FROM ctr_wo_free_issue WHERE company_id=? AND work_order_id=? AND item_id=? AND (wbs_code IS NULL OR wbs_code=?) AND deleted_at IS NULL",s.c,head.work_order_id,l.item.id,l.wbsCode)))),
       day = today({ clock: () => at.getTime() }),
       id = s.save("inv_issue_slips", {
         ...head,

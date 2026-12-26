@@ -124,6 +124,8 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
   const drafts = useDrafts(actor, data.project, "inv/issues", done),
     phone = usePhone(),
     photos = usePhotos(),
+    [partner, setPartner] = useState(""),
+    [workOrderId, setOrder] = useState(""),
     [sending, lock] = useState(false),
     [failed, fail] = useState("");
   const requests = [
@@ -187,7 +189,7 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
         ...(["PLANT", "SUBCON"].includes(kind) && {
           storeId: itemOf(lines[0]).storeId,
           plantId: f.plantId,
-          subcontractorId: f.subcontractorId,
+          subcontractorId: f.subcontractorId, workOrderId,
           lines: lines.map((l) => ({
             storeId: itemOf(l).storeId,
             itemId: itemOf(l).id,
@@ -361,7 +363,7 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
           <>
             <label>
               {t("Subcontractor")}
-              <select name="subcontractorId" required defaultValue="">
+              <select name="subcontractorId" required value={partner} onChange={e=>{setPartner(e.target.value);setOrder("")}}>
                 <option value="">{t("Choose")}</option>
                 {data.subcontractors.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -370,6 +372,14 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
                 ))}
               </select>
             </label>
+            {data.workOrders?.some(o=>o.partnerId===partner)&&<label>
+              {t("Work order")}
+              <select value={workOrderId} onChange={e=>setOrder(e.target.value)} required>
+                <option value="">{t("Choose")}</option>
+                {data.workOrders.filter(o=>o.partnerId===partner).map(o=><option key={o.id} value={o.id}>{o.reference}</option>)}
+              </select>
+              {data.workOrders.find(o=>o.id===workOrderId)?.freeIssue.map(l=><small key={l.itemId}>{l.name} · {l.wbsCode} · {l.allowanceBp/100} %</small>)}
+            </label>}
             <label>
               {t("Receiver")}
               <input name="name" required minLength={3} maxLength={80} />

@@ -126,7 +126,7 @@ export function purchaseOrder(d) {
         ...table,
         B.totalsBlock({ rows: t.rows, words: amountInWords(t.total), left: d.totalsNotes ?? [] }),
         ...(d.showTaxTable || g.rows.length > 1 ? B.table(taxTable(g, inter)) : []),
-        ...(d.schedule?.length ? [B.heading("Delivery schedule", { region: "schedule" }), ...B.table({ region: "schedule", columns: [{ k: "n", label: "No.", type: "num" }, { k: "d", label: "Date", nowrap: true }, { k: "q", label: "Quantity", type: "qty" }, { k: "r", label: "Remarks", min: 40 }], rows: d.schedule.map((s, i) => ({ n: i + 1, d: s.date, q: qty(s.qty) + " " + s.unit, r: s.note ?? "" })) })] : []),
+        ...(d.schedule?.length ? [B.heading("Delivery schedule", { region: "schedule" }), ...B.table({ region: "schedule", columns: [{ k: "n", label: "No.", type: "num" }, { k: "d", label: "Date", nowrap: true }, { k: "q", label: "Quantity", type: "qty" }, { k: "r", label: "Remarks", min: 40 }], rows: d.schedule.map((s, i) => ({ n: i + 1, d: s.date, q: s.qty == null ? s.unit : qty(s.qty) + " " + s.unit, r: s.note ?? "" })) })] : []),
         B.boxRow([{ title: "PAYMENT TERMS", rows: d.paymentTerms, region: "payment" }, { title: d.termsTitle ?? "DELIVERY AND OTHER TERMS", rows: d.deliveryTerms, region: "delivery" }]),
       ];
       const sign = B.signatures({ people: d.people, perRow: d.signPerRow, note: d.signNote });
@@ -163,7 +163,7 @@ export function workOrder(d) {
       ...table,
       B.totalsBlock({ rows: t.rows, words: amountInWords(t.total), left: d.totalsNotes ?? [] }),
       B.boxRow([{ title: "PAYMENT TERMS", rows: d.paymentTerms, region: "payment" }, { title: "TIME, RETENTION AND TAXES", rows: d.deliveryTerms, region: "delivery" }]),
-      ...(d.free?.length ? [B.heading("Material given free by us", { region: "free" }), ...B.table({ region: "free", columns: [{ k: "n", label: "No.", type: "num" }, { k: "m", label: "Material", min: 60 }, { k: "q", label: "Quantity", type: "qty" }, { k: "a", label: "Wastage allowed", type: "num" }, { k: "b", label: "Excess recovered at", min: 34 }], rows: d.free.map((s, i) => ({ n: i + 1, m: s.name, q: qty(s.qty) + " " + s.unit, a: s.allow, b: s.basis })) })] : []),
+      ...(d.free?.length ? [B.heading("Material given free by us", { region: "free" }), ...B.table({ region: "free", columns: [{ k: "n", label: "No.", type: "num" }, { k: "m", label: "Material", min: 60 }, { k: "q", label: "Quantity", type: "qty" }, { k: "a", label: "Wastage allowed", type: "num" }, { k: "b", label: "Excess recovered at", min: 34 }], rows: d.free.map((s, i) => ({ n: i + 1, m: s.name, q: s.qty == null ? s.unit : qty(s.qty) + " " + s.unit, a: s.allow, b: s.basis })) })] : []),
     ];
     return termsSections(B, d, before, B.signatures({ people: d.people, perRow: d.signPerRow, note: d.signNote }));
   };

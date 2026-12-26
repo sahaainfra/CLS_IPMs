@@ -1,3 +1,4 @@
+import {acceptOrder,orderPaper} from "./workIssue.js";
 import {startRevision} from "./workRevision.js";
 import { dashboardFile } from "./dashboardReport.js";
 import { remark, remarkRight } from "./ratings.js";
@@ -28,6 +29,10 @@ import {createOrderRight} from "../../../shared/workOrders.js";
 import {choices,readOrder,listOrders,saveOrder} from "./workOrders.js";
 import {submitOrder} from "./workApproval.js";
 export const ctrRoutes = [
+ ["get","/ctr/work-orders/:id/print",workOrderView,(d,r)=>orderPaper(d,r.actor,r.params.id,r.query)],
+ ["post","/ctr/work-orders/:id/issue",createOrderRight],
+ ["post","/ctr/work-orders/:id/code",createOrderRight],
+ ["post","/ctr/work-orders/:id/accept",createOrderRight,(d,r,k)=>acceptOrder(d,r.actor,r.params.id,r.body,k)],
  ["post","/ctr/work-orders/:id/revision","bud.budget.amend",(d,r)=>startRevision(d,r.actor,r.params.id,r.body),201],
  ["get","/ctr/work-orders",workOrderView,(d,r)=>listOrders(d,r.actor,r.query)],
  ["get","/ctr/work-orders/new",createOrderRight,(d,r)=>choices(d,r.actor,r.query.projectId)],
