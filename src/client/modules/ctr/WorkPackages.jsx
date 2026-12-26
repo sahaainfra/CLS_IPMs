@@ -34,12 +34,18 @@ export default function WorkPackages({ route, scope, actor, go }) {
     true,
     endpoint,
     "",
-    route.id ? {} : { kind: "WORK", projectId: scope || "all" },
+    route.id && !create
+      ? {}
+      : {
+          kind: "WORK",
+          projectId: scope || "all",
+          page: route.listParams?.page || 1,
+        },
     String(rev),
     true,
   );
-  const open = (q, id = "", project = scope) =>
-    go(root, "All", id, project, { q });
+  const open = (q, id = "", project = scope, page = 1) =>
+    go(root, "All", id, project, page === 1 ? { q } : { q, page });
   const title = t(
     compare ? "Work comparisons" : create ? "New work RFQ" : "Work RFQs",
   );
@@ -48,6 +54,8 @@ export default function WorkPackages({ route, scope, actor, go }) {
       ? open(compare ? "comparisons" : "rfqs")
       : go("/ctr/sub");
   const props = { actor, t, data, reload, open, projectId: scope };
+  if (data && route.id && (create || data.kind !== "WORK"))
+    return <Shell {...{ title, back, t }} error={{ state: "missing" }} />;
   if (!data) return <Shell {...{ title, back, error, t }} />;
   return (
     <div className="workPackages">
@@ -90,17 +98,19 @@ function List({ t, data, open, compare, projectId }) {
         </button>
         {data.canCreate && !compare && (
           <>
-            <select
-              aria-label={t("Project")}
-              value={selected}
-              onChange={(e) => pick(e.target.value)}
-            >
-              {data.projects.map((p) => (
-                <option key={p.code} value={p.code}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+            {data.projects.length > 1 && (
+              <select
+                aria-label={t("Project")}
+                value={selected}
+                onChange={(e) => pick(e.target.value)}
+              >
+                {data.projects.map((p) => (
+                  <option key={p.code} value={p.code}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <button
               className="primary"
               onClick={() => open("new", "", selected)}
@@ -132,6 +142,39 @@ function List({ t, data, open, compare, projectId }) {
           </button>
         ))}
       </section>
+      {data.page.total > data.page.size && (
+        <div className="workButtons">
+          <button
+            disabled={data.page.page === 1}
+            onClick={() =>
+              open(
+                compare ? "comparisons" : "rfqs",
+                "",
+                projectId,
+                data.page.page - 1,
+              )
+            }
+          >
+            {t("Previous")}
+          </button>
+          <span>
+            {data.page.page} / {Math.ceil(data.page.total / data.page.size)}
+          </span>
+          <button
+            disabled={data.page.page * data.page.size >= data.page.total}
+            onClick={() =>
+              open(
+                compare ? "comparisons" : "rfqs",
+                "",
+                projectId,
+                data.page.page + 1,
+              )
+            }
+          >
+            {t("Next")}
+          </button>
+        </div>
+      )}
     </>
   );
 }
@@ -492,7 +535,8 @@ function Quote({ d, v, t, reload }) {
         </label>
       ))}
       <b>
-        {t("Total")} · {money(sum)}
+        {t("Total")} ·{" "}
+        {d.lines.every((l) => rate(l)) ? money(sum) : t("Not quoted")}
       </b>
       {edit ? (
         <>
@@ -815,6 +859,11 @@ function Comparison({ data: d, actor, t, reload, open }) {
                 {t("Balance|remaining")} <b>{money(g.balancePaise)}</b>
               </span>
             </div>
+            <small>
+              {g.revision}
+              {g.waiting &&
+                " → " + g.waiting.reference + " · " + g.waiting.name}
+            </small>
           </div>
         ))}
         {d.blocked && (

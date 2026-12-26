@@ -32,7 +32,7 @@ export function target(g) {
         )?.payload ?? 5000,
       ) / 1000;
 }
-export function sources(g, pack) {
+export function sources(g, pack, frozen = undefined) {
   const records = list(g, "proj_records");
   const versions = list(g, "proj_contract_versions").filter((v) =>
     records.some((r) => r.id === v.record_id && r.state === "APPROVED"),
@@ -47,13 +47,15 @@ export function sources(g, pack) {
   const imported = list(g, "proj_boq_items").filter(
     (r) => r.record_id === version?.record_id,
   );
-  const lines = (
-    imported.length
-      ? imported
-      : list(g, "proj_boq_lines").filter(
-          (l) => l.record_id === version?.record_id,
-        )
-  )
+  // A later work breakdown must not replace the native lines of a signed
+  // baseline. Only switch source when its recorded IDs identify those lines.
+  const native = list(g, "proj_boq_lines").filter(
+    (l) => l.record_id === version?.record_id,
+  );
+  const nativeBaseline =
+    frozen?.boq === version?.record_id &&
+    native.some((l) => Object.hasOwn(frozen.itemsByLine, l.id));
+  const lines = (imported.length && !nativeBaseline ? imported : native)
     .filter((l) => l.quantity_milli > 0)
     .map((l) => ({
       ...l,
@@ -189,9 +191,10 @@ export function preview(g, b) {
   );
   const p = projectData(g),
     pack = activePack(g),
-    src = sources(g, pack),
+    frozen = JSON.parse(pack?.budget_snapshot || "null"),
+    src = sources(g, pack, frozen),
     { version, wbs } = src;
-  const snap = JSON.parse(pack?.budget_snapshot || "null") || snapshot(g, pack);
+  const snap = frozen || snapshot(g, pack);
   const issues = [],
     lines = [],
     unrated = [];

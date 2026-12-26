@@ -353,10 +353,10 @@ const summary = (g, c) => {
 export function listComparisons(
   deps,
   actor,
-  { projectId = "all", status, kind } = {},
+  { projectId = "all", status, kind, page, size } = {},
 ) {
   if (kind === "WORK")
-    return workList(deps, actor, { projectId, status }, true);
+    return workList(deps, actor, { projectId, status, page, size }, true);
   check(actor?.userId, 401, "Sign in required");
   const { projects } = chooseProject(deps, actor, projectId, comparisonView),
     chosen = projects.filter(
@@ -623,7 +623,11 @@ export const comparisonResolver = (deps) => ({
     ),
   canView: (a, id, projectId) =>
     valid(id) &&
-    store(deps, a).find("proc_comparisons", id)?.project_id === projectId &&
+    store(deps, a).one(
+      "SELECT project_id FROM proc_comparisons WHERE company_id=? AND id=? AND work_choice IS NULL AND deleted_at IS NULL",
+      a.companyId,
+      id,
+    )?.project_id === projectId &&
     isEnabled(deps.db, flag, deps.config.mode, a.companyId) &&
     can(a, comparisonView, { projectId }),
   resubmitAmount(actor, d) {

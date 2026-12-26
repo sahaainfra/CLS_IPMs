@@ -263,6 +263,14 @@ export function closeRfq(deps, actor, id) {
     409,
     "Enter one quotation first",
   );
+  if (rfq.kind === "WORK") {
+    const work = workRfq(g, rfq);
+    check(
+      work.vendors.some((v) => v.quote?.lines.length === work.lines.length),
+      409,
+      "Choose a subcontractor who quoted every line",
+    );
+  }
   g.s.save("proc_rfqs", { state: "CLOSED", closed_on: today(deps) }, rfq);
   return oneRfq(deps, actor, rfq.id);
 }
@@ -420,9 +428,10 @@ const summary = (g, rfq) => {
 export function listRfqs(
   deps,
   actor,
-  { projectId = "all", status, kind } = {},
+  { projectId = "all", status, kind, page, size } = {},
 ) {
-  if (kind === "WORK") return workList(deps, actor, { projectId, status });
+  if (kind === "WORK")
+    return workList(deps, actor, { projectId, status, page, size });
   check(actor?.userId, 401, "Sign in required");
   const { projects } = chooseProject(deps, actor, projectId, rfqView),
     chosen = projects.filter(
@@ -452,7 +461,7 @@ export function listRfqs(
 export function oneRfq(deps, actor, id) {
   const work = rfqScope(deps, actor, id, rfqView);
   if (work.rfq.kind === "WORK") return workRfq(work.g, work.rfq);
-  const { g, rfq } = rfqScope(deps, actor, id, rfqView),
+  const { g, rfq } = work,
     { s } = g,
     { current } = taxBook(s, g.projectId, today(deps)),
     may = (right) => can(actor, right, { projectId: g.projectId }),
@@ -557,6 +566,7 @@ export function oneRfq(deps, actor, id) {
 // The request for one vendor. It names nobody else and shows no rates.
 export async function rfqPdf(deps, actor, id, vendorId, q) {
   const { g, rfq } = rfqScope(deps, actor, id, rfqView);
+  check(rfq.kind !== "WORK", 409, "Use the work quotation");
   check(rfq.state !== "DRAFT", 409, "Send the request first");
   check(
     live(g, "proc_rfq_vendors", "rfq_id", rfq.id).some(

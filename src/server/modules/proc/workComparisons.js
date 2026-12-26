@@ -134,6 +134,8 @@ function calculate(g, rfq, selected) {
       return {
         id,
         query,
+        revision: preview.reference,
+        waiting: preview.waiting,
         budgetPaise: found ? preview.budget : null,
         balancePaise: found ? preview.balance : null,
         amountPaise,
@@ -159,7 +161,12 @@ function calculate(g, rfq, selected) {
         (chosen.waiting.length ? " with " + chosen.waiting.join(", ") : "") +
         ")"
       : why;
-  const blocked = registration || gates.find((x) => x.blocked)?.words || "";
+  const blocked =
+    registration ||
+    (!JSON.parse(f.trades).includes(rfq.trade) && "Trade does not match") ||
+    (chosen.quote.validTo < today(g.deps) && "Quotation expired") ||
+    gates.find((x) => x.blocked)?.words ||
+    "";
   return {
     vendors,
     lines,
@@ -227,7 +234,11 @@ export function createStatement(g, r, key) {
   return statement(g, g.s.find("proc_comparisons", id));
 }
 function editable(g, c) {
-  check(g.has(comparisonCreate), 403, "Comparison access denied");
+  check(
+    g.has(comparisonCreate) && c.created_by === g.s.me,
+    403,
+    "Comparison access denied",
+  );
   check(["DRAFT", "RETURNED"].includes(c.state), 409, "Not a draft");
 }
 export function choose(g, c, b) {
@@ -323,7 +334,10 @@ export function statement(g, c) {
     state: c.state,
     version: c.version,
     reason: choice.reason,
-    canEdit: g.has(comparisonCreate) && ["DRAFT", "RETURNED"].includes(c.state),
+    canEdit:
+      g.has(comparisonCreate) &&
+      c.created_by === g.s.me &&
+      ["DRAFT", "RETURNED"].includes(c.state),
     canSeeCost: g.cost,
     protocol: protocolOf(g, docType, c),
   };
@@ -332,6 +346,14 @@ export const workResolver = (deps) => {
   const context = (a, p, id) => {
     const g = scope(deps, a, p, comparisonCreate),
       c = g.s.find("proc_comparisons", id);
+    check(
+      c?.work_choice &&
+        c.project_id === p &&
+        c.created_by === g.s.me &&
+        ["SUBMITTED", "RETURNED"].includes(c.state),
+      403,
+      "Comparison access denied",
+    );
     const calc = ready(g, c);
     if (c.state === "RETURNED")
       g.s.save(
@@ -374,7 +396,11 @@ export const workResolver = (deps) => {
       return {
         amountPaise: c.amount_paise,
         vendor: JSON.parse(c.work_choice).snapshot?.chosen,
-        link: "/ctr/work-rfqs?q=comparisons&id=" + d.doc_id,
+        link:
+          "/ctr/work-rfqs?q=comparisons&project=" +
+          encodeURIComponent(d.project_id) +
+          "&id=" +
+          d.doc_id,
       };
     },
   };
@@ -394,7 +420,10 @@ export function printStatement(g, c, q) {
       rank: o.rank ? String(o.rank) : "Not quoted",
       budget: l.budgetRatePaise,
       client: l.clientRatePaise ?? null,
-      margin: l.marginPaise ?? null,
+      margin:
+        o.ratePaise == null
+          ? null
+          : margin(l.clientPaise, amount(l.quantityMilli, o.ratePaise)),
     })),
   );
   return paper(g, {
@@ -463,10 +492,21 @@ export function printStatement(g, c, q) {
           text: [
             data.reason,
             data.blocked,
-            ...data.gates.map((x) => x.words),
+            ...data.gates.map((x) =>
+              [
+                x.words,
+                x.budgetPaise != null && "Budget " + cash(x.budgetPaise),
+                x.usagePct != null && x.usagePct + "%",
+              ]
+                .filter(Boolean)
+                .join(" · "),
+            ),
+            data.clientPaise != null && "Client " + cash(data.clientPaise),
+            data.marginPaise != null && "Margin " + cash(data.marginPaise),
+            data.marginPct != null && data.marginPct + "%",
             !data.itemRate && "No client rate: against the budget rate",
             data.negative && "Negative margin",
-            cash(data.amountPaise),
+            "Chosen " + cash(data.amountPaise),
           ]
             .filter(Boolean)
             .join(" · "),

@@ -1,6 +1,8 @@
 import { can } from "../../platform/authz/index.js";
 import {
   rfqView,
+  rfqStates,
+  orderStates,
   rfqCreate,
   comparisonCreate,
   comparisonView,
@@ -25,7 +27,8 @@ export const workFlag = "ff.ctr.p1705";
 export function workEnabled(deps, a, projectId) {
   return (
     isEnabled(deps.db, workFlag, deps.config.mode, a.companyId) &&
-    can(a, workOrderView, { projectId })
+    can(a, workOrderView, { projectId }) &&
+    can(a, moneyView, { projectId })
   );
 }
 export function scope(deps, a, p, right) {
@@ -33,7 +36,7 @@ export function scope(deps, a, p, right) {
   const has = (k) => can(a, k, { projectId: p });
   // A commercial reviewer can read the work package through the subcontract menu.
   check(
-    has(right) || ([comparisonView, rfqView].includes(right) && has(moneyView)),
+    has(moneyView) && (has(right) || [comparisonView, rfqView].includes(right)),
     403,
     "Work RFQ access denied",
   );
@@ -211,8 +214,9 @@ export function technical(g, f) {
   const { s, projectId: p } = g;
   const latest = history(s, p, f.id)[0];
   const load = s.one(
-    "SELECT count(*) n,coalesce(sum(amount_paise),0) total FROM ctr_work_orders WHERE company_id=? AND subcontractor_id=? AND state='APPROVED' AND closed_on IS NULL AND deleted_at IS NULL",
+    "SELECT count(*) n,coalesce(sum(amount_paise),0) total FROM ctr_work_orders WHERE company_id=? AND project_id=? AND subcontractor_id=? AND state='APPROVED' AND closed_on IS NULL AND deleted_at IS NULL",
     s.c,
+    p,
     f.id,
   );
   const site = s.one(
@@ -294,7 +298,7 @@ export function workRfq(g, r) {
     vendors,
     lines,
     comparisonId: s.one(
-      "SELECT id FROM proc_comparisons WHERE rfq_id=? AND deleted_at IS NULL",
+      "SELECT id FROM proc_comparisons WHERE rfq_id=? AND deleted_at IS NULL AND state NOT IN ('REJECTED','WITHDRAWN')",
       r.id,
     )?.id,
     canEdit: g.has(rfqCreate),
@@ -326,11 +330,19 @@ export function quoteWork(g, r, b) {
     v = rfq.vendors.find((x) => x.id === b.subcontractorId);
   check(v, 422, "Choose an invited subcontractor");
   check(!v.quote, 409, "Quotation already entered");
+  const why = refuse(
+    g,
+    firms(g).find((f) => f.id === v.id),
+    rfq.trade,
+  );
+  check(!why, 409, why);
   check(
     typeof b.gstRegistered === "boolean" &&
       date(b.validTo) &&
       b.validTo >= (b.quotedOn || today(g.deps)) &&
-      date(b.quotedOn || today(g.deps)),
+      date(b.quotedOn || today(g.deps)) &&
+      (b.quotedOn || today(g.deps)) <= today(g.deps) &&
+      b.validTo >= today(g.deps),
     422,
     "Check GST and validity",
   );
@@ -375,37 +387,67 @@ export function quoteWork(g, r, b) {
   return workRfq(g, r);
 }
 export function workList(deps, a, q, comparisons = false) {
+  check(a?.userId, 401, "Sign in required");
+  check(
+    isEnabled(deps.db, workFlag, deps.config.mode, a.companyId),
+    404,
+    "Page unavailable",
+  );
   const { projects } = chooseProject(deps, a, q.projectId, workOrderView);
   const selected = projects.filter(
-    (p) => !q.projectId || q.projectId === "all" || q.projectId === p.code,
+    (p) =>
+      (!q.projectId || q.projectId === "all" || p.code === q.projectId) &&
+      can(a, moneyView, { projectId: p.code }),
   );
   check(selected.length, 403, "Project access required");
-  const rows = selected
-    .flatMap(({ code }) => {
-      const g = scope(deps, a, code, comparisons ? comparisonView : rfqView);
-      return g.s
-        .all(
-          `SELECT r.*,c.id cs,c.reference cs_ref,c.state cs_state,(SELECT count(*) FROM proc_rfq_vendors v WHERE v.rfq_id=r.id AND v.deleted_at IS NULL) asked,(SELECT count(*) FROM proc_quotes q WHERE q.rfq_id=r.id AND q.deleted_at IS NULL) received FROM proc_rfqs r LEFT JOIN proc_comparisons c ON c.rfq_id=r.id AND c.deleted_at IS NULL WHERE r.company_id=? AND r.project_id=? AND r.kind='WORK' AND r.deleted_at IS NULL ORDER BY r.reference DESC`,
-          g.s.c,
-          code,
-        )
-        .filter((r) => !comparisons || r.cs)
-        .map((r) => ({
-          id: comparisons ? r.cs : r.id,
-          reference: comparisons ? r.cs_ref : r.reference,
-          rfq: r.reference,
-          projectId: code,
-          scope: JSON.parse(r.work_scope).scope,
-          asked: r.asked,
-          received: r.received,
-          closesOn: r.closes_on,
-          state: comparisons ? r.cs_state : r.state,
-        }));
-    })
-    .filter((r) => !q.status || r.state === q.status);
+  const page = Number(q.page ?? 1),
+    size = Number(q.size ?? 50);
+  check(
+    Number.isSafeInteger(page) &&
+      page > 0 &&
+      Number.isSafeInteger(page * size) &&
+      Number.isInteger(size) &&
+      size >= 1 &&
+      size <= 100,
+    422,
+    "Check page and size",
+  );
+  check(
+    !q.status || Object.hasOwn(comparisons ? orderStates : rfqStates, q.status),
+    422,
+    "Choose a status of the list",
+  );
+  const s = store(deps, a),
+    doc = comparisons ? "c" : "r";
+  const from = `FROM proc_rfqs r ${comparisons ? "JOIN proc_comparisons c ON c.rfq_id=r.id AND c.company_id=r.company_id AND c.project_id=r.project_id AND c.work_choice IS NOT NULL AND c.deleted_at IS NULL" : ""}
+    WHERE r.company_id=? AND r.project_id IN (${selected.map(() => "?").join(",")})
+    AND r.kind='WORK' AND r.deleted_at IS NULL ${q.status ? "AND " + doc + ".state=?" : ""}`;
+  const args = [
+    s.c,
+    ...selected.map((p) => p.code),
+    ...(q.status ? [q.status] : []),
+  ];
+  const rows = s
+    .all(
+      `SELECT ${doc}.id,${doc}.reference,${doc}.state,r.reference rfq,r.project_id projectId,r.work_scope,
+    r.closes_on closesOn,(SELECT count(*) FROM proc_rfq_vendors v WHERE v.rfq_id=r.id AND v.deleted_at IS NULL) asked,
+    (SELECT count(*) FROM proc_quotes q WHERE q.rfq_id=r.id AND q.deleted_at IS NULL) received
+    ${from} ORDER BY ${doc}.reference DESC LIMIT ? OFFSET ?`,
+      ...args,
+      size,
+      (page - 1) * size,
+    )
+    .map(({ work_scope, ...row }) => ({
+      ...row,
+      scope: JSON.parse(work_scope).scope,
+    }));
+  const creators = selected.filter((p) =>
+    can(a, rfqCreate, { projectId: p.code }),
+  );
   return {
     rows,
-    projects,
-    canCreate: selected.some((p) => can(a, rfqCreate, { projectId: p.code })),
+    page: { page, size, total: s.one("SELECT count(*) n " + from, ...args).n },
+    projects: creators,
+    canCreate: creators.length > 0,
   };
 }

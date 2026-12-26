@@ -31,9 +31,12 @@ test("work RFQs check project, trade, registration, quotes and the RFQ lifecycle
   await (
     await login("naresh.p")
   )(root, "POST", body, 403);
-  const r = await api(root, "POST", body, 201),
+  const key = crypto.randomUUID();
+  const r = await api(root, "POST", body, 201, key),
     path = root + "/" + r.id;
   assert.equal((await api(path)).kind, "WORK");
+  assert.equal((await api(root, "POST", body, 201, key)).id, r.id);
+  await api(root, "POST", { ...body, scope: "changed" }, 409, key);
   assert.ok((await api(root + "?kind=WORK")).rows.some((x) => x.id === r.id));
   assert.equal((await api(path + "/send", "POST", {})).state, "SENT");
   const quote = {
@@ -50,7 +53,9 @@ test("work RFQs check project, trade, registration, quotes and the RFQ lifecycle
     { ...quote, subcontractorId: "unknown" },
     422,
   );
+  await api(path + "/quotes", "POST", { ...quote, validTo: "2020-01-01" }, 422);
   await api(path + "/quotes", "POST", quote, 201);
+  await api(path + "/close", "POST", {}, 409);
   await api(
     path + "/quotes",
     "POST",
@@ -66,6 +71,14 @@ test("work RFQs check project, trade, registration, quotes and the RFQ lifecycle
   assert.equal(c.lines[1].offers[0].rank, null);
   assert.equal(c.lines[0].offers[0].rank, 1);
   assert.equal(c.chosenId, ids[2]);
+  assert.equal(c.needsReason, false);
+  assert.equal(c.vendors[0].totalPaise, null);
+  await api(
+    "proc/comparisons/" + c.id,
+    "PATCH",
+    { version: c.version, subcontractorId: ids[0] },
+    422,
+  );
 });
 test("approved budgets, client margin, registration hold, choice and signed comparison PDF", async () => {
   const api = await login("sunil.t"),
@@ -180,6 +193,127 @@ test("a loss on one BOQ item requires Director review even if the whole package 
         ctx,
       ),
     );
+  } finally {
+    db.exec("ROLLBACK");
+  }
+});
+
+test("work records, PDFs and list pages respect project grants, commercial access and the work flag", async () => {
+  const sunil = await login("sunil.t"),
+    site = await login("kiran.j"),
+    other = await login("anand.k");
+  const paths = [
+    "proc/rfqs?kind=WORK&projectId=LVR-A",
+    "proc/rfqs/start?kind=WORK&projectId=LVR-A",
+    "proc/rfqs/RFQ-0036",
+    "proc/comparisons?kind=WORK&projectId=LVR-A",
+    "proc/comparisons/CS-0023",
+    "proc/comparisons/CS-0023/pdf",
+  ];
+  for (const read of [site, other])
+    for (const p of paths) await read(p, "GET", undefined, 403);
+  const menu = await sunil("ui/navigation");
+  assert.ok(
+    menu.groups
+      .find((g) => g.title === "Subcontracts")
+      .pages.some((p) => p.path === "/ctr/work-rfqs"),
+  );
+  assert.ok(!(await site("ui/navigation")).paths.includes("/ctr/work-rfqs"));
+  const page = await sunil(paths[0] + "&size=1&page=1");
+  assert.equal(page.rows.length, 1);
+  assert.equal(page.rows[0].projectId, "LVR-A");
+  assert.ok(page.page.total >= 1);
+  await sunil(paths[0] + "&size=101", "GET", undefined, 422);
+  assert.ok((await sunil("proc/rfqs")).workEnabled);
+  assert.ok((await sunil("proc/comparisons")).workEnabled);
+  assert.equal(
+    (await sunil("proc/comparisons")).rows.some(
+      (c) => c.reference === "CS-0023",
+    ),
+    false,
+  );
+  db.exec("BEGIN");
+  try {
+    db.exec(
+      "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.ctr.p1705'",
+    );
+    for (const p of paths) await sunil(p, "GET", undefined, 404);
+    assert.ok(!(await sunil("ui/navigation")).paths.includes("/ctr/work-rfqs"));
+    assert.equal((await sunil("proc/rfqs")).workEnabled, false);
+    assert.equal((await sunil("proc/comparisons")).workEnabled, false);
+  } finally {
+    db.exec("ROLLBACK");
+  }
+});
+
+test("the chosen firm and its quote must remain eligible, and submission follows the budget in force without reserving it", () => {
+  const a = actor("sunil.t"),
+    deps = withCtr({
+      db,
+      config: { mode: "test" },
+      clock: () => Date.parse("2026-12-18T06:00Z"),
+    });
+  const read = () => oneComparison(deps, a, "CS-0023");
+  const block = (words) => {
+    const c = read();
+    assert.match(c.blocked, words);
+    assert.throws(() => submitComparison(deps, a, c.id, "held-work"), {
+      status: 409,
+    });
+  };
+  db.exec("BEGIN");
+  try {
+    const c = read(),
+      v = c.vendors[1];
+    assert.throws(
+      () =>
+        chooseVendors(deps, actor("rajesh.b"), c.id, {
+          version: c.version,
+          subcontractorId: v.id,
+          reason: "Team available now",
+        }),
+      { status: 403 },
+    );
+    chooseVendors(deps, a, c.id, {
+      version: c.version,
+      subcontractorId: v.id,
+      reason: "Team available now",
+    });
+    assert.throws(
+      () =>
+        chooseVendors(deps, a, c.id, {
+          version: c.version,
+          subcontractorId: c.chosenId,
+        }),
+      { status: 409 },
+    );
+    db.prepare("UPDATE proc_quotes SET valid_to='2026-12-17' WHERE id=?").run(
+      v.quote.id,
+    );
+    block(/Quotation expired/);
+    db.prepare("UPDATE proc_quotes SET valid_to='2026-12-31' WHERE id=?").run(
+      v.quote.id,
+    );
+    db.prepare(
+      "UPDATE ctr_subcontractors SET categories=json_set(categories,'$.validTo','2026-12-17') WHERE id=?",
+    ).run(v.id);
+    block(/Registration expired/);
+    db.prepare(
+      "UPDATE ctr_subcontractors SET categories=json_set(categories,'$.validTo','2027-12-17') WHERE id=?",
+    ).run(v.id);
+    const id = c.lines[0].budgetLineId;
+    db.prepare("UPDATE bud_lines SET amount_paise=100 WHERE id=?").run(id);
+    block(/Waiting for a revision/);
+    assert.match(read().gates[0].waiting.reference, /BUD-0011/);
+    db.exec(
+      "UPDATE bud_documents SET state='APPROVED' WHERE reference='BUD-0011'",
+    );
+    assert.match(read().gates[0].revision, /BUD-0011/);
+    assert.equal(read().blocked, "");
+    db.exec(
+      "UPDATE bud_lines SET deleted_at='2026-12-18' WHERE wbs_code='LVR-A.06.003'",
+    );
+    block(/Not in the approved budget/);
   } finally {
     db.exec("ROLLBACK");
   }

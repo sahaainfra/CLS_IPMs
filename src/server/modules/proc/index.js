@@ -1,4 +1,5 @@
 import "./close.js";
+import { scope as workScope } from "./workRfqs.js";
 import { sendPaper } from "../core/documentFormats.js";
 import { replay } from "../../platform/http/idempotency.js";
 import {
@@ -68,19 +69,29 @@ export const proc = {
     "term_templates",
   ].map((t) => "proc_" + t),
   mount(api, deps) {
-    for (const [method, path, , answer, created = 200] of procRoutes)
+    for (const [method, path, permission, answer, created = 200] of procRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
         // A read, and the check of a file, save nothing and need no key.
         // A paper, or a file of a report.
         if (path.endsWith("/pdf") || (method === "get" && req.query.format))
           return answer(deps, req).then((paper) => sendPaper(res, paper));
-        if (method === "get" || (req.body?.dryRun === true && !/^\/proc\/(rfqs|quotes|comparisons)(\/|$)/.test(path)))
+        if (
+          method === "get" ||
+          (req.body?.dryRun === true &&
+            !/^\/proc\/(rfqs|quotes|comparisons)(\/|$)/.test(path))
+        )
           return res.json({ data: answer(deps, req) });
         const { status, body } = replay(deps, req, () => ({
           status: created,
           body: { data: answer(deps, req, req.get("Idempotency-Key")) },
         }));
+        // A saved idempotent response can outlive the user's project grant.
+        if (
+          body.data?.kind === "WORK" &&
+          /^\/proc\/(rfqs|comparisons)(\/|$)/.test(path)
+        )
+          workScope(deps, req.actor, body.data.projectId, permission);
         return res.status(status).json(body);
       });
   },
