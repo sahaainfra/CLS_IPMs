@@ -202,6 +202,7 @@ export const subOptions = [
 // The settings and their first values. Finance changes a value on the page; the
 // tax adviser confirms it before the first bill. Per cent in basis points.
 export const subSettings = [
+  ["ctr.pv.back_to_back_cap","Limit variation to client escalation","SWITCH",1],
   [
     "ctr.sub.rating_weights",
     "Monthly subcontractor rating weights",

@@ -1,3 +1,4 @@
+import { isEnabled } from "../core/flags.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
@@ -478,8 +479,20 @@ export function readOrder(deps, a, id) {
       s.c,
       id,
     );
+  const changesEnabled = isEnabled(
+    deps.db,
+    "ff.ctr.p1707",
+    deps.config.mode,
+    a.companyId,
+  );
   const data = {
     ...row,
+    changesEnabled,
+    canCheckMeasurement:
+      changesEnabled &&
+      live(o) &&
+      o.state !== "CLOSED" &&
+      can(a, "ctr.jms.view", { projectId: p }),
     canCheck: can(a, "bud.check.use", { projectId: p }),
     canEdit: maker && row.state === "DRAFT",
     canIssue: maker && row.state === "APPROVED",

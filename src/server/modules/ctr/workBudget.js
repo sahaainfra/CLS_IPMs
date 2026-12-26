@@ -141,7 +141,8 @@ export function mapItem(src, type, b, opening = false) {
   const basis =
     contract?.contract_type === "ITEM_RATE" && client ? "Client" : "Budget";
   const budgetRatePaise =
-    JSON.parse(line?.work_rates || "{}")[client?.itemCode] ?? line?.rate_paise;
+    JSON.parse(line?.work_rates || "{}")[client?.itemCode] ??
+    (line?.unit === unit ? line.rate_paise : null);
   const reference = basis === "Client" ? client.ratePaise : budgetRatePaise;
   const marginPaise =
     reference == null ? null : price(quantityMilli, reference) - amountPaise;
@@ -197,11 +198,12 @@ export function mapItem(src, type, b, opening = false) {
   };
 }
 export function mapped(src, o, l) {
+  const detail = JSON.parse(l.work_detail || "{}");
   const item = mapItem(
     src,
     o.type,
     {
-      ...JSON.parse(l.work_detail || "{}"),
+      ...detail,
       id: l.id,
       boqLineId: l.boq_line_id,
       budgetLineId: l.budget_line_id,
@@ -216,6 +218,11 @@ export function mapped(src, o, l) {
   );
   return {
     ...item,
+    extra: !!detail.extraApprovedOn,
+    rateBasis: detail.rateBasis,
+    variationId: detail.variationId,
+    approvedAfterWork: detail.approvedAfterWork,
+    lateReason: detail.lateReason,
     certifiedMilli: l.certified_milli,
     certifiedPaise: l.certified_paise,
     openPaise: l.amount_paise - l.certified_paise,
@@ -238,11 +245,22 @@ export function evaluate(g, items, id, record = false, live = false) {
         x.resource === l.resource &&
         x.costCode === l.costCode,
     );
-    const amountPaise = whole(same.reduce((a, x) => a + x.amountPaise, 0));
-    const quantityMilli = same.reduce(
-      (a, x) =>
-        a + (x.budgetUnit && x.unit !== x.budgetUnit ? 0 : x.quantityMilli),
+    const amountPaise = whole(
+      Math.max(
+        0,
+        same.reduce((a, x) => a + (x.changePaise ?? x.amountPaise), 0),
+      ),
+    );
+    const quantityMilli = Math.max(
       0,
+      same.reduce(
+        (a, x) =>
+          a +
+          (x.budgetUnit && x.unit !== x.budgetUnit
+            ? 0
+            : (x.changeMilli ?? x.quantityMilli)),
+        0,
+      ),
     );
     const query = {
       stage: "WO",
@@ -252,7 +270,12 @@ export function evaluate(g, items, id, record = false, live = false) {
       amountPaise,
       quantityMilli,
     };
-    const a = gate(g, query, false, record);
+    const a = gate(
+      g,
+      query,
+      l.changePaise != null && !amountPaise && !quantityMilli,
+      record,
+    );
     const usedQty = l.client
       ? placed
           .filter(
@@ -290,15 +313,16 @@ export function evaluate(g, items, id, record = false, live = false) {
       );
     const excess = beyondBoq && !extended;
     const missing = !l.budgetLineId || !a.found;
-    const result = live
-      ? "Within budget"
-      : a.waiting
-        ? "Waiting for a revision"
-        : missing
-          ? "Not in the approved budget"
-          : excess || a.result !== "Within budget"
-            ? "Over budget: blocked"
-            : "Within budget";
+    const result =
+      live || (l.changePaise != null && !amountPaise && !quantityMilli)
+        ? "Within budget"
+        : a.waiting
+          ? "Waiting for a revision"
+          : missing
+            ? "Not in the approved budget"
+            : excess || a.result !== "Within budget"
+              ? "Over budget: blocked"
+              : "Within budget";
     l.gate = {
       ...a,
       query,

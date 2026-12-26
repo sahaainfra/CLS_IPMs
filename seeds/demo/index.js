@@ -1,3 +1,4 @@
+import {seedWoRevision} from "./woRevision.js";
 import {seedWorkOrders} from "./workOrders.js";
 import { seedWorkRfqs } from "./workRfqs.js";
 import {seedWords} from "./words.js";
@@ -36,7 +37,7 @@ export function seedDemo(db, config) {
     for (const [login,name,role] of [["it.admin","IT Admin","ITADMIN"],["super.admin","Super Admin","SUPERADMIN"]]) provision(db,{company:"CLS",login,name,role,mobile:null,projects:[null],password:config.password});
     seedCalendar(db, config);
     if(!config.baselineOnly)seedWords(db,config);
-    if(!config.baselineOnly&&!config.skipPlanning&&!config.skipFinance&&!config.skipProcurement){seedWorkRfqs(db,config);seedWorkOrders(db,config);}
+    if(!config.baselineOnly&&!config.skipPlanning&&!config.skipFinance&&!config.skipProcurement){seedWorkRfqs(db,config);seedWorkOrders(db,config);seedWoRevision(db,config);}
     ensureSchedules({db},{companyId:"CLS",userId:"seed"});
     return changes() - before;
   });

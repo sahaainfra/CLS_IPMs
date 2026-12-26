@@ -26,6 +26,9 @@ const list = (kind, names) =>
 
 export const scope = {
   ctr_subcontractor_requests: project(),
+  ctr_wo_revisions: project(),
+  ctr_pv_indices: project(),
+  ctr_pv_periods: project(),
   // The project itself is found by its code.
   proj_projects: project({ column: "code" }),
   // Company-wide operations are filed under a project for approval only.

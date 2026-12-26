@@ -173,3 +173,10 @@ Adds checked JSON columns for work scope, BOQ and budget references, technical o
 ## 20261226152500_work_orders · ERP-066
 
 Adds the commercial snapshot and issue and acceptance evidence to ctr_work_orders, and item mapping and milestone details to ctr_work_order_items. Existing opening orders retain their paper references. Approval and acceptance triggers guard new measurement and bill links. Adds navigation and a second definition of CTR_WO_RELEASE. The old definition stays available to existing instances. Rollback removes the new fields and guards. Export any new evidence before rollback.
+
+## 20261226171100_wo_changes · ERP-067
+
+| Migration | Change | Rollback |
+| --- | --- | --- |
+| 20261226171100_wo_changes | Work order revision proposals linked to the core register, price indices and bill workings, measurement limits view and guards | Down script removes the guards, view and new tables. Export data before rollback. |
+| 20261226172800_wo_bill_guards | Index project, company and work-order foreign keys. Check extra work against the approved period and PD decision on bill lines. | Down script removes the two bill guards and their supporting indexes. |

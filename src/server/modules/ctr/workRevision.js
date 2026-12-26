@@ -2,15 +2,15 @@ import { budgetScope, createBudgetService, current } from "../bud/service.js";
 import { check } from "../eng/validators.js";
 import { evaluated, orderScope, live } from "./workOrders.js";
 export function startRevision(deps, a, id, b) {
-  const g = orderScope(deps, a, id),
-    scope = budgetScope(deps, a, g.projectId, "bud.budget.amend");
+  const g = orderScope(deps, a, id);
   const items = evaluated(g),
     l = items.find((x) => x.id === b.itemId);
-  check(
-    !live(g.o) && l?.gate.blocked && !l.gate.waiting,
-    409,
-    "Choose a blocked item",
-  );
+  check(!live(g.o), 409, "Choose a draft");
+  return reviseLine(g, l);
+}
+export function reviseLine(g, l) {
+  const scope = budgetScope(g.deps, g.actor, g.projectId, "bud.budget.amend");
+  check(l?.gate.blocked && !l.gate.waiting, 409, "Choose a blocked item");
   const svc = createBudgetService(scope),
     reason = (g.o.reference + " · " + l.description).slice(0, 200);
   const budget = current(scope);
