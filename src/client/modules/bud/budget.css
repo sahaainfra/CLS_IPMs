@@ -427,6 +427,17 @@
 }
 /* Leave room for two lines of WBS text without wrapping the money columns. */
 @media (min-width: 1024px) and (not (pointer: coarse)) {
+  /* Keep ten complete rows visible, including the intervening WBS groups. */
+  .frame.comfortable .budDesk:has(> .treeTable) {
+    row-gap: calc(var(--section-gap) / 3);
+  }
+  .frame.comfortable .budDesk > .treeTable {
+    max-height: calc(100dvh - var(--top-height) - var(--header-height) - var(--figure-height) - var(--control) - 2 * var(--section-gap));
+  }
+  .frame.comfortable .budDesk .treeTable tbody :is(th, td) {
+    border-bottom: 0;
+    box-shadow: inset 0 -1px var(--edge);
+  }
   .frame.comfortable .budDesk .treeTable .treeRow > th {
     min-width: 18rem;
   }
@@ -434,7 +445,7 @@
     height: var(--control);
   }
   .frame.comfortable .budDesk .treeTable .treeLeaf {
-    min-height: var(--control);
+    min-height: var(--list-height);
     font-size: var(--detail-size);
     line-height: 1.25;
   }

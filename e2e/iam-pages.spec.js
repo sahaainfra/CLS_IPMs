@@ -6,6 +6,8 @@ import { projectSession, projectServer } from "./two-projects-fixture";
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
+// Apply the existing everySize budget before the fixture builds and seeds the app.
+test.describe.configure({ timeout: 150000 });
 test.use({
   baseURL: async ({}, use) => {
     const fixture = await projectServer(
