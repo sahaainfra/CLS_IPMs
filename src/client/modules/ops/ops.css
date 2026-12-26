@@ -10,7 +10,10 @@
   gap: var(--section-gap);
   align-items: stretch;
 }
-.opsMetrics button {
+.ops .opsMetrics button {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: var(--bg-hover);
   border: 1px solid var(--line);
   border-radius: var(--corner);
@@ -24,7 +27,10 @@
   font-size: var(--title-size);
   color: var(--text-link);
 }
-.opsMetrics .opsDetail {
+.ops .opsMetrics .opsDetail {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: var(--detail-size);
 }
 .opsMetrics .warn strong {
@@ -60,16 +66,6 @@
 @media (max-width: 767px) {
   .ops .opsMetrics {
     grid-template-columns: repeat(var(--figure-count), minmax(0, 1fr));
-  }
-  .ops .opsMetrics .opsDetail {
-    min-width: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .ops .opsMetrics button {
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-    overflow-wrap: anywhere;
   }
 }
 .ops .packTop {
