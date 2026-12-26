@@ -61,6 +61,7 @@ export function workspace(deps, actor, projectId) {
         allowed(p.permission) &&
         (p.path!=="/payroll/my-payslips" || linkedPeople(deps,actor).some(x=>!selected||selected==="all"||x.project_id===selected)) &&
         enabled(p.flag) &&
+        (p.path!=="/settings/words" || enabled("ff.core.words1")) &&
         (!p.path.startsWith("/plan/") || (enabled("ff.plan.p1301") && allowed("plan.schedule.view"))) &&
         (!p.path.startsWith("/proj/") || enabled("ff.proj.p1004")) &&
         (p.path!=="/admin/backups" || allowed("admin.super.view") || enabled("ff.ops.project_backup")) &&

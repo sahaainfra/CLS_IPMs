@@ -29,8 +29,8 @@ export const scope = {
   // The project itself is found by its code.
   proj_projects: project({ column: "code" }),
   // Company-wide operations are filed under a project for approval only.
-  wf_instances: project({ where: "doc_type NOT LIKE 'OPS%'" }),
-  ui_work_items: project({ where: "module<>'ops'" }),
+  wf_instances: project({ where: "doc_type NOT LIKE 'OPS%' AND doc_type<>'WORD_CHANGE'" }),
+  ui_work_items: project({ where: "module<>'ops' AND id NOT LIKE 'WORD-%'" }),
   // Files also follow a link from a row in the pack.
   core_files: project({ linked: true }),
   core_record_files: child("core_files", "file_id"),
@@ -109,7 +109,8 @@ export const scope = {
   ),
   ...list(
     "company",
-    `core_audit core_audit_chain core_audit_checks core_company_holidays core_company_profile core_feature_flags
+    `core_word_changes core_word_editors core_word_reviews core_word_options
+     core_audit core_audit_chain core_audit_checks core_company_holidays core_company_profile core_feature_flags
      core_file_uploads core_holiday_sources core_pincodes core_print_settings qa_formats core_signoff_chains
      core_signoff_versions core_state_holidays core_states core_work_weeks est_settings iam_policy iam_profiles
      fin_accounts fin_bank_accounts fin_category_mappings fin_change_items fin_changes fin_cost_codes

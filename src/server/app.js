@@ -1,3 +1,5 @@
+import { withWords } from "./modules/core/wording/service.js";
+import { withCompanyWords } from "./modules/core/wording/catalog.js";
 import { serverWording } from "../shared/words/serverWording.js";
 import { mountBuiltApp } from "./platform/http/builtApp.js";
 import { trackFailures } from "./platform/http/errors.js";
@@ -27,7 +29,7 @@ import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import { registry } from "./modules/registry.js";
 export function createApp(input) {
-  const deps = withUpdates(withOps(withAgentic(withPay(withHr(withAccess(withSetup(withDemoRevisions(withMdm(withPlant(withRmc(withEst(withProjects(withBudget(withPlan(withFinance(withProc(withInv(withCtr(input)))))))))))))))))));
+  const deps = withUpdates(withOps(withAgentic(withPay(withHr(withAccess(withSetup(withDemoRevisions(withMdm(withPlant(withRmc(withEst(withProjects(withBudget(withPlan(withFinance(withProc(withInv(withCtr(withWords(input))))))))))))))))))));
   deps.authKey=authKey(input.config);
   const app = express();
   app.set("trust proxy", input.config.trustProxy ?? false);
@@ -41,6 +43,7 @@ export function createApp(input) {
   app.use(express.json({ limit: "1mb" }));
   app.use(auditChannel);
   app.use(actorMiddleware(deps));
+  app.use((req,res,next)=>withCompanyWords(deps,req.actor?.companyId,next));
   const api = express.Router();
   for (const module of registry) module.mount(api, deps);
   app.use("/api/v1", api);

@@ -1,3 +1,5 @@
+import wordEditor from "./text/wordEditor.json" with {type:"json"};
+import { liveWord } from "./live.js";
 import server from "./text/server.json" with { type: "json" };
 import paperHeadings from "./text/paperHeadings.json" with { type: "json" };
 import paper from "./text/paper.json" with { type: "json" };
@@ -34,6 +36,7 @@ export const languages = ["en", "te", "hi"];
 export const texts = new Map(
   Object.entries(/** @type {Record<string, {term?: string, en: Phrase, te?: Phrase, hi?: Phrase, state: string}>} */ ({
     ...common,
+    ...wordEditor,
     ...server,
     ...paperHeadings,
     ...paper,
@@ -89,9 +92,12 @@ export function say(
   }
   const source = entry?.term ? glossary.get(entry.term) : entry;
   const english = entry?.en || String(key).split("|")[0];
+  const form = typeof english === "string" ? "" : "#" + plurals.get(lang).select(Number(values.count));
+  const live = lang !== "en" && liveWord(entry?.term ?? "text:" + key + form, lang);
   const text =
     lang === "en"
       ? english
+      : live ? (short && live.short) || live.text
       : (short && source?.[lang + "_short"]) || source?.[lang] || english;
   const phrase =
     typeof text === "string"

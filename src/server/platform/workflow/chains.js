@@ -23,6 +23,7 @@ const standard = [
   },
 ];
 export const chains = {
+  WORD_CHANGE: [{code:"WORDS",role:"SYSADM,ITADMIN,ITADM,DIR",label:"Language approver"}],
   BUD_BUDGET:[control,pm,{...finance,dueHours:24},...standard.slice(2)],BUD_CHANGE:[control,pm,{...finance,dueHours:24},{"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amountChange", "min": 201}, "reason": "Up to 2 %"},{"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "amountChange", "min": 501}, "reason": "Up to 5 %"}],BUD_CONTINGENCY:[pm,{...finance,dueHours:24},pd],BUD_POLICY:[pm,finance,pd],
   RA_PM: [pm], RA_DIR: [director], RA_COMMGR: [{code:"COMMGR",role:"COMMGR",label:"Commercial Manager"}],
   EST_COMMERCIAL: [{code:"COMMGR",role:"COMMGR",label:"Commercial Manager"},pd],

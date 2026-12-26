@@ -1,3 +1,4 @@
+import {useLiveWords} from "./liveWords";
 import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { languageNames, say } from "../../shared/words/say.js";
 import {
@@ -12,6 +13,7 @@ import { api } from "./api/client";
 
 const Language = createContext(null);
 export function LanguageProvider({ actor, setActor, children }) {
+  useLiveWords(actor,setActor);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const enabled = actor.flags?.includes("ff.core.words1");

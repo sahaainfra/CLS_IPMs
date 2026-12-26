@@ -53,6 +53,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
     revisionDemo: !!config.demo && actor.companyId === "CLS",
     flags: [
       "ff.core.words1",
+  "ff.core.words2",
       "ff.workflow.protocol",
       "ff.core.revisions",
       "ff.core.files",

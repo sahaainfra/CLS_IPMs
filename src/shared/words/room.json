@@ -1,0 +1,188 @@
+{
+  "after": {
+    "px": 326,
+    "size": 13,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "back": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "cancel": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "chat": {
+    "px": 70,
+    "size": 11,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "close": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "excel": {
+    "px": 328,
+    "size": 13,
+    "place": "/settings/words · a",
+    "path": "/settings/words"
+  },
+  "filter": {
+    "px": 33,
+    "size": 14,
+    "place": "/settings/words · h2",
+    "path": "/settings/words"
+  },
+  "home": {
+    "px": 70,
+    "size": 11,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "more": {
+    "px": 20,
+    "size": 14,
+    "place": "/settings/words · h2",
+    "path": "/settings/words"
+  },
+  "my_day": {
+    "px": 70,
+    "size": 11,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "my_work": {
+    "px": 70,
+    "size": 11,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "next": {
+    "px": 326,
+    "size": 13,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "previous": {
+    "px": 326,
+    "size": 13,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "save": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "save_and_new": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "save_changes": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "save_draft": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "text:Both projects": {
+    "px": 136,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "text:Bring in marks": {
+    "px": 308,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "text:Filters": {
+    "px": 33,
+    "size": 14,
+    "place": "/settings/words · h2",
+    "path": "/settings/words"
+  },
+  "text:My Performance": {
+    "px": 70,
+    "size": 11,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "text:Next at": {
+    "px": 326,
+    "size": 13,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "text:Not checked": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "text:Save as draft": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "text:Save as Draft": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "text:Save change": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "text:Switch off": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "text:Waiting for the check": {
+    "px": 318,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  },
+  "text:Word": {
+    "px": 26,
+    "size": 17,
+    "place": "/settings/words · h1",
+    "path": "/settings/words"
+  },
+  "text:Words": {
+    "px": 26,
+    "size": 17,
+    "place": "/settings/words · h1",
+    "path": "/settings/words"
+  },
+  "text:Words to check": {
+    "px": 308,
+    "size": 15,
+    "place": "/settings/words · button",
+    "path": "/settings/words"
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "Words": {
+    "en": "Words",
+    "te": "పదాలు",
+    "hi": "शब्द",
+    "state": "new"
+  },
+  "Suggested": {
+    "en": "Suggested",
+    "te": "సూచించారు",
+    "hi": "सुझाया गया",
+    "state": "new"
+  },
+  "Undone": {
+    "en": "Undone",
+    "te": "వెనక్కి తీసుకున్నారు",
+    "hi": "वापस लिया",
+    "state": "new"
+  },
+  "Not taken": {
+    "en": "Not taken",
+    "te": "తీసుకోలేదు",
+    "hi": "नहीं लिया",
+    "state": "new"
+  },
+  "Right": {
+    "en": "Right",
+    "te": "సరిగ్గా ఉంది",
+    "hi": "सही है",
+    "state": "new"
+  },
+  "Correct": {
+    "en": "Correct",
+    "te": "సరిచేయండి",
+    "hi": "सुधारें",
+    "state": "new"
+  },
+  "Skip": {
+    "en": "Skip",
+    "te": "వదిలేయండి",
+    "hi": "छोड़ें",
+    "state": "new"
+  },
+  "Bring in marks": {
+    "en": "Bring in marks",
+    "te": "మార్పులు తెచ్చుకోండి",
+    "hi": "सुधार लाएं",
+    "state": "new"
+  },
+  "Words to check": {
+    "en": "Words to check",
+    "te": "చూడాల్సిన పదాలు",
+    "hi": "जाँच के शब्द",
+    "state": "new"
+  },
+  "This word is wrong": {
+    "en": "This word is wrong",
+    "te": "ఈ పదం తప్పు",
+    "hi": "यह शब्द गलत है",
+    "state": "new"
+  },
+  "Tap a word": {
+    "en": "Tap a word",
+    "te": "పదం ఎంచుకోండి",
+    "hi": "शब्द चुनें",
+    "state": "new"
+  },
+  "Suggest wording": {
+    "en": "Suggest wording",
+    "te": "పదం సూచించండి",
+    "hi": "शब्द सुझाएं",
+    "state": "new"
+  },
+  "New wording": {
+    "en": "New wording",
+    "te": "కొత్త పదం",
+    "hi": "नया शब्द",
+    "state": "new"
+  },
+  "Short form": {
+    "en": "Short form",
+    "te": "చిన్న రూపం",
+    "hi": "छोटा रूप",
+    "state": "new"
+  },
+  "Current wording": {
+    "en": "Current wording",
+    "te": "ఇప్పటి పదం",
+    "hi": "अभी का शब्द",
+    "state": "new"
+  },
+  "Fits": {
+    "en": "Fits",
+    "te": "సరిపోతుంది",
+    "hi": "जगह है",
+    "state": "new"
+  },
+  "Fits with the short form": {
+    "en": "Fits with the short form",
+    "te": "చిన్న రూపం సరిపోతుంది",
+    "hi": "छोटा रूप ठीक है",
+    "state": "new"
+  },
+  "Use suggestion": {
+    "en": "Use suggestion",
+    "te": "సూచన తీసుకోండి",
+    "hi": "सुझाव लें",
+    "state": "new"
+  },
+  "Word editor": {
+    "en": "Word editor",
+    "te": "పదం మార్చేవారు",
+    "hi": "शब्द संपादक",
+    "state": "new"
+  },
+  "Word approver": {
+    "en": "Word approver",
+    "te": "పదం అప్రూవ్ చేసేవారు",
+    "hi": "शब्द मंज़ूर करने वाले",
+    "state": "new"
+  },
+  "Ask a second person": {
+    "en": "Ask a second person",
+    "te": "మరొకరి అప్రూవల్ తీసుకోండి",
+    "hi": "दूसरे व्यक्ति से मंज़ूरी लें",
+    "state": "new"
+  },
+  "Allow suggestions": {
+    "en": "Allow suggestions",
+    "te": "సూచనలు తీసుకోండి",
+    "hi": "सुझाव लें",
+    "state": "new"
+  },
+  "Show changed words": {
+    "en": "Show changed words",
+    "te": "మారిన పదాలు చూపండి",
+    "hi": "बदले शब्द दिखाएं",
+    "state": "new"
+  },
+  "Review release conflict": {
+    "en": "Review release conflict",
+    "te": "కొత్త పదం చూడండి",
+    "hi": "नया शब्द जाँचें",
+    "state": "new"
+  },
+  "Login name": {
+    "en": "Login name",
+    "te": "లాగిన్ పేరు",
+    "hi": "लॉगिन नाम",
+    "state": "new"
+  },
+  "Use a shorter word": {
+    "en": "Use a shorter word",
+    "te": "చిన్న పదం వాడండి",
+    "hi": "छोटा शब्द लिखें",
+    "state": "new"
+  },
+  "No results": {
+    "en": "No results",
+    "te": "ఏమీ లేవు",
+    "hi": "कुछ नहीं मिला",
+    "state": "new"
+  },
+  "Loading": {
+    "en": "Loading",
+    "term": "loading.material_into_a_vehicle",
+    "state": "new"
+  },
+  "Words updated": {
+    "en": "Words updated",
+    "te": "పదాలు మారాయి",
+    "hi": "शब्द बदल गए",
+    "state": "new"
+  }
+}
