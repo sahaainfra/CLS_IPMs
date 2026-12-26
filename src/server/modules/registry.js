@@ -1,3 +1,4 @@
+import { mountWords } from "./core/words.js";
 import {plan} from "./plan/index.js";
 import {bud} from "./bud/index.js";
 import {fin} from "./fin/index.js";
@@ -95,6 +96,7 @@ export const registry = [
       mountCoreHome(api, deps);
       mountAdmin(api,deps);
       mountTheme(api, deps);
+      mountWords(api, deps);
       mountCalendar(api, deps);
       mountReports(api, deps);
       mountFormats(api, deps);

@@ -131,3 +131,4 @@ Planning delivery (151–155) uses the existing Planning gate `ff.plan.p1301`. T
 `ff.ops.project_backup` enables project packs and their schedules, and the Project-wise tab of `/admin/backups`, in development, test and demo. The three `ops.backup.project.*` permissions decide who sees, takes and downloads. With the flag off the company backup works as before.
 
 Prompt 462 must update `src/server/modules/core/flags.js` to read approved go-live values in staging and production instead of always returning false. Until then the flags stay off.
+| ff.core.words1 | Company and personal language choices, glossary summary | Off by default, enabled in development and test. Off forces English and preserves choices. |

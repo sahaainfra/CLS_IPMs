@@ -30,4 +30,5 @@ export const routes = [
   ["post", "/auth/password", "change", "iam.password.change"],
   ["post", "/auth/logout", "logout", "iam.session.end"],
   ["get", "/me", "me", "iam.session.view"],
+  ["put", "/me/language", "language", "iam.session.view"],
 ];
