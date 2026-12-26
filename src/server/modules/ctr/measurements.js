@@ -237,7 +237,10 @@ export function detail(g) {
     source,
     order_no: o.reference,
     name: party(g, o.subcontractor_id).name,
-    files: evidence(g),
+    files: evidence(g).map((f) => {
+      const { previewUrl, downloadUrl } = files(g.deps).get(g.actor, f.id);
+      return { ...f, previewUrl, downloadUrl };
+    }),
     mine:
       g.actor.userId === m.created_by &&
       can(g.actor, create, { projectId: g.projectId }),

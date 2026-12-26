@@ -1,3 +1,4 @@
+import {seedBook} from "./jms.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 
 // Optional historical document fixture for 18 December. The opening-only
@@ -80,6 +81,7 @@ export function seedDashboard({ db, config }) {
               measurement_id: m.id,
             }),
           );
+        seedBook(db,config,s,m.id,items,lake,waiting);
         return { lines, gross, id: m.id };
       }
       const m = lake

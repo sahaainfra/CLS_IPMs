@@ -15,6 +15,7 @@ import { openingResolver } from "./openingOrders.js";
 import { ctrRoutes } from "./routes.js";
 import "./close.js";
 import "./events.js";
+import "./jmsActivity.js";
 export const withCtr = (deps) => ({
   ...deps,
   fileResolvers: {
