@@ -262,7 +262,11 @@ test("seed refusal, audit and repeatability", (t) => {
 test("health, structured errors, headers and request size", async (t) => {
   const deps = setup(t);
   const request = await api(t, deps);
-  assert.equal((await request("health")).status, 503);
+  // Migrating synchronously can outlast the server's idle socket timeout.
+  // Use a fresh connection for the post-migration check.
+  const before = await request("health", { headers: { Connection: "close" } });
+  assert.equal(before.status, 503);
+  await before.arrayBuffer();
   migrateUp(deps.db);
   const response = await request("health");
   assert.equal(response.status, 200);
