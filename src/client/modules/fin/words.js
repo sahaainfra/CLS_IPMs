@@ -13,6 +13,8 @@ const keys = {
 };
 export const finText = (lang) => (key) => {
   if (lang === "en" || typeof key !== "string") return key;
+  const count = /^(\d+) (waiting|heads)$/.exec(key);
+  if (count) return count[1] + " " + say(lang, count[2]);
   if (key.startsWith("Blocked: ")) {
     const reason = key
       .slice(9)

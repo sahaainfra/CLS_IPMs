@@ -236,6 +236,8 @@ import { finText } from "../src/client/modules/fin/words.js";
 test("finance reasons preserve account codes, values and dates", () => {
   for (const lang of languages) {
     const t = finText(lang);
+    assert.equal(t("1 waiting"), "1 " + say(lang, "waiting"));
+    assert.equal(t("6 heads"), "6 " + say(lang, "heads"));
     assert.equal(t("Open"), say(lang, "Open|status"));
     assert.match(
       t("Blocked: Project is required on 560007, 560008 starts on 2026-12-18"),
