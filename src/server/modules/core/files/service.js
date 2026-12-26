@@ -768,13 +768,15 @@ export function files(deps) {
         where.push(column + "=?");
         args.push(value);
       }
+    // Match the calendar day shown in the gallery, including offset timestamps.
+    const localDay = "date(COALESCE(m.taken_at,f.received_at), '+330 minutes')";
     if (from) {
-      where.push("COALESCE(m.taken_at,f.received_at)>=?");
+      where.push(localDay + ">=?");
       args.push(from);
     }
     if (to) {
-      where.push("COALESCE(m.taken_at,f.received_at)<=?");
-      args.push(to + "T23:59:59.999Z");
+      where.push(localDay + "<=?");
+      args.push(to);
     }
     const visible = all(
       "SELECT f.* FROM core_files f JOIN core_file_meta m ON f.id=m.file_id WHERE " +

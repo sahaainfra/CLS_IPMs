@@ -471,3 +471,22 @@ test("Planning activities and constraints keep scoped photo evidence",async()=>{
     await other(path,403)
   }
 })
+
+test("gallery date filters include exactly the India calendar day", async () => {
+  const ids = [];
+  for (const taken_at of [
+    "2025-04-13T18:29:59.999Z",
+    "2025-04-13T18:30:00.000Z",
+    "2025-04-14T18:29:59.999Z",
+    "2025-04-14T18:30:00.000Z",
+  ]) {
+    const row = await manager("core/files", 200, "POST", multipart({ ...input, taken_at }));
+    await manager("core/record-files", 200, "POST", { ...target, fileId: row.id, kind: "BEFORE" });
+    ids.push(row.id);
+  }
+  const gallery = await manager(
+    "core/photos?projectId=LVR-A&purpose=GRN&from=2025-04-14&to=2025-04-14",
+  );
+  const selected = gallery.map((row) => row.id).filter((id) => ids.includes(id));
+  assert.deepEqual(selected, [ids[2], ids[1]]);
+});
