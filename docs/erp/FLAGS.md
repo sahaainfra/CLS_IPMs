@@ -63,7 +63,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.ctr.p1703 | Subcontractor entry and approval | OFF | ON | ON | ON | OFF | OFF |
 | ff.ctr.p1704 | Subcontractor dashboard and rating | OFF | ON | ON | ON | OFF | OFF |
 | ff.ctr.p1705 | Work RFQs and comparisons | OFF | ON | ON | ON | OFF | OFF |
-| ff.ctr.p1706 | Work orders | OFF | ON | ON | ON | OFF | OFF |
+| ff.ctr.p1706 | Work orders, commitments, issue and acceptance | OFF | ON | ON | ON | OFF | OFF |
 | ff.ctr.p1707 | Work order amendments | OFF | ON | ON | ON | OFF | OFF |
 | ff.ctr.p1708 | Joint measurements | OFF | ON | ON | ON | OFF | OFF |
 | ff.ctr.p1709 | Measurement checks | OFF | ON | ON | ON | OFF | OFF |

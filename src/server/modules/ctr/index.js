@@ -1,3 +1,6 @@
+import {orderFiles,dispatchOrder} from "./workIssue.js";
+import {orderResolver} from "./workApproval.js";
+import {workOrderType,releaseType} from "../../../shared/subcontracts.js";
 import {workResolver} from "../proc/workComparisons.js";
 import {workComparisonType} from "../../../shared/subcontracts.js";
 import { sendPaper } from "../core/documentFormats.js";
@@ -12,11 +15,14 @@ export const withCtr = (deps) => ({
   ...deps,
   fileResolvers: {
     ...deps.fileResolvers,
+    ctr_work_orders: orderFiles(deps),
     ctr_subcontractors: fileRule(deps, false),
     ctr_private_proof: fileRule(deps, true),
   },
   workflowResolvers: {
     ...deps.workflowResolvers,
+    [workOrderType]: orderResolver(deps,workOrderType),
+    [releaseType]: orderResolver(deps,releaseType),
     [workComparisonType]: workResolver(deps),
     [subRegType]: registrationResolver(deps),
     [openingType]: openingResolver(deps),
@@ -55,6 +61,8 @@ export const ctr = {
     for (const [method, path, , answer, created = 200] of ctrRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
+        if(path.endsWith("/issue")||path.endsWith("/code")) return dispatchOrder(deps,req,res,path.endsWith("/code"));
+        if(path.endsWith("/print")) return answer(deps,req).then(p=>sendPaper(res,p));
         if (
           [
             "/ctr/budget-comparison",
@@ -74,6 +82,7 @@ export const ctr = {
           status: created,
           body: { data: answer(deps, req, req.get("Idempotency-Key")) },
         }));
+        if(body.data?.wrongCode)return res.status(422).json({error:{code:"INVALID_CODE",message:"Check the code"}});
         return res.status(status).json(body);
       });
   },

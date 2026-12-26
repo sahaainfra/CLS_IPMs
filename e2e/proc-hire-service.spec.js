@@ -113,7 +113,8 @@ everySize(
     await review(page, w, "", root);
     await shot("order-service");
     await list("WORK");
-    await expect(m).toContainText("Comes with Subcontracts, Step 17");
+    await expect(m).toContainText("Make work orders in Subcontracts");
+    await expect(m).toContainText("WO-0005");
     await expect(page.getByRole("button", { name: /^New/ })).toHaveCount(0);
     await projectSession(page, "anand.k");
     await page.goto("/#/proc/orders?project=NH44-B&id=HO-0022");

@@ -80,7 +80,9 @@ everySize(
     await m.getByRole("button", { name: /^Before the ERP/ }).click();
     await expect(named("OPN-0001")).toContainText("Deccan TMT Traders");
     await m.getByRole("button", { name: /^Work orders/ }).click();
-    await expect(m).toContainText("Comes with Subcontracts, Step 17");
+    await expect(m).toContainText("Make work orders in Subcontracts");
+    await expect(m).toContainText("WO-0006");
+    await expect(m.getByRole("button", { name: "New work order" })).toHaveCount(0);
     await m.getByRole("button", { name: /^Purchase/ }).click();
     await review(page, w, "", root);
     await shot("orders");

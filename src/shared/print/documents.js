@@ -163,7 +163,7 @@ export function workOrder(d) {
       ...table,
       B.totalsBlock({ rows: t.rows, words: amountInWords(t.total), left: d.totalsNotes ?? [] }),
       B.boxRow([{ title: "PAYMENT TERMS", rows: d.paymentTerms, region: "payment" }, { title: "TIME, RETENTION AND TAXES", rows: d.deliveryTerms, region: "delivery" }]),
-      ...(d.free?.length ? [B.heading("Material given free by us", { region: "free" }), ...B.table({ region: "free", columns: [{ k: "n", label: "No.", type: "num" }, { k: "m", label: "Material", min: 60 }, { k: "q", label: "Quantity", type: "qty" }, { k: "a", label: "Wastage allowed", type: "num" }, { k: "b", label: "Excess recovered at", min: 34 }], rows: d.free.map((s, i) => ({ n: i + 1, m: s.name, q: qty(s.qty) + " " + s.unit, a: s.allow, b: s.basis })) })] : []),
+      ...(d.free?.length ? [B.heading("Material given free by us", { region: "free" }), ...B.table({ region: "free", columns: [{ k: "n", label: "No.", type: "num" }, { k: "m", label: "Material", min: 60 }, { k: "q", label: "Quantity", type: "qty" }, { k: "a", label: "Wastage allowed", type: "num" }, { k: "b", label: "Excess recovered at", min: 34 }], rows: d.free.map((s, i) => ({ n: i + 1, m: s.name, q: s.qty == null ? s.unit : qty(s.qty) + " " + s.unit, a: s.allow, b: s.basis })) })] : []),
     ];
     return termsSections(B, d, before, B.signatures({ people: d.people, perRow: d.signPerRow, note: d.signNote }));
   };

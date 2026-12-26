@@ -430,7 +430,7 @@ export function createOrder(deps, actor, b, key) {
     "Choose material that waits for its order",
   );
   const type = b.type ?? "PO";
-  check(type !== "WORK", 422, "Work orders come with Subcontracts (Step 17)");
+  check(type !== "WORK", 422, "Make work orders in Subcontracts");
   check(Object.hasOwn(orderTypes, type), 422, "Choose the kind of order");
   const reason = text(b.reason, 500);
   check(

@@ -178,8 +178,8 @@ test("each tile counts its own papers", async () => {
     [2, 1, 1860000],
   );
   assert.deepEqual([of("excess").value, of("excess").paise], [1, 4698551]);
-  assert.equal(of("blocked").value, 1);
-  assert.equal(of("budgetUsed").missing, 1);
+  assert.equal(of("blocked").value, 2);
+  assert.equal(of("budgetUsed").missing, 2);
   // The same figures as the comparison of the same projects.
   const compare = await (
     await as("mahesh.r")
@@ -196,12 +196,13 @@ test("the work list has the words and the decisions name what is asked", async (
     status = Object.fromEntries(data.work.map((r) => [r.reference, r.status]));
   assert.equal(status["SDN-9101"], "Disputed");
   assert.equal(status["SRA-9102"], "On hold");
+  assert.equal(status["WO-0006"], "Blocked");
   assert.equal(status["WO-9101"], "Blocked");
   assert.equal(status["JMS-9102"], "To sign");
   const chips = Object.fromEntries(data.chips.map((c) => [c.key, c.count]));
   assert.deepEqual(
     [chips.disputed, chips["on hold"], chips.blocked, chips["to sign"]],
-    [1, 1, 1, 1],
+    [1, 1, 2, 1],
   );
   assert.deepEqual(
     data.decisions.map((d) => [d.reference, d.kind, d.amountPaise]),
