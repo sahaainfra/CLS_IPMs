@@ -1,3 +1,5 @@
+import {acceptOrder,orderPaper} from "./workIssue.js";
+import {startRevision} from "./workRevision.js";
 import { dashboardFile } from "./dashboardReport.js";
 import { remark, remarkRight } from "./ratings.js";
 import { ratings, runRatings, runRight, saveAssessment } from "./ratings.js";
@@ -23,7 +25,25 @@ import { addTaxLine, changeTaxLine, listTaxLines } from "./taxLines.js";
 import { registerRight } from "../../../shared/registration.js";
 import { start, edit, submit, detail, checkDuplicate } from "./registration.js";
 import { selection } from "./registrationLife.js";
+import {createOrderRight} from "../../../shared/workOrders.js";
+import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js";
+import {submitOrder} from "./workApproval.js";
 export const ctrRoutes = [
+ ["post","/ctr/work-orders/:id/copy",createOrderRight,(d,r,k)=>copyOrder(d,r.actor,r.params.id,k),201],
+ ["get","/ctr/work-orders/:id/print",workOrderView,(d,r)=>orderPaper(d,r.actor,r.params.id,r.query)],
+ ["post","/ctr/work-orders/:id/issue",createOrderRight],
+ ["post","/ctr/work-orders/:id/code",createOrderRight],
+ ["post","/ctr/work-orders/:id/accept",createOrderRight,(d,r,k)=>acceptOrder(d,r.actor,r.params.id,r.body,k)],
+ ["post","/ctr/work-orders/:id/revision","bud.budget.amend",(d,r)=>startRevision(d,r.actor,r.params.id,r.body),201],
+ ["get","/ctr/work-orders",workOrderView,(d,r)=>listOrders(d,r.actor,r.query)],
+ ["get","/ctr/work-orders/new",createOrderRight,(d,r)=>choices(d,r.actor,r.query.projectId)],
+ ["post","/ctr/work-orders",createOrderRight,(d,r,k)=>saveOrder(d,r.actor,r.body,k),201],
+ ["post","/ctr/work-orders/from-comparison/:csId",createOrderRight,(d,r,k)=>saveOrder(d,r.actor,r.body,k,r.params.csId),201],
+ ["get","/ctr/work-orders/:id",workOrderView,(d,r)=>readOrder(d,r.actor,r.params.id)],
+ ["get","/ctr/work-orders/:id/gate",workOrderView,(d,r)=>readOrder(d,r.actor,r.params.id).items.map(l=>({id:l.id,description:l.description,...l.gate}))],
+ ["get","/ctr/work-orders/:id/mapping",workOrderView,(d,r)=>readOrder(d,r.actor,r.params.id).items],
+ ["patch","/ctr/work-orders/:id",createOrderRight,(d,r,k)=>saveOrder(d,r.actor,r.body,k,null,r.params.id)],
+ ["post","/ctr/work-orders/:id/submit",createOrderRight,(d,r,k)=>submitOrder(d,r.actor,r.params.id,k)],
   [
     "post",
     "/ctr/sub-ratings/assessments",

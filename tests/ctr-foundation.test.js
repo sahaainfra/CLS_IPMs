@@ -415,7 +415,7 @@ test("the numbers of Subcontracts start where the demo documents start", () => {
   try {
     for (const [prefix, who, number] of [
       ["SCR", "sunil.t", "SCR-0009"],
-      ["WO", "pavan.r", "WO-0005"],
+      ["WO", "pavan.r", "WO-0007"],
       ["JMS", "kiran.j", "JMS-0001"],
       ["SRA", "pavan.r", "SRA-0001"],
       ["SAD", "pavan.r", "SAD-0001"],

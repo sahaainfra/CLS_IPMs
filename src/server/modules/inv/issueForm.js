@@ -1,3 +1,5 @@
+import {isEnabled} from "../core/flags.js";
+import {orderFlag} from "../../../shared/workOrders.js";
 import {
   issueCreate,
   issueFlag as flag,
@@ -125,6 +127,9 @@ export function issueStart(
     }),
     ...(kind === "MACHINE" && { machines: machines(g) }),
     ...(kind === "SUBCON" && {
+      workOrders: isEnabled(deps.db,orderFlag,deps.config.mode,s.c) ? s.all(
+        `SELECT o.id,o.reference,f.partner_id partnerId FROM ctr_work_orders o JOIN ctr_subcontractors f ON f.id=o.subcontractor_id WHERE o.company_id=? AND o.project_id=? AND o.deleted_at IS NULL AND o.state IN ('APPROVED','ISSUED') AND f.deleted_at IS NULL ORDER BY o.reference`,s.c,project
+      ).map(order=>({...order,freeIssue:s.all("SELECT item_id itemId,name,wbs_code wbsCode,unit,allowance_bp allowanceBp,basis FROM ctr_wo_free_issue WHERE company_id=? AND work_order_id=? AND deleted_at IS NULL",s.c,order.id)})):[],
       subcontractors: s
         .all(
           "SELECT id,name,details FROM mdm_catalog WHERE company_id=? AND project_id=? AND page='partners' AND state='APPROVED' AND deleted_at IS NULL ORDER BY name",

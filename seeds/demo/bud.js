@@ -243,6 +243,7 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
       ) {
         const amount_paise = Math.round((quantity_milli * rate_paise) / 1000);
         const line = {
+          ...(["Reinforcement fixing", "Placing of RCC M30"].includes(resource) && { cost_code: "LAB-CON" }),
           resource,
           category,
           unit,

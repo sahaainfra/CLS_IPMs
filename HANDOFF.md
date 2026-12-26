@@ -1,4 +1,12 @@
-# CLS Infra ERP handoff · ERP-065
+# CLS Infra ERP handoff · ERP-066
+
+ERP-065 merged at [f9c1a2f6](https://github.com/sahaainfra/CLS_IPMs/commit/f9c1a2f64308652f2e27998a4103b43c05fde3f6). [Main checks](https://github.com/sahaainfra/CLS_IPMs/actions/runs/51964881442) passed.
+
+The [ERP-066 report](docs/erp/prompt-log/ERP-066.md) covers subcontract work orders, issue and acceptance, gating, accounting and focused verification. See the [screen captures](audit-reports/fresh-ui/ERP-066) for owner review. The owner declined the ERP-066 full test. Keep the full test, route check and whole-site walks on hold. Use disposable databases for demo approvals. No production messages or decisions have been authorised.
+
+Verify the final pushed branch and main SHAs using GitHub Checks and Git ancestry before advancing. The next file is `ERP-067-200-S17-06-amendments-extra-items-and-price-variation.txt`. Wait for its prompt.
+
+## ERP-065 history
 
 The owner resumed ERP-065 after the pause at `14e564ca`. The comparison, work RFQ flow, permissions, budget and registration checks, printing and targeted browser coverage are complete. Read the [ERP-065 report](docs/erp/prompt-log/ERP-065.md) for migration details, results and open visual review. [Screenshots](audit-reports/fresh-ui/ERP-065) include both example projects. The approved baseline and the original BOQ register remain intact alongside the additional work lines.
 
@@ -11,5 +19,3 @@ The owner resumed ERP-065 after the pause at `14e564ca`. The comparison, work RF
 ## Standing hold
 
 No full runs for 001 / ERP-016, 002 / ERP-017 or 003 / ERP-065 until explicitly instructed. This includes `npm test`, `npm run erp:route-check` and whole-site text walks. No timed restart. Only disposable local databases were used for the work examples. No production approval was issued.
-
-ERP-066 / 199, work orders with the budget gate, has not started. Wait for its prompt.

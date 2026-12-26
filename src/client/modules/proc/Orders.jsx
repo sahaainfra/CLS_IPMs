@@ -1,3 +1,4 @@
+import {ProcurementOrders} from "../ctr/OrderList";
 import { useState } from "react";
 import {
   comparisonsPath,
@@ -90,7 +91,7 @@ function List({ route, go, scope, t }) {
         ))}
       </div>
       {tab === "WORK" ? (
-        <p className="panel padBox">{t("Comes with Subcontracts, Step 17")}</p>
+        <ProcurementOrders {...{go,scope,t}}/>
       ) : rows.length ? (
         <TreeTable
           columns={[

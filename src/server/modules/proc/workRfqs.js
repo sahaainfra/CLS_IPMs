@@ -214,7 +214,7 @@ export function technical(g, f) {
   const { s, projectId: p } = g;
   const latest = history(s, p, f.id)[0];
   const load = s.one(
-    "SELECT count(*) n,coalesce(sum(amount_paise),0) total FROM ctr_work_orders WHERE company_id=? AND project_id=? AND subcontractor_id=? AND state='APPROVED' AND closed_on IS NULL AND deleted_at IS NULL",
+    "SELECT count(*) n,coalesce(sum(amount_paise),0) total FROM ctr_work_orders WHERE company_id=? AND project_id=? AND subcontractor_id=? AND state IN ('APPROVED','ISSUED') AND closed_on IS NULL AND deleted_at IS NULL",
     s.c,
     p,
     f.id,

@@ -167,7 +167,7 @@ test("work without a budget line says so and has no budget", async () => {
     null,
     "Not in the approved budget",
   ]);
-  assert.equal(data.totals.missing, 1);
+  assert.equal(data.totals.missing, 2);
   // The node has a line with money. The warning is still there.
   const node = (
     await ask("pavan.r", { projectId: project, by: "wbs" })
@@ -219,7 +219,7 @@ test("a closed order counts with what was billed on it", async () => {
     wop,
     "WO-9003",
     [{ wbs_code: girders, budget_line_id: line.id, amount_paise: 90000000 }],
-    { state: "APPROVED", approved_on: "2026-12-01" },
+    { state: "ISSUED", approved_on: "2026-12-01", issued_at: "2026-12-02", accepted_at: "2026-12-03" },
   );
   billed(order, "SRA-9002", [
     {
