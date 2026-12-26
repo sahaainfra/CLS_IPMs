@@ -125,7 +125,7 @@ everySize("Material reconciliation", async (page, w) => {
   await open("naresh.p", paper);
   await inTelugu(page);
   await page.reload();
-  await expect(cement).toContainText(say("te", "Permit"));
+  await expect(cement).toContainText(say("te", "Allowed use"));
   await review(page, w, "", root);
   await shot("reconciliation-te");
 });
