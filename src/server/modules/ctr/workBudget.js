@@ -1,0 +1,248 @@
+import { gate } from "../bud/ledger.js";
+import { budgetInForce } from "../proc/service.js";
+import { boqOf, note } from "../proc/workRfqs.js";
+import { check } from "../eng/validators.js";
+import { date } from "../hr/validators.js";
+
+export function whole(n, max = Number.MAX_SAFE_INTEGER, min = 0) {
+  check(
+    Number.isSafeInteger(n) && n >= min && n <= max,
+    422,
+    "Check the quantity, rate or percentage",
+  );
+  return n;
+}
+export function price(qty, rate) {
+  const amount = Number((BigInt(qty) * BigInt(rate) + 500n) / 1000n);
+  return whole(amount);
+}
+export function sources(g) {
+  const { s, projectId: p } = g,
+    args = [s.c, p];
+  const contract = s.one(
+    "SELECT * FROM proj_contracts WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+    ...args,
+  );
+  const boq = boqOf(g).map((l) => ({
+    ...l,
+    itemCode: l.itemCode || l.description.match(/^\d+\.\d+/)?.[0] || l.wbsCode,
+  }));
+  const activities = s.all(
+    "SELECT id,code,title,wbs_code wbsCode,starts,finish,critical FROM plan_activities WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY code",
+    ...args,
+  );
+  const wbs = s.all(
+    "SELECT id,code,name FROM proj_wbs WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+    ...args,
+  );
+  const lines = budgetInForce(g).lines.filter((l) =>
+    ["LAB-CON", "SUB-CIV", "SUB-MEP"].includes(l.cost_code),
+  );
+  return { contract, boq, activities, wbs, lines };
+}
+export function mapItem(src, type, b, opening = false) {
+  const { lines, boq, wbs, activities, contract } = src;
+  const internal = b.notInBoq === true;
+  const client = internal
+    ? null
+    : boq.find(
+        (l) =>
+          l.id === b.boqLineId ||
+          (opening &&
+            !b.boqLineId &&
+            l.wbsCode === b.wbsCode &&
+            l.unit === b.unit),
+      );
+  check(
+    !b.boqLineId || client || opening,
+    422,
+    "Choose a client BOQ item of this project",
+  );
+  const code = client?.wbsCode || note(b.wbsCode);
+  const node = wbs.find((l) => l.code === code);
+  check(
+    node || client || lines.some((l) => l.wbs_code === code) || opening,
+    422,
+    "Choose a WBS code",
+  );
+  const labour = type === "LABOUR_RATE";
+  const possible = lines
+    .filter(
+      (l) =>
+        (l.wbs_code === code || code.startsWith(l.wbs_code + ".")) &&
+        (opening ||
+          (labour ? l.cost_code === "LAB-CON" : l.cost_code !== "LAB-CON")),
+    )
+    .sort((a, b) => b.wbs_code.length - a.wbs_code.length);
+  const line =
+    possible.find((l) => l.id === b.budgetLineId) ||
+    possible.find((l) => l.resource === b.resource) ||
+    possible[0];
+  const activity = activities.find(
+    (l) => l.wbsCode === code && (!b.activityId || l.id === b.activityId),
+  );
+  check(
+    !b.activityId || activity || opening,
+    422,
+    "Choose an activity of this WBS",
+  );
+  const description = note(b.description || client?.description),
+    unit = note(client?.unit || b.unit, 40);
+  check(description && unit, 422, "Enter an item and unit");
+  const quantityMilli = whole(b.quantityMilli, Number.MAX_SAFE_INTEGER, 1),
+    ratePaise = whole(b.ratePaise, Number.MAX_SAFE_INTEGER, 1),
+    amountPaise = price(quantityMilli, ratePaise);
+  check(amountPaise > 0, 422, "Enter an amount of at least one paisa");
+  const basis =
+    contract?.contract_type === "ITEM_RATE" && client ? "Client" : "Budget";
+  const budgetRatePaise =
+    JSON.parse(line?.work_rates || "{}")[client?.itemCode] ?? line?.rate_paise;
+  const reference = basis === "Client" ? client.ratePaise : budgetRatePaise;
+  const marginPaise =
+    reference == null ? null : price(quantityMilli, reference) - amountPaise;
+  const milestones = (b.milestones || []).map((m) => {
+    check(type === "LUMP_SUM" && date(m.dueOn), 422, "Check milestone date");
+    return { dueOn: m.dueOn, shareBp: whole(m.shareBp, 10000, 1) };
+  });
+  if (milestones.length)
+    check(
+      milestones.reduce((a, m) => a + m.shareBp, 0) === 10000,
+      422,
+      "Milestone shares must total 100 %",
+    );
+  return {
+    id: b.id,
+    description,
+    unit,
+    quantityMilli,
+    ratePaise,
+    amountPaise,
+    client,
+    boqLineId: client?.id || null,
+    clientRatePaise: client?.ratePaise ?? null,
+    wbsCode: code,
+    wbsName: node?.name,
+    wbsId: node?.id,
+    activity,
+    activityId: activity?.id || null,
+    costCode:
+      line?.cost_code ||
+      (labour
+        ? "LAB-CON"
+        : /MEP|electric|plumbing|HVAC/i.test(node?.name)
+          ? "SUB-MEP"
+          : "SUB-CIV"),
+    budgetLineId: line?.id || null,
+    budgetRatePaise,
+    budgetWbs: line?.wbs_code || code,
+    resource: line?.resource || description,
+    budgetUnit: line?.unit,
+    basis,
+    marginPaise,
+    negative: reference != null && ratePaise > reference,
+    notInBoq: internal,
+    internalReason: note(b.internalReason),
+    drawing: note(b.drawing),
+    milestones,
+    comparisonLineId: b.comparisonLineId || null,
+  };
+}
+export function mapped(src, o, l) {
+  const item = mapItem(
+    src,
+    o.type,
+    {
+      ...JSON.parse(l.work_detail || "{}"),
+      id: l.id,
+      boqLineId: l.boq_line_id,
+      budgetLineId: l.budget_line_id,
+      activityId: l.activity_id,
+      wbsCode: l.wbs_code,
+      unit: l.unit,
+      ratePaise: l.rate_paise,
+      quantityMilli: l.quantity_milli,
+      description: l.description,
+    },
+    o.source === "OPENING",
+  );
+  return {
+    ...item,
+    certifiedMilli: l.certified_milli,
+    certifiedPaise: l.certified_paise,
+    openPaise: l.amount_paise - l.certified_paise,
+  };
+}
+// Check the entire split before committing any row. A live order already appears
+// in the ledger and must not be deducted a second time when it is displayed.
+export function evaluate(g, items, id, record = false, live = false) {
+  const { s, projectId } = g;
+  const placed = s.all(
+    `SELECT l.boq_line_id,l.wbs_code,l.unit,l.quantity_milli,o.source FROM ctr_work_order_items l JOIN ctr_work_orders o ON o.id=l.work_order_id WHERE o.company_id=? AND o.project_id=? AND o.id<>? AND o.state IN ('APPROVED','ISSUED','CLOSED') AND o.deleted_at IS NULL AND l.deleted_at IS NULL`,
+    s.c,
+    projectId,
+    id || "",
+  );
+  for (const l of items) {
+    const same = items.filter(
+      (x) =>
+        x.budgetWbs === l.budgetWbs &&
+        x.resource === l.resource &&
+        x.costCode === l.costCode,
+    );
+    const amountPaise = whole(same.reduce((a, x) => a + x.amountPaise, 0));
+    const quantityMilli = same.reduce(
+      (a, x) =>
+        a + (x.budgetUnit && x.unit !== x.budgetUnit ? 0 : x.quantityMilli),
+      0,
+    );
+    const query = {
+      stage: "WO",
+      wbsCode: l.budgetWbs,
+      costCode: l.costCode,
+      item: l.resource,
+      amountPaise,
+      quantityMilli,
+    };
+    const a = gate(g, query, false, record);
+    const usedQty = l.client
+      ? placed
+          .filter(
+            (x) =>
+              x.boq_line_id === l.boqLineId ||
+              (!x.boq_line_id &&
+                x.source === "OPENING" &&
+                x.wbs_code === l.wbsCode &&
+                x.unit === l.unit),
+          )
+          .reduce((t, x) => t + x.quantity_milli, 0) +
+        items
+          .filter((x) => x.boqLineId === l.boqLineId)
+          .reduce((t, x) => t + x.quantityMilli, 0)
+      : 0;
+    const excess = usedQty > l.client?.quantityMilli;
+    const missing = !l.budgetLineId || !a.found;
+    const result = live
+      ? "Within budget"
+      : a.waiting
+        ? "Waiting for a revision"
+        : missing
+          ? "Not in the approved budget"
+          : excess || a.result !== "Within budget"
+            ? "Over budget: blocked"
+            : "Within budget";
+    l.gate = {
+      ...a,
+      query,
+      usedQty,
+      result,
+      blocked: result !== "Within budget",
+      reasonType: excess ? "QUANTITY_CHANGE" : a.reasonType,
+      leftAfter: live ? a.balance : a.leftAfter,
+      usedPct: a.budget
+        ? Math.round(((a.used + (live ? 0 : amountPaise)) * 10000) / a.budget) /
+          100
+        : null,
+    };
+  }
+  return items;
+}

@@ -169,3 +169,7 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 ## 20261226133500_work_rfqs · ERP-065
 
 Adds checked JSON columns for work scope, BOQ and budget references, technical offers and the selected package on the four existing procurement records. A budget line can carry BOQ-specific rates within the package. Adds the Subcontracts shortcut. Down removes the shortcut and those five columns, including any work-specific fields saved since upgrade. No new tables or backup scopes.
+
+## 20261226152500_work_orders · ERP-066
+
+Adds the commercial snapshot and issue and acceptance evidence to ctr_work_orders, and item mapping and milestone details to ctr_work_order_items. Existing opening orders retain their paper references. Approval and acceptance triggers guard new measurement and bill links. Adds navigation and a second definition of CTR_WO_RELEASE. The old definition stays available to existing instances. Rollback removes the new fields and guards. Export any new evidence before rollback.

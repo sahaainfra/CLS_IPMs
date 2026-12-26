@@ -1,0 +1,12 @@
+DROP TRIGGER IF EXISTS ctr_bills_order_upd;
+DROP TRIGGER IF EXISTS ctr_bills_order_ins;
+DROP TRIGGER IF EXISTS ctr_measurements_order_upd;
+DROP TRIGGER IF EXISTS ctr_measurements_order_ins;
+DELETE FROM ui_navigation_entries WHERE id IN ('/ctr/work-orders','/ctr/work-orders/new');
+ALTER TABLE ctr_work_order_items DROP COLUMN work_detail;
+ALTER TABLE ctr_work_orders DROP COLUMN acceptance;
+ALTER TABLE ctr_work_orders DROP COLUMN accepted_at;
+ALTER TABLE ctr_work_orders DROP COLUMN issued_at;
+ALTER TABLE ctr_work_orders DROP COLUMN order_detail;
+DELETE FROM wf_definitions WHERE id='CTR_WO_RELEASE:2' AND NOT EXISTS(SELECT 1 FROM wf_instances WHERE definition_id='CTR_WO_RELEASE:2');
+UPDATE wf_definitions SET active=1 WHERE id='CTR_WO_RELEASE:1' AND NOT EXISTS(SELECT 1 FROM wf_definitions WHERE id='CTR_WO_RELEASE:2');

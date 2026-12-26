@@ -663,6 +663,15 @@ export function workflow(deps) {
               d.context=JSON.stringify(context);
             }
             // A returned document may have a revised, server-calculated value.
+            // A changed work order may need a different chain for this cycle.
+            const nextChain = workflowResolvers[d.doc_type]?.resubmitChain?.(actor,d);
+            if (nextChain && nextChain !== d.doc_type) {
+              const def = activeDefinition(actor.companyId,nextChain);
+              check(def,409,"Approval chain unavailable");
+              d.doc_type=nextChain;
+              d.definition_id=def.id;
+              run("UPDATE wf_instances SET doc_type=?,definition_id=? WHERE id=?",nextChain,def.id,d.id);
+            }
             const revised = workflowResolvers[d.doc_type]?.resubmitAmount?.(actor, d);
             if (revised !== undefined) {
               check(Number.isSafeInteger(revised) && revised > 0, 422, "Invalid amount");

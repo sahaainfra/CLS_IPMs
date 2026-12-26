@@ -1,3 +1,5 @@
+import {orderResolver} from "./workApproval.js";
+import {workOrderType,releaseType} from "../../../shared/subcontracts.js";
 import {workResolver} from "../proc/workComparisons.js";
 import {workComparisonType} from "../../../shared/subcontracts.js";
 import { sendPaper } from "../core/documentFormats.js";
@@ -17,6 +19,8 @@ export const withCtr = (deps) => ({
   },
   workflowResolvers: {
     ...deps.workflowResolvers,
+    [workOrderType]: orderResolver(deps,workOrderType),
+    [releaseType]: orderResolver(deps,releaseType),
     [workComparisonType]: workResolver(deps),
     [subRegType]: registrationResolver(deps),
     [openingType]: openingResolver(deps),
