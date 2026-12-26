@@ -185,3 +185,18 @@ test("batching plant routes share headings without changing units", () => {
       assert.equal(rmcText(lang)(unit), unit);
   }
 });
+import { billText } from "../src/client/modules/plant/billLabels.js";
+import { visitText } from "../src/client/modules/plant/visitLabels.js";
+import { fleetPages } from "../src/shared/fleet.js";
+import { operations } from "../src/shared/plantPages.js";
+test("fleet shifts distinguish daylight and keep machine units", () => {
+  for (const lang of ["te", "hi"]) {
+    for (const p of [...fleetPages, ...operations]) {
+      assert.ok(texts.has(p.label), p.label);
+      assert.equal(billText(lang)(p.label), p[lang]);
+    }
+    assert.equal(visitText(lang)("Day"), say(lang, "Day|daylight"));
+    for (const unit of ["km", "L/h", "L"])
+      assert.equal(billText(lang)(unit), unit);
+  }
+});

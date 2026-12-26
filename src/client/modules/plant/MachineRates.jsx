@@ -238,7 +238,7 @@ export default function MachineRates({ actor, scope, go, hasPath }) {
                                 {t("Fuel included")} ·{" "}
                                 {t(m.fuelIncluded ? "Yes" : "No")} ·{" "}
                                 {t("Operator included")} ·{" "}
-                                {t(m.operatorIncluded ? "Yes" : "No")} · GST{" "}
+                                {t(m.operatorIncluded ? "Yes" : "No")} · {t("GST")}{" "}
                                 {m.gst ?? "—"}%
                               </small>
                             </>
@@ -254,7 +254,7 @@ export default function MachineRates({ actor, scope, go, hasPath }) {
                           )}
                           {m.dayPaise != null && (
                             <small>
-                              {t("Per day")} ({m.hoursPerDay} h) ·{" "}
+                              {t("Per day")} ({m.hoursPerDay} {t("h")}) ·{" "}
                               {price(m.dayPaise)}
                             </small>
                           )}
