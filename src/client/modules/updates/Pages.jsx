@@ -575,8 +575,8 @@ function Close({ data: d, t, send, route, scope }) {
                           );
                       }}
                     >
-                      <strong>{r.department}</strong>
-                      {r.title}
+                      <strong>{t(r.department)}</strong>
+                      {t(r.title)}
                       <b className={r.daysLate ? "warn" : "tag"}>
                         {t(r.state)}{" "}
                         {r.daysLate > 0 &&
@@ -599,12 +599,12 @@ function Close({ data: d, t, send, route, scope }) {
         {current && (
           <form className="panel" onSubmit={submit} key={current.id}>
             <h2>
-              {current.department} · {current.project_id}
+              {t(current.department)} · {current.project_id}
             </h2>
             {group.map((r) => (
               <section className="entry" key={r.id}>
                 <b>
-                  {r.title} · {t(r.state)}
+                  {t(r.title)} · {t(r.state)}
                 </b>
                 {r.state === "Closed not final" && (
                   <strong className="warn">
@@ -665,7 +665,7 @@ function Close({ data: d, t, send, route, scope }) {
             {closed && (
               <>
                 <h3>
-                  {t("Changes after close")} · {current.title}
+                  {t("Changes after close")} · {t(current.title)}
                 </h3>
                 {["record", "old", "new", "reason"].map((k) => (
                   <label key={k}>
@@ -690,7 +690,7 @@ function Close({ data: d, t, send, route, scope }) {
         </summary>
         {d.past.map((r, i) => (
           <div className="entry" key={i}>
-            {r.period} · {r.department} · {r.project_id} · {t(r.state)}{" "}
+            {r.period} · {t(r.department)} · {r.project_id} · {t(r.state)}{" "}
             {r.onTime && t("On time")}
           </div>
         ))}

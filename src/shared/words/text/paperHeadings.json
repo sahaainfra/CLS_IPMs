@@ -1,4 +1,6 @@
 {
+  "Project register · Demo": {"en":"Project register · Demo","te":"ప్రాజెక్ట్ రిజిస్టర్ · డెమో","hi":"प्रोजेक्ट रजिस्टर · डेमो","state":"new"},
+  "Contract (₹)": {"en":"Contract (₹)","te":"కాంట్రాక్ట్ (₹)","hi":"कॉन्ट्रैक्ट (₹)","state":"new"},
   "ACCOUNT": {"en": "ACCOUNT", "term": "account", "state": "new"},
   "AGAINST": {"en": "AGAINST", "te": "పోలిక తేదీ", "hi": "के मुक़ाबले", "state": "new"},
   "Accepted by the other party": {"en": "Accepted by the other party", "te": "ఇతర పక్షం అంగీకారం", "hi": "दूसरे पक्ष की स्वीकृति", "state": "new"},

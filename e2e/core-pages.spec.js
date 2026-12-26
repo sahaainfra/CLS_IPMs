@@ -194,6 +194,7 @@ test.describe("Company pages", () => {
     await expect(page.locator("[name=address]")).toHaveValue(address);
     await page.getByText("Print and reports", { exact: true }).click();
     await expect(page.locator(".letter")).toContainText(address);
+    await expect(page.locator(".downloads").getByLabel("Document language").first()).toHaveValue("en");
     for (const [name, ext] of [
       ["Excel", "xlsx"],
       ["PDF", "pdf"],

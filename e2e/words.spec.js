@@ -1,10 +1,15 @@
 import { test, expect } from "@playwright/test";
 import { usePersonalServer } from "./personal-fixture";
 import { projectSession } from "./two-projects-fixture";
-import { languageNames, say } from "../src/shared/words/say.js";
+import { languageNames, say, texts } from "../src/shared/words/say.js";
 
 const now = "2026-12-18T06:00Z";
-usePersonalServer(undefined, () => Date.parse(now));
+const messages = [];
+usePersonalServer(
+  undefined,
+  () => Date.parse(now),
+  (m) => messages.push(m),
+);
 test("storekeeper changes language offline without losing a count note", async ({
   page,
 }) => {
@@ -70,41 +75,117 @@ test("storekeeper changes language offline without losing a count note", async (
 });
 
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
-import { texts } from "../src/shared/words/say.js";
+
 const screens = {
- "mahesh.r": ["me","work","collab/messages","work/files","work/revisions","calendar","plant/home","rmc/home","ctr/sub"],
- "sravani.t":["bud/home","plan/home","proj/home"],
- "naresh.p":["inv"],
- "rajesh.b":["proc"],
- "lakshmi.k":["est/home"],
- "swathi.g":["pay/home"],
- "suresh.k":["hr/home"],
- "gopal.r":["mdm/home"],
- "admin.cls":["iam/home"],
- "sridhar.v":["core/home"],
- "naveen.k":["finance/setup"]
+  "mahesh.r": {
+    me: "Mahesh R",
+    work: "Approvals and tasks",
+    "collab/messages": "Project team",
+    "work/files": "Files and photos",
+    "work/revisions": "Revisions",
+    calendar: "Calendar",
+    "plant/home": "Machinery",
+    "rmc/home": "Plant",
+    "ctr/sub": "Subcontracts dashboard",
+    "my-day": "My Day",
+    "mis-close": "MIS close",
+  },
+  "sravani.t": {
+    "bud/home": "Budget",
+    "plan/home": "Planning",
+    "proj/home": "Projects",
+  },
+  "naresh.p": { inv: "Stores" },
+  "rajesh.b": { proc: "Procurement" },
+  "lakshmi.k": { "est/home": "Estimates" },
+  "swathi.g": { "pay/home": "Payroll" },
+  "suresh.k": { "hr/home": "Staff and HR" },
+  "gopal.r": { "mdm/home": "Item Master" },
+  "admin.cls": {
+    "iam/home": "Users and access",
+    "admin/theme": "Colour theme",
+  },
+  "sridhar.v": { "core/home": "Company set-up" },
+  "naveen.k": { "finance/setup": "Finance set-up" },
+  "it.admin": { "admin/backups": "Backups" },
 };
-everySize("Language across modules",async(page,w)=>{
- for(const [user,paths] of Object.entries(screens)){
-  await projectSession(page,user);
-  for(const language of ["en","te","hi"]){
-   const response=await page.request.put("/api/v1/iam/me/language",{data:{language}});
-   expect(response.ok()).toBeTruthy();
-   await page.goto("about:blank");
-   for(const path of paths){
-    await page.goto("about:blank");await page.goto("/#/"+path+"?project="+(user==="naresh.p"?"LVR-A":"all"));
-    await expect(page.locator("html")).toHaveAttribute("lang",language);
-    await page.locator(".content :is(h1,h2,h3,button):visible").first().waitFor({timeout:5000}).catch(()=>{});
-    await page.evaluate(()=>document.fonts.ready);
-    const labels=await page.locator(".content :is(h1,h2,h3,button,legend,label,th,summary):visible").evaluateAll(nodes=>nodes.flatMap(n=>[n.innerText.trim(),n.getAttribute("aria-label")]).filter(Boolean));
-    const english=labels.filter(key=>texts.has(key)&&say(language,key)!==key);
-    console.log("LABELS",path,language,labels.length,JSON.stringify(labels.slice(0,2)),JSON.stringify([...new Set(english)]));
-    if(path==="me"){
-     await noOverflow(page);
-     await bigEnough(page);
-     await expect(page.locator(".languagePicker").first()).toBeVisible();
+
+everySize(
+  "Language across modules",
+  async (page, w) => {
+    for (const [user, paths] of Object.entries(screens)) {
+      await projectSession(page, user, () => messages.at(-1).code);
+      for (const language of ["en", "te", "hi"]) {
+        await page.goto("about:blank");
+        const response = await page.request.put("/api/v1/iam/me/language", {
+          data: { language },
+        });
+        expect(response.ok()).toBeTruthy();
+        for (const [path, title] of Object.entries(paths)) {
+          const label = path === "inv" && w < 768 ? "Stores day" : title;
+          const project = ["inv", "mis-close", "my-day"].includes(path)
+            ? "LVR-A"
+            : "all";
+          const note = [w, language, path].join(" ");
+          await test.step(note, async () => {
+            await page.goto("/#/" + path + "?project=" + project);
+            await expect(page.locator("html")).toHaveAttribute(
+              "lang",
+              language,
+            );
+            const content = page.locator(".content");
+            const expected = path === "me" ? label : say(language, label);
+            await expect(
+              content
+                .locator("h1,h2,.chatTitle")
+                .filter({ hasText: expected })
+                .first(),
+              note,
+            ).toBeVisible({ timeout: 15000 });
+            if (path === "me")
+              await expect(
+                page.locator(".languagePicker").first(),
+              ).toBeVisible();
+            await page.evaluate(() => document.fonts.ready);
+            const labels = await content
+              .locator(":is(h1,h2,h3,button,legend,label,th,summary):visible")
+              .evaluateAll((nodes) =>
+                nodes
+                  .flatMap((n) => [
+                    n.innerText.trim(),
+                    n.getAttribute("aria-label"),
+                    n.title,
+                  ])
+                  .filter(Boolean),
+              );
+            expect(labels.length, note).toBeGreaterThan(1);
+            const english = labels.filter(
+              (key) => texts.has(key) && say(language, key) !== key,
+            );
+            expect.soft([...new Set(english)], note).toEqual([]);
+            for (const comfortable of [true, false]) {
+              await page
+                .locator(".frame")
+                .evaluate(
+                  (el, value) => el.classList.toggle("comfortable", value),
+                  comfortable,
+                );
+              await noOverflow(page);
+              await bigEnough(page);
+            }
+            if (process.env.WORDS_SHOTS && language === "hi")
+              await page.screenshot({
+                path:
+                  "audit-reports/fresh-ui/ERP-016/" +
+                  path.replaceAll("/", "-") +
+                  "-" +
+                  w +
+                  ".png",
+              });
+          });
+        }
+      }
     }
-   }
-  }
- }
-},480000);
+  },
+  900000,
+);

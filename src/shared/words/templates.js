@@ -24,7 +24,7 @@ export function templates(keys) {
         if (end < pos) break;
         values[name] = text.slice(pos, end);
         pos = end + separator.length;
-        if (i === names.length - 1) return {key,values};
+        if (i === names.length - 1) return { key, values };
       }
     }
     return undefined;

@@ -180,8 +180,11 @@ export function LanguageSettings({ settings, language, canEdit }) {
   );
 }
 
+export function useLanguage() {
+  return useContext(Language)?.language ?? "en";
+}
 export function useWords() {
-  const language = useContext(Language)?.language ?? "en";
+  const language = useLanguage();
   return (key, values = {}) => say(language, key, values);
 }
 
