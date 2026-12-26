@@ -224,6 +224,7 @@ function Editor({ t, back, order, route, done, data, projectId }) {
                       onChange={(e) =>
                         patch({
                           notInBoq: e.target.checked,
+                          drawing: "",
                           boqLineId: null,
                           activityId: null,
                           budgetLineId: null,
@@ -242,6 +243,9 @@ function Editor({ t, back, order, route, done, data, projectId }) {
                         (wbsCode) =>
                           patch({
                             wbsCode,
+                            drawing:
+                              data.wbs.find((w) => w.code === wbsCode)
+                                ?.drawing || "",
                             activityId: null,
                             budgetLineId: null,
                           }),
@@ -259,6 +263,9 @@ function Editor({ t, back, order, route, done, data, projectId }) {
                         patch({
                           boqLineId: id,
                           wbsCode: b?.wbsCode || "",
+                          drawing:
+                            data.wbs.find((w) => w.code === b?.wbsCode)
+                              ?.drawing || "",
                           unit: b?.unit || "",
                           description: b?.description || "",
                           quantityMilli: b?.quantityMilli || 0,

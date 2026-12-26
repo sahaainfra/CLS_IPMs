@@ -446,7 +446,8 @@ function Order(ctx) {
                 l.activity && (
                   <p key={l.id}>
                     {l.activity.code} · {fullDate(l.activity.starts)} –{" "}
-                    {fullDate(l.activity.finish)}{" "}
+                    {fullDate(l.activity.finish)} · {t("Float")}{" "}
+                    {l.activity.float} {t("days")}{" "}
                     {l.activity.critical && t("Critical")}
                   </p>
                 ),
@@ -536,6 +537,11 @@ function Mapping({ l, go, t, d }) {
         "/proj/wbs",
         l.wbsId,
         l.wbsCode + " · " + (l.wbsName || l.description),
+      )}
+      {l.drawing && (
+        <p>
+          {t("Drawing")} · {l.drawing}
+        </p>
       )}
       {l.budgetLineId &&
         link("/bud/budget", l.gate.budgetId, l.resource + " · " + l.costCode)}

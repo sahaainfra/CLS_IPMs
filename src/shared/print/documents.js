@@ -126,7 +126,7 @@ export function purchaseOrder(d) {
         ...table,
         B.totalsBlock({ rows: t.rows, words: amountInWords(t.total), left: d.totalsNotes ?? [] }),
         ...(d.showTaxTable || g.rows.length > 1 ? B.table(taxTable(g, inter)) : []),
-        ...(d.schedule?.length ? [B.heading("Delivery schedule", { region: "schedule" }), ...B.table({ region: "schedule", columns: [{ k: "n", label: "No.", type: "num" }, { k: "d", label: "Date", nowrap: true }, { k: "q", label: "Quantity", type: "qty" }, { k: "r", label: "Remarks", min: 40 }], rows: d.schedule.map((s, i) => ({ n: i + 1, d: s.date, q: s.qty == null ? s.unit : qty(s.qty) + " " + s.unit, r: s.note ?? "" })) })] : []),
+        ...(d.schedule?.length ? [B.heading("Delivery schedule", { region: "schedule" }), ...B.table({ region: "schedule", columns: [{ k: "n", label: "No.", type: "num" }, { k: "d", label: "Date", nowrap: true }, { k: "q", label: "Quantity", type: "qty" }, { k: "r", label: "Remarks", min: 40 }], rows: d.schedule.map((s, i) => ({ n: i + 1, d: s.date, q: qty(s.qty) + " " + s.unit, r: s.note ?? "" })) })] : []),
         B.boxRow([{ title: "PAYMENT TERMS", rows: d.paymentTerms, region: "payment" }, { title: d.termsTitle ?? "DELIVERY AND OTHER TERMS", rows: d.deliveryTerms, region: "delivery" }]),
       ];
       const sign = B.signatures({ people: d.people, perRow: d.signPerRow, note: d.signNote });

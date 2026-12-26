@@ -1,3 +1,4 @@
+import { network } from "../plan/network.js";
 import { gate } from "../bud/ledger.js";
 import { budgetInForce } from "../proc/service.js";
 import { boqOf, note } from "../proc/workRfqs.js";
@@ -28,17 +29,52 @@ export function sources(g) {
     itemCode: l.itemCode || l.description.match(/^\d+\.\d+/)?.[0] || l.wbsCode,
   }));
   const activities = s.all(
-    "SELECT id,code,title,wbs_code wbsCode,starts,finish,critical FROM plan_activities WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY code",
+    `SELECT a.id,a.code,a.title,a.wbs_code wbsCode,a.starts,a.finish,a.critical,a.schedule_id scheduleId,d.state
+     FROM plan_activities a JOIN plan_documents d ON d.id=a.schedule_id
+     WHERE a.company_id=? AND a.project_id=? AND a.deleted_at IS NULL AND d.deleted_at IS NULL
+     AND d.state IN ('APPROVED','SUPERSEDED') ORDER BY d.state,a.code`,
     ...args,
   );
   const wbs = s.all(
-    "SELECT id,code,name FROM proj_wbs WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+    `SELECT w.id,w.code,w.name,d.drawing FROM proj_wbs w LEFT JOIN proj_wbs_details d
+     ON d.wbs_id=w.id AND d.company_id=w.company_id AND d.project_id=w.project_id AND d.deleted_at IS NULL
+     WHERE w.company_id=? AND w.project_id=? AND w.deleted_at IS NULL`,
     ...args,
   );
   const lines = budgetInForce(g).lines.filter((l) =>
     ["LAB-CON", "SUB-CIV", "SUB-MEP"].includes(l.cost_code),
   );
   return { contract, boq, activities, wbs, lines };
+}
+// Reuse Planning's dependency calculation for the schedules on this order only.
+export function scheduleDetails(g, items) {
+  const { s, projectId } = g;
+  const schedules = new Set(
+    items.map((l) => l.activity?.scheduleId).filter(Boolean),
+  );
+  if (!schedules.size) return;
+  const end = s.one(
+    "SELECT end_date FROM proj_projects WHERE company_id=? AND code=?",
+    s.c,
+    projectId,
+  ).end_date;
+  for (const id of schedules) {
+    const args = [s.c, projectId, id];
+    const tasks = s.all(
+      "SELECT id,code,starts,finish FROM plan_activities WHERE company_id=? AND project_id=? AND schedule_id=? AND deleted_at IS NULL",
+      ...args,
+    );
+    const links = s.all(
+      "SELECT predecessor,successor FROM plan_links WHERE company_id=? AND project_id=? AND schedule_id=? AND deleted_at IS NULL",
+      ...args,
+    );
+    const { activities } = network(tasks, links, end);
+    for (const l of items) {
+      if (l.activity?.scheduleId !== id) continue;
+      const { float, critical } = activities.find((t) => t.id === l.activityId);
+      l.activity = { ...l.activity, float, critical: !!critical };
+    }
+  }
 }
 export function mapItem(src, type, b, opening = false) {
   check(
@@ -86,7 +122,9 @@ export function mapItem(src, type, b, opening = false) {
     possible.find((l) => l.resource === b.resource) ||
     possible[0];
   const activity = activities.find(
-    (l) => l.wbsCode === code && (!b.activityId || l.id === b.activityId),
+    (l) =>
+      l.wbsCode === code &&
+      (b.activityId ? l.id === b.activityId : l.state === "APPROVED"),
   );
   check(
     !b.activityId || activity || opening,
@@ -153,7 +191,7 @@ export function mapItem(src, type, b, opening = false) {
     negative: reference != null && ratePaise > reference,
     notInBoq: internal,
     internalReason: note(b.internalReason),
-    drawing: note(b.drawing),
+    drawing: note(b.drawing || node?.drawing),
     milestones,
     comparisonLineId: b.comparisonLineId || null,
   };

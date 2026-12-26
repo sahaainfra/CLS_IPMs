@@ -29,6 +29,7 @@ test("project register, opening split, terms, protocol and financial boundaries"
   await (
     await user("anand.k")
   )(root + "/WO-0005/submit", "POST", {}, 404);
+  assert.ok(Number.isInteger(o.items[0].activity.float));
   assert.equal(o.route, "CTR_WO");
   assert.match(o.why, /10 %/);
   assert.equal(o.amountPaise, 828000000);
@@ -185,6 +186,34 @@ test("manual order requires a reason and BOQ or internal justification", async (
     "ctr/budget-comparison?projectId=NH44-B&workOrderId=" + x.id,
   );
   assert.ok(table.rows.length);
+});
+test("a rejected order leaves no commitment and can be copied with its WBS drawing", async () => {
+  const pd = await user("mahesh.r"),
+    maker = await user("anand.k"),
+    url = path("WO-0005");
+  const order = await pd(url);
+  db.exec("SAVEPOINT refused");
+  try {
+    await pd("workflow/tasks/" + order.protocol.taskId + "/act", "POST", {
+      action: "reject",
+      comment: "Revise the proposed launching sequence",
+    });
+    assert.equal((await maker(url)).state, "REJECTED");
+    assert.equal(
+      one("SELECT count(*) n FROM bud_cost_entries WHERE doc_no='WO-0005'").n,
+      0,
+    );
+    db.prepare(
+      "UPDATE proj_wbs_details SET drawing='DRAW-17' WHERE wbs_id=?",
+    ).run(order.items[0].wbsId);
+    const copy = await maker(url + "/copy", "POST", {}, 201);
+    assert.notEqual(copy.id, order.id);
+    assert.equal(copy.state, "DRAFT");
+    assert.equal(copy.items[0].drawing, "DRAW-17");
+    assert.equal(copy.amountPaise, order.amountPaise);
+  } finally {
+    db.exec("ROLLBACK TO refused; RELEASE refused");
+  }
 });
 test("final sign-off commits once, opens measurement and keeps billing locked", async () => {
   const api = await user("mahesh.r"),

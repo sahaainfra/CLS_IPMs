@@ -19,7 +19,14 @@ import { workItems } from "./budgetComparison.js";
 import { itemsOf } from "./openingOrders.js";
 import { eligibility } from "./registrationLife.js";
 import { settingOf } from "./values.js";
-import { mapItem, mapped, evaluate, sources, whole } from "./workBudget.js";
+import {
+  scheduleDetails,
+  mapItem,
+  mapped,
+  evaluate,
+  sources,
+  whole,
+} from "./workBudget.js";
 import {
   comparison,
   routeFor,
@@ -91,7 +98,7 @@ export function choices(deps, a, p) {
     comparisons,
     boq: src.boq,
     wbs: src.wbs,
-    activities: src.activities,
+    activities: src.activities.filter((l) => l.state === "APPROVED"),
     budgets: src.lines.map(({ wbs_code, cost_code, resource, id }) => ({
       wbsCode: wbs_code,
       costCode: cost_code,
@@ -459,6 +466,7 @@ export function readOrder(deps, a, id) {
     { s, projectId: p, o } = g,
     items = evaluated(g);
 
+  scheduleDetails(g, items);
   const row = summary(g, o, items),
     maker = own(g, o),
     opening = o.source === "OPENING";
