@@ -58,7 +58,7 @@ export function AdminPage({
           <Suspense
             fallback={
               <div className="panel setupLoading" role="status">
-                Loading…
+                {t("Loading…")}
               </div>
             }
           >

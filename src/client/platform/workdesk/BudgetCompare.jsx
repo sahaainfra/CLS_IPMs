@@ -26,7 +26,7 @@ export function BudgetCompare({ module, scope, actor, rows = null, t: said = nul
                 "/bud/home?project=" + encodeURIComponent(project);
             }}
           >
-            Open budget · {project}
+            {t("Open budget")} · {project}
           </button>
         ))}
       {!data.rows.some((r) => r.committed) && (

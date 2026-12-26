@@ -26,7 +26,7 @@ export function ScopedHome({
     return (
       <>
         <h1>{t(homeConfig.titleKey)}</h1>
-        <a href="/">Sign in</a>
+        <a href="/">{t("Sign in")}</a>
       </>
     );
   if (error || offline)
@@ -132,7 +132,7 @@ export function ScopedHome({
             dateStyle: "medium",
             timeStyle: "short",
           })}{" "}
-          IST
+          {t("IST")}
         </time>
       </small>
       {after?.(data)}

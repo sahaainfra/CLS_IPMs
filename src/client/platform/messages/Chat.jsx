@@ -1,3 +1,12 @@
+import { say } from "../../../shared/words/say.js";
+// Original demo messages and user-entered names are shown as written.
+const sample = {
+ sender:"Suresh K",
+ stamp:"10:42 · 17.43 N, 78.39 E",
+ arrival:"Cement truck from Ultra RMC is at the gate.",
+ reply:"Checked. Please add the invoice photo too, then I will approve.",
+ upload:"Uploading the invoice now.",
+};
 import { usePhotoQueue } from "../workdesk/RecordFiles";
 import { sendPhoto, sendScan } from "./media";
 import { Thread, useThread } from "./Thread";
@@ -133,7 +142,7 @@ export function Chat({
               {data?.covering?.map((r, i) => (
                 <small key={i}>
                   {r.name} ·{" "}
-                  {actor.language === "te" ? "బాధ్యత తీసుకున్నవారు" : "Covered by"}{" "}
+                  {t("Covered by")}{" "}
                   {r.substitute} · {r.end_on}
                 </small>
               ))}
@@ -150,10 +159,10 @@ export function Chat({
           ) : (
             <>
               <h2>
-                {project === "NH44-B" ? "NH-44" : "Lakeview"} · Stores team
+                {project === "NH44-B" ? "NH-44" : "Lakeview"} · {t("Stores team")}
               </h2>
               <span className="muted">
-                8 people · Suresh K, Anitha R and 6 more
+                {say(actor?.language,"{count} people · {names} and {more} more",{count:8,names:"Suresh K, Anitha R",more:6})}
               </span>
             </>
           )}
@@ -162,29 +171,29 @@ export function Chat({
       <div className="thread">
         {!actor && (
           <>
-            <div className="muted">Today</div>
+            <div className="muted">{t("Today")}</div>
             <div className="bubble">
-              <b>Suresh K</b>Cement truck from Ultra RMC is at the gate.
+              <b>{sample.sender}</b>{sample.arrival}
             </div>
             <div className="bubble">
-              <b>Suresh K</b>
+              <b>{sample.sender}</b>
               <div className="truck">
                 <Truck size={52} />
               </div>
-              <div className="stamp">10:42 · 17.43 N, 78.39 E</div>
+              <div className="stamp">{sample.stamp}</div>
               <button
                 className="status Done"
                 onClick={() => go("/record", "All", "GRN-0233")}
               >
-                <Check size={16} /> Added to GRN-0233
+                <Check size={16} /> {say(actor?.language,"Added to {number}",{number:"GRN-0233"})}
               </button>
-              Challan and truck photo
+              {t("Challan and truck photo")}
             </div>
             <div className="bubble mine">
-              Checked. Please add the invoice photo too, then I will approve.
+              {sample.reply}
             </div>
             <div className="bubble">
-              <b>Suresh K</b>Uploading the invoice now.
+              <b>{sample.sender}</b>{sample.upload}
             </div>
           </>
         )}
