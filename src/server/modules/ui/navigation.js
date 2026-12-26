@@ -6,7 +6,7 @@ import {storesLabels} from "../../../shared/i18n/locales/te/stores.js";
 import {groupNotes} from "../../../shared/procurement.js";
 const groupNote=(title,lang)=>lang==="te"?procLabels[groupNotes[title]]:groupNotes[title];
 import {finLabels} from "../../../shared/i18n/locales/te/fin.js";
-import {planLabels} from "../../../shared/i18n/locales/te/plan.js";
+import {say} from "../../../shared/words/say.js";
 import {projectPages} from "../../../shared/projectPages.js";
 import {linkedPeople} from "../pay/slips.js";
 import { captureOptions } from "../core/files/captures.js";
@@ -98,8 +98,8 @@ export function workspace(deps, actor, projectId) {
     ...Object.fromEntries(financePages.map(p=>[p.path,finLabels[p.label]])), "/finance/accounts/account":"ఖాతా","/finance/setup-reports":finLabels["Finance set-up reports"],
     "/inv":storesLabels.Stores,"/inv/opening-stock":storesLabels["Stock before the ERP"],"/inv/grn":storesLabels["Goods received"],"/inv/requisitions":storesLabels.Requisitions,"/inv/issues":storesLabels.Issues,"/inv/returns":storesLabels["Returns to store"],"/inv/transfers":storesLabels["Transfers and gate passes"],"/inv/stock/by-site":storesLabels["Stock by site"],"/inv/settings/quality-hold":storesLabels["Hold until test report"],"/ctr/sub":subcontractLabels["Subcontracts dashboard"],"/ctr/sub/budget":subcontractLabels["Budget and work orders"],"/ctr/opening-work-orders":subcontractLabels["Work orders placed before the ERP"],"/ctr/settings/options":subcontractLabels["Options and taxes"],"/proc":procLabels.Procurement,"/proc/purchase-plans":procLabels["Purchase plan"],"/proc/indents":procLabels.Indents,"/proc/vendors-by-category":procLabels["Approved vendors"],"/proc/rfqs":procLabels["Requests for quotation"],"/proc/comparisons":procLabels["Comparative statements"],"/proc/orders":procLabels.Orders,"/proc/follow-up":procLabels["Delivery follow-up"],"/proc/last-rates":procLabels["Last purchase rates"],"/proc/reports":procLabels["Procurement reports"],"/proc/opening-orders":procLabels["Orders placed before the ERP"],
     "/plan/home":"ప్రణాళిక",
-    "/plan/material-plan":planLabels["Material plan"],"/plan/photos":planLabels["Site photos"],"/plan/reports":planLabels["Planning reports"],
-    ...Object.fromEntries(planningPages.map(([name,label])=>["/plan/"+name,planLabels[label]])),
+    "/plan/material-plan":say(actor.language,"Material plan"),"/plan/photos":say(actor.language,"Site photos"),"/plan/reports":say(actor.language,"Planning reports"),
+    ...Object.fromEntries(planningPages.map(([name,label])=>["/plan/"+name,say(actor.language,label)])),
     "/bud/home":"బడ్జెట్", "/bud/change":"బడ్జెట్ మార్పు", "/bud/generate":"బడ్జెట్ తయారీ", "/bud/budgets":"బడ్జెట్లు", "/proj/reports":"ప్రాజెక్టు నివేదికలు",
     ...Object.fromEntries(projectPages.map(p=>[p.path,p.te])),
     ...Object.fromEntries([...operations,...fleetPages].map(p=>[p.path,p.te])),

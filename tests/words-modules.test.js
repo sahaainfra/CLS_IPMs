@@ -158,3 +158,18 @@ test("backup dashboard keeps project codes and resolves access keys", () => {
     );
   }
 });
+import { planText, stateText } from "../src/client/modules/plan/text.js";
+test("planning distinguishes status from action and preserves interpolated values", () => {
+  for (const lang of languages) {
+    const t = planText(lang);
+    assert.equal(stateText(t, "Open"), say(lang, "Open|status"));
+    assert.equal(t("Open"), say(lang, "Open|button"));
+    assert.equal(
+      t("9 days late"),
+      say(lang, "{count} days late", { count: 9 }),
+    );
+    assert.match(t("Waiting with Ramesh P"), /Ramesh P/);
+    assert.match(t("Rev 13 (LVR-A)"), /13.*LVR-A/);
+    assert.equal(t("Ramesh P"), "Ramesh P");
+  }
+});
