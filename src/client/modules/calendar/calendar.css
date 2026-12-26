@@ -41,11 +41,17 @@
 .frame .calBar > select + select {
   flex: 0 0 auto;
 }
+.frame .calendarPage .calViews button {
+  white-space: nowrap;
+  padding-inline: var(--section-gap);
+}
 .calBar > b {
   font-size: var(--section-size);
 }
 .calViews {
+  flex: none;
   display: flex;
+  white-space: nowrap;
   margin-left: auto;
   gap: var(--section-gap);
 }

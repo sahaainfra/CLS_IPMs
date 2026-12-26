@@ -465,6 +465,13 @@ body:has(dialog[open]) {
 .scanBox input {
   max-width: 100%;
 }
+.frame .scanBox form input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.frame .scanBox form button {
+  flex: none;
+}
 .scanBox form,
 .projectCards {
   display: flex;

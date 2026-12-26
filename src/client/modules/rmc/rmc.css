@@ -95,10 +95,3 @@
     padding-inline-end: var(--small-control);
   }
 }
-.rmcRegister .scanBox form input {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.rmcRegister .scanBox form button {
-  flex: none;
-}
