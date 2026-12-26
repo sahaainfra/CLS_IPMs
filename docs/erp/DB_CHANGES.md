@@ -179,3 +179,4 @@ Adds the commercial snapshot and issue and acceptance evidence to ctr_work_order
 | Migration | Change | Rollback |
 | --- | --- | --- |
 | 20261226171100_wo_changes | Work order revision proposals linked to the core register, price indices and bill workings, measurement limits view and guards | Down script removes the guards, view and new tables. Export data before rollback. |
+| 20261226172800_wo_bill_guards | Index project, company and work-order foreign keys. Check extra work against the approved period and PD decision on bill lines. | Down script removes the two bill guards and their supporting indexes. |

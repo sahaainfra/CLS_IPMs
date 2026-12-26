@@ -216,6 +216,9 @@ export function mapped(src, o, l) {
   );
   return {
     ...item,
+    variationId: JSON.parse(l.work_detail || "{}").variationId,
+    approvedAfterWork: JSON.parse(l.work_detail || "{}").approvedAfterWork,
+    lateReason: JSON.parse(l.work_detail || "{}").lateReason,
     certifiedMilli: l.certified_milli,
     certifiedPaise: l.certified_paise,
     openPaise: l.amount_paise - l.certified_paise,

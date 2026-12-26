@@ -1,3 +1,4 @@
+import {variation,saveIndex} from "./variation.js";
 import {acceptOrder,orderPaper} from "./workIssue.js";
 import {startRevision} from "./workRevision.js";
 import { dashboardFile } from "./dashboardReport.js";
@@ -30,6 +31,10 @@ import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js"
 import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
 import {amendRight,closeRight} from "./changeLines.js";
 export const ctrRoutes = [
+ ["get","/ctr/price-variation/back-to-back","ctr.subbill.view",(d,r)=>variation(d,r.actor,r.query)],
+ ["post","/ctr/work-orders/:id/price-variation","ctr.subbill.create",(d,r)=>variation(d,r.actor,{...r.body,workOrderId:r.params.id},true)],
+ ["post","/ctr/work-orders/:id/indices","ctr.subbill.create",(d,r)=>saveIndex(d,r.actor,r.params.id,{...r.body,indexId:null})],
+ ["post","/ctr/work-orders/:id/indices/:indexId/check","ctr.subsettings.edit",(d,r)=>saveIndex(d,r.actor,r.params.id,{indexId:r.params.indexId})],
  ["post","/ctr/work-orders/:id/amend",amendRight,(d,r,k)=>amend(d,r.actor,r.params.id,r.body,k),201],
  ["patch","/ctr/work-orders/:id/revisions/:rev",amendRight,(d,r,k)=>amend(d,r.actor,r.params.id,r.body,k,"AMEND",r.params.rev)],
  ["get","/ctr/work-orders/:id/revisions",workOrderView,(d,r)=>revisionList(d,r.actor,r.params.id)],

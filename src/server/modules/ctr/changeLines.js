@@ -1,3 +1,4 @@
+import { clause } from "./variation.js";
 import { randomUUID } from "node:crypto";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
@@ -250,7 +251,7 @@ export function prepare(g, b, previous, kind) {
       delayId,
       items,
       terms,
-      pv: old.pv,
+      pv: b.pv === undefined ? old.pv : clause(g, b.pv),
       amountPaise: whole(items.reduce((n, l) => n + l.amountPaise, 0)),
     },
   };

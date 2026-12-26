@@ -100,3 +100,86 @@ test("edit a draft and submit a reduction through the release chain", async () =
   assert.equal(sent.protocol.waitingWith.role, "PROCMGR");
   assert.equal((await api(url)).items[1].quantityMilli, 280000);
 });
+test("QS indices need a Finance check. Threshold, free supply, cap and one bill line", async () => {
+  const qs = await as("mounika.s"),
+    fin = await as("lakshmi.v"),
+    o = order("WOP-0002"),
+    url = root(o.reference);
+  const party = one(
+    "SELECT * FROM ctr_work_order_items WHERE work_order_id=? AND unit='m³'",
+    o.id,
+  );
+  const query = "ctr/price-variation/back-to-back?workOrderId=" + o.id;
+  await qs(query, "GET", undefined, 404);
+  db.exec("SAVEPOINT pv");
+  try {
+    const meta = JSON.parse(o.order_detail);
+    db.prepare(
+      "INSERT INTO ctr_options(id,company_id,project_id,key,value,reason,created_at,updated_at,created_by,updated_by) VALUES ('pv-test','CLS','NH44-B','ctr.opt.price_variation','true','Test variation','2026-01-01','2026-01-01','qs','qs')",
+    ).run();
+    const components = [
+      { name: "Labour", index: "CPI", baseMonth: "2025-05", shareBp: 5000 },
+      { name: "Steel", excluded: true, shareBp: 5000 },
+    ];
+    const pv = {
+      baseDate: "2025-05-01",
+      thresholdBp: 0,
+      thresholdPaise: 100,
+      components,
+      client: {
+        baseDate: "2025-05-01",
+        thresholdPaise: 0,
+        thresholdBp: 0,
+        components: [{ ...components[0], shareBp: 100 }],
+      },
+    };
+    const set = () =>
+      db
+        .prepare("UPDATE ctr_work_orders SET order_detail=? WHERE id=?")
+        .run(JSON.stringify({ ...meta, pv }), o.id);
+    set();
+    db.prepare(
+      "INSERT INTO ctr_bills(id,company_id,project_id,work_order_id,reference,running_no,period_to,gross_paise,net_paise,created_at,updated_at,created_by,updated_by) VALUES ('test-ra','CLS','NH44-B',?,'TEST-RA',12,'2026-11-30',650000,650000,'2026-12-01','2026-12-01','qs','qs')",
+    ).run(o.id);
+    db.prepare(
+      "INSERT INTO ctr_bill_lines(id,company_id,project_id,bill_id,work_order_item_id,quantity_milli,amount_paise,created_at,updated_at,created_by,updated_by) VALUES ('ra-item','CLS','NH44-B','test-ra',?,10000,650000,'2026-12-01','2026-12-01','qs','qs')",
+    ).run(party.id);
+    const body = { billId: "test-ra", month: "2026-11" };
+    for (const [month, valueMilli] of [
+      ["2025-05", 100000],
+      ["2026-11", 110000],
+    ]) {
+      const list = await qs(url + "/indices", "POST", {
+        month,
+        valueMilli,
+        source: "CPI bulletin " + month,
+        name: "CPI",
+      });
+      const check =
+        url + "/indices/" + list.find((l) => l.month === month).id + "/check";
+      await qs(check, "POST", {}, 403);
+      await qs(url + "/price-variation", "POST", body, 409);
+      await fin(check, "POST", {});
+    }
+    const view = query + "&billId=test-ra";
+    pv.thresholdPaise = 32500;
+    set();
+    assert.equal((await qs(view)).amountPaise, 0);
+    pv.thresholdPaise = 100;
+    set();
+    const result = await qs(url + "/price-variation", "POST", body);
+    assert.equal(result.rows[0].sub.total, 32500);
+    assert.equal(result.rows[0].source, "Expected");
+    assert.equal(result.rows[0].clientPaise, 8240);
+    assert.equal(result.amountPaise, 8240);
+    assert.equal(result.rows[0].heldPaise, 24260);
+    await qs(url + "/price-variation", "POST", body);
+    assert.equal(
+      one("SELECT count(*) n FROM ctr_bill_adjustments WHERE bill_id='test-ra'")
+        .n,
+      1,
+    );
+  } finally {
+    db.exec("ROLLBACK TO pv; RELEASE pv");
+  }
+});
