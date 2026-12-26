@@ -1,23 +1,35 @@
+import ui from "./text/ui.json" with { type: "json" };
+import core from "./text/core.json" with { type: "json" };
+export const languageNames = { en: "English", te: "తెలుగు", hi: "हिंदी" };
 import terms from "./terms.json" with { type: "json" };
 import common from "./text/common.json" with { type: "json" };
 import aliases from "./text/aliases.json" with { type: "json" };
 
 export const languages = ["en", "te", "hi"];
-export const texts = new Map(Object.entries({ ...common, ...aliases }));
+/** @typedef {string|{one:string,other:string}} Phrase */
+/** @type {Map<string, {term?: string, en: Phrase, te?: Phrase, hi?: Phrase, state: string}>} */
+export const texts = new Map(
+  Object.entries({ ...common, ...aliases, ...core, ...ui }),
+);
 const glossary = new Map(terms.map((term) => [term.id, term]));
 const plurals = new Map(languages.map((l) => [l, new Intl.PluralRules(l)]));
 const missing = new Set();
+const runtime = globalThis["process"]?.env;
 
-export function say(language, key, values = {}, { short = false } = {}) {
+export function say(
+  language,
+  key,
+  values = /** @type {Record<string, any>} */ ({}),
+  { short = false } = {},
+) {
   const lang = languages.includes(language) ? language : "en";
   const entry = texts.get(key);
   if (
     !entry &&
     !missing.has(key) &&
-    (import.meta.env?.DEV ||
-      (typeof process !== "undefined" &&
-        (process.env.NODE_ENV !== "production" ||
-          process.env.NODE_TEST_CONTEXT)))
+    (/** @type {any} */ (import.meta).env?.DEV ||
+      (runtime &&
+        (runtime.NODE_ENV !== "production" || runtime.NODE_TEST_CONTEXT)))
   ) {
     missing.add(key);
     console.warn("Missing translation", key);

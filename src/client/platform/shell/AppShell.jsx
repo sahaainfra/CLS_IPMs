@@ -40,6 +40,8 @@ import { LayoutPicker } from "../workdesk/LayoutPicker";
 import { usePreferences } from "../workdesk/usePreferences";
 import { ApiState, FieldError } from "../workdesk/ApiState";
 import { useModuleHome, workRow } from "../workdesk/useModuleHome";
+import { LanguagePicker } from "../LanguagePicker";
+import { say } from "../../../shared/words/say.js";
 import { homeText } from "../../modules/ui/home/labels";
 import { CodeCard } from "../workdesk/CodeCard";
 import { numberingFeature } from "../../modules/core";
@@ -990,7 +992,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       />
       {modal && (
         <Overlay key={modal} title={modal} close={close} t={text}>
-          {modal === "Menu" && <Navigation drawer {...nav} />}
+          {modal === "Menu" && <><LanguagePicker /><Navigation drawer {...nav} /></>}
           {modal === "Projects" && controls}
           {modal === camera && (
             <ScanPhotoSheet
@@ -1012,7 +1014,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           )}
           {modal === "Account" && (
             <>
-              {actor&&hasPath("/me")&&<button onClick={()=>go("/me")}>{actor.language==="te"?"నా వివరాలు":"My profile"}</button>}
+              {actor&&hasPath("/me")&&<button onClick={()=>go("/me")}>{say(actor.language,"My profile")}</button>}
               {!actor && (
                 <label>
                   Demo role
@@ -1032,6 +1034,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
                 </label>
               )}
               {layoutPicker}
+              <LanguagePicker />
               {actor && menu?.scan && (
                 <button
                   className="phone"

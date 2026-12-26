@@ -36,12 +36,27 @@ function fontkitChunks() {
 export default defineConfig(({ command }) => {
   if (command !== "serve")
     return {
-      plugins: [fontkitChunks()],
+      plugins: [
+        fontkitChunks(),
+        {
+          name: "wording-only",
+          enforce: "pre",
+          transform(code, id) {
+            if (!id.endsWith("/shared/words/terms.json")) return;
+            // Source notes and reviewer metadata are only used by the server.
+            return JSON.stringify(JSON.parse(code).map(({ id, te, hi, te_short, hi_short }) =>
+              ({ id, te, hi, te_short, hi_short })));
+          },
+        },
+      ],
       build: {
         rolldownOptions: {
           output: {
             codeSplitting: {
               groups: [
+                { name: "glossary", test: /shared\/words\/terms\.json/ },
+                { name: "word-keys", test: /shared\/words\/text\//, maxSize: 350000 },
+                { name: "workdesk", test: /client\/platform\/workdesk\// },
                 { name: "font-streams", test: /virtual:fontkit-streams/ },
                 {
                   name: "react",

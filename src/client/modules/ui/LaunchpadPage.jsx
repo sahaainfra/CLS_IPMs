@@ -123,7 +123,7 @@ export function LaunchpadPage({
           }}
           onClick={() => go("/mis-close")}
         >
-          {language === "te" ? "నెల ముగింపు" : "Month close"} ·{" "}
+          {t("Month close")} ·{" "}
           {dashboard.close.period} · {dashboard.close.final}/
           {dashboard.close.count} · {dashboard.close.dept_due} /{" "}
           {dashboard.close.final_due}{" "}

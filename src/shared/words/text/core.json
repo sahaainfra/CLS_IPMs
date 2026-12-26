@@ -1,0 +1,12 @@
+{
+  "My Work": {"en":"My Work","term":"my_work","state":"new"},
+  "My Day": {"en":"My Day","term":"my_day","state":"new"},
+  "My profile": {"en":"My profile","te":"నా వివరాలు","hi":"मेरी प्रोफ़ाइल","state":"new"},
+  "Default language": {"en":"Default language","te":"కంపెనీ భాష","hi":"कंपनी की भाषा","state":"new"},
+  "Ask at first sign-in": {"en":"Ask at first sign-in","te":"మొదటిసారి భాష అడగండి","hi":"पहली बार भाषा पूछें","state":"new"},
+  "Choose print language": {"en":"Choose print language","te":"ప్రింట్ భాష ఎంచుకోండి","hi":"प्रिंट की भाषा चुनें","state":"new"},
+  "Not yet checked by a person: {count}": {"en":"Not yet checked by a person: {count}","te":"ఇంకా ఎవరూ చూడనివి: {count}","hi":"अभी किसी ने नहीं जाँचे: {count}","state":"new"},
+  "Texts: {texts} · Terms: {terms}": {"en":"Texts: {texts} · Terms: {terms}","te":"వాక్యాలు: {texts} · పదాలు: {terms}","hi":"वाक्य: {texts} · शब्द: {terms}","state":"new"},
+  "Checked: {reviewed} · Exceptions: {exceptions}": {"en":"Checked: {reviewed} · Exceptions: {exceptions}","te":"చూసినవి: {reviewed} · మినహాయింపులు: {exceptions}","hi":"जाँचे गए: {reviewed} · छूट: {exceptions}","state":"new"},
+  "Language not saved. Try again.": {"en":"Language not saved. Try again.","te":"భాష సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి.","hi":"भाषा सेव नहीं हुई। फिर कोशिश करें।","state":"new"}
+}

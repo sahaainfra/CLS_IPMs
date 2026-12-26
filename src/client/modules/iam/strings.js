@@ -1,5 +1,6 @@
 import { setupText } from "../core/home/labels.js";
-export const languages = { en: "English", te: "తెలుగు", hi: "हिन्दी" };
+import {languageNames} from "../../../shared/words/say.js";
+export const languages = languageNames;
 export const LANGUAGE_NAMES = languages;
 export const words = {
   letter: ["One letter", "ఒక అక్షరం", "एक अक्षर"],

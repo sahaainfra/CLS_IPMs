@@ -212,6 +212,7 @@ function ProfileSection({ k, v, t, send, go, self }) {
     );
   return v.length ? <Records rows={v} t={t} /> : t("No records");
 }
+import { LanguagePicker } from "../../platform/LanguagePicker";
 function Profile(props) {
   const { data: d, t, send, scope } = props,
     { who, sections: s, self } = d;
@@ -247,6 +248,7 @@ function Profile(props) {
           {who?.designation} · {who?.department.join(" · ")}
         </div>
         {self && props.layoutPicker}
+        {self && <LanguagePicker />}
         {!self && (
           <button onClick={() => jump("/me", scope)}>
             {t("Viewing as manager")} · {t("My profile")}

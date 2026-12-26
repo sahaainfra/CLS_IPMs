@@ -31,6 +31,9 @@ export async function request(
   return response.json();
 }
 export async function sendFile(item) {
+  if (item.language) return api("iam/me/language", {
+    method:"PUT", body:{ language:item.language }, owner:item.owner, key:item.key,
+  });
   if(item.registration){
     const {path,body,method,uploads}=item.registration;
     for(const [name,photo] of Object.entries(uploads)){
@@ -268,7 +271,7 @@ export async function uploadFile(
 }
 export function useFileSync(actor) {
   useEffect(() => {
-    if (!actor?.flags?.includes("ff.core.files")) return;
+    if (!actor?.flags?.some(key=>key==="ff.core.files" || key==="ff.core.words1")) return;
     const flush = () => flushFiles(actor, sendFile).catch(() => {});
     flush();
     const timer = window.setInterval(flush, 60000);
