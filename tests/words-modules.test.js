@@ -217,3 +217,18 @@ test("procurement keeps vendor names and separates warning from blocked totals",
     assert.match(t("Over budget: allowed" + line), /LVR-A/);
   }
 });
+import { subText } from "../src/client/modules/ctr/words.js";
+test("subcontract disputes and certificates preserve the amounts and names", () => {
+  for (const lang of languages) {
+    const t = subText(lang);
+    assert.equal(
+      t("ABC disputes ₹234 for WO-123"),
+      say(lang, "{name} disputes {amount} for {item}", {
+        name: "ABC",
+        amount: "₹234",
+        item: "WO-123",
+      }),
+    );
+    assert.equal(t("Certified"), say(lang, "Certified|client"));
+  }
+});

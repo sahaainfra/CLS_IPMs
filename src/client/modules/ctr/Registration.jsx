@@ -551,7 +551,7 @@ function Record({ record: r, actor, t, go, back, refresh, hasPath }) {
                   </h2>
                   {step.code === "FIN" && (
                     <b>
-                      TDS {pct(r.proposedTds.rateBp)} · {t(r.proposedTds.why)}
+                      {t("TDS")} {pct(r.proposedTds.rateBp)} · {t(r.proposedTds.why)}
                     </b>
                   )}
                   <Details

@@ -125,7 +125,7 @@ function Project({ r, t, go, hasPath, reload }) {
         </h2>
         <div>
           {f.reference} · {t("Class")} {f.class || "—"} · {f.trades.join(", ")}{" "}
-          · TDS {pct(f.tds.rateBp)} · MSME {f.msme || "—"}
+          · {t("TDS")} {pct(f.tds.rateBp)} · {t("MSME")} {f.msme || "—"}
         </div>
         <div>
           {t("Registration")} · {t(f.state)} {f.validTo && fullDate(f.validTo)}
@@ -324,7 +324,7 @@ function Project({ r, t, go, hasPath, reload }) {
                   {t(label)}
                 </button>
               ))}
-            {b && <Exports projectId={projectId} id={f.id} />}
+            {b && <Exports t={t} projectId={projectId} id={f.id} />}
             <button onClick={() => show(!compare)}>
               {t("Compare with others")}
             </button>
@@ -566,7 +566,7 @@ function Assessment({ r, rating = "", t, reload }) {
     </details>
   );
 }
-function Exports({ projectId, id }) {
+function Exports({ projectId, id, t }) {
   const [error, fail] = useState("");
   async function download(format) {
     fail("");
@@ -582,8 +582,8 @@ function Exports({ projectId, id }) {
   }
   return (
     <div>
-      <button onClick={() => download("pdf")}>PDF</button>{" "}
-      <button onClick={() => download("xlsx")}>Excel</button>
+      <button onClick={() => download("pdf")}>{t("PDF")}</button>{" "}
+      <button onClick={() => download("xlsx")}>{t("Excel")}</button>
       {error && <div role="alert">{error}</div>}
     </div>
   );
