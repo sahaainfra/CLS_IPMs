@@ -43,21 +43,21 @@ after(() => {
 function client() {
   const jar = new Map();
   return async (path, body = {}, status = 200, key = token()) => {
-    const get = routes.some(([method, url]) => method === "get" && url === "/" + path.split("?")[0]);
+    const [name, query] = path.split("?");
+    const route = routes.find(([, url]) => url === "/" + name || url === "/auth/" + name);
+    assert.ok(route, "Unknown IAM route " + path);
+    const [method, url] = route;
     const res = await fetch(
-      "http://127.0.0.1:" +
-        server.address().port +
-        "/api/v1/iam/" +
-        (get || path === "profile" ? "" : "auth/") +
-        path,
+      "http://127.0.0.1:" + server.address().port + "/api/v1/iam" + url +
+        (query === undefined ? "" : "?" + query),
       {
-        method: get ? "GET" : "POST",
+        method: method.toUpperCase(),
         headers: {
           "Idempotency-Key": key,
           "Content-Type": "application/json",
           cookie: [...jar.values()].join("; "),
         },
-        body: get ? undefined : JSON.stringify(body),
+        body: method === "get" ? undefined : JSON.stringify(body),
       },
     );
     const json = await res.json();

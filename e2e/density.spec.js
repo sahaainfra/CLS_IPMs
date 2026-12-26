@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { test, expect } from "@playwright/test";
 import { signIn } from "./frame-review";
 import { checkTargets } from "./target-size";
@@ -212,12 +213,12 @@ for (const [user, pages] of [
             await page.locator(".drawerToggle").click();
             await page
               .getByText(
-                lang === "te" ? "సెట్టింగులు, లేఅవుట్" : "Settings and layout",
+                lang === "te" ? say("te", "Settings and layout") : "Settings and layout",
               )
               .click();
           }
           await page
-            .getByRole("group", { name: lang === "te" ? "లేఅవుట్" : "Layout" })
+            .getByRole("group", { name: lang === "te" ? say("te", "Layout") : "Layout" })
             .waitFor();
           const radios = page.locator("dialog .layoutPicker input");
           await expect(radios).toHaveCount(2);

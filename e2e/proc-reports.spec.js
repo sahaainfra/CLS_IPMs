@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
@@ -105,7 +106,7 @@ everySize(
     await inTelugu(page);
     await page.goto(path + "all");
     await page.reload();
-    await expect(m.locator("h1").first()).toContainText("కొనుగోలు రిపోర్టులు");
+    await expect(m.locator("h1").first()).toContainText(say("te", "Procurement reports"));
     await review(page, w, "", root);
     await shot("reports-te");
     await page.unroute("**/api/v1/auth/me");

@@ -52,6 +52,9 @@ test("two-project fixture refuses unsafe environments and replays without writes
   assert.ok(seedTwoProjects(db, env) > 0);
   assert.equal(seedTwoProjects(db, env), 0);
   assert.equal(seedFixture(db, env.DEMO_PASSWORD), 0);
+  for (const [login,language] of Object.entries({"naresh.p":"te","kiran.j":"te","harish.m":"hi","ramesh.p":"en"})) {
+    assert.equal(db.prepare("SELECT language FROM iam_users WHERE login=?").get(login).language,language);
+  }
   const scope=code=>budgetScope(withBudget({db,config:{mode:"development",demo:true}}),identity(db,db.prepare("SELECT * FROM iam_users WHERE login='sravani.t'").get()),code)
   const l=scope("LVR-A"),n=scope("NH44-B")
   const budgets=[...documents(l,"BUDGET"),...documents(n,"BUDGET")]

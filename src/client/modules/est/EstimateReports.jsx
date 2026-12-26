@@ -270,7 +270,7 @@ function ReportBrowser({ actor, scope, go }) {
             {!selected && <option value="">{t("All")}</option>}
             {versions.map((x) => (
               <option key={x.id} value={x.id}>
-                v{x.version} · {t(x.state)}
+                {t("v")}{x.version} · {t(x.state)}
               </option>
             ))}
           </select>
@@ -285,7 +285,7 @@ function ReportBrowser({ actor, scope, go }) {
               <option value="">{t("All analyses")}</option>
               {data.analyses.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.code} · v{x.version}
+                  {x.code} · {t("v")}{x.version}
                 </option>
               ))}
             </select>
@@ -393,13 +393,13 @@ function ReportBrowser({ actor, scope, go }) {
                         disabled={busy}
                         onClick={() => download([x.key], "xlsx")}
                       >
-                        <FileSpreadsheet size={16} /> Excel
+                        <FileSpreadsheet size={16} /> {t("Excel")}
                       </button>
                       <button
                         disabled={busy}
                         onClick={() => download([x.key], "pdf")}
                       >
-                        <FileText size={16} /> PDF
+                        <FileText size={16} /> {t("PDF")}
                       </button>
                     </div>
                   </article>

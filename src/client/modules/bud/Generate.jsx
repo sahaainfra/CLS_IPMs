@@ -1,3 +1,5 @@
+import { displayError } from "../../../shared/words/serverWording.js";
+import {useWords} from "../../platform/LanguagePicker.jsx";
 import { Reasons } from "./Approval";
 import { grouped } from "./budgetSplit";
 import { useState } from "react";
@@ -11,6 +13,7 @@ import { percent } from "./saleByWbs";
 import { Pending } from "./common";
 import { todayIST } from "../../../shared/today.js";
 export default function Generate({ ctx }) {
+  const word = useWords();
   const { project: scope, go, write, t, actor } = ctx;
   const initial = useServerData(true, "bud/generate/preview", scope);
   const structure = useServerData(true, "bud/structure-options", scope);
@@ -51,8 +54,8 @@ export default function Generate({ ctx }) {
       />
       <section className="panel padBox">
         <div className="budHead">
-          <h2>Check sources</h2>
-          {!actions.length && <strong className="above">Ready</strong>}
+          <h2>{word("Check sources")}</h2>
+          {!actions.length && <strong className="above">{word("Ready")}</strong>}
         </div>
         <Facts
           values={{
@@ -81,14 +84,14 @@ export default function Generate({ ctx }) {
               )
             }
           >
-            To fix · {a.message}
+            {word("To fix ·")} {displayError(a, actor.language)}
           </button>
         ))}
       </section>
       <section className="panel padBox">
         <div className="budHead">
-          <h2>Rates</h2>
-          {!p.unrated.length && <strong className="above">Ready</strong>}
+          <h2>{word("Rates")}</h2>
+          {!p.unrated.length && <strong className="above">{word("Ready")}</strong>}
         </div>
         {!!p.unrated.length && (
           <>
@@ -126,17 +129,17 @@ export default function Generate({ ctx }) {
                     }
                   }}
                 >
-                  Use the estimate's rate
+                  {word("Use the estimate's rate")}
                 </button>
               )}
             <button onClick={() => write("generate/preview", body, set)}>
-              Preview
+              {word("Preview")}
             </button>
           </>
         )}
       </section>
       <section className="panel padBox">
-        <h2>Estimate to budget</h2>
+        <h2>{word("Estimate to budget")}</h2>
         <Table
           heads={["Cost", "Estimate", "Budget", "Difference", "Note"]}
           rows={p.fromEstimate.map((r) => [
@@ -155,9 +158,9 @@ export default function Generate({ ctx }) {
         />
       </section>
       <section className="panel padBox">
-        <h2>Preview</h2>
+        <h2>{word("Preview")}</h2>
         {p.lines.length === 400 && (
-          <p>First 400 lines · totals include all lines</p>
+          <p>{word("First 400 lines · totals include all lines")}</p>
         )}
         <Facts
           values={{
@@ -181,7 +184,7 @@ export default function Generate({ ctx }) {
         ))}
       </section>
       <details className="panel padBox">
-        <summary>Quantities in this budget</summary>
+        <summary>{word("Quantities in this budget")}</summary>
         {p.lines.map((l, i) => (
           <p key={i}>
             {l.resource} · {l.quantity_milli / 1000} {l.unit}
@@ -195,11 +198,11 @@ export default function Generate({ ctx }) {
               className="primary"
               onClick={() => go("/bud/budget", "All", exists.id, scope)}
             >
-              {exists.message}
+              {displayError(exists, actor.language)}
             </button>
             {exists.canRevise &&
               actor.permissions.includes("bud.budget.amend") && (
-                <button onClick={() => start(true)}>Revise it</button>
+                <button onClick={() => start(true)}>{word("Revise it")}</button>
               )}
           </>
         ) : (
@@ -207,7 +210,7 @@ export default function Generate({ ctx }) {
             disabled={!!(actions.length || p.unrated.length)}
             onClick={() => write("generate", body, ctx.open)}
           >
-            Save draft
+            {word("Save draft")}
           </button>
         )}
       </div>
@@ -225,10 +228,10 @@ export default function Generate({ ctx }) {
         >
           <Reasons project={scope} />
           <label>
-            Reason
+            {word("Reason")}
             <input name="reason" required />
           </label>
-          <button>Create revision</button>
+          <button>{word("Create revision")}</button>
         </form>
       )}
     </>

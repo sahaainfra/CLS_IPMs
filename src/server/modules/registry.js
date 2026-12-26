@@ -1,3 +1,4 @@
+import { mountWords } from "./core/words.js";
 import {plan} from "./plan/index.js";
 import {bud} from "./bud/index.js";
 import {fin} from "./fin/index.js";
@@ -53,6 +54,7 @@ export const registry = [
     tables: [
     "mis_periods", "mis_close_items", "mis_submissions", "mis_escalations", "mis_snapshots", "mis_adjustments", "mis_defaults",
       "core_migrations",
+      "core_word_changes", "core_word_editors", "core_word_reviews", "core_word_options",
       "ntf_approval_alerts","core_posting_queue","core_idempotency_keys",
       "core_companies",
       "core_company_profile",
@@ -95,6 +97,7 @@ export const registry = [
       mountCoreHome(api, deps);
       mountAdmin(api,deps);
       mountTheme(api, deps);
+      mountWords(api, deps);
       mountCalendar(api, deps);
       mountReports(api, deps);
       mountFormats(api, deps);

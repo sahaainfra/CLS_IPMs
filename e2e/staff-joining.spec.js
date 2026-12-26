@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { test, expect } from "@playwright/test";
 import { projectSession } from "./two-projects-fixture";
 import { bigEnough, everySize, noOverflow } from "./cls-page-helpers";
@@ -72,8 +73,8 @@ everySize("New staff wait for management", async (page, w) => {
     await r.fulfill({ response, json: body });
   });
   await page.reload();
-  await expect(root.locator(".staffWaiting")).toContainText("ఆమోదం కోసం వేచి ఉంది");
-  await expect(root.locator(".staffCard")).toContainText("మూల వేతనం");
+  await expect(root.locator(".staffWaiting")).toContainText(say("te", "Waiting for approval"));
+  await expect(root.locator(".staffCard")).toContainText(say("te", "Basic pay"));
   await check(page, w, "record-te");
   await page.unroute("**/api/v1/auth/me");
 });

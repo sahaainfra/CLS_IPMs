@@ -117,7 +117,7 @@ function Preview({ doc, t }) {
         <p>
           {doc.period} · {doc.project}
         </p>
-        {!doc.approved && <b className="warn">NOT APPROVED</b>}
+        {!doc.approved && <b className="warn">{t("NOT APPROVED")}</b>}
         {rows.length > 0 && (
           <div className="prScroll" tabIndex={0}>
             <table>
@@ -339,11 +339,11 @@ export default function Reports(props) {
                           >
                             {f === "pdf" ? (
                               <>
-                                <FileText size={16} /> PDF
+                                <FileText size={16} /> {t("PDF")}
                               </>
                             ) : (
                               <>
-                                <FileSpreadsheet size={16} /> Excel
+                                <FileSpreadsheet size={16} /> {t("Excel")}
                               </>
                             )}
                           </button>

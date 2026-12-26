@@ -218,7 +218,7 @@ export default function WbsMapping({ actor, go, scope }) {
         <section className="panel padBox finDraft">
           <p>
             <b>
-              {draft.reference} · Rev {draft.revision}
+              {draft.reference} · {t("Rev")} {draft.revision}
             </b>{" "}
             ·{" "}
             {t(

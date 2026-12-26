@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -163,7 +164,7 @@ everySize(
     await inTelugu(page);
     await page.goto("/#/inv/ageing");
     await page.reload();
-    await expect(p.locator("h1")).toHaveText("స్టాక్ వయసు");
+    await expect(p.locator("h1")).toHaveText(say("te", "Stock ageing"));
     await review(page, w, "", root);
     await shot("ageing-te");
   },

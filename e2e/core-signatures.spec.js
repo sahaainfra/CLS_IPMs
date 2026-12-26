@@ -1,3 +1,4 @@
+import { say, languageNames } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { TOTP, Secret } from "otpauth";
 import { everySize } from "./cls-page-helpers";
@@ -43,7 +44,7 @@ everySize("My signature", async (page, w) => {
     await review(page, w, "", part);
     await inTelugu(page);
     await page.reload();
-    await expect(m).toContainText("మీ సంతకం భద్రంగా ఉంది");
+    await expect(m).toContainText(say("te", "Your signature is kept"));
     await review(page, w, "", part);
     await page.unrouteAll();
     return;
@@ -115,7 +116,7 @@ everySize("My signature", async (page, w) => {
   await expect(check).toContainText("Matches");
   await expect(check).toContainText("CS-0021");
   await expect(check).not.toContainText("Venkat");
-  await check.getByRole("button", { name: "తెలుగు" }).click();
-  await expect(check).toContainText("సరిపోయింది");
+  await check.getByRole("button", { name: languageNames.te }).click();
+  await expect(check).toContainText(say("te", "Matches"));
   await shot("signature-check");
 });

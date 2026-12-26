@@ -1,3 +1,4 @@
+import { texts } from "../../../shared/words/say.js";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState, useEffect } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -36,7 +37,7 @@ function MyDay({ data, t, go, route, actor, scope }) {
       <p>
         {t("Hello")}, {data.name} ·{" "}
         {new Date(data.day).toLocaleDateString(
-          actor.language === "te" ? "te-IN" : "en-IN",
+          (actor.language || "en") + "-IN",
           {
             weekday: "short",
             day: "numeric",
@@ -96,7 +97,13 @@ function MyDay({ data, t, go, route, actor, scope }) {
                       <span>
                         <b>{r.title}</b>
                         <span className="muted">
-                          {r.project} · {r.detail}
+                          {r.project} ·{" "}
+                          {r.detail
+                            ?.split(" · ")
+                            .map((part, i) =>
+                              i === 0 && texts.has(part) ? t(part) : part,
+                            )
+                            .join(" · ")}
                         </span>
                       </span>
                       <span>›</span>

@@ -68,7 +68,7 @@ export function CodeScanner({ receive, t = (label) => label }) {
       >
         <input
           aria-label={t("Record code")}
-          placeholder="PO-1187"
+          placeholder={t("PO-1187")}
           value={code}
           onChange={(e) => setCode(e.target.value)}
         />
@@ -100,13 +100,13 @@ export function ScanPhotoSheet({
     return (
       <>
         <CodeScanner receive={scan} />
-        <button onClick={() => show(false)}>Back</button>
+        <button onClick={() => show(false)}>{t("Back")}</button>
       </>
     );
   return (
     <>
       <div className="pickers">
-        {progress && <button onClick={progress}>Progress photo</button>}
+        {progress && <button onClick={progress}>{t("Progress photo")}</button>}
         <PhotoPicker
           label={t("Take photo")}
           language={actor?.language}

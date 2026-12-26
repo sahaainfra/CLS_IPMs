@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -202,13 +203,13 @@ everySize(
     await expect(p.locator(".storesLines")).toContainText(note);
     await inTelugu(page);
     await page.reload();
-    await expect(p.locator(".storesLines")).toContainText("తిరిగి వచ్చింది");
+    await expect(p.locator(".storesLines")).toContainText(say("te", "Came back"));
     await review(page, w, "", root);
     await shot("issue-te");
     await page.goto("/#/inv/returns?project=LVR-A");
     // The slip that is left had a second heading in its approval.
     await expect(page.locator("h1").first()).toHaveText(
-      "స్టోర్‌కు తిరిగి వచ్చినవి",
+      say("te", "Returns to store"),
     );
     await review(page, w, "", root);
     await shot("returns-te");

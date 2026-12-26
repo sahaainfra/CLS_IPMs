@@ -22,6 +22,7 @@ import { calendarRoutes } from "../src/server/modules/core/calendarRoutes.js";
 import { signatureRoutes } from "../src/server/modules/core/signatures.js";
 import { formatRoutes } from "../src/server/modules/core/documentFormats.js";
 import { themeRoutes } from "../src/server/modules/core/theme.js";
+import { wordRoutes } from "../src/server/modules/core/words.js";
 import { homePath, homePermission } from "../src/server/modules/core/home.js";
 import { setupPath } from "../src/server/modules/core/setup.js";
 import { projectPath } from "../src/server/modules/proj/index.js";
@@ -142,7 +143,7 @@ for (const [method, path, permission] of adminRoutes) {
   assert.ok(Object.hasOwn(baseline, permission));
   expected.add(method + " " + path);
 }
-for (const [method, path, permission] of [...themeRoutes, ...calendarRoutes, ...formatRoutes, ...signatureRoutes]) {
+for (const [method, path, permission] of [...wordRoutes, ...themeRoutes, ...calendarRoutes, ...formatRoutes, ...signatureRoutes]) {
   // The check page of a paper is open to whoever holds the paper.
   assert.ok(Object.hasOwn(baseline, permission) || (permission === null && path === "/core/signature/check/:code"));
   expected.add(method + " " + path);

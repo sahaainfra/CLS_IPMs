@@ -1,0 +1,35 @@
+import { say, texts } from "./say.js";
+import { templates } from "./templates.js";
+import server from "./text/server.json" with { type: "json" };
+import stores from "./text/inv.json" with { type: "json" };
+import purchase from "./text/proc.json" with { type: "json" };
+import budget from "./text/bud.json" with { type: "json" };
+
+const match = templates([
+  ...Object.keys(server),
+  ...Object.keys(stores),
+  ...Object.keys(purchase),
+  ...Object.keys(budget),
+]);
+
+// Preserve the API's English message for clients that act on it. Only split
+// known patterns, never expose an exception, stack or the request body.
+export function serverWording(message) {
+  if (!texts.has(message)) return match(message);
+}
+
+export function displayError(error, language) {
+  const message = error?.message || "Request failed";
+  if (language !== "te" && language !== "hi") return message;
+  if (texts.has(message)) return say(language, message);
+  const wording = error?.wording ?? serverWording(message);
+  if (!wording || !texts.has(wording.key)) return message;
+  const values = { ...wording.values };
+  // Only states are controlled vocabulary. A name that happens to be an
+  // English label must stay in the language in which it was entered.
+  if (values.state) {
+    const state = values.state[0].toUpperCase() + values.state.slice(1);
+    if (texts.has(state)) values.state = say(language, state);
+  }
+  return say(language, wording.key, values);
+}

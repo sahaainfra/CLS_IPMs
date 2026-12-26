@@ -1,3 +1,4 @@
+import { useWords } from "../LanguagePicker.jsx";
 import { DownloadButtons } from "./DownloadButtons";
 import { display } from "./reportDocument";
 import { useWorkflow } from "../workdesk/ApprovalProtocol";
@@ -11,10 +12,11 @@ export function ReportPhoneView({ report }) {
   );
 }
 function WorkflowReport({ report }) {
+  const t = useWords();
   const { data, error, retry } = useWorkflow(
     "protocol/signoff?" + documentQuery(report.docType, report.docId),
   );
-  if (error) return <button onClick={retry}>Try again</button>;
+  if (error) return <button onClick={retry}>{t("Try again")}</button>;
   if (!data) return <div aria-busy="true">…</div>;
   return (
     <ReportBody
@@ -27,6 +29,7 @@ function WorkflowReport({ report }) {
   );
 }
 function ReportBody({ report }) {
+  const t = useWords();
   return (
     <div className="register phoneReport">
       <h2>
@@ -35,7 +38,7 @@ function ReportBody({ report }) {
       <p>
         {report.period} · {report.project} · {report.filters}
       </p>
-      {!report.approved && <b>NOT APPROVED</b>}
+      {!report.approved && <b>{t("NOT APPROVED")}</b>}
       {[...report.rows, report.totals].map((row, i) => (
         <dl
           className={

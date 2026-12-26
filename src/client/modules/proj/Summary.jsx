@@ -648,7 +648,7 @@ export default function Summary({ actor, scope, go, route }) {
             />
             {p.sites.map((s) => (
               <p key={s.id}>
-                {s.name} · {s.lat}, {s.lng} · {s.radius || "—"} m
+                {s.name} · {s.lat}, {s.lng} · {s.radius || "—"} {t("m")}
               </p>
             ))}
             <button onClick={() => go("/proj/map", "All", "", scope)}>

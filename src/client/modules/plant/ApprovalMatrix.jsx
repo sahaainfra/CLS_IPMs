@@ -42,7 +42,7 @@ export default function ApprovalMatrix({ actor, go }) {
         .map((d) => (
           <article key={d.id} className="panel padBox stack">
             <h2>
-              {t("Equipment log verification")} · v{d.revision}
+              {t("Equipment log verification")} · {t("v")}{d.revision}
             </h2>
             <ol className="plantChain">
               {d.steps.map((s) => (

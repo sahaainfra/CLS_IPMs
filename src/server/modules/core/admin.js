@@ -1,3 +1,4 @@
+import { optionColumns, wordOptions } from "./words.js";
 import { receiptTolerance } from "../../../shared/procurement.js";
 import { toleranceCode, validLimit } from "../rmc/weights.js";
 import { letterhead } from "./reports.js";
@@ -179,7 +180,7 @@ export function adminService(deps, actor, page) {
       canEdit:
         can(actor, edit) &&
         projects.every((p) => can(actor, edit, { projectId: p.code })),
-      ...(company ? { company: letterhead(db, companyId) } : {}),
+      ...(company ? { company: { ...letterhead(db, companyId), ...wordOptions(db, companyId) } } : {}),
     };
   }
 
@@ -262,6 +263,7 @@ export function adminService(deps, actor, page) {
       persist(
         "core_company_profile",
         {
+          ...optionColumns(b),
           logo: field(b.logo, 2, true),
           pan: field(b.pan, 100, true),
           cin: field(b.cin, 100, true),

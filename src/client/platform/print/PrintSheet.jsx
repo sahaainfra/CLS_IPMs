@@ -1,8 +1,9 @@
+import { PrintLanguage } from "../LanguagePicker";
 import { useEffect, useRef, useState } from "react";
 import { Download, Share2, X } from "lucide-react";
 import { PaperPreview } from "./PaperPreview";
 import { paperFile, paperPages, saveBlob } from "./paperFiles";
-import { printText } from "../../../shared/i18n/locales/te/print.js";
+import { printText } from "../../../shared/i18n/print.js";
 import "./paper.css";
 // Preview, copies, colour, download and share of one paper of the server.
 // `extra` is what else the paper is asked with, such as a revision. A `plain`
@@ -19,12 +20,18 @@ export function PrintSheet({
   const t = printText(language, words);
   const ref = useRef(null),
     [paper, show] = useState(null),
+    [outputLanguage, setLanguage] = useState(undefined),
     [copies, choose] = useState(null),
     [mono, setMono] = useState(undefined),
     [error, fail] = useState(""),
     [busy, set] = useState(false),
     [attempt, again] = useState(0);
-  const query = { ...extra, copies: copies?.join(","), mono };
+  const query = {
+    ...extra,
+    language: outputLanguage,
+    copies: copies?.join(","),
+    mono,
+  };
   const asked = JSON.stringify([path, query, attempt]);
   useEffect(() => {
     ref.current.showModal();
@@ -75,6 +82,13 @@ export function PrintSheet({
         </button>
       </div>
       <div className="sheetContents">
+        {paper?.canChooseLanguage && (
+          <PrintLanguage
+            value={outputLanguage ?? "en"}
+            onChange={setLanguage}
+            disabled={busy}
+          />
+        )}
         {marks.length > 1 && (
           <fieldset className="paperChoice">
             <legend>{t("Copies")}</legend>

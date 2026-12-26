@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -124,7 +125,7 @@ everySize("Material reconciliation", async (page, w) => {
   await open("naresh.p", paper);
   await inTelugu(page);
   await page.reload();
-  await expect(cement).toContainText("అనుమతి");
+  await expect(cement).toContainText(say("te", "Permit"));
   await review(page, w, "", root);
   await shot("reconciliation-te");
 });

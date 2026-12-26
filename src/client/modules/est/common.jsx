@@ -88,7 +88,7 @@ export function SelectEstimate({ data, route, go, scope, t }) {
       >
         {data.options.map((r) => (
           <option key={r.id} value={r.id}>
-            {r.project} · {r.code} v{r.revision}
+            {r.project} · {r.code} {t("v")}{r.revision}
           </option>
         ))}
       </select>

@@ -51,10 +51,10 @@ function Site({ site, layers, t }) {
         />
         <g fill="currentColor" fontSize="12">
           <text x="306" y="50">
-            N
+            {t("N")}
           </text>
           <text x="185" y="73">
-            {pin.radius_m} m
+            {pin.radius_m} {t("m")}
           </text>
         </g>
       </svg>
@@ -115,7 +115,7 @@ export function Field({ page, rows, t, go, hasPath }) {
                     <div key={l.id} className="lineRow">
                       <strong>{l.title}</strong>
                       <span>
-                        {chain(l.fromM)} – {chain(l.toM)} m · {l.percent}%{" "}
+                        {chain(l.fromM)} – {chain(l.toM)} {t("m")} · {l.percent}%{" "}
                         {t(l.percent === 100 ? "Done" : "In progress")}
                       </span>
                       <progress

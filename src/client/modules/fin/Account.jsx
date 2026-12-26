@@ -167,7 +167,7 @@ function TestPosting({ row, t }) {
       )}
       {answer && answer.revision !== null && (
         <p className="muted finRev">
-          {t("Rules in force on this day")} · Rev {answer.revision}
+          {t("Rules in force on this day")} · {t("Rev")} {answer.revision}
         </p>
       )}
       <p className="muted">{t("This only checks the rules. Nothing posts.")}</p>

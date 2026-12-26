@@ -1,53 +1,58 @@
-import { fullDate } from "../../../shared/longDate";
-import { finLabels } from "../../../shared/i18n/locales/te/fin";
-import { words } from "../updates/labels";
+import { fullDate } from "../../../shared/longDate.js";
+import { day } from "../../../shared/words/format.js";
+import { say } from "../../../shared/words/say.js";
+import { sentences } from "../../../shared/words/sentences.js";
+import dictionary from "../../../shared/words/text/fin.json" with { type: "json" };
+const sentence = sentences(dictionary);
+const keys = {
+  Open: "Open|status",
+  Loading: "Loading|page",
+  Balance: "Balance|bank",
+  Receipt: "Receipt|money",
+  Day: "Day|count",
+};
 export const finText = (lang) => (key) => {
-  if (lang !== "te") return key;
-  const waits = /^Waits for Rev (\d+)$/.exec(key);
-  if (waits) return "Rev " + waits[1] + " కోసం వేచి ఉంది";
-  const since = /^From (\d.+)$/.exec(key);
-  if (since) return since[1] + " నుంచి";
-  const waitingFor = /^WAITING: (.+)$/.exec(key);
-  if (waitingFor) return "వేచి ఉంది: " + waitingFor[1];
-  const revision = /^Budget Rev (\d+) · Cost code mapping$/.exec(key);
-  if (revision) return "బడ్జెట్ Rev " + revision[1] + " · ఖర్చు కోడ్ అనుసంధానం";
-  const open = /^(FY .+) open$/.exec(key);
-  if (open) return open[1] + " తెరిచి ఉంది";
-  const used = /^Used by (\d+) budget lines? on (.+)$/.exec(key);
-  if (used)
-    return (
-      "బడ్జెట్ వరుసలు: " +
-      (used[1] + " on " + used[2])
-        .split(" and ")
-        .map((part) => part.replace(/^(\d+) on (.+)$/, "$2 $1"))
-        .join(", ")
-    );
-  const waiting = /^Waits until Rev (\d+) is decided$/.exec(key);
-  if (waiting) return "Rev " + waiting[1] + " పై నిర్ణయం వచ్చేవరకు ఆగాలి";
-  const contract = /^Used by the contract of (.+)$/.exec(key);
-  if (contract)
-    return "ఒప్పందంలో వాడుతున్నారు: " + contract[1].replaceAll(" and ", ", ");
-  const blocked = /^Blocked: (.+)$/.exec(key);
-  if (blocked)
-    return (
-      "ఆగింది: " +
-      blocked[1]
-        .split(", ")
-        .map((reason) => {
-          const [, name, rule, code] =
-            /^(.+) is (required|not allowed) on (\d+)$/.exec(reason) ?? [];
-          const [, own, from] = /^(\d+) starts on (.+)$/.exec(reason) ?? [];
-          if (own) return own + " " + fullDate(from) + " నుంచి అమలు";
-          if (!name) return reason;
-          return (
-            code +
-            (rule === "required"
-              ? " కి " + finLabels[name] + " తప్పనిసరి"
-              : " కి " + finLabels[name] + " అనుమతి లేదు")
+  if (lang === "en" || typeof key !== "string") return key;
+  const count = /^(\d+) (waiting|heads)$/.exec(key);
+  if (count) return count[1] + " " + say(lang, count[2]);
+  if (key.startsWith("Blocked: ")) {
+    const reason = key
+      .slice(9)
+      .split(", ")
+      .map((part) => {
+        const rule = /^(.+) is (required|not allowed) on (\d+)$/.exec(part);
+        if (rule)
+          return say(
+            lang,
+            rule[2] === "required"
+              ? "{name} is required on {code}"
+              : "{name} is not allowed on {code}",
+            { name: say(lang, rule[1]), code: rule[3] },
           );
-        })
-        .join(", ")
-    );
-  return finLabels[key] ?? words(lang)(key);
+        const start = /^(\d+) starts on (\d{4}-\d\d-\d\d)$/.exec(part);
+        if (start && Number.isFinite(Date.parse(start[2])))
+          return say(lang, "{code} starts on {date}", {
+            code: start[1],
+            date: day(start[2], lang),
+          });
+        return part;
+      })
+      .join(", ");
+    return say(lang, "Blocked: {reason}", { reason });
+  }
+  if (key.startsWith("Used by ") && key.includes(" budget line"))
+    return key
+      .slice(8)
+      .split(" and ")
+      .map(
+        (line, i) =>
+          sentence(
+            lang,
+            "Used by " +
+              (i ? line.replace(/^(\d+) on /, "$1 budget lines on ") : line),
+          ) ?? line,
+      )
+      .join(", ");
+  return sentence(lang, keys[key] ?? key) ?? say(lang, key);
 };
 export { fullDate };

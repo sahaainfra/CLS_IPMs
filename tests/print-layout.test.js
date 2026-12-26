@@ -1,3 +1,4 @@
+import {say} from "../src/shared/words/say.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as lib from "pdf-lib";
@@ -130,8 +131,8 @@ test("signatures: one row, on the order or after the terms, three or four in a r
 });
 test("Telugu and Hindi print whole, with the words of the form beside the English", async () => {
   for (const [language, word] of [
-    ["te", "కొనుగోలు ఆర్డర్"],
-    ["hi", "क्रय आदेश"],
+    ["te", say("te","PURCHASE ORDER")],
+    ["hi", say("hi","PURCHASE ORDER")],
   ]) {
     const pages = await order({ language }, { secondLanguage: language });
     assert.ok(says(pages[0], "PURCHASE ORDER"));

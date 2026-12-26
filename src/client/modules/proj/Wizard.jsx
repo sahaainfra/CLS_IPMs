@@ -719,7 +719,7 @@ function Form({ o, initial, go, actor, candidates, hasPath, scope }) {
                 </button>
               </div>
             ))}
-            <Terms {...fields} title="Points to raise" />
+            <Terms {...fields} title={t("Points to raise")} />
           </article>
           <article className="panel padBox stack">
             <h2>{t("Activation checklist")}</h2>

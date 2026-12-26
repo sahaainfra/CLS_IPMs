@@ -13,7 +13,7 @@ function Sample({ theme, t }) {
   return (
     <span className="themeSample" data-theme={theme} aria-hidden="true">
       <span className="themeBar">
-        <b>CLS Infra ERP</b>
+        <b>{t("CLS Infra ERP")}</b>
         <span className="themeLink">{t("Link")}</span>
       </span>
       <span className="themeParts">

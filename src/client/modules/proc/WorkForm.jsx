@@ -338,7 +338,7 @@ function Line({ type, l, data, project, set, body, t }) {
         </>
       )}
       <label>
-        GST
+        {t("GST")}
         <select {...attr("gstCode")}>
           <option value="">{t("Choose")}</option>
           {data.gstCodes.map((g) => (

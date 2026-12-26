@@ -1,40 +1,24 @@
+import { say } from "./words/say.js";
 export const fleetPages = [
   [
     "pm-schedule",
     "PM Schedule",
-    "నివారణ నిర్వహణ షెడ్యూల్",
     "plant.register.view",
     "ff.plant.p1705",
     "MPS",
   ],
-  [
-    "job-cards",
-    "Job Cards",
-    "పని కార్డులు",
-    "plant.register.view",
-    "ff.plant.p1705",
-    "MJC",
-  ],
+  ["job-cards", "Job Cards", "plant.register.view", "ff.plant.p1705", "MJC"],
   [
     "hire-agreements",
     "Hire Agreements",
-    "అద్దె ఒప్పందాలు",
     "plant.fleet.costs",
     "ff.plant.p1706",
     "MHA",
   ],
-  [
-    "hire-bill",
-    "Rent draft",
-    "అద్దె ముసాయిదా",
-    "plant.fleet.costs",
-    "ff.plant.p1706",
-    "MHB",
-  ],
+  ["hire-bill", "Rent draft", "plant.fleet.costs", "ff.plant.p1706", "MHB"],
   [
     "hire-comparison",
     "Hire Cost vs Owned Cost",
-    "అద్దె, సొంత ఖర్చుల పోలిక",
     "plant.fleet.costs",
     "ff.plant.p1706",
     "",
@@ -42,7 +26,6 @@ export const fleetPages = [
   [
     "fleet-tower",
     "Fleet Control Tower",
-    "యంత్రాల నియంత్రణ కేంద్రం",
     "plant.register.view",
     "ff.plant.p1707",
     "",
@@ -50,7 +33,6 @@ export const fleetPages = [
   [
     "owning-cost",
     "Owning and Operating Cost",
-    "యాజమాన్య, నిర్వహణ ఖర్చు",
     "plant.fleet.costs",
     "ff.plant.p1707",
     "MOC",
@@ -58,7 +40,6 @@ export const fleetPages = [
   [
     "replacement",
     "Replacement Candidates",
-    "మార్చవలసిన యంత్రాలు",
     "plant.fleet.costs",
     "ff.plant.p1707",
     "",
@@ -66,7 +47,6 @@ export const fleetPages = [
   [
     "capacity",
     "Resource Capacity Heat-map",
-    "వనరుల సామర్థ్య పటం",
     "plant.allocation.view",
     "ff.plant.p1707",
     "",
@@ -74,7 +54,6 @@ export const fleetPages = [
   [
     "shortage-surplus",
     "Shortage and Surplus",
-    "కొరత, మిగులు",
     "plant.allocation.view",
     "ff.plant.p1707",
     "",
@@ -82,15 +61,15 @@ export const fleetPages = [
   [
     "resource-plans",
     "Resource Plan Scenario",
-    "వనరుల ప్రణాళిక",
     "plant.allocation.view",
     "ff.plant.p1707",
     "MRP",
   ],
-].map(([key, label, te, permission, flag, series]) => ({
+].map(([key, label, permission, flag, series]) => ({
   key,
   label,
-  te,
+  te: say("te", label),
+  hi: say("hi", label),
   permission,
   flag,
   series,

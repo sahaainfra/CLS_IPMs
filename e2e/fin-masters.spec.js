@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect, test } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -64,7 +65,7 @@ everySize(
     await inTelugu(page);
     await open(common + "tds-sections");
     await page.reload();
-    await expect(m).toContainText("పన్ను సలహాదారుతో");
+    await expect(m).toContainText(say("te", "Check these sections and rates with the company's tax adviser; the Income-tax Act, 2025 applies from 1 Apr 2026 and may number them differently."));
     await review(page, w, "masters-telugu", root);
     await page.unroute("**/api/v1/auth/me");
   },

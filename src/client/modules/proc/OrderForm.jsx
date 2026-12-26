@@ -301,7 +301,7 @@ export function OrderForm({
             {figure(l, "rate", "Rate", "0.01")}
             {basis === "EX_WORKS" && figure(l, "freight", "Freight", "0.01")}
             <label>
-              GST
+              {t("GST")}
               <select
                 value={l.gstCode}
                 onChange={(e) => set(l.key, { gstCode: e.target.value })}

@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect, test } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -54,7 +55,7 @@ everySize(
     await inTelugu(page);
     await open("cost-codes");
     await page.reload();
-    await expect(m).toContainText("నిర్వహణ పద్దులు");
+    await expect(m).toContainText(say("te", "Overhead heads"));
     await review(page, w, "costcodes-telugu", root);
     await page.unroute("**/api/v1/auth/me");
   },

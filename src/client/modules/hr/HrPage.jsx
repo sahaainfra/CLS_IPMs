@@ -41,11 +41,12 @@ export function HrPage({
       return false;
     }
   }
+  const t = hrText(language);
   if (personal)
     return (
       <div className="adminView hr">
         <div className="register">
-          <h1>My Day</h1>
+          <h1>{t("My Day")}</h1>
           <p>
             {personal} ·{" "}
             {new Date().toLocaleDateString("en-IN", {
@@ -53,9 +54,9 @@ export function HrPage({
               timeZone: "Asia/Kolkata",
             })}
           </p>
-          <p>Attendance demo · Saved on this device</p>
+          <p>{t("Attendance demo · Saved on this device")}</p>
           {error && (
-            <p role="alert">Browser storage full. Free space and try again.</p>
+            <p role="alert">{t("Browser storage full. Free space and try again.")}</p>
           )}
           <PunchPage
             key={route.project}
@@ -81,10 +82,9 @@ export function HrPage({
   const people = list.filter(
     (p) => !route.project || p.project === route.project,
   );
-  if (organisation) return <Designations list={people} />;
+  if (organisation) return <Designations t={t} list={people} />;
   const page = active.id;
 
-  const t = hrText(language);
   const picker = (
     <select
       aria-label={t("Staff and HR pages")}
@@ -148,7 +148,7 @@ export function HrPage({
               {...{ page, route, go, actor, t, language, pages, header }}
             />
           ) : (
-            <a href="/">Sign in</a>
+            <a href="/">{t("Sign in")}</a>
           )}
         </div>
       )}

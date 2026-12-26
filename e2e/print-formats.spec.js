@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -37,7 +38,7 @@ everySize("Papers and formats", async (page, w) => {
     await expect(words).not.toHaveText(before);
     await part.getByRole("button", { name: "Black and white" }).click();
     await part.getByRole("button", { name: "Telugu" }).click();
-    await expect(first).toContainText("కొనుగోలు ఆర్డర్");
+    await expect(first).toContainText(say("te", "Purchase order"));
     await review(page, w, "", root);
     await shot("print-format");
     await part.getByLabel("Reason for the change").fill("Shorter orders");
@@ -52,8 +53,8 @@ everySize("Papers and formats", async (page, w) => {
   // In Telugu the page starts at the list again.
   await inTelugu(page);
   await page.reload();
-  await part.getByRole("button", { name: /కొనుగోలు ఆర్డర్/ }).click();
-  await expect(part).toContainText("రెండో భాష");
+  await part.getByRole("button", { name: say("te","Purchase order") }).click();
+  await expect(part).toContainText(say("te", "Second language"));
   await shot("print-format-te");
   await page.unrouteAll();
 });

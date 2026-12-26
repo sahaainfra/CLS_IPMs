@@ -34,6 +34,8 @@ export function seedUsers(db, config) {
       projects: [...scope].map(
         (x) => ({ A: "LVR-A", B: "NH44-B", C: null })[x],
       ),
+      // E1001 (Harish M) operates the Lakeview plant.
+      language: { "Naresh P": "te", "Kiran J": "te", "Harish M": "hi", "Ramesh P": "en" }[name] ?? "en",
       password: config.password,
     }),
   );

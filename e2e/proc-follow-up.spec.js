@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -108,13 +109,13 @@ everySize(
     await page.goto("/#/proc/follow-up?project=all");
     await page.reload();
     await expect(
-      page.getByRole("heading", { name: "సరుకు రాక పర్యవేక్షణ" }).first(),
+      page.getByRole("heading", { name: say("te", "Delivery follow-up") }).first(),
     ).toBeVisible();
-    await expect(row).toContainText("8 రోజులు ఆలస్యం");
+    await expect(row).toContainText(say("te","Late {count} days",{count:8}));
     await review(page, w, "", root);
     await shot("follow-up-te");
     await page.goto("/#/proc/last-rates?project=all");
-    await expect(m).toContainText("రేటు సూచనలు");
+    await expect(m).toContainText(say("te", "Rate suggestions"));
     await review(page, w, "", root);
     await page.unrouteAll();
     // A site engineer has neither page.

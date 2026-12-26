@@ -6,7 +6,7 @@ export async function signIn(page, user, otp = null) {
   const password = parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD;
   const auth = await page.request.post("/api/v1/auth/login", {
     headers: { "Idempotency-Key": crypto.randomUUID() },
-    data: { user, password },
+    data: { user, password, language:"en" },
   });
   expect(auth.ok(), user + " HTTP " + auth.status()).toBeTruthy();
   if (otp) {
@@ -14,7 +14,7 @@ export async function signIn(page, user, otp = null) {
     if (challenge) {
       const verified = await page.request.post("/api/v1/auth/otp/verify", {
         headers: { "Idempotency-Key": crypto.randomUUID() },
-        data: { challenge, code: otp() },
+        data: { challenge, code: otp(), language:"en" },
       });
       expect(verified.ok()).toBeTruthy();
     }

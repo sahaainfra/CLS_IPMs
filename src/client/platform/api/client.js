@@ -1,3 +1,4 @@
+import { displayError } from "../../../shared/words/serverWording.js";
 const states = {
   403: "forbidden",
   404: "missing",
@@ -18,6 +19,7 @@ export async function api(
 ) {
   if (
     !/^\w[\w/-]*$/.test(path) &&
+    !/^core\/words\/(?:[\w.!~*()'\-]|%[A-F\d]{2})+(?:\/(?:correct|review))?$/.test(path) &&
     !/^pay\/runs\/(?:[\w-]|%3A)+$/.test(path) &&
     !/^rmc\/[\w-]+\/(?:[\w-]|%3A)+(?:\/[\w-]+)?$/.test(path) &&
     !/^workflow\/definitions\/(?:[\w-]|%3A)+\/activate$/.test(path) &&
@@ -46,7 +48,9 @@ export async function api(
   });
   const result = await response.json();
   if (!response.ok)
-    throw Object.assign(Error(result.error?.message || "Request failed"), {
+    throw Object.assign(Error(displayError(result.error, globalThis.document?.documentElement.lang)), {
+      apiMessage: result.error?.message,
+      code: result.error?.code,
       state: states[response.status] || "unavailable",
       status: response.status,
       fields: result.error?.details?.fields ?? {},

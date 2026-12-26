@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect, test } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
@@ -81,11 +82,11 @@ everySize("Service engineer visits", async (page, w) => {
     await r.fulfill({ response: res, json: body });
   });
   await page.reload();
-  await expect(root(page)).toContainText("ఎవరి కోసం వేచి ఉంది");
+  await expect(root(page)).toContainText(say("te", "Waiting for"));
   await checkPage(page, w, "entry-te");
   await page.goto(register + "?project=LVR-A");
   await expect(root(page).locator(".pageHeader h1")).toHaveText(
-    "సర్వీస్ ఇంజనీర్ సందర్శనలు",
+    say("te", "Service engineer visits"),
   );
   await checkPage(page, w, "register-te");
   await page.unroute("**/api/v1/auth/me");

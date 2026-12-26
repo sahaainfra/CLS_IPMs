@@ -206,7 +206,7 @@ export function ProofSheet({ target, close, actor, t, language, refresh }) {
     }
   }
   return (
-    <Overlay title="Scan · Photo" close={() => close(false)} t={t}>
+    <Overlay title={t("Scan · Photo")} close={() => close(false)} t={t}>
       <h2>
         {person.name} · {t(type === "BANK_PROOF" ? "Bank account" : type)}
       </h2>

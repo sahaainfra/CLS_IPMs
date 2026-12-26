@@ -1,48 +1,60 @@
 import { createContext, useContext } from "react";
-import { planLabels } from "../../../shared/i18n/locales/te/plan";
-import { words } from "../updates/labels";
+import { say, texts } from "../../../shared/words/say.js";
+import planning from "../../../shared/words/text/plan.json" with { type: "json" };
 
-// Number groups such as "9 days late" share one entry, "# days late".
+const meanings = {
+  Open: "Open|button",
+  OPEN: "Open|status",
+  Loading: "Loading|page",
+  Record: "Record|noun",
+  Balance: "Balance|remaining",
+  Day: "Day|count",
+  day: "day|count",
+};
 const amount = /-?\d[\d,]*(?:\.\d+)?/g;
-// Sentences around a name or date use * in the entry and $1, $2 in Telugu.
-const sentences = Object.keys(planLabels)
-  .filter((key) => key.includes("*"))
+const templates = Object.keys(planning)
+  .filter((key) => key.includes("{first}"))
   .map((key) => ({
-    pattern: RegExp(
+    key,
+    pattern: new RegExp(
       "^" +
         key
-          .replace(/[.?+^${}()|[\]\\]/g, "\\$&")
-          .replaceAll("*", "(.+)")
-          .replaceAll("#", "([\\d,.]+)") +
+          .split(/\{(?:first|second)\}/)
+          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+          .join("(.+)") +
         "$",
     ),
-    value: planLabels[key],
   }));
-function phrase(text) {
-  if (planLabels[text]) return planLabels[text];
+function phrase(language, text) {
+  const key = meanings[text] ?? text;
+  if (texts.has(key)) return say(language, key);
   const numbers = text.match(amount);
-  const counted = numbers && planLabels[text.replace(amount, "#")];
-  if (counted) return counted.replace(/#/g, () => numbers.shift() ?? "");
-  for (const { pattern, value } of sentences) {
-    const parts = text.match(pattern);
-    if (parts) return value.replace(/\$(\d)/g, (_, i) => phrase(parts[i]));
+  if (numbers) {
+    let i = 0;
+    const counted = text.replace(amount, () => (i++ ? "{total}" : "{count}"));
+    if (texts.has(counted))
+      return say(language, counted, { count: numbers[0], total: numbers[1] });
+    if (counted === "{count} day")
+      return say(language, "{count} days", { count: numbers[0] });
   }
-  return words("te")(text);
+  for (const template of templates) {
+    const parts = template.pattern.exec(text);
+    if (parts)
+      return say(language, template.key, { first: parts[1], second: parts[2] });
+  }
+  return text;
 }
-// A joined line is translated piece by piece. Codes, names and dates stay as
-// they were entered.
-const telugu = (text) =>
-  typeof text !== "string"
-    ? text
-    : planLabels[text] ||
-      text
-        .split(/(\s*·\s*|: |, )/)
-        .map((part, i) => (i % 2 ? part : phrase(part)))
-        .join("");
-const english = (text) => text;
-// "Open" is a button on some rows and a status on others.
+export const planText = (language) => (text) => {
+  if (typeof text !== "string") return text;
+  if (language === "en") return text.split("|")[0];
+  const full = phrase(language, text);
+  if (full !== text) return full;
+  return text
+    .split(/(\s*·\s*|: |, )/)
+    .map((part, i) => (i % 2 ? part : phrase(language, part)))
+    .join("");
+};
 export const stateText = (t, state) =>
-  t === telugu && state === "Open" ? t("OPEN") : t(state);
-export const planText = (language) => (language === "te" ? telugu : english);
-export const PlanText = createContext(english);
+  t(state === "Open" ? "Open|status" : state);
+export const PlanText = createContext(planText("en"));
 export const usePlanText = () => useContext(PlanText);

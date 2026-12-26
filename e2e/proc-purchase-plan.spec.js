@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -89,7 +90,7 @@ everySize(
     );
     await inTelugu(page);
     await page.reload();
-    await expect(line("M-sand")).toContainText("ఇండెంట్ వేయాలి");
+    await expect(line("M-sand")).toContainText(say("te", "To indent"));
     await review(page, w, "", root);
     await shot("plan-te");
     await page.unrouteAll();

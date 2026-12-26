@@ -1,3 +1,4 @@
+import { say as word } from "../../../shared/words/say.js";
 import { approvalText } from "../../../shared/i18n/locales/te/approvals.js";
 import { fullDate } from "../../../shared/longDate";
 import { signatureText } from "../../../shared/i18n/locales/te/signatures.js";
@@ -21,12 +22,11 @@ const actions = {
   withdraw: "WITHDRAWN",
   acknowledge: "ACKNOWLEDGED",
 };
-const units = { en: ["d", "h", "min"], te: ["రో", "గం", "ని"] };
 // How long a step took: 2 d 3 h, 1 h 30 min.
 export function took(ms, language = "en") {
   const minutes = Math.max(1, Math.round(ms / 60000));
   return [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60), minutes % 60]
-    .map((n, i) => n > 0 && n + " " + units[language === "te" ? "te" : "en"][i])
+    .map((n, i) => n > 0 && n + " " + word(language,["d","h","min"][i]))
     .filter(Boolean)
     .slice(0, 2)
     .join(" ");
@@ -109,7 +109,7 @@ export function ApprovalProtocol({
   const label = (s) =>
     s.kind
       ? say(s.label)
-      : language === "te"
+      : language !== "en"
       ? [s.label, s.code].map(t).find((name, i) => name !== [s.label, s.code][i]) ||
         said(s.label)
       : s.label;
@@ -328,7 +328,7 @@ export function ApprovalProtocol({
               <strong>{waiting.names.join(", ") || t("unassigned")}</strong>{" "}
               {t("since")} {date(waiting.since)}
               {waiting.cover && <p>{say(waiting.cover.holder + " on leave: with " + waiting.cover.cover + " as cover")}</p>}
-              {planning && waiting.dueBy && <span> · {said(waiting.step)} · SLA {Math.round((Date.parse(waiting.dueBy)-Date.parse(waiting.since))/3600000)} h</span>}
+              {planning && waiting.dueBy && <span> · {said(waiting.step)} · {word(language,"SLA")} {Math.round((Date.parse(waiting.dueBy)-Date.parse(waiting.since))/3600000)} {word(language,"h")}</span>}
               {named && waiting.dueBy && <p>{said("Due")} {date(waiting.dueBy)}</p>}
               {named && p.steps.find((s) => s.state === "PENDING") && (
                 <p>

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { words } from "../src/client/modules/iam/strings.js";
+import { loginText } from "../src/client/modules/iam/strings.js";
 test.setTimeout(150000);
 const steps = [
   "credentials",
@@ -42,9 +42,9 @@ test("routes, translations and sizes", async ({ page }, info) => {
           fullPage: true,
         });
       }
-      for (const [index, language] of ["en", "te", "hi"].entries()) {
+      for (const language of ["en", "te", "hi"]) {
         await page.locator("nav button[lang=" + language + "]").click();
-        await expect(page.locator("h1")).toHaveText(words[step][index]);
+        await expect(page.locator("h1")).toHaveText(loginText(language)(step));
         await page.evaluate(() => {
           document.documentElement.style.fontSize = "125%";
         });

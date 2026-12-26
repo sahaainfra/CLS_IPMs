@@ -1,3 +1,4 @@
+import { languageNames } from "../../../shared/words/say.js";
 import { useEffect, useState } from "react";
 import { CircleCheck, CircleX } from "lucide-react";
 import { ProductName } from "../../platform/ProductName";
@@ -24,18 +25,16 @@ export default function CheckPaper({ code }) {
       <header>
         <ProductName />
         <div className="chips">
-          {Object.entries({ en: "English", te: "తెలుగు" }).map(
-            ([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={language === key}
-                onClick={() => choose(key)}
-              >
-                {label}
-              </button>
-            ),
-          )}
+          {Object.entries(languageNames).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={language === key}
+              onClick={() => choose(key)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </header>
       <h1>{t("Check of a paper")}</h1>

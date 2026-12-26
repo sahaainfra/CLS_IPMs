@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -140,16 +141,16 @@ everySize(
     await shot("approval-rules");
     await inTelugu(page);
     await page.reload();
-    await expect(p.locator("h1")).toHaveText("ఆమోద నియమాలు");
+    await expect(p.locator("h1")).toHaveText(say("te", "Approval rules"));
     await review(page, w, root);
     await shot("approval-rules-te");
     await page.goto("/#/inv/my-day?project=LVR-A");
-    await expect(p.locator("h1")).toHaveText("స్టోర్స్ రోజు");
+    await expect(p.locator("h1")).toHaveText(say("te", "Stores day"));
     await review(page, w, root);
     await shot("my-day-te");
     await page.goto("/#/inv/adjustments?project=LVR-A&id=" + id);
     await page.reload();
-    await expect(box).toContainText("దాటవేశారు");
+    await expect(box).toContainText(say("te", "Skipped"));
     await review(page, w, root);
     await shot("adjustment-te");
   },

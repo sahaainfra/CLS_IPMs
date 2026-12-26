@@ -1,3 +1,4 @@
+import {useWords} from "../../platform/LanguagePicker.jsx";
 import {
   PageHeader,
   Toolbar,
@@ -48,6 +49,7 @@ function Print({ d, ctx }) {
   );
 }
 function Register({ rows, ctx }) {
+  const word = useWords();
   const [id, select] = useState(""),
     [chip, filter] = useState("All");
   const [type, setType] = useState(""),
@@ -75,8 +77,8 @@ function Register({ rows, ctx }) {
           {money(d.amountPaise)} ·{" "}
           {d.margin ? (
             <>
-              Contract {money(d.margin.salePaise)} · {pct(d.margin.marginPct)}{" "}
-              {d.margin.warning && <b className="below">Above margin limit</b>}
+              {word("Contract")} {money(d.margin.salePaise)} · {pct(d.margin.marginPct)}{" "}
+              {d.margin.warning && <b className="below">{word("Above margin limit")}</b>}
             </>
           ) : (
             <>
@@ -105,13 +107,13 @@ function Register({ rows, ctx }) {
       <Chain protocol={d.protocol} t={ctx.t} />
       <div className="chips">
         <button className="primary" onClick={() => ctx.open(d)}>
-          Open
+          {word("Open|button")}
         </button>
         {d.margin && (
           <>
             {ctx.hasPath("/bud/compare") && (
               <button onClick={() => ctx.compare(d)}>
-                Compare with previous version
+                {word("Compare with previous version")}
               </button>
             )}
             <Print d={d} ctx={ctx} />
@@ -128,11 +130,11 @@ function Register({ rows, ctx }) {
           active={!!state}
           search={
             <select
-              aria-label="Type"
+              aria-label={word("Type")}
               value={type}
               onChange={(e) => setType(e.target.value)}
             >
-              <option value="">All types</option>
+              <option value="">{word("All types")}</option>
               {Object.entries(types).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -142,11 +144,11 @@ function Register({ rows, ctx }) {
           }
           filters={
             <select
-              aria-label="Status"
+              aria-label={word("Status")}
               value={state}
               onChange={(e) => setState(e.target.value)}
             >
-              <option value="">All statuses</option>
+              <option value="">{word("All statuses")}</option>
               {[...new Set(rows.map((r) => r.label))].map((x) => (
                 <option key={x}>{x}</option>
               ))}
@@ -168,13 +170,14 @@ function Register({ rows, ctx }) {
   );
 }
 function Change({ d, ctx }) {
+  const word = useWords();
   const [kind, set] = useState(
       ctx.route.q?.includes("~") && Number(ctx.route.q.split("~")[1])
         ? "REVISION"
         : "TRANSFER",
     ),
     [preview, save] = useState(null);
-  if (!d) return <p>Approved budget required</p>;
+  if (!d) return <p>{word("Approved budget required")}</p>;
   const [node, delta] = ctx.route.q?.split("~") || [];
   return (
     <form
@@ -196,7 +199,7 @@ function Change({ d, ctx }) {
     >
       <h2 className="wide">{d.reference}</h2>
       <label>
-        Type
+        {word("Type")}
         <select name="kind" value={kind} onChange={(e) => set(e.target.value)}>
           {Object.entries(types)
             .filter(
@@ -241,7 +244,7 @@ function Change({ d, ctx }) {
         ),
       )}
       <label>
-        Amount (₹)
+        {word("Amount (₹)")}
         <input
           name="amount"
           required
@@ -253,16 +256,16 @@ function Change({ d, ctx }) {
       </label>
       {["REVISION", "VARIATION"].includes(kind) && (
         <label>
-          Cost direction
+          {word("Cost direction")}
           <select name="decrease" defaultValue={+delta < 0 ? "yes" : "no"}>
-            <option value="no">Increase</option>
-            <option value="yes">Decrease</option>
+            <option value="no">{word("Increase")}</option>
+            <option value="yes">{word("Decrease")}</option>
           </select>
         </label>
       )}
       <Reasons project={d.projectId} value={+delta ? "RATE_ESCALATION" : ""} />
       <label>
-        Reason
+        {word("Reason")}
         <input
           name="reason"
           required
@@ -270,7 +273,7 @@ function Change({ d, ctx }) {
         />
       </label>
       <label>
-        Due
+        {word("Due")}
         <input type="date" name="due" required />
       </label>
       {preview && (
@@ -285,6 +288,7 @@ function Change({ d, ctx }) {
   );
 }
 export default function Budget({ scope, route, actor, go, choose, hasPath }) {
+  const word = useWords();
   const page = route.path.slice(5),
     t = translate(actor.language);
   const phone = usePhone();
@@ -398,14 +402,14 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
         className="primary"
         onClick={() => write("budgets/" + d.id + "/reopen", {})}
       >
-        Fix and resend · Reopen for correction
+        {word("Fix and resend · Reopen for correction")}
       </button>
     ) : (
       <button
         className="primary"
         onClick={() => submit(d).catch((e) => fail(e.message))}
       >
-        Send for approval
+        {word("Send for approval")}
       </button>
     ));
   const pages = budPages.slice(1).filter((r) => hasPath(r.path));
@@ -480,7 +484,7 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
         active?.rights["change.create"] ? (
           <Change d={d} ctx={ctx} />
         ) : (
-          <p>No change access or approved budget</p>
+          <p>{word("No change access or approved budget")}</p>
         )
       ) : d ? (
         <>
@@ -516,7 +520,7 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
           ctx={ctx}
         />
       ) : page === "budget" ? (
-        <p>No budget yet</p>
+        <p>{word("No budget yet")}</p>
       ) : (
         <Controls page={page} rows={rows} ctx={ctx} />
       )}

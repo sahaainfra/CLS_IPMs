@@ -1,5 +1,6 @@
 import "@fontsource/noto-sans-telugu/400.css";
 import "@fontsource/noto-sans-devanagari/400.css";
+import { LanguageSettings } from "../../platform/LanguagePicker";
 import { PrintSettings } from "./PrintSettings";
 export function CompanySettings({
   route,
@@ -71,6 +72,10 @@ export function CompanySettings({
             save("PATCH", {
               ...settings,
               ...Object.fromEntries(new FormData(e.currentTarget)),
+              ...(tab === "company" && {
+                askAtFirstSignIn: new FormData(e.currentTarget).has("askAtFirstSignIn"),
+                printLanguageChoice: new FormData(e.currentTarget).has("printLanguageChoice"),
+              }),
               projectId: route.project || "all",
             });
           }}
@@ -98,6 +103,7 @@ export function CompanySettings({
               />
             </label>
           ))}
+          {tab === "company" && <LanguageSettings settings={settings} language={language} canEdit={data.canEdit}/>}
           {data.canEdit && (
             <button disabled={busy} className="primary">
               {t("Save changes")}

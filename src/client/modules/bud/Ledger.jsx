@@ -1,3 +1,4 @@
+import {useWords} from "../../platform/LanguagePicker.jsx";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { Facts, pct, Table } from "./Components";
@@ -29,6 +30,7 @@ function Amounts({ r }) {
   );
 }
 export function Ledger({ ctx, checks }) {
+  const word = useWords();
   const [by, set] = useState("wbs");
   const { data, error } = useServerData(
     true,
@@ -41,7 +43,7 @@ export function Ledger({ ctx, checks }) {
   return (
     <>
       <div className="budHead">
-        <h2>Availability</h2>
+        <h2>{word("Availability")}</h2>
         <div className="chips">
           {Object.entries({
             wbs: "By WBS",
@@ -74,12 +76,12 @@ export function Ledger({ ctx, checks }) {
               {r.documents.length ? (
                 r.documents.map((x) => (
                   <p key={x.id}>
-                    {x.doc_no} · {x.kind} · {money(x.amount_paise)} · Consumed{" "}
+                    {x.doc_no} · {x.kind} · {money(x.amount_paise)} {word("· Consumed")}{" "}
                     {money(x.consumed)}
                   </p>
                 ))
               ) : (
-                <p>No posted documents</p>
+                <p>{word("No posted documents")}</p>
               )}
             </details>,
             money(r.budget),
@@ -101,7 +103,7 @@ export function Ledger({ ctx, checks }) {
               <span>
                 <b>{groupLabel(r)}</b>
                 <small>
-                  {r.reference} · Left {money(r.balance)}
+                  {r.reference} {word("· Left")} {money(r.balance)}
                 </small>
               </span>
               <span className={"status " + r.level}>{r.level}</span>
@@ -110,19 +112,19 @@ export function Ledger({ ctx, checks }) {
             {r.documents.length ? (
               r.documents.map((x) => (
                 <p key={x.id}>
-                  {x.doc_no} · {x.kind} · {money(x.amount_paise)} · Consumed{" "}
+                  {x.doc_no} · {x.kind} · {money(x.amount_paise)} {word("· Consumed")}{" "}
                   {money(x.consumed)}
                 </p>
               ))
             ) : (
-              <p>No posted documents</p>
+              <p>{word("No posted documents")}</p>
             )}
           </details>
         ))}
       </div>
       {!rows.some((r) => r.used) && <p>{waitingLine}</p>}
       <section className="panel padBox">
-        <h2>Gate · Last checks</h2>
+        <h2>{word("Gate · Last checks")}</h2>
         {!checks.length && "No checks yet"}
         {checks.map((c) => (
           <p key={c.id}>
@@ -135,19 +137,20 @@ export function Ledger({ ctx, checks }) {
   );
 }
 export function CostControl({ d, ctx }) {
+  const word = useWords();
   const { data, error } = useServerData(true, "bud/cost-control", d.projectId);
   if (!data) return <Pending error={error} retry={ctx.retry} t={ctx.t} />;
   return (
     <section className="stack">
-      <h2>Cost control · {d.inForce}</h2>
-      {!data.enabled && <p>Cost alerts are switched off for this company</p>}
+      <h2>{word("Cost control ·")} {d.inForce}</h2>
+      {!data.enabled && <p>{word("Cost alerts are switched off for this company")}</p>}
       {data.alerts.map((a) => (
         <article className="panel padBox" key={a.id}>
-          {a.cost_code} · {a.level} · {todayIST(a.created_at)} · Told{" "}
+          {a.cost_code} · {a.level} · {todayIST(a.created_at)} {word("· Told")}{" "}
           {a.told_to}
           {a.ack_at ? (
             <p>
-              Acknowledged by {a.ack_by} · {a.ack_at}
+              {word("Acknowledged by")} {a.ack_by} · {a.ack_at}
             </p>
           ) : (
             <button
@@ -155,7 +158,7 @@ export function CostControl({ d, ctx }) {
                 ctx.write("cost-alerts/" + a.id + "/acknowledge", {})
               }
             >
-              Acknowledge
+              {word("Acknowledge")}
             </button>
           )}
         </article>

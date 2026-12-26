@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -247,7 +248,7 @@ everySize(
     await expect(p.locator(".pageHeader .status")).toHaveText("Received");
     await inTelugu(page);
     await page.reload();
-    await expect(p.locator(".storesCosting h2")).toHaveText("దీని ఖర్చు లెక్క");
+    await expect(p.locator(".storesCosting h2")).toHaveText(say("te", "How this is costed"));
     await review(page, w, "", root);
     await shot("transfer-te");
   },
@@ -362,12 +363,12 @@ everySize(
     await inTelugu(page);
     await page.goto("/#/inv/transfers?tab=passes&project=LVR-A");
     await page.reload();
-    await expect(page.locator("h1")).toHaveText("బదిలీలు, గేట్ పాస్‌లు");
+    await expect(page.locator("h1")).toHaveText(say("te", "Transfers and gate passes"));
     await review(page, w, "", root);
     await shot("gate-passes-te");
     await page.goto("/#/inv/stock/by-site?project=LVR-A");
-    await expect(page.locator("h1")).toHaveText("సైట్ వారీ స్టాక్");
-    await expect(p).toContainText("దారిలో ఉంది");
+    await expect(page.locator("h1")).toHaveText(say("te", "Stock by site"));
+    await expect(p).toContainText(say("te", "In transit"));
     await review(page, w, "", root);
     await shot("stock-by-site-te");
   },

@@ -1,3 +1,5 @@
+import { PrintLanguage } from "../LanguagePicker";
+import { reportHeadings, fixedLanguage } from "../../../shared/i18n/print.js";
 import { logoUrl } from "./useLetterhead";
 import { useState } from "react";
 import { FileSpreadsheet, FileText } from "lucide-react";
@@ -5,7 +7,10 @@ import { toPdf } from "./toPdf";
 import { toXlsx } from "./toXlsx";
 import { downloadRequest, signedReport } from "./signOff";
 export async function prepareDownload(report, request) {
-  const doc = await signedReport(report, request);
+  const signed = await signedReport(report, request);
+  const doc = fixedLanguage(report)
+    ? signed
+    : reportHeadings(signed, request.language);
   if (doc.company.logoFileId && request.type === "pdf") {
     const url = await logoUrl(doc.company.logoFileId);
     if (url) {
@@ -33,6 +38,7 @@ export function DownloadButtons({
   formats = ["xlsx", "pdf"],
   onSaved = () => {},
 }) {
+  const [language, setLanguage] = useState("en");
   const [busy, set] = useState(false),
     [retry, fail] = useState(null),
     [faulty, mark] = useState(false);
@@ -45,9 +51,10 @@ export function DownloadButtons({
       const document = typeof report === "function" ? await report() : report;
       requests = Array.isArray(format)
         ? format
-        : (format === "both" ? ["pdf", "xlsx"] : [format]).map((type) =>
-            downloadRequest(document, type),
-          );
+        : (format === "both" ? ["pdf", "xlsx"] : [format]).map((type) => ({
+            ...downloadRequest(document, type),
+            language,
+          }));
       while (requests.length) {
         const request = requests[0];
         if (await saveDownload(document, request)) mark(true);
@@ -62,6 +69,13 @@ export function DownloadButtons({
   }
   return (
     <div className="chips downloads" aria-busy={busy}>
+      {!fixedLanguage(report) && (
+        <PrintLanguage
+          value={language}
+          onChange={setLanguage}
+          disabled={busy}
+        />
+      )}
       {both && (
         <button
           disabled={busy}

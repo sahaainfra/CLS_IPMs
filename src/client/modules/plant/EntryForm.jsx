@@ -51,7 +51,7 @@ export default function EntryForm({
     const rate = litres / hours;
     return (
       <strong className={limit && rate * 1000 > limit ? "plantWarning" : ""}>
-        {rate.toLocaleString("en-IN")} L/h · {t("Limit")}{" "}
+        {rate.toLocaleString("en-IN")} {t("L/h")} · {t("Limit")}{" "}
         {limit ? limit / 1000 : t("No limit")}
       </strong>
     );
@@ -456,7 +456,7 @@ export default function EntryForm({
                   <label>
                     {t("Working hours")}
                     <output>
-                      {Math.max(0, work).toLocaleString("en-IN")} h
+                      {Math.max(0, work).toLocaleString("en-IN")} {t("h")}
                     </output>
                   </label>
                 )}

@@ -2,6 +2,10 @@ import baseline from "../../../../docs/erp/PERMISSION_BASELINE.json" with { type
 export function can(actor, permission, { projectId } = {}) {
   const allowed = Object.hasOwn(baseline, permission) && baseline[permission];
   if (!allowed || !actor?.userId || !actor.companyId) return false;
+  if (permission === "core.words.edit" || permission === "core.words.approve") {
+    const authority = permission.split(".").at(-1);
+    if (!actor.wordAssignments?.some((row) => row.authority === authority)) return false;
+  }
   return actor.roles.some(
     (r) =>
       allowed.includes(r.code) &&
@@ -31,6 +35,11 @@ export function identity(db, user) {
     designation: user.designation,
     language: user.language,
   };
+  if (can(actor, "core.words.view")) {
+    actor.wordAssignments = db.prepare(
+      "SELECT authority,language FROM core_word_editors WHERE company_id=? AND person=? AND deleted_at IS NULL",
+    ).all(actor.companyId, actor.userId);
+  }
   return {
     ...actor,
     permissions: Object.keys(baseline).filter((key) => can(actor, key)),

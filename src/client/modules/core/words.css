@@ -1,0 +1,202 @@
+.wordForm,
+.wordsPage,
+.wordReview {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wordForm label {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+  color: var(--muted);
+}
+.wordForm input,
+.wordForm select,
+.wordForm textarea,
+.wordsPage .kitToolbar input {
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+  font-size: var(--input-size);
+}
+.wordForm textarea {
+  min-height: calc(3 * var(--control));
+}
+.wordPicking {
+  display: flex;
+  gap: var(--panel-inset);
+  align-items: center;
+  position: fixed;
+  z-index: 30;
+  bottom: calc(2 * var(--control) + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid var(--border-focus);
+  background: var(--surface);
+  box-shadow: 0 4px 18px var(--line);
+  padding: var(--section-gap) var(--panel-inset);
+  border-radius: var(--corner);
+  width: max-content;
+  max-width: 95%;
+}
+.wordRows {
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  background: var(--surface);
+  overflow: hidden;
+}
+.frame .content .wordRows button.workRow {
+  display: grid;
+  width: 100%;
+  height: auto;
+  min-height: var(--control);
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(6em, 0.55fr);
+  text-align: left;
+  white-space: normal;
+  gap: var(--section-gap);
+  padding: var(--section-gap) var(--panel-inset);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.frame .content .wordRows button.workRow + button.workRow,
+.wordHistory {
+  border-top: 1px solid var(--line);
+}
+.frame .content .wordRows button.workRow:hover {
+  background: var(--bg-hover);
+}
+.wordRows small,
+.wordReview small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.wordRows button span,
+.wordHistory {
+  overflow-wrap: break-word;
+}
+.wordState {
+  justify-self: end;
+  color: var(--brand-primary-text);
+}
+.wordActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.wordActions button,
+.wordForm button {
+  white-space: nowrap;
+  min-height: var(--control);
+}
+.wordReview {
+  padding: var(--panel-inset);
+  border-radius: var(--corner);
+  background: var(--surface);
+}
+.wordReview h2 {
+  font-size: var(--title-size);
+  margin: 0;
+}
+.wordSample {
+  max-width: 100%;
+  width: 360px;
+  display: grid;
+  gap: var(--section-gap);
+  background: var(--bg-hover);
+  padding: var(--panel-inset);
+  border-radius: var(--corner);
+}
+.wordHistory {
+  padding-block: var(--section-gap);
+}
+.wordHistory b {
+  color: var(--brand-primary-text);
+}
+@media (max-width: 767px) {
+  .frame .content .wordRows button.workRow {
+    min-height: var(--list-height);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--section-gap);
+  }
+  .wordRows button > span.wordPair {
+    grid-column: 1/-1;
+  }
+  .wordRows button > span:first-child small {
+    display: inline;
+    margin-left: var(--section-gap);
+  }
+  .wordRows .wordState {
+    grid-area: 1/2;
+  }
+}
+:where(.wordForm, .wordsPage, .wordReview) :is([lang="te"], [lang="hi"]),
+:is(html[lang="te"], html[lang="hi"])
+  :where(.wordForm, .wordsPage, .wordReview) {
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.frame .content .wordRows .workRow > span + span {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+.frame .content .wordRows .workRow > span.wordState {
+  text-align: right;
+}
+.frame .content .wordRows .workRow > span:first-child {
+  display: block;
+  white-space: normal;
+}
+@media (min-width: 768px) and (max-width: 1023px), (pointer: coarse) {
+  .frame .content .wordRows button.workRow {
+    min-height: var(--list-height);
+  }
+}
+.frame .content .wordRows .workRow > span.wordPair {
+  display: contents;
+}
+.frame .content .wordRows .workRow > span.wordPair > span {
+  display: block;
+  min-width: 0;
+  white-space: normal;
+}
+@media (max-width: 767px) {
+  .frame .content .wordRows .workRow > span.wordPair {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--panel-inset);
+    justify-self: start;
+  }
+  .wordPair [lang="hi"] {
+    border-left: 1px solid var(--line);
+    padding-left: var(--panel-inset);
+  }
+  .frame .content .wordRows button.workRow {
+    padding-block: 2px;
+  }
+}
+
+/* Preserve full vowel signs and conjuncts in shared navigation and controls. */
+html:is([lang="te"], [lang="hi"]) .frame,
+html:is([lang="te"], [lang="hi"]) .frame :is(button, label, th, h1, h2, h3, nav a, summary, .status, [role="tab"]) {
+  line-height: 1.5;
+  text-transform: none;
+  letter-spacing: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+html:is([lang="te"], [lang="hi"]) .frame :is(th, nav a) {
+  white-space: normal;
+  text-wrap: balance;
+}
+html:is([lang="te"], [lang="hi"]) .frame .bottom button {
+  white-space: nowrap;
+  height: auto;
+}

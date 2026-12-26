@@ -2,7 +2,7 @@ import { hash } from "../../platform/auth/crypto.js";
 import { writeAudit } from "../../platform/audit/index.js";
 export function provision(
   db,
-  { company, name, role, login, mobile, projects, password },
+  { company, name, role, login, mobile, projects, password, language="en" },
 ) {
   const id = company + ":" + login;
   const at = new Date().toISOString();
@@ -21,7 +21,7 @@ export function provision(
     .get(role);
   if (!db.prepare("SELECT 1 FROM iam_users WHERE id=?").get(id)) {
     db.prepare(
-      "INSERT INTO iam_users(id,company_id,created_at,updated_at,created_by,updated_by,name,designation,login,mobile,email,password_hash,demo) VALUES(?,?,?,?,'seed','seed',?,?,?,?,?,?,1)",
+      "INSERT INTO iam_users(id,company_id,created_at,updated_at,created_by,updated_by,name,designation,login,mobile,email,password_hash,demo,language) VALUES(?,?,?,?,'seed','seed',?,?,?,?,?,?,1,?)",
     ).run(
       id,
       company,
@@ -33,8 +33,9 @@ export function provision(
       mobile,
       login + "@example.invalid",
       hash(password),
+      language,
     );
-    audit("iam_users", id, { name, designation, login });
+    audit("iam_users", id, { name, designation, login, language });
   }
   for (const project of projects) {
     const key = [id, role, project || "company"].join(":");

@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -118,7 +119,7 @@ everySize(
     await page.goto("/#/proc/orders?project=NH44-B&id=HO-0022");
     await inTelugu(page);
     await page.reload();
-    await expect(m).toContainText("అద్దె షరతులు");
+    await expect(m).toContainText(say("te", "Hire terms"));
     await review(page, w, "", root);
     await shot("order-hire-te");
     await page.unrouteAll();

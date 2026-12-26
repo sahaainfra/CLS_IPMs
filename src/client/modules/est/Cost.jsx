@@ -80,7 +80,7 @@ export function Cost({ tab, row, r, t, reload, go }) {
                 · {t(d.comparison)} {d.target != null && d.target / 1000 + "%"}
               </b>
               <small>
-                {t("Profile")} v{d.profileVersion || "—"} · {r.gst_treatment} ·{" "}
+                {t("Profile")} {t("v")}{d.profileVersion || "—"} · {t(r.gst_treatment)} ·{" "}
                 {d.reason}
               </small>
               {editable && (
@@ -128,13 +128,13 @@ export function Cost({ tab, row, r, t, reload, go }) {
                       </label>
                     ))}
                     <label>
-                      GST
+                      {t("GST")}
                       <select
                         name="gstTreatment"
-                        defaultValue={r.gst_treatment}
+                        defaultValue={t(r.gst_treatment)}
                       >
-                        <option>CREDIT</option>
-                        <option>LOAD</option>
+                        <option value="CREDIT">{t("CREDIT")}</option>
+                        <option value="LOAD">{t("LOAD")}</option>
                       </select>
                     </label>
                     <label>
@@ -156,7 +156,7 @@ export function Cost({ tab, row, r, t, reload, go }) {
       ) : tab === "Approvals" ? (
         <>
           <b>
-            {row.code} v{row.revision} · {p} · {t("Profile")} v
+            {row.code} {t("v")}{row.revision} · {p} · {t("Profile")} {t("v")}
             {d.profileVersion || "—"}
           </b>
           <div className="priceNote">
