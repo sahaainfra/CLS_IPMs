@@ -211,6 +211,27 @@ everySize(
       timeout: 20000,
     });
     await page.keyboard.press("Escape");
+    // Damaged cement is separate from usable stock on the receiving item card.
+    await page.goto("/#/inv/stock?project=LVR-A");
+    await p.getByLabel("Search").fill("cement opc");
+    const cement = p.locator(".treeRow").filter({ hasText: "133.600 t" });
+    await cement.locator("button").click();
+    const figures = p.locator(".storesHead");
+    await expect(figures).toContainText("133.600 t");
+    await expect(
+      figures.locator("div").filter({ hasText: "Damaged bin" }),
+    ).toContainText("0.400 t");
+    await review(page, w, "", root);
+    await page.screenshot({
+      path: "audit-reports/fresh-ui/ERP-000/damaged-" + w + ".png",
+    });
+    if (w === 390) {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await page.screenshot({
+        path: "audit-reports/fresh-ui/ERP-000/damaged-360.png",
+      });
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
     // Another person checks what came, and the damage is claimed.
     await projectSession(page, "kiran.j");
     await page.goto("/#/inv/transfers?project=LVR-A");

@@ -1,3 +1,4 @@
+import { itemCard } from "../src/server/modules/inv/itemCard.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -217,6 +218,13 @@ test("the worked example, to the paisa", () =>
       ratePaise: 632003,
     });
     assert.deepEqual({ ...damaged("LVR-MS", cement) }, { q: 400, v: 260400 });
+    const card = itemCard(now, actor("naresh.p"), {
+      storeId: storeId("LVR-MS"),
+      itemId: itemRow(cement, lake).id,
+    });
+    assert.equal(card.now.damagedMilli, 400);
+    assert.equal(card.now.quantityMilli, 133600);
+    assert.equal(card.closing.quantityMilli, 133600);
     assert.deepEqual(
       t.ledger.map((e) => [e.project, e.words, e.amountPaise]),
       [
