@@ -418,7 +418,7 @@
     width: 100%;
   }
   .mdmBook .downloads button {
-    flex: 1;
+    flex: 1 1 auto;
     justify-content: center;
   }
 }
@@ -497,4 +497,11 @@
   .mdmBook .registerFilter label :is(input, select) {
     flex: 1;
   }
+}
+
+.frame .mdmReports .registerRow .downloads {
+  flex-wrap: wrap;
+}
+.frame .mdmReports .registerRow .downloads select {
+  width: auto;
 }

@@ -38,7 +38,7 @@ export async function dense(page, kind, layout) {
       const shown = (e) => e.checkVisibility() && e.clientWidth > 0;
       const problems = [
         ...document.querySelectorAll(
-          "button, .status, .chips > *, [role=tab], h1, h2,.pageTitle, .rmcEntry .phoneAction, .rmcEntry .phoneAction .chips",
+          "button, .status, .chips > *, [role=tab], h1, h2, .pageTitle, .payGrid .downloads, .mdmReports .registerRow .downloads, .rmcEntry .phoneAction, .rmcEntry .phoneAction .chips",
         ),
       ]
         .filter((e) => shown(e) && e.scrollWidth > e.clientWidth)

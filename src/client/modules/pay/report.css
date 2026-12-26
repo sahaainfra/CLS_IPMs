@@ -440,3 +440,24 @@
 .frame .payPage {
   row-gap: calc(var(--section-gap) / 2);
 }
+
+@media (max-width: 767px) {
+  .frame .payPage:has(> .payReportFields) {
+    row-gap: 0;
+  }
+  .payGrid .downloads button {
+    padding-inline: 4px;
+    gap: 2px;
+  }
+  .payPage:has(> .payReportFields) h1 {
+    margin-block-end: 0;
+  }
+}
+
+.frame .payGrid .downloads {
+  flex-wrap: wrap;
+}
+.frame .payGrid .downloads select {
+  width: auto;
+  padding-inline: 4px;
+}
