@@ -37,16 +37,12 @@ function Print({ d, ctx }) {
     });
     return budgetFile(data, ctx.actor, d.projectId, query);
   };
-  return (
-    <>
-      {d.rights["budget.print"] && (
-        <DownloadButtons report={() => report()} formats={["pdf"]} />
-      )}
-      {d.rights["budget.export"] && (
-        <DownloadButtons report={() => report()} formats={["xlsx"]} />
-      )}
-    </>
-  );
+  const formats = [];
+  if (d.rights["budget.print"]) formats.push("pdf");
+  if (d.rights["budget.export"]) formats.push("xlsx");
+  return formats.length ? (
+    <DownloadButtons report={report} formats={formats} />
+  ) : null;
 }
 function Register({ rows, ctx }) {
   const word = useWords();

@@ -673,3 +673,10 @@
     color: var(--muted);
   }
 }
+
+.frame .content .plantOps > .downloads {
+  flex-wrap: wrap;
+}
+.frame .content .plantOps > .downloads select {
+  width: auto;
+}

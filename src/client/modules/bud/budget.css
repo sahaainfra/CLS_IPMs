@@ -457,3 +457,16 @@
     height: var(--small-control);
   }
 }
+
+.frame .content .budDesk .chips > .downloads {
+  flex-wrap: wrap;
+}
+.frame .content .budDesk .chips > .downloads select {
+  width: auto;
+}
+
+@media (max-width: 767px) {
+  .budDesk:has(> .budgetTabs) {
+    row-gap: calc(var(--section-gap) / 2);
+  }
+}
