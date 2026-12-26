@@ -107,3 +107,28 @@ export async function measurementSheet(d, r) {
     },
   });
 }
+
+// Serve the validated schedule, without retaining macros or unmeasured workbook columns.
+import { toWorkbook } from "../../../client/platform/print/toXlsx.js";
+import { check } from "../eng/validators.js";
+import { linesOf } from "./measurements.js";
+export function barSchedule(d, r) {
+  const g = context(d, r.actor, r.params.id);
+  const l = linesOf(g).find((l) => l.id === r.params.lineId);
+  const working = JSON.parse(l?.working || "{}");
+  check(
+    working.kind === "steel" && working.rows?.length,
+    404,
+    "Measurement unavailable",
+  );
+  const parts = toWorkbook([
+    {
+      name: "BBS",
+      columns: ["Bar mark", "Diameter", "Number of bars", "Cutting length"].map(
+        (label) => ({ label, type: "" }),
+      ),
+      rows: working.rows.map((x) => [x.mark, x.diameter, x.bars, x.length]),
+    },
+  ]);
+  return Buffer.concat(parts.map((x) => Buffer.from(x)));
+}

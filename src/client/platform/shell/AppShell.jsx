@@ -113,6 +113,8 @@ function current() {
   );
   const change = route.path.match(/^\/ctr\/work-orders\/([\w-]+)\/revisions\/(\d+)$/);
   if(change){route.path="/ctr/work-orders";route.id=change[1];route.revision=change[2];}
+  const measurement=route.path.match(/^\/ctr\/measurements\/([\w-]+)$/);
+  if(measurement && measurement[1]!=="new"){route.path="/ctr/measurements";route.id=measurement[1];}
   const order = route.path.match(/^\/ctr\/work-orders\/([\w-]+)$/);
   if (order && order[1] !== "new") {route.path="/ctr/work-orders";route.id=order[1];}
   const dashboard = route.path.match(/^\/ctr\/subcontractors\/([\w-]+)\/dashboard$/);

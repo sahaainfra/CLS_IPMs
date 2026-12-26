@@ -92,6 +92,10 @@ test("real register, scoped writes, replay, edit, daily hook and signature gates
   await (
     await login("pavan.r")
   )(path, "POST", body, 403);
+  const excessive = structuredClone(body);
+  excessive.lines[0].rows[0].length = 900000;
+  await api(path, "POST", excessive, 422);
+  await api(path, "POST", { ...body, area: "Unknown pier" }, 422);
   const post = () => api(path, "POST", body, 201, "jms-draft-1");
   const m = await post(),
     url = path + "/" + m.id;
@@ -134,4 +138,22 @@ test("real register, scoped writes, replay, edit, daily hook and signature gates
   assert.equal(paid.amount_paise, 16800);
   assert.equal(paid.book_page, 2);
   await api(path, "POST", balance, 422);
+
+  const draft = await api(path, "POST", body, 201);
+  const dailyUrl = path + "/" + draft.id;
+  db.prepare(
+    `INSERT INTO site_daily_measures(id,company_id,project_id,created_at,created_by,updated_at,updated_by,day,activity_id,location,boq_line_id,wbs_code,unit,quantity_milli,done_by,subcontractor_id,work_order_item_id,owner_id,proof_note,state)
+ SELECT 'jms-day',l.company_id,l.project_id,l.created_at,l.created_by,l.updated_at,l.updated_by,'2026-12-10',l.activity_id,l.location,l.boq_line_id,l.wbs_code,l.unit,2010,'SUBCONTRACTOR',o.subcontractor_id,l.work_order_item_id,l.created_by,'Photo verified','SUBMITTED'
+ FROM ctr_measurement_lines l JOIN ctr_work_orders o ON o.id=? WHERE l.id=?`,
+  ).run(order.id, draft.lines[0].id);
+  const match = async () => (await api(dailyUrl + "/daily-match"))[0];
+  assert.equal((await match()).status, "Same");
+  db.prepare(
+    "UPDATE site_daily_measures SET quantity_milli=2500 WHERE id='jms-day'",
+  ).run();
+  assert.equal((await match()).status, "Differs");
+  const filled = await api(dailyUrl + "/fill-from-daily", "POST", {});
+  assert.equal(filled.lines[0].quantity_milli, 2500);
+  assert.equal(filled.lines[0].daily.diff, 0);
+  assert.deepEqual(filled.lines[0].working.daily, ["jms-day"]);
 });

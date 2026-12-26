@@ -81,12 +81,12 @@ export async function sendCode(d, req, res) {
     const code = String(randomInt(100000, 1000000));
     // This relay must never write a development code to the console or mail folder.
     check(
-      d.deliver || d.config.mode !== "development",
+      d.deliver || (d.config.relay && d.config.relayToken),
       503,
       "Configure the SMS relay",
     );
     try {
-      await (d.deliver || delivery(d.config))({
+      await (d.deliver || delivery({ ...d.config, mode: "production" }))({
         kind: "measurement-code",
         channel: "sms",
         key: m.id + "-" + key,
@@ -104,7 +104,7 @@ export async function sendCode(d, req, res) {
         {
           state: "TO_SIGN",
           sent_at: at,
-          sign_check: hash(code),
+          sign_check: hash(code + ":" + r.mobile),
           attempts: 0,
           masked_mobile: "******" + r.mobile.slice(-4),
           representative: r.name,
@@ -148,7 +148,7 @@ export function sign(g, b) {
     if (
       typeof b.code !== "string" ||
       !/^\d{6}$/.test(b.code) ||
-      !matches(b.code, m.sign_check)
+      !matches(b.code + ":" + r.mobile, m.sign_check)
     ) {
       s.save(
         "ctr_measurements",

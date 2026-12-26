@@ -50,6 +50,21 @@ function locations(g) {
     "SELECT name FROM proj_sites WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY code",
   ).map((r) => r.name);
 }
+function places(g) {
+  const mask = read(
+    g,
+    "SELECT settings FROM plan_code_masks WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+  )[0];
+  const tree = JSON.parse(mask?.settings || "{}").locations || {};
+  return [
+    ...new Set(
+      Object.values(tree)
+        .flat()
+        .map((x) => x.name)
+        .filter(valid),
+    ),
+  ];
+}
 function items(g, o) {
   return read(
     g,
@@ -57,7 +72,7 @@ function items(g, o) {
     o.id,
   ).map((i) => {
     const boq = g.s.one(
-      `SELECT b.id,w.name FROM proj_boq_lines b JOIN proj_wbs w ON w.id=b.wbs_id WHERE b.company_id=? AND b.project_id=? AND w.code=? AND b.deleted_at IS NULL AND (? IS NULL OR b.id=?) ORDER BY b.created_at DESC LIMIT 1`,
+      `SELECT b.id,w.name FROM proj_boq_lines b JOIN proj_records r ON r.id=b.record_id AND r.company_id=b.company_id AND r.project_id=b.project_id AND r.state='APPROVED' AND r.deleted_at IS NULL JOIN proj_wbs w ON w.id=b.wbs_id AND w.deleted_at IS NULL WHERE b.company_id=? AND b.project_id=? AND w.code=? AND b.deleted_at IS NULL AND (? IS NULL OR b.id=?) ORDER BY b.created_at DESC LIMIT 1`,
       g.s.c,
       g.projectId,
       i.wbs_code,
@@ -94,7 +109,8 @@ export function register(d, a, q, booksOnly = false) {
     g,
     `SELECT b.*,o.reference AS order_no,(SELECT m.reference FROM ctr_measurements m WHERE m.company_id=b.company_id AND m.project_id=b.project_id AND m.book_no=b.book_no AND m.deleted_at IS NULL ORDER BY book_page DESC LIMIT 1) last_entry FROM ctr_measurement_books b JOIN ctr_work_orders o ON o.id=b.work_order_id WHERE b.company_id=? AND b.project_id=? AND b.deleted_at IS NULL ORDER BY b.book_no`,
   );
-  if (booksOnly) return { project, projects, books };
+  const allowed = can(a, create, { projectId: project });
+  if (booksOnly) return { project, projects, books, allowed };
   const rows = read(
     g,
     `SELECT m.id,m.reference,m.book_no,m.book_page,m.page_end,m.location,m.measured_from,m.measured_to,m.amount_paise,m.state,o.reference order_no,p.name FROM ctr_measurements m JOIN ctr_work_orders o ON o.id=m.work_order_id JOIN ctr_subcontractors f ON f.id=o.subcontractor_id JOIN mdm_catalog p ON p.id=f.partner_id WHERE m.company_id=? AND m.project_id=? AND m.deleted_at IS NULL AND (?='' OR o.id=? OR o.reference=?) AND (?='' OR m.state=?) AND m.measured_to>=? AND m.measured_from<=? ORDER BY m.created_at DESC,m.reference DESC`,
@@ -106,7 +122,6 @@ export function register(d, a, q, booksOnly = false) {
     q.from || "",
     q.to || "9999-12-31",
   );
-  const allowed = can(a, create, { projectId: project });
   const orders =
     allowed && q.entry
       ? read(
@@ -133,6 +148,7 @@ export function register(d, a, q, booksOnly = false) {
     orders,
     allowed,
     sites: locations(g),
+    places: places(g),
     detail: setting(g, "ctr.opt.mb_detail"),
   };
 }
@@ -206,13 +222,13 @@ export function detail(g) {
   const lines = linesOf(g).map((l) => {
     const a = l.activity_id && s.find("plan_activities", l.activity_id);
     const plan =
-      source === "PLAN" &&
-      a &&
-      a.unit === l.unit &&
-      a.quantity_milli != null &&
-      a.starts >= m.measured_from &&
-      a.finish <= m.measured_to
-        ? Math.round((a.quantity_milli * a.progress_bp) / 10000)
+      source === "PLAN" && a && a.unit === l.unit && a.quantity_milli != null
+        ? a.starts > m.measured_to || a.finish < m.measured_from
+          ? 0
+          : (a.starts >= m.measured_from && a.finish <= m.measured_to) ||
+              !a.progress_bp
+            ? Math.round((a.quantity_milli * a.progress_bp) / 10000)
+            : null
         : null;
     const usage = l.limit_milli
       ? Math.round(
@@ -221,11 +237,18 @@ export function detail(g) {
       : 0;
     return {
       ...l,
+      claimDifferenceMilli:
+        l.claim_milli == null ? null : l.claim_milli - l.quantity_milli,
       working: JSON.parse(l.working || "{}"),
       activity: a?.title,
       plan,
       progress:
         plan === null ? null : plan === l.quantity_milli ? "Same" : "Differs",
+      proofs: read(
+        g,
+        "SELECT daily_id,proofs FROM ctr_jms_daily_links WHERE company_id=? AND project_id=? AND line_id=? AND deleted_at IS NULL",
+        l.id,
+      ).map((r) => ({ id: r.daily_id, ...JSON.parse(r.proofs) })),
       daily: daily(g, l),
       warning: usage >= setting(g, "ctr.jms.warn_pct") ? usage / 100 : null,
     };
@@ -272,6 +295,9 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
       date(b.to) &&
       b.from <= b.to &&
       valid(b.location) &&
+      (!b.area ||
+        (places(g).includes(b.area) &&
+          b.location.split(" · ")[1] === b.area)) &&
       locations(g).some(
         (x) => b.location === x || b.location.startsWith(x + " · "),
       ) &&
@@ -405,7 +431,27 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
       422,
       "Check claim and part rate",
     );
-    const days = fill ? daily(ctx, { ...line, quantity_milli: 0 }).rows : [];
+    const fromDays = fill || input.useDaily === true;
+    const days =
+      fromDays && !input.balanceOf
+        ? daily(ctx, { ...line, quantity_milli: 0 }).rows
+        : [];
+    for (const day of days) {
+      check(
+        valid(day.proof_note) || JSON.parse(day.proof_files).length,
+        422,
+        "Check measurement rows",
+      );
+      check(
+        !s.one(
+          "SELECT id FROM ctr_jms_daily_links WHERE company_id=? AND daily_id=? AND deleted_at IS NULL",
+          s.c,
+          day.id,
+        ),
+        409,
+        "Daily row already measured",
+      );
+    }
     let qty = days.length ? days.reduce((n, r) => n + r.quantity_milli, 0) : 0,
       amount;
     if (input.balanceOf) {
@@ -440,7 +486,7 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
         i.previous,
         bp,
         setting(g, "ctr.jms.warn_pct"),
-        o.tolerance_bp || setting(g, "ctr.measure_tolerance_pct"),
+        o.tolerance_bp ?? setting(g, "ctr.measure_tolerance_pct"),
       );
       pm ||= result.pm;
       amount = result.amount;
@@ -468,6 +514,8 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
         line_id: lid,
         daily_id: r.id,
         proofs: JSON.stringify({
+          day: r.day,
+          quantity_milli: r.quantity_milli,
           note: r.proof_note,
           files: JSON.parse(r.proof_files),
         }),
@@ -530,4 +578,55 @@ export function fillDaily(g, key) {
     m.id,
     true,
   );
+}
+
+// Reuse the same precision and limits as a write without reserving a page.
+export function preview(d, a, b) {
+  const g = ctrScope(d, a, b.projectId, create, flag),
+    i = g.s.find("ctr_work_order_items", b.itemId || "");
+  check(i?.project_id === g.projectId, 422, "Choose a work order item");
+  const o = g.s.find("ctr_work_orders", i.work_order_id);
+  check(
+    o && ["APPROVED", "ISSUED"].includes(o.state),
+    422,
+    "Choose an approved work order",
+  );
+  try {
+    const qty = measure(i, b.rows, setting(g, "ctr.jms.bar_weights"));
+    let previous = i.certified_milli + measurementTotal({ ...g, o }, i.id);
+    if (b.id) {
+      const existing = context(d, a, b.id, create);
+      check(
+        existing.o.id === o.id && editable(existing.m),
+        409,
+        "Draft changed or already submitted",
+      );
+      previous -=
+        linesOf(existing).find((l) => l.work_order_item_id === i.id)
+          ?.quantity_milli || 0;
+    }
+    const bp = b.partBp ?? 10000;
+    check(
+      Number.isInteger(bp) &&
+        bp > 0 &&
+        (bp === 10000 || bp <= setting(g, "ctr.jms.part_rate_max_pct")),
+      422,
+      "Check claim and part rate",
+    );
+    return {
+      qty,
+      previous,
+      ...price(
+        i,
+        qty,
+        previous,
+        bp,
+        setting(g, "ctr.jms.warn_pct"),
+        o.tolerance_bp ?? setting(g, "ctr.measure_tolerance_pct"),
+      ),
+    };
+  } catch (error) {
+    if (error.status === 422) return { error: error.message };
+    throw error;
+  }
 }

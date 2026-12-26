@@ -18,6 +18,7 @@ import {
   workOrderView,
 } from "../../../shared/subcontracts.js";
 export const ctrPages = [
+  ...["measurements","measurements/new","measurement-books"].map((page,i)=>({path:"/ctr/"+page,label:["Measurements","New measurement","Measurement books"][i],permission:i===1?"ctr.jms.create":"ctr.jms.view",flag:"ff.ctr.p1707",icon:"folder",Page:lazy(()=>import("./Measurements"))})),
   ...[false, true].map(create=>({
     path:orderPath+(create?"/new":""),
     label:create?"New work order":"Work orders",

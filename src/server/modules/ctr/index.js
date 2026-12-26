@@ -72,6 +72,7 @@ export const ctr = {
         res.set("Cache-Control", "no-store");
         if(path.endsWith("/send-for-signature"))return sendCode(deps,req,res);
         if(path.endsWith("/issue")||path.endsWith("/code")) return dispatchOrder(deps,req,res,path.endsWith("/code"));
+        if(path.endsWith("/schedules/:lineId"))return res.attachment("BBS.xlsx").send(answer(deps,req));
         if(path.endsWith("/print")) return answer(deps,req).then(p=>sendPaper(res,p));
         if (
           [
@@ -84,6 +85,7 @@ export const ctr = {
         // A read, and the check of a file, save nothing and need no key.
         if (
           method === "get" ||
+          path === "/ctr/measurements/preview" ||
           (path === "/ctr/opening-work-orders/import" &&
             req.body?.dryRun === true)
         )

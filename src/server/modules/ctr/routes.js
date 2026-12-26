@@ -1,4 +1,4 @@
-import {measurementSheet} from "./jmsPrint.js";
+import {measurementSheet,barSchedule} from "./jmsPrint.js";
 import * as jms from "./measurements.js";
 import {sendCode,sign} from "./jmsSignature.js";
 import {variation,saveIndex} from "./variation.js";
@@ -34,6 +34,8 @@ import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js"
 import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
 import {amendRight,closeRight} from "./changeLines.js";
 export const ctrRoutes = [
+ ["post","/ctr/measurements/preview","ctr.jms.create",(d,r)=>jms.preview(d,r.actor,r.body)],
+ ["get","/ctr/measurements/:id/schedules/:lineId","ctr.jms.view",barSchedule],
  ["get","/ctr/measurements/:id/print","ctr.jms.view",measurementSheet],
  ["get","/ctr/measurement-books","ctr.jms.view",(d,r)=>jms.register(d,r.actor,r.query,true)],
  ["get","/ctr/measurements","ctr.jms.view",(d,r)=>jms.register(d,r.actor,r.query)],
