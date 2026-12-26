@@ -539,6 +539,11 @@ test("attendance rules validate scope and times, preserve versions and require i
   assert.ok(verifyAudit(db, "CLS"));
 });
 test("attendance events, scoped histories, anomalies and registers", async (t) => {
+  // Keep the self punch and the previous-punch lookup on a working day in India.
+  t.mock.timers.enable({
+    apis: ["Date"],
+    now: Date.parse("2026-12-22T10:00:00+05:30"),
+  });
   const call = await login("suresh.k");
   const self = await call("hr/punch");
   assert.deepEqual(
