@@ -149,6 +149,7 @@ export function amend(deps, a, id, b, key, kind = "AMEND", rev = null) {
     parent: o.revision,
   };
   const delta = differences(g, data, true);
+  if (kind === "AMEND") data.gates = delta.lines.map((l) => l.gate);
   const reasonType =
     open?.reason_type ||
     (kind !== "AMEND"
@@ -326,7 +327,7 @@ export function compareChange(deps, a, id, rev) {
     : null;
   return {
     ...data,
-    ...differences(g, data),
+    ...differences(g, data, false, !!r.decided_on),
     id: r.id,
     revision: r.rev_no,
     reason: r.reason,

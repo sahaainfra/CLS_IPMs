@@ -115,6 +115,7 @@ export function checkMeasurement(g, b) {
     g.o.id,
     b.itemId || "",
   );
+  if (b.periodStart) check(date(b.periodStart), 422, "Check work date");
   const detail = JSON.parse(line?.work_detail || "{}"),
     prior = ctrOption(g.s, g.projectId, "ctr.opt.extra_item_prior_approval");
   const late =
@@ -133,20 +134,25 @@ export function checkMeasurement(g, b) {
       line.quantity_milli +
       Math.floor((line.quantity_milli * g.o.tolerance_bp) / 10000);
   const fmt = (q) => (q / 1000).toFixed(3);
-  check(
-    used + ask <= limit,
-    422,
-    "Needs an amendment: " +
-      fmt(used) +
-      " + " +
-      fmt(ask) +
-      " " +
-      line.unit +
-      " would pass " +
-      fmt(limit) +
-      " " +
-      line.unit,
-  );
+  if (used + ask > limit)
+    throw Object.assign(
+      new Error(
+        "Needs an amendment: " +
+          fmt(used) +
+          " + " +
+          fmt(ask) +
+          " " +
+          line.unit +
+          " would pass " +
+          fmt(limit) +
+          " " +
+          line.unit,
+      ),
+      {
+        status: 422,
+        fieldErrors: { itemId: line.id, quantityMilli: used + ask },
+      },
+    );
   return {
     itemId: line.id,
     usedMilli: used,
@@ -256,7 +262,7 @@ export function prepare(g, b, previous, kind) {
     },
   };
 }
-export function differences(g, data, record = false) {
+export function differences(g, data, record = false, historical = false) {
   const { before, after, kind } = data;
   const lines = after.items.map((l) => {
     const was = before.items.find((x) => x.id === l.id);
@@ -282,9 +288,13 @@ export function differences(g, data, record = false) {
     );
   const negative = lines.some((l) => l.negative && !l.before?.negative);
   const late = lines.filter(
-    (l) => l.extra && l.workFrom && l.workFrom < today(g.deps),
+    (l) => !l.before && l.extra && l.workFrom && l.workFrom < today(g.deps),
   );
-  if (kind === "AMEND") evaluate(g, lines, g.o.id, record);
+  if (historical && data.gates)
+    lines.forEach((l, i) => {
+      l.gate = data.gates[i];
+    });
+  else if (kind === "AMEND") evaluate(g, lines, g.o.id, record);
   return {
     lines,
     changePaise,

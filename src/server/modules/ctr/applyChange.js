@@ -84,7 +84,7 @@ export function ready(g, r, record = false) {
           l.quantityMilli >=
             Math.max(
               old.billedMilli,
-              l.before.certifiedMilli + measurementTotal(g, l.id),
+              g.s.find(lines, l.id).certified_milli + measurementTotal(g, l.id),
             ) &&
           l.amountPaise >= old.certifiedPaise,
         409,

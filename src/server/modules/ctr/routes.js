@@ -31,6 +31,7 @@ import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js"
 import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
 import {amendRight,closeRight} from "./changeLines.js";
 export const ctrRoutes = [
+ ["get","/ctr/work-orders/:id/revisions/:rev/print",workOrderView,(d,r)=>orderPaper(d,r.actor,r.params.id,r.query,compareChange(d,r.actor,r.params.id,r.params.rev))],
  ["get","/ctr/price-variation/back-to-back","ctr.subbill.view",(d,r)=>variation(d,r.actor,r.query)],
  ["post","/ctr/work-orders/:id/price-variation","ctr.subbill.create",(d,r)=>variation(d,r.actor,{...r.body,workOrderId:r.params.id},true)],
  ["post","/ctr/work-orders/:id/indices","ctr.subbill.create",(d,r)=>saveIndex(d,r.actor,r.params.id,{...r.body,indexId:null})],

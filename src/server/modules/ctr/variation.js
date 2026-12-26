@@ -19,6 +19,7 @@ export function clause(g, b) {
     409,
     "Price variation is off",
   );
+  check(b && typeof b === "object", 422, "Check the price variation clause");
   const free = g.s.all(
     "SELECT item_id,name FROM ctr_wo_free_issue WHERE company_id=? AND work_order_id=? AND deleted_at IS NULL",
     g.s.c,
@@ -85,7 +86,8 @@ export function clause(g, b) {
     check(
       terms?.Applies !== "No" &&
         (!terms?.["Base month"] ||
-          client.baseDate?.slice(0, 7) === terms["Base month"]),
+          (typeof client.baseDate === "string" &&
+            client.baseDate.slice(0, 7) === terms["Base month"])),
       422,
       "Match the client contract base month",
     );
@@ -179,15 +181,18 @@ export function working(policy, value, month, list) {
     return { ...c, base, current, value, amountPaise };
   });
   const raw = components.reduce((n, c) => n + c.amountPaise, 0);
-  return {
-    components,
-    raw,
-    total:
-      Math.abs(raw) >
-      Math.max(policy.thresholdPaise, (value * policy.thresholdBp) / 10000)
-        ? raw
-        : 0,
-  };
+  return { components, raw, value, total: raw };
+}
+// The threshold is for the period. Allocate the qualifying amounts back to each BOQ item.
+function applyThreshold(policy, parts) {
+  if (!policy) return;
+  const total = parts.reduce((n, v) => n + v.raw, 0);
+  const value = parts.reduce((n, v) => n + v.value, 0);
+  if (
+    Math.abs(total) <=
+    Math.max(policy.thresholdPaise, (value * policy.thresholdBp) / 10000)
+  )
+    for (const part of parts) part.total = 0;
 }
 function dataFor(g, bill, month) {
   const { s, projectId, o, pv } = g;
@@ -209,7 +214,7 @@ function dataFor(g, bill, month) {
       bill.running_no,
     )
     .flatMap((p) => JSON.parse(p.working).rows);
-  const rows = lines.map((l) => {
+  const calculated = lines.map((l) => {
     const item = items.find((i) => i.id === l.id);
     check(item && l.qty > 0 && l.amount >= 0, 422, "Check bill item");
     const expected = working(
@@ -219,6 +224,17 @@ function dataFor(g, bill, month) {
       list,
     );
     const sub = working(pv, l.amount, month, list);
+    return { l, item, sub, expected };
+  });
+  applyThreshold(
+    pv,
+    calculated.map((x) => x.sub),
+  );
+  applyThreshold(
+    pv.client,
+    calculated.map((x) => x.expected),
+  );
+  const rows = calculated.map(({ l, item, sub, expected }) => {
     const earlier = previous.filter((r) => r.itemId === l.id);
     const carry = earlier.at(-1)?.heldPaise || 0;
     // Client billing supplies the certified receipt for this BOQ and period when available.

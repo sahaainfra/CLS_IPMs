@@ -86,6 +86,7 @@ export function siteRecords(s, projectId, id, day) {
     safety: observations.length
       ? observations.reduce((n, x) => n + x.safety_observations, 0)
       : null,
+    showHindrance: ctrOption(s, projectId, "ctr.opt.hindrance_days"),
     hindranceDays: ctrOption(s, projectId, "ctr.opt.hindrance_days")
       ? last?.hindrance_days
       : null,

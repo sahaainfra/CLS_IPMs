@@ -41,26 +41,48 @@ export const orderFiles = (deps) => (a, id) => {
     canRemove: false,
   };
 };
-export function orderPaper(deps, a, id, q = {}) {
+export function orderPaper(deps, a, id, q = {}, compare = null) {
   const g = orderScope(deps, a, id),
     x = readOrder(deps, a, id);
   check(x.money, 403, "Commercial access required");
+  if (compare) Object.assign(x, compare.after);
   const f = party(g, x.subcontractorId),
     reg = application(g.s, f),
     t = x.terms;
-  const rev = g.s.one(
-    "SELECT * FROM ctr_wo_revisions WHERE company_id=? AND work_order_id=? AND rev_no=? AND state='APPROVED' AND deleted_at IS NULL",
-    g.s.c,
-    id,
-    g.o.revision,
-  );
-  const changes = [];
+  const rev = compare
+    ? compare.revision
+      ? g.s.find("ctr_wo_revisions", compare.id)
+      : null
+    : g.s.one(
+        "SELECT * FROM ctr_wo_revisions WHERE company_id=? AND work_order_id=? AND rev_no=? AND state='APPROVED' AND deleted_at IS NULL",
+        g.s.c,
+        id,
+        g.o.revision,
+      );
+  const changes = compare
+    ? [
+        "Compare · Rev " +
+          compare.revision +
+          " · " +
+          compare.state +
+          " · " +
+          compare.reason,
+      ]
+    : [];
   if (rev) {
     const { before, after } = JSON.parse(rev.data);
     changes.push("Rev " + rev.rev_no + " · " + rev.reason);
     const fmt = (q) => (q / 1000).toFixed(3),
       cash = (p) =>
         (p / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 });
+    changes.push(
+      "Value ₹" +
+        cash(before.amountPaise) +
+        " to ₹" +
+        cash(after.amountPaise) +
+        " · Change ₹" +
+        cash(after.amountPaise - before.amountPaise),
+    );
     for (const l of after.items) {
       const old = before.items.find((i) => i.id === l.id);
       if (
@@ -117,11 +139,17 @@ export function orderPaper(deps, a, id, q = {}) {
     formatNo: "CLS/SUB/F-01",
     reportKey: "ctr-work-order",
     filters: { id },
-    docType: rev ? changeType : x.docType,
-    docId: rev?.id ?? (x.docType ? id : undefined),
+    docType:
+      compare && !compare.protocol ? undefined : rev ? changeType : x.docType,
+    docId:
+      compare && !compare.protocol
+        ? undefined
+        : (rev?.id ?? (x.docType ? id : undefined)),
     accepts: f.name,
     data: {
-      number: x.reference + (rev ? " · Rev " + rev.rev_no : ""),
+      number:
+        x.reference +
+        (rev || compare ? " Rev " + (compare?.revision ?? rev.rev_no) : ""),
       date: longDay(x.orderedOn),
       interState: x.gstSplit === "IGST",
       vendor: { name: f.name, address: reg.address || f.city, gstin: f.gstin },

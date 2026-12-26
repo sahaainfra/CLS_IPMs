@@ -141,7 +141,8 @@ export function mapItem(src, type, b, opening = false) {
   const basis =
     contract?.contract_type === "ITEM_RATE" && client ? "Client" : "Budget";
   const budgetRatePaise =
-    JSON.parse(line?.work_rates || "{}")[client?.itemCode] ?? line?.rate_paise;
+    JSON.parse(line?.work_rates || "{}")[client?.itemCode] ??
+    (line?.unit === unit ? line.rate_paise : null);
   const reference = basis === "Client" ? client.ratePaise : budgetRatePaise;
   const marginPaise =
     reference == null ? null : price(quantityMilli, reference) - amountPaise;
@@ -197,11 +198,12 @@ export function mapItem(src, type, b, opening = false) {
   };
 }
 export function mapped(src, o, l) {
+  const detail = JSON.parse(l.work_detail || "{}");
   const item = mapItem(
     src,
     o.type,
     {
-      ...JSON.parse(l.work_detail || "{}"),
+      ...detail,
       id: l.id,
       boqLineId: l.boq_line_id,
       budgetLineId: l.budget_line_id,
@@ -216,9 +218,11 @@ export function mapped(src, o, l) {
   );
   return {
     ...item,
-    variationId: JSON.parse(l.work_detail || "{}").variationId,
-    approvedAfterWork: JSON.parse(l.work_detail || "{}").approvedAfterWork,
-    lateReason: JSON.parse(l.work_detail || "{}").lateReason,
+    extra: !!detail.extraApprovedOn,
+    rateBasis: detail.rateBasis,
+    variationId: detail.variationId,
+    approvedAfterWork: detail.approvedAfterWork,
+    lateReason: detail.lateReason,
     certifiedMilli: l.certified_milli,
     certifiedPaise: l.certified_paise,
     openPaise: l.amount_paise - l.certified_paise,
