@@ -20,6 +20,12 @@ everySize("Item Master registers", async (page, w) => {
         );
       await noOverflow(page);
       await bigEnough(page);
+      for (const bar of await book.locator(".mdmActions .downloads").all()) {
+        const overflow = await bar.evaluate(
+          (el) => el.scrollWidth - el.clientWidth,
+        );
+        expect(overflow, "Item download controls").toBeLessThanOrEqual(1);
+      }
     }
   }
   for (const { key, path, label } of pages) {

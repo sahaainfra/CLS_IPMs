@@ -359,6 +359,8 @@
   margin: 0;
 }
 .mdmBook .downloads button {
+  flex-wrap: nowrap;
+  padding-block: 0;
   min-width: max(var(--touch), var(--control));
   min-height: var(--control);
   display: flex;
@@ -499,9 +501,11 @@
   }
 }
 
+.frame .mdmBook .mdmActions .downloads,
 .frame .mdmReports .registerRow .downloads {
   flex-wrap: wrap;
 }
+.frame .mdmBook .mdmActions .downloads select,
 .frame .mdmReports .registerRow .downloads select {
   width: auto;
 }
