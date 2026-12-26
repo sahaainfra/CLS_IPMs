@@ -169,18 +169,43 @@ export async function noCutText(page) {
             fail("broken word");
         }
       }
+      // Only discount intersections painted over by an opaque action bar.
+      // Keep testing clipping, wrapping and collisions inside the bar.
+      const bar = el.closest(".phoneAction");
       for (const rect of rects) {
         if (
-          labels.some(
-            (old) =>
-              Math.min(old.right, rect.right) - Math.max(old.left, rect.left) >
-                2 &&
-              Math.min(old.bottom, rect.bottom) - Math.max(old.top, rect.top) >
-                3,
-          )
+          labels.some(({ rect: old, bar: other }) => {
+            const left = Math.max(old.left, rect.left);
+            const right = Math.min(old.right, rect.right);
+            const top = Math.max(old.top, rect.top);
+            const bottom = Math.min(old.bottom, rect.bottom);
+            if (right - left <= 2 || bottom - top <= 3) return false;
+            if (bar === other || (bar && other)) return true;
+            const layer = bar || other;
+            const style = getComputedStyle(layer);
+            if (
+              !["sticky", "fixed"].includes(style.position) ||
+              style.opacity !== "1" ||
+              !style.backgroundColor.startsWith("rgb(")
+            )
+              return true;
+            const cover = layer.getBoundingClientRect();
+            return (
+              left < cover.left ||
+              right > cover.right ||
+              top < cover.top ||
+              bottom > cover.bottom ||
+              !layer.contains(
+                document.elementFromPoint(
+                  (left + right) / 2,
+                  (top + bottom) / 2,
+                ),
+              )
+            );
+          })
         )
           fail("overlap");
-        labels.push(rect);
+        labels.push({ rect, bar });
       }
       if (innerWidth === 360) {
         const box = control || el,

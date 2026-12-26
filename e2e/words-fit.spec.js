@@ -195,3 +195,17 @@ test.describe("translated text measurements", () => {
     expect(faults).toEqual([]);
   });
 });
+for (const opaque of [true, false]) {
+  test(
+    "phone action overlap with opaque background " + opaque,
+    async ({ page }) => {
+      await page.setContent(`<body style="margin:0;font:20px/24px sans-serif">
+      <div style="position:absolute">Scrolled record</div>
+      <div class="phoneAction" style="position:sticky;top:0;background:${opaque ? "white" : "transparent"}">
+        <button style="font:inherit;border:none;background:transparent">Scan photo</button>
+      </div></body>`);
+      if (opaque) await noCutText(page);
+      else await expect(noCutText(page)).rejects.toThrow("overlap");
+    },
+  );
+}
