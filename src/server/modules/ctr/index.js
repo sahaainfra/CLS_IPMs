@@ -1,3 +1,5 @@
+import {workResolver} from "../proc/workComparisons.js";
+import {workComparisonType} from "../../../shared/subcontracts.js";
 import { sendPaper } from "../core/documentFormats.js";
 import { replay } from "../../platform/http/idempotency.js";
 import { fileRule, registrationResolver } from "./registration.js";
@@ -15,6 +17,7 @@ export const withCtr = (deps) => ({
   },
   workflowResolvers: {
     ...deps.workflowResolvers,
+    [workComparisonType]: workResolver(deps),
     [subRegType]: registrationResolver(deps),
     [openingType]: openingResolver(deps),
   },

@@ -59,6 +59,7 @@ export function workspace(deps, actor, projectId) {
     .filter(
       (p) =>
         allowed(p.permission) &&
+        (p.path !== "/ctr/work-rfqs" || allowed("ctr.statement.view")) &&
         (p.path!=="/payroll/my-payslips" || linkedPeople(deps,actor).some(x=>!selected||selected==="all"||x.project_id===selected)) &&
         enabled(p.flag) &&
         (p.path!=="/settings/words" || enabled("ff.core.words1")) &&
@@ -154,10 +155,12 @@ export function navigationService(deps) {
     if (path === "/navigation") {
       const groups = [];
       for (const page of pages) {
-        let group = groups.at(-1);
-        if (group?.id !== page.groupId) {
+        // Stores and Subcontracts share an order value. Keep their shortcuts separate.
+        const id = page.title === "Subcontracts" ? "ctr" : page.groupId;
+        let group = groups.find((row) => row.id === id);
+        if (!group) {
           group = {
-            id: page.groupId,
+            id,
             title: page.title,
             note: groupNote(page.title,enabled("ff.core.words1") ? actor.language : "en"),
             noteKey: groupNotes[page.title],

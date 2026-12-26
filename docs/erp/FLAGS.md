@@ -133,3 +133,5 @@ Planning delivery (151–155) uses the existing Planning gate `ff.plan.p1301`. T
 Prompt 462 must update `src/server/modules/core/flags.js` to read approved go-live values in staging and production instead of always returning false. Until then the flags stay off.
 | ff.core.words1 | Company and personal language choices, glossary summary | Off by default, enabled in development and test. Off forces English and preserves choices. |
 | ff.core.words2 | Word suggestions, named language reviewers and live corrections | Enabled in development and test. Company options core.opt.words_second_person and core.opt.words_suggest default on, core.opt.words_new_word_note defaults off. |
+
+ERP-065 uses the existing ff.ctr.p1705 for Work RFQs, quotes and comparisons. The work menu requires ctr.workorder.view. Procurement creation and quote entry retain their individual permissions. Client rates and margins require project access to ctr.statement.view and ctr.workorder.view.

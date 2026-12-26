@@ -323,6 +323,7 @@ export function ordersFromComparison(deps, actor, comparisonId, key) {
     String(comparisonId),
   );
   check(comparison, 404, "Statement unavailable");
+  check(!comparison.work_choice,409,"Use a subcontract work order");
   const g = procScope(deps, actor, comparison.project_id, orderCreate, flag);
   check(
     comparison.state === "APPROVED",

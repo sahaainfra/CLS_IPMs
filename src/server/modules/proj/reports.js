@@ -152,7 +152,10 @@ function billOfQuantities(g, version) {
   const items = list(g, "proj_boq_items").filter((l) => l.record_id === v.id),
     standard = list(g, "proj_boq_lines").filter((l) => l.record_id === v.id);
   const splits = list(g, "proj_boq_allocations");
-  return (items.length ? items : standard).map((l, i) => {
+  // A work breakdown can supplement a native BOQ. Count a mapped line once.
+  const linked = new Set(items.map((item) => item.line_id));
+  const lines = [...items, ...standard.filter((line) => !linked.has(line.id))];
+  return lines.map((l, i) => {
     const node = nodes.find((n) => n.id === l.wbs_id || n.code === l.wbs_code);
     const wbs = node?.code || l.wbs_code;
     const amountPaise = Math.round((l.quantity_milli * l.rate_paise) / 1000);

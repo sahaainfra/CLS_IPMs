@@ -115,6 +115,12 @@ test("Project reports enforce scope, reconcile amounts and validate downloads ag
   );
   const boq = await read("boq-with-wbs-codes", a);
   assert.equal(
+    boq.rows
+      .filter((r) => r.wbs?.startsWith("LVR-A.06.003."))
+      .reduce((sum, row) => sum + row.amountPaise, 0),
+    580800000,
+  );
+  assert.equal(
     boq.rows.find((r) => r.wbs === "LVR-A.03.004").amountPaise,
     12398507840,
   );
@@ -179,9 +185,15 @@ test("Project reports enforce scope, reconcile amounts and validate downloads ag
   });
   const pay = await read("payment-milestones", b);
   const planning = await get("plan/milestones?projectId=" + b);
-  assert.equal(planning.rows.find((r) => r.code === "M-13").payment, 10750000000);
   assert.equal(
-    db.prepare("SELECT amount_paise FROM ctr_milestones WHERE project_id=? AND code=?")
+    planning.rows.find((r) => r.code === "M-13").payment,
+    10750000000,
+  );
+  assert.equal(
+    db
+      .prepare(
+        "SELECT amount_paise FROM ctr_milestones WHERE project_id=? AND code=?",
+      )
       .get(b, "M-13").amount_paise,
     1075000000,
   );

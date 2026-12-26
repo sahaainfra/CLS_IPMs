@@ -19,7 +19,7 @@ registerCloseItem({
     const open = (table) =>
       db
         .prepare(
-          `SELECT reference FROM ${table} WHERE company_id=? AND project_id=? AND deleted_at IS NULL AND state IN ('SUBMITTED','RETURNED') AND substr(created_at,1,7)<=? ORDER BY reference`,
+          `SELECT reference FROM ${table} WHERE company_id=? AND project_id=? AND deleted_at IS NULL ${table === "proc_comparisons" ? "AND work_choice IS NULL" : ""} AND state IN ('SUBMITTED','RETURNED') AND substr(created_at,1,7)<=? ORDER BY reference`,
         )
         .all(c, project, period)
         .map((r) => r.reference + " · Waiting for a decision");

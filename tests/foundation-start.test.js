@@ -165,6 +165,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    75 + // BOQ breakdown, two work RFQs, quotations, choices, numbers, workflow and final alert
     2 + 6 + 40 + // Named word reviewers, change history and demo word checks
     4 + 4 + 1 + // Two word approval flows, work items and the final approval alert
     4 + // Two November subcontractor ratings and two daily site observations

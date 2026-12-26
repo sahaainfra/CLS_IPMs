@@ -1,3 +1,11 @@
+import { workDocument, scope, workList, workEnabled } from "./workRfqs.js";
+import {
+  createStatement,
+  choose,
+  submit,
+  statement,
+  printStatement,
+} from "./workComparisons.js";
 import { todayIST } from "../../../shared/today.js";
 import {
   comparisonCreate,
@@ -130,6 +138,11 @@ const total = (g, id) =>
     0,
   );
 export function createComparison(deps, actor, rfqId, key) {
+  const work = workDocument(deps, actor, rfqId, false);
+  if (work) {
+    const g = scope(deps, actor, work.project_id, comparisonCreate);
+    return createStatement(g, work, key);
+  }
   check(actor?.userId, 401, "Sign in required");
   const rfq = store(deps, actor).one(
     "SELECT * FROM proc_rfqs WHERE company_id=? AND (id=? OR reference=?) AND deleted_at IS NULL",
@@ -206,6 +219,11 @@ function making(deps, actor, id) {
 }
 // Saves the chosen vendors of every line. A line may be split between vendors.
 export function chooseVendors(deps, actor, id, b) {
+  const work = workDocument(deps, actor, id, true);
+  if (work) {
+    const g = scope(deps, actor, work.project_id, comparisonCreate);
+    return choose(g, work, b);
+  }
   const { g, comparison } = making(deps, actor, id);
   check(b?.version === comparison.version, 409, "Record changed");
   check(
@@ -276,6 +294,11 @@ export function chooseVendors(deps, actor, id, b) {
   return oneComparison(deps, actor, comparison.id);
 }
 export function submitComparison(deps, actor, id, key) {
+  const work = workDocument(deps, actor, id, true);
+  if (work) {
+    const g = scope(deps, actor, work.project_id, comparisonCreate);
+    return submit(g, work, key);
+  }
   const { g, comparison } = making(deps, actor, id),
     flow = workflow(deps);
   // The budget is asked again, so that the approvers read today's words.
@@ -330,8 +353,10 @@ const summary = (g, c) => {
 export function listComparisons(
   deps,
   actor,
-  { projectId = "all", status } = {},
+  { projectId = "all", status, kind, page, size } = {},
 ) {
+  if (kind === "WORK")
+    return workList(deps, actor, { projectId, status, page, size }, true);
   check(actor?.userId, 401, "Sign in required");
   const { projects } = chooseProject(deps, actor, projectId, comparisonView),
     chosen = projects.filter(
@@ -344,13 +369,14 @@ export function listComparisons(
     "Choose a status of the list",
   );
   return {
+    workEnabled: chosen.some((p) => workEnabled(deps, actor, p.code)),
     projects,
     rows: chosen
       .flatMap(({ code }) => {
         const g = procScope(deps, actor, code, comparisonView, flag);
-        return live(g, "proc_comparisons", "project_id", code).map((c) =>
-          summary(g, c),
-        );
+        return live(g, "proc_comparisons", "project_id", code)
+          .filter((c) => !c.work_choice)
+          .map((c) => summary(g, c));
       })
       .filter((r) => !status || r.state === status)
       .sort((a, b) => b.reference.localeCompare(a.reference)),
@@ -371,6 +397,11 @@ function ordering(g, c) {
   };
 }
 export function oneComparison(deps, actor, id) {
+  const work = workDocument(deps, actor, id, true);
+  if (work) {
+    const g = scope(deps, actor, work.project_id, comparisonView);
+    return statement(g, work);
+  }
   const { g, comparison: c } = comparisonScope(deps, actor, id, comparisonView),
     { s } = g,
     rfq = s.find("proc_rfqs", c.rfq_id),
@@ -455,6 +486,11 @@ export function oneComparison(deps, actor, id) {
   };
 }
 export async function comparisonPdf(deps, actor, id, q) {
+  const work = workDocument(deps, actor, id, true);
+  if (work) {
+    const g = scope(deps, actor, work.project_id, comparisonView);
+    return printStatement(g, work, q);
+  }
   const { g, comparison } = comparisonScope(deps, actor, id, comparisonView),
     c = oneComparison(deps, actor, id),
     lines = c.lines.flatMap((l) =>
@@ -587,7 +623,11 @@ export const comparisonResolver = (deps) => ({
     ),
   canView: (a, id, projectId) =>
     valid(id) &&
-    store(deps, a).find("proc_comparisons", id)?.project_id === projectId &&
+    store(deps, a).one(
+      "SELECT project_id FROM proc_comparisons WHERE company_id=? AND id=? AND work_choice IS NULL AND deleted_at IS NULL",
+      a.companyId,
+      id,
+    )?.project_id === projectId &&
     isEnabled(deps.db, flag, deps.config.mode, a.companyId) &&
     can(a, comparisonView, { projectId }),
   resubmitAmount(actor, d) {
