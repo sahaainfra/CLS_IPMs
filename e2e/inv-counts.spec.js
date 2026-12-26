@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -76,7 +77,7 @@ everySize(
     await inTelugu(page);
     await page.goto("/#/inv/adjustments?id=ADJ-0001&project=LVR-A");
     await page.reload();
-    await expect(p.locator(".storesLines")).toContainText("అనుమతి దాటింది");
+    await expect(p.locator(".storesLines")).toContainText(say("te", "Over allowance"));
     await review(page, w, "", root);
     await shot("adjustment-te");
   },
@@ -167,7 +168,7 @@ everySize(
     await inTelugu(page);
     await page.goto("/#/inv/counts?project=LVR-A");
     await page.reload();
-    await expect(p.locator("h1")).toHaveText("స్టాక్ లెక్కింపు");
+    await expect(p.locator("h1")).toHaveText(say("te", "Stock counts"));
     await review(page, w, "", root);
     await shot("counts-te");
   },

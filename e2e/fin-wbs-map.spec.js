@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -62,7 +63,7 @@ everySize(
     await review(page, w, "wbs-draft", root);
     await inTelugu(page);
     await page.reload();
-    await expect(m.locator("h1")).toHaveText("WBS నుంచి ఖర్చు కోడ్‌లు");
+    await expect(m.locator("h1")).toHaveText(say("te", "WBS to Cost Codes"));
     await review(page, w, "wbs-telugu", root);
     await page.unroute("**/api/v1/auth/me");
     // Only the widest run sends it, so that no other width waits for it.

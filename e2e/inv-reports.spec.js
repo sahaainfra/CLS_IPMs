@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { readFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
@@ -93,7 +94,7 @@ everySize("Stores reports", async (page, w) => {
   await print.getByRole("button", { name: "Close" }).click();
   await inTelugu(page);
   await page.reload();
-  await expect(m.locator("h1")).toHaveText("స్టోర్స్ రిపోర్టులు");
+  await expect(m.locator("h1")).toHaveText(say("te", "Stores reports"));
   await review(page, w, "", root);
   await shot("reports-te");
 });

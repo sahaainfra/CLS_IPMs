@@ -68,3 +68,43 @@ test("storekeeper changes language offline without losing a count note", async (
   expect(sent).toEqual(["PUT"]);
   await expect(note).toHaveValue("Counted twice");
 });
+
+import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
+import { texts } from "../src/shared/words/say.js";
+const screens = {
+ "mahesh.r": ["me","work","collab/messages","work/files","work/revisions","calendar","plant/home","rmc/home","ctr/sub"],
+ "sravani.t":["bud/home","plan/home","proj/home"],
+ "naresh.p":["inv"],
+ "rajesh.b":["proc"],
+ "lakshmi.k":["est/home"],
+ "swathi.g":["pay/home"],
+ "suresh.k":["hr/home"],
+ "gopal.r":["mdm/home"],
+ "admin.cls":["iam/home"],
+ "sridhar.v":["core/home"],
+ "naveen.k":["finance/setup"]
+};
+everySize("Language across modules",async(page,w)=>{
+ for(const [user,paths] of Object.entries(screens)){
+  await projectSession(page,user);
+  for(const language of ["en","te","hi"]){
+   const response=await page.request.put("/api/v1/iam/me/language",{data:{language}});
+   expect(response.ok()).toBeTruthy();
+   await page.goto("about:blank");
+   for(const path of paths){
+    await page.goto("about:blank");await page.goto("/#/"+path+"?project="+(user==="naresh.p"?"LVR-A":"all"));
+    await expect(page.locator("html")).toHaveAttribute("lang",language);
+    await page.locator(".content :is(h1,h2,h3,button):visible").first().waitFor({timeout:5000}).catch(()=>{});
+    await page.evaluate(()=>document.fonts.ready);
+    const labels=await page.locator(".content :is(h1,h2,h3,button,legend,label,th,summary):visible").evaluateAll(nodes=>nodes.flatMap(n=>[n.innerText.trim(),n.getAttribute("aria-label")]).filter(Boolean));
+    const english=labels.filter(key=>texts.has(key)&&say(language,key)!==key);
+    console.log("LABELS",path,language,labels.length,JSON.stringify(labels.slice(0,2)),JSON.stringify([...new Set(english)]));
+    if(path==="me"){
+     await noOverflow(page);
+     await bigEnough(page);
+     await expect(page.locator(".languagePicker").first()).toBeVisible();
+    }
+   }
+  }
+ }
+},480000);

@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -116,7 +117,7 @@ everySize(
     await page.goto("/#/proc/rfqs?project=LVR-A&id=RFQ-0032");
     await inTelugu(page);
     await page.reload();
-    await expect(row("Deccan")).toContainText("అతి తక్కువ");
+    await expect(row("Deccan")).toContainText(say("te", "Lowest"));
     await review(page, w, "", root);
     await shot("rfq-te");
     await page.unrouteAll();

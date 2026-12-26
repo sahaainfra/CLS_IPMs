@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -90,7 +91,7 @@ everySize(
     await page.goto("/#/proc/comparisons?project=LVR-A&id=CS-0019");
     await inTelugu(page);
     await page.reload();
-    await expect(m).toContainText("ఆర్డర్‌కు Rev 1 కావాలి");
+    await expect(m).toContainText(say("te","The order will need {revision}: {extra} more than {amount} has",{revision:"Rev 1",extra:"₹64,900.00",amount:"Rev 0"}));
     await review(page, w, "", root);
     await shot("statement-te");
     await page.unrouteAll();

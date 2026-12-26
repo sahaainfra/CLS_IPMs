@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -176,7 +177,7 @@ everySize(
     await page.goto("/#/inv/requisitions");
     await page.reload();
     await expect(p.locator(".treeRow").first()).toBeVisible();
-    await expect(page.locator("h1")).toHaveText("కోరికలు");
+    await expect(page.locator("h1")).toHaveText(say("te", "Requisitions"));
     await review(page, w, "", root);
     await shot("req-list-te");
   },

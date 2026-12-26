@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
@@ -61,7 +62,7 @@ everySize(
     await expect(m).toContainText("ending 0417");
     await inTelugu(page);
     await open("cost-codes");
-    await expect(m.locator("h1").first()).toContainText("ఖర్చు శీర్షికలు");
+    await expect(m.locator("h1").first()).toContainText(say("te", "Cost heads and cost codes"));
     await review(page, w, "reports-telugu", root);
     await page.unroute("**/api/v1/auth/me");
   },

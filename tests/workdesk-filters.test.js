@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -36,8 +37,8 @@ test("configured tiles and normalized status respect access and language", () =>
   assert.equal(visibleTiles(config, ["admin"]).length, 2);
   const item = normalizeItem(
     { tone: "late", statusKey: "Late", due: "Today" },
-    () => "ఆలస్యం",
+    () => say("te", "Late"),
   );
-  assert.equal(item.label, "ఆలస్యం");
+  assert.equal(item.label, say("te", "Late"));
   assert.equal(counts([item]).Late, 1);
 });

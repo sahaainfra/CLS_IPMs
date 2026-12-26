@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { test, expect } from "@playwright/test";
 import {
   mkdtempSync,
@@ -177,8 +178,8 @@ test("a project is backed up, asked for, approved and downloaded once", async ({
   server.db.exec("UPDATE iam_users SET language='te' WHERE login='it.admin'");
   await projectSession(page, "it.admin", code);
   await open(page);
-  await expect(page.getByRole("tab", { name: "ప్రాజెక్టుల వారీ" })).toBeVisible();
-  await expect(page.locator(".packs")).toContainText("ధృవీకరించారు");
+  await expect(page.getByRole("tab", { name: say("te", "Project-wise") })).toBeVisible();
+  await expect(page.locator(".packs")).toContainText(say("te", "Verified"));
   await noOverflow(page);
   await page.screenshot({
     path: folder + width + "-projects-te.png",

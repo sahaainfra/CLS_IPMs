@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect, test } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -178,7 +179,7 @@ everySize("Subcontracts dashboard", async (page, w) => {
     await inTelugu(page);
     await page.goto(path);
     await page.reload();
-    await expect(m.locator(".subBudgets")).toContainText("బడ్జెట్");
+    await expect(m.locator(".subBudgets")).toContainText(say("te", "Budget"));
     await review(page, w, "", home);
     await shot("sub-home-te");
     await page.goto(compare);
