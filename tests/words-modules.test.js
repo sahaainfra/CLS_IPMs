@@ -62,3 +62,15 @@ test("setup, numbering and paper verification use the selected language", () => 
     }
   }
 });
+import { hrText } from "../src/client/modules/hr/home/labels.js";
+test("HR uses open status and translates the staff count", () => {
+  for (const lang of languages) {
+    assert.equal(hrText(lang)("Open"), say(lang, "Open|status"));
+    assert.match(hrText(lang)("Active · {count} staff", { count: 15 }), /15/);
+    assert.ok(texts.has("Worker documents"));
+    assert.equal(
+      hrText(lang)("Worker documents"),
+      say(lang, "Worker documents"),
+    );
+  }
+});

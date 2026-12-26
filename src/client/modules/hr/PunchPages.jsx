@@ -89,7 +89,7 @@ function Entry({ page, data, save, busy, refresh, t, site, go, route }) {
         />
       </label>
       <label>
-        {t("Time")} · IST
+        {t("Time")} · {t("IST")}
         <input type="time" name="time" defaultValue={data.time} required />
       </label>
       <label>

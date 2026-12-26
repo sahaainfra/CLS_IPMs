@@ -1,13 +1,13 @@
 import { marks, designations, groupByDesignation } from "./people";
-export function Designations({ list }) {
+export function Designations({ list, t }) {
   const groups = groupByDesignation(list.filter((p) => p.kind === "Staff"));
   return (
     <div className="hrGrid">
       {designations.map((d) => (
         <section className="panel padBox" key={d.code}>
           <h2>{d.name}</h2>
-          {d.code} · {d.grade} · Level {d.level}
-          <p>Active · {groups.get(d.name)?.length || 0} staff</p>
+          {d.code} · {d.grade} · {t("Level")} {d.level}
+          <p>{t("Active · {count} staff", {count: groups.get(d.name)?.length || 0})}</p>
         </section>
       ))}
     </div>
