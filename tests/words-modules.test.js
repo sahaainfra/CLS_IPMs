@@ -232,3 +232,17 @@ test("subcontract disputes and certificates preserve the amounts and names", () 
     assert.equal(t("Certified"), say(lang, "Certified|client"));
   }
 });
+import { finText } from "../src/client/modules/fin/words.js";
+test("finance reasons preserve account codes, values and dates", () => {
+  for (const lang of languages) {
+    const t = finText(lang);
+    assert.equal(t("Open"), say(lang, "Open|status"));
+    assert.match(
+      t("Blocked: Project is required on 560007, 560008 starts on 2026-12-18"),
+      lang === "en" ? /560007.*560008.*2026-12-18/ : /560007.*560008.*18.*2026/,
+    );
+    const used = t("Used by 2 budget lines on LVR-A and 3 on NH44-B");
+    for (const value of ["2", "3", "LVR-A", "NH44-B"])
+      assert.ok(used.includes(value));
+  }
+});
