@@ -1,4 +1,4 @@
-import {RevisionList,CompareRevision} from "./Revisions";
+import { RevisionList, CompareRevision, MeasurementCheck } from "./Revisions";
 import { useState } from "react";
 import { say } from "../../../shared/words/say";
 import { orderPath, termLabels, termText } from "../../../shared/workOrders";
@@ -64,7 +64,13 @@ export default function WorkOrders(ctx) {
       />
     );
   if (!d) return <Shell title={t("Work orders")} {...{ back, error, t }} />;
-  if(route.revision!=null&&d.id)return <CompareRevision key={d.id+route.revision} {...{...ctx,d,t,reload}}/>;
+  if (route.revision != null && d.id)
+    return (
+      <CompareRevision
+        key={d.id + route.revision}
+        {...{ ...ctx, d, t, reload }}
+      />
+    );
   const start = d.canCreate && hasPath(orderPath + "/new") && !phone;
   const detail = !!route.id;
   return (
@@ -200,7 +206,9 @@ function Facts({ rows, t }) {
 function Order(ctx) {
   const { d, t, actor, reload, go, edit } = ctx;
   const { busy, send, error } = useSend(root + "/" + d.id, t);
-  const [tab, pick] = useState(ctx.route.tab==="revisions"?"Revisions":"Items"),
+  const [tab, pick] = useState(
+      ctx.route.tab === "revisions" ? "Revisions" : "Items",
+    ),
     [files, showFiles] = useState(false);
   const phone = usePhone();
   const tabs = [
@@ -321,8 +329,23 @@ function Order(ctx) {
           ))}
         </section>
       )}
-      {tab==="Revisions"&&d.money&&<RevisionList {...ctx}/>}
-      {(["Measurements", "Bills"].includes(tab)||(tab==="Revisions"&&!d.money)) && (
+      {tab === "Revisions" && d.money && d.changesEnabled && (
+        <RevisionList {...ctx} />
+      )}
+      {tab === "Measurements" && d.canCheckMeasurement && (
+        <MeasurementCheck {...ctx} />
+      )}
+      {tab === "Bills" &&
+        d.money &&
+        d.items
+          .filter((l) => l.approvedAfterWork)
+          .map((l) => (
+            <p className="panel padBox" key={l.id}>
+              {l.description} · {t("Approved after the work")} · {l.lateReason}
+            </p>
+          ))}
+      {(["Measurements", "Bills"].includes(tab) ||
+        (tab === "Revisions" && (!d.money || !d.changesEnabled))) && (
         <section className="panel padBox">
           {d[tab.toLowerCase()].map((r) => (
             <p key={r.reference}>

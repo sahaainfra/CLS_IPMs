@@ -61,6 +61,12 @@ everySize(
     );
     await expect(view).toContainText("₹8,64,000.00");
     await expect(view.locator(".protocol")).toContainText("Approve");
+    if (w < 768)
+      await expect(
+        view
+          .locator(".phoneAction")
+          .getByRole("button", { name: "Approve", exact: true }),
+      ).toBeInViewport();
     await review("compare");
     if (w === 360) return;
     const total = () =>
@@ -86,6 +92,12 @@ everySize(
     await page.context().clearCookies();
     await projectSession(page, "anand.k", () => code);
     await page.goto(root);
+    await button("Measurements").click();
+    const measure = view.locator(".woMeasure");
+    await measure.locator("select").selectOption({ index: 1 });
+    await measure.getByRole("spinbutton").fill("31");
+    await measure.getByRole("button", { name: "Check", exact: true }).click();
+    await expect(measure).toContainText("Within limit");
     await button("Revisions").click();
     await button("Amend").click();
     await expect(view.locator(".woAmend")).toBeVisible();
@@ -102,3 +114,36 @@ everySize(
   },
   200000,
 );
+
+test("Refused measurement opens an amendment with the cumulative quantity", async ({
+  page,
+}) => {
+  await projectSession(page, "pavan.r", () => code);
+  await page.goto("/#/ctr/work-orders/WOP-0001?project=LVR-A");
+  await page
+    .locator(".woPage")
+    .getByRole("button", { name: "Measurements", exact: true })
+    .click();
+  const measure = page.locator(".woMeasure");
+  await measure.getByRole("spinbutton").fill("600");
+  const response = page.waitForResponse((r) =>
+    r.url().endsWith("/measurement-check"),
+  );
+  await measure.getByRole("button", { name: "Check", exact: true }).click();
+  expect((await response).status()).toBe(422);
+  await expect(measure).toContainText(
+    "1604.500 + 600.000 MT would pass 2140.000 MT",
+  );
+  await noOverflow(page);
+  await bigEnough(page);
+  await noCutText(page);
+  const w = page.viewportSize().width;
+  await page.screenshot({
+    path: "audit-reports/fresh-ui/ERP-067/measurement-" + w + ".png",
+    fullPage: w >= 768,
+  });
+  await measure.getByRole("button", { name: "Amend", exact: true }).click();
+  await expect(
+    page.locator(".woAmend").getByLabel("Quantity", { exact: true }).first(),
+  ).toHaveValue("2204.5");
+});

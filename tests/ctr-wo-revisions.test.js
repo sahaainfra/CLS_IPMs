@@ -81,9 +81,15 @@ test("the baseline stays live while the rock change waits, with a gate on the di
     itemId: r.lines[1].id,
     quantityMilli: 31000,
   });
-  await (
-    await as("gopal.k")
-  )(url + "/revisions", "GET", undefined, 403);
+  for (const name of ["gopal.k", "pavan.r"]) {
+    const denied = await as(name);
+    for (const path of [
+      "/revisions",
+      "/revisions/1/compare",
+      "/revisions/1/print?view=pages",
+    ])
+      await denied(url + path, "GET", undefined, 403);
+  }
   const before = total(),
     key = crypto.randomUUID();
   const act = () =>
@@ -187,6 +193,10 @@ test("QS indices need a Finance check. Threshold, free supply, cap and one bill 
       await fin(check, "POST", {});
     }
     const view = query + "&billId=test-ra";
+    for (const name of ["gopal.k", "pavan.r"])
+      await (
+        await as(name)
+      )(view, "GET", undefined, 403);
     pv.thresholdPaise = 32500;
     set();
     assert.equal((await qs(view)).amountPaise, 0);

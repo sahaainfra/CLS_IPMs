@@ -1,3 +1,4 @@
+import { api } from "../../platform/api/client";
 import { useState } from "react";
 import { orderPath, termLabels, termText } from "../../../shared/workOrders";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -325,5 +326,96 @@ export function CompareRevision(ctx) {
         />
       )}
     </div>
+  );
+}
+
+export function MeasurementCheck(ctx) {
+  const { d, t, go } = ctx;
+  const [itemId, choose] = useState(d.items[0]?.id);
+  const [periodStart, period] = useState("");
+  const [qty, amount] = useState("");
+  const [result, set] = useState(null);
+  const [edit, open] = useState(false);
+  const [busy, lock] = useState(false);
+  const { data: list } = useServerData(
+    !!result?.itemId && d.money,
+    root(d) + "/revisions",
+  );
+  const line = d.items.find((l) => l.id === itemId);
+  async function check() {
+    lock(true);
+    try {
+      await api(root(d) + "/measurement-check", {
+        method: "POST",
+        body: {
+          itemId,
+          periodStart,
+          quantityMilli: Math.round(Number(qty) * 1000),
+        },
+      });
+      set({ message: t("Within limit") });
+    } catch (e) {
+      set({ ...e.fields, message: e.message, failed: true });
+    } finally {
+      lock(false);
+    }
+  }
+  if (!line) return null;
+  if (edit && list?.canAmend)
+    return (
+      <AmendSheet
+        {...ctx}
+        list={list}
+        prefill={result}
+        done={(r) => show(go, d, r.revision)}
+        back={() => open(false)}
+      />
+    );
+  return (
+    <section className="panel padBox woStack woMeasure">
+      <fieldset className="woGrid" disabled={busy} onChange={() => set(null)}>
+        <label>
+          {t("Item")}
+          <select value={itemId} onChange={(e) => choose(e.target.value)}>
+            {d.items.map((l) => (
+              <option value={l.id} key={l.id}>
+                {l.description}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("Period start")}
+          <input
+            type="date"
+            value={periodStart}
+            onChange={(e) => period(e.target.value)}
+          />
+        </label>
+        <label>
+          {t("Quantity")} · {line.unit}
+          <input
+            type="number"
+            min="0.001"
+            step="0.001"
+            value={qty}
+            onChange={(e) => amount(e.target.value)}
+          />
+        </label>
+      </fieldset>
+      <div className="woActions">
+        <button onClick={check} disabled={busy || !(Number(qty) > 0)}>
+          {t("Check")}
+        </button>
+        {result?.itemId && list?.canAmend && (
+          <button className="primary" onClick={() => open(true)}>
+            {t("Amend")}
+          </button>
+        )}
+      </div>
+      {result && (
+        <p role={result.failed ? "alert" : "status"}>{result.message}</p>
+      )}
+    </section>
   );
 }

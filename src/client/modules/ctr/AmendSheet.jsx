@@ -6,7 +6,16 @@ import { useSend } from "../proc/parts";
 import { Clause } from "./PriceVariation";
 import { money } from "./OrderList";
 import { quantity } from "../proc/words";
-export function AmendSheet({ d, list, revision, t, done, back, actor }) {
+export function AmendSheet({
+  d,
+  list,
+  revision,
+  prefill = null,
+  t,
+  done,
+  back,
+  actor,
+}) {
   const initial = revision?.after || d;
   const [draft, set] = useState(() => ({
     pv: undefined,
@@ -16,7 +25,8 @@ export function AmendSheet({ d, list, revision, t, done, back, actor }) {
     items: initial.items.map(
       ({ id, quantityMilli, ratePaise, variationId }) => ({
         id,
-        quantityMilli,
+        quantityMilli:
+          prefill?.itemId === id ? prefill.quantityMilli : quantityMilli,
         ratePaise,
         variationId,
       }),
