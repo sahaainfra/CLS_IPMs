@@ -126,3 +126,28 @@ test("Import in parts and stage ownership", async () => {
   assert.equal(b.totalPaise, 60200);
   assert.equal(a.stageId, b.stageId);
 });
+
+test("BOQ reports read each project's item, allocation and location sets once", async (t) => {
+  const get = await login("lakshmi.k");
+  const prepare = t.mock.method(db, "prepare");
+  const report = await get("proj/boq-reports?projectId=LVR-A");
+  const reads = prepare.mock.calls.map(({ arguments: [sql] }) => sql);
+  const version = report.rows.find((r) => r.reference === "BOQ-0005");
+  assert.ok(version.lines.some((r) => r.site === "Lakeview site"));
+  assert.ok(report.rows.every((r) => r.projectId === "LVR-A"));
+  assert.equal(
+    version.lines.filter((r) => r.itemCode?.startsWith("EL-")).length,
+    3,
+  );
+  for (const pattern of [
+    /FROM proj_boq_items /i,
+    /FROM proj_boq_allocations /i,
+    /JOIN proj_boq_locations /i,
+  ]) {
+    assert.equal(
+      reads.filter((sql) => pattern.test(sql)).length,
+      1,
+      String(pattern),
+    );
+  }
+});

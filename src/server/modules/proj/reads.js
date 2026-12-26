@@ -32,49 +32,56 @@ function masters(s, code) {
     version: r.version,
     projectId: code,
   }));
-  const latest = rows(s, "proj_boq_items", code).at(-1);
-  if (latest)
+  const items = rows(s, "proj_boq_items", code);
+  const byVersion = Map.groupBy(items, (r) => r.record_id);
+  const latest = items.at(-1);
+  let allocations;
+  if (latest) {
+    allocations = rows(s, "proj_boq_allocations", code);
     weighted(
       wbs,
       rows(s, "proj_boq_lines", code).filter(
         (l) => l.record_id === latest.record_id,
       ),
-      rows(s, "proj_boq_allocations", code),
+      allocations,
     );
-  return { wbs, sites };
-}
-function lineItems(s, code, recordId, wbs) {
-  const splits = rows(s, "proj_boq_allocations", code);
-  const pending = rows(s, "proj_boq_items", code)
-    .filter((i) => i.record_id === recordId && !i.line_id)
-    .map((i) => ({
-      id: i.id,
-      itemCode: i.item_code,
-      wbsCode: i.wbs_code,
-      title: i.title,
-      quantityMilli: i.quantity_milli,
-      ratePaise: i.rate_paise,
-      unit: i.unit,
-      amountPaise: Math.round((i.quantity_milli * i.rate_paise) / 1000),
-    }));
-  return pending.concat(
-    s
-      .all(
-        "SELECT l.*, m.site_id, x.name AS site FROM proj_boq_lines l LEFT JOIN proj_boq_locations m ON m.line_id=l.id AND m.project_id=l.project_id AND m.company_id=l.company_id AND m.deleted_at IS NULL LEFT JOIN proj_sites x ON x.id=m.site_id AND x.company_id=l.company_id AND x.project_id=l.project_id AND x.deleted_at IS NULL WHERE l.company_id=? AND l.project_id=? AND l.record_id=? AND l.deleted_at IS NULL ORDER BY l.wbs_id",
+  }
+  // Only pages displaying BOQ lines need the joined locations and allocations.
+  let lines, splits;
+  function lineItems(recordId) {
+    lines ??= Map.groupBy(
+      s.all(
+        "SELECT l.*, m.site_id, x.name AS site FROM proj_boq_lines l LEFT JOIN proj_boq_locations m ON m.line_id=l.id AND m.project_id=l.project_id AND m.company_id=l.company_id AND m.deleted_at IS NULL LEFT JOIN proj_sites x ON x.id=m.site_id AND x.company_id=l.company_id AND x.project_id=l.project_id AND x.deleted_at IS NULL WHERE l.company_id=? AND l.project_id=? AND l.deleted_at IS NULL ORDER BY l.record_id,l.wbs_id",
         s.c,
         code,
-        recordId,
-      )
+      ),
+      (r) => r.record_id,
+    );
+    splits ??= Map.groupBy(
+      allocations ?? rows(s, "proj_boq_allocations", code),
+      (r) => r.line_id,
+    );
+    const pending = (byVersion.get(recordId) ?? [])
+      .filter((i) => !i.line_id)
       .map((i) => ({
         id: i.id,
-        splits: splits
-          .filter((r) => r.line_id === i.id)
-          .map((r) => ({
-            siteId: r.site_id,
-            wbsId: r.wbs_id,
-            percent: r.share_bp / 100,
-            amountPaise: r.amount_paise,
-          })),
+        itemCode: i.item_code,
+        wbsCode: i.wbs_code,
+        title: i.title,
+        quantityMilli: i.quantity_milli,
+        ratePaise: i.rate_paise,
+        unit: i.unit,
+        amountPaise: Math.round((i.quantity_milli * i.rate_paise) / 1000),
+      }));
+    return pending.concat(
+      (lines.get(recordId) ?? []).map((i) => ({
+        id: i.id,
+        splits: (splits.get(i.id) ?? []).map((r) => ({
+          siteId: r.site_id,
+          wbsId: r.wbs_id,
+          percent: r.share_bp / 100,
+          amountPaise: r.amount_paise,
+        })),
         siteId: i.site_id,
         site: i.site,
         drawing: wbs.find((w) => w.id === i.wbs_id)?.drawing,
@@ -87,9 +94,11 @@ function lineItems(s, code, recordId, wbs) {
         quantityMilli: i.quantity_milli,
         amountPaise: Math.round((i.quantity_milli * i.rate_paise) / 1000),
       })),
-  );
+    );
+  }
+  return { wbs, sites, byVersion, lineItems };
 }
-function comparison(g, code, docs, wbs) {
+function comparison(g, code, docs, wbs, lineItems) {
   const pack = docs.find((d) => d.kind === "PACK" && d.state === "APPROVED");
   const imports = rows(g.s, "proj_contract_versions", code);
   const current = docs
@@ -99,8 +108,8 @@ function comparison(g, code, docs, wbs) {
         d.kind === "VERSION" && !["REJECTED", "WITHDRAWN"].includes(d.state),
     );
   if (!pack || !current) return [];
-  const base = lineItems(g.s, code, pack.source_id, wbs),
-    live = lineItems(g.s, code, current.id, wbs);
+  const base = lineItems(pack.source_id),
+    live = lineItems(current.id);
   const lines = wbs
     .map((w) => {
       const original = base.find((l) => l.wbsId === w.id)?.amountPaise ?? 0;
@@ -139,7 +148,7 @@ export function readPage(g, q) {
     result = [];
   for (const p of projects) {
     const projectId = p.code;
-    const { wbs, sites } = masters(s, projectId);
+    const { wbs, sites, byVersion, lineItems } = masters(s, projectId);
     const project = {
       projectId,
       name: p.name,
@@ -209,13 +218,7 @@ export function readPage(g, q) {
       ),
       versions: allowed("proj.version.view")
         ? docs
-            .filter(
-              (r) =>
-                r.kind === "VERSION" &&
-                rows(s, "proj_boq_items", projectId).some(
-                  (i) => i.record_id === r.id,
-                ),
-            )
+            .filter((r) => r.kind === "VERSION" && byVersion.has(r.id))
             .map((r) => ({ id: r.id, state: r.state, title: r.title }))
         : [],
       wbs,
@@ -280,7 +283,7 @@ export function readPage(g, q) {
       continue;
     }
     if (key === "baseline-compare") {
-      result.push(...comparison(g, projectId, docs, wbs));
+      result.push(...comparison(g, projectId, docs, wbs, lineItems));
       continue;
     }
     if (kind === "WBS" || kind === "SITE") {
@@ -378,7 +381,7 @@ export function readPage(g, q) {
         drawing: w?.drawing,
         site: sites.find((x) => x.id === d.site_id)?.title,
         lines: ["PACK", "VERSION"].includes(kind)
-          ? lineItems(s, projectId, d.source_id || d.id, wbs)
+          ? lineItems(d.source_id || d.id)
           : undefined,
         ...(kind === "PACK"
           ? {
