@@ -140,7 +140,10 @@ test("QS indices need a Finance check. Threshold, free supply, cap and one bill 
     "SELECT * FROM ctr_work_order_items WHERE work_order_id=? AND unit='m³'",
     o.id,
   );
-  const query = "ctr/price-variation/back-to-back?workOrderId=" + o.id;
+  const endpoint = "ctr/price-variation/back-to-back";
+  const query = endpoint + "?workOrderId=" + o.id;
+  await qs(endpoint, "GET", undefined, 422);
+  await qs(query + "&billId=a&billId=b", "GET", undefined, 422);
   await qs(query, "GET", undefined, 404);
   db.exec("SAVEPOINT pv");
   try {

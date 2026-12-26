@@ -273,6 +273,9 @@ function dataFor(g, bill, month) {
   };
 }
 export function variation(deps, a, b, save = false) {
+  check(valid(b?.workOrderId), 422, "Choose a work order");
+  if (save || b.billId != null)
+    check(valid(b.billId), 422, "Choose a bill of this work order");
   const g = access(deps, a, b.workOrderId, save ? qs : "ctr.subbill.view"),
     { s, o, projectId } = g;
   const master = {
