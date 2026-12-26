@@ -445,6 +445,9 @@
   .frame .payPage:has(> .payReportFields) {
     row-gap: 0;
   }
+  .payEntry > button:first-child {
+    flex-basis: 100%;
+  }
   .payGrid .downloads button {
     padding-inline: 4px;
     gap: 2px;
@@ -454,9 +457,11 @@
   }
 }
 
+.frame .payEntry .downloads,
 .frame .payGrid .downloads {
   flex-wrap: wrap;
 }
+.frame .payEntry .downloads select,
 .frame .payGrid .downloads select {
   width: auto;
   padding-inline: 4px;
