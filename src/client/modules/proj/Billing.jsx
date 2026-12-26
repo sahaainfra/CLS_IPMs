@@ -718,7 +718,7 @@ export default function Billing({ actor, p, t }) {
             </strong>
             {leaves.map((s) => (
               <p key={s.code}>
-                {t(s.contractId ? "Update" : "Create")} · S-{s.code} · {s.name}{" "}
+                {t(s.contractId ? "Update" : "Create")} · {t("S-")}{s.code} · {s.name}{" "}
                 · {cash(s.amountPaise)}
               </p>
             ))}

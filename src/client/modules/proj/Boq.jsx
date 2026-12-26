@@ -99,7 +99,7 @@ function ImportForm({ project: p, t, open }) {
           <input name="description" required maxLength={200} />
         </label>
         <label>
-          {t("First worksheet")} (.xlsx)
+          {t("First worksheet")} {t("(.xlsx)")}
           <input type="file" accept=".xlsx" onChange={load} disabled={busy} />
         </label>
       </div>

@@ -129,3 +129,16 @@ test("budget forms and approval messages resolve in every language", () => {
     }
   }
 });
+import { projectText } from "../src/client/modules/proj/labels.js";
+import { projectPages } from "../src/shared/projectPages.js";
+test("project routes preserve permissions and share all page headings", () => {
+  for (const page of projectPages) {
+    assert.match(page.permission, /^proj\./);
+    assert.ok(texts.has(page.label), page.label);
+    for (const lang of ["te", "hi"]) {
+      assert.equal(page[lang], projectText(lang)(page.label));
+      if (page.label === "BOQ") assert.equal(page[lang],"BOQ");
+      else assert.notEqual(page[lang], page.label);
+    }
+  }
+});
