@@ -22,6 +22,8 @@ export async function loginWords(user) {
         body: body ? JSON.stringify(body) : undefined,
       },
     );
+    if (path === "/export" && response.ok)
+      return Buffer.from(await response.arrayBuffer());
     const json = await response.json();
     assert.equal(response.status, status, path + " " + json.error?.message);
     return json.error ?? json.data;
