@@ -1,3 +1,4 @@
+import {useWords} from "../../platform/LanguagePicker.jsx";
 import { Protocol } from "./Approval";
 import { Ledger } from "./Ledger";
 import { TryCheck } from "./gate/BudgetGate";
@@ -10,6 +11,7 @@ import { distribute } from "./saleByWbs";
 import { Chain } from "./common";
 import { todayIST } from "../../../shared/today.js";
 export function Controls({ page, rows, ctx }) {
+  const word = useWords();
   const [runs, tab] = useState(false);
   const history = useServerData(page === "alloc", "bud/alloc/runs", ctx.scope);
   if (page === "ledger") return <Ledger ctx={ctx} checks={ctx.checks || []} />;
@@ -47,20 +49,19 @@ export function Controls({ page, rows, ctx }) {
                   ])}
               />
               <p>
-                Gate · PR, PO and WO are blocked above the approved budget when
-                set to Block.
+                {word("Gate · PR, PO and WO are blocked above the approved budget when set to Block.")}
               </p>
               {current.rights["check.use"] && (
                 <TryCheck ctx={ctx} project={project} />
               )}
               {pending && <Protocol d={pending} ctx={ctx} />}
               <details>
-                <summary>History</summary>
+                <summary>{word("History")}</summary>
                 {docs.map((x) => (
                   <p key={x.id}>
                     {todayIST(x.updated)} · {x.reason} · {x.label} ·{" "}
-                    {x.details.head || "All heads"} · PR {x.details.pr} · PO{" "}
-                    {x.details.po} · WO {x.details.wo}
+                    {x.details.head || "All heads"} {word("· PR")} {x.details.pr} {word("· PO")}{" "}
+                    {x.details.po} {word("· WO")} {x.details.wo}
                   </p>
                 ))}
               </details>
@@ -85,9 +86,9 @@ export function Controls({ page, rows, ctx }) {
                 {current.rights["check.configure"] && !pending && (
                   <>
                     <label>
-                      Cost head
+                      {word("Cost head")}
                       <select name="head">
-                        <option value="">All heads</option>
+                        <option value="">{word("All heads")}</option>
                         {[
                           "MATERIAL",
                           "PLANT_CONCRETE",
@@ -103,11 +104,11 @@ export function Controls({ page, rows, ctx }) {
                       </select>
                     </label>
                     <label>
-                      Start date
+                      {word("Start date")}
                       <input type="date" required name="start" />
                     </label>
                     <label>
-                      Tolerance %
+                      {word("Tolerance %")}
                       <input
                         type="number"
                         name="tolerance"
@@ -129,10 +130,10 @@ export function Controls({ page, rows, ctx }) {
                   other: "Other commitment",
                 }).map(([k, label]) => (
                   <fieldset key={k}>
-                    <legend>{label}</legend>Current ·{" "}
+                    <legend>{label}</legend>{word("Current ·")}{" "}
                     <strong>{current.details[k]}</strong>
                     {pending && (
-                      <p>Waiting for approval · {pending.details[k]}</p>
+                      <p>{word("Waiting for approval ·")} {pending.details[k]}</p>
                     )}
                     {current.rights["check.configure"] && !pending && (
                       <div className="chips">
@@ -154,10 +155,10 @@ export function Controls({ page, rows, ctx }) {
                 {current.rights["check.configure"] && !pending && (
                   <>
                     <label>
-                      Reason
+                      {word("Reason")}
                       <input name="reason" required />
                     </label>
-                    <button>Propose for approval</button>
+                    <button>{word("Propose for approval")}</button>
                   </>
                 )}
               </form>
@@ -171,13 +172,13 @@ export function Controls({ page, rows, ctx }) {
       <>
         <div className="chips">
           <button aria-pressed={!runs} onClick={() => tab(false)}>
-            Rules
+            {word("Rules")}
           </button>
           <button aria-pressed={runs} onClick={() => tab(true)}>
-            Runs
+            {word("Runs")}
           </button>
         </div>
-        {runs && !history.data?.rows.length && <p>No runs yet</p>}
+        {runs && !history.data?.rows.length && <p>{word("No runs yet")}</p>}
         {(runs ? history.data?.rows || [] : rows).map((d) => (
           <article className="panel padBox" key={d.id}>
             <div className="budHead">
@@ -216,7 +217,7 @@ export function Controls({ page, rows, ctx }) {
                 }}
               >
                 <label>
-                  Amount (₹)
+                  {word("Amount (₹)")}
                   <input
                     type="number"
                     name="amount"
@@ -226,10 +227,10 @@ export function Controls({ page, rows, ctx }) {
                   />
                 </label>
                 <label>
-                  Reason
+                  {word("Reason")}
                   <input name="reason" required />
                 </label>
-                <button>Run for approval</button>
+                <button>{word("Run for approval")}</button>
               </form>
             )}
           </article>
@@ -250,7 +251,7 @@ export function Controls({ page, rows, ctx }) {
             <section key={d.id} className="panel padBox stack">
               <div className="budHead">
                 <h2>
-                  {d.reason} · FY {d.details.year}
+                  {d.reason} {word("· FY")} {d.details.year}
                 </h2>
                 <span className="status">{d.label}</span>
                 <strong>{money(d.amountPaise)}</strong>
@@ -264,18 +265,18 @@ export function Controls({ page, rows, ctx }) {
                   </div>
                 ))}
               </div>
-              <p>Actual — from Finance (Step 23)</p>
+              <p>{word("Actual — from Finance (Step 23)")}</p>
               {page === "dept-budgets" ? (
                 <button
                   onClick={() =>
                     ctx.go("/bud/dept-budget", "All", d.id, d.projectId)
                   }
                 >
-                  Open
+                  {word("Open|button")}
                 </button>
               ) : page === "dept-budget" ? (
                 <>
-                  <p>Even monthly distribution</p>
+                  <p>{word("Even monthly distribution")}</p>
                   <Table
                     heads={[
                       "Department",

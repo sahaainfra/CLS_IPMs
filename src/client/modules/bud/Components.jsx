@@ -1,3 +1,4 @@
+import {useWords} from "../../platform/LanguagePicker.jsx";
 import { FigureTile } from "../../platform/workdesk/HomeWidgets";
 import { currency as money } from "./home/homeConfig";
 import { resourceGroup, wbsRef } from "./budgetSplit";
@@ -55,6 +56,7 @@ export function Tiles({ values }) {
   );
 }
 export function Lines({ lines, edit = undefined, revision = 0 }) {
+  const word = useWords();
   return (
     <Table
       heads={[
@@ -76,19 +78,19 @@ export function Lines({ lines, edit = undefined, revision = 0 }) {
         l.rate_paise ? (
           money(l.amount_paise)
         ) : (
-          <b className="missing">Rate required</b>
+          <b className="missing">{word("Rate required")}</b>
         ),
-        <>{l.cost_code} · default code</>,
+        <>{l.cost_code} {word("· default code")}</>,
         <>
           {revision > 0 && !l.generated_paise && (
-            <strong>New in Rev {revision}</strong>
+            <strong>{word("New in Rev")} {revision}</strong>
           )}
           {l.reason && (
             <>
               <s>{money(l.generated_paise)}</s> {l.reason} · {l.updated_by}
             </>
           )}
-          {edit && <button onClick={() => edit(l)}>Edit line</button>}
+          {edit && <button onClick={() => edit(l)}>{word("Edit line")}</button>}
         </>,
       ])}
     />

@@ -120,3 +120,12 @@ test("estimate tabs, comparisons and tax choices use shared words", () => {
     }
   }
 });
+import budget from "../src/shared/words/text/bud.json" with { type: "json" };
+test("budget forms and approval messages resolve in every language", () => {
+  for (const lang of languages) {
+    for (const key of Object.keys(budget)) {
+      assert.ok(texts.has(key), key);
+      assert.ok(say(lang, key), key);
+    }
+  }
+});

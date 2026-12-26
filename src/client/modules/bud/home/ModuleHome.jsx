@@ -1,3 +1,4 @@
+import {useWords} from "../../../platform/LanguagePicker.jsx";
 import { FigureTile } from "../../../platform/workdesk/HomeWidgets";
 import { PageHeader } from "../../../platform/workdesk/PageHeader";
 import { useState } from "react";
@@ -85,6 +86,7 @@ function Detail({ row, t, go, retry }) {
 }
 // Budget requires different chips and a decision panel, using the shared workdesk components.
 export function ModuleHome({ config, actor, scope, go, route }) {
+  const word = useWords();
   const { data, error, offline, retry } = useModuleHome("bud", scope);
   const [chip, filter] = useState("All"),
     [id, select] = useState(route.id);
@@ -165,7 +167,7 @@ export function ModuleHome({ config, actor, scope, go, route }) {
           </p>
         ))}
       <section className="panel padBox">
-        Planning, material allocation and procurement use{" "}
+        {word("Planning, material allocation and procurement use")}{" "}
         {data.stats
           .map((s) =>
             s.live
@@ -179,9 +181,9 @@ export function ModuleHome({ config, actor, scope, go, route }) {
           )
           .join(", ")}
         <p>
-          Waiting with you · {data.mine} ·{" "}
+          {word("Waiting with you ·")} {data.mine} ·{" "}
           <span className="missing">
-            Blocked checks ·{" "}
+            {word("Blocked checks ·")}{" "}
             {data.stats.reduce((n, s) => n + s.blocked, 0) || "—"}
           </span>
         </p>
@@ -253,7 +255,7 @@ export function ModuleHome({ config, actor, scope, go, route }) {
         {new Date(data.asOf).toLocaleString("en-IN", {
           timeZone: "Asia/Kolkata",
         })}{" "}
-        IST
+        {word("IST")}
       </small>
     </div>
   );

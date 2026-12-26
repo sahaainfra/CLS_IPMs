@@ -1,3 +1,4 @@
+import {useWords} from "../../../platform/LanguagePicker.jsx";
 import { useState } from "react";
 import { api } from "../../../platform/api/client";
 import { currency as money } from "../home/homeConfig";
@@ -38,11 +39,12 @@ export function useBudgetGate(input) {
   };
 }
 export function BudgetGate({ input, ctx, children = undefined }) {
+  const word = useWords();
   const { run, busy, error, result: r, disabled } = useBudgetGate(input);
   return (
     <div className="stack">
       <button disabled={busy} onClick={run} type="button">
-        Check budget
+        {word("Check budget")}
       </button>
       {error && <p role="alert">{error}</p>}
       {r && (
@@ -52,12 +54,11 @@ export function BudgetGate({ input, ctx, children = undefined }) {
           </strong>
           <BudgetLeft data={r} />
           <p>
-            Asks {money(r.amountPaise)} · {money(r.leftAfter)} left after this
+            {word("Asks")} {money(r.amountPaise)} · {money(r.leftAfter)} {word("left after this")}
           </p>
           {r.waiting && (
             <p>
-              Waiting for a revision · Allowed once {r.waiting.reference} is
-              approved (waiting with {r.waiting.name})
+              {word("Waiting for a revision · Allowed once")} {r.waiting.reference} {word("is approved (waiting with")} {r.waiting.name})
             </p>
           )}
           {r.blocked && r.canAmend && r.budgetId && (
@@ -82,6 +83,7 @@ export function BudgetGate({ input, ctx, children = undefined }) {
   );
 }
 export function TryCheck({ ctx, project, initial = undefined }) {
+  const word = useWords();
   const [fields, set] = useState({
     wbsId: initial?.wbs_code || "",
     costCodeId: initial?.cost_code || "",
@@ -96,21 +98,21 @@ export function TryCheck({ ctx, project, initial = undefined }) {
   });
   return (
     <section className="panel padBox fields">
-      <h3 className="wide">Try a check</h3>
+      <h3 className="wide">{word("Try a check")}</h3>
       <label>
-        WBS node
+        {word("WBS node")}
         <input {...attr("wbsId")} />
       </label>
       <label>
-        Cost code
-        <input {...attr("costCodeId")} placeholder="All cost codes" />
+        {word("Cost code")}
+        <input {...attr("costCodeId")} placeholder={word("All cost codes")} />
       </label>
       <label>
-        Item or resource
+        {word("Item or resource")}
         <input {...attr("item")} />
       </label>
       <label>
-        Stage
+        {word("Stage")}
         <select {...attr("stage")}>
           {stages.map((k) => (
             <option key={k}>{k}</option>
@@ -118,18 +120,18 @@ export function TryCheck({ ctx, project, initial = undefined }) {
         </select>
       </label>
       <label>
-        Quantity
+        {word("Quantity")}
         <input type="number" min="0" step=".001" {...attr("qty")} />
       </label>
       <label>
-        Amount (₹)
+        {word("Amount (₹)")}
         <input type="number" min="0" step=".01" {...attr("amount")} />
       </label>
       <div className="wide">
         <BudgetGate input={{ ...fields, projectId: project }} ctx={ctx} />
       </div>
       <small className="wide">
-        Checks are logged. No order or commitment is posted.
+        {word("Checks are logged. No order or commitment is posted.")}
       </small>
     </section>
   );

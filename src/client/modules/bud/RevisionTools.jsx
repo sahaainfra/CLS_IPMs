@@ -1,3 +1,4 @@
+import {useWords} from "../../platform/LanguagePicker.jsx";
 import { RevisionBanner } from "../../platform/revision/RevisionBanner";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -6,6 +7,7 @@ import { revLabel, openRevision } from "./revisions";
 import { Table, pct } from "./Components";
 import { Revision } from "./Approval";
 export function RevisionTools({ d, ctx, canEdit }) {
+  const word = useWords();
   const [resource, pick] = useState(""),
     [rate, set] = useState(""),
     [only, toggle] = useState(true);
@@ -30,7 +32,7 @@ export function RevisionTools({ d, ctx, canEdit }) {
       </RevisionBanner>
       {parent && (
         <details open={canEdit} className="panel padBox">
-          <summary>Revision summary · {changed.length} WBS changes</summary>
+          <summary>{word("Revision summary ·")} {changed.length} {word("WBS changes")}</summary>
           <p>{d.reason}</p>
           <p>
             {money(parent.amountPaise)} → {money(d.amountPaise)} ·{" "}
@@ -41,18 +43,17 @@ export function RevisionTools({ d, ctx, canEdit }) {
             )
           </p>
           <p>
-            Margin {pct(parent.pct)} → {pct(d.margin.marginPct)} ·{" "}
-            {d.margin.word} · Contingency {money(d.margin.contingency)}
+            {word("Margin")} {pct(parent.pct)} → {pct(d.margin.marginPct)} ·{" "}
+            {d.margin.word} {word("· Contingency")} {money(d.margin.contingency)}
           </p>
           <p>
             {d.readiness.length
               ? "Review outstanding checks"
               : "✓ Phasing adds up"}{" "}
-            · {d.owner} → Project Control Manager → Project Manager → Finance →
-            Project Director {d.amountPaise >= 50000000000 && "→ Director"}
+            · {d.owner} {word("→ Project Control Manager → Project Manager → Finance → Project Director")} {d.amountPaise >= 50000000000 && "→ Director"}
           </p>
           <button aria-pressed={only} onClick={() => toggle(!only)}>
-            Changed only
+            {word("Changed only")}
           </button>
           <Table
             heads={["WBS", revLabel(parent), revLabel(d), "Difference"]}
@@ -67,7 +68,7 @@ export function RevisionTools({ d, ctx, canEdit }) {
       )}
       {canEdit && parent && (
         <details className="panel padBox">
-          <summary>Change a rate</summary>
+          <summary>{word("Change a rate")}</summary>
           <form
             className="fields"
             onSubmit={(e) => {
@@ -82,13 +83,13 @@ export function RevisionTools({ d, ctx, canEdit }) {
             }}
           >
             <label>
-              Resource
+              {word("Resource")}
               <select
                 required
                 value={resource}
                 onChange={(e) => pick(e.target.value)}
               >
-                <option value="">Choose resource</option>
+                <option value="">{word("Choose resource")}</option>
                 {[...new Set(d.margin.lines.map((l) => l.resource))].map(
                   (k) => (
                     <option key={String(k)}>{String(k)}</option>
@@ -97,7 +98,7 @@ export function RevisionTools({ d, ctx, canEdit }) {
               </select>
             </label>
             <label>
-              New rate (₹)
+              {word("New rate (₹)")}
               <input
                 type="number"
                 min=".01"
@@ -108,11 +109,11 @@ export function RevisionTools({ d, ctx, canEdit }) {
               />
             </label>
             <label>
-              Applies from
+              {word("Applies from")}
               <input name="from" required type="date" />
             </label>
             <label>
-              Reason
+              {word("Reason")}
               <input name="reason" required defaultValue={d.reason} />
             </label>
             {lines.map((l) => (
@@ -122,7 +123,7 @@ export function RevisionTools({ d, ctx, canEdit }) {
                 {money(Math.round((l.quantity_milli * +rate) / 10))}
               </p>
             ))}
-            <button>Update {lines.length} lines</button>
+            <button>{word("Update")} {lines.length} {word("lines")}</button>
           </form>
         </details>
       )}

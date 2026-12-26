@@ -1,8 +1,11 @@
-import { budgetLabels } from "../../../shared/i18n/locales/te/bud";
-import { words } from "../updates/labels";
+import { say } from "../../../shared/words/say.js";
 import "./budget.css";
-export const translate = (lang) => (key) =>
-  lang === "te" ? budgetLabels[key] || words(lang)(key) : key;
+const keys = {
+  Open: "Open|button",
+  Loading: "Loading|page",
+  Balance: "Balance|remaining",
+};
+export const translate = (lang) => (key) => say(lang, keys[key] ?? key);
 export function Pending({ error, retry, t }) {
   return error ? (
     <div className="panel padBox" role="alert">

@@ -1,3 +1,4 @@
+import {useWords} from "../../platform/LanguagePicker.jsx";
 import { ApprovalProtocol } from "../../platform/workflow/ApprovalProtocol";
 import { openRevision, revisionAction } from "./revisions";
 import { useState } from "react";
@@ -10,17 +11,18 @@ import { currency as money } from "./home/homeConfig";
 import { Pending } from "./common";
 import { todayIST } from "../../../shared/today.js";
 export function Reasons({ project, value = "" }) {
+  const word = useWords();
   const r = useServerData(true, "bud/reasons", project);
   return (
     <label>
-      Reason code
+      {word("Reason code")}
       <select
         key={r.data ? value : "loading"}
         name="reasonType"
         defaultValue={value}
         required
       >
-        <option value="">Choose reason</option>
+        <option value="">{word("Choose reason")}</option>
         {r.data?.rows.map((x) => (
           <option key={x.code} value={x.code}>
             {x.name}
@@ -31,13 +33,14 @@ export function Reasons({ project, value = "" }) {
   );
 }
 export function Revision({ d, ctx }) {
+  const word = useWords();
   const open = openRevision(d.versions);
   if (d.state !== "APPROVED") return null;
   const [type, wbs, item] = (ctx.route.q || "").split("~");
   if (!d.rights["budget.amend"] || (open && wbs))
     return wbs ? (
       <section className="panel padBox stack">
-        <h2>Revise budget</h2>
+        <h2>{word("Revise budget")}</h2>
         <Reasons project={d.projectId} value={type} />
         <p>
           {wbs} · {item}
@@ -57,7 +60,7 @@ export function Revision({ d, ctx }) {
     d.state === "APPROVED" &&
     d.rights["budget.amend"] && (
       <details open={!!wbs} className="panel padBox">
-        <summary>Revise budget</summary>
+        <summary>{word("Revise budget")}</summary>
         <form
           className="fields"
           onSubmit={(e) => {
@@ -77,7 +80,7 @@ export function Revision({ d, ctx }) {
         >
           <Reasons project={d.projectId} value={type} />
           <label>
-            Reason
+            {word("Reason")}
             <input
               name="reason"
               defaultValue={[item, wbs].filter(Boolean).join(" · ")}
@@ -85,23 +88,24 @@ export function Revision({ d, ctx }) {
             />
           </label>
           <label>
-            Expected change (₹, optional)
+            {word("Expected change (₹, optional)")}
             <input type="number" step=".01" name="expected" />
           </label>
           <p className="wide">
-            Attach supporting evidence to the new draft before submitting.
+            {word("Attach supporting evidence to the new draft before submitting.")}
           </p>
-          <button>Create revision</button>
+          <button>{word("Create revision")}</button>
         </form>
       </details>
     )
   );
 }
 export function Effect({ data }) {
+  const word = useWords();
   return (
     <section className="panel padBox">
-      <h2>Effect preview</h2>
-      {!data.delta && <p>Budget total unchanged · margin unchanged</p>}
+      <h2>{word("Effect preview")}</h2>
+      {!data.delta && <p>{word("Budget total unchanged · margin unchanged")}</p>}
       <Facts
         values={{
           "Budget before": data.before,
@@ -127,6 +131,7 @@ export function Effect({ data }) {
   );
 }
 export function Comparison({ ctx, docs }) {
+  const word = useWords();
   const latest =
     docs.find((v) => v.id === ctx.route.id) || docs.find((v) => v.parentId);
   const [a, setA] = useState(
@@ -151,10 +156,10 @@ export function Comparison({ ctx, docs }) {
       <label>
         {label}
         <select value={value} onChange={(e) => change(e.target.value)}>
-          <option value="">Choose version</option>
+          <option value="">{word("Choose version")}</option>
           {docs.map((d) => (
             <option key={d.id} value={d.id}>
-              {d.reference} Rev {d.revision}
+              {d.reference} {word("Rev")} {d.revision}
             </option>
           ))}
         </select>
@@ -210,7 +215,7 @@ export function Comparison({ ctx, docs }) {
         <div className="chips">
           {b && docs.some((v) => v.revision === 0 && v.id !== b) && (
             <button onClick={() => setA(docs.find((v) => v.revision === 0).id)}>
-              Against Rev 0
+              {word("Against Rev 0")}
             </button>
           )}
           {["wbs", "line", "resource"].map((k) => (
@@ -219,7 +224,7 @@ export function Comparison({ ctx, docs }) {
             </button>
           ))}
           <button aria-pressed={only} onClick={() => toggle(!only)}>
-            Changed only
+            {word("Changed only")}
           </button>
         </div>
       </div>
@@ -229,7 +234,7 @@ export function Comparison({ ctx, docs }) {
             <h2>
               {data.from} → {data.to}
             </h2>
-            <strong>Difference · {money(data.difference)}</strong>
+            <strong>{word("Difference ·")} {money(data.difference)}</strong>
           </div>
           <Table
             heads={["Group", "Before", "After", "Difference", "%", "Reason"]}
@@ -243,11 +248,11 @@ export function Comparison({ ctx, docs }) {
             ])}
           />
           {docs[0]?.rights["budget.export"] && (
-            <button onClick={download}>Download CSV</button>
+            <button onClick={download}>{word("Download CSV")}</button>
           )}
         </>
       ) : !a || !b || a === b ? (
-        <p>Choose two different versions</p>
+        <p>{word("Choose two different versions")}</p>
       ) : (
         <Pending error={result.error} retry={ctx.retry} t={ctx.t} />
       )}
@@ -255,6 +260,7 @@ export function Comparison({ ctx, docs }) {
   );
 }
 export function Approval({ d, ctx }) {
+  const word = useWords();
   const p = d.protocol;
   const before = d.versions?.find((x) => x.id === d.parentId);
   const compare = useServerData(
@@ -271,7 +277,7 @@ export function Approval({ d, ctx }) {
       </h2>
       {waiting && (
         <p>
-          Waiting for {waiting.names.join(", ")} ({waiting.step}) since{" "}
+          {word("Waiting for")} {waiting.names.join(", ")} ({waiting.step}{word(") since")}{" "}
           {todayIST(waiting.since)}.{" "}
           {before && before.reference + " remains in force."}
         </p>
@@ -310,7 +316,7 @@ export function Approval({ d, ctx }) {
         <button
           onClick={() => ctx.go("/bud/budget", "All", d.parentId, d.projectId)}
         >
-          View full budget
+          {word("View full budget")}
         </button>
       )}
     </section>
@@ -318,6 +324,7 @@ export function Approval({ d, ctx }) {
 }
 
 export function Protocol({ d, ctx }) {
+  const word = useWords();
   const docType = d.margin
     ? "BUD_BUDGET"
     : d.kind === "DRAWDOWN"
@@ -335,7 +342,7 @@ export function Protocol({ d, ctx }) {
       onChange={ctx.retry}
     />
   ) : (
-    <p>Approval begins after submission.</p>
+    <p>{word("Approval begins after submission.")}</p>
   );
 }
 

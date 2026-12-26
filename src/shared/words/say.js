@@ -1,3 +1,4 @@
+import bud from "./text/bud.json" with { type: "json" };
 import est from "./text/est.json" with { type: "json" };
 import mdm from "./text/mdm.json" with { type: "json" };
 import pay from "./text/pay.json" with { type: "json" };
@@ -19,8 +20,9 @@ export const languages = ["en", "te", "hi"];
 /** @typedef {string|{one:string,other:string}} Phrase */
 /** @type {Map<string, {term?: string, en: Phrase, te?: Phrase, hi?: Phrase, state: string}>} */
 export const texts = new Map(
-  Object.entries({
+  Object.entries(/** @type {Record<string, {term?: string, en: Phrase, te?: Phrase, hi?: Phrase, state: string}>} */ ({
     ...common,
+    ...bud,
     ...est,
     ...mdm,
     ...pay,
@@ -34,7 +36,7 @@ export const texts = new Map(
     ...workflow,
     ...calendar,
     ...ctr,
-  }),
+  })),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));
 const plurals = new Map(languages.map((l) => [l, new Intl.PluralRules(l)]));
