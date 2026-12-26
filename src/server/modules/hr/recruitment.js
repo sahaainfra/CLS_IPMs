@@ -4,7 +4,7 @@ import { validProject } from "../../../shared/numbering.js";
 import { transaction } from "../../platform/db/index.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
-import { guard, scope, paginate, view } from "./staff.js";
+import { guard, scope, view } from "./staff.js";
 import { date, parseQuery } from "./validators.js";
 import { recordChange, stamp } from "./repository.js";
 
@@ -20,60 +20,77 @@ export function readRecruitment(deps, actor, action, query, id) {
     .filter((p) => can(actor, recruit, { projectId: p.code }))
     .map((p) => p.code);
   const offer = action.startsWith("offer");
-  const choices = [],
-    rows = [];
-  for (const { code, name } of projects) {
-    const args = [company, code];
-    if (editable.includes(code)) {
-      const sql = offer
-        ? `SELECT c.id,c.name,c.designation FROM hr_candidates c WHERE c.company_id=? AND c.project_id=? AND c.deleted_at IS NULL AND c.stage!='Declined' AND NOT EXISTS (SELECT 1 FROM hr_offers o WHERE o.candidate_id=c.id) ORDER BY c.name`
-        : "SELECT code AS id,title AS name FROM hr_work WHERE company_id=? AND project_id=? AND deleted_at IS NULL AND kind='hiring' ORDER BY title";
-      choices.push(
-        ...db
-          .prepare(sql)
-          .all(...args)
-          .map((r) => ({ ...r, project: code })),
-      );
-    }
-    const sql = offer
-      ? `SELECT o.id,o.version,c.id AS candidateId,c.name,c.designation,o.annual_pay_paise AS payPaise,o.joining_on AS joining,
- w.id AS instanceId,coalesce(w.status,'DRAFT') AS stage FROM hr_offers o
- JOIN hr_candidates c ON c.id=o.candidate_id AND c.deleted_at IS NULL
- LEFT JOIN wf_instances w ON w.company_id=o.company_id AND w.doc_type='HR_OFFER' AND w.doc_id=o.id AND w.deleted_at IS NULL
- WHERE o.company_id=? AND o.project_id=? AND o.deleted_at IS NULL ORDER BY o.created_at,o.id`
-      : `SELECT c.id,c.version,c.name,c.designation,c.stage,c.experience_milli AS experienceMilli,r.code AS requisition,o.id AS offerId,w.id AS instanceId
- FROM hr_candidates c LEFT JOIN hr_work r ON r.id=c.requisition_id
- LEFT JOIN hr_offers o ON o.candidate_id=c.id AND o.deleted_at IS NULL
- LEFT JOIN wf_instances w ON w.company_id=c.company_id AND w.doc_type='HR_OFFER' AND w.doc_id=o.id AND w.deleted_at IS NULL
- WHERE c.company_id=? AND c.project_id=? AND c.deleted_at IS NULL ORDER BY c.created_at,c.id`;
-    for (const r of db.prepare(sql).all(...args)) {
-      if (offer && !can(actor,"pay.salary.view",{projectId:code})) delete r.payPaise;
-      rows.push({
-        ...r,
-        project: code,
-        projectName: name,
-        canEdit: editable.includes(code) && !r.instanceId,
-      });
-    }
-  }
+  const choices = db
+    .prepare(
+      offer
+        ? `SELECT c.id,c.name,c.designation,c.project_id AS project
+           FROM hr_candidates c WHERE c.company_id=? AND c.project_id IN (SELECT value FROM json_each(?))
+           AND c.deleted_at IS NULL AND c.stage!='Declined'
+           AND NOT EXISTS (SELECT 1 FROM hr_offers o WHERE o.candidate_id=c.id)
+           ORDER BY c.project_id,c.name,c.id`
+        : `SELECT code AS id,title AS name,project_id AS project FROM hr_work
+           WHERE company_id=? AND project_id IN (SELECT value FROM json_each(?))
+           AND deleted_at IS NULL AND kind='hiring' ORDER BY project_id,title,code`,
+    )
+    .all(company, JSON.stringify(editable));
   const common = { projects, editable, choices, stages };
+  const source = offer
+    ? `SELECT o.id,o.version,c.id AS candidateId,c.name,c.designation,
+       o.annual_pay_paise AS payPaise,o.joining_on AS joining,w.id AS instanceId,
+       coalesce(w.status,'DRAFT') AS stage,o.created_at AS created,o.project_id AS project
+       FROM hr_offers o JOIN hr_candidates c ON c.id=o.candidate_id AND c.company_id=o.company_id
+       AND c.project_id=o.project_id AND c.deleted_at IS NULL
+       LEFT JOIN wf_instances w ON w.company_id=o.company_id AND w.doc_type='HR_OFFER' AND w.doc_id=o.id AND w.deleted_at IS NULL
+       WHERE o.company_id=? AND o.deleted_at IS NULL`
+    : `SELECT c.id,c.version,c.name,c.designation,c.stage,c.experience_milli AS experienceMilli,
+       r.code AS requisition,o.id AS offerId,w.id AS instanceId,c.created_at AS created,c.project_id AS project
+       FROM hr_candidates c LEFT JOIN hr_work r ON r.id=c.requisition_id AND r.company_id=c.company_id AND r.project_id=c.project_id
+       LEFT JOIN hr_offers o ON o.candidate_id=c.id AND o.company_id=c.company_id AND o.project_id=c.project_id AND o.deleted_at IS NULL
+       LEFT JOIN wf_instances w ON w.company_id=c.company_id AND w.doc_type='HR_OFFER' AND w.doc_id=o.id AND w.deleted_at IS NULL
+       WHERE c.company_id=? AND c.deleted_at IS NULL`;
+  const args = [
+    company,
+    JSON.stringify(Object.fromEntries(projects.map((p) => [p.code, p.name]))),
+  ];
+  let from = ` FROM (${source}) x JOIN json_each(?) p ON p.key=x.project`;
   if (id) {
     check(valid(id));
-    const item = id === "first" ? rows[0] : rows.find((r) => r.id === id);
-    check(item || id === "first", 404, "Record not found");
-    return { data: { ...common, item: item ?? null } };
+    if (id !== "first") {
+      from += " WHERE x.id=?";
+      args.push(id);
+    }
+  } else if (params.q) {
+    from += ` WHERE instr(lower(concat_ws(' ',x.name,x.designation,p.value,x.stage${offer ? "" : ",x.requisition"})),?)>0`;
+    args.push(params.q);
   }
-  if (params.sort) rows.sort((a, b) => a.name.localeCompare(b.name));
-  return paginate(
-    rows.filter((r) =>
-      [r.name, r.designation, r.projectName, r.stage, r.requisition]
-        .join(" ")
-        .toLowerCase()
-        .includes(params.q),
-    ),
-    params,
-    common,
-  );
+  const { size } = params;
+  const total = id
+    ? 1
+    : db.prepare("SELECT count(*) AS n" + from).get(...args).n;
+  const page = Math.min(params.page, Math.max(1, Math.ceil(total / size)));
+  const sort = !id && params.sort ? "x.name COLLATE NOCASE," : "";
+  const rows = db
+    .prepare(
+      "SELECT x.*, p.value AS projectName" +
+        from +
+        " ORDER BY " +
+        sort +
+        "x.project,x.created,x.id LIMIT ? OFFSET ?",
+    )
+    .all(...args, id ? 1 : size, (page - 1) * size)
+    .map(({ created, ...r }) => {
+      if (offer && !can(actor, "pay.salary.view", { projectId: r.project }))
+        delete r.payPaise;
+      return { ...r, canEdit: editable.includes(r.project) && !r.instanceId };
+    });
+  if (id) {
+    check(rows.length || id === "first", 404, "Record not found");
+    return { data: { ...common, item: rows[0] ?? null } };
+  }
+  return {
+    data: { ...common, rows, total, page, size },
+    page: { page, size, total },
+  };
 }
 
 function validate(action, b, key) {

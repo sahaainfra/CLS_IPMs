@@ -286,6 +286,27 @@ test("requisition register, draft edits, approval replay and manager decision", 
   assert.ok(verifyAudit(db, "CLS"));
 });
 
+test("recruitment pages are bounded in SQLite across permitted projects", async (t) => {
+  const pay = await login("swathi.g");
+  const prepare = t.mock.method(db, "prepare");
+  for (const path of ["hr/candidates", "hr/offers"]) {
+    const all = await pay(path + "?sort=name");
+    assert.ok(all.total > 1);
+    prepare.mock.resetCalls();
+    const last = await pay(path + "?sort=name&size=1&page=999");
+    assert.equal(last.page, all.total);
+    assert.deepEqual(last.rows, all.rows.slice(-1));
+    const reads = prepare.mock.calls
+      .map(({ arguments: [sql] }) => sql)
+      .filter(sql => /FROM hr_(candidates|offers) [co]\s/i.test(sql) && /instanceId/i.test(sql) && !/count\(\*\)/i.test(sql));
+    assert.equal(reads.length, 1);
+    assert.match(reads[0], /LIMIT .*OFFSET /i);
+    const match = await pay(path + "?q=" + encodeURIComponent(last.rows[0].name.toUpperCase()));
+    assert.ok(match.rows.some(r => r.id === last.rows[0].id));
+    assert.equal((await pay(path + "?q=%25_")).total, 0);
+  }
+});
+
 test("recruitment scope, offer money, retries, edits and two independent reviewers", async () => {
   const pay = await login("swathi.g"),
     hr = await login("suresh.k"),
