@@ -110,6 +110,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       numberingFeature,
       { flag: "ff.core.setup" },
       { flag: "ff.core.words1" },
+      { flag: "ff.core.words2" },
       homeFeature,
     ]
       .map((r) => r.flag)
