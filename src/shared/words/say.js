@@ -1,3 +1,4 @@
+import setup from "./text/setup.json" with { type: "json" };
 import calendar from "./text/calendar.json" with {type:"json"};
 import ctr from "./text/ctr.json" with {type:"json"};
 import workflow from "./text/workflow.json" with { type: "json" };
@@ -16,6 +17,7 @@ export const languages = ["en", "te", "hi"];
 export const texts = new Map(
   Object.entries({
     ...common,
+    ...setup,
     ...aliases,
     ...core,
     ...ui,

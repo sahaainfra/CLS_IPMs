@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { say,languages,texts } from "../src/shared/words/say.js";
+import { say, languages, texts } from "../src/shared/words/say.js";
 import { homeText } from "../src/client/modules/ui/home/labels.js";
 import { translate } from "../src/client/modules/workflow/labels.js";
 import { words } from "../src/client/modules/files/labels.js";
@@ -10,29 +10,55 @@ import { registrationText } from "../src/shared/i18n/registration.js";
 import { dashboardText } from "../src/shared/i18n/subDashboard.js";
 import { calendarText } from "../src/client/modules/calendar/labels.js";
 import { themeNames } from "../src/shared/themes.js";
-test("workspace uses the status meaning and preserves English names",()=>{
- for(const lang of languages){
-  assert.equal(homeText(lang)("Open"),say(lang,"Open|status"));
-  assert.equal(homeText(lang)("ui.home.chart"),say(lang,"Work by project"));
-  assert.equal(homeText(lang)("My Day"),say(lang,"My Day"));
- }
-});
-test("workflow, files and messages resolve shared labels and values",()=>{
- for(const lang of languages){
-   assert.equal(translate(lang)("limit"),say(lang,"Amount limit"));
-   assert.equal(words(lang)("files"),say(lang,"Files and photos"));
-   assert.equal(chatText(lang)("Covered by"),say(lang,"Covered by"));
-   assert.equal(approvalText(lang)("below ₹1,234"),say(lang,"below {amount}",{amount:"₹1,234"}));
-   assert.match(approvalText(lang)("Ramesh P on leave: with Ravi S as cover"),/Ramesh P.*Ravi S/);
- }
-});
-test("calendar, colour themes and subcontract labels in all three languages",()=>{
- for(const lang of languages){
-  for(const [name,label] of [[calendarText,"State holiday lists"],[registrationText,"Hindu undivided family"],[dashboardText,"Rating breakdown"]]){
-   assert.ok(texts.has(label));
-   assert.equal(name(lang)(label),say(lang,label));
-   if(lang!=="en")assert.notEqual(name(lang)(label),label);
+test("workspace uses the status meaning and preserves English names", () => {
+  for (const lang of languages) {
+    assert.equal(homeText(lang)("Open"), say(lang, "Open|status"));
+    assert.equal(homeText(lang)("ui.home.chart"), say(lang, "Work by project"));
+    assert.equal(homeText(lang)("My Day"), say(lang, "My Day"));
   }
-  assert.equal(themeNames.blue[lang],say(lang,"Light blue"));
- }
+});
+test("workflow, files and messages resolve shared labels and values", () => {
+  for (const lang of languages) {
+    assert.equal(translate(lang)("limit"), say(lang, "Amount limit"));
+    assert.equal(words(lang)("files"), say(lang, "Files and photos"));
+    assert.equal(chatText(lang)("Covered by"), say(lang, "Covered by"));
+    assert.equal(
+      approvalText(lang)("below ₹1,234"),
+      say(lang, "below {amount}", { amount: "₹1,234" }),
+    );
+    assert.match(
+      approvalText(lang)("Ramesh P on leave: with Ravi S as cover"),
+      /Ramesh P.*Ravi S/,
+    );
+  }
+});
+test("calendar, colour themes and subcontract labels in all three languages", () => {
+  for (const lang of languages) {
+    for (const [name, label] of [
+      [calendarText, "State holiday lists"],
+      [registrationText, "Hindu undivided family"],
+      [dashboardText, "Rating breakdown"],
+    ]) {
+      assert.ok(texts.has(label));
+      assert.equal(name(lang)(label), say(lang, label));
+      if (lang !== "en") assert.notEqual(name(lang)(label), label);
+    }
+    assert.equal(themeNames.blue[lang], say(lang, "Light blue"));
+  }
+});
+import { setupText } from "../src/client/modules/core/home/labels.js";
+import { numberingLabels } from "../src/client/modules/core/numberingLabels.js";
+import { signatureText } from "../src/shared/i18n/locales/te/signatures.js";
+test("setup, numbering and paper verification use the selected language", () => {
+  for (const lang of languages) {
+    assert.equal(setupText(lang)("Open"), say(lang, "Open|button"));
+    assert.equal(
+      signatureText(lang)("My signature"),
+      say(lang, "My signature"),
+    );
+    for (const [id, key] of Object.entries(numberingLabels.en)) {
+      assert.ok(texts.has(key), key);
+      assert.equal(numberingLabels[lang][id], say(lang, key));
+    }
+  }
 });
