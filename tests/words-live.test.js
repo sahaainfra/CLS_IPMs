@@ -33,9 +33,12 @@ test("live overrides an older release, then pull updates only the copied diction
     mkdirSync(join(temp.path, "text"));
     writeFileSync(
       path,
-      JSON.stringify([{ id: "save", te: "Earlier release" }]),
+      JSON.stringify([
+        { id: "save", te: "Earlier release" },
+        { id: "site_clerk" },
+      ]),
     );
-    assert.equal(pullWords(db, "CLS", temp.path), 1);
+    assert.equal(pullWords(db, "CLS", temp.path), 2);
     assert.equal(pullWords(db, "CLS", temp.path), 0);
     assert.equal(JSON.parse(readFileSync(path))[0].te, text);
     assert.ok((await editor("/save")).history[0].pulled_at);
