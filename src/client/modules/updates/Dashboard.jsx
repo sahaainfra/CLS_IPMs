@@ -1,3 +1,4 @@
+import {say} from "../../../shared/words/say.js";
 import { useState, useEffect } from "react";
 import { DownloadButtons } from "../../platform/print/DownloadButtons";
 import { reportDocument } from "../../platform/print/reportDocument";
@@ -80,7 +81,7 @@ export function Turnaround({ lang, project }) {
           <div key={i} className="entry">
             {r.project} · {r.module} · {r.number} · {r.cycle}
             <b>
-              {r.role} · {r.approver || "—"} · {r.minutes} min
+              {r.role} · {r.approver || "—"} · {r.minutes} {t("min")}
             </b>
             <small>
               {r.queries} {t("Questions")} · {r.returns} {t("Returned")}
@@ -114,7 +115,7 @@ export function Overview({ data, config, route, top = false }) {
               {c.late ? t("Late") : Math.max(0,left(c.dept_due))+" "+t("Days left")}
             </summary>
             <div className="stack padBox">
-              <small>{t("Due")} · {c.dept_due} ({Math.max(0,left(c.dept_due))} {t("Days left")}) · MIS {c.final_due}</small>
+              <small>{t("Due")} · {c.dept_due} ({Math.max(0,left(c.dept_due))} {t("Days left")}) · {t("MIS")} {c.final_due}</small>
               {c.outstanding.map(group=><div key={group.projectId}>
                 <b>{group.projectId}</b>
                 {group.lines.map(line=><div key={line}>{t(line)}</div>)}
@@ -143,7 +144,7 @@ export function Overview({ data, config, route, top = false }) {
                 className={r.red ? "warn" : ""}
                 onClick={() => (location.hash = r.link)}
               >
-                {r.title}
+                {say(lang, r.title, r.values)}
               </button>
             ))}
           </div>
@@ -157,7 +158,7 @@ export function Overview({ data, config, route, top = false }) {
     },
   );
   const stamp = new Date(data.asOf).toLocaleString(
-    lang === "te" ? "te-IN" : "en-IN",
+    (lang ?? "en") + "-IN",
     { timeZone: "Asia/Kolkata" },
   );
   const a = s.approvals,
@@ -169,7 +170,7 @@ export function Overview({ data, config, route, top = false }) {
       metric(x.key, x.value) +
         (x.compare ? " · " + x.compare.word + " " + metric(x.key, x.compare.change) : ""),
     ]),
-    ...(s.alerts || []).map((r) => [t("Alerts"), r.title]),
+    ...(s.alerts || []).map((r) => [t("Alerts"), say(lang, r.title, r.values)]),
     ...Object.entries(a || {}).map(([k, n]) => [
       t("Approvals by age") + " · " + k,
       n,
@@ -289,7 +290,7 @@ export function Overview({ data, config, route, top = false }) {
             />
             {r.requisitions.map((x) => (
               <span key={x.number}>
-                {x.number} · {x.age} d
+                {x.number} · {x.age} {t("d")}
               </span>
             ))}
             {r.payroll && (

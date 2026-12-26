@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -80,7 +81,7 @@ everySize(
     await inTelugu(page);
     await open("chart-of-accounts");
     await page.reload();
-    await expect(m.locator("h1")).toHaveText("ఖాతాల పట్టిక");
+    await expect(m.locator("h1")).toHaveText(say("te", "Chart of Accounts"));
     await review(page, w, "telugu", root);
     await page.unroute("**/api/v1/auth/me");
     await projectSession(page, "kiran.j");
@@ -122,7 +123,7 @@ everySize(
     await inTelugu(page);
     await page.goto("/#/admin/master-data/common/payment-terms");
     await page.reload();
-    await expect(m.locator("h1")).toHaveText("చెల్లింపు, సరఫరా షరతులు");
+    await expect(m.locator("h1")).toHaveText(say("te", "Payment and Delivery Terms"));
     await review(page, w, "terms-telugu", root);
     await page.unroute("**/api/v1/auth/me");
     await projectSession(page, "sridhar.v");

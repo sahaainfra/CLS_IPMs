@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -142,7 +143,7 @@ everySize(
     await page.goto("/#/proc/orders?project=LVR-A&id=PO-0415");
     await inTelugu(page);
     await page.reload();
-    await expect(m).toContainText("బడ్జెట్ సవరణ కోసం వేచి ఉంది");
+    await expect(m).toContainText(say("te", "Waiting for a revision"));
     await review(page, w, "", root);
     await shot("order-te");
     await page.unrouteAll();

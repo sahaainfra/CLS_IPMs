@@ -125,7 +125,7 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
           {tab === "Versions" &&
             data.versions.map((v) => (
               <p key={v.revision}>
-                v{v.revision} · {v.count} {t("Items")}{" "}
+                {t("v")}{v.revision} · {v.count} {t("Items")}{" "}
                 {v.selling != null && money(v.selling)}
               </p>
             ))}

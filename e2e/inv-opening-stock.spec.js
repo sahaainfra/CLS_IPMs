@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { readFile, writeFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
@@ -119,7 +120,7 @@ everySize("Stock before the ERP", async (page, w) => {
     await inTelugu(page);
     await page.goto(path);
     await page.reload();
-    await expect(m.locator("h1")).toHaveText("ERPకి ముందు ఉన్న స్టాక్");
+    await expect(m.locator("h1")).toHaveText(say("te", "Stock before the ERP"));
     await review(page, w, "", root);
     await shot("opening-stock-te");
     await page.unroute("**/api/v1/auth/me");

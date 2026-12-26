@@ -225,7 +225,7 @@ export function Grid({ navigation, row, t, go, route, reload }) {
               <input
                 type="search"
                 aria-label={t("Search")}
-                placeholder="WBS"
+                placeholder={t("WBS")}
                 value={search}
                 onChange={(e) => find(e.target.value)}
               />
@@ -267,7 +267,7 @@ export function Grid({ navigation, row, t, go, route, reload }) {
               <table data-no-cards="" aria-label={s.title}>
                 <thead>
                   <tr>
-                    {!phone && <th>WBS</th>}
+                    {!phone && <th>{t("WBS")}</th>}
                     <th>{t("Items")}</th>
                     <th>
                       {t("Quantity")} × {t("Rates")}

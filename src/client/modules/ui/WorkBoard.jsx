@@ -889,7 +889,7 @@ export function WorkBoard({
                 )?.availableHours;
               return list(
                 <span className={planned > available ? "overload" : ""}>
-                  {name} · {number(planned)} / {number(available)} h{" "}
+                  {name} · {number(planned)} / {number(available)} {t("h")}{" "}
                   {available ? percent(planned, available) + "%" : ""}
                 </span>,
                 set,

@@ -143,7 +143,7 @@ function Trends({ g, actor }) {
   return (
     <div className="stack">
       <Report
-        title="Weekly PPC"
+        title={t("Weekly PPC")}
         reportKey="plan-ppc"
         project={g.project}
         at={day(weeks[0].week)}

@@ -206,7 +206,7 @@ export function Receipt({ actor, route, go, scope, hasPath, t }) {
           href={"/api/v1/inv/grns/" + data.id + "/print"}
           download
         >
-          {t("Goods receipt note")} PDF
+          {t("Goods receipt note")} {t("PDF")}
         </a>
       </div>
       {(flow || hasPath(approvalsPath)) && (

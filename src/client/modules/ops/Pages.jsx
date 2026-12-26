@@ -377,7 +377,7 @@ function Backups({ data: d, send, t, actor, tabs }) {
       <div className="split">
         <div className="stack">
           <section className="panel stack">
-            <b>{t("Schedules")} · IST</b>
+            <b>{t("Schedules")} · {t("IST")}</b>
             {["monthly", "weekly", "daily"].map((k) => (
               <div className="entry" key={k}>
                 <b>
@@ -513,7 +513,7 @@ function Backups({ data: d, send, t, actor, tabs }) {
                     t(r.failure)
                   ) : (
                     <small>
-                      {r.bytes} B · {r.summary?.fileCount} {t("Files")} ·{" "}
+                      {r.bytes} {t("B")} · {r.summary?.fileCount} {t("Files")} ·{" "}
                       {r.summary?.rows} {t("Rows")}
                     </small>
                   )}

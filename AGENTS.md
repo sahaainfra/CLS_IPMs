@@ -49,3 +49,5 @@ Take sizes only from `src/client/platform/layout.css`. Coarse pointers always ge
 Follow [How to work](docs/erp/CLS_FULLSTACK_RULES.md#how-to-work-for-gpt-63-astra-and-claude-opus-56) and the [standing checks](docs/erp/CLS_FULLSTACK_RULES.md#standing-checks) for every prompt. Record which checks ran and their results in the prompt report.
 
 Every prompt that adds a table adds its line to `ops/projectScope.js`. Later backup work (ERP-341, ERP-444) keeps the project packs and their schedules.
+
+New words: first look in `terms.json`. A new word is added there in three languages with its meaning. A prompt that gives a different Telugu label is followed for its meaning; the wording comes from the list. `npm run erp:words-check` is part of every prompt's checks.

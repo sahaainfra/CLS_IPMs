@@ -1,3 +1,4 @@
+import { LanguageProvider } from "./client/platform/LanguagePicker";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
@@ -29,7 +30,7 @@ function App() {
   }
   function enter(data) {
     setDevice(data);
-    document.documentElement.lang = "en";
+    document.documentElement.lang = data.language;
     history.replaceState(null, "", "#/home");
     showAccount("");
     setActor(data);
@@ -85,6 +86,7 @@ function App() {
   if (actor === undefined) return null;
   if (actor && !account)
     return (
+      <LanguageProvider actor={actor} setActor={setActor}>
       <AppShell
         actor={actor}
         signOut={logout}
@@ -93,6 +95,7 @@ function App() {
           showAccount(screen);
         }}
       />
+      </LanguageProvider>
     );
   return (
     <LoginPage

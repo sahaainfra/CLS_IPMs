@@ -136,7 +136,7 @@ function PlantStock({ plant, t }) {
         {silos.data.rows.map((r) => (
           <div key={r.id}>
             <b>{r.name}</b>
-            <strong>{weight(r.stockMilli)} kg</strong>
+            <strong>{weight(r.stockMilli)} {t("kg")}</strong>
             <small>{r.measuredOn}</small>
           </div>
         ))}

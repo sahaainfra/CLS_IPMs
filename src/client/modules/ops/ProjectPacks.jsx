@@ -130,7 +130,7 @@ function Schedule({ data, time, may, send, busy, t }) {
   return (
     <section className="stack">
       <b>
-        {t("Schedule")} · {time} IST
+        {t("Schedule")} · {time} {t("IST")}
       </b>
       <small>
         {t("monthly")}: {s.monthly ? t("Day") + " " + s.monthly_day : t("Off")}{" "}

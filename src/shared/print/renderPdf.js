@@ -26,7 +26,7 @@ function withRuntime(fn) {
 // fonts: { la, laBold, te, hi } as bytes. Latin has a real bold; Telugu and Hindi get a thin outline.
 export function createFaces(fontkit, fonts) {
   const faces = { la: fontkit.create(fonts.la), laBold: fontkit.create(fonts.laBold), te: fontkit.create(fonts.te), hi: fontkit.create(fonts.hi) };
-  // Fontkit 1.1 stops at a letter that has no place for a mark, as in "ప్రతి".
+  // Fontkit 1.1 stops at a letter that has no place for a mark.
   // The mark then stays where the font puts it, as other text engines do.
   for (const face of Object.values(faces)) {
     const gpos = face._layoutEngine?.engine?.GPOSProcessor,

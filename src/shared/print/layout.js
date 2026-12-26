@@ -109,7 +109,7 @@ export function createLayout({ measure, settings = {} }) {
     const W = landscape ? long : short;
     const H = landscape ? short : long;
     // A second language stands beside the English words of the form.
-    const tr = (s, gap = "  ·  ") => (doc.words?.[s] ? s + gap + doc.words[s] : s);
+    const tr = (s, gap = "  ·  ") => (doc.words?.[s] ? (doc.headingLanguage ? doc.words[s] : s + gap + doc.words[s]) : s);
     const M = settings.margin ?? 15;
     const BW = W - 2 * M;
     const FOOT = 12;

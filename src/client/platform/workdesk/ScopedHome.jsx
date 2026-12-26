@@ -1,3 +1,4 @@
+import { useLanguage } from "../LanguagePicker";
 import { ModuleHome } from "./ModuleHome";
 import { useModuleHome } from "./useModuleHome";
 import { ApiState } from "./ApiState";
@@ -16,6 +17,7 @@ export function ScopedHome({
   // More of the question to the server, such as the chosen store.
   query = null,
 }) {
+  const language = useLanguage();
   const { data, error, offline, retry } = useModuleHome(
     authenticated ? module : null,
     route.project || "all",
@@ -26,7 +28,7 @@ export function ScopedHome({
     return (
       <>
         <h1>{t(homeConfig.titleKey)}</h1>
-        <a href="/">Sign in</a>
+        <a href="/">{t("Sign in")}</a>
       </>
     );
   if (error || offline)
@@ -101,6 +103,14 @@ export function ScopedHome({
     const item = homeConfig.rowToItem(row, t);
     return {
       ...item,
+      date:
+        item.date && language !== "en" && Number.isFinite(Date.parse(row.due))
+          ? new Date(row.due).toLocaleDateString(language + "-IN", {
+              day: "numeric",
+              month: "short",
+              timeZone: "Asia/Kolkata",
+            })
+          : item.date,
       title: (
         <>
           <span className="setupProject muted">{names.get(row.project)}</span>
@@ -132,7 +142,7 @@ export function ScopedHome({
             dateStyle: "medium",
             timeStyle: "short",
           })}{" "}
-          IST
+          {t("IST")}
         </time>
       </small>
       {after?.(data)}

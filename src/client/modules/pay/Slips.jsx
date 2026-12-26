@@ -1,3 +1,4 @@
+import { languageNames } from "../../../shared/words/say.js";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { formatField } from "../../../shared/payPages";
@@ -61,7 +62,7 @@ export default function Slips({ actor, scope }) {
           <select value={lang} onChange={(e) => choose(e.target.value)}>
             {data.languages.map((k) => (
               <option key={k} value={k}>
-                {{ en: "English", hi: "हिन्दी", te: "తెలుగు" }[k]}
+                {languageNames[k]}
               </option>
             ))}
           </select>
@@ -69,7 +70,7 @@ export default function Slips({ actor, scope }) {
       )}
       {error ? (
         <div role="alert">
-          {error.message}
+          {t(error.message)}
           <button onClick={() => refresh(count + 1)}>{t("Try again")}</button>
         </div>
       ) : !data ? (

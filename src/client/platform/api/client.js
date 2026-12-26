@@ -1,3 +1,4 @@
+import { displayError } from "../../../shared/words/serverWording.js";
 const states = {
   403: "forbidden",
   404: "missing",
@@ -46,7 +47,9 @@ export async function api(
   });
   const result = await response.json();
   if (!response.ok)
-    throw Object.assign(Error(result.error?.message || "Request failed"), {
+    throw Object.assign(Error(displayError(result.error, globalThis.document?.documentElement.lang)), {
+      apiMessage: result.error?.message,
+      code: result.error?.code,
       state: states[response.status] || "unavailable",
       status: response.status,
       fields: result.error?.details?.fields ?? {},

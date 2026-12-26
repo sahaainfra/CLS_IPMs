@@ -1,3 +1,4 @@
+import {useWords} from "../../platform/LanguagePicker.jsx";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { usePhone } from "../../platform/workdesk/PageHeader";
 import { BudgetLeft } from "./parts/BudgetLeft";
@@ -41,6 +42,7 @@ function Strip({ m, part = undefined }) {
   );
 }
 function Sale({ d, ctx }) {
+  const word = useWords();
   const m = d.margin,
     [changes, set] = useState({});
   const delta = whatIf(m.lines, changes),
@@ -49,7 +51,7 @@ function Sale({ d, ctx }) {
   return (
     <>
       <section className="panel padBox">
-        <h2>Sale value and GST</h2>
+        <h2>{word("Sale value and GST")}</h2>
         <Facts
           values={{
             "Sale without GST": m.salePaise,
@@ -63,15 +65,14 @@ function Sale({ d, ctx }) {
           }}
         />
         {m.tds > 0 && (
-          <p>GST TDS is credited in the cash ledger · Finance, Step 23</p>
+          <p>{word("GST TDS is credited in the cash ledger · Finance, Step 23")}</p>
         )}
         <p>
-          Budget and margin are without GST we get back. Confirm with tax
-          adviser.
+          {word("Budget and margin are without GST we get back. Confirm with tax adviser.")}
         </p>
       </section>
       <section className="panel padBox">
-        <h2>Margin waterfall</h2>
+        <h2>{word("Margin waterfall")}</h2>
         {Object.entries({
           "Sale with GST": m.withGst,
           "Less GST": m.gst,
@@ -100,7 +101,7 @@ function Sale({ d, ctx }) {
         </strong>
       </section>
       <section>
-        <h2>Margin by billing part</h2>
+        <h2>{word("Margin by billing part")}</h2>
         <div className="budCards">
           {m.parts.map((p) => (
             <article className="panel padBox" key={p.name}>
@@ -119,10 +120,10 @@ function Sale({ d, ctx }) {
             </article>
           ))}
         </div>
-        <p>Site overheads and contingency are shared by direct cost.</p>
+        <p>{word("Site overheads and contingency are shared by direct cost.")}</p>
       </section>
       <section className="panel padBox">
-        <h2>What-if · unsaved</h2>
+        <h2>{word("What-if · unsaved")}</h2>
         <div className="fields">
           {["Steel", "Cement", "Concrete", "Diesel", "Labour"].map((k) => (
             <label key={k}>
@@ -148,7 +149,7 @@ function Sale({ d, ctx }) {
         />
         {ctx.hasPath("/bud/change") && d.rights["change.create"] && (
           <button onClick={() => ctx.change("", delta)}>
-            Raise a budget change
+            {word("Raise a budget change")}
           </button>
         )}
       </section>
@@ -165,15 +166,16 @@ function Bar({ lines }) {
   );
 }
 function Resources({ m }) {
+  const word = useWords();
   return (
     <section className="panel padBox">
-      <h2>Resource split</h2>
+      <h2>{word("Resource split")}</h2>
       <Bar lines={m.lines} />
       {Object.entries(bySplit(m.lines)).map(([k, v]) => (
         <details key={k}>
           <summary>
-            {k} · {money(v)} · {pct(percent(v, m.costPaise))} of budget ·{" "}
-            {pct(percent(v, m.salePaise))} of sale
+            {k} · {money(v)} · {pct(percent(v, m.costPaise))} {word("of budget ·")}{" "}
+            {pct(percent(v, m.salePaise))} {word("of sale")}
           </summary>
           {m.lines
             .filter((l) => resourceGroup(l) === k)
@@ -220,6 +222,7 @@ function sheetRows(text) {
 }
 
 function Editor({ line, d, ctx }) {
+  const word = useWords();
   const [error, fail] = useState("");
   return (
     <form
@@ -254,26 +257,25 @@ function Editor({ line, d, ctx }) {
       </h2>
       {line.sheet ? (
         <label>
-          Paste spreadsheet rows without headers · Resource, unit, quantity,
-          rate (₹), type, WBS code
+          {word("Paste spreadsheet rows without headers · Resource, unit, quantity, rate (₹), type, WBS code")}
           <textarea required name="lines" />
         </label>
       ) : (
         <>
           <label>
-            Resource
+            {word("Resource")}
             <input required name="resource" defaultValue={line.resource} />
           </label>
           <label>
-            Unit
+            {word("Unit")}
             <input required name="unit" defaultValue={line.unit} />
           </label>
           <label>
-            WBS code
+            {word("WBS code")}
             <input name="wbsCode" defaultValue={line.wbs_code} />
           </label>
           <label>
-            Type
+            {word("Type")}
             <select name="category" defaultValue={line.category}>
               {[
                 "MATERIAL",
@@ -292,7 +294,7 @@ function Editor({ line, d, ctx }) {
             </select>
           </label>
           <label>
-            Quantity
+            {word("Quantity")}
             <input
               required
               name="qty"
@@ -303,7 +305,7 @@ function Editor({ line, d, ctx }) {
             />
           </label>
           <label>
-            Rate (₹)
+            {word("Rate (₹)")}
             <input
               required
               name="rate"
@@ -316,15 +318,16 @@ function Editor({ line, d, ctx }) {
         </>
       )}
       <label>
-        Reason
+        {word("Reason")}
         <input required name="reason" />
       </label>
-      <button>Save line</button>
+      <button>{word("Save line")}</button>
       {error}
     </form>
   );
 }
 function LineGate({ l, d, ctx }) {
+  const word = useWords();
   const [expanded, setExpanded] = useState(false);
   const { data, error } = useServerData(
     expanded,
@@ -334,7 +337,7 @@ function LineGate({ l, d, ctx }) {
   );
   return (
     <details onToggle={(e) => setExpanded(e.currentTarget.open)}>
-      <summary>Budget left</summary>
+      <summary>{word("Budget left")}</summary>
       {data && <BudgetLeft data={data} />}
       {error && <p role="alert">{error}</p>}
       {expanded && <TryCheck project={d.projectId} ctx={ctx} initial={l} />}
@@ -342,6 +345,7 @@ function LineGate({ l, d, ctx }) {
   );
 }
 export default function Workbench({ d, ctx }) {
+  const word = useWords();
   const [reason, wbs, item] = (ctx.route.q || "").split("~");
   const request =
     wbs && ["NEW_ITEM", "QUANTITY_CHANGE", "RATE_CHANGE"].includes(reason);
@@ -397,8 +401,7 @@ export default function Workbench({ d, ctx }) {
           </strong>
           {!canEdit && (
             <p>
-              This revision is {d.label}. Only the maker can edit a draft. No
-              line has been added.
+              {word("This revision is")} {d.label}{word(". Only the maker can edit a draft. No line has been added.")}
             </p>
           )}
         </section>
@@ -472,8 +475,8 @@ export default function Workbench({ d, ctx }) {
         <>
           {canEdit && (
             <div className="chips">
-              <button onClick={() => edit({})}>Add line</button>
-              <button onClick={() => edit({ sheet: true })}>Import</button>
+              <button onClick={() => edit({})}>{word("Add line")}</button>
+              <button onClick={() => edit({ sheet: true })}>{word("Import")}</button>
             </div>
           )}
           <Lines
@@ -502,7 +505,7 @@ export default function Workbench({ d, ctx }) {
                     · {pct(v.pct)}
                   </p>
                   <p>
-                    Generated by {v.owner} · Approved by{" "}
+                    {word("Generated by")} {v.owner} {word("· Approved by")}{" "}
                     {v.protocol?.steps
                       .filter((s) => s.state === "APPROVED")
                       .map((s) => s.by)
@@ -524,7 +527,7 @@ export default function Workbench({ d, ctx }) {
       ) : tab === "Views" ? (
         <>
           <label>
-            Group by
+            {word("Group by")}
             <select value={by} onChange={(e) => group(e.target.value)}>
               {[
                 "cost_code",
@@ -540,7 +543,7 @@ export default function Workbench({ d, ctx }) {
             </select>
           </label>
           {by === "cost_code" && (
-            <span>Default code, full chart in Step 14</span>
+            <span>{word("Default code, full chart in Step 14")}</span>
           )}
           <Table
             heads={["Group", "Cost"]}
@@ -606,7 +609,7 @@ export default function Workbench({ d, ctx }) {
                 ?.filter((x) => x.code === node)
                 .map((x, i) => (
                   <p key={i}>
-                    BOQ · {x.title} · {x.quantity / 1000} {x.unit} ×{" "}
+                    {word("BOQ ·")} {x.title} · {x.quantity / 1000} {x.unit} ×{" "}
                     {money(x.rate)}
                   </p>
                 ))}
@@ -620,7 +623,7 @@ export default function Workbench({ d, ctx }) {
                     {money(l.amount_paise)}
                   </p>
                   {d.revision > 0 && !l.generated_paise && (
-                    <b>New in Rev {d.revision}</b>
+                    <b>{word("New in Rev")} {d.revision}</b>
                   )}
                   {d.rights["check.use"] && l.wbs_code && (
                     <LineGate {...{ l, d, ctx }} />
@@ -632,7 +635,7 @@ export default function Workbench({ d, ctx }) {
                     </p>
                   )}
                   {canEdit && (
-                    <button onClick={() => edit(l)}>Edit line</button>
+                    <button onClick={() => edit(l)}>{word("Edit line")}</button>
                   )}
                 </article>
               ))}
@@ -645,7 +648,7 @@ export default function Workbench({ d, ctx }) {
                 <button
                   onClick={() => ctx.go("/proj/wbs", "All", "", d.projectId)}
                 >
-                  Open in Projects
+                  {word("Open in Projects")}
                 </button>
               )}
             </aside>

@@ -227,7 +227,7 @@ export default function Builder({ actor, record, go }) {
     <>
       <div className="heading">
         <b>
-          {d.code} · v{d.revision} · {t(d.state)}
+          {d.code} · {t("v")}{d.revision} · {t(d.state)}
           {d.template && " · " + d.template}
         </b>
         <button onClick={() => window.print()}>{t("Print")}</button>
@@ -387,7 +387,7 @@ export default function Builder({ actor, record, go }) {
                 dateStyle: "medium",
                 timeStyle: "short",
               })}{" "}
-              IST
+              {t("IST")}
             </small>
           </section>
           <section className="panel padBox stack">
@@ -413,15 +413,15 @@ export default function Builder({ actor, record, go }) {
             <strong className="priceNote">
               {t("Unit rate")} / {d.unitName} · {rupees(d.unit)}
             </strong>
-            {d.gross != null && <b>GST · {rupees(d.gross)}</b>}
+            {d.gross != null && <b>{t("GST")} · {rupees(d.gross)}</b>}
             {d.difference != null && (
               <span>
-                SOR · {rupees(d.indexed)} · {d.difference}%{" "}
+                {t("SOR")} · {rupees(d.indexed)} · {d.difference}%{" "}
                 {Math.abs(d.difference) > 15 && t("Check")}
               </span>
             )}
             <small>
-              {t("Profile")} v{d.profileVersion || "—"} · {d.gstTreatment}
+              {t("Profile")} {t("v")}{d.profileVersion || "—"} · {t(d.gstTreatment)}
             </small>
             {dirty && (
               <p role="status">{t("Recalculate to refresh amounts")}</p>

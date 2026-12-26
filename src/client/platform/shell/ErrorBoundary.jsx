@@ -1,3 +1,4 @@
+import { say } from "../../../shared/words/say.js";
 import { Component } from "react";
 
 const reloaded = "cls:page-reload";
@@ -39,8 +40,8 @@ export class ErrorBoundary extends Component {
     if (!error) return this.props.children;
     return (
       <div className="panel padBox pageError" role="alert">
-        <b>This page could not open.</b>
-        <p lang="te">ఈ పేజీ తెరుచుకోలేదు.</p>
+        <b>{say("en","This page could not open.")}</b>
+        <p lang="te">{say("te","This page could not open.")}</p>
         <div className="chips">
           <button
             className="primary"
@@ -51,7 +52,7 @@ export class ErrorBoundary extends Component {
                 : this.setState({ error: null })
             }
           >
-            Try again · <span lang="te">మళ్లీ ప్రయత్నించండి</span>
+            {say("en","Try again")} · <span lang="te">{say("te","Try again")}</span>
           </button>
           <button
             onClick={() => {
@@ -60,7 +61,7 @@ export class ErrorBoundary extends Component {
               location.reload();
             }}
           >
-            Home · <span lang="te">హోమ్</span>
+            {say("en","Home")} · <span lang="te">{say("te","Home")}</span>
           </button>
         </div>
       </div>

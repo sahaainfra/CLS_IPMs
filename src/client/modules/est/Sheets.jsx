@@ -101,10 +101,10 @@ function EditLine({ line, t, bbs, close, done }) {
               -10000,
             )}
             <p>
-              {t("Cut length")} · {num(preview.cutMm)} mm
+              {t("Cut length")} · {num(preview.cutMm)} {t("mm")}
               <br />
-              {t("Total length")} · {num(preview.totalMm / 1000)} m<br />
-              {t("Weight")} · {num(preview.grams / 1000)} kg
+              {t("Total length")} · {num(preview.totalMm / 1000)} {t("m")}<br />
+              {t("Weight")} · {num(preview.grams / 1000)} {t("kg")}
             </p>
           </>
         ) : (
@@ -322,7 +322,7 @@ export function Sheets({ data, actor, route, t, go, scope, reload }) {
                 />
               </label>
               <label>
-                WBS
+                {t("WBS")}
                 <select name="wbsId" defaultValue={r?.wbs_id}>
                   {data.wbs
                     .filter((w) => !r || r.project_id === w.project_id)
@@ -369,14 +369,14 @@ export function Sheets({ data, actor, route, t, go, scope, reload }) {
                 {bbs ? (
                   <>
                     <b>
-                      {l.mark} · Ø{l.diameter} mm · {t(l.shape)}
+                      {l.mark} · Ø{l.diameter} {t("mm")} · {t(l.shape)}
                     </b>
                     <span>
                       {t("Numbers")} {num(l.count)} · {t("Cut length")}{" "}
-                      {num(l.cutMm)} mm
+                      {num(l.cutMm)} {t("mm")}
                     </span>
                     <b>
-                      {num(l.totalMm / 1000)} m · {num(l.grams / 1000)} kg
+                      {num(l.totalMm / 1000)} {t("m")} · {num(l.grams / 1000)} {t("kg")}
                     </b>
                   </>
                 ) : (

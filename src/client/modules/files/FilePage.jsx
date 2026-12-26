@@ -26,6 +26,7 @@ export function FilePage({
   return (
     <main className="revPage proofPage">
       <PageHeader
+        t={t}
         title={t("files")}
         status={project + (revision ? " · Rev " + revision.revNo : "")}
         back={back || (() => go("/work"))}

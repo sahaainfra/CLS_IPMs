@@ -15,7 +15,7 @@ import {
   Delete,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { words, languages } from "../strings";
+import { loginText, languages } from "../strings";
 import "./login.css";
 
 const screens = [
@@ -141,9 +141,9 @@ export default function LoginPage({
   initialNotice,
 }) {
   const [lang, language] = useState(
-    () => sessionStorage.getItem("cls:loginLang") || "en",
+    () => sessionStorage.getItem("cls:loginLang") || localStorage.getItem("cls:loginLang") || "en",
   );
-  const t = (name) => words[name][Object.keys(languages).indexOf(lang)];
+  const t = loginText(lang);
   const [step, setStep] = useState(route);
   const [values, setValues] = useState(
     /** @type {Record<string,string>} */ ({}),
@@ -369,8 +369,10 @@ export default function LoginPage({
         if (saved && codes.length) await onSuccess();
         return;
       }
+      const selected = localStorage.getItem("cls:loginLang") ? {language:lang} : {};
       const data = login
         ? await request("auth/login", {
+            ...selected,
             user: values.user,
             password: values.pass,
             remember,
@@ -380,9 +382,11 @@ export default function LoginPage({
           })
         : pin
           ? await request(setting ? "auth/pin/set" : "auth/pin/verify", {
+              ...selected,
               pin: values.pin,
             })
           : await request("auth/otp/verify", {
+              ...selected,
               challenge,
               remember,
               code:
@@ -716,7 +720,7 @@ export default function LoginPage({
                 key={code}
                 lang={code}
                 aria-pressed={lang === code}
-                onClick={() => language(code)}
+                onClick={() => {localStorage.setItem("cls:loginLang", code);language(code)}}
               >
                 {label}
               </button>

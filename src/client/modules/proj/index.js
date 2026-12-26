@@ -22,6 +22,7 @@ for (const [path, label, , permission, key] of ledgers)
     label,
     permission,
     te: projectText("te")(label),
+    hi: projectText("hi")(label),
     Page: Money,
   });
 projPages.push({
@@ -29,7 +30,8 @@ projPages.push({
   kind: "report",
   path: "/proj/reports",
   label: "Project reports",
-  te: "ప్రాజెక్టు నివేదికలు",
+  te: projectText("te")("Project reports"),
+  hi: projectText("hi")("Project reports"),
   icon: "erp.group.projects",
   permission: "proj.project.view",
   flag: "ff.proj.p1001",

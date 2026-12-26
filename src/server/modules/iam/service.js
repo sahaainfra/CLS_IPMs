@@ -1,3 +1,4 @@
+import { chooseLanguage, preference } from "../core/words.js";
 import { passwordCheck } from "./loginLimits.js";
 import {directoryPage,requiresMfa} from "./directory.js";
 import { accountPage, roleRows, saveProfile, scope } from "./account.js";
@@ -40,6 +41,7 @@ const iso = (n) => new Date(n).toISOString();
 export function service({ db, config, key, clock = Date.now, deliver }) {
   const sessionActor = (actor) => ({
     ...actor,
+    ...preference({db,config},actor),
     company: db
       .prepare("SELECT name FROM core_companies WHERE id=?")
       .get(actor.companyId)?.name,
@@ -50,6 +52,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
     codeSeries: codeOptions(db, config, actor),
     revisionDemo: !!config.demo && actor.companyId === "CLS",
     flags: [
+      "ff.core.words1",
       "ff.workflow.protocol",
       "ff.core.revisions",
       "ff.core.files",
@@ -120,6 +123,15 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
     )
       return fail(403, "Access denied");
     if (!validate(action, body)) return fail(422, "Check the supplied fields");
+    if (action === "language") {
+      const owner = req.get("X-Upload-Owner");
+      if (owner && owner !== encodeURIComponent(JSON.stringify([req.actor.companyId, req.actor.userId])))
+        return fail(403, "Wrong session");
+      if (Object.keys(body).some((key) => key !== "language") || Object.keys(req.query).length)
+        return fail(403, "Change only your own language");
+      chooseLanguage({db,config},req.actor,body.language,iso(clock()));
+      return { data: preference({db,config},req.actor) };
+    }
     if (action === "me")
       return {
         data: {
@@ -362,6 +374,8 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       if (trusted) res.cookie("cls_binding", binding, { ...opts, maxAge: ttl });
       else if (cookie(req, "cls_binding")) res.clearCookie("cls_binding", opts);
       res.cookie("cls_session", raw, { ...opts, maxAge: ttl });
+      if (body.language !== undefined)
+        chooseLanguage({db,config}, {companyId:user.company_id,userId:user.id},body.language,iso(clock()),true);
       event("session", { trusted });
       return { data: sessionActor(identity(db, user)) };
     }
@@ -613,7 +627,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       if (!/^[a-zA-Z0-9_-]{1,128}$/.test(key))
         return fail(422, "Invalid idempotency key");
       const now = clock();
-      const id = digest("write:" + action + ":" + (action === "profile" ? req.actor.userId + ":" : "") + key);
+      const id = digest("write:" + action + ":" + (["profile","language"].includes(action) && req.actor ? req.actor.userId + ":" : "") + key);
       if (get("SELECT 1 FROM iam_limits WHERE id=? AND expires_at>?", id, now))
         return fail(409, "Already processed");
       const result = perform(req, res, action, permission);

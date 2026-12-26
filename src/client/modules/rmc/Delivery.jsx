@@ -37,7 +37,7 @@ export function TicketCard({ ctx, row }) {
       <MachineBadge machine={{ machineType: "TMX" }} size={32} />
       <b>{row.title}</b>
       <span>
-        {row.facts.Location} · {fmt(row.quantity)} m³
+        {row.facts.Location} · {fmt(row.quantity)} {t("m³")}
       </span>
       <strong>
         {fmt(row.minutes)} {t("min")}
@@ -279,7 +279,7 @@ export function Receipt({ ctx, row: server }) {
               {fmt(
                 reject ? row.quantity : row.quantity - Number(values.accepted),
               )}{" "}
-              m³
+              {t("m³")}
             </b>
           )}
           <div className="fields">
@@ -384,7 +384,7 @@ export function Trips({ ctx }) {
                 {m.truckNo} · {fmt(m.trips)} {t("trips")}
               </b>
               <div>
-                {t("Average load")} · {fmt(m.loadMilli / 1000)} m³
+                {t("Average load")} · {fmt(m.loadMilli / 1000)} {t("m³")}
               </div>
               <div>
                 {t("Average turn")} ·{" "}

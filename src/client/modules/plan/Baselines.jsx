@@ -440,14 +440,15 @@ function Compare({ g, t, initial }) {
   );
 }
 export function VarianceExport({ g, only, actor }) {
+  const t = usePlanText();
   return (
     <Report
-      title="Baseline variance"
+      title={t("Baseline variance")}
       reportKey="plan-variance"
       project={g.project}
       at={day(g.dataDate)}
       lang={actor.language}
-      filters={"Planned and forecast dates · " + only}
+      filters={t("Planned and forecast dates") + " · " + only}
       source={{
         query: {
           scheduleId: g.scheduleId,

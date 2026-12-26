@@ -163,7 +163,7 @@ export function PlanForm({ choices, route, t, open }) {
           {t("Meter")}
           <select value={unit} onChange={(e) => choose(e.target.value)}>
             <option value="HOUR">{t("Hours")}</option>
-            <option value="KM">km</option>
+            <option value="KM">{t("km")}</option>
             <option value="DAY">{t("days")}</option>
           </select>
         </label>

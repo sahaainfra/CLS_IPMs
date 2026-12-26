@@ -1,3 +1,4 @@
+import { say } from "../../../shared/words/say.js";
 import { resolveStandard, standard } from "./printStandard.js";
 import { display } from "./reportDocument.js";
 import { checkLayout } from "../../../shared/print/check.js";
@@ -11,6 +12,7 @@ import { createFaces, renderPdf } from "../../../shared/print/renderPdf.js";
 const approvals = ["Cycle", "Date", "By", "Role", "Action", "Remark"];
 // The report in the shape that the shared page engine takes.
 function reportPaper(doc) {
+  const t = key=>say(doc.headingLanguage,key);
   const style = resolveStandard(doc.printSettings),
     maker = doc.signOff[0];
   return report(
@@ -35,15 +37,15 @@ function reportPaper(doc) {
         .join(" · "),
       more: [
         doc.gstRows?.length && {
-          title: doc.title + " · With GST",
+          title: doc.title + " · " + t("With GST"),
           columns: doc.columns,
           rows: doc.gstRows,
         },
         doc.approvals?.length && {
-          title: doc.title + " · Approvals",
+          title: doc.title + " · " + t("Approvals"),
           columns: approvals.map((key) => ({
             key,
-            label: key,
+            label: t(key),
             type: "text",
             width: key === "Remark" ? 48 : 20,
           })),

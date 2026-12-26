@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { test, expect } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { signIn } from "./frame-review";
@@ -34,7 +35,7 @@ test("a page that fails keeps the menu, reloads once and opens again", async ({
   const message = page.locator(".pageError");
   await expect.poll(() => loads).toBe(1);
   await expect(message).toContainText("This page could not open.");
-  await expect(message).toContainText("ఈ పేజీ తెరుచుకోలేదు.");
+  await expect(message).toContainText(say("te","This page could not open."));
   await page.waitForTimeout(1000);
   expect(loads).toBe(1);
   expect(await queued()).toEqual(expect.arrayContaining(before));

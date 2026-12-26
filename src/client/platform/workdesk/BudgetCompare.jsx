@@ -1,10 +1,14 @@
 import { planText } from "../../modules/plan/text";
 import { useServerData } from "../shell/useNavigation";
 import { currency as money } from "../../modules/bud/home/homeConfig";
-export function BudgetCompare({ module, scope, actor, rows = null, t: said = null }) {
-  const t =
-    said ??
-    (module === "plan" ? planText(actor.language) : (text) => text);
+export function BudgetCompare({
+  module,
+  scope,
+  actor,
+  rows = null,
+  t: said = null,
+}) {
+  const t = said ?? planText(actor.language);
   // A home that already has the comparison in its answer gives the rows.
   const { data: read } = useServerData(
     !rows && actor.permissions.includes("bud.budget.view"),
@@ -26,7 +30,7 @@ export function BudgetCompare({ module, scope, actor, rows = null, t: said = nul
                 "/bud/home?project=" + encodeURIComponent(project);
             }}
           >
-            Open budget · {project}
+            {t("Open budget")} · {project}
           </button>
         ))}
       {!data.rows.some((r) => r.committed) && (
@@ -39,11 +43,12 @@ export function BudgetCompare({ module, scope, actor, rows = null, t: said = nul
           </summary>
           <p>
             {t(r.reference)}{" "}
-            {r.estimate != null && " · Estimate " + money(r.estimate)}{" "}
-            {t("· Budget")} {money(r.budget)} {t("· Committed")}{" "}
-            {money(r.committed || null)} {t("· Actual")}{" "}
-            {money(r.actual || null)} {t("· Balance")} {money(r.balance)}{" "}
-            {t("· Variance")} {money(r.variance)}
+            {r.estimate != null &&
+              " · " + t("Estimate") + " " + money(r.estimate)}{" "}
+            · {t("Budget")} {money(r.budget)} · {t("Committed")}{" "}
+            {money(r.committed || null)} · {t("Actual")}{" "}
+            {money(r.actual || null)} · {t("Balance")} {money(r.balance)} ·{" "}
+            {t("Variance")} {money(r.variance)}
           </p>
         </details>
       ))}

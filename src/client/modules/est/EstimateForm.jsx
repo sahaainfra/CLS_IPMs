@@ -115,7 +115,7 @@ export function EstimateForm({ projects, t, go, record = null }) {
           <input name="reason" maxLength={200} />
         </label>
         <label>
-          GST %
+          {t("GST")} %
           <select
             key={project + day + !!tax.data}
             name="gstCode"

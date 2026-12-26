@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect, test } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { usePersonalServer } from "./personal-fixture";
@@ -125,10 +126,10 @@ everySize("A held service bill", async (page, w) => {
   await checkPage(page, w, "held");
   await inTelugu(page);
   await page.reload();
-  await expect(root(page)).toContainText("పని ధృవీకరించలేదు");
+  await expect(root(page)).toContainText(say("te", "Work not certified"));
   await checkPage(page, w, "held-te");
   await page.goto(list + "?project=NH44-B");
-  await expect(title(page)).toHaveText("సర్వీస్ బిల్లులు");
+  await expect(title(page)).toHaveText(say("te", "Service bills"));
   await checkPage(page, w, "waiting-te");
   await page.unroute("**/api/v1/auth/me");
 });

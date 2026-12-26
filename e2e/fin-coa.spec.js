@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect, test } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -90,7 +91,7 @@ everySize(
     await form.locator("[name=PROJECT]").selectOption("NH44-B");
     await form.locator("[name=amount]").fill("1000");
     await form.locator("button").click();
-    await expect(answer).toHaveText("ఆగింది: 510001 కి WBS తప్పనిసరి");
+    await expect(answer).toHaveText(say("te","Blocked: {reason}",{reason:say("te","{name} is required on {code}",{name:say("te","WBS"),code:"510001"})}));
     await review(page, w, "coa-telugu", root);
     await page.unroute("**/api/v1/auth/me");
   },

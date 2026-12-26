@@ -1,3 +1,4 @@
+import {say} from "../../../shared/words/say.js";
 import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
@@ -45,7 +46,7 @@ export function holidayRows(sheet) {
       te: te || null,
       hi: hi || null,
       kind: kind.toUpperCase(),
-      moon: /^(yes|y|1|true|అవును|हाँ)$/i.test(moon),
+      moon: /^(yes|y|1|true)$/i.test(moon) || ["te", "hi"].some(lang=>moon===say(lang,"Yes")),
       source: source || null,
     }));
 }
@@ -374,7 +375,7 @@ function Sources({ data, send, busy, language, t }) {
               <input
                 type="url"
                 name="address"
-                placeholder="https://"
+                placeholder={t("https://")}
                 maxLength={500}
                 defaultValue={x.address}
                 disabled={!canEdit}

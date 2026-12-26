@@ -265,7 +265,7 @@ export default function ItemForm({ data, actor, t, go, row }) {
       }
     } catch (e) {
       fail(e);
-      if (e.status === 409 && e.message === "Review possible duplicates") {
+      if (e.status === 409 && (e.apiMessage ?? e.message) === "Review possible duplicates") {
         retry((n) => n + 1);
         navigate(1);
       } else if (e.fields) {
@@ -676,7 +676,7 @@ export default function ItemForm({ data, actor, t, go, row }) {
             {gstLookup.data && (
               <div>
                 <b>
-                  GST {gstLookup.data.rate}% {t("from HSN")} {values.hsn}
+                  {t("GST")} {gstLookup.data.rate}% {t("from HSN")} {values.hsn}
                 </b>
                 {values.gst && gstLookup.data.code !== values.gst && (
                   <p role="status">{t("Changed from the HSN rate")}</p>

@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -144,7 +145,7 @@ everySize(
     }
     await inTelugu(page);
     await page.reload();
-    await expect(p.locator("h1")).toHaveText("మళ్లీ ఆర్డర్");
+    await expect(p.locator("h1")).toHaveText(say("te", "Reorder"));
     await review(page, w, "", root);
     await shot("reorder-te");
   },

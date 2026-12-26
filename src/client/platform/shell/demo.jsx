@@ -1,3 +1,4 @@
+import {translateWord} from "../../../shared/words/say.js";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
@@ -17,8 +18,8 @@ function Demo() {
   if (signedOut)
     return (
       <div className="frame padBox">
-        <h1>Signed out of the demo</h1>
-        <button onClick={() => leave(false)}>Open demo workspace</button>
+        <h1>{translateWord("Signed out of the demo")}</h1>
+        <button onClick={() => leave(false)}>{translateWord("Open demo workspace")}</button>
       </div>
     );
   return <AppShell signOut={signOut} />;

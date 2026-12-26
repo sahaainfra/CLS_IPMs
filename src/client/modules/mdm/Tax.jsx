@@ -78,11 +78,11 @@ function Example({ book, actor, t }) {
             local.data && (
               <>
                 <b>
-                  HSN/SAC {local.data.hsn || "—"} · {local.data.code} ·{" "}
+                  {t("HSN/SAC")} {local.data.hsn || "—"} · {local.data.code} ·{" "}
                   {local.data.rate}%
                 </b>
                 <div className="taxSum">
-                  {rupees(local.data.amount)} / {local.data.unit} + GST{" "}
+                  {rupees(local.data.amount)} / {local.data.unit} + {t("GST")}{" "}
                   {rupees(
                     local.data.total - local.data.amount - local.data.cessPaise,
                   )}{" "}
@@ -92,13 +92,13 @@ function Example({ book, actor, t }) {
                 </div>
                 <b>{site?.name}</b>
                 <p>
-                  CGST {rupees(local.data.cgst)} + SGST{" "}
+                  {t("CGST")} {rupees(local.data.cgst)} + {t("SGST")}{" "}
                   {rupees(local.data.sgst)}
                 </p>
                 {away.data && (
                   <>
                     <b>{other.name}</b>
-                    <p>IGST {rupees(away.data.igst)}</p>
+                    <p>{t("IGST")} {rupees(away.data.igst)}</p>
                   </>
                 )}
               </>
@@ -158,7 +158,7 @@ export function TaxView({ actor, scope, t, open, go, revision }) {
                       {r.code} · {r.rate}%
                     </b>
                     <small>
-                      CGST {r.cgst}% + SGST {r.sgst}% · IGST {r.igst}%{" "}
+                      {t("CGST")} {r.cgst}% + {t("SGST")} {r.sgst}% · {t("IGST")} {r.igst}%{" "}
                       {r.cess > 0 && " · " + t("Cess") + " " + r.cess + "%"}
                     </small>
                   </span>

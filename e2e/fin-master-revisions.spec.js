@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect, test } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -62,7 +63,7 @@ everySize(
     await review(page, w, "revisions-date", root);
     await inTelugu(page);
     await open("accounts/account?id=510001");
-    await expect(card).toContainText("టెంప్లేట్ నుంచి తీసుకున్నది");
+    await expect(card).toContainText(say("te", "Copied from the template"));
     await review(page, w, "revisions-telugu", root);
     await page.unroute("**/api/v1/auth/me");
   },

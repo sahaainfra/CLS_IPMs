@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -78,7 +79,7 @@ everySize(
     await expect(m).toContainText("0.000 MT left in Rev 0");
     await inTelugu(page);
     await page.reload();
-    await expect(m).toContainText("బడ్జెట్ దాటింది: ఆగింది");
+    await expect(m).toContainText(say("te", "Over budget: blocked"));
     await review(page, w, "", root);
     await shot("indent-te");
     await page.unrouteAll();

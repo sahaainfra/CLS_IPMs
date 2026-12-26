@@ -1,3 +1,4 @@
+import { useWords } from "../LanguagePicker";
 import { useState } from "react";
 import { Toolbar } from "./PageHeader";
 import { chips, counts, groups, filterRows } from "./workFilters";
@@ -61,6 +62,7 @@ export function WorkList({
   expanded = selected,
   detail,
 }) {
+  const word = useWords();
   const [query, setQuery] = useState("");
   const [byName, setName] = useState(false);
   const [byProject, setProject] = useState(true);
@@ -180,7 +182,7 @@ export function WorkList({
                   {dashboard
                     ? dashboard.byProject[code].open
                     : items.filter((i) => i.status !== "Done").length}{" "}
-                  {t("open")} ·{" "}
+                  {word("open|status")} ·{" "}
                   {dashboard
                     ? dashboard.byProject[code].late
                     : counts(items).Late}{" "}

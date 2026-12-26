@@ -1,3 +1,4 @@
+import {useWords} from "../../platform/LanguagePicker.jsx";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DownloadButtons } from "../../platform/print/DownloadButtons";
@@ -18,6 +19,7 @@ const fields = {
   actualPaid: "Actual payments",
 };
 function Chart({ rows }) {
+  const word = useWords();
   const high = Math.max(
     1,
     ...rows.flatMap((r) => [r.paid, r.received, r.cumulative]),
@@ -34,7 +36,7 @@ function Chart({ rows }) {
       <svg
         viewBox={"0 0 " + rows.length * 14 + (actualHigh ? " 235" : " 163")}
         role="img"
-        aria-label="Cost paid, money in and cumulative cash"
+        aria-label={word("Cost paid, money in and cumulative cash")}
       >
         <path d={"M0 " + y(0) + "h" + rows.length * 14} stroke="currentColor" />
         {rows.map((r, i) => (
@@ -87,12 +89,11 @@ function Chart({ rows }) {
         />
       </svg>
       <figcaption>
-        Cost paid · <span className="above">Money in</span> · Line shows
-        cumulative cash. {rows[0].month} – {rows.at(-1).month} · Plan peak{" "}
+        {word("Cost paid ·")} <span className="above">{word("Money in")}</span> {word("· Line shows cumulative cash.")} {rows[0].month} – {rows.at(-1).month} {word("· Plan peak")}{" "}
         {money(high)}
         {actualHigh > 0 && (
           <p>
-            Lower chart · Actual receipts (amber) and payments (red) · Peak{" "}
+            {word("Lower chart · Actual receipts (amber) and payments (red) · Peak")}{" "}
             {money(actualHigh)}
           </p>
         )}
@@ -101,6 +102,7 @@ function Chart({ rows }) {
   );
 }
 function Phase({ data, d, ctx }) {
+  const word = useWords();
   const [profile, set] = useState("SCURVE"),
     [line, select] = useState("");
   const can = d.state === "DRAFT" && d.canSubmit && d.rights["budget.edit"];
@@ -110,7 +112,7 @@ function Phase({ data, d, ctx }) {
     end = d.details.end.slice(0, 7);
   return (
     <section className="panel padBox stack">
-      <h2>Phasing</h2>
+      <h2>{word("Phasing")}</h2>
       <p>
         {data.reconciled
           ? "✓ Phasing adds up to the budget"
@@ -165,7 +167,7 @@ function Phase({ data, d, ctx }) {
               ))}
             </div>
             <label>
-              From
+              {word("From")}
               <input
                 type="month"
                 name="from"
@@ -175,7 +177,7 @@ function Phase({ data, d, ctx }) {
               />
             </label>
             <label>
-              To
+              {word("To")}
               <input
                 type="month"
                 name="to"
@@ -184,17 +186,17 @@ function Phase({ data, d, ctx }) {
                 defaultValue={end}
               />
             </label>
-            <button className="primary">Phase all lines</button>
+            <button className="primary">{word("Phase all lines")}</button>
           </form>
           {months.length > 0 && (
             <details>
-              <summary>Phase one line</summary>
+              <summary>{word("Phase one line")}</summary>
               <select
-                aria-label="Budget line"
+                aria-label={word("Budget line")}
                 value={line}
                 onChange={(e) => select(e.target.value)}
               >
-                <option value="">Select line</option>
+                <option value="">{word("Select line")}</option>
                 {d.margin.lines.map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.resource} · {money(l.amount_paise)}
@@ -235,7 +237,7 @@ function Phase({ data, d, ctx }) {
                       />
                     </label>
                   ))}
-                  <button>Save monthly amounts</button>
+                  <button>{word("Save monthly amounts")}</button>
                 </form>
               )}
             </details>
@@ -251,13 +253,14 @@ function Phase({ data, d, ctx }) {
             })
           }
         >
-          Phase from approved schedule
+          {word("Phase from approved schedule")}
         </button>
       )}
     </section>
   );
 }
 export function Cash({ d, ctx, tab }) {
+  const word = useWords();
   const phase = tab === "Phasing",
     path = "bud/budgets/" + d.id + "/";
   const { data, error } = useServerData(
@@ -275,7 +278,7 @@ export function Cash({ d, ctx, tab }) {
     [index, move] = useState(null);
   if (!data) return <Pending error={error} t={ctx.t} retry={ctx.retry} />;
   if (phase) return <Phase {...{ d, ctx, data }} />;
-  if (!data.plan) return <p>Phase the budget first</p>;
+  if (!data.plan) return <p>{word("Phase the budget first")}</p>;
   const plan = cashFlow(data.input, options),
     rows = plan.rows;
   const i = Math.min(
@@ -317,7 +320,7 @@ export function Cash({ d, ctx, tab }) {
     });
   return (
     <section className="panel padBox stack">
-      <h2>Cash flow</h2>
+      <h2>{word("Cash flow")}</h2>
       <Facts
         values={{
           "Cost out": plan.out,
@@ -330,7 +333,7 @@ export function Cash({ d, ctx, tab }) {
         }}
       />
       <p>
-        Client payment terms · {data.input.terms.days} days.
+        {word("Client payment terms ·")} {data.input.terms.days} {word("days.")}
         {data.input.parts.some(
           (p) =>
             !p.boq && p.events.reduce((sum, e) => sum + e.amount, 0) < p.amount,
@@ -344,10 +347,10 @@ export function Cash({ d, ctx, tab }) {
       <Chart rows={rows} />
       {d.state === "DRAFT" && d.canSubmit && d.rights["budget.edit"] && (
         <details>
-          <summary>Draft payment terms and billing</summary>
+          <summary>{word("Draft payment terms and billing")}</summary>
           {data.input.lags.map((l) => (
             <p key={l.resource_type}>
-              {l.resource_type} · {l.term} · {l.days} days
+              {l.resource_type} · {l.term} · {l.days} {word("days")}
             </p>
           ))}
           <form
@@ -368,7 +371,7 @@ export function Cash({ d, ctx, tab }) {
             }}
           >
             <label>
-              Resource type
+              {word("Resource type")}
               <select name="type">
                 {[...new Set(data.input.lines.map((l) => l.type))].map((t) => (
                   <option key={String(t)}>{String(t)}</option>
@@ -376,14 +379,14 @@ export function Cash({ d, ctx, tab }) {
               </select>
             </label>
             <label>
-              Vendor terms
+              {word("Vendor terms")}
               <input required name="term" defaultValue="STANDARD" />
             </label>
             <label>
-              Days to pay
+              {word("Days to pay")}
               <input required name="days" type="number" min="0" max="365" />
             </label>
-            <button>Save payment lag</button>
+            <button>{word("Save payment lag")}</button>
           </form>
           <form
             className="fields"
@@ -405,13 +408,12 @@ export function Cash({ d, ctx, tab }) {
             }}
           >
             <p className="wide">
-              Baseline amounts in rupees. Phasing all lines again replaces this
-              plan.
+              {word("Baseline amounts in rupees. Phasing all lines again replaces this plan.")}
             </p>
             {data.plan.rows.map((x) => (
               <div key={x.month} className="budSelects wide">
                 <label>
-                  {x.month} billed
+                  {x.month} {word("billed")}
                   <input
                     name={x.month + "b"}
                     type="number"
@@ -422,7 +424,7 @@ export function Cash({ d, ctx, tab }) {
                   />
                 </label>
                 <label>
-                  {x.month} received
+                  {x.month} {word("received")}
                   <input
                     name={x.month + "r"}
                     type="number"
@@ -434,7 +436,7 @@ export function Cash({ d, ctx, tab }) {
                 </label>
               </div>
             ))}
-            <button>Save billing plan</button>
+            <button>{word("Save billing plan")}</button>
           </form>
         </details>
       )}
@@ -455,7 +457,7 @@ export function Cash({ d, ctx, tab }) {
         ))}
       </div>
       <label>
-        Payment lag
+        {word("Payment lag")}
         <select
           value={options.same ?? ""}
           onChange={(e) =>
@@ -465,14 +467,14 @@ export function Cash({ d, ctx, tab }) {
             })
           }
         >
-          <option value="">By resource</option>
-          <option value="40">40% same month, 60% next month</option>
-          <option value="0">All next month</option>
-          <option value="100">All this month</option>
+          <option value="">{word("By resource")}</option>
+          <option value="40">{word("40% same month, 60% next month")}</option>
+          <option value="0">{word("All next month")}</option>
+          <option value="100">{word("All this month")}</option>
         </select>
       </label>
       <p>
-        Baseline low · {money(data.plan.lowest.cumulative)} ·{" "}
+        {word("Baseline low ·")} {money(data.plan.lowest.cumulative)} ·{" "}
         {data.plan.lowest.month}
       </p>
       <div className="budWide">
@@ -488,11 +490,11 @@ export function Cash({ d, ctx, tab }) {
       </div>
       <div className="chips">
         <button disabled={!i} onClick={() => move(i - 1)}>
-          Previous
+          {word("Previous")}
         </button>
         <b>{r.month}</b>
         <button disabled={i === rows.length - 1} onClick={() => move(i + 1)}>
-          Next
+          {word("Next")}
         </button>
       </div>
       <Facts
@@ -504,7 +506,7 @@ export function Cash({ d, ctx, tab }) {
         }}
       />
       <details>
-        <summary>Monthly cost lines</summary>
+        <summary>{word("Monthly cost lines")}</summary>
         {r.items.map((l, j) => (
           <p key={j}>
             {l.name} · {money(l.amount)}

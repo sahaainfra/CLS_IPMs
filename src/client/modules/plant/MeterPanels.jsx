@@ -124,7 +124,7 @@ function Review({ r, t, refresh }) {
     <form className="stack" onSubmit={submit}>
       <h3>{r.title}</h3>
       <div>
-        {t("Running")} {n(r.runningRate)} L/h · {t("Idle")} {n(r.idleRate)} L/h
+        {t("Running")} {n(r.runningRate)} {t("L/h")} · {t("Idle")} {n(r.idleRate)} {t("L/h")}
       </div>
       {r.explanation ? (
         <p>
@@ -282,7 +282,7 @@ export function FuelPanels({
                 )}
               </div>
               <div>
-                {t("Running")} · {n(r.runningRate)} L/h · {t("Limit")}{" "}
+                {t("Running")} · {n(r.runningRate)} {t("L/h")} · {t("Limit")}{" "}
                 {n(r.limit)}
               </div>
               <div>
@@ -292,8 +292,8 @@ export function FuelPanels({
               </div>
               {r.runningMilli || r.idleMilli ? (
                 <small>
-                  {n(r.runningMilli)} h {t("Running")} · {n(r.idleMilli)} h{" "}
-                  {t("Idle")} · {n(r.litresMilli)} L
+                  {n(r.runningMilli)} {t("h")} {t("Running")} · {n(r.idleMilli)} {t("h")}{" "}
+                  {t("Idle")} · {n(r.litresMilli)} {t("L")}
                 </small>
               ) : (
                 <small>
@@ -342,7 +342,7 @@ export function FuelPanels({
                 {r.tag} · {r.slip} / {r.line}
               </strong>
               <div>
-                {t("Machine")} · {n(r.machineMilli)} L ·{" "}
+                {t("Machine")} · {n(r.machineMilli)} {t("L")} ·{" "}
                 {r.machineCertifiedBy || t("Pending")}
               </div>
               <div>
@@ -353,7 +353,7 @@ export function FuelPanels({
               </div>
               {r.differenceMilli != null && (
                 <strong>
-                  {t("Difference")} · {n(r.differenceMilli)} L
+                  {t("Difference")} · {n(r.differenceMilli)} {t("L")}
                 </strong>
               )}
             </article>

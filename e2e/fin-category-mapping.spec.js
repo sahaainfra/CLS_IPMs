@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect, test } from "@playwright/test";
 import { everySize } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
@@ -59,7 +60,7 @@ everySize(
     await inTelugu(page);
     await open("category-mapping");
     await page.reload();
-    await expect(m).toContainText("అనుసంధానం కాలేదు");
+    await expect(m).toContainText(say("te", "Not mapped"));
     await review(page, w, "mapping-telugu", root);
     await page.unroute("**/api/v1/auth/me");
   },

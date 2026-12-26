@@ -119,7 +119,7 @@ export function Impact({ data, t, go }) {
             <article className="panel padBox stack" key={r.id}>
               <div className="heading">
                 <b>
-                  {r.code} · v{r.version} · {r.title}
+                  {r.code} · {t("v")}{r.version} · {r.title}
                 </b>
                 <button
                   onClick={() => go(recordPath, "All", r.id, item.project)}

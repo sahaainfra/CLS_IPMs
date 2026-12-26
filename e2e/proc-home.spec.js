@@ -1,3 +1,4 @@
+import { say } from "../src/shared/words/say.js";
 import { expect } from "@playwright/test";
 import { chooseProject } from "./admin-checks";
 import { everySize } from "./cls-page-helpers";
@@ -68,7 +69,7 @@ everySize(
     await inTelugu(page);
     await page.reload();
     await expect(
-      page.getByRole("heading", { name: "కొనుగోలు", exact: true }).first(),
+      page.getByRole("heading", { name: say("te", "Procurement"), exact: true }).first(),
     ).toBeVisible();
     await review(page, w, "", root);
     await shot("home-te");

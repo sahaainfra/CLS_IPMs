@@ -155,10 +155,10 @@ export default function Rates({ actor, scope, route, go, hasPath }) {
                             <>
                               {r.gst != null && (
                                 <span>
-                                  HSN {r.hsn || "—"} · GST {r.gst}% ·{" "}
-                                  {rupees(r.gross)} · CGST{" "}
-                                  {rupees(r.local.cgst)} + SGST{" "}
-                                  {rupees(r.local.sgst)} / IGST{" "}
+                                  {t("HSN")} {r.hsn || "—"} · {t("GST")} {r.gst}% ·{" "}
+                                  {rupees(r.gross)} · {t("CGST")}{" "}
+                                  {rupees(r.local.cgst)} + {t("SGST")}{" "}
+                                  {rupees(r.local.sgst)} / {t("IGST")}{" "}
                                   {rupees(r.interstate.igst)}
                                 </span>
                               )}

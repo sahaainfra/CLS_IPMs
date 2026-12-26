@@ -272,10 +272,10 @@ function ImportList({ data, t }) {
       <summary>{t("Import list")}</summary>
       <form onSubmit={load} className="stack panel padBox">
         <label>
-          CSV · project,classCode,fleetNo,ownership,owner
+          {t("CSV · project,classCode,fleetNo,ownership,owner")}
           <input name="csv" type="file" accept=".csv" required />
         </label>
-        <small>LVR-A,ITM-03501,TC-9,Owned,CLS Infra</small>
+        <small>{t("LVR-A,ITM-03501,TC-9,Owned,CLS Infra")}</small>
         <button disabled={busy}>{t("Submit for approval")}</button>
         <output style={{ whiteSpace: "pre-wrap" }}>{report}</output>
       </form>
@@ -468,7 +468,7 @@ function NewMachine({ actor, t, data, list }) {
                 {t("Meter")}
                 <select name="meter">
                   <option value="HOUR">{t("Hours")}</option>
-                  <option value="KM">km</option>
+                  <option value="KM">{t("km")}</option>
                 </select>
               </label>
               {field("opening", "Opening meter", "number")}

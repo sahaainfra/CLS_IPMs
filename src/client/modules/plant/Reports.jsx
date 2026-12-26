@@ -315,7 +315,7 @@ export default function Reports({ scope, actor, go }) {
                     }}
                   />
                 </span>
-                <strong>{num(c.hours)} h</strong>
+                <strong>{num(c.hours)} {t("h")}</strong>
               </div>
             ))}
           </section>
