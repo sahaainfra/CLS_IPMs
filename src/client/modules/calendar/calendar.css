@@ -435,6 +435,12 @@
   .calFestival {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding-block: 4px 1px;
+    padding-block: 1px;
+  }
+  .calFestival .calWho {
+    display: block;
+  }
+  .calFestival .calWho small {
+    margin-inline-start: var(--section-gap);
   }
 }

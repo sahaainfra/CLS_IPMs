@@ -61,7 +61,13 @@
   .ops .opsMetrics {
     grid-template-columns: repeat(var(--figure-count), minmax(0, 1fr));
   }
+  .ops .opsMetrics .opsDetail {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .ops .opsMetrics button {
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     overflow-wrap: anywhere;
   }
