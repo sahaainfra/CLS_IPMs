@@ -342,3 +342,23 @@
 .wbsTools:has(> :nth-child(3)) {
   flex-wrap: wrap;
 }
+
+@media (max-width: 767px) {
+  .projPage .commercial:has(> .wbsTools > input) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+    padding-block-start: 0;
+    row-gap: 0;
+  }
+  .commercial .wbsTools:has(> input) {
+    display: contents;
+  }
+  .commercial:has(> .wbsTools > input) > :not(h2, .wbsTools),
+  .commercial .wbsTools > button:only-of-type {
+    grid-column: 1 / -1;
+  }
+  .projPage:has(> .boqSources) {
+    row-gap: calc(var(--section-gap) / 2);
+  }
+}

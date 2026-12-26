@@ -11,7 +11,7 @@ export function ImportSource({ project: p, t, go, open, children }) {
   const [source, choose] = useState("paste");
   return (
     <>
-      <div className="chips">
+      <div className="chips boqSources">
         {[
           ["paste", "Paste or file"],
           ...(p.hasAward ? [["award", "From the award"]] : []),
