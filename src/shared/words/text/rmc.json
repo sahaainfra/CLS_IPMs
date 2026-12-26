@@ -143,6 +143,7 @@
   "Returned (m³)": {"en": "Returned (m³)", "te": "తిరిగి పంపినది (m³)", "hi": "लौटाया (m³)", "state": "new"},
   "Save machines": {"en": "Save machines", "te": "మెషిన్లు సేవ్ చేయండి", "hi": "मशीनें सेव करें", "state": "new"},
   "Save reading": {"en": "Save reading", "te": "రీడింగ్ సేవ్ చేయండి", "hi": "रीडिंग सेव करें", "state": "new"},
+  "Saved on this device": {"en": "Saved on this device", "te": "ఈ ఫోన్‌లో సేవ్ అయింది", "hi": "इस डिवाइस पर सेव हुआ", "state": "new"},
   "Scale calibration": {"en": "Scale calibration", "te": "తూకం కాలిబ్రేషన్", "hi": "तराज़ू का कैलिब्रेशन", "state": "new"},
   "Send phone version": {"en": "Send phone version", "te": "ఫోన్ వివరాలు పంపండి", "hi": "फ़ोन वर्ज़न भेजें", "state": "new"},
   "Send rates to rate analysis": {"en": "Send rates to rate analysis", "te": "ధరల విశ్లేషణకు పంపండి", "hi": "रेट विश्लेषण को रेट भेजें", "state": "new"},

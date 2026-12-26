@@ -70,6 +70,7 @@
   "Proof %": {"en": "Proof %", "te": "ఆధారం %", "hi": "सबूत %", "state": "new"},
   "Proof missing": {"en": "Proof missing", "te": "ఆధారం లేదు", "hi": "सबूत नहीं है", "state": "new"},
   "Proof note or file reference": {"en": "Proof note or file reference", "te": "ఆధార గమనిక లేదా ఫైలు సూచన", "hi": "सबूत का नोट या फ़ाइल नंबर", "state": "new"},
+  "Proofs": {"en": "Proofs", "te": "ఆధారాలు", "hi": "सबूत", "state": "new"},
   "Provisional, not final": {"en": "Provisional, not final", "te": "తాత్కాలికం", "hi": "अभी फ़ाइनल नहीं है", "state": "new"},
   "Questions": {"en": "Questions", "te": "ప్రశ్నలు", "hi": "सवाल", "state": "new"},
   "Questions and conditions": {"en": "Questions and conditions", "te": "ప్రశ్నలు, షరతులు", "hi": "सवाल और शर्तें", "state": "new"},

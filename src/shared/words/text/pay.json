@@ -140,6 +140,7 @@
   "Review approvals": {"en": "Review approvals", "te": "అప్రూవల్స్ చూడండి", "hi": "मंज़ूरियाँ देखें", "state": "new"},
   "Revise": {"en": "Revise", "te": "మార్చండి", "hi": "बदलें", "state": "new"},
   "Run payroll": {"en": "Run payroll", "te": "జీతాలు లెక్కించండి", "hi": "पेरोल चलाएँ", "state": "new"},
+  "Run unavailable": {"en": "Run unavailable", "te": "రన్ అందుబాటులో లేదు", "hi": "रन नहीं मिला", "state": "new"},
   "Runs": {"en": "Runs", "te": "రన్‌లు", "hi": "रन", "state": "new"},
   "Salaries, worker wages, PF and ESI, payslips": {"en": "Salaries, worker wages, PF and ESI, payslips", "te": "జీతాలు, కూలి, PF, ESI, జీతం స్లిప్‌లు", "hi": "तनख़्वाह, मज़दूरी, PF और ESI, सैलरी स्लिप", "state": "new"},
   "Salary and wages": {"en": "Salary and wages", "te": "జీతం, కూలి", "hi": "तनख़्वाह और मज़दूरी", "state": "new"},

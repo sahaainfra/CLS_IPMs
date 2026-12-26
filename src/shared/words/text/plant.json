@@ -164,6 +164,7 @@
   "Equipment Allocations": {"en": "Equipment Allocations", "te": "పరికరాల కేటాయింపులు", "hi": "उपकरण बाँटना", "state": "new"},
   "Equipment Availability Gantt": {"en": "Equipment Availability Gantt", "te": "పరికరాలు దొరికే సమయం గాంట్", "hi": "उपकरण मिलने का गैंट", "state": "new"},
   "Equipment Log Books": {"en": "Equipment Log Books", "te": "పరికరం లాగ్ పుస్తకాలు", "hi": "उपकरण लॉग बुक", "state": "new"},
+  "Equipment Register": {"en": "Equipment Register", "te": "పరికరాల రిజిస్టర్", "hi": "मशीनों का रजिस्टर", "state": "new"},
   "Equipment Requisitions": {"en": "Equipment Requisitions", "te": "పరికరాల రిక్వెస్టులు", "hi": "उपकरण की रिक्वेस्ट", "state": "new"},
   "Equipment class": {"en": "Equipment class", "te": "పరికరం క్లాస్", "hi": "उपकरण की क्लास", "state": "new"},
   "Equipment code": {"en": "Equipment code", "te": "పరికరం కోడ్", "hi": "उपकरण कोड", "state": "new"},

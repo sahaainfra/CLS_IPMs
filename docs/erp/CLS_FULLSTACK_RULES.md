@@ -174,3 +174,5 @@ Schedules of rates (CPWD DSR, state SOR or SSR, MoRTH, MES, client) are kept as 
 6. **Every unexpected error is logged** with the request id, without passwords, codes, tokens or personal details.
 7. **No secrets or real personal data** in code, seeds, documents or screenshots.
 8. **Before finishing:** `npm run migrate` on an empty database, `npm run test:unit`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run erp:permission-audit`, `npm run erp:db-lint` all pass, or the report names what did not and why.
+
+New words: first look in `terms.json`. A new word is added there in three languages with its meaning. A prompt that gives a different Telugu label is followed for its meaning; the wording comes from the list. `npm run erp:words-check` is part of every prompt's checks.
