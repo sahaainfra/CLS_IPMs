@@ -853,7 +853,36 @@ function waitingWith(deps, a, s, v) {
     : null;
   return { key, step: who?.step ?? waitingFor[key], names: who?.names ?? [] };
 }
-const summary = (s, v, days) => ({
+// Index approved visits before applying list filters, so a hidden earlier
+// repair can still flag a repeat on the requested page.
+function repeatFlags(history, days) {
+  const byMachine = Map.groupBy(
+    history.filter(
+      (r) =>
+        r.result === "COMPLETED" &&
+        r.certificate_state === "APPROVED" &&
+        r.arrived_at,
+    ),
+    (r) => r.machine_id,
+  );
+  return (v) => {
+    const at = v.arrived_at ?? v.called_at;
+    const previous = byMachine.get(v.machine_id);
+    if (!at || !previous || !v.fault_group) return false;
+    const day = Date.parse(istDay(at));
+    return previous.some((r) => {
+      if (
+        r.id === v.id ||
+        r.fault_group !== v.fault_group ||
+        r.arrived_at >= at
+      )
+        return false;
+      const gap = (day - Date.parse(visitDay(r))) / 86400000;
+      return gap >= 0 && gap <= days;
+    });
+  };
+}
+const summary = (v, repeated) => ({
   id: v.id,
   number: v.number,
   projectId: v.project_id,
@@ -869,7 +898,7 @@ const summary = (s, v, days) => ({
   nextOn: v.next_on,
   callState: v.call_state,
   certificateState: v.certificate_state,
-  cameAgain: !!cameAgain(s, v, days),
+  cameAgain: repeated,
   link: visitLink(v.project_id, v.id),
 });
 export function listVisits(deps, a, q) {
@@ -893,8 +922,9 @@ export function listVisits(deps, a, q) {
     "Invalid filter",
   );
   const word = search.trim().toLowerCase();
-  const rows = projects
-    .flatMap((p) => visitsOf(s, "project_id", p.code))
+  const history = projects.flatMap((p) => visitsOf(s, "project_id", p.code));
+  const repeated = repeatFlags(history, days);
+  const rows = history
     .filter(
       (v) =>
         (!machineId || v.machine_id === machineId) &&
@@ -914,7 +944,7 @@ export function listVisits(deps, a, q) {
   const first = (+page - 1) * +size;
   return {
     rows: rows.slice(first, first + +size).map((v) => ({
-      ...summary(s, v, days),
+      ...summary(v, repeated(v)),
       waiting: waitingWith(deps, a, s, v),
     })),
     page: +page,
@@ -946,10 +976,11 @@ export function machineVisits(deps, a, id, projectId) {
     403,
     "Machine access denied",
   );
-  const days = cameAgainDays(s);
+  const history = visitsOf(s, "machine_id", id);
+  const repeated = repeatFlags(history, cameAgainDays(s));
   return {
-    rows: visitsOf(s, "machine_id", id).map((v) => ({
-      ...summary(s, v, days),
+    rows: history.map((v) => ({
+      ...summary(v, repeated(v)),
       waiting: waitingWith(deps, a, s, v),
     })),
     cover: coverOf(s, id, today(deps)),
@@ -992,8 +1023,11 @@ export function readVisit(deps, a, id, projectId) {
       return row ? { id: row.id, label: row.label } : null;
     };
   const repair = v.repair_id && stateOf(s, "PLANT_RECORD", v.repair_id);
+  const history = visitsOf(s, "machine_id", v.machine_id);
+  const repeated = repeatFlags(history, days);
+  const cameAgainOf = cameAgain(s, v, days);
   return {
-    ...summary(s, v, days),
+    ...summary(v, !!cameAgainOf),
     version: v.version,
     maker: v.maker,
     madeAt: v.created_at,
@@ -1038,7 +1072,7 @@ export function readVisit(deps, a, id, projectId) {
       v.authorised_at > v.arrived_at
     ),
     certifiedAt: v.certified_at,
-    cameAgainOf: cameAgain(s, v, days),
+    cameAgainOf,
     cover: coverOf(s, v.machine_id, visitDay(v)),
     waiting: waitingWith(deps, a, s, v),
     missing: certificateOpen ? missingParts(s, v) : [],
@@ -1071,9 +1105,9 @@ export function readVisit(deps, a, id, projectId) {
       v.created_by !== s.me &&
       step.people.some((x) => x.id === s.me),
     canRecord: can(a, visitRecord, p),
-    earlier: visitsOf(s, "machine_id", v.machine_id)
+    earlier: history
       .filter((x) => x.id !== id)
       .slice(0, 10)
-      .map((x) => summary(s, x, days)),
+      .map((x) => summary(x, repeated(x))),
   };
 }

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { db, deps as base, actor, login } from "./helpers/catchup.js";
+import { listVisits } from "../src/server/modules/plant/serviceVisits.js";
 import { withPlant } from "../src/server/modules/plant/index.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { files } from "../src/server/modules/core/files/service.js";
@@ -296,8 +297,28 @@ test("the same fault within 30 days came again, on day 31 it did not", async () 
   db.prepare(
     "UPDATE plant_service_visits SET arrived_at='2026-11-20T04:00:00.000Z',left_at='2026-11-20T09:00:00.000Z' WHERE id=?",
   ).run(first);
-  assert.equal((await later("2026-12-20")).cameAgainOf.id, first);
-  assert.equal((await later("2026-12-21")).cameAgain, false);
+  const within = await later("2026-12-20");
+  const outside = await later("2026-12-21");
+  assert.equal(within.cameAgainOf.id, first);
+  assert.equal(outside.cameAgain, false);
+  const viewer = actor("ramesh.p");
+  const prepare = db.prepare;
+  let reads = 0;
+  db.prepare = function (sql) {
+    if (/FROM plant_service_visits/i.test(sql)) reads++;
+    return prepare.call(this, sql);
+  };
+  try {
+    const { rows } = listVisits(deps, viewer, {
+      projectId,
+      machineId: machine("EQ-12"),
+    });
+    assert.equal(rows.find((v) => v.id === within.id).cameAgain, true);
+    assert.equal(rows.find((v) => v.id === outside.id).cameAgain, false);
+    assert.equal(reads, 1, "use the scoped visit history for all repeat flags");
+  } finally {
+    db.prepare = prepare;
+  }
   assert.equal(
     (await later("2026-12-20", { faultGroup: "ENGINE" })).cameAgain,
     false,
