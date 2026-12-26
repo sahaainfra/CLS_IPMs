@@ -615,6 +615,11 @@
   white-space: nowrap;
 }
 @media (max-width: 767px) {
+  .finReports li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
   .finReports .finOpen {
     line-height: 1.2;
     padding-block: 2px;
@@ -632,4 +637,8 @@
   .finReports .downloads svg {
     display: none;
   }
+}
+
+.frame .content .finMaster .downloads select {
+  width: auto;
 }
