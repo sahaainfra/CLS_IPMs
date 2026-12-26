@@ -30,7 +30,7 @@ export const scope = {
   proj_projects: project({ column: "code" }),
   // Company-wide operations are filed under a project for approval only.
   wf_instances: project({ where: "doc_type NOT LIKE 'OPS%' AND doc_type<>'WORD_CHANGE'" }),
-  ui_work_items: project({ where: "module<>'ops'" }),
+  ui_work_items: project({ where: "module<>'ops' AND id NOT LIKE 'WORD-%'" }),
   // Files also follow a link from a row in the pack.
   core_files: project({ linked: true }),
   core_record_files: child("core_files", "file_id"),

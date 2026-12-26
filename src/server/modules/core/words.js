@@ -1,3 +1,4 @@
+import { enabled as correctionsEnabled,wordVersion } from "./wording/catalog.js";
 import { can } from "../../platform/authz/index.js";
 import { writeAudit } from "../../platform/audit/index.js";
 import { check } from "../eng/validators.js";
@@ -46,6 +47,7 @@ export function preference({ db, config }, actor) {
     )
     .get(actor.companyId, actor.userId);
   return {
+    wordsVersion: correctionsEnabled({db, config},actor.companyId) ? wordVersion(db,actor.companyId) : null,
     language: !enabled
       ? "en"
       : row.language_chosen_at || row.language !== "en"
@@ -89,9 +91,12 @@ export function chooseLanguage(deps, actor, language, at, first = false) {
   );
 }
 
-export const wordRoutes = [["get", "/core/words/summary", "core.words.view"]];
-export function mountWords(api, { db, config }) {
-  for (const [method, path, permission] of wordRoutes)
+const summaryRoutes = [["get", "/core/words/summary", "core.words.view"]];
+import { correctionRoutes,mountCorrections } from "./wording/routes.js";
+export const wordRoutes=[...summaryRoutes,...correctionRoutes];
+export function mountWords(api, deps) {
+  const { db, config }=deps;
+  for (const [method, path, permission] of summaryRoutes)
     api[method](path, (req, res) => {
       check(req.actor?.userId, 401, "Sign in required");
       check(can(req.actor, permission), 403, "Access denied");
@@ -114,4 +119,5 @@ export function mountWords(api, { db, config }) {
         },
       });
     });
+  mountCorrections(api,deps);
 }
