@@ -49,6 +49,9 @@
   white-space: normal;
 }
 @media (max-width: 899px) {
+  .rmcReconcile .padBox:has(> .rmcWeights) {
+    padding-block-start: calc(var(--panel-inset) / 2);
+  }
   .rmcReconcile .rmcWeights,
   .rmcReconcile .rmcWeights tbody {
     display: block;

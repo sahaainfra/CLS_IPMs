@@ -172,6 +172,9 @@
   color: var(--muted);
 }
 @media (max-width: 1023px) {
+  .plantBoard thead th {
+    padding-block: calc(var(--section-gap) / 2);
+  }
   .plantHint,
   .plantSplit.chosen > .plantRows {
     display: none;
