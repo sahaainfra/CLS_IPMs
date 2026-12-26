@@ -1,10 +1,20 @@
-# CLS Infra ERP handoff · ERP-066
+# CLS Infra ERP handoff · ERP-067
+
+The [ERP-067 report](docs/erp/prompt-log/ERP-067.md) covers subcontract amendments, extra items, price variation, measurement checks and closing work orders. See [screenshots](audit-reports/fresh-ui/ERP-067/) for owner review. Demo approval must use a disposable database. No live payment, approval or external communication has been authorised.
+
+The owner declined the full test for ERP-067. Keep `npm test`, the route check and whole-site walks on hold. Confirm the branch checks and ancestry on GitHub and repeat migration and unit verification on the pushed main. The next file is `ERP-068-201-S17-07-measurement-entry.txt`. Wait for that file.
+
+Work from the approved quantity in force. Use the shared work order measurement guard to count opening certification and active measurement lines once. The demo has 96.000 m certified on WOP-0002 item 2. Rev 1 waits for Lakshmi V. Client escalation remains Expected until the client billing service can provide the matching receipt.
+
+## ERP-066 history
+
+ERP-066 merged at [64c5ea42](https://github.com/sahaainfra/CLS_IPMs/commit/64c5ea42472ca0e8869d73d59ed004cf7092b8c0). [Main checks](https://github.com/sahaainfra/CLS_IPMs/actions/runs/51978656492) passed.
+
 
 ERP-065 merged at [f9c1a2f6](https://github.com/sahaainfra/CLS_IPMs/commit/f9c1a2f64308652f2e27998a4103b43c05fde3f6). [Main checks](https://github.com/sahaainfra/CLS_IPMs/actions/runs/51964881442) passed.
 
 The [ERP-066 report](docs/erp/prompt-log/ERP-066.md) covers subcontract work orders, issue and acceptance, gating, accounting and focused verification. See the [screen captures](audit-reports/fresh-ui/ERP-066) for owner review. The owner declined the ERP-066 full test. Keep the full test, route check and whole-site walks on hold. Use disposable databases for demo approvals. No production messages or decisions have been authorised.
 
-Verify the final pushed branch and main SHAs using GitHub Checks and Git ancestry before advancing. The next file is `ERP-067-200-S17-06-amendments-extra-items-and-price-variation.txt`. Wait for its prompt.
 
 ## ERP-065 history
 
