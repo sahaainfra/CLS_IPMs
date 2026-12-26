@@ -472,7 +472,7 @@ test("Planning activities and constraints keep scoped photo evidence",async()=>{
   }
 })
 
-test("gallery date filters include exactly the India calendar day", async () => {
+test("gallery date filters include exactly the India calendar day", async (t) => {
   const ids = [];
   for (const taken_at of [
     "2025-04-13T18:29:59.999Z",
@@ -489,4 +489,13 @@ test("gallery date filters include exactly the India calendar day", async () => 
   );
   const selected = gallery.map((row) => row.id).filter((id) => ids.includes(id));
   assert.deepEqual(selected, [ids[2], ids[1]]);
+  const prepare = t.mock.method(db, "prepare");
+  const second = await manager(
+    "core/photos?projectId=LVR-A&purpose=GRN&from=2025-04-14&to=2025-04-14&page=2&size=1",
+  );
+  assert.deepEqual(second.map(f => f.id), [gallery[1].id]);
+  const queries = prepare.mock.calls.map(({ arguments: [sql] }) => sql);
+  const galleryQuery = queries.find(sql => sql.includes("FROM core_files f JOIN core_file_meta"));
+  assert.match(galleryQuery, /LIMIT /i);
+  assert.ok(!queries.some(sql => /FROM core_file_meta WHERE file_id=\?/.test(sql)));
 });

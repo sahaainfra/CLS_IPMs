@@ -159,10 +159,10 @@ export function files(deps) {
       return links.some((l) => {
         if (l.deleted_at) return false;
         try {
-          return (
-            (access(actor, { entityType: l.entity_type, entityId: l.entity_id })
-              .projectId ?? null) === f.project_id
-          );
+          const rule = access(actor, { entityType: l.entity_type, entityId: l.entity_id });
+          if ((rule.projectId ?? null) !== f.project_id) return false;
+          if (known) known.visibleLink = l;
+          return true;
         } catch (e) {
           if ([403, 404].includes(e.status)) return false;
           throw e;
@@ -173,10 +173,10 @@ export function files(deps) {
       throw e;
     }
   }
-  function describe(actor, f) {
+  function describe(actor, f, known = null) {
     const photo = f.mime.startsWith("image/");
-    const meta = metadata(f.id);
-    const name =
+    const meta = known?.meta ?? metadata(f.id);
+    const name = known?.uploader ??
       one(
         "SELECT name FROM iam_users WHERE id=? AND company_id=?",
         f.created_by,
@@ -237,7 +237,7 @@ export function files(deps) {
         previewUrl: f.mime.startsWith("image/")
           ? url(actor, f.id, "preview")
           : null,
-        link: known.links.find((l) => !l.deleted_at),
+        link: known.visibleLink,
       });
     }
     return photos;
@@ -778,18 +778,47 @@ export function files(deps) {
       where.push(localDay + "<=?");
       args.push(to);
     }
-    const visible = all(
-      "SELECT f.* FROM core_files f JOIN core_file_meta m ON f.id=m.file_id WHERE " +
-        where.join(" AND ") +
-        " ORDER BY COALESCE(m.taken_at,f.received_at) DESC,f.id",
-      ...args,
-    ).filter((f) => canRead(actor, f));
-    return {
-      data: visible
-        .slice((page - 1) * size, page * size)
-        .map((f) => ({...describe(actor, f),...(photos&&query.planning?{caption:one("SELECT caption FROM core_record_files WHERE company_id=? AND file_id=? AND deleted_at IS NULL",actor.companyId,f.id)?.caption,person:f.created_by}:{})})),
-      page: { page, size, total: visible.length },
-    };
+    // Record resolvers decide visibility. Count only permitted rows, retaining
+    // just the requested page and one batch of file facts at a time.
+    const data = [], start = (page - 1) * size;
+    let total = 0;
+    for (let offset = 0; ; offset += 100) {
+      const batch = all(
+        `SELECT f.*,u.name AS uploader FROM core_files f JOIN core_file_meta m ON f.id=m.file_id
+         LEFT JOIN iam_users u ON u.company_id=f.company_id AND u.id=f.created_by
+         WHERE ${where.join(" AND ")}
+         ORDER BY COALESCE(m.taken_at,f.received_at) DESC,f.id LIMIT 100 OFFSET ?`,
+        ...args, offset,
+      );
+      if (!batch.length) break;
+      const ids = JSON.stringify(batch.map(f => f.id));
+      const meta = new Map(all(
+        "SELECT * FROM core_file_meta WHERE file_id IN (SELECT value FROM json_each(?))", ids,
+      ).map(m => [m.file_id, m]));
+      const links = Map.groupBy(all(
+        `SELECT file_id,entity_type,entity_id,deleted_at,caption FROM core_record_files
+         WHERE company_id=? AND file_id IN (SELECT value FROM json_each(?))
+         ORDER BY created_at DESC,id`, actor.companyId, ids,
+      ), link => link.file_id);
+      for (const f of batch) {
+        const known = {
+          meta: meta.get(f.id),
+          links: links.get(f.id) ?? [],
+          uploader: f.uploader ?? f.created_by,
+        };
+        if (!canRead(actor, f, false, known)) continue;
+        total++;
+        if (total <= start || data.length === size) continue;
+        const row = describe(actor, f, known);
+        if (photos && query.planning) {
+          row.caption = known.visibleLink?.caption;
+          row.person = f.created_by;
+        }
+        data.push(row);
+      }
+      if (batch.length < 100) break;
+    }
+    return { data, page: { page, size, total } };
   }
   function history(actor, input) {
     // A module may add what belongs to its record: the approval, its lines and
