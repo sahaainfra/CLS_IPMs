@@ -192,11 +192,11 @@ export function Import({ r, t, go, actor }) {
               rows={6}
               value={text}
               onChange={(e) => edit(e.target.value)}
-              placeholder={"03\tRCC\t03.04\tConcrete\tm³\t125.5\t6500"}
+              placeholder={"03\tRCC\t03.04\t" + t("Concrete") + "\tm³\t125.5\t6500"}
             />
           </label>
           <label>
-            Excel (.xlsx)
+            {t("Excel")} {t("(.xlsx)")}
             <input type="file" accept=".xlsx" onChange={load} />
           </label>
           {sheet && (

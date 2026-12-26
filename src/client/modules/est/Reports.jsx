@@ -43,7 +43,7 @@ export function Comparison({ data, t }) {
             <select value={i} onChange={(e) => choose(Number(e.target.value))}>
               {data.versions.slice(1).map((r, j) => (
                 <option value={j + 1} key={r.revision}>
-                  v{r.revision}
+                  {t("v")}{r.revision}
                 </option>
               ))}
             </select>
@@ -53,7 +53,7 @@ export function Comparison({ data, t }) {
       <div className="panel padBox">
         {[before, now].map((v) => (
           <p key={v.revision}>
-            v{v.revision} · {v.count} {t("Items")}{" "}
+            {t("v")}{v.revision} · {v.count} {t("Items")}{" "}
             {v.selling != null && rupees(v.selling)}
           </p>
         ))}
@@ -137,8 +137,8 @@ export function Summary({ data, t }) {
       <table data-no-cards="" className="estSummary">
         <thead>
           <tr>
-            <th>{t("Diameter")} (mm)</th>
-            <th>{t("Weight")} (kg)</th>
+            <th>{t("Diameter")} ({t("mm")})</th>
+            <th>{t("Weight")} ({t("kg")})</th>
           </tr>
         </thead>
         <tbody>

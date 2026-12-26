@@ -106,3 +106,17 @@ test("master data preserves component keys, tax codes and example input", () => 
     );
   }
 });
+import { estText, rateTabs } from "../src/client/modules/est/labels.js";
+test("estimate tabs, comparisons and tax choices use shared words", () => {
+  for (const lang of languages) {
+    for (const key of [
+      ...Object.values(rateTabs),
+      "CREDIT",
+      "LOAD",
+      "Estimate reports",
+    ]) {
+      assert.ok(texts.has(key), key);
+      assert.equal(estText(lang)(key), say(lang, key));
+    }
+  }
+});
