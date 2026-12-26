@@ -1,3 +1,5 @@
+import * as jms from "./measurements.js";
+import {sendCode,sign} from "./jmsSignature.js";
 import {variation,saveIndex} from "./variation.js";
 import {acceptOrder,orderPaper} from "./workIssue.js";
 import {startRevision} from "./workRevision.js";
@@ -31,6 +33,15 @@ import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js"
 import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
 import {amendRight,closeRight} from "./changeLines.js";
 export const ctrRoutes = [
+ ["get","/ctr/measurement-books","ctr.jms.view",(d,r)=>jms.register(d,r.actor,r.query,true)],
+ ["get","/ctr/measurements","ctr.jms.view",(d,r)=>jms.register(d,r.actor,r.query)],
+ ["post","/ctr/measurements","ctr.jms.create",(d,r,k)=>jms.saveMeasurement(d,r.actor,r.body,k),201],
+ ["get","/ctr/measurements/:id","ctr.jms.view",(d,r)=>jms.detail(jms.context(d,r.actor,r.params.id))],
+ ["patch","/ctr/measurements/:id","ctr.jms.create",(d,r,k)=>jms.saveMeasurement(d,r.actor,r.body,k,r.params.id)],
+ ["get","/ctr/measurements/:id/daily-match","ctr.jms.view",(d,r)=>jms.detail(jms.context(d,r.actor,r.params.id)).lines.map(l=>({id:l.id,...l.daily}))],
+ ["post","/ctr/measurements/:id/fill-from-daily","ctr.jms.create",(d,r,k)=>jms.fillDaily(jms.context(d,r.actor,r.params.id,jms.create),k)],
+ ["post","/ctr/measurements/:id/send-for-signature","ctr.jms.create",sendCode],
+ ["post","/ctr/measurements/:id/sign","ctr.jms.create",(d,r)=>sign(jms.context(d,r.actor,r.params.id,jms.create),r.body)],
  ["get","/ctr/work-orders/:id/revisions/:rev/print",workOrderView,(d,r)=>orderPaper(d,r.actor,r.params.id,r.query,compareChange(d,r.actor,r.params.id,r.params.rev))],
  ["get","/ctr/price-variation/back-to-back","ctr.subbill.view",(d,r)=>variation(d,r.actor,r.query)],
  ["post","/ctr/work-orders/:id/price-variation","ctr.subbill.create",(d,r)=>variation(d,r.actor,{...r.body,workOrderId:r.params.id},true)],

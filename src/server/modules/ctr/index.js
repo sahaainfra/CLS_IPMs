@@ -1,3 +1,5 @@
+import {measurementFiles} from "./measurements.js";
+import {sendCode} from "./jmsSignature.js";
 import {changeResolver,owner} from "./amendments.js";
 import {changeType} from "./changeLines.js";
 import {orderFiles,dispatchOrder} from "./workIssue.js";
@@ -17,6 +19,7 @@ export const withCtr = (deps) => ({
   ...deps,
   fileResolvers: {
     ...deps.fileResolvers,
+    ctr_measurements:measurementFiles(deps),
     ctr_work_orders: orderFiles(deps),
     ctr_subcontractors: fileRule(deps, false),
     ctr_private_proof: fileRule(deps, true),
@@ -48,6 +51,7 @@ export const ctr = {
     "wo_free_issue",
     "wo_chargeable",
     "measurements",
+    "measurement_books", "jms_daily_links",
     "measurement_lines",
     "bills",
     "bill_lines",
@@ -65,6 +69,7 @@ export const ctr = {
     for (const [method, path, , answer, created = 200] of ctrRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
+        if(path.endsWith("/send-for-signature"))return sendCode(deps,req,res);
         if(path.endsWith("/issue")||path.endsWith("/code")) return dispatchOrder(deps,req,res,path.endsWith("/code"));
         if(path.endsWith("/print")) return answer(deps,req).then(p=>sendPaper(res,p));
         if (

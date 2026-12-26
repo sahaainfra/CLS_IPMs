@@ -27,6 +27,9 @@ const list = (kind, names) =>
 export const scope = {
   ctr_subcontractor_requests: project(),
   ctr_wo_revisions: project(),
+  ctr_measurement_books: project(),
+  site_daily_measures: project(),
+  ctr_jms_daily_links: project(),
   ctr_pv_indices: project(),
   ctr_pv_periods: project(),
   // The project itself is found by its code.
