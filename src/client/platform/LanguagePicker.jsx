@@ -22,6 +22,7 @@ export function LanguageProvider({ actor, setActor, children }) {
   const channel = useRef(null);
   function apply({ owner: from, language }) {
     if (from === owner && Object.hasOwn(languageNames, language)) {
+      document.documentElement.lang = language;
       setActor((current) =>
         current && ownerKey(current) === owner
           ? { ...current, language, askAtFirstSignIn: false }
@@ -71,7 +72,15 @@ export function LanguageProvider({ actor, setActor, children }) {
   return (
     <Language.Provider
       value={
-        enabled ? { language: actor.language, choose, busy, failed } : null
+        enabled
+          ? {
+              printLanguageChoice: actor.printLanguageChoice,
+              language: actor.language,
+              choose,
+              busy,
+              failed,
+            }
+          : null
       }
     >
       {actor.askAtFirstSignIn && enabled ? <LanguagePicker /> : children}
@@ -174,4 +183,23 @@ export function LanguageSettings({ settings, language, canEdit }) {
 export function useWords() {
   const language = useContext(Language)?.language ?? "en";
   return (key, values = {}) => say(language, key, values);
+}
+
+export function PrintLanguage({ value, onChange, disabled = false }) {
+  const context = useContext(Language);
+  if (!context?.printLanguageChoice) return null;
+  return (
+    <select
+      aria-label={say(context.language, "Document language")}
+      disabled={disabled}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      {Object.entries(languageNames).map(([code, label]) => (
+        <option key={code} lang={code} value={code}>
+          {label}
+        </option>
+      ))}
+    </select>
+  );
 }

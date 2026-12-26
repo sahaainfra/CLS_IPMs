@@ -31,6 +31,7 @@ import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
 import { instant, store, today } from "../updates/store.js";
 import { files } from "./files/service.js";
+import { wordOptions } from "./words.js";
 import { isEnabled } from "./flags.js";
 import { activeSettings, printedHeader } from "./printSettings.js";
 import { letterhead } from "./reports.js";
@@ -382,6 +383,11 @@ export async function printPaper(
       docId,
       docRevision,
     );
+  const canChooseLanguage = !issued && !signed?.code && !issue &&
+    isEnabled(deps.db,"ff.core.words1",deps.config.mode,actor.companyId) &&
+    wordOptions(deps.db,actor.companyId).printLanguageChoice;
+  const selected = canChooseLanguage ? q.language : undefined;
+  check(selected === undefined || ["en","te","hi"].includes(selected),422,"Choose a language");
   const row = issue
       ? s.one("SELECT * FROM qa_formats WHERE id=?", issue.format_id)
       : active(rows(s, "AND format_no=?", formatNo)),
@@ -422,7 +428,8 @@ export async function printPaper(
           .filter(Boolean)
           .join(" · "),
       },
-      words: printWords(kept.secondLanguage),
+      headingLanguage: selected,
+      words: printWords(selected ?? kept.secondLanguage),
       copies: wanted(row, q.copies),
       marks: over,
     },
@@ -430,7 +437,7 @@ export async function printPaper(
   );
   if (faults.length)
     console.error("Print check", formatNo, data.number, faults.slice(0, 5));
-  return answer({
+  const result = answer({
     q,
     pages,
     faults,
@@ -439,6 +446,7 @@ export async function printPaper(
     name: data.number,
     copyMarks: JSON.parse(row.copy_marks),
   });
+  return canChooseLanguage && q.view === "pages" ? {...result,canChooseLanguage} : result;
 }
 // A paper goes out as pages for the preview or as the file itself.
 export function sendPaper(res, paper) {
