@@ -150,7 +150,7 @@ function projectData(g) {
     comparisons: allowed(g, "proc.cs.view")
       ? read(
           g,
-          `SELECT * FROM proc_comparisons WHERE company_id=? AND project_id=? AND deleted_at IS NULL AND state IN ${holders(open)}`,
+          `SELECT * FROM proc_comparisons WHERE work_choice IS NULL AND company_id=? AND project_id=? AND deleted_at IS NULL AND state IN ${holders(open)}`,
           ...open,
         ).map((r) => ({
           ...r,

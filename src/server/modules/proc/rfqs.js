@@ -1,4 +1,13 @@
 import {
+  createWork,
+  scope,
+  workRfq,
+  sendWork,
+  quoteWork,
+  workList,
+  workEnabled,
+} from "./workRfqs.js";
+import {
   landedRate,
   quoteEnter,
   rfqCreate,
@@ -108,6 +117,7 @@ export function rfqStart(deps, actor, projectId) {
   };
 }
 export function createRfq(deps, actor, b, key) {
+  if (b?.kind === "WORK") return createWork(deps, actor, b, key);
   const g = procScope(deps, actor, b?.projectId, rfqCreate, flag),
     { s } = g;
   const list = (v, word) => {
@@ -227,11 +237,14 @@ function rfqScope(deps, actor, id, right) {
     String(id),
   );
   check(rfq, 404, "Request unavailable");
+  if (rfq.kind === "WORK")
+    return { g: scope(deps, actor, rfq.project_id, right), rfq };
   return { g: procScope(deps, actor, rfq.project_id, right, flag), rfq };
 }
 export function sendRfq(deps, actor, id) {
   const { g, rfq } = rfqScope(deps, actor, id, rfqCreate),
     day = today(deps);
+  if (rfq.kind === "WORK") return sendWork(g, rfq);
   check(rfq.state === "DRAFT", 409, "The request was sent already");
   for (const row of live(g, "proc_rfq_vendors", "rfq_id", rfq.id)) {
     const vendor = g.s.find("mdm_catalog", row.vendor_id),
@@ -356,6 +369,7 @@ const openForQuotes = (rfq) =>
   );
 export function addQuote(deps, actor, id, b) {
   const { g, rfq } = rfqScope(deps, actor, id, quoteEnter);
+  if (rfq.kind === "WORK") return quoteWork(g, rfq, b);
   openForQuotes(rfq);
   check(
     live(g, "proc_rfq_vendors", "rfq_id", rfq.id).some(
@@ -379,6 +393,7 @@ export function changeQuote(deps, actor, id, b) {
   const quote = store(deps, actor).find("proc_quotes", String(id));
   check(quote, 404, "Quotation unavailable");
   const { g, rfq } = rfqScope(deps, actor, quote.rfq_id, quoteEnter);
+  check(rfq.kind !== "WORK", 409, "Use the work quotation");
   openForQuotes(rfq);
   check(b?.version === quote.version, 409, "Record changed");
   saveQuote(g, rfq, quote.vendor_id, b, quote);
@@ -402,7 +417,12 @@ const summary = (g, rfq) => {
     label: rfqStates[rfq.state],
   };
 };
-export function listRfqs(deps, actor, { projectId = "all", status } = {}) {
+export function listRfqs(
+  deps,
+  actor,
+  { projectId = "all", status, kind } = {},
+) {
+  if (kind === "WORK") return workList(deps, actor, { projectId, status });
   check(actor?.userId, 401, "Sign in required");
   const { projects } = chooseProject(deps, actor, projectId, rfqView),
     chosen = projects.filter(
@@ -415,20 +435,23 @@ export function listRfqs(deps, actor, { projectId = "all", status } = {}) {
     "Choose a status of the list",
   );
   return {
+    workEnabled: chosen.some((p) => workEnabled(deps, actor, p.code)),
     projects,
     canCreate: chosen.some((p) => can(actor, rfqCreate, { projectId: p.code })),
     rows: chosen
       .flatMap(({ code }) => {
         const g = procScope(deps, actor, code, rfqView, flag);
-        return live(g, "proc_rfqs", "project_id", code).map((r) =>
-          summary(g, r),
-        );
+        return live(g, "proc_rfqs", "project_id", code)
+          .filter((r) => r.kind !== "WORK")
+          .map((r) => summary(g, r));
       })
       .filter((r) => r.state !== "CANCELLED" && (!status || r.state === status))
       .sort((a, b) => b.reference.localeCompare(a.reference)),
   };
 }
 export function oneRfq(deps, actor, id) {
+  const work = rfqScope(deps, actor, id, rfqView);
+  if (work.rfq.kind === "WORK") return workRfq(work.g, work.rfq);
   const { g, rfq } = rfqScope(deps, actor, id, rfqView),
     { s } = g,
     { current } = taxBook(s, g.projectId, today(deps)),
@@ -609,13 +632,21 @@ export async function rfqPdf(deps, actor, id, vendorId, q) {
 // Papers of a request, and the paper a vendor's quotation came on.
 export const rfqFiles = (deps) => (actor, id) => {
   const rfq = store(deps, actor).find("proc_rfqs", id);
-  return rfq && papers(actor, rfq, rfqCreate, rfq.state !== "CLOSED");
+  return (
+    rfq &&
+    (rfq.kind !== "WORK" || workEnabled(deps, actor, rfq.project_id)) &&
+    papers(actor, rfq, rfqCreate, rfq.state !== "CLOSED")
+  );
 };
 export const quoteFiles = (deps) => (actor, id) => {
   const s = store(deps, actor),
     quote = s.find("proc_quotes", id),
     rfq = quote && s.find("proc_rfqs", quote.rfq_id);
-  return rfq && papers(actor, rfq, quoteEnter, rfq.state === "SENT");
+  return (
+    rfq &&
+    (rfq.kind !== "WORK" || workEnabled(deps, actor, rfq.project_id)) &&
+    papers(actor, rfq, quoteEnter, rfq.state === "SENT")
+  );
 };
 const papers = (actor, rfq, right, open) => {
   const projectId = rfq.project_id;

@@ -52,3 +52,7 @@ npm run dev
 ## Current task · ERP-065
 
 ERP-017 merged into GitHub main at 60d5fa0a679c5bdfb1e27a649451677e02db0243. Remote SHA, report and fresh database check verified. [Post-merge checks](https://github.com/sahaainfra/CLS_IPMs/actions/runs/51954508656) started. The new working branch is erp/ERP-065. This section supersedes the earlier next step. See docs/erp/prompt-log/ERP-065.progress.md for completed work and pending checks. Run git diff --name-status 60d5fa0a...HEAD for the exact changed files. Use git ls-remote origin refs/heads/erp/ERP-065 refs/heads/main to confirm current tips. No full runs until expressly instructed.
+
+### ERP-065 server checkpoint
+
+The database and server implementation is on erp/ERP-065. See the progress log for test counts. Resume with the UI under src/client/modules/ctr, routing and Work tabs on both procurement lists. Then verify the tests in tests/ctr-work-rfq.test.js and e2e/ctr-work-comparison.spec.js, language catalogue, all standing checks and report. The implementation uses the existing CTR_WORK_CS approval and real quotations. For the exact server files run git diff --name-status 60d5fa0a...HEAD. No production migration or deployment has been performed.

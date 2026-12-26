@@ -1,3 +1,4 @@
+import { workStart } from "./workRfqs.js";
 import {
   comparisonCreate,
   comparisonView,
@@ -250,7 +251,12 @@ export const procRoutes = [
     "get",
     "/proc/rfqs/start",
     rfqCreate,
-    (deps, req) => rfqStart(deps, req.actor, req.query.projectId),
+    (deps, req) =>
+      (req.query.kind === "WORK" ? workStart : rfqStart)(
+        deps,
+        req.actor,
+        req.query.projectId,
+      ),
   ],
   [
     "get",

@@ -75,7 +75,7 @@ export const proc = {
         // A paper, or a file of a report.
         if (path.endsWith("/pdf") || (method === "get" && req.query.format))
           return answer(deps, req).then((paper) => sendPaper(res, paper));
-        if (method === "get" || req.body?.dryRun === true)
+        if (method === "get" || (req.body?.dryRun === true && !/^\/proc\/(rfqs|quotes|comparisons)(\/|$)/.test(path)))
           return res.json({ data: answer(deps, req) });
         const { status, body } = replay(deps, req, () => ({
           status: created,
