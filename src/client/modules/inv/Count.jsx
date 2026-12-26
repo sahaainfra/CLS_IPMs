@@ -1,3 +1,4 @@
+import { Draft, saveDraft, useDrafts } from "./Drafts";
 import { useState } from "react";
 import {
   adjustmentsPath,
@@ -37,19 +38,21 @@ export function Count({ actor, route, go, scope, hasPath, t }) {
     title = t("Stock counts"),
     c = answer ?? data,
     back = () => go(countsPath, route.chip || "All", "", scope);
-  if (!c) return <Shell {...{ title, back, error, t }} />;
   const again = (next) => {
       keep(next);
       refresh((n) => n + 1);
     },
-    left = c.lines.length - c.counted,
+    linesPath = "inv/counts/" + c?.id + "/lines/",
+    drafts = useDrafts(actor, c?.project, linesPath, again);
+  if (!c) return <Shell {...{ title, back, error, t }} />;
+  const left = c.lines.length - c.counted,
     buttons = [
       c.canCount && (
         <button
           key="send"
           type="button"
           className="primary"
-          disabled={busy || left > 0}
+          disabled={busy || drafts.length > 0 || left > 0}
           onClick={() => send("/submit", "POST", {}, again)}
         >
           {t("Send the count")}
@@ -68,7 +71,7 @@ export function Count({ actor, route, go, scope, hasPath, t }) {
         <button
           key="blind"
           type="button"
-          disabled={busy}
+          disabled={busy || drafts.length > 0}
           onClick={() => send("", "PUT", { blind: !c.blind }, again)}
         >
           {t(c.blind ? "Show the books to the counter" : "Hide the books")}
@@ -114,7 +117,8 @@ export function Count({ actor, route, go, scope, hasPath, t }) {
         {c.lines.map((l) => (
           <Line
             key={l.id}
-            {...{ c, l, actor, again, t }}
+            {...{ c, l, actor, t }}
+            draft={drafts.find((d) => d.stock.path === linesPath + l.id)}
             found={/^counted~(\d+)$/.exec(route.q ?? "")?.[1]}
           />
         ))}
@@ -133,19 +137,9 @@ export function Count({ actor, route, go, scope, hasPath, t }) {
     </div>
   );
 }
-function Line({ c, l, actor, again, found, t }) {
-  const { busy, send, error } = useSend(
-      "inv/counts/" + c.id + "/lines/" + l.id,
-      t,
-    ),
-    [round, next] = useState(0),
-    unit = t(l.unit),
-    books = l.bookMilli !== undefined,
-    save = (body) =>
-      send("", "PUT", body, (d) => {
-        next(round + 1);
-        again(d);
-      });
+function Line({ c, l, actor, draft, found, t }) {
+  const unit = t(l.unit),
+    books = l.bookMilli !== undefined;
   return (
     <li>
       <div>
@@ -180,32 +174,45 @@ function Line({ c, l, actor, again, found, t }) {
       )}
       <Shots photos={l.photos} t={t} />
       {c.canCount && (
-        <Entry key={round} {...{ c, l, unit, actor, save, busy, found, t }} />
+        <Entry
+          key={l.countedMilli}
+          {...{ c, l, unit, actor, draft, found, t }}
+        />
       )}
-      {error}
+      {draft && <Draft item={draft} t={t} />}
     </li>
   );
 }
-function Entry({ c, l, unit, actor, save, busy, found, t }) {
+function Entry({ c, l, unit, actor, draft, found, t }) {
   const taken = usePhotos(),
+    [busy, lock] = useState(false),
     [failed, fail] = useState("");
   return (
     <form
       className="storesEntry"
+      inert={!!draft}
       onSubmit={async (e) => {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.currentTarget));
+        if (draft || busy) return;
+        lock(true);
         fail("");
         try {
-          const photos = await taken.send();
-          await save({
-            countedMilli: milli(f.counted),
-            note: f.note,
-            reason: f.reason,
-            photos,
-          });
+          await saveDraft(
+            actor,
+            c.project,
+            "inv/counts/" + c.id + "/lines/" + l.id,
+            {
+              countedMilli: milli(f.counted),
+              note: f.note,
+              reason: f.reason,
+            },
+            taken.photos,
+          );
         } catch (problem) {
           fail(problem.message);
+        } finally {
+          lock(false);
         }
       }}
     >
@@ -245,7 +252,7 @@ function Entry({ c, l, unit, actor, save, busy, found, t }) {
         purposes={Object.entries(countPhotos)}
       />
       {failed && <p role="alert">{t(failed)}</p>}
-      <button disabled={busy}>{t("Save")}</button>
+      <button disabled={busy || !!draft}>{t("Save")}</button>
     </form>
   );
 }

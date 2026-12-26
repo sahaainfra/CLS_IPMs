@@ -43,6 +43,8 @@ export function syncItem(item, send) {
     try {
       const result = await send(item);
       await discard(item);
+      if (item.stock)
+        window.dispatchEvent(new CustomEvent("cls-stock-synced", { detail: { item, result } }));
       window.dispatchEvent(new Event("cls-files-synced"));
       return { queued: false, result };
     } catch (error) {
