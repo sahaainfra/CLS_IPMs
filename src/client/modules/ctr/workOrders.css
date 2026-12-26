@@ -216,3 +216,69 @@
     overflow-wrap: normal;
   }
 }
+.woPage .woChange {
+  border-top: 1px solid var(--line);
+  padding-top: var(--section-gap);
+}
+.woPage .woChange > .woStack {
+  flex: 1 1 230px;
+}
+.woPage .woChange .woActions {
+  align-items: center;
+}
+.woCompareValues {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--section-gap);
+  font-size: var(--detail-size);
+}
+.woCompareValues > div {
+  display: grid;
+  gap: 4px;
+}
+.woPage textarea {
+  max-width: 100%;
+  width: 100%;
+}
+.woPage .woGrid :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 767px) {
+  .woCompareValues {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .woCompareValues > div:last-child {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--section-gap);
+    align-items: baseline;
+  }
+}
+
+.woMeasure fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.woMeasure select {
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  .frame .woCompare .protocol .phoneAction:not(:empty) {
+    position: fixed;
+    inset-inline: 0;
+    margin: 0;
+    border-radius: 0;
+  }
+  .woCompare:has(.phoneAction:not(:empty)) {
+    padding-block: 4px;
+    margin-top: -4px;
+    max-height: calc(100dvh - var(--top-height) - var(--bottom) - var(--section-gap) - var(--touch) - 3.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}

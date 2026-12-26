@@ -907,8 +907,9 @@ on("inv.grn.value_replaced", (p, actor, deps) => {
 });
 // An amendment moves the commitment of its line by the difference, and its new
 // line begins one. A short close and a cancellation end what is still open.
-for (const name of ["proc.po.amended", "proc.po.closed", "proc.po.cancelled"]) {
-  eventTypes.define(name, { module: "proc", fields: ["projectId", "docNo"] });
+for (const name of ["proc.po.amended", "proc.po.closed", "proc.po.cancelled","ctr.workorder.amended","ctr.workorder.closed","ctr.workorder.cancelled"]) {
+  const work=name.startsWith("ctr.");
+  eventTypes.define(name, { module: work?"ctr":"proc", fields: ["projectId", "docNo"] });
   on(name, (p, actor, deps) => {
     const { projectId, amountPaise = 0, quantityMilli = 0 } = p;
     check(
@@ -918,7 +919,7 @@ for (const name of ["proc.po.amended", "proc.po.closed", "proc.po.cancelled"]) {
     );
     // Without a line of the ledger the event moves nothing.
     if (!p.eventId) return;
-    const amended = name === "proc.po.amended";
+    const amended = name.endsWith(".amended");
     check(
       valid(p.eventId) &&
         Number.isSafeInteger(amountPaise) &&
@@ -927,7 +928,7 @@ for (const name of ["proc.po.amended", "proc.po.closed", "proc.po.cancelled"]) {
       422,
       "Check cost event",
     );
-    if (amended && !p.consumes) return commitment(p, actor, deps, "PO", name);
+    if (amended && !p.consumes) return commitment(p, actor, deps, work?"WO":"PO", name);
     const sign = amended ? -1 : 1;
     release(
       deps,

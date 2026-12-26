@@ -165,6 +165,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    19 + // WOP-0002 amendment, revision snapshots, budget checks and workflow decisions
     19 + // Two work orders, terms, numbers, gate results and four approval decisions
     75 + // BOQ breakdown, two work RFQs, quotations, choices, numbers, workflow and final alert
     2 + 6 + 40 + // Named word reviewers, change history and demo word checks

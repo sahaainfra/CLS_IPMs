@@ -1,3 +1,4 @@
+import {variation,saveIndex} from "./variation.js";
 import {acceptOrder,orderPaper} from "./workIssue.js";
 import {startRevision} from "./workRevision.js";
 import { dashboardFile } from "./dashboardReport.js";
@@ -27,8 +28,22 @@ import { start, edit, submit, detail, checkDuplicate } from "./registration.js";
 import { selection } from "./registrationLife.js";
 import {createOrderRight} from "../../../shared/workOrders.js";
 import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js";
-import {submitOrder} from "./workApproval.js";
+import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
+import {amendRight,closeRight} from "./changeLines.js";
 export const ctrRoutes = [
+ ["get","/ctr/work-orders/:id/revisions/:rev/print",workOrderView,(d,r)=>orderPaper(d,r.actor,r.params.id,r.query,compareChange(d,r.actor,r.params.id,r.params.rev))],
+ ["get","/ctr/price-variation/back-to-back","ctr.subbill.view",(d,r)=>variation(d,r.actor,r.query)],
+ ["post","/ctr/work-orders/:id/price-variation","ctr.subbill.create",(d,r)=>variation(d,r.actor,{...r.body,workOrderId:r.params.id},true)],
+ ["post","/ctr/work-orders/:id/indices","ctr.subbill.create",(d,r)=>saveIndex(d,r.actor,r.params.id,{...r.body,indexId:null})],
+ ["post","/ctr/work-orders/:id/indices/:indexId/check","ctr.subsettings.edit",(d,r)=>saveIndex(d,r.actor,r.params.id,{indexId:r.params.indexId})],
+ ["post","/ctr/work-orders/:id/amend",amendRight,(d,r,k)=>amend(d,r.actor,r.params.id,r.body,k),201],
+ ["patch","/ctr/work-orders/:id/revisions/:rev",amendRight,(d,r,k)=>amend(d,r.actor,r.params.id,r.body,k,"AMEND",r.params.rev)],
+ ["get","/ctr/work-orders/:id/revisions",workOrderView,(d,r)=>revisionList(d,r.actor,r.params.id)],
+ ["get","/ctr/work-orders/:id/revisions/:rev/compare",workOrderView,(d,r)=>compareChange(d,r.actor,r.params.id,r.params.rev)],
+ ["post","/ctr/work-orders/:id/revisions/:rev/budget","bud.budget.amend",(d,r)=>changeBudget(d,r.actor,r.params.id,r.params.rev,r.body),201],
+ ["post","/ctr/work-orders/:id/short-close",closeRight,(d,r,k)=>amend(d,r.actor,r.params.id,r.body,k,"SHORT_CLOSE"),201],
+ ["post","/ctr/work-orders/:id/cancel",closeRight,(d,r,k)=>amend(d,r.actor,r.params.id,r.body,k,"CANCEL"),201],
+ ["post","/ctr/work-orders/:id/measurement-check","ctr.jms.view",(d,r)=>measureCheck(d,r.actor,r.params.id,r.body)],
  ["post","/ctr/work-orders/:id/copy",createOrderRight,(d,r,k)=>copyOrder(d,r.actor,r.params.id,k),201],
  ["get","/ctr/work-orders/:id/print",workOrderView,(d,r)=>orderPaper(d,r.actor,r.params.id,r.query)],
  ["post","/ctr/work-orders/:id/issue",createOrderRight],
@@ -43,7 +58,7 @@ export const ctrRoutes = [
  ["get","/ctr/work-orders/:id/gate",workOrderView,(d,r)=>readOrder(d,r.actor,r.params.id).items.map(l=>({id:l.id,description:l.description,...l.gate}))],
  ["get","/ctr/work-orders/:id/mapping",workOrderView,(d,r)=>readOrder(d,r.actor,r.params.id).items],
  ["patch","/ctr/work-orders/:id",createOrderRight,(d,r,k)=>saveOrder(d,r.actor,r.body,k,null,r.params.id)],
- ["post","/ctr/work-orders/:id/submit",createOrderRight,(d,r,k)=>submitOrder(d,r.actor,r.params.id,k)],
+ ["post","/ctr/work-orders/:id/submit",createOrderRight,(d,r,k)=>submitChange(d,r.actor,r.params.id,k)],
   [
     "post",
     "/ctr/sub-ratings/assessments",

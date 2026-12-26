@@ -247,6 +247,7 @@ function Project({ r, t, go, hasPath, reload }) {
               {t("Safety observations")} · {r.site.safety ?? "—"} ·{" "}
               {t("Safety penalties")} {r.safetyPenalties}
             </div>
+            {r.site.showHindrance && r.site.hindranceDays == null && <div>{t("No hindrance records yet")}</div>}
             {r.site.hindranceDays != null && (
               <div>
                 {t("Hindrance days")} · {r.site.hindranceDays}

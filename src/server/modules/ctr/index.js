@@ -1,3 +1,5 @@
+import {changeResolver,owner} from "./amendments.js";
+import {changeType} from "./changeLines.js";
 import {orderFiles,dispatchOrder} from "./workIssue.js";
 import {orderResolver} from "./workApproval.js";
 import {workOrderType,releaseType} from "../../../shared/subcontracts.js";
@@ -19,7 +21,9 @@ export const withCtr = (deps) => ({
     ctr_subcontractors: fileRule(deps, false),
     ctr_private_proof: fileRule(deps, true),
   },
+  revisionResolvers:{...deps.revisionResolvers,[changeType]:owner(deps)},
   workflowResolvers: {
+    [changeType]:changeResolver(deps),
     ...deps.workflowResolvers,
     [workOrderType]: orderResolver(deps,workOrderType),
     [releaseType]: orderResolver(deps,releaseType),
@@ -39,7 +43,7 @@ export const ctr = {
     "rating_inputs",
     "site_records",
     "rating_remarks",
-    "work_orders",
+    "work_orders","wo_revisions","pv_indices","pv_periods",
     "work_order_items",
     "wo_free_issue",
     "wo_chargeable",
