@@ -1,0 +1,1021 @@
+{
+ "te": [
+  {
+   "avoid": [
+    "ఆమోద",
+    "ధ్రువీకర"
+   ],
+   "use": "అప్రూవ్, అప్రూవల్",
+   "for_": "approve, approval",
+   "look": false
+  },
+  {
+   "avoid": [
+    "అభ్యర్థన"
+   ],
+   "use": "రిక్వెస్ట్",
+   "for_": "request; asking for material",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ముసాయిదా"
+   ],
+   "use": "డ్రాఫ్ట్",
+   "for_": "draft",
+   "look": false
+  },
+  {
+   "avoid": [
+    "నివేదిక"
+   ],
+   "use": "రిపోర్ట్, రిపోర్టులు",
+   "for_": "report",
+   "look": false
+  },
+  {
+   "avoid": [
+    "పట్టిక",
+    "జాబితా"
+   ],
+   "use": "లిస్ట్",
+   "for_": "list; a rate table is రేట్ల లిస్ట్",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ప్రణాళిక"
+   ],
+   "use": "ప్లాన్, ప్లానింగ్",
+   "for_": "plan, planning",
+   "look": false
+  },
+  {
+   "avoid": [
+    "యంత్ర"
+   ],
+   "use": "మెషిన్, మెషినరీ",
+   "for_": "machine, machinery",
+   "look": false
+  },
+  {
+   "avoid": [
+    "సిబ్బంది"
+   ],
+   "use": "స్టాఫ్",
+   "for_": "staff",
+   "look": false
+  },
+  {
+   "avoid": [
+    "సామగ్రి",
+    "పదార్థ",
+    "వస్తువు"
+   ],
+   "use": "మెటీరియల్",
+   "for_": "material; one thing in the list is ఐటమ్",
+   "look": false
+  },
+  {
+   "avoid": [
+    "చెల్లింపు"
+   ],
+   "use": "పేమెంట్",
+   "for_": "payment (the noun). చెల్లించండి, చెల్లించారు stay as verbs",
+   "look": false
+  },
+  {
+   "avoid": [
+    "తనిఖీ"
+   ],
+   "use": "చెక్, ఇన్‌స్పెక్షన్",
+   "for_": "check; inspection (Quality)",
+   "look": false
+  },
+  {
+   "avoid": [
+    "గిడ్డంగి",
+    "నిల్వ"
+   ],
+   "use": "స్టోర్, స్టాక్",
+   "for_": "store (the place); stock (the material)",
+   "look": false
+  },
+  {
+   "avoid": [
+    "సరఫరాదారు"
+   ],
+   "use": "సప్లయర్",
+   "for_": "supplier",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ఒప్పంద"
+   ],
+   "use": "కాంట్రాక్ట్, అగ్రిమెంట్",
+   "for_": "contract; agreement (the paper)",
+   "look": false
+  },
+  {
+   "avoid": [
+    "భద్రపర"
+   ],
+   "use": "సేవ్ చేయండి, సేవ్ అయింది",
+   "for_": "save, saved",
+   "look": false
+  },
+  {
+   "avoid": [
+    "మరియు"
+   ],
+   "use": "a comma",
+   "for_": "and",
+   "look": false
+  },
+  {
+   "avoid": [
+    "లేదా"
+   ],
+   "use": "లేదా is right in a sentence; use / in a short label",
+   "for_": "or",
+   "look": true
+  },
+  {
+   "avoid": [
+    "తదుపరి"
+   ],
+   "use": "తర్వాత",
+   "for_": "next",
+   "look": false
+  },
+  {
+   "avoid": [
+    "మునుపటి"
+   ],
+   "use": "ముందుది, పోయిన",
+   "for_": "previous",
+   "look": false
+  },
+  {
+   "avoid": [
+    "నుండి"
+   ],
+   "use": "నుంచి",
+   "for_": "from",
+   "look": false
+  },
+  {
+   "avoid": [
+    "మళ్ళీ"
+   ],
+   "use": "మళ్లీ",
+   "for_": "again",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ప్రాజెక్టు(?!ల)"
+   ],
+   "use": "ప్రాజెక్ట్",
+   "for_": "project (plural ప్రాజెక్టులు)",
+   "look": false
+  },
+  {
+   "avoid": [
+    "రికార్డు(?!ల)"
+   ],
+   "use": "రికార్డ్",
+   "for_": "record (plural రికార్డులు)",
+   "look": false
+  },
+  {
+   "avoid": [
+    "కాంక్రీటు"
+   ],
+   "use": "కాంక్రీట్",
+   "for_": "concrete",
+   "look": false
+  },
+  {
+   "avoid": [
+    "మీటరు"
+   ],
+   "use": "మీటర్",
+   "for_": "meter",
+   "look": false
+  },
+  {
+   "avoid": [
+    "బ్యాంకు"
+   ],
+   "use": "బ్యాంక్",
+   "for_": "bank",
+   "look": false
+  },
+  {
+   "avoid": [
+    "సవరణ"
+   ],
+   "use": "రివిజన్, మార్పు",
+   "for_": "revision; a small change",
+   "look": false
+  },
+  {
+   "avoid": [
+    "సవరించ"
+   ],
+   "use": "మార్చండి",
+   "for_": "edit",
+   "look": false
+  },
+  {
+   "avoid": [
+    "సంచిక",
+    "కొత్త రూపం"
+   ],
+   "use": "వెర్షన్",
+   "for_": "version",
+   "look": false
+  },
+  {
+   "avoid": [
+    "సమీక్ష",
+    "పరిశీలన"
+   ],
+   "use": "చూడండి, చూస్తున్నారు",
+   "for_": "review",
+   "look": false
+  },
+  {
+   "avoid": [
+    "వేచి"
+   ],
+   "use": "ఆగింది, పెండింగ్",
+   "for_": "waiting",
+   "look": false
+  },
+  {
+   "avoid": [
+    "అంచనా"
+   ],
+   "use": "ఎస్టిమేట్",
+   "for_": "estimate; a guess for the future is ముందస్తు అంచనా",
+   "look": true
+  },
+  {
+   "avoid": [
+    "పరిమితి"
+   ],
+   "use": "లిమిట్",
+   "for_": "limit",
+   "look": false
+  },
+  {
+   "avoid": [
+    "అనుమతి"
+   ],
+   "use": "పర్మిషన్",
+   "for_": "permission",
+   "look": false
+  },
+  {
+   "avoid": [
+    "పత్రం",
+    "పత్రాలు"
+   ],
+   "use": "డాక్యుమెంట్",
+   "for_": "document",
+   "look": false
+  },
+  {
+   "avoid": [
+    "విద్యుత్"
+   ],
+   "use": "కరెంట్, ఎలక్ట్రికల్",
+   "for_": "electrical",
+   "look": false
+  },
+  {
+   "avoid": [
+    "పురోగతి"
+   ],
+   "use": "ప్రోగ్రెస్",
+   "for_": "progress",
+   "look": false
+  },
+  {
+   "avoid": [
+    "మైలురా"
+   ],
+   "use": "మైల్‌స్టోన్",
+   "for_": "milestone",
+   "look": false
+  },
+  {
+   "avoid": [
+    "స్థితి"
+   ],
+   "use": "స్టేటస్",
+   "for_": "status",
+   "look": false
+  },
+  {
+   "avoid": [
+    "వినియోగ"
+   ],
+   "use": "వాడకం; a login is యూజర్",
+   "for_": "use; user",
+   "look": false
+  },
+  {
+   "avoid": [
+    "వినియోగదారు"
+   ],
+   "use": "యూజర్",
+   "for_": "user",
+   "look": false
+  },
+  {
+   "avoid": [
+    "పర్యవేక్షకుడు"
+   ],
+   "use": "సూపర్‌వైజర్",
+   "for_": "supervisor",
+   "look": false
+  },
+  {
+   "avoid": [
+    "నమూనా"
+   ],
+   "use": "శాంపిల్",
+   "for_": "sample",
+   "look": true
+  },
+  {
+   "avoid": [
+    "భాగస్వామి"
+   ],
+   "use": "పార్ట్‌నర్",
+   "for_": "outside partner",
+   "look": false
+  },
+  {
+   "avoid": [
+    "వేతన"
+   ],
+   "use": "జీతం, కూలి",
+   "for_": "salary (monthly), wages (daily)",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ఆర్థిక"
+   ],
+   "use": "ఫైనాన్స్, ఫైనాన్షియల్",
+   "for_": "finance",
+   "look": false
+  },
+  {
+   "avoid": [
+    "సమర్పించ"
+   ],
+   "use": "పంపండి, పంపారు",
+   "for_": "submit",
+   "look": false
+  },
+  {
+   "avoid": [
+    "తిరస్కరించ"
+   ],
+   "use": "రిజెక్ట్ అయింది",
+   "for_": "reject",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ఉపసంహరించ"
+   ],
+   "use": "వెనక్కి తీసుకున్నారు",
+   "for_": "withdraw",
+   "look": false
+  },
+  {
+   "avoid": [
+    "నిర్ధారించ"
+   ],
+   "use": "ఖాయం చేయండి",
+   "for_": "confirm",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ధృవీకర"
+   ],
+   "use": "సర్టిఫై, సరిచూడండి",
+   "for_": "certify; verify",
+   "look": false
+  },
+  {
+   "avoid": [
+    "జోడించ"
+   ],
+   "use": "చేర్చండి",
+   "for_": "add",
+   "look": false
+  },
+  {
+   "avoid": [
+    "సృష్టించ"
+   ],
+   "use": "తయారు చేయండి",
+   "for_": "create",
+   "look": false
+  },
+  {
+   "avoid": [
+    "రూపొందించ"
+   ],
+   "use": "తయారు చేయండి",
+   "for_": "make, generate",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ముద్రణ",
+    "ముద్రించ"
+   ],
+   "use": "ప్రింట్",
+   "for_": "print",
+   "look": false
+  },
+  {
+   "avoid": [
+    "దిగుమతి"
+   ],
+   "use": "ఫైల్ నుంచి తీసుకోండి",
+   "for_": "import",
+   "look": false
+  },
+  {
+   "avoid": [
+    "దించుకోండి",
+    "దించు"
+   ],
+   "use": "డౌన్‌లోడ్ చేయండి",
+   "for_": "download",
+   "look": false
+  },
+  {
+   "avoid": [
+    "అందుబాటులో"
+   ],
+   "use": "లేదు, రావట్లేదు, పని చేయట్లేదు",
+   "for_": "available, unavailable",
+   "look": true
+  },
+  {
+   "avoid": [
+    "ప్రారంభ"
+   ],
+   "use": "మొదలు",
+   "for_": "start",
+   "look": false
+  },
+  {
+   "avoid": [
+    "వ్యత్యాస"
+   ],
+   "use": "తేడా",
+   "for_": "difference, variance",
+   "look": false
+  },
+  {
+   "avoid": [
+    "వ్యయ"
+   ],
+   "use": "ఖర్చు",
+   "for_": "cost",
+   "look": false
+  },
+  {
+   "avoid": [
+    "బీఓక్యూ"
+   ],
+   "use": "BOQ",
+   "for_": "BOQ",
+   "look": false
+  },
+  {
+   "avoid": [
+    "జీఎస్టీ"
+   ],
+   "use": "GST",
+   "for_": "GST",
+   "look": false
+  },
+  {
+   "avoid": [
+    "పీఎఫ్"
+   ],
+   "use": "PF",
+   "for_": "PF",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ఈఎస్ఐ"
+   ],
+   "use": "ESI",
+   "for_": "ESI",
+   "look": false
+  },
+  {
+   "avoid": [
+    "హెచ్ఎస్ఎన్"
+   ],
+   "use": "HSN",
+   "for_": "HSN",
+   "look": false
+  },
+  {
+   "avoid": [
+    "హెచ్ఆర్"
+   ],
+   "use": "HR",
+   "for_": "HR",
+   "look": false
+  },
+  {
+   "avoid": [
+    "డబ్ల్యూబీఎస్"
+   ],
+   "use": "WBS",
+   "for_": "WBS",
+   "look": false
+  },
+  {
+   "avoid": [
+    "బీబీఎస్"
+   ],
+   "use": "BBS",
+   "for_": "BBS",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ఎంఐఎస్"
+   ],
+   "use": "MIS",
+   "for_": "MIS",
+   "look": false
+  },
+  {
+   "avoid": [
+    "జీపీఎస్"
+   ],
+   "use": "GPS",
+   "for_": "GPS",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ఘన మీట"
+   ],
+   "use": "m³",
+   "for_": "cubic metre",
+   "look": false
+  },
+  {
+   "avoid": [
+    "చదరపు మీట"
+   ],
+   "use": "m²",
+   "for_": "square metre",
+   "look": false
+  },
+  {
+   "avoid": [
+    "మి\\.మీ"
+   ],
+   "use": "mm",
+   "for_": "millimetre",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ఉప ఒప్పంద",
+    "ఉపకాంట్రాక్ట"
+   ],
+   "use": "సబ్ కాంట్రాక్ట్",
+   "for_": "subcontract",
+   "look": false
+  },
+  {
+   "avoid": [
+    "పరిమాణ"
+   ],
+   "use": "క్వాంటిటీ",
+   "for_": "quantity",
+   "look": false
+  },
+  {
+   "avoid": [
+    "వనరుల"
+   ],
+   "use": "రిసోర్స్, or name the thing",
+   "for_": "resource",
+   "look": false
+  },
+  {
+   "avoid": [
+    "మిశ్రమం"
+   ],
+   "use": "మిక్స్",
+   "for_": "mix",
+   "look": false
+  },
+  {
+   "avoid": [
+    "పోత"
+   ],
+   "use": "కాంక్రీట్ వేయడం",
+   "for_": "pour",
+   "look": false
+  },
+  {
+   "avoid": [
+    "నిర్వహణ"
+   ],
+   "use": "మెయింటెనెన్స్, అడ్మినిస్ట్రేషన్",
+   "for_": "maintenance; administration",
+   "look": true
+  },
+  {
+   "avoid": [
+    "వృత్తి"
+   ],
+   "use": "పని రకం",
+   "for_": "trade of a worker",
+   "look": true
+  },
+  {
+   "avoid": [
+    "అనుసంధాన"
+   ],
+   "use": "జత, లింక్",
+   "for_": "link",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ఐచ్ఛిక"
+   ],
+   "use": "కావాలంటే",
+   "for_": "optional",
+   "look": false
+  },
+  {
+   "avoid": [
+    "పాక్షిక"
+   ],
+   "use": "కొంత",
+   "for_": "partly",
+   "look": false
+  },
+  {
+   "avoid": [
+    "ప్రాతిపదిక"
+   ],
+   "use": "దేని మీద లెక్క",
+   "for_": "basis",
+   "look": false
+  },
+  {
+   "avoid": [
+    "పునరుద్ధర"
+   ],
+   "use": "రెన్యూ, తిరిగి తెచ్చుకోండి",
+   "for_": "renew; restore",
+   "look": true
+  }
+ ],
+ "hi": [
+  {
+   "avoid": [
+    "अनुमोद"
+   ],
+   "use": "मंज़ूरी, मंज़ूर",
+   "for_": "approve, approval"
+  },
+  {
+   "avoid": [
+    "निवेदन",
+    "अभ्यर्थना"
+   ],
+   "use": "रिक्वेस्ट",
+   "for_": "request"
+  },
+  {
+   "avoid": [
+    "प्रारूप",
+    "मसौदा"
+   ],
+   "use": "ड्राफ़्ट",
+   "for_": "draft"
+  },
+  {
+   "avoid": [
+    "प्रतिवेदन"
+   ],
+   "use": "रिपोर्ट",
+   "for_": "report"
+  },
+  {
+   "avoid": [
+    "सूची",
+    "तालिका"
+   ],
+   "use": "लिस्ट",
+   "for_": "list"
+  },
+  {
+   "avoid": [
+    "नियोजन",
+    "योजना"
+   ],
+   "use": "प्लान, प्लानिंग",
+   "for_": "plan"
+  },
+  {
+   "avoid": [
+    "यंत्र"
+   ],
+   "use": "मशीन, मशीनरी",
+   "for_": "machine"
+  },
+  {
+   "avoid": [
+    "कार्मिक"
+   ],
+   "use": "स्टाफ़",
+   "for_": "staff"
+  },
+  {
+   "avoid": [
+    "सामग्री"
+   ],
+   "use": "मटेरियल",
+   "for_": "material"
+  },
+  {
+   "avoid": [
+    "आपूर्तिकर्ता",
+    "प्रदायक"
+   ],
+   "use": "सप्लायर",
+   "for_": "supplier"
+  },
+  {
+   "avoid": [
+    "अनुबंध"
+   ],
+   "use": "कॉन्ट्रैक्ट, एग्रीमेंट",
+   "for_": "contract"
+  },
+  {
+   "avoid": [
+    "सहेज"
+   ],
+   "use": "सेव करें",
+   "for_": "save"
+  },
+  {
+   "avoid": [
+    "एवं",
+    "तथा"
+   ],
+   "use": "और",
+   "for_": "and"
+  },
+  {
+   "avoid": [
+    "निरीक्षण"
+   ],
+   "use": "इंस्पेक्शन",
+   "for_": "inspection"
+  },
+  {
+   "avoid": [
+    "परियोजना"
+   ],
+   "use": "प्रोजेक्ट",
+   "for_": "project"
+  },
+  {
+   "avoid": [
+    "संशोधन"
+   ],
+   "use": "रिवीज़न, बदलाव",
+   "for_": "revision"
+  },
+  {
+   "avoid": [
+    "संस्करण"
+   ],
+   "use": "वर्शन",
+   "for_": "version"
+  },
+  {
+   "avoid": [
+    "समीक्षा"
+   ],
+   "use": "देखकर बताएं",
+   "for_": "review"
+  },
+  {
+   "avoid": [
+    "लंबित",
+    "प्रतीक्षारत"
+   ],
+   "use": "बाकी",
+   "for_": "pending"
+  },
+  {
+   "avoid": [
+    "प्राक्कलन"
+   ],
+   "use": "एस्टीमेट",
+   "for_": "estimate"
+  },
+  {
+   "avoid": [
+    "निविदा"
+   ],
+   "use": "टेंडर",
+   "for_": "tender"
+  },
+  {
+   "avoid": [
+    "विद्युत"
+   ],
+   "use": "बिजली",
+   "for_": "electrical"
+  },
+  {
+   "avoid": [
+    "उपयोगकर्ता"
+   ],
+   "use": "यूज़र",
+   "for_": "user"
+  },
+  {
+   "avoid": [
+    "पर्यवेक्षक"
+   ],
+   "use": "सुपरवाइज़र",
+   "for_": "supervisor"
+  },
+  {
+   "avoid": [
+    "नमूना"
+   ],
+   "use": "सैंपल",
+   "for_": "sample"
+  },
+  {
+   "avoid": [
+    "वेतन"
+   ],
+   "use": "सैलरी (महीने की), मज़दूरी (रोज़ की)",
+   "for_": "pay"
+  },
+  {
+   "avoid": [
+    "प्रस्तुत करें",
+    "जमा करें"
+   ],
+   "use": "भेजें",
+   "for_": "submit"
+  },
+  {
+   "avoid": [
+    "अस्वीकृत"
+   ],
+   "use": "नामंज़ूर",
+   "for_": "rejected"
+  },
+  {
+   "avoid": [
+    "प्रत्याहरण"
+   ],
+   "use": "वापस लिया गया",
+   "for_": "withdraw"
+  },
+  {
+   "avoid": [
+    "सत्यापित"
+   ],
+   "use": "जांचकर पक्का करें",
+   "for_": "verify"
+  },
+  {
+   "avoid": [
+    "मुद्रण"
+   ],
+   "use": "प्रिंट",
+   "for_": "print"
+  },
+  {
+   "avoid": [
+    "उपलब्ध नहीं"
+   ],
+   "use": "नहीं है, नहीं मिल रहा",
+   "for_": "unavailable"
+  },
+  {
+   "avoid": [
+    "व्यय"
+   ],
+   "use": "खर्च",
+   "for_": "cost"
+  },
+  {
+   "avoid": [
+    "विचलन"
+   ],
+   "use": "फ़र्क",
+   "for_": "variance"
+  },
+  {
+   "avoid": [
+    "घन मीटर"
+   ],
+   "use": "m³",
+   "for_": "cubic metre"
+  },
+  {
+   "avoid": [
+    "वर्ग मीटर"
+   ],
+   "use": "m²",
+   "for_": "square metre"
+  },
+  {
+   "avoid": [
+    "जीएसटी"
+   ],
+   "use": "GST",
+   "for_": "GST"
+  },
+  {
+   "avoid": [
+    "पीएफ"
+   ],
+   "use": "PF",
+   "for_": "PF"
+  },
+  {
+   "avoid": [
+    "एचआर"
+   ],
+   "use": "HR",
+   "for_": "HR"
+  },
+  {
+   "avoid": [
+    "उत्खनन"
+   ],
+   "use": "खुदाई",
+   "for_": "excavation"
+  },
+  {
+   "avoid": [
+    "प्रबलन"
+   ],
+   "use": "सरिया",
+   "for_": "reinforcement"
+  },
+  {
+   "avoid": [
+    "गुणवत्ता"
+   ],
+   "use": "क्वालिटी",
+   "for_": "quality"
+  },
+  {
+   "avoid": [
+    "उपस्थिति"
+   ],
+   "use": "हाज़िरी",
+   "for_": "attendance"
+  },
+  {
+   "avoid": [
+    "अवकाश"
+   ],
+   "use": "छुट्टी",
+   "for_": "leave"
+  }
+ ]
+}
