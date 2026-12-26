@@ -41,6 +41,13 @@ export function sources(g) {
   return { contract, boq, activities, wbs, lines };
 }
 export function mapItem(src, type, b, opening = false) {
+  check(
+    b &&
+      typeof b === "object" &&
+      (b.milestones == null || Array.isArray(b.milestones)),
+    422,
+    "Check the item and milestones",
+  );
   const { lines, boq, wbs, activities, contract } = src;
   const internal = b.notInBoq === true;
   const client = internal
@@ -101,7 +108,11 @@ export function mapItem(src, type, b, opening = false) {
   const marginPaise =
     reference == null ? null : price(quantityMilli, reference) - amountPaise;
   const milestones = (b.milestones || []).map((m) => {
-    check(type === "LUMP_SUM" && date(m.dueOn), 422, "Check milestone date");
+    check(
+      type === "LUMP_SUM" && m && date(m.dueOn),
+      422,
+      "Check milestone date",
+    );
     return { dueOn: m.dueOn, shareBp: whole(m.shareBp, 10000, 1) };
   });
   if (milestones.length)
@@ -219,7 +230,27 @@ export function evaluate(g, items, id, record = false, live = false) {
           .filter((x) => x.boqLineId === l.boqLineId)
           .reduce((t, x) => t + x.quantityMilli, 0)
       : 0;
-    const excess = usedQty > l.client?.quantityMilli;
+    // Only a quantity increase in this approved line's lineage can cover a BOQ overrun.
+    const beyondBoq = usedQty > l.client?.quantityMilli;
+    const extended =
+      beyondBoq &&
+      l.unit === l.budgetUnit &&
+      a.quantityMilli >= usedQty &&
+      s.one(
+        `WITH RECURSIVE history(id,source_line_id,quantity_milli) AS (
+         SELECT id,source_line_id,quantity_milli FROM bud_lines WHERE company_id=? AND project_id=? AND id=?
+         UNION SELECT b.id,b.source_line_id,b.quantity_milli FROM bud_lines b
+         JOIN history h ON b.id=h.source_line_id WHERE b.company_id=? AND b.project_id=?
+       ) SELECT 1 FROM history h JOIN history old ON old.id=h.source_line_id
+         WHERE h.quantity_milli>old.quantity_milli AND h.quantity_milli>=? LIMIT 1`,
+        s.c,
+        projectId,
+        l.budgetLineId,
+        s.c,
+        projectId,
+        usedQty,
+      );
+    const excess = beyondBoq && !extended;
     const missing = !l.budgetLineId || !a.found;
     const result = live
       ? "Within budget"
@@ -236,7 +267,7 @@ export function evaluate(g, items, id, record = false, live = false) {
       usedQty,
       result,
       blocked: result !== "Within budget",
-      reasonType: excess ? "QUANTITY_CHANGE" : a.reasonType,
+      reasonType: !missing && excess ? "QUANTITY_CHANGE" : a.reasonType,
       leftAfter: live ? a.balance : a.leftAfter,
       usedPct: a.budget
         ? Math.round(((a.used + (live ? 0 : amountPaise)) * 10000) / a.budget) /

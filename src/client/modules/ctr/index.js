@@ -1,3 +1,4 @@
+import {createOrderRight,orderFlag,orderPath} from "../../../shared/workOrders.js";
 import {
   registrationFlag,
   registerPath,
@@ -17,6 +18,14 @@ import {
   workOrderView,
 } from "../../../shared/subcontracts.js";
 export const ctrPages = [
+  ...[false, true].map(create=>({
+    path:orderPath+(create?"/new":""),
+    label:create?"New work order":"Work orders",
+    permission:create?createOrderRight:workOrderView,
+    flag:orderFlag,
+    icon:"folder",
+    Page:lazy(()=>import("./WorkOrders"))
+  })),
   {
     path: "/ctr/work-rfqs",
     label: "Work RFQs",

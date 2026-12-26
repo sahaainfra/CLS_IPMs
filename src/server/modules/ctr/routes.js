@@ -26,9 +26,10 @@ import { registerRight } from "../../../shared/registration.js";
 import { start, edit, submit, detail, checkDuplicate } from "./registration.js";
 import { selection } from "./registrationLife.js";
 import {createOrderRight} from "../../../shared/workOrders.js";
-import {choices,readOrder,listOrders,saveOrder} from "./workOrders.js";
+import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js";
 import {submitOrder} from "./workApproval.js";
 export const ctrRoutes = [
+ ["post","/ctr/work-orders/:id/copy",createOrderRight,(d,r,k)=>copyOrder(d,r.actor,r.params.id,k),201],
  ["get","/ctr/work-orders/:id/print",workOrderView,(d,r)=>orderPaper(d,r.actor,r.params.id,r.query)],
  ["post","/ctr/work-orders/:id/issue",createOrderRight],
  ["post","/ctr/work-orders/:id/code",createOrderRight],

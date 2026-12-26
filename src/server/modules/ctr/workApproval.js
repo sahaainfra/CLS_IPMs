@@ -85,10 +85,15 @@ export function submitOrder(deps, a, id, key) {
   }
   return readOrder(deps, a, id);
 }
-function approve(g) {
+function approve(g, context) {
   const { s, o, projectId: project_id } = g,
     vendor = party(g, o.subcontractor_id).name;
   const items = ready(g);
+  check(
+    context.negative || !items.some((l) => l.negative),
+    409,
+    "Margin changed. Send back for Director approval",
+  );
   s.save(orders, { state: "APPROVED", approved_on: today(g.deps) }, o);
   for (const l of items) {
     const row = s.find(lines, l.id);
@@ -182,7 +187,7 @@ export function orderResolver(deps, chain) {
     onDecision(a, d) {
       const g = orderScope(deps, a, d.doc_id);
       if (g.o.state === d.status) return;
-      if (d.status === "APPROVED") approve(g);
+      if (d.status === "APPROVED") approve(g, JSON.parse(d.context));
       else g.s.save(orders, { state: d.status }, g.o);
     },
     card(d) {

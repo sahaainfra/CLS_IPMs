@@ -15,6 +15,7 @@ import { date } from "../hr/validators.js";
 import { store, today, instant } from "../updates/store.js";
 import { note, technical } from "../proc/workRfqs.js";
 import { ctrScope, nextNumber } from "./service.js";
+import { workItems } from "./budgetComparison.js";
 import { itemsOf } from "./openingOrders.js";
 import { eligibility } from "./registrationLife.js";
 import { settingOf } from "./values.js";
@@ -42,7 +43,8 @@ export const own = (g, o) =>
   can(g.actor, createOrderRight, { projectId: g.projectId });
 export function orderScope(deps, a, id, right = workOrderView) {
   check(a?.userId, 401, "Sign in required");
-  const o = store(deps, a).find(orders, id);
+  const s = store(deps, a);
+  const o = s.find(orders, id);
   check(o, 404, "Work order not found");
   return { ...ctrScope(deps, a, o.project_id, right, orderFlag), o };
 }
@@ -105,6 +107,14 @@ export function choices(deps, a, p) {
   };
 }
 function materials(g, b, items) {
+  for (const rows of [b.freeIssue, b.chargeable, b.machines]) {
+    check(
+      rows == null ||
+        (Array.isArray(rows) && rows.every((x) => x && typeof x === "object")),
+      422,
+      "Check the material and machine lists",
+    );
+  }
   const read = (x, free) => {
     const m = catalogue(g.s, x.itemId, g.projectId);
     const row = { item_id: m.id, name: m.name, unit: m.unit };
@@ -330,12 +340,27 @@ export function saveOrder(deps, a, input, key, csId = null, id = null) {
   add("ctr_wo_chargeable", detail.chargeable);
   return readOrder(deps, a, work_order_id);
 }
-export function evaluated(g, record = false) {
+function progress(g) {
+  return new Map(workItems(g).map((l) => [l.id, l]));
+}
+export function evaluated(g, record = false, totals = progress(g)) {
   const src = sources(g),
     o = g.o;
   return evaluate(
     g,
-    itemsOf(g.s, o.id).map((l) => mapped(src, o, l)),
+    itemsOf(g.s, o.id).map((l) => {
+      const item = mapped(src, o, l),
+        v = totals.get(l.id);
+      const certifiedPaise = v?.billedPaise ?? item.certifiedPaise;
+      return {
+        ...item,
+        certifiedPaise,
+        certifiedMilli: v?.billedMilli ?? item.certifiedMilli,
+        billedMilli: v?.billedMilli ?? item.certifiedMilli,
+        measuredMilli: v?.measuredMilli ?? item.certifiedMilli,
+        openPaise: o.state === "CLOSED" ? 0 : item.amountPaise - certifiedPaise,
+      };
+    }),
     o.id,
     record,
     live(o),
@@ -376,7 +401,7 @@ function summary(g, o, items) {
     ...(money && {
       amountPaise: o.amount_paise,
       certifiedPaise: certified,
-      openPaise: o.amount_paise - certified,
+      openPaise: o.state === "CLOSED" ? 0 : o.amount_paise - certified,
       certifiedPct: o.amount_paise
         ? Math.round((certified * 10000) / o.amount_paise) / 100
         : 0,
@@ -397,6 +422,7 @@ export function listOrders(deps, a, q) {
   check(projects.length, 403, "Subcontracts access denied");
   const rows = projects.flatMap(({ code }) => {
     const g = ctrScope(deps, a, code, workOrderView, orderFlag);
+    const totals = progress(g);
     return g.s
       .all(
         "SELECT * FROM ctr_work_orders WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY created_at DESC",
@@ -408,7 +434,7 @@ export function listOrders(deps, a, q) {
           (!q.subcontractorId || o.subcontractor_id === q.subcontractorId) &&
           (!q.status || status(o) === q.status),
       )
-      .map((o) => summary(g, o, evaluated({ ...g, o })));
+      .map((o) => summary(g, o, evaluated({ ...g, o }, false, totals)));
   });
   return {
     rows,
@@ -419,9 +445,20 @@ export function listOrders(deps, a, q) {
   };
 }
 export function readOrder(deps, a, id) {
+  if (/^WOP?-\d+$/.test(id)) {
+    check(a?.userId, 401, "Sign in required");
+    const db = store(deps, a);
+    id =
+      db.one(
+        "SELECT id FROM ctr_work_orders WHERE company_id=? AND reference=? AND deleted_at IS NULL",
+        db.c,
+        id,
+      )?.id || id;
+  }
   const g = orderScope(deps, a, id),
     { s, projectId: p, o } = g,
     items = evaluated(g);
+
   const row = summary(g, o, items),
     maker = own(g, o),
     opening = o.source === "OPENING";
@@ -435,6 +472,7 @@ export function readOrder(deps, a, id) {
     );
   const data = {
     ...row,
+    canCheck: can(a, "bud.check.use", { projectId: p }),
     canEdit: maker && row.state === "DRAFT",
     canIssue: maker && row.state === "APPROVED",
     canAccept: maker && row.state === "ISSUED",
@@ -448,20 +486,6 @@ export function readOrder(deps, a, id) {
       { revision: o.revision, reference: o.reference, state: row.state },
     ],
   };
-  for (const l of items) {
-    l.measuredMilli =
-      s.one(
-        "SELECT coalesce(sum(i.quantity_milli),0) qty FROM ctr_measurement_lines i JOIN ctr_measurements m ON m.id=i.measurement_id WHERE i.company_id=? AND i.work_order_item_id=? AND i.deleted_at IS NULL AND m.deleted_at IS NULL AND m.state IN ('APPROVED','CHECKED')",
-        s.c,
-        l.id,
-      ).qty + l.certifiedMilli;
-    l.billedMilli =
-      s.one(
-        "SELECT coalesce(sum(i.quantity_milli),0) qty FROM ctr_bill_lines i JOIN ctr_bills b ON b.id=i.bill_id WHERE i.company_id=? AND i.work_order_item_id=? AND i.deleted_at IS NULL AND b.deleted_at IS NULL AND b.state='APPROVED'",
-        s.c,
-        l.id,
-      ).qty + l.certifiedMilli;
-  }
   if (!row.money)
     return {
       ...data,
@@ -523,4 +547,10 @@ export function readOrder(deps, a, id) {
       id,
     ),
   };
+}
+
+export function copyOrder(deps, a, id, key) {
+  const x = readOrder(deps, a, id);
+  check(x.canCopy, 409, "Choose a rejected work order");
+  return saveOrder(deps, a, x, key, x.comparisonId);
 }

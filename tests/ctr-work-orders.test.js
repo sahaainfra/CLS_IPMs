@@ -25,6 +25,10 @@ test("project register, opening split, terms, protocol and financial boundaries"
     "Mahesh R",
   );
   const o = await api(path("WO-0005"));
+  assert.equal((await api(root + "/WO-0005")).id, o.id);
+  await (
+    await user("anand.k")
+  )(root + "/WO-0005/submit", "POST", {}, 404);
   assert.equal(o.route, "CTR_WO");
   assert.match(o.why, /10 %/);
   assert.equal(o.amountPaise, 828000000);
@@ -69,6 +73,20 @@ test("a missing labour line blocks submit and starts a prefilled draft revision"
   const line = one("SELECT * FROM bud_lines WHERE id=?", r.lineId);
   assert.equal(line.cost_code, "LAB-CON");
   assert.equal(line.quantity_milli, 1600000);
+  // Exercise the submitted-revision branch without approving a test budget.
+  db.exec("SAVEPOINT waiting");
+  try {
+    db.prepare("UPDATE bud_documents SET state='SUBMITTED' WHERE id=?").run(
+      r.id,
+    );
+    assert.equal(
+      (await api(url + "/gate"))[0].result,
+      "Waiting for a revision",
+    );
+    await api(url + "/submit", "POST", {}, 409);
+  } finally {
+    db.exec("ROLLBACK TO waiting; RELEASE waiting");
+  }
 });
 test("release uses procurement and finance, split overrun stops and negative margin reaches Director", async () => {
   const api = await user("anand.k");
@@ -90,6 +108,8 @@ test("release uses procurement and finance, split overrun stops and negative mar
     items: [x.items[0], x.items[0]],
   });
   assert.equal(high.gateWord, "Over budget: blocked");
+  assert.equal(high.items[0].gate.reasonType, "QUANTITY_CHANGE");
+  assert.equal(high.items[0].gate.usedQty, 144000);
   await api(u + "/submit", "POST", {}, 409);
   const neg = await api(u, "PATCH", {
     version: high.version,
@@ -100,11 +120,88 @@ test("release uses procurement and finance, split overrun stops and negative mar
   const protocol = (await api(u + "/submit", "POST", {})).protocol;
   assert.ok(protocol.steps.some((st) => st.role === "DIR"));
 });
+test("returned release restarts as a full order when terms change", async () => {
+  const api = await user("anand.k"),
+    x = await api(from(), "POST", header, 201);
+  const url = root + "/" + x.id,
+    sent = await api(url + "/submit", "POST", {});
+  const manager = await user("rajesh.b");
+  await manager("workflow/tasks/" + sent.protocol.taskId + "/act", "POST", {
+    action: "return",
+    comment: "Please check the payment period",
+  });
+  const draft = await api(url);
+  assert.equal(draft.state, "DRAFT");
+  const updated = await api(url, "PATCH", {
+    version: draft.version,
+    terms: { paymentDays: 35 },
+    termsReason: "New credit period",
+  });
+  assert.equal(updated.route, "CTR_WO");
+  const again = await api(
+    "workflow/instances/" + draft.protocol.instanceId + "/resubmit",
+    "POST",
+    {},
+  );
+  assert.equal(again.cycle, 2);
+  assert.equal(again.waitingWith.role, "COMMGR");
+  assert.ok(again.history.some((e) => e.action === "return"));
+});
+test("manual order requires a reason and BOQ or internal justification", async () => {
+  const api = await user("anand.k");
+  const { boq, firms } = await api(root + "/new?projectId=NH44-B");
+  const l = boq.find((r) => r.wbsCode === "NH44-B.05.003");
+  const item = {
+    description: l.description,
+    wbsCode: l.wbsCode,
+    unit: l.unit,
+    quantityMilli: 1000,
+    ratePaise: 11000000,
+  };
+  const body = {
+    ...header,
+    subcontractorId: firms.find((f) => f.name === "Godavari Bridge Erectors")
+      .id,
+    items: [item],
+    title: "Launching test",
+    reason: "short",
+  };
+  await api(root, "POST", body, 422);
+  const x = await api(
+    root,
+    "POST",
+    { ...body, reason: "Rate negotiated on site" },
+    201,
+  );
+  assert.equal(x.gateWord, "Within budget");
+  await api(root + "/" + x.id + "/submit", "POST", {}, 422);
+  const qs = await user("mounika.s");
+  const answer = await qs("bud/check", "POST", {
+    projectId,
+    ...x.items[0].gate.query,
+  });
+  assert.equal(answer.result, "Within budget");
+  const table = await qs(
+    "ctr/budget-comparison?projectId=NH44-B&workOrderId=" + x.id,
+  );
+  assert.ok(table.rows.length);
+});
 test("final sign-off commits once, opens measurement and keeps billing locked", async () => {
   const api = await user("mahesh.r"),
     url = path("WO-0005"),
     o = await api(url);
   assert.equal(o.canMeasure, false);
+  const protocol = await api("workflow/protocol?docType=CTR_WO&docId=" + o.id);
+  assert.equal(protocol.waitingWith.role, "PD");
+  assert.throws(
+    () =>
+      db
+        .prepare(
+          "INSERT INTO ctr_measurements(company_id,project_id,work_order_id) VALUES ('CLS','NH44-B',?)",
+        )
+        .run(o.id),
+    /Approve the work order/,
+  );
   const key = crypto.randomUUID(),
     act = "workflow/tasks/" + o.protocol.taskId + "/act",
     body = { action: "approve", comment: "Checked the margin" };
@@ -117,6 +214,15 @@ test("final sign-off commits once, opens measurement and keeps billing locked", 
   const after = await api(url);
   assert.equal(after.canMeasure, true);
   assert.equal(after.canBill, false);
+  assert.throws(
+    () =>
+      db
+        .prepare(
+          "INSERT INTO ctr_bills(company_id,project_id,work_order_id) VALUES ('CLS','NH44-B',?)",
+        )
+        .run(o.id),
+    /Accept the work order/,
+  );
   await (
     await user("anand.k")
   )(url, "PATCH", { version: after.version }, 409);

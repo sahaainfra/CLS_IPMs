@@ -1,0 +1,218 @@
+.woPage,
+.woStack,
+.woLayout,
+.woGrid,
+.woFacts,
+.woBudget,
+.woFlow,
+.woRegister {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+  min-width: 0;
+  align-content: start;
+  align-items: start;
+}
+.woPage {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.woPage :is(p, h2, h3, dl, dd) {
+  margin: 0;
+}
+.woPage :is(h2, h3) {
+  font-size: var(--section-size);
+}
+.woPage :is(input, select, button, label, .panel) {
+  min-width: 0;
+  max-width: 100%;
+}
+.woPage :is(button, summary) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  min-height: var(--control);
+  cursor: pointer;
+}
+.woPage summary {
+  align-content: center;
+  font-weight: 600;
+}
+.woGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  align-items: end;
+}
+.woGrid label,
+.woActions label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--detail-size);
+}
+.woGrid .woTick,
+.woLine,
+.woTabs,
+.woActions,
+.woBudget > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+}
+.woActions {
+  align-items: end;
+}
+.woActions:empty {
+  display: none;
+}
+.woLine,
+.woBudget > div {
+  justify-content: space-between;
+}
+.woFacts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.woFacts dt,
+.woRow small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+  display: block;
+}
+.woFacts dd,
+.woBudget dd {
+  font-weight: 650;
+}
+.woBudget > div {
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 4px;
+}
+.woFlow {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr));
+  gap: 4px;
+}
+.woFlow span {
+  background: var(--surface);
+  color: var(--muted);
+  text-align: center;
+  padding: 6px 4px;
+  font-size: var(--detail-size);
+  border-radius: 5px;
+  align-self: stretch;
+  align-content: center;
+}
+.woFlow [data-step="APPROVED"] {
+  background: color-mix(in srgb, var(--good) 10%, transparent);
+  color: var(--good);
+}
+.woPage [aria-pressed="true"],
+.woFlow [data-step="WAITING"] {
+  background: var(--brand-primary-tint);
+  color: var(--brand-primary-text);
+  font-weight: 650;
+  border-color: var(--brand-primary);
+}
+.woPage .woLink {
+  color: var(--brand-primary-text);
+  background: transparent;
+  background-clip: padding-box;
+  border: 0;
+  border-block: max(0px, calc((var(--touch) - var(--control)) / 2)) solid
+    transparent;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 0;
+}
+.woOK {
+  color: var(--good);
+}
+.woStop {
+  color: var(--error);
+}
+.woRegister {
+  gap: 0;
+}
+.frame .woPage .woRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
+  text-align: left;
+  align-items: center;
+  min-height: var(--list-height);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--edge);
+  padding: var(--panel-inset);
+  font-weight: 500;
+}
+.woPage .woRow:hover {
+  background: var(--brand-primary-tint);
+}
+.woRow strong {
+  color: var(--brand-primary-text);
+}
+.woPage .woProtocol {
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .woFacts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .frame .woPage .woRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .woLayout {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 34%);
+  }
+  .frame .woPage .woRow {
+    grid-template-columns: 1fr 1.6fr 1.15fr 1.36fr 1.1fr 1.15fr;
+  }
+}
+.frame .content .woPage .woRow > span:not(.status) {
+  display: block;
+  max-width: none;
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.frame .woPage .woRow {
+  width: 100%;
+}
+.woPage .woFacts dd {
+  overflow-wrap: normal;
+}
+.woPage .pageHeader > .status {
+  flex: none;
+  overflow-wrap: normal;
+}
+.frame .content .woRow > span small {
+  text-align: left;
+}
+.frame .woPage .woTick {
+  display: flex;
+  align-items: center;
+  min-height: max(var(--control), var(--touch));
+}
+.frame .woPage .woTick input[type="checkbox"] {
+  height: 18px;
+  width: 18px;
+  min-height: 0;
+  min-width: 0;
+}
+.woPage details.padBox {
+  padding-block: var(--section-gap);
+}
+.woPage details[open] summary {
+  margin-bottom: var(--section-gap);
+}
+@media (max-width: 767px) {
+  .woPage .woFlow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .woPage .woFlow span {
+    font-size: var(--detail-size);
+    overflow-wrap: normal;
+  }
+}

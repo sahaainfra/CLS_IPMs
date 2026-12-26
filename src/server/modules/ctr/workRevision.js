@@ -13,7 +13,9 @@ export function startRevision(deps, a, id, b) {
   );
   const svc = createBudgetService(scope),
     reason = (g.o.reference + " · " + l.description).slice(0, 200);
-  const d = svc.amend(current(scope), {
+  const budget = current(scope);
+  check(budget, 409, "Approve a budget before revising it");
+  const d = svc.amend(budget, {
     reason,
     reasonType: l.gate.reasonType,
   });
@@ -26,9 +28,11 @@ export function startRevision(deps, a, id, b) {
   const qty = old
     ? Math.max(
         old.quantity_milli,
+        l.budgetUnit === l.unit ? l.gate.usedQty : 0,
         old.quantity_milli - l.gate.quantityLeft + l.gate.requestedQty,
       )
     : l.gate.requestedQty;
+  check(qty > 0, 409, "Enter the budget quantity first");
   const ratePaise = Math.max(
     old?.rate_paise || 0,
     Math.ceil(((l.gate.used + l.gate.amountPaise) * 1000) / qty),
