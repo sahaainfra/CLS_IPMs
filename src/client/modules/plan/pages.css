@@ -767,3 +767,39 @@ dialog.planHome {
   padding-block: 0;
   line-height: 1.2;
 }
+
+@media (max-width: 767px) {
+  .planHome.planPages:has(.generateGrid, .planBarRow, .photoTools) {
+    row-gap: 0;
+  }
+  .planPages > section:has(> .ganttChart) > .planFacts {
+    padding-block: calc(var(--section-gap) / 2);
+    line-height: 1.25;
+  }
+  .planRecords > .milestoneRow {
+    padding-block: 1px;
+    row-gap: 0;
+    line-height: 1.2;
+  }
+  .planPages .planHead:has(> .downloads) {
+    flex-wrap: wrap;
+  }
+  .frame .content .planTools:has(+ .planRows) > input {
+    flex-basis: 5rem;
+  }
+  .frame .content .planTools:has(+ .planRows) .downloads {
+    gap: calc(var(--section-gap) / 2);
+  }
+  .frame .content .planTools:has(+ .planRows) .downloads > :is(select, button) {
+    width: auto;
+    padding-inline: calc(var(--section-gap) / 2);
+    gap: calc(var(--section-gap) / 2);
+  }
+}
+
+.frame .content .planPages .planHead > .downloads {
+  flex-wrap: wrap;
+}
+.frame .content .planPages .planHead > .downloads select {
+  width: auto;
+}
