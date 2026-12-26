@@ -393,13 +393,11 @@ async function visitLayout(page, screen, lang, width, pending) {
       if (width < 1024) await page.locator(".drawerToggle").click();
       else await page.locator(".rail").waitFor();
     } else if (state === "search") await page.keyboard.press("Control+k");
+    else if (state === "capture") await page.locator(".tools .capture").click();
     else
       await page
-        .locator(
-          state === "capture"
-            ? ".tools .capture"
-            : '.tools [aria-label="Notifications"]',
-        )
+        .locator(".tools")
+        .getByRole("button", { name: say(lang, "Notifications"), exact: true })
         .click();
     if (state !== "menu" || width < 1024)
       await page.locator("dialog[open]").waitFor();
