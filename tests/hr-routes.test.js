@@ -539,6 +539,8 @@ test("attendance rules validate scope and times, preserve versions and require i
   assert.ok(verifyAudit(db, "CLS"));
 });
 test("attendance events, scoped histories, anomalies and registers", async (t) => {
+  // Exercise a regular shift on a fixed Tuesday, even when CI runs on Sunday in India.
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-22T04:30:00Z") });
   const call = await login("suresh.k");
   const self = await call("hr/punch");
   assert.deepEqual(
