@@ -1,4 +1,5 @@
 import calendar from "./text/calendar.json" with {type:"json"};
+import ctr from "./text/ctr.json" with {type:"json"};
 import workflow from "./text/workflow.json" with { type: "json" };
 import updates from "./text/updates.json" with { type: "json" };
 import iam from "./text/iam.json" with { type: "json" };
@@ -22,6 +23,7 @@ export const texts = new Map(
     ...updates,
     ...workflow,
     ...calendar,
+    ...ctr,
   }),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));
