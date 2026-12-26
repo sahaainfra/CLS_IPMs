@@ -202,7 +202,7 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
                       "One per line · Name | unit | comma-separated choices | required or optional",
                     )}
                   </small>
-                  <small>Grade||33,43,53|required</small>
+                  <small>{t("Grade||33,43,53|required")}</small>
                 </>
               ) : choices ? (
                 <select {...props} multiple={k === "allowedTypes"}>

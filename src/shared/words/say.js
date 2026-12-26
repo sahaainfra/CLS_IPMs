@@ -1,3 +1,4 @@
+import mdm from "./text/mdm.json" with { type: "json" };
 import pay from "./text/pay.json" with { type: "json" };
 import hr from "./text/hr.json" with { type: "json" };
 import setup from "./text/setup.json" with { type: "json" };
@@ -19,6 +20,7 @@ export const languages = ["en", "te", "hi"];
 export const texts = new Map(
   Object.entries({
     ...common,
+    ...mdm,
     ...pay,
     ...hr,
     ...setup,

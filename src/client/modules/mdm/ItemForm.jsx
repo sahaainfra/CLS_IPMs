@@ -676,7 +676,7 @@ export default function ItemForm({ data, actor, t, go, row }) {
             {gstLookup.data && (
               <div>
                 <b>
-                  GST {gstLookup.data.rate}% {t("from HSN")} {values.hsn}
+                  {t("GST")} {gstLookup.data.rate}% {t("from HSN")} {values.hsn}
                 </b>
                 {values.gst && gstLookup.data.code !== values.gst && (
                   <p role="status">{t("Changed from the HSN rate")}</p>

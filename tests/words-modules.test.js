@@ -91,3 +91,18 @@ test("payroll and payslip headings resolve in every language", () => {
     }
   }
 });
+import { rateText } from "../src/client/modules/mdm/rateText.js";
+test("master data preserves component keys, tax codes and example input", () => {
+  for (const lang of languages) {
+    assert.equal(rateText(lang)("pfWage"), say(lang, "PF wage"));
+    assert.equal(rateText(lang)("SGST"), "SGST");
+    assert.equal(
+      rateText(lang)("Grade||33,43,53|required"),
+      "Grade||33,43,53|required",
+    );
+    assert.equal(
+      rateText(lang)("Supplier register"),
+      say(lang, "Supplier register"),
+    );
+  }
+});

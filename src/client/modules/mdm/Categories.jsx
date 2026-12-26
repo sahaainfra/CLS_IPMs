@@ -17,7 +17,7 @@ function Settings({ actor, t }) {
   return (
     <details className="mdmHistory">
       <summary>
-        {t("QR label")} · {data.width} × {data.height} mm
+        {t("QR label")} · {data.width} × {data.height} {t("mm")}
       </summary>
       {data.editable && (
         <form
@@ -176,7 +176,7 @@ export function CategoryFacts({ actor, row, t }) {
               {new Date(r.at).toLocaleString("en-IN", {
                 timeZone: "Asia/Kolkata",
               })}{" "}
-              IST
+              {t("IST")}
             </p>
             {r.changes.map((c) => (
               <p key={c.key}>
