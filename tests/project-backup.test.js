@@ -72,6 +72,9 @@ const packs = (code) =>
 // Service calls over HTTP need the settings of the running server.
 const { server, messages } = await import("./helpers/auth.js");
 const { createApp } = await import("../src/server/app.js");
+// Building the masked registers blocks this fixture beyond the default idle
+// interval. Keep its local connections live through the next approval request.
+server.keepAliveTimeout = 60000;
 server.removeAllListeners("request");
 server.on(
   "request",
