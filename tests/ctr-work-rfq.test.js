@@ -132,6 +132,7 @@ test("approved budgets, client margin, registration hold, choice and signed comp
 });
 
 import { db, actor } from "./helpers/catchup.js";
+import { workflow } from "../src/server/platform/workflow/service.js";
 import { chains, applies } from "../src/server/platform/workflow/chains.js";
 import { chainContext } from "../src/server/modules/ctr/service.js";
 import { store } from "../src/server/modules/updates/store.js";
@@ -193,6 +194,26 @@ test("a loss on one BOQ item requires Director review even if the whole package 
         ctx,
       ),
     );
+    const flow = workflow(deps),
+      reviewer = actor("anil.m");
+    const task = flow.protocol(reviewer, {
+      docType: "CTR_WORK_CS",
+      docId: sent.id,
+    }).taskId;
+    flow.transition(
+      reviewer,
+      task,
+      "act",
+      { action: "return", comment: "Check the higher rate" },
+      "work-return",
+    );
+    const returned = oneComparison(deps, a, sent.id);
+    assert.equal(returned.state, "RETURNED");
+    assert.ok(returned.protocol.history.some((h) => h.action === "return"));
+    const again = submitComparison(deps, a, sent.id, "work-resubmit");
+    assert.equal(again.state, "SUBMITTED");
+    assert.ok(again.protocol.waitingWith.names.includes("Anil M"));
+    assert.equal(again.protocol.cycle, 2);
   } finally {
     db.exec("ROLLBACK");
   }

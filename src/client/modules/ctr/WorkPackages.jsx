@@ -747,7 +747,11 @@ function Decision({ d, t, reload }) {
                 { version: d.version, subcontractorId: id, reason },
                 reload,
               );
-            else if (!d.blocked) send("/submit", "POST", {}, reload);
+            else if (!d.blocked)
+              send("/submit", "POST", {}, () => {
+                window.scrollTo(0, 0);
+                reload();
+              });
           }}
         >
           <select
