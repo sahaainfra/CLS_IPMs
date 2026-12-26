@@ -14,6 +14,9 @@
 .rmcReconcile .rmcWeights :is(th, td):first-child {
   text-align: left;
 }
+.rmcWeights .weightLabel {
+  display: none;
+}
 .rmcWeights thead,
 .rmcBins > div {
   background: var(--brand-primary-tint);
@@ -57,11 +60,7 @@
     display: block;
   }
   .rmcReconcile .rmcWeights thead {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
+    display: none;
   }
   .rmcReconcile .rmcWeights tr {
     display: grid;
@@ -92,9 +91,8 @@
     grid-area: 1/2;
     align-self: center;
   }
-  .rmcReconcile .rmcWeights td:not(:first-child):not(:last-child)::before {
-    content: attr(data-label);
-
+  .rmcReconcile .rmcWeights .weightLabel {
+    display: block;
     color: var(--muted);
     font-weight: 400;
     font-size: var(--detail-size);

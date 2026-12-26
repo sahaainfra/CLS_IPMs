@@ -152,14 +152,32 @@ test.describe("translated text measurements", () => {
               await measure();
               for (const trigger of await page
                 .locator(
-                  ".content [aria-haspopup=dialog]:visible,.content .pageHeader button[aria-expanded=false]:visible",
+                  ".content [aria-haspopup=dialog]:visible,.content .pageHeader button[aria-expanded]:visible",
                 )
                 .all()) {
                 if (await page.locator("dialog[open]").count()) break;
+                // Keep the locator list stable when a header action expands inline.
+                const expanded = await trigger.getAttribute("aria-expanded");
+                if (
+                  expanded === "true" &&
+                  (await trigger.getAttribute("aria-haspopup")) !== "dialog"
+                )
+                  continue;
                 await trigger.click({ timeout: 3000 });
                 if (await page.locator("dialog[open]").count()) {
                   await measure();
                   await page.keyboard.press("Escape");
+                  await expect(page.locator("dialog[open]")).toHaveCount(0);
+                } else if (
+                  expanded === "false" &&
+                  (await trigger.getAttribute("aria-expanded")) === "true"
+                ) {
+                  await measure();
+                  await trigger.click();
+                  await expect(trigger).toHaveAttribute(
+                    "aria-expanded",
+                    "false",
+                  );
                 }
               }
             }

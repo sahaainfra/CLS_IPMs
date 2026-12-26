@@ -172,7 +172,10 @@ function Weights({ rows, t, choose = undefined, active = "" }) {
             className={r.state === "Over limit" ? "excess" : ""}
           >
             {text(r, t).map((v, i) => (
-              <td key={i} data-label={t(columns[i])}>
+              <td key={i}>
+                {i > 0 && i < columns.length - 1 && (
+                  <span className="weightLabel">{t(columns[i])}</span>
+                )}
                 {i === 0 && choose ? (
                   <button
                     className="workRow"

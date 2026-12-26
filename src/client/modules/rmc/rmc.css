@@ -80,3 +80,25 @@
     display: none;
   }
 }
+
+@media (max-width: 767px) {
+  .frame .content .rmcHome .setupHome > .stats button:has(.machineBadge) {
+    padding-inline: 4px;
+  }
+  .frame .content .rmcHome .setupHome > .stats button .machineBadge {
+    top: auto;
+    bottom: 3px;
+    width: var(--section-size);
+    height: var(--section-size);
+  }
+  .frame .content .rmcHome .setupHome > .stats button strong {
+    padding-inline-end: var(--small-control);
+  }
+}
+.rmcRegister .scanBox form input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.rmcRegister .scanBox form button {
+  flex: none;
+}
