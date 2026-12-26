@@ -1,3 +1,5 @@
+import { isEnabled } from "../core/flags.js";
+import { amendRight, changeFlag, changeType } from "./changeLines.js";
 import { randomInt, randomUUID } from "node:crypto";
 import { hash, matches } from "../../platform/auth/crypto.js";
 import { can } from "../../platform/authz/index.js";
@@ -19,15 +21,23 @@ import { orders, orderScope, own, readOrder, party } from "./workOrders.js";
 export const orderFiles = (deps) => (a, id) => {
   const g = orderScope(deps, a, id),
     { o, projectId } = g;
+  const quote =
+    ["APPROVED", "ISSUED"].includes(o.state) &&
+    can(a, amendRight, { projectId }) &&
+    isEnabled(deps.db, changeFlag, deps.config.mode, a.companyId);
+  const sign = own(g, o) && o.state === "ISSUED" && !o.accepted_at;
   return {
     projectId,
     canView: can(a, moneyView, { projectId }),
     canAttach:
-      own(g, o) &&
-      ["DRAFT", "RETURNED", "ISSUED"].includes(o.state) &&
-      !o.accepted_at,
+      quote ||
+      (own(g, o) &&
+        ["DRAFT", "RETURNED", "ISSUED"].includes(o.state) &&
+        !o.accepted_at),
     attachmentKinds:
-      o.state === "ISSUED" ? ["SIGNED"] : ["SCOPE", "DRAWING", "QUOTE"],
+      quote || sign
+        ? [...(sign ? ["SIGNED"] : []), ...(quote ? ["QUOTE"] : [])]
+        : ["SCOPE", "DRAWING", "QUOTE"],
     canRemove: false,
   };
 };
@@ -38,7 +48,47 @@ export function orderPaper(deps, a, id, q = {}) {
   const f = party(g, x.subcontractorId),
     reg = application(g.s, f),
     t = x.terms;
+  const rev = g.s.one(
+    "SELECT * FROM ctr_wo_revisions WHERE company_id=? AND work_order_id=? AND rev_no=? AND state='APPROVED' AND deleted_at IS NULL",
+    g.s.c,
+    id,
+    g.o.revision,
+  );
+  const changes = [];
+  if (rev) {
+    const { before, after } = JSON.parse(rev.data);
+    changes.push("Rev " + rev.rev_no + " · " + rev.reason);
+    const fmt = (q) => (q / 1000).toFixed(3),
+      cash = (p) =>
+        (p / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 });
+    for (const l of after.items) {
+      const old = before.items.find((i) => i.id === l.id);
+      if (
+        l.quantityMilli !== old?.quantityMilli ||
+        l.ratePaise !== old?.ratePaise
+      )
+        changes.push(
+          l.description +
+            " · " +
+            fmt(old?.quantityMilli || 0) +
+            " to " +
+            fmt(l.quantityMilli) +
+            " " +
+            l.unit +
+            " · ₹" +
+            cash(old?.ratePaise || 0) +
+            " to ₹" +
+            cash(l.ratePaise),
+        );
+    }
+    if (before.endsOn !== after.endsOn)
+      changes.push("End date · " + longDay(after.endsOn));
+    for (const key of Object.keys(after.terms))
+      if (before.terms[key] !== after.terms[key])
+        changes.push(termLabels[key] + " · " + termText(key, after.terms[key]));
+  }
   const clauses = [
+    ...changes,
     t.clauses,
     t.retentionRule,
     t.penalties,
@@ -67,11 +117,11 @@ export function orderPaper(deps, a, id, q = {}) {
     formatNo: "CLS/SUB/F-01",
     reportKey: "ctr-work-order",
     filters: { id },
-    docType: x.docType,
-    docId: x.docType ? id : undefined,
+    docType: rev ? changeType : x.docType,
+    docId: rev?.id ?? (x.docType ? id : undefined),
     accepts: f.name,
     data: {
-      number: x.reference,
+      number: x.reference + (rev ? " · Rev " + rev.rev_no : ""),
       date: longDay(x.orderedOn),
       interState: x.gstSplit === "IGST",
       vendor: { name: f.name, address: reg.address || f.city, gstin: f.gstin },
