@@ -14,6 +14,7 @@
     "erp:route-check": "playwright test -g routes",
     "erp:tokens": "node tokens.js",
     "erp:words-check": "node scripts/words-check.mjs",
+    "erp:words-fit": "node scripts/words-fit.mjs",
     "erp:words-pull": "node scripts/words-pull.mjs",
     "migrate": "node scripts/migrate.mjs",
     "migrate:down": "node scripts/migrate.mjs down",

@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { readFileSync } from "node:fs";
+import { createFaces } from "../../../../shared/print/renderPdf.js";
+import { printFonts } from "../../../platform/print/fonts.js";
 import fontkit from "@pdf-lib/fontkit";
 import { texts } from "../../../../shared/words/say.js";
 import terms from "../../../../shared/words/terms.json" with { type: "json" };
@@ -62,29 +63,16 @@ export function withCompanyWords(deps, company, run) {
   );
   return contextual.run(map, run);
 }
-const fonts = new Map();
-function width(value, language, size) {
-  if (!fonts.has(language))
-    fonts.set(
-      language,
-      fontkit.create(
-        readFileSync(
-          new URL(
-            "../../../../client/platform/print/fonts/" +
-              (language === "te" ? "telugu" : "devanagari") +
-              ".ttf",
-            import.meta.url,
-          ),
-        ),
-      ),
-    );
-  const font = fonts.get(language);
-  return (font.layout(value).advanceWidth * size) / font.unitsPerEm;
+const fonts = await printFonts();
+let faces;
+function width(value, size) {
+  faces ??= createFaces(fontkit, fonts);
+  return faces.measure(value, size, false);
 }
 export function validateWord(word, language, text, short = "", reason = "") {
   checkWording(check, word, language, text, short, reason);
   const room = Object.hasOwn(rooms, word.id) && rooms[word.id];
-  const fits = (value) => !room || width(value, language, room.size) <= room.px;
+  const fits = (value) => !room || width(value, room.size) <= room.px;
   check(
     fits(text) || (short && fits(short)),
     422,

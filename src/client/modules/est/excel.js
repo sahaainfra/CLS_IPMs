@@ -1,6 +1,6 @@
 // Read only worksheet values. Never evaluate formulas, follow links or extract files.
-export async function excelRows(file) {
-  if (file.size > 5000000) throw Error("Use an XLSX file under 5 MB");
+export async function excelRows(file, sheet = "") {
+  if (file.size > (sheet ? 20000000 : 5000000)) throw Error("Use an XLSX file under 5 MB");
   const data = await file.arrayBuffer(),
     view = new DataView(data);
   const u16 = (i) => view.getUint16(i, true),
@@ -21,7 +21,7 @@ export async function excelRows(file) {
     });
     p += 46 + u16(p + 28) + u16(p + 30) + u16(p + 32);
   }
-  async function xml(name) {
+  async function xml(name, selector = "") {
     const entry = entries.get(name);
     if (!entry) return [];
     const { offset, size, method } = entry;
@@ -39,7 +39,7 @@ export async function excelRows(file) {
       const { value, done } = await reader.read();
       if (done) break;
       len += value.length;
-      if (len > 5000000) {
+      if (len > (sheet ? 20000000 : 5000000)) {
         await reader.cancel();
         throw Error("Worksheet too large");
       }
@@ -52,12 +52,20 @@ export async function excelRows(file) {
     );
     if (doc.querySelector("parsererror")) throw Error("Invalid workbook");
     return Array.from(
-      doc.querySelectorAll(name.includes("sharedStrings") ? "si" : "row"),
+      doc.querySelectorAll(selector || (name.includes("sharedStrings") ? "si" : "row")),
     );
   }
   const strings = (await xml("xl/sharedStrings.xml")).map((s) => s.textContent);
-  const rows = await xml("xl/worksheets/sheet1.xml");
-  if (!rows.length || rows.length > 2001)
+  let path = "xl/worksheets/sheet1.xml";
+  if (sheet) {
+    const tab = (await xml("xl/workbook.xml", "sheet")).find(t=>t.getAttribute("name")===sheet);
+    const rel = (await xml("xl/_rels/workbook.xml.rels","Relationship")).find(r=>r.getAttribute("Id")===tab?.getAttribute("r:id"));
+    const target = rel?.getAttribute("Target")||"";
+    if(!/^(?:\/xl\/)?worksheets\/sheet[0-9]+\.xml$/.test(target)) throw Error("Choose a workbook with a Words sheet");
+    path = target.startsWith("/")?target.slice(1):"xl/"+target;
+  }
+  const rows = await xml(path);
+  if (!rows.length || rows.length > (sheet ? 10001 : 2001))
     throw Error("Use the first sheet with up to 2000 items");
   return rows.map((row) => {
     const fields = ["", "", "", ""];
@@ -68,7 +76,7 @@ export async function excelRows(file) {
       const val = cell.querySelector("v")?.textContent ?? "";
       const type = cell.getAttribute("t");
       fields[name.charCodeAt(0) - 65] =
-        type === "s"
+        sheet && cell.querySelector("f") ? "=FORMULA" : type === "s"
           ? strings[Number(val)] || ""
           : type === "inlineStr"
             ? cell.textContent

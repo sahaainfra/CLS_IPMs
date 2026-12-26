@@ -164,3 +164,4 @@ The migration ledger stores IDs, SHA-256 checksums and UTC application times. Th
 | 20261225064200_ctr_rating_inputs | ERP-064 | ctr_rating_inputs holds assessed components before a Commercial Manager runs a monthly batch. Final scores remain append-only. |
 | 20261226100500_words | IAM and Core | Personal language choice timestamp, company language default, first login and print options, ff.core.words1. |
 | 20261226130000_word_changes | ERP-017 | Company word corrections, review evidence, individually assigned editors and approvers, options and WORD_CHANGE approval. |
+| 20261226130100_word_menu | ERP-017 | Administration entry for the Words register. |

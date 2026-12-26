@@ -1,4 +1,9 @@
-import { enabled as correctionsEnabled,wordVersion } from "./wording/catalog.js";
+import {
+  catalog,
+  liveChanges,
+  enabled as correctionsEnabled,
+  wordVersion,
+} from "./wording/catalog.js";
 import { can } from "../../platform/authz/index.js";
 import { writeAudit } from "../../platform/audit/index.js";
 import { check } from "../eng/validators.js";
@@ -47,7 +52,9 @@ export function preference({ db, config }, actor) {
     )
     .get(actor.companyId, actor.userId);
   return {
-    wordsVersion: correctionsEnabled({db, config},actor.companyId) ? wordVersion(db,actor.companyId) : null,
+    wordsVersion: correctionsEnabled({ db, config }, actor.companyId)
+      ? wordVersion(db, actor.companyId)
+      : null,
     language: !enabled
       ? "en"
       : row.language_chosen_at || row.language !== "en"
@@ -92,10 +99,10 @@ export function chooseLanguage(deps, actor, language, at, first = false) {
 }
 
 const summaryRoutes = [["get", "/core/words/summary", "core.words.view"]];
-import { correctionRoutes,mountCorrections } from "./wording/routes.js";
-export const wordRoutes=[...summaryRoutes,...correctionRoutes];
+import { correctionRoutes, mountCorrections } from "./wording/routes.js";
+export const wordRoutes = [...summaryRoutes, ...correctionRoutes];
 export function mountWords(api, deps) {
-  const { db, config }=deps;
+  const { db, config } = deps;
   for (const [method, path, permission] of summaryRoutes)
     api[method](path, (req, res) => {
       check(req.actor?.userId, 401, "Sign in required");
@@ -105,7 +112,34 @@ export function mountWords(api, deps) {
         404,
         "Language choice disabled",
       );
-      const reviewed = terms.filter((t) => t.review === "reviewed").length;
+      const checked = new Set(
+        terms.filter((t) => t.review === "reviewed").map((t) => t.id),
+      );
+      if (correctionsEnabled(deps, req.actor.companyId)) {
+        const current = new Map(
+          liveChanges(db, req.actor.companyId).changes.map((r) => [
+            r.id + "|" + r.language,
+            r,
+          ]),
+        );
+        const rows = db
+          .prepare(
+            "SELECT word_id,language,text_seen,short_seen FROM core_word_reviews WHERE company_id=? AND deleted_at IS NULL",
+          )
+          .iterate(req.actor.companyId);
+        for (const row of rows) {
+          const source = catalog.get(row.word_id);
+          const live = current.get(row.word_id + "|" + row.language);
+          if (
+            source &&
+            row.text_seen === (live?.text ?? source[row.language]) &&
+            row.short_seen ===
+              (live?.short ?? source[row.language + "_short"] ?? "")
+          )
+            checked.add(row.word_id);
+        }
+      }
+      const reviewed = checked.size;
       const newTexts = [...texts.values()].filter(
         (t) => !t.term && t.state === "new",
       ).length;
@@ -119,5 +153,5 @@ export function mountWords(api, deps) {
         },
       });
     });
-  mountCorrections(api,deps);
+  mountCorrections(api, deps);
 }

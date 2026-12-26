@@ -1,3 +1,4 @@
+import wordEditor from "./text/wordEditor.json" with {type:"json"};
 import { liveWord } from "./live.js";
 import server from "./text/server.json" with { type: "json" };
 import paperHeadings from "./text/paperHeadings.json" with { type: "json" };
@@ -35,6 +36,7 @@ export const languages = ["en", "te", "hi"];
 export const texts = new Map(
   Object.entries(/** @type {Record<string, {term?: string, en: Phrase, te?: Phrase, hi?: Phrase, state: string}>} */ ({
     ...common,
+    ...wordEditor,
     ...server,
     ...paperHeadings,
     ...paper,

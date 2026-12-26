@@ -19,6 +19,7 @@ export async function api(
 ) {
   if (
     !/^\w[\w/-]*$/.test(path) &&
+    !/^core\/words\/(?:[\w.!~*()'\-]|%[A-F\d]{2})+(?:\/(?:correct|review))?$/.test(path) &&
     !/^pay\/runs\/(?:[\w-]|%3A)+$/.test(path) &&
     !/^rmc\/[\w-]+\/(?:[\w-]|%3A)+(?:\/[\w-]+)?$/.test(path) &&
     !/^workflow\/definitions\/(?:[\w-]|%3A)+\/activate$/.test(path) &&

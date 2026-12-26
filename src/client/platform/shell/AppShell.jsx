@@ -26,6 +26,9 @@ const CalendarPages={
   states:lazy(()=>import("../../modules/calendar/StateListsPage")),
   company:lazy(()=>import("../../modules/calendar/CompanyHolidaysPage")),
 };
+import "../../modules/core/words.css";
+const WordsPage=lazy(()=>import("../../modules/core/Words"));
+const WordSuggestion=lazy(()=>import("../../modules/core/WordSuggestion"));
 const ThemePage=lazy(()=>import("../../modules/theme/ThemePage"));
 const OpsPages=lazy(()=>import("../../modules/ops/Pages"));
 const UpdatePages=lazy(()=>import("../../modules/updates/Pages"));
@@ -234,6 +237,18 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         ...(hasPath("/welcome") || hasPath("/iam/home") ? ["ff.iam.p0203"] : []),
       ]
     : roles[role];
+  const [picking,pickWord]=useState(false);
+  const [wordNotice,showWord]=useState("");
+  useEffect(()=>{
+    let timer;
+    function changed(e){
+      showWord(e.detail.text);
+      clearTimeout(timer);
+      timer=setTimeout(()=>showWord(""),4500);
+    }
+    window.addEventListener("cls:words-changed",changed);
+    return ()=>{clearTimeout(timer);window.removeEventListener("cls:words-changed",changed)};
+  },[]);
   const [modal, setModal] = useState("");
   const [query, search] = useState("");
   const [collapsed, collapse] = useLocalState(key + "collapsed", false);
@@ -626,6 +641,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           t={text}
         />
       );
+    if(actor&&path==="/settings/words")return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><WordsPage {...{actor,go}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     const calendarPage=calendarPages.find(p=>p.path===path);
     if(actor && calendarPage){
       const Page=CalendarPages[calendarPage.part];
@@ -997,8 +1013,12 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         slots={scanLayout ? menu.bottomBar : menu?.compactBar}
         t={text}
       />
+      {wordNotice&&<div className="wordPicking" role="status">{text("Words updated")} · {wordNotice}</div>}
+      {picking&&!modal&&<Suspense fallback={null}><WordSuggestion actor={actor} close={()=>pickWord(false)}/></Suspense>}
       {modal && (
         <Overlay key={modal} title={modal} close={close} t={text}>
+          {(modal==="Menu"||modal==="Account")&&actor?.wordsVersion!=null&&actor.wordSuggestions!==false&&
+            <button onClick={()=>{close();pickWord(true)}}>{text("This word is wrong")}</button>}
           {modal === "Menu" && <><LanguagePicker /><Navigation drawer {...nav} /></>}
           {modal === "Projects" && controls}
           {modal === camera && (

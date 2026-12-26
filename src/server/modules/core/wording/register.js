@@ -37,10 +37,20 @@ export function register(db, c, q, whole = false) {
     422,
     "Check the word filters",
   );
+  // Parse the immutable files once per connection. No company data is cached.
+  if (
+    !db
+      .prepare("SELECT 1 FROM sqlite_temp_master WHERE name='word_catalog'")
+      .get()
+  ) {
+    db.prepare(
+      "CREATE TEMP TABLE word_catalog AS SELECT key AS pos,value ->> 0 AS id,value ->> 1 AS num,value ->> 2 AS en,value ->> 3 AS meaning,value ->> 4 AS category,value ->> 5 AS te,value ->> 6 AS hi,value ->> 7 AS ts,value ->> 8 AS hs,value ->> 9 AS kind FROM json_each(?)",
+    ).run(source);
+  }
   const rows = db
     .prepare(
       `WITH
- base AS (SELECT key AS pos,value ->> 0 AS id,value ->> 1 AS num,value ->> 2 AS en,value ->> 3 AS meaning,value ->> 4 AS category,value ->> 5 AS te,value ->> 6 AS hi,value ->> 7 AS ts,value ->> 8 AS hs,value ->> 9 AS kind FROM json_each(?)),
+ base AS (SELECT * FROM temp.word_catalog),
  history AS MATERIALIZED (SELECT * FROM core_word_changes WHERE company_id=? AND deleted_at IS NULL),
  latest AS (SELECT *,row_number() OVER (PARTITION BY word_id, language ORDER BY revision DESC) AS rn FROM history WHERE revision IS NOT NULL),
  current AS (SELECT word_id, language, state,release_text,pulled_at,CASE WHEN state='Undone' THEN old_text ELSE new_text END AS value, CASE WHEN state='Undone' THEN old_short ELSE new_short END AS short FROM latest WHERE rn=1),
@@ -55,11 +65,10 @@ export function register(db, c, q, whole = false) {
  LEFT JOIN current h ON h.word_id=b.id AND h.language='hi'
  LEFT JOIN current x ON x.word_id=b.id AND x.language=? LEFT JOIN marks m ON m.word_id=b.id)
  SELECT *,count(*) OVER() AS total FROM entries
- WHERE (?='' OR category=?) AND (?='' OR state=?) AND instr(lower(en||' '||te||' '||hi||' '||id),lower(?))>0
+ WHERE (?='' OR category=?) AND (?='' OR state=?) AND (?='' OR instr(lower(en||' '||te||' '||hi||' '||id),lower(?))>0)
  ORDER BY pos LIMIT ? OFFSET ?`,
     )
     .all(
-      source,
       c,
       language,
       c,
@@ -69,6 +78,7 @@ export function register(db, c, q, whole = false) {
       group,
       state,
       state,
+      term,
       term,
       whole ? -1 : size,
       whole ? 0 : (page - 1) * size,

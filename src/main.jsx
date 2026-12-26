@@ -1,3 +1,4 @@
+import {resetWords} from "./client/platform/liveWords";
 import { LanguageProvider } from "./client/platform/LanguagePicker";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -23,6 +24,7 @@ function App() {
   const [account, showAccount] = useState("");
   const [notice, notify] = useState("");
   function leave(message) {
+    resetWords();
     history.replaceState(null, "", location.pathname);
     showAccount("");
     notify(message);
