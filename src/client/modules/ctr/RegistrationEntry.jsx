@@ -459,7 +459,7 @@ export function RegistrationEntry({ actor, data, record: r, t, go, back }) {
                 {i === 6 && <small>{t("For comparison only")}</small>}
                 {i === 7 && (
                   <small>
-                    {t("A")} &gt; {cash(data.limits.B)} · {t("B")} ≤ {cash(data.limits.B)} · {t("C")}
+                    {t("A")} {">"} {cash(data.limits.B)} · {t("B")} ≤ {cash(data.limits.B)} · {t("C")}
                     ≤ {cash(data.limits.C)}
                   </small>
                 )}

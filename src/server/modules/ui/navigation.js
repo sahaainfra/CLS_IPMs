@@ -1,9 +1,6 @@
-import {planningPages} from "../../../shared/planning.js";
-import {financePages} from "../../../shared/financePages.js";
 import {groupNotes} from "../../../shared/procurement.js";
 const groupNote=(title,lang)=>groupNotes[title] && say(lang,groupNotes[title]);
 import {say} from "../../../shared/words/say.js";
-import {projectPages} from "../../../shared/projectPages.js";
 import {linkedPeople} from "../pay/slips.js";
 import { captureOptions } from "../core/files/captures.js";
 import { phoneSlots } from "./phone.js";
@@ -13,9 +10,6 @@ import { writeAudit } from "../../platform/audit/index.js";
 import { transaction } from "../../platform/db/index.js";
 import { check } from "../eng/validators.js";
 import { demoProjects } from "../core/demo.js";
-import {pages as rmcPages} from "../../../shared/rmcPages.js";
-import { fleetPages } from "../../../shared/fleet.js";
-import { operations } from "../../../shared/plantPages.js";
 import { isEnabled } from "../core/flags.js";
 import { unreadCount } from "../msg/index.js";
 import { uiHome } from "./home.js";
@@ -87,57 +81,15 @@ export function workspace(deps, actor, projectId) {
   // The employee dashboard and the IAM account editor are separate pages.
   if (entries.some((page) => page.path === "/me")) {
     const account = entries.find((page) => page.path === "/account/profile");
-    if (account) account.name = actor.language === "te" ? "ఖాతా వివరాలు" : "Account details";
+    if (account) account.name = "Account details";
   }
-  if(actor.language==="te")for(const e of entries)e.name=({
-    "/finance/setup":"ఫైనాన్స్ ఏర్పాటు",
-    ...Object.fromEntries(financePages.map(p=>[p.path,say(actor.language,p.label)])), "/finance/accounts/account":"ఖాతా","/finance/setup-reports":say(actor.language,"Finance set-up reports"),
-    "/inv":say(actor.language,"Stores"),"/inv/opening-stock":say(actor.language,"Stock before the ERP"),"/inv/grn":say(actor.language,"Goods received"),"/inv/requisitions":say(actor.language,"Requisitions"),"/inv/issues":say(actor.language,"Issues"),"/inv/returns":say(actor.language,"Returns to store"),"/inv/transfers":say(actor.language,"Transfers and gate passes"),"/inv/stock/by-site":say(actor.language,"Stock by site"),"/inv/settings/quality-hold":say(actor.language,"Hold until test report"),"/ctr/sub":say(actor.language,"Subcontracts dashboard"),"/ctr/sub/budget":say(actor.language,"Budget and work orders"),"/ctr/opening-work-orders":say(actor.language,"Work orders placed before the ERP"),"/ctr/settings/options":say(actor.language,"Options and taxes"),"/proc":say(actor.language,"Procurement"),"/proc/purchase-plans":say(actor.language,"Purchase plan"),"/proc/indents":say(actor.language,"Indents"),"/proc/vendors-by-category":say(actor.language,"Approved vendors"),"/proc/rfqs":say(actor.language,"Requests for quotation"),"/proc/comparisons":say(actor.language,"Comparative statements"),"/proc/orders":say(actor.language,"Orders"),"/proc/follow-up":say(actor.language,"Delivery follow-up"),"/proc/last-rates":say(actor.language,"Last purchase rates"),"/proc/reports":say(actor.language,"Procurement reports"),"/proc/opening-orders":say(actor.language,"Orders placed before the ERP"),
-    "/plan/home":"ప్రణాళిక",
-    "/plan/material-plan":say(actor.language,"Material plan"),"/plan/photos":say(actor.language,"Site photos"),"/plan/reports":say(actor.language,"Planning reports"),
-    ...Object.fromEntries(planningPages.map(([name,label])=>["/plan/"+name,say(actor.language,label)])),
-    "/bud/home":"బడ్జెట్", "/bud/change":"బడ్జెట్ మార్పు", "/bud/generate":"బడ్జెట్ తయారీ", "/bud/budgets":"బడ్జెట్లు", "/proj/reports":"ప్రాజెక్టు నివేదికలు",
-    ...Object.fromEntries(projectPages.map(p=>[p.path,p.te])),
-    ...Object.fromEntries([...operations,...fleetPages].map(p=>[p.path,p.te])),
-    "/plant/reports":"యంత్రాల నివేదికలు",
-    "/est/import":"క్లయింట్ బీఓక్యూ దిగుమతి",
-    "/est/compare":"సంచికల పోలిక",
-    "/est/resources":"వనరుల సారాంశం",
-    "/est/takeoffs":"కొలత పత్రాలు",
-    "/est/takeoff":"కొలత పత్రం",
-    "/est/bbs":"కడ్డీల వంపు పట్టికలు",
-    "/est/bbs/sheet":"బీబీఎస్ సవరణ",
-    "/est/bbs-summary":"వ్యాసం వారీగా బీబీఎస్",
-    "/est/mto-delta":"సవరణ వ్యత్యాసాలు",
-    "/est/mto-explosion":"పదార్థాల అవసరాలు",
-    "/est/review":"అంచనా సమీక్ష",
-    "/est/bid-price":"బిడ్ ధర ఖరారు",
-    "/est/home":"అంచనాలు", "/est/estimate":"అంచనా", "/est/estimates":"అంచనాలు", "/est/estimate/new":"కొత్త అంచనా", "/admin/rate-analyses":"ధర విశ్లేషణలు",
-    "/admin/rate-analyses/analysis":"ధర విశ్లేషణ",
-    "/admin/rate-analyses/impact":"ధర మార్పు ప్రభావం",
-    "/admin/schedule-of-rates":"ధరల షెడ్యూల్",
-    "/plant/machine-rates":"యంత్రాల ధరలు", "/admin/approval-matrix":"ఆమోద క్రమం",
-    "/rmc/power-staff":"పదార్థాలు, విద్యుత్, సిబ్బంది", "/rmc/reports":"ప్లాంట్ నివేదికలు", "/est/rates":"ధరల మూలాలు",
-    "/rmc/home":"కాంక్రీట్ ప్లాంట్", "/rmc/batches":"బ్యాచ్‌లు", "/rmc/requisitions":"కాంక్రీట్ అభ్యర్థనలు", "/rmc/delivery-tickets":"డెలివరీ టికెట్లు", "/rmc/consumption":"పదార్థాల వినియోగం", ...Object.fromEntries(rmcPages.map(p=>[p.path,p.te])),
-    "/plant/home":"యంత్రాలు", "/plant/dashboard":"యంత్రాల వివరాలు", "/plant/maintenance":"నిర్వహణ", "/plant/record":"యంత్రం రికార్డు",
-    "/mdm/home":"వస్తువుల పట్టిక హోమ్",
-    "/admin/master-data/change-requests":"మార్పు అభ్యర్థనలు",
-    "/admin/master-data/duplicates":"నకలు వస్తువులు",
-    "/admin/master-data/common/uom":"కొలత ప్రమాణాలు",
-    "/admin/master-data/common/gst-rates":"జీఎస్టీ రేట్లు",
-    "/admin/master-data/common/hsn-sac":"HSN/SAC కోడ్‌లు",
-    "/admin/items/item":"వస్తువు",
-    "/admin/items/categories":"వస్తు వర్గాలు మరియు లక్షణాలు",
-    "/admin/items/reports":"వస్తువుల నివేదికలు","/admin/master-data/common/states":"రాష్ట్రాలు, సరఫరా స్థలాలు",
-    "/admin/items/migration":"వస్తువుల బదిలీ",
-    "/admin/rate-library":"వనరుల ధరల పట్టిక",
-    "/admin/partners":"వ్యాపార భాగస్వాములు",
-    "/admin/partners/partner":"భాగస్వామి వివరాలు",
-    "/admin/partners/new":"భాగస్వామి నమోదు",
-    "/admin/partners/approvals":"భాగస్వాముల ఆమోదాలు మరియు బ్యాంకు మార్పులు",
-    "/admin/items":"వస్తువుల పట్టిక",
-    "/admin/items/new":"కొత్త వస్తువు",
-    "/admin/master-data/common/pay-components":"జీత అంశాలు","/pay/home":"జీతాలు","/admin/super":"సూపర్ అడ్మిన్","/admin/it-requisitions":"ఐటీ అభ్యర్థనలు","/admin/backups":"బ్యాకప్‌లు","/calendar":"క్యాలెండర్","/admin/holidays":"రాష్ట్రాల సెలవుల జాబితాలు","/admin/company-holidays":"కంపెనీ సెలవులు","/admin/theme":"రంగుల థీమ్"})[e.path]||e.name;
+  // Retain the original key for an offline language switch in an open menu.
+  if (actor.language !== "en" && enabled("ff.core.words1")) {
+    for (const entry of entries) {
+      entry.labelKey = entry.name;
+      entry.name = say(actor.language, entry.labelKey);
+    }
+  }
   return { entries, projects, scope, enabled, allowed };
 }
 function context(deps, actor, projects, value) {
@@ -206,7 +158,8 @@ export function navigationService(deps) {
           group = {
             id: page.groupId,
             title: page.title,
-            note: groupNote(page.title,actor.language),
+            note: groupNote(page.title,enabled("ff.core.words1") ? actor.language : "en"),
+            noteKey: groupNotes[page.title],
             icon: page.icon,
             pages: [],
             count: 0,

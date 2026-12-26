@@ -115,7 +115,7 @@ function Editor({ page, row, data, save, busy, cancel, t }) {
                   required
                   maxLength={32}
                   pattern="[A-Za-z][A-Za-z0-9_]+"
-                  placeholder="SB"
+                  placeholder={t("SB")}
                 />
               </label>
               <label>
@@ -161,7 +161,7 @@ function Editor({ page, row, data, save, busy, cancel, t }) {
                   name="code"
                   required
                   pattern="[a-z][a-z0-9_]*|rmc[.]consumption[.]tolerance_pct|rmc[.]cost[.]power_rate_paise|rmc[.]cost[.]power_share_pct"
-                  placeholder="working_week"
+                  placeholder={t("working_week")}
                   maxLength={50}
                 />
               </label>

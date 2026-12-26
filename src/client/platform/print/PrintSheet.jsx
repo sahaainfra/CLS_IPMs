@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Share2, X } from "lucide-react";
 import { PaperPreview } from "./PaperPreview";
 import { paperFile, paperPages, saveBlob } from "./paperFiles";
-import { printText } from "../../../shared/i18n/locales/te/print.js";
+import { printText } from "../../../shared/i18n/print.js";
 import "./paper.css";
 // Preview, copies, colour, download and share of one paper of the server.
 // `extra` is what else the paper is asked with, such as a revision. A `plain`

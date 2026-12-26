@@ -6,7 +6,7 @@ import { check } from "../eng/validators.js";
 // Registry entries have already been scoped to the person's current roles and flags.
 export function phoneSlots(entries) {
   const slots = new Map(
-    entries.map(({ path, icon, name }) => [path, { path, icon, name }]),
+    entries.map(({ path, icon, name, labelKey }) => [path, { path, icon, name, ...(labelKey ? {labelKey} : {}) }]),
   );
   const menu = { name: "Menu", icon: "menu", path: "menu" };
   const base = ["/home", "/work", "/collab/messages", "/my-day"].map((path) =>

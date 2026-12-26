@@ -209,7 +209,14 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     undefined,
     JSON.stringify([actor?.permissions, actor?.flags]),
   );
-  const menu = navResult.data;
+  const cachedMenu = navResult.data;
+  const menuItem = item => item.labelKey ? {...item, name:item.labelKey} : item;
+  const menu = cachedMenu && {
+    ...cachedMenu,
+    groups:cachedMenu.groups.map(group => ({...group,note:group.noteKey ? say(actor.language,group.noteKey) : group.note,pages:group.pages.map(menuItem)})),
+    compactBar:cachedMenu.compactBar.map(menuItem),
+    bottomBar:cachedMenu.bottomBar.map(menuItem),
+  };
   const hasPath = (to) => !actor || menu?.paths.includes(to);
   const access = actor
     ? [

@@ -1,19 +1,7 @@
+import { say } from "../words/say.js";
 // Invented figures for the sample page of every format and for `npm run erp:print-check`.
 // No real GSTIN, PAN, account number or person.
 const GSTIN = "36XXXXX0000X1ZX";
-const telugu = {
-  item: "ఓపీసీ 53 గ్రేడ్ సిమెంట్, 50 కిలోల సంచులు, ఎరువు కాని కొత్త సంచుల్లో",
-  detail: "తయారీ తేదీ నుండి ఎనిమిది వారాల లోపు సరుకు. ప్రతి లారీతో పరీక్ష ధ్రువపత్రం పంపాలి.",
-  clause:
-    "సరుకు స్థలానికి చేరిన తరువాత స్టోర్‌కీపర్ తూకం, సంచుల సంఖ్య పరిశీలించి సంతకం చేస్తారు. తేడా ఉంటే అదే రోజు విక్రేతకు తెలియజేస్తారు.",
-};
-const hindi = {
-  item: "ओपीसी 53 ग्रेड सीमेंट, 50 किलो की बोरियाँ, नई और सूखी बोरियों में",
-  detail:
-    "निर्माण की तारीख से आठ सप्ताह के भीतर का माल। हर ट्रक के साथ जाँच प्रमाणपत्र भेजें।",
-  clause:
-    "माल साइट पर पहुँचने के बाद स्टोरकीपर वजन और बोरियों की संख्या जाँचकर हस्ताक्षर करेगा। अंतर होने पर उसी दिन विक्रेता को बताया जाएगा।",
-};
 const items = [
   [
     "Cement OPC 53 grade, 50 kg bags",
@@ -80,7 +68,10 @@ export function sampleData(
     language,
   } = {},
 ) {
-  const other = { te: telugu, hi: hindi }[language];
+  const other = ["te","hi"].includes(language) ? {
+ item:say(language,items[0][0]),detail:say(language,items[0][1]),
+ clause:say(language,"Goods are measured and checked at the site before they are accepted. A difference in weight, number or quality is told to the vendor on the same day and settled in the next bill.")
+ } : undefined;
   const company = {
     name: "CLS Infra",
     address: "Sample Road, Hyderabad, Telangana 500000",

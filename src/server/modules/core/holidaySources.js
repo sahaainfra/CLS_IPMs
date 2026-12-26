@@ -1,3 +1,4 @@
+import {mentionsHoliday} from "../../../shared/words/holiday.js";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { todayIST } from "../../../shared/today.js";
@@ -329,7 +330,7 @@ export function documents({ html, url }, year) {
       label.replace(/<[^>]*>/g, " ") + " " + before + " " + after + " " + href;
     if (
       !text.includes(String(year)) ||
-      !/holiday|calendar|avkash|अवकाश|సెలవ/i.test(text)
+      !mentionsHoliday(text)
     )
       continue;
     const link = href.replaceAll("&amp;", "&");

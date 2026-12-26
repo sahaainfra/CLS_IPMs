@@ -1,3 +1,5 @@
+import paperHeadings from "./text/paperHeadings.json" with { type: "json" };
+import paper from "./text/paper.json" with { type: "json" };
 import inv from "./text/inv.json" with { type: "json" };
 import fin from "./text/fin.json" with { type: "json" };
 import subcontracts from "./text/subcontracts.json" with { type: "json" };
@@ -31,6 +33,8 @@ export const languages = ["en", "te", "hi"];
 export const texts = new Map(
   Object.entries(/** @type {Record<string, {term?: string, en: Phrase, te?: Phrase, hi?: Phrase, state: string}>} */ ({
     ...common,
+    ...paperHeadings,
+    ...paper,
     ...inv,
     ...fin,
     ...subcontracts,

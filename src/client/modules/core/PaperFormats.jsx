@@ -12,7 +12,7 @@ import {
   formatType,
   modules,
 } from "../../../shared/print/formats.js";
-import { printText } from "../../../shared/i18n/locales/te/print.js";
+import { printText } from "../../../shared/i18n/print.js";
 import { fullDate } from "../../../shared/longDate.js";
 import "../../platform/print/paper.css";
 // A small picture of each choice: where the lines and the boxes stand.
@@ -145,7 +145,7 @@ function Format({ format: f, canEdit, t, language, back, reload }) {
         </button>
         <h2>{t(f.title)}</h2>
         <small>
-          {f.formatNo} · R{f.revision} · {fullDate(f.revisedOn)}
+          {f.formatNo} · {t("R")}{f.revision} · {fullDate(f.revisedOn)}
         </small>
       </div>
       <div className="formatOpen">
@@ -159,7 +159,7 @@ function Format({ format: f, canEdit, t, language, back, reload }) {
           {waiting ? (
             <>
               <p>
-                R{waiting.revision} · {waiting.reason}
+                {t("R")}{waiting.revision} · {waiting.reason}
               </p>
               <ApprovalProtocol
                 docType={formatType}
@@ -196,7 +196,7 @@ function Format({ format: f, canEdit, t, language, back, reload }) {
             <ul>
               {f.history.map((r) => (
                 <li key={r.revision}>
-                  R{r.revision} · {fullDate(r.revisedOn)} ·{" "}
+                  {t("R")}{r.revision} · {fullDate(r.revisedOn)} ·{" "}
                   {t(r.state === "ACTIVE" ? "In use" : "Superseded")}
                   {r.approvedBy && " · " + r.approvedBy}
                   {r.reason && <p>{t(r.reason)}</p>}
@@ -314,7 +314,7 @@ export function PaperFormats({ settings, t: words, language }) {
                     {f.formatNo}
                     {f.pending && " · " + t("Needs approval")}
                   </span>
-                  <span className="formatExtra">R{f.revision}</span>
+                  <span className="formatExtra">{t("R")}{f.revision}</span>
                   <span className="formatExtra">
                     {t(choices.style[f.layout.style])}
                   </span>
