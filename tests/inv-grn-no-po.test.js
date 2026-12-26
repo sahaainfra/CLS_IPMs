@@ -735,7 +735,7 @@ test("with the option Off nothing posts before the exception", () => {
     assert.deepEqual(cost(), [start[0], start[1] + 11200000]);
   });
 });
-test("one reminder per person and day; after 48 hours the next person too", () => {
+test("one reminder per person and day; after 48 hours the next person too", (t) => {
   inside(() => {
     const first = awaited(evening),
       second = awaited(evening);
@@ -744,7 +744,15 @@ test("one reminder per person and day; after 48 hours the next person too", () =
     remind(next);
     remind(next);
     assert.deepEqual(reminders(first.id, "2026-12-19"), ["sunil.t"]);
+    const reads = t.mock.method(db, "prepare");
     const [one, ...more] = needs(next, "sunil.t");
+    const remindersRead = reads.mock.calls.filter(({ arguments: [sql] }) =>
+      /FROM inv_no_po_reminders/i.test(sql),
+    );
+    assert.equal(remindersRead.length, 1);
+    reads.mock.restore();
+    assert.ok(one.detail.includes(first.reference));
+    assert.ok(one.detail.includes(second.reference));
     assert.equal(one.title, "2 materials came without a PO");
     assert.equal(more.length, 0);
     remind(sunday);

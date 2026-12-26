@@ -52,6 +52,18 @@ export async function sendFile(item) {
       : {};
     return api(path, { method, key, owner, body: { ...body, ...attached } });
   }
+  if (item.stock) {
+    const { owner, key, stock: { path, body, photos } } = item;
+    const attached = [];
+    for (const { purpose, ...photo } of photos) {
+      const file = await sendFile({ ...photo, owner });
+      attached.push({ purpose, fileId: file.id });
+    }
+    return api(path, {
+      method: path === "inv/issues" ? "POST" : "PUT",
+      owner, key, body: { ...body, photos: attached },
+    });
+  }
   if (item.grn) {
     // The receipt, its photos, then the posting. What the server refuses to
     // post stays there as a draft with the reason.

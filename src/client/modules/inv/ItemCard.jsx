@@ -96,6 +96,7 @@ export default function ItemCard({ actor, route, go, scope, hasPath }) {
           ["Free", q(now.freeMilli)],
           ["Reserved", q(now.reservedMilli)],
           now.heldMilli > 0 && ["On hold", q(now.heldMilli)],
+          now.damagedMilli > 0 && ["Damaged bin", q(now.damagedMilli)],
           now.transitMilli > 0 && ["In transit", q(now.transitMilli)],
           data.values && ["Value", cash(now.valuePaise)],
           data.values && ["Average rate", cash(now.ratePaise)],

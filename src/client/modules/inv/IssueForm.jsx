@@ -1,3 +1,4 @@
+import { Draft, saveDraft, useDrafts } from "./Drafts";
 import { useState } from "react";
 import { issueKinds, issuesPath } from "../../../shared/stores";
 import { todayIST } from "../../../shared/today";
@@ -5,7 +6,7 @@ import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
-import { gateTone, milli, Shell, useSend } from "../proc/parts";
+import { gateTone, milli, Shell } from "../proc/parts";
 import { PhotoRow, usePhotos } from "./Documents";
 import { ScanItem } from "./ScanItem";
 import { quantity } from "./words";
@@ -120,7 +121,7 @@ const Amount = ({ label, value, change, ...more }) => (
   </label>
 );
 function Form({ data, kind, requisition, actor, close, done, t }) {
-  const { busy, send, error } = useSend("inv/issues", t),
+  const drafts = useDrafts(actor, data.project, "inv/issues", done),
     phone = usePhone(),
     photos = usePhotos(),
     [sending, lock] = useState(false),
@@ -153,6 +154,7 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
             photos.photos.some((p) => p.purpose === "HANDOVER"));
   async function submit(e) {
     e.preventDefault();
+    if (drafts.length || sending) return;
     const f = Object.fromEntries(new FormData(e.currentTarget));
     lock(true);
     fail("");
@@ -164,7 +166,6 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
           kind === "SUBCON"
             ? { name: f.name, mobile: f.mobile || undefined }
             : receiver || undefined,
-        photos: await photos.send(),
         ...{
           WBS: () => ({
             storeId: open[0].storeId,
@@ -196,7 +197,7 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
           })),
         }),
       };
-      await send("", "POST", body, done);
+      await saveDraft(actor, data.project, "inv/issues", body, photos.photos);
     } catch (e) {
       fail(e.message);
     } finally {
@@ -211,7 +212,7 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
       key="save"
       className="primary"
       form="issue"
-      disabled={busy || sending || !ready}
+      disabled={drafts.length > 0 || sending || !ready}
     >
       {t("Post issue")}
     </button>,
@@ -222,9 +223,20 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
     MACHINE: !data.items?.length && "No diesel in a fuel tank",
     SUBCON: !data.subcontractors?.length && "No subcontractor on this project",
   }[kind];
-  if (nothing) return <p className="panel padBox">{t(nothing)}</p>;
+  if (nothing)
+    return (
+      <>
+        {drafts.map((item) => (
+          <Draft key={item.key} {...{ item, t }} />
+        ))}
+        <p className="panel padBox">{t(nothing)}</p>
+      </>
+    );
   return (
     <form id="issue" className="procForm" onSubmit={submit}>
+      {drafts.map((item) => (
+        <Draft key={item.key} {...{ item, t }} />
+      ))}
       {kind === "WBS" && (
         <section className="panel padBox fields finForm">
           <Choice
@@ -408,8 +420,10 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
             ]}
           />
         </div>
-        {(error || failed) && (
-          <div className="wide">{error || <p role="alert">{t(failed)}</p>}</div>
+        {failed && (
+          <div className="wide">
+            <p role="alert">{t(failed)}</p>
+          </div>
         )}
         {!phone && <div className="wide finButtons">{buttons}</div>}
       </div>

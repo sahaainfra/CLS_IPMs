@@ -142,7 +142,7 @@ export function usePhotoQueue(actor, project) {
                 (i) =>
                   !i.milestone && !i.punch &&
                   !i.rmc && !i.dayClose && !i.plant && !i.paper && !i.grn &&
-                  i.file.type.startsWith("image/") &&
+                  i.file?.type.startsWith("image/") &&
                   (!project || i.facts.projectId === project),
               ),
             );

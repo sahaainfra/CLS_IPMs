@@ -3,6 +3,8 @@ import { planning } from "./plan-delivery";
 planning(
   "Progress photo stamped and stored",
   async (page, w, open, capture) => {
+    // After midnight in India the UTC date still belongs to yesterday.
+    if (w === 390) await page.clock.setFixedTime("2026-12-18T18:31:00Z");
     await open("kiran.j", "photos", "LVR-A");
     const desk = page.locator(".delivery");
     await expect(desk.locator(".proofGrid img").first()).toBeVisible();

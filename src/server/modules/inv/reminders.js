@@ -10,7 +10,7 @@ import { calendarFor } from "../core/calendar.js";
 import { isEnabled } from "../core/flags.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { apart, linksOf, openMilli, openReceipts } from "./noPo.js";
-import { itemOf, linesOf, linkOf, newItemsOf, vendorName } from "./grns.js";
+import { linesOf, linkOf, newItemsOf } from "./grns.js";
 import { noteAgeing } from "./ageing.js";
 import { monthEnd } from "./reductions.js";
 import { suggestNightly } from "./reorder.js";
@@ -28,36 +28,49 @@ const roleId = (g, code) => g.s.role(code, g.projectId)?.id ?? null;
 const unique = (list) => [...new Set(list.filter(Boolean))];
 // Whose step it is now, and where the order stands.
 export function stepOf(g, grn, lines = linesOf(g.s, grn.id)) {
+  return resolveStep(g, grn, lines);
+}
+// The inbox only needs the label, using facts already fetched for the list.
+function resolveStep(g, grn, lines, facts = null) {
   const { s } = g,
-    buyer = roleId(g, "PROCIC") ?? roleId(g, "PROCMGR"),
-    pm = roleId(g, "PM"),
+    buyer = facts ? null : (roleId(g, "PROCIC") ?? roleId(g, "PROCMGR")),
+    pm = facts ? null : roleId(g, "PM"),
     answer = (words, ...people) => ({ words, people: unique(people) });
   if (!grn.vendor_id) return answer("Supplier to add", buyer);
-  if (newItemsOf(s, grn.id).length) return answer("Item code to come", buyer);
-  const planned = lines
-      .filter((l) => openMilli(l) > 0)
-      .flatMap((l) => linksOf(s, l.id))
-      .find((k) => k.state === "PLANNED"),
-    order = planned && s.find("proc_orders", planned.order_id);
+  if (facts ? grn.pending_item : newItemsOf(s, grn.id).length)
+    return answer("Item code to come", buyer);
+  const planned =
+      !facts &&
+      lines
+        .filter((l) => openMilli(l) > 0)
+        .flatMap((l) => linksOf(s, l.id))
+        .find((k) => k.state === "PLANNED"),
+    order = facts
+      ? facts.order
+      : planned && s.find("proc_orders", planned.order_id);
   if (order) {
-    const blocked = s.one(
-      "SELECT 1 FROM proc_order_lines WHERE company_id=? AND order_id=? AND gate_result='Blocked' AND deleted_at IS NULL LIMIT 1",
-      s.c,
-      order.id,
-    );
+    const blocked = facts
+      ? facts.blocked
+      : s.one(
+          "SELECT 1 FROM proc_order_lines WHERE company_id=? AND order_id=? AND gate_result='Blocked' AND deleted_at IS NULL LIMIT 1",
+          s.c,
+          order.id,
+        );
     if (blocked)
       return answer(
         order.reference + " · PO waits for a budget revision",
         buyer,
-        roleId(g, "PCMGR"),
+        facts ? null : roleId(g, "PCMGR"),
       );
     if (order.state === "SUBMITTED") {
-      const task = s.all(
-        `SELECT t.assignee,t.role FROM wf_tasks t JOIN wf_instances w ON w.id=t.instance_id
+      const task =
+        !facts &&
+        s.all(
+          `SELECT t.assignee,t.role FROM wf_tasks t JOIN wf_instances w ON w.id=t.instance_id
          WHERE w.company_id=? AND w.doc_id=? AND w.status='SUBMITTED' AND w.deleted_at IS NULL AND t.action IS NULL AND t.deleted_at IS NULL ORDER BY t.seq DESC LIMIT 1`,
-        s.c,
-        order.id,
-      )[0];
+          s.c,
+          order.id,
+        )[0];
       return answer(
         order.reference + " · Waiting for approval",
         task?.assignee ?? (task && roleId(g, task.role)) ?? buyer,
@@ -162,21 +175,62 @@ export function scheduledInv(deps) {
 export function noPoNeeds(g) {
   const { s, actor, projectId } = g;
   if (!isEnabled(g.deps.db, flag, g.deps.config.mode, s.c)) return [];
-  const mine = openReceipts(g)
-    .map((grn) => {
-      const rows = s.all(
-          "SELECT user_id,day,created_at FROM inv_no_po_reminders WHERE company_id=? AND grn_id=? AND deleted_at IS NULL ORDER BY day DESC",
-          s.c,
-          grn.id,
-        ),
-        me = rows.find((r) => r.user_id === actor.userId);
-      return me && me.day === rows[0].day ? { grn, at: me.created_at } : null;
-    })
-    .filter(Boolean);
+  // Pick the latest day before filtering by recipient. A hand-off must remove
+  // yesterday's reminder from the previous recipient's list.
+  const mine = s
+    .all(
+      `WITH notified AS (
+       SELECT grn_id,user_id,created_at,day,
+              max(day) OVER (PARTITION BY grn_id) AS latest
+       FROM inv_no_po_reminders
+       WHERE company_id=? AND project_id=? AND deleted_at IS NULL
+     )
+     SELECT g.*,n.created_at AS notified_at,coalesce(nullif(v.name,''),g.supplier_name,'') AS supplier,
+       EXISTS (SELECT 1 FROM inv_grn_new_items i WHERE i.company_id=g.company_id
+         AND i.grn_id=g.id AND i.line_id IS NULL AND i.deleted_at IS NULL) AS pending_item
+     FROM inv_grns g JOIN notified n ON n.grn_id=g.id AND n.day=n.latest AND n.user_id=?
+     LEFT JOIN mdm_catalog v ON v.id=g.vendor_id AND v.company_id=g.company_id AND v.deleted_at IS NULL
+     WHERE g.company_id=? AND g.project_id=? AND g.kind='AWAITED' AND g.state='POSTED'
+       AND g.settled_on IS NULL AND g.deleted_at IS NULL ORDER BY g.received_on,g.reference`,
+      s.c,
+      projectId,
+      actor.userId,
+      s.c,
+      projectId,
+    )
+    .map((grn) => ({ grn, at: grn.notified_at }));
   if (!mine.length) return [];
+  const grouped = Map.groupBy(
+    s.all(
+      `SELECT l.*,i.name AS item_name,o.reference AS order_ref,o.state AS order_state,
+       EXISTS (SELECT 1 FROM proc_order_lines p WHERE p.company_id=l.company_id
+         AND p.order_id=o.id AND p.gate_result='Blocked' AND p.deleted_at IS NULL) AS blocked
+     FROM inv_grn_lines l
+     LEFT JOIN mdm_items i ON i.company_id=l.company_id AND i.id=l.item_id AND i.deleted_at IS NULL
+     LEFT JOIN proc_orders o ON o.company_id=l.company_id AND o.project_id=l.project_id
+       AND o.deleted_at IS NULL AND o.id=(
+         SELECT k.order_id FROM inv_grn_order_links k WHERE k.company_id=l.company_id
+         AND k.grn_line_id=l.id AND k.state='PLANNED' AND k.deleted_at IS NULL
+         ORDER BY k.created_at,k.rowid LIMIT 1)
+     WHERE l.company_id=? AND l.grn_id IN (SELECT value FROM json_each(?))
+       AND l.deleted_at IS NULL ORDER BY l.position,l.rowid`,
+      s.c,
+      JSON.stringify(mine.map(({ grn }) => grn.id)),
+    ),
+    (line) => line.grn_id,
+  );
+  const day = today(g.deps);
   const words = ({ grn }) => {
-      const lines = linesOf(s, grn.id),
-        used = lines.reduce((n, l) => n + l.used_milli, 0);
+      const lines = grouped.get(grn.id) ?? [],
+        used = lines.reduce((n, l) => n + l.used_milli, 0),
+        order = lines.find((l) => openMilli(l) > 0 && l.order_ref),
+        step = resolveStep(g, grn, lines, {
+          order: order && {
+            reference: order.order_ref,
+            state: order.order_state,
+          },
+          blocked: order?.blocked,
+        }).words;
       return [
         grn.reference,
         lines
@@ -186,13 +240,13 @@ export function noPoNeeds(g) {
               " " +
               l.unit +
               " " +
-              itemOf(s, l.item_id).name,
+              (l.item_name ?? ""),
           )
           .join(", "),
-        vendorName(s, grn),
-        "day " + apart(grn.received_on, today(g.deps)),
+        grn.supplier,
+        "day " + apart(grn.received_on, day),
         used && quantity(used) + " " + lines[0].unit + " used",
-        stepOf(g, grn, lines).words,
+        step,
       ]
         .filter(Boolean)
         .join(" · ");

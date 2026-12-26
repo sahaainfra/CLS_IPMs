@@ -1,4 +1,9 @@
 export const storesLabels = {
+  "Draft on this device. Not yet issued.": "ఈ పరికరంలో ముసాయిదా ఉంది. ఇంకా జారీ చేయలేదు.",
+  "Draft on this device. Not yet counted.": "ఈ పరికరంలో ముసాయిదా ఉంది. ఇంకా లెక్క నమోదు కాలేదు.",
+  "Server refused the draft.": "సర్వర్ ముసాయిదాను తిరస్కరించింది.",
+  "Discard draft": "ముసాయిదాను తొలగించండి",
+  Retry: "మళ్లీ ప్రయత్నించండి",
   Stock: "స్టాక్",
   "Item card": "వస్తువు కార్డు",
   Reorder: "మళ్లీ ఆర్డర్",
