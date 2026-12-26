@@ -79,7 +79,12 @@ everySize(
     await expect(m).toContainText("0.000 MT left in Rev 0");
     await inTelugu(page);
     await page.reload();
-    await expect(m).toContainText(say("te", "Over budget: blocked"));
+    await expect(m).toContainText(
+      say("te", "Over budget: blocked · {amount} left in {code}", {
+        amount: "0.000 MT",
+        code: "Rev 0",
+      }),
+    );
     await review(page, w, "", root);
     await shot("indent-te");
     await page.unrouteAll();
