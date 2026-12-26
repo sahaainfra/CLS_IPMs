@@ -25,6 +25,14 @@ for (const [name, html, reason] of [
     await page.setContent(html);
     await expect(noCutText(page)).rejects.toThrow(reason);
   });
+test("scrolling text stops at the scrollport above a fixed footer", async ({
+  page,
+}) => {
+  await page.setContent(
+    '<body style="margin:0;font:20px/24px sans-serif"><div style="height:10px;overflow:auto">Scrolled row</div><footer style="position:fixed;top:10px">Visible footer</footer></body>',
+  );
+  await noCutText(page);
+});
 const messages = [];
 const users = [
   "admin.cls",

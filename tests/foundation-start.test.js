@@ -148,12 +148,25 @@ test("seed refusal, audit and repeatability", (t) => {
       .get().n,
     flags.length+1,
   );
+  for (const [entity, count] of [
+    ["core_word_editors", 2],
+    ["core_word_changes", 6],
+    ["core_word_reviews", 40],
+  ]) {
+    assert.equal(
+      db.prepare("SELECT count(*) n FROM core_audit WHERE entity=?").get(entity).n,
+      count,
+      entity,
+    );
+  }
   for (const key of flags) {
     assert.ok(isEnabled(db, key, "development", "CLS"));
     assert.ok(!isEnabled(db, key, "production", "CLS"));
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    2 + 6 + 40 + // Named word reviewers, change history and demo word checks
+    4 + 4 + 1 + // Two word approval flows, work items and the final approval alert
     4 + // Two November subcontractor ratings and two daily site observations
     510 + // Eight subcontractor profiles, proof uploads and links, master checks, numbers, approvals and hold notices
     166 + // Two quantity surveyors, seven partners, two WBS codes, five budget lines, three subcontractors and the three work orders placed before the ERP with their approvals and commitments

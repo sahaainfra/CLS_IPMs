@@ -83,26 +83,40 @@ export async function noCutText(page) {
       // A fixed opaque bar hides the scrolled rows below it. Only compare painted text.
       const rects = Array.from(range.getClientRects())
         .filter(visible)
-        .filter((rect) => {
+        .map((rect) => {
+          let { top, bottom, left, right } = rect;
           // Text beyond a scrollport is laid out but cannot overlap a visible sibling.
           for (
-            let ancestor = el.parentElement;
+            let ancestor = el;
             ancestor && ancestor !== document.body;
             ancestor = ancestor.parentElement
           ) {
             const style = getComputedStyle(ancestor);
             const bounds = ancestor.getBoundingClientRect();
-            if (
-              ["scroll", "auto"].includes(style.overflowY) &&
-              (rect.top >= bounds.bottom || rect.bottom <= bounds.top)
-            )
-              return false;
-            if (
-              ["scroll", "auto"].includes(style.overflowX) &&
-              (rect.left >= bounds.right || rect.right <= bounds.left)
-            )
-              return false;
+            if (["scroll", "auto"].includes(style.overflowY)) {
+              top = Math.max(top, bounds.top + ancestor.clientTop);
+              bottom = Math.min(
+                bottom,
+                bounds.top + ancestor.clientTop + ancestor.clientHeight,
+              );
+            }
+            if (["scroll", "auto"].includes(style.overflowX)) {
+              left = Math.max(left, bounds.left + ancestor.clientLeft);
+              right = Math.min(
+                right,
+                bounds.left + ancestor.clientLeft + ancestor.clientWidth,
+              );
+            }
           }
+          return new DOMRect(
+            left,
+            top,
+            Math.max(0, right - left),
+            Math.max(0, bottom - top),
+          );
+        })
+        .filter(visible)
+        .filter((rect) => {
           const top = document.elementFromPoint(
             Math.max(0, Math.min(innerWidth - 1, rect.x + rect.width / 2)),
             Math.max(0, Math.min(innerHeight - 1, rect.y + rect.height / 2)),
