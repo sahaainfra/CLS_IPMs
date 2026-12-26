@@ -200,3 +200,20 @@ test("fleet shifts distinguish daylight and keep machine units", () => {
       assert.equal(billText(lang)(unit), unit);
   }
 });
+import { procText } from "../src/client/modules/proc/words.js";
+test("procurement keeps vendor names and separates warning from blocked totals", () => {
+  for (const lang of languages) {
+    const t = procText(lang);
+    assert.equal(
+      t("Vendor on hold: ABC Ltd"),
+      say(lang, "Vendor on hold: {name}", { name: "ABC Ltd" }),
+    );
+    const line = " · ₹2,700 left in LVR-A";
+    assert.notEqual(
+      t("Over budget: blocked" + line),
+      t("Over budget: warning" + line),
+    );
+    assert.match(t("Over budget: allowed" + line), /₹2,700/);
+    assert.match(t("Over budget: allowed" + line), /LVR-A/);
+  }
+});

@@ -416,7 +416,7 @@ function Grid({ l, t }) {
       "Rank",
       (o) => (
         <>
-          L{o.rank}
+          {t("L")}{o.rank}
           {o.rank === 1 && " · " + t("Lowest")}
         </>
       ),
@@ -467,7 +467,7 @@ function Cards({ l, t }) {
         <li key={o.quoteLineId}>
           <div>
             <b>
-              L{o.rank} · {o.vendor}
+              {t("L")}{o.rank} · {o.vendor}
             </b>
             <Chosen {...{ o, l, t }} />
           </div>
@@ -484,7 +484,7 @@ function Cards({ l, t }) {
           <small>
             {t("Payment term")} {o.creditDays} {t("days")}
             {o.shorterCredit && " · " + t("Shorter credit")} · {t("Delivery")}{" "}
-            {o.deliveryDays} {t("days")} · GST {gst(o)}
+            {o.deliveryDays} {t("days")} · {t("GST")} {gst(o)}
           </small>
           <Reason {...{ o, t }} />
         </li>
@@ -576,7 +576,7 @@ function Choice({ data, phone, close, done, t }) {
                 >
                   {l.offers.map((o) => (
                     <option key={o.quoteLineId} value={o.quoteLineId}>
-                      L{o.rank} · {o.vendor} · {cash(o.landedPaise)}
+                      {t("L")}{o.rank} · {o.vendor} · {cash(o.landedPaise)}
                     </option>
                   ))}
                 </select>
@@ -585,7 +585,7 @@ function Choice({ data, phone, close, done, t }) {
             {p.split &&
               l.offers.map((o) => (
                 <label key={o.quoteLineId}>
-                  L{o.rank} · {o.vendor} ({l.unit})
+                  {t("L")}{o.rank} · {o.vendor} ({l.unit})
                   <input
                     type="number"
                     inputMode="decimal"

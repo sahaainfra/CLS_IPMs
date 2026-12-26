@@ -1,6 +1,6 @@
-import { fullDate } from "../../../shared/longDate";
-import { finLabels } from "../../../shared/i18n/locales/te/fin";
-import { words } from "../updates/labels";
+import { fullDate } from "../../../shared/longDate.js";
+import { finLabels } from "../../../shared/i18n/locales/te/fin.js";
+import { words } from "../updates/labels.js";
 export const finText = (lang) => (key) => {
   if (lang !== "te") return key;
   const waits = /^Waits for Rev (\d+)$/.exec(key);

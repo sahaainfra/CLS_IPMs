@@ -584,7 +584,7 @@ function Quotes({ data, phone, change, t }) {
               <small>
                 {t("Credit")} {q.creditDays} {t("days")}
                 {q.shorterCredit && " · " + t("Shorter credit")} ·{" "}
-                {t("Delivery")} {q.deliveryDays} {t("days")} · GST {gst(l)}
+                {t("Delivery")} {q.deliveryDays} {t("days")} · {t("GST")} {gst(l)}
               </small>
             </li>
           ))}
@@ -733,7 +733,7 @@ function QuoteSheet({ data, quote, missing, close, done, t }) {
             {number(t("Freight") + " / " + l.line.unit, l, "freight")}
             {number("Other charges", l, "other")}
             <label>
-              GST
+              {t("GST")}
               <select value={l.gst} onChange={set(l.line.id, "gst")}>
                 <option value="">{t("No GST")}</option>
                 {data.gst.map((g) => (

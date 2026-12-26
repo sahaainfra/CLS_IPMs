@@ -1,10 +1,9 @@
 import {planningPages} from "../../../shared/planning.js";
 import {financePages} from "../../../shared/financePages.js";
-import {procLabels} from "../../../shared/i18n/locales/te/proc.js";
 import {subcontractLabels} from "../../../shared/i18n/locales/te/subcontracts.js";
 import {storesLabels} from "../../../shared/i18n/locales/te/stores.js";
 import {groupNotes} from "../../../shared/procurement.js";
-const groupNote=(title,lang)=>lang==="te"?procLabels[groupNotes[title]]:groupNotes[title];
+const groupNote=(title,lang)=>groupNotes[title] && say(lang,groupNotes[title]);
 import {finLabels} from "../../../shared/i18n/locales/te/fin.js";
 import {say} from "../../../shared/words/say.js";
 import {projectPages} from "../../../shared/projectPages.js";
@@ -96,7 +95,7 @@ export function workspace(deps, actor, projectId) {
   if(actor.language==="te")for(const e of entries)e.name=({
     "/finance/setup":"ఫైనాన్స్ ఏర్పాటు",
     ...Object.fromEntries(financePages.map(p=>[p.path,finLabels[p.label]])), "/finance/accounts/account":"ఖాతా","/finance/setup-reports":finLabels["Finance set-up reports"],
-    "/inv":storesLabels.Stores,"/inv/opening-stock":storesLabels["Stock before the ERP"],"/inv/grn":storesLabels["Goods received"],"/inv/requisitions":storesLabels.Requisitions,"/inv/issues":storesLabels.Issues,"/inv/returns":storesLabels["Returns to store"],"/inv/transfers":storesLabels["Transfers and gate passes"],"/inv/stock/by-site":storesLabels["Stock by site"],"/inv/settings/quality-hold":storesLabels["Hold until test report"],"/ctr/sub":subcontractLabels["Subcontracts dashboard"],"/ctr/sub/budget":subcontractLabels["Budget and work orders"],"/ctr/opening-work-orders":subcontractLabels["Work orders placed before the ERP"],"/ctr/settings/options":subcontractLabels["Options and taxes"],"/proc":procLabels.Procurement,"/proc/purchase-plans":procLabels["Purchase plan"],"/proc/indents":procLabels.Indents,"/proc/vendors-by-category":procLabels["Approved vendors"],"/proc/rfqs":procLabels["Requests for quotation"],"/proc/comparisons":procLabels["Comparative statements"],"/proc/orders":procLabels.Orders,"/proc/follow-up":procLabels["Delivery follow-up"],"/proc/last-rates":procLabels["Last purchase rates"],"/proc/reports":procLabels["Procurement reports"],"/proc/opening-orders":procLabels["Orders placed before the ERP"],
+    "/inv":storesLabels.Stores,"/inv/opening-stock":storesLabels["Stock before the ERP"],"/inv/grn":storesLabels["Goods received"],"/inv/requisitions":storesLabels.Requisitions,"/inv/issues":storesLabels.Issues,"/inv/returns":storesLabels["Returns to store"],"/inv/transfers":storesLabels["Transfers and gate passes"],"/inv/stock/by-site":storesLabels["Stock by site"],"/inv/settings/quality-hold":storesLabels["Hold until test report"],"/ctr/sub":subcontractLabels["Subcontracts dashboard"],"/ctr/sub/budget":subcontractLabels["Budget and work orders"],"/ctr/opening-work-orders":subcontractLabels["Work orders placed before the ERP"],"/ctr/settings/options":subcontractLabels["Options and taxes"],"/proc":say(actor.language,"Procurement"),"/proc/purchase-plans":say(actor.language,"Purchase plan"),"/proc/indents":say(actor.language,"Indents"),"/proc/vendors-by-category":say(actor.language,"Approved vendors"),"/proc/rfqs":say(actor.language,"Requests for quotation"),"/proc/comparisons":say(actor.language,"Comparative statements"),"/proc/orders":say(actor.language,"Orders"),"/proc/follow-up":say(actor.language,"Delivery follow-up"),"/proc/last-rates":say(actor.language,"Last purchase rates"),"/proc/reports":say(actor.language,"Procurement reports"),"/proc/opening-orders":say(actor.language,"Orders placed before the ERP"),
     "/plan/home":"ప్రణాళిక",
     "/plan/material-plan":say(actor.language,"Material plan"),"/plan/photos":say(actor.language,"Site photos"),"/plan/reports":say(actor.language,"Planning reports"),
     ...Object.fromEntries(planningPages.map(([name,label])=>["/plan/"+name,say(actor.language,label)])),

@@ -734,7 +734,7 @@ function Lines({ data, phone, paper, t }) {
                 " + " + t("Freight") + " " + cash(l.freightPaise)}
             </span>
             <small>
-              {l.wbsCode} · GST {gst(l)} · {cash(l.gstPaise)}
+              {l.wbsCode} · {t("GST")} {gst(l)} · {cash(l.gstPaise)}
             </small>
             {l.indent && <small>{paper(indentsPath, l.indent)}</small>}
           </li>
@@ -764,7 +764,7 @@ function Lines({ data, phone, paper, t }) {
               <th scope="row">
                 {l.item}
                 <small>
-                  {l.itemCode} · HSN {l.hsn ?? "—"}
+                  {l.itemCode} · {t("HSN")} {l.hsn ?? "—"}
                   {l.indent && <> · {paper(indentsPath, l.indent)}</>}
                 </small>
               </th>

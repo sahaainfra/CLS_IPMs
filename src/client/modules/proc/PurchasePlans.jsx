@@ -429,7 +429,7 @@ function Ceiling({ plan, version, t }) {
   return (
     <section className="panel padBox">
       <h2>
-        {t("Budget quantities")} · Rev {data.revision}
+        {t("Budget quantities")} · {t("Rev")} {data.revision}
       </h2>
       <div className="finRates procLines">
         <table>
