@@ -265,7 +265,7 @@ export default function ItemForm({ data, actor, t, go, row }) {
       }
     } catch (e) {
       fail(e);
-      if (e.status === 409 && e.message === "Review possible duplicates") {
+      if (e.status === 409 && (e.apiMessage ?? e.message) === "Review possible duplicates") {
         retry((n) => n + 1);
         navigate(1);
       } else if (e.fields) {

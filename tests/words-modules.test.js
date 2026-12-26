@@ -262,3 +262,21 @@ test("stores formats counts and purchase plans without replacing identifiers", (
     assert.equal(t("Blind count"), say(lang, "Blind count"));
   }
 });
+
+import {displayError, serverWording} from "../src/shared/words/serverWording.js";
+test("server messages keep references and separate values from translated instructions",()=>{
+  const message="Only 12.500 kg in stock at Open";
+  const wording=serverWording(message);
+  assert.deepEqual(wording,{key:"Only {quantity} in stock at {store}",values:{quantity:"12.500 kg",store:"Open"}});
+  for(const lang of ["hi","te"]){
+    const line=displayError({message,wording},lang);
+    assert.match(line,/12\.500 kg/);
+    assert.match(line,/Open/);
+    assert.notEqual(line,message);
+    assert.equal(displayError({message:"Review possible duplicates"},lang),say(lang,"Review possible duplicates"));
+    assert.equal(displayError({message:"Free text · 123"},lang),"Free text · 123");
+  }
+  assert.equal(displayError({message,wording},"en"),message);
+  assert.deepEqual(serverWording("Rev in force of F1 starts on 2026-12-02. Choose a later day")?.values,{code:"F1",date:"2026-12-02"});
+  assert.equal(serverWording("Rev in force of F1 starts on 2026-12-02! Choose a later day"),undefined);
+});

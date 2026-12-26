@@ -1,3 +1,4 @@
+import { displayError } from "../../../shared/words/serverWording.js";
 import {useWords} from "../../platform/LanguagePicker.jsx";
 import { Reasons } from "./Approval";
 import { grouped } from "./budgetSplit";
@@ -83,7 +84,7 @@ export default function Generate({ ctx }) {
               )
             }
           >
-            {word("To fix ·")} {a.message}
+            {word("To fix ·")} {displayError(a, actor.language)}
           </button>
         ))}
       </section>
@@ -197,7 +198,7 @@ export default function Generate({ ctx }) {
               className="primary"
               onClick={() => go("/bud/budget", "All", exists.id, scope)}
             >
-              {exists.message}
+              {displayError(exists, actor.language)}
             </button>
             {exists.canRevise &&
               actor.permissions.includes("bud.budget.amend") && (

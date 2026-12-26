@@ -122,7 +122,7 @@ export async function sendFile(item) {
     try {
       return await save(body.assetCode);
     } catch (e) {
-      if (e.status !== 409 || !e.message.includes("asset code")) throw e;
+      if (e.status !== 409 || !(e.apiMessage ?? e.message).includes("asset code")) throw e;
       const next = await api("core/numbering/preview", {
         project: body.projectId,
         query: { series },

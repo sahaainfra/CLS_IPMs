@@ -1,3 +1,4 @@
+import { serverWording } from "../shared/words/serverWording.js";
 import { mountBuiltApp } from "./platform/http/builtApp.js";
 import { trackFailures } from "./platform/http/errors.js";
 import {withPlan} from "./modules/plan/service.js";
@@ -76,6 +77,7 @@ export function createApp(input) {
       error: {
         code: err.duplicateWarning ? "DUPLICATE_WARNING" : codes[status] || "INTERNAL",
         message,
+        wording: status === 500 ? undefined : serverWording(message),
         details: {
           requestId: req.id,
           ...(status === 500 ? {} : err.iamDetails),
