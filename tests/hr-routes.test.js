@@ -631,6 +631,8 @@ test("attendance events, scoped histories, anomalies and registers", async (t) =
       );
       body.selfieId = (await uploadProof(t, "ATTENDANCE")).file.id;
       body.lat = 17400000;
+      t.mock.timers.tick(60000);
+      body.phoneTime = new Date().toISOString();
     }
     await call(path, "POST", { ...body, direction: "out" });
   }
