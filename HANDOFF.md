@@ -4,6 +4,8 @@ The owner resumed ERP-065 with ordinary checks and targeted tests only. Full run
 
 Second checkpoint. All 33 targeted procurement and work-package tests passed. The unit job found two failures in budget generation. Both budget tests passed after retaining the signed baseline source. The work PDFs have been checked visually and the margin now corresponds to each offer. Pending final checks, evidence and merge.
 
+Third checkpoint. The project BOQ report now includes unmapped native lines alongside work items. Its regression test passed. All 66 migration checks passed, as did the print, permission and database audits. The corrected code still needs a fresh unit result and the targeted browser checks.
+
 # CLS Infra ERP handoff · 26 December 2026
 
 **Paused at the owner's request.** No new development until the owner resumes. Do not merge ERP-065 yet. The owner has separately deferred full runs for 001, 002 and 003. Wait for an explicit new instruction before running npm test, npm run erp:route-check or a whole-site text walk. No restart timer is intended. Only ordinary checks and targeted tests are authorized for the next resumed work. Merge verified work into main after it passes.
