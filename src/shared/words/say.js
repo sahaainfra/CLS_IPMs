@@ -1,3 +1,4 @@
+import ops from "./text/ops.json" with { type: "json" };
 import proj from "./text/proj.json" with { type: "json" };
 import bud from "./text/bud.json" with { type: "json" };
 import est from "./text/est.json" with { type: "json" };
@@ -23,6 +24,7 @@ export const languages = ["en", "te", "hi"];
 export const texts = new Map(
   Object.entries(/** @type {Record<string, {term?: string, en: Phrase, te?: Phrase, hi?: Phrase, state: string}>} */ ({
     ...common,
+    ...ops,
     ...proj,
     ...bud,
     ...est,

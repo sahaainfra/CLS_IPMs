@@ -137,8 +137,24 @@ test("project routes preserve permissions and share all page headings", () => {
     assert.ok(texts.has(page.label), page.label);
     for (const lang of ["te", "hi"]) {
       assert.equal(page[lang], projectText(lang)(page.label));
-      if (page.label === "BOQ") assert.equal(page[lang],"BOQ");
+      if (page.label === "BOQ") assert.equal(page[lang], "BOQ");
       else assert.notEqual(page[lang], page.label);
     }
+  }
+});
+import { translate as opsText } from "../src/client/modules/ops/labels.js";
+test("backup dashboard keeps project codes and resolves access keys", () => {
+  for (const lang of languages) {
+    assert.equal(opsText(lang)("account"), say(lang, "New account"));
+    assert.equal(
+      opsText(lang)("weekly_day"),
+      say(lang, "Weekday (0 is Sunday)"),
+    );
+    assert.match(
+      say(lang, "Monthly project backup missing · {projects}", {
+        projects: "LVR-A, NH44-B",
+      }),
+      /LVR-A, NH44-B$/,
+    );
   }
 });

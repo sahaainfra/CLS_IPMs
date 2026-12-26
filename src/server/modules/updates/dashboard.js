@@ -288,8 +288,8 @@ export function standard(deps, a, home, view = "") {
           });
     out.alerts = alerts.sort((x, y) => Number(y.red) - Number(x.red));
   }
-  if(["core","admin"].includes(mod)&&isEnabled(deps.db,"ff.ops.super",deps.config.mode,c)&&monthlyWarning(deps,a))out.alerts=[{title:a.language==="te"?"నెలవారీ బ్యాకప్ అవసరం":"Monthly backup needs verification",red:true,link:can(a,"admin.super.view")?"/admin/backups":"/admin"},...out.alerts||[]];
-  if(["core","admin"].includes(mod)&&can(a,"admin.super.view")){const late=projectWarnings(deps,a);if(late.length)out.alerts=[{title:(a.language==="te"?"ప్రాజెక్టు నెలవారీ బ్యాకప్ లేదు":"Monthly project backup missing")+" · "+late.map(m=>m.code).join(", "),red:true,link:"/admin/backups?project=all&tab=project"},...out.alerts||[]];}
+  if(["core","admin"].includes(mod)&&isEnabled(deps.db,"ff.ops.super",deps.config.mode,c)&&monthlyWarning(deps,a))out.alerts=[{title:"Monthly backup needs verification",red:true,link:can(a,"admin.super.view")?"/admin/backups":"/admin"},...out.alerts||[]];
+  if(["core","admin"].includes(mod)&&can(a,"admin.super.view")){const late=projectWarnings(deps,a);if(late.length)out.alerts=[{title:"Monthly project backup missing · {projects}",values:{projects:late.map(m=>m.code).join(", ")},red:true,link:"/admin/backups?project=all&tab=project"},...out.alerts||[]];}
   if (on("compare")) {
     const old = one(
       "SELECT tiles FROM ui_home_samples WHERE company_id=? AND reader=? AND module=? AND scope=? AND day LIKE ? ORDER BY day DESC LIMIT 1",

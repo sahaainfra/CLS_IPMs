@@ -1,3 +1,4 @@
+import {say} from "../../../shared/words/say.js";
 import { useState, useEffect } from "react";
 import { DownloadButtons } from "../../platform/print/DownloadButtons";
 import { reportDocument } from "../../platform/print/reportDocument";
@@ -143,7 +144,7 @@ export function Overview({ data, config, route, top = false }) {
                 className={r.red ? "warn" : ""}
                 onClick={() => (location.hash = r.link)}
               >
-                {r.title}
+                {say(lang, r.title, r.values)}
               </button>
             ))}
           </div>
@@ -157,7 +158,7 @@ export function Overview({ data, config, route, top = false }) {
     },
   );
   const stamp = new Date(data.asOf).toLocaleString(
-    lang === "te" ? "te-IN" : "en-IN",
+    (lang ?? "en") + "-IN",
     { timeZone: "Asia/Kolkata" },
   );
   const a = s.approvals,
@@ -169,7 +170,7 @@ export function Overview({ data, config, route, top = false }) {
       metric(x.key, x.value) +
         (x.compare ? " · " + x.compare.word + " " + metric(x.key, x.compare.change) : ""),
     ]),
-    ...(s.alerts || []).map((r) => [t("Alerts"), r.title]),
+    ...(s.alerts || []).map((r) => [t("Alerts"), say(lang, r.title, r.values)]),
     ...Object.entries(a || {}).map(([k, n]) => [
       t("Approvals by age") + " · " + k,
       n,
