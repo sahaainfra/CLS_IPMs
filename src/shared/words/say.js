@@ -1,3 +1,4 @@
+import updates from "./text/updates.json" with { type: "json" };
 import iam from "./text/iam.json" with { type: "json" };
 import ui from "./text/ui.json" with { type: "json" };
 import core from "./text/core.json" with { type: "json" };
@@ -10,7 +11,14 @@ export const languages = ["en", "te", "hi"];
 /** @typedef {string|{one:string,other:string}} Phrase */
 /** @type {Map<string, {term?: string, en: Phrase, te?: Phrase, hi?: Phrase, state: string}>} */
 export const texts = new Map(
-  Object.entries({ ...common, ...aliases, ...core, ...ui, ...iam }),
+  Object.entries({
+    ...common,
+    ...aliases,
+    ...core,
+    ...ui,
+    ...iam,
+    ...updates,
+  }),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));
 const plurals = new Map(languages.map((l) => [l, new Intl.PluralRules(l)]));
@@ -28,9 +36,11 @@ export function say(
   if (
     !entry &&
     !missing.has(key) &&
-    /** @type {any} */ ((import.meta).env?.DEV ||
-      (runtime &&
-        (runtime.NODE_ENV !== "production" || runtime.NODE_TEST_CONTEXT)))
+    /** @type {any} */ (
+      import.meta.env?.DEV ||
+        (runtime &&
+          (runtime.NODE_ENV !== "production" || runtime.NODE_TEST_CONTEXT))
+    )
   ) {
     missing.add(key);
     console.warn("Missing translation", key);
@@ -48,4 +58,9 @@ export function say(
   return phrase.replace(/\{(\w+)\}/g, (token, name) =>
     Object.hasOwn(values, name) ? String(values[name]) : token,
   );
+}
+
+// For shared views rendered outside the authenticated workspace.
+export function translateWord(key) {
+  return say(globalThis.document?.documentElement.lang || "en", key);
 }

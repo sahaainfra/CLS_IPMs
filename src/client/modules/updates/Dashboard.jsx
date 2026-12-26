@@ -80,7 +80,7 @@ export function Turnaround({ lang, project }) {
           <div key={i} className="entry">
             {r.project} · {r.module} · {r.number} · {r.cycle}
             <b>
-              {r.role} · {r.approver || "—"} · {r.minutes} min
+              {r.role} · {r.approver || "—"} · {r.minutes} {t("min")}
             </b>
             <small>
               {r.queries} {t("Questions")} · {r.returns} {t("Returned")}
@@ -114,7 +114,7 @@ export function Overview({ data, config, route, top = false }) {
               {c.late ? t("Late") : Math.max(0,left(c.dept_due))+" "+t("Days left")}
             </summary>
             <div className="stack padBox">
-              <small>{t("Due")} · {c.dept_due} ({Math.max(0,left(c.dept_due))} {t("Days left")}) · MIS {c.final_due}</small>
+              <small>{t("Due")} · {c.dept_due} ({Math.max(0,left(c.dept_due))} {t("Days left")}) · {t("MIS")} {c.final_due}</small>
               {c.outstanding.map(group=><div key={group.projectId}>
                 <b>{group.projectId}</b>
                 {group.lines.map(line=><div key={line}>{t(line)}</div>)}
@@ -289,7 +289,7 @@ export function Overview({ data, config, route, top = false }) {
             />
             {r.requisitions.map((x) => (
               <span key={x.number}>
-                {x.number} · {x.age} d
+                {x.number} · {x.age} {t("d")}
               </span>
             ))}
             {r.payroll && (

@@ -154,18 +154,18 @@ export function Navigation({
         <>
           <div className="identity">
             <ProductName />
-            <button title="Expand sidebar" onClick={collapse}>
+            <button title={t("Expand sidebar")} onClick={collapse}>
               <PanelLeft />
             </button>
           </div>
           <button
             className="find"
-            title="Search"
+            title={t("Search")}
             onClick={() => open("Search")}
           >
             <Search />
-            <span>Search</span>
-            <kbd>Ctrl K</kbd>
+            <span>{t("Search")}</span>
+            <kbd>{t("Ctrl K")}</kbd>
           </button>
         </>
       )}
@@ -279,7 +279,7 @@ export function Navigation({
         </div>
       ) : (
         <div className="profile">
-          <button title="Account" onClick={() => open("Account")}>
+          <button title={t("Account")} onClick={() => open("Account")}>
             <span
               className="iconTile"
               onClick={(e) => {
@@ -303,7 +303,7 @@ export function Navigation({
               <span className="muted">{person[1]}</span>
             </span>
           </button>
-          <button title="Collapse sidebar" onClick={collapse}>
+          <button title={t("Collapse sidebar")} onClick={collapse}>
             <PanelLeft />
           </button>
         </div>
@@ -318,7 +318,7 @@ export function BottomNav({ go, open, path, unread, slots, t }) {
   const items = slots?.length === 5 ? slots : links;
   const raised = items[2].path === "/field/scan";
   return (
-    <nav aria-label="Main" className="bottom">
+    <nav aria-label={t("Main")} className="bottom">
       {items.map((item) => {
         const { name, path: to } = item,
           Icon = item.Icon ?? menuIcons[item.icon] ?? Folder;

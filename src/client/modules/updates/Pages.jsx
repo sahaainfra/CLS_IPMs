@@ -533,7 +533,7 @@ function Close({ data: d, t, send, route, scope }) {
       />
       <div className="closeSummary">
         <b>
-          {t(m.state)} · {t("Department")} {m.dept_due} · MIS {m.final_due}
+          {t(m.state)} · {t("Department")} {m.dept_due} · {t("MIS")} {m.final_due}
         </b>
         {!closed && (
           <span>

@@ -231,9 +231,9 @@ export function LaunchpadPage({
                   </b>
                   {!dashboard && (
                     <span className="nonphone muted">
-                      {list.length} open{" "}
+                      {list.length} {t("open")}{" "}
                       <strong>
-                        {list.filter((r) => r.status === "Late").length} late
+                        {list.filter((r) => r.status === "Late").length} {t("late")}
                       </strong>
                     </span>
                   )}

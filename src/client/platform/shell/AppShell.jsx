@@ -159,7 +159,7 @@ export default function AppShell({
     return context.error ? (
       <ApiState error={context.error} />
     ) : (
-      <p role="status">Loading…</p>
+      <p role="status">{homeText(actor?.language)("Loading…")}</p>
     );
   return (
     <Workspace
@@ -637,7 +637,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     if(actor && operationsPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><OpsPages key={key+path+scope+route.id} {...{actor,route,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><UpdatePages layoutPicker={layoutPicker} key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     if(actor && ["/my-day","/agentic"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><PersonalWork key={key+path+scope} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    if(path==="/my-day" && new URLSearchParams(location.search).get("attendanceDemo")!=="on") return <h1>My Day</h1>;
+    if(path==="/my-day" && new URLSearchParams(location.search).get("attendanceDemo")!=="on") return <h1>{text("My Day")}</h1>;
     if (path === "/my-day")
       return (
         <HrPage
@@ -755,7 +755,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     if (path === "/field/scan" && access.includes("scan"))
       return (
         <div className="panel padBox">
-          <h1>Scan code</h1>
+          <h1>{text("Scan code")}</h1>
           <CodeScanner receive={scan} />
         </div>
       );
@@ -790,7 +790,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
                 setNotice("Saved locally · Demo");
               }}
             >
-              Save photo
+              {text("Save photo")}
             </button>
           </div>
           <p role="status">{notice}</p>
@@ -857,7 +857,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
                     </b>
                     {p.place} · {p.work}
                     <span>
-                      ₹{p.value} Cr · {p.done}%
+                      ₹{p.value} {text("Cr ·")} {p.done}%
                     </span>
                   </button>
                 ))}
@@ -889,9 +889,9 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     }
     return (
       <>
-        <h1>Record or page unavailable</h1>
-        <p>Check the project and your demo role.</p>
-        <button onClick={() => go("/home")}>Home</button>
+        <h1>{text("Record or page unavailable")}</h1>
+        <p>{text("Check the project and your demo role.")}</p>
+        <button onClick={() => go("/home")}>{text("Home")}</button>
       </>
     );
   }
@@ -911,7 +911,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
         <div className="top">
           <button
             className="drawerToggle"
-            aria-label="Menu"
+            aria-label={text("Menu")}
             onClick={() => open("Menu")}
           >
             <Menu />
@@ -928,13 +928,13 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           <div className="tools">
             <button
               className="phone"
-              aria-label="Search"
+              aria-label={text("Search")}
               onClick={() => open("Search")}
             >
               <Search />
             </button>
             <button
-              aria-label="Quick create"
+              aria-label={text("Quick create")}
               className="nonphone"
               onClick={() => open("Quick create")}
             >
@@ -947,19 +947,19 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
                 onClick={() => open(camera)}
               >
                 <Camera />
-                <span className="nonphone">Scan · Photo</span>
+                <span className="nonphone">{text("Scan · Photo")}</span>
               </button>
             )}
             <button
               className="nonphone"
-              aria-label="Chat"
+              aria-label={text("Chat")}
               onClick={() => go(chat)}
             >
               <MessageSquare />
               {!!unread && <i>{unread}</i>}
             </button>
             <button
-              aria-label="Notifications"
+              aria-label={text("Notifications")}
               onClick={() => open("Notifications")}
             >
               <Bell />
@@ -969,7 +969,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
             </button>
             <button
               className="nonphone"
-              aria-label="Help"
+              aria-label={text("Help")}
               onClick={() => open("Help")}
             >
               <CircleHelp />
@@ -1017,7 +1017,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
               {actor&&hasPath("/me")&&<button onClick={()=>go("/me")}>{say(actor.language,"My profile")}</button>}
               {!actor && (
                 <label>
-                  Demo role
+                  {text("Demo role")}
                   <select
                     value={role}
                     onChange={(e) => {
@@ -1053,7 +1053,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
                 </>
               )}
               <button onClick={() => open("Starred")}>
-                Edit starred pages
+                {text("Edit starred pages")}
               </button>
               {admin.pages
                 .filter((p) => p.permission === "home")
@@ -1065,16 +1065,16 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
               {accountAction && (
                 <>
                   <button onClick={() => accountAction("enrol")}>
-                    Set up a new authenticator
+                    {text("Set up a new authenticator")}
                   </button>
-                  <button onClick={() => accountAction("pin")}>Set PIN</button>
+                  <button onClick={() => accountAction("pin")}>{text("Set PIN")}</button>
                   <button onClick={() => accountAction("password")}>
-                    Choose a new password
+                    {text("Choose a new password")}
                   </button>
                 </>
               )}
               <button className="danger" onClick={signOut}>
-                Sign out
+                {text("Sign out")}
               </button>
             </>
           )}
@@ -1098,9 +1098,9 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
             <input
               type="search"
               autoFocus
-              aria-label="Search pages and records"
+              aria-label={text("Search pages and records")}
               value={query}
-              placeholder="Search pages and records"
+              placeholder={text("Search pages and records")}
               onChange={(e) => search(e.target.value)}
             />
           )}
@@ -1153,7 +1153,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           {!actor &&
             modal === "Notifications" &&
             (!actor || dashboard) &&
-            !rows.some((r) => r.status === "Late") && <p>All caught up</p>}
+            !rows.some((r) => r.status === "Late") && <p>{text("All caught up")}</p>}
           {!actor &&
             modal === "Search" &&
             [
@@ -1175,9 +1175,9 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           {modal === "Quick create" && (
             <>
               {access.includes("scan") && (
-                <button onClick={() => open(camera)}>Add a site photo</button>
+                <button onClick={() => open(camera)}>{text("Add a site photo")}</button>
               )}
-              <button onClick={() => go(chat)}>New message</button>
+              <button onClick={() => go(chat)}>{text("New message")}</button>
             </>
           )}
           {modal === "Outbox" && actor && (
@@ -1188,12 +1188,11 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           )}
           {modal === "Outbox" && !actor && (
             <p>
-              {pending} photos waiting. Reconnecting moves these to local demo
-              history only.
+              {pending} {text("photos waiting. Reconnecting moves these to local demo history only.")}
             </p>
           )}
           {modal === "Demo data" && (
-            <p>Photo review and spend totals need a connected ERP.</p>
+            <p>{text("Photo review and spend totals need a connected ERP.")}</p>
           )}
           {modal === "Help" && actor && (
             <p>
@@ -1204,9 +1203,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           )}
           {modal === "Help" && !actor && (
             <p>
-              Sample workspace. Changes and photos stay in this browser. Use
-              sample data only. Press Ctrl K to find a page, or scan PO-1187 to
-              open the steel order.
+              {text("Sample workspace. Changes and photos stay in this browser. Use sample data only. Press Ctrl K to find a page, or scan PO-1187 to open the steel order.")}
             </p>
           )}
         </Overlay>
