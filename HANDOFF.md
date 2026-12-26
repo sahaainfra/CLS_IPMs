@@ -10,7 +10,7 @@ Run normal checks and merge verified work into GitHub main in sequence. **Wait f
 
 - 001 / ERP-016 was merged at `c731257e6c45dcba1f1ef9cc4f26a16695292c61` and verified on GitHub main. [Checks passed](https://github.com/sahaainfra/CLS_IPMs/actions/runs/51949244143). See [its report](docs/erp/prompt-log/ERP-016.md). Human terminology and visual review remain open.
 - 002 / ERP-017 implementation finished. Read the [report](docs/erp/prompt-log/ERP-017.md) for real results and limitations. [Branch checks passed](https://github.com/sahaainfra/CLS_IPMs/actions/runs/51953129986), including unit tests. The 66 migration tests, six layout tests, six correction and register browser tests and 15 Words-only layout tests passed. Verify that the report is on origin/main and post-merge Actions succeeded before relying on the merge.
-- 003 / ERP-065 has not started. It requires the finished ERP-017 report on origin/main. Next is the work RFQ and comparison prompt, then ERP-066. The original archives are owner attachments outside Git.
+- 003 / ERP-065 follows ERP-017. It requires the finished ERP-017 report on origin/main. Next is the work RFQ and comparison prompt, then ERP-066. The original archives are owner attachments outside Git.
 
 ## What changed in ERP-017
 
@@ -48,3 +48,7 @@ npm run dev
 ```
 
 3. Once origin/main has that report, follow 003-ERP-065.zip on erp/ERP-065. Extend existing procurement and subcontract records with WORK RFQs, quotes, budget and client comparisons, registration and budget gates, the approval protocol, PDF, demo RFQ-0036/37 and CS-0023/24, mobile and desktop checks. Use the owner’s ZIP for exact requirements and mockup.
+
+## Current task · ERP-065
+
+ERP-017 merged into GitHub main at 60d5fa0a679c5bdfb1e27a649451677e02db0243. Remote SHA, report and fresh database check verified. [Post-merge checks](https://github.com/sahaainfra/CLS_IPMs/actions/runs/51954508656) started. The new working branch is erp/ERP-065. This section supersedes the earlier next step. See docs/erp/prompt-log/ERP-065.progress.md for completed work and pending checks. Run git diff --name-status 60d5fa0a...HEAD for the exact changed files. Use git ls-remote origin refs/heads/erp/ERP-065 refs/heads/main to confirm current tips. No full runs until expressly instructed.
