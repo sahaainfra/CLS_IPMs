@@ -114,8 +114,25 @@ everySize("Projects pages 13 to 24", async (page, w) => {
     await expect(root).not.toContainText("Service unavailable");
     await capture(key);
     if (key === "boq-reports") {
+      const groups = root.locator(".compareLine");
+      // The second phone width shares the mapped draft submitted at 360 px.
+      if (w === 390) {
+        await expect(root.locator("article h2")).toHaveText("December BOQ 360");
+        await button("Location").click();
+        await expect(groups).toHaveCount(1);
+        await expect(groups).toContainText("₹51,253.13");
+      }
+      // BOQ-0005 also contains three electrical items without a site.
+      await root
+        .getByRole("combobox", { name: "BOQ Versions", exact: true })
+        .selectOption({ label: "BOQ-0005 · Approved" });
+      await expect(root.locator("article")).toContainText("BOQ-0005");
       await button("Location").click();
-      await expect(root.locator(".compareLine")).toHaveCount(1);
+      await expect(groups).toHaveCount(2);
+      await expect(groups.filter({ hasText: "Lakeview site" })).toHaveCount(1);
+      await expect(groups.filter({ hasText: "Unmapped" })).toContainText(
+        "₹58,08,000",
+      );
       await capture("location-report");
       if (w === 1280)
         for (const [name, ext] of [

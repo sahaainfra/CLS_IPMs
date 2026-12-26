@@ -17,13 +17,24 @@ everySize(
     await expect(root).toContainText("LVR-A.03.004");
     await capture(page, w, "123-estimate", root.locator("article").first());
     await button(root, "Continue").click();
+    const imported = page.waitForResponse(
+      (res) =>
+        res.url().endsWith("/api/v1/proj/versions/import-from-estimate") &&
+        res.request().method() === "POST",
+    );
     await button(root, "Add BOQ").click();
+    const { id, count } = (await (await imported).json()).data;
+    expect(count).toBe(6);
     await expect(root).toContainText("RCC M30 in slabs and beams");
     await expect(root).toContainText("LVR-A.03.004");
     await projectSession(page, "sravani.t");
     await page.goto("/#/proj/wbs?project=LVR-A");
     await button(root, "Make the WBS from the BOQ").click();
     const sheet = page.getByRole("dialog");
+    await sheet.getByLabel("BOQ version").selectOption(id);
+    const unmapped = "/api/v1/proj/versions/" + id + "/unmapped";
+    const before = await page.request.get(unmapped);
+    expect((await before.json()).data.rows).toHaveLength(count);
     await button(sheet, "Check").click();
     await expect(button(sheet, "Create WBS")).toBeVisible();
     await capture(page, w, "123-create", sheet);
@@ -33,12 +44,7 @@ everySize(
     await expect(root.getByLabel("Search by code")).toHaveValue("LVR-A.03.004");
     await expect(root).toContainText("LVR-A.03.004");
     await capture(page, w, "123-wbs", root);
-    const versions = (
-      await (await page.request.get("/api/v1/proj/wbs?projectId=LVR-A")).json()
-    ).data.projects[0].versions;
-    const res = await page.request.get(
-      "/api/v1/proj/versions/" + versions[0].id + "/unmapped",
-    );
+    const res = await page.request.get(unmapped);
     expect((await res.json()).data.rows).toEqual([]);
     await projectSession(page, "kiran.j");
     await page.goto("/#/proj/wbs?project=LVR-A");
