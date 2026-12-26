@@ -1011,7 +1011,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       <BottomNav
         {...{ go, open, path, unread }}
         slots={scanLayout ? menu.bottomBar : menu?.compactBar}
-        t={text}
+        t={(key) => say(actor?.language, key, {}, { short: true })}
       />
       {wordNotice&&<div className="wordPicking" role="status">{text("Words updated")} · {wordNotice}</div>}
       {picking&&!modal&&<Suspense fallback={null}><WordSuggestion actor={actor} close={()=>pickWord(false)}/></Suspense>}

@@ -182,3 +182,21 @@
     padding-block: 2px;
   }
 }
+
+/* Preserve full vowel signs and conjuncts in shared navigation and controls. */
+html:is([lang="te"], [lang="hi"]) .frame,
+html:is([lang="te"], [lang="hi"]) .frame :is(button, label, th, h1, h2, h3, nav a, summary, .status, [role="tab"]) {
+  line-height: 1.5;
+  text-transform: none;
+  letter-spacing: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+html:is([lang="te"], [lang="hi"]) .frame :is(th, nav a) {
+  white-space: normal;
+  text-wrap: balance;
+}
+html:is([lang="te"], [lang="hi"]) .frame .bottom button {
+  white-space: nowrap;
+  height: auto;
+}

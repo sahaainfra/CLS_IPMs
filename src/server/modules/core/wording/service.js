@@ -194,7 +194,7 @@ export function wording(deps, actor) {
       );
       check(
         one(
-          "SELECT count(*) n FROM core_word_changes WHERE company_id=? AND created_by=? AND source_id IS NULL AND created_by=suggested_by AND date(created_at,'+330 minutes')=?",
+          "SELECT count(*) n FROM core_word_changes w WHERE company_id=? AND created_by=? AND state IN ('Suggested','Not taken') AND date(created_at,'+330 minutes')=? AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.company_id=w.company_id AND i.doc_type='WORD_CHANGE' AND i.doc_id=w.id)",
           c,
           me,
           today(deps),

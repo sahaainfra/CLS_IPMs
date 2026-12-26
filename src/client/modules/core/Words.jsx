@@ -469,14 +469,20 @@ export default function Words({ actor, go }) {
             {actor.permissions.includes("core.company.manage") && (
               <button onClick={() => open("Settings")}>{t("Settings")}</button>
             )}
-            <a href={"/api/v1/core/words/export?language=" + language} download>
+            <a
+              href={
+                "/api/v1/core/words/export?" +
+                new URLSearchParams({ q, state, group, language })
+              }
+              download
+            >
               {t("Excel")}
             </a>
             {data?.rows.length > 0 && (
               <DownloadButtons
                 t={t}
                 formats={["pdf"]}
-                report={() =>
+                report={async () =>
                   reportDocument({
                     key: "word-register",
                     chain: "projects",
@@ -485,14 +491,20 @@ export default function Words({ actor, go }) {
                       timeZone: "Asia/Kolkata",
                     }),
                     project: "All",
-                    filters: [q, state, group, language, page].join(" · "),
+                    filters: [q, state, group, language]
+                      .filter(Boolean)
+                      .join(" · "),
                     user: actor,
                     columns: ["en", "te", "hi", "state"].map((key) => ({
                       key,
                       label: languageNames[key] || t("Status"),
                       width: 25,
                     })),
-                    rows: data.rows,
+                    rows: (
+                      await api(root + "/export", {
+                        query: { q, state, group, language, format: "print" },
+                      })
+                    ).rows,
                     approved: false,
                   })
                 }

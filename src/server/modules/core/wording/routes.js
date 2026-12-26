@@ -39,15 +39,9 @@ export function mountCorrections(api, deps) {
           },
         });
       if (action === "export") {
-        const result = await workbook(
-          register(
-            deps.db,
-            actor.companyId,
-            { language: req.query.language },
-            true,
-          ).rows,
-          actor.name,
-        );
+        const { rows } = register(deps.db, actor.companyId, req.query, true);
+        if (req.query.format === "print") return res.json({ data: { rows } });
+        const result = await workbook(rows, actor.name);
         return res.attachment("Words.xlsx").send(result);
       }
       if (action === "preview")

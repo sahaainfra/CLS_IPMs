@@ -21,6 +21,15 @@ test("live overrides an older release, then pull updates only the copied diction
   await approver("/changes/" + row.id + "/approve", {});
   const delta = await editor("/live?since=" + version);
   assert.equal(delta.changes[0].text, text);
+  const { rows } = await editor(
+    "/export?format=print&q=" + encodeURIComponent(text),
+  );
+  assert.ok(rows.some((r) => r.id === "save" && r.te === text));
+  assert.ok(rows.every((r) => r.te.includes(text)));
+  const list = await editor("?language=te");
+  assert.ok(list.total > list.rows.length);
+  const printed = await editor("/export?format=print&language=te");
+  assert.equal(printed.rows.length, list.total);
   const client = await import("../src/shared/words/live.js");
   const deps = { db, config: { mode: "test" } };
   assert.equal(
