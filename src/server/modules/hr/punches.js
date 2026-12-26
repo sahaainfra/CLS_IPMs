@@ -127,8 +127,9 @@ function registerRows(db, args, monthly, month, day) {
 const events = `SELECT e.id,(SELECT inside FROM hr_punch_evidence ev WHERE ev.id=e.id AND ev.deleted_at IS NULL) AS inside,e.work_day AS workDay,substr(e.punched_at,1,10) AS day,substr(e.punched_at,12,5) AS time,e.person_code AS person,coalesce(p.name,e.crew) AS name,e.headcount_milli AS headcountMilli,e.direction,e.late
  FROM hr_punches e LEFT JOIN hr_people p ON p.company_id=e.company_id AND p.project_id=e.project_id AND p.code=e.person_code
  WHERE e.company_id=? AND e.project_id=? AND e.deleted_at IS NULL`;
+// A punch pair can share both timestamps. Preserve insertion order on ties.
 const recent =
-  " ORDER BY e.work_day DESC,e.punched_at DESC,e.created_at DESC,e.id DESC";
+  " ORDER BY e.work_day DESC,e.punched_at DESC,e.created_at DESC,e.rowid DESC";
 export const workedOff = "Worked on a holiday";
 export function anomalies(db, args, day) {
   const records = db

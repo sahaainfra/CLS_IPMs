@@ -637,7 +637,12 @@ test("attendance events, scoped histories, anomalies and registers", async (t) =
     }
     await call(path, "POST", { ...body, direction: "out" });
   }
-  assert.equal((await call("hr/punch")).projects[0].previous.direction, "out");
+  const history = await call("hr/punch");
+  assert.equal(history.projects[0].previous.direction, "out");
+  assert.deepEqual(
+    history.rows.slice(0, 2).map((row) => row.direction),
+    ["out", "in"],
+  );
   assert.equal(
     (await call("hr/today?projectId=LVR-A&q=E1011")).rows[0].label,
     "Present",
