@@ -18,6 +18,14 @@ import {
 } from "../../../shared/subcontracts.js";
 export const ctrPages = [
   {
+    path: "/ctr/work-rfqs",
+    label: "Work RFQs",
+    permission: workOrderView,
+    flag: "ff.ctr.p1705",
+    icon: "folder",
+    Page: lazy(() => import("./WorkPackages")),
+  },
+  {
     path: "/ctr/sub-dashboard",
     label: "Subcontractor dashboard",
     permission: subcontractorView,

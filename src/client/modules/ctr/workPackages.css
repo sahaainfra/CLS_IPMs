@@ -1,0 +1,175 @@
+.workPackages,
+.workStack,
+.workGrid,
+.workQuotes,
+.workBlock,
+.workFields {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+  align-content: start;
+}
+.workPackages {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.workPackages .workBlock {
+  padding: var(--panel-inset);
+  min-width: 0;
+}
+.workBlock :is(p, h2, h3) {
+  margin: 0;
+}
+.workBlock :is(h2, h3) {
+  font-size: var(--section-size);
+}
+.workPackages b,
+.workMatrix td {
+  white-space: nowrap;
+}
+.workPackages small {
+  display: block;
+  font-size: var(--detail-size);
+  color: var(--muted);
+}
+.workPackages .workLoss,
+.workLoss small {
+  color: var(--error);
+}
+.workBlock label {
+  display: grid;
+  min-width: 0;
+  gap: var(--section-gap);
+}
+.workPackages :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--input-size);
+}
+.workPackages .tick,
+.workPackages summary,
+.workButtons,
+.workPair {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+}
+.workPackages summary,
+.workPackages .tick {
+  min-height: max(var(--touch), var(--control));
+  cursor: pointer;
+}
+.workPackages summary:before {
+  content: "▸";
+}
+.workPackages details[open] > summary:before {
+  content: "▾";
+}
+.workButtons,
+.workPair {
+  flex-wrap: wrap;
+}
+.workButtons select {
+  width: auto;
+}
+.workPair {
+  justify-content: space-between;
+}
+.workButtons [aria-pressed="true"],
+.workGate,
+.workMatrix .workPick {
+  background: var(--brand-primary-tint);
+}
+.workFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workRule,
+.workMatrix :is(td, th) {
+  border-top: 1px solid var(--edge);
+  padding-block: var(--section-gap);
+}
+.workGate {
+  padding: var(--section-gap) var(--panel-inset);
+  border-radius: var(--corner);
+}
+.workPackages .workRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  height: auto;
+  min-height: var(--list-height);
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  text-align: left;
+  padding: var(--section-gap) var(--panel-inset);
+  gap: var(--section-gap);
+  white-space: normal;
+}
+.workRow span:nth-child(2) {
+  grid-row: 2;
+  grid-column: 1/-1;
+}
+.workRow span:nth-child(4) {
+  display: none;
+}
+.workMatrix {
+  overflow: auto;
+}
+.workMatrix table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+}
+.workMatrix :is(td, th) {
+  padding-inline: var(--section-gap);
+}
+.workMatrix th {
+  white-space: normal;
+  text-align: inherit;
+}
+.workMatrix th:first-child {
+  text-align: left;
+}
+.workMatrix thead {
+  position: sticky;
+  top: 0;
+  background: var(--brand-primary-tint);
+}
+.workMatrix tfoot {
+  font-weight: bold;
+}
+@media (min-width: 1024px) {
+  .workQuotes {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  }
+  .workGrid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+  .workPackages .workRow {
+    grid-template-columns: 1fr 2fr 1fr 1fr 1fr;
+  }
+  .workRow span:nth-child(2) {
+    grid-area: auto;
+  }
+  .workRow span:nth-child(4) {
+    display: block;
+  }
+}
+.workPackages .pageHeader .status {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.workPackages .pageHeader {
+  flex-wrap: wrap;
+  height: auto;
+}
+.workPackages .wfSteps li {
+  flex-wrap: wrap;
+}
+.workPackages .wfSteps li div {
+  flex: 1 1 10rem;
+}

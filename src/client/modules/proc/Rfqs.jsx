@@ -61,6 +61,11 @@ function List({ route, go, scope, t }) {
         phoneAction
       />
       <div className="chips">
+        {data.workEnabled && (
+          <button onClick={() => go("/ctr/work-rfqs", "All", "", scope, { q: "rfqs" })}>
+            {t("Work")}
+          </button>
+        )}
         {["", ...Object.keys(rfqStates)].map((key) => (
           <button
             key={key}

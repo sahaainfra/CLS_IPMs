@@ -52,6 +52,11 @@ function List({ route, go, scope, t }) {
         back={() => go("/proc", "All", "", scope)}
       />
       <div className="chips">
+        {data.workEnabled && (
+          <button onClick={() => go("/ctr/work-rfqs", "All", "", scope, { q: "comparisons" })}>
+            {t("Work")}
+          </button>
+        )}
         {["", ...chips].map((key) => (
           <button
             key={key}

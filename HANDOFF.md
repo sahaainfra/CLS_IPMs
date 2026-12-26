@@ -1,3 +1,7 @@
+# ERP-065 resumed
+
+The owner resumed ERP-065 with ordinary checks and targeted tests only. Full runs remain on hold. The comparison screen, procurement tabs and catalogue are mounted. Fresh migration, repeat seed, database integrity, lint, typecheck, build, bundle and words checks passed. The desktop fixture and corrected tablet and phone layouts passed in separate runs. Still pending are the server review, PDF corrections, final checks, evidence and merge. The original handoff follows for reference.
+
 # CLS Infra ERP handoff · 26 December 2026
 
 **Paused at the owner's request.** No new development until the owner resumes. Do not merge ERP-065 yet. The owner has separately deferred full runs for 001, 002 and 003. Wait for an explicit new instruction before running npm test, npm run erp:route-check or a whole-site text walk. No restart timer is intended. Only ordinary checks and targeted tests are authorized for the next resumed work. Merge verified work into main after it passes.
