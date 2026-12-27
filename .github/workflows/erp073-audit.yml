@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [full, routes, focused, speed, mobile, tablet, desktop]
+        suite: ${{ fromJSON(contains(github.event.head_commit.message, '[focused]') && '["focused"]' || '["full","routes","focused","speed","mobile","tablet","desktop"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,11 +54,17 @@ jobs:
           const log=readFileSync(process.env.RUNNER_TEMP+"/run.log","utf8");
           const summary = line => {
             console.log(line);
+            // Only counts and scrubbed test IDs. Do not expose exception text or traces.
+            console.log("::notice title=ERP-073 audit::"+line.replace(/[^a-zA-Z0-9 .,_|/⁄-]/g," "));
             appendFileSync(process.env.GITHUB_STEP_SUMMARY, line+"\n\n");
           };
           for(const [,key,n] of log.matchAll(/^ℹ (tests|pass|fail|cancelled|skipped|todo) (\d+)/gm))summary("Node "+key+" "+n);
           if(log.includes("config.webServer")) summary("Check browser server startup");
           const file=process.env.PLAYWRIGHT_JSON_OUTPUT_FILE;
+          if(!existsSync(file) && process.env.SUITE!=="speed") {
+            summary("No browser report produced");
+            process.exitCode=1;
+          }
           if(existsSync(file)){
             const data=JSON.parse(readFileSync(file,"utf8"));
             const counts = {};
