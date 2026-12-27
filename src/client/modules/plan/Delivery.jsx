@@ -64,6 +64,7 @@ async function documentFor(data, actor, project, query) {
   });
 }
 function Reports({ actor, project, t, route, retry, refresh }) {
+  const phone = usePhone();
   const catalog = useServerData(true, "plan/reports", project, {}, refresh);
   const [selected, pick] = useState(route.id || ""),
     [filters, set] = useState(
@@ -103,12 +104,12 @@ function Reports({ actor, project, t, route, retry, refresh }) {
     <>
       <div className="stats">
         {[
-          ["Forecast finish", day(c.forecast)],
+          ["Forecast finish", day(c.forecast, phone)],
           ["Milestones late", c.late],
           ["PPC last week", c.ppc == null ? "—" : c.ppc + "%"],
           ["Waiting for approval", c.waiting],
         ].map(([label, v]) => (
-          <FigureTile key={label} label={t(label)} value={v} />
+          <FigureTile key={label} label={t(label)} phoneLabel={label === "Milestones late" ? t("Late") : undefined} value={v} />
         ))}
       </div>
       <Toolbar

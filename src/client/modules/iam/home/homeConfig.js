@@ -29,6 +29,7 @@ export const homeConfig = {
   ].map(([key, labelKey, i, tone, query]) => ({
     key,
     labelKey,
+    phoneLabel: ["unused", "twoStepPercent"].includes(key) ? "iam phone " + key : undefined,
     tone,
     query,
     to: iam[i].path,

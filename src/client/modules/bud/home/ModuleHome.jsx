@@ -1,3 +1,4 @@
+import { usePhone } from "../../../platform/workdesk/PageHeader";
 import {useWords} from "../../../platform/LanguagePicker.jsx";
 import { FigureTile } from "../../../platform/workdesk/HomeWidgets";
 import { PageHeader } from "../../../platform/workdesk/PageHeader";
@@ -86,6 +87,7 @@ function Detail({ row, t, go, retry }) {
 }
 // Budget requires different chips and a decision panel, using the shared workdesk components.
 export function ModuleHome({ config, actor, scope, go, route }) {
+  const phone = usePhone();
   const word = useWords();
   const { data, error, offline, retry } = useModuleHome("bud", scope);
   const [chip, filter] = useState("All"),
@@ -120,13 +122,14 @@ export function ModuleHome({ config, actor, scope, go, route }) {
           const item = data.tiles.find((r) => r.key === key);
           return (
             item && (
-              <FigureTile label={t(labelKey)} value={value(key,item.value)} paise={key==="waiting"?null:item.value}
+              <FigureTile label={t(labelKey)} phoneLabel={key === "gst" ? t("Sales incl. GST") : undefined} value={value(key,item.value)} paise={key==="waiting"?null:item.value}
                 key={key}
                 onClick={() => go("/bud/budgets", "All", "", scope, { q: key })}
               >
                 {key === "margin" && data.pct != null && (
                   <small className={data.warning ? "below" : "above"}>
-                    {data.pct.toFixed(2)} % · {t(marginWord(data.warning))}
+                    {data.pct.toFixed(2)} %
+                    {phone ? <span style={{ display: "block" }}>{t(data.warning ? "Under target" : "Over target")}</span> : " · " + t(marginWord(data.warning))}
                   </small>
                 )}
                 {item.compare && (

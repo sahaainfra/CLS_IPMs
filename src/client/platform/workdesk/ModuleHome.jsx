@@ -154,6 +154,7 @@ function Dashboard({
         {visibleTiles(config, access).map((tile) => (
           <FigureTile
             label={t(tile.labelKey)}
+            phoneLabel={tile.phoneLabel && t(tile.phoneLabel)}
             paise={tile.paise}
             tone={tile.tone}
             icon={config.tileIcon?.(tile)}

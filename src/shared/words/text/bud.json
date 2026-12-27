@@ -1,4 +1,7 @@
 {
+  "Sales incl. GST": {"en": "Sales incl. GST", "te": "GSTతో అమ్మకం", "hi": "GST समेत बिक्री", "state": "new"},
+  "Over target": {"en": "Over target", "te": "లక్ష్యం పైన", "hi": "लक्ष्य से ऊपर", "state": "new"},
+  "Under target": {"en": "Under target", "te": "లక్ష్యం కింద", "hi": "लक्ष्य से नीचे", "state": "new"},
   "% of budget": {"en": "% of budget", "te": "బడ్జెట్‌లో %", "hi": "बजट का %", "state": "new"},
   ") since": {"en": ") since", "te": ") ఈ తేదీ నుంచి", "hi": ") इस दिन से", "state": "new"},
   ". Only the maker can edit a draft. No line has been added.": {"en": ". Only the maker can edit a draft. No line has been added.", "te": ". తయారు చేసినవారే డ్రాఫ్ట్ మార్చగలరు. లైన్ చేర్చలేదు.", "hi": "। सिर्फ़ बनाने वाला ड्राफ़्ट बदल सकता है। कोई लाइन नहीं जुड़ी।", "state": "new"},
