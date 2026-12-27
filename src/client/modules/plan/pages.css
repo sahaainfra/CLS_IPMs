@@ -851,3 +851,8 @@ dialog.planHome {
     padding-block: 4px;
   }
 }
+@media (max-width: 767px) {
+  .frame .content .planPages .weekTools {
+    padding-block-start: var(--section-gap);
+  }
+}

@@ -680,3 +680,23 @@
 .frame .content .plantOps > .downloads select {
   width: auto;
 }
+@media (max-width: 480px) {
+  .frame .plantOps .typeStrip {
+    display: flex;
+    overflow-x: auto;
+    min-width: 0;
+  }
+  .frame .plantOps .typeStrip .typeName {
+    display: block;
+    white-space: nowrap;
+  }
+  .frame .plantBoard th button {
+    flex-direction: column;
+    align-items: start;
+    gap: 0;
+    white-space: nowrap;
+  }
+  .plantBoard .booked {
+    overflow-wrap: normal;
+  }
+}

@@ -660,3 +660,9 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+@media (max-width: 480px) {
+  .finMaster .treeTable.asTable :is(thead, .treeRow) th:first-child {
+    min-width: 13rem;
+    max-width: 13rem;
+  }
+}
