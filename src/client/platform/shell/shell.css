@@ -1206,3 +1206,42 @@ body:has(dialog[open]) {
     padding-block: 0;
   }
 }
+
+@media (max-width: 767px) {
+  .frame .quickGrid.phoneModules {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .frame .quickGrid.phoneModules button {
+    flex: 1 0 max-content;
+    min-width: 21%;
+    max-width: 100%;
+    grid-template-columns: auto;
+  }
+  .frame .quickGrid.phoneModules b.phone {
+    white-space: nowrap;
+  }
+  .frame
+    .content
+    .stats.homeStats
+    > button:last-child:nth-child(3n + 1):has(.muted) {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .frame .content .homeStats > button > .muted {
+    grid-column: 1/-1;
+  }
+  .frame.comfortable
+    .content
+    .stats.homeStats:has(> button:nth-child(4):last-child .muted) {
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  }
+  .frame.comfortable
+    .content
+    .stats.homeStats
+    > button:nth-child(4):last-child:has(.muted) {
+    grid-column: auto;
+  }
+}
