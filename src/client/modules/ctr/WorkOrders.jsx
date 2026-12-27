@@ -229,7 +229,12 @@ function Order(ctx) {
   const negative = d.items.some((l) => l.negative);
   const left = (
     <>
-      <div className="woTabs" ref={node=>{if(node&&tab==="Material")node.scrollLeft=Math.max(0,(node.querySelector("[aria-pressed=true]")?.offsetLeft||0)-node.offsetLeft-node.clientWidth/3)}}>
+      <div className="woTabs" ref={(node) => {
+        if (!node || tab !== "Material") return;
+        const active = node.querySelector("[aria-pressed=true]");
+        if (active instanceof HTMLElement)
+          node.scrollLeft = Math.max(0, active.offsetLeft - node.offsetLeft - node.clientWidth / 3);
+      }}>
         {tabs.map((k) => (
           <button key={k} aria-pressed={tab === k} onClick={() => pick(k)}>
             {t(k)}

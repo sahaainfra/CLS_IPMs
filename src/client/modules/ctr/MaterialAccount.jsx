@@ -369,11 +369,10 @@ export function MaterialTab({ d, t, actor, go }) {
           onSubmit={(e) => {
             toggle(false);
             e.preventDefault();
-            set(
-              Object.fromEntries(
-                [...new FormData(e.currentTarget)].filter(([, v]) => v),
-              ),
-            );
+            const data = new FormData(e.currentTarget);
+            const from = String(data.get("from") || "");
+            const to = String(data.get("to") || "");
+            set({ ...(from && { from }), ...(to && { to }) });
           }}
         >
           {["from", "to"].map((k) => (
