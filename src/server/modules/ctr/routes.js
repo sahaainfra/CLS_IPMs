@@ -1,3 +1,6 @@
+import * as smr from "./materialRecons.js";
+import {view as matView,make as matMake,materialScope,issueRows,askReturn} from "./materialIssues.js";
+import {materialPrint} from "./materialReport.js";
 import {createPaper,getPaper,submitPaper,sad,rtr} from "./financePapers.js";
 import {register,advance,retention} from "./financeLedger.js";
 import {receive,guaranteeAction,recordPart} from "./guarantees.js";
@@ -44,6 +47,16 @@ import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js"
 import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
 import {amendRight,closeRight} from "./changeLines.js";
 export const ctrRoutes = [
+ ["get","/ctr/work-orders/:id/material-account",matView,smr.live],
+ ["get","/ctr/work-orders/:id/material-issues",matView,(d,r)=>({rows:issueRows(materialScope(d,r.actor,r.params.id),r.query)})],
+ ["post","/ctr/work-orders/:id/ask-return",matView,askReturn],
+ ["get","/ctr/material-recons",matView,smr.register],
+ ["post","/ctr/material-recons",matMake,smr.create,201],
+ ["get","/ctr/material-recons/:id",matView,smr.get],
+ ["get","/ctr/material-recons/:id/print",matView,materialPrint],
+ ["patch","/ctr/material-recons/:id",matView,smr.update],
+ ["post","/ctr/material-recons/:id/refresh",matMake,(d,r,key)=>smr.update(d,r,key,true)],
+ ["post","/ctr/material-recons/:id/submit",matMake,smr.submit],
  ["get","/ctr/advances",advance,(d,r)=>register(d,r,"advances")],
  ["post","/ctr/advances",sad.make,createPaper(sad),201],
  ["get","/ctr/advances/:id",advance,getPaper(sad)],

@@ -87,7 +87,7 @@ const kinds = {
   },
   ACCOUNT: {
     table: "ctr_material_accounts",
-    path: "/ctr/material-accounts",
+    path: "/ctr/material-recons",
     title: "'Material account'",
     amount: "d.recovery_paise",
     day: "d.period_to",

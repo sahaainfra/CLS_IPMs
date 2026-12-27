@@ -138,6 +138,10 @@ function materials(g, b, items) {
       ...row,
       wbs_code: x.wbsCode,
       basis,
+      scrap_credit_bp: whole(x.scrapCreditBp ?? Math.round((x.scrapCreditPct??0)*100),10000),
+      replacement_paise: whole(x.replacementPaise??0,Number.MAX_SAFE_INTEGER),
+      per_unit_milli:x.perUnitMilli==null?null:whole(x.perUnitMilli,Number.MAX_SAFE_INTEGER,1),
+      plant_grade:x.plantGrade||null,
       allowance_bp: whole(x.allowanceBp ?? 0, 10000),
       markup_bp: whole(x.markupBp ?? 0, 10000),
       fixed_rate_paise: whole(
@@ -174,6 +178,7 @@ function related(s, o) {
       unit: r.unit,
       wbsCode: r.wbs_code,
       basis: r.basis,
+      scrapCreditBp:r.scrap_credit_bp,replacementPaise:r.replacement_paise,perUnitMilli:r.per_unit_milli,plantGrade:r.plant_grade,
       allowanceBp: r.allowance_bp,
       markupBp: r.markup_bp,
       fixedRatePaise: r.fixed_rate_paise,

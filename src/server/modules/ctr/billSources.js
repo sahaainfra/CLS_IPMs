@@ -19,13 +19,15 @@ export function evidence(d, r) {
  LEFT JOIN inv_grn_lines gl ON gl.id=u.grn_line_id AND gl.deleted_at IS NULL
  LEFT JOIN inv_grns g ON g.id=gl.grn_id AND g.project_id=h.project_id AND g.company_id=h.company_id AND g.deleted_at IS NULL
  LEFT JOIN inv_returns t ON t.slip_id=h.id AND t.deleted_at IS NULL
- WHERE h.company_id=? AND h.project_id=? AND h.work_order_id=? AND h.subcontractor_id=? AND h.deleted_at IS NULL AND i.deleted_at IS NULL
- AND (i.id=? OR EXISTS(SELECT 1 FROM ctr_material_accounts a JOIN ctr_material_account_lines m ON m.account_id=a.id JOIN ctr_wo_free_issue f ON f.id=m.free_issue_id
+ WHERE h.company_id=? AND h.project_id=? AND ((h.work_order_id=? AND h.subcontractor_id=?) OR EXISTS(SELECT 1 FROM ctr_material_links k WHERE k.slip_id=h.id AND k.work_order_id=? AND k.acknowledged_at IS NOT NULL AND k.deleted_at IS NULL)) AND h.deleted_at IS NULL AND i.deleted_at IS NULL
+ AND (i.id=? OR i.id IN (SELECT issue_line_id FROM ctr_material_claims WHERE id=? AND deleted_at IS NULL) OR EXISTS(SELECT 1 FROM ctr_material_accounts a JOIN ctr_material_account_lines m ON m.account_id=a.id JOIN ctr_wo_free_issue f ON f.id=m.free_issue_id
  WHERE m.account_id=? AND f.item_id=i.item_id AND h.day BETWEEN a.period_from AND a.period_to AND m.deleted_at IS NULL)) ORDER BY h.day,h.id LIMIT 100`,
     s.c,
     p,
     o.id,
     g.firm.partner_id,
+    o.id,
+    x.sourceId,
     x.sourceId,
     x.sourceId,
   );
@@ -58,6 +60,7 @@ export function credit(g, x) {
       : [{ budgetLine: x.budgetLine, costCode: x.costCode, cost: x.amount }];
   let posted = 0;
   for (const [i, l] of lines.entries()) {
+    if (!l.cost) continue;
     if (!l.budgetLine && !l.costCode && !l.itemId) continue;
     const budget = s.one(
       `SELECT l.* FROM bud_lines l JOIN bud_documents d ON d.id=l.budget_id

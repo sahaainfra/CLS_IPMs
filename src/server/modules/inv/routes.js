@@ -1,3 +1,4 @@
+import {assign} from "../ctr/materialIssues.js";
 import { approvalRules, listApprovals } from "./approvals.js";
 import {
   changeReconciliation,
@@ -128,6 +129,7 @@ import {
   searchRequisition,
 } from "./requisitions.js";
 export const invRoutes = [
+  ["post","/inv/issues/:id/assign-subcontractor",storesHome,assign],
   [
     "get",
     "/inv/home",

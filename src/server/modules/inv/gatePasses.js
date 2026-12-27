@@ -1,3 +1,4 @@
+import {maySeeMaterial} from "./materialAccess.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
@@ -39,7 +40,7 @@ export function passScope(deps, actor, id, right = storesHome) {
     String(id),
   );
   check(row, 404, "Gate pass unavailable");
-  return { g: invScope(deps, actor, row.project_id, right, flag), row };
+  return {g:invScope(deps,actor,row.project_id,right===storesHome && maySeeMaterial(deps,actor,row.project_id,{gatePassId:row.id})?"ctr.matrecon.view":right,flag),row};
 }
 export function createGatePass(deps, actor, b, key) {
   check(actor?.userId, 401, "Sign in required");
@@ -436,7 +437,7 @@ export const gatepassResolver = (deps) => ({
     valid(id) &&
     store(deps, a).find("inv_gate_passes", id)?.project_id === projectId &&
     isEnabled(deps.db, flag, deps.config.mode, a.companyId) &&
-    can(a, storesHome, { projectId }),
+    (can(a, storesHome, { projectId }) || maySeeMaterial(deps,a,projectId,{gatePassId:id})),
   details(d) {
     const s = store(deps, { companyId: d.company_id }),
       row = s.find("inv_gate_passes", d.doc_id);

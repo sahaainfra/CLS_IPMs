@@ -1,3 +1,4 @@
+import {maySeeMaterial} from "./materialAccess.js";
 import {orderFlag} from "../../../shared/workOrders.js";
 import { can } from "../../platform/authz/index.js";
 import { emit } from "../../platform/events/index.js";
@@ -342,6 +343,11 @@ function readSlip(g, b) {
         head.work_order_id=b.workOrderId;
       } else check(!available.some(o=>o.source!=="OPENING"),422,"Choose the work order");
     }
+    if(b.gatePassId){
+      const gate=s.find("inv_gate_passes",String(b.gatePassId));
+      check(gate?.project_id===g.projectId&&gate.store_id===head.store_id&&gate.state==="OUT"&&gate.party===sub.name,422,"Choose the gate pass for this subcontractor");
+      head.gate_pass_id=gate.id;
+    }
     head.subcontractor_id = sub.id;
     head.receiver_name = who.name;
     mobile = who.mobile;
@@ -385,7 +391,7 @@ export const issueFiles = (deps) => (actor, id) => {
   const { project_id: projectId } = slip;
   return {
     projectId,
-    canView: can(actor, storesHome, { projectId }),
+    canView: can(actor, storesHome, { projectId }) || maySeeMaterial(deps,actor,projectId,{issueId:id}),
     canAttach: can(actor, issueCreate, { projectId }),
   };
 };
@@ -669,7 +675,7 @@ export const issueResolver = (deps) => ({
     valid(id) &&
     store(deps, a).find("inv_issue_slips", id)?.project_id === projectId &&
     isEnabled(deps.db, flag, deps.config.mode, a.companyId) &&
-    can(a, storesHome, { projectId }),
+    (can(a, storesHome, { projectId }) || maySeeMaterial(deps,a,projectId,{issueId:id})),
   details(d) {
     const s = store(deps, { companyId: d.company_id }),
       slip = s.find("inv_issue_slips", d.doc_id);

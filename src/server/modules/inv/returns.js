@@ -1,3 +1,4 @@
+import {maySeeMaterial} from "./materialAccess.js";
 import { can } from "../../platform/authz/index.js";
 import { emit } from "../../platform/events/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -328,7 +329,7 @@ export const returnFiles = (deps) => (actor, id) => {
   const { project_id: projectId } = row;
   return {
     projectId,
-    canView: can(actor, storesHome, { projectId }),
+    canView: can(actor, storesHome, { projectId }) || maySeeMaterial(deps,actor,projectId,{returnId:id}),
     canAttach: can(actor, returnCreate, { projectId }),
   };
 };
@@ -353,7 +354,7 @@ export const returnResolver = (deps) => ({
     valid(id) &&
     store(deps, a).find("inv_returns", id)?.project_id === projectId &&
     isEnabled(deps.db, flag, deps.config.mode, a.companyId) &&
-    can(a, storesHome, { projectId }),
+    (can(a, storesHome, { projectId }) || maySeeMaterial(deps,a,projectId,{returnId:id})),
   details(d) {
     const s = store(deps, { companyId: d.company_id }),
       row = s.find("inv_returns", d.doc_id);

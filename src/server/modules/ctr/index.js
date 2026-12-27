@@ -1,3 +1,4 @@
+import {resolver as materialResolver,materialFiles} from "./materialRecons.js";
 import {resolver,sad,rtr} from "./financePapers.js";
 import {billResolver,invoiceFiles} from "./subBills.js";
 import { reviewResolver,notifyReduction } from "./jmsReview.js";
@@ -23,6 +24,7 @@ export const withCtr = (deps) => ({
   ...deps,
   fileResolvers: {
     ...deps.fileResolvers,
+    ctr_material_accounts:materialFiles(deps),
     ctr_bills:invoiceFiles(deps),
     ctr_measurements:measurementFiles(deps),
     ctr_work_orders: orderFiles(deps),
@@ -33,6 +35,7 @@ export const withCtr = (deps) => ({
   workflowResolvers: {
     [sad.type]:resolver(deps,sad),
     [rtr.type]:resolver(deps,rtr),
+    CTR_MAT_RECON:materialResolver(deps),
     CTR_SUB_BILL:billResolver(deps),
     CTR_JMS:reviewResolver(deps),
     [changeType]:changeResolver(deps),
@@ -70,6 +73,9 @@ export const ctr = {
     "retention_releases",
     "material_accounts",
     "material_account_lines",
+    "material_links",
+    "material_claims",
+    "return_requests",
     "debit_notes",
     "closures",
     "options",

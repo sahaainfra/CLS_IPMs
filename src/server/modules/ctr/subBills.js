@@ -555,7 +555,7 @@ function approve(g) {
         : ["DEBIT", "WAGES"].includes(x.code)
           ? "ctr_debit_notes"
           : null;
-    if (table && x.sourceId) {
+    if (table && x.sourceId && !x.claim) {
       const old = s.find(table, x.sourceId);
       check(
         !old.bill_id || old.bill_id === b.id,

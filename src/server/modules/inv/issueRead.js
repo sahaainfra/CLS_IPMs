@@ -1,3 +1,4 @@
+import {maySeeMaterial} from "./materialAccess.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
@@ -52,7 +53,8 @@ const scopeOf = (table, word) =>
       String(id),
     );
     check(row, 404, word + " unavailable");
-    return { g: invScope(deps, actor, row.project_id, right, flag), row };
+    const viaOrder = right===storesHome && !can(actor,storesHome,{projectId:row.project_id}) && maySeeMaterial(deps,actor,row.project_id,table==="inv_returns"?{returnId:row.id}:{issueId:row.id});
+    return { g: invScope(deps, actor, row.project_id, viaOrder?"ctr.matrecon.view":right, flag), row };
   };
 const slipScope = scopeOf("inv_issue_slips", "Issue");
 export const issueScope = (...args) => {
@@ -74,6 +76,7 @@ export const photosOf = (g, id, entity = issueEntity) =>
         .listFiles(g.actor, entity, id)
         .map((f) => ({
           id: f.id,
+          ...g.s.one('SELECT lat,lng,taken_at takenAt FROM core_file_meta WHERE company_id=? AND file_id=?',g.s.c,f.id),
           purpose: g.s.one(
             "SELECT purpose FROM core_file_meta WHERE company_id=? AND file_id=?",
             g.s.c,
@@ -277,7 +280,7 @@ const photoDocuments = (photos, labels) =>
     kind: "PHOTO",
     id: p.id,
     title: labels[p.purpose] ?? "Photo",
-    at: p.at,
+    at: p.takenAt||p.at,lat:p.lat,lng:p.lng,
     by: p.by,
     open: p.previewUrl,
     print: p.downloadUrl,
@@ -314,6 +317,8 @@ const slipDocument = (kind, title, path, row) => ({
 export function issueDocuments(deps, actor, id) {
   const { g, slip } = issueScope(deps, actor, id),
     { s } = g,
+    materialLink=s.one("SELECT k.*,m.name firm FROM ctr_material_links k JOIN ctr_work_orders o ON o.id=k.work_order_id JOIN ctr_subcontractors f ON f.id=o.subcontractor_id JOIN mdm_catalog m ON m.id=f.partner_id WHERE k.company_id=? AND k.slip_id=? AND k.acknowledged_at IS NOT NULL AND k.deleted_at IS NULL",s.c,slip.id),
+    gate=slip.gate_pass_id&&s.find("inv_gate_passes",slip.gate_pass_id),
     photos = photosOf(g, slip.id),
     req =
       slip.requisition_id && s.find("inv_requisitions", slip.requisition_id),
@@ -330,6 +335,8 @@ export function issueDocuments(deps, actor, id) {
         ? [slipDocument("SLIP", "Slip", issuesPath, slip)]
         : []),
       ...receiptDocument(slip, acknowledgement(s, slip), photos),
+      ...(materialLink?[{kind:"CONFIRMATION",id:materialLink.id,title:"Received by "+materialLink.firm,by:materialLink.acknowledged_name,how:materialLink.acknowledged_how,at:materialLink.acknowledged_at,mobile:materialLink.receiver_last4?"******"+materialLink.receiver_last4:null}]:[]),
+      ...(gate?[slipDocument("GATE_PASS","Gate pass","/inv/gate-passes",gate)]:[]),
       ...photoDocuments(photos, issuePhotos),
       ...(req
         ? [
@@ -338,6 +345,7 @@ export function issueDocuments(deps, actor, id) {
               id: req.id,
               title: "Requisition",
               reference: req.reference,
+              lines:s.all("SELECT l.wbs_code wbs,l.quantity_milli quantity,l.unit,i.name FROM inv_requisition_lines l JOIN mdm_items i ON i.id=l.item_id WHERE l.company_id=? AND l.requisition_id=? AND l.id IN (SELECT requisition_line_id FROM inv_issues WHERE slip_id=?)",s.c,req.id,slip.id),
               at: req.created_at,
               open: link(requisitionsPath, req.id, req.project_id),
               print: null,

@@ -1,3 +1,4 @@
+import {materialSheet} from "./materialReport.js";
 import { clientCompare } from "./billFigures.js";
 import { today } from "../updates/store.js";
 import { reportKey, sheet as abstractSheet } from "./jmsPool.js";
@@ -133,7 +134,7 @@ export function clientFile(d, r) {
   return reportPaper(d, r.actor, clientSheet(d, r.actor, r.query), r.query);
 }
 ownReport("ctr", (deps, actor, key, q) =>
-  key === clientKey
+  key === "ctr-material-recon" ? materialSheet(deps, actor, q.id) : key === clientKey
     ? clientSheet(deps, actor, q)
     : key === reportKey
       ? abstractSheet(deps, actor, q)
