@@ -425,6 +425,10 @@ function Editor({ t, back, order, route, done, data, projectId }) {
                           (v) => patch({ wbsCode: v }),
                         )}
                         {input("Allowance", "allowanceBp", r, patch, 100)}
+                        {input("Scrap credit","scrapCreditBp",r,patch,100)}
+                        {input("Replacement rate","replacementPaise",r,patch,100)}
+                        {input("Quantity per unit","perUnitMilli",r,patch,1000)}
+                        {input("Plant grade","plantGrade",r,patch)}
                         {select(
                           "Recovery basis",
                           r.basis,

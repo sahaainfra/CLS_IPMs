@@ -1,3 +1,4 @@
+import {AssignIssue} from "./AssignIssue";
 import { useState } from "react";
 import {
   approvalsPath,
@@ -138,6 +139,7 @@ export function Issue({ actor, route, go, scope, hasPath, t }) {
         primary={buttons.length > 0 && <>{buttons}</>}
         phoneAction
       />
+      {data.assignment&&<AssignIssue {...{data,t,reload:again}}/>}
       {data.waitingWith && (
         <p className="panel padBox storesBand" data-tone="Waiting">
           {t("Waiting with")} {data.waitingWith.names.join(", ")}
@@ -421,7 +423,7 @@ function Return({ data, actor, close, done, t }) {
     open = data.lines.filter((l) => l.canReturnMilli > 0),
     [id, choose] = useState(open[0].id),
     line = open.find((l) => l.id === id),
-    subcon = data.kind === "SUBCON";
+    subcon = data.kind === "SUBCON" || !!data.assignment?.firm;
   async function submit(f) {
     fail("");
     try {

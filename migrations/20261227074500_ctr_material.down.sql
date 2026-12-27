@@ -1,0 +1,15 @@
+DELETE FROM ui_navigation_entries WHERE id='/ctr/material-recons' AND created_by='migration';
+DROP INDEX IF EXISTS inv_issue_gate;
+ALTER TABLE inv_issue_slips DROP COLUMN gate_pass_id;
+ALTER TABLE ctr_wo_free_issue DROP COLUMN plant_grade;
+ALTER TABLE ctr_wo_free_issue DROP COLUMN per_unit_milli;
+ALTER TABLE ctr_wo_free_issue DROP COLUMN replacement_paise;
+ALTER TABLE ctr_wo_free_issue DROP COLUMN scrap_credit_bp;
+ALTER TABLE ctr_material_account_lines DROP COLUMN seen_by;
+ALTER TABLE ctr_material_account_lines DROP COLUMN photo_id;
+ALTER TABLE ctr_material_account_lines DROP COLUMN snapshot;
+ALTER TABLE ctr_material_accounts DROP COLUMN final;
+ALTER TABLE ctr_material_accounts DROP COLUMN remark;
+DROP TABLE IF EXISTS ctr_return_requests;
+DROP TABLE IF EXISTS ctr_material_claims;
+DROP TABLE IF EXISTS ctr_material_links;

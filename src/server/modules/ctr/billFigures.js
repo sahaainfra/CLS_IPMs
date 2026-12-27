@@ -1,3 +1,4 @@
+import {storesAdjustments} from "./materialClaims.js";
 import {recoveryFor} from "./financeLedger.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
@@ -272,6 +273,7 @@ function adjustments(g, b, gross, day, historical) {
         bill?.id || "",
       )
       .filter((x) => !reserved.has(x.id));
+  storesAdjustments(g,reserved,add);
   for (const x of source("ctr_material_accounts")) {
     const proof = s.all(
       `SELECT l.excess_milli,l.rate_paise,f.item_id itemId,f.name,f.wbs_code,f.unit FROM ctr_material_account_lines l JOIN ctr_wo_free_issue f ON f.id=l.free_issue_id WHERE l.account_id=? AND l.deleted_at IS NULL`,

@@ -1,3 +1,4 @@
+import {ProofStrip} from "./MaterialAccount";
 import { useState } from "react";
 import { orderPath } from "../../../shared/workOrders";
 import { budgetWords } from "../../../shared/subcontracts";
@@ -132,12 +133,15 @@ function Proof({ b, x, t, dates }) {
           {l.name} · {qty(l.excess_milli, l.unit)} × {money(l.rate_paise)}
         </span>
       ))}
+      {x.code==="MATERIAL"&&x.source?.startsWith("SMR-")&&<a className="jmsDownload" href={"#/ctr/material-recons/"+x.sourceId}>{x.source}</a>}
       {data?.slips.map((l, i) => (
         <details key={i}>
           <summary>
             {l.reference} · {dates(l.day)}
           </summary>
           {qty(l.quantity, l.unit)} × {money(l.rate)}
+          <ProofStrip path={"inv/issues/"+l.id} t={t}/>
+          {l.returnId&&<ProofStrip path={"inv/returns/"+l.returnId} t={t}/>}
           <small>
             {t("Goods receipt")} · {l.receipt || "—"} · {t("Returned")}{" "}
             {qty(l.returned || 0, l.unit)} {l.returnNote}

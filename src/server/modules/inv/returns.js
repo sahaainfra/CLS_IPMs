@@ -1,3 +1,4 @@
+import {maySeeMaterial} from "./materialAccess.js";
 import { can } from "../../platform/authz/index.js";
 import { emit } from "../../platform/events/index.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -90,7 +91,8 @@ export function createReturn(deps, actor, b, key) {
   check(first?.slip_id, 422, "Choose a line of an issue");
   const { g, slip } = issueScope(deps, actor, first.slip_id, returnCreate),
     { s } = g,
-    subcon = slip.kind === "SUBCON";
+    linked=s.one("SELECT f.partner_id,k.receiver_name FROM ctr_material_links k JOIN ctr_work_orders o ON o.id=k.work_order_id JOIN ctr_subcontractors f ON f.id=o.subcontractor_id WHERE k.company_id=? AND k.slip_id=? AND k.deleted_at IS NULL AND k.acknowledged_at IS NOT NULL",s.c,slip.id),
+    subcon = slip.kind === "SUBCON" || !!linked;
   check(slip.state === "POSTED", 409, "The material is not handed over yet");
   check(
     !subcon || mayKeep(g),
@@ -104,7 +106,7 @@ export function createReturn(deps, actor, b, key) {
     "Say why it comes back",
   );
   const back = subcon
-    ? person(b.returnedBy ?? { name: slip.receiver_name })
+    ? person(b.returnedBy ?? { name: linked?.receiver_name||slip.receiver_name })
     : null;
   const rows = readLines(g, b);
   return atomic(deps.db, () => {
@@ -121,7 +123,7 @@ export function createReturn(deps, actor, b, key) {
         reference: nextNumber(g, "MRT", key),
         store_id: rows[0].line.inv_store_id,
         slip_id: slip.id,
-        subcontractor_id: slip.subcontractor_id,
+        subcontractor_id: linked?.partner_id||slip.subcontractor_id,
         receiver_name: back?.name ?? null,
         day: today(deps),
         reason,
@@ -285,9 +287,9 @@ function postReturn(g, id) {
     amountPaise: total,
     lines: sent,
     moves,
-    ...(slip.kind === "SUBCON" && {
-      subcontractorId: slip.subcontractor_id,
-      workOrderId: slip.work_order_id,
+    ...(row.subcontractor_id && {
+      subcontractorId: row.subcontractor_id,
+      workOrderId: slip.work_order_id||s.one("SELECT work_order_id FROM ctr_material_links WHERE company_id=? AND slip_id=? AND acknowledged_at IS NOT NULL AND deleted_at IS NULL",s.c,slip.id)?.work_order_id,
       issueLineIds: sent.map((l) => l.issueLineId),
       documentIds: photosOf(g, id, returnEntity).map((p) => p.id),
     }),
@@ -328,7 +330,7 @@ export const returnFiles = (deps) => (actor, id) => {
   const { project_id: projectId } = row;
   return {
     projectId,
-    canView: can(actor, storesHome, { projectId }),
+    canView: can(actor, storesHome, { projectId }) || maySeeMaterial(deps,actor,projectId,{returnId:id}),
     canAttach: can(actor, returnCreate, { projectId }),
   };
 };
@@ -353,7 +355,7 @@ export const returnResolver = (deps) => ({
     valid(id) &&
     store(deps, a).find("inv_returns", id)?.project_id === projectId &&
     isEnabled(deps.db, flag, deps.config.mode, a.companyId) &&
-    can(a, storesHome, { projectId }),
+    (can(a, storesHome, { projectId }) || maySeeMaterial(deps,a,projectId,{returnId:id})),
   details(d) {
     const s = store(deps, { companyId: d.company_id }),
       row = s.find("inv_returns", d.doc_id);
