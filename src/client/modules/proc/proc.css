@@ -461,3 +461,8 @@
     width: 100%;
   }
 }
+@media (min-width: 1024px) {
+  .frame .content .procHome .setupHome > .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(9rem, 1fr) repeat(3, minmax(0, 1fr));
+  }
+}

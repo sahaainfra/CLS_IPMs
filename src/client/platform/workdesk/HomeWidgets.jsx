@@ -44,6 +44,7 @@ export function FigureTile({
   return (
     <button
       {...button}
+      data-wide-caption={phone && phoneLabel?.length > 16 ? "" : undefined}
       aria-label={full ? label + " " + full : phone && phoneLabel ? label + " " + value : undefined}
       onClick={(e) => {
         if (phone && full) show({ value: label + " · " + full });

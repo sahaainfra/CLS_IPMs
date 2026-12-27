@@ -1,4 +1,5 @@
 {
+  "Bills due": {"en": "Bills due", "te": "బాకీ బిల్లులు", "hi": "मंज़ूर और देय बिल", "state": "new"},
   "Material reconciliations": {"en": "Material reconciliations", "te": "మెటీరియల్ సరిపోలికలు", "hi": "मटेरियल मिलान", "state": "new"},
   "Create reconciliation": {"en": "Create reconciliation", "te": "సరిపోలిక తయారు చేయండి", "hi": "मिलान बनाएं", "state": "new"},
   "Final reconciliation": {"en": "Final reconciliation", "te": "చివరి సరిపోలిక", "hi": "अंतिम मिलान", "state": "new"},

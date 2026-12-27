@@ -831,3 +831,11 @@
     min-width: var(--touch);
   }
 }
+
+@media (max-width: 480px) {
+  .frame .content .stats:lang(hi) > button[data-wide-caption],
+  .frame.comfortable .content .stats:lang(hi) > button[data-wide-caption]:last-child,
+  .frame .content .planTiles:lang(hi) > button:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}

@@ -45,6 +45,7 @@ export const homeConfig = {
   ].map(([key, labelKey, chip = "All"]) => ({
     key,
     labelKey,
+    phoneLabel: {"indents": "Open indents", "blocked": "Budget hold", "comparisons": "Pending CS", "orders": "PO approval", "spend": "POs this mo.", "due": "Due in 14d", "orderBy": "Buy this wk"}[key],
     chip,
     to: homePath,
   })),

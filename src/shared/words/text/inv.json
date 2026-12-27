@@ -1,4 +1,8 @@
 {
+  "Due or late": {"en": "Due or late", "te": "రావాల్సినవి", "hi": "आज की और देर वाली डिलीवरी", "state": "new"},
+  "No PO": {"en": "No PO", "te": "PO లేదు", "hi": "बिना PO मिला", "state": "new"},
+  "Low stock": {"en": "Low stock", "te": "తక్కువ స్టాక్", "hi": "फिर मँगाने के स्तर से नीचे", "state": "new"},
+  "Slow stock": {"en": "Slow stock", "te": "కదలని స్టాక్", "hi": "धीमा और रुका स्टॉक", "state": "new"},
   "0 to 90 days": {"en": "0 to 90 days", "te": "0–90 రోజులు", "hi": "0 से 90 दिन", "state": "new"},
   "1 item": {"en": "1 item", "te": "1 ఐటమ్", "hi": "1 आइटम", "state": "new"},
   "1 item is not counted": {"en": "1 item is not counted", "te": "1 ఐటమ్ లెక్కించలేదు", "hi": "1 आइटम गिना नहीं", "state": "new"},

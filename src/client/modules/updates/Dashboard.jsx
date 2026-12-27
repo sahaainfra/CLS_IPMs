@@ -144,7 +144,9 @@ export function Overview({ data, config, route, top = false }) {
                 className={r.red ? "warn" : ""}
                 onClick={() => (location.hash = r.link)}
               >
-                {say(lang, r.title, r.values)}
+                {say(lang, r.title, r.values).split(" · ").map((part, index) => (
+                  <span key={index}>{index ? " · " : ""}{part}</span>
+                ))}
               </button>
             ))}
           </div>

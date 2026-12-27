@@ -117,7 +117,7 @@ function Budgets({ data, t, open, scope, phone }) {
             <li key={r.project}>
               <button
                 type="button"
-                className="treeLeaf"
+                className="treeLeaf workRow"
                 onClick={() => open(r.project)}
               >
                 <span>

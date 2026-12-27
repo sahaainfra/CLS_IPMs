@@ -55,5 +55,5 @@ export const homeConfig = {
     ["transit", "In transit", homePath, "In transit"],
     ["stockValue", "Stock value", homePath],
     ["slow", "Slow and non-moving", ageingPath],
-  ].map(([key, labelKey, to, chip = "All"]) => ({ key, labelKey, to, chip })),
+  ].map(([key, labelKey, to, chip = "All"]) => ({ key, labelKey, to, chip, phoneLabel: {"deliveries": "Due or late", "awaited": "No PO", "allocate": "To allocate", "low": "Low stock", "out": "Runs out", "slow": "Slow stock"}[key] })),
 };

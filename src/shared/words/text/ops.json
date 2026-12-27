@@ -1,4 +1,5 @@
 {
+  "ops phone Waiting management": {"en": "With leaders", "te": "యాజమాన్యం వద్ద", "hi": "मैनेजमेंट के पास बाकी", "state": "new"},
   "A backup of this project is running": {"en": "A backup of this project is running", "te": "ఈ ప్రాజెక్టు బ్యాకప్ నడుస్తోంది", "hi": "इस प्रोजेक्ट का बैकअप चल रहा है", "state": "new"},
   "A change is waiting for approval": {"en": "A change is waiting for approval", "te": "ఒక మార్పుకు అప్రూవల్ కావాలి", "hi": "एक बदलाव की मंज़ूरी बाकी है", "state": "new"},
   "Access": {"en": "Access", "te": "అనుమతులు", "hi": "पहुँच", "state": "new"},

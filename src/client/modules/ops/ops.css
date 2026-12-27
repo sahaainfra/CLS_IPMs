@@ -184,3 +184,6 @@
     max-width: none;
   }
 }
+.ops .opsMetrics button:has(.opsDetail) {
+  grid-column: 1 / -1;
+}

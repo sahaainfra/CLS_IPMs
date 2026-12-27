@@ -1,5 +1,5 @@
-import { Children } from "react";
-import { PageHeader } from "./PageHeader";
+import { Children, useId } from "react";
+import { PageHeader, usePhone } from "./PageHeader";
 import { lazy, Suspense } from "react";
 const Overview = lazy(() =>
   import("../../modules/updates/Dashboard").then((m) => ({
@@ -81,6 +81,12 @@ function Dashboard({
   scan = undefined,
 }) {
   const { chip, id, path } = route;
+  const phone = usePhone();
+  const noteId = useId();
+  const tiles = visibleTiles(config, access);
+  const notes = phone && ["/proc", "/inv", "/ctr/sub"].includes(path)
+    ? tiles.filter((tile) => tile.note)
+    : [];
   const index = projects.findIndex((p) => p.code === route.project) + 1;
   const scoped = !!(dashboard && choose);
   const custom = scoped || !!config.chart?.data;
@@ -151,8 +157,9 @@ function Dashboard({
         }
       />
       <div className={route.path === "/mdm/home" ? "stats itemFigures" : "stats"}>
-        {visibleTiles(config, access).map((tile) => (
+        {tiles.map((tile) => (
           <FigureTile
+            aria-describedby={notes.includes(tile) ? noteId + tile.key : undefined}
             label={t(tile.labelKey)}
             phoneLabel={tile.phoneLabel && t(tile.phoneLabel)}
             paise={tile.paise}
@@ -180,11 +187,16 @@ function Dashboard({
                 : filter(tile.labelKey)
             }
           >
-            {tile.note && <small className="muted">{t(tile.note)}</small>}
+            {tile.note && !notes.includes(tile) && <small className="muted">{t(tile.note)}</small>}
             {tile.values && !index && <Legend values={tile.values} />}
           </FigureTile>
         ))}
       </div>
+      {notes.map((tile) => (
+        <small className="muted" key={tile.key} id={noteId + tile.key}>
+          <b>{t(tile.labelKey)}</b> · {t(tile.note)}
+        </small>
+      ))}
       {config.lead?.(dashboard)}
       <div className="columns">
         <WorkList

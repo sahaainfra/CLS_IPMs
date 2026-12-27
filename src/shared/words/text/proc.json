@@ -1,4 +1,11 @@
 {
+  "Open indents": {"en": "Open indents", "te": "ఆగిన ఇండెంట్లు", "hi": "रुके या बाकी इंडेंट", "state": "new"},
+  "Budget hold": {"en": "Budget hold", "te": "బడ్జెట్ ఆపు", "hi": "बजट ने रोका", "state": "new"},
+  "Pending CS": {"en": "Pending CS", "te": "CS బాకీ", "hi": "तुलना पत्र बाकी", "state": "new"},
+  "PO approval": {"en": "PO approval", "te": "PO అప్రూవల్", "hi": "मंज़ूरी के लिए बाकी ऑर्डर", "state": "new"},
+  "POs this mo.": {"en": "POs this mo.", "te": "ఈ నెల POలు", "hi": "इस महीने मंज़ूर ऑर्डर", "state": "new"},
+  "Due in 14d": {"en": "Due in 14d", "te": "14 రోజుల్లో", "hi": "14 दिन में डिलीवरी", "state": "new"},
+  "Buy this wk": {"en": "Buy this wk", "te": "ఈ వారంలో", "hi": "इस हफ़्ते तक ऑर्डर दें", "state": "new"},
   "A delivery date is before the order date": {"en": "A delivery date is before the order date", "te": "సరఫరా తేదీ ఆర్డర్ తేదీకి ముందు ఉంది", "hi": "डिलीवरी की तारीख़ ऑर्डर से पहले है", "state": "new"},
   "A delivery that has come stays in the schedule": {"en": "A delivery that has come stays in the schedule", "te": "వచ్చిన సరుకు తేదీల్లో అలాగే ఉండాలి", "hi": "मिली हुई डिलीवरी शेड्यूल में रहेगी", "state": "new"},
   "A new rate of this item is waiting already": {"en": "A new rate of this item is waiting already", "te": "ఈ ఐటమ్‌కు కొత్త రేటు ఇప్పటికే ఆగి ఉంది", "hi": "इस आइटम का नया रेट पहले से बाकी है", "state": "new"},

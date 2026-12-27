@@ -265,3 +265,23 @@
     gap: 2px;
   }
 }
+@media (max-width: 480px) {
+  .frame .content .updates .alertStrip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .frame .content .updates .alertStrip button {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: flex-start;
+    gap: 0;
+    padding-block: 0;
+    line-height: 1.25;
+    white-space: normal;
+    height: auto;
+  }
+  .frame .content .updates .alertStrip button span + span {
+    margin-inline-start: 0.3em;
+  }
+}

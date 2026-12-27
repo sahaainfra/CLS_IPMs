@@ -1,6 +1,6 @@
 {
-  "iam phone unused": {"en": "Idle 60 days", "te": "60 రో. వాడలేదు", "hi": "60 दिन निष्क्रिय", "state": "new"},
-  "iam phone twoStepPercent": {"en": "2-step on", "te": "2 దశలు ఆన్", "hi": "2 चरण चालू", "state": "new"},
+  "iam phone unused": {"en": "Idle 60 days", "te": "60 రో. వాడలేదు", "hi": "60 दिन से इस्तेमाल नहीं हुआ", "state": "new"},
+  "iam phone twoStepPercent": {"en": "2-step on", "te": "2 దశలు ఆన్", "hi": "दो चरणों में साइन इन चालू", "state": "new"},
   "Access requests": {"en": "Access requests", "te": "యాక్సెస్ రిక్వెస్టులు", "hi": "पहुँच की रिक्वेस्ट", "state": "new"},
   "Account observation": {"en": "Account observation", "te": "ఖాతా నమోదు", "hi": "खाते पर टिप्पणी", "state": "new"},
   "Admin": {"en": "Admin", "te": "నిర్వాహకుడు", "hi": "एडमिन", "state": "new"},

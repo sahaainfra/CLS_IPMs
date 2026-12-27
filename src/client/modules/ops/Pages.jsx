@@ -1,4 +1,4 @@
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { useEffect, useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -37,7 +37,14 @@ const values = (e) => {
   e.preventDefault();
   return Object.fromEntries(new FormData(e.currentTarget));
 };
+const phoneMetrics = {
+  "Waiting management": "ops phone Waiting management",
+  "Emergency overrides": "Overrides",
+  "Leavers to remove": "Leavers",
+  "High-risk roles": "High risk",
+};
 function Home({ data, t, route }) {
+  const phone = usePhone();
   const [active, select] = useState("");
   const config = {
     titleKey: t("Super Admin"),
@@ -85,6 +92,8 @@ function Home({ data, t, route }) {
                   return (
                     <button
                       key={m.key}
+                      title={t(m.key)}
+                      aria-label={phone ? t(m.key) + " " + (text ? m.lines[0] || "—" : m.value) : undefined}
                       aria-pressed={active === m.key}
                       className={
                         m.value &&
@@ -99,7 +108,7 @@ function Home({ data, t, route }) {
                       }
                       onClick={() => select(active === m.key ? "" : m.key)}
                     >
-                      <small>{t(m.key)}</small>
+                      <small>{t(phone ? phoneMetrics[m.key] ?? m.key : m.key)}</small>
                       <strong className={text ? "opsDetail" : ""}>
                         {text ? m.lines[0] || "—" : m.value}
                       </strong>

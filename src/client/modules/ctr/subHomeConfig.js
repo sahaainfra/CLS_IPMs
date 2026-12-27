@@ -99,6 +99,7 @@ export const subHomeConfig = {
   ].map(([key, labelKey, chip = "All"]) => ({
     key,
     labelKey,
+    phoneLabel: {"billsDue": "Bills due"}[key],
     chip,
     to: key === "budgetUsed" ? comparisonPath : subHomePath,
   })),
