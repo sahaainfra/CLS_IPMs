@@ -80,3 +80,13 @@
     display: none;
   }
 }
+
+@media (max-width: 767px) {
+  .frame .content .rmcHome .setupHome > .stats button:has(.machineBadge) {
+    padding-inline-end: 24px;
+  }
+  .frame .content .rmcHome .setupHome > .stats button .machineBadge {
+    width: 20px;
+    height: 20px;
+  }
+}

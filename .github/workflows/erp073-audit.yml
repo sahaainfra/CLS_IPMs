@@ -73,6 +73,7 @@ jobs:
             const data=JSON.parse(readFileSync(file,"utf8"));
             const counts = {};
             const review = [];
+            const failures = new Set();
             function visit(suite,source){
               for(const spec of suite.specs)for(const test of spec.tests){
                 const id=test.projectName+" "+test.status;
@@ -82,7 +83,7 @@ jobs:
                     const stack=error.stack||"";
                     const position=stack.match(/\/e2e\/([a-zA-Z0-9_.-]+\.js:\d+:\d+)/);
                     const kind=["Timeout","toBeVisible","toHaveAttribute","toEqual","toBeTruthy","locator.click","page.goto","toHaveCount","noCutText","bigEnough","noOverflow"].filter(key=>stack.includes(key));
-                    summary(test.projectName+" "+source+" "+(position?.[1]||"unknown position")+" "+kind.join(" "));
+                    failures.add(test.projectName+" "+source+" "+(position?.[1]||"unknown position")+" "+kind.join(" "));
                   }
                 }
                 if(test.status!=="expected")review.push([test.status,test.projectName,source,spec.title]);
@@ -92,7 +93,9 @@ jobs:
             for(const s of data.suites)visit(s,s.file);
             for(const [key,n] of Object.entries(counts))summary(key+" "+n);
             summary("Global errors "+data.errors.length);
-            for(const line of review)summary(line.join(" | ").replace(/[^a-zA-Z0-9 .,_|/⁄-]/g," ").slice(0,180));
+            const groups = [...failures,...review.map(line=>line.join(" | ").replace(/[^a-zA-Z0-9 .,_|/⁄-]/g," ").slice(0,180))];
+            // Group sanitized records so the runner's annotation cap cannot silently drop individual failures.
+            for(let i=0;i<groups.length;i+=60)summary(groups.slice(i,i+60).join("    ////    "));
           }
           JS
           exit "$code"
