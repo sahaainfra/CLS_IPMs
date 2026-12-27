@@ -1,3 +1,4 @@
+import {accounts} from "./financeLedger.js";
 import { credit } from "./billSources.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
@@ -79,7 +80,7 @@ function hold(g) {
     holdReasons(s, firm, day),
     o.guarantee_to &&
     o.guarantee_to < day &&
-    o.advance_paid_paise > o.advance_recovered_paise
+    accounts(g).left > 0
       ? "Guarantee expired"
       : "",
   ]
@@ -209,17 +210,19 @@ export function listBills(d, r) {
   const roles = JSON.stringify(
     a.roles.filter((x) => !x.projectId || x.projectId === p).map((x) => x.code),
   );
+  const expired = new Set(s.all("SELECT * FROM ctr_work_orders WHERE company_id=? AND project_id=? AND guarantee_to<? AND deleted_at IS NULL",s.c,p,day)
+    .filter(o=>accounts({...g,o}).left>0).map(o=>o.id));
   const filter = {
     WAITING:
       "w.status='SUBMITTED' AND (t.assignee IS NULL OR t.assignee=$me) AND t.role IN (SELECT value FROM json_each($roles))",
     DUE: "b.state='APPROVED' AND b.paid_paise<b.net_paise AND b.due_on<=$day",
-    HOLD: "b.state='APPROVED' AND (length(b.hold_words)>0 OR f.id IN (SELECT value FROM json_each($held)) OR (o.guarantee_to<$day AND o.advance_paid_paise>o.advance_recovered_paise))",
+    HOLD: "b.state='APPROVED' AND (length(b.hold_words)>0 OR f.id IN (SELECT value FROM json_each($held)) OR o.id IN (SELECT value FROM json_each($expired)))",
     RETURNED: "w.status='RETURNED' AND b.state='DRAFT'",
   };
   const test = Object.hasOwn(filter, status)
     ? filter[status]
     : "($status='' OR b.state=$status)";
-  const sql = `SELECT b.id,b.reference,b.running_no running,b.gross_paise gross,b.net_paise net,b.due_on due,b.hold_words,b.state,b.paid_paise paid,o.reference workOrder,f.id firm,c.name party,t.role,w.status workflow,o.guarantee_to,o.advance_paid_paise,o.advance_recovered_paise,count(*) over() total
+  const sql = `SELECT b.id,b.reference,b.running_no running,b.gross_paise gross,b.net_paise net,b.due_on due,b.hold_words,b.state,b.paid_paise paid,o.reference workOrder,o.id workOrderId,f.id firm,c.name party,t.role,w.status workflow,o.guarantee_to,o.advance_paid_paise,o.advance_recovered_paise,count(*) over() total
  FROM ctr_bills b JOIN ctr_work_orders o ON o.id=b.work_order_id JOIN ctr_subcontractors f ON f.id=o.subcontractor_id JOIN mdm_catalog c ON c.id=f.partner_id
  LEFT JOIN wf_instances w ON w.doc_id=b.id AND w.doc_type='CTR_SUB_BILL' AND w.deleted_at IS NULL LEFT JOIN wf_tasks t ON t.instance_id=w.id AND t.action IS NULL AND t.deleted_at IS NULL AND t.cycle=w.cycle
  WHERE b.company_id=$company AND b.project_id=$project AND b.deleted_at IS NULL AND ($order='' OR o.id=$order OR o.reference=$order) AND (${test}) ORDER BY b.running_no DESC,b.reference DESC LIMIT $limit OFFSET $skip`;
@@ -233,6 +236,7 @@ export function listBills(d, r) {
     me: a.userId,
     day,
     held: holdIds,
+    expired: JSON.stringify([...expired]),
     status,
   };
   const rows = s
@@ -247,9 +251,7 @@ export function listBills(d, r) {
       hold: [
         x.hold_words,
         held.get(x.firm),
-        x.guarantee_to &&
-        x.guarantee_to < day &&
-        x.advance_paid_paise > x.advance_recovered_paise
+        expired.has(x.workOrderId)
           ? "Guarantee expired"
           : "",
       ]
@@ -450,6 +452,7 @@ const eventCodes = {
   RETENTION: "retention_held",
   SECURITY: "security_deposit_held",
   ADVANCE: "advance_recovered",
+  INTEREST: "other_recovery",
   DEBIT: "debit_note",
   WAGES: "wages_on_behalf",
   MATERIAL: "material_recovered",

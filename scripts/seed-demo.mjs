@@ -1,4 +1,4 @@
-import { seedBills } from "../seeds/demo/subBills.js";
+import { seedFinance } from "../seeds/demo/subFinance.js";
 import { loadConfig } from "../src/server/platform/config/index.js";
 import { openDatabase } from "../src/server/platform/db/index.js";
 import { seedDemo } from "../seeds/demo/index.js";
@@ -13,7 +13,7 @@ try {
   if (process.argv.includes("--subcontractor-dashboard"))
     console.log(
       "Dashboard scenario rows including audit:",
-      seedBills({ db, config }),
+      seedFinance({ db, config }),
     );
 } finally {
   db.close();

@@ -357,6 +357,7 @@ function Editor({ t, back, order, route, done, data, projectId }) {
             <div className="woGrid">
               {Object.entries(termLabels).map(([k, label]) => {
                 const patch = (b) => put({ terms: { ...draft.terms, ...b } });
+                if (k === "defectsFrom") return <div key={k}>{select(label,draft.terms[k] || "Completion certificate",["Completion certificate","Client taking over"].map(s=>[s,t(s)]),v=>patch({[k]:v}))}</div>;
                 if (k === "retentionRule")
                   return (
                     <div key={k}>

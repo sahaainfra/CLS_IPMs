@@ -1,3 +1,4 @@
+import {financeNeeds} from "./financeAlerts.js";
 import {repository} from "../../platform/workflow/repository.js";
 import {orderPath,orderFlag} from "../../../shared/workOrders.js";
 import { can } from "../../platform/authz/index.js";
@@ -159,10 +160,10 @@ export function projectData(deps, actor, s, projectId) {
     adjusted.set(r.id + "|" + r.code, Math.abs(r.paise));
   const orders = of(all, "ORDER").map((o) => {
     const own = items.filter((i) => i.orderId === o.id),
-      approved = (kind) =>
+      approved = (kind,code=null) =>
         sum(
           of(all, kind).filter(
-            (d) => d.work_order_id === o.id && d.state === "APPROVED",
+            (d) => d.work_order_id === o.id && d.state === "APPROVED" && (!code || code===d.kindCode),
           ),
           "amount_paise",
         ),
@@ -174,7 +175,8 @@ export function projectData(deps, actor, s, projectId) {
       retention:
         o.retention_held_paise +
         (adjusted.get(o.id + "|RETENTION") ?? 0) -
-        approved("RELEASE"),
+        approved("RELEASE","RETENTION"),
+      security: o.security_held_paise + (adjusted.get(o.id+"|SECURITY") ?? 0) - approved("RELEASE","SECURITY"),
       advance:
         o.advance_paid_paise -
         o.advance_recovered_paise +
@@ -831,7 +833,7 @@ export function ctrNeeds(deps, actor, projectId) {
     surveyor = holds("QS"),
     finance = holds("ACCMGR", "ACC"),
     manager = holds("PM");
-  const reminders = orderReminders(deps,actor,projectId);
+  const reminders = [...orderReminders(deps,actor,projectId),...financeNeeds(deps,actor,projectId)];
   if (!site && !surveyor && !finance && !manager) return reminders;
   const s = store(deps, actor),
     x = projectData(deps, actor, s, projectId),

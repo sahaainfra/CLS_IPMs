@@ -1,0 +1,14 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/ctr/advances','/ctr/retention','/ctr/sub-guarantees','/ctr/defect-liability');
+DROP INDEX IF EXISTS ctr_advances_guarantee;
+DROP INDEX IF EXISTS ctr_releases_guarantee;
+DROP INDEX IF EXISTS ctr_releases_part;
+ALTER TABLE ctr_advances DROP COLUMN guarantee_id;
+ALTER TABLE ctr_advances DROP COLUMN site_evidence;
+ALTER TABLE ctr_advances DROP COLUMN remark;
+ALTER TABLE ctr_retention_releases DROP COLUMN guarantee_id;
+ALTER TABLE ctr_retention_releases DROP COLUMN part_id;
+ALTER TABLE ctr_retention_releases DROP COLUMN kind;
+ALTER TABLE ctr_retention_releases DROP COLUMN checklist;
+ALTER TABLE ctr_retention_releases DROP COLUMN remark;
+DROP TABLE IF EXISTS ctr_defect_parts;
+DROP TABLE IF EXISTS ctr_sub_guarantees;
