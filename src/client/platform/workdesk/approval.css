@@ -145,10 +145,12 @@
   padding-block: 0;
 }
 .frame .wfInbox .wfItem {
-  display: flex;
+  display: grid;
   min-width: 0;
   width: 100%;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--section-gap);
+  min-height: var(--list-height);
   text-align: start;
   font-size: var(--body-size);
   border: none;
@@ -156,21 +158,33 @@
   border-radius: 0;
   padding: 2px var(--section-gap);
 }
-.wfInbox .wfItem > span:last-child {
-  flex: none;
-  max-width: 55%;
+.wfItem .wfAmount {
   text-align: end;
   font-variant-numeric: tabular-nums;
+  color: var(--brand-desk-heading);
 }
 .frame .wfInbox .wfItem small {
   font-size: var(--detail-size);
+  grid-column: 1 / -1;
+}
+.wfMetadata {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--section-gap);
+}
+.wfMetadata time {
+  font-variant-numeric: tabular-nums;
 }
 @media (min-width: 1024px) {
-  .wfItem br {
-    display: none;
+  .frame .wfInbox .wfItem {
+    grid-template-columns: 1fr 2fr 1fr;
   }
-  .wfItem small {
-    margin-inline-start: var(--section-gap);
+  .frame .wfInbox .wfItem .wfMetadata {
+    grid-area: 1 / 2;
+  }
+  .wfItem .wfAmount {
+    grid-area: 1 / 3;
   }
 }
 @media (min-width: 768px) {
@@ -244,4 +258,24 @@
   align-items: center;
   display: inline-flex;
   min-height: var(--touch);
+}
+
+/* An approval embedded in a longer form keeps its own action area in flow.
+   Attach to the top while reading the steps so it never covers the next form. */
+@media (max-width: 767px) {
+  .frame .protocol > .panel > .phoneAction:not(:empty) {
+    position: sticky;
+    top: var(--top-height);
+    bottom: auto;
+    margin: var(--section-gap) 0;
+    padding: var(--section-gap);
+  }
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .frame .wfInbox .deskTabs.chips {
+    min-height: var(--touch);
+    flex-shrink: 0;
+    margin-block: var(--section-gap);
+  }
 }

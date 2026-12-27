@@ -1,3 +1,5 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { Undo2 as SectionUndo2 } from "lucide-react";
 import { useState, useRef } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { PrintSheet } from "../../platform/print/PrintSheet";
@@ -269,8 +271,7 @@ export function Account({
               !l.returnable &&
               !l.pending &&
               l.returned < l.quantity && (
-                <details>
-                  <summary>{t("Ask for return")}</summary>
+                <DeskSection title={t("Ask for return")} icon={SectionUndo2} initial={false}>
                   <form className="jmsFields" onSubmit={(e) => ask(e, l)}>
                     <label>
                       {t("Quantity")}
@@ -288,7 +289,7 @@ export function Account({
                     </label>
                     <button>{t("Ask for return")}</button>
                   </form>
-                </details>
+                </DeskSection>
               )}
             {l.returns.map((r) => (
               <div className="smrBand" key={r.id}>

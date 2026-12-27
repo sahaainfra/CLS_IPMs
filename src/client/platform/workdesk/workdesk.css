@@ -726,6 +726,12 @@
     align-items: center;
     gap: var(--section-gap);
   }
+  /* A long status can use the whole column. Keep dates and owners together below it. */
+  .frame .content .workRow > span + span:has(> .status + .muted) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 1px;
+  }
   .frame .content .workRow .status {
     flex: none;
     max-width: 100%;
@@ -784,10 +790,17 @@
 }
 
 .frame .content button.monthClose {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--section-gap);
+  font-variant-numeric: tabular-nums;
   font-size: var(--detail-size);
   min-height: var(--small-control);
   line-height: 1.2;
   padding-block: 0;
+}
+.monthClose time {
+  white-space: nowrap;
 }
 .frame .pageHeader .summary {
   font-size: var(--detail-size);
@@ -795,10 +808,272 @@
   line-height: 1.25;
 }
 @media (max-width: 1023px) {
-  .frame .pageHeader:has(.summary) {
-    align-items: start;
-    flex-direction: column;
-    gap: 0;
-    justify-content: center;
+  .frame .deskHeader:has(.summary) {
+    align-items: center;
+    padding: 6px;
+  }
+  .frame .deskHeader .summary {
+    flex-basis: 100%;
+    padding-bottom: 4px;
+  }
+}
+
+/* The name stays static. Back and page selection have independent targets. */
+.deskHeader {
+  --header-height:var(--desk-height);
+  --target-margin:0;
+  isolation:isolate;
+  position:relative;
+  padding-inline:2px 4px;
+  color:var(--brand-desk-heading);
+}
+.frame .heading.deskHeader {
+  gap:0 5px;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+}
+.deskHeader::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:var(--desk-inset) 0;
+  border-radius:11px;
+  border:1px solid var(--brand-desk-edge);
+  background:linear-gradient(100deg,var(--brand-desk-start),var(--brand-desk-middle) 42%,var(--brand-desk-end) 75%,var(--brand-desk-tail));
+}
+.deskGlyph {
+  position:relative;
+  display:grid;
+  flex:none;
+  place-items:center;
+  border-radius:10px;
+  width:var(--desk-icon-size);
+  height:var(--desk-icon-size);
+  background:var(--brand-desk-icon);
+  color:var(--brand-desk-action);
+  border:1px solid var(--brand-desk-icon-edge);
+}
+.deskGlyph > .deskReturn {
+  position:absolute;
+  inset:auto auto -2px -3px;
+  border-radius:50%;
+  color:var(--brand-desk-action);
+  background:var(--surface);
+}
+.frame .deskHeader .pageBack {
+  display:grid;
+  place-items:center;
+  min-width:44px;
+  height:max(var(--touch),var(--control));
+  padding:0;
+}
+.frame .deskHeader .pageBack:hover .deskGlyph { border-color:var(--brand-desk-accent) }
+.frame .deskHeader .pageTitle {
+  gap:0;
+  min-width:min(100%,6em);
+  flex:1 1 6em;
+  max-width:100%;
+}
+.frame .deskHeader .pageTitle h1 {
+  color:var(--brand-desk-heading);
+  font-size:max(var(--desk-type),var(--title-size));
+  font-weight:720;
+  line-height:1.15;
+  letter-spacing:-.03em;
+  overflow-wrap:anywhere;
+  padding-block:6px;
+}
+.frame .deskHeader:lang(te) h1,.frame .deskHeader:lang(hi) h1 {
+  line-height:1.4;
+  letter-spacing:normal;
+}
+.deskSwitch {
+  display:grid;
+  flex:none;
+  place-items:center;
+  position:relative;
+  width:max(var(--touch),var(--control));
+  height:max(var(--touch),var(--control));
+}
+.frame .deskHeader .pageTitle .deskSwitch select {margin:0}
+.deskHeader .deskSwitch:focus-within {outline:2px solid var(--border-focus);border-radius:8px}
+.frame .deskHeader .pageTitle:focus-within {outline:none}
+.frame .deskHeader > button:not(.pageBack),
+.frame .deskRecord, .frame .deskToggle, .frame .deskAction {
+  --target-margin:0;
+  --paint-size:var(--control);
+  background:var(--surface);
+  color:var(--brand-desk-action);
+  border-color:var(--brand-desk-icon-edge);
+  border-radius:9px;
+  gap:5px;
+  font-weight:650;
+  line-height:1.22;
+  max-width:100%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.frame .deskHeader > button:not(.pageBack):hover,
+.frame .deskRecord:hover, .frame .deskToggle:hover, .frame .deskAction:hover {background-color:var(--brand-desk-start)}
+.frame .deskRecord, .frame .deskToggle {
+  background-color:var(--brand-desk-record);
+  justify-content:flex-start;
+  text-align:start;
+}
+.frame .deskToggle {
+  background-color:var(--brand-desk-section);
+  width:100%;
+  gap:7px;
+  font-size:var(--section-size);
+}
+.frame .deskToggle small {margin-left:auto;color:var(--brand-desk-action);font-size:var(--detail-size)}
+.frame .deskToggle > svg:last-child:not(small + svg) {margin-left:auto}
+.deskToggle[aria-expanded=true] > svg:last-child {transform:rotate(180deg)}
+.deskCount {
+  padding:1px 6px;
+  border-radius:12px;
+  color:var(--brand-desk-heading);
+  background:var(--brand-desk-start);
+  font-variant-numeric:tabular-nums;
+}
+.deskSection, .deskSection h2 {min-width:0}
+.deskSection svg, .deskRecord svg, .deskAction svg, .deskHeader svg {flex:none}
+.frame .deskTabs.chips {
+  --target-margin:0;
+  --paint-size:var(--control);
+  display:flex;
+  align-items:center;
+  flex-flow:row nowrap;
+  gap:1px;
+  background:var(--brand-desk-strip);
+  min-width:0;
+  max-width:100%;
+  width:max-content;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  padding:0 2px;
+  margin:0;
+  border-radius:11px;
+  scrollbar-width:thin;
+}
+.frame .deskTabs.chips button {
+  padding-inline:12px;
+  white-space:nowrap;
+  color:var(--brand-desk-heading);
+  background-color:transparent;
+  border:none;
+  border-radius:9px;
+  flex:1 0 auto;
+  font-weight:600;
+  font-size:var(--body-size);
+}
+.frame .deskTabs.chips button:is([aria-pressed=true],[aria-current=page],[aria-selected=true]) {
+  background-color:var(--surface);
+  color:var(--brand-desk-action);
+  font-weight:750;
+  box-shadow:0 1px 3px var(--line);
+}
+.frame .deskTabs.chips button:focus-visible {outline-offset:-3px}
+@media(max-width:699px){
+  .frame .deskTabs.chips {width:100%}
+  .frame .deskTabs.chips button {padding-inline:4px;font-size:max(12px,var(--detail-size))}
+}
+@media(max-width:379px){
+  .frame .deskTabs.chips button {padding-inline:3px;font-size:var(--detail-size)}
+}
+@media(min-width:700px){
+  .deskHeader {padding-inline:7px}
+  .frame .heading.deskHeader {column-gap:8px}
+  .frame .deskHeader > .deskAction {padding-inline:15px}
+}
+@media(min-width:1024px) and (pointer:fine){
+  .frame .deskTabs.chips {padding-block:3px}
+}
+
+/* Keep the first records in view without reducing control or header heights. */
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame .content {
+    --section-gap: 6px;
+    padding-block-start: 4px;
+  }
+  .frame.comfortable .content {
+    --section-gap: 8px;
+    padding-block-start: 6px;
+  }
+}
+
+/* Closed native disclosures expose only their summary, including inside grids. */
+.frame .content details:not([open]) > :not(summary) {
+  display: none;
+}
+@media (min-width: 768px) {
+  .frame .content .treeTable .treeRow > td {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame.comfortable .content .columns:has(> .worklist) {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .frame.comfortable .content .worklist .workRow > span + span {
+    display: grid;
+    gap: 1px;
+    align-content: center;
+  }
+  .frame.comfortable .content .worklist .workRow {
+    padding-block: 1px;
+  }
+}
+
+@media (max-width: 767px) {
+  .frame .content:has(.projPage, .planPages, .plantOps, .hr, .rmcReconcile, .estPages) {
+    --section-gap: 4px;
+    padding-block-start: 3px;
+  }
+  .frame.comfortable .content:has(.projPage, .planPages, .plantOps, .hr, .rmcReconcile, .estPages) {
+    --section-gap: 6px;
+  }
+}
+
+/* Tree records use the same two-line layout and target as the work list. */
+@media (max-width: 767px) {
+  .frame .content .treeTable .workRow.treeLeaf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    gap: 2px 6px;
+    padding: 4px var(--panel-inset);
+  }
+  .frame .content .treeTable .workRow.treeLeaf > span:first-child {
+    display: contents;
+  }
+  .frame .content .treeTable .workRow.treeLeaf .muted {
+    grid-area: 2 / 1 / 3 / -1;
+    line-height: 1.3;
+  }
+  .frame .content .treeTable .workRow.treeLeaf > span + span {
+    grid-area: 1 / 2;
+    max-width: 8rem;
+  }
+  .frame .content .treeTable .workRow.treeLeaf .status {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .frame .content > :is(.finMaster, .calendarPage, .prBrowser):has(> .phoneAction:not(:empty)) {
+    max-height: calc(100dvh - var(--top-height) - var(--bottom) - var(--touch) - 32px);
+    overflow-y: auto;
+    scroll-padding-block: var(--section-gap);
+  }
+  .frame .content > :is(.finMaster, .calendarPage, .prBrowser) > .phoneAction:not(:empty) {
+    position: fixed;
+    bottom: var(--bottom);
+    inset-inline: 0;
+    z-index: 2;
+    margin: 0;
   }
 }

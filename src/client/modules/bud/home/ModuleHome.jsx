@@ -120,13 +120,14 @@ export function ModuleHome({ config, actor, scope, go, route }) {
           const item = data.tiles.find((r) => r.key === key);
           return (
             item && (
-              <FigureTile label={t(labelKey)} value={value(key,item.value)} paise={key==="waiting"?null:item.value}
+              <FigureTile label={t(labelKey)} shortLabel={key === "gst" ? t("With GST") : null} value={value(key,item.value)} paise={key==="waiting"?null:item.value}
                 key={key}
                 onClick={() => go("/bud/budgets", "All", "", scope, { q: key })}
               >
                 {key === "margin" && data.pct != null && (
                   <small className={data.warning ? "below" : "above"}>
-                    {data.pct.toFixed(2)} % · {t(marginWord(data.warning))}
+                    <span>{data.pct.toFixed(2)} %</span>{" "}
+                    <span>{t(marginWord(data.warning))}</span>
                   </small>
                 )}
                 {item.compare && (

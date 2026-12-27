@@ -142,3 +142,138 @@
 .frame .raPages .kitSheet .raScope {
   width: 100%;
 }
+
+.frame .raRecordHeader .raReference {
+  display: inline-block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.frame .raRecordHeader .raRecordName {
+  flex: 1 0 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 8px 8px;
+  color: var(--brand-desk-heading);
+  font-size: var(--body-size);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* The rate reference is a record identifier, with its own density scale. */
+.frame .raPages .raRecordHeader .pageTitle h1 {
+  font-size: var(--title-size);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.frame .raRecordHeader .deskGlyph {
+  --desk-icon-size: calc(var(--title-size) + 13px);
+  border-radius: 8px;
+}
+.frame .raRecordHeader .deskGlyph > svg:not(.deskReturn) {
+  width: var(--title-size);
+  height: var(--title-size);
+}
+.frame .raRecordHeader .deskGlyph > .deskReturn {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 767px) {
+  /* Keep the calculator actions in the reading flow after the totals.
+     An overlaid bar obscures the long form and the cost lines beneath it. */
+  .frame .raPages .priceColumns ~ .phoneAction:not(:empty) {
+    position: static;
+    pointer-events: auto;
+  }
+}
+
+/* One left edge for the disclosure labels and a separate column for amounts. */
+.frame .raPages .raBuilderHeading:has(> b[hidden]:only-child) {
+  display: none;
+}
+.frame .raPages .raRecordActions {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+}
+.frame .raPages :is(.raFacts, .priceStart, .priceColumns) summary {
+  justify-content: flex-start;
+  text-align: start;
+  font-size: var(--body-size);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.frame .raPages .raFacts > summary {
+  padding-inline: var(--section-gap);
+}
+.frame .raPages .priceColumns summary > b:last-child {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.frame .raPages :is(.raRecordActions button, .priceLine, .priceLine small, .raResources th, .raResources td) {
+  font-size: var(--body-size);
+  line-height: 1.4;
+}
+.frame .raPages .raResources :is(th, td) {
+  text-align: start;
+}
+.frame .raPages .raResources :is(.priceValue, thead th:nth-child(3), tfoot td) {
+  text-align: end;
+}
+@media (max-width: 767px) {
+  .frame .raPages .raRecordActions > button {
+    flex: 1 1 0;
+    min-width: max-content;
+  }
+  .frame .raPages .raResources :is(table, thead, tbody, tfoot, tr) {
+    display: revert;
+  }
+  .frame .raPages .raResources thead {
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+    overflow: visible;
+  }
+  .frame .raPages .raResources tbody :is(td, th) {
+    min-height: 0;
+    padding-block: var(--section-gap);
+    vertical-align: top;
+  }
+}
+.frame .raPages .raResources :is(.priceSource, thead th:nth-child(2)) {
+  width: auto;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.frame .raPages .raResources .raGroup {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+.frame .raPages .raResources .priceItem {
+  overflow-wrap: break-word;
+}
+
+.frame .raPages .priceColumns summary > b {
+  font-weight: 650;
+}
+.frame .raPages .priceColumns :is(.priceLine p, details > small) {
+  font-size: var(--body-size);
+  line-height: 1.4;
+}
+.frame .raPages .priceLine .estLine {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--section-gap);
+}
+.frame .raPages .priceLine .estLine > b:last-child {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

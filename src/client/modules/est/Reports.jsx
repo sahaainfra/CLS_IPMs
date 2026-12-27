@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { Toolbar } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { num, rupees } from "./common";
@@ -64,13 +65,13 @@ export function Comparison({ data, t }) {
 export function Delta({ rows, t, compare = null }) {
   const [filter, set] = useState("All");
   const choices = (
-    <div className="chips estTabs">
+    <DeskTabs className="estTabs">
       {["All", "Added", "Removed", "Changed"].map((f) => (
         <button key={f} aria-pressed={filter === f} onClick={() => set(f)}>
           {t(f)} · {rows.filter((r) => f === "All" || f === r.change).length}
         </button>
       ))}
-    </div>
+    </DeskTabs>
   );
   const selected = rows.filter((r) => filter === "All" || r.change === filter);
   return (

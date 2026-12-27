@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { Plus, Search } from "lucide-react";
 import {
   billFlag,
@@ -433,7 +434,7 @@ function Register({ actor, scope, go, hasPath, t, f }) {
           }
         />
       </form>
-      <nav className="billTabs" aria-label={t("Service bills")}>
+      <DeskTabs navigation className="billTabs" label={t("Service bills")}>
         {Object.entries(billTabs).map(([key, label]) => (
           <button
             key={key}
@@ -444,7 +445,7 @@ function Register({ actor, scope, go, hasPath, t, f }) {
             {data ? " · " + data.counts[key] : ""}
           </button>
         ))}
-      </nav>
+      </DeskTabs>
       {error ? (
         <ApiState error={error} t={t} />
       ) : !data ? (

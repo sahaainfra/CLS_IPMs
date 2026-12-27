@@ -323,3 +323,10 @@
   height: var(--section-size);
   min-height: 0;
 }
+
+@media (max-width: 767px) {
+  /* Mobile cards retain named column headers for assistive technology. */
+  .estPages .rateTable thead th[aria-label] > span {
+    display: none;
+  }
+}

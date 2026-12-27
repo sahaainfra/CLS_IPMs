@@ -1,3 +1,5 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { History as SectionHistory } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { receiptsPath } from "../../../shared/stores";
@@ -108,8 +110,7 @@ export default function QualityHold({ actor, go, scope }) {
         )}
       </ul>
       {data.history.length > 0 && (
-        <details className="panel padBox storesHistory">
-          <summary>{t("Changes")}</summary>
+        <DeskSection className="panel padBox storesHistory" title={t("Changes")} icon={SectionHistory} initial={false}>
           <ul className="procCards">
             {data.history.map((h) => (
               <li key={h.id}>
@@ -124,7 +125,7 @@ export default function QualityHold({ actor, go, scope }) {
               </li>
             ))}
           </ul>
-        </details>
+        </DeskSection>
       )}
       {asking && (
         <Ask

@@ -14,7 +14,6 @@ import { Chart, FigureTile } from "./HomeWidgets";
 import { allowed, filterRows } from "./workFilters";
 import { WorkList } from "./WorkList";
 import { DetailPanel } from "./DetailPanel";
-import { PhoneActionBar } from "./PhoneActionBar";
 import { projects } from "../../modules/ui/home/homeConfig";
 import "./workdesk.css";
 export function ModuleHome(props) {
@@ -143,7 +142,6 @@ function Dashboard({
         t={t}
         project={config.headerProject}
         primary={action}
-        phoneAction
         secondary={
           config.headerMenu?.props?.className === "chips"
             ? Children.toArray(config.headerMenu.props.children)
@@ -154,6 +152,7 @@ function Dashboard({
         {visibleTiles(config, access).map((tile) => (
           <FigureTile
             label={t(tile.labelKey)}
+            shortLabel={tile.shortKey && t(tile.shortKey)}
             paise={tile.paise}
             tone={tile.tone}
             icon={config.tileIcon?.(tile)}
@@ -307,7 +306,6 @@ function Dashboard({
           <Overview data={dashboard} {...{ config, route }} />
         </Suspense>
       )}
-      <PhoneActionBar t={t}>{action}</PhoneActionBar>
     </>
   );
 }

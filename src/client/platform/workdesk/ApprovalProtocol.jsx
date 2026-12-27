@@ -1,3 +1,4 @@
+import { PageHeader } from "./PageHeader";
 import { say as word } from "../../../shared/words/say.js";
 import { approvalText } from "../../../shared/i18n/locales/te/approvals.js";
 import { fullDate } from "../../../shared/longDate";
@@ -59,6 +60,7 @@ export function useWorkflow(path) {
   };
 }
 export function ApprovalProtocol({
+  standalone = false,
   docType,
   docId,
   language = "en",
@@ -197,24 +199,40 @@ export function ApprovalProtocol({
       )}
     </>
   );
+  const phoneCommands = (
+    <PhoneActionBar note={typeof summary === "function" ? p.card && summary(p.card) : summary}
+      t={(key) => word(language, key)}>
+      {buttons}
+    </PhoneActionBar>
+  );
   return (
     <section className="protocol" aria-busy={busy}>
       <div className="panel padBox">
-        <header className="heading">
-          <div>
-            <small>
-              {t(p.status)}
-              {p.instanceId && " · " + t("cycle") + " " + p.cycle}
-            </small>
-            <h1>{p.docNo}</h1>
-          </div>
-          <div className="wfButtons">{buttons}</div>
-        </header>
+        {standalone ? (
+          <PageHeader
+            title={p.docNo}
+            t={(key) => word(language, key)}
+            status={t(p.status) + (p.instanceId ? " · " + t("cycle") + " " + p.cycle : "")}
+            detail={<div className="wfButtons">{buttons}</div>}
+          />
+        ) : (
+          <header className="heading">
+            <div>
+              <small>
+                {t(p.status)}
+                {p.instanceId && " · " + t("cycle") + " " + p.cycle}
+              </small>
+              <h2>{p.docNo}</h2>
+            </div>
+            <div className="wfButtons">{buttons}</div>
+          </header>
+        )}
         {p.blocked && (
           <p className="wfBlocked" role="note">
             {say(p.blocked)}
           </p>
         )}
+        {!standalone && phoneCommands}
         {p.review?.signature && (
           <p className="wfSignature">
             {p.review.signature.ready ? (
@@ -396,7 +414,7 @@ export function ApprovalProtocol({
           </div>
         ))}
       </div>}
-      <PhoneActionBar note={typeof summary === "function" ? p.card && summary(p.card) : summary}>{buttons}</PhoneActionBar>
+      {standalone && phoneCommands}
       <dialog ref={dialog} aria-label={returnLabel || t("return")}>
         <form
           onSubmit={(e) => {

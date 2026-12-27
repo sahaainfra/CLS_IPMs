@@ -1,3 +1,4 @@
+import { buildClient } from "./build-client.js";
 import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
 import { createApp } from "../src/server/app.js";
 import express from "express";
@@ -26,8 +27,7 @@ export async function projectSession(page, user, otp = null) {
   return (await response.json()).data.projects;
 }
 
-// A Vite build can change NODE_ENV inside a reused Playwright worker.
-// Restore it so later tests load matching React and renderer builds.
+// Keep each server, database, upload root and clock independent.
 export async function projectServer(
   password,
   deliver = () => {},
@@ -35,25 +35,20 @@ export async function projectServer(
   clock = Date.now,
   { databasePath = ":memory:", ...settings } = {},
 ) {
-  const directory = mkdtempDisposableSync(join(tmpdir(), "cls-admin-"));
+  // Standalone fixture calls outside Playwright still build their own client.
+  const shared = process.env.TEST_WORKER_INDEX !== undefined && process.env.CLS_E2E_CLIENT;
+  let local;
   const files = mkdtempDisposableSync(join(tmpdir(), "cls-file-test-"));
   const db = openDatabase(databasePath);
   let server;
   function close() {
     server?.close();
     db.close();
-    directory.remove();
+    local?.remove();
     files.remove();
   }
   try {
-    const previous = process.env.NODE_ENV;
-    try {
-      const { build } = await import("vite");
-      await build({ logLevel: "error", build: { outDir: directory.path } });
-    } finally {
-      if (previous === undefined) delete process.env.NODE_ENV;
-      else process.env.NODE_ENV = previous;
-    }
+    if (!shared) local = await buildClient();
     migrateUp(db);
     seed(db, password,files.path);
     const app = createApp({
@@ -63,7 +58,7 @@ export async function projectServer(
       deliver,
     });
     server = express()
-      .use(express.static(directory.path))
+      .use(express.static(shared || local.path))
       .use(app)
       .listen(0, "127.0.0.1");
     await once(server, "listening");

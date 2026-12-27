@@ -15,17 +15,24 @@ import {
   X,
 } from "lucide-react";
 
+import { ModuleGlyph } from "./DeskParts";
+
 export function usePhone(width = 767) {
   const query = useMemo(
-    () => matchMedia("(max-width: " + width + "px)"),
+    () =>
+      typeof matchMedia === "undefined"
+        ? null
+        : matchMedia("(max-width: " + width + "px)"),
     [width],
   );
   return useSyncExternalStore(
     (notify) => {
+      if (!query) return;
       query.addEventListener("change", notify);
       return () => query.removeEventListener("change", notify);
     },
-    () => query.matches,
+    () => query?.matches ?? false,
+    () => false,
   );
 }
 
@@ -114,8 +121,14 @@ export function HeaderActions({ children, limit = 2, t = (s) => s }) {
 
 export function PageHeader({
   title,
+  glyph = null,
+  headingRef = null,
+  formTitle = false,
+  subtitle = null,
+  className = "",
+  detail = null,
   parent = "",
-  back,
+  back = null,
   switcher = null,
   status = null,
   project = null,
@@ -132,37 +145,59 @@ export function PageHeader({
     secondary,
     more,
   ]);
+  const Container = formTitle ? "div" : "header";
   const iconOnly =
     actions.length === 1 &&
     isValidElement(actions[0]) &&
     actions[0].type === "details";
   return (
-    <header className="heading pageHeader">
-      <button
-        type="button"
-        className="pageBack"
-        aria-label={parent || t("Back")}
-        onClick={back}
-      >
-        <ArrowLeft size={18} />
-      </button>
+    <Container
+      className={["heading pageHeader deskHeader", className]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {back ? (
+        <button
+          type="button"
+          className="pageBack"
+          title={t("Back")}
+          aria-label={parent || t("Back")}
+          onClick={back}
+        >
+          <span className="deskGlyph" aria-hidden="true">
+            {glyph || <ModuleGlyph />}
+            <ArrowLeft className="deskReturn" size={14} />
+          </span>
+        </button>
+      ) : (
+        <span className="deskGlyph" aria-hidden="true">
+          {glyph || <ModuleGlyph />}
+        </span>
+      )}
       {parent && <span className="nonphone muted">{parent}</span>}
       <div className="pageTitle">
-        <h1>{title}</h1>
+        <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
+          {title}
+        </h1>
+        {subtitle}
         {switcher && (
-          <>
-            <ChevronDown size={16} />
+          <span className="deskSwitch">
+            <ChevronDown size={16} aria-hidden="true" />
             {switcher}
-          </>
+          </span>
         )}
       </div>
       {status && <span className="status">{status}</span>}
       {project}
       {icon}
-      <HeaderActions limit={phone && !iconOnly ? 0 : 2} t={t}>
+      <HeaderActions
+        limit={phone && !iconOnly ? (primary && !phoneAction ? 1 : 0) : 2}
+        t={t}
+      >
         {actions}
       </HeaderActions>
-    </header>
+      {detail}
+    </Container>
   );
 }
 

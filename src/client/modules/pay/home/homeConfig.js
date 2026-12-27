@@ -52,6 +52,7 @@ export const homeConfig = {
   ].map(([key, labelKey], i) => ({
     key,
     labelKey,
+    shortKey: {payrollPaise: "Dec payroll", attendanceGaps: "Time gaps", missingAccounts: "No account", statutoryPaise: "PF, ESI · 15 Jan"}[String(key)],
     permission: "pay.payroll.view",
     to: "/pay/home",
     query: key,

@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {ProcurementOrders} from "../ctr/OrderList";
 import { useState } from "react";
 import {
@@ -76,7 +77,7 @@ function List({ route, go, scope, t }) {
         primary={start}
         phoneAction
       />
-      <div className="chips">
+      <DeskTabs>
         {Object.entries(tabs).map(([key, label]) => (
           <button
             key={key}
@@ -89,7 +90,7 @@ function List({ route, go, scope, t }) {
               data.rows.filter((r) => r.type === key).length}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {tab === "WORK" ? (
         <ProcurementOrders {...{go,scope,t}}/>
       ) : rows.length ? (
@@ -496,7 +497,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
         }}
       />
       {data.type !== "OPENING" && data.sent && (
-        <div className="chips">
+        <DeskTabs>
           {["Order", "Revisions"].map((label, i) => (
             <button
               key={label}
@@ -515,7 +516,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
               {t(label)}
             </button>
           ))}
-        </div>
+        </DeskTabs>
       )}
       {history && (
         <OrderRevisions

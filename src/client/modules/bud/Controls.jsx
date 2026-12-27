@@ -1,3 +1,6 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { History as SectionHistory } from "lucide-react";
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {useWords} from "../../platform/LanguagePicker.jsx";
 import { Protocol } from "./Approval";
 import { Ledger } from "./Ledger";
@@ -55,8 +58,7 @@ export function Controls({ page, rows, ctx }) {
                 <TryCheck ctx={ctx} project={project} />
               )}
               {pending && <Protocol d={pending} ctx={ctx} />}
-              <details>
-                <summary>{word("History")}</summary>
+              <DeskSection title={word("History")} icon={SectionHistory} initial={false}>
                 {docs.map((x) => (
                   <p key={x.id}>
                     {todayIST(x.updated)} · {x.reason} · {x.label} ·{" "}
@@ -64,7 +66,7 @@ export function Controls({ page, rows, ctx }) {
                     {x.details.po} {word("· WO")} {x.details.wo}
                   </p>
                 ))}
-              </details>
+              </DeskSection>
               <form
                 className="panel padBox fields"
                 onSubmit={(e) => {
@@ -170,14 +172,14 @@ export function Controls({ page, rows, ctx }) {
   if (page === "alloc")
     return (
       <>
-        <div className="chips">
+        <DeskTabs>
           <button aria-pressed={!runs} onClick={() => tab(false)}>
             {word("Rules")}
           </button>
           <button aria-pressed={runs} onClick={() => tab(true)}>
             {word("Runs")}
           </button>
-        </div>
+        </DeskTabs>
         {runs && !history.data?.rows.length && <p>{word("No runs yet")}</p>}
         {(runs ? history.data?.rows || [] : rows).map((d) => (
           <article className="panel padBox" key={d.id}>

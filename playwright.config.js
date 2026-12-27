@@ -11,6 +11,7 @@ const projects = ["mobile", "tablet", "desktop"].map((name, i) => ({
 }));
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/build-client.js",
   workers: 3,
   use: {
     launchOptions: {

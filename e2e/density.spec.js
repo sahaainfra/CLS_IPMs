@@ -1,4 +1,3 @@
-import { say } from "../src/shared/words/say.js";
 import { test, expect } from "@playwright/test";
 import { signIn } from "./frame-review";
 import { checkTargets } from "./target-size";
@@ -208,7 +207,7 @@ for (const [user, pages] of [
               wasComfortable,
             );
           if (page.viewportSize().width >= 1024)
-            await page.locator("[title=Account]").click();
+            await page.getByTitle(say(lang, "Account"), { exact: true }).click();
           else {
             await page.locator(".drawerToggle").click();
             await page
@@ -294,6 +293,7 @@ test("full work list keeps its first screen usable", async ({ page }) => {
 // These cases use the authenticated navigation and records. Language changes
 // apply only to the browser response and never write the demo accounts.
 import { layoutGroups, layoutMetric as metricB } from "./layout-pages";
+import { say } from "../src/shared/words/say.js";
 import { groupsC, addressC, metricC } from "./layout-c";
 import { groupsD, addressD, metricD, openD } from "./layout-d";
 const metricsBySuite = { "LAY-C": metricC, "LAY-D": metricD };
@@ -398,7 +398,7 @@ async function visitLayout(page, screen, lang, width, pending) {
         .locator(
           state === "capture"
             ? ".tools .capture"
-            : '.tools [aria-label="Notifications"]',
+            : `.tools [aria-label="${say(lang, "Notifications")}"]`,
         )
         .click();
     if (state !== "menu" || width < 1024)
@@ -456,10 +456,8 @@ for (const [i, group] of [...layoutGroups, ...groupsC, ...groupsD].entries()) {
           language = lang;
           if (!user) {
             await page.goto("/?auth-layout=" + lang + width);
-            await page.evaluate(
-              (value) => sessionStorage.setItem("cls:loginLang", value),
-              lang,
-            );
+            await page.locator(`main nav button[lang="${lang}"]`).click();
+            await expect(page.locator("html")).toHaveAttribute("lang", lang);
           }
           for (const screen of group) {
             await test.step(

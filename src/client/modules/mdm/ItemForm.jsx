@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Copy, Plus, Hash } from "lucide-react";
 import { api } from "../../platform/api/client";
@@ -280,9 +281,7 @@ export default function ItemForm({ data, actor, t, go, row }) {
   if (receipt)
     return (
       <article className="mdmBook panel padBox stack mdmReceipt">
-        <h1>
-          <Check size={20} /> {t("Submitted")}
-        </h1>
+        <PageHeader title={t("Submitted")} glyph={<Check size={20} />} />
         <p>
           {values.name} · {receipt.requestNo}
         </p>
@@ -362,17 +361,9 @@ export default function ItemForm({ data, actor, t, go, row }) {
         else send(false);
       }}
     >
-      <header className="heading pageHeader">
-        <div className="pageTitle">
-          <h1>{t("New item")}</h1>
-        </div>
-        <button
-          type="button"
-          onClick={() => go("/admin/items", "All", "", projectId)}
-        >
-          {t("Cancel")}
-        </button>
-      </header>
+      <PageHeader title={t("New item")} t={t}
+        primary={<button type="button" onClick={() => go("/admin/items", "All", "", projectId)}>{t("Cancel")}</button>}
+      />
       <div className="mdmProgress">
         <b>
           {part + 1} {t("of")} 4

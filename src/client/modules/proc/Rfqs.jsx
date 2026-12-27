@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { Fragment, useState } from "react";
 import {
   comparisonsPath,
@@ -60,7 +61,7 @@ function List({ route, go, scope, t }) {
         primary={start}
         phoneAction
       />
-      <div className="chips">
+      <DeskTabs>
         {data.workEnabled && (
           <button onClick={() => go("/ctr/work-rfqs", "All", "", scope, { q: "rfqs" })}>
             {t("Work")}
@@ -79,7 +80,7 @@ function List({ route, go, scope, t }) {
               : data.rows.length}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {rows.length ? (
         <TreeTable
           columns={[
@@ -402,7 +403,7 @@ function Rfq({ actor, route, go, scope, hasPath, t }) {
           </div>
         )}
       </dl>
-      <div className="chips">
+      <DeskTabs>
         {tabs.map((name) => (
           <button
             key={name}
@@ -413,7 +414,7 @@ function Rfq({ actor, route, go, scope, hasPath, t }) {
             {t(name)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {tab === "Lines" && <Lines {...{ data, go, hasPath, t }} />}
       {tab === "Vendors" && (
         <Asked {...{ data, t }} language={actor.language} />

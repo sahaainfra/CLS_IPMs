@@ -1,3 +1,4 @@
+import { DeskTabs } from "./workdesk/DeskParts";
 import {useLiveWords} from "./liveWords";
 import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { languageNames, say } from "../../shared/words/say.js";
@@ -101,7 +102,7 @@ export function LanguagePicker() {
       className="languagePicker"
     >
       <strong>{say(language, "Language")}</strong>
-      <div className="chips">
+      <DeskTabs>
         {Object.entries(languageNames).map(([code, name]) => (
           <button
             type="button"
@@ -114,7 +115,7 @@ export function LanguagePicker() {
             {name}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {failed && (
         <p role="alert">{say(language, "Language not saved. Try again.")}</p>
       )}

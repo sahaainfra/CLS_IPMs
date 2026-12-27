@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../../platform/workdesk/DeskParts";
 import { adminRows } from "./adminRows";
 import { StepBar } from "../../../platform/workdesk/StepBar";
 import { useState } from "react";
@@ -375,7 +376,7 @@ export default function AccountPage(props) {
       </div>
     );
   const navigation = tabs.length > 0 && (
-    <div className="chips">
+    <DeskTabs>
       {tabs.map((tab) => (
         <button
           key={tab}
@@ -387,7 +388,7 @@ export default function AccountPage(props) {
           {t(tab)}
         </button>
       ))}
-    </div>
+    </DeskTabs>
   );
   return (
     <div className="iamPage">

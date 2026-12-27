@@ -358,7 +358,13 @@
   flex-wrap: wrap;
   margin: 0;
 }
-.mdmBook .downloads button {
+.frame .mdmBook .downloads.chips {
+  flex-wrap: wrap;
+}
+.frame .mdmBook .downloads.chips button {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  padding-block: 0;
   min-width: max(var(--touch), var(--control));
   min-height: var(--control);
   display: flex;
@@ -452,7 +458,7 @@
   align-items: center;
   font-size: var(--body-size);
 }
-.frame .mdmBook .taxRow > span + span {
+.frame .content .mdmBook .taxGrid .taxRow > span + span {
   display: grid;
   justify-content: end;
   max-width: 100%;
@@ -497,4 +503,10 @@
   .mdmBook .registerFilter label :is(input, select) {
     flex: 1;
   }
+}
+
+/* Folded record history must not contribute text or controls to the next row. */
+.frame .content .mdmHistory:not([open]) > :not(summary),
+.frame .content .raPages details:not([open]) > :not(summary) {
+  display: none;
 }

@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { Toolbar, usePhone } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { Sheet } from "../../platform/workdesk/RecordFiles";
@@ -64,7 +65,7 @@ function Price({ items, row, t, reload, close }) {
           </b>
         ))}
         {items.length === 1 && (
-          <div className="chips">
+          <DeskTabs>
             {["ANALYSIS", "MANUAL", "RATE"].map((k) => (
               <button
                 key={k}
@@ -77,7 +78,7 @@ function Price({ items, row, t, reload, close }) {
                 {t(modes[k])}
               </button>
             ))}
-          </div>
+          </DeskTabs>
         )}
         {mode === "ANALYSIS" ? (
           <>
@@ -201,7 +202,7 @@ export function Grid({ navigation, row, t, go, route, reload }) {
             <h2>
               {t("Items")} · {rows.length}
             </h2>
-            <div className="chips">
+            <DeskTabs>
               {Object.entries(filters).map(([key, [label, test]]) => (
                 <button
                   key={key}
@@ -214,7 +215,7 @@ export function Grid({ navigation, row, t, go, route, reload }) {
                   {t(label)} ({rows.filter(test).length})
                 </button>
               ))}
-            </div>
+            </DeskTabs>
             <form
               className="estSearch"
               onSubmit={(e) => {

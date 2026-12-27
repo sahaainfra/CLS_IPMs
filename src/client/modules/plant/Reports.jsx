@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useState } from "react";
@@ -45,7 +46,7 @@ function PaperMatrix({ r, t, change }) {
           </div>
         ))}
       </div>
-      <div className="chips">
+      <DeskTabs>
         {["All papers", "Needs action", "Own", "Hired"].map((k) => (
           <button
             key={k}
@@ -64,7 +65,7 @@ function PaperMatrix({ r, t, change }) {
             {t(k)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {!!visible.length && (
         <div className="paperTable panel">
           <table>

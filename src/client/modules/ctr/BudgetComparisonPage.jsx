@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import {
   comparisonPath,
@@ -94,7 +95,7 @@ export default function BudgetComparisonPage({
         }
       />
       {error && <p role="alert">{t(error)}</p>}
-      <div className="subTabs subWays" role="group" aria-label={t("Add up")}>
+      <DeskTabs className="subTabs subWays" label={t("Add up")}>
         {comparisonWays.map(([key, label]) => (
           <button
             key={key}
@@ -117,7 +118,7 @@ export default function BudgetComparisonPage({
             {t("All subcontractors")}
           </button>
         )}
-      </div>
+      </DeskTabs>
       <BudgetComparisonTable
         rows={data.rows}
         totals={data.totals}

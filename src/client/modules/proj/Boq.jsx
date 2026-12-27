@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { ImportSource, MappingFix } from "./Wbs";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
@@ -271,13 +272,13 @@ function Reports({ r, data, t, lang }) {
         {r.projectId} · {r.reference} · {t(stateLabel(r.state))} ·{" "}
         {t("Mapped lines")} {summary.mapped} / {r.lines.length}
       </small>
-      <div className="chips">
+      <DeskTabs>
         {["WBS item", "Location"].map((k) => (
           <button key={k} aria-pressed={view === k} onClick={() => choose(k)}>
             {t(k)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {breakdown.map(([label, v]) => (
         <div className="compareLine" key={label}>
           <b>{label}</b>

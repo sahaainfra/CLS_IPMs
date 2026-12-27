@@ -50,6 +50,16 @@ test("usage counts match the budgets in force", async () => {
     "SOH-EST",
     "SUB-CIV",
   ]);
+  // BUD-0007 has two mapped subcontract lines in addition to the
+  // contingency and reserve, which have no cost classification.
+  const lakeview = defaults.projects.find((p) => p.project === "LVR-A");
+  assert.deepEqual(
+    [lakeview.lines, lakeview.onDefaults, lakeview.withoutClass],
+    [28, 24, 2],
+  );
+  assert.ok(inForce.some(([code, project, count]) =>
+    code === "LAB-CON" && project === "LVR-A" && count === 2
+  ));
   const nh = defaults.projects.find((p) => p.project === "NH44-B");
   assert.deepEqual(
     [nh.onDefaults, nh.waiting.onDefaults, nh.withoutClass],

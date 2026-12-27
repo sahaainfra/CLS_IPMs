@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { FilePage } from "../files/FilePage";
 import { prepareAttachment } from "../../platform/forms/capture";
@@ -65,7 +66,7 @@ export function RevisionPage({ actor, showFiles, project, language, go }) {
       />
       <div className="chips revTools">
         {data && (
-          <nav className="revTabs">
+          <DeskTabs navigation className="revTabs">
             <button aria-pressed={!compare} onClick={() => show(false)}>
               <History size={16} />
               {t("history")}
@@ -78,7 +79,7 @@ export function RevisionPage({ actor, showFiles, project, language, go }) {
               <ArrowRightLeft size={16} />
               {t("compare")}
             </button>
-          </nav>
+          </DeskTabs>
         )}
         {data?.some((r) => r.inForce && r.canRevise) && !pending && (
           <StartRevisionSheet

@@ -37,16 +37,11 @@ function Print({ d, ctx }) {
     });
     return budgetFile(data, ctx.actor, d.projectId, query);
   };
-  return (
-    <>
-      {d.rights["budget.print"] && (
-        <DownloadButtons report={() => report()} formats={["pdf"]} />
-      )}
-      {d.rights["budget.export"] && (
-        <DownloadButtons report={() => report()} formats={["xlsx"]} />
-      )}
-    </>
-  );
+  const formats = [
+    ...(d.rights["budget.print"] ? ["pdf"] : []),
+    ...(d.rights["budget.export"] ? ["xlsx"] : []),
+  ];
+  return formats.length ? <DownloadButtons report={report} formats={formats} /> : null;
 }
 function Register({ rows, ctx }) {
   const word = useWords();
@@ -116,10 +111,10 @@ function Register({ rows, ctx }) {
                 {word("Compare with previous version")}
               </button>
             )}
-            <Print d={d} ctx={ctx} />
           </>
         )}
       </div>
+      {d.margin && <Print d={d} ctx={ctx} />}
     </aside>
   );
   return (

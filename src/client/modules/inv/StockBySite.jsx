@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { itemsPath, placeKey, transfersPath } from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
@@ -75,7 +76,7 @@ export default function StockBySite({ actor, go, scope, hasPath }) {
             turn(1);
           }}
         />
-        <div className="chips">
+        <DeskTabs>
           {[{ code: "", name: "All" }, ...data.categories].map((c) => (
             <button
               key={c.code}
@@ -89,7 +90,7 @@ export default function StockBySite({ actor, go, scope, hasPath }) {
               {t(c.name)}
             </button>
           ))}
-        </div>
+        </DeskTabs>
       </div>
       {!data.rows.length ? (
         <p className="panel padBox">{t("No stock here")}</p>

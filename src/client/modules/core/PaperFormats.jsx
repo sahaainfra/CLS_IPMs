@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { api } from "../../platform/api/client";
@@ -292,7 +293,7 @@ export function PaperFormats({ settings, t: words, language }) {
       ) : (
         <>
           <h2>{t("Papers and formats")}</h2>
-          <div className="chips">
+          <DeskTabs>
             {Object.entries(modules).map(([code, m]) => (
               <button
                 key={code}
@@ -303,7 +304,7 @@ export function PaperFormats({ settings, t: words, language }) {
                 {t(m.label)}
               </button>
             ))}
-          </div>
+          </DeskTabs>
           <ul className="formatList">
             {data.formats
               .filter((f) => f.module === module)

@@ -7,13 +7,13 @@ const sample = {
  reply:"Checked. Please add the invoice photo too, then I will approve.",
  upload:"Uploading the invoice now.",
 };
+import { PageHeader } from "../workdesk/PageHeader";
 import { usePhotoQueue } from "../workdesk/RecordFiles";
 import { sendPhoto, sendScan } from "./media";
 import { Thread, useThread } from "./Thread";
 import { chatText } from "./labels";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
   MessageSquare,
   Mic,
   Send,
@@ -122,23 +122,16 @@ export function Chat({
   }
   return (
     <div className="conversation">
-      <header className="chatTitle heading pageHeader">
-        <button
-          className="pageBack"
-          aria-label={t("Back")}
-          onClick={() => go("/home")}
-        >
-          <ArrowLeft />
-        </button>
-        <span className="iconTile">
-          <MessageSquare />
-        </span>
-        <div className="pageTitle">
-          {actor ? (
+      <PageHeader
+        className="chatTitle"
+        t={t}
+        back={() => go("/home")}
+        glyph={<MessageSquare size={20} />}
+        title={actor
+          ? projectName + " · " + t("Project team")
+          : (project === "NH44-B" ? "NH-44" : "Lakeview") + " · " + t("Stores team")}
+        subtitle={actor ? (
             <>
-              <h2>
-                {projectName} · {t("Project team")}
-              </h2>
               {data?.covering?.map((r, i) => (
                 <small key={i}>
                   {r.name} ·{" "}
@@ -157,17 +150,11 @@ export function Chat({
               )}
             </>
           ) : (
-            <>
-              <h2>
-                {project === "NH44-B" ? "NH-44" : "Lakeview"} · {t("Stores team")}
-              </h2>
               <span className="muted">
                 {say(actor?.language,"{count} people · {names} and {more} more",{count:8,names:"Suresh K, Anitha R",more:6})}
               </span>
-            </>
           )}
-        </div>
-      </header>
+      />
       <div className="thread">
         {!actor && (
           <>

@@ -25,6 +25,12 @@ export const homeConfig = {
     ...m,
     key,
     labelKey: m.label,
+    shortKey: {
+      concrete: "Concrete",
+      waiting: "Waiting",
+      mixers: "Mixers out",
+      overLimit: "Over limit",
+    }[key],
     to: key==='waiting'?'/rmc/control':pathFor(key),
     query: key,
     permission: rmcView,

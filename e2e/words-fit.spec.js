@@ -150,16 +150,25 @@ test.describe("translated text measurements", () => {
                     }
               }
               await measure();
+              // Match both disclosure states so opening Scan does not shift the
+              // live locator indices for the remaining dialog triggers.
               for (const trigger of await page
                 .locator(
-                  ".content [aria-haspopup=dialog]:visible,.content .pageHeader button[aria-expanded=false]:visible",
+                  ".content [aria-haspopup=dialog]:visible,.content .pageHeader button[aria-expanded]:visible",
                 )
                 .all()) {
                 if (await page.locator("dialog[open]").count()) break;
+                const expanded = await trigger.getAttribute("aria-expanded");
+                if (expanded === "true" && !(await trigger.getAttribute("aria-haspopup"))) continue;
                 await trigger.click({ timeout: 3000 });
                 if (await page.locator("dialog[open]").count()) {
                   await measure();
                   await page.keyboard.press("Escape");
+                  await expect(page.locator("dialog[open]")).toHaveCount(0);
+                } else if (expanded === "false" && (await trigger.getAttribute("aria-expanded")) === "true") {
+                  await measure();
+                  await trigger.click({ timeout: 3000 });
+                  await expect(trigger).toHaveAttribute("aria-expanded", "false");
                 }
               }
             }

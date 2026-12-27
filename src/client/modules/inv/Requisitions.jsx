@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { reqChips, requisitionsPath } from "../../../shared/stores";
 import { cash } from "../../../shared/rupees";
@@ -63,7 +64,7 @@ function Register({ route, go, scope, t }) {
         primary={start}
         phoneAction
       />
-      <div className="chips">
+      <DeskTabs>
         {["", ...reqChips].map((key) => (
           <button
             key={key}
@@ -74,7 +75,7 @@ function Register({ route, go, scope, t }) {
             {t(key || "All")} {key ? (data.counts[key] ?? 0) : total}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {data.rows.length ? (
         <TreeTable
           columns={[

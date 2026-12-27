@@ -3,9 +3,11 @@ import { expect } from "@playwright/test";
 export async function checkTargets(targets, note = "Control size") {
   const issues = await targets.evaluateAll((nodes) => {
     const touch = matchMedia("(max-width: 1023px), (pointer: coarse)").matches;
-    const larger = document
-      .querySelector(".frame")
-      ?.classList.contains("comfortable");
+    // Sign-in and recovery use layout.css directly on the document root.
+    const frame = document.querySelector(".frame");
+    const larger = frame
+      ? frame.classList.contains("comfortable")
+      : document.documentElement.dataset.layout === "comfortable";
     const range = touch ? [0, larger ? 48 : 40] : larger ? [36, 42] : [28, 34];
     const modal = document.querySelector("dialog:modal");
     const restore = new Map();

@@ -464,6 +464,14 @@ body:has(dialog[open]) {
 }
 .scanBox input {
   max-width: 100%;
+  min-width: 0;
+}
+.scanBox form input {
+  flex: 1 1 0;
+}
+.scanBox form button {
+  flex: none;
+  white-space: nowrap;
 }
 .scanBox form,
 .projectCards {
@@ -499,6 +507,9 @@ body:has(dialog[open]) {
   .workspace,
   .compact .workspace {
     margin: 0;
+  }
+  .frame .tools .toolbarSearch {
+    display: flex;
   }
   .frame .drawerToggle {
     display: flex;
@@ -1198,4 +1209,54 @@ body:has(dialog[open]) {
   .frame.comfortable .content .homeList .workRow {
     padding-block: 0;
   }
+}
+
+/* A workspace starts immediately below its toolbar. Keep a clear scroll port
+   above fixed navigation and any secondary phone actions. */
+.frame .content:has(> .deskHeader:first-child, > :first-child > .deskHeader:first-child) {
+  padding-top:0;
+}
+.frame .content :is(.deskHeader,.deskSection,.deskTabs) {
+  --target-margin:0;
+}
+.frame .content .deskHeader .pageBack { margin:0; box-shadow:none }
+.frame .content .deskTabs.chips button:not([aria-pressed=true]) {box-shadow:none}
+.frame .content :is(.deskHeader,.deskSection,.deskTabs) :focus-visible {
+  outline:2px solid var(--border-focus);
+  outline-offset:-2px;
+}
+@media(max-width:767px) {
+  .frame .content :focus {scroll-margin-block:var(--top-height) calc(var(--bottom) + var(--main-action) + 12px)}
+  .frame .bottom button {min-height:44px;min-width:44px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .frame .deskTabs {scroll-behavior:auto}
+}
+
+.frame .drawer .languagePicker {
+  margin-bottom: var(--section-gap);
+}
+.frame dialog > .notificationRow {
+  min-height: var(--list-height);
+  height: auto;
+  text-align: start;
+  padding: var(--section-gap);
+}
+.frame .notificationRow > span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 390px) {
+  .frame dialog .pickers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.frame .content > .stats.homeStats {
+  margin-block: 2px;
+}
+.frame .content > .stats.homeStats > button:has(.muted) {
+  padding-inline: 4px;
+  row-gap: 2px;
 }

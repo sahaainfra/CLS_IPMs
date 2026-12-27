@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { Plus } from "lucide-react";
 import {
   PageHeader,
@@ -202,13 +203,22 @@ function List({ data, scope, t, go, route, rateTools }) {
   );
 }
 function Record({ data, t, go, actor, rateTools }) {
+  const phone = usePhone();
+  const [expanded, setExpanded] = useState(false);
   const r = data.record;
   if (!r) return <p>{t("No matching records")}</p>;
   const row = display(r, t);
   return (
     <>
       <PageHeader
-        title={row.title}
+        className="raRecordHeader"
+        title={
+          <>
+            <span className="raReference">{r.code} · {t("v")}{r.version}</span>
+            {!phone && <> · {r.title}</>}
+          </>
+        }
+        detail={phone && <div className="raRecordName">{r.title}</div>}
         t={t}
         back={() => go(analysisPath)}
         icon={<Status row={row} />}
@@ -217,59 +227,74 @@ function Record({ data, t, go, actor, rateTools }) {
       {r.newerVersionReleased && <b>{t("Newer version released")}</b>}
       {r.outOfDate && !r.newerVersionReleased && <b>{t("Out of date")}</b>}
 
-      <details>
+      <details className="raFacts" onToggle={(e) => setExpanded(e.currentTarget.open)}>
         <summary>
           {r.workItem} · {r.basis} · {r.project}
         </summary>
-        <StepBar steps={steps.map(t)} current={row.step} />
-        <Facts
-          pairs={[
-            [t("Work item"), r.workItem],
-            [t("Basis"), t("Per") + " " + r.basis],
-            [t("Scope"), t(r.scope)],
-            [t("Project"), r.project],
-            [t("Region"), r.region],
-            [t("Effective date"), fmtDate(r.effectiveDate)],
-          ]}
-        />
-        <section className="panel padBox">
-          <Breakdown row={r} t={t} />
-        </section>
+        {expanded && (
+          <>
+            <StepBar steps={steps.map(t)} current={row.step} />
+            <Facts
+              pairs={[
+                [t("Work item"), r.workItem],
+                [t("Basis"), t("Per") + " " + r.basis],
+                [t("Scope"), t(r.scope)],
+                [t("Project"), r.project],
+                [t("Region"), r.region],
+                [t("Effective date"), fmtDate(r.effectiveDate)],
+              ]}
+            />
+            <section className="panel padBox">
+              <Breakdown row={r} t={t} />
+            </section>
+          </>
+        )}
       </details>
-      {r.approval && (
-        <button
-          onClick={() =>
-            go("/work/approvals", "All", r.id, r.project, {
-              q: r.protocol || "EST_ANALYSIS",
-            })
-          }
-        >
-          {t("Open approval")}
-        </button>
+      {(r.approval || r.directPaise != null) && (
+        <div className="raRecordActions">
+          {r.approval && (
+            <button
+              onClick={() =>
+                go("/work/approvals", "All", r.id, r.project, {
+                  q: r.protocol || "EST_ANALYSIS",
+                })
+              }
+            >
+              {t("Open approval")}
+            </button>
+          )}
+          {r.directPaise != null && (
+            <button onClick={() => window.print()}>{t("Print")}</button>
+          )}
+        </div>
       )}
       {r.directPaise != null && (
         <Builder key={r.id} actor={actor} record={r} go={go} />
       )}
-      <h2>{t("Resources")}</h2>
       <div className="panel priceTable rateTable raResources">
         <table data-no-cards="" aria-label={t("Resources")}>
           <thead>
             <tr>
               <th>{t("Resources")}</th>
               <th>{t("Quantity")}</th>
-              <th>{t("Cost")}</th>
+              {r.directPaise != null && <th>{t("Cost")}</th>}
             </tr>
           </thead>
           <tbody>
             {r.resources.map((l, i) => (
               <tr key={i}>
-                <th className="priceItem">{l.label}</th>
+                <th className="priceItem">
+                  {l.label}
+                  <span className="raGroup">{t(l.group)}</span>
+                </th>
                 <td className="priceSource">
-                  {t(l.group)} · {num(l.quantityMilli / 1000)} {l.unit}
+                  {num(l.quantityMilli / 1000)} {l.unit}
                 </td>
-                <td className="priceValue">
-                  {l.amountPaise != null && rupees(l.amountPaise)}
-                </td>
+                {r.directPaise != null && (
+                  <td className="priceValue">
+                    {l.amountPaise != null && rupees(l.amountPaise)}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -278,7 +303,7 @@ function Record({ data, t, go, actor, rateTools }) {
               <th colSpan={2}>
                 {t("Resources")} · {r.resources.length}
               </th>
-              <td>{r.directPaise != null && rupees(r.directPaise)}</td>
+              {r.directPaise != null && <td>{rupees(r.directPaise)}</td>}
             </tr>
           </tfoot>
         </table>
@@ -344,7 +369,7 @@ export default function RatePages(props) {
   const active = route.path === recordPath ? analysisPath : route.path;
   const tabs = rateTabs.filter(([path]) => hasPath(path));
   const bar = tabs.length > 1 && (
-    <nav className="raTabs chips" aria-label={t("Rate tools")}>
+    <DeskTabs navigation className="raTabs" label={t("Rate tools")}>
       {tabs.map(([path, label]) => (
         <button
           key={path}
@@ -354,7 +379,7 @@ export default function RatePages(props) {
           {t(label)}
         </button>
       ))}
-    </nav>
+    </DeskTabs>
   );
   const compactTools =
     usePhone() && [libraryPath, analysisPath, recordPath].includes(route.path);

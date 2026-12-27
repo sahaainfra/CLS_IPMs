@@ -125,7 +125,7 @@
 }
 
 /* Charts */
-.budCharts svg {
+.budCharts svg[role="img"] {
   display: block;
   width: 100%;
   max-height: 230px;
@@ -429,7 +429,7 @@
 @media (min-width: 1024px) and (not (pointer: coarse)) {
   /* Keep ten complete rows visible, including the intervening WBS groups. */
   .frame.comfortable .budDesk:has(> .treeTable) {
-    row-gap: calc(var(--section-gap) / 3);
+    row-gap: calc(var(--section-gap) / 4);
   }
   .frame.comfortable .budDesk > .treeTable {
     max-height: calc(100dvh - var(--top-height) - var(--header-height) - var(--figure-height) - var(--control) - 2 * var(--section-gap));
@@ -455,5 +455,17 @@
   .frame.comfortable .budDesk .treeTable tbody tr:has(th[scope="rowgroup"]),
   .frame.comfortable .budDesk .treeTable th[scope="rowgroup"] {
     height: var(--small-control);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .frame .content .budPage .deskSection + .downloads {
+    margin-block-start: max(12px, var(--section-gap));
+  }
+}
+
+@media (max-width: 420px) {
+  .budHome .stats small > span {
+    display: inline-block;
   }
 }

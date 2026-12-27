@@ -27,6 +27,7 @@ export const homeConfig = {
   tiles: Object.entries(filters).map(([key, [page, labelKey]]) => ({
     key,
     labelKey,
+    shortKey: { requests: "Requests", duplicates: "Duplicates" }[String(key)],
     to: pageFor(page).path,
     query: key,
     permission: pageFor(page).permission,

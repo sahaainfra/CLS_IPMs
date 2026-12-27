@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {
   PageHeader,
   Toolbar,
@@ -125,7 +126,7 @@ export function Master({ props, t, asset, pending, create }) {
           filterSheet
           filters={
             <>
-              <div className="chips">
+              <DeskTabs>
                 {["All", "Own", "Hired", "Papers due"].map((k) => (
                   <button
                     key={k}
@@ -138,7 +139,7 @@ export function Master({ props, t, asset, pending, create }) {
                     {t(k)}
                   </button>
                 ))}
-              </div>
+              </DeskTabs>
 
               <div className="typeStrip">
                 {Object.entries(machineTypes).map(([machineType, name]) => (
@@ -504,7 +505,7 @@ function NewMachine({ actor, t, data, list }) {
                     {t(label)}
                     {!required ? " · " + t("If applicable") : ""}
                   </b>
-                  <div className="chips">
+                  <DeskTabs>
                     <button
                       type="button"
                       aria-pressed={Object.hasOwn(papers, k)}
@@ -523,7 +524,7 @@ function NewMachine({ actor, t, data, list }) {
                     >
                       {t("Later")}
                     </button>
-                  </div>
+                  </DeskTabs>
                 </div>
                 {Object.hasOwn(papers, k) && (
                   <div className="plantFields fields">

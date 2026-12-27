@@ -1,3 +1,6 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { Calculator as SectionCalculator, CalendarDays as SectionCalendarDays } from "lucide-react";
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {useWords} from "../../platform/LanguagePicker.jsx";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -139,7 +142,7 @@ function Phase({ data, d, ctx }) {
               });
             }}
           >
-            <div className="chips">
+            <DeskTabs>
               {Object.entries(profiles).map(([k, v]) => (
                 <button
                   key={k}
@@ -165,7 +168,7 @@ function Phase({ data, d, ctx }) {
                   {v}
                 </button>
               ))}
-            </div>
+            </DeskTabs>
             <label>
               {word("From")}
               <input
@@ -189,8 +192,7 @@ function Phase({ data, d, ctx }) {
             <button className="primary">{word("Phase all lines")}</button>
           </form>
           {months.length > 0 && (
-            <details>
-              <summary>{word("Phase one line")}</summary>
+            <DeskSection title={word("Phase one line")} icon={SectionCalendarDays} initial={false}>
               <select
                 aria-label={word("Budget line")}
                 value={line}
@@ -240,7 +242,7 @@ function Phase({ data, d, ctx }) {
                   <button>{word("Save monthly amounts")}</button>
                 </form>
               )}
-            </details>
+            </DeskSection>
           )}
         </>
       )}
@@ -440,7 +442,7 @@ export function Cash({ d, ctx, tab }) {
           </form>
         </details>
       )}
-      <div className="chips">
+      <DeskTabs>
         {Object.entries({
           gst: "With GST",
           delay: "Client pays 30 days later",
@@ -455,7 +457,7 @@ export function Cash({ d, ctx, tab }) {
             {v}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       <label>
         {word("Payment lag")}
         <select
@@ -505,14 +507,13 @@ export function Cash({ d, ctx, tab }) {
           ...(options.gst ? { "GST paid": r.gstPaid, "GST TDS": r.tds } : {}),
         }}
       />
-      <details>
-        <summary>{word("Monthly cost lines")}</summary>
+      <DeskSection title={word("Monthly cost lines")} icon={SectionCalculator} initial={false}>
         {r.items.map((l, j) => (
           <p key={j}>
             {l.name} · {money(l.amount)}
           </p>
         ))}
-      </details>
+      </DeskSection>
       <DownloadButtons
         report={report}
         formats={[

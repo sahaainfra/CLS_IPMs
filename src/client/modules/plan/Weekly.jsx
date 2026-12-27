@@ -1,3 +1,5 @@
+import { WorkRow } from "../../platform/workdesk/WorkList";
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { usePlanText } from "./text";
 import { Report } from "../updates/Dashboard";
 import { useState, useEffect } from "react";
@@ -75,21 +77,18 @@ export function Board({ g, t, run, go, Constraints, actor }) {
                 {day(w)} · {items.length}
               </h3>
               {items.map((r) => (
-                <button
+                <WorkRow
                   key={r.id}
                   className="planTask"
                   onClick={() => view(r.id)}
-                >
-                  <span>
-                    <small>
-                      {r.code} · {r.crew}
-                    </small>
-                    <strong>{r.title}</strong>
-                  </span>
-                  <b className={r.ready ? "goodPlan" : "gateWord"}>
-                    {t(r.label)}
-                  </b>
-                </button>
+                  row={{
+                    title: r.title,
+                    meta: [r.code, r.crew].join(" · "),
+                    status: r.ready ? "goodPlan" : "gateWord",
+                    label: t(r.label),
+                    offset: null,
+                  }}
+                />
               ))}
             </section>
           );
@@ -327,7 +326,7 @@ function Record({ g, actor, row, retry, t, history, children }) {
                     />
                   </label>
                 )}
-                <div className="chips">
+                <DeskTabs>
                   {g.reasons.map((r) => (
                     <button
                       aria-pressed={reason === r}
@@ -337,7 +336,7 @@ function Record({ g, actor, row, retry, t, history, children }) {
                       {t(r)}
                     </button>
                   ))}
-                </div>
+                </DeskTabs>
               </>
             )}
           </>

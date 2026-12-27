@@ -742,3 +742,11 @@
 .protocol .staffCard h2 {
   font-size: var(--section-size);
 }
+
+.employeeReview details:not([open]) > :not(summary) {
+  display: none;
+}
+
+.frame .content .balanceRecord:not([open]) > .facts {
+  display: none;
+}

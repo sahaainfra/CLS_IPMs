@@ -53,7 +53,7 @@
   "Employee Pay Assignments & Revisions": {"en": "Employee Pay Assignments & Revisions", "te": "ఉద్యోగి జీతం కేటాయింపులు, మార్పులు", "hi": "कर्मचारी की तनख़्वाह तय करना और बदलना", "state": "new"},
   "Employer ESI": {"en": "Employer ESI", "te": "కంపెనీ ESI", "hi": "कंपनी का ESI", "state": "new"},
   "Employer PF": {"en": "Employer PF", "te": "కంపెనీ PF", "hi": "कंपनी का PF", "state": "new"},
-  "FY to date": {"en": "FY to date", "te": "ఈ ఫైనాన్స్ ఏడాదిలో ఇప్పటివరకు", "hi": "इस वित्त वर्ष में अब तक", "state": "new"},
+  "FY to date": {"en": "FY to date", "te": "ఈ ఫైనాన్స్ ఏడాదిలో ఇప్పటివరకు", "hi": "इस वित्त वर्ष में अब तक", "te_short": "FY ఇప్పటిదాకా", "hi_short": "FY अब तक", "state": "new"},
   "Filed on": {"en": "Filed on", "te": "దాఖలు తేదీ", "hi": "फ़ाइल करने की तारीख़", "state": "new"},
   "Filing receipt": {"en": "Filing receipt", "te": "దాఖలు రసీదు", "hi": "फ़ाइलिंग की रसीद", "state": "new"},
   "Fixed amount": {"en": "Fixed amount", "te": "నిర్దిష్ట మొత్తం", "hi": "तय रकम", "state": "new"},

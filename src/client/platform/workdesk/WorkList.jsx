@@ -1,3 +1,4 @@
+import { DeskTabs } from "./DeskParts";
 import { useWords } from "../LanguagePicker";
 import { useState } from "react";
 import { Toolbar } from "./PageHeader";
@@ -18,10 +19,14 @@ export function WorkRow({
   expanded = undefined,
   onClick,
   onKeyDown = undefined,
+  record = false,
+  className = "",
 }) {
   return (
     <button
-      className="workRow"
+      type="button"
+      className={["workRow", record && "treeLeaf", className].filter(Boolean).join(" ")}
+      aria-pressed={record ? selected : undefined}
       aria-current={selected}
       aria-expanded={expanded}
       onClick={onClick}
@@ -36,7 +41,7 @@ export function WorkRow({
       </span>
       <span>
         <Status row={row} />
-        {(row.date || expanded === undefined) && (
+        {(row.date || (expanded === undefined && !record && row.offset !== null)) && (
           <span className="muted">
             {row.date || due(row.offset)}
             {row.date && row.owner && " · " + row.owner}
@@ -91,7 +96,7 @@ export function WorkList({
       )
     : counts(matches);
   const tabs = (
-    <div className="chips">
+    <DeskTabs label={t("Work list")}>
       {[
         "core",
         "iam",
@@ -113,7 +118,7 @@ export function WorkList({
           {t(key)} {total[key]?.toLocaleString("en-IN")}
         </button>
       ))}
-    </div>
+    </DeskTabs>
   );
   function move(e) {
     if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;

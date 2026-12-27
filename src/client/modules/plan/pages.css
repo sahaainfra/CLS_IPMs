@@ -767,3 +767,27 @@ dialog.planHome {
   padding-block: 0;
   line-height: 1.2;
 }
+
+@media (min-width: 1024px) and (pointer: fine) {
+  .planPages .ganttRow {
+    padding-block: 1px;
+    line-height: 1.18;
+  }
+  .planPages .ganttText > small {
+    font-size: var(--detail-size);
+  }
+}
+
+@media (max-width: 767px) {
+  .planPages .planHead:has(> .downloads) {
+    flex-wrap: wrap;
+  }
+  .planPages .planHead:has(> .downloads) > h2 {
+    flex: 1 0 min(100%, 12rem);
+  }
+  .frame .content .planHome button.planTask.workRow > span:first-child {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

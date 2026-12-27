@@ -163,13 +163,13 @@ form > button:not(.link) {
 /* Keep the existing credential hit areas and paint the kit control inside them. */
 article { --auth-target: 48px; }
 .credentials :is(.primary,.control) {--auth-target:52px;}
-.control, button, a, .digits span, .pin {
+.control, button, a, .digits span, .digits input, .pin {
   --paint:var(--control);
   min-height:var(--auth-target);
   position:relative;
 }
 button.primary {--paint:var(--main-action);}
-button:not(.link), a, .control, .digits span, .pin {
+main article :is(button, a, .link, .primary, .eye), .control, .control input, .digits span, .digits input, .pin {
   border:0;
   border-block:calc((var(--auth-target) - var(--paint)) / 2) solid transparent;
   padding-block:0;
@@ -203,6 +203,7 @@ nav strong {
   width: 100%;
 }
 nav button {
+  min-width: max(var(--touch), var(--control));
   border-radius: 28px;
   padding-inline:var(--panel-inset);
 }
@@ -212,7 +213,7 @@ nav button {
 .codes {
   background-color: var(--brand-primary-tint);
   color: var(--text-link);
-  border-color: currentColor;
+  border-inline-color: currentColor;
 }
 footer {
   font-size: 0.775rem;

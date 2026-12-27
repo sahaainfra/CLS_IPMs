@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -98,7 +99,7 @@ export function ScheduleEditor({
   };
   return (
     <div className="stack commercial">
-      <div className="chips">
+      <DeskTabs>
         {parts.map((part, i) => (
           <button key={i} aria-pressed={i === index} onClick={() => choose(i)}>
             {part.name || t("Part") + " " + (i + 1)}
@@ -130,7 +131,7 @@ export function ScheduleEditor({
             {t("Remove part")}
           </button>
         )}
-      </div>
+      </DeskTabs>
       <div className="projFields">
         <Input label="Part" value={p.name} set={(name) => update({ name })} />
         <Input
@@ -646,7 +647,7 @@ export default function Billing({ actor, p, t }) {
             )}
           </small>
         )}
-        <div className="chips">
+        <DeskTabs>
           {filters.map((k) => (
             <button
               key={k}
@@ -656,7 +657,7 @@ export default function Billing({ actor, p, t }) {
               {t(k)}
             </button>
           ))}
-        </div>
+        </DeskTabs>
         <details>
           <summary>
             {t("To check")} ·{" "}

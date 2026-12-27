@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import {
   approvalsPath,
@@ -61,7 +62,7 @@ export function GatePasses({ go, scope, t }) {
       />
       <Tabs at="passes" {...{ go, scope, t }} />
       <div className="storesBar">
-        <div className="chips">
+        <DeskTabs>
           {["To come back", "All"].map((label) => {
             const key = label !== "All";
             return (
@@ -78,7 +79,7 @@ export function GatePasses({ go, scope, t }) {
               </button>
             );
           })}
-        </div>
+        </DeskTabs>
       </div>
       {data.rows.length ? (
         <TreeTable
@@ -379,7 +380,7 @@ export function NewPass({ route, go, scope, t }) {
           )
         }
       />
-      <div className="storesTabs" role="group" aria-label={t("Kind")}>
+      <DeskTabs className="storesTabs" label={t("Kind")}>
         {[
           ["RETURNABLE", "Comes back"],
           ["NOT_RETURNABLE", "Does not come back"],
@@ -393,7 +394,7 @@ export function NewPass({ route, go, scope, t }) {
             {t(label)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       <form
         id="pass"
         className="procForm"

@@ -88,6 +88,40 @@ everySize("Estimates rate pages", async (page, w) => {
   }
   await expect(view.locator(".raResources tbody tr")).toHaveCount(6);
   await expect(view).toContainText("RCC slab and beam");
+  const header = view.locator(".raRecordHeader");
+  await expect(header.locator(".raReference")).toHaveText("RA-0231 · v1");
+  await expect(header).toContainText("RCC M30 slabs and beams");
+  if (w < 768) {
+    const name = header.locator(".raRecordName");
+    await expect(name).toBeVisible();
+    const title = await header.locator("h1").boundingBox();
+    expect((await name.boundingBox()).y).toBeGreaterThanOrEqual(title.y + title.height);
+    const back = await header.locator(".pageBack").boundingBox();
+    expect(Math.min(back.width, back.height)).toBeGreaterThanOrEqual(44);
+    const icon = await header.locator(".deskGlyph > svg:not(.deskReturn)").boundingBox();
+    expect(icon.width).toBeLessThanOrEqual(20);
+  }
+  const actions = view.locator(".raRecordActions");
+  const approval = actions.getByRole("button", { name: "Open approval" });
+  const print = actions.getByRole("button", { name: "Print" });
+  await expect(approval).toBeVisible();
+  await expect(print).toBeVisible();
+  const approveBox = await approval.boundingBox();
+  const printBox = await print.boundingBox();
+  expect(Math.abs(approveBox.y - printBox.y)).toBeLessThan(1);
+  expect(approveBox.x + approveBox.width).toBeLessThanOrEqual(printBox.x);
+  if (w < 768)
+    expect(Math.abs(approveBox.width - printBox.width)).toBeLessThan(1);
+  const quantity = view.locator(".raResources thead th").nth(1);
+  const firstQty = view.locator(".raResources tbody .priceSource").first();
+  const col = await quantity.boundingBox();
+  const cell = await firstQty.boundingBox();
+  expect(Math.abs(col.x + col.width - cell.x - cell.width)).toBeLessThan(1);
+  const facts = view.locator(":scope > details").first();
+  await facts.locator("summary").click();
+  await expect(facts.getByText("Direct cost", { exact: true })).toBeVisible();
+  await facts.locator("summary").click();
+  await expect(facts.getByText("Direct cost", { exact: true })).toBeHidden();
   await review("analysis");
   await press("Impact");
   await view.getByLabel("Resource").selectOption({ label: "LVR-A · MASON" });

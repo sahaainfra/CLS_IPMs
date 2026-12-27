@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import {
   transferChips,
@@ -40,7 +41,7 @@ export default function Transfers(props) {
 }
 // Incoming, Outgoing and Gate passes stand beside each other.
 export const Tabs = ({ at, go, scope, t }) => (
-  <div className="storesTabs" role="group" aria-label={t("Show")}>
+  <DeskTabs className="storesTabs" label={t("Show")}>
     {Object.entries(transferTabs).map(([key, label]) => (
       <button
         key={key}
@@ -51,7 +52,7 @@ export const Tabs = ({ at, go, scope, t }) => (
         {t(label)}
       </button>
     ))}
-  </div>
+  </DeskTabs>
 );
 export const transferTone = (label) =>
   ({
@@ -116,7 +117,7 @@ function Register({ access, route, go, scope, t }) {
             turn({ chip, page: 1 });
           }}
         />
-        <div className="chips">
+        <DeskTabs>
           {["", ...transferChips].map((key) => (
             <button
               key={key}
@@ -129,7 +130,7 @@ function Register({ access, route, go, scope, t }) {
               {t(key || "All")} {key ? (data.counts[key] ?? 0) : total}
             </button>
           ))}
-        </div>
+        </DeskTabs>
       </div>
       {data.rows.length ? (
         <TreeTable

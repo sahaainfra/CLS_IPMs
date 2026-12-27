@@ -1,3 +1,4 @@
+import { WorkRow } from "./WorkList";
 import { Fragment, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { usePhone } from "./PageHeader";
@@ -71,22 +72,29 @@ export function TreeTable({
                         aria-selected={row.id === selected}
                       >
                         <th scope="row" colSpan={phone ? columns.length : 1}>
-                          <button
-                            type="button"
-                            aria-pressed={row.id === selected}
-                            className="treeLeaf"
-                            onClick={() => select(row.id)}
-                          >
-                            <span>
-                              <b>{row.title}</b>
-                              {phone && <small>{row.detail}</small>}
-                            </span>
-                            {phone && (
-                              <span className={"status " + (row.tone ?? "")}>
-                                {row.status}
-                              </span>
-                            )}
-                          </button>
+                          {phone ? (
+                            <WorkRow
+                              record
+                              row={{
+                                title: row.title,
+                                meta: row.detail,
+                                label: row.status,
+                                status: row.tone ?? "",
+                              }}
+                              selected={row.id === selected}
+                              expanded={row.id === selected}
+                              onClick={() => select(row.id)}
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              aria-pressed={row.id === selected}
+                              className="treeLeaf"
+                              onClick={() => select(row.id)}
+                            >
+                              <span><b>{row.title}</b></span>
+                            </button>
+                          )}
                         </th>
                         {!phone &&
                           row.cells.map((cell, i) => (
