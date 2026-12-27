@@ -318,3 +318,6 @@
     grid-area: 1 / 2 / span 2;
   }
 }
+.visitTable thead th {
+  overflow-wrap: normal;
+}
