@@ -10,6 +10,7 @@ for (const name of [
   "workorder.closed",
   "workorder.cancelled",
   "jms.checked",
+  "jms.reduced",
   "advance.approved",
   "retention.released",
   "debitnote.approved",

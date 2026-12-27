@@ -1,3 +1,4 @@
+import { reviewResolver,notifyReduction } from "./jmsReview.js";
 import {measurementFiles} from "./measurements.js";
 import {sendCode} from "./jmsSignature.js";
 import {changeResolver,owner} from "./amendments.js";
@@ -27,6 +28,7 @@ export const withCtr = (deps) => ({
   },
   revisionResolvers:{...deps.revisionResolvers,[changeType]:owner(deps)},
   workflowResolvers: {
+    CTR_JMS:reviewResolver(deps),
     [changeType]:changeResolver(deps),
     ...deps.workflowResolvers,
     [workOrderType]: orderResolver(deps,workOrderType),
@@ -76,7 +78,7 @@ export const ctr = {
         if(path.endsWith("/print")) return answer(deps,req).then(p=>sendPaper(res,p));
         if (
           [
-            "/ctr/budget-comparison",
+            "/ctr/budget-comparison","/ctr/measurement-abstract",
             "/ctr/subcontractors/:id/dashboard",
           ].includes(path) &&
           req.query.format
@@ -94,6 +96,7 @@ export const ctr = {
           status: created,
           body: { data: answer(deps, req, req.get("Idempotency-Key")) },
         }));
+        if(path==="/ctr/measurements/:id/check")return notifyReduction(deps,req,body.data).then(()=>res.status(status).json(body));
         if(body.data?.wrongCode)return res.status(422).json({error:{code:"INVALID_CODE",message:"Check the code"}});
         return res.status(status).json(body);
       });

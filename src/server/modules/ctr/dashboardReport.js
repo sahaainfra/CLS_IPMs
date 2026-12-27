@@ -1,3 +1,4 @@
+import { reportKey, sheet as abstractSheet } from "./jmsPool.js";
 import { createHash } from "node:crypto";
 import { dashboardReportKey } from "../../../shared/subcontractReports.js";
 import { check } from "../eng/validators.js";
@@ -59,7 +60,7 @@ function sheet(deps, actor, { projectId, subcontractorId }) {
   };
 }
 ownReport("ctr", (deps, actor, key, q) =>
-  key === dashboardReportKey
+  key===reportKey?abstractSheet(deps,actor,q):key === dashboardReportKey
     ? sheet(deps, actor, q)
     : comparisonReport(deps, actor, q),
 );

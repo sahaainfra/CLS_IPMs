@@ -38,7 +38,13 @@ export const measurementFiles = (d) => (a, id) => {
     projectId,
     canView: true,
     canAttach:
-      editable(m) && m.created_by === a.userId && can(a, create, { projectId }),
+      (editable(m) &&
+        m.created_by === a.userId &&
+        can(a, create, { projectId })) ||
+      (m.state === "CHECKED" &&
+        a.roles.some(
+          (r) => r.code === "PM" && (!r.projectId || r.projectId === projectId),
+        )),
     canRemove: false,
     attachmentKinds: ["PHOTO", "SCHEDULE"],
   };
@@ -113,7 +119,7 @@ export function register(d, a, q, booksOnly = false) {
   if (booksOnly) return { project, projects, books, allowed };
   const rows = read(
     g,
-    `SELECT m.id,m.reference,m.book_no,m.book_page,m.page_end,m.location,m.measured_from,m.measured_to,m.amount_paise,m.state,o.reference order_no,p.name FROM ctr_measurements m JOIN ctr_work_orders o ON o.id=m.work_order_id JOIN ctr_subcontractors f ON f.id=o.subcontractor_id JOIN mdm_catalog p ON p.id=f.partner_id WHERE m.company_id=? AND m.project_id=? AND m.deleted_at IS NULL AND (?='' OR o.id=? OR o.reference=?) AND (?='' OR m.state=?) AND m.measured_to>=? AND m.measured_from<=? ORDER BY m.created_at DESC,m.reference DESC`,
+    `SELECT m.id,m.reference,m.book_no,m.book_page,m.page_end,m.location,m.measured_from,m.measured_to,coalesce((SELECT sum(CASE WHEN l.correction_of IS NULL THEN l.amount_paise ELSE -l.amount_paise END) FROM ctr_measurement_lines l WHERE l.measurement_id=m.id AND l.deleted_at IS NULL),m.amount_paise) amount_paise,m.state,o.reference order_no,p.name FROM ctr_measurements m JOIN ctr_work_orders o ON o.id=m.work_order_id JOIN ctr_subcontractors f ON f.id=o.subcontractor_id JOIN mdm_catalog p ON p.id=f.partner_id WHERE m.company_id=? AND m.project_id=? AND m.deleted_at IS NULL AND (?='' OR o.id=? OR o.reference=?) AND (?='' OR m.state=?) AND m.measured_to>=? AND m.measured_from<=? ORDER BY m.created_at DESC,m.reference DESC`,
     q.workOrderId || "",
     q.workOrderId || "",
     q.workOrderId || "",
@@ -133,6 +139,11 @@ export function register(d, a, q, booksOnly = false) {
           revision: o.revision,
           name: party(g, o.subcontractor_id).name,
           items: items(g, o),
+          corrections: read(
+            g,
+            "SELECT l.id,l.work_order_item_id,l.activity_id,m.reference FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id WHERE l.company_id=? AND l.project_id=? AND m.work_order_id=? AND l.correction_of IS NULL AND l.part_bp=10000 AND l.quantity_milli>0 AND m.state IN ('APPROVED','BILLED') AND m.deleted_at IS NULL AND l.deleted_at IS NULL",
+            o.id,
+          ),
           balances: read(
             g,
             `SELECT l.id,l.work_order_item_id,l.quantity_milli,l.part_bp,m.reference FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id WHERE l.company_id=? AND l.project_id=? AND m.work_order_id=? AND l.part_bp<10000 AND l.balance_of IS NULL AND m.state IN ('CHECKED','APPROVED','BILLED') AND l.deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM ctr_measurement_lines x WHERE x.balance_of=l.id AND x.deleted_at IS NULL)`,
@@ -362,6 +373,7 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
       drawing_revision: b.drawingRevision,
       diary_day: b.diaryDay || null,
       state: "DRAFT",
+      review_json: null,
       sign_check: null,
       sent_at: null,
     },
@@ -454,7 +466,44 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
     }
     let qty = days.length ? days.reduce((n, r) => n + r.quantity_milli, 0) : 0,
       amount;
-    if (input.balanceOf) {
+    if (input.correctionOf) {
+      const first = s.find("ctr_measurement_lines", input.correctionOf);
+      const source = first && s.find("ctr_measurements", first.measurement_id);
+      check(
+        first &&
+          first.work_order_item_id === i.id &&
+          first.activity_id === input.activityId &&
+          !first.correction_of &&
+          first.part_bp === 10000 &&
+          ["APPROVED", "BILLED"].includes(source?.state) &&
+          valid(input.reason) &&
+          !days.length &&
+          !input.balanceOf &&
+          bp === 10000,
+        422,
+        "Check correction and reason",
+      );
+      qty = measure(i, input.rows, setting(g, "ctr.jms.bar_weights"));
+      const corrected = s.one(
+        "SELECT coalesce(sum(quantity_milli),0) n FROM ctr_measurement_lines WHERE correction_of=? AND deleted_at IS NULL",
+        first.id,
+      ).n;
+      check(
+        qty + corrected <= first.quantity_milli,
+        422,
+        "Check correction and reason",
+      );
+      line.location = first.location;
+      line.rate_paise = first.rate_paise;
+      amount = price(
+        { ...i, rate_paise: first.rate_paise },
+        qty,
+        0,
+        bp,
+        10000,
+        0,
+      ).amount;
+    } else if (input.balanceOf) {
       const first = s.find("ctr_measurement_lines", input.balanceOf);
       check(
         first &&
@@ -498,6 +547,7 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
       quantity_milli: qty,
       amount_paise: amount,
       part_bp: bp,
+      correction_of: input.correctionOf || null,
       balance_of: input.balanceOf || null,
       claim_milli: claim,
       working: JSON.stringify({
@@ -570,6 +620,7 @@ export function fillDaily(g, key) {
         activityId: l.activity_id,
         claimMilli: l.claim_milli,
         partBp: l.part_bp,
+        correctionOf: l.correction_of,
         balanceOf: l.balance_of,
         ...JSON.parse(l.working),
       })),
@@ -604,6 +655,20 @@ export function preview(d, a, b) {
       previous -=
         linesOf(existing).find((l) => l.work_order_item_id === i.id)
           ?.quantity_milli || 0;
+    }
+    if (b.correctionOf) {
+      const original = g.s.find("ctr_measurement_lines", b.correctionOf);
+      check(
+        original?.work_order_item_id === i.id && original.quantity_milli >= qty,
+        422,
+        "Check correction and reason",
+      );
+      return {
+        qty: -qty,
+        previous,
+        total: previous - qty,
+        amount: -Math.round((original.rate_paise * qty) / 1000),
+      };
     }
     const bp = b.partBp ?? 10000;
     check(
