@@ -845,3 +845,9 @@ dialog.planHome {
     min-width: max-content;
   }
 }
+@media (max-width: 1023px) {
+  .frame .content .planPages .chips:has(+ .planRows),
+  .frame .content .planPages .planRows + .chips {
+    padding-block: 4px;
+  }
+}

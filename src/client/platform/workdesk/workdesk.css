@@ -826,3 +826,8 @@
     font-size: var(--detail-size);
   }
 }
+@media (max-width: 1023px) {
+  .frame .pageHeader .pageTitle:has(select) {
+    min-width: var(--touch);
+  }
+}
