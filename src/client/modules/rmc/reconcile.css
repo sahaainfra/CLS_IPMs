@@ -121,3 +121,23 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+@media (min-width: 768px) {
+  .frame .content .rmcReconcile .kitToolbar {
+    flex-wrap: wrap;
+  }
+  .frame .content .rmcReconcile .kitToolbar > .chips {
+    flex: 1 0 auto;
+    padding-inline: var(--section-gap);
+    min-width: max-content;
+    margin: 0;
+  }
+  .frame .content .rmcReconcile .kitToolbar > .chips button {
+    flex: none;
+    min-width: max-content;
+    white-space: nowrap;
+  }
+}
+.frame .content .rmcReconcile .downloads select {
+  width: auto;
+}
