@@ -184,3 +184,4 @@ Adds the commercial snapshot and issue and acceptance evidence to ctr_work_order
 - 20261227014200_jms_review adds measurement reviews, linked corrections, client certificates, NCR holds and bill checks.
 - 20261227042800_sub_bills stores the bill calculation, MSME date, carry, payments and debit note cost allocation. It registers the RA pages and indexes reservations.
 | 20261227060800_ctr_finance | ERP-071 | Received guarantees, defect periods per handover, links and checklists on advances and retention or security releases, and four Subcontracts pages. |
+| 20261227074500_ctr_material | ERP-072 · Material links, recovery claims, return requests, free issue terms, SMR evidence and navigation | Remove added fields and registers with the paired down migration. |

@@ -177,8 +177,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | ctr.retention.release | QS | Reserved |
 | ctr.debitnote.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP, QCE, HSEE | Reserved |
 | ctr.debitnote.create | SE, SK, PMSUP, QCE, HSEE | Reserved |
-| ctr.matrecon.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SK, SE | Reserved |
-| ctr.matrecon.create | SK, QS | Reserved |
+| ctr.matrecon.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SK, SE | Current |
+| ctr.matrecon.create | SK, QS | Current |
 | ctr.labour.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, HRMGR | Reserved |
 | ctr.closure.create | QS | Reserved |
 | ctr.statement.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN | Reserved |
