@@ -1,0 +1,71 @@
+.raPage {
+  font-variant-numeric: tabular-nums;
+}
+.raColumns,
+.raTotals {
+  display: grid;
+  align-items: start;
+  gap: var(--section-gap);
+}
+.raTotals {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  align-items: center;
+}
+.raTotals > div:last-child,
+.raNet {
+  background: var(--brand-primary-tint);
+  padding: var(--section-gap);
+  border-radius: var(--corner);
+}
+.raLine {
+  border-top: 1px solid var(--edge);
+  padding-top: var(--section-gap);
+}
+.raLine button {
+  color: var(--brand-primary-text);
+  max-width: 100%;
+  text-align: start;
+}
+.raPage input[type="file"] {
+  height: auto;
+  min-height: var(--touch);
+}
+.raPage .phoneAction {
+  margin-top: var(--section-gap);
+}
+.raPage .jmsDownload {
+  min-width: var(--touch);
+}
+@media (min-width: 1024px) {
+  .raColumns {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .raPage:has(> .phoneAction) {
+    max-height: calc(
+      100dvh - var(--top-height) - var(--bottom) - 2 * var(--page-inset)
+    );
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .raPage:has(> .phoneAction) .raScroll {
+    overflow-y: auto;
+    scroll-padding-block: var(--section-gap);
+  }
+  .frame .raPage .phoneAction:not(:empty) {
+    position: static;
+    flex-wrap: nowrap;
+    margin: 0;
+    padding: 0;
+  }
+  .raPage .phoneAction button {
+    flex: 1;
+    margin: 0;
+    width: auto;
+  }
+}
+
+.raPage .jmsCheck input {
+  width: max(var(--touch), var(--title-size));
+  height: max(var(--touch), var(--title-size));
+}

@@ -64,7 +64,7 @@ const kinds = {
   },
   BILL: {
     table: "ctr_bills",
-    path: "/bill/sub-bills",
+    path: "/ctr/sub-bills",
     title: "'Running account bill'",
     amount: "d.net_paise",
     day: "d.billed_on",
