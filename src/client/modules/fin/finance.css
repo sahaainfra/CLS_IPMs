@@ -648,3 +648,8 @@
     word-break: normal;
   }
 }
+@media (min-width: 1200px) {
+  .finWbs .finSplit {
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 40%);
+  }
+}
