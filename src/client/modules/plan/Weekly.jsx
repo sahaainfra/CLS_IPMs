@@ -77,7 +77,7 @@ export function Board({ g, t, run, go, Constraints, actor }) {
               {items.map((r) => (
                 <button
                   key={r.id}
-                  className="planTask"
+                  className="planTask workRow"
                   onClick={() => view(r.id)}
                 >
                   <span>

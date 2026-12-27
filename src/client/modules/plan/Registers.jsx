@@ -464,7 +464,7 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
           return (
             <article key={row.id}>
               <button
-                className="planTask"
+                className="planTask workRow"
                 aria-expanded={open === row.id}
                 onClick={() => pick(open === row.id ? "" : row.id)}
               >
