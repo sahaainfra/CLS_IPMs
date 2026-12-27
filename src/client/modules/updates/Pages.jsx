@@ -563,6 +563,7 @@ function Close({ data: d, t, send, route, scope }) {
                 <div className="tiles">
                   {items.map((r) => (
                     <button
+                      className="workRow"
                       key={r.id}
                       aria-pressed={r.id === current?.id}
                       onClick={() => {

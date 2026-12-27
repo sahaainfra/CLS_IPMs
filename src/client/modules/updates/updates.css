@@ -249,3 +249,19 @@
     padding: 0;
   }
 }
+@media (max-width: 767px) {
+  .updates .band > .updateCount {
+    flex-basis: max-content;
+    overflow-wrap: normal;
+  }
+  .updates .closeList .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .frame .updates .closeList .tiles button.workRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    white-space: normal;
+    gap: 2px;
+  }
+}
