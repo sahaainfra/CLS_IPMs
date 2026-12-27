@@ -150,7 +150,7 @@ function Dashboard({
             : config.headerMenu
         }
       />
-      <div className="stats">
+      <div className={route.path === "/mdm/home" ? "stats itemFigures" : "stats"}>
         {visibleTiles(config, access).map((tile) => (
           <FigureTile
             label={t(tile.labelKey)}

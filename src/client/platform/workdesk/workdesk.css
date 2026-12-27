@@ -802,3 +802,16 @@
     justify-content: center;
   }
 }
+.frame .sideDetail .steps li {
+  flex: none;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .frame:not(.comfortable) .content .stats.itemFigures {
+    grid-template-columns: repeat(3, auto);
+  }
+  .frame:not(.comfortable) .content .stats.itemFigures > button {
+    padding-inline: calc(var(--section-gap) / 2);
+    grid-template-columns: auto;
+  }
+}
