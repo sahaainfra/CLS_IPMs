@@ -462,3 +462,14 @@
     line-height: 1.3;
   }
 }
+
+@media (max-width: 479px) {
+  .frame .payGrid > .payLine > .downloads:has(> select:only-child) {
+    flex: 0 1 45%;
+    min-width: 0;
+  }
+  .frame .payGrid > .payLine > .downloads > select:only-child {
+    width: 100%;
+    min-width: 0;
+  }
+}

@@ -22,8 +22,8 @@ everySize("Personal home", async (page, w) => {
   await page.goto("/#/home");
   const tiles = page.locator(".homeStats");
   await expect(tiles.locator("strong")).toHaveText([
-    "4",
-    "1",
+    "5",
+    "2",
     "0",
     // The orders and receipts of the running month.
     /^₹\d/,
@@ -54,6 +54,7 @@ everySize("Personal home", async (page, w) => {
   } else await tiles.locator("button").nth(1).click();
   await expect(page.locator(".workRow")).toHaveCount(1);
   await expect(page.locator(".workRow")).toContainText("Cost alert");
+  await expect(page.getByRole("button", { name: /WO-0005 · NH44-B/ })).toBeVisible();
   await check("work");
   await page
     .locator(".worklist .chips")

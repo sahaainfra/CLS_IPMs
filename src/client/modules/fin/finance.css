@@ -652,3 +652,23 @@
     padding-block-start: 4px;
   }
 }
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .finSetup .worklist .deskTabs {
+    margin-block-end: var(--section-gap);
+  }
+}
+@media (max-width: 479px) {
+  .finReports li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .frame .content .finMaster .finReports .finOpen {
+    width: 100%;
+  }
+  .frame .content .finMaster .finReports .downloads {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+}

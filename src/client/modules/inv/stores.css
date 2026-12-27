@@ -960,3 +960,8 @@
     grid-column: auto;
   }
 }
+
+.frame .content .storesDay > select.storesPick {
+  margin-block-start: var(--section-gap);
+  min-height: max(var(--control), var(--touch));
+}
