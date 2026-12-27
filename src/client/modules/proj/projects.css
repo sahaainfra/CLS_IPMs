@@ -362,3 +362,22 @@
     row-gap: calc(var(--section-gap) / 2);
   }
 }
+.frame .content .meetingAction {
+  align-items: center;
+  white-space: normal;
+  height: auto;
+}
+.meetingAction time {
+  flex: none;
+  white-space: nowrap;
+  font-size: var(--detail-size);
+}
+@media (max-width: 480px) {
+  .frame .content .projGrid .projActions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .frame .content .projGrid .projActions > button {
+    width: 100%;
+  }
+}

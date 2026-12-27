@@ -334,3 +334,9 @@
 .frame .rmcOps .kitToolbar > .sheetToggle {
   flex: none;
 }
+@media (min-width: 1024px) {
+  .frame .content .rmcOps .worklist > .workRow > span + span:not(.status) {
+    display: grid;
+    gap: 1px;
+  }
+}

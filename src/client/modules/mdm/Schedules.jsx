@@ -303,7 +303,7 @@ export function Schedules(props) {
           {rows.map((b) => (
             <button
               key={b.id}
-              className="panel padBox stack"
+              className="panel padBox stack workRow"
               onClick={() => go(schedulePath, "All", b.id, b.project_id)}
             >
               <span className="heading">

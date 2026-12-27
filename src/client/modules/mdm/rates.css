@@ -142,3 +142,8 @@
 .frame .raPages .kitSheet .raScope {
   width: 100%;
 }
+.frame .content .raBooks .workRow > span + span {
+  max-width: 100%;
+  justify-items: start;
+  text-align: start;
+}
