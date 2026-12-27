@@ -45,7 +45,7 @@ import { usePreferences } from "../workdesk/usePreferences";
 import { ApiState, FieldError } from "../workdesk/ApiState";
 import { useModuleHome, workRow } from "../workdesk/useModuleHome";
 import { LanguagePicker } from "../LanguagePicker";
-import { say } from "../../../shared/words/say.js";
+import { languageNames, say } from "../../../shared/words/say.js";
 import { homeText } from "../../modules/ui/home/labels";
 import { CodeCard } from "../workdesk/CodeCard";
 import { numberingFeature } from "../../modules/core";
@@ -252,6 +252,17 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     : roles[role];
   const [picking,pickWord]=useState(false);
   const [wordNotice,showWord]=useState("");
+  useEffect(() => {
+    const prepareFonts = () => {
+      const font = getComputedStyle(document.body).fontFamily;
+      for (const label of [languageNames.te, languageNames.hi]) {
+        void document.fonts.load("16px " + font, label).catch(() => {});
+      }
+    };
+    if (navigator.onLine) prepareFonts();
+    window.addEventListener("online", prepareFonts);
+    return () => window.removeEventListener("online", prepareFonts);
+  }, []);
   useEffect(()=>{
     let timer;
     function changed(e){

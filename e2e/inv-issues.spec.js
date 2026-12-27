@@ -105,6 +105,7 @@ everySize(
     await p
       .getByLabel(/^Subcontractor/)
       .selectOption({ label: "Krishna Piling" });
+    await p.getByLabel(/^Work order/).selectOption({ label: "WOP-0002" });
     await p.getByLabel(/^Receiver(?! photo)/).fill("Sample Foreman");
     await p.getByLabel("Mobile for the code").fill("9000000000");
     await photoOf(page, "Handover photo").setInputFiles(picture);
@@ -113,6 +114,21 @@ everySize(
     await shot("issue-free");
     await press(page, "Post issue");
     await expect(p.locator(".pageHeader h1")).toHaveText(/^ISS-00/);
+    await expect(p.locator(".storesBand")).toContainText(
+      "The Project Manager approves.",
+    );
+    const issueUrl = page.url();
+    await projectSession(page, "venkat.s", () => codes.at(-1));
+    await page.goto(issueUrl);
+    await p.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(p.getByText("The Project Manager approves.")).toHaveCount(0);
+    await projectSession(page, "yadagiri.m");
+    await page.goto(issueUrl);
+    await press(page, "Hand over");
+    const handover = page.locator("dialog[open]");
+    await handover.getByLabel("Mobile for the code").fill("9000000000");
+    await handover.getByRole("button", { name: "Hand over" }).click();
+    await expect(handover).toHaveCount(0);
     await press(page, "Enter the code");
     const sheet = page.locator("dialog[open]");
     await sheet.getByLabel("Code of the receiver").fill("000000");
@@ -203,7 +219,9 @@ everySize(
     await expect(p.locator(".storesLines")).toContainText(note);
     await inTelugu(page);
     await page.reload();
-    await expect(p.locator(".storesLines")).toContainText(say("te", "Came back"));
+    await expect(p.locator(".storesLines")).toContainText(
+      say("te", "Came back"),
+    );
     await review(page, w, "", root);
     await shot("issue-te");
     await page.goto("/#/inv/returns?project=LVR-A");

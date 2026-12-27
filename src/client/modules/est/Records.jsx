@@ -94,6 +94,7 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
   return (
     <>
       <PageHeader
+        className="estimateRecordHeader"
         t={t}
         title={
           <>

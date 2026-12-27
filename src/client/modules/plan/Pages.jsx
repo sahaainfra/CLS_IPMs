@@ -442,24 +442,27 @@ function Activities({ g, go, path, run, actor, t }) {
         )}
         {print && shown.length > 0 && (
           <>
-            <Report
-              source={{
-                query: { scheduleId: g.scheduleId, version: g.version, search },
-                ...(g.state === "APPROVED"
-                  ? { docType: "PLAN_SCHEDULE", docId: g.scheduleId }
-                  : {}),
-              }}
-              reportKey="plan-programme"
-              title={"Programme · " + g.reference}
-              project={g.project}
-              at={day(g.dataDate)}
-              filters={search || "All activities"}
-              lang={actor.language}
-              rows={shown.map((r) => [
-                r.code + " · " + r.title,
-                range(r) + " · " + r.state,
-              ])}
-            />
+            <details className="programmeReport">
+              <summary>Excel · PDF</summary>
+              <Report
+                source={{
+                  query: { scheduleId: g.scheduleId, version: g.version, search },
+                  ...(g.state === "APPROVED"
+                    ? { docType: "PLAN_SCHEDULE", docId: g.scheduleId }
+                    : {}),
+                }}
+                reportKey="plan-programme"
+                title={"Programme · " + g.reference}
+                project={g.project}
+                at={day(g.dataDate)}
+                filters={search || "All activities"}
+                lang={actor.language}
+                rows={shown.map((r) => [
+                  r.code + " · " + r.title,
+                  range(r) + " · " + r.state,
+                ])}
+              />
+            </details>
             <small>
               {shown.length} {t("activities")}
             </small>

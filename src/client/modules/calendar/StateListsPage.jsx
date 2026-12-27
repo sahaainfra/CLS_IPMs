@@ -186,7 +186,7 @@ function Row({ row, edit, send, busy, open, toggle, canEdit, language, t }) {
         <span className="calDate">{shortDay(row.date, language)}</span>
         <span>
           <b>{nameOf(row, language)}</b>
-          <small>
+          <small className="calMetadata">
             {[
               language !== "en" && nameOf(row, language) !== row.en && row.en,
               t(kinds.find(([k]) => k === row.kind)[1]),
@@ -194,7 +194,7 @@ function Row({ row, edit, send, busy, open, toggle, canEdit, language, t }) {
               row.edited && t("Changed by hand"),
             ]
               .filter(Boolean)
-              .join(" · ")}
+              .map((field, index) => <span key={index}>{field}</span>)}
           </small>
         </span>
         <span className="status" data-warn={!!row.proposed}>

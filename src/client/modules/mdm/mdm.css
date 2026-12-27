@@ -510,3 +510,26 @@
 .frame .content .raPages details:not([open]) > :not(summary) {
   display: none;
 }
+
+.mdmBook .categoryTree,
+.mdmBook .categoryTree .mdmHistory[open] {
+  row-gap: 0;
+}
+.mdmBook .categoryTree .groupTitle,
+.mdmBook .categoryTree .groupTitle + .workRow {
+  margin-block: 0;
+  min-height: 44px;
+}
+@media (max-width: 479px) {
+  .mdmBook:has(.categoryTree),
+  .mdmBook .mdmList:has(.categoryTree) {
+    row-gap: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .frame .content .mdmBook .taxGrid .taxRow {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    padding-block: 1px;
+    line-height: 1.15;
+  }
+}

@@ -1077,3 +1077,14 @@
     margin: 0;
   }
 }
+
+/* Keep translated register titles within the phone title scale. */
+@media (max-width: 767px) {
+  .frame :is(.mdmBook, .estRecords, .calendarPage, .plantOps, .planPages) .deskHeader {
+    --desk-height: max(44px, var(--control));
+    --desk-type: var(--title-size);
+  }
+  .frame :is(.mdmBook, .estRecords, .calendarPage, .plantOps, .planPages) .deskHeader .pageTitle h1 {
+    padding-block: 1px;
+  }
+}

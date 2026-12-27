@@ -1,7 +1,13 @@
 // Pair two private ERP-073 capture roots. Missing data is a failure even if
 // both runs omitted the same test, and a visual review must match the exact PNG.
 import { createHash } from "node:crypto";
-import { readFileSync, existsSync, globSync, writeFileSync } from "node:fs";
+import {
+  realpathSync,
+  readFileSync,
+  existsSync,
+  globSync,
+  writeFileSync,
+} from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
@@ -16,7 +22,10 @@ const cases = new Map();
 const screens = ["inventory.json", "supplement.json", "journeys.json"].flatMap(
   (name) => JSON.parse(read(new URL(name, manifest))),
 );
+if (!screens.length) throw Error("Empty capture inventory");
 for (const screen of screens) {
+  if (!screen.id || !screen.path || !screen.module)
+    throw Error("Incomplete capture requirement");
   for (const lang of ["en", "te", "hi"]) {
     for (const [width, height] of [
       [360, 740],
@@ -108,8 +117,11 @@ export function inspect(root) {
         const png = readFileSync(source);
         if (
           hash(png) !== r.sha256 ||
-          png.length < 24 ||
-          png.readUInt32BE(0) !== 0x89504e47 ||
+          png.length < 57 ||
+          png.toString("hex", 0, 8) !== "89504e470d0a1a0a" ||
+          png.readUInt32BE(8) !== 13 ||
+          png.toString("ascii", 12, 16) !== "IHDR" ||
+          png.toString("hex", png.length - 12) !== "0000000049454e44ae426082" ||
           png.readUInt32BE(16) !== c.width ||
           png.readUInt32BE(20) !== c.height
         )
@@ -156,7 +168,8 @@ export function compare(before, after, review = {}) {
       !!b?.sha256 &&
       review[id]?.sha256 === b.sha256 &&
       review[id]?.result === "pass" &&
-      !!review[id]?.reviewer;
+      typeof review[id]?.reviewer === "string" &&
+      review[id].reviewer.trim().length > 0;
     counts[status] = (counts[status] || 0) + 1;
     rows.push({
       id,
@@ -172,7 +185,12 @@ export function compare(before, after, review = {}) {
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [base, candidate, output, review] = process.argv.slice(2);
-  if (!base || !candidate || !output || resolve(base) === resolve(candidate))
+  if (
+    !base ||
+    !candidate ||
+    !output ||
+    realpathSync(base) === realpathSync(candidate)
+  )
     throw Error(
       "Provide separate baseline and candidate roots and a new local report filename",
     );
@@ -194,7 +212,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     result.errors.push("Candidate repeats baseline");
   result.revisions = revisions;
   for (const dir of ["matrix", "billing-audit", "journeys2"]) {
-    if (!existsSync(resolve(base, dir, "exit")))
+    if (
+      !existsSync(resolve(base, dir, "exit")) ||
+      read(resolve(base, dir, "exit")) !== "0"
+    )
       result.errors.push("Baseline " + dir + " incomplete");
   }
   const expectedPaths = new Set(

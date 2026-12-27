@@ -791,3 +791,55 @@ dialog.planHome {
     overflow-wrap: anywhere;
   }
 }
+
+.programmeReport > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.programmeReport > summary::before {
+  content: "▸ ";
+}
+.programmeReport[open] {
+  flex-basis: 100%;
+}
+.programmeReport[open] > summary::before {
+  content: "▾ ";
+}
+.frame .content .planHome .planTask > span + span {
+  max-width: 100%;
+  min-width: 0;
+}
+.frame .content .planTask .status {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+}
+.frame .planPages .planRecords > .milestoneRow {
+  padding-block: 2px;
+  row-gap: 0;
+}
+@media (min-width: 1024px) {
+  .frame .planPages .planRows tbody :is(th,td) {
+    padding-block: 1px;
+    padding-inline: 4px;
+    line-height: 1.2;
+  }
+  .planRows td:nth-child(2) {
+    min-width: 18rem;
+  }
+}
+@media (max-width: 767px) {
+  .frame .content .planPages .planTools:has(.programmeReport) > input {
+    flex: 1 1 5rem;
+    min-width: 0;
+  }
+  .planPages .planTools:has(.programmeReport) > small {
+    flex-basis: 5rem;
+  }
+  .planPages .planRows tr {
+    padding-block: 1px;
+    line-height: 1.2;
+  }
+}

@@ -435,7 +435,7 @@
   .calFestival {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding-block: 4px 1px;
+    padding-block: 1px;
   }
 }
 
@@ -455,5 +455,29 @@
   .calendarPage .calDate {
     white-space: nowrap;
     font-size: var(--detail-size);
+  }
+}
+.frame .content .calendarPage .calRow > span {
+  max-width: 100%;
+  min-width: 0;
+  text-align: start;
+}
+.calRow .calMetadata {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.35em;
+}
+.calMetadata > span + span::before {
+  content: "· ";
+}
+@media (max-width: 479px) {
+  .frame .calendarPage:has(.calFestival) {
+    row-gap: 2px;
+  }
+  .calendarPage .calFacts {
+    margin-block: 0;
+  }
+  .calendarPage .calFestival .calWho {
+    line-height: 1.25;
   }
 }
