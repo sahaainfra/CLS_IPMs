@@ -187,3 +187,7 @@
   padding-inline: var(--panel-inset);
   color: var(--ink);
 }
+.payHome .steps li {
+  flex: none;
+  white-space: nowrap;
+}

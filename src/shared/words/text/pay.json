@@ -1,4 +1,8 @@
 {
+  "pay phone payrollPaise": {"en": "Dec pay", "te": "డిసెం. జీతాలు", "hi": "दिसंबर पेरोल", "state": "new"},
+  "pay phone attendanceGaps": {"en": "Missing logs", "te": "హాజరు లోటు", "hi": "हाज़िरी बाकी", "state": "new"},
+  "pay phone missingAccounts": {"en": "No bank a/c", "te": "ఖాతా లేదు", "hi": "खाता नहीं", "state": "new"},
+  "pay phone statutoryPaise": {"en": "PF/ESI 15 Jan", "te": "PF/ESI జన 15", "hi": "PF/ESI 15 जन॰", "state": "new"},
   "APPROVED IN FORCE": {"en": "APPROVED IN FORCE", "te": "అప్రూవ్ అయి అమలులో ఉంది", "hi": "मंज़ूर और लागू", "state": "new"},
   "Add bank details": {"en": "Add bank details", "te": "బ్యాంక్ వివరాలు చేర్చండి", "hi": "बैंक की जानकारी जोड़ें", "state": "new"},
   "All payslips": {"en": "All payslips", "te": "జీతపు స్లిప్పులు", "hi": "सभी सैलरी स्लिप", "state": "new"},
@@ -80,7 +84,7 @@
   "Net": {"en": "Net", "te": "నికర జీతం", "hi": "शुद्ध", "state": "new"},
   "New component": {"en": "New component", "te": "కొత్త భాగం", "hi": "नया हिस्सा", "state": "new"},
   "New record": {"en": "New record", "te": "కొత్త నమోదు", "hi": "नया रिकॉर्ड", "state": "new"},
-  "No account": {"en": "No account", "te": "ఖాతా లేదు", "hi": "खाता नहीं है", "state": "new"},
+  "No bank a/c": {"en": "No account", "te": "ఖాతా లేదు", "hi": "खाता नहीं है", "state": "new"},
   "No approved runs": {"en": "No approved runs", "te": "అప్రూవ్ అయిన రన్‌లు లేవు", "hi": "कोई मंज़ूर रन नहीं", "state": "new"},
   "No bank account, 6 workers": {"en": "No bank account, 6 workers", "te": "బ్యాంక్ ఖాతా లేని 6 మంది కార్మికులు", "hi": "बिना बैंक खाते के 6 मज़दूर", "state": "new"},
   "No prior approved pay": {"en": "No prior approved pay", "te": "ముందు అప్రూవ్ అయిన జీతం లేదు", "hi": "पहले मंज़ूर तनख़्वाह नहीं है", "state": "new"},

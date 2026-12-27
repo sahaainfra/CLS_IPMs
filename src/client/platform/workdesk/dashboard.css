@@ -88,3 +88,9 @@
     scrollbar-width: thin;
   }
 }
+@media (min-width: 1024px) {
+  .frame .content .setupHome .workRow > span + span:not(.status) {
+    display: grid;
+    gap: 1px;
+  }
+}

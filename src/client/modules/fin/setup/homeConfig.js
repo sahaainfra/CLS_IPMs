@@ -41,6 +41,7 @@ export const homeConfig = {
     key,
     labelKey,
     to,
+    phoneLabel: key === "waiting" ? "Pending" : undefined,
     chip: key === "waiting" ? "Waiting" : "All",
   })),
 };

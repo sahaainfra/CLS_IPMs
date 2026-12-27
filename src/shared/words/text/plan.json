@@ -1,4 +1,5 @@
 {
+  "plan phone Ready next 6 weeks": {"en": "Ready 6 wks", "te": "6 వారాలు సిద్ధం", "hi": "6 हफ़्ते तैयार", "state": "new"},
   "% complete": {"en": "% complete", "te": "% పూర్తి", "hi": "% पूरा", "state": "new"},
   "(predecessor optional)": {"en": "(predecessor optional)", "te": "(ముందు పని కావాలంటే)", "hi": "(पहले का काम चाहें तो भरें)", "state": "new"},
   "3 · Check": {"en": "3 · Check", "te": "3 · సరిచూడండి", "hi": "3 · जाँचें", "state": "new"},

@@ -52,6 +52,7 @@ export const homeConfig = {
   ].map(([key, labelKey], i) => ({
     key,
     labelKey,
+    phoneLabel: "pay phone " + key,
     permission: "pay.payroll.view",
     to: "/pay/home",
     query: key,

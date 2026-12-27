@@ -1,3 +1,4 @@
+import { say } from "../../../../shared/words/say.js";
 import { PlanText, planText, stateText, usePlanText } from "../text";
 import { Finance } from "../Baselines";
 import { PageHeader, usePhone } from "../../../platform/workdesk/PageHeader";
@@ -434,10 +435,12 @@ export function ModuleHome({ actor, scope, route, go, config, hasPath }) {
               {data.tiles.map((x, i) => (
                 <button
                   key={x.key}
+                  title={t(config.tiles[i])}
+                  aria-label={phone ? t(config.tiles[i]) + " " + t(value(x, phone)) + (x.word ? " " + t(x.word) + (x.days == null ? "" : " · " + t(Math.abs(x.days) + " days")) : "") : undefined}
                   hidden={!hasPath(x.link)}
                   onClick={() => open(x.link)}
                 >
-                  <span>{t(config.tiles[i])}</span>
+                  <span>{phone && config.tiles[i] === "Milestones at risk" ? t("At risk") : phone && config.tiles[i] === "Ready next 6 weeks" ? say(actor.language, "plan phone Ready next 6 weeks") : t(config.tiles[i])}</span>
                   <strong>{t(value(x, phone))}</strong>
                   {x.word && (
                     <small
@@ -477,6 +480,7 @@ export function ModuleHome({ actor, scope, route, go, config, hasPath }) {
                           .map((r) => (
                             <div className="planLine" key={r.id}>
                               <button
+                                className="workRow"
                                 aria-expanded={r.id === selected}
                                 onClick={() =>
                                   pick(r.id === selected ? "" : r.id)
