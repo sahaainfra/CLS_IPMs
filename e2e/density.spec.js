@@ -452,7 +452,7 @@ for (const [i, group] of [...layoutGroups, ...groupsC, ...groupsD].entries()) {
           width,
           height: { 360: 740, 390: 844, 768: 1024, 1280: 800 }[width],
         });
-        for (const lang of ["en", "te"]) {
+        for (const lang of ["en", "te", "hi"]) {
           language = lang;
           if (!user) {
             await page.goto("/?auth-layout=" + lang + width);

@@ -279,18 +279,13 @@
   .estPages .estimateRecordHeader.deskHeader {
     column-gap: 4px;
   }
-  .estPages .estimateRecordHeader .status {
-    max-width: 6em;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-@media (max-width: 479px) {
   .frame .estRecords:has(.estimateRecordHeader) {
     row-gap: 1px;
   }
   .frame .estRecords .estimateRecordHeader .status {
-    max-width: 5em;
+    max-width: 7em;
+    padding-inline: 4px;
     white-space: normal;
+    overflow-wrap: anywhere;
   }
 }

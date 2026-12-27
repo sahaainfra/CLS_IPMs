@@ -49,6 +49,11 @@ const users = [
   "naveen.k",
   "kiran.j",
   "ravi.s",
+  "ganesh.p",
+  "ravi.t",
+  "srinu.m",
+  "ramesh.p",
+  "mounika.s",
 ];
 test.describe("translated text measurements", () => {
   usePersonalServer(undefined, Date.now, (m) => messages.push(m));
@@ -103,7 +108,7 @@ test.describe("translated text measurements", () => {
               width: w,
               height: { 360: 740, 390: 844, 768: 1024, 1280: 800 }[w],
             });
-            for (const comfortable of w === 360 ? [false, true] : [false]) {
+            for (const comfortable of [false, true]) {
               await page
                 .locator(".frame")
                 .evaluate(
@@ -178,6 +183,11 @@ test.describe("translated text measurements", () => {
       if (prefix === "settings/words" && seen.size) break;
     }
     expect(seen.size).toBeGreaterThan(0);
+    if (!prefix) {
+      expect(seen).toContain("/ctr/work-orders/new");
+      expect(seen).toContain("/ctr/sub-bills/new");
+      expect(seen.size).toBeGreaterThanOrEqual(404);
+    }
     if (out)
       appendFileSync(
         out + "/results.jsonl",

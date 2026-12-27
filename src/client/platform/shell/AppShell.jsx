@@ -254,10 +254,12 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   const [wordNotice,showWord]=useState("");
   useEffect(() => {
     const prepareFonts = () => {
-      const font = getComputedStyle(document.body).fontFamily;
-      for (const label of [languageNames.te, languageNames.hi]) {
-        void document.fonts.load("16px " + font, label).catch(() => {});
-      }
+      // The drawer may first open without a connection. Warm its local subsets.
+      const samples = [
+        ['400 16px "Noto Sans Devanagari"', languageNames.hi],
+        ...[400, 600, 700].map(weight => [weight + ' 16px "Noto Sans Telugu"', languageNames.te]),
+      ];
+      void Promise.allSettled(samples.map(([font, label]) => document.fonts.load(font, label)));
     };
     if (navigator.onLine) prepareFonts();
     window.addEventListener("online", prepareFonts);

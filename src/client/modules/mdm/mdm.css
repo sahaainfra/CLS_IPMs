@@ -527,6 +527,18 @@
   }
 }
 @media (min-width: 1024px) {
+  .mdmBook .taxGrid > aside > .stack {
+    row-gap: calc(var(--section-gap) / 2);
+  }
+  .mdmBook .taxGrid .taxRow > span:first-child > b {
+    margin-inline-end: 0.4em;
+  }
+  .mdmBook .taxGrid .groupTitle {
+    padding-block: 4px;
+  }
+  .frame .content .mdmBook .taxGrid .workRow {
+    margin-block: 0;
+  }
   .frame .content .mdmBook .taxGrid .taxRow {
     grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
     padding-block: 1px;

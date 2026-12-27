@@ -821,13 +821,23 @@ dialog.planHome {
   row-gap: 0;
 }
 @media (min-width: 1024px) {
+  .planPages .planRows tbody th {
+    min-width: 8em;
+    white-space: nowrap;
+  }
+  .planPages .planRows tbody td:last-child {
+    min-width: 10em;
+    max-width: 16em;
+    white-space: normal;
+  }
   .frame .planPages .planRows tbody :is(th,td) {
     padding-block: 1px;
     padding-inline: 4px;
     line-height: 1.2;
   }
-  .planRows td:nth-child(2) {
-    min-width: 18rem;
+  .planPages .milestoneRow {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 16fr) minmax(0, 10fr) 8rem;
+    line-height: 1.2;
   }
 }
 @media (max-width: 767px) {

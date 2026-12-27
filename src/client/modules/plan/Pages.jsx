@@ -443,7 +443,7 @@ function Activities({ g, go, path, run, actor, t }) {
         {print && shown.length > 0 && (
           <>
             <details className="programmeReport">
-              <summary>Excel · PDF</summary>
+              <summary>{t("Excel")} · {t("PDF")}</summary>
               <Report
                 source={{
                   query: { scheduleId: g.scheduleId, version: g.version, search },
