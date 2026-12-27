@@ -418,3 +418,43 @@ test("parts, the machine's list and the paper that covers it", async () => {
   const waiting = await (await as("ramesh.p"))(root + "?waiting=CERTIFICATE");
   assert.ok(waiting.rows.every((r) => r.waiting.names.length));
 });
+
+test("the call queue resolves approvers in one batch per page", async () => {
+  const ids = [];
+  for (let i = 0; i < 2; i++) {
+    const { id } = await create(
+      "ganesh.p",
+      call({ estimatePaise: 2500000, payer: "WE" }),
+    );
+    await send("ganesh.p", id, "call/submit");
+    ids.push(id);
+  }
+  const viewer = actor("ramesh.p");
+  const papers = ids.map((docId) =>
+    flow().protocol(viewer, { docType: "PLANT_SERVICE_CALL", docId }),
+  );
+  assert.throws(
+    () => flow().waitingForPage(actor("srinu.m"), papers.map((p) => p.instanceId)),
+    (e) => e.status === 403,
+  );
+  const prepare = db.prepare;
+  let taskReads = 0;
+  db.prepare = function (sql) {
+    if (/\b(?:FROM|JOIN)\s+wf_tasks\b/i.test(sql)) taskReads++;
+    return prepare.call(this, sql);
+  };
+  try {
+    const { rows } = listVisits(deps, viewer, { projectId, waiting: "CALL" });
+    for (const id of ids) {
+      const row = rows.find((v) => v.id === id);
+      assert.equal(row.waiting.key, "CALL");
+      const expected = papers[ids.indexOf(id)].waitingWith;
+      assert.ok(row.waiting.names.includes(viewer.name));
+      assert.deepEqual(row.waiting.names, expected.names);
+      assert.equal(row.waiting.step, expected.step);
+    }
+    assert.equal(taskReads, 1);
+  } finally {
+    db.prepare = prepare;
+  }
+});

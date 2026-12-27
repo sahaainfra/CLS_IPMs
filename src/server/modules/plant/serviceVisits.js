@@ -766,6 +766,16 @@ export function visitResolvers(deps, decided = () => {}) {
         noApproverLeft: makerIsPm && makerIsSupervisor,
       };
     },
+    canViewPage(a, page) {
+      if (!enabled(deps, a)) return false;
+      const s = store(deps, a);
+      const visits = new Map(s.all(
+        "SELECT id,project_id FROM plant_service_visits WHERE company_id=? AND deleted_at IS NULL AND id IN (SELECT value FROM json_each(?))",
+        s.c, JSON.stringify(page.map((doc) => doc.doc_id)),
+      ).map((row) => [row.id, row.project_id]));
+      return page.every((doc) => visits.get(doc.doc_id) === doc.project_id &&
+        can(a, visitView, { projectId: doc.project_id }));
+    },
     canView(a, id, projectId) {
       return (
         enabled(deps, a) &&
@@ -839,7 +849,17 @@ function waitingKey(s, v, operators) {
   if (v.call_state === "SUBMITTED" && !v.arrived_at) return "CALL";
   return "RECORDER";
 }
-function waitingWith(deps, a, s, v, operators = new Map()) {
+function pageApprovers(deps, a, s, visits, operators) {
+  const ids = [];
+  for (const v of visits) {
+    if (!can(a, "workflow.protocol.view", { projectId: v.project_id })) continue;
+    const key = waitingKey(s, v, operators);
+    if (key === "CALL") ids.push(v.call_instance);
+    if (key === "CERTIFICATE") ids.push(v.certificate_instance);
+  }
+  return ids.length ? workflow(deps).waitingForPage(a, ids) : new Map();
+}
+function waitingWith(deps, a, s, v, operators = new Map(), pending = null) {
   const key = waitingKey(s, v, operators);
   if (!key) return null;
   if (key === "RECORDER")
@@ -850,10 +870,9 @@ function waitingWith(deps, a, s, v, operators = new Map()) {
       step: waitingFor[key],
       names: operatorStep(s, v, operators).names,
     };
-  const id = key === "CALL" ? v.call_instance : v.certificate_instance,
-    flow = workflow(deps);
+  const id = key === "CALL" ? v.call_instance : v.certificate_instance;
   const who = can(a, "workflow.protocol.view", { projectId: v.project_id })
-    ? flow.describe(a, id).waitingWith
+    ? pending ? pending.get(id) : workflow(deps).describe(a, id).waitingWith
     : null;
   return { key, step: who?.step ?? waitingFor[key], names: who?.names ?? [] };
 }
@@ -947,10 +966,12 @@ export function listVisits(deps, a, q) {
         y.number.localeCompare(x.number),
     );
   const first = (+page - 1) * +size;
+  const visible = rows.slice(first, first + +size);
+  const pending = pageApprovers(deps, a, s, visible, operators);
   return {
-    rows: rows.slice(first, first + +size).map((v) => ({
+    rows: visible.map((v) => ({
       ...summary(v, repeated(v)),
-      waiting: waitingWith(deps, a, s, v, operators),
+      waiting: waitingWith(deps, a, s, v, operators, pending),
     })),
     page: +page,
     size: +size,
@@ -984,10 +1005,11 @@ export function machineVisits(deps, a, id, projectId) {
   const operators = new Map();
   const history = visitsOf(s, "machine_id", id);
   const repeated = repeatFlags(history, cameAgainDays(s));
+  const pending = pageApprovers(deps, a, s, history, operators);
   return {
     rows: history.map((v) => ({
       ...summary(v, repeated(v)),
-      waiting: waitingWith(deps, a, s, v, operators),
+      waiting: waitingWith(deps, a, s, v, operators, pending),
     })),
     cover: coverOf(s, id, today(deps)),
     canRecord: can(a, visitRecord, { projectId: m.project_id }),
