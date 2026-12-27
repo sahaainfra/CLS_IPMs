@@ -1710,3 +1710,33 @@ test("HR route declarations have registered permissions and unique paths", async
     seen.add(key);
   }
 });
+
+test("HR case and expense pages select only the requested rows across authorized projects", async (t) => {
+  const hr = await login("suresh.k");
+  const pd = await login("mahesh.r");
+  const prepare = t.mock.method(db, "prepare");
+  for (const path of ["expenses/policies", "expenses/approvals", "expenses/analysis", "grievances"]) {
+    const get = path === "expenses/approvals" ? pd : hr;
+    const url = "hr/" + path;
+    const all = await get(url + "?size=100");
+    assert.ok(all.total > 1, path);
+    for (const sort of ["", "name"]) {
+      prepare.mock.resetCalls();
+      const last = await get(url + "?size=1&page=999&sort=" + sort);
+      const expected = [...all.rows];
+      if (sort) expected.sort((a, b) => a.title.localeCompare(b.title));
+      assert.equal(last.page, all.total);
+      assert.equal(last.total, all.total);
+      assert.deepEqual(last.rows, expected.slice(-1));
+      const reads = prepare.mock.calls.map(({ arguments: [sql] }) => sql)
+        .filter((sql) => /FROM hr_(cases|personnel_entries) [ce]\b/i.test(sql) &&
+          !/^SELECT (count\(\*\)|DISTINCT title)/i.test(sql));
+      assert.equal(reads.length, 1, path);
+      assert.match(reads[0], /LIMIT \? OFFSET \?/i);
+    }
+    const title = all.rows[0].title;
+    const match = await get(url + "?q=" + encodeURIComponent(title.toUpperCase()));
+    assert.ok(match.rows.some((r) => r.title === title));
+    assert.equal((await get(url + "?q=%25_")).total, 0);
+  }
+});
