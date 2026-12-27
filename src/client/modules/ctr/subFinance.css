@@ -1,0 +1,36 @@
+.financeGrid {
+  display: grid;
+  align-items: start;
+  gap: var(--section-gap);
+}
+.financePage .jmsActions .workRow {
+  width: auto;
+  text-align: left;
+}
+.financePage .status {
+  white-space: normal;
+}
+.financePage progress {
+  height: var(--section-gap);
+}
+.financePage .raLine {
+  padding-block: var(--section-gap);
+}
+.financePage summary {
+  min-height: max(var(--control), var(--touch));
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+  color: var(--brand-primary-text);
+}
+.financePage summary::before {
+  content: "+";
+}
+.financePage details[open] > summary::before {
+  content: "−";
+}
+@media (min-width: 1024px) {
+  .financeGrid {
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  }
+}

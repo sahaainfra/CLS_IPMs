@@ -18,6 +18,11 @@ import {
   workOrderView,
 } from "../../../shared/subcontracts.js";
 export const ctrPages = [
+  ...["advances","retention","sub-guarantees","defect-liability"].map((name,i)=>({
+    path:"/ctr/"+name,label:["Advances","Retention","Guarantees received","Defect liability"][i],
+    permission:i%2===0?"ctr.advance.view":"ctr.retention.view",
+    flag:"ff.ctr.p1711",icon:"folder",Page:lazy(()=>import("./SubFinance"))
+  })),
   ...[false,true].map(make=>({
     path:"/ctr/sub-bills"+(make?"/new":""),
     label:make?"New bill":"RA bills",
