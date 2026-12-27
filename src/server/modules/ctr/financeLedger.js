@@ -54,18 +54,20 @@ export function scope(d, a, right, orderId, table = null, id = null) {
   check(!paper || paper.project_id === o.project_id, 403, "Wrong project");
   return { ...g, o, paper, day: today(d) };
 }
-export function accounts(g) {
+export function accounts(g, excludeBillId = "") {
   const { o, s } = g;
   const values = s.one(
-    `SELECT coalesce(sum(gross_paise),0) gross,max(approved_on) latest FROM ctr_bills WHERE work_order_id=? AND state='APPROVED' AND deleted_at IS NULL`,
+    `SELECT coalesce(sum(gross_paise),0) gross,max(approved_on) latest FROM ctr_bills WHERE work_order_id=? AND id<>? AND state='APPROVED' AND deleted_at IS NULL`,
     o.id,
+    excludeBillId,
   );
   const adjustments = Object.fromEntries(
     s
       .all(
         `SELECT a.code,sum(a.amount_paise) n FROM ctr_bill_adjustments a JOIN ctr_bills b ON b.id=a.bill_id
- WHERE b.work_order_id=? AND b.state='APPROVED' AND a.deleted_at IS NULL AND b.deleted_at IS NULL GROUP BY a.code`,
+ WHERE b.work_order_id=? AND b.id<>? AND b.state='APPROVED' AND a.deleted_at IS NULL AND b.deleted_at IS NULL GROUP BY a.code`,
         o.id,
+        excludeBillId,
       )
       .map((x) => [x.code, x.n]),
   );
@@ -94,7 +96,8 @@ export function accounts(g) {
 // applies to new certificates, including the first one after an opening balance.
 export function recoveryFor(g, gross, day, historical = false, final = false) {
   const { s, o } = g,
-    totals = accounts(g),
+    // A reissued certificate must not count its own gross or deductions twice.
+    totals = accounts(g, g.bill?.id),
     { left, certified } = totals;
   const records = s.all(
     "SELECT reference,amount_paise,approved_on FROM ctr_advances WHERE work_order_id=? AND state='APPROVED' AND deleted_at IS NULL ORDER BY approved_on,id",
