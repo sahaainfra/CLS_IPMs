@@ -51,6 +51,7 @@ export const homeConfig = {
   ].map(([key, labelKey]) => ({
     key,
     labelKey,
+    phoneLabel: {"month": "This month", "late": "Late", "setup": "Setup", "attention": "At risk", "termChecks": "Terms"}[key],
     query: key,
     to: [
       "setup",

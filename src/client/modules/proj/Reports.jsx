@@ -294,6 +294,7 @@ export default function Reports(props) {
               <FigureTile
                 key={k}
                 label={t(metrics[k])}
+                phoneLabel={t({ setup: "Setup", attention: "At risk", terms: "Terms", advance: "To recover" }[k])}
                 value={n}
                 paise={k === "advance" ? n : null}
               />
@@ -325,7 +326,7 @@ export default function Reports(props) {
                           </label>
                         )}
                         <button
-                          className="prName"
+                          className="prName workRow"
                           aria-pressed={entry.key === r.key}
                           onClick={() => pick(r.key)}
                         >
