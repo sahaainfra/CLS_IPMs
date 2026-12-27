@@ -208,7 +208,10 @@ for (const [user, pages] of [
               wasComfortable,
             );
           if (page.viewportSize().width >= 1024)
-            await page.locator("[title=Account]").click();
+            await page
+              .locator(".rail")
+              .getByTitle(say(lang, "Account"), { exact: true })
+              .click();
           else {
             await page.locator(".drawerToggle").click();
             await page
