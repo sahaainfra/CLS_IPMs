@@ -241,6 +241,7 @@ export const subSettings = [
   ["ctr.jms.warn_pct","Warn at order usage","PERCENT",9000],
   ["ctr.jms.min_photos","Minimum photos","COUNT",2],
   ["ctr.jms.daily_tolerance_pct","Daily comparison tolerance","PERCENT",200],
+  ["ctr.jms.testcheck_tol_pct","Test-check tolerance","PERCENT",200],
   ["ctr.jms.progress_source","Progress source","SOURCE","PLAN"],
   ["ctr.jms.bar_weights","Bar weights in grams per metre","BARS",{"6":222,"8":395,"10":617,"12":888,"16":1580,"20":2470,"25":3850,"28":4830,"32":6310,"36":7990,"40":9870}],
   ["ctr.measure_tolerance_pct", "Measured above the work order", "PERCENT", 0],

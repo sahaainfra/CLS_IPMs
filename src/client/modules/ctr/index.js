@@ -18,6 +18,7 @@ import {
   workOrderView,
 } from "../../../shared/subcontracts.js";
 export const ctrPages = [
+ ...["measurement-abstract","ready-to-bill","ncr-holds","sub-bills/new"].map((page,i)=>({path:"/ctr/"+page,label:["Abstract of quantities","Ready to bill","NCR holds","New bill"][i],permission:i===3?"ctr.jms.check":"ctr.jms.view",flag:"ff.ctr.p1709",icon:"folder",Page:lazy(()=>import("./Abstract"))})),
   ...["measurements","measurements/new","measurement-books"].map((page,i)=>({path:"/ctr/"+page,label:["Measurements","New measurement","Measurement books"][i],permission:i===1?"ctr.jms.create":"ctr.jms.view",flag:"ff.ctr.p1707",icon:"folder",Page:lazy(()=>import("./Measurements"))})),
   ...[false, true].map(create=>({
     path:orderPath+(create?"/new":""),

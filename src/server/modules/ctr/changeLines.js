@@ -102,7 +102,7 @@ function extra(g, src, b, choices) {
 }
 export function measurementTotal(g, id) {
   return g.s.one(
-    `SELECT coalesce(sum(l.quantity_milli),0) qty FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id WHERE l.company_id=? AND m.work_order_id=? AND l.work_order_item_id=? AND m.state NOT IN ('REJECTED','CANCELLED','WITHDRAWN') AND m.deleted_at IS NULL AND l.deleted_at IS NULL`,
+    `SELECT coalesce(sum(CASE WHEN l.correction_of IS NULL THEN l.quantity_milli WHEN m.state IN ('APPROVED','BILLED') THEN -l.quantity_milli ELSE 0 END),0) qty FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id WHERE l.company_id=? AND m.work_order_id=? AND l.work_order_item_id=? AND m.state NOT IN ('REJECTED','CANCELLED','WITHDRAWN') AND m.deleted_at IS NULL AND l.deleted_at IS NULL`,
     g.s.c,
     g.o.id,
     id,

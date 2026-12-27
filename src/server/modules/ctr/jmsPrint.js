@@ -1,10 +1,12 @@
 import { printPaper } from "../core/documentFormats.js";
 import { files } from "../core/files/service.js";
-import { context, detail } from "./measurements.js";
+import { reviewedSheet } from "./jmsReview.js";
+import { context } from "./measurements.js";
 import { longDay } from "../proc/print.js";
 export async function measurementSheet(d, r) {
-  const m = detail(context(d, r.actor, r.params.id)),
-    pictures = {},
+  const m = reviewedSheet(d, r.actor, r.params.id);
+  check(!m.blind, 403, "Complete the test-check");
+  const pictures = {},
     photos = [];
   for (const f of m.files.filter((f) => f.photo)) {
     const name = "site" + photos.length;
@@ -35,9 +37,14 @@ export async function measurementSheet(d, r) {
         qty: "",
       })),
       {
-        item: l.description,
+        item: l.correction_of
+          ? l.description + " · " + l.working.reason
+          : l.description,
         place: l.location,
-        qty: (l.quantity_milli / 1000).toFixed(3) + " " + l.unit,
+        qty:
+          (((l.correction_of ? -1 : 1) * l.quantity_milli) / 1000).toFixed(3) +
+          " " +
+          l.unit,
       },
     ];
   });
@@ -113,6 +120,11 @@ import { toWorkbook } from "../../../client/platform/print/toXlsx.js";
 import { check } from "../eng/validators.js";
 import { linesOf } from "./measurements.js";
 export function barSchedule(d, r) {
+  check(
+    !reviewedSheet(d, r.actor, r.params.id).blind,
+    403,
+    "Complete the test-check",
+  );
   const g = context(d, r.actor, r.params.id);
   const l = linesOf(g).find((l) => l.id === r.params.lineId);
   const working = JSON.parse(l?.working || "{}");

@@ -204,7 +204,12 @@ test("measured and billed follow the checked measurements and approved bills", a
     state: "SUBMITTED",
   });
   assert.equal((await read()).billedPaise, before.billedPaise);
-  db.prepare("UPDATE ctr_bills SET state='APPROVED' WHERE id=?").run(bill);
+  const approve = db.prepare("UPDATE ctr_bills SET state='APPROVED' WHERE id=?");
+  assert.throws(() => approve.run(bill), /Measurement not ready to bill/);
+  db.prepare(
+    "UPDATE ctr_bill_lines SET measurement_id=? WHERE bill_id=? AND work_order_item_id=?",
+  ).run(draft, bill, item.id);
+  approve.run(bill);
   r = await read();
   assert.deepEqual(
     [r.billedPaise, r.unbilledPaise, r.balancePaise],

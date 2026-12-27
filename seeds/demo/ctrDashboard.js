@@ -82,6 +82,12 @@ export function seedDashboard({ db, config }) {
             }),
           );
         seedBook(db,config,s,m.id,items,lake,waiting);
+        const row=s.find("ctr_measurements",m.id);
+        if(!waiting&&!row.review_json){
+          const measured=lake?199500:22750;
+          const review={qs:lake?"Pavan R":"Mounika S",pm:lake?"Ramesh P":"Venkat S",day:row.checked_on,testDay:row.checked_on,approvedOn:row.checked_on,approvedBy:lake?"Ramesh P":"Venkat S",tests:[{description:lake?"Slab 13 RCC":"P7-3",measured,test:lake?199300:measured,diffBp:lake?10:0,unit:lake?"m³":"m",outside:false}]};
+          s.save("ctr_measurements",{review_json:JSON.stringify(review)},row);
+        }
         return { lines, gross, id: m.id };
       }
       const m = lake
