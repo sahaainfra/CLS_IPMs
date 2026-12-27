@@ -209,3 +209,19 @@ for (const opaque of [true, false]) {
     },
   );
 }
+test("closed content is not painted, expanded content is measured", async ({
+  page,
+}) => {
+  await page.setContent(
+    '<details><summary>Tasks</summary><div style="position:absolute;top:45px">Hidden</div></details><div style="position:absolute;top:45px">Visible</div>',
+  );
+  await noCutText(page);
+  await page.locator("summary").click();
+  await expect(noCutText(page)).rejects.toThrow("overlap");
+});
+test("closed summary remains visible", async ({ page }) => {
+  await page.setContent(
+    '<details><summary><b style="position:absolute">Title</b><b style="position:absolute">Count</b></summary></details>',
+  );
+  await expect(noCutText(page)).rejects.toThrow("overlap");
+});

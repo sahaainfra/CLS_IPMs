@@ -75,6 +75,11 @@ export async function noCutText(page) {
         el.closest("script,style,option,svg,textarea,[hidden]")
       )
         continue;
+      // Range measurement can force layout of unpainted disclosure content.
+      let closed = el.closest("details:not([open])");
+      while (closed?.querySelector(":scope > summary")?.contains(node))
+        closed = closed.parentElement?.closest("details:not([open])");
+      if (closed) continue;
       const cs = getComputedStyle(el);
       if (cs.visibility !== "visible" || cs.opacity === "0") continue;
       const text = node.textContent.trim();
