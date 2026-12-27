@@ -466,3 +466,8 @@
   width: auto;
   padding-inline: 4px;
 }
+@media (min-width: 1024px) {
+  .frame .payPage:has(> .payReportFields) {
+    row-gap: calc(var(--section-gap) / 3);
+  }
+}

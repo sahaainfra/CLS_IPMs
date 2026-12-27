@@ -450,3 +450,9 @@
     margin-inline-start: var(--section-gap);
   }
 }
+@media (min-width: 1024px) {
+  .calendarPage .calFestival {
+    padding-block: calc(var(--section-gap) / 4);
+    min-height: var(--list-height);
+  }
+}
