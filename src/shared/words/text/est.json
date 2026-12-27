@@ -1,4 +1,5 @@
 {
+  "Old rates": {"en": "Old rates", "te": "పాత రేట్లు", "hi": "पुराने रेट", "state": "new"},
   "(.xlsx)": {"en": "(.xlsx)", "te": "(.xlsx)", "hi": "(.xlsx)", "kind": "never_translated", "state": "new"},
   "Above client": {"en": "Above client", "te": "క్లయింట్ ధర కంటే ఎక్కువ", "hi": "क्लाइंट से ऊपर", "state": "new"},
   "Above target": {"en": "Above target", "te": "లక్ష్యం కంటే ఎక్కువ", "hi": "लक्ष्य से ज़्यादा", "state": "new"},

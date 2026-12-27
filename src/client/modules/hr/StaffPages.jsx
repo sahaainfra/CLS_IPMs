@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { Toolbar } from "../../platform/workdesk/PageHeader";
+import { Toolbar, usePhone } from "../../platform/workdesk/PageHeader";
 import { Cases } from "./Cases";
 import { casePages } from "../../../shared/hrCases";
 import { Entries } from "./Entries";
@@ -422,6 +422,7 @@ export function StaffPages({
   );
 }
 function Overview({ data, t, go, pages }) {
+  const phone = usePhone();
   return (
     <div className="hrGrid">
       {!data.total && <p>{t("No matching records")}</p>}
@@ -437,6 +438,7 @@ function Overview({ data, t, go, pages }) {
               return (
                 <button
                   key={key}
+                  aria-label={phone && tile.phoneLabel ? t(tile.labelKey) + " " + number(value) : undefined}
                   onClick={() =>
                     go(
                       tile.to,
@@ -447,7 +449,7 @@ function Overview({ data, t, go, pages }) {
                     )
                   }
                 >
-                  {t(tile.labelKey)}
+                  {t(phone && tile.phoneLabel ? tile.phoneLabel : tile.labelKey)}
                   <strong className={String(tile.tone)}>{number(value)}</strong>
                 </button>
               );

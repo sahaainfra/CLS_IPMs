@@ -63,6 +63,7 @@ export function Tiles({ items, t }) {
         <FigureTile
           key={k}
           label={t(k)}
+          phoneLabel={k === "Received from the client" ? t("Received") : k === "Due from the client" ? t("Due") : undefined}
           paise={typeof n === "number" ? n : null}
           value={n || t("No access")}
         >

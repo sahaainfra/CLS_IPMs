@@ -1,4 +1,5 @@
 {
+  "Docs due": {"en": "Docs due", "te": "పత్రాల గడువు", "hi": "कागज़ बाकी", "state": "new"},
   "3-month average": {"en": "3-month average", "te": "మూడు నెలల సగటు", "hi": "3 महीने का औसत", "state": "new"},
   "AMC": {"en": "AMC", "te": "ఏఎంసీ", "hi": "एएमसी", "state": "new"},
   "AMC paper": {"en": "AMC paper", "te": "AMC పేపర్", "hi": "AMC का कागज़", "state": "new"},
