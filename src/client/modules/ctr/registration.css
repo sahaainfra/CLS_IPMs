@@ -300,3 +300,11 @@
     width: 7rem;
   }
 }
+@media (max-width: 480px) {
+  .scrPage .scrRecordLinks .scrRow :is(strong, b) {
+    grid-column: 1 / -1;
+  }
+  .scrPage .scrRecordLinks .scrRow span:first-child {
+    text-align: left;
+  }
+}

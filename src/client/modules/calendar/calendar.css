@@ -456,3 +456,8 @@
     min-height: var(--list-height);
   }
 }
+.frame .content .calendarPage .calRow.workRow > span + span {
+  max-width: 100%;
+  justify-items: start;
+  text-align: start;
+}

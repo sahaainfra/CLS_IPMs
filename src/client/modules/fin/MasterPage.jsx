@@ -208,6 +208,7 @@ function List({ home, t, config, page, refs, data, scope, go }) {
             <article key={r[config.idKey]} className="panel padBox">
               <div className="finCardTop">
                 <button
+                  className="workRow"
                   onClick={() =>
                     go(
                       config.recordPath ?? page.path,

@@ -179,7 +179,7 @@ function Row({ row, edit, send, busy, open, toggle, canEdit, language, t }) {
     <li>
       <button
         type="button"
-        className="panel calRow"
+        className="panel calRow workRow"
         aria-expanded={open}
         onClick={toggle}
       >
