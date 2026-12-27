@@ -269,13 +269,13 @@
   }
 }
 @media (max-width: 767px) {
-  .projPage {
+  .projPage:not(.prBrowser) {
     min-height: calc(
       100dvh - var(--top-height) - var(--bottom) - 3 * var(--page-inset)
     );
   }
   /* The action bar of a short page rests on the bottom navigation. */
-  .projPage:has(> .phoneAction:not(:empty)) {
+  .projPage:not(.prBrowser):has(> .phoneAction:not(:empty)) {
     min-height: calc(
       100dvh - var(--top-height) - var(--bottom) - var(--section-gap)
     );

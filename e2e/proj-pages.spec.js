@@ -115,7 +115,15 @@ everySize("Projects pages 13 to 24", async (page, w) => {
     await capture(key);
     if (key === "boq-reports") {
       await button("Location").click();
-      await expect(root.locator(".compareLine")).toHaveCount(1);
+      // The 360px pass imports and maps a replacement before the 390px pass.
+      const locations = root.locator(".compareLine");
+      if (w === 390) {
+        await expect(locations).toHaveCount(1);
+        await expect(locations).toContainText("51,253.13");
+      } else {
+        await expect(locations).toHaveCount(2);
+        await expect(locations).toContainText(["Unmapped", "Lakeview site"]);
+      }
       await capture("location-report");
       if (w === 1280)
         for (const [name, ext] of [

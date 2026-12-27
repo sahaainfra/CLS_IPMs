@@ -27,10 +27,11 @@ async function reviewNeedsYou(page, w) {
   await expect(page.locator("h1")).toContainText(
     /Good (morning|afternoon|evening), Mahesh/,
   );
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(5);
   await expect(rows.first()).toContainText("Review site progress");
   await expect(rows.nth(1)).toContainText("Cost alert");
-  await expect(rows.nth(2)).toContainText("BUD-0011");
+  await expect(rows.nth(2)).toContainText("WO-0005");
+  await expect(rows.nth(3)).toContainText("BUD-0011");
   // The adjustment that waited too long with the Project Manager.
   await expect(rows.last()).toContainText("ADJ-0001");
   await expect(page.locator(".homeStats")).toContainText(
