@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: ${{ fromJSON(contains(github.event.head_commit.message, '[focused]') && '["focused"]' || '["full","routes","focused","speed","mobile","tablet","desktop"]') }}
+        suite: ${{ fromJSON(contains(github.event.head_commit.message, '[unit]') && '["unit"]' || contains(github.event.head_commit.message, '[focused]') && '["focused"]' || '["full","routes","focused","speed","mobile","tablet","desktop"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +42,7 @@ jobs:
             full) cmd=(npm test -- "${flags[@]}") ;;
             routes) cmd=(npm run erp:route-check -- "${flags[@]}") ;;
             focused) cmd=(npx playwright test e2e/compact-layout.spec.js e2e/shell-visual.spec.js e2e/theme.spec.js e2e/words-fit.spec.js e2e/ctr-advances-retention.spec.js e2e/ctr-material.spec.js "${flags[@]}") ;;
+            unit) cmd=(npm run test:unit) ;;
             speed) cmd=(node --test tests/speed.test.js) ;;
             mobile|tablet|desktop) cmd=(npx playwright test --project="$SUITE" "${flags[@]}") ;;
             *) exit 2 ;;
@@ -59,9 +60,12 @@ jobs:
             appendFileSync(process.env.GITHUB_STEP_SUMMARY, line+"\n\n");
           };
           for(const [,key,n] of log.matchAll(/^ℹ (tests|pass|fail|cancelled|skipped|todo) (\d+)/gm))summary("Node "+key+" "+n);
+          for(const [,file,line] of log.matchAll(/^test at (?:.*?\/)?((?:tests|src)\/[a-zA-Z0-9_./-]+\.js):(\d+)/gm)){
+            if(!file.includes("..") && existsSync(file)) summary("Unit failure at "+file+" line "+line);
+          }
           if(log.includes("config.webServer")) summary("Check browser server startup");
           const file=process.env.PLAYWRIGHT_JSON_OUTPUT_FILE;
-          if(!existsSync(file) && process.env.SUITE!=="speed") {
+          if(!existsSync(file) && !["unit","speed"].includes(process.env.SUITE)) {
             summary("No browser report produced");
             process.exitCode=1;
           }
