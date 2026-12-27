@@ -1,3 +1,4 @@
+import { DeskTabs } from "../workdesk/DeskParts";
 import { PrintLanguage } from "../LanguagePicker";
 import { useEffect, useRef, useState } from "react";
 import { Download, Share2, X } from "lucide-react";
@@ -92,7 +93,7 @@ export function PrintSheet({
         {marks.length > 1 && (
           <fieldset className="paperChoice">
             <legend>{t("Copies")}</legend>
-            <div className="chips">
+            <DeskTabs>
               {marks.map((m, i) => (
                 <button
                   key={m}
@@ -111,13 +112,13 @@ export function PrintSheet({
                   {t(m)}
                 </button>
               ))}
-            </div>
+            </DeskTabs>
           </fieldset>
         )}
         {!plain && (
           <fieldset className="paperChoice">
             <legend>{t("Printer")}</legend>
-            <div className="chips">
+            <DeskTabs>
               {[false, true].map((v) => (
                 <button
                   key={String(v)}
@@ -128,7 +129,7 @@ export function PrintSheet({
                   {t(v ? "Black and white" : "Colour")}
                 </button>
               ))}
-            </div>
+            </DeskTabs>
           </fieldset>
         )}
         {faulty && (

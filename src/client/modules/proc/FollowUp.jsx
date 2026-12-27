@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { followUpPath, ordersPath } from "../../../shared/procurement";
@@ -129,7 +130,7 @@ export default function FollowUp({ actor, route, go, scope }) {
   return (
     <div className="finMaster procPage procFollow">
       <PageHeader t={t} title={title} parent={t("Procurement")} back={back} />
-      <div className="chips">
+      <DeskTabs>
         {chips.map(([key, label]) => (
           <button
             key={key}
@@ -140,7 +141,7 @@ export default function FollowUp({ actor, route, go, scope }) {
             {t(label)} {data.counts[key] ?? data.rows.length}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {!rows.length ? (
         <p className="panel padBox">{t("No deliveries here")}</p>
       ) : phone ? (

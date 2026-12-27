@@ -162,6 +162,7 @@ export default function Builder({ actor, record, go }) {
     undefined,
     String(rev),
   );
+  const [starting, setStarting] = useState(record.id === "new");
   const [draft, set] = useState(null),
     [dirty, mark] = useState(false);
   const { save, busy, error: problem } = useWrite(t);
@@ -225,41 +226,46 @@ export default function Builder({ actor, record, go }) {
   };
   return (
     <>
-      <div className="heading">
-        <b>
+      <div className="heading raBuilderHeading">
+        <b hidden={record.id !== "new" && !draft && !d.template}>
           {d.code} · {t("v")}{d.revision} · {t(d.state)}
           {d.template && " · " + d.template}
         </b>
-        <button onClick={() => window.print()}>{t("Print")}</button>
+        {record.id === "new" && (
+          <button onClick={() => window.print()}>{t("Print")}</button>
+        )}
       </div>
       {actor.permissions.includes("mdm.analyse.edit") && (
         <details
           className="panel priceStart"
           open={record.id === "new" && !draft}
+          onToggle={(e) => setStarting(e.currentTarget.open)}
         >
           <summary>{t("Start from")}</summary>
-          <div className="priceFields">
-            {[
-              ["template", "A template", d.templates],
-              ["bill", "Bill of resources", d.copies.map((x) => x.workItem)],
-              [
-                "copyId",
-                "Copy an analysis",
-                d.copies.map((x) => ({
-                  id: x.id,
-                  name: x.code + " · " + x.title,
-                })),
-              ],
-            ].map(([key, label, options]) => (
-              <Field
-                key={key}
-                label={t(label)}
-                value=""
-                options={["", ...options]}
-                onChange={(v) => v && start({ [key]: v })}
-              />
-            ))}
-          </div>
+          {starting && (
+            <div className="priceFields">
+              {[
+                ["template", "A template", d.templates],
+                ["bill", "Bill of resources", d.copies.map((x) => x.workItem)],
+                [
+                  "copyId",
+                  "Copy an analysis",
+                  d.copies.map((x) => ({
+                    id: x.id,
+                    name: x.code + " · " + x.title,
+                  })),
+                ],
+              ].map(([key, label, options]) => (
+                <Field
+                  key={key}
+                  label={t(label)}
+                  value=""
+                  options={["", ...options]}
+                  onChange={(v) => v && start({ [key]: v })}
+                />
+              ))}
+            </div>
+          )}
         </details>
       )}
       {d.canEdit && (

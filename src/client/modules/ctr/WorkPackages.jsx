@@ -1,3 +1,5 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { Files as SectionFiles, ScrollText as SectionScrollText } from "lucide-react";
 import { useState } from "react";
 import { say } from "../../../shared/words/say";
 import { cash } from "../../../shared/rupees";
@@ -402,8 +404,7 @@ function Request({ data: d, actor, t, open, reload }) {
             · {l.costCode}
           </div>
         ))}
-        <details>
-          <summary>{t("Proposed terms")}</summary>
+        <DeskSection title={t("Proposed terms")} icon={SectionScrollText} initial={false}>
           <p>
             {t("Retention %")} {pct(d.retentionBp / 100)} · {t("Advance %")}{" "}
             {pct(d.advanceBp / 100)} · {t("Payment days")} {d.paymentDays}
@@ -416,9 +417,8 @@ function Request({ data: d, actor, t, open, reload }) {
                 </p>
               ),
           )}
-        </details>
-        <details>
-          <summary>{t("Drawings and specifications")}</summary>
+        </DeskSection>
+        <DeskSection title={t("Drawings and specifications")} icon={SectionFiles} initial={false}>
           <RecordFiles
             actor={actor}
             entityType="proc_rfqs"
@@ -427,7 +427,7 @@ function Request({ data: d, actor, t, open, reload }) {
             canAttach={d.canEdit && d.state !== "CLOSED"}
             language={actor.language}
           />
-        </details>
+        </DeskSection>
         {error}
         <div className="workButtons">
           {d.canEdit && d.state === "DRAFT" && (

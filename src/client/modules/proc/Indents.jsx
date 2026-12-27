@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useEffect, useState } from "react";
 import {
   gateWords,
@@ -67,7 +68,7 @@ function List({ route, go, scope, t }) {
         primary={start}
         phoneAction
       />
-      <div className="chips">
+      <DeskTabs>
         {["", ...chips].map((key) => (
           <button
             key={key}
@@ -81,7 +82,7 @@ function List({ route, go, scope, t }) {
               : data.rows.length}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {rows.length ? (
         <TreeTable
           columns={[

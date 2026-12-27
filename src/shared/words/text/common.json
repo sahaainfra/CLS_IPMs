@@ -1,4 +1,8 @@
 {
+  "Unused 60d": {"en": "Unused 60d", "term": "work.unused_d", "state": "new"},
+  "Dec payroll": {"en": "Dec payroll", "term": "work.dec_payroll", "state": "new"},
+  "Time gaps": {"en": "Time gaps", "term": "work.time_gaps", "state": "new"},
+  "PF, ESI \u00b7 15 Jan": {"en": "PF, ESI \u00b7 15 Jan", "term": "work.pf_esi_jan", "state": "new"},
   "AI": {"en": "AI", "term": "ai", "state": "new"},
   "About": {"en": "About", "term": "about", "state": "new"},
   "Absent": {"en": "Absent", "term": "absent", "state": "new"},

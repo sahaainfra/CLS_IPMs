@@ -30,6 +30,7 @@ export function shortMoney(paise) {
 }
 export function FigureTile({
   label,
+  shortLabel = null,
   value,
   paise = null,
   tone = "",
@@ -39,11 +40,17 @@ export function FigureTile({
 }) {
   const show = useContext(Figures);
   const phone = usePhone();
+  const compactLabel = phone && shortLabel;
   const full = paise == null ? null : cash(paise);
   return (
     <button
       {...button}
-      aria-label={full ? label + " " + full : undefined}
+      title={compactLabel ? label : button.title}
+      aria-label={
+        full || compactLabel
+          ? label + " " + (full ?? value)
+          : button["aria-label"]
+      }
       onClick={(e) => {
         if (phone && full) show({ value: label + " · " + full });
         button.onClick?.(e);
@@ -51,7 +58,7 @@ export function FigureTile({
     >
       <span>
         {icon}
-        {label}
+        {compactLabel || label}
       </span>
       <strong className={tone} data-full={full}>
         {full ? (phone ? shortMoney(paise) : full) : value}

@@ -65,6 +65,15 @@
 .payPage button {
   justify-content: center;
 }
+.frame .payPage .payEntry .downloads {
+  flex-wrap: wrap;
+  overflow: visible;
+  justify-content: flex-end;
+}
+.frame .payPage .payEntry .downloads button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .payPage .downloads {
   margin: 0;
   gap: 4px;
@@ -398,6 +407,9 @@
 .payGrid .payCards summary span {
   font-size: var(--detail-size);
   text-align: end;
+}
+.payGrid .payCards details:not([open]) > div {
+  display: none;
 }
 .payGrid .payCards details > div {
   padding: var(--section-gap);

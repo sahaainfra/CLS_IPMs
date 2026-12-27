@@ -1,3 +1,5 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { Calculator as SectionCalculator, Columns2 as SectionColumns2 } from "lucide-react";
 import {ProofStrip} from "./MaterialAccount";
 import { useState } from "react";
 import { orderPath } from "../../../shared/workOrders";
@@ -78,8 +80,7 @@ export function Abstract({ f, t }) {
             </div>
           ))}
           <strong className={l.blocked ? "jmsWarning" : ""}>{t(l.word)}</strong>
-          <details>
-            <summary>{t("Budget comparison")}</summary>
+          <DeskSection title={t("Budget comparison")} icon={SectionCalculator} initial={false}>
             {[
               [t("Budget"), l.budget],
               [t("Work order value"), l.contractAmount],
@@ -97,12 +98,11 @@ export function Abstract({ f, t }) {
               {t("Used")} {pct(l.usedBp / 100)}
               <b>{t(budgetWords[l.budgetWord] || "—")}</b>
             </div>
-          </details>
+          </DeskSection>
           {l.comparison && (
-            <details>
-              <summary>{t("Client vs subcontract")}</summary>
+            <DeskSection title={t("Client vs subcontract")} icon={SectionColumns2} initial={false}>
               <Comparison c={l.comparison} t={t} />
-            </details>
+            </DeskSection>
           )}
         </div>
       ))}

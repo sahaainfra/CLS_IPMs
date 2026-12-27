@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { FigureTile } from "../../platform/workdesk/HomeWidgets";
@@ -301,7 +302,7 @@ export function Money({ scope, t, go, named = true }) {
   );
   return (
     <>
-      <div className="chips">
+      <DeskTabs>
         {[
           ["todate", "To date"],
           ["fy", "This financial year"],
@@ -311,7 +312,7 @@ export function Money({ scope, t, go, named = true }) {
             {t(label)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {data ? (
         data.rows.map((r) => (
           <Account key={r.projectId} {...{ r, t, go, named }} />

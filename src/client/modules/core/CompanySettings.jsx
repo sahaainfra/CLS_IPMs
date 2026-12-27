@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import "@fontsource/noto-sans-telugu/400.css";
 import "@fontsource/noto-sans-devanagari/400.css";
 import { LanguageSettings } from "../../platform/LanguagePicker";
@@ -16,7 +17,7 @@ export function CompanySettings({
   const tab = route.tab || "company";
   return (
     <>
-      <div className="chips">
+      <DeskTabs>
         {Object.entries({
           print: "Print and reports",
           company: "Company",
@@ -33,7 +34,7 @@ export function CompanySettings({
             {t(label)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {tab === "print" ? (
         <PrintSettings
           {...{

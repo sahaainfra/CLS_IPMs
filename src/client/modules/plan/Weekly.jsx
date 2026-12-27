@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { usePlanText } from "./text";
 import { Report } from "../updates/Dashboard";
 import { useState, useEffect } from "react";
@@ -327,7 +328,7 @@ function Record({ g, actor, row, retry, t, history, children }) {
                     />
                   </label>
                 )}
-                <div className="chips">
+                <DeskTabs>
                   {g.reasons.map((r) => (
                     <button
                       aria-pressed={reason === r}
@@ -337,7 +338,7 @@ function Record({ g, actor, row, retry, t, history, children }) {
                       {t(r)}
                     </button>
                   ))}
-                </div>
+                </DeskTabs>
               </>
             )}
           </>

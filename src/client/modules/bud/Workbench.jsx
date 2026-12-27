@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {useWords} from "../../platform/LanguagePicker.jsx";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { usePhone } from "../../platform/workdesk/PageHeader";
@@ -413,8 +414,8 @@ export default function Workbench({ d, ctx }) {
             {message}
           </p>
         ))}
-      <div className="budgetTabs">
-        <div className="chips">
+      <DeskTabs className="budgetTabs">
+        <DeskTabs>
           {[
             "By WBS",
             "Resources",
@@ -439,7 +440,7 @@ export default function Workbench({ d, ctx }) {
               {ctx.t(k)}
             </button>
           ))}
-        </div>
+        </DeskTabs>
         {tab === "By WBS" && (
           <select
             aria-label={ctx.t("Filter WBS")}
@@ -460,7 +461,7 @@ export default function Workbench({ d, ctx }) {
             ))}
           </select>
         )}
-      </div>
+      </DeskTabs>
       {["Phasing", "Cash flow"].includes(tab) ? (
         <Cash key={tab} {...{ d, ctx, tab }} />
       ) : tab === "Approvals" ? (

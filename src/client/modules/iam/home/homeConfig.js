@@ -29,6 +29,7 @@ export const homeConfig = {
   ].map(([key, labelKey, i, tone, query]) => ({
     key,
     labelKey,
+    shortKey: {unused: "Unused 60d", twoStepPercent: "MFA on"}[String(key)],
     tone,
     query,
     to: iam[i].path,

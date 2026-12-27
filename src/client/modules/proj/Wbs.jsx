@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -11,7 +12,7 @@ export function ImportSource({ project: p, t, go, open, children }) {
   const [source, choose] = useState("paste");
   return (
     <>
-      <div className="chips">
+      <DeskTabs>
         {[
           ["paste", "Paste or file"],
           ...(p.hasAward ? [["award", "From the award"]] : []),
@@ -29,7 +30,7 @@ export function ImportSource({ project: p, t, go, open, children }) {
             {t(label)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {source === "paste" ? (
         children
       ) : (

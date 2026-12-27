@@ -1,10 +1,16 @@
+import { CalendarPlus } from "lucide-react";
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { CalendarDays as SectionCalendarDays, ClipboardCheck as SectionClipboardCheck, History as SectionHistory } from "lucide-react";
 import { useState } from "react";
+import { Plus } from "lucide-react";
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
+import { LedgerIcon, AdvanceRegister } from "./AdvanceRegister";
 import { say } from "../../../shared/words/say";
 import { day } from "../../../shared/words/format";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
-import { money, stateText, pct } from "./OrderList";
+import { money, stateText } from "./OrderList";
 import { Amount, amount, Document, NewPaper, typeName } from "./FinanceForms";
 import "./measurements.css";
 import "./subBills.css";
@@ -27,7 +33,7 @@ const expiry = (g, t) =>
   g.word.startsWith("Ends in ")
     ? t("Ends in {n} days").replace("{n}", g.days)
     : t(g.word);
-function Guarantee({ g, o, d, t, dates, post, busy }) {
+function Guarantee({ g, o, d, t, dates, post, busy, inline = false }) {
   const update = (action, extra = {}) =>
     post("ctr/sub-guarantees/" + g.id + "/actions", {
       version: g.version,
@@ -36,28 +42,32 @@ function Guarantee({ g, o, d, t, dates, post, busy }) {
     });
   const decision = g.decision;
   return (
-    <div className="jmsStack raLine">
-      <div className="jmsSplit">
-        <b>
-          {o.reference} · {o.party}
-        </b>
-        <strong className="status">{expiry(g, t)}</strong>
-      </div>
-      <div className="jmsSplit">
-        {g.bank} · {g.number}
-        <b>{money(g.amount)}</b>
-      </div>
-      <div className="jmsSplit">
-        {t(typeName(g.purpose))}
-        <span>
-          {t("Valid to")} · {dates(g.validTo)}
-        </span>
-      </div>
-      {g.purpose === "ADVANCE" && (
-        <div className="jmsSplit">
-          {t("Advance left")}
-          <strong>{money(o.left)}</strong>
-        </div>
+    <div className={inline ? "advanceCommands" : "jmsStack raLine"}>
+      {!inline && (
+        <>
+          <div className="jmsSplit">
+            <b>
+              {o.reference} · {o.party}
+            </b>
+            <strong className="status">{expiry(g, t)}</strong>
+          </div>
+          <div className="jmsSplit">
+            {g.bank} · {g.number}
+            <b>{money(g.amount)}</b>
+          </div>
+          <div className="jmsSplit">
+            {t(typeName(g.purpose))}
+            <span>
+              {t("Valid to")} · {dates(g.validTo)}
+            </span>
+          </div>
+          {g.purpose === "ADVANCE" && (
+            <div className="jmsSplit">
+              {t("Advance left")}
+              <strong>{money(o.left)}</strong>
+            </div>
+          )}
+        </>
       )}
       {decision && <strong>{t(decision)}</strong>}
       <div className="jmsActions">
@@ -70,6 +80,7 @@ function Guarantee({ g, o, d, t, dates, post, busy }) {
           !decision?.startsWith("Invoke") &&
           decision !== "Extension requested" && (
             <button disabled={busy} onClick={() => update("EXTEND")}>
+              {inline && <CalendarPlus size={16} aria-hidden="true" />}
               {t("Ask to extend")}
             </button>
           )}
@@ -124,15 +135,14 @@ function Guarantee({ g, o, d, t, dates, post, busy }) {
         </form>
       )}
       {g.history.length > 0 && (
-        <details>
-          <summary>{t("History")}</summary>
+        <DeskSection title={t("History")} icon={SectionHistory} initial={false} count={g.history.length}>
           {g.history.map((x, i) => (
             <div key={i}>
               {dates(x.day)} · {x.by} · {t(actions[x.action] || x.action)}{" "}
               {x.reason}
             </div>
           ))}
-        </details>
+        </DeskSection>
       )}
     </div>
   );
@@ -249,8 +259,7 @@ function Defects({ o, d, t, dates, post, busy }) {
               x.end &&
               x.partId &&
               o.extensionMonths > 0 && (
-                <details>
-                  <summary>{t("Extend period")}</summary>
+                <DeskSection title={t("Extend period")} icon={SectionCalendarDays} initial={false}>
                   <form className="jmsFields" onSubmit={(e) => command(e, x)}>
                     <label>
                       {t("Ends")}
@@ -262,15 +271,14 @@ function Defects({ o, d, t, dates, post, busy }) {
                     </label>
                     <button disabled={busy}>{t("Save")}</button>
                   </form>
-                </details>
+                </DeskSection>
               )}
           </div>
         ))}
       {(d.pm || d.director) &&
         o.state !== "SUBMITTED" &&
         o.parts.some((x) => !x.partId) && (
-          <details>
-            <summary>{t("Record handover")}</summary>
+          <DeskSection title={t("Record handover")} icon={SectionClipboardCheck} initial={false}>
             <form className="jmsFields" onSubmit={(e) => command(e)}>
               <label>
                 {t("Part")}
@@ -303,12 +311,23 @@ function Defects({ o, d, t, dates, post, busy }) {
               </label>
               <button disabled={busy}>{t("Save")}</button>
             </form>
-          </details>
+          </DeskSection>
         )}
     </div>
   );
 }
-function Register({ d, t, go, dates, page, post, busy, open, filter }) {
+function Register({
+  d,
+  t,
+  go,
+  dates,
+  page,
+  post,
+  busy,
+  open,
+  filter,
+  hasPath,
+}) {
   const advance = page === "advances",
     ret = page === "retention";
   const visible = (x) =>
@@ -318,27 +337,25 @@ function Register({ d, t, go, dates, page, post, busy, open, filter }) {
       (filter === "Due now"
         ? x.due <= d.day
         : x.due > d.day && x.due <= d.soon));
+  const context = { d, t, dates, post, busy };
+  if (advance)
+    return (
+      <AdvanceRegister
+        {...{ d, t, go, dates, hasPath }}
+        renderGuarantee={(o, g) => (
+          <Guarantee {...context} inline o={o} g={g} />
+        )}
+      />
+    );
   const rows = d.rows.filter((o) =>
     ret
       ? o.parts.some(visible)
-      : advance
-        ? o.given || o.papers.length
-        : page === "sub-guarantees"
-          ? o.guarantees.length
-          : o.state !== "SUBMITTED",
+      : page === "sub-guarantees"
+        ? o.guarantees.length
+        : o.state !== "SUBMITTED",
   );
-  const context = { d, t, dates, post, busy };
-  const alerts = advance
-    ? d.rows.flatMap((o) =>
-        o.guarantees
-          .filter(
-            (g) => g.days <= d.warn && o.left > 0 && g.purpose === "ADVANCE",
-          )
-          .map((g) => ({ g, o })),
-      )
-    : [];
   return (
-    <div className={alerts.length ? "financeGrid" : "jmsStack"}>
+    <div className="jmsStack">
       <section className="panel padBox jmsStack">
         {ret && (
           <div className="jmsSplit">
@@ -383,84 +400,38 @@ function Register({ d, t, go, dates, page, post, busy, open, filter }) {
                 <h2>
                   {o.reference} · {o.party}
                 </h2>
-                {advance && (
-                  <strong>
-                    {t("Advance left")} · {money(o.left)}
-                  </strong>
-                )}
               </div>
-              {advance ? (
-                <>
+              {o.parts.filter(visible).map((x, i) => (
+                <div key={i} className="jmsStack">
                   <div className="jmsSplit">
-                    {t("Advance given")} · {money(o.given)}
-                    <b>
-                      {t("Recovered")} · {money(o.recovered)}
-                    </b>
+                    {t(typeName(x.kind))} · {t(x.part)}
+                    <strong>
+                      {t("Balance")} · {money(x.balance)}
+                    </strong>
                   </div>
-                  {o.given > 0 && (
-                    <progress
-                      aria-label={t("Recovered")}
-                      max={o.given}
-                      value={o.recovered}
-                    />
-                  )}
-                  {o.guarantees
-                    .filter((g) => g.purpose === "ADVANCE")
-                    .map((g) => (
-                      <div className="jmsSplit" key={g.id}>
-                        {g.number} · {dates(g.validTo)}
-                        <b>{expiry(g, t)}</b>
-                      </div>
-                    ))}
-                  {!o.guarantees.some((x) => x.purpose === "ADVANCE") && (
-                    <b>{t("Waiting for the bank guarantee")}</b>
-                  )}
-                  <small>
-                    {t("Recovery per bill")} · {pct(o.rate / 100)} ·{" "}
-                    {t("Recover advance in full by")} {pct(d.fullBy / 100)}
-                  </small>
-                </>
-              ) : (
-                o.parts.filter(visible).map((x, i) => (
-                  <div key={i} className="jmsStack">
-                    <div className="jmsSplit">
-                      {t(typeName(x.kind))} · {t(x.part)}
-                      <strong>
-                        {t("Balance")} · {money(x.balance)}
-                      </strong>
-                    </div>
-                    <div className="jmsSplit">
-                      {t("Held")} · {money(x.held)}
-                      <span>
-                        {t("Released")} · {money(x.released)}
-                      </span>
-                    </div>
-                    <small>{t(x.rule)}</small>
-                    <div className="jmsSplit">
-                      {t("Next due")} · {dates(x.due)}
-                      <b>{x.due ? money(x.next) : "—"}</b>
-                      {d.create && x.available > 0 && x.due && (
-                        <button onClick={() => open({ order: o, part: x })}>
-                          {t("New release")}
-                        </button>
-                      )}
-                    </div>
+                  <div className="jmsSplit">
+                    {t("Held")} · {money(x.held)}
+                    <span>
+                      {t("Released")} · {money(x.released)}
+                    </span>
                   </div>
-                ))
-              )}
+                  <small>{t(x.rule)}</small>
+                  <div className="jmsSplit">
+                    {t("Next due")} · {dates(x.due)}
+                    <b>{x.due ? money(x.next) : "—"}</b>
+                    {d.create && x.available > 0 && x.due && (
+                      <button onClick={() => open({ order: o, part: x })}>
+                        {t("New release")}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
               <div className="jmsActions">{papers}</div>
             </div>
           );
         })}
       </section>
-      {!!alerts.length && (
-        <aside className="panel padBox jmsStack">
-          <h2>{t("Guarantee ending")}</h2>
-          {alerts.map(({ o, g }) => (
-            <Guarantee key={g.id} {...context} o={o} g={g} />
-          ))}
-        </aside>
-      )}
     </div>
   );
 }
@@ -475,7 +446,7 @@ export default function SubFinance({ actor, route, scope, go, hasPath }) {
     advance = page === "advances",
     id = route.id,
     doc = id && (advance || page === "retention"),
-    t = (k) => say(actor.language, k),
+    t = (k, values = {}) => say(actor.language, k, values),
     dates = (x) => (x ? day(x.slice(0, 10), actor.language) : "—");
   const { data: d, error: loadError } = useServerData(
     true,
@@ -512,6 +483,25 @@ export default function SubFinance({ actor, route, scope, go, hasPath }) {
   return (
     <div className="jmsPage jmsStack raPage financePage" key={page}>
       <PageHeader
+        glyph={advance ? <LedgerIcon /> : null}
+        primary={
+          advance &&
+          !doc &&
+          d?.create &&
+          !form &&
+          d.rows.some((o) => o.state !== "CLOSED") ? (
+            <button
+              type="button"
+              className="deskAction"
+              onClick={() =>
+                open({ order: d.rows.find((o) => o.state !== "CLOSED") })
+              }
+            >
+              <Plus size={16} aria-hidden="true" />
+              {t("New advance")}
+            </button>
+          ) : null
+        }
         title={doc && d ? d.reference : t(titles[page])}
         t={t}
         back={() => {
@@ -525,7 +515,7 @@ export default function SubFinance({ actor, route, scope, go, hasPath }) {
         <Document {...context} b={d} advance={advance} error={error} />
       ) : (
         <>
-          <div className="jmsActions">
+          <DeskTabs label={t(titles[page])}>
             {Object.entries(titles)
               .filter(([k]) => hasPath("/ctr/" + k))
               .map(([k, name]) => (
@@ -537,11 +527,11 @@ export default function SubFinance({ actor, route, scope, go, hasPath }) {
                     go("/ctr/" + k, "All", "", project);
                   }}
                 >
-                  {t(name)}
+                  {t(k === "sub-guarantees" ? "Guarantees" : name)}
                 </button>
               ))}
-          </div>
-          <div className="jmsActions">
+          </DeskTabs>
+          <div className="jmsActions financeFilters">
             {(!scope || scope === "all") && (
               <select
                 aria-label={t("Project")}
@@ -558,19 +548,6 @@ export default function SubFinance({ actor, route, scope, go, hasPath }) {
                 ))}
               </select>
             )}
-            {advance &&
-              d.create &&
-              !form &&
-              d.rows.some((o) => o.state !== "CLOSED") && (
-                <button
-                  className="primary"
-                  onClick={() =>
-                    open({ order: d.rows.find((o) => o.state !== "CLOSED") })
-                  }
-                >
-                  {t("New advance")}
-                </button>
-              )}
             {page === "retention" &&
               ["", "Due in 30 days", "Due now"].map((k) => (
                 <button
@@ -595,6 +572,7 @@ export default function SubFinance({ actor, route, scope, go, hasPath }) {
           )}
           {error && <strong role="alert">{t(error)}</strong>}
           <Register
+            hasPath={hasPath}
             {...context}
             page={page}
             filter={filter}

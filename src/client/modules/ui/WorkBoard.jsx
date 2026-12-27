@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, Toolbar } from "../../platform/workdesk/PageHeader";
 import { useState, useEffect, useRef } from "react";
 import { api } from "../../platform/api/client";
@@ -346,7 +347,7 @@ function Totals({ rows, t, today }) {
   return (
     <details className="panel padBox">
       <summary>{t("Work totals")}</summary>
-      <div className="chips">
+      <DeskTabs>
         {["Week", "Month"].map((p) => (
           <button key={p} aria-pressed={period === p} onClick={() => set(p)}>
             {t(p)}
@@ -355,7 +356,7 @@ function Totals({ rows, t, today }) {
         <button onClick={() => choose(by === "owner" ? "project" : "owner")}>
           {t(by === "owner" ? "By team" : "By person")}
         </button>
-      </div>
+      </DeskTabs>
       {group(
         rows.filter((r) => r.due >= begin && r.due <= end),
         by,
@@ -772,7 +773,7 @@ export function WorkBoard({
                   ))}{" "}
                   {money(summary.actualCost)} / {money(summary.plannedCost)}
                 </p>
-                <div className="chips">
+                <DeskTabs>
                   {tiles.slice(4).map((k) => (
                     <button
                       key={k.key}
@@ -782,7 +783,7 @@ export function WorkBoard({
                       {t(k.labelKey)} {k.value}
                     </button>
                   ))}
-                </div>
+                </DeskTabs>
               </div>
             )}
             <div className="workForm">
@@ -822,7 +823,7 @@ export function WorkBoard({
           </>
         }
         tabs={
-          <div className="chips boardTabs">
+          <DeskTabs className="boardTabs">
             {o.views && (
               <>
                 {viewOptions.map((v) => (
@@ -848,7 +849,7 @@ export function WorkBoard({
                 {t(s || "All")}
               </button>
             ))}
-          </div>
+          </DeskTabs>
         }
       />
       {error && !selected && <p role="alert">{error}</p>}
@@ -898,7 +899,7 @@ export function WorkBoard({
             })
           ) : view === "Calendar" ? (
             <>
-              <div className="chips">
+              <DeskTabs>
                 {["Today", "This week", "Next 7 days"].map((label) => (
                   <button
                     key={label}
@@ -908,7 +909,7 @@ export function WorkBoard({
                     {t(label)}
                   </button>
                 ))}
-              </div>
+              </DeskTabs>
               {Array.from({ length: range === "Today" ? 1 : 7 }, (_, i) => {
                 const day = new Date(Date.parse(calendarStart) + i * 86400000)
                   .toISOString()

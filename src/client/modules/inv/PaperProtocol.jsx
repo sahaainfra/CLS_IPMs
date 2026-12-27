@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { papers } from "../../../shared/stores";
 import { approvalText } from "../../../shared/i18n/locales/te/approvals";
@@ -14,7 +15,7 @@ export function PaperProtocol({
     [history, show] = useState(false);
   return (
     <section className="panel padBox storesProtocol">
-      <div className="storesTabs" role="group" aria-label={say("Approval")}>
+      <DeskTabs className="storesTabs" label={say("Approval")}>
         {["Approval", "History"].map((label, i) => (
           <button
             key={label}
@@ -25,7 +26,7 @@ export function PaperProtocol({
             {say(label)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {history ? (
         <PaperHistory
           entityType={papers[docType].entity}

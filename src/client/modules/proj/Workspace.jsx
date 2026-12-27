@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { WbsTree } from "./Wbs";
 import Wizard from "./Wizard";
 import Summary from "./Summary";
@@ -684,7 +685,7 @@ function Screen(props) {
       ) : (
         <>
           {filter && (
-            <div className="chips">
+            <DeskTabs>
               {["", "month", "late"].map((f) => (
                 <button
                   key={f}
@@ -700,7 +701,7 @@ function Screen(props) {
                   )}
                 </button>
               ))}
-            </div>
+            </DeskTabs>
           )}
           {data.projects.map((project) => {
             const local = rows.filter(

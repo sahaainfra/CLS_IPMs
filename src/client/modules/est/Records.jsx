@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { Cost } from "./Cost";
 import { Grid } from "./Grid";
@@ -78,7 +79,7 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
   if (estimate && row.canEdit && route.tab === "edit")
     return <EstimateForm t={t} projects={data.projects} record={r} go={go} />;
   const navigation = (
-    <div className="chips estTabs">
+    <DeskTabs className="estTabs">
       {tabs.map((label) => (
         <button
           key={label}
@@ -88,7 +89,7 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
           {t(label)}
         </button>
       ))}
-    </div>
+    </DeskTabs>
   );
   return (
     <>
@@ -179,7 +180,7 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
       ) : (
         <>
           {filter && data.rows.length > 1 && (
-            <div className="chips">
+            <DeskTabs>
               {data.rows.map((d) => (
                 <button
                   key={d.id}
@@ -191,10 +192,10 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
                   {d.project} · {d.code} ({d[filter]})
                 </button>
               ))}
-            </div>
+            </DeskTabs>
           )}
           <h2>{t("Items")}</h2>
-          <div className="chips">
+          <DeskTabs>
             {["", "unpriced", "stale"].map((key) => (
               <button
                 key={key}
@@ -206,7 +207,7 @@ function Detail({ data, t, route, actor, go, scope, hasPath, reload }) {
                 {t(filters[key] || "All")}
               </button>
             ))}
-          </div>
+          </DeskTabs>
           {!items.length && <p>{t("No matching records")}</p>}
           {items.map((i) => (
             <article key={i.id} className="panel padBox">

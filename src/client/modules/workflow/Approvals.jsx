@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { lazy, Suspense } from "react";
 const Turnaround = lazy(() =>
@@ -31,7 +32,7 @@ export function Approvals({ route, language, go, items = null }) {
     return (
       <>
         <button onClick={() => go(workflowPage.path)}>{t("back")}</button>
-        <ApprovalProtocol
+        <ApprovalProtocol standalone
           key={route.q + ":" + route.id}
           docType={route.q}
           docId={route.id}
@@ -101,7 +102,7 @@ function Inbox({ project, go, language, items, done }) {
       ) : (
         <PageHeader title={t("title")} back={() => go("/work")} />
       )}
-      <nav className="chips">
+      <DeskTabs navigation label={t("title")}>
         {["waiting", "sent-back", "done"].map((key) => (
           <button
             key={key}
@@ -114,7 +115,7 @@ function Inbox({ project, go, language, items, done }) {
             {t(key)}
           </button>
         ))}
-      </nav>
+      </DeskTabs>
       {error ? (
         <button onClick={retry}>{t("retry")}</button>
       ) : !data ? (
@@ -130,25 +131,18 @@ function Inbox({ project, go, language, items, done }) {
               go(workflowPage.path, "All", d.docId, d.project, { q: d.docType })
             }
           >
-            <span>
-              {d.docNo} · {d.project}
-              <br />
-              <small>
-                {d.module} · {t(d.status)} · {displayTime(d.since, language)}
-              </small>
-              {d.card && (
-                <>
-                  <br />
-                  <small>{cardLine(d.card, language)}</small>
-                </>
-              )}
-            </span>
-            <span>
+            <span className="wfReference">{d.docNo} · {d.project}</span>
+            <span className="wfAmount">
               {(d.amount / 100).toLocaleString("en-IN", {
                 style: "currency",
                 currency: "INR",
               })}
             </span>
+            <small className="wfMetadata">
+              <span>{d.module} · {t(d.status)}</span>
+              <time>{displayTime(d.since, language)}</time>
+            </small>
+            {d.card && <small className="wfRecord">{cardLine(d.card, language)}</small>}
           </button>
         ))
       )}

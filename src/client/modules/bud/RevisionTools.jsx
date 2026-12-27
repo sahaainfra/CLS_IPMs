@@ -1,3 +1,5 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { PencilLine as SectionPencilLine } from "lucide-react";
 import {useWords} from "../../platform/LanguagePicker.jsx";
 import { RevisionBanner } from "../../platform/revision/RevisionBanner";
 import { useState } from "react";
@@ -67,8 +69,7 @@ export function RevisionTools({ d, ctx, canEdit }) {
         </details>
       )}
       {canEdit && parent && (
-        <details className="panel padBox">
-          <summary>{word("Change a rate")}</summary>
+        <DeskSection className="panel padBox" title={word("Change a rate")} icon={SectionPencilLine} initial={false}>
           <form
             className="fields"
             onSubmit={(e) => {
@@ -125,7 +126,7 @@ export function RevisionTools({ d, ctx, canEdit }) {
             ))}
             <button>{word("Update")} {lines.length} {word("lines")}</button>
           </form>
-        </details>
+        </DeskSection>
       )}
     </>
   );

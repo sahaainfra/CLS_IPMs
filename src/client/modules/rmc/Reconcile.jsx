@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, Toolbar } from "../../platform/workdesk/PageHeader";
 import { useState, useEffect, useRef } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -415,7 +416,7 @@ export default function Reconcile({ actor, route, go, scope }) {
           </>
         }
         search={
-          <div className="chips">
+          <DeskTabs>
             {Object.entries(views).map(([k, label]) => (
               <button
                 key={k}
@@ -425,7 +426,7 @@ export default function Reconcile({ actor, route, go, scope }) {
                 {t(label)}
               </button>
             ))}
-          </div>
+          </DeskTabs>
         }
       />
       {data ? (

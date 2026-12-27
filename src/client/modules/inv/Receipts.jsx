@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import {
   grnChips as chips,
@@ -184,7 +185,7 @@ function Register({ data, route, go, scope, show, t }) {
   const rows = data.rows.filter((r) => !chip || r.chips.includes(chip));
   return (
     <>
-      <div className="chips">
+      <DeskTabs>
         {["", ...chips].map((key) => (
           <button
             key={key}
@@ -198,7 +199,7 @@ function Register({ data, route, go, scope, show, t }) {
               : data.rows.length}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {rows.length ? (
         <TreeTable
           columns={[

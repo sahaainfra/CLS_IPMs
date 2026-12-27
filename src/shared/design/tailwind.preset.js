@@ -21,7 +21,21 @@ export default {
         "error": "var(--error)",
         "good": "var(--good)",
         "caution": "var(--caution)",
-        "paper": "var(--paper)"
+        "paper": "var(--paper)",
+        "desk-start": "var(--desk-start)",
+        "desk-middle": "var(--desk-middle)",
+        "desk-end": "var(--desk-end)",
+        "desk-tail": "var(--desk-tail)",
+        "desk-edge": "var(--desk-edge)",
+        "desk-heading": "var(--desk-heading)",
+        "desk-icon": "var(--desk-icon)",
+        "desk-icon-edge": "var(--desk-icon-edge)",
+        "desk-action": "var(--desk-action)",
+        "desk-strip": "var(--desk-strip)",
+        "desk-record": "var(--desk-record)",
+        "desk-section": "var(--desk-section)",
+        "desk-accent": "var(--desk-accent)",
+        "desk-warning": "var(--desk-warning)"
       }
     }
   }

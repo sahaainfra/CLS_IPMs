@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { countChips, countsPath, scrapPhotos } from "../../../shared/stores";
 import { longDateTime } from "../../../shared/longDate";
@@ -87,7 +88,7 @@ function Register({ actor, route, go, scope, scrap, t }) {
         phoneAction
       />
       <div className="storesBar">
-        <div className="chips">
+        <DeskTabs>
           {chips.map(([label, n]) => (
             <button
               key={label}
@@ -98,7 +99,7 @@ function Register({ actor, route, go, scope, scrap, t }) {
               {t(label)} {n}
             </button>
           ))}
-        </div>
+        </DeskTabs>
       </div>
       {!shown.rows.length ? (
         <p className="panel padBox">
@@ -225,7 +226,7 @@ function Start({ stores, first, close, done, t }) {
             ))}
           </select>
         </label>
-        <div className="chips">
+        <DeskTabs>
           {[true, false].map((x) => (
             <button
               key={String(x)}
@@ -237,7 +238,7 @@ function Start({ stores, first, close, done, t }) {
               {t(x ? "All items in stock" : "Chosen items")}
             </button>
           ))}
-        </div>
+        </DeskTabs>
         {!all &&
           store?.items.map((i) => (
             <label key={i.id} className="storesTick">

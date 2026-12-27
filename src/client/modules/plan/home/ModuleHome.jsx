@@ -1,3 +1,5 @@
+import { DeskSection } from "../../../platform/workdesk/DeskParts";
+import { ChartColumn as SectionChartColumn } from "lucide-react";
 import { PlanText, planText, stateText, usePlanText } from "../text";
 import { Finance } from "../Baselines";
 import { PageHeader, usePhone } from "../../../platform/workdesk/PageHeader";
@@ -64,14 +66,13 @@ function Charts({ g, t }) {
               stroke="var(--text-link)"
             />
           </svg>
-          <details>
-            <summary>{t("Monthly progress")}</summary>
+          <DeskSection title={t("Monthly progress")} icon={SectionChartColumn} initial={false}>
             {g.series.map((r) => (
               <p key={r.day}>
                 {day(r.day)} · {percent(r.planned)} / {percent(r.actual)}
               </p>
             ))}
-          </details>
+          </DeskSection>
         </>
       )}
     </article>

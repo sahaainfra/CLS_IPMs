@@ -19,7 +19,13 @@
 .setupHome .setupChart .chartKey {
   order: 1;
 }
-.setupHome .steps li {
+.frame .setupHome .steps {
+  flex-wrap: wrap;
+}
+.frame .setupHome .steps li {
+  flex: 1 0 max-content;
+  max-width: 100%;
+  overflow-wrap: normal;
   border-top: 4px solid var(--bg-hover);
 }
 .setupHome .steps li[aria-current] {

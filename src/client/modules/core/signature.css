@@ -83,7 +83,7 @@
   margin: 0 auto;
   padding: 16px;
 }
-.checkPaper header {
+.checkPaper > header:not(.deskHeader) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -131,6 +131,11 @@
   gap: 6px;
 }
 .checkPaper .chips button {
-  min-height: 44px;
-  padding: 0 12px;
+  height:max(var(--control),var(--touch));
+  min-height:var(--control);
+  min-width:var(--touch);
+  padding:0 8px;
+  border-block:max(0px,calc((var(--touch) - var(--control)) / 2)) solid transparent;
+  background-clip:padding-box;
+  font-size:var(--body-size);
 }

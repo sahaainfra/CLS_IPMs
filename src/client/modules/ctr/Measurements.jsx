@@ -1,3 +1,5 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { Calculator as SectionCalculator } from "lucide-react";
 import { Review } from "./Review";
 import { useState } from "react";
 import { say } from "../../../shared/words/say";
@@ -207,8 +209,7 @@ function Working({ l, t, phone }) {
           {qty(l.quantity_milli - l.plan, l.unit)}
         </div>
       )}
-      <details open={!phone}>
-        <summary>{t("Show working")}</summary>
+      <DeskSection title={t("Show working")} icon={SectionCalculator} initial={!phone}>
         {l.working.kind === "steel" && rows.length > 0 && (
           <a
             className="jmsDownload"
@@ -261,7 +262,7 @@ function Working({ l, t, phone }) {
                 {JSON.parse(r.proof_files).length} {t("Photos")}
               </div>
             ))}
-      </details>
+      </DeskSection>
     </section>
   );
 }

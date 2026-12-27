@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { Toolbar } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { materials } from "../../../shared/rmcPages";
@@ -222,7 +223,7 @@ export default function Control({ ctx }) {
         t={t}
         active={!!plantId}
         search={
-          <div className="chips">
+          <DeskTabs>
             {[
               "All",
               "Waiting for approval",
@@ -238,7 +239,7 @@ export default function Control({ ctx }) {
                 {t(k)}
               </button>
             ))}
-          </div>
+          </DeskTabs>
         }
         filters={
           <label>

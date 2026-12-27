@@ -1,3 +1,4 @@
+import { PageHeader } from "../workdesk/PageHeader";
 import { useActiveTabs } from "../workdesk/useActiveTabs";
 import {planPages} from "../../modules/plan";
 import {budPages} from "../../modules/bud";
@@ -314,6 +315,21 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   );
   const text = homeText(actor?.language);
   const layoutPicker = <LayoutPicker {...{ comfortable, update }} error={prefError} t={text} />;
+  function recordRow(r) {
+    const [subject, ...details] = r.title.split(" · ");
+    return (
+      <button
+        className="workRow notificationRow"
+        key={r.id}
+        onClick={() => follow(r.link)}
+      >
+        <span>
+          <strong>{subject}</strong>
+          {details.length > 0 && <small>{details.join(" · ")}</small>}
+        </span>
+      </button>
+    );
+  }
   function follow(link) {
     const url = new URL(link, location.origin);
     if (url.origin !== location.origin) return;
@@ -620,7 +636,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     if (actor && dashboardPage && offline)
       return (
         <section className="panel padBox">
-          <h1>{text(home ? "Home" : "My Work")}</h1>
+          <PageHeader title={text(home ? "Home" : "My Work")} />
           <p role="status">
             {text("Offline. Work will refresh when connected.")}
           </p>
@@ -653,26 +669,26 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           t={text}
         />
       );
-    if(actor&&path==="/settings/words")return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><WordsPage {...{actor,go}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor&&path==="/settings/words")return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><WordsPage {...{actor,go}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     const calendarPage=calendarPages.find(p=>p.path===path);
     if(actor && calendarPage){
       const Page=CalendarPages[calendarPage.part];
-      return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><Page key={path+location.hash} {...{actor,go}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+      return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><Page key={path+location.hash} {...{actor,go}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     }
-    if(actor && path===masterPath)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><CommonMasterPage key={key+scope} {...{actor,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && path===masterPath)return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><CommonMasterPage key={key+scope} {...{actor,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     // Item Master owns rate analysis, including the original Estimates shortcut.
     const modulePage=planPages.find(p=>p.path===path) ?? budPages.find(p=>p.path===path) ?? projPages.find(p=>p.path===path) ?? mdmPages.find(p=>p.path===path) ?? estPages.find(p=>p.path===path) ?? rmcPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path) ?? finPages.find(p=>p.path===path) ?? procPages.find(p=>p.path===path) ?? invPages.find(p=>p.path===path) ?? ctrPages.find(p=>p.path===path);
-    if(actor && modulePage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><modulePage.Page key={path+scope+route.q} {...{actor,route,go,access,choose,follow,hasPath,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && modulePage) return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><modulePage.Page key={path+scope+route.q} {...{actor,route,go,access,choose,follow,hasPath,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     const reportPage=reportPages.find(p=>p.path===path);
-    if(actor && reportPage) return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><reportPage.Page key={path} part={reportPage} actor={actor} project={scope} reports={path==="/payroll/reports"}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    if(actor && path===payPages[0].path)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayHomePage {...{actor,route,go,access,choose,follow,hasPath}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    if(actor && path==="/payroll/my-payslips")return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><Slips {...{actor,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    if(actor && payPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><PayPages key={path+scope} {...{actor,route,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    if(actor && path===themePage.path)return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><ThemePage {...{actor,go}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    if(actor && operationsPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p>{text("Loading")}</p>}><OpsPages key={key+path+scope+route.id} {...{actor,route,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><UpdatePages layoutPicker={layoutPicker} key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    if(actor && ["/my-day","/agentic"].includes(path)) return hasPath(path)? <Suspense fallback={<p>{text("Loading")}</p>}><PersonalWork key={key+path+scope} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
-    if(path==="/my-day" && new URLSearchParams(location.search).get("attendanceDemo")!=="on") return <h1>{text("My Day")}</h1>;
+    if(actor && reportPage) return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><reportPage.Page key={path} part={reportPage} actor={actor} project={scope} reports={path==="/payroll/reports"}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && path===payPages[0].path)return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><PayHomePage {...{actor,route,go,access,choose,follow,hasPath}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && path==="/payroll/my-payslips")return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><Slips {...{actor,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && payPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><PayPages key={path+scope} {...{actor,route,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && path===themePage.path)return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><ThemePage {...{actor,go}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && operationsPages.some(p=>p.path===path))return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><OpsPages key={key+path+scope+route.id} {...{actor,route,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && ["/me","/hr/cover","/mis-close"].includes(path)) return hasPath(path)? <Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><UpdatePages layoutPicker={layoutPicker} key={key+path+scope+route.q+route.id} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(actor && ["/my-day","/agentic"].includes(path)) return hasPath(path)? <Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><PersonalWork key={key+path+scope} {...{actor,route,scope,go}} /></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
+    if(path==="/my-day" && new URLSearchParams(location.search).get("attendanceDemo")!=="on") return <PageHeader title={text("My Day")} />;
     if (path === "/my-day")
       return (
         <HrPage
@@ -790,7 +806,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     if (path === "/field/scan" && access.includes("scan"))
       return (
         <div className="panel padBox">
-          <h1>{text("Scan code")}</h1>
+          <PageHeader title={text("Scan code")} />
           <CodeScanner receive={scan} />
         </div>
       );
@@ -806,7 +822,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     if (target)
       return (
         <div className="panel padBox">
-          <h1>{target.labelKey}</h1>
+          <PageHeader title={target.labelKey} />
           <p>
             {target.hintKey} · {projects.find((p) => p.code === channel)?.name}
           </p>
@@ -924,7 +940,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     }
     return (
       <>
-        <h1>{text("Record or page unavailable")}</h1>
+        <PageHeader title={text("Record or page unavailable")} />
         <p>{text("Check the project and your demo role.")}</p>
         <button onClick={() => go("/home")}>{text("Home")}</button>
       </>
@@ -1151,21 +1167,13 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
                   {text(m.name)}
                 </button>
               ))}
-              {searchResult.records.map((r) => (
-                <button key={r.id} onClick={() => follow(r.link)}>
-                  {r.title}
-                </button>
-              ))}
+              {searchResult.records.map(recordRow)}
             </>
           )}
           {actor && modal === "Notifications" && (
             <>
               <ApiState error={bell.error} t={text} />
-              {bell.data?.items.map((r) => (
-                <button key={r.id} onClick={() => follow(r.link)}>
-                  {r.title}
-                </button>
-              ))}
+              {bell.data?.items.map(recordRow)}
               {bell.data?.count === 0 && <p>{text("All caught up")}</p>}
             </>
           )}

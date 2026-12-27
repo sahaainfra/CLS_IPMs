@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { ServicePlans } from "./Plans";
 import { MachineCost } from "./ServiceBills";
@@ -82,7 +83,7 @@ function PaperForm({ actor, machine, types, prior, t, close, refresh }) {
     <form className="panel padBox stack" onSubmit={submit}>
       <h2>{t("Add or renew")}</h2>
       <div className="plantFields fields">
-        <div className="chips">
+        <DeskTabs>
           {types
             .filter((o) => !prior?.id || o.id === type)
             .map((o) => (
@@ -95,7 +96,7 @@ function PaperForm({ actor, machine, types, prior, t, close, refresh }) {
                 {t(o.label)}
               </button>
             ))}
-        </div>
+        </DeskTabs>
         <label>
           {t("Document number")}
           <input
@@ -415,7 +416,7 @@ export default function Equipment360({ actor, route, go, t, machine: asset }) {
               marginSize={3}
             />
           </header>
-          <nav className="equipmentTabs">
+          <DeskTabs navigation className="equipmentTabs">
             {machine.tabs.map((k) => (
               <button
                 key={k}
@@ -425,7 +426,7 @@ export default function Equipment360({ actor, route, go, t, machine: asset }) {
                 {t(labels[k])}
               </button>
             ))}
-          </nav>
+          </DeskTabs>
           {machine.alerts.map((r) => (
             <div role="alert" key={r.id} className="plantWarning">
               {t(r.state)} · {r.reference}, {t("renew before it goes to site")}.{" "}

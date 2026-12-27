@@ -187,3 +187,7 @@
   padding-inline: var(--panel-inset);
   color: var(--ink);
 }
+
+.frame .payMenu:not([open]) > a.panel {
+  display: none;
+}

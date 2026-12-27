@@ -1,3 +1,4 @@
+import { DeskTabs } from "./DeskParts";
 import { useWords } from "../LanguagePicker";
 import { useState } from "react";
 import { Toolbar } from "./PageHeader";
@@ -91,7 +92,7 @@ export function WorkList({
       )
     : counts(matches);
   const tabs = (
-    <div className="chips">
+    <DeskTabs label={t("Work list")}>
       {[
         "core",
         "iam",
@@ -113,7 +114,7 @@ export function WorkList({
           {t(key)} {total[key]?.toLocaleString("en-IN")}
         </button>
       ))}
-    </div>
+    </DeskTabs>
   );
   function move(e) {
     if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;

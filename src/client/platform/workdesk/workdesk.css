@@ -784,10 +784,17 @@
 }
 
 .frame .content button.monthClose {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--section-gap);
+  font-variant-numeric: tabular-nums;
   font-size: var(--detail-size);
   min-height: var(--small-control);
   line-height: 1.2;
   padding-block: 0;
+}
+.monthClose time {
+  white-space: nowrap;
 }
 .frame .pageHeader .summary {
   font-size: var(--detail-size);
@@ -795,10 +802,185 @@
   line-height: 1.25;
 }
 @media (max-width: 1023px) {
-  .frame .pageHeader:has(.summary) {
-    align-items: start;
-    flex-direction: column;
-    gap: 0;
-    justify-content: center;
+  .frame .deskHeader:has(.summary) {
+    align-items: center;
+    padding: 6px;
   }
+  .frame .deskHeader .summary {
+    flex-basis: 100%;
+    padding-bottom: 4px;
+  }
+}
+
+/* The name stays static. Back and page selection have independent targets. */
+.deskHeader {
+  --header-height:var(--desk-height);
+  --target-margin:0;
+  isolation:isolate;
+  position:relative;
+  padding-inline:2px 4px;
+  color:var(--desk-heading);
+}
+.frame .heading.deskHeader {
+  gap:0 5px;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+}
+.deskHeader::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:var(--desk-inset) 0;
+  border-radius:11px;
+  border:1px solid var(--desk-edge);
+  background:linear-gradient(100deg,var(--desk-start),var(--desk-middle) 42%,var(--desk-end) 75%,var(--desk-tail));
+}
+.deskGlyph {
+  position:relative;
+  display:grid;
+  flex:none;
+  place-items:center;
+  border-radius:10px;
+  width:var(--desk-icon-size);
+  height:var(--desk-icon-size);
+  background:var(--desk-icon);
+  color:var(--desk-action);
+  border:1px solid var(--desk-icon-edge);
+}
+.deskGlyph > .deskReturn {
+  position:absolute;
+  inset:auto auto -2px -3px;
+  border-radius:50%;
+  color:var(--desk-action);
+  background:var(--surface);
+}
+.frame .deskHeader .pageBack {
+  display:grid;
+  place-items:center;
+  min-width:44px;
+  height:max(var(--touch),var(--control));
+  padding:0;
+}
+.frame .deskHeader .pageBack:hover .deskGlyph { border-color:var(--desk-accent) }
+.frame .deskHeader .pageTitle {
+  gap:0;
+  min-width:min(100%,6em);
+  flex:1 1 6em;
+  max-width:100%;
+}
+.frame .deskHeader .pageTitle h1 {
+  color:var(--desk-heading);
+  font-size:max(var(--desk-type),var(--title-size));
+  font-weight:720;
+  line-height:1.15;
+  letter-spacing:-.03em;
+  overflow-wrap:anywhere;
+  padding-block:6px;
+}
+.frame .deskHeader:lang(te) h1,.frame .deskHeader:lang(hi) h1 {
+  line-height:1.4;
+  letter-spacing:normal;
+}
+.deskSwitch {
+  display:grid;
+  flex:none;
+  place-items:center;
+  position:relative;
+  width:max(var(--touch),var(--control));
+  height:max(var(--touch),var(--control));
+}
+.frame .deskHeader .pageTitle .deskSwitch select {margin:0}
+.deskHeader .deskSwitch:focus-within {outline:2px solid var(--border-focus);border-radius:8px}
+.frame .deskHeader .pageTitle:focus-within {outline:none}
+.frame .deskHeader > button:not(.pageBack),
+.frame .deskRecord, .frame .deskToggle, .frame .deskAction {
+  --target-margin:0;
+  --paint-size:var(--control);
+  background:var(--surface);
+  color:var(--desk-action);
+  border-color:var(--desk-icon-edge);
+  border-radius:9px;
+  gap:5px;
+  font-weight:650;
+  line-height:1.22;
+  max-width:100%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.frame .deskHeader > button:not(.pageBack):hover,
+.frame .deskRecord:hover, .frame .deskToggle:hover, .frame .deskAction:hover {background-color:var(--desk-start)}
+.frame .deskRecord, .frame .deskToggle {
+  background-color:var(--desk-record);
+  justify-content:flex-start;
+  text-align:start;
+}
+.frame .deskToggle {
+  background-color:var(--desk-section);
+  width:100%;
+  gap:7px;
+  font-size:var(--section-size);
+}
+.frame .deskToggle small {margin-left:auto;color:var(--desk-action);font-size:var(--detail-size)}
+.frame .deskToggle > svg:last-child:not(small + svg) {margin-left:auto}
+.deskToggle[aria-expanded=true] > svg:last-child {transform:rotate(180deg)}
+.deskCount {
+  padding:1px 6px;
+  border-radius:12px;
+  color:var(--desk-heading);
+  background:var(--desk-start);
+  font-variant-numeric:tabular-nums;
+}
+.deskSection, .deskSection h2 {min-width:0}
+.deskSection svg, .deskRecord svg, .deskAction svg, .deskHeader svg {flex:none}
+.frame .deskTabs.chips {
+  --target-margin:0;
+  --paint-size:var(--control);
+  display:flex;
+  align-items:center;
+  flex-flow:row nowrap;
+  gap:1px;
+  background:var(--desk-strip);
+  min-width:0;
+  max-width:100%;
+  width:max-content;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  padding:0 2px;
+  margin:0;
+  border-radius:11px;
+  scrollbar-width:thin;
+}
+.frame .deskTabs.chips button {
+  padding-inline:12px;
+  white-space:nowrap;
+  color:var(--desk-heading);
+  background-color:transparent;
+  border:none;
+  border-radius:9px;
+  flex:1 0 auto;
+  font-weight:600;
+  font-size:var(--body-size);
+}
+.frame .deskTabs.chips button:is([aria-pressed=true],[aria-current=page],[aria-selected=true]) {
+  background-color:var(--surface);
+  color:var(--desk-action);
+  font-weight:750;
+  box-shadow:0 1px 3px var(--line);
+}
+.frame .deskTabs.chips button:focus-visible {outline-offset:-3px}
+@media(max-width:699px){
+  .frame .deskTabs.chips {width:100%}
+  .frame .deskTabs.chips button {padding-inline:4px;font-size:max(12px,var(--detail-size))}
+}
+@media(max-width:379px){
+  .frame .deskTabs.chips button {padding-inline:3px;font-size:var(--detail-size)}
+}
+@media(min-width:700px){
+  .deskHeader {padding-inline:7px}
+  .frame .heading.deskHeader {column-gap:8px}
+  .frame .deskHeader > .deskAction {padding-inline:15px}
+}
+@media(min-width:1024px) and (pointer:fine){
+  .frame .deskTabs.chips {padding-block:3px}
 }
