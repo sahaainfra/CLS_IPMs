@@ -803,3 +803,45 @@ dialog.planHome {
 .frame .content .planPages .planHead > .downloads select {
   width: auto;
 }
+@media (min-width: 1024px) {
+  .planPages .ganttRow {
+    line-height: 1.15;
+    padding-block: 1px;
+  }
+  .planPages .ganttChart .groupTitle {
+    margin-block: 0;
+    font-size: var(--detail-size);
+    padding-block: 1px;
+  }
+  .planPages .ganttEnd {
+    flex-direction: column;
+    align-items: end;
+    gap: 0;
+  }
+  .planPages .milestoneRow,
+  .planPages .planRows tbody {
+    line-height: 1.15;
+  }
+  .planPages .milestoneRow > dl {
+    margin-block: 0;
+  }
+  .frame .planPages .planRows tbody :is(th, td) {
+    padding-block: 1px;
+  }
+}
+@media (min-width: 1024px) {
+  .planPages .planRows td:nth-child(2) {
+    min-width: 24rem;
+  }
+  .frame .planPages .planRows :is(th, td) {
+    padding-inline: var(--section-gap);
+    font-size: var(--detail-size);
+  }
+}
+@media (min-width: 1024px) {
+  .frame .content .planPages .programmeTable.planRows tbody th[scope="row"] {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    min-width: max-content;
+  }
+}
