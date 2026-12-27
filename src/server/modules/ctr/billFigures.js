@@ -40,14 +40,14 @@ export function compare(g, q = {}, internal = false) {
  JOIN bill_client_bills b ON b.id=l.bill_id WHERE b.company_id=? AND b.project_id=? AND l.deleted_at IS NULL AND b.deleted_at IS NULL AND l.certified_milli IS NOT NULL GROUP BY l.boq_line_id
  ), mapped AS (
  SELECT i.id,i.wbs_code wbs,i.description,i.unit,i.boq_line_id explicitId,i.client_boq_code code,o.reference workOrder,
- c.name party,coalesce(i.boq_line_id,(SELECT b.id FROM proj_boq_lines b JOIN proj_wbs w ON w.id=b.wbs_id JOIN proj_records r ON r.id=b.record_id WHERE b.company_id=i.company_id AND b.project_id=i.project_id AND w.code=i.wbs_code AND b.deleted_at IS NULL AND r.state='APPROVED' AND r.deleted_at IS NULL ORDER BY b.created_at DESC LIMIT 1)) boqId,
+ f.id firmId,c.name party,coalesce(i.boq_line_id,(SELECT b.id FROM proj_boq_lines b JOIN proj_wbs w ON w.id=b.wbs_id JOIN proj_records r ON r.id=b.record_id WHERE b.company_id=i.company_id AND b.project_id=i.project_id AND w.code=i.wbs_code AND b.deleted_at IS NULL AND r.state='APPROVED' AND r.deleted_at IS NULL ORDER BY b.created_at DESC LIMIT 1)) boqId,
  i.certified_milli+coalesce(sub.qty,0) quantity,i.certified_paise+coalesce(sub.amt,0) amount
  FROM ctr_work_order_items i JOIN ctr_work_orders o ON o.id=i.work_order_id JOIN ctr_subcontractors f ON f.id=o.subcontractor_id JOIN mdm_catalog c ON c.id=f.partner_id LEFT JOIN sub ON sub.id=i.id
  WHERE i.company_id=? AND i.project_id=? AND o.deleted_at IS NULL AND i.deleted_at IS NULL AND o.state IN ('APPROVED','ISSUED','CLOSED'))
- SELECT m.*,b.unit clientUnit,b.item_code itemCode,client.qty clientQty,client.amt clientAmount,
+ SELECT * FROM (SELECT m.*,b.unit clientUnit,b.item_code itemCode,client.qty clientQty,client.amt clientAmount,
  sum(m.quantity) over(partition by m.boqId,m.unit) subQty,sum(m.amount) over(partition by m.boqId) subAmount
- FROM mapped m LEFT JOIN proj_boq_lines b ON b.id=m.boqId LEFT JOIN client ON client.id=m.boqId WHERE (?='' OR m.boqId=?)
- ORDER BY m.wbs,m.workOrder,m.id LIMIT ? OFFSET ?`,
+ FROM mapped m LEFT JOIN proj_boq_lines b ON b.id=m.boqId LEFT JOIN client ON client.id=m.boqId WHERE (?='' OR m.boqId=?)) WHERE (?='' OR firmId=?)
+ ORDER BY wbs,workOrder,id LIMIT ? OFFSET ?`,
     s.c,
     p,
     internal ? g.bill?.id || "" : "",
@@ -57,7 +57,9 @@ export function compare(g, q = {}, internal = false) {
     p,
     q.boqItemId || "",
     q.boqItemId || "",
-    internal ? -1 : limit,
+    q.subcontractorId || "",
+    q.subcontractorId || "",
+    internal || q.exportAll ? -1 : limit,
     internal ? 0 : offset,
   );
   for (const r of rows) {
@@ -85,7 +87,10 @@ export function compare(g, q = {}, internal = false) {
   return { enabled, rows, limit, offset };
 }
 export function clientCompare(d, r) {
-  return compare(ctrScope(d, r.actor, r.query.projectId, view, flag), r.query);
+  return compare(ctrScope(d, r.actor, r.query.projectId, view, flag), {
+    ...r.query,
+    exportAll: r.exportAll,
+  });
 }
 export function available(g) {
   const rows = [];
@@ -524,13 +529,15 @@ export function calculate(g, b) {
       })
     : [];
   return {
-    input: b,
+    input: { ...b, projectId: g.projectId, workOrderId: g.o.id },
     day,
     items,
     chosen,
     mode,
     variation,
     gross,
+    previousGross: sum(items, "previousAmount"),
+    cumulativeGross: sum(items, "previousAmount") + gross,
     comparison,
     checkInvoice,
     tolerance,

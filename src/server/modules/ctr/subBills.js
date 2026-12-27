@@ -156,7 +156,10 @@ export function detail(g) {
     figures,
     protocol,
     invoiceUrl: fileId ? files(d).get(a, fileId).downloadUrl : null,
-    ...(editable && { available: available(g) }),
+    ...(editable && {
+      available: available(g),
+      variation: !!JSON.parse(o.order_detail || "{}").pv,
+    }),
   };
 }
 export function listBills(d, r) {
@@ -267,11 +270,7 @@ export function listBills(d, r) {
 export function writeLines(g, id, f) {
   const { s, projectId: project_id } = g;
   const common = { bill_id: id, project_id };
-  for (const table of [
-    "ctr_bill_lines",
-    "ctr_bill_adjustments",
-    "ctr_pv_periods",
-  ]) {
+  for (const table of ["ctr_bill_lines", "ctr_bill_adjustments"]) {
     for (const old of s.all(
       "SELECT * FROM " + table + " WHERE bill_id=? AND deleted_at IS NULL",
       id,
@@ -302,13 +301,26 @@ export function writeLines(g, id, f) {
       level: x.level || null,
       note: x.note || null,
     });
+  // The unique bill link survives toggling variation off and back on.
+  const period = s.one(
+    "SELECT * FROM ctr_pv_periods WHERE bill_id=? AND company_id=?",
+    id,
+    s.c,
+  );
   if (f.variation)
-    s.save("ctr_pv_periods", {
-      ...common,
-      work_order_id: g.o.id,
-      month: f.variation.month,
-      working: JSON.stringify(f.variation),
-    });
+    s.save(
+      "ctr_pv_periods",
+      {
+        deleted_at: null,
+        ...common,
+        work_order_id: g.o.id,
+        month: f.variation.month,
+        working: JSON.stringify({ ...f.variation, billId: id }),
+      },
+      period,
+    );
+  else if (period && !period.deleted_at)
+    s.save("ctr_pv_periods", { deleted_at: instant(g.deps) }, period);
 }
 function code(g, key) {
   for (let n = 0; ; n++) {

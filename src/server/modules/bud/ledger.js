@@ -554,6 +554,24 @@ for (const [name, stage] of Object.entries(events)) {
   });
   on(name, (p, actor, deps) => commitment(p, actor, deps, stage, name));
 }
+// A negative actual must match the signed correction or price decrease
+// in this approved bill. Only a quantity correction reopens commitment.
+function approvedBillCredit(s, p) {
+  if (p.docType !== "CTR_SUB_BILL" || !Number.isSafeInteger(p.amountPaise))
+    return false;
+  const b = s.one(
+    "SELECT bill_json FROM ctr_bills WHERE company_id=? AND project_id=? AND id=? AND reference=? AND state='APPROVED' AND deleted_at IS NULL",
+    s.c, p.projectId, p.docId, p.docNo,
+  );
+  if (!b?.bill_json) return false;
+  const { items, variation } = JSON.parse(b.bill_json);
+  const suffix = p.consumes ? "" : "-pv";
+  const item = items.find((i) => p.eventId === p.docId + "-" + i.id + suffix);
+  if (!item || p.budgetLine !== item.budgetLine) return false;
+  return p.consumes
+    ? item.commitment === p.consumes && item.amount === p.amountPaise
+    : variation?.rows.some((r) => r.itemId === item.id && r.paidPaise === p.amountPaise);
+}
 function commitment(p, actor, deps, stage, name) {
   if (name === "fin.payment.posted" && p.costCode === "OPENING" && !p.wbsCode)
     return;
@@ -572,14 +590,7 @@ function commitment(p, actor, deps, stage, name) {
   check(
     [wbsCode, costCode, p.docNo, p.eventId].every(valid) &&
       (number(amountPaise) ||
-        (name === "bill.sub.approved" && p.docType === "CTR_SUB_BILL" &&
-          Number.isSafeInteger(amountPaise) && p.consumes && s.one(
-            `SELECT 1 FROM ctr_bill_lines l JOIN ctr_bills b ON b.id=l.bill_id
-             JOIN ctr_work_order_items i ON i.id=l.work_order_item_id
-             WHERE b.company_id=? AND b.project_id=? AND b.id=? AND b.state='APPROVED'
-             AND i.event_id=? AND l.deleted_at IS NULL GROUP BY i.id HAVING sum(l.amount_paise)=?`,
-            s.c, projectId, p.docId, p.consumes, amountPaise,
-          ))) &&
+        (name === "bill.sub.approved" && approvedBillCredit(s, p))) &&
       number(quantityMilli) &&
       (!quantityMilli || valid(p.item)),
     422,

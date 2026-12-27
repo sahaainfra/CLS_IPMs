@@ -129,6 +129,7 @@ test("RA certification, invoice checks, holds and commitment consumption", async
     qs(root + "/preview", "POST", { ...input, ...extra }, status);
   await preview({ lineIds: [] }, 422);
   await preview({ lineIds: [m.id] }, 422);
+  await preview({ kind: "MILESTONE" }, 422);
   await preview({ tds: 400 }, 422);
   await preview({ otherPaise: 5 }, 422);
   await denied(root, "POST", input, 403);
@@ -215,8 +216,41 @@ test("RA certification, invoice checks, holds and commitment consumption", async
     (await preview()).rows.find((x) => x.code === "ADVANCE").amount,
     25,
   );
+  // A posted issue at 2 × ₹10 with 5% handling and an approved wage recovery.
+  set(
+    `INSERT INTO ctr_wo_chargeable(id,company_id,project_id,created_at,created_by,updated_at,updated_by,work_order_id,item_id,name,unit,handling_bp)
+   SELECT 'test-charge',company_id,project_id,created_at,created_by,updated_at,updated_by,?,item_id,'Material',unit,500 FROM inv_issues WHERE project_id='LVR-A' LIMIT 1`,
+    workOrderId,
+  );
+  set(
+    `INSERT INTO inv_issue_slips(id,company_id,project_id,created_at,created_by,updated_at,updated_by,reference,store_id,kind,day,subcontractor_id,state,work_order_id)
+   SELECT 'test-slip',company_id,project_id,created_at,created_by,updated_at,updated_by,'ISS-8801',store_id,'SUBCON',day,?,'POSTED',? FROM inv_issue_slips WHERE project_id='LVR-A' LIMIT 1`,
+    firm.partner_id,
+    workOrderId,
+  );
+  set(`INSERT INTO inv_issues(id,company_id,project_id,created_at,created_by,updated_at,updated_by,store_id,item_id,day,quantity_milli,unit,slip_id,rate_paise)
+   SELECT 'test-issue',company_id,project_id,created_at,created_by,updated_at,updated_by,store_id,item_id,day,2000,unit,'test-slip',1000 FROM inv_issues WHERE item_id=(SELECT item_id FROM ctr_wo_chargeable WHERE id='test-charge') AND project_id='LVR-A' LIMIT 1`);
+  set(`INSERT INTO ctr_debit_notes(id,company_id,project_id,created_at,created_by,updated_at,updated_by,reference,work_order_id,kind,day,words,amount_paise,state,answer)
+   SELECT 'wage',company_id,project_id,created_at,created_by,updated_at,updated_by,'SDN-8801',work_order_id,'WAGES',day,'Wages',3500,'APPROVED','ACKNOWLEDGED' FROM ctr_debit_notes WHERE reference='SDN-0002'`);
   const draft = await qs(root, "POST", input, 201),
     url = root + "/" + draft.id;
+  assert.equal(
+    draft.figures.rows.find((l) => l.code === "CHARGE").amount,
+    2100,
+  );
+  assert.equal(
+    draft.figures.rows.find((l) => l.code === "SECURITY").amount,
+    4200,
+  );
+  assert.equal(draft.figures.rows.find((l) => l.code === "WAGES").amount, 3500);
+  assert.equal(
+    (await qs(url + "/sources/test-issue")).slips[0].reference,
+    "ISS-8801",
+  );
+  assert.equal(
+    (await preview({ billId: draft.id })).gross,
+    draft.figures.gross,
+  );
   await qs(root, "POST", input, 409);
   set(`INSERT INTO ctr_debit_notes(id,company_id,project_id,created_at,created_by,updated_at,updated_by,reference,work_order_id,kind,day,words,amount_paise,state,answer)
  SELECT 'rework',company_id,project_id,created_at,created_by,updated_at,updated_by,'SDN-8800',work_order_id,'REPAIR',day,'NCR rework',5000,'APPROVED','ACKNOWLEDGED' FROM ctr_debit_notes WHERE reference='SDN-0002'`);
@@ -266,5 +300,94 @@ test("RA certification, invoice checks, holds and commitment consumption", async
     db.prepare("SELECT bill_id FROM ctr_debit_notes WHERE id='rework'").get()
       .bill_id,
     draft.id,
+  );
+
+  // Another signed measurement on the same work order. Carry comes from the
+  // last approval and previously recovered sources must stay off this bill.
+  set(`INSERT INTO ctr_measurements(id,company_id,project_id,created_at,created_by,updated_at,updated_by,reference,work_order_id,measured_to,checked_on,state,location,signed_at,signed_by,review_json)
+ SELECT 'next-m',company_id,project_id,created_at,created_by,updated_at,updated_by,'JMS-8002',work_order_id,measured_to,checked_on,state,location,signed_at,signed_by,review_json FROM ctr_measurements WHERE id='test-m'`);
+  set(`INSERT INTO ctr_measurement_lines(id,company_id,project_id,created_at,created_by,updated_at,updated_by,measurement_id,work_order_item_id,description,activity_id,location,quantity_milli,amount_paise,rate_paise,part_bp,unit)
+ SELECT 'next-line',company_id,project_id,created_at,created_by,updated_at,updated_by,'next-m',work_order_item_id,description,activity_id,location,quantity_milli,amount_paise,rate_paise,part_bp,unit FROM ctr_measurement_lines WHERE id='test-line'`);
+  const next = {
+    ...input,
+    invoice: { ...input.invoice, number: "PV-001", date: "2026-12-18" },
+    lineIds: ["next-line"],
+    billedOn: "2026-12-18",
+  };
+  const plain = await preview(next);
+  assert.equal(
+    plain.rows.find((x) => x.code === "CARRY").amount,
+    done.figures.carry,
+  );
+  assert.ok(
+    !plain.rows.some((x) =>
+      ["WAGES", "CHARGE", "DEBIT", "ADVANCE", "MATERIAL"].includes(x.code),
+    ),
+  );
+  setting("ctr.opt.price_variation", true);
+  const pv = {
+    baseDate: "2025-05-01",
+    thresholdPaise: 0,
+    thresholdBp: 0,
+    components: [
+      { name: "Labour", index: "CPI", baseMonth: "2025-05", shareBp: 5000 },
+    ],
+  };
+  set(
+    "UPDATE ctr_work_orders SET order_detail=json_set(coalesce(order_detail,'{}'),'$.pv',json(?)) WHERE id=?",
+    JSON.stringify(pv),
+    workOrderId,
+  );
+  const indices = "ctr/work-orders/" + workOrderId + "/indices";
+  for (const [month, valueMilli] of [
+    ["2025-05", 100000],
+    ["2026-12", 90000],
+  ]) {
+    const list = await qs(indices, "POST", {
+      month,
+      valueMilli,
+      source: "CPI bulletin " + month,
+      name: "CPI",
+    });
+    await fin(
+      indices + "/" + list.find((l) => l.month === month).id + "/check",
+      "POST",
+      {},
+    );
+  }
+  let withPV = await qs(root, "POST", { ...next, variation: true }, 201);
+  const pvUrl = root + "/" + withPV.id;
+  for (const variation of [true, false, true]) {
+    withPV = await qs(pvUrl, "PATCH", {
+      ...next,
+      variation,
+      version: withPV.version,
+    });
+    assert.equal(withPV.figures.gross, variation ? 399000 : 420000);
+  }
+  assert.equal(
+    db
+      .prepare("SELECT count(*) n FROM ctr_pv_periods WHERE bill_id=?")
+      .get(withPV.id).n,
+    1,
+  );
+  assert.equal(
+    (await qs(pvUrl + "/submit", "POST", { version: withPV.version })).state,
+    "SUBMITTED",
+  );
+
+  await act(se, withPV.id);
+  await act(pm, withPV.id);
+  await act(fin, withPV.id, {
+    acceptDifference: true,
+    comment: "Verified CPI adjustment",
+  });
+  assert.equal(
+    db
+      .prepare(
+        "SELECT sum(amount_paise) n FROM bud_cost_entries WHERE kind='ACTUAL' AND doc_no=?",
+      )
+      .get(withPV.reference).n,
+    399000,
   );
 });

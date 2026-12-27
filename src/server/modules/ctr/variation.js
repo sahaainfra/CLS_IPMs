@@ -311,6 +311,7 @@ export function variation(deps, a, b, save = false) {
     );
     return { ...master, ...JSON.parse(existing.working) };
   }
+  check(!save || !bill.bill_json,409,"Use bill entry for price variation");
   const month = b.month || (bill.period_to || bill.billed_on)?.slice(0, 7);
   check(
     validMonth(month) &&

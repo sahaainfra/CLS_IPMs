@@ -63,7 +63,11 @@ function sheet(deps, actor, { projectId, subcontractorId }) {
 }
 export const clientKey = "client-vs-subcontract";
 function clientSheet(deps, actor, q) {
-  const result = clientCompare(deps, { actor, query: q });
+  const result = clientCompare(deps, {
+    actor,
+    query: { ...q, offset: 0 },
+    exportAll: true,
+  });
   check(result.enabled, 404, "Page unavailable");
   const rows = result.rows.map((x) => ({
     ...x,
@@ -82,6 +86,7 @@ function clientSheet(deps, actor, q) {
     title: "Client vs subcontract",
     asOf: today(deps),
     filters: {
+      subcontractorId: q.subcontractorId || "",
       boqItemId: q.boqItemId || "",
       limit: result.limit,
       offset: result.offset,

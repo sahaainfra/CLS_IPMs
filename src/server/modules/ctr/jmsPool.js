@@ -111,7 +111,11 @@ export function pool(d, a, q, holds = false, editing = null) {
     LEFT JOIN used ON used.measurement_id=m.id AND used.work_order_item_id=l.work_order_item_id
     LEFT JOIN quality ON quality.line_id=l.id
     WHERE m.company_id=? AND m.project_id=? AND m.state IN ('APPROVED','BILLED')
-      AND (?=0 OR (m.signed_at IS NOT NULL AND m.checked_on IS NOT NULL AND m.review_json IS NOT NULL)) AND m.deleted_at IS NULL AND l.deleted_at IS NULL AND o.deleted_at IS NULL
+      AND (?=0 OR (m.signed_at IS NOT NULL AND m.signed_by IS NOT NULL AND m.checked_on IS NOT NULL
+        AND json_extract(m.review_json,'$.approvedOn') IS NOT NULL
+        AND (coalesce(json_array_length(m.review_json,'$.selected'),0)=0 OR
+            (json_extract(m.review_json,'$.testDay') IS NOT NULL AND json_array_length(m.review_json,'$.selected')=json_array_length(m.review_json,'$.tests')))
+        AND NOT EXISTS(SELECT 1 FROM json_each(m.review_json,'$.tests') test WHERE json_extract(test.value,'$.outside')=1))) AND m.deleted_at IS NULL AND l.deleted_at IS NULL AND o.deleted_at IS NULL
       AND o.state IN ('APPROVED','ISSUED','CLOSED') AND (?='' OR o.id=?)
       AND (l.quantity_milli>coalesce(used.qty,0) OR (l.balance_of IS NOT NULL AND used.qty IS NULL))
       AND (coalesce(json_array_length(quality.issues),0)>0)=?
@@ -175,7 +179,7 @@ export function pool(d, a, q, holds = false, editing = null) {
     projects,
     project: projectId,
     rows,
-    canBill: can(a, "ctr.jms.check", { projectId }),
+    canBill: can(a, "ctr.subbill.create", { projectId }),
   };
 }
 export function abstract(d, a, q) {

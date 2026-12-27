@@ -15,8 +15,9 @@ export function evidence(d, r) {
   result.slips = s.all(
     `SELECT h.reference,h.id,h.day,i.quantity_milli quantity,i.unit,i.rate_paise rate,i.returned_milli returned,
  g.reference receipt,g.id receiptId,t.reference returnNote,t.id returnId FROM inv_issue_slips h JOIN inv_issues i ON h.id=i.slip_id
- LEFT JOIN inv_lots l ON l.id=i.batch_id LEFT JOIN inv_grn_lines gl ON gl.id=l.source_id
- LEFT JOIN inv_grns g ON (g.id=gl.grn_id OR g.id=l.source_id) AND g.project_id=h.project_id AND g.company_id=h.company_id AND g.deleted_at IS NULL
+ LEFT JOIN inv_stock_uses u ON u.line_id=i.id AND u.doc_type='INV_ISSUE' AND u.company_id=h.company_id AND u.deleted_at IS NULL
+ LEFT JOIN inv_grn_lines gl ON gl.id=u.grn_line_id AND gl.deleted_at IS NULL
+ LEFT JOIN inv_grns g ON g.id=gl.grn_id AND g.project_id=h.project_id AND g.company_id=h.company_id AND g.deleted_at IS NULL
  LEFT JOIN inv_returns t ON t.slip_id=h.id AND t.deleted_at IS NULL
  WHERE h.company_id=? AND h.project_id=? AND h.work_order_id=? AND h.subcontractor_id=? AND h.deleted_at IS NULL AND i.deleted_at IS NULL
  AND (i.id=? OR EXISTS(SELECT 1 FROM ctr_material_accounts a JOIN ctr_material_account_lines m ON m.account_id=a.id JOIN ctr_wo_free_issue f ON f.id=m.free_issue_id
@@ -28,9 +29,12 @@ export function evidence(d, r) {
     x.sourceId,
     x.sourceId,
   );
-  const ids = result.slips
-    .flatMap((l) => [l.id, l.receiptId, l.returnId])
-    .filter(Boolean);
+  const ids = [
+    x.sourceId,
+    ...result.slips
+      .flatMap((l) => [l.id, l.receiptId, l.returnId])
+      .filter(Boolean),
+  ];
   for (const f of s.all(
     `SELECT DISTINCT f.id,f.name FROM core_record_files r JOIN core_files f ON f.id=r.file_id WHERE r.entity_id IN (SELECT value FROM json_each(?))
  AND f.company_id=? AND f.project_id=? AND f.deleted_at IS NULL AND r.deleted_at IS NULL LIMIT 100`,
