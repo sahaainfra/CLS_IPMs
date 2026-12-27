@@ -21,6 +21,10 @@ everySize("Pay components master", async (page, w) => {
   await projectSession(page, "swathi.g");
   const project = w === 390 ? "NH44-B" : "LVR-A";
   await page.goto("/#/pay/home?project=" + project);
+  const header = page.locator(".payHome header");
+  await expect(header.locator(".payMenu summary")).toBeAttached();
+  if (await header.locator(".payMenu summary").isHidden())
+    await header.getByRole("button", { name: "More", exact: true }).click();
   await page.locator(".payMenu summary").click();
   await view("payroll-menu");
   await page.getByRole("link", { name: "Pay components list" }).click();

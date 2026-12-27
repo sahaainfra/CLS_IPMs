@@ -260,6 +260,9 @@
   .payFilters :is(select, input) {
     padding-inline: 3px;
   }
+  .payPage .payEntry[data-report] > button:first-child {
+    flex-basis: 100%;
+  }
   .payEntry .downloads svg {
     display: none;
   }

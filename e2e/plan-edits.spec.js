@@ -14,6 +14,10 @@ test("Planning draft changes, undo and printed programme", async ({ page }) => {
   await page.goto("/#/plan/programme?project=LVR-A");
   await desk.getByLabel("Filter by WBS or activity").fill("TB-S11");
   for (const type of ["Excel", "PDF"]) {
+    const exports = desk.locator(".programmeReport");
+    await expect(exports).toBeVisible();
+    if (!(await exports.evaluate((element) => element.hasAttribute("open"))))
+      await exports.locator("summary").click();
     const [file] = await Promise.all([
       page.waitForEvent("download", { timeout: 30000 }),
       button(type).click(),

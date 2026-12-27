@@ -518,6 +518,8 @@
 .mdmBook .categoryTree .groupTitle,
 .mdmBook .categoryTree .groupTitle + .workRow {
   margin-block: 0;
+}
+.mdmBook .categoryTree .groupTitle {
   min-height: 44px;
 }
 @media (max-width: 479px) {
