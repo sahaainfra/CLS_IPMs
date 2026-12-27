@@ -32,7 +32,7 @@ const shown = (o, v, t) =>
     : typeof v === "boolean"
       ? t(v ? "On" : "Off")
       : {
-          COUNT:()=>String(v),SOURCE:()=>v,BARS:()=>Object.entries(v).map(([k,n])=>k+" mm · "+n+" g/m").join(", "),
+          COUNT:()=>String(v),BACK:()=>v,SOURCE:()=>v,BARS:()=>Object.entries(v).map(([k,n])=>k+" mm · "+n+" g/m").join(", "),
           SWITCH: () => t(v ? "On" : "Off"),
           PERCENT: () => percent(v),
           DAYS: () => v + " " + t("days"),
@@ -301,7 +301,7 @@ function Change({ sheet, projectId, who, close, done, t }) {
         ? o.unit
           ? Number(f.value === "on")
           : f.value === "on"
-        : ["SECTION","SOURCE"].includes(o.unit)
+        : ["SECTION","SOURCE","BACK"].includes(o.unit)
           ? String(f.value).trim()
           : ["COUNT","DAYS", "MONTHS"].includes(o.unit)
             ? Number(f.value)
@@ -379,8 +379,8 @@ function Change({ sheet, projectId, who, close, done, t }) {
                 <input
                   name="value"
                   required
-                  inputMode={["SECTION","SOURCE"].includes(o.unit) ? "text" : "decimal"}
-                  {...(!["SECTION","SOURCE"].includes(o.unit) && {
+                  inputMode={["SECTION","SOURCE","BACK"].includes(o.unit) ? "text" : "decimal"}
+                  {...(!["SECTION","SOURCE","BACK"].includes(o.unit) && {
                     type: "number",
                     min: 0,
                     step: ["COUNT","DAYS", "MONTHS"].includes(o.unit) ? 1 : 0.01,

@@ -227,7 +227,7 @@ export function taxInvoice(d) {
   };
 }
 export function raBill(d) {
-  const rows = d.lines.map((l) => ({ ...l, prevAmt: Math.round((l.prev * l.rate) / 1000), thisAmt: Math.round((l.now * l.rate) / 1000) }));
+  const rows = d.lines.map((l) => ({ ...l, prevAmt: l.previousValue ?? Math.round((l.prev * l.rate) / 1000), thisAmt: l.billValue ?? Math.round((l.now * l.rate) / 1000) }));
   const gross = sum(rows, "thisAmt");
   const net = gross + sum(d.adds, "amount") - sum(d.cuts, "amount");
   return {
@@ -268,7 +268,7 @@ export function raBill(d) {
       return [
         {
           blocks: [
-            B.boxRow([{ title: "CLIENT", name: d.client.name, rows: partyRows(d.client), region: "billto" }, { title: "BILL DETAILS", rows: d.details, region: "number" }, { title: "CONTRACT", rows: d.contract, region: "contract" }]),
+            B.boxRow([{ title: d.clientLabel || "CLIENT", name: d.client.name, rows: partyRows(d.client), region: "billto" }, { title: "BILL DETAILS", rows: d.details, region: "number" }, { title: "CONTRACT", rows: d.contract, region: "contract" }]),
             ...table,
             B.totalsBlock({
               rightW: 110,

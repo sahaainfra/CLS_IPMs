@@ -182,3 +182,4 @@ Adds the commercial snapshot and issue and acceptance evidence to ctr_work_order
 | 20261226172800_wo_bill_guards | Index project, company and work-order foreign keys. Check extra work against the approved period and PD decision on bill lines. | Down script removes the two bill guards and their supporting indexes. |
 | 20261226185000_jms_entry | Measurement books, working rows, representative checks and daily progress evidence links. |
 - 20261227014200_jms_review adds measurement reviews, linked corrections, client certificates, NCR holds and bill checks.
+- 20261227042800_sub_bills stores the bill calculation, MSME date, carry, payments and debit note cost allocation. It registers the RA pages and indexes reservations.
