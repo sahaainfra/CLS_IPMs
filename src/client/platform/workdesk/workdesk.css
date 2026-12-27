@@ -687,7 +687,10 @@
   min-height: var(--list-height);
   justify-content: space-between;
 }
-.treeLeaf small {
+.treeLeaf.workRow .status {
+  max-width: 100%;
+}
+.treeLeaf .muted {
   display: block;
   font-weight: 400;
   color: var(--muted);

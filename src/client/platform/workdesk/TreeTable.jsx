@@ -74,16 +74,20 @@ export function TreeTable({
                           <button
                             type="button"
                             aria-pressed={row.id === selected}
-                            className="treeLeaf"
+                            className={phone ? "treeLeaf workRow" : "treeLeaf"}
                             onClick={() => select(row.id)}
                           >
                             <span>
                               <b>{row.title}</b>
-                              {phone && <small>{row.detail}</small>}
+                              {phone && (
+                                <span className="muted">{row.detail}</span>
+                              )}
                             </span>
                             {phone && (
-                              <span className={"status " + (row.tone ?? "")}>
-                                {row.status}
+                              <span>
+                                <span className={"status " + (row.tone ?? "")}>
+                                  {row.status}
+                                </span>
                               </span>
                             )}
                           </button>
