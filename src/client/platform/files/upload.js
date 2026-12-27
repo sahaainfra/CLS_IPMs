@@ -31,6 +31,19 @@ export async function request(
   return response.json();
 }
 export async function sendFile(item) {
+  if(item.jms){
+    const {path,method,body,photos,ask}=item.jms;
+    const fileIds=[];
+    for (const [i,p] of photos.entries()) fileIds.push((await sendFile({...p,key:item.key+"-photo-"+i,owner:item.owner})).id);
+    const m=method?await api(path,{method,body:{...body,fileIds},key:item.key,owner:item.owner}):body;
+    if (!ask) return m;
+    try {
+      return await api("ctr/measurements/"+m.id+"/send-for-signature",{method:"POST",body:{},key:item.key+"-send",owner:item.owner});
+    } catch(error) {
+      if (method && error.status === 422) return m;
+      throw error;
+    }
+  }
   if (item.language) return api("iam/me/language", {
     method:"PUT", body:{ language:item.language }, owner:item.owner, key:item.key,
   });

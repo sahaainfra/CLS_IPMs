@@ -20,15 +20,14 @@ usePersonalServer(
             "SELECT l.* FROM bud_lines l JOIN bud_documents b ON b.id=l.budget_id WHERE b.kind='BUDGET' AND b.state='APPROVED' AND l.wbs_code=? AND l.resource=?",
           )
           .get(wbs, name);
-    newOrder(lvr, "WO-0006", [
-      {
-        wbs_code: "LVR-A.06.003",
-        description: "Chasing of walls for conduits",
-        unit: "m",
-        quantity_milli: 2000000,
-        amount_paise: 24000000,
-      },
-    ]);
+    // The work-order seed now supplies the blocked chasing order.
+    const chasing = placed("WO-0006");
+    expect(chasing.project_id).toBe(lvr.project_id);
+    expect(itemsOf(chasing)[0]).toMatchObject({
+      wbs_code: "LVR-A.06.003",
+      amount_paise: 24000000,
+      description: "Chasing and making good for conduits in RCC walls",
+    });
     // What the first revision of the piling adds.
     newOrder(nh, "WO-0004", [
       {
@@ -140,7 +139,7 @@ everySize("Subcontracts dashboard", async (page, w) => {
   await expect(row("NH44-B.03.002").filter({ hasText: "Bored" })).toContainText(
     "Close to budget",
   );
-  await expect(row("Chasing of walls")).toContainText(
+  await expect(row("Chasing and making good")).toContainText(
     "Not in the approved budget",
   );
   await review(page, w, "", page2);

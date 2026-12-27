@@ -1,0 +1,174 @@
+.jmsPage,
+.jmsPage * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.jmsStack,
+.jmsCard,
+.jmsFields,
+.jmsColumns,
+.jmsPhotos,
+.jmsCode,
+.jmsRecord {
+  display: grid;
+  gap: var(--section-gap);
+  align-content: start;
+}
+.jmsFields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  align-items: end;
+}
+.jmsPage h2 {
+  font-size: var(--section-size);
+  margin: 0;
+}
+.jmsPage small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.jmsPage label {
+  display: grid;
+  gap: var(--section-gap);
+}
+.jmsPage :is(input, select, progress) {
+  width: 100%;
+  max-width: 100%;
+  accent-color: var(--brand-primary);
+}
+.jmsPage fieldset {
+  border: 1px solid var(--edge);
+  border-radius: var(--corner);
+  margin: 0;
+  padding: var(--panel-inset);
+}
+.jmsActions,
+.jmsSplit,
+.jmsPage .phoneAction {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--section-gap);
+}
+.jmsSplit {
+  justify-content: space-between;
+}
+.jmsPage .phoneAction {
+  justify-content: end;
+}
+.jmsActions select {
+  width: auto;
+  max-width: 100%;
+}
+.jmsPage button {
+  white-space: normal;
+  height: auto;
+  line-height: 1.25;
+}
+.jmsPage .jmsRecord {
+  width: 100%;
+  text-align: left;
+  padding: var(--panel-inset);
+  align-items: center;
+}
+.jmsPage button[aria-pressed="true"],
+.jmsWarning,
+.jmsMap {
+  background: var(--brand-primary-tint);
+}
+.jmsPage table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.jmsPage :is(th, td) {
+  padding: var(--section-gap) 2px;
+  border-bottom: 1px solid var(--edge);
+  white-space: normal;
+  text-align: left;
+}
+.jmsWarning {
+  padding: var(--panel-inset);
+  border-radius: var(--corner);
+}
+.jmsPage summary {
+  min-height: var(--control);
+  line-height: var(--control);
+  cursor: pointer;
+}
+.jmsCode {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.jmsCode input {
+  text-align: center;
+  min-height: var(--touch);
+  padding-inline: 0;
+}
+.jmsPhotos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.jmsPhotos img {
+  width: 100%;
+  aspect-ratio: 2;
+  object-fit: cover;
+  border-radius: var(--corner);
+}
+.jmsMap {
+  height: calc(2 * var(--touch));
+  position: relative;
+  border-radius: var(--corner);
+}
+.jmsMap span {
+  position: absolute;
+  transform: translate(-50%, 50%);
+  background: var(--brand-primary);
+  border-radius: var(--corner);
+  padding-inline: var(--section-gap);
+  color: var(--on-brand, Canvas);
+}
+@media (min-width: 768px) {
+  .jmsPage .jmsRecord {
+    grid-template-columns: 1fr 1fr 0.6fr;
+  }
+  .jmsColumns {
+    grid-template-columns: minmax(0, 2.4fr) minmax(300px, 1fr);
+  }
+  .jmsPage .phoneAction {
+    display: flex;
+  }
+}
+@media (max-width: 1023px) {
+  .jmsPage thead {
+    display: none;
+  }
+  .jmsPage :is(tr, tbody) {
+    display: block;
+  }
+  .jmsPage td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--section-gap);
+  }
+  .jmsPage td:before {
+    content: attr(data-label);
+    color: var(--muted);
+  }
+  .jmsPage .jmsRecord {
+    min-height: var(--list-height);
+  }
+  .jmsPage .jmsCode {
+    gap: 0;
+  }
+}
+.jmsPage details:not([open]) > :not(summary) {
+  display: none;
+}
+.jmsDownload {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+}
+.jmsPage .jmsPhotos a {
+  display: grid;
+  gap: var(--section-gap);
+}

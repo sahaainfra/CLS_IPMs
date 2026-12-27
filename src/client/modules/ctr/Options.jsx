@@ -32,6 +32,7 @@ const shown = (o, v, t) =>
     : typeof v === "boolean"
       ? t(v ? "On" : "Off")
       : {
+          COUNT:()=>String(v),SOURCE:()=>v,BARS:()=>Object.entries(v).map(([k,n])=>k+" mm · "+n+" g/m").join(", "),
           SWITCH: () => t(v ? "On" : "Off"),
           PERCENT: () => percent(v),
           DAYS: () => v + " " + t("days"),
@@ -284,7 +285,7 @@ function Change({ sheet, projectId, who, close, done, t }) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget));
     if (o) {
-      if (["DOCUMENTS", "LIMITS", "WEIGHTS"].includes(o.unit)) {
+      if (["BARS","DOCUMENTS", "LIMITS", "WEIGHTS"].includes(o.unit)) {
         try {
           return send("options", "PATCH", {
             key: o.key,
@@ -300,9 +301,9 @@ function Change({ sheet, projectId, who, close, done, t }) {
         ? o.unit
           ? Number(f.value === "on")
           : f.value === "on"
-        : o.unit === "SECTION"
+        : ["SECTION","SOURCE"].includes(o.unit)
           ? String(f.value).trim()
-          : ["DAYS", "MONTHS"].includes(o.unit)
+          : ["COUNT","DAYS", "MONTHS"].includes(o.unit)
             ? Number(f.value)
             : hundredths(f.value);
       return send("options", "PATCH", { key: o.key, value, reason: f.reason });
@@ -367,7 +368,7 @@ function Change({ sheet, projectId, who, close, done, t }) {
                 RUPEES: " (₹)",
                 DAYS: " (" + t("days") + ")",
               }[o.unit] ?? ""}
-              {["LIMITS", "DOCUMENTS", "WEIGHTS"].includes(o.unit) ? (
+              {["BARS","LIMITS", "DOCUMENTS", "WEIGHTS"].includes(o.unit) ? (
                 <textarea
                   name="value"
                   required
@@ -378,11 +379,11 @@ function Change({ sheet, projectId, who, close, done, t }) {
                 <input
                   name="value"
                   required
-                  inputMode={o.unit === "SECTION" ? "text" : "decimal"}
-                  {...(o.unit !== "SECTION" && {
+                  inputMode={["SECTION","SOURCE"].includes(o.unit) ? "text" : "decimal"}
+                  {...(!["SECTION","SOURCE"].includes(o.unit) && {
                     type: "number",
                     min: 0,
-                    step: ["DAYS", "MONTHS"].includes(o.unit) ? 1 : 0.01,
+                    step: ["COUNT","DAYS", "MONTHS"].includes(o.unit) ? 1 : 0.01,
                   })}
                   defaultValue={
                     ["PERCENT", "RUPEES"].includes(o.unit) && o.value !== null

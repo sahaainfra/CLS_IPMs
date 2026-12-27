@@ -22,7 +22,7 @@ export function usePersonalServer(
           deliver,
           (db, password, fileRoot) => {
             seedDemo(db, { mode: "test", demo: true, password, fileRoot });
-            setup({ db, config: { mode: "test", demo: true }, clock });
+            setup({ db, config: { mode: "test", demo: true, fileRoot }, clock });
           },
           clock,
         );

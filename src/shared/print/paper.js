@@ -118,7 +118,7 @@ export function paperDocument(
     termsColumns: layout.termsColumns,
     signaturesAt: layout.signaturesAt,
     signPerRow: Math.min(layout.signPerRow, people.length || 1),
-    orientation: format.orientation,
+    orientation: format.no === "CLS/SUB/F-02" ? "landscape" : format.orientation,
     showTaxTable: data.showTaxTable,
   });
 }

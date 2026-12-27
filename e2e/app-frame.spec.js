@@ -227,7 +227,9 @@ everySize("Phone navigation", async (page, w) => {
   await page.reload();
   await expect(page.locator(".summary")).toBeVisible();
   await bar.last().click();
-  await expect(dialog.locator(".heading + .chips")).toContainText(/My work/i);
+  await expect(
+    dialog.locator(".heading + .chips").getByRole("button", { name: /^My work$/i }),
+  ).toBeVisible();
   await dialog.getByText("Settings and layout").click();
   await dialog.getByText("Center Scan on phone").click();
   await check("settings");
