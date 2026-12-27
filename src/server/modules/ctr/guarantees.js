@@ -24,7 +24,7 @@ function sync(g) {
   const current = guarantees(g).find(
     (x) => x.purpose === "ADVANCE" && x.checked,
   );
-  if (current)
+  if (current && current.amount >= accounts(g).left)
     s.save(
       "ctr_work_orders",
       { guarantee_no: current.number, guarantee_to: current.validTo },
@@ -90,6 +90,11 @@ export function guaranteeAction(d, r) {
       role(g, "QS", "ACCMGR", "ACC"),
       403,
       "Only Finance or the quantity surveyor can request an extension",
+    );
+    check(
+      !bg.decision?.startsWith("Invoke"),
+      409,
+      "Check the guarantee decision",
     );
     data.decision = "Extension requested";
   } else if (action === "REDUCE") {

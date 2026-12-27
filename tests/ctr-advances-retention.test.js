@@ -163,6 +163,22 @@ test("Advances, guarantee expiry, release checks and defect dates", async () => 
   assert.ok(
     list.some((x) => x.title.includes("WOP-0003") && x.due === "2026-12-01"),
   );
+  for (const [from, due] of [
+    ["2026-11-01", "2026-11-01"],
+    ["2026-12-24", "2026-12-24"],
+  ]) {
+    for (const who of ["mounika.s", "venkat.s", "lakshmi.v"]) {
+      const reminders = financeNeeds(
+        { ...deps, clock: () => Date.parse(from + "T06:30:00Z") },
+        actor(who),
+        "NH44-B",
+      );
+      assert.ok(
+        reminders.some((x) => x.title.includes("WOP-0003") && x.due === due),
+        who + " " + due,
+      );
+    }
+  }
   const start = rel + "/" + rtr.id + "/submit";
   await qs(
     rel,
@@ -203,6 +219,14 @@ test("Advances, guarantee expiry, release checks and defect dates", async () => 
     "UPDATE ctr_work_orders SET advance_paid_paise=0 WHERE id=?",
     rtr.order.id,
   );
+  set(
+    `INSERT INTO qa_ncrs(id,company_id,project_id,created_by,created_at,updated_by,updated_at,reference,severity,status,location,responsible_type,responsible_id,defect)
+    VALUES ('new-defect','CLS','NH44-B','quality','2026-12-18','quality','2026-12-18','NCR-test','Major','OPEN','Site','WORK_ORDER',?,'Repair required')`,
+    rtr.order.id,
+  );
+  assert.equal((await qs(rel + "/" + rtr.id)).checklist.ncr, true);
+  await act(pd, rtr, 409);
+  set("UPDATE qa_ncrs SET status='CLOSED' WHERE id='new-defect'");
   await act(pd, rtr);
   assert.equal(get(await qs(ret + nh), "WOP-0003").parts[0].balance, 0);
   // A separate handover reaches the end with an open recovery. Its automatic

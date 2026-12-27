@@ -55,7 +55,8 @@ function number(g, k, key) {
 function review(g, k, b) {
   const { day, o } = g;
   if (k === sad) {
-    const limit = orderData(g).limits[b.kind] || 0;
+    const limits = orderData(g).limits;
+    const limit = Object.hasOwn(limits, b.kind) ? limits[b.kind] : 0;
     const used = g.s.one(
       "SELECT coalesce(sum(amount_paise),0) amount FROM ctr_advances WHERE work_order_id=? AND kind=? AND id<>? AND state NOT IN ('REJECTED','CANCELLED','WITHDRAWN') AND deleted_at IS NULL",
       o.id,
@@ -228,6 +229,7 @@ export function draft(g, k, input, key, reference) {
   return s.save(k.table, { ...b, reference: reference || number(g, k, key) });
 }
 export const createPaper = (k) => (d, r, key) => {
+  check(typeof r.body?.workOrderId === "string", 422, "Choose a work order");
   const g = scope(d, r.actor, k.make, r.body.workOrderId),
     id = draft(g, k, r.body, key);
   return detail(read(d, r.actor, k, id), k);
@@ -237,11 +239,11 @@ export const submitPaper = (k) => (d, r, key) => {
     { s, paper: b, o } = g;
   check(b.created_by === r.actor.userId, 403, "Only the maker can do this");
   check(
-    b.state === "DRAFT" && (!r.body.version || r.body.version === b.version),
+    b.state === "DRAFT" && (!r.body?.version || r.body.version === b.version),
     409,
     "Draft changed or already submitted",
   );
-  if (Object.hasOwn(r.body, "guaranteeId"))
+  if (Object.hasOwn(r.body || {}, "guaranteeId"))
     b.guarantee_id = r.body.guaranteeId || null;
   const c = validate(g, k, b, "submit"),
     flow = workflow(d),

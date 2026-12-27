@@ -1,3 +1,4 @@
+import { settingOf } from "./values.js";
 import {financeNeeds} from "./financeAlerts.js";
 import {repository} from "../../platform/workflow/repository.js";
 import {orderPath,orderFlag} from "../../../shared/workOrders.js";
@@ -488,8 +489,7 @@ export function subHome(deps, actor, projectId = "all", launch = false) {
   check(enabled(deps, actor), 404, "Page unavailable");
   const s = store(deps, actor),
     now = today(deps),
-    soon = offset(now, 30),
-    later = offset(now, 90);
+    soon = offset(now, 30);
   const available = s
     .all(
       "SELECT code,name FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
@@ -571,7 +571,7 @@ export function subHome(deps, actor, projectId = "all", launch = false) {
               )
               .reduce((n, o) => n + o.retention, 0),
           guarantees = running.filter(
-            (o) => o.guarantee_to && o.guarantee_to <= later && o.advance > 0,
+            (o) => o.guarantee_to && o.guarantee_to <= offset(now, settingOf(s, o.project_id, "ctr.bg_warn_days")) && o.advance > 0,
           ),
           stops = (x) =>
             x.orders.filter((o) => o.blocked).length + x.lapsed.length;
