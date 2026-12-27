@@ -51,12 +51,14 @@ function doneOn(g) {
       done.set(r.item, own);
     }
   };
-  const part = (lines, papers, link) =>
-    read(
+  const part = (lines, papers, link) => {
+    const sign = lines==="ctr_measurement_lines"?"CASE WHEN l.correction_of IS NOT NULL THEN -1 ELSE 1 END":"1";
+    return read(
       g,
-      `SELECT l.work_order_item_id AS item,sum(l.amount_paise) AS paise,sum(l.quantity_milli) AS milli FROM ${lines} l JOIN ${papers} d ON d.id=l.${link}
+      `SELECT l.work_order_item_id AS item,sum(l.amount_paise*${sign}) AS paise,sum(l.quantity_milli*${sign}) AS milli FROM ${lines} l JOIN ${papers} d ON d.id=l.${link}
        WHERE l.company_id=? AND l.project_id=? AND l.deleted_at IS NULL AND d.deleted_at IS NULL AND d.state='APPROVED' GROUP BY l.work_order_item_id`,
     );
+  };
   put(
     part("ctr_measurement_lines", "ctr_measurements", "measurement_id"),
     "measuredPaise",

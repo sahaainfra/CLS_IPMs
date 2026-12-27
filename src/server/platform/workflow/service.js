@@ -608,7 +608,7 @@ export function workflow(deps) {
         if (kind === "act") {
           if((d.doc_type.startsWith("BUD_")||d.doc_type==="PLANT_SERVICE_BILL")&&action==="reject")check(comment,422,"Explain the rejection");
           check(pending?.id === id, 409, "Task already closed");
-          workflowResolvers[d.doc_type]?.beforeAction?.(actor, d, pending, action);
+          workflowResolvers[d.doc_type]?.beforeAction?.(actor, d, pending, action,body);
           check(p.canAct.includes(action), 403, "Not eligible to act");
           if (factor) extra.save("wf_factor_checks", { used: 1 }, factor);
           if (action === "approve") extra.decide(body);
@@ -633,7 +633,7 @@ export function workflow(deps) {
         );
         if(action==="return"&&body.returnTo){
           const target=body.returnTo;
-          check((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_"))&&Number.isInteger(target)&&target>0&&target<pending.seq&&p.steps[target-1].state==="APPROVED",422,"Choose an earlier approved step");
+          check((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_")||d.doc_type==="CTR_JMS")&&Number.isInteger(target)&&target>0&&target<pending.seq&&p.steps[target-1].state==="APPROVED",422,"Choose an earlier approved step");
           // Preserve the original evidence for steps before the chosen reviewer.
           const prior=p.steps.filter(x=>x.seq<target&&x.state==="APPROVED").map(x=>p.history.find(h=>h.seq===x.seq&&h.at===x.at&&h.by===x.by&&h.action==="approve"));
           check(prior.every(Boolean),409,"Review history unavailable");

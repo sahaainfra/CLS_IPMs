@@ -24,6 +24,29 @@ registerAgenticSource("ctr", ({ db, config }, actor, { projectId, scope }) => {
       stage: r.state === "TO_SIGN" ? "Waiting" : "Doing",
       link: "/ctr/measurements?id=" + r.id + "&project=" + projectId,
     }));
+  if (
+    actor.roles.some(
+      (x) => x.code === "PLAN" && (!x.projectId || x.projectId === projectId),
+    ) &&
+    isEnabled(db, "ff.ctr.p1709", config.mode, actor.companyId)
+  ) {
+    for (const m of db
+      .prepare(
+        "SELECT id,reference,location,measured_to FROM ctr_measurements WHERE company_id=? AND project_id=? AND state='APPROVED' AND json_extract(review_json,'$.recordProgress')=1 AND deleted_at IS NULL",
+      )
+      .all(actor.companyId, projectId))
+      rows.push({
+        id: m.id,
+        title: "Record progress",
+        detail: m.reference + " · " + m.location,
+        ownerId: actor.userId,
+        owner: actor.name,
+        due: m.measured_to,
+        permission: view,
+        stage: "Doing",
+        link: "/ctr/measurements?id=" + m.id + "&project=" + projectId,
+      });
+  }
   return {
     rows,
     suggestions: rows.map((r) => ({

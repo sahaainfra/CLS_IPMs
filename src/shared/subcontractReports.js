@@ -3,6 +3,7 @@ import { subHomeView, moneyView } from "./subcontracts.js";
 export const comparisonReportKey = "ctr-budget-comparison";
 export const dashboardReportKey = "ctr-sub-dashboard";
 export const subReportKeys = {
+  "ctr-measurement-abstract":"ctr.jms.view",
   [dashboardReportKey]: moneyView,
   [comparisonReportKey]: subHomeView,
 };
