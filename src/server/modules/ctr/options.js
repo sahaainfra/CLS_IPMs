@@ -54,6 +54,9 @@ export function listOptions(deps, actor, asked) {
 }
 const whole = (v, most) => Number.isSafeInteger(v) && v >= 0 && v <= most;
 const accepted = {
+  COUNT:v=>whole(v,20),
+  SOURCE:v=>["PLAN","JMS"].includes(v),
+  BARS:v=>v && typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length>0&&Object.entries(v).every(([k,n])=>/^[1-9]\d?$/.test(k)&&whole(n,99999)&&n>0),
   WEIGHTS: (v) =>
     !!v &&
     Object.keys(v).length === 4 &&

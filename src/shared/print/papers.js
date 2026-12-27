@@ -45,6 +45,7 @@ export function slip(d) {
           ...B.para(p.text, B.BW, { after: B.st.gap, region: "scope" }),
         ]),
         ...table,
+        ...(d.photos ?? []).flatMap((p,i)=> i%4 ? [] : B.table({region:"photos", columns:d.photos.slice(i,i+4).map(x=>({k:x.name,label:x.label,min:30})),rows:[Object.fromEntries(d.photos.slice(i,i+4).map(x=>[x.name,{image:x.name,h:32}]))]})),
         ...(d.sum && !d.noWords
           ? [
               B.totalsBlock({

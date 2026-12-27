@@ -93,9 +93,9 @@ export function seedRegistrations(db, config) {
         acknowledgeDebit: true,
       },
       site: {
-        name: sai ? "P Ravi" : "T Rao",
+        name: code==="BHC"?"Srinivas B":code==="PILING"?"Ramakrishna P":sai ? "P Ravi" : "T Rao",
         designation: "Site in-charge",
-        mobile: "0000005518",
+        mobile: code==="PILING"?"0000004431":"0000005518",
         signMeasurements: true,
       },
       accounts: {

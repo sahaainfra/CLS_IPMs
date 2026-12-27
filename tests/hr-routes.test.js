@@ -539,6 +539,8 @@ test("attendance rules validate scope and times, preserve versions and require i
   assert.ok(verifyAudit(db, "CLS"));
 });
 test("attendance events, scoped histories, anomalies and registers", async (t) => {
+  // Exercise a regular shift on a fixed Tuesday, even when CI runs on Sunday in India.
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-22T04:30:00Z") });
   const call = await login("suresh.k");
   const self = await call("hr/punch");
   assert.deepEqual(
@@ -629,6 +631,8 @@ test("attendance events, scoped histories, anomalies and registers", async (t) =
       );
       body.selfieId = (await uploadProof(t, "ATTENDANCE")).file.id;
       body.lat = 17400000;
+      t.mock.timers.tick(60000);
+      body.phoneTime = new Date().toISOString();
     }
     await call(path, "POST", { ...body, direction: "out" });
   }
