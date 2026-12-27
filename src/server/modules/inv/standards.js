@@ -33,13 +33,14 @@ export function wastageOf(g, itemId) {
 export function usedBy(g, storeIds, itemId, from, to) {
   const { s } = g;
   return s.all(
-    `SELECT d.kind,d.plant_id,d.machine_id,d.subcontractor_id,l.wbs_code,sum(x.out_milli-x.in_milli) AS milli FROM (
+    `SELECT d.kind,d.plant_id,d.machine_id,coalesce(d.subcontractor_id,f.partner_id) subcontractor_id,l.wbs_code,sum(x.out_milli-x.in_milli) AS milli FROM (
       SELECT m.line_id AS issue_line,m.out_milli,m.in_milli FROM inv_stock_moves m WHERE m.company_id=? AND m.doc_type='${issueType}' AND m.item_id=?
        AND m.store_id IN (SELECT value FROM json_each(?)) AND m.moved_on BETWEEN ? AND ? AND coalesce(m.bin,'')<>'${damagedBin}'
       UNION ALL SELECT r.issue_line_id,m.out_milli,m.in_milli FROM inv_stock_moves m JOIN inv_return_lines r ON r.id=m.line_id WHERE m.company_id=? AND m.doc_type='${returnType}'
        AND m.item_id=? AND m.store_id IN (SELECT value FROM json_each(?)) AND m.moved_on BETWEEN ? AND ? AND coalesce(m.bin,'')<>'${damagedBin}'
      ) x JOIN inv_issues l ON l.id=x.issue_line JOIN inv_issue_slips d ON d.id=l.slip_id
-     GROUP BY d.kind,d.plant_id,d.machine_id,d.subcontractor_id,l.wbs_code ORDER BY d.kind,l.wbs_code,d.plant_id,d.machine_id`,
+     LEFT JOIN ctr_material_links k ON k.slip_id=d.id AND k.acknowledged_at IS NOT NULL AND k.deleted_at IS NULL LEFT JOIN ctr_work_orders o ON o.id=k.work_order_id LEFT JOIN ctr_subcontractors f ON f.id=o.subcontractor_id
+     GROUP BY d.kind,d.plant_id,d.machine_id,coalesce(d.subcontractor_id,f.partner_id),l.wbs_code ORDER BY d.kind,l.wbs_code,d.plant_id,d.machine_id`,
     ...Array(2)
       .fill([s.c, itemId, JSON.stringify(storeIds), from, to])
       .flat(),

@@ -1,3 +1,5 @@
+import { isEnabled } from "../core/flags.js";
+import {issueRows} from "./materialIssues.js";
 import { nextMilestone } from "./ratingEvidence.js";
 import { ctrOption,settingOf } from "./values.js";
 import { monthEnd } from "./monthEnd.js";
@@ -202,6 +204,7 @@ function snapshot(deps, actor, id, projectId, required) {
           )
         : null,
       orders: live,
+      pendingReturns:can(actor,"ctr.matrecon.view",{projectId}) && isEnabled(deps.db,"ff.ctr.p1712",deps.config.mode,s.c) ? orders.flatMap(o=>issueRows({s,projectId,deps,actor,day,o,firm:s.find("ctr_subcontractors",id)}).filter(l=>l.pending).map(l=>({order:o.reference,id:o.id,reference:l.reference,quantity:l.pending,unit:l.unit,due:l.due,word:l.pendingWord,late:l.late}))) : [],
       previous: money ? monthEnd(data, id, day) : null,
       balances: money ? balances(data, own, orders) : null,
       budget: can(actor, subHomeView, { projectId })

@@ -18,6 +18,7 @@ import {
   workOrderView,
 } from "../../../shared/subcontracts.js";
 export const ctrPages = [
+  {path:"/ctr/material-recons",label:"Material reconciliations",permission:"ctr.matrecon.view",flag:"ff.ctr.p1712",icon:"folder",Page:lazy(()=>import("./MaterialRecons"))},
   ...["advances","retention","sub-guarantees","defect-liability"].map((name,i)=>({
     path:"/ctr/"+name,label:["Advances","Retention","Guarantees received","Defect liability"][i],
     permission:i%2===0?"ctr.advance.view":"ctr.retention.view",

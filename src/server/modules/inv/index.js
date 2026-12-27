@@ -200,12 +200,13 @@ export const inv = {
             return sendPaper(res, paper);
           });
         // A read, and the check of a file, save nothing and need no key.
-        if (method === "get" || req.body?.dryRun === true)
+        if (method === "get" || (req.body?.dryRun === true && !path.endsWith("/assign-subcontractor")))
           return res.json({ data: answer(deps, req) });
         const { status, body } = replay(deps, req, () => ({
           status: created,
           body: { data: answer(deps, req, req.get("Idempotency-Key")) },
         }));
+        if(path.endsWith("/assign-subcontractor")&&body.data?.wrongCode)return res.status(422).json({error:{message:"Check the code"}});
         return res.status(status).json(body);
       });
   },
