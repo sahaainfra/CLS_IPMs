@@ -359,3 +359,13 @@
     font-size: var(--detail-size);
   }
 }
+
+@media (max-width: 420px) {
+  .frame .content .projPage .projActions {
+    flex-wrap: wrap;
+  }
+  .frame .content .projPage .projActions > button:not(.sheetToggle) {
+    flex-basis: max-content;
+    max-width: 100%;
+  }
+}

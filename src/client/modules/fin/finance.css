@@ -441,6 +441,9 @@
   margin-bottom: 0;
 }
 @media (min-width: 768px) {
+  .finTotals tbody th {
+    overflow-wrap: normal;
+  }
   .finTotals :is(th, td) + td {
     padding-left: 8px;
     white-space: nowrap;
@@ -631,5 +634,21 @@
   }
   .finReports .downloads svg {
     display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .finCards .finCardTop {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .finCards .finCardTop > .status {
+    flex: none;
+    max-width: 100%;
+  }
+}
+@media (max-width: 1023px) {
+  .frame .finMaster > .kitToolbar {
+    padding-block-start: 4px;
   }
 }

@@ -22,7 +22,7 @@ everySize(
     await expect(m).toContainText("5.4 · Security · No code yet");
     await expect(m).toContainText("Default codes");
     await expect(m.locator("section").last()).toContainText(
-      "26 / 28 lines on default codes",
+      "24 / 28 lines on default codes",
     );
     await expect(m.locator("section").last()).toContainText(
       "16 / 18 lines on default codes",

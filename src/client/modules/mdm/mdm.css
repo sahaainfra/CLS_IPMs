@@ -458,7 +458,7 @@
   align-items: center;
   font-size: var(--body-size);
 }
-.frame .mdmBook .taxRow > span + span {
+.frame .content .mdmBook .taxGrid .taxRow > span + span {
   display: grid;
   justify-content: end;
   max-width: 100%;

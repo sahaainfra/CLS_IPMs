@@ -777,3 +777,17 @@ dialog.planHome {
     font-size: var(--detail-size);
   }
 }
+
+@media (max-width: 767px) {
+  .planPages .planHead:has(> .downloads) {
+    flex-wrap: wrap;
+  }
+  .planPages .planHead:has(> .downloads) > h2 {
+    flex: 1 0 min(100%, 12rem);
+  }
+  .frame .content .planHome button.planTask.workRow > span:first-child {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

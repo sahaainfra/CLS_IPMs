@@ -726,6 +726,12 @@
     align-items: center;
     gap: var(--section-gap);
   }
+  /* A long status can use the whole column. Keep dates and owners together below it. */
+  .frame .content .workRow > span + span:has(> .status + .muted) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 1px;
+  }
   .frame .content .workRow .status {
     flex: none;
     max-width: 100%;
@@ -1032,24 +1038,42 @@
   }
 }
 
-/* Give the supporting line the whole row on narrow record lists. */
+/* Tree records use the same two-line layout and target as the work list. */
 @media (max-width: 767px) {
-  .frame .content .treeTable:not(.asTable) .treeRow .treeLeaf {
+  .frame .content .treeTable .workRow.treeLeaf {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-content: center;
     gap: 2px 6px;
-    padding-inline: var(--panel-inset);
+    padding: 4px var(--panel-inset);
   }
-  .frame .content .treeTable:not(.asTable) .treeLeaf > span:first-child {
+  .frame .content .treeTable .workRow.treeLeaf > span:first-child {
     display: contents;
   }
-  .frame .content .treeTable:not(.asTable) .treeLeaf > span:first-child > small {
+  .frame .content .treeTable .workRow.treeLeaf .muted {
     grid-area: 2 / 1 / 3 / -1;
     line-height: 1.3;
   }
-  .frame .content .treeTable:not(.asTable) .treeLeaf > .status {
+  .frame .content .treeTable .workRow.treeLeaf > span + span {
     grid-area: 1 / 2;
+    max-width: 8rem;
+  }
+  .frame .content .treeTable .workRow.treeLeaf .status {
     max-width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .frame .content > :is(.finMaster, .calendarPage, .prBrowser):has(> .phoneAction:not(:empty)) {
+    max-height: calc(100dvh - var(--top-height) - var(--bottom) - var(--touch) - 32px);
+    overflow-y: auto;
+    scroll-padding-block: var(--section-gap);
+  }
+  .frame .content > :is(.finMaster, .calendarPage, .prBrowser) > .phoneAction:not(:empty) {
+    position: fixed;
+    bottom: var(--bottom);
+    inset-inline: 0;
+    z-index: 2;
+    margin: 0;
   }
 }

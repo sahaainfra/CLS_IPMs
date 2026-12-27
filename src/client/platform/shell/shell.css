@@ -1249,3 +1249,11 @@ body:has(dialog[open]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.frame .content > .stats.homeStats {
+  margin-block: 2px;
+}
+.frame .content > .stats.homeStats > button:has(.muted) {
+  padding-inline: 4px;
+  row-gap: 2px;
+}

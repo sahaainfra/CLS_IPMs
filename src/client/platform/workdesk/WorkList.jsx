@@ -19,10 +19,14 @@ export function WorkRow({
   expanded = undefined,
   onClick,
   onKeyDown = undefined,
+  record = false,
+  className = "",
 }) {
   return (
     <button
-      className="workRow"
+      type="button"
+      className={["workRow", record && "treeLeaf", className].filter(Boolean).join(" ")}
+      aria-pressed={record ? selected : undefined}
       aria-current={selected}
       aria-expanded={expanded}
       onClick={onClick}
@@ -37,7 +41,7 @@ export function WorkRow({
       </span>
       <span>
         <Status row={row} />
-        {(row.date || expanded === undefined) && (
+        {(row.date || (expanded === undefined && !record && row.offset !== null)) && (
           <span className="muted">
             {row.date || due(row.offset)}
             {row.date && row.owner && " · " + row.owner}

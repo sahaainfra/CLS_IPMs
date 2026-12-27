@@ -1,3 +1,4 @@
+import { WorkRow } from "../../../platform/workdesk/WorkList";
 import { DeskSection } from "../../../platform/workdesk/DeskParts";
 import { ChartColumn as SectionChartColumn } from "lucide-react";
 import { PlanText, planText, stateText, usePlanText } from "../text";
@@ -435,10 +436,11 @@ export function ModuleHome({ actor, scope, route, go, config, hasPath }) {
               {data.tiles.map((x, i) => (
                 <button
                   key={x.key}
+                  title={phone ? t(config.tiles[i]) : undefined}
                   hidden={!hasPath(x.link)}
                   onClick={() => open(x.link)}
                 >
-                  <span>{t(config.tiles[i])}</span>
+                  <span>{t(phone ? ["Finish", "At risk", "Ready", "Waiting"][i] : config.tiles[i])}</span>
                   <strong>{t(value(x, phone))}</strong>
                   {x.word && (
                     <small
@@ -477,35 +479,19 @@ export function ModuleHome({ actor, scope, route, go, config, hasPath }) {
                           .filter((r) => r.project === g.project)
                           .map((r) => (
                             <div className="planLine" key={r.id}>
-                              <button
-                                aria-expanded={r.id === selected}
-                                onClick={() =>
-                                  pick(r.id === selected ? "" : r.id)
-                                }
-                              >
-                                <span>
-                                  <b>
-                                    {r.kind === "MILESTONE"
-                                      ? r.title
-                                      : t(r.title)}
-                                  </b>
-                                  <small>{t(r.reference)}</small>
-                                </span>
-                                <span>
-                                  <b
-                                    className={
-                                      r.blocked || r.chip === "Late"
-                                        ? "latePlan"
-                                        : ""
-                                    }
-                                  >
-                                    {stateText(t, r.status)}
-                                  </b>
-                                  <small>
-                                    {r.date} · {r.owner}
-                                  </small>
-                                </span>
-                              </button>
+                              <WorkRow
+                                row={{
+                                  title: r.kind === "MILESTONE" ? r.title : t(r.title),
+                                  meta: t(r.reference),
+                                  label: stateText(t, r.status),
+                                  status: r.blocked || r.chip === "Late" ? "latePlan" : "",
+                                  date: r.date,
+                                  owner: r.owner,
+                                }}
+                                selected={r.id === selected}
+                                expanded={r.id === selected}
+                                onClick={() => pick(r.id === selected ? "" : r.id)}
+                              />
                               {r.id === selected && (
                                 <Detail {...{ actor, t, go, retry }} row={r} />
                               )}

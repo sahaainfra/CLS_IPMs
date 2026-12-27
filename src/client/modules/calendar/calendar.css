@@ -303,7 +303,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px var(--section-gap);
-  padding: 6px var(--panel-inset);
+  padding: 4px var(--panel-inset);
 }
 .calAnswer {
   display: flex;

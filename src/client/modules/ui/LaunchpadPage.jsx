@@ -217,14 +217,14 @@ export function LaunchpadPage({
                 : tasks.filter((task) => task.permission === permission);
               const label = t(name);
               return (
-                <button key={path} onClick={() => go(path)} title={label}>
+                <button key={path} onClick={() => go(path)} title={label} aria-label={dashboard && path === "/agentic" ? label : undefined}>
                   <span className="iconTile">
                     <Icon />
                   </span>
                   <b className="nonphone">{label}</b>
                   <b className="phone">
                     {dashboard
-                      ? label
+                      ? (path === "/agentic" ? t("Work") : label)
                       : name.startsWith("My ")
                         ? name
                         : name.split(" ")[0]}

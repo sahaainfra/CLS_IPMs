@@ -84,6 +84,8 @@
   padding: 16px;
 }
 .checkPaper > header:not(.deskHeader) {
+  flex-wrap: wrap;
+  gap: 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -131,6 +133,8 @@
   gap: 6px;
 }
 .checkPaper .chips button {
+  flex: none;
+  white-space: nowrap;
   height:max(var(--control),var(--touch));
   min-height:var(--control);
   min-width:var(--touch);

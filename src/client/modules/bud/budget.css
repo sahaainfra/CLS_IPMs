@@ -463,3 +463,9 @@
     margin-block-start: max(12px, var(--section-gap));
   }
 }
+
+@media (max-width: 420px) {
+  .budHome .stats small > span {
+    display: inline-block;
+  }
+}
