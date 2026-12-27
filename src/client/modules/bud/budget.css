@@ -125,7 +125,7 @@
 }
 
 /* Charts */
-.budCharts svg {
+.budCharts svg[role="img"] {
   display: block;
   width: 100%;
   max-height: 230px;
@@ -455,5 +455,11 @@
   .frame.comfortable .budDesk .treeTable tbody tr:has(th[scope="rowgroup"]),
   .frame.comfortable .budDesk .treeTable th[scope="rowgroup"] {
     height: var(--small-control);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .frame .content .budPage .deskSection + .downloads {
+    margin-block-start: max(12px, var(--section-gap));
   }
 }

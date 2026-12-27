@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: ${{ fromJSON(contains(github.event.head_commit.message, '[unit]') && '["unit"]' || contains(github.event.head_commit.message, '[focused]') && '["focused"]' || '["full","routes","focused","speed","mobile","tablet","desktop"]') }}
+        suite: ${{ fromJSON(contains(github.event.head_commit.message, '[layout]') && '["words-mobile","words-tablet","words-desktop","density-mobile","density-tablet","density-desktop"]' || contains(github.event.head_commit.message, '[unit]') && '["unit"]' || contains(github.event.head_commit.message, '[focused]') && '["focused"]' || '["full","routes","focused","speed","mobile","tablet","desktop"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +42,8 @@ jobs:
             full) cmd=(npm test -- "${flags[@]}") ;;
             routes) cmd=(npm run erp:route-check -- "${flags[@]}") ;;
             focused) cmd=(npx playwright test e2e/compact-layout.spec.js e2e/shell-visual.spec.js e2e/theme.spec.js e2e/words-fit.spec.js e2e/ctr-advances-retention.spec.js e2e/ctr-material.spec.js "${flags[@]}") ;;
+            words-*) cmd=(npx playwright test --project="${SUITE#words-}" e2e/words-fit.spec.js "${flags[@]}") ;;
+            density-*) cmd=(npx playwright test --project="${SUITE#density-}" e2e/density.spec.js e2e/bud-home.spec.js e2e/bud-cash-flow.spec.js "${flags[@]}") ;;
             unit) cmd=(npm run test:unit) ;;
             speed) cmd=(node --test tests/speed.test.js) ;;
             mobile|tablet|desktop) cmd=(npx playwright test --project="$SUITE" "${flags[@]}") ;;
@@ -80,7 +82,18 @@ jobs:
                 counts[id]=(counts[id]||0)+1;
                 if(test.status==="unexpected")for(const result of test.results){
                   for(const error of result.errors||[]){
-                    const stack=error.stack||"";
+                    const stack=(error.stack||error.message||"").replace(/\x1b\[[0-9;]*m/g,"");
+                    if(source==="words-fit.spec.js"){
+                      for(const [,route,w,lang,detail] of stack.matchAll(/#(\/[a-z-]+(?:\/[a-z-]+)*) (360|390|768|1280) (en|te|hi) ([^\n]+)/g)){
+                        const reasons=["two lines","cut horizontally","cut vertically","broken word","overlap"].filter(k=>detail.includes(k));
+                        failures.add(route+" "+w+" "+lang+" "+reasons.join(","));
+                      }
+                    }
+                    if(source==="density.spec.js"){
+                      const metric=stack.match(/\b([a-z-]+) (360|390|768|1280) (comfortable|compact) http/);
+                      const numeric=stack.match(/Expected:\s*([<>=]*)\s*(\d+)\s*Received:\s*([\d.]+)/);
+                      if(metric && numeric)failures.add(metric.slice(1).join(" ")+" expected "+numeric[2]+" received "+numeric[3]);
+                    }
                     const position=stack.match(/\/e2e\/([a-zA-Z0-9_.-]+\.js:\d+:\d+)/);
                     const kind=["Timeout","toBeVisible","toHaveAttribute","toEqual","toBeTruthy","locator.click","page.goto","toHaveCount","noCutText","bigEnough","noOverflow"].filter(key=>stack.includes(key));
                     failures.add(test.projectName+" "+source+" "+(position?.[1]||"unknown position")+" "+kind.join(" "));
