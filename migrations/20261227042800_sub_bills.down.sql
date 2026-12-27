@@ -1,0 +1,10 @@
+UPDATE ui_navigation_entries SET flag='ff.ctr.p1709',permission='ctr.jms.check' WHERE id='/ctr/sub-bills/new';
+DELETE FROM ui_navigation_entries WHERE id='/ctr/sub-bills';
+DROP INDEX IF EXISTS ctr_recovered_source;
+DROP INDEX IF EXISTS ctr_one_bill_draft;
+ALTER TABLE ctr_debit_notes DROP COLUMN budget_line_id;
+ALTER TABLE ctr_debit_notes DROP COLUMN cost_code;
+ALTER TABLE ctr_bills DROP COLUMN paid_paise;
+ALTER TABLE ctr_bills DROP COLUMN msme_on;
+ALTER TABLE ctr_bills DROP COLUMN carried_paise;
+ALTER TABLE ctr_bills DROP COLUMN bill_json;

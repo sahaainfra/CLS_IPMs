@@ -571,7 +571,15 @@ function commitment(p, actor, deps, stage, name) {
   );
   check(
     [wbsCode, costCode, p.docNo, p.eventId].every(valid) &&
-      number(amountPaise) &&
+      (number(amountPaise) ||
+        (name === "bill.sub.approved" && p.docType === "CTR_SUB_BILL" &&
+          Number.isSafeInteger(amountPaise) && p.consumes && s.one(
+            `SELECT 1 FROM ctr_bill_lines l JOIN ctr_bills b ON b.id=l.bill_id
+             JOIN ctr_work_order_items i ON i.id=l.work_order_item_id
+             WHERE b.company_id=? AND b.project_id=? AND b.id=? AND b.state='APPROVED'
+             AND i.event_id=? AND l.deleted_at IS NULL GROUP BY i.id HAVING sum(l.amount_paise)=?`,
+            s.c, projectId, p.docId, p.consumes, amountPaise,
+          ))) &&
       number(quantityMilli) &&
       (!quantityMilli || valid(p.item)),
     422,

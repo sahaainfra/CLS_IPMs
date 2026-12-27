@@ -84,7 +84,7 @@ export function pageBounds(q) {
   );
   return { limit: Math.min(100, limit), offset };
 }
-export function pool(d, a, q, holds = false) {
+export function pool(d, a, q, holds = false, editing = null) {
   const g = scoped(d, a, q),
     { s, orders, projectId, projects, money } = g,
     { limit, offset } = pageBounds(q),
@@ -96,7 +96,7 @@ export function pool(d, a, q, holds = false) {
       SELECT x.measurement_id,x.work_order_item_id,sum(abs(x.quantity_milli)) qty
       FROM ctr_bill_lines x JOIN ctr_bills b ON b.id=x.bill_id
       WHERE x.company_id=? AND x.project_id=? AND x.deleted_at IS NULL AND b.deleted_at IS NULL
-        AND b.state NOT IN ('REJECTED','CANCELLED','WITHDRAWN')
+        AND b.id<>? AND b.state NOT IN ('REJECTED','CANCELLED','WITHDRAWN')
       GROUP BY x.measurement_id,x.work_order_item_id
     ), quality AS (
       SELECT line_id,min(reduced_rate_paise) FILTER (WHERE status='CONCESSION_APPROVED') concession,
@@ -111,17 +111,17 @@ export function pool(d, a, q, holds = false) {
     LEFT JOIN used ON used.measurement_id=m.id AND used.work_order_item_id=l.work_order_item_id
     LEFT JOIN quality ON quality.line_id=l.id
     WHERE m.company_id=? AND m.project_id=? AND m.state IN ('APPROVED','BILLED')
-      AND m.deleted_at IS NULL AND l.deleted_at IS NULL AND o.deleted_at IS NULL
+      AND (?=0 OR (m.signed_at IS NOT NULL AND m.checked_on IS NOT NULL AND m.review_json IS NOT NULL)) AND m.deleted_at IS NULL AND l.deleted_at IS NULL AND o.deleted_at IS NULL
       AND o.state IN ('APPROVED','ISSUED','CLOSED') AND (?='' OR o.id=?)
       AND (l.quantity_milli>coalesce(used.qty,0) OR (l.balance_of IS NOT NULL AND used.qty IS NULL))
       AND (coalesce(json_array_length(quality.issues),0)>0)=?
     ORDER BY o.reference,m.reference,l.position,l.id LIMIT ? OFFSET ?`,
     s.c,
-    projectId,
+    projectId,editing??"",
     s.c,
     projectId,
     s.c,
-    projectId,
+    projectId,Number(editing!==null),
     orderId,
     orderId,
     Number(holds),
@@ -142,6 +142,7 @@ export function pool(d, a, q, holds = false) {
         ),
       ),
     }));
+    const working = JSON.parse(l.working || "{}");
     const sign = l.correction_of ? -1 : 1;
     rows.push({
       id: l.id,
@@ -149,7 +150,7 @@ export function pool(d, a, q, holds = false) {
       workOrderId: l.order_id,
       measurementId: l.measurement_id,
       itemId: l.work_order_item_id,
-      activityId: l.activity_id,
+      activityId: l.activity_id,partBp:l.part_bp,correctionOf:l.correction_of,reason:working.reason, milestone:working.kind==="milestone"&&working.rows?.[0]?.achieved===true,
       reference: l.reference,
       description: l.description,
       location: l.location,

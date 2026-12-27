@@ -674,7 +674,7 @@ export function workflow(deps) {
             }
             const revised = workflowResolvers[d.doc_type]?.resubmitAmount?.(actor, d);
             if (revised !== undefined) {
-              check(Number.isSafeInteger(revised) && revised > 0, 422, "Invalid amount");
+              check(Number.isSafeInteger(revised) && (revised > 0 || (revised === 0 && d.doc_type === "CTR_SUB_BILL")), 422, "Invalid amount");
               d.amount = revised;
               d.context = JSON.stringify({ ...JSON.parse(d.context), amount: revised });
             }

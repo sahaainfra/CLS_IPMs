@@ -1,3 +1,5 @@
+import { clientCompare } from "./billFigures.js";
+import { today } from "../updates/store.js";
 import { reportKey, sheet as abstractSheet } from "./jmsPool.js";
 import { createHash } from "node:crypto";
 import { dashboardReportKey } from "../../../shared/subcontractReports.js";
@@ -59,10 +61,80 @@ function sheet(deps, actor, { projectId, subcontractorId }) {
     digest: createHash("sha256").update(JSON.stringify(result)).digest("hex"),
   };
 }
+export const clientKey = "client-vs-subcontract";
+function clientSheet(deps, actor, q) {
+  const result = clientCompare(deps, { actor, query: q });
+  check(result.enabled, 404, "Page unavailable");
+  const rows = result.rows.map((x) => ({
+    ...x,
+    quantity: (x.quantity / 1000).toFixed(3) + " " + x.unit,
+    clientQty:
+      x.clientQty == null
+        ? "—"
+        : (x.clientQty / 1000).toFixed(3) + " " + x.clientUnit,
+    word: x.margin < 0 ? "Negative margin" : x.word,
+    percent: x.marginBp == null ? "—" : (x.marginBp / 100).toFixed(2) + " %",
+  }));
+  const data = {
+    key: clientKey,
+    logKey: clientKey,
+    projectId: q.projectId,
+    title: "Client vs subcontract",
+    asOf: today(deps),
+    filters: {
+      boqItemId: q.boqItemId || "",
+      limit: result.limit,
+      offset: result.offset,
+    },
+    rows,
+    totals: {},
+    columns: [
+      "wbs",
+      "party",
+      "workOrder",
+      "clientQty",
+      "clientAmount",
+      "quantity",
+      "amount",
+      "margin",
+      "percent",
+      "word",
+    ].map((key, i) => ({
+      key,
+      label: [
+        "WBS",
+        "Subcontractor",
+        "Work order",
+        "Client qty",
+        "Client value",
+        "Certified qty",
+        "Certified value",
+        "Margin",
+        "Margin %",
+        "Status",
+      ][i],
+      width: i === 1 || i === 9 ? 28 : 16,
+      ...([4, 6, 7].includes(i) && { type: "money" }),
+    })),
+  };
+  return {
+    ...data,
+    digest: createHash("sha256").update(JSON.stringify(data)).digest("hex"),
+  };
+}
+export function clientFile(d, r) {
+  if (!r.query.format) return clientCompare(d, r);
+  check(["xlsx", "pdf"].includes(r.query.format), 422, "Choose Excel or PDF");
+  return reportPaper(d, r.actor, clientSheet(d, r.actor, r.query), r.query);
+}
 ownReport("ctr", (deps, actor, key, q) =>
-  key===reportKey?abstractSheet(deps,actor,q):key === dashboardReportKey
-    ? sheet(deps, actor, q)
-    : comparisonReport(deps, actor, q),
+  key === clientKey
+    ? clientSheet(deps, actor, q)
+    : key === reportKey
+      ? abstractSheet(deps, actor, q)
+      : key === dashboardReportKey
+        ? sheet(deps, actor, q)
+        : comparisonReport(deps, actor, q),
 );
 export async function dashboardFile(deps, actor, id, q) {
   check(["pdf", "xlsx"].includes(q.format), 422, "Choose Excel or PDF");
