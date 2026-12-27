@@ -1,3 +1,4 @@
+import { Review } from "./Review";
 import { useState } from "react";
 import { say } from "../../../shared/words/say";
 import { day } from "../../../shared/words/format";
@@ -127,6 +128,13 @@ function Register({ d, t, go, books, dates }) {
   );
 }
 function Working({ l, t, phone }) {
+  if (l.correction_of)
+    l = {
+      ...l,
+      quantity_milli: -l.quantity_milli,
+      amount_paise: -l.amount_paise,
+      site_milli: l.site_milli == null ? null : -l.site_milli,
+    };
   const rows = l.working.rows || [],
     cols = fields(l.working.kind, l.unit);
   return (
@@ -150,6 +158,22 @@ function Working({ l, t, phone }) {
         max={l.limit_milli}
         value={l.previous_milli + l.quantity_milli}
       />
+      {l.holds?.map((n) => (
+        <strong key={n.id} className="jmsWarning">
+          {t("Held: open NCR")} {n.reference} · {n.severity}
+        </strong>
+      ))}
+      {l.correction_of && (
+        <strong>
+          {t("Correction")} · {l.working.reason}
+        </strong>
+      )}
+      {l.site_milli != null && (
+        <div>
+          {t("Site Engineer")} {qty(l.site_milli, l.unit)} · {t("Difference")}{" "}
+          {qty(l.quantity_milli - l.site_milli, l.unit)}
+        </div>
+      )}
       {l.warning != null && (
         <strong className="jmsWarning">
           {t("Close to the order")} · {pct(l.warning)}
@@ -241,7 +265,7 @@ function Working({ l, t, phone }) {
     </section>
   );
 }
-function Sheet({ initial: m, t, actor, edit, dates, refresh }) {
+function Sheet({ initial: m, t, actor, edit, dates, refresh, go }) {
   const [printing, print] = useState(false),
     [error, fail] = useState(""),
     [busy, lock] = useState(false),
@@ -269,11 +293,13 @@ function Sheet({ initial: m, t, actor, edit, dates, refresh }) {
       } else {
         const gps = action === "sign" ? await position() : null;
         const body =
-          action === "sign"
-            ? { code, lat: gps.lat / 1e6, lng: gps.lng / 1e6 }
-            : action === "return"
-              ? { notAgreed: true, remark }
-              : {};
+          action === "submitReview"
+            ? { submitForReview: true }
+            : action === "sign"
+              ? { code, lat: gps.lat / 1e6, lng: gps.lng / 1e6 }
+              : action === "return"
+                ? { notAgreed: true, remark }
+                : {};
         const result = await api(
           url + (action === "fill" ? "/fill-from-daily" : "/sign"),
           { method: "POST", body },
@@ -291,6 +317,7 @@ function Sheet({ initial: m, t, actor, edit, dates, refresh }) {
       lock(false);
     }
   }
+  if (m.blind) return <Review {...{ m, t, actor, refresh }} />;
   const photos = m.files.filter((f) => f.photo),
     lat = photos.map((f) => f.lat),
     lng = photos.map((f) => f.lng);
@@ -316,7 +343,14 @@ function Sheet({ initial: m, t, actor, edit, dates, refresh }) {
           <span>
             {m.order_no} · {m.name} · {m.maker}
           </span>
-          <b>{money(m.amount_paise)}</b>
+          <b>
+            {money(
+              m.lines.reduce(
+                (n, l) => n + (l.correction_of ? -1 : 1) * l.amount_paise,
+                0,
+              ),
+            )}
+          </b>
         </div>
         {m.lines.map((l) => (
           <Working key={l.id} {...{ l, t, phone }} />
@@ -330,6 +364,23 @@ function Sheet({ initial: m, t, actor, edit, dates, refresh }) {
               </button>
             </>
           )}
+          {m.review?.recordProgress &&
+            actor.roles?.some(
+              (x) =>
+                x.code === "PLAN" &&
+                (!x.projectId || x.projectId === m.project_id),
+            ) && (
+              <button
+                onClick={() => go("/plan/schedule", "All", "", m.project_id)}
+              >
+                {t("Record progress")}
+              </button>
+            )}
+          {m.canSubmitReview && (
+            <button disabled={busy} onClick={() => act("submitReview")}>
+              {t("Submit for review")}
+            </button>
+          )}
           <button onClick={() => print(true)}>{t("Print")}</button>
         </div>
         {open && !m.lines.some((l) => l.daily.rows.length) && (
@@ -337,6 +388,9 @@ function Sheet({ initial: m, t, actor, edit, dates, refresh }) {
         )}
       </div>
       <aside className="jmsStack">
+        {(m.step || m.review) && (
+          <Review key={m.taskId || m.state} {...{ m, t, actor, refresh }} />
+        )}
         <section className="panel padBox jmsCard">
           <h2>{t("Book and place")}</h2>
           <strong>{pages(m)}</strong>
@@ -535,7 +589,7 @@ export default function Measurements({ actor, scope, route, go }) {
       ) : m ? (
         <Sheet
           key={m.id}
-          {...{ actor, t, initial: m, dates }}
+          {...{ actor, t, initial: m, dates, go }}
           edit={() => edit(id)}
           refresh={() => set((v) => v + 1)}
         />

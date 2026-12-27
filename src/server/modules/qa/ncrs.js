@@ -1,3 +1,4 @@
+import { pageBounds } from "../ctr/jmsPool.js";
 import { defineEvent, emit } from "../../platform/events/index.js";
 import { check, valid } from "../eng/validators.js";
 import { ctrScope } from "../ctr/service.js";
@@ -16,11 +17,16 @@ export function listNcrs(d, r) {
     right,
     flag,
   );
+  const { limit, offset } = pageBounds(r.query);
   return {
+    limit,
+    offset,
     rows: s.all(
-      "SELECT * FROM qa_ncrs WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY created_at DESC",
+      "SELECT * FROM qa_ncrs WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY created_at DESC,id LIMIT ? OFFSET ?",
       s.c,
       p,
+      limit,
+      offset,
     ),
     items: s.all(
       `SELECT i.id,i.description,i.wbs_code,i.activity_id,o.reference,s.partner_id FROM ctr_work_order_items i JOIN ctr_work_orders o ON o.id=i.work_order_id JOIN ctr_subcontractors s ON s.id=o.subcontractor_id WHERE i.company_id=? AND i.project_id=? AND i.deleted_at IS NULL AND o.deleted_at IS NULL AND o.state IN ('APPROVED','ISSUED')`,

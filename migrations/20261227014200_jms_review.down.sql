@@ -1,3 +1,4 @@
+DROP TRIGGER IF EXISTS ctr_jms_bill_release;
 DROP TRIGGER IF EXISTS ctr_measured_insert;
 CREATE TRIGGER IF NOT EXISTS ctr_measured_insert BEFORE INSERT ON ctr_measurement_lines
 WHEN NEW.deleted_at IS NULL BEGIN
@@ -37,3 +38,4 @@ ALTER TABLE bill_client_lines DROP COLUMN boq_line_id;
 ALTER TABLE ctr_measurement_lines DROP COLUMN correction_of;
 ALTER TABLE ctr_measurement_lines DROP COLUMN site_milli;
 ALTER TABLE ctr_measurements DROP COLUMN review_json;
+DELETE FROM ui_navigation_entries WHERE id IN ('/ctr/measurement-abstract','/ctr/ready-to-bill','/ctr/ncr-holds','/ctr/sub-bills/new') AND created_by='migration';

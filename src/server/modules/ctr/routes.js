@@ -53,7 +53,7 @@ export const ctrRoutes = [
  ["post","/ctr/measurements","ctr.jms.create",(d,r,k)=>jms.saveMeasurement(d,r.actor,r.body,k),201],
  ["get","/ctr/measurements/:id","ctr.jms.view",(d,r)=>reviewedSheet(d,r.actor,r.params.id)],
  ["patch","/ctr/measurements/:id","ctr.jms.create",(d,r,k)=>jms.saveMeasurement(d,r.actor,r.body,k,r.params.id)],
- ["get","/ctr/measurements/:id/daily-match","ctr.jms.view",(d,r)=>jms.detail(jms.context(d,r.actor,r.params.id)).lines.map(l=>({id:l.id,...l.daily}))],
+ ["get","/ctr/measurements/:id/daily-match","ctr.jms.view",(d,r)=>reviewedSheet(d,r.actor,r.params.id).lines.map(l=>({id:l.id,...l.daily}))],
  ["post","/ctr/measurements/:id/fill-from-daily","ctr.jms.create",(d,r,k)=>jms.fillDaily(jms.context(d,r.actor,r.params.id,jms.create),k)],
  ["post","/ctr/measurements/:id/send-for-signature","ctr.jms.create",sendCode],
  ["post","/ctr/measurements/:id/sign","ctr.jms.create",(d,r,k)=>sign(jms.context(d,r.actor,r.params.id,jms.create),r.body,k)],

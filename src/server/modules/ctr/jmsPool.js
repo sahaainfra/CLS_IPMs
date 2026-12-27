@@ -71,63 +71,111 @@ function scoped(d, a, q) {
     money: can(a, moneyView, { projectId: project }),
   };
 }
+export function pageBounds(q) {
+  const limit = Number(q.limit ?? 50),
+    offset = Number(q.offset ?? 0);
+  check(
+    Number.isSafeInteger(limit) &&
+      limit > 0 &&
+      Number.isSafeInteger(offset) &&
+      offset >= 0,
+    422,
+    "Check page",
+  );
+  return { limit: Math.min(100, limit), offset };
+}
 export function pool(d, a, q, holds = false) {
   const g = scoped(d, a, q),
     { s, orders, projectId, projects, money } = g,
+    { limit, offset } = pageBounds(q),
+    orderId = q.workOrderId ? g.o.id : "",
     rows = [];
-  for (const o of orders.filter((x) => !q.workOrderId || x.id === g.o.id)) {
-    const lines = s.all(
-      `SELECT l.*,m.reference,m.state FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id WHERE m.work_order_id=? AND m.company_id=? AND m.project_id=? AND m.deleted_at IS NULL AND l.deleted_at IS NULL AND m.state IN ('APPROVED','BILLED') ORDER BY m.reference,l.position`,
-      o.id,
-      s.c,
-      projectId,
-    );
-    for (const l of lines) {
-      const used = s.one(
-        `SELECT sum(abs(x.quantity_milli)) qty,count(*) n FROM ctr_bill_lines x JOIN ctr_bills b ON b.id=x.bill_id WHERE x.measurement_id=? AND x.work_order_item_id=? AND x.deleted_at IS NULL AND b.deleted_at IS NULL AND b.state NOT IN ('REJECTED','CANCELLED','WITHDRAWN')`,
-        l.measurement_id,
-        l.work_order_item_id,
-      );
-      const remaining = l.quantity_milli - (used.qty || 0);
-      if (remaining <= 0 && (!l.balance_of || used.n)) continue;
-      const all = ncrs(g, l.id),
-        open = all.filter((x) => x.held);
-      if (holds !== !!open.length) continue;
-      const rate = Math.min(
-        l.rate_paise,
-        ...all
-          .filter(
-            (x) =>
-              x.status === "CONCESSION_APPROVED" &&
-              x.reduced_rate_paise != null,
-          )
-          .map((x) => x.reduced_rate_paise),
-      );
-      const sign = l.correction_of ? -1 : 1;
-      rows.push({
-        id: l.id,
-        order: o.reference,
-        workOrderId: o.id,
-        measurementId: l.measurement_id,
-        itemId: l.work_order_item_id,
-        reference: l.reference,
-        description: l.description,
-        location: l.location,
-        quantity: sign * remaining,
-        unit: l.unit,
-        holds: open,
-        ...(money && {
-          rate,
-          amount:
-            sign *
-            (l.balance_of
-              ? l.amount_paise
-              : Math.round((rate * remaining * l.part_bp) / 1e7)),
-        }),
-      });
-    }
+  const lines = s.all(
+    `
+    WITH used AS (
+      SELECT x.measurement_id,x.work_order_item_id,sum(abs(x.quantity_milli)) qty
+      FROM ctr_bill_lines x JOIN ctr_bills b ON b.id=x.bill_id
+      WHERE x.company_id=? AND x.project_id=? AND x.deleted_at IS NULL AND b.deleted_at IS NULL
+        AND b.state NOT IN ('REJECTED','CANCELLED','WITHDRAWN')
+      GROUP BY x.measurement_id,x.work_order_item_id
+    ), quality AS (
+      SELECT line_id,min(reduced_rate_paise) FILTER (WHERE status='CONCESSION_APPROVED') concession,
+        json_group_array(json_object('reference',reference,'id',id,'status',status,'severity',severity,'created_at',created_at))
+        FILTER (WHERE status NOT IN ('CLOSED','CONCESSION_APPROVED')) issues
+      FROM ctr_jms_ncrs WHERE company_id=? AND project_id=? GROUP BY line_id
+    )
+    SELECT l.*,o.reference order_no,o.id order_id,m.reference,quality.issues,
+      l.quantity_milli-coalesce(used.qty,0) remaining,quality.concession,count(*) over() as total
+    FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id
+    JOIN ctr_work_orders o ON o.id=m.work_order_id
+    LEFT JOIN used ON used.measurement_id=m.id AND used.work_order_item_id=l.work_order_item_id
+    LEFT JOIN quality ON quality.line_id=l.id
+    WHERE m.company_id=? AND m.project_id=? AND m.state IN ('APPROVED','BILLED')
+      AND m.deleted_at IS NULL AND l.deleted_at IS NULL AND o.deleted_at IS NULL
+      AND o.state IN ('APPROVED','ISSUED','CLOSED') AND (?='' OR o.id=?)
+      AND (l.quantity_milli>coalesce(used.qty,0) OR (l.balance_of IS NOT NULL AND used.qty IS NULL))
+      AND (coalesce(json_array_length(quality.issues),0)>0)=?
+    ORDER BY o.reference,m.reference,l.position,l.id LIMIT ? OFFSET ?`,
+    s.c,
+    projectId,
+    s.c,
+    projectId,
+    s.c,
+    projectId,
+    orderId,
+    orderId,
+    Number(holds),
+    limit,
+    offset,
+  );
+  const todayMs = Date.parse(today(d));
+  for (const l of lines) {
+    const remaining = l.remaining,
+      rate = Math.min(l.rate_paise, l.concession ?? l.rate_paise);
+    const open = JSON.parse(l.issues || "[]").map((n) => ({
+      ...n,
+      held: true,
+      age: Math.max(
+        0,
+        Math.floor(
+          (todayMs - Date.parse(n.created_at.slice(0, 10))) / 86400000,
+        ),
+      ),
+    }));
+    const sign = l.correction_of ? -1 : 1;
+    rows.push({
+      id: l.id,
+      order: l.order_no,
+      workOrderId: l.order_id,
+      measurementId: l.measurement_id,
+      itemId: l.work_order_item_id,
+      activityId: l.activity_id,
+      reference: l.reference,
+      description: l.description,
+      location: l.location,
+      quantity: sign * remaining,
+      unit: l.unit,
+      holds: open,
+      ...(money && {
+        rate,
+        amount:
+          sign *
+          (l.balance_of
+            ? l.amount_paise
+            : Math.round((rate * remaining * l.part_bp) / 1e7)),
+      }),
+    });
   }
-  return { orders, projects, project: projectId, rows };
+  return {
+    limit,
+    offset,
+    total: lines[0]?.total || 0,
+    orders,
+    projects,
+    project: projectId,
+    rows,
+    canBill: can(a, "ctr.jms.check", { projectId }),
+  };
 }
 export function abstract(d, a, q) {
   const g = scoped(d, a, q),
@@ -174,52 +222,74 @@ export function abstract(d, a, q) {
       b.usedBp = Math.round((10000 * forecast) / b.budgetPaise);
     }
   }
+  // Aggregate each source independently so multiple bills and site sheets
+  // for one item cannot multiply each other's quantities.
   const list = s.all(
-    `SELECT i.*,o.reference FROM ctr_work_order_items i JOIN ctr_work_orders o ON o.id=i.work_order_id WHERE i.company_id=? AND i.project_id=? AND o.state IN ('APPROVED','ISSUED','CLOSED') AND i.deleted_at IS NULL AND o.deleted_at IS NULL ORDER BY o.reference,i.position`,
+    `
+    WITH measured AS (
+      SELECT l.work_order_item_id id,sum(CASE WHEN l.correction_of IS NULL THEN l.quantity_milli ELSE -l.quantity_milli END) qty
+      FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id
+      WHERE m.company_id=? AND m.project_id=? AND m.state IN ('APPROVED','BILLED')
+        AND coalesce(m.checked_on,m.measured_to)<=? AND m.deleted_at IS NULL AND l.deleted_at IS NULL
+      GROUP BY l.work_order_item_id
+    ), billed AS (
+      SELECT l.work_order_item_id id,sum(l.quantity_milli) qty FROM ctr_bill_lines l JOIN ctr_bills b ON b.id=l.bill_id
+      WHERE b.company_id=? AND b.project_id=? AND b.state='APPROVED' AND coalesce(b.approved_on,b.billed_on)<=?
+        AND b.deleted_at IS NULL AND l.deleted_at IS NULL GROUP BY l.work_order_item_id
+    ), client AS (
+      SELECT l.boq_line_id id,sum(l.certified_milli) qty FROM bill_client_lines l JOIN bill_client_bills b ON b.id=l.bill_id
+      WHERE l.company_id=? AND l.project_id=? AND b.posted_on<=? AND b.deleted_at IS NULL AND l.deleted_at IS NULL
+      GROUP BY l.boq_line_id
+    ), boq AS (
+      SELECT b.*,w.code,w.name wbs_name,row_number() OVER(PARTITION BY w.code ORDER BY b.created_at DESC,b.id) rn
+      FROM proj_boq_lines b JOIN proj_wbs w ON w.id=b.wbs_id JOIN proj_records r ON r.id=b.record_id
+      WHERE b.company_id=? AND b.project_id=? AND b.deleted_at IS NULL AND r.state='APPROVED'
+        AND r.deleted_at IS NULL AND w.deleted_at IS NULL
+    )
+    SELECT i.*,o.reference,boq.id mapped_id,boq.wbs_name,boq.item_code,boq.quantity_milli boq_qty,boq.unit boq_unit,
+      coalesce(measured.qty,0)+i.certified_milli measured,coalesce(billed.qty,0)+i.certified_milli billed,client.qty client
+    FROM ctr_work_order_items i JOIN ctr_work_orders o ON o.id=i.work_order_id
+    LEFT JOIN measured ON measured.id=i.id LEFT JOIN billed ON billed.id=i.id
+    LEFT JOIN boq ON boq.code=i.wbs_code AND (boq.id=i.boq_line_id OR (i.boq_line_id IS NULL AND boq.rn=1))
+    LEFT JOIN client ON client.id=boq.id AND boq.unit=i.unit
+    WHERE i.company_id=? AND i.project_id=? AND o.state IN ('APPROVED','ISSUED','CLOSED')
+      AND i.deleted_at IS NULL AND o.deleted_at IS NULL ORDER BY o.reference,i.position`,
+    s.c,
+    p,
+    upTo,
+    s.c,
+    p,
+    upTo,
+    s.c,
+    p,
+    upTo,
+    s.c,
+    p,
     s.c,
     p,
   );
+  const plans = s.all(
+    `SELECT a.wbs_code,a.unit,sum(round(a.quantity_milli*a.progress_bp/10000.0)) qty
+    FROM plan_activities a JOIN plan_documents d ON d.id=a.schedule_id
+    WHERE a.company_id=? AND a.project_id=? AND a.starts<=? AND a.deleted_at IS NULL
+      AND d.deleted_at IS NULL AND d.state='APPROVED' GROUP BY a.wbs_code,a.unit`,
+    s.c,
+    p,
+    upTo,
+  );
   const parts = list.map((i) => {
-    const item = i.id;
-    const measured =
-      i.certified_milli +
-      s.one(
-        `SELECT coalesce(sum(CASE WHEN l.correction_of IS NULL THEN l.quantity_milli ELSE -l.quantity_milli END),0) n FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id WHERE l.work_order_item_id=? AND m.state IN ('APPROVED','BILLED') AND coalesce(m.checked_on,m.measured_to)<=? AND m.deleted_at IS NULL AND l.deleted_at IS NULL`,
-        item,
-        upTo,
-      ).n;
-    const billed =
-      i.certified_milli +
-      s.one(
-        `SELECT coalesce(sum(l.quantity_milli),0) n FROM ctr_bill_lines l JOIN ctr_bills b ON b.id=l.bill_id WHERE l.work_order_item_id=? AND b.state='APPROVED' AND coalesce(b.approved_on,b.billed_on)<=? AND b.deleted_at IS NULL AND l.deleted_at IS NULL`,
-        item,
-        upTo,
-      ).n;
+    const { id: item, measured, billed, client } = i;
     const b = all.find((x) => x.items.some((y) => y.id === item));
-    const boq = s.one(
-      `SELECT b.* FROM proj_boq_lines b JOIN proj_wbs w ON w.id=b.wbs_id JOIN proj_records r ON r.id=b.record_id WHERE b.project_id=? AND b.company_id=? AND w.code=? AND b.deleted_at IS NULL AND r.state='APPROVED' AND (? IS NULL OR b.id=?) ORDER BY b.created_at DESC LIMIT 1`,
-      p,
-      s.c,
-      i.wbs_code,
-      i.boq_line_id,
-      i.boq_line_id,
-    );
-    const client =
-      boq?.unit === i.unit
-        ? s.one(
-            `SELECT sum(l.certified_milli) n FROM bill_client_lines l JOIN bill_client_bills b ON b.id=l.bill_id WHERE l.boq_line_id=? AND l.company_id=? AND l.project_id=? AND b.posted_on<=? AND b.deleted_at IS NULL AND l.deleted_at IS NULL`,
-            boq.id,
-            s.c,
-            p,
-            upTo,
-          ).n
-        : null;
     return {
       id: item,
       order: i.reference,
       description: i.description,
-      boqId: boq?.id,
-      code: i.client_boq_code || boq?.item_code || i.wbs_code,
+      boqId: i.mapped_id,
+      code:
+        i.client_boq_code ||
+        i.item_code ||
+        i.wbs_name?.split(" ")[0] ||
+        i.wbs_code,
       wbs: i.wbs_code,
       unit: i.unit,
       ordered: i.quantity_milli,
@@ -238,7 +308,8 @@ export function abstract(d, a, q) {
       word: budgetWords[b?.word || "MISSING"],
       usage: b?.usedBp,
       client,
-      boqQuantity: boq?.quantity_milli,
+      boqQuantity: i.boq_qty,
+      boqUnit: i.boq_unit,
     };
   });
   const rows = parts.filter((x) => x.order === o?.reference);
@@ -251,14 +322,9 @@ export function abstract(d, a, q) {
     row.difference = row.client == null ? null : row.total - row.client;
     if (reconciliation.some((x) => x.wbs === row.wbs && x.unit === row.unit))
       continue;
-    const plan = s.one(
-      `SELECT sum(round(a.quantity_milli*a.progress_bp/10000.0)) n FROM plan_activities a JOIN plan_documents d ON d.id=a.schedule_id WHERE a.company_id=? AND a.project_id=? AND a.wbs_code=? AND a.unit=? AND a.starts<=? AND a.deleted_at IS NULL AND d.deleted_at IS NULL AND d.state='APPROVED'`,
-      s.c,
-      p,
-      row.wbs,
-      row.unit,
-      upTo,
-    ).n;
+    const plan =
+      plans.find((x) => x.wbs_code === row.wbs && x.unit === row.unit)?.qty ??
+      null;
     const group = parts.filter((x) => x.wbs === row.wbs && x.unit === row.unit),
       measured = group.reduce((n, x) => n + x.measured, 0);
     const client = group.every((x) => x.client != null)
@@ -284,7 +350,7 @@ export function abstract(d, a, q) {
   const history = o
     ? s
         .all(
-          `SELECT id,reference,state,review_json FROM ctr_measurements WHERE work_order_id=? AND measured_to<=? AND deleted_at IS NULL ORDER BY reference`,
+          `SELECT id,reference,state,review_json FROM ctr_measurements WHERE work_order_id=? AND coalesce(checked_on,measured_to)<=? AND state IN ('APPROVED','BILLED') AND deleted_at IS NULL ORDER BY reference DESC LIMIT 50`,
           o.id,
           upTo,
         )
@@ -296,7 +362,7 @@ export function abstract(d, a, q) {
             state: x.state,
             qs: r.qs,
             pm: r.pm,
-            tests: x.state === "APPROVED" ? r.tests : [],
+            tests: ["APPROVED", "BILLED"].includes(x.state) ? r.tests : [],
           };
         })
     : [];

@@ -49,7 +49,17 @@ export async function queueMeasurement(actor, jms) {
   await enqueue(item);
   return syncItem(item, sendFile);
 }
-function Line({ item: i, t, line, update, detail, balances, projectId, id }) {
+function Line({
+  item: i,
+  t,
+  line,
+  update,
+  detail,
+  balances,
+  corrections,
+  projectId,
+  id,
+}) {
   const [preview, set] = useState(null),
     [error, fail] = useState("");
   const rows = line.rows;
@@ -62,7 +72,14 @@ function Line({ item: i, t, line, update, detail, balances, projectId, id }) {
         api(path + "/preview", {
           method: "POST",
           signal: c.signal,
-          body: { projectId, id, itemId: i.id, rows, partBp: line.partBp },
+          body: {
+            projectId,
+            id,
+            itemId: i.id,
+            rows,
+            partBp: line.partBp,
+            correctionOf: line.correctionOf,
+          },
         })
           .then((x) => {
             set(x.error ? null : x);
@@ -77,7 +94,15 @@ function Line({ item: i, t, line, update, detail, balances, projectId, id }) {
       clearTimeout(timer);
       c.abort();
     };
-  }, [rows, line.partBp, line.balanceOf, i.id, projectId, id]);
+  }, [
+    rows,
+    line.partBp,
+    line.correctionOf,
+    line.balanceOf,
+    i.id,
+    projectId,
+    id,
+  ]);
   const change = (n, k, v) =>
     update({ rows: rows.map((r, j) => (j === n ? { ...r, [k]: v } : r)) });
   const add = (deduct) =>
@@ -120,6 +145,44 @@ function Line({ item: i, t, line, update, detail, balances, projectId, id }) {
               </option>
             ))}
           </select>
+        </label>
+      )}
+      {!line.balanceOf &&
+        corrections.some((x) => x.work_order_item_id === i.id) && (
+          <label>
+            {t("Correction")}
+            <select
+              value={line.correctionOf || ""}
+              onChange={(e) => {
+                const id = e.target.value;
+                update({
+                  correctionOf: id,
+                  activityId:
+                    corrections.find((x) => x.id === id)?.activity_id ||
+                    line.activityId,
+                  partBp: 10000,
+                });
+              }}
+            >
+              <option value="">{t("New work")}</option>
+              {corrections
+                .filter((x) => x.work_order_item_id === i.id)
+                .map((x) => (
+                  <option key={x.id} value={x.id}>
+                    − {x.reference}
+                  </option>
+                ))}
+            </select>
+          </label>
+        )}
+      {line.correctionOf && (
+        <label>
+          {t("Reason")}
+          <input
+            required
+            value={line.reason || ""}
+            onChange={(e) => update({ reason: e.target.value })}
+          />
         </label>
       )}
       {!line.balanceOf && (
@@ -297,6 +360,7 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
           claimMilli: l.claim_milli,
           reason: l.working.reason,
           balanceOf: l.balance_of,
+          correctionOf: l.correction_of,
         },
       ]),
     ),
@@ -465,6 +529,7 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
               detail: d.detail,
               projectId: d.project,
               balances: o.balances,
+              corrections: o.corrections,
               id: m?.id,
             }}
             update={(changes) =>

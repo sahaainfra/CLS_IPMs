@@ -53,7 +53,11 @@ registerAgenticSource("ctr", ({ db, config }, actor, { projectId, scope }) => {
       ...r,
       itemId: r.id,
       reason:
-        r.state === "TO_SIGN" ? "Ask for signature" : "Measurement to finish",
+        r.title === "Record progress"
+          ? r.title
+          : r.state === "TO_SIGN"
+            ? "Ask for signature"
+            : "Measurement to finish",
     })),
     summary: { permission: view, title: "Measurements", count: rows.length },
   };

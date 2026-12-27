@@ -71,3 +71,25 @@ WHEN NEW.deleted_at IS NULL BEGIN
  AND m.state NOT IN ('CANCELLED','WITHDRAWN','REJECTED')),0)>i.allowed THEN RAISE(ABORT,'Needs an amendment') END
  FROM ctr_measurement_limits i WHERE i.item_id=NEW.work_order_item_id;
 END;
+INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by)
+ SELECT '/ctr/measurement-abstract',group_name,group_order,'Abstract of quantities','ctr.jms.view','folder','ff.ctr.p1709',1,33,'2026-12-27','2026-12-27','migration','migration' FROM ui_navigation_entries WHERE id='/ctr/sub' ON CONFLICT DO NOTHING;
+INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by)
+ SELECT '/ctr/ready-to-bill',group_name,group_order,'Ready to bill','ctr.jms.view','folder','ff.ctr.p1709',1,34,'2026-12-27','2026-12-27','migration','migration' FROM ui_navigation_entries WHERE id='/ctr/sub' ON CONFLICT DO NOTHING;
+INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by)
+ SELECT '/ctr/ncr-holds',group_name,group_order,'NCR holds','ctr.jms.view','folder','ff.ctr.p1709',1,35,'2026-12-27','2026-12-27','migration','migration' FROM ui_navigation_entries WHERE id='/ctr/sub' ON CONFLICT DO NOTHING;
+INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by)
+ SELECT '/ctr/sub-bills/new',group_name,group_order,'New bill','ctr.jms.check','folder','ff.ctr.p1709',0,36,'2026-12-27','2026-12-27','migration','migration' FROM ui_navigation_entries WHERE id='/ctr/sub' ON CONFLICT DO NOTHING;
+-- A quality hold may arrive after a draft was prepared.
+CREATE TRIGGER ctr_jms_bill_release BEFORE UPDATE OF state ON ctr_bills
+WHEN NEW.state IN ('SUBMITTED','APPROVED') AND NEW.state<>OLD.state AND EXISTS(
+ SELECT 1 FROM ctr_bill_lines x WHERE x.bill_id=NEW.id AND x.deleted_at IS NULL
+ AND NOT EXISTS(
+   SELECT 1 FROM ctr_measurements m JOIN ctr_measurement_lines l ON l.measurement_id=m.id
+   WHERE m.id=x.measurement_id AND m.work_order_id=NEW.work_order_id AND l.work_order_item_id=x.work_order_item_id
+   AND m.company_id=NEW.company_id AND m.project_id=NEW.project_id AND m.state IN ('APPROVED','BILLED')
+   AND m.deleted_at IS NULL AND l.deleted_at IS NULL
+   AND NOT EXISTS(SELECT 1 FROM ctr_jms_ncrs n WHERE n.line_id=l.id AND
+     (n.status IN ('OPEN','RECTIFIED','CLOSURE_REVIEW','CONCESSION_REVIEW') OR
+     (n.status='CONCESSION_APPROVED' AND n.reduced_rate_paise<x.rate_paise)))
+ ))
+BEGIN SELECT RAISE(ABORT,'Measurement not ready to bill'); END;

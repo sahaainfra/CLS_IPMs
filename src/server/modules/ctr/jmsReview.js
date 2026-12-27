@@ -83,9 +83,23 @@ export function reviewedSheet(d, a, id) {
   const sheet = detail(g);
   delete sheet.review_json;
   if (!enabled(d, a)) return sheet;
-  const p = ["TO_CHECK", "CHECKED"].includes(m.state)
-    ? workflow(d).protocol(a, doc(m))
-    : null;
+  const pending = ["TO_CHECK", "CHECKED"].includes(m.state);
+  // A signature captured before this flag was enabled has no workflow yet.
+  if (
+    pending &&
+    !g.s.one(
+      "SELECT id FROM wf_instances WHERE company_id=? AND doc_type=? AND doc_id=? AND deleted_at IS NULL",
+      g.s.c,
+      type,
+      m.id,
+    )
+  ) {
+    return {
+      ...sheet,
+      canSubmitReview: !!(sheet.mine && m.signed_at && m.state === "TO_CHECK"),
+    };
+  }
+  const p = pending ? workflow(d).protocol(a, doc(m)) : null;
   const step = p?.canAct.includes("approve") ? p.waitingWith.role : null;
   const blind = step === "PM" && r.selected?.length && !r.tests;
   if (blind) {
@@ -114,7 +128,7 @@ export function reviewedSheet(d, a, id) {
     ...sheet,
     step,
     taskId: p?.taskId,
-    review: r,
+    review: m.review_json ? r : null,
     lines: sheet.lines.map((l) => ({
       ...l,
       holds: ncrs(g, l.id).filter((n) => n.held),
@@ -157,6 +171,7 @@ export function checkSheet(d, req, key) {
     rows.push({
       id: l.id,
       description: l.description,
+      unit: l.unit,
       site: l.quantity_milli,
       qty,
       diff,

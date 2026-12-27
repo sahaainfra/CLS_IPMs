@@ -1,4 +1,4 @@
-import { startReview } from "./jmsReview.js";
+import { startReview, reviewedSheet } from "./jmsReview.js";
 import { randomInt } from "node:crypto";
 import { hash, matches } from "../../platform/auth/crypto.js";
 import { replay } from "../../platform/http/idempotency.js";
@@ -122,9 +122,18 @@ export async function sendCode(d, req, res) {
     pending.delete(m.id);
   }
 }
-export function sign(g, b,key) {
+export function sign(g, b, key) {
   const { s, m } = g,
     at = instant(g.deps);
+  if (b.submitForReview === true) {
+    check(
+      reviewedSheet(g.deps, g.actor, m.id).canSubmitReview,
+      409,
+      "Check measurement status",
+    );
+    startReview(g, key + "-review");
+    return reviewedSheet(g.deps, g.actor, m.id);
+  }
   check(m.state === "TO_SIGN", 409, "Check measurement status");
   const fields = { sign_check: null, sent_at: null };
   if (b.notAgreed === true) {
@@ -177,7 +186,7 @@ export function sign(g, b,key) {
       },
       m,
     );
-    startReview(context(g.deps,g.actor,m.id),key+"-review");
+    startReview(context(g.deps, g.actor, m.id), key + "-review");
   }
   return detail(context(g.deps, g.actor, m.id));
 }

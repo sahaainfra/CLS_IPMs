@@ -172,3 +172,56 @@
   display: grid;
   gap: var(--section-gap);
 }
+.jmsPage .jmsCheck {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+}
+.jmsPage .jmsCheck input {
+  width: var(--touch);
+  height: var(--touch);
+  flex: none;
+}
+.jmsPage .abstractTable td:first-child {
+  display: table-cell;
+}
+.jmsPage .abstractTable progress {
+  display: block;
+  width: 100%;
+}
+.jmsPage .abstractTable td:first-child:before {
+  display: none;
+}
+.jmsPage .abstractTable tr {
+  border-bottom: 1px solid var(--edge);
+}
+.jmsPage .abstractTable td {
+  border: 0;
+}
+.jmsPage .jmsActions .jmsDownload {
+  min-width: var(--touch);
+  justify-content: center;
+}
+@media (max-width: 1023px) {
+  .jmsPage .abstractTable tr {
+    display: grid;
+    gap: var(--section-gap);
+  }
+  .jmsPage .abstractTable td {
+    padding-block: 0;
+  }
+  .jmsPage .abstractTable tr {
+    padding-block: var(--panel-inset);
+  }
+}
+@media (min-width: 1024px) {
+  .jmsPage .abstractTable {
+    font-size: var(--detail-size);
+  }
+  .jmsPage .abstractTable td:first-child {
+    width: 22%;
+  }
+  .jmsPage .abstractTable td:last-child {
+    width: 17%;
+  }
+}
