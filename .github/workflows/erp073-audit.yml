@@ -77,6 +77,14 @@ jobs:
               for(const spec of suite.specs)for(const test of spec.tests){
                 const id=test.projectName+" "+test.status;
                 counts[id]=(counts[id]||0)+1;
+                if(test.status==="unexpected")for(const result of test.results){
+                  for(const error of result.errors||[]){
+                    const stack=error.stack||"";
+                    const position=stack.match(/\/e2e\/([a-zA-Z0-9_.-]+\.js:\d+:\d+)/);
+                    const kind=["Timeout","toBeVisible","toHaveAttribute","toEqual","toBeTruthy","locator.click","page.goto","toHaveCount","noCutText","bigEnough","noOverflow"].filter(key=>stack.includes(key));
+                    summary(test.projectName+" "+source+" "+(position?.[1]||"unknown position")+" "+kind.join(" "));
+                  }
+                }
                 if(test.status!=="expected")review.push([test.status,test.projectName,source,spec.title]);
               }
               for(const child of suite.suites||[])visit(child,source);
