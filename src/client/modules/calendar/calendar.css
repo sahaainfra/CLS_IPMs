@@ -438,3 +438,22 @@
     padding-block: 4px 1px;
   }
 }
+
+@media (max-width: 767px) {
+  .calendarPage .calBar:has(.calViews) {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .frame .calendarPage .calViews button {
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+  .frame.frame .content .calendarPage .calRow {
+    grid-template-columns: max-content minmax(0, 1fr) auto;
+  }
+  .calendarPage .calDate {
+    white-space: nowrap;
+    font-size: var(--detail-size);
+  }
+}

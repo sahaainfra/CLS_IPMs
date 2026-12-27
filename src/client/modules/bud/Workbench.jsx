@@ -414,7 +414,7 @@ export default function Workbench({ d, ctx }) {
             {message}
           </p>
         ))}
-      <DeskTabs className="budgetTabs">
+      <div className="budgetTabs">
         <DeskTabs>
           {[
             "By WBS",
@@ -461,7 +461,7 @@ export default function Workbench({ d, ctx }) {
             ))}
           </select>
         )}
-      </DeskTabs>
+      </div>
       {["Phasing", "Cash flow"].includes(tab) ? (
         <Cash key={tab} {...{ d, ctx, tab }} />
       ) : tab === "Approvals" ? (
@@ -488,7 +488,7 @@ export default function Workbench({ d, ctx }) {
         </>
       ) : tab === "Versions" ? (
         <>
-          <div className="chips">{ctx.print(d)}</div>
+          {ctx.print(d)}
           <div className="panel budRows">
             {[...d.versions, ...d.changes]
               .sort((a, b) => b.updated.localeCompare(a.updated))

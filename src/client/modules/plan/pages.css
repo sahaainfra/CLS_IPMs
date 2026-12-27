@@ -767,3 +767,13 @@ dialog.planHome {
   padding-block: 0;
   line-height: 1.2;
 }
+
+@media (min-width: 1024px) and (pointer: fine) {
+  .planPages .ganttRow {
+    padding-block: 1px;
+    line-height: 1.18;
+  }
+  .planPages .ganttText > small {
+    font-size: var(--detail-size);
+  }
+}

@@ -1,3 +1,4 @@
+import { usePhone } from "../../platform/workdesk/PageHeader";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
@@ -215,6 +216,7 @@ export function WbsActions({
   search = null,
   children = null,
 }) {
+  const phone = usePhone();
   const [sheet, open] = useState(false),
     [version, select] = useState(""),
     [layout, choose] = useState("sections"),
@@ -263,20 +265,22 @@ export function WbsActions({
         {p.canManageWbs && (
           <button
             className="primary"
+            aria-label={t("Make the WBS from the BOQ")}
             onClick={() => {
               show(null);
               open(true);
             }}
           >
-            {t("Make the WBS from the BOQ")}
+            {phone ? "BOQ → WBS" : t("Make the WBS from the BOQ")}
           </button>
         )}
         {p.canManageWbs && p.versions.length > 0 && !p.baselined && (
           <button
+            aria-label={t("Baseline WBS")}
             disabled={busy}
             onClick={() => submit("wbs/baseline", { versionId })}
           >
-            {t("Baseline WBS")}
+            {t(phone ? "Baseline" : "Baseline WBS")}
           </button>
         )}
       </div>

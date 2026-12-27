@@ -308,3 +308,14 @@
     min-width: 130px;
   }
 }
+
+@media (min-width: 768px) {
+  .frame .content .subCompare .treeTable .treeLeaf small {
+    display: block;
+    min-width: min-content;
+    overflow-wrap: normal;
+  }
+  .frame .content .subCompare .treeTable tbody th {
+    min-width: 9rem;
+  }
+}

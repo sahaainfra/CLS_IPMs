@@ -342,3 +342,20 @@
 .wbsTools:has(> :nth-child(3)) {
   flex-wrap: wrap;
 }
+
+@media (max-width: 767px) {
+  .frame .content .wbsTools {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .frame .content .wbsTools > input {
+    min-width: 0;
+    flex: 1 1 7rem;
+  }
+  .frame .content .wbsTools > button {
+    flex: none;
+    white-space: nowrap;
+    padding-inline: 4px;
+    font-size: var(--detail-size);
+  }
+}

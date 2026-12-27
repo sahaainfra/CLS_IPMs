@@ -124,3 +124,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.frame .content .rmcReconcile .kitToolbar .deskTabs.chips > button {
+  width: max-content;
+  max-width: none;
+  min-width: max-content;
+  white-space: nowrap;
+}

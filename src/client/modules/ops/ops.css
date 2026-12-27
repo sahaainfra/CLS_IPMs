@@ -25,6 +25,8 @@
   color: var(--text-link);
 }
 .opsMetrics .opsDetail {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--detail-size);
 }
 .opsMetrics .warn strong {
@@ -180,5 +182,15 @@
   .ops .packSheet {
     width: 100%;
     max-width: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .ops .opsMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .frame .ops .alertStrip button {
+    flex-basis: max-content;
+    max-width: 100%;
   }
 }

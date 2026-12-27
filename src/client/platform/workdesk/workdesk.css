@@ -984,3 +984,72 @@
 @media(min-width:1024px) and (pointer:fine){
   .frame .deskTabs.chips {padding-block:3px}
 }
+
+/* Keep the first records in view without reducing control or header heights. */
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame .content {
+    --section-gap: 6px;
+    padding-block-start: 4px;
+  }
+  .frame.comfortable .content {
+    --section-gap: 8px;
+    padding-block-start: 6px;
+  }
+}
+
+/* Closed native disclosures expose only their summary, including inside grids. */
+.frame .content details:not([open]) > :not(summary) {
+  display: none;
+}
+@media (min-width: 768px) {
+  .frame .content .treeTable .treeRow > td {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame.comfortable .content .columns:has(> .worklist) {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .frame.comfortable .content .worklist .workRow > span + span {
+    display: grid;
+    gap: 1px;
+    align-content: center;
+  }
+  .frame.comfortable .content .worklist .workRow {
+    padding-block: 1px;
+  }
+}
+
+@media (max-width: 767px) {
+  .frame .content:has(.projPage, .planPages, .plantOps, .hr, .rmcReconcile, .estPages) {
+    --section-gap: 4px;
+    padding-block-start: 3px;
+  }
+  .frame.comfortable .content:has(.projPage, .planPages, .plantOps, .hr, .rmcReconcile, .estPages) {
+    --section-gap: 6px;
+  }
+}
+
+/* Give the supporting line the whole row on narrow record lists. */
+@media (max-width: 767px) {
+  .frame .content .treeTable:not(.asTable) .treeRow .treeLeaf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    gap: 2px 6px;
+    padding-inline: var(--panel-inset);
+  }
+  .frame .content .treeTable:not(.asTable) .treeLeaf > span:first-child {
+    display: contents;
+  }
+  .frame .content .treeTable:not(.asTable) .treeLeaf > span:first-child > small {
+    grid-area: 2 / 1 / 3 / -1;
+    line-height: 1.3;
+  }
+  .frame .content .treeTable:not(.asTable) .treeLeaf > .status {
+    grid-area: 1 / 2;
+    max-width: 100%;
+  }
+}
