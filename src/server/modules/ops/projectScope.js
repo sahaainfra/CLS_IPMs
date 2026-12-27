@@ -27,6 +27,8 @@ const list = (kind, names) =>
 export const scope = {
   ctr_subcontractor_requests: project(),
   ctr_wo_revisions: project(),
+  ctr_sub_guarantees: project(),
+  ctr_defect_parts: project(),
   ctr_measurement_books: project(),
   site_daily_measures: project(),
   qa_ncrs: project(),

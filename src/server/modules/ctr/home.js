@@ -1,3 +1,5 @@
+import { settingOf } from "./values.js";
+import {financeNeeds} from "./financeAlerts.js";
 import {repository} from "../../platform/workflow/repository.js";
 import {orderPath,orderFlag} from "../../../shared/workOrders.js";
 import { can } from "../../platform/authz/index.js";
@@ -159,10 +161,10 @@ export function projectData(deps, actor, s, projectId) {
     adjusted.set(r.id + "|" + r.code, Math.abs(r.paise));
   const orders = of(all, "ORDER").map((o) => {
     const own = items.filter((i) => i.orderId === o.id),
-      approved = (kind) =>
+      approved = (kind,code=null) =>
         sum(
           of(all, kind).filter(
-            (d) => d.work_order_id === o.id && d.state === "APPROVED",
+            (d) => d.work_order_id === o.id && d.state === "APPROVED" && (!code || code===d.kindCode),
           ),
           "amount_paise",
         ),
@@ -174,7 +176,8 @@ export function projectData(deps, actor, s, projectId) {
       retention:
         o.retention_held_paise +
         (adjusted.get(o.id + "|RETENTION") ?? 0) -
-        approved("RELEASE"),
+        approved("RELEASE","RETENTION"),
+      security: o.security_held_paise + (adjusted.get(o.id+"|SECURITY") ?? 0) - approved("RELEASE","SECURITY"),
       advance:
         o.advance_paid_paise -
         o.advance_recovered_paise +
@@ -486,8 +489,7 @@ export function subHome(deps, actor, projectId = "all", launch = false) {
   check(enabled(deps, actor), 404, "Page unavailable");
   const s = store(deps, actor),
     now = today(deps),
-    soon = offset(now, 30),
-    later = offset(now, 90);
+    soon = offset(now, 30);
   const available = s
     .all(
       "SELECT code,name FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code",
@@ -569,7 +571,7 @@ export function subHome(deps, actor, projectId = "all", launch = false) {
               )
               .reduce((n, o) => n + o.retention, 0),
           guarantees = running.filter(
-            (o) => o.guarantee_to && o.guarantee_to <= later && o.advance > 0,
+            (o) => o.guarantee_to && o.guarantee_to <= offset(now, settingOf(s, o.project_id, "ctr.bg_warn_days")) && o.advance > 0,
           ),
           stops = (x) =>
             x.orders.filter((o) => o.blocked).length + x.lapsed.length;
@@ -831,7 +833,7 @@ export function ctrNeeds(deps, actor, projectId) {
     surveyor = holds("QS"),
     finance = holds("ACCMGR", "ACC"),
     manager = holds("PM");
-  const reminders = orderReminders(deps,actor,projectId);
+  const reminders = [...orderReminders(deps,actor,projectId),...financeNeeds(deps,actor,projectId)];
   if (!site && !surveyor && !finance && !manager) return reminders;
   const s = store(deps, actor),
     x = projectData(deps, actor, s, projectId),

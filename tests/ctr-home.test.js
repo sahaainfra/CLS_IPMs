@@ -140,6 +140,7 @@ test("each tile counts its own papers", async () => {
     due_on: from(13),
     state: "DRAFT",
   });
+  set("ctr_work_orders", placed("WOP-0003").id, { retention_due_on: from(13) });
   set("ctr_work_orders", nh.id, { guarantee_to: from(72) });
   newOrder(lvr, "WO-9101", [
     {
@@ -278,6 +279,7 @@ test("what needs a person", () => {
   assert.deepEqual(needs("kiran.j"), ["JMS-9102 · Not signed for a day"]);
   assert.deepEqual(needs("pavan.r"), ["JMS-9101 · Checked and not billed"]);
   assert.deepEqual(needs("lakshmi.v", "NH44-B"), [
+    "WOP-0003 · Defect period ending",
     "SRA-9102 · The payment is on hold",
   ]);
   assert.deepEqual(needs("ramesh.p"), ["SDN-9101 · Disputed debit note"]);

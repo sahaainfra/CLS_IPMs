@@ -1,5 +1,5 @@
 import { nextMilestone } from "./ratingEvidence.js";
-import { ctrOption } from "./values.js";
+import { ctrOption,settingOf } from "./values.js";
 import { monthEnd } from "./monthEnd.js";
 import { runRight, remarkRight } from "./ratings.js";
 import { siteRecords } from "./siteRecords.js";
@@ -75,7 +75,7 @@ function balances(data, own, orders) {
     unbilled: measured - billed,
     paid: null,
     retention: sum(orders, "retention"),
-    security: sum(orders, "security_held_paise"),
+    security: sum(orders, "security"),
     given,
     recovered: given - left,
     left,
@@ -172,7 +172,7 @@ function snapshot(deps, actor, id, projectId, required) {
     nextMilestone: nextMilestone(s, projectId, o.id, day),
   }));
   const guarantees = orders
-    .filter((o) => o.guarantee_to >= day && o.guarantee_to <= offset(day, 90))
+    .filter((o) => o.guarantee_to >= day && o.guarantee_to <= offset(day, settingOf(s,projectId,"ctr.bg_warn_days")))
     .map((o) => ({ reference: o.reference, expires: o.guarantee_to }));
   const alerts = {
     behind: live.filter((o) => o.pace === "Behind").length,
