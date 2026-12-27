@@ -80,6 +80,17 @@ export async function noCutText(page) {
       while (closed?.querySelector(":scope > summary")?.contains(node))
         closed = closed.parentElement?.closest("details:not([open])");
       if (closed) continue;
+      // On phone cards the column headings remain in the accessibility tree.
+      const head = el.closest("thead");
+      if (head) {
+        const style = getComputedStyle(head);
+        if (
+          style.position === "absolute" &&
+          style.clipPath === "inset(50%)" &&
+          style.overflow === "hidden"
+        )
+          continue;
+      }
       const cs = getComputedStyle(el);
       if (cs.visibility !== "visible" || cs.opacity === "0") continue;
       const text = node.textContent.trim();

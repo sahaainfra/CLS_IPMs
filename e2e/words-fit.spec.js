@@ -225,3 +225,32 @@ test("closed summary remains visible", async ({ page }) => {
   );
   await expect(noCutText(page)).rejects.toThrow("overlap");
 });
+test("a collapsed list does not overlap the following paragraph", async ({
+  page,
+}) => {
+  await page.setContent(
+    "<details><summary>Tasks</summary><p>Waiting for approval</p></details><p>Other tasks</p>",
+  );
+  await noCutText(page);
+  await page.locator("summary").click();
+  await noCutText(page);
+});
+test("collapsed form content is measured when opened", async ({ page }) => {
+  await page.setContent(
+    '<details><summary>Tasks</summary><button style="overflow:hidden;width:40px;white-space:nowrap">Confirm delivery</button></details>',
+  );
+  await noCutText(page);
+  await page.locator("summary").click();
+  await expect(noCutText(page)).rejects.toThrow("cut horizontally");
+});
+test("screen reader table headings do not mask visible clipping", async ({
+  page,
+}) => {
+  await page.setContent(
+    '<table><thead style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"><tr><th>Resources</th><th>Quantity</th></tr></thead><tbody><tr><td>Material</td><td>120</td></tr></tbody></table>',
+  );
+  await expect(page.getByRole("columnheader")).toHaveCount(2);
+  await noCutText(page);
+  await page.locator("thead").evaluate((el) => (el.style.clipPath = "none"));
+  await expect(noCutText(page)).rejects.toThrow("cut");
+});
