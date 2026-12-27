@@ -89,6 +89,22 @@ test("compact layout keeps text branding and stable phone actions", async ({
       await bar.getByText("Home").click();
       await expect(page.locator(".homeList")).toBeVisible();
     }
+    if (width === 768) {
+      const toolbar = page.locator(".top");
+      const search = toolbar.getByRole("button", { name: "Search", exact: true });
+      for (const comfortable of [false, true]) {
+        await page.locator(".frame").evaluate((node, value) =>
+          node.classList.toggle("comfortable", value), comfortable);
+        await expect(search).toBeVisible();
+        expect(await toolbar.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+        await search.click();
+        const field = page.getByRole("searchbox", { name: "Search pages and records" });
+        await expect(field).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(field).toHaveCount(0);
+      }
+      await page.locator(".frame").evaluate((el) => el.classList.remove("comfortable"));
+    }
     await checkTargets(page.locator(".top button,.rail button,.bottom button"));
     await page.locator(".frame").evaluate((el) => el.classList.add("comfortable"));
     await checkTargets(page.locator(".top button,.rail button,.bottom button"));

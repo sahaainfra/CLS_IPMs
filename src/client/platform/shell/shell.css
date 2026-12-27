@@ -508,6 +508,9 @@ body:has(dialog[open]) {
   .compact .workspace {
     margin: 0;
   }
+  .frame .tools .toolbarSearch {
+    display: flex;
+  }
   .frame .drawerToggle {
     display: flex;
     border: none;

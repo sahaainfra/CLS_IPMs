@@ -978,7 +978,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
           <div className="nonphone">{controls}</div>
           <div className="tools">
             <button
-              className="phone"
+              className="phone toolbarSearch"
               aria-label={text("Search")}
               onClick={() => open("Search")}
             >

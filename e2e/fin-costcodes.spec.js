@@ -16,7 +16,29 @@ everySize(
       await page.goto("/#/finance/" + path);
       await expect(m.locator("h1")).toBeVisible();
     };
-    await open("cost-codes");
+    // Full navigations fetch cost usage again. Check the signed-in response
+    // before asserting the rendered figures in either language.
+    const loadUsage = async (navigate) => {
+      const usage = page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return (
+          response.request().method() === "GET" &&
+          url.pathname === "/api/v1/fin/cost-codes" &&
+          url.searchParams.get("withUsage") === "true"
+        );
+      });
+      await navigate();
+      const response = await usage;
+      expect(response.status()).toBe(200);
+      const { defaults } = (await response.json()).data;
+      expect(defaults.projects.find((p) => p.project === "LVR-A")).toMatchObject({
+        lines: 28,
+        onDefaults: 24,
+        withoutClass: 2,
+      });
+      await expect(m.locator("h1")).toBeVisible();
+    };
+    await loadUsage(() => page.goto("/#/finance/cost-codes"));
     await expect(m.locator(".treeTop")).toHaveCount(6);
     await expect(m).toContainText("5 · Site overheads · Site overhead");
     await expect(m).toContainText("5.4 · Security · No code yet");
@@ -54,7 +76,7 @@ everySize(
     await expect(m.locator("[name=costClass]")).toBeVisible();
     await inTelugu(page);
     await open("cost-codes");
-    await page.reload();
+    await loadUsage(() => page.reload());
     await expect(m).toContainText(say("te", "Overhead heads"));
     await review(page, w, "costcodes-telugu", root);
     await page.unroute("**/api/v1/auth/me");
