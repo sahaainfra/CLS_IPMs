@@ -21,7 +21,9 @@ export function evidence(d, r) {
  LEFT JOIN inv_returns t ON t.slip_id=h.id AND t.deleted_at IS NULL
  WHERE h.company_id=? AND h.project_id=? AND ((h.work_order_id=? AND h.subcontractor_id=?) OR EXISTS(SELECT 1 FROM ctr_material_links k WHERE k.slip_id=h.id AND k.work_order_id=? AND k.acknowledged_at IS NOT NULL AND k.deleted_at IS NULL)) AND h.deleted_at IS NULL AND i.deleted_at IS NULL
  AND (i.id=? OR i.id IN (SELECT issue_line_id FROM ctr_material_claims WHERE id=? AND deleted_at IS NULL) OR EXISTS(SELECT 1 FROM ctr_material_accounts a JOIN ctr_material_account_lines m ON m.account_id=a.id JOIN ctr_wo_free_issue f ON f.id=m.free_issue_id
- WHERE m.account_id=? AND f.item_id=i.item_id AND h.day BETWEEN a.period_from AND a.period_to AND m.deleted_at IS NULL)) ORDER BY h.day,h.id LIMIT 100`,
+ WHERE m.account_id=? AND f.item_id=i.item_id AND (f.wbs_code IS NULL OR f.wbs_code=i.wbs_code)
+ AND (h.day BETWEEN a.period_from AND a.period_to OR t.day BETWEEN a.period_from AND a.period_to OR (a.final=1 AND m.due_milli>0 AND h.day<=a.period_to))
+ AND NOT EXISTS(SELECT 1 FROM ctr_material_claims c WHERE c.issue_line_id=i.id AND c.kind='MRC' AND c.deleted_at IS NULL) AND m.deleted_at IS NULL)) ORDER BY h.day,h.id LIMIT 100`,
     s.c,
     p,
     o.id,

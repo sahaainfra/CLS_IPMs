@@ -113,6 +113,8 @@ function current() {
   );
   const change = route.path.match(/^\/ctr\/work-orders\/([\w-]+)\/revisions\/(\d+)$/);
   if(change){route.path="/ctr/work-orders";route.id=change[1];route.revision=change[2];}
+  const material=route.path.match(/^\/ctr\/material-recons\/([\w-]+)$/);
+  if(material){route.path="/ctr/material-recons";route.id=material[1];}
   const financePaper=route.path.match(/^\/ctr\/(advances|retention-releases)\/([\w-]+)$/);
   if(financePaper){route.path=financePaper[1]==="advances"?"/ctr/advances":"/ctr/retention";route.id=financePaper[2];}
   const subBill=route.path.match(/^\/ctr\/sub-bills\/([\w-]+)$/);

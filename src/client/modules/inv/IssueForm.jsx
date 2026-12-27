@@ -189,10 +189,11 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
         ...(["PLANT", "SUBCON"].includes(kind) && {
           storeId: itemOf(lines[0]).storeId,
           plantId: f.plantId,
-          subcontractorId: f.subcontractorId, workOrderId,
+          subcontractorId: f.subcontractorId, workOrderId,gatePassId:f.gatePassId||undefined,
           lines: lines.map((l) => ({
             storeId: itemOf(l).storeId,
             itemId: itemOf(l).id,
+            requisitionLineId:l.requisitionLineId||undefined,
             wbsCode: l.wbsCode,
             quantityMilli: milli(l.quantity),
             ...(l.returnable && { returnable: true, dueOn: l.dueOn }),
@@ -378,6 +379,7 @@ function Form({ data, kind, requisition, actor, close, done, t }) {
                 <option value="">{t("Choose")}</option>
                 {data.workOrders.filter(o=>o.partnerId===partner).map(o=><option key={o.id} value={o.id}>{o.reference}</option>)}
               </select>
+              {data.gatePasses?.some(x=>x.party===data.subcontractors.find(p=>p.id===partner)?.name)&&<label>{t("Gate pass")}<select name="gatePassId"><option value="">—</option>{data.gatePasses.filter(x=>x.party===data.subcontractors.find(p=>p.id===partner)?.name).map(x=><option key={x.id} value={x.id}>{x.reference}</option>)}</select></label>}
               {data.workOrders.find(o=>o.id===workOrderId)?.freeIssue.map(l=><small key={l.itemId}>{l.name} · {l.wbsCode} · {l.allowanceBp/100} %</small>)}
             </label>}
             <label>
@@ -517,7 +519,7 @@ function Line({ data, kind, l, label, item, set, remove, t }) {
       <Choice
         label={t("Item")}
         value={l.itemKey}
-        change={(itemKey) => set({ itemKey, wbsCode: "" })}
+        change={(itemKey) => set({ itemKey, wbsCode: "",requisitionLineId:"" })}
         empty={t("Choose")}
         options={data.items.map((i) => [
           i.storeId + i.id,
@@ -528,7 +530,7 @@ function Line({ data, kind, l, label, item, set, remove, t }) {
         <Choice
           label={t("For which work")}
           value={l.wbsCode}
-          change={(wbsCode) => set({ wbsCode })}
+          change={(wbsCode) => set({ wbsCode,requisitionLineId:"" })}
           empty={t(
             works.data && !works.data.length
               ? "Not in the approved budget"
@@ -559,6 +561,9 @@ function Line({ data, kind, l, label, item, set, remove, t }) {
           milli={milli(l.quantity || 0)}
         />
       )}
+      {kind === "SUBCON" && item && data.allocations?.some(x=>x.itemId===item.id&&x.storeId===item.storeId&&x.wbsCode===l.wbsCode)&&
+        <label>{t("Requisition")}<select value={l.requisitionLineId||""} onChange={e=>set({requisitionLineId:e.target.value})}><option value="">{t("Free")}</option>
+        {data.allocations.filter(x=>x.itemId===item.id&&x.storeId===item.storeId&&x.wbsCode===l.wbsCode).map(x=><option key={x.id} value={x.id}>{x.reference} · {quantity(x.allocatedMilli,x.unit)}</option>)}</select></label>}
       {kind === "SUBCON" && item && (
         <label className="storesTick">
           <input

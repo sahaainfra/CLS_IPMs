@@ -166,6 +166,7 @@ function Project({ r, t, go, hasPath, reload }) {
         <h2>
           {t("Work orders")} · {r.orders.length}
         </h2>
+        {r.pendingReturns?.map(l=><button key={l.reference+l.id} onClick={()=>go("/ctr/work-orders","All",l.id,r.projectId,{tab:"material"})}>{l.reference} · {t(l.word)} {l.late>0&&l.late+" "+t("days")} · {(l.quantity/1000).toFixed(3)} {l.unit} · {fullDate(l.due)}</button>)}
         {r.orders.map((o) => (
           <div key={o.reference} className="subPace">
             <strong>

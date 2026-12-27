@@ -1,3 +1,4 @@
+import {MaterialTab} from "./MaterialAccount";
 import { RevisionList, CompareRevision, MeasurementCheck } from "./Revisions";
 import { useState } from "react";
 import { say } from "../../../shared/words/say";
@@ -207,7 +208,7 @@ function Order(ctx) {
   const { d, t, actor, reload, go, edit } = ctx;
   const { busy, send, error } = useSend(root + "/" + d.id, t);
   const [tab, pick] = useState(
-      ctx.route.tab === "revisions" ? "Revisions" : "Items",
+      ctx.route.tab==="material" && ctx.hasPath("/ctr/material-recons")?"Material":ctx.route.tab === "revisions" ? "Revisions" : "Items",
     ),
     [files, showFiles] = useState(false);
   const phone = usePhone();
@@ -215,6 +216,7 @@ function Order(ctx) {
     "Items",
     "Mapping",
     ...(d.money ? ["Terms", "Free issue"] : []),
+    ...(ctx.hasPath("/ctr/material-recons")?["Material"]:[]),
     "Measurements",
     "Bills",
     "Revisions",
@@ -227,13 +229,14 @@ function Order(ctx) {
   const negative = d.items.some((l) => l.negative);
   const left = (
     <>
-      <div className="woTabs">
+      <div className="woTabs" ref={node=>{if(node&&tab==="Material")node.scrollLeft=Math.max(0,(node.querySelector("[aria-pressed=true]")?.offsetLeft||0)-node.offsetLeft-node.clientWidth/3)}}>
         {tabs.map((k) => (
           <button key={k} aria-pressed={tab === k} onClick={() => pick(k)}>
             {t(k)}
           </button>
         ))}
       </div>
+      {tab==="Material"&&<MaterialTab {...{d,t,actor,go}}/>}
       {["Items", "Mapping"].includes(tab) &&
         d.items.map((l, i) => (
           <article className="panel woStack padBox" key={l.id}>
@@ -443,7 +446,7 @@ function Order(ctx) {
         {d.title}
       </p>
       {d.source !== "OPENING" && <Flow d={d} t={t} />}
-      {d.money && (
+      {d.money && tab!=="Material" && (
         <section className="panel padBox woStack">
           <Facts
             t={t}
@@ -517,15 +520,15 @@ function Order(ctx) {
         {error}
       </div>
       {d.canAccept && <Accept {...ctx} />}
-      <div className="woLayout">
+      <div className={tab==="Material"?"woStack":"woLayout"}>
         <div className="woStack">
           {left}
           {tab === "Protocol" && protocol}
         </div>
-        <aside className="woStack">
+        {tab!=="Material"&&<aside className="woStack">
           {d.money && <Budget {...ctx} />}
           {tab !== "Protocol" && protocol}
-        </aside>
+        </aside>}
       </div>
     </>
   );

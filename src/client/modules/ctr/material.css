@@ -1,0 +1,188 @@
+.smrPage .smrItem,
+.smrStats {
+  display: grid;
+  align-items: center;
+  gap: var(--section-gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.smrPage .smrItem {
+  background: var(--surface);
+  color: inherit;
+  text-align: left;
+  padding: var(--panel-inset);
+  width: 100%;
+  font-size: var(--detail-size);
+  border: 1px solid var(--edge);
+}
+.smrItem > span:first-child {
+  grid-column: span 2;
+}
+.smrItem > span:last-child {
+  grid-row: 1;
+  grid-column: 3;
+}
+.smrBand,
+.smrDocLink {
+  background: var(--brand-primary-tint);
+  border-radius: var(--corner);
+  padding: var(--panel-inset);
+}
+.smrSlip {
+  border-top: 1px solid var(--edge);
+  padding-top: var(--section-gap);
+}
+.smrDocs button,
+.smrPage summary,
+.smrPage a,
+.smrPage button,
+.smrPage select,
+.smrPage input:not([type="checkbox"]) {
+  min-height: max(var(--touch), var(--control));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.smrPage a,
+.smrPage summary,
+.smrPage label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  min-height: max(var(--control), var(--touch));
+  gap: var(--section-gap);
+}
+.smrPage input[type="checkbox"] {
+  width: auto;
+}
+.smrPage .smrItem[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  border-color: var(--brand-primary);
+}
+.smrDialog {
+  color: inherit;
+  border: 1px solid var(--edge);
+  border-radius: var(--corner);
+  max-width: min(92vw, 44rem);
+  padding: var(--panel-inset);
+}
+.smrDialog img {
+  max-width: 100%;
+  max-height: 58dvh;
+  object-fit: contain;
+}
+.smrPage .smrLayout {
+  display: grid;
+  gap: var(--section-gap);
+  align-items: start;
+}
+@container material (min-width:680px) {
+  .smrPage .smrItem {
+    grid-template-columns: minmax(0, 1.7fr) repeat(6, minmax(0, 1fr)) minmax(
+        0,
+        1.35fr
+      );
+  }
+  .smrItem > span:first-child,
+  .smrItem > span:last-child {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .smrStats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.smrAccount {
+  container: material / inline-size;
+}
+@media (min-width: 1024px) {
+  .smrPage .smrLayout {
+    grid-template-columns: minmax(0, 2.6fr) minmax(280px, 1fr);
+  }
+}
+@media print {
+  body:has(.smrDialog[open]) * {
+    visibility: hidden;
+  }
+  .smrDialog[open],
+  .smrDialog[open] * {
+    visibility: visible;
+  }
+  .smrDialog[open] button {
+    display: none;
+  }
+}
+.smrCamera {
+  display: flex;
+  gap: var(--section-gap);
+  align-items: center;
+  flex-wrap: wrap;
+}
+@media (max-width: 767px) {
+  .smrCamera {
+    position: sticky;
+    bottom: calc(var(--bottom) + var(--section-gap));
+    background: var(--surface);
+    padding-block: var(--section-gap);
+  }
+}
+.smrPage .workRow {
+  min-height: var(--list-height);
+  white-space: normal;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+}
+.smrPage .smrItem {
+  display: grid;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .smrPage a,
+  .smrPage summary {
+    box-sizing: border-box;
+    border-block: calc((var(--touch) - var(--control)) / 2) solid transparent;
+    background-clip: padding-box;
+  }
+}
+.frame .smrPage .smrItem.workRow {
+  display: grid;
+  border: 1px solid var(--edge);
+  border-radius: var(--corner);
+  padding-block: var(--section-gap);
+}
+.frame .smrPage .smrItem.workRow[aria-pressed="true"] {
+  background: var(--brand-primary-tint);
+  border-color: var(--brand-primary);
+}
+.frame .smrPage .smrItem.workRow > span {
+  gap: 0;
+}
+.frame .content .smrPage .smrItem.workRow > span:not(.status) {
+  max-width: none;
+  display: grid;
+  gap: 0;
+  align-items: center;
+  line-height: 1.35;
+}
+.smrPage .smrToolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--section-gap);
+  flex-wrap: wrap;
+}
+.smrDate {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--section-gap);
+}
+.woPage .woTabs:has(+ .smrPage) {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: thin;
+  padding-block: 2px;
+}
+.woPage .woTabs:has(+ .smrPage) button {
+  flex: none;
+}
+.frame .content .smrPage .workRow > span:not(.status) {
+  max-width: 100%;
+}

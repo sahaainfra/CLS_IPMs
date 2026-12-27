@@ -220,6 +220,14 @@ export function issueLabel(g, slip) {
   if (slip.state !== "POSTED") return issueStates[slip.state];
   return slip.acknowledged_at ? "Acknowledged" : waitWords(g, slip);
 }
+function assignmentFor(g,slip){
+ const {s,projectId,actor,deps}=g;
+ if(slip.kind!=="WBS"||slip.state!=="POSTED"||!isEnabled(deps.db,"ff.ctr.p1712",deps.config.mode,s.c)||!can(actor,"ctr.matrecon.view",{projectId}))return null;
+ const k=s.one("SELECT k.acknowledged_at,o.reference,m.name FROM ctr_material_links k JOIN ctr_work_orders o ON o.id=k.work_order_id JOIN ctr_subcontractors f ON f.id=o.subcontractor_id JOIN mdm_catalog m ON m.id=f.partner_id WHERE k.company_id=? AND k.slip_id=? AND k.deleted_at IS NULL",s.c,slip.id);
+ if(k?.acknowledged_at)return {firm:k.name};
+ if(mayKeep(g))return {pending:!!k};
+ return k&&actor.roles.some(r=>r.code==="PM"&&(!r.projectId||r.projectId===projectId))?{approve:true,order:k.reference+" · "+k.name}:null;
+}
 export function oneIssue(deps, actor, id) {
   const { g, slip } = issueScope(deps, actor, id),
     { s } = g,
@@ -237,6 +245,7 @@ export function oneIssue(deps, actor, id) {
     project: slip.project_id,
     kind: slip.kind,
     kindLabel: issueKinds[slip.kind],
+    assignment:assignmentFor(g,slip),
     store: { id: place.id, code: place.code, name: place.name },
     issuedOn: slip.day,
     issuedAt: slip.posted_at,
@@ -268,7 +277,7 @@ export function oneIssue(deps, actor, id) {
     canHandOver: slip.state === "APPROVED" && slip.created_by === s.me,
     canReturn:
       lines.some((l) => l.canReturnMilli > 0) &&
-      (slip.kind === "SUBCON" ? mayKeep(g) : may(returnCreate)),
+      (slip.kind === "SUBCON" || assignmentFor(g,slip)?.firm ? mayKeep(g) : may(returnCreate)),
     sent: !!protocol,
     waitingWith: protocol?.waitingWith ?? null,
     photos: photosOf(g, slip.id),

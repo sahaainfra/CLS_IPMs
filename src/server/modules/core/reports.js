@@ -151,7 +151,9 @@ export function reports(deps, actor) {
       r.projectId === null &&
       can({ ...actor, roles: [r] }, "core.report.downloads"),
   );
-  function allowed(key, project, proof=null) {
+  function allowed(key, project, filters=null, docId=null) {
+    const field = {"inv-issue":"issueId","inv-return":"returnId","inv-gate-pass":"gatePassId"}[key];
+    const proof = field && filters?.[field];
     if(Object.hasOwn(estimatePermissions,key)){
       const scope=estimateScope(deps,actor,project||"all");
       check(mayReport(scope,estimateCatalog.find(r=>r.key===key)),403,"Report access denied");
@@ -182,7 +184,7 @@ export function reports(deps, actor) {
     check(
       (!["pay-dashboard","pay-register"].includes(key) || can(actor,"pay.run.export",{projectId: project || null})) &&
       (can(actor, reportPermissions[key], { projectId: project || undefined }) ||
-      (proof && ["inv-issue","inv-return","inv-gate-pass"].includes(key) && maySeeMaterial(deps,actor,project,proof))),
+      (proof && (!docId || proof === docId) && maySeeMaterial(deps,actor,project,{[field]:proof}))),
       403,
       "Report access denied",
     );
@@ -214,7 +216,7 @@ export function reports(deps, actor) {
     } = body;
     const project = body.projectId === "all" ? null : (body.projectId ?? null);
     check(project === null || valid(project));
-    allowed(reportKey, project, filters);
+    allowed(reportKey, project, filters, docId);
     if (reportKey === "pay-payslip")
       check(payslipHistory?.projectId === project && payslipHistory?.status === "APPROVED",403,"Use My Payslips");
     check(valid(period) && valid(fileName), 422, "Invalid file details");

@@ -52,7 +52,23 @@ export function materialSheet(d, a, id) {
       recovery: l.recovery,
     })),
     totals: { name: "To recover", recovery: b.amount },
-    notes: [b.state, b.remark, ...new Set(b.issues.map((i) => i.reference))]
+    notes: [
+      b.state,
+      b.remark,
+      ...new Set(b.issues.map((i) => i.reference)),
+      ...b.rows
+        .filter((l) => l.replaceQty)
+        .map(
+          (l) =>
+            l.name +
+            " replacement: " +
+            (l.replaceQty / 1000).toFixed(3) +
+            " " +
+            l.unit +
+            " at INR " +
+            (l.replacementRate / 100).toFixed(2),
+        ),
+    ]
       .filter(Boolean)
       .join(" · "),
   };

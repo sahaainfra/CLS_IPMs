@@ -78,11 +78,19 @@ export function register(d, r) {
         items: terms({ ...g, o }).map((x) => ({ id: x.item_id, name: x.name })),
       };
     });
+  const offset = Number(r.query.offset ?? 0);
+  check(Number.isSafeInteger(offset) && offset >= 0, 422, "Check the page");
+  const total = s.one(
+    "SELECT count(*) n FROM ctr_material_accounts WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+    s.c,
+    project,
+  ).n;
   const rows = s
     .all(
-      "SELECT * FROM ctr_material_accounts WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY reference DESC",
+      "SELECT * FROM ctr_material_accounts WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY reference DESC LIMIT 50 OFFSET ?",
       s.c,
       project,
+      offset,
     )
     .map((x) => ({
       ...header(x),
@@ -92,6 +100,8 @@ export function register(d, r) {
     project,
     projects,
     orders,
+    offset,
+    total,
     rows,
     canCreate: can(r.actor, make, { projectId: project }),
   };
@@ -318,9 +328,9 @@ export function checkCurrent(g) {
       "Site Engineer photo required",
     );
     check(
-      !g.doc.final || (!l.inHand && !l.pending),
+      !g.doc.final || (!l.inHand && (!l.pending || l.replacement > 0)),
       409,
-      "Return outstanding material first",
+      "Clear in-hand stock and set the replacement rate for outstanding returns",
     );
     check(
       !issues.some((i) => l.issueIds.includes(i.id) && i.claimedBy),

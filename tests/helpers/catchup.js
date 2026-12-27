@@ -35,7 +35,12 @@ export async function login(user, jar = undefined) {
         body: JSON.stringify(body),
       },
     );
-    if (res.headers.get("content-type")?.includes("application/pdf")) {
+    if (
+      [
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      ].some((type) => res.headers.get("content-type")?.includes(type))
+    ) {
       assert.equal(res.status, status);
       return Buffer.from(await res.arrayBuffer());
     }

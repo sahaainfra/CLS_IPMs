@@ -96,7 +96,10 @@ export function account(g, q = {}, inputs = []) {
     .filter((f) => !itemId || itemId === f.item_id)
     .map((f) => {
       const slips = issues.filter(
-        (x) => x.itemId === f.item_id && (!f.wbs_code || x.wbs === f.wbs_code),
+        (x) =>
+          (!g.doc || x.claimKind !== "MRC") &&
+          x.itemId === f.item_id &&
+          (!f.wbs_code || x.wbs === f.wbs_code),
       );
       const wbs = f.wbs_code || slips[0]?.wbs;
       const prior = s.one(
@@ -104,8 +107,9 @@ export function account(g, q = {}, inputs = []) {
         f.id,
         from,
       );
-      const opening =
-        prior?.in_hand_milli ?? Math.max(0, f.issued_milli - f.accounted_milli);
+      const opening = prior
+        ? prior.in_hand_milli + (prior.due_milli || 0)
+        : Math.max(0, f.issued_milli - f.accounted_milli);
       const measurements = s.all(
         `SELECT l.quantity_milli,l.unit,l.working,l.location,m.measured_from,m.measured_to FROM ctr_measurements m JOIN ctr_measurement_lines l ON l.measurement_id=m.id WHERE m.work_order_id=? AND m.company_id=? AND m.checked_on IS NOT NULL AND m.state NOT IN ('DRAFT','REJECTED','CANCELLED','RETURNED') AND m.measured_to BETWEEN ? AND ? AND l.wbs_code=? AND l.deleted_at IS NULL AND m.deleted_at IS NULL`,
         o.id,
@@ -137,12 +141,15 @@ export function account(g, q = {}, inputs = []) {
       check(
         Number.isSafeInteger(inHand) &&
           inHand >= 0 &&
-          inHand <= Math.max(0, net),
+          inHand <= Math.max(0, net - pending),
         422,
         "Check the in-hand quantity",
       );
-      const difference = net - allowed - inHand,
-        excess = Math.max(0, difference),
+      // Outstanding loans carry forward separately until the closing account.
+      const replaceQty = g.doc?.final ? pending : 0;
+      const replacement = Math.round((replaceQty * f.replacement_paise) / 1000);
+      const difference = net - allowed - inHand - pending,
+        excess = Math.max(0, difference) + replaceQty,
         saving = Math.max(0, -difference);
       const rate = issued
         ? Math.round(
@@ -150,7 +157,8 @@ export function account(g, q = {}, inputs = []) {
           )
         : prior?.rate_paise || 0;
       const unitRate = recoveryRate(f, rate),
-        recovery = Math.round((excess * unitRate) / 1000);
+        recovery =
+          replacement + Math.round(((excess - replaceQty) * unitRate) / 1000);
       const mrc = s.all(
         `SELECT h.reference,h.state,l.issued_milli issued,l.excess_milli excess,l.recovery_paise recovery FROM inv_reconciliation_lines l JOIN inv_reconciliations h ON h.id=l.reconciliation_id WHERE h.company_id=? AND h.project_id=? AND l.item_id=? AND h.from_on<=? AND h.to_on>=? AND h.state IN ('APPROVED','DRAFT') AND l.deleted_at IS NULL AND h.deleted_at IS NULL`,
         s.c,
@@ -182,6 +190,9 @@ export function account(g, q = {}, inputs = []) {
         excess,
         saving,
         rate,
+        replaceQty,
+        replacement,
+        replacementRate: f.replacement_paise,
         unitRate,
         recovery,
         photoId: input?.photoId || null,

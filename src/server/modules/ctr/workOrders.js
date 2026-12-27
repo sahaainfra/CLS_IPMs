@@ -123,6 +123,8 @@ function materials(g, b, items) {
       "Check the material and machine lists",
     );
   }
+  const charged = new Set((b.chargeable || []).map(x=>x.itemId));
+  check(charged.size === (b.chargeable || []).length && !(b.freeIssue || []).some(x=>charged.has(x.itemId)),422,"Check the material and machine lists");
   const read = (x, free) => {
     const m = catalogue(g.s, x.itemId, g.projectId);
     const row = { item_id: m.id, name: m.name, unit: m.unit };

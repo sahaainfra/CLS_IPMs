@@ -42,6 +42,9 @@ test("Live Stores material, proof, reservations and approvals", async () => {
     other = await login("gopal.k");
   const list = await qs(root + "?projectId=LVR-A"),
     o = list.orders.find((x) => x.reference === "WOP-0001");
+  assert.ok(list.total >= 1);
+  assert.equal((await qs(root + "?projectId=LVR-A&offset=50")).rows.length, 0);
+  await qs(root + "?projectId=LVR-A&offset=-1", "GET", undefined, 422);
   const doc = await qs(root + "/SMR-0001");
   assert.equal(doc.state, "APPROVED");
   const protocol = await qs(
@@ -81,6 +84,10 @@ test("Live Stores material, proof, reservations and approvals", async () => {
   await se(root, "POST", { workOrderId: o.id }, 403);
   assert.ok((await qs("inv/issues/ISS-0002/print?format=pdf")).length > 500);
   assert.ok((await qs(root + "/SMR-0001/print?format=pdf")).length > 500);
+  const book = await qs(root + "/SMR-0001/print?format=xlsx");
+  assert.equal(book.subarray(0, 4).toString("hex"), "504b0304");
+  assert.ok(book.length > 500);
+  await other(root + "/SMR-0001/print?format=xlsx", "GET", undefined, 403);
   const create = {
     workOrderId: o.id,
     from: "2026-12-18",
@@ -117,6 +124,26 @@ test("Live Stores material, proof, reservations and approvals", async () => {
       comment: "Checked the material",
     });
   };
+  const finance = await login("lakshmi.v");
+  const bill = await qs("ctr/sub-bills/SRA-0001");
+  const billProof = await qs("ctr/sub-bills/SRA-0001/sources/" + doc.id);
+  assert.deepEqual(billProof.slips.map((x) => x.reference).sort(), [
+    "ISS-0001",
+    "ISS-0002",
+  ]);
+  await act(finance, "CTR_SUB_BILL", bill.id);
+  assert.equal(
+    one(
+      "SELECT sum(amount_paise) n FROM bud_cost_entries WHERE doc_no='SRA-0001' AND kind='ACTUAL' AND cost_code='MAT-OTH'",
+    ).n,
+    -4271410,
+  );
+  assert.equal(
+    one(
+      "SELECT json_extract(payload,'$.aboveCost') n FROM wf_outbox WHERE event='ctr.post.material_recovered' AND json_extract(payload,'$.source')='SMR-0001'",
+    ).n,
+    427141,
+  );
   if (issue.state === "SUBMITTED") await act(pm, "INV_ISSUE", issue.id);
   if (issue.state !== "POSTED")
     await sk("inv/issues/" + issue.id + "/hand-over", "POST", {
@@ -165,7 +192,7 @@ test("Live Stores material, proof, reservations and approvals", async () => {
   await sk(path + "/submit", "POST", {});
   await act(se, "CTR_MAT_RECON", pending.id);
   await act(pm, "CTR_MAT_RECON", pending.id);
-  await act(await login("lakshmi.v"), "CTR_MAT_RECON", pending.id);
+  await act(finance, "CTR_MAT_RECON", pending.id);
   if ((await sk(path)).state === "SUBMITTED")
     await act(await login("mahesh.r"), "CTR_MAT_RECON", pending.id);
   assert.equal((await sk(path)).state, "APPROVED");
@@ -295,4 +322,31 @@ test("Live Stores material, proof, reservations and approvals", async () => {
     "DAMAGED",
     "SCRAP",
   ]);
+
+  db.prepare(
+    "UPDATE ctr_wo_free_issue SET replacement_paise=9000000 WHERE id=?",
+  ).run(steel.freeId);
+  const final = await keeper(
+    root,
+    "POST",
+    { ...create, from: "2026-12-19", to: "2026-12-20", final: true },
+    201,
+  );
+  assert.equal(final.rows[0].replacement, 7200000);
+  assert.equal(final.rows[0].pending, 800);
+  assert.equal(final.rows[0].excess, 800);
+  assert.equal(final.rows[0].recovery, 7200000);
+  for (const name of ["deepa.s", "gopal.k"]) {
+    const denied = await login(name);
+    for (const path of [
+      root + "?projectId=LVR-A",
+      root + "/SMR-0001",
+      root + "/SMR-0001/print?format=pdf",
+      order + "account",
+      order + "issues",
+      "inv/issues/ISS-0001/documents",
+      "inv/returns/" + back.id + "/documents",
+    ])
+      await denied(path, "GET", undefined, 403);
+  }
 });

@@ -159,15 +159,26 @@ export function issueRows(g, q = {}) {
         "SELECT * FROM ctr_return_requests WHERE issue_line_id=? AND moved_at IS NULL AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1",
         l.id,
       );
+      for (const b of returns)
+        b.receivedBy = s.person(b.receivedBy)?.name || b.receivedBy;
+      const settled = s.one(
+        `SELECT 1 FROM ctr_material_accounts a JOIN ctr_material_account_lines m ON m.account_id=a.id JOIN ctr_wo_free_issue f ON f.id=m.free_issue_id JOIN ctr_bills b ON b.id=a.bill_id
+        WHERE a.work_order_id=? AND f.item_id=? AND a.period_to>=? AND a.final=1 AND a.state='APPROVED' AND m.due_milli>0 AND b.state='APPROVED' AND a.deleted_at IS NULL AND m.deleted_at IS NULL AND b.deleted_at IS NULL`,
+        o.id,
+        l.itemId,
+        l.day,
+      );
       const returned = returns.reduce((n, b) => n + b.quantity, 0),
-        pending = Math.max(
-          0,
-          l.returnable
-            ? l.quantity - returned
-            : request
-              ? request.quantity_milli + request.returned_before - returned
-              : 0,
-        );
+        pending = settled
+          ? 0
+          : Math.max(
+              0,
+              l.returnable
+                ? l.quantity - returned
+                : request
+                  ? request.quantity_milli + request.returned_before - returned
+                  : 0,
+            );
       const due = request?.due_on || l.due,
         late = days(due, g.day);
       const hours = Math.max(
