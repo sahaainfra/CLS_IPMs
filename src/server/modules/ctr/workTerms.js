@@ -31,6 +31,10 @@ export function standards(g, contract) {
       : "After the defects period",
     securityBp: 0,
     advanceBp: 0,
+    machineryAdvanceBp: 0,
+    materialAdvanceBp: 0,
+    defectsFrom: "Completion certificate",
+    extensionMonths: 0,
     advanceRecoveryBp: setting("advance_recovery_pct"),
     guarantee: "",
     paymentDays: setting("payment_days"),
@@ -85,6 +89,7 @@ export function termsOf(defaults, base, input, reason) {
     Object.keys(t)
       .filter((k) => t[k] !== other[k])
       .map((k) => termLabels[k] + " · " + termText(k, t[k]));
+  check(["Completion certificate","Client taking over"].includes(t.defectsFrom??"Completion certificate") && (t.extensionMonths??0) <=120 && (t.defectsMonths??0)<=600,422,"Check the defects period");
   const changes = diff(base);
   check(!changes.length || reason, 422, "Give a reason for changing the terms");
   return { terms: t, differences: diff(defaults), changes };

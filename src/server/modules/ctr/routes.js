@@ -1,3 +1,6 @@
+import {createPaper,getPaper,submitPaper,sad,rtr} from "./financePapers.js";
+import {register,advance,retention} from "./financeLedger.js";
+import {receive,guaranteeAction,recordPart} from "./guarantees.js";
 import {evidence as billEvidence} from "./billSources.js";
 import {clientFile} from "./dashboardReport.js";
 import {billPrint} from "./subBillPrint.js";
@@ -41,6 +44,20 @@ import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js"
 import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
 import {amendRight,closeRight} from "./changeLines.js";
 export const ctrRoutes = [
+ ["get","/ctr/advances",advance,(d,r)=>register(d,r,"advances")],
+ ["post","/ctr/advances",sad.make,createPaper(sad),201],
+ ["get","/ctr/advances/:id",advance,getPaper(sad)],
+ ["post","/ctr/advances/:id/submit",sad.make,submitPaper(sad)],
+ ["get","/ctr/retention",retention,(d,r)=>register(d,r,"retention")],
+ ["post","/ctr/retention-releases",rtr.make,createPaper(rtr),201],
+ ["get","/ctr/retention-releases/:id",retention,getPaper(rtr)],
+ ["post","/ctr/retention-releases/:id/submit",rtr.make,submitPaper(rtr)],
+ ["get","/ctr/sub-guarantees",advance,(d,r)=>register(d,r,"sub-guarantees")],
+ ["post","/ctr/sub-guarantees",advance,receive,201],
+ ["post","/ctr/sub-guarantees/:id/actions",advance,guaranteeAction],
+ ["get","/ctr/defect-liability",retention,(d,r)=>register(d,r,"defect-liability")],
+ ["post","/ctr/defect-liability",retention,recordPart],
+
  ["get","/ctr/sub-bills","ctr.subbill.view",bills.listBills],
  ["get","/ctr/client-compare","ctr.subbill.view",clientFile],
  ["post","/ctr/sub-bills/preview","ctr.subbill.create",(d,r)=>bills.entry(d,r,null,true)],

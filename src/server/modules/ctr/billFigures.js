@@ -1,3 +1,4 @@
+import {recoveryFor} from "./financeLedger.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { today } from "../updates/store.js";
@@ -197,7 +198,7 @@ function work(g, b) {
     });
   return { items, chosen, mode };
 }
-function adjustments(g, b, gross, day) {
+function adjustments(g, b, gross, day, historical) {
   const { s, o, firm, projectId: p, bill } = g;
   const rows = [],
     old = s.all(
@@ -248,22 +249,9 @@ function adjustments(g, b, gross, day) {
     o.reference,
     { rateBp: o.security_bp },
   );
-  const advances = s.all(
-    "SELECT * FROM ctr_advances WHERE work_order_id=? AND state='APPROVED' AND deleted_at IS NULL",
-    o.id,
-  );
-  const left = Math.max(
-    0,
-    o.advance_paid_paise + sum(advances, "amount_paise") - prior.ADVANCE,
-  );
-  const recovery = Math.min(left, percent(gross, o.advance_recovery_bp));
-  add(
-    "ADVANCE",
-    "Advance recovery",
-    recovery,
-    advances.map((x) => x.reference).join(", ") || o.reference,
-    { rateBp: o.advance_recovery_bp, left: left - recovery },
-  );
+  const {left,recovery,source:advanceSource,bp,interest,full}=recoveryFor(g,gross,day,historical,b.kind==="FINAL");
+  add("ADVANCE","Advance recovery",recovery,advanceSource,{rateBp:full?null:o.advance_recovery_bp,left:left-recovery});
+  add("INTEREST","Advance interest",interest,advanceSource,{rateBp:bp});
   const reserved = new Set(
     s
       .all(
@@ -440,7 +428,7 @@ function adjustments(g, b, gross, day) {
         : "No GST: subcontractor not registered for GST",
   };
 }
-export function calculate(g, b) {
+export function calculate(g, b, historical=false) {
   check(
     b &&
       Object.keys(b).every((k) =>
@@ -483,7 +471,7 @@ export function calculate(g, b) {
     : null;
   const gross = sum(items, "amount") + (variation?.amountPaise || 0);
   check(whole(gross), 422, "Check bill amount");
-  const totals = adjustments(g, b, gross, day),
+  const totals = adjustments(g, b, gross, day,historical),
     invoice = b.invoice || {};
   check(
     Object.keys(invoice).every((k) =>

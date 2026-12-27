@@ -79,7 +79,8 @@ export function seedBills(deps) {
           sgst: lake ? 2923650 : 10621800,
         },
       };
-      const f = calculate(g, input);
+      // Historical certificates precede the automatic full-recovery threshold.
+      const f = calculate(g, input, true);
       if (f.net !== b.net_paise || f.gross !== b.gross_paise)
         throw Error(
           "Check historical bill " + ref + " " + JSON.stringify(f.rows),
