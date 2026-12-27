@@ -1,0 +1,80 @@
+name: ERP-073 independent audit
+on:
+  push:
+    branches: [erp/ERP-073-audit]
+permissions:
+  contents: read
+jobs:
+  test:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [full, routes, focused, speed, mobile, tablet, desktop]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked dependencies in an isolated runner
+        run: |
+          set -eu
+          sudo apt-get update -qq >"$RUNNER_TEMP/setup.log" 2>&1
+          sudo apt-get install -y poppler-utils >>"$RUNNER_TEMP/setup.log" 2>&1
+          npm ci --no-audit --no-fund >>"$RUNNER_TEMP/setup.log" 2>&1
+          npx playwright install --with-deps chromium >>"$RUNNER_TEMP/setup.log" 2>&1
+          node --version
+          npm --version
+          npx playwright --version
+      - name: Run the selected suite with private local logs
+        env:
+          SUITE: ${{ matrix.suite }}
+          THEME_SHOTS: "1"
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/report.json
+        run: |
+          set -eu
+          flags=(--reporter=list,json --trace=retain-on-failure --output="$RUNNER_TEMP/results")
+          case "$SUITE" in
+            full) cmd=(npm test -- "${flags[@]}") ;;
+            routes) cmd=(npm run erp:route-check -- "${flags[@]}") ;;
+            focused) cmd=(npx playwright test e2e/compact-layout.spec.js e2e/shell-visual.spec.js e2e/theme.spec.js e2e/words-fit.spec.js e2e/ctr-advances-retention.spec.js e2e/ctr-material.spec.js "${flags[@]}") ;;
+            speed) cmd=(node --test tests/speed.test.js) ;;
+            mobile|tablet|desktop) cmd=(npx playwright test --project="$SUITE" "${flags[@]}") ;;
+            *) exit 2 ;;
+          esac
+          code=0
+          "${cmd[@]}" >"$RUNNER_TEMP/run.log" 2>&1 || code=$?
+          echo "Exit code $code"
+          node --input-type=module <<'JS'
+          import { readFileSync, existsSync, appendFileSync } from "node:fs";
+          const log=readFileSync(process.env.RUNNER_TEMP+"/run.log","utf8");
+          const summary = line => {
+            console.log(line);
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, line+"\n\n");
+          };
+          for(const [,key,n] of log.matchAll(/^ℹ (tests|pass|fail|cancelled|skipped|todo) (\d+)/gm))summary("Node "+key+" "+n);
+          if(log.includes("config.webServer")) summary("Check browser server startup");
+          const file=process.env.PLAYWRIGHT_JSON_OUTPUT_FILE;
+          if(existsSync(file)){
+            const data=JSON.parse(readFileSync(file,"utf8"));
+            const counts = {};
+            const review = [];
+            function visit(suite,source){
+              for(const spec of suite.specs)for(const test of spec.tests){
+                const id=test.projectName+" "+test.status;
+                counts[id]=(counts[id]||0)+1;
+                if(test.status!=="expected")review.push([test.status,test.projectName,source,spec.title]);
+              }
+              for(const child of suite.suites||[])visit(child,source);
+            }
+            for(const s of data.suites)visit(s,s.file);
+            for(const [key,n] of Object.entries(counts))summary(key+" "+n);
+            summary("Global errors "+data.errors.length);
+            for(const line of review)summary(line.join(" | ").replace(/[^a-zA-Z0-9 .,_|/⁄-]/g," ").slice(0,180));
+          }
+          JS
+          exit "$code"
