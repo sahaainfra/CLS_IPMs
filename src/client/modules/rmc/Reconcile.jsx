@@ -160,8 +160,8 @@ function Weights({ rows, t, choose = undefined, active = "" }) {
       <thead>
         <tr>
           {columns.map((c) => (
-            <th key={c} scope="col">
-              {t(c)}
+            <th key={c} scope="col" aria-label={t(c)}>
+              <span>{t(c)}</span>
             </th>
           ))}
         </tr>

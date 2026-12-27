@@ -168,8 +168,8 @@ test("Desk text contrast is at least 4.5 across all title stops, controls and co
         "icon",
       ]) {
         for (const fg of ["heading", "action"]) {
-          const a = luminance(colors["desk." + key]),
-            b = luminance(colors["desk." + fg]);
+          const a = luminance(colors["brand.desk." + key]),
+            b = luminance(colors["brand.desk." + fg]);
           const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
           assert.ok(ratio >= 4.5, [name, mode, key, fg, ratio].join(" "));
         }

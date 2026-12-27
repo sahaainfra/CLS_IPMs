@@ -1,3 +1,4 @@
+import { FigureTile } from "../../platform/workdesk/HomeWidgets";
 import { Plus } from "lucide-react";
 import { Toolbar } from "../../platform/workdesk/PageHeader";
 import { Cases } from "./Cases";
@@ -435,7 +436,7 @@ function Overview({ data, t, go, pages }) {
             {p.tiles.map(({ key, value }) => {
               const tile = homeConfig.tiles.find((item) => item.key === key);
               return (
-                <button
+                <FigureTile
                   key={key}
                   onClick={() =>
                     go(
@@ -446,10 +447,11 @@ function Overview({ data, t, go, pages }) {
                       tile.query ? { q: tile.query } : {},
                     )
                   }
-                >
-                  {t(tile.labelKey)}
-                  <strong className={String(tile.tone)}>{number(value)}</strong>
-                </button>
+                  label={t(tile.labelKey)}
+                  shortLabel={tile.shortKey && t(tile.shortKey)}
+                  value={number(value)}
+                  tone={String(tile.tone)}
+                />
               );
             })}
           </div>

@@ -161,7 +161,7 @@
 .wfItem .wfAmount {
   text-align: end;
   font-variant-numeric: tabular-nums;
-  color: var(--desk-heading);
+  color: var(--brand-desk-heading);
 }
 .frame .wfInbox .wfItem small {
   font-size: var(--detail-size);

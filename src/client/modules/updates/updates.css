@@ -284,7 +284,7 @@
     text-align: end;
   }
   .updates .closeList .tiles button[aria-pressed="true"] {
-    background: var(--desk-record);
-    box-shadow: inset 3px 0 var(--desk-accent);
+    background: var(--brand-desk-record);
+    box-shadow: inset 3px 0 var(--brand-desk-accent);
   }
 }

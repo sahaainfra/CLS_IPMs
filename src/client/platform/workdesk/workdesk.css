@@ -819,7 +819,7 @@
   isolation:isolate;
   position:relative;
   padding-inline:2px 4px;
-  color:var(--desk-heading);
+  color:var(--brand-desk-heading);
 }
 .frame .heading.deskHeader {
   gap:0 5px;
@@ -832,8 +832,8 @@
   z-index:-1;
   inset:var(--desk-inset) 0;
   border-radius:11px;
-  border:1px solid var(--desk-edge);
-  background:linear-gradient(100deg,var(--desk-start),var(--desk-middle) 42%,var(--desk-end) 75%,var(--desk-tail));
+  border:1px solid var(--brand-desk-edge);
+  background:linear-gradient(100deg,var(--brand-desk-start),var(--brand-desk-middle) 42%,var(--brand-desk-end) 75%,var(--brand-desk-tail));
 }
 .deskGlyph {
   position:relative;
@@ -843,15 +843,15 @@
   border-radius:10px;
   width:var(--desk-icon-size);
   height:var(--desk-icon-size);
-  background:var(--desk-icon);
-  color:var(--desk-action);
-  border:1px solid var(--desk-icon-edge);
+  background:var(--brand-desk-icon);
+  color:var(--brand-desk-action);
+  border:1px solid var(--brand-desk-icon-edge);
 }
 .deskGlyph > .deskReturn {
   position:absolute;
   inset:auto auto -2px -3px;
   border-radius:50%;
-  color:var(--desk-action);
+  color:var(--brand-desk-action);
   background:var(--surface);
 }
 .frame .deskHeader .pageBack {
@@ -861,7 +861,7 @@
   height:max(var(--touch),var(--control));
   padding:0;
 }
-.frame .deskHeader .pageBack:hover .deskGlyph { border-color:var(--desk-accent) }
+.frame .deskHeader .pageBack:hover .deskGlyph { border-color:var(--brand-desk-accent) }
 .frame .deskHeader .pageTitle {
   gap:0;
   min-width:min(100%,6em);
@@ -869,7 +869,7 @@
   max-width:100%;
 }
 .frame .deskHeader .pageTitle h1 {
-  color:var(--desk-heading);
+  color:var(--brand-desk-heading);
   font-size:max(var(--desk-type),var(--title-size));
   font-weight:720;
   line-height:1.15;
@@ -897,8 +897,8 @@
   --target-margin:0;
   --paint-size:var(--control);
   background:var(--surface);
-  color:var(--desk-action);
-  border-color:var(--desk-icon-edge);
+  color:var(--brand-desk-action);
+  border-color:var(--brand-desk-icon-edge);
   border-radius:9px;
   gap:5px;
   font-weight:650;
@@ -909,26 +909,26 @@
   justify-content:center;
 }
 .frame .deskHeader > button:not(.pageBack):hover,
-.frame .deskRecord:hover, .frame .deskToggle:hover, .frame .deskAction:hover {background-color:var(--desk-start)}
+.frame .deskRecord:hover, .frame .deskToggle:hover, .frame .deskAction:hover {background-color:var(--brand-desk-start)}
 .frame .deskRecord, .frame .deskToggle {
-  background-color:var(--desk-record);
+  background-color:var(--brand-desk-record);
   justify-content:flex-start;
   text-align:start;
 }
 .frame .deskToggle {
-  background-color:var(--desk-section);
+  background-color:var(--brand-desk-section);
   width:100%;
   gap:7px;
   font-size:var(--section-size);
 }
-.frame .deskToggle small {margin-left:auto;color:var(--desk-action);font-size:var(--detail-size)}
+.frame .deskToggle small {margin-left:auto;color:var(--brand-desk-action);font-size:var(--detail-size)}
 .frame .deskToggle > svg:last-child:not(small + svg) {margin-left:auto}
 .deskToggle[aria-expanded=true] > svg:last-child {transform:rotate(180deg)}
 .deskCount {
   padding:1px 6px;
   border-radius:12px;
-  color:var(--desk-heading);
-  background:var(--desk-start);
+  color:var(--brand-desk-heading);
+  background:var(--brand-desk-start);
   font-variant-numeric:tabular-nums;
 }
 .deskSection, .deskSection h2 {min-width:0}
@@ -940,7 +940,7 @@
   align-items:center;
   flex-flow:row nowrap;
   gap:1px;
-  background:var(--desk-strip);
+  background:var(--brand-desk-strip);
   min-width:0;
   max-width:100%;
   width:max-content;
@@ -954,7 +954,7 @@
 .frame .deskTabs.chips button {
   padding-inline:12px;
   white-space:nowrap;
-  color:var(--desk-heading);
+  color:var(--brand-desk-heading);
   background-color:transparent;
   border:none;
   border-radius:9px;
@@ -964,7 +964,7 @@
 }
 .frame .deskTabs.chips button:is([aria-pressed=true],[aria-current=page],[aria-selected=true]) {
   background-color:var(--surface);
-  color:var(--desk-action);
+  color:var(--brand-desk-action);
   font-weight:750;
   box-shadow:0 1px 3px var(--line);
 }

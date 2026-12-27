@@ -98,13 +98,13 @@ function Balance({ order: o, t }) {
             aria-label={t("Recovered") + " " + percent}
           >
             <svg viewBox="0 0 100 100" aria-hidden="true">
-              <circle cx="50" cy="50" r="46" stroke="var(--desk-edge)" />
+              <circle cx="50" cy="50" r="46" stroke="var(--brand-desk-edge)" />
               <circle
                 cx="50"
                 cy="50"
                 r="46"
                 pathLength="1"
-                stroke="var(--desk-accent)"
+                stroke="var(--brand-desk-accent)"
                 strokeDasharray={Math.max(0, Math.min(1, ratio)) + " 1"}
                 transform="rotate(-90 50 50)"
               />

@@ -1,4 +1,5 @@
 {
+  "Mixers out": {"en": "Mixers out", "te": "బయట మిక్సర్లు", "hi": "मिक्सर बाहर", "state": "new"},
   "Accepted (m³)": {"en": "Accepted (m³)", "te": "స్వీకరించినది (m³)", "hi": "मंज़ूर (m³)", "state": "new"},
   "Actual material (kg)": {"en": "Actual material (kg)", "te": "అసలు మెటీరియల్ (kg)", "hi": "असली सामान (kg)", "state": "new"},
   "Add meter reading": {"en": "Add meter reading", "te": "మీటర్ రీడింగ్ చేర్చండి", "hi": "मीटर रीडिंग जोड़ें", "state": "new"},

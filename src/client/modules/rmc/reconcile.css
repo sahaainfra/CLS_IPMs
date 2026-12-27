@@ -53,6 +53,10 @@
   .rmcReconcile .rmcWeights tbody {
     display: block;
   }
+  /* Cards show per-cell labels. Retain the named column headers for readers. */
+  .rmcReconcile .rmcWeights th > span {
+    display: none;
+  }
   .rmcReconcile .rmcWeights thead {
     position: absolute;
     clip-path: inset(50%);
