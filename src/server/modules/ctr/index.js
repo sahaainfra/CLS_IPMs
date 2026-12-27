@@ -1,3 +1,4 @@
+import {billResolver,invoiceFiles} from "./subBills.js";
 import { reviewResolver,notifyReduction } from "./jmsReview.js";
 import {measurementFiles} from "./measurements.js";
 import {sendCode} from "./jmsSignature.js";
@@ -21,6 +22,7 @@ export const withCtr = (deps) => ({
   ...deps,
   fileResolvers: {
     ...deps.fileResolvers,
+    ctr_bills:invoiceFiles(deps),
     ctr_measurements:measurementFiles(deps),
     ctr_work_orders: orderFiles(deps),
     ctr_subcontractors: fileRule(deps, false),
@@ -28,6 +30,7 @@ export const withCtr = (deps) => ({
   },
   revisionResolvers:{...deps.revisionResolvers,[changeType]:owner(deps)},
   workflowResolvers: {
+    CTR_SUB_BILL:billResolver(deps),
     CTR_JMS:reviewResolver(deps),
     [changeType]:changeResolver(deps),
     ...deps.workflowResolvers,
@@ -78,7 +81,7 @@ export const ctr = {
         if(path.endsWith("/print")) return answer(deps,req).then(p=>sendPaper(res,p));
         if (
           [
-            "/ctr/budget-comparison","/ctr/measurement-abstract",
+            "/ctr/budget-comparison","/ctr/client-compare","/ctr/measurement-abstract",
             "/ctr/subcontractors/:id/dashboard",
           ].includes(path) &&
           req.query.format
@@ -87,7 +90,7 @@ export const ctr = {
         // A read, and the check of a file, save nothing and need no key.
         if (
           method === "get" ||
-          path === "/ctr/measurements/preview" ||
+          path === "/ctr/sub-bills/preview" || path === "/ctr/measurements/preview" ||
           (path === "/ctr/opening-work-orders/import" &&
             req.body?.dryRun === true)
         )

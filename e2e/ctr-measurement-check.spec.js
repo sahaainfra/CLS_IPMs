@@ -21,8 +21,8 @@ usePersonalServer(
     expect(seedDashboard(d)).toBe(0);
     // Isolate unbilled beam work from the already billed slabs.
     const { db } = d;
-    db.exec(`INSERT INTO ctr_measurements(id,company_id,project_id,created_at,created_by,updated_at,updated_by,reference,work_order_id,measured_to,checked_on,state,location)
-      SELECT 'beam','CLS','LVR-A',created_at,created_by,updated_at,updated_by,'JMS-B15',work_order_id,measured_to,checked_on,'APPROVED','Slab 13 · Beam B15' FROM ctr_measurements WHERE reference='JMS-0001';
+    db.exec(`INSERT INTO ctr_measurements(id,company_id,project_id,created_at,created_by,updated_at,updated_by,reference,work_order_id,measured_to,checked_on,state,location,signed_at,signed_by,review_json)
+      SELECT 'beam','CLS','LVR-A',created_at,created_by,updated_at,updated_by,'JMS-B15',work_order_id,measured_to,checked_on,'APPROVED','Slab 13 · Beam B15',signed_at,signed_by,review_json FROM ctr_measurements WHERE reference='JMS-0001';
     INSERT INTO ctr_measurement_lines(id,company_id,project_id,created_at,created_by,updated_at,updated_by,measurement_id,work_order_item_id,description,activity_id,location,quantity_milli,amount_paise,rate_paise,part_bp,unit)
       SELECT 'b15',company_id,project_id,created_at,created_by,updated_at,updated_by,'beam',work_order_item_id,'Beam B15',activity_id,'Slab 13 · Beam B15',1000,rate_paise,rate_paise,10000,unit FROM ctr_measurement_lines WHERE measurement_id=(SELECT id FROM ctr_measurements WHERE reference='JMS-0001') AND position=1;`);
   },
@@ -56,7 +56,12 @@ everySize(
         if (width === 360 || width === 1280)
           await page.screenshot({
             path:
-              "audit-reports/fresh-ui/ERP-069/" + key + "-" + width + ".png",
+              "audit-reports/fresh-ui/" +
+              (key === "entry" ? "ERP-070/" : "ERP-069/") +
+              key +
+              "-" +
+              width +
+              ".png",
             fullPage: true,
             style: "nav[aria-label=Main]{position:static!important}",
           });
@@ -160,7 +165,13 @@ everySize(
     await update("CLOSED");
     await expect(root).toContainText("Beam B15");
     await button("Make bill").click();
-    await expect(root.getByRole("checkbox")).toBeChecked();
+    await expect(
+      root.getByRole("checkbox", { name: /Beam B15/ }),
+    ).toBeChecked();
+    await button("Preview").click();
+    await expect(root).toContainText("Net payable");
+    await expect(root).toContainText("420.00");
+    await review("entry");
   },
   420000,
 );

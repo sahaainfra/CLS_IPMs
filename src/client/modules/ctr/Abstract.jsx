@@ -140,8 +140,7 @@ function Summary({ d, t, go }) {
     </div>
   );
 }
-function Pool({ d, t, go, bill, holds }) {
-  const [unchecked, set] = useState([]);
+function Pool({ d, t, go, holds }) {
   const orders = d.orders
     .map((o) => ({ ...o, lines: d.rows.filter((x) => x.workOrderId === o.id) }))
     .filter((o) => o.lines.length);
@@ -150,7 +149,7 @@ function Pool({ d, t, go, bill, holds }) {
     <section key={o.id} className="panel padBox jmsStack">
       <div className="jmsSplit">
         <h2>{o.reference}</h2>
-        {!holds && !bill && d.canBill && (
+        {!holds && d.canBill && (
           <button
             className="primary"
             onClick={() => go("/ctr/sub-bills/new", "All", o.id, d.project)}
@@ -161,31 +160,14 @@ function Pool({ d, t, go, bill, holds }) {
       </div>
       {o.lines.map((l) => (
         <div key={l.id} className="jmsStack">
-          {bill ? (
-            <label className="jmsCheck">
-              <input
-                type="checkbox"
-                checked={!unchecked.includes(l.id)}
-                onChange={(e) =>
-                  set(
-                    e.target.checked
-                      ? unchecked.filter((x) => x !== l.id)
-                      : [...unchecked, l.id],
-                  )
-                }
-              />
-              {l.reference} · {l.description}
-            </label>
-          ) : (
-            <button
-              className="workRow"
-              onClick={() =>
-                go("/ctr/measurements", "All", l.measurementId, d.project)
-              }
-            >
-              {l.reference} · {l.description}
-            </button>
-          )}
+          <button
+            className="workRow"
+            onClick={() =>
+              go("/ctr/measurements", "All", l.measurementId, d.project)
+            }
+          >
+            {l.reference} · {l.description}
+          </button>
           <div className="jmsSplit">
             {l.location}
             <b>{qty(l.quantity, l.unit)}</b>
@@ -207,16 +189,6 @@ function Pool({ d, t, go, bill, holds }) {
           ))}
         </div>
       ))}
-      {bill && o.lines.every((x) => x.amount != null) && (
-        <b>
-          {t("Total")} ·{" "}
-          {money(
-            o.lines
-              .filter((x) => !unchecked.includes(x.id))
-              .reduce((n, l) => n + l.amount, 0),
-          )}
-        </b>
-      )}
     </section>
   ));
 }
@@ -225,20 +197,13 @@ export default function Abstract({ actor, scope, route, go }) {
     [offset, move] = useState(0),
     [order, pick] = useState(""),
     [upTo, date] = useState("");
-  const bill = route.path === "/ctr/sub-bills/new",
-    holds = route.path === "/ctr/ncr-holds",
+  const holds = route.path === "/ctr/ncr-holds",
     summary = route.path === "/ctr/measurement-abstract",
-    key = bill ? "ctr/ready-to-bill" : route.path.slice(1);
-  const query = { workOrderId: bill ? route.id || "" : order, upTo, offset };
+    key = route.path.slice(1);
+  const query = { workOrderId: order, upTo, offset };
   const { data: d, error } = useServerData(true, key, scope || "all", query);
   const title = t(
-    summary
-      ? "Abstract of quantities"
-      : bill
-        ? "New bill"
-        : holds
-          ? "NCR holds"
-          : "Ready to bill",
+    summary ? "Abstract of quantities" : holds ? "NCR holds" : "Ready to bill",
   );
   const download = (format) =>
     "/api/v1/" +
@@ -255,77 +220,73 @@ export default function Abstract({ actor, scope, route, go }) {
       <PageHeader
         title={title}
         t={t}
-        back={() =>
-          go(bill ? "/ctr/ready-to-bill" : "/ctr/sub", "All", "", scope)
-        }
+        back={() => go("/ctr/sub", "All", "", scope)}
       />
       {!d ? (
         <p role="status">{t(error?.message || "Loading…")}</p>
       ) : (
         <>
-          {!bill && (
-            <div className="jmsActions">
-              {(!scope || scope === "all") && (
-                <select
-                  aria-label={t("Project")}
-                  value={d.project}
-                  onChange={(e) => {
-                    move(0);
-                    pick("");
-                    go(route.path, "All", "", e.target.value);
-                  }}
-                >
-                  {d.projects.map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              )}
+          <div className="jmsActions">
+            {(!scope || scope === "all") && (
               <select
-                aria-label={t("Work order")}
-                value={summary ? d.order?.id : order}
+                aria-label={t("Project")}
+                value={d.project}
                 onChange={(e) => {
                   move(0);
-                  pick(e.target.value);
+                  pick("");
+                  go(route.path, "All", "", e.target.value);
                 }}
               >
-                {!summary && <option value="">{t("All")}</option>}
-                {d.orders.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.reference}
+                {d.projects.map((p) => (
+                  <option key={p.code} value={p.code}>
+                    {p.name}
                   </option>
                 ))}
               </select>
-              {summary && d.order && (
-                <>
-                  <label>
-                    {t("Up to")}
-                    <input
-                      type="date"
-                      value={upTo || d.upTo}
-                      onChange={(e) => date(e.target.value)}
-                    />
-                  </label>
-                  {["xlsx", "pdf"].map((f) => (
-                    <a
-                      key={f}
-                      className="jmsDownload"
-                      href={download(f)}
-                      download
-                    >
-                      {t(f === "xlsx" ? "Excel" : "PDF")}
-                    </a>
-                  ))}
-                </>
-              )}
-            </div>
-          )}
+            )}
+            <select
+              aria-label={t("Work order")}
+              value={summary ? d.order?.id : order}
+              onChange={(e) => {
+                move(0);
+                pick(e.target.value);
+              }}
+            >
+              {!summary && <option value="">{t("All")}</option>}
+              {d.orders.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.reference}
+                </option>
+              ))}
+            </select>
+            {summary && d.order && (
+              <>
+                <label>
+                  {t("Up to")}
+                  <input
+                    type="date"
+                    value={upTo || d.upTo}
+                    onChange={(e) => date(e.target.value)}
+                  />
+                </label>
+                {["xlsx", "pdf"].map((f) => (
+                  <a
+                    key={f}
+                    className="jmsDownload"
+                    href={download(f)}
+                    download
+                  >
+                    {t(f === "xlsx" ? "Excel" : "PDF")}
+                  </a>
+                ))}
+              </>
+            )}
+          </div>
           {summary ? (
             <Summary {...{ d, t, go }} />
           ) : (
             <>
-              <Pool {...{ d, t, go, holds, bill }} />
+              <Pool {...{ d, t, go, holds }} />
               {(offset > 0 || d.total > d.limit) && (
                 <div className="jmsActions">
                   <button

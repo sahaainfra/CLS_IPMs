@@ -15,7 +15,7 @@ import "../fin/finance.css";
 import "../proc/proc.css";
 import "./subcontracts.css";
 const measurePath = "/ctr/measurements",
-  billPath = "/bill/sub-bills";
+  billPath = "/ctr/sub-bills";
 export default function SubHomePage(props) {
   const { actor, route, scope, hasPath, go } = props,
     t = subText(actor.language),
@@ -86,7 +86,7 @@ export default function SubHomePage(props) {
           </button>
         )}
         {hasPath(billPath) && can("ctr.subbill.create") && (
-          <button onClick={() => go(billPath)}>{t("New bill")}</button>
+          <button onClick={() => go(billPath+"/new")}>{t("New bill")}</button>
         )}
       </PhoneActionBar>
     </div>

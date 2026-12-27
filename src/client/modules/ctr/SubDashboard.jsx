@@ -1,3 +1,5 @@
+import {ClientBills} from "./BillComparison";
+import "./measurements.css";
 import { paperFile, saveBlob } from "../../platform/print/paperFiles";
 import { dashboardText } from "../../../shared/i18n/subDashboard";
 import { api } from "../../platform/api/client";
@@ -254,6 +256,7 @@ function Project({ r, t, go, hasPath, reload }) {
               </div>
             )}
           </section>
+          {hasPath("/ctr/sub-bills") && <ClientBills projectId={projectId} t={t} firm={f.id}/>}
           {r.budget && (
             <section className="panel padBox">
               <h2>{t("Budget comparison")}</h2>

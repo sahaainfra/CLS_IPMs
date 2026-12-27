@@ -194,11 +194,17 @@ function applyThreshold(policy, parts) {
   )
     for (const part of parts) part.total = 0;
 }
-function dataFor(g, bill, month) {
+export function billVariation(deps,a,workOrderId,bill,lines){
+ const g=access(deps,a,workOrderId,qs);
+ const month=bill.billed_on.slice(0,7);
+ check(validMonth(month)&&month>=g.pv.baseDate.slice(0,7),422,"Check the bill month");
+ return dataFor(g,bill,month,lines);
+}
+function dataFor(g, bill, month, selected) {
   const { s, projectId, o, pv } = g;
   const list = indices(g),
     items = evaluated(g);
-  const lines = s.all(
+  const lines = selected??s.all(
     "SELECT work_order_item_id id,sum(quantity_milli) qty,sum(amount_paise) amount FROM ctr_bill_lines WHERE company_id=? AND project_id=? AND bill_id=? AND deleted_at IS NULL GROUP BY work_order_item_id",
     s.c,
     projectId,
@@ -305,6 +311,7 @@ export function variation(deps, a, b, save = false) {
     );
     return { ...master, ...JSON.parse(existing.working) };
   }
+  check(!save || !bill.bill_json,409,"Use bill entry for price variation");
   const month = b.month || (bill.period_to || bill.billed_on)?.slice(0, 7);
   check(
     validMonth(month) &&

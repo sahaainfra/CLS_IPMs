@@ -1,3 +1,7 @@
+import {evidence as billEvidence} from "./billSources.js";
+import {clientFile} from "./dashboardReport.js";
+import {billPrint} from "./subBillPrint.js";
+import * as bills from "./subBills.js";
 import {reviewedSheet,checkSheet,testSheet} from "./jmsReview.js";
 import {pool,exportAbstract} from "./jmsPool.js";
 import {listNcrs,writeNcr} from "../qa/ncrs.js";
@@ -37,6 +41,16 @@ import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js"
 import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
 import {amendRight,closeRight} from "./changeLines.js";
 export const ctrRoutes = [
+ ["get","/ctr/sub-bills","ctr.subbill.view",bills.listBills],
+ ["get","/ctr/client-compare","ctr.subbill.view",clientFile],
+ ["post","/ctr/sub-bills/preview","ctr.subbill.create",(d,r)=>bills.entry(d,r,null,true)],
+ ["post","/ctr/sub-bills","ctr.subbill.create",bills.entry,201],
+ ["get","/ctr/sub-bills/:id","ctr.subbill.view",(d,r)=>bills.detail(bills.scope(d,r.actor,r.params.id))],
+ ["patch","/ctr/sub-bills/:id","ctr.subbill.create",bills.entry],
+ ["post","/ctr/sub-bills/:id/submit","ctr.subbill.create",bills.submitBill],
+ ["get","/ctr/sub-bills/:id/sources/:source","ctr.subbill.view",billEvidence],
+ ["get","/ctr/sub-bills/:id/print","ctr.subbill.view",billPrint],
+ ["get","/ctr/sub-bills/:id/payment-check","ctr.subbill.view",(d,r)=>bills.paymentCheck(bills.scope(d,r.actor,r.params.id))],
  ["get","/qa/ncrs","ui.quality.view",listNcrs],
  ["post","/qa/ncrs","ui.quality.view",writeNcr,201],
  ["post","/qa/ncrs/:id","ui.quality.view",writeNcr],
