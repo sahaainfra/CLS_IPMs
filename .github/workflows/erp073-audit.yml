@@ -1,19 +1,44 @@
-name: ERP-073 browser diagnostics
+name: ERP-073 five browser retries
 on:
   push:
     branches: [erp/ERP-073-audit]
 permissions:
-  actions: read
   contents: read
+concurrency:
+  group: erp-073-9b46a6c0-browsers
+  cancel-in-progress: false
 jobs:
-  reports:
+  browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ["mobile-c","tablet-c","desktop-c","desktop-density"]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Summarize completed browser failures
+          path: runner
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: product
+          ref: 9b46a6c031169efa6caf05b53019466830df1910
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: product/package-lock.json
+      - name: Install locked test dependencies
+        working-directory: product
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Verify selected browser cases on 9b46a6c031169efa6caf05b53019466830df1910
+        working-directory: product
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 parallel9/diagnose.py
+          SUITE: ${{ matrix.suite }}
+        run: node ../runner/parallel9/run.mjs "$SUITE" --retry-five
