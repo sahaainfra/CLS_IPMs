@@ -38,6 +38,10 @@ review(
       "APP waterproofing membrane 4 mm",
     );
     await chooseProject(page, 2);
+    // Project selection is asynchronous. Verify the new gate before filling
+    // fields with the same labels as the previous project's form.
+    await expect(d.getByRole("heading", { name: "NH44-B", exact: true })).toBeVisible();
+    await expect(d.getByRole("heading", { name: "LVR-A", exact: true })).toHaveCount(0);
     await check("NH44-B.03.002", "WO", "2000000", "Within budget");
   },
 );

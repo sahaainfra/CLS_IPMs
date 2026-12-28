@@ -148,3 +148,17 @@
     max-width: 100%;
   }
 }
+
+/* Keep the three filters together when translated labels need more room. */
+@media (min-width: 1200px) {
+  .frame.comfortable .rmcReconcile .kitToolbar {
+    align-items: flex-end;
+  }
+  .frame.comfortable .rmcReconcile .kitToolbar > label {
+    display: grid;
+    gap: 2px;
+  }
+  .frame.comfortable .rmcReconcile .rmcWeights th {
+    padding-block: 4px;
+  }
+}
