@@ -171,32 +171,32 @@ function Marks({ data, find, search, done, t }) {
     <li key={r.code}>
       <div>
         <b>{r.name}</b>
-        <span
-          className={
-            "status " +
-            ((item ? (r.needsTest ?? r.categoryNeedsTest) : r.needsTest)
-              ? "Waiting"
-              : "")
-          }
-        >
-          {item ? own(r) : t(markWord(r.needsTest))}
+        <span className="storesMark">
+          <span
+            className={
+              "status " +
+              ((item ? (r.needsTest ?? r.categoryNeedsTest) : r.needsTest)
+                ? "Waiting"
+                : "")
+            }
+          >
+            {item ? own(r) : t(markWord(r.needsTest))}
+          </span>
+          {canEdit && (
+            <button
+              type="button"
+              aria-label={t("Change") + " " + r.name}
+              onClick={() => choose({ ...r, item })}
+            >
+              {t("Change")}
+            </button>
+          )}
         </span>
       </div>
       {item && (
         <small>{[r.code, r.category].filter(Boolean).join(" · ")}</small>
       )}
       {r.by && <Said r={r} t={t} />}
-      {canEdit && (
-        <div>
-          <button
-            type="button"
-            aria-label={t("Change") + " " + r.name}
-            onClick={() => choose({ ...r, item })}
-          >
-            {t("Change")}
-          </button>
-        </div>
-      )}
     </li>
   );
   return (

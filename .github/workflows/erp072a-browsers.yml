@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: erp-072a-browsers
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   browser:
     runs-on: ubuntu-24.04
@@ -17,8 +17,9 @@ jobs:
       matrix:
         project: [mobile, tablet, desktop]
         specs:
-          - inv-stores
-          - mdm-pages
+          - inv-stores inv-stock ctr-wo-revisions
+          - inv-grn mdm-pages inv-home inv-opening-stock inv-reports
+          - compact-layout shell-visual ctr-work-orders inv-offline mdm-reports
     steps:
       - uses: actions/checkout@v4
         with:
