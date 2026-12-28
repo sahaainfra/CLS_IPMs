@@ -32,6 +32,7 @@ import {
   validateCatalog,
   approveCatalog,
 } from "./catalog.js";
+import { unitsOf } from "./units.js";
 import { factFields, factsOf, readFacts, writeFacts } from "./itemFacts.js";
 import {
   approveRequest,
@@ -296,13 +297,25 @@ export function readPage(
   };
 }
 
-const unitOk = (s, p) => (code) =>
+// An approved unit of the project, or one that the item has already.
+const unitOk = (s, p, itemId) => (code) =>
+  unitsNow(s, itemId).includes(code) ||
   !!s.one(
     "SELECT 1 FROM mdm_changes WHERE company_id=? AND project_id=? AND page='uom' AND code=? AND state='APPROVED' AND deleted_at IS NULL",
     s.c,
     p,
     code,
   );
+function unitsNow(s, itemId) {
+  const profile = itemId && s.find("mdm_item_profiles", itemId);
+  return profile
+    ? [
+        profile.unit,
+        profile.stock_unit,
+        ...unitsOf(s, itemId).map((u) => u.unit),
+      ]
+    : [];
+}
 // A change that does not name a Stores fact leaves it as it is.
 const withFacts = (s, old, fields) => {
   const now = !old
@@ -370,13 +383,13 @@ function validate(s, key, p, fields, day, itemId = "") {
     check(master("gst-rates", f.gst), 422, "Choose an approved GST code");
   if (key === "items") {
     check(
-      categories.includes(f.category) && master("uom", f.unit),
+      categories.includes(f.category) && unitOk(s, p, itemId)(f.unit),
       422,
       "Choose a category and an approved unit",
     );
     if (f.hsn)
       check(master("hsn-sac", f.hsn), 422, "Choose an approved HSN/SAC code");
-    readFacts(s, p, f, unitOk(s, p), itemId);
+    readFacts(s, p, f, unitOk(s, p, itemId), itemId);
   }
   validateCatalog(s, key, p, f, master);
   return f;
@@ -671,7 +684,7 @@ function publish(deps, s, r, f) {
         deps,
         s,
         item,
-        readFacts(s, p, f, unitOk(s, p), old ? item : ""),
+        readFacts(s, p, f, unitOk(s, p, old && item), old ? item : ""),
       );
   } else if (old) s.save(table, { state: "SUPERSEDED" }, old);
 }
