@@ -400,11 +400,23 @@
 /* Leave room for two lines of WBS text without wrapping the money columns. */
 @media (min-width: 1024px) and (not (pointer: coarse)) {
   /* Keep ten complete rows visible, including the intervening WBS groups. */
+  .frame.comfortable .content:has(.budDesk > .treeTable) {
+    padding-block-start: 0;
+  }
   .frame.comfortable .budDesk:has(> .treeTable) {
-    row-gap: calc(var(--section-gap) / 4);
+    row-gap: 1px;
+  }
+  .frame.comfortable .content .budDesk:has(> .treeTable) > .deskHeader.pageHeader.heading {
+    margin-block: 0 2px;
+  }
+  .frame.comfortable .content .budDesk:has(> .treeTable) > .stats {
+    margin-block: 1px;
+  }
+  .frame.comfortable .budDesk .treeTable thead th {
+    padding-block: 0;
   }
   .frame.comfortable .budDesk > .treeTable {
-    max-height: calc(100dvh - var(--top-height) - var(--header-height) - var(--figure-height) - var(--control) - 2 * var(--section-gap));
+    max-height: calc(100dvh - var(--top-height) - var(--desk-height) - var(--figure-height) - var(--control));
   }
   .frame.comfortable .budDesk .treeTable tbody :is(th, td) {
     border-bottom: 0;
@@ -417,7 +429,7 @@
     height: var(--control);
   }
   .frame.comfortable .budDesk .treeTable .treeLeaf {
-    min-height: var(--control);
+    min-height: var(--list-height);
     font-size: var(--detail-size);
     line-height: 1.25;
   }

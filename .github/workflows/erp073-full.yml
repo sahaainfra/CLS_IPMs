@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: erp-073-full
+  group: erp-073-full-${{ contains(github.event.head_commit.message, '[full]') && 'all' || github.sha }}
   cancel-in-progress: true
 jobs:
   browser:
