@@ -30,6 +30,12 @@
 .planHome .latePlan {
   color: var(--error);
 }
+.planHome .planDetail > :is(b, span) {
+  display: block;
+}
+.planHome .planDetail .steps {
+  flex-wrap: wrap;
+}
 .goodPlan {
   color: var(--good);
 }

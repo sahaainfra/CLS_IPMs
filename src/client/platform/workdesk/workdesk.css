@@ -580,6 +580,8 @@
 .frame .content .facts dd {
   margin: 0;
   font-size: var(--body-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 767px) {
   .frame .content :is(.stats, .setupHome > .stats) {
@@ -821,7 +823,7 @@
   gap: 0 var(--desk-gap);
   height: var(--desk-height);
   min-height: 0;
-  margin: 3px 0 0;
+  margin: 3px 0 4px;
   padding: 0 4px 0 9px;
   border: 1px solid var(--brand-desk-edge);
   border-radius: 11px;
@@ -865,8 +867,8 @@
   place-items: center;
   width: 44px;
   min-width: 44px;
-  height: 44px;
-  min-height: 44px;
+  height: max(var(--touch), var(--control));
+  min-height: 0;
   margin: 0 calc((var(--desk-icon-size) - 44px) / 2);
   padding: 0;
   border: 0;
@@ -946,8 +948,11 @@
   justify-content:flex-start;
   text-align:start;
 }
-.frame .deskToggle {
+.frame.frame .content .deskToggle,
+.frame.frame dialog .deskToggle {
   --paint-size:var(--section-bar);
+}
+.frame .deskToggle {
   background-color:var(--brand-desk-section);
   border-color:var(--brand-desk-edge);
   border-radius:10px;
@@ -1110,7 +1115,7 @@
 
 /* The same bar for a native disclosure: one light blue row, the words, the
    figure and the arrow on one centre line. Rows of a list keep their own look. */
-.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow) {
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th) *) {
   --paint-size: var(--section-bar);
   box-sizing: border-box;
   display: flex;
@@ -1134,13 +1139,13 @@
   list-style: none;
   cursor: pointer;
 }
-.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow)::-webkit-details-marker {
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th) *)::-webkit-details-marker {
   display: none;
 }
-.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow)::before {
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th) *)::before {
   content: none;
 }
-.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow)::after {
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th) *)::after {
   content: "";
   position: static;
   flex: none;
@@ -1155,11 +1160,11 @@
   margin-block: 3px 0;
   transform: rotate(225deg);
 }
-.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow) > :last-child:not(:first-child) {
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th) *) > :last-child:not(:first-child) {
   margin-inline-start: auto;
   text-align: end;
 }
-.frame.frame .content details > summary:has(> :nth-child(2))::after {
+.frame.frame .content details > summary:not(:is(td, th) *):has(> :nth-child(2))::after {
   margin-inline-start: 0;
 }
 
@@ -1180,6 +1185,82 @@
 .frame.frame .content thead th.num {
   white-space: normal;
 }
-.frame .content tbody tr:not(:has(> [colspan])) > :is(th, td) {
-  height: 34px;
+/* Below 1024 px many tables draw their rows as cards, where a height would cut
+   the words, so the row height is set only where rows are rows. */
+@media (min-width: 1024px) {
+  .frame .content tbody tr:not(:has(> [colspan])) > :is(th, td) {
+    height: 34px;
+  }
+}
+
+/* A row of filters is the same grey strip as the tabs: one choice is white. */
+.frame.frame .content .chips:not(.deskTabs, .downloads, form *, .mdmWizard *):has(> button[aria-pressed]):not(:has(> :not(button[aria-pressed]))) {
+  --target-margin: 0;
+  --paint-size: var(--control);
+  width: max-content;
+  max-width: 100%;
+  gap: 1px;
+  padding: 0 2px;
+  background: var(--brand-desk-strip);
+  border-radius: 11px;
+  overscroll-behavior-inline: contain;
+}
+.frame.frame .content .chips:not(.deskTabs, .downloads, form *, .mdmWizard *):has(> button[aria-pressed]):not(:has(> :not(button[aria-pressed]))) > button {
+  flex: 1 0 auto;
+  border: none;
+  border-radius: 9px;
+  color: var(--brand-desk-heading);
+  background-color: transparent;
+  font-weight: 600;
+}
+.frame.frame .content .chips:not(.deskTabs, .downloads, form *, .mdmWizard *):has(> button[aria-pressed]):not(:has(> :not(button[aria-pressed]))) > button[aria-pressed="true"] {
+  color: var(--brand-desk-action);
+  background-color: var(--surface);
+  box-shadow: 0 1px 3px var(--line);
+}
+
+/* Steps keep whole words; the row scrolls or takes a second line. */
+.frame .steps li {
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: normal;
+}
+
+/* A date or a code at the right end of a row stays in one piece. */
+.frame .content .workRow > span + span,
+.frame .content .workRow > span + span > .muted {
+  overflow-wrap: break-word;
+}
+@media (max-width: 767px) {
+  .frame .content .workRow > span + span:not(.status) {
+    max-width: 46%;
+  }
+  /* The last figure of the row: its icon stands before the words. */
+  .frame:not(.comfortable) .content .setupHome > .stats > button:last-child:nth-child(3n + 1) {
+    padding-inline: var(--panel-inset);
+  }
+  .frame:not(.comfortable) .content .setupHome > .stats > button:last-child:nth-child(3n + 1) > span:has(.machineBadge) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .frame:not(.comfortable) .content .setupHome > .stats > button:last-child:nth-child(3n + 1) .machineBadge {
+    position: static;
+  }
+}
+
+/* A choice in the heading band: its label stands beside it on the same line. */
+.frame .content .deskHeader > label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  white-space: nowrap;
+}
+.frame .content .deskHeader > label > small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

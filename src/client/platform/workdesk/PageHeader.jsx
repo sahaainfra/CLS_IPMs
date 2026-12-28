@@ -151,6 +151,8 @@ export function PageHeader({
     actions.length === 1 &&
     isValidElement(actions[0]) &&
     actions[0].type === "details";
+  // On a phone a state beside a project choice would leave the title no room.
+  const lower = phone && project && status;
   // One band of a fixed height: logo, title and action share a centre line.
   // Whatever else belongs to the heading stands in its own row underneath.
   return (
@@ -191,7 +193,7 @@ export function PageHeader({
             </span>
           )}
         </div>
-        {status && <span className="status">{status}</span>}
+        {status && !lower && <span className="status">{status}</span>}
         {project}
         {icon}
         <HeaderActions
@@ -201,7 +203,12 @@ export function PageHeader({
           {actions}
         </HeaderActions>
       </Container>
-      {detail && <div className="deskDetail">{detail}</div>}
+      {(detail || lower) && (
+        <div className="deskDetail">
+          {lower && <span className="status">{status}</span>}
+          {detail}
+        </div>
+      )}
     </>
   );
 }

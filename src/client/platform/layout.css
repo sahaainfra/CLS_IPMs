@@ -20,6 +20,7 @@
   --corner: 8px;
   --rail-width: 224px;
   --nav-height: 44px;
+  --section-bar: 40px;
 }
 :root[data-layout="comfortable"],
 .frame.comfortable {
@@ -41,6 +42,7 @@
   --corner: 10px;
   --rail-width: 248px;
   --nav-height: 52px;
+  --section-bar: 44px;
 }
 @media (min-width: 1024px) and (not (pointer: coarse)) {
   :root {
@@ -94,7 +96,6 @@
   --desk-icon-size: 30px;
   --desk-art: 19px;
   --desk-gap: 9px;
-  --section-bar: 40px;
   --card-corner: 13px;
   --card-gap: 10px;
 }

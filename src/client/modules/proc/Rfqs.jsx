@@ -620,11 +620,9 @@ function Quotes({ data, phone, change, t }) {
                     key={label}
                     scope="col"
                     className={
-                      !["Vendor", "Credit", "Delivery", "Valid to"].includes(
-                        label,
-                      )
-                        ? "num"
-                        : undefined
+                      ["Vendor", "Valid to"].includes(label)
+                        ? undefined
+                        : "num"
                     }
                   >
                     {t(label)}
@@ -646,8 +644,8 @@ function Quotes({ data, phone, change, t }) {
                     <b>{cash(l.landedPaise)}</b> {lowest(l)}
                   </td>
                   <td className="num procFigures">{gst(l)}</td>
-                  <td>{credit(q)}</td>
-                  <td>
+                  <td className="num">{credit(q)}</td>
+                  <td className="num">
                     {q.deliveryDays} {t("days")}
                   </td>
                   <td className="procDate">

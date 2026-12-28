@@ -1,7 +1,11 @@
 import { expect } from "@playwright/test";
 
 export async function checkTargets(targets, note = "Control size") {
-  const issues = await targets.evaluateAll((nodes) => {
+  expect(await targetFaults(targets), note).toEqual([]);
+}
+
+export async function targetFaults(targets) {
+  return targets.evaluateAll((nodes) => {
     const touch = matchMedia("(max-width: 1023px), (pointer: coarse)").matches;
     // Sign-in and recovery use layout.css directly on the document root.
     const frame = document.querySelector(".frame");
@@ -87,7 +91,19 @@ export async function checkTargets(targets, note = "Control size") {
         if (rect.height < minimum)
           failures.push([name, "short tile", rect.height, minimum]);
       } else if (control) {
-        const limits = el.matches(".singleProject") ? [28, 32] : range;
+        // The arrow rows that open and close are 40 to 44 px in every layout.
+        // A long translated title may take a second line there.
+        const bar =
+          el.matches(".deskToggle") ||
+          (el.matches("details > summary") &&
+            !el.matches(".workRow,.planRegisterRow,.barRow") &&
+            !el.closest(".deskHeader") &&
+            el.closest(".content"));
+        const limits = bar
+          ? [40, el.scrollHeight > 46 ? 64 : 44]
+          : el.matches(".singleProject")
+            ? [28, 32]
+            : range;
         if (drawn < limits[0] || drawn > limits[1])
           failures.push([name, "paint", drawn, limits]);
       }
@@ -133,5 +149,4 @@ export async function checkTargets(targets, note = "Control size") {
       p.scrollTo({ left, top, behavior: "instant" });
     return failures;
   });
-  expect(issues, note).toEqual([]);
 }

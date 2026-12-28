@@ -83,7 +83,7 @@
   flex: none;
   padding-inline: var(--panel-inset);
 }
-.estPages .chips.estTabs button[aria-pressed="true"] {
+.estPages .chips.estTabs:not(.deskTabs) button[aria-pressed="true"] {
   background: var(--brand-primary);
   color: var(--ink);
 }

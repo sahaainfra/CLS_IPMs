@@ -88,7 +88,7 @@ function Breakdown({ row: r, t }) {
     </div>
   );
 }
-function List({ data, scope, t, go, route, rateTools }) {
+function List({ data, scope, t, go, route, rateTools, rateBar }) {
   const phone = usePhone();
   const [key, select] = useState("");
   const [selectedProject, selectProject] = useState("");
@@ -122,6 +122,7 @@ function List({ data, scope, t, go, route, rateTools }) {
       <PageHeader
         title={t("Rate analyses")}
         t={t}
+        detail={rateBar}
         secondary={rateTools}
         back={() => go("/mdm/home")}
         icon={phone ? create : null}
@@ -202,7 +203,7 @@ function List({ data, scope, t, go, route, rateTools }) {
     </>
   );
 }
-function Record({ data, t, go, actor, rateTools }) {
+function Record({ data, t, go, actor, rateTools, rateBar }) {
   const phone = usePhone();
   const [expanded, setExpanded] = useState(false);
   const r = data.record;
@@ -221,7 +222,9 @@ function Record({ data, t, go, actor, rateTools }) {
             {!phone && <> · {r.title}</>}
           </>
         }
-        detail={phone && <div className="raRecordName">{r.title}</div>}
+        detail={
+          phone ? <div className="raRecordName">{r.title}</div> : rateBar
+        }
         t={t}
         back={() => go(analysisPath)}
         icon={<Status row={row} />}
@@ -349,6 +352,7 @@ function Content(props) {
       <>
         <PageHeader
           title={t("New analysis")}
+          detail={props.rateBar}
           secondary={props.rateTools}
           t={t}
           back={() => props.go(analysisPath)}
@@ -362,7 +366,12 @@ function Content(props) {
       </>
     );
   if (!data || error)
-    return <Pending error={error} reload={() => retry(attempt + 1)} t={t} />;
+    return (
+      <>
+        {props.rateBar}
+        <Pending error={error} reload={() => retry(attempt + 1)} t={t} />
+      </>
+    );
   if (schedule) return <Schedules {...props} data={data} />;
   if (path === impactPath) return <Impact {...props} data={data} />;
   return record ? (
@@ -391,16 +400,14 @@ export default function RatePages(props) {
   );
   const compactTools =
     usePhone() && [libraryPath, analysisPath, recordPath].includes(route.path);
-  const rateTools = compactTools ? bar : null;
+  // On a wide screen the tools stand right under the heading band.
+  const rateTools = compactTools ? bar : null,
+    rateBar = compactTools ? null : bar;
   return route.path === libraryPath ? (
-    <>
-      {!compactTools && bar}
-      <Library {...props} rateTools={rateTools} />
-    </>
+    <Library {...props} rateTools={rateTools} rateBar={rateBar} />
   ) : (
     <section className="estPages estRecords stack raPages">
-      {!compactTools && bar}
-      <Content {...props} rateTools={rateTools} t={t} />
+      <Content {...props} rateTools={rateTools} rateBar={rateBar} t={t} />
     </section>
   );
 }

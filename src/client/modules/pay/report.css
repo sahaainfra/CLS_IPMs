@@ -256,7 +256,17 @@
     font-size: var(--detail-size);
   }
 }
+.frame .payPage select {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 @media (max-width: 600px) {
+  .frame .payPage .kitToolbar.payFilters {
+    flex-wrap: wrap;
+  }
+  .frame .payPage .kitToolbar.payFilters > label {
+    flex: 1 1 28%;
+  }
   .payFilters :is(select, input) {
     padding-inline: 3px;
   }
@@ -467,6 +477,9 @@
 }
 
 @media (max-width: 479px) {
+  .frame .payGrid > .payLine > small {
+    flex: 1 0 100%;
+  }
   .frame .payGrid > .payLine > .downloads:has(> select:only-child) {
     flex: 0 1 45%;
     min-width: 0;

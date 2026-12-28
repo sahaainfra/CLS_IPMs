@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { designFaults } from "./design-audit";
-import { bigEnough } from "./cls-page-helpers";
+import { targetFaults } from "./target-size";
 import { usePersonalServer } from "./personal-fixture";
 import { projectSession } from "./two-projects-fixture";
 
@@ -33,6 +33,8 @@ const heights = { 360: 740, 390: 844, 768: 1024, 1280: 800 };
 const out = process.env.DESIGN_OUT;
 const only = process.env.DESIGN_PATHS;
 const messages = [];
+const controls =
+  'a[href],button,input,textarea,select,summary,[role=button],[role=link],[tabindex="0"]';
 
 test.describe("Design D audit", () => {
   test.describe.configure({ mode: "parallel" });
@@ -70,13 +72,10 @@ test.describe("Design D audit", () => {
               ),
           );
           const found = await designFaults(page);
-          await bigEnough(page).catch((error) =>
-            found.push([
-              "control size",
-              "",
-              error.message.replace(/\u001b\[\d+m/g, "").slice(0, 600),
-            ]),
-          );
+          for (const [words, kind, ...value] of await targetFaults(
+            page.locator(controls),
+          ))
+            found.push(["control " + kind, words, value.join(" ")]);
           const name = [path.slice(1).replace(/[^\w-]+/g, "-"), state, width]
             .filter(Boolean)
             .join("-");

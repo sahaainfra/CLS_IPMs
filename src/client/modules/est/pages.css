@@ -37,7 +37,7 @@
 .estPages .estLine {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.estPages .estLine :last-child,
+.estPages .estLine > :last-child,
 .estPages td,
 .estSummary th:last-child {
   text-align: right;

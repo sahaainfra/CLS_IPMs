@@ -1281,7 +1281,15 @@ body:has(dialog[open]) {
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    align-content: center;
     gap: 2px 6px;
+  }
+  .frame .content :is(.finSetup .setupHome > .stats, .prBrowser .prFigures.stats) > button > span:first-child {
+    flex: 1 1 40%;
+  }
+  .frame .content :is(.finSetup .setupHome > .stats, .prBrowser .prFigures.stats) > button > strong {
+    order: 1;
+    margin-inline-start: auto;
   }
 }
 @media (max-width: 767px) {

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { rupees, num } from "../est/common";
 import { recordPath } from "./ratePaths";
-export function Impact({ data, t, go }) {
+export function Impact({ data, t, go, rateBar }) {
   const [id, choose] = useState(data.items[0]?.id),
     [result, show] = useState(null),
     [busy, set] = useState(false),
@@ -37,6 +37,7 @@ export function Impact({ data, t, go }) {
     <>
       <PageHeader
         title={t("Rate change impact")}
+        detail={rateBar}
         t={t}
         back={() => go("/mdm/home")}
       />

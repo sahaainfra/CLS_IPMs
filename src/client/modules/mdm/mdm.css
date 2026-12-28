@@ -25,6 +25,9 @@
   align-content: start;
   overflow-wrap: anywhere;
 }
+.mdmBook {
+  grid-template-columns: minmax(0, 1fr);
+}
 .mdmBook label {
   font-size: var(--detail-size);
   font-weight: 600;
@@ -73,6 +76,7 @@
 .mdmBook dd {
   margin: 0;
   font-weight: 600;
+  text-align: end;
 }
 .mdmBook .workRow {
   width: 100%;
@@ -128,9 +132,6 @@
   }
   .mdmLayout.showing:has(.mdmList) .mdmDetail {
     grid-area: 1/2;
-  }
-  .mdmLayout:not(.showing) .mdmList {
-    max-width: 60rem;
   }
 }
 .frame .mdmBook .mdmSearch select {
