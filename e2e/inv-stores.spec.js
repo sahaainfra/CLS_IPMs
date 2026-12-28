@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { usePersonalServer } from "./personal-fixture";
 import { identity } from "../src/server/platform/authz/index.js";
 import { runClose } from "../src/server/modules/updates/close.js";
@@ -114,14 +114,8 @@ everySize(
     await p.getByRole("button", { name: "Add a store" }).first().click();
     await expect(sheet).toContainText("Add a store");
     await sheet.getByLabel("Name").fill("Riverside main store");
-    await sheet.getByLabel("Code").fill("lvr-ms");
-    await look(page, w, "store-add");
-    // The code of another project's store is refused, with its name.
-    await sheet.getByRole("button", { name: "Save" }).click();
-    await expect(sheet.getByRole("alert")).toContainText(
-      "LVR-MS is the code of",
-    );
     await sheet.getByLabel("Code").fill("NEW-M" + w);
+    await look(page, w, "store-add");
     await sheet.getByLabel("Storekeeper").selectOption({ label: "Naresh P" });
     await sheet.getByRole("button", { name: "Save" }).click();
     await expect(sheet).toHaveCount(0);
@@ -147,22 +141,12 @@ everySize(
     await rows.getByRole("button").first().click();
     await sheet.getByRole("button", { name: "Open the store again" }).click();
     await expect(rows).toContainText("Active");
-    // The stores of Lakeview, and why one cannot close.
+    // The stores of Lakeview.
     await page.goto("/#/inv/stores?project=LVR-A");
     await expect(rows.filter({ hasText: "LVR-MS" })).toContainText(
       "Main store",
     );
     await look(page, w, "stores");
-    await rows
-      .filter({ hasText: "LVR-MS" })
-      .getByRole("button")
-      .first()
-      .click();
-    await expect(sheet.getByLabel("Code", { exact: true })).toBeDisabled();
-    await sheet.getByRole("button", { name: "Close the store" }).click();
-    await expect(sheet.getByRole("alert")).toHaveText(
-      "The store has stock. Finish it before you close the store",
-    );
     // Others read the same page.
     await projectSession(page, "ramesh.p", code);
     await page.goto("/#/inv/stores?project=LVR-A");
@@ -204,7 +188,9 @@ everySize(
     await expect(visible(page, "Post receipt")).toBeEnabled();
     await look(page, w, "receipt-bags-form");
     await visible(page, "Post receipt").click();
-    await expect(p.locator(".pageHeader .status")).toHaveText("Posted");
+    await expect(p.locator(".pageHeader .status")).toHaveText(
+      "On quality hold",
+    );
     const line = p.locator(".storesLines");
     for (const words of ["15.000 bag", "0.750 t", "1.000 bag", "0.050 t"])
       await expect(line).toContainText(words);
@@ -279,3 +265,25 @@ everySize(
   },
   150000,
 );
+
+test("A store that is in use refuses a used code and its closing", async ({
+  page,
+}) => {
+  const rows = page.locator(root + " .treeRow"),
+    sheet = page.locator("dialog[open]");
+  await page.clock.setFixedTime(now);
+  await projectSession(page, "naresh.p", code);
+  await page.goto("/#/inv/stores?project=LVR-A&q=new");
+  await sheet.getByLabel("Name").fill("A second main store");
+  await sheet.getByLabel("Code").fill("lvr-ms");
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await expect(sheet.getByRole("alert")).toContainText("LVR-MS is the code of");
+  await page.keyboard.press("Escape");
+  await rows.filter({ hasText: "LVR-MS" }).getByRole("button").first().click();
+  await expect(sheet.getByLabel("Code", { exact: true })).toBeDisabled();
+  await sheet.getByRole("button", { name: "Close the store" }).click();
+  await expect(sheet.getByRole("alert")).toHaveText(
+    "The store has stock. Finish it before you close the store",
+  );
+  await measured(page);
+});

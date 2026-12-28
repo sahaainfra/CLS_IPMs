@@ -48,3 +48,24 @@ jobs:
             audit-reports/fresh-ui/ERP-072A
             test-results
           if-no-files-found: ignore
+  # The pictures belong into audit-reports, as every prompt keeps them.
+  keep:
+    needs: browser
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shots-*
+          path: /tmp/shots
+      - run: |
+          mkdir -p audit-reports/fresh-ui/ERP-072A
+          find /tmp/shots -path "*fresh-ui/ERP-072A/*.png" -exec cp {} audit-reports/fresh-ui/ERP-072A/ \;
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audit-reports/fresh-ui/ERP-072A
+          git commit -m "ERP-072A: pictures of the new pages [skip ci]" || exit 0
+          git push

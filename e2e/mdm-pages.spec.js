@@ -140,7 +140,7 @@ everySize("Item and partner records", async (page, w) => {
   await page.goto("/#/admin/items?project=LVR-A&id=CLS%3ACEM-00019&tab=edit");
   for (const name of ["stockUnit", "otherUnits", "shelfLife", "scrapItem"])
     await expect(book.locator('form [name="' + name + '"]')).toBeVisible();
-  await expect(book.locator("form")).toContainText("like bag = 0.05");
+  await expect(book.getByText("like bag = 0.05")).toBeVisible();
   await shot("066", "item-edit");
   await page.goto("/#/admin/items/new?project=LVR-A");
   const form = page.locator(".mdmWizard");
