@@ -59,6 +59,7 @@ Visual approval: pending with the owner.
 | `tests/inv-stock.test.js` | the cement line says "buys this in bag" and cannot be asked | it can be asked, once, in bags |
 | `tests/inv-stock.test.js` | the night job makes one draft, for M-sand only | two drafts, the cement in bags too |
 | `e2e/inv-stock.spec.js` | "Procurement buys this in bag" | the button Ask Procurement |
+| `tests/foundation-start.test.js` | 68 audit rows of the Stores setup | 69, with the factor of cement |
 | `tests/ctr-wo-revisions.test.js` | SQL set `advance_recovered_paise` | the recovery stands on an approved bill |
 
 ## Migrations

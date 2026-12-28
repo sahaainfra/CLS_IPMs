@@ -180,7 +180,7 @@ test("seed refusal, audit and repeatability", (t) => {
     35 + // The December steel plan, two site requisitions with their approvals and one allocation
     1105 + // Sixty-six issue slips with their lines, stock, numbers and confirmations, the three requisitions of the steel, and the dip and diesel entry of 17 Dec
     59 + // Three goods receipts, two challan photos, their checks, stock, cost and postings, and the test mark of the materials
-    68 + // Two storekeepers, their stores, item units and the stock before the ERP with its approvals
+    69 + // Two storekeepers, their stores, item units, the bags in a tonne of cement and the stock before the ERP with its approvals
     65 + // Two project states, one site, six company holidays through approval, their news to each person and two counted leaves
     2 + // Backup schedule of each project
     90 + // Four service engineer visits, their photos, approvals, parts and tasks

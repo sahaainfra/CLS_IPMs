@@ -688,12 +688,11 @@ function publish(deps, s, r, f) {
         readFacts(s, p, f, unitOk(s, p, old && item), old ? item : ""),
       );
   } else if (old) s.save(table, { state: "SUPERSEDED" }, old);
-  if (r.page === "categories")
-    s.save(
-      table,
-      { needs_test: markOnApproval(r.code, old) },
-      s.find(table, r.id),
-    );
+  if (r.page === "categories") {
+    const now = s.find(table, r.id),
+      needs_test = markOnApproval(r.code, old);
+    if (now.needs_test !== needs_test) s.save(table, { needs_test }, now);
+  }
 }
 export function changeResolver(deps) {
   return {
