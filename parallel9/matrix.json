@@ -1,5 +1,5 @@
 {
-  "sha": "9b46a6c031169efa6caf05b53019466830df1910",
+  "sha": "125d3a0fff941f92fcdfbe2de2acdc1cee81fde0",
   "jobs": {
     "mobile-density": {
       "project": "mobile",
@@ -61,9 +61,7 @@
         "76b998ebd39591c7f646-fa33f19595d1b1aa34ce@mobile",
         "76b998ebd39591c7f646-ff09021bc9afb839512b@mobile"
       ],
-      "routes": 0,
-      "retry": [],
-      "retryFiles": []
+      "routes": 0
     },
     "mobile-words": {
       "project": "mobile",
@@ -77,9 +75,7 @@
         "581ae9092a50e32288a5-6c4b53bea24ef565577a@mobile",
         "581ae9092a50e32288a5-94b2ad49c71e760f3811@mobile"
       ],
-      "routes": 0,
-      "retry": [],
-      "retryFiles": []
+      "routes": 0
     },
     "mobile-a": {
       "project": "mobile",
@@ -221,9 +217,7 @@
         "28ae6b056cb32875330b-a819bfbd08e43a7956b0@mobile",
         "009b773c24437fbde684-9aae36399f33a4a58a40@mobile"
       ],
-      "routes": 58,
-      "retry": [],
-      "retryFiles": []
+      "routes": 58
     },
     "mobile-b": {
       "project": "mobile",
@@ -371,9 +365,7 @@
         "880f46c66cf474b1ab90-ebab9a2c0356ace380d8@mobile",
         "05c24192626af2042ff3-133ae0dcbc4b2b96869f@mobile"
       ],
-      "routes": 62,
-      "retry": [],
-      "retryFiles": []
+      "routes": 62
     },
     "mobile-c": {
       "project": "mobile",
@@ -520,15 +512,7 @@
         "b17ef566b00945d05a1a-2f85a5bb41df2829a5b0@mobile",
         "35d3b067c5bf3c548f0d-820663d92105d416e955@mobile"
       ],
-      "routes": 70,
-      "retry": [
-        "0af6963aaa7690b8060f-c61c75088a3aa25a50ca@mobile",
-        "a5e24470e3f2d549f1e5-27924a7b5bbf23cef226@mobile"
-      ],
-      "retryFiles": [
-        "bud-gate.spec.js",
-        "plant-service-visit.spec.js"
-      ]
+      "routes": 70
     },
     "tablet-density": {
       "project": "tablet",
@@ -590,9 +574,7 @@
         "76b998ebd39591c7f646-e92ffcb56136c09efc71@tablet",
         "76b998ebd39591c7f646-7694821f9bb72ee04a17@tablet"
       ],
-      "routes": 0,
-      "retry": [],
-      "retryFiles": []
+      "routes": 0
     },
     "tablet-words": {
       "project": "tablet",
@@ -606,9 +588,7 @@
         "581ae9092a50e32288a5-790c9a438927f4de41b3@tablet",
         "581ae9092a50e32288a5-80553b23407bb2b499f3@tablet"
       ],
-      "routes": 0,
-      "retry": [],
-      "retryFiles": []
+      "routes": 0
     },
     "tablet-a": {
       "project": "tablet",
@@ -750,9 +730,7 @@
         "28ae6b056cb32875330b-978fc266f3fd98b17b13@tablet",
         "009b773c24437fbde684-35dd332294e884b95ef7@tablet"
       ],
-      "routes": 58,
-      "retry": [],
-      "retryFiles": []
+      "routes": 58
     },
     "tablet-b": {
       "project": "tablet",
@@ -900,9 +878,7 @@
         "880f46c66cf474b1ab90-3302baf558a58e1e7b90@tablet",
         "05c24192626af2042ff3-f56bea1b115815a17b4c@tablet"
       ],
-      "routes": 62,
-      "retry": [],
-      "retryFiles": []
+      "routes": 62
     },
     "tablet-c": {
       "project": "tablet",
@@ -1049,13 +1025,7 @@
         "b17ef566b00945d05a1a-a65f105c62c88066feee@tablet",
         "35d3b067c5bf3c548f0d-b1d65f8367d6b8c02722@tablet"
       ],
-      "routes": 70,
-      "retry": [
-        "0af6963aaa7690b8060f-fe5db2328d2df8c8772f@tablet"
-      ],
-      "retryFiles": [
-        "bud-gate.spec.js"
-      ]
+      "routes": 70
     },
     "desktop-density": {
       "project": "desktop",
@@ -1117,13 +1087,7 @@
         "76b998ebd39591c7f646-688c65c8dd980f6a93b2@desktop",
         "76b998ebd39591c7f646-5ab80a1e939454e59258@desktop"
       ],
-      "routes": 0,
-      "retry": [
-        "76b998ebd39591c7f646-6d093ab8c48a06bd9398@desktop"
-      ],
-      "retryFiles": [
-        "density.spec.js"
-      ]
+      "routes": 0
     },
     "desktop-words": {
       "project": "desktop",
@@ -1137,9 +1101,7 @@
         "581ae9092a50e32288a5-12116b5578982bcb05e1@desktop",
         "581ae9092a50e32288a5-8f6de1c9dc4dd5046128@desktop"
       ],
-      "routes": 0,
-      "retry": [],
-      "retryFiles": []
+      "routes": 0
     },
     "desktop-a": {
       "project": "desktop",
@@ -1281,9 +1243,7 @@
         "28ae6b056cb32875330b-82df7c3bef84291a21dc@desktop",
         "009b773c24437fbde684-7e42d7b687bfe16d99f1@desktop"
       ],
-      "routes": 58,
-      "retry": [],
-      "retryFiles": []
+      "routes": 58
     },
     "desktop-b": {
       "project": "desktop",
@@ -1431,9 +1391,7 @@
         "880f46c66cf474b1ab90-b198dab6bc1a7033a199@desktop",
         "05c24192626af2042ff3-7ce8d1fede03cb21ffc2@desktop"
       ],
-      "routes": 62,
-      "retry": [],
-      "retryFiles": []
+      "routes": 62
     },
     "desktop-c": {
       "project": "desktop",
@@ -1580,13 +1538,7 @@
         "b17ef566b00945d05a1a-959b2dbbe55e2929a991@desktop",
         "35d3b067c5bf3c548f0d-226c23e7ef2c1192a262@desktop"
       ],
-      "routes": 70,
-      "retry": [
-        "0af6963aaa7690b8060f-f81329a91a98fdee8884@desktop"
-      ],
-      "retryFiles": [
-        "bud-gate.spec.js"
-      ]
+      "routes": 70
     }
   }
 }
