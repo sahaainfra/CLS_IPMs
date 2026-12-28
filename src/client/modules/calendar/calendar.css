@@ -303,7 +303,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px var(--section-gap);
-  padding: 6px var(--panel-inset);
+  padding: 4px var(--panel-inset);
 }
 .calAnswer {
   display: flex;
@@ -435,6 +435,59 @@
   .calFestival {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding-block: 4px 1px;
+    padding-block: 1px;
+  }
+}
+
+@media (max-width: 767px) {
+  .calendarPage .calBar:has(.calViews) {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .frame .calendarPage .calViews button {
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+  .frame.frame .content .calendarPage .calRow {
+    grid-template-columns: max-content minmax(0, 1fr) auto;
+  }
+  .calendarPage .calDate {
+    white-space: nowrap;
+    font-size: var(--detail-size);
+  }
+}
+.frame .content .calendarPage .calRow > span {
+  max-width: 100%;
+  min-width: 0;
+  text-align: start;
+}
+.calRow .calMetadata {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.35em;
+}
+.calMetadata > span + span::before {
+  content: "· ";
+}
+@media (max-width: 479px) {
+  .frame .calendarPage:has(.calFestival) {
+    row-gap: 2px;
+  }
+  .calendarPage .calFacts {
+    margin-block: 0;
+  }
+  .calendarPage .calFestival .calWho {
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 379px) {
+  .frame.frame .content .calendarPage .calRow:has(.calMetadata) {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 1px;
+  }
+  .calRow:has(.calMetadata) > span:nth-child(2) {
+    grid-area: 1 / 2 / 3;
   }
 }

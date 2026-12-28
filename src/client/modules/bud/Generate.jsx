@@ -1,3 +1,5 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { ListChecks as SectionListChecks } from "lucide-react";
 import { displayError } from "../../../shared/words/serverWording.js";
 import {useWords} from "../../platform/LanguagePicker.jsx";
 import { Reasons } from "./Approval";
@@ -183,14 +185,13 @@ export default function Generate({ ctx }) {
           </details>
         ))}
       </section>
-      <details className="panel padBox">
-        <summary>{word("Quantities in this budget")}</summary>
+      <DeskSection className="panel padBox" title={word("Quantities in this budget")} icon={SectionListChecks} initial={false}>
         {p.lines.map((l, i) => (
           <p key={i}>
             {l.resource} · {l.quantity_milli / 1000} {l.unit}
           </p>
         ))}
-      </details>
+      </DeskSection>
       <div className="chips">
         {exists ? (
           <>

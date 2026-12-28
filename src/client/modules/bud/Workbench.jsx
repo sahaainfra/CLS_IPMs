@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {useWords} from "../../platform/LanguagePicker.jsx";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { usePhone } from "../../platform/workdesk/PageHeader";
@@ -414,7 +415,7 @@ export default function Workbench({ d, ctx }) {
           </p>
         ))}
       <div className="budgetTabs">
-        <div className="chips">
+        <DeskTabs>
           {[
             "By WBS",
             "Resources",
@@ -439,7 +440,7 @@ export default function Workbench({ d, ctx }) {
               {ctx.t(k)}
             </button>
           ))}
-        </div>
+        </DeskTabs>
         {tab === "By WBS" && (
           <select
             aria-label={ctx.t("Filter WBS")}
@@ -487,7 +488,7 @@ export default function Workbench({ d, ctx }) {
         </>
       ) : tab === "Versions" ? (
         <>
-          <div className="chips">{ctx.print(d)}</div>
+          {ctx.print(d)}
           <div className="panel budRows">
             {[...d.versions, ...d.changes]
               .sort((a, b) => b.updated.localeCompare(a.updated))

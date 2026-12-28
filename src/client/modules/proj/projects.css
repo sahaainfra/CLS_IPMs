@@ -269,13 +269,13 @@
   }
 }
 @media (max-width: 767px) {
-  .projPage {
+  .projPage:not(.prBrowser) {
     min-height: calc(
       100dvh - var(--top-height) - var(--bottom) - 3 * var(--page-inset)
     );
   }
   /* The action bar of a short page rests on the bottom navigation. */
-  .projPage:has(> .phoneAction:not(:empty)) {
+  .projPage:not(.prBrowser):has(> .phoneAction:not(:empty)) {
     min-height: calc(
       100dvh - var(--top-height) - var(--bottom) - var(--section-gap)
     );
@@ -341,4 +341,37 @@
 
 .wbsTools:has(> :nth-child(3)) {
   flex-wrap: wrap;
+}
+
+@media (max-width: 767px) {
+  .frame .content .wbsTools {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .frame .content .wbsTools > input {
+    min-width: 0;
+    flex: 1 1 7rem;
+  }
+  .frame .content .wbsTools > button {
+    flex: none;
+    white-space: nowrap;
+    padding-inline: 4px;
+    font-size: var(--detail-size);
+  }
+}
+
+@media (max-width: 420px) {
+  .frame .content .projPage .projActions {
+    flex-wrap: wrap;
+  }
+  .frame .content .projPage .projActions > button:not(.sheetToggle) {
+    flex-basis: max-content;
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .frame .content .projHome .setupHome > .stats {
+    grid-auto-columns: minmax(13rem, 1fr);
+  }
 }

@@ -20,6 +20,12 @@ everySize(
         await desk.getByRole("button", { name: "With GST" }).click();
         await desk.getByRole("button", { name: "Next", exact: true }).click();
         await expect(desk).toContainText("GST paid");
+        const exports = desk.locator(".deskSection + .downloads");
+        await expect(exports.getByRole("button", { name: "Excel" })).toBeVisible();
+        await expect(exports.getByRole("button", { name: "PDF" })).toBeVisible();
+        await expect
+          .poll(() => exports.evaluate((el) => el.scrollWidth - el.clientWidth))
+          .toBe(0);
       }
       await updateView(page, w, "-budget", tab);
       if (w === 360 || w === 1280)

@@ -32,10 +32,14 @@
 @media (min-width: 1024px) {
   .frame .content .procHome .setupHome > .stats {
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(min-content, 1fr));
   }
   .frame .content .procHome .setupHome > .stats button {
-    min-width: 0;
+    min-width: min-content;
+    grid-template-columns: minmax(min-content, 1fr);
+  }
+  .frame .content .procHome .setupHome > .stats strong {
+    white-space: nowrap;
   }
 }
 .procLines tbody th {

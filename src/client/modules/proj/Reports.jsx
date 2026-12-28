@@ -1,3 +1,5 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { FileSearch as SectionFileSearch } from "lucide-react";
 import { useState } from "react";
 import { FileSpreadsheet, FileText, PackageOpen } from "lucide-react";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -350,10 +352,9 @@ export default function Reports(props) {
                         ))}
                         {entry.key === r.key && (
                           <div className="prPhone">
-                            <details>
-                              <summary>{t("Preview")}</summary>
+                            <DeskSection title={t("Preview")} icon={SectionFileSearch} initial={false}>
                               <Preview doc={doc} t={t} />
-                            </details>
+                            </DeskSection>
                           </div>
                         )}
                       </article>

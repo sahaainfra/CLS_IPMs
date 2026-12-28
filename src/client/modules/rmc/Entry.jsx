@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { useState } from "react";
 import { materials } from "../../../shared/rmcPages";
@@ -176,7 +177,7 @@ export function Entry({ ctx, row, cancel }) {
             {input("location", "Where", "text")}
             <div className="full">
               <b>{t("Grade")}</b>
-              <div className="chips">
+              <DeskTabs>
                 {mixes.map((m) => (
                   <button
                     key={m.id}
@@ -190,7 +191,7 @@ export function Entry({ ctx, row, cancel }) {
                       : ""}
                   </button>
                 ))}
-              </div>
+              </DeskTabs>
             </div>
           </>
         )}

@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {ProcurementOrders} from "../ctr/OrderList";
 import { useState } from "react";
 import {
@@ -76,7 +77,7 @@ function List({ route, go, scope, t }) {
         primary={start}
         phoneAction
       />
-      <div className="chips">
+      <DeskTabs>
         {Object.entries(tabs).map(([key, label]) => (
           <button
             key={key}
@@ -89,7 +90,7 @@ function List({ route, go, scope, t }) {
               data.rows.filter((r) => r.type === key).length}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {tab === "WORK" ? (
         <ProcurementOrders {...{go,scope,t}}/>
       ) : rows.length ? (
@@ -381,7 +382,9 @@ function Order({ actor, route, go, scope, hasPath, t }) {
     "",
     undefined,
     String(version),
-    true,
+    // Starting an amendment refreshes the order. Never mount an editor
+    // with the previous revision while the new draft is in flight.
+    !editing,
   );
   const history = route.q === "revisions",
     back = () => go(ordersPath, "All", "", scope, data && { q: data.type });
@@ -410,7 +413,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
     live =
       !work &&
       ["APPROVED", "ISSUED", "CLOSED", "CANCELLED"].includes(data.state);
-  if (editing)
+  if (editing && data.canEdit)
     return (
       <div className="finMaster procPage">
         <PageHeader
@@ -496,7 +499,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
         }}
       />
       {data.type !== "OPENING" && data.sent && (
-        <div className="chips">
+        <DeskTabs>
           {["Order", "Revisions"].map((label, i) => (
             <button
               key={label}
@@ -515,7 +518,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
               {t(label)}
             </button>
           ))}
-        </div>
+        </DeskTabs>
       )}
       {history && (
         <OrderRevisions

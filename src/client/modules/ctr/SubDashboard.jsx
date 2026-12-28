@@ -1,3 +1,5 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { Calculator as SectionCalculator, Star as SectionStar } from "lucide-react";
 import {ClientBills} from "./BillComparison";
 import "./measurements.css";
 import { paperFile, saveBlob } from "../../platform/print/paperFiles";
@@ -57,6 +59,8 @@ export default function SubDashboard({ actor, scope, route, go, hasPath }) {
     String(version),
     true,
   );
+  if (!route.id)
+    return <Shell {...{ title, back, t }} selection="Choose a subcontractor" />;
   if (!data) return <Shell {...{ title, back, error, t }} />;
   return (
     <div className="subPage subOverview stack">
@@ -150,10 +154,9 @@ function Project({ r, t, go, hasPath, reload }) {
                   </small>
                 )}
                 {full && explanations[k] && (
-                  <details>
-                    <summary>{t("Calculation")}</summary>
+                  <DeskSection title={t("Calculation")} icon={SectionCalculator} initial={false}>
                     {t(explanations[k])}
-                  </details>
+                  </DeskSection>
                 )}
               </div>
             ))}
@@ -271,8 +274,7 @@ function Project({ r, t, go, hasPath, reload }) {
               <div key={x.id}>
                 {x.period} <progress value={x.score} max="100" /> {x.score} ·{" "}
                 {x.band}
-                <details>
-                  <summary>{t("Rating breakdown")}</summary>
+                <DeskSection title={t("Rating breakdown")} icon={SectionStar} initial={false}>
                   {Object.entries(x.weights).map(([key, weight]) => (
                     <div key={key}>
                       {t(key)} · {x.components[key]} × {weight}%
@@ -283,7 +285,7 @@ function Project({ r, t, go, hasPath, reload }) {
                       {t("Correction reason")} · {x.reason}
                     </p>
                   )}
-                </details>
+                </DeskSection>
                 {x.components.evidence && (
                   <div>
                     {t("Certified")} {percent(x.components.evidence.certified)}{" "}

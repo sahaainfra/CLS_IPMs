@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { projectPage } from "../../../shared/projectPages";
 import { HeaderActions, usePhone } from "../../platform/workdesk/PageHeader";
@@ -127,7 +128,7 @@ export function Field({ page, rows, t, go, hasPath }) {
                     </div>
                   ))}
                 {!layers.length && <p>{t("No visible layers")}</p>}
-                <div className="chips">
+                <DeskTabs>
                   {r.layers.map((l) => (
                     <button
                       key={l.id}
@@ -143,7 +144,7 @@ export function Field({ page, rows, t, go, hasPath }) {
                       {t(hidden.includes(l.id) ? "Show" : "Hide")} · {l.title}
                     </button>
                   ))}
-                </div>
+                </DeskTabs>
               </>
             ) : (
               <>

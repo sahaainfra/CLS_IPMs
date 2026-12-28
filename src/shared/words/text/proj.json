@@ -147,7 +147,7 @@
   "Hidden": {"en": "Hidden", "te": "దాచబడింది", "hi": "छिपा है", "state": "new"},
   "High risk": {"en": "High risk", "te": "అధిక ప్రమాదం", "hi": "बड़ा जोखिम", "state": "new"},
   "Impact (1–5)": {"en": "Impact (1–5)", "te": "ప్రభావం (1–5)", "hi": "असर (1–5)", "state": "new"},
-  "Import BOQ": {"en": "Import BOQ", "te": "BOQ ఫైల్ నుంచి తీసుకోండి", "hi": "BOQ इम्पोर्ट करें", "state": "new"},
+  "Import BOQ": {"en": "Import BOQ", "te": "BOQ తీసుకోండి", "hi": "BOQ इम्पोर्ट करें", "state": "new"},
   "Import a BOQ first": {"en": "Import a BOQ first", "te": "ముందు BOQ తీసుకురండి", "hi": "पहले BOQ लाएँ", "state": "new"},
   "Include": {"en": "Include", "te": "చేర్చండి", "hi": "शामिल करें", "state": "new"},
   "Issue Log": {"en": "Issue Log", "te": "సమస్యల చిట్టా", "hi": "मुद्दों का रिकॉर्ड", "state": "new"},

@@ -1,3 +1,5 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { History as SectionHistory } from "lucide-react";
 import { Files } from "lucide-react";
 import { marks } from "./people";
 import { WorkerForm } from "./Labour";
@@ -283,7 +285,7 @@ export function Employees(props) {
   return (
     <>
       {page === 4 || page === 39 ? (
-        <div className="panel padBox">
+        <div className="panel padBox employeeReview">
           <div className="heading">
             <h2>{person.name}</h2>
             {(page === 39
@@ -337,8 +339,7 @@ export function Employees(props) {
             />
           )}
           {!!person.history?.length && (
-            <details>
-              <summary>{t("Designation history")}</summary>
+            <DeskSection title={t("Designation history")} icon={SectionHistory} initial={false} count={person.history.length}>
               {person.history.map((h, i) => (
                 <p key={i}>
                   {h.designation} · {h.grade} · {t("Level")} {h.level}
@@ -346,7 +347,7 @@ export function Employees(props) {
                   {h.fromDate} – {h.toDate || t("Current")} · {h.reason}
                 </p>
               ))}
-            </details>
+            </DeskSection>
           )}
           <h2>{t("Document checklist")}</h2>
           <Checklist {...{ person, open, t }} />

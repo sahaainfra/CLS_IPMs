@@ -1,3 +1,4 @@
+import { WorkRow } from "../../platform/workdesk/WorkList";
 import { usePlanText } from "./text";
 import { useState } from "react";
 import { day } from "./home/homeConfig";
@@ -463,23 +464,20 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
           const p = row.payload;
           return (
             <article key={row.id}>
-              <button
+              <WorkRow
                 className="planTask"
-                aria-expanded={open === row.id}
+                expanded={open === row.id}
                 onClick={() => pick(open === row.id ? "" : row.id)}
-              >
-                <span>
-                  <strong>
-                    {row.reference} · {row.title}
-                  </strong>
-                  <small>
-                    {t(p.cause)} · {t(p.responsibility)} · {p.days}{" "}
-                    {t("days · Impact")} {p.impactDays} {t("days ·")}{" "}
-                    {row.evidence} {t("evidence items")}
-                  </small>
-                </span>
-                <b className="status">{t(row.label)}</b>
-              </button>
+                row={{
+                  title: [row.reference, row.title].join(" · "),
+                  meta: [
+                    t(p.cause), t(p.responsibility),
+                    [p.days, t("days · Impact"), p.impactDays, t("days ·"), row.evidence, t("evidence items")].join(" "),
+                  ].join(" · "),
+                  status: "",
+                  label: t(row.label),
+                }}
+              />
               {open === row.id && (
                 <div className="stack padBox">
                   <p>

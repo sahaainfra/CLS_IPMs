@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -101,7 +102,7 @@ export default function Options({ actor, route, go, scope }) {
         project={<ProjectChoice {...{ data, scope, choose, t }} />}
         primary={!phone && addLevy}
       />
-      <div className="subTabs" role="group" aria-label={title}>
+      <DeskTabs className="subTabs" label={title}>
         {Object.entries(views).map(([key, label]) => (
           <button
             key={key}
@@ -112,7 +113,7 @@ export default function Options({ actor, route, go, scope }) {
             {t(label)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {view === "taxes" ? (
         <>
           <select

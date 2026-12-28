@@ -1,3 +1,5 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { ListChecks as SectionListChecks } from "lucide-react";
 import { useState } from "react";
 import { say } from "../../../shared/words/say";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -41,8 +43,7 @@ function Summary({ d, t, go }) {
                     {r.code} · {r.wbs}
                   </small>
                   {r.parts.length > 1 && (
-                    <details>
-                      <summary>{t("BOQ item")}</summary>
+                    <DeskSection title={t("BOQ item")} icon={SectionListChecks} initial={false}>
                       {r.parts.map((x, i) => (
                         <div key={i}>
                           {x.order} · {qty(x.measured, r.unit)}
@@ -52,7 +53,7 @@ function Summary({ d, t, go }) {
                         {t("Total")} {qty(r.total, r.unit)} /{" "}
                         {qty(r.boqQuantity, r.boqUnit)}
                       </b>
-                    </details>
+                    </DeskSection>
                   )}
                   {r.client != null && (
                     <small>

@@ -1,3 +1,5 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { formatField } from "../../../shared/payPages";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -18,14 +20,8 @@ export function MissingAccounts({ actor, route, t, go }) {
   const retry = () => refresh((n) => n + 1);
   return (
     <section className="updates payBook bankList">
-      <div className="band">
-        <button onClick={() => go("/pay/home", "All", "", route.project)}>
-          ← {t("Payroll")}
-        </button>
-        <h1>
-          {t("No bank account")} · {data?.total ?? "…"}
-        </h1>
-      </div>
+      <PageHeader t={t} parent={t("Payroll")} back={()=>go("/pay/home","All","",route.project)}
+        title={<>{t("No bank account")} · {data?.total ?? "…"}</>} />
       {queued && <p role="status">{t("Queued for upload")}</p>}
       {error ? (
         <button onClick={retry}>{t("Try again")}</button>
@@ -129,7 +125,7 @@ export function Warnings({ r, t }) {
       <b>
         {t("Check")} · {data.total}
       </b>
-      <div className="chips">
+      <DeskTabs>
         {data.groups.map((g) => (
           <button
             key={g.code}
@@ -139,7 +135,7 @@ export function Warnings({ r, t }) {
             {t(g.label)} · {g.count}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {data.rows.map((x) => (
         <small key={x.code}>
           {x.employee} · {t(x.message)}

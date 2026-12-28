@@ -1,3 +1,4 @@
+import {PageHeader} from "../workdesk/PageHeader";
 import {translateWord} from "../../../shared/words/say.js";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -18,7 +19,7 @@ function Demo() {
   if (signedOut)
     return (
       <div className="frame padBox">
-        <h1>{translateWord("Signed out of the demo")}</h1>
+        <PageHeader title={translateWord("Signed out of the demo")} />
         <button onClick={() => leave(false)}>{translateWord("Open demo workspace")}</button>
       </div>
     );

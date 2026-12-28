@@ -1,3 +1,5 @@
+import { ShieldCheck } from "lucide-react";
+import { PageHeader } from "../../../platform/workdesk/PageHeader";
 import { passwordPolicy, passwordRules } from "../../../../shared/password.js";
 import { ProductName } from "../../../platform/ProductName";
 import { request } from "../api/auth";
@@ -478,15 +480,13 @@ export default function LoginPage({
               <Shield />
             </div>
           )}
-          <h1 ref={heading} tabIndex={-1}>
-            {t(
+          <PageHeader formTitle glyph={<ShieldCheck size={21} />} headingRef={heading} title={t(
               pin && setting
                 ? "setPin"
                 : mfa && factor === "backup"
                   ? "useBackup"
                   : step,
-            )}
-          </h1>
+            )} />
           {notice && (
             <p role="status" className="notice">
               {t(notice)}

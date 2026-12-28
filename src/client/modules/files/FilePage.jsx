@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import {
@@ -32,7 +33,7 @@ export function FilePage({
         back={back || (() => go("/work"))}
         icon={back && <button onClick={back}>{t("close")}</button>}
       />
-      <nav className="revTabs">
+      <DeskTabs navigation className="revTabs">
         {[
           "files",
           ...(revision ? [] : ["photos"]),
@@ -42,7 +43,7 @@ export function FilePage({
             {t(k)}
           </button>
         ))}
-      </nav>
+      </DeskTabs>
       {tab === "history" ? (
         <RecordHistory {...props} />
       ) : tab === "photos" ? (

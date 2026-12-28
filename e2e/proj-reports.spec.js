@@ -23,7 +23,8 @@ everySize(
         .filter({ has: page.getByRole("button", { name, exact: true }) });
     await expect(root.locator(".prChoice")).toHaveCount(27);
     const preview = root.locator(".reportPreview:visible");
-    if (w < 1024) await root.locator("summary:visible").click();
+    if (w < 1024)
+      await root.getByRole("button", { name: "Preview", exact: true }).click();
     await expect(preview).toContainText("Lakeview Developers LLP");
     await reviewProjects(page, w, "125-reports");
     if ([390, 1280].includes(w)) {
@@ -81,7 +82,10 @@ everySize(
       ).toBeTruthy();
       await page.reload();
       await open("BR-REPORT");
-      if (w < 1024) await root.locator("summary:visible").click();
+      if (w < 1024)
+        await root
+          .getByRole("button", { name: "Preview", exact: true })
+          .click();
       await expect(preview).toContainText("NOT APPROVED");
     }
     await projectSession(page, "kiran.j");

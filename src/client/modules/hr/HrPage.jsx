@@ -46,7 +46,7 @@ export function HrPage({
     return (
       <div className="adminView hr">
         <div className="register">
-          <h1>{t("My Day")}</h1>
+          <PageHeader title={t("My Day")} />
           <p>
             {personal} ·{" "}
             {new Date().toLocaleDateString("en-IN", {

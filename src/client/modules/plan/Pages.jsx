@@ -1,3 +1,6 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { Images as SectionImages } from "lucide-react";
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PlanText, planText, stateText, usePlanText } from "./text";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { openRevision, revLabel } from "../../platform/revision/labels";
@@ -248,13 +251,13 @@ function Histogram({ rows }) {
     maximum = Math.max(1, ...shown.map((r) => r.quantity));
   return (
     <>
-      <div className="chips">
+      <DeskTabs>
         {units.map((u) => (
           <button key={u} aria-pressed={unit === u} onClick={() => pick(u)}>
             {t(u)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       <section className="panel padBox">
         <h3>
           {t("Requirements by start month ·")} {t(unit)}
@@ -439,24 +442,27 @@ function Activities({ g, go, path, run, actor, t }) {
         )}
         {print && shown.length > 0 && (
           <>
-            <Report
-              source={{
-                query: { scheduleId: g.scheduleId, version: g.version, search },
-                ...(g.state === "APPROVED"
-                  ? { docType: "PLAN_SCHEDULE", docId: g.scheduleId }
-                  : {}),
-              }}
-              reportKey="plan-programme"
-              title={"Programme · " + g.reference}
-              project={g.project}
-              at={day(g.dataDate)}
-              filters={search || "All activities"}
-              lang={actor.language}
-              rows={shown.map((r) => [
-                r.code + " · " + r.title,
-                range(r) + " · " + r.state,
-              ])}
-            />
+            <details className="programmeReport">
+              <summary>{t("Excel")} · {t("PDF")}</summary>
+              <Report
+                source={{
+                  query: { scheduleId: g.scheduleId, version: g.version, search },
+                  ...(g.state === "APPROVED"
+                    ? { docType: "PLAN_SCHEDULE", docId: g.scheduleId }
+                    : {}),
+                }}
+                reportKey="plan-programme"
+                title={"Programme · " + g.reference}
+                project={g.project}
+                at={day(g.dataDate)}
+                filters={search || "All activities"}
+                lang={actor.language}
+                rows={shown.map((r) => [
+                  r.code + " · " + r.title,
+                  range(r) + " · " + r.state,
+                ])}
+              />
+            </details>
             <small>
               {shown.length} {t("activities")}
             </small>
@@ -668,8 +674,7 @@ function Constraints({ g, run, t, actor, expanded = false }) {
               </summary>
               {c.gateWord && <b className="gateWord">{t(c.gateWord)}</b>}
               {actor?.permissions.includes("core.file.view") && (
-                <details>
-                  <summary>{t("Proof photos")}</summary>
+                <DeskSection title={t("Proof photos")} icon={SectionImages} initial={false}>
                   <RecordFiles
                     actor={actor}
                     language={actor.language}
@@ -677,7 +682,7 @@ function Constraints({ g, run, t, actor, expanded = false }) {
                     entityId={c.id}
                     projectId={g.project}
                   />
-                </details>
+                </DeskSection>
               )}
               {g.manage && c.state === "OPEN" && (
                 <div className="chips">
@@ -719,13 +724,13 @@ function Group(props) {
   if (path === "variance" && g.counts)
     return (
       <>
-        <div className="chips">
+        <DeskTabs>
           {Object.entries(g.counts).map(([k, n]) => (
             <button key={k} aria-pressed={only === k} onClick={() => pick(k)}>
               {t(k[0].toUpperCase() + k.slice(1))} {n}
             </button>
           ))}
-        </div>
+        </DeskTabs>
         {g.rows.length ? (
           <>
             <Table rows={g.rows} variance />
@@ -840,7 +845,7 @@ export default function Pages(props) {
                   {g.edition && " · v" + g.edition}
                 </h2>
                 {path === "weekly" && g.rows.length > 0 && (
-                  <div className="chips">
+                  <DeskTabs>
                     <button aria-pressed={!trend} onClick={() => view(false)}>
                       {t("Weekly tasks")}
                     </button>
@@ -850,7 +855,7 @@ export default function Pages(props) {
                         ? g.stats[0].ppc + "%"
                         : t("Last 8 weeks")}
                     </button>
-                  </div>
+                  </DeskTabs>
                 )}
                 {g.banner && path !== "baselines" && (
                   <span className="status">{t(inForce(g.banner))}</span>

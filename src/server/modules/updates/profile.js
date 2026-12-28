@@ -219,9 +219,16 @@ export function profile(deps, a, q = {}) {
         c,
         p,
       );
-      for (const e of workspace(deps, target, p).entries.filter(
-        (r) => r.menu,
-      )) {
+      // Reuse only the target's exact single-project menu. The viewer's
+      // independent scope check above still applies, including for managers.
+      const menu = q.projectId === p ? nav : workspace(deps, target, p);
+      const openByPath = new Map();
+      for (const row of work) {
+        if (row.project !== p || row.done || !row.link) continue;
+        const path = row.link.split("?")[0];
+        openByPath.set(path, (openByPath.get(path) || 0) + 1);
+      }
+      for (const e of menu.entries.filter((r) => r.menu)) {
         const eligible = roles.filter((r) =>
           can(
             { ...target, roles: [{ code: r.role_code, projectId: p }] },
@@ -237,10 +244,7 @@ export function profile(deps, a, q = {}) {
           group: e.title,
           name: e.name,
           path: e.path,
-          open: work.filter(
-            (r) =>
-              r.project === p && !r.done && r.link?.split("?")[0] === e.path,
-          ).length,
+          open: openByPath.get(e.path) || 0,
           fresh,
         });
       }

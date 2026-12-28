@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import PaymentTerms from "./PaymentTerms";
 import Billing from "./Billing";
 import { Money } from "./Money";
@@ -455,7 +456,7 @@ export default function Summary({ actor, scope, go, route }) {
             {t(status(pending.status))} · {pending.step}
           </button>
         )}
-        <nav className="projTabs chips">
+        <DeskTabs navigation className="projTabs">
           {tabs.map((k, i) =>
             !p.canTerms && [1, 7].includes(i) ? null : (
               <button
@@ -470,7 +471,7 @@ export default function Summary({ actor, scope, go, route }) {
           <button onClick={() => go("/proj/reports", "All", "", scope)}>
             {t("Reports")}
           </button>
-        </nav>
+        </DeskTabs>
         {tab === 0 ? (
           <>
             <article className="panel padBox stack">

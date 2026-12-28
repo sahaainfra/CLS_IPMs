@@ -168,6 +168,12 @@
     gap: var(--section-gap);
   }
 }
+/* A sticky record would share its action area with the rate links on scroll. */
+@media (min-width: 1024px) and (pointer: coarse) {
+  .estHome .setupHome .sideDetail {
+    position: static;
+  }
+}
 .estHome .estRates,
 .estHome .setupChart {
   margin-top: var(--section-gap);

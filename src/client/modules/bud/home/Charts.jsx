@@ -1,3 +1,5 @@
+import { DeskSection } from "../../../platform/workdesk/DeskParts";
+import { ChartColumn as SectionChartColumn } from "lucide-react";
 import { value } from "./homeConfig";
 const cr = (n) => value("cost", n);
 export function Charts({ data, t }) {
@@ -86,14 +88,13 @@ export function Charts({ data, t }) {
                   .join(" ")}
               />
             </svg>
-            <details>
-              <summary>{t("Quarterly figures")}</summary>
+            <DeskSection title={t("Quarterly figures")} icon={SectionChartColumn} initial={false}>
               {cash.map((r) => (
                 <p key={r.quarter}>
                   {r.quarter} · {cr(r.cost)} / {cr(r.sale)} / {cr(r.net)}
                 </p>
               ))}
-            </details>
+            </DeskSection>
           </>
         ) : (
           "—"

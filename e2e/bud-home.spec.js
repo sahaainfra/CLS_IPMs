@@ -11,7 +11,13 @@ everySize(
   async (page, w) => {
     await projectSession(page, "sravani.t");
     const url = "/#/bud/home?project=all";
+    const home = page.waitForResponse((response) => {
+      const endpoint = new URL(response.url());
+      return endpoint.pathname === "/api/v1/bud/home" &&
+        endpoint.searchParams.get("projectId") === "all";
+    });
     await page.goto("/#/budgets?project=all");
+    expect((await home).status()).toBe(200);
     await expect(page.locator(".budHome h1")).toHaveText("Budget");
     await page.goto(url);
     const h = page.locator(".budHome"),

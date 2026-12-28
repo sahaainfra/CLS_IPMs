@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { usePlanText } from "./text";
 import { useState } from "react";
 import { Camera } from "lucide-react";
@@ -238,7 +239,7 @@ export function Milestones({ g, actor, retry, t, run }) {
   const stages = list.filter((m) => m.code.startsWith("S-"));
   return (
     <>
-      <div className="chips">
+      <DeskTabs>
         <button aria-pressed={contract} onClick={() => limit(!contract)}>
           {t("Contractual only")}
         </button>
@@ -248,7 +249,7 @@ export function Milestones({ g, actor, retry, t, run }) {
         <span>
           {list.length} {t("milestones")}
         </span>
-      </div>
+      </DeskTabs>
       <div className="panel planRecords">
         {list.filter((m) => !m.code.startsWith("S-")).map(card)}
       </div>

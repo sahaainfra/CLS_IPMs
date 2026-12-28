@@ -274,3 +274,18 @@
   flex: none;
   width: max(var(--touch), var(--main-action));
 }
+
+@media (max-width: 479px) {
+  .estPages .estimateRecordHeader.deskHeader {
+    column-gap: 4px;
+  }
+  .frame .estRecords:has(.estimateRecordHeader) {
+    row-gap: 1px;
+  }
+  .frame .estRecords .estimateRecordHeader .status {
+    max-width: 7em;
+    padding-inline: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

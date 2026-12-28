@@ -81,3 +81,53 @@
   line-height: 1.25;
   white-space: nowrap;
 }
+
+/* Title bands reserve the touch target independently of the painted square. */
+:root {
+  --desk-height: 53px;
+  --desk-type: 23px;
+  --desk-icon-size: 36px;
+  --desk-art: 29px;
+  --desk-inset: 3px;
+  --desk-gap: 9px;
+}
+@media (max-width: 379px) {
+  :root {
+    --desk-height: 48px;
+    --desk-type: 21px;
+    --desk-icon-size: 34px;
+    --desk-art: 26px;
+    --desk-inset: 2px;
+    --desk-gap: 7px;
+  }
+}
+@media (min-width: 700px) {
+  :root {
+    --desk-height: 62px;
+    --desk-type: 25px;
+    --desk-icon-size: 38px;
+    --desk-inset: 5px;
+    --desk-gap: 11px;
+  }
+}
+
+/* Public pages use the same band without inheriting private workspace chrome. */
+#root > main .deskHeader {
+  min-height:var(--desk-height);
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:nowrap;
+  gap:var(--desk-gap);
+  padding-inline:7px;
+  margin:0;
+}
+#root > main .deskHeader h1 {
+  margin:0;
+  padding-block:6px;
+  font-size:var(--desk-type);
+  line-height:1.3;
+  letter-spacing:-.03em;
+  font-weight:720;
+  color:var(--brand-desk-heading);
+}

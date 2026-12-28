@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import {
@@ -238,7 +239,7 @@ function Create({ data, scope, first, close, done, t }) {
             />
           </label>
         </div>
-        <div className="chips">
+        <DeskTabs>
           {[true, false].map((x) => (
             <button
               key={String(x)}
@@ -250,7 +251,7 @@ function Create({ data, scope, first, close, done, t }) {
               {t(x ? "All items that moved" : "Chosen items")}
             </button>
           ))}
-        </div>
+        </DeskTabs>
         {!all &&
           offered.map((i) => (
             <label key={i.id} className="storesTick">

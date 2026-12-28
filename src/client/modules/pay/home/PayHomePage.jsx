@@ -1,3 +1,4 @@
+import { PageHeader } from "../../../platform/workdesk/PageHeader";
 import {BudgetCompare} from "../../../platform/workdesk/BudgetCompare";
 import { Ellipsis } from "lucide-react";
 import { masterPath } from "../../../../shared/payComponents";
@@ -24,12 +25,10 @@ function Source({ route, t, go }) {
   const r = data.work.find((x) => x.id === route.id);
   return (
     <section className="updates">
-      <button onClick={() => go("/pay/home", "All", route.id || "")}>
-        ← {t("Payroll")}
-      </button>
+      <PageHeader t={t} parent={t("Payroll")} back={()=>go("/pay/home","All",route.id||"")}
+        title={tile?t(tile.labelKey):r?t(r.title):t("Payroll")}/>
       {tile ? (
         <>
-          <h1>{t(tile.labelKey)}</h1>
           {data.periods.map((p) => (
             <article className="panel stack" key={p.id}>
               <b>
@@ -43,7 +42,6 @@ function Source({ route, t, go }) {
         </>
       ) : r ? (
         <article className="panel stack">
-          <h1>{t(r.title)}</h1>
           <b>
             {r.number} · {r.project}
           </b>

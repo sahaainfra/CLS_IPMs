@@ -143,7 +143,7 @@ export function Issue({ actor, route, go, scope, hasPath, t }) {
       {data.waitingWith && (
         <p className="panel padBox storesBand" data-tone="Waiting">
           {t("Waiting with")} {data.waitingWith.names.join(", ")}
-          <small>{t("Free issue of ₹1 lakh or more")}</small>
+          <small>{t("The Project Manager approves.")}</small>
         </p>
       )}
       {data.state === "POSTED" && (

@@ -52,12 +52,18 @@ export function useSend(base, t) {
   }
   return { busy, send, error: error && <p role="alert">{t(error)}</p> };
 }
-export function Shell({ title, back, error, t }) {
+export function Shell({ title, back, error = null, t, selection = "" }) {
   return (
     <div className="finMaster procPage">
       <PageHeader t={t} title={title} back={back} />
       {error ? (
         <ApiState error={error} t={t} />
+      ) : selection ? (
+        <div className="panel padBox">
+          <button type="button" onClick={back}>
+            {t(selection)}
+          </button>
+        </div>
       ) : (
         <div className="panel padBox" role="status">
           {t("Loading")}

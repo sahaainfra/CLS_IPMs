@@ -69,7 +69,7 @@ export function NewPaper({ d, advance, form, close, t, dates, post, busy }) {
     post(advance ? "ctr/advances" : "ctr/retention-releases", body, true);
   }
   return (
-    <form className="panel padBox jmsStack" onSubmit={send}>
+    <form className="panel padBox jmsStack" aria-label={t(advance ? "New advance" : "New release")} onSubmit={send}>
       <h2>{t(advance ? "New advance" : "New release")}</h2>
       <div className="jmsFields">
         {advance ? (

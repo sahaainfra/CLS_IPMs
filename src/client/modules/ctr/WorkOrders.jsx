@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {MaterialTab} from "./MaterialAccount";
 import { RevisionList, CompareRevision, MeasurementCheck } from "./Revisions";
 import { useState } from "react";
@@ -229,7 +230,7 @@ function Order(ctx) {
   const negative = d.items.some((l) => l.negative);
   const left = (
     <>
-      <div className="woTabs" ref={(node) => {
+      <DeskTabs className="woTabs" ref={(node) => {
         if (!node || tab !== "Material") return;
         const active = node.querySelector("[aria-pressed=true]");
         if (active instanceof HTMLElement)
@@ -240,7 +241,7 @@ function Order(ctx) {
             {t(k)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {tab==="Material"&&<MaterialTab {...{d,t,actor,go}}/>}
       {["Items", "Mapping"].includes(tab) &&
         d.items.map((l, i) => (

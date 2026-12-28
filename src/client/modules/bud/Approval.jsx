@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {useWords} from "../../platform/LanguagePicker.jsx";
 import { ApprovalProtocol } from "../../platform/workflow/ApprovalProtocol";
 import { openRevision, revisionAction } from "./revisions";
@@ -53,8 +54,8 @@ export function Revision({ d, ctx }) {
       </section>
     ) : null;
   if (open)
-    return <button onClick={() => ctx.open(open)}>{revisionAction(d)}</button>;
-  if (!d.actions?.amend) return <button disabled>{revisionAction(d)}</button>;
+    return <button onClick={() => ctx.open(open)}>{revisionAction(d, word)}</button>;
+  if (!d.actions?.amend) return <button disabled>{revisionAction(d, word)}</button>;
 
   return (
     d.state === "APPROVED" &&
@@ -212,7 +213,7 @@ export function Comparison({ ctx, docs }) {
           {picker("Before", a, setA)}
           {picker("After", b, setB)}
         </div>
-        <div className="chips">
+        <DeskTabs>
           {b && docs.some((v) => v.revision === 0 && v.id !== b) && (
             <button onClick={() => setA(docs.find((v) => v.revision === 0).id)}>
               {word("Against Rev 0")}
@@ -226,7 +227,7 @@ export function Comparison({ ctx, docs }) {
           <button aria-pressed={only} onClick={() => toggle(!only)}>
             {word("Changed only")}
           </button>
-        </div>
+        </DeskTabs>
       </div>
       {data ? (
         <>

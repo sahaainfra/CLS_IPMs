@@ -441,6 +441,9 @@
   margin-bottom: 0;
 }
 @media (min-width: 768px) {
+  .finTotals tbody th {
+    overflow-wrap: normal;
+  }
   .finTotals :is(th, td) + td {
     padding-left: 8px;
     white-space: nowrap;
@@ -459,9 +462,10 @@
 }
 @media (min-width: 1200px) {
   .finSplit {
-    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-columns: minmax(0, 1fr) minmax(min-content, 360px);
   }
   .finSide {
+    grid-template-columns: minmax(min-content, 1fr);
     grid-column: 2;
     grid-row: 1;
   }
@@ -632,4 +636,68 @@
   .finReports .downloads svg {
     display: none;
   }
+}
+
+@media (max-width: 420px) {
+  .finCards .finCardTop {
+    gap: 3px;
+  }
+}
+@media (max-width: 1023px) {
+  .frame .finMaster > .kitToolbar {
+    padding-block-start: 4px;
+  }
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .finSetup .worklist .deskTabs {
+    margin-block-end: var(--section-gap);
+  }
+}
+@media (max-width: 479px) {
+  .finReports li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .frame .content .finMaster .finReports .finOpen {
+    width: 100%;
+  }
+  .frame .content .finMaster .finReports .downloads {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 479px) {
+  .finMaster .treeTable.asTable :is(thead, .treeRow) th:first-child:has(.treeLeaf) {
+    min-width: 14rem;
+    max-width: 14rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .finMaster[data-master="tdsSections"] .treeLeaf {
+    white-space: nowrap;
+    min-width: max-content;
+  }
+}
+
+@media (min-width: 768px) {
+  .frame .finWbs .treeRow .treeLeaf {
+    min-width: 12rem;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}
+
+.finCards .finCardTop {
+  flex-wrap: wrap;
+}
+.finCards .finCardTop > .status {
+  flex: none;
+  max-width: 100%;
+}
+.finMaster[data-master="gst"] .finCards .facts > div:first-child {
+  grid-column: 1 / -1;
 }

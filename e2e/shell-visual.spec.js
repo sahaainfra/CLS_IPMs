@@ -41,7 +41,7 @@ test("frame visual review and responsive layouts", async ({ page }, info) => {
     for (const [name, selector] of [
       ["menu", width < 1024 ? ".drawerToggle" : ".panelHead .nonphone.plain"],
       ["scan", ".tools .capture"],
-      ["search", phone ? ".tools .phone" : width === 768 ? null : ".find"],
+      ["search", width < 1024 ? ".tools .toolbarSearch" : ".find"],
     ]) {
       if (!selector) continue;
       await page.locator(selector).click();

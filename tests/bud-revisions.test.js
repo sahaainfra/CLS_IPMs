@@ -60,3 +60,19 @@ test("Register follows the approved version and bulk reprice touches four lines"
     ["SUPERSEDED", "APPROVED_IN_FORCE", "DRAFT"],
   );
 });
+
+test("Budget actions retain revision and pending change references in every language", async () => {
+  const { say } = await import("../src/shared/words/say.js");
+  for (const lang of ["en", "te", "hi"]) {
+    const word = (key, values) => say(lang, key, values);
+    const open = { state: "SUBMITTED", revision: 7 };
+    const resume = revisionAction({ versions: [open] }, word);
+    const finish = revisionAction({ versions: [], waitingChange: "BC-003" }, word);
+    assert.match(resume, /Rev 7/);
+    assert.match(finish, /BC-003/);
+    if (lang !== "en") {
+      assert.doesNotMatch(resume, /Continue/);
+      assert.doesNotMatch(finish, /Finish/);
+    }
+  }
+});

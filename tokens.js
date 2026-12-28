@@ -3,6 +3,11 @@ const dir = "src/shared/design/";
 const { light, dark, contrast, ...brands } = JSON.parse(
   readFileSync(dir + "design-tokens.json", "utf8"),
 );
+// A missing title or record colour must not silently fall back to the blue palette.
+const desk = Object.keys(light).filter((key) => key.startsWith("brand.desk."));
+for (const palette of [dark, contrast, ...Object.values(brands).flatMap(b => [b.light,b.dark])]) {
+  for (const key of desk) if (!palette[key]) throw Error("Missing design token " + key);
+}
 const rules = (theme) =>
   Object.entries(theme)
     .map(

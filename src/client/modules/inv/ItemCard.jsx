@@ -49,9 +49,7 @@ export default function ItemCard({ actor, route, go, scope, hasPath }) {
     true,
   );
   if (!storeId)
-    return (
-      <Shell {...{ title, back, t }} error={{ message: "Choose an item" }} />
-    );
+    return <Shell {...{ title, back, t }} selection="Choose an item" />;
   if (!data) return <Shell {...{ title, back, error, t }} />;
   const { now } = data,
     q = (v) => quantity(v, t(now.unit)),

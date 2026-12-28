@@ -38,6 +38,7 @@ export const homeConfig = {
   ].map(([key, labelKey, i, tone, query]) => ({
     key,
     labelKey,
+    shortKey: {staffAndWorkers: "People", missingProofs: "Missing ID"}[String(key)],
     tone,
     query,
     to: hr[i].path,

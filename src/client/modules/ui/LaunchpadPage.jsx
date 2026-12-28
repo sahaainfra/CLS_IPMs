@@ -1,3 +1,4 @@
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import {
   Camera,
   LayoutGrid,
@@ -91,12 +92,7 @@ export function LaunchpadPage({
         .join(" and ");
   return (
     <>
-      <header className="heading pageHeader">
-        <div className="pageTitle">
-          <h1>
-            {t(greeting)}, {person}
-          </h1>
-        </div>
+      <PageHeader title={<>{t(greeting)}, {person}</>} detail={
         <p className="summary">
           {now.toLocaleDateString("en-IN", {
             weekday: "short",
@@ -105,7 +101,7 @@ export function LaunchpadPage({
           })}{" "}
           · <span className="nonphone">{names}</span>
           <span className="phone">
-            {project ? names : (dashboard?.projects.length ?? 2) + " projects"}
+            {project ? names : (dashboard?.projects.length ?? 2) + " " + t("Projects").toLocaleLowerCase(language)}
           </span>{" "}
           · {dashboard?.totals.needsYou ?? tasks.length}{" "}
           {t(
@@ -114,7 +110,7 @@ export function LaunchpadPage({
               : "things need you",
           )}
         </p>
-      </header>
+      }/>
       {dashboard?.close && (
         <button
           className="monthClose"
@@ -123,11 +119,15 @@ export function LaunchpadPage({
           }}
           onClick={() => go("/mis-close")}
         >
-          {t("Month close")} ·{" "}
-          {dashboard.close.period} · {dashboard.close.final}/
-          {dashboard.close.count} · {dashboard.close.dept_due} /{" "}
-          {dashboard.close.final_due}{" "}
-          {dashboard.close.late && " · " + dashboard.close.lines.join(" · ")}
+          <span>{t("Month close")} · {dashboard.close.period} · {dashboard.close.final}/{dashboard.close.count}</span>
+          <span>
+            <time dateTime={dashboard.close.dept_due}>{dashboard.close.dept_due}</time>
+            {" / "}
+            <time dateTime={dashboard.close.final_due}>{dashboard.close.final_due}</time>
+          </span>
+          {dashboard.close.late && dashboard.close.lines.map((line, i) => (
+            <span key={i}>{line}</span>
+          ))}
         </button>
       )}
       <UploadBanner pending={pending} open={open} t={t} demo={!dashboard} />
@@ -217,14 +217,14 @@ export function LaunchpadPage({
                 : tasks.filter((task) => task.permission === permission);
               const label = t(name);
               return (
-                <button key={path} onClick={() => go(path)} title={label}>
+                <button key={path} onClick={() => go(path)} title={label} aria-label={dashboard && path === "/agentic" ? label : undefined}>
                   <span className="iconTile">
                     <Icon />
                   </span>
                   <b className="nonphone">{label}</b>
                   <b className="phone">
                     {dashboard
-                      ? label
+                      ? (path === "/agentic" ? t("Work") : label)
                       : name.startsWith("My ")
                         ? name
                         : name.split(" ")[0]}

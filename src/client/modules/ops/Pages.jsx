@@ -101,7 +101,11 @@ function Home({ data, t, route }) {
                     >
                       <small>{t(m.key)}</small>
                       <strong className={text ? "opsDetail" : ""}>
-                        {text ? m.lines[0] || "—" : m.value}
+                        {m.key === "Version" && m.lines[0]
+                          ? m.lines[0].split("_").map((part, i) => (
+                              <span key={i}>{i > 0 && <>_<wbr /></>}{part}</span>
+                            ))
+                          : text ? m.lines[0] || "—" : m.value}
                       </strong>
                       {tile?.compare && (
                         <small>

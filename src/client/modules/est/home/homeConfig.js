@@ -25,6 +25,7 @@ export const homeConfig = {
   ].map(([key, labelKey, tone]) => ({
     key,
     labelKey,
+    shortKey: { inProgress: "In progress", stale: "Out of date", unpriced: "Unpriced", waiting: "Waiting" }[String(key)],
     tone,
     query: key,
     permission: "est.estimate.view",

@@ -1,3 +1,5 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
+import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { languageNames } from "../../../shared/words/say.js";
 import { useEffect, useState } from "react";
 import { CircleCheck, CircleX } from "lucide-react";
@@ -24,7 +26,7 @@ export default function CheckPaper({ code }) {
     <main className="checkPaper">
       <header>
         <ProductName />
-        <div className="chips">
+        <DeskTabs>
           {Object.entries(languageNames).map(([key, label]) => (
             <button
               key={key}
@@ -35,9 +37,9 @@ export default function CheckPaper({ code }) {
               {label}
             </button>
           ))}
-        </div>
+        </DeskTabs>
       </header>
-      <h1>{t("Check of a paper")}</h1>
+      <PageHeader title={t("Check of a paper")} />
       {error && (
         <p role="alert">
           {error.status === 404

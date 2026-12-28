@@ -767,3 +767,121 @@ dialog.planHome {
   padding-block: 0;
   line-height: 1.2;
 }
+
+@media (min-width: 1024px) and (pointer: fine) {
+  .planPages .ganttRow {
+    padding-block: 1px;
+    line-height: 1.18;
+  }
+  .planPages .ganttText > small {
+    font-size: var(--detail-size);
+  }
+}
+
+@media (max-width: 767px) {
+  .planPages .planHead:has(> .downloads) {
+    flex-wrap: wrap;
+  }
+  .planPages .planHead:has(> .downloads) > h2 {
+    flex: 1 0 min(100%, 12rem);
+  }
+  .frame .content .planHome button.planTask.workRow > span:first-child {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.programmeReport > summary {
+  border-block: max(0px, calc((44px - var(--control)) / 2)) solid transparent;
+  background-clip: padding-box;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.programmeReport > summary::before {
+  content: "▸ ";
+}
+.programmeReport[open] {
+  flex-basis: 100%;
+}
+.programmeReport[open] > summary::before {
+  content: "▾ ";
+}
+.frame .content .planHome .planTask > span + span {
+  max-width: 100%;
+  min-width: 0;
+}
+.frame .content .planTask .status {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+}
+.frame .planPages .planRecords > .milestoneRow {
+  padding-block: 2px;
+  row-gap: 0;
+}
+@media (min-width: 1024px) {
+  .planPages .planRows tbody th {
+    min-width: 8em;
+    white-space: nowrap;
+  }
+  .planPages .planRows tbody td:last-child {
+    min-width: 10em;
+    max-width: 16em;
+    white-space: normal;
+  }
+  .frame .planPages .planRows tbody :is(th,td) {
+    padding-block: 1px;
+    padding-inline: 4px;
+    line-height: 1.2;
+  }
+  .planPages .milestoneRow {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 16fr) minmax(0, 10fr) 8rem;
+    line-height: 1.2;
+  }
+}
+@media (max-width: 767px) {
+  .frame .content .planPages .planTools:has(.programmeReport) > input {
+    flex: 1 1 5rem;
+    min-width: 0;
+  }
+  .planPages .planTools:has(.programmeReport) > small {
+    flex-basis: 5rem;
+  }
+  .planPages .planRows tr {
+    padding-block: 1px;
+    line-height: 1.2;
+  }
+}
+@media (max-width: 479px) {
+  .planPages:has(.ganttRow) .planFacts {
+    padding-block: 1px;
+    row-gap: 1px;
+  }
+}
+@media (max-width: 767px) {
+  .planPages .weekTools {
+    margin-block-start: 4px;
+  }
+}
+
+@media (max-width: 379px) {
+  .frame .content .planPages .stats.planReportFigures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .programmeTable.planRows th:first-child {
+    max-width: none;
+    white-space: nowrap;
+  }
+  .frame .content .planPages .programmeTable + .chips {
+    padding-block: 8px;
+  }
+  .planPages .deskTabs + .programmeTable.planRows {
+    margin-block-start: 4px;
+  }
+}

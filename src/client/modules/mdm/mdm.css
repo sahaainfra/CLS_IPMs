@@ -358,7 +358,13 @@
   flex-wrap: wrap;
   margin: 0;
 }
-.mdmBook .downloads button {
+.frame .mdmBook .downloads.chips {
+  flex-wrap: wrap;
+}
+.frame .mdmBook .downloads.chips button {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  padding-block: 0;
   min-width: max(var(--touch), var(--control));
   min-height: var(--control);
   display: flex;
@@ -452,7 +458,7 @@
   align-items: center;
   font-size: var(--body-size);
 }
-.frame .mdmBook .taxRow > span + span {
+.frame .content .mdmBook .taxGrid .taxRow > span + span {
   display: grid;
   justify-content: end;
   max-width: 100%;
@@ -496,5 +502,50 @@
   }
   .mdmBook .registerFilter label :is(input, select) {
     flex: 1;
+  }
+}
+
+/* Folded record history must not contribute text or controls to the next row. */
+.frame .content .mdmHistory:not([open]) > :not(summary),
+.frame .content .raPages details:not([open]) > :not(summary) {
+  display: none;
+}
+
+.mdmBook .categoryTree,
+.mdmBook .categoryTree .mdmHistory[open] {
+  row-gap: 0;
+}
+.mdmBook .categoryTree .groupTitle,
+.mdmBook .categoryTree .groupTitle + .workRow {
+  margin-block: 0;
+}
+.mdmBook .categoryTree .groupTitle {
+  min-height: max(44px, var(--control));
+  border-block: max(0px, calc((44px - var(--control)) / 2)) solid transparent;
+  background-clip: padding-box;
+}
+@media (max-width: 479px) {
+  .mdmBook:has(.categoryTree),
+  .mdmBook .mdmList:has(.categoryTree) {
+    row-gap: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .mdmBook .taxGrid > aside > .stack {
+    row-gap: calc(var(--section-gap) / 2);
+  }
+  .mdmBook .taxGrid .taxRow > span:first-child > b {
+    margin-inline-end: 0.4em;
+  }
+  .mdmBook .taxGrid .groupTitle {
+    padding-block: 4px;
+  }
+  .frame .content .mdmBook .taxGrid .workRow {
+    margin-block: 0;
+  }
+  .frame .content .mdmBook .taxGrid .taxRow {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    padding-block: 1px;
+    line-height: 1.15;
   }
 }

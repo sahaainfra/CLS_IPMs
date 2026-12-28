@@ -1,3 +1,4 @@
+import { PageHeader } from "./PageHeader";
 import { useLanguage } from "../LanguagePicker";
 import { ModuleHome } from "./ModuleHome";
 import { useModuleHome } from "./useModuleHome";
@@ -27,7 +28,7 @@ export function ScopedHome({
   if (!authenticated)
     return (
       <>
-        <h1>{t(homeConfig.titleKey)}</h1>
+        <PageHeader title={t(homeConfig.titleKey)} />
         <a href="/">{t("Sign in")}</a>
       </>
     );

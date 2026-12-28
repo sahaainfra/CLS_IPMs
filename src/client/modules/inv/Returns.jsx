@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import {
   issuesPath,
@@ -83,7 +84,7 @@ function Register({ route, go, scope, t }) {
         phoneAction
       />
       <div className="storesBar">
-        <div className="chips">
+        <DeskTabs>
           {["", ...returnChips].map((key) => (
             <button
               key={key}
@@ -94,7 +95,7 @@ function Register({ route, go, scope, t }) {
               {t(key || "All")} {key ? count[key] : total}
             </button>
           ))}
-        </div>
+        </DeskTabs>
         <StoreChoice
           stores={data.stores}
           value={storeId}

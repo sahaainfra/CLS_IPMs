@@ -216,6 +216,8 @@ import { LanguagePicker } from "../../platform/LanguagePicker";
 function Profile(props) {
   const { data: d, t, send, scope } = props,
     { who, sections: s, self } = d;
+  const [showIdentity, setShowIdentity] = useState(false);
+  const [editingLayout, setEditingLayout] = useState(false);
   const [order, sort] = useState(d.layout.order),
     [hidden, hide] = useState(d.layout.hidden);
   const shown = [...new Set([...order, ...Object.keys(s)])].filter(
@@ -255,20 +257,24 @@ function Profile(props) {
           </button>
         )}
         {who && (
-          <details>
+          <details onToggle={(e) => setShowIdentity(e.currentTarget.open)}>
             <summary>
               {t("Who I am")} · {who.posts.map((p) => p.project).join(", ")}
             </summary>
-            {who.contact}
-            {who.access?.map((v) => (
-              <div key={v}>{v}</div>
-            ))}
-            {who.posts.map((p) => (
-              <div className="entry" key={p.project}>
-                {p.project} · {p.staff?.code} · {p.staff?.joined_on} ·{" "}
-                {p.manager} · {p.sites.join(", ")}
-              </div>
-            ))}
+            {showIdentity && (
+              <>
+                {who.contact}
+                {who.access?.map((v) => (
+                  <div key={v}>{v}</div>
+                ))}
+                {who.posts.map((p) => (
+                  <div className="entry" key={p.project}>
+                    {p.project} · {p.staff?.code} · {p.staff?.joined_on} ·{" "}
+                    {p.manager} · {p.sites.join(", ")}
+                  </div>
+                ))}
+              </>
+            )}
           </details>
         )}
         {s.agentic && (
@@ -329,48 +335,52 @@ function Profile(props) {
         {self && <MySignature language={props.actor.language} />}
       </div>
       {self && (
-        <details className="panel">
+        <details className="panel" onToggle={(e) => setEditingLayout(e.currentTarget.open)}>
           <summary>{t("Save layout")}</summary>
-          {shown.map((k, i) => (
-            <div key={k} className="band">
-              <span>{t(names[k] || k)}</span>
+          {editingLayout && (
+            <>
+              {shown.map((k, i) => (
+                <div key={k} className="band">
+                  <span>{t(names[k] || k)}</span>
+                  <button
+                    disabled={!i}
+                    onClick={() => {
+                      const next = shown.slice();
+                      next.splice(i, 1);
+                      next.splice(i - 1, 0, k);
+                      sort(next);
+                    }}
+                  >
+                    {t("Up")}
+                  </button>
+                  <button
+                    aria-pressed={hidden.includes(k)}
+                    onClick={() =>
+                      hide(
+                        hidden.includes(k)
+                          ? hidden.filter((r) => r !== k)
+                          : [...hidden, k],
+                      )
+                    }
+                  >
+                    {t(hidden.includes(k) ? "Show" : "Hide")}
+                  </button>
+                </div>
+              ))}
               <button
-                disabled={!i}
-                onClick={() => {
-                  const next = shown.slice();
-                  next.splice(i, 1);
-                  next.splice(i - 1, 0, k);
-                  sort(next);
-                }}
-              >
-                {t("Up")}
-              </button>
-              <button
-                aria-pressed={hidden.includes(k)}
+                className="primary"
                 onClick={() =>
-                  hide(
-                    hidden.includes(k)
-                      ? hidden.filter((r) => r !== k)
-                      : [...hidden, k],
+                  send(
+                    "ui/me/profile/layout",
+                    { order, hidden, version: d.layout.version },
+                    "PUT",
                   )
                 }
               >
-                {t(hidden.includes(k) ? "Show" : "Hide")}
+                {t("Save layout")}
               </button>
-            </div>
-          ))}
-          <button
-            className="primary"
-            onClick={() =>
-              send(
-                "ui/me/profile/layout",
-                { order, hidden, version: d.layout.version },
-                "PUT",
-              )
-            }
-          >
-            {t("Save layout")}
-          </button>
+            </>
+          )}
         </details>
       )}
     </>
@@ -563,6 +573,7 @@ function Close({ data: d, t, send, route, scope }) {
                 <div className="tiles">
                   {items.map((r) => (
                     <button
+                      className="workRow"
                       key={r.id}
                       aria-pressed={r.id === current?.id}
                       onClick={() => {
@@ -576,7 +587,7 @@ function Close({ data: d, t, send, route, scope }) {
                       }}
                     >
                       <strong>{t(r.department)}</strong>
-                      {t(r.title)}
+                      <span className="closeSubject">{t(r.title)}</span>
                       <b className={r.daysLate ? "warn" : "tag"}>
                         {t(r.state)}{" "}
                         {r.daysLate > 0 &&

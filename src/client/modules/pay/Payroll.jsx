@@ -1,4 +1,5 @@
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { say } from "../../../shared/words/say.js";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { parts } from "./index.js";
 import { useEffect, useState, useRef } from "react";
 import { Download, ChevronRight } from "lucide-react";
@@ -29,7 +30,8 @@ const lakh = (n) =>
   "₹" +
   (n / 10000000).toLocaleString("en-IN", { maximumFractionDigits: 2 }) +
   "L";
-function Summary({ data, t }) {
+function Summary({ data, t, language }) {
+  const phone = usePhone();
   const [split, showSplit] = useState("");
   const max = Math.max(1, ...data.trend.flatMap((m) => [m.staff, m.wages]));
   const largest = Math.max(1, ...data.split.map((p) => p.range));
@@ -44,10 +46,13 @@ function Summary({ data, t }) {
         ].map(([key, label]) => (
           <button
             key={key}
+            aria-label={t(label) + " " + format(data.summary[key])}
             aria-expanded={split === key}
             onClick={() => showSplit(split === key ? "" : key)}
           >
-            <span>{t(label)}</span>
+            <span title={t(label)}>
+              {phone ? say(language, label, {}, {short:true}) : t(label)}
+            </span>
             <strong title={format(data.summary[key])}>
               {lakh(data.summary[key])}
             </strong>
@@ -524,7 +529,7 @@ function Workspace({ meta, t, actor, project, reports, reload }) {
         </div>
       ) : (
         <>
-          {!registerOnly && <Summary data={data.home} t={t} />}
+          {!registerOnly && <Summary data={data.home} language={actor.language} t={t} />}
           {!reports && (
             <nav className="panel payLinks">
               {parts

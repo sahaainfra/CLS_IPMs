@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import {
   comparisonsPath,
@@ -51,7 +52,7 @@ function List({ route, go, scope, t }) {
         parent={t("Procurement")}
         back={() => go("/proc", "All", "", scope)}
       />
-      <div className="chips">
+      <DeskTabs>
         {data.workEnabled && (
           <button onClick={() => go("/ctr/work-rfqs", "All", "", scope, { q: "comparisons" })}>
             {t("Work")}
@@ -70,7 +71,7 @@ function List({ route, go, scope, t }) {
               : data.rows.length}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       {rows.length ? (
         <TreeTable
           columns={[

@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {useWords} from "../../platform/LanguagePicker.jsx";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -44,7 +45,7 @@ export function Ledger({ ctx, checks }) {
     <>
       <div className="budHead">
         <h2>{word("Availability")}</h2>
-        <div className="chips">
+        <DeskTabs>
           {Object.entries({
             wbs: "By WBS",
             cost_code: "Cost code",
@@ -55,7 +56,7 @@ export function Ledger({ ctx, checks }) {
               {label}
             </button>
           ))}
-        </div>
+        </DeskTabs>
       </div>
       <div className="budLedgerTable">
         <Table

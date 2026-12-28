@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { documentPage } from "../../../shared/projectPages";
 import { stateLabel } from "./labels";
@@ -70,7 +71,7 @@ export function Coordination({ p, data, t, go, route, scope }) {
           />
         }
         tabs={
-          <div className="chips">
+          <DeskTabs>
             {filters.map((k) => (
               <button
                 key={k}
@@ -80,7 +81,7 @@ export function Coordination({ p, data, t, go, route, scope }) {
                 {t(k)}
               </button>
             ))}
-          </div>
+          </DeskTabs>
         }
       />
       {!rows.length ? (

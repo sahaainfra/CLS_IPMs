@@ -1,3 +1,6 @@
+import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { CalendarDays as SectionCalendarDays } from "lucide-react";
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { usePlanText } from "./text";
 import { useState, useRef, useEffect } from "react";
 import { RevisionBanner } from "../../platform/revision/RevisionBanner";
@@ -169,7 +172,7 @@ function Edit({ g, actor, t, run, busy, message, close, notice }) {
         onChange={() => preview(null)}
       >
         <b>{t("Revision kind")}</b>
-        <div className="chips">
+        <DeskTabs>
           {options.map(([key, label]) => (
             <button
               type="button"
@@ -183,7 +186,7 @@ function Edit({ g, actor, t, run, busy, message, close, notice }) {
               {t(label)}
             </button>
           ))}
-        </div>
+        </DeskTabs>
         <label>
           {t("Reason")} *
           <textarea
@@ -221,8 +224,7 @@ function Edit({ g, actor, t, run, busy, message, close, notice }) {
             defaultValue={existing?.finish_date || g.completion}
           />
         </label>
-        <details>
-          <summary>{t("Milestone dates")}</summary>
+        <DeskSection title={t("Milestone dates")} icon={SectionCalendarDays} initial={false}>
           {g.milestones
             .filter((m) => !m.completion)
             .map((m) => (
@@ -236,7 +238,7 @@ function Edit({ g, actor, t, run, busy, message, close, notice }) {
                 />
               </label>
             ))}
-        </details>
+        </DeskSection>
         {actor.permissions.includes("core.file.attach") && (
           <div className="proofTools">
             <PhotoField
@@ -540,7 +542,7 @@ export function Baselines(props) {
       </RevisionBanner>
       {note && <div role="status">{t(note)}</div>}
       {sheet && <Edit {...props} close={() => show(false)} notice={notice} />}
-      <div className="chips">
+      <DeskTabs>
         <button aria-pressed={!comparison} onClick={() => pick(null)}>
           {t("Revision history")}
         </button>
@@ -549,7 +551,7 @@ export function Baselines(props) {
             {t("Compare revisions")}
           </button>
         )}
-      </div>
+      </DeskTabs>
       {comparison ? (
         <Compare {...{ g, t }} key={comparison.join()} initial={comparison} />
       ) : (

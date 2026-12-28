@@ -1,3 +1,4 @@
+import { PageHeader } from "./PageHeader";
 import { useState } from "react";
 import { uploadFile, request, useFiles } from "../files/upload";
 import { PhotoField } from "../forms/capture";
@@ -74,7 +75,7 @@ export function CaptureRecord({
   const record = records.find((r) => r.entityId === selected);
   return (
     <section className="proofs panel padBox">
-      <h1>{t(target.labelKey)}</h1>
+      <PageHeader title={t(target.labelKey)} />
       <p className="muted">{t(target.hintKey)}</p>
       <RecordChoice
         {...{ records, t }}

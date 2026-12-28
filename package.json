@@ -12,6 +12,7 @@
     "typecheck": "tsc --allowJs --checkJs --jsx react-jsx --noEmit --skipLibCheck --moduleResolution bundler --module esnext --target es2022 src/main.jsx",
     "test": "playwright test",
     "erp:route-check": "playwright test -g routes",
+    "erp:design-check": "node scripts/design-check.mjs",
     "erp:tokens": "node tokens.js",
     "erp:words-check": "node scripts/words-check.mjs",
     "erp:words-fit": "node scripts/words-fit.mjs",

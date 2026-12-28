@@ -119,9 +119,9 @@ export default function Rates({ actor, scope, route, go, hasPath }) {
           <table data-no-cards="" aria-label={t("Rates for analysis")}>
             <thead>
               <tr>
-                <th>{t("Items")}</th>
-                <th>{t("Project")}</th>
-                <th>{t("Rates")}</th>
+                <th scope="col" aria-label={t("Items")}><span>{t("Items")}</span></th>
+                <th scope="col" aria-label={t("Project")}><span>{t("Project")}</span></th>
+                <th scope="col" aria-label={t("Rates")}><span>{t("Rates")}</span></th>
               </tr>
             </thead>
             <tbody>

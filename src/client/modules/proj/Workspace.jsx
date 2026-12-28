@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { WbsTree } from "./Wbs";
 import Wizard from "./Wizard";
 import Summary from "./Summary";
@@ -343,12 +344,17 @@ function Document({ row: r, t, go, hasPath, edit, refresh }) {
           <h3>{t("Action Item Tracker")}</h3>
           {r.items.map((item) => (
             <button
+              className="workRow"
               key={item.id}
               onClick={() =>
                 go("/proj/action-tracker", "All", item.id, r.projectId)
               }
             >
-              {item.reference} · {item.title} · {item.due}
+              <span>
+                <b>{item.title}</b>
+                <span className="muted">{item.reference}</span>
+              </span>
+              <span><time dateTime={item.due}>{item.due}</time></span>
             </button>
           ))}
           {!r.items.length && <p>{t("No matching records")}</p>}
@@ -684,7 +690,7 @@ function Screen(props) {
       ) : (
         <>
           {filter && (
-            <div className="chips">
+            <DeskTabs>
               {["", "month", "late"].map((f) => (
                 <button
                   key={f}
@@ -700,7 +706,7 @@ function Screen(props) {
                   )}
                 </button>
               ))}
-            </div>
+            </DeskTabs>
           )}
           {data.projects.map((project) => {
             const local = rows.filter(

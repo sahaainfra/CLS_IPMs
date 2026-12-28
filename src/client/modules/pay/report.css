@@ -65,6 +65,15 @@
 .payPage button {
   justify-content: center;
 }
+.frame .payPage .payEntry .downloads {
+  flex-wrap: wrap;
+  overflow: visible;
+  justify-content: flex-end;
+}
+.frame .payPage .payEntry .downloads button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .payPage .downloads {
   margin: 0;
   gap: 4px;
@@ -166,7 +175,7 @@
   table-layout: auto;
   text-align: right;
   font-size: var(--detail-size);
-  margin-block: 8px;
+  margin-block: 4px 8px;
 }
 .payGrid th:first-child {
   text-align: left;
@@ -250,6 +259,9 @@
 @media (max-width: 600px) {
   .payFilters :is(select, input) {
     padding-inline: 3px;
+  }
+  .payPage .payEntry[data-report] > button:first-child {
+    flex-basis: 100%;
   }
   .payEntry .downloads svg {
     display: none;
@@ -399,6 +411,9 @@
   font-size: var(--detail-size);
   text-align: end;
 }
+.payGrid .payCards details:not([open]) > div {
+  display: none;
+}
 .payGrid .payCards details > div {
   padding: var(--section-gap);
 }
@@ -439,4 +454,25 @@
 
 .frame .payPage {
   row-gap: calc(var(--section-gap) / 2);
+}
+
+@media (max-width: 767px) {
+  .frame .payPage:has(> .payReportFields),
+  .frame .payPage[data-ready] {
+    row-gap: 1px;
+  }
+  .payPage .payGrid > .payLine > small {
+    line-height: 1.3;
+  }
+}
+
+@media (max-width: 479px) {
+  .frame .payGrid > .payLine > .downloads:has(> select:only-child) {
+    flex: 0 1 45%;
+    min-width: 0;
+  }
+  .frame .payGrid > .payLine > .downloads > select:only-child {
+    width: 100%;
+    min-width: 0;
+  }
 }

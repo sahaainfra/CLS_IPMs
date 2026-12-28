@@ -221,7 +221,7 @@
   .frame .content .scrPage .scrRow,
   .scrPage .scrHead {
     display: grid;
-    grid-template-columns: 1fr 1.6fr 1.15fr 1fr 0.65fr 0.55fr 0.8fr 0.6fr 0.9fr 1.1fr;
+    grid-template-columns: 1fr 1.6fr minmax(6.5rem, 1.15fr) minmax(7rem, 1fr) 0.65fr 0.55fr 0.8fr 0.6fr 0.9fr 1.1fr;
     gap: var(--section-gap);
     padding: var(--section-gap) 0;
   }
@@ -298,5 +298,13 @@
   }
   .scrRecordLinks button + button {
     width: 7rem;
+  }
+}
+
+@media (max-width: 479px) {
+  .scrRegister .scrRecordLinks {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: end;
+    row-gap: 0;
   }
 }

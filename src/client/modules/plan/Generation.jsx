@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { usePlanText } from "./text";
 import { useState } from "react";
 import { StepBar } from "../../platform/workdesk/StepBar";
@@ -164,7 +165,7 @@ export function Generation({ g, run, busy, go, t }) {
                   <b>
                     {n.code} · {n.code ? n.name : t(n.name)}
                   </b>
-                  <div className="chips">
+                  <DeskTabs>
                     {n.locations.map((l) => (
                       <button
                         type="button"
@@ -178,7 +179,7 @@ export function Generation({ g, run, busy, go, t }) {
                         {l.name}
                       </button>
                     ))}
-                  </div>
+                  </DeskTabs>
                   {locations[n.code]?.length === 0 && (
                     <span role="alert">
                       {t("Choose at least one location")}

@@ -1,3 +1,4 @@
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useState } from "react";
 import { cash } from "../../../shared/rupees";
 import { orderPath } from "../../../shared/workOrders";
@@ -40,13 +41,13 @@ export function OrderList({ data, go, t, procurement = false }) {
   return (
     <>
       {!procurement && (
-        <div className="woTabs">
+        <DeskTabs className="woTabs">
           {Object.keys(groups).map((k) => (
             <button key={k} aria-pressed={tab === k} onClick={() => choose(k)}>
               {t(k)} {list(k).length}
             </button>
           ))}
-        </div>
+        </DeskTabs>
       )}
       <section className="panel woRegister">
         {rows.map((r) => (
