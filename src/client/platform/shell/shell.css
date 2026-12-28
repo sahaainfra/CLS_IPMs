@@ -921,6 +921,10 @@ body:has(dialog[open]) {
     button {
     margin-block: 0;
   }
+  /* Fractional note heights can move the last touch pixel into the next row. */
+  .frame .rail .groupNote {
+    line-height: round(up, 1.35em, 1px);
+  }
   /* Reserve the touch edges outside Search before the scrollable links begin. */
   .frame .rail button.find {
     margin-block: max(0px, calc((var(--touch) - var(--control)) / 2));
