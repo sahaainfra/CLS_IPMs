@@ -12,13 +12,14 @@ const users = [
   "rajesh.b", "lakshmi.k", "swathi.g", "suresh.k", "gopal.r", "naveen.k",
   "kiran.j", "ravi.s", "ganesh.p", "ravi.t", "srinu.m", "ramesh.p", "mounika.s",
 ];
-const parts = 8;
+const parts = 24;
 const heights = { 360: 740, 390: 844, 768: 1024, 1280: 800 };
 const out = process.env.DESIGN_OUT;
 const only = process.env.DESIGN_PATHS;
 const messages = [];
 
 test.describe("Design D audit", () => {
+  test.describe.configure({ mode: "parallel" });
   usePersonalServer(undefined, Date.now, (m) => messages.push(m));
   for (let part = 0; part < parts; part++)
     test(`every path matches the approved screen, part ${part + 1} of ${parts}`, async ({ page }, info) => {

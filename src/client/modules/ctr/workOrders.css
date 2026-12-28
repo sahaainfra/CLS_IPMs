@@ -183,10 +183,6 @@
 .woPage .woFacts dd {
   overflow-wrap: normal;
 }
-.woPage .pageHeader > .status {
-  flex: none;
-  overflow-wrap: normal;
-}
 .frame .content .woRow > span small {
   text-align: left;
 }

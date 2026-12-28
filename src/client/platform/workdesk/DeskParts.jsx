@@ -116,7 +116,7 @@ export function ModuleGlyph() {
   const Icon = moduleGlyph(
     typeof location === "undefined" ? "" : location.hash,
   );
-  return <Icon size={21} aria-hidden="true" />;
+  return <Icon size={20} aria-hidden="true" />;
 }
 
 export function RecordLink({ children, onOpen, icon: Icon = Building2 }) {

@@ -40,7 +40,17 @@ export async function dense(page, kind, layout) {
           "button, .status, .chips > *, [role=tab], h1, h2, .pageTitle, .plantOps:has(.plantBoard) > .downloads, .payGrid .downloads, .mdmReports .registerRow .downloads, .rmcEntry .phoneAction, .rmcEntry .phoneAction .chips",
         ),
       ]
-        .filter((e) => shown(e) && e.scrollWidth > e.clientWidth)
+        .filter(
+          (e) =>
+            shown(e) &&
+            e.scrollWidth > e.clientWidth &&
+            // The one-line page title may end in an ellipsis, with its whole
+            // words in the tooltip.
+            !(
+              e.matches(".deskHeader h1") &&
+              e.closest("[title]")?.title === e.textContent
+            ),
+        )
         .map((e) => [
           e.tagName,
           e.innerText.slice(0, 55),

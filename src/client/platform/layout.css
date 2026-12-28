@@ -9,14 +9,14 @@
   --title-size: 17px;
   --section-size: 14px;
   --body-size: 13px;
-  --detail-size: 11.5px;
+  --detail-size: 12px;
   --input-size: 16px;
   --figure-height: 46px;
   --figure-count: 3;
   --list-height: 56px;
   --section-gap: 6px;
   --panel-inset: 8px;
-  --page-inset: 8px;
+  --page-inset: 12px;
   --corner: 8px;
   --rail-width: 224px;
   --nav-height: 44px;
@@ -26,7 +26,7 @@
   --control: 44px;
   --small-control: 40px;
   --main-action: 48px;
-  --top-height: 52px;
+  --top-height: 48px;
   --header-height: 48px;
   --title-size: 19px;
   --section-size: 16px;
@@ -37,7 +37,7 @@
   --list-height: 72px;
   --section-gap: 8px;
   --panel-inset: 10px;
-  --page-inset: 10px;
+  --page-inset: 12px;
   --corner: 10px;
   --rail-width: 248px;
   --nav-height: 52px;
@@ -48,7 +48,6 @@
     --main-action: var(--control);
     --small-control: 28px;
     --touch: 0px;
-    --top-height: 44px;
     --title-size: 18px;
     --input-size: var(--body-size);
     --detail-size: 12px;
@@ -56,7 +55,6 @@
     --list-height: 36px;
     --section-gap: 8px;
     --panel-inset: 10px;
-    --page-inset: 14px;
     --nav-height: 32px;
   }
   :root[data-layout="comfortable"],
@@ -70,8 +68,14 @@
     --list-height: 44px;
     --section-gap: 10px;
     --panel-inset: 14px;
-    --page-inset: 16px;
     --nav-height: 38px;
+  }
+}
+@media (min-width: 700px) {
+  :root,
+  :root[data-layout="comfortable"],
+  .frame.comfortable {
+    --page-inset: 18px;
   }
 }
 .productName {
@@ -82,32 +86,37 @@
   white-space: nowrap;
 }
 
-/* Title bands reserve the touch target independently of the painted square. */
+/* Design D, exact measures of the approved screen (docs/erp/design-d).
+   They hold for both layouts, every page and every pop-up. */
 :root {
-  --desk-height: 53px;
-  --desk-type: 23px;
-  --desk-icon-size: 36px;
-  --desk-art: 29px;
-  --desk-inset: 3px;
+  --desk-height: 50px;
+  --desk-type: 21px;
+  --desk-icon-size: 30px;
+  --desk-art: 19px;
   --desk-gap: 9px;
+  --section-bar: 40px;
+  --card-corner: 13px;
+  --card-gap: 10px;
 }
-@media (max-width: 379px) {
+@media (max-width: 375px) {
   :root {
-    --desk-height: 48px;
-    --desk-type: 21px;
-    --desk-icon-size: 34px;
-    --desk-art: 26px;
-    --desk-inset: 2px;
-    --desk-gap: 7px;
+    --desk-type: 20px;
+    --desk-icon-size: 28px;
+    --desk-art: 18px;
   }
 }
 @media (min-width: 700px) {
   :root {
+    --desk-height: 56px;
+    --desk-type: 23px;
+    --desk-icon-size: 32px;
+    --desk-art: 20px;
+    --card-gap: 14px;
+  }
+}
+@media (min-width: 1080px) {
+  :root {
     --desk-height: 62px;
-    --desk-type: 25px;
-    --desk-icon-size: 38px;
-    --desk-inset: 5px;
-    --desk-gap: 11px;
   }
 }
 
@@ -124,9 +133,8 @@
 }
 #root > main .deskHeader h1 {
   margin:0;
-  padding-block:6px;
   font-size:var(--desk-type);
-  line-height:1.3;
+  line-height:1.2;
   letter-spacing:-.03em;
   font-weight:720;
   color:var(--brand-desk-heading);

@@ -56,34 +56,6 @@
   font-size: var(--detail-size);
   white-space: nowrap;
 }
-.budDesk .pageHeader:not(:has(.singleProject, .pageTitle select)) .pageTitle {
-  flex: none;
-}
-/* On a phone the status of a record sits under its number. */
-@media (max-width: 767px) {
-  .frame .budDesk .pageHeader:has(> .status) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    row-gap: 0;
-  }
-  .budDesk .pageHeader:has(> .status) > * {
-    grid-row: 1/3;
-  }
-  .budDesk .pageHeader:has(> .status) > .pageTitle {
-    grid-area: 1/2;
-  }
-  .budDesk .pageHeader:has(> .status) > .status {
-    grid-area: 2/2;
-    justify-self: start;
-  }
-  .frame.frame .budDesk .pageHeader > select.singleProject {
-    width: 5.2rem;
-    max-width: none;
-  }
-}
-.budDesk .pageHeader .status {
-  flex: 0 1 auto;
-}
 .frame .budPage .kitToolbar > :is(label, select):first-child {
   flex: 1 1 10rem;
   max-width: 22rem;

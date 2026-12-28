@@ -141,12 +141,21 @@ export async function noCutText(page) {
         new Set(rects.map((r) => Math.round(r.top))).size > 1
       )
         fail("two lines");
-      let parent = el;
+      // A long page title ends in an ellipsis on its one line. The whole words
+      // stay in the tooltip of the heading.
+      const heading = el.closest(".deskHeader h1");
+      const ellipsis =
+        heading &&
+        getComputedStyle(heading).textOverflow === "ellipsis" &&
+        heading.closest("[title]")?.getAttribute("title") ===
+          heading.textContent;
+      let parent = ellipsis ? heading.parentElement : el;
       while (parent && parent !== document.body) {
         const css = getComputedStyle(parent),
           box = parent.getBoundingClientRect();
         if (
           ["hidden", "clip"].includes(css.overflowX) &&
+          !ellipsis &&
           rects.some((r) => r.left < box.left - 1 || r.right > box.right + 1)
         )
           fail("cut horizontally");

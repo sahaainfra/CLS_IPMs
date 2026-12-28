@@ -106,10 +106,6 @@
 .finMaster .treeTable.asTable {
   isolation: isolate;
 }
-.finMaster .pageHeader .status {
-  flex: none;
-  white-space: nowrap;
-}
 .finMaster .treeTable.asTable table {
   min-width: 1000px;
 }
@@ -254,10 +250,6 @@
   text-align: left;
   vertical-align: top;
   word-break: normal;
-}
-/* A title on two lines keeps clear of the touch area of the search below. */
-.finMaster .pageHeader {
-  padding-bottom: 4px;
 }
 .finDims {
   display: inline-flex;
