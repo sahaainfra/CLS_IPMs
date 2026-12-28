@@ -89,11 +89,12 @@ test.describe("Design D audit", () => {
                 JSON.stringify(line) + "\n",
               );
           }
-          if (out)
-            await page.screenshot({
-              path: `${out}/shots/${name}.png`,
-              animations: "disabled",
-            });
+          if (out && process.env.DESIGN_SHOTS && width !== 390) {
+            const { default: sharp } = await import("sharp");
+            await sharp(await page.screenshot({ animations: "disabled" }))
+              .webp({ quality: 55 })
+              .toFile(`${out}/shots/${name}.webp`);
+          }
         }
       };
       for (const user of users) {

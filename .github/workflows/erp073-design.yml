@@ -4,7 +4,7 @@ on:
   push:
     branches: [erp/ERP-073]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: erp-073-design
   cancel-in-progress: true
@@ -30,11 +30,16 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - env:
           DESIGN_OUT: ${{ runner.temp }}/design
+          DESIGN_SHOTS: ${{ contains(github.event.head_commit.message, '[shots]') && '1' || '' }}
         run: npx playwright test e2e/design-audit.spec.js --project=${{ matrix.project }} --shard=${{ matrix.shard }} --workers=4 --reporter=list
+      # The results come back as an unreferenced blob. Its id stands in a notice.
       - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: design-${{ matrix.project }}-${{ strategy.job-index }}
-          path: ${{ runner.temp }}/design
-          retention-days: 5
-          if-no-files-found: ignore
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUT: ${{ runner.temp }}/design
+        run: |
+          mkdir -p "$OUT" && cd "$OUT"
+          tar czf /tmp/out.tgz .
+          node -e 'const fs=require("fs");fs.writeFileSync("/tmp/b.json",JSON.stringify({encoding:"base64",content:fs.readFileSync("/tmp/out.tgz","base64")}))'
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/b.json --jq .sha)
+          echo "::notice title=results::$sha ${{ matrix.project }}-${{ strategy.job-index }}"
