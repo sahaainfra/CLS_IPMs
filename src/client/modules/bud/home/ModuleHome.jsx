@@ -198,8 +198,8 @@ export function ModuleHome({ config, actor, scope, go, route }) {
                 >
                   {s.project} ·{" "}
                   {s.revision
-                    ? "Continue Rev " + s.revision.revision
-                    : "Revise budget"}
+                    ? word("Continue {revision}", { revision: "Rev " + s.revision.revision })
+                    : word("Revise budget")}
                 </button>
               ),
           )}

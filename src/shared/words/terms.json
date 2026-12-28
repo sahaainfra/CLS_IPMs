@@ -19047,5 +19047,37 @@
   "seen_te": [],
   "seen_hi": [],
   "review": "not_reviewed"
+ },
+ {
+  "no": 1126,
+  "id": "bud.continue_revision",
+  "en": "Continue {revision}",
+  "context": "Budget revision action",
+  "group": "Budget",
+  "te": "{revision} కొనసాగించండి",
+  "hi": "{revision} जारी रखें",
+  "te_short": "",
+  "hi_short": "",
+  "kind": "term",
+  "ask": "",
+  "seen_te": [],
+  "seen_hi": [],
+  "review": "not_reviewed"
+ },
+ {
+  "no": 1127,
+  "id": "bud.finish_change",
+  "en": "Finish {change} first",
+  "context": "Budget revision action",
+  "group": "Budget",
+  "te": "ముందు {change} పూర్తి చేయండి",
+  "hi": "पहले {change} पूरा करें",
+  "te_short": "",
+  "hi_short": "",
+  "kind": "term",
+  "ask": "",
+  "seen_te": [],
+  "seen_hi": [],
+  "review": "not_reviewed"
  }
 ]

@@ -54,8 +54,8 @@ export function Revision({ d, ctx }) {
       </section>
     ) : null;
   if (open)
-    return <button onClick={() => ctx.open(open)}>{revisionAction(d)}</button>;
-  if (!d.actions?.amend) return <button disabled>{revisionAction(d)}</button>;
+    return <button onClick={() => ctx.open(open)}>{revisionAction(d, word)}</button>;
+  if (!d.actions?.amend) return <button disabled>{revisionAction(d, word)}</button>;
 
   return (
     d.state === "APPROVED" &&

@@ -1,4 +1,6 @@
 {
+  "Continue {revision}": {"en": "Continue {revision}", "term": "bud.continue_revision", "state": "new"},
+  "Finish {change} first": {"en": "Finish {change} first", "term": "bud.finish_change", "state": "new"},
   "Client pays 30 days later": {"en": "Client pays 30 days later", "term": "bud.client_pays_30_days_later", "state": "new"},
   "Work spread over 2 more months": {"en": "Work spread over 2 more months", "term": "bud.work_spread_over_2_more_months", "state": "new"},
   "No advance": {"en": "No advance", "term": "bud.no_advance", "state": "new"},

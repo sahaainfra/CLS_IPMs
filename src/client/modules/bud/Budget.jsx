@@ -495,7 +495,7 @@ export default function Budget({ scope, route, actor, go, choose, hasPath }) {
             </>
           )}
           <StepBar
-            steps={["Prepare", "Check", "Approve", "Locked"]}
+            steps={["Prepare", "Check", "Approve", "Locked"].map((step) => word(step))}
             current={
               d.state === "APPROVED" ? 3 : d.state === "SUBMITTED" ? 2 : 0
             }

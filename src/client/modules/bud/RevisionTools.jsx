@@ -29,7 +29,11 @@ export function RevisionTools({ d, ctx, canEdit }) {
       .sort((a, b) => Math.abs(b.difference) - Math.abs(a.difference));
   return (
     <>
-      <RevisionBanner live={live} open={open}>
+      <RevisionBanner
+        live={live}
+        open={open && { ...open, label: word(open.label) }}
+        t={word}
+      >
         <Revision {...{ d, ctx }} />
       </RevisionBanner>
       {parent && (

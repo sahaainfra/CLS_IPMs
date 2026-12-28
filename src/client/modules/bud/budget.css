@@ -48,7 +48,7 @@
 }
 .frame .budPage .steps {
   margin: 0;
-  scrollbar-width: none;
+  flex-wrap: wrap;
 }
 .frame .budPage .steps li {
   flex: none;
