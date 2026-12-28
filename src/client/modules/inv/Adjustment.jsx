@@ -46,8 +46,9 @@ export default function Adjustment({ actor, route, go, scope, hasPath }) {
   if (!route.id)
     return (
       <Shell
-        {...{ title, back, t }}
-        error={{ message: "Choose an adjustment" }}
+        {...{ title, t }}
+        back={hasPath(countsPath) ? () => go(countsPath, "All", "", scope) : back}
+        selection="Choose an adjustment"
       />
     );
   if (!a) return <Shell {...{ title, back, error, t }} />;

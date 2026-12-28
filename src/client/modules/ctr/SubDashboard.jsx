@@ -59,6 +59,8 @@ export default function SubDashboard({ actor, scope, route, go, hasPath }) {
     String(version),
     true,
   );
+  if (!route.id)
+    return <Shell {...{ title, back, t }} selection="Choose a subcontractor" />;
   if (!data) return <Shell {...{ title, back, error, t }} />;
   return (
     <div className="subPage subOverview stack">
