@@ -1,4 +1,4 @@
-Status: incomplete (the browser tests and the merge are running)
+Status: complete
 
 # ERP-072A · Nine gaps in Stores, Item Master and Subcontracts, before ERP-073
 
@@ -65,6 +65,10 @@ Visual approval: pending with the owner.
 ## Migrations
 
 `20261228170000_inv_store_setup`, `20261228171000_mdm_item_units`, `20261228172000_inv_test_marks`. All three went up, down and up again on a database filled by main's code; schema, foreign keys and audit chain were right each time.
+
+## Pictures
+
+`audit-reports/fresh-ui/ERP-072A/`, each at 360, 390, 768 and 1280 px. The browser tests ran on GitHub with a workflow of this branch that is removed again.
 
 ## Left as they are
 
