@@ -17,6 +17,7 @@ import {
 import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { cardScope } from "../proc/cards.js";
+import { factorOf, fromBaseUp } from "../mdm/units.js";
 import { createIndent, dropDraft } from "../proc/indents.js";
 import { leadDays } from "../proc/plans.js";
 import { atomic, offset, store, today } from "../updates/store.js";
@@ -268,16 +269,19 @@ function askOf(g, facts, r) {
     plan = facts.plans.find((p) => p.item_id === r.itemId),
     wbsCode = workOf(g, item, plan),
     unit = wbsCode && (placeOf(g, item, wbsCode).now?.unit ?? r.unit),
-    milli = r.reorderMilli || r.minimumMilli;
+    milli = r.reorderMilli || r.minimumMilli,
+    factor = unit && unit !== r.unit && factorOf(g.s, item.id, unit);
   return {
     plan,
     wbsCode,
-    milli,
+    // Bought in the unit of the budget. Never less than the store needs.
+    milli: factor ? fromBaseUp(milli, factor) : milli,
+    unit: factor ? unit : r.unit,
     stop: !milli
       ? "Set the reorder level first"
       : !wbsCode
         ? "No work uses this item yet. Ask with a purchase indent"
-        : unit !== r.unit
+        : unit !== r.unit && !factor
           ? `Procurement buys this in ${unit}. Ask with a purchase indent`
           : null,
   };
@@ -519,7 +523,7 @@ export const reorderResolver = (deps) => ({
 // the budget gate and the approvals come when the buyer raises it.
 function suggest(g, facts, r, place, key, source) {
   const { s, deps, actor } = g,
-    { stop, plan, wbsCode, milli } = askOf(g, facts, r);
+    { stop, plan, wbsCode, milli, unit } = askOf(g, facts, r);
   check(!stop, 422, stop);
   const buyer = s.person(
     (s.role("PROCIC", g.projectId) ?? s.role("PROCMGR", g.projectId))?.id,
@@ -546,7 +550,7 @@ function suggest(g, facts, r, place, key, source) {
         .join(" · ")
         .slice(0, 200),
       lines: [
-        { wbsCode, itemCode: r.code, quantityMilli: milli, unit: r.unit },
+        { wbsCode, itemCode: r.code, quantityMilli: milli, unit },
       ],
     },
     key + ":indent",

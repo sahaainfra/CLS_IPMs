@@ -29,6 +29,7 @@ const initial = (projectId) => ({
   stock: true,
   tracking: "None",
   shelfLife: "",
+  scrapItem: "",
   reorderLevel: "",
   reorderQuantity: "",
   reason: "",
@@ -266,7 +267,10 @@ export default function ItemForm({ data, actor, t, go, row }) {
       }
     } catch (e) {
       fail(e);
-      if (e.status === 409 && (e.apiMessage ?? e.message) === "Review possible duplicates") {
+      if (
+        e.status === 409 &&
+        (e.apiMessage ?? e.message) === "Review possible duplicates"
+      ) {
         retry((n) => n + 1);
         navigate(1);
       } else if (e.fields) {
@@ -361,8 +365,17 @@ export default function ItemForm({ data, actor, t, go, row }) {
         else send(false);
       }}
     >
-      <PageHeader title={t("New item")} t={t}
-        primary={<button type="button" onClick={() => go("/admin/items", "All", "", projectId)}>{t("Cancel")}</button>}
+      <PageHeader
+        title={t("New item")}
+        t={t}
+        primary={
+          <button
+            type="button"
+            onClick={() => go("/admin/items", "All", "", projectId)}
+          >
+            {t("Cancel")}
+          </button>
+        }
       />
       <div className="mdmProgress">
         <b>
@@ -604,8 +617,8 @@ export default function ItemForm({ data, actor, t, go, row }) {
                   <input
                     required
                     type="number"
-                    min="0.001"
-                    step="0.001"
+                    min="0.000001"
+                    step="0.000001"
                     value={entry.factor}
                     onChange={(e) => change({ factor: e.target.value })}
                   />
@@ -698,6 +711,7 @@ export default function ItemForm({ data, actor, t, go, row }) {
               true,
             )}
             {field("shelfLife", "Shelf life (days)", null, false, "number")}
+            {field("scrapItem", "Scrap item code")}
             {field("reorderLevel", "Reorder level", null, false, "number")}
             {field(
               "reorderQuantity",

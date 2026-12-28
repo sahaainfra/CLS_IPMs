@@ -8,7 +8,8 @@ import {
 import { longDay, paper } from "../proc/print.js";
 import { files } from "../core/files/service.js";
 import { approvalsOf } from "./protocolPrint.js";
-import { grnScope, itemOf, linesOf, oneGrn } from "./grns.js";
+import { grnScope, itemOf, linesOf, oneGrn, orderSide } from "./grns.js";
+import { quantity } from "./service.js";
 // The small copy of a photo. A paper without its photo still prints.
 function photoBytes(deps, actor, id) {
   try {
@@ -117,16 +118,19 @@ export async function printGrn(deps, actor, id, q) {
       ]),
       photos: photos.length ? photos : [["Photos", "0"]],
       lines: [
+        // Counted in the order's unit. The note says what the store keeps.
         ...rows.map((l, i) => ({
           name: itemOf(s, l.item_id).name,
           detail: d.lines[i].itemCode,
-          unit: l.unit,
+          unit: orderSide(l).unit,
           open: d.lines[i].schedule?.quantityMilli ?? 0,
-          delivered: l.delivered_milli,
-          accepted: l.accepted_milli,
-          short: l.short_milli,
-          rejected: l.rejected_milli,
+          delivered: orderSide(l).delivered,
+          accepted: orderSide(l).accepted,
+          short: orderSide(l).short,
+          rejected: orderSide(l).rejected,
           note: [
+            l.order_unit &&
+              "In stock: " + quantity(l.accepted_milli) + " " + l.unit,
             l.reject_reason,
             l.quality_state !== "NO_TEST" && qualityStates[l.quality_state],
             awaited && receiptKinds.AWAITED,

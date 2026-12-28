@@ -21,6 +21,10 @@ export const storesText = (lang) => {
     if (keys[key] || texts.has(key)) return say(lang, keys[key] ?? key);
     const days = /^(\d+) days?$/.exec(key);
     if (days) return say(lang, "{count} days", { count: days[1] });
+    // The number of a paper and its word, as the month close lists them.
+    const paper = /^([A-Z][A-Z0-9/-]*\d) · ([A-Z][^·]*)$/.exec(key);
+    if (paper && texts.has(paper[2]))
+      return paper[1] + " · " + say(lang, keys[paper[2]] ?? paper[2]);
     const compared =
       /^(.+?) · Quantity not compared: the budget is in (.+)$/.exec(key);
     if (compared)

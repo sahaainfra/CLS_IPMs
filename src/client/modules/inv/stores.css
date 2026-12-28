@@ -974,3 +974,31 @@
     white-space: nowrap;
   }
 }
+.storesCounted {
+  display: block;
+}
+.storesNone > span:last-child {
+  display: block;
+}
+.storesBins h3 {
+  font-size: 1em;
+  margin: 0;
+}
+.storesBins small {
+  display: block;
+}
+.storesAddBin {
+  align-items: end;
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: 1fr 1fr;
+}
+.storesAddBin > button {
+  grid-column: 1 / -1;
+}
+.storesMark {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}

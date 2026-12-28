@@ -68,6 +68,9 @@ const names = {
   stock: "Stock",
   tracking: "Tracking",
   shelfLife: "Shelf life (days)",
+  stockUnit: "Stock unit",
+  otherUnits: "Other units",
+  scrapItem: "Scrap item",
   reorderLevel: "Reorder level",
   reorderQuantity: "Reorder quantity",
   conversions: "Other units",
@@ -102,6 +105,11 @@ function useRead(path, project, query, revision) {
   }, [key, path]);
   return result?.key === key ? result : {};
 }
+// A unit that an item has already can stay, also when the list has it no more.
+const withNow = (list, code) =>
+  !code || list.some((x) => x.code === code)
+    ? list
+    : [{ code, name: "" }, ...list];
 function Editor({ page, data, row, save, cancel, t, language, busy }) {
   const [projectId, set] = useState(row?.projectId || data.projects[0].code);
   const rev = revisionText(language);
@@ -166,6 +174,7 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
             steward: "steward",
             partner: "partner",
             unit: "uom",
+            stockUnit: "uom",
             hsn: "hsn-sac",
             gst: "gst-rates",
             tds: "tds",
@@ -180,7 +189,12 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
                   : k === "category"
                     ? categories.map((code) => ({ code, name: "" }))
                     : source
-                      ? options.filter((x) => x.page === source)
+                      ? withNow(
+                          options.filter((x) => x.page === source),
+                          page.key === "items" && source === "uom"
+                            ? row?.fields[k]
+                            : "",
+                        )
                       : null;
           return (
             <label key={k}>
@@ -203,6 +217,15 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
                     )}
                   </small>
                   <small>{t("Grade||33,43,53|required")}</small>
+                </>
+              ) : k === "otherUnits" ? (
+                <>
+                  <textarea {...props} rows={2} maxLength={200} />
+                  <small>
+                    {t(
+                      "One unit on each line, with how many stock units it holds, like bag = 0.05",
+                    )}
+                  </small>
                 </>
               ) : choices ? (
                 <select {...props} multiple={k === "allowedTypes"}>
@@ -230,15 +253,18 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
                   type={
                     ["due", "effective", "until"].includes(k)
                       ? "date"
-                      : ["rate", "price", "cess"].includes(k)
+                      : ["rate", "price", "cess", "shelfLife"].includes(k)
                         ? "number"
                         : "text"
                   }
-                  min={k === "rate" ? 0 : undefined}
+                  min={["rate", "shelfLife"].includes(k) ? 0 : undefined}
                   max={k === "rate" ? 100 : undefined}
                   step={k === "rate" ? 0.001 : k === "price" ? 0.01 : undefined}
                   maxLength={200}
                 />
+              )}
+              {k === "scrapItem" && (
+                <small>{t("The item code of its cut pieces")}</small>
               )}
             </label>
           );
@@ -310,6 +336,8 @@ function display(k, v, t) {
     return (
       "₹" + Number(v).toLocaleString("en-IN", { minimumFractionDigits: 2 })
     );
+  if (k === "otherUnits") return v.split("\n").join(" · ");
+  if (k === "scrapItem") return v;
   if (typeof v === "boolean") return t(v ? "Yes" : "No");
   return v ? t(v) : t("Missing");
 }

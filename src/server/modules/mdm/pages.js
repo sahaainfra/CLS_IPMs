@@ -32,6 +32,9 @@ import {
   validateCatalog,
   approveCatalog,
 } from "./catalog.js";
+import { markOnApproval } from "./testMarks.js";
+import { unitsOf } from "./units.js";
+import { factFields, factsOf, readFacts, writeFacts } from "./itemFacts.js";
 import {
   approveRequest,
   describeItem,
@@ -199,6 +202,7 @@ export function readPage(
           unit: profile?.unit,
           hsn: item.hsn,
           gst: item.gst_code,
+          ...factsOf(s, id),
         },
       };
     }
@@ -294,7 +298,40 @@ export function readPage(
   };
 }
 
-function validate(s, key, p, fields, day) {
+// An approved unit of the project, or one that the item has already.
+const unitOk = (s, p, itemId) => (code) =>
+  unitsNow(s, itemId).includes(code) ||
+  !!s.one(
+    "SELECT 1 FROM mdm_changes WHERE company_id=? AND project_id=? AND page='uom' AND code=? AND state='APPROVED' AND deleted_at IS NULL",
+    s.c,
+    p,
+    code,
+  );
+function unitsNow(s, itemId) {
+  const profile = itemId && s.find("mdm_item_profiles", itemId);
+  return profile
+    ? [
+        profile.unit,
+        profile.stock_unit,
+        ...unitsOf(s, itemId).map((u) => u.unit),
+      ]
+    : [];
+}
+// A change that does not name a Stores fact leaves it as it is.
+const withFacts = (s, old, fields) => {
+  const now = !old
+    ? {}
+    : old.page
+      ? JSON.parse(old.details)
+      : factsOf(s, old.id);
+  return {
+    ...Object.fromEntries(
+      factFields.filter((k) => now[k] !== undefined).map((k) => [k, now[k]]),
+    ),
+    ...fields,
+  };
+};
+function validate(s, key, p, fields, day, itemId = "") {
   check(fields && typeof fields === "object", 422, "Enter the record details");
   const f = {};
   for (const k of pageFor(key).fields) {
@@ -347,12 +384,13 @@ function validate(s, key, p, fields, day) {
     check(master("gst-rates", f.gst), 422, "Choose an approved GST code");
   if (key === "items") {
     check(
-      categories.includes(f.category) && master("uom", f.unit),
+      categories.includes(f.category) && unitOk(s, p, itemId)(f.unit),
       422,
       "Choose a category and an approved unit",
     );
     if (f.hsn)
       check(master("hsn-sac", f.hsn), 422, "Choose an approved HSN/SAC code");
+    readFacts(s, p, f, unitOk(s, p, itemId), itemId);
   }
   validateCatalog(s, key, p, f, master);
   return f;
@@ -424,7 +462,14 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
       403,
       "Cannot submit",
     );
-    validate(s, key, p, JSON.parse(old.details), today(deps));
+    validate(
+      s,
+      key,
+      p,
+      JSON.parse(old.details),
+      today(deps),
+      key === "items" ? old.source_id : "",
+    );
     ensureUnique(s, old);
     if (versioned(key)) return submitVersion(deps, a, old);
     return workflow(deps).submit(
@@ -439,7 +484,19 @@ export function writePage(deps, a, key, body, action, id = randomUUID()) {
       old.id,
     );
   }
-  const f = validate(s, key, p, body.fields, today(deps));
+  check(
+    body.fields && typeof body.fields === "object",
+    422,
+    "Enter the record details",
+  );
+  const f = validate(
+    s,
+    key,
+    p,
+    key === "items" ? withFacts(s, old, body.fields) : body.fields,
+    today(deps),
+    key === "items" && old ? (old.page ? old.source_id : old.id) : "",
+  );
   const revise =
     old &&
     ((!old.page && old.in_use) ||
@@ -581,7 +638,7 @@ const proposer = (a, r) =>
   r.page === "rates" &&
   r.created_by === a.userId &&
   can(a, ratesView, { projectId: r.project_id });
-function publish(s, r, f) {
+function publish(deps, s, r, f) {
   const table = tableFor(r.page);
   const p = r.project_id;
   if (r.page === "duplicates") {
@@ -622,7 +679,20 @@ function publish(s, r, f) {
       s.find("mdm_item_profiles", item),
       item,
     );
+    // A change that was sent before these fields came leaves them as they are.
+    if (factFields.every((k) => f[k] !== undefined))
+      writeFacts(
+        deps,
+        s,
+        item,
+        readFacts(s, p, f, unitOk(s, p, old && item), old ? item : ""),
+      );
   } else if (old) s.save(table, { state: "SUPERSEDED" }, old);
+  if (r.page === "categories") {
+    const now = s.find(table, r.id),
+      needs_test = markOnApproval(r.code, old);
+    if (now.needs_test !== needs_test) s.save(table, { needs_test }, now);
+  }
 }
 export function changeResolver(deps) {
   return {
@@ -668,14 +738,22 @@ export function changeResolver(deps) {
         if (spec) {
           fillGst(s, p, f, today(deps));
           validateRequest(s, p, f);
-        } else validate(s, r.page, p, f, today(deps));
+        } else
+          validate(
+            s,
+            r.page,
+            p,
+            f,
+            today(deps),
+            r.page === "items" ? r.source_id : "",
+          );
         ensureUnique(s, r);
       }
       if (d.status === "APPROVED") {
         if (spec) r.code = approveRequest(deps, a, s, r, spec, f, d);
         else {
           approveCatalog(deps, a, s, r, f);
-          publish(s, r, f);
+          publish(deps, s, r, f);
         }
       }
       s.save(

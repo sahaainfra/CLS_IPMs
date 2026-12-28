@@ -15,4 +15,16 @@ const keys = {
   Loading: "Loading|page",
   Record: "Record|noun",
 };
-export const componentText = (lang) => (key) => say(lang, keys[key] ?? key);
+const moved = /^Stores has moves of this item in (.+)\. The stock unit stays$/;
+export const componentText = (lang) => (key) => {
+  const unit = moved.exec(key)?.[1];
+  return unit
+    ? say(
+        lang,
+        "Stores has moves of this item in {unit}. The stock unit stays",
+        {
+          unit,
+        },
+      )
+    : say(lang, keys[key] ?? key);
+};

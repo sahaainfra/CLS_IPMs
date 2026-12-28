@@ -632,7 +632,8 @@
     "COMMGR",
     "PCMGR",
     "PROCMGR",
-    "PAY"
+    "PAY",
+    "SK"
   ],
   "core.misclose.admin": [
     "DIR"
@@ -860,13 +861,14 @@
     "PROCIC",
     "PROCMGR"
   ],
-  "inv.home.view": ["SK", "SE", "BPIC", "PMSUP", "PROCIC", "PROCMGR", "PM", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN"],
+  "inv.home.view": ["SK", "SE", "BPIC", "PMSUP", "PROCIC", "PROCMGR", "PM", "SACC", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN"],
   "inv.store.edit": ["SK"],
   "inv.opening.import": ["SK"],
   "inv.grn.view": ["SK", "SE", "QCE", "QCMGR", "PROCIC", "PROCMGR", "PM", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN"],
   "inv.grn.create": ["SK"],
   "inv.grn.link_order": ["PROCIC", "PROCMGR"],
   "inv.quality_hold.edit": ["PM", "PD"],
+  "inv.needs_test.edit": ["QCMGR"],
   "inv.req.create": ["SE", "SK"],
   "inv.req.allocate": ["SK"],
   "inv.issue.create": ["SK"],
@@ -878,8 +880,8 @@
   "inv.gatepass.create": ["SK"],
   "inv.ageing.view": ["SK", "PM", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN"],
   "inv.ageing.settings": ["ACCMGR"],
-  "inv.report.view": ["SK", "PROCIC", "PROCMGR", "PM", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN"],
-  "inv.recon.view": ["SK", "SE", "PM", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN"],
+  "inv.report.view": ["SK", "PROCIC", "PROCMGR", "PM", "SACC", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN"],
+  "inv.recon.view": ["SK", "SE", "PM", "SACC", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN"],
   "inv.recon.create": ["SK", "SE"],
   "ctr.subhome.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN", "SE", "SK", "PMSUP"],
   "ctr.rating.run": ["COMMGR"],

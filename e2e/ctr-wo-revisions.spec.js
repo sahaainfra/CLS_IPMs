@@ -147,3 +147,47 @@ test("Refused measurement opens an amendment with the cumulative quantity", asyn
     page.locator(".woAmend").getByLabel("Quantity", { exact: true }).first(),
   ).toHaveValue("2204.5");
 });
+
+everySize(
+  "A blacklisted firm gets no amendment, and the page says why",
+  async (page, w) => {
+    const change = (state) =>
+      db
+        .prepare(
+          "UPDATE ctr_subcontractors SET state=? WHERE id=(SELECT subcontractor_id FROM ctr_work_orders WHERE reference='WOP-0001')",
+        )
+        .run(state);
+    await projectSession(page, "pavan.r", () => code);
+    const list = page.locator(".woRevisions");
+    const open = async () => {
+      await page.goto("about:blank");
+      await page.goto("/#/ctr/work-orders/WOP-0001?project=LVR-A");
+      await page
+        .locator(".woPage")
+        .getByRole("button", { name: "Revisions", exact: true })
+        .click();
+      await expect(list).toContainText("In force");
+    };
+    const amend = list.getByRole("button", { name: "Amend", exact: true });
+    await open();
+    await expect(amend).toBeVisible();
+    change("BLACKLISTED");
+    try {
+      await open();
+      await expect(list).toContainText(
+        "No amendment · Registration: Blacklisted",
+      );
+      await expect(amend).toHaveCount(0);
+      await noOverflow(page);
+      await bigEnough(page);
+      await noCutText(page);
+      await page.screenshot({
+        path: "audit-reports/fresh-ui/ERP-072A/no-amendment-" + w + ".png",
+        fullPage: true,
+      });
+    } finally {
+      change("APPROVED");
+    }
+  },
+  90000,
+);

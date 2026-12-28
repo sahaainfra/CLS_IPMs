@@ -71,6 +71,83 @@ test("Live Stores material, proof, reservations and approvals", async () => {
     [404200, 398500, 2270, 0],
   );
   assert.ok(!data.noDues.clear);
+  // A correction of 2 MT takes away work and its allowance.
+  db.exec("SAVEPOINT correction");
+  try {
+    const source = (wbs) =>
+      one(
+        "SELECT l.*,m.location place FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id WHERE m.work_order_id=? AND l.wbs_code=? AND m.checked_on IS NOT NULL ORDER BY l.quantity_milli DESC",
+        data.workOrderId,
+        wbs,
+      );
+    const correct = (id, wbs, quantity, day, state) => {
+      const l = source(wbs);
+      const row = "'CLS','LVR-A',?,?,'CLS:kiran.j','CLS:kiran.j'";
+      db.prepare(
+        `INSERT INTO ctr_measurements(id,company_id,project_id,created_at,updated_at,created_by,updated_by,work_order_id,reference,location,measured_from,measured_to,checked_on,state) VALUES (?,${row},?,?,?,?,?,?,?)`,
+      ).run(
+        id,
+        day,
+        day,
+        data.workOrderId,
+        "JMS-" + id,
+        l.place,
+        day,
+        day,
+        day,
+        state,
+      );
+      db.prepare(
+        `INSERT INTO ctr_measurement_lines(id,company_id,project_id,created_at,updated_at,created_by,updated_by,measurement_id,work_order_item_id,wbs_code,unit,quantity_milli,working,location,correction_of) VALUES (?,${row},?,?,?,?,?,?,?,?)`,
+      ).run(
+        id + "-1",
+        day,
+        day,
+        id,
+        l.work_order_item_id,
+        wbs,
+        l.unit,
+        quantity,
+        l.working,
+        l.location,
+        l.id,
+      );
+    };
+    const figures = async (q = period) =>
+      (await qs(order + "account" + q)).rows;
+    const steelOf = (rows) => {
+      const r = rows.find((x) => x.unit === "MT");
+      return [r.issued, r.work, r.allowance, r.allowed, r.excess];
+    };
+    correct("cut", steel.wbs, 2000, "2026-12-16", "TO_CHECK");
+    assert.deepEqual(steelOf(await figures()), [26800, 25400, 762, 26162, 638]);
+    db.prepare(
+      "UPDATE ctr_measurements SET state='APPROVED' WHERE id='cut'",
+    ).run();
+    assert.deepEqual(
+      steelOf(await figures()),
+      [26800, 23400, 702, 24102, 2698],
+    );
+    // The approved account keeps what was signed.
+    const kept = (await qs(root + "/SMR-0001")).rows.find(
+      (r) => r.unit === "MT",
+    );
+    assert.deepEqual([kept.work, kept.excess], [25400, 638]);
+    // A correction is no new pour: the plant's deliveries stay.
+    correct("pour", concrete.wbs, 1000, "2026-12-15", "APPROVED");
+    const poured = (await figures()).find((r) => r.unit === "m³");
+    assert.deepEqual(
+      [poured.issued, poured.work, poured.tickets.length],
+      [concrete.issued, concrete.work - 1000, concrete.tickets.length],
+    );
+    // In a later period of its own it takes away there, and brings no delivery.
+    const later = (await figures("?from=2026-12-15&to=2026-12-15")).find(
+      (r) => r.unit === "m³",
+    );
+    assert.deepEqual([later.work, later.tickets.length], [-1000, 0]);
+  } finally {
+    db.exec("ROLLBACK TO correction; RELEASE correction");
+  }
   assert.equal((await qs(order + "issues" + period)).rows.length, 2);
   const docs = await qs("inv/issues/ISS-0002/documents");
   assert.equal(docs.rows.filter((x) => x.kind === "PHOTO").length, 2);

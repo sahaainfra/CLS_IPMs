@@ -6,13 +6,15 @@ import {
   holdPath,
   qualityStates,
 } from "../../../shared/stores.js";
+import { testedCodes } from "../mdm/testMarks.js";
 import { check, valid } from "../eng/validators.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { chooseProject, invScope } from "./service.js";
+import { marksOf } from "./needsTest.js";
 import { leftOf, usedBy } from "./uses.js";
 // Cement and steel stay held when a whole project is switched off.
-const kept = ["CEM", "STL"];
-const categories = (s, projectId) =>
+const kept = testedCodes;
+export const categories = (s, projectId) =>
   s.all(
     "SELECT * FROM mdm_catalog WHERE company_id=? AND project_id=? AND page='categories' AND state='APPROVED' AND deleted_at IS NULL ORDER BY code",
     s.c,
@@ -105,7 +107,7 @@ const held = (s, projectId, code = null) =>
           { id: l.item_id, code: l.item_code, project_id: l.item_project },
         )?.code === code,
     );
-export function listHolds(deps, actor, asked) {
+export function listHolds(deps, actor, asked, item = "") {
   const { projects, project } = chooseProject(deps, actor, asked, grnView),
     g = invScope(deps, actor, project, grnView, flag),
     { s } = g;
@@ -140,6 +142,8 @@ export function listHolds(deps, actor, asked) {
         heldLines: held(s, project, c.code).length,
         ...said(holdRule(s, project, c.code)),
       })),
+    // Which materials need a test at all. The Quality Manager says so.
+    tests: marksOf(g, item),
     history: s
       .all(
         "SELECT * FROM inv_quality_hold_rules WHERE company_id=? AND (project_id IS NULL OR project_id=?) AND deleted_at IS NULL ORDER BY created_at DESC,rowid DESC LIMIT 50",

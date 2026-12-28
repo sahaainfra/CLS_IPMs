@@ -16,6 +16,7 @@ import { fileRows } from "../fin/readChart";
 import { fullDate } from "../fin/words";
 import { readSheet, saveTemplate } from "../proc/sheetFile";
 import { PaperProtocol } from "./PaperProtocol";
+import { NoStore } from "./NoStore";
 import { quantity, storesText } from "./words";
 import "../fin/finance.css";
 import "../proc/proc.css";
@@ -26,7 +27,7 @@ const tones = {
   RETURNED: "Late",
   REJECTED: "Late",
 };
-export default function OpeningStock({ actor, route, go, scope }) {
+export default function OpeningStock({ actor, route, go, scope, hasPath }) {
   const t = storesText(actor.language),
     phone = usePhone();
   const [chosen, choose] = useState(""),
@@ -57,7 +58,8 @@ export default function OpeningStock({ actor, route, go, scope }) {
     );
   const stock = route.id && data.rows.find((r) => r.id === route.id);
   // The count sheet is prepared at a desk, so a phone shows the stock only.
-  const importing = route.q === "import" && data.canImport && !phone;
+  const importing =
+    route.q === "import" && data.canImport && data.stores.length > 0 && !phone;
   const project = scope === "all" && data.projects.length > 1 && !stock && (
     <select
       className="singleProject"
@@ -102,6 +104,7 @@ export default function OpeningStock({ actor, route, go, scope }) {
         project={project}
         primary={
           data.canImport &&
+          data.stores.length > 0 &&
           !importing &&
           !phone && (
             <button
@@ -124,7 +127,12 @@ export default function OpeningStock({ actor, route, go, scope }) {
           }}
         />
       ) : (
-        <List {...{ data, t, go, scope }} />
+        <>
+          {!data.stores.length && (
+            <NoStore scope={data.project} {...{ go, hasPath, t }} />
+          )}
+          <List {...{ data, t, go, scope }} />
+        </>
       )}
     </div>
   );

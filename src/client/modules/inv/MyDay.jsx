@@ -11,6 +11,7 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { Shell } from "../proc/parts";
+import { NoStore } from "./NoStore";
 import { quantity, storesText } from "./words";
 import "../fin/finance.css";
 import "../proc/proc.css";
@@ -102,6 +103,7 @@ export default function MyDay({ actor, go, scope, hasPath }) {
           </button>
         }
       />
+      {!data.stores.length && <NoStore {...{ scope, go, hasPath, t }} />}
       {data.stores.length > 1 && (
         <select
           className="storesPick"

@@ -245,6 +245,10 @@ test("cancellation releases unmeasured work only after approval", async () => {
     pd = await as("mahesh.r"),
     url = root("WO-0005");
   await sign(pd, (await pd(url)).protocol);
+  // Free-issue material that was agreed and never given stops nothing.
+  db.prepare(
+    "INSERT INTO ctr_wo_free_issue(id,company_id,project_id,created_at,updated_at,created_by,updated_by,work_order_id,item_id,name,unit) VALUES ('agreed','CLS','NH44-B','2026-12-01','2026-12-01','qs','qs',?,(SELECT min(id) FROM mdm_items),'Cement','bag')",
+  ).run(order("WO-0005").id);
   const result = await qs(url + "/cancel", "POST", { reason }, 201);
   assert.equal(order("WO-0005").state, "APPROVED");
   await approveAll(result.protocol);
@@ -262,9 +266,31 @@ test("open bills prevent a short close and the cleared order releases its balanc
     o = order("WOP-0002");
   db.exec("SAVEPOINT ending");
   try {
+    // The bills recover the advance. The columns of the order keep what was
+    // recovered before the ERP, and no bill ever changes them.
+    const left = o.advance_paid_paise - o.advance_recovered_paise;
+    assert.ok(left > 0);
+    const row = "'CLS','NH44-B','2026-12-01','2026-12-01','qs','qs'";
     db.prepare(
-      "UPDATE ctr_work_orders SET advance_recovered_paise=advance_paid_paise WHERE id=?",
+      `INSERT INTO ctr_bills(id,company_id,project_id,created_at,updated_at,created_by,updated_by,work_order_id,reference,running_no,state,approved_on) VALUES ('recovery',${row},?,'RECOVERY-TEST',98,'APPROVED','2026-12-01')`,
     ).run(o.id);
+    const recover = db.prepare(
+      `INSERT INTO ctr_bill_adjustments(id,company_id,project_id,created_at,updated_at,created_by,updated_by,bill_id,code,name,kind,amount_paise) VALUES (?,${row},'recovery','ADVANCE','Advance recovered','DEDUCT',?)`,
+    );
+    recover.run("part", left - 1);
+    await qs(url + "/short-close", "POST", { reason }, 409);
+    recover.run("rest", 1);
+    db.prepare(
+      `INSERT INTO ctr_advances(id,company_id,project_id,created_at,updated_at,created_by,updated_by,work_order_id,reference,amount_paise,state) VALUES ('asked',${row},?,'ADV-TEST',100,'SUBMITTED')`,
+    ).run(o.id);
+    await qs(url + "/short-close", "POST", { reason }, 409);
+    db.prepare(
+      "UPDATE ctr_advances SET state='REJECTED' WHERE id='asked'",
+    ).run();
+    assert.equal(
+      order("WOP-0002").advance_recovered_paise,
+      o.advance_recovered_paise,
+    );
     db.prepare(
       "INSERT INTO ctr_bills(id,company_id,project_id,work_order_id,reference,running_no,created_at,updated_at,created_by,updated_by) VALUES ('open-test','CLS','NH44-B',?,'OPEN-TEST',99,'2026-12-01','2026-12-01','qs','qs')",
     ).run(o.id);
@@ -272,6 +298,30 @@ test("open bills prevent a short close and the cleared order releases its balanc
     db.prepare(
       "UPDATE ctr_bills SET state='CANCELLED' WHERE id='open-test'",
     ).run();
+    // Free-issue material that was never given is not a due. Material that was
+    // given and not accounted for is.
+    db.prepare(
+      `INSERT INTO ctr_wo_free_issue(id,company_id,project_id,created_at,updated_at,created_by,updated_by,work_order_id,item_id,name,unit,issued_milli,accounted_milli) VALUES ('free',${row},?,(SELECT min(id) FROM mdm_items),'Cement','bag',100000,40000)`,
+    ).run(o.id);
+    await qs(url + "/short-close", "POST", { reason }, 409);
+    // The final account, signed with nothing in hand, settles it.
+    db.exec("SAVEPOINT settled");
+    db.prepare(
+      `INSERT INTO ctr_material_accounts(id,company_id,project_id,created_at,updated_at,created_by,updated_by,work_order_id,reference,period_from,period_to,state,final) VALUES ('last',${row},?,'SMR-TEST','2026-12-01','2026-12-01','APPROVED',1)`,
+    ).run(o.id);
+    db.prepare(
+      `INSERT INTO ctr_material_account_lines(id,company_id,project_id,created_at,updated_at,created_by,updated_by,account_id,free_issue_id) VALUES ('last-1',${row},'last','free')`,
+    ).run();
+    const settled = await qs(url + "/short-close", "POST", { reason }, 201);
+    assert.equal(settled.kind, "SHORT_CLOSE");
+    db.exec("ROLLBACK TO settled; RELEASE settled");
+    db.prepare(
+      "UPDATE ctr_wo_free_issue SET issued_milli=0,accounted_milli=0 WHERE id='free'",
+    ).run();
+    // A blacklisted firm's order can still be closed.
+    db.prepare(
+      "UPDATE ctr_subcontractors SET state='BLACKLISTED' WHERE id=?",
+    ).run(o.subcontractor_id);
     const r = await qs(url + "/short-close", "POST", { reason }, 201);
     await approveAll(r.protocol);
     assert.equal(order("WOP-0002").state, "CLOSED");
@@ -281,6 +331,129 @@ test("open bills prevent a short close and the cleared order releases its balanc
   }
 });
 
+test("a blacklisted firm gets no amendment, another stopped firm gets nothing more", async () => {
+  const api = await as("anand.k"),
+    url = root("WOP-0002"),
+    o = order("WOP-0002");
+  const firm = one(
+      "SELECT * FROM ctr_subcontractors WHERE id=?",
+      o.subcontractor_id,
+    ),
+    line = one(
+      "SELECT * FROM ctr_work_order_items WHERE work_order_id=? AND quantity_milli=280000",
+      o.id,
+    ).id;
+  const set = (state, more = {}, projects = firm.projects) =>
+    db
+      .prepare(
+        "UPDATE ctr_subcontractors SET state=?,categories=?,projects=? WHERE id=?",
+      )
+      .run(
+        state,
+        JSON.stringify({ ...JSON.parse(firm.categories), ...more }),
+        projects,
+        firm.id,
+      );
+  const open = async () => {
+    const list = await api(url + "/revisions");
+    return [list.canAmend, list.amendStop];
+  };
+  const inside = async (work) => {
+    db.exec("SAVEPOINT firm");
+    try {
+      await work();
+    } finally {
+      db.exec("ROLLBACK TO firm; RELEASE firm");
+    }
+  };
+  const items = (quantityMilli, ratePaise) => ({
+    reason,
+    items: [{ id: line, quantityMilli, ratePaise }],
+  });
+  const raised = items(281000),
+    lowered = items(260000);
+  const word = { reason, terms: { paymentDays: 21 } };
+  assert.deepEqual(await open(), [true, ""]);
+
+  // No amendment of any kind can start.
+  await inside(async () => {
+    set("BLACKLISTED");
+    assert.deepEqual(await open(), [false, "Registration: Blacklisted"]);
+    for (const body of [{ reason }, raised, lowered, word])
+      await api(url + "/amend", "POST", body, 422);
+  });
+  // A draft made before cannot be submitted.
+  await inside(async () => {
+    const r = await api(url + "/amend", "POST", lowered, 201);
+    set("BLACKLISTED");
+    await api(url + "/submit", "POST", {}, 409);
+    await api(
+      url + "/revisions/" + r.revision,
+      "PATCH",
+      { ...lowered, version: r.version },
+      422,
+    );
+  });
+  // One that waits cannot be approved in the end, and can be rejected.
+  const waiting = async (work) =>
+    inside(async () => {
+      const made = await api(url + "/amend", "POST", lowered, 201);
+      const sent = await api(url + "/submit", "POST", {});
+      assert.equal(sent.revision, made.revision);
+      set("BLACKLISTED");
+      await work(sent.protocol);
+      assert.equal(order("WOP-0002").revision, o.revision);
+      assert.equal(order("WOP-0002").amount_paise, o.amount_paise);
+    });
+  await waiting(async (protocol) => {
+    const next = await sign(await as("rajesh.b"), protocol);
+    await (
+      await as("lakshmi.v")
+    )(
+      "workflow/tasks/" + next.taskId + "/act",
+      "POST",
+      { action: "approve", comment: "Checked the work and figures" },
+      409,
+    );
+  });
+  await waiting(async (protocol) => {
+    const done = await (
+      await as("rajesh.b")
+    )("workflow/tasks/" + protocol.taskId + "/act", "POST", {
+      action: "reject",
+      comment: "The firm was blacklisted",
+    });
+    assert.equal(done.status, "REJECTED");
+  });
+  // Expired, on hold, off the project: dates, terms and reductions go on.
+  for (const [state, more, projects] of [
+    ["ON_HOLD"],
+    ["APPROVED", { validTo: "2026-01-01" }],
+  ])
+    for (const [body, status] of [
+      [raised, 422],
+      [items(280000, 720001), 422],
+      [lowered, 201],
+      [word, 201],
+    ])
+      await inside(async () => {
+        set(state, more, projects);
+        assert.deepEqual(await open(), [true, ""]);
+        await api(url + "/amend", "POST", body, status);
+        if (status === 201) await api(url + "/submit", "POST", {});
+      });
+  // Above the limit of the class: the raise is refused, the reduction is not.
+  await inside(async () => {
+    set("APPROVED", { class: "C" });
+    assert.ok(o.amount_paise > 1000000000);
+    await api(url + "/amend", "POST", raised, 422);
+    await api(url + "/amend", "POST", lowered, 201);
+  });
+  // An approved firm goes on as before.
+  await inside(async () => {
+    await api(url + "/amend", "POST", raised, 201);
+  });
+});
 test("edit a draft and submit a reduction through the release chain", async () => {
   const api = await as("anand.k"),
     url = root("WOP-0002");

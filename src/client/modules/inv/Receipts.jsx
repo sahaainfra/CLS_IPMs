@@ -12,6 +12,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fullDate } from "../fin/words";
 import { Shell } from "../proc/parts";
+import { NoStore } from "./NoStore";
 import { Receipt } from "./Receipt";
 import { NoOrderForm, OrderReceipt } from "./ReceiptForm";
 import { quantity, storesText } from "./words";
@@ -38,7 +39,7 @@ export default function Receipts(props) {
   if (route.id) return <Receipt key={route.id} {...props} t={t} />;
   return <Front {...props} {...{ t, project, choose }} />;
 }
-function Front({ route, go, scope, project, choose, t }) {
+function Front({ route, go, scope, project, choose, hasPath, t }) {
   const phone = usePhone(),
     list = route.q === "list" || chips.includes(route.chip);
   const register = useServerData(
@@ -64,7 +65,7 @@ function Front({ route, go, scope, project, choose, t }) {
     return <Shell {...{ title, error, back, t }} />;
   const place = gate.data,
     show = (q, chip = "All") => go(receiptsPath, chip, "", scope, { q });
-  const start = place.canReceive && (
+  const start = place.canReceive && place.stores.length > 0 && (
     <button
       className={list ? "primary" : ""}
       onClick={() => go(receiptsPath, "All", "", place.project, { q: "no-po" })}
@@ -100,6 +101,9 @@ function Front({ route, go, scope, project, choose, t }) {
         primary={start}
         phoneAction
       />
+      {!place.stores.length && (
+        <NoStore scope={place.project} {...{ go, hasPath, t }} />
+      )}
       <div className="chips" role="group" aria-label={t("Show")}>
         <button
           aria-pressed={!list}

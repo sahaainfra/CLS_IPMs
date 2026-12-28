@@ -24,6 +24,7 @@ import {
   offset,
   store,
 } from "../../src/server/modules/updates/store.js";
+import { factorFrom, saveUnits } from "../../src/server/modules/mdm/units.js";
 import { withProc } from "../../src/server/modules/proc/index.js";
 import { withBudget } from "../../src/server/modules/bud/service.js";
 import { openingType } from "../../src/shared/stores.js";
@@ -46,7 +47,8 @@ const sites = [
     items: [
       [scrap, "MT"],
       [tmt, "MT", null, scrap],
-      ["Cement OPC 53 grade", "t", 90],
+      // 20 bags are a tonne, as the purchase of the cement says.
+      ["Cement OPC 53 grade", "t", 90, null, [["bag", "0.05"]]],
       ["20 mm aggregate", "m³"],
       ["M-sand", "m³"],
       ["Shuttering plywood 12 mm", "no."],
@@ -256,7 +258,7 @@ export function seedInvRows(db, config = loadConfig(process.env)) {
           siteStoreId: kind === "FUEL" ? tank : null,
         });
       const units = new Map();
-      for (const [name, unit, shelfLifeDays, cut] of site.items) {
+      for (const [name, unit, shelfLifeDays, cut, others] of site.items) {
         units.set(name, unit);
         setItemRule(g, {
           itemId: item(name).id,
@@ -264,6 +266,16 @@ export function seedInvRows(db, config = loadConfig(process.env)) {
           shelfLifeDays,
           scrapItemId: cut && item(cut).id,
         });
+        if (others)
+          saveUnits(
+            deps,
+            g.s,
+            item(name),
+            others.map(([other, factor]) => ({
+              unit: other,
+              factor: factorFrom(factor),
+            })),
+          );
       }
       const stores = storesOf(g),
         place = (code) => stores.find((r) => r.code === code).id;

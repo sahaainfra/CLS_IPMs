@@ -14,6 +14,8 @@ import { check, valid } from "../eng/validators.js";
 import { fillGst } from "./tax.js";
 import { store, today } from "../updates/store.js";
 import { template } from "./catalog.js";
+import { requestFacts, scrapOf, writeFacts } from "./itemFacts.js";
+import { factorFrom } from "./units.js";
 
 export function itemOptions(s, p) {
   return s
@@ -129,8 +131,7 @@ export function validateRequest(s, p, f) {
     field(
       master("uom", x?.unit) &&
         !units.has(x.unit) &&
-        qty(x.factor) &&
-        Number(x.factor) > 0,
+        !!factorFrom(x.factor),
       "conversions",
       "Choose different units and positive conversions",
     );
@@ -149,6 +150,12 @@ export function validateRequest(s, p, f) {
     "shelfLife",
     "Use whole days",
   );
+  if (f.scrapItem)
+    try {
+      scrapOf(s, p, f.scrapItem);
+    } catch (e) {
+      field(false, "scrapItem", e.message);
+    }
   for (const k of ["reorderLevel", "reorderQuantity"])
     field(
       f[k] === "" || qty(f[k]),
@@ -254,9 +261,15 @@ function parseRequest(b) {
     stock = true,
     tracking = "None",
     shelfLife = "",
+    scrapItem = "",
     reorderLevel = "",
     reorderQuantity = "",
   } = b;
+  check(
+    typeof scrapItem === "string" && scrapItem.length <= 40,
+    422,
+    "Check the scrap item",
+  );
   check(
     typeof hsn === "string" && typeof gst === "string",
     422,
@@ -293,6 +306,7 @@ function parseRequest(b) {
     stock,
     tracking,
     shelfLife,
+    ...(scrapItem.trim() && { scrapItem: scrapItem.trim() }),
     reorderLevel,
     reorderQuantity,
   };
@@ -511,11 +525,20 @@ export function approveRequest(deps, a, s, r, spec, f, decision) {
     null,
     item,
   );
+  writeFacts(deps, s, item, requestFacts(s, r.project_id, f));
   s.save("mdm_item_specs", { item_id: item }, spec);
   itemBaseline(deps, a, item, decision);
   itemApproved(deps, a, { ...r, code, name: f.name }, item);
   return code;
 }
+// The page of a live item shows the facts in force, not those of its request.
+const withoutFacts = ({
+  stock: _stock,
+  shelfLife: _life,
+  conversions: _units,
+  scrapItem: _scrap,
+  ...rest
+}) => rest;
 export function describeItem(s, id, live) {
   const spec = live
     ? s.one(
@@ -530,6 +553,8 @@ export function describeItem(s, id, live) {
     step: spec.item_id ? 4 : 0,
     requestId: spec.id,
     steward: s.person(spec.steward_id).name,
-    specification: JSON.parse(request.details),
+    specification: live
+      ? withoutFacts(JSON.parse(request.details))
+      : JSON.parse(request.details),
   };
 }

@@ -34,6 +34,7 @@ import {
   stockFlag,
   stockPath,
   storesHome,
+  storesPath,
   storesReport,
   transferFlag,
   transfersPath,
@@ -191,6 +192,14 @@ export const invPages = [
     flag: transferFlag,
     icon: "folder",
     Page: lazy(() => import("./StockBySite")),
+  },
+  {
+    path: storesPath,
+    label: "Stores and bins",
+    permission: storesHome,
+    flag: openingFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Stores")),
   },
   {
     path: holdPath,

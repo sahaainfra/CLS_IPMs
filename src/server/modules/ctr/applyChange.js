@@ -4,6 +4,9 @@ import { check } from "../eng/validators.js";
 import { today } from "../updates/store.js";
 import { itemsOf } from "./openingOrders.js";
 import { party, orders, lines, evaluated } from "./workOrders.js";
+import { accounts } from "./financeLedger.js";
+import { noDues } from "./materialLedger.js";
+import { amendmentStop } from "./registrationLife.js";
 import { differences, measurementTotal } from "./changeLines.js";
 
 export function closing(g, kind) {
@@ -39,9 +42,10 @@ export function closing(g, kind) {
     409,
     "A debit note is open",
   );
+  // The balance of the approved bills. The columns of the order only hold what
+  // was recovered before the ERP.
   check(
-    o.advance_paid_paise <= o.advance_recovered_paise &&
-      !has("advances", open + " AND amount_paise>recovered_paise"),
+    !accounts(g).left && !has("advances", open + " AND state<>'APPROVED'"),
     409,
     "An advance is open",
   );
@@ -50,7 +54,7 @@ export function closing(g, kind) {
       "material_accounts",
       open +
         " AND (state<>'APPROVED' OR (recovery_paise>0 AND bill_id IS NULL))",
-    ) && !has("wo_free_issue", "issued_milli>accounted_milli"),
+    ) && noDues({ ...g, firm: party(g, o.subcontractor_id) }).clear,
     409,
     "The material account is open",
   );
@@ -61,6 +65,14 @@ export function closing(g, kind) {
     "A measurement is open",
   );
 }
+export const amendStop = (g, change = null) =>
+  amendmentStop(
+    g.s,
+    party(g, g.o.subcontractor_id),
+    g.projectId,
+    today(g.deps),
+    change,
+  );
 export function ready(g, r, record = false) {
   const data = JSON.parse(r.data);
   check(
@@ -74,6 +86,8 @@ export function ready(g, r, record = false) {
     return d;
   }
   check(d.changed, 422, "Change an item, date or term");
+  const stop = amendStop(g, { ...d, after: data.after.amountPaise });
+  check(!stop, 409, stop);
   const current = evaluated(g);
   for (const l of d.lines) {
     check(!l.gate.blocked, 409, l.description + " · " + l.gate.result);

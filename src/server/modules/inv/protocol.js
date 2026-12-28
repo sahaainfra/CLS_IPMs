@@ -159,7 +159,9 @@ function fact(s, docType, row, code) {
   }
   if (docType === grnType && code === "SE") {
     const lines = rowsOf(s, "grn_lines", "grn_id", row.id).filter((l) =>
-      measuredUnits.includes(l.unit.toLowerCase()),
+      [l.unit, l.order_unit ?? l.unit].some((u) =>
+        measuredUnits.includes(u.toLowerCase()),
+      ),
     );
     if (lines.length) return "measured " + perUnit(lines, "accepted_milli");
   }
