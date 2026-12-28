@@ -17,6 +17,7 @@ import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { cardLink } from "../proc/cards.js";
+import { convert } from "../mdm/units.js";
 import { mostOf } from "../proc/followUps.js";
 import { vendorByCode } from "../proc/vendors.js";
 import { atomic, instant, store, today } from "../updates/store.js";
@@ -31,6 +32,7 @@ import {
   oneGrn,
   photoCount,
   placeOf,
+  sameUnit,
   unitProblem,
   vendorName,
 } from "./grns.js";
@@ -117,6 +119,21 @@ const orderLine = (s, id) =>
 // What still fits on an order line, with the tolerance.
 const roomOf = (g, l) =>
   Math.max(0, mostOf(g, l.quantity_milli) - l.received_milli);
+// A quantity of the store in the order's unit.
+const onOrder = (g, line, x, milli) =>
+  convert(g.s, line.item_id, milli, line.unit, x.unit);
+// How much of a received quantity fits on an order line: in the store's unit,
+// and what the order counts for it in its own.
+function fitOf(g, line, x, wanted) {
+  const room = roomOf(g, x),
+    asked = onOrder(g, line, x, wanted);
+  if (asked === null) return { milli: 0, orderMilli: 0 };
+  if (asked <= room) return { milli: wanted, orderMilli: asked };
+  return {
+    milli: convert(g.s, line.item_id, room, x.unit, line.unit),
+    orderMilli: room,
+  };
+}
 // What keeps a receipt from an order, in words.
 function differs(g, grn, line, x) {
   const { s } = g,
@@ -139,7 +156,7 @@ function differs(g, grn, line, x) {
     );
   return (
     unitProblem(s, item, x.unit) ||
-    (x.unit.toLowerCase() !== line.unit.toLowerCase()
+    (onOrder(g, line, x, 1000) === null
       ? "Another unit: the order is in " + x.unit + ", received in " + line.unit
       : "")
   );
@@ -181,11 +198,12 @@ export function candidates(deps, actor, id) {
             unit: x.unit,
             quantityMilli: x.quantity_milli,
             openMilli: Math.max(0, x.quantity_milli - x.received_milli),
-            fitsMilli: Math.min(openMilli(l), roomOf(g, x)),
+            fitsMilli: fitOf(g, l, x, openMilli(l)).milli,
+            fitsOrderMilli: fitOf(g, l, x, openMilli(l)).orderMilli,
             ratePaise: values ? x.rate_paise + x.freight_paise : null,
             // What the link will change, so that the sheet need not count.
             preview: values
-              ? previewOf(g, l, x, Math.min(openMilli(l), roomOf(g, x)))
+              ? previewOf(g, l, x, fitOf(g, l, x, openMilli(l)))
               : null,
             differs:
               x.made_by === grn.created_by
@@ -200,10 +218,10 @@ const partOf = (line, milli) =>
   milli === openMilli(line)
     ? line.open_paise
     : share(line.open_paise, milli, openMilli(line));
-function previewOf(g, line, x, milli) {
+function previewOf(g, line, x, { milli, orderMilli }) {
   if (!milli) return null;
   const from = partOf(line, milli),
-    to = valueOf(milli, x.rate_paise + x.freight_paise);
+    to = valueOf(orderMilli, x.rate_paise + x.freight_paise);
   let split = null;
   // The same replay as the link itself, taken back again.
   g.deps.db.exec("SAVEPOINT grn_preview");
@@ -242,6 +260,10 @@ function plan(g, line, x, quantityMilli) {
     order_id: x.order_id,
     order_line_id: x.id,
     quantity_milli: quantityMilli,
+    ...(!sameUnit(line.unit, x.unit) && {
+      order_unit: x.unit,
+      linked_order_milli: onOrder(g, line, x, quantityMilli),
+    }),
     state: "PLANNED",
   });
 }
@@ -361,14 +383,21 @@ export function takeOut(g, order) {
     // What is not in stock yet is linked when it is posted.
     if (grn.state !== "POSTED") return [];
     const x = orderLine(s, k.order_line_id),
-      milli = Math.min(k.quantity_milli, openMilli(line), roomOf(g, x));
+      { milli, orderMilli } = fitOf(
+        g,
+        line,
+        x,
+        Math.min(k.quantity_milli, openMilli(line)),
+      );
     if (!milli) {
       s.save("inv_grn_order_links", { state: "DROPPED" }, k);
       return [];
     }
     // From here on the order holds it, so the budget is not asked for less.
     s.save("inv_grn_order_links", { state: "ACTIVE" }, k);
-    return [{ k, ...replaceValue(g, grn, line, milli, k.id + ":out") }];
+    return [
+      { k, orderMilli, ...replaceValue(g, grn, line, milli, k.id + ":out") },
+    ];
   });
 }
 // Takes the provisional value of a quantity out of the actual cost.
@@ -394,13 +423,15 @@ function replaceValue(g, grn, line, milli, eventId, more = {}) {
 export function putOnOrder(g, taken) {
   for (const t of taken) activate(g, t);
 }
-function activate(g, { k, lineId, milli, paise }) {
+function activate(g, { k, lineId, milli, orderMilli, paise }) {
   const { s, deps } = g,
     line = s.find("inv_grn_lines", lineId),
     grn = s.find("inv_grns", line.grn_id),
     x = orderLine(s, k.order_line_id),
     order_rate = x.rate_paise + x.freight_paise,
-    value = valueOf(milli, order_rate),
+    // The order's own quantity by the order's rate, as on a receipt against it.
+    value = valueOf(orderMilli, order_rate),
+    other = !sameUnit(line.unit, x.unit),
     parent = entries(g).find((r) => r.event_id === x.event_id);
   check(parent, 409, "The order has no commitment");
   const sent = book(g, {
@@ -409,10 +440,15 @@ function activate(g, { k, lineId, milli, paise }) {
     docNo: grn.reference,
     vendor: x.vendor,
     parent,
-    unit: line.unit,
-    quantityMilli: milli,
+    unit: x.unit,
+    quantityMilli: orderMilli,
     amountPaise: value,
-    more: { linkId: k.id, orderId: x.order_id, orderLineId: x.id },
+    more: {
+      linkId: k.id,
+      orderId: x.order_id,
+      orderLineId: x.id,
+      ...(other && { stockMilli: milli, stockUnit: line.unit }),
+    },
   });
   const split = correct(g, line, k.id, grn.reference, value - paise);
   effectsOf(g, line, k.id, k.id, split);
@@ -422,6 +458,7 @@ function activate(g, { k, lineId, milli, paise }) {
     {
       state: "ACTIVE",
       quantity_milli: milli,
+      ...(other && { order_unit: x.unit, linked_order_milli: orderMilli }),
       order_milli: x.quantity_milli,
       order_rate,
       provisional_rate: line.provisional_rate ?? 0,
@@ -528,8 +565,8 @@ export function linkOrder(deps, actor, id, b) {
   );
   return atomic(deps.db, () => {
     dropPlans(g, line.id);
-    const milli = Math.min(openMilli(line), roomOf(g, x));
-    check(milli > 0, 409, "Nothing is open on " + x.reference);
+    const { milli, orderMilli } = fitOf(g, line, x, openMilli(line));
+    check(milli > 0 && orderMilli > 0, 409, "Nothing is open on " + x.reference);
     const linkId = plan(
       g,
       line,
@@ -539,6 +576,7 @@ export function linkOrder(deps, actor, id, b) {
     if (approvedOrder.includes(x.order_state) && grn.state === "POSTED")
       activate(g, {
         k: s.find("inv_grn_order_links", linkId),
+        orderMilli,
         ...replaceValue(g, grn, line, milli, linkId + ":out"),
       });
     return oneGrn(deps, actor, grn.id);

@@ -234,7 +234,8 @@ test("the reorder page: the day it runs out against the next receipt", () => {
       ["PO-0412", "2027-01-04", "bag"],
     ],
   );
-  assert.match(c.askStop, /buys this in bag/);
+  // Bought in bags: the item has the factor, so the ERP can ask for it.
+  assert.equal(c.askStop, null);
   const t = rowAt(steel, rows);
   assert.deepEqual([t.group, t.word], [1, "RESERVED"]);
   assert.ok(
@@ -300,10 +301,12 @@ test("a proposed level waits for the Project Manager", () =>
       ).n,
     );
   }));
+// The items of the draft indents that the night made.
+const asked = (list) =>
+  list.map(({ id }) => oneIndent(deps, actor("sunil.t"), id).lines[0].item);
 test("one draft indent for the buyer, and only one", () =>
   inside(() => {
     refuses(() => suggest("kiran.j", sand), 403, /denied/);
-    refuses(() => suggest("naresh.p", cement), 422, /buys this in bag/);
     const orders = row("SELECT count(*) AS n FROM proc_orders").n,
       first = suggest("naresh.p", sand),
       second = suggest("naresh.p", sand);
@@ -337,6 +340,7 @@ test("one draft indent for the buyer, and only one", () =>
     );
     assert.ok(!needs.includes("M-sand · Runs out soon"));
     // The night finds the draft and adds nothing.
+    assert.deepEqual(asked(suggestNightly(deps, night)), ["Cement OPC 53 grade"]);
     assert.deepEqual(suggestNightly(deps, night), []);
     // Raised: a person may ask again.
     submitIndent(deps, actor("sunil.t"), first.indent.id, key());
@@ -358,6 +362,7 @@ test("the buyer dismisses a draft he does not need", () =>
     );
     refuses(() => dismiss("sunil.t"), 409, /no suggestion/);
     // The night does not ask for it again until material has come in.
+    assert.deepEqual(asked(suggestNightly(deps, night)), ["Cement OPC 53 grade"]);
     assert.deepEqual(suggestNightly(deps, night), []);
   }));
 test("the night asks once for what runs out before its next receipt", () => {
@@ -366,15 +371,19 @@ test("the night asks once for what runs out before its next receipt", () => {
     const count = () =>
         row("SELECT count(*) AS n FROM inv_reorder_suggestions").n,
       made = suggestNightly(deps, night);
-    // The cement is bought in bags: a person asks for it.
-    assert.deepEqual([made.map((m) => m.with), count()], [["Sunil T"], 1]);
-    assert.equal(
-      row("SELECT source FROM inv_reorder_suggestions").source,
-      "NIGHT",
+    // The cement runs out before the load of 4 January. It is bought in bags.
+    assert.deepEqual(asked(made).sort(), ["Cement OPC 53 grade", "M-sand"]);
+    assert.deepEqual(
+      [made.map((m) => m.with), count()],
+      [["Sunil T", "Sunil T"], 2],
+    );
+    assert.deepEqual(
+      all("SELECT DISTINCT source FROM inv_reorder_suggestions"),
+      [{ source: "NIGHT" }],
     );
     assert.deepEqual(suggestNightly(deps, night), []);
     assert.deepEqual(suggestNightly(moment("2026-12-19T20:00Z"), night), []);
-    assert.equal(count(), 1);
+    assert.equal(count(), 2);
   } finally {
     db.exec("ROLLBACK TO nights;RELEASE nights");
   }

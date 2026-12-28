@@ -394,6 +394,10 @@ const reports = {
     };
   },
   "grn-register"(c) {
+    // The unit of the store, and what was counted when the order has another.
+    const bothUnits = (l, key) =>
+      qty(l[key], l.unit) +
+      (l.order_unit ? " (" + qty(l["order_" + key], l.order_unit) + ")" : "");
     const rows = received(c).map((l) => ({
       project: l.project,
       reference: l.reference,
@@ -402,8 +406,8 @@ const reports = {
       vendor: vendorName(c.s, l),
       store: l.store,
       item: l.item,
-      delivered: qty(l.delivered_milli, l.unit),
-      accepted: qty(l.accepted_milli, l.unit),
+      delivered: bothUnits(l, "delivered_milli"),
+      accepted: bothUnits(l, "accepted_milli"),
       short: l.short_milli ? qty(l.short_milli, l.unit) : "",
       rejected: l.rejected_milli ? qty(l.rejected_milli, l.unit) : "",
       value: l.state === "POSTED" ? l.value_paise : null,

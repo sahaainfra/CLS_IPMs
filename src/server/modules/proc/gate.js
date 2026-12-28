@@ -245,7 +245,7 @@ export function releases(g, lines) {
 // order that is planned for it is asked for the difference only.
 export function receivedBefore(g, lines) {
   const planned = g.s.all(
-    `SELECT k.order_line_id,k.quantity_milli,l.event_id,l.accepted_milli-l.linked_milli-l.returned_milli-l.closed_milli AS left_milli
+    `SELECT k.order_line_id,k.quantity_milli,k.linked_order_milli,l.event_id,l.accepted_milli-l.linked_milli-l.returned_milli-l.closed_milli AS left_milli
      FROM inv_grn_order_links k JOIN inv_grn_lines l ON l.id=k.grn_line_id
      WHERE k.company_id=? AND k.project_id=? AND k.state='PLANNED' AND k.deleted_at IS NULL AND l.event_id IS NOT NULL`,
     g.s.c,
@@ -267,7 +267,12 @@ export function receivedBefore(g, lines) {
       // An order that is smaller than the receipt takes its own quantity only.
       const part = Math.min(
         1,
-        Math.min(k.quantity_milli, mostOf(g, l.quantity_milli)) / k.left_milli,
+        // Both in the store's unit, by what the plan counted in the order's.
+        Math.min(
+          k.quantity_milli,
+          mostOf(g, l.quantity_milli) *
+            (k.quantity_milli / (k.linked_order_milli ?? k.quantity_milli)),
+        ) / k.left_milli,
       );
       back.paise += Math.round(e.open * part);
       back.milli += Math.round(e.openQty * part);

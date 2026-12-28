@@ -42,7 +42,17 @@ const definitions = [
     "items",
     "/admin/items",
     "Item Master",
-    ["name", "category", "unit", "hsn", "gst"],
+    [
+      "name",
+      "category",
+      "unit",
+      "hsn",
+      "gst",
+      "stockUnit",
+      "otherUnits",
+      "shelfLife",
+      "scrapItem",
+    ],
   ],
 ];
 export const pages = definitions.map(([key, path, label, fields]) => ({
@@ -154,6 +164,8 @@ export const optionalField = (key, k) =>
     "site",
   ].includes(k) ||
   (key === "hsn-sac" && k === "effective") ||
+  (key === "items" &&
+    ["stockUnit", "otherUnits", "shelfLife", "scrapItem"].includes(k)) ||
   (["items", "categories", "migration"].includes(key) &&
     ["hsn", "gst"].includes(k));
 export const aliases = [

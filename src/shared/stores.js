@@ -5,6 +5,8 @@ export const openingPath = "/inv/opening-stock",
   openingType = "INV_OPENING",
   openingMax = 500,
   storesHome = "inv.home.view",
+  storeEdit = "inv.store.edit",
+  storesPath = "/inv/stores",
   ledgerView = "inv.ledger.view";
 export const storeKinds = {
   MAIN: "Main store",

@@ -8,6 +8,7 @@ import { instant, store } from "../updates/store.js";
 import { isEnabled } from "../core/flags.js";
 import { mdmView } from "../../../shared/mdmPages.js";
 import { check } from "../eng/validators.js";
+import { factsOf } from "./itemFacts.js";
 
 const entityType = "MDM_CHANGE";
 export const versioned = (key) =>
@@ -59,6 +60,7 @@ export function revisionOwner(deps) {
             unit: profile?.unit,
             hsn: r.hsn || "",
             gst: r.gst_code || "",
+            ...factsOf(store(deps, a), id),
           };
       return {
         projectId: r.project_id,

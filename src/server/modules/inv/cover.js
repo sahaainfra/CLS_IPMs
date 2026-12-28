@@ -1,4 +1,5 @@
 import { indentStates } from "../../../shared/procurement.js";
+import { convert } from "../mdm/units.js";
 import { unitOf } from "./posting.js";
 // What will bring a material that the store does not have: transfers on the
 // road, open deliveries of approved orders, orders still being made, and
@@ -80,10 +81,11 @@ export function coverOf(g, { itemId, wbsCode, restMilli }) {
   if (left > 0)
     for (const x of sources(g, itemId, wbsCode)) {
       if (!left) break;
-      // An order in another unit is named. It cannot be compared, so nothing
-      // more is bought before a person has looked at it.
-      const same = x.unit === unit,
-        takes = same ? Math.min(left, x.milli) : left;
+      // An order in a unit that the item has no factor for is named. It cannot
+      // be compared, so nothing more is bought before a person has looked at it.
+      const here = convert(g.s, itemId, x.milli, x.unit, unit),
+        same = here !== null,
+        takes = same ? Math.min(left, here) : left;
       left -= takes;
       cover.push({
         kind: x.kind,

@@ -109,6 +109,7 @@ export const scope = {
   iam_users: shared({ columns: ["id", "company_id", "name", "designation"] }),
   mdm_items: shared({ key: "code", own: true }),
   mdm_item_profiles: child("mdm_items"),
+  mdm_item_units: child("mdm_items", "item_id"),
   plant_paper_types: shared(),
   wf_definitions: shared(),
   wf_outbox: shared(),

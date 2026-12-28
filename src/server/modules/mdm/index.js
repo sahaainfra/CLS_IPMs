@@ -15,6 +15,7 @@ export const mdm = {
     "mdm_label_settings",
     "mdm_tax_terms",
     "mdm_item_specs",
+    "mdm_item_units",
     "mdm_tds_sections",
     "mdm_tds_forms",
     "mdm_currencies",

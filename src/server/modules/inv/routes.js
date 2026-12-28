@@ -33,6 +33,7 @@ import {
   reconCreate,
   reconView,
   storesReport,
+  storeEdit,
 } from "../../../shared/stores.js";
 import { ageingRules, listAgeing, seeAgeing } from "./ageing.js";
 import { listReductions, oneReduction, reviseReduction } from "./reductions.js";
@@ -87,7 +88,13 @@ import {
 } from "./issueRead.js";
 import { acknowledgeReturn, createReturn, newReturnCode } from "./returns.js";
 import { invHome } from "./home.js";
-import { listStores } from "./stores.js";
+import {
+  changeBin,
+  changeStore,
+  createBin,
+  createStore,
+  listStores,
+} from "./stores.js";
 import {
   acceptVendor,
   addPhoto,
@@ -141,6 +148,32 @@ export const invRoutes = [
     "/inv/stores",
     storesHome,
     (deps, req) => listStores(deps, req.actor, req.query),
+  ],
+  [
+    "post",
+    "/inv/stores",
+    storeEdit,
+    (deps, req) => createStore(deps, req.actor, req.body),
+    201,
+  ],
+  [
+    "patch",
+    "/inv/stores/:id",
+    storeEdit,
+    (deps, req) => changeStore(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "post",
+    "/inv/stores/:id/bins",
+    storeEdit,
+    (deps, req) => createBin(deps, req.actor, req.params.id, req.body),
+    201,
+  ],
+  [
+    "patch",
+    "/inv/bins/:id",
+    storeEdit,
+    (deps, req) => changeBin(deps, req.actor, req.params.id, req.body),
   ],
   [
     "get",

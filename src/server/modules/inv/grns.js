@@ -36,6 +36,13 @@ import {
   tolerance,
 } from "../proc/followUps.js";
 import { lastRates } from "../proc/rates.js";
+import {
+  baseUnit,
+  convertRate,
+  factorOf,
+  rateToBase,
+  toBase,
+} from "../mdm/units.js";
 import { budgetInForce, budgetLine } from "../proc/service.js";
 import { vendorByCode, vendorRows } from "../proc/vendors.js";
 import { atomic, instant, offset, store, today } from "../updates/store.js";
@@ -106,8 +113,8 @@ export const sameUnit = (a, b) =>
 // Stores keeps an item in one unit. An order in another unit cannot be received
 // before the item master holds the item's own conversion.
 export function unitProblem(s, item, unit) {
-  const kept = unitOfStock(s, item)?.stock_unit;
-  return kept && !sameUnit(kept, unit)
+  const kept = baseUnit(s, item.id);
+  return kept && !factorOf(s, item.id, unit)
     ? item.name +
         ": the order is in " +
         unit +
@@ -116,6 +123,62 @@ export function unitProblem(s, item, unit) {
         ". The item has no conversion"
     : "";
 }
+// What a line counts in its order: the order's unit, its quantities and its
+// rate. They are the line's own when both units are the same.
+export const orderSide = (l) =>
+  l.order_unit
+    ? {
+        unit: l.order_unit,
+        delivered: l.order_delivered_milli,
+        accepted: l.order_accepted_milli,
+        rejected: l.order_rejected_milli,
+        short: l.order_short_milli,
+        rate: l.order_rate_paise,
+      }
+    : {
+        unit: l.unit,
+        delivered: l.delivered_milli,
+        accepted: l.accepted_milli,
+        rejected: l.rejected_milli,
+        short: l.short_milli,
+        rate: l.rate_paise,
+      };
+// Never a rounded stock rate: the order's quantity by the order's rate.
+export const worthOf = (l) => {
+  const side = orderSide(l);
+  return valueOf(side.accepted, side.rate);
+};
+// The parts of what came, in the stock unit. They add up to what was delivered.
+function inStock(q, factor) {
+  const delivered = toBase(q.delivered_milli, factor),
+    accepted = toBase(q.accepted_milli, factor),
+    rejected = q.short_milli
+      ? Math.min(toBase(q.rejected_milli, factor), delivered - accepted)
+      : delivered - accepted;
+  check(
+    delivered > 0 && (accepted > 0 || !q.accepted_milli),
+    422,
+    "The quantity is too small for the stock unit",
+  );
+  return {
+    delivered_milli: delivered,
+    accepted_milli: accepted,
+    rejected_milli: rejected,
+    short_milli: delivered - accepted - rejected,
+  };
+}
+// What was counted in the order's unit, written in both units. What the
+// weighbridge says is in the stock unit.
+const bothUnits = (q, unit, factor) => ({
+  ...q,
+  ...inStock(q, factor),
+  order_unit: unit,
+  order_factor_micro: factor,
+  order_delivered_milli: q.delivered_milli,
+  order_accepted_milli: q.accepted_milli,
+  order_rejected_milli: q.rejected_milli,
+  order_short_milli: q.short_milli,
+});
 const orderFacts = (g, scheduleId) =>
   g.s.one(
     `SELECT x.*,l.order_id,l.item_id,l.unit,l.id AS order_line_id,l.rate_paise,l.freight_paise,l.wbs_code,l.budget_line_id,l.cost_code,l.event_id,o.reference,o.state AS order_state,o.type,o.vendor_id,o.project_id AS place
@@ -173,6 +236,7 @@ export function expected(
     .map((r) => {
       // The vendor saying that he brought it does not make it received.
       const word = deliveryState({ ...r, vendor_milli: 0 }, day),
+        stockUnit = baseUnit(s, r.item_id) ?? r.unit,
         problem = unitProblem(s, itemOf(s, r.item_id), r.unit);
       return {
         scheduleId: r.id,
@@ -185,6 +249,11 @@ export function expected(
         itemCode: r.item_code,
         item: r.item,
         unit: r.unit,
+        // Counted in the order's unit, kept in this one.
+        stockUnit,
+        factorMicro: sameUnit(stockUnit, r.unit)
+          ? null
+          : factorOf(s, r.item_id, r.unit),
         dueOn: r.due_on,
         state: word.state,
         label: word.state === "LATE" ? "Late" : deliveryWord(word, r.unit),
@@ -195,7 +264,9 @@ export function expected(
         mostMilli: Math.max(0, mostOf(g, r.quantity_milli) - r.received_milli),
         shelfLifeDays:
           s.find("mdm_item_profiles", r.item_id)?.shelf_life_days ?? null,
-        measured: measuredUnits.includes(r.unit.toLowerCase()),
+        measured: [r.unit, stockUnit].some((u) =>
+          measuredUnits.includes(u.toLowerCase()),
+        ),
         storeId: homes.get(r.item_id)?.[0] ?? null,
         problem,
       };
@@ -447,15 +518,25 @@ function orderLinesOf(g, b, receivedOn, storeId) {
       check(item.in_use, 422, item.code + " is not Active in the Item Master");
       const problem = unitProblem(g.s, item, x.unit);
       check(!problem, 422, problem);
+      const kept = baseUnit(g.s, item.id) ?? x.unit,
+        rate = x.rate_paise + x.freight_paise,
+        factor = sameUnit(kept, x.unit)
+          ? null
+          : factorOf(g.s, item.id, x.unit);
       return {
         order_line_id: x.order_line_id,
         schedule_id: x.id,
         item_id: item.id,
-        unit: x.unit,
-        ...quantities(l),
+        unit: factor ? kept : x.unit,
+        ...(factor
+          ? {
+              ...bothUnits(quantities(l), x.unit, factor),
+              order_rate_paise: rate,
+            }
+          : quantities(l)),
         bin_id: binOf(g, storeId, l.binId),
         made_on: madeOf(g, item, l.madeOn, receivedOn),
-        rate_paise: x.rate_paise + x.freight_paise,
+        rate_paise: factor ? rateToBase(rate, factor) : rate,
         wbs_code: x.wbs_code,
         budget_line_id: x.budget_line_id,
         cost_code: x.cost_code,
@@ -472,14 +553,20 @@ export function provisionalRate(
   { orderLineId, place, storeId },
 ) {
   const { s } = g,
-    line = orderLineId && s.find("proc_order_lines", orderLineId);
-  if (line && sameUnit(line.unit, unit) && line.rate_paise)
-    return [line.rate_paise + line.freight_paise, "EXPECTED_ORDER"];
-  const last = lastRates(g, item.id, 5).find((r) => sameUnit(r.unit, unit));
+    line = orderLineId && s.find("proc_order_lines", orderLineId),
+    // A rate for a bag is the rate of a tonne only by the item's own factor.
+    here = (paise, from) => convertRate(s, item.id, paise, from, unit);
+  const expected =
+    line?.rate_paise && here(line.rate_paise + line.freight_paise, line.unit);
+  if (expected) return [expected, "EXPECTED_ORDER"];
+  const last = lastRates(g, item.id, 5).find(
+    (r) => here(r.landedPaise, r.unit) !== null,
+  );
   if (last && last.on >= offset(today(g.deps), -90))
-    return [last.landedPaise, "LAST_ORDER"];
-  if (place.now?.rate_paise && sameUnit(place.now.unit, unit))
-    return [place.now.rate_paise, "BUDGET"];
+    return [here(last.landedPaise, last.unit), "LAST_ORDER"];
+  const budgeted =
+    place.now?.rate_paise && here(place.now.rate_paise, place.now.unit);
+  if (budgeted) return [budgeted, "BUDGET"];
   const stock = stockOf(s, storeId, item.id);
   if (stock?.quantity_milli && stock.value_paise)
     return [
@@ -507,7 +594,7 @@ function freeLines(g, b, cash, receivedOn, storeId) {
       continue;
     }
     const item = activeItem(g, l?.itemCode),
-      unit = unitOfStock(g.s, item)?.stock_unit ?? text(l.unit, 20);
+      unit = baseUnit(g.s, item.id) ?? text(l.unit, 20);
     check(unit, 422, "Enter the unit of " + item.name);
     const place = placeOf(g, item, checkWork(g, l.wbsCode));
     check(
@@ -676,14 +763,23 @@ export function giveCode(g, grn, newItemId, itemCode) {
     problem = unitProblem(s, item, row.unit);
   check(!problem, 422, problem);
   const { madeOn, wbsCode, ...q } = JSON.parse(row.facts),
+    unit = baseUnit(s, item.id) ?? row.unit,
+    factor = sameUnit(unit, row.unit)
+      ? null
+      : factorOf(s, item.id, row.unit),
     place = placeOf(g, item, wbsCode);
   const line_id = s.save("inv_grn_lines", {
     project_id: g.projectId,
     grn_id: grn.id,
     position: row.position,
     item_id: item.id,
-    unit: row.unit,
+    unit,
     ...q,
+    // It has no order yet, so it is kept in the stock unit alone.
+    ...(factor && {
+      ...inStock(q, factor),
+      weighed_milli: q.weighed_milli && toBase(q.weighed_milli, factor),
+    }),
     made_on: madeOf(g, item, madeOn, grn.received_on),
     wbs_code: place.wbs_code,
     budget_line_id: place.budget_line_id,
@@ -712,7 +808,9 @@ export function changeGrn(deps, actor, id, b) {
       s.save(
         "inv_grn_lines",
         {
-          ...quantities(l),
+          ...(old.order_unit
+            ? bothUnits(quantities(l), old.order_unit, old.order_factor_micro)
+            : quantities(l)),
           made_on: madeOf(
             g,
             itemOf(s, old.item_id),
@@ -786,13 +884,20 @@ const apart = (l) =>
   l.weighed_milli != null &&
   Math.abs(l.weighed_milli - l.delivered_milli) * 200 > l.delivered_milli;
 const needsCheck = (lines) =>
-  lines.some((l) => measuredUnits.includes(l.unit.toLowerCase()) || apart(l));
+  lines.some(
+    (l) =>
+      [l.unit, l.order_unit ?? l.unit].some((u) =>
+        measuredUnits.includes(u.toLowerCase()),
+      ) || apart(l),
+  );
 // What was accepted beyond the open quantity and the tolerance of a delivery.
 function overLines(g, lines) {
   return lines.filter((l) => {
     if (!l.schedule_id) return false;
     const x = g.s.find("proc_order_schedules", l.schedule_id);
-    return l.accepted_milli > mostOf(g, x.quantity_milli) - x.received_milli;
+    return (
+      orderSide(l).accepted > mostOf(g, x.quantity_milli) - x.received_milli
+    );
   });
 }
 // The reason that keeps a receipt from being posted, or an empty text.
@@ -849,7 +954,7 @@ function send(deps, s, grn, docType, amount, key) {
   );
 }
 export const worth = (lines) =>
-  lines.reduce((n, l) => n + valueOf(l.accepted_milli, l.rate_paise), 0);
+  lines.reduce((n, l) => n + worthOf(l), 0);
 // One press of "Post receipt". What still has to be asked is asked first; the
 // last answer posts the receipt.
 export function postGrn(deps, actor, id, key) {
@@ -888,9 +993,9 @@ function go(g, id, key) {
                   (l) =>
                     itemOf(s, l.item_id).name +
                     " " +
-                    quantity(l.accepted_milli) +
+                    quantity(orderSide(l).accepted) +
                     " " +
-                    l.unit,
+                    orderSide(l).unit,
                 )
                 .join(", ")
             : grn.kind === "AWAITED" && !s.option(noOrderOption)
@@ -950,8 +1055,10 @@ export function receive(g, id) {
       quality_state = wordOnArrival(g, item),
       place = placeOf(g, item, l.wbs_code),
       planned = linksOf(s, l.id).find((k) => k.state === "PLANNED");
+    // The line is in the item's approved unit, never in that of an order.
     if (!profile.stock_unit)
       s.save("mdm_item_profiles", { stock_unit: l.unit }, profile);
+    const side = orderSide(l);
     const [rate_paise, source] = awaited
         ? provisionalRate(g, item, l.unit, {
             orderLineId: planned?.order_line_id,
@@ -959,7 +1066,7 @@ export function receive(g, id) {
             storeId: grn.store_id,
           })
         : [l.rate_paise, grn.kind === "CASH" ? "CASH" : null],
-      value = valueOf(l.accepted_milli, rate_paise);
+      value = l.order_unit ? worthOf(l) : valueOf(l.accepted_milli, rate_paise);
     check(Number.isSafeInteger(value), 422, "The amount is outside the range");
     total += value;
     const next = {
@@ -984,8 +1091,11 @@ export function receive(g, id) {
         eventId: l.id + ":rejected",
         orderLineId: l.order_line_id,
         itemId: l.item_id,
-        quantityMilli: l.rejected_milli,
-        amountPaise: valueOf(l.rejected_milli, rate_paise),
+        quantityMilli: side.rejected,
+        stockMilli: l.rejected_milli,
+        amountPaise: l.order_unit
+          ? valueOf(side.rejected, side.rate)
+          : valueOf(l.rejected_milli, rate_paise),
         reason: l.reject_reason,
         vendor,
       });
@@ -1032,14 +1142,19 @@ export function receive(g, id) {
       vendor,
       parent: order && open.get(order.event_id),
       place,
-      unit: l.unit,
-      quantityMilli: l.accepted_milli,
+      // The order and the budget count in the order's unit.
+      unit: side.unit,
+      quantityMilli: side.accepted,
       amountPaise: value,
       more: order && {
         orderId: grn.order_id,
         orderLineId: order.id,
         scheduleId: l.schedule_id,
-        shortMilli: l.short_milli,
+        shortMilli: side.short,
+        ...(l.order_unit && {
+          stockMilli: l.accepted_milli,
+          stockUnit: l.unit,
+        }),
       },
     });
     first ??= sent;
@@ -1446,6 +1561,18 @@ export function oneGrn(deps, actor, id) {
         usedIn: l.used_milli ? usedBy(s, l.id) : [],
         ratePaise: values ? l.rate_paise : null,
         valuePaise: values ? l.value_paise : null,
+        // What was counted, when the order has another unit than the store.
+        counted: l.order_unit
+          ? {
+              unit: l.order_unit,
+              factorMicro: l.order_factor_micro,
+              deliveredMilli: l.order_delivered_milli,
+              acceptedMilli: l.order_accepted_milli,
+              rejectedMilli: l.order_rejected_milli,
+              shortMilli: l.order_short_milli,
+              ratePaise: values ? l.order_rate_paise : null,
+            }
+          : null,
         rateSource: l.rate_source,
         rateWord: rateSources[l.rate_source] ?? null,
         schedule: x && {
@@ -1459,8 +1586,9 @@ export function oneGrn(deps, actor, id) {
           ),
           label: deliveryWord(
             deliveryState({ ...x, vendor_milli: 0 }, today(deps)),
-            l.unit,
+            orderSide(l).unit,
           ),
+          unit: orderSide(l).unit,
         },
       };
     }),
@@ -1483,6 +1611,9 @@ const links = (g, lines, values) =>
         state: k.state,
         quantityMilli: k.quantity_milli,
         unit: l.unit,
+        counted: k.order_unit
+          ? { unit: k.order_unit, quantityMilli: k.linked_order_milli }
+          : null,
         linkedOn: k.linked_on,
         ...(values && {
           orderRatePaise: k.order_rate,
