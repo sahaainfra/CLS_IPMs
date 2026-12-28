@@ -1262,11 +1262,7 @@
   min-width: 0;
 }
 .frame.frame .content .deskHeader > label > small {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  display: none;
 }
 
 /* With a mouse the band stands right under the top bar, so lists start as high
@@ -1280,4 +1276,18 @@
   margin: 0 0 0 12px;
   font-size: var(--detail-size);
   white-space: nowrap;
+}
+
+/* Three figures side by side on a phone leave the label one line. */
+@media (max-width: 767px) {
+  .frame:not(.comfortable) .content :is(.stats, .setupHome > .stats) button {
+    padding-inline: 5px;
+  }
+  .frame:not(.comfortable) .content .setupHome > .stats > button:not(:last-child:nth-child(3n + 1)):has(.machineBadge) {
+    padding-inline: 5px 22px;
+  }
+  .frame:not(.comfortable) .content .setupHome > .stats > button:not(:last-child:nth-child(3n + 1)) .machineBadge {
+    width: 18px;
+    height: 18px;
+  }
 }
