@@ -56,6 +56,14 @@
   font-size: var(--detail-size);
   white-space: nowrap;
 }
+@media (max-width: 767px) {
+  .frame .budPage .steps {
+    row-gap: 1px;
+  }
+  .frame .budPage .steps li {
+    padding-block: 1px;
+  }
+}
 .frame .budPage .kitToolbar > :is(label, select):first-child {
   flex: 1 1 10rem;
   max-width: 22rem;

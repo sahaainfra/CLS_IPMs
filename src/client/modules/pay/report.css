@@ -500,3 +500,20 @@
   width: auto;
   padding-inline: 4px;
 }
+
+/* On a phone the period stands beside the language and the two files. */
+@media (max-width: 479px) {
+  .frame .payPage:has(> .payReportFields) .payGrid > .payLine {
+    flex-wrap: nowrap;
+  }
+  .frame .payPage:has(> .payReportFields) .payGrid > .payLine > small {
+    flex: 1 1 0;
+    min-width: 5rem;
+    line-height: 1.15;
+    overflow-wrap: normal;
+  }
+  .frame .payPage:has(> .payReportFields) .payGrid > .payLine > .downloads {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useItemGst } from "../../platform/tax/gst";
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { Pending, useMasterData } from "./Pending";
 import { pageFor, taxPages } from "../../../shared/mdmPages";
 const rupees = (n) =>
@@ -123,7 +124,7 @@ export function TaxView({ actor, scope, t, open, go, revision }) {
   return (
     <>
       {data.length > 1 && (
-        <div className="mdmActions">
+        <DeskTabs>
           {data.map((b) => (
             <button
               key={b.projectId}
@@ -133,7 +134,7 @@ export function TaxView({ actor, scope, t, open, go, revision }) {
               {b.projectId}
             </button>
           ))}
-        </div>
+        </DeskTabs>
       )}
       <div className="taxGrid">
         <div className="stack">

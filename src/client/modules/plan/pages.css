@@ -893,3 +893,15 @@ dialog.planHome {
     margin-block-start: 4px;
   }
 }
+
+/* The band is taller than before, so the parts above the first record of these
+   pages stand closer together on a phone. */
+@media (max-width: 479px) {
+  .frame:not(.comfortable) .content .planPages:has(.ganttRow, .planBarRow, .proofGrid, .milestoneRow) {
+    row-gap: 2px;
+  }
+  .frame:not(.comfortable) .content .planPages .planHead > .status:last-child {
+    padding-block: 0;
+    line-height: 1.2;
+  }
+}

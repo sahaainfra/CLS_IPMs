@@ -131,5 +131,16 @@
   .frame.frame .payMaster .kitToolbar {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: 0;
+  }
+  .frame:not(.comfortable) .content .payMaster {
+    row-gap: 2px;
+  }
+  .frame .payMaster .masterList.panel {
+    padding-block: 0;
+  }
+  .frame .payMaster .masterList article {
+    padding-block: 1px;
   }
 }
