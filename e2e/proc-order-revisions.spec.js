@@ -83,8 +83,31 @@ everySize(
       await sheet.locator("select").selectOption("QTY_CHANGE");
       await sheet.locator("textarea").fill("Two more slabs in January");
       await review(page, w, "", "dialog[open]");
-      await sheet.getByRole("button", { name: "Start", exact: true }).click();
       const form = page.locator(".procForm");
+      // Hold the refresh after Start. The live order must never become a
+      // temporary editor that discards input when the revision arrives.
+      const orderId = new URL(page.url().replace("/#", "")).searchParams.get(
+        "id",
+      );
+      const detail = "**/api/v1/proc/orders/" + orderId;
+      const release = Promise.withResolvers();
+      await page.route(
+        detail,
+        async (route) => {
+          await release.promise;
+          await route.continue();
+        },
+        { times: 1 },
+      );
+      try {
+        await Promise.all([
+          page.waitForRequest(detail),
+          sheet.getByRole("button", { name: "Start", exact: true }).click(),
+        ]);
+        await expect(form).toHaveCount(0);
+      } finally {
+        release.resolve();
+      }
       await expect(form).toBeVisible();
       await form
         .getByLabel(/^Quantity/)
@@ -93,6 +116,7 @@ everySize(
       await form.getByLabel("Delivery quantity 4").fill("3400");
       await review(page, w, "", ".procPage");
       await shot("order-amend");
+      await expect(form.getByLabel(/^Quantity/).first()).toHaveValue("13000");
       await button("Save").click();
       await expect(m).toContainText("Rev 1 not sent yet: +200.000 bag");
       await button("Submit").click();

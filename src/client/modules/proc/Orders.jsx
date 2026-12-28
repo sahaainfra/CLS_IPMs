@@ -382,7 +382,9 @@ function Order({ actor, route, go, scope, hasPath, t }) {
     "",
     undefined,
     String(version),
-    true,
+    // Starting an amendment refreshes the order. Never mount an editor
+    // with the previous revision while the new draft is in flight.
+    !editing,
   );
   const history = route.q === "revisions",
     back = () => go(ordersPath, "All", "", scope, data && { q: data.type });
@@ -411,7 +413,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
     live =
       !work &&
       ["APPROVED", "ISSUED", "CLOSED", "CANCELLED"].includes(data.state);
-  if (editing)
+  if (editing && data.canEdit)
     return (
       <div className="finMaster procPage">
         <PageHeader
