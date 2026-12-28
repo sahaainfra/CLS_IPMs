@@ -47,6 +47,7 @@ import { reconFiles, reconResolver } from "./reconciliations.js";
 import { reductionResolver } from "./reductions.js";
 import { scrapFiles } from "./scraps.js";
 import { arrivalFiles, dispatchFiles, transferResolver } from "./transfers.js";
+import "./close.js";
 import "./events.js";
 
 // What a batching plant was given, for its consumption page. Kilograms, the way

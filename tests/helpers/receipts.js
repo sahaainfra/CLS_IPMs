@@ -211,3 +211,22 @@ export function decide(deps, who, docType, docId, action = "approve") {
     key(),
   );
 }
+// Gives a person one more role in a project, for a role that the demo lacks.
+export function giveRole(login, role_code, project_id = lake) {
+  const next = {
+    ...row("SELECT * FROM iam_assignments WHERE deleted_at IS NULL LIMIT 1"),
+    id: "test-role-" + key(),
+    user_id: actor(login).userId,
+    role_code,
+    project_id,
+    expires_on: null,
+  };
+  db.prepare(
+    `INSERT INTO iam_assignments(${Object.keys(next).join()}) VALUES(${Object.keys(
+      next,
+    )
+      .map(() => "?")
+      .join()})`,
+  ).run(...Object.values(next));
+  return login;
+}

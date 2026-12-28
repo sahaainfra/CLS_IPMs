@@ -353,8 +353,8 @@ export function closeSummary(deps, a, codes, mod) {
   const day = today(deps);
   const out = {};
   // Module readers can see the status of their own projects, without board access.
-  const dedicated = ["plant", "rmc", "proj","bud","proc","ctr"].includes(mod);
-  const permission = mod==="proc"?"proc.home.view":mod==="ctr"?"ctr.subhome.view":mod==="bud"?"bud.budget.view":mod === "proj" ? "proj.project.view" : dedicated ? mod + ".register.view" : "core.misclose.view";
+  const dedicated = ["plant", "rmc", "proj","bud","proc","ctr","inv"].includes(mod);
+  const permission = mod==="inv"?"inv.home.view":mod==="proc"?"proc.home.view":mod==="ctr"?"ctr.subhome.view":mod==="bud"?"bud.budget.view":mod === "proj" ? "proj.project.view" : dedicated ? mod + ".register.view" : "core.misclose.view";
   if (
     option("ui.opt.dash_close") &&
     isEnabled(deps.db, "ff.core.p0104", deps.config.mode, c) &&
