@@ -9,52 +9,6 @@ concurrency:
   group: erp-073-full
   cancel-in-progress: true
 jobs:
-  fit:
-    if: contains(github.event.head_commit.message, '[fit]')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [mobile, tablet, desktop]
-        modules:
-          - proj collab calendar welcome
-          - plant field budgets home me mis-close
-          - admin iam core mdm account settings
-          - plan payroll pay
-          - rmc hr att leave my-day my-hr my-team
-          - inv est agentic ui work
-          - ctr finance bill billing quality safety site
-          - bud training expenses proc performance
-          - labour exit grievances disciplinary drawings reports tenders
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y poppler-utils
-          npm ci
-          npx playwright install --with-deps chromium
-      - env:
-          PROJECT: ${{ matrix.project }}
-          MODULES: ${{ matrix.modules }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p out; code=0
-          for m in $MODULES; do
-            WORDS_MODULE=$m WORDS_MEASURE=$PWD/out/$m npx playwright test e2e/words-fit.spec.js -g walk --project="$PROJECT" --workers=1 --reporter=list || code=1
-          done
-          rm -f out/*/widths.jsonl
-          tar czf /tmp/out.tgz -C out .
-          node -e 'const fs=require("fs");fs.writeFileSync("/tmp/b.json",JSON.stringify({encoding:"base64",content:fs.readFileSync("/tmp/out.tgz","base64")}))'
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/b.json --jq .sha)
-          echo "::notice title=results::$sha $PROJECT-$(echo $MODULES | cut -d' ' -f1)"
-          exit $code
   browser:
     if: contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[specs')
     runs-on: ubuntu-24.04
@@ -113,3 +67,49 @@ jobs:
           echo "::notice title=results::$sha ${{ matrix.project }}-${{ matrix.group }}"
     env:
       PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/report.json
+  fit:
+    if: contains(github.event.head_commit.message, '[fit]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [mobile, tablet, desktop]
+        modules:
+          - proj collab calendar welcome
+          - plant field budgets home me mis-close
+          - admin iam core mdm account settings
+          - plan payroll pay
+          - rmc hr att leave my-day my-hr my-team
+          - inv est agentic ui work
+          - ctr finance bill billing quality safety site
+          - bud training expenses proc performance
+          - labour exit grievances disciplinary drawings reports tenders
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          npm ci
+          npx playwright install --with-deps chromium
+      - env:
+          PROJECT: ${{ matrix.project }}
+          MODULES: ${{ matrix.modules }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out; code=0
+          for m in $MODULES; do
+            WORDS_MODULE=$m WORDS_MEASURE=$PWD/out/$m npx playwright test e2e/words-fit.spec.js -g walk --project="$PROJECT" --workers=1 --reporter=list || code=1
+          done
+          rm -f out/*/widths.jsonl
+          tar czf /tmp/out.tgz -C out .
+          node -e 'const fs=require("fs");fs.writeFileSync("/tmp/b.json",JSON.stringify({encoding:"base64",content:fs.readFileSync("/tmp/out.tgz","base64")}))'
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/b.json --jq .sha)
+          echo "::notice title=results::$sha $PROJECT-$(echo $MODULES | cut -d' ' -f1)"
+          exit $code

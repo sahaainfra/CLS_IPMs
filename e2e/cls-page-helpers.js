@@ -140,6 +140,10 @@ export async function noCutText(page) {
           );
         });
       if (!rects.length) continue;
+      // The browser reports a line with an ellipsis twice, whole and cut. Both
+      // are clipped to the heading above, so they are the same painted line.
+      if (ellipsis && new Set(rects.map((r) => Math.round(r.top))).size === 1)
+        rects.splice(0, rects.length, rects.reduce((a, b) => (b.width > a.width ? b : a)));
       const control = el.closest(
         "button,.bottom a,th,h1,h2,h3,[role=tab],.status,.figure",
       );

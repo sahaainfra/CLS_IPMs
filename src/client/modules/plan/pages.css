@@ -415,6 +415,10 @@ dialog.planHome {
 .frame .content .monthDays button {
   padding: 2px;
 }
+.monthDays > b {
+  font-size: var(--detail-size);
+  overflow-wrap: normal;
+}
 
 /* Baseline revisions */
 .revBanner {
