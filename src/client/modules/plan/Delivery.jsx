@@ -101,7 +101,7 @@ function Reports({ actor, project, t, route, retry, refresh }) {
   if (!c) return <Pending error={catalog.error} retry={retry} t={t} />;
   return (
     <>
-      <div className="stats">
+      <div className="stats planReportFigures">
         {[
           ["Forecast finish", day(c.forecast)],
           ["Milestones late", c.late],

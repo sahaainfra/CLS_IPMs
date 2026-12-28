@@ -864,3 +864,9 @@ dialog.planHome {
     margin-block-start: 4px;
   }
 }
+
+@media (max-width: 379px) {
+  .frame .content .planPages .stats.planReportFigures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
