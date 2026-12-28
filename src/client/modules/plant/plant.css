@@ -252,7 +252,7 @@
   margin-bottom: var(--section-gap);
 }
 .frame .plantOps .plantRows .workRow > span + span {
-  flex: 0 0 44%;
+  flex: 0 0 auto;
   max-width: 44%;
   min-width: 0;
   justify-items: end;

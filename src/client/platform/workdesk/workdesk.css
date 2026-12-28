@@ -446,7 +446,7 @@
 }
 .frame .content :is(.homeList, .worklist, .directoryRows) .workRow {
   display: flex;
-  flex-direction: row;
+  flex-flow: row nowrap;
   align-items: center;
   gap: var(--section-gap);
   margin: 0;
@@ -1231,7 +1231,7 @@
   overflow-wrap: break-word;
 }
 @media (max-width: 767px) {
-  .frame .content .workRow > span:nth-child(2):last-child:not(.status) {
+  .frame .content .workRow:not(.treeLeaf) > span:nth-child(2):last-child:not(.status) {
     max-width: 46%;
   }
   /* The last figure of the row: its icon stands before the words. */
@@ -1251,10 +1251,15 @@
 /* A choice in the heading band: its label stands beside it on the same line. */
 .frame.frame .content .deskHeader > label {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 6px;
   margin: 0;
   white-space: nowrap;
+}
+.frame.frame .content .deskHeader > label > select {
+  width: auto;
+  min-width: 0;
 }
 .frame.frame .content .deskHeader > label > small {
   position: absolute;

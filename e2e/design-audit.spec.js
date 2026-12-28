@@ -61,6 +61,12 @@ test.describe("Design D audit", () => {
           .first()
           .waitFor({ state: "hidden", timeout: 15000 })
           .catch(() => {});
+        // Some pages show only a word while their first answer is on its way.
+        await page
+          .locator(".frame .content .deskHeader, .frame .content h1")
+          .first()
+          .waitFor({ timeout: 15000 })
+          .catch(() => {});
       };
       const measure = async (path, state) => {
         for (const width of widths) {

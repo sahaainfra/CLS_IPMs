@@ -125,3 +125,11 @@
 .frame .payMaster .masterTools .chips button {
   flex: none;
 }
+
+/* On a phone the search has its own row above the kinds. */
+@media (max-width: 767px) {
+  .frame.frame .payMaster .kitToolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
