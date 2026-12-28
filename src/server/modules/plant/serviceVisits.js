@@ -54,8 +54,10 @@ export const stateOf = (s, type, id) =>
   );
 const open = (state) => !state || state.status === "RETURNED";
 const select = `SELECT v.*,m.site_tag AS tag,m.name AS machine,u.name AS maker,
+ COALESCE(p.operator_name,'')<>'' AS has_operator,
  c.id AS call_instance,c.status AS call_state,w.id AS certificate_instance,w.status AS certificate_state
  FROM plant_service_visits v JOIN plant_machines m ON m.id=v.machine_id AND m.company_id=v.company_id
+ LEFT JOIN plant_profiles p ON p.company_id=v.company_id AND p.machine_id=v.machine_id AND p.project_id=v.project_id AND p.deleted_at IS NULL
  LEFT JOIN iam_users u ON u.id=v.created_by AND u.company_id=v.company_id
  LEFT JOIN wf_instances c ON c.company_id=v.company_id AND c.doc_type='${callType}' AND c.doc_id=v.id AND c.deleted_at IS NULL
  LEFT JOIN wf_instances w ON w.company_id=v.company_id AND w.doc_type='${certificateType}' AND w.doc_id=v.id AND w.deleted_at IS NULL
@@ -81,7 +83,7 @@ export const holdersOf = (s, role, projectId) =>
     role,
     projectId,
   );
-function operatorStep(s, v) {
+function operatorStep(s, v, operators = new Map()) {
   const step = (state, more = {}) => ({ state, names: [], ...more });
   if (v.operator_at)
     return step("CHECKED", {
@@ -89,15 +91,12 @@ function operatorStep(s, v) {
       by: v.operator_name,
       at: v.operator_at,
     });
-  const people = holdersOf(s, "PLANTOP", v.project_id);
+  if (!operators.has(v.project_id))
+    operators.set(v.project_id, holdersOf(s, "PLANTOP", v.project_id));
+  const people = operators.get(v.project_id);
   if (people.some((p) => p.id === v.created_by))
     return step("SKIPPED", { reason: "The operator made the record" });
-  const named = s.one(
-    "SELECT operator_name FROM plant_profiles WHERE company_id=? AND machine_id=? AND deleted_at IS NULL",
-    s.c,
-    v.machine_id,
-  )?.operator_name;
-  if (!named || !people.length)
+  if (!v.has_operator || !people.length)
     return v.operator_skip
       ? step("SKIPPED", { reason: v.operator_skip })
       : step("NONE");
@@ -767,6 +766,16 @@ export function visitResolvers(deps, decided = () => {}) {
         noApproverLeft: makerIsPm && makerIsSupervisor,
       };
     },
+    canViewPage(a, page) {
+      if (!enabled(deps, a)) return false;
+      const s = store(deps, a);
+      const visits = new Map(s.all(
+        "SELECT id,project_id FROM plant_service_visits WHERE company_id=? AND deleted_at IS NULL AND id IN (SELECT value FROM json_each(?))",
+        s.c, JSON.stringify(page.map((doc) => doc.doc_id)),
+      ).map((row) => [row.id, row.project_id]));
+      return page.every((doc) => visits.get(doc.doc_id) === doc.project_id &&
+        can(a, visitView, { projectId: doc.project_id }));
+    },
     canView(a, id, projectId) {
       return (
         enabled(deps, a) &&
@@ -831,29 +840,72 @@ export function visitResolvers(deps, decided = () => {}) {
 }
 
 // --- Read -----------------------------------------------------------------
-function waitingKey(s, v) {
+function waitingKey(s, v, operators) {
   if (v.certificate_state === "SUBMITTED") return "CERTIFICATE";
   if (["APPROVED", "REJECTED", "WITHDRAWN"].includes(v.certificate_state))
     return v.call_state === "SUBMITTED" ? "CALL" : null;
-  if (v.result && operatorStep(s, v).state === "WAITING") return "OPERATOR";
+  if (v.result && operatorStep(s, v, operators).state === "WAITING")
+    return "OPERATOR";
   if (v.call_state === "SUBMITTED" && !v.arrived_at) return "CALL";
   return "RECORDER";
 }
-function waitingWith(deps, a, s, v) {
-  const key = waitingKey(s, v);
+function pageApprovers(deps, a, s, visits, operators) {
+  const ids = [];
+  for (const v of visits) {
+    if (!can(a, "workflow.protocol.view", { projectId: v.project_id })) continue;
+    const key = waitingKey(s, v, operators);
+    if (key === "CALL") ids.push(v.call_instance);
+    if (key === "CERTIFICATE") ids.push(v.certificate_instance);
+  }
+  return ids.length ? workflow(deps).waitingForPage(a, ids) : new Map();
+}
+function waitingWith(deps, a, s, v, operators = new Map(), pending = null) {
+  const key = waitingKey(s, v, operators);
   if (!key) return null;
   if (key === "RECORDER")
     return { key, step: waitingFor[key], names: [v.maker] };
   if (key === "OPERATOR")
-    return { key, step: waitingFor[key], names: operatorStep(s, v).names };
-  const id = key === "CALL" ? v.call_instance : v.certificate_instance,
-    flow = workflow(deps);
+    return {
+      key,
+      step: waitingFor[key],
+      names: operatorStep(s, v, operators).names,
+    };
+  const id = key === "CALL" ? v.call_instance : v.certificate_instance;
   const who = can(a, "workflow.protocol.view", { projectId: v.project_id })
-    ? flow.describe(a, id).waitingWith
+    ? pending ? pending.get(id) : workflow(deps).describe(a, id).waitingWith
     : null;
   return { key, step: who?.step ?? waitingFor[key], names: who?.names ?? [] };
 }
-const summary = (s, v, days) => ({
+// Index approved visits before applying list filters, so a hidden earlier
+// repair can still flag a repeat on the requested page.
+function repeatFlags(history, days) {
+  const byMachine = Map.groupBy(
+    history.filter(
+      (r) =>
+        r.result === "COMPLETED" &&
+        r.certificate_state === "APPROVED" &&
+        r.arrived_at,
+    ),
+    (r) => r.machine_id,
+  );
+  return (v) => {
+    const at = v.arrived_at ?? v.called_at;
+    const previous = byMachine.get(v.machine_id);
+    if (!at || !previous || !v.fault_group) return false;
+    const day = Date.parse(istDay(at));
+    return previous.some((r) => {
+      if (
+        r.id === v.id ||
+        r.fault_group !== v.fault_group ||
+        r.arrived_at >= at
+      )
+        return false;
+      const gap = (day - Date.parse(visitDay(r))) / 86400000;
+      return gap >= 0 && gap <= days;
+    });
+  };
+}
+const summary = (v, repeated) => ({
   id: v.id,
   number: v.number,
   projectId: v.project_id,
@@ -869,7 +921,7 @@ const summary = (s, v, days) => ({
   nextOn: v.next_on,
   callState: v.call_state,
   certificateState: v.certificate_state,
-  cameAgain: !!cameAgain(s, v, days),
+  cameAgain: repeated,
   link: visitLink(v.project_id, v.id),
 });
 export function listVisits(deps, a, q) {
@@ -893,13 +945,15 @@ export function listVisits(deps, a, q) {
     "Invalid filter",
   );
   const word = search.trim().toLowerCase();
-  const rows = projects
-    .flatMap((p) => visitsOf(s, "project_id", p.code))
+  const operators = new Map();
+  const history = projects.flatMap((p) => visitsOf(s, "project_id", p.code));
+  const repeated = repeatFlags(history, days);
+  const rows = history
     .filter(
       (v) =>
         (!machineId || v.machine_id === machineId) &&
         (!result || v.result === result) &&
-        (!waiting || waitingKey(s, v) === waiting) &&
+        (!waiting || waitingKey(s, v, operators) === waiting) &&
         (!word ||
           [v.number, v.machine, v.tag, v.firm_name, v.engineer_name, v.fault]
             .join(" ")
@@ -912,10 +966,12 @@ export function listVisits(deps, a, q) {
         y.number.localeCompare(x.number),
     );
   const first = (+page - 1) * +size;
+  const visible = rows.slice(first, first + +size);
+  const pending = pageApprovers(deps, a, s, visible, operators);
   return {
-    rows: rows.slice(first, first + +size).map((v) => ({
-      ...summary(s, v, days),
-      waiting: waitingWith(deps, a, s, v),
+    rows: visible.map((v) => ({
+      ...summary(v, repeated(v)),
+      waiting: waitingWith(deps, a, s, v, operators, pending),
     })),
     page: +page,
     size: +size,
@@ -946,11 +1002,14 @@ export function machineVisits(deps, a, id, projectId) {
     403,
     "Machine access denied",
   );
-  const days = cameAgainDays(s);
+  const operators = new Map();
+  const history = visitsOf(s, "machine_id", id);
+  const repeated = repeatFlags(history, cameAgainDays(s));
+  const pending = pageApprovers(deps, a, s, history, operators);
   return {
-    rows: visitsOf(s, "machine_id", id).map((v) => ({
-      ...summary(s, v, days),
-      waiting: waitingWith(deps, a, s, v),
+    rows: history.map((v) => ({
+      ...summary(v, repeated(v)),
+      waiting: waitingWith(deps, a, s, v, operators, pending),
     })),
     cover: coverOf(s, id, today(deps)),
     canRecord: can(a, visitRecord, { projectId: m.project_id }),
@@ -992,8 +1051,11 @@ export function readVisit(deps, a, id, projectId) {
       return row ? { id: row.id, label: row.label } : null;
     };
   const repair = v.repair_id && stateOf(s, "PLANT_RECORD", v.repair_id);
+  const history = visitsOf(s, "machine_id", v.machine_id);
+  const repeated = repeatFlags(history, days);
+  const cameAgainOf = cameAgain(s, v, days);
   return {
-    ...summary(s, v, days),
+    ...summary(v, !!cameAgainOf),
     version: v.version,
     maker: v.maker,
     madeAt: v.created_at,
@@ -1038,7 +1100,7 @@ export function readVisit(deps, a, id, projectId) {
       v.authorised_at > v.arrived_at
     ),
     certifiedAt: v.certified_at,
-    cameAgainOf: cameAgain(s, v, days),
+    cameAgainOf,
     cover: coverOf(s, v.machine_id, visitDay(v)),
     waiting: waitingWith(deps, a, s, v),
     missing: certificateOpen ? missingParts(s, v) : [],
@@ -1071,9 +1133,9 @@ export function readVisit(deps, a, id, projectId) {
       v.created_by !== s.me &&
       step.people.some((x) => x.id === s.me),
     canRecord: can(a, visitRecord, p),
-    earlier: visitsOf(s, "machine_id", v.machine_id)
+    earlier: history
       .filter((x) => x.id !== id)
       .slice(0, 10)
-      .map((x) => summary(s, x, days)),
+      .map((x) => summary(x, repeated(x))),
   };
 }

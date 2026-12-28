@@ -539,8 +539,11 @@ test("attendance rules validate scope and times, preserve versions and require i
   assert.ok(verifyAudit(db, "CLS"));
 });
 test("attendance events, scoped histories, anomalies and registers", async (t) => {
-  // Exercise a regular shift on a fixed Tuesday, even when CI runs on Sunday in India.
-  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-22T04:30:00Z") });
+  // Keep the self punch and the previous-punch lookup on a working day in India.
+  t.mock.timers.enable({
+    apis: ["Date"],
+    now: Date.parse("2026-12-22T10:00:00+05:30"),
+  });
   const call = await login("suresh.k");
   const self = await call("hr/punch");
   assert.deepEqual(
@@ -636,7 +639,12 @@ test("attendance events, scoped histories, anomalies and registers", async (t) =
     }
     await call(path, "POST", { ...body, direction: "out" });
   }
-  assert.equal((await call("hr/punch")).projects[0].previous.direction, "out");
+  const history = await call("hr/punch");
+  assert.equal(history.projects[0].previous.direction, "out");
+  assert.deepEqual(
+    history.rows.slice(0, 2).map((row) => row.direction),
+    ["out", "in"],
+  );
   assert.equal(
     (await call("hr/today?projectId=LVR-A&q=E1011")).rows[0].label,
     "Present",
@@ -1700,5 +1708,35 @@ test("HR route declarations have registered permissions and unique paths", async
     assert.ok(permissions[right]?.length, key);
     assert.ok(!seen.has(key), key);
     seen.add(key);
+  }
+});
+
+test("HR case and expense pages select only the requested rows across authorized projects", async (t) => {
+  const hr = await login("suresh.k");
+  const pd = await login("mahesh.r");
+  const prepare = t.mock.method(db, "prepare");
+  for (const path of ["expenses/policies", "expenses/approvals", "expenses/analysis", "grievances"]) {
+    const get = path === "expenses/approvals" ? pd : hr;
+    const url = "hr/" + path;
+    const all = await get(url + "?size=100");
+    assert.ok(all.total > 1, path);
+    for (const sort of ["", "name"]) {
+      prepare.mock.resetCalls();
+      const last = await get(url + "?size=1&page=999&sort=" + sort);
+      const expected = [...all.rows];
+      if (sort) expected.sort((a, b) => a.title.localeCompare(b.title));
+      assert.equal(last.page, all.total);
+      assert.equal(last.total, all.total);
+      assert.deepEqual(last.rows, expected.slice(-1));
+      const reads = prepare.mock.calls.map(({ arguments: [sql] }) => sql)
+        .filter((sql) => /FROM hr_(cases|personnel_entries) [ce]\b/i.test(sql) &&
+          !/^SELECT (count\(\*\)|DISTINCT title)/i.test(sql));
+      assert.equal(reads.length, 1, path);
+      assert.match(reads[0], /LIMIT \? OFFSET \?/i);
+    }
+    const title = all.rows[0].title;
+    const match = await get(url + "?q=" + encodeURIComponent(title.toUpperCase()));
+    assert.ok(match.rows.some((r) => r.title === title));
+    assert.equal((await get(url + "?q=%25_")).total, 0);
   }
 });

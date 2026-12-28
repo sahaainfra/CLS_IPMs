@@ -5,7 +5,7 @@ import { transaction } from "../../platform/db/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { check, valid } from "../eng/validators.js";
 import { validProject } from "../../../shared/numbering.js";
-import { guard, scope, paginate } from "./staff.js";
+import { guard, scope } from "./staff.js";
 import { profile } from "./punches.js";
 import { parseQuery, date } from "./validators.js";
 import { stamp, recordChange } from "./repository.js";
@@ -40,48 +40,50 @@ export const caseRoutes = casePages.flatMap(([k, path, right]) => {
     ]);
   return routes;
 });
-function expenses(db, args, analysis) {
-  const source = ` FROM hr_personnel_entries e JOIN wf_instances w ON w.company_id=e.company_id AND w.doc_id=e.id AND w.doc_type='HR_EXPENSE' AND w.deleted_at IS NULL
- JOIN hr_people p ON p.company_id=e.company_id AND p.project_id=e.project_id AND p.code=e.person_code
- WHERE e.company_id=? AND e.project_id=? AND e.deleted_at IS NULL AND p.deleted_at IS NULL`;
-  if (analysis)
-    return db
-      .prepare(
-        `SELECT e.title,w.status AS state,COUNT(*) AS count,SUM(e.amount_paise) AS amountPaise` +
-          source +
-          " AND e.kind='claim' GROUP BY e.title,w.status ORDER BY e.title,w.status",
-      )
-      .all(...args);
-  return db
-    .prepare(
-      `SELECT e.id,e.title,e.details,e.event_on AS day,e.amount_paise AS amountPaise,e.number,p.name,w.status AS state,e.kind` +
-        source +
-        " ORDER BY e.updated_at DESC,e.id",
-    )
-    .all(...args);
+// SQLite lower() only folds ASCII. Match the same Unicode text as the UI.
+const registered = new WeakSet();
+function registerSearch(db) {
+  if (registered.has(db)) return;
+  db.function("hr_case_contains", { deterministic: true }, (text, q) =>
+    Number(text.toLowerCase().includes(q)),
+  );
+  registered.add(db);
 }
-function fetchCases(db, args, actor, k, own, manager) {
-  let sql = `SELECT c.id,c.created_by AS creator,c.version,c.title,c.details,c.event_on AS day,c.response,c.person_code AS person,p.name,c.kind,c.state,w.status AS flow
- FROM hr_cases c LEFT JOIN hr_people p ON p.company_id=c.company_id AND p.project_id=c.project_id AND p.code=c.person_code
+function expenses(analysis) {
+  const source = ` FROM hr_personnel_entries e
+ JOIN json_each(?) site ON site.key=e.project_id
+ JOIN wf_instances w ON w.company_id=e.company_id AND w.doc_id=e.id AND w.doc_type='HR_EXPENSE' AND w.deleted_at IS NULL
+ JOIN hr_people p ON p.company_id=e.company_id AND p.project_id=e.project_id AND p.code=e.person_code
+ WHERE e.company_id=? AND e.deleted_at IS NULL AND p.deleted_at IS NULL`;
+  if (analysis)
+    return `SELECT e.project_id AS project,e.title,w.status AS state,COUNT(*) AS count,SUM(e.amount_paise) AS amountPaise
+      ${source} AND e.kind='claim' GROUP BY e.project_id,e.title,w.status`;
+  return `SELECT e.project_id AS project,e.updated_at AS updated,e.id,e.title,e.details,e.event_on AS day,
+    e.amount_paise AS amountPaise,e.number,p.name,w.status AS state,e.kind${source}`;
+}
+function caseSource(k, args, user) {
+  let sql = `SELECT c.project_id AS project,c.updated_at AS updated,c.id,c.created_by AS creator,c.version,c.title,
+ c.details,c.event_on AS day,c.response,c.person_code AS person,p.name,c.kind,c.state,w.status AS flow
+ FROM hr_cases c JOIN json_each(?) site ON site.key=c.project_id
+ LEFT JOIN hr_people p ON p.company_id=c.company_id AND p.project_id=c.project_id AND p.code=c.person_code
  LEFT JOIN wf_instances w ON w.company_id=c.company_id AND w.doc_id=c.id AND w.doc_type='HR_EXIT' AND w.deleted_at IS NULL
- WHERE c.company_id=? AND c.project_id=? AND c.deleted_at IS NULL AND c.kind=?`;
-  const params = [...args, stored(k)];
+ WHERE c.company_id=? AND c.deleted_at IS NULL AND c.kind=?`;
+  args.push(stored(k));
+  const own = "c.person_code=json_extract(site.value,'$.person')";
   if (k === "mine" || k === "clearance") {
     sql +=
-      " AND c.person_code=?" +
+      " AND " +
+      own +
       (k === "mine" ? " AND c.state<>'Draft'" : " AND w.status='APPROVED'");
-    params.push(own?.person ?? null);
-  } else if (
-    ["exit", "grievance"].includes(k) ||
-    (!manager && stored(k) === "grievance")
-  ) {
-    sql += " AND c.created_by=? AND c.person_code=?";
-    params.push(actor.userId, own?.person ?? null);
+  } else if (k === "exit" || k === "grievance") {
+    sql += " AND c.created_by=? AND " + own;
+    args.push(user);
   } else if (stored(k) === "grievance") {
-    sql += " AND (c.state<>'Draft' OR c.created_by=?)";
-    params.push(actor.userId);
+    sql += ` AND CASE WHEN json_extract(site.value,'$.manager')
+      THEN c.state<>'Draft' OR c.created_by=? ELSE c.created_by=? AND ${own} END`;
+    args.push(user, user);
   } else if (stored(k) === "exit") sql += " AND w.id IS NOT NULL";
-  return db.prepare(sql + " ORDER BY c.updated_at DESC,c.id").all(...params);
+  return sql;
 }
 export function readCases(deps, actor, action, query) {
   const { db } = deps,
@@ -90,11 +92,12 @@ export function readCases(deps, actor, action, query) {
   guard(deps, actor, right);
   const q = parseQuery(query),
     projects = scope(db, actor, q.projectId, right),
-    rows = [];
+    access = new Map();
   for (const site of projects) {
     const args = [actor.companyId, site.code],
       manager = can(actor, manage, { projectId: site.code }),
       own = profile(db, args, actor.userId);
+    access.set(site.code, { site, manager, person: own?.person });
     site.editable =
       caseForms.includes(k) && (editRight(k) === manage ? manager : !!own);
     if (k === "discipline")
@@ -103,44 +106,89 @@ export function readCases(deps, actor, action, query) {
           "SELECT code,name FROM hr_people WHERE company_id=? AND project_id=? AND kind='Staff' AND deleted_at IS NULL ORDER BY name",
         )
         .all(...args);
-    const list = ["review", "analysis"].includes(k)
-      ? expenses(db, args, k === "analysis")
-      : fetchCases(db, args, actor, k, own, manager);
-    for (const r of list) {
-      if (q.id && r.id !== q.id) continue;
-      if (
-        ![r.title, r.details, r.number, r.name, r.state, site.name]
-          .join(" ")
-          .toLowerCase()
-          .includes(q.q)
-      )
-        continue;
-      const author = r.creator === actor.userId;
-      delete r.creator;
-      r.project = site.code;
-      r.editable =
-        site.editable &&
-        (k === "policy" ||
-          (author &&
-            r.state === "Draft" &&
-            (!r.flow || r.flow === "RETURNED")));
-      if (
-        (k === "exit" && r.editable && !r.flow) ||
-        (k === "grievance" && r.editable) ||
-        (k === "discipline" && r.editable) ||
-        (k === "mine" && r.state === "Issued") ||
-        (k === "complaint" && manager && !author && r.state === "Open") ||
-        (k === "clearance" && r.state !== "Cleared")
-      )
-        r.action = actions[k];
-      if (r.flow && r.state !== "Cleared")
-        r.state = k === "clearance" ? "Pending" : r.flow;
-      rows.push(r);
-    }
   }
-  if (q.id) check(rows.length, 404, "Record not found");
-  if (q.sort) rows.sort((a, b) => a.title.localeCompare(b.title));
-  return paginate(rows, q, { projects });
+  // Scope, ownership and draft visibility apply before counting or paging.
+  const sites = Object.fromEntries(
+    [...access].map(([code, { manager, person }]) => [
+      code,
+      { manager, person },
+    ]),
+  );
+  const args = [JSON.stringify(sites), actor.companyId];
+  const analysis = k === "analysis";
+  const source =
+    analysis || k === "review"
+      ? expenses(analysis)
+      : caseSource(k, args, actor.userId);
+  let from = " FROM (" + source + ") x WHERE 1";
+  if (q.id) {
+    check(!analysis, 404, "Record not found");
+    from += " AND x.id=?";
+    args.push(q.id);
+  }
+  if (q.q) {
+    registerSearch(db);
+    const fields = analysis
+      ? "title,NULL,NULL,NULL,state"
+      : k === "review"
+        ? "title,details,number,name,state"
+        : "title,details,NULL,name,state";
+    from += ` AND hr_case_contains(concat_ws(' ',${fields
+      .split(",")
+      .map((f) => "coalesce(" + f + ",'')")
+      .join(",")},(SELECT value FROM json_each(?) WHERE key=x.project)),?)`;
+    args.push(
+      JSON.stringify(Object.fromEntries(projects.map((p) => [p.code, p.name]))),
+      q.q,
+    );
+  }
+  const total = db.prepare("SELECT count(*) AS n" + from).get(...args).n;
+  if (q.id) check(total, 404, "Record not found");
+  const size = q.size;
+  const page = Math.min(q.page, Math.max(1, Math.ceil(total / size)));
+  let prefix = "";
+  let order = analysis ? "project,title,state" : "project,updated DESC,id";
+  if (q.sort) {
+    // Keep the original locale ordering without loading private case details.
+    const titles = db
+      .prepare("SELECT DISTINCT title" + from)
+      .all(...args)
+      .map((r) => r.title)
+      .sort((a, b) => a.localeCompare(b));
+    prefix = "WITH ranks AS MATERIALIZED (SELECT value,key FROM json_each(?)) ";
+    order = "(SELECT key FROM ranks WHERE value=x.title)," + order;
+    args.unshift(JSON.stringify(titles));
+  }
+  const rows = db
+    .prepare(
+      prefix + "SELECT x.*" + from + " ORDER BY " + order + " LIMIT ? OFFSET ?",
+    )
+    .all(...args, size, (page - 1) * size);
+  for (const r of rows) {
+    const { site, manager } = access.get(r.project);
+    delete r.updated;
+    const author = r.creator === actor.userId;
+    delete r.creator;
+    r.editable =
+      site.editable &&
+      (k === "policy" ||
+        (author && r.state === "Draft" && (!r.flow || r.flow === "RETURNED")));
+    if (
+      (k === "exit" && r.editable && !r.flow) ||
+      (k === "grievance" && r.editable) ||
+      (k === "discipline" && r.editable) ||
+      (k === "mine" && r.state === "Issued") ||
+      (k === "complaint" && manager && !author && r.state === "Open") ||
+      (k === "clearance" && r.state !== "Cleared")
+    )
+      r.action = actions[k];
+    if (r.flow && r.state !== "Cleared")
+      r.state = k === "clearance" ? "Pending" : r.flow;
+  }
+  return {
+    data: { projects, rows, total, page, size },
+    page: { total, page, size },
+  };
 }
 const note = (v) =>
   typeof v === "string" && v.trim().length > 0 && v.length <= 1500;

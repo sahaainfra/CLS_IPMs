@@ -37,7 +37,7 @@ export async function dense(page, kind, layout) {
       const shown = (e) => e.checkVisibility() && e.clientWidth > 0;
       const problems = [
         ...document.querySelectorAll(
-          "button, .status, .chips > *, [role=tab], h1, h2,.pageTitle, .rmcEntry .phoneAction, .rmcEntry .phoneAction .chips",
+          "button, .status, .chips > *, [role=tab], h1, h2, .pageTitle, .plantOps:has(.plantBoard) > .downloads, .payGrid .downloads, .mdmReports .registerRow .downloads, .rmcEntry .phoneAction, .rmcEntry .phoneAction .chips",
         ),
       ]
         .filter((e) => shown(e) && e.scrollWidth > e.clientWidth)
@@ -393,6 +393,7 @@ async function visitLayout(page, screen, lang, width, pending) {
       if (width < 1024) await page.locator(".drawerToggle").click();
       else await page.locator(".rail").waitFor();
     } else if (state === "search") await page.keyboard.press("Control+k");
+    else if (state === "capture") await page.locator(".tools .capture").click();
     else
       await page
         .locator(

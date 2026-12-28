@@ -65,6 +65,28 @@ export function repository(db) {
  AND NOT EXISTS(SELECT 1 FROM hr_covers hc WHERE hc.company_id=u.company_id AND hc.person=u.id AND hc.project_id=d.place AND hc.state='Approved' AND date(d.at,'+330 minutes') BETWEEN hc.start_on AND hc.end_on)`;
   // A step may name several roles, "DIR,PD,CFO". Any one of them decides it,
   // and every role keeps its own matrix, limits and cover.
+  // Match candidates with the same delegation, matrix and authority rules
+  // as a single approval, including tasks shared by several roles.
+  function pageTasks(companyId, ids, at) {
+    const rows = all(
+      `WITH d AS (
+        SELECT w.*, t.seq, t.role AS roles, r.value AS role, t.assignee,
+          coalesce(t.place,w.project_id) AS place, ? AS at, 0 AS wide,
+          f.steps AS definitions
+        FROM wf_instances w
+        LEFT JOIN wf_tasks t ON t.instance_id=w.id AND t.action IS NULL AND t.deleted_at IS NULL
+        LEFT JOIN wf_definitions f ON f.id=w.definition_id
+        LEFT JOIN json_each('["'||replace(t.role,',','","')||'"]') r
+        WHERE w.company_id=? AND w.deleted_at IS NULL AND w.id IN (SELECT value FROM json_each(?))
+      )
+      SELECT d.id,d.doc_type,d.doc_id,d.project_id,d.context,d.seq,d.roles,
+        d.maker_name,d.definitions,u.id AS userId,u.name AS userName
+      FROM d LEFT JOIN iam_users u ON d.seq>0 AND ${eligible}
+      ORDER BY d.id,u.name`,
+      at, companyId, JSON.stringify(ids),
+    );
+    return Map.groupBy(rows, (row) => row.id);
+  }
   function candidates(doc, task, at, companyWide = false) {
     if (task.role.includes(",")) {
       const found = new Map();
@@ -160,6 +182,7 @@ export function repository(db) {
     history,
     steps,
     candidates,
+    pageTasks,
     actingRole,
     inbox,
   };

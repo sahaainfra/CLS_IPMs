@@ -18,6 +18,20 @@ export function LanguageProvider({ actor, setActor, children }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const enabled = actor.flags?.includes("ff.core.words1");
+  // The drawer may first open offline, before either script has been painted.
+  useEffect(() => {
+    if (!enabled || !document.fonts?.load) return;
+    function loadMenuFonts() {
+      if (!navigator.onLine) return;
+      void Promise.allSettled([
+        document.fonts.load('600 16px "Noto Sans Telugu"', languageNames.te),
+        document.fonts.load('400 16px "Noto Sans Devanagari"', languageNames.hi),
+      ]);
+    }
+    loadMenuFonts();
+    window.addEventListener("online", loadMenuFonts);
+    return () => window.removeEventListener("online", loadMenuFonts);
+  }, [enabled]);
   const owner = ownerKey(actor);
   useEffect(() => {
     document.documentElement.lang = actor.language;

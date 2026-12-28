@@ -1,3 +1,4 @@
+import { ChartColumn } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   countsPath,
@@ -98,8 +99,13 @@ export default function MyDay({ actor, go, scope, hasPath }) {
         primary={<>{buttons}</>}
         phoneAction
         icon={
-          <button type="button" onClick={figures}>
-            {t("Figures")}
+          <button
+            type="button"
+            onClick={figures}
+            aria-label={t("Figures")}
+            title={t("Figures")}
+          >
+            <ChartColumn size={18} aria-hidden="true" />
           </button>
         }
       />
