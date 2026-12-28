@@ -684,3 +684,12 @@
     justify-content: center;
   }
 }
+
+@media (max-width: 479px) {
+  .plantShift .plantPhotos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .frame .content .plantOps form:has(> .plantSave) > .phoneAction:not(:empty) {
+    position: static;
+  }
+}

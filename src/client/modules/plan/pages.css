@@ -870,3 +870,16 @@ dialog.planHome {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+@media (min-width: 768px) {
+  .programmeTable.planRows th:first-child {
+    max-width: none;
+    white-space: nowrap;
+  }
+  .frame .content .planPages .programmeTable + .chips {
+    padding-block: 8px;
+  }
+  .planPages .deskTabs + .programmeTable.planRows {
+    margin-block-start: 4px;
+  }
+}
