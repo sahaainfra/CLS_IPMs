@@ -853,3 +853,9 @@ dialog.planHome {
     line-height: 1.2;
   }
 }
+@media (max-width: 479px) {
+  .planPages:has(.ganttRow) .planFacts {
+    padding-block: 1px;
+    row-gap: 1px;
+  }
+}
