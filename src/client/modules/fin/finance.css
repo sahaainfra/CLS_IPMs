@@ -640,12 +640,7 @@
 
 @media (max-width: 420px) {
   .finCards .finCardTop {
-    flex-wrap: wrap;
     gap: 3px;
-  }
-  .finCards .finCardTop > .status {
-    flex: none;
-    max-width: 100%;
   }
 }
 @media (max-width: 1023px) {
@@ -694,4 +689,15 @@
     overflow-wrap: normal;
     word-break: normal;
   }
+}
+
+.finCards .finCardTop {
+  flex-wrap: wrap;
+}
+.finCards .finCardTop > .status {
+  flex: none;
+  max-width: 100%;
+}
+.finMaster[data-master="gst"] .finCards .facts > div:first-child {
+  grid-column: 1 / -1;
 }
