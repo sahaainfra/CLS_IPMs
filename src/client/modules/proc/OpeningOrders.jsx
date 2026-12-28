@@ -303,7 +303,11 @@ function ImportOrders({ project, t, done }) {
               {["Row", "Vendor", "Item", "WBS code", "Amount", "Budget line"]
                 .concat("Result")
                 .map((label) => (
-                  <th key={label} scope="col">
+                  <th
+                    key={label}
+                    scope="col"
+                    className={label === "Amount" ? "num" : undefined}
+                  >
                     {t(label)}
                   </th>
                 ))}
@@ -319,7 +323,7 @@ function ImportOrders({ project, t, done }) {
                   {r.itemName && " · " + r.itemName}
                 </td>
                 <td>{r.wbs}</td>
-                <td>{r.ok ? cash(r.amountPaise) : "—"}</td>
+                <td className="num">{r.ok ? cash(r.amountPaise) : "—"}</td>
                 <td>{r.uses ? t(r.uses) : "—"}</td>
                 <td>
                   <span className={"status " + (r.ok ? "Done" : "Late")}>

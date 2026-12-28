@@ -657,9 +657,6 @@
 .frame .treeTable :is(th, td) {
   border-bottom: 1px solid var(--edge);
   padding: 2px var(--section-gap);
-  text-align: right;
-}
-.frame .treeTable th:first-child {
   text-align: left;
 }
 .frame .treeTable tbody th {
@@ -1179,6 +1176,9 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.frame.frame .content thead th.num {
+  white-space: normal;
 }
 .frame .content tbody tr:not(:has(> [colspan])) > :is(th, td) {
   height: 34px;

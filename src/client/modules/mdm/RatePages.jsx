@@ -214,7 +214,10 @@ function Record({ data, t, go, actor, rateTools }) {
         className="raRecordHeader"
         title={
           <>
-            <span className="raReference">{r.code} · {t("v")}{r.version}</span>
+            <span className="raReference">
+              {r.code} · {t("v")}
+              {r.version}
+            </span>
             {!phone && <> · {r.title}</>}
           </>
         }
@@ -227,7 +230,10 @@ function Record({ data, t, go, actor, rateTools }) {
       {r.newerVersionReleased && <b>{t("Newer version released")}</b>}
       {r.outOfDate && !r.newerVersionReleased && <b>{t("Out of date")}</b>}
 
-      <details className="raFacts" onToggle={(e) => setExpanded(e.currentTarget.open)}>
+      <details
+        className="raFacts"
+        onToggle={(e) => setExpanded(e.currentTarget.open)}
+      >
         <summary>
           {r.workItem} · {r.basis} · {r.project}
         </summary>
@@ -276,8 +282,8 @@ function Record({ data, t, go, actor, rateTools }) {
           <thead>
             <tr>
               <th>{t("Resources")}</th>
-              <th>{t("Quantity")}</th>
-              {r.directPaise != null && <th>{t("Cost")}</th>}
+              <th className="num">{t("Quantity")}</th>
+              {r.directPaise != null && <th className="num">{t("Cost")}</th>}
             </tr>
           </thead>
           <tbody>
@@ -287,11 +293,11 @@ function Record({ data, t, go, actor, rateTools }) {
                   {l.label}
                   <span className="raGroup">{t(l.group)}</span>
                 </th>
-                <td className="priceSource">
+                <td className="num priceSource">
                   {num(l.quantityMilli / 1000)} {l.unit}
                 </td>
                 {r.directPaise != null && (
-                  <td className="priceValue">
+                  <td className="num priceValue">
                     {l.amountPaise != null && rupees(l.amountPaise)}
                   </td>
                 )}
@@ -303,7 +309,9 @@ function Record({ data, t, go, actor, rateTools }) {
               <th colSpan={2}>
                 {t("Resources")} · {r.resources.length}
               </th>
-              {r.directPaise != null && <td>{rupees(r.directPaise)}</td>}
+              {r.directPaise != null && (
+                <td className="num">{rupees(r.directPaise)}</td>
+              )}
             </tr>
           </tfoot>
         </table>

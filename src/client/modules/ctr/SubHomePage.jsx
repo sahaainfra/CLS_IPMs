@@ -86,7 +86,7 @@ export default function SubHomePage(props) {
           </button>
         )}
         {hasPath(billPath) && can("ctr.subbill.create") && (
-          <button onClick={() => go(billPath+"/new")}>{t("New bill")}</button>
+          <button onClick={() => go(billPath + "/new")}>{t("New bill")}</button>
         )}
       </PhoneActionBar>
     </div>
@@ -144,11 +144,15 @@ function Budgets({ data, t, open, scope, phone }) {
               <tr>
                 <th scope="col">{t("Project")}</th>
                 {columns.map(([label]) => (
-                  <th key={label} scope="col">
+                  <th key={label} scope="col" className="num">
                     {t(label)}
                   </th>
                 ))}
-                {budget && <th scope="col">{t("Used")}</th>}
+                {budget && (
+                  <th scope="col" className="num">
+                    {t("Used")}
+                  </th>
+                )}
                 <th scope="col">{t("Status")}</th>
               </tr>
             </thead>
@@ -157,10 +161,12 @@ function Budgets({ data, t, open, scope, phone }) {
                 <tr key={r.project}>
                   <th scope="row">{r.name}</th>
                   {columns.map(([label, key]) => (
-                    <td key={label}>{cash(r[key])}</td>
+                    <td key={label} className="num">
+                      {cash(r[key])}
+                    </td>
                   ))}
                   {budget && (
-                    <td>
+                    <td className="num">
                       <Used row={r} />
                     </td>
                   )}

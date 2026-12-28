@@ -117,7 +117,9 @@ function ComparePair({ rows, language, path, name, show }) {
                 <tr>
                   <th>{t("line")}</th>
                   {fields.map(([key, label]) => (
-                    <th key={key}>{t(label)}</th>
+                    <th key={key} className="num">
+                      {t(label)}
+                    </th>
                   ))}
                 </tr>
               </thead>

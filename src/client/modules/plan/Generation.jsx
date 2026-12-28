@@ -244,7 +244,16 @@ export function Generation({ g, run, busy, go, t }) {
                         "Predecessor",
                         "Status",
                       ].map((k) => (
-                        <th key={k}>{t(k)}</th>
+                        <th
+                          key={k}
+                          className={
+                            ["Duration", "Quantity"].includes(k)
+                              ? "num"
+                              : undefined
+                          }
+                        >
+                          {t(k)}
+                        </th>
                       ))}
                     </tr>
                   </thead>
@@ -253,7 +262,7 @@ export function Generation({ g, run, busy, go, t }) {
                       <tr key={r.code}>
                         <th>{r.code}</th>
                         <td>{r.title}</td>
-                        <td>
+                        <td className="num">
                           {t(
                             r.duration + (r.duration === 1 ? " day" : " days"),
                           )}
@@ -261,7 +270,9 @@ export function Generation({ g, run, busy, go, t }) {
                         <td>{t(r.activity_type)}</td>
                         <td>{r.wbs_code}</td>
                         <td>{r.location || "—"}</td>
-                        <td>{quantity(r.quantity_milli, r.unit)}</td>
+                        <td className="num">
+                          {quantity(r.quantity_milli, r.unit)}
+                        </td>
                         <td>{r.predecessor || "—"}</td>
                         <td>
                           <span className={r.existing ? "status" : "goodPlan"}>

@@ -1,3 +1,4 @@
+import { figureColumns, num } from "../../platform/workdesk/figures.js";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { FileSearch as SectionFileSearch } from "lucide-react";
 import { useState } from "react";
@@ -112,6 +113,9 @@ function Preview({ doc, t }) {
       </div>
     );
   const rows = doc.rows.concat(doc.micro).slice(0, 10);
+  const figures = figureColumns(
+    rows.map((r) => doc.columns.map((c) => display(r[c.key], c.type))),
+  );
   return (
     <section className="panel padBox reportPreview" aria-live="polite">
       <div className="prDesktop">
@@ -125,16 +129,20 @@ function Preview({ doc, t }) {
             <table>
               <thead>
                 <tr>
-                  {doc.columns.map((c) => (
-                    <th key={c.key}>{c.label}</th>
+                  {doc.columns.map((c, n) => (
+                    <th key={c.key} className={num(figures[n])}>
+                      {c.label}
+                    </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {[...rows, doc.totals].map((r, i) => (
                   <tr key={i}>
-                    {doc.columns.map((c) => (
-                      <td key={c.key}>{display(r[c.key], c.type)}</td>
+                    {doc.columns.map((c, n) => (
+                      <td key={c.key} className={num(figures[n])}>
+                        {display(r[c.key], c.type)}
+                      </td>
                     ))}
                   </tr>
                 ))}
@@ -352,7 +360,11 @@ export default function Reports(props) {
                         ))}
                         {entry.key === r.key && (
                           <div className="prPhone">
-                            <DeskSection title={t("Preview")} icon={SectionFileSearch} initial={false}>
+                            <DeskSection
+                              title={t("Preview")}
+                              icon={SectionFileSearch}
+                              initial={false}
+                            >
                               <Preview doc={doc} t={t} />
                             </DeskSection>
                           </div>

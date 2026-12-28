@@ -1,3 +1,4 @@
+import { figureColumns, num } from "../../platform/workdesk/figures.js";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { api } from "../../platform/api/client";
@@ -30,13 +31,18 @@ function Preview({ result: r, t, compact = false }) {
     compact ? (window.innerWidth >= 1000 ? 5 : 1) : 12,
   );
   if (!r.rows.length) return <p>{t("No matching records")}</p>;
+  const figures = figureColumns(
+    r.rows.map((row) => r.columns.map((c) => display(row[c.key], c.type))),
+  );
   return (
     <>
       <table className="energyPreview" data-no-cards="">
         <thead>
           <tr>
-            {r.columns.map((c) => (
-              <th key={c.key}>{t(c.label)}</th>
+            {r.columns.map((c, n) => (
+              <th key={c.key} className={num(figures[n])}>
+                {t(c.label)}
+              </th>
             ))}
           </tr>
         </thead>
@@ -46,8 +52,12 @@ function Preview({ result: r, t, compact = false }) {
             ...(limit >= r.rows.length ? [r.totals] : []),
           ].map((row, i) => (
             <tr key={i}>
-              {r.columns.map((c) => (
-                <td key={c.key} data-label={t(c.label)}>
+              {r.columns.map((c, n) => (
+                <td
+                  key={c.key}
+                  data-label={t(c.label)}
+                  className={num(figures[n])}
+                >
                   {row[c.key] == null ? (
                     "—"
                   ) : isProof(c.key) ? (

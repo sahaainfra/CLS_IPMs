@@ -99,7 +99,7 @@ function BillTable({ rows, t, open }) {
               "Status",
               "Waiting for",
             ].map((h) => (
-              <th key={h} className={h === "Total" ? "billSum" : undefined}>
+              <th key={h} className={h === "Total" ? "num billSum" : undefined}>
                 {t(h)}
               </th>
             ))}
@@ -121,7 +121,7 @@ function BillTable({ rows, t, open }) {
               <td>{shortDay(r.invoiceDate)}</td>
               <td>{shortDay(r.dueOn)}</td>
               {money && (
-                <td className="billSum">
+                <td className="num billSum">
                   {r.totalPaise == null ? "—" : cash(r.totalPaise)}
                 </td>
               )}
@@ -203,16 +203,16 @@ export function MachineCost({ actor, go, machine }) {
           <thead>
             <tr>
               <th />
-              <th className="billSum">{t("This financial year")}</th>
-              <th className="billSum">{t("All time")}</th>
+              <th className="num billSum">{t("This financial year")}</th>
+              <th className="num billSum">{t("All time")}</th>
             </tr>
           </thead>
           <tbody>
             {tiles.map(([label, key]) => (
               <tr key={key}>
                 <th>{t(label)}</th>
-                <td className="billSum">{cash(data.year[key])}</td>
-                <td className="billSum">{cash(data.all[key])}</td>
+                <td className="num billSum">{cash(data.year[key])}</td>
+                <td className="num billSum">{cash(data.all[key])}</td>
               </tr>
             ))}
             {[
@@ -221,8 +221,8 @@ export function MachineCost({ actor, go, machine }) {
             ].map(([label, key]) => (
               <tr key={key}>
                 <th>{t(label)}</th>
-                <td className="billSum">{data.year[key]}</td>
-                <td className="billSum">{data.all[key]}</td>
+                <td className="num billSum">{data.year[key]}</td>
+                <td className="num billSum">{data.all[key]}</td>
               </tr>
             ))}
           </tbody>
@@ -234,8 +234,8 @@ export function MachineCost({ actor, go, machine }) {
             <thead>
               <tr>
                 <th>{t("Service bill")}</th>
-                <th className="billSum">{t("Total")}</th>
-                <th className="billSum">{t("Running total")}</th>
+                <th className="num billSum">{t("Total")}</th>
+                <th className="num billSum">{t("Running total")}</th>
               </tr>
             </thead>
             <tbody>
@@ -249,8 +249,8 @@ export function MachineCost({ actor, go, machine }) {
                         .join(" · ")}
                     </small>
                   </th>
-                  <td className="billSum">{cash(r.totalPaise)}</td>
-                  <td className="billSum">{cash(r.runningPaise)}</td>
+                  <td className="num billSum">{cash(r.totalPaise)}</td>
+                  <td className="num billSum">{cash(r.runningPaise)}</td>
                 </tr>
               ))}
             </tbody>
@@ -271,7 +271,7 @@ export function MachineCost({ actor, go, machine }) {
                         {t("Waiting for")}: {waitingLine(r.waiting, t)}
                       </small>
                     </th>
-                    <td className="billSum">{cash(r.totalPaise)}</td>
+                    <td className="num billSum">{cash(r.totalPaise)}</td>
                   </tr>
                 ))}
               </tbody>

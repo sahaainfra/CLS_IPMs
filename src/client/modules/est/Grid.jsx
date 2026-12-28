@@ -270,10 +270,10 @@ export function Grid({ navigation, row, t, go, route, reload }) {
                   <tr>
                     {!phone && <th>{t("WBS")}</th>}
                     <th>{t("Items")}</th>
-                    <th>
+                    <th className="num">
                       {t("Quantity")} × {t("Rates")}
                     </th>
-                    <th>{t("Selling value")}</th>
+                    <th className="num">{t("Selling value")}</th>
                     {row.canEdit && <th>{t("Price")}</th>}
                   </tr>
                 </thead>
@@ -317,11 +317,11 @@ export function Grid({ navigation, row, t, go, route, reload }) {
                           </div>
                         </details>
                       </td>
-                      <td className="priceQty">
+                      <td className="num priceQty">
                         {num(x.quantity / 1000)} {x.unit} ×{" "}
                         {x.rate != null ? rupees(x.rate) : "—"}
                       </td>
-                      <td className="priceValue">
+                      <td className="num priceValue">
                         <b>{rupees(x.amount)}</b>
                       </td>
                       {row.canEdit && (

@@ -201,7 +201,16 @@ function Table({ rows, variance = false }) {
               ...(variance ? ["Baseline", "Variance"] : ["Duration", "Float"]),
               "Status",
             ].map((k) => (
-              <th key={k}>{t(k)}</th>
+              <th
+                key={k}
+                className={
+                  ["Duration", "Float", "Variance"].includes(k)
+                    ? "num"
+                    : undefined
+                }
+              >
+                {t(k)}
+              </th>
             ))}
           </tr>
         </thead>
@@ -215,7 +224,7 @@ function Table({ rows, variance = false }) {
               {variance ? (
                 <>
                   <td data-label={t("Baseline")}>{day(r.planned)}</td>
-                  <td>
+                  <td className="num">
                     {r.flags.added
                       ? t("Added")
                       : r.flags.removed
@@ -225,10 +234,10 @@ function Table({ rows, variance = false }) {
                 </>
               ) : (
                 <>
-                  <td>
+                  <td className="num">
                     {r.duration} {t("days")}
                   </td>
-                  <td data-label={t("Float")}>
+                  <td className="num" data-label={t("Float")}>
                     {r.float} {t("days")}
                   </td>
                 </>
@@ -280,7 +289,7 @@ function Histogram({ rows }) {
             <tr>
               <th>{t("Month")}</th>
               <th>{t("Resource")}</th>
-              <th>{t("Quantity")}</th>
+              <th className="num">{t("Quantity")}</th>
             </tr>
           </thead>
           <tbody>
@@ -288,7 +297,7 @@ function Histogram({ rows }) {
               <tr key={i}>
                 <th>{r.month}</th>
                 <td>{t(r.resource)}</td>
-                <td>
+                <td className="num">
                   {r.quantity.toLocaleString("en-IN")} {t(unit)}
                 </td>
               </tr>
@@ -443,10 +452,16 @@ function Activities({ g, go, path, run, actor, t }) {
         {print && shown.length > 0 && (
           <>
             <details className="programmeReport">
-              <summary>{t("Excel")} · {t("PDF")}</summary>
+              <summary>
+                {t("Excel")} · {t("PDF")}
+              </summary>
               <Report
                 source={{
-                  query: { scheduleId: g.scheduleId, version: g.version, search },
+                  query: {
+                    scheduleId: g.scheduleId,
+                    version: g.version,
+                    search,
+                  },
                   ...(g.state === "APPROVED"
                     ? { docType: "PLAN_SCHEDULE", docId: g.scheduleId }
                     : {}),
@@ -674,7 +689,11 @@ function Constraints({ g, run, t, actor, expanded = false }) {
               </summary>
               {c.gateWord && <b className="gateWord">{t(c.gateWord)}</b>}
               {actor?.permissions.includes("core.file.view") && (
-                <DeskSection title={t("Proof photos")} icon={SectionImages} initial={false}>
+                <DeskSection
+                  title={t("Proof photos")}
+                  icon={SectionImages}
+                  initial={false}
+                >
                   <RecordFiles
                     actor={actor}
                     language={actor.language}

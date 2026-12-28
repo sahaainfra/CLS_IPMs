@@ -241,7 +241,7 @@ export function Schedules(props) {
                 <tr>
                   <th>{t("Items")}</th>
                   <th>{t("Work item")}</th>
-                  <th>{t("Rates")}</th>
+                  <th className="num">{t("Rates")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -249,7 +249,7 @@ export function Schedules(props) {
                   <tr key={r.code}>
                     <th className="priceItem">{r.code}</th>
                     <td className="priceSource">{r.full_description}</td>
-                    <td className="priceValue">
+                    <td className="num priceValue">
                       <b>
                         {rupees(r.rate_paise)} / {r.unit}
                       </b>

@@ -398,8 +398,8 @@ function Heads({ data, after, agrees, t }) {
       <table className="finTotals">
         <thead>
           <tr>
-            {["Cost head", "Before", "After"].map((label) => (
-              <th key={label} scope="col">
+            {["Cost head", "Before", "After"].map((label, i) => (
+              <th key={label} scope="col" className={i ? "num" : undefined}>
                 {t(label)}
               </th>
             ))}
@@ -409,14 +409,14 @@ function Heads({ data, after, agrees, t }) {
           {data.heads.map((h) => (
             <tr key={h.head}>
               <th scope="row">{t(h.name)}</th>
-              <td>{cash(h.beforePaise)}</td>
-              <td>{cash(h.afterPaise)}</td>
+              <td className="num">{cash(h.beforePaise)}</td>
+              <td className="num">{cash(h.afterPaise)}</td>
             </tr>
           ))}
           <tr>
             <th scope="row">{t("Total")}</th>
-            <td>{cash(data.totalPaise)}</td>
-            <td>{cash(after)}</td>
+            <td className="num">{cash(data.totalPaise)}</td>
+            <td className="num">{cash(after)}</td>
           </tr>
         </tbody>
       </table>

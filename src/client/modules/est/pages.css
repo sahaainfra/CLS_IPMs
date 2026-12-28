@@ -127,10 +127,6 @@
 }
 .estPages .estTable :is(th, td) {
   white-space: nowrap;
-  text-align: right;
-}
-.estPages .estTable td:first-child {
-  text-align: left;
 }
 .estPages .estSummary {
   table-layout: fixed;

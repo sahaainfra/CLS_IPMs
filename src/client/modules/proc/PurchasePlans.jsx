@@ -343,7 +343,15 @@ function LineTable({ data, action, papers, t }) {
               "Budget check",
               "Status",
             ].map((label) => (
-              <th key={label} scope="col">
+              <th
+                key={label}
+                scope="col"
+                className={
+                  ["Budget left", "Quantity", "Lead days"].includes(label)
+                    ? "num"
+                    : undefined
+                }
+              >
                 {t(label)}
               </th>
             ))}
@@ -361,14 +369,14 @@ function LineTable({ data, action, papers, t }) {
                 </small>
                 {l.note && <small>{l.note}</small>}
               </th>
-              <td className="procFigures">
+              <td className="num procFigures">
                 {l.leftMilli === null ? "—" : quantity(l.leftMilli, l.unit)}
               </td>
-              <td className="procFigures">
+              <td className="num procFigures">
                 {quantity(l.quantityMilli, l.unit)}
               </td>
               <td className="procDate">{fullDate(l.needBy)}</td>
-              <td className="procFigures">{l.leadDays ?? "—"}</td>
+              <td className="num procFigures">{l.leadDays ?? "—"}</td>
               <td>
                 <OrderBy l={l} t={t} />
               </td>
@@ -438,7 +446,11 @@ function Ceiling({ plan, version, t }) {
               {["Material", "Budget", "Committed", "Left", "This plan"]
                 .concat("Budget rate")
                 .map((label) => (
-                  <th key={label} scope="col">
+                  <th
+                    key={label}
+                    scope="col"
+                    className={label !== "Material" ? "num" : undefined}
+                  >
                     {t(label)}
                   </th>
                 ))}
@@ -453,12 +465,12 @@ function Ceiling({ plan, version, t }) {
                 </th>
                 {[r.budgetMilli, r.committedMilli, r.leftMilli, r.plan].map(
                   (n, i) => (
-                    <td className="procFigures" key={i}>
+                    <td className="num procFigures" key={i}>
                       {quantity(n, r.unit)}
                     </td>
                   ),
                 )}
-                <td className="procFigures">{cash(r.ratePaise)}</td>
+                <td className="num procFigures">{cash(r.ratePaise)}</td>
               </tr>
             ))}
           </tbody>

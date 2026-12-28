@@ -2,6 +2,7 @@ import { WorkRow } from "./WorkList";
 import { Fragment, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { usePhone } from "./PageHeader";
+import { figureColumns, num } from "./figures.js";
 
 // Row IDs are stable across sorting and filtering. Only the opening cell is
 // interactive on desktop, leaving amounts selectable and column labels intact.
@@ -15,6 +16,9 @@ export function TreeTable({
 }) {
   const [closed, set] = useState(new Set());
   const phone = usePhone() && !asTable;
+  const figures = figureColumns(
+    groups.flatMap(({ items }) => items.map((row) => row.cells)),
+  );
   function toggle(id) {
     set((before) => {
       const next = new Set(before);
@@ -28,8 +32,8 @@ export function TreeTable({
       <table>
         <thead>
           <tr>
-            {columns.map((label) => (
-              <th key={label} scope="col">
+            {columns.map((label, i) => (
+              <th key={label} scope="col" className={num(figures[i - 1])}>
                 {label}
               </th>
             ))}
@@ -92,13 +96,20 @@ export function TreeTable({
                               className="treeLeaf"
                               onClick={() => select(row.id)}
                             >
-                              <span><b>{row.title}</b></span>
+                              <span>
+                                <b>{row.title}</b>
+                              </span>
                             </button>
                           )}
                         </th>
                         {!phone &&
                           row.cells.map((cell, i) => (
-                            <td key={columns[i + 1]}>{cell}</td>
+                            <td
+                              key={columns[i + 1]}
+                              className={num(figures[i])}
+                            >
+                              {cell}
+                            </td>
                           ))}
                       </tr>
                       {phone && row.id === selected && (

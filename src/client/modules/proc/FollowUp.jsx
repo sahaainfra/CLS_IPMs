@@ -1,3 +1,4 @@
+import { figureColumns, num } from "../../platform/workdesk/figures.js";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
@@ -186,7 +187,11 @@ export default function FollowUp({ actor, route, go, scope }) {
                   "Last call",
                   "",
                 ].map((label) => (
-                  <th key={label} scope="col">
+                  <th
+                    key={label}
+                    scope="col"
+                    className={label === "Quantity" ? "num" : undefined}
+                  >
                     {label ? (
                       t(label)
                     ) : (
@@ -206,7 +211,7 @@ export default function FollowUp({ actor, route, go, scope }) {
                   <td>{r.vendor}</td>
                   <td>{r.item}</td>
                   <td className="procDate">{fullDate(r.dueOn)}</td>
-                  <td className="procDate">
+                  <td className="num">
                     {quantity(r.quantityMilli, t(r.unit))}
                     {came(r)}
                   </td>
@@ -420,6 +425,7 @@ export function Deliveries({ data, t }) {
 }
 const figure = (milli, unit) => (milli === null ? "—" : quantity(milli, unit));
 function Panel({ title, note, columns, rows, phone, children = null, t }) {
+  const figures = figureColumns(rows.map((r) => r.cells));
   return (
     <section className="panel procHook" aria-label={title}>
       <h2>{title}</h2>
@@ -443,8 +449,8 @@ function Panel({ title, note, columns, rows, phone, children = null, t }) {
           <table>
             <thead>
               <tr>
-                {columns.map((label) => (
-                  <th key={label} scope="col">
+                {columns.map((label, i) => (
+                  <th key={label} scope="col" className={num(figures[i - 1])}>
                     {t(label)}
                   </th>
                 ))}
@@ -455,7 +461,9 @@ function Panel({ title, note, columns, rows, phone, children = null, t }) {
                 <tr key={r.id}>
                   <th scope="row">{r.head}</th>
                   {r.cells.map((cell, i) => (
-                    <td key={columns[i + 1]}>{cell}</td>
+                    <td key={columns[i + 1]} className={num(figures[i])}>
+                      {cell}
+                    </td>
                   ))}
                 </tr>
               ))}

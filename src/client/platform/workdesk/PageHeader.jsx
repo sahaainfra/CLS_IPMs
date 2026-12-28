@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { ModuleGlyph } from "./DeskParts";
+import { plainWords } from "./figures.js";
 
 export function usePhone(width = 767) {
   const query = useMemo(
@@ -117,15 +118,6 @@ export function HeaderActions({ children, limit = 2, t = (s) => s }) {
       )}
     </>
   );
-}
-
-/** The words of a title that may carry markup, for its tooltip. */
-function plainWords(node) {
-  if (node == null || typeof node === "boolean") return "";
-  if (Array.isArray(node)) return node.map(plainWords).join("");
-  return isValidElement(node)
-    ? plainWords(/** @type {any} */ (node.props).children)
-    : String(node);
 }
 
 export function PageHeader({

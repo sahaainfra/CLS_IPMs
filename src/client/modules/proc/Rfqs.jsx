@@ -63,7 +63,11 @@ function List({ route, go, scope, t }) {
       />
       <DeskTabs>
         {data.workEnabled && (
-          <button onClick={() => go("/ctr/work-rfqs", "All", "", scope, { q: "rfqs" })}>
+          <button
+            onClick={() =>
+              go("/ctr/work-rfqs", "All", "", scope, { q: "rfqs" })
+            }
+          >
             {t("Work")}
           </button>
         )}
@@ -590,7 +594,8 @@ function Quotes({ data, phone, change, t }) {
               <small>
                 {t("Credit")} {q.creditDays} {t("days")}
                 {q.shorterCredit && " · " + t("Shorter credit")} ·{" "}
-                {t("Delivery")} {q.deliveryDays} {t("days")} · {t("GST")} {gst(l)}
+                {t("Delivery")} {q.deliveryDays} {t("days")} · {t("GST")}{" "}
+                {gst(l)}
               </small>
             </li>
           ))}
@@ -611,7 +616,17 @@ function Quotes({ data, phone, change, t }) {
                   "Delivery",
                   "Valid to",
                 ].map((label) => (
-                  <th key={label} scope="col">
+                  <th
+                    key={label}
+                    scope="col"
+                    className={
+                      !["Vendor", "Credit", "Delivery", "Valid to"].includes(
+                        label,
+                      )
+                        ? "num"
+                        : undefined
+                    }
+                  >
                     {t(label)}
                   </th>
                 ))}
@@ -622,15 +637,15 @@ function Quotes({ data, phone, change, t }) {
               {of(line).map(({ q, l }) => (
                 <tr key={q.id}>
                   <th scope="row">{q.vendor}</th>
-                  <td className="procFigures">{cash(l.ratePaise)}</td>
-                  <td className="procFigures">{cost(l.freightPaise)}</td>
-                  <td className="procFigures">
+                  <td className="num procFigures">{cash(l.ratePaise)}</td>
+                  <td className="num procFigures">{cost(l.freightPaise)}</td>
+                  <td className="num procFigures">
                     {l.otherPaise ? cash(l.otherPaise) : "—"}
                   </td>
-                  <td className="procFigures">
+                  <td className="num procFigures">
                     <b>{cash(l.landedPaise)}</b> {lowest(l)}
                   </td>
-                  <td className="procFigures">{gst(l)}</td>
+                  <td className="num procFigures">{gst(l)}</td>
                   <td>{credit(q)}</td>
                   <td>
                     {q.deliveryDays} {t("days")}
