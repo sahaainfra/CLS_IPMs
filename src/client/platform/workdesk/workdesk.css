@@ -1233,7 +1233,7 @@
 @media (max-width: 767px) {
   .frame .content .workRow:not(.treeLeaf, .planTask, .planRegisterRow) > span:nth-child(2):last-child:not(.status) {
     /* Of the screen, not of the cell: some rows are grids. */
-    max-width: 43vw;
+    max-width: 46vw;
   }
   /* The last figure of the row: its icon stands before the words. */
   .frame:not(.comfortable) .content .setupHome > .stats > button:last-child:nth-child(3n + 1) {

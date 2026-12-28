@@ -12,11 +12,6 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-@media (min-width: 1024px) {
-  .frame.comfortable .payPage {
-    row-gap: calc(var(--section-gap) / 2);
-  }
-}
 .payPage .panel {
   padding: var(--panel-inset);
   min-width: 0;
@@ -180,7 +175,7 @@
   table-layout: auto;
   text-align: right;
   font-size: var(--detail-size);
-  margin-block: 4px 8px;
+  margin-block: 2px 8px;
 }
 .payGrid th:first-child {
   text-align: left;
@@ -191,6 +186,9 @@
   height: var(--list-height);
   white-space: nowrap;
   border-bottom: 1px solid var(--edge);
+}
+.payGrid thead th {
+  height: var(--control);
 }
 .payGrid tr:last-child,
 .payCards article:last-of-type {
