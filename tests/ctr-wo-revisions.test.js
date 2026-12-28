@@ -245,6 +245,10 @@ test("cancellation releases unmeasured work only after approval", async () => {
     pd = await as("mahesh.r"),
     url = root("WO-0005");
   await sign(pd, (await pd(url)).protocol);
+  // Free-issue material that was agreed and never given stops nothing.
+  db.prepare(
+    "INSERT INTO ctr_wo_free_issue(id,company_id,project_id,created_at,updated_at,created_by,updated_by,work_order_id,item_id,name,unit) VALUES ('agreed','CLS','NH44-B','2026-12-01','2026-12-01','qs','qs',?,(SELECT min(id) FROM mdm_items),'Cement','bag')",
+  ).run(order("WO-0005").id);
   const result = await qs(url + "/cancel", "POST", { reason }, 201);
   assert.equal(order("WO-0005").state, "APPROVED");
   await approveAll(result.protocol);
@@ -300,6 +304,17 @@ test("open bills prevent a short close and the cleared order releases its balanc
       `INSERT INTO ctr_wo_free_issue(id,company_id,project_id,created_at,updated_at,created_by,updated_by,work_order_id,item_id,name,unit,issued_milli,accounted_milli) VALUES ('free',${row},?,(SELECT min(id) FROM mdm_items),'Cement','bag',100000,40000)`,
     ).run(o.id);
     await qs(url + "/short-close", "POST", { reason }, 409);
+    // The final account, signed with nothing in hand, settles it.
+    db.exec("SAVEPOINT settled");
+    db.prepare(
+      `INSERT INTO ctr_material_accounts(id,company_id,project_id,created_at,updated_at,created_by,updated_by,work_order_id,reference,period_from,period_to,state,final) VALUES ('last',${row},?,'SMR-TEST','2026-12-01','2026-12-01','APPROVED',1)`,
+    ).run(o.id);
+    db.prepare(
+      `INSERT INTO ctr_material_account_lines(id,company_id,project_id,created_at,updated_at,created_by,updated_by,account_id,free_issue_id) VALUES ('last-1',${row},'last','free')`,
+    ).run();
+    const settled = await qs(url + "/short-close", "POST", { reason }, 201);
+    assert.equal(settled.kind, "SHORT_CLOSE");
+    db.exec("ROLLBACK TO settled; RELEASE settled");
     db.prepare(
       "UPDATE ctr_wo_free_issue SET issued_milli=0,accounted_milli=0 WHERE id='free'",
     ).run();
