@@ -41,7 +41,8 @@ function deliveries(g, f, measurements) {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, " ")
       .trim();
-  for (const m of measurements) {
+  // A correction is not a new pour.
+  for (const m of measurements.filter((x) => !x.correction_of)) {
     const elements = [
       m.location,
       ...(JSON.parse(m.working || "{}").rows || []).map((r) => r.description),
@@ -88,6 +89,16 @@ export function terms(g) {
     g.o.id,
   );
 }
+// The checked measurements of a work. A correction counts once it is approved.
+const measured = (g, from, to, wbs) =>
+  g.s.all(
+    `SELECT l.quantity_milli,l.unit,l.working,l.location,l.correction_of,m.measured_from,m.measured_to FROM ctr_measurements m JOIN ctr_measurement_lines l ON l.measurement_id=m.id WHERE m.work_order_id=? AND m.company_id=? AND m.checked_on IS NOT NULL AND m.state NOT IN ('DRAFT','REJECTED','CANCELLED','RETURNED') AND (l.correction_of IS NULL OR m.state IN ('APPROVED','BILLED')) AND m.measured_to BETWEEN ? AND ? AND l.wbs_code=? AND l.deleted_at IS NULL AND m.deleted_at IS NULL`,
+    g.o.id,
+    g.s.c,
+    from,
+    to,
+    wbs || "",
+  );
 export function account(g, q = {}, inputs = []) {
   const { s, o } = g,
     { from, to, itemId } = period(q),
@@ -110,16 +121,15 @@ export function account(g, q = {}, inputs = []) {
       const opening = prior
         ? prior.in_hand_milli + (prior.due_milli || 0)
         : Math.max(0, f.issued_milli - f.accounted_milli);
-      const measurements = s.all(
-        `SELECT l.quantity_milli,l.unit,l.working,l.location,m.measured_from,m.measured_to FROM ctr_measurements m JOIN ctr_measurement_lines l ON l.measurement_id=m.id WHERE m.work_order_id=? AND m.company_id=? AND m.checked_on IS NOT NULL AND m.state NOT IN ('DRAFT','REJECTED','CANCELLED','RETURNED') AND m.measured_to BETWEEN ? AND ? AND l.wbs_code=? AND l.deleted_at IS NULL AND m.deleted_at IS NULL`,
-        o.id,
-        s.c,
-        from,
-        to,
-        wbs || "",
-      );
+      const measurements = measured(g, from, to, wbs);
       const tickets = deliveries(g, f, measurements);
-      const work = sum(measurements, "quantity_milli"),
+      // An approved correction takes away. In a later period than its original
+      // the work of that period may be below nothing.
+      const work = measurements.reduce(
+          (n, m) =>
+            n + (m.correction_of ? -m.quantity_milli : m.quantity_milli),
+          0,
+        ),
         perUnit = norm(g, f, wbs, measurements);
       const should = Math.round((work * perUnit) / 1000),
         allowance = percent(should, f.allowance_bp),
@@ -218,10 +228,20 @@ export function account(g, q = {}, inputs = []) {
     issues,
   };
 }
+// Whether any of a free-issue material was given: what was open before the ERP,
+// an issue of Stores, or concrete of the plant.
+const wasGiven = (g, f, issues) =>
+  f.issued_milli > f.accounted_milli ||
+  issues.some((l) => l.itemId === f.item_id) ||
+  (!!f.plant_grade &&
+    deliveries(g, f, measured(g, "2000-01-01", "9999-12-31", f.wbs_code))
+      .length > 0);
 export function noDues(g) {
-  const pending = issueRows(g).filter((l) => l.pending);
+  const issues = issueRows(g),
+    pending = issues.filter((l) => l.pending);
   const remaining = terms(g).filter(
     (f) =>
+      wasGiven(g, f, issues) &&
       !g.s.one(
         `SELECT a.id FROM ctr_material_accounts a JOIN ctr_material_account_lines l ON l.account_id=a.id LEFT JOIN ctr_bills b ON b.id=a.bill_id WHERE l.free_issue_id=? AND a.final=1 AND a.state='APPROVED' AND l.in_hand_milli=0 AND (a.recovery_paise=0 OR b.state='APPROVED') AND a.deleted_at IS NULL AND l.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM inv_issue_slips h JOIN inv_issues i ON h.id=i.slip_id WHERE h.work_order_id=a.work_order_id AND i.item_id=? AND h.state='POSTED' AND h.day>a.period_to)`,
         f.id,

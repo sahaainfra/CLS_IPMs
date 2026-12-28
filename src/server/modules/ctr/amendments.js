@@ -10,7 +10,7 @@ import { note } from "../proc/workRfqs.js";
 import { chainContext } from "./service.js";
 import { ctrOption } from "./values.js";
 import { orders, orderScope } from "./workOrders.js";
-import { ready, applyChange, closing } from "./applyChange.js";
+import { ready, applyChange, closing, amendStop } from "./applyChange.js";
 import {
   changeType,
   changeTable,
@@ -141,6 +141,10 @@ export function amend(deps, a, id, b, key, kind = "AMEND", rev = null) {
     );
   } else check(!open, 409, "Another revision is open");
   if (kind !== "AMEND") closing(g, kind);
+  else {
+    const stop = amendStop(g);
+    check(!stop, 422, stop);
+  }
   const reason = note(b.reason);
   check(reason.length >= 10, 422, "Give a reason of at least ten characters");
   const old = rev != null ? JSON.parse(open.data) : null;
@@ -149,6 +153,10 @@ export function amend(deps, a, id, b, key, kind = "AMEND", rev = null) {
     parent: o.revision,
   };
   const delta = differences(g, data, true);
+  if (kind === "AMEND") {
+    const stop = amendStop(g, { ...delta, after: data.after.amountPaise });
+    check(!stop, 422, stop);
+  }
   if (kind === "AMEND") data.gates = delta.lines.map((l) => l.gate);
   const reasonType =
     open?.reason_type ||
@@ -245,7 +253,8 @@ export function revisionList(deps, a, id) {
     { s, o, projectId: p } = g,
     rs = rows(g);
   const free = ["APPROVED", "ISSUED"].includes(o.state) && !pending(rs);
-  const last = rs.at(-1);
+  const last = rs.at(-1),
+    amendStopped = amendStop(g);
   const revisionsList = rs.map((r) => {
     const c = record(g, r);
     const h = c?.workflow_instance_id
@@ -285,7 +294,8 @@ export function revisionList(deps, a, id) {
     : null;
   return {
     inForce: o.revision,
-    canAmend: free && may(g, amendRight),
+    canAmend: free && may(g, amendRight) && !amendStopped,
+    amendStop: may(g, amendRight) ? amendStopped : "",
     canClose: free && may(g, closeRight),
     rows: revisionsList,
     hindrance,

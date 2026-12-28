@@ -60,6 +60,23 @@ export function eligibility(s, r, p, day, kind, amount = 0) {
   if (limit && amount > limit) return "Above class " + meta.class + " limit";
   return "";
 }
+// Why a live order may not be amended. A blacklisted firm gets no amendment. Any
+// other firm that could not get an order now keeps its dates, terms and
+// reductions, and gets nothing more: no item, quantity, rate or value.
+export function amendmentStop(s, r, p, day, change = null) {
+  if (r.state === "BLACKLISTED")
+    return "Registration: " + subcontractorStates[r.state];
+  if (!change) return "";
+  const raises =
+    change.changePaise > 0 ||
+    change.lines.some(
+      (l) =>
+        !l.before ||
+        l.quantityMilli > l.before.quantityMilli ||
+        l.ratePaise > l.before.ratePaise,
+    );
+  return raises ? eligibility(s, r, p, day, "amendment", change.after) : "";
+}
 export function selection(deps, a, id, q) {
   const { s, projectId: p } = ctrScope(
       deps,
