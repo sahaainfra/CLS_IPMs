@@ -138,3 +138,13 @@
   min-width: max-content;
   white-space: nowrap;
 }
+
+@media (min-width: 768px) {
+  .frame .rmcReconcile .kitToolbar {
+    flex-wrap: wrap;
+  }
+  .frame .rmcReconcile .kitToolbar > .deskTabs.chips {
+    flex: 1 1 max-content;
+    max-width: 100%;
+  }
+}

@@ -462,9 +462,10 @@
 }
 @media (min-width: 1200px) {
   .finSplit {
-    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-columns: minmax(0, 1fr) minmax(min-content, 360px);
   }
   .finSide {
+    grid-template-columns: minmax(min-content, 1fr);
     grid-column: 2;
     grid-row: 1;
   }
