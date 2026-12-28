@@ -63,7 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [mobile, tablet, desktop]
-        group: [density, words, a, b, c, routes1, routes2, routes3]
+        group: [density1, density2, density3, words, a, b, c, routes1, routes2, routes3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,7 +90,9 @@ jobs:
             files=""; for s in $only; do files="$files e2e/$s.spec.js"; done
           else
             case "$GROUP" in
-              density) files="e2e/density.spec.js" ;;
+              density1) files="e2e/density.spec.js -g LAY-[AB]" ;;
+              density2) files="e2e/density.spec.js -g LAY-[CD]" ;;
+              density3) files="e2e/density.spec.js --grep-invert LAY-" ;;
               words) files="e2e/words-fit.spec.js e2e/words.spec.js e2e/words-correct.spec.js" ;;
               routes*) files="-g routes --shard=${GROUP#routes}/3" ;;
               *) files=$(ls e2e/*.spec.js | grep -vE '/(density|words|words-fit|words-correct|design-audit)\.spec' | awk -v n=$(( $(printf %d "'$GROUP") - 97 )) 'NR % 3 == n') ;;
