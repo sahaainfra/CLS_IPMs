@@ -133,8 +133,11 @@ everySize("Item and partner records", async (page, w) => {
   await expect(book.locator(".steps").first()).toContainText("Live");
   await shot("066", "item");
   // What Stores needs of an item: read on the record, changed by its revision.
-  await expect(book.locator("article dl").first()).toContainText("Stock unit");
-  await page.goto("/#/admin/items?project=LVR-A&id=CLS%3ACEM-00004&tab=edit");
+  await page.goto("/#/admin/items?project=LVR-A&id=CLS%3ACEM-00019");
+  const facts = book.locator("article dl").first();
+  for (const words of ["Stock unit", "bag = 0.05", "Shelf life (days)", "90"])
+    await expect(facts).toContainText(words);
+  await page.goto("/#/admin/items?project=LVR-A&id=CLS%3ACEM-00019&tab=edit");
   for (const name of ["stockUnit", "otherUnits", "shelfLife", "scrapItem"])
     await expect(book.locator('form [name="' + name + '"]')).toBeVisible();
   await expect(book.locator("form")).toContainText("like bag = 0.05");

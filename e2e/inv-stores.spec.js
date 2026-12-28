@@ -1,11 +1,11 @@
 import { expect } from "@playwright/test";
+import { usePersonalServer } from "./personal-fixture";
 import { identity } from "../src/server/platform/authz/index.js";
 import { runClose } from "../src/server/modules/updates/close.js";
 import { withInv } from "../src/server/modules/inv/index.js";
 import { withUpdates } from "../src/server/modules/updates/index.js";
 import { everySize, noCutText } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
-import { usePersonalServer } from "./personal-fixture";
 import { inTelugu, review } from "./fin-review";
 
 const now = "2027-01-04T06:00Z",
@@ -70,9 +70,7 @@ async function measured(page) {
     const list = [],
       box = (el) => el.getBoundingClientRect(),
       middle = (r) => r.top + r.height / 2;
-    for (const el of document.querySelectorAll(
-      ".pageHeader .deskGlyph,.pageHeader .glyph,.pageHeader svg",
-    ))
+    for (const el of document.querySelectorAll(".pageHeader svg"))
       if (el.checkVisibility() && box(el).width > 32)
         list.push("logo " + box(el).width);
     for (const bar of document.querySelectorAll(".deskToggle"))

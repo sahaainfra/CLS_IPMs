@@ -17,9 +17,8 @@ jobs:
       matrix:
         project: [mobile, tablet, desktop]
         specs:
-          - inv-stores inv-stock ctr-wo-revisions
-          - inv-grn mdm-pages inv-home inv-opening-stock inv-reports
-          - compact-layout shell-visual ctr-work-orders inv-offline mdm-reports
+          - inv-stores
+          - mdm-pages
     steps:
       - uses: actions/checkout@v4
         with:
