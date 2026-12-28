@@ -43,6 +43,10 @@ everySize("Workdesk kit", async (page, width) => {
       "RA bill 14, Lakeview",
     );
     if (width < 768) {
+      const scan = page.locator(".deskHeader button.primary");
+      await expect(scan).toHaveAccessibleName("Scan · Photo");
+      await scan.scrollIntoViewIfNeeded();
+      await expect(scan).toBeInViewport({ ratio: 1 });
       await rows
         .last()
         .evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -54,11 +58,11 @@ everySize("Workdesk kit", async (page, width) => {
                 .at(-1)
                 .getBoundingClientRect();
               const action = document
-                .querySelector(".phoneAction button")
+                .querySelector(".deskHeader button.primary")
                 .getBoundingClientRect();
               return (
-                last.bottom <= action.top &&
-                action.bottom <=
+                action.bottom <= last.top &&
+                last.bottom <=
                   document.querySelector(".bottom").getBoundingClientRect().top
               );
             }),

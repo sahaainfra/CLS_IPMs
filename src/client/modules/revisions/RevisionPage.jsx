@@ -59,6 +59,7 @@ export function RevisionPage({ actor, showFiles, project, language, go }) {
   return (
     <main className="revPage">
       <PageHeader
+        t={t}
         back={() => go("/work")}
         title={t("title")}
         parent={t("estimate")}
