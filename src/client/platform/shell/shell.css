@@ -1260,3 +1260,25 @@ body:has(dialog[open]) {
   padding-inline: 4px;
   row-gap: 2px;
 }
+
+@media (max-width: 379px) {
+  .frame .content > .stats.homeStats:has(.muted) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .frame .content :is(.setupHome > .stats, .prBrowser .prFigures.stats) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .frame .content :is(.setupHome > .stats, .prBrowser .prFigures.stats) > button {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2px 6px;
+  }
+}
+@media (max-width: 767px) {
+  .frame .content .estRecords .phoneAction:not(:empty),
+  .frame .content .phoneAction:has(.opsPrimary) {
+    position: static;
+  }
+}

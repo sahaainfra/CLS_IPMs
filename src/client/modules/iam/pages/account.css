@@ -93,3 +93,9 @@
   margin: 0;
   font-size: var(--detail-size);
 }
+
+@media (max-width: 479px) {
+  .iamGrid.welcomeLinks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

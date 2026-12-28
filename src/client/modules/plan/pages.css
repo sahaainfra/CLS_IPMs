@@ -859,3 +859,8 @@ dialog.planHome {
     row-gap: 1px;
   }
 }
+@media (max-width: 767px) {
+  .planPages .weekTools {
+    margin-block-start: 4px;
+  }
+}

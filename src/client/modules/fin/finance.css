@@ -672,3 +672,10 @@
     flex-wrap: wrap;
   }
 }
+
+@media (max-width: 479px) {
+  .finMaster .treeTable.asTable :is(thead, .treeRow) th:first-child:has(.treeLeaf) {
+    min-width: 14rem;
+    max-width: 14rem;
+  }
+}

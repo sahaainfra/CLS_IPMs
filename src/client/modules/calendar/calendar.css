@@ -481,3 +481,13 @@
     line-height: 1.25;
   }
 }
+
+@media (max-width: 379px) {
+  .frame.frame .content .calendarPage .calRow:has(.calMetadata) {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 1px;
+  }
+  .calRow:has(.calMetadata) > span:nth-child(2) {
+    grid-area: 1 / 2 / 3;
+  }
+}

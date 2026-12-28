@@ -129,7 +129,7 @@ function Welcome({ data, pages, t, go }) {
           {t("Welcome")}, {data.name}
         </h2>
         <p>{data.designation}</p>
-        <div className="iamGrid">
+        <div className="iamGrid welcomeLinks">
           {data.projects.map((p) => (
             <button key={p.code} onClick={() => go("/home", "All", "", p.code)}>
               {p.name}
@@ -150,7 +150,7 @@ function Welcome({ data, pages, t, go }) {
           links.length > 0 && (
             <section className="panel padBox iamStack" key={title}>
               <h2>{t(title)}</h2>
-              <div className="iamGrid">
+              <div className="iamGrid welcomeLinks">
                 {links.map((p) => (
                   <button key={p.path} onClick={() => go(p.path)}>
                     {t(p.label)}

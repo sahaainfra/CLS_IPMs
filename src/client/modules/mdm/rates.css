@@ -277,3 +277,9 @@
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
+
+@media (max-width: 479px) {
+  .frame .raPages .raBooks button {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

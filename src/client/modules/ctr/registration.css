@@ -300,3 +300,11 @@
     width: 7rem;
   }
 }
+
+@media (max-width: 479px) {
+  .scrRegister .scrRecordLinks {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: end;
+    row-gap: 0;
+  }
+}
