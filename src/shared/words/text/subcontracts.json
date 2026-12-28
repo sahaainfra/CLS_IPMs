@@ -447,5 +447,11 @@
   "{code} is not in the budget in force": {"en": "{code} is not in the budget in force", "te": "{code} అమలులో ఉన్న బడ్జెట్‌లో లేదు", "hi": "{code} लागू बजट में नहीं है", "state": "new"},
   "{name} disputes the debit for {item}": {"en": "{name} disputes the debit for {item}", "te": "{name} డెబిట్ ఒప్పుకోలేదు ({item})", "hi": "{name} को {item} का डेबिट मंज़ूर नहीं", "state": "new"},
   "{name} disputes {amount} for {item}": {"en": "{name} disputes {amount} for {item}", "te": "{name} డెబిట్ ఒప్పుకోలేదు · {amount} ({item})", "hi": "{name} को {item} का {amount} मंज़ूर नहीं", "state": "new"},
-  "{n} days left": {"en": "{n} days left", "te": "ఇంకా {n} రోజులు", "hi": "{n} दिन बाकी", "state": "new"}
+  "{n} days left": {"en": "{n} days left", "te": "ఇంకా {n} రోజులు", "hi": "{n} दिन बाकी", "state": "new"},
+  "No amendment": {"en": "No amendment", "te": "ఆర్డర్ మార్చడం కుదరదు", "hi": "ऑर्डर बदला नहीं जा सकता", "state": "new"},
+  "Registration: Blacklisted": {"en": "Registration: Blacklisted", "te": "నమోదు బ్లాక్‌లిస్ట్‌లో ఉంది", "hi": "पंजीकरण ब्लैकलिस्ट में है", "state": "new"},
+  "Registration: On hold": {"en": "Registration: On hold", "te": "నమోదు ఆపి ఉంది", "hi": "पंजीकरण रुका है", "state": "new"},
+  "Registration: Expired": {"en": "Registration: Expired", "te": "నమోదు గడువు ముగిసింది", "hi": "पंजीकरण की अवधि ख़त्म है", "state": "new"},
+  "Project not approved": {"en": "Project not approved", "te": "ఈ ప్రాజెక్ట్‌కి అప్రూవల్ లేదు", "hi": "इस प्रोजेक्ट की मंज़ूरी नहीं है", "state": "new"},
+  "Above class {class} limit": {"en": "Above class {class} limit", "te": "క్లాస్ {class} లిమిట్ దాటింది", "hi": "क्लास {class} की लिमिट से ज़्यादा", "state": "new"}
 }

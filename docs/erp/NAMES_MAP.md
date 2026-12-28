@@ -73,7 +73,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | core.fy.view | SYSADM | Current |
 | core.holidays.edit | SYSADM | Current |
 | core.misclose.admin | DIR | Current |
-| core.misclose.view | PLANTMGR, HRMGR, PM, PD, ACCMGR, ACC, CFO, DIR, COMMGR, PCMGR, PROCMGR, PAY | Current |
+| core.misclose.view | PLANTMGR, HRMGR, PM, PD, ACCMGR, ACC, CFO, DIR, COMMGR, PCMGR, PROCMGR, PAY, SK | Current |
 | core.numbering.create | SYSADM | Current |
 | core.numbering.view | SYSADM | Current |
 | core.param.edit | SYSADM | Current |
@@ -135,7 +135,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | iam.session.end | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | iam.session.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | iam.user.view | ITADM | Current |
-| inv.home.view | SK, SE, BPIC, PMSUP, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
+| inv.home.view | SK, SE, BPIC, PMSUP, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN, SACC | Current |
 | inv.store.edit | SK | Current |
 | inv.opening.import | SK | Current |
 | inv.grn.view | SK, SE, QCE, QCMGR, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
@@ -154,8 +154,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | inv.gatepass.create | SK | Current |
 | inv.ageing.view | SK, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Reserved |
 | inv.ageing.settings | ACCMGR | Reserved |
-| inv.report.view | SK, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
-| inv.recon.view | SK, SE, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
+| inv.report.view | SK, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN, SACC | Current |
+| inv.recon.view | SK, SE, PM, ACCMGR, PD, DIR, PCMGR, PLAN, SACC | Current |
 | inv.recon.create | SK, SE | Current |
 | ctr.subhome.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP | Current |
 | ctr.rating.run | COMMGR | Current |
@@ -315,6 +315,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /ctr/opening-work-orders | ctr | ERP-061 | ctr.workorder.view | ff.ctr.p1701 |
 | /ctr/settings/options | ctr | ERP-061 | ctr.subhome.view | ff.ctr.p1701 |
 | /inv (`/inventory` opens it) | inv | ERP-050 | inv.home.view | ff.inv.p1601 |
+| /inv/stores | inv | ERP-072A | inv.home.view | ff.inv.p1601 |
 | /ctr/sub | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
 | /ctr/sub/budget | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
 | /contracts | ctr | goes to /ctr/sub | ctr.subhome.view | ff.ctr.p1702 |

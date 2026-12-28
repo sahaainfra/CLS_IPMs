@@ -1,12 +1,12 @@
 import { DeskSection } from "../../platform/workdesk/DeskParts";
-import { History as SectionHistory } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { FlaskConical, History as SectionHistory, X } from "lucide-react";
 import { receiptsPath } from "../../../shared/stores";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { fullDate } from "../fin/words";
 import { Shell, useSend } from "../proc/parts";
+import { Fields, Sheet } from "./Receipt";
 import { storesText } from "./words";
 import "../fin/finance.css";
 import "../proc/proc.css";
@@ -24,13 +24,14 @@ export default function QualityHold({ actor, go, scope }) {
   const t = storesText(actor.language),
     [chosen, choose] = useState(""),
     [version, refresh] = useState(0),
-    [asking, ask] = useState(null);
+    [asking, ask] = useState(null),
+    [find, search] = useState("");
   const project = scope === "all" || !scope ? chosen : scope,
     { data, error } = useServerData(
       true,
       "inv/quality-hold",
       "",
-      project ? { projectId: project } : {},
+      { ...(project && { projectId: project }), ...(find && { item: find }) },
       String(version),
       true,
     );
@@ -109,8 +110,18 @@ export default function QualityHold({ actor, go, scope }) {
           ),
         )}
       </ul>
+      <Marks
+        key={data.project}
+        {...{ data, find, search, t }}
+        done={() => refresh((n) => n + 1)}
+      />
       {data.history.length > 0 && (
-        <DeskSection className="panel padBox storesHistory" title={t("Changes")} icon={SectionHistory} initial={false}>
+        <DeskSection
+          className="panel padBox storesHistory"
+          title={t("Changes")}
+          icon={SectionHistory}
+          initial={false}
+        >
           <ul className="procCards">
             {data.history.map((h) => (
               <li key={h.id}>
@@ -138,6 +149,155 @@ export default function QualityHold({ actor, go, scope }) {
         />
       )}
     </div>
+  );
+}
+const markWord = (needs) =>
+  needs === null ? "Not decided" : needs ? "Needs a test" : "No test needed";
+// Which materials need a test at all. The Quality Manager decides it, for a
+// category or for one item of it.
+function Marks({ data, find, search, done, t }) {
+  const { canEdit, categories, items, found } = data.tests,
+    [text, type] = useState(find),
+    [chosen, choose] = useState(null);
+  useEffect(() => {
+    const wait = setTimeout(() => search(text.trim()), 300);
+    return () => clearTimeout(wait);
+  }, [text, search]);
+  const own = (r) =>
+    r.needsTest === null
+      ? t("As its category") + ": " + t(markWord(r.categoryNeedsTest))
+      : t(markWord(r.needsTest));
+  const row = (r, item) => (
+    <li key={r.code}>
+      <div>
+        <b>{r.name}</b>
+        <span
+          className={
+            "status " +
+            ((item ? (r.needsTest ?? r.categoryNeedsTest) : r.needsTest)
+              ? "Waiting"
+              : "")
+          }
+        >
+          {item ? own(r) : t(markWord(r.needsTest))}
+        </span>
+      </div>
+      {item && (
+        <small>{[r.code, r.category].filter(Boolean).join(" · ")}</small>
+      )}
+      {r.by && <Said r={r} t={t} />}
+      {canEdit && (
+        <div>
+          <button
+            type="button"
+            aria-label={t("Change") + " " + r.name}
+            onClick={() => choose({ ...r, item })}
+          >
+            {t("Change")}
+          </button>
+        </div>
+      )}
+    </li>
+  );
+  return (
+    <DeskSection
+      className="panel padBox storesMarks"
+      title={t("What needs a test")}
+      icon={FlaskConical}
+    >
+      <p className="muted storesNote">
+        {t("The Quality Manager decides it. It counts for new receipts.")}
+      </p>
+      <ul className="procCards">{categories.map((r) => row(r, false))}</ul>
+      {items.length > 0 && (
+        <>
+          <h3>{t("Items that differ from their category")}</h3>
+          <ul className="procCards">{items.map((r) => row(r, true))}</ul>
+        </>
+      )}
+      {canEdit && (
+        <>
+          <label>
+            {t("Find an item to mark")}
+            <input
+              type="search"
+              maxLength={80}
+              value={text}
+              onChange={(e) => type(e.target.value)}
+            />
+          </label>
+          {find.length > 1 && (
+            <ul className="procCards">
+              {found
+                .filter((r) => !items.some((x) => x.code === r.code))
+                .map((r) => row(r, true))}
+              {!found.length && <li>{t("No item found")}</li>}
+            </ul>
+          )}
+        </>
+      )}
+      {chosen && (
+        <Mark
+          {...{ chosen, t }}
+          project={data.project}
+          close={() => choose(null)}
+          done={() => {
+            choose(null);
+            done();
+          }}
+        />
+      )}
+    </DeskSection>
+  );
+}
+function Mark({ chosen, project, close, done, t }) {
+  const { busy, send, error } = useSend("inv/needs-test", t),
+    choices = [
+      { needs: true, label: "Needs a test" },
+      { needs: false, label: "No test needed" },
+      ...(chosen.item ? [{ needs: null, label: "As its category" }] : []),
+    ].filter((x) => x.needs !== chosen.needsTest);
+  return (
+    <Sheet label={chosen.name} {...{ close, t }}>
+      <Fields
+        label="Save"
+        {...{ busy, error, t }}
+        submit={(f) =>
+          send(
+            "",
+            "PUT",
+            {
+              projectId: project,
+              [chosen.item ? "itemCode" : "categoryId"]: chosen.code,
+              needsTest: choices.find((x) => x.label === f.mark).needs,
+              reason: f.reason,
+            },
+            done,
+          )
+        }
+      >
+        <label>
+          {t("Test before use")}
+          <select name="mark">
+            {choices.map(({ label }) => (
+              <option key={label} value={label}>
+                {t(label)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("Reason")}
+          <textarea
+            name="reason"
+            rows={2}
+            required
+            minLength={10}
+            maxLength={500}
+          />
+        </label>
+      </Fields>
+    </Sheet>
   );
 }
 function Ask({ asking, data, close, done, t }) {

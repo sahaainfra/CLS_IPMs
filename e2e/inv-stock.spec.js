@@ -109,9 +109,13 @@ everySize(
       "STO-0001 40.000 t in transit",
       "Next: PO-0412 3,200.000 bag 4 Jan 2027",
       "Runs out about 25 Dec 2026 · 10 days without stock",
-      "Procurement buys this in bag",
     ])
       await expect(cement).toContainText(words);
+    // The item has its factor, so the draft can be made in bags.
+    await expect(cement).not.toContainText("Procurement buys this in");
+    await expect(
+      cement.getByRole("button", { name: "Ask Procurement" }),
+    ).toBeVisible();
     await review(page, w, "", root);
     await shot("reorder");
     // The sizes of one project share a server: the first one asks, the others

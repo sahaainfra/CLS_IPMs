@@ -183,6 +183,10 @@ everySize(
     await sheet.getByRole("button", { name: "Save" }).click();
     await expect(all).not.toHaveAttribute("aria-checked", was);
     await expect(cement).toHaveAttribute("aria-checked", "true");
+    // The Project Manager holds. What needs a test is the Quality Manager's.
+    const marks = p.locator(".storesMarks");
+    await expect(marks).toContainText("Needs a test");
+    await expect(marks.getByRole("button", { name: /^Change/ })).toHaveCount(0);
   },
   90000,
 );

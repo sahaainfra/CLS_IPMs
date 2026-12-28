@@ -61,6 +61,11 @@ export function RevisionList(ctx) {
               </button>
             ))}
         </div>
+        {list.amendStop && (
+          <p role="status">
+            {t("No amendment")} · {t(list.amendStop)}
+          </p>
+        )}
         {action && (
           <div className="woStack">
             <label>

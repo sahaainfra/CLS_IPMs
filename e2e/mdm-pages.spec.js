@@ -132,6 +132,13 @@ everySize("Item and partner records", async (page, w) => {
   await page.goto("/#/admin/items/item?project=LVR-A&id=CLS%3ACEM-00004");
   await expect(book.locator(".steps").first()).toContainText("Live");
   await shot("066", "item");
+  // What Stores needs of an item: read on the record, changed by its revision.
+  await expect(book.locator("article dl").first()).toContainText("Stock unit");
+  await page.goto("/#/admin/items?project=LVR-A&id=CLS%3ACEM-00004&tab=edit");
+  for (const name of ["stockUnit", "otherUnits", "shelfLife", "scrapItem"])
+    await expect(book.locator('form [name="' + name + '"]')).toBeVisible();
+  await expect(book.locator("form")).toContainText("like bag = 0.05");
+  await shot("066", "item-edit");
   await page.goto("/#/admin/items/new?project=LVR-A");
   const form = page.locator(".mdmWizard");
   const input = (k) => form.locator('[name="' + k + '"]');

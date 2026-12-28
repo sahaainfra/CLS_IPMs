@@ -94,7 +94,10 @@ export function Photos({ actor, project, photos, add, purposes, t }) {
     </div>
   );
 }
-const Number_ = ({ label, value, change, ...more }) => (
+// What Stores keeps of a quantity that is counted in the order's unit.
+export const inStockUnit = (milli, factorMicro) =>
+  Math.round((milli * factorMicro) / 1e6);
+const Number_ = ({ label, value, change, note = "", ...more }) => (
   <label>
     {label}
     <input
@@ -106,10 +109,26 @@ const Number_ = ({ label, value, change, ...more }) => (
       onChange={(e) => change(e.target.value)}
       {...more}
     />
+    {note && <small>{note}</small>}
   </label>
 );
-// Delivered, accepted and what happened to the difference.
-export function Quantities({ value, change, unit, shelfLifeDays, today, t }) {
+// Delivered, accepted and what happened to the difference. An order in another
+// unit than the store shows the stock quantity beside each.
+export function Quantities({
+  value,
+  change,
+  unit,
+  stock = null,
+  shelfLifeDays,
+  today,
+  t,
+}) {
+  const beside = (text) =>
+    stock && Number(text) > 0
+      ? t("In stock") +
+        ": " +
+        quantity(inStockUnit(milli(text), stock.factorMicro), t(stock.unit))
+      : "";
   const rest =
     value.accepted === ""
       ? 0
@@ -122,6 +141,7 @@ export function Quantities({ value, change, unit, shelfLifeDays, today, t }) {
         min="0.001"
         value={value.delivered}
         change={(delivered) => change({ delivered })}
+        note={beside(value.delivered)}
       />
       <Number_
         label={t("Accepted") + " (" + unit + ")"}
@@ -129,6 +149,7 @@ export function Quantities({ value, change, unit, shelfLifeDays, today, t }) {
         max={value.delivered || undefined}
         value={value.accepted}
         change={(accepted) => change({ accepted })}
+        note={beside(value.accepted || value.delivered)}
       />
       {rest > 0 && (
         <>
@@ -282,6 +303,9 @@ export function OrderReceipt({ actor, route, go, scope, loadId, t }) {
       />
     );
   const unit = t(load.unit),
+    stock = load.factorMicro
+      ? { unit: load.stockUnit, factorMicro: load.factorMicro }
+      : null,
     storeId = store || load.storeId || data.stores[0]?.id,
     bins = data.stores.find((x) => x.id === storeId)?.bins ?? [],
     { acceptedMilli } = amounts(value),
@@ -359,14 +383,15 @@ export function OrderReceipt({ actor, route, go, scope, loadId, t }) {
         />
         <div className="panel padBox fields finForm">
           <Quantities
-            {...{ value, unit, t }}
+            {...{ value, unit, stock, t }}
             change={set}
             shelfLifeDays={load.shelfLifeDays}
             today={data.asOf}
           />
           <Papers
             today={data.asOf}
-            {...{ papers, photos, unit, value, set, t }}
+            {...{ papers, photos, value, set, t }}
+            unit={t(load.stockUnit)}
             change={(next) => write((p) => ({ ...p, ...next }))}
           />
           <StoreFields {...{ data, storeId, place, bins, bin, choose, t }} />

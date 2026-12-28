@@ -19,6 +19,7 @@ import { WhenVisible } from "../../platform/workdesk/WhenVisible";
 import { fullDate } from "../fin/words";
 import { homeConfig } from "./homeConfig";
 import MyDay from "./MyDay";
+import { NoStore } from "./NoStore";
 import { storesText } from "./words";
 import "../fin/finance.css";
 import "../proc/proc.css";
@@ -89,6 +90,7 @@ function Figures(props) {
             ) : null,
           lead: (data) => (
             <div className="storesLead">
+              <NoStore {...{ scope, go, hasPath, t }} />
               <Deliveries
                 rows={data.deliveries}
                 receive={

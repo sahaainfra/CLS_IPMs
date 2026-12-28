@@ -18,7 +18,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { fullDate } from "../fin/words";
 import { milli, paise, plain, Shell, useSend } from "../proc/parts";
 import { PaperProtocol } from "./PaperProtocol";
-import { blank, amounts, Photos, Quantities } from "./ReceiptForm";
+import { amounts, blank, Photos, Quantities } from "./ReceiptForm";
 import { quantity } from "./words";
 export function Receipt({ actor, route, go, scope, hasPath, t }) {
   const phone = usePhone(),
@@ -293,7 +293,10 @@ function Linked({ k, data, go, hasPath, show, t }) {
         )}
       </b>
       <span>
-        {quantity(k.quantityMilli, t(k.unit))} {" · "}
+        {quantity(k.quantityMilli, t(k.unit))}
+        {k.counted &&
+          " (" + quantity(k.counted.quantityMilli, t(k.counted.unit)) + ")"}
+        {" · "}
         {planned
           ? t("Linked by itself when the order is approved")
           : fullDate(k.linkedOn)}
@@ -303,8 +306,10 @@ function Linked({ k, data, go, hasPath, show, t }) {
             t("Rate") +
             " " +
             cash(k.provisionalRatePaise) +
+            (k.counted ? " / " + t(k.unit) : "") +
             " → " +
-            cash(k.orderRatePaise)}
+            cash(k.orderRatePaise) +
+            (k.counted ? " / " + t(k.counted.unit) : "")}
       </span>
       {!planned && k.differencePaise !== undefined && (
         <small>
@@ -413,24 +418,37 @@ function Lines({ data, show, t }) {
           </div>
           <dl className="storesFigures">
             {[
-              ["Delivered", l.deliveredMilli],
-              ["Accepted", l.acceptedMilli],
-              ["Short", l.shortMilli],
-              ["Rejected", l.rejectedMilli],
+              ["Delivered", l.deliveredMilli, l.counted?.deliveredMilli],
+              ["Accepted", l.acceptedMilli, l.counted?.acceptedMilli],
+              ["Short", l.shortMilli, l.counted?.shortMilli],
+              ["Rejected", l.rejectedMilli, l.counted?.rejectedMilli],
               ["Used", l.usedMilli],
             ]
-              .filter(([label, v]) => v || label === "Accepted")
-              .map(([label, v]) => (
+              .filter(([label, v, n]) => v || n || label === "Accepted")
+              .map(([label, v, n]) => (
                 <div key={label}>
                   <dt>{t(label)}</dt>
-                  <dd>{quantity(v, t(l.unit))}</dd>
+                  <dd>
+                    {n != null && (
+                      <span className="storesCounted">
+                        {quantity(n, t(l.counted.unit))}
+                      </span>
+                    )}
+                    {quantity(v, t(l.unit))}
+                  </dd>
                 </div>
               ))}
             {l.ratePaise !== null && data.state === "POSTED" && (
               <div>
                 <dt>{t(l.rateWord ?? "Rate")}</dt>
                 <dd>
-                  {cash(l.ratePaise)} · {cash(l.valuePaise)}
+                  {l.counted && (
+                    <span className="storesCounted">
+                      {cash(l.counted.ratePaise)} / {t(l.counted.unit)}
+                    </span>
+                  )}
+                  {cash(l.ratePaise)}
+                  {l.counted && " / " + t(l.unit)} · {cash(l.valuePaise)}
                 </dd>
               </div>
             )}
@@ -445,7 +463,7 @@ function Lines({ data, show, t }) {
               {t("Delivery")} {fullDate(l.schedule.dueOn)} ·{" "}
               {t(l.schedule.label)} ·{" "}
               {(l.schedule.receivedMilli / 1000).toFixed(3)} /{" "}
-              {quantity(l.schedule.quantityMilli, t(l.unit))}
+              {quantity(l.schedule.quantityMilli, t(l.schedule.unit))}
             </small>
           )}
           <small>
@@ -653,19 +671,23 @@ function Quality({ id, data, send, busy, error, t }) {
 }
 function Change({ data, send, busy, error, t }) {
   const [lines, set] = useState(() =>
-    data.lines.map((l) => ({
-      ...blank,
-      id: l.id,
-      delivered: plain(l.deliveredMilli, 1000),
-      accepted:
-        l.acceptedMilli === l.deliveredMilli
-          ? ""
-          : String(l.acceptedMilli / 1000),
-      rest: l.rejectedMilli ? "REJECTED" : "SHORT",
-      reason: l.rejectReason ?? "",
-      madeOn: l.madeOn ?? "",
-      weighed: plain(l.weighedMilli, 1000),
-    })),
+    data.lines.map((l) => {
+      // Counted in the order's unit, also when it is changed.
+      const n = l.counted ?? l;
+      return {
+        ...blank,
+        id: l.id,
+        delivered: plain(n.deliveredMilli, 1000),
+        accepted:
+          n.acceptedMilli === n.deliveredMilli
+            ? ""
+            : String(n.acceptedMilli / 1000),
+        rest: n.rejectedMilli ? "REJECTED" : "SHORT",
+        reason: l.rejectReason ?? "",
+        madeOn: l.madeOn ?? "",
+        weighed: plain(l.weighedMilli, 1000),
+      };
+    }),
   );
   return (
     <Fields
@@ -684,7 +706,13 @@ function Change({ data, send, busy, error, t }) {
           <b className="wide">{l.item}</b>
           <Quantities
             value={lines[i]}
-            unit={t(l.unit)}
+            unit={t(l.counted?.unit ?? l.unit)}
+            stock={
+              l.counted && {
+                unit: l.unit,
+                factorMicro: l.counted.factorMicro,
+              }
+            }
             shelfLifeDays={l.madeOn ? 1e6 : 0}
             today={data.receivedOn}
             change={(next) =>
@@ -960,7 +988,9 @@ function Link({ data, send, busy, error, t }) {
     ),
     good = all.filter((o) => !o.differs),
     now = good.find((o) => o.line.lineId + o.orderLineId === picked) ?? good[0],
-    p = now?.preview;
+    p = now?.preview,
+    two = now && now.unit.toLowerCase() !== now.line.unit.toLowerCase(),
+    perUnit = (n, unit) => cash(n) + (two ? " / " + t(unit) : "");
   if (!all.length)
     return (
       <p className="sheetContents">
@@ -1017,8 +1047,8 @@ function Link({ data, send, busy, error, t }) {
                 ],
                 now.ratePaise !== null && [
                   "Rate",
-                  cash(now.line.ratePaise),
-                  cash(now.ratePaise),
+                  perUnit(now.line.ratePaise, now.line.unit),
+                  perUnit(now.ratePaise, now.unit),
                 ],
                 p && ["Value", cash(p.fromPaise), cash(p.toPaise)],
               ]
@@ -1035,6 +1065,11 @@ function Link({ data, send, busy, error, t }) {
           <p>
             {t("Will be linked")}{" "}
             <b>{quantity(now.fitsMilli, t(now.line.unit))}</b>
+            {two && (
+              <small>
+                {t("On the order")} {quantity(now.fitsOrderMilli, t(now.unit))}
+              </small>
+            )}
             {now.fitsMilli < now.line.openMilli && (
               <small>
                 {quantity(now.line.openMilli - now.fitsMilli, t(now.line.unit))}{" "}

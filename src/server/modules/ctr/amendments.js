@@ -295,7 +295,7 @@ export function revisionList(deps, a, id) {
   return {
     inForce: o.revision,
     canAmend: free && may(g, amendRight) && !amendStopped,
-    amendStop: may(g, amendRight) ? amendStopped : "",
+    amendStop: free && may(g, amendRight) ? amendStopped : "",
     canClose: free && may(g, closeRight),
     rows: revisionsList,
     hindrance,
