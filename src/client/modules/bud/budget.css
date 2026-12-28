@@ -417,7 +417,7 @@
     height: var(--control);
   }
   .frame.comfortable .budDesk .treeTable .treeLeaf {
-    min-height: var(--list-height);
+    min-height: var(--control);
     font-size: var(--detail-size);
     line-height: 1.25;
   }

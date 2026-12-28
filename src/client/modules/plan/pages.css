@@ -770,6 +770,9 @@ dialog.planHome {
 }
 
 @media (min-width: 1024px) and (pointer: fine) {
+  .planPages:has(.ganttRow) .planFacts {
+    padding-block: 3px;
+  }
   .planPages .ganttRow {
     padding-block: 1px;
     line-height: 1.18;

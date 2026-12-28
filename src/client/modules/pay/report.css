@@ -12,6 +12,11 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+@media (min-width: 1024px) {
+  .frame.comfortable .payPage {
+    row-gap: calc(var(--section-gap) / 2);
+  }
+}
 .payPage .panel {
   padding: var(--panel-inset);
   min-width: 0;
