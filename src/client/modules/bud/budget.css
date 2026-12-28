@@ -458,7 +458,7 @@
   }
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (max-width: 1023px) {
   .frame .content .budPage .deskSection + .downloads {
     margin-block-start: max(12px, var(--section-gap));
   }
