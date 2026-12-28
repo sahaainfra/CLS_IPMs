@@ -101,6 +101,8 @@
 .register dd {
   margin: 0;
   font-weight: 600;
+}
+.register dl > dd {
   text-align: end;
 }
 .register dt {

@@ -1249,14 +1249,14 @@
 }
 
 /* A choice in the heading band: its label stands beside it on the same line. */
-.frame .content .deskHeader > label {
+.frame.frame .content .deskHeader > label {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 0;
   white-space: nowrap;
 }
-.frame .content .deskHeader > label > small {
+.frame.frame .content .deskHeader > label > small {
   position: absolute;
   width: 1px;
   height: 1px;
