@@ -867,6 +867,7 @@
   "inv.grn.create": ["SK"],
   "inv.grn.link_order": ["PROCIC", "PROCMGR"],
   "inv.quality_hold.edit": ["PM", "PD"],
+  "inv.needs_test.edit": ["QCMGR"],
   "inv.req.create": ["SE", "SK"],
   "inv.req.allocate": ["SK"],
   "inv.issue.create": ["SK"],

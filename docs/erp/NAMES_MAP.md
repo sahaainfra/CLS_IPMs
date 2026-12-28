@@ -136,12 +136,13 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | iam.session.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | iam.user.view | ITADM | Current |
 | inv.home.view | SK, SE, BPIC, PMSUP, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
-| inv.store.edit | SK | Reserved |
+| inv.store.edit | SK | Current |
 | inv.opening.import | SK | Current |
 | inv.grn.view | SK, SE, QCE, QCMGR, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
 | inv.grn.create | SK | Current |
 | inv.grn.link_order | PROCIC, PROCMGR | Current |
 | inv.quality_hold.edit | PM, PD | Current |
+| inv.needs_test.edit | QCMGR | Current |
 | inv.req.create | SE, SK | Reserved |
 | inv.req.allocate | SK | Reserved |
 | inv.issue.create | SK | Reserved |

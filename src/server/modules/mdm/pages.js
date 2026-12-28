@@ -32,6 +32,7 @@ import {
   validateCatalog,
   approveCatalog,
 } from "./catalog.js";
+import { markOnApproval } from "./testMarks.js";
 import { unitsOf } from "./units.js";
 import { factFields, factsOf, readFacts, writeFacts } from "./itemFacts.js";
 import {
@@ -687,6 +688,12 @@ function publish(deps, s, r, f) {
         readFacts(s, p, f, unitOk(s, p, old && item), old ? item : ""),
       );
   } else if (old) s.save(table, { state: "SUPERSEDED" }, old);
+  if (r.page === "categories")
+    s.save(
+      table,
+      { needs_test: markOnApproval(r.code, old) },
+      s.find(table, r.id),
+    );
 }
 export function changeResolver(deps) {
   return {

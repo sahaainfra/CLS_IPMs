@@ -143,6 +143,7 @@ export const inv = {
     "stock_uses",
     "no_po_reminders",
     "quality_hold_rules",
+    "test_marks",
     "requisitions",
     "requisition_lines",
     "reservations",

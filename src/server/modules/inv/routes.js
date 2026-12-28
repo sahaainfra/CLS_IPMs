@@ -34,6 +34,7 @@ import {
   reconView,
   storesReport,
   storeEdit,
+  testEdit,
 } from "../../../shared/stores.js";
 import { ageingRules, listAgeing, seeAgeing } from "./ageing.js";
 import { listReductions, oneReduction, reviseReduction } from "./reductions.js";
@@ -109,6 +110,7 @@ import {
   postGrn,
 } from "./grns.js";
 import { changeHold, listHolds, releaseLine } from "./holds.js";
+import { changeNeedsTest } from "./needsTest.js";
 import {
   billState,
   candidates,
@@ -347,7 +349,14 @@ export const invRoutes = [
     "get",
     "/inv/quality-hold",
     grnView,
-    (deps, req) => listHolds(deps, req.actor, req.query.projectId),
+    (deps, req) =>
+      listHolds(deps, req.actor, req.query.projectId, req.query.item),
+  ],
+  [
+    "put",
+    "/inv/needs-test",
+    testEdit,
+    (deps, req) => changeNeedsTest(deps, req.actor, req.body),
   ],
   [
     "put",

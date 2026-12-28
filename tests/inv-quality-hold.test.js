@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { login, actor } from "./helpers/catchup.js";
+import { login, db, actor } from "./helpers/catchup.js";
 import {
   all,
   bridge,
+  check as checkReceipt,
+  decide,
   inside,
   itemRow,
   lake,
@@ -25,6 +27,8 @@ import {
   listHolds,
   releaseLine,
 } from "../src/server/modules/inv/holds.js";
+import { changeNeedsTest } from "../src/server/modules/inv/needsTest.js";
+import { readPage, writePage } from "../src/server/modules/mdm/pages.js";
 import { store } from "../src/server/modules/updates/store.js";
 const now = moment("2026-12-18T06:00Z"),
   s = store(now, actor("ramesh.p")),
@@ -250,4 +254,182 @@ test("only the PM of the project and the PD of the company change it", async () 
   ).l;
   assert.match(told, /deepa\.s/);
   assert.match(told, /naresh\.p|raju\.k/);
+});
+
+// ---------- which materials need a test ----------
+// The demo has no Quality Manager, so the test gives a project one.
+const qualityManager = (projectId = lake, login = "padma.l") => {
+  const old = row(
+    "SELECT * FROM iam_assignments WHERE role_code='QCE' LIMIT 1",
+  );
+  const next = {
+    ...old,
+    id: "test-qcmgr-" + projectId,
+    user_id: actor(login).userId,
+    role_code: "QCMGR",
+    project_id: projectId,
+  };
+  db.prepare(
+    `INSERT INTO iam_assignments(${Object.keys(next).join()}) VALUES(${Object.keys(
+      next,
+    )
+      .map(() => "?")
+      .join()})`,
+  ).run(...Object.values(next));
+  return login;
+};
+const mark = (who, body) =>
+  changeNeedsTest(now, actor(who), {
+    projectId: lake,
+    needsTest: true,
+    reason: "The client asks for a test report",
+    ...body,
+  });
+const tests = (who = "ramesh.p", find) =>
+  listHolds(now, actor(who), lake, find).tests;
+const bring = (name) => {
+  const { id } = receive(now, "naresh.p", {
+    storeId: storeId("LVR-YD"),
+    withoutOrder: true,
+    kind: "PO_TO_COME",
+    vendorId: vendorId("SKA"),
+    lines: [{ itemCode: itemRow(name).code, deliveredMilli: 5000 }],
+  });
+  photo(now, "naresh.p", id);
+  postIt(now, "naresh.p", id);
+  if (oneGrn(now, actor("ramesh.p"), id).state !== "POSTED")
+    checkReceipt(now, "kiran.j", id);
+  return oneGrn(now, actor("ramesh.p"), id);
+};
+test("the list names every category, and cement and steel start with a test", () => {
+  const { categories, canEdit } = tests();
+  assert.equal(canEdit, false);
+  assert.deepEqual(
+    categories.filter((c) => c.needsTest).map((c) => c.code).sort(),
+    ["CEM", "STL"],
+  );
+  assert.equal(categories.find((c) => c.code === "AGG").needsTest, null);
+});
+test("only the Quality Manager of the project gives the mark", () =>
+  inside(() => {
+    for (const who of ["ramesh.p", "deepa.s", "naresh.p", "mahesh.r"])
+      refuses(() => mark(who, { categoryId: "AGG" }), 403, /denied/);
+    const far = qualityManager(bridge);
+    refuses(() => mark(far, { categoryId: "AGG" }), 403, /denied/);
+    const who = qualityManager();
+    for (const [body, what] of [
+      [{ categoryId: "AGG", reason: "short" }, /10 letters/],
+      [{ categoryId: "AGG", needsTest: null }, /Choose Needs a test/],
+      [{ categoryId: "ZZZ" }, /material of the list/],
+      [{}, /material of the list/],
+      [{ categoryId: "AGG", itemCode: itemRow("M-sand").code }, /of the list/],
+      [{ categoryId: "CEM" }, /this mark already/],
+    ])
+      refuses(() => mark(who, body), 422, what);
+  }));
+test("a marked category is held from the next receipt, and a result frees it", () =>
+  inside(() => {
+    const who = qualityManager(),
+      early = bring("M-sand");
+    assert.equal(word(early), "NO_TEST");
+    mark(who, { categoryId: "AGG" });
+    const said = tests().categories.find((c) => c.code === "AGG");
+    assert.deepEqual(
+      [said.needsTest, said.by, said.reason],
+      [true, "Padma L", "The client asks for a test report"],
+    );
+    // Who has to know has it on the list.
+    for (const login of ["ramesh.p", "deepa.s"])
+      assert.ok(
+        row(
+          "SELECT 1 FROM ui_work_items WHERE user_id=? AND title='Test before use · Aggregate and sand: Needs a test'",
+          actor(login).userId,
+        ),
+      );
+    // What came before keeps its word.
+    assert.equal(word(early), "NO_TEST");
+    refuses(
+      () => release("deepa.s", early, { result: "FAILED", testReport: "A" }),
+      409,
+      /needs no test/,
+    );
+    const grn = bring("M-sand");
+    assert.equal(word(grn), "HOLD");
+    release("deepa.s", grn, { result: "PASSED", testReport: "SD-1" });
+    assert.equal(word(grn), "PASSED");
+    const bad = bring("M-sand");
+    release("deepa.s", bad, { result: "FAILED", testReport: "SD-2" });
+    assert.equal(word(bad), "FAILED");
+  }));
+test("an item may differ from its category, and goes back to it", () =>
+  inside(() => {
+    const who = qualityManager(),
+      itemCode = itemRow(steel).code;
+    assert.equal(tests(who, "fe550d").found[0].code, itemCode);
+    mark(who, { itemCode, needsTest: false });
+    assert.equal(word(load()), "NO_TEST");
+    assert.deepEqual(
+      tests().items.map((i) => [i.code, i.needsTest, i.categoryNeedsTest]),
+      [[itemCode, false, true]],
+    );
+    mark(who, { itemCode, needsTest: null });
+    assert.deepEqual(tests().items, []);
+    assert.equal(word(load()), "HOLD");
+  }));
+test("the mark stays when the category is changed and approved", () =>
+  inside(() => {
+    const who = qualityManager(lake, "gopal.r"),
+      find = () =>
+        row(
+          "SELECT * FROM mdm_catalog WHERE page='categories' AND code='AGG' AND project_id=? AND state='APPROVED'",
+          lake,
+        ),
+      page = readPage(now, actor("padma.l"), "categories", {
+        projectId: lake,
+        id: find().id,
+      }, true),
+      open = writePage(
+        now,
+        actor("padma.l"),
+        "categories",
+        {
+          projectId: lake,
+          id: page.id,
+          version: page.version,
+          fields: { ...page.fields, name: "Aggregate, sand and dust" },
+          reasonType: "CORRECTION",
+          reason: "Stone dust is bought with them",
+        },
+        "edit",
+      );
+    writePage(
+      now,
+      actor("padma.l"),
+      "categories",
+      { projectId: lake, id: open.id, version: open.version },
+      "submit",
+    );
+    // The mark comes while the change waits for its approval.
+    mark(who, { categoryId: "AGG" });
+    decide(now, "lakshmi.v", "MDM_CHANGE", open.id);
+    decide(now, "suresh.b", "MDM_CHANGE", open.id);
+    assert.equal(find().id, open.id);
+    assert.equal(find().needs_test, 1);
+    assert.equal(word(bring("M-sand")), "HOLD");
+  }));
+test("the page of the marks answers with the right and refuses without it", async () => {
+  const pm = await login("ramesh.p"),
+    far = await login("yadagiri.m");
+  await far("inv/quality-hold?projectId=LVR-A", "GET", undefined, 403);
+  await pm(
+    "inv/needs-test",
+    "PUT",
+    {
+      projectId: lake,
+      categoryId: "AGG",
+      needsTest: true,
+      reason: "The client asks for a test report",
+    },
+    403,
+  );
 });
