@@ -687,3 +687,11 @@
     min-width: max-content;
   }
 }
+
+@media (min-width: 768px) {
+  .frame .finWbs .treeRow .treeLeaf {
+    min-width: 12rem;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}

@@ -257,7 +257,8 @@
   justify-items: end;
 }
 .frame .plantOps .steps {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 4px;
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
 }
 .plantPhotos,
 .plantCards,
@@ -698,4 +699,9 @@
   overflow-wrap: normal;
   word-break: normal;
   min-width: 7rem;
+}
+
+.frame .plantOps .steps li {
+  padding-inline: 2px;
+  overflow-wrap: normal;
 }

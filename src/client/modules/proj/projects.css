@@ -369,3 +369,9 @@
     max-width: 100%;
   }
 }
+
+@media (min-width: 768px) {
+  .frame .content .projHome .setupHome > .stats {
+    grid-auto-columns: minmax(13rem, 1fr);
+  }
+}

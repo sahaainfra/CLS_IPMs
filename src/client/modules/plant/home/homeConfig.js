@@ -28,6 +28,11 @@ export const homeConfig = {
   tiles: Object.entries(metrics).map(([key, labelKey]) => ({
     key,
     labelKey,
+    shortKey: {
+      machinesOnSite: "On site",
+      workingToday: "Working",
+      documentsDue: "Papers due",
+    }[key],
     icon: {
       machinesOnSite: "erp.cx.excavator",
       workingToday: "erp.cx.backhoe",

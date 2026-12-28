@@ -368,7 +368,7 @@
   "Paid outside the ERP": {"en": "Paid outside the ERP", "te": "ERP బయట చెల్లించారు", "hi": "ERP के बाहर दिया", "state": "new"},
   "Paper type": {"en": "Paper type", "te": "పేపర్ రకం", "hi": "कागज़ की किस्म", "state": "new"},
   "Papers": {"en": "Papers", "te": "పేపర్లు", "hi": "कागज़", "state": "new"},
-  "Papers due": {"en": "Papers due", "te": "గడువు వచ్చే పేపర్లు", "hi": "बाकी कागज़", "state": "new"},
+  "Papers due": {"en": "Papers due", "te": "పత్రాల గడువు", "hi": "बाकी कागज़", "state": "new"},
   "Part name": {"en": "Part name", "te": "భాగం పేరు", "hi": "पुर्ज़े का नाम", "state": "new"},
   "Partly completed": {"en": "Partly completed", "te": "కొంత పూర్తయింది", "hi": "कुछ पूरा हुआ", "state": "new"},
   "Parts (₹)": {"en": "Parts (₹)", "te": "విడిభాగాలు (₹)", "hi": "पुर्ज़े (₹)", "state": "new"},
