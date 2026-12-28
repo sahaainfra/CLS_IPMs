@@ -793,6 +793,8 @@ dialog.planHome {
 }
 
 .programmeReport > summary {
+  border-block: max(0px, calc((44px - var(--control)) / 2)) solid transparent;
+  background-clip: padding-box;
   min-height: 44px;
   display: flex;
   align-items: center;

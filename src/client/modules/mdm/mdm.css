@@ -520,7 +520,9 @@
   margin-block: 0;
 }
 .mdmBook .categoryTree .groupTitle {
-  min-height: 44px;
+  min-height: max(44px, var(--control));
+  border-block: max(0px, calc((44px - var(--control)) / 2)) solid transparent;
+  background-clip: padding-box;
 }
 @media (max-width: 479px) {
   .mdmBook:has(.categoryTree),
