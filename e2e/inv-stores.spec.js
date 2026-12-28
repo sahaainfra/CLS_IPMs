@@ -186,7 +186,12 @@ everySize(
       .locator("input");
     await photo.setInputFiles("seeds/demo/challan.png");
     await expect(visible(page, "Post receipt")).toBeEnabled();
-    await look(page, w, "receipt-bags-form");
+    // The bar with the buttons lies over the end of a long form until it is
+    // scrolled there.
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await measured(page);
+    await review(page, w, "receipt-bags-form", root);
+    await shoot(page, w)("receipt-bags-form");
     await visible(page, "Post receipt").click();
     await expect(p.locator(".pageHeader .status")).toHaveText(
       "On quality hold",
