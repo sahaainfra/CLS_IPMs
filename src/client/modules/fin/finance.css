@@ -679,3 +679,10 @@
     max-width: 14rem;
   }
 }
+
+@media (min-width: 768px) {
+  .finMaster[data-master="tdsSections"] .treeLeaf {
+    white-space: nowrap;
+    min-width: max-content;
+  }
+}

@@ -164,7 +164,7 @@ function List({ home, t, config, page, refs, data, scope, go }) {
     </button>
   );
   return (
-    <div className="finMaster">
+    <div className="finMaster" data-master={page.key}>
       <PageHeader
         t={t}
         title={t(page.label)}
