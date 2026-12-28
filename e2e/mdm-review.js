@@ -18,6 +18,8 @@ export async function reviewMaster(page, key, width) {
           for (const el of root.querySelectorAll(
             "button, summary, h1, h2, .status, label, a[href]",
           )) {
+            // The one-line page title: density.spec.js checks its tooltip.
+            if (el.matches(".pageTitle[title] > h1")) continue;
             if (!el.checkVisibility() || !el.clientWidth) continue;
             const css = getComputedStyle(el);
             if (

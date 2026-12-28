@@ -390,6 +390,7 @@ export default function RatePages(props) {
       {tabs.map(([path, label]) => (
         <button
           key={path}
+          type="button"
           aria-current={path === active ? "page" : undefined}
           onClick={() => go(path, "All", "", scope)}
         >

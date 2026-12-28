@@ -5,6 +5,7 @@ import { api } from "../../platform/api/client";
 import { ownerKey } from "../../platform/device/syncQueue";
 import { sendFile } from "../../platform/files/upload";
 import { useServerData } from "../../platform/shell/useNavigation";
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { PrintSheet } from "../../platform/print/PrintSheet";
@@ -366,7 +367,7 @@ function Bill({ b, t, go, dates, actor, refresh }) {
             {t("Waiting with")} · {waiting.names?.join(", ") || waiting.role}
           </strong>
         )}
-        <div className="jmsActions">
+        <DeskTabs>
           {[
             "Abstract",
             "Deductions",
@@ -379,7 +380,7 @@ function Bill({ b, t, go, dates, actor, refresh }) {
               {t(k)}
             </button>
           ))}
-        </div>
+        </DeskTabs>
         {tab === "Abstract" && (
           <div className="raColumns">
             <Abstract {...info} />
@@ -532,7 +533,7 @@ export default function SubBills({ route, actor, scope, go }) {
             <Bill {...context} />
           ) : (
             <>
-              <div className="jmsActions">
+              <DeskTabs>
                 {Object.entries(filters).map(([k, v]) => (
                   <button
                     key={k}
@@ -545,7 +546,7 @@ export default function SubBills({ route, actor, scope, go }) {
                     {t(v)}
                   </button>
                 ))}
-              </div>
+              </DeskTabs>
               {!d.rows.length && <p>{t("No records")}</p>}
               {d.rows.map((x) => (
                 <button

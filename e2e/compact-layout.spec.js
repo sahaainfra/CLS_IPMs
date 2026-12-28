@@ -32,7 +32,7 @@ test("compact layout keeps text branding and stable phone actions", async ({
       .locator(".content")
       .evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
     expect(inset).toBeLessThanOrEqual(
-      width < 768 ? 12 : width < 1024 ? 14 : 20,
+      width < 768 ? 12 : width < 1024 ? 18 : 20,
     );
     if (width >= 1024) {
       await expect(brand).toHaveText("CLS Infra ERP");

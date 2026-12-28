@@ -261,11 +261,8 @@
   text-overflow: ellipsis;
 }
 @media (max-width: 600px) {
-  .frame .payPage .kitToolbar.payFilters {
-    flex-wrap: wrap;
-  }
-  .frame .payPage .kitToolbar.payFilters > label {
-    flex: 1 1 28%;
+  .frame .payPage .payFilters:not(:has(> :nth-child(3))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .payFilters :is(select, input) {
     padding-inline: 3px;
@@ -488,4 +485,15 @@
     width: 100%;
     min-width: 0;
   }
+}
+
+/* The report language and the two files take a second line when they must. */
+.frame .payEntry .downloads,
+.frame .payGrid .downloads {
+  flex-wrap: wrap;
+}
+.frame .payEntry .downloads select,
+.frame .payGrid .downloads select {
+  width: auto;
+  padding-inline: 4px;
 }

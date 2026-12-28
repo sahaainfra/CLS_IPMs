@@ -37,6 +37,8 @@ everySize("Estimates rate pages", async (page, w) => {
               .filter((el) => {
                 const css = getComputedStyle(el);
                 return (
+                  // The one-line page title: density.spec.js checks its tooltip.
+                  !el.matches(".pageTitle[title] > h1") &&
                   el.checkVisibility() &&
                   el.clientWidth &&
                   ((el.scrollWidth > el.clientWidth + 2 &&

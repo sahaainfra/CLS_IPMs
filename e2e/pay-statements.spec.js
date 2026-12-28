@@ -62,7 +62,8 @@ everySize("Payroll home and statement", async (page, width) => {
           ".payPage :is(a,input,select,button,summary,td,th,span,h1,h2,small,strong)",
         )) {
           const { width, height } = e.getBoundingClientRect();
-          if (!width) continue;
+          // The one-line page title: density.spec.js checks its tooltip.
+          if (!width || e.matches(".pageTitle[title] > h1")) continue;
           if (e.clientWidth && e.scrollWidth > e.clientWidth + 1)
             problems.push(["clipped", e.tagName, e.textContent]);
         }

@@ -548,16 +548,19 @@ export default function SubFinance({ actor, route, scope, go, hasPath }) {
                 ))}
               </select>
             )}
-            {page === "retention" &&
-              ["", "Due in 30 days", "Due now"].map((k) => (
-                <button
-                  key={k}
-                  aria-pressed={filter === k}
-                  onClick={() => pick(k)}
-                >
-                  {t(k || "All")}
-                </button>
-              ))}
+            {page === "retention" && (
+              <DeskTabs>
+                {["", "Due in 30 days", "Due now"].map((k) => (
+                  <button
+                    key={k}
+                    aria-pressed={filter === k}
+                    onClick={() => pick(k)}
+                  >
+                    {t(k || "All")}
+                  </button>
+                ))}
+              </DeskTabs>
+            )}
           </div>
           {page === "sub-guarantees" && (d.finance || d.create) && (
             <Receive {...context} />

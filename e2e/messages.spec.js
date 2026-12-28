@@ -38,7 +38,7 @@ everySize("Project chat media", async (page, w) => {
   await page.goto(chat);
   const controls =
     ".composer button,.chatTitle button,.mediaBubble button,.scanBox button";
-  await expect(page.locator(".chatTitle")).toContainText("people");
+  await expect(page.locator(".chatTitle + .deskDetail")).toContainText("people");
   const image = {
     name: "site.jpg",
     mimeType: "image/jpeg",

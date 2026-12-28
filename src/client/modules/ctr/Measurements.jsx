@@ -1,5 +1,5 @@
 import { figureColumns, num } from "../../platform/workdesk/figures.js";
-import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { Calculator as SectionCalculator } from "lucide-react";
 import { Review } from "./Review";
 import { useState } from "react";
@@ -83,7 +83,7 @@ function Register({ d, t, go, books, dates }) {
         ))
       ) : (
         <>
-          <div className="jmsActions">
+          <DeskTabs label={t("Show")}>
             {Object.entries({ "": "All", ...states }).map(([k, label]) => (
               <button
                 key={k}
@@ -93,7 +93,7 @@ function Register({ d, t, go, books, dates }) {
                 {t(label)}
               </button>
             ))}
-          </div>
+          </DeskTabs>
           {d.rows
             .filter((m) => !filter || m.state === filter)
             .map((m) => (

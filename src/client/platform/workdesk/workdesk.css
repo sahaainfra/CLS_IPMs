@@ -1115,10 +1115,11 @@
 
 /* The same bar for a native disclosure: one light blue row, the words, the
    figure and the arrow on one centre line. Rows of a list keep their own look. */
-.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th) *) {
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th, .deskHeader) *) {
   --paint-size: var(--section-bar);
   box-sizing: border-box;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-start;
   gap: 4px 8px;
@@ -1139,13 +1140,13 @@
   list-style: none;
   cursor: pointer;
 }
-.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th) *)::-webkit-details-marker {
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th, .deskHeader) *)::-webkit-details-marker {
   display: none;
 }
-.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th) *)::before {
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th, .deskHeader) *)::before {
   content: none;
 }
-.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th) *)::after {
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th, .deskHeader) *)::after {
   content: "";
   position: static;
   flex: none;
@@ -1160,11 +1161,11 @@
   margin-block: 3px 0;
   transform: rotate(225deg);
 }
-.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th) *) > :last-child:not(:first-child) {
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th, .deskHeader) *) > :last-child:not(:first-child) {
   margin-inline-start: auto;
   text-align: end;
 }
-.frame.frame .content details > summary:not(:is(td, th) *):has(> :nth-child(2))::after {
+.frame.frame .content details > summary:not(:is(td, th, .deskHeader) *):has(> :nth-child(2))::after {
   margin-inline-start: 0;
 }
 
@@ -1180,10 +1181,9 @@
 .frame.frame .content :is(th, td).num {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
-.frame.frame .content thead th.num {
-  white-space: normal;
+.frame.frame .content :is(tbody, tfoot) :is(th, td).num {
+  white-space: nowrap;
 }
 /* Below 1024 px many tables draw their rows as cards, where a height would cut
    the words, so the row height is set only where rows are rows. */
@@ -1195,19 +1195,18 @@
 
 /* A row of filters is the same grey strip as the tabs: one choice is white. */
 .frame.frame .content .chips:not(.deskTabs, .downloads, form *, .mdmWizard *):has(> button[aria-pressed]):not(:has(> :not(button[aria-pressed]))) {
-  --target-margin: 0;
-  --paint-size: var(--control);
   width: max-content;
   max-width: 100%;
   gap: 1px;
-  padding: 0 2px;
+  padding: 1px 2px;
   background: var(--brand-desk-strip);
   border-radius: 11px;
   overscroll-behavior-inline: contain;
 }
 .frame.frame .content .chips:not(.deskTabs, .downloads, form *, .mdmWizard *):has(> button[aria-pressed]):not(:has(> :not(button[aria-pressed]))) > button {
+  --paint-size: var(--control);
   flex: 1 0 auto;
-  border: none;
+  border-color: transparent;
   border-radius: 9px;
   color: var(--brand-desk-heading);
   background-color: transparent;
@@ -1232,7 +1231,7 @@
   overflow-wrap: break-word;
 }
 @media (max-width: 767px) {
-  .frame .content .workRow > span + span:not(.status) {
+  .frame .content .workRow > span:nth-child(2):last-child:not(.status) {
     max-width: 46%;
   }
   /* The last figure of the row: its icon stands before the words. */
@@ -1263,4 +1262,17 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* With a mouse the band stands right under the top bar, so lists start as high
+   as before. A line under the heading moves beside the title. */
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame:not(.comfortable) .content .heading.pageHeader.deskHeader {
+    margin: 0;
+  }
+}
+.frame .deskHeader .pageTitle > .summary {
+  margin: 0 0 0 12px;
+  font-size: var(--detail-size);
+  white-space: nowrap;
 }

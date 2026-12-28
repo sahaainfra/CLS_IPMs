@@ -94,14 +94,17 @@ This standard takes precedence over conflicting sizes in later prompts. Compact 
 |---|---|---|---|---|
 | Button, select, input | 32 px | 36 px drawn (40 px for the main action in the phone action bar); touch area 44 px | 40 px | 44 px (48 px main action) |
 | Small button, tab, chip | 28 px | 32 px drawn; touch area 44 px | 36 px | 40 px drawn; touch area 44 px |
-| Top bar | 44 px | 48 px | 52 px | 52 px |
-| Page header row | 40 px | 40 px | 48 px | 48 px |
-| Page title / section title | 18 / 14 px | 17 / 14 px | 20 / 16 px | 19 / 16 px |
-| Body / detail text | 13 / 12 px | 13 / 11.5 px (input text 16 px) | 15 / 13 px | 15 / 13 px (input text 16 px) |
+| Top bar | 48 px | 48 px | 48 px | 48 px |
+| Heading band | 62 px (56 px from 700 px) | 50 px on a phone, 56 px on a tablet | 62 px | 50 px on a phone, 56 px on a tablet |
+| Section bar that opens and closes | 40 px | 40 px drawn; touch area 44 px | 44 px | 44 px |
+| Page title / section title | 23 / 14 px | 21 / 14 px (20 px up to 375 px, 23 px from 700 px) | 23 / 16 px | 21 / 16 px |
+| Body / detail text | 13 / 12 px | 13 / 12 px (input text 16 px) | 15 / 13 px | 15 / 13 px (input text 16 px) |
 | Key-figure tile | 52 to 56 px | about 46 px, three across at 360 px | about 64 px | about 58 px, two across |
 | List or table row | 32 to 36 px | 52 to 60 px, two lines | 44 px | 68 to 76 px |
 | Gap / card padding / corner | 8 / 10 / 8 px | 6 / 8 / 8 px | 10 / 14 / 10 px | 8 / 10 / 10 px |
 | Side bar | 224 px wide, items 32 px | drawer, items 44 px | 248 px, items 38 px | drawer, items 52 px |
+
+The approved light blue screen is in `docs/erp/design-d/`. Every page and pop-up follows it: one heading band of a fixed height with the logo, title and action on one centre line, grey tab strips with a white choice, light blue section bars with an arrow, and white cards. In tables words stand left and figures with their headings stand right: give both cells the class `num` (see `platform/workdesk/figures.js`). `e2e/design-audit.spec.js` measures this on every registered path.
 
 Take sizes only from `src/client/platform/layout.css`. Coarse pointers always get 44 px touch areas. Primary and secondary controls have equal height and use colour for emphasis. Comfortable text wraps. Never clip English or Telugu labels. Preserve safe areas.
 

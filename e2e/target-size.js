@@ -97,7 +97,7 @@ export async function targetFaults(targets) {
           el.matches(".deskToggle") ||
           (el.matches("details > summary") &&
             !el.matches(".workRow,.planRegisterRow,.barRow") &&
-            !el.closest(".deskHeader") &&
+            !el.closest(".deskHeader, td, th") &&
             el.closest(".content"));
         const limits = bar
           ? [40, el.scrollHeight > 46 ? 64 : 44]

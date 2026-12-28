@@ -1273,10 +1273,10 @@ body:has(dialog[open]) {
   .frame .content > .stats.homeStats:has(.muted) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
-  .frame .content :is(.finSetup .setupHome > .stats, .prBrowser .prFigures.stats) {
+  .frame.frame .content :is(.finSetup .setupHome > .stats, .prBrowser .prFigures.stats) {
     grid-template-columns: minmax(0, 1fr);
   }
-  .frame .content :is(.finSetup .setupHome > .stats, .prBrowser .prFigures.stats) > button {
+  .frame.frame .content :is(.finSetup .setupHome > .stats, .prBrowser .prFigures.stats) > button {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -1284,10 +1284,10 @@ body:has(dialog[open]) {
     align-content: center;
     gap: 2px 6px;
   }
-  .frame .content :is(.finSetup .setupHome > .stats, .prBrowser .prFigures.stats) > button > span:first-child {
+  .frame.frame .content :is(.finSetup .setupHome > .stats, .prBrowser .prFigures.stats) > button > span:first-child {
     flex: 1 1 40%;
   }
-  .frame .content :is(.finSetup .setupHome > .stats, .prBrowser .prFigures.stats) > button > strong {
+  .frame.frame .content :is(.finSetup .setupHome > .stats, .prBrowser .prFigures.stats) > button > strong {
     order: 1;
     margin-inline-start: auto;
   }

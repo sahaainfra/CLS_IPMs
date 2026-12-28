@@ -14,6 +14,8 @@ export async function review(page, w, name, selector = ".rmcOps") {
       [...n.querySelectorAll("button,summary,h1,h2,h3,.status,label,.steps li")]
         .filter(
           (el) =>
+            // The one-line page title: density.spec.js checks its tooltip.
+            !el.matches(".pageTitle[title] > h1") &&
             el.checkVisibility() &&
             el.clientWidth &&
             ((getComputedStyle(el).overflowX !== "visible" &&

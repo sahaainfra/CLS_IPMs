@@ -550,3 +550,12 @@
     line-height: 1.15;
   }
 }
+
+.frame .mdmBook .mdmActions .downloads,
+.frame .mdmReports .registerRow .downloads {
+  flex-wrap: wrap;
+}
+.frame .mdmBook .mdmActions .downloads select,
+.frame .mdmReports .registerRow .downloads select {
+  width: auto;
+}

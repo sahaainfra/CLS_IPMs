@@ -252,7 +252,8 @@
   margin-bottom: var(--section-gap);
 }
 .frame .plantOps .plantRows .workRow > span + span {
-  flex: 0 0 38%;
+  flex: 0 0 44%;
+  max-width: 44%;
   min-width: 0;
   justify-items: end;
 }
@@ -704,4 +705,11 @@
 .frame .plantOps .steps li {
   padding-inline: 2px;
   overflow-wrap: normal;
+}
+
+.frame .content .plantOps > .downloads {
+  flex-wrap: wrap;
+}
+.frame .content .plantOps > .downloads select {
+  width: auto;
 }

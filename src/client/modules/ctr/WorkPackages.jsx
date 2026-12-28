@@ -1,4 +1,4 @@
-import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import {
   Files as SectionFiles,
   ScrollText as SectionScrollText,
@@ -95,12 +95,14 @@ function List({ t, data, open, compare, projectId }) {
   return (
     <>
       <div className="workButtons">
-        <button aria-pressed={!compare} onClick={() => open("rfqs")}>
-          {t("Work RFQs")}
-        </button>
-        <button aria-pressed={compare} onClick={() => open("comparisons")}>
-          {t("Work comparisons")}
-        </button>
+        <DeskTabs>
+          <button aria-pressed={!compare} onClick={() => open("rfqs")}>
+            {t("Work RFQs")}
+          </button>
+          <button aria-pressed={compare} onClick={() => open("comparisons")}>
+            {t("Work comparisons")}
+          </button>
+        </DeskTabs>
         {data.canCreate && !compare && (
           <>
             {data.projects.length > 1 && (
