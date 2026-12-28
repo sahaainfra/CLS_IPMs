@@ -458,6 +458,18 @@
   }
 }
 
+.frame .content .budPage .deskSection + .downloads {
+  flex-wrap: wrap;
+  row-gap: max(8px, var(--section-gap));
+}
+
+@media (min-width: 1024px) {
+  .frame .content .budPage .deskSection + .downloads select {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+}
+
 @media (max-width: 1023px) {
   .frame .content .budPage .deskSection + .downloads {
     margin-block-start: max(12px, var(--section-gap));

@@ -21,6 +21,7 @@ const fields = {
   actual: "Actual receipts",
   actualPaid: "Actual payments",
 };
+const cashLabel = (word, label) => word(label === "Net" ? "Net cash" : label);
 function Chart({ rows }) {
   const word = useWords();
   const high = Math.max(
@@ -454,7 +455,7 @@ export function Cash({ d, ctx, tab }) {
             aria-pressed={options[key]}
             onClick={() => set({ ...options, [key]: !options[key] })}
           >
-            {v}
+            {word(v)}
           </button>
         ))}
       </DeskTabs>
@@ -481,7 +482,7 @@ export function Cash({ d, ctx, tab }) {
       </p>
       <div className="budWide">
         <Table
-          heads={["Month", ...Object.values(fields)]}
+          heads={[word("Month"), ...Object.values(fields).map((label) => cashLabel(word, label))]}
           rows={rows.map((x, j) => [
             <button key={x.month} onClick={() => move(j)}>
               {x.month}
@@ -502,9 +503,9 @@ export function Cash({ d, ctx, tab }) {
       <Facts
         values={{
           ...Object.fromEntries(
-            Object.entries(fields).map(([k, label]) => [label, money(r[k])]),
+            Object.entries(fields).map(([k, label]) => [cashLabel(word, label), money(r[k])]),
           ),
-          ...(options.gst ? { "GST paid": r.gstPaid, "GST TDS": r.tds } : {}),
+          ...(options.gst ? { [word("GST paid")]: r.gstPaid, [word("GST TDS")]: r.tds } : {}),
         }}
       />
       <DeskSection title={word("Monthly cost lines")} icon={SectionCalculator} initial={false}>
