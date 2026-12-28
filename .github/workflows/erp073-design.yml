@@ -1,0 +1,40 @@
+# Temporary: removed again before ERP-073 is merged.
+name: ERP-073 design audit
+on:
+  push:
+    branches: [erp/ERP-073]
+permissions:
+  contents: read
+concurrency:
+  group: erp-073-design
+  cancel-in-progress: true
+jobs:
+  audit:
+    if: contains(github.event.head_commit.message, '[audit]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [mobile, tablet, desktop]
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - env:
+          DESIGN_OUT: ${{ runner.temp }}/design
+        run: npx playwright test e2e/design-audit.spec.js --project=${{ matrix.project }} --shard=${{ matrix.shard }}/4 --workers=2 --reporter=list
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-${{ matrix.project }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/design
+          retention-days: 5
+          if-no-files-found: ignore
