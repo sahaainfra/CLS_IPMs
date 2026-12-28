@@ -19,12 +19,12 @@ jobs:
         project: [mobile, tablet, desktop]
         modules:
           - proj collab calendar welcome
-          - plant field budgets home me mis
+          - plant field budgets home me mis-close
           - admin iam core mdm account settings
           - plan payroll pay
-          - rmc hr att leave my
+          - rmc hr att leave my-day my-hr my-team
           - inv est agentic ui work
-          - ctr finance bill quality safety site
+          - ctr finance bill billing quality safety site
           - bud training expenses proc performance
           - labour exit grievances disciplinary drawings reports tenders
     steps:
