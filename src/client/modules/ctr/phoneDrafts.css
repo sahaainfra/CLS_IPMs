@@ -47,14 +47,9 @@
 }
 /* Side by side where both words fit on one line, else one below the other. */
 .phoneDraft .noteActs {
-  display: flex;
-  flex-wrap: wrap;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr));
+  grid-auto-flow: row;
   padding: 0;
-}
-.frame .phoneDraft .noteActs > button {
-  flex: 1 1 40%;
-  width: auto;
-  min-width: max-content;
 }
 @media (min-width: 768px) {
   .phoneDraft dl > div {
