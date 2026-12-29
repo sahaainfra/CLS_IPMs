@@ -16,6 +16,8 @@ import { permissions } from "./access.js";
 import { descriptor, filters, linkInput, facts } from "./validators.js";
 
 const fallbackKey = randomBytes(32);
+// The files that are never held in memory as a whole.
+const largeTypes = ["application/x-step"];
 // A record without its amounts, for a person who may not see them.
 const unpriced = (row) =>
   row &&
@@ -263,6 +265,9 @@ export function files(deps) {
     // A cheque shows the whole account number.
     if (["ctr_private_proof","mdm_partner_proof"].includes(metadata(id).entity_type))
       writeAudit(actor,{entity:"core_files",entityId:id,action:"read",after:{event:"Viewed registration document",variant}});
+    // A model file can hold hundreds of megabytes: it goes out from the disk.
+    if (largeTypes.includes(f.mime))
+      return { path: disk.where(id, "original"), name: f.name, mime: f.mime };
     return {
       bytes: disk.read(id, variant),
       name: metadata(id).purpose === "ID_PROOF" ? "Document" : f.name,
@@ -366,6 +371,46 @@ export function files(deps) {
       });
     } catch (e) {
       cleanup?.();
+      throw e;
+    }
+  }
+  // A large file that its module has received, joined and checked on the disk.
+  // Call it inside the save of the module, and call `back` when that save fails.
+  // A file that was not scanned says so: the scanner here reads small files.
+  function adopt(actor, { path, name, mime, size, sha256, projectId }, key) {
+    keyRequired(key);
+    check(largeTypes.includes(mime), 422, "Use the ordinary upload for this file");
+    check(valid(name) && !/[\\/\x00-\x1f]/.test(name), 422, "Invalid file name");
+    const meta = facts({ projectId });
+    validateMeta(actor, meta);
+    const fingerprint = digest(JSON.stringify([name, mime, size, sha256, meta])),
+      done = previous(actor, key, fingerprint);
+    if (done) return { file: done, back() {} };
+    const id = randomUUID(),
+      back = disk.adopt(id, path);
+    try {
+      const row = insert("core_files", actor, {
+        id,
+        name,
+        mime,
+        size_bytes: size,
+        sha256,
+        request_key: key,
+        fingerprint,
+        project_id: meta.project_id,
+        received_at: now(),
+        scan_status: scanFile ? "NOT_SCANNED" : "NOT_CONFIGURED",
+      });
+      insert("core_file_meta", actor, { ...reconcile(meta, null), file_id: id });
+      writeAudit(actor, {
+        entity: "core_files",
+        entityId: id,
+        action: "upload",
+        after: { name, size, sha256 },
+      });
+      return { file: describe(actor, row), back };
+    } catch (e) {
+      back();
       throw e;
     }
   }
@@ -903,7 +948,7 @@ export function files(deps) {
         projectId,
       ).filter((f) => canRead(actor, f));
     },
-    generatedSitePhoto,generatedMeter,generatedPdf,upload,
+    generatedSitePhoto,generatedMeter,generatedPdf,upload,adopt,
     get,
     chatPhotos,
     download,

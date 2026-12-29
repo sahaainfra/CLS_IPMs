@@ -10,6 +10,7 @@ import {withInv} from "./modules/inv/index.js";
 import {withCtr} from "./modules/ctr/index.js";
 import {withEngg} from "./modules/engg/index.js";
 import {withBd} from "./modules/bd/index.js";
+import {withBim} from "./modules/bim/index.js";
 import {withBudget} from "./modules/bud/service.js";
 import {withProjects} from "./modules/proj/provision.js";
 import {withEst} from "./modules/est/index.js";
@@ -36,6 +37,7 @@ export function createApp(input) {
     withEngg,
     withCtr,
     withBd,
+    withBim,
     withInv,
     withProc,
     withFinance,
@@ -98,9 +100,12 @@ export function createApp(input) {
     const message =
       {
         400: "Invalid JSON",
-        413: req.path.startsWith("/api/v1/core/files")
-          ? "File or chunk exceeds its size limit"
-          : "Request exceeds 1 MB",
+        // A module that knows its own limit says it.
+        413: err.limitSaid
+          ? err.message
+          : req.path.startsWith("/api/v1/core/files")
+            ? "File or chunk exceeds its size limit"
+            : "Request exceeds 1 MB",
         500: "Internal server error",
       }[status] || err.message;
     res.status(status).json({

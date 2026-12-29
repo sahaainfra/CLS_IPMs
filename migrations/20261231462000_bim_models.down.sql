@@ -1,0 +1,11 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/bim/models','/bim/settings') AND created_by='migration';
+DELETE FROM wf_definitions WHERE id='BIM_MODEL_RELEASE:1' AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
+DELETE FROM core_feature_flags WHERE origin='20261231462000_bim_models';
+DROP TABLE IF EXISTS bim_options;
+DROP TABLE IF EXISTS bim_requirements;
+DROP TABLE IF EXISTS bim_version_drawings;
+UPDATE bim_model_versions SET superseded_by_id=NULL;
+DROP TABLE IF EXISTS bim_model_versions;
+DROP TABLE IF EXISTS bim_uploads;
+DROP TABLE IF EXISTS bim_models;
+DELETE FROM iam_roles WHERE id='BIMCO' AND NOT EXISTS (SELECT 1 FROM iam_assignments WHERE role_code=iam_roles.id);

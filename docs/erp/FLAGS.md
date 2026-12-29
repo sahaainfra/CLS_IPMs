@@ -95,6 +95,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.bd.p0802 | Tenders: the tender record, its team and credentials | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0803 | Tenders: earnest money, submission, results and awards | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0850 | Rate setup: authorities, disciplines, options and approvals of tenders and rate schedules | OFF | ON | ON | ON | OFF | OFF |
+| ff.bim.p3101 | BIM models: list, record, versions, model requirements, BIM settings | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2302 | Posting rules | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0606 | Schedule editions, analysis list and record, rate impact | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0603 | Item Master home, requests, catalogues, migration, rates, partners and approvals | OFF | ON | ON | ON | OFF | OFF |

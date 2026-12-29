@@ -1,6 +1,6 @@
 {
   "iam.session.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -39,7 +39,7 @@
     "MD"
   ],
   "iam.session.end": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -78,7 +78,7 @@
     "MD"
   ],
   "iam.factor.manage": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -117,7 +117,7 @@
     "MD"
   ],
   "iam.password.change": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -306,7 +306,7 @@
     "SYSADM"
   ],
   "core.calendar.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "PLANTOP",
     "FOREMAN",
     "DIR",
@@ -353,7 +353,7 @@
   "core.words.approve": ["ITADM", "ITADMIN", "SYSADM", "DIR"],
   "core.formats.view": ["SYSADM", "DIR", "PROCMGR", "COMMGR", "ACCMGR", "HRMGR"],
   "core.formats.edit": ["SYSADM"],
-  "core.signature.own": ["DOCCTRL", "DESIGN", "SUPERVISOR", "PLANTOP", "FOREMAN", "DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST", "ITADMIN", "SUPERADMIN", "ESTMGR", "TDRMGR", "TDREX", "MD"],
+  "core.signature.own": ["DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO", "PLANTOP", "FOREMAN", "DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST", "ITADMIN", "SUPERADMIN", "ESTMGR", "TDRMGR", "TDREX", "MD"],
   "core.signature.admin": ["SYSADM"],
   "core.settings.view": [
     "SYSADM",
@@ -394,7 +394,7 @@
     "ITADM"
   ],
   "workflow.protocol.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -434,7 +434,7 @@
     "MD"
   ],
   "workflow.protocol.submit": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -474,7 +474,7 @@
     "MD"
   ],
   "workflow.protocol.act": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -517,7 +517,7 @@
     "SYSADM"
   ],
   "core.revision.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -556,7 +556,7 @@
     "MD"
   ],
   "core.revision.create": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -595,7 +595,7 @@
     "MD"
   ],
   "core.file.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -635,7 +635,7 @@
     "MD"
   ],
   "core.file.attach": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -718,7 +718,7 @@
     "DIR"
   ],
   "core.audit.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -1010,6 +1010,10 @@
   "engg.use_log.view": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM", "QCE", "QCMGR"],
   "engg.report.view": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM"],
   "engg.settings.edit": ["PM", "PD"],
+  "bim.model.view": ["PLAN", "BIMCO", "DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "CM", "SE", "SUPERVISOR", "QCE", "QCMGR", "QS"],
+  "bim.model.manage": ["PLAN", "BIMCO"],
+  "bim.model.release": ["PM"],
+  "bim.settings": ["ITADM", "ITADMIN"],
   "inv.receipt.create": [
     "SK"
   ],
@@ -1050,7 +1054,7 @@
     "COMMGR"
   ],
   "ui.home.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "DOCCTRL", "DESIGN", "SUPERVISOR", "BIMCO",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",

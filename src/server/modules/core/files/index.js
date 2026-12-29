@@ -95,13 +95,14 @@ export function mountFiles(api, deps) {
           : undefined;
         const source = target ?? query;
         if (action === "download") {
-          const { bytes, mime, name } = service.download(
+          const { bytes, path, mime, name } = service.download(
             actor,
             params.id,
             query,
           );
           res.set("Content-Security-Policy", "default-src 'none'; sandbox");
           if (query.variant === "original") res.attachment(name);
+          if (path) return res.type(mime).sendFile(path, { cacheControl: false, dotfiles: "allow" });
           return res.type(mime).send(bytes);
         }
         if (action === "photos" || action === "list")
