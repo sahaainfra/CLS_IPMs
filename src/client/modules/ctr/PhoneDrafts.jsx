@@ -119,7 +119,8 @@ function Draft({ item, t, dates, refresh }) {
           read(d);
         }
       })
-      .catch((e) => active && say(e.message));
+      // Without signal the reason of the refusal stays on the card.
+      .catch((e) => active && e.status && say(e.message));
     return () => {
       active = false;
     };

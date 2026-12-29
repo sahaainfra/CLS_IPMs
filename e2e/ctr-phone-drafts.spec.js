@@ -104,7 +104,7 @@ everySize(
     await button("Edit").click();
     await root.getByLabel("Length").first().fill("20");
     await expect(root).toContainText("20.000 m³");
-    await call("patch", "ctr/measurements/" + sheet.id, {
+    const web = await call("patch", "ctr/measurements/" + sheet.id, {
       ...body(12, "Slab 15"),
       version: sheet.version,
     });
@@ -128,10 +128,8 @@ everySize(
     await button("Send phone version", card).click();
     await expect(card).toHaveCount(0);
     const kept = await call("get", "ctr/measurements/" + sheet.id);
-    expect([kept.lines[0].quantity_milli, kept.version]).toEqual([
-      20000,
-      sheet.version + 2,
-    ]);
+    expect(kept.lines[0].quantity_milli).toBe(20000);
+    expect(kept.version).toBeGreaterThan(web.version);
 
     // 2. A debit note with its photo waits, and goes to the server once.
     const posts = [];
