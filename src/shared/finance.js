@@ -1,4 +1,5 @@
 import { cash } from "./rupees.js";
+import { figureLabels, replayKind, sides } from "./finPostings.js";
 import {
   optionFields,
   optionKind,
@@ -79,6 +80,7 @@ export const kindLabels = {
   BANK_ACCOUNT: "Company bank account",
   GST_SETTING: "GST registration",
   POSTING_RULE: "Posting rule",
+  [replayKind]: "Replay of postings",
   TDS_SECTION: "TDS section",
   TDS_FORM: "TDS form",
   CURRENCY: "Currency",
@@ -118,6 +120,9 @@ export const fieldLabels = {
   effectiveFrom: "From",
   debit: "Debit",
   credit: "Credit",
+  lines: "Lines",
+  journals: "Journals",
+  amountPaise: "Amount",
   section: "Section",
   nature: "Nature of payment",
   costClass: "Cost class",
@@ -200,6 +205,11 @@ const plain = {
 export const showValue = (v, field = "") => {
   if (v === null || v === undefined || v === "") return "—";
   if (typeof v === "boolean") return v ? "Yes" : "No";
+  // The lines of a posting rule.
+  if (field === "lines")
+    return v
+      .map((l) => [sides[l.side], l.account, figureLabels[l.figure]].join(" "))
+      .join(", ");
   if (Array.isArray(v)) return v.join(", ") || "—";
   if (field.endsWith("Milli")) return (v / 1000).toFixed(2) + " %";
   if (field.endsWith("Bp")) return (v / 100).toFixed(2) + " %";

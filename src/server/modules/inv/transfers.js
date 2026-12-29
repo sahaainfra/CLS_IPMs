@@ -452,8 +452,10 @@ export function dispatchTransfer(deps, actor, id, b, key) {
         amountPaise: l.value_paise,
       })),
     });
-    // The draft of the stock transfer invoice. Finance makes and posts it.
-    if (gst.supply)
+    // Stock of another project is money between two projects, in the books once.
+    // Between two registrations it is a supply too: its tax stands beside it, and
+    // Finance makes the stock transfer invoice from it.
+    if (t.project_id !== t.to_project_id && total)
       queuePosting(deps, actor, {
         eventId: sent,
         module: "inv",
@@ -464,8 +466,10 @@ export function dispatchTransfer(deps, actor, id, b, key) {
         projectId: t.project_id,
         amountPaise: total,
         postingDate: day,
-        party: `Own registration ${gst.to.gstin} (${to.name})`,
-        taxSplit: gst.taxSplit,
+        ...(gst.supply && {
+          party: `Own registration ${gst.to.gstin} (${to.name})`,
+          taxSplit: gst.taxSplit,
+        }),
       });
     return oneTransfer(deps, actor, t.id);
   });

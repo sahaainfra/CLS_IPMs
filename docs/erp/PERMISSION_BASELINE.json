@@ -434,5 +434,7 @@
   "qa.consultant.witness": ["CONSULTANT"],
   "fin.settings.edit": ["ACCMGR", "ACC", "CFO"],
   "site.quantity.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PLAN", "QS"],
-  "site.quantity.create": ["SE", "QS"]
+  "site.quantity.create": ["SE", "QS"],
+  "fin.posting.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.posting.create": ["ACCMGR", "ACC"]
 }

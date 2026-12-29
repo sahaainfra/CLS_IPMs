@@ -1,7 +1,7 @@
 import {maySeeMaterial} from "./materialAccess.js";
 import {orderFlag} from "../../../shared/workOrders.js";
 import { can } from "../../platform/authz/index.js";
-import { emit } from "../../platform/events/index.js";
+import { emit, queuePosting } from "../../platform/events/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
   fuelCostCode,
@@ -569,7 +569,7 @@ function handOut(g, id, at, mobile) {
     },
     s.find("inv_issue_slips", id),
   );
-  emit(deps, actor, "inv.issue.posted", {
+  const event = emit(deps, actor, "inv.issue.posted", {
     projectId: g.projectId,
     docNo: slip.reference,
     docId: id,
@@ -590,6 +590,18 @@ function handOut(g, id, at, mobile) {
       ),
     }),
   });
+  if (total)
+    queuePosting(deps, actor, {
+      eventId: event,
+      module: "inv",
+      eventName: "inv.issue.posted",
+      docType: issueType,
+      docId: id,
+      docNo: slip.reference,
+      projectId: g.projectId,
+      amountPaise: total,
+      postingDate: slip.day,
+    });
   if (mobile) sendCode(g, "inv_issue_slips", id, mobile);
 }
 // A free issue that the Project Manager agreed to is handed over with its photo.

@@ -42,6 +42,16 @@ import {
 } from "./wbsMapping.js";
 import { rulesHealth } from "./health.js";
 import { getAccountSettings, optionRequest } from "./options.js";
+import { repost, runNow } from "./engine.js";
+import {
+  coverage,
+  failedPostings,
+  listJournals,
+  moduleMatch,
+  oneJournal,
+} from "./postingPages.js";
+import { dryRun, replayRequest } from "./replay.js";
+import { defaultsRequest, missingDefaults } from "./ruleDefaults.js";
 export const financeRoutes = [
   ["get", "/fin/home", (d, a, r) => financeHome(d, a, r.query.projectId)],
   ["get", "/fin/accounts", (d, a) => listAccounts(d, a)],
@@ -112,6 +122,32 @@ export const financeRoutes = [
     202,
   ],
   ["get", "/fin/rules/health", (d, a) => rulesHealth(d, a)],
+  ["get", "/fin/postings/coverage", (d, a, r) => coverage(d, a, r.query)],
+  ["get", "/fin/postings/module-match", (d, a, r) => moduleMatch(d, a, r.query)],
+  ["get", "/fin/postings/failed", (d, a, r) => failedPostings(d, a, r.query)],
+  [
+    "post",
+    "/fin/postings/failed/:id/repost",
+    (d, a, r) => repost(d, a, r.params.id),
+  ],
+  // What waits now, without the wait for the next minute. Also the failed ones.
+  ["post", "/fin/postings/run", (d, a, r) => runNow(d, a, r.body)],
+  ["get", "/fin/postings/defaults", (d, a) => missingDefaults(d, a)],
+  [
+    "post",
+    "/fin/postings/defaults",
+    (d, a, r, key) => createChange(d, a, defaultsRequest(d, a, r.body), key),
+    202,
+  ],
+  ["get", "/fin/postings/replay", (d, a, r) => dryRun(d, a, r.query)],
+  [
+    "post",
+    "/fin/postings/replay",
+    (d, a, r, key) => createChange(d, a, replayRequest(d, a, r.body), key),
+    202,
+  ],
+  ["get", "/fin/journals", (d, a, r) => listJournals(d, a, r.query)],
+  ["get", "/fin/journals/:id", (d, a, r) => oneJournal(d, a, r.params.id)],
   ["get", "/fin/changes", (d, a, r) => listChanges(d, a, r.query)],
   ["get", "/fin/changes/:id", (d, a, r) => readChange(d, a, r.params.id)],
   [

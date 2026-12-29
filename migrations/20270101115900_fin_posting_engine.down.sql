@@ -1,0 +1,14 @@
+DELETE FROM ui_navigation_entries WHERE id='/finance/postings' AND created_by='migration';
+DROP INDEX IF EXISTS core_posting_queue_state;
+DROP TABLE IF EXISTS fin_replays;
+DROP TABLE IF EXISTS fin_posting_log;
+DROP TRIGGER IF EXISTS fin_journal_lines_balance;
+DROP TRIGGER IF EXISTS fin_journal_lines_complete;
+DROP TRIGGER IF EXISTS fin_journal_lines_no_delete;
+DROP TRIGGER IF EXISTS fin_journal_lines_no_update;
+DROP TRIGGER IF EXISTS fin_journals_no_delete;
+DROP TRIGGER IF EXISTS fin_journals_no_update;
+DROP TABLE IF EXISTS fin_journal_lines;
+DROP TABLE IF EXISTS fin_journals;
+ALTER TABLE fin_posting_rules DROP COLUMN effective_from;
+ALTER TABLE fin_posting_rules DROP COLUMN lines;

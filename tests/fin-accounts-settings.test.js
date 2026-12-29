@@ -262,7 +262,7 @@ test("no tax figure stands in the code of Accounts", () => {
   assert.equal(bad("const tdsRate = 0;\nconst tds = 2 % \nx = { gst: 1, rate: 18 }").length, 2);
   const folder = new URL("../src/server/modules/fin/", import.meta.url),
     shared = new URL("../src/shared/finOptions.js", import.meta.url);
-  for (const file of readdirSync(folder))
+  for (const file of readdirSync(folder, { recursive: true }).filter((f) => f.endsWith(".js")))
     assert.deepEqual(bad(readFileSync(new URL(file, folder), "utf8")), [], file);
   assert.deepEqual(bad(readFileSync(shared, "utf8")), []);
 });

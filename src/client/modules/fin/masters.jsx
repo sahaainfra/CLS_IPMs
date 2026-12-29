@@ -9,6 +9,7 @@ import {
   termEvents,
 } from "../../../shared/finance";
 import { AccountExtras, RuleChips } from "./Account";
+import { RuleLines } from "./RuleLines";
 import { ImportAccounts } from "./ImportAccounts";
 import {
   CodeExtras,
@@ -597,7 +598,7 @@ export const masters = {
     kinds: ["POSTING_RULE"],
     idKey: "event",
     refs: ["accounts"],
-    note: "The rules are used when postings start in Step 23. Nothing posts today.",
+    note: "Every approved paper enters the books by these rules.",
     columns: [
       "Approved document",
       "Debit",
@@ -607,7 +608,9 @@ export const masters = {
     ],
     title: (r, t) => t(r.name),
     detail: (r, t) =>
-      t("Debit") + " " + r.debit + " · " + t("Credit") + " " + r.credit,
+      r.lines
+        ? r.lines.length + " " + t("lines")
+        : t("Debit") + " " + r.debit + " · " + t("Credit") + " " + r.credit,
     cells: (r) => [
       pair(r.debit, r.debitName),
       pair(r.credit, r.creditName),
@@ -615,10 +618,17 @@ export const masters = {
     ],
     facts: (r) => [
       ["Event", r.event],
-      ["Debit", pair(r.debit, r.debitName)],
-      ["Credit", pair(r.credit, r.creditName)],
+      ...(r.effectiveFrom ? [["First day", r.effectiveFrom, "date"]] : []),
+      ...(r.lines
+        ? []
+        : [
+            ["Debit", pair(r.debit, r.debitName)],
+            ["Credit", pair(r.credit, r.creditName)],
+          ]),
       ["Waiting to post", r.queued],
+      ["Failed", r.failed],
     ],
+    Extras: RuleLines,
     forms: [
       {
         key: "new",
@@ -644,13 +654,33 @@ export const masters = {
       {
         key: "change",
         label: "Change posting rule",
-        values: ({ name, debit, credit, state }) => ({
+        when: (r) => !r.lines,
+        values: ({ name, debit, credit, effectiveFrom, state }) => ({
           name,
           debit,
           credit,
+          effectiveFrom,
           state,
         }),
         fields: [...ruleFields(), state],
+        items: (values, r) => [{ kind: "POSTING_RULE", key: r.event, values }],
+      },
+      {
+        key: "lines",
+        label: "Change posting rule",
+        when: (r) => !!r.lines,
+        values: ({ name, effectiveFrom, lines, state }) => ({
+          name,
+          effectiveFrom,
+          lines,
+          state,
+        }),
+        fields: [
+          { name: "name", label: "Name" },
+          firstDay(),
+          state,
+          { name: "lines", label: "Lines", type: "lines", options: (refs) => accountsOf(refs) },
+        ],
         items: (values, r) => [{ kind: "POSTING_RULE", key: r.event, values }],
       },
     ],
@@ -1153,9 +1183,19 @@ function gstFields() {
     },
   ];
 }
+function firstDay() {
+  return {
+    name: "effectiveFrom",
+    label: "First day",
+    type: "date",
+    optional: true,
+    omit: true,
+  };
+}
 function ruleFields() {
   return [
     { name: "name", label: "Name" },
+    firstDay(),
     {
       name: "debit",
       label: "Debit",

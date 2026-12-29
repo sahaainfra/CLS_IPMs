@@ -29,6 +29,9 @@ export function defineEvent(name, { module, fields = [], money = false }) {
   definitions.set(name, spec);
 }
 export const eventTypes = { define: defineEvent };
+/** The names of the events that wait for Accounts. */
+export const moneyEvents = () =>
+  [...definitions].filter(([, d]) => d.money).map(([name]) => name);
 defineEvent("core.revision.approved", { module: "core" });
 const known = (name) =>
   definitions.has(name) ||

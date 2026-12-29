@@ -112,6 +112,7 @@ function candidate(repo, row, projectId, at) {
     .replaceAll("{PREFIX}", row.prefix)
     .replaceAll("{PROJECT}", projectId ?? "")
     .replaceAll("{FY}", fy)
+    .replaceAll("{YY}", fy.slice(2))
     .replace(
       "{SEQ:" + row.padding + "}",
       String(seq).padStart(row.padding, "0"),

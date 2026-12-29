@@ -3,6 +3,7 @@ import {
   settingsFlag as flag,
   settingsRight as right,
 } from "../../../shared/finOptions.js";
+import { postingsPath } from "../../../shared/finPostings.js";
 import { today } from "../updates/store.js";
 import { finScope } from "./access.js";
 import { optionValue, visibleProjects } from "./options.js";
@@ -37,7 +38,8 @@ const answer = (key, label, count, lines, path = null, checked = true) => ({
 function posted(s, codes) {
   const r = s.one(
     `SELECT COALESCE(SUM(state='FAILED'),0) failed,COALESCE(SUM(state='WAITING'),0) waiting,COALESCE(SUM(state='PICKED'),0) picked
-     FROM core_posting_queue WHERE company_id=? AND deleted_at IS NULL AND journal_id IS NULL AND project_id IN (SELECT value FROM json_each(?))`,
+     FROM core_posting_queue q WHERE company_id=? AND deleted_at IS NULL AND journal_id IS NULL AND project_id IN (SELECT value FROM json_each(?))
+     AND NOT EXISTS(SELECT 1 FROM fin_posting_log g WHERE g.queue_id=q.id AND g.result='MEMO')`,
     s.c,
     codes,
   );
@@ -49,7 +51,7 @@ function posted(s, codes) {
       line("Failed: {n}", r.failed),
       line("Waiting for an entry in the books: {n}", r.waiting + r.picked),
     ],
-    "/finance/posting-rules",
+    postingsPath,
   );
 }
 function equal(s) {

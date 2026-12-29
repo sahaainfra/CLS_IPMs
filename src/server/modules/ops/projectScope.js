@@ -165,6 +165,7 @@ export const scope = {
      core_signoff_versions core_state_holidays core_states core_work_weeks est_settings iam_policy iam_profiles
      fin_accounts fin_bank_accounts fin_category_mappings fin_change_items fin_changes fin_cost_codes
      fin_cost_heads fin_dimension_rules fin_gst_settings fin_posting_rules
+     fin_replays
      mdm_banks mdm_currencies mdm_exchange_rates mdm_payment_terms mdm_tds_forms mdm_tds_sections
      mdm_partner_ids mdm_partner_banks mdm_partner_changes mdm_partner_groups
      inv_ageing_settings mdm_label_settings mis_defaults mis_periods
@@ -202,6 +203,7 @@ export const readable = {
   // Screens, sign-in accounts and internal records. Not project registers.
   modulesOut: ["iam", "ui", "ops", "mis"],
   tablesOut: `
+    fin_posting_log
     pay_lines pay_statement_details pay_documents pay_run_components
     hr_offers hr_wages hr_personnel_entries
     hr_cases hr_requests hr_onboarding hr_staff_documents hr_training_attendance
@@ -217,6 +219,8 @@ export const readable = {
   // Rows about one person's pay, health or discipline.
   rows: {
     hr_expiries: "category<>'staff'",
+    fin_journals: "module<>'pay'",
+    fin_journal_lines: "coalesce(event_name,'') NOT LIKE 'pay.%'",
     rmc_cost_lines: "employee_id IS NULL",
     core_revisions: noPeople("entity_type"),
     core_report_signoffs:

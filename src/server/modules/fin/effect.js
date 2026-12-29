@@ -128,6 +128,9 @@ const touches = {
     list("Projects paid from it", projects(s, i.after.projects)),
   ],
   GST_SETTING: (s, a, i) => [list("Projects", projects(s, i.after.projects))],
+  POSTING_REPLAY: (s, a, i) => [
+    list("Journals made again", [], undefined, i.after.journals),
+  ],
   // The company value reaches every project without a value of its own.
   ACCOUNTS_OPTION: (s, a, i) => [
     list(

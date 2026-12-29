@@ -16,6 +16,10 @@ export const fin = {
     "fin_changes",
     "fin_change_items",
     "fin_options",
+    "fin_journals",
+    "fin_journal_lines",
+    "fin_posting_log",
+    "fin_replays",
   ],
   mount,
 };

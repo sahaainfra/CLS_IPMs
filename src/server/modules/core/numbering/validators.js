@@ -66,7 +66,7 @@ export function definition(input) {
       /^[A-Z][A-Z0-9_]{1,31}$/.test(prefix) &&
       typeof format === "string" &&
       format.length <= 100 &&
-      /^(?:\{(?:PREFIX|PROJECT|FY|SEQ:(?:[1-9]|1[0-2]))\}|[A-Z0-9./_-])+$/.test(
+      /^(?:\{(?:PREFIX|PROJECT|FY|YY|SEQ:(?:[1-9]|1[0-2]))\}|[A-Z0-9./_-])+$/.test(
         format,
       ) &&
       format.includes("{SEQ:" + padding + "}") &&
@@ -75,7 +75,7 @@ export function definition(input) {
     "Invalid series format or padding",
   );
   check(
-    reset === "NEVER" || (reset === "YEARLY" && format.includes("{FY}")),
+    reset === "NEVER" || (reset === "YEARLY" && /\{(FY|YY)\}/.test(format)),
     422,
     "Yearly reset requires financial year in the number",
   );

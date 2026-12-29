@@ -1,0 +1,187 @@
+/* Postings: the figures, the match, the failed papers, the rules with their
+   lines and one journal. Cards and rows come from accountSettings.css. */
+.postFigures {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--surface);
+}
+.postFigures > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 10px;
+}
+.postFigures > div + div {
+  border-inline-start: 1px solid var(--edge);
+}
+.postFigures dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.postFigures dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.postFigures dd[data-tone="good"] {
+  color: var(--good);
+}
+.postFigures dd[data-tone="bad"] {
+  color: var(--error);
+}
+.postBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.postBar > select {
+  flex: none;
+  max-width: 100%;
+}
+.frame .content .postTold {
+  margin: 0;
+  padding: 9px 12px;
+  color: var(--ink);
+}
+.postMoney {
+  font-weight: 650;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.accTable .num {
+  text-align: end;
+}
+.frame.frame .accTable .accLink {
+  margin-top: 0;
+}
+.postWhy {
+  color: var(--error);
+}
+.frame .accPage .postWhy {
+  color: var(--error);
+}
+.frame.frame .accLevels .accLink {
+  margin-top: 0;
+}
+/* ---------- a rule with its lines ---------- */
+.postLines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.postLines > li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 3fr) minmax(0, 2fr);
+  gap: 8px;
+  padding: 3px 0;
+}
+.postLines > li > :last-child {
+  color: var(--muted);
+}
+.postRules > li {
+  align-items: flex-start;
+}
+.postRules > li > :first-child {
+  flex: 1 1 200px;
+}
+.postRules > li > .postLines {
+  flex: 3 1 340px;
+}
+.postFirst {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.postEdit {
+  display: grid;
+  gap: 10px;
+}
+.postEdit > div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 2fr) minmax(0, 2fr) minmax(
+      0,
+      2fr
+    ) auto auto;
+  align-items: end;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.postEdit > button {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* ---------- the dry run ---------- */
+.postDry {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  padding: 8px 6px;
+}
+.postChanged {
+  display: grid;
+  gap: 10px;
+  padding: 0 6px 8px;
+}
+.postChanged > [data-changes] {
+  padding-top: 8px;
+  border-top: 1px solid var(--edge);
+}
+.postTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.frame .postTwo p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 3px 0;
+}
+.accTable .postTotal :is(th, td) {
+  font-weight: 700;
+}
+@media (max-width: 899px) {
+  .accTable .num {
+    text-align: start;
+  }
+  .postEdit > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 699px) {
+  .postFigures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .postFigures > div {
+    padding: 5px 8px;
+  }
+  .postFigures > div:nth-child(4) {
+    border-inline-start: 0;
+  }
+  .postFigures > div:nth-child(n + 4) {
+    border-top: 1px solid var(--edge);
+  }
+  .postDry,
+  .postTwo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 899px) and (min-width: 700px) {
+  .postFigures > div {
+    padding-inline: 7px;
+  }
+}
+/* Two across when the letters are large. */
+.comfortable .postFigures {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}

@@ -7,7 +7,16 @@ import { ageingSetting } from "../inv/ageingSettings.js";
 import { ageingKind } from "../../../shared/stores.js";
 import { usageOf, usageText } from "./usage.js";
 import { accountsOption } from "./options.js";
+import { readReplay, writeReplay } from "./replay.js";
 import { optionKind } from "../../../shared/finOptions.js";
+import {
+  accountSources,
+  figureLabels,
+  postingsFlag,
+  postingsRun,
+  replayKind,
+  sides,
+} from "../../../shared/finPostings.js";
 import {
   accountTypes,
   costClasses,
@@ -48,6 +57,28 @@ function projectList(s, value) {
     "Choose the projects",
   );
   return JSON.stringify(value);
+}
+// The lines of a posting rule, each checked and in one order of its fields.
+function ruleLines(s, lines) {
+  check(
+    Array.isArray(lines) && lines.length <= 40 && ["DR", "CR"].every((x) => lines.some((l) => l?.side === x)),
+    422,
+    "A rule has a debit and a credit",
+  );
+  return lines.map((l) => {
+    only(l, ["side", "account", "figure", "by", "party"]);
+    check(Object.hasOwn(sides, l.side ?? ""), 422, "A rule has a debit and a credit");
+    check(Object.hasOwn(figureLabels, l.figure ?? ""), 422, "Choose the figure of the line");
+    check(!l.by || Object.hasOwn(accountSources, l.by), 422, "Choose where the account comes from");
+    posting(s, l.account, l.side === "DR" ? " for the debit" : " for the credit");
+    return {
+      side: l.side,
+      account: l.account,
+      figure: l.figure,
+      ...(l.by && { by: l.by }),
+      ...(l.party === true && { party: true }),
+    };
+  });
 }
 const crypto = (deps) => box(deps.authKey ?? authKey(deps.config));
 // A test server has a new key each time, so an older number may stay closed.
@@ -330,6 +361,14 @@ export const kinds = {
   },
   [ageingKind]: ageingSetting,
   [optionKind]: accountsOption,
+  [replayKind]: {
+    flag: postingsFlag,
+    right: postingsRun,
+    undated: true,
+    hidden: ["print"],
+    read: (s, key) => readReplay(s, key),
+    write: (s, key, v) => writeReplay(s, key, v),
+  },
   BANK_ACCOUNT: {
     flag: "ff.fin.p2304",
     right: "fin.bank.manage",
@@ -474,6 +513,9 @@ export const kinds = {
     flag: "ff.fin.p2302",
     right: "fin.coa.edit",
     // The key is the event of the approved document, for example pay.run.approved.
+    // A rule has its own first day and, when a debit and a credit of the whole
+    // amount are not enough, its lines: side, account, figure, the source of the
+    // account (by) and whether the party must be known.
     read(s, event) {
       const r = row(s, "fin_posting_rules", event, "event_name");
       return (
@@ -482,25 +524,34 @@ export const kinds = {
           debit: codeOf(s, "fin_accounts", r.debit_account_id),
           credit: codeOf(s, "fin_accounts", r.credit_account_id),
           state: r.state,
+          ...(r.effective_from && { effectiveFrom: r.effective_from }),
+          ...(r.lines && { lines: JSON.parse(r.lines) }),
         }
       );
     },
     write(s, event, v) {
-      only(v, ["name", "debit", "credit", "state"]);
+      only(v, ["name", "debit", "credit", "state", "effectiveFrom", "lines"]);
       check(
         /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2}$/.test(event),
         422,
         "Choose the approved document",
       );
-      check(v.debit !== v.credit, 422, "Choose two different accounts");
+      check(!v.effectiveFrom || date(v.effectiveFrom), 422, "Check the date");
+      const lines = v.lines?.length ? ruleLines(s, v.lines) : null,
+        first = (side) => lines.find((l) => l.side === side).account,
+        debit = lines ? first("DR") : v.debit,
+        credit = lines ? first("CR") : v.credit;
+      check(debit !== credit, 422, "Choose two different accounts");
       s.save(
         "fin_posting_rules",
         {
           event_name: event,
           name: text(v.name, 120),
-          debit_account_id: posting(s, v.debit, " for the debit"),
-          credit_account_id: posting(s, v.credit, " for the credit"),
+          debit_account_id: posting(s, debit, " for the debit"),
+          credit_account_id: posting(s, credit, " for the credit"),
           state: state(v.state),
+          effective_from: v.effectiveFrom || null,
+          lines: lines && JSON.stringify(lines),
         },
         row(s, "fin_posting_rules", event, "event_name"),
       );
