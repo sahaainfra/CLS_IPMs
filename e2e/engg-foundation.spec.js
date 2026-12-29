@@ -161,6 +161,10 @@ everySize("Drawings settings", async (page, w) => {
     await expect(root.locator("[data-option]")).toHaveCount(8);
     if (phone) await unfold();
     await expect(root.locator(".enggValues button")).toHaveCount(0);
+    // The priority, not the word for the critical path.
+    await expect(level("engg.tq_sla_days", "LVR-A")).toContainText(
+      { te: "క్రిటికల్ 2", hi: "क्रिटिकल 2", en: "Critical 2" }[language],
+    );
     await review(language === "en" ? "settings-read" : "settings-" + language);
   }
   const refused = await page.request.put("/api/v1/engg/settings", {

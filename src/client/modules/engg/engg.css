@@ -33,6 +33,11 @@
 .enggCard > .deskSection > h2 {
   margin-inline: 7px;
 }
+/* The value on a folded bar keeps its one line. */
+.enggCard .deskToggle small {
+  flex: none;
+  white-space: nowrap;
+}
 .enggPage small,
 .enggForm small {
   color: var(--muted);
@@ -126,13 +131,15 @@
   padding: 0 13px;
 }
 .enggValues > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  display: flex;
   align-items: center;
-  gap: 2px 10px;
+  gap: 10px;
   min-height: 34px;
   padding-block: 7px;
   border-top: 1px solid var(--edge);
+}
+.enggValues > li > :first-child {
+  flex: 1;
 }
 .enggValues small {
   display: block;

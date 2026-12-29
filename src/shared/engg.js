@@ -101,21 +101,21 @@ export const stageDays = { OUR_CHECK: 2, PROOF_CHECK: 7, WITH_CLIENT: 14 };
 export const enggOptions = [
   {
     key: "engg.opt.block_superseded",
-    label: "Block drawings that are not in force",
+    label: "Block old drawings",
     help: "A record that names a drawing is refused when the revision is superseded, not issued for construction, not released or withdrawn.",
     unit: "SWITCH",
     standard: true,
   },
   {
     key: "engg.opt.client_approval_before_ifc",
-    label: "Client approval before a drawing goes to the site",
+    label: "Client approval first",
     help: "A revision is issued for construction only after the answer A or B of the client or the consultant is recorded.",
     unit: "SWITCH",
     standard: false,
   },
   {
     key: "engg.opt.reflag_on_new_revision",
-    label: "Mark open records when a new revision comes",
+    label: "Mark older records",
     help: "Open records that name the old revision are marked, and the person who made them is told.",
     unit: "SWITCH",
     standard: true,
@@ -129,7 +129,7 @@ export const enggOptions = [
   },
   {
     key: "engg.opt.proof_check",
-    label: "Proof check before the client",
+    label: "Proof check of designs",
     help: "A design submittal goes to the proof consultant before it goes to the client.",
     unit: "SWITCH",
     standard: true,
@@ -138,21 +138,21 @@ export const enggOptions = [
   },
   {
     key: "engg.opt.pm_release",
-    label: "Release by the Project Manager",
+    label: "Project Manager releases",
     help: "Engineers see an approved revision only after the Project Manager releases it. Until then the old revision stays in use.",
     unit: "SWITCH",
     standard: true,
   },
   {
     key: "engg.copy_ack_hours",
-    label: "Hours to acknowledge a copy",
+    label: "Time to confirm a copy",
     help: "A controlled copy that is not acknowledged in this time shows as late.",
     unit: "HOURS",
     standard: 24,
   },
   {
     key: "engg.tq_sla_days",
-    label: "Days for the answer to a technical query",
+    label: "Days to answer a query",
     help: "Days that the designer has for the answer, by priority.",
     unit: "DAYS_BY_PRIORITY",
     standard: { CRITICAL: 2, HIGH: 5, MEDIUM: 7, LOW: 14 },

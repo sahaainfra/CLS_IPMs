@@ -155,17 +155,15 @@ function Value({ id, name, detail, value, change, option, t }) {
         {!word && <small>{perPriority(value, t)}</small>}
         <small>{detail}</small>
       </span>
-      {word ? (
+      {word && (
         <span
           className="enggState"
           data-tone={value === true ? "good" : undefined}
         >
           {word}
         </span>
-      ) : (
-        <span />
       )}
-      {change ? (
+      {change && (
         <button
           type="button"
           aria-label={t("Change") + ": " + t(option.label) + ", " + name}
@@ -173,8 +171,6 @@ function Value({ id, name, detail, value, change, option, t }) {
         >
           {t("Change")}
         </button>
-      ) : (
-        <span />
       )}
     </li>
   );
