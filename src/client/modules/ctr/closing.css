@@ -49,6 +49,9 @@
   text-align: end;
   color: var(--ink);
 }
+.jmsPage .noteError {
+  color: var(--error);
+}
 .closingItem > svg {
   flex: none;
   color: var(--muted);

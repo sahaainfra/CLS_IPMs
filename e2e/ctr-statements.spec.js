@@ -219,6 +219,10 @@ everySize(
     await expect(root).toContainText("₹11,80,200.00");
     await expect(root).toContainText("₹36,000.00");
     await expect(root).toContainText(reason);
+    await expect(root.locator(".subTrail")).not.toContainText(
+      "did not load",
+    );
+    await expect(root.locator(".subTrail")).toContainText("Lakshmi V");
     await review("letter-not-agreed");
     await root.getByRole("button", { name: "Close the note" }).click();
     await page

@@ -77,7 +77,7 @@ function Letter({ x, actor, go, hasPath }) {
           firm={d.subcontractor}
           firmId={d.subcontractorId}
           reference={d.reference}
-          small={d.project + " · " + fullDate(d.asOf)}
+          small={fullDate(d.asOf)}
           word={states[d.state]}
         />
         <Failed t={t} words={x.failed} />
@@ -98,7 +98,7 @@ function Letter({ x, actor, go, hasPath }) {
           </div>
         )}
       </section>
-      <div className="noteColumns">
+      <div className="stmColumns">
         <section className="noteCard">
           <DeskSection title={t("Account")} icon={FileText}>
             <StatementTable d={d.account} t={t} phone={phone} />
