@@ -18,11 +18,7 @@ import { cash } from "../../../shared/rupees";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
-import {
-  PageHeader,
-  Toolbar,
-  usePhone,
-} from "../../platform/workdesk/PageHeader";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { Row, Word } from "../ctr/labourParts";
 import { Failed, useSend } from "./partners/parts";
 import { SlipForm } from "./SlipForm";
@@ -139,36 +135,45 @@ export default function SorBook({ actor, route, go, scope, hasPath }) {
                 <strong>{book.year}</strong>
               </div>
               <PaperState state={book.state} edition t={t} />
+              <DeskTabs className="sorEditions" label={t("Editions")}>
+                {book.editions.map((e) => (
+                  <button
+                    key={e.id}
+                    type="button"
+                    aria-pressed={e.id === book.id}
+                    onClick={() => show({ search: "", category: "" }, e.id)}
+                  >
+                    {e.year} {e.id !== book.id && stateWord(e.state, t)}
+                  </button>
+                ))}
+              </DeskTabs>
             </div>
-            <DeskTabs className="sorEditions" label={t("Editions")}>
-              {book.editions.map((e) => (
+          </div>
+          <div className="sorBar">
+            <DeskTabs label={t("Schedule book")}>
+              {[
+                ["items", t("Items")],
+                ["slips", t("Slips") + " · " + book.slips.length],
+                ["about", t("About")],
+              ].map(([key, label]) => (
                 <button
-                  key={e.id}
+                  key={key}
                   type="button"
-                  aria-pressed={e.id === book.id}
-                  onClick={() => show({ search: "", category: "" }, e.id)}
+                  aria-pressed={tab === key}
+                  onClick={() => show({ tab: key })}
                 >
-                  {e.year} {e.id !== book.id && stateWord(e.state, t)}
+                  {label}
                 </button>
               ))}
             </DeskTabs>
+            {tab === "items" && (
+              <BookSearch
+                key={book.id + search}
+                {...{ search, t }}
+                find={(text) => show({ search: text, page: "" })}
+              />
+            )}
           </div>
-          <DeskTabs label={t("Schedule book")}>
-            {[
-              ["items", t("Items")],
-              ["slips", t("Slips") + " · " + book.slips.length],
-              ["about", t("About")],
-            ].map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={tab === key}
-                onClick={() => show({ tab: key })}
-              >
-                {label}
-              </button>
-            ))}
-          </DeskTabs>
           {tab === "slips" ? (
             <Slips
               {...{ book, edit, paper, refresh, t, dates }}
@@ -188,9 +193,29 @@ export default function SorBook({ actor, route, go, scope, hasPath }) {
     </section>
   );
 }
+const BookSearch = ({ search, find, t }) => (
+  <form
+    role="search"
+    onSubmit={(e) => {
+      e.preventDefault();
+      find(String(new FormData(e.currentTarget).get("search")).trim());
+    }}
+  >
+    <input
+      type="search"
+      name="search"
+      enterKeyHint="search"
+      maxLength={200}
+      defaultValue={search}
+      aria-label={t("Search this book")}
+      placeholder={t("Search this book")}
+      // The cross of the field goes back to the chapters at once.
+      onChange={(e) => !e.target.value && search && find("")}
+    />
+  </form>
+);
 function Items({ book, search, category, page, show, t, dates }) {
   const phone = usePhone(),
-    [text, write] = useState(search),
     [compare, set] = useState(!phone),
     [item, open] = useState(null),
     chapters = useServerData(
@@ -215,31 +240,6 @@ function Items({ book, search, category, page, show, t, dates }) {
     against = compare && data?.against;
   return (
     <>
-      <Toolbar
-        t={t}
-        search={
-          <form
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              show({ search: text.trim(), page: "" });
-            }}
-          >
-            <input
-              type="search"
-              enterKeyHint="search"
-              maxLength={200}
-              value={text}
-              aria-label={t("Search this book")}
-              placeholder={t("Search this book")}
-              onChange={(e) => {
-                write(e.target.value);
-                if (!e.target.value && search) show({ search: "", page: "" });
-              }}
-            />
-          </form>
-        }
-      />
       <div className="sorColumns">
         <section className="noteCard sorChapters">
           <DeskSection
@@ -265,7 +265,6 @@ function Items({ book, search, category, page, show, t, dates }) {
                     type="button"
                     aria-pressed={c.code === chapter}
                     onClick={() => {
-                      write("");
                       show({ category: c.code, search: "", page: "" });
                     }}
                   >

@@ -58,12 +58,17 @@
   min-width: 0;
 }
 .sorHead {
-  padding-top: 0;
+  padding-block: 0;
   overflow: hidden;
 }
 .sorHead .noteBand {
-  border-top: 0;
-  margin-bottom: 7px;
+  flex-wrap: wrap;
+  margin: 0;
+  border: 0;
+  padding-block: 8px;
+}
+.sorHead .noteBand > div:first-child {
+  flex: 1;
 }
 .noteBand > .noteState {
   display: inline-block;
@@ -71,8 +76,14 @@
   height: auto;
   border-radius: 12px;
 }
-.sorHead .sorEditions {
-  margin-inline: 7px;
+.sorBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--section-gap) 10px;
+}
+.sorPage .sorBar form[role="search"] {
+  flex: 1 1 240px;
+  max-width: 32rem;
 }
 .sorChapters ul,
 .sorFound,
@@ -86,18 +97,18 @@
 }
 .frame.frame .content .sorChapters li > button {
   --target-margin: 0;
+  --paint-size: var(--small-control);
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
   width: 100%;
-  min-height: max(var(--small-control), var(--touch));
   margin: 0;
-  padding: 4px 8px;
-  border: 0;
+  padding-inline: 8px;
+  border-inline-color: transparent;
   border-radius: 8px;
   box-shadow: none;
-  background: transparent;
+  background-color: transparent;
   font-size: var(--body-size);
   font-weight: 500;
   line-height: 1.3;
@@ -108,7 +119,7 @@
   grid-column: 1/-1;
 }
 .frame.frame .content .sorChapters li > button[aria-pressed="true"] {
-  background: var(--brand-desk-section);
+  background-color: var(--brand-desk-section);
   color: var(--brand-desk-heading);
   font-weight: 700;
 }
@@ -123,7 +134,7 @@
 }
 .sorPage .sorTable :is(th, td) {
   padding: 7px 12px;
-  vertical-align: top;
+  vertical-align: middle;
   font-size: var(--body-size);
 }
 .sorPage .sorTable .num,
@@ -361,7 +372,7 @@
 }
 @media (min-width: 1024px) {
   .sorColumns {
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: 290px minmax(0, 1fr);
   }
   .sorTable .sorRate,
   .sorTable .sorOld,

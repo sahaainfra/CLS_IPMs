@@ -109,7 +109,7 @@ export function SlipForm({ book, slip, actor, close, done, t }) {
       />
       <form className="jmsStack noteForm sorForm" onSubmit={submit}>
         <section className="noteCard notePad jmsStack">
-          <p className="noteWords">
+          <p className="partnerNote">
             {book.title || book.code} · {book.year}
           </p>
           <div className="sorAsk">

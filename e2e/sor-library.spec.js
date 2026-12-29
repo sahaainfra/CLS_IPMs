@@ -185,6 +185,26 @@ everySize(
     await expect(
       root.locator('[data-index^="' + place + ' "] .sorState'),
     ).toHaveText("In approval");
+    // A rate analysis is compared with the edition, the year and the place.
+    await page.goto("/#/admin/rate-analyses/analysis?project=LVR-A&id=new");
+    const builder = page.locator(".raPages");
+    await builder.getByRole("button", { name: "Add machine" }).click();
+    await builder.getByLabel("Title", { exact: true }).fill("Slab " + w);
+    await builder.getByLabel("Work item", { exact: true }).fill("Slab");
+    await builder.getByRole("button", { name: "Company schedules" }).click();
+    await dialog.getByLabel("Place of the cost index").selectOption("Bhopal");
+    await dialog.getByRole("searchbox").fill("slabs M30 floor 2023 5.2.3");
+    await dialog.getByRole("button", { name: "Search" }).click();
+    await expect(dialog.getByText("No item has all these words")).toBeVisible();
+    await dialog.getByRole("searchbox").fill("slabs M30 floor");
+    await dialog.getByRole("button", { name: "Search" }).click();
+    await expect(dialog.locator('li[data-code="5.2.3"]').first()).toBeVisible();
+    await review("compare", false);
+    await dialog.getByRole("button", { name: "5.2.3" }).first().click();
+    await builder.getByRole("button", { name: "Recalculate" }).click();
+    await expect(builder.locator(".sorPick")).toContainText(
+      "CPWD-DSR-CIV 2023 · 5.2.3 · Bhopal 112 % · ₹11,404.34",
+    );
     // Telugu.
     await inTelugu(page);
     await page.goto(path);
