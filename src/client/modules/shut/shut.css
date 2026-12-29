@@ -35,9 +35,6 @@
   display: grid;
   gap: 1px;
 }
-.shutSide > header .num {
-  text-align: left;
-}
 .shutSide > header strong {
   font-size: 19px;
   line-height: 1.25;

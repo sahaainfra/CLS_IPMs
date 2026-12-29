@@ -35,7 +35,9 @@
 .siteEntry > :is([role="alert"], table, .siteActs) {
   grid-column: 1/-1;
 }
-.siteEntry table {
+/* My Day stands on the pages of HR, whose tables are wider than a phone. */
+.siteQueue .siteEntry table {
+  min-width: 0;
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
