@@ -38,6 +38,8 @@ CREATE TABLE IF NOT EXISTS ctr_balance_confirmations (
  FOREIGN KEY(company_id,project_id) REFERENCES proj_projects(company_id,code)
 );
 CREATE INDEX IF NOT EXISTS ctr_balance_confirmations_list_idx ON ctr_balance_confirmations(company_id,project_id,as_of);
+CREATE INDEX IF NOT EXISTS ctr_balance_confirmations_project_idx ON ctr_balance_confirmations(project_id);
+CREATE INDEX IF NOT EXISTS ctr_balance_confirmations_firm_idx ON ctr_balance_confirmations(subcontractor_id);
 CREATE UNIQUE INDEX IF NOT EXISTS ctr_balance_confirmations_link_idx ON ctr_balance_confirmations(link_check) WHERE link_check IS NOT NULL;
 -- A run makes one letter for each subcontractor and day.
 CREATE UNIQUE INDEX IF NOT EXISTS ctr_balance_confirmations_run_idx ON ctr_balance_confirmations(company_id,project_id,subcontractor_id,as_of) WHERE source='RUN' AND deleted_at IS NULL;
