@@ -1,0 +1,48 @@
+/* The money line of a paper, under the heading of its page. */
+.frame.frame .content .docBar {
+  --target-margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  min-height: 34px;
+  margin: 0 0 var(--section-gap);
+  padding: 6px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--body-size);
+  font-weight: 400;
+  text-align: start;
+  white-space: normal;
+}
+/* Pages that are a grid keep their own distance. */
+.frame.frame .content :is([class*="Page"], [class*="Stack"]) > .docBar {
+  margin-bottom: 0;
+}
+@media (pointer: coarse), (max-width: 767px) {
+  .frame.frame .content .docBar {
+    min-height: 44px;
+  }
+}
+.docBar > svg {
+  flex: none;
+  color: var(--brand-desk-action);
+}
+.docBar > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.docBar b {
+  font-weight: 650;
+}
+.docBar[data-posted="POSTED"] :is(b, svg:first-child) {
+  color: var(--good);
+}
+.docBar[data-posted="FAILED"] > :is(span, svg:first-child) {
+  color: var(--error);
+}

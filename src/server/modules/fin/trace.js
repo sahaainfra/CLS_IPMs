@@ -365,9 +365,23 @@ function rootOf(s, a, type, id) {
   const spec = documentOf(String(type));
   check(spec, 404, "This kind of paper is not known");
   check(can(a, spec.right), 403, "You may not open this paper");
-  const root = readPapers(s, a, [{ type: spec.type, id: String(id) }]).get(
-    keyOf(spec.type, String(id)),
-  );
+  // Some pages open a paper by its number: PO-0398.
+  const key =
+      s.one(
+        `SELECT id FROM ${spec.table} WHERE company_id=?1 AND id=?2 AND deleted_at IS NULL`,
+        s.c,
+        String(id),
+      )?.id ??
+      (spec.no
+        ? null
+        : s.one(
+            `SELECT id FROM ${spec.table} WHERE company_id=?1 AND reference=?2 AND deleted_at IS NULL`,
+            s.c,
+            String(id),
+          )?.id),
+    root = readPapers(s, a, [{ type: spec.type, id: key ?? "" }]).get(
+      keyOf(spec.type, key ?? ""),
+    );
   check(root, 404, "Paper not found");
   check(root.visible, 403, "You may not open this paper");
   if (spec.type !== journalType) return root;
@@ -458,7 +472,15 @@ export function trace(deps, a, type, id) {
     kit = { names: people(s, deps, a, visible), notes, posted },
     node = (p) => nodeOf(s, a, p, kit);
   return {
-    paper: node(root),
+    paper: {
+      ...node(root),
+      projectName:
+        s.one(
+          "SELECT name FROM proj_projects WHERE company_id=? AND code=?",
+          s.c,
+          root.project ?? "",
+        )?.name ?? null,
+    },
     journalId: journal?.id ?? null,
     chain,
     steps: steps.map(({ papers, ...x }) => ({

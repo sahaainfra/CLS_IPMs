@@ -1,4 +1,4 @@
-// The papers of Shuttering that enter the books.
+// The movements of Shuttering: a loss and a transfer enter the books.
 import { defineDocument } from "../fin/docLinks.js";
 import {
   lossType,
@@ -7,17 +7,13 @@ import {
   shutView,
   transferType,
 } from "../../../shared/shuttering.js";
-for (const [type, label, names] of [
-  [lossType, "Loss of shuttering", []],
-  [transferType, "Shuttering transfer", ["SHUT_MOVE", "SHUT_RECEIVE"]],
-])
-  defineDocument(type, {
-    module: "shut",
-    label,
-    table: "shut_moves",
-    right: shutView,
-    money: shutMoney,
-    page: movesPath,
-    names,
-    day: (r) => r.day,
-  });
+defineDocument("SHUT_MOVE", {
+  module: "shut",
+  label: "Shuttering movement",
+  table: "shut_moves",
+  right: shutView,
+  money: shutMoney,
+  page: movesPath,
+  names: [lossType, transferType, "SHUT_RECEIVE"],
+  day: (r) => r.day,
+});

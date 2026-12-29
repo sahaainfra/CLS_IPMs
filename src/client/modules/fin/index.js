@@ -16,6 +16,7 @@ import {
   postingsPath,
   postingsView,
 } from "../../../shared/finPostings.js";
+import { traceFlag, tracePath, traceView } from "../../../shared/finTrace.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -55,6 +56,14 @@ export const finPages = [
     flag: postingsFlag,
     icon: "folder",
     Page: lazy(() => import("./Postings")),
+  },
+  {
+    path: tracePath,
+    label: "Where this money went",
+    permission: traceView,
+    flag: traceFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Trace")),
   },
   {
     path: settingsPath,
