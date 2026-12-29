@@ -1,5 +1,18 @@
+import { withFinance as withMasters } from "./changes.js";
 import { mount } from "./routes.js";
-export { withFinance } from "./changes.js";
+import { payableFiles, payableResolvers } from "./apFlow.js";
+import { mountPayables } from "./apRoutes.js";
+export const withFinance = (input) => {
+  const deps = withMasters(input);
+  return {
+    ...deps,
+    fileResolvers: { ...deps.fileResolvers, ...payableFiles(deps) },
+    workflowResolvers: {
+      ...deps.workflowResolvers,
+      ...payableResolvers(deps),
+    },
+  };
+};
 export const fin = {
   code: "fin",
   routePrefix: "/fin",
@@ -20,6 +33,13 @@ export const fin = {
     "fin_journal_lines",
     "fin_posting_log",
     "fin_replays",
+    "fin_ap_bills",
+    "fin_ap_bill_lines",
+    "fin_ap_debit_notes",
+    "fin_ap_tds",
   ],
-  mount,
+  mount(api, deps) {
+    mount(api, deps);
+    mountPayables(api, deps);
+  },
 };

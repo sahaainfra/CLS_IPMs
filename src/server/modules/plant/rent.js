@@ -75,11 +75,13 @@ export function saveRules(s, r, id, b) {
     );
 }
 const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
-function quote(s, ag, month, logs) {
-  const terms = s.find("plant_hire_terms", ag.id);
-  const rules = s.find("plant_rent_rules", ag.id);
+/** What the approved machine log of a month is worth by the terms of a hire.
+ * `own` has the terms of an order of Procurement in place of an agreement. */
+export function quote(s, ag, month, logs, own = null) {
+  const terms = own ? own.terms : s.find("plant_hire_terms", ag.id);
+  const rules = own ? own.rules : s.find("plant_rent_rules", ag.id);
   const basis = terms?.basis ?? "DAY",
-    rates = datedRates(s, ag);
+    rates = own ? own.rates : datedRates(s, ag);
   const day = ag.day.startsWith(month) ? ag.day : month + "-01",
     through = ag.through_on.startsWith(month)
       ? ag.through_on
@@ -274,6 +276,17 @@ export function calculateBill(s, b, old) {
     !b.machineId || b.machineId === q.machineId,
     "machineId",
     "Machine does not match agreement",
+  );
+  // Accounts may hold the bill of the owner for this month. It enters once.
+  check(
+    !s.one(
+      "SELECT 1 FROM fin_ap_bill_lines l JOIN fin_ap_bills b ON b.id=l.bill_id WHERE l.company_id=? AND l.agreement_id=? AND l.month=? AND b.state NOT IN ('REJECTED','WITHDRAWN') AND l.deleted_at IS NULL AND b.deleted_at IS NULL",
+      s.c,
+      q.agreementId,
+      q.month,
+    ),
+    409,
+    "Accounts has the bill of the owner for this month",
   );
   field(
     q.totalPaise > 0,

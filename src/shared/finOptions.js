@@ -2,6 +2,7 @@
 // where it may have a value of its own. A change goes through a finance change
 // request. No tax rate, limit or due date stands here: they come from the dated
 // tax masters, and `figure` names the one that an option needs.
+import { expenseHeads } from "./payables.js";
 export * from "./finOptionFields.js";
 export const optionGroups = {
   BOOKS: "The books",
@@ -40,7 +41,10 @@ export const accountOptions = [
   option("balance_confirmation", "BOOKS", "Balance confirmation letters", "Letters that ask each party to confirm its balance are made every quarter."),
   option("anomaly_checks", "BOOKS", "Checks for unusual entries", "Bills entered twice, the same amount on the same day, round amounts, entries on a holiday and a bank change just before a payment are shown."),
   option("tally_export", "BOOKS", "Day book for Tally", "The day book can be taken out in the format of Tally, for the chartered accountant.", false),
-  option("three_way_match", "PAYABLE", "Match order, receipt and bill", "A supplier bill is compared with the purchase order and the goods received. A difference above the tolerance holds the bill.", { on: true, quantityBp: 50, ratePaise: 0 }, { levels: everywhere }),
+  option("three_way_match", "PAYABLE", "Match order, receipt and bill", "A supplier bill is compared with the purchase order and the goods received. A difference above the tolerance holds the bill.", { on: true, quantityBp: 50, ratePaise: 0 }, { levels: everywhere, waits: false }),
+  option("ap_cfo_limit", "PAYABLE", "Bills the CFO approves", "The CFO approves a supplier bill from this amount. With zero the CFO approves every bill.", { fromPaise: 0 }, { key: "fin.ap.cfo_limit", levels: everywhere, waits: false }),
+  option("ap_grni_days", "PAYABLE", "Receipts without a bill", "Material that was received and has no bill after these days is shown to Accounts.", { days: 60 }, { key: "fin.ap.grni_alert_days", levels: everywhere, waits: false }),
+  option("ap_itc_heads", "PAYABLE", "GST credit by expense head", "The GST of a bill under a blocked head becomes a cost, by section 17(5).", { ...Object.fromEntries(Object.keys(expenseHeads).map((k) => ["itc" + k, k === "FOOD" ? "BLOCKED" : "ELIGIBLE"])) }, { key: "fin.ap.itc_heads", adviser: "TAX", waits: false }),
   option("msme_45_days", "PAYABLE", "MSME payment tracking", "Payments to MSME suppliers are followed against the time limit of the law, with the list of what is unpaid at the year end.", true, { adviser: "TAX", figure: "MSME payment days" }),
   option("msme_interest_provision", "PAYABLE", "Provide interest on late MSME payments", "Interest on a late payment to an MSME supplier is entered in the books as a provision.", false, { adviser: "TAX", figure: "MSME interest rate" }),
   option("gst_per_subcontractor", "PAYABLE", "GST by subcontractor", "Each subcontractor has its own GST treatment: registered, unregistered, composition or reverse charge.", true, { adviser: "TAX" }),
@@ -63,7 +67,7 @@ export const accountOptions = [
   option("project_life_cash_curve", "CASH", "Cash curve of a project", "The money of each project up to its completion, from the billing plan and the budget.", true, { levels: everywhere }),
   option("owner_daily_cash_mail", "CASH", "Morning cash summary", "The owner sees the cash and the dues of the day at 08:00 in the app. Nothing goes out by mail or SMS until a channel is set up."),
   option("ims_actions", "TAX", "Answer supplier invoices on the GST portal", "Supplier invoices are accepted, refused or kept waiting in the Invoice Management System before the GSTR-2B statement is made.", false, { levels: registration, adviser: "TAX" }),
-  option("gst_2b_hold", "TAX", "Hold GST until it is in GSTR-2B", "The GST part of a payment is held until the invoice is in GSTR-2B. Credit at risk is shown and the supplier is reminded.", true, { levels: registration, adviser: "TAX" }),
+  option("gst_2b_hold", "TAX", "Hold GST until it is in GSTR-2B", "The GST part of a payment is held until the invoice is in GSTR-2B. Credit at risk is shown and the supplier is reminded.", true, { levels: registration, adviser: "TAX", waits: false }),
   option("tcs_on_sales", "TAX", "TCS on sales", "Tax is collected on the sale of scrap and on other sales where the law asks for it.", false, { adviser: "TAX", figure: "TCS rate" }),
   option("tds_26as_recon", "TAX", "Match TDS with Form 26AS", "The TDS that clients cut is matched with Form 26AS and AIS for each client, quarter and bill, with the credit at risk.", true, { adviser: "TAX" }),
   option("e_invoice", "TAX", "E-invoice (IRN)", "The tax invoice gets an IRN and a signed QR code from the Invoice Registration Portal.", null, { key: "bill.opt.e_invoice", adviser: "TAX", from: "bill.opt.e_invoice", waits: false }),

@@ -1,3 +1,4 @@
+import { expenseHeads } from "./payables.js";
 // The light part of the options of Accounts: the page, the right and the fields.
 // It loads with every finance page; the options themselves load with their page.
 export const settingsPath = "/finance/settings/accounts",
@@ -16,6 +17,10 @@ export const revenueMethods = {
   INPUT: "Input (cost to cost)",
   OUTPUT: "Output (work certified or surveyed)",
 };
+export const creditChoices = {
+  ELIGIBLE: "Eligible",
+  BLOCKED: "Blocked",
+};
 // The fields that an option can hold. A share is in basis points, money in paise.
 export const optionFields = {
   on: { type: "SWITCH", label: "Switched on" },
@@ -24,6 +29,15 @@ export const optionFields = {
   quantityBp: { type: "SHARE", label: "Quantity tolerance (%)" },
   ratePaise: { type: "MONEY", label: "Rate tolerance (₹)" },
   toleranceBp: { type: "SHARE", label: "Tolerance (%)" },
+  // Supplier bills (ERP-164)
+  fromPaise: { type: "MONEY", label: "From this amount (₹)" },
+  days: { type: "DAYS", label: "Days" },
+  ...Object.fromEntries(
+    Object.entries(expenseHeads).map(([key, { label }]) => [
+      "itc" + key,
+      { type: "CHOICE", label, choices: creditChoices },
+    ]),
+  ),
   ...Object.fromEntries(
     Object.entries(portals).map(([key, label]) => [
       key,

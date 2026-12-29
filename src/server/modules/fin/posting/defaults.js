@@ -29,6 +29,8 @@ export const defaultAccounts = [
   ["560017", "Safety expenses", "5600"],
   ["560018", "Cost of incidents", "5600"],
   ["560019", "Recovery of the concrete plant", "5600"],
+  ["160012", "Differences to recover from suppliers", "1600"],
+  ["560020", "Price differences and GST without credit", "5600"],
 ].map(([code, name, group]) => ({ code, name, group }));
 // A line is written "DR 130001 value". "party" after it: the party must be in
 // the partner master. "COST_CODE", "STOCK" and "PROVISION" say where the account
@@ -57,6 +59,17 @@ const supply = [
   "CR 240007 cgst_out",
   "DR 160006 sgst_in",
   "CR 240008 sgst_out",
+];
+// The tax of a bill of a supplier, and who is owed.
+const billTax = [
+  "DR 160005 cgst",
+  "DR 160006 sgst",
+  "DR 160007 igst",
+  "DR 160010 reverse",
+  "CR 240017 reverse",
+  "CR 240017 reverse_cost",
+  "CR 230001 payable party PARTY",
+  "CR 240010 tds party",
 ];
 const subWork = [
   "DR 560001 works COST_CODE",
@@ -155,6 +168,31 @@ export const defaultRules = [
     "Advance paid to a supplier",
     "DR 160001 amount party",
     `CR ${bank} amount`,
+  ),
+  rule(
+    "ap.invoice.matched",
+    "Supplier bill matched and approved",
+    "DR 230006 invoiced party",
+    "DR 560002 works COST_CODE",
+    "DR 560020 price",
+    "DR 160012 claim party",
+    ...billTax,
+  ),
+  rule(
+    "ap.expense.approved",
+    "Bill without an order approved",
+    "DR 560004 works COST_CODE",
+    ...billTax,
+  ),
+  rule(
+    "ap.debit_note.approved",
+    "Debit note to a supplier approved",
+    "DR 230001 payable party PARTY",
+    "CR 160012 claim party",
+    "CR 160005 cgst",
+    "CR 160006 sgst",
+    "CR 160007 igst",
+    "CR 560020 price",
   ),
   // Machinery
   rule(

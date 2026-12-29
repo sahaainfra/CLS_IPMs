@@ -5,6 +5,7 @@ import { seedDemo } from "../seeds/demo/index.js";
 import { seedSiteLabourRows } from "../seeds/demo/siteLabour.js";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
 import { seedPostings } from "../seeds/demo/postings.js";
+import { seedPayables } from "../seeds/demo/payables.js";
 const config = loadConfig();
 if (!config.demo)
   throw Error(
@@ -17,7 +18,9 @@ try {
     seedDemo(db, config) +
       seedAccountsPeople(db, config) +
       // The books open last: they post the papers of every step before.
-      seedPostings(db, config),
+      seedPostings(db, config) +
+      // Supplier bills, on the receipts and the books of the steps before.
+      seedPayables(db, config),
   );
   if (process.argv.includes("--subcontractor-dashboard"))
     console.log(
