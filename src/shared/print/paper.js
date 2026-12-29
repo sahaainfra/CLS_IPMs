@@ -12,6 +12,7 @@ import {
 } from "./documents.js";
 import { checkLayout } from "./check.js";
 import { createLayout, layoutDocument } from "./layout.js";
+import { dailyReport } from "./dprPaper.js";
 import { slip } from "./papers.js";
 import { createFaces, renderPdf } from "./renderPdf.js";
 const titled = (build, title) => (d) => build({ title, ...d });
@@ -44,6 +45,7 @@ export const builders = {
   "CLS/ACC/F-32": titled(slip, "RECEIPT VOUCHER"),
   "CLS/ACC/F-33": titled(slip, "JOURNAL VOUCHER"),
   "CLS/ACC/F-34": debit,
+  "CLS/SIT/F-01": dailyReport,
 };
 // Marks across the page. The text under them stays readable.
 export const marks = {

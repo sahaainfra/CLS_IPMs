@@ -146,6 +146,7 @@ export const chains = {
   SITE_DAILY_LABOUR: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "makerRole", "equals": ""}, "reason": "maker is not the Site Supervisor"}, {"code": "CM", "role": "CM", "label": "Construction Manager check", "when": {"field": "makerRole", "except": ""}, "reason": "the Site Engineer checks it"}],
   SITE_DAILY_MEASURES: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "makerRole", "except": "SE"}, "reason": "maker is the Site Engineer"}, {"code": "CM", "role": "CM", "label": "Construction Manager check", "when": {"field": "makerRole", "equals": "SE"}, "reason": "the Site Engineer checks it"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "pmApproval", "equals": true}, "reason": "The option is switched off"}],
   SITE_HINDRANCE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}],
+  SITE_DPR: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "scope", "equals": "SUPERVISOR"}, "reason": "the report of the site"}, {"code": "CM", "role": "CM", "label": "Construction Manager", "when": {"field": "scope", "equals": "SITE"}, "reason": "it goes into the report of the site"}],
   // Quality, provisional until ERP-112. The rows of wf_definitions decide.
   QA_ITP: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
   QA_INSPECTION_REQUEST: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer"}],

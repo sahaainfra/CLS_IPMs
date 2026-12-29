@@ -7,6 +7,8 @@ import { mountRoutes } from "../core/mountRoutes.js";
 import { hindranceResolver } from "./hindrances.js";
 import { labourResolver } from "./labour.js";
 import { measureResolver } from "./measures.js";
+import { dprType } from "../../../shared/siteDpr.js";
+import { dprResolver } from "./dprs.js";
 import { sheetFiles } from "./measurePages.js";
 import { quantityType } from "../../../shared/siteDesk.js";
 import { itemFiles } from "./desk.js";
@@ -16,6 +18,7 @@ import "./drawingUses.js";
 import "./deskNotices.js";
 import "./events.js";
 import "./labourDue.js";
+import "./dprPages.js";
 import "./myDay.js";
 // The papers of Site work in the approval engine.
 export function withSite(deps) {
@@ -28,6 +31,7 @@ export function withSite(deps) {
     [measureType]: measureResolver(out),
     [hindranceType]: hindranceResolver(out),
     [quantityType]: quantityResolver(out),
+    [dprType]: dprResolver(out),
   };
   // The photos of a work item open for everybody who sees the item.
   out.fileResolvers = {
@@ -52,6 +56,13 @@ export const site = {
     "selections",
     "quantity_sheets",
     "quantity_lines",
+    "dprs",
+    "dpr_work",
+    "dpr_labour",
+    "dpr_materials",
+    "dpr_equipment",
+    "dpr_photos",
+    "dpr_notes",
   ].map((t) => "site_" + t),
   mount: (api, deps) => mountRoutes(api, deps, siteRoutes),
 };
