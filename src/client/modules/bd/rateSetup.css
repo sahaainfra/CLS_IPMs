@@ -226,6 +226,8 @@
   bottom: 0;
   padding-top: 6px;
   background: var(--surface);
+  /* Covers the edge of the sheet below the buttons. */
+  box-shadow: 0 24px 0 var(--surface);
 }
 .frame .rateActs > button {
   width: 100%;
