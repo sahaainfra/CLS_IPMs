@@ -260,15 +260,19 @@
 }
 .frame.frame .content .noteTable .noteOpen {
   --target-margin: 0;
-  position: static;
   min-width: 0;
   padding: 0;
-  border: 0;
+  border-inline: 0;
   box-shadow: none;
-  background: none;
+  background-color: transparent;
   color: var(--brand-desk-action);
   font-weight: 650;
   white-space: nowrap;
+}
+@media (min-width: 1024px) and (not (pointer: coarse)) {
+  .frame.frame .content .noteTable .noteOpen {
+    border: 0;
+  }
 }
 .jmsPage :is(.noteTable, .noteLog) .num {
   text-align: right;
@@ -363,11 +367,6 @@
   .noteTable td:nth-child(6) {
     grid-area: 1/2;
     text-align: end;
-  }
-  .noteTable .noteOpen::after {
-    content: "";
-    position: absolute;
-    inset: 0;
   }
 }
 @media (min-width: 700px) {
