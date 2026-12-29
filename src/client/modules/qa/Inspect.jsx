@@ -51,7 +51,10 @@ export default function Inspect({ actor, route, go }) {
       true,
     ),
     back = () => go(registerPath, "All", route.id, data?.projectId);
-  useEffect(() => scrollTo(0, 0), []);
+  useEffect(() => {
+    // Without the braces its promise would be taken for the clean-up of the page.
+    scrollTo(0, 0);
+  }, []);
   return (
     <div className="sitePage lookPage" data-look={data?.reference}>
       <PageHeader
