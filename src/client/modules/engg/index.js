@@ -1,8 +1,10 @@
 // The pages of the Drawings module. Each prompt adds its pages under its own
 // line, and sets their paths to true in src/shared/enggPages.js.
 import { lazy } from "react";
-import { enggFlag, homeView, settingsPath } from "../../../shared/engg.js";
 import {
+  enggFlag,
+  homeView,
+  settingsPath,
   submittalFlag,
   submittalsPath,
   submittalView,
