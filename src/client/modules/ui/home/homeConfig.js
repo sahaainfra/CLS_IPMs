@@ -32,6 +32,8 @@ import {
   FlaskConical,
 } from "lucide-react";
 export { projects, people } from "../../../../../seeds/demo/catalog.js";
+// The names, `icons` and `paths` below belong together by their place. A menu
+// group of the server (Accounts, More billing pages) needs no name here.
 /** @type {Array<[string,string[]]>} */
 export const sections = [
   [
@@ -53,7 +55,6 @@ export const sections = [
       "Budgets",
       "Client billing",
       "Finance",
-      "Accounts",
       "Payroll",
       "Subcontracts",
       "Tenders",

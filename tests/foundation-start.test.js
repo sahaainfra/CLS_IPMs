@@ -22,7 +22,11 @@ import { seedDemo } from "../seeds/demo/index.js";
 import { core } from "../src/client/modules/core/index.js";
 import { iam } from "../src/client/modules/iam/index.js";
 import { hr } from "../src/client/modules/hr/index.js";
-import { roles } from "../src/client/modules/ui/home/homeConfig.js";
+import {
+  roles,
+  modules as homeModules,
+  paths as homePaths,
+} from "../src/client/modules/ui/home/homeConfig.js";
 const migrationFiles = readdirSync(
   new URL("../migrations/", import.meta.url),
 ).filter((file) => file.endsWith(".up.sql")).length;
@@ -46,6 +50,16 @@ async function api(t, deps) {
       opts,
     );
 }
+test("every home module keeps its own path and icon", () => {
+  assert.equal(homeModules.length, homePaths.length);
+  assert.ok(homeModules.every((m) => m.Icon && m.permission));
+  assert.deepEqual(
+    homeModules
+      .filter((m) => ["Payroll", "Approvals and tasks", "Test tools"].includes(m.name))
+      .map((m) => m.path),
+    ["/payroll", "/work", "/console"],
+  );
+});
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
   assert.equal(migrateUp(db).length, migrationFiles);

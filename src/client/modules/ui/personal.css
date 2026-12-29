@@ -144,6 +144,14 @@
 .personal .workForm button.primary {
   min-height: var(--control);
 }
+/* My day without the punch panel has the whole width: the groups stand two
+   side by side, so that a day with many short groups is seen at once. */
+@media (min-width: 1200px) {
+  .dayGrid > .dailyGroups:only-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
 @media (max-width: 900px) {
   .workLayout,
   .dayGrid {
