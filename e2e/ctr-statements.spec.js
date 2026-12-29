@@ -69,7 +69,8 @@ everySize(
       await page.screenshot({
         path: "audit-reports/fresh-ui/ERP-078/" + name + "-" + w + ".png",
         fullPage: true,
-        style: "nav[aria-label=Main]{position:static!important}",
+        style:
+          "nav[aria-label=Main]{position:static!important}.stmPage{max-height:none!important}",
       });
     }
     const choose = async (name, kind = "account") => {
@@ -88,7 +89,9 @@ everySize(
     await expect(page.locator("h1")).toHaveText("Subcontractor statements");
     await choose("Krishna Piling");
     const account = root.locator('[data-kind="account"]');
-    await expect(account).toContainText("Before the ERP: certified ₹1,09,41,700.00");
+    await expect(account).toContainText(
+      "Before the ERP: certified ₹1,09,41,700.00",
+    );
     await expect(account).toContainText("Not posted yet");
     await expect(account).toContainText("SDN-0001");
     await expect(account).toContainText("Taken on SRA-0002");
@@ -140,10 +143,16 @@ everySize(
     await root.getByRole("button", { name: "Excel", exact: true }).click();
     const book = await excel;
     expect(book.suggestedFilename()).toMatch(/^statement-billwise-.*\.xlsx$/);
-    expect(readFileSync(await book.path()).subarray(0, 2).toString()).toBe("PK");
+    expect(
+      readFileSync(await book.path())
+        .subarray(0, 2)
+        .toString(),
+    ).toBe("PK");
     await press("PDF");
     const sheet = page.getByRole("dialog");
-    await expect(sheet.locator(".paperPreview, svg, img").first()).toBeVisible();
+    await expect(
+      sheet.locator(".paperPreview, svg, img").first(),
+    ).toBeVisible();
     const paper = page.waitForEvent("download");
     await sheet.getByRole("button", { name: /Download/ }).click();
     expect(
@@ -171,19 +180,20 @@ everySize(
     await review("letter-sent");
     const record = page.url();
     // The subcontractor opens the link without a login.
-    const guest = await page.context().browser().newContext({
-        baseURL: new URL(record).origin,
-        viewport: page.viewportSize(),
-        timezoneId: "Asia/Kolkata",
-      }),
+    const guest = await page
+        .context()
+        .browser()
+        .newContext({
+          baseURL: new URL(record).origin,
+          viewport: page.viewportSize(),
+          timezoneId: "Asia/Kolkata",
+        }),
       phone = await guest.newPage();
     await phone.clock.setFixedTime(now);
     await phone.goto("/" + letter.slice(letter.indexOf("#")));
     const answer = phone.locator(".answerPage");
     await expect(answer).toContainText("₹11,44,200.00");
-    await expect(answer).toContainText(
-      say("te", "Balance confirmation"),
-    );
+    await expect(answer).toContainText(say("te", "Balance confirmation"));
     // Why we hold a payment stays with us.
     await expect(answer).not.toContainText(/bank change/i);
     const shot = async (name) => {
@@ -219,9 +229,7 @@ everySize(
     await expect(root).toContainText("₹11,80,200.00");
     await expect(root).toContainText("₹36,000.00");
     await expect(root).toContainText(reason);
-    await expect(root.locator(".subTrail")).not.toContainText(
-      "did not load",
-    );
+    await expect(root.locator(".subTrail")).not.toContainText("did not load");
     await expect(root.locator(".subTrail")).toContainText("Lakshmi V");
     await review("letter-not-agreed");
     await root.getByRole("button", { name: "Close the note" }).click();
