@@ -125,7 +125,7 @@ export function writeReplay(s, key, v) {
     reverseJournal(s, journal.id, {
       reason: "Replay by a new version of the rule",
     });
-    postPaper(s, b, rows, { postingNo: journal.posting_no + 1 });
+    postPaper(s, b, rows);
   }
   s.save(
     "fin_replays",

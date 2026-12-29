@@ -309,7 +309,7 @@ function log(s, row, fields) {
 const setQueue = (s, row, fields) =>
   s.save("core_posting_queue", fields, s.find("core_posting_queue", row.id));
 /** Writes the journal of one paper and marks its rows. */
-export function postPaper(s, b, rows, { postingNo = 1 } = {}) {
+export function postPaper(s, b, rows) {
   const at = instant(s.deps),
     memos = rows.filter(isMemo),
     money = rows.filter((r) => !isMemo(r));
@@ -329,7 +329,13 @@ export function postPaper(s, b, rows, { postingNo = 1 } = {}) {
         money[0].module,
       );
     const { journal, revisions } = buildJournal(s, b, money);
-    made = writeJournal(s, { ...journal, postingNo });
+    // After a reversal the paper is posted again, with the next number of it.
+    const { n } = s.one(
+      "SELECT coalesce(max(posting_no),0)+1 n FROM fin_journals WHERE company_id=? AND source_key=?",
+      s.c,
+      journal.sourceKey,
+    );
+    made = writeJournal(s, { ...journal, postingNo: n });
     for (const row of money) {
       setQueue(s, row, {
         state: "PICKED",
