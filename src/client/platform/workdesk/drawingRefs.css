@@ -209,8 +209,10 @@ b.drawName {
   text-decoration: none;
 }
 @media (max-width: 480px) {
+  /* Two targets of 44 px, one below the other. */
   .drawActs {
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
   }
 }

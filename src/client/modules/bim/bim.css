@@ -147,7 +147,6 @@
   text-align: end;
 }
 .bimRow small,
-.bimOther small,
 .bimEvent small,
 .bimEvent > span {
   display: block;
@@ -193,12 +192,11 @@
   background: var(--surface);
   text-decoration: none;
 }
-.bimOther,
 .bimEvent {
   margin-inline: 13px;
   padding-block: 8px;
 }
-:is(.bimOther, .bimEvent) + :is(.bimOther, .bimEvent) {
+.bimEvent + .bimEvent {
   border-top: 1px solid var(--edge);
 }
 .bimPage .protocol {
