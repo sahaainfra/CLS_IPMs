@@ -10,6 +10,7 @@ import { isEnabled } from "../core/flags.js";
 import { current } from "../bud/service.js";
 import { ledger } from "../bud/ledger.js";
 import { scope, rows, protocol, view } from "./service.js";
+import { holdingQueries } from "../engg/queryPages.js";
 import { todayIST } from "../../../shared/today.js";
 const days = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86400000);
 const displayDate = (
@@ -33,11 +34,15 @@ export function board(g) {
     ["OPEN", "STOPPED"].includes(c.state),
   );
   const codes = new Map(rows(g, "activities").map((a) => [a.id, a.code]));
+  // A technical query holds its activity until it is closed.
+  const held = new Set(holdingQueries(g).map((q) => q.activityCode));
   const lookahead = activities
     .filter((a) => !a.milestone && a.starts >= meta.from && a.starts <= meta.to)
     .map((a) => ({
       ...a,
-      ready: !issues.some((c) => codes.get(c.activity_id) === a.code),
+      ready:
+        !held.has(a.code) &&
+        !issues.some((c) => codes.get(c.activity_id) === a.code),
     }));
   return { project, docs, schedule, meta, activities, issues, lookahead };
 }

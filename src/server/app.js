@@ -24,6 +24,7 @@ import {withMdm} from "./modules/mdm/index.js";
 import {withOps} from "./modules/ops/index.js";
 import {withUpdates} from "./modules/updates/index.js";
 import {withAgentic} from "./modules/ui/agentic.js";
+import {withComments} from "./modules/ui/comments.js";
 import { withPay } from "./modules/pay/index.js";
 import { withHr } from "./modules/hr/index.js";
 import { withAccess } from "./modules/iam/access.js";
@@ -62,6 +63,7 @@ export function createApp(input) {
     withHr,
     withPay,
     withAgentic,
+    withComments,
     withOps,
     withUpdates,
   ].reduce((done, add) => add(done), input);

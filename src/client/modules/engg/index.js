@@ -6,12 +6,18 @@ import {
   enggFlag,
   filePath,
   homeView,
+  movementFlag,
+  queryCreate,
+  queryFlag,
+  queryView,
   registerFlag,
   settingsPath,
   siteFlag,
   submittalFlag,
   submittalsPath,
   submittalView,
+  transmittalFlag,
+  transmittalView,
   usesFlag,
   usesPath,
   usesView,
@@ -21,6 +27,17 @@ import {
   registerPath,
   sitePath,
 } from "../../../shared/enggRegister.js";
+import {
+  copyPath,
+  queriesPath,
+  queryPath,
+  raisePath,
+  transmittalPath,
+  transmittalsPath,
+} from "../../../shared/enggMovement.js";
+// The list and one record are the same page.
+const Transmittals = lazy(() => import("./Transmittals")),
+  Queries = lazy(() => import("./Queries"));
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const enggPages = [
   // ERP-081
@@ -76,6 +93,54 @@ export const enggPages = [
     Page: lazy(() => import("./File")),
   },
   // ERP-085
+  {
+    path: transmittalsPath,
+    label: "Transmittals and copies",
+    permission: transmittalView,
+    flag: transmittalFlag,
+    icon: "files",
+    Page: Transmittals,
+  },
+  {
+    path: transmittalPath,
+    label: "Transmittal",
+    permission: transmittalView,
+    flag: transmittalFlag,
+    icon: "files",
+    Page: Transmittals,
+  },
+  {
+    path: copyPath,
+    label: "Controlled copy",
+    permission: transmittalView,
+    flag: movementFlag,
+    icon: "files",
+    Page: lazy(() => import("./Copy")),
+  },
+  {
+    path: queriesPath,
+    label: "Technical queries (TQ)",
+    permission: queryView,
+    flag: queryFlag,
+    icon: "files",
+    Page: Queries,
+  },
+  {
+    path: queryPath,
+    label: "Technical query (TQ)",
+    permission: queryView,
+    flag: queryFlag,
+    icon: "files",
+    Page: Queries,
+  },
+  {
+    path: raisePath,
+    label: "Raise a technical query",
+    permission: queryCreate,
+    flag: queryFlag,
+    icon: "files",
+    Page: lazy(() => import("./RaiseQuery")),
+  },
   // ERP-086
   {
     path: submittalsPath,

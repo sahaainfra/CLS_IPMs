@@ -1,0 +1,11 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/engg/transmittal','/engg/copy','/engg/rfi','/engg/rfi-raise') AND created_by='migration';
+DROP INDEX IF EXISTS ui_record_comments_project_id_idx;
+DROP INDEX IF EXISTS ui_record_comments_record_idx;
+DROP TABLE IF EXISTS ui_record_comments;
+DROP INDEX IF EXISTS engg_rfis_state_idx;
+DROP INDEX IF EXISTS engg_copies_open_idx;
+DROP INDEX IF EXISTS engg_transmittals_state_idx;
+ALTER TABLE engg_rfis DROP COLUMN withdrawn_reason;
+ALTER TABLE engg_transmittals DROP COLUMN withdrawn_reason;
+ALTER TABLE engg_transmittals DROP COLUMN on_release;
+ALTER TABLE engg_transmittals DROP COLUMN copies_json;

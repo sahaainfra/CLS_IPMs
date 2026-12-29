@@ -1,3 +1,4 @@
+import { QueryLine } from "./QueryLine";
 import { WorkRow } from "../../platform/workdesk/WorkList";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { usePlanText } from "./text";
@@ -94,6 +95,21 @@ export function Board({ g, t, run, go, Constraints, actor }) {
           );
         })}
       </div>
+      {g.queries?.length > 0 && (
+        <section className="panel padBox planQueries">
+          <h3 className="groupTitle">{t("Technical queries that hold work")}</h3>
+          {g.queries.map((c) => (
+            <article key={c.id}>
+              <p>
+                {[c.query.location ?? c.query.wbsCode, c.query.question]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              <QueryLine query={c.query} t={t} />
+            </article>
+          ))}
+        </section>
+      )}
       {g.saved.length > 0 && (
         <details>
           <summary>

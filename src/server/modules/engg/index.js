@@ -8,12 +8,14 @@ import {
 } from "../../../shared/engg.js";
 import { check } from "../eng/validators.js";
 import { issueResolver } from "./issue.js";
-import { queryCloseResolver, queryIssueResolver } from "./queries.js";
+import { copyFiles } from "./copies.js";
+import { queryCloseResolver, queryFiles, queryIssueResolver } from "./queries.js";
 import { revisionFiles } from "./register.js";
 import { importPath, showFile } from "./registerRoutes.js";
 import { enggRoutes } from "./routes.js";
 import { answerFiles, transmittalResolver } from "./transmittals.js";
 import "./events.js";
+import "./needs.js";
 // The papers of Drawings in the approval engine and the files of a revision.
 export function withEngg(deps) {
   const out = {
@@ -22,6 +24,8 @@ export function withEngg(deps) {
       ...deps.fileResolvers,
       engg_drawing_revisions: revisionFiles(deps),
       engg_transmittal_responses: answerFiles(deps),
+      engg_copies: copyFiles(deps),
+      engg_rfis: queryFiles(deps),
     },
   };
   // The resolvers know each other: a paper that is sent again goes through its

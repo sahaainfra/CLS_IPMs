@@ -1,6 +1,9 @@
 import { mountAgentic } from "./agentic.js";
 import { myDay } from "./myDay.js";
 import { favourites } from "./phone.js";
+import { commentRoutes } from "./comments.js";
+import { check } from "../eng/validators.js";
+import { replay } from "../../platform/http/idempotency.js";
 import { workspace } from "./navigation.js";
 export const phoneRoutes = [
   ...["get", "post", "put", "delete"].map((m) => [
@@ -36,6 +39,7 @@ export const ui = {
     "ui_navigation_entries",
     "ui_context",
     "ui_favourites",
+    "ui_record_comments",
   ],
   mount(api, deps) {
     mountHome(api, deps, this.routePrefix);
@@ -61,6 +65,17 @@ export const ui = {
                 req.get("Idempotency-Key"),
               );
         res.json({ data });
+      });
+    for (const [method, path, , answer, created = 200] of commentRoutes)
+      api[method](path, (req, res) => {
+        res.set("Cache-Control", "no-store");
+        if (method === "get") return res.json({ data: answer(deps, req) });
+        check(req.actor?.userId, 401, "Sign in required");
+        const { status, body } = replay(deps, req, () => ({
+          status: created,
+          body: { data: answer(deps, req, req.get("Idempotency-Key")) },
+        }));
+        return res.status(status).json(body);
       });
     const navigate = navigationService(deps);
     for (const [method, path] of navigationRoutes)

@@ -209,14 +209,14 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | engg.drawing.import | DOCCTRL | Current |
 | engg.drawing.unreleased | DOCCTRL, DESIGN, PM, PD, DIR | Current |
 | engg.drawing.release | PM | Current |
-| engg.transmittal.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR | Reserved |
-| engg.transmittal.create | DOCCTRL | Reserved |
-| engg.transmittal.respond | DOCCTRL, DESIGN | Reserved |
+| engg.transmittal.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR | Current |
+| engg.transmittal.create | DOCCTRL | Current |
+| engg.transmittal.respond | DOCCTRL, DESIGN | Current |
 | engg.copy.acknowledge | SE, SUPERVISOR, QCE, CM | Current |
-| engg.rfi.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR | Reserved |
-| engg.rfi.create | SE, SUPERVISOR, QCE | Reserved |
-| engg.rfi.answer | DOCCTRL, DESIGN | Reserved |
-| engg.rfi.close | DESIGN | Reserved |
+| engg.rfi.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR | Current |
+| engg.rfi.create | SE, SUPERVISOR, QCE | Current |
+| engg.rfi.answer | DOCCTRL, DESIGN | Current |
+| engg.rfi.close | DESIGN | Current |
 | engg.dsp.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM | Current |
 | engg.dsp.create | DOCCTRL, DESIGN | Current |
 | engg.dsp.record | DOCCTRL, DESIGN | Current |
@@ -438,6 +438,11 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /drawings | engg | goes to /engg/drawings; not in the menu | proj.project.view | ff.ui.p0307 |
 | /engg/uses | engg | ERP-084 | engg.use_log.view | ff.engg.p1804 |
 | /engg/file?id=<revision> (not in the menu) | engg | ERP-084 | engg.drawing.view | ff.engg.p1804 |
+| /engg/transmittals | engg | ERP-085 | engg.transmittal.view | ff.engg.p1103 |
+| /engg/transmittal?id=, /engg/copy?id= (not in the menu) | engg | ERP-085 | engg.transmittal.view | ff.engg.p1103, ff.engg.p1805 |
+| /engg/rfis | engg | ERP-085 | engg.rfi.view | ff.engg.p1104 |
+| /engg/rfi?id= (not in the menu) | engg | ERP-085 | engg.rfi.view | ff.engg.p1104 |
+| /engg/rfi-raise (not in the menu) | engg | ERP-085 | engg.rfi.create | ff.engg.p1104 |
 | /engg/design-submittals | engg | ERP-086; in the menu only where a project has the option `engg.opt.design_submittals` | engg.dsp.view | ff.engg.p1806 |
 | /site/desk | site | ERP-092 | site.desk.view | ff.site.p1903 |
 | /site/planning | site | ERP-092; one work item with `id`, another day with `q=2026-12-19` | site.desk.view | ff.site.p1903 |
@@ -756,6 +761,10 @@ Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) 
 Overheads and profit (ERP-365): `mdm/ohpProfiles.js` keeps the versions (`saveProfile`, `submitProfile`, `inForce(s, day)`, `pickProfile(s, tender, day)`, `projectProfile`), `mdm/ohpMath.js` the arithmetic (`waterfall`, `financePercent`, `withChanges`), `bd/ohp.js` the routes `/bd/ohp/*`, the figures of the books and `costingLines` for the costing of a tender. A paper that uses a profile keeps `keptOf(profile)` in its own row; analyses and estimates have it in `settings.ohp`.
 
 Tenders are in `src/server/modules/bd/`, one service file for each area: `leads.js`, `tenders.js`, `submissions.js`, `awards.js`, `credentials.js`, `options.js`. Each file exports `tables`, `routes` and `resolvers`, and `index.js` and `routes.js` collect them. `bdOption(s, key)` reads an option of `src/shared/bdOptions.js`. `tenderFilter`, `seesTender` and `openTender` in `access.js` decide who sees a tender. `companyPaper` in `src/server/platform/workflow/companyPapers.js` is the approval of a paper of the whole company, which is filed under the first project. The steps are in `seeds/base/approval-matrix-10.js`, the alerts of the last yes in `seeds/base/approval-alert-catalogue-10.js`. Money goes to Accounts with the events `bd.post.*`. New roles: ESTMGR, TDRMGR, TDREX, MD.
+
+Transmittals, copies and technical queries: the writes are in `transmittals.js`, `copies.js` and `queries.js`, the reads in `transmittalPages.js`, `copyPages.js` and `queryPages.js`. `returnedRevisions(g)`, `openCopies(g, { late, mine })` and `holdingQueries(g)` give the lists for a dashboard and the look-ahead. `needs.js` puts them on My work and My day. `recordHistory(g, parts)` in `history.js` reads the history of a record from the audit log.
+
+The record thread (comments with people who are called and files, on the record itself) is one service for every module: `ui/comments.js`, table `ui_record_comments`. A module calls `registerCommentRecord(table, open)` once and shows `<RecordThread actor entityType entityId projectId />` from `platform/workdesk/RecordThread.jsx`; `<RecordTimeline rows />` shows a history.
 
 Design submittals: `submittals.js` in `src/server/modules/engg/` records the steps, `submittalPages.js` reads them. A step names its transmittal, and an answer of the proof consultant or the client is the answer on that transmittal, so call `recordStage`, never save a stage. `pipeline` gives the counts, the pending list and the average days for a dashboard. `constraintStages(g)` tells the look-ahead where the submittal of a drawing stands. The days of each stage are the option `engg.dsp_sla_days`.
 
