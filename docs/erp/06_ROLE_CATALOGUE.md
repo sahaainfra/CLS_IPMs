@@ -38,6 +38,8 @@
 | BIMCO | BIM Coordinator |
 | LABTECH | Laboratory Technician |
 | CONSULTANT | Client's Consultant, partner portal only |
+| HSEMGR | Health, Safety and Environment Manager |
+| CLIENTHSE | Client's Safety Representative, partner portal only |
 | ESTMGR | Estimation Manager |
 | TDRMGR | Tender Manager |
 | TDREX | Tender Executive |

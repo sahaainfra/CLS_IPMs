@@ -117,6 +117,21 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.qa.p2012 | Quality approvals | OFF | ON | ON | ON | OFF | OFF |
 | ff.qa.p2013 | Quality reports | OFF | ON | ON | ON | OFF | OFF |
 | ff.qa.p2014 | Quality, the whole step checked | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2101 | Safety foundation and options | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2102 | Safety dashboard | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2103 | Safety plan, HIRA and JSA | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2104 | Permits to work and the hard gate | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2105 | Workers, training and toolbox talks | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2106 | PPE | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2107 | Safety inspections and observations | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2108 | Violations and penalties | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2109 | Incidents and near misses | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2110 | Safety portal, contract clauses and client inspections | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2111 | Welfare, drills and safety additions | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2112 | Subcontractor score, rounds, display and pre-check | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2113 | Safety approvals | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2114 | Safety reports | OFF | ON | ON | ON | OFF | OFF |
+| ff.hse.p2115 | Safety, the whole step checked | OFF | ON | ON | ON | OFF | OFF |
 | ff.bill.p2210 | Client billing foundation, settings and options | OFF | ON | ON | ON | OFF | OFF |
 | ff.bill.p2211 | Client billing dashboard | OFF | ON | ON | ON | OFF | OFF |
 | ff.bill.p2212 | Contract billing terms | OFF | ON | ON | ON | OFF | OFF |
