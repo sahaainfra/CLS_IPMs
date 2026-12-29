@@ -188,6 +188,33 @@ function Edition({ data, go, t, close, rateBar }) {
     </form>
   );
 }
+// The books that belong to one project.
+export const ProjectBooks = ({ rows, go, t }) => (
+  <div className="raBooks">
+    {rows.map((b) => (
+      <button
+        key={b.id}
+        className="panel padBox stack"
+        onClick={() => go(schedulePath, "All", b.id, b.project_id)}
+      >
+        <span className="heading">
+          <b>
+            {b.code} · {b.year_label}
+          </b>
+          <Badge book={b} t={t} />
+        </span>
+        <span>{t(b.authorityName)}</span>
+        <span>{t(b.kindName)}</span>
+        <span>
+          {t(b.disciplineName)} · {b.project_id}
+        </span>
+        <small>
+          {b.itemCount} {t("Items")} · {fmtDate(b.effective_from)}
+        </small>
+      </button>
+    ))}
+  </div>
+);
 export function Schedules(props) {
   const { data, t, go, route, scope, rateBar } = props;
   const [q, search] = useState("");
@@ -306,30 +333,7 @@ export function Schedules(props) {
           </section>
         </>
       ) : (
-        <div className="raBooks">
-          {rows.map((b) => (
-            <button
-              key={b.id}
-              className="panel padBox stack"
-              onClick={() => go(schedulePath, "All", b.id, b.project_id)}
-            >
-              <span className="heading">
-                <b>
-                  {b.code} · {b.year_label}
-                </b>
-                <Badge book={b} t={t} />
-              </span>
-              <span>{t(b.authorityName)}</span>
-              <span>{t(b.kindName)}</span>
-              <span>
-                {t(b.disciplineName)} · {b.project_id}
-              </span>
-              <small>
-                {b.itemCount} {t("Items")} · {fmtDate(b.effective_from)}
-              </small>
-            </button>
-          ))}
-        </div>
+        <ProjectBooks {...{ rows, go, t }} />
       )}
       {!selected.length && <p>{t("No matching records")}</p>}
     </>

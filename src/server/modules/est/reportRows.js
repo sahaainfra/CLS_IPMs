@@ -208,7 +208,7 @@ export function analysisRows(g, key, r) {
     {},
     "read",
   );
-  const item = a.sor.find((s) => s.id === a.sorId);
+  const item = a.compared;
   return [
     {
       ...base,

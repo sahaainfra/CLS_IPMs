@@ -99,6 +99,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.site.p1901"},{flag:"ff.site.p1902"},{flag:"ff.site.p1903"},{flag:"ff.site.p1904"},{flag:"ff.site.p1905"},{flag:"ff.site.p1906"},{flag:"ff.site.p1907"},{flag:"ff.site.p1908"},{flag:"ff.site.p1909"},{flag:"ff.site.p1910"},{flag:"ff.site.p1911"},
       ...Array.from({ length: 26 }, (_, i) => ({ flag: "ff.bill.p" + (2210 + i) })),
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},
+      {flag:"ff.mdm.p0650"},
       {flag:"ff.plan.p1301"},{flag:"ff.plan.p1302"},{flag:"ff.plan.p1303"},{flag:"ff.plan.p1304"},{flag:"ff.plan.p1305"},{flag:"ff.bud.p1201"},{flag:"ff.bud.p1202"},{flag:"ff.bud.p1203"},{flag:"ff.bud.p1204"},{flag:"ff.proj.p1004"},{flag:"ff.proj.boq"},{flag:"ff.proj.coordination"},{flag:"ff.ctr.p2101"},{flag:"ff.ctr.p2102"},{flag:"ff.proj.field"},{flag:"ff.proj.p1001"},
       {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},{flag:"ff.plant.p1709"},{flag:"ff.plant.p1710"},
       {flag:"ff.mdm.p0603"}, {flag:"ff.mdm.p0606"},
@@ -169,6 +170,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    59 + // The chapters and headings of the schedules, correction slip 3 with its approvals and alert, and the cost index of the older year
     19 + // WOP-0002 amendment, revision snapshots, budget checks and workflow decisions
     19 + // Two work orders, terms, numbers, gate results and four approval decisions
     75 + // BOQ breakdown, two work RFQs, quotations, choices, numbers, workflow and final alert

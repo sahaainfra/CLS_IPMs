@@ -15,7 +15,14 @@ everySize("Estimates rate pages", async (page, w) => {
     await tabs.getByRole("button", { name: label, exact: true }).click();
   };
   const review = async (name) => {
-    await expect(tabs.locator("button")).toHaveCount(4);
+    // More tools may join; these four stay, each once.
+    for (const label of [
+      "Rate library",
+      "Schedule of rates",
+      "Rate analyses",
+      "Impact",
+    ])
+      await expect(tabs.locator("button").getByText(label, { exact: true })).toHaveCount(1);
     for (const comfortable of [true, false]) {
       await page
         .locator(".frame")

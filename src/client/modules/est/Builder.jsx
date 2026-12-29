@@ -3,6 +3,7 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { sourceOf } from "../../platform/rates/rateSources";
 import { estText } from "./labels";
 import { Actions, Pending, rupees, useWrite, num } from "./common";
+import { comparedWith, SchedulePicker } from "../mdm/SchedulePicker";
 import "./pricing.css";
 const labels = {
   utilities: "Water and electricity",
@@ -199,6 +200,7 @@ export default function Builder({ actor, record, go }) {
       "gstCode",
       "template",
       "sorId",
+      "sorPlace",
       "costIndex",
       "level",
       "cityCode",
@@ -311,8 +313,35 @@ export default function Builder({ actor, record, go }) {
               id: x.id,
               name: [x.edition, x.year, x.code, x.unit].join(" · "),
             })),
+            // An item of the company's schedules is found by its words.
+            ...(d.sorId && !d.sor.some((x) => x.id === d.sorId)
+              ? [
+                  {
+                    id: d.sorId,
+                    name:
+                      d.compared?.id === d.sorId
+                        ? [
+                            d.compared.edition,
+                            d.compared.year,
+                            d.compared.code,
+                            d.compared.unit,
+                          ].join(" · ")
+                        : t("Recalculate to see it"),
+                  },
+                ]
+              : []),
           ])}
-          {field("Cost index %", "costIndex", 1000)}
+          {d.companySchedules && (
+            <SchedulePicker
+              actor={actor}
+              chosen={d.compared?.id === d.sorId ? d.compared : null}
+              place={d.sorPlace}
+              choose={change}
+            />
+          )}
+          {/* The index of a company schedule comes from its place and date. */}
+          {(!d.sorId || d.sor.some((x) => x.id === d.sorId)) &&
+            field("Cost index %", "costIndex", 1000)}
         </div>
       )}
       <div className="priceColumns">
@@ -422,7 +451,7 @@ export default function Builder({ actor, record, go }) {
             {d.gross != null && <b>{t("GST")} · {rupees(d.gross)}</b>}
             {d.difference != null && (
               <span>
-                {t("SOR")} · {rupees(d.indexed)} · {d.difference}%{" "}
+                {t("SOR")} · {comparedWith(d.compared, t)} · {d.difference}%{" "}
                 {Math.abs(d.difference) > 15 && t("Check")}
               </span>
             )}

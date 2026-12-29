@@ -1,24 +1,27 @@
 import { can } from "../../platform/authz/index.js";
+import { workflow } from "../../platform/workflow/service.js";
 import {
   companyPaper,
   filedUnder,
   sendPaper,
 } from "../../platform/workflow/companyPapers.js";
 import {
+  bookPath,
   editionType,
   rateEdit,
   rateView,
 } from "../../../shared/rateSchedules.js";
 import { check, valid } from "../eng/validators.js";
-import { date } from "../hr/validators.js";
 import { atomic, store } from "../updates/store.js";
 import { authorities, disciplines } from "./masters.js";
 import { rateGate } from "./rates.js";
 import { items, readEdition } from "./schedules.js";
+import { readChapters } from "./sorItems.js";
 // The schedules of the whole company, book by book and year by year. A released
 // edition is never changed: a correction is a new edition. One edition of a book
 // is being made, one is in force, the older ones stay as they were.
 const open = ["DRAFT", "SUBMITTED", "RETURNED"];
+export const released = ["APPROVED", "SUPERSEDED"];
 export function rateRight(deps, a, right) {
   check(a?.userId, 401, "Sign in required");
   check(rateGate(deps, a.companyId), 404, "Rate pages unavailable");
@@ -31,9 +34,10 @@ export const listAuthorities = (deps, a) => ({
 export const listDisciplines = (deps, a) => ({
   rows: disciplines(rateRight(deps, a, rateView)),
 });
+// Every edition of the company's books, with the priced items it was published with.
 export const editions = (s, code = null) =>
   s.all(
-    `SELECT b.*,(SELECT count(*) FROM ra_sor_items i WHERE i.book_id=b.id AND i.deleted_at IS NULL) AS itemCount FROM ra_sor_books b
+    `SELECT b.*,(SELECT count(*) FROM ra_sor_items i WHERE i.book_id=b.id AND i.rate_kind<>'NOT_PRICED' AND i.is_deleted_in_edition=0 AND i.correction_id IS NULL AND i.deleted_at IS NULL) AS itemCount FROM ra_sor_books b
      WHERE b.company_id=? AND b.company_wide=1 AND b.deleted_at IS NULL AND (? IS NULL OR b.code=?) ORDER BY b.code,b.effective_from DESC`,
     s.c,
     code,
@@ -41,7 +45,8 @@ export const editions = (s, code = null) =>
   );
 export function saveBook(deps, a, b) {
   const s = rateRight(deps, a, rateEdit),
-    { fields, lines } = readEdition(s, b, 20000),
+    { fields, lines } = readEdition(s, b, { company: true }),
+    chapters = readChapters(b.chapters),
     others = editions(s, fields.code);
   check(
     others.every((x) =>
@@ -72,10 +77,13 @@ export function saveBook(deps, a, b) {
         ...fields,
         project_id,
         company_wide: 1,
+        title: note(b.title),
         base_place: note(b.base_place),
         source_note: note(b.source_note),
         state: "DRAFT",
       });
+    for (const c of chapters)
+      s.save("ra_sor_chapters", { ...c, project_id, book_id: id });
     for (const line of lines)
       s.save("ra_sor_items", { ...line, project_id, book_id: id });
     return { id };
@@ -85,19 +93,34 @@ export function submitBook(deps, a, id, key) {
   const s = rateRight(deps, a, rateEdit),
     book = s.find("ra_sor_books", id);
   check(book?.company_wide, 404, "Schedule unavailable");
-  return sendPaper(
+  return sendForRelease(
     deps,
     a,
-    {
-      type: editionType,
-      id,
-      docNo: book.code + " " + book.year_label,
-      projectId: book.project_id,
-    },
+    book,
+    { docNo: book.code + " " + book.year_label, projectId: book.project_id },
     key,
   );
 }
-export const editionResolver = (deps) =>
+// An edition, a correction slip and a cost index are released by one chain. One
+// that came back is sent again with what stands in it now.
+export function sendForRelease(deps, a, row, { docNo, projectId }, key) {
+  check(
+    ["DRAFT", "RETURNED"].includes(row.state),
+    409,
+    "Only a draft can be sent for release",
+  );
+  if (row.state === "DRAFT")
+    return sendPaper(
+      deps,
+      a,
+      { type: editionType, id: row.id, docNo, projectId },
+      key,
+    );
+  const flow = workflow(deps),
+    { instanceId } = flow.protocol(a, { docType: editionType, docId: row.id });
+  return flow.transition(a, instanceId, "resubmit", {}, key);
+}
+export const editionPaper = (deps) =>
   companyPaper(deps, {
     type: editionType,
     table: "ra_sor_books",
@@ -107,15 +130,16 @@ export const editionResolver = (deps) =>
     submitContext(a, _project, id) {
       const s = store(deps, a),
         book = s.find("ra_sor_books", id),
-        known = editions(s).filter((x) =>
-          ["APPROVED", "SUPERSEDED"].includes(x.state),
-        );
+        known = editions(s).filter((x) => released.includes(x.state));
       return {
         firstOfKind: !["authority_id", "discipline"].every((k) =>
           known.some((x) => x[k] === book[k]),
         ),
       };
     },
+    card: (d) => ({
+      link: bookPath + "?id=" + d.doc_id,
+    }),
     details(d) {
       const s = store(deps, { companyId: d.company_id }),
         book = s.find("ra_sor_books", d.doc_id);
@@ -145,29 +169,3 @@ export const editionResolver = (deps) =>
           );
     },
   });
-// The percentage an authority gives for a place and a date over one edition.
-export function saveCostIndex(deps, a, b, state = "DRAFT") {
-  const s = rateRight(deps, a, rateEdit),
-    book = editions(s, b?.code).find((x) => x.year_label === b.year_label);
-  check(book, 422, "Choose the edition");
-  check(
-    valid(b.place) &&
-      Number.isSafeInteger(b.index_milli) &&
-      b.index_milli > 0 &&
-      b.index_milli <= 1000000 &&
-      date(b.effective_from),
-    422,
-    "Check the place, the index and the date",
-  );
-  return s.save("ra_cost_indexes", {
-    authority_id: book.authority_id,
-    book_code: book.code,
-    year_label: book.year_label,
-    place: b.place.trim(),
-    state_code: b.state_code || null,
-    index_milli: b.index_milli,
-    effective_from: b.effective_from,
-    source_note: b.source_note || null,
-    state,
-  });
-}

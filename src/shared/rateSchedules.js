@@ -2,6 +2,12 @@
 export const rateFlag = "ff.mdm.p0606",
   rateView = "mdm.analyse.view",
   rateEdit = "mdm.analyse.edit",
+  // The library of the schedules: its flag, and who drafts an edition, a slip or an index.
+  libraryFlag = "ff.mdm.p0650",
+  rateDraft = "mdm.rate.edit",
+  libraryPath = "/admin/schedule-of-rates",
+  bookPath = libraryPath + "/book",
+  indexPath = libraryPath + "/cost-index",
   editionType = "SOR_EDITION",
   ownRateType = "OWN_RATE",
   profileType = "OH_PROFIT_PROFILE";
@@ -34,3 +40,25 @@ export const profileKinds = {
   ESCALATION: "Escalation",
   OTHER: "Other",
 };
+// How an item of a schedule is priced.
+export const rateKinds = {
+  RATE: "Rate",
+  NOT_PRICED: "Heading without a rate",
+  AS_PER_ANALYSIS: "As per its analysis",
+};
+export const slipActions = { ADD: "Add", CHANGE: "Change", DELETE: "Delete" };
+// The units of the schedules and of the estimates that mean the same.
+const sameUnits = [
+  ["m³", "m3", "cum", "cu.m", "cu m"],
+  ["m²", "m2", "sqm", "sq.m", "sq m"],
+  ["m", "rm", "rmt", "metre"],
+  ["nos", "no", "each", "nr"],
+  ["t", "mt", "tonne"],
+];
+const unitOf = (u) => {
+  const word = String(u ?? "").trim().toLowerCase();
+  return sameUnits.find((list) => list.includes(word))?.[0] ?? word;
+};
+export const sameUnit = (a, b) => unitOf(a) === unitOf(b);
+// 112000 is 112 %.
+export const indexText = (milli) => milli / 1000 + " %";

@@ -1,4 +1,5 @@
-import { DeskTabs } from "../../platform/workdesk/DeskParts";
+import { bookPath } from "../../../shared/rateSchedules";
+import { useRateTabs } from "./RateTabs";
 import { Plus } from "lucide-react";
 import {
   PageHeader,
@@ -8,7 +9,6 @@ import {
 import Builder from "../est/Builder";
 import { useState, lazy } from "react";
 import {
-  rateTabs,
   recordPath,
   analysisPath,
   impactPath,
@@ -27,6 +27,7 @@ import "../est/est.css";
 import "../est/pages.css";
 import "./rates.css";
 const Library = lazy(() => import("./MasterPage"));
+const SorLibrary = lazy(() => import("./SorLibrary"));
 const steps = ["Draft", "In approval", "Released"];
 function display(r, t) {
   return {
@@ -222,9 +223,7 @@ function Record({ data, t, go, actor, rateTools, rateBar }) {
             {!phone && <> · {r.title}</>}
           </>
         }
-        detail={
-          phone ? <div className="raRecordName">{r.title}</div> : rateBar
-        }
+        detail={phone ? <div className="raRecordName">{r.title}</div> : rateBar}
         t={t}
         back={() => go(analysisPath)}
         icon={<Status row={row} />}
@@ -383,27 +382,12 @@ function Content(props) {
 export default function RatePages(props) {
   const { actor, route, scope, go, hasPath } = props,
     t = rateText(actor.language);
-  const active = route.path === recordPath ? analysisPath : route.path;
-  const tabs = rateTabs.filter(([path]) => hasPath(path));
-  const bar = tabs.length > 1 && (
-    <DeskTabs navigation className="raTabs" label={t("Rate tools")}>
-      {tabs.map(([path, label]) => (
-        <button
-          key={path}
-          type="button"
-          aria-current={path === active ? "page" : undefined}
-          onClick={() => go(path, "All", "", scope)}
-        >
-          {t(label)}
-        </button>
-      ))}
-    </DeskTabs>
-  );
-  const compactTools =
-    usePhone() && [libraryPath, analysisPath, recordPath].includes(route.path);
-  // On a wide screen the tools stand right under the heading band.
-  const rateTools = compactTools ? bar : null,
-    rateBar = compactTools ? null : bar;
+  const { rateTools, rateBar } = useRateTabs({ route, scope, go, hasPath, t });
+  // The library of the company's schedules holds the list of the project books too.
+  if (route.path === schedulePath && !route.id && hasPath(bookPath) && !route.q)
+    return (
+      <SorLibrary {...props} t={t} rateTools={rateTools} rateBar={rateBar} />
+    );
   return route.path === libraryPath ? (
     <Library {...props} rateTools={rateTools} rateBar={rateBar} />
   ) : (

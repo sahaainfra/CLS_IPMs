@@ -1,0 +1,387 @@
+/* Sizes come from src/client/platform/layout.css. Cards are those of the desk. */
+.sorPage.jmsStack,
+.sorSheet.jmsStack {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sorBooks,
+.sorColumns {
+  display: grid;
+  align-items: start;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sorBook .noteBand {
+  margin-bottom: 4px;
+  padding-block: 8px;
+}
+.sorBook > .noteWords:last-child {
+  margin-bottom: 4px;
+}
+.sorYears {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: end;
+  gap: 6px;
+}
+.frame.frame .content :is(.sorYears button, .sorCompare, .sorMore, .sorWhere) {
+  --target-margin: 0;
+  --paint-size: var(--small-control);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  margin: 0;
+  font-size: var(--detail-size);
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+}
+.frame.frame .content .sorCompare[aria-pressed="true"] {
+  background-color: var(--brand-desk-section);
+}
+.frame.frame .sorPage :is(.pageHeader, .sorFoot, .sorForm) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 650;
+}
+.sorFoot {
+  padding: 8px 12px 4px;
+}
+.sorProjects .raBooks {
+  margin: 4px 7px 0;
+}
+.sorPage form[role="search"] {
+  flex: 1;
+  min-width: 0;
+}
+.sorHead {
+  padding-block: 0;
+  overflow: hidden;
+}
+.sorHead .noteBand {
+  flex-wrap: wrap;
+  margin: 0;
+  border: 0;
+  padding-block: 8px;
+}
+.sorHead .noteBand > div:first-child {
+  flex: 1;
+}
+.noteBand > .noteState {
+  display: inline-block;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+}
+.sorBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--section-gap) 10px;
+}
+.sorPage .sorBar form[role="search"] {
+  flex: 1 1 240px;
+  max-width: 32rem;
+}
+.sorChapters ul,
+.sorFound,
+.sorWorking ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sorChapters ul {
+  padding: 6px 7px 0;
+}
+.frame.frame .content .sorChapters li > button {
+  --target-margin: 0;
+  --paint-size: var(--small-control);
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding-inline: 8px;
+  border-inline-color: transparent;
+  border-radius: 8px;
+  box-shadow: none;
+  background-color: transparent;
+  font-size: var(--body-size);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: start;
+  color: var(--ink);
+}
+.sorChapters li:first-child > button > span {
+  grid-column: 1/-1;
+}
+.frame.frame .content .sorChapters li > button[aria-pressed="true"] {
+  background-color: var(--brand-desk-section);
+  color: var(--brand-desk-heading);
+  font-weight: 700;
+}
+.sorListHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 2px 12px 8px;
+  color: var(--brand-desk-heading);
+}
+.sorPage .sorTable :is(th, td) {
+  padding: 7px 12px;
+  vertical-align: middle;
+  font-size: var(--body-size);
+}
+.sorPage .sorTable .num,
+.jmsPage :is(.sorFound, .sorWorking) .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sorTable :is(.sorRate, .sorOld, .sorChange) {
+  overflow-wrap: normal;
+}
+.sorTable .sorRate {
+  font-weight: 650;
+}
+.sorTable .sorChange b {
+  display: block;
+  color: var(--brand-desk-action);
+}
+.sorPage .sorTable tr.sorHeading :is(th, td) {
+  background: var(--brand-desk-record);
+  color: var(--brand-desk-heading);
+  font-weight: 650;
+}
+.sorTable tr[data-gone] .sorWords {
+  color: var(--muted);
+}
+.sorChips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-inline-start: 6px;
+  vertical-align: middle;
+}
+.sorChips:empty {
+  display: none;
+}
+/* A state and a year keep their words whole. */
+.jmsPage :is(.noteState, .sorYears button, .sorWhere) {
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: normal;
+}
+.frame .jmsPage .sorYears button {
+  white-space: nowrap;
+}
+.sorBook .deskRecord {
+  font-size: var(--body-size);
+}
+.frame.frame .sorPage .sorCode,
+.frame.frame dialog .sorCode {
+  --target-margin: 0;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-color: transparent;
+  border-inline: 0;
+  box-shadow: none;
+  background-color: transparent;
+  color: var(--brand-desk-action);
+  font-size: var(--body-size);
+  font-weight: 700;
+  text-align: start;
+  white-space: nowrap;
+}
+.frame.frame .sorPage .sorMore,
+.frame.frame dialog .sorMore {
+  min-width: 0;
+  padding-inline: 8px;
+}
+.sorPages {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 10px;
+  padding: 8px 12px 2px;
+  color: var(--muted);
+}
+.sorFound li {
+  padding: 8px 12px;
+}
+.sorFound li + li {
+  border-top: 1px solid var(--edge);
+}
+.sorFound li > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.frame .sorFound p {
+  margin: 2px 0 6px;
+}
+.sorFound li > small {
+  display: inline-block;
+  margin-inline-start: 8px;
+}
+.sorSheet .sorFound {
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.sorSheet .sorFound li {
+  padding-inline: 2px;
+}
+.sorSearch {
+  display: flex;
+  gap: 8px;
+}
+.sorPage .sorAsk,
+.sorSheet .sorAsk {
+  display: grid;
+  align-items: end;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.sorSheet .noteWho {
+  padding-inline: 0;
+}
+.sorSheet .noteWho strong {
+  font-size: var(--section-size);
+}
+.frame .sorSheet .noteWords {
+  margin: 0;
+}
+.sorSheet > .noteRow {
+  margin-inline: 0;
+}
+.sorWorking {
+  display: grid;
+  gap: 8px;
+}
+.sorWorking li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding-block: 8px;
+}
+.sorWorking li + li {
+  border-top: 1px solid var(--edge);
+}
+.sorWorking li > .num {
+  flex: none;
+}
+.sorMove {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.noteCard .sorActs {
+  padding: 8px 13px 4px;
+}
+.noteCard .sorActs:empty {
+  display: none;
+}
+.frame.frame .content :is(.sorAdd, .sorDrop) {
+  --target-margin: 0;
+  justify-self: start;
+  margin: 0;
+  color: var(--brand-desk-action);
+}
+.sorDrop {
+  justify-self: end;
+}
+.sorPick {
+  display: grid;
+  align-content: end;
+  gap: 4px;
+}
+.sorPick > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+/* On a narrow screen a row is a card: code and rate, the words, the change. */
+@media (max-width: 1023px) {
+  .sorPage .sorTable thead {
+    display: none;
+  }
+  .sorPage .sorTable tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 10px;
+    padding: 7px 12px;
+  }
+  .sorPage .sorTable tr + tr {
+    border-top: 1px solid var(--edge);
+  }
+  .sorPage .sorTable :is(th, td) {
+    display: block;
+    border: 0;
+    padding: 0;
+  }
+  .sorPage .sorTable td::before {
+    content: none;
+  }
+  .sorTable .sorWords {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .sorTable .sorRate {
+    grid-area: 1/2;
+  }
+  .sorPage .sorTable .sorOld {
+    grid-area: 3/1;
+    color: var(--muted);
+    text-align: start;
+  }
+  .sorPage .sorTable .sorOld::before {
+    content: attr(data-label) " ";
+  }
+  .sorTable .sorChange {
+    grid-area: 3/2;
+  }
+  .sorTable .sorChange b {
+    display: inline;
+  }
+  .sorPage .sorTable .sorHeading {
+    grid-template-columns: auto minmax(0, 1fr);
+    background: var(--brand-desk-record);
+  }
+  .sorIndexes .sorFrom {
+    grid-area: 3/1;
+    color: var(--muted);
+  }
+  .sorPage .sorIndexes .sorState {
+    grid-area: 3/2;
+    text-align: end;
+  }
+}
+@media (min-width: 700px) {
+  .sorBooks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .sorColumns {
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+  .sorTable .sorRate,
+  .sorTable .sorOld,
+  .sorTable .sorChange {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1200px) {
+  .sorBooks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
