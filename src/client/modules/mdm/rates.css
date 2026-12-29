@@ -111,7 +111,7 @@
 }
 .frame .raPages .raBooks button {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   align-items: center;
   gap: 2px var(--section-gap);
@@ -255,10 +255,4 @@
 .frame .raPages .priceLine .estLine > b:last-child {
   text-align: end;
   font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 479px) {
-  .frame .raPages .raBooks button {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
