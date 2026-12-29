@@ -209,9 +209,10 @@
   cursor: pointer;
 }
 .frame.frame .content .partnerTable :is(th, td) {
-  padding: 4px 12px;
+  padding: 4px 8px;
   text-align: left;
   vertical-align: middle;
+  line-height: 1.25;
   border-bottom: 1px solid var(--edge);
 }
 .frame.frame .content .partnerTable tr:last-child td {
@@ -223,25 +224,25 @@
   padding: 0;
   border: 0;
   box-shadow: none;
-  display: grid;
-  align-content: center;
-  justify-items: start;
   text-align: start;
-  line-height: 1.2;
   background-color: transparent;
   color: var(--brand-desk-action);
-}
-.partnerTable .noteOpen :is(b, small) {
-  overflow-wrap: normal;
-}
-.partnerTable .noteOpen small {
-  font-weight: 400;
-  color: var(--muted);
+  font-weight: 650;
+  white-space: nowrap;
 }
 /* Words stay whole. The name of the partner takes the lines it needs. */
 .frame.frame .content .partnerTable :is(th, td) {
   overflow-wrap: normal;
   word-break: normal;
+}
+.frame.frame .content .partnerTable :is(th, td):first-child {
+  padding-inline-start: 12px;
+}
+.partnerTable .partnerName {
+  width: 24%;
+}
+.partnerTable .partnerName > b {
+  overflow-wrap: normal;
 }
 .partnerTable .partnerEnd {
   white-space: nowrap;

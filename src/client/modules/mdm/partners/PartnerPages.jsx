@@ -218,6 +218,7 @@ function Register({ actor, route, go, scope }) {
                 <thead>
                   <tr>
                     {[
+                      "Code",
                       "Partner",
                       "PAN ending",
                       "GST states",
@@ -247,11 +248,12 @@ function Register({ actor, route, go, scope }) {
                             open(r.code, r.project);
                           }}
                         >
-                          <b>{r.name}</b>
-                          <small>
-                            {r.code} · {t(r.kind)}
-                          </small>
+                          {r.code}
                         </button>
+                      </td>
+                      <td className="partnerName">
+                        <b>{r.name}</b>
+                        <small>{t(r.kind)}</small>
                       </td>
                       <td className="partnerEnd">{r.pan || "—"}</td>
                       <td>
