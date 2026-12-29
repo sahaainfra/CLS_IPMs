@@ -386,6 +386,10 @@
 .termsChoose > div + div {
   margin-top: 8px;
 }
+.termsChoose > div > small {
+  display: block;
+  padding-bottom: 3px;
+}
 .termsBlanks {
   line-height: 1.6;
 }
@@ -551,7 +555,6 @@
   align-content: start;
   width: 100%;
   max-width: 820px;
-  min-height: 100vh;
   box-sizing: border-box;
   margin: 0 auto;
   padding: 10px 12px 28px;
