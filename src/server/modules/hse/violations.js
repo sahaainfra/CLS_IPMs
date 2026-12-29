@@ -1,0 +1,436 @@
+// What people see at the site: an unsafe act or condition, or good safe work. The
+// party acts on it, another person verifies and closes it. A violation that breaks
+// a rule of the schedule carries a warning or a penalty: against the party, never
+// from the wage of a worker, and only through the approval steps.
+import {
+  observationClose,
+  observationCreate,
+  observationKinds,
+  observationStates,
+  observationView,
+  checkFlag,
+  penaltyFlag,
+  penaltyPropose,
+  penaltyType,
+  penaltyView,
+  severities,
+  slaHours,
+} from "../../../shared/hse.js";
+import { textOf } from "../engg/service.js";
+import { check } from "../eng/validators.js";
+import { pageOf } from "../inv/requisitions.js";
+import { liveNote } from "../ctr/debitSources.js";
+import { penaltyTable } from "../ctr/debitWorking.js";
+import { act, qaPaper, sendForApproval, waitingWith } from "../qa/papers.js";
+import {
+  may,
+  nameOf,
+  offlineFacts,
+  photosOf,
+  sameVersion,
+  wbsOf,
+  wholeOf,
+} from "../site/service.js";
+import { atomic, instant, offset } from "../updates/store.js";
+import { post, tell } from "./events.js";
+import { raiseObservation as raiseForDebit } from "./observations.js";
+import { option } from "./options.js";
+import { ruleOf } from "./permitTypes.js";
+import {
+  firmName,
+  hseRecord,
+  hseScope,
+  indiaDay,
+  linkPhotos,
+  momentOf,
+  money,
+  nearSite,
+  nextNumber,
+  oneOf,
+  onlineOnly,
+  partyOf,
+} from "./service.js";
+import { workersOf } from "./workers.js";
+export const observations = "hse_observations";
+const hour = 3600000;
+// ---------- raised ----------
+// Which time it is that this party breaks this rule, within the days of the option.
+function instanceNo(g, partnerId, code, day) {
+  const { days } = option(g, "warning_stages");
+  return (
+    g.s.one(
+      "SELECT count(*) n FROM hse_observations WHERE company_id=? AND project_id=? AND responsible_id=? AND rule_code=? AND day>? AND day<=? AND deleted_at IS NULL",
+      g.s.c,
+      g.projectId,
+      partnerId,
+      code,
+      offset(day, -days),
+      day,
+    ).n + 1
+  );
+}
+export function raiseObservation(deps, r, key) {
+  const { actor, body: b } = r;
+  // The records of Subcontracts have no kind. They keep their own door until
+  // ERP-121 and ERP-122 take them over.
+  if (!b?.kind) return raiseForDebit(deps, r, key);
+  const g = hseScope(deps, actor, b.projectId, observationCreate, checkFlag),
+    late = offlineFacts(g, b.offline),
+    kind = oneOf(b.kind, observationKinds, "Choose what you saw"),
+    good = kind === "POSITIVE",
+    severity = good ? "LOW" : oneOf(b.severity, severities, "Choose the severity"),
+    seen = momentOf(b.seenAt ?? late.made_at ?? instant(deps), "Check the time"),
+    day = indiaDay(seen),
+    { firm, order } = partyOf(g, b),
+    workers = b.workerIds?.length ? workersOf(g, b.workerIds) : [],
+    persons = wholeOf(b.persons, "Write how many people", { most: 1000 }) ?? (workers.length || null),
+    photos = photosOf(g, b.photoIds),
+    due = new Date(Date.parse(seen) + slaHours[severity] * hour).toISOString(),
+    asked = b.dueAt ? momentOf(b.dueAt, "Check the time") : due,
+    permit = b.permitId ? g.s.find("hse_permits", String(b.permitId)) : null;
+  check(seen <= instant(deps), 422, "Check the time");
+  // The party may get less time than the severity gives, never more.
+  check(asked > seen && asked <= due, 422, "The time to act is not longer than the severity gives");
+  check(!b.permitId || permit?.project_id === g.projectId, 422, "Choose a permit of this project");
+  check(!b.ruleCode || (!good && firm), 422, "A rule is broken by a subcontractor of this project");
+  const rule = b.ruleCode ? ruleOf(g, b.ruleCode) : null;
+  check(!b.ruleCode || rule, 422, "Choose a rule of the schedule");
+  check(persons !== 0, 422, "Write how many people");
+  return atomic(deps.db, () => {
+    const id = g.s.save(observations, {
+      project_id: g.projectId,
+      reference: nextNumber(g, "OBS", key),
+      kind,
+      state: good ? "CLOSED" : "OPEN",
+      day,
+      seen_at: seen,
+      due_at: good ? null : asked,
+      location: textOf(b.location, "Name the place", { needed: true }),
+      finding: textOf(b.finding, "Write what you saw", { needed: true, most: 1000 }),
+      severity,
+      wbs_code: wbsOf(g, b.wbsCode),
+      responsible_type: firm ? "SUBCONTRACTOR" : "OURS",
+      responsible_id: firm?.partner_id ?? null,
+      subcontractor_id: firm?.id ?? null,
+      work_order_id: order?.id ?? null,
+      permit_id: permit?.id ?? null,
+      rule_code: rule?.code ?? null,
+      instance_no: rule ? instanceNo(g, firm.partner_id, rule.code, day) : null,
+      persons_count: persons,
+      worker_ids_json: JSON.stringify(workers.map((w) => w.id)),
+      geo_distance_m: nearSite(g, b.place, option(g, "geo_check_m")),
+      ...(good && { closed_at: instant(deps), closed_by: actor.userId }),
+      ...late,
+    });
+    linkPhotos(g, observations, id, photos);
+    const row = g.s.find(observations, id);
+    tell(g, "observation.raised", row, { id });
+    return observationPage(g, row);
+  });
+}
+const mine = (deps, { actor, params }, right, flag = checkFlag) => {
+  const x = hseRecord(deps, actor, observations, params?.id, right, flag);
+  check(x.row.kind, 404, "Record not found");
+  return x;
+};
+const page = (g, id) => observationPage(g, g.s.find(observations, id));
+// ---------- acted on, and closed by another person ----------
+export function actionDone(deps, r) {
+  const { row, ...g } = mine(deps, r, observationCreate),
+    b = r.body ?? {},
+    late = offlineFacts(g, b.offline),
+    photos = photosOf(g, b.photoIds);
+  sameVersion(row, b, () => page(g, row.id));
+  check(row.state === "OPEN", 409, "The action is done already");
+  check(photos.length, 422, "Add a photo of the work");
+  return atomic(deps.db, () => {
+    g.s.save(
+      observations,
+      {
+        state: "ACTION_DONE",
+        action_words: textOf(b.words, "Write what was done", { needed: true, most: 1000 }),
+        action_at: late.made_at ?? instant(deps),
+        action_by: g.actor.userId,
+        action_photo_ids_json: JSON.stringify(photos),
+      },
+      row,
+    );
+    linkPhotos(g, observations, row.id, photos);
+    return page(g, row.id);
+  });
+}
+// Closed, or open again with the reason when the action is not enough.
+export function closeObservation(deps, r) {
+  const { row, ...g } = mine(deps, r, observationClose),
+    b = r.body ?? {};
+  onlineOnly(b);
+  sameVersion(row, b, () => page(g, row.id));
+  check(row.state === "ACTION_DONE", 409, "The action is not done yet");
+  check(row.action_by !== g.actor.userId, 403, "Another person verifies the action");
+  check(["CLOSE", "REOPEN"].includes(b.result ?? "CLOSE"), 422, "Choose the result");
+  return atomic(deps.db, () => {
+    if (b.result === "REOPEN")
+      g.s.save(
+        observations,
+        { state: "OPEN", verify_note: textOf(b.remark, "Give a reason", { needed: true, most: 500 }) },
+        row,
+      );
+    else {
+      g.s.save(observations, { state: "CLOSED", closed_at: instant(deps), closed_by: g.actor.userId }, row);
+      tell(g, "observation.closed", row);
+    }
+    return page(g, row.id);
+  });
+}
+// ---------- the penalty ----------
+// The amount as the server works it out: the rule, which time it is, and how many
+// people, days or items. A table in the work order goes before the schedule.
+export function penaltyWorking(g, row, count = null) {
+  const rule = ruleOf(g, row.rule_code);
+  if (!rule) return null;
+  const stages = option(g, "warning_stages").on,
+    no = row.instance_no ?? 1,
+    // Without warning stages the first time costs what the second time costs.
+    stage = no >= 3 ? "third" : no === 2 || (rule.warns && !stages) ? "second" : "first",
+    order = row.work_order_id && g.s.find("ctr_work_orders", row.work_order_id),
+    own = order
+      ? penaltyTable(order).find((p) =>
+          [rule.code, rule.words].some((x) => x.toLowerCase() === p.name.trim().toLowerCase()),
+        )
+      : null,
+    warning = rule.warns && stage === "first",
+    unitPaise = warning ? 0 : (own?.amountPaise ?? rule[stage + "_paise"]),
+    times = rule.unit === "DEFAULT" ? 1 : (count ?? (rule.unit === "WORKER" ? row.persons_count : null) ?? 1);
+  return {
+    rule: rule.code,
+    words: rule.words,
+    revision: rule.revision,
+    instance: no,
+    unit: rule.unit,
+    unitPaise,
+    count: times,
+    amountPaise: unitPaise * times,
+    warning,
+    from: own ? "WORK_ORDER" : "SCHEDULE",
+    demoRate: !own && !!rule.demo_rate,
+    // The third time the worker takes the induction again.
+    reinduct: stages && no >= 3,
+  };
+}
+export function proposePenalty(deps, r, key) {
+  const { row, ...g } = mine(deps, r, penaltyPropose, penaltyFlag),
+    b = r.body ?? {};
+  onlineOnly(b);
+  check(option(g, "penalties"), 409, "Penalties are off for this project");
+  check(row.rule_code && row.responsible_id, 422, "Only a rule that a subcontractor broke has a penalty");
+  check(!["PROPOSED", "APPROVED"].includes(row.penalty_state), 409, "This penalty is proposed already");
+  // Sent again from My approvals: the count and the amount stay as they were.
+  const before = row.penalty_state === "SENT_BACK" ? JSON.parse(row.penalty_working_json) : {},
+    working = penaltyWorking(g, row, wholeOf(b.count, "Check the number", { most: 1000 }) || before.count || null);
+  check(working, 422, "Choose a rule of the schedule");
+  check(!working.warning, 422, "The first time is a written warning and has no amount");
+  const amount = money(b.amountPaise) ?? (before.rule && row.proposed_paise) ?? working.amountPaise,
+    reason = textOf(b.reason ?? before.reason, "Give a reason", { needed: amount < working.amountPaise, most: 500 });
+  check(amount > 0 && amount <= working.amountPaise, 422, "The penalty is not higher than the schedule gives");
+  return atomic(deps.db, () => {
+    g.s.save(
+      observations,
+      {
+        penalty_state: "PROPOSED",
+        proposed_paise: amount,
+        penalty_working_json: JSON.stringify({ ...working, reason, by: g.actor.userId }),
+        penalty_sent_back: null,
+      },
+      row,
+    );
+    sendForApproval(g, { type: penaltyType, id: row.id, number: row.reference, amount }, key);
+    return page(g, row.id);
+  });
+}
+export function decidePenalty(deps, r, key) {
+  const { row, ...g } = mine(deps, r, penaltyView, penaltyFlag);
+  onlineOnly(r.body);
+  return atomic(deps.db, () => {
+    act(g, penaltyType, row.id, { action: r.body?.action, comment: r.body?.comment }, key);
+    return page(g, row.id);
+  });
+}
+// The penalty is agreed: Subcontracts makes its draft debit note from the record,
+// once, and Accounts gets a memo that names the note.
+export function recover(g, id, amount, words) {
+  const row = g.s.find(observations, id);
+  g.s.save(
+    observations,
+    {
+      penalty_state: "APPROVED",
+      penalty_paise: amount,
+      penalty_reason: words,
+      recovery_status: "PENDING",
+    },
+    row,
+  );
+  tell(g, "penalty.approved", row, { id });
+  const note = liveNote(g.s, "SAFETY", id);
+  if (note) g.s.save(observations, { debit_note_id: note.id }, g.s.find(observations, id));
+  post(g, "penalty_recovery", {
+    type: "HSE_OBSERVATION",
+    id,
+    number: row.reference,
+    amountPaise: amount,
+    wbsCode: row.wbs_code,
+    party: row.responsible_id,
+    debitNote: note?.id ?? null,
+    memo: true,
+  });
+  return note;
+}
+export const penaltyResolver = (deps) => ({
+  ...qaPaper(deps, {
+    type: penaltyType,
+    table: observations,
+    stateKey: "penalty_state",
+    scope: (d, actor, projectId) => hseScope(d, actor, projectId, penaltyView, penaltyFlag),
+    right: penaltyView,
+    flag: penaltyFlag,
+    waiting: "PROPOSED",
+    link: (x) => `/hse/penalties?id=${x.doc_id}&project=${x.project_id}`,
+    approved(g, row) {
+      const w = JSON.parse(row.penalty_working_json);
+      recover(g, row.id, row.proposed_paise, `${w.rule} · ${w.words}`);
+    },
+    returned: (g, row, words) =>
+      g.s.save(observations, { penalty_state: "SENT_BACK", penalty_sent_back: words }, row),
+    send: proposePenalty,
+  }),
+  resubmitAmount: (actor, d) =>
+    deps.db.prepare("SELECT proposed_paise n FROM hse_observations WHERE id=?").get(d.doc_id).n,
+});
+// ---------- reading ----------
+export function observationRow(g, row) {
+  const now = Date.parse(instant(g.deps)),
+    past = row.state === "OPEN" ? now - Date.parse(row.due_at) : -1,
+    days = past > 0 ? Math.floor(past / (24 * hour)) : 0;
+  return {
+    id: row.id,
+    version: row.version,
+    projectId: row.project_id,
+    reference: row.reference,
+    kind: row.kind,
+    finding: row.finding,
+    location: row.location,
+    severity: row.severity,
+    party: firmName(g, row.subcontractor_id),
+    ours: row.responsible_type === "OURS",
+    seenAt: row.seen_at,
+    dueAt: row.due_at,
+    state: row.state,
+    stateWord: observationStates[row.state],
+    late: past > 0,
+    lateDays: days,
+    // Overdue: the Safety Engineer. A day later: the Construction Manager too.
+    escalated: days >= 1,
+    ruleCode: row.rule_code,
+    instanceNo: row.instance_no,
+  };
+}
+export function observationPage(g, row) {
+  const money = may(g, penaltyView);
+  return {
+    ...observationRow(g, row),
+    wbsCode: row.wbs_code,
+    permitId: row.permit_id,
+    persons: row.persons_count,
+    raisedBy: nameOf(g.s, row.created_by),
+    verifyNote: row.verify_note,
+    actionWords: row.action_words,
+    actionAt: row.action_at,
+    actionBy: nameOf(g.s, row.action_by),
+    actionPhotoIds: JSON.parse(row.action_photo_ids_json),
+    closedAt: row.closed_at,
+    closedBy: nameOf(g.s, row.closed_by),
+    offline: !!row.entered_offline,
+    ...(money && {
+      penalty: {
+        state: row.penalty_state ?? "NONE",
+        // What the schedule gives now, until it is proposed.
+        working: row.penalty_state ? JSON.parse(row.penalty_working_json) : penaltyWorking(g, row),
+        proposedPaise: row.proposed_paise,
+        approvedPaise: row.penalty_state === "APPROVED" ? row.penalty_paise : null,
+        waitingWith: waitingWith(g, penaltyType, row.id),
+        sentBack: row.penalty_sent_back,
+        debitNote: row.debit_note_id
+          ? (g.s.find("ctr_debit_notes", row.debit_note_id)?.reference ?? null)
+          : null,
+      },
+    }),
+  };
+}
+export const getObservation = (deps, r) => {
+  const { row, ...g } = mine(deps, r, observationView);
+  return observationPage(g, row);
+};
+export function listObservations(deps, { actor, query: q }) {
+  const g = hseScope(deps, actor, q?.projectId, observationView, checkFlag),
+    // The older clients of this list say limit and offset.
+    { size, skip } = q.limit === undefined ? pageOf(q) : { size: +q.limit, skip: +(q.offset ?? 0) },
+    state = q.state || null;
+  check(!state || Object.hasOwn(observationStates, state), 422, "Choose a state");
+  check([size, skip].every(Number.isSafeInteger) && size > 0 && size <= 200 && skip >= 0, 422, "Check the page");
+  const rows = g.s.all(
+    `SELECT *,count(*) OVER() total FROM hse_observations WHERE company_id=? AND project_id=? AND deleted_at IS NULL AND (? IS NULL OR state=?)
+     ORDER BY day DESC,reference DESC LIMIT ? OFFSET ?`,
+    g.s.c,
+    g.projectId,
+    state,
+    state,
+    size,
+    skip,
+  );
+  return {
+    rows: rows.map((x) =>
+      x.kind
+        ? observationRow(g, x)
+        : { id: x.id, projectId: x.project_id, reference: x.reference, finding: x.finding, location: x.location, severity: x.severity, day: x.day, older: true },
+    ),
+    total: rows[0]?.total ?? 0,
+    size,
+  };
+}
+// Penalties of a month: what each party was warned of, and what was approved. The
+// recovery itself is read from the debit notes of Subcontracts.
+export function penaltiesOf(g, month) {
+  const rows = g.s.all(
+    `SELECT o.*,n.reference note,n.state note_state FROM hse_observations o LEFT JOIN ctr_debit_notes n ON n.id=o.debit_note_id
+     WHERE o.company_id=? AND o.project_id=? AND o.rule_code IS NOT NULL AND substr(o.day,1,7)=? AND o.deleted_at IS NULL ORDER BY o.day,o.reference`,
+    g.s.c,
+    g.projectId,
+    month,
+  );
+  return {
+    rows: rows.map((r) => ({
+      ...observationRow(g, r),
+      penaltyState: r.penalty_state ?? "NONE",
+      proposedPaise: r.proposed_paise,
+      approvedPaise: r.penalty_state === "APPROVED" ? r.penalty_paise : 0,
+      debitNote: r.note,
+      debitNoteState: r.note_state,
+    })),
+    approvedPaise: rows.reduce((n, r) => n + (r.penalty_state === "APPROVED" ? r.penalty_paise : 0), 0),
+  };
+}
+export function listPenalties(deps, { actor, query: q }) {
+  const g = hseScope(deps, actor, q?.projectId, penaltyView, penaltyFlag),
+    month = String(q.month ?? g.day.slice(0, 7));
+  check(/^\d{4}-(0[1-9]|1[0-2])$/.test(month), 422, "Check the month");
+  return { on: option(g, "penalties"), month, ...penaltiesOf(g, month) };
+}
+export const routes = [
+  ["get", "/hse/observations", observationView, listObservations],
+  ["post", "/hse/observations", observationCreate, raiseObservation, 201],
+  ["get", "/hse/observations/:id", observationView, getObservation],
+  ["post", "/hse/observations/:id/action", observationCreate, actionDone],
+  ["post", "/hse/observations/:id/close", observationClose, closeObservation],
+  ["post", "/hse/observations/:id/penalty", penaltyPropose, proposePenalty, 201],
+  ["post", "/hse/observations/:id/penalty/decide", penaltyView, decidePenalty],
+  ["get", "/hse/penalties", penaltyView, listPenalties],
+];

@@ -1,0 +1,109 @@
+import {
+  checkCreate,
+  checklistType,
+  checkView,
+  clientInspectionRecord,
+  clientInspectionReply,
+  clientPenaltyType,
+  contractView,
+  extensionType,
+  incidentCreate,
+  incidentInvestigate,
+  incidentType,
+  incidentView,
+  observationClose,
+  observationCreate,
+  observationView,
+  penaltyType,
+  permitCreate,
+  permitIssue,
+  permitType,
+  permitView,
+  workerEdit,
+  workerView,
+} from "../../../shared/hse.js";
+import { can } from "../../platform/authz/index.js";
+import { mountRoutes } from "../core/mountRoutes.js";
+import { mountEnergy } from "../rmc/powerRoutes.js";
+import { checklistResolver } from "./checks.js";
+import { clientPenaltyResolver } from "./client.js";
+import { incidentResolver, incidents } from "./incidents.js";
+import { extensionResolver, permitResolver, permits } from "./permits.js";
+import { riskResolvers } from "./risk.js";
+import { hseRoutes } from "./routes.js";
+import { photoRule } from "./service.js";
+import { penaltyResolver } from "./violations.js";
+import { talks } from "./workers.js";
+import "./events.js";
+import "./today.js";
+// The papers of Safety in the approval engine, and the photos of its records.
+export function withHse(deps) {
+  const out = { ...deps };
+  // A paper that is sent again goes through its own door and back to the engine.
+  out.workflowResolvers = {
+    ...deps.workflowResolvers,
+    ...riskResolvers(out),
+    [permitType]: permitResolver(out),
+    [extensionType]: extensionResolver(out),
+    [penaltyType]: penaltyResolver(out),
+    [clientPenaltyType]: clientPenaltyResolver(out),
+    [incidentType]: incidentResolver(out),
+    [checklistType]: checklistResolver(out),
+  };
+  const older = deps.fileResolvers?.hse_observations,
+    photos = photoRule(out, "hse_observations", observationView, [observationCreate, observationClose]);
+  out.fileResolvers = {
+    ...deps.fileResolvers,
+    [permits]: photoRule(out, permits, permitView, [permitCreate, permitIssue]),
+    [incidents]: photoRule(out, incidents, incidentView, [incidentCreate, incidentInvestigate]),
+    [talks]: photoRule(out, talks, workerView, [workerEdit]),
+    hse_inspections: photoRule(out, "hse_inspections", checkView, [checkCreate]),
+    hse_drills: photoRule(out, "hse_drills", checkView, [checkCreate]),
+    hse_client_findings: photoRule(out, "hse_client_findings", contractView, [clientInspectionRecord, clientInspectionReply]),
+    // The readers of a debit note see the photos of its record too (Subcontracts).
+    hse_observations(actor, id) {
+      const row = deps.db.prepare("SELECT kind FROM hse_observations WHERE id=?").get(id);
+      return row?.kind && can(actor, observationView) ? photos(actor, id) : (older?.(actor, id) ?? null);
+    },
+  };
+  return out;
+}
+export const hse = {
+  code: "hse",
+  routePrefix: "/hse",
+  tables: [
+    "esg_readings",
+    "observations",
+    "options",
+    "permit_types",
+    "plans",
+    "hira",
+    "jsa",
+    "workers",
+    "inductions",
+    "medical_records",
+    "worker_certs",
+    "toolbox_talks",
+    "incidents",
+    "incident_actions",
+    "permits",
+    "permit_workers",
+    "permit_extensions",
+    "gate_log",
+    "scaffolds",
+    "equipment",
+    "inspections",
+    "penalty_rules",
+    "client_inspections",
+    "client_findings",
+    "contract_clauses",
+    "client_penalties",
+    "checklist_changes",
+    "drills",
+  ].map((t) => "hse_" + t),
+  mount(api, deps) {
+    // The energy readings of the plants are older than this module.
+    mountEnergy(api, deps, true);
+    mountRoutes(api, deps, hseRoutes);
+  },
+};

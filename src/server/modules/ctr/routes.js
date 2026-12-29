@@ -11,7 +11,6 @@ import * as bills from "./subBills.js";
 import {reviewedSheet,checkSheet,testSheet} from "./jmsReview.js";
 import {pool,exportAbstract} from "./jmsPool.js";
 import {listNcrs,writeNcr,listBackcharges} from "../qa/ncrs.js";
-import {listObservations,raiseObservation,safetyRight} from "../hse/observations.js";
 import {debitView,debitMake} from "../../../shared/debitNotes.js";
 import * as sdn from "./debitNotes.js";
 import * as lab from "./labour.js";
@@ -133,8 +132,6 @@ export const ctrRoutes = [
  ["post","/ctr/debit-notes/:id/submit",debitMake,sdn.submit],
  ["get","/ctr/debit-notes/:id/print",debitView,notePrint],
  ["get","/qa/ncrs/backcharges","ui.quality.view",listBackcharges],
- ["get","/hse/observations",safetyRight,listObservations],
- ["post","/hse/observations",safetyRight,raiseObservation,201],
  ["get","/ctr/work-orders/:id/material-account",matView,smr.live],
  ["get","/ctr/work-orders/:id/material-issues",matView,(d,r)=>({rows:issueRows(materialScope(d,r.actor,r.params.id),r.query)})],
  ["post","/ctr/work-orders/:id/ask-return",matView,askReturn],

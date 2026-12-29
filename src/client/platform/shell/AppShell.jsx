@@ -13,6 +13,7 @@ import {enggPages} from "../../modules/engg";
 import {siteModulePages} from "../../modules/site";
 import {bimPages} from "../../modules/bim";
 import {qaModulePages} from "../../modules/qa";
+import {hseModulePages} from "../../modules/hse";
 import {pageBuilt} from "../../../shared/enggPages";
 import {bdPages} from "../../modules/bd";
 import {billPages} from "../../modules/bill";
@@ -226,6 +227,7 @@ const modulePages=[
   ...siteModulePages,
   ...bimPages,
   ...qaModulePages,
+  ...hseModulePages,
   ...bdPages,
   ...billPages,
   ...shutPages,

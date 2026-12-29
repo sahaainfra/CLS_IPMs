@@ -550,11 +550,13 @@ const events = {
   "site.post.labour_cost": "OTHER",
   // Our own repair of an NCR, after its closure.
   "qa.post.ncr_rework_cost": "OTHER",
+  // What an incident cost us, after its closure.
+  "hse.post.incident_cost": "OTHER",
 };
 for (const [name, stage] of Object.entries(events)) {
   eventTypes.define(name, {
     module: name.split(".")[0],
-    money: ["fin.payment.posted", "site.post.labour_cost", "qa.post.ncr_rework_cost"].includes(name),
+    money: ["fin.payment.posted", "site.post.labour_cost", "qa.post.ncr_rework_cost", "hse.post.incident_cost"].includes(name),
   });
   on(name, (p, actor, deps) => commitment(p, actor, deps, stage, name));
 }

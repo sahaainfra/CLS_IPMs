@@ -96,7 +96,7 @@ export function OptionField({ option: o, value, set, t, label }) {
   if (o.unit === "PICKS")
     return (
       <fieldset className="optPicks">
-        <legend>{t(label ?? "Days")}</legend>
+        <legend>{t(label ?? o.pick ?? "Days")}</legend>
         {o.from.map((x) => (
           <label key={x}>
             <input
@@ -110,7 +110,7 @@ export function OptionField({ option: o, value, set, t, label }) {
                 )
               }
             />
-            {x}
+            {o.names ? `${x} · ${t(o.names[x])}` : x}
           </label>
         ))}
       </fieldset>

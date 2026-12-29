@@ -4,7 +4,6 @@ import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { today } from "../updates/store.js";
 import { ctrScope } from "../ctr/service.js";
-import { pageBounds } from "../ctr/jmsPool.js";
 import { liveNote } from "../ctr/debitSources.js";
 import { role } from "../ctr/financeLedger.js";
 import { debitFlag as flag } from "../../../shared/debitNotes.js";
@@ -12,29 +11,8 @@ export const safetyRight = "ui.safety.view",
   safetyMakers = ["HSEE", "SE"];
 const table = "hse_observations",
   severities = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
-// Safety records that name who is responsible, with their penalty.
-export function listObservations(d, r) {
-  const { s, projectId } = ctrScope(
-      d,
-      r.actor,
-      r.query.projectId,
-      safetyRight,
-      flag,
-    ),
-    { limit, offset } = pageBounds(r.query);
-  return {
-    limit,
-    offset,
-    rows: s.all(
-      `SELECT h.*,c.name responsible FROM hse_observations h LEFT JOIN mdm_catalog c ON c.id=h.responsible_id
-       WHERE h.company_id=? AND h.project_id=? AND h.deleted_at IS NULL ORDER BY h.day DESC,h.reference LIMIT ? OFFSET ?`,
-      s.c,
-      projectId,
-      limit,
-      offset,
-    ),
-  };
-}
+// The older door of Subcontracts: a safety record with its own number and a penalty
+// that the engineer names. It stays for its records; violations.js has the new one.
 export function raiseObservation(d, r, key) {
   const a = r.actor,
     b = r.body || {},

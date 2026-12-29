@@ -3,6 +3,7 @@ import {followsSubmittals} from "../engg/options.js";
 import {sitePageBuilt} from "../../../shared/sitePages.js";
 import {billPageBuilt} from "../../../shared/billPages.js";
 import {qaPageBuilt} from "../../../shared/qaPages.js";
+import {hsePageBuilt} from "../../../shared/hsePages.js";
 import {modelsPath} from "../../../shared/bimPaths.js";
 import {bimProjects} from "../bim/options.js";
 import {groupNotes} from "../../../shared/procurement.js";
@@ -77,6 +78,7 @@ export function workspace(deps, actor, projectId) {
         sitePageBuilt(p.path) &&
         billPageBuilt(p.path) &&
         qaPageBuilt(p.path) &&
+        hsePageBuilt(p.path) &&
         (p.path !== modelsPath || !enabled(p.flag) || bimProjects(deps,actor).some((code) => scope.some((x) => x.code === code) && can(actor, p.permission, {projectId: code}))) &&
         (p.path!=="/admin/backups" || allowed("admin.super.view") || enabled("ff.ops.project_backup")) &&
         (p.path!=="/rmc/power-staff" || (enabled("ff.hse.p1905") && enabled("ff.rmc.p2004"))) &&
@@ -177,6 +179,8 @@ export function navigationService(deps) {
               ? "bill-more"
               : page.title === "More quality pages"
                 ? "qa-more"
+              : page.title === "More safety pages"
+                ? "hse-more"
               : page.title === "Accounts"
                 ? "accounts"
                 : page.groupId;

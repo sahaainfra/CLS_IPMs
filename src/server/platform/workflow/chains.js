@@ -151,6 +151,16 @@ export const chains = {
   QA_INSPECTION_REQUEST: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer"}],
   QA_POUR_CARD: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer check"}, {"code": "PM", "role": "PM", "label": "Pouring permission of the Project Manager"}],
   QA_NCR_CLOSURE: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "pmClosure", "equals": true}, "reason": "Not Major or Critical, or the option is switched off"}],
+  // Safety, provisional until ERP-127. The rows of wf_definitions decide.
+  HSE_PLAN: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
+  HSE_HIRA: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "extreme", "equals": true}, "reason": "The risk that stays is not extreme"}],
+  HSE_JSA: [{"code": "HSEE", "role": "HSEE", "label": "Safety Engineer"}, {"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager", "when": {"field": "highRisk", "equals": true}, "reason": "No permit of high risk"}],
+  HSE_PERMIT: [{"code": "HSEE", "role": "HSEE", "label": "Safety Engineer issues"}, {"code": "CM", "role": "CM", "label": "Construction Manager authorises", "when": {"field": "highRisk", "equals": true}, "reason": "Not a permit of high risk"}],
+  HSE_PERMIT_EXTENSION: [{"code": "HSEE", "role": "HSEE", "label": "Safety Engineer issues"}, {"code": "CM", "role": "CM", "label": "Construction Manager authorises", "when": {"field": "highRisk", "equals": true}, "reason": "Not a permit of high risk"}],
+  HSE_PENALTY: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amount", "min": 10000000}, "reason": "Below ₹1 lakh"}],
+  HSE_CLIENT_PENALTY: [{"code": "PM", "role": "PM", "label": "Project Manager"}],
+  HSE_INCIDENT_CLOSURE: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "serious", "equals": true}, "reason": "No lost-time injury or fatality"}],
+  HSE_CHECKLIST_CHANGE: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}],
   SITE_QUANTITIES: [{"code": "QS", "role": "QS", "label": "Quantity Surveyor check", "when": {"field": "makerRole", "except": "QS"}, "reason": "maker is the Quantity Surveyor"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   // Client billing, provisional until Step 24. The rows of wf_definitions decide.
   BILL_CERTIFICATION: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}],

@@ -8,12 +8,14 @@ import { entries } from "../bud/ledger.js";
 const total = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
 // g: the budget scope of one project. committed is all that is ordered, with what
 // is received of it; the balance is what may still be ordered.
-export function qualityBudget(g) {
+export const qualityBudget = (g) => headBudget(g, qualityCode, qualityHeads);
+// Safety has its budget in the same way, with its own cost code and heads.
+export function headBudget(g, code, names) {
   const budget = current(g),
     lines = budget
-      ? effective(g, budget).filter((l) => l.cost_code === qualityCode)
+      ? effective(g, budget).filter((l) => l.cost_code === code)
       : [],
-    costs = entries(g).filter((r) => r.cost_code === qualityCode),
+    costs = entries(g).filter((r) => r.cost_code === code),
     figures = (own, rows) => {
       const amount = total(own, "amount_paise"),
         actual = total(rows.filter((r) => r.kind === "ACTUAL"), "open"),
@@ -36,7 +38,7 @@ export function qualityBudget(g) {
               : "Within budget",
       };
     },
-    heads = Object.entries(qualityHeads).map(([head, name]) => ({
+    heads = Object.entries(names).map(([head, name]) => ({
       head,
       name,
       ...figures(
