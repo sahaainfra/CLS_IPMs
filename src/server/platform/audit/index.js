@@ -136,8 +136,10 @@ export function audit(db) {
       };
     db.exec("SAVEPOINT audit_write");
     try {
+      // Address and device exist only for a call that came over the web.
+      const place = from?.ip || from?.device ? [from.ip, from.device] : [];
       db.prepare(
-        "INSERT INTO core_audit(id,company_id,entity,record_id,before_json,after_json,created_at,created_by,channel,ip,device) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        `INSERT INTO core_audit(id,company_id,entity,record_id,before_json,after_json,created_at,created_by,channel${place.length ? ",ip,device" : ""}) VALUES(?,?,?,?,?,?,?,?,?${place.length ? ",?,?" : ""})`,
       ).run(
         row.id,
         row.company_id,
@@ -148,8 +150,7 @@ export function audit(db) {
         row.created_at,
         row.created_by,
         from?.channel ?? null,
-        from?.ip ?? null,
-        from?.device ?? null,
+        ...place.map((x) => x ?? null),
       );
       append(db, row, action);
       db.exec("RELEASE audit_write");

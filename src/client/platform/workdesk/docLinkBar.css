@@ -1,32 +1,19 @@
 /* The money line of a paper, under the heading of its page. */
 .frame.frame .content .docBar {
-  --target-margin: 0;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
   gap: 8px;
-  width: 100%;
-  height: auto;
-  min-height: 34px;
   margin: 0 0 var(--section-gap);
-  padding: 6px 10px;
+  padding: 2px 4px 2px 10px;
   border: 1px solid var(--edge);
   border-radius: var(--card-corner);
   background: var(--surface);
   color: var(--ink);
   font-size: var(--body-size);
-  font-weight: 400;
-  text-align: start;
-  white-space: normal;
 }
 /* Pages that are a grid keep their own distance. */
 .frame.frame .content :is([class*="Page"], [class*="Stack"]) > .docBar {
   margin-bottom: 0;
-}
-@media (pointer: coarse), (max-width: 767px) {
-  .frame.frame .content .docBar {
-    min-height: 44px;
-  }
 }
 .docBar > svg {
   flex: none;
@@ -40,9 +27,38 @@
 .docBar b {
   font-weight: 650;
 }
-.docBar[data-posted="POSTED"] :is(b, svg:first-child) {
+.docBar[data-posted="POSTED"] > svg,
+.docBar[data-posted="POSTED"] > span > b {
   color: var(--good);
 }
-.docBar[data-posted="FAILED"] > :is(span, svg:first-child) {
+.docBar[data-posted="FAILED"] > :is(span, svg) {
   color: var(--error);
+}
+.frame.frame .content .docBar > button {
+  --target-margin: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding-inline: 8px;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--brand-desk-action);
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* The arrow alone on a phone; its words stay for a screen reader. */
+@media (max-width: 767px) {
+  .frame.frame .content .docBar {
+    padding-block: 0;
+  }
+  .frame.frame .content .docBar > button {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .docBar > button > span {
+    display: none;
+  }
 }

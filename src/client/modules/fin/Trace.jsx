@@ -227,29 +227,19 @@ function Paper({ p, root, t, words, open, hasPath }) {
       p.waitingWith?.length > 0 && p.waitingWith.slice(0, 2).join(", "),
       p.approvedBy && words("Approved: {name}", { name: p.approvedBy.name }),
       p.note && t("Received before the order"),
-    ].filter(Boolean),
-    body = (
-      <>
-        <span>
-          <b>{p.no || t(p.label)}</b>
-          <small>{facts.join(" · ")}</small>
-        </span>
-        {hasPath(p.page) && <ChevronRight size={15} aria-hidden="true" />}
-      </>
-    );
-  return hasPath(p.page) ? (
-    <button
-      type="button"
-      className="tracePaper"
-      data-paper={p.no}
-      data-own={own || undefined}
-      onClick={() => open(p)}
-    >
-      {body}
-    </button>
-  ) : (
+    ].filter(Boolean);
+  const no = p.no || t(p.label);
+  return (
     <div className="tracePaper" data-paper={p.no} data-own={own || undefined}>
-      {body}
+      {hasPath(p.page) ? (
+        <button type="button" onClick={() => open(p)}>
+          {no}
+          <ChevronRight size={15} aria-hidden="true" />
+        </button>
+      ) : (
+        <b>{no}</b>
+      )}
+      <small>{facts.join(" · ")}</small>
     </div>
   );
 }
@@ -296,7 +286,8 @@ function Books({ journals, t, words, drill }) {
                 <th scope="row">
                   <button
                     type="button"
-                    className="accLink traceAccount"
+                    className="traceAccount"
+                    aria-label={l.account + " " + t(l.accountName)}
                     aria-haspopup="dialog"
                     onClick={() =>
                       drill({
@@ -308,8 +299,9 @@ function Books({ journals, t, words, drill }) {
                       })
                     }
                   >
-                    {l.account} {t(l.accountName)}
+                    {l.account}
                   </button>
+                  <span className="traceAccountName">{t(l.accountName)}</span>
                   {placeWords(l) && <small>{placeWords(l)}</small>}
                 </th>
                 {["debitPaise", "creditPaise"].map((k, n) => (

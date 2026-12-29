@@ -190,7 +190,7 @@ function InTheBooks({ row, t, actor, go }) {
   return (
     <section className="panel padBox">
       <h2>{t("In the books")}</h2>
-      <div className="drillTiles">
+      <div className="stats drillTiles">
         {[
           ["Total debit", say(d.debitPaise, cash)],
           ["Total credit", say(d.creditPaise, cash)],
@@ -204,7 +204,7 @@ function InTheBooks({ row, t, actor, go }) {
             onClick={() => show(true)}
           >
             <span>{t(label)}</span>
-            <b>{value}</b>
+            <strong>{value}</strong>
           </button>
         ))}
       </div>

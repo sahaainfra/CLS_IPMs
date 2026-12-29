@@ -88,7 +88,7 @@ everySize(
     await expect(bar).toContainText(line.posted.journals[0].number);
     await expect(bar).toContainText(cash(line.open[0].openPaise));
     await review("receipt", !phone);
-    await bar.click();
+    await bar.getByRole("button").click();
     await expect(page.locator("h1")).toHaveText("Where this money went");
     await expect(root.locator(".traceWho")).toContainText(
       "GRN-0002 · Goods receipt · Sai Krishna Aggregates · Lakeview",
@@ -98,7 +98,7 @@ everySize(
     await step("ORDER").getByRole("button").click();
     await expect(page.locator("h1")).toContainText("PO-0398");
     await expect(bar).toContainText("Not in the books");
-    await bar.click();
+    await bar.getByRole("button").click();
     const po = await read("trace/PROC_ORDER/" + ids.order);
     await expect(root.locator(".traceWho")).toContainText("PO-0398");
     await expect(root.locator("[data-step]")).toHaveCount(po.steps.length);
@@ -139,7 +139,7 @@ everySize(
     await open("/shut/moves?id=" + ids.loss, "SHM-0009");
     await expect(bar).toContainText("Not posted: failed · No rule");
     await review("failed", !phone);
-    await bar.click();
+    await bar.getByRole("button").click();
     await expect(root.locator(".traceState")).toContainText("No rule");
     await review(null);
     await as("lakshmi.v");

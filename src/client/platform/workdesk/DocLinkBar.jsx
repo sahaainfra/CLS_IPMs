@@ -50,13 +50,9 @@ export default function DocLinkBar({ type, id, actor, go, scope = "" }) {
         (o.due ? ", " + t("due {day}", { day: fullDate(o.due) }) : ""),
     ),
   ].filter(Boolean);
+  const where = t("Where this money went");
   return (
-    <button
-      type="button"
-      className="docBar"
-      data-posted={posted.state}
-      onClick={() => go(traceTo(data.type, data.id), "All", "", scope)}
-    >
+    <div className="docBar" data-posted={posted.state}>
       <Icon size={16} aria-hidden="true" />
       <span>
         <b>{t(postedStates[posted.state])}</b>
@@ -64,7 +60,14 @@ export default function DocLinkBar({ type, id, actor, go, scope = "" }) {
           <span key={i}> · {words}</span>
         ))}
       </span>
-      <ChevronRight size={16} aria-hidden="true" />
-    </button>
+      <button
+        type="button"
+        aria-label={where}
+        onClick={() => go(traceTo(data.type, data.id), "All", "", scope)}
+      >
+        <span>{where}</span>
+        <ChevronRight size={16} aria-hidden="true" />
+      </button>
+    </div>
   );
 }

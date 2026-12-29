@@ -53,38 +53,40 @@
 .traceStep .accState {
   max-width: 100%;
 }
-.frame.frame .content .tracePaper {
-  --target-margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  width: 100%;
-  height: auto;
-  min-height: 32px;
-  margin: 0;
-  padding: 4px 6px;
-  border: 0;
+.tracePaper {
+  padding: 2px 6px;
   border-radius: 8px;
-  background: none;
-  color: var(--ink);
-  font-size: var(--body-size);
-  text-align: start;
-  white-space: normal;
 }
-.frame.frame .content button.tracePaper:hover,
-.frame.frame .content .tracePaper[data-own] {
+.tracePaper[data-own] {
   background: var(--brand-desk-record);
 }
-.tracePaper > span {
-  flex: 1;
-}
-.tracePaper b {
+.tracePaper > b {
+  display: block;
   font-weight: 650;
 }
-.tracePaper > svg {
-  flex: none;
+.tracePaper > small {
+  display: block;
+}
+/* The number of a paper and the code of an account are links in the text. */
+.frame.frame .content :is(.tracePaper > button, .traceAccount) {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding-inline: 0;
+  border-inline: 0;
+  background-color: transparent;
+  box-shadow: none;
   color: var(--brand-desk-action);
+  font-size: var(--body-size);
+  font-weight: 650;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame.frame .content :is(.tracePaper > button, .traceAccount) {
+    border-color: transparent;
+  }
 }
 .frame.frame .content .traceMore {
   --target-margin: 0;
@@ -114,14 +116,8 @@
 .traceBooks td {
   white-space: nowrap;
 }
-.frame.frame .content .traceAccount {
-  height: auto;
-  margin: 0;
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  text-align: start;
-  white-space: normal;
+.traceAccountName {
+  margin-inline-start: 6px;
 }
 @media (max-width: 899px) {
   .accTable.traceBooks tr:not([data-first]) {
@@ -130,9 +126,6 @@
   }
   .accTable.traceBooks td > span {
     text-align: end;
-  }
-  .frame.frame .content .traceAccount {
-    min-height: 44px;
   }
 }
 /* On a phone the steps stand under each other, one card with lines between. */
@@ -150,49 +143,35 @@
   .traceSteps > li + li {
     border-top: 1px solid var(--edge);
   }
-  .frame.frame .content .tracePaper {
-    min-height: 44px;
+  .tracePaper:not([data-own]) {
     padding-inline: 0;
-  }
-  .frame.frame .content .tracePaper[data-own] {
-    padding-inline: 6px;
   }
 }
 /* ---------- the lines behind a figure ---------- */
 .drillSums,
-.drillTiles {
+.frame.frame .content .drillTiles {
   display: grid;
+  grid-auto-flow: row;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
   gap: 8px;
   margin: 0;
 }
-.drillSums > div,
-.frame.frame .content .drillTiles > button {
-  --target-margin: 0;
+.drillSums > div {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   justify-content: center;
   gap: 2px;
-  height: auto;
   min-height: 52px;
-  margin: 0;
   padding: 6px 10px;
   border: 1px solid var(--edge);
   border-radius: var(--card-corner);
   background: var(--surface);
-  color: var(--ink);
-  text-align: start;
-  white-space: normal;
 }
-.drillSums dt,
-.drillTiles span {
+.drillSums dt {
   color: var(--muted);
   font-size: var(--detail-size);
-  font-weight: 400;
 }
-.drillSums dd,
-.drillTiles b {
+.drillSums dd {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
