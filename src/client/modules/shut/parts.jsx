@@ -4,6 +4,7 @@ import { count, measure, shutReports } from "../../../shared/shuttering";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
+import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { paperFile, saveBlob } from "../../platform/print/paperFiles";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { todayIST } from "../../../shared/today";
@@ -39,11 +40,19 @@ export function Page({
   data = null,
   error = null,
   children,
+  phoneAction = false,
   ...header
 }) {
+  const phone = usePhone(),
+    // On a phone the first action stands at the bottom, so the title has its room.
+    bar = phone && !phoneAction && !!header.primary;
   return (
     <div className="enggPage shutPage">
-      <PageHeader {...{ title, t, back, parent, glyph }} {...header} />
+      <PageHeader
+        {...{ title, t, back, parent, glyph }}
+        {...header}
+        phoneAction={phoneAction || bar}
+      />
       {data ? (
         children
       ) : error ? (
@@ -51,6 +60,7 @@ export function Page({
       ) : (
         <p role="status">{t("Loading")}</p>
       )}
+      {bar && data && <PhoneActionBar t={t}>{header.primary}</PhoneActionBar>}
     </div>
   );
 }

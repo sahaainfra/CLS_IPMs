@@ -153,6 +153,8 @@ everySize(
     await page.goto("/#/shut/moves?project=LVR-A&q=new");
     await expect(page.locator("h1")).toHaveText(say("te", "New movement"));
     await review("new-te");
+    // The next width starts in English again.
+    await page.unroute("**/api/v1/auth/me");
   },
   240000,
 );

@@ -216,7 +216,7 @@ function Stock({ actor, route, go, scope, t, tab }) {
                             </State>,
                             pieces(r.milli, r.unitLabel, t),
                             r.squareMilli ? square(r.squareMilli) : "—",
-                            fullDate(r.since),
+                            <span key="d" className="shutDay">{fullDate(r.since)}</span>,
                             r.days,
                           ],
                         };

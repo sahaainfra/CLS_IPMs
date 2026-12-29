@@ -171,7 +171,7 @@ function Register({ actor, route, go, scope, t }) {
                 },
                 cells: [
                   r.reference,
-                  fullDate(r.day),
+                  <span key="d" className="shutDay">{fullDate(r.day)}</span>,
                   t(r.kindLabel),
                   r.what,
                   r.from ?? "—",
