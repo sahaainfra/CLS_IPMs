@@ -535,7 +535,7 @@ export const hseOptions = [
     label: "Safety rounds with QR",
     help: "The Safety Engineer scans a QR code at each floor, zone, crane base and yard, with a short check and a photo. A missed point goes on the list of due work.",
     parts: [inUse, { key: "perShift", label: "Rounds in a shift", unit: "COUNT", least: 1, most: 12 }],
-    words: whenOn("perShift", (n, t) => n + " " + t("in a shift")),
+    words: whenOn("perShift", (n, t) => t("In a shift") + " " + n),
     standard: { on: true, perShift: 2 },
     page: rounds,
   },
