@@ -166,5 +166,6 @@ export function store(deps, a) {
     finish,
     c,
     me,
+    deps,
   };
 }

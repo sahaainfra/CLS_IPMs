@@ -67,7 +67,9 @@ export function seedRegistrations(db, config) {
     const sai = code === "SSE",
       state = lake ? "Telangana" : "Andhra Pradesh",
       city = old?.city || JSON.parse(partner.details).city,
-      pan = old?.pan || "DEMOF002" + i + "Z",
+      gstin = old?.gstin || JSON.parse(partner.details).gstin,
+      // The PAN of a firm stands inside its GSTIN.
+      pan = old?.pan || gstin.slice(2, 12),
       name = partner.name;
     const trades = old
         ? JSON.parse(old.trades)
@@ -83,7 +85,7 @@ export function seedRegistrations(db, config) {
       state,
       pin: lake ? "500072" : "518001",
       siteAddress: lake ? "Lakeview" : "NH-44",
-      msmeNo: "UDYAM-DEMO-00" + i,
+      msmeNo: (lake ? "UDYAM-TS-00-" : "UDYAM-AP-00-") + String(i + 1).padStart(7, "0"),
       msmeCategory: old?.msme_category || "MICRO",
       owner: {
         name: sai ? "K Saibabu" : "P Kumar",
@@ -111,7 +113,7 @@ export function seedRegistrations(db, config) {
       gst: [
         {
           state,
-          gstin: old?.gstin || JSON.parse(partner.details).gstin,
+          gstin,
           from: "2019-04-01",
         },
       ],

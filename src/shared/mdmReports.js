@@ -58,4 +58,18 @@ export const mdmReports = [
     "partners/register",
     "partners",
   ],
+  [
+    "partner-statutory",
+    "Suppliers",
+    "Tax numbers and bank accounts of partners",
+    "reports/partner-statutory",
+    "partners",
+  ],
+  [
+    "partner-changes",
+    "Suppliers",
+    "Changes of tax numbers and bank accounts",
+    "reports/partner-changes",
+    "partners",
+  ],
 ].map(([key, group, title, path, page]) => ({ key, group, title, path, page }));

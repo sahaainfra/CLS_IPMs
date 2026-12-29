@@ -8,6 +8,7 @@ import { files } from "../core/files/service.js";
 import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { registrationPartner, registrationDecision } from "../mdm/catalog.js";
+import { takeRegistration } from "../mdm/partnerMaster.js";
 import { atomic, store, today, instant } from "../updates/store.js";
 import { subRegType, subcontractorView } from "../../../shared/subcontracts.js";
 import {
@@ -17,6 +18,13 @@ import {
   registerPath,
 } from "../../../shared/registration.js";
 import { ctrScope, nextNumber } from "./service.js";
+import {
+  fromMaster,
+  hideNumber,
+  keepNumber,
+  panFault,
+  waitsOnMaster,
+} from "./partnerForm.js";
 import { settingOf } from "./values.js";
 import { tdsOf } from "./taxLines.js";
 import {
@@ -30,8 +38,10 @@ import {
   normalize,
   openRequest,
   persist,
+  readForm,
   requests,
   rulesOf,
+  writeForm,
 } from "./registrationFields.js";
 import {
   eligibility,
@@ -109,7 +119,7 @@ function linkProof(g, id, f) {
 }
 export function publish(g, r, q, day) {
   const { s } = g,
-    f = JSON.parse(q.proposal),
+    f = readForm(s, q.proposal),
     meta = JSON.parse(r.categories);
   const validTo =
     q.kind === "CHANGE"
@@ -156,6 +166,12 @@ export function publish(g, r, q, day) {
       },
       old.find((x) => x.kind === d.key),
     );
+  takeRegistration(g.deps, g.actor, {
+    partnerId: r.partner_id,
+    reference: r.reference,
+    day,
+    form: f,
+  });
 }
 const result = (s, id) => {
   const r = s.find(firms, id),
@@ -178,7 +194,14 @@ export function start(deps, actor, b, key) {
         registrationFlag,
       ),
       { s, projectId: p } = g;
-    const f = normalize(g, b.fields ?? b),
+    // What the partner master knows is not typed again.
+    const known = b.partner ? fromMaster(s, b.partner) : {},
+      given = Object.fromEntries(
+        Object.entries(keepNumber(b.fields ?? b, known)).filter(
+          ([, v]) => v != null && v !== "" && !(Array.isArray(v) && !v.length),
+        ),
+      ),
+      f = normalize(g, { ...known, ...given }, undefined, b.partner),
       reference = nextNumber(g, "SCR", key);
     if (b.partner)
       check(
@@ -207,7 +230,7 @@ export function start(deps, actor, b, key) {
         project_id: p,
         subcontractor_id: id,
         kind: "INITIAL",
-        proposal: JSON.stringify(f),
+        proposal: writeForm(s, f),
       },
       null,
       id,
@@ -222,8 +245,8 @@ const simpleKeys =
   );
 const short = (s, q) => {
   if (q.kind !== "CHANGE" || !q.prior_id) return false;
-  const before = JSON.parse(s.find(requests, q.prior_id).proposal),
-    after = JSON.parse(q.proposal);
+  const before = readForm(s, s.find(requests, q.prior_id).proposal),
+    after = readForm(s, q.proposal);
   for (const fields of [before, after])
     for (const k of Object.keys(fields.documents || {}))
       if (/^completion\d+$/.test(k)) delete fields.documents[k];
@@ -257,11 +280,21 @@ export function edit(deps, actor, id, b, change = false) {
     check(!reason || valid(reason));
     if (kind === "BLACKLIST")
       check(valid(reason), 422, "Give a blacklist reason");
-    const prior = change ? application(s, r) : JSON.parse(q.proposal);
+    const prior = change ? application(s, r) : readForm(s, q.proposal);
     const f =
       kind === "BLACKLIST"
         ? prior
-        : normalize(g, { ...prior, ...(b.fields ?? b) }, id);
+        : normalize(
+            g,
+            { ...prior, ...keepNumber(b.fields ?? b, prior) },
+            id,
+          );
+    check(
+      !change || kind === "BLACKLIST" || !waitsOnMaster(s, r.partner_id),
+      422,
+      "A change of this partner waits on the partner master: " +
+        waitsOnMaster(s, r.partner_id),
+    );
     if (change && kind === "CHANGE")
       check(!equal(f, prior), 422, "Enter the change");
     const key = persist(
@@ -272,7 +305,7 @@ export function edit(deps, actor, id, b, change = false) {
         subcontractor_id: id,
         kind,
         reason,
-        proposal: JSON.stringify(f),
+        proposal: writeForm(s, f),
         prior_id: meta.requestId || null,
       },
       q,
@@ -300,12 +333,17 @@ export function edit(deps, actor, id, b, change = false) {
   });
 }
 function verify(g, q) {
-  const f = JSON.parse(q.proposal),
-    { s, projectId: p } = g;
+  const { s, projectId: p } = g,
+    f = readForm(s, q.proposal);
   if (q.kind !== "BLACKLIST") {
     const conflicts = duplicate(s, f, q.subcontractor_id);
     check(!conflicts, 422, conflicts);
-    const gaps = missing(f, rulesOf(s, p)).flat();
+    const gaps = missing(f, rulesOf(s, p)).flat(),
+      firm = s.find(firms, q.subcontractor_id),
+      now = q.kind === "INITIAL" ? {} : application(s, firm);
+    // Numbers that stood before the partner master came stay as they are.
+    if (now.pan !== f.pan || !equal(now.gst, f.gst))
+      check(!panFault(f), 422, panFault(f));
     if (q.kind === "RENEWAL")
       for (const d of documents(s, p, f, today(g.deps)))
         if (d.required && d.status === "Expired")
@@ -393,7 +431,7 @@ export const registrationResolver = (deps) => ({
       r = s.find(firms, q.subcontractor_id),
       p = q.project_id,
       g = { s, actor, deps, projectId: p };
-    const f = JSON.parse(q.proposal),
+    const f = readForm(s, q.proposal),
       state = d.status,
       approved = state === "APPROVED",
       initial = q.kind === "INITIAL",
@@ -481,7 +519,7 @@ export function detail(deps, a, id, project) {
       action: "read",
       after: { event: "Viewed registration numbers", projectId: p },
     });
-  const show = (v) => (full ? v : masked(v));
+  const show = (v) => (full ? hideNumber(a, p, v) : masked(v));
   const history = s.all(
     "SELECT * FROM ctr_subcontractor_requests WHERE company_id=? AND subcontractor_id=? AND deleted_at IS NULL ORDER BY created_at DESC",
     s.c,
@@ -491,7 +529,7 @@ export function detail(deps, a, id, project) {
     openRequest(s, id) ||
     history.find((q) => q.id === meta.requestId) ||
     history[0];
-  const fields = current ? JSON.parse(current.proposal) : f;
+  const fields = current ? readForm(s, current.proposal) : f;
   const request = current && { docType: subRegType, docId: current.id };
   const protocol =
     current &&
@@ -559,9 +597,9 @@ export function detail(deps, a, id, project) {
       at: q.updated_at,
       by: s.find("iam_users", q.created_by)?.name,
       before: q.prior_id
-        ? show(JSON.parse(s.find(requests, q.prior_id).proposal))
+        ? show(readForm(s, s.find(requests, q.prior_id).proposal))
         : null,
-      after: show(JSON.parse(q.proposal)),
+      after: show(readForm(s, q.proposal)),
     })),
   };
 }

@@ -84,6 +84,8 @@ export function revisionInfo(deps, a, row) {
   const s = store(deps, a);
   if (
     !isEnabled(deps.db, "ff.core.revisions", deps.config.mode, s.c) ||
+    // Purchase opens the partners, but not the revisions of the masters.
+    !enabled(deps, a) ||
     !can(a, "core.revision.view", { projectId: row.project_id })
   )
     return {};

@@ -316,7 +316,7 @@ export function takeRegistration(
     row = s.find("mdm_catalog", partnerId);
   if (!row) return;
   const { code } = row,
-    old = statutoryOf(row),
+    old = statutoryOf(partnerRows(s, code)[0] ?? row),
     papers = Object.fromEntries(
       [
         ["panCard", "panCard"],
@@ -335,11 +335,15 @@ export function takeRegistration(
     pan: form.pan || "",
     gstins: (form.gst ?? [])
       .filter((r) => formats.gstin.test(r.gstin ?? ""))
-      .map(
-        (r) =>
-          has(old.gstins, r.gstin) ??
-          gstRow(r.gstin, { tradeName: form.tradeName ?? "", checkedOn: day }),
-      ),
+      .map((r) => {
+        // The approval of the form checked the certificate.
+        const now = has(old.gstins, r.gstin);
+        return gstRow(r.gstin, {
+          ...now,
+          tradeName: now?.tradeName || form.tradeName || "",
+          checkedOn: now?.checkedOn || day,
+        });
+      }),
     companyNo: form.cin || old.companyNo,
     msme:
       form.msmeNo || form.msmeCategory
