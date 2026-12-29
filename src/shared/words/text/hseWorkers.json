@@ -6,7 +6,7 @@
   "Add the document": {"en": "Add the document", "te": "డాక్యుమెంట్ జత చేయండి", "hi": "दस्तावेज़ लगाएं", "state": "new"},
   "Add the photo of the certificate": {"en": "Add the photo of the certificate", "te": "సర్టిఫికెట్ ఫోటో జత చేయండి", "hi": "सर्टिफ़िकेट की फ़ोटो लगाएं", "state": "new"},
   "Add worker": {"en": "Add worker", "te": "వర్కర్‌ని చేర్చండి", "hi": "वर्कर जोड़ें", "state": "new"},
-  "Allowed": {"en": "Allowed", "te": "లోపలికి వెళ్లవచ్చు", "hi": "अंदर जा सकते हैं", "state": "new"},
+  "Allowed|gate": {"en": "Allowed", "te": "లోపలికి వెళ్లవచ్చు", "hi": "अंदर जा सकते हैं", "state": "new"},
   "Another video": {"en": "Another video", "te": "వేరే వీడియో", "hi": "दूसरा वीडियो", "state": "new"},
   "Answer every question": {"en": "Answer every question", "te": "అన్ని ప్రశ్నలకి జవాబు ఇవ్వండి", "hi": "हर सवाल का जवाब दें", "state": "new"},
   "Answer of this phone, from the list of": {"en": "Answer of this phone, from the list of", "te": "ఈ ఫోన్ ఇచ్చిన జవాబు, లిస్ట్ సమయం", "hi": "इस फ़ोन का जवाब, लिस्ट का समय", "state": "new"},
