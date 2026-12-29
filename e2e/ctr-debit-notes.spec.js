@@ -101,8 +101,10 @@ everySize(
       await expect(rows.nth(1)).toContainText("On SRA-0001");
     }
     await review("list", false);
-    await tab("Waiting with me 1");
-    await expect(rows).toHaveCount(1);
+    // On a phone the note that was entered at 360 px waits here as well.
+    const mine = w === 390 ? 2 : 1;
+    await tab("Waiting with me " + mine);
+    await expect(rows).toHaveCount(mine);
     await tab("On bill 1");
     await expect(rows).toContainText("SDN-0002");
     await tab("All");
