@@ -175,6 +175,7 @@ everySize(
     );
     await card("SDN-0003").getByRole("button", { name: "Decide" }).click();
     await expect(page.locator("h1")).toHaveText("Debit notes");
+    await root.getByRole("button", { name: "Approvals", exact: true }).click();
     await expect(root.locator(".subProtocol")).toContainText("Kiran J");
     await review("debit-note-protocol");
     await root
