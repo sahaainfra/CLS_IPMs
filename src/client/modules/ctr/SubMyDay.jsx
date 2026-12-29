@@ -16,7 +16,6 @@ import { fullDate } from "../../../shared/longDate";
 import { debitPath } from "../../../shared/debitNotes";
 import { subDayPath } from "../../../shared/subApprovals";
 import { subHomePath } from "../../../shared/subcontracts";
-import { pendingFiles } from "../../platform/device/syncQueue";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
@@ -24,6 +23,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { Projects } from "./closingParts";
 import { Word } from "./labourParts";
 import "./subLabour.css";
+import { PhoneDrafts, usePhoneDrafts } from "./PhoneDrafts";
 import "./measurements.css";
 import "./debitNotes.css";
 import "./closing.css";
@@ -40,24 +40,6 @@ const icons = {
   retention: Wallet,
   guarantees: Landmark,
 };
-// Measurements that were written without signal wait on this phone.
-function useDrafts(actor) {
-  const [rows, set] = useState([]);
-  useEffect(() => {
-    let active = true;
-    const read = () =>
-      pendingFiles(actor)
-        .then((all) => active && set(all.filter((x) => x.jms)))
-        .catch(() => {});
-    read();
-    window.addEventListener("cls-file-queue", read);
-    return () => {
-      active = false;
-      window.removeEventListener("cls-file-queue", read);
-    };
-  }, [actor]);
-  return rows;
-}
 const draftName = ({ jms }, t) =>
   jms.body.location ||
   jms.body.lines?.[0]?.description ||
@@ -68,7 +50,7 @@ export default function SubMyDay({ actor, go, scope, hasPath }) {
   const t = (key, values = {}) => word(actor.language, key, values),
     phone = usePhone(),
     [version, refresh] = useState(0),
-    drafts = useDrafts(actor),
+    drafts = usePhoneDrafts(actor).filter((d) => !d.blocked),
     { data, error } = useServerData(
       true,
       "ctr/my-day",
@@ -136,6 +118,12 @@ export default function SubMyDay({ actor, go, scope, hasPath }) {
               </p>
             </section>
           )}
+          <PhoneDrafts
+            {...{ actor, t }}
+            stopped
+            dates={fullDate}
+            refresh={() => refresh((n) => n + 1)}
+          />
           {!filled.length && (
             <section className="noteCard">
               <p className="noteEmpty" role="status">

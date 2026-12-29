@@ -4,6 +4,8 @@ import {budgetWalk} from "./budget-walk.mjs";
 import {financeWalk} from "./finance-walk.mjs";
 import {procurementWalk} from "./procurement-walk.mjs";
 import {storesWalk} from "./stores-walk.mjs";
+import {subcontractsWalk} from "./subcontracts-walk.mjs";
+import {seedMaterial} from "../seeds/demo/subMaterial.js";
 import {projectWalk} from "./project-walk.mjs";
 import {estimateWalk} from "./estimate-walk.mjs";
 import { flags, isEnabled } from "../src/server/modules/core/flags.js";
@@ -30,8 +32,9 @@ import { smokeEstimate, photoFacts } from "../seeds/demo/smoke.js";
 const mailbox = new Map();
 function testApp(deps) {
   deps.deliver = (m) => {
-    mailbox.set(m.to.slice(-4), m.code);
+    if (m.to) mailbox.set(m.to.slice(-4), m.code);
     mailbox.set("latest", m.code);
+    if (m.link) mailbox.set("link", m.link);
   };
   const app = express();
   app.post(
@@ -81,8 +84,11 @@ async function signIn(base, user, password) {
         .join("; ");
     if (response.headers.get("content-type")?.match(/application\/(pdf|vnd\.openxml)/))
       return Buffer.from(await response.arrayBuffer());
-    return (await response.json()).data;
+    const answer = await response.json();
+    return answer.data ?? answer.error;
   }
+  // Without a person: the pages that need no sign-in.
+  if (!user) return api;
   const grant = await api("iam/auth/login", { user, password });
   if (grant.next === "otp")
     await api("iam/auth/otp/verify", {
@@ -915,18 +921,24 @@ async function run(scenario) {
     if (scenario === finance) config.skipFinance=true;
     seedDemo(db, config);
     if (!config.baselineOnly) assert.equal(seedDemo(db, config), 0);
+    if (scenario === subcontracts) {
+      const past = { db, config, clock: () => storyClock.now };
+      storyClock.now = Date.parse("2026-12-18T06:30:00Z");
+      assert.ok(seedMaterial(past) > 0);
+      assert.equal(seedMaterial(past), 0);
+    }
     for (const flag of flags.filter(
       (f) =>
         f.startsWith("ff.core.") ||
         f.startsWith("ff.iam.") ||
-        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est.") || f.startsWith("ff.proj.") || f.startsWith("ff.bud.") || f.startsWith("ff.plan.") || f.startsWith("ff.fin.") || f.startsWith("ff.proc.") || f.startsWith("ff.inv."),
+        f.startsWith("ff.hr.") || f.startsWith("ff.mdm.") || f.startsWith("ff.plant.") || f.startsWith("ff.rmc.") || f.startsWith("ff.hse.") || f.startsWith("ff.est.") || f.startsWith("ff.proj.") || f.startsWith("ff.bud.") || f.startsWith("ff.plan.") || f.startsWith("ff.fin.") || f.startsWith("ff.proc.") || f.startsWith("ff.inv.") || f.startsWith("ff.ctr."),
     )) {
       for (const mode of ["development", "test"]) {
         assert.ok(isEnabled(db, flag, mode), flag);
         assert.ok(isEnabled(db, flag, mode, "CLS"), flag);
       }
     }
-    server = testApp(withDemoRevisions({ db, config,...([projects,planningStart,planningReview,procurement,stores].includes(scenario)?{clock:()=>storyClock.now}:{} ) })).listen(0, "127.0.0.1");
+    server = testApp(withDemoRevisions({ db, config,...([projects,planningStart,planningReview,procurement,stores,subcontracts].includes(scenario)?{clock:()=>storyClock.now}:{} ) })).listen(0, "127.0.0.1");
     await once(server, "listening");
     await scenario(
       "http://127.0.0.1:" + server.address().port + "/api/v1/",
@@ -952,12 +964,14 @@ async function projects(base,config){await projectWalk(user=>signIn(base,user,co
 // The day of the demo story. The walk of Stores moves it to the month end.
 const storyClock = { now: Date.parse("2026-12-18T06:00:00Z") };
 async function stores(base,config,mail,db){await storesWalk(user=>signIn(base,user,config.password),db,config,storyClock)}
-const kept = process.argv.includes("--stores"), bought = process.argv.includes("--procurement"), only = kept || bought || process.argv.includes("--finance");
+async function subcontracts(base,config,mail,db){await subcontractsWalk(user=>signIn(base,user,config.password),db,config,storyClock,mail)}
+const kept = process.argv.includes("--stores"), bought = process.argv.includes("--procurement"), hired = process.argv.includes("--subcontracts"), only = kept || bought || hired || process.argv.includes("--finance");
 // Frame recovery changes the passwords used in the other scenarios.
 try {
   if (bought || process.argv.length === 2) await run(procurement);
   if (kept || process.argv.length === 2) await run(stores);
-  if ((only && !bought && !kept) || process.argv.length === 2) await run(finance);
+  if (hired || process.argv.length === 2) await run(subcontracts);
+  if ((only && !bought && !kept && !hired) || process.argv.length === 2) await run(finance);
   if (!only && !process.argv.includes("--budget")) {await run(planningStart);await run(planningReview)}
   if (!only && !process.argv.includes("--planning")) await run(budget);
   if (!only && !process.argv.includes("--budget") && !process.argv.includes("--planning")) {

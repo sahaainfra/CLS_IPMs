@@ -49,7 +49,7 @@ export function syncItem(item, send) {
       return { queued: false, result };
     } catch (error) {
       if (error.status && error.status < 500 && error.status !== 401) {
-        await enqueue({ ...item, blocked: true });
+        await enqueue({ ...item, blocked: true, words: error.message });
         throw error;
       }
       return { queued: true };
