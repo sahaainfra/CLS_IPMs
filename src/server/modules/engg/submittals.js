@@ -470,9 +470,13 @@ function step(g, b, key) {
     );
     if (passes(code)) closeAnswered(g, last.stage, on);
     comment(g, last, comments, on);
-    // The letter may have told the revision already: read it again.
-    if (stage === "CLIENT_APPROVED")
-      setClientResponse(g, s.find(revisions, revision.id), { code, on, note });
+    if (stage === "CLIENT_APPROVED") {
+      // The letter may have told the revision already: read it again. A drawing
+      // that went to the site before its submittal was followed stays as it is.
+      const told = s.find(revisions, revision.id);
+      if (told.state === "DRAFT" || (told.state === "SUBMITTED" && !passes(code)))
+        setClientResponse(g, told, { code, on, note });
+    }
     if (!passes(code)) {
       check(comments.length || note, 422, "Give the comments");
       now("FROM_DESIGNER", on, null);
@@ -572,8 +576,9 @@ export function markIssued(g, revision) {
   const d = submittalOf(g, revision.id);
   if (d?.stage !== "CLIENT_APPROVED" || !revision.issued_at) return;
   const all = stagesOf(g, d.id),
-    on = today({ clock: () => Date.parse(revision.issued_at) });
-  g.s.save(stages, { left_on: on }, all.at(-1));
+    on = today({ clock: () => Date.parse(revision.issued_at) }),
+    last = all.at(-1);
+  g.s.save(stages, { left_on: on > last.entered_on ? on : last.entered_on }, last);
   g.s.save(stages, {
     project_id: g.projectId,
     submittal_id: d.id,

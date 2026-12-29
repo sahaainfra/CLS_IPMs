@@ -36,7 +36,7 @@ import {
 } from "./submittals.js";
 const daysBetween = (from, to) => (Date.parse(to) - Date.parse(from)) / 86400000;
 // ---------- the rows ----------
-const from = `engg_design_submittals d
+const joins = `
   LEFT JOIN engg_drawings w ON w.id=d.drawing_id
   LEFT JOIN engg_drawing_revisions r ON r.id=d.revision_id
   LEFT JOIN engg_deliverables l ON l.id=d.deliverable_id
@@ -44,6 +44,7 @@ const from = `engg_design_submittals d
   LEFT JOIN mdm_catalog designer ON designer.id=d.designer_id
   LEFT JOIN mdm_catalog proof ON proof.id=d.proof_id
   LEFT JOIN iam_users u ON u.id=r.released_by`,
+  from = "engg_design_submittals d" + joins,
   columns = `d.*,w.drawing_no,w.title,r.revision,r.released_at,u.name AS released_name,l.code AS planned_no,l.title AS planned_title,l.planned_ifr,l.planned_ifa,l.planned_ifc,
   designer.name AS designer,proof.name AS proof,CASE WHEN q.state IN ('DRAFT','SUBMITTED','WITH_DESIGNER') THEN q.reference END AS held_by,
   (SELECT x.party FROM engg_dsp_stages x WHERE x.submittal_id=d.id AND x.stage='WITH_CLIENT' AND x.deleted_at IS NULL ORDER BY x.position DESC LIMIT 1) AS client`;
@@ -79,9 +80,9 @@ function shape(d, day) {
   };
 }
 // The projects of a person that follow design submittals.
-function scopes(deps, r, right = submittalView) {
+function scopes(deps, r) {
   const { actor, query = {} } = r,
-    projects = chosenProjects(deps, actor, query.projectId, right, flag),
+    projects = chosenProjects(deps, actor, query.projectId, submittalView, flag),
     s = store(deps, actor),
     on = projects.filter((p) => optionOf(s, p.code, "engg.opt.design_submittals"));
   check(on.length, 404, "Design submittals are not enabled");
@@ -424,7 +425,7 @@ export function constraintStages(g) {
   return new Map(
     g.s
       .all(
-        `SELECT k.code AS constraint_id,${columns} FROM engg_drawing_links k JOIN ${from.replace("engg_design_submittals d", "engg_design_submittals d ON d.drawing_id=k.drawing_id AND d.deleted_at IS NULL")}
+        `SELECT k.code AS constraint_id,${columns} FROM engg_drawing_links k JOIN engg_design_submittals d ON d.drawing_id=k.drawing_id AND d.deleted_at IS NULL ${joins}
          WHERE k.company_id=? AND k.project_id=? AND k.kind='CONSTRAINT' AND k.deleted_at IS NULL ORDER BY d.stage<>'IFC',d.reference`,
         g.s.c,
         g.projectId,

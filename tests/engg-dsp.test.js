@@ -341,6 +341,27 @@ test("a new submittal starts from the letter of the designer", async () => {
   assert.equal(one("SELECT count(*) n FROM engg_design_submittals").n, before + 1);
   await control(root, "POST", body, 409);
 });
+test("a drawing that went to the site before the option was on can be followed afterwards", async () => {
+  const control = await as("swathi.k"),
+    designer = await as("arvind.s"),
+    piles = rev("NH44-STR-PL-03", "1"),
+    { id } = await control(root, "POST", { projectId: bridge, revisionId: piles.id, designerId: partner(dbd), proofId: partner(proof), letter: { on: "2026-12-25" } }, 201),
+    path = root + "/" + id,
+    out = async (stage) => {
+      await control(path + "/letter", "POST", {});
+      const letter = one("SELECT * FROM engg_transmittals ORDER BY reference DESC LIMIT 1");
+      act("arvind.s", "ENGG_TRANSMITTAL", letter.id);
+      await control(path + "/stage", "POST", { stage, transmittalId: letter.id });
+    };
+  await designer(path + "/stage", "POST", { stage: "OUR_CHECK", responseCode: "A" });
+  await out("PROOF_CHECK");
+  await control(path + "/stage", "POST", { stage: "VETTED", responseCode: "A", on: "2026-12-25", fileId: pdf("swathi.k", "piles") });
+  await out("WITH_CLIENT");
+  const done = await control(path + "/stage", "POST", { stage: "CLIENT_APPROVED", responseCode: "A", on: "2026-12-25" });
+  // The approval of 18 Nov is there, so the way ends here. The drawing did not change.
+  assert.deepEqual([done.stage, done.since, done.releasedBy, done.next], ["IFC", "2026-11-18", "Venkat S", null]);
+  assert.deepEqual(rev("NH44-STR-PL-03", "1"), piles);
+});
 test("the look-ahead shows where the submittal of a drawing stands", () => {
   const c = one("SELECT * FROM plan_constraints WHERE project_id='NH44-B' AND kind='Drawing' AND deleted_at IS NULL"),
     drawing = s.find("engg_drawings", rev("NH44-STR-AB-01", "0").drawing_id),
