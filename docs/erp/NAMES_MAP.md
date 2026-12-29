@@ -414,6 +414,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /engg/design-submittals | engg | ERP-086; in the menu only where a project has the option `engg.opt.design_submittals` | engg.dsp.view | ff.engg.p1806 |
 | /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
 | /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
+| /bill/terms | bill | ERP-132 | bill.home.view to read, bill.terms.edit to change | ff.bill.p2212 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
 | /safety | hse | 248 | ui.safety.view | ff.ui.p0307 |
@@ -730,6 +731,7 @@ Design submittals: `submittals.js` in `src/server/modules/engg/` records the ste
 | Page | Gate | Permission |
 | --- | --- | --- |
 | /bill/settings | ff.bill.p2210 | bill.settings.edit |
+| /bill/terms | ff.bill.p2212 | bill.home.view |
 
 The other pages of the group Client billing have their menu row already. `src/shared/billPages.js` keeps each one out of the menu until its prompt sets its line to true.
 
@@ -746,6 +748,8 @@ The prompts of Step 22 (ERP-131 to ERP-156) were written with table names that S
 | contract terms | `bill_contract_terms` (one row for each contract) and `bill_term_clauses`; retention, security and advance rates stay on `proj_contracts` |
 
 Every sum of certified, deducted and received money is read from the ledgers of Step 11, never from two places. `src/server/modules/bill/figures.js` has the one function for the figures of a project.
+
+Billing terms (ERP-132): a bill reads its terms through `contractRules(g)` in `options.js` and nowhere else. A term that `proj_contracts` holds is never saved a second time; `src/shared/billTerms.js` lists the fields that stand in `bill_contract_terms` (`ownFields`) and the controls that a clause can have (`controls`). A prompt that builds a control needs no change there: once its page is set to true in `billPages.js`, the clause register stops saying that the page comes later. `bill_bills.terms_id` is the version that a bill followed when it went for approval. `raisePoints` in `src/server/modules/proj/pointsToRaise.js` is the one way for another module to add a question to the points to raise.
 
 ### Tender data (ERP-356)
 

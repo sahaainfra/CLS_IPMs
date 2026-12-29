@@ -103,7 +103,8 @@ everySize("Contract billing terms", async (page, w) => {
     const { terms } = (
       await (await page.request.get("/api/v1/bill/terms?projectId=" + testProject)).json()
     ).data;
-    const res = await page.request.post("/api/v1/bill/terms/load-template", {
+    // Both phone widths share one server: the second one finds it loaded.
+    const res = !terms.version && await page.request.post("/api/v1/bill/terms/load-template", {
       headers: { "Idempotency-Key": crypto.randomUUID() },
       data: {
         contractId: terms.contractId,
@@ -112,7 +113,7 @@ everySize("Contract billing terms", async (page, w) => {
         confirm: true,
       },
     });
-    expect(res.ok()).toBeTruthy();
+    if (res) expect(res.ok()).toBeTruthy();
     await open(testProject, "&q=clauses");
   } else {
     await button("Load NIT template").click();

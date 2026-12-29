@@ -26,7 +26,7 @@ export default function Clauses({ d, t, phone, turn, canChange, done }) {
       true,
       "bill/term-clauses",
       "",
-      { contractId: d.contractId, id: d.version?.id },
+      { contractId: d.contractId, ...(d.version && { id: d.version.id }) },
       String(turn),
       true,
     ),

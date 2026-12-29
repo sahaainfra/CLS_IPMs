@@ -51,7 +51,7 @@ export default function Terms({ actor, route, go, scope, hasPath }) {
       true,
       "bill/terms",
       "",
-      { projectId: project || undefined, id: route.id || undefined },
+      { ...(project && { projectId: project }), ...(route.id && { id: route.id }) },
       String(turn),
       true,
     ),
