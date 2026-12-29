@@ -836,6 +836,11 @@
 .storesHistory dl {
   margin: 0;
 }
+.storesHistory dl + dl {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--edge);
+}
 .storesHistory dl > div {
   display: flex;
   flex-wrap: wrap;
