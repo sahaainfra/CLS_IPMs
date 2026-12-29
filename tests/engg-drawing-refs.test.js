@@ -344,7 +344,13 @@ test("a new revision marks the open records only, and tells the people", async (
   await kiran(url + "/sign", "POST", { submitForReview: true });
   issue("LVR-STR-TB-112", "D");
   off();
-  assert.deepEqual(seen, [["WI-1", "C", "D"], [mine.reference, "C", "D"]]);
+  // The work item of the demo is open too: its maker and its holder hear of it.
+  assert.deepEqual(seen.toSorted(), [["WI-0101", "C", "D"], ["WI-1", "C", "D"], [mine.reference, "C", "D"]].toSorted());
+  const work = one("SELECT * FROM site_work_items WHERE reference='WI-0101'");
+  assert.deepEqual(
+    all("SELECT user_id,title FROM ui_work_items WHERE id LIKE ? ORDER BY 1", "engg-use:site:SITE_WORK_ITEM:" + work.id + "%"),
+    [...new Set([work.created_by, work.holder_id])].sort().map((who) => [who, "WI-0101: LVR-STR-TB-112 Rev C is superseded"]),
+  );
   assert.equal(
     one("SELECT superseded_at v FROM engg_drawing_uses WHERE source_id=?", closed).v,
     null,
@@ -371,9 +377,9 @@ test("a new revision marks the open records only, and tells the people", async (
   // Where the drawing is used: open records, by the revision they name.
   const where = async () =>
     (await (await as("ramesh.p"))("engg/uses/where?drawingId=" + rev("LVR-STR-TB-112", "D").drawing_id)).map((x) => [x.sourceNo, x.revision]);
-  assert.deepEqual((await where()).sort(), [[mine.reference, "C"], ["WI-1", "C"]].sort());
+  assert.deepEqual((await where()).sort(), [[mine.reference, "C"], ["WI-0101", "C"], ["WI-1", "C"]].sort());
   open = false;
-  assert.deepEqual(await where(), [[mine.reference, "C"]]);
+  assert.deepEqual((await where()).sort(), [[mine.reference, "C"], ["WI-0101", "C"]].sort());
   // Sent back and saved with Rev D: nobody has to look any more.
   s.save("ctr_measurements", { state: "NOT_AGREED" }, one("SELECT * FROM ctr_measurements WHERE id=?", mine.id));
   const list = await kiran("ctr/measurements?projectId=LVR-A&entry=1"),

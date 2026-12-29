@@ -51,7 +51,7 @@ everySize("Drawing register", async (page, w) => {
         ...(full && {
           fullPage: true,
           style:
-            "nav[aria-label=Main],.enggPage>.phoneAction{position:static!important}",
+            ".frame .bottom,.enggPage>.phoneAction{position:static!important}",
         }),
       });
   }
@@ -155,7 +155,7 @@ everySize("Drawing register", async (page, w) => {
   await review("details");
   await button("Where used").click();
   await expect(root.locator("[data-card=used]")).toContainText(
-    "No open record names this drawing.",
+    "WI-0101",
   );
   await review("");
   // The link of the old revision says that a newer one is in use.

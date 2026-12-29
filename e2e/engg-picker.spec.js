@@ -57,7 +57,7 @@ everySize("Drawing picker, file and use log", async (page, w) => {
       ...(full && {
         fullPage: true,
         style:
-          "nav[aria-label=Main],.jmsPage .phoneAction{position:static!important}",
+          ".frame .bottom,.jmsPage .phoneAction{position:static!important}",
       }),
     });
   }

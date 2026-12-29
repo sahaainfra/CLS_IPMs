@@ -214,6 +214,15 @@ b.drawName {
   font-weight: 650;
   text-decoration: none;
 }
+/* On touch the frame draws a link inside its 44 px target. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .frame.frame .content .drawLink {
+    border-inline: 0;
+    border-block-color: transparent;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 1px var(--brand-desk-icon-edge);
+  }
+}
 @media (max-width: 480px) {
   /* Two targets of 44 px, one below the other. */
   .drawActs {

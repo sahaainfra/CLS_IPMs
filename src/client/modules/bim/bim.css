@@ -45,6 +45,9 @@
 .frame.frame .content .bimItem + .bimItem {
   border-top: 1px solid var(--edge);
 }
+.bimOther small {
+  display: block;
+}
 /* The bar above is drawn smaller than its target of 44 px. */
 .frame.frame .content .bimOther:not(.bimOther + .bimOther) {
   margin-top: 4px;

@@ -25,7 +25,8 @@ const sourceKey = (module, docType) => module + ":" + docType;
 // Every module says once, when it is loaded, which of its records are open:
 //   isOpen({ deps, actor, s, projectId, docId })
 //     answers false for a record that is closed or gone, true for an open one, or
-//     { makerId, revisionIds }: who made it, and the revisions it names now
+//     { makerId, holders, revisionIds }: who made it, who else has the work in
+//     hand, and the revisions it names now
 //   name  the word for the record, as in "Measurement sheet"
 //   link  ({ docId, projectId }) => the address of its page
 export function registerDrawingUseSource(
@@ -58,7 +59,7 @@ function openRecord(g, row) {
   if (!answer) return null;
   if (answer.revisionIds && !answer.revisionIds.includes(row.revision_id))
     return null;
-  return { makerId: answer.makerId ?? row.used_by };
+  return { makerId: answer.makerId ?? row.used_by, holders: answer.holders ?? [] };
 }
 const linkOf = (row) => {
   const link =
@@ -221,7 +222,7 @@ on("engg.revision.superseded", (p, actor, deps) => {
       sourceId: row.source_id,
       sourceNo: row.source_no,
     });
-    for (const owner of new Set([record.makerId, ...approvers(g, row)]))
+    for (const owner of new Set([record.makerId, ...record.holders, ...approvers(g, row)]))
       tell(g, row, p, owner);
   }
 });

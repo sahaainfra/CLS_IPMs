@@ -9,6 +9,7 @@ import { hindranceResolver } from "./hindrances.js";
 import { labourResolver } from "./labour.js";
 import { measureResolver } from "./measures.js";
 import { siteRoutes } from "./routes.js";
+import "./drawingUses.js";
 import "./events.js";
 import "./myDay.js";
 // The papers of Site work in the approval engine.
