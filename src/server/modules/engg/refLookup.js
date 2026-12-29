@@ -224,7 +224,7 @@ export function defaultList(deps, r) {
 export function stateList(deps, r) {
   const { actor } = r;
   check(actor?.userId, 401, "Sign in required");
-  check(actor.permissions.includes(drawingPick), 403, "Drawings access denied");
+  check(can(actor, drawingPick), 403, "Drawings access denied");
   const s = store(deps, actor),
     ids = listOf(
       String(r.query?.revisions ?? "")
