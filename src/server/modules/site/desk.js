@@ -23,11 +23,7 @@ import { can } from "../../platform/authz/index.js";
 import { current } from "../bud/service.js";
 import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
-import {
-  defaultDrawingRefs,
-  registerDrawingUseSource,
-  shownRefs,
-} from "../engg/drawingRefs.js";
+import { defaultDrawingRefs, shownRefs } from "../engg/drawingRefs.js";
 import { listOf, textOf } from "../engg/service.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { writeActual } from "./deskMeasure.js";
@@ -602,26 +598,6 @@ export function postDesk(deps, { actor, body: b = {} }, key) {
     return { ...detail(g, now), ...(measured && { measuredNow: measured }) };
   });
 }
-// ---------- the drawings that an item names ----------
-registerDrawingUseSource(
-  "site",
-  "SITE_WORK_ITEM",
-  ({ s, docId }) => {
-    const row = s.find("site_work_items", docId);
-    return (
-      !!row &&
-      !doneStates.includes(row.state) && {
-        makerId: row.holder_id,
-        revisionIds: JSON.parse(row.drawing_refs_json).map((r) => r.revisionId),
-      }
-    );
-  },
-  {
-    name: "Site work",
-    link: ({ docId, projectId }) =>
-      deskPath + "?id=" + docId + "&project=" + projectId,
-  },
-);
 export const routes = [
   ["get", "/site/desk", deskView, getDesk],
   ["get", "/site/desk/form", deskView, getDeskForm],

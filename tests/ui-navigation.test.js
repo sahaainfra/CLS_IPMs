@@ -91,14 +91,16 @@ test("site engineer and accounts phone slots, favourites, device settings and ac
   const engineer = await login("kiran.j"),
     accounts = await login("naveen.k");
   for (const who of [engineer, accounts]) {
-    const { bottomBar, compactBar } = await who("navigation");
+    const { bottomBar, compactBar } = await who("navigation"),
+      // My work of the people of the site is their work desk (ERP-092).
+      work = who === engineer ? "/site/desk" : "/work";
     assert.deepEqual(
       bottomBar.map((s) => s.path),
-      ["/home", "/work", "/field/scan", "/collab/messages", "menu"],
+      ["/home", work, "/field/scan", "/collab/messages", "menu"],
     );
     assert.deepEqual(
       compactBar.map((s) => s.path),
-      ["/home", "/work", "/collab/messages", "/my-day", "menu"],
+      ["/home", work, "/collab/messages", "/my-day", "menu"],
     );
     assert.equal((await who("device-settings")).textSize, "normal");
   }
