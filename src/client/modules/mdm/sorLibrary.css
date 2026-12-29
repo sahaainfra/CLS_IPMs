@@ -1,13 +1,14 @@
 /* Sizes come from src/client/platform/layout.css. Cards are those of the desk. */
+.sorPage.jmsStack,
+.sorSheet.jmsStack {
+  grid-template-columns: minmax(0, 1fr);
+}
 .sorBooks,
 .sorColumns {
   display: grid;
   align-items: start;
   gap: 10px;
   grid-template-columns: minmax(0, 1fr);
-}
-.sorBook .noteWho {
-  align-items: start;
 }
 .sorBook .noteBand {
   margin-bottom: 4px;
@@ -18,8 +19,9 @@
 }
 .sorYears {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: end;
+  flex: none;
+  flex-direction: column;
+  align-items: end;
   gap: 6px;
 }
 .frame.frame .content :is(.sorYears button, .sorCompare, .sorMore, .sorWhere) {
@@ -63,7 +65,7 @@
   border-top: 0;
   margin-bottom: 7px;
 }
-.sorHead .noteBand > .noteState {
+.noteBand > .noteState {
   display: inline-block;
   width: auto;
   height: auto;
@@ -158,8 +160,17 @@
 .sorChips:empty {
   display: none;
 }
-.sorPage .noteState {
-  white-space: normal;
+/* A state and a year keep their words whole. */
+.jmsPage :is(.noteState, .sorYears button, .sorWhere) {
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: normal;
+}
+.frame .jmsPage .sorYears button {
+  white-space: nowrap;
+}
+.sorBook .deskRecord {
+  font-size: var(--body-size);
 }
 .frame.frame .sorPage .sorCode,
 .frame.frame dialog .sorCode {

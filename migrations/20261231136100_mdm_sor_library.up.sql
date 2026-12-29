@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS ra_sor_chapters (
  UNIQUE(book_id,code),
  FOREIGN KEY(company_id,project_id) REFERENCES proj_projects(company_id,code)
 );
-CREATE INDEX IF NOT EXISTS ra_sor_chapters_project ON ra_sor_chapters(company_id,project_id);
+CREATE INDEX IF NOT EXISTS ra_sor_chapters_project ON ra_sor_chapters(project_id,company_id);
+CREATE INDEX IF NOT EXISTS ra_sor_chapters_company ON ra_sor_chapters(company_id);
 -- One slip of an authority over one edition. A released slip counts from its day; the edition itself stays.
 CREATE TABLE IF NOT EXISTS ra_sor_corrections (
  id TEXT PRIMARY KEY, company_id TEXT NOT NULL REFERENCES core_companies(id), project_id TEXT NOT NULL,
@@ -38,7 +39,8 @@ CREATE TABLE IF NOT EXISTS ra_sor_corrections (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ra_sor_corrections_number ON ra_sor_corrections(book_id,number) WHERE deleted_at IS NULL AND state NOT IN ('REJECTED','WITHDRAWN');
 CREATE INDEX IF NOT EXISTS ra_sor_corrections_book ON ra_sor_corrections(book_id,state,effective_from);
-CREATE INDEX IF NOT EXISTS ra_sor_corrections_project ON ra_sor_corrections(company_id,project_id);
+CREATE INDEX IF NOT EXISTS ra_sor_corrections_project ON ra_sor_corrections(project_id,company_id);
+CREATE INDEX IF NOT EXISTS ra_sor_corrections_company ON ra_sor_corrections(company_id);
 CREATE INDEX IF NOT EXISTS ra_sor_corrections_file ON ra_sor_corrections(file_id);
 ALTER TABLE ra_sor_items ADD COLUMN item_text TEXT;
 ALTER TABLE ra_sor_items ADD COLUMN sort_key TEXT;
@@ -73,7 +75,8 @@ CREATE TABLE IF NOT EXISTS ra_sor_correction_lines (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ra_sor_correction_lines_code ON ra_sor_correction_lines(correction_id,code) WHERE deleted_at IS NULL;
 CREATE INDEX IF NOT EXISTS ra_sor_correction_lines_item ON ra_sor_correction_lines(item_id);
-CREATE INDEX IF NOT EXISTS ra_sor_correction_lines_project ON ra_sor_correction_lines(company_id,project_id);
+CREATE INDEX IF NOT EXISTS ra_sor_correction_lines_project ON ra_sor_correction_lines(project_id,company_id);
+CREATE INDEX IF NOT EXISTS ra_sor_correction_lines_company ON ra_sor_correction_lines(company_id);
 -- A cost index may hold for every book of an authority and a year (no book code), and a rejected one no longer blocks its day.
 CREATE TABLE ra_cost_indexes_new (
  id TEXT PRIMARY KEY, company_id TEXT NOT NULL REFERENCES core_companies(id),

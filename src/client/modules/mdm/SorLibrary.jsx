@@ -15,6 +15,7 @@ import {
 import { PageHeader, Toolbar } from "../../platform/workdesk/PageHeader";
 import { ProjectBooks } from "./Schedules";
 import {
+  HeadAction,
   LongWords,
   Pages,
   PaperState,
@@ -73,14 +74,11 @@ export default function SorLibrary({
           go(hasPath("/tenders") ? "/tenders" : "/mdm/home", "All", "", scope)
         }
         primary={
-          <button
-            type="button"
-            className="sorIndex"
+          <HeadAction
+            icon={TrendingUp}
+            label={t("Cost index")}
             onClick={() => go(indexPath, "All", "", scope)}
-          >
-            <TrendingUp size={16} aria-hidden="true" />
-            {t("Cost index")}
-          </button>
+          />
         }
         more={rateTools}
       />
@@ -177,7 +175,6 @@ function Book({ b, go, scope, t, dates }) {
         <RecordLink icon={BookOpenText} onOpen={() => open(main.id)}>
           {b.title || b.code}
         </RecordLink>
-        <PaperState state={main.state} edition t={t} />
       </div>
       <div className="noteBand">
         <div>
@@ -187,6 +184,7 @@ function Book({ b, go, scope, t, dates }) {
           <strong>{main.year}</strong>
         </div>
         <div className="sorYears">
+          <PaperState state={main.state} edition t={t} />
           {b.editions
             .filter((e) => e.id !== main.id)
             .map((e) => (

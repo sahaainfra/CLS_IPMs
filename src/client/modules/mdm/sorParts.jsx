@@ -4,6 +4,7 @@ import { indexText } from "../../../shared/rateSchedules";
 import { cash } from "../../../shared/rupees";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { useServerData } from "../../platform/shell/useNavigation";
+import { usePhone } from "../../platform/workdesk/PageHeader";
 import { Row, Word } from "../ctr/labourParts";
 import { useWords } from "./partners/parts";
 import "../ctr/measurements.css";
@@ -36,6 +37,16 @@ export const signed = (percent) =>
   (percent > 0 ? "+" : percent < 0 ? "−" : "") +
   Math.abs(percent).toFixed(2) +
   " %";
+// The action of a page in its heading: an icon alone where the title needs the room.
+export function HeadAction({ icon: Icon, label, ...button }) {
+  const phone = usePhone();
+  return (
+    <button type="button" aria-label={phone ? label : undefined} {...button}>
+      <Icon size={16} aria-hidden="true" />
+      {!phone && label}
+    </button>
+  );
+}
 export const Wait = ({ error, t }) => (
   <p role={error ? "alert" : "status"}>{t(error?.message || "Loading…")}</p>
 );

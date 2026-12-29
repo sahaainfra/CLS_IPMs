@@ -13,7 +13,7 @@ import { PageHeader, Toolbar } from "../../platform/workdesk/PageHeader";
 import { Row, Word } from "../ctr/labourParts";
 import { Failed, PickPaper, sendPapers, useSend } from "./partners/parts";
 import { useRateTabs } from "./RateTabs";
-import { Pages, PaperState, useWords, Wait } from "./sorParts";
+import { HeadAction, Pages, PaperState, useWords, Wait } from "./sorParts";
 import "./rates.css";
 // The percentages that the authorities give for a place and from a day, over the
 // base of one edition. A new one is a new row; the older ones stay.
@@ -64,10 +64,11 @@ export default function CostIndex({ actor, route, go, scope, hasPath }) {
         back={() => go(libraryPath, "All", "", scope)}
         primary={
           data?.canDraft ? (
-            <button type="button" onClick={() => edit({})}>
-              <Plus size={16} aria-hidden="true" />
-              {t("Add cost index")}
-            </button>
+            <HeadAction
+              icon={Plus}
+              label={t("Add cost index")}
+              onClick={() => edit({})}
+            />
           ) : null
         }
         more={rateTools}

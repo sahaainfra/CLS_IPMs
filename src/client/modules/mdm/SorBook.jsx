@@ -28,6 +28,7 @@ import { Failed, useSend } from "./partners/parts";
 import { SlipForm } from "./SlipForm";
 import { useRateTabs } from "./RateTabs";
 import {
+  HeadAction,
   LongWords,
   Pages,
   PaperState,
@@ -94,8 +95,9 @@ export default function SorBook({ actor, route, go, scope, hasPath }) {
         back={() => go(libraryPath, "All", "", scope)}
         primary={
           book?.canRelease ? (
-            <button
-              type="button"
+            <HeadAction
+              icon={Send}
+              label={t("Send for release")}
               className="primary"
               disabled={busy}
               onClick={() =>
@@ -107,15 +109,13 @@ export default function SorBook({ actor, route, go, scope, hasPath }) {
                   }),
                 )
               }
-            >
-              <Send size={16} aria-hidden="true" />
-              {t("Send for release")}
-            </button>
+            />
           ) : released && book.canDraft ? (
-            <button type="button" onClick={() => edit({})}>
-              <Plus size={16} aria-hidden="true" />
-              {t("Correction slip")}
-            </button>
+            <HeadAction
+              icon={Plus}
+              label={t("Correction slip")}
+              onClick={() => edit({})}
+            />
           ) : null
         }
         more={rateTools}
