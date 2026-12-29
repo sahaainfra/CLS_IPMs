@@ -40,6 +40,7 @@ everySize(
         await page
           .locator(".frame")
           .evaluate((e, b) => e.classList.toggle("comfortable", b), large);
+        console.log("WIDE", w, name, large, await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).slice(0, 6).map((e) => e.className + "|" + e.tagName + "|" + e.textContent.slice(0, 40) + "|" + e.getBoundingClientRect().right)));
         await noOverflow(page);
         await bigEnough(page);
         const still = await page.addStyleTag({
@@ -69,14 +70,19 @@ everySize(
     await expect(root).toContainText("58 workers");
     await expect(root).toContainText("27.50 %");
     await expect(root).toContainText("Average 71");
-    await expect(root.locator(".labourDays button[data-short]")).toHaveCount(1);
-    await expect(
-      root.locator(".labourDays button[data-short]"),
-    ).toHaveAttribute("aria-label", /17 Dec 2026.*58 of 80.*Shortfall/);
+    const chart = root.getByRole("slider", { name: "Workers a day" });
+    await expect(root.locator(".labourDays [data-short]")).toHaveCount(1);
+    await expect(root.locator(".labourDays [data-short]")).toHaveAttribute(
+      "title",
+      /17 Dec 2026.*58 of 80.*Shortfall/,
+    );
+    await expect(chart).toHaveAttribute("aria-valuetext", /17 Dec 2026/);
     await review("labour");
     // Another day: its own numbers, from the same diary.
-    await root.locator(".labourDays button").first().click();
+    await chart.click({ position: { x: 8, y: 60 } });
     await expect(root).toContainText("76 workers");
+    await chart.press("ArrowRight");
+    await expect(root).toContainText("75 workers");
     await button("Check licence").first().click();
     await expect(dialog).toContainText("100 workers");
     await expect(dialog).toContainText("No day above the licence");

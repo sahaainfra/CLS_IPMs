@@ -23,7 +23,7 @@ export const Word = ({
   </span>
 );
 export const Step = ({ icon: Icon, title, detail, open }) => (
-  <button type="button" className="labourStep" onClick={open}>
+  <button type="button" className="workRow labourStep" onClick={open}>
     <span aria-hidden="true">
       <Icon size={18} />
     </span>

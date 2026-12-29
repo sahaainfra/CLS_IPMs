@@ -1,25 +1,25 @@
 .labourDays {
   display: grid;
   grid-template-columns: repeat(var(--days), minmax(0, 1fr));
-  gap: 2px;
   margin: 10px 7px 0;
+  cursor: pointer;
 }
-.frame.frame .content .labourDays > button {
-  --target-margin: 0;
+.labourDays:focus-visible {
+  outline: 2px solid var(--brand-desk-action);
+  outline-offset: 2px;
+  border-radius: 7px;
+}
+.labourDays > span {
   display: grid;
   grid-template-rows: 1fr auto;
   gap: 3px;
   min-width: 0;
   height: 132px;
-  margin: 0;
-  padding: 4px 1px 2px;
-  border: 0;
+  padding: 4px 2px 2px;
   border-radius: 7px;
-  box-shadow: none;
-  background: none;
   color: var(--muted);
 }
-.frame.frame .content .labourDays > button[aria-pressed="true"] {
+.labourDays > [data-now] {
   background: var(--brand-desk-section);
   color: var(--brand-desk-heading);
   font-weight: 650;
@@ -43,7 +43,7 @@
 }
 .labourLevel {
   position: absolute;
-  inset-inline: -1px;
+  inset-inline: -2px;
   height: 0;
   border-top: 2px solid var(--brand-desk-heading);
 }
@@ -65,26 +65,27 @@
   background: color-mix(in srgb, var(--good) 9%, var(--surface));
 }
 .frame.frame .content .labourStep {
-  --target-margin: 0;
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) 18px;
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 52px;
-  margin: 0;
-  padding: 8px 13px;
+  padding: 6px 13px;
   text-align: start;
   border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: none;
   color: var(--ink);
+}
+.frame.frame .content .labourStep > span:nth-child(2) {
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+  max-width: none;
+  text-align: start;
 }
 .frame.frame .content .labourStep + .labourStep {
   border-top: 1px solid var(--edge);
 }
-.labourStep > span:first-child {
+.frame.frame .content .labourStep > span:first-child {
   display: grid;
   place-items: center;
   width: 34px;
@@ -186,7 +187,7 @@
   .labourLine.three {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
   }
-  .frame.frame .content .labourDays > button {
+  .labourDays > span {
     height: 168px;
   }
 }

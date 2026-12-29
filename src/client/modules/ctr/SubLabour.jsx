@@ -34,34 +34,65 @@ import "./subLabour.css";
 const licenceTitle = "Labour licence";
 const tabs = ["Labour", "Compliance", "Payment check"];
 // One bar for each day that was written down, and the promised level over it.
+// The bars are thin, so the chart is one control: a tap takes the day under the
+// finger, the arrow keys go from day to day.
 function Days({ rows, selected, select, t, dates }) {
-  const top = Math.max(1, ...rows.flatMap((r) => [r.committed, r.actual ?? 0]));
+  const top = Math.max(1, ...rows.flatMap((r) => [r.committed, r.actual ?? 0])),
+    at = Math.max(
+      0,
+      rows.findIndex((r) => r.day === selected),
+    ),
+    pick = (i) => select(rows[Math.min(rows.length - 1, Math.max(0, i))].day);
+  const words = (r) =>
+    [
+      dates(r.day),
+      r.actual == null
+        ? t(r.word)
+        : t("{n} of {m} workers", { n: r.actual, m: r.committed }),
+      r.short && t("Shortfall") + " " + percent(r.shortfallBp),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  const keys = {
+    ArrowLeft: at - 1,
+    ArrowDown: at - 1,
+    ArrowRight: at + 1,
+    ArrowUp: at + 1,
+    Home: 0,
+    End: rows.length - 1,
+  };
   return (
     <div
       className="labourDays"
-      role="group"
+      role="slider"
+      tabIndex={0}
       aria-label={t("Workers a day")}
+      aria-valuemin={1}
+      aria-valuemax={rows.length}
+      aria-valuenow={at + 1}
+      aria-valuetext={words(rows[at])}
       style={/** @type {any} */ ({ "--days": rows.length })}
+      onKeyDown={(e) => {
+        if (!Object.hasOwn(keys, e.key)) return;
+        e.preventDefault();
+        pick(keys[e.key]);
+      }}
+      onClick={(e) => {
+        const box = e.currentTarget.getBoundingClientRect();
+        pick(
+          Math.floor(((e.clientX - box.left) / box.width) * rows.length),
+        );
+      }}
     >
       {rows.map((r) => (
-        <button
+        <span
           key={r.day}
-          type="button"
-          aria-pressed={r.day === selected}
+          data-day={r.day}
+          data-now={r.day === selected || undefined}
           data-short={r.short || undefined}
-          title={dates(r.day)}
-          aria-label={[
-            dates(r.day),
-            r.actual == null
-              ? t(r.word)
-              : t("{n} of {m} workers", { n: r.actual, m: r.committed }),
-            r.short && t("Shortfall") + " " + percent(r.shortfallBp),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-          onClick={() => select(r.day)}
+          title={words(r)}
         >
-          <span className="labourPlot" aria-hidden="true">
+          <span className="labourPlot">
             {r.committed > 0 && (
               <i
                 className="labourLevel"
@@ -75,8 +106,8 @@ function Days({ rows, selected, select, t, dates }) {
               />
             )}
           </span>
-          <small aria-hidden="true">{Number(r.day.slice(8))}</small>
-        </button>
+          <small>{Number(r.day.slice(8))}</small>
+        </span>
       ))}
     </div>
   );
