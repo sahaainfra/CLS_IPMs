@@ -232,6 +232,12 @@ export default function Statements({ actor, go, scope, hasPath }) {
               go(confirmationsPath, "All", letter.id, project);
             })
         : null;
+  const beside =
+    phone ||
+    d?.held ||
+    [d?.budget, d?.guarantees, d?.byKind, d?.quarters, d?.recovered].some(
+      (list) => list?.length,
+    );
   const title = t("Subcontractor statements"),
     pdf = (
       <button
@@ -381,8 +387,12 @@ export default function Statements({ actor, go, scope, hasPath }) {
               title={t(d.title)}
               icon={FileText}
               count={phone ? null : d.rows.length}
-              summary={phone ? fullDate(d.from) + " – " + fullDate(d.to) : null}
             >
+              {phone && (
+                <p className="noteWords muted">
+                  {fullDate(d.from)} – {fullDate(d.to)}
+                </p>
+              )}
               {d.adviser && (
                 <p className="noteWords muted">
                   {t("Settings to be confirmed by the tax adviser")}
@@ -391,36 +401,38 @@ export default function Statements({ actor, go, scope, hasPath }) {
               <StatementTable d={d} t={t} phone={phone} />
             </DeskSection>
           </section>
-          <section className="noteCard">
-            {!phone && d.held && <Held d={d} t={t} />}
-            {d.budget?.length > 0 && <Budget d={d} t={t} />}
-            <Beside d={d} t={t} />
-            {!phone && confirm && (
-              <div className="noteActs">
-                <button
-                  type="button"
-                  className="primary"
-                  disabled={busy}
-                  onClick={confirm}
-                >
-                  <Send size={16} aria-hidden="true" />
-                  {t("Send balance confirmation")}
-                </button>
-              </div>
-            )}
-            {phone && (
-              <div className="noteActs">
-                <button
-                  type="button"
-                  disabled={busy || !d.columns.length}
-                  onClick={excel}
-                >
-                  <FileSpreadsheet size={16} aria-hidden="true" />
-                  {t("Excel")}
-                </button>
-              </div>
-            )}
-          </section>
+          {beside && (
+            <section className="noteCard">
+              {!phone && d.held && <Held d={d} t={t} />}
+              {d.budget?.length > 0 && <Budget d={d} t={t} />}
+              <Beside d={d} t={t} />
+              {!phone && confirm && (
+                <div className="noteActs">
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={busy}
+                    onClick={confirm}
+                  >
+                    <Send size={16} aria-hidden="true" />
+                    {t("Send balance confirmation")}
+                  </button>
+                </div>
+              )}
+              {phone && (
+                <div className="noteActs">
+                  <button
+                    type="button"
+                    disabled={busy || !d.columns.length}
+                    onClick={excel}
+                  >
+                    <FileSpreadsheet size={16} aria-hidden="true" />
+                    {t("Excel")}
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
         </div>
       )}
       {phone && d && (

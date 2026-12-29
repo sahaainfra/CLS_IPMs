@@ -15,6 +15,7 @@
 }
 .stmColumns {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 10px;
 }
@@ -40,6 +41,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.jmsPage .stmTable td[data-key="project"],
 .jmsPage .stmTable td[data-key="day"],
 .jmsPage .stmTable td[data-key="invoiceOn"],
 .jmsPage .stmTable td[data-key="due"],
