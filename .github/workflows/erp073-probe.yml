@@ -1,0 +1,31 @@
+# Temporary: removed again before ERP-073 is merged.
+name: ERP-073 probe
+on:
+  push:
+    branches: [erp/ERP-073]
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: contains(github.event.head_commit.message, '[probe]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [mobile]
+        group: ["LAY-B core|LAY-B hr|LAY-B mdm|plan-histogram|calendar"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - env:
+          LAYOUT_SHOTS: "1"
+        run: npx playwright test e2e/density.spec.js e2e/calendar*.spec.js -g "${{ matrix.group }}" --project=${{ matrix.project }} --workers=3 --reporter=list
