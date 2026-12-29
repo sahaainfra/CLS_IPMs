@@ -51,6 +51,11 @@ function allocate(g, b, amount, advicePaise) {
   const open = openBills(g),
     given = listOf(b.allocations, "Check the bills", 50);
   if (given.length) {
+    check(
+      new Set(given.map((a) => a?.billId)).size === given.length,
+      422,
+      "Check the amount for each bill",
+    );
     const rows = given.map((a) => {
       const bill = open.find((x) => x.id === a?.billId);
       check(
@@ -148,7 +153,7 @@ export function recordReceipt(deps, r, key) {
 }
 export const allocationsOf = (g, receiptId) =>
   g.s.all(
-    "SELECT * FROM bill_receipt_allocations WHERE company_id=? AND receipt_id=? AND deleted_at IS NULL ORDER BY created_at,id",
+    "SELECT * FROM bill_receipt_allocations WHERE company_id=? AND receipt_id=? AND deleted_at IS NULL ORDER BY rowid",
     g.s.c,
     receiptId,
   );

@@ -18,6 +18,7 @@ import { sendPaper, sitePaper } from "./papers.js";
 import {
   activityOf,
   entryDay,
+  hasRole,
   nextNumber,
   offlineFacts,
   orderItemOf,
@@ -35,7 +36,7 @@ const sheets = "site_daily_measure_sheets",
   rowsTable = "site_daily_measures";
 export const rowsOf = (g, sheetId) =>
   g.s.all(
-    "SELECT * FROM site_daily_measures WHERE company_id=? AND sheet_id=? AND deleted_at IS NULL ORDER BY created_at,id",
+    "SELECT * FROM site_daily_measures WHERE company_id=? AND sheet_id=? AND deleted_at IS NULL ORDER BY rowid",
     g.s.c,
     sheetId,
   );
@@ -220,6 +221,10 @@ export function sendSheet(deps, { actor, params }, key) {
     );
   });
 }
+const isEngineer = (s, id, projectId) => {
+  const person = s.person(id);
+  return !!person && hasRole(person, "SE", projectId);
+};
 const accrual = (deps, actor, { row, reference, amountPaise, ...more }) =>
   emit(deps, actor, "site.post.work_done_accrual", {
     projectId: row.project_id,
@@ -244,9 +249,12 @@ function approved(g, sheet) {
     const item =
         row.work_order_item_id &&
         s.find("ctr_work_order_items", row.work_order_item_id),
-      amountPaise = item
-        ? Math.round((item.rate_paise * row.quantity_milli) / 1000)
-        : 0;
+      // Work that is on an approved bill already has its cost there. A memo for
+      // it would never be taken back.
+      amountPaise =
+        item && !onBill(s, row)
+          ? Math.round((item.rate_paise * row.quantity_milli) / 1000)
+          : 0;
     s.save(rowsTable, { state: "APPROVED", accrued_paise: amountPaise }, row);
     if (amountPaise)
       accrual(g.deps, g.actor, {
@@ -264,16 +272,24 @@ function approved(g, sheet) {
     rowIds: rows.map((r) => r.id),
   });
 }
-// A bill of the work takes the memo back: the rows that its measurements cover, by
-// the same item, activity, place and days as the daily match of Subcontracts.
+// The daily rows that the measurements of a bill cover: the same item, activity,
+// place and days as the daily match of Subcontracts.
+const covers = `JOIN ctr_bill_lines l ON l.work_order_item_id=r.work_order_item_id AND l.deleted_at IS NULL
+     JOIN ctr_measurements m ON m.id=l.measurement_id AND r.day BETWEEN m.measured_from AND m.measured_to
+     JOIN ctr_measurement_lines x ON x.measurement_id=m.id AND x.work_order_item_id=r.work_order_item_id AND x.activity_id=r.activity_id AND x.location=r.location AND x.deleted_at IS NULL`;
+const onBill = (s, row) =>
+  !!s.one(
+    `SELECT 1 FROM site_daily_measures r ${covers} JOIN ctr_bills b ON b.id=l.bill_id AND b.state='APPROVED' AND b.deleted_at IS NULL WHERE r.id=? AND r.company_id=? LIMIT 1`,
+    row.id,
+    s.c,
+  );
+// A bill of the work takes the memo back.
 function billed(p, actor, deps) {
   const s = store(deps, actor);
   for (const row of s.all(
     `SELECT DISTINCT r.*,h.reference sheet_no,i.cost_code FROM site_daily_measures r JOIN site_daily_measure_sheets h ON h.id=r.sheet_id
      JOIN ctr_work_order_items i ON i.id=r.work_order_item_id
-     JOIN ctr_bill_lines l ON l.work_order_item_id=r.work_order_item_id AND l.bill_id=? AND l.deleted_at IS NULL
-     JOIN ctr_measurements m ON m.id=l.measurement_id AND r.day BETWEEN m.measured_from AND m.measured_to
-     JOIN ctr_measurement_lines x ON x.measurement_id=m.id AND x.work_order_item_id=r.work_order_item_id AND x.activity_id=r.activity_id AND x.location=r.location AND x.deleted_at IS NULL
+     ${covers} AND l.bill_id=?
      WHERE r.company_id=? AND r.project_id=? AND r.accrued_paise>0 AND r.accrual_bill_id IS NULL AND r.deleted_at IS NULL`,
     p.docId,
     s.c,
@@ -299,13 +315,21 @@ export const measureResolver = (deps) =>
     right: measureView,
     flag,
     link: (x) => "/site/measure?id=" + x.doc_id + "&project=" + x.project_id,
-    context: (actor, projectId) => ({
-      pmApproval: optionOf(
-        store(deps, actor),
-        projectId,
-        "site.opt.daily_measure_pm_approval",
-      ),
-    }),
+    context(actor, projectId, id) {
+      const s = store(deps, actor);
+      return {
+        pmApproval: optionOf(
+          s,
+          projectId,
+          "site.opt.daily_measure_pm_approval",
+        ),
+        // A Site Engineer who corrected the draft of the supervisor wrote the
+        // figures, so the check goes to the Construction Manager.
+        ...(rowsOf({ s }, id).some((r) =>
+          isEngineer(s, r.created_by, projectId),
+        ) && { makerRole: "SE" }),
+      };
+    },
     approved,
     returned(g, row, words) {
       g.s.save(sheets, { state: "DRAFT", sent_back: words }, row);

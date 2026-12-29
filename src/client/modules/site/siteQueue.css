@@ -4,6 +4,10 @@
   color: var(--ink);
   font-size: var(--body-size);
 }
+/* My Day gives its buttons a smaller height than the bar of a section has. */
+.frame.frame .siteQueue .deskToggle {
+  min-height: var(--section-bar);
+}
 .siteQueue ul {
   list-style: none;
   margin: 0;

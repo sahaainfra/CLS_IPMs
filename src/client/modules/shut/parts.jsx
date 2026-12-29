@@ -3,7 +3,7 @@ import { ChevronRight, Download, Printer, Search } from "lucide-react";
 import { count, measure, shutReports } from "../../../shared/shuttering";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { paperFile, saveBlob } from "../../platform/print/paperFiles";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { todayIST } from "../../../shared/today";
@@ -134,17 +134,19 @@ export function Line({
     </>
   );
   return open ? (
-    <button type="button" className="shutLine" onClick={open}>
+    <button type="button" className="workRow shutLine" onClick={open}>
       {body}
     </button>
   ) : (
     <div className="shutLine">{body}</div>
   );
 }
-// A table on a desk, two-line rows on a phone. A cell with a figure is right.
-export function List({ phone, heads, rows, empty, t }) {
+// A table on a desk, rows of their own on a phone and a tablet, where a table of
+// seven columns would break its words. A cell with a figure is right.
+export function List({ heads, rows, empty, t }) {
+  const narrow = usePhone(899);
   if (!rows.length) return <p className="enggNote shutEmpty">{t(empty)}</p>;
-  if (phone)
+  if (narrow)
     return (
       <div className="shutLines">
         {rows.map((r) => (

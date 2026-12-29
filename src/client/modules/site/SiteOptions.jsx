@@ -375,7 +375,9 @@ function ChangeRows({ rows, data, named = true, t }) {
             ? (data.projects.find((p) => p.code === c.projectId)?.name ??
               c.projectId)
             : t("Company"),
-          base = c.projectId ? t("Same as company") : inWords(o, o.standard, t),
+          base = c.projectId
+            ? t("Same as company") + " (" + inWords(o, c.company, t) + ")"
+            : inWords(o, o.standard, t),
           word = (v) => (v === null ? base : inWords(o, v, t));
         return (
           <li key={c.id}>

@@ -11,7 +11,7 @@ import { optionOf } from "../src/server/modules/site/options.js";
 import { nextNumber, siteScope } from "../src/server/modules/site/service.js";
 import { actOnItem, createItem, endDelegations, historyOf, itemView, openItem } from "../src/server/modules/site/workItems.js";
 import { costParts, labourPaper, linesOf, saveLabour, sendLabour } from "../src/server/modules/site/labour.js";
-import { saveSheet, sendSheet, sheetPaper } from "../src/server/modules/site/measures.js";
+import { measureResolver, saveSheet, sendSheet, sheetPaper } from "../src/server/modules/site/measures.js";
 import { closeHindrance, daysLost, hindrancePaper, raiseHindrance } from "../src/server/modules/site/hindrances.js";
 import { registerElementSource } from "../src/server/modules/site/selections.js";
 import { dueEntries } from "../src/server/modules/site/myDay.js";
@@ -148,10 +148,11 @@ test("the options: the first value, the value of the company, the own value of a
   const row = mine.options.find((o) => o.key === pct).projects[0];
   assert.deepEqual([row.own, row.value, row.changedBy, row.reason], [5, 5, "Ramesh P", "Tower B is close"]);
   assert.deepEqual(
-    mine.changes.slice(0, 2).map((c) => [c.key, c.projectId, c.from, c.to, c.by]),
+    mine.changes.slice(0, 2).map((c) => [c.key, c.projectId, c.from, c.company, c.to, c.by]),
     [
-      [pct, "LVR-A", null, 5, "Ramesh P"],
-      [due, null, null, "20:00", "Mahesh R"],
+      // Before, the project followed the company, and that was 10 %.
+      [pct, "LVR-A", null, 10, 5, "Ramesh P"],
+      [due, null, null, undefined, "20:00", "Mahesh R"],
     ],
   );
   // The other Project Manager does not see the change of this project.
@@ -562,6 +563,9 @@ test("daily measurement: reason above the plan, no row twice, the maker's own st
     correct = (photoIds) => saveSheet(deps, { actor: actor("kiran.j"), params: { id: draft.id }, body: { version: draft.version, rows: [{ ...row, quantityMilli: 10500, photoIds }] } }, key());
   fails(() => correct([photo, other]), 422, "Check the photos");
   assert.deepEqual(correct([photo]).rows.map((r) => [r.quantity_milli, r.photoIds]), [[10500, [photo]]]);
+  // The Site Engineer wrote these figures, so the Construction Manager checks them.
+  sendSheet(deps, { actor: actor("raju.b"), params: { id: draft.id } }, key());
+  assert.deepEqual(workflow(deps).protocol(actor("ramya.d"), { docType: "SITE_DAILY_MEASURES", docId: draft.id }).waitingWith.names, ["Ramya D"]);
   const paper = save([{ ...row, quantityMilli: 12000, reason: "Second pump came" }]);
   sendSheet(deps, { actor: actor("kiran.j"), params: { id: paper.id } }, key());
   const flow = workflow(deps).protocol(actor("ramya.d"), { docType: "SITE_DAILY_MEASURES", docId: paper.id });
@@ -595,6 +599,8 @@ test("the daily rows fill the match of the joint measurement, and its bill takes
       act("venkat.s", "SITE_DAILY_MEASURES", id);
     },
     match = async () => (await (await as("mounika.s"))("ctr/measurements/JMS-0002/daily-match")).map((l) => l.status);
+  // The demo bill of this work is approved already. Here its approval comes last.
+  db.prepare("UPDATE ctr_bills SET state='SUBMITTED' WHERE reference='SRA-0002'").run();
   assert.deepEqual(lines.map((l) => l.quantity_milli), [182000, 22000, 214000]);
   assert.deepEqual(await match(), ["No daily rows yet", "No daily rows yet", "No daily rows yet"]);
   enter("2026-12-10", [100000, 10000, 100000]);
@@ -616,10 +622,20 @@ test("the daily rows fill the match of the joint measurement, and its bill takes
   bill("SRA-0001");
   assert.deepEqual(memo(), before);
   assert.deepEqual(all("SELECT amount_paise FROM core_posting_queue WHERE event_name='site.post.work_done_accrual' AND project_id='LVR-A'"), [[1550000]]);
+  db.prepare("UPDATE ctr_bills SET state='APPROVED' WHERE reference='SRA-0002'").run();
   bill("SRA-0002");
   bill("SRA-0002");
   assert.equal(memo().length, before.length * 2);
   assert.equal(memo().reduce((a, b) => a + b, 0), 0);
+  // A sheet that is approved after its bill makes no memo: the cost is there.
+  const [row] = db.prepare("SELECT * FROM site_daily_measures WHERE sheet_id=(SELECT id FROM site_daily_measure_sheets WHERE day='2026-12-11' AND project_id='NH44-B')").all();
+  db.prepare("UPDATE site_daily_measures SET accrued_paise=0,accrual_bill_id=NULL WHERE sheet_id=?").run(row.sheet_id);
+  db.prepare("UPDATE site_daily_measure_sheets SET state='SUBMITTED' WHERE id=?").run(row.sheet_id);
+  const count = memo().length,
+    { id: paper } = one("SELECT id FROM wf_instances WHERE doc_id=?", row.sheet_id);
+  measureResolver(deps).onDecision(actor("venkat.s"), { id: paper, doc_id: row.sheet_id, status: "APPROVED" });
+  assert.equal(one("SELECT state FROM site_daily_measure_sheets WHERE id=?", row.sheet_id).state, "APPROVED");
+  assert.equal(memo().length, count);
 });
 
 test("hindrances: cause, order, days, option and claim", () => {

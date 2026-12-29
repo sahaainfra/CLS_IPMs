@@ -174,6 +174,7 @@ export function submitEntry(deps, r, key) {
     flag,
   );
   check(row.state === "DRAFT", 409, "Only a draft can be sent");
+  check(row.created_by === r.actor.userId, 403, "Only the maker can submit");
   return atomic(deps.db, () => {
     g.s.save(table, { state: "SUBMITTED", sent_back: null }, row);
     sendForApproval(

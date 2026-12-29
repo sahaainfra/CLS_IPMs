@@ -139,7 +139,6 @@ function Register({ actor, route, go, scope, t }) {
             <Find label={t("Search")} value={q} change={first(find)} />
           </div>
           <List
-            phone={phone}
             t={t}
             empty="No movements here"
             heads={[

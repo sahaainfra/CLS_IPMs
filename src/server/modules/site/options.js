@@ -67,30 +67,41 @@ function describe(s, rows, projects, { page, ...option }) {
   };
 }
 // The last changes, from the audit: the value before and after, and the reason.
-// A value of a project that this person may not open stays out.
+// Where a project follows the company, the value of the company at that time
+// stands beside it. A value of a project that this person may not open stays out.
 function changes(s, projects) {
+  const saved = (x) => (x && !x.deleted_at ? JSON.parse(x.value) : null),
+    company = s.all(
+      `SELECT rowid AS row,after_json FROM core_audit WHERE company_id=? AND entity='site_options'
+         AND json_extract(after_json,'$.project_id') IS NULL AND json_extract(after_json,'$.event') IS NULL ORDER BY rowid DESC`,
+      s.c,
+    ).map((r) => ({ row: r.row, now: JSON.parse(r.after_json) })),
+    then = (key, row) => {
+      const last = company.find((c) => c.row < row && c.now.key === key);
+      return (last && saved(last.now)) ?? register.get(key)?.standard;
+    };
   return s
     .all(
-      `SELECT a.id,a.before_json,a.after_json,a.created_at,u.name FROM core_audit a LEFT JOIN iam_users u ON u.id=a.created_by AND u.company_id=a.company_id
+      `SELECT a.rowid AS row,a.id,a.before_json,a.after_json,a.created_at,u.name FROM core_audit a LEFT JOIN iam_users u ON u.id=a.created_by AND u.company_id=a.company_id
        WHERE a.company_id=? AND a.entity='site_options'
          AND (json_extract(a.after_json,'$.project_id') IS NULL OR json_extract(a.after_json,'$.project_id') IN (SELECT value FROM json_each(?)))
-       ORDER BY a.created_at DESC,a.id LIMIT 50`,
+       ORDER BY a.rowid DESC LIMIT 50`,
       s.c,
       JSON.stringify(projects.map((p) => p.code)),
     )
     .map((r) => {
       const old = JSON.parse(r.before_json),
-        now = JSON.parse(r.after_json),
-        value = (x) => (x && !x.deleted_at ? JSON.parse(x.value) : null);
+        now = JSON.parse(r.after_json);
       return {
         id: r.id,
         key: now.key,
         projectId: now.project_id ?? null,
         refused: now.event === "refused",
-        from: value(old),
-        to: now.event === "refused" ? null : value(now),
+        from: saved(old),
+        to: now.event === "refused" ? null : saved(now),
+        ...(now.project_id && { company: then(now.key, r.row) }),
         by: r.name ?? "",
-        at: r.created_at,
+        at: now.updated_at ?? r.created_at,
         reason: now.reason ?? "",
       };
     })

@@ -61,10 +61,11 @@
   gap: 10px;
   grid-template-columns: minmax(0, 1fr) auto minmax(52px, auto);
   width: 100%;
-  min-height: max(34px, var(--touch));
+  min-height: max(var(--control), var(--touch));
   padding: 4px 7px;
   border: 0;
   border-radius: 7px;
+  box-shadow: none;
   color: var(--ink);
   background: none;
   text-align: left;
@@ -102,9 +103,16 @@
   font-size: var(--detail-size);
 }
 /* ---------- rows ---------- */
+/* The space above the first row is for the finger on the bar of the section. */
 .shutLines {
   display: grid;
-  padding-inline: 6px;
+  padding: 4px 6px 0;
+}
+.shutPage > .shutLines {
+  padding-block: 2px;
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--surface);
 }
 .shutLines > .shutLine + .shutLine {
   border-top: 1px solid var(--edge);
@@ -118,7 +126,7 @@
   gap: 10px;
   width: 100%;
   height: auto;
-  min-height: 44px;
+  min-height: max(44px, var(--list-height));
   padding: 6px 7px;
   border: 0;
   border-radius: 0;
@@ -129,16 +137,17 @@
   font-weight: 400;
   white-space: normal;
 }
-.shutLine > span:first-child {
+.frame.frame .content .shutPage .shutLine > span:first-child {
   display: grid;
   flex: 1;
   gap: 1px;
+  max-width: none;
 }
 .shutLine > svg {
   flex: none;
   color: var(--muted);
 }
-.shutFigure {
+.frame.frame .content .shutPage .shutLine > .shutFigure {
   display: grid;
   flex: none;
   gap: 2px;
@@ -177,6 +186,11 @@
 @media (min-width: 700px) {
   .shutBar {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 699px) {
+  .shutBar > .shutFind {
+    grid-column: 1 / -1;
   }
 }
 .shutPick {
@@ -262,14 +276,14 @@
 .frame.frame .shutPage .shutOpen {
   --target-margin: 0;
   height: auto;
-  min-height: max(28px, var(--touch));
+  min-height: max(var(--small-control), var(--touch));
   padding: 2px 0;
   border: 0;
   color: var(--brand-desk-action);
   background: none;
   font-weight: 650;
   text-align: left;
-  white-space: normal;
+  white-space: nowrap;
 }
 /* ---------- a record ---------- */
 .shutRecord {
