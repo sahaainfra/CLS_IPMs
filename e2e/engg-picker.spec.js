@@ -79,6 +79,7 @@ everySize("Drawing picker, file and use log", async (page, w) => {
   await line
     .getByRole("combobox", { name: "Activity" })
     .selectOption({ label: "Slab 12 casting · Tower B" });
+  await root.getByLabel("Location", { exact: true }).fill("Slab 12");
   await expect(chips).toHaveCount(1);
   await review("form");
   // ---------- the sheet ----------
