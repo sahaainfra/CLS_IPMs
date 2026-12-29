@@ -9,6 +9,7 @@ import subcontracts from "./text/subcontracts.json" with { type: "json" };
 import bd from "./text/bd.json" with { type: "json" };
 import tenders from "./text/tenders.json" with { type: "json" };
 import sor from "./text/sor.json" with { type: "json" };
+import ohp from "./text/ohp.json" with { type: "json" };
 import proc from "./text/proc.json" with { type: "json" };
 import procTerms from "./text/procTerms.json" with { type: "json" };
 import plant from "./text/plant.json" with { type: "json" };
@@ -58,6 +59,7 @@ export const texts = new Map(
     ...bd,
     ...tenders,
     ...sor,
+    ...ohp,
     ...proc,
     ...procTerms,
     ...plant,

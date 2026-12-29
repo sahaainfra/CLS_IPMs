@@ -133,6 +133,7 @@ export function costData(g, r, discount = 0) {
     target,
     sensitivity,
     profileVersion: x.profileVersion,
+    profileCode: x.ohp?.code ?? null,
     reason: x.reason,
     comparison:
       target == null || margin == null

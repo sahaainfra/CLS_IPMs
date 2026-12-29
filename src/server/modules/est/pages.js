@@ -1,4 +1,6 @@
 import { setting } from "./settings.js";
+import { costDefaults, profileOf } from "./ohp.js";
+import { today } from "../updates/store.js";
 import { pages } from "../../../shared/estPages.js";
 import { estScope } from "./library.js";
 import { allowed, saveSheet, sheets } from "./sheets.js";
@@ -59,11 +61,19 @@ function scope(deps, a, body, permission, flag, write, path) {
   return g;
 }
 function read(g, path, q, flag) {
-  if (path === "taxes")
+  if (path === "taxes") {
+    const ohp =
+      g.projects.length === 1
+        ? profileOf(g, g.projects[0].code, q.day || today(g.deps))
+        : null;
     return {
       rows: taxes(g, q.day),
-      defaults: setting(g.s, "est.addons.default")?.value,
+      defaults: ohp
+        ? costDefaults(ohp)
+        : setting(g.s, "est.addons.default")?.value,
+      profile: ohp && ohp.code + " v" + ohp.revision + " · " + ohp.name,
     };
+  }
   if (flag.endsWith("2")) return sheets(g, path, q);
   const options = summaries(g).filter(
     (x) => path !== "import" || ["DRAFT", "RETURNED"].includes(x.state),

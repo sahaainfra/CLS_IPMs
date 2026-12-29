@@ -330,3 +330,7 @@
     display: none;
   }
 }
+.ohpEstLine small {
+  display: block;
+  color: var(--muted);
+}

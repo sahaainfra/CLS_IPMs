@@ -1,6 +1,7 @@
 import { routes as awards } from "./awards.js";
 import { routes as credentials } from "./credentials.js";
 import { routes as leads } from "./leads.js";
+import { routes as ohp } from "./ohp.js";
 import { routes as options } from "./options.js";
 import { routes as submissions } from "./submissions.js";
 import { routes as tenders } from "./tenders.js";
@@ -12,4 +13,5 @@ export const bdRoutes = [
   ...submissions,
   ...awards,
   ...credentials,
+  ...ohp,
 ];

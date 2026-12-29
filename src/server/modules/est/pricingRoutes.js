@@ -20,6 +20,7 @@ import {
   released,
 } from "./boq.js";
 import { setDefaults, setting } from "./settings.js";
+import { hasProfile } from "./ohp.js";
 import { download } from "./priced.js";
 
 export function pricingRoutes() {
@@ -95,15 +96,20 @@ export function mountPricing(api, deps, collect) {
     (g, b, id) => syncRate(g, id, b),
     { require: [analyse, cost] },
   );
-  route("put", "/est/settings", "est.settings.edit", (g, b) => ({
-    id: setDefaults(g.s, b.code, b.value),
-  }));
+  route("put", "/est/settings", "est.settings.edit", (g, b) => {
+    check(
+      b.code !== "est.addons.default" || !hasProfile(g, today(deps)),
+      409,
+      "These percentages come from the released profile of overheads and profit",
+    );
+    return { id: setDefaults(g.s, b.code, b.value) };
+  });
   route(
     "get",
     "/est/settings",
     "est.settings.edit",
-    (g) =>
-      Object.fromEntries(
+    (g) => ({
+      ...Object.fromEntries(
         [
           "est.addons.default",
           "est.margin.target",
@@ -111,6 +117,8 @@ export function mountPricing(api, deps, collect) {
           "est.gst.treatment",
         ].map((k) => [k, setting(g.s, k)?.value]),
       ),
+      profiles: hasProfile(g, today(deps)),
+    }),
     { single: true },
   );
   for (const base of ["/mdm/rate-analyses", "/mdm/analyses"]) {

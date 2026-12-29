@@ -19,7 +19,8 @@ import {
 } from "../../src/server/modules/mdm/ohpProfiles.js";
 import { store } from "../../src/server/modules/updates/store.js";
 import { books, costIndexes, slips } from "./rate-schedules/books.js";
-import { profiles } from "./rate-schedules/profiles.js";
+import { saveBookYear, saveNorm } from "../../src/server/modules/bd/ohp.js";
+import { bookYear, demoNorms, profiles } from "./rate-schedules/profiles.js";
 import { withBd } from "../../src/server/modules/bd/index.js";
 import { withEst } from "../../src/server/modules/est/index.js";
 import { seedTenders } from "./tenders/story.js";
@@ -138,6 +139,26 @@ export function seedBdRows(db, config) {
         submitProfile(at(p.day), commercial, id, "demo-" + id);
         approve(p.day, "OH_PROFIT_PROFILE", id, ["suresh.b", "ravi.s"]);
       }
+    for (const [code, kind, pctMilli, page] of demoNorms) {
+      const book = editions(s, code).find((b) => b.state === "APPROVED");
+      if (
+        !s.one(
+          "SELECT 1 FROM bd_ohp_norms WHERE company_id=? AND book_id=? AND kind=?",
+          s.c,
+          book.id,
+          kind,
+        )
+      )
+        saveNorm(at("2026-12-02"), as("prasad.v"), {
+          bookId: book.id,
+          kind,
+          pctMilli,
+          page,
+          note: "Demo figure, invented",
+        });
+    }
+    if (!s.one("SELECT 1 FROM bd_ohp_book_years WHERE company_id=?", s.c))
+      saveBookYear(at("2026-11-20"), as("lakshmi.v"), bookYear);
     seedTenders({ db, as, at });
     return count() - before;
   }

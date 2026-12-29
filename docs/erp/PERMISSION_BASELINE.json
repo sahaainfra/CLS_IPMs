@@ -1216,5 +1216,9 @@
   "bd.credential.create": ["TDREX", "TDRMGR"],
   "bd.emd.create": ["TDREX", "TDRMGR"],
   "bd.submission.create": ["TDREX", "TDRMGR"],
-  "bd.award.create": ["TDRMGR", "COMMGR"]
+  "bd.award.create": ["TDRMGR", "COMMGR"],
+  "bd.ohp.view": ["EST", "ESTMGR", "TDRMGR", "COMMGR", "ACCMGR", "CFO", "DIR", "MD"],
+  "bd.ohp.edit": ["COMMGR"],
+  "bd.ohp.norms": ["ESTMGR"],
+  "bd.ohp.books": ["ACCMGR", "CFO"]
 }

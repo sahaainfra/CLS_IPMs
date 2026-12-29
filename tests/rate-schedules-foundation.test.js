@@ -314,7 +314,7 @@ test("a profile counts from its last yes and keeps its older versions", () =>
     decide("ravi.s", "OH_PROFIT_PROFILE", id);
     const now = releasedProfile(s(), "OHP-02");
     assert.deepEqual(
-      [now.revision, now.lines.length, now.lines[0].pct_milli],
+      [now.revision, now.lines.length, now.lines[0].pctMilli],
       [2, 1, 9100],
     );
     assert.equal(s().find("ra_ohp_profiles", before.id).state, "SUPERSEDED");

@@ -7,6 +7,12 @@ import {
   tenderView,
 } from "../../../shared/bd.js";
 import { tenderDataPath } from "../../../shared/tenders.js";
+import {
+  ohpFlag,
+  ohpPath,
+  ohpProfilePath,
+  ohpView,
+} from "../../../shared/ohp.js";
 // The pages of Tenders. Each area of the module adds its own block.
 const setup = [
   {
@@ -28,4 +34,23 @@ const tenders = [
     Page: lazy(() => import("./TenderData")),
   },
 ];
-export const bdPages = [...setup, ...tenders];
+const overheads = [
+  {
+    path: ohpPath,
+    label: "Overheads and profit",
+    permission: ohpView,
+    flag: ohpFlag,
+    icon: "calculator",
+    Page: lazy(() => import("./OhpProfiles")),
+  },
+  {
+    path: ohpProfilePath,
+    label: "Overhead and profit profile",
+    permission: ohpView,
+    flag: ohpFlag,
+    icon: "calculator",
+    menu: false,
+    Page: lazy(() => import("./OhpProfile")),
+  },
+];
+export const bdPages = [...setup, ...tenders, ...overheads];

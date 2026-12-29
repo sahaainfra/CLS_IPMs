@@ -10,7 +10,11 @@ function listed(s, table) {
     s.c,
   )) {
     const base = rows.get(r.code);
-    rows.set(r.code, { ...r, id: base?.id ?? r.id });
+    rows.set(r.code, {
+      ...r,
+      id: base?.id ?? r.id,
+      project_types: r.project_types ?? base?.project_types,
+    });
   }
   return [...rows.values()];
 }
@@ -31,6 +35,11 @@ export const disciplines = (s) =>
     code: r.code,
     name: r.name,
   }));
+// The discipline that a kind of project belongs to, or null.
+export const disciplineOf = (s, projectType) =>
+  listed(s, "ra_disciplines").find((r) =>
+    JSON.parse(r.project_types ?? "[]").includes(projectType),
+  )?.code ?? null;
 export const states = (s) =>
   s.all(
     "SELECT code,name FROM core_states WHERE (company_id=? OR company_id IS NULL) AND deleted_at IS NULL GROUP BY code ORDER BY name",

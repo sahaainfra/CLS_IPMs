@@ -170,7 +170,11 @@ export function sheetRows(g, r) {
     ...extras.map((x) => ({
       code,
       group: "Add-ons",
-      name: addonNames[x.key] + " " + (r.settings[x.key] || 0) / 1000 + "%",
+      name:
+        (x.label ?? addonNames[x.key]) +
+        " " +
+        (x.pctMilli ?? r.settings[x.key] ?? 0) / 1000 +
+        "%",
       amount: money(x.amount),
     })),
     {

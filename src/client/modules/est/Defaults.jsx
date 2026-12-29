@@ -16,7 +16,14 @@ export function Defaults({ project, t }) {
   return (
     <details className="panel padBox">
       <summary>{t("Company settings")}</summary>
-      {["est.addons.default", "est.margin.target", "est.unbalanced.band"].map(
+      {data.profiles && (
+        <p>
+          {t("Percentages come from the released profile of overheads and profit.")}
+        </p>
+      )}
+      {["est.addons.default", "est.margin.target", "est.unbalanced.band"]
+        .filter((code) => !data.profiles || code !== "est.addons.default")
+        .map(
         (code) => {
           const profile = code === "est.addons.default";
           const values = profile

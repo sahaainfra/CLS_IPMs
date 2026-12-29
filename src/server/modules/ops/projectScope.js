@@ -138,6 +138,7 @@ export const scope = {
   ...list(
     "company",
     `ra_cost_indexes ra_own_rates ra_ohp_profiles ra_ohp_lines bd_options bd_changes
+     ra_ohp_options bd_ohp_norms bd_ohp_book_years
      bd_leads bd_opportunities bd_contacts bd_interactions bd_stage_log bd_amendments
      tdr_tenders tdr_team tdr_team_tasks tdr_eligibility tdr_bid_decisions tdr_addenda tdr_queries tdr_date_log tdr_amendments
      tdr_emd tdr_submissions tdr_bid_results tdr_competitors tdr_negotiations tdr_awards tdr_credentials tdr_tender_credentials

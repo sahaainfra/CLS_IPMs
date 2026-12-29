@@ -31,14 +31,17 @@ export const bookKinds = {
 export const profileKinds = {
   SITE_OVERHEAD: "Site overheads",
   HEAD_OFFICE: "Head office overheads",
+  FINANCE: "Finance cost",
   PROFIT: "Contractor's profit",
-  WATER: "Water charges",
+  WATER: "Water and electricity",
   CESS: "Labour cess",
   TAX: "Tax",
   CONTINGENCY: "Contingency",
   INSURANCE: "Insurance",
   ESCALATION: "Escalation",
   OTHER: "Other",
+  // Only a book gives these two as one percentage.
+  OVERHEAD_PROFIT: "Overheads and profit together",
 };
 // How an item of a schedule is priced.
 export const rateKinds = {

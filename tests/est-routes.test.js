@@ -167,7 +167,8 @@ test("Create, edit, check and add BOQ, approve estimate, review, submit discount
   const add = { ...b, action: "add" };
   const result = await get("est/import", "POST", add, 200, "add");
   assert.deepEqual(await get("est/import", "POST", add, 200, "add"), result);
-  assert.equal((await record()).selling_paise, 21000);
+  // 20,000 with 5 % overhead and the 1 % contingency of the released profile.
+  assert.equal((await record()).selling_paise, 21200);
   const draftRecord = await record();
   await get(
     "est/submit",
@@ -258,7 +259,7 @@ test("Create, edit, check and add BOQ, approve estimate, review, submit discount
   await sign("EST_BID", submitted.id);
   const final = await get("est/bid-price" + query);
   assert.equal(final.state, "APPROVED");
-  assert.deepEqual(final.figures, bidPreview(20000, 21000, 1000, 18000));
-  assert.equal(final.figures.bid, 24532);
+  assert.deepEqual(final.figures, bidPreview(20000, 21200, 1000, 18000));
+  assert.equal(final.figures.bid, 24766);
   assert.equal(final.at, 2);
 });

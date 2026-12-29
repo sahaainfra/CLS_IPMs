@@ -686,6 +686,7 @@ Site work: use `src/server/modules/site/`. `siteScope`, `siteRecord` and the che
 | Page | Gate | Permission |
 | --- | --- | --- |
 | /bd/settings/rate-schedules | ff.bd.p0850 | bd.settings.manage |
+| /bd/settings/overheads-profit, /bd/settings/overheads-profit/profile | ff.bd.p0852 | bd.ohp.view |
 
 Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) and `ra_sor_items`. A schedule of the whole company has `company_wide=1` and is made by `src/server/modules/mdm/books.js`; the books of one project keep `schedules.js` and the type `MDM_SOR`. `authority_id` holds the `id` of `ra_sor_authorities`, `discipline` a code of `ra_disciplines`, `book_kind` a code of `bookKinds` in `src/shared/rateSchedules.js`. Read both masters through `mdm/masters.js`. A row without a company is the start list. `releasedProfile(s, code)` in `mdm/ohpProfiles.js` gives the percentages of a costing. No percentage is written in the program.
 
@@ -698,6 +699,8 @@ Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) 
 | /admin/schedule-of-rates/cost-index | ff.mdm.p0650 | mdm.analyse.view |
 
 `mdm/sorLibrary.js` reads: `library`, `pick` (the edition in force on a date), `search`, `bookRecord`, `bookItems`, `itemOn` (an item as it stands on a day). `mdm/sorRate.js` has `rateOf(s, itemId, {place, day, region, escalateTo})`, the only place that works out the rate of a schedule on a date; every caller shows its steps. `mdm/corrections.js` makes slips, `mdm/costIndexes.js` makes cost indexes, `mdm/sorItems.js` checks items and joins the words of a heading with those of its items. An edition, a slip and a cost index are released by one type of paper, `SOR_EDITION` (`mdm/releases.js`). `chapter_id` of an item holds the code of its chapter in `ra_sor_chapters`, not an id. Drafts of slips and indexes need `mdm.rate.edit`; a draft edition keeps `mdm.analyse.edit`.
+
+Overheads and profit (ERP-365): `mdm/ohpProfiles.js` keeps the versions (`saveProfile`, `submitProfile`, `inForce(s, day)`, `pickProfile(s, tender, day)`, `projectProfile`), `mdm/ohpMath.js` the arithmetic (`waterfall`, `financePercent`, `withChanges`), `bd/ohp.js` the routes `/bd/ohp/*`, the figures of the books and `costingLines` for the costing of a tender. A paper that uses a profile keeps `keptOf(profile)` in its own row; analyses and estimates have it in `settings.ohp`.
 
 Tenders are in `src/server/modules/bd/`, one service file for each area: `leads.js`, `tenders.js`, `submissions.js`, `awards.js`, `credentials.js`, `options.js`. Each file exports `tables`, `routes` and `resolvers`, and `index.js` and `routes.js` collect them. `bdOption(s, key)` reads an option of `src/shared/bdOptions.js`. `tenderFilter`, `seesTender` and `openTender` in `access.js` decide who sees a tender. `companyPaper` in `src/server/platform/workflow/companyPapers.js` is the approval of a paper of the whole company, which is filed under the first project. The steps are in `seeds/base/approval-matrix-10.js`, the alerts of the last yes in `seeds/base/approval-alert-catalogue-10.js`. Money goes to Accounts with the events `bd.post.*`. New roles: ESTMGR, TDRMGR, TDREX, MD.
 

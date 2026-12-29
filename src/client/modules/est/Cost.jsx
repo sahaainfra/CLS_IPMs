@@ -80,7 +80,7 @@ export function Cost({ tab, row, r, t, reload, go }) {
                 · {t(d.comparison)} {d.target != null && d.target / 1000 + "%"}
               </b>
               <small>
-                {t("Profile")} {t("v")}{d.profileVersion || "—"} · {t(r.gst_treatment)} ·{" "}
+                {d.profileCode ?? t("Profile")} {t("v")}{d.profileVersion || "—"} · {t(r.gst_treatment)} ·{" "}
                 {d.reason}
               </small>
               {editable && (

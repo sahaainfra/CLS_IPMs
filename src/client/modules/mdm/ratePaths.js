@@ -1,3 +1,4 @@
+import { ohpPath } from "../../../shared/ohp.js";
 export const analysisPath = "/admin/rate-analyses";
 export const recordPath = analysisPath + "/analysis";
 export const impactPath = analysisPath + "/impact";
@@ -10,4 +11,5 @@ export const rateTabs = [
   ["/bd/settings/overheads-profit", "Overheads and profit"],
   [analysisPath, "Rate analyses"],
   [impactPath, "Impact"],
+  [ohpPath, "Overheads and profit"],
 ];

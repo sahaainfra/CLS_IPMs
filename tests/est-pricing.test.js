@@ -240,7 +240,9 @@ test("Connected registers, permission checks, template preview, profile and draf
     db.prepare("SELECT count(*) AS n FROM est_documents").get().n;
   const fresh = await get("mdm/rate-analyses/new/builder" + q);
   assert.equal(fresh.lines.length, 0);
-  assert.equal(fresh.profileVersion, 1);
+  // The released profile OHP-01 v3 stands in place of the older company setting.
+  assert.equal(fresh.profileVersion, 3);
+  assert.equal(fresh.ohp.code, "OHP-01");
   const before = count(),
     start = await get("mdm/rate-analyses/start", "POST", {
       projectId: p,
@@ -249,7 +251,7 @@ test("Connected registers, permission checks, template preview, profile and draf
       day: "2026-12-01",
     });
   assert.equal(count(), before);
-  assert.equal(start.profileVersion, 1);
+  assert.equal(start.profileVersion, 3);
   const body = {
     projectId: p,
     title: "Excavation",
