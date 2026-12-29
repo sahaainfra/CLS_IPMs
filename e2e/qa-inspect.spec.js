@@ -125,7 +125,18 @@ everySize(
     expect([row().state, row().finalized_at]).toEqual(["INSPECTING", null]);
     // C2 has a checklist of its own. Not OK needs a photo, and a hold line a rejection.
     await expect(root.locator('[data-answer="OK"]')).toHaveCount(0);
-    for (const k of ["BARS", "LAPS", "CLEAN"]) await answer(root, k, "OK");
+    // One line more, for this request alone (ERP-110).
+    await button(root, "Add a line").click();
+    const form = page.getByRole("dialog");
+    await form.getByLabel("Line", { exact: true }).fill("Bars wiped dry after the rain");
+    await form.getByLabel("What is entered").selectOption("YES_NO");
+    await form.getByLabel("Reason").fill("It rained this morning");
+    await review(page, w, "add-line");
+    await button(form, "Save").click();
+    await expect(form).toHaveCount(0);
+    await expect(root.locator("[data-check]")).toHaveCount(5);
+    await expect(root.locator('[data-check="EXTRA_1"] [data-pick="OK"]')).toHaveText("Yes");
+    for (const k of ["BARS", "LAPS", "CLEAN", "EXTRA_1"]) await answer(root, k, "OK");
     await answer(root, "COVER", "NOT_OK");
     await expect(root.locator('[data-check="COVER"]')).toContainText("Add a photo");
     await root.locator('[data-check="COVER"] input[capture]').setInputFiles(picture("before"));
@@ -157,7 +168,7 @@ everySize(
       await language(page, l);
       await page.goto("/#/qa/inspection-requests/inspect?project=LVR-A&id=" + request("reference=?", "RFI-0144").id);
       await page.reload();
-      await expect(root.locator("[data-check]")).toHaveCount(4);
+      await expect(root.locator("[data-check]")).toHaveCount(6);
       await expect(place).toBeVisible();
       await review(page, w, "start-" + l);
     }
@@ -186,7 +197,10 @@ test("An inspection without signal", async ({ page }) => {
   expect(await held()).toBe("Shuttering RFI-0144, Sunitha K");
   await page.context().setOffline(true);
   await button(page.locator(".phoneAction"), "Start inspection").click();
-  for (const k of ["LINE", "PROPS", "JOINTS", "CLEAN"]) await answer(root, k, "OK");
+  for (const k of ["COVER", "LINE", "PROPS", "JOINTS", "CLEAN", "OWN_1"]) await answer(root, k, "OK");
+  // The line that the project added asks for a photo of its own (ERP-110).
+  await root.locator('[data-check="OWN_1"] input[capture]').setInputFiles(picture("after"));
+  await expect(root.locator('[data-check="OWN_1"] [data-shots]')).toHaveAttribute("data-shots", "1");
   await strip(root, ["before", "after", "before"]);
   await expect(root.locator(".siteQueue")).toContainText("Waiting to send");
   await expect(page.locator(".phoneAction")).toContainText("Decide when online (protocol)");
@@ -196,7 +210,7 @@ test("An inspection without signal", async ({ page }) => {
   await page.context().setOffline(false);
   await expect(root.locator(".siteQueue")).toHaveCount(0, { timeout: 30000 });
   await saved(root);
-  expect([now().state, given(), look().entered_offline, JSON.parse(look().photo_ids_json).length]).toEqual(["INSPECTING", 4, 1, 3]);
+  expect([now().state, given(), look().entered_offline, JSON.parse(look().photo_ids_json).length]).toEqual(["INSPECTING", 6, 1, 3]);
   await expect(decide(page, 390, "APPROVED")).toBeEnabled();
   await review(page, 390, "online-again");
   await decide(page, 390, "APPROVED").click();
