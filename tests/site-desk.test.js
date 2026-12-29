@@ -188,6 +188,12 @@ test("progress writes one draft row of the daily measurement", async () => {
   assert.deepEqual(measures(), [[2540, "MT", id, 1, "DRAFT"]]);
   assert.equal(one("SELECT count(*) n FROM site_work_item_events WHERE item_id=? AND action='progress' AND at LIKE '2026-12-18%'", id).n, 1);
   assert.equal(one("SELECT entered_offline n FROM site_work_item_events WHERE item_id=? ORDER BY sequence DESC", id).n, 1);
+  // An entry with signal is no entry without signal, unless it came late.
+  const flag = async (offline) => {
+    await act("raju.b", id, "comment", { note: "Test", offline });
+    return one("SELECT entered_offline n FROM site_work_item_events WHERE item_id=? ORDER BY sequence DESC", id).n;
+  };
+  assert.deepEqual([await flag({ madeAt: new Date(clock()).toISOString(), direct: true }), await flag({ madeAt: new Date(clock() - 600000).toISOString(), direct: true })], [0, 1]);
   // A later figure of the day takes its place and keeps the photos.
   await act("raju.b", id, "progress", { note: "One more bay", actualMilli: 2600, photoIds: [photo("raju.b")] });
   assert.deepEqual(measures(), [[2600, "MT", id, 2, "DRAFT"]]);

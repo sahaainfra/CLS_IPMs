@@ -133,7 +133,12 @@ export function offlineFacts(g, offline) {
     422,
     `An entry may be ${days} days old at most`,
   );
-  return { entered_offline: 1, made_at: new Date(at).toISOString() };
+  // An entry that was made with signal and came at once did not wait anywhere.
+  const waited = offline.direct !== true || now - at > 120000;
+  return {
+    entered_offline: Number(waited),
+    made_at: new Date(at).toISOString(),
+  };
 }
 // The record changed after the phone read it. The answer carries what stands on
 // the server now and what was sent, for the person to pick.

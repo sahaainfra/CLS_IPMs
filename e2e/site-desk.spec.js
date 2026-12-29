@@ -134,6 +134,8 @@ everySize(
     await button(dialog, "Send back").click();
     await expect(dialog).toHaveCount(0);
     await expect(detail).toContainText("Cover blocks are missing");
+    // All of it was made with signal.
+    await expect(detail).not.toContainText("Without signal");
     await expect(detail).toContainText("Sent back");
     // The blocked work of the bridge names its query.
     await projectSession(page, "gopal.k", () => code);
