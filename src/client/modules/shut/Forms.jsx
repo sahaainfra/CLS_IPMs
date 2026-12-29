@@ -51,9 +51,9 @@ const Whole = ({ label, ...more }) => (
     <input type="number" inputMode="numeric" min="1" step="1" {...more} />
   </label>
 );
-export function Form({ title, t, close, busy, error, submit, children, label = "Save" }) {
+export function Form({ words, t, close, busy, error, submit, children, label = "Save" }) {
   return (
-    <Overlay title={title} close={close} t={t}>
+    <Overlay title={words} close={close} t={t}>
       <form
         className="enggForm"
         onSubmit={(e) => {
@@ -137,7 +137,7 @@ export function ItemForm({ item = null, projects, scope, t, close, done }) {
     );
   return (
     <Form
-      title={item ? "Change the item" : "Add item"}
+      words={item ? "Change the item" : "Add item"}
       submit={save}
       {...{ t, close, busy, error }}
     >
@@ -272,7 +272,7 @@ export function PlaceForm({ projects, scope, t, close, done }) {
     { data } = useStart(project);
   return (
     <Form
-      title={"Add place"}
+      words="Add place"
       {...{ t, close, busy, error }}
       submit={(f) =>
         send(
@@ -315,7 +315,7 @@ export function ComponentForm({ row = null, projects, scope, t, close, done }) {
     linked = data && row?.revisionId;
   return (
     <Form
-      title={row ? "Change the component" : "Add component"}
+      words={row ? "Change the component" : "Add component"}
       {...{ t, close, busy, error }}
       submit={(f) =>
         send(

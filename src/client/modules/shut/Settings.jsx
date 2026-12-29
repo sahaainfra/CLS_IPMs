@@ -110,7 +110,7 @@ function Change({ o, p = null, v = null, t, close, done }) {
     now = p ? v.value : o.company.value;
   return (
     <Form
-      title={o.label}
+      words={o.label}
       {...{ t, close, busy, error }}
       submit={(f) =>
         send(

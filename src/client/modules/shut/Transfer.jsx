@@ -10,7 +10,7 @@ export function Depart({ d, t, close, done }) {
   const { busy, send, error } = useSend("shut/moves/" + d.id, t);
   return (
     <Form
-      title={"Dispatch"}
+      words="Dispatch"
       label="Dispatch"
       {...{ t, close, busy, error }}
       submit={(f) =>
@@ -61,7 +61,7 @@ export function Arrive({ d, t, actor, close, done }) {
     );
   return (
     <Form
-      title={"Count and receive"}
+      words="Count and receive"
       label="Receive"
       {...{ t, close, busy, error }}
       submit={async (f) => {

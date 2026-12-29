@@ -321,7 +321,7 @@ function SetForm({ set = null, projects, scope, t, close, done }) {
       write(lines.map((l) => (l.key === key ? { ...l, ...more } : l)));
   return (
     <Form
-      title={set ? "Change the set" : "Add set"}
+      words={set ? "Change the set" : "Add set"}
       {...{ t, close, busy, error }}
       submit={(f) =>
         send(
