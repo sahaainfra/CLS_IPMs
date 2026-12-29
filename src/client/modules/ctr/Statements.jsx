@@ -274,167 +274,172 @@ export default function Statements({ actor, go, scope, hasPath }) {
           )
         }
       />
-      <DeskTabs label={title}>
-        {statementKinds.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={kind === key}
-            onClick={() => {
-              fail("");
-              pick(key);
-            }}
-          >
-            {t(label)}
-          </button>
-        ))}
-      </DeskTabs>
-      {d && (
-        <section className="noteCard">
-          <DeskSection
-            key={phone ? "phone" : "wide"}
-            title={
-              d.subcontractor?.name ??
-              t(d.parties.length ? "All subcontractors" : "Subcontractor")
-            }
-            icon={SlidersHorizontal}
-            initial={!phone}
-            summary={phone ? null : fullDate(d.from) + " – " + fullDate(d.to)}
-          >
-            <div className="stmAsk">
-              {(!scope || scope === "all") && d.projects.length > 1 && (
+      <div className="stmBody">
+        <DeskTabs label={title}>
+          {statementKinds.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={kind === key}
+              onClick={() => {
+                fail("");
+                pick(key);
+              }}
+            >
+              {t(label)}
+            </button>
+          ))}
+        </DeskTabs>
+        {d && (
+          <section className="noteCard">
+            <DeskSection
+              key={phone ? "phone" : "wide"}
+              title={
+                d.subcontractor?.name ??
+                t(d.parties.length ? "All subcontractors" : "Subcontractor")
+              }
+              icon={SlidersHorizontal}
+              initial={!phone}
+              summary={phone ? null : fullDate(d.from) + " – " + fullDate(d.to)}
+            >
+              <div className="stmAsk">
+                {(!scope || scope === "all") && d.projects.length > 1 && (
+                  <label>
+                    {t("Project")}
+                    <select
+                      value={q.projectId}
+                      onChange={(e) =>
+                        change({ projectId: e.target.value, workOrderId: "" })
+                      }
+                    >
+                      <option value="all">{t("All projects")}</option>
+                      {d.projects.map((p) => (
+                        <option key={p.code} value={p.code}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <label>
-                  {t("Project")}
+                  {t("Subcontractor")}
                   <select
-                    value={q.projectId}
+                    name="firm"
+                    value={d.subcontractor?.id ?? ""}
                     onChange={(e) =>
-                      change({ projectId: e.target.value, workOrderId: "" })
+                      change({
+                        subcontractorId: e.target.value,
+                        workOrderId: "",
+                      })
                     }
                   >
-                    <option value="all">{t("All projects")}</option>
-                    {d.projects.map((p) => (
-                      <option key={p.code} value={p.code}>
+                    {["billwise", "recoveries", "tds", "gst"].includes(
+                      kind,
+                    ) && <option value="">{t("All subcontractors")}</option>}
+                    {d.parties.map((p) => (
+                      <option key={p.id} value={p.id}>
                         {p.name}
                       </option>
                     ))}
                   </select>
                 </label>
-              )}
-              <label>
-                {t("Subcontractor")}
-                <select
-                  name="firm"
-                  value={d.subcontractor?.id ?? ""}
-                  onChange={(e) =>
-                    change({ subcontractorId: e.target.value, workOrderId: "" })
-                  }
-                >
-                  {["billwise", "recoveries", "tds", "gst"].includes(kind) && (
-                    <option value="">{t("All subcontractors")}</option>
-                  )}
-                  {d.parties.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {t("Work order")}
-                <select value={d.workOrderId} onChange={field("workOrderId")}>
-                  <option value="">{t("All work orders")}</option>
-                  {d.orders.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.reference}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {t("From")}
-                <input
-                  type="date"
-                  value={q.from || d.from}
-                  max={q.to || d.to}
-                  onChange={field("from")}
-                />
-              </label>
-              <label>
-                {t("To")}
-                <input
-                  type="date"
-                  value={q.to || d.to}
-                  min={q.from || d.from}
-                  onChange={field("to")}
-                />
-              </label>
-            </div>
-          </DeskSection>
-        </section>
-      )}
-      <Failed t={t} words={failed || error?.message} />
-      {!d ? (
-        !error && <p role="status">{t("Loading…")}</p>
-      ) : (
-        <div className={d.held ? "stmColumns" : "jmsStack"}>
-          {phone && d.held && (
-            <section className="noteCard">
-              <Held d={d} t={t} />
-            </section>
-          )}
-          <section className="noteCard" data-kind={d.kind}>
-            <DeskSection
-              title={t(d.title)}
-              icon={FileText}
-              count={phone ? null : d.rows.length}
-            >
-              {phone && (
-                <p className="noteWords muted">
-                  {fullDate(d.from)} – {fullDate(d.to)}
-                </p>
-              )}
-              {d.adviser && (
-                <p className="noteWords muted">
-                  {t("Settings to be confirmed by the tax adviser")}
-                </p>
-              )}
-              <StatementTable d={d} t={t} phone={phone} />
+                <label>
+                  {t("Work order")}
+                  <select value={d.workOrderId} onChange={field("workOrderId")}>
+                    <option value="">{t("All work orders")}</option>
+                    {d.orders.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.reference}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {t("From")}
+                  <input
+                    type="date"
+                    value={q.from || d.from}
+                    max={q.to || d.to}
+                    onChange={field("from")}
+                  />
+                </label>
+                <label>
+                  {t("To")}
+                  <input
+                    type="date"
+                    value={q.to || d.to}
+                    min={q.from || d.from}
+                    onChange={field("to")}
+                  />
+                </label>
+              </div>
             </DeskSection>
           </section>
-          {beside && (
-            <section className="noteCard">
-              {!phone && d.held && <Held d={d} t={t} />}
-              {d.budget?.length > 0 && <Budget d={d} t={t} />}
-              <Beside d={d} t={t} />
-              {!phone && confirm && (
-                <div className="noteActs closingAnswers">
-                  <button
-                    type="button"
-                    className="primary"
-                    disabled={busy}
-                    onClick={confirm}
-                  >
-                    <Send size={16} aria-hidden="true" />
-                    {t("Send balance confirmation")}
-                  </button>
-                </div>
-              )}
-              {phone && (
-                <div className="noteActs closingAnswers">
-                  <button
-                    type="button"
-                    disabled={busy || !d.columns.length}
-                    onClick={excel}
-                  >
-                    <FileSpreadsheet size={16} aria-hidden="true" />
-                    {t("Excel")}
-                  </button>
-                </div>
-              )}
+        )}
+        <Failed t={t} words={failed || error?.message} />
+        {!d ? (
+          !error && <p role="status">{t("Loading…")}</p>
+        ) : (
+          <div className={d.held ? "stmColumns" : "jmsStack"}>
+            {phone && d.held && (
+              <section className="noteCard">
+                <Held d={d} t={t} />
+              </section>
+            )}
+            <section className="noteCard" data-kind={d.kind}>
+              <DeskSection
+                title={t(d.title)}
+                icon={FileText}
+                count={phone ? null : d.rows.length}
+              >
+                {phone && (
+                  <p className="noteWords muted">
+                    {fullDate(d.from)} – {fullDate(d.to)}
+                  </p>
+                )}
+                {d.adviser && (
+                  <p className="noteWords muted">
+                    {t("Settings to be confirmed by the tax adviser")}
+                  </p>
+                )}
+                <StatementTable d={d} t={t} phone={phone} />
+              </DeskSection>
             </section>
-          )}
-        </div>
-      )}
+            {beside && (
+              <section className="noteCard">
+                {!phone && d.held && <Held d={d} t={t} />}
+                {d.budget?.length > 0 && <Budget d={d} t={t} />}
+                <Beside d={d} t={t} />
+                {!phone && confirm && (
+                  <div className="noteActs closingAnswers">
+                    <button
+                      type="button"
+                      className="primary"
+                      disabled={busy}
+                      onClick={confirm}
+                    >
+                      <Send size={16} aria-hidden="true" />
+                      {t("Send balance confirmation")}
+                    </button>
+                  </div>
+                )}
+                {phone && (
+                  <div className="noteActs closingAnswers">
+                    <button
+                      type="button"
+                      disabled={busy || !d.columns.length}
+                      onClick={excel}
+                    >
+                      <FileSpreadsheet size={16} aria-hidden="true" />
+                      {t("Excel")}
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+          </div>
+        )}
+      </div>
       {phone && d && (
         <PhoneActionBar t={t}>
           {pdf}

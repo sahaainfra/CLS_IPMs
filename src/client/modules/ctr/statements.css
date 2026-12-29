@@ -106,7 +106,32 @@
   font-size: 22px;
   white-space: nowrap;
 }
+.stmBody {
+  display: contents;
+}
+/* The statement scrolls above its button, so no row stands behind it. */
 @media (max-width: 767px) {
+  .stmPage:has(> .phoneAction) {
+    max-height: calc(
+      100dvh - var(--top-height) - var(--bottom) - 2 * var(--page-inset)
+    );
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .stmPage:has(> .phoneAction) > .stmBody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--section-gap);
+    overflow-y: auto;
+    scroll-padding-block: var(--section-gap);
+  }
+  .frame .stmPage:has(> .stmBody) > .phoneAction:not(:empty) {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+    background: none;
+  }
   .stmPage > .phoneAction > button {
     flex: 1 1 0;
     width: auto;
