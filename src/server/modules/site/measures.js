@@ -281,8 +281,10 @@ export function saveSheet(deps, { actor, params, body: b }, key) {
       },
       taken = new Set(),
       made = listOf(b.rows, "Check the measurement", 200).map((x) => {
+        // A row that somebody took off meanwhile comes back as a new one when the
+        // person picks the version of the phone.
         const mine = x?.id ? before.find((r) => r.id === x.id) : null;
-        check(!x?.id || (mine && !taken.has(x.id)), 422, "Check the measurement");
+        check(!mine || !taken.has(mine.id), 422, "Check the measurement");
         if (mine) taken.add(mine.id);
         return [x, mine];
       }),
@@ -351,7 +353,12 @@ export function saveSheet(deps, { actor, params, body: b }, key) {
       rows.flatMap((r) => JSON.parse(r.row.proof_files)),
       key,
     );
-    if (b.send === true && (!facts.entered_offline || !whyNotReady(g, id)))
+    // Only its maker sends a sheet. The entry of another person stays in the draft.
+    if (
+      b.send === true &&
+      sheet.created_by === actor.userId &&
+      (!facts.entered_offline || !whyNotReady(g, id))
+    )
       sendSheet(deps, { actor, params: { id } }, key && key + "-send");
     return sheetPaper(g, s.find(sheets, id));
   });

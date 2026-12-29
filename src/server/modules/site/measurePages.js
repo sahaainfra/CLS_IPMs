@@ -372,6 +372,8 @@ function planOf(g, day) {
   });
 }
 export function getForm(deps, { actor, query: q = {} }) {
+  // Without the right it is 403, whatever project is named.
+  siteProjects(deps, actor, null, measureCreate, flag);
   const g = siteScope(deps, actor, q.projectId, measureCreate, flag),
     day = dayOf(q.date, "Check the date") ?? g.day,
     { s, projectId } = g;
@@ -418,6 +420,8 @@ export function getForm(deps, { actor, query: q = {} }) {
 // The work that a new row can name: activities of the schedule in force whose WBS
 // code has a line in the approved BOQ, with the orders of the subcontractors.
 export function getWork(deps, { actor, query: q = {} }) {
+  // Without the right it is 403, whatever project is named.
+  siteProjects(deps, actor, null, measureCreate, flag);
   const g = siteScope(deps, actor, q.projectId, measureCreate, flag),
     search = textOf(q.q, "Check the search", { most: 100 }),
     like = "%" + (search ?? "").replace(/[\\%_]/g, "\\$&") + "%",
@@ -543,6 +547,7 @@ export function sheetView(g, sheet) {
   };
 }
 export function getSheet(deps, { actor, params }) {
+  siteProjects(deps, actor, null, measureView, flag);
   const { row, ...g } = siteRecord(
     deps,
     actor,

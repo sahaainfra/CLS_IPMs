@@ -174,6 +174,11 @@ function Writer({ sheet, projectId, day, actor, t, form, done, back }) {
               {t("Sent back")} · {sheet.sentBack}
             </p>
           )}
+          {sheet?.notReady && (
+            <p className="siteNote" role="note" data-not-ready>
+              {t(sheet.notReady)}
+            </p>
+          )}
           {!sheet && free.length > 1 && (
             <div className="siteForm measureSite">
               <label>

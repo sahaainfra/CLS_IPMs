@@ -205,6 +205,11 @@ test("somebody began the day meanwhile: both versions, then the version that the
   assert.equal(answer.iamDetails.conflict.current.id, theirs.id);
   const picked = save("raju.b", lake([steel()], { version: theirs.version }));
   assert.deepEqual([picked.id, picked.rows.map((r) => r.unit)], [theirs.id, ["MT"]]);
+  // The row of the first person is gone. Its phone version comes back as a new row,
+  // and a sheet of another person is not sent by it.
+  const back = save("raju.b", { version: picked.version, send: true, rows: [{ ...concrete({ photoIds: [photo("raju.b")] }), id: theirs.rows[0].id }] }, theirs.id);
+  assert.notEqual(back.rows[0].id, theirs.rows[0].id);
+  assert.deepEqual([back.state, back.rows.length], ["DRAFT", 1]);
   fails(() => save("raju.b", { version: 1, rows: [] }, theirs.id), 409);
 }));
 test("the steps: who checks goes by who wrote the figures, and a later drawing stops the sending", undone(() => {
@@ -329,6 +334,8 @@ test("rights: no right, another project, a stranger's sheet, and a repeated requ
     await stores(path, "GET", undefined, 403);
   }
   await qs("site/measures/form?projectId=LVR-A", "GET", undefined, 403);
+  await qs("site/measures/form", "GET", undefined, 403);
+  await stores("site/measure-sheets/none", "GET", undefined, 403);
   await qs("site/measures/work?projectId=LVR-A", "GET", undefined, 403);
   await qs("site/measure-sheets", "POST", lake([concrete()]), 403);
   await raju("site/measure-sheets/" + sheet("DMS-0062").id, "GET", undefined, 404);
