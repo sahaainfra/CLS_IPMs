@@ -180,9 +180,9 @@ everySize(
     await expect(page.locator("h1")).toHaveText("TQ-0015");
     await expect(root.locator('[data-drawing="NH44-STR-PC-08"]')).toBeVisible();
     // A comment that calls the Design Coordinator.
-    await card("thread").getByLabel("Comment", { exact: true }).fill("Photo of the starters follows");
+    await card("thread").locator("textarea").fill("Photo of the starters follows");
     await card("thread").getByLabel("Call a person").selectOption({ label: "Arvind S · Design Coordinator" });
-    await expect(card("thread").getByLabel("Comment", { exact: true })).toHaveValue(/@Arvind S/);
+    await expect(card("thread").locator("textarea")).toHaveValue(/@Arvind S/);
     await button("Send", card("thread")).click();
     await expect(card("thread").locator("li")).toHaveCount(w === 390 ? 2 : 1);
     await expect(card("thread")).toContainText("Site Engineer");
