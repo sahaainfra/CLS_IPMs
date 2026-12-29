@@ -1,6 +1,6 @@
 // The workers of the gangs with their safety induction, medical check and
 // certificates, and the one check that a permit and the gate ask: may this worker
-// do this work on this day, and if not, why. Also the toolbox talks.
+// do this work on this day, and if not, why.
 import {
   certificateKinds,
   fitness,
@@ -12,26 +12,26 @@ import {
   workerFlag,
   workerView,
 } from "../../../shared/hse.js";
-import { listOf, textOf } from "../engg/service.js";
+import { alertOf } from "../../../shared/hseWorkers.js";
+import { dayOf, listOf, textOf } from "../engg/service.js";
 import { check, valid } from "../eng/validators.js";
-import { pageOf } from "../inv/requisitions.js";
-import { may, offlineFacts, photosOf, sameVersion, wholeOf } from "../site/service.js";
-import { atomic, instant } from "../updates/store.js";
+import { photosShown } from "../qa/testFiles.js";
+import { may, sameVersion } from "../site/service.js";
+import { atomic } from "../updates/store.js";
 import { option } from "./options.js";
 import {
   dateWords,
   firmName,
   hseRecord,
   hseScope,
-  linkPhotos,
-  momentOf,
-  nextNumber,
+  linkPaper,
   oneOf,
+  paperFileOf,
   partyOf,
   spanOf,
 } from "./service.js";
 export const workers = "hse_workers",
-  talks = "hse_toolbox_talks";
+  certificates = "hse_worker_certs";
 const paperOf = {
   hse_inductions: "held_on",
   hse_medical_records: "checked_on",
@@ -94,11 +94,48 @@ export const addMedical = addPaper("hse_medical_records", (b) => {
   check(result !== "RESTRICTED" || not.length, 422, "Choose the work that is not allowed");
   return { result, not_types_json: JSON.stringify(result === "RESTRICTED" ? not : []) };
 });
-export const addCertificate = addPaper("hse_worker_certs", (b) => ({
+// Without its photo only for the papers that were there before the ERP. The page
+// comes through newCertificate.
+export const addCertificate = addPaper(certificates, (b) => ({
   kind: oneOf(b.kind, certificateKinds, "Choose the certificate"),
   number: textOf(b.number, "Check the number", { most: 60 }),
   issued_by: textOf(b.issuedBy, "Check the name"),
 }));
+// A certificate with its photo or PDF.
+export function newCertificate(deps, r) {
+  const b = r.body ?? {},
+    { row, ...g } = mine(deps, { ...r, params: { id: r.params?.id ?? b.workerId } }),
+    [start, end] = spanOf(g, b.from, b.validTo),
+    fileId = paperFileOf(g, b.fileId, "Add the photo of the certificate");
+  return atomic(deps.db, () => {
+    const id = g.s.save(certificates, {
+      project_id: g.projectId,
+      worker_id: row.id,
+      kind: oneOf(b.kind, certificateKinds, "Choose the certificate"),
+      number: textOf(b.number, "Write the number", { needed: true, most: 60 }),
+      issued_by: textOf(b.issuedBy, "Write who gave it", { needed: true }),
+      issued_on: start,
+      valid_to: end,
+      file_id: fileId,
+    });
+    linkPaper(g, certificates, id, fileId, "CERTIFICATE");
+    return workerPage(g, row, true);
+  });
+}
+// The day of the refresher of a certificate that ends. The certificate itself is
+// new only when the worker has it.
+export function bookRefresher(deps, r) {
+  const { row, ...g } = hseRecord(deps, r.actor, certificates, r.params?.id, workerEdit, workerFlag),
+    b = r.body ?? {},
+    on = dayOf(b.on, "Check the date", { needed: true }),
+    who = g.s.find(workers, row.worker_id);
+  sameVersion(row, b, () => workerPage(g, who));
+  check(on >= g.day, 422, "Check the date");
+  return atomic(deps.db, () => {
+    g.s.save(certificates, { refresher_on: on }, row);
+    return workerPage(g, who, true);
+  });
+}
 // The removal list of a project: this worker comes to no gate and on no permit
 // until the Safety Manager lifts it.
 export function setWorkerState(deps, r) {
@@ -121,7 +158,7 @@ export function setWorkerState(deps, r) {
 }
 // ---------- may this worker do this work ----------
 // The newest paper of each kind for these workers, in one question each.
-function papersOf(g, ids) {
+export function papersOf(g, ids) {
   const list = JSON.stringify(ids),
     read = (table, own = "''") =>
       g.s.all(
@@ -144,29 +181,34 @@ function papersOf(g, ids) {
     certificate: by(read("hse_worker_certs", "x.kind")),
   };
 }
-// Why a worker may not do the work of this permit type on this day: in the order
-// that is said. An empty list means yes. A paper must be valid on the last day.
-export function workerFaults(g, rows, type, day) {
-  const papers = papersOf(g, rows.map((w) => w.id)),
-    needsFit = type && medicalTypes.includes(type.code) && option(g, "medical_for_high_risk");
-  const say = (paper, missing, over) =>
-    !paper ? missing : paper.valid_to < day ? over + " " + dateWords(paper.valid_to) : null;
+// Why a worker may not do the work of this permit type on this day, each with its
+// code, in the order that is said. An empty list means yes. A paper must be valid
+// on the last day.
+export function faultsOf(g, rows, type, day, papers = papersOf(g, rows.map((w) => w.id))) {
+  const needsFit = type && medicalTypes.includes(type.code) && option(g, "medical_for_high_risk");
+  const say = (code, paper, missing, over) =>
+    !paper
+      ? { code: "NO_" + code, words: missing }
+      : paper.valid_to < day && { code: code + "_OVER", words: over + " " + dateWords(paper.valid_to) };
   return new Map(
     rows.map((w) => {
       const medical = papers.medical.get(w.id),
         out = [
-          w.state === "REMOVED" && "On the removal list",
-          w.state === "LEFT" && "The worker left the site",
-          say(papers.induction.get(w.id), "No safety induction", "The induction ended on"),
-          medical?.result === "UNFIT" && "The medical check says unfit",
-          needsFit && say(medical, "No medical check", "The medical check ended on"),
+          w.state === "REMOVED" && { code: "REMOVED", words: "On the removal list" },
+          w.state === "LEFT" && { code: "LEFT", words: "The worker left the site" },
+          say("INDUCTION", papers.induction.get(w.id), "No safety induction", "The induction ended on"),
+          medical?.result === "UNFIT" && { code: "UNFIT", words: "The medical check says unfit" },
+          needsFit && say("MEDICAL", medical, "No medical check", "The medical check ended on"),
           medical?.result === "RESTRICTED" &&
             type &&
-            (needsFit || JSON.parse(medical.not_types_json).includes(type.code)) &&
-            "The medical check does not allow this work",
+            (needsFit || JSON.parse(medical.not_types_json).includes(type.code)) && {
+              code: "RESTRICTED",
+              words: "The medical check does not allow this work",
+            },
           ...(type ? JSON.parse(type.certificates_json) : []).map((kind) => {
             const words = certificateKinds[kind];
             return say(
+              "CERTIFICATE",
               papers.certificate.get(w.id + kind),
               words + ": missing",
               words + " ended on",
@@ -177,6 +219,8 @@ export function workerFaults(g, rows, type, day) {
     }),
   );
 }
+export const workerFaults = (...args) =>
+  new Map([...faultsOf(...args)].map(([id, list]) => [id, list.map((x) => x.words)]));
 export function workersOf(g, ids) {
   check(
     Array.isArray(ids) && ids.length > 0 && ids.length <= 300 && ids.every(valid),
@@ -194,120 +238,80 @@ export function workersOf(g, ids) {
   return rows;
 }
 // ---------- reading ----------
-export function workerPage(g, w) {
+// What a list and the gate show of the papers of one worker: of the medical check
+// only the result and its date, never more.
+export const papersShown = (w, papers, day) => {
+  const medical = papers.medical.get(w.id);
+  return {
+    inductedTo: papers.induction.get(w.id)?.valid_to ?? null,
+    medical: medical ? { result: medical.result, validTo: medical.valid_to } : null,
+    certificates: Object.keys(certificateKinds)
+      .map((kind) => papers.certificate.get(w.id + kind))
+      .filter(Boolean)
+      .map((c) => ({
+        id: c.id,
+        version: c.version,
+        kind: c.kind,
+        number: c.number,
+        validTo: c.valid_to,
+        over: c.valid_to < day,
+        alert: alertOf(c.valid_to, day),
+        refresherOn: c.refresher_on,
+      })),
+  };
+};
+// One worker. `full`: with the files of the papers and the last scans of the gate.
+export function workerPage(g, w, full = false) {
   const p = papersOf(g, [w.id]),
-    medical = p.medical.get(w.id);
+    medical = p.medical.get(w.id),
+    shown = papersShown(w, p, g.day);
   return {
     id: w.id,
     version: w.version,
+    projectId: g.projectId,
     code: w.code,
     name: w.name,
     trade: w.trade,
     state: w.state,
     removedReason: w.removed_reason,
     party: firmName(g, w.subcontractor_id),
-    inductedTo: p.induction.get(w.id)?.valid_to ?? null,
-    // Only the result and its date; what is restricted needs its own right.
-    medical: medical
-      ? {
-          result: medical.result,
-          validTo: medical.valid_to,
-          ...(may(g, medicalView) && { notTypes: JSON.parse(medical.not_types_json) }),
-        }
-      : null,
-    certificates: Object.keys(certificateKinds)
-      .map((kind) => p.certificate.get(w.id + kind))
-      .filter(Boolean)
-      .map((c) => ({ kind: c.kind, number: c.number, validTo: c.valid_to, over: c.valid_to < g.day })),
+    ...shown,
+    // What a restricted worker may not do needs its own right.
+    medical:
+      medical && may(g, medicalView)
+        ? { ...shown.medical, notTypes: JSON.parse(medical.not_types_json) }
+        : shown.medical,
+    ...(full && {
+      certificates: shown.certificates.map((c) => {
+        const row = p.certificate.get(w.id + c.kind);
+        return {
+          ...c,
+          issuedBy: row.issued_by,
+          issuedOn: row.issued_on,
+          file: row.file_id ? (photosShown(g, [row.file_id])[0] ?? null) : null,
+        };
+      }),
+      faults: faultsOf(g, [w], null, g.day, p).get(w.id),
+      scans: g.s.all(
+        "SELECT at,result,entered_offline FROM hse_gate_scans WHERE company_id=? AND worker_id=? AND deleted_at IS NULL ORDER BY at DESC,rowid DESC LIMIT 10",
+        g.s.c,
+        w.id,
+      ).map((x) => ({ at: x.at, result: x.result, offline: !!x.entered_offline })),
+      can: { edit: may(g, workerEdit), lift: may(g, rulesEdit), medical: may(g, medicalView) },
+    }),
   };
 }
 export const getWorker = (deps, r) => {
   const { row, ...g } = mine(deps, r, workerView);
-  return workerPage(g, row);
+  return workerPage(g, row, true);
 };
-export function listWorkers(deps, { actor, query: q }) {
-  const g = hseScope(deps, actor, q?.projectId, workerView, workerFlag),
-    { size, skip } = pageOf(q),
-    rows = g.s.all(
-      `SELECT w.id,w.code,w.name,w.trade,w.state,w.subcontractor_id,c.name party,count(*) OVER() total FROM hse_workers w
-       LEFT JOIN ctr_subcontractors f ON f.id=w.subcontractor_id LEFT JOIN mdm_catalog c ON c.id=f.partner_id
-       WHERE w.company_id=? AND w.project_id=? AND w.deleted_at IS NULL ORDER BY w.code LIMIT ? OFFSET ?`,
-      g.s.c,
-      g.projectId,
-      size,
-      skip,
-    ),
-    faults = workerFaults(g, rows, null, g.day);
-  return {
-    rows: rows.map((w) => ({
-      id: w.id,
-      code: w.code,
-      name: w.name,
-      trade: w.trade,
-      state: w.state,
-      party: w.party,
-      faults: faults.get(w.id),
-    })),
-    total: rows[0]?.total ?? 0,
-    size,
-  };
-}
-// ---------- toolbox talks ----------
-export function holdTalk(deps, { actor, body: b }, key) {
-  const g = hseScope(deps, actor, b?.projectId, workerEdit, workerFlag),
-    late = offlineFacts(g, b.offline),
-    at = momentOf(b.heldAt, "Check the time"),
-    named = b.workerIds?.length ? workersOf(g, b.workerIds) : [],
-    present = wholeOf(b.present ?? named.length, "Write how many were there", { needed: true, most: 5000 }),
-    photos = photosOf(g, b.photoIds),
-    { firm } = partyOf(g, { subcontractorId: b.subcontractorId });
-  check(at <= instant(deps), 422, "Check the time");
-  check(present > 0 && present >= named.length, 422, "Write how many were there");
-  return atomic(deps.db, () => {
-    const id = g.s.save(talks, {
-      project_id: g.projectId,
-      reference: nextNumber(g, "TBT", key),
-      topic: textOf(b.topic, "Write the topic", { needed: true }),
-      location: textOf(b.location, "Check the place"),
-      held_at: at,
-      subcontractor_id: firm?.id ?? null,
-      present_count: present,
-      workers_json: JSON.stringify(named.map((w) => w.id)),
-      photo_ids_json: JSON.stringify(photos),
-      ...late,
-    });
-    linkPhotos(g, talks, id, photos);
-    return talkView(g.s.find(talks, id));
-  });
-}
-export const talkView = (t) => ({
-  id: t.id,
-  reference: t.reference,
-  topic: t.topic,
-  location: t.location,
-  heldAt: t.held_at,
-  present: t.present_count,
-});
-export function listTalks(deps, { actor, query: q }) {
-  const g = hseScope(deps, actor, q?.projectId, workerView, workerFlag);
-  return {
-    rows: g.s
-      .all(
-        "SELECT * FROM hse_toolbox_talks WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY held_at DESC LIMIT 60",
-        g.s.c,
-        g.projectId,
-      )
-      .map(talkView),
-  };
-}
 export const routes = [
-  ["get", "/hse/workers", workerView, listWorkers],
   ["post", "/hse/workers", workerEdit, saveWorker, 201],
   ["get", "/hse/workers/:id", workerView, getWorker],
   ["post", "/hse/workers/:id/state", workerEdit, setWorkerState],
   ["post", "/hse/workers/:id/induction", workerEdit, addInduction, 201],
   ["post", "/hse/workers/:id/medical", workerEdit, addMedical, 201],
-  ["post", "/hse/workers/:id/certificates", workerEdit, addCertificate, 201],
-  ["get", "/hse/toolbox-talks", workerView, listTalks],
-  ["post", "/hse/toolbox-talks", workerEdit, holdTalk, 201],
+  ["post", "/hse/workers/:id/certificates", workerEdit, newCertificate, 201],
+  ["post", "/hse/worker-certs", workerEdit, newCertificate, 201],
+  ["post", "/hse/worker-certs/:id/refresher", workerEdit, bookRefresher],
 ];

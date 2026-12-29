@@ -9,7 +9,11 @@ export const hsePages = {
   // ERP-118
   "/hse/permits": false,
   // ERP-119
-  "/hse/workers": false,
+  "/hse/workers": true,
+  "/hse/gate": true,
+  "/hse/induction": true,
+  "/hse/toolbox": true,
+  "/hse/labour-documents": true,
   // ERP-120
   "/hse/ppe-register": false,
   // ERP-121

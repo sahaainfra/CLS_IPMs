@@ -9,8 +9,8 @@ import {
   observationCreate,
   permitCreate,
   riskCreate,
-  workerEdit,
 } from "../../../shared/hse.js";
+import { talkCreate } from "../../../shared/hseWorkers.js";
 import { can } from "../../platform/authz/index.js";
 import { files } from "../core/files/service.js";
 import { numbersOf } from "../core/moduleNumbers.js";
@@ -41,7 +41,7 @@ export const series = {
   JSA: jsaCreate,
   HIRA: riskCreate,
   HSP: riskCreate,
-  TBT: workerEdit,
+  TBT: talkCreate,
   CSP: clientPaperCreate,
   CSI: clientPaperCreate,
 };
@@ -84,6 +84,37 @@ export function linkPhotos(g, entityType, entityId, ids) {
       "hse-photo-" + fileId,
     );
 }
+// A paper of a record, a photo or a PDF: a file that this person brought.
+export function paperFileOf(g, id, message, { needed = true } = {}) {
+  if (!id && !needed) return null;
+  check(
+    valid(id) &&
+      g.s.one(
+        "SELECT 1 FROM core_files WHERE company_id=? AND project_id=? AND id=? AND created_by=? AND (mime LIKE 'image/%' OR mime='application/pdf') AND deleted_at IS NULL",
+        g.s.c,
+        g.projectId,
+        id,
+        g.actor.userId,
+      ),
+    422,
+    message,
+  );
+  return id;
+}
+export const linkPaper = (g, entityType, entityId, fileId, kind) =>
+  files(g.deps).attach(g.actor, { entityType, entityId, fileId, kind }, "hse-paper-" + fileId);
+export const paperRule =
+  (deps, table, { view, edit, flag, kinds }) =>
+  (actor, id) => {
+    const { row } = hseRecord(deps, actor, table, id, view, flag);
+    return {
+      projectId: row.project_id,
+      canView: true,
+      canAttach: can(actor, edit, { projectId: row.project_id }),
+      canRemove: false,
+      attachmentKinds: kinds,
+    };
+  };
 export const photoRule =
   (deps, table, right, makers) =>
   (actor, id) => {
