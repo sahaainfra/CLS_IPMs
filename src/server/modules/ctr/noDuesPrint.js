@@ -5,8 +5,7 @@ import { fullDate } from "../../../shared/longDate.js";
 import { getNoDues } from "./noDues.js";
 // The no-dues with the answer of every department, and who approved it.
 export function noDuesSheet(d, actor, id) {
-  const x = getNoDues(d, { actor, params: { id } }),
-    manager = x.protocol?.steps.find((s) => s.code === "PM");
+  const x = getNoDues(d, { actor, params: { id } });
   const result = {
     key: "no-dues",
     logKey: "ctr-no-dues",
@@ -15,6 +14,7 @@ export function noDuesSheet(d, actor, id) {
     title: "No dues " + x.reference,
     name: x.order + " · " + x.firm,
     filters: { id: x.id },
+    ...(x.protocol && { single: { docType: "CTR_NO_DUES", docId: x.id } }),
     columns: [
       { key: "department", label: "Department", width: 24 },
       { key: "covers", label: "Answers for", width: 40 },
@@ -24,31 +24,15 @@ export function noDuesSheet(d, actor, id) {
       { key: "amount", type: "money", label: "Amount", width: 18 },
       { key: "note", label: "Debit note", width: 16 },
     ],
-    // The Project Manager approves between Quality and Accounts.
-    rows: x.rows.flatMap((l) => [
-      ...(l.code === "FIN" && manager
-        ? [
-            {
-              department: "Project Manager",
-              covers: "Approves the answers",
-              by: manager.by ?? manager.names?.join(", ") ?? "",
-              at: manager.at ? fullDate(manager.at.slice(0, 10)) : "",
-              answer: manager.state === "APPROVED" ? "Approved" : "Pending",
-              amount: null,
-              note: "",
-            },
-          ]
-        : []),
-      {
-        department: l.label,
-        covers: l.covers,
-        by: l.by || l.names.join(", "),
-        at: l.at ? fullDate(l.at.slice(0, 10)) : "",
-        answer: l.word,
-        amount: l.amountPaise,
-        note: l.note?.reference ?? "",
-      },
-    ]),
+    rows: x.rows.map((l) => ({
+      department: l.label,
+      covers: l.covers,
+      by: l.by || l.names.join(", "),
+      at: l.at ? fullDate(l.at.slice(0, 10)) : "",
+      answer: l.word,
+      amount: l.amountPaise,
+      note: l.note?.reference ?? "",
+    })),
     totals: {
       department: "Total",
       amount: x.rows.reduce((n, l) => n + (l.amountPaise || 0), 0),

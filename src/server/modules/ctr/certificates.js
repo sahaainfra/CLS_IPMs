@@ -196,11 +196,6 @@ const amount = (paise) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-const units = (milli) =>
-  (milli / 1000).toLocaleString("en-IN", {
-    minimumFractionDigits: 3,
-    maximumFractionDigits: 3,
-  });
 export const qualityWords = (c) =>
   c.ncrRaised
     ? `${c.ncrRaised} quality reports were raised and ${c.ncrClosed} are closed.`
@@ -251,12 +246,12 @@ export function printCertificate(d, r) {
       ],
       columns: [
         { k: "item", label: "Work done", min: 90 },
-        { k: "qty", label: "Quantity", min: 30 },
+        { k: "qty", label: "Quantity", type: "qty" },
         { k: "unit", label: "Unit", min: 18 },
       ],
       lines: c.items.map((i) => ({
         item: i.description,
-        qty: units(i.quantityMilli),
+        qty: i.quantityMilli,
         unit: i.unit,
       })),
       after: [
@@ -279,7 +274,7 @@ export function printCertificate(d, r) {
           .map((x) => ({
             role: x.label,
             name: x.by || "",
-            designation: x.role,
+            designation: "",
             state: x.state === "APPROVED" ? "signed" : "outside",
             at: x.at ? longDay(x.at.slice(0, 10)) : "",
           })),
