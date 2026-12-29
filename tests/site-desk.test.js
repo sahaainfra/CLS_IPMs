@@ -50,13 +50,13 @@ const copy = (table, row, change) => {
   db.prepare(`INSERT INTO ${table}(${Object.keys(x).join()}) VALUES (${Object.keys(x).map(() => "?").join()})`).run(...Object.values(x));
   return x.id;
 };
-const photo = (login) =>
-  copy("core_files", one("SELECT * FROM core_files WHERE mime LIKE 'image/%' LIMIT 1"), {
-    id: key(),
-    request_key: key(),
-    created_by: "CLS:" + login,
-    project_id: lake,
-  });
+const photo = (login) => {
+  const old = one("SELECT f.* FROM core_files f JOIN core_file_meta m ON m.file_id=f.id AND m.purpose='PROGRESS' WHERE f.mime LIKE 'image/%' LIMIT 1"),
+    meta = one("SELECT * FROM core_file_meta WHERE file_id=?", old.id),
+    id = copy("core_files", old, { id: key(), request_key: key(), created_by: "CLS:" + login, project_id: lake });
+  copy("core_file_meta", meta, { ...("id" in meta && { id: key() }), file_id: id, entity_type: null, entity_id: null });
+  return id;
+};
 test.before(() => now("2026-12-18T06:30:00Z"));
 
 test("the demo desk of 18 Dec 2026 in the shape the page reads", async () => {
@@ -68,7 +68,7 @@ test("the demo desk of 18 Dec 2026 in the shape the page reads", async () => {
     [desk.me.name, desk.today, desk.counts],
     ["Kiran J", "2026-12-18", { monitoring: 5, overdue: 1, approvals: 0, requests: 0, chat: 0 }],
   );
-  assert.deepEqual(desk.rows.map((r) => r.reference), ["WI-0099", "WI-0101", "WI-0102", "WI-0104", "WI-0105"].sort((a, b) => desk.rows.findIndex((r) => r.reference === a) - desk.rows.findIndex((r) => r.reference === b)));
+  assert.deepEqual(desk.rows.map((r) => r.reference), ["WI-0099", "WI-0104", "WI-0105", "WI-0101", "WI-0102"]);
   assert.deepEqual(desk.rows.filter((r) => r.overdue).map((r) => r.reference), ["WI-0099"]);
   assert.deepEqual(desk.filters, { open: 5, overdue: 1, today: 4, done: 2 });
   const slab = desk.rows.find((r) => r.reference === "WI-0101");
@@ -79,6 +79,8 @@ test("the demo desk of 18 Dec 2026 in the shape the page reads", async () => {
   assert.deepEqual(slab.drawingRefs.map((r) => r.drawingNo + " " + r.revision), ["LVR-STR-TB-112 C"]);
   assert.deepEqual(slab.history.map((h) => h.action), ["assign", "start", "progress"]);
   assert.deepEqual(desk.people.map((p) => p.name), ["Anitha R", "Kiran J", "Raju B"]);
+  // The reviewer and the owner see the photos of the supervisor.
+  assert.equal(Object.values((await kiran("site/desk/" + slab.id)).photos).filter((p) => p.small && p.by === "Raju B").length, 3);
   // The cost is for those who may see the budget.
   assert.equal((await kiran("site/desk/" + slab.id)).figures, null);
   const pm = await (await as("ramesh.p"))("site/desk/" + slab.id);

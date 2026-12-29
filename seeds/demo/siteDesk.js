@@ -6,6 +6,7 @@ import {
   actOnItem,
   createItem,
 } from "../../src/server/modules/site/workItems.js";
+import { keepPhotos } from "../../src/server/modules/site/desk.js";
 import {
   saveQuantities,
   sendQuantities,
@@ -85,6 +86,20 @@ export function seedSiteDeskRows(db, config) {
       act("ramya.d", "close");
     }
     d.number("WI", 207);
+    // The photos of the demo belong to their items, so that the reviewer sees them.
+    for (const e of s.all(
+      "SELECT e.actor_id,e.item_id,e.photo_ids_json,e.at FROM site_work_item_events e WHERE e.company_id=? AND e.photo_ids_json<>'[]' ORDER BY e.at,e.id",
+      s.c,
+    )) {
+      at(new Date(Date.parse(e.at) + 19800000).toISOString().slice(0, 16).replace("T", " "));
+      const item = s.find("site_work_items", e.item_id);
+      keepPhotos(
+        { deps, actor: s.person(e.actor_id) },
+        item,
+        JSON.parse(e.photo_ids_json),
+        "demo-" + item.reference,
+      );
+    }
     // The columns of the drawing of WI-0102. The Quantity Surveyor has the figures
     // of three of them; the binding wire has no item code yet.
     at("2026-12-16 10:00");

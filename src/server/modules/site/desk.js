@@ -21,6 +21,7 @@ import { sitePageBuilt } from "../../../shared/sitePages.js";
 import { pageBuilt } from "../../../shared/enggPages.js";
 import { can } from "../../platform/authz/index.js";
 import { current } from "../bud/service.js";
+import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
 import {
   defaultDrawingRefs,
@@ -345,6 +346,57 @@ function figuresOf(g, item) {
           ),
   };
 }
+// The photos of the history that this person may open, small and large.
+function photosOf(g, ids) {
+  const photos = {};
+  for (const id of new Set(ids))
+    try {
+      const f = files(g.deps).get(g.actor, id);
+      photos[id] = {
+        small: f.thumbnailUrl,
+        large: f.previewUrl,
+        takenAt: f.meta?.taken_at ?? null,
+        by: f.uploadedBy,
+      };
+    } catch (e) {
+      if (![403, 404].includes(e.status)) throw e;
+    }
+  return photos;
+}
+// Who sees the work sees its photos.
+export const itemFiles = (deps) => (actor, id) => {
+  let g;
+  try {
+    g = openItem(deps, actor, id);
+  } catch (e) {
+    if ([403, 404].includes(e.status)) return null;
+    throw e;
+  }
+  return {
+    projectId: g.projectId,
+    canView: true,
+    canAttach: can(actor, "core.file.attach", { projectId: g.projectId }),
+    approved: true,
+    attachmentKinds: ["PROGRESS"],
+    approvedKinds: ["PROGRESS"],
+  };
+};
+// A photo that a step brings belongs to the item from then on.
+export function keepPhotos(g, item, ids, key) {
+  (ids ?? []).forEach((fileId, i) =>
+    files(g.deps).attach(
+      g.actor,
+      {
+        entityType: "site_work_items",
+        entityId: item.id,
+        fileId,
+        kind: "PROGRESS",
+        caption: item.reference,
+      },
+      (key ?? item.id + "-" + item.version) + "-link-" + i,
+    ),
+  );
+}
 const blockerLink = (by, projectId) =>
   !by?.id
     ? null
@@ -370,6 +422,10 @@ function detail(g, item) {
     activity: activity && { code: activity.code, title: activity.title },
     order: order && { id: order.id, reference: order.reference },
     drawingRefs: shownRefs({ ...g, refs: row.drawingRefs }),
+    photos: photosOf(
+      g,
+      row.history.flatMap((e) => e.photoIds),
+    ),
     figures: figuresOf(g, item),
     lastActual:
       row.history.findLast((e) => e.action === "progress")?.at ?? null,
@@ -530,6 +586,7 @@ export function postDesk(deps, { actor, body: b = {} }, key) {
     // Who does something on the item has seen the call to it.
     g.s.finish(mentionTask(item.id, actor.userId));
     const now = g.s.find("site_work_items", item.id);
+    keepPhotos(g, now, [...new Set(b.photoIds ?? [])], key);
     mention(g, now, mentions);
     const measured =
       b.action === "progress" && b.actualMilli != null

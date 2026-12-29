@@ -125,7 +125,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 114, 214],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues", 657], // 21 for twenty-one of the sample BOQ part of the BIM model. 11 for eleven shuttering papers. 152 for the papers of tenders and the numbers between them (ERP-356). Includes fifteen numbers of client billing, twelve site work items and three hindrances, seventeen transmittal, two technical query and eight design submittal numbers, two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["core_number_issues", 660], // 3 for two older site work items and the sheet of element quantities (ERP-092). 21 for twenty-one of the sample BOQ part of the BIM model. 11 for eleven shuttering papers. 152 for the papers of tenders and the numbers between them (ERP-356). Includes fifteen numbers of client billing, twelve site work items and three hindrances, seventeen transmittal, two technical query and eight design submittal numbers, two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 116],
     ["fin_cost_heads", 32],
     ["fin_cost_codes", 20],
@@ -1429,13 +1429,13 @@ test("Project setup provisions approved contracts, mapped quantities, defects an
  ]);
  // Site work: the desk of each project and the hindrances, one still open.
  assert.deepEqual(db.prepare("SELECT project_id,state,count(*) FROM site_work_items GROUP BY 1,2 ORDER BY 1,2").all().map(Object.values),[
-   ["LVR-A","ASSIGNED",3],["LVR-A","CLOSED",1],["LVR-A","WORKING",2],
+   ["LVR-A","ASSIGNED",3],["LVR-A","CLOSED",3],["LVR-A","WORKING",2],
    ["NH44-B","ASSIGNED",2],["NH44-B","BLOCKED",1],["NH44-B","ON_HOLD",1],["NH44-B","REVIEW",1],["NH44-B","WORKING",1]
  ]);
  assert.deepEqual(db.prepare("SELECT reference,state,cause,days_lost,working_days FROM site_hindrances ORDER BY reference").all().map(Object.values),[
    ["HND-0006","CLOSED","WEATHER",52,45],["HND-0007","CLOSED","SUBCONTRACTOR",2,2],["HND-0008","OPEN","CLIENT",null,null]
  ]);
- assert.equal(db.prepare("SELECT count(*) n FROM site_work_item_events").get().n,26);
+ assert.equal(db.prepare("SELECT count(*) n FROM site_work_item_events").get().n,36); // ten steps of the two older items (ERP-092)
  assert.equal(seedTwoProjects(db,env),0);
 });
 

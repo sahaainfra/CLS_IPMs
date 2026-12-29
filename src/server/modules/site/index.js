@@ -9,6 +9,7 @@ import { hindranceResolver } from "./hindrances.js";
 import { labourResolver } from "./labour.js";
 import { measureResolver } from "./measures.js";
 import { quantityType } from "../../../shared/siteDesk.js";
+import { itemFiles } from "./desk.js";
 import { quantityResolver } from "./quantities.js";
 import { siteRoutes } from "./routes.js";
 import "./deskNotices.js";
@@ -25,6 +26,11 @@ export function withSite(deps) {
     [measureType]: measureResolver(out),
     [hindranceType]: hindranceResolver(out),
     [quantityType]: quantityResolver(out),
+  };
+  // The photos of a work item open for everybody who sees the item.
+  out.fileResolvers = {
+    ...deps.fileResolvers,
+    site_work_items: itemFiles(out),
   };
   return out;
 }
