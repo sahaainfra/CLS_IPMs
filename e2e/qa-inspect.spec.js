@@ -140,6 +140,7 @@ everySize(
     await sheet.getByLabel("What is corrected").fill("Blocks are placed at C2 now");
     await review(page, w, "reject");
     await button(sheet, "Reject").click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     // Both decisions stand on the request, each with its own evidence.
     await expect(root.locator("[data-decision]")).toHaveCount(2);
     await expect(root.locator('[data-decision="1"]')).toContainText("Approved");
