@@ -394,7 +394,9 @@ export function detail(g) {
       ? s.find("qa_ncrs", n.source_id)
       : n.source_type === "SAFETY"
         ? s.find("hse_observations", n.source_id)
-        : null;
+        : n.source_type === "HINDRANCE"
+          ? s.find("site_hindrances", n.source_id)
+          : null;
   return {
     id: n.id,
     version: n.version,
@@ -423,7 +425,7 @@ export function detail(g) {
     source: source && {
       type: n.source_type,
       reference: source.reference,
-      words: source.defect ?? source.finding,
+      words: source.defect ?? source.finding ?? source.title,
       location: source.location,
     },
     pour: pour ? ticket(pour) : null,

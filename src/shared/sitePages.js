@@ -17,7 +17,7 @@ export const sitePages = {
   // ERP-095
   "/site/measure": true,
   // ERP-096
-  "/site/hindrances": false,
+  "/site/hindrances": true,
   // ERP-097
   "/site/dprs": false,
   // ERP-098

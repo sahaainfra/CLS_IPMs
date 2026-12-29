@@ -1,4 +1,5 @@
 import { ctrOption } from "./values.js";
+import { hindrancesOf } from "./hindranceDays.js";
 
 const dayMs = 86400000;
 const percent = (part, total) =>
@@ -43,13 +44,17 @@ export function evidence(s, projectId, id, period) {
     through,
     through,
   );
-  const excludedDays = ctrOption(s, projectId, "ctr.opt.hindrance_days")
-    ? (s.one(
-        "SELECT hindrance_days n FROM ctr_site_records WHERE company_id=? AND project_id=? AND subcontractor_id=? AND day<=? AND hindrance_days IS NOT NULL AND deleted_at IS NULL ORDER BY day DESC LIMIT 1",
-        ...args,
-        through,
-      )?.n ?? 0)
-    : 0;
+  const counts = ctrOption(s, projectId, "ctr.opt.hindrance_days"),
+    register = counts ? hindrancesOf(s, projectId, id, through) : null;
+  const excludedDays = register?.rows.some((h) => !h.caused)
+    ? register.otherMilli / 1000
+    : counts
+      ? (s.one(
+          "SELECT hindrance_days n FROM ctr_site_records WHERE company_id=? AND project_id=? AND subcontractor_id=? AND day<=? AND hindrance_days IS NOT NULL AND deleted_at IS NULL ORDER BY day DESC LIMIT 1",
+          ...args,
+          through,
+        )?.n ?? 0)
+      : 0;
   const plan = s.one(
     `SELECT count(*) total,sum(c.done) done FROM plan_commitments c
  JOIN plan_documents w ON w.id=c.weekly_id AND w.state='APPROVED' AND w.deleted_at IS NULL
@@ -68,6 +73,7 @@ export function evidence(s, projectId, id, period) {
   return {
     through,
     excludedDays,
+    causedDays: register ? register.causedMilli / 1000 : 0,
     certified,
     planned,
     progress: available.length ? Math.min(...available) : null,

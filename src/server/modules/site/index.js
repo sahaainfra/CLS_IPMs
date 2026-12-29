@@ -4,6 +4,7 @@ import {
   measureType,
 } from "../../../shared/site.js";
 import { mountRoutes } from "../core/mountRoutes.js";
+import { hindranceFiles } from "./hindrancePages.js";
 import { hindranceResolver } from "./hindrances.js";
 import { labourResolver } from "./labour.js";
 import { measureResolver } from "./measures.js";
@@ -34,6 +35,7 @@ export function withSite(deps) {
     ...deps.fileResolvers,
     site_work_items: itemFiles(out),
     site_daily_measure_sheets: sheetFiles(out),
+    site_hindrances: hindranceFiles(out),
   };
   return out;
 }
@@ -49,6 +51,8 @@ export const site = {
     "daily_measure_sheets",
     "daily_measures",
     "hindrances",
+    "hindrance_works",
+    "hindrance_idle",
     "selections",
     "quantity_sheets",
     "quantity_lines",
