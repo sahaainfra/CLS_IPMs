@@ -31,6 +31,9 @@ export function parts({ config }) {
     Array.from({ length: u.part_count }, (_, i) => i + 1).filter(
       (no) => !has(u, no),
     );
+  // The bytes that have arrived, for the percentage.
+  const arrived = (u, lacking) =>
+    u.size_bytes - lacking.reduce((n, no) => n + sizeOf(u, no), 0);
   const drop = (id) => fs.rmSync(folder(id), { recursive: true, force: true });
   // Straight from the network to the disk. More bytes than the part has, or
   // fewer, leave nothing behind.
@@ -101,5 +104,5 @@ export function parts({ config }) {
       head: bytes.subarray(0, headBytes),
     };
   }
-  return { missing, write, join: join_, place, drop };
+  return { missing, arrived, write, join: join_, place, drop };
 }

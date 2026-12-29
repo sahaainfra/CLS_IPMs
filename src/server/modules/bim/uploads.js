@@ -29,7 +29,8 @@ export function checkSize(s, size) {
   if (size > mb * MiB) throw tooLarge(mb);
 }
 const describe = (deps, u) => {
-  const missing = u.state === "OPEN" ? parts(deps).missing(u) : [];
+  const disk = parts(deps),
+    missing = u.state === "OPEN" ? disk.missing(u) : [];
   return {
     id: u.id,
     projectId: u.project_id,
@@ -42,7 +43,7 @@ const describe = (deps, u) => {
     state: u.state,
     missing,
     // How much of the file is on the server, in hundredths.
-    percent: Math.floor((100 * (u.part_count - missing.length)) / u.part_count),
+    percent: Math.floor((100 * disk.arrived(u, missing)) / u.size_bytes),
   };
 };
 // The person who began an upload goes on with it. For anybody else it is not there.

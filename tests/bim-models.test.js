@@ -228,7 +228,8 @@ test("a missing part is named, the upload goes on, and the file keeps its hash",
   // The same file chosen again goes on with what is there.
   const again = await begin(bytes);
   assert.equal(again.id, u.id);
-  assert.deepEqual([again.missing, again.percent], [[2, 4], 50]);
+  // Two whole parts of three and a bit: the share of the bytes, not of the parts.
+  assert.deepEqual([again.missing, again.percent], [[2, 4], 66]);
   await put("anitha.r", u.id, 4, slice(bytes, 4));
   await put("anitha.r", u.id, 2, slice(bytes, 2));
   // A part that comes twice changes nothing.

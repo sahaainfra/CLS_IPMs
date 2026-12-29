@@ -84,7 +84,7 @@ everySize("BIM models list, record and settings", async (page, w) => {
   await expect(row(main)).toContainText("0.35 MB");
   await expect(row(main)).toContainText("Anitha R");
   await expect(row("services")).toContainText("6 KB");
-  await expect(page.locator("main")).not.toContainText(/\bIFC\b(?!\))/);
+  await expect(page.locator(".bimPage")).not.toContainText(/\bIFC\b(?!\))/);
   await expect(page.getByRole("button", { name: "Add a model" })).toHaveCount(
     phone ? 0 : 1,
   );
