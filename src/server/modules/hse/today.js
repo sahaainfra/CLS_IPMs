@@ -10,6 +10,7 @@ import {
   incidentInvestigate,
   observationClose,
   observationCreate,
+  permitCodes,
   permitCreate,
   permitFlag,
   permitIssue,
@@ -188,12 +189,15 @@ export function workRows(deps, actor, projectId) {
         stage: x.state === "EXPIRED" ? "Plan" : x.waitingWith.length ? "Waiting" : "Doing",
       });
     }
-    for (const { item, words: why } of heldWork(g))
+    for (const { item, missing } of heldWork(g))
       if ([item.holder_id, item.owner_id, item.supervisor_id].includes(actor.userId))
         out.push({
           id: "held-" + item.id,
           title: item.reference + " · " + item.title,
-          detail: say(actor.language, "Permit to ask for") + " · " + why,
+          detail: words([
+            say(actor.language, "Permit to ask for"),
+            ...missing.map((code) => say(actor.language, permitCodes[code])),
+          ]),
           ownerId: actor.userId,
           owner: actor.name,
           due: item.due_on,
@@ -236,7 +240,7 @@ export function workRows(deps, actor, projectId) {
       add("/hse/observations", observationCreate, {
         id: o.id,
         title: x.reference + " · " + x.finding,
-        word: x.state === "ACTION_DONE" ? "Verify and close" : x.late ? "Overdue" : "Open",
+        word: x.state === "ACTION_DONE" ? "Verify and close" : x.late ? "Overdue" : "Waiting for action",
         detail: x.location,
         due: indiaDay(o.due_at),
         stage: x.state === "ACTION_DONE" ? "Doing" : "Waiting",

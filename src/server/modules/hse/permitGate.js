@@ -73,7 +73,8 @@ export function stopWithoutPermit(deps, actor, item) {
       409,
     );
 }
-// Work that was refused for want of a permit and still has none: { item, words }.
+// Work that was refused for want of a permit and still has none: { item, missing }, the codes of the
+// permits.
 export function heldWork(g) {
   return g.s
     .all(
@@ -82,8 +83,8 @@ export function heldWork(g) {
       g.s.c,
       g.projectId,
     )
-    .map((item) => ({ item, words: permitGate(g, workOfItem(item)).words }))
-    .filter((x) => x.words);
+    .map((item) => ({ item, missing: permitGate(g, workOfItem(item)).missing }))
+    .filter((x) => x.missing.length);
 }
 export function getGate(deps, { actor, query: q }) {
   const g = hseScope(deps, actor, q?.projectId, permitView, permitFlag),

@@ -224,7 +224,7 @@ export const linesFor = (g, type) => bookOf(g, type).filter((l) => !l.off).map((
 function bookOf(g, type) {
   const own = option(g, "inspection_lines_custom")
       ? g.s.all(
-          "SELECT * FROM hse_checklist_changes WHERE company_id=? AND project_id=? AND type_code=? AND state='APPROVED' AND deleted_at IS NULL ORDER BY approved_at,id",
+          "SELECT * FROM hse_checklist_changes WHERE company_id=? AND project_id=? AND type_code=? AND state='APPROVED' AND deleted_at IS NULL ORDER BY approved_at,rowid",
           g.s.c,
           g.projectId,
           type.code,

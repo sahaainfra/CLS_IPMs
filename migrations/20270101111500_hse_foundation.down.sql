@@ -41,6 +41,8 @@ ALTER TABLE hse_observations DROP COLUMN due_at;
 ALTER TABLE hse_observations DROP COLUMN seen_at;
 ALTER TABLE hse_observations DROP COLUMN state;
 ALTER TABLE hse_observations DROP COLUMN kind;
+-- An incident names its permit and a permit the incident that stopped it.
+UPDATE hse_incidents SET permit_id=NULL;
 DROP TABLE IF EXISTS hse_drills;
 DROP TABLE IF EXISTS hse_checklist_changes;
 DROP TABLE IF EXISTS hse_contract_clauses;

@@ -132,7 +132,7 @@ function papersOf(g, ids) {
       );
   // A medical check that was made later counts, also when it says unfit.
   const medical = g.s.all(
-    `SELECT x.*,max(x.checked_on||x.created_at||x.id) newest FROM hse_medical_records x
+    `SELECT x.*,max(x.checked_on||x.created_at||printf('%012d',x.rowid)) newest FROM hse_medical_records x
      WHERE x.company_id=? AND x.deleted_at IS NULL AND x.worker_id IN (SELECT value FROM json_each(?)) GROUP BY x.worker_id`,
     g.s.c,
     list,
