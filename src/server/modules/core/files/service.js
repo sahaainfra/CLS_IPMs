@@ -260,7 +260,8 @@ export function files(deps) {
     const f = file(actor, id);
     check(canRead(actor, f, variant==="preview"), 403, "File access denied");
     check(variant === "original" || f.mime.startsWith("image/"), 404);
-    if (metadata(id).entity_type === "ctr_private_proof")
+    // A cheque shows the whole account number.
+    if (["ctr_private_proof","mdm_partner_proof"].includes(metadata(id).entity_type))
       writeAudit(actor,{entity:"core_files",entityId:id,action:"read",after:{event:"Viewed registration document",variant}});
     return {
       bytes: disk.read(id, variant),

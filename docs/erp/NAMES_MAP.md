@@ -204,7 +204,11 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | mdm.item.migrate | MDSTEW, ACCMGR, CFO | Current |
 | mdm.analyse.view | EST, COMMGR, MDSTEW, ACCMGR, CFO, PM, PD, DIR | Current |
 | mdm.analyse.edit | EST, MDSTEW | Submit a new schedule edition |
-| mdm.partner.edit | MDSTEW, ACCMGR, CFO | Current |
+| mdm.partner.edit | MDSTEW, PROCIC, PROCMGR, ACCMGR, CFO | Current. Opens the partners and their tax and bank pages |
+| mdm.partner.statutory.edit | MDSTEW, PROCIC, PROCMGR | Ask for a change of the tax details of a partner |
+| mdm.partner.bank.edit | MDSTEW, PROCIC, PROCMGR | Ask for a change of the bank account of a partner |
+| mdm.partner.bank.view_full | CFO | Read a full account number. Every reading is written down |
+| mdm.partner.group.link | ACCMGR | Link partners of one group |
 | mdm.partner.queue | MDSTEW, ACCMGR, CFO | Current |
 | ops.backup.download | ITADMIN | Current |
 | ops.backup.run | ITADMIN | Current |
@@ -274,6 +278,9 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /admin/schedule-of-rates | mdm | 103 | mdm.analyse.view | ff.mdm.p0606 |
 | /admin/partners | mdm | 066 | mdm.partner.edit | ff.mdm.p0603 |
 | /admin/partners/partner | mdm | 067 | mdm.partner.edit | ff.mdm.p0603 |
+| /admin/partners/statutory | mdm | 380 | mdm.partner.edit | ff.mdm.p0603 |
+| /admin/partners/changes | mdm | 380 | mdm.partner.edit | ff.mdm.p0603 |
+| /admin/partners/settings | mdm | 380 | mdm.partner.edit | ff.mdm.p0603 |
 | /admin/partners/new | mdm | 067 | mdm.partner.edit | ff.mdm.p0603 |
 | /admin/partners/approvals | mdm | 067 | mdm.partner.queue | ff.mdm.p0603 |
 | /pay/home | pay | 052 | pay.payroll.view | ff.pay.p0801 |
@@ -585,6 +592,12 @@ Use `src/server/modules/fin/`. An account (`fin_accounts`), dimension rule, cost
 Use `src/server/modules/proc/`. `service.js` holds the parts every document shares: `procScope` (right, flag and project), `nextNumber` (MR, RFQ, CS, PO, HO, SO, PPL and OPN series), `budgetLine` (the line of the budget in force with its unit, cost code and what is left) and `protocolOf`. `vendors.js` reads the vendor, its hold and the approved vendor list. The sign-off chains are `PROC_PLAN`, `PROC_INDENT`, `PROC_ORDER`, `PROC_RELEASE` and `PROC_OPENING`; the document types carry the same names. `home.js` holds the dashboard: `procHome`, `procNeeds` for the Home page, `spendThisMonth` and `approvedOrders`, which read `proc_orders.approved_on` and `approved_paise`. Every order prompt sets both at the first approval. `close.js` holds the month-end items. The old address `/procurement` opens `/proc`. `gate.js` asks the budget for one line of any procurement paper and gives its words (`gateOf`). `plans.js` holds the purchase plan. `bud/ledger.js` `materialQuantities` is what the budget in force has, has ordered and has left of every material, and `plan/material.js` `approvedMaterials` is the approved material plan of a month with its need-by dates. `indents.js` holds the indents. `askIndent` in `gate.js` asks the budget again for one indent and `regateProject` in `plans.js` for everything of a project that is not ordered. An approved item posts `mdm.item.approved`. `vendors.js` holds the approved list: `onHold` gives the reason a vendor is on hold and `vendorRows` the list with its states. `rfqs.js` holds the requests and the quotations. `landedRate` in `src/shared/procurement.js` is the one landed rate. `comparisons.js` holds the comparative statement (`createComparison`, `chooseVendors`, `submitComparison`; the chosen quotation lines are in `proc_comparison_lines`, one row for each vendor of a split line), and `print.js` has `paper`, which makes the PDF of every procurement document with its sign-off. `orders.js` holds the orders: `ordersFromComparison`, `createOrder`, `submitOrder` (chain `PROC_RELEASE` when every line is within its statement, else `PROC_ORDER`), `issueOrder`, `orderPdf` and `ordersOf`. `hire.js` holds the lines of hire and service orders. `cards.js` holds what an approver sees of a document in a list. `askOrder` in `gate.js` asks the budget for one order and gives back what its indents hold. `orderRevisions.js` holds every change of an approved order: the approval type is `PROC_ORDER_REV` (called `proc.order` in ERP-045), and its way is `PROC_ORDER` or `PROC_RELEASE`. `followUps.js` listens for `inv.grn.posted`, `inv.grn.order_linked` and `bill.vendor.posted`. An event for an order carries `orderLineId`, `quantityMilli`, `docNo`, its `eventId` (or `linkId`) and, when known, `scheduleId` and `amountPaise`. Without `orderLineId` it is left alone. `rates.js` holds the last purchase rates and the suggestions for the rate library. The receipt tolerance is the project parameter `proc.receipt_tolerance_pct`. `reports.js` reads the 18 reports from the services of the pages and `reportFiles.js` makes the Excel file, the PDF and the preview. The list is in `src/shared/procurementReports.js`. A module whose reports are checked again at the sign-off gives its reader to `core/ownedReports.js`.
 
 An approved order is committed by emitting `proc.po.approved`, `proc.hire_order.approved` or `proc.service_order.approved` with its budget line (`sourceLineId`). `bud/ledger.js` listens. A committed row follows the present cost code of its budget line, so a cost code revision moves orders with the line. Orders placed before the ERP carry `source: "OPENING"`: they are committed, are not stopped by the budget gate and never count as spend of a month. `proc.pr.consumed` with `consumes` frees the commitment of the indent when its order is approved. `proc.po.amended`, `proc.po.closed` and `proc.po.cancelled` are defined and only checked until the prompts of the orders fill them.
+
+## Partner master: tax details and bank accounts
+
+Use `src/server/modules/mdm/partner*.js`. A partner is one firm in the company, found by its code. Its tax details are in `mdm_catalog.details.statutory`, the numbers are indexed in `mdm_partner_ids`, and its bank accounts are in `mdm_partner_banks`. Nothing else keeps these facts as its own. Two approved doors write them: a partner change (`mdm_partner_changes`, series PCR, chain `MDM_PARTNER_CHANGE`) and the registration of a subcontractor (`takeRegistration`). `ctr/partnerForm.js` takes an approved partner change into the registration.
+
+Later steps read `partnerTax(s, code, day)` for the deduction of tax and `payableAccount(s, code, day)` before a payment, both in `partnerMaster.js`. `payableAccount` says `ready` and why not: no account, a change that waits, a name that is not checked, or the cooling days (`fin.pay.cooling_days`). The event `mdm.partner.bank_changed` tells the last four digits and the first day of payment. Account numbers are sealed by `sealNumber` of `fin/kinds.js`, the one method of the ERP.
 
 ## Printed papers
 

@@ -369,6 +369,28 @@ test("a bank change needs both approvals, waits for the bank check and starts th
   );
   assert.equal((await head(changes + change.id + "/number")).number, number);
   assert.equal(reads(), before + 2);
+  // The cheque shows the number too. Who opens it is written down.
+  const cheque = (who) => {
+      const service = files(withCtr(withMdm(deps))),
+        url = new URL(
+          service.get(actor(who), proof.fileId).downloadUrl,
+          "http://erp",
+        );
+      return service.download(
+        actor(who),
+        proof.fileId,
+        Object.fromEntries(url.searchParams),
+      );
+    },
+    opened = () =>
+      one(
+        "SELECT count(*) n FROM core_audit WHERE entity='core_files' AND record_id=? AND after_json LIKE '%Viewed registration document%'",
+        proof.fileId,
+      ).n;
+  assert.throws(() => cheque("gopal.r"), { status: 403 });
+  assert.equal(opened(), 0);
+  cheque("lakshmi.v");
+  assert.equal(opened(), 1);
   // It is nowhere in the database as it was typed, and in no other answer.
   assert.deepEqual(everything(), []);
   for (const url of [
