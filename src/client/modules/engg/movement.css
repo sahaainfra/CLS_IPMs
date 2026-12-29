@@ -34,6 +34,23 @@
   font: inherit;
   font-weight: 650;
   text-align: start;
+  display: inline-flex;
+  justify-content: start;
+  align-items: center;
+  width: auto;
+}
+.moveTiles .stats > button > span {
+  text-align: start;
+}
+/* The words of a letter get the width, so that a row stays low. */
+.moveTable :is(th, td):is(:nth-child(3)) {
+  white-space: nowrap;
+}
+.lettersTable :is(th, td):nth-child(2) {
+  width: 36%;
+}
+.queriesTable :is(th, td):nth-child(2) {
+  width: 40%;
 }
 .moveAnswer {
   display: flex;
@@ -93,8 +110,6 @@
 /* ---------- the forms ---------- */
 .moveTicks {
   display: grid;
-  max-height: 232px;
-  overflow-y: auto;
   border: 1px solid var(--edge);
   border-radius: 8px;
 }

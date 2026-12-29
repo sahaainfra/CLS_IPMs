@@ -155,6 +155,7 @@ function List({ actor, go, scope, t, dates }) {
               ))
             ) : (
               <MoveTable
+                name="queriesTable"
                 rows={d.rows}
                 open={open}
                 columns={[

@@ -281,17 +281,23 @@ function Letter({ title, t, dates, c, projects, chosen, choose, letter, close, d
     </Form>
   );
 }
-// A list to tick, with a search once it is long.
+// A list to tick. A long one shows its first rows and has a search.
+const choiceRows = 5;
 function Choice({ title, search, rows, picked, change, t, children = null }) {
   const [q, ask] = useState(""),
     text = q.trim().toLowerCase(),
-    shown = rows.filter((x) => (x.name + " " + x.more).toLowerCase().includes(text));
+    found = rows.filter((x) => (x.name + " " + x.more).toLowerCase().includes(text)),
+    // What is ticked always shows, then the first ones that match.
+    ticked = rows.filter((x) => picked.includes(x.id)),
+    open = found.filter((x) => !picked.includes(x.id)),
+    shown = [...ticked, ...open.slice(0, choiceRows)],
+    left = open.length - choiceRows;
   return (
     <fieldset className="moveChoice">
       <legend>
         {title} · {t("chosen")} {picked.length}
       </legend>
-      {rows.length > 8 && (
+      {rows.length > choiceRows && (
         <input
           type="search"
           value={q}
@@ -316,6 +322,7 @@ function Choice({ title, search, rows, picked, change, t, children = null }) {
         ))}
         {!shown.length && <p>{t("Nothing found")}</p>}
       </div>
+      {left > 0 && <small>{t("{count} more. Search to find them.", { count: left })}</small>}
       {children}
     </fieldset>
   );

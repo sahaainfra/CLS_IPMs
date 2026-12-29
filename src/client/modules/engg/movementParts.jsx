@@ -40,6 +40,9 @@ export const QueryState = ({ x, t }) => (
     {t(x.word)}
   </span>
 );
+// The beginning of a long remark. The record has all of it.
+export const start = (text, most = 60) =>
+  text.length > most ? text.slice(0, most).replace(/\s+\S*$/, "") + "…" : text;
 export const drawingNames = (list) =>
   list.map((x) => x.number + " " + rev(x.revision)).join(", ");
 // Figures that open their list. The pressed one opens the whole list again.
@@ -79,9 +82,9 @@ export const Fact = ({ name, children }) => (
   </div>
 );
 // A list as a table on a computer and as two-line rows on a phone or a tablet.
-export function MoveTable({ columns, rows, open, current = undefined }) {
+export function MoveTable({ columns, rows, open, name = "" }) {
   return (
-    <table className="dspTable moveTable">
+    <table className={"dspTable moveTable " + name}>
       <thead>
         <tr>
           {columns.map(([key, name]) => (
@@ -91,7 +94,7 @@ export function MoveTable({ columns, rows, open, current = undefined }) {
       </thead>
       <tbody>
         {rows.map((x) => (
-          <tr key={x.id} aria-current={current === x.id || undefined} onClick={() => open(x)}>
+          <tr key={x.id} onClick={() => open(x)}>
             {columns.map(([key, , cell], n) => (
               <td key={key}>
                 {n ? (

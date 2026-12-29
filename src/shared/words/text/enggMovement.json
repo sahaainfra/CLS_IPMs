@@ -6,8 +6,6 @@
   "Waits for release": {"en": "Waits for release", "te": "విడుదల కోసం ఉంది", "hi": "रिलीज़ का इंतज़ार", "state": "new"},
   "New transmittal": {"en": "New transmittal", "te": "కొత్త ట్రాన్స్‌మిటల్", "hi": "नया ट्रांसमिटल", "state": "new"},
   "Waiting for answer": {"en": "Waiting for answer", "te": "జవాబు రావాలి", "hi": "जवाब आना है", "state": "new"},
-  "Answers overdue": {"en": "Answers overdue", "te": "గడువు దాటిన జవాబులు", "hi": "देर वाले जवाब", "state": "new"},
-  "Copies to acknowledge": {"en": "Copies to acknowledge", "te": "అందాయని చెప్పాల్సినవి", "hi": "पावती बाकी कॉपी", "state": "new"},
   "Late copies": {"en": "Late copies", "te": "ఆలస్యమైన కాపీలు", "hi": "देर वाली कॉपी", "state": "new"},
   "Search number, drawing or name": {"en": "Search number, drawing or name", "te": "నంబర్, డ్రాయింగ్ లేదా పేరు వెతకండి", "hi": "नंबर, ड्रॉइंग या नाम खोजें", "state": "new"},
   "Controlled copies": {"en": "Controlled copies", "te": "కంట్రోల్డ్ కాపీలు", "hi": "कंट्रोल्ड कॉपियां", "state": "new"},
@@ -97,5 +95,7 @@
   "Choose a person who can open this record": {"en": "Choose a person who can open this record", "te": "ఈ రికార్డ్ తెరవగల వ్యక్తిని ఎంచుకోండి", "hi": "ऐसा व्यक्ति चुनें जो यह रिकॉर्ड खोल सके", "state": "new"},
   "{record}: {name} wrote to you": {"en": "{record}: {name} wrote to you", "te": "{record}: {name} మీకు రాశారు", "hi": "{record}: {name} ने आपको लिखा", "state": "new"},
   "Not ready: Technical query": {"en": "Not ready: Technical query", "te": "సిద్ధంగా లేదు: టెక్నికల్ ప్రశ్న", "hi": "तैयार नहीं: टेक्निकल सवाल", "state": "new"},
-  "Question raised": {"en": "Question raised", "te": "ప్రశ్న అడిగారు", "hi": "सवाल पूछा", "state": "new"}
+  "Question raised": {"en": "Question raised", "te": "ప్రశ్న అడిగారు", "hi": "सवाल पूछा", "state": "new"},
+  "Open copies": {"en": "Open copies", "te": "అందని కాపీలు", "hi": "बाकी कॉपी", "state": "new"},
+  "{count} more. Search to find them.": {"en": "{count} more. Search to find them.", "te": "ఇంకా {count} ఉన్నాయి. వెతికి చూడండి.", "hi": "{count} और हैं. खोजकर देखें.", "state": "new"}
 }

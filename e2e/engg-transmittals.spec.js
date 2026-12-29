@@ -64,11 +64,12 @@ everySize(
     };
     // A step of a record that stands behind "More" on a small screen.
     const act = async (name) => {
-      if (!(await button(name).first().isVisible())) {
-        const more = root.locator("details:has(button)").filter({ hasText: name }).locator("summary");
-        await more.first().click();
-      }
-      await button(name).first().click();
+      if (await button(name).first().isVisible()) return button(name).first().click();
+      await root
+        .getByRole("button", { name: "More", exact: true })
+        .filter({ visible: true })
+        .click();
+      await button(name, dialog).click();
     };
     const close = async () => {
       await page.keyboard.press("Escape");
@@ -110,7 +111,8 @@ everySize(
       await review("new-letter", false);
       await dialog.getByLabel("Purpose").selectOption("CONSTRUCTION");
       await expect(button("Send on release", dialog)).toBeVisible();
-      await dialog.getByLabel(/Mahender G/).check();
+      await dialog.getByLabel("Search name").fill("mahender");
+      await dialog.getByLabel(/^Mahender G/).check();
       await dialog.getByLabel("Place of the copy of Mahender G").fill("Site office");
       await review("letter-on-release", false);
       await dialog.getByLabel("Purpose").selectOption("APPROVAL");

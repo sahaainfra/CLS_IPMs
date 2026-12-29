@@ -154,7 +154,7 @@ function Raise({ actor, go, t, back, choose, projects, c, q }) {
           <label>
             {t("WBS code")}
             <select value={wbs} onChange={(e) => (place(e.target.value), plan(""))}>
-              <option value="">{t("Not in the list")}</option>
+              <option value="">{t("Choose")}</option>
               {c.wbs.map((x) => (
                 <option key={x.code} value={x.code}>
                   {x.code} · {x.name}
@@ -179,7 +179,7 @@ function Raise({ actor, go, t, back, choose, projects, c, q }) {
           <label>
             {t("Activity")}
             <select value={activity} onChange={(e) => plan(e.target.value)}>
-              <option value="">{t("Not in the list")}</option>
+              <option value="">{t("Choose")}</option>
               {activities.map((a) => (
                 <option key={a.code} value={a.code}>
                   {a.title} · {a.code}

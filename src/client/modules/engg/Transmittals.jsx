@@ -19,6 +19,7 @@ import {
   LetterState,
   letterWord,
   MoveTable,
+  start,
   Tiles,
   Views,
 } from "./movementParts";
@@ -129,9 +130,9 @@ function List({ actor, go, scope, t, dates }) {
             at={view}
             choose={choose}
             tiles={[
-              ["WAITING", "Waiting for answer", d.counts.WAITING],
-              ["OVERDUE", "Answers overdue", d.counts.OVERDUE],
-              ["OPEN", "Copies to acknowledge", c.counts.OPEN],
+              ["WAITING", "Waiting", d.counts.WAITING],
+              ["OVERDUE", "Overdue", d.counts.OVERDUE],
+              ["OPEN", "Open copies", c.counts.OPEN],
               ["LATE", "Late copies", c.counts.LATE],
             ]}
           />
@@ -208,6 +209,7 @@ function List({ actor, go, scope, t, dates }) {
               />
             ) : (
               <MoveTable
+                name="lettersTable"
                 rows={shown.rows}
                 open={open}
                 columns={[
@@ -217,7 +219,7 @@ function List({ actor, go, scope, t, dates }) {
                   ["w", t("To or from"), (x) => x.party],
                   ["d", t("Date sent"), (x) => (x.sentOn ? dates(x.sentOn) : "—")],
                   ["e", t("Answer due"), (x) => (x.dueOn ? dates(x.dueOn) : "—")],
-                  ["a", t("Answer"), (x) => <span className="dspWord"><LetterState x={x} t={t} />{x.note && <small className="moveNote">{x.note}</small>}</span>],
+                  ["a", t("Answer"), (x) => <span className="dspWord"><LetterState x={x} t={t} />{x.note && <small className="moveNote">{start(x.note)}</small>}</span>],
                 ]}
               />
             )}
