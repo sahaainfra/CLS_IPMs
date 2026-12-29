@@ -165,9 +165,10 @@
     flex-wrap: wrap;
   }
 }
-.partnerTools {
+/* The filters and the search: one line on a desk, two on a phone. */
+.partnerBar {
   display: grid;
-  gap: 8px;
+  gap: var(--section-gap);
   grid-template-columns: minmax(0, 1fr);
 }
 .partnerSearch {
@@ -208,7 +209,7 @@
   cursor: pointer;
 }
 .frame.frame .content .partnerTable :is(th, td) {
-  padding: 6px 12px;
+  padding: 4px 12px;
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--edge);
@@ -222,11 +223,20 @@
   padding: 0;
   border: 0;
   box-shadow: none;
+  display: grid;
+  align-content: center;
+  justify-items: start;
   text-align: start;
+  line-height: 1.2;
   background-color: transparent;
   color: var(--brand-desk-action);
-  font-weight: 650;
-  white-space: nowrap;
+}
+.partnerTable .noteOpen :is(b, small) {
+  overflow-wrap: normal;
+}
+.partnerTable .noteOpen small {
+  font-weight: 400;
+  color: var(--muted);
 }
 /* Words stay whole. The name of the partner takes the lines it needs. */
 .frame.frame .content .partnerTable :is(th, td) {
@@ -251,11 +261,16 @@
   .partnerPick > span:first-child {
     grid-column: auto;
   }
-  .partnerTools {
-    grid-template-columns: minmax(0, 420px) minmax(0, 220px);
+  .partnerSearch {
+    width: 100%;
+    max-width: 420px;
   }
 }
 @media (min-width: 1080px) {
+  .partnerBar {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+    align-items: center;
+  }
   .jmsPage .partnerCompare tr {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -264,5 +279,15 @@
   }
   .jmsPage .partnerCompare thead th:first-child {
     display: block;
+  }
+}
+/* The first partners stay in view on a small phone. */
+@media (max-width: 479px) {
+  .frame:not(.comfortable) .content .partnerList,
+  .frame:not(.comfortable) .content .partnerBar {
+    row-gap: 1px;
+  }
+  .frame:not(.comfortable) .content .partnerList .noteCard {
+    padding-block: 2px;
   }
 }

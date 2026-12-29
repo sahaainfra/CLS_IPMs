@@ -66,21 +66,6 @@ function Downloads({ reportKey, actor, scope, t }) {
   }
   return <DownloadButtons report={load} t={t} />;
 }
-const Projects = ({ d, scope, t, change }) =>
-  d.projects.length > 1 && (!scope || scope === "all") ? (
-    <select
-      aria-label={t("Project")}
-      value=""
-      onChange={(e) => change(e.target.value)}
-    >
-      <option value="">{t("All projects")}</option>
-      {d.projects.map((p) => (
-        <option key={p.code} value={p.code}>
-          {p.name}
-        </option>
-      ))}
-    </select>
-  ) : null;
 const Turn = ({ d, page, move, t }) =>
   d.total > d.size && (
     <div className="partnerTurn">
@@ -129,7 +114,7 @@ function Register({ actor, route, go, scope }) {
     ),
     open = (code, project) => go(statutoryPath, "All", code, project);
   return (
-    <div className="jmsPage jmsStack notePage partnerPage">
+    <div className="jmsPage jmsStack notePage partnerPage partnerList">
       <PageHeader
         title={t("Partner tax and bank")}
         t={t}
@@ -159,19 +144,19 @@ function Register({ actor, route, go, scope }) {
         <Loading {...{ error, t }} />
       ) : (
         <>
-          <DeskTabs label={t("Partners")}>
-            {Object.entries(registerFilters).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={key === filter}
-                onClick={() => show({ q: key })}
-              >
-                {t(label)} {d.counts[key]}
-              </button>
-            ))}
-          </DeskTabs>
-          <div className="partnerTools">
+          <div className="partnerBar">
+            <DeskTabs label={t("Partners")}>
+              {Object.entries(registerFilters).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={key === filter}
+                  onClick={() => show({ q: key })}
+                >
+                  {t(label)} {d.counts[key]}
+                </button>
+              ))}
+            </DeskTabs>
             <form
               key={search}
               className="partnerSearch"
@@ -196,7 +181,6 @@ function Register({ actor, route, go, scope }) {
                 <Search size={18} />
               </button>
             </form>
-            <Projects {...{ d, scope, t }} change={(p) => show({}, p)} />
           </div>
           <section className="noteCard">
             {!d.rows.length ? (
@@ -254,21 +238,20 @@ function Register({ actor, route, go, scope }) {
                       onClick={() => open(r.code, r.project)}
                     >
                       <td>
-                        <b>{r.name}</b>
-                        <small>
-                          <button
-                            type="button"
-                            className="noteOpen"
-                            aria-label={r.code + " · " + r.name}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              open(r.code, r.project);
-                            }}
-                          >
-                            {r.code}
-                          </button>
-                          {t(r.kind)}
-                        </small>
+                        <button
+                          type="button"
+                          className="noteOpen"
+                          aria-label={r.code + " · " + r.name}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            open(r.code, r.project);
+                          }}
+                        >
+                          <b>{r.name}</b>
+                          <small>
+                            {r.code} · {t(r.kind)}
+                          </small>
+                        </button>
                       </td>
                       <td className="partnerEnd">{r.pan || "—"}</td>
                       <td>
@@ -361,7 +344,6 @@ function ChangeList({ actor, route, go, scope }) {
               </button>
             ))}
           </DeskTabs>
-          <Projects {...{ d, scope, t }} change={(p) => show({}, p)} />
           <section className="noteCard">
             {!d.rows.length && (
               <p className="noteEmpty" role="status">
