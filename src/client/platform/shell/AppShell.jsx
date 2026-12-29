@@ -10,6 +10,7 @@ import {procPages} from "../../modules/proc";
 import {invPages} from "../../modules/inv";
 import {ctrPages} from "../../modules/ctr";
 import {enggPages} from "../../modules/engg";
+import {siteModulePages} from "../../modules/site";
 import {pageBuilt} from "../../../shared/enggPages";
 import {bdPages} from "../../modules/bd";
 import {plantPages} from "../../modules/plant";
@@ -216,6 +217,7 @@ const modulePages=[
   ...invPages,
   ...ctrPages,
   ...enggPages,
+  ...siteModulePages,
   ...bdPages,
 ];
 function Workspace({ context, actor, accountAction, role, setRole, signOut }) {

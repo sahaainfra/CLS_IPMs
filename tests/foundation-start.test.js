@@ -96,6 +96,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.proc.p1501"},{flag:"ff.proc.p1502"},{flag:"ff.proc.p1503"},{flag:"ff.proc.p1504"},{flag:"ff.proc.p1505"},{flag:"ff.proc.p1513"},{flag:"ff.inv.p1601"},{flag:"ff.inv.p1602"},{flag:"ff.inv.p1603"},{flag:"ff.inv.p1604"},{flag:"ff.inv.p1605"},{flag:"ff.inv.p1606"},{flag:"ff.inv.p1607"},{flag:"ff.inv.p1608"},{flag:"ff.inv.p1609"},{flag:"ff.inv.p1610"},
       {flag:"ff.ctr.p1701"},{flag:"ff.ctr.p1702"},{flag:"ff.ctr.p1703"},{flag:"ff.ctr.p1704"},{flag:"ff.ctr.p1705"},{flag:"ff.ctr.p1706"},{flag:"ff.ctr.p1707"},{flag:"ff.ctr.p1708"},{flag:"ff.ctr.p1709"},{flag:"ff.ctr.p1710"},{flag:"ff.ctr.p1711"},{flag:"ff.ctr.p1712"},{flag:"ff.ctr.p1713"},{flag:"ff.ctr.p1714"},{flag:"ff.ctr.p1715"},{flag:"ff.ctr.p1716"},{flag:"ff.ctr.p1717"},{flag:"ff.ctr.p1718"},
       {flag:"ff.engg.p1101"},{flag:"ff.engg.p1102"},{flag:"ff.engg.p1103"},{flag:"ff.engg.p1104"},{flag:"ff.engg.p1105"},{flag:"ff.engg.p1801"},{flag:"ff.engg.p1802"},{flag:"ff.engg.p1803"},{flag:"ff.engg.p1804"},{flag:"ff.engg.p1805"},{flag:"ff.engg.p1806"},{flag:"ff.engg.p1807"},{flag:"ff.engg.p1808"},{flag:"ff.engg.p1809"},
+      {flag:"ff.site.p1901"},{flag:"ff.site.p1902"},{flag:"ff.site.p1903"},{flag:"ff.site.p1904"},{flag:"ff.site.p1905"},{flag:"ff.site.p1906"},{flag:"ff.site.p1907"},{flag:"ff.site.p1908"},{flag:"ff.site.p1909"},{flag:"ff.site.p1910"},{flag:"ff.site.p1911"},
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},
       {flag:"ff.plan.p1301"},{flag:"ff.plan.p1302"},{flag:"ff.plan.p1303"},{flag:"ff.plan.p1304"},{flag:"ff.plan.p1305"},{flag:"ff.bud.p1201"},{flag:"ff.bud.p1202"},{flag:"ff.bud.p1203"},{flag:"ff.bud.p1204"},{flag:"ff.proj.p1004"},{flag:"ff.proj.boq"},{flag:"ff.proj.coordination"},{flag:"ff.ctr.p2101"},{flag:"ff.ctr.p2102"},{flag:"ff.proj.field"},{flag:"ff.proj.p1001"},
       {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},{flag:"ff.plant.p1709"},{flag:"ff.plant.p1710"},
@@ -225,6 +226,7 @@ test("seed refusal, audit and repeatability", (t) => {
     11 + // Approved warranty and two plans
     22 + // Planning revision snapshots, decisions and submission calculations
     1584 + // Planning activities, reviews, files and demo actors
+    151 + // Twelve site work items with 26 steps, five photos and three drawings, three hindrances with their approvals, their numbers, counters and series
     487 + // Revision register, reason codes, reinforcement nodes and lines, billing plans, reason codes, pack snapshots, Budget documents, controls, phasing, approvals and project EOT
     41 + // Eight typed equipment classes, 33 additional machine links
     117 + // Certified hire shifts, rent rules, dated rates, November bills and role assignments

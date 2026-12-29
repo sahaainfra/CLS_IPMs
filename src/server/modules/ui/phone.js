@@ -4,10 +4,15 @@ import { writeAudit } from "../../platform/audit/index.js";
 import { check } from "../eng/validators.js";
 
 // Registry entries have already been scoped to the person's current roles and flags.
-export function phoneSlots(entries) {
+// The people of the site have their work desk behind My work, once it is built.
+const siteRoles = ["SUPERVISOR", "SE", "CM"];
+export function phoneSlots(entries, roles = []) {
   const slots = new Map(
     entries.map(({ path, icon, name, labelKey }) => [path, { path, icon, name, ...(labelKey ? {labelKey} : {}) }]),
   );
+  const work = slots.get("/work");
+  if (work && slots.has("/site/desk") && roles.some((r) => siteRoles.includes(r.code)))
+    slots.set("/work", { ...work, path: "/site/desk" });
   const menu = { name: "Menu", icon: "menu", path: "menu" };
   const base = ["/home", "/work", "/collab/messages", "/my-day"].map((path) =>
     slots.get(path),

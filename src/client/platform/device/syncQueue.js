@@ -49,7 +49,7 @@ export function syncItem(item, send) {
       return { queued: false, result };
     } catch (error) {
       if (error.status && error.status < 500 && error.status !== 401) {
-        await enqueue({ ...item, blocked: true, words: error.message, fields: error.fields });
+        await enqueue({ ...item, blocked: true, words: error.message, fields: error.fields, conflict: error.conflict });
         throw error;
       }
       return { queued: true };
@@ -62,7 +62,7 @@ export async function flushFiles(actor, send) {
   if (!navigator.onLine) return;
   const items = await pendingFiles(actor);
   for (const item of items.sort((a, b) =>
-    (a.punch?.phoneTime || a.rmc?.body.at || a.visit?.at || "").localeCompare(b.punch?.phoneTime || b.rmc?.body.at || b.visit?.at || "") || (a.rmc?.body.version||0)-(b.rmc?.body.version||0),
+    (a.punch?.phoneTime || a.rmc?.body.at || a.visit?.at || a.site?.madeAt || "").localeCompare(b.punch?.phoneTime || b.rmc?.body.at || b.visit?.at || b.site?.madeAt || "") || (a.rmc?.body.version||0)-(b.rmc?.body.version||0),
   )) {
     if (!item.blocked) await syncItem(item, send).catch(() => {});
   }

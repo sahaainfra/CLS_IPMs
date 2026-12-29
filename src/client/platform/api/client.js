@@ -54,6 +54,7 @@ export async function api(
       state: states[response.status] || "unavailable",
       status: response.status,
       fields: result.error?.details?.fields ?? {},
+      conflict: result.error?.details?.conflict,
     });
   return result.data;
 }

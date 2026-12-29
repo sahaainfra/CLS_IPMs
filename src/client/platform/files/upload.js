@@ -31,6 +31,18 @@ export async function request(
   return response.json();
 }
 export async function sendFile(item) {
+  if (item.site) {
+    // An entry of Site work: its photos first, then the entry, with the keys of
+    // the first try, so that a second try makes nothing twice.
+    const { key, owner, site: { path, method, body, photos = [], madeAt } } = item,
+      photoIds = [...(body.photoIds ?? [])];
+    for (const [i, photo] of photos.entries())
+      photoIds.push((await sendFile({ ...photo, owner, key: key + "-photo-" + i })).id);
+    return api(path, {
+      method, key, owner,
+      body: { ...body, offline: { madeAt }, ...(photoIds.length && { photoIds }) },
+    });
+  }
   if(item.jms){
     const {path,method,body,photos,ask}=item.jms;
     const fileIds=[];

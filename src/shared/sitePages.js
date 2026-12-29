@@ -1,0 +1,28 @@
+// The pages of the Site work menu that are built. The server leaves out every
+// other entry, so that no link opens an empty page. Each prompt sets its own
+// line to true together with its page in src/client/modules/site/index.js.
+export const sitePages = {
+  // ERP-090
+  "/site/settings": true,
+  // ERP-091
+  "/site/work": false,
+  // ERP-092
+  "/site/desk": false,
+  "/site/planning": false,
+  // ERP-093
+  "/site/requisitions": false,
+  // ERP-094
+  "/site/labour": false,
+  // ERP-095
+  "/site/measure": false,
+  // ERP-096
+  "/site/hindrances": false,
+  // ERP-097
+  "/site/dprs": false,
+  // ERP-098
+  "/site/approvals": false,
+  // ERP-099
+  "/site/reports": false,
+};
+export const sitePageBuilt = (path) =>
+  !path.startsWith("/site/") || sitePages[path] === true;

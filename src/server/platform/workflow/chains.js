@@ -140,6 +140,10 @@ export const chains = {
   ENGG_TRANSMITTAL: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}],
   ENGG_RFI_ISSUE: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}],
   ENGG_RFI_CLOSE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}],
+  // Site work, provisional until Step 24. The rows of wf_definitions decide.
+  SITE_DAILY_LABOUR: [{"code": "CM", "role": "CM", "label": "Construction Manager check"}],
+  SITE_DAILY_MEASURES: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "makerRole", "except": "SE"}, "reason": "maker is the Site Engineer"}, {"code": "CM", "role": "CM", "label": "Construction Manager check", "when": {"field": "makerRole", "equals": "SE"}, "reason": "the Site Engineer checks it"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "pmApproval", "equals": true}, "reason": "The option is switched off"}],
+  SITE_HINDRANCE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.
   ...matrix10,

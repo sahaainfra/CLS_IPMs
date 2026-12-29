@@ -28,6 +28,7 @@ import enggRegister from "./text/enggRegister.json" with { type: "json" };
 import enggMovement from "./text/enggMovement.json" with { type: "json" };
 import enggDesign from "./text/enggDesign.json" with { type: "json" };
 import enggPicker from "./text/enggPicker.json" with { type: "json" };
+import site from "./text/site.json" with { type: "json" };
 import workflow from "./text/workflow.json" with { type: "json" };
 import updates from "./text/updates.json" with { type: "json" };
 import iam from "./text/iam.json" with { type: "json" };
@@ -79,6 +80,7 @@ export const texts = new Map(
     ...enggMovement,
     ...enggDesign,
     ...enggPicker,
+    ...site,
   })),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));

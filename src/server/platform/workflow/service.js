@@ -141,9 +141,9 @@ export function workflow(deps) {
         decision: step.decision ?? "approve",
       };
       if (!applies(step, context)) return { ...base, state: "SKIPPED", reason };
-      if((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_")||/^(PROC|INV|CTR|ENGG)_/.test(d.doc_type)||["FMC_CHANGE","MDM_PARTNER_CHANGE"].includes(d.doc_type))&&!event){
+      if((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_")||/^(PROC|INV|CTR|ENGG|SITE)_/.test(d.doc_type)||["FMC_CHANGE","MDM_PARTNER_CHANGE"].includes(d.doc_type))&&!event){
         base.names=repo.candidates(d,{role,seq,place:placeOf(d,step)},now()).filter(u=>!inherited.some(h=>h.userId===u.id)).map(u=>u.name);
-        if(step.when?.field==="amount"&&!/^(PROC|INV|CTR|ENGG)_/.test(d.doc_type))base.reason="₹50 crore or more";
+        if(step.when?.field==="amount"&&!/^(PROC|INV|CTR|ENGG|SITE)_/.test(d.doc_type))base.reason="₹50 crore or more";
       }
       if (event)
         return {
@@ -710,7 +710,7 @@ export function workflow(deps) {
             }
             const revised = workflowResolvers[d.doc_type]?.resubmitAmount?.(actor, d);
             if (revised !== undefined) {
-              check(Number.isSafeInteger(revised) && (revised > 0 || (revised === 0 && d.doc_type === "CTR_SUB_BILL")), 422, "Invalid amount");
+              check(Number.isSafeInteger(revised) && (revised > 0 || (revised === 0 && /^(CTR_SUB_BILL$|SITE_)/.test(d.doc_type))), 422, "Invalid amount");
               d.amount = revised;
               d.context = JSON.stringify({ ...JSON.parse(d.context), amount: revised });
             }

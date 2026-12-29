@@ -38,6 +38,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.ctr.p1701 to p1718 | ctr, subcontracts: one flag for each prompt ERP-061 to ERP-078 |
 | ff.engg.p1101 to p1105 | engg, drawings: register, site view, transmittals, technical queries, reports |
 | ff.engg.p1801 to p1809 | engg, drawings: one flag for each prompt ERP-081 to ERP-089 |
+| ff.site.p1901 to p1911 | site, site work: one flag for each prompt ERP-090 to ERP-100 |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -262,6 +263,22 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | rmc.batch.create | BPIC | Current |
 | rmc.register.view | BPIC, PLANTMGR, PM, PD, DIR, PLAN, PMSUP | Current |
 | site.dpr.create | SE | Reserved |
+| site.workhome.view | SUPERVISOR, SE, CM, PM, PD, DIR, PCMGR, PLAN, QS | Reserved |
+| site.desk.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN, SK | Current |
+| site.desk.create | SUPERVISOR, SE, CM, PM | Reserved |
+| site.desk.assign | SE, CM, PM | Reserved |
+| site.labour.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN | Reserved |
+| site.labour.create | SUPERVISOR, SE | Reserved |
+| site.labour.check | CM | Reserved |
+| site.dailymeasure.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN, QS | Reserved |
+| site.dailymeasure.create | SUPERVISOR, SE | Reserved |
+| site.dailymeasure.check | SE, CM | Reserved |
+| site.dailymeasure.approve | PM | Reserved |
+| site.hindrance.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN, QS | Reserved |
+| site.hindrance.create | SUPERVISOR, SE | Reserved |
+| site.hindrance.approve | CM | Reserved |
+| site.report.view | SE, CM, PM, PD, DIR, PLAN, QS | Reserved |
+| site.settings.edit | PM, PD | Current |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
 | ui.agentic.team | PM, PD, DIR, HRMGR | Current |
@@ -361,6 +378,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /engg/uses | engg | ERP-084 | engg.use_log.view | ff.engg.p1804 |
 | /engg/file?id=<revision> (not in the menu) | engg | ERP-084 | engg.drawing.view | ff.engg.p1804 |
 | /engg/design-submittals | engg | ERP-086; in the menu only where a project has the option `engg.opt.design_submittals` | engg.dsp.view | ff.engg.p1806 |
+| /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
 | /safety | hse | 248 | ui.safety.view | ff.ui.p0307 |
@@ -642,6 +660,7 @@ Own signatures: `src/server/modules/core/signatures.js` (`sig_profiles`, `sig_si
 Stores: use `src/server/modules/inv/`. `post` in `posting.js` is the only writer of stock. Document types of its moves are the chain names (`INV_ISSUE` is what the days of stock are counted from). `nextNumber` and `invScope` are in `service.js`, `setUpStore`, `setLevel` and `setItemRule` in `stores.js`. A receipt that waits for its order has the kind `AWAITED` until `order_id` is set. A transfer on the road has the state `DISPATCHED`. The challan photo is a file of the record `INV_GRN`.
 
 Drawings: use `src/server/modules/engg/`. A revision is in use only when `inUse` in `service.js` says so. Any module whose records name drawings uses `drawingRefs.js` and nothing else of the module: `attachDrawingRefs` inside its own save when the record has a WBS code, an activity or a place, `checkDrawingRefs` when it has none, `registerDrawingUseSource` once, `shownRefs` for the page, `drawingRefsBlock` for the paper, and `DrawingRefPicker` and `DrawingRefChips` on the screen (`docs/erp/prompt-log/ERP-084.md` shows how). `optionOf` in `options.js` gives an option in force for a project. Every service file exports `routes`, and `routes.js` collects them. The pages that are built stand in `src/shared/enggPages.js`; the server leaves the others out of the menu. On screen a question to the designer is a Technical query (TQ), and RFI means Request for Inspection. The route `/engg/rfis`, the table `engg_rfis` and the rights `engg.rfi.*` keep their names. An element of the structure is a row of `engg_elements`: it names the revision it was read from, and `elementRows` in `elements.js` says which revision to work from. The file of a revision opens at `/api/v1/engg/revisions/:id/file`; a resolver of files that answers `band` gets that text on every page of the file (`platform/files/band.js`).
+Site work: use `src/server/modules/site/`. `siteScope`, `siteRecord` and the checks of the named work are in `service.js`, `optionOf` in `options.js`, the approval papers in `papers.js`. The pages that are built stand in `src/shared/sitePages.js`; the server leaves the others out of the menu. The rows of the daily measurement stay in `site_daily_measures`, with their sheet in `site_daily_measure_sheets`. An entry from the phone carries `offline.madeAt`; a changed record answers 409 with `details.conflict`. `src/shared/siteKeys.js` names a work, day, activity and selection.
 
 ### Tenders and rate schedules (ERP-355)
 
