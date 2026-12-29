@@ -176,8 +176,19 @@
 .rateSheet .rateKinds label {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 8px;
   min-height: max(var(--small-control), var(--touch));
+}
+/* The whole line is the target; the box itself is small. */
+.frame.frame .rateSheet .rateKinds input[type="checkbox"] {
+  flex: none;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  accent-color: var(--brand-primary-text);
 }
 .rateSheet .rateDecides {
   margin: 0;
@@ -190,6 +201,9 @@
   display: grid;
   gap: 8px;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+.ratePair {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
 }
 .rateFrom {
   margin: 0;
