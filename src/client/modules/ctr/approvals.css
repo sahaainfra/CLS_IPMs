@@ -93,7 +93,10 @@
   flex: none;
   white-space: nowrap;
 }
-.subDay .closingState small {
+.frame.frame .content :is(.subDay, .subHeld) .closingItem > .closingState {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
   white-space: nowrap;
 }
 .frame.frame .content .subDay .closingItem > span:first-child {
@@ -104,4 +107,8 @@
     flex: 1 1 0;
     width: auto;
   }
+}
+/* The bar above and the row below are both 44 px to touch. */
+.subHeld {
+  padding-top: 4px;
 }

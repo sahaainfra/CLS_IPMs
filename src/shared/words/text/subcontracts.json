@@ -841,5 +841,6 @@
   "Quarter": {"en": "Quarter", "te": "క్వార్టర్", "hi": "तिमाही", "state": "new"},
   "Deposited": {"en": "Deposited", "te": "జమ చేసినది", "hi": "जमा किया", "state": "new"},
   "Our GST": {"en": "Our GST", "te": "మన లెక్క GST", "hi": "हमारा GST", "state": "new"},
-  "Detail": {"en": "Detail", "te": "వివరం", "hi": "विवरण", "state": "new"}
+  "Detail": {"en": "Detail", "te": "వివరం", "hi": "विवरण", "state": "new"},
+  "Credit|account": {"en": "Credit", "te": "క్రెడిట్", "hi": "क्रेडिट", "state": "new"}
 }

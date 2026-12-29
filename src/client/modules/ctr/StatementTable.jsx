@@ -88,7 +88,14 @@ const short = {
       r.document === "Opening" || r.document === "Closing"
         ? t(r.document)
         : r.document,
-    about: told(r, t),
+    about:
+      r.kind === "BILL"
+        ? [
+            "RA " + r.running,
+            t("Credit|account") + " " + cash(r.credit),
+            t("Debit") + " " + cash(r.debit),
+          ].join(" · ")
+        : told(r, t),
     money:
       r.kind === "CLOSING" || r.kind === "OPENING"
         ? r.balance
@@ -257,7 +264,7 @@ export function StatementTable({ d, t, phone }) {
                 scope="col"
                 className={numbers.includes(c.type) ? "num" : undefined}
               >
-                {t(c.label)}
+                {t(c.label === "Credit" ? "Credit|account" : c.label)}
               </th>
             ))}
           </tr>

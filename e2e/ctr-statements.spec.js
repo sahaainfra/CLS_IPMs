@@ -72,10 +72,15 @@ everySize(
         style: "nav[aria-label=Main]{position:static!important}",
       });
     }
-    const choose = async (name) => {
-      const firm = root.getByLabel("Subcontractor", { exact: true });
-      if (!(await firm.isVisible()))
-        await root.locator(".noteCard").first().getByRole("button").click();
+    const choose = async (name, kind = "account") => {
+      await expect(root.locator('[data-kind="' + kind + '"]')).toBeVisible();
+      const firm = root.locator('select[name="firm"]'),
+        head = root
+          .locator(".noteCard")
+          .first()
+          .locator("button[aria-expanded]");
+      if ((await head.getAttribute("aria-expanded")) === "false")
+        await head.click();
       await firm.selectOption({ label: name });
     };
     // The statement as the Quantity Surveyor sees it: read, print, no sending.
@@ -87,7 +92,9 @@ everySize(
     await expect(account).toContainText("Not posted yet");
     await expect(account).toContainText("SDN-0001");
     await expect(account).toContainText("Taken on SRA-0002");
-    await expect(account).toContainText("Gross ₹11,80,200.00");
+    await expect(account).toContainText(
+      w < 768 ? "Credit ₹13,92,636.00" : "Gross ₹11,80,200.00",
+    );
     await expect(account).toContainText("₹11,44,200.00");
     await expect(root).toContainText("₹6,06,095.00");
     await expect(root).toContainText("₹2,43,210.00");
@@ -123,7 +130,7 @@ everySize(
     // Bill-wise of both projects, in Excel and PDF.
     await open("lakshmi.v", "/ctr/statements?project=all");
     await tab("Bill-wise");
-    await choose("All subcontractors");
+    await choose("All subcontractors", "billwise");
     const bills = root.locator('[data-kind="billwise"]');
     await expect(bills).toContainText("SRA-0001");
     await expect(bills).toContainText("SRA-0002");

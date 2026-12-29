@@ -262,25 +262,27 @@ export default function SubApprovals({ actor, go, scope, hasPath }) {
                 icon={PauseCircle}
                 count={data.held.length}
               >
-                {data.held.map((b) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    className="workRow closingItem"
-                    onClick={() => open(b)}
-                  >
-                    <span>
-                      <b>
-                        {b.reference} · {b.firm}
-                      </b>
-                      <small>{b.hold}</small>
-                    </span>
-                    <span className="closingState">
-                      <b>{cash(b.paise)}</b>
-                      <small>{b.due && fullDate(b.due)}</small>
-                    </span>
-                  </button>
-                ))}
+                <div className="subHeld">
+                  {data.held.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      className="workRow closingItem"
+                      onClick={() => open(b)}
+                    >
+                      <span>
+                        <b>
+                          {b.reference} · {b.firm}
+                        </b>
+                        <small>{b.hold}</small>
+                      </span>
+                      <span className="closingState">
+                        <b>{cash(b.paise)}</b>
+                        <small>{b.due && fullDate(b.due)}</small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </DeskSection>
             )}
             <DeskSection title={t("Follow-up")} icon={ListChecks}>
