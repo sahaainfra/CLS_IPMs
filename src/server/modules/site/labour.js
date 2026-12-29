@@ -9,11 +9,12 @@ import {
   paidLabour,
   shortOf,
 } from "../../../shared/site.js";
+import { crewWord } from "../../../shared/siteDesk.js";
 import { emit } from "../../platform/events/index.js";
-import { current, effective } from "../bud/service.js";
 import { check } from "../eng/validators.js";
 import { listOf, textOf } from "../engg/service.js";
 import { atomic, instant } from "../updates/store.js";
+import { postCost, reverseCost } from "./labourCost.js";
 import { optionOf } from "./options.js";
 import { sendPaper, sitePaper } from "./papers.js";
 import {
@@ -30,8 +31,9 @@ import {
   wbsOf,
   wholeOf,
 } from "./service.js";
-const papers = "site_daily_labour",
-  lines = "site_daily_labour_lines";
+export const papers = "site_daily_labour";
+const lines = "site_daily_labour_lines";
+export { costParts } from "./labourCost.js";
 export const linesOf = (g, id) =>
   g.s.all(
     "SELECT * FROM site_daily_labour_lines WHERE company_id=? AND labour_id=? AND deleted_at IS NULL ORDER BY position",
@@ -47,16 +49,18 @@ export const staffPresent = (g, day) =>
     g.projectId,
     day,
   ).n;
-// The approved wage rate of a trade on a day.
-export const wageRate = (g, trade, day, skill = null) =>
+// The approved wage rate of a trade on a day: ours, or the rate card of a labour
+// contractor.
+export const wageRate = (g, trade, day, skill = null, contractor = null) =>
   g.s.one(
-    `SELECT r.id,r.skill,r.daily_paise FROM hr_wages r JOIN wf_instances w ON w.company_id=r.company_id AND w.doc_type='HR_WAGE' AND w.doc_id=r.id AND w.status='APPROVED' AND w.deleted_at IS NULL
-     WHERE r.company_id=? AND r.project_id=? AND lower(r.trade)=lower(?) AND (? IS NULL OR lower(r.skill)=lower(?)) AND r.effective_on<=? AND r.deleted_at IS NULL ORDER BY r.effective_on DESC,r.created_at DESC LIMIT 1`,
+    `SELECT r.id,r.skill,r.daily_paise,r.ot_hour_paise FROM hr_wages r JOIN wf_instances w ON w.company_id=r.company_id AND w.doc_type='HR_WAGE' AND w.doc_id=r.id AND w.status='APPROVED' AND w.deleted_at IS NULL
+     WHERE r.company_id=? AND r.project_id=? AND lower(r.trade)=lower(?) AND (? IS NULL OR lower(r.skill)=lower(?)) AND lower(coalesce(r.contractor,''))=lower(?) AND r.effective_on<=? AND r.deleted_at IS NULL ORDER BY r.effective_on DESC,r.created_at DESC LIMIT 1`,
     g.s.c,
     g.projectId,
     trade,
     skill,
     skill,
+    contractor ?? "",
     day,
   );
 // The people that a subcontractor promised for a trade on a day.
@@ -79,16 +83,33 @@ const committedAll = (g, orderId, day) =>
     day,
     day,
   ).n;
-// The work that a gang did: parts of its man-days by activity or WBS code. They
-// add up to the whole line.
+// The planned work that a part of a gang names.
+export const plannedItem = (g, id) =>
+  g.s.one(
+    "SELECT * FROM site_work_items WHERE company_id=? AND project_id=? AND id=? AND kind IN ('PLAN','TASK') AND deleted_at IS NULL",
+    g.s.c,
+    g.projectId,
+    id,
+  );
+// The work that a gang did: parts of its man-days by planned work, activity or
+// WBS code. They add up to the whole line.
 function splitOf(g, value, manDays, needed) {
   const parts = listOf(value, "Check the work of the gang", 20).map((x) => {
-    const activity = activityOf(g, x?.activityId),
-      wbsCode = wbsOf(g, x?.wbsCode ?? activity?.wbs_code);
+    const item = x?.workItemId ? plannedItem(g, String(x.workItemId)) : null;
+    check(!x?.workItemId || item, 422, "Choose planned work of this project");
+    const activity = activityOf(g, item ? item.activity_id : x?.activityId),
+      wbsCode = wbsOf(
+        g,
+        item?.wbs_code ?? x?.wbsCode ?? activity?.wbs_code,
+      );
     check(wbsCode, 422, "Choose the WBS code of the work");
     return {
+      ...(item && { workItemId: item.id }),
       activityId: activity?.id ?? null,
       wbsCode,
+      ...(x.note && {
+        note: textOf(x.note, "Check the name of the work", { most: 80 }),
+      }),
       manDaysMilli: wholeOf(x.manDaysMilli, "Check the man-days", {
         needed: true,
       }),
@@ -102,6 +123,45 @@ function splitOf(g, value, manDays, needed) {
   );
   return parts;
 }
+// The rate of a gang that we pay. Ours comes from the approved wage rates, and a
+// labour contractor's from its approved rate card. Where a contractor has no rate
+// for the trade, the agreed rate stands with the paper that it was agreed on.
+function rateOf(g, b, trade, skill, day, contractor) {
+  if (!paidLabour.includes(b.category)) return {};
+  const hired = b.category === "HIRED",
+    wage =
+      hired && !contractor ? null : wageRate(g, trade, day, skill, contractor);
+  check(hired || wage, 422, "No approved wage rate for " + trade);
+  check(!wage || b.ratePaise == null, 422, "The rate comes from the wage rates");
+  if (wage)
+    return {
+      skill: wage.skill,
+      rate_source: "WAGE_RATE",
+      rate_id: wage.id,
+      rate_paise: wage.daily_paise,
+      ot_rate_paise: wage.ot_hour_paise,
+    };
+  return {
+    rate_source: "AGREED",
+    rate_paise: wholeOf(b.ratePaise, "Write the agreed rate", { needed: true }),
+    ot_rate_paise: wholeOf(b.otRatePaise, "Check the overtime"),
+    rate_note: textOf(b.rateNote, "Write where the rate was agreed", {
+      needed: true,
+    }),
+  };
+}
+const contractorOf = (g, name) => {
+  const wanted = textOf(name, "Check the contractor", { most: 80 });
+  if (!wanted) return null;
+  const row = g.s.one(
+    "SELECT contractor FROM hr_expiries WHERE company_id=? AND project_id=? AND category='contractor' AND lower(contractor)=lower(?) AND deleted_at IS NULL",
+    g.s.c,
+    g.projectId,
+    wanted,
+  );
+  check(row, 422, "Choose a labour contractor of this project");
+  return row.contractor;
+};
 function lineOf(g, b, day) {
   check(Object.hasOwn(labourCategories, b?.category), 422, "Choose who worked");
   const trade = textOf(b.trade, "Choose the trade", { needed: true, most: 80 }),
@@ -113,56 +173,70 @@ function lineOf(g, b, day) {
     manDays =
       wholeOf(b.manDaysMilli, "Check the man-days", { most: 1e8 }) ??
       headcount * 1000,
+    overtime =
+      wholeOf(b.otHoursMilli, "Check the overtime", { most: 1e8 }) ?? 0,
     paid = paidLabour.includes(b.category),
-    order = b.category === "SUBCONTRACTOR" ? orderOf(g, b.workOrderId) : null;
+    order = b.category === "SUBCONTRACTOR" ? orderOf(g, b.workOrderId) : null,
+    contractor = b.category === "HIRED" ? contractorOf(g, b.contractor) : null;
   check(
     b.category !== "SUBCONTRACTOR" || order,
     422,
     "Choose the work order of the subcontractor",
   );
   check(manDays <= headcount * 1000, 422, "More man-days than people");
-  // Our own rates come from the wage rates. A hired gang has the rate that was
-  // agreed, with the paper it stands on.
-  const wage =
-      b.category === "OWN_GANG" ? wageRate(g, trade, day, skill) : null,
-    agreed =
-      b.category === "HIRED"
-        ? wholeOf(b.ratePaise, "Write the agreed rate", { needed: true })
-        : null,
-    rate = wage?.daily_paise ?? agreed;
+  check(!overtime || manDays, 422, "Overtime needs man-days");
   check(
-    b.category !== "OWN_GANG" || wage,
+    b.needed == null,
     422,
-    "No approved wage rate for " + trade,
+    "What is needed comes from the plan and the work orders",
   );
   check(
     b.category === "HIRED" || b.ratePaise === undefined,
     422,
     "The rate comes from the wage rates",
   );
+  const rate = rateOf(g, b, trade, skill, day, contractor),
+    // Without an approved rate the overtime stands on the paper and not in the
+    // cost, and the page says so.
+    otPaise = Math.round(((rate.ot_rate_paise ?? 0) * overtime) / 1000);
   return {
     category: b.category,
     subcontractor_id: order?.subcontractor_id ?? null,
     work_order_id: order?.id ?? null,
+    contractor,
     trade,
-    skill: wage?.skill ?? skill,
+    skill,
     foreman_name: textOf(b.foreman, "Check the name"),
     headcount,
     man_days_milli: manDays,
-    ot_hours_milli:
-      wholeOf(b.otHoursMilli, "Check the overtime", { most: 1e8 }) ?? 0,
-    needed: order
-      ? committed(g, order.id, trade, day)
-      : wholeOf(b.needed, "Check the number of people", { most: 10000 }),
-    rate_source: wage ? "WAGE_RATE" : paid ? "AGREED" : null,
-    rate_id: wage?.id ?? null,
-    rate_note: textOf(b.rateNote, "Write where the rate was agreed", {
-      needed: b.category === "HIRED",
-    }),
-    rate_paise: rate,
-    amount_paise: paid ? Math.round((rate * manDays) / 1000) : 0,
+    ot_hours_milli: overtime,
+    needed: order ? committed(g, order.id, trade, day) : null,
+    ...rate,
+    ot_paise: otPaise,
+    amount_paise: paid
+      ? Math.round((rate.rate_paise * manDays) / 1000) + otPaise
+      : 0,
     split_json: JSON.stringify(splitOf(g, b.split, manDays, paid)),
   };
+}
+// The people that the day's plan needs. The plan says how many a piece of work
+// needs and not of which trade. So a gang has a need of its own only where it is
+// the only one on its work; otherwise the paper compares by work.
+function planNeeds(g, made) {
+  const uses = new Map();
+  for (const l of made)
+    for (const p of JSON.parse(l.split_json))
+      if (p.workItemId)
+        uses.set(p.workItemId, (uses.get(p.workItemId) ?? new Set()).add(l));
+  for (const l of made.filter((x) => paidLabour.includes(x.category))) {
+    const ids = [...new Set(JSON.parse(l.split_json).map((p) => p.workItemId))],
+      works = ids.map(
+        (id) => id && uses.get(id).size === 1 && plannedItem(g, id),
+      );
+    if (works.every((i) => i && !i.work_order_id && i.crew_needed !== null))
+      l.needed = works.reduce((n, i) => n + i.crew_needed, 0);
+  }
+  return made;
 }
 const staffLine = (staff) => ({
   category: "STAFF",
@@ -186,7 +260,29 @@ function allLines(g, b, day) {
   const staff = punched ? staffPresent(g, day) : 0,
     made = typed.map((x) => lineOf(g, x, day));
   if (staff) made.unshift(staffLine(staff));
-  return made;
+  return planNeeds(g, made);
+}
+// What the list shows without counting again: the promise of the subcontractors
+// for the day and all the people that are missing.
+function shortFacts(g, made, day) {
+  const orders = new Map();
+  for (const l of made)
+    if (l.work_order_id)
+      orders.set(
+        l.work_order_id,
+        (orders.get(l.work_order_id) ?? 0) + l.headcount,
+      );
+  let promised = 0,
+    missing = 0;
+  for (const [id, came] of orders) {
+    const due = committedAll(g, id, day) ?? 0;
+    promised += due;
+    missing += Math.max(0, due - came);
+  }
+  for (const l of made)
+    if (paidLabour.includes(l.category) && l.needed)
+      missing += Math.max(0, l.needed - l.headcount);
+  return { committed_people: promised, short_people: missing };
 }
 // Staff who punched in after the paper was saved count too: the line is set again
 // when the paper is sent.
@@ -249,6 +345,7 @@ export function saveLabour(deps, { actor, params, body: b }, key) {
           day,
         }),
         amount_paise: made.reduce((n, l) => n + l.amount_paise, 0),
+        ...shortFacts(g, made, day),
         ...facts,
       },
       old?.row,
@@ -263,6 +360,9 @@ export function saveLabour(deps, { actor, params, body: b }, key) {
         ...l,
       }),
     );
+    // Saved and sent in one step: the phone may do both without signal.
+    if (b.send === true)
+      sendLabour(deps, { actor, params: { id } }, key + "-send");
     return labourPaper(g, s.find(papers, id));
   });
 }
@@ -282,7 +382,12 @@ export function sendLabour(deps, { actor, params }, key) {
     check(linesOf(g, row.id).length, 422, "Enter the labour first");
     g.s.save(
       papers,
-      { state: "SUBMITTED", sent_at: instant(deps), sent_back: null },
+      {
+        state: "SUBMITTED",
+        sent_at: instant(deps),
+        sent_back: null,
+        ...shortFacts(g, linesOf(g, row.id), row.day),
+      },
       row,
     );
     return sendPaper(
@@ -297,85 +402,95 @@ export function sendLabour(deps, { actor, params }, key) {
     );
   });
 }
-// The budget line that pays for a gang: the only labour line of its WBS code and
-// cost code, or none when that is not clear.
-function budgetLine(g, wbsCode, costCode) {
-  const budget = current(g),
-    found = budget
-      ? effective(g, budget).filter(
-          (l) =>
-            l.wbs_code === wbsCode &&
-            l.cost_code === costCode &&
-            l.category === "LABOUR",
-        )
-      : [];
-  return found.length === 1 ? found[0].id : null;
-}
-const costCode = (l) =>
-  l.category === "HIRED"
-    ? "LAB-CON"
-    : /^un-?skilled$/i.test(l.skill ?? "")
-      ? "LAB-UNS"
-      : "LAB-SKL";
-// Our own cost by WBS code and cost code. The parts of a line share its amount
-// to the last paisa. A subcontractor's gang is not in here.
-export function costParts(rows) {
-  const parts = new Map();
-  for (const l of rows.filter((x) => paidLabour.includes(x.category))) {
-    let days = 0,
-      given = 0;
-    for (const p of JSON.parse(l.split_json)) {
-      days += p.manDaysMilli;
-      const upTo = l.man_days_milli
-          ? Math.round((l.amount_paise * days) / l.man_days_milli)
-          : 0,
-        key = p.wbsCode + " " + costCode(l),
-        part = parts.get(key) ?? {
-          wbsCode: p.wbsCode,
-          costCode: costCode(l),
-          manDaysMilli: 0,
-          amountPaise: 0,
-          trades: [],
-        };
-      part.manDaysMilli += p.manDaysMilli;
-      part.amountPaise += upTo - given;
-      part.trades.push({
-        trade: l.trade,
-        manDaysMilli: p.manDaysMilli,
-        ratePaise: l.rate_paise,
-      });
-      given = upTo;
-      parts.set(key, part);
-    }
-  }
-  return [...parts.values()].filter((p) => p.amountPaise);
-}
+// The gangs of the subcontractors that are approved for a day of the project, on
+// every paper of the day.
+const gangsOf = (g, day) =>
+  g.s.all(
+    `SELECT l.subcontractor_id subcontractorId,l.trade,sum(l.headcount) workers FROM site_daily_labour_lines l JOIN site_daily_labour h ON h.id=l.labour_id
+     WHERE l.company_id=? AND l.project_id=? AND l.category='SUBCONTRACTOR' AND l.deleted_at IS NULL AND h.day=? AND h.state='APPROVED' AND h.reversed_at IS NULL AND h.deleted_at IS NULL GROUP BY 1,2 ORDER BY 1,2`,
+    g.s.c,
+    g.projectId,
+    day,
+  );
 function approved(g, row) {
+  const own = linesOf(g, row.id),
+    old = row.replaces_id ? g.s.find(papers, row.replaces_id) : null,
+    before = old ? linesOf(g, old.id) : [];
+  if (old) {
+    check(!old.reversed_at, 409, "This paper is corrected already");
+    g.s.save(papers, { reversed_at: instant(g.deps) }, old);
+    reverseCost(g, old, before);
+  }
   g.s.save(papers, { state: "APPROVED", approved_at: instant(g.deps) }, row);
-  const fields = {
+  postCost(g, row, own);
+  emit(g.deps, g.actor, "site.labour.approved", {
     projectId: g.projectId,
     docId: row.id,
     docNo: row.reference,
-  };
-  if (optionOf(g.s, g.projectId, "site.opt.labour_cost_posting"))
-    for (const p of costParts(linesOf(g, row.id)))
-      emit(g.deps, g.actor, "site.post.labour_cost", {
-        ...fields,
-        ...p,
-        // One for each document and part: the budget never counts it twice.
-        eventId: ["site-labour", row.id, p.wbsCode, p.costCode].join(":"),
-        docType: labourType,
-        docOn: row.day,
-        postingDate: row.day,
-        budgetLine: budgetLine(g, p.wbsCode, p.costCode),
-        costHead: "LABOUR",
-      });
-  emit(g.deps, g.actor, "site.labour.approved", {
-    ...fields,
     day: row.day,
     amountPaise: row.amount_paise,
+    replacesId: old?.id ?? null,
+    // Every subcontractor of this paper or of the one that it corrects, with the
+    // people that count now. One without a gang has nobody on site.
+    firms: [
+      ...new Set(
+        [...own, ...before].map((l) => l.subcontractor_id).filter(Boolean),
+      ),
+    ],
+    gangs: gangsOf(g, row.day),
   });
 }
+// A correction of an approved paper: a new draft with the same lines, that names
+// the older one. The older one stands until the correction is approved.
+export function correctLabour(deps, { actor, params, body: b }, key) {
+  const { row, ...g } = siteRecord(
+      deps,
+      actor,
+      papers,
+      params?.id,
+      labourCreate,
+      flag,
+    ),
+    reason = textOf(b?.reason, "Give a reason", { needed: true, most: 300 });
+  check(
+    row.state === "APPROVED" && !row.reversed_at,
+    409,
+    "Only an approved paper can be corrected",
+  );
+  check(
+    !g.s.one(
+      "SELECT 1 FROM site_daily_labour WHERE company_id=? AND replaces_id=? AND deleted_at IS NULL",
+      g.s.c,
+      row.id,
+    ),
+    409,
+    "A correction of this paper is open already",
+  );
+  return atomic(deps.db, () => {
+    const id = g.s.save(papers, {
+      project_id: g.projectId,
+      reference: nextNumber(g, "DLR", key),
+      site_id: row.site_id,
+      day: row.day,
+      amount_paise: row.amount_paise,
+      short_people: row.short_people,
+      committed_people: row.committed_people,
+      replaces_id: row.id,
+      correct_reason: reason,
+    });
+    for (const l of linesOf(g, row.id))
+      g.s.save(lines, {
+        project_id: g.projectId,
+        labour_id: id,
+        ...Object.fromEntries(lineColumns.map((k) => [k, l[k]])),
+      });
+    return labourPaper(g, g.s.find(papers, id));
+  });
+}
+const lineColumns =
+  "position category subcontractor_id work_order_id contractor trade skill foreman_name headcount man_days_milli ot_hours_milli needed rate_source rate_id rate_note rate_paise ot_rate_paise ot_paise amount_paise split_json".split(
+    " ",
+  );
 export const labourResolver = (deps) => ({
   ...sitePaper(deps, {
     type: labourType,
@@ -396,6 +511,7 @@ export const labourResolver = (deps) => ({
 // budget; the people and the short of each gang are for everybody.
 export function labourPaper(g, row) {
   const money = may(g, "bud.ledger.view"),
+    writes = may(g, labourCreate),
     rows = linesOf(g, row.id),
     count = (list) => list.reduce((n, l) => n + l.headcount, 0),
     of = (...kinds) => rows.filter((l) => kinds.includes(l.category)),
@@ -410,19 +526,31 @@ export function labourPaper(g, row) {
   return {
     ...head,
     ...(money && { amount_paise }),
-    lines: rows.map(({ rate_paise, amount_paise: amount, ...l }) => ({
-      ...l,
-      split: JSON.parse(l.split_json),
-      short: shortOf(l.headcount, l.needed),
-      ...(money && { rate_paise, amount_paise: amount }),
-    })),
+    lines: rows.map(
+      ({ rate_paise, ot_rate_paise, ot_paise, amount_paise: amount, ...l }) => ({
+        ...l,
+        split: JSON.parse(l.split_json),
+        word: crewWord(l.headcount, l.needed),
+        short: shortOf(l.headcount, l.needed),
+        // Overtime that no approved rate pays for is told to everybody.
+        otUnpriced:
+          paidLabour.includes(l.category) &&
+          l.ot_hours_milli > 0 &&
+          !ot_rate_paise,
+        // The one who enters the paper wrote the agreed rate and changes it.
+        ...((money || (l.rate_source === "AGREED" && writes)) && {
+          rate_paise,
+          ot_rate_paise,
+        }),
+        ...(money && { ot_paise, amount_paise: amount }),
+      }),
+    ),
     staff: count(of("STAFF")),
     ours: count(of("OWN_GANG")),
     hired: count(of("HIRED")),
     gangs: count(gangs),
     committed: promised,
+    word: crewWord(count(gangs), promised || null),
     short: shortOf(count(gangs), promised),
   };
 }
-// ERP-094 adds the page of the daily labour and its routes here.
-export const routes = [];

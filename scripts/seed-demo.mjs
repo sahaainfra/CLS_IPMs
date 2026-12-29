@@ -2,6 +2,7 @@ import { seedMaterial } from "../seeds/demo/subMaterial.js";
 import { loadConfig } from "../src/server/platform/config/index.js";
 import { openDatabase } from "../src/server/platform/db/index.js";
 import { seedDemo } from "../seeds/demo/index.js";
+import { seedSiteLabourRows } from "../seeds/demo/siteLabour.js";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
 const config = loadConfig();
 if (!config.demo)
@@ -19,6 +20,12 @@ try {
       "Dashboard scenario rows including audit:",
       seedMaterial({ db, config }),
     );
+  // The labour of December with its cost. It brings the labour that the
+  // subcontractors promised, so it comes after the scenario above.
+  console.log(
+    "Daily labour rows including audit:",
+    seedSiteLabourRows(db, config),
+  );
 } finally {
   db.close();
 }

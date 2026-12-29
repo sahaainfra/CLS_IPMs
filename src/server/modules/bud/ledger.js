@@ -576,6 +576,17 @@ function approvedBillCredit(s, p) {
     ? item.commitment === p.consumes && item.amount === p.amountPaise
     : variation?.rows.some((r) => r.itemId === item.id && r.paidPaise === p.amountPaise);
 }
+// The correction of an approved daily labour takes back a cost that stands in
+// this ledger, to the paisa, in the same place and once.
+function labourReversal(s, p) {
+  if (p.docType !== "SITE_DAILY_LABOUR" || !valid(p.reverses) || !Number.isSafeInteger(p.amountPaise) || p.amountPaise >= 0)
+    return false;
+  const b = s.one(
+    "SELECT * FROM bud_cost_entries WHERE company_id=? AND event_id=? AND deleted_at IS NULL",
+    s.c, p.reverses,
+  );
+  return !!b && p.eventId === p.reverses + ":reversed" && b.project_id === p.projectId && b.doc_no === p.docNo && b.wbs_code === p.wbsCode && b.cost_code === p.costCode && b.amount_paise === -p.amountPaise;
+}
 function commitment(p, actor, deps, stage, name) {
   if (name === "fin.payment.posted" && p.costCode === "OPENING" && !p.wbsCode)
     return;
@@ -594,7 +605,8 @@ function commitment(p, actor, deps, stage, name) {
   check(
     [wbsCode, costCode, p.docNo, p.eventId].every(valid) &&
       (number(amountPaise) ||
-        (name === "bill.sub.approved" && approvedBillCredit(s, p))) &&
+        (name === "bill.sub.approved" && approvedBillCredit(s, p)) ||
+        (name === "site.post.labour_cost" && labourReversal(s, p))) &&
       number(quantityMilli) &&
       (!quantityMilli || valid(p.item)),
     422,

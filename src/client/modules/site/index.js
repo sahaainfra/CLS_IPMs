@@ -4,6 +4,8 @@ import { lazy } from "react";
 import {
   deskFlag,
   deskView,
+  labourFlag,
+  labourView,
   settingsEdit,
   settingsPath,
   siteFlag,
@@ -14,6 +16,7 @@ import {
   quantitiesPath,
   quantityView,
 } from "../../../shared/siteDesk.js";
+import { labourPath } from "../../../shared/siteLabour.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const siteModulePages = [
   // ERP-090
@@ -53,6 +56,14 @@ export const siteModulePages = [
   },
   // ERP-093
   // ERP-094
+  {
+    path: labourPath,
+    label: "Daily labour",
+    permission: labourView,
+    flag: labourFlag,
+    icon: "site",
+    Page: lazy(() => import("./Labour")),
+  },
   // ERP-095
   // ERP-096
   // ERP-097

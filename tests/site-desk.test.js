@@ -85,7 +85,7 @@ test("the demo desk of 18 Dec 2026 in the shape the page reads", async () => {
   assert.equal((await kiran("site/desk/" + slab.id)).figures, null);
   const pm = await (await as("ramesh.p"))("site/desk/" + slab.id);
   assert.deepEqual(pm.figures, { labourPaise: 1550000, materialPaise: -267800 });
-  assert.deepEqual([pm.activity.code, pm.order.reference, pm.pages], ["LVR-A.04.002-TB-S14", "WOP-0001", { requisition: false, labour: false, measure: false }]);
+  assert.deepEqual([pm.activity.code, pm.order.reference, pm.pages], ["LVR-A.04.002-TB-S14", "WOP-0001", { requisition: false, labour: true, measure: false }]);
   const done = await kiran("site/desk?tab=requests&filter=done&projectId=" + lake);
   assert.deepEqual(done.rows.map((r) => [r.reference, r.state]), [["WI-0103", "CLOSED"]]);
   const gopal = await (await as("gopal.k"))("site/desk?projectId=" + bridge),

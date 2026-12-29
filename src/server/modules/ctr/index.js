@@ -45,6 +45,7 @@ import { openingResolver } from "./openingOrders.js";
 import { ctrRoutes } from "./routes.js";
 import "./close.js";
 import "./events.js";
+import "./siteLabour.js";
 import "./partnerForm.js";
 import "./jmsActivity.js";
 // How a paper that came back is checked and sent again.

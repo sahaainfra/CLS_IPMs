@@ -66,7 +66,7 @@ registerMyDaySection("site", (deps, actor, projectId, day) => {
         title: say(actor.language, e.title),
         project: projectId,
         detail: "Due by · " + e.dueTime,
-        link: e.path + "?project=" + projectId + "&day=" + day,
+        link: e.path + "?project=" + projectId + "&q=" + day,
       })),
     }
   );

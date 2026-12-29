@@ -21,7 +21,7 @@ export const labourRoutes = [
   ["put", "/wages/:id", "wage-edit", configure],
   ["post", "/wages/:id/submit", "wage-submit", configure],
 ];
-const rates = `SELECT r.id,r.version,r.trade AS name,r.skill,r.effective_on AS effective,r.daily_paise AS dailyPaise,r.minimum_paise AS minimumPaise,r.daily_paise-r.minimum_paise AS marginPaise,coalesce(w.status,'DRAFT') AS state,w.id AS instanceId
+const rates = `SELECT r.id,r.version,r.trade AS name,r.skill,r.effective_on AS effective,r.daily_paise AS dailyPaise,r.minimum_paise AS minimumPaise,r.daily_paise-r.minimum_paise AS marginPaise,r.contractor,r.ot_hour_paise AS otHourPaise,coalesce(w.status,'DRAFT') AS state,w.id AS instanceId
 FROM hr_wages r LEFT JOIN wf_instances w ON w.company_id=r.company_id AND w.doc_id=r.id AND w.doc_type='HR_WAGE' AND w.deleted_at IS NULL
 WHERE r.company_id=? AND r.project_id=? AND r.deleted_at IS NULL`;
 function contractors(db, args) {
@@ -176,7 +176,14 @@ export function writeLabour(deps, actor, action, b, key, id) {
             docId: id,
             docType: "HR_WAGE",
             docNo:
-              before.trade + " · " + before.skill + " · " + before.effective_on,
+              [
+                before.contractor,
+                before.trade,
+                before.skill,
+                before.effective_on,
+              ]
+                .filter(Boolean)
+                .join(" · "),
             projectId: b.projectId,
             amount: before.daily_paise,
           },
@@ -192,7 +199,16 @@ export function writeLabour(deps, actor, action, b, key, id) {
         "Submitted record locked",
       );
     }
-    const { name, skill, dailyPaise, minimumPaise, effective } = b;
+    const { name, skill, dailyPaise, minimumPaise, effective } = b,
+      otHourPaise = b.otHourPaise ?? null,
+      // The rate card of a labour contractor of the project. Empty: our gangs.
+      contractor = b.contractor
+        ? (db
+            .prepare(
+              "SELECT contractor FROM hr_expiries WHERE company_id=? AND project_id=? AND category='contractor' AND lower(contractor)=lower(?) AND deleted_at IS NULL",
+            )
+            .get(...args, String(b.contractor).trim())?.contractor ?? false)
+        : null;
     check(
       valid(name) &&
         name.length <= 60 &&
@@ -206,6 +222,13 @@ export function writeLabour(deps, actor, action, b, key, id) {
       "Check wage details",
     );
     check(dailyPaise >= minimumPaise, 422, "Daily rate is below minimum");
+    check(contractor !== false, 422, "Select a project contractor");
+    check(
+      otHourPaise === null ||
+        (Number.isSafeInteger(otHourPaise) && otHourPaise > 0),
+      422,
+      "Check the overtime rate",
+    );
     const values = [
         name.trim(),
         skill.trim(),
@@ -213,7 +236,12 @@ export function writeLabour(deps, actor, action, b, key, id) {
         dailyPaise,
         minimumPaise,
       ],
-      raw = JSON.stringify([b.projectId, ...values]);
+      extra = [contractor, otHourPaise],
+      raw = JSON.stringify([
+        b.projectId,
+        ...values,
+        ...(extra.some((v) => v !== null) ? extra : []),
+      ]);
     if (!before) {
       const prior = db
         .prepare(
@@ -230,17 +258,18 @@ export function writeLabour(deps, actor, action, b, key, id) {
       !db
         .prepare(
           rates +
-            " AND lower(r.trade)=lower(?) AND lower(r.skill)=lower(?) AND r.effective_on=? AND r.id<>? AND coalesce(w.status,'DRAFT') NOT IN ('REJECTED','WITHDRAWN')",
+            " AND lower(r.trade)=lower(?) AND lower(r.skill)=lower(?) AND r.effective_on=? AND lower(coalesce(r.contractor,''))=lower(?) AND r.id<>? AND coalesce(w.status,'DRAFT') NOT IN ('REJECTED','WITHDRAWN')",
         )
-        .get(...args, ...values.slice(0, 3), id),
+        .get(...args, ...values.slice(0, 3), contractor ?? "", id),
       409,
       "Rate already exists",
     );
     if (before)
       db.prepare(
-        "UPDATE hr_wages SET trade=?,skill=?,effective_on=?,daily_paise=?,minimum_paise=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
+        "UPDATE hr_wages SET trade=?,skill=?,effective_on=?,daily_paise=?,minimum_paise=?,contractor=?,ot_hour_paise=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND company_id=?",
       ).run(
         ...values,
+        ...extra,
         new Date().toISOString(),
         actor.userId,
         id,
@@ -248,8 +277,8 @@ export function writeLabour(deps, actor, action, b, key, id) {
       );
     else
       db.prepare(
-        "INSERT INTO hr_wages(id,company_id,project_id,trade,skill,effective_on,daily_paise,minimum_paise,request_key,creation_input,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-      ).run(id, ...args, ...values, key, raw, ...stamp(actor));
+        "INSERT INTO hr_wages(id,company_id,project_id,trade,skill,effective_on,daily_paise,minimum_paise,contractor,ot_hour_paise,request_key,creation_input,created_at,created_by,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      ).run(id, ...args, ...values, ...extra, key, raw, ...stamp(actor));
     recordChange(db, actor, "hr_wages", id, before);
     return { id, version: before ? before.version + 1 : 1 };
   }

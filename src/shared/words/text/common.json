@@ -580,6 +580,7 @@
   "Overhead and profit": {"en": "Overhead and profit", "term": "overhead_and_profit", "state": "new"},
   "Overheads": {"en": "Overheads", "term": "overheads", "state": "new"},
   "Overtime": {"en": "Overtime", "term": "overtime", "state": "new"},
+  "Overtime for an hour": {"en": "Overtime for an hour", "te": "గంటకు ఓవర్‌టైమ్", "hi": "एक घंटे का ओवरटाइम", "state": "new"},
   "Overview": {"en": "Overview", "term": "overview", "state": "new"},
   "Own machine": {"en": "Own machine", "term": "own_machine", "state": "new"},
   "Own material": {"en": "Own material", "term": "own_material", "state": "new"},

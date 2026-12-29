@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { Status, WorkRow } from "../../platform/workdesk/WorkList";
 import { hr } from "./index";
@@ -131,7 +132,10 @@ export function WorkerForm({
   );
 }
 function Editor({ row, wage, data, t, busy, save, close }) {
-  const projects = data.projects;
+  const projects = data.projects,
+    contractors = useServerData(wage, "hr/contractors", "", {
+      projectId: "all",
+    }).data?.rows;
   const [project, setProject] = useState(row?.project || projects[0].code);
   function submit(e) {
     e.preventDefault();
@@ -143,6 +147,10 @@ function Editor({ row, wage, data, t, busy, save, close }) {
           effective: fields.get("effective"),
           dailyPaise: Math.round(Number(fields.get("daily")) * 100),
           minimumPaise: Math.round(Number(fields.get("minimum")) * 100),
+          contractor: fields.get("contractor") || undefined,
+          otHourPaise: fields.get("overtime")
+            ? Math.round(Number(fields.get("overtime")) * 100)
+            : undefined,
         }
       : {
           name: row?.name || fields.get("name"),
@@ -177,6 +185,29 @@ function Editor({ row, wage, data, t, busy, save, close }) {
       </label>
       {wage ? (
         <>
+          {/* The rate card of hired labour. The daily labour of the site reads it. */}
+          <label>
+            {t("Whose rate")}
+            <select
+              key={project}
+              name="contractor"
+              defaultValue={row?.contractor || ""}
+            >
+              <option value="">{t("Our gangs")}</option>
+              {[
+                ...new Set(
+                  [
+                    row?.contractor,
+                    ...(contractors ?? [])
+                      .filter((c) => c.project === project)
+                      .map((c) => c.name),
+                  ].filter(Boolean),
+                ),
+              ].map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
           <label>
             {t("Skill level")}
             <input
@@ -208,6 +239,16 @@ function Editor({ row, wage, data, t, busy, save, close }) {
               />
             </label>
           ))}
+          <label>
+            {t("Overtime for an hour")} (₹)
+            <input
+              name="overtime"
+              type="number"
+              step="0.01"
+              min="0.01"
+              defaultValue={row?.otHourPaise ? row.otHourPaise / 100 : ""}
+            />
+          </label>
         </>
       ) : (
         <label>
@@ -324,6 +365,10 @@ export function Labour(props) {
                 ["Daily minimum", money(r.minimumPaise)],
                 ["Above minimum", money(r.marginPaise)],
                 ["Effective from", r.effective],
+                ...(r.otHourPaise
+                  ? [["Overtime for an hour", money(r.otHourPaise)]]
+                  : []),
+                ...(r.contractor ? [["Contractor", r.contractor]] : []),
               ]
             : [
                 ["Expiry date", r.expires],
