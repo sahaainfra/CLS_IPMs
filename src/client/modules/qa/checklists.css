@@ -29,6 +29,10 @@
 .lineTable .lineMid {
   text-align: center;
 }
+.lineTable td:nth-child(4) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
 .frame.frame .content .lineSwitch {
   min-width: 64px;
   white-space: nowrap;
@@ -66,6 +70,7 @@
   color: var(--brand-desk-heading);
 }
 .frame .content .lineSource {
+  display: inline-block;
   white-space: normal;
   text-align: start;
 }
