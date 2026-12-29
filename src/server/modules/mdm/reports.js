@@ -221,7 +221,7 @@ function partnerRows(s, p, key, f, day) {
         ...x,
         type: x.kind,
         states: x.states.map((c) => gstStateNames[c] ?? c).join(", "),
-        msme: msmeCategories[x.msme] ?? "",
+        msme: (msmeCategories[x.msme] ?? "").split("|")[0],
         check: bankChecks[x.check] ?? "",
         status: x.label,
       };

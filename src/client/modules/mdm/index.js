@@ -7,6 +7,12 @@ import {
   pageFor,
 } from "../../../shared/mdmPages.js";
 import {
+  changesPath,
+  partnerOptionsPath,
+  partnerView,
+  statutoryPath,
+} from "../../../shared/partners.js";
+import {
   analysisPath,
   recordPath,
   impactPath,
@@ -58,6 +64,21 @@ mdmPages.push(
     flag: "ff.mdm.p0606",
     icon: "folder",
     Page: Rates,
+  })),
+);
+const Partners = lazy(() => import("./partners/PartnerPages"));
+mdmPages.push(
+  ...[
+    [statutoryPath, "Partner tax and bank"],
+    [changesPath, "Partner changes"],
+    [partnerOptionsPath, "Partner options"],
+  ].map(([path, label]) => ({
+    path,
+    label,
+    permission: partnerView,
+    flag: "ff.mdm.p0603",
+    icon: "folder",
+    Page: Partners,
   })),
 );
 export const entries = mdmPages.map(({ path, label }) => [path, label]);

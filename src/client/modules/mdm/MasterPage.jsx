@@ -27,6 +27,8 @@ import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import ItemForm from "./ItemForm";
+import { PartnerTabs } from "./partners/parts";
+import { statutoryPath } from "../../../shared/partners";
 import { componentText } from "./labels";
 import "./mdm.css";
 
@@ -246,6 +248,8 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
                   readOnly={
                     // Finance fills it from the item category mapping.
                     k === "gl" ||
+                    // The GSTIN changes with the tax details of the partner.
+                    (k === "gstin" && revising) ||
                     (!!row &&
                       ["code", "effective"].includes(k) &&
                       page.key !== "duplicates" &&
@@ -373,6 +377,14 @@ function Record({
     );
   return (
     <article className="panel padBox stack">
+      {row.fields?.kind && row.state === "APPROVED" && (
+        <PartnerTabs
+          code={row}
+          tab="details"
+          project={row.projectId}
+          {...{ go, actor, t }}
+        />
+      )}
       <div className="heading">
         <b>
           {row.projectId} ·{" "}
@@ -648,7 +660,10 @@ export default function MasterPage({
               onClick={() =>
                 ["items", "partners"].includes(page.key)
                   ? go(page.path + "/new", "All", "", route.project)
-                  : open("", "new")
+                  : // A bank account changes on the page of its partner.
+                    page.key === "approvals"
+                    ? go(statutoryPath, "All", "", route.project)
+                    : open("", "new")
               }
             >
               <Plus size={17} />

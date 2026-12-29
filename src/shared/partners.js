@@ -91,9 +91,9 @@ export const gstinStates = {
   CANCELLED: "Cancelled",
 };
 export const msmeCategories = {
-  MICRO: "Micro",
-  SMALL: "Small",
-  MEDIUM: "Medium",
+  MICRO: "Micro|msme",
+  SMALL: "Small|msme",
+  MEDIUM: "Medium|msme",
 };
 export const partnerAccountTypes = {
   CURRENT: "Current account",

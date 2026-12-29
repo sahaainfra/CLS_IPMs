@@ -15,6 +15,7 @@ import proj from "./text/proj.json" with { type: "json" };
 import bud from "./text/bud.json" with { type: "json" };
 import est from "./text/est.json" with { type: "json" };
 import mdm from "./text/mdm.json" with { type: "json" };
+import partners from "./text/partners.json" with { type: "json" };
 import pay from "./text/pay.json" with { type: "json" };
 import hr from "./text/hr.json" with { type: "json" };
 import setup from "./text/setup.json" with { type: "json" };
@@ -52,6 +53,7 @@ export const texts = new Map(
     ...bud,
     ...est,
     ...mdm,
+    ...partners,
     ...pay,
     ...hr,
     ...setup,
