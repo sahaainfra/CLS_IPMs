@@ -228,12 +228,14 @@ const Control = ({ c, t }) => (
 // A control whose page is not built yet says so.
 const Built = ({ c, t }) => (
   <p className="termBuilt">
-    {c.prompts.map((p) => (
-      <span key={p.serial}>
-        {p.serial}
-        {!p.ready && <small>{t("page comes later")}</small>}
-      </span>
-    ))}
+    <span>{c.prompts.map((p) => p.serial).join(", ")}</span>
+    {c.prompts.some((p) => !p.ready) && (
+      <small>
+        {t("page comes later")}
+        {c.prompts.some((p) => p.ready) &&
+          ": " + c.prompts.filter((p) => !p.ready).map((p) => p.serial).join(", ")}
+      </small>
+    )}
   </p>
 );
 function ClauseForm({ d, c, kind, t, close, done }) {

@@ -17,7 +17,7 @@ import {
 import { homeView } from "../../../shared/bill.js";
 import { billPageBuilt } from "../../../shared/billPages.js";
 import { check, valid } from "../eng/validators.js";
-import { paperResolver, sendForApproval } from "../engg/papers.js";
+import { instanceOf, paperResolver, sendForApproval } from "../engg/papers.js";
 import { pointsOf } from "../proj/pointsToRaise.js";
 import { atomic, instant, store } from "../updates/store.js";
 import { accepted, contractRules } from "./options.js";
@@ -158,7 +158,8 @@ function readTerms(g, id) {
       rowVersion: row.version,
       template: ownValues(row).template ?? null,
       open: open.includes(row.state),
-      sent: ["SUBMITTED", "RETURNED", "APPROVED", "SUPERSEDED"].includes(row.state),
+      // The terms as signed came without an approval here.
+      sent: !!instanceOf(g, termsType, row.id),
       bills: bills.filter((b) => b.termsId === row.id).map((b) => b.reference),
     },
     versions: versions.map((v) => ({

@@ -128,6 +128,9 @@
   font-weight: 650;
   background: var(--brand-desk-section);
 }
+.frame .content .termTable td {
+  vertical-align: top;
+}
 .termTable td {
   border-top: 1px solid var(--edge);
 }
@@ -149,6 +152,10 @@
 }
 .frame .content :is(.termRule, .termRule p, .termControl, .termBuilt) {
   margin: 0;
+  color: var(--ink);
+}
+.frame .content .termRule.billNone {
+  color: var(--muted);
 }
 .termRule,
 .termControl {
@@ -156,12 +163,8 @@
   gap: 2px;
 }
 .termBuilt {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-}
-.termBuilt > span {
-  display: inline-grid;
+  display: grid;
+  gap: 1px;
 }
 .termTable .billState {
   display: inline-block;
@@ -215,6 +218,13 @@
   margin-bottom: 5px;
   padding: 0;
 }
+/* The name of a person of the client has a line of its own. */
+.termForm [data-field="certifyingChain"] .termLine {
+  flex-wrap: wrap;
+}
+.termForm [data-field="certifyingChain"] .termLine > input {
+  flex: 1 0 100%;
+}
 .termThree {
   display: grid;
   gap: 10px;
@@ -264,6 +274,16 @@
 @media (min-width: 700px) {
   .termBand {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Cards of very different height: each column is filled from the top. */
+  .billGrid.termGrid {
+    display: block;
+    columns: 2;
+    column-gap: var(--card-gap);
+  }
+  .termGrid > section {
+    break-inside: avoid;
+    margin-bottom: var(--card-gap);
   }
 }
 @media (min-width: 1200px) {

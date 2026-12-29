@@ -136,6 +136,7 @@ everySize("Contract billing terms", async (page, w) => {
   await root.locator(".billFilter select").selectOption("NOT_IN_CONTRACT");
   await expect(root.locator("[data-clause]")).toHaveCount(2);
   await tab("Terms");
+  await expect(root.locator('[data-card="FINAL"]')).toBeVisible();
   if (phone) await unfold();
   await expect(term("mobilisationBp")).toContainText("Not in contract");
   await expect(term("securedBp")).toContainText("Not in contract");
