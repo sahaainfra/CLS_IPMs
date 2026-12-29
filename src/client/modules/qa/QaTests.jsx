@@ -121,7 +121,7 @@ function Tracker({ project, version, id, phone, open, detail, t }) {
   );
   return (
     <>
-      <div className="qaCounts" role="group" aria-label={t("Tests")}>
+      <div className="stats qaCounts" role="group" aria-label={t("Tests")}>
         {counters.map(([due, key, label]) => (
           <button
             key={key}
@@ -131,8 +131,8 @@ function Tracker({ project, version, id, phone, open, detail, t }) {
             aria-pressed={filter.due === due}
             onClick={() => change({ due: filter.due === due ? "" : due })}
           >
-            <small>{t(label)}</small>
-            <b>{data.counts[key]}</b>
+            <span>{t(label)}</span>
+            <strong>{data.counts[key]}</strong>
           </button>
         ))}
       </div>
@@ -229,21 +229,28 @@ function Compliance({ project, version, t }) {
 // The 28-day sets of a grade as bars against fck and fck with its margin.
 function Grade({ g, open, t }) {
   const top = Math.max(g.fckMilli + g.marginMilli, ...g.results.map((r) => r.meanMilli), 1),
-    bar = (key, label, value, tone, press) => (
-      <li key={key}>
-        {press ? (
-          <button type="button" onClick={press}>
-            {label}
-          </button>
-        ) : (
+    bar = (key, label, value, tone, press) => {
+      const parts = (
+        <>
           <span>{label}</span>
-        )}
-        <span className="qaTrack" aria-hidden="true">
-          <i data-tone={tone} style={{ width: (value * 100) / top + "%" }} />
-        </span>
-        <b className="num">{strength(value)}</b>
-      </li>
-    );
+          <span className="qaTrack" aria-hidden="true">
+            <i data-tone={tone} style={{ width: (value * 100) / top + "%" }} />
+          </span>
+          <b className="num">{strength(value)}</b>
+        </>
+      );
+      return (
+        <li key={key}>
+          {press ? (
+            <button type="button" className="workRow sitePick" onClick={press}>
+              {parts}
+            </button>
+          ) : (
+            <div>{parts}</div>
+          )}
+        </li>
+      );
+    };
   return (
     <section className="siteCard" data-grade={g.projectId + "-" + g.grade}>
       <DeskSection
