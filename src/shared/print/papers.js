@@ -1,5 +1,5 @@
 // Papers that are a few boxes, one table and signatures. Each format names its parts here.
-import { approvalLines } from "./documents.js";
+import { approvalLines, clauseParts } from "./documents.js";
 import { amountInWords, inr, qty } from "./format.js";
 const show = { money: inr, qty, num: (v) => (v == null ? "" : String(v)) };
 const total = (rows, key) => rows.reduce((n, r) => n + (r[key] ?? 0), 0);
@@ -71,7 +71,7 @@ export function slip(d) {
         d.terms.flatMap((g, i) => [
           B.heading(i + 1 + ". " + g.title, { width: w, region: "terms" }),
           ...g.clauses.flatMap((c, j) =>
-            B.para(c, w, {
+            B.para(clauseParts(c), w, {
               indent: 8.5,
               label: i + 1 + "." + (j + 1),
               region: "terms",

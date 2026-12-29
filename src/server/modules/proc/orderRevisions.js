@@ -48,13 +48,31 @@ import {
   termsOf,
   vendorReady,
 } from "./orders.js";
+import {
+  changedTerms,
+  copyTerms,
+  mustHaveValues,
+  refreshTerms,
+  rowsOf,
+  signedTerms,
+  termsContext,
+  termsInForce,
+} from "./orderTerms.js";
 import { budgetInForce, protocolOf } from "./service.js";
 // An approved order never changes in place. An amendment keeps its figures here
 // until it is approved, and a short close or a cancellation what it gives back.
 const live = ["APPROVED", "ISSUED"],
   editable = ["DRAFT", "RETURNED"],
   open = [...editable, "SUBMITTED"];
-const heads = ["payment_term_id", "price_basis", "delivery_term", "terms"];
+const heads = [
+  "payment_term_id",
+  "price_basis",
+  "delivery_term",
+  "terms",
+  "ld_week_bp",
+  "ld_cap_bp",
+  "warranty_months",
+];
 const columns = [
   "id",
   "position",
@@ -260,6 +278,7 @@ export function amendOrder(deps, actor, id, b, key) {
         amount_paise: order.amount_paise,
         data: JSON.stringify(data),
       });
+    copyTerms(g, order, g.s.find("proc_order_revisions", recordId));
     revisions(deps).openRevision(
       actor,
       {
@@ -293,7 +312,7 @@ export function changing(deps, actor, id) {
   return { g, order, rev };
 }
 // Works out the value, the tax, the way and the budget's word of an amendment.
-function weigh(g, order, data) {
+function weigh(g, order, data, rev) {
   const before = dataOf(g, order),
     old = new Map(before.lines.map((l) => [l.id, l])),
     { tax } = taxerOf(g, order.vendor_id, today(g.deps));
@@ -315,7 +334,7 @@ function weigh(g, order, data) {
   });
   // The line of the budget may move with a budget revision by itself.
   const plain = (d) => ({
-    head: d.head,
+    head: pick(d.head, heads),
     lines: d.lines.map(({ schedule, budget_line_id, cost_code, ...l }) => l),
   });
   const next = { ...data, lines },
@@ -330,7 +349,8 @@ function weigh(g, order, data) {
       amount_paise,
       change_paise: amount_paise - order.amount_paise,
       // Other dates alone, or figures inside the statement, are only released.
-      route: same(plain(before), plain(next))
+      route:
+        same(plain(before), plain(next)) && !termChanges(g, order, rev).length
         ? releaseType
         : routeOf(g, { ...order, state: "APPROVED" }, lines),
       gate_result: worst.gate_result,
@@ -338,6 +358,8 @@ function weigh(g, order, data) {
     },
   };
 }
+const termChanges = (g, order, rev) =>
+  changedTerms(termsInForce(g, order), rowsOf(g, order.id, rev.id));
 export function changeRevision(deps, actor, id, b, key) {
   const { g, order, rev } = changing(deps, actor, id);
   check(b?.version === rev.version, 409, "Record changed");
@@ -408,11 +430,13 @@ export function changeRevision(deps, actor, id, b, key) {
       payment_term_id: termOf(g, order.type, b.paymentTermId)?.id ?? null,
       ...termsOf(b, order.type),
     };
-    const { fields } = weigh(g, order, {
-      ...data,
-      head: pick(head, heads),
-      lines: [...kept, ...added],
-    });
+    refreshTerms(g, order, head, rowsOf(g, order.id, rev.id));
+    const { fields } = weigh(
+      g,
+      order,
+      { ...data, head: pick(head, heads), lines: [...kept, ...added] },
+      rev,
+    );
     const reasonType = b.reasonType ?? rev.reason_type,
       reason = String(b.reason ?? rev.reason).trim();
     g.s.save(
@@ -451,8 +475,11 @@ export function submitRevision(deps, actor, id, key) {
   return atomic(deps.db, () => {
     const data = JSON.parse(rev.data);
     const { head, lines } = data;
+    const terms = refreshTerms(g, order, head, rowsOf(g, order.id, rev.id));
+    mustHaveValues(terms);
     check(
-      !same(dataOf(g, order), { head, lines }),
+      !same(dataOf(g, order), { head: pick(head, heads), lines }) ||
+        termChanges(g, order, rev).length > 0,
       422,
       "Change the order first: nothing differs from the one in force",
     );
@@ -460,7 +487,7 @@ export function submitRevision(deps, actor, id, key) {
     termOf(g, order.type, data.head.payment_term_id);
     for (const l of data.lines)
       if (order.type === "PO" || l.item_id) itemReady(g, l.item_id);
-    const { fields, asked } = weigh(g, order, data);
+    const { fields, asked } = weigh(g, order, data, rev);
     mustPass(asked);
     check(fields.amount_paise > 0, 422, "Enter the rate");
     if (rev.state === "RETURNED") {
@@ -829,7 +856,19 @@ export const revisionResolver = (deps) => {
         order.vendor_id,
         JSON.parse(rev.data).head,
         JSON.parse(rev.data).lines,
+        ...signedTerms({ s: found(d).s }, order.id, rev.id),
       ];
+    },
+    // The approval matrix reads whether the change leaves the library.
+    submitContext(actor, projectId, id) {
+      const g = { deps, actor, s: store(deps, actor), projectId },
+        rev = g.s.find("proc_order_revisions", id);
+      return rev.kind === "AMEND"
+        ? termsContext(g, g.s.find("proc_orders", rev.order_id), rev)
+        : {};
+    },
+    resubmitContext(actor, d) {
+      return this.submitContext(actor, d.project_id, d.doc_id);
     },
     canView(a, id, projectId) {
       const s = store(deps, a),
@@ -995,7 +1034,13 @@ export function compareOrder(deps, actor, id, { from, to } = {}) {
     b: right.id,
   });
   const head = (r) => JSON.parse(r.summary_json);
+  // The rows of a revision: Rev 0 has those the order was made with.
+  const clausesAt = (r) =>
+    r.rev_no === 0
+      ? rowsOf(g, order.id)
+      : rowsOf(g, order.id, r.record_id);
   return {
+    clauses: changedTerms(clausesAt(left), clausesAt(right)),
     from: left.rev_no,
     to: right.rev_no,
     revisions: rows.map((r) => r.rev_no),

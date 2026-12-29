@@ -143,6 +143,9 @@ test("templates match seeded versions, module visibility and skipped steps", () 
     else if(row.id==="CTR_WO_CLOSE:1")assert.deepEqual(row.steps,chains.CTR_WO_CLOSE.map(({when,reason,...step})=>step))
     // Version 2 leaves out the Project Manager who wrote the note.
     else if(row.id==="CTR_DEBIT_NOTE:1")assert.deepEqual(row.steps,chains.CTR_DEBIT_NOTE.map(s=>s.code==="PM"?{code:s.code,role:s.role,label:s.label}:s))
+    // Version 2 adds the approval of changed order terms (ERP-241).
+    else if(row.id==="PROC_ORDER:1")assert.deepEqual(row.steps,chains.PROC_ORDER.map(s=>s.when?.any?{...s,when:s.when.any[0]}:s))
+    else if(row.id==="PROC_RELEASE:1")assert.deepEqual(row.steps,chains.PROC_RELEASE.slice(0,2))
     else if(row.id==="FIN_MASTER:1")assert.deepEqual(row.steps.map(s=>[s.code,s.role,s.label,s.when]),[["FIN","ACCMGR","Accounts Manager",{field:"makerRole",except:"ACCMGR"}],["CFO","CFO","Chief Financial Officer",undefined]])
     else if(["BUD_BUDGET:2","BUD_CONTINGENCY:2","BUD_CHANGE:2"].includes(row.id)) assert.deepEqual(row.steps,chains[row.chain].filter(s=>row.chain!=="BUD_CHANGE"||!s.when).map(({dueHours,...step})=>step))
     else assert.deepEqual(row.steps, chains[row.chain]);

@@ -850,6 +850,9 @@
   "proc.followup.edit": ["PROCIC", "PROCMGR"],
   "proc.rates.view": ["PROCIC", "PROCMGR", "PM", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN"],
   "proc.report.view": ["PROCIC", "PROCMGR", "PM", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN"],
+  "proc.terms.view": ["PROCIC", "PROCMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN"],
+  "proc.terms.edit": ["PROCMGR"],
+  "proc.order.terms.edit": ["PROCIC", "PROCMGR"],
   "proc.opening.import": ["PROCMGR"],
   "proc.request.create": [
     "SE",

@@ -61,12 +61,21 @@ const taxTable = (g, inter) => ({
 });
 const itemCell = (l) => [{ t: l.name, bold: true }, ...(l.detail ? [{ t: l.detail }] : []), ...(l.refs ? [{ t: l.refs, soft: true, pt: 7.25 }] : [])];
 
+// A clause is its text, or a title with its text. The office copy also says what is not standard.
+export const clauseParts = (c, office) =>
+  typeof c === "string"
+    ? c
+    : [
+        { t: c.title, bold: true },
+        { t: c.text },
+        office && c.office && { t: c.office, soft: true, pt: 7.25 },
+      ].filter(Boolean);
 // Terms: clauses grouped by heading, numbered 1.1, 1.2. Same function for 5 and for 40 clauses.
-function termsBlocks(B, groups, w) {
+function termsBlocks(B, groups, w, office) {
   const out = [];
   groups.forEach((g, gi) => {
     out.push(B.heading(gi + 1 + ". " + g.title, { width: w, region: g.region ?? "terms" }));
-    g.clauses.forEach((c, ci) => out.push(...B.para(c, w, { indent: 8.5, label: gi + 1 + "." + (ci + 1), region: g.region ?? "terms", after: ci === g.clauses.length - 1 ? 2.2 : 0.8 })));
+    g.clauses.forEach((c, ci) => out.push(...B.para(clauseParts(c, office), w, { indent: 8.5, label: gi + 1 + "." + (ci + 1), region: g.region ?? "terms", after: ci === g.clauses.length - 1 ? 2.2 : 0.8 })));
   });
   return out;
 }
@@ -77,12 +86,12 @@ function termsSections(B, d, before, sign) {
   if (place === "same-page")
     return [
       { blocks: before },
-      { title: B.heading("Terms and conditions", { region: "terms" }), cols, make: (w) => termsBlocks(B, d.terms, w) },
+      { title: B.heading("Terms and conditions", { region: "terms" }), cols, make: (w) => termsBlocks(B, d.terms, w, d.office) },
       { blocks: [B.space(2), sign] },
     ];
   const annex = [
-    { newPage: true, blocks: [B.heading("Annexure A: Terms and conditions of " + d.number, { pt: 11, region: "annexure" }), B.space(1)] },
-    { cols, make: (w) => termsBlocks(B, d.terms, w) },
+    { newPage: true, annexure: true, blocks: [B.heading("Annexure A: Terms and conditions of " + d.number, { pt: 11, region: "annexure" }), B.space(1)] },
+    { cols, make: (w) => termsBlocks(B, d.terms, w, d.office) },
   ];
   if (d.signaturesAt === "end") return [{ blocks: before }, ...annex, { blocks: [B.space(2), sign] }];
   return [{ blocks: [...before, sign] }, ...annex, { blocks: [B.space(1), ...B.para("This annexure is part of " + d.number + ". The signatures on the order cover it.", B.BW)] }];

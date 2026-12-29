@@ -56,6 +56,16 @@ import {
   printedChange,
   submitRevision,
 } from "./orderRevisions.js";
+import {
+  mustHaveValues,
+  printedTerms,
+  refreshTerms,
+  rowsOf,
+  signedTerms,
+  startTerms,
+  termsContext,
+  termsSummary,
+} from "./orderTerms.js";
 import { longDay, paper } from "./print.js";
 import { freeLines, indentLinesOf, live, usualCredit } from "./rfqs.js";
 import {
@@ -268,6 +278,8 @@ function settle(g, id) {
     },
     order,
   );
+  const saved = g.s.find("proc_orders", id);
+  refreshTerms(g, saved, saved, rowsOf(g, id));
   return askOrder(g, id);
 }
 // Inside the vendor, the rate and the quantity of an approved statement the
@@ -410,6 +422,13 @@ export function ordersFromComparison(deps, actor, comparisonId, key) {
           "The indents of this statement are ordered already",
         );
       }
+      const quoted = new Set(picks.map((p) => p.quote.id));
+      startTerms(g, g.s.find("proc_orders", id), {
+        rfq: g.s.find("proc_rfqs", comparison.rfq_id),
+        exceptions: [...quoted].flatMap((quoteId) =>
+          live(g, "proc_quote_tc_exceptions", "quote_id", quoteId),
+        ),
+      });
       settle(g, id);
       ids.push(id);
     }
@@ -471,6 +490,7 @@ export function createOrder(deps, actor, b, key) {
       if (schedule) saveSchedule(g, lineId, line.quantity_milli, schedule);
     }
     if (b.forReceipts) planReceipts(g, order, b.forReceipts);
+    startTerms(g, order);
     settle(g, id);
     return oneOrder(deps, actor, id);
   });
@@ -712,6 +732,7 @@ export function submitOrder(deps, actor, id, key) {
     mustPass(settle(g, order.id));
     let now = g.s.find("proc_orders", order.id);
     check(now.amount_paise > 0, 422, "Enter the rate");
+    mustHaveValues(rowsOf(g, now.id));
     const before =
       now.state === "RETURNED" &&
       g.s.one(
@@ -936,6 +957,7 @@ export function oneOrder(deps, actor, id) {
     priceBasis: o.price_basis,
     deliveryTerm: o.delivery_term,
     terms: o.terms,
+    termsState: termsSummary(g, o),
     canEdit: edit,
     canIssue: !opening && o.state === "APPROVED" && may(orderCreate),
     canStandard: can(actor, vendorListEdit),
@@ -1160,6 +1182,8 @@ export async function orderPdf(deps, actor, id, q) {
     ),
     company = g.s.one("SELECT name FROM core_companies WHERE id=?", g.s.c).name,
     bp = (l) => Math.round((l.gstRate ?? 0) * 100);
+  // The clauses of the library, or the text that an older order was made with.
+  const own = printedTerms(g, row, change ? change.id : undefined);
   const indents = [
     ...new Set(o.lines.map((l) => l.indent?.reference).filter(Boolean)),
   ];
@@ -1173,6 +1197,8 @@ export async function orderPdf(deps, actor, id, q) {
     docId: o.sent ? (change?.id ?? o.id) : undefined,
     accepts: o.vendor,
     data: {
+      // The copy for our own file says which clauses leave the library.
+      ...(q?.copy === "office" && { office: true, copyWord: "OFFICE COPY" }),
       number: o.reference,
       interState: o.interState,
       vendor: {
@@ -1253,7 +1279,7 @@ export async function orderPdf(deps, actor, id, q) {
           ["Price basis", priceBases[o.priceBasis]],
         ],
       }),
-      terms: clauses(o.terms),
+      ...(own ?? { terms: clauses(o.terms) }),
     },
   });
 }
@@ -1417,7 +1443,17 @@ export const orderResolver = (deps, route) => ({
         schedulesOf(g, l.id).map((x) => [x.due_on, x.quantity_milli]),
         ...(l.hire_terms ? [l.hire_terms, l.hire_from, l.unit] : []),
       ]),
+      ...signedTerms(g, o.id),
     ];
+  },
+  // The approval matrix reads whether the terms leave the library.
+  submitContext: (actor, projectId, id) => {
+    const g = { deps, actor, s: store(deps, actor), projectId };
+    return termsContext(g, g.s.find("proc_orders", id));
+  },
+  resubmitContext(actor, d) {
+    const g = scopeOf(deps, actor, d);
+    return termsContext(g, g.s.find("proc_orders", d.doc_id));
   },
   canView(a, id, projectId) {
     const o = valid(id) && store(deps, a).find("proc_orders", id);

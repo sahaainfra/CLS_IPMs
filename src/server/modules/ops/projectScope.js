@@ -138,6 +138,7 @@ export const scope = {
      ops_backup_checks ops_backup_schedules ops_backups
      ops_project_backup_schedules ops_project_backups ops_restore_requests
      proc_lead_days proc_term_templates proc_vendor_categories
+     proc_tc_versions proc_tc_clauses proc_tc_template_clauses
      plant_paper_rules plant_rate_runs plant_rate_settings sig_profiles
      ui_agentic_changes ui_agentic_dismissals ui_agentic_views
      ui_dashboard_downloads ui_favourites ui_home_samples

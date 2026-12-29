@@ -1,3 +1,4 @@
+import { seedOrderTerms, seedTermsLibrary } from "./procTerms.js";
 import { logFollowUp } from "../../src/server/modules/proc/followUps.js";
 import { readFileSync } from "node:fs";
 import { saveProfile } from "../../src/server/modules/core/signatures.js";
@@ -455,6 +456,10 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
         );
       }
     }
+    const clock = (time) => {
+      at = time;
+    };
+    seedTermsLibrary(deps, person, clock);
     // The numbers of the demo have gaps: other sites used them.
     const number = (prefix, n) => {
       const repo = repository(db, rajesh, new Date(at).toISOString()),
@@ -790,6 +795,7 @@ export function seedProcRows(db, config = loadConfig(process.env)) {
         );
       }
     }
+    seedOrderTerms(deps, person, clock);
     // The calls to the vendors: two loads that came, and a late truck.
     for (const [reference, who, dueOn, time, call] of [
       [

@@ -47,6 +47,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.proc.p1503 | Vendors, requests for quotation and comparative statements | OFF | ON | ON | ON | OFF | OFF |
 | ff.proc.p1504 | Purchase, hire and service orders and their revisions | OFF | ON | ON | ON | OFF | OFF |
 | ff.proc.p1505 | Delivery follow-up, last purchase rates and reports | OFF | ON | ON | ON | OFF | OFF |
+| ff.proc.p1513 | Terms and conditions library, the terms of an order and their acceptance by the vendor | OFF | ON | ON | ON | OFF | OFF |
 | ff.inv.p1601 | Stores foundation and the stock counted before the ERP | OFF | ON | ON | ON | OFF | OFF |
 | ff.inv.p1602 | Goods receipts | OFF | ON | ON | ON | OFF | OFF |
 | ff.inv.p1603 | Site requisitions and allocation | OFF | ON | ON | ON | OFF | OFF |

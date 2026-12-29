@@ -1,5 +1,6 @@
 import { askOrder } from "./gate.js";
 import { openAmendments, titleOf } from "./orderRevisions.js";
+import { notAccepted } from "./vendorLinks.js";
 import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { buildHome } from "../../platform/widgets/home.js";
@@ -586,5 +587,16 @@ export function procNeeds(deps, actor, projectId) {
           followUpPath,
         );
     }
+  // The vendor did not accept the terms of the buyer's own order in the set days.
+  if (allowed(g, orderView))
+    for (const { order, acceptance } of notAccepted(g))
+      item(
+        { id: "terms-" + order.id, updated_at: order.updated_at },
+        order.reference + " · Terms not accepted",
+        s.find("mdm_catalog", order.vendor_id).name,
+        acceptance.due,
+        ordersPath,
+        order.id,
+      );
   return items;
 }
