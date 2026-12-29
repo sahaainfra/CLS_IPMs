@@ -1,0 +1,52 @@
+/* The daily progress report: the link to the record behind a figure, the words of
+   the site and the weather. Cards and rows come from siteOptions.css, workDesk.css
+   and labour.css. */
+.frame.frame .content .sitePage .dprFrom {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--brand-desk-action);
+  font-size: var(--detail-size);
+  font-weight: 650;
+  text-decoration: underline;
+}
+.sitePage .dprRef.dprRef {
+  display: inline;
+}
+.siteChanges.dprRows > li {
+  align-items: start;
+}
+.siteChanges.dprRows > li > span:first-child b {
+  overflow-wrap: anywhere;
+}
+.siteChanges.dprRows > li > b {
+  text-align: end;
+  white-space: nowrap;
+}
+.dprPending {
+  border-top: 1px solid var(--edge);
+}
+.frame .content .dprSaid {
+  margin: 6px 6px 2px;
+  padding-inline-start: 8px;
+  border-inline-start: 3px solid var(--brand-desk-icon-edge);
+  overflow-wrap: anywhere;
+}
+.dprSaid small {
+  display: block;
+}
+.dprSources > span + span::before {
+  content: " · ";
+}
+.dprRemark {
+  padding: 6px 6px 2px;
+}
+.dprWeather {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 6px;
+}

@@ -207,7 +207,7 @@ function readRemarks(sent, there, scope) {
       422,
       "Check the remarks",
     );
-    const text = textOf(value, "The remark is too long", { most: 1000 });
+    const text = textOf(value, "The text is too long", { most: 1000 });
     if (text) out[section] = text;
     else delete out[section];
   }

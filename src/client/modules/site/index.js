@@ -4,6 +4,7 @@ import { lazy } from "react";
 import {
   deskFlag,
   deskView,
+  dprFlag,
   labourFlag,
   labourView,
   measureFlag,
@@ -18,6 +19,7 @@ import {
   quantitiesPath,
   quantityView,
 } from "../../../shared/siteDesk.js";
+import { dprCreate, dprPath, dprView } from "../../../shared/siteDpr.js";
 import { labourPath } from "../../../shared/siteLabour.js";
 import { measurePath } from "../../../shared/siteMeasure.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
@@ -78,6 +80,23 @@ export const siteModulePages = [
   },
   // ERP-096
   // ERP-097
+  {
+    path: dprPath,
+    label: "Daily progress report",
+    permission: dprView,
+    flag: dprFlag,
+    icon: "reports",
+    Page: lazy(() => import("./Dprs")),
+  },
+  // The older "Site diary (DPR)" of the menu opens the same register.
+  {
+    path: "/site",
+    label: "Site diary (DPR)",
+    permission: dprCreate,
+    flag: dprFlag,
+    icon: "reports",
+    Page: lazy(() => import("./Dprs")),
+  },
   // ERP-098
   // ERP-099
 ];
