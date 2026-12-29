@@ -154,6 +154,12 @@
 .rateRows > li:has(> .tdrOpen) {
   padding: 0;
 }
+/* The bar of a card keeps its 44 px of touch above a row that is a button. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .rateCard .rateRows:has(> li:first-child > .tdrOpen) {
+    margin-top: 4px;
+  }
+}
 .frame.frame .content .tdrOpen {
   --target-margin: 0;
   display: flex;

@@ -739,10 +739,7 @@ test("two books in one discipline keep their own index, and a heading or an item
       [group.items, group.unpriced, group.book, group.indexMilli],
       [2, 0, "CPWD-DSR-CIV 2023, MPPWD-SOR-BLD 2025", null],
     );
-    assert.equal(
-      boq().amountPaise,
-      Math.round(civil.rate * 1.12) + state.rate,
-    );
+    assert.equal(boq().amountPaise, Math.round(civil.rate * 1.12) + state.rate);
     const heading = one(
       "SELECT i.code FROM ra_sor_items i JOIN ra_sor_books b ON b.id=i.book_id WHERE b.code='CPWD-DSR-CIV' AND b.year_label='2023' AND i.rate_kind='NOT_PRICED'",
     );
@@ -755,10 +752,7 @@ test("two books in one discipline keep their own index, and a heading or an item
     db.prepare(
       "UPDATE ra_sor_items SET rate_kind='AS_PER_ANALYSIS',rate_paise=0 WHERE code=? AND book_id IN (SELECT id FROM ra_sor_books WHERE code='MPPWD-SOR-BLD')",
     ).run(state.code);
-    assert.deepEqual(
-      [boq().groups[0].unpriced, boq().amountPaise],
-      [1, null],
-    );
+    assert.deepEqual([boq().groups[0].unpriced, boq().amountPaise], [1, null]);
   }));
 test("a tender that was refused is closed, and its NIT number is free again", () =>
   aside(() => {

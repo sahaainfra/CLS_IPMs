@@ -87,8 +87,7 @@ export function TenderRecord({ route, go, scope, hasPath, words }) {
     paper: (p) =>
       go("/work/approvals", "All", p.id, d.filedUnder, { q: p.type }),
     // The edition itself, for a person who may open the library of schedules.
-    edition:
-      hasPath(bookPath) && ((id) => go(bookPath, "All", id, scope)),
+    edition: hasPath(bookPath) && ((id) => go(bookPath, "All", id, scope)),
     estimate:
       hasPath(estimatePath) && d.bid?.estimate
         ? () =>
