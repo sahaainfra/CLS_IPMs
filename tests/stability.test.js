@@ -77,6 +77,8 @@ test("the audit chain is checked once a day and a break is reported, not repaire
 
     const link = () =>
       db.prepare("SELECT * FROM core_audit_chain ORDER BY rowid LIMIT 1").get();
+    // The database refuses it since ERP-160: the lock is taken away first.
+    db.exec("DROP TRIGGER core_audit_chain_no_update");
     db.prepare(
       "UPDATE core_audit_chain SET previous_hash='changed' WHERE id=?",
     ).run(link().id);

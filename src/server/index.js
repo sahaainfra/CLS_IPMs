@@ -13,6 +13,7 @@ import {scheduledInv} from "./modules/inv/reminders.js";
 import {scheduledTests} from "./modules/qa/lots.js";
 import {scheduledCalendar} from "./modules/core/holidaySources.js";
 import {scheduledPostings} from "./modules/fin/engine.js";
+import {completeLinks} from "./modules/fin/documents.js";
 import { mkdtempDisposableSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -48,6 +49,12 @@ try {
     ["Calendar update failed", () => scheduledCalendar({db,config})],
     ["Postings failed", () => scheduledPostings({db,config})],
   ];
+  // The papers that were saved before the chain was kept take their links once.
+  try {
+    completeLinks({ db, config });
+  } catch (error) {
+    console.error("Links of papers failed", error.message);
+  }
   if (config.mode !== "test") {
     const tick = () => {
       for (const [words, run] of jobs)

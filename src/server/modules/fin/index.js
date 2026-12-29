@@ -1,3 +1,4 @@
+import "./documents.js";
 import { mount } from "./routes.js";
 export { withFinance } from "./changes.js";
 export const fin = {
@@ -20,6 +21,7 @@ export const fin = {
     "fin_journal_lines",
     "fin_posting_log",
     "fin_replays",
+    "fin_doc_links",
   ],
   mount,
 };

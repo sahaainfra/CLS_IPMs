@@ -9,6 +9,7 @@ import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { instant, store } from "../updates/store.js";
 import { finScope } from "./access.js";
+import "./documents.js";
 import {
   closedPeriod,
   inTransaction,

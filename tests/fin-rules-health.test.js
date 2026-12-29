@@ -85,6 +85,8 @@ test("a hole in the edit log is seen", () =>
   inside(() => {
     const c = row("SELECT id FROM fin_changes LIMIT 1");
     db.exec("PRAGMA defer_foreign_keys=ON");
+    // The database refuses it since ERP-160: the lock is taken away first.
+    db.exec("DROP TRIGGER core_audit_chain_no_delete");
     db.prepare(
       "DELETE FROM core_audit_chain WHERE audit_id IN (SELECT id FROM core_audit WHERE entity='fin_changes' AND record_id=?)",
     ).run(c.id);
