@@ -153,6 +153,11 @@ everySize("Drawing register", async (page, w) => {
   await expect(root.locator("[data-card=facts]")).toContainText("Sai Structural Consultants");
   await expect(root.locator("[data-card=releases]")).toContainText("Ramesh P");
   await review("details");
+  await button("Where used").click();
+  await expect(root.locator("[data-card=used]")).toContainText(
+    "No open record names this drawing.",
+  );
+  await review("");
   // The link of the old revision says that a newer one is in use.
   const { data: d } = await (
     await page.request.get("/api/v1/engg/drawings/LVR-STR-TB-112")

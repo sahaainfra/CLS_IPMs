@@ -151,6 +151,15 @@ b.drawName {
   border: 1px solid var(--line);
   border-radius: 8px;
 }
+/* The list scrolls between the search box and the buttons, which stay in view. */
+.drawList {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  max-height: max(160px, calc(92dvh - 250px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .drawRows {
   margin: 0;
   padding: 0 12px;
@@ -175,13 +184,10 @@ b.drawName {
   gap: 8px;
 }
 .drawFoot {
-  position: sticky;
-  bottom: -24px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 8px;
   padding-block: 8px;
-  background: var(--surface);
 }
 .frame.frame .drawPick .drawFoot button {
   width: 100%;

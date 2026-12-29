@@ -211,61 +211,63 @@ function PickSheet({ actor, projectId, work, refs, first, use, close }) {
         {found && !found.error && !rows.length && (
           <p role="status">{t("No drawing found")}</p>
         )}
-        {groups.map(([title, list]) => (
-          <section key={title} aria-label={title}>
-            <h3>{title}</h3>
-            <ul className="drawRows">
-              {list.map((x) => (
-                <li key={x.revisionId} data-drawing={x.drawingNo}>
-                  <span>
-                    <b>{nameOf(x)}</b>
-                    <small>{x.title}</small>
-                    <small>
-                      {found.offline
-                        ? t("Checked {time}", { time: longDateTime(x.checkedAt) })
-                        : x.issuedAt &&
-                          t("Issued {date}", { date: fullDate(x.issuedAt) })}
-                    </small>
-                  </span>
-                  <span className="drawActs">
-                    {x.fileUrl && (
+        <div className="drawList">
+          {groups.map(([title, list]) => (
+            <section key={title} aria-label={title}>
+              <h3>{title}</h3>
+              <ul className="drawRows">
+                {list.map((x) => (
+                  <li key={x.revisionId} data-drawing={x.drawingNo}>
+                    <span>
+                      <b>{nameOf(x)}</b>
+                      <small>{x.title}</small>
+                      <small>
+                        {found.offline
+                          ? t("Checked {time}", { time: longDateTime(x.checkedAt) })
+                          : x.issuedAt &&
+                            t("Issued {date}", { date: fullDate(x.issuedAt) })}
+                      </small>
+                    </span>
+                    <span className="drawActs">
+                      {x.fileUrl && (
+                        <button
+                          type="button"
+                          aria-label={t("Open {drawing}", { drawing: nameOf(x) })}
+                          onClick={() => view(x)}
+                        >
+                          {t("Open")}
+                        </button>
+                      )}
                       <button
                         type="button"
-                        aria-label={t("Open {drawing}", { drawing: nameOf(x) })}
-                        onClick={() => view(x)}
+                        className={has(x) ? undefined : "primary"}
+                        aria-pressed={has(x)}
+                        aria-label={t("Pick {drawing}", { drawing: nameOf(x) })}
+                        onClick={() => toggle(x)}
                       >
-                        {t("Open")}
+                        {has(x) && <Check size={15} aria-hidden="true" />}
+                        {t(has(x) ? "Picked" : "Pick")}
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      className={has(x) ? undefined : "primary"}
-                      aria-pressed={has(x)}
-                      aria-label={t("Pick {drawing}", { drawing: nameOf(x) })}
-                      onClick={() => toggle(x)}
-                    >
-                      {has(x) && <Check size={15} aria-hidden="true" />}
-                      {t(has(x) ? "Picked" : "Pick")}
-                    </button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-        {more > 0 && (
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {more > 0 && (
+            <p className="drawNote">
+              {t(
+                "More drawings match: {count}. Write more of the number or the title.",
+                { count: more },
+              )}
+            </p>
+          )}
           <p className="drawNote">
             {t(
-              "More drawings match: {count}. Write more of the number or the title.",
-              { count: more },
+              "Only drawings released for construction are offered. Superseded ones and those for review or approval never show here.",
             )}
           </p>
-        )}
-        <p className="drawNote">
-          {t(
-            "Only drawings released for construction are offered. Superseded ones and those for review or approval never show here.",
-          )}
-        </p>
+        </div>
         <div className="drawFoot">
           <button type="button" onClick={close}>
             {t("Cancel")}
