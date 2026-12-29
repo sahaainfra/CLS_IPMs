@@ -35,6 +35,7 @@ import enggPicker from "./text/enggPicker.json" with { type: "json" };
 import site from "./text/site.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
 import qa from "./text/qa.json" with { type: "json" };
+import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import bimMenu from "./text/bimMenu.json" with { type: "json" };
 import workflow from "./text/workflow.json" with { type: "json" };
 import updates from "./text/updates.json" with { type: "json" };
@@ -93,6 +94,7 @@ export const texts = new Map(
     ...enggPicker,
     ...site,
     ...bill,
+    ...finAccounts,
     ...bimMenu,
     ...qa,
   })),

@@ -53,6 +53,7 @@ export const sections = [
       "Budgets",
       "Client billing",
       "Finance",
+      "Accounts",
       "Payroll",
       "Subcontracts",
       "Tenders",

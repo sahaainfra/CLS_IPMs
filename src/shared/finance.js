@@ -1,4 +1,10 @@
 import { cash } from "./rupees.js";
+import {
+  optionFields,
+  optionKind,
+  portalModes,
+  revenueMethods,
+} from "./finOptionFields.js";
 export const changeType = "FMC_CHANGE";
 export const coaView = "fin.coa.view";
 export const setupPath = "/finance/setup";
@@ -69,6 +75,7 @@ export const kindLabels = {
   COST_CODE: "Cost code",
   CATEGORY_MAPPING: "Item category mapping",
   STOCK_AGEING: "Stock ageing rule",
+  [optionKind]: "Accounts option",
   BANK_ACCOUNT: "Company bank account",
   GST_SETTING: "GST registration",
   POSTING_RULE: "Posting rule",
@@ -132,6 +139,11 @@ export const fieldLabels = {
   fromEvent: "Counted from",
   advanceMilli: "Advance",
   retentionMilli: "Retention",
+  // The fields of the options of Accounts.
+  follow: "Same as company",
+  ...Object.fromEntries(
+    Object.entries(optionFields).map(([key, f]) => [key, f.label]),
+  ),
 };
 // The masters that keep revisions, by the word in their address. An account and
 // its dimension rules are one record.
@@ -181,12 +193,16 @@ const plain = {
   ...formKinds,
   ...laws,
   ...costClasses,
+  ...revenueMethods,
+  ...portalModes,
+  IND_AS: "Ind AS",
 };
 export const showValue = (v, field = "") => {
   if (v === null || v === undefined || v === "") return "—";
   if (typeof v === "boolean") return v ? "Yes" : "No";
   if (Array.isArray(v)) return v.join(", ") || "—";
   if (field.endsWith("Milli")) return (v / 1000).toFixed(2) + " %";
+  if (field.endsWith("Bp")) return (v / 100).toFixed(2) + " %";
   if (field.endsWith("Paise")) return cash(v);
   return plain[v] ?? String(v);
 };

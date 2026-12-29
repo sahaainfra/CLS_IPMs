@@ -169,7 +169,7 @@ export function navigationService(deps) {
       const groups = [];
       for (const page of pages) {
         // Stores and Subcontracts share an order value, Client billing and its older
-        // pages too. Keep their shortcuts separate.
+        // pages, Finance and Accounts too. Keep their shortcuts separate.
         const id =
           page.title === "Subcontracts"
             ? "ctr"
@@ -177,6 +177,8 @@ export function navigationService(deps) {
               ? "bill-more"
               : page.title === "More quality pages"
                 ? "qa-more"
+              : page.title === "Accounts"
+                ? "accounts"
                 : page.groupId;
         let group = groups.find((row) => row.id === id);
         if (!group) {

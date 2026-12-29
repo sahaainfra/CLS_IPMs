@@ -795,3 +795,11 @@ Billing terms (ERP-132): a bill reads its terms through `contractRules(g)` in `o
 | /bim/settings | ff.bim.p3101 | bim.settings |
 
 BIM models: use `src/server/modules/bim/`. `begin`, `putPart` and `finish` in `uploads.js` take a large file in parts and hand it to the files service with `adopt`; no other code writes a model file. `moveVersion` in `models.js` is the only writer of the state of a version and `versionMoves` in `src/shared/bim.js` is the list of moves. `releasedOf` gives the one released version of a model, `versionIdentity` and `resolveElement` in `identity.js` say which element of which version a guid means, and `markRequirement` in `requirements.js` records the result of one line of the model requirements. The readers of ERP-463 come in through `deps.bimReader` and `deps.bimElements`. `outsideLines` in `src/server/modules/proj/outsideBoq.js` reads a BOQ part that is outside the contract.
+
+### Accounts (ERP-157)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/settings/accounts | ff.fin.p2316 | fin.settings.edit |
+
+Accounts: use `src/server/modules/fin/`. Read an option with `optionValue(s, "fin.opt.<name>", { projectId, gstin })` of `options.js`; the list and the first values stand in `src/shared/finOptions.js`, and `waits: false` is set on an option when the first service reads it. Only an approved change request of the kind `ACCOUNTS_OPTION` writes `fin_options`. A party ledger joins the daily check with `registerSubledger`, a dated tax master with `registerTaxFigure`, both in `health.js`. The general ledger, the posting engine and parts 23.01 to 23.15, which the prompts name as built, are not in this repository. The rules of the books are in `ACCOUNTS_RULES.md`.

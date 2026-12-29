@@ -431,5 +431,6 @@
   "qa.cost.view": ["QCMGR", "PM", "PD", "DIR"],
   "qa.report.view": ["QCE", "QCMGR", "CM", "PM", "PD", "DIR"],
   "qa.settings.edit": ["PM", "PD"],
-  "qa.consultant.witness": ["CONSULTANT"]
+  "qa.consultant.witness": ["CONSULTANT"],
+  "fin.settings.edit": ["ACCMGR", "ACC", "CFO"]
 }

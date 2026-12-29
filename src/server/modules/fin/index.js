@@ -15,6 +15,7 @@ export const fin = {
     "fin_wbs_costcode_rules",
     "fin_changes",
     "fin_change_items",
+    "fin_options",
   ],
   mount,
 };

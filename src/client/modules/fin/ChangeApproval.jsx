@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { todayIST } from "../../../shared/today";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import "./finance.css";
 import { changeType, kindLabels } from "../../../shared/finance";
 import { masters } from "./masters";
 import { Field, readForm } from "./ProposeForm";
@@ -45,7 +46,7 @@ function Effect({ lines, t }) {
     </section>
   );
 }
-function Correct({ change, send, busy, cancel, t }) {
+function Correct({ change, send, busy, cancel, editor, t }) {
   const items = change.items.length <= 10 ? change.items : [],
     first = editOf(change.items[0].kind).config,
     needs = (key) => (first?.refs ?? []).includes(key);
@@ -72,11 +73,13 @@ function Correct({ change, send, busy, cancel, t }) {
       ...(own.has("effectiveFrom") && {
         effectiveFrom: own.get("effectiveFrom"),
       }),
-      ...(editable.some(Boolean) && {
+      ...((editor || editable.some(Boolean)) && {
         items: items.map((i, n) => ({
           kind: i.kind,
           key: i.key,
-          values: editable[n]
+          values: editor
+            ? editor.read(own, i)
+            : editable[n]
             ? editable[n].items(
                 readForm(editable[n].fields, new FormData(forms.current[n])),
                 { ...i.values, code: i.key },
@@ -118,7 +121,8 @@ function Correct({ change, send, busy, cancel, t }) {
           ),
       )}
       <form className="fields finForm" onSubmit={submit}>
-        {!items.some((i) => i.values.effectiveFrom) && (
+        {editor && items.map((i) => <Fragment key={i.key}>{editor.fields(i)}</Fragment>)}
+        {!editor && !items.some((i) => i.values.effectiveFrom) && (
           <label>
             {t("Starts on")}
             <input
@@ -179,8 +183,9 @@ function Withdraw({ send, busy, cancel, t }) {
   );
 }
 // The approval of one change request, with what it touches and, for its maker,
-// the correction and the withdrawal.
-export function ChangeApproval({ id, t, language, reload }) {
+// the correction and the withdrawal. `editor` holds the fields of a record that
+// has no form of its own among the masters.
+export function ChangeApproval({ id, t, language, reload, editor = null }) {
   const [mode, open] = useState(""),
     [busy, lock] = useState(false),
     [error, fail] = useState("");
@@ -211,7 +216,7 @@ export function ChangeApproval({ id, t, language, reload }) {
   return (
     <>
       {change && <Effect lines={change.effect} t={t} />}
-      {mode === "correct" && change && <Correct change={change} {...forms} />}
+      {mode === "correct" && change && <Correct change={change} editor={editor} {...forms} />}
       {mode === "withdraw" && <Withdraw {...forms} />}
       {error && <p role="alert">{t(error)}</p>}
       {!mode && (

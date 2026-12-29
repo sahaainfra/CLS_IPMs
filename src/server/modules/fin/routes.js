@@ -40,6 +40,8 @@ import {
   previewMapping,
   saveRules,
 } from "./wbsMapping.js";
+import { rulesHealth } from "./health.js";
+import { getAccountSettings, optionRequest } from "./options.js";
 export const financeRoutes = [
   ["get", "/fin/home", (d, a, r) => financeHome(d, a, r.query.projectId)],
   ["get", "/fin/accounts", (d, a) => listAccounts(d, a)],
@@ -96,6 +98,20 @@ export const financeRoutes = [
     "/fin/setup-reports/:key",
     (d, a, r) => setupReport(d, a, r.params.key, r.query),
   ],
+  [
+    "get",
+    "/fin/settings/accounts",
+    (d, a, r) => getAccountSettings(d, a, r.query),
+  ],
+  // It sends a change request. The option itself changes on the approval.
+  [
+    "put",
+    "/fin/settings/accounts/:key",
+    (d, a, r, key) =>
+      createChange(d, a, optionRequest(d, a, r.params.key, r.body), key),
+    202,
+  ],
+  ["get", "/fin/rules/health", (d, a) => rulesHealth(d, a)],
   ["get", "/fin/changes", (d, a, r) => listChanges(d, a, r.query)],
   ["get", "/fin/changes/:id", (d, a, r) => readChange(d, a, r.params.id)],
   [

@@ -14,6 +14,7 @@ import enggDesign from "./text/enggDesign.json" with { type: "json" };
 import site from "./text/site.json" with { type: "json" };
 import qa from "./text/qa.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
+import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import tenders from "./text/tenders.json" with { type: "json" };
 
 const matches = [
@@ -32,6 +33,7 @@ const matches = [
     ...Object.keys(site),
     ...Object.keys(qa),
     ...Object.keys(bill),
+    ...Object.keys(finAccounts),
     ...Object.keys(tenders),
   ]),
 ];
