@@ -169,8 +169,11 @@
   justify-content: center;
   gap: 12px;
 }
-.partnerPage > .downloads {
-  justify-content: end;
+.frame .content .partnerPage > .downloads.chips {
+  flex-wrap: wrap;
+}
+.frame .content .partnerPage > .downloads.chips select {
+  width: auto;
 }
 .noteRow.partnerOption {
   align-items: center;

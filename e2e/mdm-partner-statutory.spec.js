@@ -101,7 +101,8 @@ everySize(
     await expect(root).toContainText("Missing");
     await press("Change").click();
     await dialog.getByLabel("PAN", { exact: false }).first().fill(pan);
-    await dialog.getByRole("button", { name: "Add a GSTIN" }).click();
+    if (!(await dialog.getByLabel("GSTIN", { exact: false }).count()))
+      await dialog.getByRole("button", { name: "Add a GSTIN" }).click();
     await dialog
       .getByLabel("GSTIN", { exact: false })
       .first()

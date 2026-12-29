@@ -135,24 +135,24 @@ function Register({ actor, route, go, scope }) {
         t={t}
         glyph={<ShieldCheck />}
         back={() => go(listPath, "All", "", scope)}
-        primary={
-          <button
-            type="button"
-            className="deskAction"
-            onClick={() => go(changesPath, "All", "", scope)}
-          >
-            <ArrowLeftRight size={16} aria-hidden="true" />
-            {t("Partner changes")}
-          </button>
-        }
         more={
-          <button
-            type="button"
-            onClick={() => go(partnerOptionsPath, "All", "", scope)}
-          >
-            <Settings size={16} aria-hidden="true" />
-            {t("Options")}
-          </button>
+          <>
+            <button
+              type="button"
+              className="deskAction"
+              onClick={() => go(changesPath, "All", "", scope)}
+            >
+              <ArrowLeftRight size={16} aria-hidden="true" />
+              {t("Partner changes")}
+            </button>
+            <button
+              type="button"
+              onClick={() => go(partnerOptionsPath, "All", "", scope)}
+            >
+              <Settings size={16} aria-hidden="true" />
+              {t("Options")}
+            </button>
+          </>
         }
       />
       {!d ? (
