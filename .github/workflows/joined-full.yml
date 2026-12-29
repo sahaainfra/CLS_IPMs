@@ -65,11 +65,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          # The kept pictures are half of the download, and no spec reads them.
+          # The kept pictures are most of the download. Three specs send one of the first folder.
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
-            !/audit-reports/
+            !/audit-reports/*
+            /audit-reports/fresh-ui/
+            !/audit-reports/fresh-ui/*
+            /audit-reports/fresh-ui/step-01-login/
       - uses: actions/setup-node@v4
         with:
           node-version: 24
