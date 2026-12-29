@@ -98,6 +98,24 @@ const Limits = ({ t, needed }) => (
     </label>
   </div>
 );
+// What is entered on a line, and what it asks for.
+const Kind = ({ kind, setKind, t }) => (
+  <>
+    <label>
+      {t("What is entered")}
+      <select value={kind} onChange={(e) => setKind(e.target.value)}>
+        {Object.entries(lineKinds).map(([k, label]) => (
+          <option key={k} value={k}>
+            {t(label)}
+          </option>
+        ))}
+      </select>
+    </label>
+    {kind === "VALUE" && <Limits t={t} needed />}
+    <Tick name="photo" label="Photo needed" t={t} />
+    <Tick name="hold" label="Hold line: Not OK stops the approval" t={t} />
+  </>
+);
 function TestFields({ unit, t }) {
   return (
     <>
@@ -199,19 +217,7 @@ export function AddLineForm({ d, element, ...props }) {
         </>
       ) : (
         <>
-          <label>
-            {t("What is entered")}
-            <select value={kind} onChange={(e) => setKind(e.target.value)}>
-              {Object.entries(lineKinds).map(([k, label]) => (
-                <option key={k} value={k}>
-                  {t(label)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {kind === "VALUE" && <Limits t={t} needed />}
-          <Tick name="photo" label="Photo needed" t={t} />
-          <Tick name="hold" label="Hold line: Not OK stops the approval" t={t} />
+          <Kind {...{ kind, setKind, t }} />
           {d.can.approve && <Tick name="locked" label="Locked: it can never be switched off" t={t} />}
         </>
       )}
@@ -226,6 +232,38 @@ export function AddLineForm({ d, element, ...props }) {
       ) : (
         <Way d={d} t={t} />
       )}
+    </EntryForm>
+  );
+}
+// One more line on the inspection that is open. It stands on this request only, and
+// the Quality Manager sees it as a proposal for the list.
+export function ExtraLineForm({ inspection, ...props }) {
+  const { t } = props,
+    [kind, setKind] = useState("OK");
+  return (
+    <EntryForm
+      {...props}
+      title={t("Add a line")}
+      press="Save"
+      save={(v, send) =>
+        send(`qa/inspections/${inspection.id}/lines`, {
+          version: inspection.version,
+          text: v.text,
+          kind,
+          photo: v.photo === "on",
+          hold: v.hold === "on",
+          reason: v.reason,
+          ...(kind === "VALUE" && { unit: v.unit, least: milli(v.least), most: milli(v.most) }),
+        })
+      }
+    >
+      <label>
+        {t("Line")}
+        <input name="text" required maxLength={200} />
+      </label>
+      <Kind {...{ kind, setKind, t }} />
+      <Reason t={t} />
+      <p className="siteNote">{t("Extra line of this inspection")}</p>
     </EntryForm>
   );
 }

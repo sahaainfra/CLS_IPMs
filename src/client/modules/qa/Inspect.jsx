@@ -3,7 +3,7 @@
 // themselves and wait on the phone without signal. The decision is made online only,
 // at the site, and the server checks everything again.
 import { useEffect, useRef, useState } from "react";
-import { ClipboardCheck, Image, ListChecks, MapPin, MessageSquare, Shapes } from "lucide-react";
+import { ClipboardCheck, Image, ListChecks, MapPin, MessageSquare, Plus, Shapes } from "lucide-react";
 import { rejectReasons } from "../../../shared/qa";
 import { metresTo } from "../../../shared/distance";
 import { api } from "../../platform/api/client";
@@ -19,6 +19,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { SiteQueue, useEntry } from "../site/deskParts";
 import { useEntries } from "../site/offline";
 import { compareWith } from "../site/SiteQueue";
+import { ExtraLineForm } from "./checklistForms";
 import { HandOver, kilometres } from "./lookParts";
 import {
   moment,
@@ -29,9 +30,10 @@ import {
   timeLeft,
   useLargePhoto,
 } from "./rfiParts";
-import { qaText } from "./words";
+import { lineText, qaText } from "./words";
 import "./inspect.css";
 const answers = { OK: "OK", NOT_OK: "Not OK", NA: "NA" },
+  yesNo = { OK: "Yes", NOT_OK: "No" },
   nothing = { lines: {}, photos: [] },
   figure = (milli) => (milli / 1000).toLocaleString("en-IN", { maximumFractionDigits: 3 });
 // "12.5" as thousandths, or null while it is no number.
@@ -128,6 +130,7 @@ function Look({ actor, d, t, back, refresh }) {
     [began, begin] = useState(null),
     [told, tell] = useState(""),
     [asked, ask] = useState(null),
+    [adding, add] = useState(false),
     [online, connect] = useState(navigator.onLine),
     [place, locate] = useState(undefined),
     { look, large } = useLargePhoto(t),
@@ -386,6 +389,14 @@ function Look({ actor, d, t, back, refresh }) {
                   <Line key={l.key} {...{ l, t, actor, look }} projectId={d.projectId} photos={d.photos} disabled={!started} put={(more) => put(l, more)} />
                 ))}
               </ol>
+              {started && rules.canAdd && (
+                <div className="siteButtons">
+                  <button type="button" disabled={!form || !online || busy || dirty || !!entry} onClick={() => add(true)}>
+                    <Plus size={16} aria-hidden="true" />
+                    {t("Add a line")}
+                  </button>
+                </div>
+              )}
             </DeskSection>
           </section>
         </div>
@@ -465,6 +476,17 @@ function Look({ actor, d, t, back, refresh }) {
           refresh={refresh}
         />
       )}
+      {adding && form && (
+        <ExtraLineForm
+          t={t}
+          inspection={form}
+          close={() => add(false)}
+          done={() => {
+            add(false);
+            refresh();
+          }}
+        />
+      )}
       {large}
     </>
   );
@@ -532,7 +554,7 @@ function Line({ l, t, actor, projectId, photos, look, disabled, put }) {
   return (
     <li data-check={l.key} data-answer={l.answer ?? ""}>
       <p>
-        <b>{t(l.text)}</b>
+        <b>{lineText(l, t)}</b>
         <small>
           {[l.hold && t("Hold line"), l.photo && t("Photo needed"), limits(l, t)]
             .filter(Boolean)
@@ -544,7 +566,7 @@ function Line({ l, t, actor, projectId, photos, look, disabled, put }) {
           <label className="lookValue" data-bad={l.outside || undefined}>
             <input
               inputMode="decimal"
-              aria-label={t("Value") + " · " + t(l.text)}
+              aria-label={t("Value") + " · " + lineText(l, t)}
               aria-invalid={l.outside}
               disabled={disabled || l.answer === "NA"}
               value={l.value}
@@ -553,7 +575,7 @@ function Line({ l, t, actor, projectId, photos, look, disabled, put }) {
             {l.unit}
           </label>
         )}
-        <div className="lookPick" role="group" aria-label={t(l.text)}>
+        <div className="lookPick" role="group" aria-label={lineText(l, t)}>
           {Object.entries(answers)
             .filter(([k]) => k !== "NA" || !l.hold)
             .map(([k, word]) => (
@@ -565,7 +587,7 @@ function Line({ l, t, actor, projectId, photos, look, disabled, put }) {
                 disabled={disabled || (k === "OK" && l.outside)}
                 onClick={() => put({ answer: k })}
               >
-                {t(word)}
+                {t((l.kind === "YES_NO" && yesNo[k]) || word)}
               </button>
             ))}
         </div>
@@ -591,7 +613,7 @@ function Line({ l, t, actor, projectId, photos, look, disabled, put }) {
           className="lookNote"
           maxLength={500}
           placeholder={t("What is wrong")}
-          aria-label={t("What is wrong") + " · " + t(l.text)}
+          aria-label={t("What is wrong") + " · " + lineText(l, t)}
           disabled={disabled}
           value={l.note ?? ""}
           onChange={(e) => put({ note: e.target.value })}

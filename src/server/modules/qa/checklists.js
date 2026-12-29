@@ -2,7 +2,7 @@
 // its approval, and the versions. A change of the Quality Manager for the own project
 // counts at once; every other one waits (QA_CHECKLIST_CHANGE), and a line for the
 // whole company needs the Project Director.
-import { cardKinds, checklistFlag, inspectFlag, requestApprove } from "../../../shared/qa.js";
+import { cardKinds, checklistFlag, inspectCreate, inspectFlag } from "../../../shared/qa.js";
 import {
   changeType,
   checklistsPath,
@@ -594,7 +594,7 @@ export const changeResolver = (deps) =>
 // ---------- an extra line of one inspection ----------
 // It stands on this request only. The Quality Manager sees it as a proposal.
 export function addExtraLine(deps, { actor, params, body: b }) {
-  const { row, ...g } = qaRecord(deps, actor, inspections, params?.id, requestApprove, inspectFlag);
+  const { row, ...g } = qaRecord(deps, actor, inspections, params?.id, inspectCreate, inspectFlag);
   check(isEnabled(deps.db, checklistFlag, deps.config.mode, actor.companyId), 404, "Page unavailable");
   check(row.inspector_id === actor.userId, 403, "This request is with another Quality Engineer");
   check(row.state === "OPEN", 409, "This request is decided already");
@@ -643,5 +643,5 @@ export const routes = [
   ["post", "/qa/checklist-changes/:id/send", templateEdit, sendChange],
   ["post", "/qa/checklist-changes/:id/drop", templateEdit, dropChange],
   ["post", "/qa/checklist-changes/:id/decide", templateView, decideChange],
-  ["post", "/qa/inspections/:id/lines", requestApprove, addExtraLine, 201],
+  ["post", "/qa/inspections/:id/lines", inspectCreate, addExtraLine, 201],
 ];

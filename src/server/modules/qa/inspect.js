@@ -10,6 +10,7 @@
 //   escalate      requests that nobody decided in time go up
 import {
   cardRelease,
+  checklistFlag,
   consultantWitness,
   inspectCreate,
   inspectFlag,
@@ -23,6 +24,7 @@ import {
   requestType,
   requestView,
 } from "../../../shared/qa.js";
+import { ownLines } from "../../../shared/qaChecklists.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
@@ -574,6 +576,10 @@ export function inspectForm(g, row) {
       open: openLines(g, row.id).map((l) => l.element).filter(Boolean),
       photosToDecide: option(g, "rfi_min_photos").decide,
       limitM: option(g, "geo_check_m"),
+      // Another line on this inspection only (ERP-110).
+      canAdd:
+        isEnabled(g.deps.db, checklistFlag, g.deps.config.mode, g.s.c) &&
+        !!optionOf(g.s, g.projectId, ownLines),
       site: sitePoints(g),
       hold: row.point_type === "HOLD",
       onReject: option(g, "ncr_on_reject"),
