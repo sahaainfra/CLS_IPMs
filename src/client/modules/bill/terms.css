@@ -263,6 +263,11 @@
 }
 @media (min-width: 700px) {
   .termBand {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .termBand {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, 2fr) minmax(0, 1fr);
   }
 }

@@ -16,7 +16,7 @@ export function epcContract(base, changes = {}) {
   atomic(deps.db, () => {
     const { id, created_at, created_by, updated_at, updated_by, version, ...like } =
       s.one("SELECT * FROM proj_projects WHERE company_id=? AND code='NH44-B'", s.c);
-    s.save("proj_projects", { ...like, number: 90, code, name: "Test hostel block", value_paise: 60000000000 });
+    s.save("proj_projects", { ...like, number: 90, code, name: "Test EPC", value_paise: 60000000000 });
     for (const [login, role] of [
       ["sravani.t", "PCMGR"],
       ["harish.n", "BILLMGR"],
@@ -34,7 +34,7 @@ export function epcContract(base, changes = {}) {
       )
         s.save("iam_assignments", { project_id: code, user_id: "CLS:" + login, role_code: role });
     const p = demoContract(1, 18);
-    p.basics = { ...p.basics, code, name: "Test hostel block" };
+    p.basics = { ...p.basics, code, name: "Test EPC" };
     Object.assign(p.contract, {
       contractNo: "TST/EPC/2026/01",
       valuePaise: 60000000000,
