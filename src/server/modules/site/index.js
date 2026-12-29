@@ -7,6 +7,7 @@ import { mountRoutes } from "../core/mountRoutes.js";
 import { hindranceResolver } from "./hindrances.js";
 import { labourResolver } from "./labour.js";
 import { measureResolver } from "./measures.js";
+import { sheetFiles } from "./measurePages.js";
 import { quantityType } from "../../../shared/siteDesk.js";
 import { itemFiles } from "./desk.js";
 import { quantityResolver } from "./quantities.js";
@@ -31,6 +32,7 @@ export function withSite(deps) {
   out.fileResolvers = {
     ...deps.fileResolvers,
     site_work_items: itemFiles(out),
+    site_daily_measure_sheets: sheetFiles(out),
   };
   return out;
 }

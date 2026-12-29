@@ -4,6 +4,8 @@ import { lazy } from "react";
 import {
   deskFlag,
   deskView,
+  measureFlag,
+  measureView,
   settingsEdit,
   settingsPath,
   siteFlag,
@@ -14,6 +16,7 @@ import {
   quantitiesPath,
   quantityView,
 } from "../../../shared/siteDesk.js";
+import { measurePath } from "../../../shared/siteMeasure.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const siteModulePages = [
   // ERP-090
@@ -54,6 +57,14 @@ export const siteModulePages = [
   // ERP-093
   // ERP-094
   // ERP-095
+  {
+    path: measurePath,
+    label: "Daily measurement",
+    permission: measureView,
+    flag: measureFlag,
+    icon: "site",
+    Page: lazy(() => import("./DailyMeasure")),
+  },
   // ERP-096
   // ERP-097
   // ERP-098

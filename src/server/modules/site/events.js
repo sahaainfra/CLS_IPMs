@@ -14,7 +14,7 @@ const events = {
     "activityId",
   ],
   "labour.approved": [...doc, "day", "amountPaise"],
-  "dailymeasure.approved": [...doc, "day", "rowIds"],
+  "dailymeasure.approved": [...doc, "day", "rowIds", "items"],
   "hindrance.approved": [...doc, "cause", "from", "activityId"],
   "quantities.approved": [...doc, "revisionId"],
   "hindrance.closed": [...doc, "cause", "from", "to", "days", "activityId"],

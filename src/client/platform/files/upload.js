@@ -34,10 +34,15 @@ export async function sendFile(item) {
   if (item.site) {
     // An entry of Site work: its photos first, then the entry, with the keys of
     // the first try, so that a second try makes nothing twice.
-    const { key, owner, site: { path, method, body, photos = [], madeAt, direct } } = item,
+    // A photo with a `row` belongs to that row of the entry.
+    const { key, owner, site: { path, method, body: entry, photos = [], madeAt, direct } } = item,
+      body = entry.rows ? { ...entry, rows: entry.rows.map((r) => ({ ...r })) } : entry,
       photoIds = [...(body.photoIds ?? [])];
-    for (const [i, photo] of photos.entries())
-      photoIds.push((await sendFile({ ...photo, owner, key: key + "-photo-" + i })).id);
+    for (const [i, { row, ...photo }] of photos.entries()) {
+      const { id } = await sendFile({ ...photo, owner, key: key + "-photo-" + i });
+      if (row === undefined) photoIds.push(id);
+      else body.rows[row].photoIds = [...(body.rows[row].photoIds ?? []), id];
+    }
     return api(path, {
       method, key, owner,
       body: { ...body, offline: { madeAt, ...(direct && { direct }) }, ...(photoIds.length && { photoIds }) },

@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto";
 import { isEnabled } from "../core/flags.js";
 import { shownRefs } from "../engg/drawingRefs.js";
 import { instant } from "../updates/store.js";
+import { checkedRows } from "./measureChecks.js";
 import { rowOf, rowsOf, rowsTable, sameWork, sheets } from "./measures.js";
 import { entryDay, may, nextNumber } from "./service.js";
 const indiaDay = (at) =>
@@ -59,6 +60,7 @@ function write(g, item, refs, b, key) {
     rows = rowsOf(g, id),
     mine = rows.find((r) => r.work_item_id === item.id),
     kept = mine ? JSON.parse(mine.proof_files) : [],
+    rowId = mine?.id ?? randomUUID(),
     row = rowOf(
       g,
       {
@@ -69,7 +71,6 @@ function write(g, item, refs, b, key) {
         location: item.location,
         unit: item.unit,
         quantityMilli: b.actualMilli,
-        plannedMilli: item.planned_milli,
         reason: b.note?.slice(0, 300),
         proof: b.proof,
         photoIds: [...kept, ...(b.photoIds ?? [])],
@@ -77,10 +78,12 @@ function write(g, item, refs, b, key) {
       },
       day,
       { module: "site", docType: measureType, docId: id, docNo: reference },
-      kept,
+      { old: mine, id: rowId },
     );
   if (rows.some((r) => r !== mine && sameWork(r) === sameWork(row)))
     return skipped("The same work stands in the measurement already");
+  // The draft takes the figure. A missing reason is asked for when it is sent.
+  row.checks_json = JSON.stringify(checkedRows(g, id, [row])[0]);
   if (!old)
     s.save(
       sheets,
@@ -92,6 +95,7 @@ function write(g, item, refs, b, key) {
     rowsTable,
     mine ? row : { project_id: g.projectId, sheet_id: id, ...row },
     mine,
+    rowId,
   );
   return { written: true, reference, day };
 }

@@ -1,22 +1,19 @@
-// The scenario of 17 Dec 2026 at the site: the wage rates of our gangs, the daily
-// labour and the daily measurement of both projects. It is not part of the
-// standard demo, because its cost goes to the budget ledger and to Accounts and
-// would change the budget pages. The tests use it, and ERP-094 and ERP-095 take it
-// into the standard demo with their pages. All figures are invented.
+// The scenario of 17 Dec 2026 at the site: the wage rates of our gangs and the daily
+// labour of both projects. It is not part of the standard demo, because its cost
+// goes to the budget ledger and to Accounts and would change the budget pages. The
+// tests use it, and ERP-094 takes it into the standard demo with its page. The daily
+// measurement is in siteMeasure.js. All figures are invented.
 import { writeLabour } from "../../src/server/modules/hr/labour.js";
 import { withHr } from "../../src/server/modules/hr/index.js";
 import {
   saveLabour,
   sendLabour,
 } from "../../src/server/modules/site/labour.js";
-import {
-  saveSheet,
-  sendSheet,
-} from "../../src/server/modules/site/measures.js";
 import { atomic } from "../../src/server/modules/updates/store.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
-import { labourType, measureType } from "../../src/shared/site.js";
+import { labourType } from "../../src/shared/site.js";
 import { siteDesk } from "./site.js";
+import { seedSiteMeasureRows } from "./siteMeasure.js";
 import { seedLabour } from "./subLabour.js";
 const lake = "LVR-A",
   bridge = "NH44-B",
@@ -151,93 +148,7 @@ export function seedSiteDay(db, config) {
         ],
       },
     );
-    // ---------- the measurement ----------
-    const sheet = (number, login, sent, body, approvals) => {
-      at(sent);
-      d.number("DMS", number);
-      const key = "demo-measure-" + number,
-        { id } = saveSheet(
-          deps,
-          { actor: who(login), body: { ...body, day: "2026-12-17" } },
-          key,
-        );
-      sendSheet(deps, { actor: who(login), params: { id } }, key + "-send");
-      for (const [time, person] of approvals) {
-        at(time);
-        d.approve(person, measureType, id);
-      }
-    };
-    const workItem = (reference) =>
-      s.one(
-        "SELECT id FROM site_work_items WHERE company_id=? AND reference=?",
-        s.c,
-        reference,
-      ).id;
-    sheet(
-      61,
-      "raju.b",
-      "2026-12-17 18:40",
-      {
-        projectId: lake,
-        rows: [
-          {
-            workItemId: workItem("WI-0101"),
-            workOrderItemId: d.orderItem("WOP-0001", 0),
-            location: "Tower B, slab 14",
-            quantityMilli: 2500,
-            plannedMilli: 2540,
-            drawingRefs: [{ revisionId: d.revision("LVR-STR-TB-112", "C") }],
-          },
-          {
-            workItemId: workItem("WI-0102"),
-            activityId: d.activity(lake + ".03.004-TB-S12"),
-            location: "Tower B, columns level 12",
-            quantityMilli: 96000,
-            plannedMilli: 120000,
-            unit: "m²",
-            drawingRefs: [{ revisionId: d.revision("LVR-STR-TB-208", "B") }],
-          },
-        ],
-      },
-      [
-        ["2026-12-18 08:30", "kiran.j"],
-        ["2026-12-18 10:05", "ramesh.p"],
-      ],
-    );
-    const pile = {
-      activityId: d.activity(bridge + ".03.002-PILE-P8"),
-      location: "Pier P8",
-      foreman: "Ramakrishna P",
-    };
-    sheet(
-      62,
-      "mahender.g",
-      "2026-12-17 18:55",
-      {
-        projectId: bridge,
-        rows: [
-          {
-            ...pile,
-            workOrderItemId: d.orderItem("WOP-0002", 0),
-            quantityMilli: 36000,
-          },
-          {
-            ...pile,
-            workOrderItemId: d.orderItem("WOP-0002", 1),
-            quantityMilli: 12000,
-          },
-          {
-            workItemId: workItem("WI-0201"),
-            location: "Pier P8",
-            quantityMilli: 3100,
-            plannedMilli: 3200,
-            unit: "MT",
-            drawingRefs: [{ revisionId: d.revision("NH44-STR-PC-08", "1") }],
-          },
-        ],
-      },
-      [["2026-12-18 08:45", "gopal.k"]],
-    );
   });
+  seedSiteMeasureRows(db, config);
   return true;
 }

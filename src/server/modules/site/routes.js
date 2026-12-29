@@ -2,7 +2,7 @@
 // its own list at the end of its file.
 import { routes as hindrances } from "./hindrances.js";
 import { routes as labour } from "./labour.js";
-import { routes as measures } from "./measures.js";
+import { routes as measures } from "./measurePages.js";
 import { routes as settings } from "./options.js";
 import { routes as selections } from "./selections.js";
 import { routes as desk } from "./desk.js";

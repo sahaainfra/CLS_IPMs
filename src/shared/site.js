@@ -155,6 +155,17 @@ export const siteOptions = [
     page: "/site/measure",
   },
   {
+    key: "site.measure_min_photos",
+    group: "MEASURE",
+    label: "Photos for each measured row",
+    help: "A daily measurement goes to the check only when every row has this many photos.",
+    unit: "COUNT",
+    most: 10,
+    standard: 1,
+    limit: true,
+    page: "/site/measure",
+  },
+  {
     key: "site.opt.hindrance",
     group: "HINDRANCE",
     label: "Hindrance register",

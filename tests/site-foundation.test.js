@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { actor, db, deps as base, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
-import { seedSiteRows } from "../seeds/demo/site.js";
+import { seedSiteRows, siteDesk } from "../seeds/demo/site.js";
 import { seedDashboard } from "../seeds/demo/ctrDashboard.js";
 import { seedSiteDay } from "../seeds/demo/siteDay.js";
 import { withEngg } from "../src/server/modules/engg/index.js";
@@ -43,6 +43,12 @@ const deps = withSite(withEngg({ ...base, clock })),
   step = (who, id, action, more = {}) =>
     actOnItem(deps, { actor: actor(who), params: { id }, body: { version: item1(id).version, ...more, action } }),
   item1 = (id) => one("SELECT * FROM site_work_items WHERE id=?", id);
+// A photo of the site by this person: a measurement goes to the check with one (ERP-095).
+const desk = siteDesk(db, base.config);
+function takePhoto(who, projectId) {
+  desk.at("2026-12-18 09:00");
+  return desk.photo(who, projectId, key(), "2026-12-18 08:50");
+}
 const people = new Map();
 async function as(name) {
   if (!people.has(name)) {
@@ -116,7 +122,7 @@ test("the number series have four digits, and a repeated request keeps its numbe
     assert.equal(nextNumber(g, "WI", k), "WI-0207");
     assert.equal(nextNumber(g, "HND"), "HND-0009");
     assert.equal(nextNumber(g, "DLR"), "DLR-0001");
-    assert.equal(nextNumber(g, "DMS"), "DMS-0001");
+    assert.equal(nextNumber(g, "DMS"), "DMS-0063");
   });
 });
 test("the options: the first value, the value of the company, the own value of a project and back", async () => {
@@ -132,6 +138,8 @@ test("the options: the first value, the value of the company, the own value of a
       ["site.opt.labour_cost_posting", true, false],
       ["site.opt.daily_measure_pm_approval", true, false],
       ["site.opt.daily_measure_over_plan_pct", 10, false],
+      // With ERP-095, whose page needs it.
+      ["site.measure_min_photos", 1, false],
       ["site.opt.hindrance", true, false],
       ["site.opt.hindrance_to_delay", true, false],
       ["site.opt.dpr_from_entries", true, false],
@@ -549,7 +557,8 @@ test("the measurement sheets of 17 Dec and their steps", () => {
   assert.deepEqual([waiting.waitingWith.names, waiting.steps[0].by], [["Venkat S"], "Gopal K"]);
   assert.deepEqual(
     all("SELECT doc_no,amount_paise FROM core_posting_queue WHERE event_name='site.post.work_done_accrual'"),
-    [["DMS-0061", 1550000]],
+    // Slab 14 of 15 and 16 Dec came with ERP-095.
+    [["DMS-0059", 1550000], ["DMS-0060", 1550000], ["DMS-0061", 1550000]],
   );
 });
 test("daily measurement: reason above the plan, no row twice, the maker's own step falls away", () => {
@@ -565,14 +574,16 @@ test("daily measurement: reason above the plan, no row twice, the maker's own st
   // The Site Engineer corrects the draft of the supervisor: the photos that the
   // supervisor took stay, and photos of another person are not taken in.
   const [photo, other] = one("SELECT group_concat(photo_ids_json,';') p FROM site_work_item_events e JOIN site_work_items w ON w.id=e.item_id WHERE w.reference='WI-0101'").p.split(";").flatMap(JSON.parse),
-    draft = saveSheet(deps, { actor: actor("raju.b"), body: { projectId: "LVR-A", day: "2026-12-16", rows: [{ ...row, photoIds: [photo] }] } }, key()),
+    // The sheet of the whole project for this day is in the demo since ERP-095: this one is of the site.
+    { id: siteId } = one("SELECT id FROM proj_sites WHERE code='LVR-A-SITE'"),
+    draft = saveSheet(deps, { actor: actor("raju.b"), body: { projectId: "LVR-A", siteId, day: "2026-12-16", rows: [{ ...row, photoIds: [photo] }] } }, key()),
     correct = (photoIds) => saveSheet(deps, { actor: actor("kiran.j"), params: { id: draft.id }, body: { version: draft.version, rows: [{ ...row, quantityMilli: 10500, photoIds }] } }, key());
   fails(() => correct([photo, other]), 422, "Check the photos");
   assert.deepEqual(correct([photo]).rows.map((r) => [r.quantity_milli, r.photoIds]), [[10500, [photo]]]);
   // The Site Engineer wrote these figures, so the Construction Manager checks them.
   sendSheet(deps, { actor: actor("raju.b"), params: { id: draft.id } }, key());
   assert.deepEqual(workflow(deps).protocol(actor("ramya.d"), { docType: "SITE_DAILY_MEASURES", docId: draft.id }).waitingWith.names, ["Ramya D"]);
-  const paper = save([{ ...row, quantityMilli: 12000, reason: "Second pump came" }]);
+  const paper = save([{ ...row, quantityMilli: 12000, reason: "Second pump came", photoIds: [takePhoto("kiran.j", "LVR-A")] }]);
   sendSheet(deps, { actor: actor("kiran.j"), params: { id: paper.id } }, key());
   const flow = workflow(deps).protocol(actor("ramya.d"), { docType: "SITE_DAILY_MEASURES", docId: paper.id });
   assert.deepEqual(flow.waitingWith.names, ["Ramya D"]);
@@ -597,7 +608,7 @@ test("the daily rows fill the match of the joint measurement, and its bill takes
         body: {
           projectId: "NH44-B",
           day,
-          rows: lines.map((l, i) => ({ activityId: l.activity_id, location: l.location, workOrderItemId: l.work_order_item_id, quantityMilli: parts[i] })),
+          rows: lines.map((l, i) => ({ activityId: l.activity_id, location: l.location, workOrderItemId: l.work_order_item_id, quantityMilli: parts[i], photoIds: [takePhoto("mahender.g", "NH44-B")] })),
         },
       }, key());
       sendSheet(deps, { actor: actor("mahender.g"), params: { id } }, key());
@@ -627,7 +638,7 @@ test("the daily rows fill the match of the joint measurement, and its bill takes
   // the work of slab 14 on the same day still waits for its own bill.
   bill("SRA-0001");
   assert.deepEqual(memo(), before);
-  assert.deepEqual(all("SELECT amount_paise FROM core_posting_queue WHERE event_name='site.post.work_done_accrual' AND project_id='LVR-A'"), [[1550000]]);
+  assert.deepEqual(all("SELECT amount_paise FROM core_posting_queue WHERE event_name='site.post.work_done_accrual' AND project_id='LVR-A'"), [[1550000], [1550000], [1550000]]);
   db.prepare("UPDATE ctr_bills SET state='APPROVED' WHERE reference='SRA-0002'").run();
   bill("SRA-0002");
   bill("SRA-0002");
@@ -683,8 +694,8 @@ test("what a person owes today, and the menu and My work before and after the pa
   assert.equal(day.sections.some((x) => x.code === "site"), false);
   const nav = await (await as("mahesh.r"))("ui/navigation"),
     group = nav.groups.find((g) => g.title === "Site work");
-  assert.deepEqual(group.pages.map((p) => p.path), ["/site/desk", "/site/planning", "/site/settings", "/site/quantities"]);
-  assert.deepEqual(["/site/settings", "/site/desk", "/site/requisitions", "/work"].map(sitePageBuilt), [true, true, false, true]);
+  assert.deepEqual(group.pages.map((p) => p.path), ["/site/desk", "/site/planning", "/site/measure", "/site/settings", "/site/quantities"]);
+  assert.deepEqual(["/site/settings", "/site/desk", "/site/measure", "/site/requisitions", "/work"].map(sitePageBuilt), [true, true, true, false, true]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Site work' ORDER BY position").flat(),
     ["Site work dashboard", "My work desk", "Daily planning", "Requisitions from site", "Daily labour", "Daily measurement", "Hindrances", "Daily progress report", "Site work approvals", "Site work reports", "Site options", "Element quantities", "Site diary (DPR)"],
