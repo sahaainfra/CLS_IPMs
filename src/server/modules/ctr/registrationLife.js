@@ -40,7 +40,7 @@ export function holdList(s, r, day) {
   if (r.source === "NEW" && !r.approved_on) return reasons;
   if (bank)
     reasons.push({
-      code: "BANK",
+      code: "BANK_CHANGE",
       words:
         "Bank change not checked (Step 6, needs a second check" +
         (bank.includes(" by ") ? ", " + bank.split(" by ")[1] : "") +

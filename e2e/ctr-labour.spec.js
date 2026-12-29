@@ -40,7 +40,6 @@ everySize(
         await page
           .locator(".frame")
           .evaluate((e, b) => e.classList.toggle("comfortable", b), large);
-        console.log("WIDE", w, name, large, await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).slice(0, 6).map((e) => e.className + "|" + e.tagName + "|" + e.textContent.slice(0, 40) + "|" + e.getBoundingClientRect().right)));
         await noOverflow(page);
         await bigEnough(page);
         const still = await page.addStyleTag({
@@ -106,6 +105,7 @@ everySize(
     await button("Payment check").click();
     await expect(band).toContainText("Hold");
     await expect(root).toContainText("Bank change not checked");
+    await expect(root).not.toContainText("Bank proof of wages paid");
     await review("hold");
     const denied = await page.request.get(
       "/api/v1/ctr/sub-labour?projectId=LVR-A",

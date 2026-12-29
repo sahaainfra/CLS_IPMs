@@ -82,6 +82,9 @@
   max-width: none;
   text-align: start;
 }
+.frame.frame .content .labourStep:not(.labourStep + .labourStep) {
+  margin-top: 3px;
+}
 .frame.frame .content .labourStep + .labourStep {
   border-top: 1px solid var(--edge);
 }
@@ -154,6 +157,23 @@
 }
 .labourPage .phoneLabel {
   display: none;
+}
+/* Four columns on the narrowest phone: a trade keeps its words whole. */
+@media (max-width: 479px) {
+  .labourPage.jmsPage .noteLog :is(th, td) {
+    padding-inline: 5px;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .labourPage.jmsPage .noteLog :is(th, td):first-child {
+    padding-inline-start: 13px;
+  }
+  .labourPage.jmsPage .noteLog :is(th, td):last-child {
+    padding-inline-end: 13px;
+  }
+  .labourPage.jmsPage .noteLog th.num {
+    white-space: normal;
+  }
 }
 @media (max-width: 1079px) {
   .labourPage .phoneLabel {

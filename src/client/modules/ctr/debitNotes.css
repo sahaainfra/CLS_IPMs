@@ -303,6 +303,9 @@
     border-radius: 13px;
     background: var(--surface);
   }
+}
+/* A log stays a table on every screen. */
+@media (max-width: 1023px) {
   .jmsPage .noteLog thead {
     display: table-header-group;
   }

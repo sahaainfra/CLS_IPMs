@@ -94,13 +94,13 @@ function Days({ rows, selected, select, t, dates }) {
         >
           <span className="labourPlot">
             {r.committed > 0 && (
-              <i
+              <b
                 className="labourLevel"
                 style={{ bottom: (r.committed / top) * 100 + "%" }}
               />
             )}
             {r.actual != null && (
-              <i
+              <b
                 className="labourBar"
                 style={{ height: (r.actual / top) * 100 + "%" }}
               />

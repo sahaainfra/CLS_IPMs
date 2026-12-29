@@ -442,7 +442,23 @@ test("a held subcontractor is held on its bill, and Krishna Piling for the bank 
       "ctr/payment-check?" + road + "&subcontractorId=" + krishna,
     );
   assert.equal(check.word, "Hold");
-  assert.ok(check.reasons.some((x) => x.code === "BANK"));
+  assert.ok(check.reasons.some((x) => x.code === "BANK_CHANGE"));
+  // The bank proof of a month is another item: it cannot waive the change.
+  const manager = await login("venkat.s");
+  for (const items of [["BANK"], ["BANK_CHANGE"]])
+    await manager(
+      "ctr/sub-waivers",
+      "POST",
+      {
+        projectId: "NH44-B",
+        subcontractorId: krishna,
+        month: "2026-11",
+        items,
+        reason: "The bank letter is on its way",
+        endsOn: "2027-12-31",
+      },
+      422,
+    );
   assert.match(check.words, /Bank change not checked/);
   const bills = await qs("ctr/sub-bills?" + road + "&status=HOLD");
   assert.match(bills.rows[0].hold, /Bank change not checked/);
