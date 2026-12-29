@@ -148,7 +148,7 @@ export function recordReceipt(deps, r, key) {
 }
 export const allocationsOf = (g, receiptId) =>
   g.s.all(
-    "SELECT * FROM bill_receipt_allocations WHERE company_id=? AND receipt_id=? AND deleted_at IS NULL ORDER BY created_at,id",
+    "SELECT * FROM bill_receipt_allocations WHERE company_id=? AND receipt_id=? AND deleted_at IS NULL ORDER BY rowid",
     g.s.c,
     receiptId,
   );
