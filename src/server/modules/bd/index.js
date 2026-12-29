@@ -12,6 +12,7 @@ export function withBd(deps) {
   const out = { ...deps, workflowResolvers: { ...deps.workflowResolvers } };
   for (const area of areas)
     Object.assign(out.workflowResolvers, area.resolvers(out));
+  out.fileResolvers = { ...deps.fileResolvers, ...tenders.fileResolvers(out) };
   return out;
 }
 export const bd = {
@@ -22,8 +23,13 @@ export const bd = {
     for (const [method, path, , answer, status = 200] of bdRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "private, no-store");
-        if (method === "get")
-          return res.json({ data: answer(deps, req.actor, req) });
+        if (method === "get") {
+          const data = answer(deps, req.actor, req);
+          // A workbook is sent as a file, everything else as an answer.
+          return data?.fileName
+            ? res.attachment(data.fileName).send(data.bytes)
+            : res.json({ data });
+        }
         const result = replay(deps, req, () => ({
           status,
           body: {
