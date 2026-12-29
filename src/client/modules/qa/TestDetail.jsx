@@ -28,7 +28,7 @@ const verdict = (x, d) =>
       ? "Passed"
       : "Failed";
 const by = (name, at) => name && [name, at && fullDate(at)].filter(Boolean).join(" · ");
-export function TestFacts({ x, d, t }) {
+function TestFacts({ x, d, t }) {
   return (
     <>
       <Facts

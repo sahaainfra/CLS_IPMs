@@ -87,7 +87,7 @@ const shown = (g, row, example) => {
     on: row?.created_at ?? null,
   };
 };
-export function planPage(g) {
+function planPage(g) {
   const rows = inForce(g),
     own = rows.filter(
       (r) =>

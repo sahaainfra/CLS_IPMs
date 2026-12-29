@@ -140,8 +140,8 @@ everySize(
     await dialog.getByLabel("Return only").check();
     await button(dialog, "Reject lot").click();
     // Without a reason nothing is sent.
-    await expect(dialog.getByLabel("Reason")).toBeFocused();
-    await dialog.getByLabel("Reason").fill("The bars are bent and rusted through");
+    await expect(dialog.getByLabel("Reason", { exact: true })).toBeFocused();
+    await dialog.getByLabel("Reason", { exact: true }).fill("The bars are bent and rusted through");
     await review(page, w, "reject", { full: false });
     await button(dialog, "Reject lot").click();
     await expect(lot("LOT-0031").locator('[data-lot="REJECTED"]')).toBeVisible();
@@ -162,7 +162,7 @@ everySize(
     await dialog.locator("summary").first().click();
     await review(page, w, "plan", { full: false });
     await dialog.getByLabel("Category of the item master").selectOption("AGG");
-    await dialog.getByLabel("Reason").fill("Agreed with the client on 18 Dec");
+    await dialog.getByLabel("Reason", { exact: true }).fill("Agreed with the client on 18 Dec");
     await button(dialog, "Put in force").click();
     await expect(plan("AGGREGATE")).toContainText("In force");
 

@@ -50,7 +50,7 @@ const receivedOf = (g, material) =>
     g.projectId,
     material,
   ).n;
-export function addTest(g, plan, line, fields) {
+function addTest(g, plan, line, fields) {
   return g.s.save(tests, {
     project_id: g.projectId,
     plan_id: plan.id,
@@ -100,7 +100,7 @@ function asked(g, plan, line, lot) {
   };
 }
 // Called by Stores inside the posting of a receipt.
-export function lotOnReceipt({ deps, actor, projectId }, grn, line) {
+function lotOnReceipt({ deps, actor, projectId }, grn, line) {
   if (
     line.quality_state === "NO_TEST" ||
     !line.accepted_milli ||
@@ -162,7 +162,7 @@ export const isOptional = (test, word) =>
   !test.contract &&
   ["PLANNED", "SAMPLED", "SENT"].includes(test.state);
 // What stands against the acceptance, and whether the certificate has to carry it.
-export function verdictOf(lot, plan, rows, word) {
+function verdictOf(lot, plan, rows, word) {
   const live = rows.filter((t) => t.state !== "CANCELLED" && !isOptional(t, word)),
     done = live.filter((t) => t.state === "APPROVED"),
     open = live.filter((t) => t.state !== "APPROVED"),
@@ -239,7 +239,7 @@ export function listLots(deps, { actor, query: q }) {
   };
 }
 const named = (g, id) => (id ? nameOf(g.s, id) : null);
-export function lotPage(g, lot, testRow) {
+function lotPage(g, lot, testRow) {
   const line = lineOf(g, lot),
     plan = g.s.find(plans, lot.plan_id),
     word = lotWord(lot, line.quality_state),

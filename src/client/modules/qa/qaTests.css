@@ -19,17 +19,23 @@
 }
 /* The stages: six short bars, and the same words in the test itself. The frame
    draws every i as a red counter; these are plain bars. */
+.frame.frame .content .qaMark {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+  max-width: 42%;
+}
 .qaBar {
   display: flex;
-  gap: 3px;
-  width: 100%;
-  max-width: 220px;
-  padding-top: 3px;
+  gap: 2px;
+  width: 76px;
 }
 .frame.frame .qaBar > i {
   position: static;
   flex: 1;
   min-width: 0;
+  min-height: 0;
   height: 4px;
   padding: 0;
   border-radius: 2px;
@@ -83,26 +89,18 @@
   text-align: end;
   white-space: nowrap;
 }
-.qaTrack {
-  height: 10px;
-  overflow: hidden;
-  border-radius: 5px;
-  background: var(--brand-desk-record);
-}
-.frame.frame .qaTrack > i {
-  position: static;
+.frame.frame .content .qaBars .qaTrack {
   display: block;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
+  height: 10px;
   border-radius: 5px;
-  background: var(--muted);
+  background: linear-gradient(var(--muted), var(--muted)) no-repeat
+    var(--brand-desk-record);
 }
-.frame.frame .qaTrack > i[data-tone="good"] {
-  background: var(--good);
+.frame.frame .content .qaBars .qaTrack[data-tone="good"] {
+  background-image: linear-gradient(var(--good), var(--good));
 }
-.frame.frame .qaTrack > i[data-tone="bad"] {
-  background: var(--error);
+.frame.frame .content .qaBars .qaTrack[data-tone="bad"] {
+  background-image: linear-gradient(var(--error), var(--error));
 }
 .frame .content .qaHeading {
   margin: 10px 6px 0;

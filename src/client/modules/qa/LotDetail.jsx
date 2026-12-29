@@ -14,8 +14,8 @@ import {
   RejectForm,
   SampleForm,
 } from "./testForms";
-import { Paper, planWord, StageBar, StageWord } from "./testParts";
-export const lotTone = (state) =>
+import { Paper, planWord, StageMark } from "./testParts";
+const lotTone = (state) =>
   ({ ACCEPTED: "good", REJECTED: "bad" })[state];
 export const LotWord = ({ state, t }) => (
   <span className="siteState" data-tone={lotTone(state)} data-lot={state}>
@@ -122,12 +122,11 @@ export function LotDetail({ actor, d, phone, refresh, openTest, hasPath, t }) {
                           .filter(Boolean)
                           .join(" · ")}
                       </small>
-                      {x.stage !== "CANCELLED" && <StageBar x={x} t={t} />}
                     </span>
                     {x.stage === "CANCELLED" ? (
                       <span className="siteState">{t("Not needed")}</span>
                     ) : (
-                      <StageWord x={x} t={t} />
+                      <StageMark x={x} t={t} />
                     )}
                   </button>
                 </li>

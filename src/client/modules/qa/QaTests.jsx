@@ -19,7 +19,7 @@ import { LotDetail, LotWord } from "./LotDetail";
 import { TestDetail } from "./TestDetail";
 import { Laboratory } from "./Laboratory";
 import { TestPlans } from "./TestPlans";
-import { percent, planWord, StageBar, StageWord, strength, testName } from "./testParts";
+import { percent, planWord, StageMark, strength, testName } from "./testParts";
 import { materialWord } from "./TestPlans";
 import { qaText } from "./words";
 const counters = [
@@ -69,9 +69,8 @@ export function TestLine({ x, open, current, t }) {
               .filter(Boolean)
               .join(" · ")}
           </small>
-          <StageBar x={x} t={t} />
         </span>
-        <StageWord x={x} t={t} />
+        <StageMark x={x} t={t} />
       </button>
     </li>
   );
@@ -233,9 +232,12 @@ function Grade({ g, open, t }) {
       const parts = (
         <>
           <span>{label}</span>
-          <span className="qaTrack" aria-hidden="true">
-            <i data-tone={tone} style={{ width: (value * 100) / top + "%" }} />
-          </span>
+          <span
+            className="qaTrack"
+            aria-hidden="true"
+            data-tone={tone}
+            style={{ backgroundSize: (value * 100) / top + "% 100%" }}
+          />
           <b className="num">{strength(value)}</b>
         </>
       );

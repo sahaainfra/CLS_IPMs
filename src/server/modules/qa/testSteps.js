@@ -10,7 +10,6 @@ import {
   materialTestType,
   openStages,
   testsPath,
-  waitingStages,
 } from "../../../shared/qaTests.js";
 import {
   gradeStrength,
@@ -495,7 +494,6 @@ export function sendResult(deps, { actor, params }, key) {
     return page(x);
   });
 }
-export const isWaiting = (row) => waitingStages.includes(row.state) || row.paper === "SENT";
 export const routes = [
   ["post", "/qa/tests/decide", testView, decideTests],
   ["post", "/qa/tests/:kind/:id/sample", testEnter, takeSample],

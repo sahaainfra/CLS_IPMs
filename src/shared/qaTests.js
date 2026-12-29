@@ -20,7 +20,6 @@ export const testStages = {
   CHECKED: "Checked",
   APPROVED: "Approved",
 };
-export const waitingStages = ["TESTED", "CHECKED"];
 export const openStages = ["PLANNED", "SAMPLED", "SENT"];
 export const testKinds = {
   cube: "Cubes",
@@ -225,11 +224,3 @@ export function acceptance(means, fck, rule) {
         : "Passes",
   };
 }
-/** @param {number|null} milli */
-export const figure = (milli, digits = 2) =>
-  milli === null || milli === undefined
-    ? "—"
-    : (milli / 1000).toLocaleString("en-IN", {
-        minimumFractionDigits: digits,
-        maximumFractionDigits: digits,
-      });

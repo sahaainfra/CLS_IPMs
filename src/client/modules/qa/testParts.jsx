@@ -46,7 +46,7 @@ export const StageWord = ({ x, t }) => (
   </span>
 );
 // The six stages as one bar. The word beside it says the same.
-export function StageBar({ x, t }) {
+function StageBar({ x, t }) {
   const keys = Object.keys(testStages),
     at = keys.indexOf(x.stage);
   return (
@@ -62,6 +62,13 @@ export function StageBar({ x, t }) {
     </span>
   );
 }
+// The word of a row with its bar under it.
+export const StageMark = (props) => (
+  <span className="qaMark">
+    <StageWord {...props} />
+    <StageBar {...props} />
+  </span>
+);
 export function StageList({ x, t }) {
   const keys = Object.keys(testStages),
     at = keys.indexOf(x.stage);
