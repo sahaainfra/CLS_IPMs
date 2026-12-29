@@ -26,16 +26,16 @@
 .dspPipe > .enggNote {
   padding: 6px 2px 0;
 }
-/* On a phone the counts stand in one row. */
+/* On a phone the counts stand in one row, each as wide as its word. */
 @media (max-width: 767px) {
   .frame.frame:not(.comfortable) .content .dspPipe > .stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
   }
   .frame.frame:not(.comfortable) .content .dspPipe > .stats > button {
-    grid-column: auto;
+    flex: 1 0 auto;
     display: grid;
     gap: 1px;
-    padding-inline: 5px;
+    padding-inline: 6px;
   }
 }
 @media (min-width: 768px) {
