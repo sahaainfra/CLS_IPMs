@@ -10,6 +10,7 @@ import {
   shortOf,
 } from "../../../shared/site.js";
 import { crewWord } from "../../../shared/siteDesk.js";
+import { labourChips } from "../../../shared/siteLabour.js";
 import { current } from "../bud/service.js";
 import { phasing } from "../bud/phasing.js";
 import { check, valid } from "../eng/validators.js";
@@ -37,7 +38,7 @@ import {
 } from "./service.js";
 const pageSize = 50,
   money = "bud.ledger.view";
-export const labourFilters = ["all", "check", "short", "draft"];
+export const labourFilters = Object.keys(labourChips);
 const filterSql = {
   all: "",
   check: " AND h.state='SUBMITTED'",

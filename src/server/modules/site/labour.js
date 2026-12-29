@@ -360,6 +360,9 @@ export function saveLabour(deps, { actor, params, body: b }, key) {
         ...l,
       }),
     );
+    // Saved and sent in one step: the phone may do both without signal.
+    if (b.send === true)
+      sendLabour(deps, { actor, params: { id } }, key + "-send");
     return labourPaper(g, s.find(papers, id));
   });
 }
@@ -508,6 +511,7 @@ export const labourResolver = (deps) => ({
 // budget; the people and the short of each gang are for everybody.
 export function labourPaper(g, row) {
   const money = may(g, "bud.ledger.view"),
+    writes = may(g, labourCreate),
     rows = linesOf(g, row.id),
     count = (list) => list.reduce((n, l) => n + l.headcount, 0),
     of = (...kinds) => rows.filter((l) => kinds.includes(l.category)),
@@ -533,12 +537,12 @@ export function labourPaper(g, row) {
           paidLabour.includes(l.category) &&
           l.ot_hours_milli > 0 &&
           !ot_rate_paise,
-        ...(money && {
+        // The one who enters the paper wrote the agreed rate and changes it.
+        ...((money || (l.rate_source === "AGREED" && writes)) && {
           rate_paise,
           ot_rate_paise,
-          ot_paise,
-          amount_paise: amount,
         }),
+        ...(money && { ot_paise, amount_paise: amount }),
       }),
     ),
     staff: count(of("STAFF")),

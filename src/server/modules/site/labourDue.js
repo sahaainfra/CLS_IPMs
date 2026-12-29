@@ -3,6 +3,7 @@
 // away when the paper is sent.
 import { labourCreate, labourFlag as flag } from "../../../shared/site.js";
 import { fullDate } from "../../../shared/longDate.js";
+import { labourPath } from "../../../shared/siteLabour.js";
 import { sitePageBuilt } from "../../../shared/sitePages.js";
 import { say } from "../../../shared/words/say.js";
 import { can } from "../../platform/authz/index.js";
@@ -12,7 +13,7 @@ import { registerMyDaySection } from "../ui/myDaySections.js";
 import { instant, offset, store, today } from "../updates/store.js";
 import { optionOf } from "./options.js";
 import { hasRole } from "./service.js";
-export const labourPath = "/site/labour";
+
 // The working days of a project without a sent paper, as far back as an entry is
 // still taken. A project owes older days only from its first paper on. A day is
 // late once its due time is past; today is told before that when it is asked for.
@@ -92,7 +93,7 @@ registerMyDaySection("site-labour", (deps, actor, projectId, day) => {
           labourPath +
           "?project=" +
           projectId +
-          (r.id ? "&id=" + r.id : maker ? "&day=" + r.day : ""),
+          (r.id ? "&id=" + r.id : maker ? "&q=" + r.day : ""),
       })),
     }
   );

@@ -288,7 +288,7 @@ test("a day that is not in is told to the maker and to the Construction Manager"
   now("2026-12-21T06:30:00Z");
   people.clear();
   assert.deepEqual(days("gopal.k"), [["2026-12-18", true], ["2026-12-19", true]]);
-  assert.deepEqual(await lines("gopal.k"), ["/site/labour?project=NH44-B&day=2026-12-18", "/site/labour?project=NH44-B&day=2026-12-19"]);
+  assert.deepEqual(await lines("gopal.k"), ["/site/labour?project=NH44-B&q=2026-12-18", "/site/labour?project=NH44-B&q=2026-12-19"]);
   now("2026-12-18T15:00:00Z");
 });
 

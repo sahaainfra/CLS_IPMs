@@ -1,0 +1,145 @@
+/* The daily labour: steppers for a thumb, the work of each gang and the totals.
+   Cards, rows and forms come from siteOptions.css and workDesk.css. */
+@media (min-width: 1024px) {
+  .siteLabourSplit {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+}
+.labourEnd {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  text-align: end;
+}
+.frame.frame .content .deskRow > .labourEnd {
+  max-width: 50%;
+}
+.labourEnd b {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.labourWord {
+  display: inline-block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.labourWord[data-word="Short"] {
+  color: var(--error);
+}
+.labourWord[data-word="Balanced"] {
+  color: var(--good);
+}
+.siteHead.siteHead + .siteFacts {
+  border-top: 0;
+}
+.labourMonth,
+.labourDay {
+  padding: 8px 6px 4px;
+}
+.labourDay {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.frame .labourTotal,
+.labourBudget {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  padding: 8px 6px;
+  border-radius: 8px;
+  background: var(--brand-desk-record);
+}
+.labourTotal > span:first-child {
+  flex: 1;
+}
+.labourBudget > span:not(.siteState) {
+  flex: 1 1 130px;
+}
+.labourBudget b {
+  white-space: nowrap;
+}
+.frame .labourFirm {
+  margin: 0;
+  padding: 10px 6px 2px;
+}
+/* ---------- the stepper ---------- */
+.labourStep {
+  flex: none;
+  display: inline-grid;
+  grid-template-columns: var(--control) 64px var(--control);
+  align-items: center;
+  gap: 4px;
+}
+.frame.frame .content .labourStep button,
+.frame.frame .content button.labourOff {
+  --target-margin: 0;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control);
+  min-width: var(--control);
+  height: var(--control);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--brand-desk-icon-edge);
+  border-radius: 9px;
+  color: var(--brand-desk-action);
+  background: var(--surface);
+}
+.frame.frame .content .labourStep button:disabled {
+  color: var(--muted);
+  border-color: var(--edge);
+}
+.frame.frame .content .labourStep input {
+  width: 100%;
+  height: var(--control);
+  margin: 0;
+  padding: 0 4px;
+  box-sizing: border-box;
+  font-weight: 700;
+  text-align: center;
+  appearance: textfield;
+}
+.labourStep input::-webkit-inner-spin-button {
+  display: none;
+}
+/* ---------- a gang and its work ---------- */
+.siteChanges.labourGangs > li > span:first-child {
+  flex: 1 1 110px;
+}
+.labourWork {
+  flex: 1 1 100%;
+  display: grid;
+  gap: 6px;
+}
+.labourPart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.frame.frame .content .labourPart select {
+  flex: 1 1 200px;
+  width: 100%;
+  margin: 0;
+}
+.labourWork summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+  color: var(--brand-desk-action);
+  font-size: var(--detail-size);
+  font-weight: 650;
+  cursor: pointer;
+}
+.labourPair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+.labourPair > span {
+  display: grid;
+  gap: 5px;
+}
