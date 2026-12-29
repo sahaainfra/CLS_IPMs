@@ -250,6 +250,7 @@ test("seed refusal, audit and repeatability", (t) => {
     108 + // Project setup, assignments, BOQ lines and approval history
     3 + // ERP-103: the Construction Manager is told of two urgent requests, and one of them is decided
     51 + // ERP-110: two locks, two added lines with their approvals and versions, two changes that wait, and their numbers
+    23 + // ERP-104: the sixteen decisions of the inspection requests, one of them signed by the client, and two more photos of lines that were not OK
     94 + // ERP-108: six cube sets with their results, checks and approvals, two sent to a laboratory, and three machines
     771 + // ERP-115: people of Safety, permits with their steps, observations, incidents, findings, HIRA, JSA, talks and inspections, their approvals, news and numbers
     888 + // ERP-101: six people of Quality, a laboratory, three ITPs with 23 points, seventeen inspection requests with their photos and answers, four pour cards, eleven cube sets, three NCRs, their approvals, news and numbers

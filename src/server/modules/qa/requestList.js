@@ -24,7 +24,7 @@ import { check } from "../eng/validators.js";
 import { dayOf, textOf } from "../engg/service.js";
 import { pageOf } from "../inv/requisitions.js";
 import { instant, offset, store, today } from "../updates/store.js";
-import { elementsAt, linesAt, standing } from "./coverage.js";
+import { elementsAt, linesAt, partOf, standing } from "./coverage.js";
 import { quantitiesOf, quantityView } from "./requestPage.js";
 import { requestRow, zone } from "./requests.js";
 import { elementsOf, qaProjects } from "./service.js";
@@ -168,9 +168,7 @@ function rowsOf(deps, actor, s, list) {
         .map((x) => [x.request_id, x.started_at]),
     );
   return list.map((r) => {
-    const mine = lines.get(r.id) ?? [],
-      cleared = mine.filter((l) => l.state === "CLEARED").length,
-      open = mine.filter((l) => l.state === "OPEN").length;
+    const mine = lines.get(r.id) ?? [];
     return {
       ...requestRow(scopeOf(deps, actor, s, r.project_id), r),
       itemKind: "REQUEST",
@@ -184,8 +182,8 @@ function rowsOf(deps, actor, s, list) {
         state: l.state,
         decidedAt: l.decided_at,
       })),
-      // Some elements are decided and others wait: the request is not cleared.
-      partial: cleared > 0 && open > 0 ? { cleared, of: mine.length } : null,
+      // Some elements are cleared and others are not: the request is not cleared.
+      partial: partOf(mine, r.state),
       quantities: (amounts.get(r.id) ?? []).map(quantityView),
     };
   });

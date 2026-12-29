@@ -1,18 +1,14 @@
 // One request as its page reads it: the work, the drawings, the checklist with what
 // the inspector found, the photos, the requests before and after it, and what people
 // wrote. Nothing is decided on this page's messages.
-import {
-  requestApprove,
-  requestCreate,
-  requestFlag,
-  requestView,
-} from "../../../shared/qa.js";
+import { requestCreate, requestFlag, requestView } from "../../../shared/qa.js";
 import { check } from "../eng/validators.js";
 import { textOf } from "../engg/service.js";
 import { photosOf as shownPhotos } from "../site/desk.js";
-import { may, offlineFacts, orderItemOf } from "../site/service.js";
+import { may, offlineFacts } from "../site/service.js";
 import { atomic } from "../updates/store.js";
-import { inspectionPage } from "./inspections.js";
+import { decisionViews, inspectForm } from "./inspect.js";
+import { inspectionOf, inspectionPage } from "./inspections.js";
 import { optionOf } from "./options.js";
 import { whoseWork } from "./requestForm.js";
 import { dueAt, quantities, requestPage, requests } from "./requests.js";
@@ -69,18 +65,16 @@ function fullPage(g, row) {
     activity = row.activity_id && s.find("plan_activities", row.activity_id),
     itp = s.find("qa_itps", row.itp_id),
     list = row.checklist_id && s.find("qa_checklists", row.checklist_id),
-    inspection = s.one(
-      "SELECT * FROM qa_inspections WHERE company_id=? AND request_id=? AND deleted_at IS NULL",
-      s.c,
-      row.id,
-    ),
+    inspection = inspectionOf(g, row.id),
     found = inspection ? inspectionPage(g, inspection) : null,
     after = s.one(
       "SELECT * FROM qa_inspection_requests WHERE company_id=? AND reinspection_of_id=? AND state<>'DRAFT' AND deleted_at IS NULL ORDER BY attempt DESC LIMIT 1",
       s.c,
       row.id,
     ),
-    creator = may(g, requestCreate);
+    creator = may(g, requestCreate),
+    look = inspectForm(g, row),
+    decisions = decisionViews(g, row);
   return {
     ...page,
     workItem: item ? { id: item.id, reference: item.reference, title: item.title } : null,
@@ -111,7 +105,9 @@ function fullPage(g, row) {
     photos: shownPhotos(g, [
       ...page.photoIds,
       ...page.decisionPhotoIds,
+      ...(found?.photoIds ?? []),
       ...(found?.lines.flatMap((l) => l.photoIds) ?? []),
+      ...decisions.flatMap((d) => [...d.photoIds, ...d.lines.flatMap((l) => l.photoIds)]),
     ]),
     comments: s
       .all(
@@ -120,17 +116,18 @@ function fullPage(g, row) {
         row.id,
       )
       .map((c) => ({ id: c.id, by: c.name, at: c.made_at ?? c.created_at, words: c.words })),
+    decisions,
     can: {
       send: row.state === "DRAFT" && creator,
-      reinspect: row.state === "REJECTED" && creator,
+      // Elements that were asked for again already are not asked for twice.
+      reinspect:
+        row.state === "REJECTED" && creator && page.lines.some((l) => l.state === "REJECTED"),
       comment: row.state !== "DRAFT",
-      // ERP-104 puts the inspection on this page.
-      inspect:
-        ["SUBMITTED", "INSPECTING"].includes(row.state) &&
-        row.created_by !== g.actor.userId &&
-        [g.actor.userId, null].includes(row.inspector_id) &&
-        may(g, requestApprove),
+      inspect: look.canInspect,
+      handOver: look.canHandOver,
     },
+    // The page of the inspection, and who may take the request over.
+    look,
   };
 }
 export function getRequest(deps, { actor, params }) {

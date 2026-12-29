@@ -5,8 +5,8 @@ export const linesAt = (g, pointIds) =>
   Map.groupBy(
     pointIds.length
       ? g.s.all(
-          `SELECT l.point_id,l.element,l.state,l.decided_at,r.id,r.reference,r.state request_state,r.requested_for,r.drawing_refs_json FROM qa_request_lines l
-           JOIN qa_inspection_requests r ON r.id=l.request_id
+          `SELECT l.point_id,l.element,l.state,l.decided_at,r.id,r.reference,r.state request_state,r.requested_for,coalesce(d.drawing_refs_json,r.drawing_refs_json) drawing_refs_json FROM qa_request_lines l
+           JOIN qa_inspection_requests r ON r.id=l.request_id LEFT JOIN qa_request_decisions d ON d.id=l.decision_id
            WHERE l.company_id=? AND l.point_id IN (SELECT value FROM json_each(?)) AND l.state<>'RETAKEN' AND l.deleted_at IS NULL ORDER BY r.issued_at DESC,r.reference DESC`,
           g.s.c,
           JSON.stringify(pointIds),
@@ -53,4 +53,12 @@ export function freeElements(p, lines, asked = []) {
 export function pointState(p, lines) {
   const now = standing({ ...p, state: "PLANNED" }, lines).state;
   return now === "CLEARED" ? "DONE" : now === "FREE" ? "PLANNED" : "REQUESTED";
+}
+// Some elements of a request are cleared and others are not: { cleared, of }. A
+// request that its re-inspections closed is done.
+export function partOf(lines, state) {
+  const cleared = lines.filter((l) => l.state === "CLEARED").length;
+  return cleared && cleared < lines.length && state !== "CLOSED"
+    ? { cleared, of: lines.length }
+    : null;
 }

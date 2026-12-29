@@ -476,5 +476,6 @@
   "fin.posting.create": ["ACCMGR", "ACC"],
   "qa.template.view": ["QCE", "QCMGR", "LABTECH", "SE", "CM", "PM", "PD"],
   "qa.template.edit": ["QCE", "QCMGR", "SE", "PM"],
-  "qa.template.approve": ["QCMGR"]
+  "qa.template.approve": ["QCMGR"],
+  "qa.inspection.create": ["QCE", "PM"]
 }

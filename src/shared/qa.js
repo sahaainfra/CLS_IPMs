@@ -22,6 +22,9 @@ export const homeView = "qa.home.view",
   requestView = "qa.inspection_request.view",
   requestCreate = "qa.inspection_request.create",
   requestApprove = "qa.inspection_request.approve",
+  // Looks at the work and fills the checklist: the Quality Engineer, and the Project
+  // Manager at the steps where the ITP says so.
+  inspectCreate = "qa.inspection.create",
   raiseFromDesk = "qa.rfi.raise_from_desk",
   cardView = "qa.pour_card.view",
   cardCreate = "qa.pour_card.create",

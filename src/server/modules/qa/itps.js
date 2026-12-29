@@ -120,6 +120,8 @@ function stepOf(g, x, n) {
     type,
     clearsPour: x.clearsPour === true,
     consultant: x.consultant === true,
+    // The Project Manager may inspect this step too.
+    manager: x.manager === true,
     checklistId: checklistOf(g, x.checklistId),
   };
 }
@@ -263,6 +265,7 @@ export function planPoints(deps, { actor, body: b }) {
         point_type: step.type,
         clears_pour: Number(step.clearsPour),
         consultant: Number(step.consultant),
+        manager: Number(step.manager === true),
         checklist_id: step.checklistId,
         wbs_code: wbs,
         activity_id: activity?.id ?? null,

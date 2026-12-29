@@ -4,9 +4,9 @@
 import {
   cardKinds,
   cardView,
+  inspectCreate,
   pointTypes,
   pourFlag,
-  requestApprove,
   requestCreate,
   requestFlag,
   requestView,
@@ -21,6 +21,7 @@ import { isEnabled } from "../core/flags.js";
 import { registerAgenticSource } from "../ui/agentic.js";
 import { registerMyDaySection } from "../ui/myDaySections.js";
 import { offset, store, today } from "../updates/store.js";
+import { mayInspect } from "./inspections.js";
 import { cardPage, holdWords } from "./pourCards.js";
 import { requestRow } from "./requests.js";
 import { indiaDay } from "./service.js";
@@ -200,7 +201,7 @@ export function workRows(deps, actor, projectId) {
   if (!on(deps, actor, projectId, requestView, requestFlag)) return [];
   const g = scopeOf(deps, actor, projectId),
     raises = can(actor, requestCreate, { projectId }),
-    decides = can(actor, requestApprove, { projectId }),
+    inspects = can(actor, inspectCreate, { projectId }),
     path = "/qa/inspection-requests",
     row = (r, more) => ({
       id: r.id,
@@ -245,10 +246,14 @@ export function workRows(deps, actor, projectId) {
           ? `${path}/new?q=point.${p.id}&project=${projectId}`
           : "/my-day",
       });
-  if (decides)
+  // The Quality Engineer, and the Project Manager where the ITP lets them inspect.
+  if (inspects)
     for (const r of openRequests(g))
-      if (r.created_by !== actor.userId && (!r.inspector_id || r.inspector_id === actor.userId))
-        out.push(row(r, { stage: "Doing", word: "To inspect" }));
+      if ((!r.inspector_id || r.inspector_id === actor.userId) && mayInspect(g, r))
+        out.push({
+          ...row(r, { stage: "Doing", word: "To inspect" }),
+          link: workLink(path + "/inspect", r.id, projectId),
+        });
   return out;
 }
 registerAgenticSource("qa", (deps, actor, { projectId }) => ({

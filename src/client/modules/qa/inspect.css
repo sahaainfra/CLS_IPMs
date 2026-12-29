@@ -1,0 +1,138 @@
+/* The inspection on the phone. Cards, forms and states come from Site work and from
+   requests.css; sizes from src/client/platform/layout.css. */
+.lookDrawings {
+  padding: 4px 6px 0;
+}
+.lookPlace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 6px 2px;
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.lookPlace > svg {
+  flex: none;
+  color: var(--muted);
+}
+.lookPlace > span {
+  flex: 1;
+  color: var(--good);
+}
+.lookPlace > span[data-tone="bad"] {
+  color: var(--error);
+}
+.frame.frame :is(.lookPlace, .lookPhotos, .lookPhoto) button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding-inline: 10px;
+  border-radius: 9px;
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background: var(--surface);
+}
+.lookLines {
+  margin: 0;
+  padding: 2px 6px;
+  list-style: none;
+}
+.lookLines > li {
+  display: grid;
+  gap: 6px;
+  padding: 9px 0;
+  border-top: 1px solid var(--edge);
+}
+.lookLines > li:first-child {
+  border-top: 0;
+}
+.frame .lookLines p {
+  margin: 0;
+}
+.lookLines p > b {
+  font-weight: 650;
+}
+.lookAnswer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lookPick {
+  display: flex;
+  flex: 1 1 190px;
+  gap: 6px;
+}
+.frame.frame .lookPick button {
+  --target-margin: 0;
+  --picked: var(--brand-desk-action);
+  flex: 1 1 0;
+  margin: 0;
+  padding-inline: 6px;
+  border-radius: 9px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: var(--ink);
+  border-color: var(--edge);
+  background: var(--surface);
+}
+.frame.frame .lookPick button[data-pick="OK"] {
+  --picked: var(--good);
+}
+.frame.frame .lookPick button[data-pick="NOT_OK"] {
+  --picked: var(--error);
+}
+.frame.frame .lookPick button[aria-pressed="true"] {
+  color: var(--picked);
+  border-color: var(--picked);
+  background: color-mix(in srgb, var(--picked) 9%, var(--surface));
+}
+.lookPhoto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lookPhoto small {
+  font-weight: 650;
+}
+.lookPhoto svg,
+.lookPhotos svg {
+  width: 17px;
+  height: 17px;
+}
+.frame .lookValue {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+}
+.frame.frame .lookValue input {
+  width: 88px;
+  margin: 0;
+  text-align: end;
+}
+.frame.frame .lookValue[data-bad] input {
+  color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
+  background-color: color-mix(in srgb, var(--error) 7%, var(--surface));
+}
+.frame.frame .lookNote {
+  width: 100%;
+  margin: 0;
+}
+.lookDecide fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lookDecide legend {
+  padding: 0 0 2px;
+  font-weight: 650;
+}

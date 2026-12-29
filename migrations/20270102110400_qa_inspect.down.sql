@@ -1,0 +1,13 @@
+DELETE FROM ui_navigation_entries WHERE id='/qa/inspection-requests/inspect' AND created_by='migration';
+DELETE FROM wf_definitions WHERE id='QA_INSPECTION_REQUEST_PM:1' AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
+DROP INDEX IF EXISTS qa_inspection_requests_open_idx;
+ALTER TABLE qa_inspection_requests DROP COLUMN escalated_at;
+ALTER TABLE qa_planned_points DROP COLUMN manager;
+ALTER TABLE qa_inspections DROP COLUMN look_at;
+ALTER TABLE qa_inspections DROP COLUMN elements_json;
+ALTER TABLE qa_inspections DROP COLUMN remark;
+ALTER TABLE qa_inspections DROP COLUMN photo_ids_json;
+DROP INDEX IF EXISTS qa_request_lines_decision_id_idx;
+UPDATE qa_request_lines SET decision_id=NULL;
+ALTER TABLE qa_request_lines DROP COLUMN decision_id;
+DROP TABLE IF EXISTS qa_request_decisions;

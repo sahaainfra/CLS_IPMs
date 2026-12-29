@@ -6,9 +6,11 @@ const doc = ["projectId", "docId", "docNo"];
 const events = {
   // urgent: raised later than the notice of the project; its reason is on it.
   "rfi.raised": [...doc, "pointType", "requestedFor", "urgent"],
-  // holdLifted: the next work may start. It is false while the client's witness
-  // is awaited; a second event comes with the signature.
-  "rfi.decided": [...doc, "result", "pointType", "holdLifted", "ncrId"],
+  // One event for each decision, and one more when the client's witness signs.
+  // elements: what the decision is about, [] for the whole place. cleared: those of
+  // them where the next work may start. holdLifted: every element of the request is
+  // cleared. final: nothing of this attempt is open any more.
+  "rfi.decided": [...doc, "result", "pointType", "holdLifted", "ncrId", "elements", "cleared", "final"],
   "pourcard.released": [...doc, "requisitionId"],
   "pourcard.poured": [...doc, "volumeMilli", "cubeSets"],
 };

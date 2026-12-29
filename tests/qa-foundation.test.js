@@ -17,7 +17,8 @@ import { inspectionPurposes, planPoints } from "../src/server/modules/qa/itps.js
 import { decideClosure, ncrPage, openNcr, planRepair, rectify, sendClosure } from "../src/server/modules/qa/ncrWork.js";
 import { optionOf, putSettings } from "../src/server/modules/qa/options.js";
 import { cardPage, checkCard, checksFor, holdsOf, holdWords, pourStop, raiseCard, releaseCard, sendCard } from "../src/server/modules/qa/pourCards.js";
-import { decide, raiseRequest, witness } from "../src/server/modules/qa/requests.js";
+import { decide, witness } from "../src/server/modules/qa/inspect.js";
+import { raiseRequest } from "../src/server/modules/qa/requests.js";
 import { requestDraft } from "../src/server/modules/qa/requestForm.js";
 import { listRequests } from "../src/server/modules/qa/requestList.js";
 import { saveAnswers, startInspection } from "../src/server/modules/qa/inspections.js";
@@ -622,7 +623,8 @@ test("my day and my work say what waits today", () => {
   }
   const rows = (who, project) => workRows(deps, actor(who), project).map((r) => [r.stage, r.title.split(" · ")[0], r.link]),
     page = "/qa/inspection-requests?id=" + request("RFI-0144").id + "&project=" + lake;
-  assert.ok(rows("sunitha.k", lake).some((r) => r.join() === "Doing,RFI-0144," + page));
+  // Who inspects opens the inspection at once (ERP-104).
+  assert.ok(rows("sunitha.k", lake).some((r) => r.join() === "Doing,RFI-0144," + page.replace("?", "/inspect?")));
   assert.ok(rows("raju.b", lake).some((r) => r.join() === "Waiting,RFI-0144," + page));
   // A point that is due opens the form of its request (ERP-103).
   assert.deepEqual(rows("mahender.g", bridge), [["Plan", "RFI to raise", "/qa/inspection-requests/new?q=point." + point("Pile cap P8 reinforcement").id + "&project=" + bridge]]);
@@ -685,8 +687,9 @@ test("the migration goes back and comes again on a database in use", () => {
       tables = () => copy.prepare("SELECT count(*) n FROM sqlite_master WHERE type='table' AND name LIKE 'qa\\_%' ESCAPE '\\'").get().n,
       ncrs = () => copy.prepare("SELECT count(*) n FROM qa_ncrs").get().n,
       [all, kept] = [tables(), ncrs()],
-      // The quantities and the comments of a request came with ERP-103.
-      later103 = 2,
+      // The quantities and the comments of a request came with ERP-103, its decisions
+      // with ERP-104.
+      later103 = 2 + 1,
       // The changes of check lines came with ERP-110.
       later110 = 1;
     while (copy.prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_qa_foundation'").get()) migrateDown(copy);

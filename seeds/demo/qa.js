@@ -32,11 +32,8 @@ import {
   sendCard,
   startPour,
 } from "../../src/server/modules/qa/pourCards.js";
-import {
-  decide,
-  raiseRequest,
-  witness,
-} from "../../src/server/modules/qa/requests.js";
+import { decide, witness } from "../../src/server/modules/qa/inspect.js";
+import { raiseRequest } from "../../src/server/modules/qa/requests.js";
 import { series } from "../../src/server/modules/qa/service.js";
 import {
   castCubes,
@@ -342,7 +339,7 @@ export function seedQaRows(db, config) {
                 answer: bad.includes(key) ? "NOT_OK" : "OK",
                 ...(kind === "VALUE" && { valueMilli: values[key] }),
                 ...((photo || bad.includes(key)) && {
-                  photoIds: photos(login, projectId, reference + "-" + key, start, 1),
+                  photoIds: photos(login, projectId, reference + "-" + key, start, bad.includes(key) ? 2 : 1),
                 }),
               })),
             },
@@ -442,7 +439,7 @@ export function seedQaRows(db, config) {
       reasonCode: "COVER",
       remark: "Cover blocks missing under bottom bars of B15",
       next: "CORRECTED",
-      correction: "Cover blocks are placed under the bottom bars today",
+      correction: "Cover blocks placed under B15 bottom bars, ready 12 Dec",
     }, {}, ["COVER"]);
     judge(rfi("137", "raju.b", "2026-12-12 08:20", "2026-12-12 12:30", undefined, {
       reinspectionOfId: beam,

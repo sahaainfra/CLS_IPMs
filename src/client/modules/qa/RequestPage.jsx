@@ -12,6 +12,7 @@ import { DrawingRefChips } from "../../platform/workdesk/DrawingRefPicker";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { useEntry } from "../site/deskParts";
+import { Decisions, HandOver, inspectPath, kilometres } from "./lookParts";
 import {
   Checklist,
   Facts,
@@ -56,7 +57,15 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
       );
     },
     form = (q) => go(formPath, "All", "", d.projectId, { q }),
+    // One decision stands in the facts, several ones each on a card of its own.
+    single = d.decisions.length === 1 ? d.decisions[0] : null,
     buttons = [
+      d.can.inspect && hasPath(inspectPath) && (
+        <button key="look" type="button" className="primary" onClick={() => go(inspectPath, "All", d.id, d.projectId)}>
+          <ClipboardCheck size={15} aria-hidden="true" />
+          {t("Inspect")}
+        </button>
+      ),
       d.can.send && (
         <button key="send" type="button" className="primary" onClick={() => form("draft." + d.id)}>
           {t("Open the form")}
@@ -118,9 +127,14 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
                   {d.waitingWith.length > 0 && " · " + t("With") + " " + d.waitingWith.join(", ")}
                 </p>
               )}
-              {d.can.inspect && (
-                <p className="siteNote" role="note">
-                  {t("It waits for your inspection. The inspection form is not there yet.")}
+              {d.partial && (
+                <p className="siteNote" role="note" data-partial={d.partial.cleared}>
+                  {t("Cleared elements")}: {d.partial.cleared} / {d.partial.of}
+                </p>
+              )}
+              {d.escalatedAt && !decided && (
+                <p className="siteWarn" role="note">
+                  {t("Not decided in time. The Quality Manager was told")}: {moment(d.escalatedAt)}
                 </p>
               )}
               {d.urgentReason && (
@@ -139,6 +153,9 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
                   [t("Reason"), d.reasonCode && t(rejectReasons[d.reasonCode])],
                   [t("Remark of the inspection"), d.remark],
                   [t("Corrected at once"), d.correction],
+                  [t("Distance from the site"), single && single.distanceM !== null ? kilometres(single.distanceM) : null],
+                  [t("Decided late"), single?.late ? timeLeft(single.minutesPast, t) : null],
+                  ["NCR", single?.ncr?.reference],
                   [t("Attempt"), d.attempt > 1 ? d.attempt : null],
                 ]}
               />
@@ -225,14 +242,16 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
           </section>
         </div>
         <div className="siteList">
-          <Checklist
+          {d.decisions.length > 1 || (single && !decided) ? <Decisions {...{ d, look, t }} /> : null}
+          {(d.decisions.length < 2 || !decided) && <Checklist
             lines={d.inspection?.lines.length ? d.inspection.lines : d.checklist}
             title={d.checklistTitle}
             number={d.checklistNo}
             photos={d.photos}
             look={look}
             t={t}
-          />
+          />}
+          <HandOver {...{ d, refresh, t }} />
           <Quantities rows={d.quantities} t={t} />
           {!draft && (
             <section className="siteCard">

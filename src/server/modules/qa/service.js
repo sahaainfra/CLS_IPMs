@@ -9,6 +9,7 @@ import {
   sampleCreate,
   testCreate,
 } from "../../../shared/qa.js";
+import { metresTo } from "../../../shared/distance.js";
 import { files } from "../core/files/service.js";
 import { moduleScope } from "../core/moduleScope.js";
 import { can } from "../../platform/authz/index.js";
@@ -65,36 +66,27 @@ export function onlineOnly(body) {
   );
 }
 // ---------- the place of a person ----------
+// The points of the site on the map.
+export const sitePoints = (g) =>
+  g.s
+    .all(
+      "SELECT lat_micro,lng_micro FROM proj_geofences WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+      g.s.c,
+      g.projectId,
+    )
+    .map((p) => ({ lat: p.lat_micro / 1e6, lng: p.lng_micro / 1e6 }));
 // Metres between the phone and the site, or null when the site has no point on
-// the map. A distance is rounded up, so that the limit is never passed unseen.
+// the map.
 export function distanceOf(g, place) {
-  const at = place && [place.lat, place.lng];
   check(
-    !at ||
-      (at.every(Number.isFinite) &&
-        Math.abs(at[0]) <= 90 &&
-        Math.abs(at[1]) <= 180),
+    !place ||
+      ([place.lat, place.lng].every(Number.isFinite) &&
+        Math.abs(place.lat) <= 90 &&
+        Math.abs(place.lng) <= 180),
     422,
     "Check the place",
   );
-  const points = g.s.all(
-    "SELECT lat_micro,lng_micro FROM proj_geofences WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
-    g.s.c,
-    g.projectId,
-  );
-  if (!at || !points.length) return null;
-  const rad = (d) => (d * Math.PI) / 180,
-    metres = points.map((p) => {
-      const lat = p.lat_micro / 1e6,
-        lng = p.lng_micro / 1e6,
-        h =
-          Math.sin(rad(at[0] - lat) / 2) ** 2 +
-          Math.cos(rad(at[0])) *
-            Math.cos(rad(lat)) *
-            Math.sin(rad(at[1] - lng) / 2) ** 2;
-      return 12742000 * Math.asin(Math.sqrt(h));
-    });
-  return Math.ceil(Math.min(...metres));
+  return metresTo(place ?? null, sitePoints(g));
 }
 // ---------- photos ----------
 // A photo is the proof of one record. Linked to it, the next person can open it,

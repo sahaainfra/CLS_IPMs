@@ -9,6 +9,7 @@ export const qaPages = {
   // ERP-103, ERP-104
   "/qa/inspection-requests": true,
   "/qa/inspection-requests/new": true,
+  "/qa/inspection-requests/inspect": true,
   // ERP-105
   "/qa/pour-cards": false,
   // ERP-106

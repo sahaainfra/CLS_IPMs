@@ -85,9 +85,10 @@ export function LinkButton({ children, onClick, ...more }) {
 // The lines that the Quality Engineer ticks, with what was found once it is there.
 const found = { OK: "OK", NOT_OK: "Not OK", NA: "Not applicable" },
   yesNo = { OK: "Yes", NOT_OK: "No" };
-export function Checklist({ lines, title, number, open = true, photos = null, look = null, t }) {
+// bare: inside the card of another section.
+export function Checklist({ lines, title = "", number = "", open = true, photos = null, look = null, bare = false, t }) {
   return (
-    <section className="siteCard">
+    <section className={bare ? "" : "siteCard"}>
       <DeskSection title={t("Checklist")} icon={ListChecks} count={lines.length} initial={open}>
         {title && (
           <p className="siteNote">
