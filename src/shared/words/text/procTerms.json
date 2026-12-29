@@ -144,6 +144,7 @@
   "This clause is on the order already": {"en": "This clause is on the order already", "te": "ఈ షరతు ఆర్డర్‌లో ఇప్పటికే ఉంది", "hi": "यह शर्त ऑर्डर में पहले से है", "state": "new"},
   "This order has its terms already": {"en": "This order has its terms already", "te": "ఈ ఆర్డర్‌కు షరతులు ఇప్పటికే ఉన్నాయి", "hi": "इस ऑर्डर में शर्तें पहले से हैं", "state": "new"},
   "This order has no clauses of the library": {"en": "This order has no clauses of the library", "te": "ఈ ఆర్డర్‌లో లిస్ట్ షరతులు లేవు", "hi": "इस ऑर्डर में लिस्ट की शर्तें नहीं हैं", "state": "new"},
+  "This order": {"en": "This order", "te": "ఈ ఆర్డర్", "hi": "यह ऑर्डर", "state": "new"},
   "This order was made with its own text.": {"en": "This order was made with its own text.", "te": "ఈ ఆర్డర్‌కు దాని సొంత మాటలు ఉన్నాయి.", "hi": "यह ऑर्डर अपने अलग शब्दों के साथ बना था।", "state": "new"},
   "This page is not open": {"en": "This page is not open", "te": "ఈ పేజీ తెరిచి లేదు", "hi": "यह पन्ना खुला नहीं है", "state": "new"},
   "Tick that you accept the terms and conditions of this order": {"en": "Tick that you accept the terms and conditions of this order", "te": "ఈ ఆర్డర్ షరతులు ఒప్పుకుంటున్నట్టు టిక్ చేయండి", "hi": "इस ऑर्डर की शर्तें मानने के लिए टिक करें", "state": "new"},

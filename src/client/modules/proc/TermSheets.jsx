@@ -193,6 +193,11 @@ export function OwnClause({ busy, error, save, close, t }) {
     </Overlay>
   );
 }
+// The blanks by their names, for a reader who does not write clauses.
+export const withLabels = (text, t) =>
+  text.replace(/\{\{(\w+)\}\}/g, (all, k) =>
+    placeholders[k] ? "[" + t(placeholders[k]) + "]" : all,
+  );
 export function AddClause({ order, have, busy, error, save, close, t }) {
   const [category, choose] = useState(""),
     [typed, type] = useState(""),
@@ -258,7 +263,7 @@ export function AddClause({ order, have, busy, error, save, close, t }) {
                   <small>
                     {r.code} · {t(r.categoryTitle)}
                   </small>
-                  <p>{r.text}</p>
+                  <p>{withLabels(r.text, t)}</p>
                 </div>
                 <button
                   type="button"

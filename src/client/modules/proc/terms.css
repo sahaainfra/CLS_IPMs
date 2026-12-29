@@ -614,6 +614,15 @@
     font-size: var(--detail-size);
   }
 }
+@media (max-width: 375px) {
+  /* Telugu words of two buttons beside each other stay on one line. */
+  .frame.frame .termsActs > button {
+    padding-inline: 6px;
+  }
+  .termsActs > button > svg {
+    display: none;
+  }
+}
 @media (min-width: 700px) {
   .termsAsked > div {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto;

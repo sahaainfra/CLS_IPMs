@@ -398,6 +398,11 @@ test("an own or an edited clause adds the step of the matrix, and the standard t
     const edited = t.deviations.find((d) => d.code === "Q-06");
     assert.match(edited.standard, /within 7 days/);
     assert.match(edited.text, /within 3 days/);
+    // One change is one line of the history.
+    assert.deepEqual(
+      t.history.map((h) => h.words),
+      ["Text changed", "Own clause added"],
+    );
     o = send("anand.k", o.id);
     assert.equal(o.amountPaise, 3400000);
     // A small order goes on to the Project Director, by the matrix alone.

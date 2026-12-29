@@ -31,6 +31,7 @@ import {
   EditText,
   OwnClause,
   SwitchOff,
+  withLabels,
 } from "./TermSheets";
 import "./terms.css";
 export const Word = ({ word, t }) => (
@@ -297,8 +298,8 @@ const Log = ({ rows, language, t }) => (
         )}
         {h.before && (
           <Compare
-            standard={h.before}
-            text={h.after}
+            standard={withLabels(h.before, t)}
+            text={withLabels(h.after, t)}
             labels={["Before", "After"]}
             t={t}
           />
@@ -511,7 +512,7 @@ export function TermsTab({ id, version, language, changed, t }) {
                   icon={FileText}
                   title={(g.no ? g.no + ". " : "") + t(g.title)}
                   count={g.clauses.filter((c) => c.included).length}
-                  summary={t(words[0] ?? "Standard")}
+                  summary={words[0] || !phone ? t(words[0] ?? "Standard") : null}
                   initial={!phone || words.length > 0}
                 >
                   <ul className="termsList">

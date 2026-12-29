@@ -678,7 +678,7 @@ const actions = {
         422,
         "Write the title of the clause",
       );
-      return s.save(table, { text, title, reason }, row);
+      return s.save(table, { text, printed: text, title, reason }, row);
     }
     // The value stays on the head of the order, so the text keeps its blank.
     const lost = blanksOf(clause.text).find(
@@ -690,19 +690,22 @@ const actions = {
       lost &&
         "Keep {{" + lost + "}} in the text: the order holds " + placeholders[lost],
     );
-    const edited = text === clause.text.trim() ? 0 : 1;
+    const edited = text === clause.text.trim() ? 0 : 1,
+      next = edited ? text : clause.text;
     s.save(
       table,
-      { text: edited ? text : clause.text, edited, reason: edited ? reason : null },
+      { text: next, printed: next, edited, reason: edited ? reason : null },
       row,
     );
   },
   restore({ row, s }) {
     check(row.edited, 409, "This clause has its standard text");
+    const { text } = s.find("proc_tc_clauses", row.clause_id);
     s.save(
       table,
       {
-        text: s.find("proc_tc_clauses", row.clause_id).text,
+        text,
+        printed: text,
         edited: 0,
         reason: null,
       },
@@ -775,7 +778,7 @@ function termsHistory(g, order) {
       was = a.before_json && JSON.parse(a.before_json),
       say = (words, more = {}) =>
         out.push({
-          at: a.created_at,
+          at: now.updated_at,
           by: who(a.created_by),
           amendmentNo: now.amendment_no,
           clause: now.title,

@@ -229,7 +229,7 @@ everySize(
         .getByLabel("Clause")
         .selectOption({ label: "Q-06 · Rejection and replacement" });
       await button("Change", dialog).click();
-      const words = dialog.getByLabel("Text", { exact: true });
+      const words = dialog.locator("textarea[name=text]");
       await words.fill((await words.inputValue()).replace("7 days", "5 days"));
       await review("version-clause", false);
       await button("Keep", dialog).click();
