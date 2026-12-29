@@ -6,6 +6,7 @@
 }
 .hseStack {
   display: grid;
+  grid-auto-rows: max-content;
   align-content: start;
   gap: var(--section-gap);
 }
@@ -101,7 +102,6 @@
 .hseAnswer {
   --tone: var(--brand-desk-action);
   padding: 0 0 8px;
-  overflow: hidden;
   border: 2px solid var(--tone);
 }
 .hseAnswer[data-result="ALLOWED"] {
@@ -117,6 +117,7 @@
   margin: 0;
   padding: 10px 12px;
   color: var(--tone);
+  border-radius: calc(var(--card-corner) - 2px) calc(var(--card-corner) - 2px) 0 0;
   background: color-mix(in srgb, var(--tone) 10%, var(--surface));
   font-size: 20px;
   font-weight: 750;

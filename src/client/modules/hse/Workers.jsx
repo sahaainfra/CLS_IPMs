@@ -281,7 +281,7 @@ function Worker({ actor, d, refresh, t }) {
               [t("Name"), d.name],
               [t("Trade"), t(d.trade)],
               [t("Subcontractor"), d.party ?? t("Our own worker")],
-              [t("State"), t(workerStates[d.state])],
+              [t("Status"), t(workerStates[d.state])],
               [t("Reason"), d.state === "REMOVED" ? d.removedReason : null],
               [t("Induction to"), d.inductedTo ? fullDate(d.inductedTo) : t("No safety induction")],
               [

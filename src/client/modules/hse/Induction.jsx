@@ -236,9 +236,9 @@ function Session({ actor, d, data, refresh, back, t }) {
         </p>
       )}
       <section className="siteCard" data-detail={d.id}>
-        <DeskSection title={momentWords(d.at, data.day) + " · " + d.place} icon={Users} count={d.workers.length}>
+        <DeskSection title={t("Workers to induct")} icon={Users} count={d.workers.length}>
           <p className="siteNote">
-            {t("Held by")} {d.trainer}
+            {momentWords(d.at, data.day)} · {d.place} · {t("Held by")} {d.trainer}
             {d.state === "CANCELLED" && " · " + t("Cancelled")}
             {!d.started && " · " + t("The questions open when it starts")}
           </p>
