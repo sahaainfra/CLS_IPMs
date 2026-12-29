@@ -171,7 +171,7 @@ function approved(g, b) {
         linesTable,
         {
           claim_paise: claim,
-          received_paise: ok && line ? receivedValue(s, line, ok) : 0,
+          received_paise: ok && line ? receivedValue(s, line, ok, l) : 0,
         },
         l,
       );
@@ -295,6 +295,8 @@ const resolver = (deps, type) => ({
       (can(a, apView, { projectId }) || can(a, apAnswer, { projectId }))
     );
   },
+  // The store answers a question about a quantity without the money.
+  hidesAmount: (a, d) => !can(a, apView, { projectId: d.project_id }),
   submitContext(a, projectId, id) {
     const s = store(deps, a),
       b = s.find(table, id),

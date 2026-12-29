@@ -199,7 +199,11 @@ function BillRows({ rows, lang, t, open }) {
     <ul className="accRows payRows">
       {rows.map((r) => (
         <li key={r.id} data-bill={r.invoiceNo}>
-          <button type="button" className="accPick" onClick={() => open(r.id)}>
+          <button
+            type="button"
+            className="workRow accPick"
+            onClick={() => open(r.id)}
+          >
             <span>
               <b>{r.supplier}</b>
               <small>

@@ -6,9 +6,12 @@ import { db, deps as base, actor, login } from "./helpers/catchup.js";
 import { withPlant } from "../src/server/modules/plant/index.js";
 import {
   machineServiceCost,
+  createBill as createServiceBill,
   scheduledServices,
 } from "../src/server/modules/plant/serviceBills.js";
 import { files } from "../src/server/modules/core/files/service.js";
+import { createBill } from "../src/server/modules/fin/ap.js";
+import { withFinance } from "../src/server/modules/fin/index.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { store } from "../src/server/modules/updates/store.js";
 import { billFlag, billType, invoiceKey } from "../src/shared/serviceBills.js";
@@ -164,6 +167,35 @@ test("the lines and the printed figures must add up", async () => {
       roundingPaise: 30,
       totalPaise: 177030,
     }),
+  );
+});
+test("an invoice that Accounts entered is not entered again here", async () => {
+  const supplier = db
+      .prepare(
+        "SELECT code,name FROM mdm_catalog WHERE page='partners' AND state='APPROVED' AND code='SVT' AND deleted_at IS NULL",
+      )
+      .get(),
+    paper = { invoiceNo: "SVT/900", firmName: supplier.name };
+  createBill(
+    withFinance(deps),
+    actor("naveen.k"),
+    {
+      projectId,
+      kind: "DIRECT",
+      supplier: supplier.code,
+      invoiceNo: paper.invoiceNo,
+      invoiceDate: "2026-12-11",
+      expenseHead: "SITE",
+      lines: [{ costCode: "SOH-EST", wbsCode: "LVR-A.01", amountPaise: 150000 }],
+      totalPaise: 150000,
+    },
+    randomUUID(),
+  );
+  const again = bill([line("EQ-05", null)], paper);
+  await create(again, 409);
+  assert.throws(
+    () => createServiceBill(deps, actor("ganesh.p"), again),
+    /already entered: APB/,
   );
 });
 test("a cost without a machine is refused", async () => {

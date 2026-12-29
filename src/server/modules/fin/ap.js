@@ -219,7 +219,10 @@ export function hideMoney(value) {
   if (!value || typeof value !== "object") return value;
   return Object.fromEntries(
     Object.entries(value)
-      .filter(([k]) => !/paise$/i.test(k))
+      // The difference of a rate is money too.
+      .filter(
+        ([k]) => !/paise$/i.test(k) && !(k === "by" && value.key === "RATE"),
+      )
       .map(([k, v]) => [k, hideMoney(v)]),
   );
 }
@@ -1107,23 +1110,34 @@ export function listBills(deps, a, q = {}) {
   };
 }
 // ---------- received, not billed ----------
-/** What of the value of a received line approved bills have taken. */
-export const tookOf = (s, lineId) =>
+/** What of the value of a received line approved bills have taken, with the
+ * lines above `now` on the bill that is approved in this step. */
+export const tookOf = (s, lineId, now = null) =>
   s.one(
-    "SELECT coalesce(sum(l.received_paise),0) paise,coalesce(sum(l.quantity_milli),0) milli FROM fin_ap_bill_lines l JOIN fin_ap_bills b ON b.id=l.bill_id WHERE l.company_id=? AND l.grn_line_id=? AND b.state='APPROVED' AND l.deleted_at IS NULL AND b.deleted_at IS NULL",
+    "SELECT coalesce(sum(l.received_paise),0) paise,coalesce(sum(l.quantity_milli),0) milli FROM fin_ap_bill_lines l JOIN fin_ap_bills b ON b.id=l.bill_id WHERE l.company_id=? AND l.grn_line_id=? AND (b.state='APPROVED' OR (b.id=? AND l.position<?)) AND l.deleted_at IS NULL AND b.deleted_at IS NULL",
     s.c,
     lineId,
+    now?.bill_id ?? "",
+    now?.position ?? 0,
   );
 /** The part of the value of a receipt for a quantity. The last bill takes what
  * is left, so that nothing stays behind for a rounding. */
-export function receivedValue(s, line, milli) {
+export function receivedValue(s, line, milli, billLine = null) {
   const { parts, pending } = receivedParts(s, line),
-    took = tookOf(s, line.id),
+    took = tookOf(s, line.id, billLine),
     all = adds(parts, "milli") + pending,
     now = Math.min(all, took.milli + milli);
   return now >= all
     ? line.value_paise - took.paise
     : share(line.value_paise, now, all) - took.paise;
+}
+// In the unit of the store. A bill counts in the unit of the order.
+function openOf(s, r) {
+  const kept = r.accepted_milli - r.returned_milli;
+  if (!r.took_milli) return kept;
+  const { parts, pending } = receivedParts(s, r),
+    all = adds(parts, "milli") + pending;
+  return r.took_milli >= all ? 0 : kept - share(kept, r.took_milli, all);
 }
 export function grniRows(s, codes, day) {
   return s
@@ -1152,7 +1166,7 @@ export function grniRows(s, codes, day) {
         item: r.item,
         unit: r.unit,
         receivedOn: r.received_on,
-        openMilli: Math.max(0, r.accepted_milli - r.returned_milli - r.took_milli),
+        openMilli: openOf(s, r),
         openPaise: r.value_paise - r.took,
         waitingBills: r.waiting,
         days,

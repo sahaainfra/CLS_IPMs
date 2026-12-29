@@ -120,9 +120,11 @@ everySize(
     await expect(root.locator(".proofThumb img")).toBeVisible();
     await review("bill-held");
     // The server refuses it too.
-    const page1 = await read("bills/" + rig.id),
+    const flow = await page.request.get(
+        "/api/v1/workflow/protocol?docType=FIN_AP_BILL&docId=" + rig.id,
+      ),
       refused = await page.request.post(
-        "/api/v1/workflow/tasks/" + page1.approval.taskId + "/act",
+        "/api/v1/workflow/tasks/" + (await flow.json()).data.taskId + "/act",
         {
           headers: { "Idempotency-Key": crypto.randomUUID() },
           data: { action: "approve", comment: "" },

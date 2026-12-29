@@ -411,6 +411,103 @@ test("the same receipt on a second bill is Already billed, and the first bill st
     assert.deepEqual(words(see(second.id)), [["MATCHED"]]);
   }));
 
+test("two lines of one bill never take the same receipt twice", () =>
+  inside(() => {
+    openBooks();
+    run();
+    const m = material(),
+      body = goods(m, { quantityMilli: 325000 }),
+      two = (list) => ({
+        ...body,
+        invoiceNo: "T/" + ++n,
+        lines: list.map((quantityMilli) => ({ ...body.lines[0], quantityMilli })),
+        totalPaise: Math.round(
+          list.reduce((sum, q) => sum + (q * m.line.rate_paise) / 1000, 0) * 1.18,
+        ),
+      }),
+      twice = send(two([650000, 650000]));
+    assert.deepEqual(words(twice), [["MATCHED"], ["BILLED"]]);
+    refuses(() => act(lakshmi, twice), 409, /Already billed/);
+    act(lakshmi, twice, "reject");
+    // Two halves are right, and clear the value of the receipt once.
+    const b = send(two([325000, 325000]));
+    assert.deepEqual(words(b), [["MATCHED"], ["MATCHED"]]);
+    approve(b);
+    assert.deepEqual(
+      all(
+        "SELECT received_paise v FROM fin_ap_bill_lines WHERE bill_id=? ORDER BY position",
+        b.id,
+      ).map((r) => r.v),
+      [178750000, 178750000],
+    );
+    run();
+    assert.equal(journalOf(b.id).state, "PICKED");
+  }));
+
+test("a receipt in another unit than its order is billed in the unit of the order", () =>
+  inside(() => {
+    // 50 bags of cement are one t for the supplier.
+    const m = material({ ordered: 10000, accepted: 200000, more: {
+        unit: "bag",
+        order_unit: "t",
+        order_factor_micro: 20000,
+        order_accepted_milli: 10000,
+        value_paise: 5500000,
+      } }),
+      b = send(goods(m, { quantityMilli: 10000 }));
+    assert.deepEqual(words(b), [["MATCHED"]]);
+    assert.equal(b.lines[0].match.receivedMilli, 10000);
+    assert.deepEqual(words(send(goods(m, { quantityMilli: 10000 }))), [["BILLED"]]);
+    const half = material({ ordered: 10000, accepted: 200000, more: {
+        unit: "bag",
+        order_unit: "t",
+        order_factor_micro: 20000,
+        order_accepted_milli: 10000,
+        value_paise: 5500000,
+      } });
+    approve(send(goods(half, { quantityMilli: 5000 })));
+    const open = grni(deps, actor(naveen), { projectId: lake }).rows.find(
+      (r) => r.id === half.got.id,
+    );
+    assert.equal(open.openMilli, 100000);
+    assert.equal(open.openPaise, 2750000);
+  }));
+
+test("an order of another supplier never carries the bill", () =>
+  inside(() => {
+    const m = material(),
+      b = send(goods(m));
+    db.prepare("UPDATE proc_orders SET vendor_id=? WHERE id=?").run(
+      vendorId("SKA"),
+      m.o.id,
+    );
+    assert.deepEqual(words(see(b.id)), [["NOT_ON_ORDER"]]);
+    refuses(() => act(lakshmi, b), 409, /Held: Not on the order/);
+  }));
+
+test("who only answers a question sees the quantity and no money", () =>
+  inside(() => {
+    const m = material({ accepted: 640000 }),
+      b = send(goods(m, { quantityMilli: 650000, ratePaise: 555000 }));
+    askBill(deps, actor(lakshmi), b.id, {}, key());
+    const asked = row(
+        "SELECT u.login FROM wf_queries q JOIN iam_users u ON u.id=q.recipient ORDER BY q.rowid DESC LIMIT 1",
+      ).login,
+      page = JSON.stringify(see(b.id, asked)),
+      items = workflow(deps).homeItems(actor(asked), "waiting", lake),
+      own = items.find((r) => r.docId === b.id);
+    assert.doesNotMatch(page, /paise/i);
+    assert.doesNotMatch(page, /"by":5000\b/);
+    if (own) assert.equal(own.amount, undefined);
+    // An open question does not open the bill either.
+    refuses(() => act(lakshmi, b), 409, /Held: /);
+    assert.ok(
+      workflow(deps)
+        .homeItems(actor(lakshmi), "waiting", lake)
+        .find((r) => r.docId === b.id).amount,
+    );
+  }));
+
 test("a rate difference holds the bill until Procurement answers and a debit note takes it back", () =>
   inside(() => {
     openBooks();
@@ -756,6 +853,34 @@ test("the crane of the prompt: 220 hours billed, 212 logged, Hours differ by 8, 
       /Accounts has the bill of the owner/,
     );
     assert.deepEqual(words(send(crane(x, 212000))), [["BILLED"]]);
+  }));
+
+test("bringing the machine is billed beside the month, and only once", () =>
+  inside(() => {
+    const x = hired("HOUR", days212);
+    db.prepare("UPDATE plant_rent_rules SET mobilisation_paise=? WHERE id=?").run(
+      4000000,
+      x.ag.id,
+    );
+    const both = crane(x, 212000),
+      trip = { ...both.lines[0], quantityMilli: 1000, ratePaise: 4000000 };
+    both.lines.push(trip);
+    both.totalPaise = Math.round((59360000 + 4000000) * 1.18);
+    const b = send(both);
+    assert.deepEqual(words(b), [["MATCHED"], ["MATCHED"]]);
+    const again = send({
+      ...both,
+      invoiceNo: "KEH/" + ++n,
+      lines: [trip],
+      totalPaise: Math.round(4000000 * 1.18),
+    });
+    assert.deepEqual(words(again), [["BILLED"]]);
+    // The same month on a second line of one bill is billed twice.
+    const y = hired("HOUR", days212),
+      two = crane(y, 212000);
+    two.lines.push({ ...two.lines[0] });
+    two.totalPaise = Math.round(2 * 59360000 * 1.18);
+    assert.deepEqual(words(send(two)), [["MATCHED"], ["BILLED"]]);
   }));
 
 test("idle hours are paid only by the terms, and the least hours count", () =>

@@ -36,7 +36,8 @@ export function receivedParts(s, l) {
       parts: x
         ? [
             {
-              milli: refused ? 0 : l.accepted_milli,
+              // In the unit of the order, when the store counts in another one.
+              milli: refused ? 0 : (l.order_accepted_milli ?? l.accepted_milli),
               ratePaise: rateOfOrder(x),
               order: x,
               unit: x.unit,
@@ -78,34 +79,38 @@ export function receivedParts(s, l) {
         ],
   };
 }
-// Bills that came before this one hold their quantity first.
-const billedBefore = (s, bill, column, id) =>
-  s.one(
-    `SELECT coalesce(sum(l.quantity_milli),0) n,group_concat(DISTINCT b.invoice_no) bills FROM fin_ap_bill_lines l JOIN fin_ap_bills b ON b.id=l.bill_id
+// Bills that came before this one hold their quantity first, and so do the
+// lines above this one on the same bill.
+const linesBefore = (s, bill, line, column, id) =>
+  s.all(
+    `SELECT l.quantity_milli,l.taxable_paise,l.order_line_id,l.month,l.machine_id,b.invoice_no FROM fin_ap_bill_lines l JOIN fin_ap_bills b ON b.id=l.bill_id
      WHERE l.company_id=?1 AND l.${column}=?2 AND l.deleted_at IS NULL AND ${live}
-     AND (?3 IS NULL OR (b.id<>?3 AND (b.state='APPROVED' OR b.created_at<?4 OR (b.created_at=?4 AND b.number<?5))))`,
+     AND (?3 IS NULL OR (b.id=?3 AND l.position<?6) OR (b.id<>?3 AND (b.state='APPROVED' OR b.created_at<?4 OR (b.created_at=?4 AND b.number<?5))))
+     ORDER BY b.created_at,b.number,l.position`,
     s.c,
     id,
     bill?.id ?? null,
     bill?.created_at ?? null,
     bill?.number ?? null,
+    line?.position ?? 0,
   );
-export const billedOf = (s, column, id) => billedBefore(s, null, column, id).n;
-// Takes a quantity from the parts, after what other bills took.
-function take(parts, before, wanted) {
-  let skip = before,
-    left = wanted;
+const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
+const billsOf = (rows) => [...new Set(rows.map((r) => r.invoice_no))].join(",");
+export const billedOf = (s, column, id) =>
+  sum(linesBefore(s, null, null, column, id), "quantity_milli");
+// Takes a quantity from what is free, of one order or of all.
+function take(free, wanted, orderLineId) {
+  let left = wanted;
   const taken = [];
-  for (const p of parts) {
-    const free = Math.max(0, p.milli - skip);
-    skip = Math.max(0, skip - p.milli);
-    const milli = Math.min(free, left);
+  for (const p of free) {
+    if (orderLineId && p.order?.id !== orderLineId) continue;
+    const milli = Math.min(p.milli, left);
     if (milli > 0) taken.push({ ...p, milli });
+    p.milli -= milli;
     left -= milli;
   }
   return { taken, short: left };
 }
-const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
 const word = (key, more = {}) => ({ key, ...more });
 function matchGoods(s, bill, l, tolerance) {
   const line = l.grn_line_id && s.find("inv_grn_lines", l.grn_line_id),
@@ -122,20 +127,28 @@ function matchGoods(s, bill, l, tolerance) {
   if (!line)
     return { ...base, words: [word(asked ? "NO_GRN" : "NOT_ON_ORDER")] };
   const { grn, parts: all, pending } = receivedParts(s, line),
-    parts = asked ? all.filter((p) => p.order?.id === asked.id) : all,
+    mine = (p) => !asked || p.order?.id === asked.id,
+    parts = all.filter(mine),
     available = sum(parts, "milli"),
-    before = billedBefore(s, bill, "grn_line_id", line.id),
-    left = Math.max(0, available - before.n),
+    before = linesBefore(s, bill, l, "grn_line_id", line.id),
+    free = all.map((p) => ({ ...p }));
+  for (const r of before) take(free, r.quantity_milli, r.order_line_id);
+  const left = sum(free.filter(mine), "milli"),
     allowed = Math.round((available * tolerance.quantityBp) / 10000),
-    { taken, short } = take(parts, before.n, l.quantity_milli),
+    { taken, short } = take(free, l.quantity_milli, asked?.id),
     first = taken[0] ?? parts[0],
     order = asked ?? first?.order ?? null,
     words = [];
   if (grn.state !== "POSTED") words.push(word("NO_GRN"));
   else if (l.quantity_milli > left + allowed && pending > 0)
     words.push(word("PO_NOT_READY", { by: pending }));
-  else if (!parts.length) words.push(word("NOT_ON_ORDER"));
-  else if (!left) words.push(word("BILLED", { bills: before.bills }));
+  // The order of a receipt can come later, and be with another supplier.
+  else if (
+    !parts.length ||
+    taken.some((p) => p.order && p.order.vendor_code !== bill.partner_code)
+  )
+    words.push(word("NOT_ON_ORDER"));
+  else if (!left) words.push(word("BILLED", { bills: billsOf(before) }));
   else if (l.quantity_milli > left + allowed)
     words.push(word("QUANTITY", { by: l.quantity_milli - left }));
   if (taken.length) {
@@ -171,9 +184,9 @@ function matchGoods(s, bill, l, tolerance) {
     closed: !!first?.closed,
     grnNo: grn.reference,
     grnId: grn.id,
-    receivedMilli: line.accepted_milli,
+    receivedMilli: line.order_accepted_milli ?? line.accepted_milli,
     billableMilli: left,
-    billedMilli: before.n,
+    billedMilli: available - left,
     pendingMilli: pending,
     okPaise,
     taken,
@@ -273,17 +286,6 @@ function matchHire(s, bill, l, tolerance, shared) {
             a.day.startsWith(l.month) &&
             ["SUBMITTED", "APPROVED"].includes(a.state),
         ),
-    other = s.one(
-      `SELECT b.invoice_no FROM fin_ap_bill_lines l JOIN fin_ap_bills b ON b.id=l.bill_id WHERE l.company_id=?1 AND l.month=?2 AND l.machine_id=?3
-       AND coalesce(l.agreement_id,l.order_line_id)=?4 AND b.id<>?5 AND l.deleted_at IS NULL AND ${live} AND (b.state='APPROVED' OR b.created_at<?6 OR (b.created_at=?6 AND b.number<?7))`,
-      s.c,
-      l.month,
-      l.machine_id,
-      l.agreement_id ?? l.order_line_id,
-      bill.id,
-      bill.created_at,
-      bill.number,
-    ),
     logged = q.unitsMilli + q.extraMilli,
     // A month is counted by its working days.
     dueMilli =
@@ -297,14 +299,27 @@ function matchHire(s, bill, l, tolerance, shared) {
       : [
           JSON.parse(order.hire_terms ?? "{}").mobilisationPaise,
           JSON.parse(order.hire_terms ?? "{}").demobilisationPaise,
-        ];
-  if (
-    l.quantity_milli === 1000 &&
-    agreed.includes(l.taxable_paise) &&
-    !twice &&
-    !other
-  )
-    return { ...base, okPaise: l.taxable_paise, extra: true, words };
+        ],
+    trip = (r) => r.quantity_milli === 1000 && agreed.includes(r.taxable_paise),
+    before = linesBefore(
+      s,
+      bill,
+      l,
+      l.agreement_id ? "agreement_id" : "order_line_id",
+      l.agreement_id ?? l.order_line_id,
+    ).filter((r) => r.machine_id === l.machine_id),
+    // The month enters once, and each agreed trip of the machine once.
+    other = trip(l)
+      ? null
+      : before.find((r) => r.month === l.month && !trip(r));
+  if (trip(l) && !twice) {
+    const gone = before.filter(
+      (r) => trip(r) && r.taxable_paise === l.taxable_paise,
+    );
+    if (gone.length < agreed.filter((n) => n === l.taxable_paise).length)
+      return { ...base, okPaise: l.taxable_paise, extra: true, words };
+    return { ...base, words: [word("BILLED", { bills: billsOf(gone) })] };
+  }
   if (twice || other)
     words.push(word("BILLED", { bills: twice?.number ?? other.invoice_no }));
   else if (over > allowed) words.push(word(units[basis] ?? "QUANTITY", { by: over }));
@@ -343,11 +358,11 @@ function matchService(s, bill, l, tolerance) {
       taken: [],
       words: [word("NOT_ON_ORDER")],
     };
-  const before = billedBefore(s, bill, "order_line_id", order.id),
-    left = Math.max(0, order.quantity_milli - before.n),
+  const before = linesBefore(s, bill, l, "order_line_id", order.id),
+    left = Math.max(0, order.quantity_milli - sum(before, "quantity_milli")),
     words = [],
     done = l.done_milli;
-  if (!left) words.push(word("BILLED", { bills: before.bills }));
+  if (!left) words.push(word("BILLED", { bills: billsOf(before) }));
   else if (l.quantity_milli > left)
     words.push(word("QUANTITY", { by: l.quantity_milli - left }));
   if (done == null) words.push(word("SERVICE_OPEN"));
