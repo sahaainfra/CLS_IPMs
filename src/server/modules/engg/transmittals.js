@@ -10,8 +10,10 @@ import {
   transmittalType as type,
   transmittalView,
 } from "../../../shared/engg.js";
+import { can } from "../../platform/authz/index.js";
+import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
-import { atomic } from "../updates/store.js";
+import { atomic, store } from "../updates/store.js";
 import { sendCopies } from "./copies.js";
 import { paperResolver, sendForApproval } from "./papers.js";
 import {
@@ -19,6 +21,7 @@ import {
   enggScope,
   isReleased,
   listOf,
+  maySee,
   nextNumber,
   partnerOf,
   recordScope,
@@ -27,7 +30,9 @@ import {
 } from "./service.js";
 import { submittalOf } from "./submittals.js";
 export const transmittals = "engg_transmittals";
-const items = "engg_transmittal_items";
+const items = "engg_transmittal_items",
+  answers = "engg_transmittal_responses",
+  answerKind = "ANSWER";
 export const itemsOf = (g, id) =>
   g.s.all(
     "SELECT * FROM engg_transmittal_items WHERE company_id=? AND transmittal_id=? AND deleted_at IS NULL ORDER BY position",
@@ -193,33 +198,62 @@ export function recordResponse(deps, r) {
   const on = dayOf(b.on, "Check the date", { needed: true, latest: g.day }),
     note = textOf(b.note, "The note is too long", { most: 1000 });
   check(passes(b.code) || note, 422, "Give the comments");
+  // It counts for the approval for construction when the client or the
+  // consultant answers a letter for approval. The answer of the proof
+  // consultant does not: that one is a drawing with the stamp.
+  const proof = submittalOf(g, item.revision_id)?.proof_id,
+    vetted = !!proof && proof === t.partner_id,
+    file = valid(b.fileId) ? g.s.find("core_files", b.fileId) : null;
+  check(!b.fileId || file, 422, "Choose the file again");
+  check(!vetted || !passes(b.code) || file, 422, "Add the stamped drawing");
   return atomic(deps.db, () => {
     g.s.save(items, { response_code: b.code, response_on: on, response_note: note }, item);
-    g.s.save("engg_transmittal_responses", {
+    const answer = g.s.save(answers, {
       project_id: g.projectId,
       item_id: item.id,
       code: b.code,
       responded_on: on,
       responded_by: textOf(b.by, "Check the name"),
       note,
-      file_id: valid(b.fileId) ? b.fileId : null,
+      file_id: file?.id ?? null,
     });
+    // Only the person who sent the file up can hang it on a record.
+    if (file)
+      files(deps).attach(
+        r.actor,
+        { entityType: answers, entityId: answer, fileId: file.id, kind: answerKind, caption: t.reference },
+        "engg-answer-" + answer,
+      );
     if (t.state === "SENT" && all.every((x) => x.id === item.id || x.response_code))
       g.s.save(transmittals, { state: "ANSWERED" }, g.s.find(transmittals, t.id));
-    // It counts for the approval for construction when the client or the
-    // consultant answers a letter for approval. The answer of the proof
-    // consultant does not, and one that comes after the approval changes nothing.
-    const revision = g.s.find(revisions, item.revision_id),
-      proof = submittalOf(g, item.revision_id)?.proof_id;
+    // An answer that comes after the approval changes nothing.
+    const revision = g.s.find(revisions, item.revision_id);
     if (
       t.purpose === "APPROVAL" &&
       ["CLIENT", "CONSULTANT"].includes(t.party_kind) &&
       revision.state === "DRAFT" &&
-      (!proof || proof !== t.partner_id)
+      !vetted
     )
       setClientResponse(g, revision, { code: b.code, on, note });
     return item.id;
   });
 }
+// The file of an answer follows the drawing it is about.
+export const answerFiles = (deps) => (actor, id) => {
+  const s = store(deps, actor),
+    answer = s.find(answers, id);
+  check(answer, 404, "Record not found");
+  const { project_id: projectId } = answer,
+    revision = s.find(revisions, s.find(items, answer.item_id).revision_id);
+  return {
+    projectId,
+    canView:
+      can(actor, transmittalView, { projectId }) &&
+      maySee({ deps, actor, s, projectId }, revision),
+    canAttach: can(actor, transmittalRespond, { projectId }),
+    canRemove: false,
+    attachmentKinds: [answerKind],
+  };
+};
 // ERP-085 adds the lists, the pages and the record thread here.
 export const routes = [];

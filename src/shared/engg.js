@@ -97,8 +97,18 @@ export const submittalStages = {
   CLIENT_APPROVED: "Client approved",
   IFC: "Issued for construction",
 };
-// Days that a stage may take. ERP-086 makes them a setting.
-export const stageDays = { OUR_CHECK: 2, PROOF_CHECK: 7, WITH_CLIENT: 14 };
+// The stages that have a number of days. The setting engg.dsp_sla_days holds them.
+export const slaStages = Object.fromEntries(
+  ["OUR_CHECK", "PROOF_CHECK", "WITH_CLIENT"].map((k) => [k, submittalStages[k]]),
+);
+// Who has a submittal while it stands at a stage.
+export const holders = {
+  CLIENT: ["WITH_CLIENT"],
+  PROOF: ["PROOF_CHECK"],
+  DESIGNER: ["FROM_DESIGNER"],
+  OURS: ["OUR_CHECK", "VETTED", "CLIENT_APPROVED"],
+};
+export const submittalsPath = "/engg/design-submittals";
 // The options of the settings page. `standard` is the value before anyone
 // changes it. The projects and the company keep their own in engg_options.
 export const enggOptions = [
@@ -160,5 +170,17 @@ export const enggOptions = [
     unit: "DAYS_BY_PRIORITY",
     standard: { CRITICAL: 2, HIGH: 5, MEDIUM: 7, LOW: 14 },
   },
+  {
+    key: "engg.dsp_sla_days",
+    label: "Days for a design stage",
+    help: "Days that a design submittal may stay at each stage. A new value counts from the next stage that starts.",
+    unit: "DAYS_BY_STAGE",
+    standard: { OUR_CHECK: 2, PROOF_CHECK: 7, WITH_CLIENT: 14 },
+  },
 ];
+// The options that hold one number of days for each of these.
+export const dayParts = {
+  DAYS_BY_PRIORITY: priorities,
+  DAYS_BY_STAGE: slaStages,
+};
 export const optionKey = (name) => "engg." + name;

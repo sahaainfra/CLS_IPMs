@@ -6,12 +6,13 @@ import {
   queryIssueType,
   transmittalType,
 } from "../../../shared/engg.js";
+import { check } from "../eng/validators.js";
 import { issueResolver } from "./issue.js";
 import { queryCloseResolver, queryIssueResolver } from "./queries.js";
 import { revisionFiles } from "./register.js";
 import { importPath, showFile } from "./registerRoutes.js";
 import { enggRoutes } from "./routes.js";
-import { transmittalResolver } from "./transmittals.js";
+import { answerFiles, transmittalResolver } from "./transmittals.js";
 import "./events.js";
 // The papers of Drawings in the approval engine and the files of a revision.
 export function withEngg(deps) {
@@ -20,6 +21,7 @@ export function withEngg(deps) {
     fileResolvers: {
       ...deps.fileResolvers,
       engg_drawing_revisions: revisionFiles(deps),
+      engg_transmittal_responses: answerFiles(deps),
     },
   };
   // The resolvers know each other: a paper that is sent again goes through its
@@ -88,6 +90,7 @@ export const engg = {
         // The check of an Excel file saves nothing either.
         if (path === importPath && req.body?.dryRun === true)
           return res.json({ data: answer(deps, req) });
+        check(req.actor?.userId, 401, "Sign in required");
         const { status, body } = replay(deps, req, () => ({
           status: created,
           body: { data: answer(deps, req, req.get("Idempotency-Key")) },

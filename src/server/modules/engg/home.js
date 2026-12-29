@@ -3,7 +3,7 @@
 import { offset } from "../updates/store.js";
 import { copies } from "./copies.js";
 import { optionOf } from "./options.js";
-import { inUseSql } from "./service.js";
+import { inUseSql, toProofSql } from "./service.js";
 import { withWhom } from "./submittals.js";
 import { refusedIn } from "./uses.js";
 const count = (g, sql, ...args) =>
@@ -38,7 +38,7 @@ export const withClient = (g) =>
   g.s.all(
     `SELECT d.drawing_no AS drawingNo,d.title,r.revision,r.id AS revisionId,t.id AS transmittalId,t.reference,t.party_name AS party,t.sent_on AS sentOn,t.due_on AS dueOn
      FROM engg_transmittal_items i JOIN engg_transmittals t ON t.id=i.transmittal_id JOIN engg_drawing_revisions r ON r.id=i.revision_id JOIN engg_drawings d ON d.id=r.drawing_id
-     WHERE t.company_id=? AND t.project_id=? AND t.direction='OUT' AND t.purpose='APPROVAL' AND t.state='SENT' AND i.response_code IS NULL AND r.superseded_at IS NULL
+     WHERE t.company_id=? AND t.project_id=? AND t.direction='OUT' AND t.purpose='APPROVAL' AND t.state='SENT' AND i.response_code IS NULL AND r.superseded_at IS NULL AND NOT ${toProofSql}
       AND t.deleted_at IS NULL AND i.deleted_at IS NULL AND r.deleted_at IS NULL ORDER BY t.sent_on`,
     g.s.c,
     g.projectId,

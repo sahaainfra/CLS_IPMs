@@ -167,14 +167,27 @@ test("transmittals, copies, queries and the refused use of the demo", () => {
   assert.deepEqual(
     all("SELECT reference,direction,purpose,party_name,state FROM engg_transmittals ORDER BY 1"),
     [
+      // The letters of the design submittals before and after the others.
+      ["TRN-0021", "IN", "APPROVAL", "Deccan Bridge Designs", "RECEIVED"],
+      ["TRN-0022", "OUT", "APPROVAL", "Godavari Proof Consultants", "ANSWERED"],
+      ["TRN-0023", "IN", "APPROVAL", "Deccan Bridge Designs", "RECEIVED"],
+      ["TRN-0024", "OUT", "APPROVAL", "Authority's Engineer", "ANSWERED"],
+      ["TRN-0025", "OUT", "APPROVAL", "Godavari Proof Consultants", "ANSWERED"],
+      ["TRN-0026", "IN", "APPROVAL", "Deccan Bridge Designs", "RECEIVED"],
+      ["TRN-0027", "OUT", "APPROVAL", "Godavari Proof Consultants", "ANSWERED"],
+      ["TRN-0028", "OUT", "APPROVAL", "Authority's Engineer", "ANSWERED"],
       ["TRN-0029", "OUT", "APPROVAL", "Lakeview Housing LLP", "SENT"],
       ["TRN-0031", "OUT", "CONSTRUCTION", "Lakeview site and Bhavani Constructions", "SENT"],
       ["TRN-0032", "IN", "APPROVAL", "Deccan Bridge Designs", "RECEIVED"],
       ["TRN-0033", "OUT", "APPROVAL", "Authority's Engineer", "SENT"],
+      ["TRN-0034", "IN", "APPROVAL", "Deccan Bridge Designs", "RECEIVED"],
+      ["TRN-0035", "OUT", "APPROVAL", "Godavari Proof Consultants", "ANSWERED"],
+      ["TRN-0036", "IN", "APPROVAL", "Deccan Bridge Designs", "RECEIVED"],
+      ["TRN-0037", "OUT", "APPROVAL", "Godavari Proof Consultants", "SENT"],
     ],
   );
   assert.deepEqual(
-    all("SELECT code,responded_on,note FROM engg_transmittal_responses"),
+    all("SELECT a.code,a.responded_on,a.note FROM engg_transmittal_responses a JOIN engg_transmittal_items i ON i.id=a.item_id JOIN engg_transmittals t ON t.id=i.transmittal_id WHERE t.reference='TRN-0032'"),
     [["B", "2026-12-09", "Add 2 bars at the starter lap"]],
   );
   assert.deepEqual(
@@ -242,6 +255,11 @@ test("the settings show every option with the value of the company and of each p
         "engg.tq_sla_days",
         { CRITICAL: 2, HIGH: 5, MEDIUM: 7, LOW: 14 },
         { CRITICAL: 2, HIGH: 5, MEDIUM: 7, LOW: 14 },
+      ],
+      [
+        "engg.dsp_sla_days",
+        { OUR_CHECK: 2, PROOF_CHECK: 7, WITH_CLIENT: 14 },
+        { OUR_CHECK: 2, PROOF_CHECK: 7, WITH_CLIENT: 14 },
       ],
     ],
   );
@@ -569,6 +587,7 @@ test("the menu opens only the pages that are there, and never says RFI", async (
       "Current drawings for my site",
       "Transmittals and copies",
       "Technical queries (TQ)",
+      "Design submittals (EPC)",
       "Drawing use log",
       "Drawings approvals",
       "Drawings reports",

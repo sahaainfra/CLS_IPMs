@@ -17,7 +17,7 @@ export const enggPages = {
   "/engg/transmittals": false,
   "/engg/rfis": false,
   // ERP-086
-  "/engg/design-submittals": false,
+  "/engg/design-submittals": true,
   // ERP-087
   "/engg/approvals": false,
   // ERP-088

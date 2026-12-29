@@ -207,9 +207,9 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | engg.rfi.create | SE, SUPERVISOR, QCE | Reserved |
 | engg.rfi.answer | DOCCTRL, DESIGN | Reserved |
 | engg.rfi.close | DESIGN | Reserved |
-| engg.dsp.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM | Reserved |
-| engg.dsp.create | DOCCTRL, DESIGN | Reserved |
-| engg.dsp.record | DOCCTRL, DESIGN | Reserved |
+| engg.dsp.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM | Current |
+| engg.dsp.create | DOCCTRL, DESIGN | Current |
+| engg.dsp.record | DOCCTRL, DESIGN | Current |
 | engg.drawing_ref.pick | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR, QS | Reserved |
 | engg.use_log.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, QCE, QCMGR | Reserved |
 | engg.report.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM | Reserved |
@@ -360,6 +360,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /drawings | engg | goes to /engg/drawings; not in the menu | proj.project.view | ff.ui.p0307 |
 | /engg/uses | engg | ERP-084 | engg.use_log.view | ff.engg.p1804 |
 | /engg/file?id=<revision> (not in the menu) | engg | ERP-084 | engg.drawing.view | ff.engg.p1804 |
+| /engg/design-submittals | engg | ERP-086; in the menu only where a project has the option `engg.opt.design_submittals` | engg.dsp.view | ff.engg.p1806 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
 | /safety | hse | 248 | ui.safety.view | ff.ui.p0307 |
@@ -651,3 +652,5 @@ Drawings: use `src/server/modules/engg/`. A revision is in use only when `inUse`
 Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) and `ra_sor_items`. A schedule of the whole company has `company_wide=1` and is made by `src/server/modules/mdm/books.js`; the books of one project keep `schedules.js` and the type `MDM_SOR`. `authority_id` holds the `id` of `ra_sor_authorities`, `discipline` a code of `ra_disciplines`, `book_kind` a code of `bookKinds` in `src/shared/rateSchedules.js`. Read both masters through `mdm/masters.js`. A row without a company is the start list. `releasedProfile(s, code)` in `mdm/ohpProfiles.js` gives the percentages of a costing. No percentage is written in the program.
 
 Tenders are in `src/server/modules/bd/`, one service file for each area: `leads.js`, `tenders.js`, `submissions.js`, `awards.js`, `credentials.js`, `options.js`. Each file exports `tables`, `routes` and `resolvers`, and `index.js` and `routes.js` collect them. `bdOption(s, key)` reads an option of `src/shared/bdOptions.js`. `tenderFilter`, `seesTender` and `openTender` in `access.js` decide who sees a tender. `companyPaper` in `src/server/platform/workflow/companyPapers.js` is the approval of a paper of the whole company, which is filed under the first project. The steps are in `seeds/base/approval-matrix-10.js`, the alerts of the last yes in `seeds/base/approval-alert-catalogue-10.js`. Money goes to Accounts with the events `bd.post.*`. New roles: ESTMGR, TDRMGR, TDREX, MD.
+
+Design submittals: `submittals.js` in `src/server/modules/engg/` records the steps, `submittalPages.js` reads them. A step names its transmittal, and an answer of the proof consultant or the client is the answer on that transmittal, so call `recordStage`, never save a stage. `pipeline` gives the counts, the pending list and the average days for a dashboard. `constraintStages(g)` tells the look-ahead where the submittal of a drawing stands. The days of each stage are the option `engg.dsp_sla_days`.

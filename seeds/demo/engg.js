@@ -4,7 +4,7 @@
 import { workflow } from "../../src/server/platform/workflow/service.js";
 import { ensureSeries } from "../../src/server/modules/core/numbering/index.js";
 import { files } from "../../src/server/modules/core/files/service.js";
-import { atomic, store } from "../../src/server/modules/updates/store.js";
+import { atomic, offset, store } from "../../src/server/modules/updates/store.js";
 import { acknowledgeCopy, sendCopies } from "../../src/server/modules/engg/copies.js";
 import { checkDrawingRefs } from "../../src/server/modules/engg/drawingRefs.js";
 import { addElements } from "../../src/server/modules/engg/elements.js";
@@ -232,7 +232,7 @@ export function seedEnggRows(db, config) {
     };
   return atomic(db, () => {
     for (const [key, next_no] of [
-      ["ENGG_TRN", 29],
+      ["ENGG_TRN", 21],
       ["ENGG_TQ", 14],
       ["ENGG_DSP", 11],
     ])
@@ -298,6 +298,21 @@ export function seedEnggRows(db, config) {
       );
       setFile(deps, control(), id, f.id, key + "-attach");
     }
+    // The same sheet with the stamp of the proof consultant.
+    const stamped = (number, rev, day) =>
+      files(deps).generatedPdf(
+        control(),
+        { projectId: bridge, name: `${number}-Rev-${rev}-stamped.pdf`, purpose: "OTHER" },
+        sheet({
+          project: bridge,
+          number,
+          title: drawing[number].title,
+          revision: rev,
+          status: "Checked by the proof consultant",
+          day: fullDate(day),
+        }),
+        `demo-stamp-${number}-${rev}`,
+      ).id;
     const earlier = (number, rev) => {
       revision[number + " " + rev] = recordEarlier(deps, control(), {
         drawingId: drawing[number].id,
@@ -343,6 +358,78 @@ export function seedEnggRows(db, config) {
     // What a revision shows, from its title: footings F1 to F8, piers P5 to P10.
     const shows = (name, body) =>
       addElements(deps, { actor: control(), params: { id: revision[name] }, body });
+    // ---------- the letters of the design submittals ----------
+    const client = "Authority's Engineer",
+      letter = {};
+    function trn(body, name) {
+      return (letter[name] = createTransmittal(deps, control(), body, "demo-trn-" + name));
+    }
+    const send = (id, name, body) =>
+      sendTransmittal(
+        deps,
+        { actor: control(), params: { id }, body },
+        "demo-trn-" + name + "-send",
+      );
+    const about = (number, rev) => ({
+      projectId: bridge,
+      purpose: "APPROVAL",
+      revisionIds: [revision[number + " " + rev]],
+    });
+    const fromDesigner = (number, rev, on, name) =>
+      trn(
+        {
+          ...about(number, rev),
+          direction: "IN",
+          partyKind: "CONSULTANT",
+          partnerId: partner("DBD"),
+          subject: `${number} Rev ${rev} from the designer`,
+          on,
+        },
+        name,
+      );
+    // The Design Coordinator lets it go on the same day.
+    function goes(id, name, time) {
+      send(id, name);
+      at(time);
+      approve(design(), "ENGG_TRANSMITTAL", id);
+    }
+    function toProof(number, rev, day, name) {
+      at(day + " 14:00");
+      goes(
+        trn(
+          {
+            ...about(number, rev),
+            direction: "OUT",
+            partyKind: "CONSULTANT",
+            partnerId: partner("GPC"),
+            subject: `${number} Rev ${rev} for proof check`,
+            dueOn: offset(day, 7),
+          },
+          name,
+        ),
+        name,
+        day + " 15:00",
+      );
+    }
+    function toClient(number, rev, day, name) {
+      at(day + " 10:00");
+      goes(
+        trn(
+          {
+            ...about(number, rev),
+            direction: "OUT",
+            partyKind: "CLIENT",
+            partyName: client,
+            contact: "Er. K Murthy",
+            subject: `${number} Rev ${rev} for approval`,
+            dueOn: offset(day, 14),
+          },
+          name,
+        ),
+        name,
+        day + " 11:00",
+      );
+    }
     const option = (key, value, reason) =>
       putSettings(deps, {
         actor: pm(bridge),
@@ -392,20 +479,35 @@ export function seedEnggRows(db, config) {
     at("2026-11-20 09:30");
     came("LVR-MEP-TB-610", "B", "IFR");
     issued("LVR-MEP-TB-610", "B", "2026-11-20", whole);
+    at("2026-11-20 16:00");
+    came("NH44-STR-PC-08", "1", "IFA", "2026-11-20");
+    fromDesigner("NH44-STR-PC-08", "1", "2026-11-20", "cap-in");
+    toProof("NH44-STR-PC-08", "1", "2026-11-21", "cap-proof");
     at("2026-11-25 09:30");
     came("LVR-STR-TB-208", "B", "IFR");
     issued("LVR-STR-TB-208", "B", "2026-11-25", whole);
+    at("2026-11-25 16:00");
+    came("NH44-STR-GR-11", "0", "IFA", "2026-11-25");
+    fromDesigner("NH44-STR-GR-11", "0", "2026-11-25", "girder-in");
+    toClient("NH44-STR-PC-08", "1", "2026-11-26", "cap-client");
+    toProof("NH44-STR-GR-11", "0", "2026-11-27", "girder-proof");
     at("2026-11-28 16:00");
     came("NH44-STR-PC-07", "1", "IFA");
-    came("NH44-STR-PC-08", "1", "IFA", "2026-11-20");
-    const answered = (name, code, on, note) =>
-      setClientResponse(
-        enggScope(deps, control(), bridge, transmittalCreate, transmittalFlag),
-        s.find("engg_drawing_revisions", revision[name]),
-        { code, on, note },
-      );
-    answered("NH44-STR-PC-07 1", "A", "2026-11-28");
-    answered("NH44-STR-PC-08 1", "A", "2026-11-28");
+    setClientResponse(
+      enggScope(deps, control(), bridge, transmittalCreate, transmittalFlag),
+      s.find("engg_drawing_revisions", revision["NH44-STR-PC-07 1"]),
+      { code: "A", on: "2026-11-28" },
+    );
+    recordResponse(deps, {
+      actor: control(),
+      params: { id: letter["cap-client"] },
+      body: {
+        revisionId: revision["NH44-STR-PC-08 1"],
+        code: "A",
+        on: "2026-11-28",
+        by: client,
+      },
+    });
     issued("NH44-STR-PC-07", "1", "2026-11-30", whole);
     issued("NH44-STR-PC-08", "1", "2026-11-30", "For pile cap P8", [piles]);
 
@@ -426,8 +528,8 @@ export function seedEnggRows(db, config) {
       true,
       "The design of this EPC contract is in our scope",
     );
-    const dsp = (name, from, comments) => {
-        const id = createSubmittal(
+    const dsp = (name, transmittal, more) =>
+        createSubmittal(
           deps,
           {
             actor: control(),
@@ -436,45 +538,49 @@ export function seedEnggRows(db, config) {
               revisionId: revision[name],
               designerId: partner("DBD"),
               proofId: partner("GPC"),
-              discipline: "STR",
-              on: from,
-              ...comments,
+              transmittalId: letter[transmittal],
+              ...more,
             },
           },
           "demo-dsp-" + name,
-        );
-        return id;
-      },
-      stage = (id, actor, body) =>
-        recordStage(deps, { actor, params: { id }, body }),
-      client = "Authority's Engineer",
+        ),
+      stage = (id, actor, name, body) =>
+        recordStage(deps, { actor, params: { id }, body: { stage: name, ...body } }),
+      ourCheck = (id, on) =>
+        stage(id, design(), "OUR_CHECK", { on, responseCode: "A" }),
+      sent = (id, name, transmittal) =>
+        stage(id, control(), name, { transmittalId: letter[transmittal] }),
       other = (n) =>
         skip("ENGG_DSP", bridge, submittalCreate, submittalFlag, "demo-dsp-other-" + n);
-    // Followed from the first day of the option, with the days of the letters.
-    const cap = dsp("NH44-STR-PC-08 1", "2026-11-20");
-    stage(cap, design(), { stage: "OUR_CHECK", on: "2026-11-21", responseCode: "A" });
-    stage(cap, control(), { stage: "PROOF_CHECK", on: "2026-11-21" });
-    stage(cap, control(), { stage: "VETTED", on: "2026-11-25", responseCode: "A" });
-    stage(cap, control(), { stage: "WITH_CLIENT", on: "2026-11-26", party: client });
-    stage(cap, control(), { stage: "CLIENT_APPROVED", on: "2026-11-28", responseCode: "A" });
+    // Followed from the first day of the option, with the letters from before it.
+    const cap = dsp("NH44-STR-PC-08 1", "cap-in");
+    ourCheck(cap, "2026-11-21");
+    sent(cap, "PROOF_CHECK", "cap-proof");
+    stage(cap, control(), "VETTED", {
+      on: "2026-11-25",
+      responseCode: "A",
+      fileId: stamped("NH44-STR-PC-08", "1", "2026-11-25"),
+    });
+    sent(cap, "WITH_CLIENT", "cap-client");
+    stage(cap, control(), "CLIENT_APPROVED");
     other(12);
     other(13);
     came("NH44-STR-PS-04", "2", "IFA", "2026-12-01");
-    const shafts = dsp("NH44-STR-PS-04 2", "2026-12-01");
+    fromDesigner("NH44-STR-PS-04", "2", "2026-12-01", "shafts-in");
+    const shafts = dsp("NH44-STR-PS-04 2", "shafts-in");
     other(15);
-    came("NH44-STR-GR-11", "0", "IFA", "2026-11-25");
-    const girder = dsp("NH44-STR-GR-11 0", "2026-11-25");
-    stage(girder, design(), { stage: "OUR_CHECK", on: "2026-11-27", responseCode: "A" });
-    stage(girder, control(), { stage: "PROOF_CHECK", on: "2026-11-27" });
+    const girder = dsp("NH44-STR-GR-11 0", "girder-in");
+    ourCheck(girder, "2026-11-27");
+    sent(girder, "PROOF_CHECK", "girder-proof");
     at("2026-12-02 09:30");
     came("LVR-STR-TB-112", "C", "IFR");
     issued("LVR-STR-TB-112", "C", "2026-12-02", whole);
+    toProof("NH44-STR-PS-04", "2", "2026-12-02", "shafts-proof");
     at("2026-12-02 16:00");
-    stage(shafts, design(), { stage: "OUR_CHECK", on: "2026-12-02", responseCode: "A" });
-    stage(shafts, control(), { stage: "PROOF_CHECK", on: "2026-12-02" });
+    ourCheck(shafts, "2026-12-02");
+    sent(shafts, "PROOF_CHECK", "shafts-proof");
     at("2026-12-03 16:00");
-    stage(girder, control(), {
-      stage: "VETTED",
+    stage(girder, control(), "VETTED", {
       on: "2026-12-03",
       responseCode: "B",
       comments: [1, 2].map((n) => ({
@@ -482,14 +588,18 @@ export function seedEnggRows(db, config) {
         answer: "Corrected on the drawing",
         closed: true,
       })),
+      fileId: stamped("NH44-STR-GR-11", "0", "2026-12-03"),
     });
     at("2026-12-05 16:00");
-    stage(shafts, control(), { stage: "VETTED", on: "2026-12-05", responseCode: "A" });
+    stage(shafts, control(), "VETTED", {
+      on: "2026-12-05",
+      responseCode: "A",
+      fileId: stamped("NH44-STR-PS-04", "2", "2026-12-05"),
+    });
+    toClient("NH44-STR-PS-04", "2", "2026-12-06", "shafts-client");
+    sent(shafts, "WITH_CLIENT", "shafts-client");
 
     // ---------- transmittals, in the order of their numbers ----------
-    const trn = (body, key) => createTransmittal(deps, control(), body, key),
-      send = (id, key, body) =>
-        sendTransmittal(deps, { actor: control(), params: { id }, body }, key);
     at("2026-12-08 10:00");
     came("LVR-ARC-TB-401", "A", "IFA", "2026-12-08");
     const lobby = trn(
@@ -502,9 +612,9 @@ export function seedEnggRows(db, config) {
         subject: "Lobby flooring layout Rev A for approval",
         revisionIds: [revision["LVR-ARC-TB-401 A"]],
       },
-      "demo-trn-29",
+      "29",
     );
-    send(lobby, "demo-trn-29-send");
+    send(lobby, "29");
     at("2026-12-08 12:00");
     approve(design(), "ENGG_TRANSMITTAL", lobby);
     skip("ENGG_TRN", lake, transmittalCreate, transmittalFlag, "demo-trn-other-30");
@@ -519,9 +629,9 @@ export function seedEnggRows(db, config) {
         subject: "Slab reinforcement Rev C for construction",
         revisionIds: [revision["LVR-STR-TB-112 C"]],
       },
-      "demo-trn-31",
+      "31",
     );
-    send(site, "demo-trn-31-send", {
+    send(site, "31", {
       copies: [
         { personId: "CLS:kiran.j", place: "Tower B" },
         { partnerId: partner("BHC") },
@@ -546,11 +656,8 @@ export function seedEnggRows(db, config) {
 
     // The answer on the pier shafts came on 9 Dec, the stamped drawing a day later.
     const lap = "Add 2 bars at the starter lap";
-    at("2026-12-06 11:00");
-    stage(shafts, control(), { stage: "WITH_CLIENT", on: "2026-12-06", party: client });
     at("2026-12-09 11:00");
-    stage(shafts, control(), {
-      stage: "CLIENT_APPROVED",
+    stage(shafts, control(), "CLIENT_APPROVED", {
       on: "2026-12-09",
       responseCode: "B",
       comments: [{ text: lap, answer: "Added on Rev 2", closed: true }],
@@ -571,7 +678,7 @@ export function seedEnggRows(db, config) {
       ],
     );
     at("2026-12-10 15:00");
-    const stamped = trn(
+    const answer = trn(
       {
         projectId: bridge,
         direction: "IN",
@@ -582,11 +689,11 @@ export function seedEnggRows(db, config) {
         revisionIds: [revision["NH44-STR-PS-04 2"]],
         on: "2026-12-10",
       },
-      "demo-trn-32",
+      "32",
     );
     recordResponse(deps, {
       actor: control(),
-      params: { id: stamped },
+      params: { id: answer },
       body: {
         revisionId: revision["NH44-STR-PS-04 2"],
         code: "B",
@@ -610,31 +717,31 @@ export function seedEnggRows(db, config) {
         revisionIds: [revision["NH44-STR-GR-11 0"]],
         dueOn: "2026-12-19",
       },
-      "demo-trn-33",
+      "33",
     );
-    send(scheme, "demo-trn-33-send");
+    send(scheme, "33");
     at("2026-12-05 11:00");
     approve(design(), "ENGG_TRANSMITTAL", scheme);
     at("2026-12-05 11:15");
-    stage(girder, control(), {
-      stage: "WITH_CLIENT",
-      on: "2026-12-05",
-      transmittalId: scheme,
-      dueOn: "2026-12-19",
-    });
+    stage(girder, control(), "WITH_CLIENT", { transmittalId: scheme });
 
     // ---------- the abutment: cycle 1 came back, cycle 2 is with the proof consultant ----------
     at("2026-12-10 16:00");
     came("NH44-STR-AB-01", "0", "IFA", "2026-12-10");
-    const abutment = dsp("NH44-STR-AB-01 0", "2026-12-10", {
-      planned: { WITH_CLIENT: "2026-12-20" },
+    fromDesigner("NH44-STR-AB-01", "0", "2026-12-10", "abutment-in");
+    const abutment = dsp("NH44-STR-AB-01 0", "abutment-in", {
+      planned: {
+        WITH_CLIENT: "2026-12-20",
+        CLIENT_APPROVED: "2027-01-03",
+        IFC: "2027-01-05",
+      },
     });
     at("2026-12-11 12:00");
-    stage(abutment, design(), { stage: "OUR_CHECK", on: "2026-12-11", responseCode: "A" });
-    stage(abutment, control(), { stage: "PROOF_CHECK", on: "2026-12-11" });
+    ourCheck(abutment, "2026-12-11");
+    toProof("NH44-STR-AB-01", "0", "2026-12-12", "abutment-proof");
+    sent(abutment, "PROOF_CHECK", "abutment-proof");
     at("2026-12-15 16:00");
-    stage(abutment, control(), {
-      stage: "VETTED",
+    stage(abutment, control(), "VETTED", {
       on: "2026-12-15",
       responseCode: "C",
       comments: [1, 2, 3, 4].map((n) => ({
@@ -642,14 +749,15 @@ export function seedEnggRows(db, config) {
       })),
     });
     at("2026-12-17 10:00");
-    stage(abutment, control(), {
-      stage: "FROM_DESIGNER",
-      on: "2026-12-17",
+    fromDesigner("NH44-STR-AB-01", "0", "2026-12-17", "abutment-again");
+    stage(abutment, control(), "FROM_DESIGNER", {
+      transmittalId: letter["abutment-again"],
       answers: [1, 2, 3, 4].map(() => "Corrected and sent again"),
     });
     at("2026-12-17 12:00");
-    stage(abutment, design(), { stage: "OUR_CHECK", on: "2026-12-17", responseCode: "A" });
-    stage(abutment, control(), { stage: "PROOF_CHECK", on: "2026-12-17" });
+    ourCheck(abutment, "2026-12-17");
+    toProof("NH44-STR-AB-01", "0", "2026-12-17", "abutment-proof-2");
+    sent(abutment, "PROOF_CHECK", "abutment-proof-2");
 
     // ---------- the old slab drawing, named at the site ----------
     at("2026-12-15 09:45");

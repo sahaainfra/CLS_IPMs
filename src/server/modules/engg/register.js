@@ -28,6 +28,7 @@ import {
   revisionsOf,
   revName,
   textOf,
+  toProofSql,
 } from "./service.js";
 export const links = "engg_drawing_links",
   fileKind = "DRAWING";
@@ -205,7 +206,7 @@ export function setFile(deps, actor, id, fileId, key) {
 export const waitsAtClient = (g, revisionId) =>
   g.s.one(
     `SELECT t.reference,t.party_name,t.party_kind,t.sent_on,t.due_on FROM engg_transmittal_items i JOIN engg_transmittals t ON t.id=i.transmittal_id
-     WHERE t.company_id=? AND i.revision_id=? AND t.direction='OUT' AND t.purpose='APPROVAL' AND t.state='SENT' AND i.response_code IS NULL AND t.deleted_at IS NULL AND i.deleted_at IS NULL
+     WHERE t.company_id=? AND i.revision_id=? AND t.direction='OUT' AND t.purpose='APPROVAL' AND t.state='SENT' AND i.response_code IS NULL AND t.deleted_at IS NULL AND i.deleted_at IS NULL AND NOT ${toProofSql}
      ORDER BY t.sent_on DESC LIMIT 1`,
     g.s.c,
     revisionId,

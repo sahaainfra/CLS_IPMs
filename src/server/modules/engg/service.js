@@ -148,6 +148,10 @@ export const partnerName = (s, id) =>
     ? (s.one("SELECT name FROM mdm_catalog WHERE company_id=? AND id=?", s.c, id)
         ?.name ?? null)
     : null;
+// A letter to the proof consultant asks for an approval too, but not for the one
+// of the client. For a transmittal row named t and its item named i.
+export const toProofSql =
+  "EXISTS(SELECT 1 FROM engg_design_submittals p WHERE p.company_id=t.company_id AND p.revision_id=i.revision_id AND p.proof_id=t.partner_id AND p.deleted_at IS NULL)";
 // ---------- drawings and revisions ----------
 export const revisionsOf = (g, drawingId) =>
   g.s.all(

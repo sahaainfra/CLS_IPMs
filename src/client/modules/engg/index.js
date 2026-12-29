@@ -9,6 +9,9 @@ import {
   registerFlag,
   settingsPath,
   siteFlag,
+  submittalFlag,
+  submittalsPath,
+  submittalView,
   usesFlag,
   usesPath,
   usesView,
@@ -74,6 +77,14 @@ export const enggPages = [
   },
   // ERP-085
   // ERP-086
+  {
+    path: submittalsPath,
+    label: "Design submittals",
+    permission: submittalView,
+    flag: submittalFlag,
+    icon: "files",
+    Page: lazy(() => import("./DesignSubmittals")),
+  },
   // ERP-087
   // ERP-088
 ];

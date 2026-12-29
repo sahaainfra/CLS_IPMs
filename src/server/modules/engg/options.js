@@ -1,10 +1,10 @@
 // The options of the Drawings module: one value for the company, and an own
 // value for a project that differs. A changed value keeps who, when and why.
 import {
+  dayParts,
   enggFlag as flag,
   enggOptions,
   homeView,
-  priorities,
   settingsEdit,
 } from "../../../shared/engg.js";
 import { can } from "../../platform/authz/index.js";
@@ -32,6 +32,11 @@ function pick(s, projectId, key, rows) {
 // The value in force: the project's own, else the company's, else the first one.
 export const optionOf = (s, projectId, key) =>
   pick(s, projectId, key, savedRows(s, key));
+// Does one of these projects follow its design submittals? Asked by the menu.
+export const followsSubmittals = (deps, actor, projects) =>
+  projects.some((p) =>
+    optionOf(store(deps, actor), p.code, "engg.opt.design_submittals"),
+  );
 const told = (s, row) =>
   row && {
     changedBy:
@@ -84,20 +89,23 @@ export function getSettings(deps, r) {
 }
 const whole = (v, least, most) =>
   Number.isSafeInteger(v) && v >= least && v <= most;
+const daysOf = (parts) => (v) =>
+  !!v &&
+  typeof v === "object" &&
+  Object.keys(v).length === Object.keys(parts).length &&
+  Object.keys(parts).every((p) => whole(v[p], 1, 365));
 const accepted = {
   SWITCH: (v) => typeof v === "boolean",
   HOURS: (v) => whole(v, 1, 720),
-  DAYS_BY_PRIORITY: (v) =>
-    !!v &&
-    typeof v === "object" &&
-    Object.keys(v).length === Object.keys(priorities).length &&
-    Object.keys(priorities).every((p) => whole(v[p], 1, 365)),
+  ...Object.fromEntries(
+    Object.entries(dayParts).map(([unit, parts]) => [unit, daysOf(parts)]),
+  ),
 };
 // The keys of a value in one order, so that the same value is the same text.
 const stored = (option, v) =>
   JSON.stringify(
-    option.unit === "DAYS_BY_PRIORITY"
-      ? Object.fromEntries(Object.keys(priorities).map((p) => [p, v[p]]))
+    dayParts[option.unit]
+      ? Object.fromEntries(Object.keys(dayParts[option.unit]).map((p) => [p, v[p]]))
       : v,
   );
 // Changes one value of the company, or of one project. A project that gives up
