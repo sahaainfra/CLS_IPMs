@@ -2,6 +2,7 @@ import { seedMaterial } from "../seeds/demo/subMaterial.js";
 import { loadConfig } from "../src/server/platform/config/index.js";
 import { openDatabase } from "../src/server/platform/db/index.js";
 import { seedDemo } from "../seeds/demo/index.js";
+import { seedSiteDprRows } from "../seeds/demo/siteDpr.js";
 import { seedSiteLabourRows } from "../seeds/demo/siteLabour.js";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
 import { seedPostings } from "../seeds/demo/postings.js";
@@ -29,6 +30,11 @@ try {
   console.log(
     "Daily labour rows including audit:",
     seedSiteLabourRows(db, config),
+  );
+  // They gather the labour and the measurement, so they come last.
+  console.log(
+    "Daily progress report rows including audit:",
+    seedSiteDprRows(db, config),
   );
 } finally {
   db.close();

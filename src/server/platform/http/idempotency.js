@@ -14,6 +14,8 @@ function canonical(value) {
 }
 // Synchronous endpoints keep their business write and replay receipt atomic.
 export function replay({ db }, req, run, required = true) {
+  // A session that ran out is told so, also to an entry that waited on a phone.
+  check(req.actor?.userId, 401, "Sign in required");
   const key = req.get("Idempotency-Key");
   if (!required && !key) return run();
   check(valid(key), 422, "Idempotency-Key required");

@@ -34,6 +34,7 @@ import enggDesign from "./text/enggDesign.json" with { type: "json" };
 import enggPicker from "./text/enggPicker.json" with { type: "json" };
 import site from "./text/site.json" with { type: "json" };
 import siteMeasure from "./text/siteMeasure.json" with { type: "json" };
+import siteDpr from "./text/siteDpr.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
 import qa from "./text/qa.json" with { type: "json" };
 import qaRfi from "./text/qaRfi.json" with { type: "json" };
@@ -101,6 +102,7 @@ export const texts = new Map(
     ...enggPicker,
     ...site,
     ...siteMeasure,
+    ...siteDpr,
     ...bill,
     ...finAccounts,
     ...finPostings,

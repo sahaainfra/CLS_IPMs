@@ -325,7 +325,7 @@
   "inv.receipt.create": ["SK"],
   "fin.invoice.create": ["FINEX"],
   "bud.change.create": ["PCE", "PCMGR", "PM"],
-  "site.dpr.create": ["SE"],
+  "site.dpr.create": ["SUPERVISOR", "SE"],
   "site.workhome.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PCMGR", "PLAN", "QS"],
   "site.desk.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PLAN", "SK"],
   "site.desk.create": ["SUPERVISOR", "SE", "CM", "PM"],

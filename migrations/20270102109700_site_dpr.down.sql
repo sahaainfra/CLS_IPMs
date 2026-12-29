@@ -1,0 +1,11 @@
+DELETE FROM core_paper_issues WHERE format_id IN (SELECT id FROM qa_formats WHERE format_no='CLS/SIT/F-01');
+DELETE FROM qa_formats WHERE format_no='CLS/SIT/F-01';
+DELETE FROM wf_definitions WHERE id='SITE_DPR:1' AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
+UPDATE wf_definitions SET active=0 WHERE id='SITE_DPR:1';
+DROP TABLE IF EXISTS site_dpr_notes;
+DROP TABLE IF EXISTS site_dpr_photos;
+DROP TABLE IF EXISTS site_dpr_equipment;
+DROP TABLE IF EXISTS site_dpr_materials;
+DROP TABLE IF EXISTS site_dpr_labour;
+DROP TABLE IF EXISTS site_dpr_work;
+DROP TABLE IF EXISTS site_dprs;

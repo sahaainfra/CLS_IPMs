@@ -56,6 +56,7 @@ const people = [
     org: "Sample Party",
   },
 ];
+const qtyText = (milli) => (milli / 1000).toFixed(3) + " m";
 const rows = (n, make) => Array.from({ length: n }, (_, i) => make(i));
 export function sampleData(
   no,
@@ -500,6 +501,54 @@ export function sampleData(
           },
         ],
       });
+    case "CLS/SIT/F-01":
+      return {
+        ...common,
+        boxes: [
+          [
+            {
+              title: "PROJECT",
+              name: long ? longParty.name : "Lakeview Residency",
+              rows: [["Site", "The whole project"]],
+            },
+            {
+              title: "DETAILS",
+              region: "number",
+              rows: [
+                ["Date", "18 Dec 2026"],
+                ["Weather", "Clear, 29 °C"],
+                ["Contract", "Day 657 of 940, 283 days left"],
+              ],
+            },
+          ],
+        ],
+        parts: [
+          {
+            title: "Work done against planned",
+            columns: [
+              { k: "name", label: "Activity", min: 60, weight: 2 },
+              { k: "planned", label: "Planned", type: "qty" },
+              { k: "done", label: "Done", type: "qty" },
+              { k: "word", label: "Status", min: 16 },
+              { k: "from", label: "From", nowrap: true },
+            ],
+            lines: goods.map((l, i) => ({
+              name: l.name,
+              planned: qtyText(l.qty),
+              done: qtyText(l.qty - 1000),
+              word: "Behind",
+              from: "SAMPLE-" + (i + 1),
+            })),
+            remarks: long ? [longDetail] : [],
+          },
+          {
+            title: "Labour",
+            text: "No labour.",
+            remarks: ["Remarks: the gang worked on slab 14."],
+          },
+        ],
+        photos: [],
+      };
     default:
       throw Error("No sample for " + no);
   }

@@ -14,6 +14,15 @@ import { instant, offset, store, today } from "../updates/store.js";
 import { optionOf } from "./options.js";
 import { hasRole } from "./service.js";
 
+// What is due every working day: the table of its papers, who enters it and the
+// papers that count for the day. Its dueTime takes the place of the one in the
+// options.
+const labour = {
+  table: "site_daily_labour",
+  right: labourCreate,
+  flag,
+  where: "replaces_id IS NULL",
+};
 // The working days of a project without a sent paper, as far back as an entry is
 // still taken. A project owes older days only from its first paper on. A day is
 // late once its due time is past; today is told before that when it is asked for.
@@ -21,28 +30,28 @@ export function lateDays(
   deps,
   actor,
   projectId,
-  { withToday = false, day = today(deps) } = {},
+  { withToday = false, day = today(deps), of = labour } = {},
 ) {
   if (
-    !isEnabled(deps.db, flag, deps.config.mode, actor.companyId) ||
+    !isEnabled(deps.db, of.flag, deps.config.mode, actor.companyId) ||
     !(
-      can(actor, labourCreate, { projectId }) || hasRole(actor, "CM", projectId)
+      can(actor, of.right, { projectId }) || hasRole(actor, "CM", projectId)
     )
   )
     return [];
   const s = store(deps, actor),
     now = Date.parse(instant(deps)),
-    dueTime = optionOf(s, projectId, "site.daily_entry_due_time"),
+    dueTime = of.dueTime ?? optionOf(s, projectId, "site.daily_entry_due_time"),
     back = optionOf(s, projectId, "site.offline_max_days"),
     first = s.one(
-      "SELECT min(day) day FROM site_daily_labour WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+      `SELECT min(day) day FROM ${of.table} WHERE company_id=? AND project_id=? AND deleted_at IS NULL`,
       s.c,
       projectId,
     ).day,
     there = new Map(
       s
         .all(
-          "SELECT id,day,state,reference FROM site_daily_labour WHERE company_id=? AND project_id=? AND day>=? AND replaces_id IS NULL AND deleted_at IS NULL",
+          `SELECT id,day,state,reference FROM ${of.table} WHERE company_id=? AND project_id=? AND day>=? AND ${of.where} AND deleted_at IS NULL`,
           s.c,
           projectId,
           offset(day, -back),

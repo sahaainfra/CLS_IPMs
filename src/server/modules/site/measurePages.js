@@ -486,7 +486,7 @@ export function getWork(deps, { actor, query: q = {} }) {
   });
 }
 // ---------- one sheet ----------
-function photoLinks(g, ids) {
+export function photoLinks(g, ids) {
   const out = {};
   for (const id of new Set(ids))
     try {
