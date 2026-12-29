@@ -203,7 +203,7 @@ export function seedBillRows(db, config) {
     recordSignedTerms(
       deps,
       call(manager, lake, {
-        certifyingChain: [{ step: "CERTIFIED", by: "Spectrum Consultants (PMC)" }],
+        certifyingChain: [{ step: "CERTIFIED", by: "Spectrum Consultants (PMC)", word: "certifies" }],
         registersRule: "ALTERNATE",
         sourceNote: "Demo contract LDL/CIV/2024/11, invented terms",
       }),
@@ -212,8 +212,8 @@ export function seedBillRows(db, config) {
       deps,
       call(manager, bridge, {
         certifyingChain: [
-          { step: "RECOMMENDED", by: "Authority's Engineer" },
-          { step: "CERTIFIED", by: "PIU Kurnool" },
+          { step: "RECOMMENDED", by: "AE", word: "recommends" },
+          { step: "CERTIFIED", by: "PIU", word: "approves" },
         ],
         stagePartClaim: false,
         sourceNote: "Demo contract NHAI/PIU-KNL/NH44/BR/2025/03, invented terms",

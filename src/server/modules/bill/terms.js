@@ -76,6 +76,11 @@ export function billTerms(g, contract) {
       }))
       .filter((r) => r.plusBp || r.minusBp),
     // From bill_contract_terms. null: the contract does not say.
+    termsId: own?.id ?? null,
+    // The minimum of a bill of one part; the other bills follow minimumPaise.
+    partMinimum: Object.fromEntries(
+      (JSON.parse(own?.more_json ?? "{}").partMinimum ?? []).map((r) => [r.partId, r.paise]),
+    ),
     stagePartClaim: own?.stage_part_claim == null ? null : !!own.stage_part_claim,
     checkShare: own?.check_share_json ? JSON.parse(own.check_share_json) : null,
     labourDocuments: !!own?.labour_documents,

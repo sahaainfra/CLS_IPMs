@@ -146,7 +146,7 @@ export function getSettings(deps, r) {
     changes: changesOf(s, projects),
   };
 }
-const accepted = {
+export const accepted = {
   SWITCH: (v) => typeof v === "boolean",
   HOLD: (v) => typeof v === "boolean",
   DAYS: (v) => whole(v, 1, 365),

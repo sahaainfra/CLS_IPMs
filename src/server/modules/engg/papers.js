@@ -58,6 +58,8 @@ export function paperResolver(
   return {
     chain: type,
     lateHours: 24,
+    // A paper that its maker took back is a draft again and may go once more.
+    sendsWithdrawn: true,
     canView(actor, id, projectId) {
       const row = read(actor, id);
       return (
