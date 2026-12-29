@@ -182,16 +182,16 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
         {Object.entries(views)
           .filter(([k]) => k !== "rfi" || hasPath("/qa/inspection-requests"))
           .map(([k, label]) => (
-          <button
-            key={k}
-            type="button"
-            aria-pressed={view === k}
-            data-view={k}
-            onClick={() => show(k)}
-          >
-            {t(label)}
-          </button>
-        ))}
+            <button
+              key={k}
+              type="button"
+              aria-pressed={view === k}
+              data-view={k}
+              onClick={() => show(k)}
+            >
+              {t(label)}
+            </button>
+          ))}
       </DeskTabs>
       <section className="siteCard sitePicked">
         <div className="siteHead">
@@ -325,57 +325,57 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
           />
         ) : (
           <>
-        {!data.canSeeQuantities && (
-          <p className="siteCard siteNote" role="status">
-            {t("The quantities are not open to you")}
-          </p>
-        )}
-        {bare.length > 0 && (
-          <Bare
-            {...{ bare, s, t }}
-            manage={data.canEditQuantities && hasPath("/site/quantities")}
-            go={go}
-          />
-        )}
-        {!data.canSeeQuantities ? null : !known.length ? (
-          elements.length > 0 && (
-            <p className="siteCard siteNote" role="status">
-              {t("Pick an element to see what it needs")}
-            </p>
-          )
-        ) : view === "plan" ? (
-          <Needs groups={totals} t={t} title={t("What they need")} />
-        ) : view === "materials" ? (
-          <Sources groups={totals} t={t} />
-        ) : view === "requests" ? (
-          <>
-            {store.map((g) => (
-              <Request key={g.id} g={g} t={t} />
-            ))}
-            {!store.length && <Empty t={t} />}
-            <p className="siteCard siteNote">
-              {t(
-                data.sources.requests
-                  ? "Nothing is asked for from here until you confirm it."
-                  : "No request is linked to these elements yet. The page of the requests is not there yet.",
-              )}
-            </p>
-          </>
-        ) : (
-          <>
-            {concrete.map((g) => (
-              <Concrete key={g.id} g={g} codeOf={codeOf} t={t} />
-            ))}
-            {!concrete.length && <Empty t={t} />}
-            {!data.sources.inspections && concrete.length > 0 && (
-              <p className="siteCard siteNote">
-                {t(
-                  "Concrete waits for the inspection of each element. The page of the inspections is not there yet.",
-                )}
+            {!data.canSeeQuantities && (
+              <p className="siteCard siteNote" role="status">
+                {t("The quantities are not open to you")}
               </p>
             )}
-          </>
-        )}
+            {bare.length > 0 && (
+              <Bare
+                {...{ bare, s, t }}
+                manage={data.canEditQuantities && hasPath("/site/quantities")}
+                go={go}
+              />
+            )}
+            {!data.canSeeQuantities ? null : !known.length ? (
+              elements.length > 0 && (
+                <p className="siteCard siteNote" role="status">
+                  {t("Pick an element to see what it needs")}
+                </p>
+              )
+            ) : view === "plan" ? (
+              <Needs groups={totals} t={t} title={t("What they need")} />
+            ) : view === "materials" ? (
+              <Sources groups={totals} t={t} />
+            ) : view === "requests" ? (
+              <>
+                {store.map((g) => (
+                  <Request key={g.id} g={g} t={t} />
+                ))}
+                {!store.length && <Empty t={t} />}
+                <p className="siteCard siteNote">
+                  {t(
+                    data.sources.requests
+                      ? "Nothing is asked for from here until you confirm it."
+                      : "No request is linked to these elements yet. The page of the requests is not there yet.",
+                  )}
+                </p>
+              </>
+            ) : (
+              <>
+                {concrete.map((g) => (
+                  <Concrete key={g.id} g={g} codeOf={codeOf} t={t} />
+                ))}
+                {!concrete.length && <Empty t={t} />}
+                {!data.sources.inspections && concrete.length > 0 && (
+                  <p className="siteCard siteNote">
+                    {t(
+                      "Concrete waits for the inspection of each element. The page of the inspections is not there yet.",
+                    )}
+                  </p>
+                )}
+              </>
+            )}
           </>
         )}
       </div>

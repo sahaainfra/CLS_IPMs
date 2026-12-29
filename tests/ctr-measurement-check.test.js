@@ -259,4 +259,23 @@ test("QS and blind PM, return, approval, abstract, daily differences and NCR gat
   assert.ok((await qs(ready)).rows.length < 2);
   await change(n2, "CONCESSION_APPROVED", { ratePaise: 100 });
   assert.equal((await qs(ready)).rows[0].rate, 100);
+  // ERP-103: approved work whose hold point is open waits for its RFI. The point stands
+  // at the place of one approved line; the site name in front of the place does not hide it.
+  const now = await qs(ready),
+    line = db.prepare("SELECT * FROM ctr_measurement_lines WHERE id=?").get(now.rows[0].id),
+    point = db.prepare("SELECT * FROM qa_planned_points WHERE project_id=? AND title='Pile cap P8 shuttering'").get(id),
+    key = line.location.toLowerCase().replace(/[\s,;·]+/g, " ").trim(),
+    hold = (state) =>
+      db.prepare("UPDATE qa_planned_points SET wbs_code=?,location_key=?,activity_id=?,state=? WHERE id=?").run(line.wbs_code, key, line.activity_id, state, point.id);
+  assert.deepEqual(now.waiting, []);
+  hold("PLANNED");
+  const held = await qs(ready);
+  assert.ok(!held.rows.some((r) => r.id === line.id));
+  assert.equal(held.total, now.total - held.waiting.length);
+  assert.deepEqual(
+    held.waiting.filter((r) => r.id === line.id).map((r) => [r.word, r.reason, r.rfi]),
+    [["Waiting for RFI", "Pile cap P8 shuttering", null]],
+  );
+  hold("DONE");
+  assert.equal((await qs(ready)).rows.length, now.rows.length);
 });
