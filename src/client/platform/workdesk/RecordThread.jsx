@@ -27,7 +27,7 @@ export function Attachments({
   change,
   projectId,
   language,
-  label = "Add photo or file",
+  label = "Add file",
 }) {
   const t = words(language);
   return (
