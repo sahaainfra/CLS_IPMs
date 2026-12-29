@@ -15,22 +15,6 @@ import site from "./text/site.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
 import tenders from "./text/tenders.json" with { type: "json" };
 
-const match = templates([
-  ...Object.keys(server),
-  ...Object.keys(stores),
-  ...Object.keys(purchase),
-  ...Object.keys(orderTerms),
-  ...Object.keys(budget),
-  ...Object.keys(ohp),
-  ...Object.keys(engg),
-  ...Object.keys(enggRegister),
-  ...Object.keys(enggMovement),
-  ...Object.keys(enggPicker),
-  ...Object.keys(enggDesign),
-  ...Object.keys(site),
-  ...Object.keys(bill),
-  ...Object.keys(tenders),
-]);
 const matches = [
   templates([
     ...Object.keys(server),
@@ -38,10 +22,15 @@ const matches = [
     ...Object.keys(purchase),
     ...Object.keys(orderTerms),
     ...Object.keys(budget),
+    ...Object.keys(ohp),
     ...Object.keys(engg),
     ...Object.keys(enggRegister),
     ...Object.keys(enggMovement),
+    ...Object.keys(enggPicker),
     ...Object.keys(enggDesign),
+    ...Object.keys(site),
+    ...Object.keys(bill),
+    ...Object.keys(tenders),
   ]),
 ];
 // The words of a module that come later than the first load.

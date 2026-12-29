@@ -829,7 +829,7 @@ export function seedTenders({ db, as, at }) {
   saveBoq(at("2026-12-14", "12:00"), naveen, bhopal, {
     items: tenderBoq((code, year) =>
       s.all(
-        "SELECT i.code,i.unit,i.rate_paise FROM ra_sor_items i JOIN ra_sor_books b ON b.id=i.book_id WHERE b.company_id=? AND b.company_wide=1 AND b.code=? AND b.year_label=? AND i.deleted_at IS NULL ORDER BY i.rowid",
+        "SELECT i.code,i.unit,i.rate_paise FROM ra_sor_items i JOIN ra_sor_books b ON b.id=i.book_id WHERE b.company_id=? AND b.company_wide=1 AND b.code=? AND b.year_label=? AND i.deleted_at IS NULL AND i.rate_paise>0 ORDER BY i.rowid",
         s.c,
         code,
         year,

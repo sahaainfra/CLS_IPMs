@@ -32,7 +32,6 @@
   "Open the file": {"en": "Open the file", "te": "ఫైల్ తెరవండి", "hi": "फ़ाइल खोलें", "state": "new"},
   "This revision has no file": {"en": "This revision has no file", "te": "ఈ రివిజన్‌కి ఫైల్ లేదు", "hi": "इस रिवीज़न की फ़ाइल नहीं है", "state": "new"},
   "This drawing is not open to you, or it is not in the register.": {"en": "This drawing is not open to you, or it is not in the register.", "te": "ఈ డ్రాయింగ్ మీకు అందుబాటులో లేదు, లేదా రిజిస్టర్‌లో లేదు.", "hi": "यह ड्रॉइंग आपके लिए खुली नहीं है, या रजिस्टर में नहीं है.", "state": "new"},
-  "Issued {date}": {"en": "Issued {date}", "te": "ఇచ్చిన తేదీ: {date}", "hi": "जारी: {date}", "state": "new"},
   "Drawing file": {"en": "Drawing file", "te": "డ్రాయింగ్ ఫైల్", "hi": "ड्रॉइंग फ़ाइल", "state": "new"},
   "Where used": {"en": "Where used", "te": "ఎక్కడ వాడారు", "hi": "कहां इस्तेमाल", "state": "new"},
   "No open record names this drawing.": {"en": "No open record names this drawing.", "te": "తెరిచి ఉన్న ఏ రికార్డ్‌లోనూ ఈ డ్రాయింగ్ లేదు.", "hi": "किसी खुले रिकॉर्ड में यह ड्रॉइंग नहीं है.", "state": "new"},

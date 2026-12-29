@@ -190,8 +190,6 @@
   "A stage is done up to 100 %": {"en": "A stage is done up to 100 %", "te": "స్టేజ్ 100 % వరకే ఉంటుంది", "hi": "स्टेज 100 % तक ही होती है", "state": "new"},
   "Check the book": {"en": "Check the book", "te": "బుక్ చూసుకోండి", "hi": "बुक देखें", "state": "new"},
   "Check the drawing": {"en": "Check the drawing", "te": "డ్రాయింగ్ చూసుకోండి", "hi": "ड्रॉइंग देखें", "state": "new"},
-  "Check the time": {"en": "Check the time", "te": "టైమ్ చూసుకోండి", "hi": "समय देखें", "state": "new"},
-  "Only a draft can be sent": {"en": "Only a draft can be sent", "te": "డ్రాఫ్ట్ మాత్రమే పంపవచ్చు", "hi": "केवल ड्राफ़्ट भेजा जा सकता है", "state": "new"},
   "Choose the contract of this project": {"en": "Choose the contract of this project", "te": "ఈ ప్రాజెక్ట్ కాంట్రాక్ట్ ఎంచుకోండి", "hi": "इस प्रोजेक्ट का कॉन्ट्रैक्ट चुनें", "state": "new"},
   "There is no own value here": {"en": "There is no own value here", "te": "ఇక్కడ సొంత విలువ లేదు", "hi": "यहां अपना मान नहीं है", "state": "new"},
   "Enter the bank reference (UTR)": {"en": "Enter the bank reference (UTR)", "te": "బ్యాంక్ రిఫరెన్స్ (UTR) వేయండి", "hi": "बैंक रेफ़रेंस (UTR) डालें", "state": "new"},
