@@ -37,8 +37,10 @@ export async function sendFile(item) {
     for (const [i,p] of photos.entries()) fileIds.push((await sendFile({...p,key:item.key+"-photo-"+i,owner:item.owner})).id);
     const m=method?await api(path,{method,body:{...body,fileIds},key:item.key,owner:item.owner}):body;
     if (!ask) return m;
+    // A measurement asks for its signature, another paper names its own path.
+    const next=ask===true?"ctr/measurements/"+m.id+"/send-for-signature":ask+"/"+m.id+"/send";
     try {
-      return await api("ctr/measurements/"+m.id+"/send-for-signature",{method:"POST",body:{},key:item.key+"-send",owner:item.owner});
+      return await api(next,{method:"POST",body:{},key:item.key+"-send",owner:item.owner});
     } catch(error) {
       if (method && error.status === 422) return m;
       throw error;

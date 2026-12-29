@@ -1,5 +1,6 @@
 import {accounts} from "./financeLedger.js";
 import { credit } from "./billSources.js";
+import { settleSource } from "./debitSources.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
@@ -563,6 +564,7 @@ function approve(g) {
         "Recovery already taken",
       );
       s.save(table, { bill_id: b.id }, old);
+      if (table === "ctr_debit_notes") settleSource(s, old);
     }
   }
   if (f.variation) post("price_variation", f.variation.amountPaise);

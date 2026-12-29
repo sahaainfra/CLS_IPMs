@@ -219,7 +219,7 @@ function snapshot(deps, actor, id, projectId, required) {
       safetyPenalties: papers.filter(
         (d) =>
           d.kind === "NOTE" &&
-          d.kindCode === "SAFETY" &&
+          ["SAFETY", "SAFETY_PENALTY"].includes(d.kindCode) &&
           d.state === "APPROVED" &&
           d.day?.slice(0, 7) === day.slice(0, 7),
       ).length,

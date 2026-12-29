@@ -56,7 +56,7 @@ function plant(s, o, p) {
       source_code: "SMR-S" + i,
       number: "SMR-S" + i,
     });
-    s.save("rmc_tickets", {
+    const ticketId = s.save("rmc_tickets", {
       ...shared,
       pour_id,
       source_code: "SMR-D" + i,
@@ -65,7 +65,24 @@ function plant(s, o, p) {
       received_at: day + "T12:00:00Z",
       state: "RECEIVED",
       accepted_milli: quantity_milli,
+      ...(i === 12 && { slump_milli: 60000 }),
     });
+    // The pour that the subcontractor speaks of when it disputes SDN-0003.
+    const note =
+      i === 12 &&
+      s.one(
+        "SELECT * FROM ctr_debit_notes WHERE company_id=? AND work_order_id=? AND reference='SDN-0003'",
+        s.c,
+        o.id,
+      );
+    if (note?.detail)
+      s.save(
+        "ctr_debit_notes",
+        {
+          detail: JSON.stringify({ ...JSON.parse(note.detail), ticketId }),
+        },
+        note,
+      );
   }
 }
 export function seedMaterial(deps) {

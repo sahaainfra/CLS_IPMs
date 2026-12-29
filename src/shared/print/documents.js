@@ -214,10 +214,11 @@ export function taxInvoice(d) {
           blocks: [
             ...(d.irn ? [irn] : []),
             B.boxRow([{ title: d.labels?.to ?? "BILL TO (RECIPIENT)", name: d.client.name, rows: partyRows(d.client), region: "billto" }, { title: d.labels?.details ?? "INVOICE DETAILS", rows: d.details, region: "number" }], { gap: B.st.grid ? 0 : undefined }),
-            B.boxRow([{ title: "PLACE OF SUPPLY AND DELIVERY", name: d.shipTo.name, rows: partyRows(d.shipTo), region: "shipto" }, { title: d.labels?.contract ?? "CONTRACT AND BILL", rows: d.contract, region: "contract" }]),
+            B.boxRow([{ title: d.labels?.ship ?? "PLACE OF SUPPLY AND DELIVERY", name: d.shipTo.name, rows: partyRows(d.shipTo), region: "shipto" }, { title: d.labels?.contract ?? "CONTRACT AND BILL", rows: d.contract, region: "contract" }]),
             ...table,
             B.totalsBlock({ rows: t.rows, words: amountInWords(t.total), left: [["Total tax", amountInWords(g.cgst + g.sgst + g.igst)]] }),
             ...(d.showTaxTable || g.rows.length > 1 ? B.table(taxTable(g, inter)) : []),
+            ...(d.photos ?? []).flatMap((p, i) => (i % 4 ? [] : B.table({ region: "photos", columns: d.photos.slice(i, i + 4).map((x) => ({ k: x.name, label: x.label, min: 30 })), rows: [Object.fromEntries(d.photos.slice(i, i + 4).map((x) => [x.name, { image: x.name, h: 32 }]))] }))),
             B.boxRow([{ title: d.labels?.bank ?? "BANK DETAILS FOR PAYMENT", rows: d.bank, region: "bank" }, { title: d.labels?.terms ?? "PAYMENT TERMS AND DECLARATION", text: d.declaration, region: "payment" }]),
             B.signatures({ people: d.people, perRow: d.signPerRow, note: d.signNote }),
           ],

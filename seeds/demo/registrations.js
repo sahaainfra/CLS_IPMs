@@ -97,6 +97,7 @@ export function seedRegistrations(db, config) {
         designation: "Site in-charge",
         mobile: code==="PILING"?"0000004431":"0000005518",
         signMeasurements: true,
+        acknowledgeDebit: true,
       },
       accounts: {
         name: "M Lalitha",

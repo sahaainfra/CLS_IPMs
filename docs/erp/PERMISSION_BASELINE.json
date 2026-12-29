@@ -903,7 +903,7 @@
   "ctr.retention.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN", "SE", "QCE"],
   "ctr.retention.release": ["QS"],
   "ctr.debitnote.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN", "SE", "SK", "PMSUP", "QCE", "HSEE"],
-  "ctr.debitnote.create": ["SE", "SK", "PMSUP", "QCE", "HSEE"],
+  "ctr.debitnote.create": ["SE", "SK", "PMSUP", "QCE", "HSEE", "QS", "PM", "PD"],
   "ctr.matrecon.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN", "SK", "SE"],
   "ctr.matrecon.create": ["SK", "QS"],
   "ctr.labour.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN", "SE", "HRMGR"],

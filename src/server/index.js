@@ -1,4 +1,6 @@
 import {scheduledFinance} from "./modules/ctr/financeAlerts.js";
+import {scheduledDebitNotes} from "./modules/ctr/debitNotes.js";
+import {withCtr} from "./modules/ctr/index.js";
 import {scheduledRegistrations} from "./modules/ctr/registrationLife.js";
 import {scheduledMilestones} from "./modules/proj/milestones.js";
 import {scheduledRates} from "./modules/plant/rates.js";
@@ -26,7 +28,7 @@ const db = openDatabase(config.path);
 try {
   if (["development", "test"].includes(config.mode)) migrateUp(db);
   if (config.demo) seedDemo(db, config);
-  if(config.mode!=="test"){const tick=()=>{try{scheduledFinance({db,config})}catch(error){console.error("Retention review failed",error.message)}try{scheduledRegistrations({db,config})}catch(error){console.error("Registration review failed",error.message)}try{scheduledMilestones({db,config})}catch(error){console.error("Milestone review failed",error.message)}try{scheduledRates({db,config})}catch(error){console.error("Monthly machine rates failed",error.message)}try{scheduledServices(withPlant({db,config}))}catch(error){console.error("Service reminders failed",error.message)}try{scheduledOps({db,config})}catch(error){console.error("IT operations failed",error.message)}try{scheduledUpdates({db,config})}catch(error){console.error("Monthly and leave updates failed",error.message)}try{scheduledInv({db,config})}catch(error){console.error("Reminders of Stores failed",error.message)}try{scheduledCalendar({db,config})}catch(error){console.error("Calendar update failed",error.message)}}; tick();setInterval(tick,60000).unref()}
+  if(config.mode!=="test"){const tick=()=>{try{scheduledDebitNotes(withCtr({db,config}))}catch(error){console.error("Debit notes failed",error.message)}try{scheduledFinance({db,config})}catch(error){console.error("Retention review failed",error.message)}try{scheduledRegistrations({db,config})}catch(error){console.error("Registration review failed",error.message)}try{scheduledMilestones({db,config})}catch(error){console.error("Milestone review failed",error.message)}try{scheduledRates({db,config})}catch(error){console.error("Monthly machine rates failed",error.message)}try{scheduledServices(withPlant({db,config}))}catch(error){console.error("Service reminders failed",error.message)}try{scheduledOps({db,config})}catch(error){console.error("IT operations failed",error.message)}try{scheduledUpdates({db,config})}catch(error){console.error("Monthly and leave updates failed",error.message)}try{scheduledInv({db,config})}catch(error){console.error("Reminders of Stores failed",error.message)}try{scheduledCalendar({db,config})}catch(error){console.error("Calendar update failed",error.message)}}; tick();setInterval(tick,60000).unref()}
   const server = createApp({ db, config }).listen(
     config.port,
     config.host,

@@ -35,7 +35,7 @@ import { mount } from "./iam/index.js";
 export const registry = [
   rmc,
   est,
-  {code:"hse",routePrefix:"/hse",tables:["hse_esg_readings"],mount(api,deps){mountEnergy(api,deps,true)}},
+  {code:"hse",routePrefix:"/hse",tables:["hse_esg_readings","hse_observations"],mount(api,deps){mountEnergy(api,deps,true)}},
   inv,
   ctr,
   plant,

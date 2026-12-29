@@ -1,0 +1,65 @@
+# Temporary: removed again before ERP-074 is merged.
+name: ERP-074 full browsers
+on:
+  push:
+    branches: [erp/ERP-074]
+permissions:
+  contents: write
+concurrency:
+  group: erp-074-full-${{ contains(github.event.head_commit.message, '[full]') && 'all' || github.sha }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    if: contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[specs')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [mobile, tablet, desktop]
+        group: [a, b, c]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run the cases of this part
+        env:
+          PROJECT: ${{ matrix.project }}
+          GROUP: ${{ matrix.group }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          extra=$(echo "$MESSAGE" | sed -n 's/.*\[repeat \([0-9]*\)\].*/--repeat-each=\1/p')
+          only=$(echo "$MESSAGE" | sed -n 's/.*\[specs \([^]]*\)\].*/\1/p')
+          if [ -n "$only" ]; then
+            files=$(for s in $only; do echo e2e/$s.spec.js; done | awk -v n=$(( $(printf %d "'$GROUP") - 97 )) 'NR % 3 == n')
+            [ -n "$files" ] || exit 0
+          else
+            case "$GROUP" in
+              *) exit 0 ;;
+            esac
+          fi
+          npx playwright test $files $extra --project="$PROJECT" --workers=3 --reporter=list,json
+        # The JSON report goes to a file of its own.
+      - if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out && cp "$PLAYWRIGHT_JSON_OUTPUT_NAME" out/ 2>/dev/null || true
+          [ -n "$(ls out)" ] || exit 0
+          [ -d audit-reports/fresh-ui/ERP-074 ] && git status --porcelain audit-reports | grep -q . && cp -r audit-reports/fresh-ui/ERP-074 out/shots || true
+          find test-results -name '*.png' -size -400k -exec cp --parents {} out/ \; 2>/dev/null || true
+          tar czf /tmp/out.tgz -C out .
+          node -e 'const fs=require("fs");fs.writeFileSync("/tmp/b.json",JSON.stringify({encoding:"base64",content:fs.readFileSync("/tmp/out.tgz","base64")}))'
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/b.json --jq .sha)
+          echo "::notice title=results::$sha ${{ matrix.project }}-${{ matrix.group }}"
+    env:
+      PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/report.json

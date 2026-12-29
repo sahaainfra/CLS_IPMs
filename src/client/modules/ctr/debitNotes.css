@@ -1,0 +1,384 @@
+.notePage {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.noteCard {
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  background: var(--surface);
+  padding-block: 7px;
+  min-width: 0;
+}
+.noteCard > .deskSection > h2 {
+  margin-inline: 7px;
+}
+.notePad {
+  padding: 10px 12px;
+}
+.noteColumns {
+  display: grid;
+  align-items: start;
+  gap: 10px;
+}
+.noteColumns > * {
+  min-width: 0;
+}
+.noteWho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 12px 9px;
+}
+.noteBand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  color: var(--brand-desk-heading);
+  border-block: 1px solid var(--brand-desk-edge);
+  background: linear-gradient(
+    110deg,
+    var(--brand-desk-middle),
+    var(--brand-desk-record) 65%,
+    var(--brand-desk-middle)
+  );
+}
+.noteBand strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 720;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.noteBand strong:lang(te),
+.noteBand strong:lang(hi) {
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+.noteBand > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-icon);
+}
+.noteRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 34px;
+  margin-inline: 13px;
+  padding-block: 7px;
+  font-size: var(--body-size);
+}
+.noteRow + .noteRow {
+  border-top: 1px solid var(--edge);
+}
+.noteRow > span {
+  color: var(--muted);
+}
+.noteRow > b {
+  flex: none;
+  max-width: 62%;
+  text-align: end;
+}
+.noteWords {
+  margin: 8px 13px 0;
+}
+.noteEmpty {
+  margin: 8px 13px;
+  color: var(--muted);
+}
+.noteQuote {
+  margin: 8px 7px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--brand-desk-record);
+}
+.noteQuote > svg {
+  vertical-align: -3px;
+  margin-inline-end: 6px;
+}
+.noteActs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.noteCard .noteActs.three {
+  padding: 10px 13px 6px;
+}
+.frame .noteActs > button,
+.frame.frame dialog .noteActs > button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  font-weight: 650;
+  border-radius: 9px;
+}
+.frame .noteActs > button:not(.primary) {
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+.noteAnswer {
+  margin: 4px 13px 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+.noteAnswer p {
+  margin: 0;
+}
+.noteForm textarea,
+.noteAnswer textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.noteForm > .noteRow {
+  margin-inline: 0;
+}
+.noteKinds {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.frame .content .noteKinds button {
+  --target-margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  text-align: start;
+  font-weight: 600;
+  line-height: 1.2;
+  border-color: var(--brand-desk-icon-edge);
+  color: var(--brand-desk-heading);
+}
+.noteKinds svg {
+  flex: none;
+}
+.frame .content .noteKinds button[aria-pressed="true"] {
+  background: var(--brand-desk-section);
+  border-color: var(--brand-desk-accent);
+}
+.noteWide {
+  grid-column: 1/-1;
+  margin: 0;
+  color: var(--muted);
+}
+.notePhoto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.noteTotal {
+  align-items: center;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--brand-desk-heading);
+  background: var(--brand-desk-section);
+}
+.noteTotal > b {
+  font-size: 18px;
+}
+.notePhotos {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 8px 7px;
+}
+.notePhotos:empty {
+  display: none;
+}
+.notePhotos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid var(--edge);
+}
+.noteEvent {
+  display: grid;
+  gap: 1px;
+  margin-inline: 13px;
+  padding-block: 8px;
+}
+.noteEvent + .noteEvent {
+  border-top: 1px solid var(--edge);
+}
+.noteState {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: var(--detail-size);
+  font-weight: 650;
+  white-space: nowrap;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+}
+.noteState:is([data-state="Disputed"], [data-state="Not acknowledged"]) {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+}
+.noteState:is([data-state="On bill"], [data-state="Approved"]) {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+.frame .content .noteOpen {
+  --target-margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.jmsPage :is(.noteTable, .noteLog) .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.noteTable tbody tr {
+  cursor: pointer;
+}
+.noteLog {
+  margin: 4px 0;
+}
+.jmsPage .noteLog :is(th, td) {
+  padding-inline: 13px;
+}
+@media (max-width: 767px) {
+  .notePage > .noteActs.phoneAction {
+    position: sticky;
+    z-index: 2;
+    display: grid;
+    bottom: var(--bottom);
+    padding: 8px 10px;
+    border: 1px solid var(--edge);
+    border-radius: 13px;
+    background: var(--surface);
+  }
+  .jmsPage .noteLog thead {
+    display: table-header-group;
+  }
+  .jmsPage .noteLog tbody {
+    display: table-row-group;
+  }
+  .jmsPage .noteLog tr {
+    display: table-row;
+  }
+  .jmsPage .noteLog td {
+    display: table-cell;
+  }
+  .jmsPage .noteLog td::before {
+    content: none;
+  }
+}
+@media (max-width: 1079px) {
+  .jmsPage .noteTable tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 10px;
+    padding: 8px 12px;
+  }
+  .jmsPage .noteTable tr + tr {
+    border-top: 1px solid var(--edge);
+  }
+  .jmsPage .noteTable thead {
+    display: none;
+  }
+  .jmsPage .noteTable td {
+    display: block;
+    border: 0;
+    padding: 0;
+  }
+  .jmsPage .noteTable td::before {
+    content: none;
+  }
+  /* Name on the left, value on the right. The whole row opens the note. */
+  .noteTable td:nth-child(1) {
+    grid-area: 1/1;
+  }
+  .noteTable td:nth-child(2) {
+    grid-area: 2/1;
+    font-weight: 650;
+  }
+  .noteTable td:nth-child(3) {
+    grid-area: 3/1;
+  }
+  .noteTable td:nth-child(4) {
+    grid-area: 3/2;
+    align-self: end;
+    text-align: end;
+    font-size: var(--detail-size);
+    color: var(--muted);
+  }
+  .noteTable td:nth-child(5) {
+    grid-area: 2/2;
+    font-weight: 700;
+  }
+  .noteTable td:nth-child(6) {
+    grid-area: 1/2;
+    text-align: end;
+  }
+  .noteTable .noteOpen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+@media (min-width: 700px) {
+  .noteColumns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+  .noteRow {
+    min-height: 40px;
+    padding-block: 9px;
+  }
+  .noteBand {
+    padding: 16px 18px;
+  }
+  .noteBand strong {
+    font-size: 24px;
+  }
+  .notePhotos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1080px) {
+  .noteColumns {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  }
+  .noteForm .noteColumns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .noteKinds {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .jmsPage .noteTable :is(th, td) {
+    padding: 7px 12px;
+    vertical-align: middle;
+  }
+  .jmsPage .noteTable tr:last-child td {
+    border-bottom: 0;
+  }
+}

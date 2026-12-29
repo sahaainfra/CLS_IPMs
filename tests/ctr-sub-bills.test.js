@@ -80,10 +80,20 @@ test("RA certification, invoice checks, holds and commitment consumption", async
   assert.equal(
     db
       .prepare(
-        "SELECT sum(amount_paise) n FROM bud_cost_entries WHERE kind='ACTUAL' AND doc_no='SRA-0002'",
+        "SELECT sum(amount_paise) n FROM bud_cost_entries WHERE kind='ACTUAL' AND doc_no='SRA-0002' AND consumes IS NOT NULL",
       )
       .get().n,
     118020000,
+  );
+  // The debit note of our crane goes back to the cost code that it names.
+  assert.deepEqual(
+    db
+      .prepare(
+        "SELECT cost_code,amount_paise FROM bud_cost_entries WHERE kind='ACTUAL' AND doc_no='SRA-0002' AND consumes IS NULL",
+      )
+      .all()
+      .map((r) => ({ ...r })),
+    [{ cost_code: "PLT-OWN", amount_paise: -3600000 }],
   );
   await act(fin, first.id);
   const approved = await qs(lake);

@@ -2,6 +2,9 @@ import { pageBounds } from "../ctr/jmsPool.js";
 import { defineEvent, emit } from "../../platform/events/index.js";
 import { check, valid } from "../eng/validators.js";
 import { ctrScope } from "../ctr/service.js";
+import { files } from "../core/files/service.js";
+import { liveNote, openCost } from "../ctr/debitSources.js";
+import { debitFlag } from "../../../shared/debitNotes.js";
 const right = "ui.quality.view",
   flag = "ff.ctr.p1709";
 for (const name of ["raised", "rectified", "concession_approved", "closed"])
@@ -35,7 +38,70 @@ export function listNcrs(d, r) {
     ),
   };
 }
-export function writeNcr(d, r) {
+// The NCRs whose cost comes back from a subcontractor, with their debit note.
+export function listBackcharges(d, r) {
+  const { s, projectId: p } = ctrScope(
+      d,
+      r.actor,
+      r.query.projectId,
+      right,
+      debitFlag,
+    ),
+    { limit, offset } = pageBounds(r.query),
+    { status = "" } = r.query;
+  check(["", "PENDING", "POSTED"].includes(status), 422, "Unknown status");
+  return {
+    limit,
+    offset,
+    rows: s
+      .all(
+        `SELECT n.id,n.reference,n.status,n.defect,n.location,n.rectification_paise,n.backcharge_paise,n.backcharge_status,n.backcharge_reason,c.name responsible
+         FROM qa_ncrs n LEFT JOIN mdm_catalog c ON c.id=n.responsible_id
+         WHERE n.company_id=? AND n.project_id=? AND n.backcharge_status IS NOT NULL AND (?='' OR n.backcharge_status=?) AND n.deleted_at IS NULL ORDER BY n.created_at DESC,n.id LIMIT ? OFFSET ?`,
+        s.c,
+        p,
+        status,
+        status,
+        limit,
+        offset,
+      )
+      .map((n) => ({
+        ...n,
+        debitNote: liveNote(s, "NCR", n.id)?.reference ?? null,
+      })),
+  };
+}
+const paise = (n) => n == null || (Number.isSafeInteger(n) && n >= 0);
+const costed = (b) => b.rectificationPaise != null || b.backchargePaise != null;
+// What the repair cost, and what of it is charged back.
+function costFields(s, old, b) {
+  check(
+    paise(b.rectificationPaise) && paise(b.backchargePaise),
+    422,
+    "Check the repair cost",
+  );
+  check(
+    old?.backcharge_status !== "POSTED",
+    409,
+    "This NCR is already recovered",
+  );
+  if (old) openCost(s, "NCR", old.id);
+  const rectification_paise =
+      b.rectificationPaise ?? old?.rectification_paise ?? null,
+    backcharge_paise = b.backchargePaise ?? old?.backcharge_paise ?? null,
+    owed = backcharge_paise || rectification_paise;
+  check(
+    owed || !old || !liveNote(s, "NCR", old.id),
+    409,
+    "Cancel the draft debit note first",
+  );
+  return {
+    rectification_paise,
+    backcharge_paise,
+    backcharge_status: owed ? "PENDING" : null,
+  };
+}
+export function writeNcr(d, r, key) {
   const a = r.actor,
     b = r.body,
     { s, projectId: p } = ctrScope(d, a, b.projectId, right, flag);
@@ -44,7 +110,8 @@ export function writeNcr(d, r) {
       (x) => roles.includes(x.code) && (!x.projectId || x.projectId === p),
     );
   let id = r.params.id,
-    event = "raised";
+    event = "raised",
+    charge = costed(b);
   if (!id) {
     check(has("SE", "QCE", "QCMGR"), 403, "Quality or site engineer required");
     const item = b.itemId ? s.find("ctr_work_order_items", b.itemId) : null;
@@ -98,8 +165,22 @@ export function writeNcr(d, r) {
       ctr_wo_item_id: item?.id || null,
       responsible_type: "SUBCONTRACTOR",
       responsible_id: partner || b.partnerId,
+      ...(charge && costFields(s, null, b)),
     });
+    for (const [i, fileId] of (b.fileIds ?? []).entries())
+      files(d).attach(
+        a,
+        { entityType: "qa_ncrs", entityId: id, fileId, kind: "PHOTO" },
+        key + "-photo-" + i,
+      );
+  } else if (b.status === undefined && charge) {
+    const old = s.find("qa_ncrs", id);
+    check(old?.project_id === p, 404, "NCR unavailable");
+    check(has("SE", "QCE", "QCMGR"), 403, "Quality or site engineer required");
+    s.save("qa_ncrs", costFields(s, old, b), old);
+    event = null;
   } else {
+    charge = false;
     const old = s.find("qa_ncrs", id);
     check(old?.project_id === p, 404, "NCR unavailable");
     const status = b.status;
@@ -150,5 +231,11 @@ export function writeNcr(d, r) {
   const row = s.find("qa_ncrs", id);
   if (event)
     emit(d, a, "qa.ncr." + event, { projectId: p, docNo: row.reference, id });
-  return row;
+  if (charge && row.backcharge_status === "PENDING")
+    emit(d, a, "qa.ncr.backcharge", {
+      projectId: p,
+      docNo: row.reference,
+      id,
+    });
+  return s.find("qa_ncrs", id);
 }

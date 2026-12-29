@@ -311,18 +311,20 @@ function adjustments(g, b, gross, day, historical) {
     }
   }
   for (const x of source("ctr_debit_notes")) {
-    if (x.answer === "DISPUTED") continue;
+    // A dispute is over here: only a note that the managers approved is offered.
     const wage = ["WAGE", "WAGES", "WAGE_SHORTFALL"].includes(x.kind);
     add(
       wage ? "WAGES" : "DEBIT",
       wage ? "Wages paid on behalf" : "Debit note",
-      x.amount_paise,
+      x.amount_paise + x.tax_paise,
       x.reference,
       {
         sourceId: x.id,
         note: x.words,
         costCode: x.cost_code,
         budgetLine: x.budget_line_id,
+        // The tax on a recovery is not a credit to the cost code.
+        ...(x.wbs_code && { wbs: x.wbs_code, cost: x.amount_paise }),
       },
     );
   }
