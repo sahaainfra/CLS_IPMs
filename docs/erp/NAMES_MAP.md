@@ -228,7 +228,11 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | mdm.item.migrate | MDSTEW, ACCMGR, CFO | Current |
 | mdm.analyse.view | EST, COMMGR, MDSTEW, ACCMGR, CFO, PM, PD, DIR | Current |
 | mdm.analyse.edit | EST, MDSTEW | Submit a new schedule edition |
-| mdm.partner.edit | MDSTEW, ACCMGR, CFO | Current |
+| mdm.partner.edit | MDSTEW, PROCIC, PROCMGR, ACCMGR, CFO | Current. Opens the partners and their tax and bank pages |
+| mdm.partner.statutory.edit | MDSTEW, PROCIC, PROCMGR | Ask for a change of the tax details of a partner |
+| mdm.partner.bank.edit | MDSTEW, PROCIC, PROCMGR | Ask for a change of the bank account of a partner |
+| mdm.partner.bank.view_full | CFO | Read a full account number. Every reading is written down |
+| mdm.partner.group.link | ACCMGR | Link partners of one group |
 | mdm.partner.queue | MDSTEW, ACCMGR, CFO | Current |
 | ops.backup.download | ITADMIN | Current |
 | ops.backup.run | ITADMIN | Current |
@@ -298,6 +302,9 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /admin/schedule-of-rates | mdm | 103 | mdm.analyse.view | ff.mdm.p0606 |
 | /admin/partners | mdm | 066 | mdm.partner.edit | ff.mdm.p0603 |
 | /admin/partners/partner | mdm | 067 | mdm.partner.edit | ff.mdm.p0603 |
+| /admin/partners/statutory | mdm | 380 | mdm.partner.edit | ff.mdm.p0603 |
+| /admin/partners/changes | mdm | 380 | mdm.partner.edit | ff.mdm.p0603 |
+| /admin/partners/settings | mdm | 380 | mdm.partner.edit | ff.mdm.p0603 |
 | /admin/partners/new | mdm | 067 | mdm.partner.edit | ff.mdm.p0603 |
 | /admin/partners/approvals | mdm | 067 | mdm.partner.queue | ff.mdm.p0603 |
 | /pay/home | pay | 052 | pay.payroll.view | ff.pay.p0801 |
@@ -613,6 +620,12 @@ Use `src/server/modules/proc/`. `service.js` holds the parts every document shar
 `terms.js` holds the clause library: `listClauses`, `listTemplates`, `newVersion` (chain `PROC_TC_LIBRARY`) and `templateFor`, which finds the template of an order by its type, item group and project. `orderTerms.js` holds the terms of one order: `startTerms` copies the template, `changeTerms` is the one place that changes them, `termsInForce` gives the clauses of the revision in force and `orderDeviations` what needs an approval. An order gives its chain two facts, `termsDeviation` and `termCategories`; the steps `PD` and `DIR` of `PROC_ORDER` and `PROC_RELEASE` read them. `rfqTerms.js` holds the terms of a request and the exceptions of a quotation. `vendorLinks.js` holds the page of the vendor (`#vendor-order?<secret>`), and only there terms are accepted. A step of a chain can name `any` of several conditions, and `some` compares a list. The categories, item groups and placeholders are in `src/shared/orderTerms.js`. The days a vendor has are the project parameter `proc.po.ack_days`.
 
 An approved order is committed by emitting `proc.po.approved`, `proc.hire_order.approved` or `proc.service_order.approved` with its budget line (`sourceLineId`). `bud/ledger.js` listens. A committed row follows the present cost code of its budget line, so a cost code revision moves orders with the line. Orders placed before the ERP carry `source: "OPENING"`: they are committed, are not stopped by the budget gate and never count as spend of a month. `proc.pr.consumed` with `consumes` frees the commitment of the indent when its order is approved. `proc.po.amended`, `proc.po.closed` and `proc.po.cancelled` are defined and only checked until the prompts of the orders fill them.
+
+## Partner master: tax details and bank accounts
+
+Use `src/server/modules/mdm/partner*.js`. A partner is one firm in the company, found by its code. Its tax details are in `mdm_catalog.details.statutory`, the numbers are indexed in `mdm_partner_ids`, and its bank accounts are in `mdm_partner_banks`. Nothing else keeps these facts as its own. Two approved doors write them: a partner change (`mdm_partner_changes`, series PCR, chain `MDM_PARTNER_CHANGE`) and the registration of a subcontractor (`takeRegistration`). `ctr/partnerForm.js` takes an approved partner change into the registration.
+
+Later steps read `partnerTax(s, code, day)` for the deduction of tax and `payableAccount(s, code, day)` before a payment, both in `partnerMaster.js`. `payableAccount` says `ready` and why not: no account, a change that waits, a name that is not checked, or the cooling days (`fin.pay.cooling_days`). The event `mdm.partner.bank_changed` tells the last four digits and the first day of payment. Account numbers are sealed by `sealNumber` of `fin/kinds.js`, the one method of the ERP.
 
 ## Printed papers
 

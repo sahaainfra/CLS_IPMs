@@ -3,13 +3,15 @@ import { token, digest } from "./crypto.js";
 import { identity } from "../authz/index.js";
 export const minute = 60000,
   day = 1440 * minute;
+// A test server and its demo data are one process, and share one key.
+let testKey;
 export function authKey(config) {
   if (config.key) {
     if (!/^[a-f\d]{64}$/i.test(config.key))
       throw Error("AUTH_KEY must be 32 bytes in hexadecimal");
     return config.key;
   }
-  if (config.mode === "test") return token();
+  if (config.mode === "test") return (testKey ??= token());
   if (config.mode !== "development")
     throw Error("Set AUTH_KEY before starting this server");
   mkdirSync("data", { recursive: true });

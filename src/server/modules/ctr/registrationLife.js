@@ -12,6 +12,11 @@ import {
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { onHold } from "../proc/vendors.js";
+import {
+  bankAccounts,
+  statutoryOf,
+  takeRegistration,
+} from "../mdm/partnerMaster.js";
 import { atomic, store, today, offset } from "../updates/store.js";
 import {
   application,
@@ -21,6 +26,7 @@ import {
   persist,
   openRequest,
   statusOn,
+  writeForm,
 } from "./registrationFields.js";
 import { settingOf } from "./values.js";
 import { ctrScope } from "./service.js";
@@ -200,7 +206,7 @@ export function reviewFirm(g, r) {
         subcontractor_id: r.id,
         project_id: p,
         kind: "RENEWAL",
-        proposal: JSON.stringify(f),
+        proposal: writeForm(s, f),
         prior_id: meta.requestId,
       },
     );
@@ -216,6 +222,30 @@ export function reviewFirm(g, r) {
       registerRight,
     );
   }
+}
+// A firm that was registered before the partner master kept these numbers.
+function catchUp(g, row) {
+  const { s } = g,
+    partner = s.find("mdm_catalog", row.partner_id);
+  if (
+    row.state !== "DRAFT" &&
+    partner?.state === "APPROVED" &&
+    !statutoryOf(partner).pan &&
+    !bankAccounts(s, partner.code).length
+  )
+    try {
+      takeRegistration(g.deps, g.actor, {
+        partnerId: partner.id,
+        reference: row.reference,
+        day: row.approved_on ?? today(g.deps),
+        form: application(s, row),
+      });
+    } catch (e) {
+      // Another partner has the same number. A person has to look at the two.
+      if (e.status !== 422) throw e;
+      console.warn(row.reference + ": " + e.message);
+    }
+  reviewFirm(g, row);
 }
 const reviewed = new WeakMap();
 export function scheduledRegistrations(deps) {
@@ -236,7 +266,7 @@ export function scheduledRegistrations(deps) {
         "SELECT * FROM ctr_subcontractors WHERE company_id=? AND deleted_at IS NULL",
         companyId,
       ))
-        reviewFirm({ s, actor, deps }, row);
+        catchUp({ s, actor, deps }, row);
     }
   });
   reviewed.set(db, day);

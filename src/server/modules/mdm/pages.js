@@ -6,6 +6,13 @@ import {
   revisionInfo,
   submitVersion,
 } from "./revisions.js";
+import {
+  carryStatutory,
+  conflict,
+  detailsOf,
+  pageFields,
+  partnerRows,
+} from "./partnerMaster.js";
 import { randomUUID } from "node:crypto";
 import { lastRatesPath, ratesView } from "../../../shared/procurement.js";
 import { can } from "../../platform/authz/index.js";
@@ -247,7 +254,7 @@ export function readPage(
       ...(versioned(key) && (!spec || spec.item_id)
         ? revisionInfo(deps, a, s.find(table, id))
         : {}),
-      fields: JSON.parse(r.details),
+      fields: pageFields(r.details),
     };
   }
   if (record) {
@@ -395,6 +402,21 @@ function validate(s, key, p, fields, day, itemId = "") {
   validateCatalog(s, key, p, f, master);
   return f;
 }
+// A GSTIN belongs to one partner. Once the partner is on the master its GSTIN
+// changes with its tax details, which have their own approval.
+function ownGstin(s, r) {
+  const gstin = detailsOf(r).gstin || "",
+    [live] = partnerRows(s, r.code),
+    clash = conflict(null, s, r.code, { gstins: [gstin] });
+  check(!clash, 409, clash);
+  check(
+    !live ||
+      gstin === (detailsOf(live).gstin || "") ||
+      (!r.source_id && !gstin),
+    422,
+    "Change the GSTIN under the tax details of the partner",
+  );
+}
 function ensureUnique(s, r) {
   protectPrefix(s, r);
   if (r.page === "states") {
@@ -416,6 +438,7 @@ function ensureUnique(s, r) {
       "GST state number or project place already assigned",
     );
   }
+  if (r.page === "partners") ownGstin(s, r);
   if (masters.includes(r.page))
     check(
       !s.one(
@@ -688,6 +711,8 @@ function publish(deps, s, r, f) {
         readFacts(s, p, f, unitOk(s, p, old && item), old ? item : ""),
       );
   } else if (old) s.save(table, { state: "SUPERSEDED" }, old);
+  if (r.page === "partners")
+    carryStatutory({ deps, actor: { companyId: s.c, userId: s.me }, s }, r, old);
   if (r.page === "categories") {
     const now = s.find(table, r.id),
       needs_test = markOnApproval(r.code, old);
@@ -720,7 +745,7 @@ export function changeResolver(deps) {
           ...(JSON.parse(r.details).hsnDefault
             ? ["Changed from the HSN rate"]
             : []),
-          ...Object.entries(JSON.parse(r.details)).map(
+          ...Object.entries(pageFields(r.details)).map(
             ([k, v]) =>
               k + " · " + (typeof v === "object" ? JSON.stringify(v) : v),
           ),

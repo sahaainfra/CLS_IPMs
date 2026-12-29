@@ -1,0 +1,268 @@
+/* Forms and lists of the partner pages. The cards are those of the desk. */
+.partnerFields {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.partnerForm fieldset {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.partnerForm legend {
+  padding-inline: 4px;
+  font-weight: 650;
+  color: var(--brand-desk-heading);
+}
+.partnerRepeat {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.partnerForm input[autocapitalize="characters"] {
+  text-transform: uppercase;
+}
+.frame.frame dialog .partnerForm button:not(.primary),
+.frame .partnerForm button:not(.primary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.partnerDrop {
+  justify-self: end;
+}
+.jmsPage label.partnerTick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch);
+}
+.jmsPage label.partnerTick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+}
+.jmsPage p.partnerNote {
+  margin: 0;
+  color: var(--muted);
+}
+.partnerPick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.partnerPick > span:first-child {
+  grid-column: 1/-1;
+}
+.partnerCheck {
+  display: grid;
+  gap: 10px;
+  margin: 8px 13px 6px;
+}
+.partnerNumber {
+  display: grid;
+  gap: 6px;
+  margin: 8px 13px 6px;
+  justify-items: start;
+}
+.frame .content .partnerNumber button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.partnerNumber strong {
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+.frame .content a.partnerFile {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--control);
+  color: var(--brand-desk-action);
+}
+.noteRow.partnerGst > span,
+.noteRow.partnerGst > b {
+  display: grid;
+  gap: 1px;
+}
+.noteRow.partnerGst > span > b {
+  color: var(--ink);
+}
+.partnerGst small {
+  font-weight: 400;
+}
+.partnerAccount {
+  margin-inline: 13px;
+  border-bottom: 1px solid var(--edge);
+}
+.partnerAccount > .noteRow,
+.partnerAccount > .partnerCheck,
+.partnerAccount > .partnerNumber {
+  margin-inline: 0;
+}
+.jmsPage .partnerAccount summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: var(--touch);
+  line-height: 1.3;
+}
+/* Old and new: the field on its own line on a phone, beside them from 700. */
+.jmsPage .partnerCompare tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px 12px;
+  padding: 7px 13px;
+  border-bottom: 1px solid var(--edge);
+}
+.jmsPage .partnerCompare tbody tr:last-child {
+  border-bottom: 0;
+}
+.jmsPage .partnerCompare :is(thead, tbody) {
+  display: block;
+}
+.jmsPage .partnerCompare :is(th, td) {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+.jmsPage .partnerCompare th[scope="row"] {
+  grid-column: 1/-1;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.jmsPage .partnerCompare thead th {
+  background: none;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.jmsPage .partnerCompare thead th:first-child {
+  display: none;
+}
+.partnerCompare td::before {
+  content: none;
+}
+.partnerCompare [data-changed="true"] td:last-child {
+  font-weight: 700;
+  color: var(--brand-desk-action);
+}
+.partnerPage .protocol {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+/* A long name has the whole line on a phone. */
+@media (max-width: 767px) {
+  .partnerPage .noteWho {
+    flex-wrap: wrap;
+  }
+}
+.partnerTools {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.partnerSearch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.partnerTurn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.frame .content .partnerPage > .downloads.chips {
+  flex-wrap: wrap;
+}
+.frame .content .partnerPage > .downloads.chips select {
+  width: auto;
+}
+.noteRow.partnerOption {
+  align-items: center;
+}
+.partnerOption > b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.partnerPage .noteCard:has(> .partnerTable) {
+  padding-block: 0;
+  overflow: hidden;
+}
+.frame.frame .content .partnerTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.frame.frame .content .partnerTable tr.workRow {
+  display: table-row;
+  cursor: pointer;
+}
+.frame.frame .content .partnerTable :is(th, td) {
+  padding: 6px 12px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--edge);
+}
+.frame.frame .content .partnerTable tr:last-child td {
+  border-bottom: 0;
+}
+.frame.frame .content .partnerTable .noteOpen {
+  --target-margin: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  text-align: start;
+  background-color: transparent;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  white-space: nowrap;
+}
+/* Words stay whole. The name of the partner takes the lines it needs. */
+.frame.frame .content .partnerTable :is(th, td) {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.partnerTable .partnerEnd {
+  white-space: nowrap;
+}
+.partnerTable td > small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (min-width: 700px) {
+  .partnerFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .partnerPick {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .partnerPick > span:first-child {
+    grid-column: auto;
+  }
+  .partnerTools {
+    grid-template-columns: minmax(0, 420px) minmax(0, 220px);
+  }
+}
+@media (min-width: 1080px) {
+  .jmsPage .partnerCompare tr {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .jmsPage .partnerCompare th[scope="row"] {
+    grid-column: auto;
+  }
+  .jmsPage .partnerCompare thead th:first-child {
+    display: block;
+  }
+}

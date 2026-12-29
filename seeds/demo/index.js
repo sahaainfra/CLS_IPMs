@@ -3,6 +3,7 @@ import {seedWorkOrders} from "./workOrders.js";
 import { seedWorkRfqs } from "./workRfqs.js";
 import {seedWords} from "./words.js";
 import {seedRegistrations} from "./registrations.js";
+import { seedPartners } from "./partners.js";
 import { seedCalendar } from "./calendar.js";
 import {seedPayPages} from "./pay-pages.js";
 import {provision} from "../../src/server/modules/iam/provision.js";
@@ -28,7 +29,7 @@ export function seedDemo(db, config) {
       ERP_DEMO_SEED: String(config.demo),
       DEMO_PASSWORD: config.password,
     },config.fileRoot,config.baselineOnly,config.skipPlanning,config.skipFinance,config.skipProcurement);
-    if(!config.baselineOnly&&!config.skipPlanning&&!config.skipFinance&&!config.skipProcurement)seedRegistrations(db,config);
+    if(!config.baselineOnly&&!config.skipPlanning&&!config.skipFinance&&!config.skipProcurement){seedRegistrations(db,config);seedPartners(db,config);}
     seedWorkflow(db, config);
     seedRevisions(db, config);
     seedHome(db, config);

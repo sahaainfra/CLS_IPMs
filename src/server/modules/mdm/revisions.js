@@ -1,3 +1,4 @@
+import { pageFields } from "./partnerMaster.js";
 import { change, writer } from "./catalog.js";
 import { pageFor } from "../../../shared/mdmPages.js";
 import { can } from "../../platform/authz/index.js";
@@ -53,7 +54,7 @@ export function revisionOwner(deps) {
       const r = read(a, id),
         profile = !r.page && store(deps, a).find("mdm_item_profiles", id);
       const data = r.page
-        ? JSON.parse(r.details)
+        ? pageFields(r.details)
         : {
             name: r.name,
             category: profile?.category,
@@ -83,6 +84,8 @@ export function revisionInfo(deps, a, row) {
   const s = store(deps, a);
   if (
     !isEnabled(deps.db, "ff.core.revisions", deps.config.mode, s.c) ||
+    // Purchase opens the partners, but not the revisions of the masters.
+    !enabled(deps, a) ||
     !can(a, "core.revision.view", { projectId: row.project_id })
   )
     return {};

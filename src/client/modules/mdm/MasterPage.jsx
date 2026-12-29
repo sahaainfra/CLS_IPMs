@@ -27,6 +27,8 @@ import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import ItemForm from "./ItemForm";
+import { PartnerTabs } from "./partners/parts";
+import { statutoryPath } from "../../../shared/partners";
 import { componentText } from "./labels";
 import "./mdm.css";
 
@@ -246,6 +248,8 @@ function Editor({ page, data, row, save, cancel, t, language, busy }) {
                   readOnly={
                     // Finance fills it from the item category mapping.
                     k === "gl" ||
+                    // The GSTIN changes with the tax details of the partner.
+                    (k === "gstin" && revising) ||
                     (!!row &&
                       ["code", "effective"].includes(k) &&
                       page.key !== "duplicates" &&
@@ -373,6 +377,14 @@ function Record({
     );
   return (
     <article className="panel padBox stack">
+      {row.fields?.kind && row.state === "APPROVED" && (
+        <PartnerTabs
+          code={row}
+          tab="details"
+          project={row.projectId}
+          {...{ go, actor, t }}
+        />
+      )}
       <div className="heading">
         <b>
           {row.projectId} ·{" "}
@@ -576,8 +588,22 @@ export default function MasterPage({
     }
   }
   if (!data) return <Pending t={t} error={list.error} retry={refresh} />;
+  // The purchase desk opens the partners and not the home of the masters.
+  const home = actor.permissions.includes("mdm.record.view")
+    ? ["/mdm/home", "Item Master home"]
+    : [statutoryPath, "Partner tax and bank"];
   if (isNew && !data.canCreate)
-    return <ApiState error={{ state: "forbidden" }} t={t} />;
+    return (
+      <section className="mdmBook stack">
+        <PageHeader
+          t={t}
+          title={t(alias[2])}
+          back={() => go(page.path, "All", "", route.project)}
+          parent={t(page.label)}
+        />
+        <ApiState error={{ state: "forbidden" }} t={t} />
+      </section>
+    );
   if (
     page.key === "items" &&
     (creating ||
@@ -635,8 +661,8 @@ export default function MasterPage({
       <PageHeader
         t={t}
         title={t(alias ? alias[2] : page.label)}
-        back={() => go("/mdm/home")}
-        parent={t("Item Master home")}
+        back={() => go(home[0])}
+        parent={t(home[1])}
         detail={rateBar}
         icon={
           data.canCreate &&
@@ -648,7 +674,10 @@ export default function MasterPage({
               onClick={() =>
                 ["items", "partners"].includes(page.key)
                   ? go(page.path + "/new", "All", "", route.project)
-                  : open("", "new")
+                  : // A bank account changes on the page of its partner.
+                    page.key === "approvals"
+                    ? go(statutoryPath, "All", "", route.project)
+                    : open("", "new")
               }
             >
               <Plus size={17} />

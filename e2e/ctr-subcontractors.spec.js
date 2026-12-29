@@ -48,6 +48,9 @@ everySize("Subcontractor registration", async (page, w) => {
   await expect(main).toContainText("Bhavani Constructions");
   await review("sub-register");
   await open("/#/ctr/subcontractor-changes" + lake);
+  // The change that came from the partner master is approved. None waits.
+  await expect(main).toContainText("SCR-0006");
+  await btn("Waiting").click();
   await expect(main).toContainText("No matching registrations");
   await open(list + "/new" + lake);
   await expect(main).toContainText("Legal name");

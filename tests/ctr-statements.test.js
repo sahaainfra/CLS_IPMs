@@ -276,7 +276,7 @@ test("each statement as a paper of the report kit, in the download log", async (
     kind: "account",
   });
   assert.match(paper.notes, /retention ₹6,06,095\.00/);
-  assert.ok(!JSON.stringify(paper).includes("DEMOC0008B"));
+  assert.ok(!JSON.stringify(paper).includes("DEMOB0008A"));
 });
 const post = (path, body) =>
   fetch(
@@ -358,7 +358,7 @@ test("Finance sends the balance, and the subcontractor answers by link and code"
   const { data: open } = await post("/open", { token: link });
   assert.equal(open.balance, 114420000);
   assert.ok(!/bank change/i.test(JSON.stringify(open)));
-  assert.ok(!JSON.stringify(open).includes("DEMOC0008B"));
+  assert.ok(!JSON.stringify(open).includes("DEMOB0008A"));
   const no = {
     token: link,
     agreed: false,

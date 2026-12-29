@@ -1,5 +1,12 @@
 import { mdmReports } from "../../../shared/mdmReports.js";
 import { categories, itemTypes, pageFor } from "../../../shared/mdmPages.js";
+import {
+  bankChecks,
+  gstStateNames,
+  msmeCategories,
+} from "../../../shared/partners.js";
+import { registerRow } from "./partnerPages.js";
+import { summary as changeRow } from "./partnerChanges.js";
 import { store, today } from "../updates/store.js";
 import { scope } from "./access.js";
 import { can } from "../../platform/authz/index.js";
@@ -31,6 +38,17 @@ const labels = {
   city: "City",
   reason: "Reason",
   pct: "GST %",
+  pan: "PAN ending",
+  states: "GST states",
+  msme: "MSME",
+  ldcTo: "Certificate to",
+  bank: "Bank",
+  last4: "Account ending",
+  check: "Bank check",
+  reference: "Reference",
+  kinds: "Change",
+  maker: "Made by",
+  madeOn: "Made on",
 };
 const columns = (keys) =>
   keys.split(" ").map((key) => ({
@@ -48,6 +66,10 @@ const sets = {
   "item-changes": "project code name reason status",
   "item-rates": "project code name source effective unit rate",
   "item-suppliers": "project code name type city status",
+  "partner-statutory":
+    "project code name type pan states msme ldcTo bank last4 check status",
+  "partner-changes":
+    "project reference name kinds last4 reason maker madeOn status",
 };
 function filters(q) {
   const { from = "", to = "", category = "", itemType = "", status = "" } = q;
@@ -164,7 +186,49 @@ function group(rows, p) {
     count,
   }));
 }
+// The same rows as the pages of the partners. Numbers show their last digits.
+function partnerRows(s, p, key, f, day) {
+  const from = (r) =>
+    (!f.from || r.madeOn >= f.from) && (!f.to || r.madeOn <= f.to);
+  if (key === "partner-changes")
+    return s
+      .all(
+        "SELECT * FROM mdm_partner_changes WHERE company_id=? AND project_id=? AND deleted_at IS NULL AND (?='' OR state=?) ORDER BY created_at DESC,reference DESC",
+        s.c,
+        p,
+        f.status,
+        f.status,
+      )
+      .map((r) => {
+        const x = changeRow(s, r);
+        return {
+          ...x,
+          kinds: x.kinds.join(", "),
+          madeOn: todayIST(x.madeOn),
+          status: x.label,
+        };
+      })
+      .filter(from);
+  return s
+    .all(
+      "SELECT * FROM mdm_catalog WHERE company_id=? AND project_id=? AND page='partners' AND state='APPROVED' AND deleted_at IS NULL ORDER BY code",
+      s.c,
+      p,
+    )
+    .map((r) => {
+      const x = registerRow(s, r, day);
+      return {
+        ...x,
+        type: x.kind,
+        states: x.states.map((c) => gstStateNames[c] ?? c).join(", "),
+        msme: (msmeCategories[x.msme] ?? "").split("|")[0],
+        check: bankChecks[x.check] ?? "",
+        status: x.label,
+      };
+    });
+}
 function read(s, p, key, f, day, rates) {
+  if (key.startsWith("partner-")) return partnerRows(s, p, key, f, day);
   if (["item-requests", "item-duplicates", "item-changes"].includes(key))
     return requests(s, p, key, f);
   if (key === "item-tax-list") {
@@ -314,7 +378,8 @@ export function registerReport(deps, a, key, q) {
   const cols = columns(sets[key] || sets["item-register"]).filter(
     (c) => rates || c.key !== "rate",
   );
-  const countKey = key === "item-tax-list" ? "hsn" : "code";
+  const countKey =
+    { "item-tax-list": "hsn", "partner-changes": "reference" }[key] ?? "code";
   const totals = {
     project: "Total",
     ...(key === "items-by-category"

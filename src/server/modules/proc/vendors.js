@@ -8,6 +8,7 @@ import {
   vendorListEdit,
   vendorStates,
 } from "../../../shared/procurement.js";
+import { openChange } from "../mdm/partnerMaster.js";
 import { chooseProject, procScope } from "./service.js";
 const kinds = ["Supplier", "Subcontractor"];
 // A vendor is an approved partner. Its code is the same in every project.
@@ -35,6 +36,7 @@ export function onHold(s, vendor) {
     const by = s.find("iam_users", work.owner_id)?.name;
     return reason + (by ? " by " + by : "");
   }
+  if (openChange(s, vendor.code)?.bank) return reason;
   return s
     .all(
       "SELECT details FROM mdm_catalog WHERE company_id=? AND page='approvals' AND state IN " +

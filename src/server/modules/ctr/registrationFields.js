@@ -10,6 +10,8 @@ import {
 } from "../../../shared/registration.js";
 import { settingOf } from "./values.js";
 import { offset } from "../updates/store.js";
+import { openNumber, sealNumber } from "../fin/kinds.js";
+import { conflict, linked } from "../mdm/partnerMaster.js";
 export const requests = "ctr_subcontractor_requests",
   firms = "ctr_subcontractors";
 export const rulesOf = (s, p) => settingOf(s, p, "ctr.sub.documents");
@@ -19,12 +21,32 @@ export const fullAccess = (a, p) =>
     (r) =>
       ["ACCMGR", "CFO"].includes(r.code) && (!r.projectId || r.projectId === p),
   );
+// The account number of a form is kept closed, with its last four digits beside
+// it. A form of an earlier edition may still hold the number itself.
+export function writeForm(s, { accountNumber, ...f }) {
+  return JSON.stringify({
+    ...f,
+    ...(accountNumber && {
+      accountLast4: accountNumber.slice(-4),
+      accountSealed: sealNumber(s.deps, accountNumber),
+    }),
+  });
+}
+export function readForm(s, json) {
+  const { accountSealed, accountLast4, ...f } = JSON.parse(json);
+  if (!accountSealed) return f;
+  const accountNumber = openNumber(s.deps, accountSealed);
+  // A number that this server cannot open stays closed and is not lost.
+  return accountNumber === null
+    ? { ...f, accountLast4, accountSealed }
+    : { ...f, accountNumber };
+}
 const mask = (v) => (v ? "•••• " + v.slice(-4) : "");
-export function masked(f) {
+export function masked({ accountSealed, accountLast4, ...f }) {
   return {
     ...f,
     pan: mask(f.pan),
-    accountNumber: mask(f.accountNumber),
+    accountNumber: mask(f.accountNumber || accountLast4),
     gst: (f.gst || []).map((r) => ({ ...r, gstin: mask(r.gstin) })),
   };
 }
@@ -80,7 +102,7 @@ export const columns = (f) => ({
 });
 export function application(s, r) {
   const q = s.find(requests, JSON.parse(r.categories).requestId || r.id);
-  if (q) return JSON.parse(q.proposal);
+  if (q) return readForm(s, q.proposal);
   return {
     name: s.find("mdm_catalog", r.partner_id).name,
     projects: JSON.parse(r.projects),
@@ -97,15 +119,24 @@ export function application(s, r) {
     msmeCategory: r.msme_category,
   };
 }
-export function duplicate(s, f, id = "") {
-  const accounts = new Set((f.gst || []).map((r) => r.gstin).filter(Boolean));
+export function duplicate(s, f, id = "", partner = "") {
+  const accounts = new Set((f.gst || []).map((r) => r.gstin).filter(Boolean)),
+    own =
+      partner ||
+      (id &&
+        s.one(
+          "SELECT p.code FROM ctr_subcontractors r JOIN mdm_catalog p ON p.id=r.partner_id WHERE r.company_id=? AND r.id=?",
+          s.c,
+          id,
+        )?.code) ||
+      "";
   const rows = s.all(
-    "SELECT r.id,r.pan,r.gstin,p.name,q.proposal FROM ctr_subcontractors r JOIN mdm_catalog p ON p.id=r.partner_id LEFT JOIN ctr_subcontractor_requests q ON q.subcontractor_id=r.id AND q.deleted_at IS NULL AND (q.id=json_extract(r.categories,'$.requestId') OR q.state IN ('DRAFT','SUBMITTED','RETURNED')) WHERE r.company_id=? AND r.id<>? AND r.deleted_at IS NULL",
+    "SELECT r.id,r.pan,r.gstin,p.name,p.code,q.proposal FROM ctr_subcontractors r JOIN mdm_catalog p ON p.id=r.partner_id LEFT JOIN ctr_subcontractor_requests q ON q.subcontractor_id=r.id AND q.deleted_at IS NULL AND (q.id=json_extract(r.categories,'$.requestId') OR q.state IN ('DRAFT','SUBMITTED','RETURNED')) WHERE r.company_id=? AND r.id<>? AND r.deleted_at IS NULL",
     s.c,
     id,
   );
   for (const row of rows) {
-    const b = JSON.parse(row.proposal || "{}");
+    const b = readForm(s, row.proposal || "{}");
     const key =
       f.pan && [row.pan, b.pan].includes(f.pan)
         ? "PAN"
@@ -114,9 +145,22 @@ export function duplicate(s, f, id = "") {
           : f.accountNumber && b.accountNumber === f.accountNumber
             ? "Bank account"
             : "";
-    if (key) return key + " already used by " + (b.name || row.name);
+    if (key && !(own && linked(s, own, row.code)))
+      return key + " already used by " + (b.name || row.name);
   }
-  return "";
+  // Suppliers and consultants are on the partner master only.
+  return conflict(s.deps, s, own, {
+    pan: f.pan,
+    gstins: [...accounts],
+    account:
+      f.accountNumber && f.ifsc
+        ? {
+            ifsc: f.ifsc,
+            last4: f.accountNumber.slice(-4),
+            number: f.accountNumber,
+          }
+        : null,
+  });
 }
 const textFields =
   "name tradeName constitution address state city pin siteAddress cin msmeNo msmeCategory pan panName gstStatus lowerNo accountName accountNumber ifsc bank branch licenceNo issuer pfCode esiCode bocwNo insurer policyNo safetyOfficer accidentNotes regions reference1 reference2 workload class";
@@ -152,7 +196,7 @@ function clean(v, keys) {
   }
   return result;
 }
-export function normalize(g, input, id) {
+export function normalize(g, input, id, partner = "") {
   const { s, projectId: p } = g,
     f = clean(input, [
       ...textFields.split(" "),
@@ -267,8 +311,11 @@ export function normalize(g, input, id) {
   for (const { key } of checklist(f, rulesOf(s, p)))
     if (input.documents?.[key])
       f.documents[key] = clean(input.documents[key], ["fileId", "validTo"]);
-  const conflict = duplicate(s, f, id);
-  check(!conflict, 422, conflict);
+  // Where a number of the partner master came from, as long as it is that one.
+  if (input.accountFrom && input.accountNumber === f.accountNumber)
+    f.accountFrom = String(input.accountFrom).slice(0, 40);
+  const clash = duplicate(s, f, id, partner);
+  check(!clash, 422, clash);
   return f;
 }
 export const statusOn = (day, end) =>

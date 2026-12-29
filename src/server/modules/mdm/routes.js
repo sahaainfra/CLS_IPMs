@@ -10,6 +10,7 @@ import { register } from "./service.js";
 import { readPage, writePage } from "./pages.js";
 import { mdmHome } from "./home.js";
 import { listAuthorities, listDisciplines } from "./books.js";
+import { mountPartners } from "./partnerRoutes.js";
 import { replay } from "../../platform/http/idempotency.js";
 const reads = {
   "rate-analyses": rateAnalyses,
@@ -157,6 +158,7 @@ function mountPages(api, deps) {
 
 export function mount(api, deps) {
   mountPages(api, deps);
+  mountPartners(api, deps);
   api.get("/mdm/register", (req, res) =>
     res
       .set("Cache-Control", "private, no-store")
