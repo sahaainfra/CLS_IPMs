@@ -146,6 +146,12 @@ export const chains = {
   SITE_DAILY_LABOUR: [{"code": "CM", "role": "CM", "label": "Construction Manager check"}],
   SITE_DAILY_MEASURES: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "makerRole", "except": "SE"}, "reason": "maker is the Site Engineer"}, {"code": "CM", "role": "CM", "label": "Construction Manager check", "when": {"field": "makerRole", "equals": "SE"}, "reason": "the Site Engineer checks it"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "pmApproval", "equals": true}, "reason": "The option is switched off"}],
   SITE_HINDRANCE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}],
+  // Client billing, provisional until Step 24. The rows of wf_definitions decide.
+  BILL_CERTIFICATION: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}],
+  BILL_MB: [{"code":"SE","role":"SE","label":"Site Engineer"},{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"}],
+  BILL_OVERRIDE: [{"code":"PD","role":"PD","label":"Project Director"}],
+  BILL_RECEIPT: [{"code":"ACCMGR","role":"ACCMGR","label":"Accounts Manager"}],
+  CLIENT_BILL: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"final","equals":true},{"field":"override","equals":true}]},"reason":"Not a final bill and no gate override"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.
   ...matrix10,

@@ -23,7 +23,7 @@ import { store, today } from "../updates/store.js";
 import { copyWord } from "./copies.js";
 import { protocolOf } from "./papers.js";
 import { revisionWord } from "./register.js";
-import { chosenProjects, inUse, inUseSql, isReleased, revName } from "./service.js";
+import { chosenProjects, inUse, inUseSql, isReleased, revName, toProofSql } from "./service.js";
 const states = new Set(Object.values(registerChips).filter(Boolean)),
   json = JSON.stringify,
   within = "IN (SELECT value FROM json_each(?))";
@@ -32,7 +32,7 @@ const has = (rule) =>
 const releasedSql =
     "(r.released_at IS NOT NULL OR (r.source='EARLIER' AND r.state='APPROVED'))",
   withClientSql =
-    "r.state='DRAFT' AND r.superseded_at IS NULL AND EXISTS(SELECT 1 FROM engg_transmittal_items i JOIN engg_transmittals t ON t.id=i.transmittal_id WHERE i.revision_id=r.id AND i.response_code IS NULL AND t.direction='OUT' AND t.purpose='APPROVAL' AND t.state='SENT' AND i.deleted_at IS NULL AND t.deleted_at IS NULL)";
+    `r.state='DRAFT' AND r.superseded_at IS NULL AND EXISTS(SELECT 1 FROM engg_transmittal_items i JOIN engg_transmittals t ON t.id=i.transmittal_id WHERE i.revision_id=r.id AND i.response_code IS NULL AND t.direction='OUT' AND t.purpose='APPROVAL' AND t.state='SENT' AND i.deleted_at IS NULL AND t.deleted_at IS NULL AND NOT ${toProofSql})`;
 // A drawing belongs to a WBS code by its own link or by the activity that needs
 // it. A code covers the codes under it. Three times the code goes in.
 const linkedSql = `EXISTS(SELECT 1 FROM engg_drawing_links l WHERE l.drawing_id=d.id AND l.deleted_at IS NULL AND (

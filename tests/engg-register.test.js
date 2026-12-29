@@ -247,6 +247,8 @@ test("Rev C replaces Rev B at the release, not before, and closes what waited fo
   const old = await kiran("engg/drawings/" + b.id);
   assert.deepEqual([old.asked, old.currentId], [b.id, c.id]);
   assert.ok((await height(await kiran("engg/revisions/" + b.id + "/file"))) > 610);
+  // The reader of the picked drawings (ERP-084) puts the same band on it.
+  assert.ok((await height(await kiran("engg/drawing-refs/" + b.id + "/file"))) > 610);
   const rows = (await site("kiran.j")).rows.filter((r) => r.number === "LVR-STR-TB-305");
   assert.deepEqual(rows.map((r) => r.revision), ["C"]);
   await refused("ramesh.p", "engg/revisions/" + b.id + "/release", 409, "POST", { scope: "PROJECT" });

@@ -24,7 +24,6 @@
   "Not issued yet": {"en": "Not issued yet", "te": "ఇంకా ఇవ్వలేదు", "hi": "अभी जारी नहीं", "state": "new"},
   "No revision yet": {"en": "No revision yet", "te": "ఇంకా రివిజన్ లేదు", "hi": "अभी रिवीज़न नहीं है", "state": "new"},
   "Open drawing": {"en": "Open drawing", "te": "డ్రాయింగ్ తెరవండి", "hi": "ड्रॉइंग खोलें", "state": "new"},
-  "{n} of {total}": {"en": "{n} of {total}", "te": "{total} లో {n}", "hi": "{total} में से {n}", "state": "new"},
   "Acknowledge copy": {"en": "Acknowledge copy", "te": "కాపీ అందింది", "hi": "कॉपी मिली", "state": "new"},
   "Release to site": {"en": "Release to site", "te": "సైట్‌కి విడుదల", "hi": "साइट को रिलीज़", "state": "new"},
   "Releases to site": {"en": "Releases to site", "te": "సైట్‌కి విడుదలలు", "hi": "साइट को दी गई रिलीज़", "state": "new"},

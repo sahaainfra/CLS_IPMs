@@ -1,5 +1,6 @@
 // The drawings of a piece of work: what the picker offers, what a new record
 // gets by itself, and how a reference stands today. Reads only.
+import { banded } from "../../platform/files/band.js";
 import { can } from "../../platform/authz/index.js";
 import {
   drawingPick,
@@ -223,6 +224,7 @@ export function defaultList(deps, r) {
 export function stateList(deps, r) {
   const { actor } = r;
   check(actor?.userId, 401, "Sign in required");
+  check(actor.permissions.includes(drawingPick), 403, "Drawings access denied");
   const s = store(deps, actor),
     ids = listOf(
       String(r.query?.revisions ?? "")
@@ -244,7 +246,7 @@ export function stateList(deps, r) {
 }
 // The file of a revision as it stands, for as long as the person is signed in.
 // The rights are checked at every opening.
-export function openFile(deps, r) {
+export async function openFile(deps, r) {
   const { actor, revision, drawing } = revisionScope(
     deps,
     r.actor,
@@ -255,11 +257,13 @@ export function openFile(deps, r) {
   check(revision.file_id, 404, "This revision has no file");
   const service = files(deps),
     { downloadUrl } = service.get(actor, revision.file_id),
-    { bytes, mime } = service.download(
+    file = service.download(
       actor,
       revision.file_id,
       Object.fromEntries(new URL(downloadUrl, "http://erp").searchParams),
-    );
+    ),
+    // An old sheet carries its red band here too (ERP-083).
+    { bytes, mime } = file.band ? await banded(file, file.band) : file;
   return {
     inline: true,
     bytes,
