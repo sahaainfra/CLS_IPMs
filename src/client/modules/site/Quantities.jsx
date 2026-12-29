@@ -301,35 +301,37 @@ function Sheet({ id, actor, back, go, hasPath, t }) {
         }}
       />
     );
-  const actions = d && [
-    d.canSend && (
-      <button
-        key="send"
-        type="button"
-        className="primary"
-        disabled={busy || !d.lines.length}
-        onClick={() => send(id + "/send", "POST", {}, refresh)}
-      >
-        {t("Send for approval")}
-      </button>
-    ),
-    d.canEdit && (
-      <button key="edit" type="button" onClick={() => edit(true)}>
-        {t("Change")}
-      </button>
-    ),
-    d.canRenew && (
-      <button
-        key="renew"
-        type="button"
-        onClick={() =>
-          go(quantitiesPath, "All", "", d.project_id, { q: d.revision_id })
-        }
-      >
-        {t("Correct in a new sheet")}
-      </button>
-    ),
-  ].filter(Boolean);
+  const actions =
+    d &&
+    [
+      d.canSend && (
+        <button
+          key="send"
+          type="button"
+          className="primary"
+          disabled={busy || !d.lines.length}
+          onClick={() => send(id + "/send", "POST", {}, refresh)}
+        >
+          {t("Send for approval")}
+        </button>
+      ),
+      d.canEdit && (
+        <button key="edit" type="button" onClick={() => edit(true)}>
+          {t("Change")}
+        </button>
+      ),
+      d.canRenew && (
+        <button
+          key="renew"
+          type="button"
+          onClick={() =>
+            go(quantitiesPath, "All", "", d.project_id, { q: d.revision_id })
+          }
+        >
+          {t("Correct in a new sheet")}
+        </button>
+      ),
+    ].filter(Boolean);
   return (
     <div className="sitePage">
       <PageHeader
@@ -344,7 +346,7 @@ function Sheet({ id, actor, back, go, hasPath, t }) {
         <ItemWait error={error} t={t} />
       ) : (
         <>
-          <div className="siteSplit">
+          <div className="siteSplit siteScroll">
             <section className="siteCard">
               <DeskSection
                 title={t("Quantities")}
@@ -449,12 +451,9 @@ function NewSheet({ revisionId, actor, back, open, t }) {
 const milli = (text) => Math.round(Number(text) * 1000);
 function SheetForm({ start, sheet = null, back, done, t }) {
   const { busy, send, error } = useSend("site/quantities", t),
-    info = useServerData(
-      !start.elements,
-      "site/quantities/start",
-      "",
-      { revisionId: start.revisionId },
-    ).data,
+    info = useServerData(!start.elements, "site/quantities/start", "", {
+      revisionId: start.revisionId,
+    }).data,
     elements = start.elements ?? info?.elements ?? [],
     [basis, write] = useState(start.basis),
     [lines, set] = useState(() =>
@@ -471,7 +470,16 @@ function SheetForm({ start, sheet = null, back, done, t }) {
           : { projectId: start.projectId, revisionId: start.revisionId }),
         basis,
         lines: lines.map(
-          ({ elementId, kind, itemId, material, grade, unit, milli: n, note }) => ({
+          ({
+            elementId,
+            kind,
+            itemId,
+            material,
+            grade,
+            unit,
+            milli: n,
+            note,
+          }) => ({
             elementId,
             kind,
             itemId: itemId || undefined,
@@ -515,12 +523,8 @@ function SheetForm({ start, sheet = null, back, done, t }) {
         t={t}
         back={back}
       />
-      <section className="siteCard">
-        <DeskSection
-          title={t("Quantities")}
-          icon={Boxes}
-          count={lines.length}
-        >
+      <section className="siteCard siteScroll">
+        <DeskSection title={t("Quantities")} icon={Boxes} count={lines.length}>
           <div className="siteForm">
             <label>
               {t("Paper that the figures come from")}
@@ -702,9 +706,7 @@ function LineForm({ line, elements, projectId, close, done, t }) {
               required
               maxLength={20}
               defaultValue={
-                line.unit ??
-                item?.unit ??
-                (kind === "CONCRETE" ? "m³" : "")
+                line.unit ?? item?.unit ?? (kind === "CONCRETE" ? "m³" : "")
               }
             />
           </label>

@@ -45,7 +45,9 @@ export default function Planning({ actor, go, route, scope, hasPath }) {
         parent={t("Site work")}
         glyph={<CalendarDays />}
         t={t}
-        back={() => go(hasPath(deskPath) ? deskPath : "/home", "All", "", scope)}
+        back={() =>
+          go(hasPath(deskPath) ? deskPath : "/home", "All", "", scope)
+        }
         primary={
           <button
             type="button"

@@ -205,19 +205,24 @@ export function startQuantities(deps, { actor, query: q = {} }) {
 }
 // Items of the material master for the lines of a sheet.
 export function findItems(deps, { actor, query: q = {} }) {
-  const [project] = siteProjects(deps, actor, q.projectId, quantityCreate, flag),
+  const [project] = siteProjects(
+      deps,
+      actor,
+      q.projectId,
+      quantityCreate,
+      flag,
+    ),
     g = siteScope(deps, actor, project.code, quantityCreate, flag),
     text = textOf(q.q, "Check the search", { most: 100 }) ?? "",
     like = "%" + text.replace(/[\\%_]/g, "\\$&") + "%";
-  return g.s
-    .all(
-      `SELECT i.id,i.code,i.name,coalesce(p.stock_unit,p.unit) unit FROM mdm_items i JOIN mdm_item_profiles p ON p.id=i.id
+  return g.s.all(
+    `SELECT i.id,i.code,i.name,coalesce(p.stock_unit,p.unit) unit FROM mdm_items i JOIN mdm_item_profiles p ON p.id=i.id
        WHERE i.company_id=? AND i.project_id=? AND i.in_use=1 AND i.deleted_at IS NULL AND (i.name LIKE ? ESCAPE '\\' OR i.code LIKE ? ESCAPE '\\') ORDER BY i.name LIMIT 20`,
-      g.s.c,
-      g.projectId,
-      like,
-      like,
-    );
+    g.s.c,
+    g.projectId,
+    like,
+    like,
+  );
 }
 // ---------- writing ----------
 function lineOf(g, known, x) {
@@ -351,7 +356,11 @@ export function sendQuantities(deps, { actor, params }, key) {
       { state: "SUBMITTED", sent_at: instant(deps), sent_back: null },
       row,
     );
-    sendPaper(g, { type: quantityType, id: row.id, number: row.reference }, key);
+    sendPaper(
+      g,
+      { type: quantityType, id: row.id, number: row.reference },
+      key,
+    );
     return sheetPaper(g, g.s.find(sheets, row.id));
   });
 }
@@ -393,7 +402,8 @@ export const quantityResolver = (deps) =>
     table: sheets,
     right: quantityView,
     flag,
-    link: (x) => quantitiesPath + "?id=" + x.doc_id + "&project=" + x.project_id,
+    link: (x) =>
+      quantitiesPath + "?id=" + x.doc_id + "&project=" + x.project_id,
     context: (actor, projectId) => ({
       makerRole: hasRole(actor, "QS", projectId) ? "QS" : "SE",
     }),

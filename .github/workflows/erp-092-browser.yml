@@ -47,6 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           rm -f out/words/*/widths.jsonl
+          find out/words -name '*.png' -delete 2>/dev/null || true
           git status --porcelain audit-reports | grep -q . && cp -r audit-reports/fresh-ui out/shots || true
           find test-results -name '*.png' -size -400k -exec cp --parents {} out/ \; 2>/dev/null || true
           tar czf /tmp/out.tgz -C out .

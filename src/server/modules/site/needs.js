@@ -2,10 +2,7 @@
 // quantities, what is asked for and came already, what is left, and how much of
 // the concrete is cleared by an inspection. This only reads. A request, an
 // inspection and a measurement read the same lines and check them again.
-import {
-  deskFlag as flag,
-  deskView,
-} from "../../../shared/site.js";
+import { deskFlag as flag, deskView } from "../../../shared/site.js";
 import {
   quantitiesPath,
   quantityCreate,

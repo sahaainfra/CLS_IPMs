@@ -51,7 +51,13 @@ export function visibleItems(scopes) {
       args["p" + n] = g.projectId;
       return `(i.project_id=:p${n}${allOpen(g) ? "" : " AND " + named})`;
     });
-  return { where: "i.company_id=:c AND i.deleted_at IS NULL AND (" + parts.join(" OR ") + ")", args };
+  return {
+    where:
+      "i.company_id=:c AND i.deleted_at IS NULL AND (" +
+      parts.join(" OR ") +
+      ")",
+    args,
+  };
 }
 const done = doneStates.map((x) => `'${x}'`).join(),
   // A thread is new for a person when somebody else wrote after the person's own
@@ -81,9 +87,13 @@ const tabSql = {
 export const run = (s, method, sql, args) =>
   s.deps.db
     .prepare(sql)
-    [
-      method
-    ](Object.fromEntries(Object.entries(args).filter(([k]) => new RegExp(":" + k + "\\b").test(sql))));
+    [method](
+      Object.fromEntries(
+        Object.entries(args).filter(([k]) =>
+          new RegExp(":" + k + "\\b").test(sql),
+        ),
+      ),
+    );
 // ---------- one row ----------
 const names = (s, ids) =>
   new Map(
@@ -192,9 +202,8 @@ export function deskRows(scopes, list) {
       drawingRefs: x.drawingRefs,
       blockedBy: x.blockedBy,
       actions: x.actions,
-      newComments: steps
-        .slice(mine + 1)
-        .filter((e) => e.action === "comment").length,
+      newComments: steps.slice(mine + 1).filter((e) => e.action === "comment")
+        .length,
       lastComment: steps.findLast((e) => e.action === "comment")?.note ?? null,
       history: steps.map(step),
     };
@@ -514,16 +523,14 @@ function blockerOf(g, by) {
   check(row?.project_id === g.projectId, 422, "Choose what stops the work");
   return { kind: by.kind, id: row.id, number: row.reference };
 }
-const mentionTask = (itemId, userId) =>
-  "site-mention:" + itemId + ":" + userId;
+const mentionTask = (itemId, userId) => "site-mention:" + itemId + ":" + userId;
 function mention(g, item, ids) {
   for (const id of new Set(ids)) {
     if (id === g.actor.userId) continue;
     // Who may not open the item is not called to it.
     const person = g.s.person(id);
     check(
-      person &&
-        openItemFor(g, person, item.id),
+      person && openItemFor(g, person, item.id),
       422,
       "Choose a person who can see this work",
     );

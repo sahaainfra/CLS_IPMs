@@ -26,9 +26,7 @@ const open = (deps, actor, projectId) =>
   isEnabled(deps.db, flag, deps.config.mode, actor.companyId);
 // The end of the day, or the hour, that an item is due.
 export const dueAt = (i) =>
-  Date.parse(
-    i.due_on + "T" + (i.due_time ?? "23:59") + ":00+05:30",
-  );
+  Date.parse(i.due_on + "T" + (i.due_time ?? "23:59") + ":00+05:30");
 // Past due: the person who has it. A day later: the reviewer too. Blocked for
 // more than a day: the Construction Manager.
 export function deskNotices(deps, actor, projectId) {

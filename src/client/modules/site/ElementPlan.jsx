@@ -205,7 +205,9 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
                     aria-pressed={n === shown}
                     onClick={() => open(n)}
                   >
-                    {d.revision ? revisionName(d) : (d.drawingNo ?? t("Drawing"))}
+                    {d.revision
+                      ? revisionName(d)
+                      : (d.drawingNo ?? t("Drawing"))}
                   </button>
                 ))}
               </DeskTabs>
@@ -254,7 +256,9 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
                   title={e.name}
                   onClick={() => toggle(e)}
                 >
-                  {known.includes(e.id) && <Check size={14} aria-hidden="true" />}
+                  {known.includes(e.id) && (
+                    <Check size={14} aria-hidden="true" />
+                  )}
                   {e.code}
                 </button>
               ))}
@@ -368,9 +372,7 @@ function Bare({ bare, s, manage, go, t }) {
             <li key={e.id} data-bare={e.code}>
               <span>
                 <b>{e.code}</b>
-                <small>
-                  {revisionName(e)}
-                </small>
+                <small>{revisionName(e)}</small>
               </span>
               {manage ? (
                 <button
@@ -463,7 +465,9 @@ function Needs({ groups, title, t }) {
           </table>
         ))}
         <p className="siteNote">
-          {t("Planned quantities from approved sheets. They are no measurement.")}
+          {t(
+            "Planned quantities from approved sheets. They are no measurement.",
+          )}
         </p>
       </DeskSection>
     </section>
@@ -485,13 +489,7 @@ function Sources({ groups, t }) {
                   <span>
                     <b>{l.elementCode}</b>
                     <small>
-                      {[
-                        l.wbsCode,
-                        revisionName(l),
-                        l.sheet,
-                        l.basis,
-                        l.note,
-                      ]
+                      {[l.wbsCode, revisionName(l), l.sheet, l.basis, l.note]
                         .filter(Boolean)
                         .join(" · ")}
                     </small>

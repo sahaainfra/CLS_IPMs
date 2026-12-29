@@ -11,7 +11,11 @@ import {
 } from "../../../shared/siteDesk";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
-import { PageHeader, Toolbar, usePhone } from "../../platform/workdesk/PageHeader";
+import {
+  PageHeader,
+  Toolbar,
+  usePhone,
+} from "../../platform/workdesk/PageHeader";
 import { AssignWork } from "./DeskAction";
 import { DeskItem, ItemWait, useItem } from "./DeskItem";
 import { ItemState, shortDay, SiteQueue } from "./deskParts";
@@ -99,7 +103,9 @@ export default function WorkDesk({ actor, go, route, scope, hasPath }) {
   ) : (
     id && <ItemWait error={item.error} t={t} />
   );
-  const lone = phone && route.id;
+  const lone = phone && route.id,
+    // An item stays open beside the queue also when it has left the list.
+    beside = !phone && (route.id || data?.rows.length > 0) && detail;
   return (
     <div className="sitePage">
       <PageHeader
@@ -108,7 +114,9 @@ export default function WorkDesk({ actor, go, route, scope, hasPath }) {
         glyph={<ClipboardList />}
         t={t}
         back={() =>
-          lone ? go(deskPath, "All", "", project) : go("/home", "All", "", scope)
+          lone
+            ? go(deskPath, "All", "", project)
+            : go("/home", "All", "", scope)
         }
         primary={
           makers.length > 0 && !lone ? (
@@ -225,7 +233,7 @@ export default function WorkDesk({ actor, go, route, scope, hasPath }) {
               </DeskTabs>
             }
           />
-          <div className={"siteSplit" + (data.rows.length ? "" : " siteLone")}>
+          <div className={"siteSplit" + (beside ? "" : " siteLone")}>
             <section className="siteCard">
               {data.rows.length ? (
                 <ul className="siteRows">
@@ -263,7 +271,7 @@ export default function WorkDesk({ actor, go, route, scope, hasPath }) {
                 </div>
               )}
             </section>
-            {!phone && data.rows.length > 0 && detail}
+            {beside}
           </div>
         </>
       )}

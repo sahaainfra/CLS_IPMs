@@ -52,7 +52,8 @@ everySize(
     const root = page.locator(".sitePage"),
       dialog = page.getByRole("dialog"),
       phone = w < 700,
-      row = (reference) => root.locator('.deskRow[data-ref="' + reference + '"]'),
+      row = (reference) =>
+        root.locator('.deskRow[data-ref="' + reference + '"]'),
       detail = root.locator("[data-item]"),
       tab = (key) => root.locator('[data-tab="' + key + '"]');
     // A filter stands in the bar, or in the sheet of a phone.
@@ -129,9 +130,7 @@ everySize(
     await expect(detail).toContainText("Sent back");
     // The blocked work of the bridge names its query.
     await projectSession(page, "gopal.k", () => code);
-    await page.goto(
-      "/#/site/desk?project=NH44-B&id=" + item("WI-0206").id,
-    );
+    await page.goto("/#/site/desk?project=NH44-B&id=" + item("WI-0206").id);
     await expect(detail).toContainText("TQ-0015");
     await expect(detail).toContainText("Technical query");
     await review(page, w, "blocked");

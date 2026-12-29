@@ -145,8 +145,7 @@ export function DeskAction({ actor, item, action, close, done, t }) {
                 </option>
                 {(form?.people ?? [])
                   .filter(
-                    (p) =>
-                      ![item.holder.id, item.reviewer?.id].includes(p.id),
+                    (p) => ![item.holder.id, item.reviewer?.id].includes(p.id),
                   )
                   .map((p) => (
                     <option key={p.id} value={p.id}>
@@ -271,7 +270,11 @@ export function AssignWork({
     );
   }
   return (
-    <Overlay title={from ? "Assign follow-up" : "Assign work"} close={close} t={t}>
+    <Overlay
+      title={from ? "Assign follow-up" : "Assign work"}
+      close={close}
+      t={t}
+    >
       <form className="siteForm" onSubmit={submit}>
         {projects.length > 1 && !from && (
           <label>

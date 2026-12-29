@@ -78,9 +78,7 @@ on("plan.weekly_plan.approved", (p, actor, deps) => {
   )
     return;
   const maker = [actor, s.person(p.makerId)].find(
-      (u) =>
-        u &&
-        ["PM", "CM", "SE"].some((r) => hasRole(u, r, p.projectId)),
+      (u) => u && ["PM", "CM", "SE"].some((r) => hasRole(u, r, p.projectId)),
     ),
     owner = s.role("SE", p.projectId),
     reviewer = s.role("CM", p.projectId);

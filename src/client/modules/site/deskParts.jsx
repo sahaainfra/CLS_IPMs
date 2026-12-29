@@ -28,10 +28,13 @@ export const rupees = (paise) =>
       });
 export const shortDay = (day) =>
   day
-    ? new Date(day.length === 10 ? day + "T00:00:00+05:30" : day).toLocaleDateString(
-        "en-GB",
-        { day: "numeric", month: "short", timeZone: "Asia/Kolkata" },
-      )
+    ? new Date(
+        day.length === 10 ? day + "T00:00:00+05:30" : day,
+      ).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        timeZone: "Asia/Kolkata",
+      })
     : "—";
 export const clock = (at) =>
   new Date(at).toLocaleTimeString("en-IN", {

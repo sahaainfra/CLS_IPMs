@@ -69,7 +69,14 @@
   padding: 8px 6px 4px;
 }
 .frame.frame
-  :is(.siteButtons, .siteWarn, .siteChanges, .siteNote, .sitePhotoPick, .sitePickedItem)
+  :is(
+    .siteButtons,
+    .siteWarn,
+    .siteChanges,
+    .siteNote,
+    .sitePhotoPick,
+    .sitePickedItem
+  )
   button:not(.primary, .workRow) {
   --target-margin: 0;
   display: inline-flex;
@@ -182,6 +189,14 @@
 .siteSums tbody th {
   font-weight: 650;
 }
+/* A word of a table is never broken: the column takes its longest word. */
+.sitePage .siteSums :is(th, td, small) {
+  overflow-wrap: normal;
+}
+/* Space for the finger between a section bar and the choices under it. */
+.siteCard .deskTabs {
+  margin: 8px 6px;
+}
 .siteSums tfoot :is(th, td) {
   font-weight: 700;
   background: var(--brand-desk-record);
@@ -261,5 +276,29 @@
   }
   .sitePage[data-plan] > :not(.sitePicked, .siteList) {
     grid-column: 1/-1;
+  }
+}
+/* On a phone the page scrolls above its buttons, so no row stands behind them. */
+@media (max-width: 767px) {
+  .sitePage:has(> .phoneAction:not(:empty)) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(
+      100dvh - var(--top-height) - var(--bottom) - 2 * var(--page-inset)
+    );
+  }
+  .sitePage:has(> .phoneAction:not(:empty)) > .siteScroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scroll-padding-block: var(--section-gap);
+  }
+  .frame .sitePage > .phoneAction:not(:empty) {
+    position: static;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
   }
 }

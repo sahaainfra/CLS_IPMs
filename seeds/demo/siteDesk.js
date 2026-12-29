@@ -91,7 +91,12 @@ export function seedSiteDeskRows(db, config) {
       "SELECT e.actor_id,e.item_id,e.photo_ids_json,e.at FROM site_work_item_events e WHERE e.company_id=? AND e.photo_ids_json<>'[]' ORDER BY e.at,e.id",
       s.c,
     )) {
-      at(new Date(Date.parse(e.at) + 19800000).toISOString().slice(0, 16).replace("T", " "));
+      at(
+        new Date(Date.parse(e.at) + 19800000)
+          .toISOString()
+          .slice(0, 16)
+          .replace("T", " "),
+      );
       const item = s.find("site_work_items", e.item_id);
       keepPhotos(
         { deps, actor: s.person(e.actor_id) },
@@ -128,7 +133,8 @@ export function seedSiteDeskRows(db, config) {
         body: {
           projectId: lake,
           revisionId,
-          basis: "Bar bending schedule BBS-208 and measurement sheet of level 12",
+          basis:
+            "Bar bending schedule BBS-208 and measurement sheet of level 12",
           lines: [
             [120, 1200, 2000],
             [135, 1350, 2500],
