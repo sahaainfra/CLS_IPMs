@@ -15,7 +15,7 @@ import {
   nextNumber,
 } from "./service.js";
 import { party } from "./workOrders.js";
-import { holdReasons } from "./registrationLife.js";
+import { holdWords } from "./payCheck.js";
 import { settingOf } from "./values.js";
 import { pageBounds } from "./jmsPool.js";
 import {
@@ -78,7 +78,7 @@ function hold(g) {
     { s, bill: b, firm, o } = g;
   return [
     b.hold_words,
-    holdReasons(s, firm, day),
+    holdWords(g, firm),
     o.guarantee_to &&
     o.guarantee_to < day &&
     accounts(g).left > 0
@@ -203,7 +203,7 @@ export function listBills(d, r) {
         s.c,
         p,
       )
-      .map((f) => [f.id, holdReasons(s, f, day)]),
+      .map((f) => [f.id, holdWords(g, f)]),
   );
   const holdIds = JSON.stringify(
     [...held].filter(([, v]) => v).map(([id]) => id),

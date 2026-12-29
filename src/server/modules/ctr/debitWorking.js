@@ -8,17 +8,21 @@ import {
   debitMake,
   safetyOption,
 } from "../../../shared/debitNotes.js";
+import { labourFlag, wagesOption } from "../../../shared/labour.js";
+import { isEnabled } from "../core/flags.js";
 import { days, role } from "./financeLedger.js";
 import { ctrOption, settingOf } from "./values.js";
 export const notes = "ctr_debit_notes";
 const most = 100_000_000_000;
 const whole = (n, max = most) => Number.isSafeInteger(n) && n > 0 && n <= max;
 const managers = ["PM", "PD"];
-// Delay is claimed by the managers. They decide the other notes, so they make
-// no other kind.
+// Delay is claimed by the managers, and the Project Manager records wages that
+// we paid. They decide the other notes, so they make no other kind.
+const theirs = { DELAY: managers, WAGES_ON_BEHALF: ["PM"] };
 export const canMake = (g, kind) =>
-  kind === "DELAY"
-    ? role(g, ...managers) &&
+  Object.hasOwn(theirs, kind)
+    ? (kind !== "WAGES_ON_BEHALF" || paysWages(g)) &&
+      role(g, ...theirs[kind]) &&
       can(g.actor, debitMake, { projectId: g.projectId })
     : can(
         {
@@ -28,6 +32,9 @@ export const canMake = (g, kind) =>
         debitMake,
         { projectId: g.projectId },
       );
+const paysWages = (g) =>
+  isEnabled(g.deps.db, labourFlag, g.deps.config.mode, g.s.c) &&
+  ctrOption(g.s, g.projectId, wagesOption);
 const terms = (o) => JSON.parse(o.order_detail || "{}");
 export const hireRates = (o) =>
   (terms(o).machines ?? []).map((m, index) => ({
@@ -314,6 +321,48 @@ const work = {
       ],
     };
   },
+  // Wages that we paid straight to the workers of the subcontractor.
+  WAGES_ON_BEHALF(g, b) {
+    check(
+      date(b.from) && date(b.to) && b.from <= b.to && b.to <= today(g.deps),
+      422,
+      "Check the dates",
+    );
+    check(
+      Array.isArray(b.workers) &&
+        b.workers.length > 0 &&
+        b.workers.length <= 300 &&
+        b.workers.every(
+          (w) =>
+            valid(w?.name) &&
+            whole(w.daysMilli, (days(b.from, b.to) + 1) * 1000) &&
+            whole(w.amountPaise),
+        ),
+      422,
+      "Enter the name, days and amount of each worker",
+    );
+    const workers = b.workers.map((w) => ({
+        name: w.name.trim(),
+        daysMilli: w.daysMilli,
+        amountPaise: w.amountPaise,
+      })),
+      total = (key) => workers.reduce((n, w) => n + w[key], 0);
+    return {
+      detail: { from: b.from, to: b.to, workers },
+      lines: [
+        {
+          name: "Wages paid on behalf",
+          quantityMilli: total("daysMilli"),
+          unit: "man-day",
+          ratePaise: null,
+          amountPaise: total("amountPaise"),
+          count: workers.length,
+          from: b.from,
+          to: b.to,
+        },
+      ],
+    };
+  },
   OTHER(g, b) {
     check(valid(b.reason), 422, "Give a reason");
     check(whole(b.amountPaise), 422, "Enter the amount");
@@ -366,7 +415,9 @@ export function workOut(g, kind, input = {}, day) {
 }
 // GST on a recovery is a setting of Finance: to be confirmed by the tax
 // adviser. Off, a note has no tax.
-export const recoveryTax = (g, paise) =>
+// Wages are no supply: they carry no tax.
+export const recoveryTax = (g, paise, kind = "") =>
+  kind !== "WAGES_ON_BEHALF" &&
   settingOf(g.s, g.projectId, "ctr.tax.gst_on_recoveries")
     ? Math.round(
         (paise * settingOf(g.s, g.projectId, "ctr.tax.gst_rate_bp")) / 10000,

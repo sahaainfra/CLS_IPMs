@@ -1,5 +1,6 @@
 import { seedDashboard } from "./ctrDashboard.js";
 import { seedNotes } from "./subNotes.js";
+import { seedLabour } from "./subLabour.js";
 import { withCtr } from "../../src/server/modules/ctr/index.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
@@ -21,6 +22,7 @@ export function seedBills(deps) {
       before = count();
     seedDashboard(deps);
     seedNotes(deps);
+    seedLabour(deps);
     for (const lake of [true, false]) {
       let day = lake ? 18 : 15;
       const d = withCtr({

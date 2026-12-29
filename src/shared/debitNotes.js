@@ -15,6 +15,7 @@ export const debitKinds = {
   SAFETY_PENALTY: { label: "Safety penalty", costCode: "" },
   CAMP_UTILITIES: { label: "Camp and utilities", costCode: "SOH-UTIL" },
   DELAY: { label: "Delay", costCode: "" },
+  WAGES_ON_BEHALF: { label: "Wages paid on behalf", costCode: "LAB-CON" },
   OTHER: { label: "Other", costCode: "" },
 };
 export const campServices = {

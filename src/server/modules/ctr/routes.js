@@ -14,6 +14,10 @@ import {listNcrs,writeNcr,listBackcharges} from "../qa/ncrs.js";
 import {listObservations,raiseObservation,safetyRight} from "../hse/observations.js";
 import {debitView,debitMake} from "../../../shared/debitNotes.js";
 import * as sdn from "./debitNotes.js";
+import * as lab from "./labour.js";
+import * as pc from "./payCheck.js";
+import {saveMonth,verifyMonth} from "./compliance.js";
+import {labourView} from "../../../shared/labour.js";
 import {sendNote,acknowledge,dispute} from "./debitAnswer.js";
 import {notePrint} from "./debitPrint.js";
 import {measurementSheet,barSchedule} from "./jmsPrint.js";
@@ -52,6 +56,17 @@ import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js"
 import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
 import {amendRight,closeRight} from "./changeLines.js";
 export const ctrRoutes = [
+ ["get","/ctr/sub-labour",labourView,lab.subLabour],
+ ["post","/ctr/sub-labour",labourView,lab.recordDay,201],
+ ["get","/ctr/sub-manpower",labourView,lab.subManpower],
+ ["post","/ctr/sub-manpower",labourView,lab.addManpower,201],
+ ["patch","/ctr/sub-manpower/:id",labourView,lab.changeManpower],
+ ["get","/ctr/sub-compliance",labourView,pc.subCompliance],
+ ["post","/ctr/sub-compliance",labourView,saveMonth,201],
+ ["post","/ctr/sub-compliance/:id/verify",labourView,verifyMonth],
+ ["get","/ctr/payment-check",labourView,pc.paymentCheckOf],
+ ["post","/ctr/sub-waivers",labourView,pc.askWaiver,201],
+ ["patch","/ctr/sub-waivers/:id",labourView,pc.changeWaiver],
  ["get","/ctr/debit-notes",debitView,sdn.listNotes],
  ["post","/ctr/debit-notes",debitMake,sdn.create,201],
  ["get","/ctr/debit-notes/choices",debitMake,sdn.choices],

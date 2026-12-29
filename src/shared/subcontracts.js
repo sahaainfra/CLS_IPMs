@@ -249,6 +249,8 @@ export const subSettings = [
   ["ctr.back_to_back","Back-to-back check","BACK", "WARN"],
   ["ctr.advance_full_by_pct","Recover advance in full by","PERCENT",8000],
   ["ctr.advance_interest_pct","Annual advance interest","PERCENT",0],
+  ["ctr.sub.shortfall_pct","Labour shortfall told to the Project Manager above","PERCENT",2000],
+  ["ctr.sub.due_days","Day of the next month when the proofs are due","DAYS",10],
   ["ctr.dn_ack_days","Days to answer a debit note","DAYS",3],
   ["ctr.bg_warn_days","Guarantee expiry warning","DAYS",90],
   ["ctr.bg_margin_days","Guarantee cover after defects","DAYS",30],

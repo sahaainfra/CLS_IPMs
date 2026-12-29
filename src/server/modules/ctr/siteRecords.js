@@ -64,6 +64,23 @@ export function recordSiteDay(s, projectId, id, day, observation) {
     hindrance_days: hindranceDays,
   });
 }
+// The days that the site diary has by trade go before the older day totals.
+function labourDays(s, projectId, id, day) {
+  const from = offset(day, -13),
+    rows = s.all(
+      `SELECT d.day,sum(d.workers) actual,
+         (SELECT coalesce(sum(m.workers),0) FROM ctr_labour_commitments m WHERE m.subcontractor_id=d.subcontractor_id AND m.project_id=d.project_id AND m.from_on<=d.day AND m.to_on>=d.day AND m.deleted_at IS NULL) committed
+       FROM ctr_labour_days d WHERE d.company_id=? AND d.project_id=? AND d.subcontractor_id=? AND d.day BETWEEN ? AND ? AND d.deleted_at IS NULL GROUP BY d.day ORDER BY d.day DESC`,
+      s.c,
+      projectId,
+      id,
+      from,
+      day,
+    );
+  return rows.length
+    ? rows.map((r) => ({ ...r, shortfall: r.actual < r.committed }))
+    : null;
+}
 export function siteRecords(s, projectId, id, day) {
   const records = s.all(
     "SELECT * FROM ctr_site_records WHERE company_id=? AND project_id=? AND subcontractor_id=? AND day<=? AND deleted_at IS NULL ORDER BY day DESC",
@@ -90,7 +107,7 @@ export function siteRecords(s, projectId, id, day) {
     hindranceDays: ctrOption(s, projectId, "ctr.opt.hindrance_days")
       ? last?.hindrance_days
       : null,
-    labour: records
+    labour: labourDays(s, projectId, id, day) ?? records
       .filter(
         (x) =>
           x.day >= offset(day, -13) &&

@@ -180,7 +180,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | ctr.debitnote.create | SE, SK, PMSUP, QCE, HSEE, QS, PM, PD | Current |
 | ctr.matrecon.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SK, SE | Current |
 | ctr.matrecon.create | SK, QS | Current |
-| ctr.labour.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, HRMGR | Reserved |
+| ctr.labour.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, HRMGR | Current |
 | ctr.closure.create | QS | Reserved |
 | ctr.statement.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN | Reserved |
 | ctr.balconf.send | QS, ACCMGR | Reserved |

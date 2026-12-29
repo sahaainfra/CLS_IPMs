@@ -167,6 +167,8 @@ export function workingText(n) {
     .map((l) =>
       l.unit === "lump sum"
         ? l.name
+        : l.count
+          ? `${l.count} × ${l.name}, ${number(l.quantityMilli)} day`
         : l.people
           ? `${l.people} × ${number(l.daysMilli)} day × ${amountOf(l.ratePaise)}`
           : `${number(l.quantityMilli)} ${l.unit} × ${amountOf(l.ratePaise)}`,
@@ -406,7 +408,7 @@ export function detail(g) {
     words: n.words,
     amount: n.amount_paise,
     asked: n.asked_paise,
-    tax: n.state === "APPROVED" ? n.tax_paise : recoveryTax(g, n.amount_paise),
+    tax: n.state === "APPROVED" ? n.tax_paise : recoveryTax(g, n.amount_paise, n.kind),
     costCode: code ?? (n.cost_code ? { code: n.cost_code, name: "" } : null),
     wbs: n.wbs_code,
     order: o.reference,
@@ -572,7 +574,14 @@ export function create(d, r, key) {
     403,
     b.kind === "DELAY"
       ? "Only the Project Manager or Project Director claims delay"
-      : "Subcontracts access denied",
+      : b.kind === "WAGES_ON_BEHALF"
+        ? "Only the Project Manager records wages paid on behalf"
+        : "Subcontracts access denied",
+  );
+  check(
+    b.kind !== "WAGES_ON_BEHALF" || b.fileIds?.length,
+    422,
+    "Add the proof of the wages paid",
   );
   const id = draft(g, b, key);
   attach(g, id, b.fileIds, key);
@@ -731,7 +740,7 @@ export const noteFiles = (d) => (a, id) => {
     canAttach:
       canView &&
       n.state === "DRAFT" &&
-      canMake({ actor: a, projectId }, n.kind),
+      canMake({ deps: d, s, actor: a, projectId }, n.kind),
     canRemove: false,
     attachmentKinds: ["PHOTO"],
   };
@@ -857,7 +866,7 @@ export function noteResolver(d) {
           {
             state: "APPROVED",
             approved_on: g.day,
-            tax_paise: recoveryTax(g, n.amount_paise),
+            tax_paise: recoveryTax(g, n.amount_paise, n.kind),
           },
           n,
         );

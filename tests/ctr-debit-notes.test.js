@@ -733,6 +733,11 @@ test("Rights are checked by the server on every call", async () => {
   const pm = await login("ramesh.p");
   assert.deepEqual(
     (await pm(root + "/choices?projectId=LVR-A")).kinds.map((k) => k.code),
+    ["DELAY", "WAGES_ON_BEHALF"],
+  );
+  const pd = await login("mahesh.r");
+  assert.deepEqual(
+    (await pd(root + "/choices?projectId=LVR-A")).kinds.map((k) => k.code),
     ["DELAY"],
   );
 });
