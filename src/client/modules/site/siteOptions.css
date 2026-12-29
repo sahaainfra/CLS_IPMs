@@ -104,8 +104,12 @@
   flex: none;
   color: var(--brand-desk-action);
 }
-.siteTile {
+/* The frame draws every i as a red counter in the corner; this one is a picture. */
+.frame.frame .sitePick > .siteTile {
+  position: static;
   flex: none;
+  min-width: 0;
+  padding: 0;
   display: grid;
   place-items: center;
   width: 32px;
@@ -114,7 +118,7 @@
   color: var(--brand-desk-action);
   background: var(--brand-desk-record);
 }
-.sitePick:is(:hover, [aria-current]) .siteTile {
+.frame.frame .sitePick:is(:hover, [aria-current]) > .siteTile {
   background: var(--surface);
 }
 /* A state is a word with a colour, never a colour alone. */
@@ -128,6 +132,12 @@
   white-space: nowrap;
   color: var(--brand-desk-action);
   background: var(--brand-desk-section);
+}
+/* In a row the dot stands beside its word, not above it. */
+.frame.frame .content .sitePick > .siteState {
+  display: block;
+  max-width: 45%;
+  text-align: start;
 }
 .siteState::before {
   content: "";

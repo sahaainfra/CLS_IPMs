@@ -79,6 +79,10 @@ everySize(
       await expect(row(key)).toContainText(label);
     await expect(row("site.daily_entry_due_time")).toContainText("19:00");
     await expect(row("site.offline_max_days")).toContainText("3 days");
+    // The picture of a row stands before its name, inside the row.
+    const box = (part) =>
+      row("site.offline_max_days").locator(part).first().boundingBox();
+    expect((await box(".siteTile")).x + 32).toBeLessThan((await box("b")).x);
     await review(page, w, "options");
     await pick("site.opt.daily_measure_over_plan_pct");
     await expect(level("company")).toContainText("10 %");
