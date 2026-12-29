@@ -319,9 +319,8 @@ export function Schedules(props) {
                 </b>
                 <Badge book={b} t={t} />
               </span>
-              <span>
-                {t(b.authorityName)} · {t(b.kindName)}
-              </span>
+              <span>{t(b.authorityName)}</span>
+              <span>{t(b.kindName)}</span>
               <span>
                 {t(b.disciplineName)} · {b.project_id}
               </span>
