@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import {
   formats,
+  gstPan,
   gstStateNames,
   gstinStates,
   holderOf,
@@ -93,14 +94,21 @@ export function StatutoryForm({ d, actor, t, close, done, change = null }) {
       limit: plain(now.ldc?.limitPaise),
     }),
     [picked, pick] = useState({}),
-    { busy, error, send } = useSend(done),
+    { busy, error, fail, send } = useSend(done),
     holder = holderOf(f.pan.toUpperCase());
   const set = (key) => (e) => put({ ...f, [key]: e.target.value }),
     gst = (i, more) =>
       list(gstins.map((g, n) => (n === i ? { ...g, ...more } : g)));
   function submit(e) {
     e.preventDefault();
-    const reason = String(new FormData(e.currentTarget).get("reason")).trim();
+    const reason = String(new FormData(e.currentTarget).get("reason")).trim(),
+      pan = f.pan.trim().toUpperCase();
+    // Seen here before any paper is sent.
+    if (
+      pan &&
+      gstins.some((g) => gstPan(g.gstin.trim().toUpperCase()) !== pan)
+    )
+      return fail("The PAN inside the GSTIN is not the PAN of the partner");
     send(async (key) => {
       const papers = await sendPapers(actor, d.partner.project, picked),
         { rate, limit, no, section, from, to } = ldc,

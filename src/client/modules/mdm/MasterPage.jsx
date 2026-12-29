@@ -588,8 +588,22 @@ export default function MasterPage({
     }
   }
   if (!data) return <Pending t={t} error={list.error} retry={refresh} />;
+  // The purchase desk opens the partners and not the home of the masters.
+  const home = actor.permissions.includes("mdm.record.view")
+    ? ["/mdm/home", "Item Master home"]
+    : [statutoryPath, "Partner tax and bank"];
   if (isNew && !data.canCreate)
-    return <ApiState error={{ state: "forbidden" }} t={t} />;
+    return (
+      <section className="mdmBook stack">
+        <PageHeader
+          t={t}
+          title={t(alias[2])}
+          back={() => go(page.path, "All", "", route.project)}
+          parent={t(page.label)}
+        />
+        <ApiState error={{ state: "forbidden" }} t={t} />
+      </section>
+    );
   if (
     page.key === "items" &&
     (creating ||
@@ -647,8 +661,8 @@ export default function MasterPage({
       <PageHeader
         t={t}
         title={t(alias ? alias[2] : page.label)}
-        back={() => go("/mdm/home")}
-        parent={t("Item Master home")}
+        back={() => go(home[0])}
+        parent={t(home[1])}
         detail={rateBar}
         icon={
           data.canCreate &&
