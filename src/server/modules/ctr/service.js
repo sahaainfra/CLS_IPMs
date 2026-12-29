@@ -65,6 +65,8 @@ export const series = {
   SDN: "ctr.debitnote.create",
   NDC: "ctr.closure.create",
   SCC: "ctr.closure.create",
+  // Finance makes a letter too, without the right to make a bill.
+  SBC: "ctr.subbill.create",
 };
 export function nextNumber(g, prefix, requestKey) {
   ensureSeries(g.deps.db, {
@@ -77,7 +79,7 @@ export function nextNumber(g, prefix, requestKey) {
   return issueNumber(g.deps.db, {
     companyId: g.s.c,
     projectId: g.projectId,
-    actor: g.actor,
+    ...(prefix !== "SBC" && { actor: g.actor }),
     series: prefix,
     requestKey,
     at: new Date(instant(g.deps)),

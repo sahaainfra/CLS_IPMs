@@ -126,6 +126,8 @@ import {ctrRoutes} from "../src/server/modules/ctr/routes.js";
 import {bdRoutes} from "../src/server/modules/bd/routes.js";
 import {invRoutes} from "../src/server/modules/inv/routes.js";
 for(const [method,path,permission] of [...procRoutes,...invRoutes,...ctrRoutes,...bdRoutes]){assert.ok(Object.hasOwn(baseline,permission),path);expected.add(method+" "+path);}
+// The link in a balance letter is the key of its page: the subcontractor has no login.
+for(const step of ["open","code","answer"])expected.add("post /ctr/balance-answers/"+step);
 expected.add("get /plant/home");
 expected.add("get /plant/list");
 expected.add("get /plant/record");

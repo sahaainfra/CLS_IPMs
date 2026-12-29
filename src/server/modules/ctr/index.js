@@ -1,5 +1,6 @@
 import {resolver as materialResolver,materialFiles,submit as submitMaterial} from "./materialRecons.js";
 import {noteFiles,noteResolver} from "./debitNotes.js";
+import {mountAnswers,sendLetter} from "./balanceLetters.js";
 import {sendNote} from "./debitAnswer.js";
 import {sourceFiles} from "./debitSources.js";
 import {sendShortfall} from "./labour.js";
@@ -140,11 +141,14 @@ export const ctr = {
     "closures",
     "options",
     "tax_lines",
+    "balance_confirmations",
   ].map((t) => "ctr_" + t),
   mount(api, deps) {
+    mountAnswers(api, deps);
     for (const [method, path, , answer, created = 200] of ctrRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
+        if(path==="/ctr/balance-confirmations/:id/send")return sendLetter(deps,req,res);
         if(path==="/ctr/debit-notes/:id/send")return sendNote(deps,req,res);
         if(path.endsWith("/send-for-signature"))return sendCode(deps,req,res);
         if(path.endsWith("/issue")||path.endsWith("/code")) return dispatchOrder(deps,req,res,path.endsWith("/code"));
@@ -157,9 +161,9 @@ export const ctr = {
         if (
           [
             "/ctr/budget-comparison","/ctr/client-compare","/ctr/measurement-abstract",
-            "/ctr/subcontractors/:id/dashboard",
+            "/ctr/subcontractors/:id/dashboard","/ctr/statements/:kind","/ctr/sub-reports/:key",
           ].includes(path) &&
-          req.query.format
+          req.query.format && req.query.format !== "json"
         )
           return answer(deps, req).then((paper) => sendPaper(res, paper));
         // A read, and the check of a file, save nothing and need no key.
