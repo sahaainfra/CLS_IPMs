@@ -3,6 +3,7 @@ import { todayIST } from "../../../shared/today";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import "./finance.css";
 import { changeType, kindLabels } from "../../../shared/finance";
 import { masters } from "./masters";
 import { Field, readForm } from "./ProposeForm";

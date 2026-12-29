@@ -16,6 +16,8 @@ import { usePersonalServer } from "./personal-fixture";
 import { projectSession } from "./two-projects-fixture";
 const clock = Date.parse("2026-12-18T05:10:00Z");
 let code;
+// One sign-in for each person: a code by phone has a limit.
+const sessions = new Map();
 usePersonalServer(
   undefined,
   () => clock,
@@ -59,6 +61,16 @@ everySize(
           }),
         });
     }
+    const as = async (user) => {
+      if (sessions.has(user)) {
+        await page.goto("about:blank");
+        await page.context().clearCookies();
+        await page.context().addCookies(sessions.get(user));
+        return;
+      }
+      await projectSession(page, user, () => code);
+      sessions.set(user, await page.context().cookies());
+    };
     const open = async () => {
       await page.goto("/#/finance/settings/accounts");
       await expect(page.locator("h1")).toHaveText("Accounts settings");
@@ -76,7 +88,7 @@ everySize(
     };
     // The Accounts Manager sees the 52 options and the health of the rules.
     expect(accountOptions).toHaveLength(52);
-    await projectSession(page, "lakshmi.v", () => code);
+    await as("lakshmi.v");
     await open();
     for (const { key, label } of accountOptions)
       await expect(row(key)).toContainText(label);
@@ -100,6 +112,9 @@ everySize(
           .first()
           .evaluate((e) => e.classList.contains("accHealth")),
       ).toBe(true);
+    // The picture of a row stands before its name, inside the row.
+    const box = (part) => row(match).locator(part).first().boundingBox();
+    expect((await box(".accTile")).x + 32).toBeLessThan((await box("b")).x);
     await review("options");
     await pick("fin.opt.cash_payment_limit");
     await expect(detail).toContainText("Confirm with the tax adviser.");
@@ -151,7 +166,7 @@ everySize(
     await expect(root.locator(".accWords > div")).toHaveCount(accountWords.length);
     await review("words", !phone);
     // The CFO reads the request in the list of changes and approves it.
-    await projectSession(page, "suresh.b", () => code);
+    await as("suresh.b");
     await open();
     await tab("Changes");
     const change = root
@@ -200,7 +215,7 @@ everySize(
       await review(language === "te" ? "telugu" : null, !phone);
     }
     // A Project Manager has neither the page nor its figures.
-    await projectSession(page, "ramesh.p", () => code);
+    await as("ramesh.p");
     for (const path of ["fin/settings/accounts", "fin/rules/health"])
       expect((await page.request.get("/api/v1/" + path)).status()).toBe(403);
   },
