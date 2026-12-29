@@ -746,7 +746,11 @@ function AddLine({ kind, start, close, done, t }) {
       SUBCONTRACTOR: "Add trade",
     },
     [contractor, hire] = useState(""),
-    rates = start.rates.filter((r) => (r.contractor ?? "") === contractor),
+    // Our rates are never those of a contractor without a rate card.
+    rates =
+      kind === "HIRED" && !contractor
+        ? []
+        : start.rates.filter((r) => (r.contractor ?? "") === contractor),
     [rate, pick] = useState(""),
     byCard = kind === "OWN_GANG" || (rates.length > 0 && rate !== "agreed");
   function submit(e) {
