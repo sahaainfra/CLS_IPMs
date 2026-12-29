@@ -102,7 +102,9 @@ everySize(
     const bill = row("ra-bill-print"),
       pdf = bill.getByRole("button", { name: /^PDF/ });
     await expect(pdf).toBeDisabled();
-    await bill.getByLabel("One RA bill").selectOption({ label: "SRA-0002" });
+    await bill
+      .getByLabel("One RA bill", { exact: true })
+      .selectOption({ label: "SRA-0002" });
     await pdf.click();
     await expect(print.getByRole("img", { name: "Page 1" })).toBeVisible();
     for (const text of ["Payment on hold", "Mounika S", "Lakshmi V"])
@@ -117,9 +119,10 @@ everySize(
     await root
       .locator('select[name="firm"]')
       .selectOption({ label: "Krishna Piling" });
-    await expect(
-      root.locator('select[name="order"] option'),
-    ).toHaveText(["All work orders", "WOP-0002"]);
+    await expect(root.locator('select[name="order"] option')).toHaveText([
+      "All work orders",
+      "WOP-0002",
+    ]);
     await expect(bill.locator("option")).toHaveText([
       "Choose the number",
       "SRA-0002",
