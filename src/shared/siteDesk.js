@@ -33,7 +33,7 @@ export const actionWords = {
   help: "Request help",
   unblock: "Blocker is gone",
   hold: "Hold",
-  resume: "Go on",
+  resume: "Go on with the work",
   submit: "Submit proof",
   return: "Send back",
   reject: "Reject",

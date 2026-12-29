@@ -15,7 +15,6 @@ import {
 import { emit } from "../../platform/events/index.js";
 import { check, valid } from "../eng/validators.js";
 import { elementRows } from "../engg/elements.js";
-import { protocolOf } from "../engg/papers.js";
 import {
   drawings,
   inUse,
@@ -96,7 +95,6 @@ export function sheetPaper(g, row) {
       milli: l.quantity_milli,
       note: l.note,
     })),
-    protocol: protocolOf(g, quantityType, row.id),
     canEdit: edit && row.state === "DRAFT" && usable,
     canSend: edit && own && row.state === "DRAFT" && usable,
     canRenew: edit && row.state === "APPROVED" && usable,
