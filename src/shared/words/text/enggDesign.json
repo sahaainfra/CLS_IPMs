@@ -68,5 +68,8 @@
   "With|design": {"en": "With", "te": "ఎవరి దగ్గర", "hi": "किसके पास", "context": "design", "state": "new"},
   "Since|design": {"en": "Since", "te": "ఎప్పటి నుంచి", "hi": "कब से", "context": "design", "state": "new"},
   "Planned for": {"en": "Planned for", "te": "ప్లాన్ తేదీ", "hi": "तय तारीख", "state": "new"},
-  "Release|design": {"en": "Release", "te": "రిలీజ్", "hi": "रिलीज़", "context": "design", "state": "new"}
+  "Release|design": {"en": "Release", "te": "రిలీజ్", "hi": "रिलीज़", "context": "design", "state": "new"},
+  "To the proof consultant": {"en": "To the proof consultant", "te": "ప్రూఫ్ కన్సల్టెంట్‌కి", "hi": "प्रूफ़ कंसल्टेंट को", "state": "new"},
+  "Answer of the proof consultant": {"en": "Answer of the proof consultant", "te": "ప్రూఫ్ కన్సల్టెంట్ జవాబు", "hi": "प्रूफ़ कंसल्टेंट का जवाब", "state": "new"},
+  "Answer of the client": {"en": "Answer of the client", "te": "క్లయింట్ జవాబు", "hi": "क्लाइंट का जवाब", "state": "new"}
 }

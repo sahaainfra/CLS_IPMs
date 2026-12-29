@@ -536,7 +536,9 @@ function answerOf(g, last, b, note, comments) {
   const read = () =>
     itemsOf(g, last.transmittal_id).find((x) => x.revision_id === last.revision_id);
   let item = read();
-  if (!item?.response_code) {
+  // Written here, the comments keep their own lines. The letter has them as one.
+  const written = !item?.response_code;
+  if (written) {
     check(passes(b.responseCode) || note || comments.length, 422, "Give the comments");
     recordResponse(g.deps, {
       actor: g.actor,
@@ -557,7 +559,7 @@ function answerOf(g, last, b, note, comments) {
     409,
     "The transmittal has another answer",
   );
-  return { code: item.response_code, on: item.response_on, note: item.response_note };
+  return { code: item.response_code, on: item.response_on, note: written ? null : item.response_note };
 }
 function tell(g, id, on, responseCode) {
   const d = g.s.find(submittals, id);

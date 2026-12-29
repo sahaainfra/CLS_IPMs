@@ -148,7 +148,7 @@ everySize(
     await list();
     await root.getByRole("button", { name: "New submittal" }).click();
     await expect(dialog.getByLabel("Drawing")).toContainText("NH44-STR-PC-07 Rev 1");
-    await expect(dialog.getByLabel("Proof consultant")).not.toHaveValue("");
+    await expect(dialog.locator('[name="proofId"]')).not.toHaveValue("");
     await review("new", false);
     await close();
     if (w !== 360) {
@@ -168,6 +168,29 @@ everySize(
       await list();
       await expect(tile("CLIENT_APPROVED")).toContainText("1");
       await expect(root.locator(".dspPipe")).toContainText("With client 6");
+      // The proof consultant sends the abutment back with the stamp, and the
+      // covering letter to the client waits for the Design Coordinator.
+      await open("DSP-0017");
+      await root.getByRole("button", { name: "Record next stage" }).click();
+      await dialog.getByLabel("Stamped drawing").setInputFiles({
+        name: "abutment-stamped.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"),
+      });
+      await dialog.getByRole("button", { name: "Save" }).click();
+      await expect(dialog).toHaveCount(0);
+      await expect(step(2, "PROOF_CHECK")).toContainText("abutment-stamped.pdf");
+      await expect(step(2, "VETTED")).toContainText("18 Dec 2026");
+      await root.getByRole("button", { name: "Record next stage" }).click();
+      await expect(dialog.getByLabel("Subject")).toHaveValue("NH44-STR-AB-01 Rev 0 for approval");
+      await expect(dialog.getByLabel("Letter to")).toHaveValue("Authority's Engineer");
+      await expect(dialog.getByLabel("Answer needed by")).toHaveValue("2027-01-01");
+      await review("letter", false);
+      await dialog.getByRole("button", { name: "Send for approval" }).click();
+      await expect(dialog).toContainText("TRN-0038");
+      await expect(dialog).toContainText("waits for the Design Coordinator");
+      await review("letter-waits", false);
+      await close();
     }
     // The Project Manager reads in each language and records nothing.
     await projectSession(page, "venkat.s", () => code);

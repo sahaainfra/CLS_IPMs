@@ -19,8 +19,24 @@
   background: var(--brand-desk-section);
   box-shadow: inset 0 0 0 2px var(--brand-desk-accent);
 }
+.frame.frame .content .dspPipe > .stats > button {
+  align-self: stretch;
+  height: auto;
+}
 .dspPipe > .enggNote {
   padding: 6px 2px 0;
+}
+/* On a phone the counts stand in one row. */
+@media (max-width: 767px) {
+  .frame.frame:not(.comfortable) .content .dspPipe > .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .frame.frame:not(.comfortable) .content .dspPipe > .stats > button {
+    grid-column: auto;
+    display: grid;
+    gap: 1px;
+    padding-inline: 5px;
+  }
 }
 @media (min-width: 768px) {
   .frame.frame .content .dspPipe > .stats {
@@ -75,6 +91,9 @@
 }
 .dspTable small {
   display: block;
+}
+.dspTable :is(td:nth-child(5), td:nth-child(6), .dspWord small) {
+  white-space: nowrap;
 }
 /* A column is never narrower than its longest word. */
 .enggPage .dspTable :is(th, td, td *) {

@@ -249,6 +249,14 @@ function Consultants({
   );
 }
 // ---------- the next stage ----------
+const formTitles = {
+  FROM_DESIGNER: "From designer",
+  OUR_CHECK: "Our design check",
+  PROOF_CHECK: "To the proof consultant",
+  VETTED: "Answer of the proof consultant",
+  WITH_CLIENT: "To client",
+  CLIENT_APPROVED: "Answer of the client",
+};
 export function StageForm(props) {
   const { d, t, close } = props,
     { next } = d,
@@ -261,7 +269,7 @@ export function StageForm(props) {
       WITH_CLIENT: Goes,
     }[next.stage];
   return (
-    <Overlay title={stageNames[next.stage]} close={close} t={t}>
+    <Overlay title={formTitles[next.stage]} close={close} t={t}>
       <Form {...props} next={next} />
     </Overlay>
   );

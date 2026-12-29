@@ -228,7 +228,7 @@ function Step({ x, t, dates, read }) {
           x.transmittal,
           x.contact,
           x.days !== null && dayLine(x, t),
-          t("Recorded by") + " " + x.recordedBy,
+          !x.person && t("Recorded by") + " " + x.recordedBy,
         ]
           .filter(Boolean)
           .join(" · ")}

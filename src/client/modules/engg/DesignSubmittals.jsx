@@ -190,7 +190,11 @@ function Pipeline({ pipeline, stage, choose, phone, t }) {
               aria-pressed={x.stage === stage}
               onClick={() => choose(x.stage)}
             >
-              <span>{t.short(stageNames[x.stage])}</span>
+              <span>
+                {phone && x.stage === "FROM_DESIGNER"
+                  ? t("Designer")
+                  : t.short(stageNames[x.stage])}
+              </span>
               <strong>{x.count}</strong>
             </button>
           ))}
