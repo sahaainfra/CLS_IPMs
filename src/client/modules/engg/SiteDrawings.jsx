@@ -91,25 +91,21 @@ export default function SiteDrawings({ actor, go, scope, hasPath }) {
               <ul className="enggRows siteRows">
                 {data.rows.map((d) => (
                   <li key={d.revisionId} data-drawing={d.number}>
-                    <div>
-                      {hasPath(drawingPath) ? (
-                        <button
-                          type="button"
-                          className="siteName"
-                          onClick={() => go(drawingPath, "All", d.drawingId, d.projectId)}
-                        >
-                          {d.number}
-                        </button>
-                      ) : (
-                        <b>{d.number}</b>
-                      )}
+                    <Name
+                      open={
+                        hasPath(drawingPath)
+                          ? () => go(drawingPath, "All", d.drawingId, d.projectId)
+                          : null
+                      }
+                    >
+                      <b>{d.number}</b>
                       <span>{d.title}</span>
                       <small>
                         <b>{rev(d.revision)}</b>
                         {d.issuedAt && " · " + t("Issued {date}", { date: dates(d.issuedAt) })}
                         {d.releasedTo && " · " + t("only for") + " " + d.releasedTo.join(", ")}
                       </small>
-                    </div>
+                    </Name>
                     <span className="enggSide">
                       {d.copy && <State word={d.copy.word} t={t} />}
                       {d.fileUrl ? (
@@ -151,3 +147,12 @@ export default function SiteDrawings({ actor, go, scope, hasPath }) {
     </div>
   );
 }
+// The words of a row open the page of the drawing.
+const Name = ({ open, children }) =>
+  open ? (
+    <button type="button" className="workRow siteName" onClick={open}>
+      <span>{children}</span>
+    </button>
+  ) : (
+    <div>{children}</div>
+  );

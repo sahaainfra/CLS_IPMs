@@ -13,8 +13,9 @@ import { enggText } from "./words";
 export const useWords = (actor) => {
   const plain = enggText(actor.language);
   return {
-    // A word of the server, or one with a value in it.
-    t: (key, values) => (values ? say(actor.language, key, values) : plain(key)),
+    // A word of the server, or one with a value or a second meaning in it.
+    t: (key, values) =>
+      values || key.includes("|") ? say(actor.language, key, values) : plain(key),
     dates: (at) => (at ? day(at, actor.language) : "—"),
   };
 };

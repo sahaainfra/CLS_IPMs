@@ -247,7 +247,7 @@ export default function Register({ actor, go, scope, hasPath, route }) {
 function Row({ d, current, open, t, dates }) {
   const r = d.current;
   return (
-    <button type="button" className="regRow" aria-current={current} onClick={open}>
+    <button type="button" className="workRow regRow" aria-current={current} onClick={open}>
       <span className="regName">
         <b>{d.number}</b>
         <small>{d.title}</small>
