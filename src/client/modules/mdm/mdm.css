@@ -525,6 +525,11 @@
   border-block: max(0px, calc((44px - var(--control)) / 2)) solid transparent;
   background-clip: padding-box;
 }
+@media (max-width: 767px) {
+  .frame:not(.comfortable) .mdmBook .taxGrid .groupTitle {
+    padding-block: 4px;
+  }
+}
 @media (max-width: 479px) {
   .mdmBook:has(.categoryTree),
   .mdmBook .mdmList:has(.categoryTree) {
@@ -539,7 +544,7 @@
     margin-inline-end: 0.4em;
   }
   .mdmBook .taxGrid .groupTitle {
-    padding-block: 1px;
+    padding-block: 4px;
   }
   .frame .content .mdmBook .taxGrid .workRow {
     margin-block: 0;
