@@ -126,9 +126,17 @@ test("a visit is recorded without network and certified on a phone", async ({
   await step("Arrived");
   await page.locator("[name=arrivedAt]").fill(today("10:00"));
   await page.locator("[name=leftAt]").fill(today("12:00"));
+  // The signal goes while the page reads the saved visit again: the form stays.
+  const reread = "**/plant/service-visits/" + visit + "*";
+  let lost = 0;
+  await page.route(reread, (r) =>
+    r.request().method() === "GET" ? (lost++, r.abort()) : r.fallback(),
+  );
   await save();
+  await expect.poll(() => lost).toBeGreaterThan(0);
   // No network at the machine: the work and the photos wait on the phone.
   await context.setOffline(true);
+  await page.unroute(reread);
   await step("Work and photos");
   await page.locator("[name=workDone]").fill("Fuel filter changed");
   await save();
