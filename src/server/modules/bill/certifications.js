@@ -107,8 +107,19 @@ export function recordCertification(deps, r, key) {
     name = textOf(b.byName, "Name who signed for the client", { needed: true });
   check(bill.state === "SUBMITTED", 409, "Only a bill with the client is certified");
   check(on >= bill.submitted_on, 422, "The client cannot answer before the bill was sent");
+  // A certification that was entered wrongly, or that came back, is entered
+  // again from the paper. One that waits for acceptance or is accepted is not.
+  const wrong =
+    b.stage === "CERTIFIED" && bill.client_state === "CERTIFIED"
+      ? g.s.one(
+          "SELECT * FROM bill_certifications WHERE company_id=? AND bill_id=? AND stage='CERTIFIED' AND state IN ('RECORDED','RETURNED') AND deleted_at IS NULL",
+          g.s.c,
+          bill.id,
+        )
+      : null;
   check(
-    order.indexOf(b.stage) > order.indexOf(bill.client_state) ||
+    wrong ||
+      order.indexOf(b.stage) > order.indexOf(bill.client_state) ||
       (b.stage !== "CERTIFIED" && b.stage === bill.client_state),
     409,
     "The client is past this step",
@@ -135,6 +146,7 @@ export function recordCertification(deps, r, key) {
     netPaise = b.netPaise ?? workedNet;
   check(!money || whole(netPaise), 422, "Check the net of the client");
   return atomic(deps.db, () => {
+    if (wrong) g.s.save(table, { state: "WITHDRAWN" }, wrong);
     const id = g.s.save(table, {
       project_id: g.projectId,
       bill_id: bill.id,

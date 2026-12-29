@@ -117,15 +117,15 @@ export function fillDeductions(
     work = kind !== "ESCALATION";
   rate("GST", 1, terms.gstBp);
   if (work) {
-    if (opt("secured_advance") && terms.securedBp) {
+    if (opt("secured_advance") && terms.securedBp)
       add("SECURED_PAID", 1, securedAdvance(materials, terms.securedBp), {
         bp: terms.securedBp,
         source: "STORES",
       });
-      add("SECURED_RECOVERED", -1, before.securedOutstandingPaise, {
-        source: "EARLIER_BILLS",
-      });
-    }
+    // What was paid goes back, also when the option was switched off meanwhile.
+    add("SECURED_RECOVERED", -1, before.securedOutstandingPaise, {
+      source: "EARLIER_BILLS",
+    });
     add(
       "RETENTION",
       -1,

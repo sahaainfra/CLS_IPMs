@@ -354,7 +354,15 @@ test("a held stage is released by the Project Director, and the bill then runs t
     pile = item("01-P-P8");
   fails(() => certify({ fileId, items: [{ itemId: pile.id, certifiedBp: 10001 }] }), 422, "The client cannot certify more than we claimed");
   fails(() => certify({ fileId, items: [{ itemId: pile.id, certifiedBp: 5000 }] }), 422, "Give the reason of each difference");
-  const done = certify({ fileId, items: [{ itemId: pile.id, certifiedBp: 5000, reason: "PART_CLAIM" }] });
+  // Entered wrongly, sent on and returned: it is entered again from the paper.
+  const part = (certifiedBp) => ({ fileId: paper(bridge, "mounika.s"), items: [{ itemId: pile.id, certifiedBp, reason: "PART_CLAIM" }] }),
+    first = certify(part(4000));
+  submitCertification(deps, ask("mounika.s", {}, first.id), key());
+  fails(() => certify(part(5000)), 409, "The client is past this step");
+  act("harish.n", "BILL_CERTIFICATION", first.id, { action: "return", comment: "The paper says 50 %" });
+  const done = certify(part(5000));
+  assert.equal(s.find("bill_certifications", first.id).state, "WITHDRAWN");
+  fails(() => submitCertification(deps, ask("mounika.s", {}, first.id), key()), 409);
   assert.deepEqual([done.certifiedPaise, done.differences.length], [774000000, 1]);
   assert.equal(ledger().paise, before.paise);
   submitCertification(deps, ask("mounika.s", {}, done.id), key());
