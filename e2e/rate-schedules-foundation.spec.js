@@ -56,7 +56,12 @@ everySize(
           .evaluate((e, b) => e.classList.toggle("comfortable", b), large);
         await noOverflow(page);
         await bigEnough(page);
+        // The two buttons stay on top of the sheet while its fields scroll.
+        const still = await page.addStyleTag({
+          content: ".rateActs{position:static!important}",
+        });
         await noCutText(page);
+        await still.evaluate((e) => e.remove());
         await designD(page);
       }
       await page.screenshot({
