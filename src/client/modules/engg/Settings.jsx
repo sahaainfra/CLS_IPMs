@@ -97,13 +97,14 @@ export default function Settings({ actor, go, scope, hasPath }) {
 }
 function Option({ option: o, data, phone, ask, t }) {
   const { company } = o,
-    line = shown(o, company.value, t);
+    // What holds in the projects: "Off / On" when they differ.
+    line = [...new Set(o.projects.map((p) => shown(o, p.value, t)))].join(" / ");
   return (
     <section className="enggCard" data-option={o.key}>
       <DeskSection
         title={t(o.label)}
         icon={o.unit === "SWITCH" ? SlidersHorizontal : Clock}
-        summary={phone ? line : null}
+        summary={phone && line ? line : null}
         initial={!phone}
       >
         <p className="enggWords">{t(o.help)}</p>

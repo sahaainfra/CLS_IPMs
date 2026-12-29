@@ -52,10 +52,11 @@ everySize("Drawings settings", async (page, w) => {
   }
   // On a phone each option is one row that opens.
   async function unfold() {
-    for (const bar of await root
-      .locator('.deskToggle[aria-expanded="false"]')
-      .all())
-      await bar.focus().then(() => page.keyboard.press("Enter"));
+    for (const bar of await root.locator(".deskToggle").all()) {
+      await bar.focus();
+      await page.keyboard.press("Enter");
+      await expect(bar).toHaveAttribute("aria-expanded", "true");
+    }
     await expect(
       root.locator('.deskToggle[aria-expanded="false"]'),
     ).toHaveCount(0);
@@ -65,14 +66,15 @@ everySize("Drawings settings", async (page, w) => {
   await open();
   for (const { key, label } of enggOptions)
     await expect(card(key).locator("h2")).toContainText(label);
+  const client = "engg.opt.client_approval_before_ifc";
   if (phone) {
+    await expect(card(client).locator("h2")).toContainText("Off / On");
     await expect(card("engg.copy_ack_hours").locator("h2")).toContainText(
       "24 hours",
     );
     await review("settings-list");
     await unfold();
   }
-  const client = "engg.opt.client_approval_before_ifc";
   await expect(level(client, "company")).toContainText("Off");
   await expect(level(client, "LVR-A")).toContainText("Same as company");
   await expect(level(client, "LVR-A")).toContainText("Off");
