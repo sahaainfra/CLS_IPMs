@@ -223,6 +223,8 @@ test("The labour of a day without signal, its check and its correction", async (
   await expect(root.locator('[data-gang="Carpenter"]')).toContainText(
     "Short 4 (50.00 %)",
   );
+  // Her role has no right to see the cost, so not even its name stands there.
+  await expect(root).not.toContainText("Our labour cost");
   await review(page, 390, "check");
   const act = async (body) => {
     const answer = await page.evaluate(
