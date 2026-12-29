@@ -135,7 +135,7 @@ export const refusedIn = (g, from, to) =>
 // ---------- a later revision ----------
 const taskId = (row, drawingId) =>
   ["engg-use", row.module, row.docType, row.docId, drawingId].join(":");
-function tell(g, row, p, owner) {
+function tell(g, row, said, owner) {
   const id =
       taskId(
         {
@@ -149,8 +149,8 @@ function tell(g, row, p, owner) {
       owner,
     person = g.s.person(owner),
     old = g.s.find("ui_work_items", id),
-    title = `${row.source_no ?? (sourceOf(row)?.name || row.source_type)}: ${row.drawing_no} Rev ${row.revision} is superseded`,
-    detail = `Rev ${p.byRevision} is now in force. Check the work against Rev ${p.byRevision}.`;
+    title = `${row.source_no ?? (sourceOf(row)?.name || row.source_type)}: ${row.drawing_no} Rev ${row.revision} is ${said.word}`,
+    { detail } = said;
   // A person who left the project is not told, and the release goes on.
   if (!person || !can(person, "ui.home.view", { projectId: row.project_id }))
     return;
@@ -196,7 +196,7 @@ export function finishTasks(g, source, drawingIds) {
 }
 // The open records that name the old revision are marked, and the maker and the
 // person whose turn it is are told. A closed record stays as it was.
-on("engg.revision.superseded", (p, actor, deps) => {
+function eachOpenUse(deps, actor, p, said, mark = () => {}) {
   const s = store(deps, actor),
     g = { deps, actor, s, day: today(deps) };
   if (!optionOf(s, p.projectId, "engg.opt.reflag_on_new_revision")) return;
@@ -207,6 +207,17 @@ on("engg.revision.superseded", (p, actor, deps) => {
   )) {
     const record = openRecord(g, row);
     if (!record) continue;
+    mark(s, row);
+    for (const owner of new Set([record.makerId, ...record.holders, ...approvers(g, row)]))
+      tell(g, row, said, owner);
+  }
+}
+on("engg.revision.superseded", (p, actor, deps) => {
+  const said = {
+    word: "superseded",
+    detail: `Rev ${p.byRevision} is now in force. Check the work against Rev ${p.byRevision}.`,
+  };
+  eachOpenUse(deps, actor, p, said, (s, row) => {
     s.save(uses, { superseded_at: p.at }, row);
     emit(deps, actor, "engg.drawing.use_superseded", {
       projectId: row.project_id,
@@ -222,10 +233,16 @@ on("engg.revision.superseded", (p, actor, deps) => {
       sourceId: row.source_id,
       sourceNo: row.source_no,
     });
-    for (const owner of new Set([record.makerId, ...record.holders, ...approvers(g, row)]))
-      tell(g, row, p, owner);
-  }
+  });
 });
+// No other revision takes the place of a withdrawn one, so the record keeps its
+// drawing and the people decide what to do.
+on("engg.revision.withdrawn", (p, actor, deps) =>
+  eachOpenUse(deps, actor, p, {
+    word: "withdrawn",
+    detail: "Do not work to it. Ask the Document Controller which drawing to use.",
+  }),
+);
 // ---------- the pages ----------
 const shown = (row) => ({
   id: row.id,

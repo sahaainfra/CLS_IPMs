@@ -14,7 +14,7 @@ export function recordHistory(g, parts) {
     .flatMap(({ entity, ids, tell }) =>
       g.s
         .all(
-          `SELECT a.id,a.before_json,a.after_json,a.channel,a.created_by,u.name FROM core_audit a LEFT JOIN iam_users u ON u.id=a.created_by AND u.company_id=a.company_id
+          `SELECT a.rowid AS place,a.id,a.before_json,a.after_json,a.channel,a.created_by,u.name FROM core_audit a LEFT JOIN iam_users u ON u.id=a.created_by AND u.company_id=a.company_id
            WHERE a.company_id=? AND a.entity=? AND a.record_id IN (SELECT value FROM json_each(?)) ORDER BY a.created_at,a.rowid`,
           g.s.c,
           entity,
@@ -26,6 +26,7 @@ export function recordHistory(g, parts) {
             said = after?.updated_at && tell(after, JSON.parse(a.before_json));
           return (
             said && {
+              place: a.place,
               id: a.id,
               at: after.updated_at,
               by: a.name,
@@ -39,7 +40,9 @@ export function recordHistory(g, parts) {
         })
         .filter(Boolean),
     )
-    .sort((a, b) => a.at.localeCompare(b.at));
+    // What one save did has one time: the log keeps the order.
+    .sort((a, b) => a.at.localeCompare(b.at) || a.place - b.place)
+    .map(({ place: _, ...x }) => x);
 }
 // The words of the record thread stand in the history too.
 export const commentPart = (g, entityType, id) => ({

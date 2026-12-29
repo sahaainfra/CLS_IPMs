@@ -140,8 +140,9 @@ test("each revision has its file, its approval and its release", () => {
     docId: rev("NH44-STR-PS-04", "2").id,
   });
   assert.deepEqual(
-    [generatedBy.name, generatedBy.at.slice(0, 10), ...steps.map((x) => [x.by, x.at.slice(0, 10)])],
-    ["Swathi K", "2026-12-09", ["Arvind S", "2026-12-10"], ["Venkat S", "2026-12-10"]],
+    [generatedBy.name, generatedBy.at.slice(0, 10), ...steps.map((x) => [x.by, x.on ?? x.at.slice(0, 10)])],
+    // The document control check and the client's answer stand before the approvals (ERP-087).
+    ["Swathi K", "2026-12-09", ["Swathi K", "2026-12-09"], ["Authority's Engineer", "2026-12-09"], ["Arvind S", "2026-12-10"], ["Venkat S", "2026-12-10"]],
   );
   const waiting = workflow(deps).protocol(actor("arvind.s"), {
     docType: "ENGG_DRAWING_IFC",
@@ -530,6 +531,9 @@ test("a letter for construction carries only released drawings, and only the cli
   assert.equal(s.find("engg_drawing_revisions", d).client_response, null);
   // The answer of the client that comes after the approval stays on its letter.
   const client = letter("APPROVAL", "CLIENT");
+  // Without its file the drawing does not pass the document control check (ERP-087).
+  fails(client.send, 422, "Add the file of LVR-STR-TB-112 Rev D first");
+  s.save("engg_drawing_revisions", { file_id: one("SELECT file_id FROM engg_drawing_revisions WHERE drawing_id=? AND revision='C'", drawing.id).file_id }, s.find("engg_drawing_revisions", d));
   client.send();
   act("arvind.s", "ENGG_TRANSMITTAL", client.id);
   s.save("engg_drawing_revisions", { state: "APPROVED", status_code: "IFC", issued_at: today }, s.find("engg_drawing_revisions", d));

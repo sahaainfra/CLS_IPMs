@@ -1,5 +1,6 @@
 // Method, path, right, answer and the status of a new record. Every part keeps
 // its own list at the end of its file.
+import { routes as approvals } from "./approvals.js";
 import { routes as copies } from "./copyPages.js";
 import { routes as refs } from "./drawingRefs.js";
 import { routes as home } from "./home.js";
@@ -19,4 +20,5 @@ export const enggRoutes = [
   ...copies,
   ...queries,
   ...submittals,
+  ...approvals,
 ];

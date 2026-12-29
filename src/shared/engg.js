@@ -40,13 +40,21 @@ export const homeView = "engg.home.view",
 export const issueType = "ENGG_DRAWING_IFC",
   transmittalType = "ENGG_TRANSMITTAL",
   queryIssueType = "ENGG_RFI_ISSUE",
-  queryCloseType = "ENGG_RFI_CLOSE";
+  queryCloseType = "ENGG_RFI_CLOSE",
+  withdrawalType = "ENGG_WITHDRAWAL",
+  // Not a paper of the engine: the Project Manager gives an approved revision to
+  // the project or to some of its work.
+  releaseType = "ENGG_RELEASE";
 export const enggTypes = [
   issueType,
   transmittalType,
   queryIssueType,
   queryCloseType,
+  withdrawalType,
 ];
+// Who sends a paper back says at least this much.
+export const leastRemark = 10;
+export const approvalsPath = "/engg/approvals";
 export const settingsPath = "/engg/settings",
   usesPath = "/engg/uses",
   // One revision with its file: the codes on the papers open it.

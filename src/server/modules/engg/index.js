@@ -5,6 +5,7 @@ import {
   queryCloseType,
   queryIssueType,
   transmittalType,
+  withdrawalType,
 } from "../../../shared/engg.js";
 import { check } from "../eng/validators.js";
 import { issueResolver } from "./issue.js";
@@ -14,6 +15,7 @@ import { revisionFiles } from "./register.js";
 import { importPath, showFile } from "./registerRoutes.js";
 import { enggRoutes } from "./routes.js";
 import { answerFiles, transmittalResolver } from "./transmittals.js";
+import { withdrawalResolver } from "./withdrawals.js";
 import "./events.js";
 import "./needs.js";
 // The papers of Drawings in the approval engine and the files of a revision.
@@ -36,6 +38,7 @@ export function withEngg(deps) {
     [transmittalType]: transmittalResolver(out),
     [queryIssueType]: queryIssueResolver(out),
     [queryCloseType]: queryCloseResolver(out),
+    [withdrawalType]: withdrawalResolver(out),
   };
   return out;
 }
@@ -75,6 +78,8 @@ export const engg = {
     "options",
     "elements",
     "ref_removals",
+    "withdrawals",
+    "file_opens",
   ].map((t) => "engg_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of enggRoutes)

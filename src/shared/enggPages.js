@@ -23,7 +23,7 @@ export const enggPages = {
   // ERP-086
   "/engg/design-submittals": true,
   // ERP-087
-  "/engg/approvals": false,
+  "/engg/approvals": true,
   // ERP-088
   "/engg/reports": false,
 };
