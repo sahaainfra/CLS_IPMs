@@ -1,3 +1,4 @@
+import { noteAct } from "./history.js";
 import { startReview, reviewedSheet } from "./jmsReview.js";
 import { randomInt } from "node:crypto";
 import { hash, matches } from "../../platform/auth/crypto.js";
@@ -143,6 +144,10 @@ export function sign(g, b, key) {
       { ...fields, state: "NOT_AGREED", remark: b.remark.trim() },
       m,
     );
+    noteAct(g, "ctr_measurements", m.id, "not agreed", {
+      by: m.representative,
+      comment: b.remark.trim(),
+    });
   } else {
     current(g);
     const r = representative(g);
@@ -186,6 +191,7 @@ export function sign(g, b, key) {
       },
       m,
     );
+    noteAct(g, "ctr_measurements", m.id, "sign", { by: r.name });
     startReview(context(g.deps, g.actor, m.id), key + "-review");
   }
   return detail(context(g.deps, g.actor, m.id));

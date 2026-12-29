@@ -3,6 +3,7 @@ import { files } from "../core/files/service.js";
 import { longDay } from "../proc/print.js";
 import { debitNoteType } from "../../../shared/subcontracts.js";
 import { detail, noteScope } from "./debitNotes.js";
+import { signPeople } from "./protocolPrint.js";
 import { tax } from "./workTerms.js";
 const dayOf = (at) => (at ? longDay(at.slice(0, 10)) : "");
 export async function notePrint(d, r) {
@@ -39,7 +40,6 @@ export async function notePrint(d, r) {
     // confirms it.
     gstBp = n.tax ? Math.round((n.tax * 10000) / n.amount) : 0;
   const reduced = n.asked - n.amount;
-  const steps = n.protocol?.steps ?? [];
   return printPaper(d, r.actor, {
     formatNo: "CLS/SUB/F-05",
     docType: debitNoteType,
@@ -134,31 +134,12 @@ export async function notePrint(d, r) {
       ]
         .filter(Boolean)
         .join("\n"),
-      people: [
-        {
-          role: "Prepared by",
-          name: n.sent?.by || n.maker,
-          designation: "",
-          state: "signed",
-          at: dayOf(n.sent?.at ?? n.madeAt),
-        },
-        {
-          role: "Subcontractor",
-          name: n.answer?.by ?? "",
-          designation: n.firm,
-          state: n.answer?.word === "Acknowledged" ? "signed" : "outside",
-          at: dayOf(n.answer?.at),
-        },
-        ...steps
-          .filter((x) => x.state !== "SKIPPED")
-          .map((x) => ({
-            role: x.label,
-            name: x.by || "",
-            designation: x.role,
-            state: x.state === "APPROVED" ? "signed" : "outside",
-            at: dayOf(x.at),
-          })),
-      ],
+      people: signPeople(d, r.actor, debitNoteType, n.id, {
+        name: n.answer?.by ?? "",
+        designation: n.firm,
+        state: n.answer?.word === "Acknowledged" ? "signed" : "outside",
+        at: dayOf(n.answer?.at),
+      }),
     },
   });
 }

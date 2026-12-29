@@ -397,7 +397,7 @@ export function reports(deps, actor) {
       let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
-          (project || estimate?.single) && (planning?.single || bud?.single || estimate?.single || proj?.single || pay || reportKey.startsWith("inv-") || ["plan-programme","plan-weekly","proc-comparison","ctr-work-comparison","ctr-work-order","ctr-no-dues","proc-order"].includes(reportKey) || rowCount === 1),
+          (project || estimate?.single) && (planning?.single || bud?.single || estimate?.single || proj?.single || pay || reportKey.startsWith("inv-") || ["plan-programme","plan-weekly","proc-comparison","ctr-work-comparison","ctr-work-order","ctr-no-dues","ctr-material-recon","ctr-advance","ctr-retention-release","proc-order"].includes(reportKey) || rowCount === 1),
           422,
           "A single document needs one project and row",
         );

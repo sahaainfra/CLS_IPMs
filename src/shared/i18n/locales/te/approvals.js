@@ -1,5 +1,15 @@
 import { say, texts } from "../../../words/say.js";
 const templates = [
+  // The longer sentence comes first: the shorter one fits it too.
+  "change below {amount}, no negative margin",
+  "change below {amount}",
+  "below {amount}, no negative margin",
+  "for a change from {amount}, or below cost",
+  "for a change from {amount}",
+  "from {amount}, or below cost",
+  "from {amount}, and for a final bill",
+  "Approved, payment on hold: {words}",
+  "Beyond {words}",
   "below {amount}",
   "In the plan, within budget and below {amount}",
   "measured {amount}",
@@ -16,6 +26,8 @@ const templates = [
   "{item} until {role} sends it",
   "{item} until {role} approves",
   "{item} until {role} checks",
+  "{item} until {role} signs",
+  "{item} until {role} answers",
 ];
 const patterns = templates.map((key) => ({
   key,

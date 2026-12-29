@@ -11,7 +11,7 @@ import {
 import { closurePath, noDuesPath as path } from "../../../shared/closure";
 import { debitPath } from "../../../shared/debitNotes";
 import { PrintSheet } from "../../platform/print/PrintSheet";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubProtocol } from "./SubProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { money } from "./OrderList";
@@ -186,19 +186,16 @@ function Record({ x, actor, go, hasPath }) {
         </div>
       )}
       {tab === "Evidence" && <Evidence {...{ d, t, dates }} />}
-      {tab === "Approvals" &&
-        (d.protocol ? (
-          <ApprovalProtocol
-            docType="CTR_NO_DUES"
-            docId={d.id}
-            language={actor.language}
-            onChange={refresh}
-            approveLabel={act?.department ? t("Confirm nil") : undefined}
-            summary={d.reference + " · " + d.firm}
-          />
-        ) : (
-          <p role="status">{t("The no-dues is not sent yet")}</p>
-        ))}
+      {tab === "Approvals" && (
+        <SubProtocol
+          docType="CTR_NO_DUES"
+          docId={d.id}
+          language={actor.language}
+          onChange={refresh}
+          approveLabel={act?.department ? t("Confirm nil") : undefined}
+          summary={d.reference + " · " + d.firm}
+        />
+      )}
       {d.canSubmit && tab === "Details" && (
         <PhoneActionBar t={t}>
           <button

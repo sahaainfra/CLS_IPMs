@@ -14,7 +14,7 @@ import { sendFile } from "../../platform/files/upload";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { Overlay } from "../../platform/shell/ShellParts";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubProtocol } from "./SubProtocol";
 import { money } from "./OrderList";
 import { Row, Word } from "./labourParts";
 const proofsTitle = "Monthly proofs",
@@ -563,7 +563,7 @@ export function PaymentCheck({ d, f, t, dates, actor }) {
                 </button>
               )}
               {reading === w.id && (
-                <ApprovalProtocol
+                <SubProtocol
                   docType="CTR_PAY_WAIVER"
                   docId={w.id}
                   language={actor.language}

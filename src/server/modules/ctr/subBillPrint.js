@@ -2,6 +2,7 @@ import { printPaper } from "../core/documentFormats.js";
 import { longDay } from "../proc/print.js";
 import { scope, detail } from "./subBills.js";
 import { type } from "./billFigures.js";
+import { signPeople } from "./protocolPrint.js";
 const money = (n) =>
   (n / 100).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
@@ -54,24 +55,6 @@ export function billPrint(d, r) {
   const adds = totals("ADD");
   if (f.carry)
     adds.push({ name: "Brought forward to next bill", amount: f.carry });
-  const people = [
-    {
-      role: "Prepared by",
-      name: b.protocol?.generatedBy.name || g.s.person(g.bill.created_by).name,
-      designation: "Quantity Surveyor",
-      state: "signed",
-      at: longDay(b.day),
-    },
-    ...(b.protocol?.steps || [])
-      .filter((x) => x.state !== "SKIPPED")
-      .map((x) => ({
-        role: x.label,
-        name: x.by || "",
-        designation: x.role,
-        state: x.state === "APPROVED" ? "signed" : "outside",
-        at: x.at ? longDay(x.at.slice(0, 10)) : "",
-      })),
-  ];
   return printPaper(d, r.actor, {
     formatNo: "CLS/SUB/F-03",
     docType: type,
@@ -102,7 +85,7 @@ export function billPrint(d, r) {
       lines,
       adds,
       cuts: totals("DEDUCT"),
-      people,
+      people: signPeople(d, r.actor, type, b.id),
       totalsNotes: [
         "Tax settings: to be confirmed by the tax adviser",
         f.gstNote,

@@ -1,3 +1,4 @@
+import { noteAct } from "./history.js";
 import { randomInt } from "node:crypto";
 import { hash, matches } from "../../platform/auth/crypto.js";
 import { replay } from "../../platform/http/idempotency.js";
@@ -161,6 +162,10 @@ function answered(g, answer, remark, key) {
     },
     n,
   );
+  noteAct(g, notes, n.id, answer === "DISPUTED" ? "dispute" : "acknowledge", {
+    by: n.representative,
+    comment: remark || null,
+  });
   toManager(noteScope(g.deps, g.actor, n.id), key + "-submit");
   return detail(noteScope(g.deps, g.actor, n.id));
 }

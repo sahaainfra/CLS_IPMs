@@ -1844,5 +1844,8 @@
   "Waiting for the assessment": {"en": "Waiting for the assessment", "te": "అంచనా కోసం ఆగింది", "hi": "आकलन बाकी", "state": "new"},
   "Final rating of the subcontractor": {"en": "Final rating of the subcontractor", "te": "సబ్‌కాంట్రాక్టర్ ఫైనల్ రేటింగ్", "hi": "सबकॉन्ट्रैक्टर की फ़ाइनल रेटिंग", "state": "new"},
   "Approves the answers": {"en": "Approves the answers", "te": "జవాబులను అప్రూవ్ చేస్తారు", "hi": "जवाब मंज़ूर करते हैं", "state": "new"},
-  "Answers for": {"en": "Answers for", "te": "దేనికి బాధ్యత", "hi": "किसके लिए ज़िम्मेदार", "state": "new"}
+  "Answers for": {"en": "Answers for", "te": "దేనికి బాధ్యత", "hi": "किसके लिए ज़िम्मेदार", "state": "new"},
+  "The maker does not check or approve their own paper": {"en": "The maker does not check or approve their own paper", "te": "తయారు చేసినవారు తమ డాక్యుమెంట్‌ను తామే చెక్ చేయరు, అప్రూవ్ చేయరు", "hi": "बनाने वाला अपना काग़ज़ खुद जाँच या मंज़ूर नहीं करता", "state": "new"},
+  "One person takes one step only": {"en": "One person takes one step only", "te": "ఒక్కరు ఒక్క స్టెప్ మాత్రమే చేస్తారు", "hi": "एक व्यक्ति सिर्फ़ एक स्टेप करता है", "state": "new"},
+  "Not billed until the subcontractor accepts the work order": {"en": "Not billed until the subcontractor accepts the work order", "te": "సబ్‌కాంట్రాక్టర్ వర్క్ ఆర్డర్‌ను ఒప్పుకునే వరకు బిల్ చేయరు", "hi": "सबकॉन्ट्रैक्टर के वर्क ऑर्डर मानने तक बिल नहीं होगा", "state": "new"}
 }

@@ -1,4 +1,3 @@
-import { cash } from "../../../shared/rupees.js";
 import {
   approvalLimits,
   countType,
@@ -14,6 +13,14 @@ import {
   stepKind,
   transferType,
 } from "../../../shared/stores.js";
+import {
+  below,
+  coverOf,
+  peopleOf as people,
+  stepsOf,
+  stopped,
+  timed,
+} from "../../platform/workflow/paperFacts.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { signoffTitle } from "../hr/designations.js";
 import { check, valid } from "../eng/validators.js";
@@ -36,7 +43,6 @@ export function limitsOf(s, projectId, docType) {
     ),
   );
 }
-const below = (paise) => "below " + cash(paise);
 const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
 const perUnit = (rows, key) => {
   const units = [...new Set(rows.map((r) => r.unit))];
@@ -60,15 +66,6 @@ const rowsOf = (s, table, key, id) =>
     s.c,
     id,
   );
-const people = (s, role, projectId) =>
-  s
-    .all(
-      "SELECT DISTINCT u.name FROM iam_assignments a JOIN iam_users u ON u.id=a.user_id WHERE a.company_id=? AND a.role_code=? AND (a.project_id IS NULL OR a.project_id=?) AND a.deleted_at IS NULL AND u.deleted_at IS NULL ORDER BY u.name",
-      s.c,
-      role,
-      projectId,
-    )
-    .map((u) => u.name);
 const nameOf = (s, id) => s.person(id)?.name ?? null;
 const step = (code, label, kind, more) => ({ code, label, kind, ...more });
 const done = (by, at, words) => ({
@@ -167,34 +164,6 @@ function fact(s, docType, row, code) {
   }
   return null;
 }
-const saysYes = (kind) => (kind === "CHECK" ? "checks" : "approves");
-// "Not dispatched until Lakshmi V approves", while the paper is on its way.
-function stopped(docType, result) {
-  const { status, steps, generatedBy } = result,
-    { stops } = papers[docType];
-  if (status === "RETURNED")
-    return `${stops} until ${generatedBy.name} sends it again`;
-  if (status !== "SUBMITTED") return null;
-  const last = steps
-    .filter((x) => ["WAITING", "PENDING"].includes(x.state))
-    .at(-1);
-  if (!last) return null;
-  return `${stops} until ${last.names?.join(" or ") || last.label} ${saysYes(last.kind)}`;
-}
-// The stand-in of a person who gave the step away, for the day.
-function covers(s, now, d, role, names) {
-  return s
-    .all(
-      `SELECT u.name AS holder,v.name AS cover FROM wf_delegations g JOIN iam_users u ON u.id=g.user_id JOIN iam_users v ON v.id=g.delegate_id
-       WHERE g.company_id=? AND g.role=? AND (g.instance_id IS NULL OR g.instance_id=?) AND g.starts_at<=? AND g.ends_at>? AND g.deleted_at IS NULL ORDER BY v.name`,
-      s.c,
-      role,
-      d.id,
-      now,
-      now,
-    )
-    .filter((x) => names.includes(x.cover));
-}
 const recordOf = (s, docType, id) => s.find(papers[docType].entity, id);
 // Called with what the engine knows of a paper. Adds what Stores knows.
 export const describePaper = (deps, docType) => (actor, d, result) => {
@@ -202,10 +171,8 @@ export const describePaper = (deps, docType) => (actor, d, result) => {
     row = recordOf(s, docType, d.doc_id),
     context = JSON.parse(d.context),
     { limits = {} } = context;
-  let since = result.generatedBy.at;
-  const cycle = result.history.filter((h) => h.cycle === d.cycle);
-  if (cycle[0]) since = cycle[0].at;
-  const definition = workflowSteps(s, d.definition_id);
+  const clocked = timed(result, d),
+    definition = stepsOf(s, d.definition_id);
   result.steps = result.steps.map((x, i) => {
     const kind = stepKind(x),
       from = limits[x.code] ?? definition[i].when?.min,
@@ -220,27 +187,13 @@ export const describePaper = (deps, docType) => (actor, d, result) => {
     }
     const words = x.state === "APPROVED" && fact(s, docType, row, x.code);
     if (words) out.words = words;
-    if (x.at) {
-      out.tookMs = Math.max(0, Date.parse(x.at) - Date.parse(since));
-      since = x.at;
-    }
-    return out;
+    return clocked(out);
   });
-  const cover =
-    result.waitingWith?.role &&
-    covers(
-      s,
-      instant(deps),
-      d,
-      result.waitingWith.role,
-      result.waitingWith.names,
-    );
-  if (cover?.length) result.waitingWith.cover = cover[0];
+  const cover = coverOf(s, instant(deps), d, result.waitingWith);
+  if (cover) result.waitingWith.cover = cover;
   result.after = d.status === "APPROVED" ? outside(s, docType, row) : [];
-  result.blocked = stopped(docType, result);
+  result.blocked = stopped(papers[docType].stops, result);
 };
-const workflowSteps = (s, id) =>
-  JSON.parse(s.one("SELECT steps FROM wf_definitions WHERE id=?", id).steps);
 // A paper that never went to an approver says so in the same words: who made
 // it, and why nobody has to decide.
 export const unsentPaper = (deps, docType) => (actor, id) => {

@@ -1,0 +1,114 @@
+/* Sizes come from src/client/platform/layout.css. */
+.subProtocol {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+.subProtocol > .protocol {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.subTrail {
+  min-width: 0;
+}
+.subProtocol > .subTrail {
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  background: var(--surface);
+  padding: 10px 12px;
+}
+.subTrail .storesHistory {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.subAsk {
+  padding-block: 10px 4px;
+}
+.subAsk + .subAsk {
+  border-top: 1px solid var(--edge);
+}
+.subAsk .noteRow > b small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.subHold {
+  color: var(--error);
+}
+.subHold > svg {
+  vertical-align: -3px;
+}
+.frame .notePage .subRuleNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.subRules {
+  display: grid;
+  align-items: start;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.subSteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.subSteps > li {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  margin-inline: 13px;
+  padding-block: 6px;
+  border-top: 1px solid var(--edge);
+}
+.subSteps .noteState {
+  text-align: center;
+  white-space: normal;
+}
+.subSteps small {
+  display: block;
+  color: var(--muted);
+}
+@media (min-width: 700px) {
+  .subRules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (min-width: 1280px) {
+  .subRules {
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  }
+}
+/* The steps stand beside the paper, in a narrow column. */
+.subProtocol .wfSteps {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+.frame .content .subAsk .deskRecord {
+  flex: none;
+  white-space: nowrap;
+}
+.frame.frame .content :is(.subDay, .subHeld) .closingItem > .closingState {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+  white-space: nowrap;
+}
+.frame.frame .content .subDay .closingItem > span:first-child {
+  display: grid;
+}
+@media (max-width: 767px) {
+  .subDay > .phoneAction > button {
+    flex: 1 1 0;
+    width: auto;
+  }
+}
+/* The bar above and the row below are both 44 px to touch. */
+.subHeld {
+  padding-top: 4px;
+}

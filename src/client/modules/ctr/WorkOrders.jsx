@@ -6,7 +6,7 @@ import { useState } from "react";
 import { say } from "../../../shared/words/say";
 import { orderPath, termLabels, termText } from "../../../shared/workOrders";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubHistory, SubProtocol } from "./SubProtocol";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -375,17 +375,11 @@ function Order(ctx) {
       )}
       {tab === "History" && (
         <section className="panel padBox woStack">
-          <p>
-            {d.maker} · {fullDate(d.orderedOn)}
-          </p>
-          {[...(d.protocol?.history || []), ...(d.history || [])].map(
-            (r, i) => (
-              <p key={i}>
-                {r.name || r.actorName || r.by} · {r.action} {r.remark}{" "}
-                {r.method} {r.at && fullDate(r.at.slice(0, 10))}
-              </p>
-            ),
-          )}
+          <SubHistory
+            entityType="ctr_work_orders"
+            entityId={d.id}
+            language={actor.language}
+          />
         </section>
       )}
       {d.money && tab === "Items" && (
@@ -435,7 +429,7 @@ function Order(ctx) {
         (d.protocol.canAct.length ? " woPending" : "")
       }
     >
-      <ApprovalProtocol
+      <SubProtocol
         docType={d.docType}
         docId={d.id}
         language={actor.language}

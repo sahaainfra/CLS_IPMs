@@ -181,6 +181,7 @@ function detail(g, k) {
     state: b.state,
     version: b.version,
     approved: b.approved_on,
+    madeAt: b.created_at,
     remark: b.remark,
     projectId,
     order: orderData(g),

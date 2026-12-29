@@ -53,7 +53,9 @@ export function permissions(deps) {
     authorize(actor, permission);
     const { entityType, entityId } = record(input);
     const rule = resolve(actor, entityType, entityId);
-    check(rule?.canView === true, 403, "Record access denied");
+    // A record can have a history before it has a file of its own.
+    const seen = action === "audit" ? (rule?.canAudit ?? rule?.canView) : rule?.canView;
+    check(seen === true, 403, "Record access denied");
     authorize(
       actor,
       permission,

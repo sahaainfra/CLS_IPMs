@@ -9,7 +9,7 @@ import { cash } from "../../../shared/rupees";
 import { workComparisonType } from "../../../shared/subcontracts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubProtocol } from "./SubProtocol";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { fullDate } from "../fin/words";
@@ -931,8 +931,8 @@ function Comparison({ data: d, actor, t, reload, open }) {
         <div className="workStack">
           <Decision key={d.id + ":" + d.version} {...{ d, t, reload }} />
           {d.protocol && (
-            <section className="panel padBox">
-              <ApprovalProtocol
+            <section>
+              <SubProtocol
                 docType={workComparisonType}
                 docId={d.id}
                 language={actor.language}

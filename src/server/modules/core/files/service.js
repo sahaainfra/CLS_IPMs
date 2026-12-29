@@ -823,8 +823,12 @@ export function files(deps) {
   function history(actor, input) {
     // A module may add what belongs to its record: the approval, its lines and
     // the prints of it.
-    const { related = [], hides } = access(actor, input, "audit"),
-      told = (json) => mask(hides ? unpriced(JSON.parse(json)) : JSON.parse(json));
+    // A module may leave out what a reader of the history has no use for.
+    const { related = [], hides, tells = (row) => row } = access(actor, input, "audit"),
+      told = (json) => {
+        const row = tells(JSON.parse(json));
+        return mask(hides ? unpriced(row) : row);
+      };
     const page = Number(input.page ?? 1),
       size = Number(input.size ?? 50);
     check(

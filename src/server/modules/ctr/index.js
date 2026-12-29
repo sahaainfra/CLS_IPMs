@@ -1,19 +1,17 @@
-import {resolver as materialResolver,materialFiles} from "./materialRecons.js";
+import {resolver as materialResolver,materialFiles,submit as submitMaterial} from "./materialRecons.js";
 import {noteFiles,noteResolver} from "./debitNotes.js";
 import {sendNote} from "./debitAnswer.js";
 import {sourceFiles} from "./debitSources.js";
 import {sendShortfall} from "./labour.js";
 import {complianceFiles} from "./compliance.js";
 import {waiverResolver} from "./payCheck.js";
-import {noDuesResolver} from "./noDues.js";
-import {closureResolver} from "./closure.js";
-import {certificateResolver} from "./certificates.js";
-import {noDuesType,closeType,certificateType} from "../../../shared/subcontracts.js";
+import {noDuesResolver,submitNoDues} from "./noDues.js";
+import {closeOrder,closureResolver} from "./closure.js";
+import {certificateResolver,submitCertificate} from "./certificates.js";
 import {waiverType} from "../../../shared/labour.js";
 import {safetyMakers,safetyRight} from "../hse/observations.js";
-import {debitNoteType} from "../../../shared/subcontracts.js";
-import {resolver,sad,rtr} from "./financePapers.js";
-import {billResolver,invoiceFiles} from "./subBills.js";
+import {resolver as resolverOf,sad,rtr,submitPaper} from "./financePapers.js";
+import {billResolver,invoiceFiles,submitBill} from "./subBills.js";
 import { reviewResolver,notifyReduction } from "./jmsReview.js";
 import {measurementFiles} from "./measurements.js";
 import {sendCode} from "./jmsSignature.js";
@@ -21,54 +19,94 @@ import {changeResolver,owner} from "./amendments.js";
 import {changeType} from "./changeLines.js";
 import {orderFiles,dispatchOrder} from "./workIssue.js";
 import {orderResolver} from "./workApproval.js";
-import {workOrderType,releaseType} from "../../../shared/subcontracts.js";
 import {workResolver} from "../proc/workComparisons.js";
-import {workComparisonType} from "../../../shared/subcontracts.js";
 import { sendPaper } from "../core/documentFormats.js";
 import { replay } from "../../platform/http/idempotency.js";
 import { fileRule, registrationResolver } from "./registration.js";
-import { openingType, subRegType } from "../../../shared/subcontracts.js";
+import {
+  certificateType,
+  closeType,
+  debitNoteType,
+  materialType,
+  measurementType,
+  noDuesType,
+  openingType,
+  releaseType,
+  subBillType,
+  subRegType,
+  workComparisonType,
+  workOrderType,
+} from "../../../shared/subcontracts.js";
+import { store } from "../updates/store.js";
+import { noteOpened, withHistory } from "./history.js";
+import { withProtocol } from "./protocol.js";
 import { openingResolver } from "./openingOrders.js";
 import { ctrRoutes } from "./routes.js";
 import "./close.js";
 import "./events.js";
 import "./jmsActivity.js";
-export const withCtr = (deps) => ({
-  ...deps,
-  fileResolvers: {
-    ...deps.fileResolvers,
-    ctr_debit_notes:noteFiles(deps),
-    ctr_compliance:complianceFiles(deps),
-    qa_ncrs:sourceFiles(deps,"NCR","ui.quality.view",["SE","QCE","QCMGR"]),
-    hse_observations:sourceFiles(deps,"SAFETY",safetyRight,safetyMakers),
-    ctr_material_accounts:materialFiles(deps),
-    ctr_bills:invoiceFiles(deps),
-    ctr_measurements:measurementFiles(deps),
-    ctr_work_orders: orderFiles(deps),
-    ctr_subcontractors: fileRule(deps, false),
-    ctr_private_proof: fileRule(deps, true),
-  },
-  revisionResolvers:{...deps.revisionResolvers,[changeType]:owner(deps)},
-  workflowResolvers: {
-    [debitNoteType]:noteResolver(deps),
-    [waiverType]:waiverResolver(deps),
-    [noDuesType]:noDuesResolver(deps),
-    [closeType]:closureResolver(deps),
-    [certificateType]:certificateResolver(deps),
-    [sad.type]:resolver(deps,sad),
-    [rtr.type]:resolver(deps,rtr),
-    CTR_MAT_RECON:materialResolver(deps),
-    CTR_SUB_BILL:billResolver(deps),
-    CTR_JMS:reviewResolver(deps),
-    [changeType]:changeResolver(deps),
-    ...deps.workflowResolvers,
-    [workOrderType]: orderResolver(deps,workOrderType),
-    [releaseType]: orderResolver(deps,releaseType),
+// How a paper that came back is checked and sent again.
+const sends = {
+  [subBillType]: submitBill,
+  [sad.type]: submitPaper(sad),
+  [rtr.type]: submitPaper(rtr),
+  [materialType]: submitMaterial,
+  [noDuesType]: submitNoDues,
+  [certificateType]: submitCertificate,
+  [closeType]: (deps, r, key) =>
+    closeOrder(
+      deps,
+      {
+        ...r,
+        params: {
+          id: store(deps, r.actor).find("ctr_closures", r.params.id)
+            .work_order_id,
+        },
+      },
+      key,
+    ),
+};
+export function withCtr(deps) {
+  const out = {
+    ...deps,
+    fileResolvers: {
+      ...deps.fileResolvers,
+      ctr_debit_notes: noteFiles(deps),
+      ctr_compliance: complianceFiles(deps),
+      qa_ncrs: sourceFiles(deps, "NCR", "ui.quality.view", ["SE", "QCE", "QCMGR"]),
+      hse_observations: sourceFiles(deps, "SAFETY", safetyRight, safetyMakers),
+      ctr_material_accounts: materialFiles(deps),
+      ctr_bills: invoiceFiles(deps),
+      ctr_measurements: measurementFiles(deps),
+      ctr_work_orders: orderFiles(deps),
+      ctr_subcontractors: fileRule(deps, false),
+      ctr_private_proof: fileRule(deps, true),
+    },
+    revisionResolvers: { ...deps.revisionResolvers, [changeType]: owner(deps) },
+    workflowResolvers: { ...deps.workflowResolvers },
+  };
+  for (const [type, resolver] of Object.entries({
+    [debitNoteType]: noteResolver(deps),
+    [waiverType]: waiverResolver(deps),
+    [noDuesType]: noDuesResolver(deps),
+    [closeType]: closureResolver(deps),
+    [certificateType]: certificateResolver(deps),
+    [sad.type]: resolverOf(deps, sad),
+    [rtr.type]: resolverOf(deps, rtr),
+    [materialType]: materialResolver(deps),
+    [subBillType]: billResolver(deps),
+    [measurementType]: reviewResolver(deps),
+    [changeType]: changeResolver(deps),
+    [workOrderType]: orderResolver(deps, workOrderType),
+    [releaseType]: orderResolver(deps, releaseType),
     [workComparisonType]: workResolver(deps),
     [subRegType]: registrationResolver(deps),
     [openingType]: openingResolver(deps),
-  },
-});
+  }))
+    out.workflowResolvers[type] = withProtocol(out, type, resolver, sends[type]);
+  withHistory(out);
+  return out;
+}
 export const ctr = {
   code: "ctr",
   routePrefix: "/ctr",
@@ -111,7 +149,11 @@ export const ctr = {
         if(path.endsWith("/send-for-signature"))return sendCode(deps,req,res);
         if(path.endsWith("/issue")||path.endsWith("/code")) return dispatchOrder(deps,req,res,path.endsWith("/code"));
         if(path.endsWith("/schedules/:lineId"))return res.attachment("BBS.xlsx").send(answer(deps,req));
-        if(path.endsWith("/print")) return answer(deps,req).then(p=>sendPaper(res,p));
+        if (path.endsWith("/print"))
+          return answer(deps, req).then((paper) => {
+            noteOpened(deps, req.actor, path, req.params, paper);
+            return sendPaper(res, paper);
+          });
         if (
           [
             "/ctr/budget-comparison","/ctr/client-compare","/ctr/measurement-abstract",

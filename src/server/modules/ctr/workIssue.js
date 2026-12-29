@@ -1,3 +1,4 @@
+import { noteAct } from "./history.js";
 import { isEnabled } from "../core/flags.js";
 import { amendRight, changeFlag, changeType } from "./changeLines.js";
 import { randomInt, randomUUID } from "node:crypto";
@@ -397,6 +398,9 @@ export function acceptOrder(deps, a, id, b, key) {
     },
     o,
   );
+  noteAct({ deps, s, actor: a }, orders, id, change ? "change asked" : "accept", {
+    comment: change ? remark : evidence.history.at(-1).method,
+  });
   if (!change)
     for (const r of s.all(
       "SELECT c.* FROM plan_constraints c JOIN ctr_work_order_items i ON i.activity_id=c.activity_id WHERE c.company_id=? AND c.project_id=? AND i.work_order_id=? AND i.deleted_at IS NULL AND c.deleted_at IS NULL AND c.state<>'CLOSED' AND c.title='Subcontractor not mobilised' AND (c.gate_detail IS NULL OR json_extract(c.gate_detail,'$.workOrderId')=?)",

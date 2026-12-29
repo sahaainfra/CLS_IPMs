@@ -525,7 +525,7 @@ export default function SubFinance({ actor, route, scope, go, hasPath }) {
       {!d ? (
         <p role="status">{t(loadError?.message || "Loading…")}</p>
       ) : doc ? (
-        <Document {...context} b={d} advance={advance} error={error} />
+        <Document {...context} language={actor.language} b={d} advance={advance} error={error} />
       ) : (
         <>
           <DeskTabs label={t(titles[page])}>

@@ -14,7 +14,7 @@ import {
 import { registerPath } from "../../../shared/registration";
 import { api } from "../../platform/api/client";
 import { PrintSheet } from "../../platform/print/PrintSheet";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubProtocol } from "./SubProtocol";
 import {
   DeskSection,
   DeskTabs,
@@ -427,8 +427,8 @@ export function DebitNote({
       {tab === "Evidence" && <Evidence {...{ d, t, dates }} />}
       {tab === "Approvals" && (
         <div className="noteColumns">
-          {p ? (
-            <ApprovalProtocol
+          {d.state ? (
+            <SubProtocol
               docType="CTR_DEBIT_NOTE"
               docId={d.id}
               language={actor.language}

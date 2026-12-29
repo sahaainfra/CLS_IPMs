@@ -16,6 +16,12 @@ const acts = {
   remove: "Removed",
   print: "Printed",
   download: "Downloaded",
+  sign: "Signed",
+  "not agreed": "Not agreed",
+  acknowledge: "Acknowledged",
+  dispute: "Disputed",
+  accept: "Accepted",
+  "change asked": "Change requested",
 };
 // Keys of the record itself say nothing to a reader.
 const silent =
@@ -50,10 +56,39 @@ function changes(row, t) {
     }))
     .filter((c) => c.now !== null);
 }
+const isLine = (row) =>
+  /_lines$|_items$|_adjustments$|^inv_issues$/.test(row.entityType);
+// The lines that one save wrote stand together. A change that nobody can read
+// is not told.
+function gathered(rows, t) {
+  const list = [];
+  for (const row of rows) {
+    const fields = changes(row, t),
+      last = list.at(-1);
+    if (row.action === "update" && !fields.length && !row.after?.event)
+      continue;
+    if (
+      isLine(row) &&
+      last &&
+      isLine(last.row) &&
+      last.row.by === row.by &&
+      last.row.action === row.action &&
+      Math.abs(Date.parse(last.row.at) - Date.parse(row.at)) < 3000
+    )
+      last.sets.push(fields);
+    else list.push({ row, sets: [fields] });
+  }
+  return list;
+}
 // The audit trail of one paper with its lines, its approval and its prints: the
 // newest first.
-export function PaperHistory({ entityType, entityId, language }) {
-  const t = storesText(language),
+export function PaperHistory({
+  entityType,
+  entityId,
+  language,
+  text = storesText,
+}) {
+  const t = text(language),
     [page, turn] = useState(1),
     {
       data,
@@ -77,15 +112,17 @@ export function PaperHistory({ entityType, entityId, language }) {
   return (
     <>
       <ol className="storesHistory">
-        {data.map((row) => {
-          const fields = changes(row, t),
+        {gathered(data, t).map(({ row, sets }) => {
+          const fields = sets[0],
             remark = row.after?.event?.remark ?? row.after?.event?.comment;
           return (
             <li key={row.id}>
               <b>
                 {t(acts[row.action] ?? words(row.action))}
-                {/_lines$|^inv_issues$/.test(row.entityType) &&
-                  " · " + t("Item line")}
+                {isLine(row) &&
+                  " · " +
+                    t("Item line") +
+                    (sets.length > 1 ? " × " + sets.length : "")}
                 {row.after?.cycle > 1 &&
                   " · " + t("Cycle") + " " + row.after.cycle}
               </b>
@@ -99,27 +136,36 @@ export function PaperHistory({ entityType, entityId, language }) {
                   .filter(Boolean)
                   .join(" · ")}
               </small>
+              {row.after?.event?.by && row.after.event.by !== row.by && (
+                <small>
+                  {t("By")} {row.after.event.by}
+                </small>
+              )}
               {remark && <blockquote>{remark}</blockquote>}
               {fields.length > 0 && (
-                <details open={!!row.before && fields.length < 4}>
+                <details
+                  open={!!row.before && sets.length === 1 && fields.length < 4}
+                >
                   <summary>
                     {row.before ? t("What changed") : t("Details")}
                   </summary>
-                  <dl>
-                    {fields.map((f) => (
-                      <div key={f.key}>
-                        <dt>{f.label}</dt>
-                        <dd>
-                          {f.was !== null && f.was !== undefined && (
-                            <>
-                              <del>{f.was}</del> →{" "}
-                            </>
-                          )}
-                          {f.now}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
+                  {sets.map((set, n) => (
+                    <dl key={n}>
+                      {set.map((f) => (
+                        <div key={f.key}>
+                          <dt>{f.label}</dt>
+                          <dd>
+                            {f.was !== null && f.was !== undefined && (
+                              <>
+                                <del>{f.was}</del> →{" "}
+                              </>
+                            )}
+                            {f.now}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ))}
                 </details>
               )}
             </li>

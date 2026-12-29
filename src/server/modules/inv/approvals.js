@@ -18,6 +18,7 @@ import {
   transfersPath,
 } from "../../../shared/stores.js";
 import { can } from "../../platform/authz/index.js";
+import { lateSteps } from "../../platform/workflow/paperFacts.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
@@ -304,15 +305,7 @@ export function lateApprovals(deps, actor, projectId) {
     time = (deps.clock ?? Date.now)(),
     cut = new Date(time - aboveHours * 3600000).toISOString(),
     flow = workflow(deps);
-  return s
-    .all(
-      `SELECT w.id,w.doc_type,w.doc_id,w.doc_no,w.submitted_by,t.role,t.created_at AS since,coalesce(t.place,w.project_id) AS place FROM wf_tasks t JOIN wf_instances w ON w.id=t.instance_id
-       WHERE w.company_id=? AND coalesce(t.place,w.project_id)=? AND w.doc_type LIKE 'INV_%' AND w.status='SUBMITTED' AND w.deleted_at IS NULL
-       AND t.action IS NULL AND t.seq>0 AND t.deleted_at IS NULL AND t.created_at<=? ORDER BY t.created_at`,
-      s.c,
-      projectId,
-      cut,
-    )
+  return lateSteps(s, projectId, "INV_", cut)
     .flatMap((d) => {
       if (d.submitted_by === actor.userId) return [];
       const waiting = s.all(

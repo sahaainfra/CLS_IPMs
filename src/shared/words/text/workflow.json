@@ -216,5 +216,18 @@
   "{item} until {role} checks": {"en": "{item} until {role} checks", "te": "{role} చూసే వరకు {item}", "hi": "{role} की जाँच तक {item}", "state": "new"},
   "{item} until {role} sends it": {"en": "{item} until {role} sends it", "te": "{role} పంపే వరకు {item}", "hi": "{role} के भेजने तक {item}", "state": "new"},
   "{item} until {role} sends it again": {"en": "{item} until {role} sends it again", "te": "{role} మళ్లీ పంపే వరకు {item}", "hi": "{role} के फिर भेजने तक {item}", "state": "new"},
-  "{name} on leave: with {cover} as cover": {"en": "{name} on leave: with {cover} as cover", "te": "{name} సెలవులో ఉన్నారు. బదులుగా {cover} దగ్గర ఉంది", "hi": "{name} छुट्टी पर हैं। उनकी जगह {cover} के पास है", "state": "new"}
+  "{name} on leave: with {cover} as cover": {"en": "{name} on leave: with {cover} as cover", "te": "{name} సెలవులో ఉన్నారు. బదులుగా {cover} దగ్గర ఉంది", "hi": "{name} छुट्टी पर हैं। उनकी जगह {cover} के पास है", "state": "new"},
+  "when someone else made it": {"en": "when someone else made it", "te": "వేరేవారు తయారు చేసినప్పుడు", "hi": "जब किसी और ने बनाया हो", "state": "new"},
+  "by a code on their phone": {"en": "by a code on their phone", "te": "వారి ఫోన్‌కు వచ్చే కోడ్‌తో", "hi": "उनके फ़ोन पर आए कोड से", "state": "new"},
+  "change below {amount}, no negative margin": {"en": "change below {amount}, no negative margin", "te": "మార్పు {amount} కంటే తక్కువ, మార్జిన్ తగ్గలేదు", "hi": "बदलाव {amount} से कम, मार्जिन घाटे में नहीं", "state": "new"},
+  "change below {amount}": {"en": "change below {amount}", "te": "మార్పు {amount} కంటే తక్కువ", "hi": "बदलाव {amount} से कम", "state": "new"},
+  "below {amount}, no negative margin": {"en": "below {amount}, no negative margin", "te": "{amount} కంటే తక్కువ, మార్జిన్ తగ్గలేదు", "hi": "{amount} से कम, मार्जिन घाटे में नहीं", "state": "new"},
+  "for a change from {amount}, or below cost": {"en": "for a change from {amount}, or below cost", "te": "మార్పు {amount} నుంచి, ఖర్చు కంటే తక్కువైనా", "hi": "{amount} से बदलाव पर, या लागत से कम होने पर", "state": "new"},
+  "for a change from {amount}": {"en": "for a change from {amount}", "te": "మార్పు {amount} నుంచి", "hi": "{amount} से बदलाव पर", "state": "new"},
+  "from {amount}, or below cost": {"en": "from {amount}, or below cost", "te": "{amount} నుంచి, ఖర్చు కంటే తక్కువైనా", "hi": "{amount} से, या लागत से कम होने पर", "state": "new"},
+  "from {amount}, and for a final bill": {"en": "from {amount}, and for a final bill", "te": "{amount} నుంచి, ఫైనల్ బిల్‌కు కూడా", "hi": "{amount} से, और फ़ाइनल बिल पर", "state": "new"},
+  "Approved, payment on hold: {words}": {"en": "Approved, payment on hold: {words}", "te": "అప్రూవ్ అయింది, పేమెంట్ ఆపి ఉంది: {words}", "hi": "मंज़ूर, भुगतान रुका है: {words}", "state": "new"},
+  "Beyond {words}": {"en": "Beyond {words}", "te": "{words} దాటింది", "hi": "{words} से आगे", "state": "new"},
+  "{item} until {role} signs": {"en": "{item} until {role} signs", "te": "{role} సంతకం చేసే వరకు: {item}", "hi": "{role} के दस्तख़त तक: {item}", "state": "new"},
+  "{item} until {role} answers": {"en": "{item} until {role} answers", "te": "{role} జవాబు ఇచ్చే వరకు: {item}", "hi": "{role} के जवाब तक: {item}", "state": "new"}
 }

@@ -5,6 +5,7 @@ import { workflow } from "../../platform/workflow/service.js";
 import { printPaper } from "../core/documentFormats.js";
 import { check } from "../eng/validators.js";
 import { longDay } from "../proc/print.js";
+import { signPeople } from "./protocolPrint.js";
 import {
   certificatePath,
   closureFlag as flag,
@@ -206,8 +207,7 @@ export const safetyWords = (c) =>
     : "No safety observation was recorded against the firm.";
 export function printCertificate(d, r) {
   const g = paperScope(d, r.actor, kind, r.params.id),
-    c = detail(g),
-    steps = c.protocol?.steps ?? [];
+    c = detail(g);
   return printPaper(d, r.actor, {
     formatNo: "CLS/SUB/F-04",
     docType: type,
@@ -261,24 +261,7 @@ export function printCertificate(d, r) {
           ? [{ title: "Remarks of the Project Manager", text: c.remarks }]
           : []),
       ],
-      people: [
-        {
-          role: "Prepared by",
-          name: c.maker,
-          designation: "Quantity Surveyor",
-          state: "signed",
-          at: longDay(c.madeAt.slice(0, 10)),
-        },
-        ...steps
-          .filter((x) => x.state !== "SKIPPED")
-          .map((x) => ({
-            role: x.label,
-            name: x.by || "",
-            designation: "",
-            state: x.state === "APPROVED" ? "signed" : "outside",
-            at: x.at ? longDay(x.at.slice(0, 10)) : "",
-          })),
-      ],
+      people: signPeople(d, r.actor, type, c.id),
     },
   });
 }
