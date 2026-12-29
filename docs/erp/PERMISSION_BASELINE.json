@@ -1178,5 +1178,10 @@
   "bd.credential.manage": ["TDREX", "TDRMGR"],
   "bd.forecast.view": ["TDRMGR", "COMMGR", "CFO", "DIR", "MD"],
   "bd.settings.manage": ["ESTMGR", "TDRMGR", "COMMGR", "DIR"],
-  "bd.option.create": ["ESTMGR", "TDRMGR", "COMMGR", "DIR"]
+  "bd.option.create": ["ESTMGR", "TDRMGR", "COMMGR", "DIR"],
+  "shut.view": ["SK", "SE", "CM", "PMSUP", "PROCIC", "PROCMGR", "PM", "SACC", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN", "QS"],
+  "shut.move": ["SK", "SE"],
+  "shut.move.create": ["SK", "SE"],
+  "shut.master.edit": ["SK", "PM"],
+  "shut.settings.edit": ["PM", "PD"]
 }

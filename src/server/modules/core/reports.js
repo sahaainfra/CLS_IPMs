@@ -11,6 +11,7 @@ import {readOwned} from "./ownedReports.js";
 import {procReportKeys,procReports} from "../../../shared/procurementReports.js";
 import {storesReportKeys,storesReports} from "../../../shared/storesReports.js";
 import {subReportKeys} from "../../../shared/subcontractReports.js";
+import {shutReportKeys,shutReports} from "../../../shared/shuttering.js";
 import {setupReportPermissions} from "../../../shared/financeReports.js";
 import {projectPermissions} from "../proj/reportCatalog.js";
 import {projectReport} from "../proj/reports.js";
@@ -130,6 +131,7 @@ export const reportPermissions = {...planPermissions,...budgetPermissions,...set
   ...procReportKeys,
   ...storesReportKeys,
   ...subReportKeys,
+  ...shutReportKeys,
   "proc-comparison":"proc.cs.view",
   "ctr-work-comparison":"ctr.workorder.view",
   "ctr-work-order":"ctr.workorder.view",
@@ -263,6 +265,12 @@ export function reports(deps, actor) {
     const inv=storesReports.find(r=>r.logKey===reportKey&&!["one","card"].includes(r.asks));
     if(inv){
       const data=readOwned("inv",deps,actor,inv.key,{...filters,projectId:project||"all"});
+      check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
+      check(!docType&&!docId,403,"Report approval mismatch");
+    }
+    const shut=shutReports.find(r=>r.logKey===reportKey);
+    if(shut){
+      const data=readOwned("shut",deps,actor,shut.key,{...filters,projectId:project||"all"});
       check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
       check(!docType&&!docId,403,"Report approval mismatch");
     }

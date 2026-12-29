@@ -1,4 +1,5 @@
 import { matrix10 } from "../../../../seeds/base/approval-matrix-10.js";
+import { shutChains } from "../../../../seeds/base/approval-matrix-shut.js";
 const pm = { code: "PM", role: "PM", label: "Project Manager" };
 const finance = { code: "FIN", role: "ACCMGR", label: "Finance" };
 const control = {
@@ -143,6 +144,7 @@ export const chains = {
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.
   ...matrix10,
+  ...shutChains,
   FIN_MASTER: [
     {
       ...finance,

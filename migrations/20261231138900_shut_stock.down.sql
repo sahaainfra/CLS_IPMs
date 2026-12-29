@@ -1,0 +1,14 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/shut/home','/shut/stock','/shut/moves','/shut/sets','/shut/settings') AND created_by='migration';
+DELETE FROM wf_definitions WHERE id IN ('SHUT_TRANSFER:1','SHUT_LOSS:1') AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
+DELETE FROM core_photo_purposes WHERE code IN ('SHUT_PIECES','SHUT_DAMAGE') AND NOT EXISTS (SELECT 1 FROM core_file_meta m WHERE m.purpose=core_photo_purposes.code);
+DELETE FROM core_feature_flags WHERE origin='20261231138900_shut_stock';
+DROP TABLE IF EXISTS shut_options;
+DROP TABLE IF EXISTS shut_entries;
+DROP TABLE IF EXISTS shut_stock;
+DROP TABLE IF EXISTS shut_move_lines;
+DROP TABLE IF EXISTS shut_moves;
+DROP TABLE IF EXISTS shut_set_lines;
+DROP TABLE IF EXISTS shut_sets;
+DROP TABLE IF EXISTS shut_components;
+DROP TABLE IF EXISTS shut_places;
+DROP TABLE IF EXISTS shut_items;

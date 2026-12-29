@@ -25,6 +25,9 @@ const list = (kind, names) =>
   );
 
 export const scope = {
+  // Shuttering: an own item belongs to the company and goes with the rows that
+  // name it. Every other table has its project.
+  shut_items: shared(),
   ctr_subcontractor_requests: project(),
   ctr_wo_revisions: project(),
   ctr_sub_guarantees: project(),
