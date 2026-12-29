@@ -62,6 +62,8 @@ export default function DailyMeasure({ actor, go, route, scope, hasPath }) {
 }
 function Overview({ actor, t, go, hasPath, project, asked, home }) {
   const phone = usePhone(699),
+    // Two cards side by side on a tablet leave no room for a table.
+    narrow = usePhone(1023),
     [version, bump] = useState(0),
     { data, error } = useServerData(
       true,
@@ -179,13 +181,14 @@ function Overview({ actor, t, go, hasPath, project, asked, home }) {
                 </DeskSection>
               </section>
               <Totals
-                {...{ t, project, phone, go }}
+                {...{ t, project, go }}
+                phone={narrow}
                 key={project + data.day}
                 day={data.day}
                 version={version}
               />
             </div>
-            <Book {...{ t, project, phone, go }} day={data.day} version={version} />
+            <Book {...{ t, project, phone, narrow, go }} day={data.day} version={version} />
           </div>
         </>
       )}
@@ -431,7 +434,7 @@ function SumRows({ list, phone, heading, t }) {
 }
 // ---------- the measurement book ----------
 const toneOf = { Same: "good", Differs: "bad" };
-function Book({ t, project, phone, day, version, go }) {
+function Book({ t, project, phone, narrow, day, version, go }) {
   const [line, open] = useState(null),
     { data, error } = useServerData(
       true,
@@ -446,7 +449,7 @@ function Book({ t, project, phone, day, version, go }) {
   return (
     <section className="siteCard measureBook">
       <DeskSection
-        title={t(phone ? "Measurement book" : "Daily against measurement book")}
+        title={t(narrow ? "Measurement book" : "Daily against measurement book")}
         icon={BookOpenCheck}
         count={data?.rows.length ?? null}
         initial={!phone}
