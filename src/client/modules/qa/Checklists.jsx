@@ -48,17 +48,17 @@ const Source = ({ l, t }) => (
     {l.addedBy && l.source === "ADDED" && " · " + l.addedBy}
   </span>
 );
+const pending = (l, t) => l.asked && t(l.asked.action === "OFF" ? "Switch-off asked" : "Switch-on asked");
+const Pending = ({ l, t }) => l.asked && <small data-asked="">{pending(l, t)}</small>;
 function Switch({ l, d, act, t }) {
-  const word = l.asked
-    ? t(l.asked.action === "OFF" ? "On · switch-off asked" : "Off · switch-on asked")
-    : t(l.on ? "On" : "Off");
+  const word = t(l.on ? "On" : "Off");
   return (
     <button
       type="button"
       role="switch"
       className="lineSwitch"
       aria-checked={l.on}
-      aria-label={lineText(l, t) + ": " + word}
+      aria-label={[lineText(l, t) + ": " + word, pending(l, t)].filter(Boolean).join(", ")}
       disabled={!d.can.ask || !!l.asked || (l.locked && l.on)}
       onClick={() => act({ k: "switch", l })}
     >
@@ -114,6 +114,7 @@ function LineTable({ d, act, t }) {
                 {[asks(l, d, t), l.hold && t("Hold line"), l.standard].filter(Boolean).join(" · ")}
               </small>
               <Others l={l} t={t} />
+              <Pending l={l} t={t} />
             </th>
             <td>
               <Switch {...{ l, d, act, t }} />
@@ -148,6 +149,7 @@ const LineRows = ({ d, act, t }) => (
               .join(" · ")}
           </small>
           <Others l={l} t={t} />
+          <Pending l={l} t={t} />
         </span>
         <LockMark {...{ l, d, act, t }} />
         <Switch {...{ l, d, act, t }} />

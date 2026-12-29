@@ -86,7 +86,7 @@ everySize(
       await expect(lever(key)).toBeDisabled();
       await expect(line(key).getByRole("img", { name: "Locked" })).toBeVisible();
     }
-    await expect(lever("JOINTS")).toHaveText("On · switch-off asked");
+    await expect(line("JOINTS").locator("[data-asked]")).toHaveText("Switch-off asked");
     await expect(line("OWN_1")).toContainText("Sunitha K");
     await review(page, w, "lines");
     await root.locator("[data-versions] .deskToggle").click();
@@ -104,7 +104,7 @@ everySize(
     await review(page, w, "switch", { full: false });
     if (decide) {
       await button(dialog, "Send for approval").click();
-      await expect(lever("CLEAN")).toHaveText("On · switch-off asked");
+      await expect(line("CLEAN").locator("[data-asked]")).toHaveText("Switch-off asked");
       await back();
       await expect(waiting).toContainText("Clean, no loose material");
       await expect(waiting).toContainText("With Murali D");

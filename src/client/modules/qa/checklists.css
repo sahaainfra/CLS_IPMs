@@ -30,18 +30,12 @@
   text-align: center;
 }
 .frame.frame .content .lineSwitch {
-  --target-margin: 0;
   min-width: 56px;
-  max-width: 150px;
-  height: auto;
-  margin: 0;
   padding: 4px 12px;
   border-radius: 9px;
-  border-color: var(--brand-desk-icon-edge);
   background: var(--surface);
   color: var(--ink);
   font-weight: 650;
-  white-space: normal;
 }
 .frame.frame .content .lineSwitch[aria-checked="true"] {
   background: var(--brand-primary);
@@ -49,7 +43,6 @@
 }
 .frame.frame .content .lineSwitch:disabled {
   opacity: 1;
-  border-color: var(--edge);
   background: var(--brand-desk-record);
   color: var(--ink);
 }
@@ -59,12 +52,11 @@
   color: var(--brand-desk-heading);
 }
 .frame.frame .content button.lineLock {
-  --target-margin: 0;
   width: 44px;
   min-width: 0;
-  margin: 0;
   padding: 0;
-  border: 0;
+  border-color: transparent;
+  box-shadow: none;
   background: none;
   color: var(--muted);
 }
