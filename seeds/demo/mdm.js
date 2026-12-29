@@ -181,6 +181,7 @@ export function seedMdmRows(db, config) {
             ["VEW", "Vijaya Electrical Works", "Hyderabad", "Subcontractor"],
             ["BES", "Bharat Electro Services", "Secunderabad", "Subcontractor"],
             ["SSC", "Sai Structural Consultants", "Hyderabad", "Consultant"],
+            ["SSTL", "Sri Sai Testing Laboratory", "Hyderabad"],
           ]
         : [
             ["RSS", "Rayalaseema Steel Stockists", "Kurnool"],

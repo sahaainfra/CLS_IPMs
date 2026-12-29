@@ -1,17 +1,17 @@
 import { pageBounds } from "../ctr/jmsPool.js";
-import { defineEvent, emit } from "../../platform/events/index.js";
+import { emit } from "../../platform/events/index.js";
 import { check, valid } from "../eng/validators.js";
 import { ctrScope } from "../ctr/service.js";
 import { files } from "../core/files/service.js";
 import { liveNote, openCost } from "../ctr/debitSources.js";
 import { debitFlag } from "../../../shared/debitNotes.js";
+import { instant } from "../updates/store.js";
+import "./events.js";
+import { nextNumber, onlineOnly } from "./service.js";
 const right = "ui.quality.view",
   flag = "ff.ctr.p1709";
-for (const name of ["raised", "rectified", "concession_approved", "closed"])
-  defineEvent("qa.ncr." + name, {
-    module: "qa",
-    fields: ["projectId", "docNo"],
-  });
+// The older door of the NCRs, used by Subcontracts. ERP-107 builds the register
+// on ncrWork.js.
 export function listNcrs(d, r) {
   const { s, projectId: p } = ctrScope(
     d,
@@ -122,7 +122,7 @@ export function writeNcr(d, r, key) {
       ? s.find("plan_activities", b.activityId)
       : null;
     check(
-      valid(b.reference) &&
+      (b.reference === undefined || valid(b.reference)) &&
         valid(b.location) &&
         valid(b.defect) &&
         valid(b.severity) &&
@@ -149,14 +149,16 @@ export function writeNcr(d, r, key) {
       !s.one(
         "SELECT id FROM qa_ncrs WHERE company_id=? AND reference=?",
         s.c,
-        b.reference,
+        b.reference ?? "",
       ),
       409,
       "NCR already exists",
     );
     id = s.save("qa_ncrs", {
       project_id: p,
-      reference: b.reference,
+      // Without a number of the paper register the server gives the next one.
+      reference:
+        b.reference ?? nextNumber({ deps: d, actor: a, s, projectId: p }, "NCR", key),
       status: "OPEN",
       severity: b.severity,
       defect: b.defect,
@@ -185,16 +187,21 @@ export function writeNcr(d, r, key) {
     check(old?.project_id === p, 404, "NCR unavailable");
     const status = b.status;
     check(
+      old.status !== "CLOSURE_REVIEW",
+      409,
+      "The closure of this NCR is being approved",
+    );
+    check(
       {
         OPEN: ["RECTIFIED", "CONCESSION_REVIEW"],
-        RECTIFIED: ["CLOSURE_REVIEW", "CLOSED", "CONCESSION_REVIEW"],
-        CLOSURE_REVIEW: ["CLOSED"],
+        RECTIFIED: ["CLOSED", "CONCESSION_REVIEW"],
         CONCESSION_REVIEW: ["CONCESSION_APPROVED"],
       }[old.status]?.includes(status) && valid(b.reason),
       422,
       "Check the NCR status and reason",
     );
     const final = ["CLOSED", "CONCESSION_APPROVED"].includes(status);
+    if (final) onlineOnly(b);
     check(
       final ? has("QCE", "QCMGR") : has("QCE", "QCMGR", "SE"),
       403,
@@ -222,6 +229,8 @@ export function writeNcr(d, r, key) {
         status,
         resolution: b.reason,
         verified_by: final ? a.userId : null,
+        ...(status === "RECTIFIED" && { rectified_at: instant(d) }),
+        ...(final && { closed_at: instant(d) }),
         reduced_rate_paise:
           status === "CONCESSION_APPROVED" ? (b.ratePaise ?? null) : null,
       },

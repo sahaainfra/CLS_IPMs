@@ -36,6 +36,8 @@
 | DESIGN | Design Coordinator |
 | SUPERVISOR | Site Supervisor |
 | BIMCO | BIM Coordinator |
+| LABTECH | Laboratory Technician |
+| CONSULTANT | Client's Consultant, partner portal only |
 | ESTMGR | Estimation Manager |
 | TDRMGR | Tender Manager |
 | TDREX | Tender Executive |

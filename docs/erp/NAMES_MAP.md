@@ -308,6 +308,30 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | site.hindrance.approve | CM | Reserved |
 | site.report.view | SE, CM, PM, PD, DIR, PLAN, QS | Reserved |
 | site.settings.edit | PM, PD | Current |
+| qa.home.view | QCE, QCMGR, SE, CM, PM, PD, DIR, QS | Reserved |
+| qa.portal.view | QCE, QCMGR, LABTECH, PM | Reserved |
+| qa.itp.view | QCE, QCMGR, SUPERVISOR, SE, CM, PM, PD | Current |
+| qa.itp.create | QCE, QCMGR | Current |
+| qa.inspection_request.view | SUPERVISOR, SE, QCE, QCMGR, CM, PM, PD, DIR, QS | Current |
+| qa.inspection_request.create | SUPERVISOR, SE | Current |
+| qa.inspection_request.approve | QCE | Current |
+| qa.rfi.raise_from_desk | SUPERVISOR, SE | Current |
+| qa.pour_card.view | SUPERVISOR, SE, QCE, QCMGR, CM, PM, PD, PLANTMGR, BPIC | Current |
+| qa.pour_card.create | SUPERVISOR, SE | Current |
+| qa.pour_card.check | QCE | Current |
+| qa.pour_card.release | PM | Current |
+| qa.test.view | QCE, QCMGR, LABTECH, SE, CM, PM, PD | Current |
+| qa.cube.create | SUPERVISOR, SE, QCE, LABTECH | Current |
+| qa.test.enter | LABTECH, QCE, QCMGR | Current |
+| qa.test.create | QCE, QCMGR | Current |
+| qa.ncr.view | QCE, QCMGR, SE, CM, PM, PD, DIR, QS | Current |
+| qa.ncr.create | QCE, QCMGR, SE, LABTECH | Current |
+| qa.ncr.decide | QCMGR | Current |
+| qa.ncr.cost.view | QCMGR, PM, PD, DIR, QS | Current |
+| qa.cost.view | QCMGR, PM, PD, DIR | Reserved |
+| qa.report.view | QCE, QCMGR, CM, PM, PD, DIR | Reserved |
+| qa.settings.edit | PM, PD | Current |
+| qa.consultant.witness | CONSULTANT | Current |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
 | ui.agentic.team | PM, PD, DIR, HRMGR | Current |
@@ -413,6 +437,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /engg/file?id=<revision> (not in the menu) | engg | ERP-084 | engg.drawing.view | ff.engg.p1804 |
 | /engg/design-submittals | engg | ERP-086; in the menu only where a project has the option `engg.opt.design_submittals` | engg.dsp.view | ff.engg.p1806 |
 | /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
+| /qa/settings | qa | ERP-101 | qa.settings.edit | ff.qa.p2001 |
 | /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
