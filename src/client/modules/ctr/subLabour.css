@@ -158,8 +158,8 @@
 .labourPage .phoneLabel {
   display: none;
 }
-/* Four columns on the narrowest phone: a trade keeps its words whole. */
-@media (max-width: 479px) {
+/* Four columns on a phone or in half a tablet: a trade keeps its words whole. */
+@media (max-width: 1079px) {
   .labourPage.jmsPage .noteLog :is(th, td) {
     padding-inline: 5px;
     overflow-wrap: normal;
@@ -210,4 +210,10 @@
   .labourDays > span {
     height: 168px;
   }
+}
+.frame .content .labourItem a[href] {
+  gap: 4px;
+  color: var(--brand-desk-action);
+  text-decoration: none;
+  font-weight: 600;
 }
