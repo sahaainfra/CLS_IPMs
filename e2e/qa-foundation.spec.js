@@ -113,6 +113,8 @@ everySize(
       },
       // ERP-108
       { path: "/qa/test-tracker", name: "Tests and cubes" },
+      // ERP-110
+      { path: "/qa/checklists", name: "Checklists and tests" },
       { path: "/qa/settings", name: "Quality options" },
     ]);
     expect(titles.indexOf("More quality pages")).toBe(

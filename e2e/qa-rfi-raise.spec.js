@@ -103,7 +103,7 @@ everySize(
     await expect(root.locator("[data-work]")).toContainText("LVR-A.03.004");
     await expect(root.locator("[data-work]")).toContainText("Automatic on issue");
     await expect(root.locator("[data-drawings] [data-drawing]").first()).toBeVisible();
-    await expect(root.locator("[data-check]")).toHaveCount(4);
+    await expect(root.locator("[data-check]")).toHaveCount(6);
     await expect(root.getByLabel("Time asked for")).toHaveValue("2026-12-18T15:00");
     await review(page, w, "form");
     // Less notice: a reason is asked for. Nothing was sent by looking at it.

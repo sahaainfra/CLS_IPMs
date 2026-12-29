@@ -1,5 +1,7 @@
 import {
+  cardCheck,
   cardType,
+  cardView,
   closureType,
   itpType,
   requestApprove,
@@ -9,11 +11,13 @@ import {
   sampleCreate,
   testView,
 } from "../../../shared/qa.js";
+import { changeType } from "../../../shared/qaChecklists.js";
 import { mountRoutes } from "../core/mountRoutes.js";
+import { changeResolver } from "./checklists.js";
 import { inspections } from "./inspections.js";
 import { itpResolver } from "./itps.js";
 import { closureResolver } from "./ncrWork.js";
-import { cardResolver } from "./pourCards.js";
+import { cardResolver, cards } from "./pourCards.js";
 import { requestResolver, requests } from "./requests.js";
 import { qaRoutes } from "./routes.js";
 import { photoRule } from "./service.js";
@@ -35,11 +39,13 @@ export function withQa(deps) {
     [cardType]: cardResolver(out),
     [closureType]: closureResolver(out),
     ...testResolvers(out),
+    [changeType]: changeResolver(out),
   };
   out.fileResolvers = {
     ...deps.fileResolvers,
     [requests]: photoRule(out, requests, requestView, [requestCreate, requestApprove]),
     [inspections]: photoRule(out, inspections, requestView, [requestApprove]),
+    [cards]: photoRule(out, cards, cardView, [cardCheck]),
     [samples]: photoRule(out, samples, testView, [sampleCreate]),
     ...Object.fromEntries(
       [lots, kinds.cube.table, kinds.material.table].map((t) => [t, testFiles(out, t)]),
@@ -70,6 +76,7 @@ export const qa = {
     "material_lots",
     "tests",
     "lab_equipment",
+    "line_settings",
   ].map((t) => "qa_" + t),
   mount: (api, deps) => mountRoutes(api, deps, qaRoutes),
 };

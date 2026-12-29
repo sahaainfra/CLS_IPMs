@@ -22,13 +22,13 @@ import { openItem } from "../site/workItems.js";
 import { instant, store } from "../updates/store.js";
 import { elementsAt, freeElements, linesAt, standing } from "./coverage.js";
 import { earlierHolds, pointsAt, pointView } from "./itps.js";
+import { checklistFor } from "./lineSettings.js";
 import { optionOf } from "./options.js";
 import { waitingWith } from "./papers.js";
 import {
   draftOf,
   earliest,
   elementsFor,
-  listOfChecks,
   measuredOf,
   refsNow,
   requestPage,
@@ -208,7 +208,7 @@ export function requestDraft(deps, { actor, query: q = {} }) {
     elements,
     leftOut,
     picked: chosen,
-    checklist: point ? listOfChecks(g, point.checklist_id) : null,
+    checklist: point ? checklistFor(g, point) : null,
     drawings,
     quantities: point ? measuredOf(g, x, drawings, elements) : [],
     subcontractorId: x.orderItem?.order.subcontractor_id ?? null,

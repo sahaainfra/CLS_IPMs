@@ -2,9 +2,15 @@ import { sentences } from "../../../shared/words/sentences.js";
 import qa from "../../../shared/words/text/qa.json" with { type: "json" };
 import rfi from "../../../shared/words/text/qaRfi.json" with { type: "json" };
 import tests from "../../../shared/words/text/qaTests.json" with { type: "json" };
+import checklists from "../../../shared/words/text/qaChecklists.json" with { type: "json" };
 import { siteText } from "../site/words.js";
-const sentence = sentences({ ...qa, ...rfi, ...tests });
+const sentence = sentences({ ...qa, ...rfi, ...tests, ...checklists });
 export const qaText = (lang) => {
   const common = siteText(lang);
-  return (key) => (lang === "en" ? key : (sentence(lang, key) ?? common(key)));
+  return Object.assign(
+    (key) => (lang === "en" ? key : (sentence(lang, key) ?? common(key))),
+    { lang },
+  );
 };
+// A check line in the language of the page: its own Telugu, else the word list.
+export const lineText = (l, t) => (t.lang === "te" && l.te ? l.te : t(l.text));

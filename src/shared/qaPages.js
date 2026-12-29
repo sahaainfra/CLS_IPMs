@@ -21,7 +21,7 @@ export const qaPages = {
   // ERP-109
   "/qa/external-tests": false,
   // ERP-110
-  "/qa/checklists": false,
+  "/qa/checklists": true,
   // ERP-111
   "/qa/audits": false,
   // ERP-112

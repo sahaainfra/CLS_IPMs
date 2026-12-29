@@ -14,11 +14,13 @@ import {
   requestFlag,
   requestView,
 } from "../../../shared/qa.js";
+import { pourList, templateApprove } from "../../../shared/qaChecklists.js";
 import { check } from "../eng/validators.js";
 import { dayOf, listOf, textOf } from "../engg/service.js";
-import { activityOf, sameVersion, wbsOf } from "../site/service.js";
+import { activityOf, may, sameVersion, wbsOf } from "../site/service.js";
 import { atomic, instant } from "../updates/store.js";
 import { freeElements, linesAt, standing } from "./coverage.js";
+import { checkLine, checklists, replayed } from "./lineSettings.js";
 import { optionOf } from "./options.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
 import {
@@ -30,49 +32,30 @@ import {
   qaRecord,
   qaScope,
 } from "./service.js";
-export const checklists = "qa_checklists",
-  itps = "qa_itps",
+export const itps = "qa_itps",
   points = "qa_planned_points";
 const code = /^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$/;
 // ---------- checklists ----------
-const whole = (v) => v === undefined || v === null || Number.isSafeInteger(v);
 function lineOf(x) {
-  const key = String(x?.key ?? "").trim(),
-    value = x?.kind === "VALUE";
+  const key = String(x?.key ?? "").trim();
   check(/^[A-Z][A-Z0-9_]{0,39}$/.test(key), 422, "Check the check line");
-  check(["OK", "VALUE"].includes(x.kind ?? "OK"), 422, "Check the check line");
-  check(
-    !value ||
-      (whole(x.least) &&
-        whole(x.most) &&
-        (x.least ?? x.most) != null &&
-        (x.least == null || x.most == null || x.least <= x.most)),
-    422,
-    "Check the limits of a check line",
-  );
   return {
-    key,
-    text: textOf(x.text, "Write the check line", { needed: true }),
-    kind: x.kind ?? "OK",
-    ...(value && {
-      unit: textOf(x.unit, "Check the unit", { needed: true, most: 20 }),
-      least: x.least ?? null,
-      most: x.most ?? null,
-    }),
-    // A line that is not OK stops the approval, may never be switched off, or
-    // needs a photo.
-    hold: x.hold === true,
-    locked: x.locked === true,
-    photo: x.photo === true,
+    ...checkLine({ ...x, key }),
+    source: x.source === "STANDARD" ? "STANDARD" : "PROJECT",
   };
 }
 // A new checklist, or the next revision of one. Requests that were raised keep
-// the lines that they were raised with. ERP-110 adds the approval of a change.
+// the lines that they were raised with. A checklist that is in force is changed line
+// by line, with its approval (checklists.js); only the Quality Manager may replace it.
 export function saveChecklist(deps, { actor, body: b }) {
   const g = qaScope(deps, actor, b?.projectId, itpCreate, qaFlag),
     reference = String(b.reference ?? "").trim().toUpperCase(),
     lines = listOf(b.lines, "Write the check lines", 60).map(lineOf);
-  check(code.test(reference), 422, "Check the code of the checklist");
+  check(
+    code.test(reference) && reference !== pourList,
+    422,
+    "Check the code of the checklist",
+  );
   check(
     lines.length && new Set(lines.map((x) => x.key)).size === lines.length,
     422,
@@ -86,6 +69,7 @@ export function saveChecklist(deps, { actor, body: b }) {
       reference,
     );
     if (old) {
+      check(may(g, templateApprove), 403, "Quality access denied");
       sameVersion(old, b, () => ({ ...old, lines: JSON.parse(old.lines_json) }));
       g.s.save(checklists, { state: "REPLACED" }, old);
     }
@@ -94,7 +78,8 @@ export function saveChecklist(deps, { actor, body: b }) {
       reference,
       revision: old ? old.revision + 1 : 0,
       title: textOf(b.title, "Write the title", { needed: true }),
-      lines_json: JSON.stringify(lines),
+      // A new checklist has the lines that the company added to it.
+      lines_json: JSON.stringify(old ? lines : replayed(g, "CHECKLIST", reference, lines)),
       state: "APPROVED",
     });
   });
@@ -104,6 +89,7 @@ const checklistOf = (g, id) => {
   const row = g.s.find(checklists, String(id));
   check(
     row?.state === "APPROVED" &&
+      row.reference !== pourList &&
       (!row.project_id || row.project_id === g.projectId),
     422,
     "Choose a checklist of this project",

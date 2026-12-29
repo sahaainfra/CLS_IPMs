@@ -16,10 +16,11 @@ import { listOf, textOf } from "../engg/service.js";
 import { categories, categoryOf } from "../inv/holds.js";
 import { may, nameOf, sameVersion, wholeOf } from "../site/service.js";
 import { atomic } from "../updates/store.js";
+import { replayed } from "./lineSettings.js";
 import { oneOf, onlineOnly, qaScope } from "./service.js";
 export const plans = "qa_test_plans";
 const code = /^[A-Z][A-Z0-9_]{0,39}$/;
-const inForce = (g) =>
+export const inForce = (g) =>
   g.s.all(
     "SELECT * FROM qa_test_plans WHERE company_id=? AND project_id=? AND state='IN_FORCE' AND deleted_at IS NULL ORDER BY material",
     g.s.c,
@@ -55,6 +56,12 @@ export function cubeRule(g) {
 const gradeKey = (grade) => /M\s?\d{2,3}/.exec(grade ?? "")?.[0].replace(" ", "") ?? "";
 export const agesOf = (rule, grade, usual) => rule.ages[gradeKey(grade)] ?? usual;
 // ---------- reading ----------
+// The example of a material, with the changes that were approved before anybody put
+// it in force.
+export const exampleOf = (g, material) => {
+  const e = examplePlans.find((x) => x.material === material);
+  return e && { ...e, lines: replayed(g, "TEST", material, e.lines) };
+};
 const shown = (g, row, example) => {
   const plan = row
     ? {
@@ -101,7 +108,7 @@ function planPage(g) {
     canEdit: may(g, planEdit),
     plans: [
       ...examplePlans.map((e) =>
-        shown(g, rows.find((r) => r.material === e.material), e),
+        shown(g, rows.find((r) => r.material === e.material), exampleOf(g, e.material)),
       ),
       ...own.map((r) => shown(g, r)),
     ],
@@ -152,7 +159,7 @@ function valueOf(v) {
     most,
   };
 }
-function lineOf(l, before) {
+export function testLine(l, before = []) {
   const key = String(l?.key ?? ""),
     old = before.find((x) => x.key === key),
     frequency = oneOf(l?.frequency, frequencies, "Choose how often"),
@@ -186,6 +193,9 @@ function lineOf(l, before) {
     on: l.on !== false,
     later: l.later === true,
     contract: l.contract === true,
+    // Where an added test comes from stays with it.
+    ...(old?.source && { source: old.source, addedBy: old.addedBy }),
+    ...(old?.te && { te: old.te }),
   };
 }
 function cubesOf(b) {
@@ -227,7 +237,7 @@ export function putPlan(deps, { actor, body: b }) {
   return atomic(deps.db, () => {
     const rows = inForce(g),
       old = rows.find((r) => r.material === material),
-      example = examplePlans.find((e) => e.material === material);
+      example = exampleOf(g, material);
     if (old) sameVersion(old, b, () => planPage(g));
     else check(!b.version, 409, "Record changed");
     const window = wholeOf(b.windowDays, "Check the days", { needed: true, most: 90 });
@@ -246,7 +256,7 @@ export function putPlan(deps, { actor, body: b }) {
       });
     else {
       const before = old ? JSON.parse(old.lines_json) : (example?.lines ?? []),
-        lines = listOf(b.lines, "Check the test", 30).map((l) => lineOf(l, before)),
+        lines = listOf(b.lines, "Check the test", 30).map((l) => testLine(l, before)),
         certificate = textOf(b.certificate, "Check the certificate", { most: 80 }),
         items = listOf(b.itemIds, "Choose the items", 100),
         category = b.categoryCode || null;

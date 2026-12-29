@@ -50,6 +50,7 @@ import {
 } from "./coverage.js";
 import { answersOf, inspections, unanswered } from "./inspections.js";
 import { earlierHolds, inspectionPurposes, points, pointsAt } from "./itps.js";
+import { checklistFor } from "./lineSettings.js";
 import { raiseNcr } from "./ncrWork.js";
 import { optionOf } from "./options.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
@@ -219,12 +220,6 @@ function mustBeFree(g, { point, before }, elements) {
     );
   }
 }
-export const listOfChecks = (g, id) => {
-  const row = id && g.s.find("qa_checklists", id);
-  return row
-    ? { id, reference: row.reference, revision: row.revision, title: row.title, lines: JSON.parse(row.lines_json) }
-    : null;
-};
 // The drawings of the work item or of the failed request, each in the revision that
 // is in force today. The drawings of the WBS code come to them when it is saved.
 export function refsNow(g, { before, item }) {
@@ -301,7 +296,7 @@ export function saveDraft(deps, { actor, body: b }) {
       id = g.s.save(
         requests,
         {
-          ...facts(g, x, b, listOfChecks(g, x.point.checklist_id)),
+          ...facts(g, x, b, checklistFor(g, x.point)),
           elements_json: JSON.stringify(elements),
           requested_for: b.requestedFor
             ? momentOf(b.requestedFor, "Check the time of the inspection")
@@ -417,7 +412,7 @@ export function raiseRequest(deps, { actor, body: b }, key) {
     const inspectorId = inspectorOf(g, b),
       reference = nextNumber(g, "RFI", key),
       at = instant(deps),
-      list = listOfChecks(g, point.checklist_id),
+      list = checklistFor(g, point),
       witness = !!point.consultant && option(g, "consultant_witness"),
       refs = attachDrawingRefs({
         deps,

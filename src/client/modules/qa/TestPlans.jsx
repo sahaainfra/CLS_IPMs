@@ -15,7 +15,7 @@ import { EntryForm, milli, whole } from "./testParts";
 import { Reason } from "./testForms";
 export const materialWord = (m, t) =>
   t(m === cubeMaterial ? "Concrete cubes" : (examplePlans.find((p) => p.material === m)?.title ?? m));
-const often = (l, unit, t) =>
+export const often = (l, unit, t) =>
   [
     t(frequencies[l.frequency]),
     l.everyMilli && `${(l.everyMilli / 1000).toLocaleString("en-IN")} ${unit ?? ""}`.trim(),
