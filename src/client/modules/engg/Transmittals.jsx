@@ -152,6 +152,7 @@ function List({ actor, go, scope, t, dates }) {
             filters={
               <select
                 aria-label={t("Purpose")}
+                disabled={ofCopies}
                 value={q.purpose}
                 onChange={(e) => change({ purpose: e.target.value })}
               >
@@ -251,8 +252,14 @@ const statusOf = (x) =>
       "Waiting");
 const letterRow = (x, t, dates) => ({
   title: x.reference + " · " + x.subject,
-  meta: [t(directions[x.direction]), x.party, drawingNames(x.drawings)].join(" · "),
-  label: letterWord(x, t),
+  meta: [
+    x.party,
+    // The subject often names the drawing already.
+    x.drawings.some((d) => !x.subject.includes(d.number)) && drawingNames(x.drawings),
+  ]
+    .filter(Boolean)
+    .join(" · "),
+  label: letterWord(x, t, true),
   status: statusOf(x),
   offset: null,
   date:

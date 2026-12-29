@@ -22,7 +22,7 @@ export function Form({ heading, close, t, send, busy, error, actions, children }
       >
         {children}
         {error}
-        <div className="enggActs">
+        <div className={"enggActs" + (actions.length > 1 ? " three" : "")}>
           <button type="button" onClick={close}>
             {t("Close")}
           </button>

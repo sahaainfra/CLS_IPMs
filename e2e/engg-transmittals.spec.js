@@ -83,7 +83,7 @@ everySize(
       await expect(tile("LATE")).toContainText("1");
       await expect(row("TRN-0033").first()).toContainText("Waiting");
       await expect(row("TRN-0033").first()).toContainText("19 Dec 2026");
-      await expect(row("TRN-0032").first()).toContainText("B Approved with comments");
+      await expect(row("TRN-0032").first()).toContainText(table ? "B Approved with comments" : "B With comments");
       await review("list");
       if (table) {
         await expect(row("TRN-0032")).toContainText("Add 2 bars at the starter lap");
@@ -105,7 +105,7 @@ everySize(
       await visit("/engg/transmittals", "Transmittals and copies");
       await button("New transmittal").click();
       await expect(dialog.getByLabel("Name")).toHaveValue("Authority's Engineer");
-      await dialog.getByLabel("Subject").fill("Abutment Rev 0 for approval");
+      await dialog.getByLabel("Subject", { exact: true }).fill("Abutment Rev 0 for approval");
       await dialog.getByLabel(/NH44-STR-AB-01 Rev 0/).check();
       await expect(dialog).toContainText("Left empty: 7 days after it is sent");
       await review("new-letter", false);
@@ -120,7 +120,7 @@ everySize(
       await expect(page.locator("h1")).toHaveText(/^TRN-00\d\d$/);
       await expect(root).toContainText("Draft");
       await act("Withdraw");
-      await dialog.getByLabel("Reason").fill("The proof check comes first");
+      await dialog.getByLabel("Reason", { exact: true }).fill("The proof check comes first");
       await button("Withdraw", dialog).click();
       await expect(root).toContainText("Withdrawn: The proof check comes first");
     }
@@ -131,7 +131,7 @@ everySize(
       await expect(page.locator("h1")).toHaveText("TRN-0033");
       await act("Record answer");
       await dialog.getByLabel("C · Revise and resubmit").check();
-      await dialog.getByLabel("Comments").fill("Show the anchor bolts");
+      await dialog.getByLabel("Comments", { exact: true }).fill("Show the anchor bolts");
       await review("answer", false);
       await button("Save", dialog).click();
       await expect(dialog).toHaveCount(0);
@@ -180,9 +180,9 @@ everySize(
     await expect(page.locator("h1")).toHaveText("TQ-0015");
     await expect(root.locator('[data-drawing="NH44-STR-PC-08"]')).toBeVisible();
     // A comment that calls the Design Coordinator.
-    await card("thread").getByLabel("Comment").fill("Photo of the starters follows");
+    await card("thread").getByLabel("Comment", { exact: true }).fill("Photo of the starters follows");
     await card("thread").getByLabel("Call a person").selectOption({ label: "Arvind S · Design Coordinator" });
-    await expect(card("thread").getByLabel("Comment")).toHaveValue(/@Arvind S/);
+    await expect(card("thread").getByLabel("Comment", { exact: true })).toHaveValue(/@Arvind S/);
     await button("Send", card("thread")).click();
     await expect(card("thread").locator("li")).toHaveCount(w === 390 ? 2 : 1);
     await expect(card("thread")).toContainText("Site Engineer");
@@ -190,9 +190,9 @@ everySize(
     await visit("/engg/rfis", "Technical queries (TQ)");
     await button("Raise query").click();
     await expect(page.locator("h1")).toHaveText("Raise a technical query");
-    await root.getByLabel("Question").fill("Is the lap of the P8 starter bars 50d?");
+    await root.getByLabel("Question", { exact: true }).fill("Is the lap of the P8 starter bars 50d?");
     await root.getByLabel("Proposed solution").fill("Use 50d as for pier P7");
-    await root.getByLabel("Place").fill("Pier P8");
+    await root.getByLabel("Place", { exact: true }).fill("Pier P8");
     await root.getByLabel("Priority").selectOption("HIGH");
     await button("Yes").click();
     await button("Pick drawings").click();

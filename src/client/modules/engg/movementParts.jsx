@@ -13,9 +13,11 @@ const tones = {
   WITHDRAWN: "none",
   DRAFT: "none",
 };
-export const letterWord = (x, t) =>
+// The answers in a narrow row. The record and the wide list have the full words.
+const shortAnswers = { A: "Approved", B: "With comments", C: "Resubmit", D: "Rejected" };
+export const letterWord = (x, t, narrow = false) =>
   Object.hasOwn(responses, x.stands)
-    ? x.stands + " " + t(responses[x.stands])
+    ? x.stands + " " + t((narrow ? shortAnswers : responses)[x.stands])
     : x.overdue
       ? t("Overdue")
       : x.stands === "DRAFT" && x.sentBack

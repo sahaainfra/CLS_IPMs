@@ -97,5 +97,6 @@
   "Not ready: Technical query": {"en": "Not ready: Technical query", "te": "సిద్ధంగా లేదు: టెక్నికల్ ప్రశ్న", "hi": "तैयार नहीं: टेक्निकल सवाल", "state": "new"},
   "Question raised": {"en": "Question raised", "te": "ప్రశ్న అడిగారు", "hi": "सवाल पूछा", "state": "new"},
   "Open copies": {"en": "Open copies", "te": "అందని కాపీలు", "hi": "बाकी कॉपी", "state": "new"},
-  "{count} more. Search to find them.": {"en": "{count} more. Search to find them.", "te": "ఇంకా {count} ఉన్నాయి. వెతికి చూడండి.", "hi": "{count} और हैं. खोजकर देखें.", "state": "new"}
+  "{count} more. Search to find them.": {"en": "{count} more. Search to find them.", "te": "ఇంకా {count} ఉన్నాయి. వెతికి చూడండి.", "hi": "{count} और हैं. खोजकर देखें.", "state": "new"},
+  "With comments": {"en": "With comments", "te": "కామెంట్లతో", "hi": "टिप्पणी सहित", "state": "new"}
 }

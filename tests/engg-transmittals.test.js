@@ -255,6 +255,27 @@ test("at the release a copy goes to the previous holders and to the people of th
   assert.equal(more.copies.length, 3);
   await control(letters + "/" + made.id + "/copies", "POST", { copies: [{ personId: "CLS:harish.m" }] }, 409);
 });
+test("what was there before the new revision keeps its own identity", async () => {
+  const site = await as("kiran.j"),
+    outsider = await as("gopal.k"),
+    old = one("SELECT c.id FROM engg_copies c WHERE c.revision_id=? AND c.holder_name='Kiran J'", rev("LVR-STR-TB-112", "C").id).id,
+    copy = await site("engg/copies/" + old);
+  assert.deepEqual(
+    [copy.revision, copy.word, copy.replacedBy, copy.device, copy.at, copy.canAcknowledge],
+    ["C", "Superseded", "D", "PHONE", "2026-12-03T06:40:00.000Z", false],
+  );
+  await site("engg/copies/" + old + "/acknowledge", "POST", {}, 409);
+  // The closed query still names Rev C, and says what replaced it.
+  const q = await site(queries + "/" + queryId("TQ-0014"));
+  assert.deepEqual([q.change.revision, q.change.word], ["C", "Superseded"]);
+  assert.deepEqual(q.refs.map((x) => [x.revision, x.supersededBy ?? x.inForce]), [["C", "D"]]);
+  // The letter of 3 Dec shows its own copies, not those of Rev D.
+  const letter = await site(letters + "/" + letterId("TRN-0031"));
+  assert.deepEqual(letter.copies.map((c) => [c.name, c.word]), [["Bhavani Constructions", "Superseded"], ["Kiran J", "Superseded"]]);
+  assert.deepEqual(letter.items.map((x) => [x.revision, x.word]), [["C", "Superseded"]]);
+  for (const path of ["engg/copies/" + old, letters + "/" + letterId("TRN-0031"), queries + "/" + queryId("TQ-0014")])
+    await outsider(path, "GET", undefined, 403);
+});
 test("a copy is late after the hours of the setting, and the holder acknowledges it on the phone", async () => {
   const holder = await as("mahender.g"),
     control = await as("swathi.k"),

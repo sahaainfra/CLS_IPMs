@@ -47,7 +47,13 @@
   white-space: nowrap;
 }
 .lettersTable :is(th, td):nth-child(2) {
-  width: 36%;
+  width: 27%;
+}
+.lettersTable :is(th, td):nth-child(7) {
+  width: 19%;
+}
+.enggPage .moveTable .enggState {
+  white-space: nowrap;
 }
 .queriesTable :is(th, td):nth-child(2) {
   width: 40%;
@@ -162,5 +168,22 @@
 @media (min-width: 1080px) {
   .raisePairs {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 699px) {
+  /* The state stands under a long subject, not beside it. */
+  .movePage .dspBand {
+    flex-wrap: wrap;
+  }
+  .movePage .dspBand > :first-child {
+    flex: 1 1 200px;
+  }
+  /* Three buttons: the one that sends has its own row. */
+  .enggActs.three {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .enggActs.three > :last-child {
+    grid-column: 1/-1;
   }
 }
