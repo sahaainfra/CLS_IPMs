@@ -83,6 +83,7 @@ const glyphs = {
   engg: Ruler,
   tenders: ClipboardList,
   bd: ClipboardList,
+  shut: Package,
   agentic: ListChecks,
   ui: Settings,
 };

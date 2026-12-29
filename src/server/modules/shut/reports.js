@@ -80,7 +80,7 @@ const makers = {
         text("item", "Item", 28),
         text("place", "Place", 26),
         text("component", "Component", 14),
-        text("state", "State", 18),
+        text("state", "Condition", 18),
         text("quantity", "Quantity", 16),
         text("square", "Area", 16),
         text("since", "Since", 14),

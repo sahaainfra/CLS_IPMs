@@ -12,6 +12,7 @@ import {ctrPages} from "../../modules/ctr";
 import {enggPages} from "../../modules/engg";
 import {pageBuilt} from "../../../shared/enggPages";
 import {bdPages} from "../../modules/bd";
+import {shutPages} from "../../modules/shut";
 import {plantPages} from "../../modules/plant";
 import {mdmPages} from "../../modules/mdm";
 import {masterPath} from "../../../shared/payComponents";
@@ -217,6 +218,7 @@ const modulePages=[
   ...ctrPages,
   ...enggPages,
   ...bdPages,
+  ...shutPages,
 ];
 function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   useFileSync(actor);

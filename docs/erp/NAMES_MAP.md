@@ -35,6 +35,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.proc.p1501 to p1505 | proc foundation and opening orders; plan and indents; vendors, RFQ and comparisons; orders; follow-up, rates and reports |
 | ff.proc.p1513 | proc terms and conditions library, the terms of an order, the vendor's acceptance |
 | ff.inv.p1601 to p1610 | inv foundation and opening stock; goods receipts; requisitions; issues and returns; transfers and gate passes; stock, item card and reorder; counts, adjustments and scrap; ageing and value reductions; approvals and the Storekeeper's day; reports and material reconciliation |
+| ff.shut.p0519 | shut, shuttering and scaffolding (ERP-389) |
 | ff.ctr.p1701 to p1718 | ctr, subcontracts: one flag for each prompt ERP-061 to ERP-078 |
 | ff.engg.p1101 to p1105 | engg, drawings: register, site view, transmittals, technical queries, reports |
 | ff.engg.p1801 to p1809 | engg, drawings: one flag for each prompt ERP-081 to ERP-089 |
@@ -160,6 +161,11 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | inv.report.view | SK, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN, SACC | Current |
 | inv.recon.view | SK, SE, PM, ACCMGR, PD, DIR, PCMGR, PLAN, SACC | Current |
 | inv.recon.create | SK, SE | Current |
+| shut.view | SK, SE, CM, PMSUP, PROCIC, PROCMGR, PM, SACC, ACCMGR, PD, DIR, PCMGR, PLAN, QS | Current |
+| shut.move | SK, SE | Current |
+| shut.move.create | SK, SE | Current |
+| shut.master.edit | SK, PM | Current |
+| shut.settings.edit | PM, PD | Current |
 | ctr.subhome.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP | Current |
 | ctr.rating.run | COMMGR | Current |
 | ctr.rating.remark | PM | Current |
@@ -350,6 +356,11 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /ctr/settings/options | ctr | ERP-061 | ctr.subhome.view | ff.ctr.p1701 |
 | /inv (`/inventory` opens it) | inv | ERP-050 | inv.home.view | ff.inv.p1601 |
 | /inv/stores | inv | ERP-072A | inv.home.view | ff.inv.p1601 |
+| /shut/home | shut | ERP-389 | shut.view | ff.shut.p0519 |
+| /shut/stock | shut | ERP-389 | shut.view | ff.shut.p0519 |
+| /shut/moves | shut | ERP-389 | shut.view | ff.shut.p0519 |
+| /shut/sets | shut | ERP-389 | shut.view | ff.shut.p0519 |
+| /shut/settings | shut | ERP-389 | shut.settings.edit | ff.shut.p0519 |
 | /ctr/sub | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
 | /ctr/sub/budget | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
 | /contracts | ctr | goes to /ctr/sub | ctr.subhome.view | ff.ctr.p1702 |
@@ -634,6 +645,8 @@ Read [PRINT_FORMATS](PRINT_FORMATS.md). The page engine is in `src/shared/print/
 Own signatures: `src/server/modules/core/signatures.js` (`sig_profiles`, `sig_signatures`). `place` runs only in `workflow.transition`. `sign(boxes, { docType, docId })` gives a paper its boxes, pictures and check code; pass its answer to `printPaper` as `signed`. A printed document names `formatNo` and `printed` in its workflow resolver, and `outsideStep` when a step belongs to the other party.
 
 Stores: use `src/server/modules/inv/`. `post` in `posting.js` is the only writer of stock. Document types of its moves are the chain names (`INV_ISSUE` is what the days of stock are counted from). `nextNumber` and `invScope` are in `service.js`, `setUpStore`, `setLevel` and `setItemRule` in `stores.js`. A receipt that waits for its order has the kind `AWAITED` until `order_id` is set. A transfer on the road has the state `DISPATCHED`. The challan photo is a file of the record `INV_GRN`.
+
+Shuttering: use `src/server/modules/shut/`. `take` and `put` in `stock.js` are the only writers of the pieces. Each layer keeps the day since when the pieces stand there (`since_on`). `heldDays` gives the days that rented pieces were with us, `usesOf` the uses of our own pieces, `setsOf` in `sets.js` the full formwork sets of a project. A component (`shut_components`) names the place, the WBS code, the drawing revision and the model element. Own and rented pieces never come into one total.
 
 Drawings: use `src/server/modules/engg/`. A revision is in use only when `inUse` in `service.js` says so. Any module that records work from a drawing calls `checkDrawingRefs` in `drawingRefs.js` inside its own transaction. `optionOf` in `options.js` gives an option in force for a project. Every service file exports `routes`, and `routes.js` collects them. The pages that are built stand in `src/shared/enggPages.js`; the server leaves the others out of the menu. On screen a question to the designer is a Technical query (TQ), and RFI means Request for Inspection. The route `/engg/rfis`, the table `engg_rfis` and the rights `engg.rfi.*` keep their names.
 

@@ -104,16 +104,16 @@ export function shutHome(deps, { actor, query = {} }) {
     },
     waiting: { rows: waiting.rows, total: waiting.page.total },
     recent: moveList(x, { size: 6 }).rows,
-    // The budget is read with the budget's own right.
+    // The budget lines that buy or hire shuttering, read with the budget's own right.
     compare: x.chosen
       .filter((p) => can(actor, "bud.budget.view", { projectId: p.code }))
       .flatMap((p) =>
         ledger(
           { deps, actor, s, projectId: p.code },
-          { module: "inv", by: "cost_head" },
+          { module: "proc", by: "item" },
         ),
       )
-      .filter((r) => /shutter|formwork|scaffold/i.test(r.label ?? "")),
+      .filter((r) => /shutter|formwork|scaffold/i.test(r.code)),
     off: x.chosen
       .filter((p) => !optionOf(s, p.code, "shut.opt.enabled"))
       .map((p) => p.name),
