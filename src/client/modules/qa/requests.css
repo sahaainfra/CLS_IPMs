@@ -143,9 +143,20 @@
 .rfiTable .rfiLine {
   white-space: nowrap;
 }
+/* A long title and a long state stand under each other on a phone. */
+.rfiGrid .siteHead {
+  flex-wrap: wrap;
+}
+.frame .rfiGrid .siteHead h3 {
+  flex: 1 1 210px;
+}
 /* Space for the finger between a section bar and the first drawing under it. */
-.frame .rfiGrid .drawChips {
+.frame .rfiGrid :is(.drawChips, .drawField) {
   padding-top: 12px;
+}
+/* The section bar names the drawings already. */
+.rfiForm .drawBar > b {
+  visibility: hidden;
 }
 .frame.frame .rfiTable .rfiOpen {
   --target-margin: 0;

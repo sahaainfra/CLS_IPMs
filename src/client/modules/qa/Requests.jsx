@@ -295,7 +295,7 @@ const Table = ({ data, open, t }) => (
               <button type="button" className="rfiOpen" onClick={() => open(r)}>
                 {r.reference ?? t(r.itemKind === "PLANNED" ? "Planned" : "Draft")}
               </button>
-              {r.reinspectionOf && <small>← {r.reinspectionOf}</small>}
+              {r.reinspectionOf && <small className="rfiLine">← {r.reinspectionOf}</small>}
             </th>
             <td>
               {r.title}
@@ -307,19 +307,19 @@ const Table = ({ data, open, t }) => (
               {r.drawings?.[0] ?? "—"}
               {r.drawings?.length > 1 && <small>+ {r.drawings.length - 1}</small>}
             </td>
-            <td className="rfiLine">
+            <td>
               {t(pointTypes[r.pointType])}
               {r.purpose && <small>{t(purposeNames[r.purpose])}</small>}
             </td>
-            <td className="rfiLine">
+            <td>
               {r.raisedBy ?? "—"}
-              {r.issuedAt && <small>{moment(r.issuedAt)}</small>}
+              {r.issuedAt && <small className="rfiLine">{moment(r.issuedAt)}</small>}
             </td>
-            <td className="rfiLine">
-              {moment(r.requestedFor) ?? shortDay(r.plannedOn)}
+            <td>
+              <span className="rfiLine">{moment(r.requestedFor) ?? shortDay(r.plannedOn)}</span>
               {r.minutesPast !== null && r.minutesPast !== undefined && <small>{timeLeft(r.minutesPast, t)}</small>}
             </td>
-            <td className="rfiLine">{r.waitingWith?.join(", ") || "—"}</td>
+            <td>{r.waitingWith?.join(", ") || "—"}</td>
             <td className="rfiLine">
               <RequestState row={r} t={t} brief />
             </td>

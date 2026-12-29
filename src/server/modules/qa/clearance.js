@@ -70,7 +70,7 @@ export const dropClearance = registerClearanceSource((g, { item, lines }) => {
     }),
   );
 });
-export const word = "Waiting for RFI";
+const word = "Waiting for RFI";
 // A row waits for every hold point of its WBS code and place that is not cleared: the
 // row does not say which step it is about, so nothing is guessed in its favour.
 registerWorkHold((g, rows) => {

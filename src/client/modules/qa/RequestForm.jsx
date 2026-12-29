@@ -18,6 +18,7 @@ import {
   Facts,
   fromField,
   moment,
+  purposeNames,
   Quantities,
   registerPath,
   shortDay,
@@ -229,13 +230,16 @@ function Form({ actor, x, t, go, back, hasPath, start, ask, busyRead, readError,
     form = "rfi-form",
     buttons = can && !waiting
       ? [
-          <button key="send" className="primary" form={form} disabled={busy}>
-            {t("Send for inspection")}
-          </button>,
+          // With an earlier hold point open only a draft can be kept.
+          !(chosen?.why && !x.before) && (
+            <button key="send" className="primary" form={form} disabled={busy}>
+              {t("Send for inspection")}
+            </button>
+          ),
           <button key="draft" type="button" disabled={busy} onClick={keep}>
             {t("Save draft")}
           </button>,
-        ]
+        ].filter(Boolean)
       : [];
   return (
     <div className="sitePage rfiForm" data-point={p?.title}>
@@ -287,7 +291,7 @@ function Form({ actor, x, t, go, back, hasPath, start, ask, busyRead, readError,
               <DeskSection
                 title={t("Inspection purpose")}
                 icon={ClipboardCheck}
-                summary={p?.purpose ? t(purposes[p.purpose]) : null}
+                summary={p?.purpose ? t(purposeNames[p.purpose]) : null}
               >
                 <div className="rfiPurposes" role="radiogroup" aria-label={t("Inspection purpose")}>
                   {x.purposes.choices.map((c) => (
