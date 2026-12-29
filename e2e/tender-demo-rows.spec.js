@@ -134,8 +134,16 @@ everySize(
     );
     await unfold();
     await review("bhopal-related");
+    // A schedule opens its edition in the library.
+    await card("schedules")
+      .getByRole("button", { name: /CPWD-DSR-CIV 2023/ })
+      .click();
+    await expect(page.locator("h1")).toHaveText(
+      "Delhi Schedule of Rates (Civil)",
+    );
+    await expect(page.locator(".sorHead strong")).toHaveText("2023");
+    await page.goto(path);
     // The bridge: the opening and the award that waits for the Director.
-    await root.getByRole("button", { name: "View records" }).click();
     await row("TDR-0018").getByRole("button").click();
     await tab("Related");
     await unfold();

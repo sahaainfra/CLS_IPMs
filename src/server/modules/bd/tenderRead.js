@@ -388,6 +388,7 @@ export function tenderRecord(deps, a, id) {
       .map((x) => ({
         id: x.id,
         useAs: x.use_as,
+        bookId: x.book_id,
         name: x.book_id ? label(x) : null,
         ownPlace: x.own_place,
         publisher: x.publisher,
