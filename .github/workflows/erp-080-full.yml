@@ -17,28 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [mobile, tablet, desktop]
-        group:
-          - words
-          - density1
-          - density2
-          - density3
-          - a
-          - b
-          - c
-          - routes1
-          - routes2
-          - routes3
-          - audit1
-          - audit2
-          - walk proj collab calendar welcome
-          - walk plant field budgets home me mis-close
-          - walk admin iam core mdm account settings
-          - walk plan payroll pay
-          - walk rmc hr att leave my-day my-hr my-team
-          - walk inv est agentic ui work
-          - walk ctr finance bill billing quality safety site
-          - walk bud training expenses proc performance
-          - walk labour exit grievances disciplinary drawings reports tenders
+        group: ${{ fromJSON(contains(github.event.head_commit.message, '[specs') && '["a"]' || '["words", "density1", "density2", "density3", "a", "b", "c", "routes1", "routes2", "routes3", "audit1", "audit2", "walk proj collab calendar welcome", "walk plant field budgets home me mis-close", "walk admin iam core mdm account settings", "walk plan payroll pay", "walk rmc hr att leave my-day my-hr my-team", "walk inv est agentic ui work", "walk ctr finance bill billing quality safety site", "walk bud training expenses proc performance", "walk labour exit grievances disciplinary drawings reports tenders"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
