@@ -6,6 +6,9 @@ import { today } from "../updates/store.js";
 import { reportKey, sheet as abstractSheet } from "./jmsPool.js";
 import { createHash } from "node:crypto";
 import { dashboardReportKey } from "../../../shared/subcontractReports.js";
+import { statementReportKey } from "../../../shared/subStatements.js";
+import { letterSheet } from "./balanceLetters.js";
+import { statementSheet } from "./statements.js";
 import { check } from "../eng/validators.js";
 import { ownReport } from "../core/ownedReports.js";
 import { reportPaper } from "../core/reportPaper.js";
@@ -137,13 +140,14 @@ export function clientFile(d, r) {
 }
 // The papers that print as a report, each with the sign-off of its approval.
 const papers = {
+  "ctr-balance-confirmation": letterSheet,
   "ctr-no-dues": noDuesSheet,
   "ctr-material-recon": materialSheet,
   "ctr-advance": advanceSheet,
   "ctr-retention-release": releaseSheet,
 };
 ownReport("ctr", (deps, actor, key, q) =>
-  Object.hasOwn(papers, key) ? papers[key](deps, actor, q.id) : key === clientKey
+  Object.hasOwn(papers, key) ? papers[key](deps, actor, q.id) : key === statementReportKey ? statementSheet(deps, actor, q) : key === clientKey
     ? clientSheet(deps, actor, q)
     : key === reportKey
       ? abstractSheet(deps, actor, q)

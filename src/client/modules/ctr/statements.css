@@ -1,0 +1,133 @@
+/* Sizes come from src/client/platform/layout.css. */
+.stmAsk {
+  display: grid;
+  gap: 8px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 8px 13px 6px;
+}
+.stmAsk > label {
+  gap: 3px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.stmAsk > label:has(select) {
+  grid-column: 1/-1;
+}
+.stmColumns {
+  display: grid;
+  align-items: start;
+  gap: 10px;
+}
+.stmColumns > * {
+  min-width: 0;
+}
+.stmScroll {
+  overflow-x: auto;
+  margin-inline: 7px;
+}
+.jmsPage .stmTable {
+  width: 100%;
+  font-size: var(--detail-size);
+}
+.jmsPage .stmTable :is(th, td) {
+  height: 34px;
+  padding: 6px 8px;
+  vertical-align: middle;
+  overflow-wrap: normal;
+}
+.jmsPage .stmTable th {
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.jmsPage .stmTable td[data-key="day"],
+.jmsPage .stmTable td[data-key="invoiceOn"],
+.jmsPage .stmTable td[data-key="due"],
+.jmsPage .stmTable td[data-key="bill"],
+.jmsPage .stmTable td[data-key="document"],
+.jmsPage .stmTable td[data-key="order"],
+.jmsPage .stmTable td[data-key="wbs"],
+.jmsPage .stmTable td[data-key="ra"],
+.jmsPage .stmTable td[data-key="quarter"] {
+  white-space: nowrap;
+}
+.jmsPage .stmTable td:is([data-key="description"], [data-key="work"]) {
+  min-width: 260px;
+}
+.jmsPage .stmTable td:is([data-key="words"], [data-key="detail"]) {
+  min-width: 180px;
+}
+.jmsPage .stmTable :is(tr[data-total="true"], tfoot tr) > td {
+  font-weight: 700;
+  color: var(--ink);
+}
+.jmsPage .stmTable tfoot td {
+  border-top: 2px solid var(--edge);
+}
+.frame.frame .content .stmTable .noteOpen {
+  --target-margin: 0;
+  min-width: 0;
+  padding: 0;
+  border-inline: 0;
+  background-color: transparent;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.stmLine + .stmLine {
+  border-top: 1px solid var(--edge);
+}
+.frame.frame .content .stmLine {
+  align-items: start;
+}
+.frame.frame .content .stmLine > .closingState {
+  display: grid;
+  justify-items: end;
+  white-space: nowrap;
+}
+.stmPage .noteTotal {
+  margin: 6px 7px 0;
+}
+.stmPage .noteBand strong {
+  font-size: 22px;
+}
+@media (max-width: 767px) {
+  .stmPage > .phoneAction > button {
+    flex: 1 1 0;
+    width: auto;
+  }
+}
+@media (min-width: 700px) {
+  .stmAsk {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .stmAsk > label:has(select) {
+    grid-column: auto;
+  }
+  .stmColumns {
+    gap: 14px;
+  }
+}
+@media (min-width: 1080px) {
+  .stmColumns {
+    grid-template-columns: minmax(0, 2.4fr) minmax(280px, 1fr);
+  }
+}
+/* The page behind the link of a letter. */
+.answerPage {
+  display: grid;
+  gap: 10px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px;
+}
+.answerPage > header:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.answerPage .noteActs {
+  padding: 0;
+}

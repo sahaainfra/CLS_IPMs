@@ -62,12 +62,27 @@ import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck}
 import {amendRight,closeRight} from "./changeLines.js";
 import { listSubApprovals, subApprovalRules } from "./approvals.js";
 import { subMyDay } from "./myDay.js";
+import { confirmSend, statementView } from "../../../shared/subStatements.js";
+import { statement, statementFile } from "./statements.js";
+import { closeNote, getLetter, listLetters, makeLetter, printLetter, sendLetter } from "./balanceLetters.js";
 import { printAdvance, printRelease } from "./financePrint.js";
 import { subApprovalView } from "../../../shared/subApprovals.js";
 export const ctrRoutes = [
   ["get", "/ctr/sub-approvals", subApprovalView, listSubApprovals],
   ["get", "/ctr/approval-rules", subApprovalView, subApprovalRules],
   ["get", "/ctr/my-day", subHomeView, subMyDay],
+  [
+    "get",
+    "/ctr/statements/:kind",
+    statementView,
+    (d, r) => (r.query.format && r.query.format !== "json" ? statementFile(d, r) : statement(d, r)),
+  ],
+  ["get", "/ctr/balance-confirmations", statementView, listLetters],
+  ["post", "/ctr/balance-confirmations", confirmSend, makeLetter, 201],
+  ["get", "/ctr/balance-confirmations/:id", statementView, getLetter],
+  ["get", "/ctr/balance-confirmations/:id/print", statementView, printLetter],
+  ["post", "/ctr/balance-confirmations/:id/send", confirmSend, sendLetter],
+  ["post", "/ctr/balance-confirmations/:id/close", statementView, closeNote],
  ["get","/ctr/closures",closureView,listClosures],
  ["get","/ctr/work-orders/:id/closure",closureView,getClosure],
  ["post","/ctr/work-orders/:id/closure",closureMake,startClosure],

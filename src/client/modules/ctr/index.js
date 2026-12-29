@@ -21,7 +21,10 @@ import {
 } from "../../../shared/subcontracts.js";
 import {certificatePath,closureFlag,closurePath,closureView,noDuesPath} from "../../../shared/closure.js";
 import {subApprovalFlag,subApprovalView,subApprovalsPath,subDayPath,subRulesPath} from "../../../shared/subApprovals.js";
+import {confirmationsPath,statementFlag,statementView,statementsPath} from "../../../shared/subStatements.js";
 export const ctrPages = [
+  {path:statementsPath,label:"Subcontractor statements",permission:statementView,flag:statementFlag,icon:"folder",Page:lazy(()=>import("./Statements"))},
+  {path:confirmationsPath,label:"Balance confirmations",permission:statementView,flag:statementFlag,icon:"folder",Page:lazy(()=>import("./BalanceConfirmations"))},
   {path:subDayPath,label:"Subcontracts day",permission:subHomeView,flag:subApprovalFlag,icon:"folder",Page:lazy(()=>import("./SubMyDay"))},
   {path:subApprovalsPath,label:"Subcontract approvals",permission:subApprovalView,flag:subApprovalFlag,icon:"folder",Page:lazy(()=>import("./SubApprovals"))},
   {path:subRulesPath,label:"Approval rules",permission:subApprovalView,flag:subApprovalFlag,icon:"folder",Page:lazy(()=>import("./SubApprovalRules"))},

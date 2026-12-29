@@ -142,6 +142,7 @@ const printed = {
   "retention-releases": "ctr_retention_releases",
   "no-dues": "ctr_closures",
   "completion-certificates": "ctr_closures",
+  "balance-confirmations": "ctr_balance_confirmations",
 };
 export function noteOpened(deps, actor, path, { id, rev }, paper) {
   const entity = printed[path.split("/")[2]],
