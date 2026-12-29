@@ -28,9 +28,13 @@ import {
 // What a tender collects while we work on it: the team and its tasks, what the
 // NIT asks of us, corrigenda, queries, documents, the schedules and the BOQ.
 const edit = "bd.tender.edit";
+// Refused or taken back, a tender is closed at any stage.
+export const isLive = (tender) =>
+  liveStages.includes(tender.stage) &&
+  !["REJECTED", "WITHDRAWN"].includes(tender.state);
 const forWork = (deps, a, id, right = edit) => {
   const g = openTender(deps, a, id, right);
-  check(liveStages.includes(g.tender.stage), 409, "The tender is closed");
+  check(isLive(g.tender), 409, "The tender is closed");
   return g;
 };
 const rowsOf = (s, table, tender) =>
@@ -387,7 +391,7 @@ export const fileRule = (deps) => (a, id) => {
   return {
     projectId: tender?.filed_under ?? null,
     canView: seen,
-    canAttach: seen && can(a, edit) && liveStages.includes(tender.stage),
+    canAttach: seen && can(a, edit) && isLive(tender),
     attachmentKinds: Object.keys(documentKinds),
     // The register names each file, so a file is not taken out below it.
     canRemove: false,
@@ -470,7 +474,7 @@ export function saveSchedules(deps, a, id, b) {
   });
 }
 // The bill of quantities. An item that stands in a schedule of the tender takes
-// its words, its unit and its rate from there.
+// its words, its unit and its rate from there. A heading is no item.
 export function saveBoq(deps, a, id, b) {
   const { s, tender } = forWork(deps, a, id),
     list = b?.items;
@@ -485,7 +489,7 @@ export function saveBoq(deps, a, id, b) {
       s
         .all(
           `SELECT i.id,i.code,i.full_description,i.unit,b.code AS book,b.year_label AS year,b.discipline FROM ra_sor_items i JOIN ra_sor_books b ON b.id=i.book_id
-           JOIN tdr_schedules t ON t.book_id=b.id AND t.tender_id=? AND t.use_as='PRICE' AND t.deleted_at IS NULL WHERE i.company_id=? AND i.deleted_at IS NULL`,
+           JOIN tdr_schedules t ON t.book_id=b.id AND t.tender_id=? AND t.use_as='PRICE' AND t.deleted_at IS NULL WHERE i.company_id=? AND i.rate_kind<>'NOT_PRICED' AND i.is_deleted_in_edition=0 AND i.deleted_at IS NULL`,
           tender.id,
           s.c,
         )

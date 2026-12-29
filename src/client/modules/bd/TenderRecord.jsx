@@ -31,6 +31,7 @@ import {
   taskAreas,
   tenderDataPath,
 } from "../../../shared/tenders";
+import { bookPath } from "../../../shared/rateSchedules";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
@@ -85,6 +86,8 @@ export function TenderRecord({ route, go, scope, hasPath, words }) {
     // A paper opens beside its approvals.
     paper: (p) =>
       go("/work/approvals", "All", p.id, d.filedUnder, { q: p.type }),
+    // The edition itself, for a person who may open the library of schedules.
+    edition: hasPath(bookPath) && ((id) => go(bookPath, "All", id, scope)),
     estimate:
       hasPath(estimatePath) && d.bid?.estimate
         ? () =>
@@ -400,7 +403,7 @@ function Related(props) {
     </div>
   );
 }
-function Schedules({ d, t }) {
+function Schedules({ d, t, edition }) {
   return (
     <Card
       name="schedules"
@@ -416,6 +419,7 @@ function Schedules({ d, t }) {
           <Line
             key={x.id}
             title={x.name ?? ownRates(x, t)}
+            open={edition && x.bookId ? () => edition(x.bookId) : null}
             small={[
               x.publisher && t(x.publisher),
               x.source && t(x.source),

@@ -43,10 +43,12 @@ everySize(
         root.getByRole("button", { name, exact: true }).first().click(),
       // On a phone the parts of a tender start folded.
       unfold = async () => {
-        for (const bar of await root
-          .locator('.deskToggle[aria-expanded="false"]')
-          .all())
-          await bar.click();
+        // An opened bar leaves the list, so the first closed one is always next.
+        const closed = root.locator('.deskToggle[aria-expanded="false"]');
+        for (let n = await closed.count(); n > 0; n--) {
+          await closed.first().click();
+          await expect(closed).toHaveCount(n - 1);
+        }
       };
     await page.clock.setFixedTime(clock);
     async function review(name) {
@@ -134,8 +136,16 @@ everySize(
     );
     await unfold();
     await review("bhopal-related");
+    // A schedule opens its edition in the library.
+    await card("schedules")
+      .getByRole("button", { name: /CPWD-DSR-CIV 2023/ })
+      .click();
+    await expect(page.locator("h1")).toHaveText(
+      "Delhi Schedule of Rates (Civil)",
+    );
+    await expect(page.locator(".sorHead strong")).toHaveText("2023");
+    await page.goto(path);
     // The bridge: the opening and the award that waits for the Director.
-    await root.getByRole("button", { name: "View records" }).click();
     await row("TDR-0018").getByRole("button").click();
     await tab("Related");
     await unfold();
