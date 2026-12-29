@@ -14,6 +14,7 @@ import { bd } from "./bd/index.js";
 import { bill } from "./bill/index.js";
 import { shut } from "./shut/index.js";
 import { bim } from "./bim/index.js";
+import { qa } from "./qa/index.js";
 import { plant } from "./plant/index.js";
 import {mdm} from "./mdm/index.js";
 import {ops} from "./ops/index.js";
@@ -47,6 +48,7 @@ export const registry = [
   engg,
   site,
   bim,
+  qa,
   bd,
   bill,
   shut,

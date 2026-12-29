@@ -14,6 +14,8 @@ import {
 import { emit } from "../../platform/events/index.js";
 import { can } from "../../platform/authz/index.js";
 import { files } from "../core/files/service.js";
+import { unreleasedView } from "../../../shared/engg.js";
+import { isReleased } from "../engg/service.js";
 import { check, valid } from "../eng/validators.js";
 import { atomic, instant, store } from "../updates/store.js";
 import { versionFields } from "./events.js";
@@ -179,14 +181,19 @@ function formOptions(deps, r) {
     drawings: drawingChoices(g),
   };
 }
+// A revision of a drawing is not told before its release, here as on the pages
+// of the drawings.
+const seesDrawing = (g, revision) => isReleased(revision) || may(g, unreleasedView);
 const drawingChoices = (g) =>
   g.s
     .all(
-      `SELECT r.id,d.drawing_no AS number,d.title,r.revision FROM engg_drawings d JOIN engg_drawing_revisions r ON r.drawing_id=d.id
+      `SELECT r.id,r.state,r.source,r.released_at,d.drawing_no AS number,d.title,r.revision FROM engg_drawings d JOIN engg_drawing_revisions r ON r.drawing_id=d.id
        WHERE d.company_id=? AND d.project_id=? AND d.deleted_at IS NULL AND r.deleted_at IS NULL AND r.state<>'WITHDRAWN' ORDER BY d.drawing_no,r.sequence DESC`,
       g.s.c,
       g.projectId,
-    );
+    )
+    .filter((x) => seesDrawing(g, x))
+    .map(({ id, number, title, revision }) => ({ id, number, title, revision }));
 // ---------- versions ----------
 // The reading of the file is a process of its own (ERP-463). It registers itself
 // as deps.bimReader. Without it no file is read, and a person checks the version.
@@ -226,9 +233,10 @@ export function addVersion(deps, actor, modelId, b, key) {
   check(upload.state !== "USED", 409, "This file is in the register already");
   check(upload.state === "STORED", 409, "Finish the upload first");
   check(
-    drawings.every(
-      (id) => valid(id) && s.find("engg_drawing_revisions", id)?.project_id === g.projectId,
-    ),
+    drawings.every((id) => {
+      const revision = valid(id) && s.find("engg_drawing_revisions", id);
+      return revision?.project_id === g.projectId && seesDrawing(g, revision);
+    }),
     422,
     "Choose a drawing from the register",
   );
@@ -293,12 +301,14 @@ export const versionFiles = (deps) => (actor, id) => {
 const drawingsOf = (g, ids) =>
   Map.groupBy(
     g.s.all(
-      `SELECT x.version_id AS versionId,r.id,d.drawing_no AS number,d.title,r.revision,r.superseded_at AS superseded
+      `SELECT x.version_id AS versionId,r.id,r.state,r.source,r.released_at,d.drawing_no AS number,d.title,r.revision,r.superseded_at AS superseded
        FROM bim_version_drawings x JOIN engg_drawing_revisions r ON r.id=x.revision_id JOIN engg_drawings d ON d.id=r.drawing_id
        WHERE x.company_id=? AND x.version_id IN (SELECT value FROM json_each(?)) AND x.deleted_at IS NULL ORDER BY d.drawing_no,r.sequence`,
       g.s.c,
       JSON.stringify(ids),
-    ),
+    )
+      .filter((x) => seesDrawing(g, x))
+      .map(({ state: _s, source: _r, released_at: _a, ...x }) => x),
     (x) => x.versionId,
   );
 const said = {

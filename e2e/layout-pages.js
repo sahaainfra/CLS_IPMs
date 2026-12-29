@@ -107,6 +107,7 @@ const metrics = {
   "hr-requisitions": ".worklist .workRow",
   "admin-items-reports": ".reportTiles > *",
   "admin-schedule-of-rates": ".sorBook",
+  "admin-schedule-of-rates-cost-index": ".sorIndexes tbody tr",
   "admin-partners-settings": ".partnerOption",
   "admin-master-data-common-pay-components": ".masterList article",
   "payroll-reports": ".payCharts",
@@ -116,7 +117,7 @@ const metrics = {
   "payroll-warnings": ".payRecord",
 };
 const nonLists = new Set(
-  "welcome account-profile account-security account-sessions admin-security-policy admin-items-new admin-items-item admin-rate-analyses-analysis admin-rate-analyses-impact admin-partners-partner admin-partners-new admin-it-requisitions admin-theme work-files field-scan collab-messages me admin-company-settings hr-cover hr-employees-employee hr-employees-new hr-requisitions-requisition hr-requisitions-new hr-recruitment-candidate hr-offers-offer hr-attendance-shifts-shift hr-attendance-policies-policy hr-attendance-assignment att-punch att-crew-punch att-kiosk att-regularisation att-overtime leave-apply labour-workers-new labour-workers-worker labour-contractors-contractor expenses-claim expenses-travel expenses-advance exit-resign exit-separation grievances-new grievances-grievance payroll-my-statement".split(
+  "welcome account-profile account-security account-sessions admin-security-policy admin-items-new admin-items-item admin-rate-analyses-analysis admin-rate-analyses-impact admin-schedule-of-rates-book admin-partners-partner admin-partners-new admin-it-requisitions admin-theme work-files field-scan collab-messages me admin-company-settings hr-cover hr-employees-employee hr-employees-new hr-requisitions-requisition hr-requisitions-new hr-recruitment-candidate hr-offers-offer hr-attendance-shifts-shift hr-attendance-policies-policy hr-attendance-assignment att-punch att-crew-punch att-kiosk att-regularisation att-overtime leave-apply labour-workers-new labour-workers-worker labour-contractors-contractor expenses-claim expenses-travel expenses-advance exit-resign exit-separation grievances-new grievances-grievance payroll-my-statement".split(
     " ",
   ),
 );

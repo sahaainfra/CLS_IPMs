@@ -47,6 +47,7 @@
   "{drawing} is not released for {work}": {"en": "{drawing} is not released for {work}", "te": "{drawing} ఈ పనికి విడుదల కాలేదు: {work}", "hi": "{drawing} इस काम के लिए जारी नहीं है: {work}", "state": "new"},
   "Check the search": {"en": "Check the search", "te": "వెతికిన మాటలు చూడండి", "hi": "खोज के शब्द जांचें", "state": "new"},
   "Choose Excel": {"en": "Choose Excel", "te": "Excel ఎంచుకోండి", "hi": "Excel चुनें", "state": "new"},
+  "More than 5000 rows match. Choose a shorter period": {"en": "More than 5000 rows match. Choose a shorter period", "te": "5000 కంటే ఎక్కువ వరుసలు ఉన్నాయి. తక్కువ రోజులు ఎంచుకోండి", "hi": "5000 से ज़्यादा पंक्तियाँ हैं। कम दिन चुनें", "state": "new"},
   "Drawing references": {"en": "Drawing references", "te": "డ్రాయింగ్ వివరాలు", "hi": "ड्रॉइंग की जानकारी", "state": "new"},
   "{record} is superseded": {"en": "{record} is superseded", "te": "{record} బదులు కొత్తది వచ్చింది", "hi": "{record} की जगह नई आ गई", "state": "new"},
   "Rev {revision} is now in force. Check the work against Rev {same}.": {"en": "Rev {revision} is now in force. Check the work against Rev {same}.", "te": "ఇప్పుడు వాడాల్సింది Rev {revision}. పనిని Rev {same} తో సరిచూడండి.", "hi": "अब Rev {revision} लागू है. काम को Rev {same} से मिलाएं.", "state": "new"},

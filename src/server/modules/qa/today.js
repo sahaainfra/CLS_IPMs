@@ -1,0 +1,197 @@
+// What Quality puts on My day and on My work: the inspections of the day with
+// their times, the pours, the cubes to test, and for the people of the site their
+// own requests and the points that they must ask for.
+import {
+  cardKinds,
+  cardView,
+  pointTypes,
+  pourFlag,
+  requestApprove,
+  requestCreate,
+  requestFlag,
+  requestView,
+  testFlag,
+  testView,
+} from "../../../shared/qa.js";
+import { qaPageBuilt } from "../../../shared/qaPages.js";
+import { say } from "../../../shared/words/say.js";
+import { can } from "../../platform/authz/index.js";
+import { isEnabled } from "../core/flags.js";
+import { registerAgenticSource } from "../ui/agentic.js";
+import { registerMyDaySection } from "../ui/myDaySections.js";
+import { offset, store, today } from "../updates/store.js";
+import { cardPage, holdWords } from "./pourCards.js";
+import { requestRow } from "./requests.js";
+import { indiaDay } from "./service.js";
+const on = (deps, actor, projectId, right, flag) =>
+  can(actor, right, { projectId }) &&
+  isEnabled(deps.db, flag, deps.config.mode, actor.companyId);
+const scopeOf = (deps, actor, projectId) => ({
+  deps,
+  actor,
+  s: store(deps, actor),
+  projectId,
+  day: today(deps),
+});
+// A row opens its page as soon as that page is there.
+const link = (path, id, projectId) =>
+  qaPageBuilt(path) ? `${path}?id=${id}&project=${projectId}` : null;
+// My work shows only rows that open something: My day until the page is there.
+const workLink = (path, id, projectId) => link(path, id, projectId) ?? "/my-day";
+const time = (at) =>
+  new Date(at).toLocaleTimeString("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+const openRequests = (g) =>
+  g.s.all(
+    "SELECT * FROM qa_inspection_requests WHERE company_id=? AND project_id=? AND state IN ('SUBMITTED','INSPECTING') AND deleted_at IS NULL ORDER BY requested_for",
+    g.s.c,
+    g.projectId,
+  );
+// The requests that wait today: those of the day, and older ones not decided yet.
+export const requestsToday = (g, day) =>
+  openRequests(g).filter((r) => indiaDay(r.requested_for) <= day);
+registerMyDaySection("qaRequests", (deps, actor, projectId, day) => {
+  if (!on(deps, actor, projectId, requestView, requestFlag)) return null;
+  const g = scopeOf(deps, actor, projectId),
+    rows = requestsToday(g, day).map((r) => requestRow(g, r));
+  return (
+    rows.length && {
+      title: "Inspections today",
+      permission: requestView,
+      rows: rows.map((r) => ({
+        id: r.id,
+        title: r.reference + " · " + r.title,
+        project: projectId,
+        detail: [
+          "Asked for · " + time(r.requestedFor),
+          r.late && say(actor.language, "Late"),
+          r.urgentReason && say(actor.language, "Urgent"),
+          r.waitingWith.join(", "),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        link: link("/qa/inspection-requests", r.id, projectId),
+      })),
+    }
+  );
+});
+registerMyDaySection("qaPours", (deps, actor, projectId, day) => {
+  if (!on(deps, actor, projectId, cardView, pourFlag)) return null;
+  const g = scopeOf(deps, actor, projectId),
+    rows = g.s
+      .all(
+        `SELECT * FROM qa_pour_cards WHERE company_id=? AND project_id=? AND state<>'POURED' AND deleted_at IS NULL ORDER BY planned_at`,
+        g.s.c,
+        projectId,
+      )
+      .filter((c) => c.state === "POURING" || indiaDay(c.planned_at) === day);
+  return (
+    rows.length && {
+      title: "Pours today",
+      permission: cardView,
+      rows: rows.map((c) => {
+        const x = cardPage(g, c);
+        return {
+          id: c.id,
+          title: x.reference + " · " + x.title,
+          project: projectId,
+          detail: [
+            x.stateWord,
+            holdWords(x.holds, (w) => say(actor.language, w)),
+            time(c.planned_at),
+            x.grade,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          link: link("/qa/pour-cards", c.id, projectId),
+        };
+      }),
+    }
+  );
+});
+registerMyDaySection("qaCubes", (deps, actor, projectId, day) => {
+  if (!on(deps, actor, projectId, testView, testFlag)) return null;
+  const rows = store(deps, actor).all(
+    `SELECT t.age_days,t.due_on,s.grade,s.location,count(*) sets,min(t.id) id FROM qa_cube_tests t JOIN qa_cube_samples s ON s.id=t.sample_id
+     WHERE t.company_id=? AND t.project_id=? AND t.state='PLANNED' AND t.due_on<=? AND t.deleted_at IS NULL GROUP BY 1,2,3,4 ORDER BY t.due_on`,
+    actor.companyId,
+    projectId,
+    day,
+  );
+  return (
+    rows.length && {
+      title: "Cubes to test",
+      permission: testView,
+      rows: rows.map((r) => ({
+        id: r.id,
+        title: r.location + " · " + r.grade,
+        project: projectId,
+        detail: `Sets · ${r.sets} · ${r.age_days} ${say(actor.language, "days")}`,
+        link: link("/qa/test-tracker", r.id, projectId),
+      })),
+    }
+  );
+});
+// ---------- My work ----------
+// For the people of the site: their open requests with their state, rejected ones
+// to ask again, and the points of the next three days that nobody asked for. For
+// a Quality Engineer: the inspections to do.
+export function workRows(deps, actor, projectId) {
+  if (!on(deps, actor, projectId, requestView, requestFlag)) return [];
+  const g = scopeOf(deps, actor, projectId),
+    raises = can(actor, requestCreate, { projectId }),
+    decides = can(actor, requestApprove, { projectId }),
+    path = "/qa/inspection-requests",
+    row = (r, more) => ({
+      id: r.id,
+      title: r.reference + " · " + r.title,
+      detail: say(actor.language, more.word) + " · " + r.location,
+      ownerId: actor.userId,
+      owner: actor.name,
+      due: indiaDay(r.requested_for),
+      permission: requestView,
+      link: workLink(path, r.id, projectId),
+      stage: more.stage,
+    }),
+    out = [];
+  if (raises)
+    for (const r of g.s.all(
+      "SELECT * FROM qa_inspection_requests WHERE company_id=? AND project_id=? AND created_by=? AND state IN ('SUBMITTED','INSPECTING','WITNESS','REJECTED') AND deleted_at IS NULL ORDER BY requested_for",
+      g.s.c,
+      projectId,
+      actor.userId,
+    ))
+      out.push(
+        row(r, r.state === "REJECTED" ? { stage: "Plan", word: "Rejected" } : { stage: "Waiting", word: "Waiting for inspection" }),
+      );
+  if (raises)
+    for (const p of g.s.all(
+      `SELECT * FROM qa_planned_points WHERE company_id=? AND project_id=? AND state='PLANNED' AND planned_on<=? AND kind NOT IN (SELECT value FROM json_each(?)) AND deleted_at IS NULL ORDER BY planned_on,sequence`,
+      g.s.c,
+      projectId,
+      offset(g.day, 3),
+      JSON.stringify(cardKinds),
+    ))
+      out.push({
+        id: p.id,
+        title: say(actor.language, "RFI to raise") + " · " + p.title,
+        detail: say(actor.language, pointTypes[p.point_type]) + " · " + p.location,
+        ownerId: actor.userId,
+        owner: actor.name,
+        due: p.planned_on,
+        permission: requestCreate,
+        stage: "Plan",
+        link: workLink(path, p.id, projectId),
+      });
+  if (decides)
+    for (const r of openRequests(g))
+      if (r.created_by !== actor.userId && (!r.inspector_id || r.inspector_id === actor.userId))
+        out.push(row(r, { stage: "Doing", word: "To inspect" }));
+  return out;
+}
+registerAgenticSource("qa", (deps, actor, { projectId }) => ({
+  rows: workRows(deps, actor, projectId),
+}));

@@ -58,7 +58,7 @@ everySize(
         ...(full && {
           fullPage: true,
           style:
-            "nav[aria-label=Main],.phoneAction{position:static!important}",
+            ".frame .bottom,.phoneAction{position:static!important}",
         }),
       });
     }

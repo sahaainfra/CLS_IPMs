@@ -48,7 +48,7 @@ test("the no-dues of the demo and the two live checklists", async () => {
       r.of,
       r.waitingWith,
     ]),
-    [["NDC-0001", "WOP-0003", "Sri Ganga Earthworks", 4, 6, "Deepa S"]],
+    [["NDC-0001", "WOP-0003", "Sri Ganga Earthworks", 4, 6, "Deepa S, Rajesh V"]],
   );
   const dues = await qs("ctr/no-dues/NDC-0001");
   assert.deepEqual(
@@ -103,7 +103,7 @@ test("the no-dues of the demo and the two live checklists", async () => {
   );
   assert.deepEqual(
     row(first, "NCRS").lines.map((l) => [l.reference, l.words]),
-    [["NCR-LVR-014", "Honeycombing at beam B14"]],
+    [["NCR-0019", "Honeycombing at beam B14 of slab 12, found when the shuttering came off"]],
   );
   // The steel of the free issue came back on the bill.
   assert.deepEqual(
@@ -116,7 +116,8 @@ test("the no-dues of the demo and the two live checklists", async () => {
     row(second, "MEASUREMENTS").lines.map((l) => l.reference),
     ["JMS-0003"],
   );
-  assert.deepEqual(open(second), ["MEASUREMENTS", "ADVANCE", "GUARANTEES"]);
+  assert.deepEqual(row(second, "NCRS").lines.map((l) => l.reference), ["NCR-0022"]);
+  assert.deepEqual(open(second), ["MEASUREMENTS", "ADVANCE", "NCRS", "GUARANTEES"]);
 });
 test("the right to see, the right to make, and the other project", async () => {
   const quality = await as("deepa.s"),
@@ -266,6 +267,11 @@ test("each department: nil, an amount that makes a debit note, and a return", as
   noteId = page.rows[1].note.id;
   await act("rafi.k", "CTR_NO_DUES", dues2);
   await act("suresh.k", "CTR_NO_DUES", dues2);
+  // NCR-0022 on the piles of this order is not closed yet: Quality cannot say nil.
+  await act("deepa.s", "CTR_NO_DUES", dues2, {}, 409);
+  const ncr = one("SELECT id FROM qa_ncrs WHERE reference='NCR-0022'").id;
+  await act("murali.d", "QA_NCR_CLOSURE", ncr);
+  await act("venkat.s", "QA_NCR_CLOSURE", ncr);
   await act("deepa.s", "CTR_NO_DUES", dues2);
   await act("venkat.s", "CTR_NO_DUES", dues2);
   // Accounts cannot say nil while the note is open.

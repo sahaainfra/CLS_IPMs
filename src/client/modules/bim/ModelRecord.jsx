@@ -14,7 +14,7 @@ import { disciplines, modelsPath, releaseType, sizeText } from "../../../shared/
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
-import { DeskSection, DeskTabs, RecordLink } from "../../platform/workdesk/DeskParts";
+import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { AddVersion, OfficeOnly } from "./AddModel";
 import { EditModel, revisionOf } from "./ModelForm";
@@ -103,15 +103,20 @@ const Linked = ({ d, t, go }) => {
         <DeskSection title={t("Other models of this building")} count={d.others.length} icon={Box}>
           {!d.others.length && <p className="enggWords">{t("No models here")}</p>}
           {d.others.map((m) => (
-            <div key={m.id} className="bimOther">
-              <RecordLink icon={Box} onOpen={() => go(modelsPath, "All", m.id, d.projectId)}>
-                {m.title}
-              </RecordLink>
-              <small>
-                {t(disciplines[m.discipline])} ·{" "}
-                {m.releasedNo ? t("Version {n} is released", { n: m.releasedNo }) : t("No version is released")}
-              </small>
-            </div>
+            <button
+              key={m.id}
+              type="button"
+              className="workRow bimItem bimOther"
+              onClick={() => go(modelsPath, "All", m.id, d.projectId)}
+            >
+              <span>
+                <b>{m.title}</b>
+                <small>
+                  {t(disciplines[m.discipline])} ·{" "}
+                  {m.releasedNo ? t("Version {n} is released", { n: m.releasedNo }) : t("No version is released")}
+                </small>
+              </span>
+            </button>
           ))}
         </DeskSection>
       </section>

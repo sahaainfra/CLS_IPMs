@@ -1,0 +1,57 @@
+// What Quality tells the work desk, the pour, the plant, the bills, the budget and
+// Accounts. Every event is emitted inside the save that it belongs to.
+import { defineEvent, emit } from "../../platform/events/index.js";
+import { today } from "../updates/store.js";
+const doc = ["projectId", "docId", "docNo"];
+const events = {
+  // urgent: raised later than the notice of the project; its reason is on it.
+  "rfi.raised": [...doc, "pointType", "requestedFor", "urgent"],
+  // holdLifted: the next work may start. It is false while the client's witness
+  // is awaited; a second event comes with the signature.
+  "rfi.decided": [...doc, "result", "pointType", "holdLifted", "ncrId"],
+  "pourcard.released": [...doc, "requisitionId"],
+  "pourcard.poured": [...doc, "volumeMilli", "cubeSets"],
+};
+for (const [name, fields] of Object.entries(events))
+  defineEvent("qa." + name, { module: "qa", fields });
+// The NCR events are older; Subcontracts and Client billing listen to them.
+for (const name of ["raised", "rectified", "concession_approved", "closed"])
+  defineEvent("qa.ncr." + name, { module: "qa", fields: ["projectId", "docNo"] });
+// The money steps, each once. They wait for Accounts in the shared posting queue.
+//   ncr_rework_cost           our own cost of a repair, after the closure of the
+//                             NCR. The budget ledger takes it as actual cost.
+//   ncr_backcharge            a memo that names the debit note. The recovery
+//                             itself posts once, through Subcontracts.
+//   plant_concrete_rejection  a load refused at the pour: from the project to the
+//                             loss of the plant (ERP-105 posts it)
+//   testing_accrual           a laboratory test that is done and not billed; the
+//                             bill takes it back with a negative one (Step 23)
+//   supplier_rejection        a memo for a debit note to the supplier
+export const postings = [
+  "ncr_rework_cost",
+  "ncr_backcharge",
+  "plant_concrete_rejection",
+  "testing_accrual",
+  "supplier_rejection",
+].map((name) => "qa.post." + name);
+for (const name of postings) defineEvent(name, { module: "qa", money: true });
+// { type, id, number } names the record. part tells the postings of one record
+// apart, so that a repeated step never posts twice.
+export function post(g, name, { type, id, number, part = "", ...fields }) {
+  emit(g.deps, g.actor, "qa.post." + name, {
+    projectId: g.projectId,
+    docType: type,
+    docId: id,
+    docNo: number,
+    eventId: ["qa", name, id, part].filter(Boolean).join(":"),
+    postingDate: today(g.deps),
+    ...fields,
+  });
+}
+export const tell = (g, name, row, fields = {}) =>
+  emit(g.deps, g.actor, "qa." + name, {
+    projectId: g.projectId,
+    docId: row.id,
+    docNo: row.reference,
+    ...fields,
+  });

@@ -12,6 +12,7 @@ import {ctrPages} from "../../modules/ctr";
 import {enggPages} from "../../modules/engg";
 import {siteModulePages} from "../../modules/site";
 import {bimPages} from "../../modules/bim";
+import {qaModulePages} from "../../modules/qa";
 import {pageBuilt} from "../../../shared/enggPages";
 import {bdPages} from "../../modules/bd";
 import {billPages} from "../../modules/bill";
@@ -224,6 +225,7 @@ const modulePages=[
   ...enggPages,
   ...siteModulePages,
   ...bimPages,
+  ...qaModulePages,
   ...bdPages,
   ...billPages,
   ...shutPages,

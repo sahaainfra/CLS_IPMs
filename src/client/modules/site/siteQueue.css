@@ -4,6 +4,10 @@
   color: var(--ink);
   font-size: var(--body-size);
 }
+/* My Day gives its buttons a smaller height than the bar of a section has. */
+.frame.frame .siteQueue .deskToggle {
+  min-height: var(--section-bar);
+}
 .siteQueue ul {
   list-style: none;
   margin: 0;
@@ -31,7 +35,9 @@
 .siteEntry > :is([role="alert"], table, .siteActs) {
   grid-column: 1/-1;
 }
-.siteEntry table {
+/* My Day stands on the pages of HR, whose tables are wider than a phone. */
+.siteQueue .siteEntry table {
+  min-width: 0;
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
@@ -49,4 +55,9 @@
 }
 .siteEntry [data-differs] > td {
   font-weight: 700;
+}
+/* Two long buttons stand below each other where one line has no room for both. */
+.siteQueue .siteActs {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
 }

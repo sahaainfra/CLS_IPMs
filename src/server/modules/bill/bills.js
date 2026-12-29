@@ -39,6 +39,17 @@ const table = "bill_bills",
   log = "bill_gate_log",
   // The states in which the lines of a bill are taken.
   taken = "('DRAFT','IN_APPROVAL','APPROVED','SUBMITTED','CERTIFIED')";
+// The measurements of a line go back to the book, for another bill.
+export function freeEntries(g, itemId) {
+  for (const e of entriesOf(g, itemId))
+    g.s.save("bill_mb_entries", { item_id: null }, e);
+}
+const entriesOf = (g, itemId) =>
+  g.s.all(
+    "SELECT * FROM bill_mb_entries WHERE company_id=? AND item_id=? AND deleted_at IS NULL",
+    g.s.c,
+    itemId,
+  );
 export const itemsOf = (g, billId) =>
   g.s.all(
     "SELECT * FROM bill_client_bill_items WHERE company_id=? AND bill_id=? AND deleted_at IS NULL ORDER BY position",
@@ -372,17 +383,14 @@ export function saveBill(deps, r) {
   if (old) {
     check(old.row.state === "DRAFT", 409, "A bill that was sent does not change");
     check(b.version === old.row.version, 409, "Record changed");
+    // An escalation bill has no measured lines.
+    check(old.row.bill_kind_detail !== "ESCALATION", 409, "Choose a bill");
   }
   return atomic(deps.db, () => {
     let id = old?.row.id;
     if (old) {
       for (const i of itemsOf(g, id)) {
-        for (const e of g.s.all(
-          "SELECT * FROM bill_mb_entries WHERE company_id=? AND item_id=? AND deleted_at IS NULL",
-          g.s.c,
-          i.id,
-        ))
-          g.s.save("bill_mb_entries", { item_id: null }, e);
+        freeEntries(g, i.id);
         g.s.save(items, { deleted_at: instant(deps) }, i);
       }
       closeHolds(g, id);
@@ -518,6 +526,11 @@ export function submitBill(deps, r, key) {
   check(bill.state === "DRAFT", 409, "Only a draft can be sent for approval");
   const rules = contractRules(g);
   return atomic(deps.db, () => {
+    // A record that was opened after the draft was made holds its line too.
+    for (const i of itemsOf(g, bill.id).filter((x) => !x.held)) {
+      const hold = holdLeft(g, rules, i);
+      if (hold) putHold(g, bill, i, hold);
+    }
     // The figures of this moment: another bill may have been certified since.
     refreshPrevious(g, bill.id);
     const fresh = settle(g, rules, bill.id),
@@ -618,6 +631,8 @@ export function sendToClient(deps, r) {
       },
       bill,
     );
+    // What was held out of this bill waits for the next one.
+    for (const i of itemsOf(g, bill.id)) if (i.held) freeEntries(g, i.id);
     openStep(g, bill, "SUBMITTED", { doneOn: on });
     openStep(g, bill, "CERTIFIED", { expectedOn: due });
     tell(g, "client_bill.submitted", {
@@ -643,6 +658,7 @@ function holdLeft(g, { opt }, item) {
       .map((r) => r.gate),
   );
   return eligibility(g, opt, {
+    entries: entriesOf(g, item.id),
     code: item.item_code,
     wbsCode: item.wbs_code,
     stage: item.stage_id && g.s.find("proj_payment_stages", item.stage_id),

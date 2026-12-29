@@ -139,7 +139,6 @@ function Register({ actor, route, go, scope, t }) {
             <Find label={t("Search")} value={q} change={first(find)} />
           </div>
           <List
-            phone={phone}
             t={t}
             empty="No movements here"
             heads={[
@@ -172,7 +171,7 @@ function Register({ actor, route, go, scope, t }) {
                 },
                 cells: [
                   r.reference,
-                  fullDate(r.day),
+                  <span key="d" className="shutDay">{fullDate(r.day)}</span>,
                   t(r.kindLabel),
                   r.what,
                   r.from ?? "—",

@@ -11,28 +11,37 @@ import {
   upToLimit,
 } from "./calc.js";
 import { ledgerKinds } from "../../../shared/bill.js";
+// A bill reads what the bills before it took. One that came later does not count,
+// also when the client certifies the older one after it.
+const earlier = "id<>? AND (period_to<? OR period_to=? AND reference<?)",
+  place = (g, id) => {
+    const b = id && g.s.find("bill_bills", id);
+    return b
+      ? [b.id, b.period_to, b.period_to, b.reference]
+      : ["", "9999-12-31", "9999-12-31", ""];
+  };
 // A bill that is on its way counts, so that two bills never take the same money.
-const onItsWay = (g, exceptId) =>
+const onItsWay = (g, id) =>
   g.s.all(
-    `SELECT * FROM bill_bills WHERE company_id=? AND project_id=? AND id<>? AND deleted_at IS NULL
+    `SELECT * FROM bill_bills WHERE company_id=? AND project_id=? AND ${earlier} AND deleted_at IS NULL
      AND state IN ('IN_APPROVAL','APPROVED','SUBMITTED') ORDER BY period_to,reference`,
     g.s.c,
     g.projectId,
-    exceptId ?? "",
+    ...place(g, id),
   );
 const lineOf = (bill, kind) =>
   sum(JSON.parse(bill.deductions_json).filter((l) => l.kind === kind));
 // Secured advance is paid and taken back from bill to bill, never in the ledger.
-export const securedOutstanding = (g, states, exceptId = "") =>
+export const securedOutstanding = (g, states, billId = "") =>
   Math.max(
     0,
     g.s
       .all(
-        `SELECT deductions_json FROM bill_bills WHERE company_id=? AND project_id=? AND id<>? AND deleted_at IS NULL
+        `SELECT deductions_json FROM bill_bills WHERE company_id=? AND project_id=? AND ${earlier} AND deleted_at IS NULL
          AND state IN (SELECT value FROM json_each(?))`,
         g.s.c,
         g.projectId,
-        exceptId ?? "",
+        ...place(g, billId),
         JSON.stringify(states),
       )
       .reduce(
@@ -40,9 +49,9 @@ export const securedOutstanding = (g, states, exceptId = "") =>
         0,
       ),
   );
-// What the client holds or has taken back up to now, by kind.
-export function takenSoFar(g, exceptId) {
-  const open = onItsWay(g, exceptId),
+// What the client holds or has taken back before this bill, by kind.
+export function takenSoFar(g, billId) {
+  const open = onItsWay(g, billId),
     work = open.filter((b) => b.bill_kind_detail !== "ESCALATION"),
     ledger = (kind) =>
       g.s.one(
@@ -64,7 +73,7 @@ export function takenSoFar(g, exceptId) {
     secured = securedOutstanding(
       g,
       ["IN_APPROVAL", "APPROVED", "SUBMITTED", "CERTIFIED"],
-      exceptId,
+      billId,
     );
   return {
     billedPaise: certified + sum(work, "gross_paise"),

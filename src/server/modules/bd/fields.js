@@ -34,6 +34,9 @@ export const moment = (v, message = "Check the date and the time") => {
   );
   return new Date(v + ":00+05:30").toISOString();
 };
+// The day in India of a time that is kept in UTC.
+export const dayOf = (at) =>
+  new Date(at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 export const choice = (list, v, message) => {
   check(typeof v === "string" && Object.hasOwn(list, v), 422, message);
   return v;
@@ -60,7 +63,7 @@ export const clientName = (s, row) =>
 // The days of a tender follow each other.
 export function inOrder(t) {
   const days = [
-    t.published_on && t.published_on + "T00:00",
+    t.published_on && moment(t.published_on + "T00:00"),
     t.prebid_at,
     t.submission_at,
     t.opening_at,

@@ -18,6 +18,8 @@ export const waitingEntries = async (actor) =>
 /**
  * Saves one entry. `path` and `method` are the call of the API, `record` names the
  * record that it changes ("labour/<id>") or makes ("labour/LVR-A/2026-12-18/SUB"),
+ * and a later save of the same record takes the place of one that waits: a step that
+ * must not be lost (start, then progress) needs a `record` of its own,
  * `name` is what the person reads in the list, `projectId` the project. `photos` are
  * the attachments of the camera part ({file, facts}); the server gets their ids as
  * photoIds. The answer is {queued: true} or {queued: false, result}.

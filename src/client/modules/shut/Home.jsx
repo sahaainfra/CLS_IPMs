@@ -181,7 +181,7 @@ function Side({ own, side, open, t }) {
       <header>
         <span>
           <small>{t(names[own])}</small>
-          <strong className="num">{pieces(side.pieces, "nos", t)}</strong>
+          <strong>{pieces(side.pieces, "nos", t)}</strong>
         </span>
         <span>
           <small>{t("Shuttering area")}</small>

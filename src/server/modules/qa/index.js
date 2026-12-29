@@ -1,0 +1,61 @@
+import {
+  cardType,
+  closureType,
+  itpType,
+  requestApprove,
+  requestCreate,
+  requestType,
+  requestView,
+  sampleCreate,
+  testView,
+} from "../../../shared/qa.js";
+import { mountRoutes } from "../core/mountRoutes.js";
+import { inspections } from "./inspections.js";
+import { itpResolver } from "./itps.js";
+import { closureResolver } from "./ncrWork.js";
+import { cardResolver } from "./pourCards.js";
+import { requestResolver, requests } from "./requests.js";
+import { qaRoutes } from "./routes.js";
+import { photoRule } from "./service.js";
+import { samples } from "./tests.js";
+import "./events.js";
+import "./today.js";
+// The papers of Quality in the approval engine, and the photos of its records.
+export function withQa(deps) {
+  const out = { ...deps };
+  // A paper that is sent again goes through its own door and back to the engine.
+  out.workflowResolvers = {
+    ...deps.workflowResolvers,
+    [itpType]: itpResolver(out),
+    [requestType]: requestResolver(out),
+    [cardType]: cardResolver(out),
+    [closureType]: closureResolver(out),
+  };
+  out.fileResolvers = {
+    ...deps.fileResolvers,
+    [requests]: photoRule(out, requests, requestView, [requestCreate, requestApprove]),
+    [inspections]: photoRule(out, inspections, requestView, [requestApprove]),
+    [samples]: photoRule(out, samples, testView, [sampleCreate]),
+  };
+  return out;
+}
+export const qa = {
+  code: "qa",
+  routePrefix: "/qa",
+  tables: [
+    "options",
+    "checklists",
+    "itps",
+    "planned_points",
+    "inspection_requests",
+    "request_lines",
+    "inspections",
+    "inspection_answers",
+    "pour_cards",
+    "pour_card_points",
+    "cube_samples",
+    "cube_tests",
+    "test_requests",
+  ].map((t) => "qa_" + t),
+  mount: (api, deps) => mountRoutes(api, deps, qaRoutes),
+};

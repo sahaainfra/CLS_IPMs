@@ -1,0 +1,746 @@
+// Requests for Inspection (RFI): how one is filled from the work, raised, decided,
+// signed by the client's consultant and asked again after a rejection. The number
+// and the date come from the server when the request is issued.
+//   requestDraft  what the form shows before anything is saved: read only
+//   raiseRequest  the one door: the work desk, the RFI list and the phone's queue
+//   decide        online only, by a Quality Engineer who did not raise it
+import {
+  cardKinds,
+  clearedStates,
+  inspectFlag,
+  openStates,
+  portalFlag,
+  purposes,
+  raiseFromDesk,
+  cardRelease,
+  consultantWitness,
+  rejectReasons,
+  requestApprove,
+  requestCreate,
+  requestFlag,
+  requestResults,
+  requestStates,
+  requestType,
+  requestView,
+} from "../../../shared/qa.js";
+import { check } from "../eng/validators.js";
+import { attachDrawingRefs, shownRefs } from "../engg/drawingRefs.js";
+import { textOf } from "../engg/service.js";
+import { pageOf } from "../inv/requisitions.js";
+import {
+  activityOf,
+  may,
+  nameOf,
+  offlineFacts,
+  orderItemOf,
+  personOf,
+  photosOf,
+  sameVersion,
+  wbsOf,
+} from "../site/service.js";
+import { openItem } from "../site/workItems.js";
+import { atomic, instant } from "../updates/store.js";
+import { randomUUID } from "node:crypto";
+import { tell } from "./events.js";
+import { answersOf, inspections, unanswered } from "./inspections.js";
+import { earlierHolds, inspectionPurposes, points, pointView } from "./itps.js";
+import { raiseNcr } from "./ncrWork.js";
+import { optionOf } from "./options.js";
+import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
+import {
+  budgetLineOf,
+  distanceOf,
+  elementsOf,
+  indiaDay,
+  linkPhotos,
+  momentOf,
+  nextNumber,
+  oneOf,
+  onlineOnly,
+  qaRecord,
+  qaScope,
+} from "./service.js";
+export const requests = "qa_inspection_requests",
+  lines = "qa_request_lines";
+const minute = 60000,
+  option = (g, key) => optionOf(g.s, g.projectId, "qa.opt." + key);
+export const linesOf = (g, id) =>
+  g.s.all(
+    "SELECT * FROM qa_request_lines WHERE company_id=? AND request_id=? AND deleted_at IS NULL ORDER BY element",
+    g.s.c,
+    id,
+  );
+// ---------- what a request is about ----------
+// The work item, the failed request, or the place that the person named, and the
+// planned point there. Of several purposes the person chooses; the server never
+// picks one of two.
+function workOf(g, b) {
+  const before = b.reinspectionOfId
+      ? g.s.find(requests, String(b.reinspectionOfId))
+      : null,
+    { item } = b.workItemId ? openItem(g.deps, g.actor, b.workItemId) : {};
+  check(
+    !b.reinspectionOfId || before?.project_id === g.projectId,
+    422,
+    "Choose a rejected request of this project",
+  );
+  check(!before || before.state === "REJECTED", 409, "This request was not rejected");
+  check(!item || item.project_id === g.projectId, 404, "Record not found");
+  check(
+    !item || (may(g, raiseFromDesk) && option(g, "rfi_from_desk")),
+    422,
+    "RFIs from the work desk are switched off",
+  );
+  const place = {
+    location: textOf(
+      b.location ?? before?.location ?? item?.location,
+      "Name the place",
+    ),
+    wbsCode: wbsOf(g, b.wbsCode ?? before?.wbs_code ?? item?.wbs_code),
+    activityId: activityOf(
+      g,
+      b.activityId ?? before?.activity_id ?? item?.activity_id,
+    )?.id,
+  };
+  check(!b.purpose || Object.hasOwn(purposes, b.purpose), 422, "Choose the purpose");
+  let point = null;
+  if (before || b.pointId) {
+    point = g.s.find(points, before?.point_id ?? String(b.pointId));
+    check(
+      point?.project_id === g.projectId && !cardKinds.includes(point.kind),
+      422,
+      "Choose a planned point of this project",
+    );
+  } else if (place.location) {
+    const { choices, chosen } = inspectionPurposes(g, place),
+      id = choices.find((c) => c.purpose === (b.purpose ?? chosen))?.next?.id;
+    point = id ? g.s.find(points, id) : null;
+  }
+  const orderItem = orderItemOf(
+    g,
+    b.workOrderItemId ??
+      before?.work_order_item_id ??
+      (b.workOrderItemId === null ? null : item?.work_order_item_id),
+  );
+  return { before, item, place, point, orderItem };
+}
+const requestAt = (g, x, elements) =>
+  // A request of the whole place covers each element, and the other way round.
+  g.s.one(
+    `SELECT r.* FROM qa_request_lines l JOIN qa_inspection_requests r ON r.id=l.request_id
+     WHERE l.company_id=? AND l.point_id=? AND l.state=? AND l.deleted_at IS NULL
+       AND (l.element='' OR ?='[]' OR l.element IN (SELECT value FROM json_each(?))) LIMIT 1`,
+    g.s.c,
+    x.point.id,
+    x.state,
+    JSON.stringify(elements),
+    JSON.stringify(elements),
+  );
+function elementsFor(g, { before, point }, asked) {
+  const all = before
+    ? linesOf(g, before.id)
+        .filter((l) => l.state === "REJECTED")
+        .map((l) => l.element)
+        .filter(Boolean)
+    : JSON.parse(point.elements_json);
+  const chosen = asked?.length ? elementsOf(asked) : all;
+  check(
+    !all.length || chosen.every((e) => all.includes(e)),
+    422,
+    "Choose elements of this point",
+  );
+  return chosen;
+}
+const linesOfList = (g, id) => {
+  const row = id && g.s.find("qa_checklists", id);
+  return row
+    ? { id, reference: row.reference, revision: row.revision, lines: JSON.parse(row.lines_json) }
+    : null;
+};
+// The form of the desk and of the RFI list, filled in. What is not known stays
+// empty with its reason, and nothing is saved.
+export function requestDraft(deps, { actor, query: q }) {
+  const g = qaScope(deps, actor, q?.projectId, requestView, requestFlag),
+    x = workOf(g, q),
+    { point, item, place, orderItem } = x,
+    missing = [];
+  if (!place.location) missing.push("Name the place");
+  if (!point) missing.push("No open planned point at this place");
+  if (!place.wbsCode && !point) missing.push("The work has no WBS code");
+  return {
+    projectId: g.projectId,
+    workItem: item ? { id: item.id, reference: item.reference, title: item.title } : null,
+    ...place,
+    purposes: inspectionPurposes(g, { ...place, location: place.location ?? "" }),
+    point: point ? pointView(g, point) : null,
+    elements: point ? elementsFor(g, x) : [],
+    checklist: point ? linesOfList(g, point.checklist_id) : null,
+    subcontractorId: orderItem?.order.subcontractor_id ?? null,
+    workOrder: orderItem?.order.reference ?? null,
+    number: null,
+    noticeHours: option(g, "rfi_notice_hours"),
+    photos: option(g, "rfi_min_photos").raise,
+    requester: { id: actor.userId, name: actor.name },
+    missing,
+  };
+}
+export function raiseRequest(deps, { actor, body: b }, key) {
+  const g = qaScope(deps, actor, b?.projectId, requestCreate, requestFlag);
+  return atomic(deps.db, () => {
+    const x = workOf(g, b),
+      { point, before, item, orderItem } = x;
+    check(
+      point,
+      422,
+      inspectionPurposes(g, { ...x.place, location: x.place.location ?? "" })
+        .choices.filter((c) => c.canChoose).length > 1 && !b.purpose
+        ? "Choose the purpose"
+        : "No open planned point at this place",
+    );
+    const elements = elementsFor(g, x, b.elements),
+      open = requestAt(g, { point, state: "OPEN" }, elements),
+      cleared = requestAt(g, { point, state: "CLEARED" }, elements);
+    check(!open, 409, "A request is open already: " + open?.reference);
+    check(!cleared, 409, "This is cleared already by " + cleared?.reference);
+    check(
+      before ||
+        !g.s.one(
+          "SELECT 1 FROM qa_request_lines WHERE company_id=? AND point_id=? AND state='REJECTED' AND deleted_at IS NULL",
+          g.s.c,
+          point.id,
+        ),
+      409,
+      "Ask for the re-inspection of the rejected request",
+    );
+    const [hold] = earlierHolds(g, point);
+    check(!hold, 422, "An earlier hold point is not done: " + hold?.title);
+    // An entry of the phone is judged by the time when it was made.
+    const late = offlineFacts(g, b.offline),
+      made = late.made_at ?? instant(deps),
+      wanted = momentOf(b.requestedFor, "Check the time of the inspection"),
+      hours = option(g, "rfi_notice_hours"),
+      short = Date.parse(wanted) < Date.parse(made) + hours * 60 * minute,
+      urgent = textOf(b.urgentReason, "The reason is too long", { most: 300 }),
+      photos = photosOf(g, b.photoIds),
+      needed = option(g, "rfi_min_photos").raise,
+      id = randomUUID();
+    check(wanted >= made, 422, "Check the time of the inspection");
+    check(
+      !short || (urgent && urgent.length >= 5),
+      422,
+      `Give ${hours} hours of notice, or say why it is urgent`,
+    );
+    check(photos.length >= needed, 422, `Add at least ${needed} photos`);
+    const inspector = personOf(
+      g,
+      b.inspectorId,
+      requestApprove,
+      "Choose a Quality Engineer of this project",
+    );
+    check(
+      inspector?.userId !== actor.userId,
+      422,
+      "Another person must inspect it",
+    );
+    const reference = nextNumber(g, "RFI", key),
+      at = instant(deps),
+      list = linesOfList(g, point.checklist_id),
+      witness = !!point.consultant && option(g, "consultant_witness"),
+      refs = attachDrawingRefs({
+        deps,
+        actor,
+        projectId: g.projectId,
+        work: {
+          wbsCode: point.wbs_code,
+          activityId: point.activity_id,
+          locationId: point.location,
+        },
+        refs: b.drawingRefs,
+        removed: b.removedDrawings,
+        source: {
+          module: "qa",
+          docType: requestType,
+          docId: id,
+          docNo: reference,
+          fresh: true,
+        },
+      });
+    if (before)
+      for (const l of linesOf(g, before.id).filter(
+        (l) =>
+          l.state === "REJECTED" &&
+          (!elements.length || elements.includes(l.element)),
+      ))
+        g.s.save(lines, { state: "RETAKEN" }, l);
+    g.s.save(
+      requests,
+      {
+        project_id: g.projectId,
+        reference,
+        // The day of the business in India, from the clock of the server.
+        issued_on: indiaDay(at),
+        issued_at: at,
+        point_id: point.id,
+        itp_id: point.itp_id,
+        step_no: point.step_no,
+        point_type: point.point_type,
+        kind: point.kind,
+        purpose: point.purpose,
+        title: point.title,
+        description: textOf(b.description, "The text is too long", { most: 1000 }),
+        wbs_code: point.wbs_code,
+        budget_line_id: item?.budget_line_id ?? budgetLineOf(g, point.wbs_code),
+        activity_id: point.activity_id,
+        location: point.location,
+        work_item_id: item?.id ?? before?.work_item_id ?? null,
+        drawing_refs_json: JSON.stringify(refs),
+        subcontractor_id: orderItem?.order.subcontractor_id ?? null,
+        work_order_item_id: orderItem?.item.id ?? null,
+        checklist_id: list?.id ?? null,
+        checklist_json: JSON.stringify(list?.lines ?? []),
+        requested_for: wanted,
+        urgent_reason: short ? urgent : null,
+        photos_required: needed,
+        photo_ids_json: JSON.stringify(photos),
+        inspector_id: inspector?.userId ?? null,
+        state: "SUBMITTED",
+        reinspection_of_id: before?.id ?? null,
+        attempt: before ? before.attempt + 1 : 1,
+        consultant_state: witness ? "INVITED" : "NOT_NEEDED",
+        ...(late.entered_offline && {
+          raised_offline: 1,
+          made_at: late.made_at,
+        }),
+      },
+      null,
+      id,
+    );
+    linkPhotos(g, requests, id, photos);
+    for (const element of elements.length ? elements : [""])
+      g.s.save(lines, {
+        project_id: g.projectId,
+        request_id: id,
+        point_id: point.id,
+        element,
+      });
+    g.s.save(points, { state: "REQUESTED", request_id: id }, g.s.find(points, point.id));
+    sendForApproval(
+      g,
+      { type: requestType, id, number: reference },
+      key ? key + "-send" : "send-" + id,
+    );
+    const row = g.s.find(requests, id);
+    tell(g, "rfi.raised", row, {
+      pointType: row.point_type,
+      requestedFor: row.requested_for,
+      urgent: short,
+    });
+    return requestPage(g, row);
+  });
+}
+// ---------- the decision ----------
+function drawingsNow(g, row) {
+  const old = shownRefs({
+    deps: g.deps,
+    actor: g.actor,
+    projectId: g.projectId,
+    refs: JSON.parse(row.drawing_refs_json),
+  }).find((r) => r.supersededAt);
+  check(
+    !old,
+    409,
+    "The drawing changed. Look at the new one before you decide: " +
+      old?.drawingNo,
+  );
+}
+export function decide(deps, { actor, params, body: b }, key) {
+  const { row, ...g } = qaRecord(
+    deps,
+    actor,
+    requests,
+    params?.id,
+    requestApprove,
+    inspectFlag,
+  );
+  onlineOnly(b);
+  check(row.created_by !== actor.userId, 403, "The maker cannot decide the own request");
+  check(
+    ["SUBMITTED", "INSPECTING"].includes(row.state),
+    409,
+    "This request is decided already",
+  );
+  sameVersion(row, b, () => requestPage(g, g.s.find(requests, row.id)));
+  check(requestResults.includes(b.result), 422, "Choose the result");
+  const rejected = b.result === "REJECTED",
+    remark = textOf(b.remark, "The remark is too long", {
+      needed: b.result !== "APPROVED",
+      most: 1000,
+    }),
+    inspection = g.s.one(
+      "SELECT * FROM qa_inspections WHERE company_id=? AND request_id=? AND deleted_at IS NULL",
+      g.s.c,
+      row.id,
+    ),
+    answers = inspection ? answersOf(g, inspection.id) : [],
+    list = JSON.parse(row.checklist_json),
+    bad = answers.filter((a) => a.answer === "NOT_OK"),
+    photos = photosOf(g, b.photoIds),
+    needed = option(g, "rfi_min_photos").decide,
+    limit = option(g, "geo_check_m"),
+    metres = distanceOf(g, b.place);
+  check(
+    [actor.userId, null].includes(inspection?.inspector_id ?? row.inspector_id),
+    403,
+    "This request is with another Quality Engineer",
+  );
+  // Work by an old drawing can still be rejected.
+  if (!rejected) drawingsNow(g, row);
+  check(
+    !unanswered(list, answers).length,
+    422,
+    "Answer every line of the checklist first",
+  );
+  check(
+    rejected || !bad.some((a) => list.find((l) => l.key === a.line_key)?.hold),
+    422,
+    "A hold line is not OK: reject the request",
+  );
+  check(
+    b.result !== "APPROVED" || !bad.length,
+    422,
+    "A line is not OK: approve with comments or reject",
+  );
+  check(
+    new Set([...photos, ...answers.flatMap((a) => JSON.parse(a.photo_ids_json))])
+      .size >= needed,
+    422,
+    `Add at least ${needed} photos`,
+  );
+  if (limit && onMap(g)) {
+    check(metres !== null, 422, "Switch on the location of the phone");
+    check(
+      metres <= limit,
+      422,
+      `You are ${(metres / 1000).toFixed(1)} km from the site`,
+    );
+  }
+  const raise = rejected && row.point_type === "HOLD" && afterReject(g, b);
+  return atomic(deps.db, () => {
+    const at = instant(deps);
+    g.s.save(
+      requests,
+      {
+        result: b.result,
+        reason_code: rejected
+          ? oneOf(b.reasonCode, rejectReasons, "Choose the reason")
+          : null,
+        remark,
+        correction: raise === false ? textOf(b.correction, "The text is too long", { most: 500 }) : null,
+        decision_photo_ids_json: JSON.stringify(photos),
+        decided_by: actor.userId,
+        decided_at: at,
+        geo_distance_m: metres,
+      },
+      row,
+    );
+    linkPhotos(g, requests, row.id, photos);
+    // The engine asks who may decide, and keeps the history.
+    act(
+      g,
+      requestType,
+      row.id,
+      { action: rejected ? "reject" : "approve", comment: remark },
+      key,
+    );
+    if (raise)
+      g.s.save(
+        requests,
+        { ncr_id: raiseNcr(g, fromRequest(g, g.s.find(requests, row.id), b), key + "-ncr").id },
+        g.s.find(requests, row.id),
+      );
+    if (inspection)
+      g.s.save(inspections, { state: "DECIDED" }, g.s.find(inspections, inspection.id));
+    const now = g.s.find(requests, row.id);
+    if (!rejected && now.consultant_state === "INVITED") {
+      g.s.save(requests, { state: "WITNESS" }, now);
+      told(g, row.id, false);
+    } else finalize(g, now);
+    return requestPage(g, g.s.find(requests, row.id));
+  });
+}
+const onMap = (g) =>
+  !!g.s.one(
+    "SELECT 1 FROM proj_geofences WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
+    g.s.c,
+    g.projectId,
+  );
+// What follows a rejected hold point: an NCR (true), or work that is corrected at
+// once with a reason (false). With NEVER only the re-inspection is asked for.
+function afterReject(g, b) {
+  const rule = option(g, "ncr_on_reject");
+  if (rule === "ALWAYS") return true;
+  if (rule === "NEVER") return null;
+  check(
+    ["NCR", "CORRECTED"].includes(b.next),
+    422,
+    "Choose: raise an NCR, or corrected at once",
+  );
+  if (b.next === "NCR") return true;
+  check(
+    String(b.correction ?? "").trim().length >= 10,
+    422,
+    "Say in 10 letters or more what is corrected at once",
+  );
+  return false;
+}
+const fromRequest = (g, row, b) => ({
+  origin_kind: "INSPECTION",
+  origin_id: row.id,
+  kind: "WORKMANSHIP",
+  severity: b.severity ?? "MAJOR",
+  defect: row.remark,
+  location: row.location,
+  activity_id: row.activity_id,
+  wbs_code: row.wbs_code,
+  budget_line_id: row.budget_line_id,
+  drawing_refs_json: row.drawing_refs_json,
+  subcontractor_id: row.subcontractor_id,
+  work_order_item_id: row.work_order_item_id,
+});
+const told = (g, id, holdLifted) => {
+  const row = g.s.find(requests, id);
+  tell(g, "rfi.decided", row, {
+    result: row.result,
+    pointType: row.point_type,
+    holdLifted,
+    ncrId: row.ncr_id,
+  });
+};
+// The end of this attempt. The time stands once, and the lines, the point and the
+// request before a re-inspection move with it.
+function finalize(g, row) {
+  const at = instant(g.deps),
+    rejected = row.result === "REJECTED";
+  g.s.save(
+    requests,
+    { state: row.result, finalized_at: at, finalized_by: g.actor.userId },
+    row,
+  );
+  for (const l of linesOf(g, row.id))
+    g.s.save(
+      lines,
+      { state: rejected ? "REJECTED" : "CLEARED", decided_at: at },
+      l,
+    );
+  const point = g.s.find(points, row.point_id);
+  if (!rejected) {
+    const cleared = new Set(
+        g.s
+          .all(
+            "SELECT element FROM qa_request_lines WHERE company_id=? AND point_id=? AND state='CLEARED' AND deleted_at IS NULL",
+            g.s.c,
+            point.id,
+          )
+          .map((l) => l.element),
+      ),
+      elements = JSON.parse(point.elements_json);
+    if (cleared.has("") || elements.every((e) => cleared.has(e)))
+      g.s.save(points, { state: "DONE", done_at: at }, point);
+    // Every earlier attempt of the chain is closed by this one.
+    for (let id = row.reinspection_of_id; id; ) {
+      const old = g.s.find(requests, id);
+      if (old.state === "REJECTED") g.s.save(requests, { state: "CLOSED" }, old);
+      id = old.reinspection_of_id;
+    }
+  }
+  told(g, row.id, !rejected);
+}
+// The client's consultant signs in the partner portal. When nobody came, the
+// Project Manager writes that down with the reason; it stays for the claim.
+export function witness(deps, { actor, params, body: b }) {
+  const signs = b?.result !== "DECLINED",
+    { row, ...g } = qaRecord(
+      deps,
+      actor,
+      requests,
+      params?.id,
+      signs ? consultantWitness : cardRelease,
+      portalFlag,
+    );
+  onlineOnly(b);
+  check(["SIGNED", "DECLINED"].includes(b.result), 422, "Choose the result");
+  check(row.state === "WITNESS", 409, "This request does not wait for the client's witness");
+  sameVersion(row, b, () => ({ id: row.id, version: row.version, state: row.state }));
+  const note = textOf(b.note, "The remark is too long", {
+    needed: !signs,
+    most: 500,
+  });
+  check(signs || note.length >= 10, 422, "Give a reason");
+  return atomic(deps.db, () => {
+    g.s.save(
+      requests,
+      {
+        consultant_state: b.result,
+        consultant_by: actor.userId,
+        consultant_at: instant(deps),
+        consultant_note: note,
+      },
+      row,
+    );
+    finalize(g, g.s.find(requests, row.id));
+    const now = g.s.find(requests, row.id);
+    // The consultant sees the request and nothing else of the project.
+    return signs
+      ? { id: now.id, reference: now.reference, state: now.state, version: now.version }
+      : requestPage(g, now);
+  });
+}
+// ---------- reading ----------
+export const dueAt = (g, row) =>
+  new Date(
+    Date.parse(row.requested_for) + option(g, "rfi_due_minutes") * minute,
+  ).toISOString();
+export function requestRow(g, row) {
+  const open = ["SUBMITTED", "INSPECTING"].includes(row.state);
+  return {
+    id: row.id,
+    version: row.version,
+    projectId: row.project_id,
+    reference: row.reference,
+    issuedOn: row.issued_on,
+    issuedAt: row.issued_at,
+    title: row.title,
+    location: row.location,
+    wbsCode: row.wbs_code,
+    kind: row.kind,
+    purpose: row.purpose,
+    pointType: row.point_type,
+    stepNo: row.step_no,
+    requestedFor: row.requested_for,
+    urgentReason: row.urgent_reason,
+    state: row.state,
+    stateWord: requestStates[row.state],
+    result: row.result,
+    decidedAt: row.decided_at,
+    finalizedAt: row.finalized_at,
+    raisedBy: nameOf(g.s, row.created_by),
+    waitingWith: open ? waitingWith(g, requestType, row.id) : [],
+    // Minutes after the time asked for: below 0 there is still time.
+    minutesPast: open
+      ? Math.floor((Date.parse(instant(g.deps)) - Date.parse(row.requested_for)) / minute)
+      : null,
+    late: open && instant(g.deps) > dueAt(g, row),
+    consultantState: row.consultant_state,
+    reinspectionOfId: row.reinspection_of_id,
+    attempt: row.attempt,
+    ncrId: row.ncr_id,
+  };
+}
+export const requestPage = (g, row) => ({
+  ...requestRow(g, row),
+  description: row.description,
+  activityId: row.activity_id,
+  workItemId: row.work_item_id,
+  subcontractorId: row.subcontractor_id,
+  workOrderItemId: row.work_order_item_id,
+  checklist: JSON.parse(row.checklist_json),
+  photoIds: JSON.parse(row.photo_ids_json),
+  decisionPhotoIds: JSON.parse(row.decision_photo_ids_json),
+  reasonCode: row.reason_code,
+  remark: row.remark,
+  correction: row.correction,
+  decidedBy: nameOf(g.s, row.decided_by),
+  distanceM: row.geo_distance_m,
+  consultantBy: nameOf(g.s, row.consultant_by),
+  consultantAt: row.consultant_at,
+  raisedOffline: !!row.raised_offline,
+  madeAt: row.made_at,
+  lines: linesOf(g, row.id).map((l) => ({
+    element: l.element,
+    state: l.state,
+    decidedAt: l.decided_at,
+  })),
+  drawings: shownRefs({
+    deps: g.deps,
+    actor: g.actor,
+    projectId: g.projectId,
+    refs: JSON.parse(row.drawing_refs_json),
+  }),
+});
+export function getRequest(deps, { actor, params }) {
+  const { row, ...g } = qaRecord(deps, actor, requests, params?.id, requestView, requestFlag);
+  return requestPage(g, row);
+}
+export function listRequests(deps, { actor, query: q }) {
+  const g = qaScope(deps, actor, q?.projectId, requestView, requestFlag),
+    { size, skip } = pageOf(q),
+    state = q.state || null;
+  check(!state || Object.hasOwn(requestStates, state) || state === "OPEN", 422, "Choose a state");
+  const rows = g.s.all(
+    `SELECT *,count(*) OVER() total FROM qa_inspection_requests WHERE company_id=? AND project_id=? AND deleted_at IS NULL
+       AND (? IS NULL OR state IN (SELECT value FROM json_each(?))) AND (? IS NULL OR wbs_code=? OR substr(wbs_code,1,length(?)+1)=?||'.')
+     ORDER BY issued_at DESC,id LIMIT ? OFFSET ?`,
+    g.s.c,
+    g.projectId,
+    state,
+    JSON.stringify(state === "OPEN" ? openStates : [state]),
+    q.wbs || null,
+    q.wbs || null,
+    q.wbs || null,
+    q.wbs || null,
+    size,
+    skip,
+  );
+  return { rows: rows.map((r) => requestRow(g, r)), total: rows[0]?.total ?? 0, size };
+}
+export const requestResolver = (deps) => {
+  const base = qaPaper(deps, {
+    type: requestType,
+    table: requests,
+    scope: (d, actor, projectId) => qaScope(d, actor, projectId, requestView, requestFlag),
+    right: requestView,
+    flag: requestFlag,
+    waiting: "SUBMITTED",
+    link: (x) =>
+      "/qa/inspection-requests?id=" + x.doc_id + "&project=" + x.project_id,
+    approved: () => {},
+    returned: () => {},
+    send: () => check(false, 409, "Ask for a re-inspection"),
+  });
+  return {
+    ...base,
+    // The inspector who was named, or else every Quality Engineer of the project.
+    assignee: (d) =>
+      deps.db
+        .prepare("SELECT inspector_id FROM qa_inspection_requests WHERE id=?")
+        .get(d.doc_id)?.inspector_id ?? null,
+    enrich(actor, x, result) {
+      result.canAct = result.canAct.filter((v) => v !== "return");
+      result.canWithdraw = false;
+    },
+    // A decision needs the checklist, the photos and the place, so it is made on
+    // the page of the request and never by a plain press in My approvals.
+    beforeAction(actor, x, task, action) {
+      const row = deps.db
+        .prepare("SELECT * FROM qa_inspection_requests WHERE id=?")
+        .get(x.doc_id);
+      check(
+        row?.decided_by === actor.userId &&
+          ["SUBMITTED", "INSPECTING"].includes(row.state) &&
+          action === (row.result === "REJECTED" ? "reject" : "approve"),
+        409,
+        "Decide this request on its own page",
+      );
+    },
+    onDecision: () => {},
+  };
+};
+export const isCleared = (row) => clearedStates.includes(row?.state);
+export const routes = [
+  ["get", "/qa/inspection-requests", requestView, listRequests],
+  ["post", "/qa/inspection-requests", requestCreate, raiseRequest, 201],
+  ["get", "/qa/inspection-requests/draft", requestView, requestDraft],
+  ["get", "/qa/inspection-requests/:id", requestView, getRequest],
+  ["post", "/qa/inspection-requests/:id/decide", requestApprove, decide],
+  ["post", "/qa/inspection-requests/:id/witness", consultantWitness, witness],
+];

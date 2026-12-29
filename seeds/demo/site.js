@@ -24,9 +24,10 @@ const lake = "LVR-A",
   bridge = "NH44-B";
 // What every seed of Site work uses: a clock, the people, the approvals and the
 // next number of a series. "2026-12-08 10:15" is the time at the site.
-export function siteDesk(db, config) {
+// Quality uses the same desk with its own papers (extend) and series (own).
+export function siteDesk(db, config, extend = (x) => x, own = series) {
   let now = 0;
-  const deps = withSite(withEngg({ db, config, clock: () => now })),
+  const deps = extend(withSite(withEngg({ db, config, clock: () => now }))),
     s = store(deps, { companyId: "CLS", userId: "seed" }),
     who = (login) => s.person("CLS:" + login),
     one = (sql, ...args) => s.one(sql, s.c, ...args)?.id;
@@ -40,7 +41,7 @@ export function siteDesk(db, config) {
         companyId: s.c,
         series: prefix,
         next_no,
-        createPermission: series[prefix],
+        createPermission: own[prefix],
       });
       const repo = repository(
           db,

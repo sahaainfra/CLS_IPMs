@@ -17,7 +17,7 @@ import { paperResolver, sendForApproval } from "../engg/papers.js";
 import { enterCertifiedBill } from "../proj/billing.js";
 import { recoverAdvance } from "../proj/advances.js";
 import { atomic, offset } from "../updates/store.js";
-import { itemsOf } from "./bills.js";
+import { freeEntries, itemsOf } from "./bills.js";
 import { priced, shareOf, sum } from "./calc.js";
 import { fillDeductions, lateMilestones } from "./deductions.js";
 import { postMoney, tell } from "./events.js";
@@ -284,6 +284,10 @@ function accept(deps, x, row) {
       for (const m of lateMilestones(g, bill.period_to).filter((m) => kept.has(m.id)))
         enterWithheld(g, contract, bill, m, on, "withheld-" + row.id + "-" + m.code);
   }
+  // What the client took nothing of, such as a line that is paid on testing, can
+  // be claimed again with the same measurement.
+  for (const i of itemsOf(g, bill.id))
+    if (!i.held && !i.certified_paise) freeEntries(g, i.id);
   const paidBy = offset(on, terms.paymentDays ?? 0);
   g.s.save(table, { state: "ACCEPTED" }, row);
   g.s.save(

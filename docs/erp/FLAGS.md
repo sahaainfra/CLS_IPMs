@@ -103,6 +103,20 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.site.p1909 | Site work approvals | OFF | ON | ON | ON | OFF | OFF |
 | ff.site.p1910 | Site work reports | OFF | ON | ON | ON | OFF | OFF |
 | ff.site.p1911 | Site work, the whole step checked | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2001 | Quality foundation, options and offline inspection | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2002 | Quality dashboard | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2003 | Request for Inspection (RFI) | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2004 | Inspection and decision | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2005 | Hold points and pour cards | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2006 | QC portal and the client's witness | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2007 | NCR register, cost and closure | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2008 | Tests and cubes | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2009 | Contract quality rules and outside laboratories | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2010 | Checklist and test options | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2011 | Quality additions, each with its own switch | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2012 | Quality approvals | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2013 | Quality reports | OFF | ON | ON | ON | OFF | OFF |
+| ff.qa.p2014 | Quality, the whole step checked | OFF | ON | ON | ON | OFF | OFF |
 | ff.bill.p2210 | Client billing foundation, settings and options | OFF | ON | ON | ON | OFF | OFF |
 | ff.bill.p2211 | Client billing dashboard | OFF | ON | ON | ON | OFF | OFF |
 | ff.bill.p2212 | Contract billing terms | OFF | ON | ON | ON | OFF | OFF |

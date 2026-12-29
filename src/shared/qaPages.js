@@ -1,0 +1,32 @@
+// The pages of the Quality menu that are built. The server leaves out every
+// other entry, so that no link opens an empty page. Each prompt sets its own
+// line to true together with its page in src/client/modules/qa/index.js.
+export const qaPages = {
+  // ERP-101
+  "/qa/settings": true,
+  // ERP-102
+  "/qa/home": false,
+  // ERP-103, ERP-104
+  "/qa/inspection-requests": false,
+  // ERP-105
+  "/qa/pour-cards": false,
+  // ERP-106
+  "/qa/portal": false,
+  "/qa/consultant": false,
+  // ERP-107
+  "/qa/ncrs": false,
+  // ERP-108
+  "/qa/test-tracker": false,
+  // ERP-109
+  "/qa/external-tests": false,
+  // ERP-110
+  "/qa/checklists": false,
+  // ERP-111
+  "/qa/audits": false,
+  // ERP-112
+  "/qa/approvals": false,
+  // ERP-113
+  "/qa/reports": false,
+};
+export const qaPageBuilt = (path) =>
+  !path.startsWith("/qa/") || qaPages[path] === true;

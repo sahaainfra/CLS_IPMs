@@ -52,10 +52,9 @@ const pages = (q) => {
 // "No bid" is a tender that was cancelled by a no-go.
 const noBid = (t) =>
   `EXISTS(SELECT 1 FROM tdr_bid_decisions d WHERE d.tender_id=${t}.id AND d.decision='NO_GO' AND d.state='APPROVED' AND d.deleted_at IS NULL)`;
-const groups = {
-  live: `t.stage IN (${liveStages.map((x) => "'" + x + "'").join()})`,
-  closed: `t.stage NOT IN (${liveStages.map((x) => "'" + x + "'").join()})`,
-};
+// A tender whose own approval was refused or taken back is not live any more.
+const ended = `(t.stage NOT IN (${liveStages.map((x) => "'" + x + "'").join()}) OR t.state IN ('REJECTED','WITHDRAWN'))`;
+const groups = { live: "NOT " + ended, closed: ended };
 export function tenderList(deps, a, q = {}) {
   const s = bdScope(deps, a, view, flag),
     { page, size } = pages(q),
@@ -108,33 +107,45 @@ export function tenderList(deps, a, q = {}) {
 }
 const label = (book) => book.code + " " + book.year;
 // The BOQ by discipline, at the rates of the schedules and the index of the NIT.
+// A discipline may take its rates from two books, each with its own index. An
+// item whose rate stands in its analysis has no price here.
 function boqTotals(s, id) {
-  const names = new Map(disciplines(s).map((d) => [d.code, d.name]));
-  return s
-    .all(
-      `SELECT q.discipline,count(*) AS items,sum(CASE WHEN i.id IS NULL THEN 1 ELSE 0 END) AS unpriced,
+  const names = new Map(disciplines(s).map((d) => [d.code, d.name])),
+    parts = s.all(
+      `SELECT q.discipline,count(*) AS items,sum(CASE WHEN i.rate_paise>0 THEN 0 ELSE 1 END) AS unpriced,
         sum((q.quantity_milli*i.rate_paise+500)/1000) AS base,
-        max(x.index_milli) AS indexMilli,min(b.code||' '||b.year_label) AS book
+        max(x.index_milli) AS indexMilli,b.code||' '||b.year_label AS book
        FROM tdr_boq_items q LEFT JOIN ra_sor_items i ON i.id=q.sor_item_id LEFT JOIN ra_sor_books b ON b.id=i.book_id
        LEFT JOIN tdr_schedules x ON x.tender_id=q.tender_id AND x.book_id=b.id AND x.use_as='PRICE' AND x.deleted_at IS NULL
-       WHERE q.company_id=? AND q.tender_id=? AND q.deleted_at IS NULL GROUP BY q.discipline ORDER BY min(q.position)`,
+       WHERE q.company_id=? AND q.tender_id=? AND q.deleted_at IS NULL GROUP BY q.discipline,b.id ORDER BY min(q.position)`,
       s.c,
       id,
-    )
-    .map((r) => ({
-      discipline: r.discipline,
-      name: names.get(r.discipline) ?? r.discipline,
-      items: r.items,
-      unpriced: r.unpriced,
-      book: r.book,
-      indexMilli: r.indexMilli,
-      amountPaise:
-        r.base === null
-          ? null
-          : Math.round((r.base * (r.indexMilli ?? 100000)) / 100000),
-    }));
+    );
+  return [...Map.groupBy(parts, (r) => r.discipline)].map(
+    ([discipline, list]) => {
+      const from = list.filter((r) => r.book),
+        priced = list.filter((r) => r.items > r.unpriced),
+        indexes = new Set(from.map((r) => r.indexMilli)),
+        sum = (key) => list.reduce((n, r) => n + r[key], 0);
+      return {
+        discipline,
+        name: names.get(discipline) ?? discipline,
+        items: sum("items"),
+        unpriced: sum("unpriced"),
+        book: from.map((r) => r.book).join(", ") || null,
+        indexMilli: indexes.size === 1 ? [...indexes][0] : null,
+        amountPaise: priced.length
+          ? priced.reduce(
+              (n, r) =>
+                n + Math.round((r.base * (r.indexMilli ?? 100000)) / 100000),
+              0,
+            )
+          : null,
+      };
+    },
+  );
 }
-const boqLines = `SELECT q.*,i.rate_paise AS rate,b.code||' '||b.year_label AS book FROM tdr_boq_items q
+const boqLines = `SELECT q.*,nullif(i.rate_paise,0) AS rate,b.code||' '||b.year_label AS book FROM tdr_boq_items q
   LEFT JOIN ra_sor_items i ON i.id=q.sor_item_id LEFT JOIN ra_sor_books b ON b.id=i.book_id
   WHERE q.company_id=? AND q.tender_id=? AND q.deleted_at IS NULL ORDER BY q.position`;
 export function boqPage(deps, a, id, q = {}) {
@@ -377,6 +388,7 @@ export function tenderRecord(deps, a, id) {
       .map((x) => ({
         id: x.id,
         useAs: x.use_as,
+        bookId: x.book_id,
         name: x.book_id ? label(x) : null,
         ownPlace: x.own_place,
         publisher: x.publisher,
@@ -541,9 +553,11 @@ const workKinds = [
       "t.state='APPROVED' AND t.stage IN ('OPEN','GO_NO_GO','COSTING','IN_APPROVAL','READY')",
   },
   {
-    // A deposit that waits for its approval, or for the payment by Accounts.
+    // A deposit that waits for its approval, or for the payment by Accounts, who
+    // see the deposits of every tender.
     kind: "DEPOSIT",
     right: "bd.emd.view",
+    all: "bd.emd.view_all",
     columns:
       "d.id,d.reference,d.state,d.amount_paise,d.needed_on,d.created_by,d.form,d.payee",
     join: "JOIN tdr_emd d ON d.tender_id=t.id AND d.deleted_at IS NULL",
@@ -573,19 +587,20 @@ const paperTypes = { DEPOSIT: "TDR_EMD", AWARD: "TDR_AWARD" };
 export function tenderWork(deps, a, q = {}) {
   const s = bdScope(deps, a, view, flag),
     { page, size } = pages(q),
-    mine = tenderFilter(a),
-    kinds = workKinds.filter((k) => sees(deps, a, k.right)),
+    kinds = workKinds
+      .filter((k) => sees(deps, a, k.right))
+      .map((k) => ({ ...k, mine: tenderFilter(a, k.all) })),
     names =
       "id,reference,word,amountPaise,due,personId,about,extra,tenderId,tender,name,kind",
     union = kinds
       .map(
         (k) =>
           `SELECT ${k.columns},t.id,t.reference,t.name_of_work,'${k.kind}' FROM tdr_tenders t ${k.join}
-           WHERE t.company_id=? AND t.deleted_at IS NULL AND ${mine.sql} AND ${k.where}`,
+           WHERE t.company_id=? AND t.deleted_at IS NULL AND ${k.mine.sql} AND ${k.where}`,
       )
       .join(" UNION ALL "),
     work = `WITH work(${names}) AS (${union})`,
-    args = kinds.flatMap(() => [s.c, ...mine.args]),
+    args = kinds.flatMap((k) => [s.c, ...k.mine.args]),
     { total } = s.one(work + " SELECT count(*) AS total FROM work", ...args);
   return {
     today: today(deps),

@@ -135,6 +135,16 @@
   flex: 1;
   min-height: var(--main-action);
 }
+/* The file and the next step share the bar, each as wide as its words ask. */
+.frame .phoneAction:has(> .enggOpen + button) {
+  gap: 8px;
+}
+.frame.frame .content .phoneAction > .enggOpen:has(+ button),
+.frame.frame .content .phoneAction > .enggOpen + button {
+  flex: 1 1 auto;
+  width: auto;
+  padding-inline: 6px;
+}
 /* ---------- the list ---------- */
 .regPage {
   grid-template-columns: minmax(0, 1fr);

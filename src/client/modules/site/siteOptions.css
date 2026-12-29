@@ -104,8 +104,12 @@
   flex: none;
   color: var(--brand-desk-action);
 }
-.siteTile {
+/* The frame draws every i as a red counter in the corner; this one is a picture. */
+.frame.frame .sitePick > .siteTile {
+  position: static;
   flex: none;
+  min-width: 0;
+  padding: 0;
   display: grid;
   place-items: center;
   width: 32px;
@@ -114,7 +118,7 @@
   color: var(--brand-desk-action);
   background: var(--brand-desk-record);
 }
-.sitePick:is(:hover, [aria-current]) .siteTile {
+.frame.frame .sitePick:is(:hover, [aria-current]) > .siteTile {
   background: var(--surface);
 }
 /* A state is a word with a colour, never a colour alone. */
@@ -128,6 +132,12 @@
   white-space: nowrap;
   color: var(--brand-desk-action);
   background: var(--brand-desk-section);
+}
+/* In a row the dot stands beside its word, not above it. */
+.frame.frame .content .sitePick > .siteState {
+  display: block;
+  max-width: 45%;
+  text-align: start;
 }
 .siteState::before {
   content: "";
@@ -186,8 +196,7 @@
   color: var(--brand-desk-heading);
 }
 .siteMove {
-  flex: none;
-  max-width: 50%;
+  margin-inline-start: auto;
   color: var(--muted);
   font-size: var(--detail-size);
   text-align: end;
@@ -279,6 +288,82 @@
 }
 .frame .siteForm p {
   margin: 0;
+}
+/* A long value takes the next line and never squeezes the name beside it. */
+.siteLevels > li,
+.siteChanges > li {
+  flex-wrap: wrap;
+}
+.siteLevels > li > :first-child,
+.siteChanges > li > :first-child {
+  flex: 1 1 150px;
+}
+.frame.frame .siteLevels > li > button {
+  margin-inline-start: auto;
+}
+.siteLevels .siteState,
+.sitePick .siteState {
+  white-space: normal;
+  text-align: start;
+}
+/* An option with several values, a choice of days, and rows of an own table. */
+.optParts {
+  display: grid;
+  gap: 12px;
+}
+.optPicks,
+.optRows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.optPicks legend,
+.optRows legend {
+  margin-bottom: 5px;
+  padding: 0;
+}
+.siteForm .optPicks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 64px;
+  min-height: 44px;
+}
+.siteForm .optPicks input {
+  width: 20px;
+  height: 20px;
+}
+.optRows {
+  display: grid;
+}
+.optRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.optRow > label {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.frame.frame .siteForm .optRow > button {
+  align-self: flex-end;
+  flex: 0 0 44px;
+  padding: 0;
+}
+.frame.frame .optRows button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
 }
 .siteReach {
   padding: 8px 10px;

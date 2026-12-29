@@ -30,6 +30,16 @@ export const sitePeople = [
 ];
 // The Billing and Commercial Manager joins with the Client billing step.
 export const billingPeople = [["Harish N", "BILLMGR", "AB"]];
+// The people of Quality, the technicians of the two site laboratories, and the
+// client's consultant for NH-44, who has the partner portal only.
+export const qualityPeople = [
+  ["Sunitha K", "QCE", "A"],
+  ["Rajesh V", "QCE", "B"],
+  ["Murali D", "QCMGR", "AB"],
+  ["Prakash T", "LABTECH", "A"],
+  ["Yusuf M", "LABTECH", "B"],
+  ["Sanjay M", "CONSULTANT", "B"],
+];
 export function seedUsers(db, config) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
@@ -42,6 +52,7 @@ export function seedUsers(db, config) {
     ...drawingPeople,
     ...sitePeople,
     ...billingPeople,
+    ...qualityPeople,
   ].forEach(([name, role, scope], i) =>
     provision(db, {
       company: "CLS",

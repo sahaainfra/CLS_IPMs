@@ -1,0 +1,19 @@
+// Method, path, right, answer and the status of a new record. Every part keeps
+// its own list at the end of its file. The register of the NCRs and their older
+// routes stay with Subcontracts until ERP-107.
+import { routes as inspections } from "./inspections.js";
+import { routes as itps } from "./itps.js";
+import { routes as ncrs } from "./ncrWork.js";
+import { routes as settings } from "./options.js";
+import { routes as cards } from "./pourCards.js";
+import { routes as requests } from "./requests.js";
+import { routes as tests } from "./tests.js";
+export const qaRoutes = [
+  ...settings,
+  ...itps,
+  ...requests,
+  ...inspections,
+  ...cards,
+  ...ncrs,
+  ...tests,
+];

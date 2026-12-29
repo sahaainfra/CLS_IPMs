@@ -386,7 +386,7 @@ test("The Project Manager reduces the disputed note once, for one bill", async (
     key = crypto.randomUUID(),
     reason = "Shared fault: slump 60 mm on the ticket";
   assert.equal(before.amount, 1860000);
-  assert.equal(before.source.reference, "NCR-LVR-014");
+  assert.equal(before.source.reference, "NCR-0019");
   assert.equal(before.pour.slump, 60);
   // A dispute alone takes nothing from a bill.
   const entry = () => one("SELECT count(*) n FROM ctr_bill_adjustments WHERE source_id=?", before.id).n;
@@ -475,7 +475,7 @@ test("The Project Manager reduces the disputed note once, for one bill", async (
   assert.equal((await pm(path)).bill.reference, bill.reference);
   assert.equal(entry(), 1);
   assert.equal(
-    one("SELECT backcharge_status FROM qa_ncrs WHERE reference='NCR-LVR-014'")
+    one("SELECT backcharge_status FROM qa_ncrs WHERE reference='NCR-0019'")
       .backcharge_status,
     "PENDING",
   );
@@ -504,7 +504,7 @@ test("The Project Manager reduces the disputed note once, for one bill", async (
     1,
   );
   assert.equal(
-    one("SELECT backcharge_status FROM qa_ncrs WHERE reference='NCR-LVR-014'")
+    one("SELECT backcharge_status FROM qa_ncrs WHERE reference='NCR-0019'")
       .backcharge_status,
     "POSTED",
   );

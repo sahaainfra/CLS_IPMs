@@ -146,6 +146,11 @@ export const chains = {
   SITE_DAILY_LABOUR: [{"code": "CM", "role": "CM", "label": "Construction Manager check"}],
   SITE_DAILY_MEASURES: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "makerRole", "except": "SE"}, "reason": "maker is the Site Engineer"}, {"code": "CM", "role": "CM", "label": "Construction Manager check", "when": {"field": "makerRole", "equals": "SE"}, "reason": "the Site Engineer checks it"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "pmApproval", "equals": true}, "reason": "The option is switched off"}],
   SITE_HINDRANCE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}],
+  // Quality, provisional until ERP-112. The rows of wf_definitions decide.
+  QA_ITP: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
+  QA_INSPECTION_REQUEST: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer"}],
+  QA_POUR_CARD: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer check"}, {"code": "PM", "role": "PM", "label": "Pouring permission of the Project Manager"}],
+  QA_NCR_CLOSURE: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "pmClosure", "equals": true}, "reason": "Not Major or Critical, or the option is switched off"}],
   // Client billing, provisional until Step 24. The rows of wf_definitions decide.
   BILL_CERTIFICATION: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}],
   BILL_MB: [{"code":"SE","role":"SE","label":"Site Engineer"},{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"}],

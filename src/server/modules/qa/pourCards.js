@@ -1,0 +1,413 @@
+// Pour cards: no concrete before the OK. The points that a pour waits for come
+// from the ITP; why a card is held is worked out at every read and at every step,
+// so that a card can never say more than its requests do.
+import {
+  cardCheck,
+  cardCreate,
+  cardRelease,
+  cardStates,
+  cardType,
+  cardView,
+  cubeSets,
+  pointKinds,
+  pourChecks,
+  pourFlag,
+  requestType,
+} from "../../../shared/qa.js";
+import { check } from "../eng/validators.js";
+import { attachDrawingRefs, shownRefs } from "../engg/drawingRefs.js";
+import { listOf, textOf } from "../engg/service.js";
+import { pageOf } from "../inv/requisitions.js";
+import {
+  activityOf,
+  nameOf,
+  offlineFacts,
+  sameVersion,
+  wbsOf,
+  wholeOf,
+} from "../site/service.js";
+import { atomic, instant } from "../updates/store.js";
+import { randomUUID } from "node:crypto";
+import { tell } from "./events.js";
+import { pointsAt } from "./itps.js";
+import { optionOf } from "./options.js";
+import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
+import {
+  budgetLineOf,
+  momentOf,
+  nextNumber,
+  onlineOnly,
+  qaRecord,
+  qaScope,
+} from "./service.js";
+export const cards = "qa_pour_cards";
+const cardPoints = "qa_pour_card_points";
+export const pointsOf = (g, id) =>
+  g.s.all(
+    `SELECT p.*,r.reference request_no,r.state request_state,r.requested_for FROM qa_pour_card_points c JOIN qa_planned_points p ON p.id=c.point_id
+      LEFT JOIN qa_inspection_requests r ON r.id=p.request_id
+     WHERE c.company_id=? AND c.pour_card_id=? AND c.deleted_at IS NULL ORDER BY p.sequence`,
+    g.s.c,
+    id,
+  );
+// What still stands before the pour: one entry for each point that is not cleared.
+export const holdsOf = (g, card) =>
+  pointsOf(g, card.id)
+    .filter((p) => !["DONE", "WAIVED"].includes(p.state))
+    .map((p) => ({
+      pointId: p.id,
+      kind: p.kind,
+      what: pointKinds[p.kind],
+      title: p.title,
+      request: p.request_no,
+      requestId: p.request_id,
+      state: p.request_state ?? "PLANNED",
+      why: !p.request_no
+        ? "Not inspected yet"
+        : p.request_state === "REJECTED"
+          ? "Rejected"
+          : p.request_state === "WITNESS"
+            ? "Waiting for the client's witness"
+            : "Waiting for inspection",
+      waitingWith: p.request_no ? waitingWith(g, requestType, p.request_id) : [],
+    }));
+// "Shuttering RFI-0144, Sunitha K". One line, for a refusal and for the plant.
+export const holdWords = (holds, word = (x) => x) =>
+  holds
+    .map((h) =>
+      [word(h.what) + (h.request ? " " + h.request : ""), h.waitingWith.join(", ")]
+        .filter(Boolean)
+        .join(", "),
+    )
+    .join("; ");
+function clear(g, card) {
+  const holds = holdsOf(g, card);
+  check(!holds.length, 409, `Pour card ${card.reference} is held: ${holdWords(holds)}`);
+}
+export const isExempt = (g, grade) =>
+  optionOf(g.s, g.projectId, "qa.opt.pour_card_exempt").some(
+    (x) => x.replace(/\s/g, "").toLowerCase() === String(grade).replace(/\s/g, "").toLowerCase(),
+  );
+function requisitionOf(g, id) {
+  if (!id) return null;
+  const row = g.s.find("rmc_pours", String(id));
+  check(row?.project_id === g.projectId, 422, "Choose a concrete request of this project");
+  check(
+    !g.s.one(
+      "SELECT 1 FROM qa_pour_cards WHERE company_id=? AND rmc_requisition_id=? AND deleted_at IS NULL",
+      g.s.c,
+      row.id,
+    ),
+    409,
+    "This concrete request has a pour card already",
+  );
+  return row;
+}
+export function raiseCard(deps, { actor, body: b }, key) {
+  const g = qaScope(deps, actor, b?.projectId, cardCreate, pourFlag),
+    activity = activityOf(g, b.activityId),
+    wbs = wbsOf(g, b.wbsCode ?? activity?.wbs_code),
+    location = textOf(b.location, "Name the place", { needed: true }),
+    grade = textOf(b.grade, "Choose the grade of the concrete", { needed: true, most: 40 }),
+    volume = wholeOf(b.volumeMilli, "Check the volume", { needed: true });
+  check(wbs, 422, "Check the WBS code");
+  check(volume > 0, 422, "Check the volume");
+  check(!isExempt(g, grade), 422, grade + " needs no pour card");
+  return atomic(deps.db, () => {
+    const requisition = requisitionOf(g, b.requisitionId),
+      waits = pointsAt(g, { location, activityId: activity?.id }).filter(
+        (p) => p.clears_pour,
+      );
+    // Without a planned hold point nothing would hold the pour.
+    check(
+      waits.length,
+      422,
+      "The approved ITP has no hold point at this place. Plan the points first",
+    );
+    const id = randomUUID(),
+      reference = nextNumber(g, "PC", key),
+      refs = attachDrawingRefs({
+        deps,
+        actor,
+        projectId: g.projectId,
+        work: { wbsCode: wbs, activityId: activity?.id, locationId: location },
+        refs: b.drawingRefs,
+        removed: b.removedDrawings,
+        source: { module: "qa", docType: cardType, docId: id, docNo: reference, fresh: true },
+      });
+    g.s.save(
+      cards,
+      {
+        project_id: g.projectId,
+        reference,
+        title: textOf(b.title, "Write the title", { needed: true }),
+        element: textOf(b.element, "Check the element"),
+        grade,
+        volume_milli: volume,
+        wbs_code: wbs,
+        budget_line_id: budgetLineOf(g, wbs),
+        activity_id: activity?.id ?? null,
+        location,
+        drawing_refs_json: JSON.stringify(refs),
+        rmc_requisition_id: requisition?.id ?? null,
+        planned_at: momentOf(b.plannedAt, "Check the time of the pour"),
+        cube_sets_planned: cubeSets(
+          volume,
+          optionOf(g.s, g.projectId, "qa.opt.cube_sampling"),
+        ),
+        state: "DRAFT",
+        ...offlineFacts(g, b.offline),
+      },
+      null,
+      id,
+    );
+    for (const p of waits)
+      g.s.save(cardPoints, {
+        project_id: g.projectId,
+        pour_card_id: id,
+        point_id: p.id,
+      });
+    return cardPage(g, g.s.find(cards, id));
+  });
+}
+// Lighting is asked for only when the pour is planned between 6 PM and 6 AM.
+export const checksFor = (card) => {
+  const hour = Number(
+    new Date(card.planned_at).toLocaleString("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }),
+  );
+  return Object.keys(pourChecks).filter(
+    (x) => x !== "LIGHTING" || hour >= 18 || hour < 6,
+  );
+};
+// The steps of the ITP that the card itself answers: its permission and the pour.
+function settle(g, row, kind) {
+  const at = instant(g.deps);
+  for (const p of pointsAt(g, { location: row.location, activityId: row.activity_id }))
+    if (p.kind === kind && p.state === "PLANNED")
+      g.s.save("qa_planned_points", { state: "DONE", done_at: at }, p);
+}
+const mine = (deps, r, right) => qaRecord(deps, r.actor, cards, r.params?.id, right, pourFlag);
+const page = (g, id) => cardPage(g, g.s.find(cards, id));
+export function sendCard(deps, r, key) {
+  const { row, ...g } = mine(deps, r, cardCreate);
+  onlineOnly(r.body);
+  check(row.state === "DRAFT", 409, "Only a draft can be sent");
+  check(row.created_by === r.actor.userId, 403, "Only the maker can do this");
+  clear(g, row);
+  return atomic(deps.db, () => {
+    g.s.save(cards, { state: "SUBMITTED", sent_back: null }, row);
+    sendForApproval(g, { type: cardType, id: row.id, number: row.reference }, key);
+    return page(g, row.id);
+  });
+}
+// The Quality Engineer ticks the checks at the element and sends the card on.
+export function checkCard(deps, r, key) {
+  const { row, ...g } = mine(deps, r, cardCheck),
+    b = r.body;
+  onlineOnly(b);
+  sameVersion(row, b, () => page(g, row.id));
+  check(row.state === "SUBMITTED", 409, "This pour card is not being checked");
+  const ticks = listOf(b.checks, "Tick the checks", 20);
+  check(ticks.every((x) => Object.hasOwn(pourChecks, x)), 422, "Tick the checks");
+  return atomic(deps.db, () => {
+    g.s.save(
+      cards,
+      {
+        checks_json: JSON.stringify([...new Set(ticks)]),
+        checked_by: r.actor.userId,
+        checked_at: instant(deps),
+      },
+      row,
+    );
+    act(g, cardType, row.id, { action: "approve", comment: b.comment }, key);
+    return page(g, row.id);
+  });
+}
+// The pouring permission of the Project Manager. At this moment every request is
+// read again.
+export function releaseCard(deps, r, key) {
+  const { row, ...g } = mine(deps, r, cardRelease);
+  onlineOnly(r.body);
+  sameVersion(row, r.body, () => page(g, row.id));
+  check(row.state === "SUBMITTED", 409, "This pour card is not being checked");
+  check(row.checked_by, 409, "The Quality Engineer has not checked this card yet");
+  clear(g, row);
+  return atomic(deps.db, () => {
+    act(g, cardType, row.id, { action: "approve", comment: r.body?.comment }, key);
+    return page(g, row.id);
+  });
+}
+export function returnCard(deps, r, key) {
+  const { row, ...g } = mine(deps, r, cardView);
+  onlineOnly(r.body);
+  act(g, cardType, row.id, { action: "return", comment: r.body?.comment }, key);
+  return page(g, row.id);
+}
+export function startPour(deps, r) {
+  const { row, ...g } = mine(deps, r, cardCreate);
+  check(row.state === "RELEASED", 409, "The pour is not permitted yet");
+  clear(g, row);
+  const at = momentOf(r.body?.at, "Check the time of the pour");
+  check(at >= row.released_at && at <= instant(deps), 422, "Check the time of the pour");
+  return atomic(deps.db, () => {
+    g.s.save(cards, { state: "POURING", poured_from: at }, row);
+    return page(g, row.id);
+  });
+}
+export function finishPour(deps, r) {
+  const { row, ...g } = mine(deps, r, cardCreate),
+    b = r.body;
+  check(row.state === "POURING", 409, "This pour is not going on");
+  const at = momentOf(b?.at, "Check the time of the pour"),
+    volume = wholeOf(b.volumeMilli, "Check the volume", { needed: true });
+  check(volume > 0, 422, "Check the volume");
+  check(at >= row.poured_from && at <= instant(deps), 422, "Check the time of the pour");
+  return atomic(deps.db, () => {
+    g.s.save(cards, { state: "POURED", poured_to: at, actual_milli: volume }, row);
+    settle(g, row, "POUR");
+    const now = g.s.find(cards, row.id);
+    tell(g, "pourcard.poured", now, { volumeMilli: volume, cubeSets: setsTaken(g, row.id) });
+    return page(g, row.id);
+  });
+}
+const setsTaken = (g, id) =>
+  g.s.one(
+    "SELECT count(*) n FROM qa_cube_samples WHERE company_id=? AND pour_card_id=? AND deleted_at IS NULL",
+    g.s.c,
+    id,
+  ).n;
+// What the plant asks before it releases concrete to batching: null when it may,
+// or the words that stop it. ERP-105 calls it from the production schedule.
+export function pourStop(g, requisition) {
+  if (isExempt(g, requisition.grade)) return null;
+  const card = g.s.one(
+    "SELECT * FROM qa_pour_cards WHERE company_id=? AND rmc_requisition_id=? AND deleted_at IS NULL",
+    g.s.c,
+    requisition.id,
+  );
+  if (!card) return "Make the pour card first";
+  const holds = holdsOf(g, card);
+  // A request that was opened again after the permission locks the pour again.
+  if (holds.length) return `Pour card ${card.reference} is held: ${holdWords(holds)}`;
+  return ["RELEASED", "POURING", "POURED"].includes(card.state)
+    ? null
+    : `Pour card ${card.reference} has no pouring permission yet`;
+}
+export function cardPage(g, row) {
+  const holds = holdsOf(g, row),
+    before = ["DRAFT", "SUBMITTED"].includes(row.state);
+  return {
+    id: row.id,
+    version: row.version,
+    projectId: row.project_id,
+    reference: row.reference,
+    title: row.title,
+    element: row.element,
+    grade: row.grade,
+    volumeMilli: row.volume_milli,
+    actualMilli: row.actual_milli,
+    wbsCode: row.wbs_code,
+    location: row.location,
+    requisitionId: row.rmc_requisition_id,
+    plannedAt: row.planned_at,
+    state: row.state,
+    stateWord: before && holds.length ? "Held" : cardStates[row.state],
+    holds,
+    holdWords: holdWords(holds),
+    points: pointsOf(g, row.id).map((p) => ({
+      id: p.id,
+      kind: p.kind,
+      title: p.title,
+      state: p.state,
+      request: p.request_no,
+      requestId: p.request_id,
+    })),
+    checksNeeded: checksFor(row),
+    checks: JSON.parse(row.checks_json),
+    cubeSetsPlanned: row.cube_sets_planned,
+    cubeSetsTaken: setsTaken(g, row.id),
+    waitingWith: waitingWith(g, cardType, row.id),
+    sentBack: row.sent_back,
+    checkedBy: nameOf(g.s, row.checked_by),
+    checkedAt: row.checked_at,
+    releasedBy: nameOf(g.s, row.released_by),
+    releasedAt: row.released_at,
+    pouredFrom: row.poured_from,
+    pouredTo: row.poured_to,
+    drawings: shownRefs({
+      deps: g.deps,
+      actor: g.actor,
+      projectId: g.projectId,
+      refs: JSON.parse(row.drawing_refs_json),
+    }),
+  };
+}
+export function getCard(deps, r) {
+  const { row, ...g } = mine(deps, r, cardView);
+  return cardPage(g, row);
+}
+export function listCards(deps, { actor, query: q }) {
+  const g = qaScope(deps, actor, q?.projectId, cardView, pourFlag),
+    { size, skip } = pageOf(q),
+    rows = g.s.all(
+      "SELECT *,count(*) OVER() total FROM qa_pour_cards WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY planned_at DESC,id LIMIT ? OFFSET ?",
+      g.s.c,
+      g.projectId,
+      size,
+      skip,
+    );
+  return { rows: rows.map((r) => cardPage(g, r)), total: rows[0]?.total ?? 0, size };
+}
+export const cardResolver = (deps) =>
+  qaPaper(deps, {
+    type: cardType,
+    table: cards,
+    scope: (d, actor, projectId) => qaScope(d, actor, projectId, cardView, pourFlag),
+    right: cardView,
+    flag: pourFlag,
+    waiting: "SUBMITTED",
+    link: (x) => "/qa/pour-cards?id=" + x.doc_id + "&project=" + x.project_id,
+    before(g, row, { step, action }) {
+      if (action !== "approve") return;
+      if (step === "QCE")
+        check(
+          checksFor(row).every((x) => JSON.parse(row.checks_json).includes(x)) &&
+            row.checked_by === g.actor.userId,
+          422,
+          "Tick every check before the pour",
+        );
+      clear(g, row);
+    },
+    approved(g, row) {
+      g.s.save(
+        cards,
+        { state: "RELEASED", released_by: g.actor.userId, released_at: instant(g.deps) },
+        row,
+      );
+      settle(g, row, "PRE_POUR");
+      tell(g, "pourcard.released", row, { requisitionId: row.rmc_requisition_id });
+    },
+    // The checks are ticked again when the card comes back.
+    returned: (g, row, words) =>
+      g.s.save(
+        cards,
+        { state: "DRAFT", sent_back: words, checks_json: "[]", checked_by: null, checked_at: null },
+        row,
+      ),
+    send: sendCard,
+  });
+export const routes = [
+  ["get", "/qa/pour-cards", cardView, listCards],
+  ["post", "/qa/pour-cards", cardCreate, raiseCard, 201],
+  ["get", "/qa/pour-cards/:id", cardView, getCard],
+  ["post", "/qa/pour-cards/:id/submit", cardCreate, sendCard],
+  ["post", "/qa/pour-cards/:id/check", cardCheck, checkCard],
+  ["post", "/qa/pour-cards/:id/release", cardRelease, releaseCard],
+  ["post", "/qa/pour-cards/:id/return", cardView, returnCard],
+  ["post", "/qa/pour-cards/:id/start", cardCreate, startPour],
+  ["post", "/qa/pour-cards/:id/finish", cardCreate, finishPour],
+];

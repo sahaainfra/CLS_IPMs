@@ -95,7 +95,7 @@ export function createTender(deps, a, b, key) {
     if (fields.nit_no)
       check(
         !s.one(
-          "SELECT 1 FROM tdr_tenders WHERE company_id=? AND nit_no=? AND stage<>'CANCELLED' AND deleted_at IS NULL",
+          "SELECT 1 FROM tdr_tenders WHERE company_id=? AND nit_no=? AND stage<>'CANCELLED' AND state NOT IN ('REJECTED','WITHDRAWN') AND deleted_at IS NULL",
           s.c,
           fields.nit_no,
         ),

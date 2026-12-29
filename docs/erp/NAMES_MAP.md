@@ -40,6 +40,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.engg.p1101 to p1105 | engg, drawings: register, site view, transmittals, technical queries, reports |
 | ff.engg.p1801 to p1809 | engg, drawings: one flag for each prompt ERP-081 to ERP-089 |
 | ff.site.p1901 to p1911 | site, site work: one flag for each prompt ERP-090 to ERP-100 |
+| ff.qa.p2001 to p2014 | qa, quality: one flag for each prompt ERP-101 to ERP-114 |
 | ff.bill.p2210 to p2235 | bill, client billing: one flag for each prompt ERP-130 to ERP-155 |
 | ff.bim.p3101 | bim, BIM models: list, record, versions, requirements, settings |
 | ff.mdm.p0603 | mdm |
@@ -308,6 +309,30 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | site.hindrance.approve | CM | Reserved |
 | site.report.view | SE, CM, PM, PD, DIR, PLAN, QS | Reserved |
 | site.settings.edit | PM, PD | Current |
+| qa.home.view | QCE, QCMGR, SE, CM, PM, PD, DIR, QS | Reserved |
+| qa.portal.view | QCE, QCMGR, LABTECH, PM | Reserved |
+| qa.itp.view | QCE, QCMGR, SUPERVISOR, SE, CM, PM, PD | Current |
+| qa.itp.create | QCE, QCMGR | Current |
+| qa.inspection_request.view | SUPERVISOR, SE, QCE, QCMGR, CM, PM, PD, DIR, QS | Current |
+| qa.inspection_request.create | SUPERVISOR, SE | Current |
+| qa.inspection_request.approve | QCE | Current |
+| qa.rfi.raise_from_desk | SUPERVISOR, SE | Current |
+| qa.pour_card.view | SUPERVISOR, SE, QCE, QCMGR, CM, PM, PD, PLANTMGR, BPIC | Current |
+| qa.pour_card.create | SUPERVISOR, SE | Current |
+| qa.pour_card.check | QCE | Current |
+| qa.pour_card.release | PM | Current |
+| qa.test.view | QCE, QCMGR, LABTECH, SE, CM, PM, PD | Current |
+| qa.cube.create | SUPERVISOR, SE, QCE, LABTECH | Current |
+| qa.test.enter | LABTECH, QCE, QCMGR | Current |
+| qa.test.create | QCE, QCMGR | Current |
+| qa.ncr.view | QCE, QCMGR, SE, CM, PM, PD, DIR, QS | Current |
+| qa.ncr.create | QCE, QCMGR, SE, LABTECH | Current |
+| qa.ncr.decide | QCMGR | Current |
+| qa.ncr.cost.view | QCMGR, PM, PD, DIR, QS | Current |
+| qa.cost.view | QCMGR, PM, PD, DIR | Reserved |
+| qa.report.view | QCE, QCMGR, CM, PM, PD, DIR | Reserved |
+| qa.settings.edit | PM, PD | Current |
+| qa.consultant.witness | CONSULTANT | Current |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
 | ui.agentic.team | PM, PD, DIR, HRMGR | Current |
@@ -413,6 +438,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /engg/file?id=<revision> (not in the menu) | engg | ERP-084 | engg.drawing.view | ff.engg.p1804 |
 | /engg/design-submittals | engg | ERP-086; in the menu only where a project has the option `engg.opt.design_submittals` | engg.dsp.view | ff.engg.p1806 |
 | /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
+| /qa/settings | qa | ERP-101 | qa.settings.edit | ff.qa.p2001 |
 | /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
@@ -696,6 +722,8 @@ Stores: use `src/server/modules/inv/`. `post` in `posting.js` is the only writer
 
 Drawings: use `src/server/modules/engg/`. A revision is in use only when `inUse` in `service.js` says so. Any module whose records name drawings uses `drawingRefs.js` and nothing else of the module: `attachDrawingRefs` inside its own save when the record has a WBS code, an activity or a place, `checkDrawingRefs` when it has none, `registerDrawingUseSource` once, `shownRefs` for the page, `drawingRefsBlock` for the paper, and `DrawingRefPicker` and `DrawingRefChips` on the screen (`docs/erp/prompt-log/ERP-084.md` shows how). `optionOf` in `options.js` gives an option in force for a project. Every service file exports `routes`, and `routes.js` collects them. The pages that are built stand in `src/shared/enggPages.js`; the server leaves the others out of the menu. On screen a question to the designer is a Technical query (TQ), and RFI means Request for Inspection. The route `/engg/rfis`, the table `engg_rfis` and the rights `engg.rfi.*` keep their names. An element of the structure is a row of `engg_elements`: it names the revision it was read from, and `elementRows` in `elements.js` says which revision to work from. The file of a revision opens at `/api/v1/engg/revisions/:id/file`; a resolver of files that answers `band` gets that text on every page of the file (`platform/files/band.js`).
 Site work: use `src/server/modules/site/`. `siteScope`, `siteRecord` and the checks of the named work are in `service.js`, `optionOf` in `options.js`, the approval papers in `papers.js`. The pages that are built stand in `src/shared/sitePages.js`; the server leaves the others out of the menu. The rows of the daily measurement stay in `site_daily_measures`, with their sheet in `site_daily_measure_sheets`. An entry from the phone carries `offline.madeAt`; a changed record answers 409 with `details.conflict`. `src/shared/siteKeys.js` names a work, day, activity and selection.
+
+Quality: use `src/server/modules/qa/`. RFI means Request for Inspection; a question to the designer is a Technical query (TQ). `qaScope`, `qaRecord`, the numbers and `onlineOnly` are in `service.js`, `optionOf` in `options.js`, ITPs, planned points and the three purposes in `itps.js`, requests in `requests.js`, the hold of a pour in `pourCards.js` (`holdsOf`, `pourStop`), NCRs in `ncrWork.js`, the quality budget in `budget.js`. The built pages stand in `src/shared/qaPages.js`. The options of Site work and Quality share `core/optionBook.js`, `src/shared/optionKinds.js` and `platform/workdesk/OptionsPage.jsx`; a new module uses these and `core/moduleScope.js`, `core/mountRoutes.js`. The interface for ERP-102 to ERP-114 is in `prompt-log/ERP-101.md`.
 
 Shuttering: use `src/server/modules/shut/`. `take` and `put` in `stock.js` are the only writers of the pieces. Each layer keeps the day since when the pieces stand there (`since_on`). `heldDays` gives the days that rented pieces were with us, `usesOf` the uses of our own pieces, `setsOf` in `sets.js` the full formwork sets of a project. A component (`shut_components`) names the place, the WBS code, the drawing revision and the model element. Own and rented pieces never come into one total.
 

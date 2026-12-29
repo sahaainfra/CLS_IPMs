@@ -103,6 +103,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.bd.p0852"},
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},{flag:"ff.shut.p0519"},
       {flag:"ff.bim.p3101"},
+      ...Array.from({ length: 14 }, (_, i) => ({ flag: "ff.qa.p" + (2001 + i) })),
       {flag:"ff.plan.p1301"},{flag:"ff.plan.p1302"},{flag:"ff.plan.p1303"},{flag:"ff.plan.p1304"},{flag:"ff.plan.p1305"},{flag:"ff.bud.p1201"},{flag:"ff.bud.p1202"},{flag:"ff.bud.p1203"},{flag:"ff.bud.p1204"},{flag:"ff.proj.p1004"},{flag:"ff.proj.boq"},{flag:"ff.proj.coordination"},{flag:"ff.ctr.p2101"},{flag:"ff.ctr.p2102"},{flag:"ff.proj.field"},{flag:"ff.proj.p1001"},
       {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},{flag:"ff.plant.p1709"},{flag:"ff.plant.p1710"},
       {flag:"ff.mdm.p0603"}, {flag:"ff.mdm.p0606"},
@@ -222,6 +223,7 @@ test("seed refusal, audit and repeatability", (t) => {
     320 + // Contract setup, extensions register, site layers, approved partners and mapped lines
     84 + // Project contacts, meetings, actions, risk reviews, workflow and BOQ locations
     108 + // Project setup, assignments, BOQ lines and approval history
+    888 + // ERP-101: six people of Quality, a laboratory, three ITPs with 23 points, seventeen inspection requests with their photos and answers, four pour cards, eleven cube sets, three NCRs, their approvals, news and numbers
     1141 + // ERP-356: nine tenders with their leads, parts, papers and approvals, 184 BOQ items, eight files, two credentials and one client
     486 + // The tender people, the client authority, nine editions with 356 items, their approvals, a cost index, five profile versions and the Tendering cost code
     28 + // Nine more lines of the overhead and profit profiles, their fifteen tax options, three figures of the books and the figures of last year

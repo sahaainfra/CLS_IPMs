@@ -45,6 +45,13 @@
 .frame.frame .content .bimItem + .bimItem {
   border-top: 1px solid var(--edge);
 }
+.bimOther small {
+  display: block;
+}
+/* The bar above is drawn smaller than its target of 44 px. */
+.frame.frame .content .bimOther:not(.bimOther + .bimOther) {
+  margin-top: 4px;
+}
 .frame.frame .content .bimItem > span:first-child {
   flex: 1;
   max-width: none;
@@ -147,7 +154,6 @@
   text-align: end;
 }
 .bimRow small,
-.bimOther small,
 .bimEvent small,
 .bimEvent > span {
   display: block;
@@ -193,12 +199,11 @@
   background: var(--surface);
   text-decoration: none;
 }
-.bimOther,
 .bimEvent {
   margin-inline: 13px;
   padding-block: 8px;
 }
-:is(.bimOther, .bimEvent) + :is(.bimOther, .bimEvent) {
+.bimEvent + .bimEvent {
   border-top: 1px solid var(--edge);
 }
 .bimPage .protocol {

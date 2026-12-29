@@ -99,32 +99,19 @@ function crane(deps, base) {
   }
   return id;
 }
-// The NCR of the honeycombing that SDN-0003 takes back.
-function honeycomb(deps, base, order) {
-  const old = base.one(
-    "SELECT * FROM qa_ncrs WHERE company_id=? AND reference='NCR-LVR-014'",
+// The NCR of the honeycombing that SDN-0003 takes back. Quality raised it; its
+// cost waits here for the debit note.
+function honeycomb(deps, base) {
+  const ncr = base.one(
+    "SELECT * FROM qa_ncrs WHERE company_id=? AND reference='NCR-0019'",
     base.c,
   );
-  if (old) return old.id;
-  const s = store(
+  if (!ncr.backcharge_status)
+    store(
       { ...deps, clock: () => Date.parse(at(16)) },
       base.person("CLS:deepa.s"),
-    );
-  // The NCR names the subcontractor and the beam. Linked to the item of the
-  // work order it would also hold the bill of that item.
-  return s.save("qa_ncrs", {
-    project_id: order.project_id,
-    reference: "NCR-LVR-014",
-    status: "OPEN",
-    severity: "MAJOR",
-    defect: "Honeycombing at beam B14",
-    location: "Slab 12",
-    responsible_type: "SUBCONTRACTOR",
-    responsible_id: base.find("ctr_subcontractors", order.subcontractor_id)
-      .partner_id,
-    rectification_paise: 1860000,
-    backcharge_status: "PENDING",
-  });
+    ).save("qa_ncrs", { backcharge_status: "PENDING" }, ncr);
+  return ncr.id;
 }
 // The three notes of the scenario take their working, their answer and their
 // approvals, in place. A note that was sent through the pages stays as it is.
@@ -176,7 +163,7 @@ export function seedNotes(deps) {
       words: "Honeycombing at beam B14 of slab 12, repaired by our gang",
       costCode: "LAB-SKL",
       dispute: "Concrete came stiff from your plant",
-      working: (order) => ({ ncrId: honeycomb(deps, base, order) }),
+      working: () => ({ ncrId: honeycomb(deps, base) }),
     },
   ]) {
     const old = base.one(

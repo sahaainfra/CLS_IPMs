@@ -14,6 +14,7 @@ import {withBd} from "./modules/bd/index.js";
 import {withBill} from "./modules/bill/index.js";
 import {withShut} from "./modules/shut/index.js";
 import {withBim} from "./modules/bim/index.js";
+import {withQa} from "./modules/qa/index.js";
 import {withBudget} from "./modules/bud/service.js";
 import {withProjects} from "./modules/proj/provision.js";
 import {withEst} from "./modules/est/index.js";
@@ -44,6 +45,7 @@ export function createApp(input) {
     withBill,
     withShut,
     withBim,
+    withQa,
     withInv,
     withProc,
     withFinance,

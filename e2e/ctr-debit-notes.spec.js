@@ -88,7 +88,7 @@ everySize(
     await expect(root).toContainText("Ramesh P");
     await review("disputed", false);
     await tab("Evidence");
-    await expect(root).toContainText("NCR-LVR-014");
+    await expect(root).toContainText("NCR-0019");
     await expect(root).toContainText("60 mm");
     await expect(root.locator(".notePhotos img")).toHaveCount(1);
     await review("evidence");

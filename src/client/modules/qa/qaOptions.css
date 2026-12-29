@@ -1,0 +1,33 @@
+/* What the options page of Quality adds: the hold of received material and the
+   rules that are always on. Sizes come from layout.css. */
+.qaAfter {
+  display: grid;
+  align-items: start;
+  gap: var(--card-gap);
+  margin-top: calc(var(--card-gap) / 2);
+  grid-template-columns: minmax(0, 1fr);
+}
+.qaAlways {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 0;
+}
+.qaAlways > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 6px;
+}
+.qaAlways > li + li {
+  border-top: 1px solid var(--edge);
+}
+.qaAlways svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--brand-desk-action);
+}
+@media (min-width: 700px) {
+  .qaAfter {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}

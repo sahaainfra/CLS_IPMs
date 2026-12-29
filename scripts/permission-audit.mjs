@@ -57,7 +57,7 @@ for (const key of Object.values(reportPermissions))
 assert.deepEqual(baseline["core.report.downloads"], ["SYSADM"]);
 assert.equal(
   db.prepare("SELECT count(*) n FROM core_signoff_chains").get().n,
-  24,
+  25,
 );
 const roles = new Set(
   db
@@ -130,6 +130,7 @@ import {ctrRoutes} from "../src/server/modules/ctr/routes.js";
 import {enggRoutes} from "../src/server/modules/engg/routes.js";
 import {siteRoutes} from "../src/server/modules/site/routes.js";
 import {bimRoutes} from "../src/server/modules/bim/routes.js";
+import {qaRoutes} from "../src/server/modules/qa/routes.js";
 import {bdRoutes} from "../src/server/modules/bd/routes.js";
 import {billRoutes as clientBillRoutes} from "../src/server/modules/bill/routes.js";
 import {shutRoutes} from "../src/server/modules/shut/routes.js";
@@ -141,6 +142,7 @@ const moduleRoutes=[
   ctrRoutes,
   enggRoutes,
   bimRoutes,
+  qaRoutes,
   siteRoutes,
   bdRoutes,
   clientBillRoutes,

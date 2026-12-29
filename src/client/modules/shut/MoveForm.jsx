@@ -39,7 +39,13 @@ const takes = {
 export const Choice = ({ label, value, change, options, empty = "", ...more }) => (
   <label>
     {label}
-    <select value={value} onChange={(e) => change(e.target.value)} {...more}>
+    {/* The name alone: the options inside the label are no part of it. */}
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(e) => change(e.target.value)}
+      {...more}
+    >
       {empty && <option value="">{empty}</option>}
       {options.map(([key, words]) => (
         <option key={key} value={key}>

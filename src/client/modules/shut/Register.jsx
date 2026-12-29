@@ -90,8 +90,7 @@ const Total = ({ label, value, small = null, tone = undefined }) => (
 );
 // "OWN~READY" opens one state of one side, "~~set" the items of one set.
 function Stock({ actor, route, go, scope, t, tab }) {
-  const phone = usePhone(),
-    [side, first, setId = ""] = route.q.split("~"),
+  const [side, first, setId = ""] = route.q.split("~"),
     [own, choose] = useState(Object.hasOwn(ownerships, side) ? side : ""),
     [state, take] = useState(Object.hasOwn(pieceStates, first ?? "") ? first : ""),
     [placeId, stand] = useState(""),
@@ -173,7 +172,6 @@ function Stock({ actor, route, go, scope, t, tab }) {
                     count={rows.length}
                   >
                     <List
-                      phone={phone}
                       t={t}
                       empty="Nothing here"
                       heads={[
@@ -218,7 +216,7 @@ function Stock({ actor, route, go, scope, t, tab }) {
                             </State>,
                             pieces(r.milli, r.unitLabel, t),
                             r.squareMilli ? square(r.squareMilli) : "—",
-                            fullDate(r.since),
+                            <span key="d" className="shutDay">{fullDate(r.since)}</span>,
                             r.days,
                           ],
                         };
@@ -237,8 +235,7 @@ function Stock({ actor, route, go, scope, t, tab }) {
   );
 }
 function Items({ actor, go, scope, t, tab }) {
-  const phone = usePhone(),
-    [own, choose] = useState(""),
+  const [own, choose] = useState(""),
     [q, find] = useState(""),
     [page, turn] = useState(1),
     [form, show] = useState(false),
@@ -289,7 +286,6 @@ function Items({ actor, go, scope, t, tab }) {
             />
           </div>
           <List
-            phone={phone}
             t={t}
             empty="No material here yet"
             heads={[
@@ -593,7 +589,6 @@ function Areas({ actor, go, scope, t, tab }) {
             )}
           </div>
           <List
-            phone={phone}
             t={t}
             empty="No components here yet"
             heads={[

@@ -36,6 +36,7 @@ export const protocolOf = (g, docType, id) =>
     ? workflow(g.deps).protocol(g.actor, { docType, docId: id })
     : null;
 // table     where the record is
+// stateKey  the column that holds its state
 // right     who may read it, next to what `sees` asks
 // waiting   the state of the record while the chain runs
 // link      the page of the record
@@ -44,9 +45,10 @@ export const protocolOf = (g, docType, id) =>
 // send      the module's own sending, used when the maker sends it again
 export function paperResolver(
   deps,
-  { type, table, right, flag, waiting, link, sees, enrich, approved, returned, send },
+  { type, table, stateKey = "state", right, flag, waiting, link, sees, enrich, approved, returned, send },
 ) {
-  const read = (actor, id) => store(deps, actor).find(table, id),
+  const waits = (row) => row?.[stateKey] === waiting,
+    read = (actor, id) => store(deps, actor).find(table, id),
     scopeOf = (actor, row) => ({
       deps,
       actor,
@@ -69,7 +71,7 @@ export function paperResolver(
     submitContext(actor, projectId, id) {
       const row = read(actor, id);
       check(
-        row?.project_id === projectId && row.state === waiting,
+        row?.project_id === projectId && waits(row),
         403,
         "Submit your draft",
       );
@@ -83,7 +85,7 @@ export function paperResolver(
     },
     beforeAction(actor, x, task, action, body) {
       check(
-        read(actor, x.doc_id)?.state === waiting &&
+        waits(read(actor, x.doc_id)) &&
           ["approve", "return"].includes(action),
         409,
         "Choose a submitted document",
@@ -93,8 +95,8 @@ export function paperResolver(
     onDecision(actor, x) {
       const row = read(actor, x.doc_id),
         g = scopeOf(actor, row);
-      if (x.status === "APPROVED" && row.state === waiting) approved(g, row, x);
-      else if (["RETURNED", "WITHDRAWN"].includes(x.status) && row.state === waiting)
+      if (x.status === "APPROVED" && waits(row)) approved(g, row, x);
+      else if (["RETURNED", "WITHDRAWN"].includes(x.status) && waits(row))
         returned(
           g,
           row,
@@ -109,7 +111,7 @@ export function paperResolver(
     resend(actor, x, key) {
       const row = read(actor, x.doc_id);
       // Its own sending comes back here once the paper is on its way.
-      if (row.state === waiting) return false;
+      if (waits(row)) return false;
       send(
         deps,
         { actor, params: { id: x.doc_id }, body: {} },

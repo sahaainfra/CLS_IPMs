@@ -11,7 +11,7 @@ import {
   Send,
   Upload,
 } from "lucide-react";
-import { disciplines, issueType } from "../../../shared/engg";
+import { disciplines, filePath, issueType } from "../../../shared/engg";
 import { registerPath, sitePath } from "../../../shared/enggRegister";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
@@ -31,8 +31,10 @@ import {
   useWords,
 } from "./drawingParts";
 import { AddElements, AddFile, NewRevision, Release } from "./RevisionForms";
+import { WhereUsed } from "./WhereUsed";
 import "./engg.css";
 import "./register.css";
+const usedTab = "Where used";
 // One drawing. The revision to work from stands first, then every other one
 // with its band, who holds a copy, and what the drawing is for.
 export default function Drawing(props) {
@@ -157,9 +159,9 @@ function Record({ actor, route, go, scope, hasPath }) {
         more={<>{more}</>}
       />
       <DeskTabs label={d.number}>
-        {["Drawing", "Details", approval && "Approvals"].filter(Boolean).map((k) => (
+        {["Drawing", "Details", hasPath(filePath) && usedTab, approval && "Approvals"].filter(Boolean).map((k) => (
           <button key={k} type="button" aria-pressed={tab === k} onClick={() => pick(k)}>
-            {t(k)}
+            {t(k, k === usedTab ? {} : undefined)}
           </button>
         ))}
       </DeskTabs>
@@ -258,6 +260,13 @@ function Record({ actor, route, go, scope, hasPath }) {
         </div>
       )}
       {tab === "Details" && <Details {...{ d, t, dates }} />}
+      {tab === usedTab && (
+        <section className="enggCard" data-card="used">
+          <DeskSection title={t(usedTab, {})} icon={ListChecks}>
+            <WhereUsed drawingId={d.id} language={actor.language} />
+          </DeskSection>
+        </section>
+      )}
       {tab === "Approvals" && approval && (
         <ApprovalProtocol
           key={approval.id + approval.state}

@@ -1,10 +1,10 @@
 import { tenderFlag as flag } from "../../../shared/bd.js";
-import { liveStages } from "../../../shared/tenders.js";
 import { check } from "../eng/validators.js";
 import { atomic, today } from "../updates/store.js";
 import { bdPaper, bdScope, numbered, openTender } from "./access.js";
 import { amount, choice, day, note, orNull, text } from "./fields.js";
 import { send } from "./papers.js";
+import { isLive } from "./tenderParts.js";
 // What shows that we can do the work: finished works, turnover, registrations and
 // certificates, and the tenders that use them. The pages come with ERP-360.
 export const tables = ["tdr_credentials", "tdr_tender_credentials"];
@@ -59,7 +59,7 @@ export function submitCredential(deps, a, id, key) {
 export function useCredential(deps, a, id, b) {
   const { s, tender } = openTender(deps, a, id, "bd.credential.manage"),
     row = s.find("tdr_credentials", b?.credentialId ?? "");
-  check(liveStages.includes(tender.stage), 409, "The tender is closed");
+  check(isLive(tender), 409, "The tender is closed");
   check(row?.state === "APPROVED", 422, "Choose an approved credential");
   check(
     !row.expires_on || row.expires_on >= today(deps),
