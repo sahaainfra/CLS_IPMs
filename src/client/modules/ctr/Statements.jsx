@@ -48,7 +48,11 @@ function Held({ d, t }) {
           <small>{t("Payable")}</small>
           <strong>{cash(d.closing)}</strong>
         </div>
-        {d.hold && <Word t={t} text="On hold" bad />}
+        {d.hold && (
+          <div>
+            <Word t={t} text="On hold" bad />
+          </div>
+        )}
       </div>
       {d.hold && <p className="noteWords muted">{d.hold}</p>}
       <Row label={t("Retention")}>{cash(h.retention)}</Row>
@@ -313,6 +317,7 @@ export default function Statements({ actor, go, scope, hasPath }) {
               <label>
                 {t("Subcontractor")}
                 <select
+                  name="firm"
                   value={d.subcontractor?.id ?? ""}
                   onChange={(e) =>
                     change({ subcontractorId: e.target.value, workOrderId: "" })

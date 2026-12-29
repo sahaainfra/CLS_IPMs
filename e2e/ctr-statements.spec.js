@@ -73,7 +73,7 @@ everySize(
       });
     }
     const choose = async (name) => {
-      const firm = root.getByLabel("Subcontractor", { exact: true });
+      const firm = root.locator('select[name="firm"]');
       if (!(await firm.isVisible()))
         await root.locator(".noteCard").first().getByRole("button").click();
       await firm.selectOption({ label: name });
