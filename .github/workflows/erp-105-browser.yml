@@ -1,8 +1,8 @@
-# Temporary: removed again before ERP-110 is merged.
-name: ERP-110 browsers
+# Temporary: removed again before ERP-105 is merged.
+name: ERP-105 browsers
 on:
   push:
-    branches: [erp/ERP-110, erp/ERP-ERP-110]
+    branches: [erp/ERP-105, erp/ERP-ERP-105]
 permissions:
   contents: write
 jobs:

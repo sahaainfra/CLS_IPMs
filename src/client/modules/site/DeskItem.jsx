@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   ClipboardList,
+  Boxes,
   History,
   MessageSquare,
   Plus,
@@ -23,7 +24,9 @@ import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { DrawingRefChips } from "../../platform/workdesk/DrawingRefPicker";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
+import { AskMaterial } from "./AskMaterial";
 import { AssignWork, DeskAction, plainAction } from "./DeskAction";
+import { ItemRequests, ReceiveMaterial } from "./RequestsTab";
 import {
   clock,
   Facts,
@@ -63,6 +66,21 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
   const [doing, act] = useState(""),
     [photo, look] = useState(null),
     [told, tell] = useState(""),
+    [taking, take] = useState(null),
+    // The form of the request comes with the item: it opens without signal too.
+    form = useServerData(
+      d.canAsk,
+      "site/desk/" + d.id + "/requisition",
+      "",
+      undefined,
+      String(d.version) + d.requests.length,
+      true,
+    ).data,
+    waits = d.requests.flatMap((r) =>
+      r.slips
+        .filter((x) => x.canReceive)
+        .map((slip) => ({ slip, request: { ...r, item: d } })),
+    ),
     { busy, save, error } = useEntry(actor, t),
     main = first(d),
     actions = [
@@ -71,6 +89,7 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
     ];
   const done = (answer) => {
     act("");
+    take(null);
     tell(
       answer.conflict
         ? "The server holds another version. Pick the one to keep."
@@ -100,13 +119,32 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
     <button
       key={a}
       type="button"
-      className={i || a === "comment" ? undefined : "primary"}
+      className={i || a === "comment" || waits.length ? undefined : "primary"}
       disabled={busy}
       onClick={() => press(a)}
     >
       {t(actionWords[a])}
     </button>
   ));
+  // Material that stands at the work front comes before everything else.
+  if (waits.length)
+    buttons.unshift(
+      <button
+        key="receive"
+        type="button"
+        className="primary"
+        onClick={() => take(waits[0])}
+      >
+        {t("Receive")} {waits[0].slip.reference}
+      </button>,
+    );
+  if (d.canAsk)
+    buttons.push(
+      <button key="material" type="button" onClick={() => act("material")}>
+        <Boxes size={15} aria-hidden="true" />
+        {t("Ask for material")}
+      </button>,
+    );
   if (d.pages.raiseRfi && !["CLOSED", "REJECTED"].includes(d.state))
     buttons.push(
       <button
@@ -289,6 +327,10 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
             )}
           </DeskSection>
         </section>
+        <ItemRequests
+          {...{ d, look, t }}
+          receive={(slip, r) => take({ slip, request: { ...r, item: d } })}
+        />
         <section className="siteCard">
           <DeskSection
             title={t("History")}
@@ -352,7 +394,21 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
           </p>
         </Overlay>
       )}
-      {doing === "follow" ? (
+      {taking && (
+        <ReceiveMaterial
+          {...{ actor, done, t }}
+          {...taking}
+          close={() => take(null)}
+        />
+      )}
+      {doing === "material" ? (
+        <AskMaterial
+          {...{ actor, done, t }}
+          itemId={d.id}
+          form={form ?? null}
+          close={() => act("")}
+        />
+      ) : doing === "follow" ? (
         <AssignWork
           {...{ actor, t }}
           projects={[{ code: d.projectId, name: d.projectId }]}

@@ -28,9 +28,11 @@ export const compareWith = (path, rows) => {
   compare[path] = rows;
 };
 const rowsOf = ({ site, conflict }, t) =>
-  Object.entries(compare).find(
-    ([path]) => site.path === path || site.path.startsWith(path + "/"),
-  )?.[1](site.body, conflict.current, t) ?? [];
+  // "*/requisition" is for the end of a path, and closer than its beginning.
+  (compare["*" + site.path.slice(site.path.lastIndexOf("/"))] ??
+    Object.entries(compare).find(
+      ([path]) => site.path === path || site.path.startsWith(path + "/"),
+    )?.[1])?.(site.body, conflict.current, t) ?? [];
 function Entry({ item, t }) {
   const { site, blocked, conflict, words } = item,
     [busy, lock] = useState(false),

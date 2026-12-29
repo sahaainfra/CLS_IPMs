@@ -21,6 +21,7 @@ import { DrawingFile } from "../../platform/workdesk/DrawingFile";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useSend } from "../proc/parts";
 import { PurposeStates } from "../qa/PurposeStates";
+import { AskMaterial } from "./AskMaterial";
 import { ItemWait } from "./DeskItem";
 import { amount, Facts, quantity, revisionName, SiteQueue } from "./deskParts";
 import { saveEntry } from "./offline";
@@ -79,6 +80,7 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
     [picks, pick] = useState(data.picks),
     [told, tell] = useState(""),
     [shown, open] = useState(0),
+    [asking, ask] = useState(false),
     saved = useRef(s.version),
     timer = useRef(null),
     waiting = useRef(null),
@@ -353,11 +355,27 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
                   <Request key={g.id} g={g} t={t} />
                 ))}
                 {!store.length && <Empty t={t} />}
+                {data.canAsk && store.length > 0 && (
+                  <div className="siteButtons">
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={() => {
+                        // The picks are saved first: the request reads them.
+                        flush();
+                        chain.current.then(() => ask(true));
+                      }}
+                    >
+                      <Send size={15} aria-hidden="true" />
+                      {t("Look at the request")}
+                    </button>
+                  </div>
+                )}
                 <p className="siteCard siteNote">
                   {t(
                     data.sources.requests
                       ? "Nothing is asked for from here until you confirm it."
-                      : "No request is linked to these elements yet. The page of the requests is not there yet.",
+                      : "No request is linked to these elements yet",
                   )}
                 </p>
               </>
@@ -379,6 +397,25 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
           </>
         )}
       </div>
+      {asking && (
+        <AskMaterial
+          {...{ actor, t }}
+          itemId={s.workItemId}
+          day={s.day}
+          close={() => ask(false)}
+          done={(answer) => {
+            ask(false);
+            if (answer.queued)
+              tell("Saved on this phone. It goes when there is signal.");
+            else if (answer.conflict)
+              tell("The server holds another version. Pick the one to keep.");
+            else {
+              tell("The request is sent");
+              refresh();
+            }
+          }}
+        />
+      )}
     </div>
   );
 }
