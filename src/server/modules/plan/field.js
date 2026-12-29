@@ -15,6 +15,7 @@ import { days } from "./network.js";
 import { terms, exposure } from "./milestones.js";
 import { calendarFor } from "../core/calendar.js";
 import { constraintStages } from "../engg/submittalPages.js";
+import { holdingQueries } from "../engg/queryPages.js";
 
 const reasons = [
   "Material",
@@ -106,7 +107,7 @@ on("engg.revision.released", (p, actor, deps) => {
 export function constraints(g, labels) {
   const tasks = rows(g, "activities"),
     submittals = constraintStages(g);
-  return rows(g, "constraints").map((c) => {
+  const saved = rows(g, "constraints").map((c) => {
     const a = tasks.find((t) => t.id === c.activity_id);
     const detail = JSON.parse(c.gate_detail || "null");
     let gateWord = null;
@@ -147,7 +148,25 @@ export function constraints(g, labels) {
       code: a?.code,
     };
   });
+  return [...saved, ...queryConstraints(g, labels)];
 }
+// The technical queries that hold work. They are read, not kept: such a line goes
+// when the query is closed in Drawings, and cannot be cleared or waived here.
+const queryConstraints = (g, labels) =>
+  holdingQueries(g).map((q) => ({
+    id: q.id,
+    kind: "Technical query",
+    title: [q.reference, q.question].filter(Boolean).join(" · "),
+    due: q.dueOn,
+    state: "OPEN",
+    label: labels.OPEN,
+    person: q.with ?? undefined,
+    activity: q.activity ?? q.location ?? q.wbsCode ?? undefined,
+    code: q.activityCode ?? undefined,
+    gateWord: null,
+    submittal: null,
+    query: q,
+  }));
 function look(g, labels) {
   const info = board(g);
   if (!info) return { rows: [], weeks: [], saved: [] };
@@ -169,8 +188,11 @@ function look(g, labels) {
   const weeks = Array.from({ length: 6 }, (_, i) =>
     offset(monday(info.meta.from), i * 7),
   );
+  const window = new Set(list.map((a) => a.code));
   return {
     rows: list,
+    // Queries that hold a place or a WBS code, not an activity of these weeks.
+    queries: issues.filter((c) => c.query && !window.has(c.code)),
     scheduleId: info.schedule.id,
     weeks,
     make: allowed(g, "weekly_plan.edit"),

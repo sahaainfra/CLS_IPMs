@@ -31,6 +31,19 @@ export function sendForApproval(g, { type, id, number, amount = 0 }, key) {
         key,
       );
 }
+// The maker drops the record of a paper that came back: the paper goes from the
+// list of what was sent back too.
+export function dropPaper(g, docType, id, key) {
+  const paper = instanceOf(g, docType, id);
+  if (paper?.status !== "RETURNED") return;
+  const flow = workflow(g.deps);
+  check(
+    flow.protocol(g.actor, { docType, docId: id }).canResubmit,
+    403,
+    "Only the maker can do this",
+  );
+  flow.transition(g.actor, paper.id, "withdraw", {}, key);
+}
 export const protocolOf = (g, docType, id) =>
   instanceOf(g, docType, id)
     ? workflow(g.deps).protocol(g.actor, { docType, docId: id })
@@ -43,9 +56,10 @@ export const protocolOf = (g, docType, id) =>
 // approved  what happens after the last step
 // returned  what happens when a step sends it back or the maker takes it back
 // send      the module's own sending, used when the maker sends it again
+// withdrawReturned  the maker may drop a paper that came back (dropPaper)
 export function paperResolver(
   deps,
-  { type, table, stateKey = "state", right, flag, waiting, link, sees, enrich, approved, returned, send },
+  { type, table, stateKey = "state", right, flag, waiting, link, sees, enrich, approved, returned, send, withdrawReturned = false },
 ) {
   const waits = (row) => row?.[stateKey] === waiting,
     read = (actor, id) => store(deps, actor).find(table, id),
@@ -60,6 +74,7 @@ export function paperResolver(
     lateHours: 24,
     // A paper that its maker took back is a draft again and may go once more.
     sendsWithdrawn: true,
+    withdrawReturned,
     canView(actor, id, projectId) {
       const row = read(actor, id);
       return (

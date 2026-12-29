@@ -14,8 +14,12 @@ export const enggPages = {
   "/engg/uses": true,
   "/engg/file": true,
   // ERP-085
-  "/engg/transmittals": false,
-  "/engg/rfis": false,
+  "/engg/transmittals": true,
+  "/engg/transmittal": true,
+  "/engg/copy": true,
+  "/engg/rfis": true,
+  "/engg/rfi": true,
+  "/engg/rfi-raise": true,
   // ERP-086
   "/engg/design-submittals": true,
   // ERP-087

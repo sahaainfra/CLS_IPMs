@@ -1,6 +1,8 @@
 // Technical queries (TQ): a question of the site to the designer, its answer,
 // and the revision that carries the answer. On the pages this is never an RFI:
 // that word is the Request for Inspection.
+import { recordLink, queriesPath } from "../../../shared/enggMovement.js";
+import { can } from "../../platform/authz/index.js";
 import { emit } from "../../platform/events/index.js";
 import {
   priorities,
@@ -12,14 +14,18 @@ import {
   queryIssueType,
   queryView,
 } from "../../../shared/engg.js";
+import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
-import { atomic, instant, offset } from "../updates/store.js";
-import { checkDrawingRefs } from "./drawingRefs.js";
+import { atomic, instant, offset, store } from "../updates/store.js";
+import { attachDrawingRefs, checkDrawingRefs } from "./drawingRefs.js";
 import { optionOf } from "./options.js";
-import { paperResolver, sendForApproval } from "./papers.js";
+import { dropPaper, paperResolver, sendForApproval } from "./papers.js";
 import {
   dayOf,
+  drawings,
   enggScope,
+  listOf,
+  maySee,
   nextNumber,
   partnerOf,
   recordScope,
@@ -28,6 +34,9 @@ import {
 } from "./service.js";
 import { registerDrawingUseSource } from "./uses.js";
 export const queries = "engg_rfis";
+export const photoKind = "PHOTO",
+  answerKind = "ANSWER";
+const link = (x) => recordLink(queriesPath, x.doc_id, x.project_id);
 registerDrawingUseSource(
   "engg",
   "ENGG_TQ",
@@ -43,8 +52,7 @@ registerDrawingUseSource(
   },
   {
     name: "Technical query",
-    link: ({ docId, projectId }) =>
-      "/engg/rfis?id=" + docId + "&project=" + projectId,
+    link: ({ docId, projectId }) => recordLink(queriesPath, docId, projectId),
   },
 );
 const scopeOf = (deps, r, right) => {
@@ -58,12 +66,9 @@ const scopeOf = (deps, r, right) => {
   );
   return { ...g, q };
 };
-// Raised at the site: it goes to the Design Coordinator, who sends it to the
-// designer.
-export function raiseQuery(deps, r, key) {
-  const { actor, body: b } = r,
-    g = enggScope(deps, actor, b?.projectId, queryCreate, flag),
-    designer = partnerOf(g, b.designerId, "Choose the designer", "Consultant");
+// What the person at the site wrote, checked.
+function questionOf(g, b) {
+  const designer = partnerOf(g, b.designerId, "Choose the designer", "Consultant");
   check(Object.hasOwn(priorities, b.priority), 422, "Choose the priority");
   check(
     !b.wbsCode ||
@@ -87,39 +92,94 @@ export function raiseQuery(deps, r, key) {
     422,
     "Check the activity",
   );
+  const days = optionOf(g.s, g.projectId, "engg.tq_sla_days");
+  return {
+    question: textOf(b.question, "Write the question", { needed: true, most: 2000 }),
+    proposal: textOf(b.proposal, "The proposal is too long", { most: 2000 }),
+    wbs_code: b.wbsCode || null,
+    location: textOf(b.location, "Check the place"),
+    activity_code: b.activityCode || null,
+    priority: b.priority,
+    holds_activity: Number(b.holdsActivity === true),
+    designer_id: designer?.id ?? null,
+    due_on: offset(g.day, days[b.priority]),
+  };
+}
+// The drawings of the question. A form that shows the drawings of the work says
+// which of them it left out and why. A plain list is only checked.
+function putDrawings(g, id, b, fresh) {
+  const q = g.s.find(queries, id),
+    common = { deps: g.deps, actor: g.actor, projectId: g.projectId },
+    source = { module: "engg", docType: "ENGG_TQ", docId: id, docNo: q.reference, fresh },
+    refs =
+      Array.isArray(b.drawingRefs) && b.drawingsRemoved === undefined
+        ? checkDrawingRefs({ ...common, refs: b.drawingRefs, source })
+        : attachDrawingRefs({
+            ...common,
+            work: { wbsCode: q.wbs_code, activityId: q.activity_code },
+            refs: b.drawingRefs,
+            removed: b.drawingsRemoved,
+            source,
+          }),
+    // Nobody named a designer: the one who made the first drawing.
+    first = refs[0] && g.s.find(drawings, refs[0].drawingId)?.originator_id;
+  g.s.save(
+    queries,
+    {
+      drawing_refs_json: JSON.stringify(refs),
+      ...(!q.designer_id && first && { designer_id: first }),
+    },
+    q,
+  );
+}
+// Photos and files come with the step they belong to, never later.
+const attaching = new Set();
+function putFiles(g, id, ids, kind, key) {
+  const list = listOf(ids ?? undefined, "Choose the file again", 20);
+  if (!list.length) return;
+  const { reference } = g.s.find(queries, id);
+  attaching.add(id);
+  try {
+    for (const fileId of new Set(list)) {
+      check(valid(fileId) && g.s.find("core_files", fileId), 422, "Choose the file again");
+      files(g.deps).attach(
+        g.actor,
+        { entityType: queries, entityId: id, fileId, kind, caption: reference },
+        key + "-" + fileId,
+      );
+    }
+  } finally {
+    attaching.delete(id);
+  }
+}
+export const queryFiles = (deps) => (actor, id) => {
+  const row = store(deps, actor).find(queries, id);
+  check(row, 404, "Record not found");
+  return {
+    projectId: row.project_id,
+    canView: can(actor, queryView, { projectId: row.project_id }),
+    canAttach: attaching.has(id),
+    canRemove: false,
+    attachmentKinds: [photoKind, answerKind],
+  };
+};
+// Raised at the site: it goes to the Design Coordinator, who sends it to the
+// designer.
+export function raiseQuery(deps, r, key) {
+  const { actor, body: b } = r,
+    g = enggScope(deps, actor, b?.projectId, queryCreate, flag),
+    fields = questionOf(g, b);
   return atomic(deps.db, () => {
     const reference = nextNumber(g, "ENGG_TQ", key),
-      days = optionOf(g.s, g.projectId, "engg.tq_sla_days"),
       id = g.s.save(queries, {
         project_id: g.projectId,
         reference,
-        question: textOf(b.question, "Write the question", {
-          needed: true,
-          most: 2000,
-        }),
-        proposal: textOf(b.proposal, "The proposal is too long", { most: 2000 }),
-        wbs_code: b.wbsCode || null,
-        location: textOf(b.location, "Check the place"),
-        activity_code: b.activityCode || null,
-        priority: b.priority,
-        holds_activity: Number(b.holdsActivity === true),
-        designer_id: designer?.id ?? null,
         raised_on: g.day,
-        due_on: offset(g.day, days[b.priority]),
+        ...fields,
         state: "SUBMITTED",
       });
-    const refs = checkDrawingRefs({
-      deps,
-      actor,
-      projectId: g.projectId,
-      refs: b.drawingRefs ?? [],
-      source: { module: "engg", docType: "ENGG_TQ", docId: id, docNo: reference, fresh: true },
-    });
-    g.s.save(
-      queries,
-      { drawing_refs_json: JSON.stringify(refs) },
-      g.s.find(queries, id),
-    );
+    putDrawings(g, id, b, true);
+    putFiles(g, id, b.photoIds, photoKind, (key ?? id) + "-photo");
     sendForApproval(
       g,
       { type: queryIssueType, id, number: reference },
@@ -128,12 +188,22 @@ export function raiseQuery(deps, r, key) {
     return id;
   });
 }
-function sendAgain(deps, r, key) {
+export function sendAgain(deps, r, key) {
   const g = scopeOf(deps, r, queryCreate);
   check(g.q.state === "DRAFT", 409, "Choose a query that came back");
   check(g.q.created_by === g.actor.userId, 403, "Only the maker can do this");
   return atomic(deps.db, () => {
-    g.s.save(queries, { state: "SUBMITTED", sent_back: null }, g.q);
+    // It came back to be written better: what is sent now takes its place.
+    if (r.body?.question !== undefined) {
+      g.s.save(queries, questionOf(g, r.body), g.q);
+      putDrawings(g, g.q.id, r.body, false);
+      putFiles(g, g.q.id, r.body.photoIds, photoKind, key + "-photo");
+    }
+    g.s.save(
+      queries,
+      { state: "SUBMITTED", sent_back: null },
+      g.s.find(queries, g.q.id),
+    );
     return sendForApproval(
       g,
       { type: queryIssueType, id: g.q.id, number: g.q.reference },
@@ -141,7 +211,18 @@ function sendAgain(deps, r, key) {
     );
   });
 }
-const link = (x) => "/engg/rfis?id=" + x.doc_id + "&project=" + x.project_id;
+// The maker finds that the question is not needed any more.
+export function withdrawQuery(deps, r, key) {
+  const g = scopeOf(deps, r, queryCreate),
+    reason = textOf(r.body?.reason, "Give a reason", { needed: true, most: 300 });
+  check(g.q.state === "DRAFT", 409, "Choose a query that came back");
+  check(g.q.created_by === g.actor.userId, 403, "Only the maker can do this");
+  check(reason.length >= 5, 422, "Give a reason");
+  return atomic(deps.db, () => {
+    dropPaper(g, queryIssueType, g.q.id, key + "-paper");
+    return g.s.save(queries, { state: "WITHDRAWN", withdrawn_reason: reason }, g.q);
+  });
+}
 export const queryIssueResolver = (deps) =>
   paperResolver(deps, {
     type: queryIssueType,
@@ -159,23 +240,29 @@ export const queryIssueResolver = (deps) =>
     returned: (g, row, words) =>
       g.s.save(queries, { state: "DRAFT", sent_back: words }, row),
     send: sendAgain,
+    withdrawReturned: true,
   });
 // The answer of the designer, as it came.
-export function recordAnswer(deps, r) {
+export function recordAnswer(deps, r, key) {
   const g = scopeOf(deps, r, queryAnswer),
     b = r.body ?? {};
   check(g.q.state === "WITH_DESIGNER", 409, "This query does not wait for an answer");
-  g.s.save(
-    queries,
-    {
-      state: "ANSWERED",
-      answer: textOf(b.answer, "Write the answer", { needed: true, most: 4000 }),
-      answered_on: dayOf(b.on, "Check the date", { needed: true, latest: g.day }),
-      answered_by: textOf(b.by, "Check the name"),
-    },
-    g.q,
-  );
-  return g.q.id;
+  const on = dayOf(b.on, "Check the date", { needed: true, latest: g.day });
+  check(on >= g.q.raised_on, 422, "The answer cannot be older than the question");
+  return atomic(deps.db, () => {
+    g.s.save(
+      queries,
+      {
+        state: "ANSWERED",
+        answer: textOf(b.answer, "Write the answer", { needed: true, most: 4000 }),
+        answered_on: on,
+        answered_by: textOf(b.by, "Check the name"),
+      },
+      g.q,
+    );
+    putFiles(g, g.q.id, b.fileId ? [b.fileId] : [], answerKind, (key ?? g.q.id) + "-answer");
+    return g.q.id;
+  });
 }
 // The Design Coordinator says what the answer changes: a revision of a drawing,
 // or no drawing. The Construction Manager then closes it.
@@ -183,19 +270,23 @@ export function closeQuery(deps, r, key) {
   const g = scopeOf(deps, r, queryClose),
     b = r.body ?? {},
     { q } = g,
-    noChange = b.noDrawingChange ?? q.no_drawing_change === 1,
-    changeId = b.changeRevisionId ?? q.change_revision_id;
+    // Said now, or as it was said before the paper came back.
+    now = b.noDrawingChange !== undefined || b.changeRevisionId !== undefined,
+    noChange = now ? b.noDrawingChange === true : q.no_drawing_change === 1,
+    changeId = now ? b.changeRevisionId : q.change_revision_id;
   check(q.state === "ANSWERED", 409, "Record the answer first");
   check(
     noChange === !valid(changeId),
     422,
     "Name the revision that carries the answer, or say that no drawing changes",
   );
+  const change = noChange ? null : g.s.find(revisions, changeId);
   check(
-    noChange || g.s.find(revisions, changeId)?.project_id === g.projectId,
+    noChange || (change?.project_id === g.projectId && maySee(g, change)),
     422,
     "Choose a drawing from the register",
   );
+  check(change?.state !== "WITHDRAWN", 422, "This revision was withdrawn");
   return atomic(deps.db, () => {
     g.s.save(
       queries,
@@ -236,5 +327,3 @@ export const queryCloseResolver = (deps) =>
       g.s.save(queries, { state: "ANSWERED", sent_back: words }, row),
     send: closeQuery,
   });
-// ERP-085 adds the list, the raise form, the constraints and the thread here.
-export const routes = [];

@@ -127,6 +127,7 @@ expected.add("post /proc/orders/:id/vendor-link");
 import {financeRoutes,otherFinanceRoutes} from "../src/server/modules/fin/routes.js";
 for(const [method,path] of [...visitRoutes,...billRoutes,...financeRoutes,...otherFinanceRoutes])expected.add(method+" "+path);
 import {ctrRoutes} from "../src/server/modules/ctr/routes.js";
+import {commentRoutes} from "../src/server/modules/ui/comments.js";
 import {enggRoutes} from "../src/server/modules/engg/routes.js";
 import {siteRoutes} from "../src/server/modules/site/routes.js";
 import {bimRoutes} from "../src/server/modules/bim/routes.js";
@@ -147,6 +148,7 @@ const moduleRoutes=[
   bdRoutes,
   clientBillRoutes,
   shutRoutes,
+  commentRoutes,
 ];
 for(const [method,path,permission] of moduleRoutes.flat()){assert.ok(Object.hasOwn(baseline,permission),path);expected.add(method+" "+path);}
 // The link in a balance letter is the key of its page: the subcontractor has no login.

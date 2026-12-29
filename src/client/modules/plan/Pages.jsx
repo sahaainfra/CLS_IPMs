@@ -1,3 +1,4 @@
+import { QueryLine } from "./QueryLine";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { Images as SectionImages } from "lucide-react";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
@@ -681,8 +682,8 @@ function Constraints({ g, run, t, actor, expanded = false }) {
                 <span>
                   <b>{c.title}</b>
                   <small>
-                    {t(c.kind)} · {c.activity} {t("· Need by")} {day(c.due)} ·{" "}
-                    {c.person}
+                    {t(c.kind)} · {c.activity} {t("· Need by")} {day(c.due)}
+                    {c.person && " · " + c.person}
                   </small>
                 </span>
                 <span className="status">{stateText(t, c.label)}</span>
@@ -701,7 +702,8 @@ function Constraints({ g, run, t, actor, expanded = false }) {
                     .join(" · ")}
                 </b>
               )}
-              {actor?.permissions.includes("core.file.view") && (
+              {c.query && <QueryLine query={c.query} t={t} />}
+              {!c.query && actor?.permissions.includes("core.file.view") && (
                 <DeskSection
                   title={t("Proof photos")}
                   icon={SectionImages}
@@ -716,7 +718,7 @@ function Constraints({ g, run, t, actor, expanded = false }) {
                   />
                 </DeskSection>
               )}
-              {g.manage && c.state === "OPEN" && (
+              {g.manage && c.state === "OPEN" && !c.query && (
                 <div className="chips">
                   {["Clear", "Waive"].map((x) => (
                     <button

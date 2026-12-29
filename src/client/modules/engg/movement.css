@@ -1,0 +1,151 @@
+/* Transmittals, controlled copies and technical queries. What they share with the
+   other pages stands in engg.css, register.css and submittals.css. */
+.moveTable .moveNote {
+  white-space: normal;
+}
+.frame .dspTable.moveTable .moveNote,
+.enggPage .dspTable.moveTable .dspWord small {
+  white-space: normal;
+}
+.enggPage .dspTable.moveTable :is(td:nth-child(5), td:nth-child(6)) {
+  white-space: nowrap;
+}
+.enggPage .moveTable td:nth-child(6) small {
+  white-space: normal;
+}
+.frame .movePage .moveBack {
+  margin: 0 13px 7px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+}
+.frame .raiseForm .moveBack {
+  margin: 0;
+}
+.frame.frame .movePage .moveLink {
+  --target-margin: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--brand-desk-action);
+  font: inherit;
+  font-weight: 650;
+  text-align: start;
+}
+.moveAnswer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  margin-top: 5px;
+}
+.moveAnswer > small {
+  flex-basis: 100%;
+}
+.moveAnswer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  margin-inline-start: 10px;
+  color: var(--brand-desk-action);
+  font-weight: 600;
+}
+.moveQuestion {
+  align-items: start;
+}
+.frame .moveQuestion p {
+  font-size: calc(var(--body-size) + 1px);
+  font-weight: 600;
+  color: var(--brand-desk-heading);
+  white-space: pre-line;
+}
+.moveBody {
+  display: grid;
+  gap: 12px;
+  padding: 3px 13px 7px;
+}
+.moveBody h3 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 600;
+}
+.frame .moveBody p {
+  white-space: pre-line;
+}
+.moveReply {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--brand-desk-record);
+}
+.moveChange {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.dspFacts dd > small {
+  display: block;
+}
+/* ---------- the forms ---------- */
+.moveTicks {
+  display: grid;
+  max-height: 232px;
+  overflow-y: auto;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.frame .enggForm .moveTicks label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 10px;
+}
+.moveTicks label + label {
+  border-top: 1px solid var(--edge);
+}
+.frame .enggForm .moveTicks input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+}
+.moveTicks small {
+  display: block;
+}
+.frame .enggForm .moveTicks > p {
+  padding: 10px;
+  color: var(--muted);
+}
+.raiseForm {
+  padding: 12px 13px;
+}
+.raisePairs {
+  display: grid;
+  gap: 12px;
+}
+.raisePhotos {
+  display: grid;
+  gap: 6px;
+}
+.raiseHolds .chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 768px) {
+  .raisePairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+@media (min-width: 1080px) {
+  .raisePairs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
