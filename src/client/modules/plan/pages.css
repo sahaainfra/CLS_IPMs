@@ -898,7 +898,11 @@ dialog.planHome {
    pages stand closer together on a phone. */
 @media (max-width: 479px) {
   .frame:not(.comfortable) .content .planPages:has(.ganttRow, .planBarRow, .proofGrid, .milestoneRow) {
-    row-gap: 2px;
+    row-gap: 1px;
+  }
+  .frame:not(.comfortable) .content .planPages:has(.ganttRow, .planBarRow) h2 {
+    margin-block: 0;
+    line-height: 1.2;
   }
   .frame:not(.comfortable) .content .planPages .planHead > .status:last-child {
     padding-block: 0;
