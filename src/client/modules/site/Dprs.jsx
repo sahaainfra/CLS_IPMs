@@ -8,7 +8,6 @@ import {
   FileText,
   Plus,
 } from "lucide-react";
-import { labourCategories } from "../../../shared/site";
 import { dprChips, dprPath } from "../../../shared/siteDpr";
 import { fullDate } from "../../../shared/longDate";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -19,8 +18,8 @@ import { useSend } from "../proc/parts";
 import { ItemWait } from "./DeskItem";
 import { DprReport } from "./DprReport";
 import { DprWords } from "./DprWords";
-import { clock, SiteQueue } from "./deskParts";
-import { DoneText, DprState } from "./dprParts";
+import { amount, clock, SiteQueue } from "./deskParts";
+import { DprState, percent } from "./dprParts";
 import { ShortWord } from "./labourParts";
 import { siteText } from "./words";
 const day = /^\d{4}-\d{2}-\d{2}$/;
@@ -251,7 +250,26 @@ function DprList({ actor, t, go, open, scope, project, hasPath }) {
     </div>
   );
 }
+// Done of one work with its per cent of the plan. The names stand in the report.
+const Done = ({ x }) => (
+  <span className="dprDone">
+    {amount(x.doneMilli)} {x.unit}
+    {x.shareBp !== null && ` (${percent(x.shareBp)})`}
+  </span>
+);
 function Row({ row: r, t, several, open }) {
+  const sum = (key, of = r.labour) => of.reduce((n, x) => n + (x[key] ?? 0), 0),
+    people = sum("people"),
+    // The short of the subcontractors against what they promised together.
+    promised = r.labour.filter((x) => x.promised),
+    missing = promised.reduce((n, x) => n + (x.short?.missing ?? 0), 0),
+    gangs = {
+      word: missing ? "Short" : null,
+      short: {
+        missing,
+        bp: Math.round((missing * 10000) / (sum("promised", promised) || 1)),
+      },
+    };
   return (
     <button
       type="button"
@@ -272,21 +290,15 @@ function Row({ row: r, t, several, open }) {
             .join(" · ")}
         </small>
         <b>{fullDate(r.day)}</b>
-        {r.work.map((x) => (
-          <small key={x.key} data-work={x.unit}>
-            {x.work}: <DoneText x={x} />
+        {r.work.length > 0 && (
+          <small data-works>
+            {t("Done")}{" "}
+            {r.work.map((x) => <Done key={x.key} x={x} />)}
           </small>
-        ))}
+        )}
         {r.labour.length > 0 && (
           <small data-labour>
-            {r.labour.map((x, n) => (
-              <span key={x.key}>
-                {n > 0 && " · "}
-                {x.firm ?? t(labourCategories[x.category])} {x.people}
-                {x.promised ? " / " + x.promised : ""}{" "}
-                {x.word === "Short" && <ShortWord row={x} t={t} />}
-              </span>
-            ))}
+            {t("Labour")} {people} <ShortWord row={gangs} t={t} />
           </small>
         )}
         {(r.open.length > 0 || r.photos > 0) && (
@@ -351,31 +363,34 @@ function Month({ t, project, month, pick, open, version }) {
                 </span>
               </p>
               {p.days.length > 0 ? (
-                <ul className="siteChanges">
+                <ul className="siteRows">
                   {[...p.days].reverse().map((d) => (
                     <li key={d.day} data-day={d.day}>
-                      <span>
-                        <b>{fullDate(d.day)}</b>
-                        <small>
-                          {[d.maker, d.sentAt && t("Sent at") + " " + clock(d.sentAt)]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </small>
-                      </span>
-                      <span
-                        className="siteState"
-                        data-tone={d.word === "On time" ? "good" : "bad"}
+                      <button
+                        type="button"
+                        className="workRow sitePick deskRow"
+                        disabled={!d.id}
+                        onClick={() => open(d.id, p.projectId)}
                       >
-                        {t(d.word)}
-                      </span>
-                      {d.id && (
-                        <button
-                          type="button"
-                          onClick={() => open(d.id, p.projectId)}
+                        <span>
+                          <b>{fullDate(d.day)}</b>
+                          <small>
+                            {[
+                              d.reference,
+                              d.maker,
+                              d.sentAt && t("Sent at") + " " + clock(d.sentAt),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </small>
+                        </span>
+                        <span
+                          className="siteState"
+                          data-tone={d.word === "On time" ? "good" : "bad"}
                         >
-                          {d.reference}
-                        </button>
-                      )}
+                          {t(d.word)}
+                        </span>
+                      </button>
                     </li>
                   ))}
                 </ul>

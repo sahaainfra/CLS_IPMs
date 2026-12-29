@@ -44,7 +44,7 @@ import {
   SiteQueue,
   useEntry,
 } from "./deskParts";
-import { DprState, From } from "./dprParts";
+import { DprState, Records } from "./dprParts";
 import { ShortWord } from "./labourParts";
 import { Photos } from "./measureParts";
 const pendingWords = {
@@ -66,7 +66,18 @@ const icons = {
 };
 // One section with its rows, what is not in yet, the words of the supervisors and
 // the remark. `none` stands where there is no row.
-function Part({ code, d, count, none, open = true, writer, link, t, children = null }) {
+function Part({
+  code,
+  d,
+  count,
+  none,
+  open = true,
+  writer,
+  records,
+  sources = [],
+  t,
+  children = null,
+}) {
   const waiting = d.pending.filter((p) => p.section === code),
     said = d.supervisors.filter((n) => n.section === code),
     text = d.remarks[code];
@@ -90,7 +101,7 @@ function Part({ code, d, count, none, open = true, writer, link, t, children = n
             {waiting.map((p) => (
               <li key={p.id ?? p.state} data-pending={p.ref ?? p.label}>
                 <span>
-                  {p.ref ? link(p) : <b>{t(p.label)}</b>}
+                  <b>{p.ref ?? t(p.label)}</b>
                   {p.with.length > 0 && <small>{p.with.join(", ")}</small>}
                 </span>
                 <span
@@ -107,10 +118,11 @@ function Part({ code, d, count, none, open = true, writer, link, t, children = n
           <p key={n.source.id + n.text} className="dprSaid">
             {n.text}
             <small>
-              {n.by} · {link(n.source)}
+              {n.by} · {n.source.ref}
             </small>
           </p>
         ))}
+        {records([...sources, ...waiting, ...said.map((n) => n.source)])}
         {writer ? (
           <Remark section={code} {...writer} t={t} />
         ) : (
@@ -218,15 +230,16 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
           </button>,
         ]
       : [],
-    link = (source) => (
-      <From {...{ source, hasPath, go, t }} projectId={d.projectId} />
+    records = (sources) => (
+      <Records {...{ sources, hasPath, go, t }} projectId={d.projectId} />
     ),
     writer = d?.canEdit ? { words, remark } : null,
-    part = (code) => ({
+    part = (code, rows = []) => ({
       code,
+      sources: rows.map((r) => r.source),
       d,
       t,
-      link,
+      records,
       writer,
       open: !phone || ["WORK", "LABOUR"].includes(code),
     }),
@@ -332,7 +345,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                 )}
               </section>
               <Part
-                {...part("WORK")}
+                {...part("WORK", d.work)}
                 count={d.work.length}
                 none="No measured work"
               >
@@ -347,7 +360,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                             .join(" · ")}
                         </small>
                         <small>
-                          {r.firm ?? t("Our gang")} · {link(r.source)}
+                          {r.firm ?? t("Our gang")} · {r.source.ref}
                         </small>
                         <DrawingRefChips refs={r.drawingRefs} actor={actor} />
                       </span>
@@ -373,7 +386,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                 </ul>
               </Part>
               <Part
-                {...part("LABOUR")}
+                {...part("LABOUR", d.labour)}
                 count={d.labourSums.reduce((n, x) => n + x.people, 0)}
                 none="No labour"
               >
@@ -398,20 +411,10 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                     </li>
                   ))}
                 </ul>
-                <p className="siteNote dprSources">
-                  {t("From")}{" "}
-                  {[
-                    ...new Map(
-                      d.labour.map((l) => [l.source.id, l.source]),
-                    ).values(),
-                  ].map((s) => (
-                    <span key={s.id}>{link(s)}</span>
-                  ))}
-                </p>
               </Part>
               {has("MATERIAL") && (
                 <Part
-                  {...part("MATERIAL")}
+                  {...part("MATERIAL", d.materials)}
                   count={d.materials.length}
                   none="No material received, and none issued to the work"
                 >
@@ -424,7 +427,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                             {[t(materialWords[r.direction]), r.party]
                               .filter(Boolean)
                               .join(" · ")}{" "}
-                            · {link(r.source)}
+                            · {r.source.ref}
                           </small>
                         </span>
                         <b>{quantity(r.quantityMilli, r.unit)}</b>
@@ -435,7 +438,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
               )}
               {has("MACHINES") && (
                 <Part
-                  {...part("MACHINES")}
+                  {...part("MACHINES", d.equipment)}
                   count={d.equipment.length}
                   none="No machine log"
                 >
@@ -448,7 +451,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                             {[r.code, t(r.shift), r.operator]
                               .filter(Boolean)
                               .join(" · ")}{" "}
-                            · {link(r.source)}
+                            · {r.source.ref}
                           </small>
                           {(r.idleMilli > 0 || r.breakdownMilli > 0) && (
                             <small>
@@ -478,7 +481,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
             </div>
             <div className="siteList">
               <Part
-                {...part("HINDRANCES")}
+                {...part("HINDRANCES", d.hindrances)}
                 count={d.hindrances.length}
                 none="No hindrance on this day"
               >
@@ -491,7 +494,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                           {[t(hindranceCauses[h.cause]), h.location]
                             .filter(Boolean)
                             .join(" · ")}{" "}
-                          · {link(h.source)}
+                          · {h.source.ref}
                         </small>
                         <small>
                           {t("Since")} {fullDate(h.from)} · {t("Days")} {h.days}
@@ -509,7 +512,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
               </Part>
               {has("QUALITY") && (
                 <Part
-                  {...part("QUALITY")}
+                  {...part("QUALITY", d.quality)}
                   count={d.quality.length}
                   none={
                     d.qualityOpen
@@ -523,7 +526,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                         <span>
                           <b>{q.text}</b>
                           <small>
-                            {q.location} · {link(q.source)}
+                            {q.location} · {q.source.ref}
                           </small>
                         </span>
                         <span
@@ -569,7 +572,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
               </Part>
               {has("NEXT_DAY") && (
                 <Part
-                  {...part("NEXT_DAY")}
+                  {...part("NEXT_DAY", d.next)}
                   count={d.next.length}
                   none="No planned work"
                 >
@@ -582,7 +585,7 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                             {[fullDate(n.day), n.location]
                               .filter(Boolean)
                               .join(" · ")}{" "}
-                            · {link(n.source)}
+                            · {n.source.ref}
                           </small>
                         </span>
                         {n.plannedMilli !== null && (

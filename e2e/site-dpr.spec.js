@@ -83,9 +83,9 @@ everySize(
     await page.goto("/#/site/dprs?project=LVR-A");
     await expect(page.locator("h1")).toHaveText("Daily progress report");
     const row = root.locator('.deskRow[data-ref="DPR-0006"]');
-    await expect(row).toContainText("2.500 / 2.540 MT · 98.43 %");
-    await expect(row).toContainText("96.000 / 120.000 m² · 80 %");
-    await expect(row).toContainText("Bhavani Constructions 58 / 80 Short 22 (27.50 %)");
+    await expect(row).toContainText("2.500 MT (98.43 %)");
+    await expect(row).toContainText("96.000 m² (80 %)");
+    await expect(row).toContainText("Labour 81 Short 22 (27.50 %)");
     await expect(row).toContainText("HND-0008 · Days 8");
     await expect(root.locator('[data-project="LVR-A"]')).toContainText("On time 3");
     // Today is not in. The Construction Manager sees it and does not write it.
@@ -111,7 +111,7 @@ everySize(
     await expect(dialog).toContainText("17.40000, 78.48000");
     await page.keyboard.press("Escape");
     // Every figure opens its record.
-    await part("WORK").getByRole("button", { name: "From DMS-0061" }).first().click();
+    await part("WORK").getByRole("button", { name: "From DMS-0061" }).click();
     await expect(page.locator("h1")).toHaveText("DMS-0061");
     // The bridge waits with its Construction Manager.
     await projectSession(page, "srikanth.m", () => code);

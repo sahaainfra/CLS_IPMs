@@ -124,6 +124,8 @@ export const gathered = (g, row) =>
  * ones that came in after it. */
 export function moved(g, row, found) {
   const out = { changed: [], later: [] };
+  // Switched off since then: there is nothing to compare with.
+  if (!fillsItself(g)) return out;
   for (const part of Object.keys(parts)) {
     const there = rowsOf(g, part, row.id),
       now = new Set(found[part].map((r) => figure(part, r))),
