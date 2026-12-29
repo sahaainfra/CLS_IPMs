@@ -94,8 +94,11 @@ everySize(
     await review(page, w, "option", { full: !phone });
     await leave();
     // The hold of received material is changed on its own page of Stores.
-    const hold = root.locator("[data-hold]").getByRole("button").first();
-    await hold.click();
+    await root
+      .locator("[data-hold]")
+      .getByRole("button", { name: /^Change: / })
+      .first()
+      .click();
     await expect(page).toHaveURL(/#\/inv\/settings\/quality-hold/);
 
     // The Project Manager: the menu, then his own values.
@@ -103,7 +106,7 @@ everySize(
     const groups = await menu(page),
       titles = groups.map((g) => g.title);
     expect(groups.find((g) => g.title === "Quality").pages).toMatchObject([
-      { path: "/qa/settings", label: "Quality options" },
+      { path: "/qa/settings", name: "Quality options" },
     ]);
     expect(titles.indexOf("More quality pages")).toBe(
       titles.indexOf("Quality") + 1,
@@ -239,5 +242,5 @@ test("Quality routes call an RFI a Request for Inspection", async ({ page }) => 
   for (const g of await menu(page))
     for (const p of g.pages)
       if (/^\/(qa\/|quality)/.test(p.path))
-        expect(p.label).not.toMatch(/information/i);
+        expect(p.name).not.toMatch(/information/i);
 });
