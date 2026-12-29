@@ -236,6 +236,13 @@
   }
   .tdrTable .tdrStage {
     grid-area: 1 / 2;
+    justify-self: end;
+  }
+  /* The number keeps its full touch area over the lines around it. */
+  .tdrTable .tdrNo {
+    position: relative;
+    z-index: 1;
+    margin-block: -7px -10px;
   }
   .tdrTable .tdrName {
     grid-area: 2 / 1 / auto / span 2;
