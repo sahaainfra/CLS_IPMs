@@ -136,7 +136,7 @@ export const scope = {
      tdr_emd tdr_submissions tdr_bid_results tdr_competitors tdr_negotiations tdr_awards tdr_credentials tdr_tender_credentials
      core_word_changes core_word_editors core_word_reviews core_word_options
      core_audit core_audit_chain core_audit_checks core_company_holidays core_company_profile core_feature_flags
-     core_file_uploads core_holiday_sources core_pincodes core_print_settings qa_formats core_signoff_chains
+     core_file_uploads bim_uploads core_holiday_sources core_pincodes core_print_settings qa_formats core_signoff_chains
      core_signoff_versions core_state_holidays core_states core_work_weeks est_settings iam_policy iam_profiles
      fin_accounts fin_bank_accounts fin_category_mappings fin_change_items fin_changes fin_cost_codes
      fin_cost_heads fin_dimension_rules fin_gst_settings fin_posting_rules

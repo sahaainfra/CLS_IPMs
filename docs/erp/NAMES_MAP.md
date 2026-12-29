@@ -38,6 +38,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.ctr.p1701 to p1718 | ctr, subcontracts: one flag for each prompt ERP-061 to ERP-078 |
 | ff.engg.p1101 to p1105 | engg, drawings: register, site view, transmittals, technical queries, reports |
 | ff.engg.p1801 to p1809 | engg, drawings: one flag for each prompt ERP-081 to ERP-089 |
+| ff.bim.p3101 | bim, BIM models: list, record, versions, requirements, settings |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -214,6 +215,10 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | engg.use_log.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, QCE, QCMGR | Reserved |
 | engg.report.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM | Reserved |
 | engg.settings.edit | PM, PD | Current |
+| bim.model.view | PLAN, BIMCO, DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, CM, SE, SUPERVISOR, QCE, QCMGR, QS | Current |
+| bim.model.manage | PLAN, BIMCO | Current |
+| bim.model.release | PM | Current |
+| bim.settings | ITADM, ITADMIN | Current |
 | inv.receipt.create | SK | Reserved |
 | mdm.item.category.edit | MDSTEW | Current |
 | mdm.item.rate.view | MDSTEW, ACCMGR, CFO, PD, DIR | Current |
@@ -646,3 +651,12 @@ Drawings: use `src/server/modules/engg/`. A revision is in use only when `inUse`
 Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) and `ra_sor_items`. A schedule of the whole company has `company_wide=1` and is made by `src/server/modules/mdm/books.js`; the books of one project keep `schedules.js` and the type `MDM_SOR`. `authority_id` holds the `id` of `ra_sor_authorities`, `discipline` a code of `ra_disciplines`, `book_kind` a code of `bookKinds` in `src/shared/rateSchedules.js`. Read both masters through `mdm/masters.js`. A row without a company is the start list. `releasedProfile(s, code)` in `mdm/ohpProfiles.js` gives the percentages of a costing. No percentage is written in the program.
 
 Tenders are in `src/server/modules/bd/`, one service file for each area: `leads.js`, `tenders.js`, `submissions.js`, `awards.js`, `credentials.js`, `options.js`. Each file exports `tables`, `routes` and `resolvers`, and `index.js` and `routes.js` collect them. `bdOption(s, key)` reads an option of `src/shared/bdOptions.js`. `tenderFilter`, `seesTender` and `openTender` in `access.js` decide who sees a tender. `companyPaper` in `src/server/platform/workflow/companyPapers.js` is the approval of a paper of the whole company, which is filed under the first project. The steps are in `seeds/base/approval-matrix-10.js`, the alerts of the last yes in `seeds/base/approval-alert-catalogue-10.js`. Money goes to Accounts with the events `bd.post.*`. New roles: ESTMGR, TDRMGR, TDREX, MD.
+
+### BIM models (ERP-462)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /bim/models, /bim/models/:id | ff.bim.p3101 | bim.model.view |
+| /bim/settings | ff.bim.p3101 | bim.settings |
+
+BIM models: use `src/server/modules/bim/`. `begin`, `putPart` and `finish` in `uploads.js` take a large file in parts and hand it to the files service with `adopt`; no other code writes a model file. `moveVersion` in `service.js` is the only writer of the state of a version and `versionMoves` in `src/shared/bim.js` is the list of moves. `releasedOf` gives the one released version of a model, `versionIdentity` and `resolveElement` in `identity.js` say which element of which version a guid means, and `markRequirement` in `requirements.js` records the result of one line of the model requirements. The readers of ERP-463 come in through `deps.bimReader` and `deps.bimElements`. `outsideLines` in `src/server/modules/proj/outsideBoq.js` reads a BOQ part that is outside the contract.

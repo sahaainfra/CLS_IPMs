@@ -8,6 +8,7 @@ import { readable, scopeOf } from "./projectScope.js";
 import { tablesOf } from "./projectPack.js";
 const modules = {
   bill: "Billing",
+  bim: "BIM models",
   bud: "Budget",
   core: "Company setup",
   ctr: "Contracts",
