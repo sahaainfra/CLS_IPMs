@@ -93,8 +93,10 @@
   flex: none;
   white-space: nowrap;
 }
-.subDay .closingState small,
-.frame .content .subHeld .closingState {
+.frame.frame .content :is(.subDay, .subHeld) .closingItem > .closingState {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
   white-space: nowrap;
 }
 .frame.frame .content .subDay .closingItem > span:first-child {

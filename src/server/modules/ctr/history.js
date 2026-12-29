@@ -32,7 +32,7 @@ const typesOf = (entity) =>
   Object.keys(subPapers).filter((type) => subPapers[type].entity === entity);
 // Working columns say nothing to a reader, and a code is nobody's to read.
 const silent =
-  /(_json|_check|_key|_id)$|^(attempts|working|history|acceptance|order_detail|work_detail|work_choice|data|previous|categories|codes?)$/;
+  /(_json|_check|_key|_id)$|^(attempts|working|history|acceptance|order_detail|work_detail|work_choice|data|previous|detail|categories|codes?)$/;
 // The fields of a registration as the page shows them, with the numbers masked.
 function fieldsOf(json) {
   const { bank, ...f } = masked(JSON.parse(json));
@@ -48,7 +48,13 @@ const tells = (row) =>
     Object.entries({
       ...row,
       ...(row.proposal && fieldsOf(row.proposal)),
-    }).filter(([k]) => k !== "proposal" && !silent.test(k)),
+    }).filter(
+      ([k, v]) =>
+        k !== "proposal" &&
+        !silent.test(k) &&
+        // What the program keeps together in one column.
+        !(typeof v === "string" && /^[[{]/.test(v)),
+    ),
   );
 // The Project Manager measures again without seeing what was checked.
 function blind(s, actor, m) {
