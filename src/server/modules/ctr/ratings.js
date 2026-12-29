@@ -4,6 +4,7 @@ import { check } from "../eng/validators.js";
 import { today, atomic } from "../updates/store.js";
 import { ctrScope, chooseProject } from "./service.js";
 import { settingOf, ctrOption } from "./values.js";
+import { isEnabled } from "../core/flags.js";
 export const dashboardFlag = "ff.ctr.p1704",
   runRight = "ctr.rating.run";
 export const band = (score) =>
@@ -315,4 +316,47 @@ export function remark(deps, actor, id, { projectId, remark }) {
       remark: remark.trim(),
     }),
   };
+}
+// A closed order gets its last rating: the month before the closing. The
+// points come from the assessment that is already there. Without one, the
+// Commercial Manager is asked for it; nobody's points are made up.
+export function finalRating(g) {
+  const { deps, s, projectId, day } = g,
+    id = g.o.subcontractor_id;
+  if (
+    !isEnabled(deps.db, dashboardFlag, deps.config.mode, s.c) ||
+    !ctrOption(s, projectId, "ctr.opt.sub_rating")
+  )
+    return "";
+  const period = monthOffset(day.slice(0, 7), -1),
+    done = history(s, projectId, id).find((r) => r.period === period);
+  if (done) return "Rated " + done.score.toFixed(2) + " · " + done.band;
+  const who = s.person(s.role("COMMGR", projectId)?.id),
+    input = pendingInputs(s, projectId, id).find((r) => r.period === period);
+  if (!who) return "Waiting for the assessment";
+  if (
+    input &&
+    (input.progress != null || evidence(s, projectId, id, period).progress != null)
+  ) {
+    const fields = { ...input };
+    delete fields.period;
+    const [row] = rateEntries(deps, who, {
+      projectId,
+      period,
+      entries: [{ ...fields, subcontractorId: id }],
+    }).rows;
+    return "Rated " + row.score.toFixed(2) + " · " + row.band;
+  }
+  s.assign(
+    "ctr:final-rating:" + g.o.id,
+    who.userId,
+    projectId,
+    "ctr",
+    "Final rating of the subcontractor",
+    g.o.reference + " · " + g.firm.name,
+    day,
+    "/ctr/subcontractors/" + id + "/dashboard?project=" + projectId,
+    runRight,
+  );
+  return "Waiting for the assessment";
 }

@@ -41,6 +41,8 @@ test("Budget gate to draft, PM return and maker resubmission", async ({
   await button("Start a revision").click();
   await expect(desk.locator("select[name=reasonType]")).toHaveValue("NEW_ITEM");
   await button("Create revision").click();
+  // The new draft is open before its lines are.
+  await expect(button("Send for approval")).toBeVisible();
   await button("Lines").click();
   await button("Add line").click();
   for (const [name, value] of Object.entries({

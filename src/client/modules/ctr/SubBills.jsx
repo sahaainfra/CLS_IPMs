@@ -86,7 +86,8 @@ function Entry({ d, b, t, go, actor, dates, project, refresh }) {
   const [f, preview] = useState(b?.figures),
     [busy, lock] = useState(false),
     [error, fail] = useState(""),
-    [saved, remember] = useState(b);
+    [saved, remember] = useState(b),
+    [kind, choose] = useState(input?.kind || "RA");
   const [print, show] = useState(false);
   const [upload, cache] = useState(null);
   async function submit(e) {
@@ -202,7 +203,11 @@ function Entry({ d, b, t, go, actor, dates, project, refresh }) {
           <section className="panel padBox jmsFields">
             <label>
               {t("Bill kind")}
-              <select name="kind" defaultValue={input?.kind || "RA"}>
+              <select
+                name="kind"
+                value={kind}
+                onChange={(e) => choose(e.target.value)}
+              >
                 <option value="RA">{t("RA bill")}</option>
                 {d.available.some((x) => x.milestone) && (
                   <option value="MILESTONE">{t("Milestone")}</option>
@@ -286,7 +291,7 @@ function Entry({ d, b, t, go, actor, dates, project, refresh }) {
                 key={value}
                 value={value}
                 className={value === "submit" ? "primary" : ""}
-                disabled={busy || !order || !d.available.length}
+                disabled={busy || !order || (!d.available.length && kind !== "FINAL")}
               >
                 {t(name)}
               </button>

@@ -7,6 +7,7 @@ import { party } from "./workOrders.js";
 import { method, measure, price } from "./quantity.js";
 import { files } from "../core/files/service.js";
 import { measurementTotal } from "./changeLines.js";
+import { checkFinal } from "./closureFacts.js";
 
 export const view = "ctr.jms.view",
   create = "ctr.jms.create",
@@ -356,6 +357,22 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
       )
     );
   }
+  // After the final sheet of the order only a sheet that is final too.
+  check(
+    b.final === undefined || typeof b.final === "boolean",
+    422,
+    "Check the final measurement",
+  );
+  check(
+    b.final === true ||
+      !s.one(
+        "SELECT 1 FROM ctr_measurements WHERE work_order_id=? AND final=1 AND id<>? AND deleted_at IS NULL AND state NOT IN ('REJECTED','CANCELLED','WITHDRAWN')",
+        o.id,
+        m?.id ?? "",
+      ),
+    409,
+    "The final measurement is made. Mark this sheet as final too",
+  );
   const mid = s.save(
     "ctr_measurements",
     {
@@ -372,6 +389,7 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
       drawing: b.drawing,
       drawing_revision: b.drawingRevision,
       diary_day: b.diaryDay || null,
+      final: Number(b.final === true),
       state: "DRAFT",
       review_json: null,
       sign_check: null,
@@ -576,6 +594,7 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
     { amount_paise: total, pm_required: Number(pm) },
     ctx.m,
   );
+  if (b.final) checkFinal(ctx, b.finalWords);
   for (const [n, fileId] of (b.fileIds || []).entries()) {
     const f = s.find("core_files", fileId);
     check(
@@ -615,6 +634,7 @@ export function fillDaily(g, key) {
       drawing: m.drawing,
       drawingRevision: m.drawing_revision,
       diaryDay: m.diary_day,
+      final: !!m.final,
       lines: lines.map((l) => ({
         itemId: l.work_order_item_id,
         activityId: l.activity_id,

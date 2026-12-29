@@ -114,7 +114,7 @@ export function ready(g, r, record = false) {
     );
   return d;
 }
-function finish(g, r) {
+export function releaseOrder(g, r) {
   const { o, s, actor, deps, projectId } = g,
     cancel = r.kind === "CANCEL",
     ledger = entries(g);
@@ -152,7 +152,7 @@ function finish(g, r) {
 export function applyChange(g, r, ctx) {
   const { o, s, actor, deps, projectId } = g;
   const d = ready(g, r, true);
-  if (r.kind !== "AMEND") return finish(g, r);
+  if (r.kind !== "AMEND") return releaseOrder(g, r);
   check(
     !d.late.length || ctx.late,
     409,

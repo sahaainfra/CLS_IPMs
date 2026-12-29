@@ -181,7 +181,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | ctr.matrecon.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SK, SE | Current |
 | ctr.matrecon.create | SK, QS | Current |
 | ctr.labour.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, HRMGR | Current |
-| ctr.closure.create | QS | Reserved |
+| ctr.closure.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP, QCE, HSEE, HRMGR | Current |
+| ctr.closure.create | QS | Current |
 | ctr.statement.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN | Reserved |
 | ctr.balconf.send | QS, ACCMGR | Reserved |
 | ctr.subreport.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN | Reserved |

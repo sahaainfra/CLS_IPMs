@@ -1,3 +1,4 @@
+import { closurePath } from "../../../shared/closure";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {MaterialTab} from "./MaterialAccount";
 import { RevisionList, CompareRevision, MeasurementCheck } from "./Revisions";
@@ -523,6 +524,14 @@ function Order(ctx) {
             {t("Copy to draft")}
           </button>
         )}
+        {["APPROVED", "ISSUED", "CLOSED"].includes(d.state) &&
+          ctx.hasPath(closurePath) && (
+            <button
+              onClick={() => go(closurePath, "All", d.id, d.projectId)}
+            >
+              {t("Close the work order")}
+            </button>
+          )}
         {error}
       </div>
       {d.canAccept && <Accept {...ctx} />}

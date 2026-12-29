@@ -22,6 +22,8 @@ import {
   setting,
 } from "./financeLedger.js";
 import { cover, early } from "./guarantees.js";
+import { closureFlag } from "../../../shared/closure.js";
+import { paperOf, switchedOn } from "./closureFacts.js";
 export const sad = {
   type: advanceType,
   table: advTable,
@@ -39,6 +41,9 @@ export const rtr = {
   path: "/ctr/retention",
 };
 const waiting = "Waiting for the bank guarantee";
+const closureOn = (g) =>
+  isEnabled(g.deps.db, closureFlag, g.deps.config.mode, g.s.c) &&
+  switchedOn(g);
 function number(g, k, key) {
   for (let attempt = 0; ; attempt++) {
     const ref = nextNumber(g, k.prefix, key + "-" + attempt);
@@ -96,9 +101,16 @@ function review(g, k, b) {
     b.part_id || null,
     b.id || "",
   ).n;
+  const dues = paperOf(g, "NO_DUES");
   return {
     ...part,
     ...problems,
+    // A closed order gives its retention back only after every department.
+    noDues: {
+      needed: o.state === "CLOSED" && closureOn(g),
+      reference: dues?.reference ?? null,
+      approved: dues?.state === "APPROVED",
+    },
     due,
     available: Math.max(0, part.balance - other),
     recovery: problems.advance || problems.material || problems.debit,
@@ -134,6 +146,12 @@ function validate(g, k, b, action) {
     if (action !== "draft") {
       check(!c.ncr, 409, "Open NCR on this work order");
       check(!c.recovery, 409, "Recovery pending");
+      if (["finish", "manager"].includes(action))
+        check(
+          !c.noDues.needed || c.noDues.approved,
+          409,
+          "Waiting for the no-dues",
+        );
       if (action === "finish" && !c.ready && !c.against)
         check(false, 409, "Defect liability period ends " + longDay(c.due));
     }
@@ -370,7 +388,11 @@ export function resolver(d, k) {
         g,
         k,
         b,
-        ["ACCMGR", "PD"].includes(task.role) ? "finish" : "step",
+        ["ACCMGR", "PD"].includes(task.role)
+          ? "finish"
+          : task.role === "PM"
+            ? "manager"
+            : "step",
       );
       if (k === sad && task.role === "ACC") {
         const bg = s.find(bgTable, b.guarantee_id);

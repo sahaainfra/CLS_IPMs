@@ -22,7 +22,7 @@ function history(g, action, reason) {
 function sync(g) {
   const { s, o } = g;
   const current = guarantees(g).find(
-    (x) => x.purpose === "ADVANCE" && x.checked,
+    (x) => x.purpose === "ADVANCE" && x.checked && !x.returned,
   );
   if (current && current.amount >= accounts(g).left)
     s.save(
@@ -74,12 +74,19 @@ export function guaranteeAction(d, r) {
     action = b.action;
   check(bg.version === b.version, 409, "Record changed");
   check(
-    ["CHECK", "EXTEND", "REDUCE", "INVOKE", "ACCEPT", "DECLINE"].includes(
-      action,
-    ),
+    [
+      "CHECK",
+      "EXTEND",
+      "REDUCE",
+      "INVOKE",
+      "ACCEPT",
+      "DECLINE",
+      "RETURN",
+    ].includes(action),
     422,
     "Choose an action",
   );
+  check(!bg.returned_on, 409, "The guarantee was returned");
   if (action === "CHECK") {
     check(role(g, "ACCMGR", "ACC"), 403, "Finance checks the guarantee");
     check(bg.valid_to >= day, 409, "Guarantee expired");
@@ -115,6 +122,17 @@ export function guaranteeAction(d, r) {
     );
     data.amount_paise = left;
     data.decision = "Reduction accepted";
+  } else if (action === "RETURN") {
+    check(role(g, "ACCMGR", "ACC"), 403, "Finance returns the guarantee");
+    check(
+      bg.purpose === "ADVANCE"
+        ? left <= 0
+        : portions(g, bg.purpose).every((x) => x.balance <= 0),
+      409,
+      "The amount it covers is still open",
+    );
+    data.returned_on = day;
+    data.decision = "Returned to the subcontractor";
   } else {
     check(
       bg.purpose === "ADVANCE" && bg.valid_to < day && left > 0,
@@ -259,7 +277,8 @@ export function cover(g, kind, id, amount, until) {
     bg.direction !== "RECEIVED" ||
     !until ||
     bg.valid_to < until ||
-    bg.valid_to < g.day
+    bg.valid_to < g.day ||
+    bg.returned_on
   )
     return false;
   const table = kind === "ADVANCE" ? "ctr_advances" : "ctr_retention_releases";

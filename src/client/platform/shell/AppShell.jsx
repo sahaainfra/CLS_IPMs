@@ -116,6 +116,10 @@ function current() {
   if(change){route.path="/ctr/work-orders";route.id=change[1];route.revision=change[2];}
   const material=route.path.match(/^\/ctr\/material-recons\/([\w-]+)$/);
   if(material){route.path="/ctr/material-recons";route.id=material[1];}
+  const closing=route.path.match(/^\/ctr\/work-orders\/([\w-]+)\/closure$/);
+  if(closing){route.path="/ctr/closing";route.id=closing[1];}
+  const closingPaper=route.path.match(/^(\/ctr\/(?:closing|no-dues|completion-certificates))\/([\w-]+)$/);
+  if(closingPaper){route.path=closingPaper[1];route.id=closingPaper[2];}
   const debitNote=route.path.match(/^\/ctr\/debit-notes\/([\w-]+)$/);
   if(debitNote && debitNote[1]!=="new"){route.path="/ctr/debit-notes";route.id=debitNote[1];}
   const financePaper=route.path.match(/^\/ctr\/(advances|retention-releases)\/([\w-]+)$/);

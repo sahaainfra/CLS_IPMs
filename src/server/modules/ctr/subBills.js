@@ -16,6 +16,7 @@ import {
 } from "./service.js";
 import { party } from "./workOrders.js";
 import { holdWords } from "./payCheck.js";
+import { finalBillGate } from "./closure.js";
 import { settingOf } from "./values.js";
 import { pageBounds } from "./jmsPool.js";
 import {
@@ -354,6 +355,15 @@ function save(g, b, key) {
     409,
     "There is already an open bill for this work order",
   );
+  check(
+    !s.one(
+      "SELECT 1 FROM ctr_bills WHERE work_order_id=? AND final=1 AND state='APPROVED' AND deleted_at IS NULL AND id<>?",
+      o.id,
+      bill?.id || "",
+    ),
+    409,
+    "The final bill of this work order is approved",
+  );
   const f = calculate(g, b);
   const id = s.save(
     bills,
@@ -434,6 +444,7 @@ export function submitBill(d, r, key) {
   const g = scope(d, r.actor, r.params.id, create);
   const bill = g.bill;
   const b = { ...parse(bill).input, version: r.body?.version ?? bill.version };
+  if (b.kind === "FINAL") finalBillGate(g, bill, b.lineIds);
   return submit(save(g, b, key + "-refresh"), key);
 }
 export function paymentCheck(g) {

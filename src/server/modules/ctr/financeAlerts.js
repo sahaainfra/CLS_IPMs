@@ -74,6 +74,7 @@ export function financeNeeds(deps, actor, projectId) {
       for (const bg of guarantees(g)) {
         if (
           bg.days > warn ||
+          bg.returned ||
           bg.decision === "Invoke approved" ||
           bg.decision === "Invocation declined"
         )

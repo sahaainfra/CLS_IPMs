@@ -18,6 +18,11 @@ import * as lab from "./labour.js";
 import * as pc from "./payCheck.js";
 import {saveMonth,verifyMonth} from "./compliance.js";
 import {labourView} from "../../../shared/labour.js";
+import {closureMake,closureView} from "../../../shared/closure.js";
+import {closeOrder,getClosure,listClosures,startClosure} from "./closure.js";
+import {createNoDues,getNoDues,listNoDues,submitNoDues} from "./noDues.js";
+import {printNoDues} from "./noDuesPrint.js";
+import {createCertificate,getCertificate,listCertificates,printCertificate,submitCertificate} from "./certificates.js";
 import {sendNote,acknowledge,dispute} from "./debitAnswer.js";
 import {notePrint} from "./debitPrint.js";
 import {measurementSheet,barSchedule} from "./jmsPrint.js";
@@ -56,6 +61,20 @@ import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js"
 import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
 import {amendRight,closeRight} from "./changeLines.js";
 export const ctrRoutes = [
+ ["get","/ctr/closures",closureView,listClosures],
+ ["get","/ctr/work-orders/:id/closure",closureView,getClosure],
+ ["post","/ctr/work-orders/:id/closure",closureMake,startClosure],
+ ["post","/ctr/work-orders/:id/close",closureMake,closeOrder],
+ ["get","/ctr/no-dues",closureView,listNoDues],
+ ["post","/ctr/no-dues",closureMake,createNoDues,201],
+ ["get","/ctr/no-dues/:id",closureView,getNoDues],
+ ["post","/ctr/no-dues/:id/submit",closureMake,submitNoDues],
+ ["get","/ctr/no-dues/:id/print",closureView,printNoDues],
+ ["get","/ctr/completion-certificates",closureView,listCertificates],
+ ["post","/ctr/completion-certificates",closureMake,createCertificate,201],
+ ["get","/ctr/completion-certificates/:id",closureView,getCertificate],
+ ["post","/ctr/completion-certificates/:id/submit",closureMake,submitCertificate],
+ ["get","/ctr/completion-certificates/:id/print",closureView,printCertificate],
  ["get","/ctr/sub-labour",labourView,lab.subLabour],
  ["post","/ctr/sub-labour",labourView,lab.recordDay,201],
  ["get","/ctr/sub-manpower",labourView,lab.subManpower],

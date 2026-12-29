@@ -345,6 +345,8 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
   const [orderId, pick] = useState(m?.work_order_id || ""),
     [book, select] = useState(m?.book_no || ""),
     [photos, attach] = useState([]),
+    [final, end] = useState(!!m?.final),
+    [words, write] = useState(""),
     [busy, lock] = useState(false),
     [message, fail] = useState("");
   const [lines, edit] = useState(() =>
@@ -381,6 +383,8 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
       workOrderId: o.id,
       revision: o.revision,
       book,
+      final,
+      finalWords: final ? words.trim() : undefined,
       location: [f.site, f.area, String(f.place).trim()]
         .filter(Boolean)
         .join(" · "),
@@ -548,6 +552,26 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
         {t("Photos")} ·{" "}
         {photos.length + (m?.files.filter((f) => f.photo).length || 0)}
       </div>
+      <section className="panel padBox jmsFields">
+        <label className="jmsCheck">
+          <input
+            type="checkbox"
+            checked={final}
+            onChange={(e) => end(e.target.checked)}
+          />
+          {t("Final measurement")}
+        </label>
+        {final && (
+          <label>
+            {t("Why some items were not done")}
+            <input
+              value={words}
+              maxLength={500}
+              onChange={(e) => write(e.target.value)}
+            />
+          </label>
+        )}
+      </section>
       {message && <p role="alert">{t(message)}</p>}
       <PhoneActionBar t={t}>
         <button type="submit" disabled={!o || busy}>

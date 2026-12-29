@@ -7,10 +7,11 @@ import { usePhotoQueue } from "../../platform/workdesk/RecordFiles";
 import { PunchPage } from "../hr/PunchPage";
 import { WorkBoard } from "./WorkBoard";
 import { personalText } from "./personalLabels";
+import { Answers } from "../ctr/closingParts";
 import "../hr/hr.css";
 import "./personal.css";
 
-function MyDay({ data, t, go, route, actor, scope }) {
+function MyDay({ data, t, go, route, actor, scope, refresh }) {
   const queued = usePhotoQueue(actor, scope === "all" ? "" : scope);
   const [code, pick] = useState(scope);
   const sites = data.attendance;
@@ -86,9 +87,8 @@ function MyDay({ data, t, go, route, actor, scope }) {
                       {t("Waiting to send")} · {queued.length}
                     </p>
                   )}
-                  {rows.map((r) => (
+                  {rows.map((r) => (<div key={r.id}>
                     <button
-                      key={r.id}
                       className="workRow"
                       onClick={() => {
                         if (r.link?.startsWith("/")) location.hash = r.link;
@@ -108,7 +108,19 @@ function MyDay({ data, t, go, route, actor, scope }) {
                       </span>
                       <span>›</span>
                     </button>
-                  ))}
+                    {r.noDues?.department && (
+                      <div className="dayAnswer">
+                        {r.noDues.open.map((l) => <small key={l}>{l}</small>)}
+                        <Answers
+                          taskId={r.noDues.taskId}
+                          reference={r.title}
+                          open={r.noDues.open}
+                          language={actor.language}
+                          done={refresh}
+                        />
+                      </div>
+                    )}
+                  </div>))}
                 </section>
               ),
           )}

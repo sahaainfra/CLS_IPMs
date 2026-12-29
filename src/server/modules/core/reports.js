@@ -269,7 +269,7 @@ export function reports(deps, actor) {
     if(Object.hasOwn(subReportKeys,reportKey)){
       const data=readOwned("ctr",deps,actor,reportKey,{...filters,projectId:project||"all"});
       check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
-      check(!docType&&!docId,403,"Report approval mismatch");
+      check(docId===data.single?.docId&&docType===data.single?.docType,403,"Report approval mismatch");
     }
     const proj = Object.hasOwn(projectPermissions,reportKey)?projectReport(deps,actor,reportKey,{...filters,projectId:project||"all"},extension):null;
     if(proj){
@@ -397,7 +397,7 @@ export function reports(deps, actor) {
       let history = reportKey === "pay-payslip" ? payslipHistory : undefined;
       if (docType !== undefined || docId !== undefined) {
         check(
-          (project || estimate?.single) && (planning?.single || bud?.single || estimate?.single || proj?.single || pay || reportKey.startsWith("inv-") || ["plan-programme","plan-weekly","proc-comparison","ctr-work-comparison","ctr-work-order","proc-order"].includes(reportKey) || rowCount === 1),
+          (project || estimate?.single) && (planning?.single || bud?.single || estimate?.single || proj?.single || pay || reportKey.startsWith("inv-") || ["plan-programme","plan-weekly","proc-comparison","ctr-work-comparison","ctr-work-order","ctr-no-dues","proc-order"].includes(reportKey) || rowCount === 1),
           422,
           "A single document needs one project and row",
         );

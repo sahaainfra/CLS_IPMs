@@ -907,6 +907,7 @@
   "ctr.matrecon.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN", "SK", "SE"],
   "ctr.matrecon.create": ["SK", "QS"],
   "ctr.labour.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN", "SE", "HRMGR"],
+  "ctr.closure.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN", "SE", "SK", "PMSUP", "QCE", "HSEE", "HRMGR"],
   "ctr.closure.create": ["QS"],
   "ctr.statement.view": ["QS", "PROCIC", "PROCMGR", "COMMGR", "PM", "ACCMGR", "CFO", "PD", "DIR", "PCMGR", "PLAN"],
   "ctr.balconf.send": ["QS", "ACCMGR"],

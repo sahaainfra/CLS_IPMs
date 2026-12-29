@@ -30,6 +30,14 @@ export function Totals({ f, t, b, dates }) {
           {t("Brought forward")} · {money(f.carry)}
         </b>
       )}
+      {f.release && (
+        <div className="jmsSplit">
+          <span>
+            {t("Retention held")} · {t("Due date")} {dates(f.release.dueOn)}
+          </span>
+          <b>{money(f.release.heldPaise)}</b>
+        </div>
+      )}
       {b && (
         <div className="jmsSplit">
           <b>
