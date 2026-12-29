@@ -59,7 +59,7 @@ test("the chart, cost codes and mapping hold the approved changes", async () => 
   assert.equal(account("560007").label, "Waiting for approval");
   assert.equal(account("560007").waiting.reference, "FMC-6");
   const codes = await get("fin/cost-codes");
-  assert.deepEqual(codes.counts, { heads: 6, codes: 19 });
+  assert.deepEqual(codes.counts, { heads: 6, codes: 20 });
   const rmc = codes.rows.find((r) => r.code === "MAT-RMC");
   assert.deepEqual(
     [rmc.head, rmc.account, rmc.state],

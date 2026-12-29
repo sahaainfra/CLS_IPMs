@@ -32,3 +32,7 @@
 | BPIC | Batching Plant In-charge |
 | PLANTMGR | Plant Manager |
 | EST | Estimator |
+| ESTMGR | Estimation Manager |
+| TDRMGR | Tender Manager |
+| TDREX | Tender Executive |
+| MD | Managing Director |

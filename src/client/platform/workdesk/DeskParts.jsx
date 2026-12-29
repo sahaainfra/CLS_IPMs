@@ -81,6 +81,7 @@ const glyphs = {
   budgets: Calculator,
   drawings: Ruler,
   tenders: ClipboardList,
+  bd: ClipboardList,
   agentic: ListChecks,
   ui: Settings,
 };

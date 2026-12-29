@@ -593,3 +593,13 @@ Read [PRINT_FORMATS](PRINT_FORMATS.md). The page engine is in `src/shared/print/
 Own signatures: `src/server/modules/core/signatures.js` (`sig_profiles`, `sig_signatures`). `place` runs only in `workflow.transition`. `sign(boxes, { docType, docId })` gives a paper its boxes, pictures and check code; pass its answer to `printPaper` as `signed`. A printed document names `formatNo` and `printed` in its workflow resolver, and `outsideStep` when a step belongs to the other party.
 
 Stores: use `src/server/modules/inv/`. `post` in `posting.js` is the only writer of stock. Document types of its moves are the chain names (`INV_ISSUE` is what the days of stock are counted from). `nextNumber` and `invScope` are in `service.js`, `setUpStore`, `setLevel` and `setItemRule` in `stores.js`. A receipt that waits for its order has the kind `AWAITED` until `order_id` is set. A transfer on the road has the state `DISPATCHED`. The challan photo is a file of the record `INV_GRN`.
+
+### Tenders and rate schedules (ERP-355)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /bd/settings/rate-schedules | ff.bd.p0850 | bd.settings.manage |
+
+Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) and `ra_sor_items`. A schedule of the whole company has `company_wide=1` and is made by `src/server/modules/mdm/books.js`; the books of one project keep `schedules.js` and the type `MDM_SOR`. `authority_id` holds the `id` of `ra_sor_authorities`, `discipline` a code of `ra_disciplines`, `book_kind` a code of `bookKinds` in `src/shared/rateSchedules.js`. Read both masters through `mdm/masters.js`. A row without a company is the start list. `releasedProfile(s, code)` in `mdm/ohpProfiles.js` gives the percentages of a costing. No percentage is written in the program.
+
+Tenders are in `src/server/modules/bd/`, one service file for each area: `leads.js`, `tenders.js`, `submissions.js`, `awards.js`, `credentials.js`, `options.js`. Each file exports `tables`, `routes` and `resolvers`, and `index.js` and `routes.js` collect them. `bdOption(s, key)` reads an option of `src/shared/bdOptions.js`. `tenderFilter`, `seesTender` and `openTender` in `access.js` decide who sees a tender. `companyPaper` in `src/server/platform/workflow/companyPapers.js` is the approval of a paper of the whole company, which is filed under the first project. The steps are in `seeds/base/approval-matrix-10.js`, the alerts of the last yes in `seeds/base/approval-alert-catalogue-10.js`. Money goes to Accounts with the events `bd.post.*`. New roles: ESTMGR, TDRMGR, TDREX, MD.

@@ -10,6 +10,7 @@ const moneyPermissions = {
   plant: "plant.register.view",
   rmc: "rmc.batch.view",
   bud: "bud.ledger.view",
+  bd: "bd.emd.view",
   proj: "proj.project.view",
   bill: "bill.control_tower.view",
   // A Site Engineer reads work orders without their money.

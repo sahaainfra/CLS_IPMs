@@ -53,7 +53,7 @@ everySize(
     await download(row("Payment terms"), "PDF");
     await review(page, w, "reports", root);
     await row("Cost heads and cost codes").locator(".finOpen").click();
-    await expect(m.locator(".finTotals")).toContainText("6 heads · 19 codes");
+    await expect(m.locator(".finTotals")).toContainText("6 heads · 20 codes");
     await review(page, w, "reports-codes", root);
     await open("changes");
     await expect(m.locator(".status")).toContainText("WAITING: FMC-6");

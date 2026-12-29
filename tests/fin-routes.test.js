@@ -19,7 +19,7 @@ const routes = [
     "fin/cost-codes",
     ["code", "name", "head", "account", "state", "label"],
     "naveen.k",
-    19,
+    20,
   ],
   [
     "fin/category-mappings",

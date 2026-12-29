@@ -123,8 +123,9 @@ import {procRoutes} from "../src/server/modules/proc/routes.js";
 import {financeRoutes,otherFinanceRoutes} from "../src/server/modules/fin/routes.js";
 for(const [method,path] of [...visitRoutes,...billRoutes,...financeRoutes,...otherFinanceRoutes])expected.add(method+" "+path);
 import {ctrRoutes} from "../src/server/modules/ctr/routes.js";
+import {bdRoutes} from "../src/server/modules/bd/routes.js";
 import {invRoutes} from "../src/server/modules/inv/routes.js";
-for(const [method,path,permission] of [...procRoutes,...invRoutes,...ctrRoutes]){assert.ok(Object.hasOwn(baseline,permission),path);expected.add(method+" "+path);}
+for(const [method,path,permission] of [...procRoutes,...invRoutes,...ctrRoutes,...bdRoutes]){assert.ok(Object.hasOwn(baseline,permission),path);expected.add(method+" "+path);}
 expected.add("get /plant/home");
 expected.add("get /plant/list");
 expected.add("get /plant/record");

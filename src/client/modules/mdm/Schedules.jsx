@@ -47,8 +47,8 @@ function Edition({ data, go, t, close, rateBar }) {
       {t(label)}
       <select name={name} defaultValue={book?.[name]}>
         {options.map((v) => (
-          <option key={v} value={v}>
-            {t(v)}
+          <option key={v.code} value={v.code}>
+            {t(v.name)}
           </option>
         ))}
       </select>
@@ -115,7 +115,11 @@ function Edition({ data, go, t, close, rateBar }) {
           </select>
         </label>
         {choice("book_kind", "Schedule type", data.kinds)}
-        {field("authority_id", "Authority", book?.authority_id)}
+        {choice(
+          "authority_id",
+          "Authority",
+          data.authorities.map((a) => ({ code: a.id, name: a.name })),
+        )}
         {choice("discipline", "Discipline", data.disciplines)}
         {field("code", "Code", book?.code)}
         {field("year_label", "Edition")}
@@ -279,7 +283,8 @@ export function Schedules(props) {
               <Badge book={book} t={t} />
             </div>
             <span>
-              {book.authority_id} · {t(book.discipline)} · {book.region_label}
+              {t(book.authorityName)} · {t(book.disciplineName)} ·{" "}
+              {book.region_label}
             </span>
             <small>
               {fmtDate(book.effective_from)}{" "}
@@ -315,10 +320,10 @@ export function Schedules(props) {
                 <Badge book={b} t={t} />
               </span>
               <span>
-                {b.authority_id} · {t(b.book_kind)}
+                {t(b.authorityName)} · {t(b.kindName)}
               </span>
               <span>
-                {t(b.discipline)} · {b.project_id}
+                {t(b.disciplineName)} · {b.project_id}
               </span>
               <small>
                 {b.itemCount} {t("Items")} · {fmtDate(b.effective_from)}

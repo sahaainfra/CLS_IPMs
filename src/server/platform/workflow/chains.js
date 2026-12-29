@@ -1,3 +1,4 @@
+import { matrix10 } from "../../../../seeds/base/approval-matrix-10.js";
 const pm = { code: "PM", role: "PM", label: "Project Manager" };
 const finance = { code: "FIN", role: "ACCMGR", label: "Finance" };
 const control = {
@@ -133,6 +134,8 @@ export const chains = {
   CTR_WO_CLOSE: [{"code": "SE", "role": "SE", "label": "Final measurement", "when": {"field": "full", "equals": true}, "reason": "The closing checklist is switched off"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance", "when": {"field": "full", "equals": true}, "reason": "The closing checklist is switched off"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "full", "equals": true}, "reason": "The closing checklist is switched off"}],
   CTR_SUB_CERT: [{"code": "SE", "role": "SE", "label": "Site Engineer check"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "PD", "role": "PD", "label": "Project Director"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
+  // Tenders and rate schedules. The rows of wf_definitions decide.
+  ...matrix10,
   FIN_MASTER: [
     {
       ...finance,

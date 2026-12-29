@@ -8,6 +8,7 @@ import {est} from "./est/index.js";
 import { inv } from "./inv/index.js";
 import { ctr } from "./ctr/index.js";
 import { rmc } from "./rmc/index.js";
+import { bd } from "./bd/index.js";
 import { plant } from "./plant/index.js";
 import {mdm} from "./mdm/index.js";
 import {ops} from "./ops/index.js";
@@ -38,6 +39,7 @@ export const registry = [
   {code:"hse",routePrefix:"/hse",tables:["hse_esg_readings","hse_observations"],mount(api,deps){mountEnergy(api,deps,true)}},
   inv,
   ctr,
+  bd,
   plant,
   mdm,
   ops,

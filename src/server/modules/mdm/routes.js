@@ -9,10 +9,13 @@ import { nextCode, checkItem, requestItem } from "./items.js";
 import { register } from "./service.js";
 import { readPage, writePage } from "./pages.js";
 import { mdmHome } from "./home.js";
+import { listAuthorities, listDisciplines } from "./books.js";
 import { replay } from "../../platform/http/idempotency.js";
 const reads = {
   "rate-analyses": rateAnalyses,
   "rate-analyses/:id": rateAnalyses,
+  "sor/authorities": listAuthorities,
+  "sor/disciplines": listDisciplines,
   "sor/books": schedules,
   "sor/books/:id/items": schedules,
   "item-categories": (d, a, q) =>
