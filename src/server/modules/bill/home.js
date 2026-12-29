@@ -15,7 +15,7 @@ import {
 } from "../../../shared/bill.js";
 import { can } from "../../platform/authz/index.js";
 import { billPageBuilt } from "../../../shared/billPages.js";
-import { registerMyDaySection } from "../ui/myDay.js";
+import { registerMyDaySection } from "../ui/myDaySections.js";
 import { store, today } from "../updates/store.js";
 import { dueSteps } from "./followups.js";
 import { flagOn } from "./service.js";

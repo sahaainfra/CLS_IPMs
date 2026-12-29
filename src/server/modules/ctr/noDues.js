@@ -6,7 +6,7 @@ import { workflow } from "../../platform/workflow/service.js";
 import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { instant, store } from "../updates/store.js";
-import { registerMyDaySection } from "../ui/myDay.js";
+import { registerMyDaySection } from "../ui/myDaySections.js";
 import { debitFlag, debitMake } from "../../../shared/debitNotes.js";
 import {
   closureFlag as flag,

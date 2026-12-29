@@ -13,7 +13,7 @@ import {
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
-import { registerMyDaySection } from "../ui/myDay.js";
+import { registerMyDaySection } from "../ui/myDaySections.js";
 import { store, today } from "../updates/store.js";
 import { moving } from "./coming.js";
 import { passLines, passWords } from "./gatePasses.js";

@@ -11,7 +11,7 @@ import { sitePageBuilt } from "../../../shared/sitePages.js";
 import { say } from "../../../shared/words/say.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
-import { registerMyDaySection } from "../ui/myDay.js";
+import { registerMyDaySection } from "../ui/myDaySections.js";
 import { store } from "../updates/store.js";
 import { optionOf } from "./options.js";
 const entries = [
