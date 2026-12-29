@@ -371,11 +371,12 @@ test("the Excel of the register has the rows of the page and stays in the downlo
   });
 });
 test("with its flag off a page is not there", async () => {
-  const set = (enabled) =>
-    db.prepare("UPDATE core_feature_flags SET enabled=? WHERE flag='ff.engg.p1102' AND scope='environment' AND target='test'").run(enabled);
-  set(0);
+  const flag = "FROM core_feature_flags WHERE flag='ff.engg.p1102' AND scope<>'default'",
+    on = db.prepare("SELECT id,enabled " + flag).all(),
+    set = db.prepare("UPDATE core_feature_flags SET enabled=? WHERE id=?");
+  for (const { id } of on) set.run(0, id);
   await refused("raju.b", "engg/site-drawings", 404);
-  set(1);
+  for (const { id, enabled } of on) set.run(enabled, id);
   assert.equal((await site("mahender.g")).rows[0].number, "NH44-STR-GR-11");
 });
 test("without a sign-in nothing opens", async () => {

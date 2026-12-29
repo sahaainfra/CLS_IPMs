@@ -340,7 +340,8 @@
   width: 100%;
   border-collapse: collapse;
 }
-.enggCompare :is(th, td) {
+.enggForm.enggCompare :is(th, td) {
+  overflow-wrap: break-word;
   padding: 7px 6px;
   border-top: 1px solid var(--edge);
   text-align: start;
