@@ -273,7 +273,7 @@
   "Pick the item of the item list. Without a code Stores cannot be asked for it.": {"en": "Pick the item of the item list. Without a code Stores cannot be asked for it.", "te": "ఐటమ్ లిస్ట్ నుంచి ఎంచుకోండి. కోడ్ లేకుండా స్టోర్స్‌ను అడగలేరు.", "hi": "आइटम लिस्ट से चुनें। कोड के बिना स्टोर से नहीं मांग सकते।", "state": "new"},
   "Planned quantities from approved sheets. They are no measurement.": {"en": "Planned quantities from approved sheets. They are no measurement.", "te": "ఇవి అప్రూవ్ అయిన షీట్ల ప్లాన్ క్వాంటిటీలు. కొలతలు కావు.", "hi": "ये मंज़ूर शीट की प्लान मात्रा हैं। माप नहीं हैं।", "state": "new"},
   "Planned quantity": {"en": "Planned quantity", "te": "ప్లాన్ క్వాంటిటీ", "hi": "प्लान की मात्रा", "state": "new"},
-  "Post progress": {"en": "Post progress", "te": "ఎంత అయ్యిందో వేయండి", "hi": "कितना हुआ, डालें", "state": "new"},
+  "Post progress": {"en": "Post progress", "te": "ప్రోగ్రెస్ వేయండి", "hi": "कितना हुआ, डालें", "state": "new"},
   "Proof needed": {"en": "Proof needed", "te": "కావాల్సిన రుజువు", "hi": "ज़रूरी सबूत", "state": "new"},
   "Ready concrete": {"en": "Ready concrete", "te": "రెడీ కాంక్రీట్", "hi": "तैयार कंक्रीट", "state": "new"},
   "Remark, if any": {"en": "Remark, if any", "te": "రిమార్క్ ఉంటే", "hi": "टिप्पणी, अगर हो", "state": "new"},

@@ -14,6 +14,7 @@ import { seedSiteRequestRows } from "../seeds/demo/siteRequests.js";
 import { withBudget } from "../src/server/modules/bud/service.js";
 import { withInv } from "../src/server/modules/inv/index.js";
 import { createIssue } from "../src/server/modules/inv/issues.js";
+import { cancelRequisition } from "../src/server/modules/inv/requisitions.js";
 import { withProc } from "../src/server/modules/proc/index.js";
 const clock = Date.parse("2026-12-18T06:30:00Z");
 let code, data, desk;
@@ -160,6 +161,8 @@ everySize(
     await expect(card(made.reference)).toContainText("Waiting with");
     await expect(card(made.reference)).toContainText("Naresh P");
     await review(page, w, "item-asked", true, card(made.reference));
+    // The next width starts from the same rest of the norm.
+    cancelRequisition(desk.deps, desk.who("raju.b"), made.id, crypto.randomUUID());
     // Material that stands at the work front: photo, then one press.
     const slip = handOut();
     await page.goto("/#/site/desk?project=LVR-A");
