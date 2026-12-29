@@ -5,7 +5,6 @@
   "Daily against measurement book": {"en": "Daily against measurement book", "te": "రోజు కొలత, మెజర్‌మెంట్ బుక్ పోలిక", "hi": "रोज़ की माप और माप पुस्तिका", "state": "new"},
   "Daily total": {"en": "Daily total", "te": "రోజు కొలతల మొత్తం", "hi": "रोज़ की माप का कुल", "state": "new"},
   "Give a reason for this quantity": {"en": "Give a reason for this quantity", "te": "ఈ క్వాంటిటీకి కారణం రాయండి", "hi": "इस मात्रा की वजह लिखें", "state": "new"},
-  "Send for check": {"en": "Send for check", "te": "చెక్‌కు పంపండి", "hi": "जांच के लिए भेजें", "state": "new"},
   "No planned work for this day. Add the work that was done.": {"en": "No planned work for this day. Add the work that was done.", "te": "ఈ రోజుకు ప్లాన్ చేసిన పని లేదు. చేసిన పనిని చేర్చండి.", "hi": "इस दिन के लिए काम प्लान नहीं है। जो काम हुआ उसे जोड़ें।", "state": "new"},
   "The work has no activity": {"en": "The work has no activity", "te": "ఈ పనికి యాక్టివిటీ లేదు", "hi": "इस काम की गतिविधि नहीं है", "state": "new"},
   "Find the activity": {"en": "Find the activity", "te": "యాక్టివిటీ వెతకండి", "hi": "गतिविधि खोजें", "state": "new"},

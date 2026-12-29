@@ -29,7 +29,6 @@
   "Every approved paper is in the books.": {"en": "Every approved paper is in the books.", "te": "అప్రూవ్ అయిన ప్రతి పేపర్ లెక్కల్లో ఉంది.", "hi": "हर मंज़ूर कागज़ खातों में है.", "state": "new"},
   "Waiting to post: {n}": {"en": "Waiting to post: {n}", "te": "పోస్ట్ కావాల్సినవి: {n}", "hi": "पोस्ट होने बाकी: {n}", "state": "new"},
   "Rule version": {"en": "Rule version", "te": "నియమం వెర్షన్", "hi": "नियम का वर्शन", "state": "new"},
-  "Failed": {"en": "Failed", "term": "failed.test_or_check", "state": "new"},
   "Last posted": {"en": "Last posted", "te": "చివరిగా పోస్ట్ అయింది", "hi": "पिछली पोस्टिंग", "state": "new"},
   "New rules wait for approval in {number}": {"en": "New rules wait for approval in {number}", "te": "కొత్త నియమాలు అప్రూవల్ కోసం ఉన్నాయి: {number}", "hi": "नए नियम मंज़ूरी के लिए रुके हैं: {number}", "state": "new"},
   "First rules that the company does not have: {n}": {"en": "First rules that the company does not have: {n}", "te": "కంపెనీలో ఇంకా లేని మొదటి నియమాలు: {n}", "hi": "कंपनी में अभी नहीं हैं, पहले नियम: {n}", "state": "new"},

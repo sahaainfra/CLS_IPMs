@@ -249,7 +249,7 @@ const listAll = (table) => (deps, { actor, query }) => {
   return {
     rows: g.s
       .all(
-        `SELECT * FROM ${table} WHERE company_id=? AND project_id=? AND state<>'REPLACED' AND deleted_at IS NULL ORDER BY reference,revision LIMIT 200`,
+        `SELECT * FROM ${table} WHERE company_id=? AND project_id=? AND state<>'REPLACED' AND deleted_at IS NULL ORDER BY reference,created_at LIMIT 200`,
         g.s.c,
         g.projectId,
       )

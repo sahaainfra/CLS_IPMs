@@ -190,7 +190,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
-    81 + // Four daily measurement sheets with their rows, photos, numbers and seven decisions, and the progress of slab 14 (ERP-095)
+    78 + // Four daily measurement sheets with their rows, photos, numbers and seven decisions, and four rows that wait for their inspection (ERP-095, ERP-103)
     59 + // The chapters and headings of the schedules, correction slip 3 with its approvals and alert, and the cost index of the older year
     19 + // WOP-0002 amendment, revision snapshots, budget checks and workflow decisions
     19 + // Two work orders, terms, numbers, gate results and four approval decisions
