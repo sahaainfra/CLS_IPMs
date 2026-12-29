@@ -397,6 +397,9 @@ function fill(g, rows, quantityMilli, shortMilli) {
 // The ledger reads these events too. Whichever file comes first defines them.
 defineEvent("inv.grn.posted", { module: "inv" });
 defineEvent("bill.vendor.posted", { module: "bill" });
+// The bill of material that came with a receipt: only its quantity on the order.
+// Its cost is in the budget since the receipt.
+defineEvent("ap.line.billed", { module: "ap" });
 defineEvent("inv.grn.value_replaced", {
   module: "inv",
   fields: ["projectId", "docNo", "eventId", "consumes"],
@@ -415,6 +418,10 @@ on(
 );
 on(
   "bill.vendor.posted",
+  moved("BILL", (p) => p.eventId),
+);
+on(
+  "ap.line.billed",
   moved("BILL", (p) => p.eventId),
 );
 // A wrong link is undone: what it added to the order goes off again, from the

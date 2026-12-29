@@ -482,5 +482,9 @@
   "hse.talk.create": ["SUPERVISOR", "SE", "HSEE", "HSEMGR"],
   "hse.labour_document.view": ["HSEE", "HSEMGR", "CM", "PM", "PD"],
   "hse.labour_document.edit": ["HSEMGR", "PM"],
-  "fin.trace.view": ["CFO", "ACCMGR", "ACC", "DIR"]
+  "fin.trace.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.ap.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "PROCMGR", "PROCIC"],
+  "fin.ap.create": ["ACCMGR", "ACC"],
+  "fin.ap.hold": ["CFO", "ACCMGR"],
+  "fin.ap.answer": ["SK", "PROCMGR", "PROCIC", "CFO", "ACCMGR", "ACC", "DIR", "PD", "PM"]
 }

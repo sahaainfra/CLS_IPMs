@@ -55,6 +55,7 @@ function target(s, record) {
   check(place !== "", 422, "This option has no value of its own there");
   return { option, place, level };
 }
+const most = { SHARE: 10000, DAYS: 3650 };
 function checkField(name, v) {
   const { type, choices } = optionFields[name];
   if (type === "SWITCH") check(typeof v === "boolean", 422, "Choose On or Off");
@@ -62,11 +63,13 @@ function checkField(name, v) {
     check(Object.hasOwn(choices, v ?? ""), 422, "Choose a value of the list");
   else
     check(
-      Number.isSafeInteger(v) && v >= 0 && v <= (type === "SHARE" ? 10000 : 1e9),
+      Number.isSafeInteger(v) && v >= 0 && v <= (most[type] ?? 1e9),
       422,
       type === "SHARE"
         ? "A percentage is from 0 to 100, with two decimals"
-        : "Check the amount",
+        : type === "DAYS"
+          ? "Check the number of days"
+          : "Check the amount",
     );
 }
 export const accountsOption = {

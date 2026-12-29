@@ -51,6 +51,9 @@ export const linksOf = (s, lineId) =>
 // What of a received line has no order yet.
 export const openMilli = (l) =>
   l.accepted_milli - l.linked_milli - l.returned_milli - l.closed_milli;
+// Who wants to know that an order now covers a received line, or that it was
+// closed without one: called at the end of that step, in its transaction.
+export const linkWatchers = new Set();
 const waitingOrder = ["DRAFT", "RETURNED", "SUBMITTED"],
   approvedOrder = ["APPROVED", "ISSUED"];
 const holds = (g, ...codes) =>
@@ -483,6 +486,7 @@ function activate(g, { k, lineId, milli, orderMilli, paise }) {
   if (!grn.vendor_id)
     s.save("inv_grns", { vendor_id: x.vendor_id }, s.find("inv_grns", grn.id));
   settle(g, grn.id, value - paise);
+  for (const tell of linkWatchers) tell(g, grn.id);
 }
 function effectsOf(g, line, linkId, correctionId, split) {
   for (const { move, paise } of split.effects)
@@ -1095,6 +1099,7 @@ export const closeResolver = (deps) => ({
       now,
     );
     settle(g, grn.id, more);
+    for (const tell of linkWatchers) tell(g, grn.id);
   },
 });
 // What the bill of the supplier waits for, line by line.
