@@ -24,6 +24,13 @@ import { store, today } from "../updates/store.js";
 import { longDay, paper } from "./print.js";
 import { chooseProject, nextNumber, procScope } from "./service.js";
 import { creditTerms, onHold, vendorRows } from "./vendors.js";
+import {
+  askedTerms,
+  exceptionsOf,
+  saveExceptions,
+  templateChoices,
+  termsToAsk,
+} from "./rfqTerms.js";
 export const live = (g, table, column, id) =>
   g.s.all(
     `SELECT * FROM ${table} WHERE company_id=? AND ${column}=? AND deleted_at IS NULL ORDER BY created_at,rowid`,
@@ -37,7 +44,7 @@ export const indentLinesOf = (g, rfqLineId) =>
     rfqLineId,
   );
 // The category that the purchase plan, the item master or the item code names.
-function categoryOf(g, line) {
+export function categoryOf(g, line) {
   const known = (code) =>
     code &&
     g.s.one(
@@ -114,6 +121,7 @@ export function rfqStart(deps, actor, projectId) {
       needBy: l.need_by,
     })),
     vendors: vendorRows(g.s, today(deps)),
+    templates: templateChoices(g),
   };
 }
 export function createRfq(deps, actor, b, key) {
@@ -192,6 +200,7 @@ export function createRfq(deps, actor, b, key) {
       "Fewer than three vendors: give the reason in 10 letters or more",
     );
   const id = s.save("proc_rfqs", {
+    ...termsToAsk(g, kind, lines, b.templateId),
     project_id: g.projectId,
     reference: nextNumber(g, "RFQ", key),
     kind,
@@ -359,6 +368,7 @@ function saveQuote(g, rfq, vendorId, b, old = null) {
       before.find((x) => x.rfq_line_id === l.lineId),
     );
   }
+  if (b.exceptions !== undefined) saveExceptions(g, rfq, id, b.exceptions);
   for (const line of before)
     if (!b.lines.some((l) => l.lineId === line.rfq_line_id))
       s.save(
@@ -485,6 +495,7 @@ export function oneRfq(deps, actor, id) {
   return {
     ...summary(g, rfq),
     terms: rfq.terms,
+    orderTerms: askedTerms(g, rfq),
     reason: rfq.few_reason,
     closedOn: rfq.closed_on,
     canSend: rfq.state === "DRAFT" && may(rfqCreate),
@@ -549,6 +560,7 @@ export function oneRfq(deps, actor, id) {
         shorterCredit: usual !== null && q.credit_days < usual,
         deliveryDays: q.delivery_days,
         note: q.note,
+        exceptions: exceptionsOf(g, rfq, q.id),
         lines: lines.map((l) => ({
           lineId: l.rfq_line_id,
           ratePaise: l.rate_paise,
@@ -563,6 +575,13 @@ export function oneRfq(deps, actor, id) {
     }),
   };
 }
+// The clauses the order will have, so that the vendor quotes against them.
+const rfqTermsText = (terms) =>
+  terms && {
+    terms: terms.groups.map(({ title, clauses }) => ({ title, clauses })),
+    termsSource:
+      "Terms: " + terms.template + ", library version " + terms.libraryNo,
+  };
 // The request for one vendor. It names nobody else and shows no rates.
 export async function rfqPdf(deps, actor, id, vendorId, q) {
   const { g, rfq } = rfqScope(deps, actor, id, rfqView);
@@ -635,6 +654,7 @@ export async function rfqPdf(deps, actor, id, vendorId, q) {
         qty: l.quantity_milli,
         unit: l.unit,
       })),
+      ...rfqTermsText(askedTerms(g, rfq, vendor)),
     },
   });
   return { ...made, fileName: rfq.reference + "-" + vendor.code + ".pdf" };

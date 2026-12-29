@@ -17,6 +17,7 @@ import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fullDate } from "../fin/words";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { Shell, tones, useSend } from "./parts";
+import { AskedTerms, ExceptionFields, TemplateChoice } from "./RfqTerms";
 import { procText, quantity } from "./words";
 import "../fin/finance.css";
 import "./proc.css";
@@ -200,6 +201,7 @@ function NewRfq({ go, scope, t }) {
               vendors: chosen.map((v) => v.id),
               closesOn: f.closesOn,
               terms: f.terms,
+              templateId: f.templateId || undefined,
               reason: needsReason ? f.reason : undefined,
             },
             (r) => go(rfqsPath, "All", r.id, scope),
@@ -285,6 +287,13 @@ function NewRfq({ go, scope, t }) {
             {t("Terms asked")}
             <input name="terms" maxLength={500} />
           </label>
+          {kind && (
+            <TemplateChoice
+              key={kind}
+              templates={data.templates}
+              {...{ kind, t }}
+            />
+          )}
           {needsReason && chosen.length > 0 && (
             <label className="wide">
               {t("Why fewer than three vendors")}
@@ -299,7 +308,7 @@ function NewRfq({ go, scope, t }) {
     </div>
   );
 }
-const tabs = ["Lines", "Vendors", "Quotes", "Files"];
+const tabs = ["Lines", "Vendors", "Quotes", "Terms", "Files"];
 function Rfq({ actor, route, go, scope, hasPath, t }) {
   const phone = usePhone(),
     [version, refresh] = useState(0),
@@ -408,7 +417,9 @@ function Rfq({ actor, route, go, scope, hasPath, t }) {
         )}
       </dl>
       <DeskTabs>
-        {tabs.map((name) => (
+        {tabs
+          .filter((name) => name !== "Terms" || data.orderTerms)
+          .map((name) => (
           <button
             key={name}
             aria-pressed={tab === name}
@@ -426,6 +437,7 @@ function Rfq({ actor, route, go, scope, hasPath, t }) {
       {tab === "Quotes" && (
         <Quotes {...{ data, phone, t }} change={(q) => enter(q)} />
       )}
+      {tab === "Terms" && data.orderTerms && <AskedTerms {...{ data, t }} />}
       {tab === "Files" && <Files {...{ data, actor, t }} />}
       {entering && (
         <QuoteSheet
@@ -678,6 +690,9 @@ function QuoteSheet({ data, quote, missing, close, done, t }) {
         };
       }),
     );
+  const [exceptions, except] = useState(() =>
+    (quote.exceptions ?? []).map(({ code, words }) => ({ code, words })),
+  );
   const priced = lines.filter((l) => Number(l.rate) > 0),
     set = (id, key) => (e) =>
       change((all) =>
@@ -699,6 +714,7 @@ function QuoteSheet({ data, quote, missing, close, done, t }) {
         creditDays: Number(f.creditDays),
         deliveryDays: Number(f.deliveryDays),
         note: f.note,
+        ...(data.orderTerms && { exceptions }),
         lines: priced.map((l) => ({
           lineId: l.line.id,
           ...figures(l),
@@ -811,6 +827,14 @@ function QuoteSheet({ data, quote, missing, close, done, t }) {
           {t("Note")}
           <input name="note" maxLength={500} defaultValue={quote.note ?? ""} />
         </label>
+        {data.orderTerms && (
+          <ExceptionFields
+            terms={data.orderTerms}
+            rows={exceptions}
+            set={except}
+            t={t}
+          />
+        )}
         {error && <div className="wide">{error}</div>}
         <div className="wide finButtons">
           <button type="button" disabled={busy} onClick={close}>

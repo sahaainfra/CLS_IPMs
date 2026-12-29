@@ -17,6 +17,7 @@ import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fullDate } from "../fin/words";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { milli, Shell, tones, useSend } from "./parts";
+import { Exceptions } from "./RfqTerms";
 import { procText, quantity } from "./words";
 import "../fin/finance.css";
 import "./proc.css";
@@ -302,6 +303,9 @@ function Statement({ actor, route, go, scope, hasPath, t }) {
             )}
           </section>
         ))
+      )}
+      {!editing && data.termsAsked && (
+        <Exceptions rows={data.exceptions} t={t} />
       )}
       {!editing && (phone || change) && <div>{printButton}</div>}
       {data.sent && !editing && (

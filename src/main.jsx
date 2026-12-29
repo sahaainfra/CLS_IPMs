@@ -18,6 +18,9 @@ applySavedTheme();
 const CheckPaper = lazy(() => import("./client/modules/core/CheckPaper"));
 // The code of a paper opens its check page, with or without a login.
 const checkCode = location.hash.match(/^#check\?([\w-]{10,60})$/)?.[1];
+const VendorOrder = lazy(() => import("./client/modules/proc/VendorOrder"));
+// The page of a vendor, opened without a login by the message it was sent.
+const vendorSecret = location.hash.match(/^#vendor-order\?([0-9a-f]{64})$/)?.[1];
 // The letter of a subcontractor opens from its link without a login.
 const AnswerBalance = lazy(
   () => import("./client/modules/ctr/AnswerBalance"),
@@ -117,7 +120,11 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(
   <ErrorBoundary>
-    {checkCode ? (
+    {vendorSecret ? (
+      <Suspense fallback={null}>
+        <VendorOrder secret={vendorSecret} />
+      </Suspense>
+    ) : checkCode ? (
       <Suspense fallback={null}>
         <CheckPaper code={checkCode} />
       </Suspense>

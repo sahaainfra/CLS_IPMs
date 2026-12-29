@@ -98,8 +98,9 @@ export const chains = {
   // Procurement, provisional until Step 24. The Procurement Manager's own document skips the first step.
   PROC_PLAN: [{"code": "PROCMGR", "role": "PROCMGR", "label": "Procurement Manager", "when": {"field": "makerRole", "except": "PROCMGR"}, "reason": "maker is the Procurement Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance", "when": {"field": "money", "equals": true}, "reason": "nothing is committed"}],
   PROC_INDENT: [{"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance"}],
-  PROC_ORDER: [{"code": "PROCMGR", "role": "PROCMGR", "label": "Procurement Manager", "when": {"field": "makerRole", "except": "PROCMGR"}, "reason": "maker is the Procurement Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amount", "min": 250000000}, "reason": "Below ₹25 lakh"}, {"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "amount", "min": 5000000000}, "reason": "Below ₹5 crore"}],
-  PROC_RELEASE: [{"code": "PROCMGR", "role": "PROCMGR", "label": "Procurement Manager", "when": {"field": "makerRole", "except": "PROCMGR"}, "reason": "maker is the Procurement Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance"}],
+  PROC_ORDER: [{"code": "PROCMGR", "role": "PROCMGR", "label": "Procurement Manager", "when": {"field": "makerRole", "except": "PROCMGR"}, "reason": "maker is the Procurement Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"any": [{"field": "amount", "min": 250000000}, {"field": "termsDeviation", "equals": true}]}, "reason": "Below ₹25 lakh"}, {"code": "DIR", "role": "DIR", "label": "Director", "when": {"any": [{"field": "amount", "min": 5000000000}, {"field": "termCategories", "op": "some", "value": ["PAYMENT", "DISPUTES"]}]}, "reason": "Below ₹5 crore"}],
+  PROC_RELEASE: [{"code": "PROCMGR", "role": "PROCMGR", "label": "Procurement Manager", "when": {"field": "makerRole", "except": "PROCMGR"}, "reason": "maker is the Procurement Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "termsDeviation", "equals": true}, "reason": "All terms standard"}, {"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "termCategories", "op": "some", "value": ["PAYMENT", "DISPUTES"]}, "reason": "Payment and disputes clauses standard"}],
+  PROC_TC_LIBRARY: [{"code": "CFO", "role": "CFO", "label": "CFO"}, {"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "termCategories", "op": "some", "value": ["PAYMENT", "DISPUTES"]}, "reason": "Payment and disputes clauses not changed"}],
   PROC_OPENING: [{"code": "FIN", "role": "ACCMGR", "label": "Finance"}, {"code": "PD", "role": "PD", "label": "Project Director"}],
   // Stores, provisional until Step 24. The rows of wf_definitions decide.
   INV_OPENING: [{"code": "PM", "role": "PM", "label": "Project Manager check"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amount", "min": 1000000000}, "reason": "Below ₹1 crore"}],
@@ -165,8 +166,13 @@ export const documentChains = {
 };
 export function applies({ when, code }, context) {
   if (!when) return true;
+  // One of several reasons is enough, like a high value or changed terms.
+  if (when.any) return when.any.some((x) => applies({ when: x, code }, context));
   const value = context[when.field];
   if (when.op === "in") return when.value.includes(value);
+  // The document names a list, and one name of the step is enough.
+  if (when.op === "some")
+    return !!value && when.value.some((x) => value.includes(x));
   // A module may keep the amount of a step in its settings.
   if ("min" in when) return value >= (context.limits?.[code] ?? when.min);
   if ("except" in when) return value !== when.except;

@@ -680,11 +680,14 @@ export function createLayout({ measure, settings = {} }) {
     }
     const sections = doc.sections(B);
     if (sections.some((s) => s.blocks?.wide || s.blocks?.some?.((b) => b?.wide))) return { wide: true };
+    // The page on which the terms start as an annexure of their own.
+    let annexure = 0;
     y = openPage();
     for (const [k, s] of sections.entries()) {
       if (s.newPage) {
         page.last = true;
         y = openPage();
+        if (s.annexure) annexure = page.n;
       }
       const next = sections[k + 1];
       const follow = next && !next.newPage && next.blocks?.some((b) => b.sign) ? next.blocks.reduce((n, b) => n + b.h, 0) : 0;
@@ -701,9 +704,14 @@ export function createLayout({ measure, settings = {} }) {
       page = p;
       const fy = H - M - FOOT + 3;
       P.line(M, fy, M + BW, fy, { lw: 0.4 });
-      const ft = lines([{ t: doc.footer, pt: MIN_PT, soft: true }], {}, BW - 24);
+      const annexed = annexure > 0 && p.n >= annexure,
+        source = doc.termsSource && (annexed || !annexure) ? doc.termsSource : "",
+        side = annexed ? 36 : 24;
+      const ft = lines([{ t: [doc.footer, source].filter(Boolean).join(" · "), pt: MIN_PT, soft: true }], {}, BW - side);
       if (sumH(ft) > 9) problems.push({ code: "FOOTER", text: doc.footer });
-      P.text(ft, M, fy + 0.8, BW - 24);
+      P.text(ft, M, fy + 0.8, BW - side);
+      if (annexed)
+        P.text(lines("Annexure page " + (p.n - annexure + 1) + " of " + (pages.length - annexure + 1), { pt: 7.5 }, 34), M + BW - 34, fy + 4.4, 34, { align: "right" });
       P.text(lines("Page " + (i + 1) + " of " + pages.length, { pt: 7.5, bold: true }, 22), M + BW - 22, fy + 0.8, 22, { align: "right" });
       P.region("footer", M, fy, BW, 9);
       const [px, py, pw] = p.pageCell;

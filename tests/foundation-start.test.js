@@ -93,7 +93,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       ...hr,
       {flag:"ff.pay.p2402"}, {flag:"ff.mdm.register"}, {flag:"ff.rmc.p2002"},{flag:"ff.rmc.p2003"},{flag:"ff.rmc.p2004"},{flag:"ff.rmc.p2005"}, {flag:"ff.rmc.register"}, {flag:"ff.plant.register"},
       {flag:"ff.hse.p1905"},{flag:"ff.est.register"},{flag:"ff.est.p0901"},{flag:"ff.est.p0902"},{flag:"ff.est.p0903"},
-      {flag:"ff.proc.p1501"},{flag:"ff.proc.p1502"},{flag:"ff.proc.p1503"},{flag:"ff.proc.p1504"},{flag:"ff.proc.p1505"},{flag:"ff.inv.p1601"},{flag:"ff.inv.p1602"},{flag:"ff.inv.p1603"},{flag:"ff.inv.p1604"},{flag:"ff.inv.p1605"},{flag:"ff.inv.p1606"},{flag:"ff.inv.p1607"},{flag:"ff.inv.p1608"},{flag:"ff.inv.p1609"},{flag:"ff.inv.p1610"},
+      {flag:"ff.proc.p1501"},{flag:"ff.proc.p1502"},{flag:"ff.proc.p1503"},{flag:"ff.proc.p1504"},{flag:"ff.proc.p1505"},{flag:"ff.proc.p1513"},{flag:"ff.inv.p1601"},{flag:"ff.inv.p1602"},{flag:"ff.inv.p1603"},{flag:"ff.inv.p1604"},{flag:"ff.inv.p1605"},{flag:"ff.inv.p1606"},{flag:"ff.inv.p1607"},{flag:"ff.inv.p1608"},{flag:"ff.inv.p1609"},{flag:"ff.inv.p1610"},
       {flag:"ff.ctr.p1701"},{flag:"ff.ctr.p1702"},{flag:"ff.ctr.p1703"},{flag:"ff.ctr.p1704"},{flag:"ff.ctr.p1705"},{flag:"ff.ctr.p1706"},{flag:"ff.ctr.p1707"},{flag:"ff.ctr.p1708"},{flag:"ff.ctr.p1709"},{flag:"ff.ctr.p1710"},{flag:"ff.ctr.p1711"},{flag:"ff.ctr.p1712"},{flag:"ff.ctr.p1713"},{flag:"ff.ctr.p1714"},{flag:"ff.ctr.p1715"},{flag:"ff.ctr.p1716"},{flag:"ff.ctr.p1717"},{flag:"ff.ctr.p1718"},
       {flag:"ff.engg.p1101"},{flag:"ff.engg.p1102"},{flag:"ff.engg.p1103"},{flag:"ff.engg.p1104"},{flag:"ff.engg.p1105"},{flag:"ff.engg.p1801"},{flag:"ff.engg.p1802"},{flag:"ff.engg.p1803"},{flag:"ff.engg.p1804"},{flag:"ff.engg.p1805"},{flag:"ff.engg.p1806"},{flag:"ff.engg.p1807"},{flag:"ff.engg.p1808"},{flag:"ff.engg.p1809"},
       {flag:"ff.plan.p1301"},{flag:"ff.plan.p1302"},{flag:"ff.plan.p1303"},{flag:"ff.plan.p1304"},{flag:"ff.plan.p1305"},{flag:"ff.bud.p1201"},{flag:"ff.bud.p1202"},{flag:"ff.bud.p1203"},{flag:"ff.bud.p1204"},{flag:"ff.proj.p1004"},{flag:"ff.proj.boq"},{flag:"ff.proj.coordination"},{flag:"ff.ctr.p2101"},{flag:"ff.ctr.p2102"},{flag:"ff.proj.field"},{flag:"ff.proj.p1001"},
@@ -187,6 +187,7 @@ test("seed refusal, audit and repeatability", (t) => {
     65 + // Two project states, one site, six company holidays through approval, their news to each person and two counted leaves
     2 + // Backup schedule of each project
     2 + // The safety engineer who answers in the no-dues, and the role
+    334 + // The clause library in three versions, its six templates, the terms of the demo orders and requests, one own clause and the acceptance of one vendor
     90 + // Four service engineer visits, their photos, approvals, parts and tasks
     46 + // Three service bills, their papers and approvals, and the call authorisation of EX-4
     415 + // Closed years, the finance template and masters, six change requests, the revision stamp of eleven approved records and the NH-44 cost code revision

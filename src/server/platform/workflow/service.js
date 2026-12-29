@@ -412,6 +412,28 @@ export function workflow(deps) {
       companyId,
     );
   }
+  // Who decides because of these fields of the context, read from the steps of
+  // the chain in use: a page can say it before the paper is sent.
+  function deciders(actor, { chain, projectId, maker, fields, context }) {
+    authorize(actor, "protocol.view", projectId);
+    const definition = activeDefinition(actor.companyId, chain),
+      asks = (when) =>
+        when?.any ? when.any.some(asks) : fields.includes(when?.field),
+      narrow = (step) => ({
+        ...step,
+        when: step.when.any
+          ? { any: step.when.any.filter(asks) }
+          : step.when,
+      }),
+      paper = { company_id: actor.companyId, project_id: projectId, amount: 0, id: "preview", cycle: 1, submitted_by: maker };
+    return (definition ? steps(definition.id) : [])
+      .filter((step) => asks(step.when) && applies(narrow(step), context))
+      .map((step) => ({
+        code: step.code,
+        label: step.label,
+        names: repo.candidates(paper, step, now()).map((u) => u.name),
+      }));
+  }
   function submit(actor, input, key) {
     authorize(actor, "protocol.submit", input.projectId);
     const [docType, docId] = parseDocument(input);
@@ -817,6 +839,7 @@ export function workflow(deps) {
     submit,
     transition,
     protocol,
+    deciders,
     describe: (actor, id) => describe(actor, read(actor, id)),
     // Only simple project workflows with a batch visibility check opt in.
     waitingForPage(actor, ids) {

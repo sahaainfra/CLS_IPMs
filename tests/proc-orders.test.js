@@ -125,7 +125,8 @@ test("the demo orders: value, GST, terms and route", () => {
   }).steps;
   assert.deepEqual(
     steps.map((s) => s.state),
-    ["APPROVED", "APPROVED"],
+    // Its terms are all standard, so nobody more decides them (ERP-241).
+    ["APPROVED", "APPROVED", "SKIPPED", "SKIPPED"],
   );
   const stone = one("sunil.t", "PO-0398");
   assert.deepEqual(
@@ -230,6 +231,9 @@ test("PO-0415 stops, and passes by itself once Rev 1 is approved", () => {
     act("rajesh.b", sent, "approve");
     assert.equal(committed("LVR-A"), before);
     act("lakshmi.v", sent, "approve");
+    // Its own clause leaves the library, so the Project Director decides last.
+    assert.equal(committed("LVR-A"), before);
+    act("mahesh.r", sent, "approve");
     // MR-0203's ₹14,72,900.00 ends and the order's ₹15,37,800.00 begins.
     assert.equal(committed("LVR-A") - before, 6490000);
     assert.equal(one("sunil.t", "PO-0415").label, "Approved");

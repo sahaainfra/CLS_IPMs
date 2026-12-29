@@ -34,6 +34,7 @@ import { longDay, paper } from "./print.js";
 import { indentLinesOf, live, usualCredit } from "./rfqs.js";
 import { offerGst, ordersOf } from "./orders.js";
 import { chooseProject, nextNumber, procScope, protocolOf } from "./service.js";
+import { exceptionsOf } from "./rfqTerms.js";
 const editable = ["DRAFT", "RETURNED"];
 const amountOf = (milli, ratePaise) => Math.round((milli * ratePaise) / 1000);
 const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
@@ -419,6 +420,15 @@ export function oneComparison(deps, actor, id) {
     rfq: { id: rfq.id, reference: rfq.reference, reason: rfq.few_reason },
     canEdit: edit,
     sent: c.state !== "DRAFT",
+    // What each vendor does not accept of the terms that the order will have.
+    termsAsked: !!rfq.terms_json,
+    exceptions: rfq.terms_json
+      ? live(g, "proc_quotes", "rfq_id", rfq.id).map((q) => ({
+          vendorId: q.vendor_id,
+          vendor: s.find("mdm_catalog", q.vendor_id).name,
+          exceptions: exceptionsOf(g, rfq, q.id),
+        }))
+      : [],
     ...ordering(g, c),
     lines: ranked(g, c.rfq_id).map((row) => {
       const { line, indents, budgetRate, offers } = row,
@@ -515,7 +525,15 @@ export async function comparisonPdf(deps, actor, id, q) {
     remarks = c.lines.flatMap((l) => [
       l.gateWords && l.item + ": " + l.gateWords,
       ...l.offers.map((o) => o.reason && o.vendor + ": " + o.reason),
-    ]);
+    ]),
+    exceptions = c.exceptions.map(
+      (v) =>
+        v.vendor +
+        ": " +
+        (v.exceptions
+          .map((x) => x.no + " " + x.title + ": " + x.words)
+          .join("; ") || "None"),
+    );
   return paper(g, {
     q,
     formatNo: "CLS/PUR/F-05",
@@ -561,14 +579,19 @@ export async function comparisonPdf(deps, actor, id, q) {
       lines,
       sum: "amount",
       sumLabel: "Total without GST ₹",
-      after: remarks.some(Boolean)
-        ? [
-            {
-              title: "Budget and reasons",
-              text: remarks.filter(Boolean).join("\n"),
-            },
-          ]
-        : [],
+      after: [
+        ...(remarks.some(Boolean)
+          ? [
+              {
+                title: "Budget and reasons",
+                text: remarks.filter(Boolean).join("\n"),
+              },
+            ]
+          : []),
+        ...(c.termsAsked
+          ? [{ title: "Terms exceptions", text: exceptions.join("\n") }]
+          : []),
+      ],
     },
   });
 }

@@ -86,6 +86,19 @@ import {
   orderEnding,
   orderRevisions,
 } from "./orderRevisions.js";
+import {
+  orderTermsEdit,
+  termsEdit,
+  termsView,
+} from "../../../shared/orderTerms.js";
+import {
+  listClauses,
+  listTemplates,
+  listVersions,
+  newVersion,
+  oneVersion,
+} from "./terms.js";
+import { changeTerms, orderDeviations, orderTerms } from "./orderTerms.js";
 import { listReports, procReport } from "./reports.js";
 import { reportFile } from "./reportFiles.js";
 import { saveVendorList, vendorList } from "./vendors.js";
@@ -393,6 +406,55 @@ export const procRoutes = [
     "/proc/orders/:id/submit",
     orderCreate,
     (deps, req, key) => submitOrder(deps, req.actor, req.params.id, key),
+    202,
+  ],
+  [
+    "get",
+    "/proc/orders/:id/terms",
+    orderView,
+    (deps, req) => orderTerms(deps, req.actor, req.params.id, req.query),
+  ],
+  [
+    "put",
+    "/proc/orders/:id/terms",
+    orderTermsEdit,
+    (deps, req) => changeTerms(deps, req.actor, req.params.id, req.body),
+  ],
+  [
+    "get",
+    "/proc/orders/:id/terms/deviations",
+    orderView,
+    (deps, req) => orderDeviations(deps, req.actor, req.params.id),
+  ],
+  [
+    "get",
+    "/proc/terms/clauses",
+    termsView,
+    (deps, req) => listClauses(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/proc/terms/templates",
+    termsView,
+    (deps, req) => listTemplates(deps, req.actor, req.query),
+  ],
+  [
+    "get",
+    "/proc/terms/versions",
+    termsView,
+    (deps, req) => listVersions(deps, req.actor),
+  ],
+  [
+    "get",
+    "/proc/terms/versions/:id",
+    termsView,
+    (deps, req) => oneVersion(deps, req.actor, req.params.id),
+  ],
+  [
+    "post",
+    "/proc/terms/clauses/versions",
+    termsEdit,
+    (deps, req, key) => newVersion(deps, req.actor, req.body, key),
     202,
   ],
   [

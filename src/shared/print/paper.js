@@ -67,7 +67,9 @@ function textsOf(d) {
     d.number,
     ...(d.lines ?? []).flatMap((l) => [l.name, l.detail, l.refs]),
     ...parties.flatMap((k) => [d[k]?.name, d[k]?.address]),
-    ...(d.terms ?? []).flatMap((g) => g.clauses),
+    ...(d.terms ?? []).flatMap((g) =>
+      g.clauses.flatMap((c) => (typeof c === "string" ? c : [c.title, c.text])),
+    ),
     ...(d.paras ?? []),
     ...[d.scope, d.subject, d.narration, d.declaration],
   ].filter((s) => typeof s === "string" && s);
@@ -108,7 +110,7 @@ export function paperDocument(
   return builders[format.no]({
     ...data,
     format,
-    copyMark,
+    copyMark: copyMark ?? data.copyWord,
     words,
     mono,
     paper,

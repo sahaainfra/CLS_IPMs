@@ -3,6 +3,7 @@ import { templates } from "./templates.js";
 import server from "./text/server.json" with { type: "json" };
 import stores from "./text/inv.json" with { type: "json" };
 import purchase from "./text/proc.json" with { type: "json" };
+import orderTerms from "./text/procTerms.json" with { type: "json" };
 import budget from "./text/bud.json" with { type: "json" };
 import engg from "./text/engg.json" with { type: "json" };
 import enggRegister from "./text/enggRegister.json" with { type: "json" };
@@ -13,6 +14,7 @@ const match = templates([
   ...Object.keys(server),
   ...Object.keys(stores),
   ...Object.keys(purchase),
+  ...Object.keys(orderTerms),
   ...Object.keys(budget),
   ...Object.keys(engg),
   ...Object.keys(enggRegister),
