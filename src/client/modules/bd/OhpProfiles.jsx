@@ -157,7 +157,7 @@ function Profiles({ rows, show, t, dates }) {
     return rows.map((r) => (
       <button
         type="button"
-        className="closingItem"
+        className="workRow closingItem"
         key={r.id}
         data-profile={r.code + " v" + r.revision}
         onClick={() => show(r.id)}

@@ -282,7 +282,7 @@ function Profile({ d, t, dates, go, scope, open, list, reload }) {
               <button
                 key={v.id}
                 type="button"
-                className="closingItem"
+                className="workRow closingItem"
                 aria-current={v.id === d.id ? "true" : undefined}
                 onClick={() => open(v.id)}
               >
@@ -390,7 +390,7 @@ function Costings({ rows, t, go }) {
         <button
           key={r.id}
           type="button"
-          className="closingItem"
+          className="workRow closingItem"
           onClick={() =>
             go(
               r.kind === "ANALYSIS" ? recordPath : "/est/estimate",

@@ -355,6 +355,22 @@ test("two profiles never answer for the same tenders", () =>
     decide(deps, "ravi.s", one.id);
     // The other one was sent before, and is refused at its last step.
     fails(409, () => decide(deps, "ravi.s", two.id));
+    // A profile that starts later is seen too.
+    release(
+      deps,
+      draft({
+        code: "OHP-12",
+        appliesTo: { discipline: "HORTICULTURE" },
+        effectiveFrom: "2027-04-01",
+      }),
+    );
+    fails(409, () =>
+      saveProfile(
+        deps,
+        anil,
+        draft({ code: "OHP-13", appliesTo: { discipline: "HORTICULTURE" } }),
+      ),
+    );
     for (const appliesTo of [
       { discipline: "WATER" },
       { bidType: "TENDER" },

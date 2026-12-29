@@ -15,7 +15,8 @@ everySize("Estimates rate pages", async (page, w) => {
     await tabs.getByRole("button", { name: label, exact: true }).click();
   };
   const review = async (name) => {
-    await expect(tabs.locator("button")).toHaveCount(4);
+    // Four pages of rates, and Overheads and profit.
+    await expect(tabs.locator("button")).toHaveCount(5);
     for (const comfortable of [true, false]) {
       await page
         .locator(".frame")

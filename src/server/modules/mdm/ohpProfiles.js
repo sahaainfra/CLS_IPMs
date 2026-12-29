@@ -290,7 +290,15 @@ function checkPlace(s, row, day) {
   );
   const low = (r) => r.value_from_paise ?? 0,
     high = (r) => r.value_to_paise ?? Infinity,
-    twin = inForce(s, from).find(
+    // Those in force on the first day, and those that start later.
+    twin = [
+      ...inForce(s, from),
+      ...s.all(
+        "SELECT * FROM ra_ohp_profiles WHERE company_id=? AND state='APPROVED' AND effective_from>? AND deleted_at IS NULL",
+        s.c,
+        from,
+      ),
+    ].find(
       (r) =>
         r.code !== row.code &&
         facts.every(([k]) => r[k] === row[k]) &&
