@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
   History,
   MessageSquare,
@@ -106,6 +107,21 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
       {t(actionWords[a])}
     </button>
   ));
+  if (d.pages.raiseRfi && !["CLOSED", "REJECTED"].includes(d.state))
+    buttons.push(
+      <button
+        key="rfi"
+        type="button"
+        onClick={() =>
+          go("/qa/inspection-requests/new", "All", "", d.projectId, {
+            q: "work." + d.id + (d.day ? "." + d.day : ""),
+          })
+        }
+      >
+        <ClipboardCheck size={15} aria-hidden="true" />
+        {t("Raise RFI")}
+      </button>,
+    );
   if (d.canCreate)
     buttons.push(
       <button key="follow" type="button" onClick={() => act("follow")}>
@@ -196,7 +212,14 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
                   d.measured &&
                     d.measured.reference +
                       " · " +
-                      quantity(d.measured.quantity_milli, d.unit),
+                      quantity(d.measured.quantity_milli, d.unit) +
+                      (d.measured.waiting
+                        ? " · " +
+                          t(d.measured.waiting.word) +
+                          (d.measured.waiting.reference
+                            ? " " + d.measured.waiting.reference
+                            : "")
+                        : ""),
                 ],
                 [t("With"), d.holder.name],
                 [t("Work of"), d.owner.name],

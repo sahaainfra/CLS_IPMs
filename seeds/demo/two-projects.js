@@ -496,12 +496,13 @@ export const moduleRows = [
   seedEnggRows,
   seedSiteRows,
   seedSiteDeskRows,
-  seedSiteMeasureRows,
   seedBdRows,
   seedBillRows,
   seedShutRows,
   seedBimRows,
   seedQaRows,
+  // After Quality: a row waits for the hold points of its place.
+  seedSiteMeasureRows,
 ];
 export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false,skipProcurement=false) {
   const config = loadConfig(env);

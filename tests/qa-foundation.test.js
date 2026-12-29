@@ -17,7 +17,9 @@ import { inspectionPurposes, planPoints } from "../src/server/modules/qa/itps.js
 import { decideClosure, ncrPage, openNcr, planRepair, rectify, sendClosure } from "../src/server/modules/qa/ncrWork.js";
 import { optionOf, putSettings } from "../src/server/modules/qa/options.js";
 import { cardPage, checkCard, checksFor, holdsOf, holdWords, pourStop, raiseCard, releaseCard, sendCard } from "../src/server/modules/qa/pourCards.js";
-import { decide, listRequests, raiseRequest, requestDraft, witness } from "../src/server/modules/qa/requests.js";
+import { decide, raiseRequest, witness } from "../src/server/modules/qa/requests.js";
+import { requestDraft } from "../src/server/modules/qa/requestForm.js";
+import { listRequests } from "../src/server/modules/qa/requestList.js";
 import { saveAnswers, startInspection } from "../src/server/modules/qa/inspections.js";
 import { distanceOf, nextNumber, placeKey, qaScope } from "../src/server/modules/qa/service.js";
 import { castCubes, enterCubeResult, orderTest } from "../src/server/modules/qa/tests.js";
@@ -291,7 +293,7 @@ test("every decision of the chain is refused from the queue of the phone", () =>
 test("raising: the notice, the photos, the order of the hold points and the place", () => {
   const target = point("Slab 14 embedments"), short = { requestedFor: later(3) };
   // The reinforcement of the slab is a hold point before the embedments.
-  fails(() => inside(() => raise("raju.b", target.id)), 422, "An earlier hold point is not done: Slab 14 reinforcement");
+  fails(() => inside(() => raise("raju.b", target.id)), 422, "An earlier hold point is not done: Slab 14 reinforcement (RFI-0218)");
   const free = point("Pile cap P8 reinforcement").id;
   inside(() => {
     fails(() => raise("gopal.k", free, short), 422, "Give 4 hours of notice, or say why it is urgent");
@@ -596,7 +598,7 @@ test("the older door of the NCRs gives the next number and respects a running cl
 test("my day and my work say what waits today", () => {
   const day = (who, project) => Object.fromEntries(myDay(deps, actor(who), project).sections.filter((x) => x.code.startsWith("qa")).map((x) => [x.title, x.rows.map((r) => [r.title, r.detail, r.link])]));
   const lakeDay = day("sunitha.k", lake)["Inspections today"];
-  assert.deepEqual(lakeDay[0], ["RFI-0144 · Columns C1 to C24, level 12 shuttering and cover", "Asked for · 12:00 · Urgent · Sunitha K", null]);
+  assert.deepEqual(lakeDay[0], ["RFI-0144 · Columns C1 to C24, level 12 shuttering and cover", "Asked for · 12:00 · Urgent · Sunitha K", "/qa/inspection-requests?id=" + request("RFI-0144").id + "&project=" + lake]);
   assert.deepEqual(day("rajesh.v", bridge)["Pours today"], [["PC-0047 · Pile cap P7", "Pouring · 05:30 · M35", null]]);
   const before = clock();
   now("2026-12-21T05:00:00Z");
@@ -606,10 +608,12 @@ test("my day and my work say what waits today", () => {
   } finally {
     advance(before - clock());
   }
-  const rows = (who, project) => workRows(deps, actor(who), project).map((r) => [r.stage, r.title.split(" · ")[0], r.link]);
-  assert.ok(rows("sunitha.k", lake).some((r) => r.join() === "Doing,RFI-0144,/my-day"));
-  assert.ok(rows("raju.b", lake).some((r) => r.join() === "Waiting,RFI-0144,/my-day"));
-  assert.deepEqual(rows("mahender.g", bridge), [["Plan", "RFI to raise", "/my-day"]]);
+  const rows = (who, project) => workRows(deps, actor(who), project).map((r) => [r.stage, r.title.split(" · ")[0], r.link]),
+    page = "/qa/inspection-requests?id=" + request("RFI-0144").id + "&project=" + lake;
+  assert.ok(rows("sunitha.k", lake).some((r) => r.join() === "Doing,RFI-0144," + page));
+  assert.ok(rows("raju.b", lake).some((r) => r.join() === "Waiting,RFI-0144," + page));
+  // A point that is due opens the form of its request (ERP-103).
+  assert.deepEqual(rows("mahender.g", bridge), [["Plan", "RFI to raise", "/qa/inspection-requests/new?q=point." + point("Pile cap P8 reinforcement").id + "&project=" + bridge]]);
   assert.deepEqual(rows("lakshmi.v", lake), []);
 });
 
@@ -668,12 +672,14 @@ test("the migration goes back and comes again on a database in use", () => {
     const copy = openDatabase(path),
       tables = () => copy.prepare("SELECT count(*) n FROM sqlite_master WHERE type='table' AND name LIKE 'qa\\_%' ESCAPE '\\'").get().n,
       ncrs = () => copy.prepare("SELECT count(*) n FROM qa_ncrs").get().n,
-      [all, kept] = [tables(), ncrs()];
+      [all, kept] = [tables(), ncrs()],
+      // The quantities and the comments of a request came with ERP-103.
+      later103 = 2;
     while (copy.prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_qa_foundation'").get()) migrateDown(copy);
-    assert.deepEqual([tables(), ncrs()], [all - 13, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - 13 - later103, kept]);
     assert.equal(copy.prepare("SELECT label FROM ui_navigation_entries WHERE id='/quality'").get().label, "Quality");
     copy.exec(readFileSync("migrations/20261231110100_qa_foundation.up.sql", "utf8"));
-    assert.deepEqual([tables(), ncrs()], [all, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - later103, kept]);
     copy.close();
   } finally {
     rmSync(folder, { recursive: true });

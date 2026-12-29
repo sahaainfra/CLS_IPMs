@@ -1,0 +1,168 @@
+/* The requests for inspection. Cards, rows and forms come from siteOptions.css and
+   workDesk.css of Site work; sizes from src/client/platform/layout.css. */
+.rfiGrid {
+  display: grid;
+  gap: var(--section-gap);
+}
+@media (min-width: 1024px) {
+  .rfiGrid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: start;
+  }
+}
+.frame .rfiGrid .steps {
+  margin: 4px 6px 8px;
+}
+.rfiChecks {
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+  counter-reset: check;
+}
+.rfiChecks > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--edge);
+}
+.rfiChecks > li:first-child {
+  border-top: 0;
+}
+.rfiChecks > li > span:first-child {
+  flex: 1;
+}
+.rfiChecks small {
+  display: block;
+}
+.rfiPoint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 6px;
+}
+.rfiElements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 6px 8px;
+  list-style: none;
+}
+.rfiElements > li {
+  padding: 4px 12px;
+  border-radius: 9px;
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+}
+.rfiPurposes {
+  display: grid;
+  padding: 2px 6px;
+}
+.frame .rfiPurposes label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 4px;
+  border-top: 1px solid var(--edge);
+}
+.frame .rfiPurposes label:first-child {
+  border-top: 0;
+}
+.frame .rfiPurposes label:has(input:checked) {
+  border-radius: 8px;
+  background: var(--brand-desk-section);
+}
+.frame.frame .rfiPurposes input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+}
+.rfiPurposes small {
+  display: block;
+  font-weight: 400;
+}
+.rfiPurposes label[data-off] b {
+  color: var(--muted);
+}
+.rfiMatrix td {
+  overflow-wrap: normal;
+}
+.rfiMatrix td[data-state="CLEARED"] {
+  color: var(--good);
+}
+.rfiMatrix td[data-state="REJECTED"] {
+  color: var(--error);
+}
+.rfiCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0 6px 6px;
+}
+@media (min-width: 700px) {
+  .rfiPeriod {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 10px;
+  }
+}
+/* ---------- the register on a desk ---------- */
+.rfiTable table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.rfiTable :is(th, td) {
+  padding: 5px 8px;
+  border-top: 1px solid var(--edge);
+  text-align: start;
+  vertical-align: top;
+}
+.rfiTable thead th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.sitePage .rfiTable :is(th, td, small) {
+  overflow-wrap: normal;
+}
+.rfiTable small {
+  display: block;
+}
+.rfiTable .rfiLine {
+  white-space: nowrap;
+}
+/* Space for the finger between a section bar and the first drawing under it. */
+.frame .rfiGrid .drawChips {
+  padding-top: 12px;
+}
+.frame.frame .rfiTable .rfiOpen {
+  --target-margin: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-desk-action);
+  font-weight: 700;
+  text-align: start;
+  white-space: nowrap;
+}
+.rfiTable tbody tr:hover {
+  background: var(--brand-desk-record);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .rfiTable :is(th, td):is(:nth-child(3), :nth-child(5)) {
+    display: none;
+  }
+}

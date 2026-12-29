@@ -184,7 +184,9 @@ export function workRows(deps, actor, projectId) {
         due: p.planned_on,
         permission: requestCreate,
         stage: "Plan",
-        link: workLink(path, p.id, projectId),
+        link: qaPageBuilt(path + "/new")
+          ? `${path}/new?q=point.${p.id}&project=${projectId}`
+          : "/my-day",
       });
   if (decides)
     for (const r of openRequests(g))

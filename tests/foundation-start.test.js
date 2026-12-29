@@ -239,6 +239,7 @@ test("seed refusal, audit and repeatability", (t) => {
     320 + // Contract setup, extensions register, site layers, approved partners and mapped lines
     84 + // Project contacts, meetings, actions, risk reviews, workflow and BOQ locations
     108 + // Project setup, assignments, BOQ lines and approval history
+    3 + // ERP-103: the Construction Manager is told of two urgent requests, and one of them is decided
     888 + // ERP-101: six people of Quality, a laboratory, three ITPs with 23 points, seventeen inspection requests with their photos and answers, four pour cards, eleven cube sets, three NCRs, their approvals, news and numbers
     1141 + // ERP-356: nine tenders with their leads, parts, papers and approvals, 184 BOQ items, eight files, two credentials and one client
     486 + // The tender people, the client authority, nine editions with 356 items, their approvals, a cost index, five profile versions and the Tendering cost code

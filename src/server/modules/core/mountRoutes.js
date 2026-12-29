@@ -2,6 +2,7 @@
 // status of a new record. A write is replayed by its key and never done twice.
 import { replay } from "../../platform/http/idempotency.js";
 import { check } from "../eng/validators.js";
+import { sendPaper } from "./documentFormats.js";
 // The phone sends what it kept without signal in the name of the person who made
 // it. Another person who signed in on the same phone must not send it.
 function ownEntry(req) {
@@ -21,7 +22,13 @@ export function mountRoutes(api, deps, routes) {
     api[method](path, (req, res) => {
       res.set("Cache-Control", "no-store");
       // A read saves nothing and needs no key.
-      if (method === "get") return res.json({ data: answer(deps, req) });
+      if (method === "get") {
+        const data = answer(deps, req);
+        // A report as a file is made on its way: Excel, PDF or its pages.
+        return data instanceof Promise
+          ? data.then((paper) => sendPaper(res, paper))
+          : res.json({ data });
+      }
       ownEntry(req);
       const { status, body } = replay(deps, req, () => ({
         status: created,

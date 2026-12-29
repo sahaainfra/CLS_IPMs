@@ -84,7 +84,7 @@ export function takeQuantity(
     s.save("plan_activities", { progress_bp }, activity);
   return true;
 }
-on("site.dailymeasure.approved", (p, actor, deps) => {
+function takeItems(p, actor, deps) {
   if (!isEnabled(deps.db, "ff.plan.p1304", deps.config.mode, actor.companyId))
     return;
   const s = store(deps, actor);
@@ -99,4 +99,7 @@ on("site.dailymeasure.approved", (p, actor, deps) => {
       quantityMilli: x.quantityMilli,
       unit: x.unit,
     });
-});
+}
+// A row whose hold point is open comes later, with the second event.
+on("site.dailymeasure.approved", takeItems);
+on("site.dailymeasure.counted", takeItems);

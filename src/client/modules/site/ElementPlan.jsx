@@ -20,12 +20,14 @@ import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { DrawingFile } from "../../platform/workdesk/DrawingFile";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { useSend } from "../proc/parts";
+import { PurposeStates } from "../qa/PurposeStates";
 import { ItemWait } from "./DeskItem";
 import { amount, Facts, quantity, revisionName, SiteQueue } from "./deskParts";
 import { saveEntry } from "./offline";
 const views = {
   plan: "Plan",
   materials: "Materials",
+  rfi: "RFI",
   requests: "Requests",
   concrete: "Concrete",
 };
@@ -177,7 +179,9 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
       />
       <SiteQueue actor={actor} project={s.projectId} />
       <DeskTabs label={t("Daily planning")}>
-        {Object.entries(views).map(([k, label]) => (
+        {Object.entries(views)
+          .filter(([k]) => k !== "rfi" || hasPath("/qa/inspection-requests"))
+          .map(([k, label]) => (
           <button
             key={k}
             type="button"
@@ -309,6 +313,18 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
         )}
       </section>
       <div className="siteList">
+        {view === "rfi" ? (
+          <PurposeStates
+            {...{ actor, s, go }}
+            canOpen={hasPath("/qa/inspection-requests/new")}
+            picks={known}
+            before={() => {
+              flush();
+              return chain.current;
+            }}
+          />
+        ) : (
+          <>
         {!data.canSeeQuantities && (
           <p className="siteCard siteNote" role="status">
             {t("The quantities are not open to you")}
@@ -358,6 +374,8 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
                 )}
               </p>
             )}
+          </>
+        )}
           </>
         )}
       </div>

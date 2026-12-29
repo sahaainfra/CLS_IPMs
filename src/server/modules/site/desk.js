@@ -17,9 +17,14 @@ import {
   deskScopes,
   deskTabs,
 } from "../../../shared/siteDesk.js";
+import { qaPageBuilt } from "../../../shared/qaPages.js";
+import { raiseFromDesk, requestFlag } from "../../../shared/qa.js";
 import { sitePageBuilt } from "../../../shared/sitePages.js";
 import { pageBuilt } from "../../../shared/enggPages.js";
 import { can } from "../../platform/authz/index.js";
+import { isEnabled } from "../core/flags.js";
+import { workHolds } from "../core/workHolds.js";
+import { optionOf as qaOption } from "../qa/options.js";
 import { current } from "../bud/service.js";
 import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
@@ -352,7 +357,7 @@ function figuresOf(g, item) {
   };
 }
 // The photos of the history that this person may open, small and large.
-function photosOf(g, ids) {
+export function photosOf(g, ids) {
   const photos = {};
   for (const id of new Set(ids))
     try {
@@ -417,7 +422,7 @@ function detail(g, item) {
     order =
       item.work_order_id && g.s.find("ctr_work_orders", item.work_order_id),
     sheet = g.s.one(
-      `SELECT h.reference,h.state,r.day,r.quantity_milli FROM site_daily_measures r JOIN site_daily_measure_sheets h ON h.id=r.sheet_id AND h.deleted_at IS NULL
+      `SELECT h.reference,h.state,r.day,r.quantity_milli,r.id,r.wbs_code wbsCode,r.activity_id activityId,r.location FROM site_daily_measures r JOIN site_daily_measure_sheets h ON h.id=r.sheet_id AND h.deleted_at IS NULL
        WHERE r.company_id=? AND r.work_item_id=? AND r.deleted_at IS NULL ORDER BY r.day DESC LIMIT 1`,
       g.s.c,
       item.id,
@@ -434,7 +439,15 @@ function detail(g, item) {
     figures: figuresOf(g, item),
     lastActual:
       row.history.findLast((e) => e.action === "progress")?.at ?? null,
-    measured: sheet ?? null,
+    measured: sheet
+      ? {
+          reference: sheet.reference,
+          state: sheet.state,
+          day: sheet.day,
+          quantity_milli: sheet.quantity_milli,
+          waiting: workHolds(g, [sheet]).get(sheet.id) ?? null,
+        }
+      : null,
     blockerLink: blockerLink(row.blockedBy, g.projectId),
     today: g.day,
     canCreate: may(g, deskCreate),
@@ -443,6 +456,12 @@ function detail(g, item) {
       requisition: sitePageBuilt("/site/requisitions"),
       labour: sitePageBuilt("/site/labour"),
       measure: sitePageBuilt("/site/measure"),
+      // The form of a request for inspection, filled from this work.
+      raiseRfi:
+        qaPageBuilt("/qa/inspection-requests/new") &&
+        may(g, raiseFromDesk) &&
+        isEnabled(g.deps.db, requestFlag, g.deps.config.mode, g.actor.companyId) &&
+        qaOption(g.s, g.projectId, "qa.opt.rfi_from_desk"),
     },
   };
 }

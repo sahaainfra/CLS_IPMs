@@ -20,6 +20,7 @@ import { offset, store, today } from "../updates/store.js";
 import { deskScopesOf, run, visibleItems } from "./desk.js";
 import { openNcrs, roomOf } from "./measureChecks.js";
 import {
+  rowHolds,
   saveSheet,
   sendSheet,
   sheets,
@@ -52,9 +53,11 @@ const from = `FROM site_daily_measures r JOIN site_daily_measure_sheets h ON h.i
   LEFT JOIN ctr_subcontractors f ON f.id=r.subcontractor_id LEFT JOIN mdm_catalog p ON p.id=f.partner_id LEFT JOIN site_work_items w ON w.id=r.work_item_id`;
 const columns = `r.*,h.reference AS sheet_no,h.state AS sheet_state,a.code AS activity_code,a.title AS activity_title,i.position AS item_no,i.description AS item_text,
   o.reference AS order_no,p.name AS subcontractor,w.reference AS work_no,w.title AS work_title`;
-function rowView(r, ncrs) {
+// waits: the open hold points of the rows, by id (rowHolds).
+function rowView(r, ncrs, waits) {
   const checks = JSON.parse(r.checks_json),
-    ncr = ncrs(r);
+    ncr = ncrs(r),
+    waiting = waits.get(r.id) ?? null;
   return {
     id: r.id,
     sheetId: r.sheet_id,
@@ -90,7 +93,12 @@ function rowView(r, ncrs) {
     drawingRefs: JSON.parse(r.drawing_refs_json),
     elements: JSON.parse(r.elements_json),
     working: JSON.parse(r.working_json ?? "[]"),
-    words: [...(checks.words ?? []), ...(ncr.length ? ["NCR"] : [])],
+    words: [
+      ...(checks.words ?? []),
+      ...(ncr.length ? ["NCR"] : []),
+      ...(waiting ? ["WAITS"] : []),
+    ],
+    waiting,
     beforeMilli: checks.before ?? null,
     limitMilli: checks.limit ?? null,
     ncrs: ncr,
@@ -130,11 +138,16 @@ export function getRows(deps, { actor, query: q = {} }) {
       pageSize,
       skip,
     ),
-    ncrs = openNcrs(s, codes(scopes));
+    ncrs = openNcrs(s, codes(scopes)),
+    waits = new Map(
+      scopes.flatMap((g) => [
+        ...rowHolds(g, list.filter((r) => r.project_id === g.projectId)),
+      ]),
+    );
   return {
     from: first,
     to,
-    rows: list.map((r) => rowView(r, ncrs)),
+    rows: list.map((r) => rowView(r, ncrs, waits)),
     total: list[0]?.total ?? 0,
     offset: skip,
     limit: pageSize,
@@ -143,8 +156,9 @@ export function getRows(deps, { actor, query: q = {} }) {
 // ---------- the totals ----------
 // Work that is sent or approved. A draft is not in a total. Only rows with a plan
 // go into the share: a row without one says nothing about the plan. Different units
-// are never added up.
-const total = `sum(r.quantity_milli) AS done,sum(CASE WHEN r.state='APPROVED' THEN r.quantity_milli ELSE 0 END) AS approved,
+// are never added up. Approved work that waits for an inspection is done and does
+// not count as approved yet.
+const total = `sum(r.quantity_milli) AS done,sum(CASE WHEN r.state='APPROVED' AND json_extract(r.checks_json,'$.waits') IS NULL THEN r.quantity_milli ELSE 0 END) AS approved,
   sum(r.planned_qty) AS planned,sum(CASE WHEN r.planned_qty>0 THEN r.quantity_milli ELSE 0 END) AS against,count(*) AS entries`;
 const sumView = (x) => ({
   unit: x.unit,
@@ -496,11 +510,12 @@ export function sheetView(g, sheet) {
       sheet.id,
     ),
     ncrs = openNcrs(s, [projectId]),
+    waits = rowHolds(g, list),
     draft = sheet.state === "DRAFT",
     mine = sheet.created_by === actor.userId,
     canEdit = draft && may(g, measureCreate),
     rows = list.map((r) => {
-      const x = rowView(r, ncrs);
+      const x = rowView(r, ncrs, waits);
       return {
         ...x,
         drawingRefs: shownRefs({ deps, actor, projectId, refs: x.drawingRefs }),

@@ -18,6 +18,7 @@ import { check } from "../eng/validators.js";
 import { dayOf, listOf, textOf } from "../engg/service.js";
 import { activityOf, sameVersion, wbsOf } from "../site/service.js";
 import { atomic, instant } from "../updates/store.js";
+import { freeElements, linesAt, standing } from "./coverage.js";
 import { optionOf } from "./options.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
 import {
@@ -300,39 +301,67 @@ export const pointsAt = (g, { location, wbsCode = null, activityId = null }) =>
     activityId,
     activityId,
   );
-// The hold points that come before a point at the same place and are not done.
-export const earlierHolds = (g, point) =>
-  g.s.all(
-    `SELECT * FROM qa_planned_points WHERE company_id=? AND itp_id=? AND location_key=? AND coalesce(activity_id,'')=? AND sequence<? AND point_type='HOLD' AND state IN ('PLANNED','REQUESTED') AND deleted_at IS NULL ORDER BY sequence`,
-    g.s.c,
-    point.itp_id,
-    point.location_key,
-    point.activity_id ?? "",
-    point.sequence,
+// The hold points that come before a point at the same place and are not done. With
+// elements only those that one of them is not cleared at.
+export function earlierHolds(g, point, elements = []) {
+  const rows = g.s.all(
+      `SELECT * FROM qa_planned_points WHERE company_id=? AND itp_id=? AND location_key=? AND coalesce(activity_id,'')=? AND sequence<? AND point_type='HOLD' AND state IN ('PLANNED','REQUESTED') AND deleted_at IS NULL ORDER BY sequence`,
+      g.s.c,
+      point.itp_id,
+      point.location_key,
+      point.activity_id ?? "",
+      point.sequence,
+    ),
+    names = elements.filter(Boolean);
+  if (!names.length || !rows.length) return rows;
+  const lines = linesAt(g, rows.map((p) => p.id));
+  return rows.filter((p) =>
+    names.some((e) => standing(p, lines.get(p.id), e).state !== "CLEARED"),
   );
-// The three purposes at a place: which steps each one has, which comes next, what
-// was asked for already, and why a purpose cannot be chosen. One purpose that can
-// be chosen is chosen; of several the next one is only suggested.
-export function inspectionPurposes(g, place) {
+}
+// The three purposes at a place, for the named elements or for the whole place:
+// which steps each one has, which comes next, what was asked for already, and why a
+// purpose cannot be chosen. One purpose that can be chosen is chosen; of several the
+// next one is only suggested.
+export function inspectionPurposes(g, place, elements = []) {
   const rows = pointsAt(g, place).filter((p) => !cardKinds.includes(p.kind)),
+    lines = linesAt(g, rows.map((p) => p.id)),
     choices = Object.keys(purposes).map((purpose) => {
       const mine = rows.filter((p) => p.purpose === purpose),
-        next = mine.find((p) => p.state === "PLANNED"),
-        // The purpose of the pour itself is answered on the pour card.
+        next = mine.find((p) => freeElements(p, lines.get(p.id), elements).length),
+        // What stands in the way of a new request: one that waits, or a rejected one.
+        block = (state) =>
+          mine
+            .flatMap((p) =>
+              (elements.length ? elements : [""]).map((e) => standing(p, lines.get(p.id), e)),
+            )
+            .find((x) => x.state === state)?.line,
+        open = block("OPEN"),
+        rejected = block("REJECTED"),
+        holds = next
+          ? earlierHolds(g, next, freeElements(next, lines.get(next.id), elements))
+          : [],
         why = !mine.length
           ? "The approved ITP has no such step at this place"
           : next
-            ? earlierHolds(g, next).length
+            ? holds.length
               ? "An earlier hold point is not done"
               : null
-            : mine.some((p) => p.state === "REQUESTED")
-              ? "A request is open"
-              : "All steps are done";
+            : rejected
+              ? "Ask for the re-inspection of the rejected request"
+              : open
+                ? "A request is open"
+                : "All steps are done",
+        request = why && !holds.length ? (rejected ?? open) : null;
       return {
         purpose,
         label: purposes[purpose],
         canChoose: !why,
         why,
+        waitsFor: holds[0]?.title ?? null,
+        request: request
+          ? { id: request.id, reference: request.reference, state: request.request_state }
+          : null,
         next: next ? pointView(g, next) : null,
         points: mine.map((p) => pointView(g, p)),
       };

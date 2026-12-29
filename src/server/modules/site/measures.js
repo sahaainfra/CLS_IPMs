@@ -14,6 +14,7 @@ import { attachDrawingRefs, checkDrawingRefs } from "../engg/drawingRefs.js";
 import { listOf, textOf } from "../engg/service.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { randomUUID } from "node:crypto";
+import { workHolds } from "../core/workHolds.js";
 import { dimensionsOf } from "../../../shared/siteMeasure.js";
 import { elementList } from "../../../shared/siteKeys.js";
 import { files } from "../core/files/service.js";
@@ -478,21 +479,58 @@ function approved(g, sheet) {
         costCode: item.cost_code,
       });
   }
+  // A row whose hold point is still open counts when Quality has cleared it.
+  const counted = countedRows(g, rows);
+  for (const r of rows)
+    if (!counted.includes(r)) markWaiting(s, r.id, true);
   emit(g.deps, g.actor, "site.dailymeasure.approved", {
     projectId: g.projectId,
     docId: sheet.id,
     docNo: sheet.reference,
     day: sheet.day,
     rowIds: rows.map((r) => r.id),
-    // What Planning takes into the progress of the activities.
-    items: rows.map((r) => ({
-      rowId: r.id,
-      activityId: r.activity_id,
-      quantityMilli: r.quantity_milli,
-      unit: r.unit,
-    })),
+    items: counted.map(progressItem),
   });
 }
+// What Planning takes into the progress of the activities.
+const progressItem = (r) => ({
+  rowId: r.id,
+  activityId: r.activity_id,
+  quantityMilli: r.quantity_milli,
+  unit: r.unit,
+});
+function markWaiting(s, id, waits) {
+  const row = s.find(rowsTable, id),
+    { waits: _, ...checks } = JSON.parse(row.checks_json);
+  s.save(
+    rowsTable,
+    { checks_json: JSON.stringify(waits ? { ...checks, waits: 1 } : checks) },
+    row,
+  );
+}
+// An inspection was decided: the approved rows that waited for it count now, each
+// once, on the day of their work.
+export function countCleared(p, actor, deps) {
+  const s = store(deps, actor),
+    g = { deps, actor, s, projectId: p.projectId, day: today(deps) },
+    waited = s.all(
+      "SELECT * FROM site_daily_measures WHERE company_id=? AND project_id=? AND state='APPROVED' AND json_extract(checks_json,'$.waits')=1 AND deleted_at IS NULL ORDER BY day,rowid",
+      s.c,
+      p.projectId,
+    );
+  for (const [id, rows] of Map.groupBy(countedRows(g, waited), (r) => r.sheet_id)) {
+    const sheet = s.find(sheets, id);
+    for (const r of rows) markWaiting(s, r.id, false);
+    emit(deps, actor, "site.dailymeasure.counted", {
+      projectId: p.projectId,
+      docId: id,
+      docNo: sheet.reference,
+      day: sheet.day,
+      items: rows.map(progressItem),
+    });
+  }
+}
+on("qa.rfi.decided", countCleared);
 // The daily rows that the measurements of a bill cover: the same item, activity,
 // place and days as the daily match of Subcontracts.
 const covers = `JOIN ctr_bill_lines l ON l.work_order_item_id=r.work_order_item_id AND l.deleted_at IS NULL
@@ -559,17 +597,37 @@ export const measureResolver = (deps) =>
     },
     send: sendSheet,
   });
-// The sheet as a page reads it. It has no money: the rate is the work order's.
+// The sheet as a page reads it. It has no money: the rate is the work order's. A
+// row whose hold point is open says so in `waiting` and does not count: the pages of
+// the progress add up countedRows() only.
 export function sheetPaper(g, sheet) {
+  const rows = rowsOf(g, sheet.id),
+    waits = rowHolds(g, rows);
   return {
     ...sheet,
-    rows: rowsOf(g, sheet.id).map(({ accrued_paise, ...r }) => ({
+    rows: rows.map(({ accrued_paise, ...r }) => ({
       ...r,
       working: JSON.parse(r.working_json ?? "[]"),
       elements: JSON.parse(r.elements_json),
       checks: JSON.parse(r.checks_json),
+      waiting: waits.get(r.id) ?? null,
       photoIds: JSON.parse(r.proof_files),
       drawingRefs: JSON.parse(r.drawing_refs_json),
     })),
   };
+}
+// The open hold point of each row, by the id of the row.
+export const rowHolds = (g, rows) =>
+  workHolds(
+    g,
+    rows.map((r) => ({
+      id: r.id,
+      wbsCode: r.wbs_code,
+      activityId: r.activity_id,
+      location: r.location,
+    })),
+  );
+export function countedRows(g, rows) {
+  const waits = rowHolds(g, rows);
+  return rows.filter((r) => !waits.has(r.id));
 }

@@ -18,6 +18,7 @@ import { requestResolver, requests } from "./requests.js";
 import { qaRoutes } from "./routes.js";
 import { photoRule } from "./service.js";
 import { samples } from "./tests.js";
+import "./clearance.js";
 import "./events.js";
 import "./today.js";
 // The papers of Quality in the approval engine, and the photos of its records.
@@ -56,6 +57,8 @@ export const qa = {
     "cube_samples",
     "cube_tests",
     "test_requests",
+    "request_quantities",
+    "request_comments",
   ].map((t) => "qa_" + t),
   mount: (api, deps) => mountRoutes(api, deps, qaRoutes),
 };

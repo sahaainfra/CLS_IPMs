@@ -10,7 +10,8 @@ import { seedMeasuredDays, seedSiteMeasureRows } from "../seeds/demo/siteMeasure
 import { withEngg } from "../src/server/modules/engg/index.js";
 import { withSite } from "../src/server/modules/site/index.js";
 import { writeActual } from "../src/server/modules/site/deskMeasure.js";
-import { saveSheet, sendSheet } from "../src/server/modules/site/measures.js";
+import { countCleared, saveSheet, sendSheet } from "../src/server/modules/site/measures.js";
+import { getSummary } from "../src/server/modules/site/measurePages.js";
 import { siteScope } from "../src/server/modules/site/service.js";
 import { takeQuantity } from "../src/server/modules/plan/quantityProgress.js";
 import { bringsProgress } from "../src/server/modules/ctr/jmsReview.js";
@@ -20,7 +21,9 @@ import { workedMilli } from "../src/shared/siteMeasure.js";
 import { settingOf } from "../src/server/modules/ctr/values.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { emit } from "../src/server/platform/events/index.js";
+import { putSettings } from "../src/server/modules/qa/options.js";
 import { store } from "../src/server/modules/updates/store.js";
+import { registerWorkHold } from "../src/server/modules/core/workHolds.js";
 const deps = withSite(withEngg({ ...base, clock })),
   one = (sql, ...args) => db.prepare(sql).get(...args),
   all = (sql, ...args) => db.prepare(sql).all(...args).map(Object.values),
@@ -86,8 +89,8 @@ test("the demo: the sheets of 17 Dec, and a second seeding adds nothing", async 
   assert.deepEqual(
     rows.map((r) => [r.sheetNo, r.state, r.location, r.doneMilli, r.plannedMilli, r.unit, r.subcontractor, r.orderNo, r.itemNo, r.crew, r.crewNeeded, r.crewWord, r.photoIds.length, r.words]),
     [
-      ["DMS-0061", "APPROVED", "Tower B, columns level 12", 96000, 120000, "m²", null, null, null, 8, 8, "Balanced", 1, ["BELOW_PLAN"]],
-      ["DMS-0061", "APPROVED", "Tower B, slab 14", 2500, 2540, "MT", "Bhavani Constructions", "WOP-0001", 1, 26, 34, "Short", 3, ["BELOW_PLAN"]],
+      ["DMS-0061", "APPROVED", "Tower B, columns level 12", 96000, 120000, "m²", null, null, null, 8, 8, "Balanced", 1, ["BELOW_PLAN", "WAITS"]],
+      ["DMS-0061", "APPROVED", "Tower B, slab 14", 2500, 2540, "MT", "Bhavani Constructions", "WOP-0001", 1, 26, 34, "Short", 3, ["BELOW_PLAN", "WAITS"]],
     ],
   );
   assert.ok(rows[1].drawingRefs.some((r) => r.drawingNo === "LVR-STR-TB-112" && r.revision === "C"));
@@ -239,7 +242,11 @@ test("the approval moves the progress of the activity once, and a joint measurem
   const work = () => activity("LVR-A.04.002-TB-S14"),
     s = store(deps, actor("ramesh.p")),
     ledger = () => all("SELECT source,quantity_milli FROM plan_quantity_progress WHERE activity_id=? ORDER BY rowid", work().id);
-  // 7.500 of 15.600 MT from the demo.
+  // The steel of the demo waits for its RFI (ERP-103). Without that rule it counts:
+  // 7.500 of 15.600 MT.
+  assert.deepEqual([work().progress_bp, ledger()], [0, []]);
+  putSettings(deps, { actor: actor("ramesh.p"), body: { key: "qa.opt.measure_needs_rfi", projectId: "LVR-A", value: false, reason: "For this test" } });
+  countCleared({ projectId: "LVR-A" }, actor("ramya.d"), deps);
   assert.deepEqual([work().progress_bp, ledger()], [4808, [["DAILY", 2500], ["DAILY", 2500], ["DAILY", 2500]]]);
   const { id } = save("raju.b", lake([steel({ photoIds: [photo("raju.b")] })]));
   send("raju.b", id);
@@ -413,3 +420,34 @@ test("progress is recorded once: a joint measurement made from daily rows asks P
   db.prepare("UPDATE site_daily_measures SET location='elsewhere' WHERE unit='m³'").run();
   assert.equal(bringsProgress(g()), true);
 });
+// The last test: it puts its own reader in the place of that of Quality.
+test("a row behind an open hold point is measured, and counts once after the inspection", undone(() => {
+  const work = () => activity("LVR-A.04.002-TB-S14").progress_bp,
+    before = work(),
+    approvedMilli = () =>
+      getSummary(deps, { actor: actor("ramesh.p"), query: { projectId: "LVR-A", from: "2026-12-18", to: "2026-12-18" } }).day.units[0].approvedMilli,
+    decided = () => emit(deps, actor("ramya.d"), "qa.rfi.decided", { projectId: "LVR-A", docId: key(), docNo: "RFI-9", result: "APPROVED", pointType: "HOLD", holdLifted: true, ncrId: null });
+  let open = true;
+  const drop = registerWorkHold((_g, rows) => new Map(open ? rows.map((r) => [r.id, { word: "Waiting for RFI", reason: "Steel of slab 14", reference: null, requestId: null }]) : []));
+  try {
+    const { id } = save("raju.b", lake([steel({ photoIds: [photo("raju.b")] })]));
+    send("raju.b", id);
+    act("kiran.j", id);
+    act("ramesh.p", id);
+    const { id: rowId } = one("SELECT id FROM site_daily_measures WHERE sheet_id=?", id),
+      taken = () => one("SELECT count(*) n FROM plan_quantity_progress WHERE source='DAILY' AND source_id=?", rowId).n;
+    assert.deepEqual([row(rowId).state, JSON.parse(row(rowId).checks_json).waits, taken(), work()], ["APPROVED", 1, 0, before]);
+    assert.equal(approvedMilli(), 0);
+    // Another inspection of the project changes nothing for it.
+    decided();
+    assert.equal(taken(), 0);
+    open = false;
+    // The 7.500 MT of the demo waited too.
+    decided();
+    decided();
+    assert.deepEqual([JSON.parse(row(rowId).checks_json).waits, taken(), work()], [undefined, 1, Math.round((10040 * 10000) / 15600)]);
+    assert.equal(approvedMilli(), 2540);
+  } finally {
+    drop();
+  }
+}));

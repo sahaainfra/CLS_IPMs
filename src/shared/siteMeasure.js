@@ -22,6 +22,7 @@ export const checkWords = {
   ABOVE_PLAN: "Above plan",
   BELOW_PLAN: "Below plan",
   NCR: "Under NCR",
+  WAITS: "Waiting for RFI",
 };
 export const needsReason = ["BEYOND_ORDER", "BEYOND_BUDGET", "ABOVE_PLAN"];
 // The dimensions that a unit is worked out from: a length for metres, an area, a

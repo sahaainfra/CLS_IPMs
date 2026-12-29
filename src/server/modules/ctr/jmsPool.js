@@ -13,6 +13,7 @@ import {
 import { projectLines, wordOf } from "./budgetComparison.js";
 import { createHash } from "node:crypto";
 import { reportPaper } from "../core/reportPaper.js";
+import { workHolds } from "../core/workHolds.js";
 const view = "ctr.jms.view",
   flag = "ff.ctr.p1709";
 export function ncrs(g, line) {
@@ -91,8 +92,20 @@ export function pool(d, a, q, holds = false, editing = null) {
     { s, orders, projectId, projects, money } = g,
     { limit, offset } = pageBounds(q),
     orderId = q.workOrderId ? g.o.id : "",
-    rows = [];
-  const lines = s.all(
+    rows = [],
+    // Approved work whose hold point is still open waits, with its reason.
+    waits = holds
+      ? new Map()
+      : workHolds(
+          g,
+          s.all(
+            `SELECT l.id,l.wbs_code wbsCode,l.activity_id activityId,l.location FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id
+             WHERE m.company_id=? AND m.project_id=? AND m.state IN ('APPROVED','BILLED') AND l.wbs_code IS NOT NULL AND m.deleted_at IS NULL AND l.deleted_at IS NULL`,
+            s.c,
+            projectId,
+          ),
+        );
+  const select = (waiting, limit, offset) => s.all(
     `
     WITH used AS (
       SELECT x.measurement_id,x.work_order_item_id,sum(abs(x.quantity_milli)) qty
@@ -121,6 +134,7 @@ export function pool(d, a, q, holds = false, editing = null) {
       AND o.state IN ('APPROVED','ISSUED','CLOSED') AND (?='' OR o.id=?)
       AND (l.quantity_milli>coalesce(used.qty,0) OR (l.balance_of IS NOT NULL AND used.qty IS NULL))
       AND (coalesce(json_array_length(quality.issues),0)>0)=?
+      AND (l.id IN (SELECT value FROM json_each(?)))=?
     ORDER BY o.reference,m.reference,l.position,l.id LIMIT ? OFFSET ?`,
     s.c,
     projectId,editing??"",
@@ -131,9 +145,11 @@ export function pool(d, a, q, holds = false, editing = null) {
     orderId,
     orderId,
     Number(holds),
+    JSON.stringify([...waits.keys()]),
+    Number(waiting),
     limit,
     offset,
-  );
+  ), lines = select(false, limit, offset);
   const todayMs = Date.parse(today(d));
   for (const l of lines) {
     const remaining = l.remaining,
@@ -181,6 +197,21 @@ export function pool(d, a, q, holds = false, editing = null) {
     projects,
     project: projectId,
     rows,
+    waiting: waits.size
+      ? select(true, 100, 0).map((l) => ({
+          id: l.id,
+          order: l.order_no,
+          reference: l.reference,
+          description: l.description,
+          location: l.location,
+          quantity: (l.correction_of ? -1 : 1) * l.remaining,
+          unit: l.unit,
+          word: waits.get(l.id).word,
+          reason: waits.get(l.id).reason,
+          rfi: waits.get(l.id).reference,
+          requestId: waits.get(l.id).requestId,
+        }))
+      : [],
     canBill: can(a, "ctr.subbill.create", { projectId }),
   };
 }

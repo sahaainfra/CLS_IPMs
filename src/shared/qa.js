@@ -96,6 +96,22 @@ export const requestStates = {
   REJECTED: "Rejected",
   CLOSED: "Closed by its re-inspection",
 };
+// The lists of the register, and the date that a period counts by.
+export const requestLists = {
+  all: "All",
+  waiting: "Waiting with QC",
+  planned: "Planned",
+  approved: "Approved",
+  rejected: "Rejected",
+  mine: "Mine",
+};
+export const dateBases = {
+  ISSUED: "RFI date",
+  INSPECTED: "Inspection date",
+  FINALIZED: "Finalized date",
+};
+export const registerReport = "qa-rfi-register",
+  qaReportKeys = { [registerReport]: reportView };
 export const openStates = ["DRAFT", "SUBMITTED", "INSPECTING", "WITNESS"];
 export const clearedStates = ["APPROVED", "APPROVED_WITH_COMMENTS"];
 export const requestResults = ["APPROVED", "APPROVED_WITH_COMMENTS", "REJECTED"];
