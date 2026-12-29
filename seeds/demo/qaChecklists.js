@@ -13,7 +13,7 @@ export const lakeShuttering = [
   { key: "LINE", text: "Shuttering plumb and aligned", te: "షట్టరింగ్ నిలువుగా, సరైన వరుసలో ఉంది", hold: true, source: "STANDARD" },
   { key: "JOINTS", text: "Plywood joints taped", te: "ప్లైవుడ్ అతుకులకు టేప్ వేశారు", source: "STANDARD" },
   { key: "CLEAN", text: "Clean, no loose material", te: "శుభ్రంగా ఉంది, వదులు పదార్థం లేదు", source: "STANDARD" },
-  { key: "PROPS", text: "Staging props at 1.0 m", te: "స్టేజింగ్ ప్రాప్స్ 1.0 మీటరుకు ఒకటి", hold: true },
+  { key: "PROPS", text: "Staging props at 1.0 m", te: "స్టేజింగ్ ప్రాప్స్ 1.0 మీటర్‌కు ఒకటి", hold: true },
 ];
 export function checklistStory(d) {
   const { at, call } = d;
@@ -100,7 +100,7 @@ export function checklistStory(d) {
         {
           projectId: bridge,
           text: "Weight per metre at site for 8 and 10 mm",
-          te: "8, 10 మి.మీ కడ్డీల మీటరు బరువు సైట్‌లో",
+          te: "8, 10 మి.మీ కడ్డీల మీటర్ బరువు సైట్‌లో",
           frequency: "LOT",
           place: "SITE",
           dueDays: 1,

@@ -51,3 +51,5 @@ ALTER TABLE qa_pour_cards ADD COLUMN check_lines_json TEXT CHECK(check_lines_jso
 ALTER TABLE qa_pour_cards ADD COLUMN check_answers_json TEXT NOT NULL DEFAULT '{}' CHECK(json_valid(check_answers_json));
 INSERT INTO wf_definitions(id,chain,revision,steps,active,created_at,created_by,updated_at,updated_by) VALUES
 ('QA_CHECKLIST_CHANGE:1','QA_CHECKLIST_CHANGE',1,'[{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager", "when": {"field": "byManager", "equals": false}, "reason": "The Quality Manager asked for it"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "companyWide", "equals": true}, "reason": "Only for this project"}]',1,'2027-01-02','migration','2027-01-02','migration') ON CONFLICT DO NOTHING;
+INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by) VALUES
+('/qa/checklists','Quality',7,'Checklists and tests','qa.template.view','work','ff.qa.p2010',1,17,'2027-01-02','2027-01-02','migration','migration') ON CONFLICT DO NOTHING;

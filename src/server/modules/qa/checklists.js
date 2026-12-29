@@ -202,7 +202,9 @@ const rights = (g) => {
 };
 export function getLists(deps, { actor, query: q }) {
   const { g, projects } = projectOf(deps, actor, q?.projectId),
-    lists = every(g);
+    lists = every(g),
+    // My approvals opens the page with the change: its list is the one to show.
+    named = q?.change && g.s.find(settings, String(q.change));
   return {
     projectId: g.projectId,
     projects,
@@ -219,6 +221,7 @@ export function getLists(deps, { actor, query: q }) {
       all: l.lines.length,
     })),
     waiting: openChanges(g).map((x) => changeRow(g, x, lists)),
+    opens: named?.project_id === g.projectId ? (titleOf(lists, named)?.id ?? null) : null,
   };
 }
 function listPage(g, list, wbs) {
