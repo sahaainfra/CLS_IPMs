@@ -67,7 +67,20 @@ import { statement, statementFile } from "./statements.js";
 import { closeNote, getLetter, listLetters, makeLetter, printLetter, sendLetter } from "./balanceLetters.js";
 import { printAdvance, printRelease } from "./financePrint.js";
 import { subApprovalView } from "../../../shared/subApprovals.js";
+import { subReport } from "../../../shared/subReports.js";
+import { listSubReports, subReportData } from "./subReports.js";
+import { subReportFile } from "./subReportFiles.js";
 export const ctrRoutes = [
+  ["get", "/ctr/sub-reports", subReport, (d, r) => listSubReports(d, r.actor)],
+  [
+    "get",
+    "/ctr/sub-reports/:key",
+    subReport,
+    (d, r) =>
+      r.query.format
+        ? subReportFile(d, r.actor, r.params.key, r.query)
+        : subReportData(d, r.actor, r.params.key, r.query),
+  ],
   ["get", "/ctr/sub-approvals", subApprovalView, listSubApprovals],
   ["get", "/ctr/approval-rules", subApprovalView, subApprovalRules],
   ["get", "/ctr/my-day", subHomeView, subMyDay],
