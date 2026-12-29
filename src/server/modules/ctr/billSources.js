@@ -94,6 +94,7 @@ export function credit(g, x) {
           },
         ];
   let posted = 0;
+  const places = [];
   for (const [i, l] of lines.entries()) {
     if (!l.cost) continue;
     if (!l.budgetLine && !l.costCode && !l.itemId) continue;
@@ -131,6 +132,12 @@ export function credit(g, x) {
       event_id: b.id + "-" + x.sourceId + "-" + i,
     });
     posted += amount;
+    places.push({
+      wbsCode: budget.wbs_code,
+      budgetLineId: budget.id ?? null,
+      costCode: budget.cost_code,
+      amountPaise: amount,
+    });
   }
-  return posted;
+  return { posted, places };
 }

@@ -546,24 +546,39 @@ function approve(g) {
         amountPaise: pv,
       });
   }
-  const post = (name, amountPaise, line = {}) =>
+  // A step on the whole bill names the budget lines of its work. A recovery
+  // names the lines that it goes back to. One line alone is the line of the step.
+  const work = f.items.map((i) => ({
+    wbsCode: i.wbs,
+    budgetLineId: i.budgetLine,
+    costCode: i.costCode,
+    amountPaise: i.amount,
+  }));
+  const post = (name, amountPaise, line = {}) => {
+    const lines = line.places?.length ? line.places : work,
+      only = lines.length === 1 ? lines[0] : {};
     emit(d, a, "ctr.post." + name, {
       ...base,
       amountPaise,
-      wbsCode: line.wbs || null,
-      budgetLineId: line.budgetLine || null,
-      costCode: line.costCode || null,
+      wbsCode: line.wbs || only.wbsCode || null,
+      budgetLineId: line.budgetLine || only.budgetLineId || null,
+      costCode: line.costCode || only.costCode || null,
+      lines,
       source: line.source || null,
       atCost: line.atCost ?? null,
       aboveCost: line.aboveCost ?? null,
       taxSplit: { ...f.split, tds: base.tds, rcm: f.rcm },
     });
+  };
   post(b.final ? "final_bill" : "bill_approved", b.gross_paise);
   for (const x of f.rows) {
-    const atCost = ["MATERIAL", "DEBIT"].includes(x.code) ? credit(g, x) : 0;
+    const { posted: atCost, places } = ["MATERIAL", "DEBIT"].includes(x.code)
+      ? credit(g, x)
+      : { posted: 0, places: [] };
     if (eventCodes[x.code])
       post(eventCodes[x.code], x.amount, {
         ...x,
+        places,
         atCost,
         aboveCost: x.amount - atCost,
       });

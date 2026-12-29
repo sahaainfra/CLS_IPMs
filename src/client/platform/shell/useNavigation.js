@@ -25,7 +25,14 @@ export function useServerData(
           if (!controller.signal.aborted) set({ key, scope, data });
         })
         .catch((error) => {
-          if (!controller.signal.aborted) set({ key, error });
+          if (controller.signal.aborted) return;
+          // Without signal a page that is being refreshed keeps what it shows:
+          // a form on it is not lost.
+          set((last) =>
+            keepDuringRefresh && !error.status && last?.data && last.scope === scope
+              ? last
+              : { key, error },
+          );
         });
     const timer = setTimeout(
       () => {

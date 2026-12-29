@@ -1,0 +1,64 @@
+/* What waits on this phone beside what the server has. */
+.phoneDraft {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 9px 13px;
+}
+.phoneDraft + .phoneDraft {
+  border-top: 1px solid var(--edge);
+}
+.phoneDraft > p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.phoneDraft small,
+.phoneDraft dt,
+.phoneDraft .draftHead {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.phoneDraft dl {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.phoneDraft dl > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--edge);
+}
+.phoneDraft dl > .draftHead {
+  border-top: 0;
+  font-weight: 600;
+}
+.phoneDraft dt {
+  grid-column: 1/-1;
+}
+.phoneDraft dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.phoneDraft [data-differs] > dd {
+  font-weight: 700;
+}
+/* Side by side where both words fit on one line, else one below the other. */
+.phoneDraft .noteActs {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr));
+  grid-auto-flow: row;
+  padding: 0;
+}
+@media (min-width: 768px) {
+  .phoneDraft dl > div {
+    grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+  }
+  .phoneDraft dt {
+    grid-column: auto;
+  }
+  .phoneDraft .draftHead > :first-child {
+    grid-column: 2;
+  }
+}

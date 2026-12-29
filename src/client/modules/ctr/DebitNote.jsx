@@ -326,6 +326,7 @@ function Evidence({ d, t, dates }) {
 }
 export function DebitNote({
   d,
+  drafts,
   t,
   dates,
   actor,
@@ -419,6 +420,7 @@ export function DebitNote({
           </button>
         ))}
       </DeskTabs>
+      {drafts}
       {error && !act && (
         <p role="alert" className="noteError">
           {t(error)}
