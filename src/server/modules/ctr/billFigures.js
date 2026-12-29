@@ -312,7 +312,12 @@ function adjustments(g, b, gross, day, historical) {
   }
   for (const x of source("ctr_debit_notes")) {
     // A dispute is over here: only a note that the managers approved is offered.
-    const wage = ["WAGE", "WAGES", "WAGE_SHORTFALL"].includes(x.kind);
+    const wage = [
+      "WAGE",
+      "WAGES",
+      "WAGE_SHORTFALL",
+      "WAGES_ON_BEHALF",
+    ].includes(x.kind);
     add(
       wage ? "WAGES" : "DEBIT",
       wage ? "Wages paid on behalf" : "Debit note",

@@ -32,23 +32,30 @@ export function validUntil(day, months) {
   d.setUTCDate(Math.min(new Date(day).getUTCDate(), next.getUTCDate()));
   return d.toISOString().slice(0, 10);
 }
-export function holdReasons(s, r, day) {
+// What the register alone holds a payment for, each with its code.
+export function holdList(s, r, day) {
   const vendor = s.find("mdm_catalog", r.partner_id),
     bank = onHold(s, vendor);
   const reasons = [];
-  if (r.source === "NEW" && !r.approved_on) return "";
+  if (r.source === "NEW" && !r.approved_on) return reasons;
   if (bank)
-    reasons.push(
-      "Bank change not checked (Step 6, needs a second check" +
+    reasons.push({
+      code: "BANK_CHANGE",
+      words:
+        "Bank change not checked (Step 6, needs a second check" +
         (bank.includes(" by ") ? ", " + bank.split(" by ")[1] : "") +
         ")",
-    );
+    });
   if (r.labour_licence_to && r.labour_licence_to < day)
-    reasons.push("Labour licence expired");
+    reasons.push({ code: "LICENCE", words: "Labour licence expired" });
   if (r.compensation_policy_to && r.compensation_policy_to < day)
-    reasons.push("Insurance expired");
-  return reasons.join(" · ");
+    reasons.push({ code: "INSURANCE", words: "Insurance expired" });
+  return reasons;
 }
+export const holdReasons = (s, r, day) =>
+  holdList(s, r, day)
+    .map((x) => x.words)
+    .join(" · ");
 export function eligibility(s, r, p, day, kind, amount = 0) {
   const meta = JSON.parse(r.categories);
   if (r.state !== "APPROVED")

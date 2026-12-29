@@ -19,7 +19,7 @@ import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { registrationFlag } from "../../../shared/registration.js";
 import { subcontractorView } from "../../../shared/subcontracts.js";
-import { holdReasons } from "./registrationLife.js";
+import { holdWords } from "./payCheck.js";
 import { offset, store, today } from "../updates/store.js";
 import {
   asked,
@@ -148,7 +148,7 @@ export function projectData(deps, actor, s, projectId) {
     if (!holds.has(d.partner))
       holds.set(
         d.partner,
-        holdReasons(s, s.find("ctr_subcontractors", d.firm), now),
+        holdWords({ ...g, day: now }, s.find("ctr_subcontractors", d.firm)),
       );
     return holds.get(d.partner);
   };

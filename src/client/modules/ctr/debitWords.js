@@ -5,7 +5,13 @@ const number = (milli) =>
 export const lineWorking = (l, t) =>
   l.unit === "lump sum"
     ? t(l.name)
-    : l.people
+    : l.count
+      ? t("{n} people", { n: l.count }) +
+        " · " +
+        number(l.quantityMilli) +
+        " " +
+        t("day")
+      : l.people
       ? t("{n} people", { n: l.people }) +
         " × " +
         number(l.daysMilli) +

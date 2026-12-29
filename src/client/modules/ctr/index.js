@@ -7,6 +7,7 @@ import {
 } from "../../../shared/registration.js";
 import { subcontractorView } from "../../../shared/subcontracts.js";
 import { lazy } from "react";
+import {compliancePath,labourFlag,labourPath,labourView} from "../../../shared/labour.js";
 import {debitFlag,debitMake,debitPath,debitView} from "../../../shared/debitNotes.js";
 import {
   comparisonPath,
@@ -19,6 +20,14 @@ import {
   workOrderView,
 } from "../../../shared/subcontracts.js";
 export const ctrPages = [
+  ...[labourPath,compliancePath].map((path,i)=>({
+    path,
+    label:i?"Monthly compliance":"Labour and compliance",
+    permission:labourView,
+    flag:labourFlag,
+    icon:"folder",
+    Page:lazy(()=>import("./SubLabour"))
+  })),
   ...[false,true].map(make=>({
     path:debitPath+(make?"/new":""),
     label:make?"New debit note":"Debit notes",

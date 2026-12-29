@@ -1,0 +1,219 @@
+.labourDays {
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  margin: 10px 7px 0;
+  cursor: pointer;
+}
+.labourDays:focus-visible {
+  outline: 2px solid var(--brand-desk-action);
+  outline-offset: 2px;
+  border-radius: 7px;
+}
+.labourDays > span {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 3px;
+  min-width: 0;
+  height: 132px;
+  padding: 4px 2px 2px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.labourDays > [data-now] {
+  background: var(--brand-desk-section);
+  color: var(--brand-desk-heading);
+  font-weight: 650;
+}
+.labourPlot {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: 100%;
+  border-bottom: 1px solid var(--line);
+}
+.labourBar {
+  display: block;
+  width: min(24px, 82%);
+  border-radius: 4px 4px 0 0;
+  background: var(--brand-primary);
+}
+[data-short] .labourBar {
+  background: var(--error);
+}
+.labourLevel {
+  position: absolute;
+  inset-inline: -2px;
+  height: 0;
+  border-top: 2px solid var(--brand-desk-heading);
+}
+.jmsPage .labourDays small {
+  color: inherit;
+  font-size: 11px;
+  text-align: center;
+}
+.labourPage .noteLog tfoot :is(th, td) {
+  font-weight: 700;
+  border-bottom: 0;
+}
+.noteState[data-tone="bad"] {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+}
+.noteState[data-tone="good"] {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+.frame.frame .content .labourStep {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 13px;
+  text-align: start;
+  border: 0;
+  color: var(--ink);
+}
+.frame.frame .content .labourStep > span:nth-child(2) {
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+  max-width: none;
+  text-align: start;
+}
+.frame.frame .content .labourStep:not(.labourStep + .labourStep) {
+  margin-top: 3px;
+}
+.frame.frame .content .labourStep + .labourStep {
+  border-top: 1px solid var(--edge);
+}
+.frame.frame .content .labourStep > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+}
+.labourStep b {
+  font-weight: 650;
+}
+.labourLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+.labourProof {
+  display: grid;
+  gap: 8px;
+}
+.jmsPage .labourProof legend {
+  padding-inline: 4px;
+  font-weight: 650;
+  color: var(--brand-desk-heading);
+}
+.labourPromise {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--edge);
+}
+.labourItem {
+  align-items: center;
+}
+.labourItem > span:first-child {
+  color: var(--ink);
+}
+.labourItem > .noteState {
+  flex: none;
+}
+.jmsPage .labourTick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch);
+}
+.jmsPage .labourTick input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.labourMonth {
+  flex: none;
+  width: min(220px, 60%);
+}
+.labourOver {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.labourFirms tr[aria-current] {
+  background: var(--brand-desk-section);
+}
+.labourPage .phoneLabel {
+  display: none;
+}
+/* Four columns on a phone or in half a tablet: a trade keeps its words whole. */
+@media (max-width: 1079px) {
+  .labourPage.jmsPage .noteLog :is(th, td) {
+    padding-inline: 5px;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .labourPage.jmsPage .noteLog :is(th, td):first-child {
+    padding-inline-start: 13px;
+  }
+  .labourPage.jmsPage .noteLog :is(th, td):last-child {
+    padding-inline-end: 13px;
+  }
+  .labourPage.jmsPage .noteLog th.num {
+    white-space: normal;
+  }
+}
+@media (max-width: 1079px) {
+  .labourPage .phoneLabel {
+    display: inline;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  /* Name and state on the first line, the two numbers on the second. */
+  .labourFirms td:nth-child(2) {
+    grid-area: 3/1;
+    font-weight: 400;
+    font-size: var(--detail-size);
+    color: var(--muted);
+  }
+  .jmsPage .labourFirms td:nth-child(3) {
+    grid-area: 2/1;
+    text-align: start;
+    font-weight: 650;
+  }
+  .labourFirms td:nth-child(4) {
+    grid-area: 2/2;
+    font-size: inherit;
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .labourFirms td:nth-child(5) {
+    display: none !important;
+  }
+}
+@media (min-width: 700px) {
+  .labourLine.three {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .labourDays > span {
+    height: 168px;
+  }
+}
+.frame .content .labourItem a[href] {
+  gap: 4px;
+  color: var(--brand-desk-action);
+  text-decoration: none;
+  font-weight: 600;
+}

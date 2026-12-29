@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   Tent,
   TriangleAlert,
+  Wallet,
 } from "lucide-react";
 import { campServices } from "../../../shared/debitNotes";
 import { todayIST } from "../../../shared/today";
@@ -30,6 +31,7 @@ const root = "ctr/debit-notes",
     SAFETY_PENALTY: ShieldAlert,
     CAMP_UTILITIES: Tent,
     DELAY: Hourglass,
+    WAGES_ON_BEHALF: Wallet,
     OTHER: Ellipsis,
   };
 const milli = (v) => Math.round(Number(v || 0) * 1000),
@@ -47,7 +49,18 @@ const typed = (d = {}) => ({
   days: plain(d.daysMilli, 1000),
   cost: plain(d.costPaise, 100),
   amount: plain(d.amountPaise, 100),
+  workers: (d.workers ?? [{}]).map((w) => ({
+    name: w.name ?? "",
+    days: plain(w.daysMilli, 1000),
+    amount: plain(w.amountPaise, 100),
+  })),
 });
+const paid = (f) =>
+  f.workers.map((w) => ({
+    name: w.name.trim(),
+    daysMilli: milli(w.days),
+    amountPaise: paise(w.amount),
+  }));
 // The same figures as the server finds: it works them out again when it saves.
 function work(kind, f, d, log) {
   const line = (name, quantityMilli, unit, ratePaise, more = {}) => ({
@@ -76,6 +89,14 @@ function work(kind, f, d, log) {
     });
   if (["MATERIAL_DAMAGE", "CAMP_UTILITIES"].includes(kind))
     return line("", milli(f.quantity), f.unit, paise(f.rate));
+  if (kind === "WAGES_ON_BEHALF") {
+    const list = paid(f),
+      sum = (key) => list.reduce((n, w) => n + w[key], 0);
+    return {
+      ...line("", sum("daysMilli"), "man-day", 0, { count: list.length }),
+      amountPaise: sum("amountPaise"),
+    };
+  }
   if (kind === "DELAY") {
     const { weekBp, orderPaise, leftPaise } = d.delay,
       full = Math.round(
@@ -145,6 +166,7 @@ const body = (kind, f, d) =>
       ratePaise: paise(f.rate),
     },
     DELAY: { daysLate: Number(f.daysLate) },
+    WAGES_ON_BEHALF: { from: f.from, to: f.to, workers: paid(f) },
     OTHER: { reason: f.reason, amountPaise: paise(f.amount) },
   })[kind];
 function Fields({ kind, f, set, d, note, log, t, dates }) {
@@ -300,6 +322,67 @@ function Fields({ kind, f, set, d, note, log, t, dates }) {
           {amount("rate", "Rate ₹")}
         </>
       );
+    case "WAGES_ON_BEHALF": {
+      const edit = (i, more) =>
+        set({
+          workers: f.workers.map((w, k) => (k === i ? { ...w, ...more } : w)),
+        });
+      return (
+        <>
+          {field("from", "From", { type: "date", max: d.day })}
+          {field("to", "To", { type: "date", min: f.from, max: d.day })}
+          <div className="noteWide jmsStack">
+            {f.workers.map((w, i) => (
+              <div className="wageLine" key={i}>
+                <label>
+                  {t("Worker")}
+                  <input
+                    required
+                    value={w.name}
+                    onChange={(e) => edit(i, { name: e.target.value })}
+                  />
+                </label>
+                <label>
+                  {t("Days")}
+                  <input
+                    required
+                    type="number"
+                    inputMode="decimal"
+                    min="0.5"
+                    step="0.5"
+                    value={w.days}
+                    onChange={(e) => edit(i, { days: e.target.value })}
+                  />
+                </label>
+                <label>
+                  {t("Amount ₹")}
+                  <input
+                    required
+                    type="number"
+                    inputMode="decimal"
+                    min="0.01"
+                    step="0.01"
+                    value={w.amount}
+                    onChange={(e) => edit(i, { amount: e.target.value })}
+                  />
+                </label>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() =>
+                set({
+                  workers: [...f.workers, { name: "", days: "", amount: "" }],
+                })
+              }
+            >
+              {t("Add a worker")}
+            </button>
+            <small>{t("Add a photo of the signed wage sheet as proof")}</small>
+          </div>
+        </>
+      );
+    }
     case "DELAY":
       return (
         <>

@@ -2,6 +2,10 @@ import {resolver as materialResolver,materialFiles} from "./materialRecons.js";
 import {noteFiles,noteResolver} from "./debitNotes.js";
 import {sendNote} from "./debitAnswer.js";
 import {sourceFiles} from "./debitSources.js";
+import {sendShortfall} from "./labour.js";
+import {complianceFiles} from "./compliance.js";
+import {waiverResolver} from "./payCheck.js";
+import {waiverType} from "../../../shared/labour.js";
 import {safetyMakers,safetyRight} from "../hse/observations.js";
 import {debitNoteType} from "../../../shared/subcontracts.js";
 import {resolver,sad,rtr} from "./financePapers.js";
@@ -30,6 +34,7 @@ export const withCtr = (deps) => ({
   fileResolvers: {
     ...deps.fileResolvers,
     ctr_debit_notes:noteFiles(deps),
+    ctr_compliance:complianceFiles(deps),
     qa_ncrs:sourceFiles(deps,"NCR","ui.quality.view",["SE","QCE","QCMGR"]),
     hse_observations:sourceFiles(deps,"SAFETY",safetyRight,safetyMakers),
     ctr_material_accounts:materialFiles(deps),
@@ -42,6 +47,7 @@ export const withCtr = (deps) => ({
   revisionResolvers:{...deps.revisionResolvers,[changeType]:owner(deps)},
   workflowResolvers: {
     [debitNoteType]:noteResolver(deps),
+    [waiverType]:waiverResolver(deps),
     [sad.type]:resolver(deps,sad),
     [rtr.type]:resolver(deps,rtr),
     CTR_MAT_RECON:materialResolver(deps),
@@ -85,7 +91,7 @@ export const ctr = {
     "material_links",
     "material_claims",
     "return_requests",
-    "debit_notes",
+    "debit_notes","labour_commitments","labour_days","compliance","pay_waivers",
     "closures",
     "options",
     "tax_lines",
@@ -120,6 +126,7 @@ export const ctr = {
           body: { data: answer(deps, req, req.get("Idempotency-Key")) },
         }));
         if(path==="/ctr/measurements/:id/check")return notifyReduction(deps,req,body.data).then(()=>res.status(status).json(body));
+        if(method==="post"&&path==="/ctr/sub-labour")return sendShortfall(deps,req,body.data).then(()=>res.status(status).json(body));
         if(body.data?.wrongCode)return res.status(422).json({error:{code:"INVALID_CODE",message:"Check the code"}});
         return res.status(status).json(body);
       });

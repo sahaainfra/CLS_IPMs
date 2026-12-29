@@ -303,6 +303,9 @@
     border-radius: 13px;
     background: var(--surface);
   }
+}
+/* A log stays a table on every screen. */
+@media (max-width: 1023px) {
   .jmsPage .noteLog thead {
     display: table-header-group;
   }
@@ -405,4 +408,10 @@
   .jmsPage .noteTable tr:last-child td {
     border-bottom: 0;
   }
+}
+.wageLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 1.1fr);
+  gap: 8px;
+  align-items: end;
 }
