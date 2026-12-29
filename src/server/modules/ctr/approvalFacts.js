@@ -341,3 +341,12 @@ export function factsOf({ deps, actor, s }, docType, id, step, sums) {
     parts: out.parts.filter((x) => sums || x.paise === undefined),
   };
 }
+// The firm of an approved bill and why its payment waits.
+export function heldBill({ deps, actor, s }, b) {
+  const o = s.find("ctr_work_orders", b.work_order_id),
+    firm = s.find("ctr_subcontractors", o.subcontractor_id);
+  return {
+    firm: s.find("mdm_catalog", firm.partner_id).name,
+    hold: holdOf({ deps, actor, s, firm }, b),
+  };
+}

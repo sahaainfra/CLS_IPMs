@@ -2,7 +2,7 @@ import { api } from "../../platform/api/client";
 import { useState } from "react";
 import { orderPath, termLabels, termText } from "../../../shared/workOrders";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubProtocol } from "./SubProtocol";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { Shell, useSend } from "../proc/parts";
@@ -309,7 +309,7 @@ export function CompareRevision(ctx) {
             </div>
             {r.protocol && (
               <aside className="panel padBox woProtocol">
-                <ApprovalProtocol
+                <SubProtocol
                   docType={r.docType}
                   docId={r.id}
                   language={actor.language}

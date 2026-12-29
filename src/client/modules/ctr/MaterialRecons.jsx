@@ -5,7 +5,7 @@ import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubProtocol } from "./SubProtocol";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { PhotoRow, usePhotos } from "../inv/Documents";
 import { money, stateText } from "./OrderList";
@@ -203,18 +203,14 @@ function Document({ d, t, actor, post, busy, reload, dates }) {
           ) : (
             d.remark && <p>{d.remark}</p>
           )}
-          {d.protocol && (
-            <section className="panel padBox">
-              <h2>{t("Protocol")}</h2>
-              <ApprovalProtocol
-                docType="CTR_MAT_RECON"
-                docId={d.id}
-                language={actor.language}
-                onChange={reload}
-                summary={d.reference + " · " + money(d.amount)}
-              />
-            </section>
-          )}
+          <SubProtocol
+            docType="CTR_MAT_RECON"
+            docId={d.id}
+            language={actor.language}
+            onChange={reload}
+            quiet={!d.protocol}
+            summary={d.reference + " · " + money(d.amount)}
+          />
         </aside>
       </div>
       {d.canEdit && (

@@ -16,6 +16,12 @@ const acts = {
   remove: "Removed",
   print: "Printed",
   download: "Downloaded",
+  sign: "Signed",
+  "not agreed": "Not agreed",
+  acknowledge: "Acknowledged",
+  dispute: "Disputed",
+  accept: "Accepted",
+  "change asked": "Change requested",
 };
 // Keys of the record itself say nothing to a reader.
 const silent =
@@ -52,8 +58,13 @@ function changes(row, t) {
 }
 // The audit trail of one paper with its lines, its approval and its prints: the
 // newest first.
-export function PaperHistory({ entityType, entityId, language }) {
-  const t = storesText(language),
+export function PaperHistory({
+  entityType,
+  entityId,
+  language,
+  text = storesText,
+}) {
+  const t = text(language),
     [page, turn] = useState(1),
     {
       data,
@@ -84,7 +95,7 @@ export function PaperHistory({ entityType, entityId, language }) {
             <li key={row.id}>
               <b>
                 {t(acts[row.action] ?? words(row.action))}
-                {/_lines$|^inv_issues$/.test(row.entityType) &&
+                {/_lines$|_items$|^inv_issues$/.test(row.entityType) &&
                   " · " + t("Item line")}
                 {row.after?.cycle > 1 &&
                   " · " + t("Cycle") + " " + row.after.cycle}
@@ -99,6 +110,11 @@ export function PaperHistory({ entityType, entityId, language }) {
                   .filter(Boolean)
                   .join(" · ")}
               </small>
+              {row.after?.event?.by && row.after.event.by !== row.by && (
+                <small>
+                  {t("By")} {row.after.event.by}
+                </small>
+              )}
               {remark && <blockquote>{remark}</blockquote>}
               {fields.length > 0 && (
                 <details open={!!row.before && fields.length < 4}>

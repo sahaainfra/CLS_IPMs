@@ -9,7 +9,7 @@ import {
 import { cash } from "../../../shared/rupees";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubProtocol } from "./SubProtocol";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { fileRows } from "../fin/readChart";
@@ -79,7 +79,7 @@ export default function OpeningWorkOrders({
           </button>
         )}
         <Order {...{ order, t }} />
-        <ApprovalProtocol
+        <SubProtocol
           key={version}
           docType={openingType}
           docId={order.id}

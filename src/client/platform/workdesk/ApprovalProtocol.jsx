@@ -74,6 +74,8 @@ export function ApprovalProtocol({
   card = undefined,
   // A module that asks the maker for corrections or a reason opens its own form.
   maker: ownActions = undefined,
+  // A page that decides with its own form shows the steps without the buttons.
+  quiet = false,
 }) {
   const signText = signatureText(language);
   const t = translate(language),
@@ -147,7 +149,7 @@ export function ApprovalProtocol({
       dialog.current?.close();
     }
   }
-  const buttons = (
+  const buttons = !quiet && (
     <>
       {p.canAct.includes("return") && (
         <button
@@ -199,7 +201,7 @@ export function ApprovalProtocol({
       )}
     </>
   );
-  const phoneCommands = (
+  const phoneCommands = !quiet && (
     <PhoneActionBar note={typeof summary === "function" ? p.card && summary(p.card) : summary}
       t={(key) => word(language, key)}>
       {buttons}
@@ -302,10 +304,10 @@ export function ApprovalProtocol({
           </div>
         )}
         <ol className="wfSteps">
-          {[...p.steps, ...(p.after ?? [])].map((s, i) => (
+          {[...(p.before ?? []), ...p.steps, ...(p.after ?? [])].map((s, i) => (
             <li key={s.seq ?? s.code} data-state={s.state}>
               <span>
-                {s.state === "APPROVED" ? (
+                {["APPROVED", "ACKNOWLEDGED"].includes(s.state) ? (
                   <Check size={16} />
                 ) : s.state === "SKIPPED" ? (
                   <Minus size={16} />
@@ -317,18 +319,20 @@ export function ApprovalProtocol({
                 <strong>{label(s)}</strong>
                 <div>
                   {kinds[s.kind] && say(kinds[s.kind]) !== label(s) && say(kinds[s.kind]) + " · "}
-                  {planning && s.code==="FIN" && s.state==="SKIPPED" ? said("Skipped: no money involved") : t(s.state)}
+                  {planning && s.code==="FIN" && s.state==="SKIPPED" ? said("Skipped: no money involved") : s.word ? say(s.word) : t(s.state)}
                   {!(planning && s.code==="FIN") && s.reason && (s.state === "SKIPPED" ? ": " : " · ") + say(t(s.reason))}
                   {s.words && " · " + say(s.words)}
                 </div>
                 {named && s.names?.length > 0 && (
                   <small>{s.names.join(", ")}</small>
                 )}
-                {(s.by || s.at) && (
+                {(s.by || s.at) && !(s.on && !s.at) && (
                   <small>
                     {[s.by, s.at && date(s.at), s.tookMs > 0 && say("Took") + " " + took(s.tookMs, language)].filter(Boolean).join(" · ")}
                   </small>
                 )}
+                {s.on && !s.at && <small>{[s.by, fullDate(s.on)].filter(Boolean).join(" · ")}</small>}
+                {s.remark && <small>{s.remark}</small>}
                 {s.dueOn && (
                   <small>
                     {say("Due back")} {fullDate(s.dueOn)}

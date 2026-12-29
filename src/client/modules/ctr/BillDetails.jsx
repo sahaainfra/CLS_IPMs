@@ -5,7 +5,7 @@ import { useState } from "react";
 import { orderPath } from "../../../shared/workOrders";
 import { budgetWords } from "../../../shared/subcontracts";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { money, pct, stateText } from "./OrderList";
+import { money, pct } from "./OrderList";
 import { qty } from "./MeasurementEntry";
 import { Comparison } from "./BillComparison";
 
@@ -290,36 +290,6 @@ export function Invoice({ f, b, t, dates }) {
           {f.acceptance.by} · {f.acceptance.reason}
         </b>
       )}
-    </section>
-  );
-}
-export function Protocol({ p, t, dates, history }) {
-  if (!p) return <p>{t("Draft")}</p>;
-  return (
-    <section className="panel padBox jmsStack">
-      <h2>
-        {t(history ? "History" : "Protocol")} · {t("Cycle")} {p.cycle}
-      </h2>
-      <b>{p.generatedBy.name}</b>
-      {history
-        ? p.history.map((h, i) => (
-            <div key={i} className="raLine">
-              {t("Cycle")} {h.cycle} · {h.by} · {t(h.action)} · {dates(h.at)}
-              <small>{h.remark}</small>
-            </div>
-          ))
-        : p.steps.map((s, i) => (
-            <div className="raLine" key={i}>
-              <div className="jmsSplit">
-                <b>{t(s.label || s.role)}</b>
-                {t(stateText(s.state))}
-              </div>
-              <small>
-                {s.by || s.names?.join(", ")} {s.at && dates(s.at)}{" "}
-                {s.reason && t(s.reason)}
-              </small>
-            </div>
-          ))}
     </section>
   );
 }

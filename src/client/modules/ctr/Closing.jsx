@@ -17,7 +17,7 @@ import {
   noDuesPath,
 } from "../../../shared/closure";
 import { Overlay } from "../../platform/shell/ShellParts";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubProtocol } from "./SubProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { usePhone } from "../../platform/workdesk/PageHeader";
 import { money } from "./OrderList";
@@ -453,7 +453,7 @@ function Record({ x, actor, go, hasPath }) {
       )}
       {tab === "Approvals" &&
         (d.protocol ? (
-          <ApprovalProtocol
+          <SubProtocol
             docType="CTR_WO_CLOSE"
             docId={d.id}
             language={actor.language}

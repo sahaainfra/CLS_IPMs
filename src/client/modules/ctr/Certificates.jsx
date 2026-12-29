@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Award, FileText, ListChecks, Plus, Printer, Send } from "lucide-react";
 import { certificatePath as path, closurePath } from "../../../shared/closure";
 import { PrintSheet } from "../../platform/print/PrintSheet";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubProtocol } from "./SubProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
@@ -154,18 +154,15 @@ function Record({ x, actor, go, hasPath }) {
           </section>
         </div>
       )}
-      {tab === "Approvals" &&
-        (d.protocol ? (
-          <ApprovalProtocol
-            docType="CTR_SUB_CERT"
-            docId={d.id}
-            language={actor.language}
-            onChange={refresh}
-            summary={d.reference + " · " + d.firm}
-          />
-        ) : (
-          <p role="status">{t("The certificate is not sent yet")}</p>
-        ))}
+      {tab === "Approvals" && (
+        <SubProtocol
+          docType="CTR_SUB_CERT"
+          docId={d.id}
+          language={actor.language}
+          onChange={refresh}
+          summary={d.reference + " · " + d.firm}
+        />
+      )}
       {d.canSubmit && tab === "Details" && (
         <PhoneActionBar t={t}>
           <button

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubHistory } from "./SubProtocol";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { Shell } from "../proc/parts";
@@ -534,12 +535,11 @@ function Record({ record: r, actor, t, go, back, refresh, hasPath }) {
                 {h.by} · {fullDate(h.at)}
               </div>
             ))}
-            {r.protocol?.history.map((h, i) => (
-              <div key={i}>
-                {t("Cycle")} {h.cycle} · {h.by} · {t(h.action)} ·{" "}
-                {fullDate(h.at)} {h.remark}
-              </div>
-            ))}
+            <SubHistory
+              entityType="ctr_subcontractors"
+              entityId={r.id}
+              language={actor.language}
+            />
           </section>
         )}
         {tab === "Protocol" &&

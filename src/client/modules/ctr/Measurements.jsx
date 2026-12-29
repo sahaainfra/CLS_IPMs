@@ -10,6 +10,8 @@ import { position } from "../../platform/device/camera";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PrintSheet } from "../../platform/print/PrintSheet";
+import { measurementType } from "../../../shared/subcontracts";
+import { SubProtocol } from "./SubProtocol";
 import { money, pct } from "./OrderList";
 import {
   MeasurementEntry,
@@ -401,6 +403,13 @@ function Sheet({ initial: m, t, actor, edit, dates, refresh, go }) {
         {(m.step || m.review) && (
           <Review key={m.taskId || m.state} {...{ m, t, actor, refresh }} />
         )}
+        <SubProtocol
+          key={"approval-" + (m.taskId || m.state)}
+          docType={measurementType}
+          docId={m.id}
+          language={actor.language}
+          quiet
+        />
         <section className="panel padBox jmsCard">
           <h2>{t("Book and place")}</h2>
           <strong>{pages(m)}</strong>

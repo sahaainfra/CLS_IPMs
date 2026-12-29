@@ -9,16 +9,12 @@ import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { PrintSheet } from "../../platform/print/PrintSheet";
+import { subBillType } from "../../../shared/subcontracts";
+import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { SubHistory, SubProtocol } from "./SubProtocol";
 import { money, pct, stateText } from "./OrderList";
 import { qty } from "./MeasurementEntry";
-import {
-  Abstract,
-  Adjustments,
-  Invoice,
-  Protocol,
-  Totals,
-  figures,
-} from "./BillDetails";
+import { Abstract, Adjustments, Invoice, Totals, figures } from "./BillDetails";
 import "./measurements.css";
 import "./subBills.css";
 
@@ -192,7 +188,12 @@ function Entry({ d, b, t, go, actor, dates, project, refresh }) {
         </b>
       )}
       {saved?.protocol && (
-        <Protocol p={saved.protocol} history t={t} dates={dates} />
+        <SubProtocol
+          docType={subBillType}
+          docId={saved.id}
+          language={actor.language}
+          quiet
+        />
       )}
       <form
         className="raColumns"
@@ -291,7 +292,9 @@ function Entry({ d, b, t, go, actor, dates, project, refresh }) {
                 key={value}
                 value={value}
                 className={value === "submit" ? "primary" : ""}
-                disabled={busy || !order || (!d.available.length && kind !== "FINAL")}
+                disabled={
+                  busy || !order || (!d.available.length && kind !== "FINAL")
+                }
               >
                 {t(name)}
               </button>
@@ -402,8 +405,22 @@ function Bill({ b, t, go, dates, actor, refresh }) {
         {tab === "Measurements" && (
           <Lines lines={f.chosen} {...{ t, go }} project={b.projectId} />
         )}
-        {["Protocol", "History"].includes(tab) && (
-          <Protocol {...{ t, dates, p }} history={tab === "History"} />
+        {tab === "Protocol" && (
+          <ApprovalProtocol
+            key={b.state + (p?.taskId ?? "")}
+            docType={subBillType}
+            docId={b.id}
+            language={actor.language}
+            quiet={!p?.canResubmit && !p?.canWithdraw}
+            onChange={refresh}
+          />
+        )}
+        {tab === "History" && (
+          <SubHistory
+            entityType="ctr_bills"
+            entityId={b.id}
+            language={actor.language}
+          />
         )}
         {canAct && (
           <>

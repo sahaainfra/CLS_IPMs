@@ -27,7 +27,8 @@ import { workflow } from "../../platform/workflow/service.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { store } from "../updates/store.js";
-import { factsOf } from "./approvalFacts.js";
+import { factsOf, heldBill } from "./approvalFacts.js";
+import { role } from "./financeLedger.js";
 import { limitsOf } from "./protocol.js";
 import { chooseProject } from "./service.js";
 export const enabled = (deps, actor) =>
@@ -90,12 +91,39 @@ export function listSubApprovals(deps, { actor, query }) {
         onPaper: !!p.review.stepUp || onPaper(d.docType, step, { open }),
       };
     });
+  // What Finance approved and cannot pay yet, with the reason.
+  const held = projects
+    .filter((p) => projectId === "all" || p.code === projectId)
+    .flatMap((p) =>
+      role({ actor, projectId: p.code }, "ACCMGR", "ACC", "CFO") &&
+      can(actor, moneyView, { projectId: p.code })
+        ? s
+            .all(
+              "SELECT * FROM ctr_bills WHERE company_id=? AND project_id=? AND state='APPROVED' AND paid_paise<net_paise AND deleted_at IS NULL ORDER BY due_on,reference",
+              s.c,
+              p.code,
+            )
+            .map((b) => ({
+              id: b.id,
+              reference: b.reference,
+              project: p.code,
+              paise: b.net_paise - b.paid_paise,
+              due: b.due_on,
+              ...heldBill({ deps, actor, s }, b),
+              link:
+                "/ctr/sub-bills?" +
+                new URLSearchParams({ id: b.id, project: p.code }),
+            }))
+            .filter((b) => b.hold)
+        : [],
+    );
   const decides = (r) => r.docType === debitNoteType;
   return {
     projects,
     check: rows.filter((r) => !decides(r) && r.kind === "CHECK"),
     approve: rows.filter((r) => !decides(r) && r.kind !== "CHECK"),
     decide: rows.filter(decides),
+    held,
   };
 }
 // ---------- who approves what ----------

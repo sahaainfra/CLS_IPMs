@@ -403,6 +403,17 @@ test("the maker never decides, and one person takes one step, with the reason", 
       "APPROVED",
     );
   }));
+test("Finance sees the approved bills that cannot be paid, a QS does not", () => {
+  const of = (who) =>
+    listSubApprovals(now, { actor: actor(who), query: { projectId: bridge } })
+      .held;
+  const [bill, ...more] = of("lakshmi.v");
+  assert.equal(more.length, 0);
+  assert.equal(bill.reference, "SRA-0002");
+  assert.equal(bill.firm, "Krishna Piling");
+  assert.match(bill.hold, /bank change/i);
+  assert.deepEqual(of("mounika.s"), []);
+});
 test("a stand-in decides, and the protocol says for whom", () =>
   inside(() => {
     stand("away", "ACCMGR", "lakshmi.v", "suresh.b");

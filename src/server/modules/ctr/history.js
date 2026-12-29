@@ -19,6 +19,7 @@ const lines = {
   ],
   ctr_material_accounts: [["ctr_material_account_lines", "account_id"]],
   ctr_subcontractors: [["ctr_subcontractor_requests", "subcontractor_id"]],
+  ctr_subcontractor_requests: [],
   ctr_wo_revisions: [],
   ctr_debit_notes: [],
   ctr_advances: [],

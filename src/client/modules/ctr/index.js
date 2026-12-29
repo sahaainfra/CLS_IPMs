@@ -20,7 +20,11 @@ import {
   workOrderView,
 } from "../../../shared/subcontracts.js";
 import {certificatePath,closureFlag,closurePath,closureView,noDuesPath} from "../../../shared/closure.js";
+import {subApprovalFlag,subApprovalView,subApprovalsPath,subDayPath,subRulesPath} from "../../../shared/subApprovals.js";
 export const ctrPages = [
+  {path:subDayPath,label:"Subcontracts day",permission:subHomeView,flag:subApprovalFlag,icon:"folder",Page:lazy(()=>import("./SubMyDay"))},
+  {path:subApprovalsPath,label:"Subcontract approvals",permission:subApprovalView,flag:subApprovalFlag,icon:"folder",Page:lazy(()=>import("./SubApprovals"))},
+  {path:subRulesPath,label:"Approval rules",permission:subApprovalView,flag:subApprovalFlag,icon:"folder",Page:lazy(()=>import("./SubApprovalRules"))},
   {path:closurePath,label:"Close the work order",permission:closureView,flag:closureFlag,icon:"folder",Page:lazy(()=>import("./Closing"))},
   {path:noDuesPath,label:"No dues",permission:closureView,flag:closureFlag,icon:"folder",Page:lazy(()=>import("./NoDues"))},
   {path:certificatePath,label:"Completion certificates",permission:closureView,flag:closureFlag,icon:"folder",Page:lazy(()=>import("./Certificates"))},

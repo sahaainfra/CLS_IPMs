@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
-import { Protocol } from "./BillDetails";
+import { PrintSheet } from "../../platform/print/PrintSheet";
+import { advanceType, retentionType } from "../../../shared/subcontracts";
+import { SubProtocol } from "./SubProtocol";
 import { money, pct, stateText } from "./OrderList";
 
 const labels = {
@@ -69,7 +71,11 @@ export function NewPaper({ d, advance, form, close, t, dates, post, busy }) {
     post(advance ? "ctr/advances" : "ctr/retention-releases", body, true);
   }
   return (
-    <form className="panel padBox jmsStack" aria-label={t(advance ? "New advance" : "New release")} onSubmit={send}>
+    <form
+      className="panel padBox jmsStack"
+      aria-label={t(advance ? "New advance" : "New release")}
+      onSubmit={send}
+    >
       <h2>{t(advance ? "New advance" : "New release")}</h2>
       <div className="jmsFields">
         {advance ? (
@@ -139,12 +145,22 @@ export function NewPaper({ d, advance, form, close, t, dates, post, busy }) {
     </form>
   );
 }
-export function Document({ b, t, dates, post, advance, busy, error }) {
+export function Document({
+  b,
+  t,
+  dates,
+  post,
+  advance,
+  busy,
+  error,
+  language,
+}) {
   const [missing, refuse] = useState(false);
   const [comment, note] = useState(""),
     p = b.protocol,
     c = b.checklist;
-  const canAct = p?.canAct.includes("approve");
+  const canAct = p?.canAct.includes("approve"),
+    [printing, print] = useState(false);
   const act = (action) =>
     post("workflow/tasks/" + p.taskId + "/act", { action, comment });
   const submit = (e) => {
@@ -169,6 +185,11 @@ export function Document({ b, t, dates, post, advance, busy, error }) {
               {b.order.reference} · {b.order.party}
             </h2>
             <b>{money(b.amount)}</b>
+          </div>
+          <div className="jmsActions">
+            <button type="button" onClick={() => print(true)}>
+              {t("Print")}
+            </button>
           </div>
           <div className="jmsSplit">
             {t(typeName(b.kind))}
@@ -240,7 +261,11 @@ export function Document({ b, t, dates, post, advance, busy, error }) {
               )}
               {c.noDues?.needed && (
                 <b className={c.noDues.approved ? undefined : "jmsWarning"}>
-                  {t(c.noDues.approved ? "No-dues approved" : "No-dues not approved")}
+                  {t(
+                    c.noDues.approved
+                      ? "No-dues approved"
+                      : "No-dues not approved",
+                  )}
                   {c.noDues.reference && " · " + c.noDues.reference}
                 </b>
               )}
@@ -278,8 +303,13 @@ export function Document({ b, t, dates, post, advance, busy, error }) {
           )}
         </section>
         {error && <b role="alert">{t(error)}</b>}
-        {p && <Protocol {...{ p, t, dates }} history={false} />}
-        {!!p?.history?.length && <Protocol {...{ p, t, dates }} history />}
+        <SubProtocol
+          key={b.state + (p?.taskId ?? "")}
+          docType={advance ? advanceType : retentionType}
+          docId={b.id}
+          language={language}
+          quiet
+        />
         {canAct && (
           <label>
             {t("Remarks")}
@@ -300,6 +330,20 @@ export function Document({ b, t, dates, post, advance, busy, error }) {
             {t("Approve")}
           </button>
         </PhoneActionBar>
+      )}
+      {printing && (
+        <PrintSheet
+          path={
+            (advance ? "ctr/advances/" : "ctr/retention-releases/") +
+            b.id +
+            "/print"
+          }
+          fileName={b.reference + ".pdf"}
+          extra={{ format: "pdf" }}
+          language={language}
+          close={() => print(false)}
+          t={t}
+        />
       )}
     </>
   );
