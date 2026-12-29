@@ -118,7 +118,7 @@ function Decide({ d, act, t, busy, error, send, close }) {
     </Overlay>
   );
 }
-function Decision({ choose, phone, t, first, decided }) {
+function Decision({ choose, phone, t, first, decided, print }) {
   const [more, open] = useState(false);
   return (
     <div className={"noteActs three" + (phone ? " phoneAction" : "")}>
@@ -130,11 +130,7 @@ function Decision({ choose, phone, t, first, decided }) {
         <Pencil size={16} aria-hidden="true" />
         {t("Reduce")}
       </button>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => open(true)}
-      >
+      <button type="button" aria-haspopup="dialog" onClick={() => open(true)}>
         <Ellipsis size={16} aria-hidden="true" />
         {t("More")}
       </button>
@@ -144,18 +140,22 @@ function Decision({ choose, phone, t, first, decided }) {
             {[
               ["reject", "Cancel the note"],
               ["return", "Send back"],
-            ].map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => {
-                  open(false);
-                  choose(k);
-                }}
-              >
-                {t(label)}
-              </button>
-            ))}
+              phone && !decided && ["print", "Print"],
+            ]
+              .filter(Boolean)
+              .map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => {
+                    open(false);
+                    if (k === "print") print(true);
+                    else choose(k);
+                  }}
+                >
+                  {t(label)}
+                </button>
+              ))}
           </div>
         </Overlay>
       )}
@@ -251,8 +251,7 @@ function Evidence({ d, t, dates }) {
                           hour: "2-digit",
                           minute: "2-digit",
                         }),
-                    f.lat != null &&
-                      f.lat.toFixed(5) + ", " + f.lng.toFixed(5),
+                    f.lat != null && f.lat.toFixed(5) + ", " + f.lng.toFixed(5),
                   ]
                     .filter(Boolean)
                     .join(" · ") || t("No time and GPS")}
@@ -280,9 +279,7 @@ function Evidence({ d, t, dates }) {
           )}
           {d.source && (
             <>
-              <Row
-                label={t(d.source.type === "NCR" ? "NCR" : "Safety record")}
-              >
+              <Row label={t(d.source.type === "NCR" ? "NCR" : "Safety record")}>
                 {d.source.reference}
               </Row>
               <p className="noteWords">
@@ -370,7 +367,7 @@ export function DebitNote({
       );
   const last = d.history.filter((h) => h.what === "Sent back").at(-1);
   const bar = deciding && tab === "Details" && (
-    <Decision {...{ choose, phone, t, first }} decided={!disputed} />
+    <Decision {...{ choose, phone, t, first, print }} decided={!disputed} />
   );
   const holder = d.decision
     ? d.decision.by
@@ -402,14 +399,17 @@ export function DebitNote({
           ) : null
         }
         secondary={
-          <button
-            type="button"
-            className="deskAction"
-            onClick={() => print(true)}
-          >
-            <Printer size={16} aria-hidden="true" />
-            {t("Print")}
-          </button>
+          // On a phone the paper is under More, beside the decision.
+          phone && deciding && disputed && tab === "Details" ? null : (
+            <button
+              type="button"
+              className="deskAction"
+              onClick={() => print(true)}
+            >
+              <Printer size={16} aria-hidden="true" />
+              {t("Print")}
+            </button>
+          )
         }
       />
       <DeskTabs label={d.reference}>
@@ -497,7 +497,6 @@ export function DebitNote({
               icon={ClipboardCheck}
               summary={money(d.amount)}
             >
-              <p className="noteWords">{d.words}</p>
               {d.lines.map((l, i) => (
                 <Row key={i} label={lineWorking(l, t)}>
                   {money(l.amountPaise)}
@@ -513,6 +512,13 @@ export function DebitNote({
                 </>
               )}
               <Row label={t("Decision")}>{holder}</Row>
+            </DeskSection>
+            <DeskSection
+              title={t("Kind and working")}
+              icon={ListChecks}
+              initial={!phone}
+            >
+              <p className="noteWords">{d.words}</p>
               <Row label={t("Kind")}>{t(d.kindLabel)}</Row>
               <Row label={t("Event date")}>{dates(d.day)}</Row>
               <Row label={t("Made by")}>

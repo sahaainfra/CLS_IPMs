@@ -9,6 +9,9 @@
   padding-block: 7px;
   min-width: 0;
 }
+.noteCard > .deskSection + .deskSection {
+  margin-top: 7px;
+}
 .noteCard > .deskSection > h2 {
   margin-inline: 7px;
 }
@@ -89,14 +92,14 @@
   max-width: 62%;
   text-align: end;
 }
-.noteWords {
-  margin: 8px 13px 0;
+.frame .notePage .noteWords {
+  margin: 8px 13px 2px;
 }
-.noteEmpty {
+.frame .notePage .noteEmpty {
   margin: 8px 13px;
   color: var(--muted);
 }
-.noteQuote {
+.frame .notePage .noteQuote {
   margin: 8px 7px;
   padding: 8px 10px;
   border-radius: 9px;
@@ -146,6 +149,13 @@
   width: 100%;
   box-sizing: border-box;
   resize: vertical;
+  min-height: 72px;
+  padding: 9px 10px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 .noteForm > .noteRow {
   margin-inline: 0;
@@ -206,6 +216,13 @@
 .notePhotos:empty {
   display: none;
 }
+.notePhotos a {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  color: var(--muted);
+  text-decoration: none;
+}
 .notePhotos img {
   display: block;
   width: 100%;
@@ -241,10 +258,10 @@
   color: var(--good);
   background: color-mix(in srgb, var(--good) 9%, var(--surface));
 }
-.frame .content .noteOpen {
+.frame .content .noteTable .noteOpen {
   --target-margin: 0;
   padding: 0;
-  border: 0;
+  border-color: transparent;
   background: none;
   color: var(--brand-desk-action);
   font-weight: 650;
@@ -256,6 +273,11 @@
 }
 .noteTable tbody tr {
   cursor: pointer;
+}
+.noteColumns > .protocol {
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 .noteLog {
   margin: 4px 0;

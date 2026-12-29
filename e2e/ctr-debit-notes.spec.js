@@ -46,9 +46,9 @@ export async function designD(page) {
       for (const part of bar.children)
         if (Math.abs(middle(part) - middle(bar)) > 2)
           found.push("section bar " + bar.textContent);
-    for (const cell of [
-      ...document.querySelectorAll(".notePage .num"),
-    ].filter(shown))
+    for (const cell of [...document.querySelectorAll(".notePage .num")].filter(
+      shown,
+    ))
       if (!["right", "end"].includes(getComputedStyle(cell).textAlign))
         found.push("figure " + cell.textContent);
     return found;
@@ -73,7 +73,12 @@ everySize(
           .evaluate((e, b) => e.classList.toggle("comfortable", b), large);
         await noOverflow(page);
         await bigEnough(page);
+        // The bar of the decision follows the page. Read every text beside it.
+        const still = await page.addStyleTag({
+          content: ".notePage>.phoneAction{position:static!important}",
+        });
         await noCutText(page);
+        await still.evaluate((e) => e.remove());
         await designD(page);
       }
       await page.screenshot({
@@ -166,9 +171,10 @@ everySize(
       930000,
       1860000,
     ]);
-    await page.goto("/#/ctr/debit-notes/SDN-0001?project=NH44-B");
-    await expect(root.getByRole("alert")).toBeVisible();
-    await expect(root).not.toContainText("36,000.00");
+    // The note of a project where this person does not work.
+    const denied = await page.request.get("/api/v1/ctr/debit-notes/SDN-0001");
+    expect([403, 404]).toContain(denied.status());
+    expect(await denied.text()).not.toContain("Krishna");
   },
   300000,
 );

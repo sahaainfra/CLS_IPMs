@@ -5,7 +5,8 @@ import { day } from "../../../shared/words/format";
 import { debitChips, debitPath } from "../../../shared/debitNotes";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
+import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { money } from "./OrderList";
 import { DebitNote } from "./DebitNote";
 import { DebitNoteForm } from "./DebitNoteForm";
@@ -123,7 +124,8 @@ export default function DebitNotes({ actor, scope, route, go, hasPath }) {
   const [rev, bump] = useState(0),
     [chip, pick] = useState("All"),
     [offset, move] = useState(0),
-    [editing, edit] = useState(false);
+    [editing, edit] = useState(false),
+    phone = usePhone();
   const t = (k, values = {}) => say(actor.language, k, values),
     dates = (x) => (x ? day(x.slice(0, 10), actor.language) : "—"),
     entry = route.path === create,
@@ -179,6 +181,18 @@ export default function DebitNotes({ actor, scope, route, go, hasPath }) {
       </div>
     );
   const waiting = d?.rows.find((n) => n.status === "Disputed");
+  // On a phone the band holds one action beside the title.
+  const below = phone && d?.counts.WAITING > 0 && waiting,
+    make = d?.canCreate ? (
+      <button
+        type="button"
+        className="deskAction"
+        onClick={() => go(create, "All", "", project)}
+      >
+        <Plus size={16} aria-hidden="true" />
+        {t("New note")}
+      </button>
+    ) : null;
   return (
     <div className="jmsPage jmsStack notePage">
       <PageHeader
@@ -198,18 +212,7 @@ export default function DebitNotes({ actor, scope, route, go, hasPath }) {
             </button>
           ) : null
         }
-        secondary={
-          d?.canCreate ? (
-            <button
-              type="button"
-              className="deskAction"
-              onClick={() => go(create, "All", "", project)}
-            >
-              <Plus size={16} aria-hidden="true" />
-              {t("New note")}
-            </button>
-          ) : null
-        }
+        secondary={below ? null : make}
       />
       {d && all && (
         <Projects
@@ -234,6 +237,7 @@ export default function DebitNotes({ actor, scope, route, go, hasPath }) {
           }}
         />
       )}
+      {below && make && <PhoneActionBar t={t}>{make}</PhoneActionBar>}
     </div>
   );
 }
