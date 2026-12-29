@@ -236,7 +236,7 @@ test("the books of a project stay on their page, with the names of the masters",
       ],
       [
         "DSR",
-        "Central Public Works Department",
+        "Central Public Works Department (CPWD)",
         "Civil and building works",
         "Schedule of rates (SOR)",
       ],
@@ -521,6 +521,7 @@ test("a new authority and a new discipline join the masters after two approvals"
     decide("ravi.s", "BD_OPTION", made.id);
     assert.equal(await has(), true);
   }
+  await prasad(change, "POST", { ...authority, isNew: true }, 409);
   // The company's own words stand over the start list, and the books stay.
   const made = await prasad(
     change,

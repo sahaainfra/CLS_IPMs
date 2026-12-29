@@ -24,9 +24,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS ra_disciplines_code ON ra_disciplines(coalesce
 CREATE INDEX IF NOT EXISTS ra_disciplines_company ON ra_disciplines(company_id);
 -- A row without a company is the start list of every company. A company's own row with the same code stands over it.
 INSERT INTO ra_sor_authorities(id,code,name,kind,state_code,book_kinds,position,created_at,created_by,updated_at,updated_by) VALUES
-('CPWD','CPWD','Central Public Works Department','CENTRAL',NULL,'["SOR","DATA_BOOK","BASIC_RATES"]',1,'2026-12-30','migration','2026-12-30','migration'),
-('MORTH','MORTH','Ministry of Road Transport and Highways','ROADS',NULL,'["DATA_BOOK"]',2,'2026-12-30','migration','2026-12-30','migration'),
-('MES','MES','Military Engineer Services','MILITARY',NULL,'["SSR"]',3,'2026-12-30','migration','2026-12-30','migration'),
+('CPWD','CPWD','Central Public Works Department (CPWD)','CENTRAL',NULL,'["SOR","DATA_BOOK","BASIC_RATES"]',1,'2026-12-30','migration','2026-12-30','migration'),
+('MORTH','MORTH','Ministry of Road Transport and Highways (MoRTH)','ROADS',NULL,'["DATA_BOOK"]',2,'2026-12-30','migration','2026-12-30','migration'),
+('MES','MES','Military Engineer Services (MES)','MILITARY',NULL,'["SSR"]',3,'2026-12-30','migration','2026-12-30','migration'),
 ('STATE-PWD-MP','STATE-PWD-MP','Madhya Pradesh Public Works Department','STATE','MP','["SOR"]',4,'2026-12-30','migration','2026-12-30','migration'),
 ('STATE-RB-AP','STATE-RB-AP','Andhra Pradesh Roads and Buildings Department','STATE','AP','["SSR","BASIC_RATES"]',5,'2026-12-30','migration','2026-12-30','migration'),
 ('STATE-RB-TS','STATE-RB-TS','Telangana Roads and Buildings Department','STATE','TS','["SSR","BASIC_RATES"]',6,'2026-12-30','migration','2026-12-30','migration'),

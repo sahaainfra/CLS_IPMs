@@ -17,7 +17,7 @@ import { fullDate } from "../../../shared/longDate.js";
 import { say as word } from "../../../shared/words/say";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { AddMaster, ChangeOption } from "./RateSetupSheet";
 import { inWords } from "./optionWords";
 import "./rateSetup.css";
@@ -135,7 +135,9 @@ const Waiting = ({ change, paper, t }) => (
   </button>
 );
 function Setup({ data, open, paper, options, t }) {
-  const wait = { paper, t };
+  const wait = { paper, t },
+    // The long lists start folded on a phone.
+    phone = usePhone();
   return (
     <div className="rateGrid">
       <div className="rateSide">
@@ -159,7 +161,7 @@ function Setup({ data, open, paper, options, t }) {
           add={() => open({ add: "DISCIPLINE" })}
           label={t("Add discipline")}
         />
-        <Chains data={data} t={t} />
+        <Chains data={data} open={!phone} t={t} />
       </div>
       <div className="rateSide" ref={options}>
         {Object.entries(optionGroups).map(([group, title]) => {
@@ -170,6 +172,7 @@ function Setup({ data, open, paper, options, t }) {
                 title={t(title)}
                 icon={groupIcons[group]}
                 count={rows.length}
+                initial={!phone || group === "RATES"}
               >
                 {group !== "RATES" && (
                   <p className="rateNote">
@@ -261,13 +264,14 @@ function Option({ o, open, paper, t }) {
     </li>
   );
 }
-function Chains({ data, t }) {
+function Chains({ data, open, t }) {
   return (
     <section className="rateCard rateChains" data-card="chains">
       <DeskSection
         title={t("Who approves")}
         icon={ListChecks}
         count={data.chains.length}
+        initial={open}
       >
         <p className="rateNote">
           {t("The maker never checks or approves their own paper.")}{" "}
@@ -289,7 +293,7 @@ function Chains({ data, t }) {
                     {t(x.label)}
                     {x.unless && (
                       <small>
-                        {t("Not needed")}: {t(x.unless)}
+                        {t("Skipped when")}: {t(x.unless)}
                       </small>
                     )}
                   </span>

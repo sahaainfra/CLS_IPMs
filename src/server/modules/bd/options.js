@@ -113,6 +113,8 @@ export function askChange(deps, a, b, key) {
   check(reason.length >= 5 && reason.length <= 300, 422, "Give a reason");
   const next = kind.read(s, b),
     now = kind.now(s, next.key);
+  // The sheet that adds a record must not rename one that is there.
+  check(!b.isNew || now === null, 409, "This code is on the list already");
   check(!same(now, next.value), 422, "Nothing changes");
   return atomic(deps.db, () => {
     const waiting = s.one(

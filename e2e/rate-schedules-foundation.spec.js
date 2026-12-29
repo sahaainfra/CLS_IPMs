@@ -122,10 +122,10 @@ everySize(
     // The sheet of a new authority asks for the state only for a state.
     await root.getByRole("button", { name: "Settings", exact: true }).click();
     await root.getByRole("button", { name: "Add authority" }).click();
-    await expect(dialog.getByLabel("State", { exact: true })).toBeVisible();
+    await expect(dialog.locator("select[name=state]")).toBeVisible();
     await review("authority", false);
-    await dialog.getByLabel("Kind").selectOption("RAILWAY");
-    await expect(dialog.getByLabel("State", { exact: true })).toHaveCount(0);
+    await dialog.locator("select").first().selectOption("RAILWAY");
+    await expect(dialog.locator("select[name=state]")).toHaveCount(0);
     await dialog.getByRole("button", { name: "Close" }).click();
     await expect(dialog).toHaveCount(0);
     await inTelugu(page);

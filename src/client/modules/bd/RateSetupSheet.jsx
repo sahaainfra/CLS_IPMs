@@ -136,6 +136,7 @@ export function AddMaster({ sheet: { add }, ...rest }) {
       title={t(authority ? "Add authority" : "Add discipline")}
       body={(f) => ({
         kind: add,
+        isNew: true,
         value: {
           code: text(f, "code").toUpperCase(),
           name: text(f, "name"),
