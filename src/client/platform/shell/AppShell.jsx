@@ -1,4 +1,5 @@
-import { PageHeader } from "../workdesk/PageHeader";
+import { PageHeader, UnderHeading } from "../workdesk/PageHeader";
+import { paperPages } from "../../../shared/finTrace.js";
 import { useActiveTabs } from "../workdesk/useActiveTabs";
 import {planPages} from "../../modules/plan";
 import {budPages} from "../../modules/bud";
@@ -117,6 +118,7 @@ import {
 import "./shell.css";
 import "../messages/chat.css";
 
+const DocLinkBar = lazy(() => import("../workdesk/DocLinkBar"));
 const chat = "/collab/messages";
 function current() {
   const route = readAddress(
@@ -147,6 +149,9 @@ function current() {
   if (dashboard) { route.path = "/ctr/sub-dashboard"; route.id = dashboard[1]; }
   const registration = route.path.match(/^\/ctr\/subcontractors\/([\w-]+)(\/edit)?$/);
   if(registration && registration[1]!=="new"){ route.path="/ctr/subcontractors"; route.id=registration[1]; }
+  // The chain of a paper: /finance/trace/<kind of paper>/<id>.
+  const traced = route.path.match(/^\/finance\/trace\/([A-Z_]+)\/([^/]+)$/);
+  if(traced){route.path="/finance/trace";route.docType=traced[1];route.id=decodeURIComponent(traced[2]);}
   const bimModel = route.path.match(/^\/bim\/models\/([\w-]+)$/);
   if(bimModel){route.path="/bim/models";route.id=bimModel[1];}
   const params = new URLSearchParams(location.hash.split("?")[1]);
@@ -1088,7 +1093,12 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
             <p role="alert">{notice}</p>
           )}
           <ErrorBoundary at={path + scope + id + route.q} home={() => go("/home")}>
+            {/* The money line of the paper that a page has open (ERP-160). */}
+            <UnderHeading.Provider value={actor && id && id !== "new" && paperPages[path]
+              ? <Suspense fallback={null}><DocLinkBar key={path+id} type={paperPages[path]} {...{id,actor,go,scope}}/></Suspense>
+              : null}>
             <Page render={content} />
+            </UnderHeading.Provider>
           </ErrorBoundary>
         </div>
       </div>

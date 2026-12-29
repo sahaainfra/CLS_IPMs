@@ -388,6 +388,12 @@ test("record timeline masks private fields, enforces scope and detects tampering
   await other("ui/qr/resolve?code=TEST_RECEIPT:9", 403);
   assert.equal(verifyAudit(db, "CLS"), true);
   db.exec("SAVEPOINT changed");
+  // The database refuses it. Someone who takes the lock away is still found.
+  assert.throws(
+    () => db.exec("UPDATE core_audit SET after_json='{}'"),
+    /never changed/,
+  );
+  db.exec("DROP TRIGGER core_audit_no_update");
   db.prepare("UPDATE core_audit SET after_json='{}' WHERE id=?").run(
     history[0].id,
   );

@@ -370,7 +370,7 @@ function Record(props) {
         />
       )}
       {config.Extras && row.state !== "PROPOSED" && (
-        <config.Extras row={row} t={t} refs={refs} />
+        <config.Extras row={row} t={t} refs={refs} actor={actor} go={go} />
       )}
       <RecordChanges
         key={row[config.idKey] + (revisions?.revisions.length ?? "")}

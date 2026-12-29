@@ -3,6 +3,9 @@ import { api } from "../../platform/api/client";
 import { todayIST } from "../../../shared/today";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { dimensions } from "../../../shared/finance";
+import { traceFlag, traceView } from "../../../shared/finTrace";
+import { cash } from "../../../shared/rupees";
+import { DrillPanel, sided } from "./DrillPanel";
 // Mandatory in navy, not allowed in red, and a grey word when all are optional.
 export function RuleChips({ row, t }) {
   const set = Object.entries(row.dimensions),
@@ -174,9 +177,52 @@ function TestPosting({ row, t }) {
     </section>
   );
 }
-export function AccountExtras({ row, t }) {
+// The figures of the account in the books. Each opens the lines behind it.
+function InTheBooks({ row, t, actor, go }) {
+  const allowed =
+      actor.permissions.includes(traceView) && actor.flags.includes(traceFlag),
+    [open, show] = useState(false),
+    { data: d } = useServerData(allowed, "fin/drill", "", {
+      account: row.code,
+    });
+  if (!d) return null;
+  const say = (paise, words) => (paise == null ? t("Hidden") : words(paise));
+  return (
+    <section className="panel padBox">
+      <h2>{t("In the books")}</h2>
+      <div className="stats drillTiles">
+        {[
+          ["Total debit", say(d.debitPaise, cash)],
+          ["Total credit", say(d.creditPaise, cash)],
+          ["Balance", say(d.netPaise, (n) => sided(n, t))],
+        ].map(([label, value]) => (
+          <button
+            key={label}
+            type="button"
+            data-tile={label}
+            aria-haspopup="dialog"
+            onClick={() => show(true)}
+          >
+            <span>{t(label)}</span>
+            <strong>{value}</strong>
+          </button>
+        ))}
+      </div>
+      {open && (
+        <DrillPanel
+          figure={{ account: row.code }}
+          title={row.code + " " + t(row.name)}
+          close={() => show(false)}
+          {...{ actor, go }}
+        />
+      )}
+    </section>
+  );
+}
+export function AccountExtras({ row, t, actor, go }) {
   return (
     <>
+      <InTheBooks row={row} t={t} actor={actor} go={go} />
       <TestPosting row={row} t={t} />
       <UsedBy code={row.code} t={t} />
     </>

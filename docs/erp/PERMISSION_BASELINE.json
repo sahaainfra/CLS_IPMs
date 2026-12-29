@@ -481,5 +481,6 @@
   "hse.gate.scan": ["SUPERVISOR", "SE", "HSEE", "HSEMGR"],
   "hse.talk.create": ["SUPERVISOR", "SE", "HSEE", "HSEMGR"],
   "hse.labour_document.view": ["HSEE", "HSEMGR", "CM", "PM", "PD"],
-  "hse.labour_document.edit": ["HSEMGR", "PM"]
+  "hse.labour_document.edit": ["HSEMGR", "PM"],
+  "fin.trace.view": ["CFO", "ACCMGR", "ACC", "DIR"]
 }

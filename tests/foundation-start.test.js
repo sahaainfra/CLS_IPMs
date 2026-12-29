@@ -331,6 +331,7 @@ test("seed refusal, audit and repeatability", (t) => {
       9 +
       10 +
       6 + // workflow, demo versions, reasons, register and line snapshots
+      19 + // ERP-160: the links between the papers of the demo: orders with receipts, measurements, client bills, certificates, receipts, hire bills
       66 + // ERP-159: every posted issue slip waits in the posting queue
       numberSeries.length +
       flags.length + 1 + 2 + // IT and Super Admin users

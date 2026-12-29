@@ -3,6 +3,8 @@ import {
   cloneElement,
   Fragment,
   Children,
+  createContext,
+  useContext,
   useMemo,
   useRef,
   useSyncExternalStore,
@@ -120,6 +122,9 @@ export function HeaderActions({ children, limit = 2, t = (s) => s }) {
   );
 }
 
+/** What stands under the heading of a record page: the money line of a paper.
+ * The shell gives it, so that no page has to ask for it. */
+export const UnderHeading = createContext(null);
 export function PageHeader({
   title,
   glyph = null,
@@ -140,7 +145,8 @@ export function PageHeader({
   more = null,
   t = (s) => s,
 }) {
-  const phone = usePhone();
+  const phone = usePhone(),
+    under = useContext(UnderHeading);
   const actions = actionList([
     phone && phoneAction ? null : primary,
     secondary,
@@ -209,6 +215,7 @@ export function PageHeader({
           {detail}
         </div>
       )}
+      {!formTitle && under}
     </>
   );
 }

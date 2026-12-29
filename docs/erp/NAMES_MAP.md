@@ -919,3 +919,11 @@ Requisitions from the desk: the paper is in `inv_requisitions` with `source_work
 | /site/hindrances; a new one with `q=new`, from a blocked work item with `q=new:<work item id>`, one with `id` | ff.site.p1907 and the option `site.opt.hindrance` of the project (off: no menu entry, routes 404) | site.hindrance.view |
 
 Hindrances: only `src/server/modules/site/hindrances.js` writes them (`raiseHindrance`, `editHindrance`, `sendAgain`, `closeHindrance`, `addPhotos`), the reads and papers are in `hindrancePages.js`, idle labour and machines with their approved rates in `hindranceIdle.js`, the draft delay, the debit note and the letter in `hindranceLinks.js`. The days come from `stopDays` of `src/shared/siteHindrance.js` through `daysOf`; add days of several with `onceDays`, because two stops on one day are one day lost. Subcontracts reads `hindrancesOf` of `src/server/modules/ctr/hindranceDays.js`: `causedMilli` counts against the subcontractor, `otherMilli` is left out of its progress. A delay that came from the register has `payload.hindrance`.
+
+### Chain of the papers (ERP-160)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/trace/KIND/ID | ff.fin.p2319 | fin.trace.view, and the view right of each paper |
+
+A module names its papers and its links in `src/server/modules/<module>/doc-links.js` (`defineDocument`, `defineLinks` of `fin/docLinks.js`) and adds its file to `fin/documents.js`. No other code writes `fin_doc_links`. The money line under the heading comes from the shell for the paths of `paperPages` in `src/shared/finTrace.js`; a page never draws it itself. Any figure of Accounts opens its lines with `DrillPanel` of `src/client/modules/fin/DrillPanel.jsx`, which reads `fin/drill`. The edit log is `core_audit`; the objects of the books are the lists in `fin/auditTrail.js`.

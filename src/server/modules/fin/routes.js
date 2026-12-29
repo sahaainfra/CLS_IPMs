@@ -50,6 +50,9 @@ import {
   moduleMatch,
   oneJournal,
 } from "./postingPages.js";
+import { docBar, trace } from "./trace.js";
+import { drill } from "./drill.js";
+import { auditTrail, refuseJournal } from "./auditTrail.js";
 import { dryRun, replayRequest } from "./replay.js";
 import { defaultsRequest, missingDefaults } from "./ruleDefaults.js";
 export const financeRoutes = [
@@ -123,7 +126,11 @@ export const financeRoutes = [
   ],
   ["get", "/fin/rules/health", (d, a) => rulesHealth(d, a)],
   ["get", "/fin/postings/coverage", (d, a, r) => coverage(d, a, r.query)],
-  ["get", "/fin/postings/module-match", (d, a, r) => moduleMatch(d, a, r.query)],
+  [
+    "get",
+    "/fin/postings/module-match",
+    (d, a, r) => moduleMatch(d, a, r.query),
+  ],
   ["get", "/fin/postings/failed", (d, a, r) => failedPostings(d, a, r.query)],
   [
     "post",
@@ -148,6 +155,18 @@ export const financeRoutes = [
   ],
   ["get", "/fin/journals", (d, a, r) => listJournals(d, a, r.query)],
   ["get", "/fin/journals/:id", (d, a, r) => oneJournal(d, a, r.params.id)],
+  [
+    "get",
+    "/fin/trace/:docType/:id",
+    (d, a, r) => trace(d, a, r.params.docType, r.params.id),
+  ],
+  [
+    "get",
+    "/fin/doc-bar/:docType/:id",
+    (d, a, r) => docBar(d, a, r.params.docType, r.params.id),
+  ],
+  ["get", "/fin/drill", (d, a, r) => drill(d, a, r.query)],
+  ["get", "/fin/audit-trail", (d, a, r) => auditTrail(d, a, r.query)],
   ["get", "/fin/changes", (d, a, r) => listChanges(d, a, r.query)],
   ["get", "/fin/changes/:id", (d, a, r) => readChange(d, a, r.params.id)],
   [
@@ -197,6 +216,12 @@ export const otherFinanceRoutes = [
     },
   ]),
   ["get", "/fin/accounts/export", chart],
+  // The try is written in the log and refused.
+  ...["put", "patch", "delete"].map((method) => [
+    method,
+    "/fin/journals/:id",
+    (deps, req) => refuseJournal(deps, req.actor, req.params.id, req.method),
+  ]),
   ...[
     "/fin/accounts/:code",
     "/fin/accounts/:code/dimension-rules",

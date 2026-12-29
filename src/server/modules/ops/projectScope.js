@@ -268,6 +268,7 @@ export const readable = {
   rows: {
     hr_expiries: "category<>'staff'",
     fin_journals: "module<>'pay'",
+    fin_doc_links: "from_type NOT LIKE 'PAY%'",
     fin_journal_lines: "coalesce(event_name,'') NOT LIKE 'pay.%'",
     rmc_cost_lines: "employee_id IS NULL",
     core_revisions: noPeople("entity_type"),

@@ -25,6 +25,7 @@ import hseWorkers from "./text/hseWorkers.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
+import finTrace from "./text/finTrace.json" with { type: "json" };
 import tenders from "./text/tenders.json" with { type: "json" };
 
 const matches = [
@@ -54,6 +55,7 @@ const matches = [
     ...Object.keys(bill),
     ...Object.keys(finAccounts),
     ...Object.keys(finPostings),
+    ...Object.keys(finTrace),
     ...Object.keys(tenders),
   ]),
 ];

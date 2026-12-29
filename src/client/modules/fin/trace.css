@@ -1,0 +1,197 @@
+/* Where this money went: the steps, the journals, and the lines of a figure.
+   Cards, states and tables come from accountSettings.css and postings.css. */
+.frame .content .traceWho {
+  margin: 0;
+  padding-inline: 4px;
+  color: var(--muted);
+  font-size: var(--body-size);
+}
+.traceWho b {
+  color: var(--ink);
+}
+.accState[data-tone="open"] {
+  color: var(--caution);
+  background: color-mix(in srgb, var(--caution) 10%, var(--surface));
+}
+/* ---------- the steps ---------- */
+.traceSteps {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.traceSteps > li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-top: 3px solid var(--edge);
+  border-radius: 9px;
+}
+.traceSteps > [data-state="DONE"] {
+  border-top-color: var(--good);
+}
+.traceSteps > [data-state="OPEN"] {
+  border-top-color: var(--caution);
+}
+.traceStep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.frame .content .traceStep h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.traceStep .accState {
+  max-width: 100%;
+}
+.tracePaper {
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+.tracePaper[data-own] {
+  background: var(--brand-desk-record);
+}
+.tracePaper > b {
+  display: block;
+  font-weight: 650;
+}
+.tracePaper > small {
+  display: block;
+}
+/* The number of a paper and the code of an account are links in the text. */
+.frame.frame .content :is(.tracePaper > button, .traceAccount) {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding-inline: 0;
+  border-inline: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--brand-desk-action);
+  font-size: var(--body-size);
+  font-weight: 650;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame.frame .content :is(.tracePaper > button, .traceAccount) {
+    border-color: transparent;
+  }
+}
+.frame.frame .content .traceMore {
+  --target-margin: 0;
+  align-self: flex-start;
+  margin: 0;
+}
+.frame .content .traceOpen {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--caution) 9%, var(--surface));
+  color: var(--caution);
+  font-weight: 600;
+}
+.frame .accPage .traceState[data-bad] {
+  color: var(--error);
+}
+.traceRelated {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 0;
+}
+/* ---------- the journals ---------- */
+.traceBooks tbody tr:not([data-first]) :is(td, th) {
+  border-top: 0;
+}
+.traceBooks td {
+  white-space: nowrap;
+}
+.traceAccountName {
+  margin-inline-start: 6px;
+}
+@media (max-width: 899px) {
+  .accTable.traceBooks tr:not([data-first]) {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .accTable.traceBooks td > span {
+    text-align: end;
+  }
+}
+/* On a phone the steps stand under each other, one card with lines between. */
+@media (max-width: 699px) {
+  .traceSteps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 2px 0 0;
+  }
+  .traceSteps > li {
+    padding: 7px 6px;
+    border: 0;
+    border-radius: 0;
+  }
+  .traceSteps > li + li {
+    border-top: 1px solid var(--edge);
+  }
+  .tracePaper:not([data-own]) {
+    padding-inline: 0;
+  }
+}
+/* ---------- the lines behind a figure ---------- */
+.drillSums,
+.frame.frame .content .drillTiles {
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.drillSums > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--surface);
+}
+.drillSums dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.drillSums dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.drillPanel {
+  display: grid;
+  gap: 8px;
+}
+.drillHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.frame.frame .drillHead button {
+  --target-margin: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
