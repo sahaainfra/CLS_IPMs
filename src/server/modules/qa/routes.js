@@ -6,11 +6,17 @@ import { routes as itps } from "./itps.js";
 import { routes as ncrs } from "./ncrWork.js";
 import { routes as settings } from "./options.js";
 import { routes as cards } from "./pourCards.js";
+import { routes as requestForm } from "./requestForm.js";
+import { routes as requestList } from "./requestList.js";
+import { routes as requestPage } from "./requestPage.js";
 import { routes as requests } from "./requests.js";
 import { routes as tests } from "./tests.js";
 export const qaRoutes = [
   ...settings,
   ...itps,
+  ...requestList,
+  ...requestForm,
+  ...requestPage,
   ...requests,
   ...inspections,
   ...cards,

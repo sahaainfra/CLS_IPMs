@@ -13,6 +13,7 @@ import { checkDrawingRefs } from "../engg/drawingRefs.js";
 import { listOf, textOf } from "../engg/service.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { randomUUID } from "node:crypto";
+import { workHolds } from "../core/workHolds.js";
 import { optionOf } from "./options.js";
 import { sendPaper, sitePaper } from "./papers.js";
 import {
@@ -338,16 +339,35 @@ export const measureResolver = (deps) =>
     },
     send: sendSheet,
   });
-// The sheet as a page reads it. It has no money: the rate is the work order's.
+// The sheet as a page reads it. It has no money: the rate is the work order's. A
+// row whose hold point is open says so in `waiting` and does not count: the pages of
+// the progress add up countedRows() only.
 export function sheetPaper(g, sheet) {
+  const rows = rowsOf(g, sheet.id),
+    waits = rowHolds(g, rows);
   return {
     ...sheet,
-    rows: rowsOf(g, sheet.id).map(({ accrued_paise, ...r }) => ({
+    rows: rows.map(({ accrued_paise, ...r }) => ({
       ...r,
+      waiting: waits.get(r.id) ?? null,
       photoIds: JSON.parse(r.proof_files),
       drawingRefs: JSON.parse(r.drawing_refs_json),
     })),
   };
+}
+const rowHolds = (g, rows) =>
+  workHolds(
+    g,
+    rows.map((r) => ({
+      id: r.id,
+      wbsCode: r.wbs_code,
+      activityId: r.activity_id,
+      location: r.location,
+    })),
+  );
+export function countedRows(g, rows) {
+  const waits = rowHolds(g, rows);
+  return rows.filter((r) => !waits.has(r.id));
 }
 // ERP-095 adds the page of the daily measurement and its routes here.
 export const routes = [];

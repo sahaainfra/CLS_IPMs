@@ -10,6 +10,7 @@ import {
   registerClearanceSource,
   registerCoverSource,
 } from "../src/server/modules/site/needs.js";
+import { dropClearance } from "../src/server/modules/qa/clearance.js";
 import { deskNotices } from "../src/server/modules/site/deskNotices.js";
 import { sendSheet } from "../src/server/modules/site/measures.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
@@ -85,7 +86,7 @@ test("the demo desk of 18 Dec 2026 in the shape the page reads", async () => {
   assert.equal((await kiran("site/desk/" + slab.id)).figures, null);
   const pm = await (await as("ramesh.p"))("site/desk/" + slab.id);
   assert.deepEqual(pm.figures, { labourPaise: 1550000, materialPaise: -267800 });
-  assert.deepEqual([pm.activity.code, pm.order.reference, pm.pages], ["LVR-A.04.002-TB-S14", "WOP-0001", { requisition: false, labour: false, measure: false }]);
+  assert.deepEqual([pm.activity.code, pm.order.reference, pm.pages], ["LVR-A.04.002-TB-S14", "WOP-0001", { requisition: false, labour: false, measure: false, raiseRfi: false }]);
   const done = await kiran("site/desk?tab=requests&filter=done&projectId=" + lake);
   assert.deepEqual(done.rows.map((r) => [r.reference, r.state]), [["WI-0103", "CLOSED"]]);
   const gopal = await (await as("gopal.k"))("site/desk?projectId=" + bridge),
@@ -396,6 +397,7 @@ test("concrete stays blocked until an inspection clears each element", async () 
   const picks = ["C01", "C02", "C03"],
     concrete = (n) => total(n, "m³", "M30");
   // Nothing clears it before Quality is there.
+  dropClearance();
   const none = await needs(picks);
   assert.deepEqual([concrete(none).eligible, concrete(none).blocked, none.sources.inspections], [0, 4000, false]);
   assert.ok(none.lines.filter((l) => l.kind === "CONCRETE").every((l) => !l.clearance.cleared && l.clearance.reason));

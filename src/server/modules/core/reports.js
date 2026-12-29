@@ -13,6 +13,7 @@ import {storesReportKeys,storesReports} from "../../../shared/storesReports.js";
 import {subReportKeys} from "../../../shared/subcontractReports.js";
 import {registerReportKeys} from "../../../shared/enggRegister.js";
 import {shutReportKeys,shutReports} from "../../../shared/shuttering.js";
+import {qaReportKeys} from "../../../shared/qa.js";
 import {setupReportPermissions} from "../../../shared/financeReports.js";
 import {projectPermissions} from "../proj/reportCatalog.js";
 import {projectReport} from "../proj/reports.js";
@@ -134,6 +135,7 @@ export const reportPermissions = {...planPermissions,...budgetPermissions,...set
   ...subReportKeys,
   ...registerReportKeys,
   ...shutReportKeys,
+  ...qaReportKeys,
   "proc-comparison":"proc.cs.view",
   "engg-uses":"engg.use_log.view",
   "ctr-work-comparison":"ctr.workorder.view",
@@ -287,6 +289,11 @@ export function reports(deps, actor) {
       check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
       check(!docType&&!docId,403,"Report approval mismatch");
     }
+    if(Object.hasOwn(qaReportKeys,reportKey)){
+      const data=readOwned("qa",deps,actor,reportKey,{...filters,projectId:project||"all"});
+      check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
+      check(!docType&&!docId,403,"Report approval mismatch");
+    }
     const proj = Object.hasOwn(projectPermissions,reportKey)?projectReport(deps,actor,reportKey,{...filters,projectId:project||"all"},extension):null;
     if(proj){
       check(filters.digest===proj.digest && rowCount===proj.rows.length+proj.micro.length,409,"Report changed, refresh before printing");
@@ -428,7 +435,7 @@ export function reports(deps, actor) {
       const chain = applyVersions(deps, actor, chains(db, companyId))[
         planning?planning.chain:fin?fin.chain:bud?bud.chain:proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":[...planningReports,"project-register", "word-register", "sample", "proj-boq", "plan-programme","plan-weekly","plan-ppc"].includes(reportKey)
           ? "projects"
-          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey.startsWith("proc-")?"purchase":reportKey.startsWith("inv-")?"stores":reportKey.startsWith("ctr-")||Object.hasOwn(subReportKeys,reportKey)?"subcontract":reportKey.startsWith("engg-")?"drawings":reportKey
+          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey.startsWith("proc-")?"purchase":reportKey.startsWith("inv-")?"stores":reportKey.startsWith("ctr-")||Object.hasOwn(subReportKeys,reportKey)?"subcontract":reportKey.startsWith("engg-")?"drawings":reportKey.startsWith("qa-")?"quality":reportKey
       ];
       check(chain, 422, "Unknown chain");
       const generatedAt = new Date(clock()).toISOString(),

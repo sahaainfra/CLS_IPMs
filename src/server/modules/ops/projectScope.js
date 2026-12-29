@@ -58,6 +58,8 @@ export const scope = {
   qa_cube_samples: project(),
   qa_cube_tests: project(),
   qa_test_requests: project(),
+  qa_request_quantities: project(),
+  qa_request_comments: project(),
   hse_observations: project(),
   ctr_labour_commitments: project(),
   ctr_labour_days: project(),

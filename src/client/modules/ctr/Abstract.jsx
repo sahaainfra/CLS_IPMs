@@ -147,6 +147,38 @@ function Summary({ d, t, go }) {
     </div>
   );
 }
+// Approved work whose hold point is not cleared yet. It cannot be billed before.
+function Waiting({ d, t, go }) {
+  return (
+    <section className="panel padBox jmsStack" data-waiting={d.waiting.length}>
+      <h2>{t("Waiting for RFI")}</h2>
+      {d.waiting.map((l) => (
+        <div key={l.id} className="jmsStack">
+          <div>
+            {l.order} · {l.reference} · {l.description}
+          </div>
+          <div className="jmsSplit">
+            {l.location}
+            <b>{qty(l.quantity, l.unit)}</b>
+          </div>
+          <div className="jmsSplit">
+            {l.reason}
+            {l.requestId && (
+              <button
+                type="button"
+                onClick={() =>
+                  go("/qa/inspection-requests", "All", l.requestId, d.project)
+                }
+              >
+                {l.rfi}
+              </button>
+            )}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
 function Pool({ d, t, go, holds }) {
   const orders = d.orders
     .map((o) => ({ ...o, lines: d.rows.filter((x) => x.workOrderId === o.id) }))
@@ -294,6 +326,7 @@ export default function Abstract({ actor, scope, route, go }) {
           ) : (
             <>
               <Pool {...{ d, t, go, holds }} />
+              {d.waiting?.length > 0 && <Waiting {...{ d, t, go }} />}
               {(offset > 0 || d.total > d.limit) && (
                 <div className="jmsActions">
                   <button
