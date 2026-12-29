@@ -155,9 +155,18 @@
   min-height: 34px;
   padding: 7px 6px;
 }
-.accLevels > li > :first-child,
 .accRules > li > :first-child {
   flex: 1;
+}
+/* A long value goes under the name where both do not fit. */
+.accLevels > li {
+  flex-wrap: wrap;
+}
+.accLevels > li > :first-child {
+  flex: 1 1 130px;
+}
+.accLevels .accState {
+  max-width: 100%;
 }
 .frame.frame .accLevels button,
 .frame.frame .accLink {
@@ -199,6 +208,8 @@
   border-top: 1px solid var(--edge);
   text-align: start;
   vertical-align: middle;
+  /* A GSTIN never breaks: the column takes its width. */
+  overflow-wrap: break-word;
 }
 .accTable thead th {
   border-top: 0;

@@ -35,7 +35,7 @@ const option = (key, group, label, help, standard = true, more = {}) => ({
 export const accountOptions = [
   option("accounting_standard", "BOOKS", "Accounting standard", "The standard the books follow: Ind AS or AS. It depends on the net worth and the listing of the company.", { standard: "AS" }, { adviser: "AUDITOR" }),
   option("revenue_method", "BOOKS", "Revenue over time", "How the progress of a contract is measured: by cost to date against the forecast cost, or by the work certified or surveyed.", { method: "INPUT" }, { levels: everywhere, adviser: "AUDITOR" }),
-  option("subledger_daily_check", "BOOKS", "Daily check of the party ledgers", "Every night each party ledger is compared with its control account. A difference shows on this page.", true, { waits: false }),
+  option("subledger_daily_check", "BOOKS", "Daily check of the party ledgers", "Every night each party ledger is compared with its control account. A difference shows on this page."),
   option("drilldown_everywhere", "BOOKS", "Open every figure", "Every figure on an Accounts report opens its lines and the papers behind them. On the final statements it cannot be off."),
   option("balance_confirmation", "BOOKS", "Balance confirmation letters", "Letters that ask each party to confirm its balance are made every quarter."),
   option("anomaly_checks", "BOOKS", "Checks for unusual entries", "Bills entered twice, the same amount on the same day, round amounts, entries on a holiday and a bank change just before a payment are shown."),

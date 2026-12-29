@@ -171,7 +171,7 @@ everySize(
     await tab("Changes");
     const change = root
       .locator("[data-change]")
-      .filter({ hasText: "Quantity tolerance (%): " + share + " %" });
+      .filter({ hasText: "Quantity tolerance: " + share + " %" });
     await expect(change).toContainText("Weighbridge slips differ");
     await change.click();
     await expect(dialog).toContainText("What the change touches");

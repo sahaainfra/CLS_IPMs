@@ -53,6 +53,8 @@ const words = {
 };
 const fieldWord = (name, v, t) =>
   words[optionFields[name].type](v, optionFields[name], t);
+// The unit of a label stands beside its figure already.
+const nameOf = (k, t) => t(optionFields[k].label).replace(/ \([%₹]\)$/, "");
 // The short word of a value for a row, and all of it for the open option.
 export function valueWord(value, t, full = false) {
   if (!value || value.follow) return t("Same as company");
@@ -63,7 +65,7 @@ export function valueWord(value, t, full = false) {
     return new Set(names.map((k) => value[k])).size === 1
       ? fieldWord(names[0], value[names[0]], t)
       : names
-          .map((k) => t(optionFields[k].label) + ": " + fieldWord(k, value[k], t))
+          .map((k) => nameOf(k, t) + ": " + fieldWord(k, value[k], t))
           .join(" · ");
   const [first, ...rest] = names,
     word = fieldWord(first, value[first], t);
@@ -71,7 +73,7 @@ export function valueWord(value, t, full = false) {
     ? [
         word,
         ...rest.map(
-          (k) => t(optionFields[k].label) + ": " + fieldWord(k, value[k], t),
+          (k) => nameOf(k, t) + ": " + fieldWord(k, value[k], t),
         ),
       ].join(" · ")
     : word;
