@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { actor, db, deps as base, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
 import { qaDesk, seedQaRows } from "../seeds/demo/qa.js";
@@ -22,7 +24,7 @@ import { castCubes, enterCubeResult, orderTest } from "../src/server/modules/qa/
 import { workRows } from "../src/server/modules/qa/today.js";
 import { myDay } from "../src/server/modules/ui/myDay.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
-import { transaction } from "../src/server/platform/db/index.js";
+import { migrateDown, openDatabase, transaction } from "../src/server/platform/db/index.js";
 import { cubeSets, qaOptions } from "../src/shared/qa.js";
 import { fits } from "../src/shared/optionKinds.js";
 import { SIGN_OFF_CHAINS } from "../src/client/platform/print/printStandard.js";
@@ -651,3 +653,22 @@ test("RFI is a Request for Inspection in every word of Quality", () => {
   assert.deepEqual(all("SELECT generated_by_role,approved_by_role,authorised_by_role FROM core_signoff_chains WHERE report_key='quality'"), [["QCE", "QCMGR", "PM"]]);
 });
 
+test("the migration goes back and comes again on a database in use", () => {
+  const folder = mkdtempSync(join(tmpdir(), "qa-"));
+  try {
+    const path = join(folder, "copy.db");
+    db.prepare("VACUUM INTO ?").run(path);
+    const copy = openDatabase(path),
+      tables = () => copy.prepare("SELECT count(*) n FROM sqlite_master WHERE type='table' AND name LIKE 'qa\\_%' ESCAPE '\\'").get().n,
+      ncrs = () => copy.prepare("SELECT count(*) n FROM qa_ncrs").get().n,
+      [all, kept] = [tables(), ncrs()];
+    while (copy.prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_qa_foundation'").get()) migrateDown(copy);
+    assert.deepEqual([tables(), ncrs()], [all - 13, kept]);
+    assert.equal(copy.prepare("SELECT label FROM ui_navigation_entries WHERE id='/quality'").get().label, "Quality");
+    copy.exec(readFileSync("migrations/20261231110100_qa_foundation.up.sql", "utf8"));
+    assert.deepEqual([tables(), ncrs()], [all, kept]);
+    copy.close();
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+});

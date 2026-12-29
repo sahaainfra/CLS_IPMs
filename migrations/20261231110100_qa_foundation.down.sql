@@ -34,8 +34,10 @@ DROP TABLE IF EXISTS qa_pour_cards;
 DROP TABLE IF EXISTS qa_inspection_answers;
 DROP TABLE IF EXISTS qa_inspections;
 DROP TABLE IF EXISTS qa_request_lines;
-DROP TABLE IF EXISTS qa_planned_points;
+-- A point names its request and a request its point.
+UPDATE qa_planned_points SET request_id=NULL;
 DROP TABLE IF EXISTS qa_inspection_requests;
+DROP TABLE IF EXISTS qa_planned_points;
 DROP TABLE IF EXISTS qa_itps;
 DROP TABLE IF EXISTS qa_checklists;
 DROP TABLE IF EXISTS qa_options;
