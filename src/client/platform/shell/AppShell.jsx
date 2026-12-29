@@ -116,6 +116,9 @@ function current() {
   if(change){route.path="/ctr/work-orders";route.id=change[1];route.revision=change[2];}
   const material=route.path.match(/^\/ctr\/material-recons\/([\w-]+)$/);
   if(material){route.path="/ctr/material-recons";route.id=material[1];}
+  // One purchase order: /proc/orders/<number or id>, and /proc/orders/new.
+  const purchase=route.path.match(/^\/proc\/orders\/([\w-]+)$/);
+  if(purchase){route.path="/proc/orders";route.id=purchase[1];}
   const closing=route.path.match(/^\/ctr\/work-orders\/([\w-]+)\/closure$/);
   if(closing){route.path="/ctr/closing";route.id=closing[1];}
   const closingPaper=route.path.match(/^(\/ctr\/(?:closing|no-dues|completion-certificates))\/([\w-]+)$/);

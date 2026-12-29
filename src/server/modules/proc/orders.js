@@ -56,6 +56,7 @@ import {
   printedChange,
   submitRevision,
 } from "./orderRevisions.js";
+import { hasTemplates, termsOn } from "./terms.js";
 import {
   mustHaveValues,
   printedTerms,
@@ -958,6 +959,7 @@ export function oneOrder(deps, actor, id) {
     deliveryTerm: o.delivery_term,
     terms: o.terms,
     termsState: termsSummary(g, o),
+    library: termsOn(deps, s.c) && !opening,
     canEdit: edit,
     canIssue: !opening && o.state === "APPROVED" && may(orderCreate),
     canStandard: can(actor, vendorListEdit),
@@ -1105,6 +1107,8 @@ export function orderStart(deps, actor, projectId, type = "PO") {
     paymentTerms: activeTerms(g),
     gstCodes: gstCodes(current),
     terms: template(g, type)?.terms ?? "",
+    // With templates in use the clauses come from the library.
+    library: hasTemplates(g, type),
     items:
       type !== "PO"
         ? workLines(type, budgetInForce(g).lines).map((l) => {

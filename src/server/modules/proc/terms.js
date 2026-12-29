@@ -197,6 +197,11 @@ export function listTemplates(
       .map((t) => templateOut(s, t, active)),
   };
 }
+export const hasTemplates = (g, type) =>
+  termsOn(g.deps, g.s.c) &&
+  templatesInUse(g.s).some(
+    (t) => t.order_type === type && [null, g.projectId].includes(t.project_id),
+  );
 // The project's own template first, then the company's; the item group first,
 // then the general one.
 export function templateFor(s, type, group, projectId) {
@@ -566,6 +571,18 @@ function changesOf(s, version) {
         base: t.base_id,
         before: old && { clauses: list(old), ...valuesOut(old) },
         after: t.retire ? null : { clauses: list(t), ...valuesOut(t) },
+        // What the form starts with when the version came back.
+        draft: {
+          ...(old && { id: old.id }),
+          ...(t.retire && { retire: true }),
+          name: t.name,
+          orderType: t.order_type,
+          itemGroup: t.item_group,
+          projectId: t.project_id,
+          baseId: t.base_id,
+          ...valuesOut(t),
+          clauses: list(t),
+        },
       };
     });
   return { clauses, templates };

@@ -23,6 +23,7 @@ import { TreeTable } from "../../platform/workdesk/TreeTable";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { fullDate } from "../fin/words";
 import { AmendForm, OrderChanges, OrderRevisions } from "./OrderChanges";
+import { TermsTab } from "./TermsTab";
 import { Deliveries } from "./FollowUp";
 import { OrderForm } from "./OrderForm";
 import { WorkForm } from "./WorkForm";
@@ -386,7 +387,9 @@ function Order({ actor, route, go, scope, hasPath, t }) {
     // with the previous revision while the new draft is in flight.
     !editing,
   );
-  const history = route.q === "revisions",
+  const terms =
+      (route.q || route.tab) === "terms" && data?.type !== "OPENING",
+    history = route.q === "revisions",
     back = () => go(ordersPath, "All", "", scope, data && { q: data.type });
   if (!data) return <Shell title={t("Orders")} {...{ back, error, t }} />;
   const reload = () => {
@@ -498,27 +501,42 @@ function Order({ actor, route, go, scope, hasPath, t }) {
           edit(true);
         }}
       />
-      {data.type !== "OPENING" && data.sent && (
+      {data.type !== "OPENING" && (data.sent || data.library) && (
         <DeskTabs>
-          {["Order", "Revisions"].map((label, i) => (
-            <button
-              key={label}
-              aria-pressed={history === !!i}
-              className={history === !!i ? "active" : ""}
-              onClick={() =>
-                go(
-                  ordersPath,
-                  "All",
-                  data.id,
-                  scope,
-                  i ? { q: "revisions" } : {},
-                )
-              }
-            >
-              {t(label)}
-            </button>
-          ))}
+          {[
+            ["", "Order"],
+            data.library && ["terms", "Terms"],
+            data.sent && ["revisions", "Revisions"],
+          ]
+            .filter(Boolean)
+            .map(([key, label]) => {
+              const on = key === (history ? "revisions" : terms ? "terms" : "");
+              return (
+                <button
+                  key={label}
+                  aria-pressed={on}
+                  className={on ? "active" : ""}
+                  onClick={() =>
+                    go(ordersPath, "All", data.id, scope, key ? { q: key } : {})
+                  }
+                >
+                  {t(label)}
+                  {key === "terms" && data.termsState?.deviations > 0 && (
+                    <> {data.termsState.deviations}</>
+                  )}
+                </button>
+              );
+            })}
         </DeskTabs>
+      )}
+      {terms && (
+        <TermsTab
+          id={data.id}
+          version={version}
+          changed={() => refresh((n) => n + 1)}
+          language={actor.language}
+          t={t}
+        />
       )}
       {history && (
         <OrderRevisions
@@ -526,7 +544,7 @@ function Order({ actor, route, go, scope, hasPath, t }) {
           language={actor.language}
         />
       )}
-      {!history && (
+      {!history && !terms && (
         <>
           <Dimensions
             t={t}
@@ -613,7 +631,34 @@ function Order({ actor, route, go, scope, hasPath, t }) {
               <Schedule {...{ data, t }} />
             )}
           </div>
-          {data.terms && (
+          {data.termsState && (
+            <section className="panel padBox termsLine">
+              <span>
+                <b>{t("Terms and conditions")}</b>
+                <small>
+                  {data.termsState.clauses} {t("clauses")} ·{" "}
+                  {t(
+                    data.termsState.missing
+                      ? "Needs a value"
+                      : data.termsState.deviations
+                        ? "Terms deviation"
+                        : "All terms standard",
+                  )}
+                  {data.termsState.acceptance &&
+                    " · " + t(data.termsState.acceptance.word)}
+                </small>
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  go(ordersPath, "All", data.id, scope, { q: "terms" })
+                }
+              >
+                {t("Open the terms")}
+              </button>
+            </section>
+          )}
+          {data.terms && !data.termsState && (
             <details className="panel padBox procTerms">
               <summary>{t("Terms and conditions")}</summary>
               <p>{data.terms}</p>

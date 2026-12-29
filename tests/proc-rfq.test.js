@@ -275,7 +275,8 @@ test("rights of another project, and one paper per vendor", async () => {
   const { rfqPdf } = await import("../src/server/modules/proc/rfqs.js");
   const { bytes, fileName } = await rfqPdf(deps, buyer, "RFQ-0032", id);
   assert.equal(fileName, "RFQ-0032-DTT.pdf");
-  assert.equal((await PDFDocument.load(bytes)).getPageCount(), 1);
+  // The request, and the annexure with the terms asked for (ERP-241).
+  assert.equal((await PDFDocument.load(bytes)).getPageCount(), 2);
   await assert.rejects(rfqPdf(deps, buyer, "RFQ-0032", vendor("GCA")), {
     status: 404,
   });

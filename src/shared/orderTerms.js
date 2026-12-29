@@ -95,9 +95,9 @@ export function clauseWord(row) {
 }
 export const clauseTones = {
   "Needs a value": "Late",
-  "Own clause": "Waiting",
-  Edited: "Late",
-  Added: "Waiting",
+  "Own clause": "Progress",
+  Edited: "Caution",
+  Added: "Progress",
   Standard: "",
 };
 const place = Object.keys(termCategories);
@@ -130,5 +130,5 @@ export const acceptanceWords = {
   WAITING: "Waiting for the vendor",
   NOT_ACCEPTED: "Terms not accepted",
 };
-// The address of the vendor's page. The words behind "?" never reach a log.
+// The address of the vendor's page.
 export const vendorPage = (origin, token) => origin + "/#vendor-order?" + token;

@@ -193,6 +193,11 @@ export function WorkForm({
         />
       ))}
       <div className="panel padBox fields finForm">
+        {(order ? order.termsState : data.library) ? (
+          <p className="wide termsNote">
+            {t("The clauses come from the library. See the Terms tab of the order.")}
+          </p>
+        ) : (
         <label className="wide">
           {t("Terms and conditions")}
           <textarea
@@ -207,6 +212,7 @@ export function WorkForm({
             )}
           </small>
         </label>
+        )}
         {refused && <div className="wide">{refused}</div>}
         {!phone && <div className="wide finButtons">{buttons}</div>}
       </div>

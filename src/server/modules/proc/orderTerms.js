@@ -12,6 +12,7 @@ import {
   termCategories,
 } from "../../../shared/orderTerms.js";
 import {
+  orderCreate,
   orderFlag,
   orderView,
   priceBases,
@@ -452,6 +453,9 @@ export function orderTerms(deps, actor, id, { amendment } = {}) {
     template: template && { id: template.id, name: template.name },
     libraryNo: order.tc_library_no,
     canEdit: edit,
+    canSend:
+      order.state === "ISSUED" &&
+      can(actor, orderCreate, { projectId: g.projectId }),
     hasTerms: rows.length > 0,
     // An order of before the library keeps its own text.
     oldText: rows.length ? null : order.terms,

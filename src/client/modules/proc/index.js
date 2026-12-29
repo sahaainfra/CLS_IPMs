@@ -25,6 +25,7 @@ import {
   vendorsPath,
 } from "../../../shared/procurement.js";
 import { reportsPath, reportView } from "../../../shared/procurementReports.js";
+import { termsFlag, termsPath, termsView } from "../../../shared/orderTerms.js";
 export const procPages = [
   {
     path: homePath,
@@ -105,6 +106,14 @@ export const procPages = [
     flag: amendFlag,
     icon: "folder",
     Page: lazy(() => import("./Reports")),
+  },
+  {
+    path: termsPath,
+    label: "Terms and conditions library",
+    permission: termsView,
+    flag: termsFlag,
+    icon: "folder",
+    Page: lazy(() => import("./TermsLibrary")),
   },
   {
     path: openingPath,
