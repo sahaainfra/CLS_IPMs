@@ -58,15 +58,17 @@ export default function SubApprovalRules({ actor, go, scope }) {
           <div className="subRules">
             {data.rules.map((r) => (
               <section className="noteCard" key={r.docType}>
-                <DeskSection
-                  title={t(r.title)}
-                  icon={ScrollText}
-                  summary={r.prefix}
-                >
+                <DeskSection title={t(r.title)} icon={ScrollText}>
                   <div className="noteRow">
                     <span>{t("Made by")}</span>
                     <b>{t(r.maker)}</b>
                   </div>
+                  {r.prefix && (
+                    <div className="noteRow">
+                      <span>{t("Document")}</span>
+                      <b>{r.prefix}</b>
+                    </div>
+                  )}
                   <ol className="subSteps">
                     {r.steps.map((s, i) => (
                       <li key={i} data-kind={s.kind}>

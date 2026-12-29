@@ -312,7 +312,7 @@ export function ApprovalProtocol({
                 ) : s.state === "SKIPPED" ? (
                   <Minus size={16} />
                 ) : (
-                  (s.seq ?? i + 1)
+                  (p.before?.length ? i + 1 : (s.seq ?? i + 1))
                 )}
               </span>
               <div>

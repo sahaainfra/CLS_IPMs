@@ -671,7 +671,7 @@
   "Subcontracts day": {"en": "Subcontracts day", "te": "సబ్‌కాంట్రాక్ట్ రోజు పని", "hi": "सबकॉन्ट्रैक्ट का दिन", "state": "new"},
   "What to measure, bill and answer": {"en": "What to measure, bill and answer", "te": "కొలవాల్సినవి, బిల్ చేయాల్సినవి, జవాబు ఇవ్వాల్సినవి", "hi": "क्या नापना, बिल करना और जवाब देना है", "state": "new"},
   "Decide": {"en": "Decide", "te": "నిర్ణయించండి", "hi": "फ़ैसला करें", "state": "new"},
-  "Change of an approved registration": {"en": "Change of an approved registration", "te": "అప్రూవ్ అయిన రిజిస్ట్రేషన్‌లో మార్పు", "hi": "मंज़ूर रजिस्ट्रेशन में बदलाव", "state": "new"},
+  "Change of registration": {"en": "Change of registration", "te": "అప్రూవ్ అయిన రిజిస్ట్రేషన్‌లో మార్పు", "hi": "मंज़ूर रजिस्ट्रेशन में बदलाव", "state": "new"},
   "The change does not count": {"en": "The change does not count", "te": "మార్పు లెక్కలోకి రాదు", "hi": "बदलाव गिना नहीं जाएगा", "state": "new"},
   "for class A": {"en": "for class A", "te": "A క్లాస్‌కు", "hi": "क्लास A के लिए", "state": "new"},
   "when a line is below cost": {"en": "when a line is below cost", "te": "ఏదైనా అంశం ఖర్చు కంటే తక్కువైతే", "hi": "जब कोई लाइन लागत से कम हो", "state": "new"},

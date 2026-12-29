@@ -112,7 +112,7 @@ everySize(
       await expect(bill.locator(".wfBlocked")).toContainText("Pavan R");
       await bill.getByLabel("Invoice date").fill("2026-12-17");
       await bill.getByRole("button", { name: "Submit", exact: true }).click();
-      await expect(bill).toContainText("Waiting with · Kiran J");
+      await expect(bill).toContainText(/Waiting with .*Kiran J/);
       for (const [login, name] of [
         ["kiran.j", "Confirm"],
         ["ramesh.p", "Approve"],

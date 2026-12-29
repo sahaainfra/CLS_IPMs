@@ -695,7 +695,7 @@ test("the approvals of a person come in three groups with the fact that decides"
     assert.deepEqual(facts(bill), {
       Gross: 32485000,
       GST: 5847300,
-      Deductions: -10995851,
+      Deductions: 10995851,
       "Net payable": 27336449,
     });
     assert.deepEqual(

@@ -19,7 +19,7 @@ import { subHomePath } from "../../../shared/subcontracts";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection, RecordLink } from "../../platform/workdesk/DeskParts";
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { workflowRequest } from "../workflow/api";
 import { spoken } from "./closingParts";
 import { percent, Row, Step, Word } from "./labourParts";
@@ -74,8 +74,7 @@ function Card({ r, group, t, say, open, act, sendBack, busy, failed }) {
       </div>
       {r.firm && (
         <p className="noteWords">
-          <strong>{r.firm}</strong>
-          {r.order && <span className="muted"> · {r.order}</span>}
+          <strong>{[r.firm, r.order].filter(Boolean).join(" · ")}</strong>
         </p>
       )}
       {r.words && <p className="noteWords">{say(r.words)}</p>}
@@ -168,6 +167,7 @@ const groups = [
 export default function SubApprovals({ actor, go, scope, hasPath }) {
   const t = (key, values = {}) => word(actor.language, key, values),
     say = approvalText(actor.language),
+    phone = usePhone(),
     [version, refresh] = useState(0),
     [busy, lock] = useState(""),
     [failed, fail] = useState({ id: "", words: "" }),
@@ -208,6 +208,7 @@ export default function SubApprovals({ actor, go, scope, hasPath }) {
         glyph={<ShieldCheck />}
         back={() => (home ? go(subHomePath, "All", "", scope) : go("/home"))}
         primary={
+          !phone &&
           hasPath(subRulesPath) && (
             <button
               type="button"

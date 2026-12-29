@@ -219,7 +219,7 @@ export function subApprovalRules(deps, { actor, query }) {
         ? [
             rule(firmChangeType, {
               ...paper,
-              title: "Change of an approved registration",
+              title: "Change of registration",
               stops: "The change does not count",
             }),
           ]

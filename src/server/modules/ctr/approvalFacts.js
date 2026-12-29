@@ -175,7 +175,7 @@ const facts = {
       parts: [
         money("Gross", b.gross_paise),
         ...(x.adds ? [money("GST", x.adds)] : []),
-        money("Deductions", -(x.cuts ?? 0)),
+        money("Deductions", x.cuts ?? 0),
         { ...money("Net payable", b.net_paise), total: true },
       ],
       // Finance accepts a difference with the invoice on the bill itself.
