@@ -37,6 +37,7 @@ import {
 } from "../src/server/modules/fin/postingPages.js";
 import { dryRun, replayRequest } from "../src/server/modules/fin/replay.js";
 import { missingDefaults } from "../src/server/modules/fin/ruleDefaults.js";
+import { partnerOf } from "../src/server/modules/fin/posting/parts.js";
 import { rulesHealth } from "../src/server/modules/fin/health.js";
 import { seedMaterial } from "../seeds/demo/subMaterial.js";
 import { listPostingRules } from "../src/server/modules/fin/service.js";
@@ -635,6 +636,15 @@ test("the correction of an approved daily labour takes its journal back in the b
     const late = labour("labour-1", 10);
     run();
     assert.equal(why(late.id)[1], "POSTED");
+  }));
+
+test("two partners with one name are not told apart: the paper stops", () =>
+  inside(() => {
+    const { name } = row("SELECT name FROM mdm_catalog WHERE page='partners' AND code='BHC'");
+    assert.equal(partnerOf(books(), name).code, "BHC");
+    db.prepare("UPDATE mdm_catalog SET name=? WHERE page='partners' AND code='SKA'").run(name);
+    assert.deepEqual(partnerOf(books(), name), { code: null, name });
+    assert.equal(partnerOf(books(), "BHC").code, "BHC");
   }));
 
 test("a bill of a subcontractor makes one journal with all its lines", () =>

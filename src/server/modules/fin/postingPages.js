@@ -10,6 +10,7 @@ import { projectRows } from "../proj/index.js";
 import { check } from "../eng/validators.js";
 import { today } from "../updates/store.js";
 import { finScope } from "./access.js";
+import { sourceKey } from "./engine.js";
 import { journalLines, standing } from "./journals.js";
 import { awaitedEvents, moduleChecks, postingEvents } from "./posting/all.js";
 import { valuesOn } from "./revisions.js";
@@ -167,8 +168,7 @@ export function failedPostings(deps, a, q = {}) {
   // The steps of one bill fail together and are one line.
   const papers = new Map();
   for (const r of rows) {
-    const group = postingEvents.get(r.event_name)?.group,
-      key = group ? [group, r.doc_type, r.doc_id].join(":") : r.id;
+    const key = sourceKey(r);
     if (!papers.has(key)) papers.set(key, r);
   }
   return {

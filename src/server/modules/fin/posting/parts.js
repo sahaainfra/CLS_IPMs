@@ -1,17 +1,25 @@
 // What the readers of the modules share: the party, the place and the item of a
 // part of a paper, in the masters of the company.
-const partnerRow = (s, where, value) =>
-  s.one(
-    `SELECT code,name FROM mdm_catalog WHERE company_id=? AND page='partners' AND ${where}=? AND deleted_at IS NULL ORDER BY state='APPROVED' DESC,code LIMIT 1`,
+const partnerRows = (s, where, value) =>
+  s.all(
+    `SELECT code,name,state FROM mdm_catalog WHERE company_id=? AND page='partners' AND ${where}=? AND deleted_at IS NULL ORDER BY state='APPROVED' DESC,code LIMIT 2`,
     s.c,
     value,
   );
-/** A party by its code or its name. One that the partner master does not know
- * keeps its name and has no code: the engine stops there. */
+const partnerRow = (s, where, value) => partnerRows(s, where, value)[0];
+// Two partners with one name are two parties: nobody guesses which one is meant.
+function partnerNamed(s, name) {
+  const [first, second] = partnerRows(s, "name", name);
+  return second && second.state === first.state && second.code !== first.code
+    ? undefined
+    : first;
+}
+/** A party by its code or its name. One that the partner master does not know, or
+ * has twice, keeps its name and has no code: the engine stops there. */
 export function partnerOf(s, party) {
   const name = String(party ?? "").trim();
   if (!name) return null;
-  const r = partnerRow(s, "code", name) ?? partnerRow(s, "name", name);
+  const r = partnerRow(s, "code", name) ?? partnerNamed(s, name);
   return r ? { code: r.code, name: r.name } : { code: null, name };
 }
 export const subcontractor = (s, id) => {
