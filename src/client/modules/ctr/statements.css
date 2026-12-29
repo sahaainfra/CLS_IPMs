@@ -73,11 +73,17 @@
   --target-margin: 0;
   min-width: 0;
   padding: 0;
-  border: 0;
+  border-inline: 0;
+  box-shadow: none;
   background-color: transparent;
   color: var(--brand-desk-action);
   font-weight: 650;
   white-space: nowrap;
+}
+@media (min-width: 1024px) and (not (pointer: coarse)) {
+  .frame.frame .content .stmTable .noteOpen {
+    border: 0;
+  }
 }
 .stmLine + .stmLine {
   border-top: 1px solid var(--edge);
@@ -93,8 +99,12 @@
 .stmPage .noteTotal {
   margin: 6px 7px 0;
 }
+.stmPage .noteBand {
+  flex-wrap: wrap;
+}
 .stmPage .noteBand strong {
   font-size: 22px;
+  white-space: nowrap;
 }
 @media (max-width: 767px) {
   .stmPage > .phoneAction > button {
@@ -132,6 +142,25 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+.answerForm {
+  display: grid;
+  gap: 10px;
+  padding: 12px 13px 8px;
+}
+.answerForm label {
+  display: grid;
+  gap: 4px;
+}
+.answerPick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.answerPage .answerPick > [aria-pressed="true"] {
+  border-color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+  color: var(--brand-desk-heading);
 }
 .answerPage .noteActs {
   padding: 0;
