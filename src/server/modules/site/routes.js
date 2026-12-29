@@ -5,7 +5,10 @@ import { routes as labour } from "./labour.js";
 import { routes as measures } from "./measures.js";
 import { routes as settings } from "./options.js";
 import { routes as selections } from "./selections.js";
-import { routes as desk } from "./workItems.js";
+import { routes as desk } from "./desk.js";
+import { routes as needs } from "./needs.js";
+import { routes as planning } from "./planning.js";
+import { routes as quantities } from "./quantities.js";
 export const siteRoutes = [
   ...settings,
   ...desk,
@@ -13,4 +16,7 @@ export const siteRoutes = [
   ...labour,
   ...measures,
   ...hindrances,
+  ...planning,
+  ...needs,
+  ...quantities,
 ];

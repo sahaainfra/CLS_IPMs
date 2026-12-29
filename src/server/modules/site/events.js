@@ -16,6 +16,7 @@ const events = {
   "labour.approved": [...doc, "day", "amountPaise"],
   "dailymeasure.approved": [...doc, "day", "rowIds"],
   "hindrance.approved": [...doc, "cause", "from", "activityId"],
+  "quantities.approved": [...doc, "revisionId"],
   "hindrance.closed": [...doc, "cause", "from", "to", "days", "activityId"],
 };
 for (const [name, fields] of Object.entries(events))

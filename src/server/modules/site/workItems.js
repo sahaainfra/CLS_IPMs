@@ -413,5 +413,4 @@ export const historyOf = (g, itemId) =>
       itemId,
     )
     .map((e) => ({ ...e, photoIds: JSON.parse(e.photo_ids_json) }));
-// ERP-092 adds the list, the desk page and its routes here.
-export const routes = [];
+// The list, the page of an item and the routes are in desk.js.

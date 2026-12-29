@@ -8,7 +8,10 @@ import { check } from "../eng/validators.js";
 import { hindranceResolver } from "./hindrances.js";
 import { labourResolver } from "./labour.js";
 import { measureResolver } from "./measures.js";
+import { quantityType } from "../../../shared/siteDesk.js";
+import { quantityResolver } from "./quantities.js";
 import { siteRoutes } from "./routes.js";
+import "./deskNotices.js";
 import "./events.js";
 import "./myDay.js";
 // The papers of Site work in the approval engine.
@@ -21,6 +24,7 @@ export function withSite(deps) {
     [labourType]: labourResolver(out),
     [measureType]: measureResolver(out),
     [hindranceType]: hindranceResolver(out),
+    [quantityType]: quantityResolver(out),
   };
   return out;
 }
@@ -51,6 +55,8 @@ export const site = {
     "daily_measures",
     "hindrances",
     "selections",
+    "quantity_sheets",
+    "quantity_lines",
   ].map((t) => "site_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of siteRoutes)

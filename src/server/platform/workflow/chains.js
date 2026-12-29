@@ -146,6 +146,7 @@ export const chains = {
   SITE_DAILY_LABOUR: [{"code": "CM", "role": "CM", "label": "Construction Manager check"}],
   SITE_DAILY_MEASURES: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "makerRole", "except": "SE"}, "reason": "maker is the Site Engineer"}, {"code": "CM", "role": "CM", "label": "Construction Manager check", "when": {"field": "makerRole", "equals": "SE"}, "reason": "the Site Engineer checks it"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "pmApproval", "equals": true}, "reason": "The option is switched off"}],
   SITE_HINDRANCE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}],
+  SITE_QUANTITIES: [{"code": "QS", "role": "QS", "label": "Quantity Surveyor check", "when": {"field": "makerRole", "except": "QS"}, "reason": "maker is the Quantity Surveyor"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   // Client billing, provisional until Step 24. The rows of wf_definitions decide.
   BILL_CERTIFICATION: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}],
   BILL_MB: [{"code":"SE","role":"SE","label":"Site Engineer"},{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"}],

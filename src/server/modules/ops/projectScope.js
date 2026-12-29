@@ -44,6 +44,8 @@ export const scope = {
   site_daily_measure_sheets: project(),
   site_hindrances: project(),
   site_selections: project(),
+  site_quantity_sheets: project(),
+  site_quantity_lines: project(),
   qa_ncrs: project(),
   hse_observations: project(),
   ctr_labour_commitments: project(),

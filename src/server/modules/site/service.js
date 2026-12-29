@@ -9,6 +9,7 @@ import {
   measureCreate,
   siteFlag,
 } from "../../../shared/site.js";
+import { quantityCreate } from "../../../shared/siteDesk.js";
 import { isEnabled } from "../core/flags.js";
 import { ensureSeries, issueNumber } from "../core/numbering/index.js";
 import { check, valid } from "../eng/validators.js";
@@ -83,6 +84,7 @@ export const series = {
   DLR: labourCreate,
   DMS: measureCreate,
   HND: hindranceCreate,
+  EQS: quantityCreate,
 };
 export function nextNumber(g, prefix, requestKey) {
   ensureSeries(g.deps.db, {

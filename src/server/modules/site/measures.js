@@ -31,7 +31,7 @@ import {
 } from "./service.js";
 import { items as workItems } from "./workItems.js";
 import "../ctr/events.js";
-const sheets = "site_daily_measure_sheets",
+export const sheets = "site_daily_measure_sheets",
   rowsTable = "site_daily_measures";
 export const rowsOf = (g, sheetId) =>
   g.s.all(
@@ -51,7 +51,7 @@ const boqOf = (g, wbsCode, wanted) =>
     wanted ?? null,
     wanted ?? null,
   )?.id;
-function rowOf(g, b, day, source, kept) {
+export function rowOf(g, b, day, source, kept) {
   check(b && typeof b === "object", 422, "Check the measurement");
   const work = orderItemOf(g, b.workOrderItemId),
     item = b.workItemId ? g.s.find(workItems, String(b.workItemId)) : null;
@@ -123,7 +123,7 @@ function rowOf(g, b, day, source, kept) {
   };
 }
 // Two rows for the same work, place and gang would count it twice.
-const sameWork = (r) =>
+export const sameWork = (r) =>
   [r.activity_id, r.location, r.wbs_code, r.unit, r.work_order_item_id].join(
     "|",
   );
