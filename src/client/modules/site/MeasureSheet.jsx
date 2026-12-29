@@ -92,7 +92,12 @@ function Writer({ sheet, projectId, day, actor, t, form, done, back }) {
         ...form.plan.filter((p) => !there.has(p.workItemId)).map(blank),
       ];
     }),
-    [siteId, chooseSite] = useState(""),
+    // A place that has its sheet of the day is not offered again.
+    free = [
+      { id: "", name: t("The whole project") },
+      ...(form.sites.length > 1 ? form.sites : []),
+    ].filter((x) => !form.sheets.some((h) => h.siteId === x.id)),
+    [siteId, chooseSite] = useState(free[0]?.id ?? ""),
     [open, edit] = useState(""),
     [adding, add] = useState(false),
     [fault, tell] = useState(null),
@@ -169,13 +174,12 @@ function Writer({ sheet, projectId, day, actor, t, form, done, back }) {
               {t("Sent back")} · {sheet.sentBack}
             </p>
           )}
-          {!sheet && form.sites.length > 1 && (
+          {!sheet && free.length > 1 && (
             <div className="siteForm measureSite">
               <label>
                 {t("Site")}
                 <select value={siteId} onChange={(e) => chooseSite(e.target.value)}>
-                  <option value="">{t("The whole project")}</option>
-                  {form.sites.map((x) => (
+                  {free.map((x) => (
                     <option key={x.id} value={x.id}>
                       {x.name}
                     </option>
@@ -297,7 +301,7 @@ function Writer({ sheet, projectId, day, actor, t, form, done, back }) {
           key={open}
           {...{ actor, projectId, day, form, t }}
           row={current}
-          words={wordsOf(current, form)}
+          wordsOf={(r) => wordsOf(r, form)}
           close={() => edit("")}
           done={(more) => {
             change(open, { ...more, touched: true });
@@ -345,10 +349,15 @@ export function NewMeasure({ projectId, day, actor, t, go, back }) {
     window.addEventListener("cls-files-synced", look);
     return () => window.removeEventListener("cls-files-synced", look);
   }, []);
+  // The day has its sheet already, or the entry of this phone made it.
+  const there =
+    data?.sheets.at(-1) ??
+    (form.data && form.data.sites.length < 2 && !waiting.current
+      ? form.data.sheets[0]
+      : null);
   useEffect(() => {
-    const made = data?.sheets.at(-1);
-    if (made) go(measurePath, "All", made.id, projectId, {}, true);
-  }, [data]);
+    if (there) go(measurePath, "All", there.id, projectId, {}, true);
+  }, [there?.id]);
   return (
     <div className="sitePage">
       <PageHeader
@@ -364,7 +373,7 @@ export function NewMeasure({ projectId, day, actor, t, go, back }) {
           {t(told)}
         </p>
       )}
-      {!form.data ? (
+      {!form.data || there ? (
         <ItemWait error={form.error} t={t} />
       ) : (
         <Writer

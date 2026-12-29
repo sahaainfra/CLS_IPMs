@@ -172,11 +172,15 @@ export function seedMeasuredDays(db, config) {
     const [tmt, rcc] = lines("JMS-0001"),
       [bored, rock, tremie] = lines("JMS-0002"),
       [bored8, rock8] = lines("JMS-0003"),
+      // The scenario enters this joint measurement on one day. The piles were
+      // measured from 17 Dec (DMS-0062) on.
+      p8 = s.find("ctr_measurements", bored8.measurement_id),
       supervisor = { [lake]: "raju.b", [bridge]: "mahender.g" },
       checks = {
         [lake]: ["kiran.j", "ramesh.p"],
         [bridge]: ["gopal.k", "venkat.s"],
       };
+    s.save("ctr_measurements", { measured_from: "2026-12-17" }, p8);
     for (const [number, project, day, next, parts] of [
       [50, lake, "2026-12-05", "2026-12-06", [[tmt, 12700]]],
       [51, lake, "2026-12-07", "2026-12-08", [[rcc, 199250]]],

@@ -102,7 +102,7 @@ function Overview({ actor, t, go, hasPath, project, asked, home }) {
         <ItemWait error={error} t={t} />
       ) : (
         <>
-          <div className="siteDay">
+          <div className="siteDay measureDay">
             <DeskTabs label={t("Day")}>
               <button
                 type="button"
@@ -421,7 +421,7 @@ function Book({ t, project, phone, day, version, go }) {
   return (
     <section className="siteCard measureBook">
       <DeskSection
-        title={t("Daily against measurement book")}
+        title={t(phone ? "Measurement book" : "Daily against measurement book")}
         icon={BookOpenCheck}
         count={data?.rows.length ?? null}
         initial={!phone}

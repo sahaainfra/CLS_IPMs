@@ -11,7 +11,22 @@
 .measureSums > li > span:first-child {
   flex: 1;
 }
-.measureTotals {
+.frame .measureDay {
+  flex-wrap: nowrap;
+}
+.measureDay > .deskTabs {
+  flex: none;
+}
+.frame.frame .content .measureBook .siteState {
+  max-width: 55%;
+  white-space: nowrap;
+}
+.frame.frame .measureDay > input {
+  flex: none;
+  width: auto;
+  min-width: 160px;
+}
+.frame .content .measureTotals {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
@@ -28,8 +43,11 @@
   font-weight: 650;
   white-space: nowrap;
 }
-.measureTable .num {
+.measureTable :is(.num, td:first-child) {
   white-space: nowrap;
+}
+.measureTable th small {
+  font-weight: 400;
 }
 /* ---------- the rows of a sheet ---------- */
 .frame .measureGroup h3 {
@@ -73,7 +91,7 @@
 .measureFigures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-  align-items: end;
+  align-items: start;
   gap: 8px;
   margin: 0;
 }
@@ -124,6 +142,9 @@
   color: var(--brand-desk-action);
   border-color: var(--brand-desk-icon-edge);
   background-color: var(--surface);
+}
+.frame.frame .measureDim > button {
+  justify-self: start;
 }
 .measureSite {
   padding: 8px 6px 4px;
@@ -180,14 +201,6 @@
   display: block;
   color: var(--muted);
   font-size: var(--detail-size);
-}
-.measureWork .siteButtons {
-  padding: 6px 0 0;
-}
-.frame.frame .measureWork .siteButtons button {
-  height: auto;
-  min-height: var(--control);
-  text-align: start;
 }
 .measureFind svg {
   vertical-align: -2px;

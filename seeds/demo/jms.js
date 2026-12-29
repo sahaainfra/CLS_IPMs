@@ -53,7 +53,7 @@ export function seedBook(db, config, s, id, items, lake, waiting) {
     "ctr_measurements",
     {
       state: "DRAFT",
-      measured_from: waiting ? "2026-12-17" : "2026-12-01",
+      measured_from: waiting ? "2026-12-18" : "2026-12-01",
       page_end: end,
       location,
       order_revision: 0,

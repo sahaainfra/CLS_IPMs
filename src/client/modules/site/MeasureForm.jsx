@@ -50,26 +50,37 @@ function WorkList({ projectId, pick, t }) {
             <li key={a.activityId} data-activity={a.activityCode}>
               <b>{a.activity}</b>
               <small>{a.activityCode}</small>
-              <span className="siteButtons">
-                <button
-                  type="button"
-                  onClick={() => pick({ ...a, orders: undefined, doneBy: "OWN" })}
-                >
-                  {t("Our gang")}
-                </button>
-                {a.orders.map((o) => (
+              <ul className="siteRows">
+                <li>
                   <button
-                    key={o.workOrderItemId}
                     type="button"
-                    title={o.itemText}
+                    className="workRow sitePick deskRow"
                     onClick={() =>
-                      pick({ ...a, orders: undefined, ...o, doneBy: "SUBCONTRACTOR" })
+                      pick({ ...a, orders: undefined, doneBy: "OWN" })
                     }
                   >
-                    {doneBy(o, t)}
+                    <b>{t("Our gang")}</b>
                   </button>
+                </li>
+                {a.orders.map((o) => (
+                  <li key={o.workOrderItemId}>
+                    <button
+                      type="button"
+                      className="workRow sitePick deskRow"
+                      onClick={() =>
+                        pick({ ...a, orders: undefined, ...o, doneBy: "SUBCONTRACTOR" })
+                      }
+                    >
+                      <span>
+                        <b>{o.subcontractor}</b>
+                        <small>
+                          {o.orderNo} {t("item")} {o.itemNo} · {o.itemText}
+                        </small>
+                      </span>
+                    </button>
+                  </li>
                 ))}
-              </span>
+              </ul>
             </li>
           ))}
         </ul>
@@ -227,7 +238,7 @@ function Elements({ workItemId, day, unit, picked, change, t }) {
 // ---------- one row ----------
 export function RowForm({
   row,
-  words,
+  wordsOf,
   form,
   actor,
   projectId,
@@ -241,7 +252,11 @@ export function RowForm({
     list = useId(),
     change = (more) => set((old) => ({ ...old, ...more })),
     whole = (text) => (text === "" ? null : Number(text)),
-    asked = words.filter((w) => needsReason.includes(w));
+    worked = r.working.length
+      ? workedMilli(r.unit, r.working, form.barWeights)
+      : null,
+    now = worked === null ? r : { ...r, quantity: String(worked / 1000) },
+    asked = wordsOf(now).filter((w) => needsReason.includes(w));
   if (!r.activityId)
     return (
       <Overlay title={t("Choose the activity")} close={close} t={t}>
@@ -268,13 +283,7 @@ export function RowForm({
         data-form="row"
         onSubmit={(e) => {
           e.preventDefault();
-          const worked = r.working.length
-            ? workedMilli(r.unit, r.working, form.barWeights)
-            : null;
-          done({
-            ...r,
-            ...(worked !== null && { quantity: String(worked / 1000) }),
-          });
+          done(now);
         }}
       >
         <p>
@@ -305,11 +314,7 @@ export function RowForm({
               min="0"
               step="0.001"
               readOnly={r.working.length > 0}
-              value={
-                r.working.length
-                  ? (workedMilli(r.unit, r.working, form.barWeights) ?? 0) / 1000
-                  : r.quantity
-              }
+              value={r.working.length ? (worked ?? 0) / 1000 : r.quantity}
               onChange={(e) => change({ quantity: e.target.value })}
             />
           </label>

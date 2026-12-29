@@ -26,6 +26,8 @@
   "Above plan": {"en": "Above plan", "te": "ప్లాన్ కంటే ఎక్కువ", "hi": "प्लान से ज़्यादा", "state": "new"},
   "Below plan": {"en": "Below plan", "te": "ప్లాన్ కంటే తక్కువ", "hi": "प्लान से कम", "state": "new"},
   "Not measured yet": {"en": "Not measured yet", "te": "ఇంకా కొలవలేదు", "hi": "अभी मापा नहीं", "state": "new"},
+  "From dimensions": {"en": "From dimensions", "te": "కొలతల నుంచి", "hi": "माप से", "state": "new"},
+  "A photo is missing": {"en": "A photo is missing", "te": "ఫోటో లేదు", "hi": "फ़ोटो नहीं है", "state": "new"},
   "Under NCR": {"en": "Under NCR", "te": "NCR ఉంది", "hi": "NCR खुली है", "state": "new"},
   "Diameter, mm": {"en": "Diameter, mm", "te": "డయా, mm", "hi": "व्यास, mm", "state": "new"},
   "Length, m": {"en": "Length, m", "te": "పొడవు, m", "hi": "लंबाई, m", "state": "new"},

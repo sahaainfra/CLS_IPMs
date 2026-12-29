@@ -380,6 +380,15 @@ export function getForm(deps, { actor, query: q = {} }) {
     minPhotos: optionOf(s, projectId, "site.measure_min_photos"),
     overPlanPct: optionOf(s, projectId, "site.opt.daily_measure_over_plan_pct"),
     barWeights: settingOf(s, projectId, "ctr.jms.bar_weights"),
+    // The sheets of the day that are there: of the whole project, and of a site.
+    sheets: s
+      .all(
+        "SELECT id,site_id FROM site_daily_measure_sheets WHERE company_id=? AND project_id=? AND day=? AND deleted_at IS NULL",
+        s.c,
+        projectId,
+        day,
+      )
+      .map((h) => ({ id: h.id, siteId: h.site_id ?? "" })),
     sites: s
       .all(
         "SELECT id,name FROM proj_sites WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY code",

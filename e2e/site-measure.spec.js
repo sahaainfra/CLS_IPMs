@@ -81,10 +81,7 @@ everySize(
     await expect(root.locator('[data-measure="DMS-0061"]')).toHaveCount(2);
     await expect(root.locator('[data-measure="DMS-0061"]').last()).toContainText("2.500 MT");
     await expect(root.locator('[data-unit="MT"]')).toContainText("7.500 / 7.620 MT · 98.43 %");
-    if (phone)
-      await button(root, /Daily against measurement book/).click().catch(() =>
-        root.locator(".measureBook .deskToggle").click(),
-      );
+    if (phone) await root.locator(".measureBook .deskToggle").click();
     const book = root.locator('[data-book="JMS-0001"]');
     await expect(book).toHaveCount(2);
     await expect(book.first()).toContainText("25.400 MT");
@@ -99,13 +96,16 @@ everySize(
     await review(page, w, "match", false);
     await page.keyboard.press("Escape");
     await by("subcontractor").click();
-    await expect(root.locator('[data-sum="Bhavani Constructions"]')).toContainText("7.500 MT");
+    const bhavani = root.locator('[data-sum="Bhavani Constructions"]');
+    // Two units are two sums.
+    await expect(bhavani).toHaveCount(2);
+    await expect(bhavani.filter({ hasText: "7.500 MT" })).toContainText("98.43");
     await expect(root.locator('[data-sum="Our gang"]')).toContainText("80.00");
     await review(page, w, "by-subcontractor");
     await by("location").click();
     await expect(root.locator('[data-sum="Tower B, slab 14"]')).toBeVisible();
     await by("activity").click();
-    await expect(root.locator("[data-sum]")).toHaveCount(2);
+    await expect(root.locator("[data-sum]")).toHaveCount(3);
     await root.locator('[data-period="month"]').click();
     await expect(root.locator('[data-unit="m³"]')).toContainText("398.500 m³");
     // The sheet of the day, as the people read it who check and approve it.
@@ -184,8 +184,8 @@ everySize(
     }
     await expect(form.locator("[data-worked]")).toHaveText("Done 2.465 MT");
     await review(page, w, "dimensions", false);
-    if (await form.getByLabel("Reason", { exact: false }).getAttribute("required") !== null)
-      await form.getByLabel("Reason", { exact: false }).fill("Second bar bending machine");
+    // Within the plan again: no reason is asked for.
+    await expect(form.getByLabel("Reason, if any")).toBeVisible();
     await button(form, "Take over").click();
     await expect(dialog).toHaveCount(0);
     await expect(slab.getByLabel(/^Done/)).toHaveValue("2.465");
@@ -226,16 +226,13 @@ test("A day without signal, and its joint measurement", async ({ page }) => {
     count = () =>
       data
         .prepare(
-          "SELECT count(*) n FROM site_daily_measures WHERE day='2026-12-16' AND location=? AND deleted_at IS NULL",
+          "SELECT count(*) n FROM site_daily_measures WHERE day='2026-12-18' AND location=? AND deleted_at IS NULL",
         )
         .get(place).n;
   await page.clock.setFixedTime(clock);
   await projectSession(page, "raju.b", () => code);
-  // 16 Dec has its sheet for the whole project. This one is of the site.
-  await page.goto("/#/site/measure?project=LVR-A&q=new:2026-12-16");
+  await page.goto("/#/site/measure?project=LVR-A&q=new:2026-12-18");
   await expect(root.locator("[data-write]")).toBeVisible();
-  if (await root.getByLabel("Site", { exact: true }).count())
-    await root.getByLabel("Site", { exact: true }).selectOption({ label: "Lakeview site" });
   const slab = root.locator("[data-row]").first();
   await slab.getByLabel(/^Done/).fill("2.5");
   await button(slab, "Details").click();
@@ -275,7 +272,7 @@ test("A day without signal, and its joint measurement", async ({ page }) => {
   await projectSession(page, "kiran.j", () => code);
   const line = data
       .prepare(
-        "SELECT r.*,i.work_order_id,o.revision FROM site_daily_measures r JOIN ctr_work_order_items i ON i.id=r.work_order_item_id JOIN ctr_work_orders o ON o.id=i.work_order_id WHERE r.day='2026-12-16' AND r.location=? AND r.deleted_at IS NULL",
+        "SELECT r.*,i.work_order_id,o.revision FROM site_daily_measures r JOIN ctr_work_order_items i ON i.id=r.work_order_item_id JOIN ctr_work_orders o ON o.id=i.work_order_id WHERE r.day='2026-12-18' AND r.location=? AND r.deleted_at IS NULL",
       )
       .get(place),
     made = await page.evaluate(
@@ -295,8 +292,8 @@ test("A day without signal, and its joint measurement", async ({ page }) => {
         workOrderId: line.work_order_id,
         revision: line.revision,
         book: "MB-LVR-07",
-        from: "2026-12-16",
-        to: "2026-12-16",
+        from: "2026-12-18",
+        to: "2026-12-18",
         location: place,
         lines: [
           {
