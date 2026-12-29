@@ -133,6 +133,7 @@ export const reportPermissions = {...planPermissions,...budgetPermissions,...set
   ...subReportKeys,
   ...registerReportKeys,
   "proc-comparison":"proc.cs.view",
+  "engg-uses":"engg.use_log.view",
   "ctr-work-comparison":"ctr.workorder.view",
   "ctr-work-order":"ctr.workorder.view",
   "proc-order":"proc.order.view",

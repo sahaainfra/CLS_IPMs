@@ -1,3 +1,5 @@
+import { drawingRefsBlock } from "../engg/drawingRefs.js";
+import { refsOf } from "./jmsDrawings.js";
 import { settingOf } from "./values.js";
 import { check } from "../eng/validators.js";
 import { today, store } from "../updates/store.js";
@@ -383,6 +385,16 @@ export function abstract(d, a, q) {
   };
 }
 export const reportKey = "ctr-measurement-abstract";
+// The drawings of the approved lines that the abstract adds up.
+const measuredRefs = (s, x) =>
+  refsOf(
+    s.all(
+      "SELECT l.drawing_refs_json FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id WHERE m.company_id=? AND m.work_order_id=? AND m.state IN ('APPROVED','BILLED') AND coalesce(m.checked_on,m.measured_to)<=? AND l.drawing_refs_json<>'[]' AND m.deleted_at IS NULL AND l.deleted_at IS NULL",
+      s.c,
+      x.order?.id ?? null,
+      x.upTo,
+    ),
+  );
 export function sheet(d, a, q) {
   const x = abstract(d, a, q);
   const columns = [
@@ -444,6 +456,12 @@ export function sheet(d, a, q) {
     columns,
   };
   return {
+    ...drawingRefsBlock({
+      deps: d,
+      actor: a,
+      projectId: x.project,
+      refs: measuredRefs(store(d, a), x),
+    }),
     ...data,
     digest: createHash("sha256").update(JSON.stringify(data)).digest("hex"),
   };

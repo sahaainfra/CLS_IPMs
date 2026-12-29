@@ -56,6 +56,9 @@ export async function reportPaper(deps, actor, data, q, short = data.key) {
       rows: data.rows.map(rupees),
       totals: rupees(data.totals),
       notes: data.notes,
+      // What drawingRefsBlock of the Drawings module answers.
+      drawings: data.drawings,
+      qrs: data.qrs,
       logoBytes: images.logo,
       reportKey: short,
     };

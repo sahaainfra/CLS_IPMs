@@ -180,3 +180,120 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* ---------- the use log and the file of a drawing ---------- */
+.enggPad {
+  padding-inline: 13px;
+}
+.enggUsed > li:first-child {
+  border-top: 0;
+}
+.enggTools {
+  display: grid;
+  gap: var(--section-gap);
+}
+.enggDays {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.enggDays label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.enggDays input {
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+}
+.enggTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+.enggTable :is(th, td) {
+  padding: 7px 12px;
+  text-align: start;
+  vertical-align: top;
+}
+.enggTable th {
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.enggTable tbody tr {
+  border-top: 1px solid var(--edge);
+}
+.enggTable small {
+  display: block;
+}
+.frame.frame .enggTable .enggLink {
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  text-decoration: none;
+}
+.enggLate {
+  display: block;
+  color: var(--error);
+  font-size: var(--detail-size);
+}
+.enggPages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+@media (max-width: 899px) {
+  /* On a phone and a tablet each use is a row of its own: who and when, the
+     word on the right, then the drawing, the record and the reason. */
+  .enggLog thead {
+    display: none;
+  }
+  .enggLog tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 10px;
+    padding: 9px 13px;
+  }
+  .enggLog tr:first-child {
+    border-top: 0;
+  }
+  .enggLog td {
+    padding: 0;
+  }
+  .enggLog td:nth-child(3) {
+    grid-area: 1/1;
+  }
+  .enggLog td:nth-child(4) {
+    grid-area: 1/2;
+  }
+  .enggLog td:nth-child(2) {
+    grid-area: 2/1/3/3;
+  }
+  .enggLog td:nth-child(5) {
+    grid-area: 3/1/4/3;
+  }
+  .enggLog td:nth-child(1) {
+    grid-area: 4/1/5/3;
+    color: var(--muted);
+    font-size: var(--detail-size);
+  }
+  .enggLog td:nth-child(1) small {
+    display: inline;
+    margin-inline-start: 6px;
+  }
+}
+@media (min-width: 900px) {
+  .enggTools {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .enggDays input {
+    width: 140px;
+  }
+  .enggLog :is(td:first-child, .enggLink) {
+    white-space: nowrap;
+  }
+}

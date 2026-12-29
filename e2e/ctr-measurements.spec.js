@@ -70,8 +70,8 @@ everySize(
     await root
       .getByRole("combobox", { name: "Work order", exact: true })
       .selectOption({ label: "WOP-0001 · Bhavani Constructions" });
-    await root.getByLabel("Drawing number").fill("S13");
-    await root.getByLabel("Drawing revision").fill("C");
+    // The drawings are picked at the line, never typed.
+    await expect(root.getByLabel("Drawing number")).toHaveCount(0);
     await root
       .getByLabel("Location", { exact: true })
       .fill("Tower B · Slab 13");
@@ -94,6 +94,7 @@ everySize(
         await row.getByLabel(key).fill(String(value));
     }
     await expect(rcc).toContainText("8.000 m³");
+    await expect(rcc.locator(".drawChips")).toContainText("LVR-STR-TB-112 Rev C");
     if (w === 1280) {
       const steel = root
         .locator(".jmsCard")
@@ -141,6 +142,7 @@ everySize(
       await page.goto("/#/ctr/measurements?project=LVR-A&id="+data.id);
     }else await button("Save").click();
     await expect(root).toContainText("Show working");
+    await expect(root.locator(".drawChips").first()).toContainText("LVR-STR-TB-112 Rev C");
     await expect(root).toContainText("8.000 m³");
     await review("saved");
     if (w === 1280) {

@@ -26,7 +26,27 @@ import {
   revisions,
   textOf,
 } from "./service.js";
+import { registerDrawingUseSource } from "./uses.js";
 export const queries = "engg_rfis";
+registerDrawingUseSource(
+  "engg",
+  "ENGG_TQ",
+  ({ s, docId }) => {
+    const q = s.find(queries, docId);
+    return (
+      !!q &&
+      !["CLOSED", "WITHDRAWN"].includes(q.state) && {
+        makerId: q.created_by,
+        revisionIds: JSON.parse(q.drawing_refs_json).map((x) => x.revisionId),
+      }
+    );
+  },
+  {
+    name: "Technical query",
+    link: ({ docId, projectId }) =>
+      "/engg/rfis?id=" + docId + "&project=" + projectId,
+  },
+);
 const scopeOf = (deps, r, right) => {
   const { row: q, ...g } = recordScope(
     deps,
@@ -93,7 +113,7 @@ export function raiseQuery(deps, r, key) {
       actor,
       projectId: g.projectId,
       refs: b.drawingRefs ?? [],
-      source: { module: "engg", docType: "ENGG_TQ", docId: id, docNo: reference },
+      source: { module: "engg", docType: "ENGG_TQ", docId: id, docNo: reference, fresh: true },
     });
     g.s.save(
       queries,

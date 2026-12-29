@@ -33,6 +33,21 @@ export function withEngg(deps) {
   };
   return out;
 }
+// A drawing opens in the browser, a report is saved. Neither may run anything.
+function sendFile(res, { bytes, type, fileName }) {
+  const shown = /^(application\/pdf|image\/)/.test(type);
+  res.set(
+    "Content-Security-Policy",
+    "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'",
+  );
+  res.attachment(fileName + (shown && type === "application/pdf" ? ".pdf" : ""));
+  if (shown)
+    res.set(
+      "Content-Disposition",
+      res.get("Content-Disposition").replace("attachment", "inline"),
+    );
+  return res.type(type).send(bytes);
+}
 export const engg = {
   code: "engg",
   routePrefix: "/engg",
@@ -53,18 +68,23 @@ export const engg = {
     "drawing_uses",
     "options",
     "elements",
+    "ref_removals",
   ].map((t) => "engg_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of enggRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
-        // A read saves nothing and needs no key. A file comes as it is.
-        if (method === "get") {
-          const out = answer(deps, req);
-          return out?.then
-            ? out.then((file) => (file.mime ? showFile(res, file) : sendPaper(res, file)))
-            : res.json({ data: out });
-        }
+        // A read saves nothing and needs no key. A file or a paper comes as it is.
+        if (method === "get")
+          return Promise.resolve(answer(deps, req)).then((data) =>
+            data?.mime
+              ? showFile(res, data)
+              : data?.inline
+                ? sendFile(res, data)
+                : data?.pages || data?.bytes
+                  ? sendPaper(res, data)
+                  : res.json({ data }),
+          );
         // The check of an Excel file saves nothing either.
         if (path === importPath && req.body?.dryRun === true)
           return res.json({ data: answer(deps, req) });

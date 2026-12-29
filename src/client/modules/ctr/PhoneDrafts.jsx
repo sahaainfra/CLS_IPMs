@@ -51,6 +51,18 @@ const facts = {
   to: ["To"],
   reason: ["Reason"],
 };
+// The drawings of a sheet on this phone. One that was written without signal
+// may have none yet: the server attaches those of the work.
+const drawingsOf = ({ drawing, drawingRevision, lines }) =>
+  lines.some((l) => l.drawingRefs)
+    ? [
+        ...new Set(
+          lines.flatMap((l) =>
+            (l.drawingRefs ?? []).map((x) => x.drawingNo + " Rev " + x.revision),
+          ),
+        ),
+      ].join(", ")
+    : drawing && [drawing, drawingRevision].filter(Boolean).join(" · ");
 // The two versions as rows of [label, on this phone, on the server].
 async function versions({ jms }, now, t, dates) {
   const mine = jms.body;
@@ -97,12 +109,35 @@ async function versions({ jms }, now, t, dates) {
       dates(mine.from) + " – " + dates(mine.to),
       dates(now.measured_from) + " – " + dates(now.measured_to),
     ],
-    [t("Drawing number"), mine.drawing, now.drawing],
+    [t("Drawing number"), drawingsOf(mine) ?? now.drawingText, now.drawingText],
     ...lines,
   ];
 }
+// The same sheet with the revisions in force, where a later one came meanwhile.
+async function withCurrent(body) {
+  const refs = body.lines.flatMap((l) => l.drawingRefs ?? []),
+    states = await api("engg/drawing-refs/state", {
+      query: { revisions: [...new Set(refs.map((x) => x.revisionId))].join() },
+    }),
+    now = new Map(states.map((x) => [x.revisionId, x]));
+  const current = (x) => {
+    const s = now.get(x.revisionId);
+    return s?.inForceId
+      ? { ...x, revisionId: s.inForceId, revision: s.inForce }
+      : x;
+  };
+  return {
+    ...body,
+    lines: body.lines.map((l) => ({
+      ...l,
+      drawingRefs: l.drawingRefs?.map(current),
+    })),
+  };
+}
 function Draft({ item, t, dates, refresh }) {
   const { jms, blocked } = item,
+    // The server refused an older drawing: the person may take the one in force.
+    old = Object.keys(item.fields ?? {}).some((k) => k.startsWith("drawingRefs")),
     id = jms.path.split("/")[2],
     [now, read] = useState(null),
     [rows, compare] = useState([]),
@@ -139,6 +174,7 @@ function Draft({ item, t, dates, refresh }) {
   // The version of the phone goes over the version that the person now sees. It
   // is a new request, so the server does not take it for the one it refused.
   const send = act(async () => {
+    const body = old ? await withCurrent(jms.body) : jms.body;
     const next = {
       ...item,
       key: crypto.randomUUID(),
@@ -146,7 +182,7 @@ function Draft({ item, t, dates, refresh }) {
       jms: {
         ...jms,
         body: {
-          ...jms.body,
+          ...body,
           ...(now && { version: now.version }),
           ...(now?.order_revision != null && { revision: now.order_revision }),
         },
@@ -199,7 +235,13 @@ function Draft({ item, t, dates, refresh }) {
               disabled={busy}
               onClick={send}
             >
-              {t(now ? "Send phone version" : "Try again")}
+              {t(
+                old
+                  ? "Use the drawings in force"
+                  : now
+                    ? "Send phone version"
+                    : "Try again",
+              )}
             </button>
           )}
         </div>

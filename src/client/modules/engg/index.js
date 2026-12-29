@@ -4,10 +4,14 @@ import { lazy } from "react";
 import {
   drawingView,
   enggFlag,
+  filePath,
   homeView,
   registerFlag,
   settingsPath,
   siteFlag,
+  usesFlag,
+  usesPath,
+  usesView,
 } from "../../../shared/engg.js";
 import {
   drawingPath,
@@ -52,6 +56,22 @@ export const enggPages = [
     Page: lazy(() => import("./SiteDrawings")),
   },
   // ERP-084
+  {
+    path: usesPath,
+    label: "Drawing use log",
+    permission: usesView,
+    flag: usesFlag,
+    icon: "files",
+    Page: lazy(() => import("./UseLog")),
+  },
+  {
+    path: filePath,
+    label: "Drawing file",
+    permission: drawingView,
+    flag: usesFlag,
+    icon: "files",
+    Page: lazy(() => import("./File")),
+  },
   // ERP-085
   // ERP-086
   // ERP-087

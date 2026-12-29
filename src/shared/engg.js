@@ -47,7 +47,10 @@ export const enggTypes = [
   queryIssueType,
   queryCloseType,
 ];
-export const settingsPath = "/engg/settings";
+export const settingsPath = "/engg/settings",
+  usesPath = "/engg/uses",
+  // One revision with its file: the codes on the papers open it.
+  filePath = "/engg/file";
 
 export const disciplines = {
   STR: "Structure",

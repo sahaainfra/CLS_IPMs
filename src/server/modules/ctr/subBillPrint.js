@@ -1,4 +1,6 @@
+import { drawingRefsBlock } from "../engg/drawingRefs.js";
 import { printPaper } from "../core/documentFormats.js";
+import { refsOf } from "./jmsDrawings.js";
 import { longDay } from "../proc/print.js";
 import { scope, detail } from "./subBills.js";
 import { type } from "./billFigures.js";
@@ -8,6 +10,16 @@ const money = (n) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+// The drawings of the measured lines that this bill takes.
+const measuredFrom = (g, chosen) =>
+  refsOf(
+    g.s.all(
+      "SELECT drawing_refs_json FROM ctr_measurement_lines WHERE company_id=? AND project_id=? AND id IN (SELECT value FROM json_each(?)) AND deleted_at IS NULL",
+      g.s.c,
+      g.projectId,
+      JSON.stringify(chosen.map((x) => x.id)),
+    ),
+  );
 export function billPrint(d, r) {
   const g = scope(d, r.actor, r.params.id),
     b = detail(g),
@@ -63,6 +75,12 @@ export function billPrint(d, r) {
     issued: b.state === "APPROVED",
     q: r.query,
     data: {
+      ...drawingRefsBlock({
+        deps: d,
+        actor: r.actor,
+        projectId: g.projectId,
+        refs: measuredFrom(g, f.chosen),
+      }),
       number: b.reference,
       date: longDay(b.day),
       client: {
