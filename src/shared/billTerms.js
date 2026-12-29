@@ -1,10 +1,9 @@
 // The billing terms of a client contract (ERP-132): what the page, the form and
 // the server share. Step 11 owns a term wherever it has a field for it; the
 // fields below are the ones that it has no field for.
-export const termsFlag = "ff.bill.p2212",
-  termsEdit = "bill.terms.edit",
+export { termsFlag, termsPath } from "./billTermPaths.js";
+export const termsEdit = "bill.terms.edit",
   termsType = "BILL_TERMS",
-  termsPath = "/bill/terms",
   // Where a term of Step 11 is changed.
   contractTermsPath = "/proj/project";
 export const sourceRefused =

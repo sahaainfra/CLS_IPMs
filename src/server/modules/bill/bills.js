@@ -466,9 +466,9 @@ export function checklist(g, { terms, opt }, bill) {
   };
   const least = terms.partMinimum[bill.billing_part_id] ?? terms.minimumPaise,
     minimum =
-    opt("min_interim_bill") &&
-    least &&
-    !["FINAL", "ESCALATION"].includes(bill.bill_kind_detail);
+      opt("min_interim_bill") &&
+      least &&
+      !["FINAL", "ESCALATION"].includes(bill.bill_kind_detail);
   return [
     {
       key: "MEASURED",

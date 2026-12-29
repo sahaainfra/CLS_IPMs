@@ -1,0 +1,268 @@
+/* The billing terms of a contract: rows of a label and its value with where it
+   comes from, the clause table, and the form of a draft. Shared parts of Client
+   billing stand in bill.css. */
+.billNone {
+  color: var(--muted);
+}
+.billState[data-tone="wait"] {
+  color: var(--caution);
+  background: color-mix(in srgb, var(--caution) 10%, var(--surface));
+}
+.billState[data-tone="bad"] {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+}
+/* ---------- which contract and version ---------- */
+.termBand {
+  display: grid;
+  gap: 8px 16px;
+  padding: 9px 13px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.termBand > div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.termVersion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.frame .termVersion select {
+  max-width: 100%;
+}
+/* ---------- rows of a card ---------- */
+.termRows {
+  margin: 0;
+  padding: 0 13px;
+}
+.termRows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 2px 12px;
+  padding-block: 7px;
+  border-top: 1px solid var(--edge);
+}
+.termRows dt {
+  color: var(--muted);
+}
+.termRows dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+}
+.termRows dd > small {
+  flex: 1 0 100%;
+}
+.termValue {
+  display: grid;
+  gap: 2px;
+  font-weight: 600;
+}
+.termValue .billNone {
+  font-weight: 400;
+}
+.termWas dd > small {
+  text-decoration: line-through;
+}
+.termWas dd > small .billNone {
+  display: inline-block;
+}
+.termRows > div[data-changed] {
+  margin-inline: -13px;
+  padding-inline: 13px;
+  background: var(--brand-desk-record);
+}
+.frame .content .termSource {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+/* ---------- the clauses ---------- */
+.termTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.termTools .billFilter {
+  flex: 1 1 220px;
+}
+.frame.frame .termTools > button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 650;
+}
+.termTable {
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--surface);
+}
+.termTable table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.termTable :is(th, td) {
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.termTable th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+  background: var(--brand-desk-section);
+}
+.termTable td {
+  border-top: 1px solid var(--edge);
+}
+.termTable th:nth-child(1) {
+  width: 16%;
+}
+.termTable th:nth-child(3) {
+  width: 27%;
+}
+.termTable th:nth-child(4) {
+  width: 10%;
+}
+.termTable th:nth-child(5) {
+  width: 12%;
+}
+.termName {
+  display: grid;
+  gap: 1px;
+}
+.frame .content :is(.termRule, .termRule p, .termControl, .termBuilt) {
+  margin: 0;
+}
+.termRule,
+.termControl {
+  display: grid;
+  gap: 2px;
+}
+.termBuilt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.termBuilt > span {
+  display: inline-grid;
+}
+.termTable .billState {
+  display: inline-block;
+  white-space: normal;
+}
+.termClauses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.termClauses > li {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 9px 13px;
+}
+.termClauses > li + li {
+  border-top: 1px solid var(--edge);
+}
+.termTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+}
+.frame.frame .content :is(.termTable, .termClauses, .termSource) button {
+  --target-margin: 0;
+  margin: 4px 0 0;
+  padding-inline: 12px;
+  border-radius: 9px;
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+/* ---------- the form of a draft ---------- */
+.termFields {
+  display: grid;
+  gap: 12px;
+  padding: 10px 13px 5px;
+}
+.termForm fieldset {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.termForm legend {
+  margin-bottom: 5px;
+  padding: 0;
+}
+.termThree {
+  display: grid;
+  gap: 10px;
+  align-items: end;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.termLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.termLine > :is(input, select) {
+  flex: 1 1 0;
+}
+.billForm .termLine > .termSmall {
+  flex: 0 0 96px;
+}
+.frame.frame .termForm :is(.iconButton, .termAdd) {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+.termForm .iconButton {
+  flex: none;
+}
+.termForm .termAdd {
+  justify-self: start;
+  font-weight: 650;
+}
+.termPlans {
+  display: grid;
+  gap: 10px;
+}
+.termPlan .billState {
+  white-space: normal;
+  text-align: end;
+}
+.termPlan small > span {
+  display: block;
+}
+@media (min-width: 700px) {
+  .termBand {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

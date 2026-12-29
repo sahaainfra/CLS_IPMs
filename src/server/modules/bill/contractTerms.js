@@ -109,13 +109,23 @@ const partsOf = (g) =>
 function chosen(deps, r) {
   const { actor, query = {} } = r,
     contracts = contractsOf(deps, actor),
-    row =
-      contracts.find((c) => c.contractId === query.contractId) ??
-      (query.contractId
-        ? null
-        : contracts.find((c) => c.projectId === query.projectId) ?? contracts[0]);
+    // A link names a version, and the version names its contract.
+    asked =
+      query.contractId ||
+      (query.id && store(deps, actor).find(table, String(query.id))?.contract_id),
+    row = asked
+      ? contracts.find((c) => c.contractId === asked)
+      : query.projectId
+        ? contracts.find((c) => c.projectId === query.projectId)
+        : contracts[0];
   if (!row) {
-    check(!query.contractId, 403, "Client billing access denied");
+    check(!asked, 403, "Client billing access denied");
+    // A project without an approved contract has no terms yet.
+    check(
+      !query.projectId || may({ actor, projectId: query.projectId }, homeView),
+      403,
+      "Client billing access denied",
+    );
     return { contracts, g: null };
   }
   return { contracts, g: termsScope(deps, actor, row.contractId, homeView) };
@@ -161,6 +171,7 @@ function readTerms(g, id) {
       bills: bills.filter((b) => b.termsId === v.id).length,
     })),
     values: ownValues(row),
+    ...(before && { clauseChanges: clauseChanges(g, row.id, force.id) }),
     cards: termRows({
       ...g,
       shown: row && asValues(row),
@@ -170,6 +181,18 @@ function readTerms(g, id) {
   };
 }
 // ---------- the clauses ----------
+const plainClauses = (g, id) =>
+  clausesOf(g, id).map((c) => [c.clause_no, c.title, c.rule, c.control_key]);
+// How many clauses are new, changed or gone next to the version in force.
+function clauseChanges(g, now, then) {
+  const old = plainClauses(g, then).map((c) => JSON.stringify(c)),
+    all = plainClauses(g, now).map((c) => JSON.stringify(c));
+  return {
+    before: old.length,
+    now: all.length,
+    differ: all.filter((c) => !old.includes(c)).length,
+  };
+}
 const clauseState = (key) =>
   ({ NONE: "NOT_IN_CONTRACT", MANUAL: "MANUAL_CHECK" })[controls[key].kind] ??
   "BUILT_IN";
@@ -216,6 +239,15 @@ const projectClauses = {
   "Milestone terms": "WITHHELD",
   "Payment stages": "STAGES",
 };
+// The facts of a clause of Step 11 that say something about a bill.
+const told = new Set([
+  "Rule", "Basis", "Percent", "Limit", "Amount", "Release", "Recovery", "Instalments",
+  "Interest", "Applies", "Base month", "Plus", "Minus", "Cycle", "Validity", "Target", "Withheld",
+]);
+const factsOf = (r) =>
+  Object.entries(r)
+    .filter(([k, v]) => told.has(k) && v !== "")
+    .map(([k, v]) => ({ label: k, value: v }));
 function fromProject(contract) {
   const terms = JSON.parse(contract.terms || "{}"),
     absent = "Not in contract";
@@ -235,15 +267,8 @@ function fromProject(contract) {
           : Array.isArray(value)
             ? value.length > 6
               ? [{ label: "Lines", value: String(value.length) }]
-              : value.map(({ item, ...r }) => ({
-                  label: item,
-                  fields: Object.entries(r)
-                    .filter(([, v]) => v !== "")
-                    .map(([k, v]) => ({ label: k, value: v })),
-                }))
-            : Object.entries(value)
-                .filter(([, v]) => v !== "")
-                .map(([k, v]) => ({ label: k, value: v }));
+              : value.map((r) => ({ label: r.item, fields: factsOf(r) }))
+            : factsOf(value);
       return {
         id: title,
         no: terms.refs?.[title] ?? "",
@@ -506,8 +531,6 @@ function fillTitles(g, titles) {
   return readTerms(g, row.id);
 }
 // ---------- approval ----------
-const plainClauses = (g, id) =>
-  clausesOf(g, id).map((c) => [c.clause_no, c.title, c.rule, c.control_key]);
 export function submitTerms(deps, r, key) {
   online(r.body);
   const { row, ...rest } = recordScope(deps, r.actor, table, r.params.id, termsEdit, flag),
@@ -542,7 +565,7 @@ export function termsResolver(deps) {
       right: homeView,
       flag,
       waiting: "SUBMITTED",
-      link: (x) => termsPath + "?project=" + x.project_id + "&id=" + x.doc_id,
+      link: (x) => termsPath + "?project=" + x.project_id + "&id=" + x.doc_id + "&q=approval",
       approved(g, row) {
         const old = g.s.one(
           "SELECT * FROM bill_contract_terms WHERE company_id=? AND contract_id=? AND state='APPROVED' AND deleted_at IS NULL",
