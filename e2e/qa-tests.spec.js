@@ -71,6 +71,7 @@ everySize(
         const bar = page.locator(".phoneAction"),
           own = bar.locator(":scope > button").filter({ hasText: name });
         if (!phone) return button(page.locator(".siteButtons"), name).first().click();
+        await expect(bar).toBeVisible();
         if (!(await own.count())) await button(bar, "More").click();
         await button(bar, name).click();
       };
