@@ -373,6 +373,28 @@ export function DebitNote({
     ? d.decision.by
     : (p?.waitingWith?.names?.join(", ") ??
       (d.state === "SENT" ? d.sent.to : d.maker));
+  const paper = (
+      <button type="button" className="deskAction" onClick={() => print(true)}>
+        <Printer size={16} aria-hidden="true" />
+        {t("Print")}
+      </button>
+    ),
+    review = deciding && disputed && (
+      <button
+        type="button"
+        className="deskAction"
+        onClick={() => {
+          pick("Details");
+          requestAnimationFrame(() => {
+            first.current?.scrollIntoView({ block: "center" });
+            first.current?.focus();
+          });
+        }}
+      >
+        <ArrowUpRight size={16} aria-hidden="true" />
+        {t("Review dispute")}
+      </button>
+    );
   return (
     <div className="jmsPage jmsStack notePage">
       <PageHeader
@@ -380,37 +402,10 @@ export function DebitNote({
         glyph={<ClipboardCheck />}
         t={t}
         back={back}
-        primary={
-          deciding && disputed ? (
-            <button
-              type="button"
-              className="deskAction"
-              onClick={() => {
-                pick("Details");
-                requestAnimationFrame(() => {
-                  first.current?.scrollIntoView({ block: "center" });
-                  first.current?.focus();
-                });
-              }}
-            >
-              <ArrowUpRight size={16} aria-hidden="true" />
-              {t("Review dispute")}
-            </button>
-          ) : null
-        }
-        secondary={
-          // On a phone the paper is under More, beside the decision.
-          phone && deciding && disputed && tab === "Details" ? null : (
-            <button
-              type="button"
-              className="deskAction"
-              onClick={() => print(true)}
-            >
-              <Printer size={16} aria-hidden="true" />
-              {t("Print")}
-            </button>
-          )
-        }
+        // On a phone the band holds one action. The paper is then under More,
+        // beside the decision.
+        primary={review || paper}
+        secondary={review && !phone ? paper : null}
       />
       <DeskTabs label={d.reference}>
         {["Details", "Evidence", "Approvals"].map((k) => (

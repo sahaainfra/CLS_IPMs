@@ -13,11 +13,7 @@ import {
 import { campServices } from "../../../shared/debitNotes";
 import { todayIST } from "../../../shared/today";
 import { api } from "../../platform/api/client";
-import {
-  enqueue,
-  ownerKey,
-  syncItem,
-} from "../../platform/device/syncQueue";
+import { enqueue, ownerKey, syncItem } from "../../platform/device/syncQueue";
 import { sendFile } from "../../platform/files/upload";
 import { PhotoField } from "../../platform/forms/capture";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -86,7 +82,12 @@ function work(kind, f, d, log) {
         (orderPaise * weekBp * Number(f.daysLate || 0)) / 70000,
       );
     return {
-      ...line("", milli(f.daysLate), "day", Math.round((orderPaise * weekBp) / 70000)),
+      ...line(
+        "",
+        milli(f.daysLate),
+        "day",
+        Math.round((orderPaise * weekBp) / 70000),
+      ),
       amountPaise: leftPaise == null ? full : Math.min(full, leftPaise),
     };
   }
@@ -394,7 +395,8 @@ export function DebitNoteForm({
             wbs: head.wbs || null,
             working: {
               ...body(kind, f, d),
-              ...(kind === "NCR_REWORK" && f.ticketId && { ticketId: f.ticketId }),
+              ...(kind === "NCR_REWORK" &&
+                f.ticketId && { ticketId: f.ticketId }),
             },
             ...(note && { version: note.version }),
           },
@@ -447,11 +449,7 @@ export function DebitNoteForm({
                 ))}
               </select>
             </label>
-            <div
-              className="noteKinds"
-              role="group"
-              aria-label={t("Kind")}
-            >
+            <div className="noteKinds" role="group" aria-label={t("Kind")}>
               {d.kinds.map((k) => {
                 const Icon = icons[k.code];
                 return (

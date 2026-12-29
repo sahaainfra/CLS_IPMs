@@ -216,7 +216,7 @@
 .notePhotos:empty {
   display: none;
 }
-.notePhotos a {
+.frame .content .notePhotos a[href] {
   display: grid;
   gap: 4px;
   align-content: start;
@@ -258,10 +258,13 @@
   color: var(--good);
   background: color-mix(in srgb, var(--good) 9%, var(--surface));
 }
-.frame .content .noteTable .noteOpen {
+.frame.frame .content .noteTable .noteOpen {
   --target-margin: 0;
+  position: static;
+  min-width: 0;
   padding: 0;
-  border-color: transparent;
+  border: 0;
+  box-shadow: none;
   background: none;
   color: var(--brand-desk-action);
   font-weight: 650;
