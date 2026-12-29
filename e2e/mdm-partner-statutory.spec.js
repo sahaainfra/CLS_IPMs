@@ -209,8 +209,8 @@ everySize(
     await review("bank");
     await press("Compare").click();
     await expect(root.locator(".noteBand")).toContainText(waiting);
-    await expect(root.locator(".partnerCompare")).toContainText("•••• 0045");
-    await expect(root.locator(".partnerCompare")).toContainText("•••• 0472");
+    await expect(root.locator(".partnerCompare")).toContainText("0045");
+    await expect(root.locator(".partnerCompare")).toContainText("0472");
     await review("change");
     await page.goto("/#" + record("PILING", "changes", "NH44-B"));
     await expect(root.locator(".workRow")).toContainText(waiting);

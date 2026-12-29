@@ -140,6 +140,7 @@
   font-size: var(--detail-size);
 }
 .jmsPage .partnerCompare thead th {
+  background: none;
   color: var(--muted);
   font-size: var(--detail-size);
 }
@@ -152,6 +153,17 @@
 .partnerCompare [data-changed="true"] td:last-child {
   font-weight: 700;
   color: var(--brand-desk-action);
+}
+.partnerPage .protocol {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+/* A long name has the whole line on a phone. */
+@media (max-width: 767px) {
+  .partnerPage .noteWho {
+    flex-wrap: wrap;
+  }
 }
 .partnerTools {
   display: grid;
