@@ -64,7 +64,9 @@ export default function Quantities({ actor, go, route, scope, hasPath }) {
       true,
     ),
     home = () => go(quantitiesPath, "All", "", project);
-  useEffect(() => scrollTo(0, 0), [route.id, route.q]);
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, [route.id, route.q]);
   if (route.id)
     return (
       <Sheet

@@ -131,7 +131,9 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
     clearTimeout(timer.current);
     chain.current = chain.current.then(savePicks);
   };
-  useEffect(() => scrollTo(0, 0), []);
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, []);
   const last = useRef(flush);
   last.current = flush;
   // Who leaves the page at once keeps the picks too.
@@ -225,12 +227,11 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
                 <b>
                   {drawing.revision ? revisionName(drawing) : drawing.drawingNo}
                 </b>{" "}
-                <span
-                  className="siteState"
-                  data-tone={drawing.revisionId ? "good" : "bad"}
-                >
-                  {t(drawing.status)}
-                </span>
+                {!drawing.revisionId && (
+                  <span className="siteState" data-tone="bad">
+                    {t(drawing.status)}
+                  </span>
+                )}
               </p>
               {drawing.changed && drawing.revisionId && (
                 <p className="siteWarn" role="note">

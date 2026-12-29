@@ -99,7 +99,7 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
     <button
       key={a}
       type="button"
-      className={i ? undefined : "primary"}
+      className={i || a === "comment" ? undefined : "primary"}
       disabled={busy}
       onClick={() => press(a)}
     >

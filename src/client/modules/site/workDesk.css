@@ -11,6 +11,14 @@
 .deskRow b {
   flex: none;
 }
+.frame.frame .content .deskRow > .siteState {
+  display: inline-block;
+  max-width: 40%;
+}
+.frame .content .siteCard.siteNote {
+  margin: 0;
+  padding: 10px 12px;
+}
 .siteHead {
   display: flex;
   align-items: flex-start;
@@ -287,9 +295,13 @@
       100dvh - var(--top-height) - var(--bottom) - 2 * var(--page-inset)
     );
   }
+  .sitePage:has(> .phoneAction:not(:empty)) > * {
+    flex: none;
+  }
   .sitePage:has(> .phoneAction:not(:empty)) > .siteScroll {
     flex: 1 1 auto;
-    min-height: 0;
+    height: 0;
+    min-height: 42dvh;
     overflow-y: auto;
     scroll-padding-block: var(--section-gap);
   }
