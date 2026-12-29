@@ -184,7 +184,10 @@ export function LabourPaper({ id, actor, t, open, back }) {
                 )}
                 <Facts
                   rows={[
-                    [t("Our labour cost"), money && rupees(d.amount_paise)],
+                    [
+                      t("Our labour cost"),
+                      money ? rupees(d.amount_paise) : null,
+                    ],
                     [
                       t("Entered"),
                       d.entered_offline ? t("Without signal") : null,
