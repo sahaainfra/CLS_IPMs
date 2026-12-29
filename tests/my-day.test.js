@@ -13,10 +13,10 @@ test("My Day limits sections and uses HR for personal punches", async () => {
   assert.ok(!personal.attendance);
   // A Site Engineer has the sections of Stores, the site entries that are due (the
   // daily labour, ERP-094, and the measurement, ERP-095), Subcontracts, the work
-  // desk (ERP-092) and Quality, not that of HR.
+  // desk (ERP-092), Quality and Safety, not that of HR.
   assert.deepEqual(
     personal.sections.map((s) => s.code),
-    ["inv", "site", "ctr", "siteDesk", "qaRequests", "qaCubes"],
+    ["inv", "site", "ctr", "siteDesk", "qaRequests", "qaCubes", "hsePermits", "hseChecks"],
   );
   await site("ui/my-day?projectId=NH44-B", "GET", undefined, 403);
   await hr("ui/my-day?projectId=!", "GET", undefined, 422);

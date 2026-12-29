@@ -28,6 +28,10 @@ defineEvent("hse.observation.raised", {
   module: "hse",
   fields: ["projectId", "docNo"],
 });
+defineEvent("hse.penalty.approved", {
+  module: "hse",
+  fields: ["projectId", "docNo"],
+});
 export const liveNote = (s, type, id) =>
   s.one(
     "SELECT * FROM ctr_debit_notes WHERE company_id=? AND source_type=? AND source_id=? AND state<>'CANCELLED' AND deleted_at IS NULL",
@@ -115,6 +119,8 @@ function fromObservation(p, actor, deps) {
   );
 }
 on("hse.observation.raised", fromObservation);
+// The penalty that the approval steps of Safety agreed to.
+on("hse.penalty.approved", fromObservation);
 const fields = (type, status, reason) =>
   type === "NCR"
     ? { backcharge_status: status, backcharge_reason: reason }

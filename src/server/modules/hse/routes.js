@@ -1,0 +1,24 @@
+// Method, path, right, answer and the status of a new record. Every part keeps
+// its own list at the end of its file.
+import { routes as checks } from "./checks.js";
+import { routes as client } from "./client.js";
+import { routes as incidents } from "./incidents.js";
+import { routes as settings } from "./options.js";
+import { routes as gate } from "./permitGate.js";
+import { routes as permits } from "./permits.js";
+import { routes as types } from "./permitTypes.js";
+import { routes as risk } from "./risk.js";
+import { routes as violations } from "./violations.js";
+import { routes as workers } from "./workers.js";
+export const hseRoutes = [
+  ...settings,
+  ...risk,
+  ...types,
+  ...workers,
+  ...permits,
+  ...gate,
+  ...checks,
+  ...violations,
+  ...incidents,
+  ...client,
+];

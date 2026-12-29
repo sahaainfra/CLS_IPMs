@@ -558,6 +558,12 @@ function seedOperations(deps, a, p, ids, person) {
   );
   if (!lake)
     papers.push({ id: machineId, type: "WARRANTY", end: "2026-12-15" });
+  // The papers that Safety asks for before a lift.
+  else
+    papers.push(
+      { id: machineId, type: "LOAD_TEST", end: "2027-01-31" },
+      { id: machineId, type: "THIRD_PARTY_INSPECTION", end: "2027-01-31" },
+    );
   for (const { id, type, end, source } of papers) {
     const m = s.find("plant_machines", id);
     const number = p + "-" + m.site_tag + "-" + type,

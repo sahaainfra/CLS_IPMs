@@ -146,6 +146,7 @@ export function OptionsPage({ actor, go, route, scope, hasPath, t, own }) {
               project={data.projects.find((p) => p.code === asking.projectId)}
               projects={data.projects}
               api={own.api}
+              step={own.step}
               close={() => ask(null)}
               done={() => {
                 ask(null);
@@ -396,7 +397,7 @@ function ChangeRows({ rows, data, named = true, t }) {
     </ul>
   );
 }
-function Change({ option: o, project, projects, api, close, done, t }) {
+function Change({ option: o, project, projects, api, step, close, done, t }) {
   const [folder, name] = api.split("/"),
     { busy, send, error } = useSend(folder + "/", t),
     own = project && o.projects.find((x) => x.projectId === project.code),
@@ -448,6 +449,7 @@ function Change({ option: o, project, projects, api, close, done, t }) {
             maxLength={300}
           />
         </label>
+        {step && <p className="siteNote">{t(step[project ? 0 : 1])}</p>}
         {error}
         <div className="siteActs">
           {own && own.own !== null ? (

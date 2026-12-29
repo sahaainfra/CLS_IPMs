@@ -38,6 +38,7 @@ import bill from "./text/bill.json" with { type: "json" };
 import qa from "./text/qa.json" with { type: "json" };
 import qaRfi from "./text/qaRfi.json" with { type: "json" };
 import qaTests from "./text/qaTests.json" with { type: "json" };
+import hse from "./text/hse.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import bimMenu from "./text/bimMenu.json" with { type: "json" };
 import workflow from "./text/workflow.json" with { type: "json" };
@@ -103,6 +104,7 @@ export const texts = new Map(
     ...qa,
     ...qaRfi,
     ...qaTests,
+    ...hse,
   })),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));

@@ -91,7 +91,7 @@ test("the demo desk of 18 Dec 2026 in the shape the page reads", async () => {
   assert.deepEqual(done.rows.map((r) => [r.reference, r.state]), [["WI-0103", "CLOSED"]]);
   const gopal = await (await as("gopal.k"))("site/desk?projectId=" + bridge),
     starters = gopal.rows.find((r) => r.reference === "WI-0206");
-  assert.equal(gopal.counts.monitoring + gopal.counts.requests, 6);
+  assert.equal(gopal.counts.monitoring + gopal.counts.requests, 7); // With the welding of ERP-115, which waits for its permit
   assert.deepEqual([starters.state, starters.blockedBy.number, starters.blockedBy.note], ["BLOCKED", "TQ-0015", "waiting for TQ-0015"]);
 });
 test("daily planning: seven days and the month by unit, never one sum", async () => {

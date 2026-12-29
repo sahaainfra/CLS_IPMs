@@ -1,0 +1,15 @@
+/* What the options page of Safety adds: the rules that are always on. Sizes come
+   from layout.css. */
+.hseAlways {
+  margin-top: calc(var(--card-gap) / 2);
+}
+@media (min-width: 1000px) {
+  .hseAlways .qaAlways {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  .hseAlways .qaAlways > li:nth-child(2) {
+    border-top: 0;
+  }
+}

@@ -12,6 +12,7 @@ const prefixes = [
   "SHUT",
   "BIM",
   "QA",
+  "HSE",
 ];
 const types = ["FMC_CHANGE", "MDM_PARTNER_CHANGE"];
 /** @param {string} type */

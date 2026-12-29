@@ -40,6 +40,16 @@ export const qualityPeople = [
   ["Yusuf M", "LABTECH", "B"],
   ["Sanjay M", "CONSULTANT", "B"],
 ];
+// The people of Safety: an engineer at each site, the manager of both, and the safety
+// persons of the clients' engineers, who have the partner portal only. Spectrum
+// Consultants enters the name of its own person.
+export const hsePeople = [
+  ["Anil R", "HSEE", "A"],
+  ["Farhan S", "HSEE", "B"],
+  ["Naveen T", "HSEMGR", "AB"],
+  ["Kavya P", "CLIENTHSE", "B"],
+  ["Spectrum Safety", "CLIENTHSE", "A"],
+];
 // The Site Accountant of Lakeview joins with the Accounts step, after the papers
 // of the earlier steps were made and approved without one, so the demo adds her
 // last (scripts/seed-demo.mjs). From then on she checks counts, reconciliations
@@ -55,6 +65,7 @@ const earlierPeople = [
   ...sitePeople,
   ...billingPeople,
   ...qualityPeople,
+  ...hsePeople,
 ];
 const add = (db, config, people, from = 0) => {
   if (!config.demo || !["development", "test"].includes(config.mode))

@@ -698,7 +698,8 @@ test("An NCR and a safety record bring their cost back by themselves", async () 
   );
   assert.equal(off.debitNote, null);
   assert.equal(
-    (await se("hse/observations?projectId=LVR-A")).rows.length,
+    // The observations of Safety itself stand in the same list (ERP-115).
+    (await se("hse/observations?projectId=LVR-A")).rows.filter((r) => r.older).length,
     4,
   );
 });

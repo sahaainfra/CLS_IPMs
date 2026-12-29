@@ -15,6 +15,7 @@ import { emit } from "../../platform/events/index.js";
 import { check } from "../eng/validators.js";
 import { checkDrawingRefs } from "../engg/drawingRefs.js";
 import { dayOf, textOf } from "../engg/service.js";
+import { stopWithoutPermit } from "../hse/permitGate.js";
 import { atomic, instant, today } from "../updates/store.js";
 import {
   activityOf,
@@ -302,6 +303,8 @@ export function actOnItem(deps, { actor, params, body: b = {} }) {
         : "Write the book or note number",
     );
   }
+  // High-risk work goes on only with an active permit.
+  if (step.to === "WORKING") stopWithoutPermit(deps, actor, item);
   const next = { state: step.to ?? item.state };
   if (step.actual && actual !== null) next.actual_milli = actual;
   if (b.action === "block")

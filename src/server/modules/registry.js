@@ -3,7 +3,6 @@ import {plan} from "./plan/index.js";
 import {bud} from "./bud/index.js";
 import {fin} from "./fin/index.js";
 import {proc} from "./proc/index.js";
-import {mountEnergy} from "./rmc/powerRoutes.js";
 import {est} from "./est/index.js";
 import { inv } from "./inv/index.js";
 import { ctr } from "./ctr/index.js";
@@ -15,6 +14,7 @@ import { bill } from "./bill/index.js";
 import { shut } from "./shut/index.js";
 import { bim } from "./bim/index.js";
 import { qa } from "./qa/index.js";
+import { hse } from "./hse/index.js";
 import { plant } from "./plant/index.js";
 import {mdm} from "./mdm/index.js";
 import {ops} from "./ops/index.js";
@@ -42,7 +42,7 @@ import { mount } from "./iam/index.js";
 export const registry = [
   rmc,
   est,
-  {code:"hse",routePrefix:"/hse",tables:["hse_esg_readings","hse_observations"],mount(api,deps){mountEnergy(api,deps,true)}},
+  hse,
   inv,
   ctr,
   engg,

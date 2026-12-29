@@ -41,6 +41,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.engg.p1801 to p1809 | engg, drawings: one flag for each prompt ERP-081 to ERP-089 |
 | ff.site.p1901 to p1911 | site, site work: one flag for each prompt ERP-090 to ERP-100 |
 | ff.qa.p2001 to p2014 | qa, quality: one flag for each prompt ERP-101 to ERP-114 |
+| ff.hse.p2101 to p2115 | hse, safety: one flag for each prompt ERP-115 to ERP-129 |
 | ff.bill.p2210 to p2235 | bill, client billing: one flag for each prompt ERP-130 to ERP-155 |
 | ff.bim.p3101 | bim, BIM models: list, record, versions, requirements, settings |
 | ff.mdm.p0603 | mdm |
@@ -333,6 +334,41 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | qa.report.view | QCE, QCMGR, CM, PM, PD, DIR | Reserved |
 | qa.settings.edit | PM, PD | Current |
 | qa.consultant.witness | CONSULTANT | Current |
+| hse.home.view | HSEE, HSEMGR, SE, CM, PM, PD, DIR | Reserved |
+| hse.portal.view | HSEE, HSEMGR, CM, PM | Reserved |
+| hse.plan.view | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM, PD | Current |
+| hse.plan.create | HSEE | Current |
+| hse.jsa.create | SUPERVISOR, SE | Current |
+| hse.permit.view | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM, PD, DIR | Current |
+| hse.permit.create | SUPERVISOR, SE | Current |
+| hse.permit.request_from_desk | SUPERVISOR, SE | Current |
+| hse.permit.issue | HSEE | Current |
+| hse.permit.authorise | CM | Current |
+| hse.worker.view | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM | Current |
+| hse.worker.create | HSEE, HSEMGR | Current |
+| hse.medical.view | HSEE, HSEMGR | Current |
+| hse.inspection.view | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM | Current |
+| hse.inspection.create | HSEE | Current |
+| hse.observation.view | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM, PD, DIR | Current |
+| hse.observation.create | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM | Current |
+| hse.observation.close | HSEE, HSEMGR | Current |
+| hse.penalty.view | HSEE, HSEMGR, PM, PD, DIR, QS | Current |
+| hse.penalty.propose | HSEE | Current |
+| hse.penalty.approve | PM, PD | Reserved |
+| hse.client_penalty.record | HSEMGR | Current |
+| hse.incident.view | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM, PD, DIR | Current |
+| hse.incident.create | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM | Current |
+| hse.incident.investigate | HSEE | Current |
+| hse.contract.view | HSEE, HSEMGR, CM, PM, PD | Current |
+| hse.contract.edit | HSEMGR | Current |
+| hse.client_inspection.record | HSEMGR | Current |
+| hse.client_paper.create | HSEMGR | Current |
+| hse.client_inspection.reply | CLIENTHSE | Current |
+| hse.rules.edit | HSEMGR | Current |
+| hse.checklist.change | HSEE, PM | Current |
+| hse.cost.view | HSEMGR, PM, PD, DIR | Current |
+| hse.report.view | HSEE, HSEMGR, CM, PM, PD, DIR | Reserved |
+| hse.settings.edit | PM, PD | Current |
 | site.quantity.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN, QS | Current |
 | site.quantity.create | SE, QS | Current |
 | qa.lot.approve | QCMGR | Current |
@@ -343,7 +379,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | ui.home.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | ui.profile.team.view | PM, PD, DIR, HRMGR | Current |
 | ui.quality.view | DIR, QCMGR, QCE, PM, SE | Current |
-| ui.safety.view | DIR, HSEE, PM, SE | Current |
+| ui.safety.view | DIR, HSEE, PM, SE, HSEMGR | Current |
 | ui.tenders.view | DIR, COMMGR | Current |
 | ui.workdesk.view | ITADM | Current |
 | workflow.definition.manage | SYSADM | Current |
@@ -453,6 +489,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
 | /qa/settings | qa | ERP-101 | qa.settings.edit | ff.qa.p2001 |
 | /qa/test-tracker (the prompt: /qa/tests, /qa/lots/:id) | qa | ERP-108 | qa.test.view | ff.qa.p2008 |
+| /hse/settings | hse | ERP-115 | hse.settings.edit | ff.hse.p2101 |
 | /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
 | /bill/terms | bill | ERP-132 | bill.home.view to read, bill.terms.edit to change | ff.bill.p2212 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
@@ -832,3 +869,5 @@ Accounts: use `src/server/modules/fin/`. Read an option with `optionValue(s, "fi
 | /site/measure; a day with `q=2026-12-17`, a new sheet with `q=new:2026-12-18`, one sheet with `id` | ff.site.p1906 | site.dailymeasure.view |
 
 Daily measurement: the rows are in `site_daily_measures` and nowhere else. Only `saveSheet`, `sendSheet` of `src/server/modules/site/measures.js` and `writeActual` of `deskMeasure.js` write them. What a row is compared with is in `measureChecks.js`, the reads are in `measurePages.js`. Listen to `site.dailymeasure.approved` for approved work: `items` holds `{ rowId, activityId, quantityMilli, unit }`. The progress of an activity from quantities goes through `takeQuantity` of `src/server/modules/plan/quantityProgress.js`. The measurement book against the daily rows: `dailyBook` of `src/server/modules/ctr/dailyBook.js`.
+
+Safety: use `src/server/modules/hse/`. The menu says Safety, the module is `hse`. `hseScope`, `hseRecord`, the numbers, `refuse` and `logGate` are in `service.js`, `option` in `options.js`, permits in `permits.js`, the hard gate in `permitGate.js` (`permitGate`, `stopWithoutPermit`, `heldWork`), plans, HIRA and JSA in `risk.js` (`permitNeeds`), workers and what a worker may do in `workers.js` (`workerFaults`), scaffolds, equipment, crane papers and check lines in `checks.js`, observations and penalties in `violations.js`, incidents in `incidents.js`, the client's side and drills in `client.js`, the safety budget in `budget.js`. The built pages stand in `src/shared/hsePages.js`. `observations.js` is the older door of Subcontracts. The interface for ERP-116 to ERP-129 is in `prompt-log/ERP-115.md`.
