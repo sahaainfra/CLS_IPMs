@@ -10,6 +10,12 @@
   align-self: stretch;
   height: auto;
 }
+/* Four figures stand two by two on a phone; the kit gives a fourth its own line. */
+.frame.frame .sitePage.qaTests .qaCounts > button:last-child {
+  grid-column: auto;
+  display: grid;
+  gap: 1px;
+}
 .frame.frame .content .qaCounts > button[aria-pressed="true"] {
   background: var(--brand-desk-section);
   box-shadow: inset 0 0 0 2px var(--brand-desk-accent);
@@ -89,8 +95,10 @@
   text-align: end;
   white-space: nowrap;
 }
-.frame.frame .content .qaBars .qaTrack {
+.frame.frame .content .qaBars > li .qaTrack {
   display: block;
+  width: 100%;
+  max-width: none;
   height: 10px;
   border-radius: 5px;
   background: linear-gradient(var(--muted), var(--muted)) no-repeat
@@ -212,10 +220,13 @@
   gap: 5px;
   padding: 0 6px 6px;
 }
-@media (min-width: 700px) {
+/* On a tablet a test stands beside the list: six words do not fit there. */
+@media (min-width: 1280px) {
   .qaStages {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+}
+@media (min-width: 700px) {
   .qaCube {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

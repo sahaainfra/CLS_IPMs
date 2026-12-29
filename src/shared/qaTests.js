@@ -33,7 +33,7 @@ export const testGroups = {
   TODAY: "Today",
   WAITING: "Waiting for approval",
   WEEK: "This week",
-  LATER: "Later",
+  LATER: "After this week",
   OPTIONAL: "Optional",
   DONE: "Approved",
 };

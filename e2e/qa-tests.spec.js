@@ -47,6 +47,9 @@ everySize(
     const root = page.locator(".sitePage"),
       dialog = page.getByRole("dialog"),
       phone = w < 700,
+      // Both phone sizes share one server: 360 looks at every page and form,
+      // 390 and the larger sizes decide as well.
+      decide = w !== 360,
       as = (login) => projectSession(page, login, () => code),
       tab = (name) => root.locator('[data-tab="' + name + '"]'),
       row = (name) => root.locator('[data-row="' + name + '"]'),
@@ -58,6 +61,10 @@ everySize(
       // On a phone a test covers the list; the arrow goes back to it.
       back = async () => {
         if (phone) await page.locator(".pageBack").click();
+      },
+      shut = async () => {
+        await dialog.getByRole("button", { name: "Close", exact: true }).last().click();
+        await expect(dialog).toHaveCount(0);
       },
       // The phone keeps the second and later steps under More.
       act = async (name) => {
@@ -122,12 +129,14 @@ everySize(
     await expect(lot("LOT-0032")).toContainText("Compressive strength");
     await act("Accept lot");
     await expect(dialog).toContainText("Every test of this lot is approved.");
-    await button(dialog, "Accept lot").click();
-    await expect(lot("LOT-0032").locator('[data-lot="ACCEPTED"]')).toBeVisible();
-    // Stores released the line by itself.
-    await button(lot("LOT-0032"), "Open receipt").click();
-    await expect(page.locator(".content")).toContainText("Test passed");
-    await noOverflow(page);
+    if (decide) {
+      await button(dialog, "Accept lot").click();
+      await expect(lot("LOT-0032").locator('[data-lot="ACCEPTED"]')).toBeVisible();
+      // Stores released the line by itself.
+      await button(lot("LOT-0032"), "Open receipt").click();
+      await expect(page.locator(".content")).toContainText("Test passed");
+      await noOverflow(page);
+    } else await shut();
 
     // A lot that is rejected stays where it is.
     await open("?project=all&tab=lots");
@@ -143,11 +152,13 @@ everySize(
     await expect(dialog.getByLabel("Reason", { exact: true })).toBeFocused();
     await dialog.getByLabel("Reason", { exact: true }).fill("The bars are bent and rusted through");
     await review(page, w, "reject", { full: false });
-    await button(dialog, "Reject lot").click();
-    await expect(lot("LOT-0031").locator('[data-lot="REJECTED"]')).toBeVisible();
-    await expect(lot("LOT-0031")).toContainText("Not needed");
-    await button(lot("LOT-0031"), "Open receipt").click();
-    await expect(page.locator(".content")).toContainText("Test failed: do not use");
+    if (decide) {
+      await button(dialog, "Reject lot").click();
+      await expect(lot("LOT-0031").locator('[data-lot="REJECTED"]')).toBeVisible();
+      await expect(lot("LOT-0031")).toContainText("Not needed");
+      await button(lot("LOT-0031"), "Open receipt").click();
+      await expect(page.locator(".content")).toContainText("Test failed: do not use");
+    } else await shut();
 
     // A plan is an example until the Quality Manager puts it in force.
     await open("?project=NH44-B&tab=lots");
@@ -163,8 +174,10 @@ everySize(
     await review(page, w, "plan", { full: false });
     await dialog.getByLabel("Category of the item master").selectOption("AGG");
     await dialog.getByLabel("Reason", { exact: true }).fill("Agreed with the client on 18 Dec");
-    await button(dialog, "Put in force").click();
-    await expect(plan("AGGREGATE")).toContainText("In force");
+    if (decide) {
+      await button(dialog, "Put in force").click();
+      await expect(plan("AGGREGATE")).toContainText("In force");
+    } else await shut();
 
     // The laboratory: machines, orders and budget.
     await tab("laboratory").click();
@@ -181,9 +194,11 @@ everySize(
     await expect(sets.first()).toContainText("49.60 MPa");
     await review(page, w, "cube-sets");
     await act("Check");
-    await button(dialog, "Check").click();
-    await expect(sets.first()).toContainText("Checked by");
-    await expect(sets.first()).toContainText("Murali D");
+    if (decide) {
+      await button(dialog, "Check").click();
+      await expect(sets.first()).toContainText("Checked by");
+      await expect(sets.first()).toContainText("Murali D");
+    } else await shut();
     await back();
     // The element of a cube set: cleared before the pour, tested after it.
     await row("PC-0051").first().click();
@@ -203,11 +218,13 @@ everySize(
       .setInputFiles("seeds/demo/service-after.png");
     await expect(dialog).toContainText("service-after.png");
     await review(page, w, "result", { full: false });
-    await button(dialog, "Save").click();
-    await expect(dialog).toHaveCount(0);
-    await expect(sets.first()).toContainText("26.17 MPa");
-    await expect(sets.first()).toContainText("Rajesh V");
-    await expect(sets.first()).toContainText("Report of the laboratory");
+    if (decide) {
+      await button(dialog, "Save").click();
+      await expect(dialog).toHaveCount(0);
+      await expect(sets.first()).toContainText("26.17 MPa");
+      await expect(sets.first()).toContainText("Rajesh V");
+      await expect(sets.first()).toContainText("Report of the laboratory");
+    } else await shut();
     // My day of the technician and of the Quality Manager.
     await page.goto("/#/my-day?project=NH44-B");
     await expect(page.locator(".content")).toContainText("Tests to look after");

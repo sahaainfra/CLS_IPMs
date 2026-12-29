@@ -276,7 +276,13 @@ export function TestPlans({ projects, project, version, refresh, t }) {
       refresh();
     },
     stamp = (p) =>
-      p.example ? t("Not in force. The figures are to confirm.") : [p.by, fullDate(p.on), p.reason].filter(Boolean).join(" · ");
+      p.example
+        ? t(
+            p.material === cubeMaterial
+              ? "These figures count until the Quality Manager confirms them."
+              : "Not in force. The figures are to confirm.",
+          )
+        : [p.by, fullDate(p.on), p.reason].filter(Boolean).join(" · ");
   return (
     <section className="siteCard" data-plans={code}>
       <DeskSection title={t("Test plans")} icon={ClipboardList} summary={code} initial={false}>
@@ -304,6 +310,16 @@ export function TestPlans({ projects, project, version, refresh, t }) {
               <span>
                 <b>{t(p.title)}</b>
                 <small>{stamp(p)}</small>
+                {p.material === cubeMaterial && (
+                  <small>
+                    {[
+                      `${t("One set below fck at most, MPa")}: ${shown(p.dropMilli)}`,
+                      `${t("Average above fck at least, MPa")}: ${shown(p.marginMilli)}`,
+                      `${t("Sets in an average")}: ${p.group}`,
+                      `${t("Missed after days")}: ${p.windowDays}`,
+                    ].join(" · ")}
+                  </small>
+                )}
                 {p.lines
                   .filter((l) => l.on)
                   .map((l) => (
