@@ -95,6 +95,7 @@
   "Dimension missing": {"en": "Dimension missing", "te": "వివరం లేదు", "hi": "विवरण नहीं", "state": "new"},
   "Partner not mapped": {"en": "Partner not mapped", "te": "పార్టీ మాస్టర్‌లో లేదు", "hi": "पार्टी मास्टर में नहीं", "state": "new"},
   "Debit and credit differ": {"en": "Debit and credit differ", "te": "డెబిట్, క్రెడిట్ సమానం కావు", "hi": "डेबिट और क्रेडिट बराबर नहीं", "state": "new"},
+  "In the books": {"en": "In the books", "te": "లెక్కల్లో చేరింది", "hi": "खातों में गया", "state": "new"},
   "In the books already": {"en": "In the books already", "te": "ముందే లెక్కల్లో ఉంది", "hi": "पहले से खातों में", "state": "new"},
   "Different": {"en": "Different", "te": "తేడా ఉంది", "hi": "अंतर है", "state": "new"},
   "Account of the cost code": {"en": "Account of the cost code", "te": "కాస్ట్ కోడ్ ఖాతా", "hi": "कॉस्ट कोड का खाता", "state": "new"},

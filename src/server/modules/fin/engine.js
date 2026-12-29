@@ -16,6 +16,7 @@ import {
   writeJournal,
 } from "./journals.js";
 import { postingEvents } from "./posting/all.js";
+import { factsFor } from "./salary.js";
 import { valuesOn } from "./revisions.js";
 // The posting engine. Every approved money step of a module waits in
 // core_posting_queue. The engine makes its journal by the rule in force on the
@@ -435,7 +436,12 @@ export const postWaiting = (
   return runRows(s, waitingRows(s, states, projects));
 };
 export function scheduledPostings(deps) {
-  for (const { id } of deps.db.prepare("SELECT id FROM core_companies").all())
+  // A company without any rule has not opened its books: its papers wait.
+  for (const { id } of deps.db
+    .prepare(
+      "SELECT id FROM core_companies c WHERE EXISTS(SELECT 1 FROM fin_posting_rules r WHERE r.company_id=c.id AND r.deleted_at IS NULL)",
+    )
+    .all())
     if (isEnabled(deps.db, postingsFlag, deps.config.mode, id))
       postWaiting(deps, { companyId: id, userId: "system" });
 }
@@ -474,6 +480,6 @@ export function repost(deps, a, id) {
     posted: r.ok,
     journal: r.journal ?? null,
     reason: now.reason,
-    facts: JSON.parse(now.facts),
+    facts: factsFor(a, row.module, row.project_id, JSON.parse(now.facts)),
   };
 }

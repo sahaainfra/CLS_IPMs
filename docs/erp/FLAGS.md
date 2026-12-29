@@ -153,7 +153,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2302 | Posting rules | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2316 | Accounts foundation: options and the health of the rules | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2317 | Accounts, the step of ERP-158 | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2318 | Accounts, the step of ERP-159 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2318 | Postings: the posting engine, failed postings, coverage, module match and replay (ERP-159) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2319 | Links between entries and papers, the edit log | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2320 | Accounts, the step of ERP-161 | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2321 | Party ledgers and balance confirmations | OFF | ON | ON | ON | OFF | OFF |

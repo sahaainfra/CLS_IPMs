@@ -12,6 +12,7 @@ import { buildJournal, newBook, PostingFault, postPaper } from "./engine.js";
 import { journalLines, reverseJournal, standing } from "./journals.js";
 import { row } from "./kinds.js";
 import { postingEvents } from "./posting/all.js";
+import { factsFor, salaryFree } from "./salary.js";
 // Replay: after a new version of a rule, the journals of its event are made
 // again by the rule in force on their own day. A dry run shows what would
 // change and writes nothing. The commit is a finance change request: the
@@ -152,9 +153,8 @@ export function dryRun(deps, a, q = {}) {
   // A rule belongs to the company, and so do the journals it made.
   check(everywhere(s, a), 403, "A replay needs the right in every project");
   const plan = planReplay(s, [q.event, q.from, q.to].join(" ")),
-    salary = (p) =>
-      plan.event.split(".")[0] !== "pay" ||
-      can(a, "pay.salary.view", { projectId: p });
+    module = postingEvents.get(plan.event).module,
+    salary = (p) => salaryFree(a, module, p);
   return {
     event: plan.event,
     from: plan.from,
@@ -165,9 +165,11 @@ export function dryRun(deps, a, q = {}) {
       number: h.journal.number,
       sourceNo: h.journal.source_no,
       reason: h.reason,
-      facts: h.facts,
+      facts: factsFor(a, module, h.journal.project_id, h.facts),
     })),
-    amountPaise: plan.amountPaise,
+    amountPaise: plan.changes.every((x) => salary(x.journal.project_id))
+      ? plan.amountPaise
+      : null,
     print: plan.print,
     rows: plan.changes.slice(0, 50).map(({ journal: j, before, after }) => ({
       id: j.id,

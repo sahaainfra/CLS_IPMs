@@ -13,6 +13,7 @@ import { finScope } from "./access.js";
 import { journalLines, standing } from "./journals.js";
 import { awaitedEvents, moduleChecks, postingEvents } from "./posting/all.js";
 import { valuesOn } from "./revisions.js";
+import { factsFor, salaryFree } from "./salary.js";
 // What the page Postings reads: the coverage of the events, the failed papers,
 // the match of each module with the books, and one journal.
 const open = (deps, a, projectId) => {
@@ -31,9 +32,6 @@ const open = (deps, a, projectId) => {
     .filter((c) => !projectId || projectId === "all" || c === projectId);
   return { s, projects, codes, list: JSON.stringify(codes) };
 };
-// Salary figures are shown to people who may see them in that project.
-const salaryFree = (a, module, project) =>
-  module !== "pay" || can(a, "pay.salary.view", { projectId: project });
 const monthOf = (deps, month) => {
   const m = month || today(deps).slice(0, 7);
   check(/^\d{4}-(0[1-9]|1[0-2])$/.test(m), 422, "Choose a month");
@@ -150,7 +148,7 @@ const failedRow = (a, r) => ({
   day: r.posting_date,
   amountPaise: salaryFree(a, r.module, r.project_id) ? r.amount_paise : null,
   reason: r.reason,
-  facts: JSON.parse(r.facts),
+  facts: factsFor(a, r.module, r.project_id, JSON.parse(r.facts)),
   fixedBy: r.fixed_by,
   tries: r.tries,
   triedAt: r.updated_at,
@@ -340,7 +338,15 @@ export function moduleMatch(deps, a, q = {}) {
         hidden: !shown,
         ...(!shown && bare),
         wrong: wrong.length,
-        list: list.slice(0, 200).map((p) => (shown ? p : { ...p, ...bare })),
+        list: list.slice(0, 200).map((p) =>
+          shown
+            ? p
+            : {
+                ...p,
+                ...bare,
+                facts: factsFor(a, m.module, p.project, p.facts),
+              },
+        ),
       };
     }),
     differences: rows.reduce((n, m) => n + m.wrong.length, 0),

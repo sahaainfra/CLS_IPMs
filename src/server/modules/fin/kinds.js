@@ -365,7 +365,7 @@ export const kinds = {
     flag: postingsFlag,
     right: postingsRun,
     undated: true,
-    hidden: ["print"],
+    hidden: ["print", "amountPaise"],
     read: (s, key) => readReplay(s, key),
     write: (s, key, v) => writeReplay(s, key, v),
   },

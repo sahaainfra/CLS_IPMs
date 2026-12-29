@@ -1166,5 +1166,49 @@ test("each route asks its right, its project and hides salaries", async () => {
     );
     refuses(() => oneJournal(now, actor(naveen), slip), 403, /salaries/);
     assert.equal(oneJournal(now, actor(lakshmi), slip).debitPaise, 4800000);
+    // Not through the reason of a failed one, and not through a replay.
+    agreed(
+      ask({
+        reason: "Test",
+        items: [
+          {
+            kind: "POSTING_RULE",
+            key: "pay.run.approved",
+            values: {
+              effectiveFrom: "2026-04-01",
+              lines: [
+                { side: "DR", account: "530001", figure: "gross" },
+                { side: "CR", account: "240002", figure: "net" },
+                { side: "DR", account: "240016", figure: "deductions" },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    const q = sent("pay.run.approved", {
+      docId: doc("PAY-0014"),
+      docNo: "PAY-0014",
+      amountPaise: 4550000,
+    });
+    run();
+    assert.equal(why(q.id)[1], "BALANCE");
+    const facts = (who) =>
+        failedPostings(now, actor(who)).rows.find(
+          (r) => r.event === "pay.run.approved",
+        ),
+      replay = (who) =>
+        dryRun(now, actor(who), {
+          event: "pay.run.approved",
+          from: "2026-11-01",
+          to: "2026-11-30",
+        });
+    assert.equal(facts(lakshmi).facts.debitPaise, 5050000);
+    assert.deepEqual(
+      [facts(naveen).amountPaise, facts(naveen).facts],
+      [null, { event: "pay.run.approved" }],
+    );
+    assert.equal(replay(lakshmi).held[0].facts.debitPaise, 5050000);
+    assert.equal(replay(naveen).held[0].facts.debitPaise, undefined);
   });
 });
