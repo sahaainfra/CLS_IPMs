@@ -77,9 +77,7 @@ function Letter({ x, actor, go, hasPath }) {
           firm={d.subcontractor}
           firmId={d.subcontractorId}
           reference={d.reference}
-          small={
-            d.project + " · " + fullDate(d.from) + " – " + fullDate(d.asOf)
-          }
+          small={d.project + " · " + fullDate(d.asOf)}
           word={states[d.state]}
         />
         <Failed t={t} words={x.failed} />

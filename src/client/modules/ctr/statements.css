@@ -22,6 +22,9 @@
 .stmColumns > * {
   min-width: 0;
 }
+.stmPage {
+  grid-template-columns: minmax(0, 1fr);
+}
 .stmScroll {
   overflow-x: auto;
   margin-inline: 7px;

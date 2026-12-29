@@ -87,7 +87,9 @@ everySize(
     await expect(account).toContainText("Not posted yet");
     await expect(account).toContainText("SDN-0001");
     await expect(account).toContainText("Taken on SRA-0002");
-    await expect(account).toContainText("Gross ₹11,80,200.00");
+    await expect(account).toContainText(
+      w < 768 ? "Credit ₹13,92,636.00" : "Gross ₹11,80,200.00",
+    );
     await expect(account).toContainText("₹11,44,200.00");
     await expect(root).toContainText("₹6,06,095.00");
     await expect(root).toContainText("₹2,43,210.00");

@@ -88,7 +88,14 @@ const short = {
       r.document === "Opening" || r.document === "Closing"
         ? t(r.document)
         : r.document,
-    about: told(r, t),
+    about:
+      r.kind === "BILL"
+        ? [
+            "RA " + r.running,
+            t("Credit") + " " + cash(r.credit),
+            t("Debit") + " " + cash(r.debit),
+          ].join(" · ")
+        : told(r, t),
     money:
       r.kind === "CLOSING" || r.kind === "OPENING"
         ? r.balance

@@ -407,7 +407,7 @@ export default function Statements({ actor, go, scope, hasPath }) {
               {d.budget?.length > 0 && <Budget d={d} t={t} />}
               <Beside d={d} t={t} />
               {!phone && confirm && (
-                <div className="noteActs">
+                <div className="noteActs closingAnswers">
                   <button
                     type="button"
                     className="primary"
@@ -420,7 +420,7 @@ export default function Statements({ actor, go, scope, hasPath }) {
                 </div>
               )}
               {phone && (
-                <div className="noteActs">
+                <div className="noteActs closingAnswers">
                   <button
                     type="button"
                     disabled={busy || !d.columns.length}
