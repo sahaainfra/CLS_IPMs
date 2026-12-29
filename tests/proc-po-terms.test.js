@@ -733,6 +733,32 @@ test("the vendor accepts the terms first, and only the vendor", () => {
     );
   });
 });
+test("two vendors see and accept only their own order, and nothing of our side", () => {
+  inside(() => {
+    const [a, b] = [issued(), issued()];
+    db.prepare("UPDATE proc_orders SET vendor_id=? WHERE id=?").run(
+      vendor("DTT"),
+      b.id,
+    );
+    const [first, second] = [link(a), link(one("anand.k", b.id))],
+      page = vendorOrder(deps, byVendor(first)),
+      other = vendorOrder(deps, byVendor(second)),
+      text = JSON.stringify(page);
+    assert.deepEqual(
+      [page.vendor, page.number, other.vendor, other.number],
+      ["Godavari Cement Agencies", a.reference, "Deccan TMT Traders", b.reference],
+    );
+    for (const hidden of [b.reference, "Deccan TMT", "reason", "Pier P7", "budget"])
+      assert.ok(!text.includes(hidden), hidden);
+    acceptTerms(deps, byVendor(first, yes));
+    assert.equal(vendorOrder(deps, byVendor(second)).accepted, null);
+    assert.equal(
+      terms("rajesh.b", b.id).acceptance.word,
+      "Waiting for the vendor",
+    );
+    assert.equal(terms("rajesh.b", a.id).acceptance.word, "Terms accepted");
+  });
+});
 test("an order not accepted in the set days waits in the buyer's work", () => {
   inside(() => {
     const o = issued(),

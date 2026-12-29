@@ -13,7 +13,7 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
-import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
+import { DeskSection, DeskTabs, RecordLink } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { Compare } from "./TermSheets";
@@ -242,7 +242,7 @@ function Clauses({ data, phone, t }) {
                     </td>
                     <td>
                       {r.mandatory ? (
-                        <span className="status Waiting">{t("Mandatory")}</span>
+                        <span className="status Caution">{t("Mandatory")}</span>
                       ) : (
                         <span className="termsQuiet">{t("Optional")}</span>
                       )}
@@ -378,19 +378,17 @@ function Versions({ version, language, open, t }) {
       <ul className="termsVersions">
         {data.rows.map((v) => (
           <li key={v.id}>
-            <button type="button" onClick={() => open(v.id)}>
-              <span>
-                <b>
-                  {t("Version")} {v.libraryNo}
-                </b>
-                <small>{v.reason}</small>
-                <small>
-                  {v.madeBy} · {day(v.madeOn, language)} · {v.clauses}{" "}
-                  {t("clauses")} · {v.templates} {t("templates")}
-                </small>
-              </span>
-              <span className={"status " + tone[v.state]}>{t(v.label)}</span>
-            </button>
+            <span>
+              <RecordLink icon={BookOpenText} onOpen={() => open(v.id)}>
+                {t("Version")} {v.libraryNo}
+              </RecordLink>
+              <small>{v.reason}</small>
+              <small>
+                {v.madeBy} · {day(v.madeOn, language)} · {v.clauses}{" "}
+                {t("clauses")} · {v.templates} {t("templates")}
+              </small>
+            </span>
+            <span className={"status " + tone[v.state]}>{t(v.label)}</span>
           </li>
         ))}
       </ul>

@@ -174,12 +174,12 @@
   place-items: center;
   width: 44px;
   min-width: 44px;
-  height: var(--control);
   margin: 0;
   padding: 0;
-  border: 0;
+  border-inline: 0;
+  border-block-color: transparent;
   box-shadow: none;
-  background: transparent;
+  background-color: transparent;
 }
 .termsSwitch > i {
   position: relative;
@@ -430,18 +430,20 @@
   gap: 8px;
   width: 100%;
   margin: 0;
-  padding: 6px 13px;
-  border: 0;
+  padding: 0 13px;
+  border-inline: 0;
+  border-block-color: transparent;
   border-radius: 0;
   box-shadow: none;
+  line-height: 1.2;
   text-align: start;
-  background: transparent;
+  background-color: transparent;
   color: var(--ink);
   font-weight: 500;
 }
 .frame.frame .content .termsShelf nav button[aria-current="true"] {
   color: var(--brand-desk-action);
-  background: var(--brand-desk-section);
+  background-color: var(--brand-desk-section);
   font-weight: 700;
 }
 .termsShelf nav li + li {
@@ -455,6 +457,10 @@
   padding: 7px 13px;
   text-align: start;
   vertical-align: middle;
+}
+.termsTable :is(th, .status, td:first-child) {
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 .termsTable th {
   color: var(--muted);
@@ -480,9 +486,10 @@
   min-width: 0;
   margin: 0;
   padding: 0;
-  border: 0;
+  border-inline: 0;
+  border-block-color: transparent;
   box-shadow: none;
-  background: transparent;
+  background-color: transparent;
   color: var(--brand-desk-action);
   font-weight: 650;
   text-align: start;
@@ -525,34 +532,13 @@
   flex: 1;
   min-width: 0;
 }
-.termsVersions li:has(> button:only-child) {
-  padding: 0;
+.termsVersions li > span:first-child {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
 }
 .frame.frame .content .termsVersions button {
   margin: 0;
-}
-.frame.frame .content .termsVersions button:only-child {
-  --target-margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  height: auto;
-  padding: 9px 13px;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-  color: var(--ink);
-  font-weight: 400;
-  text-align: start;
-  white-space: normal;
-}
-.termsVersions button > span:first-child {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
 }
 .termsVersions .status {
   flex: none;
