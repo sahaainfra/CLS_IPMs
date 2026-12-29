@@ -90,7 +90,7 @@ export async function sendFile(item) {
       attached.push({ purpose, fileId: file.id });
     }
     return api(path, {
-      method: path === "inv/issues" ? "POST" : "PUT",
+      method: ["inv/issues", "shut/moves"].includes(path) ? "POST" : "PUT",
       owner, key, body: { ...body, photos: attached },
     });
   }

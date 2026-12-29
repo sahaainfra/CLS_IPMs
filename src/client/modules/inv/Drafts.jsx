@@ -73,13 +73,14 @@ export async function saveDraft(actor, project, path, body, photos) {
   }
 }
 
-export function Draft({ item, t }) {
+export function Draft({ item, t, words = "" }) {
   return (
     <div className="panel padBox" role="status">
       {t(
-        item.stock.path === "inv/issues"
-          ? "Draft on this device. Not yet issued."
-          : "Draft on this device. Not yet counted.",
+        words ||
+          (item.stock.path === "inv/issues"
+            ? "Draft on this device. Not yet issued."
+            : "Draft on this device. Not yet counted."),
       )}
       {item.blocked && (
         <div>

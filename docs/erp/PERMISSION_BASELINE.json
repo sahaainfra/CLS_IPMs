@@ -1220,5 +1220,10 @@
   "bd.ohp.view": ["EST", "ESTMGR", "TDRMGR", "COMMGR", "ACCMGR", "CFO", "DIR", "MD"],
   "bd.ohp.edit": ["COMMGR"],
   "bd.ohp.norms": ["ESTMGR"],
-  "bd.ohp.books": ["ACCMGR", "CFO"]
+  "bd.ohp.books": ["ACCMGR", "CFO"],
+  "shut.view": ["SK", "SE", "CM", "PMSUP", "PROCIC", "PROCMGR", "PM", "SACC", "ACCMGR", "PD", "DIR", "PCMGR", "PLAN", "QS"],
+  "shut.move": ["SK", "SE"],
+  "shut.move.create": ["SK", "SE"],
+  "shut.master.edit": ["SK", "PM"],
+  "shut.settings.edit": ["PM", "PD"]
 }

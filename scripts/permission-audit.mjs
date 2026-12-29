@@ -131,6 +131,7 @@ import {enggRoutes} from "../src/server/modules/engg/routes.js";
 import {siteRoutes} from "../src/server/modules/site/routes.js";
 import {bdRoutes} from "../src/server/modules/bd/routes.js";
 import {billRoutes as clientBillRoutes} from "../src/server/modules/bill/routes.js";
+import {shutRoutes} from "../src/server/modules/shut/routes.js";
 import {invRoutes} from "../src/server/modules/inv/routes.js";
 // One line for each module, so that prompts built side by side join easily.
 const moduleRoutes=[
@@ -141,6 +142,7 @@ const moduleRoutes=[
   siteRoutes,
   bdRoutes,
   clientBillRoutes,
+  shutRoutes,
 ];
 for(const [method,path,permission] of moduleRoutes.flat()){assert.ok(Object.hasOwn(baseline,permission),path);expected.add(method+" "+path);}
 // The link in a balance letter is the key of its page: the subcontractor has no login.

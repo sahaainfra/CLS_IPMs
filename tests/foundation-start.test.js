@@ -101,6 +101,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},
       {flag:"ff.mdm.p0650"},
       {flag:"ff.bd.p0852"},
+      {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},{flag:"ff.shut.p0519"},
       {flag:"ff.plan.p1301"},{flag:"ff.plan.p1302"},{flag:"ff.plan.p1303"},{flag:"ff.plan.p1304"},{flag:"ff.plan.p1305"},{flag:"ff.bud.p1201"},{flag:"ff.bud.p1202"},{flag:"ff.bud.p1203"},{flag:"ff.bud.p1204"},{flag:"ff.proj.p1004"},{flag:"ff.proj.boq"},{flag:"ff.proj.coordination"},{flag:"ff.ctr.p2101"},{flag:"ff.ctr.p2102"},{flag:"ff.proj.field"},{flag:"ff.proj.p1001"},
       {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},{flag:"ff.plant.p1709"},{flag:"ff.plant.p1710"},
       {flag:"ff.mdm.p0603"}, {flag:"ff.mdm.p0606"},
@@ -177,6 +178,7 @@ test("seed refusal, audit and repeatability", (t) => {
     75 + // BOQ breakdown, two work RFQs, quotations, choices, numbers, workflow and final alert
     2 + 6 + 40 + // Named word reviewers, change history and demo word checks
     4 + 4 + 1 + // Two word approval flows, work items and the final approval alert
+    117 + // Shuttering: five items, six places, seven components with five drawing links, two sets, fourteen movements with their pieces, four photos, numbers, three approvals and one posting
     4 + // Two November subcontractor ratings and two daily site observations
     222 + // Tax papers of seven suppliers, three bank accounts, a lower deduction certificate and their approvals, and the partner master of eight subcontractors
     510 + // Eight subcontractor profiles, proof uploads and links, master checks, numbers, approvals and hold notices

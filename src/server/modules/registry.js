@@ -12,6 +12,7 @@ import { site } from "./site/index.js";
 import { rmc } from "./rmc/index.js";
 import { bd } from "./bd/index.js";
 import { bill } from "./bill/index.js";
+import { shut } from "./shut/index.js";
 import { plant } from "./plant/index.js";
 import {mdm} from "./mdm/index.js";
 import {ops} from "./ops/index.js";
@@ -46,6 +47,7 @@ export const registry = [
   site,
   bd,
   bill,
+  shut,
   plant,
   mdm,
   ops,
