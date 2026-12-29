@@ -1,5 +1,6 @@
 import { can } from "../../platform/authz/index.js";
 import { eventTypes, on } from "../../platform/events/index.js";
+import "../engg/events.js";
 import { isEnabled } from "../core/flags.js";
 import { financeCard } from "./revisions.js";
 import { current } from "../bud/service.js";
@@ -90,6 +91,16 @@ on("proc.hire_order.approved", (p, actor, deps) => {
     c = s.find("plan_constraints", p.constraintId);
   if (c?.project_id === p.projectId && c.kind === "Plant" && c.state === "OPEN")
     s.save("plan_constraints", { state: "CLOSED" }, c);
+});
+// A drawing that the look-ahead waited for went to the site.
+on("engg.revision.released", (p, actor, deps) => {
+  if (!isEnabled(deps.db, "ff.plan.p1304", deps.config.mode, actor.companyId)) return;
+  const s = store(deps, actor);
+  for (const id of p.constraintIds ?? []) {
+    const c = s.find("plan_constraints", id);
+    if (c?.project_id === p.projectId && c.state === "OPEN")
+      s.save("plan_constraints", { state: "CLOSED" }, c);
+  }
 });
 export function constraints(g, labels) {
   const tasks = rows(g, "activities");

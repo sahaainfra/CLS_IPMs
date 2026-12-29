@@ -1,4 +1,5 @@
 import { replay } from "../../platform/http/idempotency.js";
+import { sendPaper } from "../core/documentFormats.js";
 import {
   issueType,
   queryCloseType,
@@ -8,6 +9,7 @@ import {
 import { issueResolver } from "./issue.js";
 import { queryCloseResolver, queryIssueResolver } from "./queries.js";
 import { revisionFiles } from "./register.js";
+import { importPath, showFile } from "./registerRoutes.js";
 import { enggRoutes } from "./routes.js";
 import { transmittalResolver } from "./transmittals.js";
 import "./events.js";
@@ -50,13 +52,22 @@ export const engg = {
     "crs",
     "drawing_uses",
     "options",
+    "elements",
   ].map((t) => "engg_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of enggRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
-        // A read saves nothing and needs no key.
-        if (method === "get") return res.json({ data: answer(deps, req) });
+        // A read saves nothing and needs no key. A file comes as it is.
+        if (method === "get") {
+          const out = answer(deps, req);
+          return out?.then
+            ? out.then((file) => (file.mime ? showFile(res, file) : sendPaper(res, file)))
+            : res.json({ data: out });
+        }
+        // The check of an Excel file saves nothing either.
+        if (path === importPath && req.body?.dryRun === true)
+          return res.json({ data: answer(deps, req) });
         const { status, body } = replay(deps, req, () => ({
           status: created,
           body: { data: answer(deps, req, req.get("Idempotency-Key")) },

@@ -3,10 +3,9 @@
 import { routes as copies } from "./copies.js";
 import { routes as refs } from "./drawingRefs.js";
 import { routes as home } from "./home.js";
-import { routes as issue } from "./issue.js";
 import { routes as settings } from "./options.js";
 import { routes as queries } from "./queries.js";
-import { routes as register } from "./register.js";
+import { routes as register } from "./registerRoutes.js";
 import { routes as submittals } from "./submittals.js";
 import { routes as transmittals } from "./transmittals.js";
 import { routes as uses } from "./uses.js";
@@ -14,7 +13,6 @@ export const enggRoutes = [
   ...settings,
   ...home,
   ...register,
-  ...issue,
   ...refs,
   ...uses,
   ...transmittals,

@@ -194,15 +194,15 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | ctr.options.manage | COMMGR, PD | Current |
 | ctr.tax.manage | ACCMGR, CFO | Current |
 | engg.home.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR | Current |
-| engg.drawing.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR, QS | Reserved |
-| engg.drawing.create | DOCCTRL | Reserved |
-| engg.drawing.import | DOCCTRL | Reserved |
-| engg.drawing.unreleased | DOCCTRL, DESIGN, PM, PD, DIR | Reserved |
-| engg.drawing.release | PM | Reserved |
+| engg.drawing.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR, QS | Current |
+| engg.drawing.create | DOCCTRL | Current |
+| engg.drawing.import | DOCCTRL | Current |
+| engg.drawing.unreleased | DOCCTRL, DESIGN, PM, PD, DIR | Current |
+| engg.drawing.release | PM | Current |
 | engg.transmittal.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR | Reserved |
 | engg.transmittal.create | DOCCTRL | Reserved |
 | engg.transmittal.respond | DOCCTRL, DESIGN | Reserved |
-| engg.copy.acknowledge | SE, SUPERVISOR, QCE, CM | Reserved |
+| engg.copy.acknowledge | SE, SUPERVISOR, QCE, CM | Current |
 | engg.rfi.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR | Reserved |
 | engg.rfi.create | SE, SUPERVISOR, QCE | Reserved |
 | engg.rfi.answer | DOCCTRL, DESIGN | Reserved |
@@ -354,7 +354,10 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /ctr/sub/budget | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
 | /contracts | ctr | goes to /ctr/sub | ctr.subhome.view | ff.ctr.p1702 |
 | /engg/settings | engg | ERP-081 | engg.home.view | ff.engg.p1801 |
-| /drawings | engg | goes to /engg/drawings once ERP-083 builds it; not in the menu | proj.project.view | ff.ui.p0307 |
+| /engg/drawings | engg | ERP-083 | engg.drawing.view | ff.engg.p1101 |
+| /engg/drawing | engg | ERP-083; not in the menu | engg.drawing.view | ff.engg.p1101 |
+| /engg/site | engg | ERP-083 | engg.drawing.view | ff.engg.p1102 |
+| /drawings | engg | goes to /engg/drawings; not in the menu | proj.project.view | ff.ui.p0307 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
 | /safety | hse | 248 | ui.safety.view | ff.ui.p0307 |
@@ -635,7 +638,7 @@ Own signatures: `src/server/modules/core/signatures.js` (`sig_profiles`, `sig_si
 
 Stores: use `src/server/modules/inv/`. `post` in `posting.js` is the only writer of stock. Document types of its moves are the chain names (`INV_ISSUE` is what the days of stock are counted from). `nextNumber` and `invScope` are in `service.js`, `setUpStore`, `setLevel` and `setItemRule` in `stores.js`. A receipt that waits for its order has the kind `AWAITED` until `order_id` is set. A transfer on the road has the state `DISPATCHED`. The challan photo is a file of the record `INV_GRN`.
 
-Drawings: use `src/server/modules/engg/`. A revision is in use only when `inUse` in `service.js` says so. Any module that records work from a drawing calls `checkDrawingRefs` in `drawingRefs.js` inside its own transaction. `optionOf` in `options.js` gives an option in force for a project. Every service file exports `routes`, and `routes.js` collects them. The pages that are built stand in `src/shared/enggPages.js`; the server leaves the others out of the menu. On screen a question to the designer is a Technical query (TQ), and RFI means Request for Inspection. The route `/engg/rfis`, the table `engg_rfis` and the rights `engg.rfi.*` keep their names.
+Drawings: use `src/server/modules/engg/`. A revision is in use only when `inUse` in `service.js` says so. Any module that records work from a drawing calls `checkDrawingRefs` in `drawingRefs.js` inside its own transaction. `optionOf` in `options.js` gives an option in force for a project. Every service file exports `routes`, and `routes.js` collects them. The pages that are built stand in `src/shared/enggPages.js`; the server leaves the others out of the menu. On screen a question to the designer is a Technical query (TQ), and RFI means Request for Inspection. The route `/engg/rfis`, the table `engg_rfis` and the rights `engg.rfi.*` keep their names. An element of the structure is a row of `engg_elements`: it names the revision it was read from, and `elementRows` in `elements.js` says which revision to work from. The file of a revision opens at `/api/v1/engg/revisions/:id/file`; a resolver of files that answers `band` gets that text on every page of the file (`platform/files/band.js`).
 
 ### Tenders and rate schedules (ERP-355)
 

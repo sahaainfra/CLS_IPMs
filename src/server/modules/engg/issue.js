@@ -12,10 +12,12 @@ import {
   submittalStages,
   drawingView,
 } from "../../../shared/engg.js";
+import { drawingPath } from "../../../shared/enggRegister.js";
 import { fullDate } from "../../../shared/longDate.js";
 import { check, valid } from "../eng/validators.js";
 import { atomic, instant } from "../updates/store.js";
 import { copiesOf, sendCopies, stillHere, supersedeCopies } from "./copies.js";
+import { closeElements } from "./elements.js";
 import { drawingFields } from "./events.js";
 import { optionOf } from "./options.js";
 import { paperResolver, sendForApproval } from "./papers.js";
@@ -133,7 +135,9 @@ export const issueResolver = (deps) =>
     flag: registerFlag,
     waiting: "SUBMITTED",
     sees: maySee,
-    link: (x) => "/engg/drawings?revision=" + x.doc_id + "&project=" + x.project_id,
+    // The drawing page finds its drawing by one of its revisions too.
+    link: (x) =>
+      drawingPath + "?id=" + x.doc_id + "&project=" + x.project_id + "&tab=Approvals",
     approved: issued,
     returned: (g, row, words) =>
       g.s.save(revisions, { state: "DRAFT", sent_back: words }, row),
@@ -165,6 +169,7 @@ function release(g, { scope, codes, note = null }) {
   for (const x of old) {
     s.save(revisions, { superseded_at: at, superseded_by_id: revision.id }, x);
     supersedeCopies(g, x.id, at);
+    closeElements(g, x.id, revision.id, at);
     emit(g.deps, g.actor, "engg.revision.superseded", {
       ...drawingFields(drawing, x),
       byRevisionId: revision.id,
@@ -192,9 +197,24 @@ function release(g, { scope, codes, note = null }) {
     wbsCodes: codes,
     supersedes: old.map((x) => x.id),
     releasedAt: at,
+    constraintIds: waitedFor(g, revision),
   });
   return id;
 }
+// The constraints of the look-ahead that this revision meets: they wait for this
+// drawing, and for no later revision of it than this one.
+const waitedFor = (g, revision) =>
+  revision.status_code === "IFC"
+    ? g.s
+        .all(
+          `SELECT l.code FROM engg_drawing_links l WHERE l.company_id=? AND l.drawing_id=? AND l.kind='CONSTRAINT' AND l.deleted_at IS NULL
+           AND (l.needed_revision IS NULL OR ?>=(SELECT n.sequence FROM engg_drawing_revisions n WHERE n.drawing_id=l.drawing_id AND n.revision=l.needed_revision AND n.deleted_at IS NULL))`,
+          g.s.c,
+          revision.drawing_id,
+          revision.sequence,
+        )
+        .map((x) => x.code)
+    : [];
 // The Project Manager gives an approved revision to the whole project or to
 // named WBS codes. A second release can widen the first one.
 export function releaseRevision(deps, r) {
@@ -257,5 +277,3 @@ export function releasedFor(g, revision, wbsCodes) {
     out.some((x) => code === x || code.startsWith(x + ".")),
   );
 }
-// ERP-083 adds submit, release and their pages here.
-export const routes = [];

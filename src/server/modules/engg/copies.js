@@ -8,6 +8,7 @@ import {
 import { check, valid } from "../eng/validators.js";
 import { atomic, instant } from "../updates/store.js";
 import { drawingFields } from "./events.js";
+import { optionOf } from "./options.js";
 import {
   drawings,
   isReleased,
@@ -127,5 +128,17 @@ export function acknowledgeCopy(deps, r) {
 }
 const recordScopeOfCopy = (deps, actor, id) =>
   recordScope(deps, actor, copies, id, "engg.transmittal.view", flag);
-// ERP-085 adds the lists, the late copies and the acknowledge page here.
-export const routes = [];
+// The word of a copy. After the hours of the setting an open copy is late.
+export function copyWord(g, c) {
+  if (c.state === "ACKNOWLEDGED") return "Acknowledged";
+  if (c.state === "SUPERSEDED") return "Superseded";
+  const hours = optionOf(g.s, g.projectId, "engg.copy_ack_hours");
+  return Date.parse(c.sent_at) + hours * 3600000 <
+    Date.parse(instant(g.deps))
+    ? "Late"
+    : "To acknowledge";
+}
+// ERP-085 adds the lists and the acknowledge page here.
+export const routes = [
+  ["post", "/engg/copies/:id/acknowledge", copyAcknowledge, (d, r) => ({ id: acknowledgeCopy(d, r) })],
+];

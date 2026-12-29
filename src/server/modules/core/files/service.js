@@ -162,6 +162,8 @@ export function files(deps) {
           const rule = access(actor, { entityType: l.entity_type, entityId: l.entity_id });
           if ((rule.projectId ?? null) !== f.project_id) return false;
           if (known) known.visibleLink = l;
+          // A record can say that its file is not for work any more.
+          if (known && rule.band) known.band = rule.band;
           return true;
         } catch (e) {
           if ([403, 404].includes(e.status)) return false;
@@ -257,16 +259,20 @@ export function files(deps) {
       403,
       "Invalid or expired download",
     );
-    const f = file(actor, id);
-    check(canRead(actor, f, variant==="preview"), 403, "File access denied");
+    const f = file(actor, id), known = {};
+    check(canRead(actor, f, variant==="preview", known), 403, "File access denied");
     check(variant === "original" || f.mime.startsWith("image/"), 404);
     // A cheque shows the whole account number.
     if (["ctr_private_proof","mdm_partner_proof"].includes(metadata(id).entity_type))
       writeAudit(actor,{entity:"core_files",entityId:id,action:"read",after:{event:"Viewed registration document",variant}});
+    // The server cannot draw on a phone photo in its own format, so a band goes
+    // on the picture that was made of it.
+    const copy = known.band && f.mime === "image/heic" ? "preview" : variant;
     return {
-      bytes: disk.read(id, variant),
+      bytes: disk.read(id, copy),
       name: metadata(id).purpose === "ID_PROOF" ? "Document" : f.name,
-      mime: variant === "original" ? f.mime : "image/jpeg",
+      mime: copy === "original" ? f.mime : "image/jpeg",
+      ...(known.band && { band: known.band }),
     };
   }
   function previous(actor, key, fingerprint) {

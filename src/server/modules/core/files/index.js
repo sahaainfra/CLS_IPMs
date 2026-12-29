@@ -4,6 +4,7 @@ import { files } from "./service.js";
 import { permissions } from "./access.js";
 import { check } from "../../eng/validators.js";
 import { MiB } from "../../../platform/files/media.js";
+import { banded } from "../../../platform/files/band.js";
 
 const view = "core.file.view",
   attach = "core.file.attach",
@@ -95,11 +96,10 @@ export function mountFiles(api, deps) {
           : undefined;
         const source = target ?? query;
         if (action === "download") {
-          const { bytes, mime, name } = service.download(
-            actor,
-            params.id,
-            query,
-          );
+          const file = service.download(actor, params.id, query),
+            { bytes, mime, name } = file.band
+              ? await banded(file, file.band)
+              : file;
           res.set("Content-Security-Policy", "default-src 'none'; sandbox");
           if (query.variant === "original") res.attachment(name);
           return res.type(mime).send(bytes);

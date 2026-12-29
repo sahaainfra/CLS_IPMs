@@ -7,6 +7,7 @@ import { files } from "../../src/server/modules/core/files/service.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 import { acknowledgeCopy, sendCopies } from "../../src/server/modules/engg/copies.js";
 import { checkDrawingRefs } from "../../src/server/modules/engg/drawingRefs.js";
+import { addElements } from "../../src/server/modules/engg/elements.js";
 import { withEngg } from "../../src/server/modules/engg/index.js";
 import {
   releaseRevision,
@@ -255,6 +256,7 @@ export function seedEnggRows(db, config) {
           title,
           discipline,
           originatorId: designer && partner(designer),
+          size: number === "LVR-STR-TB-112" ? "A1" : undefined,
           links: links.flatMap(([kind, code, neededRevision, needed]) => {
             if (kind === "LOCATION") return [{ kind, code }];
             const found =
@@ -338,6 +340,9 @@ export function seedEnggRows(db, config) {
         body: { scope: codes ? "WBS" : "PROJECT", wbsCodes: codes, note },
       });
     }
+    // What a revision shows, from its title: footings F1 to F8, piers P5 to P10.
+    const shows = (name, body) =>
+      addElements(deps, { actor: control(), params: { id: revision[name] }, body });
     const option = (key, value, reason) =>
       putSettings(deps, {
         actor: pm(bridge),
@@ -354,6 +359,13 @@ export function seedEnggRows(db, config) {
     issued("LVR-STR-TB-208", "A", "2026-09-02", whole);
     at("2026-10-02 09:30");
     came("NH44-STR-PS-04", "1", "IFR");
+    shows("NH44-STR-PS-04 1", {
+      elements: [5, 6, 7, 8, 9, 10].map((n) => ({
+        code: "PS-P" + n,
+        name: "Pier shaft P" + n,
+        wbsCode: piers,
+      })),
+    });
     issued("NH44-STR-PS-04", "1", "2026-10-02", whole);
     at("2026-10-14 09:30");
     came("LVR-STR-TB-112", "B", "IFR");
@@ -400,6 +412,13 @@ export function seedEnggRows(db, config) {
     // ---------- December ----------
     at("2026-12-01 09:30");
     came("LVR-STR-CH-101", "0", "IFR");
+    shows("LVR-STR-CH-101 0", {
+      elements: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
+        code: "CH-F" + n,
+        name: "Footing F" + n,
+        location: "Clubhouse foundations",
+      })),
+    });
     issued("LVR-STR-CH-101", "0", "2026-12-01", whole);
     at("2026-12-01 15:00");
     option(
@@ -538,6 +557,7 @@ export function seedEnggRows(db, config) {
       note: lap,
     });
     at("2026-12-09 15:00");
+    shows("NH44-STR-PS-04 2", { from: revision["NH44-STR-PS-04 1"] });
     submit("NH44-STR-PS-04", "2");
     issued("NH44-STR-PS-04", "2", "2026-12-10", whole, null, true);
     at("2026-12-10 14:30");
