@@ -28,9 +28,9 @@ jobs:
             routes2
             routes3
             walk rmc hr att leave my-day my-hr my-team
-            walk ctr finance bill billing quality safety
+            walk ctr finance quality safety
             walk labour exit grievances disciplinary drawings reports tenders engg
-            walk bd bill site shut bim
+            walk bd bill site shut bim qa
             walk bud training expenses proc performance
             walk admin iam core mdm account settings
             walk plan payroll pay
