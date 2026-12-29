@@ -693,6 +693,11 @@ test("a tender is priced from released editions, and its items from them", () =>
       [boq.items, boq.amountPaise, boq.groups[1].amountPaise],
       [2, null, null],
     );
+    fails(
+      409,
+      () => save([{ code: "CPWD-HORT", year: "2023" }]),
+      "takes its rates",
+    );
     put([item]);
     ({ boq } = tenderRecord(deps, kavitha, id));
     assert.deepEqual([boq.items, boq.amountPaise], [1, 35683]);
@@ -1018,6 +1023,32 @@ test("another company sees nothing, and a flag that is off hides the pages", () 
       "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.bd.p0802' AND target='CLS'",
     );
     fails(404, () => tenderList(deps, kavitha));
+  });
+  // The parts of the bid go with their own flag.
+  aside(() => {
+    db.exec(
+      "UPDATE core_feature_flags SET enabled=0 WHERE flag IN ('ff.bd.p0801','ff.bd.p0803') AND target='CLS'",
+    );
+    const r = tenderRecord(deps, kavitha, idOf("TDR-0021"));
+    assert.deepEqual(
+      [r.deposits, r.bid, r.results, r.award, r.opportunity, r.lead],
+      Array(6).fill(null),
+    );
+    assert.ok(r.decision);
+    assert.ok(
+      tenderWork(deps, ravi).rows.every((x) =>
+        ["TENDER", "QUERY"].includes(x.kind),
+      ),
+    );
+    fails(404, () =>
+      createSubmission(
+        deps,
+        naveen,
+        idOf("TDR-0027"),
+        { quotePaise: 5 },
+        key(),
+      ),
+    );
   });
 });
 

@@ -226,5 +226,6 @@
   "Choose the bid type": {"en": "Choose the bid type", "te": "బిడ్ రకం ఎంచుకోండి", "hi": "बिड का प्रकार चुनें", "state": "new"},
   "A tender with this NIT number is there already": {"en": "A tender with this NIT number is there already", "te": "ఈ NIT నంబర్‌తో టెండర్ ఇప్పటికే ఉంది", "hi": "इस NIT नंबर का टेंडर पहले से है", "state": "new"},
   "As the NIT says": {"en": "As the NIT says", "te": "NIT లో చెప్పినట్టు", "hi": "NIT के अनुसार", "state": "new"},
-  "Open|action": {"en": "Open", "term": "open.button", "state": "new"}
+  "Open|action": {"en": "Open", "term": "open.button", "state": "new"},
+  "The BOQ takes its rates from a schedule that is not on the list": {"en": "The BOQ takes its rates from a schedule that is not on the list", "te": "BOQ రేట్లు ఉన్న షెడ్యూల్ ఈ లిస్ట్‌లో లేదు", "hi": "BOQ के रेट जिस शेड्यूल से हैं, वह लिस्ट में नहीं है", "state": "new"}
 }

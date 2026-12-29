@@ -1,5 +1,10 @@
 import { can } from "../../platform/authz/index.js";
-import { tenderFlag as flag, tenderView as view } from "../../../shared/bd.js";
+import {
+  crmFlag,
+  submissionFlag,
+  tenderFlag as flag,
+  tenderView as view,
+} from "../../../shared/bd.js";
 import {
   documentKinds,
   liveStages,
@@ -7,6 +12,7 @@ import {
 } from "../../../shared/tenders.js";
 import { toWorkbook } from "../../../client/platform/print/toXlsx.js";
 import { workflow } from "../../platform/workflow/service.js";
+import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { files } from "../core/files/service.js";
 import { disciplines } from "../mdm/masters.js";
@@ -17,6 +23,17 @@ import { adviceOf } from "./decisions.js";
 // Everything that is read of the tenders. A list and a record hold only what the
 // person may see: the decision, the money, the bid and the award have rights of
 // their own.
+// A right counts while the pages of its part are switched on.
+const partOf = {
+  "bd.lead.view": crmFlag,
+  "bd.opportunity.view": crmFlag,
+  "bd.emd.view": submissionFlag,
+  "bd.submission.view": submissionFlag,
+  "bd.award.view": submissionFlag,
+};
+const sees = (deps, a, right) =>
+  can(a, right) &&
+  isEnabled(deps.db, partOf[right] ?? flag, deps.config.mode, a.companyId);
 const parsed = (v) => (v ? JSON.parse(v) : null);
 const pages = (q) => {
   const page = Number(q.page ?? 1),
@@ -255,14 +272,14 @@ export function tenderRecord(deps, a, id) {
     boq = boqTotals(s, t.id);
   const decision =
       can(a, "bd.bid_decision.view") && of("tdr_bid_decisions").at(-1),
-    bid = can(a, "bd.submission.view") && of("tdr_submissions").at(-1),
-    award = can(a, "bd.award.view") && of("tdr_awards").at(-1),
+    bid = sees(deps, a, "bd.submission.view") && of("tdr_submissions").at(-1),
+    award = sees(deps, a, "bd.award.view") && of("tdr_awards").at(-1),
     opportunity =
-      t.opportunity_id && can(a, "bd.opportunity.view")
+      t.opportunity_id && sees(deps, a, "bd.opportunity.view")
         ? s.find("bd_opportunities", t.opportunity_id)
         : null,
     lead =
-      opportunity?.lead_id && can(a, "bd.lead.view")
+      opportunity?.lead_id && sees(deps, a, "bd.lead.view")
         ? s.find("bd_leads", opportunity.lead_id)
         : null,
     // The estimate and its figure belong to Estimates, with a right of their own.
@@ -396,7 +413,7 @@ export function tenderRecord(deps, a, id) {
           scores: parsed(decision.scores),
         }
       : null,
-    deposits: can(a, "bd.emd.view")
+    deposits: sees(deps, a, "bd.emd.view")
       ? of("tdr_emd", "kind,created_at").map((d) => ({
           ...paper(deps, a, "TDR_EMD", d),
           kind: d.kind,
@@ -429,8 +446,8 @@ export function tenderRecord(deps, a, id) {
           receipt: bid.portal_receipt,
         }
       : null,
-    results: can(a, "bd.submission.view") ? resultsOf(s, t.id) : null,
-    negotiations: can(a, "bd.submission.view")
+    results: sees(deps, a, "bd.submission.view") ? resultsOf(s, t.id) : null,
+    negotiations: sees(deps, a, "bd.submission.view")
       ? of("tdr_negotiations", "round").map((n) => ({
           round: n.round,
           heldOn: n.held_on,
@@ -557,7 +574,7 @@ export function tenderWork(deps, a, q = {}) {
   const s = bdScope(deps, a, view, flag),
     { page, size } = pages(q),
     mine = tenderFilter(a),
-    kinds = workKinds.filter((k) => can(a, k.right)),
+    kinds = workKinds.filter((k) => sees(deps, a, k.right)),
     names =
       "id,reference,word,amountPaise,due,personId,about,extra,tenderId,tender,name,kind",
     union = kinds

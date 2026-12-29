@@ -399,6 +399,13 @@ export const fileRule = (deps) => (a, id) => {
       }),
   };
 };
+// Schedules and quantities stand still once the bid is being made.
+const pricing = (tender) =>
+  check(
+    ["OPEN", "GO_NO_GO", "COSTING"].includes(tender.stage),
+    409,
+    "The bid is with the approvers",
+  );
 // The schedules the tender is priced from and compared with. The list is saved
 // as a whole. A price comes only from an edition that was released.
 export function saveSchedules(deps, a, id, b) {
@@ -406,6 +413,7 @@ export function saveSchedules(deps, a, id, b) {
     known = editions(s),
     list = b?.schedules;
   check(Array.isArray(list) && list.length <= 20, 422, "Choose the schedules");
+  pricing(tender);
   const rows = list.map((x, i) => {
     const useAs = x?.useAs ?? "PRICE",
       own = note(x?.ownPlace);
@@ -439,6 +447,18 @@ export function saveSchedules(deps, a, id, b) {
   });
   const names = rows.map((r) => r.book_id ?? r.own_place);
   check(new Set(names).size === names.length, 422, "A schedule is there twice");
+  const priced = rows.filter((r) => r.use_as === "PRICE").map((r) => r.book_id);
+  check(
+    s
+      .all(
+        "SELECT DISTINCT i.book_id FROM tdr_boq_items q JOIN ra_sor_items i ON i.id=q.sor_item_id WHERE q.company_id=? AND q.tender_id=? AND q.deleted_at IS NULL",
+        s.c,
+        tender.id,
+      )
+      .every((r) => priced.includes(r.book_id)),
+    409,
+    "The BOQ takes its rates from a schedule that is not on the list",
+  );
   return atomic(deps.db, () => {
     const main = rows.find((r) => r.use_as === "PRICE" && r.book_id);
     for (const old of rowsOf(s, "tdr_schedules", tender.id))
@@ -454,11 +474,7 @@ export function saveSchedules(deps, a, id, b) {
 export function saveBoq(deps, a, id, b) {
   const { s, tender } = forWork(deps, a, id),
     list = b?.items;
-  check(
-    ["OPEN", "GO_NO_GO", "COSTING"].includes(tender.stage),
-    409,
-    "The bid is with the approvers",
-  );
+  pricing(tender);
   check(
     Array.isArray(list) && list.length > 0 && list.length <= 5000,
     422,

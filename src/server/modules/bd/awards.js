@@ -4,7 +4,7 @@ import { atomic, today } from "../updates/store.js";
 import { bdPaper, numbered, openTender } from "./access.js";
 import { amount, day, note, orNull, text } from "./fields.js";
 import { paperOfTender, send } from "./papers.js";
-import { moveOpportunity, moveTender } from "./stages.js";
+import { moveTender } from "./stages.js";
 // The award of a tender, and an award without a tender. The page comes with
 // ERP-371, the hand-over to Projects with it.
 export const tables = ["tdr_awards"];
@@ -92,9 +92,6 @@ export const resolvers = (deps) => ({
     // The last yes wins the tender, and our earnest money is due back.
     onApproved(s, row) {
       moveTender(s, row.tender_id, "WON", { reason: row.reference });
-      const { opportunity_id } = s.find("tdr_tenders", row.tender_id);
-      if (opportunity_id)
-        moveOpportunity(s, opportunity_id, "WON", row.reference);
       for (const held of s.all(
         "SELECT * FROM tdr_emd WHERE company_id=? AND tender_id=? AND kind='EMD' AND outcome='HELD' AND deleted_at IS NULL",
         s.c,

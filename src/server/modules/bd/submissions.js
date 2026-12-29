@@ -17,7 +17,7 @@ import {
   text,
 } from "./fields.js";
 import { notSent, paperOfTender, send } from "./papers.js";
-import { moveTender } from "./stages.js";
+import { moveOpportunity, moveTender } from "./stages.js";
 // The bid as it goes out: earnest money and fee, submission, results at the
 // opening and negotiation. The pages come with ERP-360, 370 and 371.
 const tender = (row) => row.tender_id;
@@ -435,6 +435,8 @@ export function addNegotiation(deps, a, id, b) {
       s.c,
       t.id,
     ).n;
+    if (t.opportunity_id)
+      moveOpportunity(s, t.opportunity_id, "NEGOTIATION", t.reference);
     return { id: s.save("tdr_negotiations", { ...fields, round }), round };
   });
 }

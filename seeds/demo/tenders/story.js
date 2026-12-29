@@ -52,7 +52,6 @@ import {
   createTender,
   submitTender,
 } from "../../../src/server/modules/bd/tenders.js";
-import { moveOpportunity } from "../../../src/server/modules/bd/stages.js";
 import { writePage } from "../../../src/server/modules/mdm/pages.js";
 import { filedUnder } from "../../../src/server/platform/workflow/companyPapers.js";
 import { workflow } from "../../../src/server/platform/workflow/service.js";
@@ -361,12 +360,6 @@ export function seedTenders({ db, as, at }) {
     reasons: "Bridges are our strength, and the site is near our plant",
     scores: { fit: 5, margin: 4, risk: 4, capacity: 3, competition: 3 },
   });
-  moveOpportunity(
-    store(at("2026-11-05"), kavitha),
-    bridge,
-    "PROPOSAL",
-    "Pre-bid meeting held",
-  );
   deposit(
     nh44,
     "EMD",
@@ -407,12 +400,6 @@ export function seedTenders({ db, as, at }) {
     heldOn: "2026-12-15",
     note: "Client asked to confirm the completion period of 24 months and the girder launching method; no change in price.",
   });
-  moveOpportunity(
-    store(at("2026-12-15", "12:00"), kavitha),
-    bridge,
-    "NEGOTIATION",
-    "Negotiation held",
-  );
   // The Director has not decided yet.
   approve(
     "2026-12-17",
