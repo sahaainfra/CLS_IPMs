@@ -13,6 +13,7 @@ import { pageOf } from "../inv/requisitions.js";
 import { store } from "../updates/store.js";
 import { bandOf, revisionWord } from "./register.js";
 import {
+  chosenProjects,
   enggScope,
   inUseSql,
   listOf,
@@ -223,8 +224,7 @@ export function defaultList(deps, r) {
 // not see is left out.
 export function stateList(deps, r) {
   const { actor } = r;
-  check(actor?.userId, 401, "Sign in required");
-  check(actor.permissions.includes(drawingPick), 403, "Drawings access denied");
+  chosenProjects(deps, actor, "all", drawingPick, flag);
   const s = store(deps, actor),
     ids = listOf(
       String(r.query?.revisions ?? "")
