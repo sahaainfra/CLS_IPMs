@@ -1,5 +1,5 @@
 // Small parts that the gate, the workers, the induction and the talks share.
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Camera } from "lucide-react";
 import { certificateKinds, fitness } from "../../../shared/hse";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -46,6 +46,13 @@ export function useSite(scope, t) {
   };
 }
 // Reads a card with the camera of the phone. The code goes to `receive`.
+// A record opens at its top. The effect returns nothing: scrollTo answers with a
+// promise in newer browsers, and React would call it when the page changes.
+export function useTop(id) {
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, [id]);
+}
 export function useCardCamera(receive) {
   const input = useRef(null),
     [error, fail] = useState(""),
@@ -70,9 +77,11 @@ export function useCardCamera(receive) {
     error,
   };
 }
-// The code of a card: read with the camera, or typed, or from a reader at a desk.
-export function CardField({ receive, t, busy = false, press = "Use code", camera = true, children = null }) {
+// The code of a card: read with the camera, or typed, or from a reader at a desk, or
+// found by the name in the list `people`.
+export function CardField({ receive, t, busy = false, press = "Use code", camera = true, people = null }) {
   const [code, type] = useState(""),
+    names = useId(),
     card = useCardCamera(receive);
   return (
     <form
@@ -89,6 +98,7 @@ export function CardField({ receive, t, busy = false, press = "Use code", camera
         placeholder={t("Code on the card")}
         autoCapitalize="characters"
         autoComplete="off"
+        list={people ? names : undefined}
         value={code}
         onChange={(e) => type(e.target.value)}
       />
@@ -99,7 +109,15 @@ export function CardField({ receive, t, busy = false, press = "Use code", camera
         </button>
       )}
       {card.field}
-      {children}
+      {people && (
+        <datalist id={names}>
+          {people.map(({ worker: w }) => (
+            <option key={w.code} value={w.code}>
+              {[w.name, w.trade].filter(Boolean).join(" · ")}
+            </option>
+          ))}
+        </datalist>
+      )}
       {card.error && <p role="alert">{t(card.error)}</p>}
     </form>
   );

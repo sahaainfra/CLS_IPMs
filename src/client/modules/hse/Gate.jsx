@@ -1,7 +1,7 @@
 // The gate of a site on the phone: one big button reads the card, and the answer
 // fills the card under it, green for Allowed and red for Refused with every reason
 // and the next step.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, CircleCheck, CircleX, ListChecks, ScanLine, ShieldAlert } from "lucide-react";
 import { gatePath, gateResults, inductionPath, workersPath } from "../../../shared/hseWorkers";
 import { fullDate } from "../../../shared/longDate";
@@ -11,7 +11,16 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { SiteQueue, useEntry } from "../site/deskParts";
 import { answerFrom, cardCode, useGateList } from "./gateList";
-import { CardField, CertificateChips, hour, medicalWords, momentWords, useCardCamera, useSite, Wait } from "./workerParts";
+import {
+  CardField,
+  CertificateChips,
+  hour,
+  medicalWords,
+  momentWords,
+  useCardCamera,
+  useSite,
+  Wait,
+} from "./workerParts";
 import { hseText } from "./words";
 const percent = (bp) => (bp === null ? "—" : (bp % 100 ? (bp / 100).toFixed(2) : bp / 100) + " %");
 const nameLine = (x) => [x.code, x.name].filter(Boolean).join(" · ");
@@ -50,7 +59,13 @@ export default function Gate({ actor, go, scope, hasPath }) {
       ({ queued, result }) => show(queued ? { ...(own ?? { code, reasons: [], marks: [] }), waits: true } : result),
     );
   }
-  const card = useCardCamera(read);
+  const card = useCardCamera(read),
+    top = useRef(null),
+    // On the phone the answer stands first, where the eye is after the reading.
+    told = answer && data && <Answer x={answer} day={data.day} t={t} />;
+  useEffect(() => {
+    if (answer && top.current) top.current.scrollTop = 0;
+  }, [answer]);
   return (
     <div className="sitePage hseGate">
       <PageHeader
@@ -73,54 +88,57 @@ export default function Gate({ actor, go, scope, hasPath }) {
         <Wait error={error ?? site.error} t={t} />
       ) : (
         <>
-          <Counts data={data} t={t} />
-          {can && (
-            <section className="siteCard hseRead">
-              <CardField receive={read} busy={busy} camera={!phone} press="Check" t={t} />
-              {card.field}
-              {card.error && <p role="alert">{t(card.error)}</p>}
-              {failed}
-            </section>
-          )}
-          {answer && <Answer x={answer} day={data.day} t={t} />}
-          <div className="siteList hseTwo">
-            <section className="siteCard" data-refused={data.refused.length}>
-              <DeskSection title={t("Refused today")} icon={ShieldAlert} count={data.refused.length}>
-                {data.refused.length ? (
-                  <ul className="siteRows">
-                    {data.refused.map((x) => (
-                      <Row key={x.id} x={{ ...x, result: "REFUSED" }} day={data.day} t={t} />
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="siteNote">{t("Nobody is refused today")}</p>
-                )}
-                {data.next && (
-                  <div className="siteButtons">
-                    <button
-                      type="button"
-                      disabled={!hasPath(inductionPath)}
-                      onClick={() => go(inductionPath, "All", data.next.id, project)}
-                    >
-                      {t("Next induction")} {momentWords(data.next.at, data.day)}
-                    </button>
-                  </div>
-                )}
-              </DeskSection>
-            </section>
-            <section className="siteCard" data-last={data.last.length}>
-              <DeskSection title={t("Last cards")} icon={ListChecks} initial={!phone || !answer}>
-                {data.last.length ? (
-                  <ul className="siteRows">
-                    {data.last.map((x) => (
-                      <Row key={x.id} x={x} day={data.day} t={t} />
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="siteNote">{t("No card was read today")}</p>
-                )}
-              </DeskSection>
-            </section>
+          <div className="siteScroll hseStack" ref={top}>
+            {phone && told}
+            <Counts data={data} t={t} />
+            {can && (
+              <section className="siteCard hseRead">
+                <CardField receive={read} busy={busy} camera={!phone} press="Check" t={t} />
+                {card.field}
+                {card.error && <p role="alert">{t(card.error)}</p>}
+                {failed}
+              </section>
+            )}
+            {!phone && told}
+            <div className="siteList hseTwo">
+              <section className="siteCard" data-refused={data.refused.length}>
+                <DeskSection title={t("Refused today")} icon={ShieldAlert} count={data.refused.length}>
+                  {data.refused.length ? (
+                    <ul className="siteRows">
+                      {data.refused.map((x) => (
+                        <Row key={x.id} x={{ ...x, result: "REFUSED" }} day={data.day} t={t} />
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="siteNote">{t("Nobody is refused today")}</p>
+                  )}
+                  {data.next && (
+                    <div className="siteButtons">
+                      <button
+                        type="button"
+                        disabled={!hasPath(inductionPath)}
+                        onClick={() => go(inductionPath, "All", data.next.id, project)}
+                      >
+                        {t("Next induction")} {momentWords(data.next.at, data.day)}
+                      </button>
+                    </div>
+                  )}
+                </DeskSection>
+              </section>
+              <section className="siteCard" data-last={data.last.length}>
+                <DeskSection title={t("Last cards")} icon={ListChecks} initial={!phone || !answer}>
+                  {data.last.length ? (
+                    <ul className="siteRows">
+                      {data.last.map((x) => (
+                        <Row key={x.id} x={x} day={data.day} t={t} />
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="siteNote">{t("No card was read today")}</p>
+                  )}
+                </DeskSection>
+              </section>
+            </div>
           </div>
           {phone && can && (
             <PhoneActionBar t={t}>
@@ -198,7 +216,8 @@ function Answer({ x, day, t }) {
       )}
       {x.waits && (
         <p className="siteNote">
-          {t("Answer of this phone, from the list of")} {hour(x.listAt)}. {t("It is checked again when there is signal.")}
+          {t("Answer of this phone, from the list of")} {hour(x.listAt)}.{" "}
+          {t("It is checked again when there is signal.")}
         </p>
       )}
     </section>

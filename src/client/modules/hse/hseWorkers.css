@@ -4,6 +4,11 @@
   height: 100%;
   box-sizing: border-box;
 }
+.hseStack {
+  display: grid;
+  align-content: start;
+  gap: var(--section-gap);
+}
 @media (min-width: 1000px) {
   .hseTwo {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -184,12 +189,9 @@
   display: inline-block;
 }
 .frame.frame .hseTable .hseOpen {
-  --target-margin: 0;
-  height: auto;
-  min-height: 0;
   margin: 0;
   padding: 0;
-  border: 0;
+  border-color: transparent;
   background: none;
   color: var(--brand-desk-action);
   font-weight: 650;
@@ -281,4 +283,26 @@
 .hseSign {
   display: grid;
   gap: 8px;
+}
+/* ---------- our labour papers ---------- */
+.hseLabour .siteTable td.siteButtons > button {
+  white-space: nowrap;
+}
+@media (min-width: 700px) {
+  .hseLabour .siteTable td.siteButtons {
+    display: table-cell;
+    width: 1%;
+    padding: 4px 8px;
+  }
+  .hseLabour .siteTable td.siteButtons > button + button {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 699px) {
+  .hseLabour .siteTable td {
+    text-align: end;
+  }
+}
+dialog .hseChips {
+  margin-block: 8px;
 }

@@ -12,8 +12,8 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { EntryForm, Paper } from "../qa/testParts";
 import { Facts, PhotoPick, SiteQueue, useEntry } from "../site/deskParts";
-import { cardCode } from "./gateList";
-import { CardField, hour, Pages, useSite, Wait } from "./workerParts";
+import { cardCode, useGateList } from "./gateList";
+import { CardField, hour, Pages, useSite, useTop, Wait } from "./workerParts";
 import { hseText } from "./words";
 const api = "hse/toolbox-talks";
 export default function Toolbox({ actor, go, route, scope }) {
@@ -35,11 +35,12 @@ export default function Toolbox({ actor, go, route, scope }) {
         {t("Toolbox talk")}
       </button>
     );
+  const people = useGateList(actor, project, !!data?.can.hold && !route.id, version);
   useEffect(() => {
     window.addEventListener("cls-files-synced", refresh);
     return () => window.removeEventListener("cls-files-synced", refresh);
   }, []);
-  useEffect(() => scrollTo(0, 0), [route.id]);
+  useTop(route.id);
   return (
     <div className="sitePage hseTalks">
       <PageHeader
@@ -67,7 +68,7 @@ export default function Toolbox({ actor, go, route, scope }) {
               {t(told)}
             </p>
           )}
-          <div className="siteList hseTwo">
+          <div className="siteList hseTwo siteScroll">
             <section className="siteCard" data-suggestions={hint?.rows.length}>
               <DeskSection title={t("Topic for today")} icon={Lightbulb} count={hint?.rows.length}>
                 {hint && !hint.rows.length && (
@@ -176,7 +177,7 @@ export default function Toolbox({ actor, go, route, scope }) {
       )}
       {doing && doing !== "plan" && (
         <TalkForm
-          {...{ actor, project, t }}
+          {...{ actor, project, people, t }}
           from={doing.topic}
           close={() => act(null)}
           done={({ queued, result }) => {
@@ -252,15 +253,18 @@ function Talk({ d, t }) {
   );
 }
 // The form on the phone: the topic, the crew, the cards of who is there, photos.
-function TalkForm({ actor, project, from, close, done, t }) {
+function TalkForm({ actor, project, people, from, close, done, t }) {
   const { busy, save, error } = useEntry(actor, t),
     [codes, name] = useState([]),
     [photos, change] = useState([]),
     [topic, write] = useState(from?.topic ?? ""),
-    [count, set] = useState("");
+    [count, set] = useState(""),
+    [unknown, miss] = useState("");
   const add = (text) => {
-    const code = cardCode(text);
-    name((all) => (all.includes(code) ? all : [...all, code]));
+    const code = cardCode(text),
+      here = !people || people.some((x) => x.worker.code === code);
+    miss(here ? "" : code);
+    if (here) name((all) => (all.includes(code) ? all : [...all, code]));
   };
   function submit(e) {
     e.preventDefault();
@@ -291,7 +295,12 @@ function TalkForm({ actor, project, from, close, done, t }) {
   }
   return (
     <Overlay title={t("Toolbox talk")} close={close} t={t}>
-      <CardField receive={add} press="Add" t={t} />
+      <CardField receive={add} press="Add" people={people} t={t} />
+      {unknown && (
+        <p role="alert">
+          {t("This card is not known at this site")}: {unknown}
+        </p>
+      )}
       <p className="hseChips" data-present={codes.length} aria-live="polite">
         <b>
           {t("Present")} {codes.length}

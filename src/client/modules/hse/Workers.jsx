@@ -15,7 +15,7 @@ import { PageHeader, Toolbar, usePhone } from "../../platform/workdesk/PageHeade
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { EntryForm, FilePick, Paper, uploadAll } from "../qa/testParts";
 import { Facts, shortDay } from "../site/deskParts";
-import { CertificateChips, hour, medicalWords, Pages, Wait } from "./workerParts";
+import { CertificateChips, hour, medicalWords, Pages, useTop, Wait } from "./workerParts";
 import { hseText } from "./words";
 export default function Workers({ actor, go, route, scope, hasPath }) {
   const t = hseText(actor.language),
@@ -43,7 +43,7 @@ export default function Workers({ actor, go, route, scope, hasPath }) {
         {t("Add worker")}
       </button>
     );
-  useEffect(() => scrollTo(0, 0), [route.id]);
+  useTop(route.id);
   return (
     <div className="sitePage hseWorkers">
       <PageHeader
@@ -101,9 +101,11 @@ function List({ project, go, phone, version, know, hasPath, asked, t }) {
   useEffect(() => {
     if (data) know(data.projects);
   }, [data]);
-  const both = data?.projects.length > 1;
+  const both = data?.projects.length > 1,
+    // Six columns stand at a desk only; a tablet reads the same rows as a phone.
+    rowsOnly = usePhone(1023);
   return (
-    <>
+    <div className="siteScroll hseStack">
       <Toolbar
         t={t}
         filterSheet
@@ -173,7 +175,7 @@ function List({ project, go, phone, version, know, hasPath, asked, t }) {
             <p className="siteNote" role="status">
               {t("No worker here")}
             </p>
-          ) : phone ? (
+          ) : rowsOnly ? (
             <ul className="siteRows">
               {data.rows.map((w) => (
                 <li key={w.id}>
@@ -210,7 +212,7 @@ function List({ project, go, phone, version, know, hasPath, asked, t }) {
           </button>
         </div>
       )}
-    </>
+    </div>
   );
 }
 const Today = ({ w, t }) => (

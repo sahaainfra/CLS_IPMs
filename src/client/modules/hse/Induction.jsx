@@ -1,7 +1,7 @@
 // The safety induction of a site: when it is held and who comes, what is told in
 // three languages with an own video, and the questions with the signature of each
 // worker. A pass opens the gate.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BookOpen, CalendarClock, GraduationCap, Plus, Users } from "lucide-react";
 import { bookingStates, inductionBlocks, inductionPath } from "../../../shared/hseWorkers";
 import { fullDate } from "../../../shared/longDate";
@@ -14,7 +14,7 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { EntryForm, useSend } from "../qa/testParts";
 import { ContentForm, ResultForm } from "./InductionForms";
-import { CardField, hour, momentWords, Pages, useSite, Wait } from "./workerParts";
+import { CardField, hour, momentWords, Pages, useSite, useTop, Wait } from "./workerParts";
 import { hseText } from "./words";
 const api = "hse/induction";
 export default function Induction({ actor, go, route, scope }) {
@@ -39,7 +39,7 @@ export default function Induction({ actor, go, route, scope }) {
         {t("Plan an induction")}
       </button>
     );
-  useEffect(() => scrollTo(0, 0), [route.id]);
+  useTop(route.id);
   return (
     <div className="sitePage hseInduction">
       <PageHeader
@@ -61,7 +61,7 @@ export default function Induction({ actor, go, route, scope }) {
         <Wait error={error ?? site.error} t={t} />
       ) : (
         <>
-          <div className="siteList hseTwo">
+          <div className="siteList hseTwo siteScroll">
             <section className="siteCard" data-sessions={data.total}>
               <DeskSection title={t("Times")} icon={CalendarClock} count={data.total}>
                 {!data.sessions.length && <p className="siteNote">{t("No induction is planned")}</p>}
