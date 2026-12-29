@@ -85,6 +85,19 @@ everySize(
     await expect(root).toContainText("Sri Balaji Tiles");
     await expect(root.locator(".workRow").first()).toBeVisible();
     await review("list");
+    if (w > 700)
+      for (const [name, ext] of [
+        ["Excel", "xlsx"],
+        ["PDF", "pdf"],
+      ]) {
+        const pending = page.waitForEvent("download", { timeout: 60000 });
+        await press(name).click();
+        const file = await pending;
+        expect(file.suggestedFilename()).toMatch(
+          new RegExp("^partner-statutory-.*\\." + ext + "$"),
+        );
+        expect(await file.failure()).toBeNull();
+      }
     await root.getByRole("button", { name: /^Expiring/ }).click();
     await expect(root.locator(".workRow")).toHaveCount(1);
     await expect(root.locator(".workRow")).toContainText("Expiring");

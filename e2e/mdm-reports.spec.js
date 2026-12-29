@@ -88,7 +88,7 @@ everySize("Item Master reports", async (page, w) => {
   await page.goto("/#/admin/items/reports?project=LVR-A");
   await expect(
     book.getByText("You don't have access", { exact: true }),
-  ).toHaveCount(2);
+  ).toHaveCount(4);
   await noOverflow(page);
   await bigEnough(page);
 });

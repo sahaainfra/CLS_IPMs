@@ -658,6 +658,23 @@ test("rights and projects", async () => {
   });
 });
 
+test("the two lists on paper, for the person who opens the partners", async () => {
+  const maker = await as("sunil.t"),
+    query = "?projectId=LVR-A&page=1&size=500",
+    list = await maker("mdm/reports/partner-statutory" + query),
+    made = await maker("mdm/reports/partner-changes" + query);
+  assert.equal(list.rows.length, list.total);
+  const tiles = list.rows.find((r) => r.code === "TILES");
+  assert.equal(tiles.msme, "Small");
+  assert.match(tiles.last4, /^\d{4}$/);
+  assert.ok(!JSON.stringify(list).includes("DEMCT0012A"));
+  assert.ok(made.rows.some((r) => r.reference === "PCR-0001"));
+  for (const report of [list, made])
+    assert.ok(!JSON.stringify(report).includes("000003100712"));
+  const manager = await as("ramesh.p");
+  await manager("mdm/reports/partner-statutory" + query, "GET", undefined, 403);
+});
+
 test("the demo change of the bank waits, holds the payments, and reaches the subcontractor", async () => {
   const finance = await as("lakshmi.v"),
     head = await as("suresh.b"),
