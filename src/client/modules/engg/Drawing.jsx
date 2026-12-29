@@ -152,8 +152,8 @@ function Record({ actor, route, go, scope, hasPath }) {
         t={t}
         glyph={<Ruler />}
         back={back}
-        primary={phone ? compare || null : step}
-        secondary={phone ? null : compare || null}
+        primary={phone ? null : step}
+        secondary={compare || null}
         more={<>{more}</>}
       />
       <DeskTabs label={d.number}>

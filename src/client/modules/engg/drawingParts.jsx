@@ -13,9 +13,14 @@ import { enggText } from "./words";
 export const useWords = (actor) => {
   const plain = enggText(actor.language);
   return {
-    // A word of the server, or one with a value or a second meaning in it.
+    // A word of the server, or one with a value or a second meaning in it. On a
+    // badge and a chip "Superseded" has its short word.
     t: (key, values) =>
-      values || key.includes("|") ? say(actor.language, key, values) : plain(key),
+      key === "Superseded"
+        ? say(actor.language, key, {}, { short: true })
+        : values || key.includes("|")
+          ? say(actor.language, key, values)
+          : plain(key),
     dates: (at) => (at ? day(at, actor.language) : "—"),
   };
 };
@@ -168,8 +173,8 @@ export function Compare({ d, close, t, dates }) {
     );
   /** @type {[string, (r: any) => any, string?][]} */
   const rows = [
-    ["Status", (r) => r.statusCode + " · " + t(r.status), "statusCode"],
-    ["State", (r) => t(r.word), "word"],
+    ["Issue status", (r) => r.statusCode + " · " + t(r.status), "statusCode"],
+    ["Status", (r) => t(r.word), "word"],
     ["Received on", (r) => dates(r.receivedOn), "receivedOn"],
     ["Issued on", (r) => dates(r.issuedAt), "issuedAt"],
     [

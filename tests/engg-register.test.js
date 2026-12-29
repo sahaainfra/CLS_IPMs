@@ -370,6 +370,14 @@ test("the Excel of the register has the rows of the page and stays in the downlo
     reportKey: "engg-drawing-register", projectId: "NH44-B", period: "18 Dec 2026", filters: { digest: "x" }, fileName: "engg-drawing-register-2026-12-18-NH44-B.pdf", rowCount: 1,
   });
 });
+test("with its flag off a page is not there", async () => {
+  const set = (enabled) =>
+    db.prepare("UPDATE core_feature_flags SET enabled=? WHERE flag='ff.engg.p1102' AND scope='environment' AND target='test'").run(enabled);
+  set(0);
+  await refused("raju.b", "engg/site-drawings", 404);
+  set(1);
+  assert.equal((await site("mahender.g")).rows[0].number, "NH44-STR-GR-11");
+});
 test("without a sign-in nothing opens", async () => {
   for (const path of ["engg/drawings", "engg/site-drawings", "engg/revisions/" + rev("LVR-STR-TB-112", "C").id + "/file"])
     assert.equal((await fetch(`http://127.0.0.1:${server.address().port}/api/v1/${path}`)).status, 401);

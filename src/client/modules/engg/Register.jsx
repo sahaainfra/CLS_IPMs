@@ -202,7 +202,7 @@ export default function Register({ actor, go, scope, hasPath, route }) {
                     <span>{t("Drawing")}</span>
                     <span>{t("Current revision")}</span>
                     <span>{t("Copies")}</span>
-                    <span>{t("State")}</span>
+                    <span>{t("Status")}</span>
                   </div>
                   <ul>
                     {data.rows.map((d) => (

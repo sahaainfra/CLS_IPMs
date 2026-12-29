@@ -72,5 +72,6 @@
   "Add an element": {"en": "Add an element", "te": "ఎలిమెంట్ చేర్చండి", "hi": "एलिमेंट जोड़ें", "state": "new"},
   "An element is there twice": {"en": "An element is there twice", "te": "ఒక ఎలిమెంట్ రెండుసార్లు ఉంది", "hi": "एक एलिमेंट दो बार है", "state": "new"},
   "This old file cannot be opened. Ask the Document Controller": {"en": "This old file cannot be opened. Ask the Document Controller", "te": "ఈ పాత ఫైల్ తెరవలేం. డాక్యుమెంట్ కంట్రోలర్‌ని అడగండి", "hi": "यह पुरानी फ़ाइल नहीं खुलती. डॉक्यूमेंट कंट्रोलर से पूछें", "state": "new"},
-  "Use a file with 1 to {n} rows": {"en": "Use a file with 1 to {n} rows", "te": "1 నుంచి {n} వరుసల ఫైల్ వాడండి", "hi": "1 से {n} पंक्तियों वाली फ़ाइल चुनें", "state": "new"}
+  "Use a file with 1 to {n} rows": {"en": "Use a file with 1 to {n} rows", "te": "1 నుంచి {n} వరుసల ఫైల్ వాడండి", "hi": "1 से {n} पंक्तियों वाली फ़ाइल चुनें", "state": "new"},
+  "Issue status": {"en": "Issue status", "te": "దేనికి ఇచ్చారు", "hi": "किस लिए जारी", "state": "new"}
 }
