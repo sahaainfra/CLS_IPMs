@@ -10,7 +10,7 @@ everySize("Item Master reports", async (page, w) => {
   await page.goto("/#/admin/items/reports?project=LVR-A");
   const book = page.locator(".mdmReports");
   const rows = book.locator(".registerRow");
-  await expect(rows).toHaveCount(10);
+  await expect(rows).toHaveCount(12);
   await expect(book.locator(".reportTiles strong").first()).toHaveText("3,980");
   for (const comfortable of [true, false]) {
     await page
