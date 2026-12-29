@@ -1,0 +1,291 @@
+/* The tests of materials and cubes. Cards, rows and forms come from Site work;
+   sizes from src/client/platform/layout.css. */
+.qaCounts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--surface);
+}
+.frame.frame .content .qaCounts > button {
+  --target-margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  height: auto;
+  min-height: 52px;
+  margin: 0;
+  padding: 5px 12px;
+  border: 0;
+  border-inline-start: 1px solid var(--edge);
+  border-radius: 0;
+  color: var(--ink);
+  background: none;
+  text-align: start;
+}
+.frame.frame .content .qaCounts > button:first-child {
+  border-inline-start: 0;
+}
+.frame.frame .content .qaCounts > button[aria-pressed="true"] {
+  background: var(--brand-desk-section);
+}
+.qaCounts small {
+  font-size: var(--detail-size);
+}
+.qaCounts b {
+  font-size: 18px;
+  line-height: 1.2;
+}
+.qaCounts [data-tone="bad"] b {
+  color: var(--error);
+}
+/* The stages: six short bars, and the same words in the test itself. The frame
+   draws every i as a red counter; these are plain bars. */
+.qaBar {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  max-width: 220px;
+  padding-top: 3px;
+}
+.frame.frame .qaBar > i {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  height: 4px;
+  padding: 0;
+  border-radius: 2px;
+  background: var(--edge);
+}
+.frame.frame .qaBar > i[data-done] {
+  background: var(--brand-desk-action);
+}
+.frame.frame .qaBar[data-tone="good"] > i[data-done] {
+  background: var(--good);
+}
+.frame.frame .qaBar[data-tone="bad"] > i[data-done] {
+  background: var(--error);
+}
+.qaStages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 6px;
+  margin: 0;
+  padding: 8px 6px 6px;
+  list-style: none;
+}
+.qaStages > li {
+  padding-top: 4px;
+  border-top: 3px solid var(--edge);
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.qaStages > li[data-done] {
+  border-top-color: var(--brand-desk-action);
+  color: var(--ink);
+}
+.qaStages > li[aria-current] {
+  font-weight: 700;
+}
+/* The bars of the 28-day results. */
+.qaBars {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 6px;
+  list-style: none;
+}
+.qaBars > li {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) max-content;
+  align-items: center;
+  gap: 10px;
+}
+.qaBars .num {
+  min-width: 44px;
+  text-align: end;
+}
+.frame.frame .content .qaBars button {
+  --target-margin: 0;
+  justify-content: flex-start;
+  height: auto;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  color: var(--brand-desk-action);
+  background: none;
+  font-weight: 650;
+  text-align: start;
+}
+.qaTrack {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--brand-desk-record);
+}
+.frame.frame .qaTrack > i {
+  position: static;
+  display: block;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border-radius: 5px;
+  background: var(--muted);
+}
+.frame.frame .qaTrack > i[data-tone="good"] {
+  background: var(--good);
+}
+.frame.frame .qaTrack > i[data-tone="bad"] {
+  background: var(--error);
+}
+.frame .content .qaHeading {
+  margin: 10px 6px 0;
+  color: var(--brand-desk-heading);
+  font-size: var(--body-size);
+  font-weight: 700;
+}
+/* ---------- papers and photos ---------- */
+.qaPaper {
+  padding: 6px;
+}
+.qaPaper a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--brand-desk-action);
+}
+.qaPaper img {
+  width: 96px;
+  height: 72px;
+  flex: none;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  object-fit: cover;
+}
+.frame .qaPaper p {
+  margin: 0;
+}
+.qaPhoto {
+  display: block;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.qaScroll {
+  padding: 4px 6px;
+  overflow-x: auto;
+}
+.qaTests .qaCubes :is(th, td) {
+  white-space: nowrap;
+}
+.qaCubes .num {
+  text-align: end;
+}
+/* ---------- the forms ---------- */
+.qaFiles {
+  display: grid;
+  gap: 5px;
+}
+.qaFiles > b {
+  font-weight: 400;
+}
+.qaThree {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+.qaCube,
+.qaLimit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.siteForm label.qaCheck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.siteForm .qaCheck input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.qaLine {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.qaLine summary {
+  min-height: 44px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+.qaLine summary small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.qaLineBody {
+  display: grid;
+  gap: 10px;
+  padding: 2px 10px 10px;
+}
+.qaItems {
+  margin: 0;
+  padding: 0 10px;
+  list-style: none;
+}
+.qaChoose {
+  display: grid;
+  gap: 5px;
+  padding: 0 6px 6px;
+}
+@media (min-width: 700px) {
+  .qaStages {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .qaCube {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .qaTests .siteTable td.siteButtons {
+    display: table-cell;
+    padding: 4px 8px;
+  }
+}
+@media (max-width: 699px) {
+  .qaCounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .frame.frame .content .qaCounts > button {
+    min-height: 46px;
+    padding: 4px 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .frame.frame .content .qaCounts > button:nth-child(odd) {
+    border-inline-start: 0;
+  }
+  .frame.frame .content .qaCounts > button:nth-child(n + 3) {
+    border-top: 1px solid var(--edge);
+  }
+  .qaBars > li {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .qaBars .qaTrack {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}

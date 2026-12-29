@@ -106,6 +106,8 @@ everySize(
     const groups = await menu(page),
       titles = groups.map((g) => g.title);
     expect(groups.find((g) => g.title === "Quality").pages).toMatchObject([
+      // ERP-108
+      { path: "/qa/test-tracker", name: "Tests and cubes" },
       { path: "/qa/settings", name: "Quality options" },
     ]);
     expect(titles.indexOf("More quality pages")).toBe(

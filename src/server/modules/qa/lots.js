@@ -95,7 +95,7 @@ function asked(g, plan, line, lot) {
   if (byQuantity)
     return { n: byQuantity, counted: (last.counted_milli ?? 0) + byQuantity * every };
   return {
-    n: Number(!!line.everyDays && offset(last.due_on, line.everyDays) <= lot.received_on),
+    n: Number(!!line.everyDays && offset(last.due_on, line.everyDays) <= g.day),
     counted: last.counted_milli ?? 0,
   };
 }
@@ -135,7 +135,8 @@ export function lotOnReceipt({ deps, actor, projectId }, grn, line) {
         item_id: line.item_id,
         title: l.title + (many > 1 ? ` · ${i}/${many}` : ""),
         counted_milli: counted,
-        due_on: offset(grn.received_on, l.dueDays),
+        // From the day of the posting: a receipt may wait for its check first.
+        due_on: offset(g.day, l.dueDays),
       });
   }
 }
@@ -286,12 +287,17 @@ export function lotPage(g, lot, testRow) {
 // ---------- writing ----------
 export const mine = (deps, r, right) =>
   qaRecord(deps, r.actor, lots, r.params?.id, right, testFlag);
-const answer = (deps, actor, id, testRow) => {
-  const { row, ...g } = qaRecord(deps, actor, lots, id, testView, testFlag);
-  return lotPage(g, row, testRow);
-};
-export function lotRoutes(testRow) {
-  const page = (deps, r) => answer(deps, r.actor, r.params?.id, testRow);
+// testRow draws a test, choices are the machines and laboratories of the forms; both
+// come from the tracker, which itself reads the lots.
+export function lotRoutes(testRow, choices = (_g) => ({})) {
+  const page = (deps, r) => {
+    const { row, ...g } = mine(deps, r, testView);
+    return {
+      ...lotPage(g, row, testRow),
+      today: g.day,
+      ...(may(g, testEnter) && choices(g)),
+    };
+  };
   function certificate(deps, r) {
     const { row, ...g } = mine(deps, r, testEnter),
       b = r.body ?? {};

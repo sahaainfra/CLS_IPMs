@@ -235,12 +235,17 @@ export function testAlerts(g, roles) {
 const person = (g, id) => (id ? nameOf(g.s, id) : null);
 const canAct = (g, type, id) =>
   workflow(g.deps).protocol(g.actor, { docType: type, docId: id })?.canAct ?? [];
+const stateOfLot = (g, id) => {
+  const lot = g.s.find("qa_material_lots", id);
+  return lotWord(lot, lineOf(g, lot).quality_state);
+};
+// lotState is given when the whole lot is shown.
 export function testRow(g, t, lotState = null) {
   const kind = t.sample_id ? "cube" : "material",
     stage = stageOf(t),
     missed = isMissed(t, g.day),
     enters = may(g, testEnter),
-    lot = t.lot_id ? (lotState ?? lotWord(g.s.find("qa_material_lots", t.lot_id), lineOf(g, { grn_line_id: g.s.find("qa_material_lots", t.lot_id).grn_line_id }).quality_state)) : null,
+    lot = t.lot_id ? (lotState ?? stateOfLot(g, t.lot_id)) : null,
     optional = t.lot_id ? isOptional(t, lot) : false,
     free = enters && t.paper === "NONE" && !missed && lot !== "REJECTED",
     late = missed || (stage === "SENT" && g.day > (t.last_on ?? t.due_on)),
@@ -531,5 +536,5 @@ export const routes = [
   ["get", "/qa/concrete-acceptance", testView, getCubes],
   ["get", "/qa/lab-equipment", testView, getLaboratory],
   ["get", "/qa/tests/:kind/:id", testView, getTest],
-  ...lotRoutes(testRow),
+  ...lotRoutes(testRow, choices),
 ];

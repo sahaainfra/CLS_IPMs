@@ -35,6 +35,7 @@ import enggPicker from "./text/enggPicker.json" with { type: "json" };
 import site from "./text/site.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
 import qa from "./text/qa.json" with { type: "json" };
+import qaTests from "./text/qaTests.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import bimMenu from "./text/bimMenu.json" with { type: "json" };
 import workflow from "./text/workflow.json" with { type: "json" };
@@ -97,6 +98,7 @@ export const texts = new Map(
     ...finAccounts,
     ...bimMenu,
     ...qa,
+    ...qaTests,
   })),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));
