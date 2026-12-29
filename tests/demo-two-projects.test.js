@@ -127,8 +127,8 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["rmc_tickets", 7, 14],
     ["core_number_issues", 416], // Includes two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 116],
-    ["fin_cost_heads", 31],
-    ["fin_cost_codes", 19],
+    ["fin_cost_heads", 32],
+    ["fin_cost_codes", 20],
     ["fin_category_mappings", 11, 20], // Four item categories are linked later. Own-plant concrete is copied from the template and then changed by FMC-5
     ["fin_changes", 6, 13],
     ["mdm_items", 6420, 6433],

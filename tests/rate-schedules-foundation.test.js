@@ -24,7 +24,7 @@ import { coverage } from "../src/server/modules/bd/coverage.js";
 import { postings } from "../src/server/modules/bd/events.js";
 import { withBd } from "../src/server/modules/bd/index.js";
 import { createCompany } from "../src/server/modules/core/demo.js";
-import { bdOption } from "../src/server/modules/bd/options.js";
+import { bdOption, rateSetup } from "../src/server/modules/bd/options.js";
 import {
   editions,
   saveBook,
@@ -32,6 +32,7 @@ import {
   submitBook,
 } from "../src/server/modules/mdm/books.js";
 import { withMdm } from "../src/server/modules/mdm/index.js";
+import { authorities } from "../src/server/modules/mdm/masters.js";
 import {
   releasedProfile,
   saveProfile,
@@ -559,6 +560,19 @@ test("a change is refused at the last step when the setting moved meanwhile", ()
       "late",
     );
     fails(409, () => decide("ravi.s", "BD_OPTION", id));
+  }));
+
+test("another company sees the start list only, and a switched off page is not there", () =>
+  aside(() => {
+    const other = store(deps, { companyId: "OTHER", userId: "x" });
+    assert.equal(authorities(other).length, 8);
+    assert.ok(!authorities(other).some((x) => x.kind === "CLIENT"));
+    assert.equal(bdOption(other, "bd.excel.live_formulas"), true);
+    assert.deepEqual(editions(other), []);
+    db.exec(
+      "UPDATE core_feature_flags SET enabled=0 WHERE flag='ff.bd.p0850' AND target='CLS'",
+    );
+    fails(404, () => rateSetup(deps, actor("anil.m")));
   }));
 
 test("0 gaps: every paper has its steps, and the definitions are the seed", () => {

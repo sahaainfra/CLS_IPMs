@@ -1,4 +1,5 @@
 DELETE FROM ui_navigation_entries WHERE id='/bd/settings/rate-schedules';
+UPDATE ui_navigation_entries SET group_name='Business Development' WHERE group_name='Tenders';
 DELETE FROM wf_definitions WHERE id IN ('SOR_EDITION:1','OWN_RATE:1','OH_PROFIT_PROFILE:1','TENDER_COSTING:1','TENDER_REQUIREMENTS:1','TDR_TENDER:1','TDR_BID_DECISION:1','TDR_SUBMISSION:1','TDR_EMD:1','TDR_AWARD:1','BD_CREDENTIAL:1','BD_LEAD:1','BD_OPPORTUNITY:1','BD_DIRECT_AWARD:1','BD_OPTION:1') AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id) AND NOT EXISTS (SELECT 1 FROM wf_activations a WHERE a.definition_id=wf_definitions.id);
 DELETE FROM core_feature_flags WHERE origin='20261230210000_bd_foundation';
 DELETE FROM iam_roles WHERE id IN ('ESTMGR','TDRMGR','TDREX','MD') AND NOT EXISTS (SELECT 1 FROM iam_assignments WHERE role_code=iam_roles.id);
