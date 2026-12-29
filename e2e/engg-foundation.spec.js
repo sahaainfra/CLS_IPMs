@@ -36,6 +36,7 @@ everySize("Drawings settings", async (page, w) => {
       await noCutText(page);
       await designD(page);
     }
+    if (full) await page.evaluate(() => scrollTo(0, 0));
     if (name)
       await page.screenshot({
         path: "audit-reports/fresh-ui/ERP-081/" + name + "-" + w + ".png",
