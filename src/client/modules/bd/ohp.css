@@ -15,6 +15,10 @@
 .frame.frame .content .ohpPage button.closingItem[aria-current="true"] {
   background-color: var(--brand-desk-record);
 }
+/* The bar above keeps its whole touch area. */
+.frame.frame .content .ohpPage h2 + div > button.closingItem:first-child {
+  margin-top: 4px;
+}
 .ohpPage .ohpNorm {
   color: var(--muted);
 }
@@ -30,6 +34,9 @@
   text-align: start;
   vertical-align: middle;
   border-bottom: 1px solid var(--edge);
+}
+/* Words stay whole in a narrow column. */
+.frame.frame .content .ohpTable :is(th, td, td *) {
   overflow-wrap: normal;
   word-break: normal;
 }
@@ -154,6 +161,14 @@
   height: 20px;
   min-height: 20px;
   margin: 0;
+}
+@media (min-width: 1080px) {
+  .ohpPage .ohpColumns {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  .ohpLines :is(th, td):first-child {
+    width: 28%;
+  }
 }
 @media (min-width: 560px) {
   .ohpFields {

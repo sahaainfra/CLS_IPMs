@@ -27,7 +27,7 @@ const shown = (milli, most) =>
   (milli / 1000).toLocaleString("en-IN", {
     minimumFractionDigits: Math.min(2, most),
     maximumFractionDigits: most,
-  }) + " %";
+  }) + "\u00a0%";
 // A typed percentage keeps its third place, a worked one has two.
 export const typed = (milli) => shown(milli, 3);
 export const worked = (milli) => shown(milli, 2);

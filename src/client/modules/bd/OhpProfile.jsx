@@ -349,7 +349,6 @@ function Lines({ d, t }) {
           <th scope="col" className="num">
             %
           </th>
-          <th scope="col">{t("Works on")}</th>
           <th scope="col">{t("Reason")}</th>
           <th scope="col">{t("The book uses")}</th>
         </tr>
@@ -359,9 +358,9 @@ function Lines({ d, t }) {
           <tr key={l.kind} data-line={l.kind}>
             <td>
               <b>{t(l.name)}</b>
+              <small>{t(bases[l.basis])}</small>
             </td>
             <td className="num">{inPercent(l, t)}</td>
-            <td>{t(bases[l.basis])}</td>
             <td>
               {l.note || "—"}
               {l.workings && <small>{t("Worked from its terms")}</small>}
