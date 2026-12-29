@@ -12,6 +12,7 @@ import { quantityType } from "../../../shared/siteDesk.js";
 import { itemFiles } from "./desk.js";
 import { quantityResolver } from "./quantities.js";
 import { siteRoutes } from "./routes.js";
+import "./coverage.js";
 import "./drawingUses.js";
 import "./deskNotices.js";
 import "./events.js";

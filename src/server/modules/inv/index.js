@@ -147,6 +147,7 @@ export const inv = {
     "test_marks",
     "requisitions",
     "requisition_lines",
+    "requisition_elements",
     "reservations",
     "issue_slips",
     "issues",

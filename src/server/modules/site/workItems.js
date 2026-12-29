@@ -42,7 +42,8 @@ const time = (v) => {
   );
   return v ?? null;
 };
-function record(g, item, step) {
+// Also for the steps of a requisition that this work asked for (requisitions.js).
+export function record(g, item, step) {
   g.s.save(history, {
     project_id: g.projectId,
     item_id: item.id,

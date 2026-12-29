@@ -392,7 +392,8 @@ export const issueFiles = (deps) => (actor, id) => {
   return {
     projectId,
     canView: can(actor, storesHome, { projectId }) || maySeeMaterial(deps,actor,projectId,{issueId:id}),
-    canAttach: can(actor, issueCreate, { projectId }),
+    // The receiver adds the photo of the material at the work front.
+    canAttach: can(actor, issueCreate, { projectId }) || (slip.issued_to === actor.userId && can(actor, storesHome, { projectId })),
   };
 };
 // ---------- making ----------
@@ -659,6 +660,27 @@ export function acknowledgeIssue(deps, actor, id, b, key) {
         key,
       ),
     );
+    const now = g.s.find("inv_issue_slips", slip.id);
+    if (!slip.acknowledged_at && now.acknowledged_at) {
+      // The photos that the receiver took. They come with the entry of the phone.
+      if (now.acknowledged_how === "APP")
+        attachPhotos(
+          g,
+          issueEntity,
+          slip.id,
+          issuePhotos,
+          b?.photoIds === undefined
+            ? undefined
+            : Array.isArray(b.photoIds) &&
+                b.photoIds.map((fileId) => ({ fileId, purpose: "RECEIVER" })),
+          key,
+        );
+      emit(deps, actor, "inv.issue.acknowledged", {
+        projectId: g.projectId,
+        docId: slip.id,
+        docNo: slip.reference,
+      });
+    }
     return { ...said, issue: oneIssue(deps, actor, slip.id) };
   });
 }

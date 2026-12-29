@@ -13,6 +13,7 @@ import enggMovement from "./text/enggMovement.json" with { type: "json" };
 import enggDesign from "./text/enggDesign.json" with { type: "json" };
 import site from "./text/site.json" with { type: "json" };
 import siteMeasure from "./text/siteMeasure.json" with { type: "json" };
+import siteRequests from "./text/siteRequests.json" with { type: "json" };
 import qa from "./text/qa.json" with { type: "json" };
 import qaTests from "./text/qaTests.json" with { type: "json" };
 import hse from "./text/hse.json" with { type: "json" };
@@ -36,6 +37,7 @@ const matches = [
     ...Object.keys(enggDesign),
     ...Object.keys(site),
     ...Object.keys(siteMeasure),
+    ...Object.keys(siteRequests),
     ...Object.keys(qa),
     ...Object.keys(qaTests),
     ...Object.keys(hse),

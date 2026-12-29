@@ -47,6 +47,7 @@ export const scope = {
   site_selections: project(),
   site_quantity_sheets: project(),
   site_quantity_lines: project(),
+  inv_requisition_elements: project(),
   qa_ncrs: project(),
   qa_itps: project(),
   qa_planned_points: project(),

@@ -2,8 +2,14 @@ import { sentences } from "../../../shared/words/sentences.js";
 import site from "../../../shared/words/text/site.json" with { type: "json" };
 import { procText } from "../proc/words.js";
 import siteMeasure from "../../../shared/words/text/siteMeasure.json" with { type: "json" };
-const sentence = sentences({ ...site, ...siteMeasure });
+import siteRequests from "../../../shared/words/text/siteRequests.json" with { type: "json" };
+const sentence = sentences({ ...site, ...siteMeasure, ...siteRequests });
+// The first step of a requisition is another word than the invoice that is raised.
+const meanings = { Raised: "Raised|request" };
 export const siteText = (lang) => {
   const common = procText(lang);
-  return (key) => (lang === "en" ? key : (sentence(lang, key) ?? common(key)));
+  return (key) =>
+    lang === "en"
+      ? key
+      : (sentence(lang, meanings[key] ?? key) ?? common(key));
 };

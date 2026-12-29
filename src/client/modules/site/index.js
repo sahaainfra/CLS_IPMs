@@ -8,6 +8,7 @@ import {
   labourView,
   measureFlag,
   measureView,
+  requisitionFlag,
   settingsEdit,
   settingsPath,
   siteFlag,
@@ -18,6 +19,7 @@ import {
   quantitiesPath,
   quantityView,
 } from "../../../shared/siteDesk.js";
+import { requestsPath } from "../../../shared/siteRequisitions.js";
 import { labourPath } from "../../../shared/siteLabour.js";
 import { measurePath } from "../../../shared/siteMeasure.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
@@ -58,6 +60,16 @@ export const siteModulePages = [
     Page: lazy(() => import("./Quantities")),
   },
   // ERP-093
+  {
+    path: requestsPath,
+    label: "Requisitions from site",
+    permission: deskView,
+    flag: requisitionFlag,
+    icon: "work",
+    Page: lazy(() =>
+      import("./WorkDesk").then((m) => ({ default: m.RequestsDesk })),
+    ),
+  },
   // ERP-094
   {
     path: labourPath,

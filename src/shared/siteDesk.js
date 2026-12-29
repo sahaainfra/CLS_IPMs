@@ -1,5 +1,6 @@
 // The work desk, the daily planning and the approved quantities of the elements
 // of a drawing: the names, words and sums that the server and the pages share.
+import { requestActions } from "./siteRequisitions.js";
 export const deskPath = "/site/desk",
   planningPath = "/site/planning",
   quantitiesPath = "/site/quantities";
@@ -41,6 +42,7 @@ export const actionWords = {
   delegate: "Delegate",
   comment: "Comment",
   delegation_ended: "Delegation ended",
+  ...requestActions,
 };
 // What can stop a piece of work. A query and a hindrance are records.
 export const blockerKinds = {
