@@ -470,7 +470,7 @@ test("the day of 17 Dec: labour against committed, own cost only, posted once", 
     bridge = paper("DLR-0035", "venkat.s");
   assert.deepEqual([lake.state, lake.ours, lake.gangs, lake.committed, lake.short, lake.amount_paise], ["APPROVED", 14, 58, 80, { missing: 22, bp: 2750 }, 1130000]);
   assert.deepEqual([bridge.state, bridge.ours, bridge.gangs, bridge.committed, bridge.short, bridge.amount_paise], ["APPROVED", 9, 22, 24, { missing: 2, bp: 833 }, 705000]);
-  const posted = all("SELECT doc_no,cost_code,sum(amount_paise) FROM core_posting_queue WHERE event_name='site.post.labour_cost' GROUP BY 1,2 ORDER BY 1,2");
+  const posted = all("SELECT doc_no,cost_code,sum(amount_paise) FROM core_posting_queue WHERE event_name='site.post.labour_cost' AND doc_no IN ('DLR-0034','DLR-0035') GROUP BY 1,2 ORDER BY 1,2");
   assert.deepEqual(posted, [
     ["DLR-0034", "LAB-SKL", 870000],
     ["DLR-0034", "LAB-UNS", 260000],
@@ -479,7 +479,7 @@ test("the day of 17 Dec: labour against committed, own cost only, posted once", 
   ]);
   // The budget ledger has the same money, and nothing of a subcontractor's gang.
   assert.deepEqual(
-    all("SELECT doc_no,kind,sum(amount_paise) FROM bud_cost_entries WHERE doc_no LIKE 'DLR-%' GROUP BY 1,2 ORDER BY 1"),
+    all("SELECT doc_no,kind,sum(amount_paise) FROM bud_cost_entries WHERE doc_no IN ('DLR-0034','DLR-0035') GROUP BY 1,2 ORDER BY 1"),
     [["DLR-0034", "ACTUAL", 1130000], ["DLR-0035", "ACTUAL", 705000]],
   );
   assert.equal(one("SELECT count(*) n FROM site_daily_labour_lines WHERE category='SUBCONTRACTOR' AND (amount_paise>0 OR rate_paise IS NOT NULL)").n, 0);
@@ -680,10 +680,11 @@ test("what a person owes today, and the menu and My work before and after the pa
   assert.deepEqual(due("kiran.j", "LVR-A", "2026-12-17"), []);
   assert.deepEqual(due("ramya.d", "LVR-A", "2026-12-19"), []);
   const day = await (await as("kiran.j"))("ui/my-day?projectId=LVR-A");
-  assert.equal(day.sections.some((x) => x.code === "site"), false);
+  // The labour has its page since ERP-094, the measurement not yet.
+  assert.deepEqual(day.sections.filter((x) => x.code === "site").flatMap((x) => x.rows.map((r) => r.link)), []);
   const nav = await (await as("mahesh.r"))("ui/navigation"),
     group = nav.groups.find((g) => g.title === "Site work");
-  assert.deepEqual(group.pages.map((p) => p.path), ["/site/desk", "/site/planning", "/site/settings", "/site/quantities"]);
+  assert.deepEqual(group.pages.map((p) => p.path), ["/site/desk", "/site/planning", "/site/labour", "/site/settings", "/site/quantities"]);
   assert.deepEqual(["/site/settings", "/site/desk", "/site/requisitions", "/work"].map(sitePageBuilt), [true, true, false, true]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Site work' ORDER BY position").flat(),

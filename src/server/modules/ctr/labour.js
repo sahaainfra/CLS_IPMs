@@ -393,13 +393,19 @@ export function recordDay(d, r) {
     422,
     "Enter the workers of each trade once",
   );
-  const [before] = labourOf(g, firm, b.day, b.day).rows,
+  return writeDay(d, r.actor, g, firm, b.day, rows);
+}
+// Writes the people of a day, however they were counted: by the Site Engineer
+// here, or on the approved daily labour of Site work.
+export function writeDay(d, actor, g, firm, day, rows) {
+  const { s } = g,
+    [before] = labourOf(g, firm, day, day).rows,
     old = s.all(
       "SELECT * FROM ctr_labour_days WHERE company_id=? AND project_id=? AND subcontractor_id=? AND day=?",
       s.c,
       g.projectId,
       firm.id,
-      b.day,
+      day,
     );
   for (const x of rows)
     s.save(
@@ -410,7 +416,7 @@ export function recordDay(d, r) {
         ...(!old.some((o) => o.trade === x.trade) && {
           project_id: g.projectId,
           subcontractor_id: firm.id,
-          day: b.day,
+          day,
           trade: x.trade,
         }),
       },
@@ -419,7 +425,7 @@ export function recordDay(d, r) {
   for (const o of old)
     if (!o.deleted_at && !rows.some((x) => x.trade === o.trade))
       s.save(diary, { deleted_at: instant(d) }, o);
-  const { rows: now, allowed } = labourOf(g, firm, b.day, b.day),
+  const { rows: now, allowed } = labourOf(g, firm, day, day),
     [row] = now,
     order = ordersOf(g, firm.id)[0]?.reference ?? firm.reference;
   tell(
@@ -442,7 +448,7 @@ export function recordDay(d, r) {
   );
   const newlyShort = row.short && !before.short;
   if (newlyShort)
-    emit(d, r.actor, "ctr.labour.shortfall", {
+    emit(d, actor, "ctr.labour.shortfall", {
       projectId: g.projectId,
       docNo: order,
       day: row.day,

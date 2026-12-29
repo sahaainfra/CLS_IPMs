@@ -73,7 +73,7 @@ function minimumOf(g, w, p) {
   const rates = g.s.all(
     `SELECT r.trade,r.skill,r.minimum_paise FROM hr_wages r
      JOIN wf_instances w ON w.company_id=r.company_id AND w.doc_type='HR_WAGE' AND w.doc_id=r.id AND w.status='APPROVED' AND w.deleted_at IS NULL
-     WHERE r.company_id=? AND r.project_id=? AND r.effective_on<=? AND r.deleted_at IS NULL ORDER BY r.effective_on DESC`,
+     WHERE r.company_id=? AND r.project_id=? AND r.effective_on<=? AND r.contractor IS NULL AND r.deleted_at IS NULL ORDER BY r.effective_on DESC`,
     g.s.c,
     g.projectId,
     lastDay(p),

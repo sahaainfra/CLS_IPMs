@@ -1,0 +1,21 @@
+DELETE FROM wf_definitions WHERE id='SITE_DAILY_LABOUR:2' AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
+UPDATE wf_definitions SET active=0 WHERE id='SITE_DAILY_LABOUR:2';
+UPDATE wf_definitions SET active=1 WHERE id='SITE_DAILY_LABOUR:1' AND NOT EXISTS (SELECT 1 FROM wf_definitions d WHERE d.chain=wf_definitions.chain AND d.active=1);
+DROP INDEX IF EXISTS site_daily_labour_day_idx;
+DROP INDEX IF EXISTS site_daily_labour_day_key;
+DROP INDEX IF EXISTS site_daily_labour_replaces_key;
+DROP INDEX IF EXISTS site_daily_labour_replaces_id_idx;
+-- One paper of a day stays: the last one of a chain of corrections.
+UPDATE site_daily_labour SET deleted_at=coalesce(reversed_at,updated_at) WHERE deleted_at IS NULL AND EXISTS (SELECT 1 FROM site_daily_labour n WHERE n.replaces_id=site_daily_labour.id AND n.state='APPROVED' AND n.deleted_at IS NULL);
+UPDATE site_daily_labour SET deleted_at=updated_at WHERE deleted_at IS NULL AND replaces_id IS NOT NULL AND state<>'APPROVED';
+CREATE UNIQUE INDEX IF NOT EXISTS site_daily_labour_day_key ON site_daily_labour(company_id,project_id,coalesce(site_id,''),day) WHERE deleted_at IS NULL;
+ALTER TABLE site_daily_labour DROP COLUMN committed_people;
+ALTER TABLE site_daily_labour DROP COLUMN short_people;
+ALTER TABLE site_daily_labour DROP COLUMN reversed_at;
+ALTER TABLE site_daily_labour DROP COLUMN correct_reason;
+ALTER TABLE site_daily_labour DROP COLUMN replaces_id;
+ALTER TABLE site_daily_labour_lines DROP COLUMN ot_paise;
+ALTER TABLE site_daily_labour_lines DROP COLUMN ot_rate_paise;
+ALTER TABLE site_daily_labour_lines DROP COLUMN contractor;
+ALTER TABLE hr_wages DROP COLUMN ot_hour_paise;
+ALTER TABLE hr_wages DROP COLUMN contractor;

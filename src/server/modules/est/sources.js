@@ -132,7 +132,7 @@ export function sources(g, q) {
     );
     const wages = ok("hr.worker.view")
       ? s.all(
-          "SELECT r.* FROM hr_wages r JOIN wf_instances w ON w.company_id=r.company_id AND w.doc_type='HR_WAGE' AND w.doc_id=r.id AND w.status='APPROVED' AND w.deleted_at IS NULL WHERE r.company_id=? AND r.project_id=? AND r.effective_on<=? AND r.deleted_at IS NULL ORDER BY r.effective_on DESC",
+          "SELECT r.* FROM hr_wages r JOIN wf_instances w ON w.company_id=r.company_id AND w.doc_type='HR_WAGE' AND w.doc_id=r.id AND w.status='APPROVED' AND w.deleted_at IS NULL WHERE r.company_id=? AND r.project_id=? AND r.effective_on<=? AND r.contractor IS NULL AND r.deleted_at IS NULL ORDER BY r.effective_on DESC",
           s.c,
           p,
           day,

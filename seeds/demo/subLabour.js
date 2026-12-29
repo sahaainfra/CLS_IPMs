@@ -13,12 +13,13 @@ import { certificate } from "./plant.js";
 const days = [4, 5, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17],
   at = (day, time = "12:30") =>
     Date.parse("2026-12-" + String(day).padStart(2, "0") + "T" + time + ":00Z");
-const sites = [
+export const sites = [
   {
     projectId: "LVR-A",
     partner: "BHC",
     surveyor: "pavan.r",
     engineer: "kiran.j",
+    days,
     trades: { "Bar benders": 30, "Concrete gang": 50 },
     diary: {
       "Bar benders": [28, 28, 28, 27, 27, 27, 27, 27, 26, 26, 25, 22],
@@ -35,6 +36,7 @@ const sites = [
     partner: "PILING",
     surveyor: "mounika.s",
     engineer: "gopal.k",
+    days,
     trades: { "Piling crew": 24 },
     diary: { "Piling crew": [24, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 22] },
     wages: [{ category: "Rigger", skill: "Skilled", ratePaise: 90000 }],

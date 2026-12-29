@@ -14,6 +14,7 @@ import { siteRoutes } from "./routes.js";
 import "./drawingUses.js";
 import "./deskNotices.js";
 import "./events.js";
+import "./labourDue.js";
 import "./myDay.js";
 // The papers of Site work in the approval engine.
 export function withSite(deps) {

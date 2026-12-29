@@ -13,7 +13,7 @@ export const sitePages = {
   // ERP-093
   "/site/requisitions": false,
   // ERP-094
-  "/site/labour": false,
+  "/site/labour": true,
   // ERP-095
   "/site/measure": false,
   // ERP-096
