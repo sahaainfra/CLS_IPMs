@@ -1,0 +1,93 @@
+/* Checklists and tests. Cards, rows and forms come from Site work, the table keeps
+   the head and the lines of the kit; sizes from src/client/platform/layout.css. */
+.lineTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.lineTable :is(th, td) {
+  height: 40px;
+  padding: 5px 8px;
+  border-top: 1px solid var(--edge);
+  text-align: start;
+  vertical-align: middle;
+}
+.lineTable thead th {
+  height: 32px;
+  border-top: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.lineTable tbody th {
+  font-weight: 650;
+}
+.lineTable tbody small {
+  font-weight: 400;
+}
+.lineTable .lineMid {
+  text-align: center;
+}
+.frame.frame .content .lineSwitch {
+  min-width: 56px;
+  padding: 4px 12px;
+  border-radius: 9px;
+  background-color: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+}
+.frame.frame .content .lineSwitch[aria-checked="true"] {
+  background-color: var(--brand-primary);
+  color: var(--text-on-primary);
+}
+.frame.frame .content .lineSwitch:disabled {
+  opacity: 1;
+  background-color: var(--brand-desk-record);
+  color: var(--ink);
+}
+.lineLock {
+  display: inline-grid;
+  place-items: center;
+  color: var(--brand-desk-heading);
+}
+.frame.frame .content button.lineLock {
+  width: 44px;
+  min-width: 0;
+  padding: 0;
+  border-color: transparent;
+  box-shadow: none;
+  background-color: transparent;
+  color: var(--muted);
+}
+.frame.frame .content button.lineLock[data-locked="true"] {
+  color: var(--brand-desk-heading);
+}
+.frame .content .lineSource {
+  white-space: normal;
+  text-align: start;
+}
+.lineActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.lineRows > li {
+  flex-wrap: nowrap;
+}
+.frame.frame .content .lineRows > li > button {
+  margin-inline-start: 0;
+}
+.qaLists .qaChoose {
+  padding-top: 4px;
+}
+.qaLists .qaChoose select {
+  width: 100%;
+  max-width: 100%;
+}
+@media (min-width: 700px) {
+  .siteSplit.lineSplit {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+  }
+}

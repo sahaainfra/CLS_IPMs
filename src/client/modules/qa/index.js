@@ -4,6 +4,7 @@ import { lazy } from "react";
 import {
   inspectCreate,
   inspectFlag,
+  checklistFlag,
   qaFlag,
   requestCreate,
   requestFlag,
@@ -13,6 +14,7 @@ import {
   testFlag,
   testView,
 } from "../../../shared/qa.js";
+import { checklistsPath, templateView } from "../../../shared/qaChecklists.js";
 import { testsPath } from "../../../shared/qaTests.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const qaModulePages = [
@@ -66,6 +68,14 @@ export const qaModulePages = [
   },
   // ERP-109
   // ERP-110
+  {
+    path: checklistsPath,
+    label: "Checklists and tests",
+    permission: templateView,
+    flag: checklistFlag,
+    icon: "work",
+    Page: lazy(() => import("./Checklists")),
+  },
   // ERP-111
   // ERP-112
   // ERP-113

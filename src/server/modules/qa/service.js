@@ -33,6 +33,8 @@ export const series = {
   // A receipt in Stores makes the lot. The series belongs to the laboratory.
   LOT: testCreate,
   PT: testCreate,
+  // A change of a checklist or a test plan. The people of the site ask for it too.
+  CLC: itpCreate,
 };
 // byServer: the server makes the record itself, whoever posts the receipt that asks
 // for it, or at night when nobody is there.

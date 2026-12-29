@@ -38,7 +38,7 @@ const photos = (who, project, n) =>
   judge = (who, id, more = {}) => {
     const x = call(startInspection, who, {}, { id });
     if (x.lines.length)
-      call(saveAnswers, who, { version: x.version, answers: x.lines.map((l) => ({ key: l.key, answer: "OK", ...(l.kind === "VALUE" && { valueMilli: l.most }) })) }, { id: x.id });
+      call(saveAnswers, who, { version: x.version, answers: x.lines.map((l) => ({ key: l.key, answer: "OK", ...(l.kind === "VALUE" && { valueMilli: l.most }), ...(l.photo && { photoIds: photos(who, s.find("qa_inspection_requests", id).project_id, 1) }) })) }, { id: x.id });
     const row = s.find("qa_inspection_requests", id);
     return call(decide, who, { version: row.version, result: "APPROVED", place: place[row.project_id], photoIds: photos(who, row.project_id, 3), ...more }, { id });
   };

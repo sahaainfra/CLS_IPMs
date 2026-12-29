@@ -10,6 +10,7 @@ import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { compareWith } from "../site/SiteQueue";
 import { amount, clock, Facts, quantity, shortDay } from "../site/deskParts";
+import { lineText } from "./words";
 import "./requests.css";
 export const registerPath = "/qa/inspection-requests",
   formPath = registerPath + "/new";
@@ -82,7 +83,8 @@ export function LinkButton({ children, onClick, ...more }) {
   );
 }
 // The lines that the Quality Engineer ticks, with what was found once it is there.
-const found = { OK: "OK", NOT_OK: "Not OK", NA: "Not applicable" };
+const found = { OK: "OK", NOT_OK: "Not OK", NA: "Not applicable" },
+  yesNo = { OK: "Yes", NOT_OK: "No" };
 // bare: inside the card of another section.
 export function Checklist({ lines, title = "", number = "", open = true, photos = null, look = null, bare = false, t }) {
   return (
@@ -98,9 +100,10 @@ export function Checklist({ lines, title = "", number = "", open = true, photos 
           {lines.map((l) => (
             <li key={l.key} data-check={l.key}>
               <span>
-                {t(l.text)}
+                {lineText(l, t)}
                 <small>
                   {[
+                    l.extra && t("Extra line of this inspection"),
                     l.hold && t("Hold line"),
                     l.photo && t("Photo needed"),
                     l.kind === "VALUE" &&
@@ -126,7 +129,7 @@ export function Checklist({ lines, title = "", number = "", open = true, photos 
                 <StateWord
                   t={t}
                   state={l.answer === "OK" ? "CLEARED" : l.answer === "NOT_OK" ? "REJECTED" : ""}
-                  word={found[l.answer]}
+                  word={(l.kind === "YES_NO" && yesNo[l.answer]) || found[l.answer]}
                 />
               )}
             </li>

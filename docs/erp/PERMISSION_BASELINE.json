@@ -474,5 +474,8 @@
   "hse.settings.edit": ["PM", "PD"],
   "fin.posting.view": ["CFO", "ACCMGR", "ACC", "DIR"],
   "fin.posting.create": ["ACCMGR", "ACC"],
-  "qa.inspection.create": ["QCE", "PM"]
+  "qa.inspection.create": ["QCE", "PM"],
+  "qa.template.view": ["QCE", "QCMGR", "LABTECH", "SE", "CM", "PM", "PD"],
+  "qa.template.edit": ["QCE", "QCMGR", "SE", "PM"],
+  "qa.template.approve": ["QCMGR"]
 }

@@ -14,6 +14,7 @@ import { routes as requests } from "./requests.js";
 import { routes as tests } from "./tests.js";
 import { routes as equipment } from "./labEquipment.js";
 import { routes as plans } from "./testPlans.js";
+import { routes as checklists } from "./checklists.js";
 import { routes as steps } from "./testSteps.js";
 import { routes as tracker } from "./testTracker.js";
 export const qaRoutes = [
@@ -32,4 +33,5 @@ export const qaRoutes = [
   ...equipment,
   ...tracker,
   ...steps,
+  ...checklists,
 ];

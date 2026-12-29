@@ -66,6 +66,7 @@ export const scope = {
   qa_material_lots: project(),
   qa_tests: project(),
   qa_lab_equipment: project(),
+  qa_line_settings: project(),
   hse_plans: project(),
   hse_hira: project(),
   hse_jsa: project(),

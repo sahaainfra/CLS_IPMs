@@ -42,6 +42,7 @@ import {
 } from "../../src/server/modules/qa/tests.js";
 import { atomic } from "../../src/server/modules/updates/store.js";
 import { siteDesk } from "./site.js";
+import { checklistStory, lakeShuttering } from "./qaChecklists.js";
 const lake = "LVR-A",
   bridge = "NH44-B",
   // Where the phone is: at the point of the site on the map.
@@ -168,7 +169,8 @@ export function seedQaRows(db, config) {
                 projectId,
                 reference: name,
                 title: lists[name][0],
-                lines: lists[name][1],
+                lines:
+                  projectId === lake && name === "CL-SHUT" ? lakeShuttering : lists[name][1],
               }));
         const id = call(createItp, login, {
           projectId,
@@ -189,6 +191,8 @@ export function seedQaRows(db, config) {
     at("2026-11-13 11:30");
     for (const { id } of s.all("SELECT id FROM qa_itps WHERE company_id=? ORDER BY project_id,reference", s.c))
       call(decideItp, "murali.d", { action: "approve" }, { id }, "demo-itp-" + id);
+    const lineChanges = checklistStory(d);
+    lineChanges.locks();
     at("2026-11-14 10:00");
     for (const key of ["qa.opt.consultant_witness", "qa.opt.third_party"])
       call(putSettings, "venkat.s", {
@@ -330,12 +334,12 @@ export function seedQaRows(db, config) {
             login,
             {
               version: inspection.version,
-              answers: inspection.lines.map(({ key, kind }) => ({
+              answers: inspection.lines.map(({ key, kind, photo }) => ({
                 key,
                 answer: bad.includes(key) ? "NOT_OK" : "OK",
                 ...(kind === "VALUE" && { valueMilli: values[key] }),
-                ...(bad.includes(key) && {
-                  photoIds: photos(login, projectId, reference + "-" + key, start, 2),
+                ...((photo || bad.includes(key)) && {
+                  photoIds: photos(login, projectId, reference + "-" + key, start, bad.includes(key) ? 2 : 1),
                 }),
               })),
             },
@@ -485,6 +489,7 @@ export function seedQaRows(db, config) {
     judge(rfi("212", "gopal.k", "2026-12-12 07:30", "2026-12-12 12:00", pile2[2], {
       workOrderItemId: d.orderItem("WOP-0002", 0),
     }), "2026-12-12 12:10", "2026-12-12 12:40", "APPROVED", {}, { SEDIMENT: 40000 });
+    lineChanges.pileHeads();
     const cap7steel = judge(
       rfi("213", "gopal.k", "2026-12-16 08:00", "2026-12-16 14:00", cap7[2]),
       "2026-12-16 14:00",
@@ -626,11 +631,13 @@ export function seedQaRows(db, config) {
     at("2026-12-18 05:35");
     call(startPour, "gopal.k", { at: india("2026-12-18 05:30") }, { id: cap7card });
     cubes(cap7card, bridge, "yusuf.m", ["06:20", "08:00", "09:40"].map((x) => "2026-12-18 " + x));
+    lineChanges.shutterOil();
     // The one that waits this morning.
     rfi("144", "raju.b", "2026-12-18 08:40", "2026-12-18 12:00", level12[1], {
       workItemId: itemOf("WI-0102"),
       urgentReason: "The columns are poured on 20 Dec at 07:00",
     });
+    lineChanges.waiting();
     // The next numbers, after those of the story.
     number("RFI", 218);
     number("NCR", 23);

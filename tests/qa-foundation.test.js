@@ -70,7 +70,7 @@ const photos = (who, project, n) =>
     if (!x.lines.length) return x;
     return call(saveAnswers, who, {
       version: x.version,
-      answers: x.lines.map((l) => ({ key: l.key, answer: "OK", ...(l.kind === "VALUE" && { valueMilli: l.most }), ...(more[l.key] ?? {}) })),
+      answers: x.lines.map((l) => ({ key: l.key, answer: "OK", ...(l.kind === "VALUE" && { valueMilli: l.most }), ...(l.photo && { photoIds: photos(who, one("SELECT project_id p FROM qa_inspection_requests WHERE id=?", id).p, 1) }), ...(more[l.key] ?? {}) })),
     }, { id: x.id });
   },
   judge = (who, id, more = {}, k = key()) => {
@@ -336,12 +336,14 @@ test("deciding: the checklist, the photos, the place, the maker and the way afte
     fails(() => call(startInspection, "deepa.s", {}, { id }), 403, "This request is with another Quality Engineer");
     const x = call(startInspection, "sunitha.k", {}, { id }),
       save = (answers) => call(saveAnswers, "sunitha.k", { version: one("SELECT version v FROM qa_inspections WHERE id=?", x.id).v, answers }, { id: x.id });
-    fails(() => save([{ key: "LINE", answer: "NOT_OK" }]), 422, "Add a photo to: Line, level and plumb as per drawing");
-    fails(() => save([{ key: "PROPS", answer: "NA" }]), 422, "This line must be checked: Props and bracing firm");
+    fails(() => save([{ key: "LINE", answer: "NOT_OK" }]), 422, "Add a photo to: Shuttering plumb and aligned");
+    fails(() => save([{ key: "PROPS", answer: "NA" }]), 422, "This line must be checked: Staging props at 1.0 m");
     fails(() => save([{ key: "PROPS", valueMilli: 5 }]), 422, "Check the value");
     fails(() => save([{ key: "NOTHING" }]), 422, "Check the check line");
     fails(() => judge("deepa.s", id), 403, "This request is with another Quality Engineer");
-    save(["LINE", "PROPS", "JOINTS"].map((k) => ({ key: k })));
+    save(["COVER", "LINE", "PROPS", "JOINTS"].map((k) => ({ key: k })));
+    fails(() => save([{ key: "OWN_1" }]), 422, "Add a photo to: Shutter oil applied, no excess");
+    save([{ key: "OWN_1", photoIds: photos("sunitha.k", lake, 1) }]);
     save([{ key: "CLEAN", answer: "NOT_OK", photoIds: photos("sunitha.k", lake, 1) }]);
     fails(() => judge("sunitha.k", id), 422, "A line is not OK: approve with comments or reject");
     fails(() => judge("sunitha.k", id, { result: "APPROVED_WITH_COMMENTS" }), 422, "The remark is too long");
@@ -358,7 +360,7 @@ test("deciding: the checklist, the photos, the place, the maker and the way afte
   const rejected = (more) =>
     inside(() => {
       const x = call(startInspection, "sunitha.k", {}, { id });
-      call(saveAnswers, "sunitha.k", { version: x.version, answers: x.lines.map((l) => ({ key: l.key, ...(l.key === "PROPS" && { answer: "NOT_OK", photoIds: photos("sunitha.k", lake, 1) }) })) }, { id: x.id });
+      call(saveAnswers, "sunitha.k", { version: x.version, answers: x.lines.map((l) => ({ key: l.key, ...(l.photo && { photoIds: photos("sunitha.k", lake, 1) }), ...(l.key === "PROPS" && { answer: "NOT_OK", photoIds: photos("sunitha.k", lake, 1) }) })) }, { id: x.id });
       fails(() => judge("sunitha.k", id, { result: "APPROVED_WITH_COMMENTS", remark: "Props" }), 422, "A hold line is not OK: reject the request");
       const answer = { result: "REJECTED", reasonCode: "OTHER", remark: "Two props loose" };
       return more((extra) => judge("sunitha.k", id, { ...answer, ...extra }));
@@ -687,14 +689,16 @@ test("the migration goes back and comes again on a database in use", () => {
       [all, kept] = [tables(), ncrs()],
       // The quantities and the comments of a request came with ERP-103, its decisions
       // with ERP-104.
-      later103 = 2 + 1;
+      later103 = 2 + 1,
+      // The changes of check lines came with ERP-110.
+      later110 = 1;
     while (copy.prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_qa_foundation'").get()) migrateDown(copy);
     // ERP-108 adds four tables, which go first and come last.
-    assert.deepEqual([tables(), ncrs()], [all - 17 - later103, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - 17 - later103 - later110, kept]);
     assert.equal(copy.prepare("SELECT label FROM ui_navigation_entries WHERE id='/quality'").get().label, "Quality");
     for (const name of ["20261231110100_qa_foundation", "20270101110800_qa_tests"])
       copy.exec(readFileSync(`migrations/${name}.up.sql`, "utf8"));
-    assert.deepEqual([tables(), ncrs()], [all - later103, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - later103 - later110, kept]);
     copy.close();
   } finally {
     rmSync(folder, { recursive: true });

@@ -374,6 +374,9 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | qa.lot.approve | QCMGR | Current |
 | qa.test.plan.edit | QCMGR | Current |
 | qa.inspection.create | QCE, PM (the PM only at a step where the ITP says so) | Current |
+| qa.template.view | QCE, QCMGR, LABTECH, SE, CM, PM, PD | Current |
+| qa.template.edit | QCE, QCMGR, SE, PM | Current |
+| qa.template.approve | QCMGR | Current |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
 | ui.agentic.team | PM, PD, DIR, HRMGR | Current |
@@ -491,6 +494,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /qa/settings | qa | ERP-101 | qa.settings.edit | ff.qa.p2001 |
 | /qa/test-tracker (the prompt: /qa/tests, /qa/lots/:id) | qa | ERP-108 | qa.test.view | ff.qa.p2008 |
 | /qa/inspection-requests/inspect (the prompt: /qa/inspection-requests/:id/inspect), the request with `id` | qa | ERP-104 | qa.inspection.create | ff.qa.p2004 |
+| /qa/checklists | qa | ERP-110 | qa.template.view | ff.qa.p2010 |
 | /hse/settings | hse | ERP-115 | hse.settings.edit | ff.hse.p2101 |
 | /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
 | /bill/terms | bill | ERP-132 | bill.home.view to read, bill.terms.edit to change | ff.bill.p2212 |

@@ -83,7 +83,7 @@ everySize(
     await expect(page.locator("h1")).toHaveText("RFI-0144");
     await expect(root.locator('[data-drawing="LVR-STR-TB-208"]')).toContainText("Rev B");
     await expect(root.locator(".sitePhotos img")).toHaveCount(2);
-    await expect(root.locator("[data-check]")).toHaveCount(4);
+    await expect(root.locator("[data-check]")).toHaveCount(6);
     const before = Number(await root.locator("[data-messages]").getAttribute("data-messages"));
     await root.getByLabel("Write a message").fill("The lift side is ready at 11:30, seen at " + w);
     await button(root, "Send message").click();
