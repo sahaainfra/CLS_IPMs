@@ -19,7 +19,11 @@ import {
   subHomeView,
   workOrderView,
 } from "../../../shared/subcontracts.js";
+import {certificatePath,closureFlag,closurePath,closureView,noDuesPath} from "../../../shared/closure.js";
 export const ctrPages = [
+  {path:closurePath,label:"Close the work order",permission:closureView,flag:closureFlag,icon:"folder",Page:lazy(()=>import("./Closing"))},
+  {path:noDuesPath,label:"No dues",permission:closureView,flag:closureFlag,icon:"folder",Page:lazy(()=>import("./NoDues"))},
+  {path:certificatePath,label:"Completion certificates",permission:closureView,flag:closureFlag,icon:"folder",Page:lazy(()=>import("./Certificates"))},
   ...[labourPath,compliancePath].map((path,i)=>({
     path,
     label:i?"Monthly compliance":"Labour and compliance",

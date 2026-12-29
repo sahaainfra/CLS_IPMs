@@ -183,6 +183,7 @@ test("seed refusal, audit and repeatability", (t) => {
     69 + // Two storekeepers, their stores, item units, the bags in a tonne of cement and the stock before the ERP with its approvals
     65 + // Two project states, one site, six company holidays through approval, their news to each person and two counted leaves
     2 + // Backup schedule of each project
+    2 + // The safety engineer who answers in the no-dues, and the role
     90 + // Four service engineer visits, their photos, approvals, parts and tasks
     46 + // Three service bills, their papers and approvals, and the call authorisation of EX-4
     415 + // Closed years, the finance template and masters, six change requests, the revision stamp of eleven approved records and the NH-44 cost code revision

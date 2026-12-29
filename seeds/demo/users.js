@@ -16,6 +16,8 @@ export const subcontractPeople = [
   ["Pavan R", "QS", "A"],
   ["Mounika S", "QS", "B"],
 ];
+// The safety engineer joins with the no-dues of a work order.
+export const safetyPeople = [["Rafi K", "HSEE", "AB"]];
 export function seedUsers(db, config) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
@@ -24,6 +26,7 @@ export function seedUsers(db, config) {
     ...procurementPeople,
     ...storesPeople,
     ...subcontractPeople,
+    ...safetyPeople,
   ].forEach(([name, role, scope], i) =>
     provision(db, {
       company: "CLS",

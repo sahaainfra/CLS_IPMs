@@ -1,0 +1,64 @@
+.frame .notePage .closingRow {
+  align-items: center;
+}
+.frame .notePage .closingRow > span:first-child,
+.frame .notePage .closingItem > span:first-child {
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+  min-width: 0;
+  text-align: start;
+  color: var(--ink);
+}
+.closingRow small,
+.closingItem small {
+  color: var(--muted);
+}
+.frame.frame .content .closingItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: auto;
+  min-height: 44px;
+  margin: 0 7px;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  background: none;
+  box-sizing: border-box;
+}
+.frame.frame .content button.closingItem {
+  width: calc(100% - 14px);
+}
+.frame.frame .content .closingItem + .closingItem {
+  border-top: 1px solid var(--edge);
+}
+.frame.frame .content .closingItem > span:first-child {
+  flex: 1;
+  max-width: none;
+}
+.frame .content .closingState {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  justify-items: end;
+  text-align: end;
+  color: var(--ink);
+}
+.closingItem > svg {
+  flex: none;
+  color: var(--muted);
+}
+.noteCard .closingAnswers {
+  padding: 10px 13px 6px;
+}
+.workRow + .dayAnswer {
+  padding: 0 12px 10px;
+}
+.dayAnswer small {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+}

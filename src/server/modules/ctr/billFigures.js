@@ -1,5 +1,6 @@
 import {storesAdjustments} from "./materialClaims.js";
-import {recoveryFor} from "./financeLedger.js";
+import {accounts,recoveryFor} from "./financeLedger.js";
+import {releaseDay} from "./closure.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { today } from "../updates/store.js";
@@ -114,7 +115,8 @@ function work(g, b) {
     ids = b.lineIds;
   check(
     Array.isArray(ids) &&
-      ids.length &&
+      // The last sheets can already be on a running bill.
+      (ids.length || b.kind === "FINAL") &&
       ids.length <= 200 &&
       ids.every(valid) &&
       new Set(ids).size === ids.length,
@@ -527,6 +529,15 @@ export function calculate(g, b, historical=false) {
     : [];
   return {
     input: { ...b, projectId: g.projectId, workOrderId: g.o.id },
+    // Held until the defects period ends, counted from the day of this bill.
+    ...(b.kind === "FINAL" && {
+      release: {
+        heldPaise:
+          accounts(g, g.bill?.id).held +
+          (totals.rows.find((x) => x.code === "RETENTION")?.amount ?? 0),
+        dueOn: releaseDay(g, day),
+      },
+    }),
     day,
     items,
     chosen,

@@ -22,6 +22,7 @@ const actions = {
   INVOKE: "Invoke the guarantee",
   ACCEPT: "Approve",
   DECLINE: "Decline",
+  RETURN: "Return the guarantee",
 };
 const titles = {
   advances: "Advances",
@@ -30,7 +31,9 @@ const titles = {
   "defect-liability": "Defect liability",
 };
 const expiry = (g, t) =>
-  g.word.startsWith("Ends in ")
+  g.returned
+    ? t("Returned|guarantee")
+    : g.word.startsWith("Ends in ")
     ? t("Ends in {n} days").replace("{n}", g.days)
     : t(g.word);
 function Guarantee({ g, o, d, t, dates, post, busy, inline = false }) {
@@ -71,12 +74,22 @@ function Guarantee({ g, o, d, t, dates, post, busy, inline = false }) {
       )}
       {decision && <strong>{t(decision)}</strong>}
       <div className="jmsActions">
-        {!g.checked && d.finance && g.days >= 0 && (
+        {!g.returned &&
+          d.finance &&
+          (g.purpose === "ADVANCE"
+            ? o.left <= 0
+            : o.parts.every((x) => x.kind !== g.purpose || x.balance <= 0)) && (
+            <button disabled={busy} onClick={() => update("RETURN")}>
+              {t("Return the guarantee")}
+            </button>
+          )}
+        {!g.returned && !g.checked && d.finance && g.days >= 0 && (
           <button disabled={busy} onClick={() => update("CHECK")}>
             {t("Check guarantee")}
           </button>
         )}
         {(d.create || d.finance) &&
+          !g.returned &&
           !decision?.startsWith("Invoke") &&
           decision !== "Extension requested" && (
             <button disabled={busy} onClick={() => update("EXTEND")}>

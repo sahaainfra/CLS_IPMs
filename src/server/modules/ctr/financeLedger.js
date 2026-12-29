@@ -183,13 +183,15 @@ export function guarantees(g) {
         amount: r.amount_paise,
         checked: r.checked_on,
         days: left,
-        word:
-          left < 0
+        word: r.returned_on
+          ? "Returned"
+          : left < 0
             ? "Expired"
             : left <= warn
               ? "Ends in " + left + " days"
               : "Valid",
         decision: r.decision,
+        returned: r.returned_on,
         history: JSON.parse(r.history),
       };
     });

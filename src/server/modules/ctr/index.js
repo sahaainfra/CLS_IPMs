@@ -5,6 +5,10 @@ import {sourceFiles} from "./debitSources.js";
 import {sendShortfall} from "./labour.js";
 import {complianceFiles} from "./compliance.js";
 import {waiverResolver} from "./payCheck.js";
+import {noDuesResolver} from "./noDues.js";
+import {closureResolver} from "./closure.js";
+import {certificateResolver} from "./certificates.js";
+import {noDuesType,closeType,certificateType} from "../../../shared/subcontracts.js";
 import {waiverType} from "../../../shared/labour.js";
 import {safetyMakers,safetyRight} from "../hse/observations.js";
 import {debitNoteType} from "../../../shared/subcontracts.js";
@@ -48,6 +52,9 @@ export const withCtr = (deps) => ({
   workflowResolvers: {
     [debitNoteType]:noteResolver(deps),
     [waiverType]:waiverResolver(deps),
+    [noDuesType]:noDuesResolver(deps),
+    [closeType]:closureResolver(deps),
+    [certificateType]:certificateResolver(deps),
     [sad.type]:resolver(deps,sad),
     [rtr.type]:resolver(deps,rtr),
     CTR_MAT_RECON:materialResolver(deps),

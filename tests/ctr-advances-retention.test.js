@@ -189,6 +189,24 @@ test("Advances, guarantee expiry, release checks and defect dates", async () => 
   await qs(start, "POST", {});
   await act(se, rtr);
   await act(qa, rtr);
+  // The order is closed: its retention waits for every department.
+  assert.deepEqual((await qs(rel + "/" + rtr.id)).checklist.noDues, {
+    needed: true,
+    reference: "NDC-0001",
+    approved: false,
+  });
+  await act(pm, rtr, 409);
+  const dues = db
+    .prepare("SELECT id FROM ctr_closures WHERE reference='NDC-0001'")
+    .get().id;
+  for (const user of [qa, pm, fin]) {
+    const p = await user(
+      "workflow/protocol?docType=CTR_NO_DUES&docId=" + dues,
+    );
+    await user("workflow/tasks/" + p.taskId + "/act", "POST", {
+      action: "approve",
+    });
+  }
   await act(pm, rtr);
   await act(fin, rtr, 409);
   await act(fin, rtr, 200, "return");

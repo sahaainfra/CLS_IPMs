@@ -20,6 +20,11 @@ import { check } from "../eng/validators.js";
 import { registrationFlag } from "../../../shared/registration.js";
 import { subcontractorView } from "../../../shared/subcontracts.js";
 import { holdWords } from "./payCheck.js";
+import {
+  certificatePath,
+  closurePath,
+  noDuesPath,
+} from "../../../shared/closure.js";
 import { offset, store, today } from "../updates/store.js";
 import {
   asked,
@@ -102,10 +107,16 @@ const kinds = {
   CLOSURE: {
     table: "ctr_closures",
     path: "/ctr/closing",
-    title: "'Closing of the work order'",
+    title:
+      "CASE d.kind WHEN 'NO_DUES' THEN 'No dues' WHEN 'CERTIFICATE' THEN 'Completion certificate' ELSE 'Closing of the work order' END",
     amount: "NULL",
     day: "d.approved_on",
   },
+};
+const closurePaths = {
+  CLOSE: closurePath,
+  NO_DUES: noDuesPath,
+  CERTIFICATE: certificatePath,
 };
 function papers(g, kind) {
   const { table, path, title, amount, order = "d.work_order_id" } = kinds[kind];
@@ -118,7 +129,14 @@ function papers(g, kind) {
     ...d,
     kindCode: d.kind,
     kind,
-    path: kind === "ORDER" && d.source === "OPENING" ? openingPath : path,
+    path:
+      kind === "ORDER" && d.source === "OPENING"
+        ? openingPath
+        : kind === "CLOSURE"
+          ? closurePaths[d.kind]
+          : path,
+    // The page of a closing opens by its work order.
+    ...(kind === "CLOSURE" && d.kind === "CLOSE" && { opens: d.work_order_id }),
   }));
 }
 // A registration belongs to the company. It waits in the project that asked.
@@ -358,7 +376,7 @@ export function workRows(x) {
                 ? 2
                 : 0,
         },
-        link: link(g, d.path, d.id),
+        link: link(g, d.path, d.opens ?? d.id),
       };
     });
 }
@@ -850,7 +868,7 @@ export function ctrNeeds(deps, actor, projectId) {
     since,
     due = null,
     path = d.path,
-    id = d.id,
+    id = d.opens ?? d.id,
   ) =>
     needs.push({
       id: "ctr-" + d.id,

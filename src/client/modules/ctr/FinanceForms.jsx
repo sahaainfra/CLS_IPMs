@@ -238,6 +238,12 @@ export function Document({ b, t, dates, post, advance, busy, error }) {
                     .join(" · ")}
                 </span>
               )}
+              {c.noDues?.needed && (
+                <b className={c.noDues.approved ? undefined : "jmsWarning"}>
+                  {t(c.noDues.approved ? "No-dues approved" : "No-dues not approved")}
+                  {c.noDues.reference && " · " + c.noDues.reference}
+                </b>
+              )}
               {c.against ? (
                 <strong>{t("Against a bank guarantee")}</strong>
               ) : (
