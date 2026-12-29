@@ -162,7 +162,7 @@
   gap: 10px;
   width: 100%;
   height: auto;
-  min-height: 44px;
+  min-height: var(--list-height);
   margin: 0;
   padding: 6px;
   border: 0;
@@ -177,7 +177,7 @@
 .frame.frame .content .tdrOpen:hover {
   background: var(--brand-desk-section);
 }
-.tdrOpen > span:first-child {
+.frame.frame .content .tdrOpen > span:first-child:not(.status) {
   display: grid;
   flex: 1;
   gap: 1px;
@@ -187,6 +187,13 @@
 .tdrOpen > svg {
   flex: none;
   color: var(--muted);
+}
+/* The state stands beside the words on every screen. */
+.frame.frame .content .tdrOpen > span + span {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+  max-width: none;
 }
 .rateRows > .tdrSum {
   background: var(--brand-desk-record);

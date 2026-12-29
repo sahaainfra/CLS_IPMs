@@ -72,7 +72,7 @@ export function Line({
   return (
     <li {...more}>
       {open ? (
-        <button type="button" className="tdrOpen" onClick={open}>
+        <button type="button" className="workRow tdrOpen" onClick={open}>
           {text}
           {children}
           <ChevronRight size={16} aria-hidden="true" />

@@ -19,7 +19,7 @@ const groups = [
   ["", "All"],
 ];
 export default function TenderData(props) {
-  const { actor, route, go, scope } = props,
+  const { actor, route, go, scope, hasPath } = props,
     words = tenderText(actor.language),
     { t } = words,
     list = () => go(tenderDataPath, "All", "", scope);
@@ -30,7 +30,12 @@ export default function TenderData(props) {
         title={t("Tender data")}
         glyph={<ClipboardList />}
         parent={t("Tenders")}
-        back={route.id ? list : () => go("/tenders", "All", "", scope)}
+        back={
+          route.id
+            ? list
+            : () =>
+                go(hasPath("/tenders") ? "/tenders" : "/home", "All", "", scope)
+        }
         primary={
           route.id && (
             <button type="button" className="rateView" onClick={list}>
