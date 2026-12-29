@@ -13,7 +13,9 @@ import { designD } from "./design-measures";
 import { inTelugu } from "./fin-review";
 const clock = Date.parse("2026-12-18T12:30:00Z"),
   words = "Add Bhavani's invoice date";
-let code;
+let code,
+  // A person signs in again some minutes later.
+  now = clock;
 test.use({
   actionTimeout: 25000,
   screenshot: "only-on-failure",
@@ -24,7 +26,7 @@ usePersonalServer(
     seedMaterial(d);
     expect(seedMaterial(d)).toBe(0);
   },
-  () => clock,
+  () => now,
   (m) => {
     code = m.code ?? code;
   },
@@ -40,6 +42,7 @@ everySize(
         root.locator('.subAsk[data-reference="' + reference + '"]'),
       section = (key) => root.locator('[data-section="' + key + '"]'),
       open = async (who, path) => {
+        now += 300000;
         await projectSession(page, who, () => code);
         await page.goto("/#" + path);
         await page.reload();
@@ -161,7 +164,7 @@ everySize(
       expect((await pdf.body()).subarray(0, 4).toString()).toBe("%PDF");
     }
     // A bill that is approved and cannot be paid yet.
-    await open("lakshmi.v", "/ctr/sub-approvals?project=NH44-B");
+    await page.goto("/#/ctr/sub-approvals?project=NH44-B");
     await expect(root).toContainText("Approved, on hold");
     await expect(root).toContainText("SRA-0002");
     await review("approvals-held");
