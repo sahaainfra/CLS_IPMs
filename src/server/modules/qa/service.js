@@ -114,9 +114,9 @@ export const photoRule =
     };
   };
 // ---------- the work of a record ----------
-// "Tower B, slab 14" and "tower b , Slab 14" are one place.
+// "Tower B, slab 14" and "Tower B · Slab 14" are one place.
 export const placeKey = (location) =>
-  location.toLowerCase().replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ").trim();
+  location.toLowerCase().replace(/[\s,;·]+/g, " ").trim();
 // The budget line of a WBS code in the budget in force: only where one line can
 // be meant. Several lines leave it open, and nothing is guessed.
 export function budgetLineOf(g, wbsCode) {

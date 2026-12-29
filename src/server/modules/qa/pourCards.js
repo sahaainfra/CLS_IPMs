@@ -72,10 +72,10 @@ export const holdsOf = (g, card) =>
       waitingWith: p.request_no ? waitingWith(g, requestType, p.request_id) : [],
     }));
 // "Shuttering RFI-0144, Sunitha K". One line, for a refusal and for the plant.
-export const holdWords = (holds) =>
+export const holdWords = (holds, word = (x) => x) =>
   holds
     .map((h) =>
-      [h.what + (h.request ? " " + h.request : ""), h.waitingWith.join(", ")]
+      [word(h.what) + (h.request ? " " + h.request : ""), h.waitingWith.join(", ")]
         .filter(Boolean)
         .join(", "),
     )
@@ -234,6 +234,7 @@ export function releaseCard(deps, r, key) {
   onlineOnly(r.body);
   sameVersion(row, r.body, () => page(g, row.id));
   check(row.state === "SUBMITTED", 409, "This pour card is not being checked");
+  check(row.checked_by, 409, "The Quality Engineer has not checked this card yet");
   clear(g, row);
   return atomic(deps.db, () => {
     act(g, cardType, row.id, { action: "approve", comment: r.body?.comment }, key);

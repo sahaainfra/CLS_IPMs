@@ -280,6 +280,59 @@
 .frame .siteForm p {
   margin: 0;
 }
+/* An option with several values, a choice of days, and rows of an own table. */
+.optParts {
+  display: grid;
+  gap: 12px;
+}
+.optPicks,
+.optRows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.optPicks legend,
+.optRows legend {
+  margin-bottom: 5px;
+  padding: 0;
+}
+.siteForm .optPicks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 64px;
+  min-height: 44px;
+}
+.siteForm .optPicks input {
+  width: 20px;
+  height: 20px;
+}
+.optRows {
+  display: grid;
+}
+.optRow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: none;
+  align-items: end;
+  gap: 8px;
+}
+.frame.frame .optRows button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
 .siteReach {
   padding: 8px 10px;
   border-radius: 9px;

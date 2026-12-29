@@ -217,7 +217,11 @@ export function seedQaRows(db, config) {
         });
         return Object.fromEntries(steps.map(([no], i) => [no, ids[i]]));
       },
-      rest = [[4], [5], [6]],
+      rest = [
+        [4, "Before the pour, and the pour card"],
+        [5, "Pouring and cubes"],
+        [6, "Curing"],
+      ],
       strike = [7, "De-shuttering and finish"];
     const slab = (n) => ({
         activityId: d.activity(`${lake}.04.002-TB-S${n}`),
@@ -225,7 +229,7 @@ export function seedQaRows(db, config) {
       }),
       columns = (level) => ({
         wbsCode: lake + ".03.004",
-        location: `Tower B, columns level ${level}`,
+        location: `Tower B · Columns, level ${level}`,
       }),
       slab12 = plan(lake, "ITP-RCC-01", slab(12), [
         [7, "Beam B14, slab 12: finish after the repair", null, ["B14"]],
@@ -234,7 +238,8 @@ export function seedQaRows(db, config) {
         [1, "Slab 13 staging and shuttering"],
         [3, "Slab 13 embedments"],
         [2, "Beam B15, slab 13 reinforcement", null, ["B15"]],
-        ...rest,
+        ...rest.slice(0, 2),
+        [6, "Slab 13 curing"],
         strike,
       ]),
       slab14 = plan(lake, "ITP-RCC-01", slab(14), [
@@ -243,9 +248,6 @@ export function seedQaRows(db, config) {
         [3, "Slab 14 embedments", "2026-12-21"],
         ...rest,
         strike,
-      ]),
-      level11 = plan(lake, "ITP-RCC-01", columns(11), [
-        [7, "Columns level 11: finish after de-shuttering"],
       ]),
       level12 = plan(lake, "ITP-RCC-01", columns(12), [
         [2, "Columns C1 to C24, level 12 reinforcement"],
@@ -256,7 +258,7 @@ export function seedQaRows(db, config) {
       core = plan(
         lake,
         "ITP-RCC-01",
-        { wbsCode: lake + ".03.004", location: "Tower B, lift core level 12" },
+        { wbsCode: lake + ".03.004", location: "Tower B · Lift shaft core walls" },
         [[2, "Lift core walls, level 12 reinforcement"], [1, "Lift core walls, level 12 shuttering"], ...rest, strike],
       ),
       cap = (n) => ({
@@ -358,6 +360,41 @@ export function seedQaRows(db, config) {
         );
         return id;
       };
+    // ---------- pour cards ----------
+    const requisition = (projectId, code) =>
+        s.one(
+          "SELECT id FROM rmc_pours WHERE company_id=? AND project_id=? AND source_code=?",
+          s.c,
+          projectId,
+          code,
+        )?.id,
+      card = (no, login, time, projectId, body) => {
+        at(time);
+        number("PC", no);
+        return call(raiseCard, login, { projectId, ...body }, undefined, "demo-card-" + no).id;
+      },
+      release = (id, maker, sent, checker, checked, manager, released) => {
+        at(sent);
+        call(sendCard, maker, {}, { id }, "demo-card-send-" + id);
+        at(checked);
+        call(
+          checkCard,
+          checker,
+          {
+            version: version("qa_pour_cards", id),
+            checks: checksFor(s.find("qa_pour_cards", id)),
+          },
+          { id },
+          "demo-card-check-" + id,
+        );
+        at(released);
+        call(releaseCard, manager, { version: version("qa_pour_cards", id) }, { id }, "demo-card-release-" + id);
+      },
+      cubes = (pourCardId, projectId, login, times) =>
+        times.forEach((time) => {
+          at(time);
+          call(castCubes, login, { projectId, pourCardId, castAt: india(time) }, undefined, "demo-cube-" + time);
+        });
     // Lakeview
     judge(rfi("134", "raju.b", "2026-12-09 08:30", "2026-12-09 13:00", slab13[1], {
       workOrderItemId: d.orderItem("WOP-0001", 1),
@@ -423,8 +460,22 @@ export function seedQaRows(db, config) {
     );
     at("2026-12-13 15:00");
     call(sendClosure, "sunitha.k", { reinspectionId: repaired }, { id: honeycomb }, "demo-ncr-19-close");
+    const slab13card = card(51, "kiran.j", "2026-12-12 15:00", lake, {
+      title: "Slab 13 Tower B",
+      element: "Slab 13",
+      grade: "M30",
+      volumeMilli: 199250,
+      plannedAt: india("2026-12-14 05:30"),
+      ...slab(13),
+    });
+    release(slab13card, "kiran.j", "2026-12-13 09:00", "sunitha.k", "2026-12-13 16:30", "ramesh.p", "2026-12-13 18:10");
+    at("2026-12-14 05:45");
+    call(startPour, "kiran.j", { at: india("2026-12-14 05:40") }, { id: slab13card });
+    cubes(slab13card, lake, "prakash.t", ["06:10", "07:30", "08:50", "10:10", "11:30", "12:50", "14:10"].map((x) => "2026-12-14 " + x));
+    at("2026-12-14 15:20");
+    call(finishPour, "kiran.j", { at: india("2026-12-14 15:10"), volumeMilli: 199250 }, { id: slab13card });
     judge(rfi("139", "kiran.j", "2026-12-14 08:30", "2026-12-14 15:30", level12[2]), "2026-12-14 15:30", "2026-12-14 16:20");
-    judge(rfi("140", "kiran.j", "2026-12-14 11:00", "2026-12-14 17:00", level11[7]), "2026-12-14 16:40", "2026-12-14 17:10");
+    judge(rfi("140", "kiran.j", "2026-12-14 16:40", "2026-12-15 09:00", slab13[6]), "2026-12-15 09:00", "2026-12-15 09:30");
     judge(rfi("141", "kiran.j", "2026-12-15 08:40", "2026-12-15 13:00", core[2]), "2026-12-15 13:00", "2026-12-15 13:45");
     judge(rfi("142", "raju.b", "2026-12-15 10:00", "2026-12-15 15:00", slab14[1], {
       workItemId: itemOf("WI-0101"),
@@ -547,55 +598,7 @@ export function seedQaRows(db, config) {
     );
     at("2026-12-17 17:40");
     call(sendClosure, "rajesh.v", { reinspectionId: clean }, { id: sediment }, "demo-ncr-22-close");
-    // ---------- pour cards ----------
-    const requisition = (projectId, code) =>
-        s.one(
-          "SELECT id FROM rmc_pours WHERE company_id=? AND project_id=? AND source_code=?",
-          s.c,
-          projectId,
-          code,
-        )?.id,
-      card = (no, login, time, projectId, body) => {
-        at(time);
-        number("PC", no);
-        return call(raiseCard, login, { projectId, ...body }, undefined, "demo-card-" + no).id;
-      },
-      release = (id, maker, sent, checker, checked, manager, released) => {
-        at(sent);
-        call(sendCard, maker, {}, { id }, "demo-card-send-" + id);
-        at(checked);
-        call(
-          checkCard,
-          checker,
-          {
-            version: version("qa_pour_cards", id),
-            checks: checksFor(s.find("qa_pour_cards", id)),
-          },
-          { id },
-          "demo-card-check-" + id,
-        );
-        at(released);
-        call(releaseCard, manager, { version: version("qa_pour_cards", id) }, { id }, "demo-card-release-" + id);
-      },
-      cubes = (pourCardId, projectId, login, times) =>
-        times.forEach((time) => {
-          at(time);
-          call(castCubes, login, { projectId, pourCardId, castAt: india(time) }, undefined, "demo-cube-" + time);
-        });
-    const slab13card = card(51, "kiran.j", "2026-12-12 15:00", lake, {
-      title: "Slab 13 Tower B",
-      element: "Slab 13",
-      grade: "M30",
-      volumeMilli: 199250,
-      plannedAt: india("2026-12-14 05:30"),
-      ...slab(13),
-    });
-    release(slab13card, "kiran.j", "2026-12-13 09:00", "sunitha.k", "2026-12-13 16:30", "ramesh.p", "2026-12-13 18:10");
-    at("2026-12-14 05:45");
-    call(startPour, "kiran.j", { at: india("2026-12-14 05:40") }, { id: slab13card });
-    cubes(slab13card, lake, "prakash.t", ["06:10", "07:30", "08:50", "10:10", "11:30", "12:50", "14:10"].map((x) => "2026-12-14 " + x));
-    at("2026-12-14 15:20");
-    call(finishPour, "kiran.j", { at: india("2026-12-14 15:10"), volumeMilli: 199250 }, { id: slab13card });
+    // ---------- the pours that wait, and the one of today ----------
     card(52, "kiran.j", "2026-12-17 11:00", lake, {
       title: "Slab 14 Tower B",
       element: "Slab 14",

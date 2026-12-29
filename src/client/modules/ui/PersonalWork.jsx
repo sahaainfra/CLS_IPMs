@@ -89,12 +89,17 @@ function MyDay({ data, t, go, route, actor, scope, refresh }) {
                       {t("Waiting to send")} · {queued.length}
                     </p>
                   )}
-                  {rows.map((r) => (<div key={r.id}>
-                    <button
+                  {rows.map((r) => {
+                    // A row whose page is not there yet is only read.
+                    const Row = r.link?.startsWith("/") ? "button" : "div";
+                    return (<div key={r.id}>
+                    <Row
                       className="workRow"
-                      onClick={() => {
-                        if (r.link?.startsWith("/")) location.hash = r.link;
-                      }}
+                      {...(Row === "button" && {
+                        onClick: () => {
+                          location.hash = r.link;
+                        },
+                      })}
                     >
                       <span>
                         <b>{r.title}</b>
@@ -108,8 +113,8 @@ function MyDay({ data, t, go, route, actor, scope, refresh }) {
                             .join(" · ")}
                         </span>
                       </span>
-                      <span>›</span>
-                    </button>
+                      {Row === "button" && <span>›</span>}
+                    </Row>
                     {r.noDues?.department && (
                       <div className="dayAnswer">
                         {r.noDues.open.map((l) => <small key={l}>{l}</small>)}
@@ -122,7 +127,8 @@ function MyDay({ data, t, go, route, actor, scope, refresh }) {
                         />
                       </div>
                     )}
-                  </div>))}
+                  </div>);
+                  })}
                 </section>
               ),
           )}

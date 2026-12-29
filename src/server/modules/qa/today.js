@@ -4,7 +4,6 @@
 import {
   cardKinds,
   cardView,
-  pointKinds,
   pointTypes,
   pourFlag,
   requestApprove,
@@ -21,7 +20,7 @@ import { isEnabled } from "../core/flags.js";
 import { registerAgenticSource } from "../ui/agentic.js";
 import { registerMyDaySection } from "../ui/myDaySections.js";
 import { offset, store, today } from "../updates/store.js";
-import { cardPage } from "./pourCards.js";
+import { cardPage, holdWords } from "./pourCards.js";
 import { requestRow } from "./requests.js";
 import { indiaDay } from "./service.js";
 const on = (deps, actor, projectId, right, flag) =>
@@ -99,7 +98,12 @@ registerMyDaySection("qaPours", (deps, actor, projectId, day) => {
           id: c.id,
           title: x.reference + " · " + x.title,
           project: projectId,
-          detail: [x.stateWord, x.holdWords, time(c.planned_at), x.grade]
+          detail: [
+            x.stateWord,
+            holdWords(x.holds, (w) => say(actor.language, w)),
+            time(c.planned_at),
+            x.grade,
+          ]
             .filter(Boolean)
             .join(" · "),
           link: link("/qa/pour-cards", c.id, projectId),
@@ -144,13 +148,13 @@ export function workRows(deps, actor, projectId) {
     row = (r, more) => ({
       id: r.id,
       title: r.reference + " · " + r.title,
-      detail: r.location,
+      detail: say(actor.language, more.word) + " · " + r.location,
       ownerId: actor.userId,
       owner: actor.name,
       due: indiaDay(r.requested_for),
       permission: requestView,
       link: workLink(path, r.id, projectId),
-      ...more,
+      stage: more.stage,
     }),
     out = [];
   if (raises)
@@ -174,14 +178,12 @@ export function workRows(deps, actor, projectId) {
       out.push({
         id: p.id,
         title: say(actor.language, "RFI to raise") + " · " + p.title,
-        detail: p.location,
+        detail: say(actor.language, pointTypes[p.point_type]) + " · " + p.location,
         ownerId: actor.userId,
         owner: actor.name,
         due: p.planned_on,
         permission: requestCreate,
         stage: "Plan",
-        word: pointTypes[p.point_type],
-        kind: pointKinds[p.kind],
         link: workLink(path, p.id, projectId),
       });
   if (decides)

@@ -464,7 +464,7 @@ export const qaOptions = [
     columns: [
       { key: "material", label: "Material", unit: "NAME" },
       { key: "test", label: "Test", unit: "NAME" },
-      { key: "share", label: "Share", unit: "PERCENT" },
+      { key: "share", label: "Share, per cent", unit: "PERCENT" },
     ],
     rule: (v) =>
       new Set(v.map((x) => (x.material + "|" + x.test).toLowerCase())).size === v.length,
