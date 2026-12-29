@@ -10,7 +10,7 @@ export const billPages = {
   // ERP-131
   "/bill/home": false,
   // ERP-132
-  "/bill/terms": false,
+  "/bill/terms": true,
   // ERP-133
   "/bill/mb-entries": false,
   // ERP-134

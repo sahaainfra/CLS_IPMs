@@ -10,6 +10,9 @@ import { billResolver, overrideResolver } from "./bills.js";
 import { certificationResolver } from "./certifications.js";
 import { measureResolver } from "./measurements.js";
 import { receiptResolver } from "./receipts.js";
+import { termsResolver } from "./contractTerms.js";
+import { termsType } from "../../../shared/billTerms.js";
+import "../../../shared/words/billTerms.js";
 import { billRoutes } from "./routes.js";
 import { online, paperFiles } from "./service.js";
 import "./events.js";
@@ -20,6 +23,7 @@ const resolvers = {
   [overrideType]: overrideResolver,
   [certificationType]: certificationResolver,
   [receiptType]: receiptResolver,
+  [termsType]: termsResolver,
 };
 // The papers of Client billing in the approval engine, and the client's papers.
 // A decision that a phone kept while it was offline is refused here for all.

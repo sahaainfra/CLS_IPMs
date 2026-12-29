@@ -151,6 +151,7 @@ export const chains = {
   BILL_MB: [{"code":"SE","role":"SE","label":"Site Engineer"},{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"}],
   BILL_OVERRIDE: [{"code":"PD","role":"PD","label":"Project Director"}],
   BILL_RECEIPT: [{"code":"ACCMGR","role":"ACCMGR","label":"Accounts Manager"}],
+  BILL_TERMS: [{"code":"PM","role":"PM","label":"Project Manager","when":{"field":"makerIsPm","equals":false},"reason":"The Project Manager made the change"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"billed","equals":true},{"field":"makerIsPm","equals":true}]},"reason":"No bill follows these terms yet"}],
   CLIENT_BILL: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"final","equals":true},{"field":"override","equals":true}]},"reason":"Not a final bill and no gate override"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.

@@ -80,6 +80,7 @@ export function recordEarlierBill(deps, r) {
       certified_net_paise: b.certifiedNetPaise ?? null,
       ledger_bill_id: b.state === "CERTIFIED" ? ledger.id : null,
       note: textOf(b.note, "The note is too long", { most: 500 }),
+      terms_id: b.state === "DRAFT" ? null : rules.terms.termsId,
     });
     lines.forEach((l, i) => {
       const stage = l.stageId && own(g, "proj_payment_stages", l.stageId),

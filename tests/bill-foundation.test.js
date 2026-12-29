@@ -331,6 +331,12 @@ test("a held stage is released by the Project Director, and the bill then runs t
 
   submitBill(deps, ask("mounika.s", {}, draft().id), key());
   const { id } = draft();
+  // Its maker takes it back before anyone decided, and sends it again.
+  const { instanceId } = workflow(deps).protocol(actor("mounika.s"), { docType: "CLIENT_BILL", docId: id });
+  workflow(deps).transition(actor("mounika.s"), instanceId, "withdraw", {}, key());
+  assert.equal(draft().state, "DRAFT");
+  submitBill(deps, ask("mounika.s", {}, id), key());
+  assert.equal(draft().state, "IN_APPROVAL");
   assert.throws(() => act("mounika.s", "CLIENT_BILL", id), { status: 403 });
   act("harish.n", "CLIENT_BILL", id);
   act("venkat.s", "CLIENT_BILL", id);
@@ -449,7 +455,8 @@ test("My work names what waits for the surveyor, the manager and Accounts", () =
 test("the menu has the pages in order, and opens only those that are there", async () => {
   const { groups } = await (await as("ramesh.p"))("ui/navigation"),
     paths = (title) => groups.find((x) => x.title === title)?.pages.map((p) => p.path);
-  assert.deepEqual(paths("Client billing"), ["/bill/settings"]);
+  // ERP-132 opens the billing terms.
+  assert.deepEqual(paths("Client billing"), ["/bill/terms", "/bill/settings"]);
   assert.deepEqual(paths("More billing pages")?.sort(), ["/bill/advances", "/bill/retention"]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Client billing' AND menu=1 ORDER BY position").flat(),

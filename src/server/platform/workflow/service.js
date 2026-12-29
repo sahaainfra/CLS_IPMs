@@ -193,7 +193,12 @@ export function workflow(deps) {
         allowed && users.some((u) => u.id === actor.userId)
           ? [bar[task.seq - 1].decision, "return", "reject"]
           : [],
-      canResubmit: allowed && maker && d.status === "RETURNED",
+      canResubmit:
+        allowed &&
+        maker &&
+        (d.status === "RETURNED" ||
+          // A module whose paper goes back to a draft when it is taken back.
+          (d.status === "WITHDRAWN" && workflowResolvers[d.doc_type]?.sendsWithdrawn === true)),
       canWithdraw:
         allowed &&
         maker &&
@@ -607,7 +612,7 @@ export function workflow(deps) {
     const original = read(actor, task?.instance_id ?? id);
     check(within(actor, "protocol.act", original), 403, "Forbidden");
     // A module that checks its paper again sends it through its own door.
-    if (kind === "resubmit" && original.status === "RETURNED") {
+    if (kind === "resubmit" && ["RETURNED", "WITHDRAWN"].includes(original.status)) {
       const own = workflowResolvers[original.doc_type]?.resend;
       if (own && (db.isTransaction ? own(actor, original, key) : transaction(db, () => own(actor, original, key))))
         return describe(actor, read(actor, original.id));
@@ -666,7 +671,8 @@ export function workflow(deps) {
           comment,
           actor.userId,
           at,
-          pending.id,
+          // A paper that its maker took back has no open task.
+          pending?.id ?? null,
         );
         if(action==="return"&&body.returnTo){
           const target=body.returnTo;

@@ -464,9 +464,10 @@ export function checklist(g, { terms, opt }, bill) {
       reason: known ? found?.reason : "This register is not in the ERP yet",
     };
   };
-  const minimum =
+  const least = terms.partMinimum[bill.billing_part_id] ?? terms.minimumPaise,
+    minimum =
     opt("min_interim_bill") &&
-    terms.minimumPaise &&
+    least &&
     !["FINAL", "ESCALATION"].includes(bill.bill_kind_detail);
   return [
     {
@@ -480,10 +481,10 @@ export function checklist(g, { terms, opt }, bill) {
       label: "Minimum interim bill",
       word: !minimum
         ? "NOT_NEEDED"
-        : bill.gross_paise >= terms.minimumPaise
+        : bill.gross_paise >= least
           ? "DONE"
           : "MISSING",
-      ...(minimum && { minimumPaise: terms.minimumPaise }),
+      ...(minimum && { minimumPaise: least }),
     },
     {
       ...outside(
@@ -534,6 +535,7 @@ export function submitBill(deps, r, key) {
         state: "IN_APPROVAL",
         sent_back: null,
         checklist_json: JSON.stringify(lines),
+        terms_id: rules.terms.termsId,
       },
       fresh,
     );
