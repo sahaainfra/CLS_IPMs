@@ -8,7 +8,7 @@
   "Drawings of the project": {"en": "Drawings of the project", "te": "ప్రాజెక్ట్ డ్రాయింగ్స్", "hi": "प्रोजेक्ट की ड्रॉइंग", "state": "new"},
   "Pick": {"en": "Pick", "te": "ఎంచుకోండి", "hi": "चुनें", "state": "new"},
   "Picked": {"en": "Picked", "te": "ఎంచుకున్నవి", "hi": "चुनी हुई", "state": "new"},
-  "Use the picked drawings: {count}": {"en": "Use the picked drawings: {count}", "te": "ఎంచుకున్న డ్రాయింగ్స్ వాడండి: {count}", "hi": "चुनी ड्रॉइंग लगाएं: {count}", "state": "new"},
+  "Use drawings: {count}": {"en": "Use drawings: {count}", "te": "డ్రాయింగ్స్ వాడండి: {count}", "hi": "ड्रॉइंग लगाएं: {count}", "state": "new"},
   "Only drawings released for construction are offered. Superseded ones and those for review or approval never show here.": {"en": "Only drawings released for construction are offered. Superseded ones and those for review or approval never show here.", "te": "నిర్మాణానికి విడుదల చేసిన డ్రాయింగ్స్ మాత్రమే ఇక్కడ ఉంటాయి. పాతవి, రివ్యూ లేదా అప్రూవల్ కోసం ఉన్నవి ఇక్కడ కనిపించవు.", "hi": "यहां सिर्फ़ निर्माण के लिए जारी ड्रॉइंग मिलती हैं. पुरानी, और रिव्यू या मंज़ूरी वाली ड्रॉइंग यहां नहीं दिखतीं.", "state": "new"},
   "No drawing found": {"en": "No drawing found", "te": "డ్రాయింగ్ దొరకలేదు", "hi": "कोई ड्रॉइंग नहीं मिली", "state": "new"},
   "More drawings match: {count}. Write more of the number or the title.": {"en": "More drawings match: {count}. Write more of the number or the title.", "te": "ఇంకా సరిపోయే డ్రాయింగ్స్: {count}. నంబర్ లేదా పేరు ఇంకొంచెం రాయండి.", "hi": "और मिलती ड्रॉइंग: {count}. नंबर या नाम थोड़ा और लिखें.", "state": "new"},

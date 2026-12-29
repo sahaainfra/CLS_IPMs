@@ -56,7 +56,8 @@ everySize("Drawing picker, file and use log", async (page, w) => {
       path: "audit-reports/fresh-ui/ERP-084/" + name + "-" + w + ".png",
       ...(full && {
         fullPage: true,
-        style: "nav[aria-label=Main]{position:static!important}",
+        style:
+          "nav[aria-label=Main],.jmsPage .phoneAction{position:static!important}",
       }),
     });
   }
@@ -105,6 +106,7 @@ everySize("Drawing picker, file and use log", async (page, w) => {
   // ---------- the file ----------
   await row("LVR-STR-TB-208").getByRole("button", { name: /^Open/ }).click();
   const viewer = page.locator("dialog[open]").last();
+  await expect(viewer.locator("h2")).toHaveText("LVR-STR-TB-208 Rev B");
   await expect(viewer).toContainText("Tower B columns C1 to C24, levels 12 to 15");
   await expect(viewer).toContainText("In use");
   const link = viewer.getByRole("link", { name: "Open the file" }),
@@ -113,7 +115,7 @@ everySize("Drawing picker, file and use log", async (page, w) => {
   expect(file.headers()["content-disposition"]).toContain("inline");
   await review("file", false);
   await viewer.getByRole("button", { name: "Close" }).click();
-  await dialog.getByRole("button", { name: "Use the picked drawings: 2" }).click();
+  await dialog.getByRole("button", { name: "Use drawings: 2" }).click();
   await expect(chips).toHaveCount(2);
   // ---------- off with a reason, and back ----------
   await chips
@@ -129,7 +131,7 @@ everySize("Drawing picker, file and use log", async (page, w) => {
   await expect(line).toContainText("Removed: Only the column heads are measured");
   await line.getByRole("button", { name: "Pick drawings" }).click();
   await row("LVR-STR-TB-112").getByRole("button", { name: /^Pick/ }).click();
-  await dialog.getByRole("button", { name: "Use the picked drawings: 2" }).click();
+  await dialog.getByRole("button", { name: "Use drawings: 2" }).click();
   await expect(chips).toHaveCount(2);
   await expect(line).not.toContainText("Removed:");
   // The columns were picked by hand: they go without a reason.

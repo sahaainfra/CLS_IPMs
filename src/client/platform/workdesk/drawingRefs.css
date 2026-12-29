@@ -44,7 +44,8 @@
   vertical-align: -3px;
 }
 /* A later revision came: words, with a colour beside them. */
-.drawOld {
+.drawOld,
+.frame .drawFile p.drawOld {
   display: block;
   padding: 5px 9px;
   border-radius: 8px;

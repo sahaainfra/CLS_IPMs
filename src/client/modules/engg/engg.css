@@ -293,4 +293,7 @@
   .enggDays input {
     width: 140px;
   }
+  .enggLog :is(td:first-child, .enggLink) {
+    white-space: nowrap;
+  }
 }

@@ -96,10 +96,7 @@ export function DrawingFile({ actor, revisionId }) {
     <div className="drawFile">
       <div className="drawHead">
         <span>
-          <b>
-            {d.drawingNo} · {"Rev " + d.revision}
-          </b>
-          <span>{d.title}</span>
+          <b>{d.title}</b>
           {d.issuedAt && (
             <small>{t("Issued {date}", { date: fullDate(d.issuedAt) })}</small>
           )}
@@ -125,7 +122,7 @@ export function DrawingFile({ actor, revisionId }) {
             <iframe
               className="drawPaper"
               title={d.drawingNo + " Rev " + d.revision}
-              src={file}
+              src={file + "#toolbar=0&navpanes=0&view=Fit"}
             />
           )}
           <a className="drawLink" href={file} target="_blank" rel="noreferrer">

@@ -186,6 +186,11 @@ function PickSheet({ actor, projectId, work, refs, first, use, close }) {
         rows.filter((x) => !x.from),
       ],
     ].filter(([, list]) => list.length);
+  // The file takes the place of the list and gives it back, with what was picked.
+  if (open)
+    return (
+      <DrawingViewer actor={actor} drawing={open} close={() => view(null)} />
+    );
   return (
     <Overlay title={t("Pick drawings")} close={close} t={spoken(actor)}>
       <div className="drawPick">
@@ -266,14 +271,10 @@ function PickSheet({ actor, projectId, work, refs, first, use, close }) {
             {t("Cancel")}
           </button>
           <button type="button" className="primary" onClick={() => use(picked)}>
-            {t("Use the picked drawings: {count}", { count: picked.length })}
+            {t("Use drawings: {count}", { count: picked.length })}
           </button>
         </div>
       </div>
-      {open &&
-        beside(
-          <DrawingViewer actor={actor} drawing={open} close={() => view(null)} />,
-        )}
     </Overlay>
   );
 }
