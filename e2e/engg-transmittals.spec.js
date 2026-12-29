@@ -159,7 +159,7 @@ everySize(
     await expect(button("Acknowledge")).toBeVisible();
     await review("copy");
     if (w !== 360) {
-      await root.locator("input[type=file]").setInputFiles("seeds/demo/site-photo.png");
+      await root.locator("input[type=file]").setInputFiles("seeds/demo/service-after.png");
       await expect(root.locator(".threadFile")).toBeVisible();
       await button("Acknowledge").click();
       await expect(root).toContainText("Acknowledged");
