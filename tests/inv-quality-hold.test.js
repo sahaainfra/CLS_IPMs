@@ -154,7 +154,7 @@ test("a failed test stops what is left and names the slips", () => {
     );
     assert.deepEqual(
       told.map((t) => t.login),
-      ["deepa.s", "ramesh.p"],
+      ["deepa.s", "murali.d", "ramesh.p"],
     );
     assert.match(told[1].detail, /ISS-0500 · LVR-A\.04\.001/);
   });
@@ -252,12 +252,13 @@ test("only the PM of the project and the PD of the company change it", async () 
   const told = row(
     "SELECT group_concat(login) l FROM (SELECT u.login FROM ui_work_items w JOIN iam_users u ON u.id=w.user_id WHERE w.title LIKE 'Hold until test report%' ORDER BY u.login)",
   ).l;
-  assert.match(told, /deepa\.s/);
+  // The Quality Manager of both projects.
+  assert.match(told, /murali\.d/);
   assert.match(told, /naresh\.p|raju\.k/);
 });
 
 // ---------- which materials need a test ----------
-// The demo has no Quality Manager, so the test gives a project one.
+// A Quality Manager of one project alone.
 const qualityManager = (projectId = lake, login = "padma.l") => {
   const old = row(
     "SELECT * FROM iam_assignments WHERE role_code='QCE' LIMIT 1",

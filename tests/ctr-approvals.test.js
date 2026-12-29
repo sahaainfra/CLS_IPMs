@@ -180,7 +180,7 @@ test("every demo paper says who made it, who checked, who approved and what was 
       "CHECK|PMSUP|APPROVED|Srinu M|2026-12-18|",
       "CHECK|HSEE|APPROVED|Rafi K|2026-12-18|",
       "CHECK|HRMGR|APPROVED|Suresh K|2026-12-18|",
-      "CHECK|QCE|WAITING|Deepa S||",
+      "CHECK|QCE|WAITING|Deepa S/Rajesh V||",
       "APPROVE|PM|PENDING|Venkat S||",
       "FINANCE|FIN|PENDING|Lakshmi V||",
     ],
@@ -194,7 +194,7 @@ test("every demo paper says who made it, who checked, who approved and what was 
     "CTR_RET_RELEASE RTR-0001": [
       ["Mounika S", "2026-12-18"],
       "CHECK|SE|PENDING|Gopal K||",
-      "CHECK|QCE|PENDING|Deepa S||",
+      "CHECK|QCE|PENDING|Deepa S/Rajesh V||",
       "APPROVE|PM|PENDING|Venkat S||",
       "FINANCE|FIN|PENDING|Lakshmi V||",
       "APPROVE|PD|SKIPPED|||below ₹5,00,000.00",
