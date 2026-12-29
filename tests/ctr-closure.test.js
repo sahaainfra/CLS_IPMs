@@ -474,6 +474,12 @@ test("the completion certificate, its remarks and its print", async () => {
     { workOrderId: "WOP-0003" },
     409,
   );
+  assert.deepEqual(
+    (await qs("ctr/completion-certificates?" + road)).orders.map(
+      (r) => r.reference,
+    ),
+    ["WOP-0002"],
+  );
   const c = await qs("ctr/completion-certificates", "POST", body, 201);
   assert.equal(c.reference, "SCC-0001");
   await qs("ctr/completion-certificates", "POST", body, 409);

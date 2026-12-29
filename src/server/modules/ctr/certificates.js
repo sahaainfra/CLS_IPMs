@@ -119,13 +119,17 @@ export function listCertificates(d, r) {
     enabled: on,
     orders:
       on && can(r.actor, make, { projectId: project })
-        ? g.s.all(
-            `SELECT o.id,o.reference,c.name firm FROM ctr_work_orders o JOIN ctr_subcontractors f ON f.id=o.subcontractor_id JOIN mdm_catalog c ON c.id=f.partner_id
+        ? g.s
+            .all(
+              `SELECT o.*,c.name firm FROM ctr_work_orders o JOIN ctr_subcontractors f ON f.id=o.subcontractor_id JOIN mdm_catalog c ON c.id=f.partner_id
              WHERE o.company_id=? AND o.project_id=? AND o.state='CLOSED' AND o.deleted_at IS NULL
               AND NOT EXISTS(SELECT 1 FROM ctr_closures n WHERE n.work_order_id=o.id AND n.kind='${kind}' AND n.deleted_at IS NULL AND n.state NOT IN (${dead})) ORDER BY o.reference`,
-            g.s.c,
-            project,
-          )
+              g.s.c,
+              project,
+            )
+            // Closed before the ERP: its value is not recorded.
+            .filter((o) => accounts({ ...g, o }).certified > 0)
+            .map((o) => ({ id: o.id, reference: o.reference, firm: o.firm }))
         : [],
     rows: g.s
       .all(

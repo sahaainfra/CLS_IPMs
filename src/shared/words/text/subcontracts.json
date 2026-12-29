@@ -593,7 +593,7 @@
   "Close the work order": {"en": "Close the work order", "te": "వర్క్ ఆర్డర్ ముగించండి", "hi": "वर्क ऑर्डर बंद करें", "state": "new"},
   "Make the certificate": {"en": "Make the certificate", "te": "సర్టిఫికెట్ తయారు చేయండి", "hi": "सर्टिफ़िकेट बनाएँ", "state": "new"},
   "Make the final bill": {"en": "Make the final bill", "te": "ఫైనల్ బిల్లు చేయండి", "hi": "फ़ाइनल बिल बनाएँ", "state": "new"},
-  "Start the no-dues": {"en": "Start the no-dues", "te": "నో-డ్యూస్ మొదలుపెట్టండి", "hi": "नो-ड्यूज़ शुरू करें", "state": "new"},
+  "Start the no-dues": {"en": "Start the no-dues", "te": "నో-డ్యూస్ మొదలు", "hi": "नो-ड्यूज़ शुरू करें", "state": "new"},
   "Open checklist": {"en": "Open checklist", "te": "చెక్‌లిస్ట్ చూడండి", "hi": "चेकलिस्ट देखें", "state": "new"},
   "The closing checklist and no-dues are switched off": {"en": "The closing checklist and no-dues are switched off", "te": "ముగింపు చెక్‌లిస్ట్, నో-డ్యూస్ ఆఫ్‌లో ఉన్నాయి", "hi": "समापन चेकलिस्ट और नो-ड्यूज़ बंद हैं", "state": "new"},
   "No dues": {"en": "No dues", "te": "నో-డ్యూస్", "hi": "नो-ड्यूज़", "state": "new"},

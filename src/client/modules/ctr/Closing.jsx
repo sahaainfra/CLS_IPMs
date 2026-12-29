@@ -20,7 +20,6 @@ import { Overlay } from "../../platform/shell/ShellParts";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { usePhone } from "../../platform/workdesk/PageHeader";
-import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { money } from "./OrderList";
 import { Row, Step } from "./labourParts";
 import {
@@ -471,7 +470,7 @@ function Record({ x, actor, go, hasPath }) {
           </p>
         ))}
       {phone && tab === "Details" && actions.length > 0 && (
-        <PhoneActionBar t={t}>{actions}</PhoneActionBar>
+        <div className="noteActs phoneAction">{actions}</div>
       )}
       {asking === startTitle && (
         <Ask
