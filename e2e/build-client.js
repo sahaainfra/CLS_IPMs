@@ -21,6 +21,8 @@ export async function buildClient() {
 }
 
 export default async function setup() {
+  // A client built beforehand from the same files serves several test runs.
+  if (process.env.CLS_E2E_CLIENT) return;
   const directory = await buildClient();
   process.env.CLS_E2E_CLIENT = directory.path;
   return () => {

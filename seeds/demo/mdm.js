@@ -203,7 +203,10 @@ export function seedMdmRows(db, config) {
           // Made up: no telephone has this number.
           phone: "00000 0" + (a ? "36" : "37") + String(n + 1).padStart(2, "0"),
           gstin:
-            (a ? "36DEMOA" : "37DEMOB") + String(n + 1).padStart(4, "0") + "A1Z1",
+            // Krishna Piling already holds 37DEMOB0008A1Z1, so the consultants count from 21.
+            (a ? "36DEMOA" : "37DEMOB") +
+            String(n + 1 + (kind === "Consultant" ? 20 : 0)).padStart(4, "0") +
+            "A1Z1",
         },
       ]),
       [

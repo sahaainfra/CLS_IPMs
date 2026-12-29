@@ -59,8 +59,14 @@ test.describe("translated text measurements", () => {
   usePersonalServer(undefined, Date.now, (m) => messages.push(m));
   test("walk selected pages and open dialogs", async ({ page }, info) => {
     test.setTimeout(0);
-    const module = process.env.WORDS_MODULE;
-    const prefix = module === "stores" ? "inv" : module;
+    // One module, or several with commas between them in one walk.
+    const modules = (process.env.WORDS_MODULE || "").split(",").filter(Boolean);
+    const prefixes = modules.map((name) => (name === "stores" ? "inv" : name));
+    const reached = new Set();
+    const inModule = (entry, prefix) =>
+      entry.path.split("/")[1] === prefix ||
+      entry.path === "/" + prefix ||
+      entry.title.toLowerCase() === prefix;
     const widths =
       info.project.name === "mobile" ? [360, 390] : [page.viewportSize().width];
     const out = process.env.WORDS_MEASURE;
@@ -82,11 +88,11 @@ test.describe("translated text measurements", () => {
       const paths = (await response.json()).data.entries.filter(
         (entry) =>
           !seen.has(entry.path) &&
-          (!prefix ||
-            entry.path.split("/")[1] === prefix ||
-            entry.path === "/" + prefix ||
-            entry.title.toLowerCase() === prefix),
+          (!prefixes.length || prefixes.some((prefix) => inModule(entry, prefix))),
       );
+      for (const entry of paths)
+        for (const prefix of prefixes)
+          if (inModule(entry, prefix)) reached.add(prefix);
       if (!paths.length) continue;
       for (const entry of paths) seen.add(entry.path);
       for (const language of ["en", "te", "hi"]) {
@@ -180,10 +186,11 @@ test.describe("translated text measurements", () => {
           }
         }
       }
-      if (prefix === "settings/words" && seen.size) break;
+      if (prefixes.length === 1 && prefixes[0] === "settings/words" && seen.size) break;
     }
     expect(seen.size).toBeGreaterThan(0);
-    if (!prefix) {
+    expect([...reached].sort()).toEqual([...new Set(prefixes)].sort());
+    if (!prefixes.length) {
       expect(seen).toContain("/ctr/work-orders/new");
       expect(seen).toContain("/ctr/sub-bills/new");
       expect(seen.size).toBeGreaterThanOrEqual(404);
