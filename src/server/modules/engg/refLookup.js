@@ -11,7 +11,7 @@ import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
 import { pageOf } from "../inv/requisitions.js";
 import { store } from "../updates/store.js";
-import { revisionWord } from "./register.js";
+import { bandOf, revisionWord } from "./register.js";
 import {
   enggScope,
   inUseSql,
@@ -247,7 +247,7 @@ export function stateList(deps, r) {
 // The file of a revision as it stands, for as long as the person is signed in.
 // The rights are checked at every opening.
 export async function openFile(deps, r) {
-  const { actor, revision, drawing } = revisionScope(
+  const { actor, s, revision, drawing } = revisionScope(
     deps,
     r.actor,
     r.params.id,
@@ -262,8 +262,10 @@ export async function openFile(deps, r) {
       revision.file_id,
       Object.fromEntries(new URL(downloadUrl, "http://erp").searchParams),
     ),
-    // An old sheet carries its red band here too (ERP-083).
-    { bytes, mime } = file.band ? await banded(file, file.band) : file;
+    // An old sheet carries its red band here too (ERP-083). The revision says so:
+    // the same file can hang on another record that knows no band.
+    band = bandOf({ s }, revision),
+    { bytes, mime } = band ? await banded(file, band) : file;
   return {
     inline: true,
     bytes,

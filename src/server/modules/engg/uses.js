@@ -197,7 +197,7 @@ export function finishTasks(g, source, drawingIds) {
 // person whose turn it is are told. A closed record stays as it was.
 on("engg.revision.superseded", (p, actor, deps) => {
   const s = store(deps, actor),
-    g = { deps, actor, s, day: p.at.slice(0, 10) };
+    g = { deps, actor, s, day: today(deps) };
   if (!optionOf(s, p.projectId, "engg.opt.reflag_on_new_revision")) return;
   for (const row of s.all(
     "SELECT * FROM engg_drawing_uses WHERE company_id=? AND revision_id=? AND result='OK' AND source_id IS NOT NULL AND superseded_at IS NULL AND deleted_at IS NULL ORDER BY used_at",
@@ -317,11 +317,18 @@ const columns = [
   ["words", "Reason", 40],
 ].map(([key, label, width]) => ({ key, label, width }));
 export const usesReport = "engg-uses";
+const most = 5000;
 function usesFile(deps, r) {
   const { s, q, projects, where, args, chip, first, last } = filtered(deps, r);
   check(q.format === "xlsx", 422, "Choose Excel");
+  // A file that leaves rows out would look like the whole log.
+  check(
+    s.one("SELECT count(*) AS n " + from + where + chip, ...args).n <= most,
+    422,
+    "More than 5000 rows match. Choose a shorter period",
+  );
   const rows = s
-      .all(`${fields} ${from}${where}${chip} ORDER BY x.used_at DESC,x.id LIMIT 5000`, ...args)
+      .all(`${fields} ${from}${where}${chip} ORDER BY x.used_at DESC,x.id`, ...args)
       .map((x) => ({
         time: longDateTime(x.used_at),
         person: x.person,

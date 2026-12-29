@@ -343,6 +343,11 @@ test("a model with its version from the pages: once with one key, no second time
     drawing = one("SELECT r.id FROM engg_drawing_revisions r JOIN engg_drawings d ON d.id=r.drawing_id WHERE d.drawing_no='LVR-STR-CH-101'").id,
     foreign = one("SELECT id FROM engg_drawing_revisions WHERE project_id=?", bridge).id;
   await planner(`bim/models/${made.id}/versions`, "POST", { uploadId: u.id, drawingRevisionIds: [foreign] }, 422);
+  // A revision that waits for its approval is not told to the Planning Engineer.
+  const early = one("SELECT r.id FROM engg_drawing_revisions r JOIN engg_drawings d ON d.id=r.drawing_id WHERE d.drawing_no='LVR-STR-TB-305' AND r.revision='C'").id,
+    offered = (await planner("bim/model-options?projectId=" + lake)).drawings.map((d) => d.id);
+  assert.ok(offered.includes(drawing) && !offered.includes(early));
+  await planner(`bim/models/${made.id}/versions`, "POST", { uploadId: u.id, drawingRevisionIds: [early] }, 422);
   const added = await planner(`bim/models/${made.id}/versions`, "POST", { uploadId: u.id, note: "First", drawingRevisionIds: [drawing] }, 201);
   const [v] = added.versions;
   assert.deepEqual(

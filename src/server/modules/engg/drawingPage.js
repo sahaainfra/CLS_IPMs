@@ -21,7 +21,7 @@ import { copiesOf, copyWord } from "./copies.js";
 import { elementRows } from "./elements.js";
 import { blockedBy, releasesOf } from "./issue.js";
 import { instanceOf, protocolOf } from "./papers.js";
-import { linksOf, revisionWord, waitsAtClient } from "./register.js";
+import { bandOf, linksOf, revisionWord, waitsAtClient } from "./register.js";
 import { fileUrl } from "./registerList.js";
 import {
   drawings,
@@ -253,7 +253,8 @@ export function compareRevisions(deps, r) {
 // The file of a revision under an address that stays. A replaced one comes with
 // its band on every page.
 export async function revisionFile(deps, r) {
-  const { revision } = revisionScope(deps, r.actor, r.params.id, drawingView, flag),
+  const { s, revision } = revisionScope(deps, r.actor, r.params.id, drawingView, flag),
+    band = bandOf({ s }, revision),
     kind = r.query?.variant ?? "original";
   check(revision.file_id, 404, "No file yet");
   check(["original", "preview"].includes(kind), 422, "Check the filter");
@@ -266,5 +267,6 @@ export async function revisionFile(deps, r) {
     revision.file_id,
     Object.fromEntries(new URL(link, "http://erp").searchParams),
   );
-  return file.band ? banded(file, file.band) : file;
+  // The revision says it, not the record that let the person read the file.
+  return band ? banded(file, band) : file;
 }
