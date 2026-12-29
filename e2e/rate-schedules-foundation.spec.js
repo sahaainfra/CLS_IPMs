@@ -80,10 +80,11 @@ everySize(
     await expect(card("TENDER").locator("li")).toHaveCount(23);
     await expect(card("authorities")).toContainText("Lakeview Developers");
     await expect(card("authorities")).toContainText("CPWD-DSR-CIV 2023");
-    // Every option of the step is on, but the fee of a tender.
+    // Every option of the step is on, but the fee of a tender, and at 390 the
+    // one that the size of 360 switched off before.
     await expect(
       root.locator('.rateSwitch[role="switch"][aria-checked="false"]'),
-    ).toHaveCount(1);
+    ).toHaveCount(w === 390 ? 2 : 1);
     await expect(
       root.locator('[data-option="bd.rates.own_rate_stale_days"] .rateSwitch'),
     ).toHaveText("90 days");
