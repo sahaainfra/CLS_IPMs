@@ -58,6 +58,7 @@ import {
 } from "./orderRevisions.js";
 import { hasTemplates, termsOn } from "./terms.js";
 import {
+  cardTerms,
   mustHaveValues,
   printedTerms,
   refreshTerms,
@@ -1411,6 +1412,7 @@ export const orderResolver = (deps, route) => ({
       amountPaise: o.amount_paise,
       totalPaise: lines.reduce((n, l) => n + taxOf(l), o.amount_paise),
       ...gateOfLines(lines),
+      ...cardTerms(g, o),
       link: cardLink(ordersPath, d),
     };
   },

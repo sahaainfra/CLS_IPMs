@@ -405,6 +405,16 @@ test("an own or an edited clause adds the step of the matrix, and the standard t
     );
     o = send("anand.k", o.id);
     assert.equal(o.amountPaise, 3400000);
+    // The approver reads on the card which clauses are not standard.
+    assert.deepEqual(
+      deps.workflowResolvers[o.route].card({
+        company_id: "CLS",
+        project_id: "NH44-B",
+        doc_id: o.id,
+        submitted_by: actor("anand.k").userId,
+      }).changedTerms,
+      ["Rejection and replacement", "Fresh stock only"],
+    );
     // A small order goes on to the Project Director, by the matrix alone.
     approveAll(o, ["rajesh.b", "venkat.s", "lakshmi.v"]);
     assert.deepEqual(one("anand.k", o.id).waitingWith, ["Mahesh R"]);

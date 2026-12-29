@@ -49,6 +49,7 @@ import {
   vendorReady,
 } from "./orders.js";
 import {
+  cardTerms,
   changedTerms,
   copyTerms,
   mustHaveValues,
@@ -897,6 +898,7 @@ export const revisionResolver = (deps) => {
         }),
         gateResult: rev.gate_result,
         gateWords: rev.gate_words,
+        ...(rev.kind === "AMEND" && cardTerms(g, order, rev)),
         reason: rev.reason,
         link:
           ordersPath +

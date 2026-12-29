@@ -276,6 +276,15 @@ export function openDeviations(rows, before = []) {
     );
   });
 }
+// The clauses that an approver has to read, for the card of the approval.
+export function cardTerms(g, order, revision = null) {
+  if (!termsOn(g.deps, g.s.c)) return {};
+  const changed = openDeviations(
+    rowsOf(g, order.id, revision?.id ?? null),
+    revision ? termsInForce(g, order) : [],
+  );
+  return changed.length ? { changedTerms: changed.map((r) => r.title) } : {};
+}
 // What the approval matrix reads. A value, like shorter credit, is a change of
 // the terms; the text of a clause also names its category.
 export function termsContext(g, order, revision = null) {

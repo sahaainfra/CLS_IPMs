@@ -736,6 +736,9 @@ function Order({ actor, route, go, scope, hasPath, t }) {
                       <> · {t(hireBases[data.lines[0].work.basis].label)}</>
                     )}
                     {data.gate.words && <> · {t(gateWord(data.gate.words))}</>}
+                    {data.termsState?.deviations > 0 && (
+                      <> · {t("Terms deviation")}</>
+                    )}
                   </>
                 }
               />
