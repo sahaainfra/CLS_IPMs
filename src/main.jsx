@@ -18,6 +18,11 @@ applySavedTheme();
 const CheckPaper = lazy(() => import("./client/modules/core/CheckPaper"));
 // The code of a paper opens its check page, with or without a login.
 const checkCode = location.hash.match(/^#check\?([\w-]{10,60})$/)?.[1];
+// The letter of a subcontractor opens from its link without a login.
+const AnswerBalance = lazy(
+  () => import("./client/modules/ctr/AnswerBalance"),
+);
+const letterLink = location.hash.match(/^#statement\?([a-f0-9]{64})$/)?.[1];
 function App() {
   const [device, setDevice] = useState({});
   const [actor, setActor] = useState(undefined);
@@ -115,6 +120,10 @@ createRoot(document.getElementById("root")).render(
     {checkCode ? (
       <Suspense fallback={null}>
         <CheckPaper code={checkCode} />
+      </Suspense>
+    ) : letterLink ? (
+      <Suspense fallback={null}>
+        <AnswerBalance link={letterLink} />
       </Suspense>
     ) : (
       <App />

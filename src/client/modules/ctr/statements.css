@@ -1,0 +1,253 @@
+/* Sizes come from src/client/platform/layout.css. */
+.stmAsk {
+  display: grid;
+  gap: 8px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 8px 13px 6px;
+}
+.stmAsk > label {
+  gap: 3px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.stmAsk > label:has(select) {
+  grid-column: 1/-1;
+}
+.stmColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+.stmColumns > * {
+  min-width: 0;
+}
+.stmPage {
+  grid-template-columns: minmax(0, 1fr);
+}
+.stmScroll {
+  overflow-x: auto;
+  margin-inline: 7px;
+}
+.jmsPage .stmTable {
+  width: 100%;
+  font-size: var(--detail-size);
+}
+.jmsPage .stmTable :is(th, td) {
+  height: 34px;
+  padding: 6px;
+  vertical-align: middle;
+  overflow-wrap: normal;
+}
+.jmsPage .stmTable th {
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.jmsPage .stmTable td[data-key="project"],
+.jmsPage .stmTable td[data-key="day"],
+.jmsPage .stmTable td[data-key="invoiceOn"],
+.jmsPage .stmTable td[data-key="due"],
+.jmsPage .stmTable td[data-key="bill"],
+.jmsPage .stmTable td[data-key="document"],
+.jmsPage .stmTable td[data-key="order"],
+.jmsPage .stmTable td[data-key="wbs"],
+.jmsPage .stmTable td[data-key="ra"],
+.jmsPage .stmTable td[data-key="quarter"] {
+  white-space: nowrap;
+}
+.jmsPage .stmTable td:is([data-key="description"], [data-key="work"]) {
+  min-width: 170px;
+}
+.jmsPage .stmTable td:is([data-key="words"], [data-key="detail"]) {
+  min-width: 180px;
+}
+.jmsPage .stmTable :is(tr[data-total="true"], tfoot tr) > td {
+  font-weight: 700;
+  color: var(--ink);
+}
+.jmsPage .stmTable tfoot td {
+  border-top: 2px solid var(--edge);
+}
+.frame.frame .content .stmTable .noteOpen {
+  --target-margin: 0;
+  min-width: 0;
+  padding: 0;
+  border-inline: 0;
+  box-shadow: none;
+  background-color: transparent;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) and (not (pointer: coarse)) {
+  .frame.frame .content .stmTable .noteOpen {
+    border: 0;
+  }
+}
+.stmLine + .stmLine {
+  border-top: 1px solid var(--edge);
+}
+.frame.frame .content .stmLine {
+  align-items: start;
+}
+.frame.frame .content .stmLine > .closingState {
+  display: grid;
+  justify-items: end;
+  white-space: nowrap;
+}
+.stmPage .noteTotal {
+  margin: 6px 7px 0;
+}
+.stmPage .noteBand {
+  flex-wrap: wrap;
+}
+.stmPage .noteBand strong {
+  font-size: 22px;
+  white-space: nowrap;
+}
+.stmBody {
+  display: contents;
+}
+/* The statement scrolls above its button, so no row stands behind it. */
+@media (max-width: 767px) {
+  .stmPage:has(> .phoneAction) {
+    max-height: calc(
+      100dvh - var(--top-height) - var(--bottom) - 2 * var(--page-inset)
+    );
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .stmPage:has(> .phoneAction) > .stmBody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--section-gap);
+    overflow-y: auto;
+    scroll-padding-block: var(--section-gap);
+  }
+  .frame .stmPage:has(> .stmBody) > .phoneAction:not(:empty) {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+    background: none;
+  }
+  .stmPage > .phoneAction > button {
+    flex: 1 1 0;
+    width: auto;
+  }
+}
+@media (min-width: 700px) {
+  .stmAsk {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .stmAsk > label:has(select) {
+    grid-column: auto;
+  }
+  .stmColumns {
+    gap: 14px;
+  }
+}
+@media (min-width: 1080px) {
+  .stmColumns {
+    grid-template-columns: minmax(0, 2.4fr) minmax(280px, 1fr);
+  }
+}
+/* The page behind the link of a letter. */
+.answerPage {
+  display: grid;
+  gap: 10px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px;
+}
+.answerPage > header:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.answerForm {
+  display: grid;
+  gap: 10px;
+  padding: 12px 13px 8px;
+}
+.answerForm label {
+  display: grid;
+  gap: 4px;
+}
+.answerPick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.answerPage .answerPick > [aria-pressed="true"] {
+  border-color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+  color: var(--brand-desk-heading);
+}
+.answerPage .noteActs {
+  padding: 0;
+}
+/* The list of reports: name on the left, its two files on the right. */
+.repGroups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+.repLinks {
+  padding-top: 4px;
+}
+.repList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.repList > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 7px;
+  padding: 9px 6px;
+}
+.repList > li + li {
+  border-top: 1px solid var(--edge);
+}
+.repList li > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.repList small {
+  color: var(--muted);
+}
+.repList .repLast {
+  font-size: 12px;
+}
+.repList select {
+  max-width: 260px;
+  margin-block: 4px;
+}
+.repFiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(84px, 1fr));
+  gap: 8px;
+}
+@media (max-width: 767px) {
+  .repList > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .repList select {
+    max-width: none;
+    width: 100%;
+  }
+}
+@media (min-width: 1080px) {
+  .repGroups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}

@@ -26,13 +26,14 @@ const lines = {
   ctr_retention_releases: [],
   ctr_closures: [],
   ctr_pay_waivers: [],
+  ctr_balance_confirmations: [],
   proc_comparisons: [],
 };
 const typesOf = (entity) =>
   Object.keys(subPapers).filter((type) => subPapers[type].entity === entity);
 // Working columns say nothing to a reader, and a code is nobody's to read.
 const silent =
-  /(_json|_check|_key|_id)$|^(attempts|working|history|acceptance|order_detail|work_detail|work_choice|data|previous|detail|categories|codes?)$/;
+  /(_json|_check|_key|_id)$|^(attempts|code_at|link_until|working|history|acceptance|order_detail|work_detail|work_choice|data|previous|detail|categories|codes?)$/;
 // The fields of a registration as the page shows them, with the numbers masked.
 function fieldsOf(json) {
   const { bank, ...f } = masked(JSON.parse(json));
@@ -77,11 +78,17 @@ function recordFiles(deps, entity) {
       return own?.(actor, id) ?? null;
     // The approval of the paper decides who reads its history.
     const types = typesOf(entity),
-      open = types.some(
-        (type) =>
-          deps.workflowResolvers[type]?.canView(actor, id, row.project_id) ===
-          true,
-      ),
+      // A letter is approved by nobody. Who sees the money may read it.
+      letter =
+        entity === "ctr_balance_confirmations" &&
+        can(actor, moneyView, { projectId: row.project_id }),
+      open =
+        letter ||
+        types.some(
+          (type) =>
+            deps.workflowResolvers[type]?.canView(actor, id, row.project_id) ===
+            true,
+        ),
       rule = own?.(actor, id) ?? {
         projectId: row.project_id,
         canView: open,
@@ -89,7 +96,7 @@ function recordFiles(deps, entity) {
       };
     return {
       ...rule,
-      ...(types.length && { canAudit: open }),
+      ...((types.length || letter) && { canAudit: open }),
       tells,
       hides: !can(actor, moneyView, { projectId: row.project_id }),
       get related() {
@@ -148,6 +155,7 @@ const printed = {
   "retention-releases": "ctr_retention_releases",
   "no-dues": "ctr_closures",
   "completion-certificates": "ctr_closures",
+  "balance-confirmations": "ctr_balance_confirmations",
 };
 export function noteOpened(deps, actor, path, { id, rev }, paper) {
   const entity = printed[path.split("/")[2]],
