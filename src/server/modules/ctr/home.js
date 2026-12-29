@@ -1,5 +1,6 @@
 import { settingOf } from "./values.js";
 import {financeNeeds} from "./financeAlerts.js";
+import { letterNeeds } from "./balanceLetters.js";
 import { lateSubApprovals } from "./approvals.js";
 import { can } from "../../platform/authz/index.js";
 import { buildHome } from "../../platform/widgets/home.js";
@@ -852,7 +853,7 @@ export function ctrNeeds(deps, actor, projectId) {
     surveyor = holds("QS"),
     finance = holds("ACCMGR", "ACC"),
     manager = holds("PM");
-  const reminders = [...lateSubApprovals(deps, actor, projectId), ...financeNeeds(deps, actor, projectId)];
+  const reminders = [...lateSubApprovals(deps, actor, projectId), ...letterNeeds(deps, actor, projectId), ...financeNeeds(deps, actor, projectId)];
   if (!site && !surveyor && !finance && !manager) return reminders;
   const s = store(deps, actor),
     x = projectData(deps, actor, s, projectId),
