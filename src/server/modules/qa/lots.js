@@ -67,7 +67,9 @@ function addTest(g, plan, line, fields) {
   });
 }
 // How many tests of this line a new lot brings, and the quantity they answer for.
+// After a test that failed, or when there is none, the next load is always tested.
 function asked(g, plan, line, lot) {
+  const last = line.frequency === "LOT" ? null : lastOf(g, plan.material, line.key);
   if (line.frequency === "SOURCE") {
     const before = g.s.one(
       "SELECT l.supplier,l.brand FROM qa_material_lots l JOIN qa_test_plans p ON p.id=l.plan_id WHERE l.company_id=? AND l.project_id=? AND l.item_id=? AND p.material=? AND l.id<>? AND l.deleted_at IS NULL ORDER BY l.received_on DESC,l.rowid DESC LIMIT 1",
@@ -78,7 +80,13 @@ function asked(g, plan, line, lot) {
       lot.id,
     );
     return {
-      n: Number(!before || before.supplier !== lot.supplier || before.brand !== lot.brand),
+      n: Number(
+        !before ||
+          !last ||
+          last.passed === 0 ||
+          before.supplier !== lot.supplier ||
+          before.brand !== lot.brand,
+      ),
     };
   }
   // A quantity counts only in the unit of the plan.
@@ -86,9 +94,8 @@ function asked(g, plan, line, lot) {
     every = !unit || sameUnit(unit, lot.unit) ? line.everyMilli : null;
   if (line.frequency === "LOT")
     return { n: testsInLot({ everyMilli: every }, lot.quantity_milli) };
-  const last = lastOf(g, plan.material, line.key),
-    total = receivedOf(g, plan.material);
-  if (!last)
+  const total = receivedOf(g, plan.material);
+  if (!last || last.passed === 0)
     return { n: testsInLot({ everyMilli: every }, lot.quantity_milli), counted: total };
   const since = total - (last.counted_milli ?? 0),
     byQuantity = every ? Math.floor(since / every) : 0;
@@ -161,15 +168,41 @@ export const isOptional = (test, word) =>
   word === "NO_REPORT" &&
   !test.contract &&
   ["PLANNED", "SAMPLED", "SENT"].includes(test.state);
+// A test by quantity, by days or by supplier answers for the loads after it as well.
+// For each line of the plan that brought this lot no test: the newest test before
+// the lot, or a later one that passed.
+function coverOf(g, lot, plan, rows) {
+  return linesOf(plan)
+    .filter((l) => l.frequency !== "LOT" && !rows.some((t) => t.line_key === l.key))
+    .map((l) => {
+      const all = g.s.all(
+        "SELECT * FROM qa_tests WHERE company_id=? AND project_id=? AND material=? AND line_key=? AND state<>'CANCELLED' AND deleted_at IS NULL ORDER BY due_on DESC,rowid DESC",
+        g.s.c,
+        g.projectId,
+        plan.material,
+        l.key,
+      );
+      const before = all.findIndex((t) => t.created_at <= lot.created_at);
+      return (
+        all.slice(0, before + 1).find((t) => t.state === "APPROVED" && t.passed === 1) ??
+        all[before] ??
+        null
+      );
+    });
+}
 // What stands against the acceptance, and whether the certificate has to carry it.
-function verdictOf(lot, plan, rows, word) {
+function verdictOf(lot, plan, rows, word, cover) {
   const live = rows.filter((t) => t.state !== "CANCELLED" && !isOptional(t, word)),
-    done = live.filter((t) => t.state === "APPROVED"),
-    open = live.filter((t) => t.state !== "APPROVED"),
+    asks = [...live, ...cover.map((t) => t ?? {})],
+    done = asks.filter((t) => t.state === "APPROVED"),
+    open = asks.filter((t) => t.state !== "APPROVED"),
     certificate = !!lot.certificate_file_id;
   if (live.some((t) => t.passed === 0))
     return { stop: "A test of this lot failed. Reject the lot" };
-  if (!open.length && done.length) return { stop: null, reason: false };
+  if (cover.some((t) => t?.passed === 0))
+    return { stop: "The last test of this material failed" };
+  if (!open.length && done.length)
+    return { stop: null, reason: false, covered: !live.length };
   const first = open.filter((t) => !t.later);
   if (!first.length && done.length)
     return certificate
@@ -179,7 +212,11 @@ function verdictOf(lot, plan, rows, word) {
     return certificate
       ? { stop: null, reason: true, onCertificate: true }
       : { stop: "Upload the certificate of this lot first" };
-  return { stop: "Tests of this lot are not approved yet" };
+  return {
+    stop: first.some((t) => live.includes(t))
+      ? "Tests of this lot are not approved yet"
+      : "The last test of this material is not approved yet",
+  };
 }
 const listSql = `FROM qa_material_lots t JOIN mdm_items i ON i.id=t.item_id JOIN inv_grn_lines l ON l.id=t.grn_line_id JOIN inv_grns d ON d.id=l.grn_id
   WHERE t.company_id=? AND t.project_id IN (SELECT value FROM json_each(?)) AND t.deleted_at IS NULL
@@ -245,7 +282,8 @@ function lotPage(g, lot, testRow) {
     word = lotWord(lot, line.quality_state),
     rows = testsOf(g, lot.id),
     decides = may(g, lotApprove) && line.receiver !== g.actor.userId,
-    verdict = verdictOf(lot, plan, rows, word);
+    cover = coverOf(g, lot, plan, rows),
+    verdict = verdictOf(lot, plan, rows, word, cover);
   return {
     id: lot.id,
     version: lot.version,
@@ -281,6 +319,10 @@ function lotPage(g, lot, testRow) {
     canDecide: decides && lot.state === "OPEN",
     acceptStop: verdict.stop,
     acceptReason: verdict.reason === true,
+    acceptCovered: verdict.covered === true,
+    coveredBy: cover
+      .filter(Boolean)
+      .map((t) => ({ id: t.id, title: t.title, reference: t.reference, approved: t.state === "APPROVED" && t.passed === 1 })),
     ncrChoice: optionOf(g.s, g.projectId, "qa.opt.ncr_on_lot_reject"),
   };
 }
@@ -329,7 +371,8 @@ export function lotRoutes(testRow, choices = (_g) => ({})) {
     sameVersion(row, b, () => lotPage(g, row, testRow));
     check(row.state === "OPEN", 409, "This lot is decided already");
     check(line.receiver !== r.actor.userId, 403, "The receiver cannot release");
-    const verdict = verdictOf(row, plan, testsOf(g, row.id), lotWord(row, line.quality_state)),
+    const rows = testsOf(g, row.id),
+      verdict = verdictOf(row, plan, rows, lotWord(row, line.quality_state), coverOf(g, row, plan, rows)),
       reason = textOf(b.reason, "The text is too long", { most: 500 });
     check(!verdict.stop, 409, verdict.stop);
     check(!verdict.reason || reason?.length >= 10, 422, "Give the reason in 10 letters or more");
