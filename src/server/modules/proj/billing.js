@@ -281,16 +281,30 @@ export function achieveStage(g, id, b) {
   }
   return { id, achievedPct: n, actual };
 }
-// Billing calls this inside the approved bill transaction. Multiple partial claims
-// use cumulative rounding so the last claim settles the full agreed price.
+// Multiple partial claims use cumulative rounding so the last claim settles the
+// full agreed price.
 export function certifyBill(g, b) {
+  check(permitted(g, "bill.line.create"), 403, "Bill permission required");
+  const { id, amountPaise } = enterCertifiedBill(g, b);
+  emit(g.deps, g.actor, "bill.client.certified", {
+    docType: "CLIENT_BILL",
+    docId: id,
+    docNo: b.reference,
+    projectId: g.projectId,
+    postingDate: b.on,
+    amountPaise,
+    party: list(g, "proj_contracts")[0].client_code,
+    costCode: "CLIENT",
+    taxSplit: {},
+  });
+  return { id, amountPaise };
+}
+// The one writer of the ledger of certified bills. Client billing calls it when
+// a certification is accepted, and posts that to Accounts by its own event.
+export function enterCertifiedBill(g, b) {
   check(
-    g.deps.db.isTransaction && permitted(g, "bill.line.create"),
-    403,
-    "Bill permission required",
-  );
-  check(
-    valid(b.reference) &&
+    g.deps.db.isTransaction &&
+      valid(b.reference) &&
       date(b.on) &&
       b.on <= today(g.deps) &&
       Array.isArray(b.lines) &&
@@ -328,6 +342,14 @@ export function certifyBill(g, b) {
           Math.round((earlier * part.rate_paise) / 1000),
       };
     }
+    // A measured item: the client certified this quantity at the contract rate.
+    if (["RA", "MILESTONE"].includes(l.kind))
+      return {
+        kind: l.kind,
+        boq_line_id: l.boqLineId ?? null,
+        certified_milli: l.certifiedMilli ?? null,
+        amount_paise: l.amountPaise,
+      };
     const stage = own(g, "proj_payment_stages", l.stageId);
     const prev = prior
       .filter((x) => x.stage_id === stage.id)
@@ -375,7 +397,7 @@ export function certifyBill(g, b) {
     reference: b.reference,
     posted_on: b.on,
     amount_paise: amountPaise,
-    kind: lines[0].kind,
+    kind: b.kind ?? lines[0].kind,
   });
   for (const l of lines)
     s.save("bill_client_lines", { ...base, bill_id: id, ...l });
@@ -416,20 +438,20 @@ export function certifyBill(g, b) {
       party_type: "CLIENT",
     });
   }
-  emit(g.deps, g.actor, "bill.client.certified", {
-    docType: "CLIENT_BILL",
-    docId: id,
-    docNo: b.reference,
-    projectId: g.projectId,
-    postingDate: b.on,
-    amountPaise,
-    party: list(g, "proj_contracts")[0].client_code,
-    costCode: "CLIENT",
-    taxSplit: {},
-  });
   return { id, amountPaise };
 }
 export function validateSetupSchedule(g, p) {
   if (Array.isArray(p.terms["Billing basis"]))
     verifySchedule(g, stageTree(p.terms), p);
+}
+// One receipt against one certified bill, as Accounts recorded it in Client billing.
+export function enterReceipt(g, r) {
+  check(g.deps.db.isTransaction && valid(r.reference), 422, "Check the receipt");
+  return g.s.save("fin_receipts", {
+    project_id: g.projectId,
+    bill_id: r.billId,
+    reference: r.reference,
+    posted_on: r.on,
+    amount_paise: r.amountPaise,
+  });
 }

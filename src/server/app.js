@@ -10,6 +10,7 @@ import {withInv} from "./modules/inv/index.js";
 import {withCtr} from "./modules/ctr/index.js";
 import {withEngg} from "./modules/engg/index.js";
 import {withBd} from "./modules/bd/index.js";
+import {withBill} from "./modules/bill/index.js";
 import {withBudget} from "./modules/bud/service.js";
 import {withProjects} from "./modules/proj/provision.js";
 import {withEst} from "./modules/est/index.js";
@@ -36,6 +37,7 @@ export function createApp(input) {
     withEngg,
     withCtr,
     withBd,
+    withBill,
     withInv,
     withProc,
     withFinance,

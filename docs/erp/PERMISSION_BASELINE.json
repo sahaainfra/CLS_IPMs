@@ -1,6 +1,6 @@
 {
   "iam.session.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -39,7 +39,7 @@
     "MD"
   ],
   "iam.session.end": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -78,7 +78,7 @@
     "MD"
   ],
   "iam.factor.manage": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -117,7 +117,7 @@
     "MD"
   ],
   "iam.password.change": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -159,11 +159,11 @@
   "proj.boq.import": ["EST", "QS", "PCMGR", "COMMGR"],
   "proj.boq.map": ["EST", "QS", "PCMGR", "PLAN", "COMMGR"],
   "proj.wbs.manage": ["PLAN", "PCMGR"],
-  "ctr.bank_guarantee.view": ["PCMGR", "COMMGR", "ACC", "ACCMGR", "DIR", "PD", "PM", "QS"],
+  "ctr.bank_guarantee.view": ["BILLMGR", "PCMGR", "COMMGR", "ACC", "ACCMGR", "DIR", "PD", "PM", "QS"],
   "ctr.milestone.manage": ["PCMGR", "COMMGR"],
   "ctr.milestone.achieve": ["PCMGR", "COMMGR"],
-  "bill.advance.view": ["PCMGR", "COMMGR", "ACC", "ACCMGR", "DIR", "PD", "PM", "QS"],
-  "bill.retention.view": ["PCMGR", "COMMGR", "ACC", "ACCMGR", "DIR", "PD", "PM", "QS"],
+  "bill.advance.view": ["BILLMGR", "PCMGR", "COMMGR", "ACC", "ACCMGR", "DIR", "PD", "PM", "QS"],
+  "bill.retention.view": ["BILLMGR", "PCMGR", "COMMGR", "ACC", "ACCMGR", "DIR", "PD", "PM", "QS"],
   "bill.line.create": ["COMMGR", "ACC", "ACCMGR"],
   "fin.coa.view": ["CFO", "ACCMGR", "ACC", "SACC", "FINEX", "PCMGR", "PCE", "QS", "PM", "PD", "DIR", "COMMGR", "MDSTEW"],
   "fin.coa.edit": ["ACCMGR", "ACC"],
@@ -177,18 +177,19 @@
   "mdm.common.edit": ["ACCMGR", "ACC"],
   "fin.pl.view": ["PCMGR", "DIR", "PD", "ACCMGR"],
   "fin.project_ledger.view": ["PCMGR", "COMMGR", "ACC", "ACCMGR", "DIR", "PD", "PM", "QS"],
-  "fin.receipt.view": ["PCMGR", "COMMGR", "ACC", "ACCMGR", "DIR", "PD", "PM", "QS"],
+  "fin.receipt.view": ["BILLMGR", "PCMGR", "COMMGR", "ACC", "ACCMGR", "DIR", "PD", "PM", "QS"],
   "fin.payment.view": ["PCMGR", "COMMGR", "ACC", "ACCMGR", "DIR", "PD", "PM", "QS"],
-  "proj.baseline_pack.view": ["DIR","PD","PM","PCMGR","COMMGR","PLAN","EST","QS"],
+  "proj.baseline_pack.view": ["BILLMGR", "DIR","PD","PM","PCMGR","COMMGR","PLAN","EST","QS"],
   "proj.version.view": ["DIR","PD","PM","PCMGR","COMMGR","PLAN","EST","QS"],
   "proj.baseline_pack.create": ["PCMGR","COMMGR"],
   "proj.coordination.create": ["PCMGR","PLAN"],
   "proj.milestone.manage": ["PLAN","PCMGR"],
-  "ctr.contract.view": ["PCMGR","PD","PM","DIR","COMMGR","QS","ACC"],
-  "bill.control_tower.view": ["PCMGR","PD","PM","DIR","COMMGR","ACC","ACCMGR","QS"],
+  "ctr.contract.view": ["BILLMGR", "PCMGR","PD","PM","DIR","COMMGR","QS","ACC"],
+  "bill.control_tower.view": ["BILLMGR", "PCMGR","PD","PM","DIR","COMMGR","ACC","ACCMGR","QS"],
   "proj.milestone.create": ["PLAN","PCMGR"],
   "proj.wbs.view": ["DIR", "PD", "PM", "CM", "SE", "PCMGR", "PCE", "PLAN", "EST", "ACC", "COMMGR", "PMSUP", "QS"],
   "proj.project.view": [
+    "BILLMGR",
     "QS",
     "DIR",
     "PD",
@@ -306,7 +307,7 @@
     "SYSADM"
   ],
   "core.calendar.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP",
     "FOREMAN",
     "DIR",
@@ -353,7 +354,7 @@
   "core.words.approve": ["ITADM", "ITADMIN", "SYSADM", "DIR"],
   "core.formats.view": ["SYSADM", "DIR", "PROCMGR", "COMMGR", "ACCMGR", "HRMGR"],
   "core.formats.edit": ["SYSADM"],
-  "core.signature.own": ["DOCCTRL", "DESIGN", "SUPERVISOR", "PLANTOP", "FOREMAN", "DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST", "ITADMIN", "SUPERADMIN", "ESTMGR", "TDRMGR", "TDREX", "MD"],
+  "core.signature.own": ["BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR", "PLANTOP", "FOREMAN", "DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST", "ITADMIN", "SUPERADMIN", "ESTMGR", "TDRMGR", "TDREX", "MD"],
   "core.signature.admin": ["SYSADM"],
   "core.settings.view": [
     "SYSADM",
@@ -394,7 +395,7 @@
     "ITADM"
   ],
   "workflow.protocol.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -434,7 +435,7 @@
     "MD"
   ],
   "workflow.protocol.submit": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -474,7 +475,7 @@
     "MD"
   ],
   "workflow.protocol.act": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -517,7 +518,7 @@
     "SYSADM"
   ],
   "core.revision.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -556,7 +557,7 @@
     "MD"
   ],
   "core.revision.create": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -595,7 +596,7 @@
     "MD"
   ],
   "core.file.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -635,7 +636,7 @@
     "MD"
   ],
   "core.file.attach": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -718,7 +719,7 @@
     "DIR"
   ],
   "core.audit.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -989,6 +990,23 @@
   "ctr.subsettings.edit": ["ACCMGR", "CFO"],
   "ctr.options.manage": ["COMMGR", "PD"],
   "ctr.tax.manage": ["ACCMGR", "CFO"],
+  "bill.home.view": ["QS", "BILLMGR", "PM", "PD", "DIR", "ACC", "ACCMGR", "CFO", "COMMGR", "PCMGR"],
+  "bill.mb.view": ["QS", "SE", "BILLMGR", "PM", "PD", "DIR", "COMMGR", "PCMGR"],
+  "bill.mb.create": ["QS"],
+  "bill.record.create": ["QS", "BILLMGR", "PM", "ACC", "ACCMGR"],
+  "bill.terms.edit": ["BILLMGR", "PM"],
+  "bill.client_bill.prepare": ["QS"],
+  "bill.client_bill.check": ["BILLMGR"],
+  "bill.client_bill.approve": ["PM", "PD"],
+  "bill.client_bill.submit": ["PM"],
+  "bill.certification.record": ["QS"],
+  "bill.certification.accept": ["PM"],
+  "bill.receipt.record": ["ACC"],
+  "bill.deduction.decide": ["PM"],
+  "bill.guarantee.manage": ["BILLMGR", "ACCMGR"],
+  "bill.portal.view": ["QS", "BILLMGR", "PM", "PD", "ACC", "ACCMGR"],
+  "bill.report.view": ["QS", "BILLMGR", "PM", "PD", "DIR", "ACCMGR", "CFO", "COMMGR", "PCMGR"],
+  "bill.settings.edit": ["PM", "PD"],
   "engg.home.view": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM", "SE", "SUPERVISOR", "QCE", "QCMGR"],
   "engg.drawing.view": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM", "SE", "SUPERVISOR", "QCE", "QCMGR", "QS"],
   "engg.drawing.create": ["DOCCTRL"],
@@ -1050,7 +1068,7 @@
     "COMMGR"
   ],
   "ui.home.view": [
-    "DOCCTRL", "DESIGN", "SUPERVISOR",
+    "BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",

@@ -1,4 +1,5 @@
 import {pageBuilt} from "../../../shared/enggPages.js";
+import {billPageBuilt} from "../../../shared/billPages.js";
 import {groupNotes} from "../../../shared/procurement.js";
 const groupNote=(title,lang)=>groupNotes[title] && say(lang,groupNotes[title]);
 import {say} from "../../../shared/words/say.js";
@@ -67,6 +68,7 @@ export function workspace(deps, actor, projectId) {
         (!p.path.startsWith("/plan/") || (enabled("ff.plan.p1301") && allowed("plan.schedule.view"))) &&
         (!p.path.startsWith("/proj/") || enabled("ff.proj.p1004")) &&
         pageBuilt(p.path) &&
+        billPageBuilt(p.path) &&
         (p.path!=="/admin/backups" || allowed("admin.super.view") || enabled("ff.ops.project_backup")) &&
         (p.path!=="/rmc/power-staff" || (enabled("ff.hse.p1905") && enabled("ff.rmc.p2004"))) &&
         (p.path!=="/est/rates" || enabled("ff.mdm.register")) &&

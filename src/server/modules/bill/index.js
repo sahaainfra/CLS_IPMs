@@ -1,0 +1,87 @@
+import { replay } from "../../platform/http/idempotency.js";
+import {
+  billType,
+  certificationType,
+  measureType,
+  overrideType,
+  receiptType,
+} from "../../../shared/bill.js";
+import { billResolver, overrideResolver } from "./bills.js";
+import { certificationResolver } from "./certifications.js";
+import { measureResolver } from "./measurements.js";
+import { receiptResolver } from "./receipts.js";
+import { billRoutes } from "./routes.js";
+import { online, paperFiles } from "./service.js";
+import "./events.js";
+import "./home.js";
+const resolvers = {
+  [measureType]: measureResolver,
+  [billType]: billResolver,
+  [overrideType]: overrideResolver,
+  [certificationType]: certificationResolver,
+  [receiptType]: receiptResolver,
+};
+// The papers of Client billing in the approval engine, and the client's papers.
+// A decision that a phone kept while it was offline is refused here for all.
+export function withBill(deps) {
+  const out = {
+    ...deps,
+    fileResolvers: { ...deps.fileResolvers, ...paperFiles(deps) },
+  };
+  const papers = Object.entries(resolvers).map(([type, make]) => {
+    const paper = make(out);
+    return [
+      type,
+      {
+        ...paper,
+        beforeAction(actor, x, task, action, body) {
+          online(body);
+          paper.beforeAction(actor, x, task, action, body);
+        },
+      },
+    ];
+  });
+  out.workflowResolvers = {
+    ...deps.workflowResolvers,
+    ...Object.fromEntries(papers),
+  };
+  return out;
+}
+export const bill = {
+  code: "bill",
+  routePrefix: "/bill",
+  tables: [
+    "options",
+    "contract_terms",
+    "term_clauses",
+    "client_formats",
+    "client_instructions",
+    "extra_items",
+    "bills",
+    "client_bill_items",
+    "mb_entries",
+    "certifications",
+    "receipts",
+    "receipt_allocations",
+    "followups",
+    "withheld",
+    "client_deductions",
+    "deviation_statements",
+    "consumption_checks",
+    "gate_log",
+    "checklist_changes",
+  ].map((t) => "bill_" + t),
+  mount(api, deps) {
+    for (const [method, path, , answer, created = 200] of billRoutes)
+      api[method](path, (req, res) => {
+        res.set("Cache-Control", "no-store");
+        // A read saves nothing and needs no key.
+        if (method === "get") return res.json({ data: answer(deps, req) });
+        const { status, body } = replay(deps, req, () => ({
+          status: created,
+          body: { data: answer(deps, req, req.get("Idempotency-Key")) },
+        }));
+        return res.status(status).json(body);
+      });
+  },
+};

@@ -8,6 +8,7 @@ import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { orderView } from "../../../shared/procurement.js";
 import { ctrNeeds, workOrdersThisMonth } from "../ctr/home.js";
+import { billNeeds } from "../bill/home.js";
 import { invNeeds } from "../inv/home.js";
 import { procNeeds, spendThisMonth } from "../proc/home.js";
 
@@ -176,6 +177,7 @@ export function uiHome(deps) {
               ...procNeeds(deps, actor, code),
               ...invNeeds(deps, actor, code),
               ...ctrNeeds(deps, actor, code),
+              ...billNeeds(deps, actor, code),
             ])
               work.push({
                 ...item,
