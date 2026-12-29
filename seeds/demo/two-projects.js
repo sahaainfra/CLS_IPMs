@@ -457,6 +457,8 @@ import {seedBdRows} from "./bd.js";
 import {seedMdmRows} from "./mdm.js";
 import {seedPlantRows} from "./plant.js";
 export {seedEnggRows};
+import {seedSiteRows} from "./site.js";
+export {seedSiteRows};
 export {seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows};
 export const moduleRows = [
   seedCoreRows,
@@ -486,6 +488,7 @@ export const moduleRows = [
   seedReconRows,
   seedCtrRows,
   seedEnggRows,
+  seedSiteRows,
   seedBdRows,
 ];
 export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false,skipProcurement=false) {

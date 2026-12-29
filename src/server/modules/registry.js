@@ -8,6 +8,7 @@ import {est} from "./est/index.js";
 import { inv } from "./inv/index.js";
 import { ctr } from "./ctr/index.js";
 import { engg } from "./engg/index.js";
+import { site } from "./site/index.js";
 import { rmc } from "./rmc/index.js";
 import { bd } from "./bd/index.js";
 import { plant } from "./plant/index.js";
@@ -41,6 +42,7 @@ export const registry = [
   inv,
   ctr,
   engg,
+  site,
   bd,
   plant,
   mdm,

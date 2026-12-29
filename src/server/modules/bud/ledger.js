@@ -546,11 +546,13 @@ const events = {
   "proc.service_order.approved": "WO",
   "ctr.workorder.approved": "WO",
   "ap.bill.posted": "OTHER",
+  // Our gangs and hired labour of an approved daily labour.
+  "site.post.labour_cost": "OTHER",
 };
 for (const [name, stage] of Object.entries(events)) {
   eventTypes.define(name, {
     module: name.split(".")[0],
-    money: name === "fin.payment.posted",
+    money: ["fin.payment.posted", "site.post.labour_cost"].includes(name),
   });
   on(name, (p, actor, deps) => commitment(p, actor, deps, stage, name));
 }

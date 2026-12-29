@@ -91,6 +91,17 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.engg.p1807 | Drawings approvals and history | OFF | ON | ON | ON | OFF | OFF |
 | ff.engg.p1808 | Drawings reports | OFF | ON | ON | ON | OFF | OFF |
 | ff.engg.p1809 | Drawings, the whole step checked | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p1901 | Site work foundation, options and offline entry | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p1902 | Site work dashboard | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p1903 | Site work desk and daily planning | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p1904 | Requisitions from the work desk | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p1905 | Daily labour | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p1906 | Daily measurement | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p1907 | Hindrance register | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p1908 | Daily progress report from the day's entries | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p1909 | Site work approvals | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p1910 | Site work reports | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p1911 | Site work, the whole step checked | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0801 | Tenders: leads, opportunities and contacts | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0802 | Tenders: the tender record, its team and credentials | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0803 | Tenders: earnest money, submission, results and awards | OFF | ON | ON | ON | OFF | OFF |

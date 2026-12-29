@@ -1024,6 +1024,22 @@
   "site.dpr.create": [
     "SE"
   ],
+  "site.workhome.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PCMGR", "PLAN", "QS"],
+  "site.desk.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PLAN", "SK"],
+  "site.desk.create": ["SUPERVISOR", "SE", "CM", "PM"],
+  "site.desk.assign": ["SE", "CM", "PM"],
+  "site.labour.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PLAN"],
+  "site.labour.create": ["SUPERVISOR", "SE"],
+  "site.labour.check": ["CM"],
+  "site.dailymeasure.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PLAN", "QS"],
+  "site.dailymeasure.create": ["SUPERVISOR", "SE"],
+  "site.dailymeasure.check": ["SE", "CM"],
+  "site.dailymeasure.approve": ["PM"],
+  "site.hindrance.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PLAN", "QS"],
+  "site.hindrance.create": ["SUPERVISOR", "SE"],
+  "site.hindrance.approve": ["CM"],
+  "site.report.view": ["SE", "CM", "PM", "PD", "DIR", "PLAN", "QS"],
+  "site.settings.edit": ["PM", "PD"],
   "proj.version.create": [
     "QS",
     "EST"
