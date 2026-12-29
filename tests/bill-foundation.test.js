@@ -13,6 +13,7 @@ import { saveEntry, submitEntry } from "../src/server/modules/bill/measurements.
 import { openBills, recordReceipt } from "../src/server/modules/bill/receipts.js";
 import { billNumber, billScope, contractNumber, nextNumber } from "../src/server/modules/bill/service.js";
 import { registerGate } from "../src/server/modules/bill/gates.js";
+import { takenSoFar } from "../src/server/modules/bill/deductions.js";
 import { priced, shareOf, upToLimit } from "../src/server/modules/bill/calc.js";
 import { recoveryRule } from "../src/server/modules/bill/terms.js";
 import { files } from "../src/server/modules/core/files/service.js";
@@ -257,6 +258,9 @@ test("a measurement kept offline is saved once, and an older copy never overwrit
   const other = await as("mounika.s");
   await other("bill/mb-entries", "POST", body, 403);
   await other("bill/mb-entries/" + saved.id, "PUT", { ...body, version: 2 }, 403);
+  // Whoever sends an entry on is its maker for the approval, so nobody sends the
+  // draft of another person and then approves the own figures.
+  fails(() => submitEntry(deps, { actor: { ...actor("pavan.r"), userId: "CLS:kiran.j" }, body: {}, params: { id: saved.id } }, key()), 403, "Only the maker can submit");
   // Sending it on is a decision: not from the queue of a phone.
   await qs("bill/mb-entries/" + saved.id + "/submit", "POST", { queuedAt: "2026-12-17T11:06:00Z" }, 409);
   await qs("bill/mb-entries/" + saved.id + "/submit", "POST", {});
@@ -395,6 +399,9 @@ test("money received: by Accounts, against the bills, and paid only when all of 
   fails(() => receive(1e13, "UTR-1"), 422, "This is more than the open bills");
   fails(() => receive(100, "UTR-1", { adviceDeductions: [{ kind: "Water", amountPaise: 10 }] }), 422, "Attach the payment advice");
   fails(() => receive(100, "UTR-1", { queuedAt: "x" }), 409);
+  const [{ id: oldest }] = openBills(scope(bridge)),
+    part = { billId: oldest, amountPaise: 100000000 };
+  fails(() => receive(200000000, "UTR-1", { allocations: [part, part] }), 422, "Check the amount for each bill");
   // SPS-13 is short by 12,40,000: two receipts, and the second is approved first.
   const a = receive(100000000, "UTR-1"),
     b = receive(24000000 + 1000, "UTR-2");
@@ -477,4 +484,41 @@ test("the menu has the pages in order, and opens only those that are there", asy
 test("seeding again adds nothing", () => {
   assert.equal(seedBillRows(db, { mode: "test", demo: true }), 0);
   assert.throws(() => seedBillRows(db, { mode: "production", demo: true }), /disabled/);
+});
+test("what a bill leaves out can be claimed again, and an older bill never reads a later one", () => {
+  const offs = [
+      registerGate("REGISTERS", () => null),
+      // Opened after the draft was made.
+      registerGate("NCR", (g, line) => (line.code === held.item_code ? { id: "n2", no: "NCR-0100", reason: "Open" } : null)),
+    ],
+    [held, deferred] = db.prepare("SELECT * FROM bill_client_bill_items WHERE bill_id=? AND deleted_at IS NULL ORDER BY amount_paise").all(billOf("LVR-A/RA-19").id),
+    { id } = billOf("LVR-A/RA-19"),
+    older = billOf("LVR-A/RA-18"),
+    entries = (item) => all("SELECT id FROM bill_mb_entries WHERE item_id=? AND deleted_at IS NULL", item.id).flat(),
+    [out, unpaid] = [entries(held), entries(deferred)],
+    before = takenSoFar(scope(lake), older.id);
+  assert.ok(out.length && unpaid.length);
+  const sent = submitBill(deps, ask("pavan.r", {}, id), key());
+  assert.deepEqual(sent.lines.filter((l) => l.held).map((l) => [l.code, l.held.no]), [[held.item_code, "NCR-0100"]]);
+  assert.equal(sent.heldPaise, held.amount_paise);
+  // The later bill is on its way: the older one, still with the client, does not
+  // take back the secured advance of it.
+  assert.deepEqual(takenSoFar(scope(lake), older.id), before);
+  act("harish.n", "CLIENT_BILL", id);
+  act("ramesh.p", "CLIENT_BILL", id);
+  assert.deepEqual(entries(held), out);
+  sendToClient(deps, ask("ramesh.p", { on: "2026-12-18" }, id));
+  assert.deepEqual(entries(held), []);
+  offs.forEach((off) => off());
+  const next = saveBill(deps, ask("pavan.r", { projectId: lake, ...month, mbEntryIds: out }));
+  assert.deepEqual([next.reference, next.lines[0].code, next.lines[0].amountPaise], ["LVR-A/RA-20", held.item_code, held.amount_paise]);
+  fails(() => saveBill(deps, ask("pavan.r", { ...month, version: next.version, mbEntryIds: [...out, ...unpaid] }, next.id)), 409, "This measurement is in a bill already");
+  // The client takes nothing of one line now: it can be claimed again later.
+  const done = recordCertification(deps, ask("pavan.r", { billId: id, stage: "CERTIFIED", on: "2026-12-18", byName: "Arvind S", fileId: paper(lake, "pavan.r"), items: [{ itemId: deferred.id, certifiedMilli: 0, reason: "DEFERRED" }] }), key());
+  submitCertification(deps, ask("pavan.r", {}, done.id), key());
+  act("harish.n", "BILL_CERTIFICATION", done.id);
+  act("ramesh.p", "BILL_CERTIFICATION", done.id);
+  assert.deepEqual(entries(deferred), []);
+  const again = saveBill(deps, ask("pavan.r", { ...month, version: next.version, mbEntryIds: [...out, ...unpaid] }, next.id));
+  assert.deepEqual(again.lines.map((l) => [l.code, l.previousPaise - (l.code === deferred.item_code ? deferred.previous_paise : held.previous_paise)]), [[held.item_code, 0], [deferred.item_code, 0]]);
 });

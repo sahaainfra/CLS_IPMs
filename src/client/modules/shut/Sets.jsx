@@ -20,7 +20,6 @@ import {
 } from "../../../shared/shuttering";
 import { fullDate } from "../../../shared/longDate";
 import { DeskSection, RecordLink } from "../../platform/workdesk/DeskParts";
-import { usePhone } from "../../platform/workdesk/PageHeader";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { milli, useSend } from "../proc/parts";
 import { Form } from "./Forms";
@@ -52,8 +51,7 @@ const wholeWord = (s, t) =>
     <State tone="bad">{t("Short")}</State>
   );
 function All({ actor, go, scope, t }) {
-  const phone = usePhone(),
-    [q, find] = useState(""),
+  const [q, find] = useState(""),
     [page, turn] = useState(1),
     [form, show] = useState(false),
     query = { projectId: scope || "all", q },
@@ -98,7 +96,6 @@ function All({ actor, go, scope, t }) {
             />
           </div>
           <List
-            phone={phone}
             t={t}
             empty="No formwork sets here yet"
             heads={[

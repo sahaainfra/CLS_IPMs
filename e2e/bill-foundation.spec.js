@@ -98,7 +98,11 @@ everySize("Billing settings", async (page, w) => {
   await expect(root.locator(".billLocked button")).toHaveCount(0);
   await review("always-on");
   await tab("Changes");
-  await expect(root).toContainText("No option has been changed yet.");
+  // 360 and 390 share one server: the second width finds the changes of the first.
+  const before = w === 390 ? 2 : 0;
+  if (before)
+    await expect(root.locator(".billChanges > li")).toHaveCount(before);
+  else await expect(root).toContainText("No option has been changed yet.");
   // The menu in its order, and only the pages that are built.
   const nav = (
       await (await page.request.get("/api/v1/ui/navigation")).json()
@@ -134,7 +138,7 @@ everySize("Billing settings", async (page, w) => {
   await expect(dialog).toHaveCount(0);
   await expect(level(days, "LVR-A")).toContainText("Same as company");
   await tab("Changes");
-  await expect(root.locator(".billChanges > li")).toHaveCount(2);
+  await expect(root.locator(".billChanges > li")).toHaveCount(before + 2);
   await expect(root.locator(".billChanges > li").first()).toContainText("21 days → No own value");
   await expect(root.locator(".billChanges > li").last()).toContainText("Clause 7 of the client contract");
   await review("changes");
