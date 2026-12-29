@@ -90,7 +90,7 @@ jobs:
         run: |
           mkdir -p out && cp "$PLAYWRIGHT_JSON_OUTPUT_NAME" out/ 2>/dev/null || true
           [ -n "$(ls out)" ] || exit 0
-          git status --porcelain audit-reports | grep -q . && cp -r audit-reports/fresh-ui/17-subcontracts out/shots || true
+          git status --porcelain audit-reports | grep -q . && mkdir -p out/shots && cp -r audit-reports/fresh-ui/17-subcontracts audit-reports/fresh-ui/ERP-080 out/shots || true
           find test-results -name '*.png' -size -400k -exec cp --parents {} out/ \; 2>/dev/null || true
           tar czf /tmp/out.tgz -C out .
           node -e 'const fs=require("fs");fs.writeFileSync("/tmp/b.json",JSON.stringify({encoding:"base64",content:fs.readFileSync("/tmp/out.tgz","base64")}))'
