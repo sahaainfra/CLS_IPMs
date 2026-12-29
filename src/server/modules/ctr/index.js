@@ -161,7 +161,7 @@ export const ctr = {
         if (
           [
             "/ctr/budget-comparison","/ctr/client-compare","/ctr/measurement-abstract",
-            "/ctr/subcontractors/:id/dashboard","/ctr/statements/:kind",
+            "/ctr/subcontractors/:id/dashboard","/ctr/statements/:kind","/ctr/sub-reports/:key",
           ].includes(path) &&
           req.query.format && req.query.format !== "json"
         )

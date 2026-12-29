@@ -289,6 +289,10 @@ function billwise(x) {
         balance: b.net_paise - b.paid_paise,
         status: wordOfBill(b),
         hold: b.hold || "",
+        due: b.due_on,
+        cgst: taken(b, "CGST"),
+        sgst: taken(b, "SGST"),
+        igst: taken(b, "IGST"),
       };
     // Security deposit, interest and what the reviewer typed, less additions.
     r.other =

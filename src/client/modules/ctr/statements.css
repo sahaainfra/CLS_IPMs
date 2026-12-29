@@ -131,3 +131,61 @@
 .answerPage .noteActs {
   padding: 0;
 }
+/* The list of reports: name on the left, its two files on the right. */
+.repGroups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+.repList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.repList > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 7px;
+  padding: 9px 6px;
+}
+.repList > li + li {
+  border-top: 1px solid var(--edge);
+}
+.repList li > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.repList small {
+  color: var(--muted);
+}
+.repList .repLast {
+  font-size: 12px;
+}
+.repList select {
+  max-width: 260px;
+  margin-block: 4px;
+}
+.repFiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(84px, 1fr));
+  gap: 8px;
+}
+@media (max-width: 767px) {
+  .repList > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .repList select {
+    max-width: none;
+    width: 100%;
+  }
+}
+@media (min-width: 1080px) {
+  .repGroups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
