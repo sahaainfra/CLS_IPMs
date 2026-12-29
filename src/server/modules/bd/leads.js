@@ -1,8 +1,5 @@
 import { crmFlag as flag } from "../../../shared/bd.js";
-import {
-  leadSources,
-  opportunityStages,
-} from "../../../shared/tenders.js";
+import { leadSources, opportunityStages } from "../../../shared/tenders.js";
 import { check } from "../eng/validators.js";
 import { atomic } from "../updates/store.js";
 import { bdPaper, bdScope, numbered } from "./access.js";
@@ -76,7 +73,11 @@ export function createOpportunity(deps, a, b, key) {
       value_paise: orNull(amount, b.valuePaise ?? said.estimate_paise),
       chance_pct: orNull(whole, b.chancePct, "Check the chance", 0, 100),
       expected_on: orNull(day, b.expectedOn),
-      stage: choice(opportunityStages, b.stage ?? "IDENTIFIED", "Choose the stage"),
+      stage: choice(
+        opportunityStages,
+        b.stage ?? "IDENTIFIED",
+        "Choose the stage",
+      ),
       owner_id: a.userId,
     };
   check(!["WON", "LOST"].includes(fields.stage), 422, "Choose the stage");
@@ -114,10 +115,34 @@ export const submitOpportunity = sender(
   "Opportunity not found",
 );
 export const routes = [
-  ["post", "/bd/leads", "bd.lead.create", (d, a, r, key) => createLead(d, a, r.body, key), 201],
-  ["post", "/bd/leads/:id/submit", "bd.lead.submit", (d, a, r, key) => submitLead(d, a, r.params.id, key), 202],
-  ["post", "/bd/opportunities", "bd.opportunity.create", (d, a, r, key) => createOpportunity(d, a, r.body, key), 201],
-  ["post", "/bd/opportunities/:id/submit", "bd.opportunity.submit", (d, a, r, key) => submitOpportunity(d, a, r.params.id, key), 202],
+  [
+    "post",
+    "/bd/leads",
+    "bd.lead.create",
+    (d, a, r, key) => createLead(d, a, r.body, key),
+    201,
+  ],
+  [
+    "post",
+    "/bd/leads/:id/submit",
+    "bd.lead.submit",
+    (d, a, r, key) => submitLead(d, a, r.params.id, key),
+    202,
+  ],
+  [
+    "post",
+    "/bd/opportunities",
+    "bd.opportunity.create",
+    (d, a, r, key) => createOpportunity(d, a, r.body, key),
+    201,
+  ],
+  [
+    "post",
+    "/bd/opportunities/:id/submit",
+    "bd.opportunity.submit",
+    (d, a, r, key) => submitOpportunity(d, a, r.params.id, key),
+    202,
+  ],
 ];
 export const resolvers = (deps) => ({
   BD_LEAD: bdPaper(deps, {

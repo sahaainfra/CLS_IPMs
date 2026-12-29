@@ -125,7 +125,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 114, 214],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues", 431], // Includes five transmittal, two technical query and eight design submittal numbers, two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["core_number_issues", 431 + 152], // 152 for the papers of tenders and the numbers between them (ERP-356). Includes five transmittal, two technical query and eight design submittal numbers, two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 116],
     ["fin_cost_heads", 32],
     ["fin_cost_codes", 20],
@@ -1382,4 +1382,60 @@ test("Project setup provisions approved contracts, mapped quantities, defects an
    ["proj.advance.received",3,16000000000],["proj.advance.recovered",2,8070000000]
  ]);
  assert.equal(seedTwoProjects(db,env),0);
+});
+
+test("Tenders: the rows of both projects, the bid capacity, the opening and the schedule sets", async (t) => {
+  const { withBd } = await import("../src/server/modules/bd/index.js");
+  const { tenderList, tenderRecord, tenderWork } = await import("../src/server/modules/bd/tenderRead.js");
+  const db = setup(t), config = loadConfig(env);
+  seedTwoProjects(db, env);
+  const deps = withBd({ db, config, clock: () => Date.parse("2026-12-20T04:30:00Z") });
+  const ravi = identity(db, db.prepare("SELECT * FROM iam_users WHERE login='ravi.s'").get());
+  const tenders = tenderList(deps, ravi).rows, id = (ref) => tenders.find((r) => r.reference === ref).id;
+  const record = (ref) => tenderRecord(deps, ravi, id(ref));
+  // Five of the six rows of the work list. The hand-over waits for the Director.
+  assert.deepEqual(
+    tenderWork(deps, ravi).rows.map((r) => [r.reference, r.word, r.amountPaise, r.due]).filter((r) => !["TDR-0023", "TDR-0027"].includes(r[0])),
+    [
+      ["AW-0006", "SUBMITTED", 85950000000, "2026-12-18"],
+      ["Q-3", "SENT", null, "2026-12-19"],
+      ["EMD-0031", "SUBMITTED", 1512000000, "2026-12-20"],
+      ["TDR-0026", "GO_NO_GO", 42600000000, "2026-12-21"],
+      ["TDR-0021", "IN_APPROVAL", 151200000000, "2026-12-23"],
+    ],
+  );
+  const towers = record("TDR-0021"), bridge = record("TDR-0018");
+  const capacity = towers.eligibility.find((e) => e.code === "BID_CAPACITY");
+  assert.deepEqual([capacity.oursPaise, capacity.met], [412000000000, "YES"]);
+  assert.deepEqual([towers.decision.reference, towers.decision.decision, towers.decision.score, towers.decision.advice, towers.decision.state], ["BD-0019", "GO", 73, "GO", "APPROVED"]);
+  assert.equal(towers.submissionAt, "2026-12-23T09:30:00.000Z");
+  assert.deepEqual(towers.queries.map((q) => q.state), ["ANSWERED", "ANSWERED", "SENT"]);
+  assert.deepEqual([towers.bid.reference, towers.bid.checklist.length, towers.bid.quotePaise], ["SUB-0021", 3, 147850000000]);
+  assert.equal(towers.documents.length, 8);
+  assert.deepEqual([bridge.decision.reference, bridge.decision.score], ["BD-0014", 78]);
+  assert.deepEqual([bridge.bid.receipt, bridge.bid.submittedAt], ["CPPP-ACK-2026-118374", "2026-11-28T08:42:00.000Z"]);
+  assert.deepEqual(
+    bridge.results.map((r) => [r.rank, r.name ?? "CLS Infra", r.aboveMilli === null ? null : (r.aboveMilli / 1000).toFixed(2)]),
+    [[1, "CLS Infra", "0.00"], [2, "Deccan Bridgeways", "1.58"], [3, "Krishna Valley Infra", "3.11"], [4, "Tungabhadra Constructions", "5.18"], [null, "Nallamala Roads", null]],
+  );
+  assert.equal(record("TDR-0027").boq.items, 184);
+  assert.deepEqual(
+    ["TDR-0027", "TDR-0026", "TDR-0023"].map((ref) => record(ref).schedules.map((x) => (x.name ?? x.ownPlace) + (x.useAs === "COMPARE" ? " (compare)" : ""))),
+    [["CPWD-DSR-CIV 2023", "CPWD-DSR-EM 2023", "CPWD-HORT 2023"], ["MORTH-SDB 2019", "APRB-SSR-RB 2024-25", "APRB-SSR-RB 2025-26 (compare)"], ["CPWD-HORT 2023", "Hyderabad"]],
+  );
+  // The closed tenders of the year: place and distance from the lowest bid.
+  assert.deepEqual(
+    ["TDR-0011", "TDR-0014", "TDR-0015", "TDR-0019"].map((ref) => {
+      const r = record(ref), ours = r.results.find((x) => x.ours);
+      return [r.stage, ours?.rank ?? null, ours ? ours.aboveMilli : null];
+    }),
+    [["LOST", 3, 4200], ["WON", 1, 0], ["NO_BID", null, null], ["LOST", 2, 1800]],
+  );
+  // The guarantee and the fees that were paid stand in the queue of Accounts.
+  assert.deepEqual(
+    db.prepare("SELECT doc_no,event_name,amount_paise FROM core_posting_queue WHERE module='bd' ORDER BY doc_no").all().map(Object.values),
+    [["EMD-0027", "bd.post.bg_issued", 884000000], ["FEE-0028", "bd.post.tender_fee_paid", 5000000], ["FEE-0032", "bd.post.tender_fee_paid", 2500000]],
+  );
+  assert.equal(seedTwoProjects(db, env), 0);
+  assert.ok(verifyAudit(db, "CLS"));
 });

@@ -65,7 +65,7 @@ export function createDeposit(deps, a, id, b, key) {
       needed_on: orNull(day, b.neededOn),
     };
   check(
-    (fields.amount_paise > 0) !== (fields.form === "EXEMPT"),
+    fields.amount_paise > 0 !== (fields.form === "EXEMPT"),
     422,
     "Check the amount",
   );
@@ -99,12 +99,7 @@ const depositOf = (deps, a, id, right) =>
   );
 export function submitDeposit(deps, a, id, key) {
   const { row, tender: t } = depositOf(deps, a, id, depositRight);
-  return send(
-    deps,
-    a,
-    { type: "TDR_EMD", row, projectId: t.filed_under },
-    key,
-  );
+  return send(deps, a, { type: "TDR_EMD", row, projectId: t.filed_under }, key);
 }
 // Accounts enters the guarantee or the payment after the last yes. It goes to
 // the books once.
@@ -115,7 +110,11 @@ export function issueDeposit(deps, a, id, b) {
   check(!row.issued_on, 409, "The payment is entered already");
   check(row.form !== "EXEMPT", 409, "Nothing is paid");
   const fields = {
-    instrument_no: text(b?.instrumentNo, "Enter the number of the paper or payment", 60),
+    instrument_no: text(
+      b?.instrumentNo,
+      "Enter the number of the paper or payment",
+      60,
+    ),
     bank: guarantee ? text(b.bank, "Enter the bank") : note(b.bank),
     issued_on: day(b.issuedOn),
     valid_to: guarantee
@@ -182,7 +181,11 @@ export function createSubmission(deps, a, id, b, key) {
     quote = amount(b?.quotePaise ?? estimate?.selling_paise);
   check(quote > 0, 422, "Check the amount");
   return atomic(deps.db, () => {
-    check(!openPaper(s, "tdr_submissions", t.id), 409, "The bid is there already");
+    check(
+      !openPaper(s, "tdr_submissions", t.id),
+      409,
+      "The bid is there already",
+    );
     // The bid carries the number of its tender. A later one counts on.
     const before = s.one(
         "SELECT count(*) n FROM tdr_submissions WHERE company_id=? AND tender_id=?",
@@ -255,7 +258,11 @@ export function submitBid(deps, a, id, key) {
     const estimate = row.estimate_id
       ? s.find("est_documents", row.estimate_id)
       : null;
-    check(estimate?.state === "RELEASED", 409, "The estimate is not approved yet");
+    check(
+      estimate?.state === "RELEASED",
+      409,
+      "The estimate is not approved yet",
+    );
     check(
       estimate.selling_paise === row.estimate_paise,
       409,
@@ -335,7 +342,11 @@ export function saveResults(deps, a, id, b) {
     422,
     "Enter the bids",
   );
-  check(list.filter((x) => x?.ours === true).length === 1, 422, "Enter our bid once");
+  check(
+    list.filter((x) => x?.ours === true).length === 1,
+    422,
+    "Enter our bid once",
+  );
   const rows = list.map((x) => {
     const technical = x.technical ?? "PASSED";
     check(
@@ -345,10 +356,12 @@ export function saveResults(deps, a, id, b) {
     );
     return {
       ours: x.ours === true ? 1 : 0,
-      name: x.ours === true ? null : text(x.name, "Enter the name of the bidder"),
+      name:
+        x.ours === true ? null : text(x.name, "Enter the name of the bidder"),
       technical,
       // Our own figure is the one that was approved and submitted.
-      quote_paise: x.ours === true ? bid.quote_paise : orNull(amount, x.quotePaise),
+      quote_paise:
+        x.ours === true ? bid.quote_paise : orNull(amount, x.quotePaise),
       source_note: note(x.note),
     };
   });
@@ -434,7 +447,13 @@ export function closeLost(deps, a, id, b) {
     return { id: t.id, stage: "LOST" };
   });
 }
-const post = (path, right, run, status = 200) => ["post", path, right, run, status];
+const post = (path, right, run, status = 200) => [
+  "post",
+  path,
+  right,
+  run,
+  status,
+];
 export const routes = [
   post(
     "/bd/tenders/:id/deposits",

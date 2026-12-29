@@ -38,11 +38,15 @@ export const choice = (list, v, message) => {
   check(typeof v === "string" && Object.hasOwn(list, v), 422, message);
   return v;
 };
-export const orNull = (read, v, ...more) => (empty(v) ? null : read(v, ...more));
+export const orNull = (read, v, ...more) =>
+  empty(v) ? null : read(v, ...more);
 // The client is a partner of the master, or a name until the master has it.
 export function clientOf(s, b) {
   if (empty(b.clientCode))
-    return { client_id: null, client_name: text(b.clientName, "Choose the client") };
+    return {
+      client_id: null,
+      client_name: text(b.clientName, "Choose the client"),
+    };
   const row = partnerRows(s, String(b.clientCode)).find(
     (r) => JSON.parse(r.details).kind === "Customer",
   );
@@ -50,7 +54,9 @@ export function clientOf(s, b) {
   return { client_id: row.id, client_name: null };
 }
 export const clientName = (s, row) =>
-  row.client_id ? nameOf(s, s.find("mdm_catalog", row.client_id)?.code) : row.client_name;
+  row.client_id
+    ? nameOf(s, s.find("mdm_catalog", row.client_id)?.code)
+    : row.client_name;
 // The days of a tender follow each other.
 export function inOrder(t) {
   const days = [

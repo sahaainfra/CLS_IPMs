@@ -348,7 +348,13 @@ export function seedTenders({ db, as, at }) {
       submissionAt: "2026-11-28T15:00",
       openingAt: "2026-12-09T11:00",
     },
-    { owner: vamsi, team: [[vamsi, "Costing"], [naveen, "Documents"]] },
+    {
+      owner: vamsi,
+      team: [
+        [vamsi, "Costing"],
+        [naveen, "Documents"],
+      ],
+    },
   );
   decide(14, nh44, "2026-10-30", {
     decision: "GO",
@@ -512,7 +518,11 @@ export function seedTenders({ db, as, at }) {
     },
     {
       owner: lakshmi,
-      team: [[lakshmi, "Costing"], [naveen, "Documents"], [kavitha, "Tender Manager"]],
+      team: [
+        [lakshmi, "Costing"],
+        [naveen, "Documents"],
+        [kavitha, "Tender Manager"],
+      ],
     },
   );
   const credentials = [
@@ -557,7 +567,10 @@ export function seedTenders({ db, as, at }) {
     ["NET_WORTH", credentials[1]],
     ["REGISTRATION"],
   ])
-    checkEligibility(works, naveen, lakeview, code, { met: "YES", credentialId });
+    checkEligibility(works, naveen, lakeview, code, {
+      met: "YES",
+      credentialId,
+    });
   checkEligibility(works, naveen, lakeview, "JOINT_VENTURE", {
     waivedReason: "Bidding alone",
   });
@@ -733,10 +746,7 @@ export function seedTenders({ db, as, at }) {
     { owner: lakshmi, team: [[lakshmi, "Costing"]] },
   );
   saveSchedules(at("2026-12-08"), naveen, club, {
-    schedules: [
-      { code: "CPWD-HORT", year: "2023" },
-      { ownPlace: "Hyderabad" },
-    ],
+    schedules: [{ code: "CPWD-HORT", year: "2023" }, { ownPlace: "Hyderabad" }],
   });
 
   // Kurnool bypass: the road tender. The go-ahead and the decision are open.
@@ -814,7 +824,11 @@ export function seedTenders({ db, as, at }) {
       openingAt: "2027-01-07T11:00",
     },
     {
-      team: [[lakshmi, "Costing"], [naveen, "Documents"], [kavitha, "Tender Manager"]],
+      team: [
+        [lakshmi, "Costing"],
+        [naveen, "Documents"],
+        [kavitha, "Tender Manager"],
+      ],
     },
   );
   saveSchedules(at("2026-12-14"), naveen, bhopal, {

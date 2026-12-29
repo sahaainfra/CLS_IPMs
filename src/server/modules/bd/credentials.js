@@ -29,7 +29,9 @@ export function createCredential(deps, a, b, key) {
       expires_on: orNull(day, b.expiresOn),
     };
   check(
-    !fields.expires_on || !fields.issued_on || fields.expires_on > fields.issued_on,
+    !fields.expires_on ||
+      !fields.issued_on ||
+      fields.expires_on > fields.issued_on,
     422,
     "Check the order of the dates",
   );

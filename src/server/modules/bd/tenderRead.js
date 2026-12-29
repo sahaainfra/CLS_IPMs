@@ -54,7 +54,9 @@ export function tenderList(deps, a, q = {}) {
     where.push("t.stage=?");
     args.push(q.stage);
   }
-  const term = String(q.q ?? "").trim().toLowerCase();
+  const term = String(q.q ?? "")
+    .trim()
+    .toLowerCase();
   if (term) {
     check(term.length <= 100, 422, "Shorten the search");
     where.push(
@@ -128,7 +130,13 @@ export function boqPage(deps, a, id, q = {}) {
     );
   return {
     rows: s
-      .all(boqLines + " LIMIT ? OFFSET ?", s.c, tender.id, size, (page - 1) * size)
+      .all(
+        boqLines + " LIMIT ? OFFSET ?",
+        s.c,
+        tender.id,
+        size,
+        (page - 1) * size,
+      )
       .map((r) => ({
         position: r.position,
         discipline: r.discipline,
@@ -189,7 +197,11 @@ function waiting(deps, a, type, row) {
       docId: row.id,
     });
     return waitingWith
-      ? { step: waitingWith.step, names: waitingWith.names, since: waitingWith.since }
+      ? {
+          step: waitingWith.step,
+          names: waitingWith.names,
+          since: waitingWith.since,
+        }
       : null;
   } catch (e) {
     if ([403, 404].includes(e.status)) return null;
@@ -241,7 +253,8 @@ export function tenderRecord(deps, a, id) {
     who = (x) => people.get(x) ?? null,
     links = downloads(deps, a, t.id),
     boq = boqTotals(s, t.id);
-  const decision = can(a, "bd.bid_decision.view") && of("tdr_bid_decisions").at(-1),
+  const decision =
+      can(a, "bd.bid_decision.view") && of("tdr_bid_decisions").at(-1),
     bid = can(a, "bd.submission.view") && of("tdr_submissions").at(-1),
     award = can(a, "bd.award.view") && of("tdr_awards").at(-1),
     opportunity =
@@ -278,7 +291,10 @@ export function tenderRecord(deps, a, id) {
     submissionAt: t.submission_at,
     openingAt: t.opening_at,
     owner: who(t.owner_id),
-    stage: s.one(`SELECT ${noBid("t")} AS n FROM tdr_tenders t WHERE t.id=?`, t.id).n
+    stage: s.one(
+      `SELECT ${noBid("t")} AS n FROM tdr_tenders t WHERE t.id=?`,
+      t.id,
+    ).n
       ? "NO_BID"
       : t.stage,
     lostReason: t.lost_reason,
@@ -362,13 +378,12 @@ export function tenderRecord(deps, a, id) {
     },
     // Null says that the person may not see this part.
     credentials: can(a, "bd.credential.view")
-      ? s
-          .all(
-            `SELECT c.id,c.reference,c.title,c.value_paise AS valuePaise,c.expires_on AS expiresOn,x.used_for AS usedFor FROM tdr_tender_credentials x JOIN tdr_credentials c ON c.id=x.credential_id
+      ? s.all(
+          `SELECT c.id,c.reference,c.title,c.value_paise AS valuePaise,c.expires_on AS expiresOn,x.used_for AS usedFor FROM tdr_tender_credentials x JOIN tdr_credentials c ON c.id=x.credential_id
              WHERE x.company_id=? AND x.tender_id=? AND x.deleted_at IS NULL ORDER BY c.reference`,
-            s.c,
-            t.id,
-          )
+          s.c,
+          t.id,
+        )
       : null,
     decision: decision
       ? {
@@ -584,7 +599,12 @@ export function tenderWork(deps, a, q = {}) {
 export const readRoutes = [
   ["get", "/bd/tenders", view, (d, a, r) => tenderList(d, a, r.query)],
   ["get", "/bd/work", view, (d, a, r) => tenderWork(d, a, r.query)],
-  ["get", "/bd/tenders/:id", view, (d, a, r) => tenderRecord(d, a, r.params.id)],
+  [
+    "get",
+    "/bd/tenders/:id",
+    view,
+    (d, a, r) => tenderRecord(d, a, r.params.id),
+  ],
   [
     "get",
     "/bd/tenders/:id/boq",

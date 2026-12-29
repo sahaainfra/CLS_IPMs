@@ -11,8 +11,23 @@ const whole = 22_200_000_000;
 // For each discipline: its book, its share of the cost, and the number of items
 // that each part of the work takes from the book. Civil works carry the rest.
 const plan = [
-  ["CPWD-DSR-CIV", null, [["office", 64], ["training", 64], ["site", 14]]],
-  ["CPWD-DSR-EM", 3_820_000_000, [["office", 28], ["training", 3]]],
+  [
+    "CPWD-DSR-CIV",
+    null,
+    [
+      ["office", 64],
+      ["training", 64],
+      ["site", 14],
+    ],
+  ],
+  [
+    "CPWD-DSR-EM",
+    3_820_000_000,
+    [
+      ["office", 28],
+      ["training", 3],
+    ],
+  ],
   ["CPWD-HORT", 800_000_000, [["site", 11]]],
 ];
 // Whole numbers for pieces, tenths for what is measured.

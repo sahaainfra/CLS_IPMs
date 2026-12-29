@@ -1,8 +1,5 @@
 import { can } from "../../platform/authz/index.js";
-import {
-  tenderFlag as flag,
-  tenderView as view,
-} from "../../../shared/bd.js";
+import { tenderFlag as flag, tenderView as view } from "../../../shared/bd.js";
 import {
   documentKinds,
   eligibilityRows,
@@ -33,11 +30,7 @@ import {
 const edit = "bd.tender.edit";
 const forWork = (deps, a, id, right = edit) => {
   const g = openTender(deps, a, id, right);
-  check(
-    liveStages.includes(g.tender.stage),
-    409,
-    "The tender is closed",
-  );
+  check(liveStages.includes(g.tender.stage), 409, "The tender is closed");
   return g;
 };
 const rowsOf = (s, table, tender) =>
@@ -90,9 +83,7 @@ export function addTask(deps, a, id, b) {
     person.userId === tender.owner_id ||
       person.userId === tender.created_by ||
       can(person, "bd.tender.manage") ||
-      rowsOf(s, "tdr_team", tender.id).some(
-        (m) => m.user_id === person.userId,
-      ),
+      rowsOf(s, "tdr_team", tender.id).some((m) => m.user_id === person.userId),
     422,
     "Add the person to the team first",
   );
@@ -143,8 +134,9 @@ export const capacityOf = ({
   factorMilli,
   balancePaise,
 }) =>
-  Math.round((Math.round((turnoverPaise * yearsMilli) / 1000) * factorMilli) / 1000) -
-  balancePaise;
+  Math.round(
+    (Math.round((turnoverPaise * yearsMilli) / 1000) * factorMilli) / 1000,
+  ) - balancePaise;
 function readCapacity(v) {
   const inputs = {
     turnoverPaise: amount(v?.turnoverPaise, "Check the turnover"),
@@ -256,6 +248,7 @@ export function addAddendum(deps, a, id, b) {
       impact: JSON.stringify({ affects }),
     };
   check(fields.issued_on <= today(deps), 422, "Check the date");
+  inOrder({ ...tender, ...dates });
   return atomic(deps.db, () => {
     const number =
         "Corrigendum " +
@@ -267,7 +260,6 @@ export function addAddendum(deps, a, id, b) {
           1),
       addendum = s.save("tdr_addenda", { ...fields, number });
     if (Object.keys(dates).length) {
-      inOrder({ ...tender, ...dates });
       for (const [field, value] of Object.entries(dates))
         if (tender[field] !== value)
           s.save("tdr_date_log", {
@@ -319,7 +311,11 @@ export function sendQuery(deps, a, id, query, b) {
     422,
     "Check the date",
   );
-  s.save("tdr_queries", { state: "SENT", asked_on: asked, reply_by: replyBy }, row);
+  s.save(
+    "tdr_queries",
+    { state: "SENT", asked_on: asked, reply_by: replyBy },
+    row,
+  );
   return { id: row.id, state: "SENT" };
 }
 export function answerQuery(deps, a, id, query, b) {
@@ -344,33 +340,42 @@ export function answerQuery(deps, a, id, query, b) {
   );
   return { id: row.id, state: "ANSWERED" };
 }
-// The register of documents. The file itself goes through the one file service.
+// The register of documents. A file goes through the one file service, and its
+// link writes the line of the register, whichever page it came from.
 export function addDocument(deps, a, id, b, key) {
   const { s, tender } = forWork(deps, a, id),
-    fields = {
-      tender_id: tender.id,
-      kind: choice(documentKinds, b?.kind, "Choose the kind of document"),
-      title: text(b.title, "Enter the name of the document"),
-      dated_on: orNull(day, b.datedOn),
-    };
+    fields = readDocument(b);
   return atomic(deps.db, () => {
-    if (b.fileId)
-      files(deps).attach(
-        a,
-        {
-          entityType: "tdr_tenders",
-          entityId: tender.id,
-          fileId: b.fileId,
-          kind: fields.kind,
-          caption: fields.title,
-        },
-        key + ":file",
-      );
+    if (!b.fileId)
+      return {
+        id: s.save("tdr_documents", { ...fields, tender_id: tender.id }),
+      };
+    files(deps).attach(
+      a,
+      {
+        entityType: "tdr_tenders",
+        entityId: tender.id,
+        fileId: b.fileId,
+        kind: fields.kind,
+        caption: fields.title,
+        datedOn: fields.dated_on,
+      },
+      key + ":file",
+    );
     return {
-      id: s.save("tdr_documents", { ...fields, file_id: b.fileId || null }),
+      id: s.one(
+        "SELECT id FROM tdr_documents WHERE company_id=? AND file_id=?",
+        s.c,
+        b.fileId,
+      ).id,
     };
   });
 }
+const readDocument = (b) => ({
+  kind: choice(documentKinds, b?.kind, "Choose the kind of document"),
+  title: text(b.title, "Enter the name of the document"),
+  dated_on: orNull(day, b.datedOn),
+});
 export const fileRule = (deps) => (a, id) => {
   const s = store(deps, a),
     tender = s.find("tdr_tenders", id),
@@ -383,8 +388,15 @@ export const fileRule = (deps) => (a, id) => {
     projectId: tender?.filed_under ?? null,
     canView: seen,
     canAttach: seen && can(a, edit) && liveStages.includes(tender.stage),
+    attachmentKinds: Object.keys(documentKinds),
     // The register names each file, so a file is not taken out below it.
     canRemove: false,
+    onAttach: (kind, link, input) =>
+      s.save("tdr_documents", {
+        ...readDocument({ kind, title: link.caption, datedOn: input.datedOn }),
+        tender_id: id,
+        file_id: link.file_id,
+      }),
   };
 };
 // The schedules the tender is priced from and compared with. The list is saved
@@ -415,7 +427,13 @@ export function saveSchedules(deps, a, id, b) {
       use_as: useAs,
       book_id: book?.id ?? null,
       own_place: own,
-      index_milli: orNull(whole, x.indexMilli, "Check the cost index", 1, 1000000),
+      index_milli: orNull(
+        whole,
+        x.indexMilli,
+        "Check the cost index",
+        1,
+        1000000,
+      ),
       index_place: note(x.indexPlace),
     };
   });
@@ -427,11 +445,7 @@ export function saveSchedules(deps, a, id, b) {
       s.save("tdr_schedules", { deleted_at: instant(deps) }, old);
     for (const row of rows) s.save("tdr_schedules", row);
     // The first released edition is the one the NIT names.
-    s.save(
-      "tdr_tenders",
-      { schedule_book_id: main?.book_id ?? null },
-      tender,
-    );
+    s.save("tdr_tenders", { schedule_book_id: main?.book_id ?? null }, tender);
     return { count: rows.length };
   });
 }
@@ -462,29 +476,22 @@ export function saveBoq(deps, a, id, b) {
         .map((r) => [[r.book, r.year, r.code].join("|"), r]),
     ),
     rows = list.map((x, i) => {
-      const line = " (" + (i + 1) + ")",
+      const line = "Check row " + (i + 1) + " of the BOQ",
         from = x?.book
           ? schedule.get([x.book, x.year, x.code].join("|"))
           : null;
-      check(!x?.book || from, 422, "The item is not in the schedules of the tender" + line);
+      check(!x?.book || from, 422, line);
       const discipline = from?.discipline ?? x?.discipline;
-      check(works.includes(discipline), 422, "Choose the disciplines" + line);
+      check(works.includes(discipline), 422, line);
       return {
         tender_id: tender.id,
         position: i + 1,
         discipline,
-        part: text(x?.part, "Enter the part of the work" + line),
-        code: text(x.code, "Enter the item number" + line, 40),
-        description:
-          from?.full_description ??
-          text(x.description, "Enter the item" + line, 4000),
-        unit: from?.unit ?? text(x.unit, "Enter the unit" + line, 20),
-        quantity_milli: whole(
-          x.quantityMilli,
-          "Check the quantity" + line,
-          1,
-          1e12,
-        ),
+        part: text(x?.part, line),
+        code: text(x.code, line, 40),
+        description: from?.full_description ?? text(x.description, line, 4000),
+        unit: from?.unit ?? text(x.unit, line, 20),
+        quantity_milli: whole(x.quantityMilli, line, 1, 1e12),
         sor_item_id: from?.id ?? null,
       };
     });

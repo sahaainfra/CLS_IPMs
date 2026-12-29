@@ -1,9 +1,5 @@
 import { tenderFlag as flag, tenderView } from "../../../shared/bd.js";
-import {
-  bidTypes,
-  eligibilityRows,
-  portals,
-} from "../../../shared/tenders.js";
+import { bidTypes, eligibilityRows, portals } from "../../../shared/tenders.js";
 import { check } from "../eng/validators.js";
 import { disciplines, states } from "../mdm/masters.js";
 import { atomic } from "../updates/store.js";

@@ -1,0 +1,248 @@
+/* The list and the record of a tender. Cards, rows and status words come from
+   rateSetup.css, sizes from src/client/platform/layout.css. */
+.rateState.good {
+  color: var(--good);
+}
+.rateState.bad {
+  color: var(--error);
+}
+.rateState.quiet {
+  color: var(--muted);
+}
+.tdrPage .rateState {
+  white-space: nowrap;
+}
+.tdrPage .num {
+  flex: none;
+  text-align: end;
+  white-space: nowrap;
+}
+.tdrTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--body-size);
+}
+.frame .content .tdrTable :is(th, td) {
+  padding: 6px 8px;
+  border: 0;
+  text-align: start;
+  vertical-align: middle;
+}
+.frame .content .tdrTable th {
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.frame .content .tdrTable .num {
+  text-align: end;
+}
+.tdrTable tbody tr {
+  cursor: pointer;
+}
+.frame .content .tdrTable tbody tr {
+  border-top: 1px solid var(--edge);
+}
+.tdrTable tbody tr:hover {
+  background: var(--brand-desk-section);
+}
+.tdrTable .tdrCloses {
+  white-space: nowrap;
+}
+.frame.frame .content .tdrNo button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-color: transparent;
+  box-shadow: none;
+  background-color: transparent;
+  color: var(--brand-desk-action);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tdrPages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px;
+  border-top: 1px solid var(--edge);
+}
+.tdrWho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 4px 6px 9px;
+}
+.tdrWho small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.tdrBand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-inline: -7px;
+  padding: 12px 14px;
+  color: var(--brand-desk-heading);
+  border-block: 1px solid var(--brand-desk-edge);
+  background: linear-gradient(
+    110deg,
+    var(--brand-desk-middle),
+    var(--brand-desk-record) 65%,
+    var(--brand-desk-middle)
+  );
+}
+.tdrBand strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 720;
+  line-height: 1.3;
+}
+.tdrBand strong:is(:lang(te), :lang(hi)) {
+  line-height: 1.5;
+}
+.tdrBand > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-icon);
+}
+.frame .content .tdrWork {
+  margin: 9px 6px 3px;
+  font-size: var(--body-size);
+}
+.tdrFacts {
+  margin: 0;
+}
+.tdrFacts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 6px;
+  font-size: var(--body-size);
+}
+.tdrFacts > div + div {
+  border-top: 1px solid var(--edge);
+}
+.tdrFacts dt {
+  color: var(--muted);
+}
+.tdrFacts dd {
+  margin: 0;
+  max-width: 64%;
+  font-weight: 650;
+  text-align: end;
+}
+.tdrFacts dd small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.rateRows > li:has(> .tdrOpen) {
+  padding: 0;
+}
+.frame.frame .content .tdrOpen {
+  --target-margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  background: none;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: start;
+  white-space: normal;
+}
+.frame.frame .content .tdrOpen:hover {
+  background: var(--brand-desk-section);
+}
+.tdrOpen > span:first-child {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tdrOpen > svg {
+  flex: none;
+  color: var(--muted);
+}
+.rateRows > .tdrSum {
+  background: var(--brand-desk-record);
+}
+.frame .content .tdrFile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: max(var(--small-control), var(--touch));
+  color: var(--brand-desk-action);
+  font-size: var(--detail-size);
+  font-weight: 650;
+  text-decoration: none;
+}
+/* Two lines on a phone and a tablet: the tender and its stage, then the facts. */
+@media (max-width: 1023px) {
+  .tdrTable,
+  .tdrTable tbody {
+    display: block;
+  }
+  .tdrTable thead {
+    display: none;
+  }
+  .tdrTable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1px 10px;
+    padding: 6px;
+  }
+  .frame .content .tdrTable tbody tr:first-child {
+    border-top: 0;
+  }
+  .frame .content .tdrTable td {
+    display: block;
+    padding: 0;
+  }
+  .tdrTable .tdrStage {
+    grid-area: 1 / 2;
+  }
+  .tdrTable .tdrName {
+    grid-area: 2 / 1 / auto / span 2;
+  }
+  .tdrTable .tdrCost {
+    grid-area: 3 / 2;
+    font-weight: 650;
+  }
+  .tdrTable .tdrCloses {
+    grid-area: 3 / 1;
+    color: var(--muted);
+    font-size: var(--detail-size);
+  }
+  .tdrTable .tdrClient {
+    display: none !important;
+  }
+}
