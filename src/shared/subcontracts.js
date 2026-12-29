@@ -254,6 +254,8 @@ export const subSettings = [
   ["ctr.dn_ack_days","Days to answer a debit note","DAYS",3],
   ["ctr.bg_warn_days","Guarantee expiry warning","DAYS",90],
   ["ctr.bg_margin_days","Guarantee cover after defects","DAYS",30],
+  // Off: a letter for each month.
+  ["ctr.balconf.quarterly","Balance confirmation every quarter, not every month","SWITCH",1],
   ["ctr.payment_days", "Days to pay after certification", "DAYS", 30],
   ["ctr.msme_days", "Days to pay an MSME subcontractor", "DAYS", 45],
   [

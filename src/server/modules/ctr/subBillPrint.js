@@ -87,10 +87,10 @@ export function billPrint(d, r) {
       cuts: totals("DEDUCT"),
       people: signPeople(d, r.actor, type, b.id),
       totalsNotes: [
-        "Tax settings: to be confirmed by the tax adviser",
-        f.gstNote,
-        b.hold ? "Payment on hold: " + b.hold : "",
-      ].filter(Boolean),
+        ["Tax settings", "To be confirmed by the tax adviser"],
+        ["GST", f.gstNote],
+        ["Payment on hold", b.hold],
+      ].filter(([, words]) => words),
     },
   });
 }

@@ -21,6 +21,11 @@ const checkCode = location.hash.match(/^#check\?([\w-]{10,60})$/)?.[1];
 const VendorOrder = lazy(() => import("./client/modules/proc/VendorOrder"));
 // The page of a vendor, opened without a login by the message it was sent.
 const vendorSecret = location.hash.match(/^#vendor-order\?([0-9a-f]{64})$/)?.[1];
+// The letter of a subcontractor opens from its link without a login.
+const AnswerBalance = lazy(
+  () => import("./client/modules/ctr/AnswerBalance"),
+);
+const letterLink = location.hash.match(/^#statement\?([a-f0-9]{64})$/)?.[1];
 function App() {
   const [device, setDevice] = useState({});
   const [actor, setActor] = useState(undefined);
@@ -122,6 +127,10 @@ createRoot(document.getElementById("root")).render(
     ) : checkCode ? (
       <Suspense fallback={null}>
         <CheckPaper code={checkCode} />
+      </Suspense>
+    ) : letterLink ? (
+      <Suspense fallback={null}>
+        <AnswerBalance link={letterLink} />
       </Suspense>
     ) : (
       <App />

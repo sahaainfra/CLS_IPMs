@@ -40,6 +40,7 @@ export const scope = {
   ctr_labour_days: project(),
   ctr_compliance: project(),
   ctr_pay_waivers: project(),
+  ctr_balance_confirmations: project(),
   ctr_jms_daily_links: project(),
   ctr_pv_indices: project(),
   ctr_pv_periods: project(),
