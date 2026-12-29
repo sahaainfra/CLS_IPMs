@@ -319,6 +319,7 @@ test("seed refusal, audit and repeatability", (t) => {
       9 +
       10 +
       6 + // workflow, demo versions, reasons, register and line snapshots
+      66 + // ERP-159: every posted issue slip waits in the posting queue
       numberSeries.length +
       flags.length + 1 + 2 + // IT and Super Admin users
       db.prepare("select count(*) n from iam_assignments").get().n,

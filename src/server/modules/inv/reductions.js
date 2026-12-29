@@ -271,11 +271,17 @@ export function oneReduction(deps, actor, id) {
   return {
     ...head(g, d),
     canSendAgain: d.state === "RETURNED" && holds(actor, "SK", g.projectId),
-    // The journal comes with the posting rules of Finance.
     finance:
-      d.state === "APPROVED"
-        ? "Waiting for Finance posting rules (Step 23)"
-        : null,
+      d.state !== "APPROVED"
+        ? null
+        : s.one(
+              "SELECT 1 FROM fin_journals WHERE company_id=? AND source_type=? AND source_id=?",
+              s.c,
+              reductionType,
+              d.id,
+            )
+          ? "In the books"
+          : "Waiting for Finance posting rules (Step 23)",
     // "1.00 % a month on cost, not below 10 %", once for each rule in use.
     rules: [
       ...new Map(

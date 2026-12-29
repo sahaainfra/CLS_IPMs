@@ -196,7 +196,10 @@ everySize(
         .data,
       paths = (title) =>
         nav.groups.find((g) => g.title === title)?.pages.map((p) => p.path);
-    expect(paths("Accounts")).toEqual(["/finance/settings/accounts"]);
+    expect(paths("Accounts")).toEqual([
+      "/finance/postings",
+      "/finance/settings/accounts",
+    ]);
     expect(paths("Finance")).toContain("/finance/setup");
     expect(paths("Finance")).not.toContain("/finance/settings/accounts");
     // The same page in each language.

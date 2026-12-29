@@ -1,0 +1,117 @@
+// The words and the lists of the posting engine, once for the server and the browser.
+export const postingsPath = "/finance/postings";
+export const postingsFlag = "ff.fin.p2318";
+export const postingsView = "fin.posting.view";
+export const postingsRun = "fin.posting.create";
+export const replayKind = "POSTING_REPLAY";
+export const postingTabs = [
+  ["", "Module match"],
+  ["failed", "Failed"],
+  ["coverage", "Coverage"],
+  ["rules", "Rules"],
+  ["replay", "Replay"],
+];
+// The modules in the order of the coverage table.
+export const postingModules = {
+  inv: "Stores",
+  proc: "Procurement",
+  plant: "Machinery",
+  rmc: "Concrete plant",
+  pay: "Payroll",
+  ctr: "Subcontracts",
+  site: "Site work",
+  qa: "Quality",
+  hse: "Safety",
+  bill: "Client billing",
+  proj: "Projects",
+  bd: "Tenders",
+  shut: "Shuttering",
+  bud: "Budget",
+  fin: "Accounts",
+};
+// Why a paper did not enter the books, and who puts it right: Accounts for the
+// rules and the masters, the module for its own paper.
+export const failReasons = {
+  NO_RULE: "No rule",
+  FIGURE: "The rule leaves out a figure",
+  ACCOUNT: "Account missing",
+  DIMENSION: "Dimension missing",
+  PERIOD: "Period closed",
+  PARTNER: "Partner not mapped",
+  BALANCE: "Debit and credit differ",
+  POSTED: "In the books already",
+  PAPER: "The paper cannot be read",
+};
+export const coverageStates = {
+  COVERED: "Covered",
+  NOT_COVERED: "Not covered",
+  MEMO: "Memo",
+  AWAITED: "Waiting for its module",
+  UNKNOWN: "Not registered",
+};
+export const matchStates = {
+  EQUAL: "Equal",
+  DIFFERENT: "Different",
+};
+// Where a line of a rule takes its account from. The account of the line itself
+// stands for a part without one.
+export const accountSources = {
+  COST_CODE: "Account of the cost code",
+  STOCK: "Stock account of the item category",
+  PROVISION: "Value reduction account of the item category",
+};
+export const sides = { DR: "Dr", CR: "Cr" };
+// The figures that an event gives to its rule.
+export const figureLabels = {
+  amount: "Amount",
+  value: "Value",
+  works: "Used in the works",
+  plant: "Used by the concrete plant",
+  fuel: "Used by machines",
+  stock: "Part still in stock",
+  used: "Part used already",
+  sent: "Sent by the project",
+  received: "Received by the project",
+  igst_out: "IGST of the sender",
+  igst_in: "IGST of the receiver",
+  cgst_out: "CGST of the sender",
+  cgst_in: "CGST of the receiver",
+  sgst_out: "SGST of the sender",
+  sgst_in: "SGST of the receiver",
+  cgst: "CGST",
+  sgst: "SGST",
+  igst: "IGST",
+  gst: "GST",
+  reverse: "GST under reverse charge",
+  cost: "At cost",
+  above: "Above cost",
+  gross: "Gross",
+  deductions: "Deductions",
+  net: "Net",
+  recoveries: "Recoveries",
+  salary: "Salary paid",
+  wages: "Wages paid",
+  credit: "Bill of a firm",
+  cash: "Paid in cash",
+  receivable: "To receive",
+  retention: "Retention",
+  security: "Security deposit",
+  advance: "Advance recovered",
+  secured_paid: "Secured advance paid",
+  secured_recovered: "Secured advance recovered",
+  tds: "Income tax TDS",
+  gst_tds: "GST TDS",
+  cess: "Labour cess",
+  withheld: "Milestone money withheld",
+  difference: "Difference to the client's own net",
+};
+/** The lines of a rule. A rule without lines is a debit and a credit of the
+ * whole amount.
+ * @param {{debit:string,credit:string,lines?:any[]|null}} r */
+export const linesOfRule = (r) =>
+  r.lines?.length
+    ? r.lines
+    : [
+        { side: "DR", account: r.debit, figure: "amount" },
+        { side: "CR", account: r.credit, figure: "amount" },
+      ];

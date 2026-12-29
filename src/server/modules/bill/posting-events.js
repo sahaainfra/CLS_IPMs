@@ -1,0 +1,116 @@
+// The events of Client billing that enter the books.
+import {
+  awaitPostingEvent,
+  definePostingCheck,
+  definePostingEvent,
+} from "../fin/posting/registry.js";
+import { partnerOf } from "../fin/posting/parts.js";
+const module = "bill",
+  step = 22;
+const deductions = [
+  "gst",
+  "retention",
+  "security",
+  "advance",
+  "secured_paid",
+  "secured_recovered",
+  "tds",
+  "gst_tds",
+  "cess",
+  "withheld",
+];
+const certified = ({ s, row }) => {
+  const split = JSON.parse(row.tax_split);
+  return {
+    common: { partner: partnerOf(s, row.party) },
+    parts: [
+      { figure: "value", amountPaise: row.amount_paise },
+      { figure: "receivable", amountPaise: split.receivable ?? 0 },
+      { figure: "difference", amountPaise: split.difference ?? 0 },
+      ...deductions.map((k) => ({ figure: k, amountPaise: split[k] ?? 0 })),
+    ],
+  };
+};
+definePostingEvent("bill.post.client_bill_certified", {
+  module,
+  step,
+  label: "Client bill certified",
+  read: certified,
+});
+definePostingEvent("bill.post.escalation_certified", {
+  module,
+  step,
+  label: "Escalation bill certified",
+  read: certified,
+});
+const memo = "Accounts enters the receipt from the bank";
+definePostingEvent("bill.post.receipt_memo", {
+  module,
+  step,
+  label: "Receipt told by the client",
+  memo,
+});
+definePostingEvent("bill.post.wip_memo", {
+  module,
+  step,
+  label: "Work done and not billed",
+  memo: "It is kept for the revenue of the month",
+});
+for (const [name, label, act] of [
+  [
+    "bill.invoice.issued",
+    "Tax invoice issued",
+    "Client billing issues the tax invoice",
+  ],
+  [
+    "bill.invoice.cancelled",
+    "Tax invoice cancelled",
+    "Client billing cancels the tax invoice",
+  ],
+  [
+    "bill.post.client_deduction",
+    "Deduction of the client",
+    "The client deducts after the certification",
+  ],
+  [
+    "bill.post.advance_received",
+    "Advance received from the client",
+    "Client billing enters the advance",
+  ],
+  [
+    "bill.post.retention_release",
+    "Retention released by the client",
+    "The client releases the retention",
+  ],
+  [
+    "bill.post.sd_release",
+    "Security deposit released by the client",
+    "The client releases the deposit",
+  ],
+  [
+    "bill.post.withheld_refund",
+    "Withheld money refunded by the client",
+    "The client refunds the withheld money",
+  ],
+  [
+    "bill.post.credit_note",
+    "Credit note to the client",
+    "Client billing issues the credit note",
+  ],
+  [
+    "bill.post.debit_note",
+    "Debit note to the client",
+    "Client billing issues the debit note",
+  ],
+])
+  awaitPostingEvent(name, { module, step, label, act });
+// A certification of before the ERP stands in the opening figures of its project.
+definePostingCheck({
+  module,
+  label: "Client bills certified",
+  sql: `SELECT c.bill_id id,b.reference no,c.project_id project,c.certified_paise amount FROM bill_certifications c JOIN bill_bills b ON b.id=c.bill_id
+   WHERE c.company_id=?1 AND c.source='ERP' AND c.state='ACCEPTED' AND c.certified_on BETWEEN ?2 AND ?3 AND c.deleted_at IS NULL`,
+  events: ["bill.post.client_bill_certified", "bill.post.escalation_certified"],
+  figures: ["value"],
+  side: "CR",
+});

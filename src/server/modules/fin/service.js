@@ -7,12 +7,15 @@ import {
   costClasses,
   recordStates,
 } from "../../../shared/finance.js";
+import { linesOfRule } from "../../../shared/finPostings.js";
 import { finScope } from "./access.js";
 import { waitingItems } from "./changes.js";
 import { current, effective } from "../bud/service.js";
 import { itemCategories } from "./itemCategories.js";
 import { proposeCodes } from "./wbsMapping.js";
 import { kinds, openNumber, row } from "./kinds.js";
+import { awaitedEvents, postingEvents } from "./posting/all.js";
+import { revisionsOf } from "./revisions.js";
 import {
   allUsage,
   defaultList,
@@ -373,15 +376,22 @@ export function listPostingRules(deps, a) {
       rows(s, "fin_accounts", "code").map((r) => [r.code, r.name]),
     ),
     queue = s.all(
-      "SELECT event_name,count(*) n FROM core_posting_queue WHERE company_id=? AND state='WAITING' GROUP BY event_name ORDER BY event_name",
+      "SELECT event_name,SUM(state='WAITING') n,SUM(state='FAILED') f FROM core_posting_queue WHERE company_id=? AND state IN ('WAITING','FAILED') GROUP BY event_name ORDER BY event_name",
       s.c,
     ),
-    waits = new Map(queue.map((r) => [r.event_name, r.n])),
+    waits = new Map(queue.map((r) => [r.event_name, r])),
     named = (r) => ({
       ...r,
+      module: postingEvents.get(r.event)?.module ?? awaitedEvents.get(r.event)?.module ?? r.event.split(".")[0],
+      version: r.state === "PROPOSED" ? null : revisionsOf(s, "POSTING_RULE", r.event).length,
+      ruleLines: linesOfRule(r).map((l) => ({
+        ...l,
+        name: names.get(l.account) ?? "",
+      })),
       debitName: names.get(r.debit) ?? "",
       creditName: names.get(r.credit) ?? "",
-      queued: waits.get(r.event) ?? 0,
+      queued: waits.get(r.event)?.n ?? 0,
+      failed: waits.get(r.event)?.f ?? 0,
     });
   const list = withWaiting(
     s,
@@ -397,7 +407,7 @@ export function listPostingRules(deps, a) {
     // Approved documents that wait and have no rule yet.
     without: queue
       .filter((r) => !list.some((x) => x.event === r.event_name))
-      .map((r) => ({ event: r.event_name, queued: r.n })),
+      .map((r) => ({ event: r.event_name, queued: r.n + r.f })),
     canPropose: can(a, "fin.coa.edit"),
   };
 }

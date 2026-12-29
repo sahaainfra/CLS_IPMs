@@ -471,5 +471,7 @@
   "hse.checklist.change": ["HSEE", "PM"],
   "hse.cost.view": ["HSEMGR", "PM", "PD", "DIR"],
   "hse.report.view": ["HSEE", "HSEMGR", "CM", "PM", "PD", "DIR"],
-  "hse.settings.edit": ["PM", "PD"]
+  "hse.settings.edit": ["PM", "PD"],
+  "fin.posting.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.posting.create": ["ACCMGR", "ACC"]
 }

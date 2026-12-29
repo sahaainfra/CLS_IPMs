@@ -12,6 +12,7 @@ import {scheduledUpdates} from "./modules/updates/index.js";
 import {scheduledInv} from "./modules/inv/reminders.js";
 import {scheduledTests} from "./modules/qa/lots.js";
 import {scheduledCalendar} from "./modules/core/holidaySources.js";
+import {scheduledPostings} from "./modules/fin/engine.js";
 import { mkdtempDisposableSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -30,7 +31,35 @@ const db = openDatabase(config.path);
 try {
   if (["development", "test"].includes(config.mode)) migrateUp(db);
   if (config.demo) seedDemo(db, config);
-  if(config.mode!=="test"){const tick=()=>{try{scheduledDebitNotes(withCtr({db,config}))}catch(error){console.error("Debit notes failed",error.message)}try{scheduledLetters(withCtr({db,config}))}catch(error){console.error("Balance confirmations failed",error.message)}try{scheduledFinance({db,config})}catch(error){console.error("Retention review failed",error.message)}try{scheduledRegistrations({db,config})}catch(error){console.error("Registration review failed",error.message)}try{scheduledMilestones({db,config})}catch(error){console.error("Milestone review failed",error.message)}try{scheduledRates({db,config})}catch(error){console.error("Monthly machine rates failed",error.message)}try{scheduledServices(withPlant({db,config}))}catch(error){console.error("Service reminders failed",error.message)}try{scheduledOps({db,config})}catch(error){console.error("IT operations failed",error.message)}try{scheduledUpdates({db,config})}catch(error){console.error("Monthly and leave updates failed",error.message)}try{scheduledInv({db,config})}catch(error){console.error("Reminders of Stores failed",error.message)}try{scheduledTests({db,config})}catch(error){console.error("Tests that are due by days failed",error.message)}try{scheduledCalendar({db,config})}catch(error){console.error("Calendar update failed",error.message)}}; tick();setInterval(tick,60000).unref()}
+  // What the server does every minute, one job a line. A job that fails never stops
+  // the next one.
+  const jobs = [
+    ["Debit notes failed", () => scheduledDebitNotes(withCtr({db,config}))],
+    ["Balance confirmations failed", () => scheduledLetters(withCtr({db,config}))],
+    ["Retention review failed", () => scheduledFinance({db,config})],
+    ["Registration review failed", () => scheduledRegistrations({db,config})],
+    ["Milestone review failed", () => scheduledMilestones({db,config})],
+    ["Monthly machine rates failed", () => scheduledRates({db,config})],
+    ["Service reminders failed", () => scheduledServices(withPlant({db,config}))],
+    ["IT operations failed", () => scheduledOps({db,config})],
+    ["Monthly and leave updates failed", () => scheduledUpdates({db,config})],
+    ["Reminders of Stores failed", () => scheduledInv({db,config})],
+    ["Tests that are due by days failed", () => scheduledTests({db,config})],
+    ["Calendar update failed", () => scheduledCalendar({db,config})],
+    ["Postings failed", () => scheduledPostings({db,config})],
+  ];
+  if (config.mode !== "test") {
+    const tick = () => {
+      for (const [words, run] of jobs)
+        try {
+          run();
+        } catch (error) {
+          console.error(words, error.message);
+        }
+    };
+    tick();
+    setInterval(tick, 60000).unref();
+  }
   const server = createApp({ db, config }).listen(
     config.port,
     config.host,

@@ -1,6 +1,6 @@
 import {maySeeMaterial} from "./materialAccess.js";
 import { can } from "../../platform/authz/index.js";
-import { emit } from "../../platform/events/index.js";
+import { emit, queuePosting } from "../../platform/events/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
   damagedBin,
@@ -276,7 +276,7 @@ function postReturn(g, id) {
     },
     s.find("inv_returns", id),
   );
-  emit(deps, actor, "inv.return.posted", {
+  const event = emit(deps, actor, "inv.return.posted", {
     projectId: g.projectId,
     docNo: row.reference,
     docId: id,
@@ -294,6 +294,18 @@ function postReturn(g, id) {
       documentIds: photosOf(g, id, returnEntity).map((p) => p.id),
     }),
   });
+  if (total)
+    queuePosting(deps, actor, {
+      eventId: event,
+      module: "inv",
+      eventName: "inv.return.posted",
+      docType: returnType,
+      docId: id,
+      docNo: row.reference,
+      projectId: g.projectId,
+      amountPaise: total,
+      postingDate: day,
+    });
 }
 // ---------- who gave it back ----------
 export function acknowledgeReturn(deps, actor, id, b, key) {

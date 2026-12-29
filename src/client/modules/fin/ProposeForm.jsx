@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
 import { api } from "../../platform/api/client";
 import { todayIST } from "../../../shared/today";
+import { LinesField } from "./RuleLines";
 // A form of a change request. Nothing is saved here: the server checks the
 // values, keeps them in the request and sends it for approval.
 const read = {
   check: (form, name) => form.has(name),
+  lines: (form, name) => JSON.parse(form.get(name)),
   many: (form, name) => form.getAll(name),
   percent: (form, name) => {
     const v = form.get(name);
@@ -65,6 +67,8 @@ export function Field({ field: f, value, options, t }) {
         ))}
       </fieldset>
     );
+  if (f.type === "lines")
+    return <LinesField field={f} initial={initial} accounts={options} t={t} />;
   if (f.type === "select")
     return (
       <label>

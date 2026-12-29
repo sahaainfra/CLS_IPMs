@@ -11,6 +11,11 @@ import {
   settingsPath,
   settingsRight,
 } from "../../../shared/finOptionFields.js";
+import {
+  postingsFlag,
+  postingsPath,
+  postingsView,
+} from "../../../shared/finPostings.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -43,6 +48,14 @@ export const finPages = [
     Page: lazy(() => import("./SetupReports")),
   },
   // The Accounts step (ERP-157 onwards)
+  {
+    path: postingsPath,
+    label: "Postings",
+    permission: postingsView,
+    flag: postingsFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Postings")),
+  },
   {
     path: settingsPath,
     label: "Accounts settings",
