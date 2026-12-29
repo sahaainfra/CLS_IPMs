@@ -122,8 +122,10 @@ everySize("Server navigation", async (page, w) => {
     await expect(page.locator(".drawerToggle")).toBeFocused();
     await page.keyboard.press("Control+k");
   }
-  await page.locator("dialog input").fill("Drawings");
-  await expect(page.getByRole("dialog").getByText("Drawings")).toBeVisible();
+  await page.locator("dialog input").fill("Drawings settings");
+  await expect(
+    page.getByRole("dialog").getByText("Drawings settings", { exact: true }),
+  ).toBeVisible();
   await check("search");
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog")).toHaveCount(0);

@@ -13,12 +13,12 @@ export async function designD(page) {
       if (box(logo).width > 32.5 || box(logo).height > 32.5)
         found.push("logo " + box(logo).width);
     for (const bar of [
-      ...document.querySelectorAll(".notePage .deskToggle"),
+      ...document.querySelectorAll(":is(.notePage, .enggPage) .deskToggle"),
     ].filter(shown))
       for (const part of bar.children)
         if (Math.abs(middle(part) - middle(bar)) > 2)
           found.push("section bar " + bar.textContent);
-    for (const cell of [...document.querySelectorAll(".notePage .num")].filter(
+    for (const cell of [...document.querySelectorAll(":is(.notePage, .enggPage) .num")].filter(
       shown,
     ))
       if (!["right", "end"].includes(getComputedStyle(cell).textAlign))

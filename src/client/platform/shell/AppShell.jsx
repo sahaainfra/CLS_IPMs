@@ -10,6 +10,7 @@ import {procPages} from "../../modules/proc";
 import {invPages} from "../../modules/inv";
 import {ctrPages} from "../../modules/ctr";
 import {enggPages} from "../../modules/engg";
+import {pageBuilt} from "../../../shared/enggPages";
 import {plantPages} from "../../modules/plant";
 import {mdmPages} from "../../modules/mdm";
 import {masterPath} from "../../../shared/payComponents";
@@ -104,6 +105,7 @@ import {
   Overlay,
   camera,
   menuIcons,
+  HelpWords,
 } from "./ShellParts";
 import "./shell.css";
 import "../messages/chat.css";
@@ -139,7 +141,7 @@ function current() {
   return {
     ...route,
     path:
-      { "/company": "/core/home", "/users": "/iam/home", "/finance": "/finance/setup", "/procurement": "/proc", "/inventory": "/inv", "/contracts": "/ctr/sub", "/drawings": "/engg/drawings" }[route.path] ||
+      { "/company": "/core/home", "/users": "/iam/home", "/finance": "/finance/setup", "/procurement": "/proc", "/inventory": "/inv", "/contracts": "/ctr/sub" }[route.path] ||
       route.path,
     tab: params.get("tab"),
     listParams: Object.fromEntries(["search","page","sort","from","to","category","itemType","status","by","plantId","period","subcontractorId"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
@@ -216,7 +218,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       }))
     : projects;
   // Keep the standalone shell's original module pages for unsigned visitors.
-  const resolved = actor && raw.path === "/planning" ? {...raw,path:"/plan/home"} : actor && raw.path === "/budgets" ? {...raw,path:"/bud/home"} : actor && raw.path === "/estimates" ? {...raw,path:"/est/home"} : actor && raw.path === "/batching" ? {...raw,path:"/rmc/home"} : actor && raw.path === "/plant"
+  const resolved = actor && raw.path === "/drawings" && pageBuilt("/engg/drawings") ? {...raw,path:"/engg/drawings"} : actor && raw.path === "/planning" ? {...raw,path:"/plan/home"} : actor && raw.path === "/budgets" ? {...raw,path:"/bud/home"} : actor && raw.path === "/estimates" ? {...raw,path:"/est/home"} : actor && raw.path === "/batching" ? {...raw,path:"/rmc/home"} : actor && raw.path === "/plant"
     ? { ...raw, path: "/plant/home" }
     : actor && raw.path === "/payroll" ? { ...raw, path: "/pay/home" } : raw;
   const route =
@@ -1262,11 +1264,14 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
             <p>{text("Photo review and spend totals need a connected ERP.")}</p>
           )}
           {modal === "Help" && actor && (
-            <p>
-              {text(
-                "Use Search to find a page. Choose Scan · Photo to upload a photo or enter a record code.",
-              )}
-            </p>
+            <>
+              <p>
+                {text(
+                  "Use Search to find a page. Choose Scan · Photo to upload a photo or enter a record code.",
+                )}
+              </p>
+              <HelpWords t={text} />
+            </>
           )}
           {modal === "Help" && !actor && (
             <p>

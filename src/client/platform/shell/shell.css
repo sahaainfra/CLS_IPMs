@@ -1298,3 +1298,15 @@ body:has(dialog[open]) {
     position: static;
   }
 }
+.helpWords {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+.helpWords dt {
+  font-weight: 650;
+}
+.helpWords dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+}

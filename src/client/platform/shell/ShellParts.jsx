@@ -352,3 +352,24 @@ export function BottomNav({ go, open, path, unread, slots, t }) {
     </nav>
   );
 }
+// Words that are easy to mix up, explained in Help.
+const helpWords = [
+  [
+    "Request for Inspection (RFI)",
+    "The site asks for a check of finished work before it is covered.",
+  ],
+  [
+    "Technical query (TQ)",
+    "The site asks the designer a question about a drawing.",
+  ],
+];
+export const HelpWords = ({ t }) => (
+  <dl className="helpWords">
+    {helpWords.map(([word, meaning]) => (
+      <div key={word}>
+        <dt>{t(word)}</dt>
+        <dd>{t(meaning)}</dd>
+      </div>
+    ))}
+  </dl>
+);
