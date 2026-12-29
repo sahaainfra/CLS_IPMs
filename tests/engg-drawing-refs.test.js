@@ -113,8 +113,8 @@ test("who may not see the drawings, or not this project, gets 403", async () => 
   const [old, ...rest] = await states(kiran);
   assert.deepEqual(rest, []);
   assert.deepEqual(
-    [old.drawingNo, old.revision, old.statusWord, old.supersededBy, old.inForce, old.supersededAt.slice(0, 10)],
-    ["LVR-STR-TB-112", "B", "Superseded", "C", "C", "2026-12-02"],
+    [old.drawingNo, old.revision, old.statusWord, old.supersededBy, old.inForce, old.inForceId, old.supersededAt.slice(0, 10)],
+    ["LVR-STR-TB-112", "B", "Superseded", "C", "C", rev("LVR-STR-TB-112", "C").id, "2026-12-02"],
   );
   assert.deepEqual(await states(gopal), []);
   assert.equal((await states(await as("swathi.k"))).length, 2);
@@ -303,6 +303,14 @@ test("a line of a sheet gets its drawings, and only a register drawing can be na
   assert.deepEqual(other.lines[0].drawingsRemoved, [{ drawingId, reason: "Not this slab" }]);
   const refused = await fetchError(() => patch({ drawingRefs: [ref("LVR-STR-TB-112", "B")] }, 200));
   assert.match(refused, /LVR-STR-TB-112 Rev B is superseded by Rev C \(2 Dec 2026\)/);
+  // A sheet that was refused on its first save has no number to show.
+  const count = one("SELECT count(*) n FROM ctr_measurements").n;
+  await kiran(root, "POST", body({ drawingRefs: [ref("LVR-STR-TB-112", "B")] }), 422);
+  assert.equal(one("SELECT count(*) n FROM ctr_measurements").n, count);
+  assert.deepEqual(
+    all("SELECT source_type,source_id,source_no,used_by FROM engg_drawing_uses WHERE source_module='ctr' AND result='REFUSED' AND source_id IS NULL"),
+    [["CTR_JMS", null, null, "CLS:kiran.j"]],
+  );
   // The refusal is in the log although nothing was saved.
   assert.deepEqual(
     all("SELECT source_type,source_no,revision,result FROM engg_drawing_uses WHERE source_id=? AND result='REFUSED'", m.id),

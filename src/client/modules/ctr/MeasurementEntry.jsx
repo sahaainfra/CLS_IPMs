@@ -52,9 +52,9 @@ export async function queueMeasurement(actor, jms) {
 }
 // A line that this sheet measures.
 const used = (l) => !!(l.rows.length || l.balanceOf || l.useDaily);
-// The site, the area and the place, as they stand on the sheet.
+// The area and the place inside the site, as they stand on the sheet.
 const placeOf = (f) =>
-  [f.site, f.area, String(f.place ?? "").trim()].filter(Boolean).join(" · ");
+  [f.area, String(f.place ?? "").trim()].filter(Boolean).join(" · ");
 function Line({
   item: i,
   t,
@@ -370,7 +370,7 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
     [final, end] = useState(!!m?.final),
     [words, write] = useState(""),
     [busy, lock] = useState(false),
-    [place, stand] = useState(m?.location ?? d.sites[0] ?? ""),
+    [place, stand] = useState(m?.location.split(" · ").slice(1).join(" · ") ?? ""),
     [message, fail] = useState("");
   const [lines, edit] = useState(() =>
     Object.fromEntries(
@@ -410,7 +410,7 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
       book,
       final,
       finalWords: final ? words.trim() : undefined,
-      location: placeOf(f),
+      location: [f.site, placeOf(f)].filter(Boolean).join(" · "),
       lines: Object.values(lines).filter(used),
     };
     lock(true);

@@ -41,9 +41,11 @@ registerDrawingUseSource(
 // The drawings in one line of words, each once: "LVR-STR-TB-112 Rev C".
 export const drawingWords = (refs) =>
   [...new Set(refs.map((x) => x.drawingNo + " Rev " + x.revision))].join(", ");
+// "Lakeview · Tower B · Slab 13" without the site, which is no place in the work.
+const insideSite = (location) => location.split(" · ").slice(1).join(" · ");
 // The drawings of a line come by themselves from its WBS code, activity and
 // place. The person may take one off with a reason, or add another.
-export const attachToLine = ({ deps, actor, m, line, input = {} }) =>
+export const attachToLine = ({ deps, actor, m, line, input = {}, fresh = false }) =>
   attachDrawingRefs({
     deps,
     actor,
@@ -51,7 +53,7 @@ export const attachToLine = ({ deps, actor, m, line, input = {} }) =>
     work: {
       wbsCode: line.wbs_code,
       activityId: line.activity_id,
-      locationId: line.location,
+      locationId: insideSite(line.location),
     },
     refs: input.drawingRefs,
     removed: input.drawingsRemoved,
@@ -59,6 +61,7 @@ export const attachToLine = ({ deps, actor, m, line, input = {} }) =>
       ...sheet,
       docId: m.id,
       docNo: m.reference,
+      fresh,
       part: line.work_order_item_id,
     },
   });

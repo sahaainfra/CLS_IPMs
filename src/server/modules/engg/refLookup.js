@@ -137,8 +137,9 @@ export function defaultDrawingRefs({
 export function refStates(s, projectId, refs) {
   const rows = s.all(
       `SELECT r.*,d.drawing_no,d.title,d.discipline,n.revision AS next,
-        (SELECT c.revision FROM engg_drawing_revisions c WHERE c.id=d.current_revision_id AND c.superseded_at IS NULL AND c.state='APPROVED') AS current
+        c.revision AS current,c.id AS current_id
        FROM engg_drawing_revisions r JOIN engg_drawings d ON d.id=r.drawing_id LEFT JOIN engg_drawing_revisions n ON n.id=r.superseded_by_id
+        LEFT JOIN engg_drawing_revisions c ON c.id=d.current_revision_id AND c.superseded_at IS NULL AND c.state='APPROVED'
        WHERE r.company_id=? AND r.id IN (SELECT value FROM json_each(?)) AND r.deleted_at IS NULL`,
       s.c,
       JSON.stringify(refs.map((x) => x.revisionId)),
@@ -160,6 +161,7 @@ export function refStates(s, projectId, refs) {
         supersededAt: r.superseded_at,
         supersededBy: r.next,
         inForce: r.superseded_at ? (r.current ?? r.next) : null,
+        inForceId: r.superseded_at ? r.current_id : null,
         fileUrl: r.file_id ? fileUrl(r.id) : null,
         row: r,
       },

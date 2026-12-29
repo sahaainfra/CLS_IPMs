@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { approveRevision } from "../tests/helpers/issueDrawing.js";
 import { seedDashboard } from "../seeds/demo/ctrDashboard.js";
 import { withEngg } from "../src/server/modules/engg/index.js";
@@ -14,6 +14,11 @@ import { usePersonalServer } from "./personal-fixture";
 import { projectSession } from "./two-projects-fixture";
 const clock = Date.parse("2026-12-18T06:30:00Z");
 let code, server;
+test.use({
+  actionTimeout: 20000,
+  screenshot: "only-on-failure",
+  timezoneId: "Asia/Kolkata",
+});
 usePersonalServer(
   (d) => {
     seedDashboard(d);

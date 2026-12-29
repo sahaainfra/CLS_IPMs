@@ -50,5 +50,6 @@
   "Choose Excel": {"en": "Choose Excel", "te": "Excel ఎంచుకోండి", "hi": "Excel चुनें", "state": "new"},
   "Drawing references": {"en": "Drawing references", "te": "డ్రాయింగ్ వివరాలు", "hi": "ड्रॉइंग की जानकारी", "state": "new"},
   "{record} is superseded": {"en": "{record} is superseded", "te": "{record} బదులు కొత్తది వచ్చింది", "hi": "{record} की जगह नई आ गई", "state": "new"},
-  "Rev {revision} is now in force. Check the work against Rev {same}.": {"en": "Rev {revision} is now in force. Check the work against Rev {same}.", "te": "ఇప్పుడు వాడాల్సింది Rev {revision}. పనిని Rev {same} తో సరిచూడండి.", "hi": "अब Rev {revision} लागू है. काम को Rev {same} से मिलाएं.", "state": "new"}
+  "Rev {revision} is now in force. Check the work against Rev {same}.": {"en": "Rev {revision} is now in force. Check the work against Rev {same}.", "te": "ఇప్పుడు వాడాల్సింది Rev {revision}. పనిని Rev {same} తో సరిచూడండి.", "hi": "अब Rev {revision} लागू है. काम को Rev {same} से मिलाएं.", "state": "new"},
+  "Use the drawings in force": {"en": "Use the drawings in force", "te": "ఇప్పటి డ్రాయింగ్స్ వాడండి", "hi": "मौजूदा ड्रॉइंग लगाएं", "state": "new"}
 }

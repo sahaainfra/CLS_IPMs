@@ -582,7 +582,7 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
     total += amount;
     check(Number.isSafeInteger(total), 422, "Amount too large");
     const refs = pick
-      ? attachToLine({ deps: d, actor: a, m: ctx.m, line, input })
+      ? attachToLine({ deps: d, actor: a, m: ctx.m, line, input, fresh: !m })
       : [];
     named.push(...refs);
     const lid = s.save("ctr_measurement_lines", {

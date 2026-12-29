@@ -70,7 +70,7 @@ export function useCheck(s, projectId, drawing, revision, wbsCode = null) {
     : no("NOT_IFC", name + " is not issued for construction");
 }
 // refs: [{ drawingId, revisionId }]. source: { module, docType, docId, docNo } of
-// the record; a new record that is refused has no id yet. wbsCode: the work, so
+// the record, with fresh: true while it is being created. wbsCode: the work, so
 // that a drawing released to other work only is refused.
 // Answers the references as they are kept in the record of the other module. A refused one is written to the log and stops
 // the save with 422; the log row must outlive that, so it is written again after
@@ -155,8 +155,8 @@ export const removedRefs = ({ deps, actor, source }) =>
 //   work    { wbsCode, activityId, locationId } of the record
 //   refs    what the person sent: [{ drawingId, revisionId }], or nothing
 //   removed [{ drawingId, reason }]: drawings of the work that do not belong here
-//   source  { module, docType, docId, docNo, part }: part tells the lines of one
-//           record apart
+//   source  { module, docType, docId, docNo, fresh, part }: fresh is true while
+//           the record is being created, part tells its lines apart
 // A drawing of the work that is neither sent nor removed is attached. A removal
 // stays until the person picks that drawing again.
 export function attachDrawingRefs({

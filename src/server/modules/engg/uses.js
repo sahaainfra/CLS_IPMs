@@ -67,8 +67,8 @@ const linkOf = (row) => {
   return link && pageBuilt(link.split("?")[0]) ? link : null;
 };
 // ---------- the log ----------
-// source: { module, docType, docId, docNo }. A new record that is refused has no
-// id and no number yet. A record that is saved again with the same revision
+// source: { module, docType, docId, docNo, fresh }. A fresh record that is refused
+// is gone again with its number, so the log does not name it. A record that is saved again with the same revision
 // keeps its line: the log says which records name which revision, once.
 export function logUse(g, source, drawing, revision, refusal) {
   check(
@@ -89,12 +89,13 @@ export function logUse(g, source, drawing, revision, refusal) {
       refusal?.words ?? null,
     );
   if (same) return same.id;
+  const record = refusal?.refused && source.fresh ? {} : source;
   const id = g.s.save(uses, {
     project_id: g.projectId,
     source_module: source.module,
     source_type: source.docType,
-    source_id: source.docId ?? null,
-    source_no: source.docNo ?? null,
+    source_id: record.docId ?? null,
+    source_no: record.docNo ?? null,
     drawing_id: drawing.id,
     revision_id: revision.id,
     drawing_no: drawing.drawing_no,
@@ -115,8 +116,8 @@ export function logUse(g, source, drawing, revision, refusal) {
       useId: id,
       sourceModule: source.module,
       sourceType: source.docType,
-      sourceId: source.docId ?? null,
-      sourceNo: source.docNo ?? null,
+      sourceId: record.docId ?? null,
+      sourceNo: record.docNo ?? null,
       ...(refusal?.refused && { reason: refusal.reason }),
     },
   );
@@ -184,10 +185,10 @@ export function finishTasks(g, source, drawingIds) {
   for (const drawingId of drawingIds) {
     const id = taskId(source, drawingId) + ":";
     for (const x of g.s.all(
-      "SELECT id FROM ui_work_items WHERE company_id=? AND substr(id,1,?)=? AND completed_at IS NULL AND deleted_at IS NULL",
+      "SELECT id FROM ui_work_items WHERE company_id=? AND id>=? AND id<? AND completed_at IS NULL AND deleted_at IS NULL",
       g.s.c,
-      id.length,
       id,
+      id + "~",
     ))
       g.s.finish(x.id);
   }

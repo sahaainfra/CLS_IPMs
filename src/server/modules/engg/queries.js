@@ -113,7 +113,7 @@ export function raiseQuery(deps, r, key) {
       actor,
       projectId: g.projectId,
       refs: b.drawingRefs ?? [],
-      source: { module: "engg", docType: "ENGG_TQ", docId: id, docNo: reference },
+      source: { module: "engg", docType: "ENGG_TQ", docId: id, docNo: reference, fresh: true },
     });
     g.s.save(
       queries,
