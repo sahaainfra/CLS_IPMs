@@ -246,12 +246,6 @@ export default function Certificates({ actor, scope, route, go, hasPath }) {
       }
       primary={phone ? null : add || null}
     >
-            <Plus size={16} aria-hidden="true" />
-            {t(newTitle)}
-          </button>
-        ) : null
-      }
-    >
       {d && (!scope || scope === "all") && (
         <Projects {...{ d, t }} change={(p) => go(path, "All", "", p)} />
       )}
