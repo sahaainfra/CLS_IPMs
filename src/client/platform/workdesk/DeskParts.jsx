@@ -1,6 +1,7 @@
 import { flushSync } from "react-dom";
 import { useId, useRef, useState } from "react";
 import {
+  Box,
   Building2,
   CalendarDays,
   ChevronDown,
@@ -81,6 +82,7 @@ const glyphs = {
   budgets: Calculator,
   drawings: Ruler,
   engg: Ruler,
+  bim: Box,
   tenders: ClipboardList,
   bd: ClipboardList,
   shut: Package,

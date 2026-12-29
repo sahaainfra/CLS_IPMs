@@ -102,6 +102,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.mdm.p0650"},
       {flag:"ff.bd.p0852"},
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},{flag:"ff.shut.p0519"},
+      {flag:"ff.bim.p3101"},
       {flag:"ff.plan.p1301"},{flag:"ff.plan.p1302"},{flag:"ff.plan.p1303"},{flag:"ff.plan.p1304"},{flag:"ff.plan.p1305"},{flag:"ff.bud.p1201"},{flag:"ff.bud.p1202"},{flag:"ff.bud.p1203"},{flag:"ff.bud.p1204"},{flag:"ff.proj.p1004"},{flag:"ff.proj.boq"},{flag:"ff.proj.coordination"},{flag:"ff.ctr.p2101"},{flag:"ff.ctr.p2102"},{flag:"ff.proj.field"},{flag:"ff.proj.p1001"},
       {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},{flag:"ff.plant.p1709"},{flag:"ff.plant.p1710"},
       {flag:"ff.mdm.p0603"}, {flag:"ff.mdm.p0606"},
@@ -188,6 +189,7 @@ test("seed refusal, audit and repeatability", (t) => {
     122 + // The twelve letters of the design submittals, their approvals and answers, and three stamped sheets
     3 + // The tax numbers of the three consultants
     195 + // Harish N, the bills of both projects with their lines, entries, certificates, receipts, registers and guarantees, and their numbers and files
+    167 + // Two BIM models of Lakeview with their files, checks, release and options, and the sample BOQ part of 20 items
     166 + // Two quantity surveyors, seven partners, two WBS codes, five budget lines, three subcontractors and the three work orders placed before the ERP with their approvals and commitments
     8 + // The material reconciliation of the cement and the steel
     33 + // A gate pass and the site transfer of cement, with their approvals, stock, photo, lots and posting

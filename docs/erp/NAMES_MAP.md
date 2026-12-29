@@ -41,6 +41,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.engg.p1801 to p1809 | engg, drawings: one flag for each prompt ERP-081 to ERP-089 |
 | ff.site.p1901 to p1911 | site, site work: one flag for each prompt ERP-090 to ERP-100 |
 | ff.bill.p2210 to p2235 | bill, client billing: one flag for each prompt ERP-130 to ERP-155 |
+| ff.bim.p3101 | bim, BIM models: list, record, versions, requirements, settings |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -239,6 +240,10 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | bill.portal.view | QS, BILLMGR, PM, PD, ACC, ACCMGR | Reserved |
 | bill.report.view | QS, BILLMGR, PM, PD, DIR, ACCMGR, CFO, COMMGR, PCMGR | Reserved |
 | bill.settings.edit | PM, PD | Current |
+| bim.model.view | PLAN, BIMCO, DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, CM, SE, SUPERVISOR, QCE, QCMGR, QS | Current |
+| bim.model.manage | PLAN, BIMCO | Current |
+| bim.model.release | PM | Current |
+| bim.settings | ITADM, ITADMIN | Current |
 | inv.receipt.create | SK | Reserved |
 | mdm.item.category.edit | MDSTEW | Current |
 | mdm.item.rate.view | MDSTEW, ACCMGR, CFO, PD, DIR | Current |
@@ -749,3 +754,12 @@ Every sum of certified, deducted and received money is read from the ledgers of 
 | /bd/tender-data | ff.bd.p0802 | bd.tender.view |
 
 `src/shared/tenders.js` holds the stages of a tender and where each may go, the words and the checklists. Only `moveTender` in `bd/stages.js` changes a stage, and the opportunity behind the tender follows. `bd/tenderParts.js` has the team, tasks, eligibility, corrigenda, queries, documents, schedules and the BOQ, `bd/decisions.js` the go or no-go, `bd/papers.js` the sending of a paper, `bd/fields.js` the readers of the fields. Reading is in `bd/tenderRead.js`: `tenderList`, `tenderRecord`, `tenderWork` (what is to do now) and `boqWorkbook`. The EMD and the tender fee are two kinds of one paper in `tdr_emd`. The files of a tender belong to the record type `tdr_tenders`. Number series: TDR, BD, LEAD, OPP, CR, EMD, FEE, AW; a bid has the number of its tender with SUB. The words are in `src/shared/words/text/tenders.json`, the demo in `seeds/demo/tenders/`.
+
+### BIM models (ERP-462)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /bim/models, /bim/models/:id | ff.bim.p3101 | bim.model.view |
+| /bim/settings | ff.bim.p3101 | bim.settings |
+
+BIM models: use `src/server/modules/bim/`. `begin`, `putPart` and `finish` in `uploads.js` take a large file in parts and hand it to the files service with `adopt`; no other code writes a model file. `moveVersion` in `models.js` is the only writer of the state of a version and `versionMoves` in `src/shared/bim.js` is the list of moves. `releasedOf` gives the one released version of a model, `versionIdentity` and `resolveElement` in `identity.js` say which element of which version a guid means, and `markRequirement` in `requirements.js` records the result of one line of the model requirements. The readers of ERP-463 come in through `deps.bimReader` and `deps.bimElements`. `outsideLines` in `src/server/modules/proj/outsideBoq.js` reads a BOQ part that is outside the contract.

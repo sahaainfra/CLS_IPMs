@@ -35,6 +35,7 @@
 | DOCCTRL | Document Controller |
 | DESIGN | Design Coordinator |
 | SUPERVISOR | Site Supervisor |
+| BIMCO | BIM Coordinator |
 | ESTMGR | Estimation Manager |
 | TDRMGR | Tender Manager |
 | TDREX | Tender Executive |

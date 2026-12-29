@@ -97,11 +97,12 @@ export function mountFiles(api, deps) {
         const source = target ?? query;
         if (action === "download") {
           const file = service.download(actor, params.id, query),
-            { bytes, mime, name } = file.band
+            { bytes, path, mime, name } = file.band
               ? await banded(file, file.band)
               : file;
           res.set("Content-Security-Policy", "default-src 'none'; sandbox");
           if (query.variant === "original") res.attachment(name);
+          if (path) return res.type(mime).sendFile(path, { cacheControl: false, dotfiles: "allow" });
           return res.type(mime).send(bytes);
         }
         if (action === "photos" || action === "list")

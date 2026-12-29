@@ -31,6 +31,27 @@ const match = templates([
   ...Object.keys(bill),
   ...Object.keys(tenders),
 ]);
+const matches = [
+  templates([
+    ...Object.keys(server),
+    ...Object.keys(stores),
+    ...Object.keys(purchase),
+    ...Object.keys(orderTerms),
+    ...Object.keys(budget),
+    ...Object.keys(engg),
+    ...Object.keys(enggRegister),
+    ...Object.keys(enggMovement),
+    ...Object.keys(enggDesign),
+  ]),
+];
+// The words of a module that come later than the first load.
+export const addMessages = (keys) => matches.push(templates(keys));
+function match(message) {
+  for (const find of matches) {
+    const found = find(message);
+    if (found) return found;
+  }
+}
 
 // Preserve the API's English message for clients that act on it. Only split
 // known patterns, never expose an exception, stack or the request body.

@@ -11,6 +11,7 @@ import {invPages} from "../../modules/inv";
 import {ctrPages} from "../../modules/ctr";
 import {enggPages} from "../../modules/engg";
 import {siteModulePages} from "../../modules/site";
+import {bimPages} from "../../modules/bim";
 import {pageBuilt} from "../../../shared/enggPages";
 import {bdPages} from "../../modules/bd";
 import {billPages} from "../../modules/bill";
@@ -144,6 +145,8 @@ function current() {
   if (dashboard) { route.path = "/ctr/sub-dashboard"; route.id = dashboard[1]; }
   const registration = route.path.match(/^\/ctr\/subcontractors\/([\w-]+)(\/edit)?$/);
   if(registration && registration[1]!=="new"){ route.path="/ctr/subcontractors"; route.id=registration[1]; }
+  const bimModel = route.path.match(/^\/bim\/models\/([\w-]+)$/);
+  if(bimModel){route.path="/bim/models";route.id=bimModel[1];}
   const params = new URLSearchParams(location.hash.split("?")[1]);
   return {
     ...route,
@@ -220,6 +223,7 @@ const modulePages=[
   ...ctrPages,
   ...enggPages,
   ...siteModulePages,
+  ...bimPages,
   ...bdPages,
   ...billPages,
   ...shutPages,

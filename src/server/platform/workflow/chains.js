@@ -140,6 +140,7 @@ export const chains = {
   ENGG_DRAWING_IFC: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   ENGG_TRANSMITTAL: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}],
   ENGG_RFI_ISSUE: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}],
+  BIM_MODEL_RELEASE: [{"code": "PM", "role": "PM", "label": "Project Manager"}],
   ENGG_RFI_CLOSE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}],
   // Site work, provisional until Step 24. The rows of wf_definitions decide.
   SITE_DAILY_LABOUR: [{"code": "CM", "role": "CM", "label": "Construction Manager check"}],

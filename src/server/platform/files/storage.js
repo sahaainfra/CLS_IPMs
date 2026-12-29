@@ -2,13 +2,14 @@ import {
   mkdirSync,
   writeFileSync,
   readFileSync,
+  renameSync,
   unlinkSync,
   openSync,
   closeSync,
   writeSync,
   ftruncateSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { check } from "../../modules/eng/validators.js";
 export function storage(root = "data/files") {
   const path = (id, variant) => {
@@ -45,6 +46,13 @@ export function storage(root = "data/files") {
     }
     return () => written.forEach((variant) => remove(id, variant));
   }
+  // A large file that stands on this disk already moves in without being read.
+  function adopt(id, source) {
+    init();
+    const target = path(id, "original");
+    renameSync(source, target);
+    return () => renameSync(target, source);
+  }
   function append(id, offset, bytes) {
     init();
     const fd = openSync(path(id, "part"), offset ? "r+" : "w", 0o600);
@@ -59,7 +67,9 @@ export function storage(root = "data/files") {
   }
   return {
     read: (id, variant) => readFileSync(path(id, variant)),
+    where: (id, variant) => resolve(path(id, variant)),
     save,
+    adopt,
     remove,
     append,
   };

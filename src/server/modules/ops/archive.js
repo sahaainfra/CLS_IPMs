@@ -10,6 +10,7 @@ import { join, resolve, sep, isAbsolute } from "node:path";
 import { tmpdir } from "node:os";
 import { instant } from "../updates/store.js";
 import { check } from "../eng/validators.js";
+import { partsFolder } from "../bim/parts.js";
 
 const digest = () => createHash("sha256");
 function key({ config }) {
@@ -151,6 +152,8 @@ function files(root, dir = "") {
     .readdirSync(join(root, dir), { withFileTypes: true })
     .flatMap((e) => {
       const name = join(dir, e.name);
+      // An upload of a model file that has not ended is no record yet.
+      if (name === partsFolder) return [];
       if (e.isDirectory()) return files(root, name);
       check(e.isFile(), 409, "Unsafe file store entry");
       return [{ name: "files/" + name, path: join(root, name) }];
