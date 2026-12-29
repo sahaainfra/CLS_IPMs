@@ -5,16 +5,20 @@ import { provision } from "../../src/server/modules/iam/provision.js";
 import {
   editions,
   saveBook,
-  saveCostIndex,
   submitBook,
 } from "../../src/server/modules/mdm/books.js";
+import {
+  releaseSlip,
+  saveSlip,
+} from "../../src/server/modules/mdm/corrections.js";
+import { saveCostIndex } from "../../src/server/modules/mdm/costIndexes.js";
 import { withMdm } from "../../src/server/modules/mdm/index.js";
 import {
   saveProfile,
   submitProfile,
 } from "../../src/server/modules/mdm/ohpProfiles.js";
 import { store } from "../../src/server/modules/updates/store.js";
-import { books, costIndexes } from "./rate-schedules/books.js";
+import { books, costIndexes, slips } from "./rate-schedules/books.js";
 import { profiles } from "./rate-schedules/profiles.js";
 // The people who join with tenders. Naveen R prepares tenders besides estimates.
 const people = [
@@ -95,13 +99,31 @@ export function seedBdRows(db, config) {
     for (const c of costIndexes)
       if (
         !s.one(
-          "SELECT 1 FROM ra_cost_indexes WHERE company_id=? AND book_code=? AND place=?",
+          "SELECT 1 FROM ra_cost_indexes WHERE company_id=? AND book_code=? AND year_label=? AND place=?",
           s.c,
           c.code,
+          c.year_label,
           c.place,
         )
       )
         saveCostIndex(at("2026-10-01"), maker, c, "APPROVED");
+    for (const { book, year, day, ...slip } of slips) {
+      const { id: bookId } = editions(s, book).find(
+        (x) => x.year_label === year,
+      );
+      if (
+        s.one(
+          "SELECT 1 FROM ra_sor_corrections WHERE company_id=? AND book_id=? AND number=?",
+          s.c,
+          bookId,
+          slip.number,
+        )
+      )
+        continue;
+      const id = saveSlip(at(day), maker, { bookId, ...slip });
+      releaseSlip(at(day), maker, id, "demo-" + id);
+      approve(day, "SOR_EDITION", id, ["prasad.v", "anil.m"]);
+    }
     const commercial = as("anil.m");
     if (!s.one("SELECT 1 FROM ra_ohp_profiles WHERE company_id=? LIMIT 1", s.c))
       for (const p of profiles) {

@@ -13,6 +13,12 @@ import {
   statutoryPath,
 } from "../../../shared/partners.js";
 import {
+  bookPath,
+  indexPath,
+  libraryFlag as sorFlag,
+  rateView,
+} from "../../../shared/rateSchedules.js";
+import {
   analysisPath,
   recordPath,
   impactPath,
@@ -65,6 +71,24 @@ mdmPages.push(
     icon: "folder",
     Page: Rates,
   })),
+);
+mdmPages.push(
+  {
+    path: bookPath,
+    label: "Schedule book",
+    permission: rateView,
+    flag: sorFlag,
+    icon: "folder",
+    Page: lazy(() => import("./SorBook")),
+  },
+  {
+    path: indexPath,
+    label: "Cost index",
+    permission: rateView,
+    flag: sorFlag,
+    icon: "folder",
+    Page: lazy(() => import("./CostIndex")),
+  },
 );
 const Partners = lazy(() => import("./partners/PartnerPages"));
 mdmPages.push(

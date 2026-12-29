@@ -6,6 +6,7 @@ import { date } from "../hr/validators.js";
 import { rateGate, rateScope } from "./rates.js";
 import { authorities, disciplines } from "./masters.js";
 import { bookKinds } from "../../../shared/rateSchedules.js";
+import { readItems } from "./sorItems.js";
 const kinds = Object.entries(bookKinds).map(([code, name]) => ({ code, name }));
 const edit = (a, p) => can(a, "mdm.analyse.edit", { projectId: p });
 export function scheduleResolver(deps) {
@@ -60,18 +61,20 @@ export function schedules(deps, a, q, id) {
     works = disciplines(s),
     nameOf = (list, code, key = "code") =>
       list.find((x) => x[key] === code)?.name ?? code;
-  // The schedules of the whole company have their own list (ERP-361).
+  // The schedules of the whole company have their own list, in sorLibrary.js.
   const rows = projects.flatMap((p) =>
-    s.all(
-      "SELECT b.*, (SELECT count(*) FROM ra_sor_items i WHERE i.company_id=b.company_id AND i.project_id=b.project_id AND i.book_id=b.id AND i.deleted_at IS NULL) AS itemCount FROM ra_sor_books b WHERE b.company_id=? AND b.project_id=? AND b.company_wide=0 AND b.deleted_at IS NULL ORDER BY b.effective_from DESC,b.code",
-      s.c,
-      p.code,
-    ).map((b) => ({
-      ...b,
-      authorityName: nameOf(publishers, b.authority_id, "id"),
-      disciplineName: nameOf(works, b.discipline),
-      kindName: bookKinds[b.book_kind] ?? b.book_kind,
-    })),
+    s
+      .all(
+        "SELECT b.*, (SELECT count(*) FROM ra_sor_items i WHERE i.company_id=b.company_id AND i.project_id=b.project_id AND i.book_id=b.id AND i.deleted_at IS NULL) AS itemCount FROM ra_sor_books b WHERE b.company_id=? AND b.project_id=? AND b.company_wide=0 AND b.deleted_at IS NULL ORDER BY b.effective_from DESC,b.code",
+        s.c,
+        p.code,
+      )
+      .map((b) => ({
+        ...b,
+        authorityName: nameOf(publishers, b.authority_id, "id"),
+        disciplineName: nameOf(works, b.discipline),
+        kindName: bookKinds[b.book_kind] ?? b.book_kind,
+      })),
   );
   const options = {
     authorities: publishers,
@@ -106,39 +109,14 @@ export function schedules(deps, a, q, id) {
     ),
   };
 }
-// The facts and items of an edition, checked against the masters.
-export function readEdition(s, b, most = 500) {
-  const {
-    authority_id,
-    code,
-    book_kind,
-    discipline,
-    region_label,
-    state_code,
-    year_label,
-    effective_from,
-    effective_to,
-  } = b;
+function projectItems(list) {
   check(
-    authorities(s).some((x) => x.id === authority_id) &&
-      disciplines(s).some((x) => x.code === discipline) &&
-      [code, year_label, region_label].every(valid) &&
-      code.length <= 40 &&
-      year_label.length <= 40 &&
-      Object.hasOwn(bookKinds, book_kind ?? "") &&
-      (!state_code || valid(state_code)) &&
-      date(effective_from) &&
-      (!effective_to || (date(effective_to) && effective_to >= effective_from)),
+    Array.isArray(list) && list.length > 0 && list.length <= 500,
     422,
-    "Check edition details and dates",
-  );
-  check(
-    Array.isArray(b.items) && b.items.length > 0 && b.items.length <= most,
-    422,
-    "Include 1 to " + most + " items",
+    "Include 1 to 500 items",
   );
   const seen = new Set();
-  const lines = b.items.map((i) => {
+  return list.map((i) => {
     check(
       i &&
         valid(i.code) &&
@@ -168,8 +146,36 @@ export function readEdition(s, b, most = 500) {
       rate_paise: i.rate_paise,
     };
   });
+}
+// The facts and items of an edition, checked against the masters. A schedule of
+// the company (`company`) has more of each item than the schedule of a project.
+export function readEdition(s, b, { company = false } = {}) {
+  const {
+    authority_id,
+    code,
+    book_kind,
+    discipline,
+    region_label,
+    state_code,
+    year_label,
+    effective_from,
+    effective_to,
+  } = b;
+  check(
+    authorities(s).some((x) => x.id === authority_id) &&
+      disciplines(s).some((x) => x.code === discipline) &&
+      [code, year_label, region_label].every(valid) &&
+      code.length <= 40 &&
+      year_label.length <= 40 &&
+      Object.hasOwn(bookKinds, book_kind ?? "") &&
+      (!state_code || valid(state_code)) &&
+      date(effective_from) &&
+      (!effective_to || (date(effective_to) && effective_to >= effective_from)),
+    422,
+    "Check edition details and dates",
+  );
   return {
-    lines,
+    lines: company ? readItems(b.items) : projectItems(b.items),
     fields: {
       // The older fixed list of publishers is kept for the older books only.
       authority: "OTHER",

@@ -97,6 +97,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.ctr.p1701"},{flag:"ff.ctr.p1702"},{flag:"ff.ctr.p1703"},{flag:"ff.ctr.p1704"},{flag:"ff.ctr.p1705"},{flag:"ff.ctr.p1706"},{flag:"ff.ctr.p1707"},{flag:"ff.ctr.p1708"},{flag:"ff.ctr.p1709"},{flag:"ff.ctr.p1710"},{flag:"ff.ctr.p1711"},{flag:"ff.ctr.p1712"},{flag:"ff.ctr.p1713"},{flag:"ff.ctr.p1714"},{flag:"ff.ctr.p1715"},{flag:"ff.ctr.p1716"},{flag:"ff.ctr.p1717"},{flag:"ff.ctr.p1718"},
       {flag:"ff.engg.p1101"},{flag:"ff.engg.p1102"},{flag:"ff.engg.p1103"},{flag:"ff.engg.p1104"},{flag:"ff.engg.p1105"},{flag:"ff.engg.p1801"},{flag:"ff.engg.p1802"},{flag:"ff.engg.p1803"},{flag:"ff.engg.p1804"},{flag:"ff.engg.p1805"},{flag:"ff.engg.p1806"},{flag:"ff.engg.p1807"},{flag:"ff.engg.p1808"},{flag:"ff.engg.p1809"},
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},
+      {flag:"ff.mdm.p0650"},
       {flag:"ff.plan.p1301"},{flag:"ff.plan.p1302"},{flag:"ff.plan.p1303"},{flag:"ff.plan.p1304"},{flag:"ff.plan.p1305"},{flag:"ff.bud.p1201"},{flag:"ff.bud.p1202"},{flag:"ff.bud.p1203"},{flag:"ff.bud.p1204"},{flag:"ff.proj.p1004"},{flag:"ff.proj.boq"},{flag:"ff.proj.coordination"},{flag:"ff.ctr.p2101"},{flag:"ff.ctr.p2102"},{flag:"ff.proj.field"},{flag:"ff.proj.p1001"},
       {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},{flag:"ff.plant.p1709"},{flag:"ff.plant.p1710"},
       {flag:"ff.mdm.p0603"}, {flag:"ff.mdm.p0606"},
@@ -167,6 +168,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    59 + // The chapters and headings of the schedules, correction slip 3 with its approvals and alert, and the cost index of the older year
     19 + // WOP-0002 amendment, revision snapshots, budget checks and workflow decisions
     19 + // Two work orders, terms, numbers, gate results and four approval decisions
     75 + // BOQ breakdown, two work RFQs, quotations, choices, numbers, workflow and final alert

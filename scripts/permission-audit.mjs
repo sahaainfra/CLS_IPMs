@@ -139,6 +139,8 @@ expected.add("get /plant/record");
 expected.add("get /mdm/register");
 import { mdmRoutes } from "../src/server/modules/mdm/routes.js";
 import { partnerRoutes } from "../src/server/modules/mdm/partnerRoutes.js";
+import { libraryRoutes } from "../src/server/modules/mdm/sorRoutes.js";
+for(const [method,path,right] of libraryRoutes){assert.ok(Object.hasOwn(baseline,right));expected.add(method+" "+path);}
 for(const [method,path,right] of partnerRoutes){assert.ok(Object.hasOwn(baseline,right));expected.add(method+" "+path);}
 for(const [method,path] of mdmRoutes)expected.add(method+" "+path);
 expected.add("get " + payPath);

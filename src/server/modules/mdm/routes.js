@@ -1,5 +1,7 @@
 import { rateAnalyses, impact } from "./rates.js";
 import { editionScope, schedules, submitEdition } from "./schedules.js";
+import { anyBookItems } from "./sorLibrary.js";
+import { mountLibrary } from "./sorRoutes.js";
 import { categoryList, history, label, labelSize } from "./categories.js";
 import { gstLookup, taxOverview, itemGst } from "./tax.js";
 import { summary, registerReport } from "./reports.js";
@@ -18,7 +20,7 @@ const reads = {
   "sor/authorities": listAuthorities,
   "sor/disciplines": listDisciplines,
   "sor/books": schedules,
-  "sor/books/:id/items": schedules,
+  "sor/books/:id/items": anyBookItems,
   "item-categories": (d, a, q) =>
     q.report === "items-by-category"
       ? registerReport(d, a, q.report, q)
@@ -157,6 +159,7 @@ function mountPages(api, deps) {
 }
 
 export function mount(api, deps) {
+  mountLibrary(api, deps);
   mountPages(api, deps);
   mountPartners(api, deps);
   api.get("/mdm/register", (req, res) =>

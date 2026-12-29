@@ -6,12 +6,144 @@ export const demoNote = "Demo extract, invented figures";
 const chapter = (no, name, unit, text, items) =>
   items.map(([part, rupees], i) => ({
     chapter_id: String(no),
+    chapterTitle: name,
     code: no + "." + String(i + 1).padStart(2, "0"),
     level: 1,
     full_description: name + ": " + text.replace("{}", part),
     unit,
     rate_paise: Math.round(rupees * 100),
   }));
+// The chapter with headings and sub-items. A row: code, level, its own words,
+// the unit, the invented rate of 2023 and of 2021 in rupees, and the labour in it.
+const concrete = [
+  [
+    "5.1",
+    1,
+    "Providing and laying in position reinforced cement concrete, without shuttering and steel",
+  ],
+  ["5.1.1", 2, "All works up to plinth level, M20 grade", "cum", 8742.5, 7884],
+  [
+    "5.1.3",
+    2,
+    "All works up to plinth level, M25 grade",
+    "cum",
+    9120,
+    8214,
+    1386.4,
+  ],
+  [
+    "5.1.4",
+    2,
+    "All works up to plinth level, M30 grade",
+    "cum",
+    9468.15,
+    8536.4,
+    1386.4,
+  ],
+  [
+    "5.2",
+    1,
+    "Reinforced cement concrete above plinth level up to floor five level, without shuttering and steel",
+  ],
+  [
+    "5.2.1",
+    2,
+    "Walls, columns, pillars and piers, M25 grade",
+    "cum",
+    10268.95,
+    9242.1,
+    1864.2,
+  ],
+  [
+    "5.2.2",
+    2,
+    "Beams, slabs and lintels, M25 grade",
+    "cum",
+    9846,
+    8880,
+    1642.75,
+  ],
+  [
+    "5.2.3",
+    2,
+    "Beams, slabs and lintels, M30 grade",
+    "cum",
+    10182.45,
+    9196.3,
+    1642.75,
+  ],
+  ["5.2.4", 2, "Staircases, M25 grade", "cum", 10346.1, 9318.6],
+  [
+    "5.3",
+    2,
+    "Centering and shuttering with props, foundations and footings",
+    "sqm",
+    412,
+    371,
+  ],
+  [
+    "5.4",
+    2,
+    "Centering and shuttering with props, suspended floors and roofs",
+    "sqm",
+    864.3,
+    778.9,
+  ],
+  [
+    "5.5",
+    2,
+    "Centering and shuttering with props, columns and pillars",
+    "sqm",
+    918.55,
+    826.4,
+  ],
+  [
+    "5.6",
+    2,
+    "Water-proofing compound mixed in the concrete",
+    "kg",
+    78.2,
+    71.35,
+  ],
+  [
+    "5.22",
+    1,
+    "Steel reinforcement for reinforced cement concrete, straightened, cut, bent, placed and tied",
+  ],
+  ["5.22.5", 2, "Welded wire fabric", "kg", 104.6, 95.2],
+  [
+    "5.22.6",
+    2,
+    "Thermo-mechanically treated bars, grade Fe500D",
+    "kg",
+    94.85,
+    88.1,
+    14.2,
+  ],
+  [
+    "5.22.7",
+    2,
+    "Thermo-mechanically treated bars, grade Fe550D",
+    "kg",
+    97.4,
+    null,
+  ],
+].map(([code, level, text, unit = "", rate, was, labour]) => ({
+  chapter_id: "5",
+  chapterTitle: "Reinforced cement concrete",
+  code,
+  level,
+  text,
+  unit,
+  ...(unit
+    ? { rate_paise: Math.round(rate * 100) }
+    : { rateKind: "NOT_PRICED" }),
+  ...(labour && {
+    rateLabour: Math.round(labour * 100),
+    rateMaterial: Math.round(rate * 100) - Math.round(labour * 100),
+  }),
+  was: was && Math.round(was * 100),
+}));
 const dsrCivil = [
   chapter(
     2,
@@ -43,28 +175,8 @@ const dsrCivil = [
     ["kerb laid in place", 7894.3],
     ["bed under floors", 5934.65],
   ]),
-  chapter(
-    5,
-    "Reinforced cement concrete",
-    "cum",
-    "Reinforced concrete without shuttering and steel, {}",
-    [
-      ["M20 in foundations and plinth", 7842.5],
-      ["M25 in foundations and plinth", 8164.8],
-      ["M30 in foundations and plinth", 8492.15],
-      ["M25 in columns and walls", 8936.4],
-      ["M30 in columns and walls", 9268.95],
-      ["M35 in columns and walls", 9614.7],
-      ["M25 in beams and slabs", 8788.25],
-      ["M30 in beams and slabs", 9124.6],
-      ["M25 in staircases", 9046.1],
-      ["M30 in staircases", 9382.45],
-      ["M25 in lintels", 9218.3],
-      ["M30 in water tanks", 9764.85],
-      ["M25 in chajjas", 9306.2],
-      ["M30 in retaining walls", 9188.05],
-    ],
-  ),
+  // 14 priced items under their headings, as a book prints them.
+  concrete,
   chapter(
     6,
     "Brick work",
@@ -363,12 +475,70 @@ const mes = [
 // An older year of the same items.
 const older = (items, share) =>
   items.map((i) => ({ ...i, rate_paise: Math.round(i.rate_paise * share) }));
+// The books of 2021 and 2023: Fe550D is new in 2023, plain mild steel is out.
+const dsr2023 = [
+    ...dsrCivil.map(({ was, ...i }) => i),
+    {
+      chapter_id: "5",
+      code: "5.22.1",
+      level: 2,
+      text: "Mild steel and medium tensile steel bars",
+      unit: "kg",
+      deleted: true,
+    },
+  ],
+  dsr2021 = [
+    ...dsrCivil
+      .filter((i) => i.was !== null)
+      .map(({ was, rateLabour, rateMaterial, ...i }) =>
+        was ? { ...i, rate_paise: was } : i.rateKind ? i : older([i], 0.91)[0],
+      ),
+    {
+      chapter_id: "5",
+      code: "5.22.1",
+      level: 2,
+      text: "Mild steel and medium tensile steel bars",
+      unit: "kg",
+      rate_paise: 8465,
+    },
+  ];
+// A state book prints one rate for each of its regions. The two are invented.
+const apRegions = apRoads.map((i) =>
+  i.chapter_id === "3"
+    ? {
+        ...i,
+        regionRates: {
+          "Region 1": i.rate_paise,
+          "Region 2": Math.round(i.rate_paise * 1.06),
+        },
+      }
+    : i,
+);
 // The new roads edition: a small move everywhere, a large one on six items.
 const large = new Set(["4.04", "5.02", "5.04", "5.05", "12.02", "12.07"]);
 const apNext = apRoads.map((i) => ({
   ...i,
   rate_paise: Math.round(i.rate_paise * (large.has(i.code) ? 1.142 : 1.036)),
 }));
+const titles = {
+  "CPWD-DSR-CIV": "Delhi Schedule of Rates (Civil)",
+  "CPWD-DSR-EM": "Schedule of Rates (Electrical)",
+  "CPWD-HORT": "Schedule of Rates (Horticulture)",
+  "MPPWD-SOR-BLD": "SOR Building works",
+  "MES-SSR": "Standard Schedule of Rates",
+  "MORTH-SDB": "Standard Data Book",
+  "APRB-SSR-RB": "SSR Roads and bridges",
+};
+const chaptersOf = (items) =>
+  [...new Set(items.map((i) => i.chapter_id))].map((code) => ({
+    code,
+    title: items.find((i) => i.chapter_id === code).chapterTitle,
+    ...(code === "5" &&
+      items.some((i) => i.text) && {
+        notes:
+          "Demo note: the rates of concrete leave out shuttering and steel, which are measured apart.",
+      }),
+  }));
 const book = (
   code,
   authority_id,
@@ -391,6 +561,8 @@ const book = (
       year_label,
       effective_from,
       items,
+      chapters: chaptersOf(items),
+      title: titles[code],
       release,
       source_note,
     }),
@@ -399,8 +571,8 @@ const book = (
 // without it the edition is a draft.
 export const books = [
   book("CPWD-DSR-CIV", "CPWD", "CIVIL", "SOR", "Delhi", null, "Delhi", [
-    ["2021", "2021-08-01", older(dsrCivil, 0.91), "2026-04-06"],
-    ["2023", "2023-10-01", dsrCivil, "2026-04-08"],
+    ["2021", "2021-08-01", dsr2021, "2026-04-06"],
+    ["2023", "2023-10-01", dsr2023, "2026-04-08"],
   ]),
   book("CPWD-DSR-EM", "CPWD", "ELECTRICAL", "SOR", "Delhi", null, "Delhi", [
     ["2023", "2023-10-01", dsrElectrical, "2026-04-08"],
@@ -445,7 +617,7 @@ export const books = [
     "AP",
     null,
     [
-      ["2024-25", "2024-06-01", apRoads, "2026-04-15"],
+      ["2024-25", "2024-06-01", apRegions, "2026-04-15"],
       [
         "2025-26",
         "2025-06-01",
@@ -456,6 +628,19 @@ export const books = [
     ],
   ),
 ].flat();
+// Slip 3 over the 2023 book: a new rate for the steel bars.
+export const slips = [
+  {
+    book: "CPWD-DSR-CIV",
+    year: "2023",
+    day: "2026-06-10",
+    number: "3",
+    slipDate: "2026-06-08",
+    effectiveFrom: "2026-06-15",
+    note: demoNote,
+    lines: [{ action: "CHANGE", code: "5.22.6", rate: 9640 }],
+  },
+];
 export const costIndexes = [
   {
     code: "CPWD-DSR-CIV",
@@ -463,6 +648,16 @@ export const costIndexes = [
     place: "Bhopal",
     state_code: "MP",
     index_milli: 112000,
+    effective_from: "2026-10-01",
+    source_note: demoNote,
+  },
+  // The older year at the same place, so that its rates can be brought to 2023.
+  {
+    code: "CPWD-DSR-CIV",
+    year_label: "2021",
+    place: "Bhopal",
+    state_code: "MP",
+    index_milli: 123200,
     effective_from: "2026-10-01",
     source_note: demoNote,
   },

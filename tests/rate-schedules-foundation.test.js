@@ -28,9 +28,9 @@ import { bdOption, rateSetup } from "../src/server/modules/bd/options.js";
 import {
   editions,
   saveBook,
-  saveCostIndex,
   submitBook,
 } from "../src/server/modules/mdm/books.js";
+import { saveCostIndex } from "../src/server/modules/mdm/costIndexes.js";
 import { withMdm } from "../src/server/modules/mdm/index.js";
 import { authorities } from "../src/server/modules/mdm/masters.js";
 import {
@@ -276,7 +276,7 @@ test("the demo books and profiles are the ones of the story", () => {
     6,
   );
   assert.equal(
-    one("SELECT index_milli n FROM ra_cost_indexes WHERE place='Bhopal'").n,
+    one("SELECT index_milli n FROM ra_cost_indexes WHERE place='Bhopal' AND year_label='2023'").n,
     112000,
   );
   assert.deepEqual(

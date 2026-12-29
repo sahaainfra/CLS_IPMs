@@ -1,4 +1,7 @@
+import { libraryFlag } from "../../../shared/rateSchedules.js";
+import { isEnabled } from "../core/flags.js";
 import { workItems } from "./sources.js";
+import { compareWith } from "./scheduleCompare.js";
 import { isDeepStrictEqual } from "node:util";
 import { check, valid } from "../eng/validators.js";
 import { integer } from "./sheets.js";
@@ -235,6 +238,13 @@ export function builder(g, id, b, action, key) {
       workItem: JSON.parse(x.settings).workItem || x.title,
     })),
     sor,
+    // The schedules of the company are found by their words, not listed here.
+    companySchedules: isEnabled(
+      g.deps.db,
+      libraryFlag,
+      g.deps.config.mode,
+      s.c,
+    ),
   };
   const start = action === "start";
   if (start) {
@@ -283,6 +293,7 @@ export function builder(g, id, b, action, key) {
           template: prior.template || b.template || "",
           profileVersion: prior.profileVersion ?? profile?.version ?? 0,
           sorId: b.sorId || "",
+          sorPlace: b.sorPlace || "",
           gstCode: b.gstCode || "",
           cityCode: b.cityCode || "",
           costIndex: b.costIndex ?? 100000,
@@ -343,14 +354,11 @@ export function builder(g, id, b, action, key) {
                 : b.lines,
           });
   const calc = breakdown(lines, settings);
-  const selected = sor.find((x) => x.id === settings.sorId);
-  check(
-    !settings.sorId || (selected && selected.unit === settings.unit),
-    422,
-    "Choose a released schedule item",
-  );
-  const indexed =
-    selected && scale(selected.rate_paise, settings.costIndex || 100000);
+  // A saved analysis keeps the comparison it was saved with.
+  const compared =
+    (saved && settings.compared) || compareWith(g, sor, settings, day);
+  settings.compared = compared;
+  const indexed = compared?.paise ?? null;
   const difference = indexed
     ? Math.round((calc.unit / indexed - 1) * 1000) / 10
     : null;

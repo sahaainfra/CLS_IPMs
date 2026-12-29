@@ -6,6 +6,9 @@ export const mdm = {
   tables: [
     "ra_sor_books",
     "ra_sor_items",
+    "ra_sor_chapters",
+    "ra_sor_corrections",
+    "ra_sor_correction_lines",
     "ra_sor_authorities",
     "ra_disciplines",
     "ra_cost_indexes",
