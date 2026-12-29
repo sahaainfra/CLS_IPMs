@@ -13,7 +13,7 @@ import { withQa } from "../src/server/modules/qa/index.js";
 import { saveAnswers, startInspection } from "../src/server/modules/qa/inspections.js";
 import { planPoints } from "../src/server/modules/qa/itps.js";
 import { putSettings } from "../src/server/modules/qa/options.js";
-import { decide } from "../src/server/modules/qa/requests.js";
+import { decide } from "../src/server/modules/qa/inspect.js";
 import { withSite } from "../src/server/modules/site/index.js";
 import { countedRows, sheetPaper } from "../src/server/modules/site/measures.js";
 import { store } from "../src/server/modules/updates/store.js";

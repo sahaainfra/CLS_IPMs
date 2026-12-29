@@ -38,6 +38,7 @@ import bill from "./text/bill.json" with { type: "json" };
 import qa from "./text/qa.json" with { type: "json" };
 import qaRfi from "./text/qaRfi.json" with { type: "json" };
 import qaTests from "./text/qaTests.json" with { type: "json" };
+import qaInspect from "./text/qaInspect.json" with { type: "json" };
 import hse from "./text/hse.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
@@ -106,6 +107,7 @@ export const texts = new Map(
     ...qa,
     ...qaRfi,
     ...qaTests,
+    ...qaInspect,
     ...hse,
   })),
 );

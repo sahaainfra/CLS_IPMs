@@ -1,23 +1,17 @@
-// Requests for Inspection (RFI): how one is filled from the work, raised, decided,
-// signed by the client's consultant and asked again after a rejection. The number
+// Requests for Inspection (RFI): how one is filled from the work, raised, and asked
+// again after a rejection. The number
 // and the date come from the server when the request is issued.
 //   raiseRequest  the one door: the work desk, the RFI list and the phone's queue
 //   saveDraft     what a person entered and has not sent. It has no number.
-//   decide        online only, by a Quality Engineer who did not raise it
+// The inspection and its decision are in inspections.js and inspect.js.
 import {
   cardKinds,
   clearedStates,
-  inspectFlag,
-  portalFlag,
   purposes,
   raiseFromDesk,
-  cardRelease,
-  consultantWitness,
-  rejectReasons,
   requestApprove,
   requestCreate,
   requestFlag,
-  requestResults,
   requestStates,
   requestType,
   requestView,
@@ -41,28 +35,17 @@ import { openItem } from "../site/workItems.js";
 import { atomic, instant } from "../updates/store.js";
 import { randomUUID } from "node:crypto";
 import { tell } from "./events.js";
-import {
-  elementsAt,
-  freeElements,
-  linesAt,
-  pointState,
-  standing,
-} from "./coverage.js";
-import { answersOf, inspections, unanswered } from "./inspections.js";
+import { elementsAt, freeElements, linesAt, partOf, standing } from "./coverage.js";
 import { earlierHolds, inspectionPurposes, points, pointsAt } from "./itps.js";
-import { raiseNcr } from "./ncrWork.js";
 import { optionOf } from "./options.js";
-import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
+import { qaPaper, sendForApproval, waitingWith } from "./papers.js";
 import {
   budgetLineOf,
-  distanceOf,
   elementsOf,
   indiaDay,
   linkPhotos,
   momentOf,
   nextNumber,
-  oneOf,
-  onlineOnly,
   placeKey,
   qaProjects,
   qaRecord,
@@ -527,7 +510,7 @@ export function raiseRequest(deps, { actor, body: b }, key) {
   });
 }
 // The Construction Manager hears of a request with less notice than the rule.
-const urgentTask = (id) => "qa-urgent:" + id;
+export const urgentTask = (id) => "qa-urgent:" + id;
 function tellManager(g, row) {
   const manager = g.s.role("CM", g.projectId, g.actor.userId);
   if (manager)
@@ -545,255 +528,6 @@ function tellManager(g, row) {
 }
 export const requestLink = (id, projectId) =>
   "/qa/inspection-requests?id=" + id + "&project=" + projectId;
-// ---------- the decision ----------
-function drawingsNow(g, row) {
-  const old = shownRefs({
-    deps: g.deps,
-    actor: g.actor,
-    projectId: g.projectId,
-    refs: JSON.parse(row.drawing_refs_json),
-  }).find((r) => r.supersededAt);
-  check(
-    !old,
-    409,
-    "The drawing changed. Look at the new one before you decide: " +
-      old?.drawingNo,
-  );
-}
-export function decide(deps, { actor, params, body: b }, key) {
-  const { row, ...g } = qaRecord(
-    deps,
-    actor,
-    requests,
-    params?.id,
-    requestApprove,
-    inspectFlag,
-  );
-  onlineOnly(b);
-  check(row.created_by !== actor.userId, 403, "The maker cannot decide the own request");
-  check(
-    ["SUBMITTED", "INSPECTING"].includes(row.state),
-    409,
-    "This request is decided already",
-  );
-  sameVersion(row, b, () => requestPage(g, g.s.find(requests, row.id)));
-  check(requestResults.includes(b.result), 422, "Choose the result");
-  const rejected = b.result === "REJECTED",
-    remark = textOf(b.remark, "The remark is too long", {
-      needed: b.result !== "APPROVED",
-      most: 1000,
-    }),
-    inspection = g.s.one(
-      "SELECT * FROM qa_inspections WHERE company_id=? AND request_id=? AND deleted_at IS NULL",
-      g.s.c,
-      row.id,
-    ),
-    answers = inspection ? answersOf(g, inspection.id) : [],
-    list = JSON.parse(row.checklist_json),
-    bad = answers.filter((a) => a.answer === "NOT_OK"),
-    photos = photosOf(g, b.photoIds),
-    needed = option(g, "rfi_min_photos").decide,
-    limit = option(g, "geo_check_m"),
-    metres = distanceOf(g, b.place);
-  check(
-    [actor.userId, null].includes(inspection?.inspector_id ?? row.inspector_id),
-    403,
-    "This request is with another Quality Engineer",
-  );
-  // Work by an old drawing can still be rejected.
-  if (!rejected) drawingsNow(g, row);
-  check(
-    !unanswered(list, answers).length,
-    422,
-    "Answer every line of the checklist first",
-  );
-  check(
-    rejected || !bad.some((a) => list.find((l) => l.key === a.line_key)?.hold),
-    422,
-    "A hold line is not OK: reject the request",
-  );
-  check(
-    b.result !== "APPROVED" || !bad.length,
-    422,
-    "A line is not OK: approve with comments or reject",
-  );
-  check(
-    new Set([...photos, ...answers.flatMap((a) => JSON.parse(a.photo_ids_json))])
-      .size >= needed,
-    422,
-    `Add at least ${needed} photos`,
-  );
-  if (limit && onMap(g)) {
-    check(metres !== null, 422, "Switch on the location of the phone");
-    check(
-      metres <= limit,
-      422,
-      `You are ${(metres / 1000).toFixed(1)} km from the site`,
-    );
-  }
-  const raise = rejected && row.point_type === "HOLD" && afterReject(g, b);
-  return atomic(deps.db, () => {
-    const at = instant(deps);
-    g.s.save(
-      requests,
-      {
-        result: b.result,
-        reason_code: rejected
-          ? oneOf(b.reasonCode, rejectReasons, "Choose the reason")
-          : null,
-        remark,
-        correction: raise === false ? textOf(b.correction, "The text is too long", { most: 500 }) : null,
-        decision_photo_ids_json: JSON.stringify(photos),
-        decided_by: actor.userId,
-        decided_at: at,
-        geo_distance_m: metres,
-      },
-      row,
-    );
-    linkPhotos(g, requests, row.id, photos);
-    // The engine asks who may decide, and keeps the history.
-    act(
-      g,
-      requestType,
-      row.id,
-      { action: rejected ? "reject" : "approve", comment: remark },
-      key,
-    );
-    if (raise)
-      g.s.save(
-        requests,
-        { ncr_id: raiseNcr(g, fromRequest(g, g.s.find(requests, row.id), b), key + "-ncr").id },
-        g.s.find(requests, row.id),
-      );
-    if (inspection)
-      g.s.save(inspections, { state: "DECIDED" }, g.s.find(inspections, inspection.id));
-    const now = g.s.find(requests, row.id);
-    if (!rejected && now.consultant_state === "INVITED") {
-      g.s.save(requests, { state: "WITNESS" }, now);
-      told(g, row.id, false);
-    } else finalize(g, now);
-    return requestPage(g, g.s.find(requests, row.id));
-  });
-}
-const onMap = (g) =>
-  !!g.s.one(
-    "SELECT 1 FROM proj_geofences WHERE company_id=? AND project_id=? AND deleted_at IS NULL",
-    g.s.c,
-    g.projectId,
-  );
-// What follows a rejected hold point: an NCR (true), or work that is corrected at
-// once with a reason (false). With NEVER only the re-inspection is asked for.
-function afterReject(g, b) {
-  const rule = option(g, "ncr_on_reject");
-  if (rule === "ALWAYS") return true;
-  if (rule === "NEVER") return null;
-  check(
-    ["NCR", "CORRECTED"].includes(b.next),
-    422,
-    "Choose: raise an NCR, or corrected at once",
-  );
-  if (b.next === "NCR") return true;
-  check(
-    String(b.correction ?? "").trim().length >= 10,
-    422,
-    "Say in 10 letters or more what is corrected at once",
-  );
-  return false;
-}
-const fromRequest = (g, row, b) => ({
-  origin_kind: "INSPECTION",
-  origin_id: row.id,
-  kind: "WORKMANSHIP",
-  severity: b.severity ?? "MAJOR",
-  defect: row.remark,
-  location: row.location,
-  activity_id: row.activity_id,
-  wbs_code: row.wbs_code,
-  budget_line_id: row.budget_line_id,
-  drawing_refs_json: row.drawing_refs_json,
-  subcontractor_id: row.subcontractor_id,
-  work_order_item_id: row.work_order_item_id,
-});
-const told = (g, id, holdLifted) => {
-  const row = g.s.find(requests, id);
-  tell(g, "rfi.decided", row, {
-    result: row.result,
-    pointType: row.point_type,
-    holdLifted,
-    ncrId: row.ncr_id,
-  });
-};
-// The end of this attempt. The time stands once, and the lines, the point and the
-// request before a re-inspection move with it.
-function finalize(g, row) {
-  const at = instant(g.deps),
-    rejected = row.result === "REJECTED";
-  g.s.save(
-    requests,
-    { state: row.result, finalized_at: at, finalized_by: g.actor.userId },
-    row,
-  );
-  for (const l of linesOf(g, row.id))
-    g.s.save(
-      lines,
-      { state: rejected ? "REJECTED" : "CLEARED", decided_at: at },
-      l,
-    );
-  const point = g.s.find(points, row.point_id),
-    state = pointState(point, linesAt(g, [point.id]).get(point.id));
-  if (state !== point.state)
-    g.s.save(points, { state, done_at: state === "DONE" ? at : null }, point);
-  g.s.finish(urgentTask(row.id));
-  if (!rejected) {
-    // Every earlier attempt of the chain is closed by this one.
-    for (let id = row.reinspection_of_id; id; ) {
-      const old = g.s.find(requests, id);
-      if (old.state === "REJECTED") g.s.save(requests, { state: "CLOSED" }, old);
-      id = old.reinspection_of_id;
-    }
-  }
-  told(g, row.id, !rejected);
-}
-// The client's consultant signs in the partner portal. When nobody came, the
-// Project Manager writes that down with the reason; it stays for the claim.
-export function witness(deps, { actor, params, body: b }) {
-  const signs = b?.result !== "DECLINED",
-    { row, ...g } = qaRecord(
-      deps,
-      actor,
-      requests,
-      params?.id,
-      signs ? consultantWitness : cardRelease,
-      portalFlag,
-    );
-  onlineOnly(b);
-  check(["SIGNED", "DECLINED"].includes(b.result), 422, "Choose the result");
-  check(row.state === "WITNESS", 409, "This request does not wait for the client's witness");
-  sameVersion(row, b, () => ({ id: row.id, version: row.version, state: row.state }));
-  const note = textOf(b.note, "The remark is too long", {
-    needed: !signs,
-    most: 500,
-  });
-  check(signs || note.length >= 10, 422, "Give a reason");
-  return atomic(deps.db, () => {
-    g.s.save(
-      requests,
-      {
-        consultant_state: b.result,
-        consultant_by: actor.userId,
-        consultant_at: instant(deps),
-        consultant_note: note,
-      },
-      row,
-    );
-    finalize(g, g.s.find(requests, row.id));
-    const now = g.s.find(requests, row.id);
-    // The consultant sees the request and nothing else of the project.
-    return signs
-      ? { id: now.id, reference: now.reference, state: now.state, version: now.version }
-      : requestPage(g, now);
-  });
-}
 // ---------- reading ----------
 export const dueAt = (g, row) =>
   new Date(
@@ -855,12 +589,15 @@ export const requestPage = (g, row) => ({
   distanceM: row.geo_distance_m,
   consultantBy: nameOf(g.s, row.consultant_by),
   consultantAt: row.consultant_at,
+  escalatedAt: row.escalated_at,
   raisedOffline: !!row.raised_offline,
   madeAt: row.made_at,
+  partial: partOf(linesOf(g, row.id), row.state),
   lines: linesOf(g, row.id).map((l) => ({
     element: l.element,
     state: l.state,
     decidedAt: l.decided_at,
+    decisionId: l.decision_id,
   })),
   drawings: shownRefs({
     deps: g.deps,
@@ -877,6 +614,14 @@ export const requestResolver = (deps) => {
     right: requestView,
     flag: requestFlag,
     waiting: "SUBMITTED",
+    // The ITP says at which steps the Project Manager may inspect too.
+    context: (actor, projectId, id) => ({
+      manager: !!deps.db
+        .prepare(
+          "SELECT p.manager FROM qa_planned_points p JOIN qa_inspection_requests r ON r.point_id=p.id WHERE r.id=?",
+        )
+        .get(id)?.manager,
+    }),
     link: (x) => requestLink(x.doc_id, x.project_id),
     approved: () => {},
     returned: () => {},
@@ -918,6 +663,4 @@ export const routes = [
   ["post", "/qa/inspection-requests/:id/submit", requestCreate, submitRequest],
   ["post", "/qa/inspection-requests/:id/discard", requestCreate, dropDraft],
   ["post", "/qa/inspection-requests/:id/reinspect", requestCreate, reinspect, 201],
-  ["post", "/qa/inspection-requests/:id/decide", requestApprove, decide],
-  ["post", "/qa/inspection-requests/:id/witness", consultantWitness, witness],
 ];

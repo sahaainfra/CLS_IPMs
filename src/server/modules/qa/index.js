@@ -1,8 +1,8 @@
 import {
   cardType,
   closureType,
+  inspectCreate,
   itpType,
-  requestApprove,
   requestCreate,
   requestType,
   requestView,
@@ -38,8 +38,8 @@ export function withQa(deps) {
   };
   out.fileResolvers = {
     ...deps.fileResolvers,
-    [requests]: photoRule(out, requests, requestView, [requestCreate, requestApprove]),
-    [inspections]: photoRule(out, inspections, requestView, [requestApprove]),
+    [requests]: photoRule(out, requests, requestView, [requestCreate, inspectCreate]),
+    [inspections]: photoRule(out, inspections, requestView, [inspectCreate]),
     [samples]: photoRule(out, samples, testView, [sampleCreate]),
     ...Object.fromEntries(
       [lots, kinds.cube.table, kinds.material.table].map((t) => [t, testFiles(out, t)]),
@@ -66,6 +66,7 @@ export const qa = {
     "test_requests",
     "request_quantities",
     "request_comments",
+    "request_decisions",
     "test_plans",
     "material_lots",
     "tests",

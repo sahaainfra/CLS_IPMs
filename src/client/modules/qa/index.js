@@ -2,6 +2,8 @@
 // their paths to true in src/shared/qaPages.js.
 import { lazy } from "react";
 import {
+  inspectCreate,
+  inspectFlag,
   qaFlag,
   requestCreate,
   requestFlag,
@@ -42,6 +44,14 @@ export const qaModulePages = [
     Page: lazy(() => import("./RequestForm")),
   },
   // ERP-104
+  {
+    path: "/qa/inspection-requests/inspect",
+    label: "Inspect",
+    permission: inspectCreate,
+    flag: inspectFlag,
+    icon: "work",
+    Page: lazy(() => import("./Inspect")),
+  },
   // ERP-105
   // ERP-106
   // ERP-107

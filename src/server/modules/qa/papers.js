@@ -3,7 +3,7 @@
 import { check } from "../eng/validators.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { instanceOf, paperResolver, sendForApproval } from "../engg/papers.js";
-export { sendForApproval };
+export { instanceOf, sendForApproval };
 // before(g, row, { step, action, body }): stops a step that may not be taken yet.
 // It runs for a press on the record's own page and for one in My approvals alike.
 export function qaPaper(deps, { before, context, ...paper }) {

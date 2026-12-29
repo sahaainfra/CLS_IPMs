@@ -426,7 +426,7 @@ test("a row behind an open hold point is measured, and counts once after the ins
     before = work(),
     approvedMilli = () =>
       getSummary(deps, { actor: actor("ramesh.p"), query: { projectId: "LVR-A", from: "2026-12-18", to: "2026-12-18" } }).day.units[0].approvedMilli,
-    decided = () => emit(deps, actor("ramya.d"), "qa.rfi.decided", { projectId: "LVR-A", docId: key(), docNo: "RFI-9", result: "APPROVED", pointType: "HOLD", holdLifted: true, ncrId: null });
+    decided = () => emit(deps, actor("ramya.d"), "qa.rfi.decided", { projectId: "LVR-A", docId: key(), docNo: "RFI-9", result: "APPROVED", pointType: "HOLD", holdLifted: true, ncrId: null, elements: [], cleared: [], final: true });
   let open = true;
   const drop = registerWorkHold((_g, rows) => new Map(open ? rows.map((r) => [r.id, { word: "Waiting for RFI", reason: "Steel of slab 14", reference: null, requestId: null }]) : []));
   try {

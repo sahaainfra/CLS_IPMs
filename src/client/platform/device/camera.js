@@ -1,6 +1,7 @@
 import { proofText } from "../../../shared/planPhoto.js";
 import { words } from "../../modules/files/labels";
-export function position() {
+// fresh: where the phone is now, not where it was a minute ago.
+export function position({ fresh = false } = {}) {
   return new Promise((resolve) => {
     if (!navigator.geolocation) return resolve({});
     navigator.geolocation.getCurrentPosition(
@@ -11,7 +12,7 @@ export function position() {
           accuracy_m: Math.round(coords.accuracy),
         }),
       () => resolve({}),
-      { timeout: 4000, maximumAge: 60000 },
+      fresh ? { timeout: 8000, maximumAge: 0, enableHighAccuracy: true } : { timeout: 4000, maximumAge: 60000 },
     );
   });
 }
