@@ -247,6 +247,10 @@
   border-radius: var(--card-corner);
   background: var(--surface);
 }
+/* A column is as wide as its longest word. The table scrolls before a word breaks. */
+.shutPage .shutTable * {
+  overflow-wrap: normal;
+}
 .shutTable table {
   width: 100%;
   border-collapse: collapse;

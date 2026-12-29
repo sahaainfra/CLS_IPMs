@@ -56,3 +56,8 @@
 .siteEntry [data-differs] > td {
   font-weight: 700;
 }
+/* Two long buttons stand below each other where one line has no room for both. */
+.siteQueue .siteActs {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
+}

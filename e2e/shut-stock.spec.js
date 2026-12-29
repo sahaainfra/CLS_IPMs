@@ -145,13 +145,13 @@ everySize(
     await inTelugu(page);
     await page.goto("/#/shut/home?project=LVR-A");
     await page.reload();
-    await expect(page.locator("h1")).toHaveText(say("Shuttering", "te"));
+    await expect(page.locator("h1")).toHaveText(say("te", "Shuttering"));
     await expect(root.locator(".shutIdle")).toContainText(
-      say("Idle rented pieces", "te"),
+      say("te", "Idle rented pieces"),
     );
     await review("home-te");
     await page.goto("/#/shut/moves?project=LVR-A&q=new");
-    await expect(page.locator("h1")).toHaveText(say("New movement", "te"));
+    await expect(page.locator("h1")).toHaveText(say("te", "New movement"));
     await review("new-te");
   },
   240000,
