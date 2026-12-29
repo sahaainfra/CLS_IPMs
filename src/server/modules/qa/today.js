@@ -14,6 +14,7 @@ import {
   testView,
 } from "../../../shared/qa.js";
 import { qaPageBuilt } from "../../../shared/qaPages.js";
+import { testAlerts as testAlertWords } from "../../../shared/qaTests.js";
 import { say } from "../../../shared/words/say.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
@@ -23,6 +24,7 @@ import { offset, store, today } from "../updates/store.js";
 import { cardPage, holdWords } from "./pourCards.js";
 import { requestRow } from "./requests.js";
 import { indiaDay } from "./service.js";
+import { testAlerts } from "./testTracker.js";
 const on = (deps, actor, projectId, right, flag) =>
   can(actor, right, { projectId }) &&
   isEnabled(deps.db, flag, deps.config.mode, actor.companyId);
@@ -116,7 +118,7 @@ registerMyDaySection("qaCubes", (deps, actor, projectId, day) => {
   if (!on(deps, actor, projectId, testView, testFlag)) return null;
   const rows = store(deps, actor).all(
     `SELECT t.age_days,t.due_on,s.grade,s.location,count(*) sets,min(t.id) id FROM qa_cube_tests t JOIN qa_cube_samples s ON s.id=t.sample_id
-     WHERE t.company_id=? AND t.project_id=? AND t.state='PLANNED' AND t.due_on<=? AND t.deleted_at IS NULL GROUP BY 1,2,3,4 ORDER BY t.due_on`,
+     WHERE t.company_id=? AND t.project_id=? AND t.state='PLANNED' AND t.sent_on IS NULL AND t.due_on<=? AND t.deleted_at IS NULL GROUP BY 1,2,3,4 ORDER BY t.due_on`,
     actor.companyId,
     projectId,
     day,
@@ -130,12 +132,67 @@ registerMyDaySection("qaCubes", (deps, actor, projectId, day) => {
         title: r.location + " · " + r.grade,
         project: projectId,
         detail: `Sets · ${r.sets} · ${r.age_days} ${say(actor.language, "days")}`,
-        link: link("/qa/test-tracker", r.id, projectId),
+        link: link("/qa/test-tracker", "cube_" + r.id, projectId),
+      })),
+    }
+  );
+});
+// The tests that need a person, for each with the word that says why: due, without a
+// result or a report, failed, overdue, missed.
+const alertsOf = (deps, actor, projectId) =>
+  on(deps, actor, projectId, testView, testFlag)
+    ? testAlerts(
+        scopeOf(deps, actor, projectId),
+        actor.roles.filter((r) => !r.projectId || r.projectId === projectId).map((r) => r.code),
+      )
+    : [];
+const testWords = (lang, x) => ({
+  title: [x.doc, x.ageDays ? `${x.ageDays} ${say(lang, "days")} · ${x.grade}` : say(lang, x.title)]
+    .filter(Boolean)
+    .join(" · "),
+  detail: [
+    say(lang, testAlertWords[x.alert]) + (x.lateDays ? ` · ${x.lateDays} ${say(lang, "days")}` : ""),
+    x.place,
+    x.with.join(", "),
+  ]
+    .filter(Boolean)
+    .join(" · "),
+});
+registerMyDaySection("qaTests", (deps, actor, projectId) => {
+  // Cubes of today stand in the section above.
+  const rows = alertsOf(deps, actor, projectId).filter(
+    (x) => x.alert !== "DUE_TODAY" || x.kind !== "cube",
+  );
+  return (
+    rows.length && {
+      title: "Tests to look after",
+      permission: testView,
+      rows: rows.map((x) => ({
+        id: x.id,
+        project: projectId,
+        ...testWords(actor.language, x),
+        link: link("/qa/test-tracker", x.id, projectId),
       })),
     }
   );
 });
 // ---------- My work ----------
+// The technician of the laboratory: what is to be tested today or is late.
+function testWork(deps, actor, projectId) {
+  if (!actor.roles.some((r) => r.code === "LABTECH")) return [];
+  return alertsOf(deps, actor, projectId)
+    .filter((x) => ["DUE_TODAY", "NO_RESULT", "OVERDUE", "NO_REPORT"].includes(x.alert) && !x.closing)
+    .map((x) => ({
+      id: x.id,
+      ...testWords(actor.language, x),
+      ownerId: actor.userId,
+      owner: actor.name,
+      due: x.dueOn,
+      permission: testView,
+      stage: "Doing",
+      link: workLink("/qa/test-tracker", x.id, projectId),
+    }));
+}
 // For the people of the site: their open requests with their state, rejected ones
 // to ask again, and the points of the next three days that nobody asked for. For
 // a Quality Engineer: the inspections to do.
@@ -195,5 +252,5 @@ export function workRows(deps, actor, projectId) {
   return out;
 }
 registerAgenticSource("qa", (deps, actor, { projectId }) => ({
-  rows: workRows(deps, actor, projectId),
+  rows: [...workRows(deps, actor, projectId), ...testWork(deps, actor, projectId)],
 }));

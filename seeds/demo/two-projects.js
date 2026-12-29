@@ -458,6 +458,7 @@ import {seedBillRows} from "./bill.js";
 import {seedShutRows} from "./shut.js";
 import {seedBimRows} from "./bim.js";
 import {seedQaRows} from "./qa.js";
+import { seedQaTestRows } from "./qaTests.js";
 import {seedMdmRows} from "./mdm.js";
 import {seedPlantRows} from "./plant.js";
 export {seedEnggRows};
@@ -503,6 +504,7 @@ export const moduleRows = [
   seedQaRows,
   // After Quality: a row waits for the hold points of its place.
   seedSiteMeasureRows,
+  seedQaTestRows,
 ];
 export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false,skipProcurement=false) {
   const config = loadConfig(env);

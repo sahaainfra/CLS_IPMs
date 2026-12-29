@@ -8,7 +8,10 @@ import {
   requestView,
   settingsEdit,
   settingsPath,
+  testFlag,
+  testView,
 } from "../../../shared/qa.js";
+import { testsPath } from "../../../shared/qaTests.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const qaModulePages = [
   // ERP-101
@@ -43,6 +46,14 @@ export const qaModulePages = [
   // ERP-106
   // ERP-107
   // ERP-108
+  {
+    path: testsPath,
+    label: "Tests",
+    permission: testView,
+    flag: testFlag,
+    icon: "quality",
+    Page: lazy(() => import("./QaTests")),
+  },
   // ERP-109
   // ERP-110
   // ERP-111

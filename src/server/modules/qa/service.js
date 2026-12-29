@@ -29,8 +29,13 @@ export const series = {
   PC: cardCreate,
   CUB: sampleCreate,
   TRQ: testCreate,
+  // A receipt in Stores makes the lot. The series belongs to the laboratory.
+  LOT: testCreate,
+  PT: testCreate,
 };
-export function nextNumber(g, prefix, requestKey) {
+// byServer: the server makes the record itself, whoever posts the receipt that asks
+// for it, or at night when nobody is there.
+export function nextNumber(g, prefix, requestKey, { byServer = false } = {}) {
   ensureSeries(g.deps.db, {
     companyId: g.s.c,
     series: prefix,
@@ -39,7 +44,7 @@ export function nextNumber(g, prefix, requestKey) {
   return issueNumber(g.deps.db, {
     companyId: g.s.c,
     projectId: g.projectId,
-    actor: g.actor,
+    ...(!byServer && { actor: g.actor }),
     series: prefix,
     requestKey,
     at: new Date(instant(g.deps)),

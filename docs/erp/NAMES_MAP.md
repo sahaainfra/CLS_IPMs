@@ -335,6 +335,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | qa.consultant.witness | CONSULTANT | Current |
 | site.quantity.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN, QS | Current |
 | site.quantity.create | SE, QS | Current |
+| qa.lot.approve | QCMGR | Current |
+| qa.test.plan.edit | QCMGR | Current |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
 | ui.agentic.team | PM, PD, DIR, HRMGR | Current |
@@ -450,6 +452,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /site/labour | site | ERP-094; one paper with `id`, its form with `id` and `q=edit`, a new one with `q=2026-12-18` | site.labour.view | ff.site.p1905 |
 | /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
 | /qa/settings | qa | ERP-101 | qa.settings.edit | ff.qa.p2001 |
+| /qa/test-tracker (the prompt: /qa/tests, /qa/lots/:id) | qa | ERP-108 | qa.test.view | ff.qa.p2008 |
 | /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
 | /bill/terms | bill | ERP-132 | bill.home.view to read, bill.terms.edit to change | ff.bill.p2212 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |

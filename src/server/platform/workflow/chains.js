@@ -151,6 +151,8 @@ export const chains = {
   QA_INSPECTION_REQUEST: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer"}],
   QA_POUR_CARD: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer check"}, {"code": "PM", "role": "PM", "label": "Pouring permission of the Project Manager"}],
   QA_NCR_CLOSURE: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "pmClosure", "equals": true}, "reason": "Not Major or Critical, or the option is switched off"}],
+  QA_CUBE_TEST: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer check", "when": {"field": "missed", "equals": false}, "reason": "A missed test is closed by the Quality Manager"}, {"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
+  QA_MATERIAL_TEST: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer check", "when": {"field": "missed", "equals": false}, "reason": "A missed test is closed by the Quality Manager"}, {"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
   SITE_QUANTITIES: [{"code": "QS", "role": "QS", "label": "Quantity Surveyor check", "when": {"field": "makerRole", "except": "QS"}, "reason": "maker is the Quantity Surveyor"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   // Client billing, provisional until Step 24. The rows of wf_definitions decide.
   BILL_CERTIFICATION: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}],

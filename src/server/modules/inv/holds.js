@@ -73,6 +73,17 @@ export function holdRule(s, projectId, code) {
     }
   );
 }
+// What Quality does with a received line: hook(g, receipt, line). It runs inside the
+// posting, after the line has its word (src/server/modules/qa/lots.js).
+export const receiptHooks = new Set();
+// A line whose lot has a test that failed: no rule and no release opens it.
+const failedLot = (s, lineId) =>
+  !!s.one(
+    `SELECT 1 FROM qa_material_lots t JOIN qa_tests x ON x.lot_id=t.id
+     WHERE t.company_id=? AND t.grn_line_id=? AND x.passed=0 AND x.state<>'CANCELLED' AND x.deleted_at IS NULL AND t.deleted_at IS NULL`,
+    s.c,
+    lineId,
+  );
 // The word a received line is posted with.
 export function wordOnArrival(g, item) {
   const category = categoryOf(g, item);
@@ -211,7 +222,7 @@ export function changeHold(deps, actor, b) {
         const g = { deps, actor, s, projectId: l.place },
           item = s.find("mdm_items", l.item_id),
           rule = holdRule(s, l.place, categoryOf(g, item)?.code ?? null);
-        if (rule.hold) continue;
+        if (rule.hold || failedLot(s, l.id)) continue;
         setWord(g, l.id, "NO_REPORT", { reason });
         released++;
       }
@@ -346,45 +357,65 @@ export function releaseLine(deps, actor, grnId, lineId, b) {
       "Enter the number of the test report",
     );
   }
-  return atomic(deps.db, () => {
-    setWord(g, line.id, word, {
-      reason: reason || null,
-      report: report || null,
-    });
-    const slips = word === "FAILED" ? usedBy(s, line.id) : [];
-    if (word === "FAILED") {
-      const item = s.find("mdm_items", line.item_id);
-      for (const role of ["PM", "QCMGR", "QCE"]) {
-        const who = s.role(role, grn.project_id);
-        if (!who) continue;
-        s.assign(
-          "inv-failed:" + line.id + ":" + who.id,
-          who.id,
-          grn.project_id,
-          "inv",
-          qualityStates.FAILED + " · " + item.name,
-          grn.reference +
-            " · " +
-            (slips.length
-              ? "Used already: " +
-                slips
-                  .map((u) => [u.docNo, u.wbsCode].filter(Boolean).join(" · "))
-                  .join(", ")
-              : "Nothing was used"),
-          today(deps),
-          "/inv/grn?" +
-            new URLSearchParams({ project: grn.project_id, id: grn.id }),
-          grnView,
-        );
-      }
+  check(
+    !failedLot(s, line.id),
+    409,
+    "A failed test stops the material. Nothing opens it.",
+  );
+  // With a lot in Quality the result is the decision about the lot.
+  check(
+    word === "NO_REPORT" ||
+      !s.one(
+        "SELECT 1 FROM qa_material_lots WHERE company_id=? AND grn_line_id=? AND deleted_at IS NULL",
+        s.c,
+        line.id,
+      ),
+    409,
+    "This material has a lot in Quality. The Quality Manager accepts or rejects it there",
+  );
+  return atomic(deps.db, () =>
+    settleLine(g, line, word, { reason: reason || null, report: report || null }),
+  );
+}
+// The word of a decided line. When it failed, the people who decide what happens
+// with the material that is used already are told where it is.
+export function settleLine(g, line, word, { reason, report }) {
+  const { deps, s } = g,
+    grn = s.find("inv_grns", line.grn_id);
+  setWord(g, line.id, word, { reason, report });
+  const slips = word === "FAILED" ? usedBy(s, line.id) : [];
+  if (word === "FAILED") {
+    const item = s.find("mdm_items", line.item_id);
+    for (const role of ["PM", "QCMGR", "QCE"]) {
+      const who = s.role(role, grn.project_id);
+      if (!who) continue;
+      s.assign(
+        "inv-failed:" + line.id + ":" + who.id,
+        who.id,
+        grn.project_id,
+        "inv",
+        qualityStates.FAILED + " · " + item.name,
+        grn.reference +
+          " · " +
+          (slips.length
+            ? "Used already: " +
+              slips
+                .map((u) => [u.docNo, u.wbsCode].filter(Boolean).join(" · "))
+                .join(", ")
+            : "Nothing was used"),
+        today(deps),
+        "/inv/grn?" +
+          new URLSearchParams({ project: grn.project_id, id: grn.id }),
+        grnView,
+      );
     }
-    const now = s.find("inv_grn_lines", line.id);
-    return {
-      id: line.id,
-      qualityState: now.quality_state,
-      word: qualityStates[now.quality_state],
-      leftMilli: leftOf(now),
-      usedIn: slips,
-    };
-  });
+  }
+  const now = s.find("inv_grn_lines", line.id);
+  return {
+    id: line.id,
+    qualityState: now.quality_state,
+    word: qualityStates[now.quality_state],
+    leftMilli: leftOf(now),
+    usedIn: slips,
+  };
 }

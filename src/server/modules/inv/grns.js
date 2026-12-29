@@ -47,7 +47,7 @@ import { budgetInForce, budgetLine } from "../proc/service.js";
 import { vendorByCode, vendorRows } from "../proc/vendors.js";
 import { atomic, instant, offset, store, today } from "../updates/store.js";
 import { mustBeDecided } from "./protocol.js";
-import { categoryOf, wordOnArrival } from "./holds.js";
+import { categoryOf, receiptHooks, wordOnArrival } from "./holds.js";
 import { awaitedOf, linkOnArrival, linksOf, tellOnArrival } from "./noPo.js";
 import { averageRate, post, stockOf, valueOf } from "./posting.js";
 import { chooseProject, invScope, nextNumber, quantity } from "./service.js";
@@ -1158,6 +1158,7 @@ export function receive(g, id) {
       },
     });
     first ??= sent;
+    for (const hook of receiptHooks) hook(g, grn, s.find("inv_grn_lines", l.id));
   }
   if (first && total)
     queuePosting(deps, actor, {

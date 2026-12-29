@@ -479,18 +479,25 @@ test("a pour card waits for its points at every step, and the plant asks it", ()
 test("cube results: three cubes, the right day, and an NCR when a set is below the limit", () => {
   const sample = one("SELECT s.id FROM qa_cube_samples s JOIN qa_pour_cards c ON c.id=s.pour_card_id WHERE c.reference='PC-0051' LIMIT 1").id,
     tests = Object.fromEntries(all("SELECT age_days,id FROM qa_cube_tests WHERE sample_id=?", sample)),
-    enter = (id, strengthsMilli, testedOn, who = "prakash.t") => call(enterCubeResult, who, { version: one("SELECT version v FROM qa_cube_tests WHERE id=?", id).v, strengthsMilli, testedOn }, { id });
+    // ERP-108: a result names the machine of the laboratory.
+    equipmentId = one("SELECT id FROM qa_lab_equipment WHERE reference='CTM-1'").id,
+    enter = (id, strengthsMilli, testedOn, who = "prakash.t") => call(enterCubeResult, who, { version: one("SELECT version v FROM qa_cube_tests WHERE id=?", id).v, strengthsMilli, testedOn, equipmentId }, { id });
   fails(() => enter(tests[7], [20000, 20000], "2026-12-18"), 422, "Enter the strength of the 3 cubes");
   fails(() => enter(tests[7], [20000, 20000, 20000], "2026-12-18"), 422, "The cubes are not old enough on this day");
   fails(() => enter(tests[7], [20000, 20000, 20000], "2026-12-21"), 422, "Check the date of the test");
   fails(() => enter(tests[7], [20000, 20000, 20000], "2026-12-18", "yusuf.m"), 404);
   const before = clock();
+  // ERP-108: a test is entered while its time lasts, so the 7-day set on its day.
+  now("2026-12-21T06:00:00Z");
+  inside(() => {
+    const row = enter(tests[7], [15000, 15000, 15000], "2026-12-21").tests[0];
+    // Seven days only show the way.
+    assert.deepEqual([row.meanMilli, row.passed, row.ncrId], [15000, null, null]);
+  });
   now("2027-01-11T06:00:00Z");
   try {
     inside(() => {
-      const row = enter(tests[7], [15000, 15000, 15000], "2026-12-21").tests[0];
-      // Seven days only show the way.
-      assert.deepEqual([row.meanMilli, row.passed, row.ncrId], [15000, null, null]);
+      fails(() => enter(tests[7], [15000, 15000, 15000], "2026-12-21"), 409, "The time of this test has passed. Close it as missed with a reason");
       assert.deepEqual([26000, 25999].map((v) => undone(() => enter(tests[28], [v, v, v], "2027-01-11").tests[1].passed)), [true, false]);
       const weak = enter(tests[28], [25000, 26000, 26000], "2027-01-11").tests[1];
       const made = one("SELECT * FROM qa_ncrs WHERE id=?", weak.ncrId);
@@ -603,7 +610,10 @@ test("my day and my work say what waits today", () => {
   const before = clock();
   now("2026-12-21T05:00:00Z");
   try {
-    assert.deepEqual(day("prakash.t", lake)["Cubes to test"], [["Tower B, slab 13 · M30", "Sets · 7 · 7 days", null]]);
+    const [cubes] = day("prakash.t", lake)["Cubes to test"];
+    assert.deepEqual(cubes.slice(0, 2), ["Tower B, slab 13 · M30", "Sets · 7 · 7 days"]);
+    // ERP-108: the row opens the tracker.
+    assert.match(cubes[2], /^\/qa\/test-tracker\?id=cube_[\w-]+&project=LVR-A$/);
     assert.match(day("ramya.d", lake)["Inspections today"][0][1], /Late · Urgent/);
   } finally {
     advance(before - clock());
@@ -676,9 +686,11 @@ test("the migration goes back and comes again on a database in use", () => {
       // The quantities and the comments of a request came with ERP-103.
       later103 = 2;
     while (copy.prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_qa_foundation'").get()) migrateDown(copy);
-    assert.deepEqual([tables(), ncrs()], [all - 13 - later103, kept]);
+    // ERP-108 adds four tables, which go first and come last.
+    assert.deepEqual([tables(), ncrs()], [all - 17 - later103, kept]);
     assert.equal(copy.prepare("SELECT label FROM ui_navigation_entries WHERE id='/quality'").get().label, "Quality");
-    copy.exec(readFileSync("migrations/20261231110100_qa_foundation.up.sql", "utf8"));
+    for (const name of ["20261231110100_qa_foundation", "20270101110800_qa_tests"])
+      copy.exec(readFileSync(`migrations/${name}.up.sql`, "utf8"));
     assert.deepEqual([tables(), ncrs()], [all - later103, kept]);
     copy.close();
   } finally {
