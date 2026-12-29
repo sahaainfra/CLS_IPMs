@@ -100,7 +100,8 @@ export function holdTalk(deps, { actor, body: b }, key) {
     photos = photosOf(g, b.photoIds),
     { firm } = partyOf(g, { subcontractorId: b.subcontractorId }),
     source = sourceOf(g, b.source);
-  check(at <= instant(deps), 422, "Check the time");
+  // The clock of a phone may be a little ahead.
+  check(Date.parse(at) <= Date.parse(instant(deps)) + 300000, 422, "Check the time");
   check(present > 0 && present >= named.length, 422, "Write how many were there");
   return atomic(deps.db, () => {
     const id = g.s.save(talks, {

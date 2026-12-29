@@ -1,0 +1,284 @@
+/* The gate, the workers, the induction, the talks and our labour papers. Cards, rows
+   and forms come from Site work; sizes from src/client/platform/layout.css. */
+.hseTwo > .siteCard {
+  height: 100%;
+  box-sizing: border-box;
+}
+@media (min-width: 1000px) {
+  .hseTwo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* ---------- a row that is read, not opened ---------- */
+.hseRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  padding: 6px;
+}
+.hseRow > span:first-child {
+  flex: 1;
+}
+.hseRow b {
+  font-weight: 650;
+}
+.frame.frame .hseRow > button {
+  flex: none;
+  margin: 0;
+}
+/* ---------- the figures of the day ---------- */
+.frame.frame .content dl.hseCounts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--card-gap);
+  margin: 0;
+}
+.frame.frame .content .hseCounts > div {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  min-height: 46px;
+  padding: 5px 9px;
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--surface);
+}
+.hseCounts dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.hseCounts dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.hseCounts [data-tone="bad"] dd {
+  color: var(--error);
+}
+@media (max-width: 699px) {
+  .frame.frame .content dl.hseCounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* ---------- the code of a card ---------- */
+.hseCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+}
+.frame .hseCard > input:not([hidden]) {
+  flex: 1 1 150px;
+  width: auto;
+  max-width: 340px;
+  box-sizing: border-box;
+}
+.frame.frame .hseCard > button {
+  --target-margin: 0;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+}
+.frame .hseCard > p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+/* ---------- the answer of the gate ---------- */
+.hseAnswer {
+  --tone: var(--brand-desk-action);
+  padding: 0 0 8px;
+  overflow: hidden;
+  border: 2px solid var(--tone);
+}
+.hseAnswer[data-result="ALLOWED"] {
+  --tone: var(--good);
+}
+.hseAnswer[data-result="REFUSED"] {
+  --tone: var(--error);
+}
+.frame .content .hseAnswer > h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 10%, var(--surface));
+  font-size: 20px;
+  font-weight: 750;
+}
+.hseAnswer > h2 > svg {
+  flex: none;
+}
+.hseAnswer > h2 small {
+  color: var(--ink);
+  font-size: var(--body-size);
+  font-weight: 650;
+}
+.frame .content .hseAnswer > p {
+  margin: 8px 12px 0;
+}
+.hseReasons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hseReasons > li {
+  display: grid;
+  gap: 2px;
+  margin: 8px 12px 0;
+  padding: 8px 10px;
+  border-inline-start: 3px solid var(--tone);
+  background: var(--brand-desk-record);
+}
+.hseFacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.hseChips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.hseChips > .siteState {
+  white-space: normal;
+}
+.frame.frame .hseChips > button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+}
+/* ---------- the workers at a desk ---------- */
+.hseTable table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.hseTable :is(th, td) {
+  height: 34px;
+  padding: 3px 8px;
+  border-top: 1px solid var(--edge);
+  text-align: start;
+  vertical-align: middle;
+}
+.hseTable thead th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.hseTable .siteState {
+  display: inline-block;
+}
+.frame.frame .hseTable .hseOpen {
+  --target-margin: 0;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.hsePaper {
+  padding-bottom: 8px;
+}
+.hseCode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 6px;
+}
+.hseCode > svg {
+  flex: none;
+}
+/* ---------- the induction ---------- */
+.hseTold {
+  margin: 0;
+  padding: 0 6px 6px;
+}
+.hseTold > div {
+  padding: 7px 0;
+  border-top: 1px solid var(--edge);
+}
+.hseTold dt {
+  color: var(--brand-desk-heading);
+  font-weight: 700;
+}
+.hseTold dd {
+  margin: 2px 0 0;
+  white-space: pre-line;
+}
+.hseFilm {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  border-radius: 8px;
+  background: var(--ink);
+}
+.frame .hseFilmPick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--brand-desk-icon-edge);
+  border-radius: 9px;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+}
+.frame.frame .hseFilmPick > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.hseFilmPick:focus-within {
+  outline: 2px solid var(--brand-desk-action);
+  outline-offset: 2px;
+}
+.hseQuestion {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+.hseQuestion legend {
+  padding-inline: 4px;
+  font-weight: 650;
+}
+.siteForm .hseOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.siteForm .hseOption > input[type="radio"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.hseSign {
+  display: grid;
+  gap: 8px;
+}

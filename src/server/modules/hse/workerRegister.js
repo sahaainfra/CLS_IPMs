@@ -2,6 +2,7 @@
 // end soon. The portal of Safety (ERP-124) and My work read the same alerts.
 import { certificateKinds, workerEdit, workerFlag, workerView } from "../../../shared/hse.js";
 import { alertDays, alertOf, labourView, workerLists } from "../../../shared/hseWorkers.js";
+import { firmsHere } from "../ctr/labour.js";
 import { check, valid } from "../eng/validators.js";
 import { pageOf } from "../inv/requisitions.js";
 import { may } from "../site/service.js";
@@ -61,6 +62,8 @@ export function listWorkers(deps, { actor, query: q = {} }) {
       code: p.code,
       name: p.name,
       canEdit: may({ actor, projectId: p.code }, workerEdit),
+      // For the form of a new worker.
+      firms: firmsHere({ s, projectId: p.code }).map((f) => ({ id: f.id, name: f.name })),
     })),
     parties: s.all(
       `SELECT DISTINCT f.id,c.name FROM hse_workers w JOIN ctr_subcontractors f ON f.id=w.subcontractor_id JOIN mdm_catalog c ON c.id=f.partner_id

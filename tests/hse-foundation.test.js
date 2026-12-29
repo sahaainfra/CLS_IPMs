@@ -546,12 +546,12 @@ test("papers of a worker: the newest counts, and only the result of the medical 
     assert.deepEqual(call(getWorker, "anil.r", {}, { id }).medical.notTypes, ["GEN"]);
     call(addMedical, "anil.r", { from: "2026-12-18", validTo: "2027-06-01", result: "UNFIT" }, { id });
     fails(() => ask("raju.b", gen), 422, "BHV-W-101: The medical check says unfit");
-    const w = call(saveWorker, "anil.r", { projectId: lake, code: "BHV-W-131", trade: "Helper" });
-    fails(() => ask("raju.b", { workerIds: [w.id] }), 422, "BHV-W-131: No safety induction");
+    const w = call(saveWorker, "anil.r", { projectId: lake, code: "BHV-W-199", trade: "Helper" });
+    fails(() => ask("raju.b", { workerIds: [w.id] }), 422, "BHV-W-199: No safety induction");
     call(addInduction, "anil.r", { from: "2026-12-18", validTo: "2027-12-17" }, { id: w.id });
     ask("raju.b", { workerIds: [w.id] });
     const off = call(setWorkerState, "anil.r", { version: w.version, state: "REMOVED", reason: "Third time without harness" }, { id: w.id });
-    fails(() => ask("raju.b", { workerIds: [w.id] }), 422, "BHV-W-131: On the removal list");
+    fails(() => ask("raju.b", { workerIds: [w.id] }), 422, "BHV-W-199: On the removal list");
     fails(() => call(setWorkerState, "anil.r", { version: off.version, state: "ACTIVE" }, { id: w.id }), 403, "Only the Safety Manager takes a worker off this list");
     call(setWorkerState, "naveen.t", { version: off.version, state: "ACTIVE" }, { id: w.id });
   });
@@ -694,7 +694,7 @@ test("the sign-off chain, the menu and the migration", () => {
   assert.deepEqual(all("SELECT generated_by_role,approved_by_role,authorised_by_role FROM core_signoff_chains WHERE report_key='safety'"), [["HSEE", "HSEMGR", "PM"]]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Safety' ORDER BY position").flat(),
-    ["Safety dashboard", "Safety portal", "Permits to work", "Workers and training", "PPE", "Inspections and observations", "Violations and penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
+    ["Safety dashboard", "Safety portal", "Permits to work", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "PPE", "Inspections and observations", "Violations and penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
   );
   const folder = mkdtempSync(join(tmpdir(), "hse-"));
   try {
