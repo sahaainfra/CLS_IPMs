@@ -196,8 +196,7 @@
   color: var(--brand-desk-heading);
 }
 .siteMove {
-  flex: none;
-  max-width: 50%;
+  margin-inline-start: auto;
   color: var(--muted);
   font-size: var(--detail-size);
   text-align: end;
@@ -349,7 +348,8 @@
   flex: 1 1 0;
   min-width: 0;
 }
-.frame.frame .optRow > button {
+.frame.frame .siteForm .optRow > button {
+  align-self: flex-end;
   flex: 0 0 44px;
   padding: 0;
 }
