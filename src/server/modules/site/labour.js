@@ -164,9 +164,20 @@ function lineOf(g, b, day) {
     split_json: JSON.stringify(splitOf(g, b.split, manDays, paid)),
   };
 }
+const staffLine = (staff) => ({
+  category: "STAFF",
+  trade: "Staff",
+  headcount: staff,
+  man_days_milli: staff * 1000,
+  ot_hours_milli: 0,
+  amount_paise: 0,
+  split_json: "[]",
+});
+const fromPunches = (g) =>
+  optionOf(g.s, g.projectId, "site.opt.labour_from_attendance");
 function allLines(g, b, day) {
   const typed = listOf(b.lines, "Check the labour", 100),
-    punched = optionOf(g.s, g.projectId, "site.opt.labour_from_attendance");
+    punched = fromPunches(g);
   check(
     !punched || !typed.some((x) => x?.category === "STAFF"),
     422,
@@ -174,17 +185,30 @@ function allLines(g, b, day) {
   );
   const staff = punched ? staffPresent(g, day) : 0,
     made = typed.map((x) => lineOf(g, x, day));
-  if (staff)
-    made.unshift({
-      category: "STAFF",
-      trade: "Staff",
-      headcount: staff,
-      man_days_milli: staff * 1000,
-      ot_hours_milli: 0,
-      amount_paise: 0,
-      split_json: "[]",
-    });
+  if (staff) made.unshift(staffLine(staff));
   return made;
+}
+// Staff who punched in after the paper was saved count too: the line is set again
+// when the paper is sent.
+function countStaff(g, row) {
+  if (!fromPunches(g)) return;
+  const staff = staffPresent(g, row.day),
+    old = linesOf(g, row.id).find((l) => l.category === "STAFF");
+  if (staff === (old?.headcount ?? 0)) return;
+  if (staff)
+    g.s.save(
+      lines,
+      old
+        ? staffLine(staff)
+        : {
+            project_id: g.projectId,
+            labour_id: row.id,
+            position: -1,
+            ...staffLine(staff),
+          },
+      old,
+    );
+  else g.s.save(lines, { deleted_at: instant(g.deps) }, old);
 }
 // Makes the paper of a day, or changes it while it is a draft. The lines of the
 // request replace the lines that are there.
@@ -253,8 +277,9 @@ export function sendLabour(deps, { actor, params }, key) {
   );
   check(row.state === "DRAFT", 409, "Only a draft can be sent");
   check(row.created_by === actor.userId, 403, "Only the maker can do this");
-  check(linesOf(g, row.id).length, 422, "Enter the labour first");
   return atomic(deps.db, () => {
+    countStaff(g, row);
+    check(linesOf(g, row.id).length, 422, "Enter the labour first");
     g.s.save(
       papers,
       { state: "SUBMITTED", sent_at: instant(deps), sent_back: null },

@@ -289,7 +289,7 @@ test("Site entries without signal", async ({ page }) => {
     await queue({ elements: ["C01", "C02"], version: start.version });
     await expect(card).toContainText("Waiting to send");
     await expect(card).toContainText("Columns C1 to C18");
-    await expect(card.getByRole("button")).toHaveCount(0);
+    await expect(card.locator(".siteActs")).toHaveCount(0);
     await review(page, w, "queue-waiting");
     // With signal it goes out by itself, once.
     const sent = [];

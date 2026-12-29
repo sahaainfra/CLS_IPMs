@@ -508,7 +508,11 @@ test("daily labour: staff from punches, rates from the wage rates, one paper a d
   assert.deepEqual([paper.staff, paper.ours, paper.hired, paper.gangs, paper.short.missing], [1, 2, 1, 30, 50]);
   fails(() => save([gang]), 409, "The labour of this day is entered already");
   fails(() => saveLabour(deps, { actor: actor("kiran.j"), params: { id: paper.id }, body: { version: 9, lines: [gang] } }, key()), 409);
+  // One more punched in after the paper was saved: it goes out with both.
+  const late = s.save("hr_punches", { project_id: "LVR-A", channel: "punch", person_code: "E1003", work_day: "2026-12-18", punched_at: "2026-12-18T06:20:00Z", direction: "in", late: 1, request_key: "late", creation_input: "{}" });
   sendLabour(deps, { actor: actor("kiran.j"), params: { id: paper.id } }, key());
+  assert.deepEqual(linesOf(scope("LVR-A"), paper.id).map((l) => [l.category, l.headcount]), [["STAFF", 2], ["OWN_GANG", 2], ["HIRED", 1], ["SUBCONTRACTOR", 30]]);
+  db.prepare("DELETE FROM hr_punches WHERE id=?").run(late);
   fails(() => saveLabour(deps, { actor: actor("kiran.j"), params: { id: paper.id }, body: { version: 2, lines: [gang] } }, key()), 409);
   fails(() => act("ramya.d", "SITE_DAILY_LABOUR", paper.id, { action: "return" }), 422);
   act("ramya.d", "SITE_DAILY_LABOUR", paper.id, { action: "return", comment: "Count the helpers" });
@@ -550,6 +554,14 @@ test("daily measurement: reason above the plan, no row twice, the maker's own st
   fails(() => save([row, row]), 422, "The same work stands on two rows");
   fails(() => save([{ ...row, location: "" }]), 422, "Write the place");
   fails(() => save([row], "pavan.r"), 403);
+  fails(() => save([null]), 422, "Check the measurement");
+  // The Site Engineer corrects the draft of the supervisor: the photos that the
+  // supervisor took stay, and photos of another person are not taken in.
+  const [photo, other] = one("SELECT group_concat(photo_ids_json,';') p FROM site_work_item_events e JOIN site_work_items w ON w.id=e.item_id WHERE w.reference='WI-0101'").p.split(";").flatMap(JSON.parse),
+    draft = saveSheet(deps, { actor: actor("raju.b"), body: { projectId: "LVR-A", day: "2026-12-16", rows: [{ ...row, photoIds: [photo] }] } }, key()),
+    correct = (photoIds) => saveSheet(deps, { actor: actor("kiran.j"), params: { id: draft.id }, body: { version: draft.version, rows: [{ ...row, quantityMilli: 10500, photoIds }] } }, key());
+  fails(() => correct([photo, other]), 422, "Check the photos");
+  assert.deepEqual(correct([photo]).rows.map((r) => [r.quantity_milli, r.photoIds]), [[10500, [photo]]]);
   const paper = save([{ ...row, quantityMilli: 12000, reason: "Second pump came" }]);
   sendSheet(deps, { actor: actor("kiran.j"), params: { id: paper.id } }, key());
   const flow = workflow(deps).protocol(actor("ramya.d"), { docType: "SITE_DAILY_MEASURES", docId: paper.id });

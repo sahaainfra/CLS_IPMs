@@ -209,22 +209,24 @@ export function wholeOf(value, message, { needed = false, most = 1e12 } = {}) {
   );
   return value;
 }
-// The photos of an entry, as this person uploaded them for this project.
-export function photosOf(g, ids) {
+// The photos of an entry, as this person uploaded them for this project. `kept`
+// are the photos that the record has already, from whoever took them.
+export function photosOf(g, ids, kept = []) {
   check(
     ids === undefined ||
       (Array.isArray(ids) &&
         ids.length <= 20 &&
         ids.every(
           (id) =>
-            valid(id) &&
-            g.s.one(
-              "SELECT 1 FROM core_files WHERE company_id=? AND project_id=? AND id=? AND created_by=? AND mime LIKE 'image/%' AND deleted_at IS NULL",
-              g.s.c,
-              g.projectId,
-              id,
-              g.actor.userId,
-            ),
+            kept.includes(id) ||
+            (valid(id) &&
+              g.s.one(
+                "SELECT 1 FROM core_files WHERE company_id=? AND project_id=? AND id=? AND created_by=? AND mime LIKE 'image/%' AND deleted_at IS NULL",
+                g.s.c,
+                g.projectId,
+                id,
+                g.actor.userId,
+              )),
         )),
     422,
     "Check the photos",

@@ -51,8 +51,9 @@ const boqOf = (g, wbsCode, wanted) =>
     wanted ?? null,
     wanted ?? null,
   )?.id;
-function rowOf(g, b, day, source) {
-  const work = orderItemOf(g, b?.workOrderItemId),
+function rowOf(g, b, day, source, kept) {
+  check(b && typeof b === "object", 422, "Check the measurement");
+  const work = orderItemOf(g, b.workOrderItemId),
     item = b.workItemId ? g.s.find(workItems, String(b.workItemId)) : null;
   check(
     !b.workItemId || item?.project_id === g.projectId,
@@ -105,7 +106,7 @@ function rowOf(g, b, day, source) {
     ),
     crew: crew(b.crew ?? item?.crew),
     crew_needed: crew(b.crewNeeded ?? item?.crew_needed),
-    proof_files: JSON.stringify(photosOf(g, b.photoIds)),
+    proof_files: JSON.stringify(photosOf(g, b.photoIds, kept)),
     proof_note: textOf(b.proof, "Check the number of the proof"),
     reason,
     work_item_id: item?.id ?? null,
@@ -156,13 +157,16 @@ export function saveSheet(deps, { actor, params, body: b }, key) {
       "The measurement of this day is entered already",
     );
     const reference = old?.row.reference ?? nextNumber(g, "DMS", key),
+      before = rowsOf(g, id),
+      kept = before.flatMap((r) => JSON.parse(r.proof_files)),
+      source = {
+        module: "site",
+        docType: measureType,
+        docId: id,
+        docNo: reference,
+      },
       made = listOf(b.rows, "Check the measurement", 200).map((x) =>
-        rowOf(g, x, day, {
-          module: "site",
-          docType: measureType,
-          docId: id,
-          docNo: reference,
-        }),
+        rowOf(g, x, day, source, kept),
       );
     check(
       new Set(made.map(sameWork)).size === made.length,
@@ -183,8 +187,7 @@ export function saveSheet(deps, { actor, params, body: b }, key) {
       old?.row,
       id,
     );
-    for (const r of rowsOf(g, id))
-      s.save(rowsTable, { deleted_at: instant(deps) }, r);
+    for (const r of before) s.save(rowsTable, { deleted_at: instant(deps) }, r);
     for (const r of made)
       s.save(rowsTable, { project_id: g.projectId, sheet_id: id, ...r });
     return sheetPaper(g, s.find(sheets, id));

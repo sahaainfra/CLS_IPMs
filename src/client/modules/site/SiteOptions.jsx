@@ -185,7 +185,7 @@ function Group({ title, icon: Icon, rows, open, pick, phone, t }) {
             <li key={o.key}>
               <button
                 type="button"
-                className="sitePick"
+                className="workRow sitePick"
                 data-option={o.key}
                 aria-current={
                   !phone && open?.key === o.key ? "true" : undefined
@@ -193,6 +193,9 @@ function Group({ title, icon: Icon, rows, open, pick, phone, t }) {
                 aria-haspopup={phone ? "dialog" : undefined}
                 onClick={() => pick(o.key)}
               >
+                <i className="siteTile">
+                  <Icon size={17} aria-hidden="true" />
+                </i>
                 <b>{t(o.label)}</b>
                 <span
                   className="siteState"

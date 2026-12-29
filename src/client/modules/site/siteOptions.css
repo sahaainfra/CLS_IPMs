@@ -66,6 +66,10 @@
   margin: 0;
   padding: 0;
 }
+/* Space for the finger between the section bar and the first row. */
+.siteRows {
+  padding-top: 4px;
+}
 .siteRows > li + li,
 .siteLevels > li,
 .siteChanges > li + li {
@@ -78,10 +82,9 @@
   justify-content: flex-start;
   gap: 10px;
   width: 100%;
-  min-height: 44px;
   height: auto;
   margin: 0;
-  padding: 6px 8px;
+  padding: 4px 6px;
   border: 0;
   border-radius: 9px;
   background: none;
@@ -97,13 +100,27 @@
   flex: 1;
   font-weight: 650;
 }
-.sitePick svg {
+.sitePick > svg {
   flex: none;
   color: var(--brand-desk-action);
+}
+.siteTile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-record);
+}
+.sitePick:is(:hover, [aria-current]) .siteTile {
+  background: var(--surface);
 }
 /* A state is a word with a colour, never a colour alone. */
 .siteState {
   flex: none;
+  max-width: 100%;
   padding: 2px 8px;
   border-radius: 12px;
   font-size: var(--detail-size);
@@ -111,6 +128,16 @@
   white-space: nowrap;
   color: var(--brand-desk-action);
   background: var(--brand-desk-section);
+}
+.siteState::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+  vertical-align: 1px;
 }
 .siteState[data-tone="good"] {
   color: var(--good);

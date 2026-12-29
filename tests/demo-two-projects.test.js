@@ -1386,7 +1386,7 @@ test("Project setup provisions approved contracts, mapped quantities, defects an
    ["LVR-A","ASSIGNED",3],["LVR-A","CLOSED",1],["LVR-A","WORKING",2],
    ["NH44-B","ASSIGNED",2],["NH44-B","BLOCKED",1],["NH44-B","ON_HOLD",1],["NH44-B","REVIEW",1],["NH44-B","WORKING",1]
  ]);
- assert.deepEqual(db.prepare("SELECT reference,state,cause_side,days_lost,working_days FROM site_hindrances ORDER BY reference").all().map(Object.values),[
+ assert.deepEqual(db.prepare("SELECT reference,state,cause,days_lost,working_days FROM site_hindrances ORDER BY reference").all().map(Object.values),[
    ["HND-0006","CLOSED","WEATHER",52,45],["HND-0007","CLOSED","SUBCONTRACTOR",2,2],["HND-0008","OPEN","CLIENT",null,null]
  ]);
  assert.equal(db.prepare("SELECT count(*) n FROM site_work_item_events").get().n,26);
