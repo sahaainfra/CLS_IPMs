@@ -17,6 +17,9 @@ import { cardResolver } from "./pourCards.js";
 import { requestResolver, requests } from "./requests.js";
 import { qaRoutes } from "./routes.js";
 import { photoRule } from "./service.js";
+import { lots } from "./lots.js";
+import { testFiles } from "./testFiles.js";
+import { kinds, testResolvers } from "./testSteps.js";
 import { samples } from "./tests.js";
 import "./events.js";
 import "./today.js";
@@ -30,12 +33,16 @@ export function withQa(deps) {
     [requestType]: requestResolver(out),
     [cardType]: cardResolver(out),
     [closureType]: closureResolver(out),
+    ...testResolvers(out),
   };
   out.fileResolvers = {
     ...deps.fileResolvers,
     [requests]: photoRule(out, requests, requestView, [requestCreate, requestApprove]),
     [inspections]: photoRule(out, inspections, requestView, [requestApprove]),
     [samples]: photoRule(out, samples, testView, [sampleCreate]),
+    ...Object.fromEntries(
+      [lots, kinds.cube.table, kinds.material.table].map((t) => [t, testFiles(out, t)]),
+    ),
   };
   return out;
 }
@@ -56,6 +63,10 @@ export const qa = {
     "cube_samples",
     "cube_tests",
     "test_requests",
+    "test_plans",
+    "material_lots",
+    "tests",
+    "lab_equipment",
   ].map((t) => "qa_" + t),
   mount: (api, deps) => mountRoutes(api, deps, qaRoutes),
 };

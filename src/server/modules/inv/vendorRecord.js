@@ -33,7 +33,8 @@ export function recordOf(s, partnerId, months, day) {
     from = new Date(day + "T00:00Z");
   from.setUTCMonth(from.getUTCMonth() - months);
   const rows = s.all(
-    `SELECT d.id,d.received_on,l.delivered_milli,l.short_milli,l.rejected_milli,x.due_on,
+    `SELECT d.id,d.received_on,l.delivered_milli,l.short_milli,x.due_on,
+     CASE WHEN l.quality_state='FAILED' THEN l.delivered_milli-l.short_milli ELSE l.rejected_milli END AS rejected_milli,
      (SELECT max(f.promised_on) FROM proc_followups f WHERE f.order_id=d.order_id AND f.promised_on IS NOT NULL AND f.deleted_at IS NULL
       AND (f.schedule_id IS NULL OR f.schedule_id=l.schedule_id) AND f.followed_on<=d.received_on) AS promised_on
      FROM inv_grns d JOIN inv_grn_lines l ON l.grn_id=d.id JOIN mdm_catalog p ON p.id=d.vendor_id

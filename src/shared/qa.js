@@ -515,9 +515,6 @@ export function cubeSets(milli, { steps, over }) {
     ? row.samples
     : last.samples + Math.ceil((milli - last.upTo * 1000) / (over * 1000));
 }
-// The strength that a set must reach at 28 days: fck less 4 MPa, IS 456 Table 11.
-// To confirm with the Quality Manager; ERP-108 reads it from the contract.
-export const setDrop = 4000;
 /** fck in thousandths of a MPa. @param {string} grade */
 export const gradeStrength = (grade) => {
   const n = /M\s?(\d{2,3})/.exec(grade ?? "");

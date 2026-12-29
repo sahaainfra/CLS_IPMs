@@ -1,11 +1,9 @@
 // Cube sets with a test for each age that is on, and the tests that a laboratory
-// is asked for. ERP-108 adds the check and the approval of a result, the lots and
-// the tracker; ERP-111 the QR label.
+// is asked for. The stages of a test are in testSteps.js, the tracker in
+// testTracker.js, the lots of material in lots.js. ERP-111 adds the QR label.
 import {
-  gradeStrength,
   qualityHeads,
   sampleCreate,
-  setDrop,
   testCreate,
   testEnter,
   testFlag,
@@ -13,9 +11,8 @@ import {
 } from "../../../shared/qa.js";
 import { check } from "../eng/validators.js";
 import { dayOf, partnerOf, textOf } from "../engg/service.js";
-import { offlineFacts, photosOf, sameVersion, wbsOf, wholeOf } from "../site/service.js";
-import { atomic, instant, offset, today } from "../updates/store.js";
-import { raiseNcr } from "./ncrWork.js";
+import { offlineFacts, photosOf, wbsOf, wholeOf } from "../site/service.js";
+import { atomic, instant, offset } from "../updates/store.js";
 import { optionOf } from "./options.js";
 import {
   indiaDay,
@@ -26,6 +23,8 @@ import {
   qaRecord,
   qaScope,
 } from "./service.js";
+import { agesOf, cubeRule } from "./testPlans.js";
+import { cubeResult } from "./testSteps.js";
 export const samples = "qa_cube_samples",
   cubeTests = "qa_cube_tests",
   testRequests = "qa_test_requests";
@@ -54,6 +53,7 @@ export function castCubes(deps, { actor, body: b }, key) {
   check(!card || cast >= card.poured_from, 422, "Check when the cubes were cast");
   return atomic(deps.db, () => {
     const day = indiaDay(cast),
+      rule = cubeRule(g),
       photos = photosOf(g, b.photoIds),
       id = g.s.save(samples, {
         project_id: g.projectId,
@@ -69,12 +69,13 @@ export function castCubes(deps, { actor, body: b }, key) {
         ...offlineFacts(g, b.offline),
       });
     linkPhotos(g, samples, id, photos);
-    for (const age of optionOf(g.s, g.projectId, "qa.cube_ages"))
+    for (const age of agesOf(rule, grade, optionOf(g.s, g.projectId, "qa.cube_ages")))
       g.s.save(cubeTests, {
         project_id: g.projectId,
         sample_id: id,
         age_days: age,
         due_on: offset(day, age),
+        last_on: offset(day, age + rule.windowDays),
       });
     return samplePage(g, g.s.find(samples, id));
   });
@@ -103,65 +104,12 @@ export const samplePage = (g, row) => ({
     ncrId: x.ncr_id,
   })),
 });
-// The three strengths of a set. The earlier ages only show the way; the set is
-// judged at 28 days. A set below the limit drafts an NCR when the option is on:
-// for concrete of our plant the cost is of the plant until the cores say more.
-export function enterCubeResult(deps, { actor, params, body: b }, key) {
-  const { row, ...g } = qaRecord(deps, actor, cubeTests, params?.id, testEnter, testFlag),
-    values = b?.strengthsMilli;
-  check(
-    Array.isArray(values) &&
-      values.length === 3 &&
-      values.every((v) => Number.isSafeInteger(v) && v > 0 && v <= 200000),
-    422,
-    "Enter the strength of the 3 cubes",
-  );
-  sameVersion(row, b, () => samplePage(g, g.s.find(samples, row.sample_id)));
-  check(row.state === "PLANNED", 409, "This result is entered already");
-  const tested = dayOf(b.testedOn, "Check the date of the test", {
-      needed: true,
-      latest: today(deps),
-    }),
-    sample = g.s.find(samples, row.sample_id);
-  check(tested >= row.due_on, 422, "The cubes are not old enough on this day");
-  const mean = Math.round(values.reduce((a, v) => a + v, 0) / 3),
-    fck = gradeStrength(sample.grade),
-    judged = row.age_days === 28 && fck !== null,
-    passed = judged ? mean >= fck - setDrop : null;
-  return atomic(deps.db, () => {
-    const ncr =
-      passed === false && optionOf(g.s, g.projectId, "qa.opt.auto_ncr_on_test_fail")
-        ? raiseNcr(
-            g,
-            {
-              origin_kind: "TEST",
-              origin_id: row.id,
-              kind: "MATERIAL",
-              severity: "MAJOR",
-              defect: `28-day cube set ${sample.reference}: ${(mean / 1000).toFixed(2)} MPa, limit ${((fck - setDrop) / 1000).toFixed(2)} MPa`,
-              location: sample.location,
-              wbs_code: sample.wbs_code,
-              cost_owner: sample.plant_id ? "PLANT" : "SUPPLIER",
-              responsible_plant_id: sample.plant_id,
-            },
-            key + "-ncr",
-          )
-        : null;
-    g.s.save(
-      cubeTests,
-      {
-        strengths_json: JSON.stringify(values),
-        mean_milli: mean,
-        passed: passed === null ? null : Number(passed),
-        tested_on: tested,
-        tested_by: actor.userId,
-        state: "TESTED",
-        ncr_id: ncr?.id ?? null,
-      },
-      row,
-    );
-    return samplePage(g, sample);
-  });
+// The three strengths of a set, by the id of its test. The rules of a result stand
+// in testSteps.js.
+export function enterCubeResult(deps, r, key) {
+  const { id } = cubeResult(deps, r, key),
+    { row, ...g } = qaRecord(deps, r.actor, cubeTests, id, testView, testFlag);
+  return samplePage(g, g.s.find(samples, row.sample_id));
 }
 // A test that a laboratory is asked for, with its cost under the quality budget.
 export function orderTest(deps, { actor, body: b }, key) {

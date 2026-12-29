@@ -31,6 +31,7 @@ import { randomUUID } from "node:crypto";
 import { tell } from "./events.js";
 import { pointsAt } from "./itps.js";
 import { optionOf } from "./options.js";
+import { notCast } from "./notCast.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
 import {
   budgetLineOf,
@@ -270,6 +271,7 @@ export function finishPour(deps, r) {
     g.s.save(cards, { state: "POURED", poured_to: at, actual_milli: volume }, row);
     settle(g, row, "POUR");
     const now = g.s.find(cards, row.id);
+    notCast(g, now, setsTaken(g, row.id));
     tell(g, "pourcard.poured", now, { volumeMilli: volume, cubeSets: setsTaken(g, row.id) });
     return page(g, row.id);
   });
