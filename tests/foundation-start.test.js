@@ -224,6 +224,7 @@ test("seed refusal, audit and repeatability", (t) => {
     11 + // Approved warranty and two plans
     22 + // Planning revision snapshots, decisions and submission calculations
     1584 + // Planning activities, reviews, files and demo actors
+    151 + // Twelve site work items with 26 steps, five photos and three drawings, three hindrances with their approvals, their numbers, counters and series
     487 + // Revision register, reason codes, reinforcement nodes and lines, billing plans, reason codes, pack snapshots, Budget documents, controls, phasing, approvals and project EOT
     41 + // Eight typed equipment classes, 33 additional machine links
     117 + // Certified hire shifts, rent rules, dated rates, November bills and role assignments

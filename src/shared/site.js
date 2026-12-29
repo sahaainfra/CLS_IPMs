@@ -85,6 +85,7 @@ export const optionGroups = {
   MEASURE: "Daily measurement",
   HINDRANCE: "Hindrances",
   REPORT: "Daily progress report",
+  OFFLINE: "Without signal",
 };
 // The options of the settings page. `standard` is the value before anyone
 // changes it. `page` is the page that uses the option: until it is built the
@@ -183,6 +184,7 @@ export const siteOptions = [
   // Not an option of the list: the limit of the entries saved without signal.
   {
     key: "site.offline_max_days",
+    group: "OFFLINE",
     label: "Days back for an entry",
     help: "A record of an earlier day is accepted up to this many days back, also when it was saved on the phone without signal.",
     unit: "DAYS",

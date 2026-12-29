@@ -8,6 +8,7 @@ import {
   measureFlag,
 } from "../../../shared/site.js";
 import { sitePageBuilt } from "../../../shared/sitePages.js";
+import { say } from "../../../shared/words/say.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { registerMyDaySection } from "../ui/myDay.js";
@@ -62,7 +63,7 @@ registerMyDaySection("site", (deps, actor, projectId, day) => {
       permission: rows[0].right,
       rows: rows.map((e) => ({
         id: "site-" + e.code + "-" + projectId + "-" + day,
-        title: e.title,
+        title: say(actor.language, e.title),
         project: projectId,
         detail: "Due by · " + e.dueTime,
         link: e.path + "?project=" + projectId + "&day=" + day,

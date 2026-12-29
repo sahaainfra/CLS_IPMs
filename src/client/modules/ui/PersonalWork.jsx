@@ -8,6 +8,7 @@ import { PunchPage } from "../hr/PunchPage";
 import { WorkBoard } from "./WorkBoard";
 import { personalText } from "./personalLabels";
 import { Answers } from "../ctr/closingParts";
+import { SiteQueue } from "../site/SiteQueue";
 import "../hr/hr.css";
 import "./personal.css";
 
@@ -48,6 +49,7 @@ function MyDay({ data, t, go, route, actor, scope, refresh }) {
           },
         )}
       </p>
+      <SiteQueue actor={actor} project={scope} />
       <div className="dayGrid">
         {sites?.length > 0 && (
           <PunchPage
