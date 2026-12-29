@@ -7,7 +7,6 @@ export const schedulePath = "/admin/schedule-of-rates";
 export const rateTabs = [
   [libraryPath, "Rate library"],
   [schedulePath, "Schedule of rates"],
-  // Shown as soon as the page of ERP-365 is there.
   [analysisPath, "Rate analyses"],
   [impactPath, "Impact"],
   [ohpPath, "Overheads and profit"],
