@@ -589,6 +589,9 @@ test("rights, the other project and the switches", async () => {
   await keeper("shut/settings", "PUT", { key: "shut.opt.enabled", projectId: lake, value: false, reason: "Not needed" }, 403);
   const engineer = await as("kiran.j");
   await engineer("shut/items", "POST", { projectId: lake }, 403);
+  // A page size that is no number, or too large, is refused.
+  for (const size of ["x", "-1", "501"])
+    await keeper(`shut/items?projectId=${lake}&size=${size}`, "GET", undefined, 422);
   // Someone without the right of the module sees nothing of it.
   const pay = await as("swathi.g");
   await pay("shut/home", "GET", undefined, 403);

@@ -107,8 +107,15 @@ export const codeOf = (v) => {
   check(/^[A-Z0-9][A-Z0-9 ./×-]{0,39}$/.test(code), 422, "Check the code");
   return code;
 };
-export const pageOf = ({ page = "1", size = 50 } = {}) => {
-  const n = Number(page);
+export const pageOf = ({ page = "1", size: asked = 50 } = {}) => {
+  const n = Number(page),
+    size = Number(asked);
+  // Only a report of the server, which gives a number, reads more than 500.
+  check(
+    Number.isSafeInteger(size) && size > 0 && (typeof asked === "number" || size <= 500),
+    422,
+    "Check the page",
+  );
   check(Number.isSafeInteger(n) && n > 0 && n < 1e6, 422, "Check the page");
   return { page: n, size, skip: (n - 1) * size };
 };

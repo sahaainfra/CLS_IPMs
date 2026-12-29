@@ -306,7 +306,7 @@ function SetForm({ set = null, projects, scope, t, close, done }) {
       projects.some((p) => p.code === scope) ? scope : projects[0].code,
     ),
     { busy, send, error } = useSend("shut/sets", t),
-    { data } = useServerData(true, "shut/items", "", { projectId: project }),
+    { data } = useServerData(true, "shut/items", "", { projectId: project, size: "500" }),
     blank = () => ({ key: crypto.randomUUID(), itemId: "", n: "" }),
     [lines, write] = useState(() =>
       set
