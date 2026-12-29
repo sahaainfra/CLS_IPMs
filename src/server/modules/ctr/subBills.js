@@ -355,6 +355,12 @@ function save(g, b, key) {
     409,
     "There is already an open bill for this work order",
   );
+  // An order placed before the ERP was accepted on paper.
+  check(
+    o.source === "OPENING" || o.accepted_at,
+    409,
+    "Not billed until the subcontractor accepts the work order",
+  );
   check(
     !s.one(
       "SELECT 1 FROM ctr_bills WHERE work_order_id=? AND final=1 AND state='APPROVED' AND deleted_at IS NULL AND id<>?",

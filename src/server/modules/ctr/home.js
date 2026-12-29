@@ -1,7 +1,6 @@
 import { settingOf } from "./values.js";
 import {financeNeeds} from "./financeAlerts.js";
-import {repository} from "../../platform/workflow/repository.js";
-import {orderPath,orderFlag} from "../../../shared/workOrders.js";
+import { lateSubApprovals } from "./approvals.js";
 import { can } from "../../platform/authz/index.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -814,7 +813,7 @@ export function subHome(deps, actor, projectId = "all", launch = false) {
     },
   });
 }
-const billedOn = (g, m) =>
+export const billedOn = (g, m) =>
   g.s.one(
     "SELECT 1 FROM ctr_bill_lines l JOIN ctr_bills b ON b.id=l.bill_id WHERE l.company_id=? AND l.measurement_id=? AND l.deleted_at IS NULL AND b.deleted_at IS NULL AND b.state NOT IN ('REJECTED','WITHDRAWN','CANCELLED') LIMIT 1",
     g.s.c,
@@ -853,7 +852,7 @@ export function ctrNeeds(deps, actor, projectId) {
     surveyor = holds("QS"),
     finance = holds("ACCMGR", "ACC"),
     manager = holds("PM");
-  const reminders = [...orderReminders(deps,actor,projectId),...financeNeeds(deps,actor,projectId)];
+  const reminders = [...lateSubApprovals(deps, actor, projectId), ...financeNeeds(deps, actor, projectId)];
   if (!site && !surveyor && !finance && !manager) return reminders;
   const s = store(deps, actor),
     x = projectData(deps, actor, s, projectId),
@@ -921,21 +920,4 @@ export function ctrNeeds(deps, actor, projectId) {
         );
   }
   return needs;
-}
-
-function orderReminders(deps,actor,projectId){
-  if (!isEnabled(deps.db,orderFlag,deps.config.mode,actor.companyId) || !can(actor,moneyView,{projectId})) return [];
-  const s=store(deps,actor),repo=repository(deps.db);
-  const now=(deps.clock??Date.now)();
-  return s.all("SELECT * FROM wf_instances WHERE company_id=? AND project_id=? AND doc_type IN ('CTR_WO','CTR_WO_RELEASE') AND status='SUBMITTED' AND deleted_at IS NULL", s.c,projectId).flatMap(d=>{
-    const task=repo.current(d.id);
-    // The workflow inbox already shows the approver's task with its 24-hour due date.
-    if(!task || now-Date.parse(task.created_at)<=172800000 || !workflow(deps).canRead(actor,d))return [];
-    const users=repo.candidates(d,task,new Date(now).toISOString());
-    const mine=users.some(u=>u.id===s.me);
-    if(mine || !users.some(u=>s.manager(u.id,projectId)===s.me))return [];
-    return [{id:"ctr-approval-"+d.id,project:projectId,module:"ctr",kind:"task",
-      title:d.doc_no+" · Waiting over 48 hours",detail:users.map(u=>u.name).join(", "),
-      since:task.created_at,updatedAt:task.updated_at,due:task.due_by?.slice(0,10),link:link({projectId},orderPath,d.doc_id)}];
-  });
 }

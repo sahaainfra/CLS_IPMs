@@ -583,6 +583,12 @@ export function workflow(deps) {
     if (kind === "act") check(task, 404, "Task not found");
     const original = read(actor, task?.instance_id ?? id);
     check(within(actor, "protocol.act", original), 403, "Forbidden");
+    // A module that checks its paper again sends it through its own door.
+    if (kind === "resubmit" && original.status === "RETURNED") {
+      const own = workflowResolvers[original.doc_type]?.resend;
+      if (own && (db.isTransaction ? own(actor, original, key) : transaction(db, () => own(actor, original, key))))
+        return describe(actor, read(actor, original.id));
+    }
     const extra = review(deps, actor, original);
     const factor =
       action === "approve" &&
@@ -608,6 +614,14 @@ export function workflow(deps) {
         if (kind === "act") {
           if((d.doc_type.startsWith("BUD_")||d.doc_type==="PLANT_SERVICE_BILL")&&action==="reject")check(comment,422,"Explain the rejection");
           check(pending?.id === id, 409, "Task already closed");
+          if (!p.canAct.length) {
+            check(d.submitted_by !== actor.userId, 403, "The maker does not check or approve their own paper");
+            check(
+              !history(d.id).some((h) => h.cycle === d.cycle && h.userId === actor.userId && h.action === "approve"),
+              403,
+              "One person takes one step only",
+            );
+          }
           workflowResolvers[d.doc_type]?.beforeAction?.(actor, d, pending, action,body);
           check(p.canAct.includes(action), 403, "Not eligible to act");
           if (factor) extra.save("wf_factor_checks", { used: 1 }, factor);

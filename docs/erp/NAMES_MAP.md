@@ -183,6 +183,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | ctr.labour.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, HRMGR | Current |
 | ctr.closure.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP, QCE, HSEE, HRMGR | Current |
 | ctr.closure.create | QS | Current |
+| ctr.approval.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP, QCE, HSEE, HRMGR, MDSTEW, ACC, SACC | Current |
 | ctr.statement.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN | Reserved |
 | ctr.balconf.send | QS, ACCMGR | Reserved |
 | ctr.subreport.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN | Reserved |

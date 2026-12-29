@@ -43,18 +43,7 @@ export const photoCount = (s, id, entity) =>
     entity,
     id,
   ).n;
-// The steps of an approval as the company has them now.
-export const stepsOfChain = (s, chain) =>
-  JSON.parse(
-    s.one(
-      `SELECT d.steps FROM wf_definitions d LEFT JOIN wf_activations a ON a.company_id=? AND a.chain=d.chain AND a.deleted_at IS NULL
-       WHERE d.chain=? AND (d.company_id=? OR d.company_id IS NULL) AND d.deleted_at IS NULL AND (a.definition_id=d.id OR (a.id IS NULL AND d.active=1))
-       ORDER BY d.company_id DESC,d.revision DESC LIMIT 1`,
-      s.c,
-      chain,
-      s.c,
-    )?.steps ?? "[]",
-  );
+export { stepsOfChain } from "../../platform/workflow/paperFacts.js";
 const sees = (actor, right, t) =>
   [t.project_id, t.to_project_id].some((projectId) =>
     can(actor, right, { projectId }),

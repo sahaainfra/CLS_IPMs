@@ -7,6 +7,8 @@ export const subReportKeys = {
   "ctr-measurement-abstract":"ctr.jms.view",
   "ctr-no-dues":"ctr.closure.view",
   "ctr-material-recon":"ctr.matrecon.view",
+  "ctr-advance":"ctr.advance.view",
+  "ctr-retention-release":"ctr.retention.view",
   [dashboardReportKey]: moneyView,
   [comparisonReportKey]: subHomeView,
 };

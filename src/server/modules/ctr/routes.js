@@ -60,7 +60,14 @@ import {createOrderRight} from "../../../shared/workOrders.js";
 import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js";
 import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
 import {amendRight,closeRight} from "./changeLines.js";
+import { listSubApprovals, subApprovalRules } from "./approvals.js";
+import { subMyDay } from "./myDay.js";
+import { printAdvance, printRelease } from "./financePrint.js";
+import { subApprovalView } from "../../../shared/subApprovals.js";
 export const ctrRoutes = [
+  ["get", "/ctr/sub-approvals", subApprovalView, listSubApprovals],
+  ["get", "/ctr/approval-rules", subApprovalView, subApprovalRules],
+  ["get", "/ctr/my-day", subHomeView, subMyDay],
  ["get","/ctr/closures",closureView,listClosures],
  ["get","/ctr/work-orders/:id/closure",closureView,getClosure],
  ["post","/ctr/work-orders/:id/closure",closureMake,startClosure],
@@ -113,10 +120,12 @@ export const ctrRoutes = [
  ["get","/ctr/advances",advance,(d,r)=>register(d,r,"advances")],
  ["post","/ctr/advances",sad.make,createPaper(sad),201],
  ["get","/ctr/advances/:id",advance,getPaper(sad)],
+ ["get","/ctr/advances/:id/print",advance,printAdvance],
  ["post","/ctr/advances/:id/submit",sad.make,submitPaper(sad)],
  ["get","/ctr/retention",retention,(d,r)=>register(d,r,"retention")],
  ["post","/ctr/retention-releases",rtr.make,createPaper(rtr),201],
  ["get","/ctr/retention-releases/:id",retention,getPaper(rtr)],
+ ["get","/ctr/retention-releases/:id/print",retention,printRelease],
  ["post","/ctr/retention-releases/:id/submit",rtr.make,submitPaper(rtr)],
  ["get","/ctr/sub-guarantees",advance,(d,r)=>register(d,r,"sub-guarantees")],
  ["post","/ctr/sub-guarantees",advance,receive,201],

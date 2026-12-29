@@ -1,3 +1,4 @@
+import { advanceSheet, releaseSheet } from "./financePrint.js";
 import {materialSheet} from "./materialReport.js";
 import { noDuesSheet } from "./noDuesPrint.js";
 import { clientCompare } from "./billFigures.js";
@@ -134,8 +135,15 @@ export function clientFile(d, r) {
   check(["xlsx", "pdf"].includes(r.query.format), 422, "Choose Excel or PDF");
   return reportPaper(d, r.actor, clientSheet(d, r.actor, r.query), r.query);
 }
+// The papers that print as a report, each with the sign-off of its approval.
+const papers = {
+  "ctr-no-dues": noDuesSheet,
+  "ctr-material-recon": materialSheet,
+  "ctr-advance": advanceSheet,
+  "ctr-retention-release": releaseSheet,
+};
 ownReport("ctr", (deps, actor, key, q) =>
-  key === "ctr-no-dues" ? noDuesSheet(deps, actor, q.id) : key === "ctr-material-recon" ? materialSheet(deps, actor, q.id) : key === clientKey
+  Object.hasOwn(papers, key) ? papers[key](deps, actor, q.id) : key === clientKey
     ? clientSheet(deps, actor, q)
     : key === reportKey
       ? abstractSheet(deps, actor, q)

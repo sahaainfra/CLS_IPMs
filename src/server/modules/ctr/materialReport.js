@@ -3,6 +3,7 @@ import { reportPaper } from "../core/reportPaper.js";
 import { check } from "../eng/validators.js";
 import { materialScope, view } from "./materialIssues.js";
 import { detail } from "./materialRecons.js";
+import { materialType } from "../../../shared/subcontracts.js";
 export function materialSheet(d, a, id) {
   const g = materialScope(d, a, id, view, true),
     b = detail(g);
@@ -26,6 +27,9 @@ export function materialSheet(d, a, id) {
     title: "Material reconciliation " + b.reference,
     name: b.order + " · " + b.firm,
     filters: { id: b.id },
+    ...(b.protocol?.instanceId && {
+      single: { docType: materialType, docId: b.id },
+    }),
     columns: [
       { key: "name", label: "Item / unit", width: 28 },
       ...fields.map((key, i) => ({
