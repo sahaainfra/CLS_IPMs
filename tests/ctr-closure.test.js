@@ -77,6 +77,21 @@ test("the no-dues of the demo and the two live checklists", async () => {
     ["CLOSED", "NDC-0001", 11240000],
   );
   assert.equal(closed.can.close, false);
+  assert.deepEqual(
+    [closed.noDues.rows[3].by, closed.noDues.rows[3].word],
+    ["Suresh K", "Nil"],
+  );
+  assert.deepEqual(
+    (await qs("ctr/closures?" + road)).rows.map((r) => [
+      r.reference,
+      r.noDues,
+      r.word,
+    ]),
+    [
+      ["WOP-0002", "", "Live"],
+      ["WOP-0003", "NDC-0001", "Closed"],
+    ],
+  );
   const lakeQs = await as("pavan.r"),
     first = await lakeQs(closing("WOP-0001")),
     second = await qs(closing("WOP-0002"));
@@ -115,6 +130,7 @@ test("the right to see, the right to make, and the other project", async () => {
     { workOrderId: "WOP-0003" },
     403,
   );
+  await lakeQs("ctr/closures?" + road, "GET", undefined, 403);
   await lakeQs("ctr/no-dues?" + road, "GET", undefined, 403);
   await lakeQs("ctr/no-dues/NDC-0001", "GET", undefined, 403);
   await lakeQs(closing("WOP-0002"), "GET", undefined, 403);

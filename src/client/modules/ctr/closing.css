@@ -20,7 +20,6 @@
   justify-content: space-between;
   gap: 10px;
   width: auto;
-  min-height: 44px;
   margin: 0 7px;
   padding: 7px 6px;
   border: 0;
@@ -28,6 +27,9 @@
   color: var(--ink);
   background: none;
   box-sizing: border-box;
+}
+.frame.frame .content div.closingItem {
+  min-height: 44px;
 }
 .frame.frame .content button.closingItem {
   width: calc(100% - 14px);

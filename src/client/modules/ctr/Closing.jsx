@@ -75,7 +75,8 @@ function Item({ r, t, open }) {
     <div className="closingItem">{text}</div>
   );
 }
-const Items = ({ items, t }) => (
+// Before the final measurement the difference is only what is left to do.
+const Items = ({ items, t, final = true }) => (
   <div className="closingRows">
     {items.map((i) => (
       <div className="noteRow closingRow" key={i.id}>
@@ -89,7 +90,10 @@ const Items = ({ items, t }) => (
           </small>
         </span>
         <span className="closingState">
-          <State word={i.word} t={t} />
+          <State
+            word={!final && i.word === "Saving" ? "Balance" : i.word}
+            t={t}
+          />
           {i.differenceMilli !== 0 && (
             <>
               <b>
@@ -261,13 +265,7 @@ function Record({ x, actor, go, hasPath }) {
               {...{ d, t, go, hasPath }}
               firm={d.order.firm}
               firmId={d.order.firmId}
-              small={
-                closed && d.order.closedOn
-                  ? dates(d.order.closedOn)
-                  : d.order.endsOn
-                    ? t("Ends") + " " + dates(d.order.endsOn)
-                    : ""
-              }
+              small=""
               reference={d.order.reference}
               word={stateWord(d)}
             />
@@ -278,6 +276,11 @@ function Record({ x, actor, go, hasPath }) {
               </blockquote>
             )}
             <DeskSection title={t("Review details")} icon={ClipboardCheck}>
+              {(d.order.closedOn || d.order.endsOn) && (
+                <Row label={t(closed ? "Closed on" : "Ends")}>
+                  {dates(closed ? d.order.closedOn : d.order.endsOn)}
+                </Row>
+              )}
               <Row label={t("No dues")}>
                 {d.noDues ? d.noDues.reference : t("Not started")}
               </Row>
@@ -430,7 +433,7 @@ function Record({ x, actor, go, hasPath }) {
                   : t(f.certified ? "Marked as final" : "Not yet")
               }
             >
-              <Items items={f.items} t={t} />
+              <Items items={f.items} t={t} final={closed || f.done} />
               {f.words && <p className="noteWords">{f.words}</p>}
             </DeskSection>
             <DeskSection
