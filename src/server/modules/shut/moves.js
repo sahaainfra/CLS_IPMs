@@ -4,6 +4,7 @@ import { emit } from "../../platform/events/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
   areaOf,
+  arrivalEntity,
   count,
   lossType,
   moveEntity,
@@ -39,7 +40,6 @@ import {
   nextNumber,
   optionOf,
   pageOf,
-  recordScope,
   seesMoney,
   shutProjects,
   shutScope,
@@ -546,7 +546,8 @@ export function ewayRule(s, m, day) {
   };
 }
 export function dispatchMove(deps, { actor, params, body: b = {} }) {
-  const { row: m, ...g } = recordScope(deps, actor, table, params.id, shutMove),
+  const { row: m } = openMove(deps, actor, params.id),
+    g = shutScope(deps, actor, m.project_id, shutMove),
     { s, day } = g;
   check(m.kind === "TRANSFER" && m.state === "APPROVED", 409, "This paper cannot leave now");
   const eway = textOf(b.ewayNo, "The text is too long", { most: 20 }),
@@ -605,12 +606,8 @@ export function dispatchMove(deps, { actor, params, body: b = {} }) {
 }
 // The receiving site counts every line: good, to repair, damaged or missing.
 export function receiveMove(deps, { actor, params, body: b = {} }, key) {
-  const m = store(deps, actor ?? {}).find(table, String(params.id));
-  check(
-    m?.to_project_id && can(actor, shutView, { projectId: m.to_project_id }),
-    404,
-    "Record not found",
-  );
+  const { row: m } = openMove(deps, actor, params.id);
+  check(m.kind === "TRANSFER", 409, "Nothing is on the road on this paper");
   const g = shutScope(deps, actor, m.to_project_id, shutMove),
     { s, day } = g,
     lines = linesOf(s, m.id);
@@ -663,7 +660,14 @@ export function receiveMove(deps, { actor, params, body: b = {} }, key) {
       { state: "RECEIVED", received_on: day, received_by: s.me },
       s.find(table, m.id),
     );
-    attachPhotos(g, moveEntity, m.id, movePhotos, b.photos?.filter((p) => !(bad.length && p?.purpose === "SHUT_DAMAGE")), key);
+    attachPhotos(
+      g,
+      arrivalEntity,
+      m.id,
+      movePhotos,
+      b.photos?.filter((p) => !(bad.length && p?.purpose === "SHUT_DAMAGE")),
+      key,
+    );
     if (bad.length)
       raiseLoss(g, b, bad, {
         placeId: m.to_place_id,
@@ -865,10 +869,13 @@ export function oneMove(deps, { actor, params }) {
         label: moveStates[c.state],
       })),
     ],
-    photos: photosOf(g, m.id, moveEntity).map((p) => ({
-      ...p,
-      label: movePhotos[p.purpose] ?? "Photo",
-    })),
+    photos: [
+      [moveEntity, m.project_id],
+      [arrivalEntity, m.to_project_id],
+    ]
+      .filter(([, projectId]) => projectId && may(actor, shutView, projectId))
+      .flatMap(([entity]) => photosOf(g, m.id, entity))
+      .map((p) => ({ ...p, label: movePhotos[p.purpose] ?? "Photo" })),
     docType: protocol ? docType : null,
     waitingWith: protocol?.waitingWith?.names ?? [],
     eway:
@@ -1071,20 +1078,18 @@ export function moveStart(deps, { actor, query = {} }) {
     ...answerers(g, projectId),
   };
 }
-export const moveFiles = (deps) => (actor, id) => {
-  const m = valid(id) && store(deps, actor).find(table, id);
-  if (!m) return null;
-  const mine = [m.project_id, m.to_project_id].filter(Boolean),
-    // From the dispatch on, the photos are those of the receiving site.
-    projectId = ["DISPATCHED", "RECEIVED"].includes(m.state)
-      ? m.to_project_id
-      : m.project_id;
+const filesOf = (deps, project) => (actor, id) => {
+  const m = valid(id) && store(deps, actor).find(table, id),
+    projectId = m?.[project];
+  if (!projectId) return null;
   return {
     projectId,
-    canView: mine.some((p) => can(actor, shutView, { projectId: p })),
+    canView: can(actor, shutView, { projectId }),
     canAttach: can(actor, shutMove, { projectId }),
   };
 };
+export const moveFiles = (deps) => filesOf(deps, "project_id");
+export const arrivalFiles = (deps) => filesOf(deps, "to_project_id");
 export const moveLink = (d) =>
   movesPath +
   "?" +

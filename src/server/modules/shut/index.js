@@ -1,7 +1,7 @@
 import { replay } from "../../platform/http/idempotency.js";
-import { moveEntity } from "../../../shared/shuttering.js";
+import { arrivalEntity, moveEntity } from "../../../shared/shuttering.js";
 import { sendPaper } from "../core/documentFormats.js";
-import { moveFiles } from "./moves.js";
+import { arrivalFiles, moveFiles } from "./moves.js";
 import { resolvers } from "./papers.js";
 import { shutRoutes } from "./routes.js";
 import "./close.js";
@@ -9,7 +9,11 @@ import "./events.js";
 export function withShut(deps) {
   const out = {
     ...deps,
-    fileResolvers: { ...deps.fileResolvers, [moveEntity]: moveFiles(deps) },
+    fileResolvers: {
+      ...deps.fileResolvers,
+      [moveEntity]: moveFiles(deps),
+      [arrivalEntity]: arrivalFiles(deps),
+    },
     workflowResolvers: { ...deps.workflowResolvers },
   };
   Object.assign(out.workflowResolvers, resolvers(out));

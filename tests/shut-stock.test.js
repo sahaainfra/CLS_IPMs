@@ -402,7 +402,7 @@ test("a transfer between two projects: both managers, the road and the count at 
   assert.deepEqual([ready.state, ready.canDispatch, ready.canReceive], ["APPROVED", true, false]);
   if (ready.eway.needed)
     await keeper(`shut/moves/${sent.id}/dispatch`, "POST", {}, 422);
-  await bridgeKeeper(`shut/moves/${sent.id}/dispatch`, "POST", { ewayNo: "123456789012" }, 404);
+  await bridgeKeeper(`shut/moves/${sent.id}/dispatch`, "POST", { ewayNo: "123456789012" }, 403);
   await keeper(`shut/moves/${sent.id}/dispatch`, "POST", { ewayNo: "123456789012", vehicleNo: "TS 09 AB 1234" });
   assert.equal(now("PROP 3M").READY, was.READY - 60);
   assert.equal(now("PROP 3M", bridge).TRANSIT, 60);
@@ -420,9 +420,12 @@ test("a transfer between two projects: both managers, the road and the count at 
     count({ READY: nos(55), REPAIR: nos(2), LOST: nos(3) }, {
       responsibleUserId: "CLS:yadagiri.m",
       reason: "Three were not on the lorry",
+      photos: [photo("yadagiri.m", bridge)],
     }),
   );
-  assert.equal(got.state, "RECEIVED");
+  assert.deepEqual([got.state, got.photos.length], ["RECEIVED", 1]);
+  // The photos of the other site stay with that site.
+  assert.equal((await keeper("shut/moves/" + sent.id)).photos.length, 0);
   assert.deepEqual(now("PROP 3M", bridge), {
     CHECK: 3,
     READY: there.READY + 55,

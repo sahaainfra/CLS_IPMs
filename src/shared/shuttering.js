@@ -14,6 +14,8 @@ export const shutFlag = "ff.shut.p0519",
   setsPath = "/shut/sets",
   settingsPath = "/shut/settings",
   moveEntity = "shut_moves",
+  // The photos of a transfer at its arrival belong to the receiving project.
+  arrivalEntity = "shut_arrivals",
   transferType = "SHUT_TRANSFER",
   lossType = "SHUT_LOSS";
 /** @type {Record<string, string>} */
