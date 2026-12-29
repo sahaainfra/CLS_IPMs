@@ -36,11 +36,11 @@ test("Terms, sources, validity, releases, minimum deductions and LD", async () =
     );
     assert.equal(
       (await get("ctr/bank-guarantees?projectId=" + id)).rows.length,
-      1,
+      i ? 3 : 2, // The performance guarantee and those of the mobilisation advance (ERP-130)
     );
     assert.equal(
       (await get("ctr/securities/exposure?projectId=" + id)).exposurePaise,
-      term("Performance guarantee").amountPaise,
+      term("Performance guarantee").amountPaise + (i ? 9460000000 : 8140000000),
     );
     assert.equal(
       (await get("ctr/contracts/prefill?projectId=" + id)).packId,

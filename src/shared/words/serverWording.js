@@ -9,6 +9,7 @@ import engg from "./text/engg.json" with { type: "json" };
 import enggRegister from "./text/enggRegister.json" with { type: "json" };
 import enggMovement from "./text/enggMovement.json" with { type: "json" };
 import enggDesign from "./text/enggDesign.json" with { type: "json" };
+import bill from "./text/bill.json" with { type: "json" };
 
 const match = templates([
   ...Object.keys(server),
@@ -20,6 +21,7 @@ const match = templates([
   ...Object.keys(enggRegister),
   ...Object.keys(enggMovement),
   ...Object.keys(enggDesign),
+  ...Object.keys(bill),
 ]);
 
 // Preserve the API's English message for clients that act on it. Only split

@@ -1,0 +1,226 @@
+/* What every page of Client billing shares: cards, rows, status words and forms.
+   Sizes come from src/client/platform/layout.css. */
+.billPage,
+.billForm {
+  color: var(--ink);
+  font-size: var(--body-size);
+  font-variant-numeric: tabular-nums;
+}
+.billPage,
+.billPage *,
+.billForm,
+.billForm * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.billPage {
+  display: grid;
+  align-content: start;
+  gap: var(--section-gap);
+}
+.billGrid {
+  display: grid;
+  align-items: start;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.billCard {
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--surface);
+  padding-block: 7px;
+}
+.billCard > .deskSection > h2 {
+  margin-inline: 7px;
+}
+/* The value on a folded bar keeps its one line. */
+.billCard .deskToggle small {
+  flex: none;
+  white-space: nowrap;
+}
+.billPage small,
+.billForm small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .billCard .billWords {
+  margin: 8px 13px 4px;
+}
+/* A state is a word with a colour, never a colour alone. */
+.billState {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: var(--detail-size);
+  font-weight: 650;
+  white-space: nowrap;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+}
+.billState[data-tone="good"] {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+/* ---------- a form in a pop-up ---------- */
+.billForm {
+  display: grid;
+  gap: 12px;
+}
+.billForm label {
+  display: grid;
+  gap: 5px;
+}
+.billForm :is(input, select, textarea) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.billForm textarea {
+  resize: vertical;
+  min-height: 72px;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: var(--input-size);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.frame .billForm p {
+  margin: 0;
+}
+.billPairs {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.billActs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.frame.frame .billActs > button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  font-weight: 650;
+  border-radius: 9px;
+}
+.frame.frame .billActs > button:not(.primary) {
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+/* ---------- the settings ---------- */
+.billValues {
+  list-style: none;
+  margin: 0;
+  padding: 0 13px;
+}
+.billValues > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding-block: 7px;
+  border-top: 1px solid var(--edge);
+}
+.billValues > li > :first-child {
+  flex: 1;
+}
+.billValues small {
+  display: block;
+}
+.frame.frame .content .billValues button {
+  --target-margin: 0;
+  margin: 0;
+  padding-inline: 12px;
+  border-radius: 9px;
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+.billReach {
+  list-style: none;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--brand-desk-record);
+}
+.billReach > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 3px;
+}
+.billReach b {
+  text-align: end;
+}
+@media (min-width: 700px) {
+  .billGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1600px) {
+  .billGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* ---------- filter, groups, locked lines, changes ---------- */
+.billFilter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .billFilter select {
+  flex: 1;
+  max-width: 340px;
+}
+.billGroup {
+  display: grid;
+  gap: 8px;
+}
+.frame .content .billGroup > h2 {
+  margin: 4px 2px 0;
+  color: var(--brand-desk-heading);
+  font-size: var(--title-size);
+}
+.billLocked {
+  list-style: none;
+  margin: 0;
+  padding: 0 13px;
+}
+.billLocked > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-block: 6px;
+  border-top: 1px solid var(--edge);
+}
+.billLocked svg {
+  flex: none;
+  color: var(--brand-desk-action);
+}
+.billChanges > li:first-child {
+  border-top: 0;
+}
+.billChanges .billState {
+  white-space: normal;
+  text-align: end;
+}
+.frame .billForm .billStep {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .content .billEmpty {
+  margin: 12px 2px;
+  color: var(--muted);
+}

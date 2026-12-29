@@ -152,6 +152,13 @@ export const allocationsOf = (g, receiptId) =>
     g.s.c,
     receiptId,
   );
+const approvedOn = (g, billId) =>
+  g.s.one(
+    `SELECT coalesce(sum(a.amount_paise+a.advice_paise),0) n FROM bill_receipt_allocations a JOIN bill_receipts r ON r.id=a.receipt_id
+     WHERE a.company_id=? AND a.bill_id=? AND a.deleted_at IS NULL AND r.deleted_at IS NULL AND r.state='APPROVED'`,
+    g.s.c,
+    billId,
+  ).n;
 function approve(deps, x, row) {
   const g = billScope(deps, x.actor, x.projectId, homeView, flag);
   g.s.save(table, { state: "APPROVED" }, row);
@@ -169,7 +176,9 @@ function approve(deps, x, row) {
       },
       a,
     );
-    if (!a.short_paise) {
+    // Another receipt of the same bill may still wait for approval, so only what
+    // Accounts approved makes a bill paid.
+    if (approvedOn(g, bill.id) >= bill.certified_net_paise) {
       g.s.save(
         "bill_bills",
         { client_state: "PAID", paid_on: row.received_on },

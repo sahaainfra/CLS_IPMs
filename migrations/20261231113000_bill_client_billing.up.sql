@@ -676,6 +676,6 @@ INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,ico
 ('/bill/final','Client billing',10,'Final bill','bill.home.view','erp.group.commercial','ff.bill.p2222',1,43,'2026-12-31','2026-12-31','migration','migration'),
 ('/bill/approvals','Client billing',10,'Billing approvals','bill.home.view','erp.group.commercial','ff.bill.p2224',1,44,'2026-12-31','2026-12-31','migration','migration'),
 ('/bill/reports','Client billing',10,'Billing reports','bill.report.view','erp.group.commercial','ff.bill.p2225',1,45,'2026-12-31','2026-12-31','migration','migration'),
-('/bill/settings','Client billing',10,'Client billing settings and options','bill.settings.edit','erp.group.commercial','ff.bill.p2210',1,46,'2026-12-31','2026-12-31','migration','migration') ON CONFLICT DO NOTHING;
+('/bill/settings','Client billing',10,'Billing settings','bill.settings.edit','erp.group.commercial','ff.bill.p2210',1,46,'2026-12-31','2026-12-31','migration','migration') ON CONFLICT DO NOTHING;
 UPDATE ui_navigation_entries SET group_name='More billing pages',group_order=10,position=position+60,menu=1,updated_at='2026-12-31',updated_by='migration' WHERE id IN ('/bill/advances','/bill/retention');
 UPDATE ui_navigation_entries SET menu=0,updated_at='2026-12-31',updated_by='migration' WHERE id='/billing';

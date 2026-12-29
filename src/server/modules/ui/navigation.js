@@ -159,8 +159,14 @@ export function navigationService(deps) {
     if (path === "/navigation") {
       const groups = [];
       for (const page of pages) {
-        // Stores and Subcontracts share an order value. Keep their shortcuts separate.
-        const id = page.title === "Subcontracts" ? "ctr" : page.groupId;
+        // Stores and Subcontracts share an order value, Client billing and its older
+        // pages too. Keep their shortcuts separate.
+        const id =
+          page.title === "Subcontracts"
+            ? "ctr"
+            : page.title === "More billing pages"
+              ? "bill-more"
+              : page.groupId;
         let group = groups.find((row) => row.id === id);
         if (!group) {
           group = {

@@ -114,7 +114,7 @@ export function contractNumber(g, table, prefix) {
   return prefix + "-" + String((last ?? 0) + 1).padStart(2, "0");
 }
 export const billNumber = (g, prefix) =>
-  g.projectId + "/" + contractNumber(g, "bill_bills", prefix);
+  contractNumber(g, "bill_bills", g.projectId + "/" + prefix);
 // ---------- the paper of the client ----------
 // The tables whose rows carry one, and the column that names it.
 export const paperTables = {

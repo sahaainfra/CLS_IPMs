@@ -17,6 +17,7 @@ export const SIGN_OFF_CHAINS = {
   drawings: ["DOCCTRL", "DESIGN", "PM"],
   projects: ["PLAN", "PM", "PD"],
   billing: ["QS", "PM", "DIR"],
+  client_billing: ["QS", "BILLMGR", "PM"],
   finance: ["FINEX", "ACCMGR", "CFO"],
   finmaster: ["ACC", "ACCMGR", "CFO"], // provisional until Step 24
   project: ["PCE","PM","DIR"], // provisional until Step 24
@@ -37,6 +38,7 @@ export const titles = {
   drawings: "Drawings reports",
   projects: "Projects",
   billing: "Billing",
+  client_billing: "Client billing reports",
   finance: "Finance",
   finmaster: "Finance set-up reports",
   project: "Project reports",
@@ -61,6 +63,7 @@ const roles = {
   PLAN: "Planning Engineer",
   PM: "Project Manager",
   QS: "Quantity Surveyor",
+  BILLMGR: "Billing and Commercial Manager",
   DOCCTRL: "Document Controller",
   DESIGN: "Design Coordinator",
   FINEX: "Accounts Executive",

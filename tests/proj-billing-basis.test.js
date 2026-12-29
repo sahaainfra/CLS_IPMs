@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { login, deps, db, actor } from "./helpers/catchup.js";
+import { beforeWithheld } from "./helpers/beforeWithheld.js";
 import { atomic } from "../src/server/modules/updates/store.js";
 import { access } from "../src/server/modules/proj/provision.js";
 import { certifyBill } from "../src/server/modules/proj/billing.js";
@@ -56,6 +57,7 @@ test("Repeated floors and supports, schedule integrity and paise rounding", () =
   );
 });
 test("Real stage progress, proof gate, contract handoff and cumulative claims", async () => {
+  beforeWithheld(db);
   const get = await login("sravani.t"),
     commercial = await login("anil.m");
   const projectId = "NH44-B",

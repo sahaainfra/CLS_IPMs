@@ -10,6 +10,7 @@ export const invoiceMoments = {
 export const checkLevels = { JE: "Junior Engineer", AE: "Assistant Engineer", EE: "Executive Engineer" };
 const adviser = "Confirm with the tax adviser.",
   legal = "Confirm with the legal adviser.";
+/** @type {(key: string, group: string, label: string, help: string, standard?: unknown, more?: object) => any} */
 const option = (key, group, label, help, standard = true, more = {}) => ({
   key: "bill.opt." + key,
   group,

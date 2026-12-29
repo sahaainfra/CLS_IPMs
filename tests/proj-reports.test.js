@@ -97,11 +97,11 @@ test("Project reports enforce scope, reconcile amounts and validate downloads ag
     [286, 92, "SUBMITTED"],
   );
   assert.match(eot.reason, /^EOT:/);
-  assert.equal(
-    (await read("withheld-and-released", b)).rows.find((r) => r.code === "M-04")
-      .toWithholdPaise,
-    860000000,
+  // SPS-14 withheld it (ERP-130), so nothing more is to be withheld.
+  const late = (await read("withheld-and-released", b)).rows.find(
+    (r) => r.code === "M-04",
   );
+  assert.deepEqual([late.withheldPaise, late.toWithholdPaise], [860000000, 0]);
   assert.equal((await read("milestones-register", b)).rows.length, 7);
   assert.equal((await read("milestone-achievement", b)).micro.length, 3);
   assert.ok(

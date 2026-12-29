@@ -2,6 +2,7 @@
 // or for a client contract, and the nearest one counts. Where nobody set a
 // value and the option says "per contract", the terms of the contract decide.
 // Every service reads an option here, for the contract of its record.
+import { writeAudit } from "../../platform/audit/index.js";
 import { can } from "../../platform/authz/index.js";
 import {
   alwaysOn,
@@ -13,7 +14,7 @@ import {
   checkLevels,
   invoiceMoments,
 } from "../../../shared/billOptions.js";
-import { check } from "../eng/validators.js";
+import { check, valid } from "../eng/validators.js";
 import { atomic, instant, store } from "../updates/store.js";
 import {
   billProjects,
@@ -128,8 +129,9 @@ function settingsProjects(deps, actor, asked) {
 }
 export function getSettings(deps, r) {
   const { actor } = r,
+    s = store(deps, actor),
     projects = settingsProjects(deps, actor, r.query?.projectId),
-    all = savedValues(store(deps, actor));
+    all = savedValues(s);
   return {
     projects: projects.map(({ code, name, terms }) => ({
       code,
@@ -141,6 +143,7 @@ export function getSettings(deps, r) {
     canChangeCompany: everywhere(deps, actor, settingsEdit),
     alwaysOn,
     options: billOptions.map((o) => describe(o, all.get(o.key) ?? [], projects)),
+    changes: changesOf(s, projects),
   };
 }
 const accepted = {
@@ -168,6 +171,31 @@ const stored = (option, v) =>
 // Project Manager or the Project Director decides alone, with a reason (the
 // table of approvals of ERP-144); the change is audited and counts at once.
 export function putSettings(deps, r) {
+  try {
+    return changeOption(deps, r);
+  } catch (e) {
+    // Who tried to change an option without the right stays in the audit trail.
+    if (e.status === 403 && register.has(r.body?.key))
+      e.afterRollback = () =>
+        writeAudit(
+          deps.db,
+          r.actor.companyId,
+          table,
+          r.body.key,
+          null,
+          {
+            event: "refused",
+            value: accepted[register.get(r.body.key).unit](r.body.value)
+              ? r.body.value
+              : null,
+            projectId: valid(r.body.projectId) ? r.body.projectId.slice(0, 80) : null,
+          },
+          r.actor.userId,
+        );
+    throw e;
+  }
+}
+function changeOption(deps, r) {
   const { actor, body } = r;
   check(actor?.userId, 401, "Sign in required");
   online(body);
@@ -193,7 +221,6 @@ export function putSettings(deps, r) {
   check(follow || accepted[option.unit](body.value), 422, "Check the value");
   return atomic(deps.db, () => {
     const s = store(deps, actor),
-      // The own row again: `person` of the list is not a column.
       old = s.one(
         "SELECT * FROM bill_options WHERE company_id=? AND key=? AND coalesce(project_id,'')=? AND coalesce(contract_id,'')=? AND deleted_at IS NULL",
         s.c,
@@ -201,32 +228,43 @@ export function putSettings(deps, r) {
         projectId ?? "",
         contractId ?? "",
       ),
-      value = follow ? null : stored(option, body.value);
+      value = follow ? "null" : stored(option, body.value);
     check(!follow || old, 422, "There is no own value here");
-    check(
-      follow || old?.value !== value,
-      422,
-      "The value is the same as before",
-    );
-    s.save(
-      table,
-      follow
-        ? { deleted_at: instant(deps), reason }
-        : {
-            key: option.key,
-            project_id: projectId,
-            contract_id: contractId,
-            value,
-            reason,
-          },
-      old,
-    );
+    check(old?.value !== value, 422, "The value is the same as before");
+    // Every change is a row of its own, so the page can show what was there.
+    if (old) s.save(table, { deleted_at: instant(deps) }, old);
+    s.save(table, {
+      key: option.key,
+      project_id: projectId,
+      contract_id: contractId,
+      value,
+      reason,
+      ...(follow && { deleted_at: instant(deps) }),
+    });
     return describe(
       option,
       savedValues(s).get(option.key) ?? [],
       settingsProjects(deps, actor, null),
     );
   });
+}
+// The last hundred changes that this person may see, the newest first.
+function changesOf(s, projects) {
+  return s
+    .all(
+      `SELECT o.id,o.key,o.project_id AS projectId,o.contract_id AS contractId,o.value,o.reason,o.created_at AS at,u.name AS person,
+        lag(o.value) OVER (PARTITION BY o.key,o.project_id,o.contract_id ORDER BY o.created_at,o.rowid) AS before
+       FROM bill_options o LEFT JOIN iam_users u ON u.company_id=o.company_id AND u.id=o.created_by
+       WHERE o.company_id=? AND (o.project_id IS NULL OR o.project_id IN (SELECT value FROM json_each(?)))
+       ORDER BY o.created_at DESC,o.rowid DESC LIMIT 100`,
+      s.c,
+      JSON.stringify(projects.map((p) => p.code)),
+    )
+    .map((r) => ({
+      ...r,
+      value: JSON.parse(r.value),
+      before: r.before ? JSON.parse(r.before) : null,
+    }));
 }
 export const routes = [
   ["get", "/bill/settings", settingsEdit, getSettings],

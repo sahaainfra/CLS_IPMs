@@ -62,9 +62,12 @@ function earlierOf(g, { boqLineId, code }, exceptId) {
     code ?? null,
   );
 }
+const twice = (list) => new Set(list).size !== list.length;
 // The approved entries of the book, one line for each item, rate and part.
 function measuredLines(g, ids, exceptId) {
-  const entries = listOf(ids, "Choose the measurements", 500).map((id) => {
+  const chosen = listOf(ids, "Choose the measurements", 500);
+  check(!twice(chosen), 409, "This measurement is in a bill already");
+  const entries = chosen.map((id) => {
     const e = own(g, "bill_mb_entries", id);
     check(!e.stage_id, 422, "A stage is claimed as a stage");
     check(e.state === "APPROVED", 422, "Only an approved measurement is billed");
@@ -130,7 +133,9 @@ function claimedOf(g, stageId, exceptId) {
 function stageLines(g, { opt }, claims, exceptId) {
   const parts = rows(g.s, "proj_payment_parts", g.projectId),
     stages = rows(g.s, "proj_payment_stages", g.projectId);
-  return listOf(claims, "Choose the stages", 200).map((c) => {
+  const chosen = listOf(claims, "Choose the stages", 200);
+  check(!twice(chosen.map((c) => c?.stageId)), 409, "This stage is in a bill already");
+  return chosen.map((c) => {
     const stage = own(g, "proj_payment_stages", c?.stageId);
     check(
       stage.amount_paise > 0 && !stages.some((x) => x.parent_code === stage.code),
@@ -250,6 +255,43 @@ function writeLines(g, rules, bill, b) {
         e,
       );
     if (hold) putHold(g, bill, g.s.find(items, id), hold);
+  }
+}
+// The client may have certified an earlier bill at less since the draft was
+// made: what was billed before is read again when the bill leaves.
+function refreshPrevious(g, billId) {
+  for (const i of itemsOf(g, billId)) {
+    if (i.stage_id) {
+      const before = i.held ? i.previous_bp : claimedOf(g, i.stage_id, billId);
+      if (before === i.previous_bp) continue;
+      const { amount_paise: whole } = g.s.find("proj_payment_stages", i.stage_id),
+        paid = shareOf(whole, before),
+        done = shareOf(whole, before + i.stage_pct_claimed_bp);
+      g.s.save(
+        items,
+        {
+          previous_bp: before,
+          previous_paise: paid,
+          amount_paise: done - paid,
+          cumulative_paise: done,
+        },
+        i,
+      );
+      continue;
+    }
+    const before = earlierOf(g, { boqLineId: i.boq_line_id, code: i.item_code }, billId);
+    if (before.milli === i.previous_milli && before.paise === i.previous_paise)
+      continue;
+    g.s.save(
+      items,
+      {
+        previous_milli: before.milli,
+        cumulative_milli: before.milli + i.this_milli,
+        previous_paise: before.paise,
+        cumulative_paise: before.paise + i.amount_paise,
+      },
+      i,
+    );
   }
 }
 // The totals of a draft, after its lines changed.
@@ -477,10 +519,15 @@ export function submitBill(deps, r, key) {
   const rules = contractRules(g);
   return atomic(deps.db, () => {
     // The figures of this moment: another bill may have been certified since.
+    refreshPrevious(g, bill.id);
     const fresh = settle(g, rules, bill.id),
       lines = checklist(g, rules, fresh),
       missing = lines.filter((l) => l.word === "MISSING");
-    check(!missing.length, 422, "Missing for this bill: " + missing.map((l) => l.label).join(", "));
+    if (missing.length)
+      throw Object.assign(Error("The bill checklist is not complete"), {
+        status: 422,
+        iamDetails: { missing },
+      });
     g.s.save(
       table,
       {
@@ -583,6 +630,25 @@ export function sendToClient(deps, r) {
   });
 }
 // ---------- the release of a held line ----------
+// A release is for the one gate that it names. When another gate holds the line
+// too, the line stays held and names that one next.
+function holdLeft(g, { opt }, item) {
+  const released = new Set(
+    g.s
+      .all(
+        "SELECT gate FROM bill_gate_log WHERE company_id=? AND item_id=? AND action='OVERRIDDEN' AND deleted_at IS NULL",
+        g.s.c,
+        item.id,
+      )
+      .map((r) => r.gate),
+  );
+  return eligibility(g, opt, {
+    code: item.item_code,
+    wbsCode: item.wbs_code,
+    stage: item.stage_id && g.s.find("proj_payment_stages", item.stage_id),
+    extra: item.extra_item_id && g.s.find("bill_extra_items", item.extra_item_id),
+  }).find((x) => x.word === "HELD" && !released.has(x.gate));
+}
 export function askOverride(deps, r, key) {
   online(r.body);
   const { row: item, ...g } = recordScope(
@@ -657,6 +723,7 @@ export const overrideResolver = (deps) =>
         409,
         "This stage is in another bill",
       );
+      const rules = contractRules(full);
       closeOne(g, item.id);
       g.s.save(items, { held: 0 }, item);
       g.s.save(
@@ -665,7 +732,9 @@ export const overrideResolver = (deps) =>
         row,
       );
       g.s.save(table, { override_id: row.id }, bill);
-      settle(full, contractRules(full), bill.id);
+      const next = holdLeft(full, rules, g.s.find(items, item.id));
+      if (next) putHold(full, bill, g.s.find(items, item.id), next);
+      settle(full, rules, bill.id);
       tell(g, "gate.released", {
         docId: bill.id,
         docNo: bill.reference,
