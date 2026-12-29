@@ -13,6 +13,7 @@ import { finScope } from "./access.js";
 import { journalLines, standing } from "./journals.js";
 import { awaitedEvents, moduleChecks, postingEvents } from "./posting/all.js";
 import { valuesOn } from "./revisions.js";
+import { partnerOf } from "./posting/parts.js";
 import { factsFor, salaryFree } from "./salary.js";
 // What the page Postings reads: the coverage of the events, the failed papers,
 // the match of each module with the books, and one journal.
@@ -136,7 +137,7 @@ export function coverage(deps, a, q = {}) {
     canPropose: can(a, "fin.change.create") && can(a, "fin.coa.edit"),
   };
 }
-const failedRow = (a, r) => ({
+const failedRow = (s, a, r) => ({
   id: r.id,
   event: r.event_name,
   label: postingEvents.get(r.event_name)?.label ?? r.event_name,
@@ -144,7 +145,7 @@ const failedRow = (a, r) => ({
   project: r.project_id,
   docType: r.doc_type,
   docNo: r.doc_no,
-  party: r.party,
+  party: partnerOf(s, r.party)?.name ?? null,
   day: r.posting_date,
   amountPaise: salaryFree(a, r.module, r.project_id) ? r.amount_paise : null,
   reason: r.reason,
@@ -172,7 +173,7 @@ export function failedPostings(deps, a, q = {}) {
   }
   return {
     projects,
-    rows: [...papers.values()].map((r) => failedRow(a, r)),
+    rows: [...papers.values()].map((r) => failedRow(s, a, r)),
     waiting: s.one(
       "SELECT count(*) n FROM core_posting_queue WHERE company_id=? AND state='WAITING' AND deleted_at IS NULL AND project_id IN (SELECT value FROM json_each(?))",
       s.c,

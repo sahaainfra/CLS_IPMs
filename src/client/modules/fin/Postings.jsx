@@ -28,7 +28,6 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
-import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { useSend } from "../proc/parts";
 import { ChangeApproval } from "./ChangeApproval";
 import { RuleLineList } from "./RuleLines";
@@ -122,6 +121,7 @@ export default function Postings({ actor, go, route, scope, hasPath }) {
   const lang = actor.language,
     t = finText(lang),
     phone = usePhone(699),
+    narrow = usePhone(),
     tab = tabOf(route),
     [version, refresh] = useState(0),
     [month, choose] = useState(() => todayIST().slice(0, 7)),
@@ -182,8 +182,7 @@ export default function Postings({ actor, go, route, scope, hasPath }) {
         back={() =>
           go(hasPath(settings) ? settings : "/home", "All", "", scope)
         }
-        primary={again}
-        phoneAction
+        primary={narrow ? null : again}
       />
       {!data ? (
         error ? (
@@ -241,6 +240,7 @@ export default function Postings({ actor, go, route, scope, hasPath }) {
                 ))}
               </select>
             )}
+            {narrow && ["", "failed"].includes(tab) && again}
           </div>
           {told && (
             <p role="status" className="accCard accNote postTold">
@@ -262,7 +262,6 @@ export default function Postings({ actor, go, route, scope, hasPath }) {
           )}
         </>
       )}
-      <PhoneActionBar t={t}>{again || null}</PhoneActionBar>
     </div>
   );
 }

@@ -40,9 +40,11 @@
   justify-content: space-between;
   gap: 8px;
 }
-.postBar > select {
+.frame.frame .content .postBar > select {
   flex: none;
+  width: auto;
   max-width: 100%;
+  margin: 0;
 }
 .frame .content .postTold {
   margin: 0;
@@ -81,6 +83,9 @@
   gap: 8px;
   padding: 3px 0;
 }
+.postLines > li:is(:lang(te), :lang(hi)) {
+  grid-template-columns: 4em minmax(0, 3fr) minmax(0, 2fr);
+}
 .postLines > li > :last-child {
   color: var(--muted);
 }
@@ -106,10 +111,9 @@
 }
 .postEdit > div {
   display: grid;
-  grid-template-columns: 90px minmax(0, 2fr) minmax(0, 2fr) minmax(
-      0,
-      2fr
-    ) auto auto;
+  grid-template-columns:
+    90px minmax(0, 2fr) minmax(0, 2fr) minmax(0, 2fr)
+    auto auto;
   align-items: end;
   gap: 8px;
   padding-bottom: 10px;
@@ -184,4 +188,9 @@
 /* Two across when the letters are large. */
 .comfortable .postFigures {
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+@media (min-width: 1200px) {
+  .accPage .accTable .status {
+    white-space: nowrap;
+  }
 }
