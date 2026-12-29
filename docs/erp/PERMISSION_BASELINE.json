@@ -407,5 +407,6 @@
   "bim.model.view": ["PLAN", "BIMCO", "DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "CM", "SE", "SUPERVISOR", "QCE", "QCMGR", "QS"],
   "bim.model.manage": ["PLAN", "BIMCO"],
   "bim.model.release": ["PM"],
-  "bim.settings": ["ITADM", "ITADMIN"]
+  "bim.settings": ["ITADM", "ITADMIN"],
+  "fin.settings.edit": ["ACCMGR", "ACC", "CFO"]
 }

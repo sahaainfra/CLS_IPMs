@@ -6,6 +6,8 @@ import { commonKinds, only, state, text } from "../mdm/common.js";
 import { ageingSetting } from "../inv/ageingSettings.js";
 import { ageingKind } from "../../../shared/stores.js";
 import { usageOf, usageText } from "./usage.js";
+import { accountsOption } from "./options.js";
+import { optionKind } from "../../../shared/finOptions.js";
 import {
   accountTypes,
   costClasses,
@@ -327,6 +329,7 @@ export const kinds = {
     },
   },
   [ageingKind]: ageingSetting,
+  [optionKind]: accountsOption,
   BANK_ACCOUNT: {
     flag: "ff.fin.p2304",
     right: "fin.bank.manage",

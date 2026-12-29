@@ -137,6 +137,50 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.bd.p0852 | Overheads and contractor's profit: profiles, versions and release | OFF | ON | ON | ON | OFF | OFF |
 | ff.bim.p3101 | BIM models: list, record, versions, model requirements, BIM settings | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2302 | Posting rules | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2316 | Accounts foundation: options and the health of the rules | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2317 | Accounts, the step of ERP-158 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2318 | Accounts, the step of ERP-159 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2319 | Links between entries and papers, the edit log | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2320 | Accounts, the step of ERP-161 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2321 | Party ledgers and balance confirmations | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2322 | Cost centres and head office costs | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2323 | Supplier bills and the three-way match | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2324 | Subcontractor bills in Accounts | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2325 | Payments and the limits on cash | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2326 | MSME payment tracking | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2327 | Accounts, the step of ERP-168 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2328 | Retention and security deposits | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2329 | Advances and their recovery | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2330 | Guarantees and earnest money | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2331 | Bank reconciliation and imprest | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2332 | GST of the month | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2333 | GST credit and the e-way bill check | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2334 | TDS and Form 26AS | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2335 | Statutory dues and labour cess | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2336 | Machines as profit centres | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2337 | Accounts, the step of ERP-178 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2338 | Fixed assets and depreciation | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2339 | Revenue over time | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2340 | Cost value reconciliation and cost to complete | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2341 | Accruals and budget alerts | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2342 | Cash flow and the cash curve of a project | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2343 | Loans, cash credit and drawing power | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2344 | Period close | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2345 | Year end, tax audit and the yearly GST return | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2346 | Accounts, the step of ERP-187 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2347 | Queries and papers of the auditor | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2348 | Accounts, the step of ERP-189 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2349 | Accounts, the step of ERP-190 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2350 | Unusual entries, morning summary and partner portal | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2351 | Site overheads and mess | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2352 | Escalation, money held back, insurance and advance tax | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2353 | E-invoice | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2354 | Our own e-way bills | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2355 | Connection to the government portals | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2356 | Labour licences and registers | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2357 | Alerts when a paper is approved | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2358 | Page of an approved paper | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2359 | Check of the whole Accounts step | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0606 | Schedule editions, analysis list and record, rate impact | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0603 | Item Master home, requests, catalogues, migration, rates, partners and approvals | OFF | ON | ON | ON | OFF | OFF |
 | ff.plant.p1702 | Machine Master, equipment classes and papers, requisitions, allocations and availability | OFF | ON | ON | ON | OFF | OFF |

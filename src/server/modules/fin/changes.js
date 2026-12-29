@@ -58,6 +58,7 @@ function prepare(deps, s, a, items, held = []) {
         "Page unavailable",
       );
       check(can(a, spec.right), 403, "You cannot propose this change");
+      spec.allowed?.(s, a, i.key);
       const before = spec.read(s, i.key) || null,
         given = spec.prepare ? spec.prepare(i.values, deps) : i.values;
       const item = { kind: i.kind, key: i.key, before };
@@ -68,6 +69,15 @@ function prepare(deps, s, a, items, held = []) {
       return item;
     }),
   );
+}
+// A record without revisions changes on the approval, never on a later day.
+function startOf(deps, s, day, items) {
+  check(
+    !day || !items.some((i) => kinds[i.kind].undated),
+    422,
+    "This change counts from its approval",
+  );
+  return checkStart(deps, s, day, items);
 }
 const itemRows = (s, id) =>
   s.all(
@@ -133,7 +143,7 @@ export function createChange(deps, a, b, key) {
       reference,
       title: valid(b.title) ? b.title.trim().slice(0, 200) : titleOf(items),
       reason: b.reason.trim(),
-      effective_from: checkStart(deps, s, b.effectiveFrom, items),
+      effective_from: startOf(deps, s, b.effectiveFrom, items),
       filed_under: filed.code,
       state: "SUBMITTED",
     });
@@ -178,7 +188,7 @@ export function resubmitChange(deps, a, id, b, key) {
       edited.reason = b.reason.trim();
     }
     if (b?.effectiveFrom !== undefined)
-      edited.effective_from = checkStart(
+      edited.effective_from = startOf(
         deps,
         s,
         b.effectiveFrom,

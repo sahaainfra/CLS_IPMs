@@ -30,25 +30,33 @@ export const sitePeople = [
 ];
 // The Billing and Commercial Manager joins with the Client billing step.
 export const billingPeople = [["Harish N", "BILLMGR", "AB"]];
-export function seedUsers(db, config) {
+// The Site Accountant of Lakeview joins with the Accounts step, after the papers
+// of the earlier steps were made and approved without one, so the demo adds her
+// last (scripts/seed-demo.mjs). From then on she checks counts, reconciliations
+// and subcontractor bills at Lakeview. NH-44 has none: Naveen K covers its cash.
+export const accountsPeople = [["Ramya K", "SACC", "A"]];
+const earlierPeople = [
+  ...assignments,
+  ...procurementPeople,
+  ...storesPeople,
+  ...subcontractPeople,
+  ...safetyPeople,
+  ...drawingPeople,
+  ...sitePeople,
+  ...billingPeople,
+];
+const add = (db, config, people, from = 0) => {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
-  [
-    ...assignments,
-    ...procurementPeople,
-    ...storesPeople,
-    ...subcontractPeople,
-    ...safetyPeople,
-    ...drawingPeople,
-    ...sitePeople,
-    ...billingPeople,
-  ].forEach(([name, role, scope], i) =>
+  const count = () => db.prepare("SELECT total_changes() AS n").get().n,
+    before = count();
+  people.forEach(([name, role, scope], i) =>
     provision(db, {
       company: "CLS",
       name,
       role,
       login: name.toLowerCase().replace(" ", "."),
-      mobile: String(i + 1).padStart(10, "0"),
+      mobile: String(from + i + 1).padStart(10, "0"),
       projects: [...scope].map(
         (x) => ({ A: "LVR-A", B: "NH44-B", C: null })[x],
       ),
@@ -57,4 +65,8 @@ export function seedUsers(db, config) {
       password: config.password,
     }),
   );
-}
+  return count() - before;
+};
+export const seedUsers = (db, config) => add(db, config, earlierPeople);
+export const seedAccountsPeople = (db, config) =>
+  add(db, config, accountsPeople, earlierPeople.length);

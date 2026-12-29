@@ -2,6 +2,7 @@ import { can } from "../../platform/authz/index.js";
 import { contractsOn } from "../mdm/common.js";
 import { itemCategories } from "./itemCategories.js";
 import { usageOf } from "./usage.js";
+import { readRecordKey } from "../../../shared/finOptionFields.js";
 // What the records of a change request touch today, for the Finance check.
 const list = (label, rows, name = (r) => r.name, count = rows.length) => ({
   label,
@@ -127,6 +128,20 @@ const touches = {
     list("Projects paid from it", projects(s, i.after.projects)),
   ],
   GST_SETTING: (s, a, i) => [list("Projects", projects(s, i.after.projects))],
+  // The company value reaches every project without a value of its own.
+  ACCOUNTS_OPTION: (s, a, i) => [
+    list(
+      "Projects",
+      rowsOf(
+        s,
+        `SELECT p.code,p.name FROM proj_projects p WHERE p.company_id=?1 AND p.deleted_at IS NULL AND CASE ?2 WHEN '' THEN NOT EXISTS(
+   SELECT 1 FROM fin_options o WHERE o.company_id=p.company_id AND o.key=?3 AND o.project_id=p.code AND o.deleted_at IS NULL)
+ ELSE p.code=?2 OR EXISTS(SELECT 1 FROM fin_gst_settings g, json_each(g.projects) j WHERE g.company_id=p.company_id AND g.gstin=?2 AND g.deleted_at IS NULL AND j.value=p.code) END ORDER BY p.code`,
+        readRecordKey(i.key).place ?? "",
+        readRecordKey(i.key).key,
+      ),
+    ),
+  ],
 };
 export function effectOf(s, a, items) {
   const seen = new Set();

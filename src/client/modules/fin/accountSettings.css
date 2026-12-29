@@ -1,0 +1,310 @@
+/* Accounts settings: the options, the health of the rules, the changes and the
+   words. Sizes come from src/client/platform/layout.css. */
+.accPage,
+.accForm,
+.accAbout {
+  color: var(--ink);
+  font-size: var(--body-size);
+  font-variant-numeric: tabular-nums;
+}
+.accPage,
+.accPage *,
+.accForm,
+.accForm *,
+.accAbout,
+.accAbout * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.accPage {
+  display: grid;
+  align-content: start;
+  gap: var(--section-gap);
+}
+.accSplit,
+.accList {
+  display: grid;
+  align-content: start;
+  align-items: start;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.accCard {
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--surface);
+  padding: 7px;
+}
+.accPage small,
+.accAbout small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .content .accNote,
+.frame .accAbout > p {
+  margin: 8px 6px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+/* ---------- rows ---------- */
+.accRows,
+.accLevels,
+.accRules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Space for the finger between the section bar and the first row. */
+.accRows {
+  padding-top: 4px;
+}
+.accRows > li + li,
+.accLevels > li,
+.accRules > li + li {
+  border-top: 1px solid var(--edge);
+}
+.frame.frame .content .accPick {
+  --target-margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  font-size: var(--body-size);
+  text-align: start;
+}
+.frame.frame .content .accPick:hover,
+.frame.frame .content .accPick[aria-current] {
+  background: var(--brand-desk-record);
+}
+.accPick > span:not(.accState) {
+  flex: 1;
+}
+.accPick b {
+  font-weight: 650;
+}
+.accPick > svg {
+  flex: none;
+  color: var(--brand-desk-action);
+}
+.accTile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-record);
+}
+.accPick:is(:hover, [aria-current]) .accTile {
+  background: var(--surface);
+}
+/* A state is a word with a colour, never a colour alone. */
+.accState {
+  flex: none;
+  max-width: 55%;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: var(--detail-size);
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+}
+.accState::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+  vertical-align: 1px;
+}
+.accState[data-tone="good"] {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+.accState[data-tone="bad"] {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+}
+.accLevels > li,
+.accRules > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 7px 6px;
+}
+.accLevels > li > :first-child,
+.accRules > li > :first-child {
+  flex: 1;
+}
+.frame.frame .accLevels button,
+.frame.frame .accLink {
+  --target-margin: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding-inline: 12px;
+  border-radius: 9px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+.frame.frame .accLink {
+  margin-top: 5px;
+}
+/* ---------- one option ---------- */
+.accWaits {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.accWaits svg {
+  flex: none;
+}
+/* ---------- the values in force ---------- */
+.accTable table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+}
+.accTable :is(th, td) {
+  height: 34px;
+  padding: 4px 8px;
+  border-top: 1px solid var(--edge);
+  text-align: start;
+  vertical-align: middle;
+}
+.accTable thead th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.accTable tbody th {
+  font-weight: 650;
+}
+@media (max-width: 899px) {
+  .accTable :is(table, tbody, tr, td, th) {
+    display: block;
+  }
+  .accTable thead,
+  .accTable td[data-none] {
+    display: none;
+  }
+  .accTable tr {
+    padding: 7px 6px;
+  }
+  .accTable tr + tr {
+    border-top: 1px solid var(--edge);
+  }
+  .accTable tbody :is(th, td) {
+    height: auto;
+    padding: 2px 0;
+    border: 0;
+  }
+  .accTable td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .accTable td::before {
+    content: attr(data-name);
+    color: var(--muted);
+    font-size: var(--detail-size);
+  }
+}
+/* ---------- the words ---------- */
+.accWords {
+  display: grid;
+  gap: 0 24px;
+  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+.accWords > div {
+  padding: 7px 6px;
+  border-top: 1px solid var(--edge);
+}
+.accWords dt {
+  font-weight: 650;
+}
+.accWords dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+/* ---------- a form in a pop-up ---------- */
+.accForm {
+  display: grid;
+  gap: 12px;
+}
+.accForm label {
+  display: grid;
+  gap: 5px;
+}
+.accForm :is(input, select, textarea) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.accForm textarea {
+  resize: vertical;
+  min-height: 72px;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: var(--input-size);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.frame .accForm p {
+  margin: 0;
+}
+.accActs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.frame.frame .accActs > button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  font-weight: 650;
+  border-radius: 9px;
+}
+.frame.frame .accActs > button:not(.primary) {
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+/* ---------- the list beside the option ---------- */
+@media (min-width: 700px) {
+  .accSplit {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+  .accSplit > .accList:last-child {
+    position: sticky;
+    top: 60px;
+  }
+}
