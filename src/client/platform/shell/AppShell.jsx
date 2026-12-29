@@ -10,6 +10,7 @@ import {procPages} from "../../modules/proc";
 import {invPages} from "../../modules/inv";
 import {ctrPages} from "../../modules/ctr";
 import {enggPages} from "../../modules/engg";
+import {bimPages} from "../../modules/bim";
 import {pageBuilt} from "../../../shared/enggPages";
 import {bdPages} from "../../modules/bd";
 import {plantPages} from "../../modules/plant";
@@ -141,6 +142,8 @@ function current() {
   if (dashboard) { route.path = "/ctr/sub-dashboard"; route.id = dashboard[1]; }
   const registration = route.path.match(/^\/ctr\/subcontractors\/([\w-]+)(\/edit)?$/);
   if(registration && registration[1]!=="new"){ route.path="/ctr/subcontractors"; route.id=registration[1]; }
+  const bimModel = route.path.match(/^\/bim\/models\/([\w-]+)$/);
+  if(bimModel){route.path="/bim/models";route.id=bimModel[1];}
   const params = new URLSearchParams(location.hash.split("?")[1]);
   return {
     ...route,
@@ -216,6 +219,7 @@ const modulePages=[
   ...invPages,
   ...ctrPages,
   ...enggPages,
+  ...bimPages,
   ...bdPages,
 ];
 function Workspace({ context, actor, accountAction, role, setRole, signOut }) {

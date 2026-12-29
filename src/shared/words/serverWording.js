@@ -10,17 +10,27 @@ import enggRegister from "./text/enggRegister.json" with { type: "json" };
 import enggMovement from "./text/enggMovement.json" with { type: "json" };
 import enggDesign from "./text/enggDesign.json" with { type: "json" };
 
-const match = templates([
-  ...Object.keys(server),
-  ...Object.keys(stores),
-  ...Object.keys(purchase),
-  ...Object.keys(orderTerms),
-  ...Object.keys(budget),
-  ...Object.keys(engg),
-  ...Object.keys(enggRegister),
-  ...Object.keys(enggMovement),
-  ...Object.keys(enggDesign),
-]);
+const matches = [
+  templates([
+    ...Object.keys(server),
+    ...Object.keys(stores),
+    ...Object.keys(purchase),
+    ...Object.keys(orderTerms),
+    ...Object.keys(budget),
+    ...Object.keys(engg),
+    ...Object.keys(enggRegister),
+    ...Object.keys(enggMovement),
+    ...Object.keys(enggDesign),
+  ]),
+];
+// The words of a module that come later than the first load.
+export const addMessages = (keys) => matches.push(templates(keys));
+function match(message) {
+  for (const find of matches) {
+    const found = find(message);
+    if (found) return found;
+  }
+}
 
 // Preserve the API's English message for clients that act on it. Only split
 // known patterns, never expose an exception, stack or the request body.
