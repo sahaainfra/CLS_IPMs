@@ -51,6 +51,11 @@ export function castCubes(deps, { actor, body: b }, key) {
     "Cubes are cast while the pour goes on",
   );
   check(!card || cast >= card.poured_from, 422, "Check when the cubes were cast");
+  check(
+    !card || !ticket || ticket.pour_id === card.rmc_requisition_id,
+    422,
+    "Choose a delivery ticket of this pour",
+  );
   return atomic(deps.db, () => {
     const day = indiaDay(cast),
       rule = cubeRule(g),

@@ -92,12 +92,19 @@ test("Control plan links Machinery, warning, locked approval, release, stale ver
     equipmentIds,
   );
   await get(path + "/schedule", "POST", body, 409);
-  await get(path + "/schedule", "POST", {
+  // Nothing is released to batching without a pour card (ERP-105).
+  const release = {
     ...body,
     version: r.version + 1,
     plantId: r.plantId,
     slot: "10:30",
-  });
+  };
+  await get(path + "/schedule", "POST", release, 409);
+  db.prepare(
+    `INSERT INTO qa_pour_cards(id,company_id,project_id,created_at,created_by,updated_at,updated_by,reference,title,grade,volume_milli,wbs_code,location,planned_at,rmc_requisition_id,state)
+     VALUES('test-card','CLS',?,'2026-12-18','test','2026-12-18','test','PC-TEST','Ramp','M30',36000,'LVR-A.03','Podium','2026-12-30T02:30:00.000Z',?,'RELEASED')`,
+  ).run(p, r.id);
+  await get(path + "/schedule", "POST", release);
   assert.equal((await get(path + q)).state, "Planned");
   await get(path + "/close", "POST", { projectId: p, version: r.version + 2 });
   assert.equal((await get(path + q)).state, "Closed");

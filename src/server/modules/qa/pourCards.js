@@ -5,9 +5,9 @@ import {
   cardCheck,
   cardCreate,
   cardRelease,
-  cardStates,
   cardType,
   cardView,
+  cardWords,
   cubeSets,
   pointKinds,
   pourChecks,
@@ -17,7 +17,6 @@ import {
 import { check } from "../eng/validators.js";
 import { attachDrawingRefs, shownRefs } from "../engg/drawingRefs.js";
 import { listOf, textOf } from "../engg/service.js";
-import { pageOf } from "../inv/requisitions.js";
 import {
   activityOf,
   nameOf,
@@ -31,6 +30,7 @@ import { atomic, instant } from "../updates/store.js";
 import { randomUUID } from "node:crypto";
 import { tell } from "./events.js";
 import { pointsAt } from "./itps.js";
+import { loadsOf } from "./pourLoads.js";
 import { pourLines, standardChecks } from "./lineSettings.js";
 import { optionOf } from "./options.js";
 import { notCast } from "./notCast.js";
@@ -84,6 +84,32 @@ export const holdWords = (holds, word = (x) => x) =>
         .join(", "),
     )
     .join("; ");
+// "Shuttering RFI-0144 waiting with Sunitha K": the same for the plant, in one sentence.
+export const plantWords = (holds) =>
+  holds
+    .map((h) =>
+      h.request
+        ? `${h.what} ${h.request}` +
+          (h.state === "REJECTED"
+            ? " rejected"
+            : h.waitingWith.length
+              ? " waiting with " + h.waitingWith.join(", ")
+              : "")
+        : `${h.what} not inspected yet`,
+    )
+    .join("; ");
+// Where the card stands. An open hold point comes before everything else until the pour
+// is over.
+export const cardWord = (row, holds) =>
+  row.state === "POURED"
+    ? "POURED"
+    : holds.length && row.state !== "POURING"
+      ? "HELD"
+      : ["RELEASED", "POURING"].includes(row.state)
+        ? row.state
+        : row.state === "SUBMITTED" && row.checked_by
+          ? "TO_RELEASE"
+          : "TO_CHECK";
 function clear(g, card) {
   const holds = holdsOf(g, card);
   check(!holds.length, 409, `Pour card ${card.reference} is held: ${holdWords(holds)}`);
@@ -92,7 +118,7 @@ export const isExempt = (g, grade) =>
   optionOf(g.s, g.projectId, "qa.opt.pour_card_exempt").some(
     (x) => x.replace(/\s/g, "").toLowerCase() === String(grade).replace(/\s/g, "").toLowerCase(),
   );
-function requisitionOf(g, id) {
+function requisitionOf(g, id, grade) {
   if (!id) return null;
   const row = g.s.find("rmc_pours", String(id));
   check(row?.project_id === g.projectId, 422, "Choose a concrete request of this project");
@@ -104,6 +130,11 @@ function requisitionOf(g, id) {
     ),
     409,
     "This concrete request has a pour card already",
+  );
+  check(
+    row.grade.replace(/\s/g, "") === grade.replace(/\s/g, ""),
+    422,
+    "The concrete request is for another grade",
   );
   return row;
 }
@@ -118,7 +149,7 @@ export function raiseCard(deps, { actor, body: b }, key) {
   check(volume > 0, 422, "Check the volume");
   check(!isExempt(g, grade), 422, grade + " needs no pour card");
   return atomic(deps.db, () => {
-    const requisition = requisitionOf(g, b.requisitionId),
+    const requisition = requisitionOf(g, b.requisitionId, grade),
       waits = pointsAt(g, { location, activityId: activity?.id }).filter(
         (p) => p.clears_pour,
       );
@@ -298,49 +329,75 @@ export function startPour(deps, r) {
     return page(g, row.id);
   });
 }
+// The volume of a pour with a concrete request is what its tickets brought: nobody
+// types it a second time.
 export function finishPour(deps, r) {
   const { row, ...g } = mine(deps, r, cardCreate),
     b = r.body;
+  sameVersion(row, { version: b?.version ?? row.version }, () => page(g, row.id));
   check(row.state === "POURING", 409, "This pour is not going on");
   const at = momentOf(b?.at, "Check the time of the pour"),
-    volume = wholeOf(b.volumeMilli, "Check the volume", { needed: true });
-  check(volume > 0, 422, "Check the volume");
+    loads = loadsOf(g, row),
+    volume = loads
+      ? loads.acceptedMilli
+      : wholeOf(b.volumeMilli, "Check the volume", { needed: true });
+  check(!loads?.open, 409, "Receive the open tickets first");
+  check(volume > 0, 422, loads ? "No load was received for this pour" : "Check the volume");
   check(at >= row.poured_from && at <= instant(deps), 422, "Check the time of the pour");
   return atomic(deps.db, () => {
-    g.s.save(cards, { state: "POURED", poured_to: at, actual_milli: volume }, row);
+    g.s.save(
+      cards,
+      { state: "POURED", poured_to: at, actual_milli: volume, curing_from: curingAt(g, b.curingAt, row) },
+      row,
+    );
     settle(g, row, "POUR");
     const now = g.s.find(cards, row.id);
     notCast(g, now, setsTaken(g, row.id));
-    tell(g, "pourcard.poured", now, { volumeMilli: volume, cubeSets: setsTaken(g, row.id) });
+    tell(g, "pourcard.poured", now, {
+      volumeMilli: volume,
+      ticketsReceived: loads?.received ?? 0,
+      ticketsRejected: loads?.rejected ?? 0,
+      cubeSets: setsTaken(g, row.id),
+    });
     return page(g, row.id);
   });
 }
-const setsTaken = (g, id) =>
+function curingAt(g, value, row) {
+  if (!value) return null;
+  const at = momentOf(value, "Check when the curing began");
+  check(at >= row.poured_from && at <= instant(g.deps), 422, "Check when the curing began");
+  return at;
+}
+export function startCuring(deps, r) {
+  const { row, ...g } = mine(deps, r, cardCreate);
+  check(["POURING", "POURED"].includes(row.state), 409, "The pour did not begin yet");
+  check(!row.curing_from, 409, "The curing is entered already");
+  check(r.body?.at, 422, "Check when the curing began");
+  g.s.save(cards, { curing_from: curingAt(g, r.body.at, row) }, row);
+  return page(g, row.id);
+}
+// A request that was made before or after the card is put on it.
+export function putRequest(deps, r) {
+  const { row, ...g } = mine(deps, r, cardCreate);
+  sameVersion(row, r.body, () => page(g, row.id));
+  check(!row.rmc_requisition_id, 409, "This pour card has a concrete request already");
+  check(row.state !== "POURED", 409, "This pour is over");
+  check(r.body?.requisitionId, 422, "Choose a concrete request of this project");
+  return atomic(deps.db, () => {
+    const request = requisitionOf(g, r.body.requisitionId, row.grade);
+    g.s.save(cards, { rmc_requisition_id: request.id }, row);
+    return page(g, row.id);
+  });
+}
+export const setsTaken = (g, id) =>
   g.s.one(
     "SELECT count(*) n FROM qa_cube_samples WHERE company_id=? AND pour_card_id=? AND deleted_at IS NULL",
     g.s.c,
     id,
   ).n;
-// What the plant asks before it releases concrete to batching: null when it may,
-// or the words that stop it. ERP-105 calls it from the production schedule.
-export function pourStop(g, requisition) {
-  if (isExempt(g, requisition.grade)) return null;
-  const card = g.s.one(
-    "SELECT * FROM qa_pour_cards WHERE company_id=? AND rmc_requisition_id=? AND deleted_at IS NULL",
-    g.s.c,
-    requisition.id,
-  );
-  if (!card) return "Make the pour card first";
-  const holds = holdsOf(g, card);
-  // A request that was opened again after the permission locks the pour again.
-  if (holds.length) return `Pour card ${card.reference} is held: ${holdWords(holds)}`;
-  return ["RELEASED", "POURING", "POURED"].includes(card.state)
-    ? null
-    : `Pour card ${card.reference} has no pouring permission yet`;
-}
 export function cardPage(g, row) {
   const holds = holdsOf(g, row),
-    before = ["DRAFT", "SUBMITTED"].includes(row.state);
+    place = cardWord(row, holds);
   return {
     id: row.id,
     version: row.version,
@@ -356,7 +413,8 @@ export function cardPage(g, row) {
     requisitionId: row.rmc_requisition_id,
     plannedAt: row.planned_at,
     state: row.state,
-    stateWord: before && holds.length ? "Held" : cardStates[row.state],
+    place,
+    stateWord: cardWords[place],
     holds,
     holdWords: holdWords(holds),
     points: pointsOf(g, row.id).map((p) => ({
@@ -381,6 +439,7 @@ export function cardPage(g, row) {
     releasedAt: row.released_at,
     pouredFrom: row.poured_from,
     pouredTo: row.poured_to,
+    curingFrom: row.curing_from,
     drawings: shownRefs({
       deps: g.deps,
       actor: g.actor,
@@ -388,22 +447,6 @@ export function cardPage(g, row) {
       refs: JSON.parse(row.drawing_refs_json),
     }),
   };
-}
-export function getCard(deps, r) {
-  const { row, ...g } = mine(deps, r, cardView);
-  return cardPage(g, row);
-}
-export function listCards(deps, { actor, query: q }) {
-  const g = qaScope(deps, actor, q?.projectId, cardView, pourFlag),
-    { size, skip } = pageOf(q),
-    rows = g.s.all(
-      "SELECT *,count(*) OVER() total FROM qa_pour_cards WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY planned_at DESC,id LIMIT ? OFFSET ?",
-      g.s.c,
-      g.projectId,
-      size,
-      skip,
-    );
-  return { rows: rows.map((r) => cardPage(g, r)), total: rows[0]?.total ?? 0, size };
 }
 export const cardResolver = (deps) =>
   qaPaper(deps, {
@@ -444,13 +487,13 @@ export const cardResolver = (deps) =>
     send: sendCard,
   });
 export const routes = [
-  ["get", "/qa/pour-cards", cardView, listCards],
   ["post", "/qa/pour-cards", cardCreate, raiseCard, 201],
-  ["get", "/qa/pour-cards/:id", cardView, getCard],
   ["post", "/qa/pour-cards/:id/submit", cardCreate, sendCard],
   ["post", "/qa/pour-cards/:id/check", cardCheck, checkCard],
   ["post", "/qa/pour-cards/:id/release", cardRelease, releaseCard],
   ["post", "/qa/pour-cards/:id/return", cardView, returnCard],
   ["post", "/qa/pour-cards/:id/start", cardCreate, startPour],
   ["post", "/qa/pour-cards/:id/finish", cardCreate, finishPour],
+  ["post", "/qa/pour-cards/:id/curing", cardCreate, startCuring],
+  ["post", "/qa/pour-cards/:id/request", cardCreate, putRequest],
 ];

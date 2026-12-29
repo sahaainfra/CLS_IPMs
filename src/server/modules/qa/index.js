@@ -27,6 +27,7 @@ import { kinds, testResolvers } from "./testSteps.js";
 import { samples } from "./tests.js";
 import "./clearance.js";
 import "./events.js";
+import "./pourPlant.js";
 import "./today.js";
 // The papers of Quality in the approval engine, and the photos of its records.
 export function withQa(deps) {

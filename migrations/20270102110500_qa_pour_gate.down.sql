@@ -1,0 +1,10 @@
+DELETE FROM ui_navigation_entries WHERE id='/qa/hold-points';
+DROP TABLE IF EXISTS rmc_request_elements;
+DROP INDEX IF EXISTS rmc_pours_source_work_item_id_idx;
+ALTER TABLE rmc_pours DROP COLUMN source_work_item_id;
+ALTER TABLE qa_pour_cards DROP COLUMN curing_from;
+DROP INDEX IF EXISTS qa_planned_points_reopened_by_idx;
+ALTER TABLE qa_planned_points DROP COLUMN reopened_reason;
+ALTER TABLE qa_planned_points DROP COLUMN reopened_at;
+ALTER TABLE qa_planned_points DROP COLUMN reopened_by;
+ALTER TABLE qa_planned_points DROP COLUMN waived_at;

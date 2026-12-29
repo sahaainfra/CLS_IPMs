@@ -31,6 +31,8 @@ export const homeView = "qa.home.view",
   cardCheck = "qa.pour_card.check",
   // Only the Project Manager: the pouring permission.
   cardRelease = "qa.pour_card.release",
+  // Only the Quality Manager: a hold point is waived or opened again, with the reason.
+  holdDecide = "qa.hold_point.decide",
   testView = "qa.test.view",
   // The cubes are cast at the site, the results are entered at the laboratory.
   sampleCreate = "qa.cube.create",
@@ -51,7 +53,9 @@ export const itpType = "QA_ITP",
   requestType = "QA_INSPECTION_REQUEST",
   cardType = "QA_POUR_CARD",
   closureType = "QA_NCR_CLOSURE";
-export const settingsPath = "/qa/settings";
+export const settingsPath = "/qa/settings",
+  cardsPath = "/qa/pour-cards",
+  holdsPath = "/qa/hold-points";
 export const reportChain = "quality";
 
 export const pointTypes = {
@@ -142,6 +146,23 @@ export const cardStates = {
   RELEASED: "Pouring permitted",
   POURING: "Pouring",
   POURED: "Poured",
+};
+// What a pour card says of itself in the lists. Held comes before the others: a card
+// with an open hold point is never ready, also after its permission.
+export const cardWords = {
+  HELD: "Held",
+  TO_CHECK: "Ready for check",
+  TO_RELEASE: "Ready to release",
+  RELEASED: "Released",
+  POURING: "Pouring",
+  POURED: "Poured",
+};
+// A hold point at the page Hold points.
+export const holdStates = {
+  PLANNED: "Planned",
+  REQUESTED: "Requested",
+  DONE: "Done",
+  WAIVED: "Waived",
 };
 // What the Quality Engineer ticks at the element before the pour.
 export const pourChecks = {
@@ -338,6 +359,18 @@ export const qaOptions = [
       over: 50,
       spare: 0,
     },
+    page: pours,
+  },
+  {
+    key: "qa.opt.load_check",
+    group: "POUR",
+    label: "A load at the site",
+    help: "A load outside the slump that was asked for, or later than the time from the plant, goes back to the plant.",
+    parts: [
+      { key: "slump", label: "Slump, more or less, in mm", unit: "COUNT", most: 100 },
+      { key: "minutes", label: "Longest time from the plant", unit: "MINUTES", least: 0, most: 600, zero: "No limit" },
+    ],
+    standard: { slump: 25, minutes: 0 },
     page: pours,
   },
   {

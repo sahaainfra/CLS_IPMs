@@ -6,7 +6,9 @@ import { routes as inspections } from "./inspections.js";
 import { routes as itps } from "./itps.js";
 import { routes as ncrs } from "./ncrWork.js";
 import { routes as settings } from "./options.js";
+import { routes as holdPoints } from "./holdPoints.js";
 import { routes as cards } from "./pourCards.js";
+import { routes as cardPages } from "./pourPages.js";
 import { routes as requestForm } from "./requestForm.js";
 import { routes as requestList } from "./requestList.js";
 import { routes as requestPage } from "./requestPage.js";
@@ -26,6 +28,8 @@ export const qaRoutes = [
   ...requests,
   ...inspections,
   ...inspect,
+  ...holdPoints,
+  ...cardPages,
   ...cards,
   ...ncrs,
   ...tests,

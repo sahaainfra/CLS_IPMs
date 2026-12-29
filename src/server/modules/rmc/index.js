@@ -1,4 +1,5 @@
 import "./close.js";
+import "./siteRequests.js";
 import { mount } from "./routes.js";
 export { withRmc } from "./service.js";
 export const rmc = {
@@ -16,6 +17,7 @@ export const rmc = {
     "rmc_pours",
     "rmc_batches",
     "rmc_tickets",
+    "rmc_request_elements",
   ],
   mount,
 };

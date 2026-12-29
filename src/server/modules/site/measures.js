@@ -626,6 +626,7 @@ export const rowHolds = (g, rows) =>
       wbsCode: r.wbs_code,
       activityId: r.activity_id,
       location: r.location,
+      unit: r.unit,
     })),
   );
 export function countedRows(g, rows) {

@@ -33,7 +33,7 @@ export function mount(api, deps) {
 }
 
 import { pages } from "../../../shared/rmcPages.js";
-import { access, documents, save, submit } from "./operations.js";
+import { access, discard, documents, save, submit } from "./operations.js";
 import { checkMix, readPage } from "./reads.js";
 import { plan, production } from "./plan.js";
 import { event, makeTicket } from "./delivery.js";
@@ -59,6 +59,8 @@ export const rmcRoutes = [
       action,
     ]),
   ]),
+  // A draft that nobody sent is given up by its maker.
+  ["post", "/rmc/requisitions/:id/discard", "requisitions", "discard"],
   ...["schedule", "close", "machines"].map((action) => [
     action === "machines" ? "put" : "post",
     "/rmc/requisitions/:id/" + action,
@@ -132,6 +134,7 @@ function mountPages(api, deps) {
         if (key === "receipt") return event(g, id, b, kind);
         if (key === "delivery-tickets") return makeTicket(g, b);
         if (action === "submit") return submit(g, id);
+        if (action === "discard") return discard(g, id);
         return save(g, b, id, action === "edit");
       };
       const result = replay(deps, req, () => ({

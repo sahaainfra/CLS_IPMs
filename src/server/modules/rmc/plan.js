@@ -1,6 +1,7 @@
 import { projectRegister, plantEnabled } from "../plant/service.js";
 import { plansFor } from "../plant/maintenance.js";
 import { instant } from "../updates/store.js";
+import { pourGate } from "../core/pourGate.js";
 import { check, valid } from "../eng/validators.js";
 import { approved, needs, recordFor, validTime } from "./operations.js";
 
@@ -133,6 +134,9 @@ export function production(g, id, b, action) {
         422,
         "Check plant and time slot",
       );
+      // No concrete before the OK: the pour card is read again at this moment.
+      const { stop } = pourGate.gate(g, r);
+      check(!stop, 409, stop);
       approved(g, "plants", b.plantId);
       approved(g, "mix-designs", r.mix_id);
       Object.assign(fields, { production_state: "SCHEDULED", slot: b.slot });
