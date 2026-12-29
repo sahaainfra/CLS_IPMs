@@ -92,7 +92,7 @@ const short = {
       r.kind === "BILL"
         ? [
             "RA " + r.running,
-            t("Credit") + " " + cash(r.credit),
+            t("Credit|account") + " " + cash(r.credit),
             t("Debit") + " " + cash(r.debit),
           ].join(" · ")
         : told(r, t),
@@ -264,7 +264,7 @@ export function StatementTable({ d, t, phone }) {
                 scope="col"
                 className={numbers.includes(c.type) ? "num" : undefined}
               >
-                {t(c.label)}
+                {t(c.label === "Credit" ? "Credit|account" : c.label)}
               </th>
             ))}
           </tr>
