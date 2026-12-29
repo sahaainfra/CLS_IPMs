@@ -72,6 +72,8 @@ test("the demo work desk and hindrances on 18 Dec 2026", () => {
       ["WI-0204", "ASSIGNED", "CLS:gopal.k", "CLS:gopal.k", null, null, null, null],
       ["WI-0205", "ASSIGNED", "CLS:gopal.k", "CLS:gopal.k", null, null, null, null],
       ["WI-0206", "BLOCKED", "CLS:gopal.k", "CLS:gopal.k", null, null, null, null],
+      // The welding of a pile cage: Safety holds it until its permit is active (ERP-115).
+      ["WI-0207", "ASSIGNED", "CLS:gopal.k", "CLS:gopal.k", null, null, null, null],
     ],
   );
   // The figures of the step: open, overdue and blocked by project.
@@ -80,7 +82,7 @@ test("the demo work desk and hindrances on 18 Dec 2026", () => {
       .map(([id]) => itemView(scope(project, project === "LVR-A" ? "ramesh.p" : "venkat.s"), item1(id)));
   const [lake, bridge] = ["LVR-A", "NH44-B"].map(open);
   assert.deepEqual([lake.length, lake.filter((x) => x.overdue).map((x) => x.reference)], [5, ["WI-0099"]]);
-  assert.deepEqual([bridge.length, bridge.filter((x) => x.state === "BLOCKED").map((x) => x.blockedBy.number)], [6, ["TQ-0015"]]);
+  assert.deepEqual([bridge.length, bridge.filter((x) => x.state === "BLOCKED").map((x) => x.blockedBy.number)], [7, ["TQ-0015"]]);
   const history = historyOf(scope("LVR-A"), item("WI-0101").id);
   assert.deepEqual(history.map((e) => [e.action, e.to_state, e.actor_name, e.holder_name, e.photoIds.length]), [
     ["assign", "ASSIGNED", "Ramya D", "Raju B", 0],
@@ -112,8 +114,8 @@ test("the number series have four digits, and a repeated request keeps its numbe
   const g = siteScope(deps, actor("kiran.j"), "LVR-A", "site.desk.create", "ff.site.p1903");
   transaction(db, () => {
     const k = key();
-    assert.equal(nextNumber(g, "WI", k), "WI-0207");
-    assert.equal(nextNumber(g, "WI", k), "WI-0207");
+    assert.equal(nextNumber(g, "WI", k), "WI-0208");
+    assert.equal(nextNumber(g, "WI", k), "WI-0208");
     assert.equal(nextNumber(g, "HND"), "HND-0009");
     assert.equal(nextNumber(g, "DLR"), "DLR-0001");
     assert.equal(nextNumber(g, "DMS"), "DMS-0001");
@@ -227,7 +229,7 @@ test("an offline create sent twice makes one record", () => {
   assert.equal(count(), before + 1);
   fails(() => send({ ...body, title: "Another text" }), 409, "Key already used");
   const row = item1(first.body.data);
-  assert.deepEqual([row.reference, row.entered_offline, row.made_at], ["WI-0208", 1, "2026-12-17T10:00:00.000Z"]);
+  assert.deepEqual([row.reference, row.entered_offline, row.made_at], ["WI-0209", 1, "2026-12-17T10:00:00.000Z"]);
   assert.equal(one("SELECT entered_offline n FROM site_work_item_events WHERE item_id=?", row.id).n, 1);
 });
 test("an entry of the phone has a limit of days", () => {
