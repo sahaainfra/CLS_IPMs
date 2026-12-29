@@ -23,7 +23,7 @@ import { priced, shareOf, sum } from "./calc.js";
 import { fillDeductions } from "./deductions.js";
 import { tell } from "./events.js";
 import { openStep } from "./followups.js";
-import { ask, eligibility } from "./gates.js";
+import { ask, eligibility, holdSourceOf } from "./gates.js";
 import { contractRules } from "./options.js";
 import {
   billNumber,
@@ -242,6 +242,12 @@ function putHold(g, bill, item, hold) {
     amountPaise: item.amount_paise,
   });
 }
+// The first gate that holds a line, under the source that a bill knows.
+const heldBy = (gates, released = new Set()) =>
+  gates
+    .filter((x) => x.word === "HELD")
+    .map((x) => ({ ...x, gate: holdSourceOf(x.gate) }))
+    .find((x) => !released.has(x.gate));
 function writeLines(g, rules, bill, b) {
   const lines = [
     ...measuredLines(g, b.mbEntryIds, bill.id),
@@ -251,7 +257,7 @@ function writeLines(g, rules, bill, b) {
   for (const [i, line] of lines.entries()) {
     const f = line.fields,
       gates = eligibility(g, rules.opt, line),
-      hold = line.hold ? readHold(line.hold) : gates.find((x) => x.word === "HELD"),
+      hold = line.hold ? readHold(line.hold) : heldBy(gates),
       id = g.s.save(items, {
         project_id: g.projectId,
         bill_id: bill.id,
@@ -659,13 +665,16 @@ function holdLeft(g, { opt }, item) {
       )
       .map((r) => r.gate),
   );
-  return eligibility(g, opt, {
-    entries: entriesOf(g, item.id),
-    code: item.item_code,
-    wbsCode: item.wbs_code,
-    stage: item.stage_id && g.s.find("proj_payment_stages", item.stage_id),
-    extra: item.extra_item_id && g.s.find("bill_extra_items", item.extra_item_id),
-  }).find((x) => x.word === "HELD" && !released.has(x.gate));
+  return heldBy(
+    eligibility(g, opt, {
+      entries: entriesOf(g, item.id),
+      code: item.item_code,
+      wbsCode: item.wbs_code,
+      stage: item.stage_id && g.s.find("proj_payment_stages", item.stage_id),
+      extra: item.extra_item_id && g.s.find("bill_extra_items", item.extra_item_id),
+    }),
+    released,
+  );
 }
 export function askOverride(deps, r, key) {
   online(r.body);

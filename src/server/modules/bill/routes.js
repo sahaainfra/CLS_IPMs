@@ -3,6 +3,10 @@
 import { routes as bills } from "./bills.js";
 import { routes as certifications } from "./certifications.js";
 import { routes as measurements } from "./measurements.js";
+import { routes as siteBook } from "./siteBook.js";
+import { routes as clientChecks } from "./clientChecks.js";
+import { routes as bookPages } from "./bookPages.js";
+import "./siteGates.js";
 import { routes as settings } from "./options.js";
 import { routes as receipts } from "./receipts.js";
 import { routes as terms } from "./termTemplates.js";
@@ -10,6 +14,9 @@ export const billRoutes = [
   ...settings,
   ...terms,
   ...measurements,
+  ...siteBook,
+  ...clientChecks,
+  ...bookPages,
   ...bills,
   ...certifications,
   ...receipts,

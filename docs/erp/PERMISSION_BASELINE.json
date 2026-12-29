@@ -474,5 +474,6 @@
   "hse.settings.edit": ["PM", "PD"],
   "fin.posting.view": ["CFO", "ACCMGR", "ACC", "DIR"],
   "fin.posting.create": ["ACCMGR", "ACC"],
-  "qa.inspection.create": ["QCE", "PM"]
+  "qa.inspection.create": ["QCE", "PM"],
+  "bill.client_check.record": ["QS", "BILLMGR"]
 }

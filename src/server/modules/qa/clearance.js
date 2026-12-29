@@ -18,7 +18,7 @@ import { isEnabled } from "../core/flags.js";
 import { registerWorkHold } from "../core/workHolds.js";
 import { registerClearanceSource } from "../site/needs.js";
 import { may } from "../site/service.js";
-import { linesAt, standing } from "./coverage.js";
+import { elementsAt, linesAt, standing } from "./coverage.js";
 import { pointsAt } from "./itps.js";
 import { optionOf } from "./options.js";
 import { waitingWith } from "./papers.js";
@@ -71,37 +71,86 @@ export const dropClearance = registerClearanceSource((g, { item, lines }) => {
   );
 });
 const word = "Waiting for RFI";
-// A row waits for every hold point of its WBS code and place that is not cleared: the
-// row does not say which step it is about, so nothing is guessed in its favour.
-registerWorkHold((g, rows) => {
-  if (!on(g) || !optionOf(g.s, g.projectId, "qa.opt.measure_needs_rfi")) return new Map();
-  const points = g.s.all(
+// The hold points at the WBS code and the place of each row, and where they stand.
+// rows: [{ id, wbsCode, activityId, location, elements, drawings }]. elements are codes
+// that were measured: then only their own clearance counts. drawings are references
+// { drawingId, revisionId }: an inspection of another revision clears nothing.
+// Answers a Map by id: { open, reason, cleared }. A row without a hold point is not in
+// it. A row does not say which step it is about, so nothing is guessed in its favour.
+export function holdPointsAt(g, rows) {
+  const out = new Map(),
+    points = g.s.all(
       `SELECT p.*,r.reference FROM qa_planned_points p LEFT JOIN qa_inspection_requests r ON r.id=p.request_id
-       WHERE p.company_id=? AND p.project_id=? AND p.point_type='HOLD' AND p.state IN ('PLANNED','REQUESTED') AND p.kind NOT IN (SELECT value FROM json_each(?))
+       WHERE p.company_id=? AND p.project_id=? AND p.point_type='HOLD' AND p.kind NOT IN (SELECT value FROM json_each(?))
          AND p.wbs_code IN (SELECT value FROM json_each(?)) AND p.deleted_at IS NULL ORDER BY p.sequence`,
       g.s.c,
       g.projectId,
       JSON.stringify(cardKinds),
-      JSON.stringify([...new Set(rows.map((r) => r.wbsCode))]),
-    ),
-    out = new Map();
+      JSON.stringify([...new Set(rows.map((r) => r.wbsCode).filter(Boolean))]),
+    );
   if (!points.length) return out;
+  const asked = linesAt(g, points.map((p) => p.id));
   for (const r of rows) {
     // "Lakeview · Tower B, slab 14": a sheet may put the site before the place.
     const key = placeKey(r.location ?? ""),
-      p = points.find(
+      mine = points.filter(
         (x) =>
           x.wbs_code === r.wbsCode &&
           (key === x.location_key || key.endsWith(" " + x.location_key)) &&
-          (!x.activity_id || !r.activityId || x.activity_id === r.activityId),
-      );
-    if (p)
-      out.set(r.id, {
-        word,
-        reason: p.title,
-        reference: p.state === "REQUESTED" ? p.reference : null,
-        requestId: p.state === "REQUESTED" ? p.request_id : null,
-      });
+          (!x.activity_id || !r.activityId || x.activity_id === r.activityId) &&
+          (!r.elements?.length ||
+            !elementsAt(x).length ||
+            elementsAt(x).some((e) => r.elements.includes(e))),
+      ),
+      cleared = [];
+    let open = null,
+      reason = null;
+    for (const p of mine) {
+      const named = elementsAt(p),
+        all = (r.elements ?? []).filter((e) => !named.length || named.includes(e));
+      for (const e of all.length ? all : [""]) {
+        const { state, line } = standing(p, asked.get(p.id), e),
+          seen = line ? JSON.parse(line.drawing_refs_json) : [],
+          other = (r.drawings ?? []).some((d) => {
+            const same = seen.filter((x) => x.drawingId === d.drawingId);
+            return same.length && !same.some((x) => x.revisionId === d.revisionId);
+          });
+        if (state === "CLEARED" && !other) {
+          if (line && !cleared.some((c) => c.id === line.id))
+            cleared.push({ id: line.id, reference: line.reference });
+        } else if (!open) {
+          open = { ...p, line, element: e };
+          reason =
+            state === "CLEARED"
+              ? "Inspected on another revision of the drawing"
+              : line
+                ? requestStates[line.request_state]
+                : "Not asked yet";
+        }
+      }
+    }
+    if (mine.length) out.set(r.id, { open, reason, cleared });
   }
   return out;
+}
+// A row waits for every hold point of its WBS code and place that is not cleared.
+registerWorkHold((g, rows) => {
+  if (!on(g) || !optionOf(g.s, g.projectId, "qa.opt.measure_needs_rfi")) return new Map();
+  return new Map(
+    [...holdPointsAt(g, rows)].flatMap(([id, { open: p }]) =>
+      p
+        ? [
+            [
+              id,
+              {
+                word,
+                reason: p.title,
+                reference: p.state === "REQUESTED" ? p.reference : null,
+                requestId: p.state === "REQUESTED" ? p.request_id : null,
+              },
+            ],
+          ]
+        : [],
+    ),
+  );
 });

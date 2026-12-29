@@ -64,6 +64,8 @@ export const bill = {
     "bills",
     "client_bill_items",
     "mb_entries",
+    "mb_sources",
+    "mb_checks",
     "certifications",
     "receipts",
     "receipt_allocations",
