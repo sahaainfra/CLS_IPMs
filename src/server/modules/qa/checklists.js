@@ -41,7 +41,7 @@ import { exampleOf, inForce, plans, testLine } from "./testPlans.js";
 const requests = "qa_inspection_requests",
   noList = () => check(false, 404, "Record not found");
 // ---------- the lists of a project ----------
-// The id of a list says what it is: "ITP-RCC-01.2" is a step of an ITP, "TEST.TMT"
+// The id of a list says what it is: "ITP-RCC-01_2" is a step of an ITP, "TEST_TMT"
 // the test plan of a material, "POUR-CARD" the check before a pour.
 const itpSteps = (g) =>
   g.s
@@ -59,7 +59,7 @@ function stepList(g, { itp, step }) {
   const planned = g.s.find(checklists, step.checklistId),
     row = listInForce(g, planned.reference) ?? planned;
   return {
-    id: itp + "." + step.no,
+    id: itp + "_" + step.no,
     kind: "CHECKLIST",
     ref: row.reference,
     itp,
@@ -86,7 +86,7 @@ function testList(g, material, rows = inForce(g)) {
     example = row ? null : exampleOf(g, material);
   if (!row && !example) return null;
   return {
-    id: "TEST." + material,
+    id: "TEST_" + material,
     kind: "TEST",
     ref: material,
     itp: null,
@@ -114,8 +114,8 @@ const every = (g) => {
 function listOf(g, id) {
   const text = String(id ?? "");
   if (text === pourList) return pourCheck(g);
-  if (text.startsWith("TEST.")) return testList(g, text.slice(5)) ?? noList();
-  const step = itpSteps(g).find((x) => x.itp + "." + x.step.no === text);
+  if (/^TEST_[A-Z]/.test(text)) return testList(g, text.slice(5)) ?? noList();
+  const step = itpSteps(g).find((x) => x.itp + "_" + x.step.no === text);
   return step ? stepList(g, step) : noList();
 }
 // The parts of the work that a list can be switched for: those that have a point.

@@ -340,8 +340,8 @@ export default function Checklists({ actor, go, route, scope }) {
     [own, setProject] = useState(""),
     [doing, act] = useState(null),
     asked = route.id ?? "",
-    // A list has a dot or is the pour card; anything else is a change to look at.
-    isList = !asked || asked.includes(".") || asked === "POUR-CARD",
+    // A list has an underscore or is the pour card; anything else is a change to look at.
+    isList = !asked || asked.includes("_") || asked === "POUR-CARD",
     project = scope && scope !== "all" ? scope : own || "all",
     page = useServerData(
       true,

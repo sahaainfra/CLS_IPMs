@@ -5,8 +5,8 @@
 import { addLine, decideChange, putSetting } from "../../src/server/modules/qa/checklists.js";
 const lake = "LVR-A",
   bridge = "NH44-B",
-  shuttering = "ITP-RCC-01.1",
-  steel = "ITP-RCC-01.2";
+  shuttering = "ITP-RCC-01_1",
+  steel = "ITP-RCC-01_2";
 // Staging and shuttering at Lakeview as the first version had it.
 export const lakeShuttering = [
   { key: "COVER", text: "Cover blocks 40 mm fixed", te: "40 మి.మీ కవర్ బ్లాకులు బిగించారు", hold: true, source: "STANDARD" },
@@ -108,7 +108,7 @@ export function checklistStory(d) {
           least: 0,
           reason: "Thin bars came light in the last two loads",
         },
-        { templateId: "TEST.TMT" },
+        { templateId: "TEST_TMT" },
         "demo-weight-8-10",
       );
     },

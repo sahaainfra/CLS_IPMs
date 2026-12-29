@@ -54,7 +54,7 @@ everySize(
       line = (key) => root.locator('[data-line="' + key + '"]'),
       lever = (key) => line(key).getByRole("switch"),
       waiting = root.locator("[data-waiting]"),
-      shuttering = root.locator('[data-list="ITP-RCC-01.1"]'),
+      shuttering = root.locator('[data-list="ITP-RCC-01_1"]'),
       open = async (project, id = "") => {
         await page.goto("/#/qa/checklists?project=" + project);
         await expect(page.locator("h1")).toHaveText("Checklists and tests");
@@ -78,7 +78,7 @@ everySize(
     await open("LVR-A");
     if (phone) await expect(waiting).toContainText("Plywood joints taped");
     await review(page, w, "lists");
-    await row("ITP-RCC-01.1").click();
+    await row("ITP-RCC-01_1").click();
     await expect(shuttering).toContainText("version 3");
     await expect(root.locator("[data-line]")).toHaveCount(6);
     // What the Quality Manager locked can never be switched off.
@@ -108,7 +108,7 @@ everySize(
       await back();
       await expect(waiting).toContainText("Clean, no loose material");
       await expect(waiting).toContainText("With Murali D");
-      if (phone) await row("ITP-RCC-01.1").click();
+      if (phone) await row("ITP-RCC-01_1").click();
     } else await shut();
 
     // An own line.
@@ -126,7 +126,7 @@ everySize(
       // The Quality Manager approves it, and the list has its next version.
       await as("murali.d");
       await open("LVR-A");
-      if (!phone) await row("ITP-RCC-01.1").click();
+      if (!phone) await row("ITP-RCC-01_1").click();
       const mine = waiting.locator("[data-change]").filter({ hasText: "Kicker height checked" });
       await review(page, w, "waiting");
       await button(mine, "Approve").click();
@@ -134,7 +134,7 @@ everySize(
       await review(page, w, "approve", { full: false });
       await button(dialog, "Approve").click();
       await expect(mine).toHaveCount(0);
-      if (phone) await row("ITP-RCC-01.1").click();
+      if (phone) await row("ITP-RCC-01_1").click();
       await expect(shuttering).toContainText("version 4");
       await expect(line("OWN_2")).toContainText("Kicker height checked");
       await expect(line("OWN_2")).toContainText("At most 100.000 mm");
@@ -150,9 +150,9 @@ everySize(
     }
 
     // The test plan of the steel bars at NH-44, and what Gopal K proposed.
-    await open("NH44-B", "TEST.TMT");
+    await open("NH44-B", "TEST_TMT");
     await expect(lever("TENSILE")).toBeDisabled();
-    await expect(root.locator('[data-list="TEST.TMT"]')).toContainText("Example");
+    await expect(root.locator('[data-list="TEST_TMT"]')).toContainText("Example");
     await review(page, w, "tests");
     await add("Add a test");
     await expect(dialog.getByLabel("How often")).toBeVisible();
@@ -182,7 +182,7 @@ everySize(
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       await expect(page.locator("h1")).toHaveText(say(language, "Checklists and tests"));
       await review(page, w, "lists-" + language);
-      await row("ITP-RCC-01.1").click();
+      await row("ITP-RCC-01_1").click();
       await expect(line("COVER")).toBeVisible();
       if (language === "te") await expect(line("COVER")).toContainText("కవర్ బ్లాకులు");
       await review(page, w, "lines-" + language);

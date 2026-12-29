@@ -33,8 +33,8 @@ const deps = withQa(withCtr(withSite(withEngg({ ...base, clock })))),
   lake = "LVR-A",
   bridge = "NH44-B",
   columns = lake + ".03.004",
-  shut = "ITP-RCC-01.1",
-  steel = "ITP-RCC-01.2",
+  shut = "ITP-RCC-01_1",
+  steel = "ITP-RCC-01_2",
   type = "QA_CHECKLIST_CHANGE",
   one = (sql, ...args) => db.prepare(sql).get(...args),
   all = (sql, ...args) => db.prepare(sql).all(...args),
@@ -109,13 +109,13 @@ test("the demo of 18 Dec 2026: versions, locks, sources and what waits", () => {
   const { lists, waiting, can } = read(getLists, "murali.d", { projectId: lake });
   assert.deepEqual(waiting.map((w) => [w.reference, w.by, w.action, w.text, w.element, w.with, w.canDecide]), [["CLC-0005", "Ramesh P", "OFF", "Plywood joints taped", columns, ["Murali D"], true]]);
   assert.deepEqual([can.ask, can.approve], [true, true]);
-  assert.deepEqual(lists.filter((l) => l.kind === "CHECKLIST").map((l) => [l.id, l.on, l.all]), [[shut, 6, 6], [steel, 4, 4], ["ITP-RCC-01.3", 2, 2], ["ITP-RCC-01.7", 2, 2]]);
+  assert.deepEqual(lists.filter((l) => l.kind === "CHECKLIST").map((l) => [l.id, l.on, l.all]), [[shut, 6, 6], [steel, 4, 4], ["ITP-RCC-01_3", 2, 2], ["ITP-RCC-01_7", 2, 2]]);
   assert.deepEqual([lists.find((l) => l.kind === "POUR").on, lists.filter((l) => l.kind === "TEST" && l.example).length], [9, 6]);
   const there = read(getLists, "gopal.k", { projectId: bridge });
-  assert.deepEqual(there.waiting.map((w) => [w.by, w.text, w.list, w.with, w.canDecide]), [["Gopal K", "Weight per metre at site for 8 and 10 mm", "TEST.TMT", ["Murali D"], false]]);
+  assert.deepEqual(there.waiting.map((w) => [w.by, w.text, w.list, w.with, w.canDecide]), [["Gopal K", "Weight per metre at site for 8 and 10 mm", "TEST_TMT", ["Murali D"], false]]);
   // The line for the pile caps came with RFI-0213, and the older requests are as they were.
   assert.deepEqual(["RFI-0211", "RFI-0213", "RFI-0142", "RFI-0144"].map((r) => linesOf(request(r)).length), [4, 5, 5, 6]);
-  assert.deepEqual([list("ITP-PILE-01.3", bridge).lines.at(-1).on, list(steel, bridge).lines.at(-1).on, list(steel, bridge, bridge + ".03.002").lines.at(-1).on], [false, false, true]);
+  assert.deepEqual([list("ITP-PILE-01_3", bridge).lines.at(-1).on, list(steel, bridge).lines.at(-1).on, list(steel, bridge, bridge + ".03.002").lines.at(-1).on], [false, false, true]);
   const { versions } = read(getHistory, "murali.d", { projectId: lake }, { templateId: shut });
   assert.deepEqual(versions.map((v) => [v.revision, v.by, v.askedBy, v.change?.action ?? null, v.lines, v.inForce]), [
     [3, "Murali D", "Sunitha K", "ADD", 6, true],
@@ -131,7 +131,7 @@ test("a locked line is never switched off, and only the Quality Manager locks", 
   fails(() => set("murali.d", "COVER", { on: false }), 422, "This line is locked by the Quality Manager");
   fails(() => set("sunitha.k", "CLEAN", { locked: true }), 403, "Quality access denied");
   fails(() => set("murali.d", "COVER", { locked: true }), 409);
-  fails(() => call(putSetting, "murali.d", { projectId: lake, on: false, reason: why }, { templateId: "TEST.TMT", lineKey: "TENSILE" }), 422, "This line is locked by the Quality Manager");
+  fails(() => call(putSetting, "murali.d", { projectId: lake, on: false, reason: why }, { templateId: "TEST_TMT", lineKey: "TENSILE" }), 422, "This line is locked by the Quality Manager");
   inside(() => {
     const { list: x } = set("murali.d", "CLEAN", { locked: true });
     assert.deepEqual([x.revision, x.lines.find((l) => l.key === "CLEAN").locked], [4, true]);
@@ -174,8 +174,8 @@ test("a switch-off waits, and then counts only for its project and its part of t
   fails(() => set("sunitha.k", "CLEAN", { on: false, element: bridge + ".03.002" }), 422, "Check the WBS code");
   // The last line of a list is not switched off.
   inside(() => {
-    set("murali.d", "SLEEVES", { on: false }, "ITP-RCC-01.3");
-    fails(() => set("murali.d", "FIXED", { on: false }, "ITP-RCC-01.3"), 422, "The last line of a list stays on");
+    set("murali.d", "SLEEVES", { on: false }, "ITP-RCC-01_3");
+    fails(() => set("murali.d", "FIXED", { on: false }, "ITP-RCC-01_3"), 422, "The last line of a list stays on");
   });
 });
 
@@ -316,20 +316,20 @@ test("a new test of a material is made for new lots only", () => {
     const load = () => receipt(d, { projectId: lake, storeCode: "LVR-MS", itemCode: item.code ?? "STL-00991", milli: 5000, vendor: "DTT", challanNo: "L/" + ++shot }),
       tests = (l) => all("SELECT title FROM qa_tests WHERE lot_id=? ORDER BY rowid", l.id).map((t) => t.title),
       before = load(),
-      { change } = call(addLine, "sunitha.k", own, { templateId: "TEST.TMT" }, key());
+      { change } = call(addLine, "sunitha.k", own, { templateId: "TEST_TMT" }, key());
     assert.equal(tests(load()).length, 3, "the test waits for its approval");
     decide("murali.d", change);
     assert.deepEqual([tests(load()).at(-1), tests(load()).length, tests(before).length], [own.text, 4, 3]);
-    const history = read(getHistory, "murali.d", { projectId: lake }, { templateId: "TEST.TMT" }).versions;
+    const history = read(getHistory, "murali.d", { projectId: lake }, { templateId: "TEST_TMT" }).versions;
     assert.deepEqual(history.map((v) => [v.revision, v.askedBy, v.lines]), [[1, "Sunitha K", 4], [0, null, 3]]);
-    fails(() => call(addLine, "sunitha.k", { ...own, text: "Bend at site", frequency: "RUN" }, { templateId: "TEST.TMT" }), 422, "Give the quantity or the days of this test");
-    fails(() => call(putSetting, "sunitha.k", { projectId: lake, on: false, element: columns, reason: why }, { templateId: "TEST.TMT", lineKey: "WEIGHT" }), 422, "A test counts for the whole project");
+    fails(() => call(addLine, "sunitha.k", { ...own, text: "Bend at site", frequency: "RUN" }, { templateId: "TEST_TMT" }), 422, "Give the quantity or the days of this test");
+    fails(() => call(putSetting, "sunitha.k", { projectId: lake, on: false, element: columns, reason: why }, { templateId: "TEST_TMT", lineKey: "WEIGHT" }), 422, "A test counts for the whole project");
   });
   // A plan that is still an example keeps the approved test until it is in force.
   inside(() => {
     const open = one("SELECT id FROM qa_line_settings WHERE list_kind='TEST' AND state='WAITING'");
     decide("murali.d", open);
-    const x = list("TEST.TMT", bridge);
+    const x = list("TEST_TMT", bridge);
     assert.deepEqual([x.example, x.revision, x.lines.at(-1).source, one("SELECT count(*) n FROM qa_test_plans WHERE project_id=?", bridge).n], [true, 0, "ADDED", 0]);
   });
 });
@@ -347,8 +347,8 @@ test("the routes: every one answers, with the right and in the own project", asy
     await supervisor(route + "?projectId=" + lake, "GET", undefined, 403);
     await engineer(route + "?projectId=" + lake, "GET", undefined, 403);
   }
-  await quality("qa/checklists/ITP-RCC-01.4?projectId=" + lake, "GET", undefined, 404);
-  await quality("qa/checklists/TEST.CUBES?projectId=" + lake, "GET", undefined, 404);
+  await quality("qa/checklists/ITP-RCC-01_4?projectId=" + lake, "GET", undefined, 404);
+  await quality("qa/checklists/TEST_CUBES?projectId=" + lake, "GET", undefined, 404);
   await supervisor(path + "/lines", "POST", body, 403);
   await supervisor(path + "/lines/CLEAN/setting", "PUT", { ...body, on: false }, 403);
   await engineer(path + "/lines", "POST", body, 403);
