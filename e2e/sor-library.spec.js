@@ -41,7 +41,8 @@ everySize(
       book = (name) => root.locator('.sorBook[data-book="' + name + '"]'),
       row = (item) => root.locator('.sorTable tr[data-code="' + item + '"]'),
       tab = (name) => root.getByRole("button", { name, exact: true }).first(),
-      [item, place, number] = own[w];
+      [item, place, number] = own[w],
+      faults = [];
     const open = async (who, to = path) => {
       now += 300000;
       await projectSession(page, who, () => code);
@@ -53,10 +54,11 @@ everySize(
         await page
           .locator(".frame")
           .evaluate((e, b) => e.classList.toggle("comfortable", b), large);
-        await noOverflow(page);
-        await bigEnough(page);
-        await noCutText(page);
-        await designD(page);
+        // Every fault of every view is told at the end, not only the first.
+        for (const measure of [noOverflow, bigEnough, noCutText, designD])
+          await measure(page).catch((e) =>
+            faults.push(name + " " + e.message.replaceAll(/\s+/g, " ")),
+          );
       }
       await page.screenshot({
         path: "audit-reports/fresh-ui/ERP-361/" + name + "-" + w + ".png",
@@ -230,6 +232,7 @@ everySize(
     const denied = await page.request.get("/api/v1/mdm/sor/library");
     expect(denied.status()).toBe(403);
     expect(await denied.text()).not.toContain("CPWD");
+    expect(faults).toEqual([]);
   },
   420000,
 );

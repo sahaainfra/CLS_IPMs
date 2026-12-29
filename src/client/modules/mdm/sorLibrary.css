@@ -126,10 +126,9 @@
   vertical-align: top;
   font-size: var(--body-size);
 }
-.sorPage .sorTable :is(.num) {
+.sorPage .sorTable .num,
+.jmsPage :is(.sorFound, .sorWorking) .num {
   text-align: right;
-}
-.sorTable .num {
   font-variant-numeric: tabular-nums;
 }
 .sorTable :is(.sorRate, .sorOld, .sorChange) {
@@ -216,6 +215,10 @@
 }
 .frame .sorFound p {
   margin: 2px 0 6px;
+}
+.sorFound li > small {
+  display: inline-block;
+  margin-inline-start: 8px;
 }
 .sorSheet .sorFound {
   max-height: 46vh;

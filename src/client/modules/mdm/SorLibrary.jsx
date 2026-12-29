@@ -196,7 +196,7 @@ function Book({ b, go, scope, t, dates }) {
       </div>
       <p className="noteWords">
         {b.code} · {t("{n} items", { n: main.items })}
-        {main.slips > 0 && " · " + t("{n} slips", { n: main.slips })}
+        {main.slips > 0 && " · " + t("Slips: {n}", { n: main.slips })}
       </p>
       {b.indexes.map((x) => (
         <p className="noteWords" key={x.place}>
@@ -246,11 +246,16 @@ function Found({ category, search, type, page, turn, go, scope, t, dates }) {
                 go(bookPath, "All", r.book.id, scope, { search: r.code })
               }
             >
-              {[r.book.code + " " + r.book.year, r.chapterTitle]
+              {r.book.code} {r.book.year}
+            </button>
+            <small>
+              {[
+                r.chapterTitle,
+                r.book.state === "SUPERSEDED" && t("Superseded"),
+              ]
                 .filter(Boolean)
                 .join(" · ")}
-              {r.book.state === "SUPERSEDED" && " · " + t("Superseded")}
-            </button>
+            </small>
           </li>
         ))}
       </ul>

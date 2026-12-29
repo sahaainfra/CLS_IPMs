@@ -66,7 +66,7 @@
   "from {day}": {"en": "from {day}", "te": "{day} నుంచి", "hi": "{day} से", "state": "new"},
   "per {unit}": {"en": "per {unit}", "te": "/ {unit}", "hi": "/ {unit}", "state": "new"},
   "{n} items": {"en": "{n} items", "te": "ఐటమ్‌లు: {n}", "hi": "आइटम: {n}", "state": "new"},
-  "{n} slips": {"en": "{n} slips", "te": "స్లిప్‌లు: {n}", "hi": "पर्चियां: {n}", "state": "new"},
+  "Slips: {n}": {"en": "Slips: {n}", "te": "స్లిప్‌లు: {n}", "hi": "पर्चियां: {n}", "state": "new"},
   "A heading stays in the book": {"en": "A heading stays in the book", "te": "హెడ్డింగ్ బుక్‌లోనే ఉంటుంది", "hi": "हेडिंग बुक में ही रहती है", "state": "new"},
   "A later slip adds this item": {"en": "A later slip adds this item", "te": "ఈ ఐటమ్‌ను తర్వాతి స్లిప్ చేర్చింది", "hi": "यह आइटम बाद की पर्ची से जुड़ा है", "state": "new"},
   "A later slip changes this item already": {"en": "A later slip changes this item already", "te": "తర్వాతి స్లిప్ ఈ ఐటమ్‌ను ఇప్పటికే మార్చింది", "hi": "बाद की पर्ची यह आइटम पहले ही बदल चुकी है", "state": "new"},
