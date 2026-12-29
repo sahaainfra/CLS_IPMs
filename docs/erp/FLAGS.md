@@ -158,6 +158,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.bill.p2233 | Chain from the RFI to the payment | OFF | ON | ON | ON | OFF | OFF |
 | ff.bill.p2234 | References on every measurement line | OFF | ON | ON | ON | OFF | OFF |
 | ff.bill.p2235 | Reference exceptions | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2236 | QS dashboard | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0801 | Tenders: leads, opportunities and contacts | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0802 | Tenders: the tender record, its team and credentials | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0803 | Tenders: earnest money, submission, results and awards | OFF | ON | ON | ON | OFF | OFF |

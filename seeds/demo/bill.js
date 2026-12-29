@@ -112,6 +112,40 @@ function alignOpening(g) {
     });
   return true;
 }
+// The billing plan of the demo budgets is a curve that nobody drew. Here it is the
+// plan of this story: 90.10 crore at Lakeview and 31.82 crore at NH-44 up to the end
+// of November, in the shape that it had. The value of the contract stays.
+function alignPlan({ s, projectId }, toDatePaise) {
+  const rows = s.all(
+    "SELECT * FROM bud_billing_plan WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY budget_id,month",
+    s.c,
+    projectId,
+  );
+  for (const plan of Map.groupBy(rows, (r) => r.budget_id).values()) {
+    const spread = (key, target) => {
+        const total = plan.reduce((n, r) => n + r[key], 0),
+          sides = [plan.filter((r) => r.month < "2026-12"), plan.filter((r) => r.month >= "2026-12")];
+        return new Map(
+          sides.flatMap((side, i) => {
+            const goal = i ? total - target(total) : target(total),
+              old = side.reduce((n, r) => n + r[key], 0);
+            let left = goal;
+            return side.map((r, at) => {
+              const paise = at === side.length - 1 ? left : Math.round((r[key] * goal) / old);
+              left -= paise;
+              return [r.id, paise];
+            });
+          }),
+        );
+      },
+      sale = plan.reduce((n, r) => n + r.billing_paise, 0),
+      billing = spread("billing_paise", () => toDatePaise),
+      // The money follows the bills in the same share.
+      receipt = spread("receipt_paise", (total) => Math.round((total * toDatePaise) / sale));
+    for (const r of plan)
+      s.save("bud_billing_plan", { billing_paise: billing.get(r.id), receipt_paise: receipt.get(r.id) }, r);
+  }
+}
 export function seedBillRows(db, config) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
@@ -138,6 +172,8 @@ export function seedBillRows(db, config) {
       )
     )
       return changes() - before;
+    alignPlan({ s, projectId: lake }, rupees(901000000));
+    alignPlan({ s, projectId: bridge }, rupees(318200000));
     ensureSeries(db, { companyId: s.c, series: "BILL_CLI", next_no: 9, ...series.BILL_CLI });
     // One page that stands for the paper of the client.
     const paper = (projectId, name, title) => {
