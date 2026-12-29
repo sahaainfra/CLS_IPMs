@@ -688,6 +688,19 @@ function Constraints({ g, run, t, actor, expanded = false }) {
                 <span className="status">{stateText(t, c.label)}</span>
               </summary>
               {c.gateWord && <b className="gateWord">{t(c.gateWord)}</b>}
+              {c.submittal && (
+                <b className="gateWord">
+                  {[
+                    c.submittal.reference,
+                    t(c.submittal.label),
+                    c.submittal.with,
+                    c.submittal.expectedOn &&
+                      t("Expected") + " " + day(c.submittal.expectedOn),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </b>
+              )}
               {actor?.permissions.includes("core.file.view") && (
                 <DeskSection
                   title={t("Proof photos")}

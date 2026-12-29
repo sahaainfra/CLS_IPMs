@@ -13,6 +13,7 @@ import { setAside } from "./material.js";
 import { days } from "./network.js";
 import { terms, exposure } from "./milestones.js";
 import { calendarFor } from "../core/calendar.js";
+import { constraintStages } from "../engg/submittalPages.js";
 
 const reasons = [
   "Material",
@@ -92,7 +93,8 @@ on("proc.hire_order.approved", (p, actor, deps) => {
     s.save("plan_constraints", { state: "CLOSED" }, c);
 });
 export function constraints(g, labels) {
-  const tasks = rows(g, "activities");
+  const tasks = rows(g, "activities"),
+    submittals = constraintStages(g);
   return rows(g, "constraints").map((c) => {
     const a = tasks.find((t) => t.id === c.activity_id);
     const detail = JSON.parse(c.gate_detail || "null");
@@ -124,6 +126,9 @@ export function constraints(g, labels) {
       ...c,
       gate_detail: undefined,
       gateWord,
+      // Where the design submittal of the drawing stands, when one is followed.
+      submittal:
+        (c.kind === "Drawing" && c.state === "OPEN" && submittals.get(c.id)) || null,
       kind: c.kind === "Approval" ? "Client approval" : c.kind,
       label: labels[c.state],
       person: g.s.person(c.owner)?.name,

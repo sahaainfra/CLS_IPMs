@@ -1,6 +1,6 @@
 import { Clock, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
-import { priorities } from "../../../shared/engg";
+import { dayParts } from "../../../shared/engg";
 import { fullDate } from "../../../shared/longDate";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
@@ -18,8 +18,8 @@ function shown(option, value, t) {
   if (option.unit === "HOURS") return value + " " + t("hours");
   return null;
 }
-const perPriority = (value, t) =>
-  Object.entries(priorities)
+const perPart = (parts, value, t) =>
+  Object.entries(parts)
     .map(([key, word]) => t(word) + " " + value[key])
     .join(" · ") +
   " " +
@@ -153,7 +153,7 @@ function Value({ id, name, detail, value, change, option, t }) {
     <li data-level={id}>
       <span>
         <b>{name}</b>
-        {!word && <small>{perPriority(value, t)}</small>}
+        {!word && <small>{perPart(dayParts[option.unit], value, t)}</small>}
         <small>{detail}</small>
       </span>
       {word && (
@@ -190,7 +190,7 @@ function Change({ option: o, project, projects, close, done, t }) {
         : o.unit === "HOURS"
           ? Number(f.value)
           : Object.fromEntries(
-              Object.keys(priorities).map((p) => [p, Number(f[p])]),
+              Object.keys(dayParts[o.unit]).map((p) => [p, Number(f[p])]),
             );
     return send(
       "settings",
@@ -246,9 +246,9 @@ function Change({ option: o, project, projects, close, done, t }) {
             />
           </label>
         )}
-        {o.unit === "DAYS_BY_PRIORITY" && (
+        {dayParts[o.unit] && (
           <div className="enggPairs">
-            {Object.entries(priorities).map(([key, word]) => (
+            {Object.entries(dayParts[o.unit]).map(([key, word]) => (
               <label key={key}>
                 {t(word)} ({t("days")})
                 <input
