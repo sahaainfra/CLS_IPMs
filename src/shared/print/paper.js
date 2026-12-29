@@ -157,7 +157,7 @@ export async function makePaper(
             fonts,
             faces,
             images: input.images,
-            qrs: { irn: qr, check: input.check?.qr },
+            qrs: { ...input.data.qrs, irn: qr, check: input.check?.qr },
             title: input.data.number,
             subject: input.format.no + " " + input.format.rev,
           },

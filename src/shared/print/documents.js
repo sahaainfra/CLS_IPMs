@@ -1,5 +1,6 @@
 // @ts-nocheck
 // The documents. Each one only names its parts; the look comes from layout.js.
+import { drawingRefsBlocks } from "./drawingRefs.js";
 import { inr, qty, amountInWords } from "./format.js";
 export const TERMS_PLACES = ["annexure", "same-page"];
 const pct = (bp) => (bp / 100).toString() + " %";
@@ -286,6 +287,7 @@ export function raBill(d) {
               left: d.totalsNotes ?? [],
               rows: [["Gross value of this bill", inr(gross)], ...d.adds.map((a) => ["Add: " + a.name, inr(a.amount)]), ...d.cuts.map((a) => ["Less: " + a.name, inr(a.amount)]), ["Net payable ₹", inr(net), true]],
             }),
+            ...drawingRefsBlocks(B, d.drawings),
             B.signatures({ people: d.people, perRow: d.signPerRow, note: d.signNote }),
           ],
         },
@@ -491,6 +493,7 @@ export function report(r, display) {
           blocks: [
             B.boxRow([{ title: "REPORT DETAILS", rows: [["Period", r.period], ["Project", r.project], ["Filters", r.filters]], region: "number" }]),
             ...table,
+            ...drawingRefsBlocks(B, r.drawings),
             ...(r.notes ? B.para(r.notes, B.BW, { after: B.st.gap }) : []),
             // An empty box is left to sign by hand.
             B.signatures({ people: r.signOff.map((s) => ({ ...s, state: s.name ? "signed" : "none" })) }),

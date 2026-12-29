@@ -210,6 +210,13 @@ function sheet(doc, project) {
     "&amp;RPage &amp;P of &amp;N</oddFooter></headerFooter></worksheet>"
   );
 }
+const drawingColumns = [
+  ["number", "Drawing number"],
+  ["revision", "Revision"],
+  ["title", "Title"],
+  ["status", "Status"],
+  ["issued", "Issued"],
+].map(([key, label]) => ({ key, label }));
 export function toXlsx(doc) {
   const projects = [...new Set(doc.rows.map((r) => r.project).filter(Boolean))];
   const names =
@@ -248,6 +255,7 @@ export function toXlsx(doc) {
     parts = override("workbook", "sheet.main") + override("styles", "styles");
   if(doc.gstRows?.length)names.push("With GST");
   if(doc.micro?.length)names.push("Micro milestones");
+  if(doc.drawings?.length)names.push("Drawing references");
   names.forEach((name, i) => {
     const id = i + 1,
       path = "worksheets/sheet" + id;
@@ -261,7 +269,7 @@ export function toXlsx(doc) {
       '"/>';
     links += relation(id, "worksheet", path + ".xml");
     parts += override(path, "worksheet");
-    files["xl/" + path + ".xml"] = name==="With GST"?sheet({...doc,project:name,rows:doc.gstRows,totals:{},title:name},name):name==="Micro milestones"?sheet({...doc,project:name,rows:doc.micro,totals:{},title:name},name):sheet(doc, name);
+    files["xl/" + path + ".xml"] = name==="With GST"?sheet({...doc,project:name,rows:doc.gstRows,totals:{},title:name},name):name==="Drawing references"?sheet({...doc,project:name,rows:doc.drawings,columns:drawingColumns,totals:{},title:name},name):name==="Micro milestones"?sheet({...doc,project:name,rows:doc.micro,totals:{},title:name},name):sheet(doc, name);
   });
   if (doc.photos) {
     const drawing = ns + "drawingml/2006/";

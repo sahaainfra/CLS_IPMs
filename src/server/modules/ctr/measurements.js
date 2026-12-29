@@ -8,6 +8,15 @@ import { method, measure, price } from "./quantity.js";
 import { files } from "../core/files/service.js";
 import { measurementTotal } from "./changeLines.js";
 import { checkFinal } from "./closureFacts.js";
+import {
+  attachToLine,
+  drawingWords,
+  lineDrawings,
+  needsDrawing,
+  openSheet,
+  pickerOn,
+  refsOf,
+} from "./jmsDrawings.js";
 
 export const view = "ctr.jms.view",
   create = "ctr.jms.create",
@@ -159,6 +168,8 @@ export function register(d, a, q, booksOnly = false) {
     rows,
     orders,
     allowed,
+    // Off: the drawing is typed, as before the register of drawings.
+    pickDrawings: pickerOn(d, a),
     sites: locations(g),
     places: places(g),
     detail: setting(g, "ctr.opt.mb_detail"),
@@ -247,8 +258,10 @@ export function detail(g) {
           ((l.previous_milli + l.quantity_milli) * 10000) / l.limit_milli,
         )
       : 0;
+    const { drawing_refs_json, ...line } = l;
     return {
-      ...l,
+      ...line,
+      ...lineDrawings(g, l, editable(m)),
       claimDifferenceMilli:
         l.claim_milli == null ? null : l.claim_milli - l.quantity_milli,
       working: JSON.parse(l.working || "{}"),
@@ -271,6 +284,11 @@ export function detail(g) {
     lines,
     source,
     order_no: o.reference,
+    // An older revision on an open sheet is something to look at.
+    drawingsOpen: openSheet(m),
+    drawingText:
+      drawingWords(lines.flatMap((l) => l.drawingRefs)) ||
+      [m.drawing, m.drawing_revision].filter(valid).join(" · "),
     name: party(g, o.subcontractor_id).name,
     files: evidence(g).map((f) => {
       const { previewUrl, downloadUrl } = files(g.deps).get(g.actor, f.id);
@@ -288,6 +306,7 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
     ? context(d, a, id, create)
     : ctrScope(d, a, b.projectId, create, flag);
   const { s, projectId, m } = g,
+    pick = pickerOn(d, a),
     o = m ? g.o : s.find("ctr_work_orders", b.workOrderId || "");
   check(
     o && o.project_id === projectId && ["APPROVED", "ISSUED"].includes(o.state),
@@ -313,8 +332,7 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
       locations(g).some(
         (x) => b.location === x || b.location.startsWith(x + " · "),
       ) &&
-      valid(b.drawing) &&
-      valid(b.drawingRevision) &&
+      (pick || (valid(b.drawing) && valid(b.drawingRevision))) &&
       (!b.diaryDay ||
         (date(b.diaryDay) && b.diaryDay >= b.from && b.diaryDay <= b.to)),
     422,
@@ -386,8 +404,10 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
       measured_from: b.from,
       measured_to: b.to,
       location: b.location,
-      drawing: b.drawing,
-      drawing_revision: b.drawingRevision,
+      ...(!pick && {
+        drawing: b.drawing,
+        drawing_revision: b.drawingRevision,
+      }),
       diary_day: b.diaryDay || null,
       final: Number(b.final === true),
       state: "DRAFT",
@@ -408,6 +428,7 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
     }
   const ctx = { ...g, o, m: s.find("ctr_measurements", mid) },
     list = items(g, o),
+    named = [],
     used = new Set();
   let total = 0,
     pm = false;
@@ -560,8 +581,13 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
     }
     total += amount;
     check(Number.isSafeInteger(total), 422, "Amount too large");
+    const refs = pick
+      ? attachToLine({ deps: d, actor: a, m: ctx.m, line, input })
+      : [];
+    named.push(...refs);
     const lid = s.save("ctr_measurement_lines", {
       ...line,
+      drawing_refs_json: JSON.stringify(refs),
       quantity_milli: qty,
       amount_paise: amount,
       part_bp: bp,
@@ -589,9 +615,17 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
         }),
       });
   }
+  check(!pick || named.length || !needsDrawing(ctx), 422, "Choose the drawings");
   s.save(
     "ctr_measurements",
-    { amount_paise: total, pm_required: Number(pm) },
+    {
+      amount_paise: total,
+      pm_required: Number(pm),
+      ...(pick && {
+        drawing: drawingWords(named) || null,
+        drawing_revision: null,
+      }),
+    },
     ctx.m,
   );
   if (b.final) checkFinal(ctx, b.finalWords);
@@ -642,6 +676,7 @@ export function fillDaily(g, key) {
         partBp: l.part_bp,
         correctionOf: l.correction_of,
         balanceOf: l.balance_of,
+        drawingRefs: refsOf([l]),
         ...JSON.parse(l.working),
       })),
     },

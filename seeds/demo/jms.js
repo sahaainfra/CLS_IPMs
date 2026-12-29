@@ -3,6 +3,10 @@ import { withCtr } from "../../src/server/modules/ctr/index.js";
 import { files } from "../../src/server/modules/core/files/service.js";
 import { measure, method } from "../../src/server/modules/ctr/quantity.js";
 import { settingOf } from "../../src/server/modules/ctr/values.js";
+import {
+  attachToLine,
+  drawingWords,
+} from "../../src/server/modules/ctr/jmsDrawings.js";
 
 export function seedBook(db, config, s, id, items, lake, waiting) {
   const m = s.find("ctr_measurements", id);
@@ -52,8 +56,6 @@ export function seedBook(db, config, s, id, items, lake, waiting) {
       measured_from: waiting ? "2026-12-18" : "2026-12-01",
       page_end: end,
       location,
-      drawing: lake ? "LVR-STR-B-12" : "NH44-PL-" + (waiting ? "8" : "7"),
-      drawing_revision: lake ? "C" : "B",
       order_revision: 0,
     },
     m,
@@ -101,6 +103,7 @@ export function seedBook(db, config, s, id, items, lake, waiting) {
     },
     s.find("ctr_measurements", id),
   );
+  const named = [];
   for (const l of s.all(
     "SELECT * FROM ctr_measurement_lines WHERE measurement_id=?",
     id,
@@ -146,15 +149,23 @@ export function seedBook(db, config, s, id, items, lake, waiting) {
       l.quantity_milli
     )
       throw Error("Check demo measurement");
+    // As on a new sheet: the drawings of the work come by themselves.
+    const place = { wbs_code: w, activity_id: a.id, location },
+      refs = attachToLine({
+        deps,
+        actor,
+        m,
+        line: { ...place, work_order_item_id: i.id },
+      });
+    named.push(...refs);
     s.save(
       "ctr_measurement_lines",
       {
         description: i.description,
         unit: i.unit,
         boq_line_id: boq.id,
-        wbs_code: w,
-        activity_id: a.id,
-        location,
+        ...place,
+        drawing_refs_json: JSON.stringify(refs),
         part_bp: 10000,
         previous_milli:
           i.certified_milli + (waiting ? [182000, 22000][l.position] : 0),
@@ -169,4 +180,9 @@ export function seedBook(db, config, s, id, items, lake, waiting) {
       l,
     );
   }
+  s.save(
+    "ctr_measurements",
+    { drawing: drawingWords(named) },
+    s.find("ctr_measurements", id),
+  );
 }

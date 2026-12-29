@@ -32,6 +32,17 @@ const events = {
     "sourceNo",
     "reason",
   ],
+  // An open record names a revision that was just replaced.
+  "drawing.use_superseded": [
+    ...drawing,
+    "byRevisionId",
+    "byRevision",
+    "useId",
+    "sourceModule",
+    "sourceType",
+    "sourceId",
+    "sourceNo",
+  ],
   // changeRevisionId: the revision that carries the answer, or null when the
   // answer changes no drawing.
   "tq.closed": ["projectId", "docId", "docNo", "changeRevisionId"],

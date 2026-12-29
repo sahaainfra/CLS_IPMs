@@ -1,5 +1,6 @@
 // Papers that are a few boxes, one table and signatures. Each format names its parts here.
 import { approvalLines, clauseParts } from "./documents.js";
+import { drawingRefsBlocks } from "./drawingRefs.js";
 import { amountInWords, inr, qty } from "./format.js";
 const show = { money: inr, qty, num: (v) => (v == null ? "" : String(v)) };
 const total = (rows, key) => rows.reduce((n, r) => n + (r[key] ?? 0), 0);
@@ -59,6 +60,7 @@ export function slip(d) {
           B.heading(p.title, { region: "narration" }),
           ...B.para(p.text, B.BW, { after: B.st.gap, region: "narration" }),
         ]),
+        ...drawingRefsBlocks(B, d.drawings),
         ...approvalLines(B, d),
       ];
       const sign = B.signatures({

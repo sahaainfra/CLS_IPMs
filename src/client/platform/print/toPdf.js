@@ -97,6 +97,7 @@ export async function toPdf(doc, fontData) {
       fonts,
       faces,
       title: doc.title,
+      qrs: doc.qrs,
       images: {
         ...doc.photos,
         ...(doc.logoBytes ? { logo: doc.logoBytes } : {}),

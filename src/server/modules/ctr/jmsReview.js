@@ -109,8 +109,8 @@ export function reviewedSheet(d, a, id) {
       state: m.state,
       project_id: m.project_id,
       location: m.location,
-      drawing: m.drawing,
-      drawing_revision: m.drawing_revision,
+      drawingText: sheet.drawingText,
+      drawingsOpen: true,
       step,
       blind: true,
       taskId: p.taskId,
@@ -121,6 +121,7 @@ export function reviewedSheet(d, a, id) {
           description: l.description,
           unit: l.unit,
           location: l.location,
+          drawingRefs: l.drawingRefs,
         })),
     };
   }

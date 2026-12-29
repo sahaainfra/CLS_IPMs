@@ -31,6 +31,21 @@ export function withEngg(deps) {
   };
   return out;
 }
+// A drawing opens in the browser, a report is saved. Neither may run anything.
+function sendFile(res, { bytes, type, fileName }) {
+  const shown = /^(application\/pdf|image\/)/.test(type);
+  res.set(
+    "Content-Security-Policy",
+    "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'",
+  );
+  res.attachment(fileName + (shown && type === "application/pdf" ? ".pdf" : ""));
+  if (shown)
+    res.set(
+      "Content-Disposition",
+      res.get("Content-Disposition").replace("attachment", "inline"),
+    );
+  return res.type(type).send(bytes);
+}
 export const engg = {
   code: "engg",
   routePrefix: "/engg",
@@ -50,13 +65,17 @@ export const engg = {
     "crs",
     "drawing_uses",
     "options",
+    "ref_removals",
   ].map((t) => "engg_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of enggRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
         // A read saves nothing and needs no key.
-        if (method === "get") return res.json({ data: answer(deps, req) });
+        if (method === "get")
+          return Promise.resolve(answer(deps, req)).then((data) =>
+            data?.bytes ? sendFile(res, data) : res.json({ data }),
+          );
         const { status, body } = replay(deps, req, () => ({
           status: created,
           body: { data: answer(deps, req, req.get("Idempotency-Key")) },

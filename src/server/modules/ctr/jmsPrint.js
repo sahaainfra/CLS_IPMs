@@ -1,3 +1,4 @@
+import { drawingRefsBlock } from "../engg/drawingRefs.js";
 import { printPaper } from "../core/documentFormats.js";
 import { files } from "../core/files/service.js";
 import { reviewedSheet } from "./jmsReview.js";
@@ -58,6 +59,12 @@ export async function measurementSheet(d, r) {
     q: r.query,
     pictures,
     data: {
+      ...drawingRefsBlock({
+        deps: d,
+        actor: r.actor,
+        projectId: m.project_id,
+        refs: m.lines.flatMap((l) => l.drawingRefs),
+      }),
       number: m.reference,
       date: longDay(m.measured_to),
       party: m.name,
@@ -80,7 +87,7 @@ export async function measurementSheet(d, r) {
             region: "number",
             rows: [
               ["Book", m.book_no + " · " + m.book_page + "–" + m.page_end],
-              ["Drawing", m.drawing + " · " + m.drawing_revision],
+              ["Drawing", m.drawingText || "—"],
             ],
           },
         ],
