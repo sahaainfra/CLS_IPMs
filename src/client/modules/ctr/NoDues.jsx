@@ -327,7 +327,7 @@ export default function NoDues({ actor, scope, route, go, hasPath }) {
           }))}
         />
       )}
-      {making && (
+      {making && d && (
         <ChooseOrder
           title={newTitle}
           orders={d.orders}
@@ -336,9 +336,10 @@ export default function NoDues({ actor, scope, route, go, hasPath }) {
           error={x.failed}
           close={() => make(false)}
           send={(workOrderId) =>
-            x.post(root, { workOrderId }, (r) =>
-              go(path, "All", r.id, r.projectId),
-            )
+            x.post(root, { workOrderId }, (r) => {
+              make(false);
+              go(path, "All", r.id, r.projectId);
+            })
           }
         />
       )}

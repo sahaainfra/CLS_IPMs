@@ -241,7 +241,8 @@ export function detail(g) {
         (sheets.length > 0 || items.some((i) => i.finalMilli > 0)),
       noDues: may && on && !dues && (live(o) || o.state === "CLOSED"),
       close: may && live(o) && !stops.length && (!own || own.state === "DRAFT"),
-      certificate: may && on && o.state === "CLOSED" && !cert,
+      certificate:
+        may && on && o.state === "CLOSED" && !cert && accounts(g).certified > 0,
     },
     protocol,
   };

@@ -86,7 +86,7 @@ const Items = ({ items, t, final = true }) => (
             {t("Ordered")} {quantity(i.orderedMilli)} {i.unit}
           </small>
           <small>
-            {t("Final")} {quantity(i.finalMilli)} {i.unit}
+            {t(final ? "Final" : "Measured")} {quantity(i.finalMilli)} {i.unit}
           </small>
         </span>
         <span className="closingState">

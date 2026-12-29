@@ -12,6 +12,7 @@ import { certificatePath as path, closurePath } from "../../../shared/closure";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { money } from "./OrderList";
 import { Row, Step } from "./labourParts";
@@ -41,7 +42,7 @@ function Record({ x, actor, go, hasPath }) {
     manager = mine && d.protocol.waitingWith?.role === "PM";
   return (
     <ClosingPage
-      title={t("Completion certificate")}
+      title={t("Certificate")}
       t={t}
       d={d}
       error={null}
@@ -216,10 +217,24 @@ export default function Certificates({ actor, scope, route, go, hasPath }) {
       list: root,
     }),
     { d, t, dates, error } = x,
-    [making, make] = useState(false);
+    [making, make] = useState(false),
+    phone = usePhone();
   if (route.id && d)
     return <Record key={d.id} {...{ x, actor, go, hasPath }} />;
-  const project = d?.project ?? scope;
+  const project = d?.project ?? scope,
+    add = d?.orders?.length > 0 && (
+      <button
+        type="button"
+        className="deskAction"
+        onClick={() => {
+          x.fail("");
+          make(true);
+        }}
+      >
+        <Plus size={16} aria-hidden="true" />
+        {t(newTitle)}
+      </button>
+    );
   return (
     <ClosingPage
       title={t("Completion certificates")}
@@ -229,16 +244,8 @@ export default function Certificates({ actor, scope, route, go, hasPath }) {
           ? go(path, "All", "", scope)
           : go("/ctr/sub", "All", "", project)
       }
-      primary={
-        d?.orders?.length > 0 ? (
-          <button
-            type="button"
-            className="deskAction"
-            onClick={() => {
-              x.fail("");
-              make(true);
-            }}
-          >
+      primary={phone ? null : add || null}
+    >
             <Plus size={16} aria-hidden="true" />
             {t(newTitle)}
           </button>
@@ -274,7 +281,8 @@ export default function Certificates({ actor, scope, route, go, hasPath }) {
           }))}
         />
       )}
-      {making && (
+      {phone && add && <PhoneActionBar t={t}>{add}</PhoneActionBar>}
+      {making && d && (
         <ChooseOrder
           title={newTitle}
           orders={d.orders}
@@ -283,9 +291,10 @@ export default function Certificates({ actor, scope, route, go, hasPath }) {
           error={x.failed}
           close={() => make(false)}
           send={(workOrderId) =>
-            x.post(root, { workOrderId }, (r) =>
-              go(path, "All", r.id, r.projectId),
-            )
+            x.post(root, { workOrderId }, (r) => {
+              make(false);
+              go(path, "All", r.id, r.projectId);
+            })
           }
         />
       )}

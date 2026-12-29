@@ -76,7 +76,8 @@ test("the no-dues of the demo and the two live checklists", async () => {
     [closed.order.state, closed.noDues.reference, closed.retention.leftPaise],
     ["CLOSED", "NDC-0001", 11240000],
   );
-  assert.equal(closed.can.close, false);
+  // Its value was not recorded before the ERP: no certificate is offered.
+  assert.deepEqual([closed.can.close, closed.can.certificate], [false, false]);
   assert.deepEqual(
     [closed.noDues.rows[3].by, closed.noDues.rows[3].word],
     ["Suresh K", "Nil"],

@@ -89,8 +89,9 @@ everySize(
     await review("checklist");
     // Each row opens the page where it is put right.
     await row("Debit notes decided").click();
-    await expect(page).toHaveURL(/debit-notes/);
+    await expect(page.locator("h1")).toHaveText("Debit notes");
     await page.goto("/#/ctr/work-orders/WOP-0001/closure?project=LVR-A");
+    await expect(band).toContainText("WOP-0001");
     if (w !== 390) {
       await button("Start closing").click();
       await expect(dialog).toContainText("Say why it closes now");
