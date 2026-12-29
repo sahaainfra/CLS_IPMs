@@ -14,6 +14,7 @@ import {
   statutoryDifferences,
   statutoryEdit,
 } from "../../../shared/partners.js";
+import { cash } from "../../../shared/rupees.js";
 import { audit } from "../../platform/audit/index.js";
 import { can } from "../../platform/authz/index.js";
 import { emit } from "../../platform/events/index.js";
@@ -183,11 +184,7 @@ export function createChange(deps, a, ref, b, key) {
     );
     const waiting = openChange(s, code)?.reference,
       form = openRegistration(s, code);
-    check(
-      !waiting,
-      409,
-      "A change of this partner waits already: " + waiting,
-    );
+    check(!waiting, 409, "A change of this partner waits already: " + waiting);
     check(
       !form,
       409,
@@ -246,7 +243,14 @@ function find(deps, a, id) {
     403,
     "Project access denied",
   );
-  return { deps, actor: a, s, r, code: r.partner_code, projectId: r.project_id };
+  return {
+    deps,
+    actor: a,
+    s,
+    r,
+    code: r.partner_code,
+    projectId: r.project_id,
+  };
 }
 const instanceOf = (deps, a, id) =>
   workflow(deps).protocol(a, { docType: partnerChange, docId: id }).instanceId;
@@ -560,6 +564,15 @@ function apply(g, r) {
       },
     );
 }
+// A value in the words of the approval.
+const plain = ({ type }, v) =>
+  v === ""
+    ? "—"
+    : type === "money"
+      ? cash(v)
+      : type === "rate"
+        ? (v / 100).toFixed(2) + " %"
+        : String(v).split("|")[0];
 export const partnerResolver = (deps) => ({
   chain: partnerChange,
   withdrawReturned: true,
@@ -601,7 +614,7 @@ export const partnerResolver = (deps) => ({
               (x) => x.old !== x.new,
             )
           : []),
-      ].map((x) => [x.label, x.old, x.new].join(" · ")),
+      ].map((x) => [x.label, plain(x, x.old), plain(x, x.new)].join(" · ")),
     };
   },
   beforeAction(a, d, _task, action) {
@@ -693,7 +706,8 @@ export const partnerFiles = (deps) =>
               seen(bankCheck) ||
               seen(fullNumber)),
           canAttach:
-            r.created_by === a.userId && ["DRAFT", "RETURNED"].includes(r.state),
+            r.created_by === a.userId &&
+            ["DRAFT", "RETURNED"].includes(r.state),
           canRemove: false,
         };
       },

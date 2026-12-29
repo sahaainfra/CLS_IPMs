@@ -144,23 +144,20 @@ export const registerFilters = {
 const flat = (v) => [
   ["Legal name as on PAN", v?.legalName],
   ["PAN", v?.pan],
-  ...(v?.gstins ?? []).flatMap((g) => [
-    ["GSTIN · " + (gstStateNames[g.stateCode] ?? g.stateCode), g.gstin],
-    [
-      "Trade name · " + (gstStateNames[g.stateCode] ?? g.stateCode),
-      g.tradeName,
-    ],
-    [
-      "GSTIN status · " + (gstStateNames[g.stateCode] ?? g.stateCode),
-      gstinStates[g.status],
-      "word",
-    ],
-    [
-      "GSTIN checked on · " + (gstStateNames[g.stateCode] ?? g.stateCode),
-      g.checkedOn,
-      "day",
-    ],
-  ]),
+  ...(v?.gstins ?? []).flatMap((g, i, list) => {
+    // A second GSTIN in the same state gets its own lines.
+    const before = list.slice(0, i).filter((x) => x.stateCode === g.stateCode),
+      place =
+        " · " +
+        (gstStateNames[g.stateCode] ?? g.stateCode) +
+        (before.length ? " " + (before.length + 1) : "");
+    return [
+      ["GSTIN" + place, g.gstin],
+      ["Trade name" + place, g.tradeName],
+      ["GSTIN status" + place, gstinStates[g.status], "word"],
+      ["GSTIN checked on" + place, g.checkedOn, "day"],
+    ];
+  }),
   ["TAN", v?.tan],
   ["CIN or LLPIN", v?.companyNo],
   ["Udyam number", v?.msme?.no],

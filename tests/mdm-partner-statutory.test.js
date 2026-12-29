@@ -19,7 +19,7 @@ import { writePage } from "../src/server/modules/mdm/pages.js";
 import { store } from "../src/server/modules/updates/store.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { verifyAudit } from "../src/server/platform/audit/index.js";
-import { partnerChange } from "../src/shared/partners.js";
+import { partnerChange, statutoryDifferences } from "../src/shared/partners.js";
 const root = "mdm/partners/",
   changes = "mdm/partner-changes/",
   number = "000009876543",
@@ -175,6 +175,28 @@ test("PAN format, the PAN inside the GSTIN and the other numbers of a partner", 
     "PUT",
     { reason: "Papers again", statutory: after.statutory },
     422,
+  );
+});
+
+test("two GSTINs of one state are two lines of the comparison", () => {
+  const gst = (gstin) => ({
+      gstin,
+      stateCode: "36",
+      tradeName: "",
+      status: "ACTIVE",
+      checkedOn: "",
+    }),
+    first = gst("36DEMOA0005A1Z1"),
+    rows = statutoryDifferences(
+      { gstins: [first] },
+      { gstins: [first, gst("36DEMOA0005A2Z1")] },
+    );
+  assert.deepEqual(
+    rows.map((r) => [r.label, r.old, r.new]),
+    [
+      ["GSTIN · Telangana 2", "", "36DEMOA0005A2Z1"],
+      ["GSTIN status · Telangana 2", "", "Active"],
+    ],
   );
 });
 
