@@ -180,6 +180,7 @@ function Overview({ actor, t, go, hasPath, project, asked, home }) {
               </section>
               <Totals
                 {...{ t, project, phone, go }}
+                key={project + data.day}
                 day={data.day}
                 version={version}
               />
@@ -194,6 +195,7 @@ function Overview({ actor, t, go, hasPath, project, asked, home }) {
 function Totals({ t, project, phone, day, version, go }) {
   const [by, group] = useState("day"),
     [period, choose] = useState("week"),
+    [offset, move] = useState(0),
     from = {
       day,
       week: monday(day),
@@ -212,7 +214,7 @@ function Totals({ t, project, phone, day, version, go }) {
       by === "day",
       "site/measures",
       "",
-      query,
+      { ...query, ...(offset && { offset }) },
       String(version),
       true,
     ),
@@ -241,7 +243,10 @@ function Totals({ t, project, phone, day, version, go }) {
               type="button"
               data-period={k}
               aria-pressed={period === k}
-              onClick={() => choose(k)}
+              onClick={() => {
+                choose(k);
+                move(0);
+              }}
             >
               {t(label)}
             </button>
@@ -257,7 +262,27 @@ function Totals({ t, project, phone, day, version, go }) {
             {t("Nothing is measured in this time")}
           </p>
         ) : by === "day" ? (
-          <DayRows {...{ list, phone, t, go }} />
+          <>
+            <DayRows {...{ list, phone, t, go }} />
+            {rows.data.total > rows.data.limit && (
+              <div className="siteActs">
+                <button
+                  type="button"
+                  disabled={!offset}
+                  onClick={() => move(Math.max(0, offset - rows.data.limit))}
+                >
+                  {t("Previous")}
+                </button>
+                <button
+                  type="button"
+                  disabled={offset + rows.data.limit >= rows.data.total}
+                  onClick={() => move(offset + rows.data.limit)}
+                >
+                  {t("Next")}
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <SumRows {...{ list, phone, t }} heading={headings[by]} />
         )}

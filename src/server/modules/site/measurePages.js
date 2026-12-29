@@ -335,7 +335,8 @@ function planOf(g, day) {
     units = boqUnits(
       g,
       list.map((i) => i.wbs_code ?? i.activity_wbs),
-    );
+    ),
+    ncrs = openNcrs(g.s, [g.projectId]);
   return list.map((i) => {
     const order = orders.get(i.work_order_item_id),
       wbs = order?.wbs_code ?? i.wbs_code ?? i.activity_wbs,
@@ -365,6 +366,7 @@ function planOf(g, day) {
       crew: i.crew,
       crewNeeded: i.crew_needed,
       drawingRefs: JSON.parse(i.drawing_refs_json),
+      ncrs: ncrs({ ...i, location: i.location ?? "" }),
       missing,
     };
   });

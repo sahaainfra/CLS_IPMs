@@ -270,6 +270,8 @@ test("A day without signal, and its joint measurement", async ({ page }) => {
   expect(sheet(reference).state).toBe("APPROVED");
   // The Site Engineer measures the slab jointly, from the daily rows.
   await projectSession(page, "kiran.j", () => code);
+  await page.goto("/#" + path);
+  await expect(page.locator("h1")).toHaveText(reference);
   const line = data
       .prepare(
         "SELECT r.*,i.work_order_id,o.revision FROM site_daily_measures r JOIN ctr_work_order_items i ON i.id=r.work_order_item_id JOIN ctr_work_orders o ON o.id=i.work_order_id WHERE r.day='2026-12-18' AND r.location=? AND r.deleted_at IS NULL",

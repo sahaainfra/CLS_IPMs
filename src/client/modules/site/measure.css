@@ -14,8 +14,9 @@
 .frame .measureDay {
   flex-wrap: nowrap;
 }
-.measureDay > .deskTabs {
+.frame.frame .content .measureDay > .deskTabs {
   flex: none;
+  width: auto;
 }
 .frame.frame .content .measureBook .siteState {
   max-width: 55%;

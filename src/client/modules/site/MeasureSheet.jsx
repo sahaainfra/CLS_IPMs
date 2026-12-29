@@ -34,9 +34,9 @@ export const isFilled = (r) => r.quantity !== "" || r.working.length > 0;
 // What the page can say before the server does, also without signal. The server
 // checks all of it again.
 export function wordsOf(r, form) {
-  if (!isFilled(r) || (r.working.length && r.quantity === "")) return [];
-  const done = milli(r.quantity),
-    out = [];
+  const out = r.ncrs?.length ? ["NCR"] : [];
+  if (r.quantity === "") return out;
+  const done = milli(r.quantity);
   if (r.room && r.room.before + done > r.room.most) out.push(r.room.word);
   if (form && overPlan(done, r.plannedMilli, form.overPlanPct))
     out.push("ABOVE_PLAN");
@@ -461,7 +461,9 @@ export function MeasureSheet({ id, actor, t, go, back }) {
                   [t("Sent"), d.sentAt && shortDay(d.sentAt) + " · " + clock(d.sentAt)],
                   [
                     t("Without signal"),
-                    d.offline && d.madeAt && shortDay(d.madeAt) + " · " + clock(d.madeAt),
+                    d.offline && d.madeAt
+                      ? shortDay(d.madeAt) + " · " + clock(d.madeAt)
+                      : null,
                   ],
                 ]}
               />

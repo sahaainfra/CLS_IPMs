@@ -808,3 +808,11 @@ BIM models: use `src/server/modules/bim/`. `begin`, `putPart` and `finish` in `u
 | /finance/settings/accounts | ff.fin.p2316 | fin.settings.edit |
 
 Accounts: use `src/server/modules/fin/`. Read an option with `optionValue(s, "fin.opt.<name>", { projectId, gstin })` of `options.js`; the list and the first values stand in `src/shared/finOptions.js`, and `waits: false` is set on an option when the first service reads it. Only an approved change request of the kind `ACCOUNTS_OPTION` writes `fin_options`. A party ledger joins the daily check with `registerSubledger`, a dated tax master with `registerTaxFigure`, both in `health.js`. The general ledger, the posting engine and parts 23.01 to 23.15, which the prompts name as built, are not in this repository. The rules of the books are in `ACCOUNTS_RULES.md`.
+
+### Daily measurement (ERP-095)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /site/measure; a day with `q=2026-12-17`, a new sheet with `q=new:2026-12-18`, one sheet with `id` | ff.site.p1906 | site.dailymeasure.view |
+
+Daily measurement: the rows are in `site_daily_measures` and nowhere else. Only `saveSheet`, `sendSheet` of `src/server/modules/site/measures.js` and `writeActual` of `deskMeasure.js` write them. What a row is compared with is in `measureChecks.js`, the reads are in `measurePages.js`. Listen to `site.dailymeasure.approved` for approved work: `items` holds `{ rowId, activityId, quantityMilli, unit }`. The progress of an activity from quantities goes through `takeQuantity` of `src/server/modules/plan/quantityProgress.js`. The measurement book against the daily rows: `dailyBook` of `src/server/modules/ctr/dailyBook.js`.
