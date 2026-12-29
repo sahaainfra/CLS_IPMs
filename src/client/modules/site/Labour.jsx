@@ -1,6 +1,6 @@
 // Daily labour: the days that are not in, the papers of a period, and the month
 // against its budget. One paper and the entry open from here.
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import {
   CalendarClock,
   ChartColumn,
@@ -19,7 +19,7 @@ import { ItemWait } from "./DeskItem";
 import { LabourEntry } from "./LabourEntry";
 import { LabourPaper } from "./LabourPaper";
 import { amount, rupees, SiteQueue } from "./deskParts";
-import { LabourState, ShortWord } from "./labourParts";
+import { byKey, LabourState, percent, ShortWord } from "./labourParts";
 import { siteText } from "./words";
 const day = /^\d{4}-\d{2}-\d{2}$/;
 export default function Labour({ actor, go, route, scope, hasPath }) {
@@ -328,7 +328,7 @@ function Month({ t, projects, project, month, pick }) {
           </p>
         ) : (
           <>
-            <table className="siteSums">
+            <table className="siteSums labourTable">
               <thead>
                 <tr>
                   <th>{t("Trade")}</th>
@@ -338,26 +338,30 @@ function Month({ t, projects, project, month, pick }) {
                 </tr>
               </thead>
               <tbody>
-                {data.rows.map((r) => (
-                  <tr key={r.category + r.trade} data-trade={r.trade}>
-                    <th scope="row">
-                      {r.category === "STAFF" ? t(labourCategories.STAFF) : r.trade}
-                      {r.category !== "STAFF" && (
-                        <small>{t(labourCategories[r.category])}</small>
-                      )}
-                    </th>
-                    <td className="num">{amount(r.manDaysMilli)}</td>
-                    <td className="num">
-                      {r.shortBp === null
-                        ? "—"
-                        : (r.shortBp / 100).toFixed(2) + " %"}
-                    </td>
-                    {money && (
-                      <td className="num">
-                        {r.amount_paise ? rupees(r.amount_paise) : "—"}
-                      </td>
-                    )}
-                  </tr>
+                {byKey(data.rows, (r) => r.category).map(([kind, rows]) => (
+                  <Fragment key={kind}>
+                    <tr className="labourGroup">
+                      <th colSpan={money ? 4 : 3} scope="colgroup">
+                        {t(labourCategories[kind])}
+                      </th>
+                    </tr>
+                    {rows.map((r) => (
+                      <tr key={r.trade} data-trade={r.trade}>
+                        <th scope="row">
+                          {kind === "STAFF" ? t("All together") : r.trade}
+                        </th>
+                        <td className="num">{amount(r.manDaysMilli)}</td>
+                        <td className="num">
+                          {r.shortBp === null ? "—" : percent(r.shortBp)}
+                        </td>
+                        {money && (
+                          <td className="num">
+                            {r.amount_paise ? rupees(r.amount_paise) : "—"}
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </Fragment>
                 ))}
               </tbody>
             </table>

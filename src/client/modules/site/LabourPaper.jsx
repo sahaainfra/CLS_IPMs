@@ -396,7 +396,7 @@ export function Works({ rows, t, total = null }) {
 }
 function Attendance({ rows, t }) {
   return (
-    <table className="siteSums">
+    <table className="siteSums labourTable">
       <thead>
         <tr>
           <th>{t("Who")}</th>
