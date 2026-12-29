@@ -48,6 +48,7 @@ export const indiaDay = (at) =>
 export function stopDays({ from, to, today }, fullHours) {
   const start = Date.parse(from) + india,
     end = to ? Date.parse(to) + india : Date.parse(today) + dayMs,
+    /** @type {[string, number][]} */
     days = [];
   for (let at = Math.floor(start / dayMs) * dayMs; at < end; at += dayMs) {
     const stood = Math.min(end, at + dayMs) - Math.max(start, at);

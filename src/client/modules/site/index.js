@@ -4,6 +4,8 @@ import { lazy } from "react";
 import {
   deskFlag,
   deskView,
+  hindranceFlag,
+  hindranceView,
   labourFlag,
   labourView,
   measureFlag,
@@ -18,6 +20,7 @@ import {
   quantitiesPath,
   quantityView,
 } from "../../../shared/siteDesk.js";
+import { hindrancePath } from "../../../shared/siteHindrance.js";
 import { labourPath } from "../../../shared/siteLabour.js";
 import { measurePath } from "../../../shared/siteMeasure.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
@@ -77,6 +80,14 @@ export const siteModulePages = [
     Page: lazy(() => import("./DailyMeasure")),
   },
   // ERP-096
+  {
+    path: hindrancePath,
+    label: "Hindrances",
+    permission: hindranceView,
+    flag: hindranceFlag,
+    icon: "site",
+    Page: lazy(() => import("./Hindrances")),
+  },
   // ERP-097
   // ERP-098
   // ERP-099

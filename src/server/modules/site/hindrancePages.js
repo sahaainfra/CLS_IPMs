@@ -461,6 +461,13 @@ export function getForm(deps, { actor, query: q = {} }) {
     ...idleChoices(g),
   };
 }
+// The trades and machines, for the approver who corrects what stood idle.
+export function getIdle(deps, { actor, query: q = {} }) {
+  siteProjects(deps, actor, null, hindranceApprove, flag);
+  const g = siteScope(deps, actor, q.projectId, hindranceApprove, flag);
+  registerOn(g);
+  return idleChoices(g);
+}
 // ---------- the papers ----------
 const text = (key, label, width) => ({ key, label, width }),
   digestOf = (x) => createHash("sha256").update(JSON.stringify(x)).digest("hex"),
@@ -687,6 +694,7 @@ export const routes = [
   ["get", root + "/summary", hindranceView, getSummary],
   ["get", root + "/export", hindranceView, exportList],
   ["get", root + "/form", hindranceCreate, getForm],
+  ["get", root + "/idle", hindranceApprove, getIdle],
   ["post", root, hindranceCreate, shown(raiseHindrance), 201],
   ["get", root + "/:id", hindranceView, getHindrance],
   ["put", root + "/:id", hindranceCreate, shown(editHindrance)],

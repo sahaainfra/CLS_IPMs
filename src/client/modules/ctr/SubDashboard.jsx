@@ -14,6 +14,7 @@ import { cash } from "../../../shared/rupees";
 import { pct } from "./registrationForm";
 import { subText } from "./words";
 import { BudgetComparisonTable } from "./BudgetComparisonTable";
+import { HindranceRows } from "./HindranceRows";
 import "./subcontracts.css";
 import "./dashboard.css";
 const labels = {
@@ -253,7 +254,8 @@ function Project({ r, t, go, hasPath, reload }) {
               {t("Safety observations")} · {r.site.safety ?? "—"} ·{" "}
               {t("Safety penalties")} {r.safetyPenalties}
             </div>
-            {r.site.showHindrance && r.site.hindranceDays == null && <div>{t("No hindrance records yet")}</div>}
+            <HindranceRows register={r.site.hindrances} t={t} />
+            {r.site.showHindrance && r.site.hindranceDays == null && !r.site.hindrances?.rows.length && <div>{t("No hindrance records yet")}</div>}
             {r.site.hindranceDays != null && (
               <div>
                 {t("Hindrance days")} · {r.site.hindranceDays}

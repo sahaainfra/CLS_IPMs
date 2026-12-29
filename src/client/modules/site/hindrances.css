@@ -1,0 +1,147 @@
+/* The hindrance register. Cards, rows and forms come from siteOptions.css and
+   workDesk.css; sizes from src/client/platform/layout.css. */
+.hindEnd {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  text-align: end;
+}
+/* ---------- the table beside the record ---------- */
+.hindTable :is(.num, td:first-child) {
+  white-space: nowrap;
+}
+.hindTable th small,
+.hindTable td small {
+  display: block;
+  font-weight: 400;
+}
+.hindTable tbody tr {
+  position: relative;
+}
+.hindTable tbody tr[aria-current] {
+  background: var(--brand-desk-section);
+}
+.frame.frame .content .hindTable .hindOpen {
+  --target-margin: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  background: none;
+}
+/* The whole row opens the record. */
+.hindTable .hindOpen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+@media (min-width: 1024px) {
+  .hindSplit {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  }
+}
+/* ---------- the days ---------- */
+.hindSums {
+  margin: 0;
+  padding: 0 6px;
+}
+.hindSums > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 6px 0;
+}
+.hindSums > div + div {
+  border-top: 1px solid var(--edge);
+}
+.hindSums dt {
+  color: var(--ink);
+}
+.hindSums dt small {
+  display: block;
+}
+.hindSums dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  margin-inline-start: auto;
+}
+.hindMoney {
+  flex: none;
+  white-space: nowrap;
+}
+/* ---------- the form ---------- */
+.frame .content .hindForm .siteForm {
+  padding: 8px 6px;
+}
+.hindCause {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hindCause legend {
+  padding: 0 0 5px;
+}
+.siteForm label.hindCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: max(var(--control), var(--touch));
+}
+.siteForm .hindCheck input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.hindIdle {
+  display: grid;
+  gap: 10px;
+}
+.hindIdleLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px 10px;
+}
+.hindIdleLine b {
+  grid-column: 1/-1;
+}
+.hindIdleLine > .hindOff {
+  grid-column: 3;
+}
+.hindEvidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+.frame.frame .content :is(.hindOff, .hindEvidence button) {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: max(var(--control), var(--touch));
+  margin: 0;
+  border-radius: 9px;
+  border-color: var(--brand-desk-icon-edge);
+  color: var(--brand-desk-action);
+  background-color: var(--surface);
+}
+.frame .hindLetter p {
+  margin: 0 0 8px;
+}
+@media (max-width: 420px) {
+  .hindEvidence {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .hindEvidence button {
+    grid-column: 1/-1;
+  }
+}

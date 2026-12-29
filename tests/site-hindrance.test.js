@@ -328,7 +328,7 @@ test("the routes: list, chips, papers, letter, replay, rights and the option", a
     assert.equal((await ramesh("site/hindrances/" + part)).faults, 0, part);
   // Rights: no right is 403 also without a record, another project stays closed.
   const buyer = await as("sridhar.v");
-  for (const part of ["", "/summary", "/export", "/form", "/" + lobby, "/" + lobby + "/history", "/" + lobby + "/print", "/" + lobby + "/letter"])
+  for (const part of ["", "/summary", "/export", "/form", "/idle", "/" + lobby, "/" + lobby + "/history", "/" + lobby + "/print", "/" + lobby + "/letter"])
     await buyer("site/hindrances" + part, "GET", undefined, 403);
   await buyer("site/hindrances", "POST", body, 403);
   await ramesh("site/hindrances", "POST", body, 403);

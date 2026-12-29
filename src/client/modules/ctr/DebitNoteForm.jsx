@@ -411,6 +411,7 @@ export function DebitNoteForm({
   note,
   scope,
   wanted,
+  hindrance = "",
   t,
   dates,
   actor,
@@ -438,6 +439,15 @@ export function DebitNoteForm({
     "",
     true,
   );
+  // Lost days of the hindrance register: the draft starts with its days and words.
+  const { data: lost } = useServerData(!!hindrance, "site/hindrances/" + hindrance),
+    behind = note?.input?.hindranceId ?? (order === wanted ? lost?.id : undefined);
+  useEffect(() => {
+    if (!lost) return;
+    pick("DELAY");
+    put({ ...typed(), daysLate: String(Math.max(1, Math.floor(lost.daysMilli / 1000))) });
+    write((old) => ({ ...old, words: old.words || lost.reference + " · " + lost.title }));
+  }, [lost]);
   const set = (more) => put((old) => ({ ...old, ...more })),
     change = (more) => write((old) => ({ ...old, ...more })),
     machine = kind === "OUR_MACHINE" && f.machineId && f.from && f.to;
@@ -478,6 +488,7 @@ export function DebitNoteForm({
             wbs: head.wbs || null,
             working: {
               ...body(kind, f, d),
+              ...(kind === "DELAY" && behind && { hindranceId: behind }),
               ...(kind === "NCR_REWORK" &&
                 f.ticketId && { ticketId: f.ticketId }),
             },
