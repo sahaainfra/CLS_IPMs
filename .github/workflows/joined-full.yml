@@ -65,6 +65,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          # The kept pictures are half of the download, and no spec reads them.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/audit-reports/
       - uses: actions/setup-node@v4
         with:
           node-version: 24
