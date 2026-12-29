@@ -123,6 +123,16 @@ test("one drawing: Rev B is superseded, and its file opens only with the band", 
   assert.equal(raw.band, "SUPERSEDED, DO NOT USE · replaced by Rev C on 2 Dec 2026");
   const meta = await kiran("core/record-files?entityType=engg_drawing_revisions&entityId=" + b.id);
   assert.ok((await height(await kiran(meta[0].downloadUrl.slice(8)))) > 610);
+  // The same file on another record, found first, does not take the band away.
+  const link = one("SELECT * FROM core_record_files WHERE entity_id=? AND deleted_at IS NULL", b.id),
+    put = (row) => db.prepare(`INSERT INTO core_record_files(${Object.keys(row).join()}) VALUES(${Object.keys(row).map(() => "?").join()})`).run(...Object.values(row));
+  db.prepare("DELETE FROM core_record_files WHERE id=?").run(link.id);
+  put({ ...link, id: "elsewhere", entity_id: c.id, ...("request_key" in link && { request_key: "elsewhere" }) });
+  put(link);
+  assert.equal(files(deps).download(actor("kiran.j"), link.file_id, Object.fromEntries(new URL(downloadUrl, "http://erp").searchParams)).band, undefined);
+  assert.ok((await height(await kiran(b.fileUrl.slice(8)))) > 610);
+  assert.ok((await height(await kiran("engg/drawing-refs/" + b.id + "/file"))) > 610);
+  db.exec("DELETE FROM core_record_files WHERE id='elsewhere'");
   const pair = await kiran("engg/drawings/compare?from=" + c.id + "&to=" + b.id);
   assert.deepEqual([pair.from.revision, pair.to.revision, pair.changed], ["B", "C", ["issuedAt", "word"]]);
   await refused("kiran.j", "engg/drawings/compare?from=" + c.id + "&to=" + c.id, 422);

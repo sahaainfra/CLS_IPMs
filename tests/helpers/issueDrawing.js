@@ -22,7 +22,10 @@ export function approveRevision(deps, number, revision) {
       find()?.id ??
       addRevision(deps, maker, { drawingId: drawing.id, revision, statusCode: "IFR", receivedOn: "2026-12-18" });
   if (!find().file_id) {
-    const pdf = Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"),
+    // One real page: a replaced file is given out with a band on every page.
+    const pdf = Buffer.from(
+        "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] >>\nendobj\ntrailer\n<< /Size 4 /Root 1 0 R >>\n%%EOF\n",
+      ),
       f = files(deps).generatedPdf(maker, { projectId: drawing.project_id, name: revision + ".pdf" }, pdf, key());
     files(deps).attach(maker, { entityType: "engg_drawing_revisions", entityId: id, fileId: f.id, kind: "DRAWING" }, key());
     s.save("engg_drawing_revisions", { file_id: f.id }, find());

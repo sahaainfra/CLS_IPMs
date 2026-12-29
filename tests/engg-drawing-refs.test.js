@@ -344,7 +344,13 @@ test("a new revision marks the open records only, and tells the people", async (
   await kiran(url + "/sign", "POST", { submitForReview: true });
   issue("LVR-STR-TB-112", "D");
   off();
-  assert.deepEqual(seen, [["WI-1", "C", "D"], [mine.reference, "C", "D"]]);
+  // The work item of the demo is open too: its maker and its holder hear of it.
+  assert.deepEqual(seen.toSorted(), [["WI-0101", "C", "D"], ["WI-1", "C", "D"], [mine.reference, "C", "D"]].toSorted());
+  const work = one("SELECT * FROM site_work_items WHERE reference='WI-0101'");
+  assert.deepEqual(
+    all("SELECT user_id,title FROM ui_work_items WHERE id LIKE ? ORDER BY 1", "engg-use:site:SITE_WORK_ITEM:" + work.id + "%"),
+    [...new Set([work.created_by, work.holder_id])].sort().map((who) => [who, "WI-0101: LVR-STR-TB-112 Rev C is superseded"]),
+  );
   assert.equal(
     one("SELECT superseded_at v FROM engg_drawing_uses WHERE source_id=?", closed).v,
     null,
@@ -371,9 +377,9 @@ test("a new revision marks the open records only, and tells the people", async (
   // Where the drawing is used: open records, by the revision they name.
   const where = async () =>
     (await (await as("ramesh.p"))("engg/uses/where?drawingId=" + rev("LVR-STR-TB-112", "D").drawing_id)).map((x) => [x.sourceNo, x.revision]);
-  assert.deepEqual((await where()).sort(), [[mine.reference, "C"], ["WI-1", "C"]].sort());
+  assert.deepEqual((await where()).sort(), [[mine.reference, "C"], ["WI-0101", "C"], ["WI-1", "C"]].sort());
   open = false;
-  assert.deepEqual(await where(), [[mine.reference, "C"]]);
+  assert.deepEqual((await where()).sort(), [[mine.reference, "C"], ["WI-0101", "C"]].sort());
   // Sent back and saved with Rev D: nobody has to look any more.
   s.save("ctr_measurements", { state: "NOT_AGREED" }, one("SELECT * FROM ctr_measurements WHERE id=?", mine.id));
   const list = await kiran("ctr/measurements?projectId=LVR-A&entry=1"),
@@ -421,6 +427,18 @@ test("the log: filters, one record, and Excel", async () => {
   // Everybody sees only the own projects.
   assert.deepEqual([...new Set((await (await as("venkat.s"))("engg/uses?projectId=all")).rows.map((x) => x.projectId))], [bridge]);
 });
+test("the file of the log leaves no row out without saying so", async () => {
+  const { count } = one("SELECT count(*) AS count FROM engg_drawing_uses WHERE project_id=?", lake),
+    row = one("SELECT * FROM engg_drawing_uses WHERE project_id=? LIMIT 1", lake),
+    columns = Object.keys(row);
+  db.prepare(
+    `INSERT INTO engg_drawing_uses(${columns.join()}) WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<?) SELECT ${columns.map((c) => (c === "id" ? "'many-'||i" : c === "source_id" ? "'many-'||i" : "x." + c)).join()} FROM n JOIN engg_drawing_uses x ON x.id=?`,
+  ).run(5001 - count, row.id);
+  const ramesh = await as("ramesh.p");
+  await ramesh("engg/uses?projectId=LVR-A&format=xlsx", "GET", undefined, 422);
+  db.exec("DELETE FROM engg_drawing_uses WHERE id='many-1'");
+  await ramesh("engg/uses?projectId=LVR-A&format=xlsx");
+});
 test("a missing file and an unknown revision are said, not guessed", async () => {
   const kiran = await as("kiran.j"),
     r = rev("LVR-STR-TB-208", "B");
@@ -446,4 +464,14 @@ test("without the picker a sheet keeps the drawing that is typed", async () => {
   const m = await kiran("ctr/measurements", "POST", { ...body, drawing: "S13", drawingRevision: "C" }, 201);
   assert.deepEqual([m.drawingText, m.lines[0].drawingRefs], ["S13 · C", []]);
   await pick("kiran.j", {}, 404);
+});
+test("the task of a later revision is for the day in India, also after midnight", () => {
+  const maker = actor("kiran.j"),
+    hours = 13 * 3600000;
+  registerDrawingUseSource("site", "NIGHT", () => ({ makerId: maker.userId }));
+  checkDrawingRefs({ deps, actor: maker, projectId: lake, refs: [ref("LVR-STR-TB-208", "B")], source: { module: "site", docType: "NIGHT", docId: "N-1", docNo: "N-1" } });
+  // 19 Dec 2026, 01:00 in India, is still 18 Dec in UTC.
+  advance(Date.parse("2026-12-18T06:30:00Z") + hours - clock());
+  issue("LVR-STR-TB-208", "C");
+  assert.deepEqual(all("SELECT DISTINCT due FROM ui_work_items WHERE id LIKE 'engg-use:site:NIGHT:N-1:%'"), [["2026-12-19"]]);
 });
