@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 // The measures of Design D that a new page can break.
-export async function designD(page, root = ":is(.notePage, .enggPage)") {
+export async function designD(page, root = ":is(.notePage, .enggPage, .billPage)") {
   await page.evaluate(() => document.fonts.ready);
   const faults = await page.evaluate((root) => {
     const found = [],

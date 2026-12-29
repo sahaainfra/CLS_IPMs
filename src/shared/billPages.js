@@ -1,0 +1,42 @@
+// The pages of the Client billing menu that are built. The server leaves out
+// every other entry, so that no link opens an empty page. Each prompt sets its
+// own line to true together with its page in src/client/modules/bill/index.js.
+export const billPages = {
+  // ERP-130
+  "/bill/settings": true,
+  // From Step 11: the ledgers of the project money page
+  "/bill/advances": true,
+  "/bill/retention": true,
+  // ERP-131
+  "/bill/home": false,
+  // ERP-132
+  "/bill/terms": false,
+  // ERP-133
+  "/bill/mb-entries": false,
+  // ERP-134
+  "/bill/client-bills": false,
+  // ERP-135
+  "/bill/deductions": false,
+  // ERP-136
+  "/bill/price-variation": false,
+  // ERP-137
+  "/bill/deviations": false,
+  // ERP-138
+  "/bill/tracker": false,
+  // ERP-139
+  "/bill/tax-invoices": false,
+  // ERP-140
+  "/bill/guarantees": false,
+  // ERP-141
+  "/bill/back-to-back": false,
+  // ERP-142
+  "/bill/final": false,
+  // ERP-143
+  "/bill/portal": false,
+  // ERP-144
+  "/bill/approvals": false,
+  // ERP-145
+  "/bill/reports": false,
+};
+export const billPageBuilt = (path) =>
+  !path.startsWith("/bill/") || billPages[path] === true;

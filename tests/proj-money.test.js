@@ -15,7 +15,8 @@ test("Opening accounts, periods, scoped lists and masked balances", async () => 
         : [77520000000, 68300000000, 9220000000, "Positive"],
     );
     assert.equal(data.advance.remainingPaise, i ? 5680000000 : 2250000000);
-    assert.equal(data.retention.client, i ? 1460000000 : 4290000000);
+    // To the paisa since ERP-130: 5 % of what is certified.
+    assert.equal(data.retention.client, i ? 1462000000 : 4292000000);
     assert.ok(data.retention.release);
     if (!i) assert.equal(data.securities.deposit.value, "Not in contract");
     assert.equal((await get(path + "?period=month")).months.length, 12);

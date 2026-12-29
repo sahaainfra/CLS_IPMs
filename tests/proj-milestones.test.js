@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { actor, db, deps, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
+import { beforeWithheld } from "./helpers/beforeWithheld.js";
 import { access } from "../src/server/modules/proj/provision.js";
 import { atomic } from "../src/server/modules/updates/store.js";
 import {
@@ -57,6 +58,7 @@ test("Six status words, five point threshold, fortnight cadence and LD terms", (
 });
 test("Contract milestones, time, LD, stage, payments and role boundaries", async () => {
   setDay(day);
+  beforeWithheld(db);
   const read = await login("sravani.t"),
     deny = await login("swathi.g"),
     site = await login("kiran.j");

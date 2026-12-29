@@ -1,3 +1,4 @@
+import { namedPaper } from "../../../shared/ownPapers.js";
 import { PageHeader } from "./PageHeader";
 import { say as word } from "../../../shared/words/say.js";
 import { approvalText } from "../../../shared/i18n/locales/te/approvals.js";
@@ -96,7 +97,7 @@ export function ApprovalProtocol({
     canReject = budget || docType === "PLANT_SERVICE_BILL" || ["CTR_WO","CTR_WO_RELEASE","CTR_DEBIT_NOTE"].includes(docType);
   const planning = docType.startsWith("PLAN_");
   // These pages name the people of every step and who is next.
-  const named = planning || budget || /^(PROC|INV|CTR|ENGG)_/.test(docType) || ["FMC_CHANGE", "MDM_PARTNER_CHANGE"].includes(docType);
+  const named = planning || budget || namedPaper(docType);
   const dialog = useRef(null);
   const [extra, setExtra] = useState({ comment: "" }),
     [verify, show] = useState(false);

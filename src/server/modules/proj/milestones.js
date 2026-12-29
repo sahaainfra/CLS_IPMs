@@ -73,11 +73,8 @@ export function moneyTotals(entries) {
   };
 }
 // Called by an approved bill posting in its transaction. A note is never a deduction.
-export function postMilestoneMoney(
-  g,
-  { id, bill, withheldPaise = 0, releasedPaise = 0, on, reason },
-) {
-  const { s, projectId, deps, actor } = g;
+export function postMilestoneMoney(g, movement) {
+  const { projectId, actor } = g;
   check(
     right(g, "bill.control_tower.view") &&
       actor.roles.some(
@@ -88,6 +85,15 @@ export function postMilestoneMoney(
     403,
     "Accounts permission required",
   );
+  return enterMilestoneMoney(g, movement);
+}
+// Client billing enters the money of an accepted certification itself, and posts
+// it with the bill: `posted` says so, and no second event goes to Accounts.
+export function enterMilestoneMoney(
+  g,
+  { id, bill, withheldPaise = 0, releasedPaise = 0, on, reason, posted = false },
+) {
+  const { s, projectId, deps, actor } = g;
   check(
     deps.db.isTransaction &&
       valid(bill) &&
@@ -146,6 +152,7 @@ export function postMilestoneMoney(
     posted_on: on,
     reason,
   });
+  if (posted) return docId;
   emit(
     deps,
     actor,

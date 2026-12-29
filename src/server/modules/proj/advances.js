@@ -90,6 +90,23 @@ export function approveAdvances(deps, actor, s, contract, activation) {
       });
   }
 }
+// What a certified bill recovers, taken from the oldest advance first. Client
+// billing posts it to Accounts with the bill.
+export function recoverAdvance(g, amount, on) {
+  for (const r of rows(g.s, "bill_advances", g.projectId)
+    .filter((r) => r.activation_id && r.direction === "received")
+    .toSorted((a, b) => a.received_on.localeCompare(b.received_on))) {
+    const part = Math.min(amount, r.amount_paise - r.recovered_paise);
+    if (part)
+      g.s.save(
+        "bill_advances",
+        { recovered_paise: r.recovered_paise + part, balance_on: on },
+        r,
+      );
+    amount -= part;
+  }
+  check(!amount, 409, "The advance is recovered already");
+}
 export function outstandingAdvance(g) {
   const receipts = rows(g.s, "bill_advances", g.projectId).filter(
     (r) => r.activation_id && r.direction === "received",

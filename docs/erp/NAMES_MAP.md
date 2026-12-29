@@ -39,6 +39,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.engg.p1101 to p1105 | engg, drawings: register, site view, transmittals, technical queries, reports |
 | ff.engg.p1801 to p1809 | engg, drawings: one flag for each prompt ERP-081 to ERP-089 |
 | ff.site.p1901 to p1911 | site, site work: one flag for each prompt ERP-090 to ERP-100 |
+| ff.bill.p2210 to p2235 | bill, client billing: one flag for each prompt ERP-130 to ERP-155 |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -215,6 +216,23 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | engg.use_log.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, QCE, QCMGR | Reserved |
 | engg.report.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM | Reserved |
 | engg.settings.edit | PM, PD | Current |
+| bill.home.view | QS, BILLMGR, PM, PD, DIR, ACC, ACCMGR, CFO, COMMGR, PCMGR | Current |
+| bill.mb.view | QS, SE, BILLMGR, PM, PD, DIR, COMMGR, PCMGR | Current |
+| bill.mb.create | QS | Current |
+| bill.record.create | QS, BILLMGR, PM, ACC, ACCMGR | Current |
+| bill.terms.edit | BILLMGR, PM | Reserved |
+| bill.client_bill.prepare | QS | Current |
+| bill.client_bill.check | BILLMGR | Current |
+| bill.client_bill.approve | PM, PD | Current |
+| bill.client_bill.submit | PM | Current |
+| bill.certification.record | QS | Current |
+| bill.certification.accept | PM | Current |
+| bill.receipt.record | ACC | Current |
+| bill.deduction.decide | PM | Reserved |
+| bill.guarantee.manage | BILLMGR, ACCMGR | Reserved |
+| bill.portal.view | QS, BILLMGR, PM, PD, ACC, ACCMGR | Reserved |
+| bill.report.view | QS, BILLMGR, PM, PD, DIR, ACCMGR, CFO, COMMGR, PCMGR | Reserved |
+| bill.settings.edit | PM, PD | Current |
 | inv.receipt.create | SK | Reserved |
 | mdm.item.category.edit | MDSTEW | Current |
 | mdm.item.rate.view | MDSTEW, ACCMGR, CFO, PD, DIR | Current |
@@ -379,10 +397,11 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /engg/file?id=<revision> (not in the menu) | engg | ERP-084 | engg.drawing.view | ff.engg.p1804 |
 | /engg/design-submittals | engg | ERP-086; in the menu only where a project has the option `engg.opt.design_submittals` | engg.dsp.view | ff.engg.p1806 |
 | /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
+| /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
 | /safety | hse | 248 | ui.safety.view | ff.ui.p0307 |
-| /billing | bill | 263 | fin.invoice.create | ff.ui.p0307 |
+| /billing | bill | goes to /bill/home once ERP-131 builds it; not in the menu | fin.invoice.create | ff.ui.p0307 |
 | /reports | bi | 437 | core.audit.view | ff.ui.p0307 |
 | /tenders | bd | 487 | ui.tenders.view | ff.ui.p0307 |
 
@@ -673,3 +692,19 @@ Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) 
 Tenders are in `src/server/modules/bd/`, one service file for each area: `leads.js`, `tenders.js`, `submissions.js`, `awards.js`, `credentials.js`, `options.js`. Each file exports `tables`, `routes` and `resolvers`, and `index.js` and `routes.js` collect them. `bdOption(s, key)` reads an option of `src/shared/bdOptions.js`. `tenderFilter`, `seesTender` and `openTender` in `access.js` decide who sees a tender. `companyPaper` in `src/server/platform/workflow/companyPapers.js` is the approval of a paper of the whole company, which is filed under the first project. The steps are in `seeds/base/approval-matrix-10.js`, the alerts of the last yes in `seeds/base/approval-alert-catalogue-10.js`. Money goes to Accounts with the events `bd.post.*`. New roles: ESTMGR, TDRMGR, TDREX, MD.
 
 Design submittals: `submittals.js` in `src/server/modules/engg/` records the steps, `submittalPages.js` reads them. A step names its transmittal, and an answer of the proof consultant or the client is the answer on that transmittal, so call `recordStage`, never save a stage. `pipeline` gives the counts, the pending list and the average days for a dashboard. `constraintStages(g)` tells the look-ahead where the submittal of a drawing stands. The days of each stage are the option `engg.dsp_sla_days`.
+### Client billing (ERP-130)
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /bill/settings | ff.bill.p2210 | bill.settings.edit |
+The other pages of the group Client billing have their menu row already. `src/shared/billPages.js` keeps each one out of the menu until its prompt sets its line to true.
+The prompts of Step 22 (ERP-131 to ERP-156) were written with table names that Step 11 had used for something else. Read them so:
+| Name in the prompts | Table here |
+| --- | --- |
+| bill_client_bills (a bill with its states) | `bill_bills`. `bill_client_bills` is the ledger of certified bills of Step 11 (one row for each certified bill, `amount_paise` above zero); `bill_bills.ledger_bill_id` names the row that the accepted certification wrote |
+| lines of a bill | `bill_client_bill_items`. `bill_client_lines` is the ledger's line of a certified bill |
+| deductions, retention ledger, security deposit | `bill_deductions` of Step 11: one row for each deduction of a certified bill, with the refund of retention |
+| mobilisation and secured advance | `bill_advances` of Step 11 |
+| fin_receipts | `fin_receipts` of Step 11 is written by `bill_receipts` when Accounts approves it; `bill_receipt_allocations` shares it between the bills |
+| ctr_bank_guarantees, client guarantees | `proj_guarantees`, with kind, issued_on and claim_until |
+| contract terms | `bill_contract_terms` (one row for each contract) and `bill_term_clauses`; retention, security and advance rates stay on `proj_contracts` |
+Every sum of certified, deducted and received money is read from the ledgers of Step 11, never from two places. `src/server/modules/bill/figures.js` has the one function for the figures of a project.

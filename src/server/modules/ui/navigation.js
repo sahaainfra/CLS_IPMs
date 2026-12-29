@@ -1,6 +1,7 @@
 import {pageBuilt} from "../../../shared/enggPages.js";
 import {followsSubmittals} from "../engg/options.js";
 import {sitePageBuilt} from "../../../shared/sitePages.js";
+import {billPageBuilt} from "../../../shared/billPages.js";
 import {groupNotes} from "../../../shared/procurement.js";
 const groupNote=(title,lang)=>groupNotes[title] && say(lang,groupNotes[title]);
 import {say} from "../../../shared/words/say.js";
@@ -71,6 +72,7 @@ export function workspace(deps, actor, projectId) {
         pageBuilt(p.path) &&
         (p.path!=="/engg/design-submittals" || followsSubmittals(deps,actor,scope)) &&
         sitePageBuilt(p.path) &&
+        billPageBuilt(p.path) &&
         (p.path!=="/admin/backups" || allowed("admin.super.view") || enabled("ff.ops.project_backup")) &&
         (p.path!=="/rmc/power-staff" || (enabled("ff.hse.p1905") && enabled("ff.rmc.p2004"))) &&
         (p.path!=="/est/rates" || enabled("ff.mdm.register")) &&
@@ -161,8 +163,14 @@ export function navigationService(deps) {
     if (path === "/navigation") {
       const groups = [];
       for (const page of pages) {
-        // Stores and Subcontracts share an order value. Keep their shortcuts separate.
-        const id = page.title === "Subcontracts" ? "ctr" : page.groupId;
+        // Stores and Subcontracts share an order value, Client billing and its older
+        // pages too. Keep their shortcuts separate.
+        const id =
+          page.title === "Subcontracts"
+            ? "ctr"
+            : page.title === "More billing pages"
+              ? "bill-more"
+              : page.groupId;
         let group = groups.find((row) => row.id === id);
         if (!group) {
           group = {

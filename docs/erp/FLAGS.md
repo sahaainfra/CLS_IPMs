@@ -102,6 +102,32 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.site.p1909 | Site work approvals | OFF | ON | ON | ON | OFF | OFF |
 | ff.site.p1910 | Site work reports | OFF | ON | ON | ON | OFF | OFF |
 | ff.site.p1911 | Site work, the whole step checked | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2210 | Client billing foundation, settings and options | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2211 | Client billing dashboard | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2212 | Contract billing terms | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2213 | Client measurement book | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2214 | Client bills (RA and stage) | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2215 | Deductions and advances | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2216 | Price variation and material consumption | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2217 | Deviations, extra items and client instructions | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2218 | Certification, payments and follow-up | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2219 | Tax invoices and notes to the client | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2220 | Guarantees, retention and security deposit | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2221 | Back-to-back with subcontractors | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2222 | Final bill and closure | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2223 | Billing portal and client portal | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2224 | Billing approvals and audit trail | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2225 | Client billing reports | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2226 | Billing type of each part of a project | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2227 | BOQ item-rate billing | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2228 | Stage payment schedule | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2229 | Stage progress and assessment | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2230 | Work-done value of the day | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2231 | Billing additions | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2232 | Work-done statement | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2233 | Chain from the RFI to the payment | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2234 | References on every measurement line | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2235 | Reference exceptions | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0801 | Tenders: leads, opportunities and contacts | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0802 | Tenders: the tender record, its team and credentials | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0803 | Tenders: earnest money, submission, results and awards | OFF | ON | ON | ON | OFF | OFF |

@@ -97,6 +97,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.ctr.p1701"},{flag:"ff.ctr.p1702"},{flag:"ff.ctr.p1703"},{flag:"ff.ctr.p1704"},{flag:"ff.ctr.p1705"},{flag:"ff.ctr.p1706"},{flag:"ff.ctr.p1707"},{flag:"ff.ctr.p1708"},{flag:"ff.ctr.p1709"},{flag:"ff.ctr.p1710"},{flag:"ff.ctr.p1711"},{flag:"ff.ctr.p1712"},{flag:"ff.ctr.p1713"},{flag:"ff.ctr.p1714"},{flag:"ff.ctr.p1715"},{flag:"ff.ctr.p1716"},{flag:"ff.ctr.p1717"},{flag:"ff.ctr.p1718"},
       {flag:"ff.engg.p1101"},{flag:"ff.engg.p1102"},{flag:"ff.engg.p1103"},{flag:"ff.engg.p1104"},{flag:"ff.engg.p1105"},{flag:"ff.engg.p1801"},{flag:"ff.engg.p1802"},{flag:"ff.engg.p1803"},{flag:"ff.engg.p1804"},{flag:"ff.engg.p1805"},{flag:"ff.engg.p1806"},{flag:"ff.engg.p1807"},{flag:"ff.engg.p1808"},{flag:"ff.engg.p1809"},
       {flag:"ff.site.p1901"},{flag:"ff.site.p1902"},{flag:"ff.site.p1903"},{flag:"ff.site.p1904"},{flag:"ff.site.p1905"},{flag:"ff.site.p1906"},{flag:"ff.site.p1907"},{flag:"ff.site.p1908"},{flag:"ff.site.p1909"},{flag:"ff.site.p1910"},{flag:"ff.site.p1911"},
+      ...Array.from({ length: 26 }, (_, i) => ({ flag: "ff.bill.p" + (2210 + i) })),
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},
       {flag:"ff.plan.p1301"},{flag:"ff.plan.p1302"},{flag:"ff.plan.p1303"},{flag:"ff.plan.p1304"},{flag:"ff.plan.p1305"},{flag:"ff.bud.p1201"},{flag:"ff.bud.p1202"},{flag:"ff.bud.p1203"},{flag:"ff.bud.p1204"},{flag:"ff.proj.p1004"},{flag:"ff.proj.boq"},{flag:"ff.proj.coordination"},{flag:"ff.ctr.p2101"},{flag:"ff.ctr.p2102"},{flag:"ff.proj.field"},{flag:"ff.proj.p1001"},
       {flag:"ff.plant.p1701"}, {flag:"ff.plant.p1702"}, {flag:"ff.plant.p1703"}, {flag:"ff.plant.p1704"}, {flag:"ff.plant.p1705"}, {flag:"ff.plant.p1706"}, {flag:"ff.plant.p1707"},{flag:"ff.plant.p1709"},{flag:"ff.plant.p1710"},
@@ -181,6 +182,7 @@ test("seed refusal, audit and repeatability", (t) => {
     192 + // Their approvals, alerts, numbers and files, four people and three consultants
     122 + // The twelve letters of the design submittals, their approvals and answers, and three stamped sheets
     3 + // The tax numbers of the three consultants
+    195 + // Harish N, the bills of both projects with their lines, entries, certificates, receipts, registers and guarantees, and their numbers and files
     166 + // Two quantity surveyors, seven partners, two WBS codes, five budget lines, three subcontractors and the three work orders placed before the ERP with their approvals and commitments
     8 + // The material reconciliation of the cement and the steel
     33 + // A gate pass and the site transfer of cement, with their approvals, stock, photo, lots and posting

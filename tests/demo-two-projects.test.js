@@ -125,7 +125,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 114, 214],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues", 458], // Includes twelve site work items and three hindrances, seventeen transmittal, two technical query and eight design submittal numbers, two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["core_number_issues", 473], // Includes fifteen numbers of client billing, twelve site work items and three hindrances, seventeen transmittal, two technical query and eight design submittal numbers, two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 116],
     ["fin_cost_heads", 32],
     ["fin_cost_codes", 20],
@@ -178,6 +178,50 @@ test("two-project fixture refuses unsafe environments and replays without writes
   assert.deepEqual(db.prepare("SELECT reference FROM engg_transmittals ORDER BY 1").all().map((r) => r.reference), Array.from({ length: 17 }, (_, i) => "TRN-00" + (21 + i)).filter((r) => r !== "TRN-0030"));
   assert.deepEqual(db.prepare("SELECT reference,state FROM engg_rfis ORDER BY 1").all().map(Object.values), [["TQ-0014", "CLOSED"], ["TQ-0015", "WITH_DESIGNER"]]);
   assert.deepEqual(db.prepare("SELECT drawing_no,revision,reason FROM engg_drawing_uses WHERE result='REFUSED'").all().map(Object.values), [["LVR-STR-TB-112", "B", "SUPERSEDED"]]);
+  // Client billing: the Billing Manager of both projects and the story of the
+  // bills up to 18 December. Every figure is counted in bill-foundation.test.js.
+  assert.deepEqual(
+    db
+      .prepare("SELECT u.name,u.designation,count(*) FROM iam_users u JOIN iam_assignments a ON a.user_id=u.id WHERE u.login='harish.n' GROUP BY u.id")
+      .all()
+      .map(Object.values),
+    [["Harish N", "Billing and Commercial Manager", 2]],
+  );
+  assert.deepEqual(
+    db.prepare("SELECT reference,state,client_state,gross_paise,held_paise,certified_paise,certified_net_paise,payment_due_on FROM bill_bills ORDER BY reference").all().map(Object.values),
+    [
+      ["LVR-A/ESC-03", "CERTIFIED", "PAID", 184260000, 0, 179630000, 206574500, "2027-01-03"],
+      ["LVR-A/ESC-04", "DRAFT", "NOT_SENT", 0, 0, null, null, null],
+      ["LVR-A/RA-16", "CERTIFIED", "PAID", 3968000000, 0, 3968000000, null, null],
+      ["LVR-A/RA-17", "CERTIFIED", "CERTIFIED", 4125000000, 0, 4053000000, 4086000000, "2026-12-29"],
+      ["LVR-A/RA-18", "SUBMITTED", "CHECKED", 2923620000, 0, null, null, null],
+      ["LVR-A/RA-19", "DRAFT", "NOT_SENT", 745015000, 0, null, null, null],
+      ["NH44-B/PA-15", "DRAFT", "NOT_SENT", 68420000, 0, null, null, null],
+      ["NH44-B/SPS-13", "CERTIFIED", "CERTIFIED", 2400000000, 0, 2400000000, 2238000000, "2026-11-27"],
+      ["NH44-B/SPS-14", "CERTIFIED", "CERTIFIED", 2580000000, 0, 2580000000, 1539400000, "2026-12-25"],
+      ["NH44-B/SPS-15", "SUBMITTED", "RECOMMENDED", 3354000000, 0, null, null, null],
+      ["NH44-B/SPS-16", "DRAFT", "NOT_SENT", 0, 2838000000, null, null, null],
+    ],
+  );
+  assert.deepEqual(
+    db.prepare("SELECT item_code,held_source_type,held_source_no FROM bill_client_bill_items WHERE held=1 ORDER BY 1").all().map(Object.values),
+    [["01-P-P8", "NCR", "NCR-0022"], ["02-P-P6", "NCR", "NCR-0020"]],
+  );
+  for (const [table, rows] of [
+    ["bill_receipts", [["RCPT-0001", 2114000000], ["RCPT-0002", 206574500]]],
+    ["bill_withheld", [["WHD-0001", 860000000]]],
+    ["bill_client_deductions", [["CLD-0001", 1000000]]],
+    ["bill_extra_items", [["COS-02", 624000000], ["EI-04", 38400000]]],
+  ])
+    assert.deepEqual(db.prepare("SELECT reference,amount_paise FROM " + table + " ORDER BY 1").all().map(Object.values), rows, table);
+  assert.deepEqual(
+    ["bill_client_instructions", "bill_deviation_statements", "bill_consumption_checks"].map((t) => db.prepare("SELECT reference FROM " + t).get().reference),
+    ["CLI-0009", "DS-03", "MCC-03"],
+  );
+  assert.deepEqual(
+    db.prepare("SELECT project_id,kind,sum(amount_paise),count(*) FROM proj_guarantees WHERE deleted_at IS NULL GROUP BY 1,2 ORDER BY 1,2").all().map(Object.values),
+    [["LVR-A", "ADVANCE", 8140000000, 1], ["LVR-A", "PERFORMANCE", 7400000000, 1], ["NH44-B", "ADVANCE", 9460000000, 2], ["NH44-B", "PERFORMANCE", 2580000000, 1]],
+  );
   // Subcontracts: three subcontractors and what is open of their work orders.
   assert.deepEqual(
     db.prepare("SELECT reference,paper_no,state,amount_paise FROM ctr_work_orders ORDER BY reference").all().map(Object.values),
@@ -1379,7 +1423,7 @@ test("Project setup provisions approved contracts, mapped quantities, defects an
    ["NH44-B","2025-10-14",4300000000,0],
  ]);
  assert.deepEqual(db.prepare("SELECT event_name,count(*),sum(amount_paise) FROM core_posting_queue WHERE module='proj' AND state='WAITING' GROUP BY event_name ORDER BY event_name").all().map(Object.values),[
-   ["proj.advance.received",3,16000000000],["proj.advance.recovered",2,8070000000]
+   ["proj.advance.received",3,16000000000],["proj.advance.recovered",2,8070000000],["proj.milestone.withheld",1,860000000]
  ]);
  // Site work: the desk of each project and the hindrances, one still open.
  assert.deepEqual(db.prepare("SELECT project_id,state,count(*) FROM site_work_items GROUP BY 1,2 ORDER BY 1,2").all().map(Object.values),[

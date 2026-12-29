@@ -181,10 +181,14 @@ function sheet({ project, number, title, revision, status, day }) {
     line(534, 98, 13, number) +
     line(534, 76, 10, "Rev " + revision + " - " + status) +
     line(534, 58, 9, day);
+  return pdfPage(content, 842, 595);
+}
+// One page of plain drawing commands as a PDF file.
+export function pdfPage(content, width, height) {
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     "<< /Length " + content.length + " >>\nstream\n" + content + "endstream",
   ];

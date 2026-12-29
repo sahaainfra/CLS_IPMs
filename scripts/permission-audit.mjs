@@ -130,8 +130,19 @@ import {ctrRoutes} from "../src/server/modules/ctr/routes.js";
 import {enggRoutes} from "../src/server/modules/engg/routes.js";
 import {siteRoutes} from "../src/server/modules/site/routes.js";
 import {bdRoutes} from "../src/server/modules/bd/routes.js";
+import {billRoutes as clientBillRoutes} from "../src/server/modules/bill/routes.js";
 import {invRoutes} from "../src/server/modules/inv/routes.js";
-for(const [method,path,permission] of [...procRoutes,...invRoutes,...ctrRoutes,...enggRoutes,...siteRoutes,...bdRoutes]){assert.ok(Object.hasOwn(baseline,permission),path);expected.add(method+" "+path);}
+// One line for each module, so that prompts built side by side join easily.
+const moduleRoutes=[
+  procRoutes,
+  invRoutes,
+  ctrRoutes,
+  enggRoutes,
+  siteRoutes,
+  bdRoutes,
+  clientBillRoutes,
+];
+for(const [method,path,permission] of moduleRoutes.flat()){assert.ok(Object.hasOwn(baseline,permission),path);expected.add(method+" "+path);}
 // The link in a balance letter is the key of its page: the subcontractor has no login.
 for(const step of ["open","code","answer"])expected.add("post /ctr/balance-answers/"+step);
 expected.add("get /plant/home");

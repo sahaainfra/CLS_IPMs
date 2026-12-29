@@ -28,6 +28,8 @@ export const sitePeople = [
   ["Raju B", "SUPERVISOR", "A"],
   ["Mahender G", "SUPERVISOR", "B"],
 ];
+// The Billing and Commercial Manager joins with the Client billing step.
+export const billingPeople = [["Harish N", "BILLMGR", "AB"]];
 export function seedUsers(db, config) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
@@ -39,6 +41,7 @@ export function seedUsers(db, config) {
     ...safetyPeople,
     ...drawingPeople,
     ...sitePeople,
+    ...billingPeople,
   ].forEach(([name, role, scope], i) =>
     provision(db, {
       company: "CLS",

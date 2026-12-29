@@ -84,7 +84,14 @@ function Hold({ m, t }) {
     </span>
   ) : (
     <span className={m.toWithholdPaise ? "msAlert" : ""}>
-      {t(m.toWithholdPaise ? "To withhold" : "Withheld if missed")} ·{" "}
+      {t(
+        m.toWithholdPaise
+          ? "To withhold"
+          : m.money.heldPaise > 0
+            ? "Withheld"
+            : "Withheld if missed",
+      )}{" "}
+      ·{" "}
       {Number(m.withheldPct).toFixed(2)} % ={" "}
       {format(m.toWithholdPaise || m.withheldPaise)}{" "}
       {m.toWithholdPaise ? t("from the next bill") : ""}

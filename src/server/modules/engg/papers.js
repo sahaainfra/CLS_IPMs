@@ -13,8 +13,8 @@ export const instanceOf = (g, docType, id) =>
     id,
   );
 // The maker sends a paper, or sends it again after it came back. Drawings have
-// no amount of money.
-export function sendForApproval(g, { type, id, number }, key) {
+// no amount of money; the papers of Client billing do.
+export function sendForApproval(g, { type, id, number, amount = 0 }, key) {
   const old = instanceOf(g, type, id),
     flow = workflow(g.deps);
   return old
@@ -26,7 +26,7 @@ export function sendForApproval(g, { type, id, number }, key) {
           docId: id,
           docNo: number,
           projectId: g.projectId,
-          amount: 0,
+          amount,
         },
         key,
       );
